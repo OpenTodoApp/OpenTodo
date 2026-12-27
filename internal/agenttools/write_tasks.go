@@ -259,10 +259,11 @@ func (r *Registry) planUpdateTasks(ctx context.Context, c Caller, a args, overla
 			return Plan{}, err
 		}
 		rotation, hasRotation := it["rotation"]
-		assignee, hasAssignee := it["assignee"]
+		_, hasAssignee := it["assignee"]
+		_, hasCo := it["co_assignees"]
 		hasHabit := it.present("habit") || it.present("habit_tiny") || it.present("habit_anchor") || it.present("habit_target") || it.present("habit_period") ||
 			it.present("habit_amount") || it.present("habit_unit") || it.present("habit_step") || it.present("habit_ask")
-		if len(patch) == 0 && !it.present("fields") && !hasRotation && !hasAssignee && !hasHabit {
+		if len(patch) == 0 && !it.present("fields") && !hasRotation && !hasAssignee && !hasCo && !hasHabit {
 			return Plan{}, argErr(p + "nothing to change: give at least one field besides id")
 		}
 		if err := checkPatch(p, "task", id, patch); err != nil {
@@ -278,11 +279,10 @@ func (r *Registry) planUpdateTasks(ctx context.Context, c Caller, a args, overla
 			return Plan{}, err
 		}
 		compatibleRecurrence(patch, t)
-		// The assignee (mcp-assignee), resolved among the task's project members.
-		if hasAssignee {
-			if err := snap.assigneePatch(p, c, assignee, t.String("project_id"), patch); err != nil {
-				return Plan{}, err
-			}
+		// The assignee (mcp-assignee) and the other people assigned
+		// (multiple-assignees), resolved among the task's project members.
+		if err := snap.newAssignee(p, c, it, t.String("project_id"), patch); err != nil {
+			return Plan{}, err
 		}
 		// The people who take turns (chore-rotation D6), checked against the task.
 		if hasRotation {

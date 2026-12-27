@@ -39,6 +39,7 @@ export const it: Vocabulary = {
     'this-quarter': ['questo trimestre', 'nel corso del trimestre'], 'next-quarter': ['il prossimo trimestre', 'nel corso del prossimo trimestre'],
   },
   eveningWords: ['stasera'],
+  nowWords: ['adesso'],
   morningWords: ['stamattina', 'stamani', 'questa mattina'],
   afternoonWords: ['oggi pomeriggio', 'questo pomeriggio'],
   partWords: { morning: ['mattina'], afternoon: ['pomeriggio'], evening: ['sera'] },

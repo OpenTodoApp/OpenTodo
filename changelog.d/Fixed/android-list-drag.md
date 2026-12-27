@@ -1,0 +1,1 @@
+- **Dragging a task in the Android app's lists.** The list now scrolls when the dragged task reaches its top or bottom edge, a line shows where the task will land, a section's heading (folded or not) takes the task, and dragging a task into another section of a project sorted by priority keeps the sort instead of switching to manual order (#3492).

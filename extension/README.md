@@ -6,6 +6,7 @@ A small Manifest V3 extension for Chromium-based browsers and Firefox 128+ that 
 - **Add to OpenTodo** in the context menu of pages, selections, links and images stores what was clicked in `storage.session` and opens the popup in the same tick (`action.openPopup()`); where that fails, the capture screen opens directly.
 - **Clip to note in OpenTodo** in the context menu of pages and selections opens the capture screen on Note (`kind=note`): the selection as a quote, the page as a source link (OpenSpec change clip-to-note).
 - **Add screenshot to OpenTodo** captures the visible tab and posts the PNG into the server's capture screen, as before (needs the optional access to the server's origin).
+- Firefox's sidebar shows the app on the server (`sidebar.html` until a server is set; the background script points the panel at the server's origin, a top-level page, so the server's framing refusal stands). The Chrome package declares no sidebar (OpenSpec change extension-sidebar).
 - A message open in Gmail or Outlook on the web (`mail.js`): the subject from the tab title, the permalink and id from the address, the sender from one `executeScript` on the click. Never the message body; no permission for any mail host.
 
 ## Two modes
@@ -32,6 +33,7 @@ Quick save needs a `full` or `admin` token over `https` (or `http://localhost` /
 | `mail.js` | Pure: Gmail and Outlook recognition, the header selector table |
 | `settings.js` | Pure: where settings live, which addresses may get a token, what each scope allows |
 | `share-url.js` | Pure: server URL validation, the `/share` URL, the screenshot message |
+| `sidebar.html`, `sidebar.css`, `sidebar.js` | Firefox's sidebar before a server is set |
 | `options.html`, `options.js` | Server address, mode, token (check, save, forget), screenshot permission |
 | `_locales/` | Texts in six languages (`locales.test.js` checks keys and placeholders) |
 | `build.mjs` | Builds both packages; refuses host permissions, content scripts or a version missing from `CHANGELOG.md` |

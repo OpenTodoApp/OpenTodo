@@ -151,6 +151,7 @@ ot list                        # every open task, soonest first
 ot list --project Home         # one project (name or id), subtasks under their parent
 ot list --parent 3f1d          # the direct subtasks of a task
 ot list --completed            # most recently completed first
+ot list --project Home --completed   # that project's, most recent first (--all: open and completed)
 ot list --all --limit 20       # open and completed
 ot list --completed-after 2026-10-05 --completed-before 2026-10-12   # completed that week
 ot list --someday              # parked in Someday
@@ -198,6 +199,7 @@ ot edit bins --no-rotate                             # stop taking turns
 | Flag | Meaning |
 | --- | --- |
 | `--project <name-or-id>` | Project; `none` (edit) takes the task out of its project (into the Inbox while it has no date) |
+| `--section <name-or-id>` | Section of the task's project (the `--project` given, or the one it is in); `none` (edit) takes it out of its section |
 | `--parent <ref>` | Make the task a [subtask](#subtasks) of an open task, by id or unique id prefix; `none` (edit) moves it back to the top level |
 | `--due <when>` | `YYYY-MM-DD`, `today`, `tomorrow` or an English weekday name (next occurrence; `monday` on a Monday means next week); `none` (edit) clears the date |
 | `--time HH:MM` | Due time, 24-hour; with `ot add` and no `--due` the date is today |
@@ -220,7 +222,7 @@ ot edit bins --no-rotate                             # stop taking turns
 | `--location <where>` | A saved location's name (case-insensitive) or id, sent with its current name, address and coordinates; or `lat,lon`; `none` (edit) clears it. An unknown name exits 1 before any write |
 | `--remind <phrase>` | `ot add` only, repeatable: a reminder without the reminder word, either an offset (`"30 min before"`, `"1 day before"`, `"2 hours after"`), a due-time phrase (`"at due time"`) or a moment (`"at 9"`, `"tomorrow at 9"`, `"20 Oct at 9"`). It is resolved like a quick-add reminder: relative to the task's due time (09:00 for a date-only due), or absolute in your local time zone when the task has no due date. An offset on an undated task waits for a due date, and the command says so |
 | `--natural` | `ot add` only: read the title like the app's [quick add](quick-add.md): dates and times, `#project`, `@label`, `p1`–`p4`, `+30m`, `30m/2h` (time spent and an estimate), `every …` rules and `remind me …` reminders, in nine languages, and `~deep`, `~medium`, `~low` while your account has Energy levels on; an `http` or `https` address is attached to the task as a link and leaves the title. Explicit flags win over what the line says; an unknown `#name` stays in the title |
-| `--done` | `ot add` only: [log a win](today-limit.md#log-a-win), a task created already completed now by you in the one request, so it counts in Completed and your statistics like any completion. `--repeat` and `--remind` are usage errors with it (a win does not repeat or remind), and with `--natural` a rule or reminder phrase in the title is left out |
+| `--done` | `ot add` only: [log a win](today-limit.md#log-a-win), a task created already completed now by you in the one request (with an agent token, created and then completed in two), so it counts in Completed and your statistics like any completion. `--repeat` and `--remind` are usage errors with it (a win does not repeat or remind), and with `--natural` a rule or reminder phrase in the title is left out |
 | `--lang <codes>` | Languages for `--natural` and `--remind`, e.g. `de,en`. Default: the language of `LC_ALL`, `LC_MESSAGES` or `LANG`; English is always active |
 | `--no-default-reminder` | `ot add` and `ot edit`: add no [default reminder](default-reminders.md). Without it, a command that sets a due date asks the server for your default reminder (`?default_reminder=true`); `--remind` (or a `remind me …` phrase with `--natural`) also leaves it out, since you chose your own. With an `agent` token the server always applies your defaults |
 | `--idempotency-key <key>` | `ot add` only: a retry with the same key returns the same task, see [Retry-safe creates](#retry-safe-creates). Reminders send `<key>.r1`, `<key>.r2`, …, so a retry also converges to one set of reminders |
@@ -233,6 +235,7 @@ ot edit bins --no-rotate                             # stop taking turns
 
 ```bash
 ot done 8c2a 3f1d          # one or more references
+ot done 8c2a --completed-at 2026-10-04   # done that day; on a completed task, corrects its time
 ot reopen 8c2a
 ot rm 8c2a                 # asks on a terminal
 ot rm 8c2a --yes           # required off a terminal and with --json
@@ -304,9 +307,20 @@ ot project archive Garden [--undo]
 ot project rm Garden [--yes]
 ```
 
-In a [reusable list](reusable-lists.md), `ot add Milk --project Groceries` reopens a ticked-off Milk instead of adding a second one, or finds it already open; it prints the item's id and says "reopened" or "already on the list" on stderr. `--new` always adds a new task.
+In a [reusable list](reusable-lists.md), `ot add Milk --project Groceries` reopens a ticked-off Milk instead of adding a second one, or finds it already open; it prints the item's id and says "reopened" or "already on the list" on stderr. `ot add "Milk 2 l" --project Groceries` matches Milk too and gives it the [quantity](reusable-list-quantities.md). `--new` always adds a new task.
 
 Projects are referenced by name (case-insensitive), full id or unique id prefix. `ot project list` shows every workspace's projects with a WORKSPACE column and each project's FLOW (`parallel`, `sequential` or `area`, see [Sequential projects and areas](project-flows.md)), and STATUS `archived` or `maintenance` ([Review intervals and maintenance](review-intervals.md)); `--workspace` narrows it to one. `--parent` makes a [sub-project](projects.md#sub-projects): it takes an open project, follows that project's workspace and goes last among its sub-projects; a project can't move under itself or one of its own sub-projects. `--json` output carries `parent_id`.
+
+### Sections
+
+```bash
+ot section list --project Work           # in their order; --json for scripts
+ot section add "Testing" --project Work  # last in the project; prints its id
+ot add "Write tests" --project Work --section "To do"
+ot edit 3f1d --section Testing           # --section none takes it out
+```
+
+A section is named by its name (case-insensitive), full id or unique id prefix, and only among the sections of the task's project: a section of another project is not found, two sections with the same name ask for the id, and the Inbox has none. `--dry-run` shows the resolved `section_id`. Moving a task to another project without `--section` takes it out of its section.
 
 ## Labels
 
@@ -547,13 +561,16 @@ The note tools work through the bridge too: `create_note`, `update_note` and `ap
 ```bash
 ot vault init ~/Notes/Tasks [--adopt]
 ot vault init ~/Notes --whole        # a whole Obsidian vault: folders are projects
+ot vault init ~/space/Tasks --format silverbullet   # SilverBullet attributes and pages
 ot vault sync [<dir>] [--dry-run] [--read-only] [--take-over] [--allow-trash] [--json]
 ot vault status [<dir>] [--json]
-ot vault watch [<dir>] [--take-over]
+ot vault watch [<dir>] [--take-over] [--quiet <duration>]
 ot vault notes on|off [--vault <dir>]
 ```
 
 A whole vault changes only task lines in your notes. A sync that would trash more than 20 tasks at once, or take out more than 20 lines of tasks deleted in the app, stops with `vault_trash`, exit 2, and changes nothing; `--allow-trash` runs it. See [Markdown vault](vault.md#a-whole-obsidian-vault).
+
+`--format silverbullet` writes SilverBullet attributes (`[due: "2026-12-21"]`, the id as `[ot: "…"]`) and keeps a project's page beside its sub-projects' folder; it can't be combined with `--whole`. `watch --quiet` reads a changed file only once it has not been saved for that long (1s, 10s in a SilverBullet vault). See [Markdown vault](vault.md#in-silverbullet).
 
 `ot vault notes` works offline and only changes the folder's state: `on` (the default for a new vault) writes every note on the next sync, `off` stops syncing `Notes/` and leaves its files. See [Markdown vault](vault.md#notes).
 

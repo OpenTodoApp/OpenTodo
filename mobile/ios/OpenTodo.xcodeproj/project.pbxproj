@@ -313,6 +313,7 @@
 		7DBFFA13DDE2752DC1E0D5A6 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		7E7E2197B6EEC884FFDC6015 /* FocusActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusActivity.swift; sourceTree = "<group>"; };
 		8307D2FDFC125FAAE4DB8984 /* zh */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = zh; path = zh.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
+		D751AE4E4C4D5C9B83E22B00 /* uk */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = uk; path = uk.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
 		839E8C719F0068DACF63F900 /* OpenTodoWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = OpenTodoWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		8407A0F4AD2F032D414F19A2 /* Origin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Origin.swift; sourceTree = "<group>"; };
 		86F0AF4C0DCD4DA7E8506A42 /* SidebarScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarScreen.swift; sourceTree = "<group>"; };
@@ -844,6 +845,7 @@
 				pt,
 				sv,
 				tr,
+				uk,
 				zh,
 			);
 			mainGroup = DD10E658F83B49123FC9514F;
@@ -1165,6 +1167,7 @@
 				177D0178714F6F5ECBBB106B /* pt */,
 				9FFDB0F882E2BDA18BB7DB4C /* sv */,
 				1B3B9E0C12445930A9813C72 /* tr */,
+				D751AE4E4C4D5C9B83E22B00 /* uk */,
 				8307D2FDFC125FAAE4DB8984 /* zh */,
 			);
 			name = AppShortcuts.strings;

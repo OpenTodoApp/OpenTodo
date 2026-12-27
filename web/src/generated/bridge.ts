@@ -761,10 +761,11 @@ export interface ShellWidgetInboxRow {
   subtasks?: ShellWidgetSubtasks
 }
 
-/** A row of the Project widget. */
+/** A row of the Project widget. `project`: the task's project name, on a saved view's rows only (widget-view-project, #3586). */
 export interface ShellWidgetProjectRow {
   id: string
   title?: string
+  project?: string
   due?: string
   time?: string
   priority: number

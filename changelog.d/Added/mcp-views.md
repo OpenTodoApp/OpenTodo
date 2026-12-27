@@ -1,0 +1,1 @@
+- **AI assistants can make saved views.** Over MCP an assistant lists your views and creates or changes a list view from a query ("a view with my urgent work tasks"); the in-app assistant can propose a new view for you to review (#3283).

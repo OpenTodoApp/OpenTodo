@@ -197,6 +197,7 @@
       "workspace_id"
     ],
     "project_prefs": [
+      "card_covers",
       "card_notes",
       "completed",
       "completed_in_place",
@@ -286,8 +287,10 @@
       "billable",
       "billing_text",
       "blocked_by",
+      "co_assignees",
       "completed_at",
       "completed_by",
+      "cover",
       "created_at",
       "created_by",
       "day_part",
@@ -298,6 +301,8 @@
       "energy",
       "estimate_minutes",
       "evening",
+      "event_at",
+      "event_link",
       "flow_mode",
       "habit",
       "habit_amount",
@@ -305,6 +310,7 @@
       "habit_ask",
       "habit_color",
       "habit_graduated_at",
+      "habit_mode",
       "habit_period",
       "habit_step",
       "habit_target",
@@ -331,10 +337,12 @@
       "sector",
       "series_id",
       "skipped",
+      "slipped",
       "span",
       "split_from",
       "start",
       "start_time",
+      "time_blocks",
       "tiny",
       "title",
       "workspace_id"
@@ -473,7 +481,10 @@
       "upcoming_subtasks",
       "upcoming_today",
       "week_start",
-      "welcome"
+      "welcome",
+      "workspace_priority_names",
+      "workspace_themes",
+      "workspace_titles"
     ],
     "view": [
       "card_notes",
@@ -605,7 +616,8 @@
       "priority_name_2",
       "priority_name_3",
       "priority_name_4",
-      "quick_queries"
+      "quick_queries",
+      "workspace_priority_names"
     ],
     "view": [
       "name",

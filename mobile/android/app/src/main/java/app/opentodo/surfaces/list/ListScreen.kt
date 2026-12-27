@@ -37,6 +37,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -44,8 +45,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isAltPressed
@@ -55,11 +54,7 @@ import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.zIndex
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
@@ -129,6 +124,17 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier) 
     }
     // The sections a row is dragged into from another (native-list-move).
     val across = remember(view) { view?.sections.orEmpty().filter { it.across == true && it.reorderable }.map { it.id }.toSet() }
+    // A row's drag (android-list-drag): followed by the list, dropped where its line shows.
+    val drag = remember(surface) { ListDrag() }
+    val dropAt by rememberUpdatedState { key: String ->
+        val from = items.indexOfFirst { it.key == key }
+        val moved = items.getOrNull(from) as? ListItem.Row
+        val aim = if (moved != null) aimOf(list, items, key, drag.finger, across) else null
+        if (moved != null && aim != null) ListModel.dropped(items, from, aim, across)?.let { (section, next) ->
+            haptic("tick")
+            surface.reorder(section, next, moved.row.id, across = section != moved.section)
+        }
+    }
     // Upcoming's week (calm-mobile): the chosen day, and the strip kept under the header once its
     // own place has scrolled away.
     var picked by remember(surface) { mutableStateOf<String?>(null) }
@@ -147,7 +153,7 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier) 
     Box(modifier.fillMaxSize().background(kit.color("canvas"))) {
         PageGlow(Modifier.fillMaxWidth(), hue = hueColor(view?.hue))
         PullToSync(surface.syncing, surface::sync, view?.words?.syncing ?: "") {
-            LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(top = 48.dp, bottom = bottom + 72.dp)) {
+            LazyColumn(Modifier.fillMaxSize().followsDrag(drag) { dropAt(it) }, state = list, contentPadding = PaddingValues(top = 48.dp, bottom = bottom + 72.dp)) {
                 item(key = "title") { PageTitle(view?.title ?: "", lead = view?.subtitle, mark = hueColor(view?.mark)) }
                 items(items, key = { it.key }, contentType = { it::class }) { item ->
                     val m = Modifier.animateItem().padding(horizontal = Tokens.Space.PAGE_GUTTER.dp)
@@ -175,37 +181,23 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier) 
                                 item.row.actions.firstOrNull { it.id == "complete" }?.let { surface.act(it, item.section) }
                             },
                             onOpen = { surface.open(item.row.route) },
-                            onHold = { surface.openMenu(ListMenu.Row(item.row, item.section)) },
-                            onLift = { haptic("selection") },
+                            onHold = {
+                                haptic("selection")
+                                drag.arm(item.key, topOf(list, item.key), item.reorderable) { surface.openMenu(ListMenu.Row(item.row, item.section)) }
+                            },
                             onAction = { id -> item.row.actions.firstOrNull { it.id == id }?.let { surface.act(it, item.section) } },
-                            reorderable = item.reorderable,
+                            held = drag.key == item.key,
+                            lifted = drag.moving && drag.key == item.key,
                             open = item.open,
                             onFold = { surface.foldRow(item.row) },
                             selected = surface.openRoute == item.row.route,
-                            onDrop = { steps ->
-                                // Into another section the web app says takes it (native-list-move), or within its own.
-                                val landed = ListModel.landed(items, items.indexOf(item), steps, across)
-                                if (landed != null) {
-                                    val (section, next) = landed
-                                    val own = items.filterIsInstance<ListItem.Row>().filter { it.section == item.section }.map { it.row.id }
-                                    if (section != item.section || next != own) {
-                                        haptic("tick")
-                                        surface.reorder(section, next, item.row.id, across = section != item.section)
-                                    }
-                                } else {
-                                    val ids = items.filterIsInstance<ListItem.Row>().filter { it.section == item.section }.map { it.row.id }
-                                    ListModel.moved(ids, item.row.id, steps)?.let { next ->
-                                        haptic("tick")
-                                        surface.reorder(item.section, next, item.row.id)
-                                    }
-                                }
-                            },
                         )
                         is ListItem.More -> KitTextButton(view!!.words.more.replace("{count}", item.count.toString()), { surface.open(surface.route ?: "/today") }, m)
                         is ListItem.Empty -> EmptyState(item.empty.title, m, detail = item.empty.body)
                     }
                 }
             }
+            DragLayer(drag, list, items, across, bottom)
         }
         if (pinStrip) (items.getOrNull(stripAt - 1) as? ListItem.Strip)?.let { strip ->
             WeekStrip(
@@ -284,9 +276,10 @@ private fun SwipeRow(
     onOpen: () -> Unit,
     onHold: () -> Unit,
     onAction: (String) -> Unit,
-    reorderable: Boolean,
-    onDrop: (Int) -> Unit,
-    onLift: () -> Unit,
+    /** Held: tinted until the release (android-list-drag). */
+    held: Boolean = false,
+    /** Lifted by a drag: a faint stand-in stays in its place while the row follows the finger. */
+    lifted: Boolean = false,
     open: Boolean? = null,
     /** The task shown in the tablet's detail pane (native-tablet-android D3). */
     selected: Boolean = false,
@@ -302,41 +295,9 @@ private fun SwipeRow(
     val right = row.actions.firstOrNull { it.id == "complete" }
     val left = row.actions.firstOrNull { it.id == "schedule" }
     val indent = ((row.depth ?: 0L).coerceAtMost(4L).toInt() * 24).dp
-    // A hold tints the row; releasing opens its menu, a move after the hold drags it (app-shell's
-    // coarse-pointer rows; reorderable sections only). The row's own long click takes the rest of
-    // the touch, so the finger is followed in the Initial pass, before it.
-    var held by remember(row.id) { mutableStateOf(false) }
-    var lift by remember(row.id) { mutableStateOf<Float?>(null) }
-    var height by remember { mutableStateOf(1) }
-    val slop = with(density) { 8.dp.toPx() }
     Box(
         modifier.fillMaxWidth()
-            .onSizeChanged { height = it.height.coerceAtLeast(1) }
-            .zIndex(if (lift != null) 1f else 0f)
-            .graphicsLayer {
-                translationY = lift ?: 0f
-                if (lift != null) { shadowElevation = 8.dp.toPx(); this.shape = shape }
-            }
-            .pointerInput(row.id, reorderable) {
-                awaitEachGesture {
-                    val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                    var start: Float? = null
-                    while (true) {
-                        val c = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id } ?: break
-                        // On screen, the finger is where the row's layer puts it plus the layer's lift.
-                        val y = c.position.y + (lift ?: 0f)
-                        if (held && start == null) start = y
-                        if (!c.pressed) {
-                            val dy = start?.let { y - it } ?: 0f
-                            if (held) { if (reorderable && abs(dy) >= slop) onDrop(Math.round(dy / height)) else onHold() }
-                            held = false
-                            lift = null
-                            break
-                        }
-                        if (held && reorderable && start != null) lift = y - start
-                    }
-                }
-            }
+            .graphicsLayer { alpha = if (lifted) 0.3f else 1f }
             // A hardware keyboard on a focused row (native-tablet-android D4): Space completes, Delete
             // is the menu's delete; Enter opens (the row's click) and Up and Down move the focus.
             // Anything else, and any key with a modifier, goes on to the web app's shortcuts.
@@ -391,7 +352,7 @@ private fun SwipeRow(
             .drawBehind { if (divider) drawLine(hairline, Offset((48.dp + indent).toPx(), 0f), Offset(size.width, 0f), 1.dp.toPx()) }
             .padding(start = indent)) {
             TaskRow(
-                remember(row) { rowModel(row) }, onCheck = onCheck, onOpen = onOpen, onAction = onAction, onHold = { held = true; onLift() },
+                remember(row) { rowModel(row) }, onCheck = onCheck, onOpen = onOpen, onAction = onAction, onHold = onHold,
                 trailing = if (open != null) ({ FoldButton(open, row.fold?.let { if (open) it.collapse else it.expand } ?: "", onFold) }) else null,
             )
         }

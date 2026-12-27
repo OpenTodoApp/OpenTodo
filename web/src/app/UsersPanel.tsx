@@ -309,9 +309,9 @@ export function UsersView(p: UsersViewProps) {
                   <Menu label={t('Actions for {label}', { label })} trigger={<Icon name="ellipsis" />} kind="menu" triggerClassName="ui-btn ui-btn--ghost ui-btn--sm ui-btn--icon">
                     <MenuGroup>
                       {a.role && <MenuItem label={a.role === 'admin' ? t('Make admin') : t('Make member')} icon="shield-check" disabled={disabled} onSelect={() => p.onRole(u, a.role!)} />}
-                      {a.deactivate && <MenuItem label={t('Deactivate')} icon="lock" shortcut="D" disabled={disabled} onSelect={() => p.onDeactivate(u)} />}
-                      {a.reactivate && <MenuItem label={t('Reactivate')} icon="rotate-ccw" shortcut="D" disabled={disabled} onSelect={() => p.onReactivate(u)} />}
-                      {a.reset && <MenuItem label={t('Reset password')} icon="key-round" shortcut="R" disabled={disabled} onSelect={() => p.onReset(u)} />}
+                      {a.deactivate && <MenuItem label={t('Deactivate')} icon="lock" shortcut="d" disabled={disabled} onSelect={() => p.onDeactivate(u)} />}
+                      {a.reactivate && <MenuItem label={t('Reactivate')} icon="rotate-ccw" shortcut="d" disabled={disabled} onSelect={() => p.onReactivate(u)} />}
+                      {a.reset && <MenuItem label={t('Reset password')} icon="key-round" shortcut="r" disabled={disabled} onSelect={() => p.onReset(u)} />}
                       {a.mfaReset && <MenuItem label={t('Reset two-factor authentication')} icon="shield-check" disabled={disabled} onSelect={() => p.onMfaReset(u)} />}
                       {a.transfer && <MenuItem label={t('Transfer ownership')} icon="users" disabled={disabled} onSelect={() => p.onOpenDialog({ kind: 'transfer', user: u })} />}
                     </MenuGroup>

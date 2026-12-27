@@ -9,7 +9,7 @@
       "required": ["ref", "status"],
       "properties": {
         "ref": {"type": "string", "description": "the id or id prefix given on the command line"},
-        "status": {"enum": ["completed", "reopened", "deleted", "unchanged"]}
+        "status": {"enum": ["completed", "reopened", "deleted", "changed", "unchanged"]}
       }
     }
   ]

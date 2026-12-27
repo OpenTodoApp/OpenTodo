@@ -47,6 +47,7 @@ export const tr: Vocabulary = {
     'next-quarter': ['gelecek çeyrek', 'gelecek çeyrekte'],
   },
   eveningWords: ['bu akşam'],
+  nowWords: ['şimdi'],
   morningWords: ['bu sabah'],
   afternoonWords: ['bu öğleden sonra'],
   partWords: { morning: ['sabah'], afternoon: ['öğleden sonra'], evening: ['akşam'] },

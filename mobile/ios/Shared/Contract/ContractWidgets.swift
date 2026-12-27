@@ -144,19 +144,21 @@ public struct ShellWidgetInboxRow: Codable, Equatable, Sendable, ContractValidat
     }
 }
 
-/// A row of the Project widget.
+/// A row of the Project widget. `project`: the task's project name, on a saved view's rows only (widget-view-project, #3586).
 public struct ShellWidgetProjectRow: Codable, Equatable, Sendable, ContractValidating {
     public var id: String
     public var title: String?
+    public var project: String?
     public var due: String?
     public var time: String?
     public var priority: Int
     public var deadline: String?
     public var subtasks: ShellWidgetSubtasks?
 
-    public init(id: String, title: String? = nil, due: String? = nil, time: String? = nil, priority: Int, deadline: String? = nil, subtasks: ShellWidgetSubtasks? = nil) {
+    public init(id: String, title: String? = nil, project: String? = nil, due: String? = nil, time: String? = nil, priority: Int, deadline: String? = nil, subtasks: ShellWidgetSubtasks? = nil) {
         self.id = id
         self.title = title
+        self.project = project
         self.due = due
         self.time = time
         self.priority = priority

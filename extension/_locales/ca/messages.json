@@ -218,5 +218,13 @@
   },
   "tokenAccess": {
     "message": "El desat directe necessita accés a l’adreça del teu servidor; el navegador no l’ha concedit."
+  },
+  "sidebarTitle": {
+    "message": "OpenTodo",
+    "description": "Title of the extension's panel in Firefox's sidebar."
+  },
+  "sidebarNoServer": {
+    "message": "Indica l’adreça del teu servidor per veure aquí les teves llistes.",
+    "description": "Firefox sidebar text before a server address is set."
   }
 }

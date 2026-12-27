@@ -29,6 +29,7 @@
           "project": "string",
           "remind": "string_list",
           "repeat": "string",
+          "section": "string",
           "sector": "string",
           "span": "bool",
           "start": "string",
@@ -128,6 +129,7 @@
           "ref": "required"
         },
         "flags": {
+          "completed-at": "string",
           "subtasks": "bool"
         },
         "output": {
@@ -157,6 +159,7 @@
           "project": "string",
           "repeat": "string",
           "rotate": "string",
+          "section": "string",
           "sector": "string",
           "span": "bool",
           "start": "string",
@@ -240,6 +243,7 @@
           "date": "string",
           "note": "string",
           "skip": "bool",
+          "slipped": "bool",
           "tiny": "bool"
         },
         "output": {
@@ -766,6 +770,26 @@
           "(type)": "object"
         }
       },
+      "section add": {
+        "args": {
+          "name": "required"
+        },
+        "flags": {
+          "idempotency-key": "string",
+          "project": "string"
+        },
+        "output": {
+          "(type)": "ref:section"
+        }
+      },
+      "section list": {
+        "flags": {
+          "project": "string"
+        },
+        "output": {
+          "(type)": "array"
+        }
+      },
       "skill": {
         "output": {
           "(type)": "ref:skill"
@@ -988,6 +1012,7 @@
         },
         "flags": {
           "adopt": "bool",
+          "format": "string",
           "whole": "bool"
         },
         "output": {
@@ -1043,6 +1068,7 @@
           "dir": "optional"
         },
         "flags": {
+          "quiet": "string",
           "take-over": "bool"
         },
         "output": {
@@ -1251,6 +1277,7 @@
         "kept": "integer",
         "kept_days": "integer",
         "kept_of": "integer",
+        "mode": "string",
         "overdue": "boolean",
         "pending": "boolean",
         "project_id": "string|null",
@@ -1530,6 +1557,15 @@
         "reason": "string",
         "rule_id": "string",
         "task_id": "string"
+      },
+      "section": {
+        "(type)": "object",
+        "created_at": "number",
+        "deleted_at": "number|null",
+        "id": "string",
+        "name": "string",
+        "position": "number",
+        "project_id": "string"
       },
       "skill": {
         "(type)": "object",
@@ -2204,6 +2240,10 @@
       "400",
       "listed"
     ],
+    "not_webhook": [
+      "400",
+      "listed"
+    ],
     "note_ahead": [
       "409",
       "listed"
@@ -2326,6 +2366,10 @@
       "listed"
     ],
     "routine_changed": [
+      "409",
+      "listed"
+    ],
+    "routine_off": [
       "409",
       "listed"
     ],
@@ -2619,6 +2663,7 @@
         "position": "number"
       },
       "project_prefs": {
+        "card_covers": "bool",
         "card_notes": "bool",
         "completed": "string",
         "completed_in_place": "string",
@@ -2730,8 +2775,10 @@
         "billable": "bool",
         "billing_text": "string",
         "blocked_by": "id_list",
+        "co_assignees": "id_list",
         "completed_at": "nullable_number",
         "completed_by": "nullable_string",
+        "cover": "string",
         "created_at": "number",
         "created_by": "nullable_string",
         "day_part": "day_part",
@@ -2742,6 +2789,8 @@
         "energy": "energy",
         "estimate_minutes": "positive_int",
         "evening": "bool",
+        "event_at": "event_at",
+        "event_link": "nullable_string",
         "flow_mode": "string",
         "habit": "bool",
         "habit_amount": "number",
@@ -2749,6 +2798,7 @@
         "habit_ask": "bool",
         "habit_color": "string",
         "habit_graduated_at": "nullable_number",
+        "habit_mode": "string",
         "habit_period": "string",
         "habit_step": "number",
         "habit_target": "number",
@@ -2776,10 +2826,12 @@
         "sector": "sector",
         "series_id": "nullable_string",
         "skipped": "bool",
+        "slipped": "bool",
         "span": "bool",
         "split_from": "split",
         "start": "start",
         "start_time": "nullable_clock",
+        "time_blocks": "time_blocks",
         "tiny": "bool",
         "title": "string",
         "workspace_id": "nullable_string"
@@ -2921,7 +2973,10 @@
         "upcoming_subtasks": "string",
         "upcoming_today": "string",
         "week_start": "string",
-        "welcome": "string"
+        "welcome": "string",
+        "workspace_priority_names": "string",
+        "workspace_themes": "string",
+        "workspace_titles": "string"
       },
       "views": {
         "card_notes": "bool",
@@ -3106,6 +3161,7 @@
         "items[].billable": "boolean?",
         "items[].billing_text": "string?",
         "items[].blocked_by": "array?",
+        "items[].co_assignees": "array|null?",
         "items[].day_part": "string|null?",
         "items[].deadline": "string|null?",
         "items[].description": "string?",
@@ -3124,6 +3180,7 @@
         "items[].habit_amount": "number?",
         "items[].habit_anchor": "string?",
         "items[].habit_ask": "boolean?",
+        "items[].habit_mode": "string?",
         "items[].habit_period": "string?",
         "items[].habit_step": "number?",
         "items[].habit_target": "integer?",
@@ -3150,6 +3207,24 @@
         "items[].start": "string|null?",
         "items[].title": "string",
         "items[].workspace_id": "string|null?"
+      },
+      "kind": "write"
+    },
+    "create_view": {
+      "arguments": {
+        "client_request_id": "string?",
+        "color": "string?",
+        "group_by": "string?",
+        "icon": "string|null?",
+        "id": "string?",
+        "layout": "string?",
+        "name": "string",
+        "pinned": "boolean?",
+        "query": "string",
+        "show_completed": "boolean?",
+        "sort_by": "string?",
+        "sort_dir": "string?",
+        "workspace_id": "string|null?"
       },
       "kind": "write"
     },
@@ -3214,6 +3289,36 @@
         "timezone": "string?"
       },
       "kind": "read"
+    },
+    "list_activity": {
+      "arguments": {
+        "by": "string?",
+        "cursor": "string?",
+        "kinds": "array?",
+        "limit": "integer?",
+        "project_id": "string?",
+        "since": "string?",
+        "timezone": "string?",
+        "until": "string?",
+        "workspace": "string?"
+      },
+      "kind": "read",
+      "result": {
+        "_notice": "string",
+        "events": "array",
+        "events[].actor_id": "string",
+        "events[].at": "string",
+        "events[].by_you": "boolean",
+        "events[].category": "string",
+        "events[].entity": "string",
+        "events[].entity_id": "string",
+        "events[].id": "string",
+        "events[].kind": "string",
+        "events[].project_id": "string",
+        "events[].task_id": "string",
+        "events[].untrusted_text": "object",
+        "server_time": "string"
+      }
     },
     "list_calendar_events": {
       "arguments": {
@@ -3428,6 +3533,17 @@
         "total_minutes": "number"
       }
     },
+    "list_views": {
+      "arguments": {
+        "workspace": "string?"
+      },
+      "kind": "read",
+      "result": {
+        "_notice": "string",
+        "server_time": "string",
+        "views": "array"
+      }
+    },
     "list_workspaces": {
       "kind": "read",
       "result": {
@@ -3633,6 +3749,13 @@
       },
       "kind": "write"
     },
+    "undo_write": {
+      "arguments": {
+        "confirm": "boolean?",
+        "write_id": "string"
+      },
+      "kind": "write"
+    },
     "update_calendar_event": {
       "arguments": {
         "all_day": "boolean?",
@@ -3736,6 +3859,7 @@
         "updates[].billable": "boolean?",
         "updates[].billing_text": "string?",
         "updates[].blocked_by": "array?",
+        "updates[].co_assignees": "array|null?",
         "updates[].day_part": "string|null?",
         "updates[].deadline": "string|null?",
         "updates[].description": "string?",
@@ -3750,6 +3874,7 @@
         "updates[].habit_amount": "number?",
         "updates[].habit_anchor": "string?",
         "updates[].habit_ask": "boolean?",
+        "updates[].habit_mode": "string?",
         "updates[].habit_period": "string?",
         "updates[].habit_step": "number?",
         "updates[].habit_target": "integer?",
@@ -3783,6 +3908,22 @@
         "updates[].id": "string",
         "updates[].note": "string?",
         "updates[].started_at": "string?"
+      },
+      "kind": "write"
+    },
+    "update_view": {
+      "arguments": {
+        "color": "string?",
+        "group_by": "string?",
+        "icon": "string|null?",
+        "id": "string",
+        "layout": "string?",
+        "name": "string?",
+        "pinned": "boolean?",
+        "query": "string?",
+        "show_completed": "boolean?",
+        "sort_by": "string?",
+        "sort_dir": "string?"
       },
       "kind": "write"
     }
@@ -3984,6 +4125,7 @@
       "workspace_id": "nullable_string"
     },
     "project_prefs": {
+      "card_covers": "bool",
       "card_notes": "bool",
       "completed": "string",
       "completed_in_place": "string",
@@ -4073,8 +4215,10 @@
       "billable": "bool",
       "billing_text": "string",
       "blocked_by": "id_list",
+      "co_assignees": "id_list",
       "completed_at": "nullable_number",
       "completed_by": "nullable_string",
+      "cover": "string",
       "created_at": "number",
       "created_by": "nullable_string",
       "day_part": "day_part",
@@ -4085,6 +4229,8 @@
       "energy": "energy",
       "estimate_minutes": "positive_int",
       "evening": "bool",
+      "event_at": "event_at",
+      "event_link": "nullable_string",
       "flow_mode": "string",
       "habit": "bool",
       "habit_amount": "number",
@@ -4092,6 +4238,7 @@
       "habit_ask": "bool",
       "habit_color": "string",
       "habit_graduated_at": "nullable_number",
+      "habit_mode": "string",
       "habit_period": "string",
       "habit_step": "number",
       "habit_target": "number",
@@ -4118,10 +4265,12 @@
       "sector": "sector",
       "series_id": "nullable_string",
       "skipped": "bool",
+      "slipped": "bool",
       "span": "bool",
       "split_from": "split",
       "start": "start",
       "start_time": "nullable_clock",
+      "time_blocks": "time_blocks",
       "tiny": "bool",
       "title": "string",
       "workspace_id": "nullable_string"
@@ -4260,7 +4409,10 @@
       "upcoming_subtasks": "string",
       "upcoming_today": "string",
       "week_start": "string",
-      "welcome": "string"
+      "welcome": "string",
+      "workspace_priority_names": "string",
+      "workspace_themes": "string",
+      "workspace_titles": "string"
     },
     "view": {
       "card_notes": "bool",
@@ -4650,6 +4802,9 @@
       "statuses": [
         "200"
       ]
+    },
+    "DELETE /api/v1/rules/{id}/hook": {
+      "policy": "signed-in.full-tokens.recent"
     },
     "DELETE /api/v1/sections/{id}": {
       "policy": "signed-in"
@@ -5276,6 +5431,7 @@
         "events[].end.tz": "string|null",
         "events[].free": "boolean",
         "events[].id": "string",
+        "events[].link": "string",
         "events[].location": "string",
         "events[].rev": "string",
         "events[].start": "object",
@@ -7201,6 +7357,17 @@
         "200"
       ]
     },
+    "GET /api/v1/rules/{id}/hook": {
+      "policy": "signed-in.full-tokens",
+      "response": {
+        "hook": "object|null",
+        "hook.created_at": "number",
+        "hook.last_used_at": "number|null"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
     "GET /api/v1/rules/{id}/runs": {
       "policy": "signed-in",
       "response": {
@@ -7831,8 +7998,10 @@
         "tasks[].billing_text": "string",
         "tasks[].blocked_by": "id_list",
         "tasks[].body_version": "string",
+        "tasks[].co_assignees": "id_list",
         "tasks[].completed_at": "nullable_number",
         "tasks[].completed_by": "nullable_string",
+        "tasks[].cover": "string",
         "tasks[].created_at": "number",
         "tasks[].created_by": "nullable_string",
         "tasks[].day_part": "day_part",
@@ -7843,6 +8012,8 @@
         "tasks[].energy": "energy",
         "tasks[].estimate_minutes": "positive_int",
         "tasks[].evening": "bool",
+        "tasks[].event_at": "event_at",
+        "tasks[].event_link": "nullable_string",
         "tasks[].fields": "object",
         "tasks[].flow_mode": "string",
         "tasks[].habit": "bool",
@@ -7851,6 +8022,7 @@
         "tasks[].habit_ask": "bool",
         "tasks[].habit_color": "string",
         "tasks[].habit_graduated_at": "nullable_number",
+        "tasks[].habit_mode": "string",
         "tasks[].habit_period": "string",
         "tasks[].habit_step": "number",
         "tasks[].habit_target": "number",
@@ -7878,10 +8050,12 @@
         "tasks[].sector": "sector",
         "tasks[].series_id": "nullable_string",
         "tasks[].skipped": "bool",
+        "tasks[].slipped": "bool",
         "tasks[].span": "bool",
         "tasks[].split_from": "split",
         "tasks[].start": "start",
         "tasks[].start_time": "nullable_clock",
+        "tasks[].time_blocks": "time_blocks",
         "tasks[].tiny": "bool",
         "tasks[].title": "string",
         "tasks[].workspace_id": "nullable_string"
@@ -7896,8 +8070,10 @@
         "billing_text": "string",
         "blocked_by": "id_list",
         "body_version": "string",
+        "co_assignees": "id_list",
         "completed_at": "nullable_number",
         "completed_by": "nullable_string",
+        "cover": "string",
         "created_at": "number",
         "created_by": "nullable_string",
         "day_part": "day_part",
@@ -7908,6 +8084,8 @@
         "energy": "energy",
         "estimate_minutes": "positive_int",
         "evening": "bool",
+        "event_at": "event_at",
+        "event_link": "nullable_string",
         "fields": "object",
         "flow_mode": "string",
         "habit": "bool",
@@ -7916,6 +8094,7 @@
         "habit_ask": "bool",
         "habit_color": "string",
         "habit_graduated_at": "nullable_number",
+        "habit_mode": "string",
         "habit_period": "string",
         "habit_step": "number",
         "habit_target": "number",
@@ -7943,10 +8122,12 @@
         "sector": "sector",
         "series_id": "nullable_string",
         "skipped": "bool",
+        "slipped": "bool",
         "span": "bool",
         "split_from": "split",
         "start": "start",
         "start_time": "nullable_clock",
+        "time_blocks": "time_blocks",
         "tiny": "bool",
         "title": "string",
         "workspace_id": "nullable_string"
@@ -8693,6 +8874,7 @@
         "event.end.tz": "string|null",
         "event.free": "boolean",
         "event.id": "string",
+        "event.link": "string",
         "event.location": "string",
         "event.rev": "string",
         "event.start": "object",
@@ -9298,8 +9480,10 @@
         "billable": "bool?",
         "billing_text": "string?",
         "blocked_by": "id_list?",
+        "co_assignees": "id_list?",
         "completed_at": "nullable_number?",
         "completed_by": "nullable_string?",
+        "cover": "string?",
         "created_at": "number?",
         "created_by": "nullable_string?",
         "day_part": "day_part?",
@@ -9310,6 +9494,8 @@
         "energy": "energy?",
         "estimate_minutes": "positive_int?",
         "evening": "bool?",
+        "event_at": "event_at?",
+        "event_link": "nullable_string?",
         "flow_mode": "string?",
         "habit": "bool?",
         "habit_amount": "number?",
@@ -9317,6 +9503,7 @@
         "habit_ask": "bool?",
         "habit_color": "string?",
         "habit_graduated_at": "nullable_number?",
+        "habit_mode": "string?",
         "habit_period": "string?",
         "habit_step": "number?",
         "habit_target": "number?",
@@ -9343,10 +9530,12 @@
         "sector": "sector?",
         "series_id": "nullable_string?",
         "skipped": "bool?",
+        "slipped": "bool?",
         "span": "bool?",
         "split_from": "split?",
         "start": "start?",
         "start_time": "nullable_clock?",
+        "time_blocks": "time_blocks?",
         "tiny": "bool?",
         "title": "string?",
         "workspace_id": "nullable_string?"
@@ -9358,8 +9547,10 @@
         "billing_text": "string",
         "blocked_by": "id_list",
         "body_version": "string",
+        "co_assignees": "id_list",
         "completed_at": "nullable_number",
         "completed_by": "nullable_string",
+        "cover": "string",
         "created_at": "number",
         "created_by": "nullable_string",
         "day_part": "day_part",
@@ -9370,6 +9561,8 @@
         "energy": "energy",
         "estimate_minutes": "positive_int",
         "evening": "bool",
+        "event_at": "event_at",
+        "event_link": "nullable_string",
         "fields": "object",
         "flow_mode": "string",
         "habit": "bool",
@@ -9378,6 +9571,7 @@
         "habit_ask": "bool",
         "habit_color": "string",
         "habit_graduated_at": "nullable_number",
+        "habit_mode": "string",
         "habit_period": "string",
         "habit_step": "number",
         "habit_target": "number",
@@ -9405,10 +9599,12 @@
         "sector": "sector",
         "series_id": "nullable_string",
         "skipped": "bool",
+        "slipped": "bool",
         "span": "bool",
         "split_from": "split",
         "start": "start",
         "start_time": "nullable_clock",
+        "time_blocks": "time_blocks",
         "tiny": "bool",
         "title": "string",
         "workspace_id": "nullable_string"
@@ -10225,6 +10421,7 @@
         "event.end.tz": "string|null",
         "event.free": "boolean",
         "event.id": "string",
+        "event.link": "string",
         "event.location": "string",
         "event.rev": "string",
         "event.start": "object",
@@ -10722,6 +10919,16 @@
       },
       "statuses": [
         "202"
+      ]
+    },
+    "POST /api/v1/hooks/{secret}": {
+      "policy": "public",
+      "response": {
+        "outcome": "string",
+        "run_id": "string"
+      },
+      "statuses": [
+        "200"
       ]
     },
     "POST /api/v1/import": {
@@ -12443,6 +12650,18 @@
         "200"
       ]
     },
+    "POST /api/v1/rules/{id}/hook": {
+      "policy": "signed-in.full-tokens.recent",
+      "response": {
+        "hook": "object|null",
+        "hook.created_at": "number",
+        "hook.last_used_at": "number|null",
+        "url": "string"
+      },
+      "statuses": [
+        "201"
+      ]
+    },
     "POST /api/v1/rules/{id}/run": {
       "policy": "signed-in",
       "request": {
@@ -12878,8 +13097,10 @@
         "billable": "bool?",
         "billing_text": "string?",
         "blocked_by": "id_list?",
+        "co_assignees": "id_list?",
         "completed_at": "nullable_number?",
         "completed_by": "nullable_string?",
+        "cover": "string?",
         "created_at": "number?",
         "created_by": "nullable_string?",
         "day_part": "day_part?",
@@ -12890,6 +13111,8 @@
         "energy": "energy?",
         "estimate_minutes": "positive_int?",
         "evening": "bool?",
+        "event_at": "event_at?",
+        "event_link": "nullable_string?",
         "flow_mode": "string?",
         "habit": "bool?",
         "habit_amount": "number?",
@@ -12897,6 +13120,7 @@
         "habit_ask": "bool?",
         "habit_color": "string?",
         "habit_graduated_at": "nullable_number?",
+        "habit_mode": "string?",
         "habit_period": "string?",
         "habit_step": "number?",
         "habit_target": "number?",
@@ -12923,10 +13147,12 @@
         "sector": "sector?",
         "series_id": "nullable_string?",
         "skipped": "bool?",
+        "slipped": "bool?",
         "span": "bool?",
         "split_from": "split?",
         "start": "start?",
         "start_time": "nullable_clock?",
+        "time_blocks": "time_blocks?",
         "tiny": "bool?",
         "title": "string?",
         "workspace_id": "nullable_string?"
@@ -12938,8 +13164,10 @@
         "billing_text": "string",
         "blocked_by": "id_list",
         "body_version": "string",
+        "co_assignees": "id_list",
         "completed_at": "nullable_number",
         "completed_by": "nullable_string",
+        "cover": "string",
         "created_at": "number",
         "created_by": "nullable_string",
         "day_part": "day_part",
@@ -12950,6 +13178,8 @@
         "energy": "energy",
         "estimate_minutes": "positive_int",
         "evening": "bool",
+        "event_at": "event_at",
+        "event_link": "nullable_string",
         "fields": "object",
         "flow_mode": "string",
         "habit": "bool",
@@ -12958,6 +13188,7 @@
         "habit_ask": "bool",
         "habit_color": "string",
         "habit_graduated_at": "nullable_number",
+        "habit_mode": "string",
         "habit_period": "string",
         "habit_step": "number",
         "habit_target": "number",
@@ -12985,10 +13216,12 @@
         "sector": "sector",
         "series_id": "nullable_string",
         "skipped": "bool",
+        "slipped": "bool",
         "span": "bool",
         "split_from": "split",
         "start": "start",
         "start_time": "nullable_clock",
+        "time_blocks": "time_blocks",
         "tiny": "bool",
         "title": "string",
         "workspace_id": "nullable_string"

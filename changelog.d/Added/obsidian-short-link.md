@@ -1,0 +1,1 @@
+- **A sent line in Obsidian shows a short "OpenTodo" link.** Reading view and Live Preview draw the `[opentodo:: …]` field as one word that opens the task, instead of the full address; the note's text stays the same.

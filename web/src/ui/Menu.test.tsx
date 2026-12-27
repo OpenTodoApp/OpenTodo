@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 import { describe, expect, it, vi } from 'vitest'
 import { Menu } from './overlay/Menu'
-import { nextIndex } from './Menu'
+import { MenuItem, nextIndex } from './Menu'
+import { setSingleKeys } from '../lib/singleKeys'
 import * as stories from './Menu.stories'
 import { storiesOf } from './storyTest'
 import { click, key, render, waitFor } from './test-utils'
@@ -9,6 +10,28 @@ import { click, key, render, waitFor } from './test-utils'
 // The fixture is the workbench's UI/Menu story, left uncontrolled so it opens from its trigger;
 // `calls` records the id of each chosen item (rename, up, down, pin, start, delete).
 const { Open: ViewMenu } = storiesOf(stories)
+
+async function shortcutMenu(calls: string[]) {
+  const r = await render(<Menu label="Actions" trigger="Open menu" kind="menu">
+    <MenuItem label="Check in" shortcut="Space" onSelect={() => calls.push('check')} />
+    <MenuItem label="Complete" shortcut="c" onSelect={() => calls.push('complete')} />
+    <MenuItem label="Rename" shortcut="F2" onSelect={() => calls.push('rename')} />
+    <MenuItem label="Move up" shortcut="Alt+↑" onSelect={() => calls.push('up')} />
+    <MenuItem label="Move down" shortcut="Alt+↓" disabled onSelect={() => calls.push('down')} />
+    <MenuItem label="Delete" shortcut="Delete / Backspace" onSelect={() => calls.push('delete')} />
+    <MenuItem label="Help" shortcut="g ?" onSelect={() => calls.push('help')} />
+    <MenuItem label="Keyboard shortcuts" shortcut="?" onSelect={() => calls.push('shortcuts')} />
+    <MenuItem label="Shifted action" shortcut="Shift+Space" onSelect={() => calls.push('shifted')} />
+    <MenuItem label="Expand" shortcut="→" onSelect={() => calls.push('expand')} />
+    <MenuItem label="Priority" shortcut="1" onSelect={() => calls.push('priority')} />
+    <input aria-label="Search field" />
+  </Menu>)
+  const trigger = r.container.querySelector('button')!
+  trigger.focus()
+  await click(trigger)
+  await waitFor(() => document.activeElement?.getAttribute('data-menu-label') === 'Check in', 'the first item has focus')
+  return { ...r, trigger }
+}
 
 async function open(calls: string[]) {
   const r = await render(<ViewMenu open={undefined} onSelect={(id) => calls.push(id)} />)
@@ -20,6 +43,121 @@ async function open(calls: string[]) {
 }
 
 describe('Menu kind="menu"', () => {
+  it.each([
+    ['c', {}, 'complete'],
+    ['F2', {}, 'rename'],
+    ['ArrowUp', { altKey: true }, 'up'],
+    ['Backspace', {}, 'delete'],
+    ['Delete', {}, 'delete'],
+    [' ', { shiftKey: true }, 'shifted'],
+    ['ф', { code: 'KeyC' }, 'complete'],
+    ['&', { code: 'Digit1' }, 'priority'],
+  ] as const)('runs the advertised shortcut %s (%j) from another item', async (k, init, expected) => {
+    const calls: string[] = []
+    const { trigger, unmount } = await shortcutMenu(calls)
+    await key(document.activeElement!, k, init)
+    expect(calls).toEqual([expected])
+    expect(document.activeElement).toBe(trigger)
+    expect(document.querySelector('[role="menu"]')).toBeNull()
+    await unmount()
+  })
+
+  it('handles direction-aware arrows through the same registry rules', async () => {
+    const calls: string[] = []
+    const { unmount } = await shortcutMenu(calls)
+    const menu = document.querySelector('[role="menu"]')!
+    menu.setAttribute('dir', 'rtl')
+    await key(document.activeElement!, 'ArrowLeft')
+    expect(calls).toEqual(['expand'])
+    await unmount()
+  })
+
+  it('runs shortcuts when focus rests on the menu overlay itself', async () => {
+    const calls: string[] = []
+    const { unmount } = await shortcutMenu(calls)
+    const panel = document.querySelector<HTMLElement>('[data-overlay]')!
+    panel.focus()
+    await key(panel, 'F2')
+    expect(calls).toEqual(['rename'])
+    await unmount()
+  })
+
+  it('matches a sequence before its final key as a standalone shortcut, and cancels wrong continuations', async () => {
+    const calls: string[] = []
+    const { unmount } = await shortcutMenu(calls)
+    await key(document.activeElement!, 'g')
+    await key(document.activeElement!, 'c')
+    expect(calls).toEqual([])
+    await key(document.activeElement!, 'g')
+    await key(document.activeElement!, 'Shift', { shiftKey: true })
+    await key(document.activeElement!, '?', { shiftKey: true })
+    expect(calls).toEqual(['help'])
+    await unmount()
+  })
+
+  it.each(['focus change', 'expiry', 'reopening'])('drops a prefix on %s', async (reason) => {
+    const calls: string[] = []
+    const { trigger, unmount } = await shortcutMenu(calls)
+    vi.useFakeTimers({ toFake: ['Date'] })
+    try {
+      await key(document.activeElement!, 'g')
+      if (reason === 'focus change') document.querySelector<HTMLElement>('[data-menu-label="Complete"]')!.focus()
+      if (reason === 'expiry') vi.setSystemTime(Date.now() + 801)
+      if (reason === 'reopening') {
+        await key(document.activeElement!, 'Escape')
+        await click(trigger)
+        await waitFor(() => document.activeElement?.getAttribute('data-menu-label') === 'Check in', 'the reopened menu')
+      }
+      await key(document.activeElement!, '?')
+      expect(calls).toEqual(['shortcuts'])
+    } finally { vi.useRealTimers(); await unmount() }
+  })
+
+  it('leaves input, composition, disabled items and held shortcuts alone', async () => {
+    const calls: string[] = []
+    const { unmount } = await shortcutMenu(calls)
+    const first = document.activeElement as HTMLElement
+    const input = document.querySelector<HTMLInputElement>('[aria-label="Search field"]')!
+    input.focus()
+    await key(input, 'c')
+    expect(document.activeElement).toBe(input)
+    first.focus()
+    await key(first, 'c', { isComposing: true })
+    await key(first, 'c', { repeat: true })
+    await key(first, 'ArrowDown', { altKey: true })
+    expect(calls).toEqual([])
+    expect(document.activeElement).toBe(first)
+    await unmount()
+  })
+
+  it('keeps type-ahead and named keys with single-key shortcuts off', async () => {
+    const calls: string[] = []
+    const { unmount } = await shortcutMenu(calls)
+    setSingleKeys(false)
+    try {
+      await key(document.activeElement!, 'c')
+      expect(document.activeElement?.getAttribute('data-menu-label')).toBe('Complete')
+      await key(document.activeElement!, 'g')
+      await key(document.activeElement!, '?')
+      expect(calls).toEqual([])
+      await key(document.activeElement!, 'F2')
+      expect(calls).toEqual(['rename'])
+    } finally { setSingleKeys(true); await unmount() }
+  })
+
+  it('keeps plain Space and Enter for focused-item activation', async () => {
+    const calls: string[] = []
+    const { unmount } = await shortcutMenu(calls)
+    await key(document.activeElement!, 'ArrowDown')
+    await key(document.activeElement!, ' ')
+    await key(document.activeElement!, 'Enter')
+    expect(calls).toEqual([])
+    expect(document.activeElement?.getAttribute('data-menu-label')).toBe('Complete')
+    await click(document.activeElement!) // Happy DOM does not synthesize native activation.
+    expect(calls).toEqual(['complete'])
+    await unmount()
+  })
+
   it('opens on the first item; Down twice then Enter runs the third enabled item and returns focus', async () => {
     const calls: string[] = []
     const { trigger, menu, unmount } = await open(calls)

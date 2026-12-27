@@ -1,0 +1,1 @@
+- **AI assistants can undo their own changes.** Every change an assistant makes over MCP now has a `write_id`, and the new `undo_write` tool previews and then takes that whole call back, leaving alone anything changed since (#3506).

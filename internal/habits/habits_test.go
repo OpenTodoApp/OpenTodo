@@ -40,6 +40,7 @@ type vectors struct {
 		WeekStart *int                      `json:"weekStart"`
 		Amount    float64                   `json:"amount"`
 		Tallies   map[string]map[string]int `json:"tallies"`
+		Mode      string                    `json:"mode"`
 	} `json:"cases"`
 	SetAmount []struct {
 		Others float64 `json:"others"`
@@ -60,7 +61,7 @@ const (
 	root   = "root-1"
 )
 
-var char = map[string]string{Blank: ".", Done: "D", Tiny: "T", Partial: "A", Skipped: "S", Missed: "M", Rest: "R", Pending: "P", Upcoming: "U"}
+var char = map[string]string{Blank: ".", Done: "D", Tiny: "T", Partial: "A", Skipped: "S", Slipped: "X", Missed: "M", Rest: "R", Pending: "P", Upcoming: "U"}
 
 func entity(fields map[string]any) opsync.Entity {
 	e := opsync.Entity{}
@@ -85,6 +86,9 @@ func recordRows(seriesID string, records map[string]string) []opsync.Entity {
 		}
 		if state == "tiny" {
 			f["tiny"] = true
+		}
+		if state == "slipped" {
+			f["slipped"] = true
 		}
 		if moved || state == "open" {
 			f["occurrence_date"] = date
@@ -136,6 +140,9 @@ func TestVectors(t *testing.T) {
 			}
 			if c.Amount > 0 {
 				all[0]["habit_amount"] = opsync.JSONOf(c.Amount)
+			}
+			if c.Mode != "" {
+				all[0]["habit_mode"] = opsync.JSONOf(c.Mode)
 			}
 			opts := Options{WeekStart: c.WeekStart}
 			for date, byDevice := range c.Tallies {

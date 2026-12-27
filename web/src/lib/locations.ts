@@ -8,6 +8,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo } from 'react'
 import { api, type MapResult } from './api'
 import { db, getMeta, setMeta } from './db'
+import { createStoredValue } from './deviceStorage'
 import { useFeature } from './features'
 import { currentLanguage, t } from './i18n'
 import { uuid } from './ids'
@@ -133,16 +134,66 @@ export function parseCoordinates(text: string): Geo | null {
 }
 
 /**
- * "Open in maps": a `geo:` link on phones (their maps app) and the position on
- * openstreetmap.org on computers ("Setting a location", scenario "Open in maps").
- * iPhones and iPads have no `geo:` handler and the iOS app refuses the scheme
- * (#3553): there it is an Apple Maps address, which opens the Maps app.
+ * Where "Open in maps" goes on this device (#3553): automatic, a provider, or a custom
+ * https link with `{lat}` and `{lon}`. Per device, never synced (open-in-maps-choice).
  */
-export function openInMapsHref(lat: number, lon: number, phone: boolean, apple = applePhone()): string {
+export type MapsApp = 'auto' | 'osm' | 'google' | 'apple' | 'custom'
+export const MAPS_APPS: readonly MapsApp[] = ['auto', 'osm', 'google', 'apple', 'custom']
+export interface MapsChoice { app: MapsApp; template: string }
+
+export const MAPS_APP_KEY = 'opentodo.mapsApp'
+const AUTO: MapsChoice = { app: 'auto', template: '' }
+
+/** Whether a custom link is usable: https, with both coordinates. */
+export function validMapsTemplate(template: string): boolean {
+  const s = template.trim()
+  if (!/^https:\/\/[^\s/]+/i.test(s) || !s.includes('{lat}') || !s.includes('{lon}')) return false
+  try {
+    return new URL(s.replaceAll('{lat}', '0').replaceAll('{lon}', '0')).protocol === 'https:'
+  } catch {
+    return false
+  }
+}
+
+const mapsChoice = createStoredValue<MapsChoice>(MAPS_APP_KEY, {
+  parse: (raw) => {
+    if (!raw) return AUTO
+    try {
+      const v = JSON.parse(raw) as Partial<MapsChoice>
+      const app = MAPS_APPS.includes(v.app as MapsApp) ? (v.app as MapsApp) : 'auto'
+      const template = typeof v.template === 'string' ? v.template : ''
+      return { app, template }
+    } catch {
+      return AUTO
+    }
+  },
+  serialize: (c) => (c.app === 'auto' && !c.template ? null : JSON.stringify(c)),
+}, { crossTab: true, server: AUTO })
+
+export const useMapsChoice = mapsChoice.use
+export const setMapsChoice = mapsChoice.set
+
+/**
+ * "Open in maps": on Automatic, a `geo:` link on phones (their maps app) and the position
+ * on openstreetmap.org on computers ("Setting a location", scenario "Open in maps").
+ * iPhones and iPads have no `geo:` handler and the iOS app refuses the scheme (#3553):
+ * there it is an Apple Maps address, which opens the Maps app. A chosen provider or a
+ * valid custom link applies everywhere; an invalid custom link reads as Automatic.
+ */
+export function openInMapsHref(lat: number, lon: number, phone: boolean, apple = applePhone(), choice: MapsChoice = mapsChoice.get()): string {
   const a = round6(lat)
   const o = round6(lon)
+  const osm = `https://www.openstreetmap.org/?mlat=${a}&mlon=${o}#map=17/${a}/${o}`
+  switch (choice.app) {
+    case 'osm': return osm
+    case 'google': return `https://www.google.com/maps/search/?api=1&query=${a},${o}`
+    case 'apple': return `https://maps.apple.com/?ll=${a},${o}&q=${a},${o}`
+    case 'custom':
+      if (validMapsTemplate(choice.template)) return choice.template.trim().replaceAll('{lat}', String(a)).replaceAll('{lon}', String(o))
+      break
+  }
   if (phone && apple) return `https://maps.apple.com/?ll=${a},${o}&q=${a},${o}`
-  return phone ? `geo:${a},${o}?q=${a},${o}` : `https://www.openstreetmap.org/?mlat=${a}&mlon=${o}#map=17/${a}/${o}`
+  return phone ? `geo:${a},${o}?q=${a},${o}` : osm
 }
 
 /** Whether this is an iPhone or iPad: the iOS app, or a browser on one (an iPad asks as a Mac with touch). */

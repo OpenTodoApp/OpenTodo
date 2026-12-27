@@ -80,7 +80,8 @@ export function useShellCounts(): ShellCounts | null {
 
 /** The native icon of a place (tab-bar-places D5). */
 function barIcon(id: string): ShellBarIcon {
-  return id.startsWith('view:') ? 'view' : id.startsWith('project:') ? 'project' : id as ShellBarIcon
+  // Nearby (nearby-tasks D4) has no native icon of its own yet: the frames draw a saved view's.
+  return id.startsWith('view:') || id === 'nearby' ? 'view' : id.startsWith('project:') ? 'project' : id as ShellBarIcon
 }
 
 // The lists a launch can open on: the frame's cold-start picture is one of them (native-chrome-android D5).

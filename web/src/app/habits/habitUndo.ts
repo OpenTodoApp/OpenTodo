@@ -18,11 +18,16 @@ export async function checkInWithUndo(seriesId: string, tiny: boolean): Promise<
   if (r?.recordId && r.recordId !== seriesId) (await import('./checkInNoteStore')).offerNote(seriesId, r.recordId)
 }
 
-/** Set a past day with the Undo toast. */
+/** Set a past day (or an avoidance habit's day) with the Undo toast. */
 export async function pickDay(seriesId: string, date: string, choice: DayChoice): Promise<void> {
   const { setPastDay } = await import('../../lib/habitActions')
   const r = await setPastDay(seriesId, date, choice)
   if (r?.entry) showUndoToast(r.label, r.entry.id)
+  if (choice === 'slipped' && r?.recordId) (await import('./checkInNoteStore')).offerNote(seriesId, r.recordId)
+  if (choice === 'clear') {
+    const notes = await import('./checkInNoteStore')
+    if (notes.pendingFor(seriesId)) notes.closeNote()
+  }
 }
 
 /** Subtract a step from today's amount, or add one (habit-targets D2), with the Undo toast. */

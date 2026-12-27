@@ -1,0 +1,1 @@
+- **Rescheduling a late repeating task moves only this time.** Picking a new day in the Schedule sheet for an overdue task that repeats on calendar dates no longer moves next year's date too (#3650).

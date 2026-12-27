@@ -45,6 +45,7 @@ import { RunDetailBody, RunsList } from './RunHistory'
 import { SharedRoutineLine, useSharedRoutine } from './SharedRoutine'
 import { ADD_PANEL_ID, CardColumn, sentenceText, WhenCard, type CardEvents, type CardState } from './StepCard'
 import { ChoicePopover } from './pickers'
+import { RoutineAddress } from './RoutineAddress'
 import { refName } from './words'
 
 /** A rule draft (a board conversion) as a routine draft: one Change tasks card. */
@@ -465,6 +466,7 @@ export function RoutineEditor({ rule, draft: initial, project, dropped, describe
       {draft.steps.length === 0 && <p className="text-meta text-muted">{t('Add the first step: what should happen?')}</p>}
       <CardColumn steps={draft.steps} state={state} events={events} onAdd={add.atEnd}>
         <WhenCard trigger={draft.trigger} condition={draft.condition} ctx={ctx} me={me} workspace={shared ? undefined : workspace}
+          address={<RoutineAddress ruleId={saved && !dirty && draft.trigger.kind === 'webhook' ? savedId : undefined} online={online} />}
           onTrigger={(tr) => edit((d) => ({ ...d, trigger: tr }))} onCondition={(c) => edit((d) => ({ ...d, condition: c }))}
           onWorkspace={(ws) => edit((d) => ({ ...d, workspace: ws }))} />
       </CardColumn>

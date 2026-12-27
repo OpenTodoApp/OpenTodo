@@ -23,6 +23,7 @@ export const TRIGGER_LABEL = translatedMap<RuleTriggerKind>({
   overdue: msg('A task’s date passes'),
   schedule: msg('On a schedule'),
   manual: msg('Only when I run it'),
+  webhook: msg('When an app calls its address'),
   'note.created': msg('A note is created'),
   'note.edited': msg('A note is edited'),
   'note.label.added': msg('A note gets a label'),
@@ -96,7 +97,7 @@ export const triggerOf = (kind: RuleTriggerKind): RuleTrigger =>
 
 /** Whether a trigger kind takes members beyond its kind (a time and days, a label, a project). */
 export const triggerHasDetails = (kind: RuleTriggerKind): boolean =>
-  kind === 'schedule' || kind === 'label.added' || kind === 'label.removed' || kind === 'task.moved' || kind === 'task.changed' || kind === 'note.label.added'
+  kind === 'schedule' || kind === 'webhook' || kind === 'label.added' || kind === 'label.removed' || kind === 'task.moved' || kind === 'task.changed' || kind === 'note.label.added'
 
 /** The members a trigger's kind takes: a schedule's time and days, a label, a project and section. */
 export function TriggerDetails({ value, onChange, names, sharedProjects }: { value: RuleTrigger; onChange: (v: RuleTrigger) => void; names: Names; sharedProjects: Set<string> }) {

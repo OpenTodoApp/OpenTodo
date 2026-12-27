@@ -40,6 +40,7 @@ export const ca: Vocabulary = {
     'this-quarter': ['aquest trimestre', 'durant aquest trimestre'], 'next-quarter': ['el trimestre que ve', 'el proper trimestre', 'durant el proper trimestre'],
   },
   eveningWords: ['aquest vespre', 'aquesta nit'],
+  nowWords: ['ara'],
   morningWords: ['aquest matí'],
   afternoonWords: ['aquesta tarda'],
   partWords: { morning: ['al matí'], afternoon: ['a la tarda'], evening: ['al vespre', 'a la nit'] },

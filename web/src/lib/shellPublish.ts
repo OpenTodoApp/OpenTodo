@@ -174,12 +174,14 @@ export function shellWidget(tasks: readonly Task[], today: string, now: number, 
 /**
  * The tasks every widget starts from (android-upcoming-calendar-widgets D2), as the app's
  * own lists: open, not deleted, not kept (keep-open-subtasks D3), outside archived and
- * trashed projects, no graduated habit. `tasks` must be every stored row (a kept task's
- * ancestors decide).
+ * trashed projects, no graduated habit and no avoidance habit (habit-avoidance: an
+ * avoidance habit's due date is its first-day anchor, never a next occurrence to do,
+ * so it would otherwise read as overdue in the Today widget). `tasks` must be every
+ * stored row (a kept task's ancestors decide).
  */
 export function widgetTasks(tasks: readonly Task[], projects: readonly Pick<Project, 'id' | 'archived' | 'deleted_at'>[]): Task[] {
   const trashed = new Set(projects.filter((p) => p.deleted_at).map((p) => p.id))
-  const open = withoutKept(tasks).filter((task) => !task.deleted_at && !task.completed_at && !(task.project_id && trashed.has(task.project_id)))
+  const open = withoutKept(tasks).filter((task) => !task.deleted_at && !task.completed_at && task.habit_mode !== 'avoid' && !(task.project_id && trashed.has(task.project_id)))
   return withoutArchived(open, projects)
 }
 
@@ -389,6 +391,7 @@ export function shellProjects(tasks: readonly Task[], projects: readonly Pick<Pr
  */
 export function shellViews(tasks: readonly Task[], views: readonly View[], ctx: { today: string; labels: readonly Label[]; projects: readonly Project[]; me?: string | null }, locked: boolean, progress: ReadonlyMap<string, Progress> = NO_PROGRESS): NonNullable<ShellWidgetData['views']> {
   const out: NonNullable<ShellWidgetData['views']> = []
+  const projectName = new Map(ctx.projects.filter((p) => !p.deleted_at).map((p) => [p.id, p.name]))
   for (const view of activeViews([...views])) {
     if (isDashboard(view)) continue
     const r = runView(view, { today: ctx.today, labels: ctx.labels, projects: ctx.projects, tasks, me: ctx.me ?? null })
@@ -400,7 +403,9 @@ export function shellViews(tasks: readonly Task[], views: readonly View[], ctx: 
         id: view.id, name: view.name, count: list.length,
         tasks: list.slice(0, PROJECT_ROWS).map((task) => {
           const due = localDueOf(task.due)
-          return { id: task.id, title: task.title, ...(due ? { due: due.date } : {}), ...(due?.time ? { time: due.time } : {}), ...widgetDetails(task, progress), priority: task.priority }
+          // A view mixes projects, so each row names its own (widget-view-project, #3586).
+          const project = task.project_id ? projectName.get(task.project_id) : undefined
+          return { id: task.id, title: task.title, ...(project ? { project } : {}), ...(due ? { due: due.date } : {}), ...(due?.time ? { time: due.time } : {}), ...widgetDetails(task, progress), priority: task.priority }
         }),
       })
     }

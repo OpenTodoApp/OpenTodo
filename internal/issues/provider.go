@@ -43,7 +43,7 @@ type Request struct {
 	Since  int64  // updated-since, Unix ms; 0 for none
 	All    bool   // closed issues too (every poll after the first)
 	Labels []string
-	Login  string // the account, for the repositories scope
+	Login  string // the account, for the repositories scope; empty for the all scope
 }
 
 // Page is one page of a listing.

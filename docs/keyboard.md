@@ -12,11 +12,13 @@ card: shortcuts
 
 <picture><source srcset="images/shortcuts-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/shortcuts-light.webp" alt="The Keyboard shortcuts dialog open over the Today view."></picture>
 
-Shortcuts don't fire while you're typing in a field. Press <kbd>Esc</kbd> to leave the field first.
+Press <kbd>Esc</kbd> to leave a text field before using shortcuts.
 
 The typed character takes precedence. On non-Latin layouts, letter shortcuts can use their physical US key positions. On French AZERTY, use the top-row <kbd>1</kbd>–<kbd>4</kbd> positions without Shift to set priority.
 
-A key does one thing at a time: the shortcuts of where you are (the task panel, a board, the calendar, a list) win over the ones that work everywhere, so <kbd>1</kbd> sets the priority of the open task while the panel has focus and of the selected row otherwise. Every action's key is in its tooltip and menu item, and printed in the app with **Settings → Tasks → Keyboard → Show shortcut hints**. Touch-only phones and tablets show keys once a keyboard or mouse is used.
+Shortcuts for the focused panel or view take precedence over global shortcuts. Keys appear in tooltips, menus and with **Settings → Tasks → Keyboard → Show shortcut hints**. Touch-only devices show them once a keyboard or mouse is used.
+
+In an open menu, displayed shortcuts activate items directly. Up and Down move focus, Enter and Space select, and Escape closes. Unmatched letters move focus by name. With **Single-key shortcuts** off, type-ahead remains available.
 
 ## See them in the app
 

@@ -1,6 +1,6 @@
 ---
 title: Quick add syntax
-summary: "Every word quick add understands: dates, times, projects, labels, priorities, estimates, twelve languages and voice capture."
+summary: "Every word quick add understands: dates, times, projects, labels, priorities, estimates, multiple languages and voice capture."
 audience: user
 section: Reference
 specs: [natural-language-capture, voice-capture, manual-ordering, task-list-presentation, task-assignment]
@@ -87,6 +87,7 @@ Without the `+`, `45min` and `2h` also work, except that `2h` is left alone when
 | `at 3pm`, `3:30 pm`, `16:30`, `at 9`, `noon`, `midnight` | that time today, or tomorrow if it has already passed (your [day start](dates-and-times.md#when-a-day-ends) counts); a date such as `today`, or a deadline of today (`by today`), keeps that day. Without `am`/`pm`, hours are 24-hour (`at 3` is 03:00). |
 | `15:00-16:30`, `15-16`, `3-4pm`, `3pm-4:30pm`, `9:30–11` | a time range: the start is the due time and the length the [estimate](#tokens-any-language) (`Exam 6:25 pm - 9 PM` is due at 18:25, estimated at 2 h 35 min). A hyphen or an en dash, with or without spaces. `am`/`pm` at the end counts for the start too when it keeps the start first (`3-4pm` is 15:00–16:00, `11-1pm` 11:00–13:00). Two bare hours need the end at 13 or later, or `at` before them, so `3-4 tomatoes` stays text, and a dashed pair that is a date in your date order (`10-12` day first) stays a date. A `+duration` in the line wins over the range's length; a range past midnight (`22:00-02:00`) stays text. |
 | `in 3 hours`, `in 20 minutes`, `in 90 min` | that clock time from now, rolling to tomorrow past midnight |
+| `now`, `right now` (last word of the title) | today at this minute, from any list, the Inbox included: `Call Anna now #Work` is due today at the current time. Anywhere else in the line it stays text (`Now playing`), and so it does when the line has another date or time. Other languages: `jetzt`, `maintenant`, `adesso`, `ahora`, `agora`, `nu`, `ara`, `teraz`, `сейчас`, `şimdi`, `tagad`. |
 
 Words like `on` and `due` in front of a date are removed with it (`Pay bill on Friday` → *Pay bill*); `by` in front of a date sets the deadline instead (see **Deadlines** below). `last Friday` always means the last Friday of the month, never the one that has passed: in `Review notes from last Friday`, dismiss the chip (or quote the words) to keep them in the title. Bare numbers are never times (`Buy 3 apples` stays as typed): write `at 3`, `3pm` or `15:00`.
 
@@ -166,7 +167,7 @@ When a line has two dates, the first one counts and the second stays in the titl
 
 ## Languages
 
-Vocabulary is bundled for **English, German, French, Italian, Spanish, Portuguese, Dutch, Turkish, Polish, Russian, Latvian, Catalan and Swedish**, and **Simplified Chinese** is read without spaces between words: its reader is downloaded only when Chinese is among your languages. The active languages are the [interface language](language.md) when you picked one, then your browser's preferred languages that are bundled, plus English, which is always on; all of them are matched at the same time. With the interface language on **System** the order is your browser's, as before. Settings → Capture → Quick add can override the list on this device. Where two languages read a word differently, the longer phrase wins (Spanish `mar` alone is Tuesday; `mar 3` is March 3rd).
+Vocabulary is bundled for **English, German, French, Italian, Spanish, Portuguese, Dutch, Turkish, Polish, Russian, Latvian, Catalan, Swedish and Ukrainian**, and **Simplified Chinese** is read without spaces between words: its reader is downloaded only when Chinese is among your languages. The active languages are the [interface language](language.md) when you picked one, then your browser's preferred languages that are bundled, plus English, which is always on; all of them are matched at the same time. With the interface language on **System** the order is your browser's, as before. Settings → Capture → Quick add can override the list on this device. Where two languages read a word differently, the longer phrase wins (Spanish `mar` alone is Tuesday; `mar 3` is March 3rd).
 
 | | Examples |
 | --- | --- |
@@ -182,6 +183,7 @@ Vocabulary is bundled for **English, German, French, Italian, Spanish, Portugues
 | Latvian | `šodien`, `rīt plkst. 15:30`, `parīt`, `pirmdien`, `nākamajā pirmdienā`, `pēc 3 dienām`, `12. novembrī`, `katru pirmdienu`, `katru 2. nedēļu pirmdienā`, `ik pēc 3 dienām`, `līdz pirmdienai`, `atgādini man 30 minūtes pirms` |
 | Catalan | `avui`, `demà a les 15:30`, `demà passat`, `el proper dilluns`, `dimarts que ve`, `d’aquí a 3 dies`, `12 de novembre`, `3 d’octubre`, `a les 14 h`, `migdia`, `cada dilluns i dijous`, `cada primer dilluns del mes`, `més endavant`, `recorda-m’ho 30 minuts abans` |
 | Swedish | `idag`, `imorgon kl 15`, `i övermorgon`, `på fredag`, `nästa måndag`, `om 3 dagar`, `om en vecka`, `15 mars`, `kl. 9.30`, `kl halv 4`, `varje fredag`, `varannan vecka`, `den 25 varje månad`, `påminn mig 30 min innan` |
+| Ukrainian | `сьогодні`, `завтра о 15:30`, `післязавтра`, `позавтра`, `у п’ятницю`, `за три дні`, `через 3 дні`, `за тиждень`, `12 листопада`, `кожні три дні`, `щопонеділка`, `раз на два тижні`, `нагадати за тридцять хвилин до` |
 
 In Chinese, `下周五` is Friday of next week and `这周一` stays text once it has passed; an hour from 1 to 6 without `上午` or `下午` is the afternoon (`三点开会` is 15:00); `周五前` makes Friday the deadline.
 
@@ -244,7 +246,8 @@ Quick add can also be dictated. Voice capture is **off by default** and is switc
 
 With voice capture on, press the microphone button in quick add or `Shift+V` anywhere outside a text field (plain `v` already toggles list and board in a project). Words appear in the box as they are recognised; when you stop talking, press the button again or press `Esc`, the final transcript is inserted at the caret and parsed exactly like typed text, chips included. **Nothing is saved until you press Enter**, so you can correct the line by hand first. To speak several tasks at once, a whole brain dump, use **Talk it into tasks** in the command palette instead: the [assistant](assistant-capture.md) turns it into a batch of tasks to review.
 
-Spoken forms of the tokens are turned into their typed forms first, in the active quick-add languages (English is always on):
+Spoken forms of the tokens are turned into their typed forms first, in the active quick-add languages (English is always on). Ukrainian examples: `завтра о дев’ятій тридцять`, `за три дні`, `пріоритет три`, `хештег робота`. Actual speech recognition depends on the selected browser or configured server engine:
+
 
 | Said | Becomes |
 | --- | --- |

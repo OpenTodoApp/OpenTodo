@@ -8,7 +8,7 @@
     "habit": {"$ref": "#/schemas/habit"},
     "days": {"type": "array", "items": {"type": "object", "required": ["date", "state"], "properties": {
       "date": {"type": "string"},
-      "state": {"type": "string", "enum": ["done", "tiny", "skipped", "missed", "pending", "upcoming"]},
+      "state": {"type": "string", "enum": ["done", "tiny", "skipped", "slipped", "missed", "pending", "upcoming"]},
       "untrusted_text": {"type": "object", "properties": {"note": {"type": "string"}}}
     }}},
     "from": {"type": "string"},
