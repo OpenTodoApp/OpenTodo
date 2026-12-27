@@ -2417,6 +2417,7 @@
   "Google client": "Клієнт Google",
   "Google did not grant lasting access. Remove OpenTodo at myaccount.google.com/permissions and connect again.": "Google не надав постійного доступу. Видаліть OpenTodo на myaccount.google.com/permissions та підключіться знову.",
   "Google would send you back to another address than the one this page is open at. The server owner must set OPENTODO_BASE_URL to the address people open OpenTodo at.": "Google поверне вас на іншу адресу, ніж та, за якою відкрито цю сторінку. Власник сервера повинен встановити для OPENTODO_BASE_URL адресу, за якою люди відкривають OpenTodo.",
+  "This is not a Google client ID. Copy the Client ID from the Google client: it ends in .apps.googleusercontent.com.": "Це не ідентифікатор клієнта Google. Скопіюйте ідентифікатор клієнта з клієнта Google: він закінчується на .apps.googleusercontent.com.",
   "Got it": "Зрозуміло",
   "Graduate": "Випускник",
   "Graduated": "Випускник",
