@@ -16,7 +16,7 @@ Goal: the bar looks like the system's on iOS 26 and later. Non-goals: Apple's `T
 
 ### D2. The current place
 
-On glass a raised opaque pill looks pasted on, so the current place sits on a faint wash (black 7 % on light themes, white 14 % on dark), as the system's bar marks its current tab. The icon keeps the accent.
+On glass a raised opaque pill looks pasted on, so the current place sits on a faint wash (black 7 % on light themes, white 14 % on dark), as the system's bar marks its current tab. The icon takes the accent's text tone (`accentText`), which the dark themes lighten (mint on Notte): the plain accent was too dark on the wash in dark mode (maintainer, 2026-12-27).
 
 ### D3. Only where it exists
 

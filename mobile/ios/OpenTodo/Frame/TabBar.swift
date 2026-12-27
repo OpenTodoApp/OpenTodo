@@ -246,7 +246,7 @@ private struct FrameTab: View {
             .renderingMode(.template)
             .resizable()
             .frame(width: 22, height: 22)
-            .foregroundColor(kit.color(active ? "accent" : "muted"))
+            .foregroundColor(kit.color(active ? FrameGlass.currentTint : "muted"))
             // Open tasks there: one accent dot on the icon, never a filled count; the name says the number.
             .overlay(alignment: .topTrailing) {
                 if count > 0 { Circle().fill(kit.color("accent")).frame(width: 6, height: 6).offset(x: 4, y: -2) }
@@ -324,7 +324,7 @@ struct FrameTabletRail: View {
             ForEach(ui.entries) { e in
                 let count = ui.count(of: e)
                 RailButton(icon: e.icon, name: e.spokenName(count: count), id: "frame-rail-\(e.id)",
-                           tint: kit.color(e.active ? "accent" : "muted"), tab: true, active: e.active, dot: count > 0) {
+                           tint: kit.color(e.active ? FrameGlass.currentTint : "muted"), tab: true, active: e.active, dot: count > 0) {
                     if let tab = e.tab { onTap(tab) } else { onItem(e.id) }
                 }
             }
@@ -463,6 +463,10 @@ enum FrameGlass {
         #endif
         return false
     }
+
+    /// The current place's icon: on glass the accent's text tone, which the dark themes lighten so the
+    /// icon stands out on the wash; before iOS 26 the accent, as on Android and the web.
+    static var currentTint: String { on ? "accentText" : "accent" }
 }
 
 /// Groups the bar and the add button so their glass blends and morphs as one, as Apple's own bars do.
