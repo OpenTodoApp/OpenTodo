@@ -198,7 +198,7 @@ export function SsoPanelView(p: SsoPanelViewProps & { configuring?: boolean }) {
           <div className="space-y-1">
             {text('clientSecret', t('Client secret'), {
               type: 'password',
-              placeholder: s.clientSecretSet ? t('{secret} (stored; type to replace)', { secret: s.clientSecret }) : t('Leave empty for a public client'),
+              placeholder: locked('clientSecret') ? s.clientSecret : s.clientSecretSet ? t('{secret} (stored; type to replace)', { secret: s.clientSecret }) : t('Leave empty for a public client'),
             })}
             {s.clientSecretSet && !locked('clientSecret') && (
               <Button variant="ghost" size="sm" disabled={disabled} onClick={p.onRemoveSecret}>{t('Remove stored secret')}</Button>

@@ -65,6 +65,13 @@ describe('SsoPanelView', () => {
     expect(formFrom({ ...settings, trustMissingEmailVerified: undefined }).trustMissingEmailVerified).toBe(false)
   })
 
+  it('does not offer to replace a client secret managed by the environment', () => {
+    const html = panel({ settings: { ...settings, managedBy: { ...settings.managedBy, clientSecret: 'env' } } })
+    expect(html).toContain('••••1234')
+    expect(html).not.toContain('type to replace')
+    expect(html).not.toContain('Remove stored secret')
+  })
+
   it('locks the scopes and every switch managed by the environment', () => {
     const keys = ['scopes', 'allowProvision', 'ssoOnly', 'providerLogout', 'syncPictures', 'trustMissingEmailVerified']
     const s: OidcSettings = { ...settings, managedBy: { ...settings.managedBy, ...Object.fromEntries(keys.map((k) => [k, 'env' as const])) } }
