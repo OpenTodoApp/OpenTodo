@@ -135,6 +135,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `completed-in-place` | A project list can keep its shown completed tasks in place: under their parent, in their section, by position | In progress (5 of 7) |
 | `completed-everywhere` | Every list ends with its completed tasks in a folded group, hidden or shown per list in Display options, synced | Shipped in 1.30 |
 | `detailed-row-notes` | Detailed rows show the first two lines of a task's notes; Notes joins Show on rows | In progress (3 of 5) |
+| `activity-title-then` | Activity entries name a task as it was called at the time, worked out from its title operations | Planned |
 | `quick-add-assignee` | `&name` in quick add assigns the task to a member of its shared project, with suggestions and a chip; `ot add --natural` too | Shipped in 1.16 |
 | `away-periods` | Away: mark a period, also after the fact, that skips the repeating occurrences in it in one Undo, keeps streaks and pauses reminders | Shipped in 1.6 |
 | `workspace-activity` | A workspace Activity page for retrospectives: every project, a date range, several kinds at once, tracked time, filters remembered on the device | Shipped in 1.6 |
