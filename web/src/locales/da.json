@@ -8473,5 +8473,6 @@
   "Use one of mine": "Brug en af mine",
   "With subtasks {duration}": "Med underopgaver {duration}",
   "All issues": "Alle issues",
-  "All issues in these repositories": "Alle issues i disse lagre"
+  "All issues in these repositories": "Alle issues i disse lagre",
+  "Your names for the levels in this workspace. Only you see them.": "Dine navne til niveauerne i dette arbejdsområde. Kun du kan se dem."
 }

@@ -8473,5 +8473,6 @@
   "Use one of mine": "Použít jeden z mých",
   "With subtasks {duration}": "S podúkoly {duration}",
   "All issues": "Všechny issues",
-  "All issues in these repositories": "Všechny issues v těchto repozitářích"
+  "All issues in these repositories": "Všechny issues v těchto repozitářích",
+  "Your names for the levels in this workspace. Only you see them.": "Vaše názvy úrovní v tomto pracovním prostoru. Vidíte je jen vy."
 }

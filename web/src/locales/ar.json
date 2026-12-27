@@ -8473,5 +8473,6 @@
   "Use one of mine": "استخدام إحدى عاداتي",
   "With subtasks {duration}": "مع المهام الفرعية {duration}",
   "All issues": "كل المشكلات",
-  "All issues in these repositories": "كل المشكلات في هذه المستودعات"
+  "All issues in these repositories": "كل المشكلات في هذه المستودعات",
+  "Your names for the levels in this workspace. Only you see them.": "أسماؤك للمستويات في مساحة العمل هذه. أنت وحدك تراها."
 }

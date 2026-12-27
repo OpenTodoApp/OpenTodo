@@ -8473,5 +8473,6 @@
   "Use one of mine": "自分の習慣を使う",
   "With subtasks {duration}": "サブタスク込み {duration}",
   "All issues": "すべての Issue",
-  "All issues in these repositories": "これらのリポジトリのすべての Issue"
+  "All issues in these repositories": "これらのリポジトリのすべての Issue",
+  "Your names for the levels in this workspace. Only you see them.": "このワークスペースでの優先度の名前です。あなただけに表示されます。"
 }

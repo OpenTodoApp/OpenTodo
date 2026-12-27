@@ -8473,5 +8473,6 @@
   "Use one of mine": "Använd en av mina",
   "With subtasks {duration}": "Med deluppgifter {duration}",
   "All issues": "Alla ärenden",
-  "All issues in these repositories": "Alla ärenden i de här repona"
+  "All issues in these repositories": "Alla ärenden i de här repona",
+  "Your names for the levels in this workspace. Only you see them.": "Dina namn på nivåerna i den här arbetsytan. Bara du ser dem."
 }

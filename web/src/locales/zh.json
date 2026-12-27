@@ -8473,5 +8473,6 @@
   "Use one of mine": "用我已有的习惯",
   "With subtasks {duration}": "含子任务 {duration}",
   "All issues": "所有议题",
-  "All issues in these repositories": "这些代码库中的所有议题"
+  "All issues in these repositories": "这些代码库中的所有议题",
+  "Your names for the levels in this workspace. Only you see them.": "你在此工作区中为各级别起的名称。只有你能看到。"
 }

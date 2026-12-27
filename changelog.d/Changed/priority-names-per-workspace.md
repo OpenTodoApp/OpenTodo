@@ -1,0 +1,1 @@
+- **Priority names per workspace.** A workspace can give the four levels its own names, such as Paid and Deposit in an Orders workspace, while the others keep yours: Settings → Workspaces → a workspace → General → Priorities. An empty field keeps the general name, and All workspaces uses the general names. ([#3476](https://github.com/OpenTodoApp/OpenTodo/issues/3476))

@@ -8473,5 +8473,6 @@
   "Use one of mine": "Eine von meinen nehmen",
   "With subtasks {duration}": "Mit Unteraufgaben {duration}",
   "All issues": "Alle Issues",
-  "All issues in these repositories": "Alle Issues in diesen Repositories"
+  "All issues in these repositories": "Alle Issues in diesen Repositories",
+  "Your names for the levels in this workspace. Only you see them.": "Deine Namen für die Stufen in diesem Arbeitsbereich. Nur du siehst sie."
 }

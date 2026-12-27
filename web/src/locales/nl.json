@@ -8473,5 +8473,6 @@
   "Use one of mine": "Een van mij gebruiken",
   "With subtasks {duration}": "Met subtaken {duration}",
   "All issues": "Alle issues",
-  "All issues in these repositories": "Alle issues in deze repo’s"
+  "All issues in these repositories": "Alle issues in deze repo’s",
+  "Your names for the levels in this workspace. Only you see them.": "Jouw namen voor de niveaus in deze werkruimte. Alleen jij ziet ze."
 }
