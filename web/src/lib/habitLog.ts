@@ -90,11 +90,18 @@ export function planUncheck(series: Task, tasks: readonly Task[], today: string,
   const id = occurrenceId(piece.id, today)
   const record = tasks.find((x) => x.id === id && !x.deleted_at)
   if (!record?.completed_at || record.skipped) return null
-  const changes: Change[] = [{ entity: 'task', entityId: id, patch: { deleted_at: now } }]
+  return [{ entity: 'task', entityId: id, patch: { deleted_at: now } }, ...planBackToToday(series, tasks, today)]
+}
+
+/**
+ * The series' move back to today once today's check-in is gone (planUncheck, and
+ * planAmount when the amount falls below the goal): nothing when it does not stand
+ * past today, or when a later day of the lineage has been recorded since.
+ */
+export function planBackToToday(series: Task, tasks: readonly Task[], today: string): Change[] {
   const due = series.due?.date
-  if (piece.id !== series.id || !due || due <= today) return changes
+  if (pieceFor(series, tasks, today).id !== series.id || !due || due <= today) return []
   const pieces = new Set(lineageOf(series, tasks).map((p) => p.task.id))
-  const later = tasks.some((x) => !x.deleted_at && x.id !== id && !!x.series_id && pieces.has(x.series_id) && (recordDate(x) ?? '') > today)
-  if (!later) changes.push({ entity: 'task', entityId: series.id, patch: moveDates(series, today, today) })
-  return changes
+  const later = tasks.some((x) => !x.deleted_at && !!x.series_id && pieces.has(x.series_id) && (recordDate(x) ?? '') > today)
+  return later ? [] : [{ entity: 'task', entityId: series.id, patch: moveDates(series, today, today) }]
 }

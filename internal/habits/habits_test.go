@@ -240,3 +240,51 @@ func TestLogicalToday(t *testing.T) {
 		t.Fatalf("got %s", got)
 	}
 }
+
+// Taking today's amount below the goal takes the check-in back: the series is
+// due today again, unless a later day was recorded since (web habitUncheck.test.ts).
+func TestPlanAmountBelowTheGoal(t *testing.T) {
+	const yesterday, today, tomorrow, next = "2026-12-25", "2026-12-26", "2026-12-27", "2026-12-28"
+	cases := []struct {
+		name, due, date string
+		records         map[string]string
+		wantDue         string
+	}{
+		{"today", tomorrow, today, map[string]string{today: "done"}, today},
+		{"a later day recorded since", next, today, map[string]string{today: "done", tomorrow: "done"}, ""},
+		{"a past day", tomorrow, yesterday, map[string]string{yesterday: "done", today: "done"}, ""},
+		{"not reached", today, today, nil, ""},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			all := rows("every day", c.due, c.records, nil)
+			all[0]["habit_amount"] = opsync.JSONOf(2)
+			all[0]["due"] = opsync.JSONOf(map[string]string{"date": c.due, "time": "07:00"})
+			all[0]["start"] = opsync.JSONOf(c.due)
+			tallies := []opsync.Entity{entity(map[string]any{"id": TallyID(series, c.date, "d"), "series_id": series, "date": c.date, "device": "d", "count": 2, "deleted_at": nil})}
+			writes, sum, err := PlanAmount(series, all[0], all, tallies, c.date, -1, nil, "d", 200, today)
+			if err != nil || sum != 1 {
+				t.Fatalf("sum = %v, err = %v", sum, err)
+			}
+			cleared, due, start := false, "", ""
+			for _, w := range writes {
+				switch w.ID {
+				case opsync.OccurrenceID(series, c.date):
+					cleared = !opsync.IsNull(w.Patch["deleted_at"])
+				case series:
+					due, start = string(w.Patch["due"]), opsync.StringOf(w.Patch["start"])
+				}
+			}
+			if cleared != (c.records != nil) {
+				t.Errorf("check-in cleared = %v", cleared)
+			}
+			want := ""
+			if c.wantDue != "" {
+				want = `{"date":"` + c.wantDue + `","time":"07:00"}`
+			}
+			if due != want || start != c.wantDue {
+				t.Errorf("series moved to %q (start %q), want %q", due, start, want)
+			}
+		})
+	}
+}
