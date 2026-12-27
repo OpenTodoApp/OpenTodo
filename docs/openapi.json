@@ -28957,7 +28957,7 @@
     },
     "/api/v1/notes": {
       "get": {
-        "description": "same shape for [standalone notes](https://open-todo.app/docs/api/#standalone-notes): `{title, description, project_id, labels}`; a read carries `body_version` and `appends`",
+        "description": "same shape for [standalone notes](https://open-todo.app/docs/api/#standalone-notes): `{title, description, project_id, labels}`; a read carries `body_version`, `appends` and `pinned`",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
         },
@@ -29047,7 +29047,7 @@
         "x-opentodo-policy": "signed-in"
       },
       "post": {
-        "description": "same shape for [standalone notes](https://open-todo.app/docs/api/#standalone-notes): `{title, description, project_id, labels}`; a read carries `body_version` and `appends`",
+        "description": "same shape for [standalone notes](https://open-todo.app/docs/api/#standalone-notes): `{title, description, project_id, labels}`; a read carries `body_version`, `appends` and `pinned`",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
         },
@@ -29187,7 +29187,7 @@
     },
     "/api/v1/notes/{id}": {
       "delete": {
-        "description": "same shape for [standalone notes](https://open-todo.app/docs/api/#standalone-notes): `{title, description, project_id, labels}`; a read carries `body_version` and `appends`",
+        "description": "same shape for [standalone notes](https://open-todo.app/docs/api/#standalone-notes): `{title, description, project_id, labels}`; a read carries `body_version`, `appends` and `pinned`",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
         },
@@ -29299,7 +29299,7 @@
         "x-opentodo-policy": "signed-in"
       },
       "patch": {
-        "description": "same shape for [standalone notes](https://open-todo.app/docs/api/#standalone-notes): `{title, description, project_id, labels}`; a read carries `body_version` and `appends`",
+        "description": "same shape for [standalone notes](https://open-todo.app/docs/api/#standalone-notes): `{title, description, project_id, labels}`; a read carries `body_version`, `appends` and `pinned`",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
         },
@@ -30232,7 +30232,7 @@
     },
     "/api/v1/notes/{id}/pin": {
       "delete": {
-        "description": "same shape for [standalone notes](https://open-todo.app/docs/api/#standalone-notes): `{title, description, project_id, labels}`; a read carries `body_version` and `appends`",
+        "description": "[pin or unpin](https://open-todo.app/docs/api/#pinning-a-note) a standalone note, for yourself only → 200 the note",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
         },
@@ -30284,6 +30284,10 @@
         "x-opentodo-policy": "signed-in"
       },
       "put": {
+        "description": "[pin or unpin](https://open-todo.app/docs/api/#pinning-a-note) a standalone note, for yourself only → 200 the note",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
         "operationId": "putNotesByIdPin",
         "parameters": [
           {
@@ -30327,7 +30331,7 @@
         },
         "summary": "Update note pin",
         "tags": [
-          "Notes"
+          "Tasks, projects and other synced data"
         ],
         "x-opentodo-policy": "signed-in"
       }
@@ -60768,13 +60772,6 @@
         "url": "https://open-todo.app/docs/api/#maps"
       },
       "name": "Maps"
-    },
-    {
-      "description": "The Notes routes.",
-      "externalDocs": {
-        "url": "https://open-todo.app/docs/api/#notes"
-      },
-      "name": "Notes"
     },
     {
       "description": "A person's delivery channels: ntfy, Pushover, Gotify, or a signed webhook (OpenSpec `notification-channels`; guide: [notification-channels.md](https://open-todo.app/docs/notification-channels/)). Every `/api/v1/notification-channels` route answers `404 channels_disabled` while the owner's switch is off; these routes and the setting answer `403 demo_restricted` on the public demo. Channels are server data: never operations, never synced or exported, and their tokens, user keys and signing secrets live in `\u003cdata\u003e/secrets/notification-channels.json` only.",

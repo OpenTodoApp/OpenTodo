@@ -11,7 +11,7 @@ import { projectName, useLinkIndex, type Reference } from '../../lib/noteLinks'
 import { noteText, updatedOf } from '../../lib/noteList'
 import { tasksFromNote } from '../../lib/noteOrigins'
 import type { Note } from '../../lib/types'
-import { Dialog, SegmentedControl, Skeleton } from '../../ui'
+import { DESKTOP_HEADER_QUERY, Dialog, SegmentedControl, Skeleton, useMediaQuery } from '../../ui'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
 import { ReferenceRow } from '../LinkedReferences'
 import { useNoteVersions, useVersionAuthor } from './NoteVersionsDialog'
@@ -153,8 +153,9 @@ function Body({ note, editable }: { note: Note; editable: boolean }) {
 }
 
 export default function NoteDetails({ note, editable, onClose }: { note: Note; editable: boolean; onClose: () => void }) {
+  const wide = useMediaQuery(DESKTOP_HEADER_QUERY)
   return (
-    <Dialog title={t('Details')} placement="sheet" onClose={onClose} testId="note-details">
+    <Dialog title={t('Details')} placement={wide ? 'side' : 'sheet'} onClose={onClose} testId="note-details">
       <Body note={note} editable={editable} />
     </Dialog>
   )

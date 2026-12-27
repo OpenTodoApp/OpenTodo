@@ -1099,7 +1099,7 @@ button.note-chip { @apply hover:bg-hover focus-visible:outline-2 focus-visible:o
 .note-form .notes-editor > p:first-child:has(+ :is(h1, h2, h3, hr, figure)) { @apply text-muted; font-size: 1.3125rem; line-height: 1.9rem; letter-spacing: -0.012em; }
 .note-form .notes-editor > figure.note-image { @apply my-6; }
 .note-form .notes-editor > figure.note-image img { @apply w-full rounded-popover!; }
-@media (width < 48rem) { .note-form .notes-editor > figure.note-image:not(:has([data-voice-player])) { margin-inline: calc(-1 * var(--spacing-page-gutter)); } .note-form .notes-editor > figure.note-image img { @apply rounded-none!; } }
+@media (width < 48rem) { .note-form .notes-editor > figure.note-image:not(:has([data-voice-player])) { margin-inline: calc(-1 * var(--spacing-page-gutter) - 1px); } .note-form .notes-editor > figure.note-image img { @apply rounded-none!; } }
 .note-form .notes-editor .md-code > pre { font-size: 0.875rem; line-height: 1.375rem; }
 .note-form .notes-editor table { font-size: 0.9375rem; line-height: 1.5rem; }
 .note-form .notes-editor :is(h1, h2, h3, pre, code) { hyphens: manual; }
@@ -1301,7 +1301,7 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
 .note-meta [data-note-project].note-chip, .note-meta [data-note-project] .note-chip { @apply border-transparent; }
 .note-title { @apply rounded-control text-strong; font-size: 2.375rem; line-height: 1.12; padding-block: 0.05em 0.12em; font-weight: 700; letter-spacing: -0.035em; text-wrap: balance; overflow-wrap: anywhere; }
 .note-title:focus { @apply outline-none; }
-.note-form .linked-refs { @apply mt-8; }
+.note-form .linked-refs { @apply -mx-2 mt-8; }
 @media (min-width: 48rem) {
   .note-page-body { @apply flex min-h-full flex-col; }
   .note-page { container: note-page / inline-size; }
@@ -1375,7 +1375,7 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
 .note-sheet__mini .md-code__bar { @apply hidden; }
 .note-sheet__mini .md-drawing { @apply px-0; }
 .note-sheet__mini .katex { font-size: 1.15em; }
-.note-sheet__mini input[type="checkbox"] { @apply mt-0.5 appearance-none border border-input bg-surface; border-radius: 4px; }
+.note-sheet__mini input[type="checkbox"] { @apply mt-0.5 appearance-none border border-input bg-surface; border-radius: 999px; }
 .note-sheet__mini input[type="checkbox"]:checked { @apply border-accent bg-accent bg-center bg-no-repeat; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 7 10 16.5 5 12'/%3E%3C/svg%3E"); }
 .note-sheet__mini .md-callout { @apply text-body; }
 /* A note that opens with a quote sets it large, in its project's colour. */
@@ -1390,7 +1390,7 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
 /* Today, on the accent; From your notes, a sheet of tasks. */
 .note-sheet--today { @apply flex flex-col gap-3 bg-accent p-[1.125rem] text-on-accent; box-shadow: none; }
 .note-sheet--today .note-sheet__title { @apply rounded-control text-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-accent; }
-.note-sheet__add { @apply w-full rounded-control border-0 px-3 py-2 text-body text-on-accent; background: color-mix(in oklab, var(--ot-on-accent) 14%, var(--ot-accent)); }
+.note-sheet__add { @apply w-full rounded-control border-0 px-3 py-2 text-body text-on-accent; background: transparent; box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ot-on-accent) 45%, transparent); }
 .note-sheet__add::placeholder { @apply text-on-accent; opacity: 1; }
 .note-sheet__add:focus-visible { outline: 2px solid var(--ot-on-accent); outline-offset: -2px; }
 .note-sheet--tasks { @apply space-y-2 p-[1.125rem]; }
@@ -1405,7 +1405,7 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
 }
 .project-chip[aria-pressed="true"] { @apply font-medium text-surface; background: var(--ot-text-strong); }
 @media (width < 768px) {
-  .notes-wall { grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.25rem), 1fr)); column-gap: 0.625rem; margin-inline: -0.25rem; }
+  .notes-wall { grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.25rem), 1fr)); column-gap: 0.625rem; }
   .note-sheet__text, .note-sheet__foot { @apply px-3.5; }
   .note-sheet__title { font-size: 1rem; }
   .note-sheet__mini[data-quote] .markdown > blockquote:first-child { font-size: 1.1875rem; }

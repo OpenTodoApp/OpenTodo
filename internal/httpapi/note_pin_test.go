@@ -71,6 +71,21 @@ func TestPinNoteRoute(t *testing.T) {
 			t.Fatalf("%s token: %d %v", scope, resp.StatusCode, out)
 		}
 	}
+	// A token limited to workspaces reads the pin of the notes it reaches and changes none.
+	resp, out = e.do("POST", "/api/v1/workspaces", map[string]any{"name": "Work"})
+	e.mustStatus(resp, 201, out)
+	resp, out = e.do("POST", "/api/v1/tokens", map[string]any{"name": "Work only", "scope": "full", "workspaces": []string{out["id"].(string)}})
+	e.mustStatus(resp, 201, out)
+	limited := out["secret"].(string)
+	resp, out = anon.do("GET", "/api/v1/notes", nil, bearer(limited)...)
+	e.mustStatus(resp, 200, out)
+	if n := len(out["notes"].([]any)); n != 0 {
+		t.Fatalf("a limited token lists %d notes", n)
+	}
+	resp, out = anon.do("PUT", "/api/v1/notes/"+wifi+"/pin", nil, bearer(limited)...)
+	if resp.StatusCode != 403 || errCode(out) != "token_restricted" {
+		t.Fatalf("limited token: %d %v", resp.StatusCode, out)
+	}
 	if resp, _ = anon.do("PUT", "/api/v1/notes/"+wifi+"/pin", nil); resp.StatusCode != 401 {
 		t.Fatalf("signed out: %d", resp.StatusCode)
 	}

@@ -250,7 +250,7 @@ export function NotesModeSwitch({ mode, onChange, compact }: { mode: NotesMode; 
         <Tooltip key={m} label={label[m]} shortcut={keysOf('notes.view-mode')}>
           <button type="button" aria-pressed={mode === m} onClick={() => onChange(m)} data-notes-mode-option={m}
             className={`${i === 0 ? 'rounded-s-control' : i === MODES.length - 1 ? 'rounded-e-control' : ''} touch-target flex items-center gap-1.5 px-2 py-1 ${mode === m ? 'bg-sunken font-medium dark:bg-raised' : 'text-muted hover:bg-sunken dark:hover:bg-raised'}`}>
-            <Icon name={icon[m]} size="sm" /><span className="sr-only">{label[m]}</span>
+            <Icon name={icon[m]} size="sm" /><span className={mode === m ? 'max-lg:sr-only' : 'sr-only'}>{label[m]}</span>
           </button>
         </Tooltip>
       ))}
@@ -451,7 +451,8 @@ export function NotesPage({ id, day, journal = false }: { id?: string; day?: str
   const sheetsMode = mode === 'sheets'
   const graph = useRef<GraphHandle>(null)
   const show = graphShow.use()
-  const tasks = useLiveTasks() ?? NO_TASKS
+  const liveTasks = useLiveTasks()
+  const tasks = liveTasks ?? NO_TASKS
   const projects = useProjects()
   const labels = useLabels()
   const notes = useNoteRows()
@@ -532,6 +533,7 @@ export function NotesPage({ id, day, journal = false }: { id?: string; day?: str
   const switchMode = (m: NotesMode) => showNotesAs(m, id)
   // The Sheets (notes-sheets D2): the page lies on the canvas, a few sheets a frame, each in the shortest column.
   const wall = sheetsMode && !phonePage
+  const unread = !liveTasks || prefs === undefined // Today, From your notes and the pins lead the wall: it waits for them, so nothing moves once it shows
   useCanvas(wall)
   const mountedSheets = useMounted(wall ? shown.length : 0, typed ? 'matches' : 'sheets')
   useWall(list)
@@ -665,7 +667,7 @@ export function NotesPage({ id, day, journal = false }: { id?: string; day?: str
         <Suspense fallback={<div className="notes-graph" data-notes-graph />}>
           <NotesGraph entries={graphEntries} topic={topic} topicKey={JSON.stringify(tokens)} matches={matches} openId={id} handle={graph} />
         </Suspense>
-      ) : pending ? null : sheetsMode ? (
+      ) : pending || (sheetsMode && unread) ? null : sheetsMode ? (
         <>
           <ul ref={list} className="notes-wall" aria-label={t('Notes')} onKeyDown={onListKey} onPointerDown={holdForRowMenu} onContextMenu={contextForRowMenu} data-notes-list data-notes-wall>
             {typed && <NewNoteRow text={typed} cursor={at === 0} onCreate={() => act(createFromSearch())} />}

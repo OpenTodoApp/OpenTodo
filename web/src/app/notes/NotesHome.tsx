@@ -3,9 +3,9 @@
 // Daily notes is on). From your notes: the open tasks made from notes, each opening
 // its task. Local data only.
 import { useMemo, useState, type FormEvent } from 'react'
-import { ensureDailyNote, dailyTitle } from '../../lib/dailyNotes'
+import { ensureDailyNote } from '../../lib/dailyNotes'
 import { dailyNoteId } from '../../lib/dailyNoteId'
-import { logicalToday } from '../../lib/dates'
+import { formatDate, logicalToday } from '../../lib/dates'
 import { t } from '../../lib/i18n'
 import { uuid } from '../../lib/ids'
 import { useLiveTasks } from '../../lib/liveTasks'
@@ -60,7 +60,7 @@ export function TodayCard() {
   return (
     <li>
       <section aria-label={t('Today')} className="note-sheet note-sheet--today" data-notes-today>
-        <button type="button" className="note-sheet__title" onClick={() => navigate({ view: 'notes', day })}>{dailyTitle(day)}</button>
+        <button type="button" className="note-sheet__title" onClick={() => navigate({ view: 'notes', day })}>{formatDate(day, 'heading')}</button>
         {lines.length > 0 && <div className="user-text space-y-1 text-body">{lines.map((l, i) => <p key={i} className="line-clamp-3">{l}</p>)}</div>}
         <form onSubmit={add} className="flex">
           <input value={text} onChange={(e) => setText(e.target.value)} placeholder={t('Add to today…')} aria-label={t('Add to today…')}

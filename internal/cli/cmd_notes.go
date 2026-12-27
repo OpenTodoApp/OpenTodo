@@ -562,19 +562,19 @@ func resolveNote(rows []noteRow, ref string) (*noteRow, error) {
 // ---- output shapes (schemas note, note_text) ----
 
 type noteSummary struct {
-	Kind        string               `json:"kind"`
-	ID          string               `json:"id"`
-	Title       string               `json:"title"`
-	ProjectID   *string              `json:"project_id"`
-	Project     *string              `json:"project"`
-	LabelIDs    []string             `json:"label_ids"`
-	UpdatedAt   int64                `json:"updated_at"`
-	BodyVersion string               `json:"body_version"`
-	Encrypted   bool                 `json:"encrypted"`
-	Completed   bool                 `json:"completed,omitempty"`
-	Archived    bool                 `json:"archived,omitempty"`
+	Kind        string   `json:"kind"`
+	ID          string   `json:"id"`
+	Title       string   `json:"title"`
+	ProjectID   *string  `json:"project_id"`
+	Project     *string  `json:"project"`
+	LabelIDs    []string `json:"label_ids"`
+	UpdatedAt   int64    `json:"updated_at"`
+	BodyVersion string   `json:"body_version"`
+	Encrypted   bool     `json:"encrypted"`
+	Completed   bool     `json:"completed,omitempty"`
+	Archived    bool     `json:"archived,omitempty"`
 	noteMarks
-	Snippet     []notesearch.Segment `json:"snippet,omitempty"`
+	Snippet []notesearch.Segment `json:"snippet,omitempty"`
 }
 
 func (r *noteRow) summary(projectName map[string]string) noteSummary {
