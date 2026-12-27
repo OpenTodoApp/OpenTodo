@@ -22418,7 +22418,7 @@
     },
     "/api/v1/me/agent-access": {
       "get": {
-        "description": "`{allow_writes, owner_allows_writes, mcp_enabled}`: your \"Let AI apps and agents change my tasks\" switch; `read` and `agent` tokens → 403 `insufficient_scope`\n\nRefuses read and agent tokens.",
+        "description": "`{allow_writes, allow_people, owner_allows_writes, mcp_enabled}`: your \"Let AI apps and agents change my tasks\" and \"Let AI apps see my people\" switches; `read` and `agent` tokens → 403 `insufficient_scope`\n\nRefuses read and agent tokens.",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#your-account-and-credentials"
         },
@@ -22474,7 +22474,7 @@
         "x-opentodo-policy": "signed-in.full-tokens"
       },
       "put": {
-        "description": "`{allow_writes: boolean}` → same shape; recorded as `settings.changed` (`agent.writes`); anything else → 400 `invalid_input`; demo instances → 403 `demo_restricted`\n\nRefuses read and agent tokens.",
+        "description": "`{allow_writes?: boolean, allow_people?: boolean}`, at least one → same shape; a switch not given stays, and each change is recorded as `settings.changed` (`agent.writes`, `agent.people`); anything else → 400 `invalid_input`; demo instances → 403 `demo_restricted`\n\nRefuses read and agent tokens.",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#your-account-and-credentials"
         },
@@ -33540,7 +33540,10 @@
     },
     "/api/v1/people/{id}/tasks": {
       "get": {
-        "description": "Refuses read and agent tokens.",
+        "description": "the open tasks with a person in three groups; `timezone`; see [People](https://open-todo.app/docs/api/#people)\n\nRefuses read and agent tokens.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
         "operationId": "getPeopleByIdTasks",
         "parameters": [
           {
@@ -33608,14 +33611,17 @@
         },
         "summary": "List people tasks",
         "tags": [
-          "People"
+          "Tasks, projects and other synced data"
         ],
         "x-opentodo-policy": "signed-in.full-tokens"
       }
     },
     "/api/v1/people/{id}/tasks/{task}": {
       "delete": {
-        "description": "Refuses read and agent tokens.",
+        "description": "takes a task off the person → their open tasks\n\nRefuses read and agent tokens.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
         "operationId": "deletePeopleByIdTasksByTask",
         "parameters": [
           {
@@ -33662,12 +33668,15 @@
         },
         "summary": "Delete a people task",
         "tags": [
-          "People"
+          "Tasks, projects and other synced data"
         ],
         "x-opentodo-policy": "signed-in.full-tokens"
       },
       "put": {
-        "description": "Refuses read and agent tokens.",
+        "description": "`{group}`, one of `waiting`, `talk` or `about`: puts a task in that group → the person's open tasks\n\nRefuses read and agent tokens.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
         "operationId": "putPeopleByIdTasksByTask",
         "parameters": [
           {
@@ -33764,7 +33773,7 @@
         },
         "summary": "Replace a people task",
         "tags": [
-          "People"
+          "Tasks, projects and other synced data"
         ],
         "x-opentodo-policy": "signed-in.full-tokens"
       }
