@@ -399,6 +399,46 @@ final class FrameControllerTests: XCTestCase {
         XCTAssertEqual((lastIntent?["args"] as? [String: Any])?["hold"] as? Bool, true)
     }
 
+    private func connect() {
+        channel.connect { [unowned self] json in sent.append(try! JSONSerialization.jsonObject(with: Data(json.utf8)) as! [String: Any]) }
+    }
+
+    private var tabs: [String?] {
+        sent.filter { $0["kind"] as? String == "intent" && $0["name"] as? String == "tab" }.map { ($0["args"] as? [String: Any])?["tab"] as? String }
+    }
+
+    /// #3746: iOS ended the page; the last tap on the bar goes to the new page once its chrome is up.
+    func testATapWhileThePageOpensAgainWaitsForItsChrome() {
+        settings.nativeScreens = true
+        page("ready")
+        channel.disconnect()
+        frame.tab(.upcoming, hold: false)
+        frame.tab(.inbox, hold: false)
+        frame.pageChanged()
+        connect()
+        page("ready")
+        XCTAssertEqual(tabs, [], "the page's chrome is not up yet")
+        page("chrome", #"{"shown":true,"minimised":false,"add":true}"#)
+        XCTAssertEqual(tabs, ["inbox"], "the last tap, once")
+        page("chrome", #"{"shown":true,"minimised":false,"add":true}"#)
+        XCTAssertEqual(tabs, ["inbox"])
+        frame.tab(.today, hold: false)
+        XCTAssertEqual(tabs, ["inbox", "today"], "with the chrome up a tap goes at once")
+    }
+
+    /// A lock or a sign-out while the page opens forgets the tap.
+    func testALockForgetsTheWaitingTap() {
+        settings.nativeScreens = true
+        page("ready")
+        channel.disconnect()
+        frame.tab(.inbox, hold: false)
+        frame.pageChanged()
+        connect()
+        page("locked")
+        page("chrome", #"{"shown":true,"minimised":false,"add":true}"#)
+        XCTAssertEqual(tabs, [])
+    }
+
     /// D4: the edge at a tab's root opens the page's menu; on a pushed screen it goes back.
     func testTheEdgeOpensTheMenuAtARootAndGoesBackAbove() {
         settings.nativeScreens = true

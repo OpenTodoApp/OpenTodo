@@ -256,6 +256,8 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     /// How long the frame waits for the web view to have drawn.
     static let webDrawMax: TimeInterval = 1
     static let captureEvery: TimeInterval = 0.3
+    /// A tap older than this when the page is back is dropped: a late jump would surprise.
+    static let tapWait: TimeInterval = 10
     static let captureRetry: TimeInterval = 0.1
     /// Past this share of the width (or on a flick) the edge swipe goes back (D4).
     static let commitFraction: CGFloat = 0.5
@@ -321,6 +323,10 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     private var coldRoute: String?
     /// Whether a launch opens the screen on top, as the web app last said; nil when it did not say.
     private var topLaunch: Bool?
+    /// The page is new and its chrome, which answers the bar's taps, is not up yet.
+    private var chromeDue = false
+    /// The last tap on the bar while there was no page to take it, for the page's chrome.
+    private var waitingTap: (name: String, args: ContractRaw?, at: CFTimeInterval)?
     private var lastCapture: CFTimeInterval = 0
     private var animator: UIViewPropertyAnimator?
     /// A push waiting for its page to be drawn.
@@ -414,7 +420,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         sidebar.attach(channel)
         sidebar.changed = { [weak self] in self?.update() }
         // A pick in the drawer closes it.
-        sidebar.opening = { [weak self] _ in self?.capture(force: true); self?.closeDrawer() }
+        sidebar.opening = { [weak self] _ in self?.waitingTap = nil; self?.capture(force: true); self?.closeDrawer() }
         let rail = UIHostingController(rootView: AnyView(ProvideKit(model: kit) { [ui] in
             FrameTabletRail(ui: ui, onMenu: { [weak self] in self?.openDrawer() }, onTap: { [weak self] in self?.tab($0, hold: false) }, onAdd: { [weak self] in self?.add() },
                             onItem: { [weak self] in self?.item($0) })
@@ -462,6 +468,8 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
             // A web app that says nothing of `projects` is from before calm-mobile: its bar ends with Search.
             self.ui.projects = c.projects == true
             self.showChrome()
+            self.chromeDue = false
+            self.sendWaitingTap()
         }
         channel.on("navigated") { [weak self] d in
             guard let self, let n = Self.read(d, ShellNavigated.self) else { return }
@@ -476,6 +484,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         for name in ["locked", "signed-out"] {
             channel.on(name) { [weak self] _ in
                 guard let self else { return }
+                self.waitingTap = nil
                 self.forgetPictures()
                 self.cold.forget()
                 self.endColdStart()
@@ -495,7 +504,11 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
             // Every tenth view is kept too, so a crash does not lose the day.
             if s === self.layer.current && s.views % Self.keepEvery == 0 && self.listShown { self.keepToday() }
         }
-        s.leaving = { [weak self] in self?.capture(force: true) }
+        s.leaving = { [weak self] in
+            // The row opened is the later wish.
+            self?.waitingTap = nil
+            self?.capture(force: true)
+        }
         // In the detail pane a second task takes the first one's place (native-tablet-ios D3).
         s.replacing = { [weak self] in
             guard let self, self.detail, let top = self.stack.top else { return false }
@@ -557,6 +570,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         settle()
         stack.clear()
         loaded = false
+        chromeDue = true
         lastFrame = nil
     }
 
@@ -891,16 +905,14 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
 
     /// A tap or a hold on a tab: the web app's own tab does what it does (`tab`).
     func tab(_ t: ShellTab, hold: Bool) {
-        capture(force: true)
-        guard channel.connected, let args = try? ContractRaw(encoding: ShellTabPress(tab: t, hold: hold ? true : nil)) else { return }
-        channel.intent("tab", args: args) { _ in }
+        guard let args = try? ContractRaw(encoding: ShellTabPress(tab: t, hold: hold ? true : nil)) else { return }
+        intent("tab", args: args)
     }
 
     /// A tap on a place that is not a built-in tab (tab-bar-places D6): the web app opens it (`item`).
     func item(_ id: String) {
-        capture(force: true)
-        guard channel.connected, let args = try? ContractRaw(encoding: ShellBarPress(id: id)) else { return }
-        channel.intent("item", args: args) { _ in }
+        guard let args = try? ContractRaw(encoding: ShellBarPress(id: id)) else { return }
+        intent("item", args: args)
     }
 
     /// The add button: the native sheet over the screen where it adds a task, else the web app's own (D4).
@@ -916,10 +928,22 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         quickAdd.open(route: "/")
     }
 
-    private func intent(_ name: String) {
+    /// Hands the page what the bar asked for. While the page opens again (iOS ended it in the
+    /// background) the last tap waits for its chrome: sent earlier, the page would refuse it (#3746).
+    private func intent(_ name: String, args: ContractRaw? = nil) {
         capture(force: true)
-        guard channel.connected else { return }
-        channel.intent(name) { _ in }
+        guard channel.connected, !chromeDue else {
+            waitingTap = (name, args, CACurrentMediaTime())
+            return
+        }
+        waitingTap = nil
+        channel.intent(name, args: args) { _ in }
+    }
+
+    private func sendWaitingTap() {
+        guard let tap = waitingTap else { return }
+        waitingTap = nil
+        if CACurrentMediaTime() - tap.at < Self.tapWait { channel.intent(tap.name, args: tap.args) { _ in } }
     }
 
     // MARK: - Moving between screens
