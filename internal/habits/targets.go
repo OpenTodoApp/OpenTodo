@@ -14,8 +14,11 @@ import (
 // over the sum of their tallies.
 
 // Target is a target habit's target and period ("week" or "month"); ok false
-// for a habit without one.
+// for a habit without one (avoidance habits never use period targets).
 func Target(t opsync.Entity) (target int, period string, ok bool) {
+	if IsAvoid(t) {
+		return 0, "", false
+	}
 	n := int(math.Floor(t.Number("habit_target")))
 	p := t.String("habit_period")
 	if n <= 0 || (p != "week" && p != "month") {
@@ -24,8 +27,13 @@ func Target(t opsync.Entity) (target int, period string, ok bool) {
 	return min(n, 31), p, true
 }
 
-// Goal is an amount habit's daily goal, 0 for none.
-func Goal(t opsync.Entity) float64 { return max(t.Number("habit_amount"), 0) }
+// Goal is an amount habit's daily goal, 0 for none (avoidance habits never use daily amounts).
+func Goal(t opsync.Entity) float64 {
+	if IsAvoid(t) {
+		return 0
+	}
+	return max(t.Number("habit_amount"), 0)
+}
 
 // Step is the check button's step: the habit's, else 1.
 func Step(t opsync.Entity) float64 {

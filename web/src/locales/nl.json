@@ -8522,5 +8522,17 @@
   "Update position": "Locatie bijwerken",
   "Use my position": "Mijn locatie gebruiken",
   "Widen to {distance}": "Uitbreiden naar {distance}",
-  "Your position stays on this device.": "Je locatie blijft op dit apparaat."
+  "Your position stays on this device.": "Je locatie blijft op dit apparaat.",
+  "Avoid": "Vermijden",
+  "Build": "Opbouwen",
+  "Clear slip": "Uitglijder wissen",
+  "Clear slip for {title}": "Uitglijder wissen voor {title}",
+  "Habit type": "Type gewoonte",
+  "Log slip": "Uitglijder melden",
+  "Log slip for {title}": "Uitglijder melden voor {title}",
+  "Slip cleared": "Uitglijder gewist",
+  "Slip logged": "Uitglijder gemeld",
+  "Slipped today": "Vandaag uitgegleden",
+  "e.g. No soda": "bijv. Geen frisdrank",
+  "slipped": "uitgegleden"
 }

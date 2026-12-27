@@ -8522,5 +8522,17 @@
   "Update position": "Actualitza la ubicació",
   "Use my position": "Utilitza la meva ubicació",
   "Widen to {distance}": "Amplia a {distance}",
-  "Your position stays on this device.": "La teva ubicació es queda en aquest dispositiu."
+  "Your position stays on this device.": "La teva ubicació es queda en aquest dispositiu.",
+  "Avoid": "Evitar",
+  "Build": "Construir",
+  "Clear slip": "Esborra la relliscada",
+  "Clear slip for {title}": "Esborra la relliscada de {title}",
+  "Habit type": "Tipus d’hàbit",
+  "Log slip": "Anota una relliscada",
+  "Log slip for {title}": "Anota una relliscada de {title}",
+  "Slip cleared": "Relliscada esborrada",
+  "Slip logged": "Relliscada anotada",
+  "Slipped today": "Relliscada avui",
+  "e.g. No soda": "p. ex. Sense refrescos",
+  "slipped": "relliscada"
 }

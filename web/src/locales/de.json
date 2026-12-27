@@ -8522,5 +8522,17 @@
   "Update position": "Standort aktualisieren",
   "Use my position": "Meinen Standort verwenden",
   "Widen to {distance}": "Auf {distance} erweitern",
-  "Your position stays on this device.": "Dein Standort bleibt auf diesem Gerät."
+  "Your position stays on this device.": "Dein Standort bleibt auf diesem Gerät.",
+  "Avoid": "Vermeiden",
+  "Build": "Aufbauen",
+  "Clear slip": "Ausrutscher entfernen",
+  "Clear slip for {title}": "Ausrutscher für {title} entfernen",
+  "Habit type": "Gewohnheitstyp",
+  "Log slip": "Ausrutscher eintragen",
+  "Log slip for {title}": "Ausrutscher für {title} eintragen",
+  "Slip cleared": "Ausrutscher entfernt",
+  "Slip logged": "Ausrutscher eingetragen",
+  "Slipped today": "Heute ausgerutscht",
+  "e.g. No soda": "z. B. Keine Limonade",
+  "slipped": "ausgerutscht"
 }

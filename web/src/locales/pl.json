@@ -8522,5 +8522,17 @@
   "Update position": "Odśwież lokalizację",
   "Use my position": "Użyj mojej lokalizacji",
   "Widen to {distance}": "Rozszerz do {distance}",
-  "Your position stays on this device.": "Twoja lokalizacja zostaje na tym urządzeniu."
+  "Your position stays on this device.": "Twoja lokalizacja zostaje na tym urządzeniu.",
+  "Avoid": "Unikanie",
+  "Build": "Budowanie",
+  "Clear slip": "Usuń wpadkę",
+  "Clear slip for {title}": "Usuń wpadkę dla {title}",
+  "Habit type": "Rodzaj nawyku",
+  "Log slip": "Zapisz wpadkę",
+  "Log slip for {title}": "Zapisz wpadkę dla {title}",
+  "Slip cleared": "Wpadka usunięta",
+  "Slip logged": "Wpadka zapisana",
+  "Slipped today": "Wpadka dzisiaj",
+  "e.g. No soda": "np. Bez napojów gazowanych",
+  "slipped": "wpadka"
 }

@@ -8522,5 +8522,17 @@
   "Update position": "更新位置",
   "Use my position": "使用我的位置",
   "Widen to {distance}": "擴大到 {distance}",
-  "Your position stays on this device.": "你的位置只保留在這部裝置上。"
+  "Your position stays on this device.": "你的位置只保留在這部裝置上。",
+  "Avoid": "戒除",
+  "Build": "養成",
+  "Clear slip": "清除失誤",
+  "Clear slip for {title}": "清除「{title}」的失誤",
+  "Habit type": "習慣類型",
+  "Log slip": "記錄失誤",
+  "Log slip for {title}": "記錄「{title}」的失誤",
+  "Slip cleared": "已清除失誤",
+  "Slip logged": "已記錄失誤",
+  "Slipped today": "今天失誤",
+  "e.g. No soda": "例如：不喝汽水",
+  "slipped": "失誤"
 }

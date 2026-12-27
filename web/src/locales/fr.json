@@ -8522,5 +8522,17 @@
   "Update position": "Mettre à jour la position",
   "Use my position": "Utiliser ma position",
   "Widen to {distance}": "Élargir à {distance}",
-  "Your position stays on this device.": "Votre position reste sur cet appareil."
+  "Your position stays on this device.": "Votre position reste sur cet appareil.",
+  "Avoid": "Éviter",
+  "Build": "Construire",
+  "Clear slip": "Effacer l’écart",
+  "Clear slip for {title}": "Effacer l’écart pour {title}",
+  "Habit type": "Type d’habitude",
+  "Log slip": "Noter un écart",
+  "Log slip for {title}": "Noter un écart pour {title}",
+  "Slip cleared": "Écart effacé",
+  "Slip logged": "Écart noté",
+  "Slipped today": "Écart aujourd’hui",
+  "e.g. No soda": "p. ex. Pas de soda",
+  "slipped": "écart"
 }

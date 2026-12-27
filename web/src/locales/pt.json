@@ -8522,5 +8522,17 @@
   "Update position": "Atualizar localização",
   "Use my position": "Usar a minha localização",
   "Widen to {distance}": "Alargar para {distance}",
-  "Your position stays on this device.": "A sua localização fica neste dispositivo."
+  "Your position stays on this device.": "A sua localização fica neste dispositivo.",
+  "Avoid": "Evitar",
+  "Build": "Criar",
+  "Clear slip": "Remover deslize",
+  "Clear slip for {title}": "Remover deslize de {title}",
+  "Habit type": "Tipo de hábito",
+  "Log slip": "Registar deslize",
+  "Log slip for {title}": "Registar deslize em {title}",
+  "Slip cleared": "Deslize removido",
+  "Slip logged": "Deslize registado",
+  "Slipped today": "Deslize hoje",
+  "e.g. No soda": "ex. Sem refrigerante",
+  "slipped": "deslize"
 }

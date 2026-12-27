@@ -1,0 +1,1 @@
+- Avoidance habits (`habit-avoidance`): habits can be set to **Avoid** so unlogged scheduled days count as clean, streaks tick up after each completed clean day, and slips are logged explicitly (with Undo, notes, REST/MCP/CLI support, and offline convergence).

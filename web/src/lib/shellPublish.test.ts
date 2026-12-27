@@ -184,6 +184,17 @@ describe('the widgets\' Today list', () => {
     expect(w.count).toBe(3)
     expect(w.tasks.map((r) => r.id).sort()).toEqual(['late', 'mine', 'now'])
   })
+
+  it('never lists an avoidance habit, which would otherwise read as overdue (habit-avoidance)', () => {
+    const avoid = task('avoid', { habit: true, habit_mode: 'avoid', recurrence: 'every day', due: { date: '2026-10-14' } })
+    const build = task('build', { habit: true, recurrence: 'every day', due: { date: today } })
+    const rows = [...tasks, avoid, build]
+    const w = shellWidget(widgetTasks(rows, []), today, NOW, false)
+    expect(w.tasks.map((r) => r.id)).not.toContain('avoid')
+    expect(w.tasks.map((r) => r.id)).toContain('build')
+    expect(w.count).toBe(3)
+    expect(w.overdue).toBe(1)
+  })
 })
 
 describe('the Completed widget (completed-widget D1)', () => {
@@ -224,6 +235,7 @@ describe('the widgets\' task set (android-upcoming-calendar-widgets D2)', () => 
       task('trashed', { project_id: 'bin' }),
       task('live', { project_id: 'live' }),
       task('gone', { deleted_at: NOW }),
+      task('avoid', { habit: true, habit_mode: 'avoid', recurrence: 'every day', due: { date: '2026-10-14' } }),
     ]
     expect(widgetTasks(rows, projects).map((t) => t.id)).toEqual(['child', 'open', 'live'])
   })

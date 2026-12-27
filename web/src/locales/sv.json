@@ -8522,5 +8522,17 @@
   "Update position": "Uppdatera plats",
   "Use my position": "Använd min plats",
   "Widen to {distance}": "Utöka till {distance}",
-  "Your position stays on this device.": "Din plats stannar på den här enheten."
+  "Your position stays on this device.": "Din plats stannar på den här enheten.",
+  "Avoid": "Undvik",
+  "Build": "Bygg upp",
+  "Clear slip": "Ta bort snedsteg",
+  "Clear slip for {title}": "Ta bort snedsteg för {title}",
+  "Habit type": "Vanetyp",
+  "Log slip": "Registrera snedsteg",
+  "Log slip for {title}": "Registrera snedsteg för {title}",
+  "Slip cleared": "Snedsteg borttaget",
+  "Slip logged": "Snedsteg registrerat",
+  "Slipped today": "Snedsteg i dag",
+  "e.g. No soda": "t.ex. ingen läsk",
+  "slipped": "snedsteg"
 }

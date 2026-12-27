@@ -11,7 +11,7 @@ import type { HabitTally, Task } from './types'
 
 interface Case {
   name: string; rule: string; due: string; today: string; records: Record<string, string>; split?: Split; stats: HabitStats | null; grids?: { month: string; days: string }[]
-  target?: number; period?: string; weekStart?: number; amount?: number; tallies?: Record<string, Record<string, number>>
+  target?: number; period?: string; weekStart?: number; amount?: number; tallies?: Record<string, Record<string, number>>; mode?: string
 }
 interface Vectors {
   cases: Case[]
@@ -27,12 +27,13 @@ function targetsOf(v: Case): { fields: Partial<Task>; opts: HabitOptions } {
   const fields: Partial<Task> = {}
   if (v.target) Object.assign(fields, { habit_target: v.target, habit_period: v.period })
   if (v.amount) fields.habit_amount = v.amount
+  if (v.mode) fields.habit_mode = v.mode
   return { fields, opts: { tallies, weekStart: v.weekStart } }
 }
 interface Split { from: string; rule: string; due: string; completed?: boolean; records: Record<string, string> }
 const vectors = rawVectors as unknown as Vectors
 
-const CHAR: Record<DayState, string> = { blank: '.', done: 'D', tiny: 'T', partial: 'A', skipped: 'S', missed: 'M', rest: 'R', pending: 'P', upcoming: 'U' }
+const CHAR: Record<DayState, string> = { blank: '.', done: 'D', tiny: 'T', partial: 'A', skipped: 'S', slipped: 'X', missed: 'M', rest: 'R', pending: 'P', upcoming: 'U' }
 
 function task(over: Partial<Task>): Task {
   return {
@@ -60,7 +61,7 @@ function recordRows(seriesId: string, records: Record<string, string>): Task[] {
     const [state, movedTo] = mark.split('>')
     return task({
       id: occurrenceId(seriesId, date), series_id: seriesId, due: { date: movedTo ?? date }, completed_at: state === 'open' ? null : 100,
-      skipped: state === 'skipped', ...(state === 'tiny' ? { tiny: true } : {}), ...(movedTo || state === 'open' ? { occurrence_date: date } : {}),
+      skipped: state === 'skipped', ...(state === 'slipped' ? { slipped: true } : {}), ...(state === 'tiny' ? { tiny: true } : {}), ...(movedTo || state === 'open' ? { occurrence_date: date } : {}),
     })
   })
 }

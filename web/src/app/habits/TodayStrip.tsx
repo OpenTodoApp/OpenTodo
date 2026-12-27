@@ -10,13 +10,13 @@
 import { useTaskFeature } from '../../lib/allWorkspaces'
 import { Suspense, useMemo, useState } from 'react'
 import { lazy } from '../../lib/lazy'
-import { continuedIds, habitGoal, habitRowsOf, habitStats, habitStep, habitTarget, isGraduated, isOpenHabit, threadDays, type DayState, type HabitStats } from '../../lib/habits'
+import { continuedIds, habitGoal, habitRowsOf, habitStats, habitStep, habitTarget, isAvoidHabit, isGraduated, isOpenHabit, threadDays, type DayState, type HabitStats } from '../../lib/habits'
 import { t } from '../../lib/i18n'
 import type { Project, Task } from '../../lib/types'
 import { act } from '../actionError'
 import { navigate } from '../router'
 import { addStepName, habitHue, measureText } from './habitText'
-import { checkInWithUndo, uncheckWithUndo } from './habitUndo'
+import { checkInWithUndo, pickDay, uncheckWithUndo } from './habitUndo'
 import { CheckInNoteSlot } from './CheckInNoteSlot'
 import { DayMark } from './DayMark'
 import { useHabitOptions } from './useHabitOptions'
@@ -106,10 +106,14 @@ function pillMeasure(stats: HabitStats | null, unit?: string): string | null {
  */
 function HabitPill({ task, kept, stats, state, hue, today }: { task: Task; kept: boolean; stats: HabitStats | null; state: DayState; hue: string; today: string }) {
   const title = task.title || t('Untitled')
+  const avoid = isAvoidHabit(task)
   const amount = habitGoal(task) > 0
   const share = amount && stats?.goal ? Math.min(1, (stats.amount ?? 0) / stats.goal) : undefined
   const measure = pillMeasure(stats, task.habit_unit)
-  const mark: DayState = kept ? state : 'pending'
+  const mark: DayState = avoid ? state : kept ? state : 'pending'
+  const label = avoid
+    ? (kept ? t('Log slip for {title}', { title }) : t('Clear slip for {title}', { title }))
+    : amount ? addStepName(habitStep(task), task.habit_unit, title, task.habit_ask) : t('Check in {title}', { title })
   const [menu, setMenu] = useState<{ x: number; y: number; control: HTMLElement } | null>(null)
   const openMenu = useRowMenuShortcut({ openMenu: () => {
     const control = document.activeElement
@@ -129,15 +133,15 @@ function HabitPill({ task, kept, stats, state, hue, today }: { task: Task; kept:
       }}
       className={`relative flex h-8 min-w-0 max-w-full items-center gap-2 rounded-full ps-1.5 pe-3 transition-colors duration-(--duration-moment)
         ${kept ? 'ui-group-tint' : 'bg-sunken hover:bg-hover'}`}>
-      <button type="button" aria-label={amount ? addStepName(habitStep(task), task.habit_unit, title, task.habit_ask) : t('Check in {title}', { title })}
+      <button type="button" aria-label={label}
         aria-pressed={amount ? undefined : kept} data-kept={kept || undefined} data-strip-check
         onKeyDown={(e) => {
-          if (e.key !== ' ' || !e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || kept || amount) return
+          if (e.key !== ' ' || !e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || kept || amount || avoid) return
           e.preventDefault()
           e.stopPropagation()
           if (!e.repeat) act(checkInWithUndo(task.id, true))
         }}
-        onClick={() => act(kept && !amount ? uncheckWithUndo(task.id) : checkInWithUndo(task.id, false))}
+        onClick={() => act(avoid ? pickDay(task.id, today, kept ? 'slipped' : 'clear') : kept && !amount ? uncheckWithUndo(task.id) : checkInWithUndo(task.id, false))}
         className="touch-target relative z-1 flex shrink-0 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus [&>[data-ring=due]]:hover:bg-hue-soft">
         <DayMark state={mark} later={false} share={share} size="sm" />
       </button>
