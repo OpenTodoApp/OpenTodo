@@ -730,6 +730,18 @@ export const SETTINGS_COPY = {
       tooLong: msg('At most {n} characters'),
     },
   },
+  // Settings → Integrations → Your apps (your-apps): the other apps of the family, synced user_prefs.
+  'your-apps': {
+    title: msg('Your apps'),
+    icon: 'blocks',
+    description: msg('Apps you connect to OpenTodo add themselves here.'),
+    learnMore: 'settings/your-apps',
+    notices: {
+      invalid: msg('Use a web address, like https://read.example.com'),
+      duplicate: msg('Already on the list'),
+      full: msg('At most {n} apps'),
+    },
+  },
   // Settings → Integrations → Links to other apps (app-links): the person's schemes, synced user_prefs.
   'app-links': {
     title: msg('Links to other apps'),

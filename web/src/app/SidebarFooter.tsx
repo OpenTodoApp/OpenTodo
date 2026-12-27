@@ -4,7 +4,8 @@
 // The icon rail stacks them; the sidebar's edge toggle expands it (sidebar-edge-toggle).
 // While an entry runs, its pill takes the name's place in the same row (sidebar-v2 D6),
 // and so does a Focus break's (focus-break-visible D2).
-// It ends the sidebar; a sync that needs attention shows one line above it (quiet-sidebar-end).
+// It ends the sidebar; a sync that needs attention shows one line above it (quiet-sidebar-end),
+// and a person's other apps of the family are a row of icons there (your-apps).
 import { useState } from 'react'
 import { PersonAvatar } from './PersonAvatar'
 import { IconButton, Menu, MenuItem, MenuSeparator } from '../ui'
@@ -17,6 +18,7 @@ import { NotificationBell } from './NotificationBell'
 import { MoreFeaturesButton } from './MoreFeaturesEntry'
 import { navigate, type Route } from './router'
 import { SyncStatus } from './SyncStatus'
+import { YourApps } from './YourApps'
 import { RelayIndicator } from './RelayIndicator'
 import { BreakPill, RunningPill, TrackingAnnouncer, useBreakShown, useRunning } from './TrackingIndicator'
 
@@ -51,6 +53,7 @@ export function SidebarFooter({ route, user, collapsed, onShortcuts, onFeedback 
       <TrackingAnnouncer running={running} />
       {/* Above the row, so the row under the pointer never moves when it appears. */}
       <SyncStatus compact={collapsed} />
+      <YourApps compact={collapsed} />
       <div className={`flex items-center gap-0.5 ${collapsed ? 'flex-col' : 'min-w-0'}`} data-footer-icons>
         <Menu kind="menu" label={collapsed ? t('Account menu for {name}', { name }) : name} namedByContent={named} title={name}
           align="start" width="sm:w-64" tip={name} tipSide={collapsed ? 'right' : 'top'}

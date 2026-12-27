@@ -1076,6 +1076,7 @@
     "web/src/app/AppLinksSettings.tsx",
     "web/src/app/PlanView.tsx",
     "web/src/app/WorkspaceMembers.tsx",
+    "web/src/app/YourAppsSettings.tsx",
     "web/src/app/assistant/MemorySettings.tsx",
     "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
@@ -1284,7 +1285,8 @@
     "web/src/app/habits/habitText.ts"
   ],
   "Add an app": [
-    "web/src/app/AppLinksSettings.tsx"
+    "web/src/app/AppLinksSettings.tsx",
+    "web/src/app/YourAppsSettings.tsx"
   ],
   "Add an estimate": [
     "web/src/app/task-detail/useTaskFacts.tsx"
@@ -2200,7 +2202,8 @@
   ],
   "App": [
     "web/src/app/AssistantsPanel.tsx",
-    "web/src/app/OAuthClients.tsx"
+    "web/src/app/OAuthClients.tsx",
+    "web/src/app/YourAppsSettings.tsx"
   ],
   "App code": [
     "web/src/app/AppCodeRow.tsx"
@@ -2291,6 +2294,9 @@
   ],
   "Apps that sign in with OAuth": [
     "web/src/app/OAuthClients.tsx"
+  ],
+  "Apps you connect to OpenTodo add themselves here.": [
+    "web/src/lib/settingsCopy.ts"
   ],
   "Archive": [
     "web/src/app/ArchivePrompt.tsx",
@@ -13967,6 +13973,9 @@
   "Only an account with end-to-end encryption answers AI connectors from a device.": [
     "web/src/lib/i18n/errors.ts"
   ],
+  "Only an app with its own API token can do this.": [
+    "web/src/lib/i18n/errors.ts"
+  ],
   "Only confirm if you started signing in from the app just now.": [
     "web/src/app/AppSignIn.tsx"
   ],
@@ -16304,6 +16313,7 @@
     "web/src/app/ShareCapture.tsx",
     "web/src/app/ShareDialog.tsx",
     "web/src/app/WorkspaceMembers.tsx",
+    "web/src/app/YourAppsSettings.tsx",
     "web/src/app/notes/NoteSearchField.tsx",
     "web/src/app/quickadd/PendingFiles.tsx",
     "web/src/app/task-detail/AttachmentsRow.tsx",
@@ -23590,6 +23600,9 @@
   "Use a recovery code": [
     "web/src/app/AuthScreen.tsx"
   ],
+  "Use a web address, like https://read.example.com": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Use an app code instead": [
     "web/src/app/ReauthDialogView.tsx"
   ],
@@ -24793,6 +24806,11 @@
   ],
   "Your answers still count toward the server’s monthly limit.": [
     "web/src/app/assistant/AssistantSettings.tsx"
+  ],
+  "Your apps": [
+    "web/src/app/YourApps.tsx",
+    "web/src/app/settingsSections.ts",
+    "web/src/lib/settingsCopy.ts"
   ],
   "Your assistant": [
     "web/src/lib/settingsCopy.ts"

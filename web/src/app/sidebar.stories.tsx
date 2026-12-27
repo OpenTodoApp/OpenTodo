@@ -3,7 +3,8 @@ import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { Sidebar } from './Sidebar'
 import { SidebarEdgeToggle } from './SidebarEdgeToggle'
 import { seedInbox, seedToday, seedTracking, seeded, storyUser, withSeed } from './stories/fixtures'
-import { createProject, createTask } from '../lib/ops'
+import { appsValue } from '../lib/apps'
+import { createProject, createTask, mutate } from '../lib/ops'
 import { ALL_WORKSPACES, storeWorkspaces, switchTo } from '../lib/workspaces'
 
 // Core screen: the sidebar (OpenSpec change ux-overhaul, task 8.7; app-shell
@@ -77,6 +78,22 @@ export const PhoneDrawer: StoryObj = {
       <aside className="absolute inset-y-0 inset-s-0 flex w-64 max-w-[85vw] border-e border-default bg-(--sidebar-bg) [--sidebar-bg:var(--color-surface)]" aria-label="Navigation">
         <div className="min-w-0 flex-1"><Sidebar route={{ view: 'inbox' }} user={storyUser} onSearch={noop} onAddTask={noop} onShortcuts={noop} /></div>
       </aside>
+    </div>
+  ),
+}
+
+/** The person's other apps of the family (your-apps): their marks above the account row, and stacked on the icon rail. */
+async function seedApps() {
+  await seedInbox()
+  await mutate('user_prefs', 'me', { apps: appsValue([{ app: 'read', url: 'https://read.example.com', by: '' }, { app: 'family', url: 'https://family.example.com', by: '' }]) })
+}
+export const YourApps: StoryObj = {
+  ...withSeed(seedApps),
+  render: () => (
+    <div className="flex gap-6">
+      {[false, true].map((rail) => (
+        <Column key={String(rail)} width={rail ? 'w-14' : 'w-64'}><Sidebar route={{ view: 'inbox' }} user={storyUser} onSearch={noop} onAddTask={noop} onShortcuts={noop} collapsed={rail} /></Column>
+      ))}
     </div>
   ),
 }

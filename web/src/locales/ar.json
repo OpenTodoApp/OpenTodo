@@ -8559,5 +8559,9 @@
   "Outlook": "Outlook",
   "Make an email a task. Download this server's add-in, then add it in Outlook from a file.": "حوّل رسالة إلى مهمة. نزّل الوظيفة الإضافية لهذا الخادم، ثم أضفها في Outlook من ملف.",
   "Outlook loads add-ins only from https. Open OpenTodo over https to download it.": "يحمّل Outlook الوظائف الإضافية من https فقط. افتح OpenTodo عبر https لتنزيلها.",
-  "Add the email text": "أضف نص البريد"
+  "Add the email text": "أضف نص البريد",
+  "Your apps": "تطبيقاتك",
+  "Apps you connect to OpenTodo add themselves here.": "التطبيقات التي تربطها بـ OpenTodo تضيف نفسها هنا.",
+  "Use a web address, like https://read.example.com": "استخدم عنوان ويب، مثل https://read.example.com",
+  "Only an app with its own API token can do this.": "لا يمكن فعل ذلك إلا لتطبيق لديه رمز API خاص به."
 }

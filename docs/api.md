@@ -119,7 +119,7 @@ curl -s -X POST "$OT/api/v1/app/token" -H 'Content-Type: application/json' \
 # {"access_token":"ot_…","token_type":"Bearer","expires_in":3600,"refresh_token":"q8Z…","scope":"app"}
 ```
 
-**Tokens limited to workspaces** (OpenSpec change `token-workspaces`). `POST /api/v1/tokens` takes an optional `"workspaces": ["<workspace id>", …]` (1 to 50 of your own workspaces; another id is 400 `invalid_input`); without it a token covers every workspace. The list is fixed for the token's life and returned as `workspaces` on the token. Such a token's secret starts with `otw_`. It reads and changes only those workspaces: the collection routes (`GET`, `POST`, `PATCH`, `DELETE /api/v1/{collection}…`) list and return only items inside them (projects, tasks, sections, custom fields, notes, labels, views, rules, and the reminders, comments, attachments and time entries of their tasks), anything else answers 404 `not_found`, a new item without a workspace or project goes to the first listed workspace, and a create or move into another workspace is 403 `token_restricted`. `GET /api/v1/workspaces` lists only those, and `GET /api/v1/me` answers with only `user`, `auth`, `encryption`, `minClientVersion` and your preferences. [Task queries](#task-queries) and [saved list results](#a-views-tasks) also respect this limit. Every other route, `/api/v1/sync`, the export, history and activity included, answers 403 `token_restricted`. Over [MCP](mcp.md#a-token-for-some-workspaces) the same holds for every tool and resource.
+**Tokens limited to workspaces** (OpenSpec change `token-workspaces`). `POST /api/v1/tokens` takes an optional `"workspaces": ["<workspace id>", …]` (1 to 50 of your own workspaces; another id is 400 `invalid_input`); without it a token covers every workspace. The list is fixed for the token's life and returned as `workspaces` on the token. Such a token's secret starts with `otw_`. It reads and changes only those workspaces: the collection routes (`GET`, `POST`, `PATCH`, `DELETE /api/v1/{collection}…`) list and return only items inside them (projects, tasks, sections, custom fields, notes, labels, views, rules, and the reminders, comments, attachments and time entries of their tasks), anything else answers 404 `not_found`, a new item without a workspace or project goes to the first listed workspace, and a create or move into another workspace is 403 `token_restricted`. `GET /api/v1/workspaces` lists only those, and `GET /api/v1/me` answers with only `user`, `auth`, `encryption`, `minClientVersion` and your preferences. It may read the person's [apps](#your-apps) and keep its own entry there. [Task queries](#task-queries) and [saved list results](#a-views-tasks) also respect this limit. Every other route, `/api/v1/sync`, the export, history and activity included, answers 403 `token_restricted`. Over [MCP](mcp.md#a-token-for-some-workspaces) the same holds for every tool and resource.
 
 An `app` token is accepted wherever a `full` token is, and refused like one on the [credential routes](#token-scopes) (403 `insufficient_scope`): the app links to the web for them. It is not listed with the API tokens. Revoking the app in the sessions list, signing out in the app, Sign out everywhere, a password change or reset and deactivation end the grant, and its tokens get 401 from the next request.
 
@@ -315,6 +315,9 @@ Auth column: **none** = public; **yes** = any session or token (a `read` token o
 | PATCH | `/api/v1/tasks/{id}/occurrences/{date}` | yes (not `read`, not `agent`) | move or edit one occurrence alone, with task fields (`due`, `title`, `priority`, `labels`, `estimate_minutes`, `description`, …) → its record |
 | POST | `/api/v1/away` | yes (not `read`, not `agent`) | set an away period, `{from, to, projects?, labels?, workspaces?, pauseReminders?}` → `{away, skipped}`; see [Away](#away) |
 | DELETE | `/api/v1/away` | yes (not `read`, not `agent`) | end the away period now; its skips stay → 204 |
+| GET | `/api/v1/apps` | yes | the person's apps of the OpenTodo family → `{apps: [{app, url}]}`; see [Your apps](#your-apps) |
+| PUT | `/api/v1/apps/self` | token (not `read`, not `agent`) | the calling app adds its own address, or updates it, `{app, url}` → `{apps}` |
+| DELETE | `/api/v1/apps/self` | token (not `read`, not `agent`) | the calling app leaves the list → 204 |
 | POST | `/api/v1/tasks/{id}/split` | yes (not `read`, not `agent`) | change a recurring task from a later occurrence on, `{from, changes}` → the new series; see [This and following](#this-and-following) |
 | POST | `/api/v1/time-entries` | yes (not `read`; `agent` through the [agent routes](#agent-tokens)) | `{taskId}` starts an entry (the running one ends at its start), or `{taskId, startedAt, endedAt, note?}` logs a closed one → 201 |
 | POST | `/api/v1/time-entries/stop` | yes (not `read`; `agent` through the [agent routes](#agent-tokens)) | stop your running entry → the entry; 404 when none runs |
@@ -854,6 +857,16 @@ An away period ([away](away.md)) skips the occurrences of your repeating tasks f
 - `DELETE /api/v1/away` clears the period (`204`). The skips stay; they are ordinary records.
 
 The routes are ordinary task writes (`read` and `agent` tokens and tokens limited to workspaces are refused). Errors: `400 invalid_input` naming `from` or `to` for a malformed date, `from` after `to` or a period over 90 days; `400 too_large` when the period would make more than 20,000 changes, before anything is written (choose projects, labels or a workspace, or a shorter period); `404 not_found` for a project, label or workspace you can't see; `401` without credentials; `403 demo_restricted` on a demo.
+
+### Your apps
+
+The person's apps of the OpenTodo family ([Your apps](your-apps.md), OpenSpec change `your-apps`), for the row of icons that each of them shows.
+
+- `GET /api/v1/apps` answers `{"apps": [{"app": "opentodo", "url": "https://todo.example.com"}, {"app": "read", "url": "https://read.example.com"}]}`. OpenTodo itself comes first, only when `OPENTODO_BASE_URL` is set; apps that the person removed are left out.
+- `PUT /api/v1/apps/self` with `{"app": "read", "url": "https://read.example.com"}` adds the calling token's entry, or updates it, and answers like `GET`. `app` is 1 to 32 lower-case letters; `url` is `http` or `https`, without credentials, query or fragment, at most 500 characters. Sending the same again writes nothing. An app that the person removed stays out.
+- `DELETE /api/v1/apps/self` removes the calling token's entry (`204`, also when there is none). Revoking the token does the same.
+
+All three accept a token [limited to workspaces](#token-scopes). The list is `user_prefs.apps`; the server never requests the addresses. Errors: `400 invalid_input` for a bad `app` or `url`, or a list with 12 apps; `401` without credentials; `403 insufficient_scope` for a `read` or `agent` token on the two writes, `403 token_required` for a browser session, `403 demo_restricted` on a demo.
 
 ### One occurrence alone
 
@@ -2951,6 +2964,7 @@ Every error answers `{"error":{"code","message"}}`; some validation errors add `
 | `session_required` | 403 | `POST /api/v1/assistant/turn` with an API token: the assistant is used from the app while signed in; confirming a restore or deleting a safety copy with an API token |
 | `unknown_skill` | 400 | `POST /api/v1/assistant/turn` naming a skill id the server does not have |
 | `insufficient_scope` | 403 | a write route or `/api/v1/sync` called with a `read` API token, or with an `agent` token outside the [agent content routes](#agent-tokens); `/api/v1/me/agent-access` with either |
+| `token_required` | 403 | a browser session on a route where an app acts with its own token ([Your apps](#your-apps)) |
 | `token_restricted` | 403 | a token limited to workspaces ([token-workspaces](#token-scopes)) on a route over the whole account, or a create or move into another workspace |
 | `demo_token` | 403 | `POST /api/v1/demo/sandbox` without a valid, unused creation token |
 | `demo_restricted` | 403 | a feature a demo instance (`OPENTODO_DEMO=true`) refuses, before authentication: sign-up, invitations, user administration, password change and resets, tokens, app passwords, CalDAV, passkeys, two-factor, settings writes, backups, webhooks, email inbox, import, encryption, push, membership changes, project invite links (every method), `/mcp`, the assistant (`/api/v1/assistant/*`, `/api/v1/me/assistant*`), automation rules (`/api/v1/rules*`, `/api/v1/me/rules*`, `/api/v1/settings/automations`). See [demo instance](self-hosting/demo.md#what-is-switched-off) |

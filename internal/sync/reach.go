@@ -23,6 +23,7 @@ type reach struct {
 	order []string
 	mu    stdsync.Mutex
 	part  *Partition
+	apps  bool // may also write user_prefs.apps (WithAppsWrite)
 }
 
 // stale drops the placement after a write, so the request's later reads place
@@ -43,6 +44,16 @@ func WithReach(ctx context.Context, workspaces []string) context.Context {
 		}
 	}
 	return context.WithValue(ctx, reachKey{}, r)
+}
+
+// WithAppsWrite lets the writes of ctx, under a reach, also set the person's
+// list of apps (OpenSpec change your-apps, design D3) and no other preference.
+// Only the routes of an app's own entry use it: they build the op themselves.
+func WithAppsWrite(ctx context.Context) context.Context {
+	if r := reachOf(ctx); r != nil {
+		return context.WithValue(ctx, reachKey{}, &reach{in: r.in, order: r.order, apps: true})
+	}
+	return ctx
 }
 
 // Reached reports whether ctx is limited to workspaces.
@@ -242,6 +253,9 @@ func (s *Service) checkReach(ctx context.Context, userID string, ops []Op) error
 	first := map[key]Op{}
 	var order []key
 	for _, op := range ops {
+		if r.apps && op.Entity == "user_prefs" && op.Field == "apps" {
+			continue
+		}
 		if reachReadable[op.Entity] {
 			return &RejectedError{Op: op, Reason: ReasonReachLimit}
 		}

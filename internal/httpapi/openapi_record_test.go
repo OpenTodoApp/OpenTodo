@@ -92,10 +92,10 @@ func (x *exampleRecorder) stableString(s string) string {
 
 // call sends one request, records it under op (the method and the
 // description's path) and returns the raw answer for the next steps.
-func (x *exampleRecorder) call(op, path string, body any, want int) map[string]any {
+func (x *exampleRecorder) call(op, path string, body any, want int, headers ...string) map[string]any {
 	x.t.Helper()
 	method, _, _ := strings.Cut(op, " ")
-	resp, out := x.e.do(method, path, body)
+	resp, out := x.e.do(method, path, body, headers...)
 	x.e.mustStatus(resp, want, out)
 	if _, dup := x.out[op]; dup {
 		x.t.Fatalf("%s recorded twice", op)
@@ -229,6 +229,11 @@ func recordMore(x *exampleRecorder, note string) {
 	// An away period (away-periods): its skips and the stored period, then ended.
 	x.call("POST /api/v1/away", "/api/v1/away", map[string]any{"from": "2026-12-21", "to": "2026-12-27"}, 200)
 	x.call("DELETE /api/v1/away", "/api/v1/away", nil, 204)
+	// An app of the family adds itself with its token (your-apps).
+	_, app := x.e.newAppToken("full")
+	x.call("PUT /api/v1/apps/self", "/api/v1/apps/self", map[string]any{"app": "read", "url": "https://read.example.com"}, 200, bearer(app)...)
+	x.call("GET /api/v1/apps", "/api/v1/apps", nil, 200)
+	x.call("DELETE /api/v1/apps/self", "/api/v1/apps/self", nil, 204, bearer(app)...)
 	// A connected AI app (connected-apps-list).
 	x.e.enableMCP(true)
 	x.e.connectOAuth(x.e.createOAuthClient("Gemini", "agent"))
