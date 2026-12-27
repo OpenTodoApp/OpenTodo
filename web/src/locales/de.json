@@ -8535,5 +8535,9 @@
   "Slipped today": "Heute ausgerutscht",
   "e.g. No soda": "z. B. Keine Limonade",
   "slipped": "ausgerutscht",
-  "Use an https link with {lat} and {lon}.": "Verwende einen https-Link mit {lat} und {lon}."
+  "Use an https link with {lat} and {lon}.": "Verwende einen https-Link mit {lat} und {lon}.",
+  "Won't do": "Wird nicht erledigt",
+  "Close it without counting it as done": "Schließen, ohne sie als erledigt zu zählen",
+  "{n, plural, one {# task marked Won't do} other {# tasks marked Won't do}}": "{n, plural, one {# Aufgabe als „Wird nicht erledigt“ markiert} other {# Aufgaben als „Wird nicht erledigt“ markiert}}",
+  "Reopen task, marked Won't do": "Aufgabe wieder öffnen, markiert als „Wird nicht erledigt“"
 }

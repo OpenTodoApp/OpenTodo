@@ -387,10 +387,15 @@ func (r *Registry) checkTaskParents(ctx context.Context, snap *snapshot, cs Chan
 // ---- complete_tasks / reopen_tasks ----
 
 func (r *Registry) planCompleteTasks(ctx context.Context, c Caller, a args, overlay ChangeSet) (Plan, error) {
-	if err := a.only("", "ids", "timezone"); err != nil {
+	if err := a.only("", "ids", "timezone", "wont_do"); err != nil {
 		return Plan{}, err
 	}
 	list, err := a.idList("ids")
+	if err != nil {
+		return Plan{}, err
+	}
+	// Won't do is completed and skipped (OpenSpec change wont-do, D1).
+	wontDo, err := a.boolean("wont_do")
 	if err != nil {
 		return Plan{}, err
 	}
@@ -431,6 +436,9 @@ func (r *Registry) planCompleteTasks(ctx context.Context, c Caller, a args, over
 			continue
 		}
 		body := map[string]json.RawMessage{"completed_at": raw(now)}
+		if wontDo {
+			body["skipped"] = json.RawMessage("true")
+		}
 		// A recurring task records the occurrence and moves the series, through
 		// the same rule as REST and CalDAV (recurring-tasks D5).
 		recordID, record, ok, err := r.sync.RecurringCompletion(ctx, c.UserID, id, body, t, today)
@@ -449,10 +457,16 @@ func (r *Registry) planCompleteTasks(ctx context.Context, c Caller, a args, over
 				}
 				done[did] = true
 				patch := map[string]json.RawMessage{"completed_at": raw(now)}
+				if wontDo {
+					patch["skipped"] = json.RawMessage("true")
+				}
 				cs = append(cs, Change{Entity: "task", EntityID: did, Patch: patch, Base: base(d, patch)})
 			}
 		}
 		item := map[string]any{"id": id, "status": "completed"}
+		if wontDo {
+			item["status"] = "wont_do"
+		}
 		if ok {
 			cs = append(cs, Change{Entity: "task", EntityID: recordID, Create: true, Patch: record})
 			// A recurring checklist starts again (recurring-checklists D1).
@@ -467,6 +481,9 @@ func (r *Registry) planCompleteTasks(ctx context.Context, c Caller, a args, over
 				}
 			}
 			item["status"] = "occurrence_completed"
+			if wontDo {
+				item["status"] = "occurrence_skipped"
+			}
 			item["occurrence_id"] = recordID
 			var d struct {
 				Date string `json:"date"`

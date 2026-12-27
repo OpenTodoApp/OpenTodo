@@ -8535,5 +8535,9 @@
   "Slipped today": "今日已破戒",
   "e.g. No soda": "例如：不喝汽水",
   "slipped": "破戒",
-  "Use an https link with {lat} and {lon}.": "请使用包含 {lat} 和 {lon} 的 https 链接。"
+  "Use an https link with {lat} and {lon}.": "请使用包含 {lat} 和 {lon} 的 https 链接。",
+  "Won't do": "不做了",
+  "Close it without counting it as done": "关闭但不计为已完成",
+  "{n, plural, one {# task marked Won't do} other {# tasks marked Won't do}}": "{n, plural, other {已将 # 项任务标为“不做了”}}",
+  "Reopen task, marked Won't do": "重新打开任务（已标为“不做了”）"
 }

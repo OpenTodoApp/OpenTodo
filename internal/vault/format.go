@@ -78,7 +78,10 @@ func (f Format) taskHead(s string) (head, string, bool) {
 	if !f.sb() {
 		indent, done, content, ok := isTaskLine(s)
 		st := " "
-		if done {
+		switch {
+		case isCancelled(s):
+			st = "-"
+		case done:
 			st = "x"
 		}
 		return head{indent: indent, bullet: "-", state: st, done: done}, content, ok
@@ -103,7 +106,9 @@ func (f Format) isTask(s string) bool {
 // parseLine parses a task line's content in this format.
 func (f Format) parseLine(h head, content string) Line {
 	if !f.sb() {
-		return ParseLine(h.indent, h.done, content)
+		l := ParseLine(h.indent, h.done, content)
+		l.Cancelled = h.state == "-"
+		return l
 	}
 	l := parseTokens(h.indent, h.done, content, sbFieldAt)
 	if h.bullet != "-" {

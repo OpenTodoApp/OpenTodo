@@ -8535,5 +8535,9 @@
   "Slipped today": "Relliscada avui",
   "e.g. No soda": "p. ex. Sense refrescos",
   "slipped": "relliscada",
-  "Use an https link with {lat} and {lon}.": "Fes servir un enllaç https amb {lat} i {lon}."
+  "Use an https link with {lat} and {lon}.": "Fes servir un enllaç https amb {lat} i {lon}.",
+  "Won't do": "No es farà",
+  "Close it without counting it as done": "Tanca-la sense comptar-la com a feta",
+  "{n, plural, one {# task marked Won't do} other {# tasks marked Won't do}}": "{n, plural, one {# tasca marcada com a No es farà} other {# tasques marcades com a No es farà}}",
+  "Reopen task, marked Won't do": "Reobre la tasca, marcada com a No es farà"
 }

@@ -4011,6 +4011,9 @@
     "web/src/app/CloseDayRow.tsx",
     "web/src/app/surfaces/todayView.ts"
   ],
+  "Close it without counting it as done": [
+    "web/src/app/task-detail/TaskActionsMenu.tsx"
+  ],
   "Close the day": [
     "web/src/app/CloseDayRow.tsx",
     "web/src/app/palette/registry.ts",
@@ -9827,7 +9830,7 @@
     "web/src/app/AgentAccessRow.tsx"
   ],
   "Keep completed tasks in place": [
-    "web/src/app/ProjectHeader.tsx"
+    "web/src/app/views/DisplayOptionsBody.tsx"
   ],
   "Keep dates in titles": [
     "web/src/lib/settingsCopy.ts"
@@ -16361,6 +16364,11 @@
     "web/src/phone/components/PhoneRow.tsx",
     "web/src/phone/screens/PhoneTaskView.tsx"
   ],
+  "Reopen task, marked Won't do": [
+    "web/src/app/task-detail/TaskHead.tsx",
+    "web/src/phone/components/PhoneRow.tsx",
+    "web/src/phone/screens/PhoneTaskView.tsx"
+  ],
   "Reopen the day": [
     "web/src/app/CloseDayRow.tsx",
     "web/src/app/review/CloseDay.tsx",
@@ -18216,7 +18224,6 @@
     "web/src/app/notes/NotePageDialog.tsx"
   ],
   "Show completed tasks": [
-    "web/src/app/ProjectHeader.tsx",
     "web/src/app/calendar/CalendarCompletedToggle.tsx"
   ],
   "Show connections": [
@@ -24237,6 +24244,12 @@
   "Without your passphrase or recovery key, encrypted content cannot be recovered: not by you, not by the server owner. The only way forward is to turn encryption off and delete the encrypted content (it moves to the Trash). Plaintext data (due dates, structure) is kept.": [
     "web/src/app/encryptionShared.tsx"
   ],
+  "Won't do": [
+    "web/src/app/TaskRow.tsx",
+    "web/src/app/bulk/BulkActions.tsx",
+    "web/src/app/surfaces/listParts.ts",
+    "web/src/app/task-detail/TaskActionsMenu.tsx"
+  ],
   "Words": [
     "web/src/app/notes/NoteDetails.tsx",
     "web/src/lib/rules/sentence.ts"
@@ -28280,6 +28293,9 @@
   ],
   "{n, plural, one {# task keeps showing this location as it was set.} other {# tasks keep showing this location as it was set.}}": [
     "web/src/app/locations/PlacesView.tsx"
+  ],
+  "{n, plural, one {# task marked Won't do} other {# tasks marked Won't do}}": [
+    "web/src/lib/bulk.ts"
   ],
   "{n, plural, one {# task matches} other {# tasks match}}": [
     "web/src/app/filter/FilterBuilder.tsx",

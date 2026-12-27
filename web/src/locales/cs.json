@@ -8535,5 +8535,9 @@
   "Slipped today": "Dnes přešlap",
   "e.g. No soda": "např. Žádná limonáda",
   "slipped": "přešlap",
-  "Use an https link with {lat} and {lon}.": "Použijte odkaz https s {lat} a {lon}."
+  "Use an https link with {lat} and {lon}.": "Použijte odkaz https s {lat} a {lon}.",
+  "Won't do": "Neudělám",
+  "Close it without counting it as done": "Zavřít, aniž by se počítal jako hotový",
+  "{n, plural, one {# task marked Won't do} other {# tasks marked Won't do}}": "{n, plural, one {# úkol označen Neudělám} few {# úkoly označeny Neudělám} many {# úkolu označeno Neudělám} other {# úkolů označeno Neudělám}}",
+  "Reopen task, marked Won't do": "Znovu otevřít úkol označený Neudělám"
 }

@@ -8535,5 +8535,9 @@
   "Slipped today": "زلة اليوم",
   "e.g. No soda": "مثلاً: بلا مشروبات غازية",
   "slipped": "زلة",
-  "Use an https link with {lat} and {lon}.": "استخدم رابط https يحتوي على {lat} و{lon}."
+  "Use an https link with {lat} and {lon}.": "استخدم رابط https يحتوي على {lat} و{lon}.",
+  "Won't do": "لن أفعلها",
+  "Close it without counting it as done": "أغلقها دون احتسابها منجزة",
+  "{n, plural, one {# task marked Won't do} other {# tasks marked Won't do}}": "{n, plural, one {وُسمت مهمة واحدة بـ«لن أفعلها»} two {وُسمت مهمتان بـ«لن أفعلها»} few {وُسمت # مهام بـ«لن أفعلها»} other {وُسمت # مهمة بـ«لن أفعلها»}}",
+  "Reopen task, marked Won't do": "إعادة فتح المهمة، موسومة بـ«لن أفعلها»"
 }

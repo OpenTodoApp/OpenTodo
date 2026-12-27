@@ -110,12 +110,16 @@ export class View {
   line(id: string, labels: Map<string, string>, extra: string): Line {
     const r = S.get(this.s, 'task', id)
     const l: Line = {
-      indent: '', done: false, title: this.text('task', id, 'title'), trailing: extra, due: '', start: '', doneDate: '', created: '', recur: '', priority: 0, id,
+      indent: '', done: false, cancelled: false, title: this.text('task', id, 'title'), trailing: extra, due: '', start: '', doneDate: '', cancelDate: '', created: '', recur: '', priority: 0, id,
       blocked: [], tags: [], time: '', tz: '', deadline: '', estimate: '', evening: false, span: '', dayPart: '', energy: '', sector: '', readOnly: {}, has: {},
     }
     if (S.isSet(r, 'completed_at')) {
       l.done = true
-      l.doneDate = this.localDate(S.num(r, 'completed_at'))
+      // Won't do is written `- [-] … ❌ <date>` (wont-do D5).
+      if (S.bool(r, 'skipped') && S.str(r, 'series_id') === '') {
+        l.cancelled = true
+        l.cancelDate = this.localDate(S.num(r, 'completed_at'))
+      } else l.doneDate = this.localDate(S.num(r, 'completed_at'))
     }
     const d = S.dueOf(r)
     if (d) {

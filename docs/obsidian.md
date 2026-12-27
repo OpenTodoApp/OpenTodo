@@ -65,7 +65,7 @@ For an account with [end-to-end encryption](e2ee.md), the plugin asks for your p
 
 ## Sync a folder
 
-The plugin can keep one folder of your Obsidian vault in two-way sync with OpenTodo, with the same files and rules as [`ot vault`](vault.md): one file per project (`Inbox.md`, `Home.md`, `Work/Work.md` with its sub-projects beside it), one Obsidian Tasks line per task, and `.opentodo/state.json` for what was last synced. Tick a line on your phone and the task is done everywhere; create a task in the app and its line appears in the file.
+The plugin can keep one folder of your Obsidian vault in two-way sync with OpenTodo, with the same files and rules as [`ot vault`](vault.md): one file per project (`Inbox.md`, `Home.md`, `Work/Work.md` with its sub-projects beside it), one Obsidian Tasks line per task, and `.opentodo/state.json` for what was last synced. Tick a line on your phone and the task is done everywhere; create a task in the app and its line appears in the file. A line marked `- [-]` (cancelled, in Tasks) is a task you [won't do](wont-do.md), and a task closed as Won't do in the app is written `- [-] … ❌ <date>`.
 
 1. Connect the plugin (above), then open **Settings → OpenTodo → Folder sync**.
 2. Pick the folder: **OpenTodo** (a new folder), any folder of the vault, or a folder that `ot vault` or the plugin on another device already syncs. A folder that holds notes but no `.opentodo/` asks first: its Markdown files become projects and their task lines tasks, as `ot vault init --adopt` does.

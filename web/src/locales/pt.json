@@ -8535,5 +8535,9 @@
   "Slipped today": "Deslize hoje",
   "e.g. No soda": "ex. Sem refrigerante",
   "slipped": "deslize",
-  "Use an https link with {lat} and {lon}.": "Usa um link https com {lat} e {lon}."
+  "Use an https link with {lat} and {lon}.": "Usa um link https com {lat} e {lon}.",
+  "Won't do": "Não vou fazer",
+  "Close it without counting it as done": "Fechar sem contar como feita",
+  "{n, plural, one {# task marked Won't do} other {# tasks marked Won't do}}": "{n, plural, one {# tarefa marcada como Não vou fazer} other {# tarefas marcadas como Não vou fazer}}",
+  "Reopen task, marked Won't do": "Reabrir tarefa, marcada como Não vou fazer"
 }

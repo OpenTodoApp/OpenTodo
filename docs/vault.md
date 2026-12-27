@@ -75,6 +75,7 @@ Things for the flat. The task lines sync with OpenTodo; this paragraph stays her
 | `🔺` `⏫` `🔼` | priority 1–3 (`🔽` `⏬` read as 4) |
 | `🔁` | repeat rule (`when done`: after completion) |
 | `#tag` `⛔` `✅` `🆔` | label, blocked by, done date, id |
+| `- [-]` `❌` | Won't do: a task closed without being done, with the date it was closed. On a repeating line, `- [-]` skips the current occurrence and moves the line to the next date |
 | `[origin:: ]` `[location:: ]` `[tracked:: ]` `[field:Name:: ]` | read-only; a task from an Obsidian note carries its `obsidian://open?…` link as `[origin:: ]`, which Obsidian shows as a link back to that note |
 
 A line without `🆔` creates a task. Indented lines are subtasks, other indented text the note. A `##` heading over task lines is a section. Unknown text (`⏳`, `[[links]]`) and prose stay.
@@ -111,7 +112,7 @@ Lines use SilverBullet attributes, so you can query them, and the id is the last
 ```
 
 - **Fields** are the ones in the table above, as attributes: `due`, `time`, `tz`, `start`, `someday`, `deadline`, `estimate`, `evening`, `daypart`, `span`, `energy`, `sector`, `priority` (1 to 3), `repeat`, `blocked`, `created`, `completed` (the done date: `done` is SilverBullet's own) and the read-only `origin`, `location`, `tracked`, `field:Name`. Type them with one colon or two, with or without quotes; the vault writes dates and text in quotes.
-- **States:** `-` and `*` lines are tasks and keep their bullet. `[x]` is done; another state such as `[DOING]` is an open task and stays while it is open. Completed in the app, the line becomes `[x]`.
+- **States:** `-` and `*` lines are tasks and keep their bullet. `[x]` is done (a task closed as Won't do is written `[x]` too); another state such as `[DOING]` is an open task and stays while it is open. Completed in the app, the line becomes `[x]`.
 - **Pages:** a project with sub-projects stays `Work.md`, its sub-projects in `Work/`, so links to it keep working. A new page in `Work/` is a sub-project of Work. `Library/` is never read.
 - **While you type:** `* [ ]` with nothing after it is not a task yet, and `watch` reads a page only once it has not been saved for 10 seconds.
 

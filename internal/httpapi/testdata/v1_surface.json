@@ -3088,7 +3088,8 @@
     "complete_tasks": {
       "arguments": {
         "ids": "array",
-        "timezone": "string?"
+        "timezone": "string?",
+        "wont_do": "boolean?"
       },
       "kind": "write"
     },
