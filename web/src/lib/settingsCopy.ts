@@ -291,7 +291,7 @@ export const SETTINGS_COPY = {
       // #3311: the synced user_prefs.panel_page, shown while tasks open in the side panel.
       page: { label: msg('Double-click opens the page'), description: msg('Also Enter on the task the panel shows. Off keeps the task in the panel.') },
       // task-fields D5: the synced user_prefs.task_fields.
-      fields: { label: msg('Fields'), description: msg('Always shows a field on every task, Hidden keeps it out of Add. The same on all your devices.') },
+      fields: { label: msg('Fields'), description: msg('Always shows a field on every task; Hidden keeps it out of Add. Same on all your devices.') },
     },
   },
 
@@ -700,8 +700,6 @@ export const SETTINGS_COPY = {
       click: { label: msg('Click a task to') },
       // #3311: the synced user_prefs.panel_page, shown while tasks open in the side panel.
       page: { label: msg('Double-click opens the page'), description: msg('Also Enter on the task the panel shows. Off keeps the task in the panel.') },
-      // task-fields D5: the synced user_prefs.task_fields.
-      fields: { label: msg('Fields'), description: msg('Always shows a field on every task, Hidden keeps it out of Add. The same on all your devices.') },
     },
   },
   // Automation rules (automation-rules D9): the owner's switch for every account.

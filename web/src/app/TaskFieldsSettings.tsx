@@ -78,7 +78,7 @@ export function TaskFieldsView({ layout, onChange, onReset }: TaskFieldsViewProp
           const name = fieldName(f)
           const ghost = dragId === f ? 'opacity-50' : '' // tone-lint-allow: the dragged field's ghost
           return (
-            <li key={f} data-task-field={f} draggable onDragStart={() => setDragId(f)} onDragOver={(e) => e.preventDefault()} onDrop={(e) => onDrop(e, f)}
+            <li data-drag-id="task-field" key={f} data-task-field={f} draggable onDragStart={() => setDragId(f)} onDragOver={(e) => e.preventDefault()} onDrop={(e) => onDrop(e, f)}
               className={`flex flex-wrap items-center gap-x-2 gap-y-1 py-1.5 ${ghost}`}>
               <IconButton icon="grip-vertical" label={t('Move {name} (Alt+Up or Alt+Down)', { name })} size="sm" className="shrink-0 cursor-grab" data-field-handle onKeyDown={(e) => onHandleKey(e, f)} />
               <span className={`min-w-0 flex-1 truncate text-body ${layout.mode[f] === 'hidden' ? 'text-muted' : 'text-default'}`}>{name}</span>

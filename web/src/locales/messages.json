@@ -1965,7 +1965,7 @@
   "Always": [
     "web/src/app/TaskFieldsSettings.tsx"
   ],
-  "Always shows a field on every task, Hidden keeps it out of Add. The same on all your devices.": [
+  "Always shows a field on every task; Hidden keeps it out of Add. Same on all your devices.": [
     "web/src/lib/settingsCopy.ts"
   ],
   "Always the same note, chosen by hand": [
