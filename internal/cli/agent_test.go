@@ -1056,3 +1056,26 @@ func TestSkillMentionsOnlyExistingCommands(t *testing.T) {
 func contains(list []string, s string) bool {
 	return slices.Contains(list, s)
 }
+
+// TestAgentAddDone (GitHub issue 3648): an agent token may not create a task
+// already completed, so `ot add --done` creates it open and completes it, and
+// the dry run plans both requests.
+func TestAgentAddDone(t *testing.T) {
+	h := newHarness(t)
+	h.seedViews()
+	h.enableAgentWrites()
+	_, secret := h.apiToken2("agent")
+	h.setToken(secret)
+	out := h.mustRun("add", "--done", "--dry-run", "--json", "Logged by the agent")
+	if !strings.Contains(out, `"PATCH"`) || strings.Count(out, "completed_at") != 1 {
+		t.Fatalf("dry run: %s", out)
+	}
+	var created map[string]any
+	_ = json.Unmarshal([]byte(h.mustRun("add", "--done", "--json", "Logged by the agent")), &created)
+	if created["completed_at"] == nil {
+		t.Fatalf("printed = %v", created)
+	}
+	if task := h.task(created["id"].(string)); task["completed_at"] == nil {
+		t.Fatalf("stored = %v", task)
+	}
+}

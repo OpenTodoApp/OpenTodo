@@ -423,6 +423,11 @@
           "name": "subtasks",
           "type": "bool",
           "description": "also complete each task's open subtasks at every depth, before the task (one request each)"
+        },
+        {
+          "name": "completed-at",
+          "type": "string",
+          "description": "when it was done: YYYY-MM-DD (local) or an RFC 3339 time, never in the future; on a completed task it corrects the time (status changed); refused for an open repeating task and for an agent token"
         }
       ],
       "writes": true,
@@ -5902,6 +5907,7 @@
                 "completed",
                 "reopened",
                 "deleted",
+                "changed",
                 "unchanged"
               ]
             }

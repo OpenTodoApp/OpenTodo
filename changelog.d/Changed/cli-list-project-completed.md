@@ -1,0 +1,1 @@
+- **`ot list --project` with `--completed` or `--all`.** A project's completed tasks no longer need a date range (#3649).

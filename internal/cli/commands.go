@@ -143,6 +143,7 @@ var cmdSpecs = []cmdSpec{
 			flagSpec{Name: "subtasks", Type: "bool", Description: "when the edit changes the project, move the task's subtasks at every depth too (one request each)"})...), Writes: true, DryRun: true, Output: ref("task")},
 	{Name: "done", Summary: "complete one or more tasks", Args: refsArg, Flags: []flagSpec{
 		{Name: "subtasks", Type: "bool", Description: "also complete each task's open subtasks at every depth, before the task (one request each)"},
+		{Name: "completed-at", Type: "string", Description: "when it was done: YYYY-MM-DD (local) or an RFC 3339 time, never in the future; on a completed task it corrects the time (status changed); refused for an open repeating task and for an agent token"},
 	}, Writes: true, DryRun: true, Output: oneOrMany("task_result")},
 	{Name: "reopen", Summary: "reopen one or more completed tasks", Args: refsArg, Writes: true, DryRun: true, Output: oneOrMany("task_result")},
 	{Name: "rm", Summary: "delete one or more tasks (soft delete)", Args: refsArg, Flags: []flagSpec{yesFlag,

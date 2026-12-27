@@ -115,6 +115,14 @@ func (o *listOptions) view() (string, error) {
 		return "open", nil
 	case 1:
 		return strings.TrimPrefix(views[0], "--"), nil
+	case 2:
+		// A project is the scope, --completed and --all its state (GitHub issue 3649).
+		switch strings.Join(views, " ") {
+		case "--completed --project":
+			return "project-completed", nil
+		case "--all --project":
+			return "project-all", nil
+		}
 	}
 	return "", usageErr("choose one of %s", strings.Join(views, ", "))
 }
@@ -201,7 +209,7 @@ func runList(a *App, ctx context.Context, g *globalFlags, o *listOptions) error 
 		return err
 	}
 	var selected *project
-	if view == "project" {
+	if strings.HasPrefix(view, "project") {
 		if selected, err = findProject(projects, o.project); err != nil {
 			return err
 		}
@@ -221,6 +229,8 @@ func runList(a *App, ctx context.Context, g *globalFlags, o *listOptions) error 
 			return err
 		}
 		tasks = completedBetween(all, projects, selected, after, before)
+	} else if view == "project-completed" {
+		tasks = completedBetween(all, projects, selected, 0, 0)
 	} else {
 		me := ""
 		if view == "today" || view == "upcoming" {
@@ -257,7 +267,7 @@ func runList(a *App, ctx context.Context, g *globalFlags, o *listOptions) error 
 		tasks = withoutKept(tasks, all)
 	}
 	// One workspace's tasks (workspaces); a named project is shown wherever it is.
-	if view != "project" {
+	if !strings.HasPrefix(view, "project") {
 		tasks = scope.filterTasks(projects, all, tasks)
 	}
 	// Today's closed list (today-closed-list D7): the slots first, then the waiting tasks.
@@ -675,12 +685,9 @@ func cmdAdd(a *App, ctx context.Context, g *globalFlags, args []string) error {
 	if err := f.plan.fill(ctx, a, c, set, body, func() ([]task, error) { return c.tasks(ctx) }); err != nil {
 		return err
 	}
-	if f.done {
-		// Created completed now in the one request; the server records who completed it.
-		// Recurrence and reminder phrases a --natural title held stay out.
-		delete(body, "recurrence")
+	completeAfter := f.done && a.logWin(ctx, c, body)
+	if f.done { // a win: reminder phrases a --natural title held stay out
 		phrases = nil
-		body["completed_at"] = a.Now().UnixMilli()
 	}
 	if err := markReuse(ctx, c, body, f.fresh || f.done || len(f.links) > 0); err != nil {
 		return err
@@ -691,6 +698,9 @@ func cmdAdd(a *App, ctx context.Context, g *globalFlags, args []string) error {
 	}
 	var created task
 	_ = json.Unmarshal(raw, &created)
+	if raw, err = a.completeCreated(ctx, c, completeAfter, raw, created.ID, set["idempotency-key"], *key); err != nil {
+		return err
+	}
 	waiting, err := a.createReminders(ctx, c, created.ID, body, phrases, set["idempotency-key"], *key)
 	if err != nil {
 		return err
