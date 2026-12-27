@@ -56,6 +56,11 @@ export interface Vocabulary {
   /** Words that make a task due today and for This Evening ("tonight"). */
   eveningWords: string[]
   /**
+   * Words for the current minute (OpenSpec change quick-add-now): only as the last word
+   * of the title they make a task due now, today; anywhere else they stay text.
+   */
+  nowWords: string[]
+  /**
    * Day parts (OpenSpec change day-parts, D5), only while the account uses them:
    * "this morning" and "this afternoon" make a task due today with that part, and a
    * part word directly after a date phrase ("tomorrow morning") gives that date the

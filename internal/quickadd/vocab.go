@@ -46,6 +46,9 @@ type Vocab struct {
 	// (time-sectors D8): "this-week" → ["this week", "sometime this week"].
 	SectorPhrases map[string][]string `json:"sectorPhrases"`
 	EveningWords  []string            `json:"eveningWords"`
+	// NowWords make a task due now, today, only as the last word of the title
+	// (quick-add-now).
+	NowWords []string `json:"nowWords"`
 	// MorningWords, AfternoonWords and PartWords are the day-part phrases
 	// (OpenSpec change day-parts, D5), read only with Context.DayParts.
 	MorningWords     []string          `json:"morningWords"`

@@ -281,7 +281,7 @@ function unitAt(tokens: readonly Token[], i: number, v: Vocabulary): { n: number
  * Ties go to the earlier vocabulary (the user's preferred language).
  */
 /** Tokens at `i` consumed by the longest phrase of a vocabulary word list in any active language, or 0. */
-export function wordsAt(tokens: readonly Token[], i: number, ctx: DateContext, field: 'somedayWords' | 'eveningWords' | 'morningWords' | 'afternoonWords'): number {
+export function wordsAt(tokens: readonly Token[], i: number, ctx: DateContext, field: 'somedayWords' | 'eveningWords' | 'nowWords' | 'morningWords' | 'afternoonWords'): number {
   if (!tokens[i] || tokens[i].quoted) return 0
   let best = 0
   for (const v of ctx.vocabs) best = Math.max(best, phraseAt(tokens, i, v[field], `${v.code}:${field}`))
