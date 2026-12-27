@@ -8535,5 +8535,7 @@
   "Slipped today": "今日已破戒",
   "e.g. No soda": "例如：不喝汽水",
   "slipped": "破戒",
-  "Use an https link with {lat} and {lon}.": "请使用包含 {lat} 和 {lon} 的 https 链接。"
+  "Use an https link with {lat} and {lon}.": "请使用包含 {lat} 和 {lon} 的 https 链接。",
+  "Complete parent after subtasks": "完成最后一个子任务时完成父任务",
+  "In an area": "在领域中"
 }

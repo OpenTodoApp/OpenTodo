@@ -40,6 +40,8 @@ export const de: Vocabulary = {
   },
   eveningWords: ['heute abend'],
   nowWords: ['jetzt'],
+  projectWords: ['projekt'],
+  labelWords: ['label', 'etikett'],
   morningWords: ['heute morgen', 'heute früh', 'heute vormittag'],
   afternoonWords: ['heute nachmittag'],
   partWords: { morning: ['früh', 'vormittag'], afternoon: ['nachmittag'], evening: ['abend'] },

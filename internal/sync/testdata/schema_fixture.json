@@ -380,6 +380,7 @@
       "billing_snippets",
       "briefing",
       "calendars_hidden",
+      "complete_parent",
       "complete_subtasks",
       "completion_sound",
       "daily_notes",

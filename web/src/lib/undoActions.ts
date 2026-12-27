@@ -10,7 +10,7 @@ import { describeDue, formatDate, logicalToday } from './dates'
 import { planSkip, seriesRule } from './recurring'
 import { duePatch, refusedSeries, seriesDateRefusal, withNotMoved } from './seriesDates'
 import { lineageRows } from './lineageRows'
-import { editRedirected, getDeviceId, keepsSubtasksNow, liveSubtree, parkTask, pastScopeActive, planProject, planRecurrence, planReminders, planTask, planTaskEdit, planTaskParent, setRecurrence, trackingStops, updateTask, withStartTime, type Change } from './ops'
+import { editRedirected, getDeviceId, keepsSubtasksNow, liveSubtree, parkTask, planParentsCompleted, pastScopeActive, planProject, planRecurrence, planReminders, planTask, planTaskEdit, planTaskParent, setRecurrence, trackingStops, updateTask, withStartTime, type Change } from './ops'
 import type { ReminderPhrase } from './nlp'
 import { assignableIn, currentUserId, memberName, membershipMap } from './sharing'
 import type { FilterContext } from './filter'
@@ -131,7 +131,7 @@ export async function completeUndoable(id: string, completed: boolean, opts: { n
   }
   const changes = completed ? planComplete([task], all, now, opts.today ?? logicalToday(), await membershipMap(), await keepsSubtasksNow()) : planReopen([task])
   // Completing ends the person's running entry on the task in the same step (time-tracking "Complete stops tracking").
-  if (completed && !task.completed_at) changes.push(...await trackingStops(id, now))
+  if (completed && !task.completed_at) changes.push(...await planParentsCompleted(changes, now), ...await trackingStops(id, now))
   const result = await apply(changes, tickLabel(task, completed))
   const done = completed && !task.completed_at && !!result.entry
   const toast = done ? nextDateToast(task, changes, result.label, opts.today ?? logicalToday()) : undefined

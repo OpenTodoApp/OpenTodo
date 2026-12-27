@@ -42,6 +42,8 @@ export const ru: Vocabulary = {
   },
   eveningWords: ['сегодня вечером'],
   nowWords: ['сейчас'],
+  projectWords: ['проект'],
+  labelWords: ['метка'],
   morningWords: ['сегодня утром'],
   afternoonWords: ['сегодня днём', 'сегодня после обеда'],
   partWords: { morning: ['утром'], afternoon: ['днём', 'после обеда'], evening: ['вечером'] },

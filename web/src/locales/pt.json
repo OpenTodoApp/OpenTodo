@@ -8535,5 +8535,7 @@
   "Slipped today": "Deslize hoje",
   "e.g. No soda": "ex. Sem refrigerante",
   "slipped": "deslize",
-  "Use an https link with {lat} and {lon}.": "Usa um link https com {lat} e {lon}."
+  "Use an https link with {lat} and {lon}.": "Usa um link https com {lat} e {lon}.",
+  "Complete parent after subtasks": "Concluir a tarefa com a última subtarefa",
+  "In an area": "Numa área"
 }

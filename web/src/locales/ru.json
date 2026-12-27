@@ -8535,5 +8535,7 @@
   "Slipped today": "Сегодня срыв",
   "e.g. No soda": "напр. Без газировки",
   "slipped": "срыв",
-  "Use an https link with {lat} and {lon}.": "Используйте ссылку https с {lat} и {lon}."
+  "Use an https link with {lat} and {lon}.": "Используйте ссылку https с {lat} и {lon}.",
+  "Complete parent after subtasks": "Завершать родительскую задачу с последней подзадачей",
+  "In an area": "В области"
 }

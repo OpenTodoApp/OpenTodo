@@ -8,7 +8,7 @@
     {"id": "l_dash", "name": "to-do", "deleted_at": null}
   ],
   "projects": [
-    {"id": "p_home", "name": "Home", "parent_id": null, "deleted_at": null},
+    {"id": "p_home", "name": "Home", "parent_id": null, "deleted_at": null, "flow_mode": "area"},
     {"id": "p_work", "name": "Work", "parent_id": null, "deleted_at": null},
     {"id": "p_sub", "name": "Reports", "parent_id": "p_work", "deleted_at": null, "billable": true}
   ],
@@ -164,6 +164,9 @@
     {"query": "team = blue", "ids": []},
     {"query": "hours = 3", "ids": ["t2"]},
     {"query": "billable", "ids": ["t1", "t3"]},
+    {"query": "area", "ids": ["t1", "t9"]},
+    {"query": "!area", "ids": ["t2", "t3", "t5", "t6", "t7", "t8"]},
+    {"query": "area & completed", "ids": ["t4"]},
     {"query": "!billable", "ids": ["t2", "t5", "t6", "t7", "t8", "t9"]},
     {"query": "billable & completed", "ids": ["t4"]},
     {"query": "request", "ids": ["t2", "t7"]},

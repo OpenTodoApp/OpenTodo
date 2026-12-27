@@ -9,7 +9,7 @@ import type { ProposedChange } from './assistantTypes'
 import { addDaysISO, logicalToday, weekStartOf } from './dates'
 import { db, tableOf } from './db'
 import { memberSet } from './rotation'
-import { getDeviceId, keepsSubtasksNow, planCompletePlain, planProjectChange, planReopenSubtasks, type Change } from './ops'
+import { getDeviceId, keepsSubtasksNow, planCompletePlain, planParentsCompleted, planProjectChange, planReopenSubtasks, type Change } from './ops'
 import { planCompletion, seriesRule, skipsInstead } from './recurring'
 import { refusedSeries, withNotMoved } from './seriesDates'
 import { assignableIn, canEditTask, currentUserId, membershipMap, scopeOf } from './sharing'
@@ -275,6 +275,8 @@ export async function applyBulk(ids: readonly string[], action: BulkAction, opts
     case 'complete': {
       const reopen = allCompleted(tasks)
       changes = planComplete(tasks, all, now, today, await membershipMap(), await keepsSubtasksNow())
+      // Parents whose last subtasks these were, when the account completes them too (#3731).
+      if (!reopen) changes = mergeChanges([...changes, ...await planParentsCompleted(changes, now)])
       label = bulkLabel(reopen ? { kind: 'reopen' } : action, reopen ? tasks.length : tasks.filter((task) => !task.completed_at).length)
       break
     }

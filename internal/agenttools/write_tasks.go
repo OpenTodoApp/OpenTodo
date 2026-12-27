@@ -420,6 +420,11 @@ func (r *Registry) planCompleteTasks(ctx context.Context, c Caller, a args, over
 	if err != nil {
 		return Plan{}, err
 	}
+	auto, err := r.sync.CompletesParentWithLast(ctx, c.UserID)
+	if err != nil {
+		return Plan{}, err
+	}
+	var completed []string // the tasks this batch completes, not rolled series
 	var cs ChangeSet
 	var out []map[string]any
 	n := 0
@@ -439,6 +444,9 @@ func (r *Registry) planCompleteTasks(ctx context.Context, c Caller, a args, over
 		}
 		cs = append(cs, Change{Entity: "task", EntityID: id, Patch: body, Base: base(t, body)})
 		done[id] = true
+		if !ok {
+			completed = append(completed, id)
+		}
 		if !ok && !keep {
 			// Its open subtasks complete with it, as on the web app, unless the user
 			// keeps them (keep-open-subtasks D4).
@@ -448,6 +456,7 @@ func (r *Registry) planCompleteTasks(ctx context.Context, c Caller, a args, over
 					continue
 				}
 				done[did] = true
+				completed = append(completed, did)
 				patch := map[string]json.RawMessage{"completed_at": raw(now)}
 				cs = append(cs, Change{Entity: "task", EntityID: did, Patch: patch, Base: base(d, patch)})
 			}
@@ -476,6 +485,16 @@ func (r *Registry) planCompleteTasks(ctx context.Context, c Caller, a args, over
 		}
 		out = append(out, item)
 		n++
+	}
+	if auto {
+		// A parent whose last open subtasks these were completes with them, in the
+		// same batch, when the user chose so (user_prefs.complete_parent, #3731).
+		for _, p := range snap.parentsFinished(completed) {
+			pid := str(p, "id")
+			patch := map[string]json.RawMessage{"completed_at": raw(now)}
+			cs = append(cs, Change{Entity: "task", EntityID: pid, Patch: patch, Base: base(p, patch)})
+			out = append(out, map[string]any{"id": pid, "status": "completed_with_last_subtask"})
+		}
 	}
 	return Plan{Result: result("complete_tasks", out, n), Changes: cs, Count: n}, nil
 }

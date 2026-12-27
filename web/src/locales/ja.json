@@ -8535,5 +8535,7 @@
   "Slipped today": "今日うっかり",
   "e.g. No soda": "例：炭酸飲料を飲まない",
   "slipped": "うっかり",
-  "Use an https link with {lat} and {lon}.": "{lat} と {lon} を含む https リンクを使ってください。"
+  "Use an https link with {lat} and {lon}.": "{lat} と {lon} を含む https リンクを使ってください。",
+  "Complete parent after subtasks": "最後のサブタスクで親を完了",
+  "In an area": "エリア内"
 }

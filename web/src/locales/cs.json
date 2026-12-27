@@ -8535,5 +8535,7 @@
   "Slipped today": "Dnes přešlap",
   "e.g. No soda": "např. Žádná limonáda",
   "slipped": "přešlap",
-  "Use an https link with {lat} and {lon}.": "Použijte odkaz https s {lat} a {lon}."
+  "Use an https link with {lat} and {lon}.": "Použijte odkaz https s {lat} a {lon}.",
+  "Complete parent after subtasks": "Dokončit nadřazený úkol s posledním podúkolem",
+  "In an area": "V oblasti"
 }

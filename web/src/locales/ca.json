@@ -8535,5 +8535,7 @@
   "Slipped today": "Relliscada avui",
   "e.g. No soda": "p. ex. Sense refrescos",
   "slipped": "relliscada",
-  "Use an https link with {lat} and {lon}.": "Fes servir un enllaç https amb {lat} i {lon}."
+  "Use an https link with {lat} and {lon}.": "Fes servir un enllaç https amb {lat} i {lon}.",
+  "Complete parent after subtasks": "Completa la tasca principal amb l'última subtasca",
+  "In an area": "En una àrea"
 }

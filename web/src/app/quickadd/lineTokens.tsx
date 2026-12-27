@@ -48,7 +48,7 @@ export function useLineTokens({ field, value, onValue, projectId, projectFixed }
   useEffect(() => onQuickAddSettingsChange(() => setSettings(loadQuickAddSettings())), [])
   const memberships = useMembershipMap()
   const members = useMemo<MemberRef[]>(() => (projectId ? memberships.get(projectId)?.members.map((m) => ({ projectId, id: m.userId, name: m.name, email: m.email })) ?? [] : []), [memberships, projectId])
-  const context = useParseContext(settings, NO_PROJECTS, projectId, members)
+  const context = useParseContext(settings, NO_PROJECTS, projectId, members, undefined, labels)
   const [dismissed, setDismissed] = useState<Span[]>([])
   const [highlight, setHighlight] = useState<number | null>(null)
   const parsed = useMemo(() => {

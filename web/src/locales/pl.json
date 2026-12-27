@@ -8535,5 +8535,7 @@
   "Slipped today": "Wpadka dzisiaj",
   "e.g. No soda": "np. Bez napojów gazowanych",
   "slipped": "wpadka",
-  "Use an https link with {lat} and {lon}.": "Użyj linku https z {lat} i {lon}."
+  "Use an https link with {lat} and {lon}.": "Użyj linku https z {lat} i {lon}.",
+  "Complete parent after subtasks": "Ukończ zadanie z ostatnim podzadaniem",
+  "In an area": "W obszarze"
 }

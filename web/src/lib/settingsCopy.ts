@@ -767,6 +767,7 @@ export const SETTINGS_COPY = {
     learnMore: 'settings/tasks',
     rows: {
       completeSubtasks: { label: msg('Complete subtasks with parent') },
+      completeParent: { label: msg('Complete parent after subtasks') },
     },
   },
   'maps-user': {

@@ -8535,5 +8535,7 @@
   "Slipped today": "Passo falso oggi",
   "e.g. No soda": "es. Niente bibite",
   "slipped": "passo falso",
-  "Use an https link with {lat} and {lon}.": "Usa un link https con {lat} e {lon}."
+  "Use an https link with {lat} and {lon}.": "Usa un link https con {lat} e {lon}.",
+  "Complete parent after subtasks": "Completa l'attività con l'ultima sottoattività",
+  "In an area": "In un'area"
 }

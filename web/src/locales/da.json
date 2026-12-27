@@ -8535,5 +8535,7 @@
   "Slipped today": "Tilbagefald i dag",
   "e.g. No soda": "f.eks. Ingen sodavand",
   "slipped": "tilbagefald",
-  "Use an https link with {lat} and {lon}.": "Brug et https-link med {lat} og {lon}."
+  "Use an https link with {lat} and {lon}.": "Brug et https-link med {lat} og {lon}.",
+  "Complete parent after subtasks": "Udfør den overordnede opgave med den sidste delopgave",
+  "In an area": "I et område"
 }

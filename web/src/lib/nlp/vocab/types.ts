@@ -61,6 +61,13 @@ export interface Vocabulary {
    */
   nowWords: string[]
   /**
+   * Spoken attribute words (OpenSpec change quick-add-spoken-tokens): "project Home" reads
+   * as `#Home` and "label urgent" as `@urgent`, only when the name is an existing project
+   * or label and the phrase ends the title, so dictation apps that cannot type # or @ work.
+   */
+  projectWords: string[]
+  labelWords: string[]
+  /**
    * Day parts (OpenSpec change day-parts, D5), only while the account uses them:
    * "this morning" and "this afternoon" make a task due today with that part, and a
    * part word directly after a date phrase ("tomorrow morning") gives that date the

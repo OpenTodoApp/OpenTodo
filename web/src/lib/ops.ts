@@ -14,7 +14,7 @@ import { planCompletion, seriesRule, skipsInstead } from './recurring'
 import { assignableIn, currentUserId, membershipMap, roleOf, scopeOf } from './sharing'
 import { memberSet } from './rotation'
 import { descendants, isDescendant } from './tree'
-import { keepsOpenSubtasks } from './subtasks'
+import { completesParentWithLast, keepsOpenSubtasks } from './subtasks'
 import { GAP } from './ordering'
 import { ENTITIES, type Clock, type Attachment, type Comment, type Entity, type FieldDef, type Form, type Goal, type GoalLink, type GoalMetricEntry, type Label, type Op, type Origin, type Place, type Project, type Rule, type Frame, type CustomTheme, type MemoryItem, type Objective, type Note, type Slot, type TaskLocation, type ProjectPrefs, type Reminder, type Resurface, type Review, type Section, type Task, type TimeEntry, type HabitTally, type UserPrefs, type View } from './types'
 import { recordActivity, type RecordInput } from './activity'
@@ -1368,7 +1368,44 @@ export async function setTaskCompleted(id: string, completed: boolean): Promise<
 }
 
 async function completePlain(id: string, now: number, stops: Change[]): Promise<void> {
-  await mutateMany([...planCompletePlain(id, await liveSubtree(id), now, await keepsSubtasksNow()), ...stops])
+  const changes = planCompletePlain(id, await liveSubtree(id), now, await keepsSubtasksNow())
+  await mutateMany([...changes, ...await planParentsCompleted(changes, now), ...stops])
+}
+
+/**
+ * The parents a batch of completions finishes when the account completes a parent with its last
+ * subtask (user_prefs.complete_parent "auto", #3731), to write in the same batch so one Undo
+ * reopens them all; empty otherwise. A parent is completed when it is live, open, neither
+ * repeating nor a habit, and every live subtask of it is completed once the batch is written;
+ * then its own parent is looked at the same way. Only tasks that were open count as completed by
+ * the batch, so a repeating subtask's new occurrence record never finishes its parent.
+ */
+export async function planParentsCompleted(changes: readonly Change[], now: number): Promise<Change[]> {
+  const completing = new Set(changes.filter((c) => c.entity === 'task' && c.patch.completed_at).map((c) => c.entityId))
+  if (!completing.size || !completesParentWithLast(await db.userPrefs.get('me'))) return []
+  const out: Change[] = []
+  const done = (task: Task) => !!task.completed_at || completing.has(task.id)
+  let level: string[] = []
+  for (const id of completing) {
+    const task = await db.tasks.get(id)
+    if (task && !task.completed_at && !task.deleted_at) level.push(id)
+  }
+  while (level.length) {
+    const next: string[] = []
+    for (const id of level) {
+      const pid = (await db.tasks.get(id))?.parent_id
+      const parent = pid ? await db.tasks.get(pid) : undefined
+      if (!parent || parent.deleted_at || done(parent) || seriesRule(parent) || parent.habit) continue
+      const siblings = await db.tasks.where('parent_id').equals(parent.id).toArray()
+      if (!siblings.filter((x) => !x.deleted_at).every(done)) continue
+      completing.add(parent.id)
+      // Its subtasks are all done: only the parent is written.
+      out.push(...planCompletePlain(parent.id, [parent], now, true))
+      next.push(parent.id)
+    }
+    level = next
+  }
+  return out
 }
 
 /** Whether this account keeps open subtasks when a parent is completed (keep-open-subtasks D1): user_prefs.complete_subtasks "keep". */

@@ -8535,5 +8535,7 @@
   "Slipped today": "Écart aujourd’hui",
   "e.g. No soda": "p. ex. Pas de soda",
   "slipped": "écart",
-  "Use an https link with {lat} and {lon}.": "Utilise un lien https avec {lat} et {lon}."
+  "Use an https link with {lat} and {lon}.": "Utilise un lien https avec {lat} et {lon}.",
+  "Complete parent after subtasks": "Terminer la tâche avec sa dernière sous-tâche",
+  "In an area": "Dans un domaine"
 }

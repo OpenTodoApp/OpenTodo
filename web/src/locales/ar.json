@@ -8535,5 +8535,7 @@
   "Slipped today": "زلة اليوم",
   "e.g. No soda": "مثلاً: بلا مشروبات غازية",
   "slipped": "زلة",
-  "Use an https link with {lat} and {lon}.": "استخدم رابط https يحتوي على {lat} و{lon}."
+  "Use an https link with {lat} and {lon}.": "استخدم رابط https يحتوي على {lat} و{lon}.",
+  "Complete parent after subtasks": "إكمال الأصل مع آخر مهمة فرعية",
+  "In an area": "في مجال"
 }

@@ -1,5 +1,5 @@
 {
- "comment": "Quick-add vectors shared by web/src/lib/nlp (nlp.test.ts) and internal/quickadd (vectors_test.go), OpenSpec changes quick-add-recurrence, quick-add-nth-weekday and time-tracking (spentMinutes) and day-parts (ctx.dayParts; dayPart and evening are compared when a case states them) and task-energy (ctx.energy; energy, \"\" for none, is compared when a case states it) and time-sectors (ctx.sectors and ctx.weekStart; sector, \"\" for none, is compared when a case states it) and quick-add-month-and-every-other (bare months, \"every other\") and quick-add-by-deadline (\"by\" words; deadline, \"\" for none, is compared when a case states it) and quick-add-weekday-recurrence (every other weekday, week intervals on a weekday, start phrases, connectors) and recurrence-1-0-compatible (a rule on one weekday whose due date falls on it is every N weeks). and more-languages (Dutch: half hours, 's middags, guarded weekday abbreviations, a weekday before a date; Polish: inflected weekdays and months). Every scenario of its spec deltas is a case. And quick-add-links (ctx.links; links, [] for none, is compared when a case states it). And quick-add-past-time-tomorrow (ctx.dayStart: a time without a date already past on the logical today is tomorrow); ctx.rollPastTime false keeps it today (routine runs). And quick-add count words (#3625): two to twelve as words where a count goes. And quick-add-now: a now word as the last title word is the current minute on the calendar day of now.",
+ "comment": "Quick-add vectors shared by web/src/lib/nlp (nlp.test.ts) and internal/quickadd (vectors_test.go), OpenSpec changes quick-add-recurrence, quick-add-nth-weekday and time-tracking (spentMinutes) and day-parts (ctx.dayParts; dayPart and evening are compared when a case states them) and task-energy (ctx.energy; energy, \"\" for none, is compared when a case states it) and time-sectors (ctx.sectors and ctx.weekStart; sector, \"\" for none, is compared when a case states it) and quick-add-month-and-every-other (bare months, \"every other\") and quick-add-by-deadline (\"by\" words; deadline, \"\" for none, is compared when a case states it) and quick-add-weekday-recurrence (every other weekday, week intervals on a weekday, start phrases, connectors) and recurrence-1-0-compatible (a rule on one weekday whose due date falls on it is every N weeks). and more-languages (Dutch: half hours, 's middags, guarded weekday abbreviations, a weekday before a date; Polish: inflected weekdays and months). Every scenario of its spec deltas is a case. And quick-add-links (ctx.links; links, [] for none, is compared when a case states it). And quick-add-past-time-tomorrow (ctx.dayStart: a time without a date already past on the logical today is tomorrow); ctx.rollPastTime false keeps it today (routine runs). And quick-add count words (#3625): two to twelve as words where a count goes. And quick-add-now: a now word as the last title word is the current minute on the calendar day of now. And quick-add-spoken-tokens: \"project <name>\" and \"label <name>\" (ctx.labels) as the last title words, for an existing name only.",
  "cases": [
   {
    "name": "Water plants every Monday",
@@ -19151,6 +19151,679 @@
      "date": "2026-10-09",
      "time": "16:05"
     },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Spoken attributes: project and label at the end",
+   "line": "Buy milk project Home label urgent",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "16:05",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-home",
+      "name": "Home"
+     },
+     {
+      "id": "p-move",
+      "name": "Move house"
+     },
+     {
+      "id": "p-homework",
+      "name": "Homework"
+     }
+    ],
+    "labels": [
+     {
+      "name": "urgent"
+     },
+     {
+      "name": "Waiting for"
+     },
+     {
+      "name": "old",
+      "deleted_at": 5
+     }
+    ]
+   },
+   "expect": {
+    "title": "Buy milk",
+    "due": null,
+    "projectId": "p-home",
+    "labels": [
+     "urgent"
+    ],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Spoken attributes: dictated punctuation and case",
+   "line": "Buy milk, Project home.",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "16:05",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-home",
+      "name": "Home"
+     },
+     {
+      "id": "p-move",
+      "name": "Move house"
+     },
+     {
+      "id": "p-homework",
+      "name": "Homework"
+     }
+    ],
+    "labels": [
+     {
+      "name": "urgent"
+     },
+     {
+      "name": "Waiting for"
+     },
+     {
+      "name": "old",
+      "deleted_at": 5
+     }
+    ]
+   },
+   "expect": {
+    "title": "Buy milk,",
+    "due": null,
+    "projectId": "p-home",
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Spoken attributes: a name of several words",
+   "line": "Pack boxes project move house label waiting for",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "16:05",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-home",
+      "name": "Home"
+     },
+     {
+      "id": "p-move",
+      "name": "Move house"
+     },
+     {
+      "id": "p-homework",
+      "name": "Homework"
+     }
+    ],
+    "labels": [
+     {
+      "name": "urgent"
+     },
+     {
+      "name": "Waiting for"
+     },
+     {
+      "name": "old",
+      "deleted_at": 5
+     }
+    ]
+   },
+   "expect": {
+    "title": "Pack boxes",
+    "due": null,
+    "projectId": "p-move",
+    "labels": [
+     "Waiting for"
+    ],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Spoken attributes: a date after it",
+   "line": "Call the bank project Home tomorrow",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "16:05",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-home",
+      "name": "Home"
+     },
+     {
+      "id": "p-move",
+      "name": "Move house"
+     },
+     {
+      "id": "p-homework",
+      "name": "Homework"
+     }
+    ],
+    "labels": [
+     {
+      "name": "urgent"
+     },
+     {
+      "name": "Waiting for"
+     },
+     {
+      "name": "old",
+      "deleted_at": 5
+     }
+    ]
+   },
+   "expect": {
+    "title": "Call the bank",
+    "due": {
+     "date": "2026-10-10"
+    },
+    "projectId": "p-home",
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Spoken attributes: in the middle stays text",
+   "line": "Write the project Home plan",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "16:05",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-home",
+      "name": "Home"
+     },
+     {
+      "id": "p-move",
+      "name": "Move house"
+     },
+     {
+      "id": "p-homework",
+      "name": "Homework"
+     }
+    ],
+    "labels": [
+     {
+      "name": "urgent"
+     },
+     {
+      "name": "Waiting for"
+     },
+     {
+      "name": "old",
+      "deleted_at": 5
+     }
+    ]
+   },
+   "expect": {
+    "title": "Write the project Home plan",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Spoken attributes: an ordinary title stays text",
+   "line": "Print the label for the box",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "16:05",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-home",
+      "name": "Home"
+     },
+     {
+      "id": "p-move",
+      "name": "Move house"
+     },
+     {
+      "id": "p-homework",
+      "name": "Homework"
+     }
+    ],
+    "labels": [
+     {
+      "name": "urgent"
+     },
+     {
+      "name": "Waiting for"
+     },
+     {
+      "name": "old",
+      "deleted_at": 5
+     }
+    ]
+   },
+   "expect": {
+    "title": "Print the label for the box",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Spoken attributes: an unknown name stays text",
+   "line": "Call Anna project Garden",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "16:05",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-home",
+      "name": "Home"
+     },
+     {
+      "id": "p-move",
+      "name": "Move house"
+     },
+     {
+      "id": "p-homework",
+      "name": "Homework"
+     }
+    ],
+    "labels": [
+     {
+      "name": "urgent"
+     },
+     {
+      "name": "Waiting for"
+     },
+     {
+      "name": "old",
+      "deleted_at": 5
+     }
+    ]
+   },
+   "expect": {
+    "title": "Call Anna project Garden",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Spoken attributes: a prefix is not guessed",
+   "line": "Read project Hom",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "16:05",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-home",
+      "name": "Home"
+     },
+     {
+      "id": "p-move",
+      "name": "Move house"
+     },
+     {
+      "id": "p-homework",
+      "name": "Homework"
+     }
+    ],
+    "labels": [
+     {
+      "name": "urgent"
+     },
+     {
+      "name": "Waiting for"
+     },
+     {
+      "name": "old",
+      "deleted_at": 5
+     }
+    ]
+   },
+   "expect": {
+    "title": "Read project Hom",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Spoken attributes: a deleted label stays text",
+   "line": "Sort label old",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "16:05",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-home",
+      "name": "Home"
+     },
+     {
+      "id": "p-move",
+      "name": "Move house"
+     },
+     {
+      "id": "p-homework",
+      "name": "Homework"
+     }
+    ],
+    "labels": [
+     {
+      "name": "urgent"
+     },
+     {
+      "name": "Waiting for"
+     },
+     {
+      "name": "old",
+      "deleted_at": 5
+     }
+    ]
+   },
+   "expect": {
+    "title": "Sort label old",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Spoken attributes: tag is a label word",
+   "line": "Email Sam tag urgent",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "16:05",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-home",
+      "name": "Home"
+     },
+     {
+      "id": "p-move",
+      "name": "Move house"
+     },
+     {
+      "id": "p-homework",
+      "name": "Homework"
+     }
+    ],
+    "labels": [
+     {
+      "name": "urgent"
+     },
+     {
+      "name": "Waiting for"
+     },
+     {
+      "name": "old",
+      "deleted_at": 5
+     }
+    ]
+   },
+   "expect": {
+    "title": "Email Sam",
+    "due": null,
+    "projectId": null,
+    "labels": [
+     "urgent"
+    ],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Spoken attributes: a hash project wins",
+   "line": "Fix tap #Homework project Home",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "16:05",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-home",
+      "name": "Home"
+     },
+     {
+      "id": "p-move",
+      "name": "Move house"
+     },
+     {
+      "id": "p-homework",
+      "name": "Homework"
+     }
+    ],
+    "labels": [
+     {
+      "name": "urgent"
+     },
+     {
+      "name": "Waiting for"
+     },
+     {
+      "name": "old",
+      "deleted_at": 5
+     }
+    ]
+   },
+   "expect": {
+    "title": "Fix tap project Home",
+    "due": null,
+    "projectId": "p-homework",
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Spoken attributes: with now",
+   "line": "Call Anna now project Home",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "16:05",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-home",
+      "name": "Home"
+     },
+     {
+      "id": "p-move",
+      "name": "Move house"
+     },
+     {
+      "id": "p-homework",
+      "name": "Homework"
+     }
+    ],
+    "labels": [
+     {
+      "name": "urgent"
+     },
+     {
+      "name": "Waiting for"
+     },
+     {
+      "name": "old",
+      "deleted_at": 5
+     }
+    ]
+   },
+   "expect": {
+    "title": "Call Anna",
+    "due": {
+     "date": "2026-10-09",
+     "time": "16:05"
+    },
+    "projectId": "p-home",
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Spoken attributes: another language",
+   "line": "Comprare il latte progetto Home etichetta urgent",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "16:05",
+    "languages": [
+     "it"
+    ],
+    "projects": [
+     {
+      "id": "p-home",
+      "name": "Home"
+     },
+     {
+      "id": "p-move",
+      "name": "Move house"
+     },
+     {
+      "id": "p-homework",
+      "name": "Homework"
+     }
+    ],
+    "labels": [
+     {
+      "name": "urgent"
+     },
+     {
+      "name": "Waiting for"
+     },
+     {
+      "name": "old",
+      "deleted_at": 5
+     }
+    ]
+   },
+   "expect": {
+    "title": "Comprare il latte",
+    "due": null,
+    "projectId": "p-home",
+    "labels": [
+     "urgent"
+    ],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Spoken attributes: no labels in the context",
+   "line": "Email Sam label urgent",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "16:05",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-home",
+      "name": "Home"
+     },
+     {
+      "id": "p-move",
+      "name": "Move house"
+     },
+     {
+      "id": "p-homework",
+      "name": "Homework"
+     }
+    ]
+   },
+   "expect": {
+    "title": "Email Sam label urgent",
+    "due": null,
     "projectId": null,
     "labels": [],
     "priority": null,

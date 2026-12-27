@@ -8535,5 +8535,7 @@
   "Slipped today": "Vandaag uitgegleden",
   "e.g. No soda": "bijv. Geen frisdrank",
   "slipped": "uitgegleden",
-  "Use an https link with {lat} and {lon}.": "Gebruik een https-link met {lat} en {lon}."
+  "Use an https link with {lat} and {lon}.": "Gebruik een https-link met {lat} en {lon}.",
+  "Complete parent after subtasks": "Hoofdtaak afronden met laatste subtaak",
+  "In an area": "In een gebied"
 }
