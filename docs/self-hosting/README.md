@@ -28,6 +28,7 @@ One image, `ghcr.io/opentodoapp/opentodo` (linux/amd64 and linux/arm64), or one 
 | Platform | Page |
 | --- | --- |
 | Docker Compose or `docker run` (the reference install) | [Running with Docker](docker.md) |
+| Debian, Ubuntu, Fedora, RHEL (`.deb`, `.rpm`), Homebrew | [Linux packages and Homebrew](linux-packages.md) |
 | Podman with a systemd Quadlet | [Running with Podman](podman.md) |
 | Kubernetes (Helm chart) | [Running on Kubernetes](kubernetes.md) |
 | Coolify | [Deploying on Coolify](coolify.md) |
@@ -58,7 +59,7 @@ The binary runs anywhere with `OPENTODO_DATA_DIR=/var/lib/opentodo ./opentodo`; 
 
 ### The binary as a service
 
-On a Linux server with systemd, run the binary as its own user, with its data in `/var/lib/opentodo`, listening only on the machine itself behind your reverse proxy:
+The [Linux packages](linux-packages.md) set this up for you. By hand, on a Linux server with systemd, run the binary as its own user, with its data in `/var/lib/opentodo`, listening only on the machine itself behind your reverse proxy:
 
 ```sh
 sudo useradd --system --home /var/lib/opentodo --shell /usr/sbin/nologin opentodo
