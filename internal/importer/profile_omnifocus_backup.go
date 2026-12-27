@@ -364,8 +364,8 @@ func (r *ofBackupReader) walk(roots []*ofNode, at ofPlace) {
 		at ofPlace
 	}
 	stack := make([]item, 0, len(roots))
-	for i := len(roots) - 1; i >= 0; i-- {
-		stack = append(stack, item{roots[i], at})
+	for _, n := range slices.Backward(roots) {
+		stack = append(stack, item{n, at})
 	}
 	for len(stack) > 0 {
 		it := stack[len(stack)-1]
@@ -386,8 +386,8 @@ func (r *ofBackupReader) walk(roots []*ofNode, at ofPlace) {
 			src := r.emitTask(it.n, it.at)
 			kids, next = r.children[it.n.attrs["id"]], ofPlace{project: it.at.project, parentTask: src}
 		}
-		for i := len(kids) - 1; i >= 0; i-- {
-			stack = append(stack, item{kids[i], next})
+		for _, k := range slices.Backward(kids) {
+			stack = append(stack, item{k, next})
 		}
 	}
 }
