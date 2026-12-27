@@ -19,6 +19,7 @@ const LOADERS: Record<string, () => Promise<Vocabulary>> = {
   lv: () => import('./lv').then((m) => m.lv),
   ca: () => import('./ca').then((m) => m.ca),
   sv: () => import('./sv').then((m) => m.sv),
+  uk: () => import('./uk').then((m) => m.uk),
 }
 
 /** The vocabularies loaded so far, keyed by primary language subtag: English from the start. */

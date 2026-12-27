@@ -163,15 +163,15 @@ describe('attribute tokens', () => {
 describe('vocabularies', () => {
   const codes = Object.keys(VOCABULARIES)
 
-  it('bundles en, de, fr, it, es, pt, nl, tr, pl, ru, lv, ca and sv', () => {
-    expect(codes.sort()).toEqual(['ca', 'de', 'en', 'es', 'fr', 'it', 'lv', 'nl', 'pl', 'pt', 'ru', 'sv', 'tr'])
+  it('bundles en, de, fr, it, es, pt, nl, tr, pl, ru, lv, ca, sv and uk', () => {
+    expect(codes.sort()).toEqual(['ca', 'de', 'en', 'es', 'fr', 'it', 'lv', 'nl', 'pl', 'pt', 'ru', 'sv', 'tr', 'uk'])
   })
 
   it('every vocabulary defines the same keys and table shapes', () => {
     const shape = (v: object) => Object.keys(v).sort()
     // Optional grammar switches default to false/empty; required vocabulary tables stay identical.
     const vocabShape = (v: object) => shape({
-      dottedIntervalCounts: false, bareWeekdaysAfterWeeks: false, cardinalMonthDays: false, monthDayAfter: [], ...v,
+      dottedIntervalCounts: false, bareWeekdaysAfterWeeks: false, cardinalMonthDays: false, monthDayAfter: [], implicitOneUnits: [], ...v,
     })
     const reference = vocabShape(VOCABULARIES.en)
     for (const code of codes) {

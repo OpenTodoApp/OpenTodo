@@ -48,23 +48,24 @@ type Vocab struct {
 	EveningWords  []string            `json:"eveningWords"`
 	// MorningWords, AfternoonWords and PartWords are the day-part phrases
 	// (OpenSpec change day-parts, D5), read only with Context.DayParts.
-	MorningWords   []string          `json:"morningWords"`
-	AfternoonWords []string          `json:"afternoonWords"`
-	PartWords      PartWords         `json:"partWords"`
-	NextBefore     []string          `json:"nextBefore"`
-	NextAfter      []string          `json:"nextAfter"`
-	ThisBefore     []string          `json:"thisBefore"`
-	InWords        []string          `json:"inWords"`
-	OneWords       []string          `json:"oneWords"`
-	CountWords     map[string]int    `json:"countWords,omitempty"`
-	Units          Units             `json:"units"`
-	OfWords        []string          `json:"ofWords"`
-	AtWords        []string          `json:"atWords"`
-	HourWords      []string          `json:"hourWords"`
-	HourSuffixH    bool              `json:"hourSuffixH"`
-	TimeWords      map[string]string `json:"timeWords"`
-	Am             []string          `json:"am"`
-	Pm             []string          `json:"pm"`
+	MorningWords     []string          `json:"morningWords"`
+	AfternoonWords   []string          `json:"afternoonWords"`
+	PartWords        PartWords         `json:"partWords"`
+	NextBefore       []string          `json:"nextBefore"`
+	NextAfter        []string          `json:"nextAfter"`
+	ThisBefore       []string          `json:"thisBefore"`
+	InWords          []string          `json:"inWords"`
+	OneWords         []string          `json:"oneWords"`
+	CountWords       map[string]int    `json:"countWords,omitempty"`
+	ImplicitOneUnits []string          `json:"implicitOneUnits,omitempty"`
+	Units            Units             `json:"units"`
+	OfWords          []string          `json:"ofWords"`
+	AtWords          []string          `json:"atWords"`
+	HourWords        []string          `json:"hourWords"`
+	HourSuffixH      bool              `json:"hourSuffixH"`
+	TimeWords        map[string]string `json:"timeWords"`
+	Am               []string          `json:"am"`
+	Pm               []string          `json:"pm"`
 	// HalfWords ("half") put a time half an hour before the hour, Dutch "om
 	// half 4" = 03:30; GuardedAbbreviations are weekday abbreviations that are
 	// also ordinary words (Dutch "ma", "zo"), read as a weekday only in a date
@@ -179,7 +180,7 @@ func containsWords(haystack, needle []string) bool {
 }
 
 // Bundled lists the bundled language codes in the web app's order.
-var Bundled = []string{"en", "de", "fr", "it", "es", "pt", "nl", "tr", "pl", "ru", "lv", "ca", "sv"}
+var Bundled = []string{"en", "de", "fr", "it", "es", "pt", "nl", "tr", "pl", "ru", "lv", "ca", "sv", "uk"}
 
 // ActiveLanguages reduces preferred tags ("de-CH", "ja") to bundled codes in
 // order, always ending with English.

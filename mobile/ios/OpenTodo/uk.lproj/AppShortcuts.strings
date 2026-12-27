@@ -1,0 +1,11 @@
+"Open Today in ${applicationName}" = "Відкрити «Сьогодні» в ${applicationName}";
+"Open quick add in ${applicationName}" = "Відкрити швидке додавання в ${applicationName}";
+"What do I have today in ${applicationName}" = "Що в мене сьогодні в ${applicationName}";
+"What's on today in ${applicationName}" = "Що сьогодні в ${applicationName}";
+"New note in ${applicationName}" = "Нова нотатка в ${applicationName}";
+"Record a voice note in ${applicationName}" = "Записати голосову нотатку в ${applicationName}";
+"Complete a task in ${applicationName}" = "Виконати завдання в ${applicationName}";
+"Reschedule a task in ${applicationName}" = "Перенести завдання в ${applicationName}";
+"Find tasks in ${applicationName}" = "Знайти завдання в ${applicationName}";
+"Add a task in ${applicationName}" = "Додати завдання в ${applicationName}";
+"Add a task to ${applicationName}" = "Нове завдання в ${applicationName}";

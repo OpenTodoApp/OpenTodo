@@ -1,0 +1,280 @@
+{
+  "extName": {
+    "message": "OpenTodo Захопити",
+    "description": "The extension name in the browser’s extension list."
+  },
+  "extDescription": {
+    "message": "Додайте сторінку, посилання, зображення, лист або виділений текст на свій сервер OpenTodo. Зв’язок лише з вказаним вами сервером.",
+    "description": "The description in the browser’s extension list."
+  },
+  "actionTitle": {
+    "message": "Додати до OpenTodo",
+    "description": "Toolbar button tooltip and the page context-menu entry."
+  },
+  "commandDescription": {
+    "message": "Додати поточну сторінку до OpenTodo",
+    "description": "Keyboard shortcut description in the browser’s shortcut settings."
+  },
+  "menuScreenshot": {
+    "message": "Додати знімок екрана до OpenTodo",
+    "description": "Context-menu entry that captures a screenshot."
+  },
+  "menuClip": {
+    "message": "Зберегти для нотатки в OpenTodo",
+    "description": "Context-menu entry that clips the page or the selected text into a note."
+  },
+  "optionsTitle": {
+    "message": "OpenTodo Налаштування захоплення",
+    "description": "Options page title."
+  },
+  "optionsIntro": {
+    "message": "Введіть адресу вашого сервера OpenTodo. Розширення зберігає лише цю адресу та, в режимі швидкого збереження, токен, який ви вставляєте нижче; воно не взаємодіє з жодною іншою адресою.",
+    "description": "Options page introduction."
+  },
+  "pendingNote": {
+    "message": "Налаштуйте сервер на продовження додавання \"$TITLE$\".",
+    "description": "Shown on first run; $TITLE$ is the page being captured.",
+    "placeholders": {
+      "title": {
+        "content": "$1",
+        "example": "Example page"
+      }
+    }
+  },
+  "thisPage": {
+    "message": "ця сторінка",
+    "description": "Fallback for a page without title or address."
+  },
+  "serverLabel": {
+    "message": "URL-адреса сервера",
+    "description": "Label of the server address field."
+  },
+  "save": {
+    "message": "Зберегти",
+    "description": "Save button."
+  },
+  "screenshotsHeading": {
+    "message": "Знімки екрана",
+    "description": "Heading of the screenshots part."
+  },
+  "screenshotsIntro": {
+    "message": "\"Додати знімок екрана до OpenTodo\" захоплює видиму частину сторінки та передає зображення до спливаючого вікна захоплення вашого сервера, де нічого не зберігається, доки ви не натиснете \"Зберегти\". Для передачі зображення потрібен доступ до адреси вашого сервера, і лише до цієї адреси; браузер запитує, коли ви його зберігаєте.",
+    "description": "Explains screenshot capture."
+  },
+  "screenshotsAllowed": {
+    "message": "Знімки екрана: дозволено для $ORIGIN$.",
+    "description": "$ORIGIN$ is the server address.",
+    "placeholders": {
+      "origin": {
+        "content": "$1",
+        "example": "https://todo.example.com"
+      }
+    }
+  },
+  "screenshotsNotAllowed": {
+    "message": "Знімки екрана: поки що не дозволено. Розширенню потрібен доступ до вашого сервера лише для передачі знімка екрана до спливаючого вікна захоплення.",
+    "description": "Screenshot access not granted yet."
+  },
+  "allowScreenshots": {
+    "message": "Дозволити знімки екрана",
+    "description": "Button that asks for access to the server address."
+  },
+  "invalidAddress": {
+    "message": "Введіть адресу http:// або https://, наприклад, https://todo.example.com",
+    "description": "Error for an address that is not http(s)."
+  },
+  "saved": {
+    "message": "Збережено. Знімки переходять до $ORIGIN$.",
+    "description": "$ORIGIN$ is the server address.",
+    "placeholders": {
+      "origin": {
+        "content": "$1",
+        "example": "https://todo.example.com"
+      }
+    }
+  },
+  "popupLine": {
+    "message": "Завдання",
+    "description": "Label of the quick-add line in the popup."
+  },
+  "popupProject": {
+    "message": "Проєкт",
+    "description": "Label of the project picker."
+  },
+  "popupInbox": {
+    "message": "Вхідні",
+    "description": "The project picker’s choice for no project."
+  },
+  "popupLabels": {
+    "message": "Мітки",
+    "description": "Label of the label picker."
+  },
+  "popupAddLabel": {
+    "message": "Додати мітку",
+    "description": "First entry of the label picker."
+  },
+  "popupRemoveLabel": {
+    "message": "Видалити мітку $NAME$",
+    "description": "Accessible name of the button that removes a label; $NAME$ is the label.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "call"
+      }
+    }
+  },
+  "popupOrigin": {
+    "message": "З",
+    "description": "Label of the task’s origin (the page it comes from)."
+  },
+  "popupRemoveOrigin": {
+    "message": "Видалити посилання",
+    "description": "Accessible name of the button that removes the page link."
+  },
+  "popupOptions": {
+    "message": "Налаштування",
+    "description": "Link from the popup to the options page."
+  },
+  "popupOpenCapture": {
+    "message": "Відкрити знімок екрана",
+    "description": "Button that opens the server’s capture screen instead."
+  },
+  "popupSaving": {
+    "message": "Збереження…",
+    "description": "Status while the task is being saved."
+  },
+  "popupSaved": {
+    "message": "Збережено",
+    "description": "Status once the task was saved."
+  },
+  "popupOpenTask": {
+    "message": "Відкрити завдання",
+    "description": "Link to the saved task."
+  },
+  "popupUnreachable": {
+    "message": "Сервер недоступний. Ваше повідомлення все ще тут.",
+    "description": "The server did not answer a save."
+  },
+  "popupTokenRefused": {
+    "message": "Токен більше не працює. Перевірте це в налаштуваннях.",
+    "description": "The token was refused by the server."
+  },
+  "popupEncrypted": {
+    "message": "Цю обліковку зашифровано наскрізно: зберігайте дані з екрана додавання, який шифрує їх на вашому пристрої.",
+    "description": "Quick save on an end-to-end encrypted account."
+  },
+  "popupRateLimited": {
+    "message": "Забагато запитів. Спробуйте ще раз через хвилину.",
+    "description": "Too many requests."
+  },
+  "popupFailed": {
+    "message": "Не вдалося зберегти завдання: $MESSAGE$",
+    "description": "A save failed; $MESSAGE$ is the server’s reason.",
+    "placeholders": {
+      "message": {
+        "content": "$1",
+        "example": "title: required"
+      }
+    }
+  },
+  "popupNoServer": {
+    "message": "Спочатку встановіть адресу сервера в налаштуваннях; функція «Зберегти» переведе вас туди.",
+    "description": "The popup before a server address is set."
+  },
+  "modeHeading": {
+    "message": "Як працює «Зберегти»",
+    "description": "Options page heading of the save modes."
+  },
+  "modeCapture": {
+    "message": "Екран захоплення",
+    "description": "The Capture screen mode."
+  },
+  "modeCaptureHelp": {
+    "message": "Функція «Зберегти» відкриває екран захоплення вашого сервера, де ви перевіряєте завдання та зберігаєте його. Розширення не зберігає токенів і нічого не надсилає саме.",
+    "description": "What the Capture screen mode does."
+  },
+  "modeQuick": {
+    "message": "Швидке збереження",
+    "description": "The Quick save mode."
+  },
+  "modeQuickHelp": {
+    "message": "Функція «Зберегти» створює завдання одразу через API вашого сервера з токеном, наведеним нижче. Розширення надсилає рядок, виділений текст та адресу сторінки на ваш сервер і нікому більше.",
+    "description": "What the Quick save mode does."
+  },
+  "modeNeedsToken": {
+    "message": "Для швидкого збереження потрібен токен повного доступу: до того часу функція «Зберегти» відкриває екран захоплення.",
+    "description": "Quick save chosen without a token that can save."
+  },
+  "tokenLabel": {
+    "message": "Токен API",
+    "description": "Label of the token field."
+  },
+  "tokenHelp": {
+    "message": "Створіть токен повного доступу в OpenTodo в розділі «Налаштування», «Інтеграції», «Токени API» та назвіть його на честь цього браузера, щоб ви могли скасувати його самостійно. Він залишається на цьому пристрої: браузери ніколи його не синхронізують.",
+    "description": "Help under the token field."
+  },
+  "tokenSave": {
+    "message": "Перевірити та зберегти токен",
+    "description": "Button that checks and saves the token."
+  },
+  "tokenForget": {
+    "message": "Забути токен",
+    "description": "Button that removes the token."
+  },
+  "tokenForgotten": {
+    "message": "Токен було видалено з цього браузера.",
+    "description": "Status after the token was removed."
+  },
+  "tokenChecking": {
+    "message": "Перевірка токена…",
+    "description": "Status while the token is checked."
+  },
+  "tokenOk": {
+    "message": "Токен $NAME$ ($SCOPE$): Швидке збереження готове.",
+    "description": "The token works; $NAME$ is the account, $SCOPE$ its scope.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Alex"
+      },
+      "scope": {
+        "content": "$2",
+        "example": "full"
+      }
+    }
+  },
+  "tokenRead": {
+    "message": "Цей токен лише для читання може переглядати рядок, але не зберігати: Збереження постійно відкриває екран захоплення.",
+    "description": "A read token was given."
+  },
+  "tokenAgent": {
+    "message": "Цей токен призначений для помічників ШІ та не може зберігатися тут; натомість створіть токен із повним доступом.",
+    "description": "An AI assistant token was given."
+  },
+  "tokenRejected": {
+    "message": "Сервер відмовив у токені: $MESSAGE$",
+    "description": "The server refused the token; $MESSAGE$ is its reason.",
+    "placeholders": {
+      "message": {
+        "content": "$1",
+        "example": "authentication required"
+      }
+    }
+  },
+  "tokenUnreachable": {
+    "message": "Сервер недоступний.",
+    "description": "The server did not answer the token check."
+  },
+  "tokenNoServer": {
+    "message": "Спочатку збережіть адресу сервера.",
+    "description": "A token was given before a server address."
+  },
+  "tokenHttp": {
+    "message": "Токени передаються лише через https. Використовуйте адресу https (або localhost); екран захоплення продовжує працювати.",
+    "description": "A token for a plain http address."
+  },
+  "tokenAccess": {
+    "message": "Швидке збереження потребує доступу до адреси вашого сервера; браузер його не надав.",
+    "description": "The browser did not grant access to the server address."
+  }
+}
