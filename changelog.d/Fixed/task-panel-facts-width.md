@@ -1,1 +1,0 @@
-- **A widened task panel gives its facts more room.** The column with the dates, project and the rest grows with the panel instead of staying narrow and cutting its lines short.
