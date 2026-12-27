@@ -3,6 +3,7 @@ import { AllWorkspacesEmpty, useAllWorkspacesNone } from './AllWorkspacesEmpty'
 import { removeItem } from '../lib/deviceStorage'
 import { ROUTE_FEATURES } from './screens'
 import { useHabitsEnabled } from '../lib/habitPrefs'
+import { isOpenHabit } from '../lib/habits'
 import { resettable } from '../lib/moduleState'
 import { openHabitForm, useHabitForm } from './habits/habitFormStore'
 import { setPersonForm } from './people/personFormStore'
@@ -46,9 +47,9 @@ import { QuickAddSheet, requestQuickAddSheet, useQuickAddSheet } from './QuickAd
 import { PanelHost, preloadTaskDetail } from './PanelHost'
 import { useRoomFold } from './useRoomFold'
 import { useTabletUi } from './tablet'
-import { preloadTaskPage, TaskPage } from './TaskPage'
+import { preloadHabitPage, preloadTaskPage, TaskPage } from './TaskPage'
 import { logicalToday, watchViewerZone } from '../lib/dates'
-import { useReusableProject, useUserPrefsRow } from '../lib/localData'
+import { getTask, useReusableProject, useUserPrefsRow } from '../lib/localData'
 import { ActionToasts } from './ActionToasts'
 import { showActionToast } from './bulk/toastStore'
 import { PanelBoundary } from './PanelBoundary'
@@ -86,7 +87,7 @@ const AskScreen = lazy(() => import('./assistant/AskEntry').then((m) => ({ defau
 const VimLayer = lazy(() => import('./vim/VimLayer'))
 const WorkspaceActivity = lazy(() => import('./WorkspaceActivity'))
 // The phone UI's screens (phone-ui-trial D2): their own chunks, fetched only below 768 px.
-const PhoneChrome = lazy(() => import('../phone/PhoneChrome').then((m) => ({ default: m.PhoneChrome })))
+const PhoneChrome = preloadable(() => import('../phone/PhoneChrome').then((m) => ({ default: m.PhoneChrome })))
 const PhoneList = lazy(() => import('../phone/screens/PhoneList').then((m) => ({ default: m.PhoneList })))
 const PhoneTaskPage = preloadable(() => import('../phone/screens/PhoneTaskPage').then((m) => ({ default: m.PhoneTaskPage })))
 // Fetched once the phone UI is idle: the first task opened draws at once, not a blank page while its
@@ -94,9 +95,21 @@ const PhoneTaskPage = preloadable(() => import('../phone/screens/PhoneTaskPage')
 const preloadPhoneTask = () => Promise.all([PhoneTaskPage.preload(), import('./task-detail/TaskNotes').then((m) => m.preloadNotesEditor()), import('./linkedRefsChunk').then((m) => m.loadLinkedReferences()), import('./task-detail/RichComposerField')])
 const noLoad = () => Promise.resolve()
 // The Habits screen drawn for the phone (habits-complete D1): its chunk loads only below 768 px.
-const PhoneHabits = lazy(() => import('../phone/screens/PhoneHabits').then((m) => ({ default: m.PhoneHabits })))
+const PhoneHabits = preloadable(() => import('../phone/screens/PhoneHabits').then((m) => ({ default: m.PhoneHabits })))
 // The Projects tab drawn for the phone (calm-mobile): cards; its archived tab stays the desktop page's.
 const PhoneProjects = lazy(() => import('../phone/screens/PhoneProjects').then((m) => ({ default: m.PhoneProjects })))
+// A phone link already names its screen. Start that chunk with the chrome while the
+// local copy opens, so the first render need not wait for two successive lazy imports.
+export function preloadPhoneLink() {
+  if (window.matchMedia?.(DESKTOP_HEADER_QUERY).matches) return
+  if (location.pathname.startsWith('/habits')) return Promise.all([PhoneChrome.preload(), PhoneHabits.preload()])
+  const id = location.pathname.startsWith('/task/') ? location.pathname.slice(6) : new URLSearchParams(location.search).get('task')
+  if (!id) return
+  // Task links can open a habit. This only warms the likely screen. TaskPage decides what to show.
+  return Promise.all([PhoneChrome.preload(), getTask(id).then((task) =>
+    task && isOpenHabit(task) ? preloadHabitPage() : PhoneTaskPage.preload())])
+}
+
 /** A task list: the phone UI's list below 768 px (phone-lists D7); a project in another layout keeps the present screen. */
 function ListScreen({ route, user, phoneUi, onMenu }: { route: ListRoute; user: User; phoneUi: boolean; onMenu: () => void }) {
   const layout = useProjectViewMode(phoneUi && route.view === 'project' ? route.id : null)

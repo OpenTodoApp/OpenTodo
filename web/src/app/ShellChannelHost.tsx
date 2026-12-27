@@ -27,7 +27,7 @@ import { findTasks } from './surfaces/findQuery'
 import { switchWorkspace, workspaceOfSwitchPath } from './workspaceNav'
 import { useOverlayDepth } from '../ui'
 import { logWinRequest } from './signals'
-import { syncNow } from '../lib/sync'
+import { syncNow, syncStarted } from '../lib/sync'
 import { LIST_READY } from '../lib/perfMarks'
 import { useProjects, useUserPrefsRow } from '../lib/localData'
 import { shell } from '../lib/shell'
@@ -300,7 +300,11 @@ export default function ShellChannelHost() {
     ch.intent('task', (args) => import('../lib/intents/tasks').then((m) => m.runTaskIntent(args as unknown as ShellTaskIntent, ctx)))
     ch.intent('undo', (args) => import('../lib/intents/tasks').then((m) => m.runUndo(args as unknown as ShellUndo)))
     // A native list's pull (native-today-android): the sync the web list's pull runs; the answer once it ends.
-    ch.intent('sync', async () => { await syncNow(); return { status: navigator.onLine === false ? 'queued' : 'applied' } })
+    ch.intent('sync', async () => {
+      if (!syncStarted()) return { status: 'queued' }
+      await syncNow()
+      return { status: navigator.onLine === false ? 'queued' : 'applied' }
+    })
     // A key command of the shell (the iPad's shortcut overlay, tablet-shells D1): the page's own shortcut by its registry id.
     ch.intent('shortcut', async (args) => runShortcut((args as unknown as ShellShortcut).id) ? { status: 'applied' as const } : { error: 'not-found' as const, message: 'no such shortcut here' })
     const s = latest.current

@@ -240,7 +240,10 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
         // With Native screens, the last list (its picture, or the native Today) is the first frame
         // (native-chrome-android D5), and the web view, which takes about 1.7 s to create on a
         // OnePlus 6, is created after it (native-today-android 2.7).
-        val cold = Prefs(this).server?.let { frame?.coldStart(it) } == true
+        // A widget or reminder asked for a detail. Start its page now, without drawing a different list first.
+        val detail = intent?.takeIf { it.action == Intent.ACTION_VIEW }?.data
+            ?.takeIf { it.scheme == "opentodo-open" }?.schemeSpecificPart?.let(DetailLink::parse)
+        val cold = detail == null && Prefs(this).server?.let { frame?.coldStart(it) } == true
         val root = findViewById<View>(R.id.root)
         OneShotPreDrawListener.add(root) { webAtFirstFrame = ::web.isInitialized }
         if (!cold) created(hold = Prefs(this).server != null)
