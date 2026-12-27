@@ -65,11 +65,19 @@ enum WidgetCompletions {
     /// Takes the queue and runs it, unless a run is going: that one is never replaced, and
     /// the ticks queued meanwhile follow it. Called when the app becomes active.
     static func apply() {
+        Task { @MainActor in await applyNow() }
+    }
+
+    /// The queue in a hidden run now, under extra time: leaving the app at once must not cut the
+    /// run short, and a widget's tick (widget-tick-now D2) waits for it so iOS keeps the app
+    /// running. When iOS ends the extra time the run stops (what it stored goes out with the next sync).
+    static func applyNow() async {
         guard let origin = Prefs.shared.serverOrigin.flatMap(URL.init(string:)) else { return }
         let run = HiddenRun.shared(for: origin)
+        // A run already going (the hourly refresh, Siri) is never replaced: the ticks follow it.
+        let end = Date().addingTimeInterval(BackgroundRefresh.budget)
+        while run.busy && Date() < end { try? await Task.sleep(nanoseconds: 300_000_000) }
         guard !run.busy, let path = WidgetPublication.takeCompletePath() else { return }
-        // Leaving the app at once must not cut the run short; when iOS ends the extra time,
-        // the run stops (what it stored goes out with the next sync).
         let background = BackgroundTask()
         background.id = UIApplication.shared.beginBackgroundTask(withName: "widget-complete") {
             // UIKit calls the expiration handler on the main thread.
@@ -78,11 +86,10 @@ enum WidgetCompletions {
                 background.end()
             }
         }
-        Task { @MainActor in
-            _ = await run.start(budget: BackgroundRefresh.budget, path: path)
-            background.end()
-            apply()
-        }
+        _ = await run.start(budget: BackgroundRefresh.budget, path: path)
+        background.end()
+        // Ticks queued while this run went: the next one takes them.
+        apply()
     }
 
     /// The extra time asked for, ended once.
