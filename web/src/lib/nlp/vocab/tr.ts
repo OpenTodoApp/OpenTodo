@@ -48,6 +48,8 @@ export const tr: Vocabulary = {
   },
   eveningWords: ['bu akşam'],
   nowWords: ['şimdi'],
+  projectWords: ['proje'],
+  labelWords: ['etiket'],
   morningWords: ['bu sabah'],
   afternoonWords: ['bu öğleden sonra'],
   partWords: { morning: ['sabah'], afternoon: ['öğleden sonra'], evening: ['akşam'] },

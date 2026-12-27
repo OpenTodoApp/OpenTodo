@@ -16,6 +16,18 @@ func (s *Service) KeepsOpenSubtasks(ctx context.Context, uid string) (bool, erro
 	return StringOf(prefs["complete_subtasks"]) == "keep", nil
 }
 
+// CompletesParentWithLast reports whether the user chose to complete a parent
+// with its last open subtask (#3731, OpenSpec change
+// complete-parent-with-last-subtask): user_prefs.complete_parent "auto";
+// anything else leaves the parent open.
+func (s *Service) CompletesParentWithLast(ctx context.Context, uid string) (bool, error) {
+	prefs, err := s.Get(ctx, uid, "user_prefs", "me")
+	if err != nil || prefs == nil {
+		return false, err
+	}
+	return StringOf(prefs["complete_parent"]) == "auto", nil
+}
+
 // CompletionCascade returns the open, live descendants of task id that a write
 // completing it also completes, the server's side of the web app's
 // planCompletePlain (keep-open-subtasks D4): every completion path (REST, the

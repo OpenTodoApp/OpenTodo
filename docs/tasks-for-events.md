@@ -3,7 +3,7 @@ title: Tasks that follow an event
 summary: "Link a task to a meeting or a trip in your calendar so it moves when the event moves: adding one from the event, the day before, unlinking, and the limits."
 audience: user
 section: Guides
-specs: [calendar-feeds, calendar-sync]
+specs: [event-linked-tasks, calendar-feeds, calendar-sync]
 screens: []
 order: 65
 ---

@@ -192,9 +192,9 @@ export function rowView(r: ListRow, input: RowInput, reorderable = false): Shell
   const notes = detailed ? rowNotes(task, input.hidden) : undefined
   const priority = task.priority >= 1 && task.priority <= 4 ? task.priority : 4
   const title = shownTitle(task)
-  const a11y = [title, ...facts.map((f) => f.label ?? f.text), ...extra.map((f) => f.label ?? f.text), priority < 4 ? priorityName(priority) : '', task.completed_at ? t('Completed') : ''].filter(Boolean).join(', ')
+  const a11y = [title, ...facts.map((f) => f.label ?? f.text), ...extra.map((f) => f.label ?? f.text), priority < 4 ? priorityName(priority) : '', task.completed_at ? (task.skipped ? t("Won't do") : t('Completed')) : ''].filter(Boolean).join(', ')
   return {
-    id: task.id, title, done: !!task.completed_at, priority, facts: [...shellFacts, ...extra.map(({ kind, text }) => ({ kind, text }))], actions: input.readOnly ? [] : rowActions(task, { today: input.today, reorderable: reorderable && !r.contextual, ...(input.route !== undefined ? { route: input.route } : {}) }),
+    id: task.id, title, done: !!task.completed_at, ...(task.completed_at && task.skipped ? { wontDo: true } : {}), priority, facts: [...shellFacts, ...extra.map(({ kind, text }) => ({ kind, text }))], actions: input.readOnly ? [] : rowActions(task, { today: input.today, reorderable: reorderable && !r.contextual, ...(input.route !== undefined ? { route: input.route } : {}) }),
     ...(detailed ? { detailed: true } : {}), ...(notes ? { notes } : {}),
     route: routePath({ view: 'task', id: task.id }), a11y,
     ...(r.depth ? { depth: r.depth } : {}), ...(r.contextual ? { contextual: true } : {}),

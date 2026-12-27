@@ -41,6 +41,8 @@ export const lv: Vocabulary = {
   },
   eveningWords: ['šovakar'],
   nowWords: ['tagad'],
+  projectWords: ['projekts'],
+  labelWords: ['birka'],
   morningWords: ['šorīt'],
   afternoonWords: ['šodien pēcpusdienā'],
   partWords: { morning: ['no rīta'], afternoon: ['pēcpusdienā'], evening: ['vakarā'] },

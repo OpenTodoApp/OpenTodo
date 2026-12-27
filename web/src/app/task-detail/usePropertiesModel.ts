@@ -2,7 +2,7 @@
 // web-component-structure): live reads come from lib/liveData, every write is the
 // same op the chips wrote before. Facets renders; this hook decides.
 import { useMemo, useRef, useState } from 'react'
-import { localDueOf, zoneHint } from '../../lib/dates'
+import { localDueOf, logicalToday, zoneHint } from '../../lib/dates'
 import { blockerCandidates, dependents, MAX_BLOCKED_BY, setBlockedBy } from '../../lib/dependencies'
 import { createTask } from '../../lib/ops'
 import { t } from '../../lib/i18n'
@@ -24,7 +24,8 @@ import { type Optional, usePropertyEditing } from './usePropertyEditing'
 import { messageOf } from '../../lib/errorText'
 import { useResetOnChange } from '../../lib/useResetOnChange'
 import { energyOf } from '../../lib/energy'
-import { taskPeople } from '../../lib/people'
+import { taskPeople, waitingOn } from '../../lib/people'
+import { waitingPart } from '../../lib/waiting'
 
 /** An error message from a failed write, shown beside its chip. */
 
@@ -119,7 +120,7 @@ export function usePropertiesModel({ task, userId, projects, labelMap, parent, o
     estimate: task.estimate_minutes !== null,
     repeat: !!task.recurrence,
     labels: labels.length > 0,
-    assignee: people.length > 0 || (!!userId && !solo),
+    assignee: people.length > 0 || !!waitingOn(task) || (!!userId && !solo),
     'blocked-by': blockers.length > 0,
     parent: !!task.parent_id,
     section: !!shownSection,
@@ -139,7 +140,8 @@ export function usePropertiesModel({ task, userId, projects, labelMap, parent, o
     local: localDueOf(task.due, zone),
     hint: zoneHint(task.due, zone),
     // Everyone's names, the assignee first (multiple-assignees, A · Checks).
-    assigneeName: people.length ? people.map((id) => (id === userId ? t('You') : memberName(id, memberships) ?? t('Former member'))).join(', ') : null,
+    // Or the person outside the app it waits on, and for how long (people-outside-the-app D3).
+    assigneeName: people.length ? people.map((id) => (id === userId ? t('You') : memberName(id, memberships) ?? t('Former member'))).join(', ') : waitingPart(task, logicalToday()),
     offerSection: !!projectId && sections.length > 0 && !followsParent,
   }
 }

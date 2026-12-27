@@ -151,6 +151,14 @@ export interface Task extends TaskFields {
    */
   co_assignees?: string[]
   /**
+   * Someone outside the app the task waits on (OpenSpec change people-outside-the-app,
+   * design D1): a name the user typed, "" or undefined for none. Content, encrypted
+   * with the title. Ask `waitingOn` in `lib/people.ts`; writing a member clears it.
+   */
+  waiting_on?: string
+  /** The day `waiting_on` was set ("YYYY-MM-DD"), for "3d"; null or undefined without one. */
+  waiting_since?: string | null
+  /**
    * Section of the task's project or null (OpenSpec `board-view`). A reference to a
    * deleted section, a section of another project or one not received yet is shown
    * as "No section" and never repaired by a write (design D3).
@@ -1238,6 +1246,8 @@ export interface UserPrefs extends UserPrefsFields {
   sidebar_order?: string
   /** The phone tab bar's four places (tab-bar-places D2); empty is the default bar. */
   tab_bar?: string
+  /** The fields of a task and how they show (task-fields D1); empty is the default layout. */
+  task_fields?: string
   /** Countdown presets (focus-everywhere D5): comma-separated minutes (5-180, at most four); '' or unreadable reads as 10,20,40. */
   focus_presets?: string
   /** Background noise (focus-everywhere D6): off | white | pink | brown; '' and anything else read as off. */
@@ -2362,7 +2372,7 @@ export type ImportFormat =
   | 'todoist-csv' | 'todoist-backup' | 'ticktick-csv' | 'ticktick-habits' | 'linear-csv' | 'csv'
   | 'google-tasks-json' | 'trello-json' | 'asana-csv' | 'microsoft-todo-json' | 'apple-reminders-json' | 'anydo-json'
   | 'notion-csv'
-  | 'omnifocus-csv'
+  | 'omnifocus-csv' | 'omnifocus-backup'
   | 'super-productivity-json'
   | 'tududi-db'
   | 'vikunja-export'
@@ -2374,6 +2384,7 @@ export const IMPORT_FORMATS: readonly ImportFormat[] = [
   'vikunja-export',
   'tududi-db',
   'super-productivity-json',
+  'omnifocus-backup',
   'omnifocus-csv',
   'notion-csv',
   'ics',

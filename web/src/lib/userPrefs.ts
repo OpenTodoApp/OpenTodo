@@ -123,6 +123,11 @@ export function setKeepOpenSubtasks(keep: boolean): Promise<void> {
   return mutate('user_prefs', USER_PREFS_ID, { complete_subtasks: keep ? 'keep' : '' })
 }
 
+/** Completes a parent with its last open subtask, or offers it (#3731); an ordinary op, so it works offline and syncs. */
+export function setCompleteParentWithLast(on: boolean): Promise<void> {
+  return mutate('user_prefs', USER_PREFS_ID, { complete_parent: on ? 'auto' : '' })
+}
+
 /** Upcoming's calendar events (today-agenda): off unless the account chose "shown". */
 export function upcomingEventsShown(row: Partial<UserPrefs> | null | undefined): boolean {
   return row?.upcoming_events === 'shown'

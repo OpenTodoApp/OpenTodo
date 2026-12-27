@@ -49,6 +49,11 @@ type Vocab struct {
 	// NowWords make a task due now, today, only as the last word of the title
 	// (quick-add-now).
 	NowWords []string `json:"nowWords"`
+	// ProjectWords and LabelWords are the spoken attribute words
+	// (quick-add-spoken-tokens): "project Home" reads as #Home and "label
+	// urgent" as @urgent, for an existing name at the end of the title.
+	ProjectWords []string `json:"projectWords"`
+	LabelWords   []string `json:"labelWords"`
 	// MorningWords, AfternoonWords and PartWords are the day-part phrases
 	// (OpenSpec change day-parts, D5), read only with Context.DayParts.
 	MorningWords     []string          `json:"morningWords"`

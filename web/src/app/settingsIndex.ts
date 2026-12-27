@@ -130,7 +130,7 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
     rowAnchors: { destinations: 'sidebar-destinations', counts: 'sidebar-counts' },
   },
   'tab-bar': { section: 'appearance', page: 'layout', keywords: 'tab bar bottom bar navigation phone calendar view' },
-  'task-details': { section: 'appearance', page: 'layout', keywords: 'task details' },
+  'task-details': { section: 'appearance', page: 'layout', keywords: 'task details fields inspector always hidden order', rowAnchors: { fields: 'task-fields' } },
   // General
   'start-view': { section: 'general', page: 'start', keywords: 'launch open on' },
   briefing: { section: 'general', page: 'start', keywords: 'briefing summary sentence today upcoming hide' },
@@ -166,7 +166,7 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
   'add-position': { section: 'capture', page: 'quick-add', anchor: 'add-position', keywords: 'new tasks top bottom first last order position insert' },
   'quick-add-notification': { section: 'capture', page: 'quick-add', keywords: 'android notification' },
   'voice-settings': { section: 'capture', page: 'voice', keywords: 'dictation microphone' },
-  capture: { section: 'capture', page: 'browser', keywords: 'browser bookmarklet extension' },
+  capture: { section: 'capture', page: 'browser', keywords: 'browser bookmarklet extension outlook add-in' },
   'email-inbox': { section: 'capture', page: 'email', keywords: 'mail inbox' },
   // About
   about: {

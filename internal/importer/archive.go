@@ -165,6 +165,9 @@ func DetectedFormat(data []byte, maxBytes int64) string {
 	}
 	if isZip(data) {
 		entries, err := readArchive(data, maxBytes)
+		if err == nil && isOmniFocusArchive(entries) {
+			return omnifocusBackupFormat
+		}
 		if err == nil {
 			entries, err = expandInner(entries, maxBytes)
 		}
@@ -184,6 +187,11 @@ func parseArchive(data []byte, opts Options) (*Parsed, error) {
 	entries, err := readArchive(data, opts.maxBytesOrDefault())
 	if err != nil {
 		return nil, err
+	}
+	// An OmniFocus package: transaction ZIPs replayed in order, not expanded
+	// as independent files (omnifocus-backup-import D1).
+	if isOmniFocusArchive(entries) {
+		return parseOmniFocusArchive(entries, opts)
 	}
 	if entries, err = expandInner(entries, opts.maxBytesOrDefault()); err != nil {
 		return nil, err

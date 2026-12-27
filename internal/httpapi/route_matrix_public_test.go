@@ -73,6 +73,7 @@ var publicRouteClasses = map[string]publicClass{
 	"GET /routine-emails/":            pubStatic,
 	"GET /f/":                         pubStatic,
 	"GET /branding/{file}":            pubStatic,
+	"GET /outlook/{file}":             pubStatic,
 	"GET " + mcpProtectedResourcePath: pubStatic,
 	"GET " + mcpProtectedResourcePath + "/mcp":    pubStatic,
 	"GET /.well-known/oauth-authorization-server": pubStatic,

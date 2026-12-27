@@ -327,7 +327,7 @@ type Profile interface {
 // named app's JSON shape by its structural signature (more-importers D2), then the
 // generic JSON shapes, then the named CSV exports and generic CSV.
 var Profiles = []Profile{opentodoProfile{}, tududiProfile{}, thingsDBProfile{},
-	vikunjaProfile{}, superProductivityProfile{}, googleTasksProfile{}, trelloProfile{}, msTodoProfile{}, appleRemindersProfile{}, anydoProfile{}, icsProfile{}, enexProfile{},
+	vikunjaProfile{}, superProductivityProfile{}, googleTasksProfile{}, trelloProfile{}, msTodoProfile{}, appleRemindersProfile{}, anydoProfile{}, icsProfile{}, enexProfile{}, omnifocusBackupProfile{},
 	itemsProfile{}, listsProfile{}, genericProfile{},
 	todoistProfile{}, tickTickProfile{}, tickTickHabitsProfile{}, linearProfile{}, omnifocusProfile{}, asanaProfile{}, csvProfile{}, notionProfile{}, markdownProfile{}}
 
@@ -357,6 +357,12 @@ func ProfileNames() []string {
 	return out
 }
 
+// omnifocusSiblings maps each OmniFocus format to itself and the other.
+var omnifocusSiblings = map[string][2]Profile{
+	omnifocusFormat:       {omnifocusProfile{}, omnifocusBackupProfile{}},
+	omnifocusBackupFormat: {omnifocusBackupProfile{}, omnifocusProfile{}},
+}
+
 // ErrUnsupportedFormat is returned when no profile accepts a file.
 var ErrUnsupportedFormat = errors.New("unsupported format")
 
@@ -378,6 +384,11 @@ func (e *OptionError) Error() string { return e.Msg }
 func Detect(data []byte, override string) (Profile, error) {
 	if override != "" {
 		override = formatProfile(override)
+		// OmniFocus's two files are siblings (omnifocus-backup-import D7): the
+		// one chosen reads the other when the file is the other.
+		if sib, ok := omnifocusSiblings[override]; ok && !sib[0].Detect(data) && sib[1].Detect(data) {
+			return sib[1], nil
+		}
 		for _, p := range Profiles {
 			if p.Name() == override {
 				return p, nil

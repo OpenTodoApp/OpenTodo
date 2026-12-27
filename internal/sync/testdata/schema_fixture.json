@@ -345,6 +345,8 @@
       "time_blocks",
       "tiny",
       "title",
+      "waiting_on",
+      "waiting_since",
       "workspace_id"
     ],
     "theme": [
@@ -380,6 +382,7 @@
       "billing_snippets",
       "briefing",
       "calendars_hidden",
+      "complete_parent",
       "complete_subtasks",
       "completion_sound",
       "daily_notes",
@@ -449,6 +452,7 @@
       "start_checklist",
       "start_time_hold",
       "tab_bar",
+      "task_fields",
       "task_open",
       "theme_accent",
       "theme_accent_custom",
@@ -604,7 +608,8 @@
       "notes_doc",
       "origin",
       "requester",
-      "title"
+      "title",
+      "waiting_on"
     ],
     "time_entry": [
       "note"

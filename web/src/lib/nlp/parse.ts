@@ -3,7 +3,7 @@
 // the dismissed spans. No network, no clock reads, no randomness.
 import type { Due, Priority } from '../types'
 import { addDaysISO } from '../dateParts'
-import { matchDuration, matchEnergy, matchLabel, matchMember, matchPriority, matchProject, matchSpent, memberQuery, projectMiss, type MemberRef, type ProjectRef } from './attributes'
+import { foldName, matchDuration, matchEnergy, matchLabel, matchMember, matchPriority, matchProject, matchSpent, memberQuery, projectMiss, type MemberRef, type ProjectRef } from './attributes'
 import { compatibleRule, firstOccurrence } from '../recurrence'
 import { matchByTimeAt, matchDateAt, matchDeadlineAt, matchStartAt, matchTimeAt, ordinalOutOfRangeAt, partWordAt, sectorPhraseAt, wordsAt, type DateContext, type DateMatch, type TimeMatch } from './dates'
 import { resolvePhrase, type SectorWord } from '../sectors'
@@ -43,6 +43,8 @@ export interface ParseContext {
   /** Preferred languages (BCP 47 tags); filtered to bundled ones, English appended. */
   languages: readonly string[]
   projects: readonly ProjectRef[]
+  /** The account's labels, for a spoken "label urgent" (quick-add-spoken-tokens); without them the phrase stays text. */
+  labels?: readonly { name: string; deleted_at?: number | null }[]
   /** Spans the user rejected; skipped while the line still has the same text there. */
   dismissed?: readonly Span[]
   /** Numeric date order; defaults to the first active language's order. */
@@ -283,6 +285,57 @@ function nowTime(span: Span, ctx: ParseContext): { value: string; date: string; 
   return { value: ctx.now, date: minutesOf(ctx.now) < (ctx.dayStart ?? 0) ? addDaysISO(ctx.today, 1) : ctx.today, span }
 }
 
+/** The longest name a spoken attribute can have, in words. */
+const SPOKEN_NAME_WORDS = 6
+
+/** A spoken name's tokens folded like a project name, closing punctuation dropped ("Home." → "home"). */
+function foldedWords(tokens: readonly Token[], from: number, to: number): string | null {
+  let out = ''
+  for (let k = from; k < to; k++) {
+    if (tokens[k].quoted) return null
+    out += foldName(tokens[k].text.replace(/[.,;:!?]+$/, ''))
+  }
+  return out || null
+}
+
+/** A spoken project or label at token `i`: a project or label word, then the longest existing name (quick-add-spoken-tokens). */
+type SpokenHit = { kind: 'project'; id: string; span: Span; from: number; to: number } | { kind: 'label'; name: string; span: Span; from: number; to: number }
+
+function spokenAt(line: string, tokens: readonly Token[], i: number, dctx: DateContext, ctx: ParseContext, dismissed: readonly Span[]): SpokenHit | null {
+  for (const kind of ['project', 'label'] as const) {
+    const n = wordsAt(tokens, i, dctx, kind === 'project' ? 'projectWords' : 'labelWords')
+    if (!n) continue
+    for (let len = Math.min(SPOKEN_NAME_WORDS, tokens.length - i - n); len >= 1; len--) {
+      const want = foldedWords(tokens, i + n, i + n + len)
+      if (!want) continue
+      const span = spanOf(line, tokens, i, i + n + len)
+      if (overlaps(span, dismissed)) continue
+      if (kind === 'project') {
+        // The same ranking as `#name`, but the whole name: a spoken prefix is not guessed.
+        const p = matchProject(`#${want}`, ctx.projects)
+        if (p && foldName(p.name) === want) return { kind, id: p.id, span, from: i, to: i + n + len }
+      } else {
+        const l = ctx.labels?.find((x) => !x.deleted_at && foldName(x.name) === want)
+        if (l) return { kind, name: l.name, span, from: i, to: i + n + len }
+      }
+    }
+  }
+  return null
+}
+
+/**
+ * The spoken attributes after the last title word (quick-add-spoken-tokens): a `#project` or an earlier
+ * spoken one wins, a label already typed is not added twice, and the rest stay text. Returns the project.
+ */
+function keptSpoken(spoken: readonly SpokenHit[], titleEnd: number, project: { id: string; span: Span } | null, labels: { value: string; span: Span }[]): { id: string; span: Span } | null {
+  for (const h of spoken) {
+    if (h.from < titleEnd) continue
+    if (h.kind === 'project') project ??= { id: h.id, span: h.span }
+    else if (!labels.some((l) => foldName(l.value) === foldName(h.name))) labels.push({ value: h.name, span: h.span })
+  }
+  return project
+}
+
 export function parse(line: string, ctx: ParseContext): ParseResult {
   const vocabs = vocabulariesFor(ctx.languages)
   const dctx: DateContext = {
@@ -331,6 +384,8 @@ export function parse(line: string, ctx: ParseContext): ParseResult {
   const people: { q: string; span: Span }[] = [] // `&name` tokens, resolved once the line's #project is known (quick-add-assignee D3)
   // A now word counts only as the last word of the title (quick-add-now): `titleEnd` is the last token left as text.
   let nowHit: { span: Span; from: number } | null = null, titleEnd = -1
+  // Spoken "project Home" / "label urgent" (quick-add-spoken-tokens): read like a now word, only after the last title word.
+  const spoken: SpokenHit[] = []
 
   let i = 0
   while (i < tokens.length) {
@@ -387,6 +442,8 @@ export function parse(line: string, ctx: ParseContext): ParseResult {
       }
     }
 
+    const sp = spokenAt(line, tokens, i, dctx, ctx, dismissed)
+    if (sp) { spoken.push(sp); i = sp.to; continue }
     // A deadline or start word directly before a date phrase: the first of each wins (deadlines D7, quick-add-start D1).
     const dw = datedWordAt(line, tokens, i, dctx, dismissed, !deadline, !start)
     if (dw?.kind === 'deadline') { deadline = dw; i = dw.to; continue }
@@ -482,6 +539,7 @@ export function parse(line: string, ctx: ParseContext): ParseResult {
   // A now word as the last title word, on a line with no other date, time or rule: the current
   // minute on the calendar day of now, which no rule moves (quick-add-now).
   if (nowHit && !date && !time && !recurrence && titleEnd < nowHit.from) time = nowTime(nowHit.span, ctx)
+  project = keptSpoken(spoken, titleEnd, project, labels)
   // A time range's length is the estimate unless the line types one (quick-add-time-ranges D1).
   if (!estimate && time?.minutes) estimate = { value: time.minutes, span: time.span }
   // A sector phrase, like a someday phrase, counts only if the line ends up without a date (time-sectors D8).

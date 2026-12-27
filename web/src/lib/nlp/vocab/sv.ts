@@ -44,6 +44,8 @@ export const sv: Vocabulary = {
   },
   eveningWords: ['ikväll', 'i kväll'],
   nowWords: ['nu'],
+  projectWords: ['projekt'],
+  labelWords: ['etikett'],
   morningWords: ['i förmiddag'],
   afternoonWords: ['i eftermiddag'],
   partWords: { morning: ['morgon', 'förmiddag', 'bitti'], afternoon: ['eftermiddag'], evening: ['kväll'] },

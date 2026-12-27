@@ -1829,6 +1829,15 @@ The owner gives the server a name and a logo (**Settings → Server → Branding
 
 Branding is refused on a demo instance like every server setting.
 
+### Outlook add-in
+
+Each server offers its own Outlook add-in ([guide](outlook.md)): a manifest made for the server's origin and the static pages Outlook loads. The add-in opens the capture screen, `/share?title=…&text=…&url=…&via=outlook`; it calls no API.
+
+| Route | Does |
+| --- | --- |
+| `GET /outlook/manifest.xml` | Signed in. The add-in only (XML) manifest naming this server's origin for every page and icon, with an id derived from the origin (the same on every download). `Content-Disposition: attachment`. 409 `outlook_needs_https` when the origin is not https |
+| `GET /outlook/{file}`: `command.html`, `command.js`, `done.html`, `done.js`, `icon-{16,25,32,48,64,80,128}.png` | Public and static. Their own Content-Security-Policy allows Microsoft's `office.js` CDN and lets only Outlook on the web's origins frame them; any other name is 404 |
+
 ### Server themes
 
 The owner sets the default light and dark theme of the server and offers up to 20 server themes to everyone (**Settings → Server → Branding**). A member whose choice for a side is empty sees the server default; a member's own choice always wins, and nothing is written to anyone's data. `GET /api/v1/auth/status` carries `"themes": {"version": 3}` for a signed-in caller; the version grows with every change, so a device reads the themes again when it differs from the one it has.
@@ -2951,6 +2960,7 @@ Every error answers `{"error":{"code","message"}}`; some validation errors add `
 | `habit_shared` | 409 | inviting a partner to a habit in a shared project, whose members already see it |
 | `nothing_to_do` | 409 | a cheer when the partner does no habit here, or a wave when nothing is left to do today |
 | `already_waved` | 409 | a second wave on the same habit and day |
+| `outlook_needs_https` | 409 | `GET /outlook/manifest.xml` when the server's address is not https: Outlook loads add-ins only from https |
 | `series_date_taken` | 409 | a write that moves a repeating task's `due` onto a date that already has one of its occurrences (done, skipped or moved); the message names the date and which, and nothing is applied. See [recurrence](recurrence.md#moving-a-series-onto-a-recorded-date) |
 | `too_large` | 413, 400 | 413: a JSON request body over its limit (4 MB unless the route says otherwise); `/mcp` body over 1 MB; an assistant turn over 256 KB or 40 messages; import file over `OPENTODO_IMPORT_MAX_MB` or 50,000 rows, a CSV field over 1 MiB, a CSV record over 4 MiB or 1,000 fields, or JSON nested over 256 levels. 400: an [away period](#away) that would make more than 20,000 changes |
 | `rate_limited` | 429 | too many attempts in the window, see [Behaviour notes](#behaviour-notes) |

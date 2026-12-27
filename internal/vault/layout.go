@@ -265,7 +265,13 @@ func (v *view) line(id string, labels map[string]string, extra string) Line {
 	}
 	if r.Set("completed_at") {
 		l.Done = true
-		l.DoneDate = v.localDate(r.Num("completed_at"))
+		// Won't do is written `- [-] … ❌ <date>` (wont-do D5); the SilverBullet
+		// format has no such box and keeps `[x]`.
+		if r.Bool("skipped") && r.Str("series_id") == "" && !v.format.sb() {
+			l.Cancelled, l.CancelDate = true, v.localDate(r.Num("completed_at"))
+		} else {
+			l.DoneDate = v.localDate(r.Num("completed_at"))
+		}
 	}
 	if d := r.DueOf(); d != nil {
 		l.Due = d.Date

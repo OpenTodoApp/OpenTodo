@@ -41,6 +41,8 @@ export const ca: Vocabulary = {
   },
   eveningWords: ['aquest vespre', 'aquesta nit'],
   nowWords: ['ara'],
+  projectWords: ['projecte'],
+  labelWords: ['etiqueta'],
   morningWords: ['aquest matí'],
   afternoonWords: ['aquesta tarda'],
   partWords: { morning: ['al matí'], afternoon: ['a la tarda'], evening: ['al vespre', 'a la nit'] },

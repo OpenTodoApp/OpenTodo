@@ -12,7 +12,7 @@
 // for a fixed mode, a Light and a Dark list under System, one op per choice. While
 // the side shown has a theme other than OpenTodo's, the accent comes from that theme
 // and the tiles are not offered (D7).
-import { type DragEvent, type KeyboardEvent, Suspense, useRef, useState } from 'react'
+import { type DragEvent, type KeyboardEvent, type ReactNode, Suspense, useRef, useState } from 'react'
 import { lazy } from '../lib/lazy'
 import { useFeatures } from '../lib/features'
 import { cachedCustom, customAccentStyle, type CustomAccentValues, deriveCustom, DENSITIES, type Density, destinationOrder, destinationsIn, type DestinationId, FIXED_DESTINATIONS, moveDestination, PROMOTABLE, type Promotable, readAppearance, readSidebarCounts, setAppearance, setCustomAccent, setPromoted, setSidebarCounts, SIDEBAR_COUNTS, type SidebarCounts, THEME_MODES, type Appearance } from '../lib/appearance'
@@ -23,6 +23,7 @@ import { ACCENTS, CUSTOM_ACCENT, type ThemeAccent } from '../ui'
 import { t, msg, translatedMap } from '../lib/i18n'
 import { accentName } from '../lib/colourNames'
 import { act } from './actionError'
+import { TaskFieldsBlock } from './TaskFieldsSettings'
 import { cardCopy, rowCopy } from '../lib/settingsCopy'
 import { hapticsPrefOn, setHapticsPref } from '../lib/haptics'
 import { completionSoundOn, setCompletionSound } from '../lib/completionSoundPref'
@@ -418,10 +419,11 @@ export function TaskDetailsSection() {
   const serverClick = useServerRowClick()
   return <TaskDetailsView value={readTaskOpen(row)} onChange={(v) => act(setTaskOpen(v))}
     click={{ value: readRowClick(row), server: serverClick, onChange: (v) => act(setRowClick(v)) }}
-    page={{ on: panelOpensPage(row), onChange: (on) => act(setPanelOpensPage(on)) }} />
+    page={{ on: panelOpensPage(row), onChange: (on) => act(setPanelOpensPage(on)) }}
+    fields={<TaskFieldsBlock />} />
 }
 
-export function TaskDetailsView({ value, onChange, click, page }: { value: TaskOpenPref; onChange: (v: TaskOpenPref) => void; click?: { value: RowClickPref; server: RowClickMode; onChange: (v: RowClickPref) => void }; page?: { on: boolean; onChange: (on: boolean) => void } }) {
+export function TaskDetailsView({ value, onChange, click, page, fields }: { value: TaskOpenPref; onChange: (v: TaskOpenPref) => void; click?: { value: RowClickPref; server: RowClickMode; onChange: (v: RowClickPref) => void }; page?: { on: boolean; onChange: (on: boolean) => void }; fields?: ReactNode }) {
   return (
     <SettingsSection {...cardCopy('task-details')}>
       <SettingRow id="task-open" {...rowCopy('task-details', 'open')}
@@ -439,6 +441,8 @@ export function TaskDetailsView({ value, onChange, click, page }: { value: TaskO
           </Select>
         } />
       )}
+      {/* Fields (task-fields D5): the person's layout of a task's fields. */}
+      {fields}
     </SettingsSection>
   )
 }

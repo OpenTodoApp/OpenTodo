@@ -1,0 +1,1 @@
+- **`area` in filters.** `area` lists the tasks of your areas, OmniFocus's single action lists, and `!area` the tasks of every other project, so a saved view can show single actions apart from projects ([#3729](https://github.com/OpenTodoApp/OpenTodo/issues/3729)).

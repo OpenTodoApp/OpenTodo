@@ -23,6 +23,7 @@ const states: PhoneRowModel[] = [
   { ...base, id: 'late', title: 'Book the dentist', priority: 2, facts: [{ id: 'due', text: '13 Oct', tone: 'danger' }] },
   { ...base, id: 'p3', title: 'Stretch for ten minutes', priority: 3 },
   { ...base, id: 'done', title: 'Answer Mia about the tiles', done: true, facts: [{ id: 'due', text: '11:00' }] },
+  { ...base, id: 'wont-do', title: 'Repaint the fence', done: true, wontDo: true },
 ]
 
 /** The rows as a list shows them: one card (the list's own frame, index.css). */

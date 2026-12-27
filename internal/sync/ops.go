@@ -181,6 +181,13 @@ var Schema = map[string]map[string]Field{
 		// list, checked against membership at receipt like the assignee. The task's
 		// people are the union; an older client that knows only assignee_id leaves it.
 		"co_assignees": {Kind: kIDList, Default: `[]`},
+		// Someone outside the app the task waits on (OpenSpec change
+		// people-outside-the-app, design D1): a name the user typed, "" for none.
+		// User-written text, so content (encrypted with the title); never a member,
+		// never contacted. waiting_since is the day it was set, for "waiting 3d";
+		// a date, not content. Both additive.
+		"waiting_on":    {Kind: kString, Default: `""`, Content: true},
+		"waiting_since": {Kind: kDate, Default: `null`},
 		// Section of the task's project or null (OpenSpec change board-view);
 		// additive. A reference to a deleted, foreign or unknown section is a
 		// display rule on clients ("No section"), never rejected on the sync path.
@@ -899,6 +906,9 @@ var Schema = map[string]map[string]Field{
 		// "keep" completes only the parent and leaves its open subtasks open
 		// (kept); empty or any other value completes them too.
 		"complete_subtasks": {Kind: kString, Default: `""`},
+		// complete_parent "auto" completes a parent with its last open subtask
+		// (complete-parent-with-last-subtask); anything else offers it.
+		"complete_parent": {Kind: kString, Default: `""`},
 		// The day pages' briefing (OpenSpec change briefing-links, design D4):
 		// "hidden" hides it on Today and Upcoming; clients read an empty or
 		// unknown value as shown.
@@ -972,6 +982,14 @@ var Schema = map[string]map[string]Field{
 		// the default bar; clients show an unknown or unavailable entry as the
 		// first default place the bar lacks, and keep the stored value.
 		"tab_bar": {Kind: kString, Default: `""`},
+		// The fields of a task and how they show (OpenSpec change task-fields,
+		// design D1): a comma-separated list of do, sector, start, deadline,
+		// reminder, repeat, priority, estimate, energy, assignee, blocked-by,
+		// location, labels, project, section and parent in the person's order,
+		// each prefixed "+" (always shown), "-" (hidden from Add) or nothing (shown
+		// once set). Empty is the default layout; clients ignore and keep ids they
+		// do not know. Settings, never content: not encrypted.
+		"task_fields": {Kind: kString, Default: `""`},
 		// Countdown presets (OpenSpec change focus-everywhere, design D5): a
 		// comma-separated list of up to four whole minutes (5-180) shown as
 		// chips in the Countdown dialog; clients read an empty or unreadable

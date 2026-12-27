@@ -996,6 +996,16 @@ const shots = [
     await go(p, demoBase, '/settings/general/tasks', () => p.locator('#tasks-complete-subtasks-switch').waitFor())
     await p.mouse.move(900, 600); await settle(p, 500)
   } },
+  // Task fields (task-fields): Settings → Appearance → Layout → Task details → Fields with Start and Deadline
+  // set to Always, as a person sets them. The layout syncs, so the scene resets it afterwards.
+  { name: 'task-fields', server: D, async run(p) {
+    await go(p, demoBase, '/settings/appearance/layout', () => p.locator('[data-task-fields]').waitFor())
+    for (const f of ['start', 'deadline']) await p.locator(`[data-task-field="${f}"] [role="radio"]`).first().click()
+    await p.locator('#task-fields').scrollIntoViewIfNeeded()
+    await p.mouse.move(900, 600); await settle(p, 500)
+  }, async after(p) {
+    await p.locator('[data-task-fields-reset]').click().catch(() => {})
+  } },
   { name: 'app-links', server: D, async run(p) {
     // Links to other apps (app-links): two schemes added through the page, as a person adds them.
     await go(p, demoBase, '/settings/integrations/app-links', () => p.locator('[data-app-link-input]').waitFor())
@@ -1061,6 +1071,12 @@ const shots = [
   }, async after(p) {
     await p.getByRole('button', { name: 'Project menu' }).click(); await p.locator('[data-menu-label="Show completed tasks"]').click().catch(() => {})
   } },
+  // Won't do (wont-do): a Work row's menu on Won't do.
+  { name: 'wont-do', server: D, async run(p) {
+    await go(p, demoBase, '/inbox'); await openProject(p, 'Work')
+    await p.locator('li[data-task-id] [data-row-title]').first().click({ button: 'right' })
+    const item = p.getByRole('menuitem', { name: /^Won.t do/ }); await item.waitFor(); await item.hover(); await settle(p, 500)
+  }, async after(p) { await p.keyboard.press('Escape'); await p.keyboard.press('Escape') } },
   { name: 'project-move', server: D, async run(p) {
     await go(p, demoBase, '/inbox'); await openProject(p, 'Side project')
     await p.keyboard.press('m'); await p.locator('[data-picker-step]').waitFor(); await settle(p, 500)

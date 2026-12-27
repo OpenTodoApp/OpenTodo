@@ -1,0 +1,1 @@
+- **Complete the parent with its last subtask.** Turn on **Complete parent after subtasks** in Settings → Tasks and finishing the last open subtask completes its parent too, in one step that one Undo takes back. Off by default ([#3731](https://github.com/OpenTodoApp/OpenTodo/issues/3731)).

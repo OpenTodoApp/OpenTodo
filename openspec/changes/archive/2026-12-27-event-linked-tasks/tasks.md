@@ -23,4 +23,4 @@ Verify backend tasks with `go test ./internal/... -count=1`; frontend tasks with
 ## 4. Docs and release
 
 - [x] 4.1 Guide in `docs/` (calendar), `make docs`, changelog fragment `changelog.d/Added/event-linked-tasks.md`.
-- [ ] 4.2 `make check`; archive the change.
+- [x] 4.2 `make check`; archive the change.

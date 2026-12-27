@@ -29,6 +29,7 @@ import { useUserPrefsRow } from '../../lib/localData'
 import { formatInstant } from '../../lib/dates'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
 import { isNoPriority, priorityAccessibleName, priorityName } from '../../lib/priority'
+import { alwaysParts, offeredPart, sortParts, useTaskFields } from '../../lib/taskFields'
 
 const TONE: Record<string, string> = {
   overdue: 'text-danger',
@@ -112,16 +113,24 @@ export function useTaskFacts(props: PropertiesProps) {
 
   const { readOnly } = props
   const ed = m.editing
-  /** A row: a fact with a value, or one whose editor is open (from Add or a list key). */
-  const shows = (f: Fact) => f.value !== null || (!readOnly && (pe.open === f.id || (OPTIONAL.has(f.id) && ed.revealed(f.id as Optional))))
-  const offer = (fs: Fact[]): FactOffer[] => readOnly ? [] : fs.filter((f) => !f.onlySet && !shows(f)).map(({ id, label, icon }) => ({ id, label, icon }))
-  const labelsShown = m.labels.length > 0 || (!readOnly && (pe.open === 'labels' || ed.revealed('labels')))
+  // The person's layout (task-fields D4): with one stored, its Always fields are rows
+  // on every task they may change, its Hidden ones are not offered, and the order is theirs.
+  const layout = useTaskFields()
+  const pinned = layout.chosen ? alwaysParts(layout) : new Set<string>()
+  /** A row: a fact with a value, one whose editor is open (from Add or a list key), or an Always one that applies. */
+  const shows = (f: Fact) => f.value !== null || (!readOnly && (pe.open === f.id || (OPTIONAL.has(f.id) && ed.revealed(f.id as Optional)) || (pinned.has(f.id) && !f.onlySet)))
+  const offer = (fs: Fact[]): FactOffer[] => readOnly ? [] : fs.filter((f) => !f.onlySet && !shows(f) && offeredPart(layout, f.id)).map(({ id, label, icon }) => ({ id, label, icon }))
+  const labelsShown = m.labels.length > 0 || (!readOnly && (pe.open === 'labels' || ed.revealed('labels') || pinned.has('labels')))
   const offers = [
     // A second block of the same work (task-time-blocks D6); with several, the facts list them.
     { title: t('Schedule'), offers: [...offer(schedule), ...(!readOnly && canAddBlock(task) && !hasTimeBlocks(task) ? [{ id: 'time-block', label: t('Time block'), icon: 'calendar-clock' as const }] : [])] },
-    { title: t('Details'), offers: [...offer(details), ...(readOnly || labelsShown ? [] : [{ id: 'labels', label: t('Labels'), icon: 'tag' as const }])] },
+    { title: t('Details'), offers: [...offer(details), ...(readOnly || labelsShown || !offeredPart(layout, 'labels') ? [] : [{ id: 'labels', label: t('Labels'), icon: 'tag' as const }])] },
     { title: t('Project'), offers: offer(where) },
   ]
+  /** With a stored layout, the shown facts in the person's order, Labels in its place (`null` without one). */
+  const ordered = layout.chosen
+    ? sortParts(layout, [...schedule, ...details, ...(labelsShown ? ['labels' as const] : []), ...where].filter((f) => f === 'labels' || shows(f)), (f) => (f === 'labels' ? f : f.id))
+    : null
   /** Add › a fact: its row appears with its editor open; an optional one leaves again if closed empty. */
   const add = (id: string) => (id === 'time-block' ? addNextBlock(task) : OPTIONAL.has(id) ? ed.reveal(id as Optional) : pe.activate(id))
   // When an editor closes without a value its row goes; if focus went with it (a fact
@@ -139,5 +148,5 @@ export function useTaskFacts(props: PropertiesProps) {
     return () => window.clearTimeout(timer)
   }, [pe.open, m.section])
 
-  return { m, pe, parts, schedule, details, where, shownLocation, shows, labelsShown, offers, add }
+  return { m, pe, parts, schedule, details, where, shownLocation, shows, labelsShown, offers, add, ordered }
 }

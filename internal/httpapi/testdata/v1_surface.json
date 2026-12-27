@@ -2277,6 +2277,10 @@
       "409",
       "listed"
     ],
+    "outlook_needs_https": [
+      "409",
+      "listed"
+    ],
     "own_key_missing": [
       "409",
       "listed"
@@ -2834,6 +2838,8 @@
         "time_blocks": "time_blocks",
         "tiny": "bool",
         "title": "string",
+        "waiting_on": "string",
+        "waiting_since": "date",
         "workspace_id": "nullable_string"
       },
       "themes": {
@@ -2871,6 +2877,7 @@
         "billing_snippets": "string",
         "briefing": "string",
         "calendars_hidden": "string",
+        "complete_parent": "string",
         "complete_subtasks": "string",
         "completion_sound": "string",
         "daily_notes": "bool",
@@ -2941,6 +2948,7 @@
         "start_checklist": "string",
         "start_time_hold": "string",
         "tab_bar": "string",
+        "task_fields": "string",
         "task_open": "string",
         "theme_accent": "string",
         "theme_accent_custom": "string",
@@ -3088,7 +3096,8 @@
     "complete_tasks": {
       "arguments": {
         "ids": "array",
-        "timezone": "string?"
+        "timezone": "string?",
+        "wont_do": "boolean?"
       },
       "kind": "write"
     },
@@ -4273,6 +4282,8 @@
       "time_blocks": "time_blocks",
       "tiny": "bool",
       "title": "string",
+      "waiting_on": "string",
+      "waiting_since": "date",
       "workspace_id": "nullable_string"
     },
     "theme": {
@@ -4308,6 +4319,7 @@
       "billing_snippets": "string",
       "briefing": "string",
       "calendars_hidden": "string",
+      "complete_parent": "string",
       "complete_subtasks": "string",
       "completion_sound": "string",
       "daily_notes": "bool",
@@ -4377,6 +4389,7 @@
       "start_checklist": "string",
       "start_time_hold": "string",
       "tab_bar": "string",
+      "task_fields": "string",
       "task_open": "string",
       "theme_accent": "string",
       "theme_accent_custom": "string",
@@ -8058,6 +8071,8 @@
         "tasks[].time_blocks": "time_blocks",
         "tasks[].tiny": "bool",
         "tasks[].title": "string",
+        "tasks[].waiting_on": "string",
+        "tasks[].waiting_since": "date",
         "tasks[].workspace_id": "nullable_string"
       }
     },
@@ -8130,6 +8145,8 @@
         "time_blocks": "time_blocks",
         "tiny": "bool",
         "title": "string",
+        "waiting_on": "string",
+        "waiting_since": "date",
         "workspace_id": "nullable_string"
       }
     },
@@ -9538,6 +9555,8 @@
         "time_blocks": "time_blocks?",
         "tiny": "bool?",
         "title": "string?",
+        "waiting_on": "string?",
+        "waiting_since": "date?",
         "workspace_id": "nullable_string?"
       },
       "response": {
@@ -9607,6 +9626,8 @@
         "time_blocks": "time_blocks",
         "tiny": "bool",
         "title": "string",
+        "waiting_on": "string",
+        "waiting_since": "date",
         "workspace_id": "nullable_string"
       }
     },
@@ -13155,6 +13176,8 @@
         "time_blocks": "time_blocks?",
         "tiny": "bool?",
         "title": "string?",
+        "waiting_on": "string?",
+        "waiting_since": "date?",
         "workspace_id": "nullable_string?"
       },
       "response": {
@@ -13224,6 +13247,8 @@
         "time_blocks": "time_blocks",
         "tiny": "bool",
         "title": "string",
+        "waiting_on": "string",
+        "waiting_since": "date",
         "workspace_id": "nullable_string"
       }
     },
