@@ -259,6 +259,7 @@ internal fun rowModel(row: ShellRowView): RowModel = RowModel(
     actions = row.actions.map { RowAction(it.id, it.label) },
     readOnly = row.contextual == true,
     detailed = row.detailed == true,
+    fullTitle = row.fullTitle == true,
     notes = row.notes,
 )
 

@@ -171,6 +171,14 @@ class ListModelTest {
     }
 
     @Test
+    fun showFullTaskTitlesLetsTheTitleWrap() {
+        val want = fixture("list-detailed.json").getJSONObject("expect").getJSONArray("fullTitle")
+        val rows = ListModel.items(view("list-detailed.json")).filterIsInstance<ListItem.Row>().map { rowModel(it.row) }
+        assertEquals((0 until want.length()).map { want.getString(it) }, rows.filter { it.fullTitle }.map { it.id })
+        assertEquals(false, ListModel.items(view("list-inbox.json")).filterIsInstance<ListItem.Row>().any { rowModel(it.row).fullTitle })
+    }
+
+    @Test
     fun theInboxOffersProcess() {
         val v = view("list-inbox.json")
         assertEquals("Process", v.primary?.label)

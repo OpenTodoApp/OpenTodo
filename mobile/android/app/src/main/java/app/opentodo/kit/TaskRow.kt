@@ -63,6 +63,8 @@ data class RowModel(
     val readOnly: Boolean = false,
     /** The list's rows are Detailed (native-row-details D2): every fact, over more lines. */
     val detailed: Boolean = false,
+    /** Show full task titles is on (full-task-titles): the title takes as many lines as it needs. */
+    val fullTitle: Boolean = false,
     /** The plain-text start of the task's notes, under the title in a Detailed row. */
     val notes: String? = null,
 )
@@ -152,7 +154,7 @@ fun TaskRow(
             BasicText(
                 row.title,
                 style = kit.text(Tokens.Type.PROSE, RowLook.titleRole(row)).copy(textDecoration = if (row.done && !row.wontDo) TextDecoration.LineThrough else null),
-                maxLines = 2,
+                maxLines = if (row.fullTitle) Int.MAX_VALUE else 2,
                 overflow = TextOverflow.Ellipsis,
             )
             if (row.detailed) row.notes?.let {
