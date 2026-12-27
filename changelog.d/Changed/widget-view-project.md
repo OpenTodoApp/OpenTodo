@@ -1,1 +1,0 @@
-- Android: a Project widget showing a saved view names each task's project under its title (#3586).

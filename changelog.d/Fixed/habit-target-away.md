@@ -1,1 +1,0 @@
-- **A week away no longer resets the streak of a habit with a weekly or monthly target.** A week or month that Away skipped, and whose target wasn't met, now neither breaks nor extends the streak.
