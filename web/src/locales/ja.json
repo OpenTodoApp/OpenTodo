@@ -8539,5 +8539,15 @@
   "Won't do": "やらない",
   "Close it without counting it as done": "完了として数えずに閉じる",
   "{n, plural, one {# task marked Won't do} other {# tasks marked Won't do}}": "{n, plural, other {#件のタスクを「やらない」にしました}}",
-  "Reopen task, marked Won't do": "タスクを再開（「やらない」に設定済み）"
+  "Reopen task, marked Won't do": "タスクを再開（「やらない」に設定済み）",
+  "Not in the app": "アプリ外の人",
+  "Not waiting on anyone": "誰も待っていません",
+  "Type a name to wait on someone outside the app.": "アプリを使っていない人を待つには名前を入力してください。",
+  "Waiting on": "待っている相手",
+  "Waiting on someone": "誰かを待つ",
+  "Waiting on {name}": "{name} を待っています",
+  "Waiting on {name} since today": "今日から {name} を待っています",
+  "Waiting on {name} · {time}": "{name} を待っています · {time}",
+  "{n, plural, one {Waiting on {name} for # day} other {Waiting on {name} for # days}}": "{n, plural, other {#日前から {name} を待っています}}",
+  "who it waits on": "待っている相手"
 }

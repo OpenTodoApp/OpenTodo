@@ -41,6 +41,15 @@ describe('a phone row', () => {
     expect(facts.length).toBeLessThanOrEqual(MAX_ROW_FACTS)
   })
 
+  it('says who it waits on outside the app and how long, after the deadline (people-outside-the-app D3)', () => {
+    const facts = factsOf(task({ due: { date: TODAY }, waiting_on: 'Marco', waiting_since: '2026-10-11', project_id: work.id }), undefined, full)
+    expect(facts.map((f) => f.id)).toEqual(['due', 'waiting', 'subtasks', 'project'])
+    expect(facts[1]).toMatchObject({ text: 'Marco · 3d', icon: 'user-round', label: 'Waiting on Marco for 3 days' })
+    expect(factsOf(task({ waiting_on: 'Marco', waiting_since: TODAY }), undefined, of)[0].text).toBe('Marco · today')
+    expect(factsOf(task({ waiting_on: 'Marco' }), undefined, { ...of, hidden: ['assignee'] })).toEqual([])
+    expect(factsOf(task({ waiting_on: 'Marco', completed_at: 1 }), undefined, of)).toEqual([])
+  })
+
   describe('in German', () => {
     afterEach(() => { applyCatalog('en', 'en', {}); setDateLocale(undefined) })
 

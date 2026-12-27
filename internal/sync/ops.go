@@ -181,6 +181,13 @@ var Schema = map[string]map[string]Field{
 		// list, checked against membership at receipt like the assignee. The task's
 		// people are the union; an older client that knows only assignee_id leaves it.
 		"co_assignees": {Kind: kIDList, Default: `[]`},
+		// Someone outside the app the task waits on (OpenSpec change
+		// people-outside-the-app, design D1): a name the user typed, "" for none.
+		// User-written text, so content (encrypted with the title); never a member,
+		// never contacted. waiting_since is the day it was set, for "waiting 3d";
+		// a date, not content. Both additive.
+		"waiting_on":    {Kind: kString, Default: `""`, Content: true},
+		"waiting_since": {Kind: kDate, Default: `null`},
 		// Section of the task's project or null (OpenSpec change board-view);
 		// additive. A reference to a deleted, foreign or unknown section is a
 		// display rule on clients ("No section"), never rejected on the sync path.

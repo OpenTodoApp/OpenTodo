@@ -8539,5 +8539,15 @@
   "Won't do": "No es farà",
   "Close it without counting it as done": "Tanca-la sense comptar-la com a feta",
   "{n, plural, one {# task marked Won't do} other {# tasks marked Won't do}}": "{n, plural, one {# tasca marcada com a No es farà} other {# tasques marcades com a No es farà}}",
-  "Reopen task, marked Won't do": "Reobre la tasca, marcada com a No es farà"
+  "Reopen task, marked Won't do": "Reobre la tasca, marcada com a No es farà",
+  "Not in the app": "Fora de l'app",
+  "Not waiting on anyone": "No espera ningú",
+  "Type a name to wait on someone outside the app.": "Escriu un nom per esperar algú que no fa servir l'app.",
+  "Waiting on": "Esperant",
+  "Waiting on someone": "Esperar algú",
+  "Waiting on {name}": "Esperant {name}",
+  "Waiting on {name} since today": "Esperant {name} des d'avui",
+  "Waiting on {name} · {time}": "Esperant {name} · {time}",
+  "{n, plural, one {Waiting on {name} for # day} other {Waiting on {name} for # days}}": "{n, plural, one {Esperant {name} des de fa # dia} other {Esperant {name} des de fa # dies}}",
+  "who it waits on": "qui espera"
 }

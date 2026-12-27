@@ -8539,5 +8539,15 @@
   "Won't do": "Ne pas faire",
   "Close it without counting it as done": "La fermer sans la compter comme faite",
   "{n, plural, one {# task marked Won't do} other {# tasks marked Won't do}}": "{n, plural, one {# tâche marquée « Ne pas faire »} other {# tâches marquées « Ne pas faire »}}",
-  "Reopen task, marked Won't do": "Rouvrir la tâche, marquée « Ne pas faire »"
+  "Reopen task, marked Won't do": "Rouvrir la tâche, marquée « Ne pas faire »",
+  "Not in the app": "Hors de l'app",
+  "Not waiting on anyone": "N'attend personne",
+  "Type a name to wait on someone outside the app.": "Saisissez un nom pour attendre quelqu'un hors de l'app.",
+  "Waiting on": "En attente de",
+  "Waiting on someone": "Attendre quelqu'un",
+  "Waiting on {name}": "En attente de {name}",
+  "Waiting on {name} since today": "En attente de {name} depuis aujourd'hui",
+  "Waiting on {name} · {time}": "Attend {name} · {time}",
+  "{n, plural, one {Waiting on {name} for # day} other {Waiting on {name} for # days}}": "{n, plural, one {En attente de {name} depuis # jour} other {En attente de {name} depuis # jours}}",
+  "who it waits on": "la personne attendue"
 }

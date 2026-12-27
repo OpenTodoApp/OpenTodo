@@ -8539,5 +8539,15 @@
   "“{title}” completed": "“{title}” завершено",
   "“{title}” is in a project shared differently; a task can only wait for tasks shared the same way": "“{title}” знаходиться в проєкті, до якого надано інший доступ; Завдання може чекати лише на завдання, до яких поділилися таким самим чином",
   "“{title}” reopened": "“{title}” знову відкрито",
-  "⤼ Skip": "⤼ Пропустити"
+  "⤼ Skip": "⤼ Пропустити",
+  "Not in the app": "Не в застосунку",
+  "Not waiting on anyone": "Нікого не чекає",
+  "Type a name to wait on someone outside the app.": "Введіть ім'я, щоб чекати на людину поза застосунком.",
+  "Waiting on": "Чекає на",
+  "Waiting on someone": "Чекати на когось",
+  "Waiting on {name}": "Чекає на {name}",
+  "Waiting on {name} since today": "Чекає на {name} від сьогодні",
+  "Waiting on {name} · {time}": "Чекає на {name} · {time}",
+  "{n, plural, one {Waiting on {name} for # day} other {Waiting on {name} for # days}}": "{n, plural, one {Чекає на {name} # день} few {Чекає на {name} # дні} many {Чекає на {name} # днів} other {Чекає на {name} # дня}}",
+  "who it waits on": "на кого чекає"
 }

@@ -8539,5 +8539,15 @@
   "Won't do": "不做了",
   "Close it without counting it as done": "关闭但不计为已完成",
   "{n, plural, one {# task marked Won't do} other {# tasks marked Won't do}}": "{n, plural, other {已将 # 项任务标为“不做了”}}",
-  "Reopen task, marked Won't do": "重新打开任务（已标为“不做了”）"
+  "Reopen task, marked Won't do": "重新打开任务（已标为“不做了”）",
+  "Not in the app": "不在应用中",
+  "Not waiting on anyone": "没有在等谁",
+  "Type a name to wait on someone outside the app.": "输入一个名字，等待不使用本应用的人。",
+  "Waiting on": "等待",
+  "Waiting on someone": "等待某人",
+  "Waiting on {name}": "等待 {name}",
+  "Waiting on {name} since today": "从今天起等待 {name}",
+  "Waiting on {name} · {time}": "等待 {name} · {time}",
+  "{n, plural, one {Waiting on {name} for # day} other {Waiting on {name} for # days}}": "{n, plural, other {已等待 {name} # 天}}",
+  "who it waits on": "等待的人"
 }

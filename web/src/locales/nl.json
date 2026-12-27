@@ -8539,5 +8539,15 @@
   "Won't do": "Niet doen",
   "Close it without counting it as done": "Sluiten zonder als gedaan te tellen",
   "{n, plural, one {# task marked Won't do} other {# tasks marked Won't do}}": "{n, plural, one {# taak gemarkeerd als Niet doen} other {# taken gemarkeerd als Niet doen}}",
-  "Reopen task, marked Won't do": "Taak heropenen, gemarkeerd als Niet doen"
+  "Reopen task, marked Won't do": "Taak heropenen, gemarkeerd als Niet doen",
+  "Not in the app": "Niet in de app",
+  "Not waiting on anyone": "Wacht op niemand",
+  "Type a name to wait on someone outside the app.": "Typ een naam om te wachten op iemand buiten de app.",
+  "Waiting on": "Wacht op",
+  "Waiting on someone": "Wachten op iemand",
+  "Waiting on {name}": "Wacht op {name}",
+  "Waiting on {name} since today": "Wacht sinds vandaag op {name}",
+  "Waiting on {name} · {time}": "Wacht op {name} · {time}",
+  "{n, plural, one {Waiting on {name} for # day} other {Waiting on {name} for # days}}": "{n, plural, one {Wacht al # dag op {name}} other {Wacht al # dagen op {name}}}",
+  "who it waits on": "op wie ze wacht"
 }

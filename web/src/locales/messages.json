@@ -12951,6 +12951,9 @@
   "Not imported": [
     "web/src/app/ImportScreen.tsx"
   ],
+  "Not in the app": [
+    "web/src/app/AssigneePicker.tsx"
+  ],
   "Not matching": [
     "web/src/app/DashboardView.tsx"
   ],
@@ -13024,6 +13027,9 @@
   ],
   "Not waiting on another task": [
     "web/src/app/filter/conditionText.ts"
+  ],
+  "Not waiting on anyone": [
+    "web/src/lib/undoActions.ts"
   ],
   "Not yet": [
     "web/src/app/DatabaseStoragePanel.tsx"
@@ -22896,6 +22902,9 @@
   "Type a date: fri, 3 days, {example}": [
     "web/src/app/datetime/DatePicker.tsx"
   ],
+  "Type a name to wait on someone outside the app.": [
+    "web/src/app/AssigneePicker.tsx"
+  ],
   "Type a name, a saved location or coordinates such as 45.4642, 9.19.": [
     "web/src/app/locations/LocationEditor.tsx"
   ],
@@ -23836,8 +23845,23 @@
   "Waiting in {group}": [
     "web/src/app/calendar/SectorGroups.tsx"
   ],
+  "Waiting on": [
+    "web/src/app/task-detail/AssigneeEditor.tsx"
+  ],
   "Waiting on another task": [
     "web/src/app/filter/conditionText.ts"
+  ],
+  "Waiting on someone": [
+    "web/src/app/task-detail/Facets.tsx"
+  ],
+  "Waiting on {name}": [
+    "web/src/lib/undoActions.ts"
+  ],
+  "Waiting on {name} since today": [
+    "web/src/lib/waiting.ts"
+  ],
+  "Waiting on {name} · {time}": [
+    "web/src/lib/waiting.ts"
   ],
   "Waiting tasks with a time today": [
     "web/src/app/task-list/WaitingSoon.tsx"
@@ -27129,7 +27153,8 @@
     "web/src/app/TokensSection.tsx",
     "web/src/app/filter/conditionText.ts",
     "web/src/app/routines/words.tsx",
-    "web/src/lib/review.ts"
+    "web/src/lib/review.ts",
+    "web/src/lib/waiting.ts"
   ],
   "today holds {planned} of work, more than your {length} day": [
     "web/src/app/Briefing.tsx"
@@ -27379,6 +27404,9 @@
   "when something this version does not know happens": [
     "web/src/lib/rules/summary.ts"
   ],
+  "who it waits on": [
+    "web/src/lib/activity.ts"
+  ],
   "with a note": [
     "web/src/app/habits/habitText.ts"
   ],
@@ -27583,7 +27611,8 @@
     "web/src/lib/rules/summary.ts"
   ],
   "{days}d": [
-    "web/src/lib/dates.ts"
+    "web/src/lib/dates.ts",
+    "web/src/lib/waiting.ts"
   ],
   "{days}d over": [
     "web/src/lib/dates.ts"
@@ -28575,6 +28604,9 @@
   ],
   "{n, plural, one {Values on # task are kept but hidden.} other {Values on # tasks are kept but hidden.}}": [
     "web/src/app/FieldsDialog.tsx"
+  ],
+  "{n, plural, one {Waiting on {name} for # day} other {Waiting on {name} for # days}}": [
+    "web/src/lib/waiting.ts"
   ],
   "{n, plural, one {Would add # comment} other {Would add # comments}}": [
     "web/src/lib/rules/preview.ts"

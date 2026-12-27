@@ -8539,5 +8539,15 @@
   "Won't do": "Görs inte",
   "Close it without counting it as done": "Stäng utan att räkna den som gjord",
   "{n, plural, one {# task marked Won't do} other {# tasks marked Won't do}}": "{n, plural, one {# uppgift markerad Görs inte} other {# uppgifter markerade Görs inte}}",
-  "Reopen task, marked Won't do": "Öppna uppgiften igen, markerad Görs inte"
+  "Reopen task, marked Won't do": "Öppna uppgiften igen, markerad Görs inte",
+  "Not in the app": "Inte i appen",
+  "Not waiting on anyone": "Väntar inte på någon",
+  "Type a name to wait on someone outside the app.": "Skriv ett namn för att vänta på någon utanför appen.",
+  "Waiting on": "Väntar på",
+  "Waiting on someone": "Vänta på någon",
+  "Waiting on {name}": "Väntar på {name}",
+  "Waiting on {name} since today": "Väntar på {name} sedan i dag",
+  "Waiting on {name} · {time}": "Väntar på {name} · {time}",
+  "{n, plural, one {Waiting on {name} for # day} other {Waiting on {name} for # days}}": "{n, plural, one {Väntar på {name} sedan # dag} other {Väntar på {name} sedan # dagar}}",
+  "who it waits on": "vem den väntar på"
 }

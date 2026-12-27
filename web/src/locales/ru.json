@@ -8539,5 +8539,15 @@
   "Won't do": "Не буду делать",
   "Close it without counting it as done": "Закрыть, не считая выполненной",
   "{n, plural, one {# task marked Won't do} other {# tasks marked Won't do}}": "{n, plural, one {# задача отмечена «Не буду делать»} few {# задачи отмечены «Не буду делать»} many {# задач отмечено «Не буду делать»} other {# задачи отмечено «Не буду делать»}}",
-  "Reopen task, marked Won't do": "Открыть задачу снова, отмечена «Не буду делать»"
+  "Reopen task, marked Won't do": "Открыть задачу снова, отмечена «Не буду делать»",
+  "Not in the app": "Не в приложении",
+  "Not waiting on anyone": "Никого не ждёт",
+  "Type a name to wait on someone outside the app.": "Введите имя, чтобы ждать человека вне приложения.",
+  "Waiting on": "Ждёт",
+  "Waiting on someone": "Ждать кого-то",
+  "Waiting on {name}": "Ждёт: {name}",
+  "Waiting on {name} since today": "Ждёт: {name} с сегодняшнего дня",
+  "Waiting on {name} · {time}": "Ждёт: {name} · {time}",
+  "{n, plural, one {Waiting on {name} for # day} other {Waiting on {name} for # days}}": "{n, plural, one {Ждёт: {name} # день} few {Ждёт: {name} # дня} many {Ждёт: {name} # дней} other {Ждёт: {name} # дня}}",
+  "who it waits on": "кого ждёт"
 }

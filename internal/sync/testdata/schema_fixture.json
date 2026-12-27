@@ -345,6 +345,8 @@
       "time_blocks",
       "tiny",
       "title",
+      "waiting_on",
+      "waiting_since",
       "workspace_id"
     ],
     "theme": [
@@ -604,7 +606,8 @@
       "notes_doc",
       "origin",
       "requester",
-      "title"
+      "title",
+      "waiting_on"
     ],
     "time_entry": [
       "note"

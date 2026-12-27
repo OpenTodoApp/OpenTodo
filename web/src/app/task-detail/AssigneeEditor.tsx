@@ -6,7 +6,7 @@ import { Suspense, useState, type RefObject } from 'react'
 import { lazy } from '../../lib/lazy'
 import { useMembershipMap } from '../../lib/localData'
 import { assigneeWithUndo, peopleWithUndo } from '../undoable'
-import { taskPeople } from '../../lib/people'
+import { taskPeople, waitingOn } from '../../lib/people'
 import { canRotate, memberSet } from '../../lib/rotation'
 import type { Task } from '../../lib/types'
 import { Button, Skeleton, Switch } from '../../ui'
@@ -40,11 +40,22 @@ export function AssigneeEditor({ task, userId, solo, readOnly, anchor, onClose, 
       </FacetEditor>
     )
   }
-  const clear = taskPeople(task).length ? () => act(peopleWithUndo(task.id, [])) : undefined
+  const clear = taskPeople(task).length || waitingOn(task) ? () => act(peopleWithUndo(task.id, [])) : undefined
   return (
     <FacetEditor anchor={anchor} icon="user-check" title={t('Assignee')} onClose={onClose} onClear={clear}>
       {solo && userId
-        ? <Switch label={t('Show in Assigned to me')} checked={task.assignee_id === userId} disabled={readOnly} onChange={(on) => act(assigneeWithUndo(task.id, on ? userId : null))} />
+        ? (
+          <>
+            <Switch label={t('Show in Assigned to me')} checked={task.assignee_id === userId} disabled={readOnly} onChange={(on) => act(assigneeWithUndo(task.id, on ? userId : null))} />
+            {/* Waiting on someone outside the app (people-outside-the-app D2): the only other person a personal task has. */}
+            {!readOnly && (
+              <div className="mt-2 border-t border-default pt-2" data-waiting-on>
+                <p className="px-1 pb-1 text-meta text-muted">{t('Waiting on')}</p>
+                <AssigneePicker taskId={task.id} userId={userId} onClose={onClose} outsideOnly />
+              </div>
+            )}
+          </>
+        )
         : <AssigneePicker taskId={task.id} userId={userId ?? ''} onClose={onClose} />}
       {offer && (
         <div className="mt-2 border-t border-default pt-2">
