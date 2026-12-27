@@ -38,6 +38,7 @@ import { todayView, type TodayInput } from '../app/surfaces/todayView'
 import { SECTION_PAGE } from '../app/surfaces/listParts'
 import { listView, notNative, type ListInput } from '../app/surfaces/listView'
 import { quickAddPreview } from '../app/surfaces/quickAddView'
+import { taskSheetView } from '../app/surfaces/taskSheetView'
 import { sidebarView, type SidebarInput } from '../app/surfaces/sidebarView'
 import { findTasks } from '../app/surfaces/findQuery'
 import { buildProjectTree } from './projects'
@@ -825,6 +826,23 @@ function findFixtures(): Record<string, unknown> {
   }
 }
 
+/** The `task-sheet` view (native-task-sheet D1): one task's quick sheet, editable and read-only. */
+function taskSheetFixtures(): Record<string, unknown> {
+  const home = { id: 'home', name: 'Home', color: 'blue', position: 0, archived: false, parent_id: null, created_at: 1, deleted_at: null } as unknown as Project
+  const dateTime = resolveDateTime({ date_format: 'iso', time_format: '24h', week_start: 'mon' })
+  const one = { id: 't-dentist', title: 'Call the dentist', project_id: 'home', parent_id: null, priority: 2, due: { date: '2026-10-23' }, labels: [], completed_at: null, deleted_at: null } as unknown as Task
+  const entry = (description: string, readOnly: boolean) => ({
+    description: `The task-sheet view (native-task-sheet D1): ${description}`,
+    view: 'task-sheet',
+    args: JSON.stringify({ id: one.id }),
+    data: JSON.stringify(taskSheetView(one, { today: TODAY, dateTime, project: home, readOnly })),
+  })
+  return {
+    'task-sheet.json': entry('a task due tomorrow in Home with priority 2: Tomorrow and P2 selected, Choose… and Move to project as web sheets.', false),
+    'task-sheet-read-only.json': entry('the same task in a project shared read-only: values, no picks, no actions.', true),
+  }
+}
+
 /** The `quick-add` view (native-quick-add D1): a line's preview as the native sheet draws it. */
 function quickAddFixtures(): Record<string, unknown> {
   const projects = [{ id: 'home', name: 'Home', color: '#2563eb' }, { id: 'work', name: 'Work' }]
@@ -1008,7 +1026,7 @@ afterEach(() => {
 describe('Android bridge fixtures', () => {
   it('are current (mobile/contract/fixtures)', async () => {
     const want: Record<string, string> = { 'app-lock.json': text(await appLockCalls()), 'actions.json': text(actions()), 'external-links.json': text(externalLinks()), 'app-links.json': text(appLinks()), 'system-bars.json': text(systemBars()), 'save-file.json': text(saveFileCalls()), 'haptics.json': text(haptics()), 'capabilities.json': text(capabilities()), 'pull.json': text(pull()), 'painted.json': text(painted()), 'push-bridge.json': text(pushBridge()), 'scroll-top.json': text(scrollTop()), 'root-back.json': text(rootBack()), 'quick-add-notification.json': text(quickAdd()), 'capture-queue.json': text(await captureQueue()) }
-    for (const [name, f] of Object.entries({ ...fixtures(), ...focusFixtures(), ...countsFixtures(), ...todayFixtures(), ...listFixtures(), ...quickAddFixtures(), ...sidebarFixtures(), ...findFixtures(), ...channelFixtures(), ...themeFixtures() })) want[name] = text(f)
+    for (const [name, f] of Object.entries({ ...fixtures(), ...focusFixtures(), ...countsFixtures(), ...todayFixtures(), ...listFixtures(), ...quickAddFixtures(), ...taskSheetFixtures(), ...sidebarFixtures(), ...findFixtures(), ...channelFixtures(), ...themeFixtures() })) want[name] = text(f)
     if (update) {
       mkdirSync(dir, { recursive: true })
       for (const [name, body] of Object.entries(want)) writeFileSync(path.join(dir, name), body)
@@ -1064,6 +1082,10 @@ describe('Android bridge fixtures', () => {
     for (const [name, f] of Object.entries(quickAddFixtures()) as [string, { data: string; line: string }][]) {
       expect(validate('ShellQuickAddPreview', JSON.parse(f.data)), name).toBeNull()
       expect(validate('ShellQuickAddLine', JSON.parse(f.line)), name).toBeNull()
+    }
+    for (const [name, f] of Object.entries(taskSheetFixtures()) as [string, { data: string; args: string }][]) {
+      expect(validate('ShellTaskSheet', JSON.parse(f.data)), name).toBeNull()
+      expect(validate('ShellTaskRef', JSON.parse(f.args)), name).toBeNull()
     }
     const ch = channelFixtures()
     const known = (code: unknown) => validate('ShellChannelErrorCode', code) === null

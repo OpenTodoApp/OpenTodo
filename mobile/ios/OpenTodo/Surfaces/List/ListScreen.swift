@@ -195,7 +195,8 @@ struct ListScreen: View {
     }
 
     /// A row on its group's card: swipe right completes, left schedules, a hold shows its menu (and
-    /// a move after the hold drags it in a reorderable section), a tap opens the task.
+    /// a move after the hold drags it in a reorderable section), a tap opens the task's quick
+    /// sheet on a phone (native-task-sheet), else its page.
     @ViewBuilder
     private func row(_ item: ListItem) -> some View {
         if case .row(let r, let section, _, let first, let last, let open) = item {
@@ -208,7 +209,7 @@ struct ListScreen: View {
                     let id = ask == .complete ? "complete" : "reopen"
                     if let a = r.actions.first(where: { $0.id == id }) ?? complete { surface.act(a, section: section) }
                 },
-                onOpen: { surface.open(r.route) },
+                onOpen: { surface.openRow(r) },
                 onAction: { id in if let a = r.actions.first(where: { $0.id == id }) { surface.act(a, section: section) } },
                 trailing: open.map { o in
                     AnyView(FoldButton(open: o, label: r.fold.map { o ? $0.collapse : $0.expand } ?? "") { surface.foldRow(r) })
@@ -232,7 +233,8 @@ struct ListScreen: View {
             }
             .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                 if let schedule {
-                    Button { surface.act(schedule, section: section) } label: { Label(schedule.label, systemImage: "calendar") }
+                    // The quick sheet on a phone (native-task-sheet D3), else the web date picker.
+                    Button { if !surface.quickSheet(r) { surface.act(schedule, section: section) } } label: { Label(schedule.label, systemImage: "calendar") }
                         .tint(kit.color("accent"))
                 }
             }

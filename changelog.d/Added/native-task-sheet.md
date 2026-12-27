@@ -1,0 +1,1 @@
+- **A quick sheet for a task on iPhone.** With Native screens on, tapping a task (or swiping it left) opens a sheet over the list at once: rename it, set Today, Tomorrow, Next week or No date in one tap, change its project or priority, or open its details ([#3746](https://github.com/OpenTodoApp/OpenTodo/issues/3746)).
