@@ -338,6 +338,76 @@ func TestSettingsEnvOverride(t *testing.T) {
 	}
 }
 
+// Each switch and the scopes can come from the environment: the variable wins
+// over the stored value either way, locks the field, is never stored, and the
+// stored value applies again without it (sso-environment).
+func TestEnvLocksEverySwitch(t *testing.T) {
+	ctx := context.Background()
+	fields := []struct {
+		name string
+		get  func(oidc.Config) bool
+		upd  func(*bool) oidc.Update
+	}{
+		{"allowProvision", func(c oidc.Config) bool { return c.AllowProvision }, func(b *bool) oidc.Update { return oidc.Update{AllowProvision: b} }},
+		{"ssoOnly", func(c oidc.Config) bool { return c.SSOOnly }, func(b *bool) oidc.Update { return oidc.Update{SSOOnly: b} }},
+		{"providerLogout", func(c oidc.Config) bool { return c.ProviderLogout }, func(b *bool) oidc.Update { return oidc.Update{ProviderLogout: b} }},
+		{"syncPictures", func(c oidc.Config) bool { return c.SyncPictures }, func(b *bool) oidc.Update { return oidc.Update{SyncPictures: b} }},
+		{"trustMissingEmailVerified", func(c oidc.Config) bool { return c.TrustMissingEmailVerified }, func(b *bool) oidc.Update { return oidc.Update{TrustMissingEmailVerified: b} }},
+	}
+	for _, stored := range []bool{false, true} {
+		dir := t.TempDir()
+		db, err := storetest.OpenDir(dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { db.Close() })
+		store := settings.New(db)
+		open := oidc.New(store, dir, oidc.Options{})
+		for _, f := range fields {
+			if _, err := open.Save(ctx, f.upd(new(stored))); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if _, err := open.Save(ctx, oidc.Update{Scopes: new("openid stored")}); err != nil {
+			t.Fatal(err)
+		}
+		env := !stored
+		locked := oidc.New(store, dir, oidc.Options{Env: oidc.Env{Scopes: "openid env", AllowProvision: &env, SSOOnly: &env,
+			ProviderLogout: &env, SyncPictures: &env, TrustMissingEmailVerified: &env}})
+		c, err := locked.Config(ctx)
+		if err != nil || c.Scopes != "openid env" || c.ManagedBy["scopes"] != "env" {
+			t.Fatalf("locked config = %+v %v", c, err)
+		}
+		var cfgErr *oidc.ErrInvalidConfig
+		if _, err := locked.Save(ctx, oidc.Update{Scopes: new("openid other")}); !errors.As(err, &cfgErr) {
+			t.Fatalf("changing env scopes: %v", err)
+		}
+		for _, f := range fields {
+			if f.get(c) != env || c.ManagedBy[f.name] != "env" {
+				t.Fatalf("%s = %v managed by %q, want %v by env", f.name, f.get(c), c.ManagedBy[f.name], env)
+			}
+			if _, err := locked.Save(ctx, f.upd(new(stored))); !errors.As(err, &cfgErr) || !strings.Contains(err.Error(), f.name) {
+				t.Fatalf("changing env %s: %v", f.name, err)
+			}
+			if changes, err := locked.Save(ctx, f.upd(new(env))); err != nil || len(changes) != 0 {
+				t.Fatalf("same %s: %+v %v", f.name, changes, err)
+			}
+		}
+		if _, err := locked.Save(ctx, oidc.Update{DisplayName: new("Office")}); err != nil {
+			t.Fatal(err)
+		}
+		c, err = open.Config(ctx)
+		if err != nil || c.Scopes != "openid stored" {
+			t.Fatalf("without the variables = %+v %v", c, err)
+		}
+		for _, f := range fields {
+			if f.get(c) != stored || c.ManagedBy[f.name] != "settings" {
+				t.Fatalf("%s without its variable = %v managed by %q", f.name, f.get(c), c.ManagedBy[f.name])
+			}
+		}
+	}
+}
+
 func TestExchangeChecksPKCEAndClientAuth(t *testing.T) {
 	p := oidctest.New(t)
 	ctx := context.Background()

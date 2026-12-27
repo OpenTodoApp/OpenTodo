@@ -49,7 +49,13 @@ type Env struct {
 	ClientID     string
 	ClientSecret string
 	DisplayName  string
-	SSOOnly      *bool
+	Scopes       string
+
+	AllowProvision            *bool
+	SSOOnly                   *bool
+	ProviderLogout            *bool
+	SyncPictures              *bool
+	TrustMissingEmailVerified *bool
 }
 
 // Config is the effective provider configuration.
@@ -190,34 +196,31 @@ func (s *Service) Config(ctx context.Context) (Config, error) {
 	str(KeyIssuer, "issuer", s.env.Issuer, &c.Issuer)
 	str(KeyClientID, "clientId", s.env.ClientID, &c.ClientID)
 	str(KeyDisplayName, "displayName", s.env.DisplayName, &c.DisplayName)
-	str(KeyScopes, "scopes", "", &c.Scopes)
+	str(KeyScopes, "scopes", s.env.Scopes, &c.Scopes)
 	if err != nil {
 		return c, err
 	}
 	if strings.TrimSpace(c.Scopes) == "" {
 		c.Scopes = DefaultScopes
 	}
-	if c.AllowProvision, err = s.getBool(ctx, KeyAllowProvision); err != nil {
-		return c, err
-	}
-	if c.ProviderLogout, err = s.getBool(ctx, KeyProviderLogout); err != nil {
-		return c, err
-	}
-	if c.SyncPictures, err = s.getBool(ctx, KeySyncPictures); err != nil {
-		return c, err
-	}
-	if c.TrustMissingEmailVerified, err = s.getBool(ctx, KeyTrustMissingEmailVerified); err != nil {
-		return c, err
-	}
-	c.ManagedBy["allowProvision"], c.ManagedBy["providerLogout"], c.ManagedBy["syncPictures"] = "settings", "settings", "settings"
-	c.ManagedBy["trustMissingEmailVerified"] = "settings"
-	if s.env.SSOOnly != nil {
-		c.SSOOnly, c.ManagedBy["ssoOnly"] = *s.env.SSOOnly, "env"
-	} else {
-		if c.SSOOnly, err = s.getBool(ctx, KeySSOOnly); err != nil {
-			return c, err
+	flag := func(key, name string, env, dst *bool) {
+		if err != nil {
+			return
 		}
-		c.ManagedBy["ssoOnly"] = "settings"
+		if env != nil {
+			*dst, c.ManagedBy[name] = *env, "env"
+			return
+		}
+		*dst, err = s.getBool(ctx, key)
+		c.ManagedBy[name] = "settings"
+	}
+	flag(KeyAllowProvision, "allowProvision", s.env.AllowProvision, &c.AllowProvision)
+	flag(KeySSOOnly, "ssoOnly", s.env.SSOOnly, &c.SSOOnly)
+	flag(KeyProviderLogout, "providerLogout", s.env.ProviderLogout, &c.ProviderLogout)
+	flag(KeySyncPictures, "syncPictures", s.env.SyncPictures, &c.SyncPictures)
+	flag(KeyTrustMissingEmailVerified, "trustMissingEmailVerified", s.env.TrustMissingEmailVerified, &c.TrustMissingEmailVerified)
+	if err != nil {
+		return c, err
 	}
 	if s.env.ClientSecret != "" {
 		c.ClientSecret, c.ManagedBy["clientSecret"] = s.env.ClientSecret, "env"
@@ -286,21 +289,28 @@ func (s *Service) Save(ctx context.Context, u Update) ([]Change, error) {
 	if err != nil {
 		return nil, err
 	}
+	lockedErr := func(name string) error {
+		return &ErrInvalidConfig{Msg: name + " is set by an OPENTODO_OIDC_* environment variable and cannot be changed here"}
+	}
 	locked := func(name string, v *string, envVal string) error {
 		if v != nil && envVal != "" && strings.TrimSpace(*v) != envVal {
-			return &ErrInvalidConfig{Msg: name + " is set by an OPENTODO_OIDC_* environment variable and cannot be changed here"}
+			return lockedErr(name)
+		}
+		return nil
+	}
+	lockedFlag := func(name string, v, envVal *bool) error {
+		if v != nil && envVal != nil && *v != *envVal {
+			return lockedErr(name)
 		}
 		return nil
 	}
 	if err := errors.Join(locked("issuer", u.Issuer, s.env.Issuer), locked("clientId", u.ClientID, s.env.ClientID),
-		locked("displayName", u.DisplayName, s.env.DisplayName)); err != nil {
+		locked("clientSecret", u.ClientSecret, s.env.ClientSecret),
+		locked("displayName", u.DisplayName, s.env.DisplayName), locked("scopes", u.Scopes, s.env.Scopes),
+		lockedFlag("allowProvision", u.AllowProvision, s.env.AllowProvision), lockedFlag("ssoOnly", u.SSOOnly, s.env.SSOOnly),
+		lockedFlag("providerLogout", u.ProviderLogout, s.env.ProviderLogout), lockedFlag("syncPictures", u.SyncPictures, s.env.SyncPictures),
+		lockedFlag("trustMissingEmailVerified", u.TrustMissingEmailVerified, s.env.TrustMissingEmailVerified)); err != nil {
 		return nil, err
-	}
-	if u.ClientSecret != nil && s.env.ClientSecret != "" && *u.ClientSecret != s.env.ClientSecret {
-		return nil, &ErrInvalidConfig{Msg: "clientSecret is set by OPENTODO_OIDC_CLIENT_SECRET and cannot be changed here"}
-	}
-	if u.SSOOnly != nil && s.env.SSOOnly != nil && *u.SSOOnly != *s.env.SSOOnly {
-		return nil, &ErrInvalidConfig{Msg: "ssoOnly is set by OPENTODO_OIDC_SSO_ONLY and cannot be changed here"}
 	}
 	next := cur
 	trim := func(p *string, dst *string, max int) error {
@@ -370,12 +380,12 @@ func (s *Service) Save(ctx context.Context, u Update) ([]Change, error) {
 		setStr(KeyIssuer, s.env.Issuer, cur.Issuer, next.Issuer),
 		setStr(KeyClientID, s.env.ClientID, cur.ClientID, next.ClientID),
 		setStr(KeyDisplayName, s.env.DisplayName, cur.DisplayName, next.DisplayName),
-		setStr(KeyScopes, "", curScopes, next.Scopes),
-		setBool(KeyAllowProvision, false, cur.AllowProvision, next.AllowProvision),
+		setStr(KeyScopes, s.env.Scopes, curScopes, next.Scopes),
+		setBool(KeyAllowProvision, s.env.AllowProvision != nil, cur.AllowProvision, next.AllowProvision),
 		setBool(KeySSOOnly, s.env.SSOOnly != nil, cur.SSOOnly, next.SSOOnly),
-		setBool(KeyProviderLogout, false, cur.ProviderLogout, next.ProviderLogout),
-		setBool(KeySyncPictures, false, cur.SyncPictures, next.SyncPictures),
-		setBool(KeyTrustMissingEmailVerified, false, cur.TrustMissingEmailVerified, next.TrustMissingEmailVerified),
+		setBool(KeyProviderLogout, s.env.ProviderLogout != nil, cur.ProviderLogout, next.ProviderLogout),
+		setBool(KeySyncPictures, s.env.SyncPictures != nil, cur.SyncPictures, next.SyncPictures),
+		setBool(KeyTrustMissingEmailVerified, s.env.TrustMissingEmailVerified != nil, cur.TrustMissingEmailVerified, next.TrustMissingEmailVerified),
 	); err != nil {
 		return nil, err
 	}

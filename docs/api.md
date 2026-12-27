@@ -545,7 +545,8 @@ The callback answers `400 oidc_state_invalid` (missing, forged, expired or alrea
   "allowProvision": false, "ssoOnly": false, "providerLogout": false, "syncPictures": false, "trustMissingEmailVerified": false,
   "redirectUri": "https://todo.example.com/api/v1/auth/oidc/callback", "baseUrlConfigured": true,
   "managedBy": { "issuer": "settings", "clientId": "settings", "clientSecret": "env", "displayName": "settings",
-                 "scopes": "settings", "allowProvision": "settings", "ssoOnly": "settings", "providerLogout": "settings" }
+                 "scopes": "settings", "allowProvision": "settings", "ssoOnly": "settings", "providerLogout": "settings",
+                 "syncPictures": "settings", "trustMissingEmailVerified": "settings" }
 }
 ```
 
