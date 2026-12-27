@@ -129,6 +129,7 @@ The same guides are published, with screenshots and search, at [open-todo.app/do
 
 | Guide | What it covers |
 | --- | --- |
+| [Your first install](self-hosting/first-install.md) | Never run a server? Where OpenTodo can run (PikaPods, a laptop, a NAS, a Pi), how your phone reaches it, https at home with Tailscale |
 | [Self-hosting handbook](self-hosting/README.md) | Install, first run, TLS, backups with a restore drill, upgrades, monitoring, hardening and sizing, in order |
 | [Configuration reference](self-hosting/configuration.md) | Every `OPENTODO_*` variable with its default and example |
 | [Running with Docker](self-hosting/docker.md) | Compose, `docker run`, reverse proxies, push, bind mounts, recovery commands |

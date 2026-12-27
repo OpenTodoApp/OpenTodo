@@ -1,0 +1,1 @@
+- **A first-install guide.** [Your first install](docs/self-hosting/first-install.md) explains, for people who have never run a server, where OpenTodo can run, how a phone reaches it and https at home with Tailscale; the Synology page adds Tailscale (by Dylan Duan).
