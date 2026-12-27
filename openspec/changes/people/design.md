@@ -38,7 +38,7 @@ Adding in a group creates a task in the Inbox with that link. A task's menu link
 
 ### D4. Privacy
 
-People are other people's data. `private` keeps a person out of anything but the user's own devices when later steps add the assistant and MCP. Until then a `read` or `agent` token, which AI tools hold, reaches no person at all, over REST or in an export, as with what the assistant remembers. A token limited to workspaces never reaches people, as with places and goals. A saved person's name enters a shared project only when the user picks them on one of its tasks, exactly as a typed name does now.
+People are other people's data. `private` keeps a person out of every AI app's answers (D8). Over REST a `read` or `agent` token, which AI tools hold, reaches no person at all, over REST or in an export, as with what the assistant remembers. A token limited to workspaces never reaches people, as with places and goals. A saved person's name enters a shared project only when the user picks them on one of its tasks, exactly as a typed name does now.
 
 ### D5. vCard on the device
 
@@ -46,7 +46,7 @@ The file is read in the browser, so import works for encrypted accounts and the 
 
 ### D6. The page: alternatives
 
-`Proposals/people` in the workbench (`web/src/proposals/people.stories.tsx`):
+Drawn in the workbench as `Proposals/people` (deleted once built):
 
 - **A · One column**: what is open first, then about, to remember and together.
 - **B · Details beside**: the same, with About and To remember in a panel beside it, as an open note has; on a phone, Open and Details switch.
@@ -59,6 +59,12 @@ Choice: **B**, by the maintainer on 2026-12-27. A buries who the person is under
 The maintainer also asked, on 2026-12-28, for the space to be as rich as the standalone People, with a character of its own, while the rest of OpenTodo stays calm. So a person's page opens with their face over a band in their own colour, and All people starts with the faces of those pinned. Orbit, places, the diary and custom fields come as changes of their own.
 
 Patterns used: Combobox for choosing a person, Settings rows for the switch, group headers for the three groups.
+
+### D8. API, terminal and AI apps come with each step
+
+The maintainer asked for every step to bring its API, `ot` and MCP. REST and `ot people` are the user's own access and need a full token. AI apps are somebody else's software, so they get tools behind a switch of their own, off by default: `user_agent_access.allow_people`, beside `allow_writes`, server state that no assistant can change. It is not a new token scope: a scope is chosen once per token, while this can be taken back at once for every app. The in-app assistant and agent accounts stay out until a change of their own asks for them.
+
+`internal/persons` is the Go twin of `web/src/lib/persons.ts`; both read `persons.vectors.json`.
 
 ## Data model
 

@@ -547,6 +547,87 @@
           "(type)": "ref:objective"
         }
       },
+      "people add": {
+        "args": {
+          "name": "required"
+        },
+        "flags": {
+          "about": "string",
+          "email": "string_list",
+          "nickname": "string",
+          "phone": "string_list",
+          "pin": "bool",
+          "remember": "string",
+          "unpin": "bool"
+        },
+        "output": {
+          "(type)": "ref:person"
+        }
+      },
+      "people delete": {
+        "args": {
+          "ref": "required"
+        },
+        "flags": {
+          "yes": "bool"
+        },
+        "output": {
+          "(type)": "ref:person"
+        }
+      },
+      "people edit": {
+        "args": {
+          "ref": "required"
+        },
+        "flags": {
+          "about": "string",
+          "email": "string_list",
+          "name": "string",
+          "nickname": "string",
+          "phone": "string_list",
+          "pin": "bool",
+          "remember": "string",
+          "unpin": "bool"
+        },
+        "output": {
+          "(type)": "ref:person"
+        }
+      },
+      "people link": {
+        "args": {
+          "ref": "required",
+          "task": "required"
+        },
+        "flags": {
+          "talk": "bool",
+          "waiting": "bool"
+        },
+        "output": {
+          "(type)": "ref:person_tasks"
+        }
+      },
+      "people list": {
+        "output": {
+          "(type)": "array"
+        }
+      },
+      "people show": {
+        "args": {
+          "ref": "required"
+        },
+        "output": {
+          "(type)": "ref:person_detail"
+        }
+      },
+      "people unlink": {
+        "args": {
+          "ref": "required",
+          "task": "required"
+        },
+        "output": {
+          "(type)": "ref:person_tasks"
+        }
+      },
       "project add": {
         "args": {
           "name": "required"
@@ -1455,6 +1536,41 @@
         "occurrences[].tz": "string",
         "rule": "string",
         "series_id": "string"
+      },
+      "person": {
+        "(type)": "object",
+        "about": "string",
+        "created_at": "number",
+        "deleted_at": "number|null",
+        "id": "string",
+        "name": "string",
+        "nickname": "string",
+        "pinned": "boolean",
+        "position": "number",
+        "private": "boolean",
+        "remember": "string",
+        "ways": "array|string",
+        "ways[].kind": "string",
+        "ways[].label": "string",
+        "ways[].value": "string"
+      },
+      "person_detail": {
+        "(type)": "object",
+        "open_tasks": "object",
+        "open_tasks.about": "array",
+        "open_tasks.talk": "array",
+        "open_tasks.waiting": "array",
+        "person": "object"
+      },
+      "person_tasks": {
+        "(type)": "object",
+        "open_tasks": "object",
+        "open_tasks.about": "array",
+        "open_tasks.talk": "array",
+        "open_tasks.waiting": "array",
+        "server_time": "string",
+        "timezone": "string",
+        "today": "string"
       },
       "project": {
         "(type)": "object",
@@ -4749,6 +4865,12 @@
     "DELETE /api/v1/people/{id}": {
       "policy": "signed-in"
     },
+    "DELETE /api/v1/people/{id}/tasks/{task}": {
+      "policy": "signed-in.full-tokens",
+      "statuses": [
+        "200"
+      ]
+    },
     "DELETE /api/v1/projects/{id}": {
       "policy": "signed-in"
     },
@@ -6348,6 +6470,7 @@
     "GET /api/v1/me/agent-access": {
       "policy": "signed-in.full-tokens",
       "response": {
+        "allow_people": "boolean",
         "allow_writes": "boolean",
         "mcp_enabled": "boolean",
         "owner_allows_writes": "boolean"
@@ -7081,6 +7204,12 @@
         "remember": "string",
         "ways": "person_ways"
       }
+    },
+    "GET /api/v1/people/{id}/tasks": {
+      "policy": "signed-in.full-tokens",
+      "statuses": [
+        "200"
+      ]
     },
     "GET /api/v1/places": {
       "policy": "signed-in",
@@ -14119,6 +14248,7 @@
     "PUT /api/v1/me/agent-access": {
       "policy": "signed-in.full-tokens",
       "response": {
+        "allow_people": "boolean",
         "allow_writes": "boolean",
         "mcp_enabled": "boolean",
         "owner_allows_writes": "boolean"
@@ -14226,6 +14356,15 @@
         "clients[].name": "string",
         "clients[].state": "object",
         "clients[].user_id": "string"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
+    "PUT /api/v1/people/{id}/tasks/{task}": {
+      "policy": "signed-in.full-tokens",
+      "request": {
+        "group": "string"
       },
       "statuses": [
         "200"

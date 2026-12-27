@@ -76,6 +76,10 @@ export async function updatePerson(person: Person, input: PersonInput): Promise<
 export const pinPerson = (person: Person, pinned: boolean): Promise<UndoableResult> =>
   apply([{ entity: 'person', entityId: person.id, patch: { pinned } }], pinned ? t('{name} pinned', { name: person.name }) : t('{name} unpinned', { name: person.name }))
 
+/** Keeps the person out of every AI app's answers, even while the user lets them see people (D8). */
+export const hidePersonFromAi = (person: Person, hidden: boolean): Promise<UndoableResult> =>
+  apply([{ entity: 'person', entityId: person.id, patch: { private: hidden } }], hidden ? t('{name} hidden from AI apps', { name: person.name }) : t('AI apps can see {name}', { name: person.name }))
+
 /** Deletes the person; their tasks stay, a waiting one with the name it was given. */
 export const deletePerson = (person: Person): Promise<UndoableResult> =>
   apply([{ entity: 'person', entityId: person.id, patch: { deleted_at: Date.now() } }], t('{name} deleted', { name: person.name }))

@@ -129,6 +129,8 @@ export function offersQuickAdd(r: Route): boolean {
   if (r.view === 'notes') return !r.id && !r.day && !r.resurface && !r.journal
   // On the Habits list the button starts a habit (phone-steady-places D1); a habit's page has none.
   if (r.view === 'habits') return !r.id && !r.partner
+  // On All people it adds a person (people D6); a person's page has its own per group.
+  if (r.view === 'people') return !r.id
   return VIEW_QUICK_ADD[r.view]
 }
 

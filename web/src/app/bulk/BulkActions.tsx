@@ -24,9 +24,10 @@ import { useLoaded } from '../../lib/useLoaded'
 import { act } from '../actionError'
 import { prepareCompletionSound } from '../completionSound'
 import type { Persons } from '../../lib/persons'
+import { PersonFace } from '../people/PersonFace'
 import { usePersons } from '../people/usePeopleModel'
 import type { Label, Membership, Person, Priority, Project, Section, Task } from '../../lib/types'
-import { Avatar, Button, DESKTOP_HEADER_QUERY, useFinePointer, useMediaQuery, ActionMenu, type ActionGroup, type ActionItem, type ConfirmSpec, Kbd } from '../../ui'
+import { Button, DESKTOP_HEADER_QUERY, useFinePointer, useMediaQuery, ActionMenu, type ActionGroup, type ActionItem, type ConfirmSpec, Kbd } from '../../ui'
 import { Tooltip } from '../../ui'
 import { DateForTasksDialog } from './DateForTasksDialog'
 import { openRowSchedule } from '../task-list/RowSwipe'
@@ -431,7 +432,7 @@ function personItem(task: Task, persons: Persons | undefined): ActionItem[] {
   return [{ kind: 'picker', id: 'person', label: t('Person'), icon: 'users', picker: {
     title: t('Person'), placeholder: t('Find people'), source: persons.people, selected: [...linked.keys()], rankContext: 'person',
     getKey: (p: Person) => p.id, getLabel: (p: Person) => p.name, getSecondary: (p: Person) => p.nickname || undefined,
-    renderLeading: (p: Person) => <Avatar id={p.id} name={p.name} size="sm" />,
+    renderLeading: (p: Person) => <PersonFace person={p} size="sm" />,
     onPick: (p: Person) => { act(personRoleWithUndo(task.id, p, linked.has(p.id) ? null : 'about')) },
   } }]
 }

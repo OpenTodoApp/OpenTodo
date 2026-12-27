@@ -8590,7 +8590,6 @@
   "This person is not in People.": "Bu kişi Kişiler’de yok.",
   "To remember": "Hatırlanacaklar",
   "To talk about": "Konuşulacaklar",
-  "Waiting on {n}": "Beklenen: {n}",
   "Ways to reach them": "Ulaşma yolları",
   "vCard file": "vCard dosyası",
   "{name} added": "{name} eklendi",
@@ -8599,5 +8598,10 @@
   "{name} unpinned": "{name} sabitlemesi kaldırıldı",
   "{name} updated": "{name} güncellendi",
   "{n, plural, =0 {Add people} one {Add # person} other {Add # people}}": "{n, plural, =0 {Kişi ekle} one {# kişi ekle} other {# kişi ekle}}",
-  "{n, plural, one {# person added} other {# people added}}": "{n, plural, one {# kişi eklendi} other {# kişi eklendi}}"
+  "{n, plural, one {# person added} other {# people added}}": "{n, plural, one {# kişi eklendi} other {# kişi eklendi}}",
+  "Let AI apps see my people": "Yapay zekâ uygulamaları kişilerimi görebilsin",
+  "Hide from AI apps": "Yapay zekâ uygulamalarından gizle",
+  "Show to AI apps": "Yapay zekâ uygulamalarına göster",
+  "{name} hidden from AI apps": "{name} yapay zekâ uygulamalarından gizlendi",
+  "AI apps can see {name}": "Yapay zekâ uygulamaları {name} kişisini görebilir"
 }

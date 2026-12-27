@@ -1,7 +1,8 @@
-import { useMemo } from 'react'
+import { useContext, useMemo } from 'react'
 import { useTask, useMembershipMap, useOutsideNames } from '../lib/localData'
 import { assigneeWithUndo, togglePersonWithUndo, waitingOnPersonWithUndo, waitingOnWithUndo } from './undoable'
 import { usePersons } from './people/usePeopleModel'
+import { WaitingOnThem } from '../lib/waitingOnThem'
 import { personKey } from '../lib/persons'
 import { taskPeople, waitingOn } from '../lib/people'
 import { assigneeOptions, memberName } from '../lib/sharing'
@@ -11,7 +12,7 @@ import { Combobox, ComboboxPanel } from '../ui'
 import { Icon } from '../ui'
 import { t, useLanguageVersion } from '../lib/i18n'
 import { logicalToday } from '../lib/dates'
-import { waitingLabel, waitingWords } from '../lib/waiting'
+import { waitingFor, waitingLabel, waitingWords } from '../lib/waiting'
 import type { Person as SavedPerson, Task } from '../lib/types'
 
 
@@ -45,14 +46,15 @@ export function AssigneeChip({ id, name, me, turns = false, others = [] }: { id:
  */
 export function WaitingChip({ task }: { task: Pick<Task, 'waiting_on' | 'waiting_since' | '_e2ee'> }) {
   const today = logicalToday()
+  const them = useContext(WaitingOnThem)
   const words = waitingWords(task, today)
   if (!words) return null
   const label = waitingLabel(task, today) ?? words
   return (
     <Tooltip label={label}>
       <span className="inline-flex min-w-0 items-center gap-1 text-muted" data-waiting-on="">
-        <Icon name="user-round" size="xs" className="shrink-0 text-faint" />
-        <span data-waiting-words="" aria-hidden="true" className="max-w-32 truncate">{words}</span>
+        <Icon name={them ? 'hourglass' : 'user-round'} size="xs" className="shrink-0 text-faint" />
+        <span data-waiting-words="" aria-hidden="true" className="max-w-32 truncate">{them ? waitingFor(task, today) : words}</span>
         <span className="sr-only">{label}</span>
       </span>
     </Tooltip>

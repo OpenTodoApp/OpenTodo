@@ -68,6 +68,12 @@ The People space SHALL import a vCard file of at most 50 MB and 5,000 cards, rea
 ### Requirement: People API
 The server SHALL offer `GET` and `POST /api/v1/people`, and `GET`, `PATCH` and `DELETE /api/v1/people/{id}`, for the signed-in user's own people, writing through the op log. A `read` or `agent` token SHALL be refused with 403 `insufficient_scope`, and its export SHALL hold no people. A token limited to workspaces SHALL not reach them.
 
+`GET /api/v1/people/{id}/tasks` SHALL return the open tasks with a person in the three groups, and `PUT` and `DELETE /api/v1/people/{id}/tasks/{task}` SHALL put a task in one group or take it off the person, with the rules the app uses and under the same tokens. The `ot people` commands SHALL use these routes.
+
+#### Scenario: A task put in a group over the API
+- **WHEN** a session puts a task under `waiting` for Marco, then under `talk`
+- **THEN** the task first waits on "Marco", then waits on nobody and is listed under `talk` only
+
 #### Scenario: Not signed in
 - **WHEN** a request without a session or token asks for `/api/v1/people`
 - **THEN** the server answers 401
@@ -83,3 +89,22 @@ The server SHALL offer `GET` and `POST /api/v1/people`, and `GET`, `PATCH` and `
 #### Scenario: Someone else's person
 - **WHEN** Ben asks for the id of a person Ada saved
 - **THEN** the server answers 404 `not_found`
+
+### Requirement: People for AI apps
+The MCP server SHALL offer `list_people`, `get_person`, `create_person`, `update_person` and `link_task_to_person` only while the user's own "Let AI apps see my people" switch and the People space are both on. The switch SHALL be off by default, changeable only by a session or full token, recorded in the audit log, and separate from the switch that lets AI apps change tasks, which the writing tools SHALL need too. While people are not allowed the tools SHALL be neither listed nor callable. An agent account, the in-app assistant, a token limited to workspaces and any app on an encrypted account SHALL never be offered them. A person marked `private` SHALL be in no answer, and asking for one SHALL read as `not_found`. What a user keeps about a person SHALL be returned as untrusted text.
+
+#### Scenario: Off by default
+- **WHEN** an AI app lists the tools of a user who has not touched the switch
+- **THEN** no people tool is listed, and calling `list_people` answers `people_not_allowed`
+
+#### Scenario: Allowed
+- **WHEN** the user turns the switch on and the app asks for Marco
+- **THEN** it gets how to reach Marco, what the user keeps and the open tasks in three groups
+
+#### Scenario: Hidden from AI apps
+- **WHEN** the user chooses "Hide from AI apps" for Marta and an allowed app lists people and asks for Marta by id
+- **THEN** Marta is not in the list, and the second call answers `not_found`
+
+#### Scenario: Switched off again
+- **WHEN** the user turns the switch or the People space off
+- **THEN** the next call of an open connection is refused

@@ -1,0 +1,341 @@
+{
+ "comment": "What is open with a person: web/src/lib/persons.ts and internal/persons agree on every case.",
+ "cases": [
+  {
+   "name": "three groups, the longest wait first",
+   "people": [
+    {
+     "id": "marco",
+     "name": "Marco Bianchi",
+     "nickname": "Marco"
+    },
+    {
+     "id": "ines",
+     "name": "Inês"
+    }
+   ],
+   "links": [
+    {
+     "id": "marco:tiles",
+     "person_id": "marco",
+     "task_id": "tiles",
+     "role": "talk"
+    },
+    {
+     "id": "marco:plan",
+     "person_id": "marco",
+     "task_id": "plan",
+     "role": "about"
+    },
+    {
+     "id": "ines:plan",
+     "person_id": "ines",
+     "task_id": "plan",
+     "role": "talk"
+    }
+   ],
+   "tasks": [
+    {
+     "id": "drill",
+     "waiting_on": "Marco",
+     "waiting_since": "2026-10-05"
+    },
+    {
+     "id": "quote",
+     "waiting_on": "marco bianchi",
+     "waiting_since": "2026-10-01"
+    },
+    {
+     "id": "tiles"
+    },
+    {
+     "id": "plan"
+    },
+    {
+     "id": "else"
+    }
+   ],
+   "open": {
+    "marco": {
+     "waiting": [
+      "quote",
+      "drill"
+     ],
+     "talk": [
+      "tiles"
+     ],
+     "about": [
+      "plan"
+     ]
+    },
+    "ines": {
+     "waiting": [],
+     "talk": [
+      "plan"
+     ],
+     "about": []
+    }
+   }
+  },
+  {
+   "name": "completed and deleted tasks, removed links and unknown roles are left out",
+   "people": [
+    {
+     "id": "marco",
+     "name": "Marco Bianchi",
+     "nickname": "Marco"
+    }
+   ],
+   "links": [
+    {
+     "id": "marco:done",
+     "person_id": "marco",
+     "task_id": "done",
+     "role": "talk"
+    },
+    {
+     "id": "marco:gone",
+     "person_id": "marco",
+     "task_id": "gone",
+     "role": "talk"
+    },
+    {
+     "id": "marco:off",
+     "person_id": "marco",
+     "task_id": "off",
+     "role": "talk",
+     "deleted_at": 1
+    },
+    {
+     "id": "marco:odd",
+     "person_id": "marco",
+     "task_id": "odd",
+     "role": "someday"
+    }
+   ],
+   "tasks": [
+    {
+     "id": "done",
+     "completed_at": 1
+    },
+    {
+     "id": "gone",
+     "deleted_at": 1
+    },
+    {
+     "id": "off"
+    },
+    {
+     "id": "odd"
+    }
+   ],
+   "open": {}
+  },
+  {
+   "name": "a name two people share is nobody's",
+   "people": [
+    {
+     "id": "marco",
+     "name": "Marco Bianchi",
+     "nickname": "Marco"
+    },
+    {
+     "id": "marco2",
+     "name": "marco"
+    }
+   ],
+   "links": [],
+   "tasks": [
+    {
+     "id": "quote",
+     "waiting_on": "Marco"
+    }
+   ],
+   "open": {}
+  },
+  {
+   "name": "until one is picked",
+   "people": [
+    {
+     "id": "marco",
+     "name": "Marco Bianchi",
+     "nickname": "Marco"
+    },
+    {
+     "id": "marco2",
+     "name": "marco"
+    }
+   ],
+   "links": [
+    {
+     "id": "marco2:quote",
+     "person_id": "marco2",
+     "task_id": "quote",
+     "role": "waiting",
+     "name": "Marco"
+    }
+   ],
+   "tasks": [
+    {
+     "id": "quote",
+     "waiting_on": "Marco"
+    }
+   ],
+   "open": {
+    "marco2": {
+     "waiting": [
+      "quote"
+     ],
+     "talk": [],
+     "about": []
+    }
+   }
+  },
+  {
+   "name": "a pick holds through a rename and ends with the wait",
+   "people": [
+    {
+     "id": "marco",
+     "name": "M. Bianchi"
+    }
+   ],
+   "links": [
+    {
+     "id": "marco:a",
+     "person_id": "marco",
+     "task_id": "a",
+     "role": "waiting",
+     "name": "Marco"
+    },
+    {
+     "id": "marco:b",
+     "person_id": "marco",
+     "task_id": "b",
+     "role": "waiting",
+     "name": "Marco"
+    },
+    {
+     "id": "marco:c",
+     "person_id": "marco",
+     "task_id": "c",
+     "role": "waiting",
+     "name": "Marco"
+    },
+    {
+     "id": "marco:d",
+     "person_id": "marco",
+     "task_id": "d",
+     "role": "waiting",
+     "name": "Marco"
+    }
+   ],
+   "tasks": [
+    {
+     "id": "a",
+     "waiting_on": "Marco"
+    },
+    {
+     "id": "b"
+    },
+    {
+     "id": "c",
+     "waiting_on": "Bank"
+    },
+    {
+     "id": "d",
+     "waiting_on": "Marco",
+     "assignee_id": "u2"
+    }
+   ],
+   "open": {
+    "marco": {
+     "waiting": [
+      "a"
+     ],
+     "talk": [],
+     "about": []
+    }
+   }
+  },
+  {
+   "name": "the namesake picked last wins",
+   "people": [
+    {
+     "id": "marco",
+     "name": "Marco Bianchi",
+     "nickname": "Marco"
+    },
+    {
+     "id": "b",
+     "name": "Marco"
+    }
+   ],
+   "links": [
+    {
+     "id": "marco:q",
+     "person_id": "marco",
+     "task_id": "q",
+     "role": "waiting",
+     "name": "Marco",
+     "created_at": 1
+    },
+    {
+     "id": "b:q",
+     "person_id": "b",
+     "task_id": "q",
+     "role": "waiting",
+     "name": "Marco",
+     "created_at": 2
+    }
+   ],
+   "tasks": [
+    {
+     "id": "q",
+     "waiting_on": "Marco"
+    }
+   ],
+   "open": {
+    "b": {
+     "waiting": [
+      "q"
+     ],
+     "talk": [],
+     "about": []
+    }
+   }
+  },
+  {
+   "name": "a task that waits and is linked shows once",
+   "people": [
+    {
+     "id": "marco",
+     "name": "Marco Bianchi",
+     "nickname": "Marco"
+    }
+   ],
+   "links": [
+    {
+     "id": "marco:q",
+     "person_id": "marco",
+     "task_id": "q",
+     "role": "talk"
+    }
+   ],
+   "tasks": [
+    {
+     "id": "q",
+     "waiting_on": "Marco"
+    }
+   ],
+   "open": {
+    "marco": {
+     "waiting": [
+      "q"
+     ],
+     "talk": [],
+     "about": []
+    }
+   }
+  }
+ ]
+}

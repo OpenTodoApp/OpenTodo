@@ -13,10 +13,12 @@
 
 ## 3. Client
 
-- [ ] 3.1 `web/src/lib/persons.ts`: matching a name, the three groups, links that count. Verify: `npx vitest run src/lib/persons.test.ts`.
-- [ ] 3.2 The switch, the space, All people and the chosen page. Verify: `npm test` and `npm run build` in `web/`.
-- [ ] 3.3 Saved people in the assignee picker, with one Undo. Verify: `npx vitest run src/app/task-detail/`.
-- [ ] 3.4 vCard import on the device. Verify: `npx vitest run src/lib/vcard.test.ts`.
+- [x] 3.1 `web/src/lib/persons.ts`: matching a name, the three groups, links that count. Verify: `npx vitest run src/lib/persons.test.ts`.
+- [x] 3.2 The switch, the space, All people and the chosen page. Verify: `npm test` and `npm run build` in `web/`.
+- [x] 3.3 Saved people in the assignee picker, with one Undo. Verify: `npx vitest run src/app/task-detail/`.
+- [x] 3.4 vCard import on the device. Verify: `npx vitest run src/lib/vcard.test.ts`.
+
+- [x] 3.5 The tasks with a person over REST, `ot people`, and the MCP tools behind "Let AI apps see my people" (D8). Verify: `go test ./internal/persons ./internal/agenttools ./internal/cli ./internal/httpapi`.
 
 ## 4. Close
 

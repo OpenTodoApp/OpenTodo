@@ -22428,12 +22428,16 @@
             "content": {
               "application/json": {
                 "example": {
+                  "allow_people": false,
                   "allow_writes": false,
                   "mcp_enabled": false,
                   "owner_allows_writes": false
                 },
                 "schema": {
                   "properties": {
+                    "allow_people": {
+                      "type": "boolean"
+                    },
                     "allow_writes": {
                       "type": "boolean"
                     },
@@ -22445,6 +22449,7 @@
                     }
                   },
                   "required": [
+                    "allow_people",
                     "allow_writes",
                     "mcp_enabled",
                     "owner_allows_writes"
@@ -22479,12 +22484,16 @@
             "content": {
               "application/json": {
                 "example": {
+                  "allow_people": false,
                   "allow_writes": false,
                   "mcp_enabled": false,
                   "owner_allows_writes": false
                 },
                 "schema": {
                   "properties": {
+                    "allow_people": {
+                      "type": "boolean"
+                    },
                     "allow_writes": {
                       "type": "boolean"
                     },
@@ -22496,6 +22505,7 @@
                     }
                   },
                   "required": [
+                    "allow_people",
                     "allow_writes",
                     "mcp_enabled",
                     "owner_allows_writes"
@@ -24381,11 +24391,11 @@
                 "example": {
                   "grants": [
                     {
-                      "clientId": "00000000-0000-4000-8000-000000000020",
+                      "clientId": "00000000-0000-4000-8000-000000000021",
                       "clientName": "Gemini",
-                      "createdAt": 1794906000192,
-                      "id": "00000000-0000-4000-8000-000000000021",
-                      "lastUsedAt": 1794906000195,
+                      "createdAt": 1794906000225,
+                      "id": "00000000-0000-4000-8000-000000000022",
+                      "lastUsedAt": 1794906000228,
                       "scope": "agent",
                       "workspaces": []
                     }
@@ -33526,6 +33536,237 @@
           "People"
         ],
         "x-opentodo-policy": "signed-in"
+      }
+    },
+    "/api/v1/people/{id}/tasks": {
+      "get": {
+        "description": "Refuses read and agent tokens.",
+        "operationId": "getPeopleByIdTasks",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "open_tasks": {
+                    "about": [],
+                    "talk": [],
+                    "waiting": [
+                      {
+                        "billable": false,
+                        "blocked": false,
+                        "blocked_by": [],
+                        "completed": false,
+                        "created_at": "2026-11-17T09:00:00Z",
+                        "created_by": "00000000-0000-4000-8000-000000000001",
+                        "day_part": null,
+                        "deadline": null,
+                        "due": null,
+                        "energy": null,
+                        "evening": false,
+                        "fields": {},
+                        "id": "00000000-0000-4000-8000-000000000014",
+                        "label_ids": [],
+                        "location": null,
+                        "origin": null,
+                        "priority": 4,
+                        "project_id": null,
+                        "sector": null,
+                        "start": null,
+                        "tracked_minutes": 0,
+                        "untrusted_text": {
+                          "labels": [],
+                          "project": "Inbox",
+                          "title": "Boiler quote"
+                        }
+                      }
+                    ]
+                  },
+                  "server_time": "2026-11-17T09:00:00Z",
+                  "timezone": "UTC",
+                  "today": "2026-11-17"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "List people tasks",
+        "tags": [
+          "People"
+        ],
+        "x-opentodo-policy": "signed-in.full-tokens"
+      }
+    },
+    "/api/v1/people/{id}/tasks/{task}": {
+      "delete": {
+        "description": "Refuses read and agent tokens.",
+        "operationId": "deletePeopleByIdTasksByTask",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "task",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "open_tasks": {
+                    "about": [],
+                    "talk": [],
+                    "waiting": []
+                  },
+                  "server_time": "2026-11-17T09:00:00Z",
+                  "timezone": "UTC",
+                  "today": "2026-11-17"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Delete a people task",
+        "tags": [
+          "People"
+        ],
+        "x-opentodo-policy": "signed-in.full-tokens"
+      },
+      "put": {
+        "description": "Refuses read and agent tokens.",
+        "operationId": "putPeopleByIdTasksByTask",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "task",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "group": "waiting"
+              },
+              "schema": {
+                "properties": {
+                  "group": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "group"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "open_tasks": {
+                    "about": [],
+                    "talk": [],
+                    "waiting": [
+                      {
+                        "billable": false,
+                        "blocked": false,
+                        "blocked_by": [],
+                        "completed": false,
+                        "created_at": "2026-11-17T09:00:00Z",
+                        "created_by": "00000000-0000-4000-8000-000000000001",
+                        "day_part": null,
+                        "deadline": null,
+                        "due": null,
+                        "energy": null,
+                        "evening": false,
+                        "fields": {},
+                        "id": "00000000-0000-4000-8000-000000000014",
+                        "label_ids": [],
+                        "location": null,
+                        "origin": null,
+                        "priority": 4,
+                        "project_id": null,
+                        "sector": null,
+                        "start": null,
+                        "tracked_minutes": 0,
+                        "untrusted_text": {
+                          "labels": [],
+                          "project": "Inbox",
+                          "title": "Boiler quote"
+                        }
+                      }
+                    ]
+                  },
+                  "server_time": "2026-11-17T09:00:00Z",
+                  "timezone": "UTC",
+                  "today": "2026-11-17"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Replace a people task",
+        "tags": [
+          "People"
+        ],
+        "x-opentodo-policy": "signed-in.full-tokens"
       }
     },
     "/api/v1/places": {
@@ -52176,7 +52417,7 @@
                   "body_version": "0",
                   "co_assignees": [],
                   "completed_at": null,
-                  "created_at": 1794906000140,
+                  "created_at": 1794906000173,
                   "created_by": "00000000-0000-4000-8000-000000000001",
                   "deleted_at": null,
                   "due": {
@@ -52184,16 +52425,16 @@
                   },
                   "energy": null,
                   "fields": {},
-                  "id": "00000000-0000-4000-8000-000000000014",
+                  "id": "00000000-0000-4000-8000-000000000015",
                   "occurrence_date": "2026-11-27",
                   "origin": null,
-                  "position": 1794906000136,
+                  "position": 1794906000169,
                   "priority": 4,
                   "project_id": null,
                   "recurrence": null,
                   "rotation": [],
                   "sector": null,
-                  "series_id": "00000000-0000-4000-8000-000000000015",
+                  "series_id": "00000000-0000-4000-8000-000000000016",
                   "skipped": false,
                   "title": "Water the plants and the herbs"
                 }
@@ -52248,9 +52489,9 @@
                   "appends": [],
                   "body_version": "0",
                   "co_assignees": [],
-                  "completed_at": 1794906000150,
+                  "completed_at": 1794906000183,
                   "completed_by": "00000000-0000-4000-8000-000000000001",
-                  "created_at": 1794906000150,
+                  "created_at": 1794906000183,
                   "created_by": "00000000-0000-4000-8000-000000000001",
                   "deleted_at": null,
                   "due": {
@@ -52258,16 +52499,16 @@
                   },
                   "energy": null,
                   "fields": {},
-                  "id": "00000000-0000-4000-8000-000000000017",
+                  "id": "00000000-0000-4000-8000-000000000018",
                   "occurrence_date": "2026-11-20",
                   "origin": null,
-                  "position": 1794906000136,
+                  "position": 1794906000169,
                   "priority": 4,
                   "project_id": null,
                   "recurrence": null,
                   "rotation": [],
                   "sector": null,
-                  "series_id": "00000000-0000-4000-8000-000000000015",
+                  "series_id": "00000000-0000-4000-8000-000000000016",
                   "skipped": false,
                   "title": "Water the plants"
                 }
@@ -52322,9 +52563,9 @@
                   "appends": [],
                   "body_version": "0",
                   "co_assignees": [],
-                  "completed_at": 1794906000145,
+                  "completed_at": 1794906000178,
                   "completed_by": "00000000-0000-4000-8000-000000000001",
-                  "created_at": 1794906000145,
+                  "created_at": 1794906000178,
                   "created_by": "00000000-0000-4000-8000-000000000001",
                   "deleted_at": null,
                   "due": {
@@ -52332,16 +52573,16 @@
                   },
                   "energy": null,
                   "fields": {},
-                  "id": "00000000-0000-4000-8000-000000000016",
+                  "id": "00000000-0000-4000-8000-000000000017",
                   "occurrence_date": "2026-12-04",
                   "origin": null,
-                  "position": 1794906000136,
+                  "position": 1794906000169,
                   "priority": 4,
                   "project_id": null,
                   "recurrence": null,
                   "rotation": [],
                   "sector": null,
-                  "series_id": "00000000-0000-4000-8000-000000000015",
+                  "series_id": "00000000-0000-4000-8000-000000000016",
                   "skipped": true,
                   "title": "Water the plants"
                 }
@@ -53044,7 +53285,7 @@
                   "body_version": "0",
                   "co_assignees": [],
                   "completed_at": null,
-                  "created_at": 1794906000159,
+                  "created_at": 1794906000192,
                   "created_by": "00000000-0000-4000-8000-000000000001",
                   "deleted_at": null,
                   "due": {
@@ -53053,9 +53294,9 @@
                   },
                   "energy": null,
                   "fields": {},
-                  "id": "00000000-0000-4000-8000-000000000018",
+                  "id": "00000000-0000-4000-8000-000000000019",
                   "origin": null,
-                  "position": 1794906000155,
+                  "position": 1794906000188,
                   "priority": 4,
                   "project_id": null,
                   "recurrence": "every weekday",
@@ -53065,7 +53306,7 @@
                   "skipped": false,
                   "split_from": {
                     "date": "2026-11-25",
-                    "series": "00000000-0000-4000-8000-000000000019"
+                    "series": "00000000-0000-4000-8000-000000000020"
                   },
                   "title": "Study with Ada"
                 }

@@ -1,0 +1,128 @@
+package agenttools
+
+import (
+	"encoding/json"
+	"errors"
+	"strings"
+	"testing"
+)
+
+func codeOf(err error) string {
+	var te *ToolError
+	if errors.As(err, &te) {
+		return te.Code
+	}
+	return ""
+}
+
+func withPeople(c Caller) Caller {
+	c.UserAllowsPeople = true
+	return c
+}
+
+// people D8: the tools are neither listed nor callable until the user allows
+// it, and never for an agent account or an encrypted one.
+func TestPeopleToolsGate(t *testing.T) {
+	f := newFixture(t)
+	f.put("u1", "person", "p", map[string]any{"name": "Marco"})
+	account, encrypted := withPeople(agent("u1")), withPeople(agent("u1"))
+	account.IsAgentAccount, encrypted.Encrypted = true, true
+	for name, c := range map[string]Caller{"off": agent("u1"), "agent account": account, "encrypted": encrypted} {
+		for _, d := range f.reg.Definitions(c) {
+			if peopleTools[d.Name] {
+				t.Errorf("%s: %s is listed", name, d.Name)
+			}
+		}
+		for tool := range peopleTools {
+			if _, err := f.call(c, tool, map[string]any{"id": "p"}); codeOf(err) != DeniedPeople {
+				t.Errorf("%s: %s = %v", name, tool, err)
+			}
+		}
+	}
+	listed := 0
+	for _, d := range f.reg.Definitions(withPeople(agent("u1"))) {
+		if peopleTools[d.Name] {
+			listed++
+		}
+	}
+	if listed != len(peopleTools) {
+		t.Fatalf("%d of %d tools listed", listed, len(peopleTools))
+	}
+	// A read token reads people and changes none.
+	read := withPeople(Caller{UserID: "u1", TokenID: "r", Scope: "read", OwnerAllowsWrites: true, UserAllowsWrites: true})
+	if out := f.mustCall(read, "list_people", nil); len(out["people"].([]personOut)) != 1 {
+		t.Fatalf("list = %v", out)
+	}
+	if _, err := f.call(read, "create_person", map[string]any{"name": "Ines"}); codeOf(err) != DeniedByScope {
+		t.Fatalf("read token created a person: %v", err)
+	}
+}
+
+// Somebody else's person and a private one are not there, in any tool.
+func TestPeopleToolsHidePrivate(t *testing.T) {
+	f := newFixture(t)
+	c := withPeople(agent("u1"))
+	f.put("u1", "person", "secret", map[string]any{"name": "Marta", "private": true, "remember": "a secret"})
+	f.put("u2", "person", "theirs", map[string]any{"name": "Yusuf"})
+	f.task("u1", "t", "Quote", map[string]any{"waiting_on": "Marta"})
+	out := f.mustCall(c, "list_people", map[string]any{"query": "mar"})
+	if len(out["people"].([]personOut)) != 0 || out["total"] != 0 {
+		t.Fatalf("list = %v", out)
+	}
+	for _, id := range []string{"secret", "theirs", "nobody"} {
+		for tool, a := range map[string]map[string]any{"get_person": {"id": id}, "update_person": {"id": id, "about": "x"}, "link_task_to_person": {"task_id": "t", "person_id": id, "group": "talk"}} {
+			if _, err := f.call(c, tool, a); codeOf(err) != "not_found" || strings.Contains(err.Error(), "secret ") {
+				t.Errorf("%s %s = %v", tool, id, err)
+			}
+		}
+	}
+}
+
+func TestPeopleToolsWrite(t *testing.T) {
+	f := newFixture(t)
+	c := withPeople(agent("u1"))
+	made := f.mustCall(c, "create_person", map[string]any{"name": " Marco ", "ways": []any{map[string]any{"kind": "phone", "value": "+49 30 5550 142"}}, "client_request_id": "1"})
+	id := made["results"].([]map[string]any)[0]["id"].(string)
+	again := f.mustCall(c, "create_person", map[string]any{"name": "marco"})["results"].([]map[string]any)[0]
+	if again["id"] != id || again["status"] != "exists" {
+		t.Fatalf("again = %v", again)
+	}
+	f.mustCall(c, "update_person", map[string]any{"id": id, "remember": "Allergic to nuts"})
+	f.task("u1", "quote", "Boiler quote", map[string]any{"assignee_id": "u1"})
+	open := func() (waiting, talk, about int) {
+		got := f.mustCall(c, "get_person", map[string]any{"id": id})
+		p := got["person"].(personOut)
+		return p.Open["waiting"], p.Open["talk"], p.Open["about"]
+	}
+	for _, step := range []struct {
+		group                string
+		waiting, talk, about int
+	}{{"waiting", 1, 0, 0}, {"talk", 0, 1, 0}, {"about", 0, 0, 1}, {"waiting", 1, 0, 0}, {"none", 0, 0, 0}, {"none", 0, 0, 0}} {
+		f.mustCall(c, "link_task_to_person", map[string]any{"task_id": "quote", "person_id": id, "group": step.group})
+		if w, k, a := open(); w != step.waiting || k != step.talk || a != step.about {
+			t.Fatalf("%s: %d %d %d", step.group, w, k, a)
+		}
+	}
+	f.mustCall(c, "link_task_to_person", map[string]any{"task_id": "quote", "person_id": id, "group": "waiting"})
+	task, err := f.sync.Get(t.Context(), "u1", "task", "quote")
+	if err != nil || task.String("waiting_on") != "Marco" || task.String("waiting_since") != "2026-10-12" || task.String("assignee_id") != "" {
+		raw, _ := json.Marshal(task)
+		t.Fatalf("task = %s, %v", raw, err)
+	}
+	for _, bad := range []map[string]any{{"name": ""}, {"name": "X", "ways": []any{map[string]any{"kind": "fax", "value": "1"}}}, {"name": "X", "private": true}} {
+		if _, err := f.call(c, "create_person", bad); !isArgErr(err) {
+			t.Errorf("%v = %v", bad, err)
+		}
+	}
+}
+
+// A task in a project kept away from assistants, or that is only viewed, stays out.
+func TestPeopleToolsRespectTasks(t *testing.T) {
+	f := newFixture(t)
+	c := withPeople(agent("u1"))
+	f.put("u1", "person", "p", map[string]any{"name": "Marco"})
+	f.task("u2", "other", "Not yours", nil)
+	if _, err := f.call(c, "link_task_to_person", map[string]any{"task_id": "other", "person_id": "p", "group": "talk"}); codeOf(err) != "not_found" {
+		t.Fatalf("another user's task: %v", err)
+	}
+}

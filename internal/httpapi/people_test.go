@@ -1,6 +1,8 @@
 package httpapi
 
 import (
+	"fmt"
+	"slices"
 	"testing"
 )
 
@@ -107,5 +109,112 @@ func TestPeopleCollection(t *testing.T) {
 	resp, out = e.do("GET", path, nil)
 	if resp.StatusCode != 404 || errCode(out) != "not_found" {
 		t.Fatalf("deleted person: %d %v", resp.StatusCode, out)
+	}
+}
+
+// people D4: the tasks open with a person, and a task put in each group.
+func TestPersonTasks(t *testing.T) {
+	e := ownerEnv(t)
+	c := e.bearerClient()
+	id := func(path string, body map[string]any) string {
+		resp, out := e.do("POST", path, body)
+		e.mustStatus(resp, 201, out)
+		return out["id"].(string)
+	}
+	marco, quote := id("/api/v1/people", map[string]any{"name": "Marco"}), id("/api/v1/tasks", map[string]any{"title": "Quote"})
+	path := "/api/v1/people/" + marco + "/tasks"
+	for _, group := range []string{"waiting", "talk", "about"} {
+		resp, out := e.do("PUT", path+"/"+quote, map[string]any{"group": group})
+		e.mustStatus(resp, 200, out)
+		for name, list := range out["open_tasks"].(map[string]any) {
+			if n := len(list.([]any)); (n == 1) != (name == group) {
+				t.Fatalf("%s: %s holds %d", group, name, n)
+			}
+		}
+		_, task := e.do("GET", "/api/v1/tasks/"+quote, nil)
+		if want := map[bool]string{true: "Marco"}[group == "waiting"]; task["waiting_on"] != want {
+			t.Fatalf("%s: waiting_on = %v", group, task["waiting_on"])
+		}
+	}
+	resp, out := e.do("DELETE", path+"/"+quote, nil)
+	e.mustStatus(resp, 200, out)
+	if n := len(out["open_tasks"].(map[string]any)["about"].([]any)); n != 0 {
+		t.Fatalf("after DELETE: %v", out)
+	}
+	for _, bad := range []struct {
+		method, path string
+		body         map[string]any
+		status       int
+	}{
+		{"PUT", path + "/" + quote, map[string]any{"group": "friend"}, 400}, {"PUT", path + "/nope", map[string]any{"group": "talk"}, 404},
+		{"PUT", "/api/v1/people/nope/tasks/" + quote, map[string]any{"group": "talk"}, 404}, {"GET", "/api/v1/people/nope/tasks", nil, 404},
+	} {
+		if resp, out := e.do(bad.method, bad.path, bad.body); resp.StatusCode != bad.status {
+			t.Errorf("%s %s: %d %v", bad.method, bad.path, resp.StatusCode, out)
+		}
+	}
+	for _, scope := range []string{"read", "agent"} {
+		_, tok := e.do("POST", "/api/v1/tokens", map[string]any{"name": scope, "scope": scope})
+		for _, m := range []string{"GET", "PUT", "DELETE"} {
+			p := path
+			if m != "GET" {
+				p += "/" + quote
+			}
+			if resp, out := c.do(m, p, map[string]any{"group": "talk"}, bearer(tok["secret"].(string))...); resp.StatusCode != 403 {
+				t.Errorf("%s %s: %d %v", scope, m, resp.StatusCode, out)
+			}
+		}
+	}
+}
+
+// people D8: over MCP the people tools exist only while the user's switch and
+// the People space are both on, and allow_writes keeps its own value.
+func TestPeopleOverMCP(t *testing.T) {
+	e, _, secret, _ := agentReady(t)
+	resp, out := e.do("POST", "/api/v1/people", map[string]any{"name": "Marco"})
+	e.mustStatus(resp, 201, out)
+	listed := func() bool {
+		_, isErr := e.toolCall(secret, "list_people", map[string]any{})
+		if has := slices.Contains(e.toolNames(secret), "list_people"); has == isErr {
+			t.Fatalf("listed %v but refused %v", has, isErr)
+		}
+		return !isErr
+	}
+	prefs := func(v string, ts int) {
+		resp, out := e.do("POST", "/api/v1/sync", map[string]any{"device": "d1", "ops": []map[string]any{
+			{"id": fmt.Sprint("pp", ts), "entity": "user_prefs", "entityId": "me", "field": "people", "value": v, "ts": ts, "device": "d1"}}})
+		e.mustStatus(resp, 200, out)
+	}
+	set := func(body map[string]any) map[string]any {
+		resp, out := e.do("PUT", "/api/v1/me/agent-access", body)
+		e.mustStatus(resp, 200, out)
+		return out
+	}
+	prefs("on", 100)
+	if listed() {
+		t.Fatal("people are off by default")
+	}
+	if out := set(map[string]any{"allow_people": true}); out["allow_people"] != true || out["allow_writes"] != true {
+		t.Fatalf("access = %v", out)
+	}
+	if !listed() {
+		t.Fatal("allowed, but not listed")
+	}
+	if out := set(map[string]any{"allow_writes": false}); out["allow_people"] != true {
+		t.Fatalf("access = %v", out)
+	}
+	prefs("off", 200)
+	if listed() {
+		t.Fatal("the space is off")
+	}
+	prefs("on", 300)
+	set(map[string]any{"allow_people": false})
+	if listed() {
+		t.Fatal("switched off")
+	}
+	for _, bad := range []map[string]any{{}, {"allow_people": "yes"}, {"allow_people": nil}, {"other": true}} {
+		if resp, out := e.do("PUT", "/api/v1/me/agent-access", bad); resp.StatusCode != 400 {
+			t.Errorf("%v: %d %v", bad, resp.StatusCode, out)
+		}
 	}
 }

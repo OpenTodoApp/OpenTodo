@@ -1771,6 +1771,250 @@
       }
     },
     {
+      "name": "people add",
+      "aliases": [
+        "people create"
+      ],
+      "summary": "add a person and print their id",
+      "args": [
+        {
+          "name": "name",
+          "required": true,
+          "repeatable": true
+        }
+      ],
+      "flags": [
+        {
+          "name": "nickname",
+          "type": "string",
+          "description": "another name you call them by"
+        },
+        {
+          "name": "phone",
+          "type": "string_list",
+          "description": "a phone number (repeatable; replaces the ones they have)"
+        },
+        {
+          "name": "email",
+          "type": "string_list",
+          "description": "an email address (repeatable; replaces the ones they have)"
+        },
+        {
+          "name": "about",
+          "type": "string",
+          "description": "who they are"
+        },
+        {
+          "name": "remember",
+          "type": "string",
+          "description": "what to remember about them"
+        },
+        {
+          "name": "pin",
+          "type": "bool",
+          "description": "keep them at the top of People"
+        },
+        {
+          "name": "unpin",
+          "type": "bool",
+          "description": "stop keeping them at the top"
+        }
+      ],
+      "writes": true,
+      "destructive": false,
+      "dry_run": true,
+      "idempotency_key": false,
+      "output_schema": {
+        "$ref": "#/schemas/person"
+      }
+    },
+    {
+      "name": "people delete",
+      "aliases": [
+        "people rm"
+      ],
+      "summary": "delete a person (soft delete); the tasks stay",
+      "args": [
+        {
+          "name": "ref",
+          "required": true,
+          "repeatable": false
+        }
+      ],
+      "flags": [
+        {
+          "name": "yes",
+          "short": "y",
+          "type": "bool",
+          "description": "confirm a destructive command (required off a terminal and with --json)"
+        }
+      ],
+      "writes": true,
+      "destructive": true,
+      "dry_run": true,
+      "idempotency_key": false,
+      "output_schema": {
+        "$ref": "#/schemas/person"
+      }
+    },
+    {
+      "name": "people edit",
+      "summary": "change what you keep about a person; flags not given stay as they are",
+      "args": [
+        {
+          "name": "ref",
+          "required": true,
+          "repeatable": false
+        }
+      ],
+      "flags": [
+        {
+          "name": "name",
+          "type": "string",
+          "description": "the new name"
+        },
+        {
+          "name": "nickname",
+          "type": "string",
+          "description": "another name you call them by"
+        },
+        {
+          "name": "phone",
+          "type": "string_list",
+          "description": "a phone number (repeatable; replaces the ones they have)"
+        },
+        {
+          "name": "email",
+          "type": "string_list",
+          "description": "an email address (repeatable; replaces the ones they have)"
+        },
+        {
+          "name": "about",
+          "type": "string",
+          "description": "who they are"
+        },
+        {
+          "name": "remember",
+          "type": "string",
+          "description": "what to remember about them"
+        },
+        {
+          "name": "pin",
+          "type": "bool",
+          "description": "keep them at the top of People"
+        },
+        {
+          "name": "unpin",
+          "type": "bool",
+          "description": "stop keeping them at the top"
+        }
+      ],
+      "writes": true,
+      "destructive": false,
+      "dry_run": true,
+      "idempotency_key": false,
+      "output_schema": {
+        "$ref": "#/schemas/person"
+      }
+    },
+    {
+      "name": "people link",
+      "summary": "put a task in a person's group: something about them, unless --waiting or --talk",
+      "args": [
+        {
+          "name": "ref",
+          "required": true,
+          "repeatable": false
+        },
+        {
+          "name": "task",
+          "required": true,
+          "repeatable": false
+        }
+      ],
+      "flags": [
+        {
+          "name": "waiting",
+          "type": "bool",
+          "description": "the task waits on them (removes its assignees)"
+        },
+        {
+          "name": "talk",
+          "type": "bool",
+          "description": "something to talk about with them"
+        }
+      ],
+      "writes": true,
+      "destructive": false,
+      "dry_run": true,
+      "idempotency_key": false,
+      "output_schema": {
+        "$ref": "#/schemas/person_tasks"
+      }
+    },
+    {
+      "name": "people list",
+      "aliases": [
+        "people ls"
+      ],
+      "summary": "list the people you keep, by name",
+      "args": [],
+      "flags": [],
+      "writes": false,
+      "destructive": false,
+      "dry_run": false,
+      "idempotency_key": false,
+      "output_schema": {
+        "items": {
+          "$ref": "#/schemas/person"
+        },
+        "type": "array"
+      }
+    },
+    {
+      "name": "people show",
+      "summary": "print how to reach a person, what you keep about them and the open tasks with them, in three groups",
+      "args": [
+        {
+          "name": "ref",
+          "required": true,
+          "repeatable": true
+        }
+      ],
+      "flags": [],
+      "writes": false,
+      "destructive": false,
+      "dry_run": false,
+      "idempotency_key": false,
+      "output_schema": {
+        "$ref": "#/schemas/person_detail"
+      }
+    },
+    {
+      "name": "people unlink",
+      "summary": "take a task off a person",
+      "args": [
+        {
+          "name": "ref",
+          "required": true,
+          "repeatable": false
+        },
+        {
+          "name": "task",
+          "required": true,
+          "repeatable": false
+        }
+      ],
+      "flags": [],
+      "writes": true,
+      "destructive": false,
+      "dry_run": true,
+      "idempotency_key": false,
+      "output_schema": {
+        "$ref": "#/schemas/person_tasks"
+      }
+    },
+    {
       "name": "project add",
       "aliases": [
         "project create"
@@ -5074,6 +5318,164 @@
               }
             }
           }
+        }
+      }
+    },
+    "person": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "title": "person",
+      "description": "A person you keep, as the REST API returns them (OpenSpec people), decrypted when this machine holds the account key, \"[encrypted]\" when a text cannot be decrypted.",
+      "type": "object",
+      "required": [
+        "id",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string",
+          "description": "one line of 1 to 80 characters"
+        },
+        "nickname": {
+          "type": "string"
+        },
+        "ways": {
+          "type": [
+            "array",
+            "string"
+          ],
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "phone",
+                  "email",
+                  "address",
+                  "link"
+                ]
+              },
+              "label": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            }
+          },
+          "description": "how to reach them"
+        },
+        "about": {
+          "type": "string"
+        },
+        "remember": {
+          "type": "string"
+        },
+        "pinned": {
+          "type": "boolean"
+        },
+        "private": {
+          "type": "boolean",
+          "description": "never shown to an AI app"
+        },
+        "position": {
+          "type": "number"
+        },
+        "created_at": {
+          "type": "number"
+        },
+        "deleted_at": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    "person_detail": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "title": "person_detail",
+      "description": "One person and the open tasks with them (OpenSpec people).",
+      "type": "object",
+      "required": [
+        "person",
+        "open_tasks"
+      ],
+      "properties": {
+        "person": {
+          "type": "object",
+          "description": "see person"
+        },
+        "open_tasks": {
+          "type": "object",
+          "description": "open tasks by group: waiting (longest first), talk and about",
+          "properties": {
+            "waiting": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            },
+            "talk": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            },
+            "about": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "person_tasks": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "title": "person_tasks",
+      "description": "The open tasks with a person, as GET /api/v1/people/{id}/tasks returns them (OpenSpec people).",
+      "type": "object",
+      "required": [
+        "open_tasks"
+      ],
+      "properties": {
+        "open_tasks": {
+          "type": "object",
+          "description": "open tasks by group: waiting (longest first), talk and about",
+          "properties": {
+            "waiting": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            },
+            "talk": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            },
+            "about": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "timezone": {
+          "type": "string"
+        },
+        "today": {
+          "type": "string"
+        },
+        "server_time": {
+          "type": "string"
         }
       }
     },

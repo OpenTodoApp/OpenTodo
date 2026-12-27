@@ -8590,7 +8590,6 @@
   "This person is not in People.": "Esta persona no está en Personas.",
   "To remember": "Para recordar",
   "To talk about": "Para hablar",
-  "Waiting on {n}": "Esperando {n}",
   "Ways to reach them": "Cómo contactar",
   "vCard file": "Archivo vCard",
   "{name} added": "{name}: añadido",
@@ -8599,5 +8598,10 @@
   "{name} unpinned": "{name}: ya no está fijado",
   "{name} updated": "{name}: actualizado",
   "{n, plural, =0 {Add people} one {Add # person} other {Add # people}}": "{n, plural, =0 {Añadir personas} one {Añadir # persona} many {Añadir # personas} other {Añadir # personas}}",
-  "{n, plural, one {# person added} other {# people added}}": "{n, plural, one {# persona añadida} many {# personas añadidas} other {# personas añadidas}}"
+  "{n, plural, one {# person added} other {# people added}}": "{n, plural, one {# persona añadida} many {# personas añadidas} other {# personas añadidas}}",
+  "Let AI apps see my people": "Permitir que las apps de IA vean a mis personas",
+  "Hide from AI apps": "Ocultar a las apps de IA",
+  "Show to AI apps": "Mostrar a las apps de IA",
+  "{name} hidden from AI apps": "{name}: oculto a las apps de IA",
+  "AI apps can see {name}": "Las apps de IA pueden ver a {name}"
 }

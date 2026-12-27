@@ -49,4 +49,12 @@ Photos and birthdays are not imported.
 
 ## Who can see them
 
-People are yours alone: they sync to your devices and never to other members, not even for a task in a shared project. With [end-to-end encryption](e2ee.md) on, names, contact details and notes are encrypted. AI tools and read-only tokens cannot reach them. Your [export](import-export.md) holds them, and importing it brings them back.
+People are yours alone: they sync to your devices and never to other members, not even for a task in a shared project. With [end-to-end encryption](e2ee.md) on, names, contact details and notes are encrypted. AI apps see them only when you say so, below. Your [export](import-export.md) holds them, and importing it brings them back.
+
+## Let AI apps see them
+
+AI apps you connect see nobody until you turn on **Settings → AI → AI apps → Let AI apps see my people**. An app may then read your people and the tasks open with each, and with a token that can make changes also add and change people and link tasks to them. **Hide from AI apps** in a person's ⋯ menu keeps that person out of every answer. The [in-app assistant](assistant.md) and [agent accounts](mcp.md#agent-accounts) never see them, and with end-to-end encryption neither does an app. The tools are in [AI assistants (MCP)](mcp.md#people).
+
+## From the terminal and the API
+
+[`ot people`](cli.md#people) lists, adds and changes people and links tasks to them; the [HTTP API](api.md#people) does the same with a full-access token.

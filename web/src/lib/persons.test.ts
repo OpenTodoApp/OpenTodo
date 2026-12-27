@@ -1,63 +1,29 @@
 import { describe, expect, it } from 'vitest'
 import { OP_DEFAULTS } from '../generated/opSchema'
 import { alreadySaved, findPeople, livePeople, openCount, Persons, waysOf } from './persons'
+import vectors from './persons.vectors.json'
 import type { Person, PersonLink, Task } from './types'
 
 const person = (id: string, name: string, patch: Partial<Person> = {}): Person => ({ ...OP_DEFAULTS.person, id, name, _clock: {}, ...patch })
 const link = (person_id: string, task_id: string, role: string, patch: Partial<PersonLink> = {}): PersonLink =>
   ({ ...OP_DEFAULTS.person_link, id: `${person_id}:${task_id}`, person_id, task_id, role, _clock: {}, ...patch })
 const task = (id: string, patch: Partial<Task> = {}): Task => ({ ...OP_DEFAULTS.task, id, title: id, _clock: {}, ...patch }) as Task
-const ids = (tasks: Task[] | undefined) => (tasks ?? []).map((t) => t.id)
+
+type Row = Record<string, unknown>
+const names = (tasks: Task[]) => tasks.map((x) => x.id)
 
 describe('what is open with a person', () => {
-  const marco = person('marco', 'Marco Bianchi', { nickname: 'Marco' })
-  const ines = person('ines', 'Inês')
+  it.each(vectors.cases)('$name', ({ people, links, tasks, open }) => {
+    const got = new Persons(
+      (people as Row[]).map((p) => person(p.id as string, p.name as string, p)),
+      (links as Row[]).map((l) => link(l.person_id as string, l.task_id as string, l.role as string, l)),
+    ).open((tasks as Row[]).map((x) => task(x.id as string, x)))
+    expect(Object.fromEntries([...got].map(([id, o]) => [id, { waiting: names(o.waiting), talk: names(o.talk), about: names(o.about) }]))).toEqual(open)
+  })
 
-  it('puts tasks in the three groups, the longest wait first', () => {
-    const open = new Persons([marco, ines], [link('marco', 'tiles', 'talk'), link('marco', 'plan', 'about'), link('ines', 'plan', 'talk')]).open([
-      task('drill', { waiting_on: 'Marco', waiting_since: '2026-10-05' }),
-      task('quote', { waiting_on: 'marco bianchi', waiting_since: '2026-10-01' }),
-      task('tiles'), task('plan'), task('else'),
-    ])
-    expect(ids(open.get('marco')?.waiting)).toEqual(['quote', 'drill'])
-    expect(ids(open.get('marco')?.talk)).toEqual(['tiles'])
-    expect(ids(open.get('marco')?.about)).toEqual(['plan'])
-    expect(ids(open.get('ines')?.talk)).toEqual(['plan'])
-    expect(openCount(open.get('marco'))).toBe(4)
+  it('counts every group', () => {
+    expect(openCount({ waiting: [task('a')], talk: [], about: [task('b')] })).toBe(2)
     expect(openCount(undefined)).toBe(0)
-  })
-
-  it('leaves out completed and deleted tasks, unlinked ones and links with an unknown role', () => {
-    const open = new Persons([marco], [link('marco', 'done', 'talk'), link('marco', 'gone', 'talk'), link('marco', 'off', 'talk', { deleted_at: 1 }), link('marco', 'odd', 'someday')])
-      .open([task('done', { completed_at: 1 }), task('gone', { deleted_at: 1 }), task('off'), task('odd')])
-    expect(open.size).toBe(0)
-  })
-
-  it('gives a name two people share to nobody, until one is picked', () => {
-    const other = person('marco2', 'marco')
-    const quote = task('quote', { waiting_on: 'Marco' })
-    expect(new Persons([marco, other], []).open([quote]).size).toBe(0)
-    const picked = new Persons([marco, other], [link('marco2', 'quote', 'waiting', { name: 'Marco' })])
-    expect(picked.waitingFor(quote)?.id).toBe('marco2')
-  })
-
-  it('keeps a picked person through a rename, and ends with the wait', () => {
-    const persons = new Persons([person('marco', 'M. Bianchi')], [link('marco', 'quote', 'waiting', { name: 'Marco' })])
-    expect(persons.waitingFor(task('quote', { waiting_on: 'Marco' }))?.id).toBe('marco')
-    // Another client cleared or changed the name, or assigned a member.
-    expect(persons.waitingFor(task('quote'))).toBeNull()
-    expect(persons.waitingFor(task('quote', { waiting_on: 'Bank' }))).toBeNull()
-    expect(persons.waitingFor(task('quote', { waiting_on: 'Marco', assignee_id: 'u2' }))).toBeNull()
-  })
-
-  it('takes the namesake picked last when two devices each picked one', () => {
-    const persons = new Persons([marco, person('b', 'Marco')], [link('marco', 'q', 'waiting', { name: 'Marco', created_at: 1 }), link('b', 'q', 'waiting', { name: 'Marco', created_at: 2 })])
-    expect(persons.waitingFor(task('q', { waiting_on: 'Marco' }))?.id).toBe('b')
-  })
-
-  it('shows a task once when it both waits on and is linked to a person', () => {
-    const open = new Persons([marco], [link('marco', 'q', 'talk')]).open([task('q', { waiting_on: 'Marco' })])
-    expect([ids(open.get('marco')?.waiting), ids(open.get('marco')?.talk)]).toEqual([['q'], []])
   })
 })
 

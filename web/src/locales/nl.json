@@ -8590,7 +8590,6 @@
   "This person is not in People.": "Deze persoon staat niet in Personen.",
   "To remember": "Om te onthouden",
   "To talk about": "Om te bespreken",
-  "Waiting on {n}": "Wacht op {n}",
   "Ways to reach them": "Hoe te bereiken",
   "vCard file": "vCard-bestand",
   "{name} added": "{name} toegevoegd",
@@ -8599,5 +8598,10 @@
   "{name} unpinned": "{name} losgemaakt",
   "{name} updated": "{name} bijgewerkt",
   "{n, plural, =0 {Add people} one {Add # person} other {Add # people}}": "{n, plural, =0 {Personen toevoegen} one {# persoon toevoegen} other {# personen toevoegen}}",
-  "{n, plural, one {# person added} other {# people added}}": "{n, plural, one {# persoon toegevoegd} other {# personen toegevoegd}}"
+  "{n, plural, one {# person added} other {# people added}}": "{n, plural, one {# persoon toegevoegd} other {# personen toegevoegd}}",
+  "Let AI apps see my people": "AI-apps mijn personen laten zien",
+  "Hide from AI apps": "Verbergen voor AI-apps",
+  "Show to AI apps": "Tonen aan AI-apps",
+  "{name} hidden from AI apps": "{name} verborgen voor AI-apps",
+  "AI apps can see {name}": "AI-apps kunnen {name} zien"
 }

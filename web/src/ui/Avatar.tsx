@@ -33,14 +33,16 @@ export interface AvatarProps {
   /** The profile picture's address; the initials stay underneath as the fallback. */
   src?: string
   className?: string
+  /** Another colour than the one the id gives. */
+  hue?: HueName
 }
 
-export function Avatar({ id, name, size = 'sm', decorative = true, src, className }: AvatarProps) {
+export function Avatar({ id, name, size = 'sm', decorative = true, src, className, hue }: AvatarProps) {
   const [failed, setFailed] = useState<string | null>(null)
   const picture = src && failed !== src ? src : undefined
   return (
     <span
-      data-hue={avatarHue(id)}
+      data-hue={hue ?? avatarHue(id)}
       data-avatar-picture={picture ? true : undefined}
       className={`relative inline-flex shrink-0 select-none items-center justify-center overflow-hidden rounded-full bg-hue-soft font-semibold text-hue before:content-[attr(data-initials)] ${SIZES[size]}${className ? ` ${className}` : ''}`}
       {...(decorative ? { 'aria-hidden': true, 'data-initials': initials(name) } : { role: 'img', 'aria-label': name })}
