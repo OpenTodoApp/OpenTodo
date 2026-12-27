@@ -8,7 +8,8 @@ import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../../lib/db'
 import { setDateTime, setDayStart } from '../../lib/dates'
-import { createProject, createTask, resetDeviceId } from '../../lib/ops'
+import { createProject, createTask, resetDeviceId, updateTask } from '../../lib/ops'
+import { checkIn } from '../../lib/habitActions'
 import { createSection } from '../../lib/sections'
 import { createView } from '../../lib/views'
 import { storeWorkspaces } from '../../lib/workspaces'
@@ -92,6 +93,27 @@ describe('display targets', () => {
     const axe = (await import('axe-core')).default
     const res = await axe.run(r.container, { rules: { 'color-contrast': { enabled: false } } })
     expect(res.violations.map((v) => v.id)).toEqual([])
+    await r.unmount()
+  })
+
+  it('Today: a habit is never in Earlier nor dated, and a met weekly target rests (habit-rest-everywhere)', async () => {
+    await createTask({ title: 'Pay rent', due: { date: '2026-10-12' } })
+    const habit = async (title: string, date: string, extra: Record<string, unknown> = {}) => {
+      const id = await createTask({ title, due: { date }, recurrence: 'every day' })
+      await updateTask(id, { habit: true, ...extra })
+      return id
+    }
+    await habit('Stretch', '2026-10-12')
+    const movie = await habit('Watch a movie', '2026-10-12', { habit_target: 1, habit_period: 'week' })
+    await checkIn(movie, false, { today: '2026-10-12' })
+    await habit('Read', '2026-10-13', { habit_target: 3, habit_period: 'week' })
+    const r = await show({ kind: 'today' })
+    await waitFor(() => r.container.textContent!.includes('Stretch'))
+    expect(groupText(r.container, 'overdue')).toEqual(['Pay rent'])
+    expect(groupText(r.container, 'today').sort()).toEqual(['Read', 'Stretch'])
+    const rows = [...r.container.querySelectorAll('[data-display-group="today"] [data-display-row]')]
+    expect(rows.map((row) => row.getAttribute('aria-label') ?? row.textContent).join(' ')).not.toMatch(/Oct|Mon|Tue/)
+    expect(r.container.querySelector('[data-display-group="today"] .text-danger')).toBeNull()
     await r.unmount()
   })
 
