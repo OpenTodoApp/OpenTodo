@@ -206,7 +206,14 @@ func TestGoogleConnectFlow(t *testing.T) {
 	if resp, out := e.do("POST", "/api/v1/calendar-sync/google/start", nil); resp.StatusCode != 409 || errCode(out) != "google_not_configured" {
 		t.Fatalf("start without client = %d %v", resp.StatusCode, out)
 	}
-	resp, out := e.do("PUT", "/api/v1/settings/calendar-sync/google", map[string]any{"client_id": "cid", "client_secret": "csecret"})
+	// A value Google never issued is refused when pasted (#3795): Google would
+	// answer it with its own "Error 401: invalid_client" page.
+	for _, bad := range []string{"cid", `"123-cid.apps.googleusercontent.com"`, "GOCSPX-secret"} {
+		if resp, out := e.do("PUT", "/api/v1/settings/calendar-sync/google", map[string]any{"client_id": bad, "client_secret": "csecret"}); resp.StatusCode != 400 || errCode(out) != "google_client_id_invalid" {
+			t.Fatalf("client id %q = %d %v", bad, resp.StatusCode, out)
+		}
+	}
+	resp, out := e.do("PUT", "/api/v1/settings/calendar-sync/google", map[string]any{"client_id": "123-cid.apps.googleusercontent.com", "client_secret": "csecret"})
 	e.mustStatus(resp, 200, out)
 	if out["secret_set"] != true || strings.Contains(fmt.Sprint(out), "csecret") || !strings.HasSuffix(out["redirect_uri"].(string), "/api/v1/calendar-sync/google/callback") {
 		t.Fatalf("google client = %v", out)
@@ -215,7 +222,7 @@ func TestGoogleConnectFlow(t *testing.T) {
 	e.mustStatus(resp, 200, out)
 	auth, _ := url.Parse(out["url"].(string))
 	q := auth.Query()
-	if q.Get("client_id") != "cid" || q.Get("code_challenge") == "" || q.Get("state") == "" {
+	if q.Get("client_id") != "123-cid.apps.googleusercontent.com" || q.Get("code_challenge") == "" || q.Get("state") == "" {
 		t.Fatalf("authorization url = %s", auth)
 	}
 	noFollow := &http.Client{Jar: e.client.Jar, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}

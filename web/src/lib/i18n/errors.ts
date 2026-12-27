@@ -85,6 +85,7 @@ export const ERROR_MESSAGES: Record<string, string> = {
   assistant_edits_off: msg('Assistants may not edit this connection’s events.'),
   google_not_configured: msg('The server owner has not set up a Google client for calendar sync.'),
   base_url_mismatch: msg('Google would send you back to another address than the one this page is open at. The server owner must set OPENTODO_BASE_URL to the address people open OpenTodo at.'),
+  google_client_id_invalid: msg('This is not a Google client ID. Copy the Client ID from the Google client: it ends in .apps.googleusercontent.com.'),
   microsoft_not_configured: msg('The server owner has not set up a Microsoft client for calendar sync.'),
   managed_by_environment: msg('This is set by environment variables on the server.'),
   no_calendars: msg('This account has no calendar that holds events.'),

@@ -37,7 +37,7 @@ func TestGoogleConnectNamesTheCause(t *testing.T) {
 	}))
 	t.Cleanup(tokens.Close)
 	srv.calsync.Token.URL = tokens.URL
-	resp, out := e.do("PUT", "/api/v1/settings/calendar-sync/google", map[string]any{"client_id": "cid", "client_secret": "csecret"})
+	resp, out := e.do("PUT", "/api/v1/settings/calendar-sync/google", map[string]any{"client_id": "123-cid.apps.googleusercontent.com", "client_secret": "csecret"})
 	e.mustStatus(resp, 200, out)
 	redirect := out["redirect_uri"].(string)
 	page, _ := url.Parse(redirect)

@@ -123,7 +123,7 @@ Google accepted the sign-in but its CalDAV service refused OpenTodo: the CalDAV 
 
 #### Google refused the client
 
-Google did not accept the client ID or secret: they were mistyped, the secret was replaced, or the client was deleted. The server owner pastes the current client ID and a valid secret into **Google client** (steps 8 and 9).
+Google did not accept the client ID or secret: they were mistyped, the secret was replaced, or the client was deleted. Google shows its own page for an unknown client ID: "The OAuth client was not found" (Error 401: invalid_client). The client ID ends in `.apps.googleusercontent.com`; OpenTodo refuses any other value. The server owner pastes the current client ID and a valid secret into **Google client** (steps 8 and 9).
 
 #### Access ends after 7 days
 
