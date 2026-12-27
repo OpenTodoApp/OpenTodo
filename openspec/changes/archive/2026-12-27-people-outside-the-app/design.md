@@ -14,7 +14,7 @@ Prototype canvas "Persone fuori dall'app" (https://claude.ai/artifact/MUbwEs8tY6
 - **B · People on the task.** A "People" field with several names and a "Waiting on them" switch.
 - **C · Inside Assignee** (recommended, built here): the assignee picker (design-patterns "Pickers", the Combobox) gains a group "Not in the app" with the names already used on any task, most used first, one per name whatever its case, and the Combobox's create option for a new name.
 
-Choice: waiting for the maintainer (card in the project thread, 2026-12-27); C is built as the recommended one. Rules for C:
+Choice: C, chosen by the maintainer on 2026-12-27. Rules for C:
 
 - Picking an outside name writes `waiting_on`, `waiting_since` (today, or kept when the same name is picked again) and clears `assignee_id` and `co_assignees` in one step of undo history.
 - Every write of the task's people (a member, Unassigned, the editor's Clear, the personal "Show in Assigned to me") clears `waiting_on` and `waiting_since` in the same step.

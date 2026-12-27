@@ -15,4 +15,4 @@
 - [x] 3.2 Rows (desktop chip, phone and native fact) and the panel's Who line. Verify: `phone/rowModel.test.tsx`, `npm run build`.
 - [x] 3.3 Waiting groups by name; not a next action. Verify: `method/rules.test.ts`.
 - [x] 3.4 Docs, changelog fragment, translations, `make docs`. Verify: `make docs-check`, `make i18n-check`.
-- [ ] 3.5 Before and after shots at 1280 and 390, light and dark, in the pull request; then archive the change. Verify: the shots attached, `make repo-check`.
+- [x] 3.5 Before and after shots at 1280 and 390, light and dark, in the pull request; then archive the change. Verify: the shots attached, `make repo-check`.
