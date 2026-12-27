@@ -4,6 +4,7 @@
 import { useCallback, useMemo } from 'react'
 import { withoutLate } from '../../lib/briefing'
 import { useDeadlineDates } from '../../lib/deadlineDates'
+import { useFullTitles } from '../../lib/fullTitles'
 import { useEncryption } from '../../lib/e2ee'
 import { formatInstant } from '../../lib/dates'
 import { useHabitsEnabled } from '../../lib/habitPrefs'
@@ -54,6 +55,7 @@ export interface LiveToday {
 export function useTodayView(now: number): LiveToday {
   const userId = useCurrentUserId() ?? undefined
   const deadlineDates = useDeadlineDates()
+  const fullTitles = useFullTitles()
   const m = useListModel(TODAY, userId)
   const details = useRowDetails(m.display?.rowLayout, m.memberMap, userId)
   const briefing = useDayBriefing(TODAY)
@@ -86,7 +88,7 @@ export function useTodayView(now: number): LiveToday {
   const view = useMemo(() => (!ready && !locked ? null : todayView({
     title: t('Today'),
     subtitle: [lead.text, lead.tracked].filter(Boolean).join(' · '),
-    groups, today, zone: m.zone, dateTime: m.dt.resolved, projectMap: m.projectMap, labelMap: m.labelMap, progress: m.progress, hidden: m.display?.hidden, deadlineDates, details,
+    groups, today, zone: m.zone, dateTime: m.dt.resolved, projectMap: m.projectMap, labelMap: m.labelMap, progress: m.progress, hidden: m.display?.hidden, deadlineDates, fullTitles, details,
     // With Nest subtasks on, a parent row carries its fold (native-lists-polish D2).
     folds: m.nested,
     collapsedGroups,
@@ -103,7 +105,7 @@ export function useTodayView(now: number): LiveToday {
     closeDay: reviewsOn,
     ...(closed && review ? { closedAt: formatInstant(review.closed_at, 'time') } : {}),
     locked,
-  })), [ready, locked, m, lead, events, groups, today, collapsedGroups, byProject, memberships, listed, late, now, briefing, habits, habitsKept, closed, review, reviewsOn, agenda.toggle, deadlineDates, details])
+  })), [ready, locked, m, lead, events, groups, today, collapsedGroups, byProject, memberships, listed, late, now, briefing, habits, habitsKept, closed, review, reviewsOn, agenda.toggle, deadlineDates, fullTitles, details])
   const dayOrder = useMemo(() => dayOrderRows(groups).map((r) => r.task), [groups])
   const { toggleCollapsed } = m
   const fold = useCallback((section: string, open: boolean): boolean => {
