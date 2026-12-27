@@ -63,6 +63,8 @@ The same works when you edit a title in the task panel: type ` tomorrow p1` afte
 
 Type `#` or `@` and a list of your projects or labels opens under the field, narrowed as you type; arrows move, <kbd>Enter</kbd> or <kbd>Tab</kbd> picks, <kbd>Esc</kbd> closes it. When nothing has that name, the last entry creates it. That entry is never highlighted on its own: reach it with <kbd>↓</kbd> or click it. When it is the only entry, <kbd>Enter</kbd> adds the task and the `#name` stays in the title. `&` lists the members of the shared project the task goes to, the same way, and never creates anyone.
 
+**Spoken projects and labels.** A dictation app cannot type `#` or `@`, so the words `project` and `label` (or `tag`) work too, at the end of the line: `Buy milk project Home label urgent` goes to *Home* with the label *urgent*, and so does what Wispr Flow or the phone's dictation writes, `Buy milk, project home.`. The name must be an existing project or label, written in full (several words are fine: `project move house`); a new or partial name stays in the title. Only other tokens, dates and times may follow, so `Write the project plan` and `Print the label for the box` keep every word. A `#project` on the same line wins. Other languages: `progetto`/`etichetta`, `Projekt`/`Etikett`, `projet`/`étiquette`, `proyecto`/`etiqueta`, `projeto`/`etiqueta`, `proje`/`etiket`, `projekt`/`etykieta`, `проект`/`метка`, and the others quick add reads.
+
 Without the `+`, `45min` and `2h` also work, except that `2h` is left alone when French, Spanish, Portuguese or Catalan is active, because those languages write times as `15h`.
 
 ### Time spent

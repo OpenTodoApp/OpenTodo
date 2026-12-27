@@ -487,13 +487,13 @@ export function compile(ast: Node, given: FilterContext): CompiledFilter {
           case 'recurring': return (task) => !!task.recurrence
           case 'origin': return (task) => originOf(task) !== null
           case 'no origin': return (task) => originOf(task) === null
-          case 'energy': return (task) => energyOf(task) !== null
-          case 'no energy': return (task) => energyOf(task) === null
+          case 'energy': case 'no energy': { const want = n.keyword === 'energy'; return (task) => (energyOf(task) !== null) === want }
           case 'sector': case 'no sector': { const want = n.keyword === 'sector'; return (task) => isSector(task.sector) === want }
           case 'carried': return (task) => isCarried(task.sector ?? '', today, weekStart)
           case 'assigned': case 'unassigned': { const want = n.keyword === 'assigned'; return (task) => hasPeople(task) === want }
           case 'billable': return billableIn(ctx.projects)
           case 'request': return requestIs(null)
+          case 'area': return areaIn(ctx.projects)
           // A note of only whitespace is no note (notes-overview D5).
           case 'notes': case 'no notes': { const want = n.keyword === 'notes'; return (task) => ((task.description ?? '').trim() !== '') === want }
           // At least one minute of live tracked time (time-tracking D9).
@@ -538,6 +538,12 @@ export function runFilter(source: string, tasks: readonly Task[], ctx: FilterCon
     if (typeof err.offset !== 'number') throw e
     return { ok: false, error: err.message, offset: err.offset, position: err.offset + 1 }
   }
+}
+
+/** In a project whose flow is Area, OpenTodo's single action list; a sub-project keeps its own flow (project-flow "Areas"). */
+function areaIn(projects: readonly Project[]): (task: Task) => boolean {
+  const areas = new Set(projects.filter((p) => p.flow_mode === 'area').map((p) => p.id))
+  return (task) => task.project_id !== null && areas.has(task.project_id)
 }
 
 /** Billable by the task's own flag or its project's (billable-tasks D2, D8). */

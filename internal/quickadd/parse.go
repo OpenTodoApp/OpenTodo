@@ -16,11 +16,14 @@ type Context struct {
 	DayStart int `json:"dayStart,omitempty"`
 	// RollPastTime false keeps a time already past on Today (rollPastTime in
 	// parse.ts): routine runs read times on the run's day. Nil means true.
-	RollPastTime  *bool     `json:"rollPastTime,omitempty"`
-	Languages     []string  `json:"languages"`
-	Projects      []Project `json:"projects"`
-	DayMonthOrder string    `json:"dayMonthOrder,omitempty"` // DM | MD; the first language's when empty
-	WeekStart     *int      `json:"weekStart,omitempty"`     // 0 = Sunday; Monday when nil
+	RollPastTime *bool     `json:"rollPastTime,omitempty"`
+	Languages    []string  `json:"languages"`
+	Projects     []Project `json:"projects"`
+	// Labels are the account's labels, for a spoken "label urgent"
+	// (quick-add-spoken-tokens); without them the phrase stays text.
+	Labels        []Label `json:"labels,omitempty"`
+	DayMonthOrder string  `json:"dayMonthOrder,omitempty"` // DM | MD; the first language's when empty
+	WeekStart     *int    `json:"weekStart,omitempty"`     // 0 = Sunday; Monday when nil
 	// DayParts reads the part phrases (OpenSpec change day-parts, D5): the
 	// account's Day parts preference.
 	DayParts bool `json:"dayParts,omitempty"`
@@ -134,6 +137,7 @@ func ParseMarked(line string, ctx Context) (Result, []Mark) {
 		i = p.step(i)
 	}
 	p.applyNow()
+	p.applySpoken()
 	// A time range's length is the estimate unless the line types one (quick-add-time-ranges D1).
 	if p.estimate.value == 0 && p.timeV.minutes > 0 {
 		p.estimate.value, p.estimate.span = p.timeV.minutes, p.timeV.span
@@ -244,6 +248,9 @@ type parser struct {
 	nowWord  found
 	nowFrom  int
 	titleEnd int
+	// spoken are the spoken "project Home" / "label urgent" phrases, kept
+	// like a now word only after the last title word (quick-add-spoken-tokens).
+	spoken []spokenHit
 }
 
 // applyNow makes a now word the due: the current minute on the calendar day of
@@ -273,6 +280,10 @@ func (p *parser) step(i int) int {
 	}
 	if next, ok := p.attribute(i); ok {
 		return next
+	}
+	if h, ok := p.spokenAt(i); ok {
+		p.spoken = append(p.spoken, h)
+		return h.to
 	}
 	return p.phrase(i)
 }

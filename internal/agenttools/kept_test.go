@@ -149,3 +149,40 @@ func TestHabitAskByTools(t *testing.T) {
 		t.Fatal("habit_ask not set")
 	}
 }
+
+// TestCompleteTasksCompletesParent (#3731): with user_prefs.complete_parent
+// "auto", completing the last open subtask completes its parent, and the
+// parent's parent when that was its last; a repeating parent stays open, and
+// without the choice nothing above is written.
+func TestCompleteTasksCompletesParent(t *testing.T) {
+	f := newFixture(t)
+	c := agent("u1")
+	f.task("u1", "trip", "Plan trip", nil)
+	f.task("u1", "pack", "Pack", map[string]any{"parent_id": "trip"})
+	f.task("u1", "charger", "Charger", map[string]any{"parent_id": "pack"})
+	f.task("u1", "hotel", "Book hotel", map[string]any{"parent_id": "trip"})
+	f.mustCall(c, "complete_tasks", map[string]any{"ids": []string{"hotel"}})
+	if f.entity("u1", "task", "trip").Number("completed_at") != 0 {
+		t.Fatal("by default the parent stays open")
+	}
+	f.mustCall(c, "reopen_tasks", map[string]any{"ids": []string{"hotel"}})
+
+	f.put("u1", "user_prefs", "me", map[string]any{"complete_parent": "auto"})
+	f.mustCall(c, "complete_tasks", map[string]any{"ids": []string{"hotel"}})
+	if f.entity("u1", "task", "trip").Number("completed_at") != 0 {
+		t.Fatal("a parent with an open subtask was completed")
+	}
+	f.mustCall(c, "complete_tasks", map[string]any{"ids": []string{"charger"}})
+	for _, id := range []string{"charger", "pack", "trip"} {
+		if f.entity("u1", "task", id).Number("completed_at") == 0 {
+			t.Fatalf("%s not completed", id)
+		}
+	}
+
+	f.task("u1", "review", "Weekly review", map[string]any{"recurrence": "every week", "due": map[string]any{"date": "2026-11-02"}})
+	f.task("u1", "inbox", "Empty the inbox", map[string]any{"parent_id": "review"})
+	f.mustCall(c, "complete_tasks", map[string]any{"ids": []string{"inbox"}})
+	if f.entity("u1", "task", "review").Number("completed_at") != 0 {
+		t.Fatal("a repeating parent was completed")
+	}
+}

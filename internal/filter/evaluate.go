@@ -913,6 +913,16 @@ func (k *compiler) keyword(w string) Pred {
 		return func(t Row) bool { return len(people(t)) == 0 }
 	case "request":
 		return func(t Row) bool { return requestStatusOf(t) != "" }
+	case "area":
+		// In a project whose flow is Area, OpenTodo's single action list; a
+		// sub-project keeps its own flow (project-flow "Areas").
+		areas := map[string]bool{}
+		for _, p := range c.Projects {
+			if str(p, "flow_mode") == "area" {
+				areas[str(p, "id")] = true
+			}
+		}
+		return func(t Row) bool { return areas[str(t, "project_id")] }
 	case "billable":
 		// By the task's own flag or its project's (billable-tasks D2, D8).
 		billable := map[string]bool{}

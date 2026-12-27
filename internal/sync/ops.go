@@ -906,6 +906,9 @@ var Schema = map[string]map[string]Field{
 		// "keep" completes only the parent and leaves its open subtasks open
 		// (kept); empty or any other value completes them too.
 		"complete_subtasks": {Kind: kString, Default: `""`},
+		// complete_parent "auto" completes a parent with its last open subtask
+		// (complete-parent-with-last-subtask); anything else offers it.
+		"complete_parent": {Kind: kString, Default: `""`},
 		// The day pages' briefing (OpenSpec change briefing-links, design D4):
 		// "hidden" hides it on Today and Upcoming; clients read an empty or
 		// unknown value as shown.

@@ -4289,6 +4289,9 @@
   "Complete or reopen the focused task (only where you may edit it)": [
     "web/src/lib/shortcuts.ts"
   ],
+  "Complete parent after subtasks": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Complete subtasks with parent": [
     "web/src/lib/settingsCopy.ts"
   ],
@@ -9267,6 +9270,9 @@
   ],
   "In a task's notes: make the check-list lines a subtask each; in a project or standalone note: a task each, read like quick add (Ctrl+Z takes them back)": [
     "web/src/lib/shortcuts.ts"
+  ],
+  "In an area": [
+    "web/src/app/filter/conditionText.ts"
   ],
   "In days": [
     "web/src/app/routines/words.tsx"

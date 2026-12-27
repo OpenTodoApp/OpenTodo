@@ -193,6 +193,13 @@
    "now",
    "right now"
   ],
+  "projectWords": [
+   "project"
+  ],
+  "labelWords": [
+   "label",
+   "tag"
+  ],
   "morningWords": [
    "this morning"
   ],
@@ -593,6 +600,13 @@
   ],
   "nowWords": [
    "jetzt"
+  ],
+  "projectWords": [
+   "projekt"
+  ],
+  "labelWords": [
+   "label",
+   "etikett"
   ],
   "morningWords": [
    "heute morgen",
@@ -995,6 +1009,13 @@
   "nowWords": [
    "maintenant"
   ],
+  "projectWords": [
+   "projet"
+  ],
+  "labelWords": [
+   "etiquette",
+   "etiquette"
+  ],
   "morningWords": [
    "ce matin"
   ],
@@ -1389,6 +1410,12 @@
   "nowWords": [
    "adesso"
   ],
+  "projectWords": [
+   "progetto"
+  ],
+  "labelWords": [
+   "etichetta"
+  ],
   "morningWords": [
    "stamattina",
    "stamani",
@@ -1781,6 +1808,12 @@
   ],
   "nowWords": [
    "ahora"
+  ],
+  "projectWords": [
+   "proyecto"
+  ],
+  "labelWords": [
+   "etiqueta"
   ],
   "morningWords": [
    "esta manana"
@@ -2175,6 +2208,13 @@
   ],
   "nowWords": [
    "agora"
+  ],
+  "projectWords": [
+   "projeto",
+   "projecto"
+  ],
+  "labelWords": [
+   "etiqueta"
   ],
   "morningWords": [
    "esta manha",
@@ -2584,6 +2624,12 @@
   ],
   "nowWords": [
    "nu"
+  ],
+  "projectWords": [
+   "project"
+  ],
+  "labelWords": [
+   "label"
   ],
   "morningWords": [
    "vanochtend",
@@ -2998,6 +3044,12 @@
   "nowWords": [
    "simdi"
   ],
+  "projectWords": [
+   "proje"
+  ],
+  "labelWords": [
+   "etiket"
+  ],
   "morningWords": [
    "bu sabah"
   ],
@@ -3379,6 +3431,12 @@
   ],
   "nowWords": [
    "teraz"
+  ],
+  "projectWords": [
+   "projekt"
+  ],
+  "labelWords": [
+   "etykieta"
   ],
   "morningWords": [
    "dzis rano",
@@ -3871,6 +3929,12 @@
   ],
   "nowWords": [
    "сеичас"
+  ],
+  "projectWords": [
+   "проект"
+  ],
+  "labelWords": [
+   "метка"
   ],
   "morningWords": [
    "сегодня утром"
@@ -4378,6 +4442,12 @@
   "nowWords": [
    "tagad"
   ],
+  "projectWords": [
+   "projekts"
+  ],
+  "labelWords": [
+   "birka"
+  ],
   "morningWords": [
    "sorit"
   ],
@@ -4778,6 +4848,12 @@
   ],
   "nowWords": [
    "ara"
+  ],
+  "projectWords": [
+   "projecte"
+  ],
+  "labelWords": [
+   "etiqueta"
   ],
   "morningWords": [
    "aquest mati"
@@ -5203,6 +5279,12 @@
   ],
   "nowWords": [
    "nu"
+  ],
+  "projectWords": [
+   "projekt"
+  ],
+  "labelWords": [
+   "etikett"
   ],
   "morningWords": [
    "i formiddag"
@@ -5683,6 +5765,13 @@
   ],
   "nowWords": [
    "зараз"
+  ],
+  "projectWords": [
+   "проєкт",
+   "проект"
+  ],
+  "labelWords": [
+   "мітка"
   ],
   "morningWords": [
    "сьогодні вранці",

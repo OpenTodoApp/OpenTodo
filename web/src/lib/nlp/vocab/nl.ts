@@ -43,6 +43,8 @@ export const nl: Vocabulary = {
   },
   eveningWords: ['vanavond'],
   nowWords: ['nu'],
+  projectWords: ['project'],
+  labelWords: ['label'],
   morningWords: ['vanochtend', 'vanmorgen'],
   afternoonWords: ['vanmiddag'],
   partWords: { morning: ['ochtend', "'s ochtends", "'s morgens"], afternoon: ['middag', "'s middags"], evening: ['avond', "'s avonds"] },
