@@ -55,9 +55,14 @@ enum Gestures {
         /// The bar is frosted and shows the title once the large title has scrolled away.
         static func barShown(scrolled: Double, largeTitleBottom: Double) -> Bool { scrolled >= largeTitleBottom }
 
-        /// The accent light behind the title: two washes, the accent at 22 % and info at 14 %, 352 pt tall.
+        /// The accent light behind the title: two washes, the accent at 20 % and info at 12 %, 352 pt tall.
         static let glowHeight = 352.0
-        static let glowAccent = 0.22
-        static let glowInfo = 0.14
+        static let glowAccent = 0.20
+        static let glowInfo = 0.12
+
+        /// Where the light shows, as fractions of its height (glow-and-widget-colours D1): nothing under the
+        /// status bar, rising to full by the title, full to the middle, gone at the bottom. So its top edge
+        /// is the canvas and no line shows where the status bar ends.
+        static let glowMask: [Double] = [0.10, 0.33, 0.60, 1]
     }
 }

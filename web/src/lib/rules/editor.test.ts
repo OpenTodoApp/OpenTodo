@@ -39,6 +39,13 @@ describe('draft', () => {
     expect(more.steps[1].in).toEqual({ list: { ref: 'a' } })
   })
 
+  it('a Change tasks card that moves to the Trash saves as steps, not as a rule (#3562)', () => {
+    const rule = { name: 'Sweep', trigger: { kind: 'label.added' as const, label_id: 'l' }, condition: null, actions: { priority: 3 as const }, steps: null }
+    const d = draftOf(rule)
+    const trashed = { ...d, steps: [{ ...d.steps[0], in: { ...d.steps[0].in, set: { literal: { trash: true } } } }] }
+    expect(storedOf(trashed)).toEqual({ actions: null, steps: trashed.steps })
+  })
+
   it('moves, duplicates and removes, and numbers steps in reading order', () => {
     const moved = moveStep(groceries, 'c', -1)!
     expect(moved.map((s) => s.id)).toEqual(['g', 'a', 'c', 'b'])

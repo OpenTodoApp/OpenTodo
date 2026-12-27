@@ -124,7 +124,7 @@ func (d *davRequest) occurrenceOps(v *davView, cur opsync.Entity, in *caldav.Inb
 	if idOf(cur["recurrence"]) == "" || !isNullish(cur["completed_at"]) || cd == nil || in.Rule == "" {
 		return nil
 	}
-	now, today := d.s.now().UnixMilli(), localToday(d.s.now())
+	now, today := d.s.now().UnixMilli(), d.s.seriesToday(d.ctx(), d.user.ID)
 	tasks := v.tasks
 	records := map[string]opsync.OccurrenceRecord{}
 	for _, r := range opsync.RecordsOf(id, v.seriesRows(id)) {

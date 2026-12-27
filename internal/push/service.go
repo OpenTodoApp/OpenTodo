@@ -136,7 +136,7 @@ func (s *Service) awayQuiet(ctx context.Context, uid string, now time.Time) (boo
 func New(db *sql.DB, syncSvc *opsync.Service, dataDir string, o Options) *Service {
 	s := &Service{db: db, sync: syncSvc, dataDir: dataDir, subject: o.Subject, client: o.Client, allowHTTP: o.AllowHTTP, now: o.Now, log: o.Log,
 		userBudget: UserSendBudget, senders: make(chan struct{}, notifySenders)}
-	if s.subject == "" {
+	if s.subject == "" || !publicSubject(s.subject) {
 		s.subject = DefaultSubject
 	}
 	if s.client == nil {

@@ -457,6 +457,9 @@ class WidgetModelTest {
     /** A row tap's fill-in, read by WidgetActionActivity: open a task (or Today), or complete one. */
     @Test fun rowTapsRoute() {
         assertEquals(WidgetAction.Open("/?task=t%2F1"), WidgetAction.route(WidgetAction.KIND_OPEN, "t/1"))
+        // task-back-returns D2: the task opens over the widget's own list.
+        assertEquals(WidgetAction.Open("/today?task=a"), WidgetAction.route(WidgetAction.KIND_OPEN, "a", list = "/today"))
+        assertEquals(WidgetAction.Open("/project/p%2F1?task=a"), WidgetAction.route(WidgetAction.KIND_OPEN, "a", list = WidgetAction.projectPath("p/1")))
         assertEquals(WidgetAction.Open("/today"), WidgetAction.route(WidgetAction.KIND_OPEN, null))
         assertEquals(WidgetAction.Complete("a"), WidgetAction.route(WidgetAction.KIND_COMPLETE, "a"))
         // android-upcoming-calendar-widgets D3: an Upcoming tick carries its day; a malformed day is dropped.

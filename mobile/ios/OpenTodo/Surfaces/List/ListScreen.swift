@@ -9,6 +9,8 @@ import SwiftUI
 struct ListScreen: View {
     @ObservedObject var surface: ListSurface
     var bottom: CGFloat = 0
+    /// The header has the menu button when the view offers one (not on a tablet: the rail has it).
+    var drawer = true
     @Environment(\.kit) private var kit
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var titleShown = true
@@ -110,7 +112,7 @@ struct ListScreen: View {
 
     private func header(_ view: ShellListView?) -> some View {
         PageHeader(title: view?.title ?? "", shown: barShown, leading: {
-            if let drawer = view?.words.drawer {
+            if self.drawer, let drawer = view?.words.drawer {
                 HeaderButton(icon: "line.3.horizontal", label: drawer) { surface.drawer() }
             }
         }, trailing: {

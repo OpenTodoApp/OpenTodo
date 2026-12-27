@@ -129,6 +129,19 @@
             android:taskAffinity=""
             android:theme="@android:style/Theme.NoDisplay" />
 
+        <!-- The "Add task" tile among the quick settings (capture-everywhere D3): opens quick add
+             through ShortcutActivity, as the icon's "Add task" does. Only the system binds it. -->
+        <service
+            android:name=".AddTaskTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_add"
+            android:label="@string/widget_quick_add_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
         <receiver android:name=".AlarmReceiver" android:exported="false" />
         <receiver android:name=".FocusEndReceiver" android:exported="false" />
         <receiver android:name=".NotificationActionReceiver" android:exported="false" />

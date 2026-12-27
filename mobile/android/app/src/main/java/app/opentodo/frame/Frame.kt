@@ -321,6 +321,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     fun serverPage(on: Boolean) {
         if (onServerPage == on) return
         onServerPage = on
+        // A launch's native list waits for the shell; a page without one never sends it (#3527).
+        if (!on) coldList = null
         update()
     }
 

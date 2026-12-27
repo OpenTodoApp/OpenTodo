@@ -595,11 +595,25 @@ export function threadDays(series: Task, tasks: Iterable<Task>, today: string, o
 }
 
 /**
+ * How a day reads on screen (overdue-habit-past-days): an overdue habit's open days
+ * before today read as missed, as any past day without a record does, and today,
+ * which lies after its own day, reads as due, the check-in's. Only the drawing, the
+ * name and the day's count change; the day's state, and so the numbers, stay.
+ */
+export function shownState(cell: Pick<DayCell, 'date' | 'state'>, today: string): DayState {
+  if ((cell.state === 'pending' || cell.state === 'upcoming') && cell.date < today) return 'missed'
+  return cell.state === 'upcoming' && cell.date === today ? 'pending' : cell.state
+}
+
+/**
  * Whether a day can be set to Done, Tiny, Skipped or Cleared (habits-home D6): a
  * scheduled day of the habit's history before its current occurrence, up to the
- * logical today. Later days and days before its first scheduled date cannot.
+ * logical today. Later days and days before its first scheduled date cannot. An
+ * overdue habit's own day and the scheduled days after it are over too: they can
+ * be set until yesterday (overdue-habit-past-days), today stays the check-in's.
  */
 export function editableDay(cell: Pick<DayCell, 'date' | 'state'>, today: string): boolean {
+  if ((cell.state === 'pending' || cell.state === 'upcoming') && cell.date < today) return true
   return cell.date <= today && (cell.state === 'done' || cell.state === 'tiny' || cell.state === 'partial' || cell.state === 'skipped' || cell.state === 'missed' || cell.state === 'rest')
 }
 

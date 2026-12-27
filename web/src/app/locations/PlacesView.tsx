@@ -343,7 +343,7 @@ export function PlacesView() {
         {header}
         {/* The map runs to the content surface's end and bottom edges, which clip it (locations-map D1). */}
         <div className="flex min-h-0 flex-1 gap-4 -me-page-gutter">
-          <div className="-ms-2 w-80 shrink-0 overflow-y-auto ps-2 pe-1 pb-page-gutter" data-places-list>{list}</div>
+          <div className="ui-scroller -ms-2 w-80 shrink-0 overflow-y-auto ps-2 pe-1 pb-page-gutter" data-places-list>{list}</div>
           <LocationMap label={t('Map of your locations')} points={points} circles={circles} selected={selected} draft={draft}
             onSelect={select} onPick={pick} onMove={selectedManaged ? undefined : (id, geo) => act(updatePlace(id, { geo }))} onUnavailable={() => setFailed(true)}
             className="min-w-0 flex-1 overflow-hidden rounded-ss-card" />

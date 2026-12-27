@@ -9,7 +9,8 @@
 // An open subtask shows its do date and its labels after its title, in the list row's
 // words and tones (subtask-row-facts, GitHub issue #2791).
 import { type FormEvent, useMemo, useRef, useState } from 'react'
-import { createSubtaskFromLine } from '../../lib/ops'
+import { createSubtask } from '../../lib/ops'
+import { useLineTokens } from '../quickadd/lineTokens'
 import type { Task } from '../../lib/types'
 import { t } from '../../lib/i18n'
 import { Icon, LabelChips, MoveHandle, ProgressRing, ReadAs, Switch, ToneText } from '../../ui'
@@ -144,12 +145,14 @@ export function Subtasks({ task, items, progress, readOnly, boxed = false, add =
 export function AddSubtask({ parent }: { parent: Task }) {
   const [value, setValue] = useState('')
   const ref = useRef<HTMLTextAreaElement>(null)
+  // Read as quick add reads a line, in the parent's project (subtask-line-tokens).
+  const tokens = useLineTokens({ field: ref, value, onValue: setValue, projectId: parent.project_id, projectFixed: t('A subtask stays in its parent’s project') })
   async function submit(e: FormEvent) {
     e.preventDefault()
-    const title = value.trim()
-    if (!title) return
+    const input = await tokens.take()
+    if (!input) return
     setValue('')
-    await createSubtaskFromLine(parent.id, title)
+    await createSubtask(parent.id, input)
     ref.current?.focus()
   }
   // A pasted list (paste-to-tasks D7): one subtask per line, unparsed, in one batch with one Undo.
@@ -161,7 +164,7 @@ export function AddSubtask({ parent }: { parent: Task }) {
       showBulkToast(added.label, added.undoId)
       ref.current?.focus()
     },
-    onPasteAsLine: (text) => { setValue(text); ref.current?.focus() },
+    onPasteAsLine: (text) => { tokens.change(text); ref.current?.focus() },
   })
   return (
     // The plus keeps to the field's first line when the title wraps: its box is one line of
@@ -169,16 +172,21 @@ export function AddSubtask({ parent }: { parent: Task }) {
     // its padding keeps one line in the middle, as the one-line input had it).
     <form onSubmit={(e) => void submit(e)} className="flex min-h-8 items-start gap-2 px-1 py-0.5 pointer-coarse:min-h-11 pointer-coarse:py-0" data-add-subtask>
       <span className="flex h-7 w-5 shrink-0 items-center justify-center text-faint pointer-coarse:h-11"><Icon name="plus" size="xs" /></span>
-      <LineField
-        ref={ref}
-        className="rounded-chip bg-transparent py-1 text-body text-default placeholder:text-faint focus:outline-none focus-visible:ring-2 focus-visible:ring-focus/30 pointer-coarse:py-3"
-        placeholder={t('Add a subtask')}
-        aria-label={t('Add subtask')}
-        value={value}
-        onValue={setValue}
-        onPaste={paste.onPaste}
-        onKeyDown={(e) => { if (e.key === 'Escape') e.currentTarget.blur() }}
-      />
+      <span className="relative min-w-0 flex-1">
+        <LineField
+          ref={ref}
+          className="rounded-chip bg-transparent py-1 text-body text-default placeholder:text-faint focus:outline-none focus-visible:ring-2 focus-visible:ring-focus/30 pointer-coarse:py-3"
+          placeholder={t('Add a subtask')}
+          aria-label={t('Add subtask')}
+          value={value}
+          onValue={tokens.change}
+          {...tokens.field}
+          onPaste={paste.onPaste}
+          onKeyDown={(e) => { if (tokens.keys(e)) return; if (e.key === 'Escape') e.currentTarget.blur() }}
+        />
+        {tokens.list}
+        {tokens.preview}
+      </span>
       {paste.offer}
     </form>
   )

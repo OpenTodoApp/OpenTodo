@@ -65,6 +65,24 @@ export function OAuthConsent({ query, onDone }: { query: string; onDone: () => v
   return <McpConsent query={query} onDone={onDone} />
 }
 
+/**
+ * Whether `redirect` leads to an app on this computer: http on 127.0.0.1 or
+ * [::1] with any port, the addresses the server registers for local apps
+ * (mcp-oauth-loopback-redirects, internal/mcpoauth/loopback.go). The text has
+ * to start with the parsed origin, because browsers also read hosts such as
+ * 127.1 as 127.0.0.1.
+ */
+function isLoopbackRedirect(redirect: string): boolean {
+  if (/[\s\\#]/.test(redirect)) return false
+  try {
+    const url = new URL(redirect)
+    return url.protocol === 'http:' && (url.hostname === '127.0.0.1' || url.hostname === '[::1]')
+      && url.username === '' && url.password === '' && redirect.startsWith(url.origin)
+  } catch {
+    return false
+  }
+}
+
 /** Loads the request `query` describes and sends the browser on with the person's answer. */
 function McpConsent({ query, onDone }: { query: string; onDone: () => void }) {
   const [info, setInfo] = useState<McpConsentInfo | null>(null)
@@ -77,7 +95,7 @@ function McpConsent({ query, onDone }: { query: string; onDone: () => void }) {
   }, [query])
   const answer = (allow: boolean) => run(async () => {
     const { redirect } = await api.answerMcpConsent(query, allow, allow && only ? only : undefined)
-    if (/^https:\/\//.test(redirect)) window.location.assign(redirect)
+    if (/^https:\/\//.test(redirect) || isLoopbackRedirect(redirect)) window.location.assign(redirect)
     else onDone()
   })
   if (failed) {

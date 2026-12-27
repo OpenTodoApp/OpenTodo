@@ -7,6 +7,7 @@ import (
 	"hash/fnv"
 	"maps"
 	"path"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -50,8 +51,22 @@ func newView(s Store, c Crypter, loc *time.Location, shared map[string]bool) *vi
 	return &view{s: s, c: c, loc: loc, undecryptable: map[string]bool{}, shared: shared}
 }
 
-// text reads a content string, decrypting a ciphertext value.
+// lineBreaksRe matches what becomes one space in a title or a name.
+var lineBreaksRe = regexp.MustCompile(`[\r\n]+`)
+
+// text reads a content string, decrypting a ciphertext value. A title or a
+// name is one line: a line break in it (a member of a shared project can set
+// any text) would write lines of its own into the person's files.
 func (v *view) text(entity, id, field string) string {
+	text := v.open(entity, id, field)
+	if field == "title" || field == "name" {
+		return lineBreaksRe.ReplaceAllLiteralString(text, " ")
+	}
+	return text
+}
+
+// open is a content string as it is stored, decrypted.
+func (v *view) open(entity, id, field string) string {
 	raw := v.s.Get(entity, id).Str(field)
 	if !e2ee.IsCiphertext(raw) {
 		return raw

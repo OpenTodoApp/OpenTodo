@@ -193,6 +193,11 @@
             "description": "Also return completed tasks.",
             "type": "boolean"
           },
+          "include_descriptions": {
+            "default": true,
+            "description": "Whether each match carries its description (default true). With false the description is still searched but left out, as in list_tasks; read one with get_task.",
+            "type": "boolean"
+          },
           "limit": {
             "description": "Maximum number of tasks to return (default and maximum 200).",
             "maximum": 200,

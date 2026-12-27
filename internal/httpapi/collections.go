@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/OpenTodoApp/opentodo/internal/agenttools"
+	"github.com/OpenTodoApp/opentodo/internal/iconset"
 	"github.com/OpenTodoApp/opentodo/internal/ids"
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 )
@@ -29,6 +30,11 @@ func (s *Server) handleList(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		writeError(w, http.StatusNotFound, "not_found", "unknown collection")
 		return
+	}
+	if entity == "task" && r.URL.Query().Has("workspace_id") {
+		if r, ok = s.taskWorkspace(w, r); !ok {
+			return
+		}
 	}
 	after, before, msg := completionRange(r, entity)
 	if msg != "" {
@@ -76,7 +82,15 @@ func (s *Server) handleList(w http.ResponseWriter, r *http.Request) {
 		s.internal(w, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{r.PathValue("collection"): list})
+	result := map[string]any{r.PathValue("collection"): list}
+	if entity == "task" && r.URL.Query().Get("include_state") == "true" {
+		filtered := match != nil || after != 0 || before != 0
+		if err := s.addTaskState(r.Context(), result, list, filtered); err != nil {
+			s.internal(w, err)
+			return
+		}
+	}
+	writeJSON(w, http.StatusOK, result)
 }
 
 func (s *Server) handleGet(w http.ResponseWriter, r *http.Request) {
@@ -288,6 +302,12 @@ func (s *Server) checkReferences(ctx context.Context, uid, entity string, body m
 			var name string
 			if err := json.Unmarshal(raw, &name); err == nil && strings.TrimSpace(name) == "" {
 				return "label.name must not be empty", nil
+			}
+		}
+		if raw, has := body["icon"]; has && string(raw) != "null" {
+			var name string
+			if json.Unmarshal(raw, &name) != nil || !iconset.Valid(name) {
+				return fmt.Sprintf("label.icon must be a name from the icon catalogue or null, got %s", raw), nil
 			}
 		}
 	}
@@ -549,7 +569,7 @@ func (s *Server) handlePatch(w http.ResponseWriter, r *http.Request) {
 		canonicalizeRecurrence(body, existing)
 		pairDayPart(body)
 		// Completing a recurring task records the occurrence and moves the series.
-		recordID, record, ok, err := s.recurringCompletion(r.Context(), userFrom(r.Context()).ID, r.PathValue("id"), body, existing, localToday(s.now()))
+		recordID, record, ok, err := s.recurringCompletion(r.Context(), userFrom(r.Context()).ID, r.PathValue("id"), body, existing, s.seriesToday(r.Context(), userFrom(r.Context()).ID))
 		if err != nil {
 			s.internal(w, err)
 			return

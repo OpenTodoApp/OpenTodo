@@ -1282,13 +1282,16 @@ public struct ShellQuickAddLine: Codable, Equatable, Sendable, ContractValidatin
     public var dismissed: [ShellQuickAddRange]?
     /// The section the sheet was opened for (native-lists-polish D4): the task goes in it unless the line names another project.
     public var section: String?
+    /// The text was dictated outside the page (Siri, the watch; capture-everywhere D2): the web app reads it as speech, dropping a leading request phrase and turning spoken forms into tokens.
+    public var spoken: Bool?
 
-    public init(text: String, caret: Int? = nil, route: String, dismissed: [ShellQuickAddRange]? = nil, section: String? = nil) {
+    public init(text: String, caret: Int? = nil, route: String, dismissed: [ShellQuickAddRange]? = nil, section: String? = nil, spoken: Bool? = nil) {
         self.text = text
         self.caret = caret
         self.route = route
         self.dismissed = dismissed
         self.section = section
+        self.spoken = spoken
     }
 
     /// The limits Codable does not check: lengths, patterns, item counts and constants.

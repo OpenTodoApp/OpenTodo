@@ -605,7 +605,7 @@ func (d *davRequest) update(v *davView, cur opsync.Entity, in *caldav.Inbound) (
 	}
 	// Completing a recurring task records the occurrence and moves the series,
 	// exactly like a REST completion.
-	recordID, record, ok, err := d.s.recurringCompletion(d.ctx(), d.user.ID, id, body, cur, localToday(d.s.now()))
+	recordID, record, ok, err := d.s.recurringCompletion(d.ctx(), d.user.ID, id, body, cur, d.s.seriesToday(d.ctx(), d.user.ID))
 	if err != nil {
 		return "", err
 	}

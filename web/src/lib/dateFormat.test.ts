@@ -59,6 +59,9 @@ describe('formatDate and formatTime (2.2)', () => {
     ['long', ISO, '2026-11-03', 'Tue 2026-11-03'],
     ['heading', DM, '2026-10-16', 'Friday 16 Oct'],
     ['heading', MD, '2026-10-16', 'Friday, Oct 16'],
+    // Another year's group heading names it (#3548).
+    ['heading', DM, '2027-02-03', 'Wednesday 3 Feb 2027'],
+    ['heading', MD, '2029-02-03', 'Saturday, Feb 3, 2029'],
     ['full', DM, '2026-10-16', 'Friday 16 October'],
     ['dayMonth', DM, '2026-10-16', '16 October'],
     ['dayMonth', MD, '2026-10-16', 'October 16'],
@@ -111,7 +114,8 @@ describe('system output equals the old toLocale* output', () => {
     expect(formatShort(thisYear, sys)).toBe(old(thisYear, { month: 'short', day: 'numeric' }))
     expect(formatShort('2031' + iso.slice(4), sys)).toBe(old('2031' + iso.slice(4), { year: 'numeric', month: 'short', day: 'numeric' }))
     expect(weekday(iso)).toBe(old(iso, { weekday: 'long' }))
-    expect(formatDateHeading(iso, '2000-01-01', sys)).toBe(old(iso, { weekday: 'long', month: 'short', day: 'numeric' }))
+    expect(formatDateHeading(thisYear, `${thisYear.slice(0, 4)}-01-01`, sys)).toBe(old(thisYear, { weekday: 'long', month: 'short', day: 'numeric' }))
+    expect(formatDateHeading(iso, '2000-01-01', sys)).toBe(old(iso, { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' }))
   })
 })
 

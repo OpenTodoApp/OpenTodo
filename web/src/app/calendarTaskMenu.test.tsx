@@ -85,7 +85,7 @@ describe('A task\'s right-click menu in the calendar', () => {
     await r.unmount()
   })
 
-  it('a skipped occurrence keeps a menu, and a projection keeps its own', async () => {
+  it('a skipped occurrence reads as skipped and Reopen brings it back, and a projection keeps its own menu', async () => {
     await setCalendarShowCompleted(true)
     const id = await createTask({ title: 'Stand-up', due: { date: DATE }, recurrence: 'every day' })
     await actOnOccurrenceUndoable(id, '2026-10-16', { kind: 'skip' })
@@ -93,14 +93,33 @@ describe('A task\'s right-click menu in the calendar', () => {
     await waitFor(async () => (await db.tasks.get(skipped))?.skipped === true, 'the skipped record')
     const r = await render(views.week())
     await waitFor(() => !!taskEl(r.container, skipped), 'the skipped occurrence')
+    expect(taskEl(r.container, skipped)!.textContent).toContain('Skipped')
+    expect(taskEl(r.container, skipped)!.querySelector('.line-through')).toBeNull()
     await rightClick(taskEl(r.container, skipped)!)
     await waitFor(() => !!menuItem('Reopen'), 'Reopen')
     await click(menuItem('Reopen')!)
-    await waitFor(() => !menuItem('Reopen'), 'closed')
+    await waitFor(async () => { const tk = await db.tasks.get(skipped); return tk?.completed_at === null && tk.skipped === false }, 'open again, no longer skipped')
     const projection = r.container.querySelector('[data-projected]')!
     await rightClick(projection)
     await waitFor(() => !!document.querySelector('[data-occurrence-action="complete"]'), 'the occurrence menu')
     expect(menuItem('Move to Trash')).toBeNull()
+    await r.unmount()
+  })
+
+  it('Move to Trash on a moved occurrence skips it, not struck through (#3489)', async () => {
+    await setCalendarShowCompleted(true)
+    const id = await createTask({ title: 'Stand-up', due: { date: DATE }, recurrence: 'every day' })
+    await actOnOccurrenceUndoable(id, '2026-10-16', { kind: 'move', due: { date: '2026-10-16', time: '09:00' } })
+    const moved = occurrenceId(id, '2026-10-16')
+    await waitFor(async () => !!(await db.tasks.get(moved)), 'the open record')
+    const r = await render(views.week())
+    await waitFor(() => !!taskEl(r.container, moved), 'the moved occurrence')
+    await rightClick(taskEl(r.container, moved)!)
+    await waitFor(() => !!menuItem('Move to Trash'), 'Move to Trash')
+    await click(menuItem('Move to Trash')!)
+    await waitFor(async () => (await db.tasks.get(moved))?.skipped === true, 'skipped, not deleted')
+    await waitFor(() => !!taskEl(r.container, moved)?.textContent?.includes('Skipped'), 'drawn as skipped')
+    expect(taskEl(r.container, moved)!.querySelector('.line-through')).toBeNull()
     await r.unmount()
   })
 

@@ -18,21 +18,22 @@ function stubMedia(width: number, reduce = false) {
 }
 
 describe('PageHeader lead line (page-rhythm D1)', () => {
-  it('a day page puts the title at the display step with the date line beside it (precision-shell D1)', async () => {
+  it('from 768 px a day page has the compact row with the briefing as one quiet line under it (calm-precise-desktop D2)', async () => {
     stubMedia(1280)
     const r = await render(<PageHeader kind="day" title="Today" meta="Wednesday 21 October · 5 h 15 m planned" actions={<button>Add</button>} help="today" briefing="Three things matter today." />)
     const title = r.container.querySelector('[data-page-title]')!
-    expect(title.className).toContain('text-display')
+    expect(title.className).toContain('text-h3')
+    expect(title.className).not.toContain('text-display')
     const lead = r.container.querySelector('[data-page-lead]')!
     expect(lead.textContent).toBe('Wednesday 21 October · 5 h 15 m planned')
     expect(lead.className).toContain('text-muted')
-    expect(lead.className).toContain('text-prose')
+    expect(lead.className).toContain('text-meta')
     // One row holds the title, the date line and, at its end, the actions (no top row above it); the briefing follows.
     const row = r.container.querySelector('[data-page-header-row]')!
     expect(row.contains(lead)).toBe(true)
     expect(row.querySelector('[data-page-actions]')).not.toBeNull()
     expect(r.container.querySelector('[data-page-top-row]')).toBeNull()
-    expect(r.container.querySelector('[data-page-briefing]')!.className).toContain('text-prose')
+    expect(r.container.querySelector('[data-page-briefing]')!.className).toContain('text-meta')
     // One header element: the lead line is inside it (the interface budget counts elements).
     expect(r.container.querySelectorAll('[data-page-header]')).toHaveLength(1)
     expect(r.container.querySelector('[data-page-header]')!.contains(lead)).toBe(true)

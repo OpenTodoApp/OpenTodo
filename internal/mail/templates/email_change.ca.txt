@@ -1,10 +1,9 @@
-# TODO translate
-Confirm your new OpenTodo email
+Confirma la teva nova adreça d’OpenTodo
 
-This is an email confirmation message from OpenTodo.
+Aquest és un missatge de confirmació de correu d’OpenTodo.
 
-Someone asked to use {{.Email}} as the sign-in email of an account at {{.Origin}}. To confirm it, open this link while signed in to that account:
+Algú ha demanat fer servir {{.Email}} com a correu d’inici de sessió d’un compte a {{.Origin}}. Per confirmar-ho, obre aquest enllaç amb la sessió iniciada en aquest compte:
 
 {{.Link}}
 
-The link expires in {{.Expiry}}. If you did not ask for this, you can ignore this message: nothing changes.
+L’enllaç caduca d’aquí a {{.Expiry}}. Si no ho has demanat tu, pots ignorar aquest missatge: no canviarà res.

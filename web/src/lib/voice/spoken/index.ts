@@ -232,3 +232,29 @@ export function normalizeSpoken(text: string, languages: readonly string[], ctx:
   }
   return out.join(' ')
 }
+
+/**
+ * Drop a request phrase ("remind me to", "ricordami di") from the start of a line
+ * dictated to an assistant (OpenSpec change capture-everywhere, D2). The longest
+ * phrase over the active languages wins; nothing is dropped when no words follow.
+ */
+export function stripRequest(text: string, languages: readonly string[]): string {
+  const tokens = text.trim().split(/\s+/).filter(Boolean)
+  const words = tokens.map(bare)
+  let best = 0
+  for (const code of activeLanguages(languages).filter((c) => c in SPOKEN_TABLES)) {
+    for (const p of SPOKEN_TABLES[code].leading) {
+      const want = p.split(' ').map(bare)
+      if (!want.every((w, i) => words[i] === w)) continue
+      // The whole line is a request phrase ("remind me to"): nothing to add, keep it as said.
+      if (want.length === words.length) return text.trim()
+      if (want.length > best && want.length < words.length) best = want.length
+    }
+  }
+  return best ? tokens.slice(best).join(' ') : text.trim()
+}
+
+/** A line a shell marks as spoken (Siri, the watch): request phrase dropped, then the spoken forms. */
+export function normalizeSpokenLine(text: string, languages: readonly string[], ctx: SpokenContext = {}): string {
+  return normalizeSpoken(stripRequest(text, languages), languages, ctx)
+}

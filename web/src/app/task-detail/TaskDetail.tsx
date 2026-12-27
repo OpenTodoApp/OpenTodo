@@ -129,9 +129,9 @@ function TaskDetailBody({ taskId, initial, userId, projects, labelMap, onClose, 
         : `fixed inset-y-0 inset-e-0 z-panel flex w-full flex-col border-s border-default bg-surface pb-safe max-[56.25rem]:pe-safe shadow-3 md:max-w-md min-[56.25rem]:relative min-[56.25rem]:z-auto min-[56.25rem]:w-(--panel-w) min-[56.25rem]:max-w-none min-[56.25rem]:shadow-none ${entering ? 'panel-enter' : ''}`}>
       {docked && !floating && <PanelResizeHandle />}
       {/* Sticky header (ux-overhaul, web-app "Task panel layout"): the checkbox, the title, the menu, Close. */}
-      <div data-panel-header className="border-b border-default pt-[max(0.5rem,var(--safe-top))]">
+      <div data-panel-header className="border-b border-default pt-safe">
         {m.parents.length > 0 && (
-          <div className="px-2">
+          <div className="px-3 pt-2">
             <TaskPath compact
               project={project
                 ? { label: project.name, onClick: () => navigate({ view: 'project', id: project.id }), mark: <ProjectMark project={project} /> }
@@ -142,15 +142,25 @@ function TaskDetailBody({ taskId, initial, userId, projects, labelMap, onClose, 
             />
           </div>
         )}
-        {/* px-4: the checkbox shares its left edge with the facet lines' icons below it (sidebar-brand-and-row-grid D5). */}
-        <div className="flex items-start gap-2 px-4 py-2">
+        {/* px-4: the checkbox shares its left edge with the facet lines' icons below it (sidebar-brand-and-row-grid D5),
+            and the path above starts on it too (px-3 and its crumbs' own 4 px).
+            py-3: the title's first line, and the checkbox and the actions centred on it, sit in the
+            middle of the header; under a path 8 px above, as much as the path has above it. */}
+        <div className={`flex items-start gap-2 px-4 pb-3 ${m.parents.length > 0 ? 'pt-2' : 'pt-3'}`}>
         <TaskHead m={m} readOnly={readOnly} completeLocked={locked} projects={projects} size="panel" />
-        {/* Start focus in one tap (focus-everywhere D2): beside the menu, for an open task the user can edit. */}
-        {!locked && !task.completed_at && !task.deleted_at && (
-          <IconButton icon="clock" label={t('Start focus')} onClick={() => act(startFocusOn(task.id))} data-panel-focus className="touch-target" />
-        )}
-        <TaskActionsMenu m={m} page={false} readOnly={locked} onOpen={onOpen} />
-        <IconButton icon="x" label={t('Close')} onClick={onDismiss ?? onClose} data-overlay-close className="touch-target" />
+        {/* The actions are 32 px with 20 px icons, as the menu (interface guide: 20 px in headers), and stand
+            in a box of the title's first line, as the checkbox does, so they stay on that line however many
+            lines the title takes. -me-1.5: the last icon's 20 px box ends on the padding's edge, as the
+            checkbox starts on it; the button's own padding hangs into the padding (12 px of a 44 px
+            touch target on a coarse pointer). */}
+        <div className="-me-1.5 pointer-coarse:-me-3 flex h-(--text-title--line-height) shrink-0 items-center gap-1 self-start" data-panel-actions>
+          {/* Start focus in one tap (focus-everywhere D2): beside the menu, for an open task the user can edit. */}
+          {!locked && !task.completed_at && !task.deleted_at && (
+            <IconButton icon="clock" label={t('Start focus')} size="sm" iconSize="md" onClick={() => act(startFocusOn(task.id))} data-panel-focus className="touch-target" />
+          )}
+          <TaskActionsMenu m={m} page={false} readOnly={locked} onOpen={onOpen} />
+          <IconButton icon="x" label={t('Close')} size="sm" iconSize="md" onClick={onDismiss ?? onClose} data-overlay-close className="touch-target" />
+        </div>
         </div>
       </div>
       {viewer && <ReadOnlyNote />}
@@ -158,13 +168,18 @@ function TaskDetailBody({ taskId, initial, userId, projects, labelMap, onClose, 
       {/* Relative, so absolutely placed descendants (screen-reader labels) scroll and clip
           with the body instead of hanging below the window and scrolling the whole page
           (GitHub issue 395). */}
-      <div className="relative min-w-0 flex-1 overflow-y-auto" data-panel-body>
-        <div className="min-w-0 space-y-4 p-4">
-          <TaskRelations m={m} onOpen={onOpen} readOnly={viewer} />
+      <div className="ui-scroller relative min-w-0 flex-1 overflow-y-auto" data-panel-body>
+        {/* A docked panel at least 30 rem wide keeps the facts in a column on its right (calm-precise-desktop D2,
+            web-app "Task panel layout"); narrower, they come first, above the rest (index.css, data-panel-columns). */}
+        <div className="grid min-w-0 gap-4 p-4" data-panel-columns={docked && !floating ? '' : undefined}>
+          <div className="min-w-0 empty:hidden" data-panel-relations><TaskRelations m={m} onOpen={onOpen} readOnly={viewer} /></div>
           {/* The properties first and the notes in full after the attachments, so long notes
               never push the facts out of view (task-panel-notes-below, GitHub issue 444). */}
-          <Facets task={task} userId={userId} readOnly={readOnly} projects={projects} labelMap={labelMap}
-            parent={m.parent ?? undefined} childCount={m.children.length} onOpen={onOpen} />
+          <div className="min-w-0" data-panel-facts>
+            <Facets task={task} userId={userId} readOnly={readOnly} projects={projects} labelMap={labelMap}
+              parent={m.parent ?? undefined} childCount={m.children.length} onOpen={onOpen} />
+          </div>
+          <div className="min-w-0 space-y-4" data-panel-main>
           {/* Custom field values of the task's project (custom-fields). */}
           <FieldsGroup task={task} readOnly={locked} />
           {/* Billable and the billing text, for people with Billing on (billable-tasks). */}
@@ -176,6 +191,7 @@ function TaskDetailBody({ taskId, initial, userId, projects, labelMap, onClose, 
           <TaskNotes task={task} readOnly={locked} />
           {/* An import's origin without a link, quietly at the foot (import-origin-quiet D1); Remove origin is in the header menu. */}
           {originAtFoot(originOf(task)) && <p className="text-meta text-faint" data-origin-foot>{originText(originOf(task)!)}</p>}
+          </div>
         </div>
         <TaskTimeline task={task} userId={userId} readOnly={readOnly} onOpen={onOpen} composerHost={footer} />
       </div>

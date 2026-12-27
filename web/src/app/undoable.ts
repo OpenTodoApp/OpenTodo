@@ -2,7 +2,7 @@
 // task-list-presentation "Completion feedback", "Single-action undo"): the list,
 // the panel and the calendar call these instead of the plain ops, so every
 // complete, delete, move, date change and park shows the same toast.
-import { assigneeUndoable, calendarEditUndoable, completeUndoable, deadlineUndoable, doOnUndoable, dueUndoable, estimateUndoable, moveTaskByUndoable, moveTaskUndoable, moveToNewProjectUndoable, moveUndoable, parkUndoable, rescheduleUndoable, sectionMoveUndoable, spanUndoable, trashUndoable, type UndoableResult } from '../lib/undoActions'
+import { assigneeUndoable, calendarEditUndoable, completeUndoable, deadlineUndoable, doOnUndoable, dueUndoable, estimateUndoable, moveTaskByUndoable, moveTaskUndoable, moveToNewProjectUndoable, moveUndoable, parkUndoable, unparkUndoable, rescheduleUndoable, sectionMoveUndoable, spanUndoable, trashUndoable, type UndoableResult } from '../lib/undoActions'
 import type { Step, TaskTarget } from '../lib/move'
 import type { DoOnChoice } from '../lib/dayParts'
 import type { Task } from '../lib/types'
@@ -125,6 +125,12 @@ export async function calendarEditWithUndo(id: string, patch: Partial<Task>): Pr
 
 export async function parkWithUndo(id: string): Promise<void> {
   const r = await withListTransition(1, () => parkUndoable(id))
+  if (r.entry) showUndoToast(r.label, r.entry.id)
+}
+
+/** Bring a parked task back from Someday, with Undo (#3503). */
+export async function unparkWithUndo(id: string): Promise<void> {
+  const r = await withListTransition(1, () => unparkUndoable(id))
   if (r.entry) showUndoToast(r.label, r.entry.id)
 }
 

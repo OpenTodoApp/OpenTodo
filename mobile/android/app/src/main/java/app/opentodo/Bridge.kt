@@ -95,7 +95,8 @@ class Bridge(
     })
 
     init {
-        channel?.on("theme") { theme.receive(it) }
+        // glow-and-widget-colours D2: the widgets wear the theme, so a new one redraws them.
+        channel?.on("theme") { if (theme.receive(it)) WidgetStore.redraw(context) }
     }
 
     fun capabilities(): List<String> = capabilities(BuildConfig.PLAY_BUILD)

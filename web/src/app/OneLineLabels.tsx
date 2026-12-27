@@ -66,7 +66,7 @@ export default function OneLineLabels({ labels, omit, projectColumn }: { labels:
         const chip = (
           <span aria-hidden={concealed ? true : undefined} tabIndex={cut ? 0 : undefined}
             className={`inline-flex min-w-0 ${cut ? `max-w-full ${FOCUS}` : 'shrink-0 max-w-full'}${concealed ? ' invisible absolute start-0 top-0' : ''}`}>
-            <LabelChip name={label.name} color={label.color} className={fit === null ? 'max-w-32' : undefined} />
+            <LabelChip name={label.name} color={label.color} icon={label.icon} className={fit === null ? 'max-w-32' : undefined} />
           </span>
         )
         return cut ? <Tooltip key={label.id} label={label.name} side="top">{chip}</Tooltip> : <Fragment key={label.id}>{chip}</Fragment>

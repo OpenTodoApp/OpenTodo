@@ -646,6 +646,10 @@
   "A star on GitHub helps other people find it.": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "A subtask stays in its parent’s project": [
+    "web/src/app/task-detail/Subtasks.tsx",
+    "web/src/app/task-list/SubtaskInput.tsx"
+  ],
   "A system works only while you trust it, and you trust it by reviewing it.": [
     "web/src/lib/method/vocabulary.json"
   ],
@@ -1129,6 +1133,7 @@
   ],
   "Add a subtask": [
     "web/src/app/task-detail/Subtasks.tsx",
+    "web/src/app/task-list/SubtaskInput.tsx",
     "web/src/app/task-list/TaskListRow.tsx"
   ],
   "Add a subtask to the selected task": [
@@ -1138,13 +1143,13 @@
     "web/src/app/task-list/TaskListRow.tsx"
   ],
   "Add a subtask to this task…": [
-    "web/src/app/task-list/TaskListRow.tsx"
+    "web/src/app/task-list/SubtaskInput.tsx"
   ],
   "Add a subtask to {title}": [
     "web/src/app/task-list/TaskListRow.tsx"
   ],
   "Add a subtask to {title}…": [
-    "web/src/app/task-list/TaskListRow.tsx"
+    "web/src/app/task-list/SubtaskInput.tsx"
   ],
   "Add a task": [
     "web/src/app/BoardView.tsx",
@@ -1176,9 +1181,11 @@
     "web/src/app/calendar/AddOnDayDialog.tsx"
   ],
   "Add a task for today…": [
+    "web/src/app/QuickAddSheet.tsx",
     "web/src/app/task-list/ListChrome.tsx"
   ],
   "Add a task for tomorrow…": [
+    "web/src/app/QuickAddSheet.tsx",
     "web/src/app/task-list/ListChrome.tsx"
   ],
   "Add a task from the notification shade, in any app.": [
@@ -2223,7 +2230,7 @@
   "Apps such as DAVx⁵ sync right after a change, through their own push service.": [
     "web/src/lib/settingsCopy.ts"
   ],
-  "Apps such as OpenTodoFamily find this server from a code.": [
+  "Apps such as OpenTodo Family find this server from a code.": [
     "web/src/lib/settingsCopy.ts"
   ],
   "Apps that sign in with OAuth": [
@@ -2690,6 +2697,9 @@
     "web/src/ui/ActionMenu.tsx",
     "web/src/ui/overlay/Popover.tsx"
   ],
+  "Back from Someday": [
+    "web/src/lib/undoActions.ts"
+  ],
   "Back on track": [
     "web/src/app/habits/HabitPage.tsx",
     "web/src/app/habits/HabitSection.tsx",
@@ -2981,6 +2991,9 @@
   ],
   "Briefing": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Bring back from Someday": [
+    "web/src/app/bulk/BulkActions.tsx"
   ],
   "Bring back {title} from Someday": [
     "web/src/app/palette/registry.ts"
@@ -4479,6 +4492,7 @@
     "web/src/app/TwoFactorPanel.tsx",
     "web/src/app/UsersPanel.tsx",
     "web/src/app/assistant/MessageActions.tsx",
+    "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/desk/FormShareDialog.tsx",
     "web/src/ui/CopyButton.tsx"
   ],
@@ -4517,6 +4531,9 @@
   ],
   "Copy answer": [
     "web/src/app/assistant/MessageActions.tsx"
+  ],
+  "Copy as text": [
+    "web/src/app/bulk/BulkActions.tsx"
   ],
   "Copy bookmarklet": [
     "web/src/app/CaptureSettings.tsx"
@@ -8045,6 +8062,9 @@
   "Give every item one home: a project, a date, Waiting or Someday.": [
     "web/src/lib/method/vocabulary.json"
   ],
+  "Give the selected task, or the ticked tasks, a date (type fri, 3/11 or pick a day; Enter)": [
+    "web/src/lib/shortcuts.ts"
+  ],
   "Give your agent the endpoint and the token:": [
     "web/src/app/AgentAccountsSection.tsx"
   ],
@@ -11145,6 +11165,9 @@
   "More actions for this comment": [
     "web/src/app/task-detail/CommentsTab.tsx"
   ],
+  "More actions…": [
+    "web/src/app/surfaces/listParts.ts"
+  ],
   "More features": [
     "web/src/app/MoreFeaturesEntry.tsx"
   ],
@@ -11284,6 +11307,9 @@
   "Move the selected task, or the focused sidebar project, one place up within its list (it stays selected)": [
     "web/src/lib/shortcuts.ts"
   ],
+  "Move the selected task, or the ticked tasks, to a project (type to find, Enter)": [
+    "web/src/lib/shortcuts.ts"
+  ],
   "Move the selection down": [
     "web/src/lib/shortcuts.ts"
   ],
@@ -11321,6 +11347,7 @@
     "web/src/app/bulk/BulkActions.tsx"
   ],
   "Move to the Trash": [
+    "web/src/app/rules/RuleFields.tsx",
     "web/src/lib/rules/sentence.ts"
   ],
   "Move to the Trash, then the next task": [
@@ -12050,6 +12077,7 @@
     "web/src/app/RuleEditor.tsx",
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/calendar/planSource.ts",
+    "web/src/app/quickadd/SheetBar.tsx",
     "web/src/app/rules/RuleFields.tsx",
     "web/src/app/surfaces/quickAddView.ts",
     "web/src/app/task-detail/HistoryTab.tsx",
@@ -12594,6 +12622,9 @@
   ],
   "None|priority": [
     "web/src/lib/priority.ts"
+  ],
+  "Normal text": [
+    "web/src/app/editorCommands.ts"
   ],
   "Normal, Insert and Command modes with counts, {kbd}, {kbd2} and {kbd3}. This device only.": [
     "web/src/lib/settingsCopy.ts"
@@ -17117,7 +17148,8 @@
     "web/src/app/completed/CompletedBar.tsx",
     "web/src/app/palette/modes.ts",
     "web/src/app/routines/pickers.tsx",
-    "web/src/phone/components/PhonePageHeader.tsx"
+    "web/src/phone/components/PhonePageHeader.tsx",
+    "web/src/ui/patterns/Sidebar.tsx"
   ],
   "Search Help for “{query}”": [
     "web/src/app/palette/registry.ts"
@@ -18371,6 +18403,10 @@
     "web/src/lib/shortcuts.ts"
   ],
   "Skipped": [
+    "web/src/app/calendar/DayColumn.tsx",
+    "web/src/app/calendar/MonthRow.tsx",
+    "web/src/app/calendar/SpanBand.tsx",
+    "web/src/app/calendar/WeekAgenda.tsx",
     "web/src/app/habits/DayMenu.tsx",
     "web/src/app/habits/DayNoteDialog.tsx",
     "web/src/app/routines/RunHistory.tsx",
@@ -18855,6 +18891,9 @@
   "Stays in Today": [
     "web/src/app/review/CarryOver.tsx"
   ],
+  "Stays in the project of the task above": [
+    "web/src/app/task-list/SiblingInput.tsx"
+  ],
   "Stays on this device.": [
     "web/src/lib/settingsCopy.ts"
   ],
@@ -19066,6 +19105,9 @@
   ],
   "Subtasks tick off on their own row": [
     "web/src/lib/sampleTasks.ts"
+  ],
+  "Subtotal": [
+    "web/src/app/FieldColumns.tsx"
   ],
   "Subtract {step}": [
     "web/src/app/habits/HabitPage.tsx",
@@ -21982,6 +22024,7 @@
     "web/src/app/surfaces/useTodayView.ts",
     "web/src/app/task-list/EarlierActions.tsx",
     "web/src/app/task-list/RowSwipe.tsx",
+    "web/src/app/task-list/dayOrderDrop.ts",
     "web/src/app/task-list/useListScreen.tsx",
     "web/src/app/themes/ThemePreview.tsx",
     "web/src/lib/boardTemplates.ts",
@@ -22403,7 +22446,8 @@
     "web/src/app/task-detail/RotationEditor.tsx"
   ],
   "Turn this into tasks": [
-    "web/src/app/assistant/useAssistantConversation.ts"
+    "web/src/app/assistant/useAssistantConversation.ts",
+    "web/src/app/notes/noteAssistant.ts"
   ],
   "Turn this off to assign tasks: Apply without asking only adds and sets fields": [
     "web/src/lib/rules/ai.ts"
@@ -22872,6 +22916,7 @@
     "web/src/app/task-list/ListGroups.tsx",
     "web/src/app/task-list/WaitingSoon.tsx",
     "web/src/app/task-list/todayGroupDrop.ts",
+    "web/src/lib/copyTasks.ts",
     "web/src/lib/dependencies.ts",
     "web/src/lib/dnd.ts",
     "web/src/lib/e2ee.ts",
@@ -25617,6 +25662,9 @@
   "moves to Someday": [
     "web/src/lib/rules/index.ts"
   ],
+  "moves to the Trash": [
+    "web/src/lib/rules/summary.ts"
+  ],
   "moves to {time}": [
     "web/src/app/calendar/DayColumn.tsx"
   ],
@@ -27560,9 +27608,6 @@
   "{n, plural, one {# more file was left out: a share takes at most 10.} other {# more files were left out: a share takes at most 10.}}": [
     "web/src/app/ShareCapture.tsx"
   ],
-  "{n, plural, one {# more habit} other {# more habits}}": [
-    "web/src/app/habits/TodayStrip.tsx"
-  ],
   "{n, plural, one {# more matches, keep typing} other {# more match, keep typing}}": [
     "web/src/ui/Combobox/Combobox.tsx"
   ],
@@ -27614,6 +27659,9 @@
     "web/src/app/notes/NotesStream.tsx",
     "web/src/lib/noteBulk.ts",
     "web/src/lib/rules/sentence.ts"
+  ],
+  "{n, plural, one {# occurrence skipped} other {# occurrences skipped}}": [
+    "web/src/lib/bulk.ts"
   ],
   "{n, plural, one {# open task and its subtasks are copied; completed work, comments and reminders are not.} other {# open tasks and their subtasks are copied; completed work, comments and reminders are not.}}": [
     "web/src/app/TemplateDialogs.tsx"
@@ -27769,11 +27817,17 @@
   "{n, plural, one {# task completed} other {# tasks completed}}": [
     "web/src/lib/bulk.ts"
   ],
+  "{n, plural, one {# task copied} other {# tasks copied}}": [
+    "web/src/app/bulk/BulkActions.tsx"
+  ],
   "{n, plural, one {# task created by AI} other {# tasks created by AI}}": [
     "web/src/lib/rules/inbox.ts"
   ],
   "{n, plural, one {# task created} other {# tasks created}}": [
     "web/src/lib/rules/inbox.ts"
+  ],
+  "{n, plural, one {# task from Siri has not been added yet and will be deleted.} other {# tasks from Siri have not been added yet and will be deleted.}}": [
+    "web/src/app/SignOutDialog.tsx"
   ],
   "{n, plural, one {# task hidden by the filter} other {# tasks hidden by the filter}}": [
     "web/src/app/calendar/CapacityLine.tsx"

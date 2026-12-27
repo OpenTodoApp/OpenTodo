@@ -344,9 +344,18 @@ func (e *engine) giveFreshIDs(p, full string) error {
 		return nil // removed meanwhile: nothing to give
 	}
 	lines := strings.Split(string(cur), "\n")
+	var keep []bool
+	if e.st.Whole {
+		// Only the lines the whole vault reads: not code, quotes or lines
+		// without the global filter, as when the ids were given.
+		keep = e.whole.taskLines(lines)
+	}
 	seen := map[string]int{}
 	given := false
 	for i, l := range lines {
+		if keep != nil && i < len(keep) && !keep[i] {
+			continue
+		}
 		indent, done, content, ok := isTaskLine(strings.TrimSuffix(l, "\r"))
 		if !ok || ParseLine(indent, done, content).ID != "" {
 			continue
@@ -495,7 +504,15 @@ func writeAtomic(p string, b []byte) error {
 		return err
 	}
 	tmp := p + ".opentodo-tmp"
-	if err := os.WriteFile(tmp, b, 0o600); err != nil {
+	mode := os.FileMode(0o600)
+	if fi, err := os.Stat(p); err == nil && fi.Mode().IsRegular() {
+		// A file written again keeps its permissions.
+		mode = fi.Mode().Perm()
+	}
+	if err := os.WriteFile(tmp, b, mode); err != nil {
+		return err
+	}
+	if err := os.Chmod(tmp, mode); err != nil {
 		return err
 	}
 	return os.Rename(tmp, p)

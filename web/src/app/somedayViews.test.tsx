@@ -3,6 +3,7 @@
 // change someday-and-evening, tasks 2.3, 2.4 and 3.1).
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { setTaskOpen } from '../lib/userPrefs'
 import { db, useDatabase } from '../lib/db'
 import { setDateTime } from '../lib/dates'
 import { applyOps, createProject, createTask, resetDeviceId } from '../lib/ops'
@@ -231,3 +232,6 @@ describe('keys (3.3)', () => {
     await r.unmount()
   })
 })
+
+// These tests open tasks as pages: the side panel became the default with calm-precise-desktop (D6).
+beforeEach(async () => { await setTaskOpen('page') })

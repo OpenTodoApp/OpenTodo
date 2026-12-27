@@ -3,15 +3,14 @@
 // and Esc (the shortcut registry names them; the shell's dispatcher resolves the keys).
 import { useTaskFeature } from '../lib/allWorkspaces'
 import { useEffect, useRef, useState } from 'react'
-import { unparkTask } from '../lib/ops'
 import type { Priority, Task } from '../lib/types'
 import { blockedByFocus, deadlineFocus, deferFocus, estimateFocus } from './signals'
 import { isActivationTarget, isTypingTarget, type ShortcutHandler, useShortcutScope } from './shortcuts'
 import { registerListState } from './listActions'
 import type { BulkList } from './bulk/useBulkList'
-import { runBulk, trashTicked } from './bulk/BulkActions'
+import { openDateForTasks, runBulk, trashTicked } from './bulk/BulkActions'
 import { act } from './actionError'
-import { completeWithUndo, deleteWithUndo, parkWithUndo } from './undoable'
+import { completeWithUndo, deleteWithUndo, parkWithUndo, unparkWithUndo } from './undoable'
 import { toggleTracking } from '../lib/timeEntries'
 import { panelTaskId, setPanelTaskId, sidePanelDocks, usePanelTaskId } from './panel'
 import { closeSidePanelFrom, useSidePanel } from './sidePanel'
@@ -156,6 +155,13 @@ export function useListKeys(opts: ListKeys): void {
       if (!row) return false
       o.setPickerFor(row.id)
     },
+    // Date and project keys (date-and-move-keys): the actions menu's own date dialog and Move picker.
+    'list.date': () => {
+      if (b?.ticked.length) { openDateForTasks(b.ticked); return }
+      if (!row) return false
+      openDateForTasks([row.id])
+    },
+    'list.move': () => { if (!b || !(b.ticked.length || row)) return false; b.openActions('move') },
     'list.delete': () => {
       if (b?.ticked.length) { act(trashTicked(b.ticked)); return }
       if (!row) return false
@@ -169,7 +175,7 @@ export function useListKeys(opts: ListKeys): void {
     'list.defer': openWith(deferFocus),
     'list.blocked-by': openWith(blockedByFocus),
     // Park or un-park (someday-and-evening D5).
-    'list.park': () => { if (!row) return false; act(row.start === 'someday' ? unparkTask(row.id) : parkWithUndo(row.id)) },
+    'list.park': () => { if (!row) return false; act(row.start === 'someday' ? unparkWithUndo(row.id) : parkWithUndo(row.id)) },
     'list.evening': () => { if (!row) return false; act(eveningUndoable(row.id, !row.evening)) },
     ...o.extra,
   }, { paused: o.paused })

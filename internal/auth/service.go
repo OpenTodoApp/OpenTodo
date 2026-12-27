@@ -156,7 +156,7 @@ type Service struct {
 	// setupCode is the one-time code a first registration from a public address
 	// must carry when no setup token is configured (setupcode.go).
 	setupCode setupCode
-	// setupCodeOn: OPENTODO_SETUP_CODE=required (auth-hardening D6).
+	// setupCodeOn: OPENTODO_SETUP_CODE is not off (auth-hardening D6, setup-code-by-default).
 	setupCodeOn bool
 	// setupHostCheck: no OPENTODO_BASE_URL, so a first registration addressed
 	// to a domain name needs the setup code (host-check-without-base-url).

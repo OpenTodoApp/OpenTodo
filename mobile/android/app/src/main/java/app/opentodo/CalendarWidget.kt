@@ -83,7 +83,7 @@ class CalendarWidget : AppWidgetProvider() {
             for (id in ids) {
                 val offset = CalendarModel.clampOffset(prefs.calendarOffset(id))
                 val month = YearMonth.from(today).plusMonths(offset.toLong())
-                val theme = prefs.widgetTheme(id)
+                val theme = prefs.widgetLook(id)
                 val v = RemoteViews(context.packageName, R.layout.widget_calendar)
                 WidgetTheme.applyCalendarHeader(v, WEEKDAY_IDS, theme)
                 v.setTextViewText(R.id.month, monthTitle(month))

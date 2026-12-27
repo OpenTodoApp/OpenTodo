@@ -16,7 +16,7 @@ import { navigate } from './router'
 import { Shell } from './Shell'
 import { belowLine } from './task-list/belowLine'
 import SiblingInput from './task-list/SiblingInput'
-import { SubtaskInput } from './task-list/TaskListRow'
+import SubtaskInput from './task-list/SubtaskInput'
 
 const user = { id: 'u1', email: 'a@example.com', name: 'Ada', role: 'owner', createdAt: 0 } as User
 
@@ -155,10 +155,10 @@ describe('add below (issue 1036)', () => {
     const field = line()!
     expect(field.getAttribute('rows')).toBe('1')
     expect(field.parentElement!.querySelector('[data-line-field-copy]')).not.toBeNull()
-    await type(field, 'Ask the hotel whether the late check-in\non Friday still works')
-    expect(field.value).toBe('Ask the hotel whether the late check-in on Friday still works')
+    await type(field, 'Ask the hotel whether the late check-in\nfor the whole group still works')
+    expect(field.value).toBe('Ask the hotel whether the late check-in for the whole group still works')
     await key(field, 'Enter')
-    await waitFor(async () => (await titles(null)).join() === 'A,E,Ask the hotel whether the late check-in on Friday still works', 'the task after E')
+    await waitFor(async () => (await titles(null)).join() === 'A,E,Ask the hotel whether the late check-in for the whole group still works', 'the task after E')
     await r.unmount()
   })
 
@@ -253,5 +253,41 @@ describe('the line\'s layout', () => {
       }
       await r.unmount()
     }
+  })
+})
+
+// OpenSpec change subtask-line-tokens: both lines read the line as quick add does.
+describe('the lines read tokens', () => {
+  it('a subtask line sets the date and a new label; the parent\'s project stays', async () => {
+    const { project, a } = await outline()
+    const parent = (await db.tasks.get(a))!
+    const r = await render(<SubtaskInput parent={parent} depth={1} onClose={() => {}} />)
+    const field = line()!
+    await type(field, 'Buy tape tomorrow @errands')
+    await waitFor(() => document.querySelectorAll('[data-add-line] [data-line-chips] [data-chip]').length === 2)
+    await key(field, 'Enter')
+    await waitFor(async () => (await titles(a)).includes('Buy tape'))
+    const sub = (await db.tasks.toArray()).find((t) => t.title === 'Buy tape')!
+    expect(sub.project_id).toBe(project)
+    expect(sub.due?.date).toBe('2026-10-22')
+    const labels = await db.labels.toArray()
+    expect(sub.labels).toEqual([labels.find((l) => l.name === 'errands')!.id])
+    await r.unmount()
+  })
+
+  it('"Add task below" sets the priority and date, in the anchor\'s place; a #name gets a note and stays in the title', async () => {
+    const { a, e } = await outline()
+    const anchor = (await db.tasks.get(a))!
+    const r = await render(<SiblingInput anchor={anchor} after={a} depth={0} onAdded={() => {}} onClose={() => {}} />)
+    const field = line()!
+    await type(field, 'Paint walls saturday p2 #Garden')
+    await waitFor(() => document.querySelector('[data-add-line] [data-project-fixed]')?.textContent === 'Stays in the project of the task above', 'the note on #Garden')
+    await key(field, 'Enter')
+    await waitFor(async () => (await titles(null)).join() === 'A,Paint walls #Garden,E', 'placed after A')
+    const added = (await db.tasks.toArray()).find((t) => t.title === 'Paint walls #Garden')!
+    expect(added.priority).toBe(2)
+    expect(added.due?.date).toBe('2026-10-24')
+    expect(added.project_id).toBe((await db.tasks.get(e))!.project_id)
+    await r.unmount()
   })
 })

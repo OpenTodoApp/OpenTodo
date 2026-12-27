@@ -8,7 +8,7 @@ import { listGroups, type GroupInput } from './listGroups'
 import { createTask, resetDeviceId } from './ops'
 import type { Task } from './types'
 import { undoBatch } from './undo'
-import { dayDropUndoable, dropUndoable } from './undoActions'
+import { dayDropUndoable, dropUndoable, partDropUndoable } from './undoActions'
 
 const TODAY = '2026-10-14'
 let n = 0
@@ -121,5 +121,18 @@ describe('Upcoming groups take day drops', () => {
   it('with Start with Today, Today and This Evening drop on today, Earlier takes no drop', () => {
     const gs = listGroups(input({ tasks, upcomingToday: true }))
     expect(gs.map((g) => [g.key, g.dropDay ?? null])).toEqual([['earlier', null], ['today', TODAY], ['evening', TODAY], ['2026-10-15', '2026-10-15']])
+  })
+
+  it('a late task dropped on a heading of Today gets today with the part, one Undo (#3487)', async () => {
+    const late = await createTask({ title: 'Late', due: { date: '2026-10-12' } })
+    const own = await createTask({ title: 'Own', due: { date: TODAY } })
+    const r = await partDropUndoable([late, own], 'morning', TODAY)
+    expect(await db.tasks.get(late)).toMatchObject({ due: { date: TODAY }, day_part: 'morning' })
+    expect(await db.tasks.get(own)).toMatchObject({ due: { date: TODAY }, day_part: 'morning' })
+    await undoBatch(r.entry!.id)
+    expect((await db.tasks.get(late))!.due).toEqual({ date: '2026-10-12' })
+    const back = await partDropUndoable([late], null, TODAY)
+    expect(back.label).toBe('Scheduled for today')
+    expect((await db.tasks.get(late))!.due).toEqual({ date: TODAY })
   })
 })

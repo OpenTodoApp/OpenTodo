@@ -1,0 +1,3215 @@
+{
+  "name": "whole-edits",
+  "description": "a whole vault: a ticked line reaches the app, a task changed in the app rewrites only its line, a task moved in the app gets [project:: …], a line with [project:: …] goes to that project, a note moved to another folder moves its tasks",
+  "loc": "UTC",
+  "user": "user-1",
+  "steps": [
+    {
+      "name": "init",
+      "now": 1793610060000,
+      "init": true,
+      "files": {
+        "Life/Errands.md": "- [ ] Post the letter\n",
+        "Work/Plan.md": "# Plan\n\n- [ ] Draft the plan\n  keep it short\n- [ ] Review it\n- [ ] Fix the boiler [project:: Home]\n\nThe end.\n"
+      },
+      "server": [
+        {
+          "id": "app-p-home-archived-1793606400001",
+          "entity": "project",
+          "entityId": "p-home",
+          "field": "archived",
+          "value": false,
+          "ts": 1793606400001,
+          "device": "app"
+        },
+        {
+          "id": "app-p-home-color-1793606400001",
+          "entity": "project",
+          "entityId": "p-home",
+          "field": "color",
+          "value": "#22c55e",
+          "ts": 1793606400001,
+          "device": "app"
+        },
+        {
+          "id": "app-p-home-created_at-1793606400001",
+          "entity": "project",
+          "entityId": "p-home",
+          "field": "created_at",
+          "value": 1793602800000,
+          "ts": 1793606400001,
+          "device": "app"
+        },
+        {
+          "id": "app-p-home-deleted_at-1793606400001",
+          "entity": "project",
+          "entityId": "p-home",
+          "field": "deleted_at",
+          "value": null,
+          "ts": 1793606400001,
+          "device": "app"
+        },
+        {
+          "id": "app-p-home-name-1793606400001",
+          "entity": "project",
+          "entityId": "p-home",
+          "field": "name",
+          "value": "Home",
+          "ts": 1793606400001,
+          "device": "app"
+        },
+        {
+          "id": "app-p-home-parent_id-1793606400001",
+          "entity": "project",
+          "entityId": "p-home",
+          "field": "parent_id",
+          "value": null,
+          "ts": 1793606400001,
+          "device": "app"
+        },
+        {
+          "id": "app-p-home-position-1793606400001",
+          "entity": "project",
+          "entityId": "p-home",
+          "field": "position",
+          "value": 1000,
+          "ts": 1793606400001,
+          "device": "app"
+        }
+      ],
+      "device": "vault:vectors",
+      "whole": true,
+      "want": {
+        "pushed": [
+          {
+            "id": "v-a08cc3611f4ef64b9743418dbd0d9eaebaf0441a",
+            "entity": "project",
+            "entityId": "250acda1-348e-8fcc-bfd6-8c6637c6db84",
+            "field": "archived",
+            "value": false,
+            "ts": 1793610060000,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-8b6f1caf26859dce7a22c6d21b8d1920696ba107",
+            "entity": "project",
+            "entityId": "250acda1-348e-8fcc-bfd6-8c6637c6db84",
+            "field": "color",
+            "value": "#ec4899",
+            "ts": 1793610060000,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-5242e7fbca8bc1e190c98f162b788fb34b943ea4",
+            "entity": "project",
+            "entityId": "250acda1-348e-8fcc-bfd6-8c6637c6db84",
+            "field": "created_at",
+            "value": 1793610060000,
+            "ts": 1793610060000,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-36f834f33734addbfc45878168a4164fb801e45f",
+            "entity": "project",
+            "entityId": "250acda1-348e-8fcc-bfd6-8c6637c6db84",
+            "field": "deleted_at",
+            "value": null,
+            "ts": 1793610060000,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-f939e197299021846c4e74f8028b8841348ea5ff",
+            "entity": "project",
+            "entityId": "250acda1-348e-8fcc-bfd6-8c6637c6db84",
+            "field": "icon",
+            "value": null,
+            "ts": 1793610060000,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-978a108d12483a61a9db67d83157ce8db4772aa5",
+            "entity": "project",
+            "entityId": "250acda1-348e-8fcc-bfd6-8c6637c6db84",
+            "field": "name",
+            "value": "Life",
+            "ts": 1793610060000,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-bcc5141fb4f9c43eff52e6bc43aacd0374546fc3",
+            "entity": "project",
+            "entityId": "250acda1-348e-8fcc-bfd6-8c6637c6db84",
+            "field": "parent_id",
+            "value": null,
+            "ts": 1793610060000,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-af32b9eb3a2f76cde0108c6232b71466db11d405",
+            "entity": "project",
+            "entityId": "250acda1-348e-8fcc-bfd6-8c6637c6db84",
+            "field": "position",
+            "value": 2000,
+            "ts": 1793610060000,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-aac110a58cf0c1495903f610ce1a50d095f9f31e",
+            "entity": "project",
+            "entityId": "3971693a-81ca-84d0-8781-c929fa1952ba",
+            "field": "archived",
+            "value": false,
+            "ts": 1793610060001,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-d075d79d490ebda8090052386c00dc93e4bb813b",
+            "entity": "project",
+            "entityId": "3971693a-81ca-84d0-8781-c929fa1952ba",
+            "field": "color",
+            "value": "#ef4444",
+            "ts": 1793610060001,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-7fc382d12a223de0190805fb5c0b1d48e610ecde",
+            "entity": "project",
+            "entityId": "3971693a-81ca-84d0-8781-c929fa1952ba",
+            "field": "created_at",
+            "value": 1793610060000,
+            "ts": 1793610060001,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-e8d2354190f613fd74fed3afba251d8ed6c96498",
+            "entity": "project",
+            "entityId": "3971693a-81ca-84d0-8781-c929fa1952ba",
+            "field": "deleted_at",
+            "value": null,
+            "ts": 1793610060001,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-fdced805835f2e31d255972222dafe06f9738efd",
+            "entity": "project",
+            "entityId": "3971693a-81ca-84d0-8781-c929fa1952ba",
+            "field": "icon",
+            "value": null,
+            "ts": 1793610060001,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-d1db8c752a4cb1f05578595f4386f64bd23ab732",
+            "entity": "project",
+            "entityId": "3971693a-81ca-84d0-8781-c929fa1952ba",
+            "field": "name",
+            "value": "Work",
+            "ts": 1793610060001,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-f6914404e70557ae0d0ae49e8bf79f51306c2e87",
+            "entity": "project",
+            "entityId": "3971693a-81ca-84d0-8781-c929fa1952ba",
+            "field": "parent_id",
+            "value": null,
+            "ts": 1793610060001,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-beab482a8d68c83114fb711c676095cb4f7aca84",
+            "entity": "project",
+            "entityId": "3971693a-81ca-84d0-8781-c929fa1952ba",
+            "field": "position",
+            "value": 2000,
+            "ts": 1793610060001,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-c05179d16537b071358ca66a7b924a989c7b19b6",
+            "entity": "task",
+            "entityId": "8c5e196c-864a-84d1-9438-eddb6668f0d6",
+            "field": "blocked_by",
+            "value": [],
+            "ts": 1793610060002,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-be5abba87fe6baaa3923ce379ed6b079a751b82b",
+            "entity": "task",
+            "entityId": "8c5e196c-864a-84d1-9438-eddb6668f0d6",
+            "field": "completed_at",
+            "value": null,
+            "ts": 1793610060002,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-b8adf2d1231f4380e6f52a9234d4d291fffb49c6",
+            "entity": "task",
+            "entityId": "8c5e196c-864a-84d1-9438-eddb6668f0d6",
+            "field": "completed_by",
+            "value": null,
+            "ts": 1793610060002,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-82f08ffeae380defba839dd5f236ea9c8ff0ec83",
+            "entity": "task",
+            "entityId": "8c5e196c-864a-84d1-9438-eddb6668f0d6",
+            "field": "created_at",
+            "value": 1793610060000,
+            "ts": 1793610060002,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-73c3b25cd75d498b6ee53c8627aab69bd312fb00",
+            "entity": "task",
+            "entityId": "8c5e196c-864a-84d1-9438-eddb6668f0d6",
+            "field": "deadline",
+            "value": null,
+            "ts": 1793610060002,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-b60fc5201a50aa014a027ad62f3da88b1eae8789",
+            "entity": "task",
+            "entityId": "8c5e196c-864a-84d1-9438-eddb6668f0d6",
+            "field": "deleted_at",
+            "value": null,
+            "ts": 1793610060002,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-ac938d0a17435a501347f8e0730dab99ae50cf63",
+            "entity": "task",
+            "entityId": "8c5e196c-864a-84d1-9438-eddb6668f0d6",
+            "field": "description",
+            "value": "",
+            "ts": 1793610060002,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-0d79522b5bc61ad7400727a93e3057f8528bee14",
+            "entity": "task",
+            "entityId": "8c5e196c-864a-84d1-9438-eddb6668f0d6",
+            "field": "due",
+            "value": null,
+            "ts": 1793610060002,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-17b4f560666db80bb7e19ced260668887f8c2f9e",
+            "entity": "task",
+            "entityId": "8c5e196c-864a-84d1-9438-eddb6668f0d6",
+            "field": "estimate_minutes",
+            "value": null,
+            "ts": 1793610060002,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-6e10fea26f9504f7067d3643dcacf131763d730a",
+            "entity": "task",
+            "entityId": "8c5e196c-864a-84d1-9438-eddb6668f0d6",
+            "field": "evening",
+            "value": false,
+            "ts": 1793610060002,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-2ee6ac522608da0cc6df10061c737dac36e836e6",
+            "entity": "task",
+            "entityId": "8c5e196c-864a-84d1-9438-eddb6668f0d6",
+            "field": "labels",
+            "value": [],
+            "ts": 1793610060002,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-5524eae9db3e61fa977317386b0af5c9758934f3",
+            "entity": "task",
+            "entityId": "8c5e196c-864a-84d1-9438-eddb6668f0d6",
+            "field": "parent_id",
+            "value": null,
+            "ts": 1793610060002,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-6d798232a3c5ab1c97be56869e101e3cdd41d831",
+            "entity": "task",
+            "entityId": "8c5e196c-864a-84d1-9438-eddb6668f0d6",
+            "field": "priority",
+            "value": 4,
+            "ts": 1793610060002,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-8c4719bba714e0e81dbdf45fd0feec391164ab78",
+            "entity": "task",
+            "entityId": "8c5e196c-864a-84d1-9438-eddb6668f0d6",
+            "field": "project_id",
+            "value": "3971693a-81ca-84d0-8781-c929fa1952ba",
+            "ts": 1793610060002,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-76822a95edbcb89d04c9e105cbd75fae98cee206",
+            "entity": "task",
+            "entityId": "8c5e196c-864a-84d1-9438-eddb6668f0d6",
+            "field": "recurrence",
+            "value": null,
+            "ts": 1793610060002,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-48b5ef0aac2e1a11d57f357f9c0d58bbd2362049",
+            "entity": "task",
+            "entityId": "8c5e196c-864a-84d1-9438-eddb6668f0d6",
+            "field": "section_id",
+            "value": null,
+            "ts": 1793610060002,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-16e30b050bca84f95947f03d62cf6d45d054c157",
+            "entity": "task",
+            "entityId": "8c5e196c-864a-84d1-9438-eddb6668f0d6",
+            "field": "start",
+            "value": null,
+            "ts": 1793610060002,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-41d1235618d54db59de73f0c2d3e936873dcfed1",
+            "entity": "task",
+            "entityId": "8c5e196c-864a-84d1-9438-eddb6668f0d6",
+            "field": "title",
+            "value": "Draft the plan",
+            "ts": 1793610060002,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-72d8d9c619e8fa9a3adfc433f970efc93a6dbadb",
+            "entity": "task",
+            "entityId": "d72f5540-0bdd-8628-86d8-19e32793baf2",
+            "field": "blocked_by",
+            "value": [],
+            "ts": 1793610060003,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-8ed833dd78ee0e029a011fd475713734e9b9a7b5",
+            "entity": "task",
+            "entityId": "d72f5540-0bdd-8628-86d8-19e32793baf2",
+            "field": "completed_at",
+            "value": null,
+            "ts": 1793610060003,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-b576d6d2125ece96bebd64699c55906ffc37c336",
+            "entity": "task",
+            "entityId": "d72f5540-0bdd-8628-86d8-19e32793baf2",
+            "field": "completed_by",
+            "value": null,
+            "ts": 1793610060003,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-010d2f53d6d26289ee5792c6aeb8178479dd6c07",
+            "entity": "task",
+            "entityId": "d72f5540-0bdd-8628-86d8-19e32793baf2",
+            "field": "created_at",
+            "value": 1793610060000,
+            "ts": 1793610060003,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-98d1412fbd2ef1cb7cb9f9a085e85ce0279a477c",
+            "entity": "task",
+            "entityId": "d72f5540-0bdd-8628-86d8-19e32793baf2",
+            "field": "deadline",
+            "value": null,
+            "ts": 1793610060003,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-cd6e51899731febbea02a322e00367ab8528e763",
+            "entity": "task",
+            "entityId": "d72f5540-0bdd-8628-86d8-19e32793baf2",
+            "field": "deleted_at",
+            "value": null,
+            "ts": 1793610060003,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-650d6efe131438ad86be4f8a9ce6c14adaf1298c",
+            "entity": "task",
+            "entityId": "d72f5540-0bdd-8628-86d8-19e32793baf2",
+            "field": "description",
+            "value": "",
+            "ts": 1793610060003,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-77d5abdfed9e6e48cf0fae5f7f07214730e62421",
+            "entity": "task",
+            "entityId": "d72f5540-0bdd-8628-86d8-19e32793baf2",
+            "field": "due",
+            "value": null,
+            "ts": 1793610060003,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-5026a6472891ad1e33d6cc08112b4ffc49414bf1",
+            "entity": "task",
+            "entityId": "d72f5540-0bdd-8628-86d8-19e32793baf2",
+            "field": "estimate_minutes",
+            "value": null,
+            "ts": 1793610060003,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-576e9ab7f07d4c90927ab4802fb2a0f0d09000b9",
+            "entity": "task",
+            "entityId": "d72f5540-0bdd-8628-86d8-19e32793baf2",
+            "field": "evening",
+            "value": false,
+            "ts": 1793610060003,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-8d57277764d7cdbac81efcf294a6d2da2149aed5",
+            "entity": "task",
+            "entityId": "d72f5540-0bdd-8628-86d8-19e32793baf2",
+            "field": "labels",
+            "value": [],
+            "ts": 1793610060003,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-92458a780739831a6f40c3aa687c14612be47319",
+            "entity": "task",
+            "entityId": "d72f5540-0bdd-8628-86d8-19e32793baf2",
+            "field": "parent_id",
+            "value": null,
+            "ts": 1793610060003,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-420a1260990a58ff20d43e4a7fb6e7e043304db2",
+            "entity": "task",
+            "entityId": "d72f5540-0bdd-8628-86d8-19e32793baf2",
+            "field": "priority",
+            "value": 4,
+            "ts": 1793610060003,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-ef6a4c78687798763a83dfc289914760bc554f25",
+            "entity": "task",
+            "entityId": "d72f5540-0bdd-8628-86d8-19e32793baf2",
+            "field": "project_id",
+            "value": "250acda1-348e-8fcc-bfd6-8c6637c6db84",
+            "ts": 1793610060003,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-02ceac55b230debd81fd333ce2c6131730ed92ca",
+            "entity": "task",
+            "entityId": "d72f5540-0bdd-8628-86d8-19e32793baf2",
+            "field": "recurrence",
+            "value": null,
+            "ts": 1793610060003,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-951eca861188c452ca4d56bb71d57ee46b138b9b",
+            "entity": "task",
+            "entityId": "d72f5540-0bdd-8628-86d8-19e32793baf2",
+            "field": "section_id",
+            "value": null,
+            "ts": 1793610060003,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-68de0e9528ef774467c77c322362618b7a90704e",
+            "entity": "task",
+            "entityId": "d72f5540-0bdd-8628-86d8-19e32793baf2",
+            "field": "start",
+            "value": null,
+            "ts": 1793610060003,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-d87ff3146927d3c3dba1376d8640949b87ae0d92",
+            "entity": "task",
+            "entityId": "d72f5540-0bdd-8628-86d8-19e32793baf2",
+            "field": "title",
+            "value": "Post the letter",
+            "ts": 1793610060003,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-7f1cce2e6f41fc370bbb4a0d2a22327046fe465a",
+            "entity": "task",
+            "entityId": "da67d022-6b42-81c5-be8e-b8def2409b95",
+            "field": "blocked_by",
+            "value": [],
+            "ts": 1793610060004,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-fae25acb1fbd1d9d0eb887e9286a4073ca10e084",
+            "entity": "task",
+            "entityId": "da67d022-6b42-81c5-be8e-b8def2409b95",
+            "field": "completed_at",
+            "value": null,
+            "ts": 1793610060004,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-0ab68c9fa9bd88fa657b3cffdbac2b7c4ac72d6e",
+            "entity": "task",
+            "entityId": "da67d022-6b42-81c5-be8e-b8def2409b95",
+            "field": "completed_by",
+            "value": null,
+            "ts": 1793610060004,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-6e40410988ba084528a969c8913ba5ef3abad4aa",
+            "entity": "task",
+            "entityId": "da67d022-6b42-81c5-be8e-b8def2409b95",
+            "field": "created_at",
+            "value": 1793610060000,
+            "ts": 1793610060004,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-106573cfd45a8a4d5adb6db1c1d42fccb29671fa",
+            "entity": "task",
+            "entityId": "da67d022-6b42-81c5-be8e-b8def2409b95",
+            "field": "deadline",
+            "value": null,
+            "ts": 1793610060004,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-9332fcbb2d8895b6e7a75404b303ec4e9871f1ba",
+            "entity": "task",
+            "entityId": "da67d022-6b42-81c5-be8e-b8def2409b95",
+            "field": "deleted_at",
+            "value": null,
+            "ts": 1793610060004,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-a29f14658cc728e1607a0ef4b735c4fde0780203",
+            "entity": "task",
+            "entityId": "da67d022-6b42-81c5-be8e-b8def2409b95",
+            "field": "description",
+            "value": "",
+            "ts": 1793610060004,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-d9bc7405a9305d4009af4c74f7d86199bb92dfb7",
+            "entity": "task",
+            "entityId": "da67d022-6b42-81c5-be8e-b8def2409b95",
+            "field": "due",
+            "value": null,
+            "ts": 1793610060004,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-6de09855384c1e48e2bb6dae08b83a0d9bae5af7",
+            "entity": "task",
+            "entityId": "da67d022-6b42-81c5-be8e-b8def2409b95",
+            "field": "estimate_minutes",
+            "value": null,
+            "ts": 1793610060004,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-8731ad13845cc433a2b0f0cb806447f73f6dbdb1",
+            "entity": "task",
+            "entityId": "da67d022-6b42-81c5-be8e-b8def2409b95",
+            "field": "evening",
+            "value": false,
+            "ts": 1793610060004,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-f397a4713a0b2881779d076075d60d5b11349c90",
+            "entity": "task",
+            "entityId": "da67d022-6b42-81c5-be8e-b8def2409b95",
+            "field": "labels",
+            "value": [],
+            "ts": 1793610060004,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-e6496a89169f0c22a467606bbf0d5aa3627f32bd",
+            "entity": "task",
+            "entityId": "da67d022-6b42-81c5-be8e-b8def2409b95",
+            "field": "parent_id",
+            "value": null,
+            "ts": 1793610060004,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-743580a98c1b4b7e3634d486342181e4b3b60efd",
+            "entity": "task",
+            "entityId": "da67d022-6b42-81c5-be8e-b8def2409b95",
+            "field": "priority",
+            "value": 4,
+            "ts": 1793610060004,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-6786c0f16fe3e77b8e4c7ef82a51b52280966231",
+            "entity": "task",
+            "entityId": "da67d022-6b42-81c5-be8e-b8def2409b95",
+            "field": "project_id",
+            "value": "p-home",
+            "ts": 1793610060004,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-3dcc63dec5bf213896e32d18b4937c46fa3cea50",
+            "entity": "task",
+            "entityId": "da67d022-6b42-81c5-be8e-b8def2409b95",
+            "field": "recurrence",
+            "value": null,
+            "ts": 1793610060004,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-996ac3f3c1b2cc7124fe5fe5060ea03269e310f8",
+            "entity": "task",
+            "entityId": "da67d022-6b42-81c5-be8e-b8def2409b95",
+            "field": "section_id",
+            "value": null,
+            "ts": 1793610060004,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-5df5cfe444af1592283f6608d7a2cefefd58993d",
+            "entity": "task",
+            "entityId": "da67d022-6b42-81c5-be8e-b8def2409b95",
+            "field": "start",
+            "value": null,
+            "ts": 1793610060004,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-44c27408ea6679076be98348c6716b87cd74bb07",
+            "entity": "task",
+            "entityId": "da67d022-6b42-81c5-be8e-b8def2409b95",
+            "field": "title",
+            "value": "Fix the boiler",
+            "ts": 1793610060004,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-279ba67333df2b74337eb34e36847fbcf184fde9",
+            "entity": "task",
+            "entityId": "f21a86cb-2c6f-8641-9f3d-b8f7884fc475",
+            "field": "blocked_by",
+            "value": [],
+            "ts": 1793610060005,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-d4f2213342da5e47db5ac9e788bc41d1941c6738",
+            "entity": "task",
+            "entityId": "f21a86cb-2c6f-8641-9f3d-b8f7884fc475",
+            "field": "completed_at",
+            "value": null,
+            "ts": 1793610060005,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-5a1f912cd36288ab389374fb841bd7726802678b",
+            "entity": "task",
+            "entityId": "f21a86cb-2c6f-8641-9f3d-b8f7884fc475",
+            "field": "completed_by",
+            "value": null,
+            "ts": 1793610060005,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-7043abf43a2d705ba5ba31efeb78445f7964757b",
+            "entity": "task",
+            "entityId": "f21a86cb-2c6f-8641-9f3d-b8f7884fc475",
+            "field": "created_at",
+            "value": 1793610060000,
+            "ts": 1793610060005,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-65ce995336cdedf96515e72187cbe4b7cb64cf26",
+            "entity": "task",
+            "entityId": "f21a86cb-2c6f-8641-9f3d-b8f7884fc475",
+            "field": "deadline",
+            "value": null,
+            "ts": 1793610060005,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-ee2bf8cf161b091a8c8004570ba31f663922ca4b",
+            "entity": "task",
+            "entityId": "f21a86cb-2c6f-8641-9f3d-b8f7884fc475",
+            "field": "deleted_at",
+            "value": null,
+            "ts": 1793610060005,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-241cd5c76694b437604e82b66869baa01b72f247",
+            "entity": "task",
+            "entityId": "f21a86cb-2c6f-8641-9f3d-b8f7884fc475",
+            "field": "description",
+            "value": "",
+            "ts": 1793610060005,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-9b6a5f1694496e43558a966522a8107d9dd184a3",
+            "entity": "task",
+            "entityId": "f21a86cb-2c6f-8641-9f3d-b8f7884fc475",
+            "field": "due",
+            "value": null,
+            "ts": 1793610060005,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-349d917aeca2a2d178d658e28f297216a43a6bf4",
+            "entity": "task",
+            "entityId": "f21a86cb-2c6f-8641-9f3d-b8f7884fc475",
+            "field": "estimate_minutes",
+            "value": null,
+            "ts": 1793610060005,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-14f685a8da81a6dcf8590b8d0d3cee567dfea732",
+            "entity": "task",
+            "entityId": "f21a86cb-2c6f-8641-9f3d-b8f7884fc475",
+            "field": "evening",
+            "value": false,
+            "ts": 1793610060005,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-01e027edf5fcc29f8cfdd7fd61352a88e87ba3e7",
+            "entity": "task",
+            "entityId": "f21a86cb-2c6f-8641-9f3d-b8f7884fc475",
+            "field": "labels",
+            "value": [],
+            "ts": 1793610060005,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-6d66dc62246aa33fe3707d0f5b6d55d455afc0ae",
+            "entity": "task",
+            "entityId": "f21a86cb-2c6f-8641-9f3d-b8f7884fc475",
+            "field": "parent_id",
+            "value": null,
+            "ts": 1793610060005,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-9a2f9bd950a3ca2b2d9bee0710f44d5c4b9473aa",
+            "entity": "task",
+            "entityId": "f21a86cb-2c6f-8641-9f3d-b8f7884fc475",
+            "field": "priority",
+            "value": 4,
+            "ts": 1793610060005,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-3f7644196fa85b796461f01d73a0895f68817f79",
+            "entity": "task",
+            "entityId": "f21a86cb-2c6f-8641-9f3d-b8f7884fc475",
+            "field": "project_id",
+            "value": "3971693a-81ca-84d0-8781-c929fa1952ba",
+            "ts": 1793610060005,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-cc28aff75f0811cf085d26f27034648ba865ca6b",
+            "entity": "task",
+            "entityId": "f21a86cb-2c6f-8641-9f3d-b8f7884fc475",
+            "field": "recurrence",
+            "value": null,
+            "ts": 1793610060005,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-de700007cb07264826c42cc6b92c48e016003e3b",
+            "entity": "task",
+            "entityId": "f21a86cb-2c6f-8641-9f3d-b8f7884fc475",
+            "field": "section_id",
+            "value": null,
+            "ts": 1793610060005,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-8c29a08b3db8a4ebcc752c8d75d4522fcd2d21fc",
+            "entity": "task",
+            "entityId": "f21a86cb-2c6f-8641-9f3d-b8f7884fc475",
+            "field": "start",
+            "value": null,
+            "ts": 1793610060005,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-08d06d0c952f3f5e47e82a9daee2320d65a052af",
+            "entity": "task",
+            "entityId": "f21a86cb-2c6f-8641-9f3d-b8f7884fc475",
+            "field": "title",
+            "value": "Review it",
+            "ts": 1793610060005,
+            "device": "vault:vectors"
+          }
+        ],
+        "files": {
+          "Life/Errands.md": "- [ ] Post the letter 🆔 d72f5540-0bdd-8628-86d8-19e32793baf2\n",
+          "Work/Plan.md": "# Plan\n\n- [ ] Draft the plan 🆔 8c5e196c-864a-84d1-9438-eddb6668f0d6\n  keep it short\n- [ ] Review it 🆔 f21a86cb-2c6f-8641-9f3d-b8f7884fc475\n- [ ] Fix the boiler [project:: Home] 🆔 da67d022-6b42-81c5-be8e-b8def2409b95\n\nThe end.\n"
+        },
+        "report": {
+          "written": 2,
+          "created": 4,
+          "updated": 0,
+          "trashed": 0,
+          "conflicts": 0,
+          "warnings": [],
+          "cursor": 95,
+          "events": [
+            {
+              "kind": "project",
+              "file": "Life",
+              "text": "created project \"Life\" for the folder Life"
+            },
+            {
+              "kind": "project",
+              "file": "Work",
+              "text": "created project \"Work\" for the folder Work"
+            },
+            {
+              "kind": "created",
+              "file": "Work/Plan.md",
+              "task": "8c5e196c-864a-84d1-9438-eddb6668f0d6",
+              "text": "created \"Draft the plan\" in Work/Plan.md"
+            },
+            {
+              "kind": "created",
+              "file": "Life/Errands.md",
+              "task": "d72f5540-0bdd-8628-86d8-19e32793baf2",
+              "text": "created \"Post the letter\" in Life/Errands.md"
+            },
+            {
+              "kind": "created",
+              "file": "Work/Plan.md",
+              "task": "da67d022-6b42-81c5-be8e-b8def2409b95",
+              "text": "created \"Fix the boiler\" in Work/Plan.md"
+            },
+            {
+              "kind": "created",
+              "file": "Work/Plan.md",
+              "task": "f21a86cb-2c6f-8641-9f3d-b8f7884fc475",
+              "text": "created \"Review it\" in Work/Plan.md"
+            },
+            {
+              "kind": "written",
+              "file": "Life/Errands.md",
+              "text": "wrote Life/Errands.md"
+            },
+            {
+              "kind": "written",
+              "file": "Work/Plan.md",
+              "text": "wrote Work/Plan.md"
+            }
+          ],
+          "projects": 2,
+          "tasks": 4
+        },
+        "state": {
+          "version": 2,
+          "device": "vault:vectors",
+          "profile": "default",
+          "server": "https://todo.example.com",
+          "cursor": 95,
+          "clock": 1793610060005,
+          "offset": 0,
+          "store": {
+            "project": {
+              "250acda1-348e-8fcc-bfd6-8c6637c6db84": {
+                "archived": {
+                  "v": false,
+                  "t": 1793610060000,
+                  "d": "vault:vectors"
+                },
+                "color": {
+                  "v": "#ec4899",
+                  "t": 1793610060000,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793610060000,
+                  "t": 1793610060000,
+                  "d": "vault:vectors"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793610060000,
+                  "d": "vault:vectors"
+                },
+                "icon": {
+                  "v": null,
+                  "t": 1793610060000,
+                  "d": "vault:vectors"
+                },
+                "name": {
+                  "v": "Life",
+                  "t": 1793610060000,
+                  "d": "vault:vectors"
+                },
+                "parent_id": {
+                  "v": null,
+                  "t": 1793610060000,
+                  "d": "vault:vectors"
+                },
+                "position": {
+                  "v": 2000,
+                  "t": 1793610060000,
+                  "d": "vault:vectors"
+                }
+              },
+              "3971693a-81ca-84d0-8781-c929fa1952ba": {
+                "archived": {
+                  "v": false,
+                  "t": 1793610060001,
+                  "d": "vault:vectors"
+                },
+                "color": {
+                  "v": "#ef4444",
+                  "t": 1793610060001,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793610060000,
+                  "t": 1793610060001,
+                  "d": "vault:vectors"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793610060001,
+                  "d": "vault:vectors"
+                },
+                "icon": {
+                  "v": null,
+                  "t": 1793610060001,
+                  "d": "vault:vectors"
+                },
+                "name": {
+                  "v": "Work",
+                  "t": 1793610060001,
+                  "d": "vault:vectors"
+                },
+                "parent_id": {
+                  "v": null,
+                  "t": 1793610060001,
+                  "d": "vault:vectors"
+                },
+                "position": {
+                  "v": 2000,
+                  "t": 1793610060001,
+                  "d": "vault:vectors"
+                }
+              },
+              "p-home": {
+                "archived": {
+                  "v": false,
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "color": {
+                  "v": "#22c55e",
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "created_at": {
+                  "v": 1793602800000,
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "name": {
+                  "v": "Home",
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "parent_id": {
+                  "v": null,
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "position": {
+                  "v": 1000,
+                  "t": 1793606400001,
+                  "d": "app"
+                }
+              }
+            },
+            "task": {
+              "8c5e196c-864a-84d1-9438-eddb6668f0d6": {
+                "blocked_by": {
+                  "v": [],
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "completed_at": {
+                  "v": null,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "completed_by": {
+                  "v": null,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793610060000,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "deadline": {
+                  "v": null,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "description": {
+                  "v": "",
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "due": {
+                  "v": null,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "estimate_minutes": {
+                  "v": null,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "evening": {
+                  "v": false,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "parent_id": {
+                  "v": null,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "project_id": {
+                  "v": "3971693a-81ca-84d0-8781-c929fa1952ba",
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "recurrence": {
+                  "v": null,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "section_id": {
+                  "v": null,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "start": {
+                  "v": null,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "title": {
+                  "v": "Draft the plan",
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                }
+              },
+              "d72f5540-0bdd-8628-86d8-19e32793baf2": {
+                "blocked_by": {
+                  "v": [],
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "completed_at": {
+                  "v": null,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "completed_by": {
+                  "v": null,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793610060000,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "deadline": {
+                  "v": null,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "description": {
+                  "v": "",
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "due": {
+                  "v": null,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "estimate_minutes": {
+                  "v": null,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "evening": {
+                  "v": false,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "parent_id": {
+                  "v": null,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "project_id": {
+                  "v": "250acda1-348e-8fcc-bfd6-8c6637c6db84",
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "recurrence": {
+                  "v": null,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "section_id": {
+                  "v": null,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "start": {
+                  "v": null,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "title": {
+                  "v": "Post the letter",
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                }
+              },
+              "da67d022-6b42-81c5-be8e-b8def2409b95": {
+                "blocked_by": {
+                  "v": [],
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "completed_at": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "completed_by": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793610060000,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "deadline": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "description": {
+                  "v": "",
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "due": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "estimate_minutes": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "evening": {
+                  "v": false,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "parent_id": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "project_id": {
+                  "v": "p-home",
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "recurrence": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "section_id": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "start": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "title": {
+                  "v": "Fix the boiler",
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                }
+              },
+              "f21a86cb-2c6f-8641-9f3d-b8f7884fc475": {
+                "blocked_by": {
+                  "v": [],
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "completed_at": {
+                  "v": null,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "completed_by": {
+                  "v": null,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793610060000,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "deadline": {
+                  "v": null,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "description": {
+                  "v": "",
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "due": {
+                  "v": null,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "estimate_minutes": {
+                  "v": null,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "evening": {
+                  "v": false,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "parent_id": {
+                  "v": null,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "project_id": {
+                  "v": "3971693a-81ca-84d0-8781-c929fa1952ba",
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "recurrence": {
+                  "v": null,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "section_id": {
+                  "v": null,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "start": {
+                  "v": null,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "title": {
+                  "v": "Review it",
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                }
+              }
+            }
+          },
+          "files": {
+            "Life/Errands.md": {
+              "project": "250acda1-348e-8fcc-bfd6-8c6637c6db84",
+              "hash": "8747e6fa000b5fda0ce83ad32370564309d8a553333b35268be07cd47af305cf",
+              "size": 64
+            },
+            "Work/Plan.md": {
+              "project": "3971693a-81ca-84d0-8781-c929fa1952ba",
+              "hash": "3cbb381abe9a56ba7ec00d7eaa1b3c80ed2627267574cd9afa4227e235e1b177",
+              "size": 235
+            }
+          },
+          "printed": {
+            "8c5e196c-864a-84d1-9438-eddb6668f0d6": "Work/Plan.md",
+            "d72f5540-0bdd-8628-86d8-19e32793baf2": "Life/Errands.md",
+            "da67d022-6b42-81c5-be8e-b8def2409b95": "Work/Plan.md",
+            "f21a86cb-2c6f-8641-9f3d-b8f7884fc475": "Work/Plan.md"
+          },
+          "initialized": true,
+          "whole": true,
+          "folders": {
+            "Life": "250acda1-348e-8fcc-bfd6-8c6637c6db84",
+            "Work": "3971693a-81ca-84d0-8781-c929fa1952ba"
+          }
+        }
+      }
+    },
+    {
+      "name": "both",
+      "now": 1793610120000,
+      "files": {
+        "Work/Plan.md": "# Plan\n\n- [x] Draft the plan 🆔 8c5e196c-864a-84d1-9438-eddb6668f0d6\n  keep it short\n- [ ] Review it 🆔 f21a86cb-2c6f-8641-9f3d-b8f7884fc475\n- [ ] Fix the boiler [project:: Home] 🆔 da67d022-6b42-81c5-be8e-b8def2409b95\n\nThe end.\n"
+      },
+      "server": [
+        {
+          "id": "app-f21a86cb-2c6f-8641-9f3d-b8f7884fc475-priority-1793610070001",
+          "entity": "task",
+          "entityId": "f21a86cb-2c6f-8641-9f3d-b8f7884fc475",
+          "field": "priority",
+          "value": 1,
+          "ts": 1793610070001,
+          "device": "app"
+        },
+        {
+          "id": "app-f21a86cb-2c6f-8641-9f3d-b8f7884fc475-title-1793610070001",
+          "entity": "task",
+          "entityId": "f21a86cb-2c6f-8641-9f3d-b8f7884fc475",
+          "field": "title",
+          "value": "Review it twice",
+          "ts": 1793610070001,
+          "device": "app"
+        }
+      ],
+      "want": {
+        "pushed": [
+          {
+            "id": "v-f7964a4e6ab8af41738d93bc206931e0951707af",
+            "entity": "task",
+            "entityId": "8c5e196c-864a-84d1-9438-eddb6668f0d6",
+            "field": "completed_at",
+            "value": 1793610120000,
+            "ts": 1793610120000,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-a3a1f7977ca6808bcb2ac28a7c58781590c1e75b",
+            "entity": "task",
+            "entityId": "8c5e196c-864a-84d1-9438-eddb6668f0d6",
+            "field": "completed_by",
+            "value": "user-1",
+            "ts": 1793610120000,
+            "device": "vault:vectors"
+          }
+        ],
+        "files": {
+          "Life/Errands.md": "- [ ] Post the letter 🆔 d72f5540-0bdd-8628-86d8-19e32793baf2\n",
+          "Work/Plan.md": "# Plan\n\n- [x] Draft the plan 🆔 8c5e196c-864a-84d1-9438-eddb6668f0d6\n  keep it short\n- [ ] Review it twice 🔺 🆔 f21a86cb-2c6f-8641-9f3d-b8f7884fc475\n- [ ] Fix the boiler [project:: Home] 🆔 da67d022-6b42-81c5-be8e-b8def2409b95\n\nThe end.\n"
+        },
+        "report": {
+          "written": 1,
+          "created": 0,
+          "updated": 1,
+          "trashed": 0,
+          "conflicts": 0,
+          "warnings": [],
+          "cursor": 99,
+          "events": [
+            {
+              "kind": "completed",
+              "file": "Work/Plan.md",
+              "task": "8c5e196c-864a-84d1-9438-eddb6668f0d6",
+              "text": "completed \"Draft the plan\""
+            },
+            {
+              "kind": "written",
+              "file": "Work/Plan.md",
+              "text": "wrote Work/Plan.md"
+            }
+          ],
+          "projects": 2,
+          "tasks": 4
+        },
+        "state": {
+          "version": 2,
+          "device": "vault:vectors",
+          "profile": "default",
+          "server": "https://todo.example.com",
+          "cursor": 99,
+          "clock": 1793610120000,
+          "offset": 0,
+          "store": {
+            "project": {
+              "250acda1-348e-8fcc-bfd6-8c6637c6db84": {
+                "archived": {
+                  "v": false,
+                  "t": 1793610060000,
+                  "d": "vault:vectors"
+                },
+                "color": {
+                  "v": "#ec4899",
+                  "t": 1793610060000,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793610060000,
+                  "t": 1793610060000,
+                  "d": "vault:vectors"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793610060000,
+                  "d": "vault:vectors"
+                },
+                "icon": {
+                  "v": null,
+                  "t": 1793610060000,
+                  "d": "vault:vectors"
+                },
+                "name": {
+                  "v": "Life",
+                  "t": 1793610060000,
+                  "d": "vault:vectors"
+                },
+                "parent_id": {
+                  "v": null,
+                  "t": 1793610060000,
+                  "d": "vault:vectors"
+                },
+                "position": {
+                  "v": 2000,
+                  "t": 1793610060000,
+                  "d": "vault:vectors"
+                }
+              },
+              "3971693a-81ca-84d0-8781-c929fa1952ba": {
+                "archived": {
+                  "v": false,
+                  "t": 1793610060001,
+                  "d": "vault:vectors"
+                },
+                "color": {
+                  "v": "#ef4444",
+                  "t": 1793610060001,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793610060000,
+                  "t": 1793610060001,
+                  "d": "vault:vectors"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793610060001,
+                  "d": "vault:vectors"
+                },
+                "icon": {
+                  "v": null,
+                  "t": 1793610060001,
+                  "d": "vault:vectors"
+                },
+                "name": {
+                  "v": "Work",
+                  "t": 1793610060001,
+                  "d": "vault:vectors"
+                },
+                "parent_id": {
+                  "v": null,
+                  "t": 1793610060001,
+                  "d": "vault:vectors"
+                },
+                "position": {
+                  "v": 2000,
+                  "t": 1793610060001,
+                  "d": "vault:vectors"
+                }
+              },
+              "p-home": {
+                "archived": {
+                  "v": false,
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "color": {
+                  "v": "#22c55e",
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "created_at": {
+                  "v": 1793602800000,
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "name": {
+                  "v": "Home",
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "parent_id": {
+                  "v": null,
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "position": {
+                  "v": 1000,
+                  "t": 1793606400001,
+                  "d": "app"
+                }
+              }
+            },
+            "task": {
+              "8c5e196c-864a-84d1-9438-eddb6668f0d6": {
+                "blocked_by": {
+                  "v": [],
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "completed_at": {
+                  "v": 1793610120000,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "completed_by": {
+                  "v": "user-1",
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793610060000,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "deadline": {
+                  "v": null,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "description": {
+                  "v": "",
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "due": {
+                  "v": null,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "estimate_minutes": {
+                  "v": null,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "evening": {
+                  "v": false,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "parent_id": {
+                  "v": null,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "project_id": {
+                  "v": "3971693a-81ca-84d0-8781-c929fa1952ba",
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "recurrence": {
+                  "v": null,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "section_id": {
+                  "v": null,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "start": {
+                  "v": null,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "title": {
+                  "v": "Draft the plan",
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                }
+              },
+              "d72f5540-0bdd-8628-86d8-19e32793baf2": {
+                "blocked_by": {
+                  "v": [],
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "completed_at": {
+                  "v": null,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "completed_by": {
+                  "v": null,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793610060000,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "deadline": {
+                  "v": null,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "description": {
+                  "v": "",
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "due": {
+                  "v": null,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "estimate_minutes": {
+                  "v": null,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "evening": {
+                  "v": false,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "parent_id": {
+                  "v": null,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "project_id": {
+                  "v": "250acda1-348e-8fcc-bfd6-8c6637c6db84",
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "recurrence": {
+                  "v": null,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "section_id": {
+                  "v": null,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "start": {
+                  "v": null,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "title": {
+                  "v": "Post the letter",
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                }
+              },
+              "da67d022-6b42-81c5-be8e-b8def2409b95": {
+                "blocked_by": {
+                  "v": [],
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "completed_at": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "completed_by": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793610060000,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "deadline": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "description": {
+                  "v": "",
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "due": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "estimate_minutes": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "evening": {
+                  "v": false,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "parent_id": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "project_id": {
+                  "v": "p-home",
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "recurrence": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "section_id": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "start": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "title": {
+                  "v": "Fix the boiler",
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                }
+              },
+              "f21a86cb-2c6f-8641-9f3d-b8f7884fc475": {
+                "blocked_by": {
+                  "v": [],
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "completed_at": {
+                  "v": null,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "completed_by": {
+                  "v": null,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793610060000,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "deadline": {
+                  "v": null,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "description": {
+                  "v": "",
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "due": {
+                  "v": null,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "estimate_minutes": {
+                  "v": null,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "evening": {
+                  "v": false,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "parent_id": {
+                  "v": null,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "priority": {
+                  "v": 1,
+                  "t": 1793610070001,
+                  "d": "app"
+                },
+                "project_id": {
+                  "v": "3971693a-81ca-84d0-8781-c929fa1952ba",
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "recurrence": {
+                  "v": null,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "section_id": {
+                  "v": null,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "start": {
+                  "v": null,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "title": {
+                  "v": "Review it twice",
+                  "t": 1793610070001,
+                  "d": "app"
+                }
+              }
+            }
+          },
+          "files": {
+            "Life/Errands.md": {
+              "project": "250acda1-348e-8fcc-bfd6-8c6637c6db84",
+              "hash": "8747e6fa000b5fda0ce83ad32370564309d8a553333b35268be07cd47af305cf",
+              "size": 64
+            },
+            "Work/Plan.md": {
+              "project": "3971693a-81ca-84d0-8781-c929fa1952ba",
+              "hash": "2c85fbc63a04c59ffdd81bc544415d6c25be8d9adb43a4a825b15fa06cca1b86",
+              "size": 246
+            }
+          },
+          "printed": {
+            "8c5e196c-864a-84d1-9438-eddb6668f0d6": "Work/Plan.md",
+            "d72f5540-0bdd-8628-86d8-19e32793baf2": "Life/Errands.md",
+            "da67d022-6b42-81c5-be8e-b8def2409b95": "Work/Plan.md",
+            "f21a86cb-2c6f-8641-9f3d-b8f7884fc475": "Work/Plan.md"
+          },
+          "initialized": true,
+          "whole": true,
+          "folders": {
+            "Life": "250acda1-348e-8fcc-bfd6-8c6637c6db84",
+            "Work": "3971693a-81ca-84d0-8781-c929fa1952ba"
+          }
+        }
+      }
+    },
+    {
+      "name": "moved-in-app",
+      "now": 1793610180000,
+      "server": [
+        {
+          "id": "app-f21a86cb-2c6f-8641-9f3d-b8f7884fc475-project_id-1793610130001",
+          "entity": "task",
+          "entityId": "f21a86cb-2c6f-8641-9f3d-b8f7884fc475",
+          "field": "project_id",
+          "value": "p-home",
+          "ts": 1793610130001,
+          "device": "app"
+        }
+      ],
+      "want": {
+        "pushed": [],
+        "files": {
+          "Life/Errands.md": "- [ ] Post the letter 🆔 d72f5540-0bdd-8628-86d8-19e32793baf2\n",
+          "Work/Plan.md": "# Plan\n\n- [x] Draft the plan 🆔 8c5e196c-864a-84d1-9438-eddb6668f0d6\n  keep it short\n- [ ] Review it twice [project:: Home] 🔺 🆔 f21a86cb-2c6f-8641-9f3d-b8f7884fc475\n- [ ] Fix the boiler [project:: Home] 🆔 da67d022-6b42-81c5-be8e-b8def2409b95\n\nThe end.\n"
+        },
+        "report": {
+          "written": 1,
+          "created": 0,
+          "updated": 0,
+          "trashed": 0,
+          "conflicts": 0,
+          "warnings": [],
+          "cursor": 100,
+          "events": [
+            {
+              "kind": "written",
+              "file": "Work/Plan.md",
+              "text": "wrote Work/Plan.md"
+            }
+          ],
+          "projects": 2,
+          "tasks": 4
+        },
+        "state": {
+          "version": 2,
+          "device": "vault:vectors",
+          "profile": "default",
+          "server": "https://todo.example.com",
+          "cursor": 100,
+          "clock": 1793610130001,
+          "offset": 0,
+          "store": {
+            "project": {
+              "250acda1-348e-8fcc-bfd6-8c6637c6db84": {
+                "archived": {
+                  "v": false,
+                  "t": 1793610060000,
+                  "d": "vault:vectors"
+                },
+                "color": {
+                  "v": "#ec4899",
+                  "t": 1793610060000,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793610060000,
+                  "t": 1793610060000,
+                  "d": "vault:vectors"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793610060000,
+                  "d": "vault:vectors"
+                },
+                "icon": {
+                  "v": null,
+                  "t": 1793610060000,
+                  "d": "vault:vectors"
+                },
+                "name": {
+                  "v": "Life",
+                  "t": 1793610060000,
+                  "d": "vault:vectors"
+                },
+                "parent_id": {
+                  "v": null,
+                  "t": 1793610060000,
+                  "d": "vault:vectors"
+                },
+                "position": {
+                  "v": 2000,
+                  "t": 1793610060000,
+                  "d": "vault:vectors"
+                }
+              },
+              "3971693a-81ca-84d0-8781-c929fa1952ba": {
+                "archived": {
+                  "v": false,
+                  "t": 1793610060001,
+                  "d": "vault:vectors"
+                },
+                "color": {
+                  "v": "#ef4444",
+                  "t": 1793610060001,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793610060000,
+                  "t": 1793610060001,
+                  "d": "vault:vectors"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793610060001,
+                  "d": "vault:vectors"
+                },
+                "icon": {
+                  "v": null,
+                  "t": 1793610060001,
+                  "d": "vault:vectors"
+                },
+                "name": {
+                  "v": "Work",
+                  "t": 1793610060001,
+                  "d": "vault:vectors"
+                },
+                "parent_id": {
+                  "v": null,
+                  "t": 1793610060001,
+                  "d": "vault:vectors"
+                },
+                "position": {
+                  "v": 2000,
+                  "t": 1793610060001,
+                  "d": "vault:vectors"
+                }
+              },
+              "p-home": {
+                "archived": {
+                  "v": false,
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "color": {
+                  "v": "#22c55e",
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "created_at": {
+                  "v": 1793602800000,
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "name": {
+                  "v": "Home",
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "parent_id": {
+                  "v": null,
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "position": {
+                  "v": 1000,
+                  "t": 1793606400001,
+                  "d": "app"
+                }
+              }
+            },
+            "task": {
+              "8c5e196c-864a-84d1-9438-eddb6668f0d6": {
+                "blocked_by": {
+                  "v": [],
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "completed_at": {
+                  "v": 1793610120000,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "completed_by": {
+                  "v": "user-1",
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793610060000,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "deadline": {
+                  "v": null,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "description": {
+                  "v": "",
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "due": {
+                  "v": null,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "estimate_minutes": {
+                  "v": null,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "evening": {
+                  "v": false,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "parent_id": {
+                  "v": null,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "project_id": {
+                  "v": "3971693a-81ca-84d0-8781-c929fa1952ba",
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "recurrence": {
+                  "v": null,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "section_id": {
+                  "v": null,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "start": {
+                  "v": null,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "title": {
+                  "v": "Draft the plan",
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                }
+              },
+              "d72f5540-0bdd-8628-86d8-19e32793baf2": {
+                "blocked_by": {
+                  "v": [],
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "completed_at": {
+                  "v": null,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "completed_by": {
+                  "v": null,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793610060000,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "deadline": {
+                  "v": null,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "description": {
+                  "v": "",
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "due": {
+                  "v": null,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "estimate_minutes": {
+                  "v": null,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "evening": {
+                  "v": false,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "parent_id": {
+                  "v": null,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "project_id": {
+                  "v": "250acda1-348e-8fcc-bfd6-8c6637c6db84",
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "recurrence": {
+                  "v": null,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "section_id": {
+                  "v": null,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "start": {
+                  "v": null,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "title": {
+                  "v": "Post the letter",
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                }
+              },
+              "da67d022-6b42-81c5-be8e-b8def2409b95": {
+                "blocked_by": {
+                  "v": [],
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "completed_at": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "completed_by": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793610060000,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "deadline": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "description": {
+                  "v": "",
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "due": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "estimate_minutes": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "evening": {
+                  "v": false,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "parent_id": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "project_id": {
+                  "v": "p-home",
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "recurrence": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "section_id": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "start": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "title": {
+                  "v": "Fix the boiler",
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                }
+              },
+              "f21a86cb-2c6f-8641-9f3d-b8f7884fc475": {
+                "blocked_by": {
+                  "v": [],
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "completed_at": {
+                  "v": null,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "completed_by": {
+                  "v": null,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793610060000,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "deadline": {
+                  "v": null,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "description": {
+                  "v": "",
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "due": {
+                  "v": null,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "estimate_minutes": {
+                  "v": null,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "evening": {
+                  "v": false,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "parent_id": {
+                  "v": null,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "priority": {
+                  "v": 1,
+                  "t": 1793610070001,
+                  "d": "app"
+                },
+                "project_id": {
+                  "v": "p-home",
+                  "t": 1793610130001,
+                  "d": "app"
+                },
+                "recurrence": {
+                  "v": null,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "section_id": {
+                  "v": null,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "start": {
+                  "v": null,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "title": {
+                  "v": "Review it twice",
+                  "t": 1793610070001,
+                  "d": "app"
+                }
+              }
+            }
+          },
+          "files": {
+            "Life/Errands.md": {
+              "project": "250acda1-348e-8fcc-bfd6-8c6637c6db84",
+              "hash": "8747e6fa000b5fda0ce83ad32370564309d8a553333b35268be07cd47af305cf",
+              "size": 64
+            },
+            "Work/Plan.md": {
+              "project": "3971693a-81ca-84d0-8781-c929fa1952ba",
+              "hash": "3e1cc7ed8d17e33a6fd70c7f3943985b16f70b8a10671eb5a6a0c4a34dcc3988",
+              "size": 263
+            }
+          },
+          "printed": {
+            "8c5e196c-864a-84d1-9438-eddb6668f0d6": "Work/Plan.md",
+            "d72f5540-0bdd-8628-86d8-19e32793baf2": "Life/Errands.md",
+            "da67d022-6b42-81c5-be8e-b8def2409b95": "Work/Plan.md",
+            "f21a86cb-2c6f-8641-9f3d-b8f7884fc475": "Work/Plan.md"
+          },
+          "initialized": true,
+          "whole": true,
+          "folders": {
+            "Life": "250acda1-348e-8fcc-bfd6-8c6637c6db84",
+            "Work": "3971693a-81ca-84d0-8781-c929fa1952ba"
+          }
+        }
+      }
+    },
+    {
+      "name": "note-moved",
+      "now": 1793610240000,
+      "files": {
+        "Home/Errands.md": "- [ ] Post the letter 🆔 d72f5540-0bdd-8628-86d8-19e32793baf2\n",
+        "Life/Errands.md": null
+      },
+      "want": {
+        "pushed": [
+          {
+            "id": "v-6de637d26b28e518aa6b17726ca8c079f47cd41f",
+            "entity": "task",
+            "entityId": "d72f5540-0bdd-8628-86d8-19e32793baf2",
+            "field": "project_id",
+            "value": "p-home",
+            "ts": 1793610240000,
+            "device": "vault:vectors"
+          }
+        ],
+        "files": {
+          "Home/Errands.md": "- [ ] Post the letter 🆔 d72f5540-0bdd-8628-86d8-19e32793baf2\n",
+          "Work/Plan.md": "# Plan\n\n- [x] Draft the plan 🆔 8c5e196c-864a-84d1-9438-eddb6668f0d6\n  keep it short\n- [ ] Review it twice [project:: Home] 🔺 🆔 f21a86cb-2c6f-8641-9f3d-b8f7884fc475\n- [ ] Fix the boiler [project:: Home] 🆔 da67d022-6b42-81c5-be8e-b8def2409b95\n\nThe end.\n"
+        },
+        "report": {
+          "written": 0,
+          "created": 0,
+          "updated": 1,
+          "trashed": 0,
+          "conflicts": 0,
+          "warnings": [],
+          "cursor": 101,
+          "events": [
+            {
+              "kind": "updated",
+              "file": "Home/Errands.md",
+              "task": "d72f5540-0bdd-8628-86d8-19e32793baf2",
+              "text": "updated \"Post the letter\" (project)"
+            }
+          ],
+          "projects": 3,
+          "tasks": 4
+        },
+        "state": {
+          "version": 2,
+          "device": "vault:vectors",
+          "profile": "default",
+          "server": "https://todo.example.com",
+          "cursor": 101,
+          "clock": 1793610240000,
+          "offset": 0,
+          "store": {
+            "project": {
+              "250acda1-348e-8fcc-bfd6-8c6637c6db84": {
+                "archived": {
+                  "v": false,
+                  "t": 1793610060000,
+                  "d": "vault:vectors"
+                },
+                "color": {
+                  "v": "#ec4899",
+                  "t": 1793610060000,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793610060000,
+                  "t": 1793610060000,
+                  "d": "vault:vectors"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793610060000,
+                  "d": "vault:vectors"
+                },
+                "icon": {
+                  "v": null,
+                  "t": 1793610060000,
+                  "d": "vault:vectors"
+                },
+                "name": {
+                  "v": "Life",
+                  "t": 1793610060000,
+                  "d": "vault:vectors"
+                },
+                "parent_id": {
+                  "v": null,
+                  "t": 1793610060000,
+                  "d": "vault:vectors"
+                },
+                "position": {
+                  "v": 2000,
+                  "t": 1793610060000,
+                  "d": "vault:vectors"
+                }
+              },
+              "3971693a-81ca-84d0-8781-c929fa1952ba": {
+                "archived": {
+                  "v": false,
+                  "t": 1793610060001,
+                  "d": "vault:vectors"
+                },
+                "color": {
+                  "v": "#ef4444",
+                  "t": 1793610060001,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793610060000,
+                  "t": 1793610060001,
+                  "d": "vault:vectors"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793610060001,
+                  "d": "vault:vectors"
+                },
+                "icon": {
+                  "v": null,
+                  "t": 1793610060001,
+                  "d": "vault:vectors"
+                },
+                "name": {
+                  "v": "Work",
+                  "t": 1793610060001,
+                  "d": "vault:vectors"
+                },
+                "parent_id": {
+                  "v": null,
+                  "t": 1793610060001,
+                  "d": "vault:vectors"
+                },
+                "position": {
+                  "v": 2000,
+                  "t": 1793610060001,
+                  "d": "vault:vectors"
+                }
+              },
+              "p-home": {
+                "archived": {
+                  "v": false,
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "color": {
+                  "v": "#22c55e",
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "created_at": {
+                  "v": 1793602800000,
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "name": {
+                  "v": "Home",
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "parent_id": {
+                  "v": null,
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "position": {
+                  "v": 1000,
+                  "t": 1793606400001,
+                  "d": "app"
+                }
+              }
+            },
+            "task": {
+              "8c5e196c-864a-84d1-9438-eddb6668f0d6": {
+                "blocked_by": {
+                  "v": [],
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "completed_at": {
+                  "v": 1793610120000,
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "completed_by": {
+                  "v": "user-1",
+                  "t": 1793610120000,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793610060000,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "deadline": {
+                  "v": null,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "description": {
+                  "v": "",
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "due": {
+                  "v": null,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "estimate_minutes": {
+                  "v": null,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "evening": {
+                  "v": false,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "parent_id": {
+                  "v": null,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "project_id": {
+                  "v": "3971693a-81ca-84d0-8781-c929fa1952ba",
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "recurrence": {
+                  "v": null,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "section_id": {
+                  "v": null,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "start": {
+                  "v": null,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "title": {
+                  "v": "Draft the plan",
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                }
+              },
+              "d72f5540-0bdd-8628-86d8-19e32793baf2": {
+                "blocked_by": {
+                  "v": [],
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "completed_at": {
+                  "v": null,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "completed_by": {
+                  "v": null,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793610060000,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "deadline": {
+                  "v": null,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "description": {
+                  "v": "",
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "due": {
+                  "v": null,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "estimate_minutes": {
+                  "v": null,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "evening": {
+                  "v": false,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "parent_id": {
+                  "v": null,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "project_id": {
+                  "v": "p-home",
+                  "t": 1793610240000,
+                  "d": "vault:vectors"
+                },
+                "recurrence": {
+                  "v": null,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "section_id": {
+                  "v": null,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "start": {
+                  "v": null,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "title": {
+                  "v": "Post the letter",
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                }
+              },
+              "da67d022-6b42-81c5-be8e-b8def2409b95": {
+                "blocked_by": {
+                  "v": [],
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "completed_at": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "completed_by": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793610060000,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "deadline": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "description": {
+                  "v": "",
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "due": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "estimate_minutes": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "evening": {
+                  "v": false,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "parent_id": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "project_id": {
+                  "v": "p-home",
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "recurrence": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "section_id": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "start": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "title": {
+                  "v": "Fix the boiler",
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                }
+              },
+              "f21a86cb-2c6f-8641-9f3d-b8f7884fc475": {
+                "blocked_by": {
+                  "v": [],
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "completed_at": {
+                  "v": null,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "completed_by": {
+                  "v": null,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793610060000,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "deadline": {
+                  "v": null,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "description": {
+                  "v": "",
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "due": {
+                  "v": null,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "estimate_minutes": {
+                  "v": null,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "evening": {
+                  "v": false,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "parent_id": {
+                  "v": null,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "priority": {
+                  "v": 1,
+                  "t": 1793610070001,
+                  "d": "app"
+                },
+                "project_id": {
+                  "v": "p-home",
+                  "t": 1793610130001,
+                  "d": "app"
+                },
+                "recurrence": {
+                  "v": null,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "section_id": {
+                  "v": null,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "start": {
+                  "v": null,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "title": {
+                  "v": "Review it twice",
+                  "t": 1793610070001,
+                  "d": "app"
+                }
+              }
+            }
+          },
+          "files": {
+            "Home/Errands.md": {
+              "project": "p-home",
+              "hash": "8747e6fa000b5fda0ce83ad32370564309d8a553333b35268be07cd47af305cf",
+              "size": 64
+            },
+            "Work/Plan.md": {
+              "project": "3971693a-81ca-84d0-8781-c929fa1952ba",
+              "hash": "3e1cc7ed8d17e33a6fd70c7f3943985b16f70b8a10671eb5a6a0c4a34dcc3988",
+              "size": 263
+            }
+          },
+          "printed": {
+            "8c5e196c-864a-84d1-9438-eddb6668f0d6": "Work/Plan.md",
+            "d72f5540-0bdd-8628-86d8-19e32793baf2": "Home/Errands.md",
+            "da67d022-6b42-81c5-be8e-b8def2409b95": "Work/Plan.md",
+            "f21a86cb-2c6f-8641-9f3d-b8f7884fc475": "Work/Plan.md"
+          },
+          "initialized": true,
+          "whole": true,
+          "folders": {
+            "Home": "p-home",
+            "Life": "250acda1-348e-8fcc-bfd6-8c6637c6db84",
+            "Work": "3971693a-81ca-84d0-8781-c929fa1952ba"
+          }
+        }
+      }
+    }
+  ]
+}

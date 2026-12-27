@@ -681,11 +681,55 @@ final class FrameControllerTests: XCTestCase {
         XCTAssertFalse(frame.view.layer.needsLayout())
     }
 
+    /// #3623: a native field being typed in keeps a hardware keyboard's keys; the page's own field does not count.
+    func testANativeFieldKeepsTheKeyboard() {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 1024, height: 768))
+        let root = UIView(frame: window.bounds), page = UIView(frame: window.bounds)
+        let native = UITextField(), inPage = UITextField()
+        window.addSubview(root)
+        root.addSubview(page)
+        root.addSubview(native)
+        page.addSubview(inPage)
+        window.makeKeyAndVisible()
+        XCTAssertTrue(native.becomeFirstResponder())
+        XCTAssertTrue(FrameController.nativeTyping(in: root, page: page))
+        XCTAssertTrue(inPage.becomeFirstResponder())
+        XCTAssertFalse(FrameController.nativeTyping(in: root, page: page))
+        inPage.resignFirstResponder()
+        XCTAssertFalse(FrameController.nativeTyping(in: root, page: page))
+        window.isHidden = true
+    }
+
+    /// The native list is drawn edge to edge; on a phone nothing keeps room over it.
+    func testTheListFillsTheFrame() {
+        frame.view.frame = CGRect(x: 0, y: 0, width: 390, height: 844)
+        frame.view.layoutIfNeeded()
+        XCTAssertEqual(frame.view.list?.bounds.size, frame.view.bounds.size)
+        XCTAssertEqual(frame.view.listInsets, .zero)
+    }
+
     func testTheSameDrawerStateAsksForNoLayout() {
         frame.view.layoutIfNeeded()
         frame.view.drawerOpen = false
         XCTAssertFalse(frame.view.layer.needsLayout())
         frame.view.drawerOpen = true
         XCTAssertTrue(frame.view.layer.needsLayout())
+    }
+}
+
+/// duo-side-bar: the bar or the rail goes where Apple's iPhone Duo guidance puts bars.
+final class FrameSideTests: XCTestCase {
+    func testTheSystemsEdgeWins() {
+        XCTAssertEqual(FrameSide.of(edge: .trailing, rtl: false, tablet: false, phone: true, portrait: true), .right, "the outer display")
+        XCTAssertEqual(FrameSide.of(edge: .trailing, rtl: false, tablet: true, phone: true, portrait: false), .right, "the inner display sideways")
+        XCTAssertEqual(FrameSide.of(edge: .leading, rtl: false, tablet: false, phone: true, portrait: true), .left, "an app on the left in split view")
+        XCTAssertEqual(FrameSide.of(edge: .trailing, rtl: true, tablet: false, phone: true, portrait: true), .left)
+    }
+
+    func testWithoutAnEdgeNothingMovesButTheInnerDisplayUpright() {
+        XCTAssertEqual(FrameSide.of(edge: .none, rtl: false, tablet: false, phone: true, portrait: true), .bottom, "an iPhone")
+        XCTAssertEqual(FrameSide.of(edge: .none, rtl: false, tablet: true, phone: false, portrait: true), .left, "an iPad upright")
+        XCTAssertEqual(FrameSide.of(edge: .none, rtl: false, tablet: true, phone: true, portrait: false), .left, "a large iPhone sideways")
+        XCTAssertEqual(FrameSide.of(edge: .none, rtl: false, tablet: true, phone: true, portrait: true), .bottom, "the inner display upright")
     }
 }

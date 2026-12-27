@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { parse } from '../nlp'
-import { normalizeSpoken, SPOKEN_TABLES } from './spoken'
+import { normalizeSpoken, normalizeSpokenLine, SPOKEN_TABLES, stripRequest } from './spoken'
 
 const projects = [
   { id: 'home', name: 'Home' },
@@ -127,5 +127,42 @@ describe('normalised transcripts parse like typed text', () => {
     const r = parse(n('Zahnarzt anrufen morgen um neun Uhr dreißig', ['de']), { ...ctx, languages: ['de', 'en'], dayMonthOrder: 'DM' })
     expect(r.title).toBe('Zahnarzt anrufen')
     expect(r.due).toEqual({ date: '2026-10-11', time: '09:30' })
+  })
+})
+
+describe('normalizeSpokenLine (capture-everywhere D2)', () => {
+  const line = (text: string, langs: string[] = ['en']) => normalizeSpokenLine(text, langs, { projects, labels })
+  it.each([
+    ['remind me to call Marco tomorrow at nine', ['en'], 'call Marco tomorrow at 9'],
+    ['Remind me to rotate tires on Monday priority two', ['en'], 'rotate tires on Monday p2'],
+    ['add a task water the plants', ['en'], 'water the plants'],
+    ['remind me to', ['en'], 'remind me to'],
+    ['ricordami di chiamare Marco domani alle nove', ['it'], 'chiamare Marco domani alle 9'],
+    ['erinnere mich daran Milch zu kaufen', ['de'], 'Milch zu kaufen'],
+    ['rappelle-moi de payer le loyer', ['fr'], 'payer le loyer'],
+    ['buy milk', ['en'], 'buy milk'],
+  ])('%s → %s', (said, langs, typed) => {
+    expect(line(said, langs)).toBe(typed)
+  })
+
+  it('reads a request-phrased line like a typed one', () => {
+    const r = parse(line('remind me to rotate tires priority two'), { today: '2026-12-24', now: '08:00', languages: ['en'], dayMonthOrder: 'MD' as const, projects })
+    expect(r.title).toBe('rotate tires')
+    expect(r.priority).toBe(2)
+  })
+})
+
+describe('stripRequest', () => {
+  it('only drops a phrase at the start', () => {
+    expect(stripRequest('call Ana and remind me to smile', ['en'])).toBe('call Ana and remind me to smile')
+  })
+  it('every table has a leading list', () => {
+    for (const t of Object.values(SPOKEN_TABLES)) expect(Array.isArray(t.leading)).toBe(true)
+  })
+})
+
+describe('a reminder phrase is not a request (capture-everywhere D2)', () => {
+  it('keeps "remind me at 9" for quick add', () => {
+    expect(stripRequest('remind me at 9 to call Ana', ['en'])).toBe('remind me at 9 to call Ana')
   })
 })

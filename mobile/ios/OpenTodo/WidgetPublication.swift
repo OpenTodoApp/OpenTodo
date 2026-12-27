@@ -9,6 +9,8 @@ import WidgetKit
 enum WidgetPublication {
     static let fileName = "widget.json"
     static let kind = "TodayWidget"
+    /// The Today list widget (today-list-widget D1), drawn from the same publication.
+    static let todayListKind = "TodayListWidget"
     /// The Completed widget (completed-widget D1), drawn from the same publication.
     static let completedKind = "CompletedWidget"
     /// The Inbox widget (inbox-widget D1), drawn from the same publication.
@@ -32,9 +34,8 @@ enum WidgetPublication {
         /// Priorities run 1 (highest) to 4, which means "no priority"; only 1-3 get a flag.
         var flagged: Bool { (1...3).contains(priority) }
 
-        /// `opentodo://task/<id>`, or nil for an id that cannot be a link. The id comes from
-        /// the server's data, so it is percent-encoded rather than trusted to be URL-safe.
-        var link: URL? { WidgetPublication.taskLink(id) }
+        /// The task over the widget's `list`, or nil for an id that cannot be a link.
+        func link(in list: URL?) -> URL? { WidgetPublication.taskLink(id, in: list) }
     }
 
     /// A row's subtasks: `done` of `total`, as the app's row counts them (widget-rows-like-app D1).
@@ -53,14 +54,18 @@ enum WidgetPublication {
     /// one path segment instead of adding a segment or a query of its own.
     private static let unreserved = CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")
 
-    static func taskLink(_ id: String) -> URL? {
-        guard !id.isEmpty, let encoded = id.addingPercentEncoding(withAllowedCharacters: unreserved) else { return nil }
-        var components = URLComponents()
-        components.scheme = "opentodo"
-        components.host = "task"
-        components.percentEncodedPath = "/" + encoded
+    /// `opentodo://today?task=<id>`: the task's page over the widget's list, where Back returns
+    /// (task-back-returns D2). The id comes from the server's data, so it is percent-encoded
+    /// rather than trusted to be URL-safe.
+    static func taskLink(_ id: String, in list: URL?) -> URL? {
+        guard let encoded = segment(id), let list, var components = URLComponents(url: list, resolvingAgainstBaseURL: false) else { return nil }
+        components.percentEncodedQuery = "task=" + encoded
         return components.url
     }
+
+    /// What a tap on the Today and the Inbox widget opens.
+    static let todayLink = URL(string: "opentodo://today")
+    static let inboxLink = URL(string: "opentodo://inbox")
 
     /// The Inbox widget's list (inbox-widget D1): the app's Inbox in its order, title and
     /// priority only, at most 50; `count` is the whole list. Locked: the count and no rows.
@@ -577,6 +582,7 @@ enum WidgetPublication {
     static func reload() {
         #if canImport(WidgetKit)
         WidgetCenter.shared.reloadTimelines(ofKind: kind)
+        WidgetCenter.shared.reloadTimelines(ofKind: todayListKind)
         WidgetCenter.shared.reloadTimelines(ofKind: completedKind)
         WidgetCenter.shared.reloadTimelines(ofKind: inboxKind)
         WidgetCenter.shared.reloadTimelines(ofKind: projectKind)
@@ -627,4 +633,47 @@ extension WidgetPublication.Task {
                   deadline: (try? c.decodeIfPresent(String.self, forKey: .deadline)).flatMap { WidgetPublication.isDay($0) ? $0 : nil },
                   subtasks: WidgetPublication.Subtasks.valid(try? c.decodeIfPresent(WidgetPublication.Subtasks.self, forKey: .subtasks)))
     }
+}
+
+/// The account's theme on the widgets (glow-and-widget-colours D2): each side's surface, accent and
+/// the text on the accent, as RGB. The app keeps them where the widget reads them when its theme
+/// changes, and removes them for OpenTodo's own theme, so the widgets then keep their own look.
+enum WidgetColours {
+    static let fileName = "widget-colours.json"
+
+    struct Side: Equatable {
+        let surface: UInt32
+        let accent: UInt32
+        let onAccent: UInt32
+    }
+
+    struct Pair: Equatable {
+        let light: Side
+        let dark: Side
+    }
+
+    static func encode(_ pair: Pair) -> Data? {
+        func side(_ s: Side) -> [String: UInt32] { ["surface": s.surface, "accent": s.accent, "onAccent": s.onAccent] }
+        return try? JSONSerialization.data(withJSONObject: ["light": side(pair.light), "dark": side(pair.dark)])
+    }
+
+    static func parse(_ data: Data?) -> Pair? {
+        guard let data, let o = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return nil }
+        func side(_ key: String) -> Side? {
+            guard let s = o[key] as? [String: Any], let surface = (s["surface"] as? NSNumber)?.uint32Value,
+                  let accent = (s["accent"] as? NSNumber)?.uint32Value, let on = (s["onAccent"] as? NSNumber)?.uint32Value else { return nil }
+            return Side(surface: surface & 0xFFFFFF, accent: accent & 0xFFFFFF, onAccent: on & 0xFFFFFF)
+        }
+        guard let light = side("light"), let dark = side("dark") else { return nil }
+        return Pair(light: light, dark: dark)
+    }
+
+    /// Keeps the colours for the widget (nil removes them) and redraws the widgets when they changed.
+    static func save(_ pair: Pair?) {
+        guard pair != load() else { return }
+        if let pair, let data = encode(pair) { Store.write(data, fileName) } else { Store.remove(fileName) }
+        WidgetPublication.reload()
+    }
+
+    static func load() -> Pair? { parse(Store.read(fileName)) }
 }

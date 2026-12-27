@@ -470,6 +470,11 @@ func dayState(m *measure, due, first string, records map[string]string, date str
 // Editable reports a day that can be set to done, tiny, skipped or cleared
 // (web editableDay): a scheduled day of the habit's history up to today.
 func Editable(d Day, today string) bool {
+	// An overdue habit's own day and the scheduled days after it are over too
+	// (overdue-habit-past-days): they can be set until yesterday.
+	if (d.State == Pending || d.State == Upcoming) && d.Date < today {
+		return true
+	}
 	return d.Date <= today && (d.State == Done || d.State == Tiny || d.State == Partial || d.State == Skipped || d.State == Missed || d.State == Rest)
 }
 

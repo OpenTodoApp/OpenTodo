@@ -1,5 +1,5 @@
 import 'fake-indexeddb/auto'
-import { afterAll, afterEach, beforeEach } from 'vitest'
+import { afterAll, afterEach, beforeEach, vi } from 'vitest'
 import { resetModuleState } from './lib/moduleState'
 import { teardown } from './test/teardown'
 
@@ -9,6 +9,14 @@ import { teardown } from './test/teardown'
 // that applies ops stamped in the future would otherwise push the next test's
 // local edits past the timestamps it chose.
 beforeEach(resetModuleState)
+
+// happy-dom drops the first element DOMPurify returns and the children of an SVG (a
+// real browser keeps both: OpenSpec change drawing-sanitizer, D3), so tests run the
+// real sanitizer behind a throwaway first element.
+vi.mock('dompurify', async (real) => {
+  const purify = ((await real()) as { default: { sanitize: (html: string, cfg: object) => string; addHook: (...a: unknown[]) => void } }).default
+  return { default: { addHook: purify.addHook.bind(purify), sanitize: (html: string, cfg: object) => purify.sanitize(`<i></i>${html}`, cfg) } }
+})
 
 // A browser fires `selectionchange` only when the selection changed, and queues it
 // (https://w3c.github.io/selection-api/#selectionchange-event). happy-dom fires it

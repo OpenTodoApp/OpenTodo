@@ -96,7 +96,7 @@ export function FavouritesGroup({ favourites, route, collapsed, projects, tree, 
         } else if (f.kind === 'label') {
           const n = labelCounts.get(f.id)
           item = <SidebarItem {...common} label={f.item.name} count={n} countMode={countsAll ? 'swap' : 'hidden'} countLabel={openTasksLabel(n)}
-            leading={<span data-hue={hueFor(f.item.color)} className="inline-block h-2.5 w-2.5 shrink-0 rounded-full bg-hue-solid" />} />
+            leading={<ProjectMark project={f.item} />} />
           menu = <LabelMenu label={f.item} within="favourites" className={menuClass} />
         } else if (f.kind === 'note') {
           const name = f.item.title.trim() || t('Untitled note')

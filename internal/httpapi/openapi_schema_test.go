@@ -39,6 +39,9 @@ func nullable(s schema) schema {
 // kindSchemas maps every op kind name (internal/sync kindnames.go) to its
 // schema. The compound shapes are component schemas (kindComponents).
 var kindSchemas = map[string]schema{
+	"task_state_map": {"type": "object", "additionalProperties": schema{"type": "object", "required": []any{"workspace_id", "available", "blocked", "blocks", "waiting_in_sequence"}, "properties": schema{
+		"workspace_id": schema{"type": "string"}, "available": schema{"type": "boolean"}, "blocked": schema{"type": "boolean"}, "blocks": schema{"type": "integer"}, "waiting_in_sequence": schema{"type": "boolean"},
+	}}},
 	"string":         {"type": "string"},
 	"id":             {"type": "string", "description": "An id: a UUID, or for some entities a name-based id."},
 	"clock":          {"type": "string", "description": "A wall-clock time, HH:MM.", "pattern": `^\d{2}:\d{2}$`},
@@ -140,6 +143,7 @@ var fieldSchemas = map[string]schema{
 // empty list), with the type read from the code that sets them. A field named
 // here gets the type while its analysed type is `when`.
 var fieldTypes = map[string]struct{ when, typ string }{
+	"task_state": {"object", "task_state_map"},
 	// membersView and workspaceView.
 	"pending": {"any", "pending_members"},
 	// handleAuditList: the next page's cursor, null on the last page.
@@ -189,6 +193,10 @@ var subprojectsQuery = schema{"name": "subprojects", "in": "query", "required": 
 // routeAnswers: removing a member or a group grant answers 204, or 200 with
 // only {subprojects} when the removal included the sub-projects.
 var routeAnswers = map[string]routeAnswer{
+	"GET /api/v1/tasks": {query: []schema{
+		{"name": "workspace_id", "in": "query", "schema": schema{"type": "string"}, "description": "Select the effective workspace, including inherited tasks."},
+		{"name": "include_state", "in": "query", "schema": schema{"type": "boolean"}, "description": "Include task_state keyed by task ID."},
+	}},
 	"DELETE /api/v1/projects/{id}/members/{userId}": {only: "subprojects", statuses: []string{"200", "204"}, query: []schema{subprojectsQuery}},
 	"DELETE /api/v1/projects/{id}/grants/{groupId}": {only: "subprojects", statuses: []string{"200", "204"}, query: []schema{subprojectsQuery}},
 }

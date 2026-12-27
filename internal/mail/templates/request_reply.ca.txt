@@ -1,12 +1,11 @@
-# TODO translate
-New reply to your request: {{.Title}}
+Nova resposta a la teva sol·licitud: {{.Title}}
 
-The team at {{.Origin}} replied to your request "{{.Title}}":
+L’equip de {{.Origin}} ha respost a la teva sol·licitud «{{.Title}}»:
 
 {{.Text}}
 
-To answer, open the request's page:
+Per respondre, obre la pàgina de la sol·licitud:
 
 {{.Link}}
 
-The link does not expire. Replies to this message are not read.
+L’enllaç no caduca. Les respostes a aquest missatge no es llegeixen.

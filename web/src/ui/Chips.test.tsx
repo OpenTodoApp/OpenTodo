@@ -5,6 +5,7 @@
 import { act } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { LabelChip, LabelChips, NeutralChip, ReadAs, ToneText } from './Chips'
+import { loadCatalogue } from './icons/catalogue'
 import { ListGroupHeader } from './patterns/ListGroupHeader'
 import { render, spokenText, visibleText } from './test-utils'
 
@@ -59,6 +60,16 @@ describe('LabelChip', () => {
     expect(chip.classList.contains('text-hue')).toBe(true)
     expect(chip.querySelector('[aria-hidden="true"]')).toBeNull()
     expect(spokenText(chip)).toBe('errand')
+  })
+
+  it('shows a catalogue icon before the name, read as the name alone (label-icons)', async () => {
+    await loadCatalogue()
+    const r = await render(<LabelChip name="call" color="#8b5cf6" icon="phone" />)
+    const chip = r.container.querySelector('[data-label-chip]')!
+    expect(chip.querySelector('svg')).not.toBeNull()
+    expect(chip.firstElementChild?.tagName.toLowerCase()).not.toBe('span')
+    expect(spokenText(chip)).toBe('call')
+    expect(visibleText(chip)).toBe('call')
   })
 
   it('uses the slate tint for an unrecognised colour and keeps the remove action', async () => {

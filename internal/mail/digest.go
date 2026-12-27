@@ -51,6 +51,9 @@ var weekdayNames = map[string][7]string{
 	"nl": {"zo", "ma", "di", "wo", "do", "vr", "za"},
 	"tr": {"Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"},
 	"pl": {"nd.", "pon.", "wt.", "śr.", "czw.", "pt.", "sob."},
+	"ca": {"dg.", "dl.", "dt.", "dc.", "dj.", "dv.", "ds."},
+	"ru": {"Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"},
+	"sv": {"sön", "mån", "tis", "ons", "tors", "fre", "lör"},
 }
 
 var monthNames = map[string][12]string{
@@ -64,6 +67,9 @@ var monthNames = map[string][12]string{
 	"nl": {"jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"},
 	"tr": {"Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"},
 	"pl": {"sty", "lut", "mar", "kwi", "maj", "cze", "lip", "sie", "wrz", "paź", "lis", "gru"},
+	"ca": {"de gen.", "de febr.", "de març", "d’abr.", "de maig", "de juny", "de jul.", "d’ag.", "de set.", "d’oct.", "de nov.", "de des."}, // with the preposition: "20 d’oct."
+	"ru": {"янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"},
+	"sv": {"jan", "feb", "mars", "apr", "maj", "juni", "juli", "aug", "sep", "okt", "nov", "dec"},
 }
 
 var digestWords = map[string]struct{ inbox, nothing, more, never string }{
@@ -77,6 +83,9 @@ var digestWords = map[string]struct{ inbox, nothing, more, never string }{
 	"nl": {"Inbox", "Niets.", "en nog %d", "nooit"},
 	"tr": {"Gelen Kutusu", "Yok.", "ve %d tane daha", "hiç"},
 	"pl": {"Skrzynka", "Nic.", "i jeszcze %d", "nigdy"},
+	"ca": {"Entrada", "Res.", "i %d més", "mai"},
+	"ru": {"Входящие", "Ничего.", "и ещё %d", "никогда"},
+	"sv": {"Inkorg", "Inget.", "och %d till", "aldrig"},
 }
 
 // InboxName is the Inbox's name in a shipped language, the word the app uses

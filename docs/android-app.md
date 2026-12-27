@@ -176,7 +176,7 @@ Whatever the app saves opens Android's save dialog, where you choose the folder:
 
 The app opens on its icon over the app's background colour, light or dark with the phone, and keeps that until the page is ready, so no blank screen comes between them. A server that takes longer than five seconds gets the page as far as it has loaded; one that can't be reached gets the usual message.
 
-Long-press the app icon for **Add task** (quick add), **Today**, **Voice note** (a [voice note](voice-notes.md), ready to record) or [**Change server**](#connect-to-your-server).
+Long-press the app icon for **Add task** (quick add), **Today**, **Voice note** (a [voice note](voice-notes.md), ready to record) or [**Change server**](#connect-to-your-server). The same **Add task** is also a tile for the phone's quick settings: pull down the quick settings, tap the pencil to edit them and drag **Add task** in, then a tap opens quick add from any app (after unlocking).
 
 ### Complete a task from an NFC tag
 
@@ -227,7 +227,7 @@ The app appears in Android's share menu for links, text, photos and files, also 
 
 ## Widgets
 
-Seven home-screen widgets: **Today**, **Upcoming**, **Inbox**, **Project**, **Calendar**, **Completed** and **Quick add**. Long-press the home screen, choose **Widgets** and drag one from OpenTodo; each can be resized. Each widget follows the phone's light or dark theme; to keep one always light or always dark, choose **Theme** in that widget's settings. The **⋯** at the top of a list widget refreshes it, opens its settings or opens it in the app.
+Seven home-screen widgets: **Today**, **Upcoming**, **Inbox**, **Project**, **Calendar**, **Completed** and **Quick add**. Long-press the home screen, choose **Widgets** and drag one from OpenTodo; each can be resized. Each widget follows the phone's light or dark theme; to keep one always light or always dark, choose **Theme** in that widget's settings. With a [theme](themes.md) of your own, on Android 12 and later the widgets wear its surface, text and accent, on the light and the dark side; with OpenTodo's own theme they keep their usual look. The **⋯** at the top of a list widget refreshes it, opens its settings or opens it in the app.
 
 **Today** lists your tasks for [Today](today-and-upcoming.md) in a list that scrolls: overdue ones under **Earlier** with their date, the rest under **Today**, each with its time and project when it has them. Tap a task to open it, the circle beside it to complete it, and **+** to open quick add. A completed task leaves the widget at once; the app records the completion in the background, as if you had ticked it in the app (a repeating task moves to its next date), and syncs it when the phone is online. Without a connection the completion waits on the phone like any other change. If the completion could not be recorded (an older server, the app could not start in the background, or your session or a [login wall's](#behind-a-login-page-pangolin-authelia-and-others) session has expired), it is not applied and the task comes back after half an hour; open the app, sign in again if it asks, and tick it there. The header shows a ring that closes as you complete today's tasks, with the number left inside, how many are done and when the list was last updated.
 

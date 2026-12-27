@@ -81,3 +81,21 @@ func (p *Partition) Task(id string) string {
 
 // Own returns the workspace of a label or a view: its own value.
 func (p *Partition) Own(workspaceID string) string { return p.known(workspaceID) }
+
+// NewPartition places the supplied projects and tasks in the caller's workspaces.
+func NewPartition(ws []Workspace, projects, tasks []Entity) *Partition {
+	p := &Partition{Known: map[string]bool{}, Projects: map[string]PartitionProject{}, Tasks: map[string]PartitionTask{}}
+	for _, w := range ws {
+		p.Known[w.ID] = true
+		if w.Default {
+			p.Default = w.ID
+		}
+	}
+	for _, e := range projects {
+		p.Projects[e.String("id")] = PartitionProject{WorkspaceID: e.String("workspace_id"), ParentID: e.String("parent_id")}
+	}
+	for _, e := range tasks {
+		p.Tasks[e.String("id")] = PartitionTask{WorkspaceID: e.String("workspace_id"), ProjectID: e.String("project_id"), ParentID: e.String("parent_id")}
+	}
+	return p
+}

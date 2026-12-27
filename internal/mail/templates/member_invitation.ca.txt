@@ -1,10 +1,9 @@
-# TODO translate
-{{.Inviter}} wants to share a project or workspace with you
+{{.Inviter}} vol compartir un projecte o un espai de treball amb tu
 
-{{.Inviter}} asked to add your account {{.Email}} as {{.Role}} on the OpenTodo server at {{.Origin}}. Nothing is shared with you until you answer.
+{{.Inviter}} ha demanat afegir el teu compte {{.Email}} com a {{.Role}} al servidor OpenTodo de {{.Origin}}. No es comparteix res amb tu fins que responguis.
 
-To accept or decline, sign in and open:
+Per acceptar-ho o rebutjar-ho, inicia la sessió i obre:
 
 {{.Link}}
 
-The invitation expires in {{.Expiry}}. If you do not know {{.Inviter}}, decline it or let it expire.
+La invitació caduca d’aquí a {{.Expiry}}. Si no coneixes {{.Inviter}}, rebutja-la o deixa que caduqui.

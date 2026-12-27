@@ -51,6 +51,16 @@ final class BridgeHost: BridgeActions {
         FocusLive.shared.publish(json)
     }
 
+    /// apple-shortcuts D3: a page that asks is one that files, so Siri may promise it (Prefs.capturesRead).
+    func bridgedReadCaptures() -> String {
+        Prefs.shared.capturesRead = true
+        return CaptureQueue.json()
+    }
+
+    func bridgedAckCaptures(_ json: String) { CaptureQueue.acknowledge(json) }
+
+    func bridgedForgetCaptures() { CaptureQueue.clear() }
+
     func bridgedBiometricStore(_ keyB64: String) async -> Bool {
         guard interactive, let key = BiometricKeyStore.decode(keyB64) else { return false }
         return BiometricKeyStore.store(key)

@@ -10,7 +10,7 @@
 // day opens Done, Tiny, Skipped and Clear (D6) through `onDay`.
 import type { ReactNode } from 'react'
 import type { DayCell, DayState } from '../../lib/habits'
-import { editableDay } from '../../lib/habits'
+import { editableDay, shownState } from '../../lib/habits'
 import type { DayChoice } from '../../lib/habitActions'
 import { t } from '../../lib/i18n'
 import { DayMenu } from './DayMenu'
@@ -110,12 +110,12 @@ export function Thread({ days, today, onPick, onNote, notes, label, goal, unit, 
             strokeWidth={kind === 'thin' ? 1 : 2} strokeLinecap="round" strokeDasharray={kind === 'dotted' ? '1 3' : undefined}
             className={kind === 'thin' ? 'stroke-faint' : kind === 'dotted' ? 'stroke-muted' : 'stroke-hue-solid transition-opacity duration-(--duration-moment)'} />
         ))}
-        {days.map((d, i) => <Mark key={d.date} cell={d} x={x(i)} goal={goal} step={size} />)}
+        {days.map((d, i) => <Mark key={d.date} cell={{ ...d, state: shownState(d, today) }} x={x(i)} goal={goal} step={size} />)}
         {days.map((d, i) => notes?.has(d.date) && <circle key={`n-${d.date}`} cx={x(i)} cy={size - 1.5} r={size < 24 ? 1 : 1.5} className="fill-accent" data-note-mark={d.date} />)}
       </svg>
       <div className="absolute inset-0 flex">
         {days.map((d) => {
-          const name = threadDayLabel(d.date, d.state, !!notes?.has(d.date), goal && d.amount ? { amount: d.amount, goal, unit } : undefined)
+          const name = threadDayLabel(d.date, shownState(d, today), !!notes?.has(d.date), goal && d.amount ? { amount: d.amount, goal, unit } : undefined)
           const editable = !!onPick && editableDay(d, today)
           return editable ? (
             <DayMenu key={d.date} cell={d} label={name} onPick={(c) => onPick!(d.date, c)} onNote={onNote ? () => onNote(d.date) : undefined}

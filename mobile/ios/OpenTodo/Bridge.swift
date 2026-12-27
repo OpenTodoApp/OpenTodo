@@ -124,6 +124,10 @@ protocol BridgeActions: AnyObject {
     func bridgedPainted()
     /// focus-live-activity D1: the whole Focus session; only the visible app shows it.
     func bridgedPublishFocus(_ json: String)
+    /// apple-shortcuts D3: the lines from Siri that wait to become tasks, in either run.
+    func bridgedReadCaptures() -> String
+    func bridgedAckCaptures(_ json: String)
+    func bridgedForgetCaptures()
 }
 
 /// The bridge, version 1 (native-shells D5): a document-start script that defines
@@ -161,8 +165,9 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
     /// `list-move` (native-list-move): it carries a row into another section the view marks `across`.
     /// `row-details` (native-row-details): with the frame, the native rows draw Detailed rows, their notes and every fact.
     /// `withdraw-reminders` (ios-withdraw-reminders D6): a completed task's shown reminders go, in either run.
+    /// `capture` (apple-shortcuts D3): the web app files the lines added with Siri, in either run.
     static func capabilities(biometric: Bool, share: Bool, haptics: Bool = true, surfaces: Bool = true, frame: Bool = false) -> [String] {
-        var caps = ["reminders", "widgets", "badge", Reminders.withdrawCapability]
+        var caps = ["reminders", "widgets", "badge", Reminders.withdrawCapability, CaptureQueue.capability]
         if share { caps += ["share", "links", "obsidian-links", AppLink.capability, "system-bars", PullRefresh.capability, FirstPaint.capability, "completion-sound", ScrollTop.capability, "focus"] }
         if share && haptics { caps.append("haptics") }
         if !share { caps.append("background") }
@@ -257,6 +262,14 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
             reply(nil, nil)
         case "publishFocus":
             actions.bridgedPublishFocus(string(0))
+            reply(nil, nil)
+        case "readCaptures":
+            reply(actions.bridgedReadCaptures(), nil)
+        case "ackCaptures":
+            actions.bridgedAckCaptures(string(0))
+            reply(nil, nil)
+        case "forgetCaptures":
+            actions.bridgedForgetCaptures()
             reply(nil, nil)
         default:
             reply(nil, "unknown_method")
@@ -363,7 +376,10 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
             backgroundDone: function () { call('backgroundDone', []) },
             pullHandled: function () { call('pullHandled') },
             painted: function () { call('painted') },
-            publishFocus: function (json) { call('publishFocus', [String(json)]) }
+            publishFocus: function (json) { call('publishFocus', [String(json)]) },
+            readCaptures: function () { return call('readCaptures') },
+            ackCaptures: function (json) { call('ackCaptures', [String(json)]) },
+            forgetCaptures: function () { call('forgetCaptures') }
           });
         })();
         """

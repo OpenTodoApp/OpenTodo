@@ -149,6 +149,8 @@ On a Mac, use <kbd>⌘</kbd> where this page says <kbd>Ctrl</kbd>, and <kbd>Opti
 | <kbd>Shift+↑</kbd> | Extend the ticked range up |
 | <kbd>Ctrl+A</kbd> / <kbd>⌘+A</kbd> | Once something is ticked: tick every task in the list |
 | <kbd>.</kbd> | Actions for the ticked tasks (or the selected one): complete, priority, labels, date, move, assign, Trash |
+| <kbd>t</kbd> | Give the selected task, or the ticked tasks, a date (type fri, 3/11 or pick a day; Enter) |
+| <kbd>Shift+M</kbd> | Move the selected task, or the ticked tasks, to a project (type to find, Enter) |
 | <kbd>Shift+N</kbd> | Defer the selected task: type its start date, Enter |
 | <kbd>Shift+E</kbd> | Toggle This Evening on the selected task |
 | <kbd>s</kbd> | Schedule the selected task: Day view in placement mode |

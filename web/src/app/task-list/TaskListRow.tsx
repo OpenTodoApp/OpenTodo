@@ -1,15 +1,13 @@
-import { type FormEvent, memo, use, useEffect, useMemo, useRef, useState } from 'react'
+import { type ComponentProps, memo, Suspense, use, useEffect, useMemo, useRef } from 'react'
 import { t } from '../../lib/i18n'
+import { preloadable } from '../../lib/lazy'
 import { resolveLabels } from '../../lib/labels'
-import { createSubtaskFromLine } from '../../lib/ops'
 import type { Label, Task } from '../../lib/types'
 import { Icon } from '../../ui'
-import { act } from '../actionError'
 import { isGhost, useDeparture } from '../motion'
 import { rowIndent, TaskRow, type RowMotion, type TaskRowProps } from '../TaskRow'
 import type { RowClickIntent } from '../rowClick'
 import { UrgencyChip, UrgencyContext } from '../useUrgency'
-import { LineField } from '../LineField'
 import { useHeldRow } from '../../lib/inboxHold'
 
 /** The list's row handlers, stable for the life of the list (large-list-performance D1). */
@@ -110,65 +108,13 @@ export const TaskListRow = memo(function TaskListRow({ task, labelMap, draggable
   )
 })
 
-/**
- * Focuses the add line where it is drawn. The browser's own scroll on focus measured a long
- * list before its rows far away had their height (content-visibility), and sent the list to
- * its bottom after each entry (GitHub issue #3200); the line is shown once laid out instead.
- */
-function focusInPlace(el: HTMLElement | null): void {
-  if (!el) return
-  el.focus({ preventScroll: true })
-  requestAnimationFrame(() => { if (el.isConnected && document.activeElement === el) el.scrollIntoView?.({ block: 'nearest' }) })
-}
-
-/**
- * An inline add line in a tree list: stays focused for the next entry, Escape (or
- * leaving it empty) closes it. `add` writes one task from the typed title; `onClose`
- * hears whether Escape asked for the close, so the line can take its focus back.
- */
-export function AddLine({ depth, timeColumn = false, placeholder, label, add, onClose }: { depth: number; timeColumn?: boolean; placeholder: string; label: string; add: (title: string) => Promise<unknown>; onClose: (escape: boolean) => void }) {
-  const [value, setValue] = useState('')
-  const ref = useRef<HTMLTextAreaElement>(null)
-  useEffect(() => {
-    focusInPlace(ref.current)
-  }, [])
-  async function submit(e: FormEvent) {
-    e.preventDefault()
-    const title = value.trim()
-    if (!title) return
-    setValue('')
-    await add(title)
-    focusInPlace(ref.current)
-  }
-  return (
-    // Laid out like a row being edited in place (issue 1980): the row's padding, the "+" in
-    // the checkbox's slot and the field at the title column, time column included. The "+"
-    // keeps to the field's first line when the title wraps: its box is one line of the field
-    // (30 px; 44 px on a touch screen, where a field is at least 44 px tall and its padding
-    // keeps one line in the middle, as the one-line input had it).
-    <form data-add-line onSubmit={(e) => act(submit(e))} className="row-pad flex items-start gap-2 pe-2" style={{ paddingInlineStart: `calc(${rowIndent(depth)} + var(--row-lead))` }}>
-      <span aria-hidden className="flex h-7.5 w-5 shrink-0 items-center justify-center text-accent pointer-coarse:h-11">+</span>
-      {timeColumn && <span aria-hidden data-row-time="" className="w-(--row-time-w) shrink-0" />}
-      <LineField
-        ref={ref}
-        className="ui-input py-1 pointer-coarse:py-[11px]"
-        placeholder={placeholder}
-        aria-label={label}
-        value={value}
-        onValue={setValue}
-        onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(true) } }}
-        // Left empty, it closes; not when focus went to the line that took its place
-        // (the "Add task below" line moves down after each add, a subtask line opens on a click).
-        onBlur={() => { if (!value) requestAnimationFrame(() => { if (!document.activeElement?.closest('[data-add-line], [data-subtask-add-line]')) onClose(false) }) }}
-      />
-    </form>
-  )
-}
+/** The lines' parsing is loaded with the first one, and fetched ahead on idle (preloadSubtaskInput). */
+const SubtaskInputPart = preloadable(() => import('./SubtaskInput'))
+export const preloadSubtaskInput = SubtaskInputPart.preload
 
 /** Inline "Add subtask" line under a row; each entry is the parent's last subtask. */
-export function SubtaskInput({ parent, depth, timeColumn, onClose }: { parent: Task; depth: number; timeColumn?: boolean; onClose: (escape: boolean) => void }) {
-  return <AddLine depth={depth} timeColumn={timeColumn} onClose={onClose} label={t('Add a subtask')} add={(title) => createSubtaskFromLine(parent.id, title)}
-    placeholder={parent.title ? t('Add a subtask to {title}…', { title: parent.title }) : t('Add a subtask to this task…')} />
+export function SubtaskInput(props: ComponentProps<typeof SubtaskInputPart>) {
+  return <Suspense fallback={null}><SubtaskInputPart {...props} /></Suspense>
 }
 
 /**

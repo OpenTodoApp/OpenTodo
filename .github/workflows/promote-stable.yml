@@ -17,7 +17,6 @@ on:
 
 permissions:
   contents: read
-  packages: write
 
 # One promotion at a time; a second one waits instead of racing the first.
 concurrency:
@@ -31,6 +30,10 @@ jobs:
     timeout-minutes: 10
     # Moving `stable` moves every install that follows it, so the owner approves it.
     environment: promote
+    permissions:
+      contents: read
+      # Pushes the stable tag (and a copied legacy release) to ghcr.io.
+      packages: write
     steps:
       - name: Check the version
         env:
@@ -40,6 +43,8 @@ jobs:
             echo "::error::version must look like 0.6.1 (no v, no pre-release suffix)"; exit 1
           fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0

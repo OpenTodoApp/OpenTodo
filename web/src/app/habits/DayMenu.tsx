@@ -1,7 +1,9 @@
 // A past day's menu (OpenSpec change habits-home, design D6): Done, Tiny, Skipped
-// and Clear on a scheduled day before the current occurrence, in the thread and the
-// month grid. The current state is marked; Clear is offered only when a record exists.
-// Note (habit-notes) opens the day's note.
+// and Clear on a scheduled day before the current occurrence, or before today for an
+// overdue habit (overdue-habit-past-days), in the thread and the month grid. The
+// current state is marked, and picking it again clears the day (#3509), as the week
+// board's mark does; Clear is offered only when a record exists. Note (habit-notes)
+// opens the day's note.
 import type { ReactNode } from 'react'
 import type { DayCell } from '../../lib/habits'
 import type { DayChoice } from '../../lib/habitActions'
@@ -18,12 +20,13 @@ export function DayMenu({ cell, label, onPick, onNote, trigger, triggerClassName
   triggerClassName?: string
 }) {
   const item = (id: Exclude<DayChoice, 'clear'>, text: string, state: string): ActionItem =>
-    ({ kind: 'check', id, label: text, checked: cell.state === state, onSelect: () => onPick(id) })
+    ({ kind: 'check', id, label: text, checked: cell.state === state, onSelect: () => onPick(cell.state === state ? 'clear' : id) })
   const items: ActionItem[] = [
     item('done', t('Done'), 'done'),
     item('tiny', t('Tiny version'), 'tiny'),
     item('skipped', t('Skipped'), 'skipped'),
-    ...(cell.state !== 'missed' ? [{ kind: 'action' as const, id: 'clear', label: t('Clear', { context: 'value' }), icon: 'x' as const, onSelect: () => onPick('clear') }] : []),
+    // Clear takes a record away: a missed day, or an overdue habit's open day, has none.
+    ...(cell.state !== 'missed' && cell.state !== 'pending' && cell.state !== 'upcoming' ? [{ kind: 'action' as const, id: 'clear', label: t('Clear', { context: 'value' }), icon: 'x' as const, onSelect: () => onPick('clear') }] : []),
     ...(onNote ? [{ kind: 'action' as const, id: 'note', label: t('Note…'), icon: 'pencil' as const, onSelect: onNote }] : []),
   ]
   return (

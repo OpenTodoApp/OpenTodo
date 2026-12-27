@@ -221,6 +221,8 @@ interface MetaValues {
   breadcrumb?: string | null
   date: string | null
   dateTone: Tone
+  /** The due time the time column holds, shown in the date slot instead from 40 rem (calm-precise-desktop D2). */
+  whenTime?: string | null
   /** The date slot holds the time sector of a task without a do-on date (time-sectors D4): its read-out name. */
   sectorLabel?: string | null
   hint: string | null
@@ -445,9 +447,11 @@ function RowLine({ m, projectMark, projectColumn, slotsOff }: { m: MetaValues; p
   return (
     <div className="mt-0.5 flex flex-wrap items-center gap-x-1 gap-y-0.5" data-row-meta="row">
       <span className="contents" data-row-props={projectColumn ? 'project' : ''} data-slots-off={slotsOff || undefined}>
-        {(m.date || m.hint) && (
-          <span data-row-cell="date" data-row-item="" {...keep('date')} className="inline-flex min-w-0 items-center gap-1">
+        {(m.date || m.hint || m.whenTime) && (
+          <span data-row-cell="date" data-row-item="" {...keep('date')} data-when-only={!m.date && !m.hint ? '' : undefined} className="inline-flex min-w-0 items-center gap-1">
             {m.date && <DateText m={m} />}
+            {/* The time the column holds, in the When slot from 40 rem (calm-precise-desktop D2); hidden from the screen reader, which reads the column. */}
+            {m.whenTime && <ToneText tone={m.dateTone} data-when-time="" aria-hidden="true">{m.whenTime}</ToneText>}
             {m.hint && <ToneText tone="faint" data-zone-hint="" label={t('fixed to {zone}', { zone: m.zone })}>{m.hint}</ToneText>}
           </span>
         )}
@@ -863,7 +867,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
     sample: isSample(task),
     breadcrumb,
     date: hides('date') ? null : sector ? sector.text : span ? formatSpan(span) : rowDateText(due, dueDay, partInColumn ? null : part, implied, timeInColumn),
-    dateTone: dueDay ? ladderTone(dueDay, logicalToday()) : sector?.carried ? 'faint' : 'muted',
+    dateTone: dueDay ? ladderTone(dueDay, logicalToday()) : sector?.carried ? 'faint' : 'muted', whenTime: timeInColumn ? due!.time : null,
     sectorLabel: sector?.label ?? null,
     hint, zone: task.due?.tz ?? '', repeatLabel: repeatLabelOf(task),
     repeat: task.recurrence ? t('repeats') : task.series_id ? t('occurrence') : null, recurring: !!task.recurrence,

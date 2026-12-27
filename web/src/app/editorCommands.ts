@@ -5,7 +5,7 @@
 import { setBlockType, toggleMark, wrapIn } from 'prosemirror-commands'
 import { Fragment } from 'prosemirror-model'
 import { liftListItem, sinkListItem, wrapInList } from 'prosemirror-schema-list'
-import { TextSelection, type Command } from 'prosemirror-state'
+import { TextSelection, type Command, type EditorState } from 'prosemirror-state'
 import type { EditorView } from 'prosemirror-view'
 import { formatDate } from '../lib/dates'
 import { checkLinesIn } from '../lib/editorNotes'
@@ -67,6 +67,17 @@ const exec = (cmd: Command) => (view: EditorView) => {
   cmd(view.state, view.dispatch, view)
   view.focus()
 }
+
+/** A heading of `level` on the caret's line, or normal text again when the line already is one (a second tap takes it off). */
+const toggleHeading = (level: number): Command => (state, dispatch, view) => {
+  const line = state.selection.$from.parent
+  const on = line.type === schema.nodes.heading && line.attrs.level === level
+  return setBlockType(on ? schema.nodes.paragraph : schema.nodes.heading, on ? null : { level })(state, dispatch, view)
+}
+
+/** The caret's line is a heading or a code block that can become normal text. */
+const isOffParagraph = (state: EditorState) =>
+  state.selection.$from.parent.type !== schema.nodes.paragraph && setBlockType(schema.nodes.paragraph)(state)
 
 /** Examples a new formula or diagram block starts with (note-math-diagrams): short, and drawn at once. */
 export const FORMULA_EXAMPLE = 'a^2 + b^2 = c^2'
@@ -154,9 +165,11 @@ const onCheckLines = (view: EditorView) => checkLinesIn(view.state).lines.length
 export function editorCommands(): EditorCommand[] {
   const { nodes, marks } = schema
   return [
-    { id: 'h1', label: t('Heading 1'), icon: 'heading-1', keywords: 'title h1', run: exec(setBlockType(nodes.heading, { level: 1 })) },
-    { id: 'h2', label: t('Heading 2'), icon: 'heading-2', keywords: 'h2', run: exec(setBlockType(nodes.heading, { level: 2 })) },
-    { id: 'h3', label: t('Heading 3'), icon: 'heading-3', keywords: 'h3', run: exec(setBlockType(nodes.heading, { level: 3 })) },
+    { id: 'h1', label: t('Heading 1'), icon: 'heading-1', keywords: 'title h1', run: exec(toggleHeading(1)) },
+    { id: 'h2', label: t('Heading 2'), icon: 'heading-2', keywords: 'h2', run: exec(toggleHeading(2)) },
+    { id: 'h3', label: t('Heading 3'), icon: 'heading-3', keywords: 'h3', run: exec(toggleHeading(3)) },
+    // Back from a heading or a code block without a keyboard (Ctrl+Alt+0 elsewhere).
+    { id: 'paragraph', label: t('Normal text'), icon: 'pilcrow', keywords: 'paragraph plain body text', available: (view) => isOffParagraph(view.state), run: exec(setBlockType(nodes.paragraph)) },
     { id: 'bullet', label: t('Bullet list'), icon: 'list', keywords: 'ul unordered', run: exec(wrapInBulletList) },
     { id: 'numbered', label: t('Numbered list'), icon: 'list-ordered', keywords: 'ol ordered', run: exec(wrapInList(nodes.ordered_list)) },
     { id: 'checklist', label: t('Checklist'), icon: 'list-checks', keywords: 'todo check task', run: exec(wrapInCheckList) },

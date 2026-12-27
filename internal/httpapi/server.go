@@ -367,7 +367,7 @@ func (s *Server) wireServices() {
 	davLimiter := s.davLimiter
 	s.dav = davroutes.New(davroutes.Deps{Sync: s.sync, Auth: s.auth, Log: s.log, On: s.caldavOn, Now: s.now, ApplyAs: s.applyAs,
 		ClientIP: clientIP, PublicOrigin: s.publicOrigin, AuthBlocked: davLimiter.blocked, AuthFailed: davLimiter.allow,
-		TZLocation: s.tzLocation, ReminderOps: s.reminderOpsForTaskAs, RecurringCompletion: s.recurringCompletion,
+		TZLocation: s.tzLocation, SeriesToday: s.seriesToday, ReminderOps: s.reminderOpsForTaskAs, RecurringCompletion: s.recurringCompletion,
 		EncryptionEnabled: s.encryptionEnabled, Push: s.davPushDeps()})
 	// The push job reads what changed as the endpoint serves it (caldav-push D5).
 	if s.set.DavPush != nil {

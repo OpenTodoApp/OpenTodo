@@ -139,7 +139,7 @@ func (r *Registry) planCreateTasks(ctx context.Context, c Caller, a args, overla
 			}
 			maps.Copy(patch, fp)
 		}
-		if err := firstErr(snap.planningPatch(p, it, c, patch), habitPatch(p, it, c, patch, nil, r.today0()), snap.newAssignee(p, c, it, pid, patch)); err != nil {
+		if err := firstErr(snap.planningPatch(p, it, c, patch), habitPatch(p, it, c, patch, nil, r.userDay(ctx, c.UserID)), snap.newAssignee(p, c, it, pid, patch)); err != nil {
 			return Plan{}, err
 		}
 		compatibleRecurrence(patch, nil)
@@ -200,7 +200,7 @@ func (r *Registry) planUpdateTasks(ctx context.Context, c Caller, a args, overla
 	var blockers []blockerEntry
 	for i, it := range list {
 		p := fmt.Sprintf("updates[%d].", i)
-		if err := it.only(p, "id", "title", "description", "priority", "labels", "estimate_minutes", "recurrence", "fields", "origin_url", "origin",
+		if err := it.only(p, "id", "title", "description", "parent_id", "priority", "labels", "estimate_minutes", "recurrence", "fields", "origin_url", "origin",
 			"deadline", "start", "evening", "span", "day_part", "energy", "flow_mode", "sector", "blocked_by", "location", "rotation", "assignee", "billable", "billing_text",
 			"request_status", "habit", "habit_tiny", "habit_anchor", "habit_target", "habit_period", "habit_amount", "habit_unit", "habit_step", "habit_ask", "reopen_subtasks"); err != nil {
 			return Plan{}, err
@@ -233,8 +233,10 @@ func (r *Registry) planUpdateTasks(ctx context.Context, c Caller, a args, overla
 		if it.present("priority") {
 			patch["priority"] = it["priority"]
 		}
-		if _, ok := it["estimate_minutes"]; ok {
-			patch["estimate_minutes"] = it["estimate_minutes"]
+		for _, field := range []string{"parent_id", "estimate_minutes"} {
+			if v, ok := it[field]; ok {
+				patch[field] = v
+			}
 		}
 		if it.present("labels") {
 			lids, err := snap.labelIDsFor(p, it["labels"], snap.partition().Task(id))
@@ -272,7 +274,7 @@ func (r *Registry) planUpdateTasks(ctx context.Context, c Caller, a args, overla
 			continue
 		}
 		// Habit fields (habits-assistant): checked against the task's rule.
-		if err := habitPatch(p, it, c, patch, t, r.today0()); err != nil {
+		if err := habitPatch(p, it, c, patch, t, r.userDay(ctx, c.UserID)); err != nil {
 			return Plan{}, err
 		}
 		compatibleRecurrence(patch, t)
@@ -319,10 +321,67 @@ func (r *Registry) planUpdateTasks(ctx context.Context, c Caller, a args, overla
 	if len(refused) > 0 {
 		return Plan{}, forbidden(refused)
 	}
+	if err := r.checkTaskParents(ctx, snap, cs); err != nil {
+		return Plan{}, err
+	}
 	if err := r.checkBlockers(ctx, c, snap, blockers, nil); err != nil {
 		return Plan{}, err
 	}
 	return Plan{Result: result("update_tasks", out, len(cs)), Changes: cs, Count: len(cs)}, nil
+}
+
+// Follow the parent links the whole batch leaves behind. Checking one edit
+// at a time would miss cycles and reject valid changes in some orders.
+func (r *Registry) checkTaskParents(ctx context.Context, snap *snapshot, cs ChangeSet) error {
+	parents := map[string]string{}
+	for i, ch := range cs {
+		v, ok := ch.Patch["parent_id"]
+		if !ok {
+			continue
+		}
+		parent := opsync.StringOf(v)
+		parents[ch.EntityID] = parent
+		if opsync.IsNull(v) {
+			continue
+		}
+		if strings.TrimSpace(parent) == "" {
+			return argErr(fmt.Sprintf("updates[%d].parent_id: must be a task id or null", i))
+		}
+		t := snap.task(parent)
+		if t == nil {
+			return notFound("task", []string{parent})
+		}
+		if t.String("project_id") != snap.task(ch.EntityID).String("project_id") {
+			return argErr(fmt.Sprintf("updates[%d].parent_id: the parent task must be in the same project", i))
+		}
+	}
+	for id, parent := range parents {
+		seen := map[string]bool{}
+		for parent != "" && !seen[parent] {
+			if parent == id {
+				return argErr("parent_id: a task cannot be its own parent or a subtask of its descendants")
+			}
+			seen[parent] = true
+			if next, changed := parents[parent]; changed {
+				parent = next
+				continue
+			}
+			t := snap.task(parent)
+			if t == nil {
+				// A trashed ancestor keeps its parent link and may be restored.
+				var err error
+				t, err = r.get(ctx, snap.userID, "task", parent)
+				if err != nil {
+					return err
+				}
+				if !t.Deleted() || snap.keptAway[t.String("project_id")] {
+					break
+				}
+			}
+			parent = t.String("parent_id")
+		}
+	}
+	return nil
 }
 
 // ---- complete_tasks / reopen_tasks ----
@@ -335,7 +394,7 @@ func (r *Registry) planCompleteTasks(ctx context.Context, c Caller, a args, over
 	if err != nil {
 		return Plan{}, err
 	}
-	today := r.today0()
+	today := r.userDay(ctx, c.UserID)
 	if tz, err := a.str("timezone"); err != nil {
 		return Plan{}, err
 	} else if tz != "" {
@@ -426,7 +485,12 @@ func (r *Registry) planReopenTasks(ctx context.Context, c Caller, a args, overla
 		if isOpen(t) {
 			return nil, "already_open"
 		}
-		return map[string]json.RawMessage{"completed_at": nullRaw}, "reopened"
+		patch := map[string]json.RawMessage{"completed_at": nullRaw}
+		// A skipped occurrence comes back open, no longer skipped.
+		if string(t["skipped"]) == "true" {
+			patch["skipped"] = json.RawMessage("false")
+		}
+		return patch, "reopened"
 	}, "completed_at")
 }
 

@@ -1009,7 +1009,7 @@ final class BridgeTests: XCTestCase {
 
     func testCapabilitiesFollowTheDevice() {
         XCTAssertEqual(Bridge.capabilities(biometric: false, share: true),
-                       ["reminders", "widgets", "badge", "withdraw-reminders", "share", "links", "obsidian-links", "app-links", "system-bars", "pull-refresh", "first-paint", "completion-sound", "scroll-top", "focus", "haptics", "surfaces"])
+                       ["reminders", "widgets", "badge", "withdraw-reminders", "capture", "share", "links", "obsidian-links", "app-links", "system-bars", "pull-refresh", "first-paint", "completion-sound", "scroll-top", "focus", "haptics", "surfaces"])
         XCTAssertTrue(Bridge.capabilities(biometric: true, share: true).contains("biometric"))
     }
 
@@ -1018,7 +1018,7 @@ final class BridgeTests: XCTestCase {
     func testHapticsNeedAScreenAndFilesAreNeverListed() {
         XCTAssertTrue(Bridge.capabilities(biometric: false, share: true, haptics: true).contains("haptics"))
         XCTAssertFalse(Bridge.capabilities(biometric: false, share: true, haptics: false).contains("haptics"))
-        XCTAssertEqual(Bridge.capabilities(biometric: false, share: false), ["reminders", "widgets", "badge", "withdraw-reminders", "background"])
+        XCTAssertEqual(Bridge.capabilities(biometric: false, share: false), ["reminders", "widgets", "badge", "withdraw-reminders", "capture", "background"])
         XCTAssertFalse(Bridge.capabilities(biometric: true, share: false, haptics: true).contains("haptics"))
         for share in [true, false] {
             XCTAssertFalse(Bridge.capabilities(biometric: true, share: share).contains("files"))
@@ -1052,6 +1052,8 @@ final class BridgeTests: XCTestCase {
         XCTAssertFalse(background.contains("biometric"))
         XCTAssertTrue(background.contains("badge"))
         XCTAssertTrue(background.contains("withdraw-reminders"))
+        // apple-shortcuts D3: the hidden run is what files a line from Siri.
+        XCTAssertTrue(background.contains("capture"))
 
         for biometric in [true, false] {
             for haptics in [true, false] {
@@ -1059,7 +1061,7 @@ final class BridgeTests: XCTestCase {
                 XCTAssertTrue(visible.isSuperset(of: both), "\(visible)")
                 XCTAssertTrue(visible.isDisjoint(with: backgroundOnly), "\(visible)")
                 // `badge` is the iPhone app's own (ios-app-icon-badge D1), listed in either run.
-                XCTAssertTrue(visible.isSubset(of: visibleOnly.union(both).union(["biometric", "pull-refresh", FirstPaint.capability, ScrollTop.capability, "badge", "withdraw-reminders"])), "\(visible)")
+                XCTAssertTrue(visible.isSubset(of: visibleOnly.union(both).union(["biometric", "pull-refresh", FirstPaint.capability, ScrollTop.capability, "badge", "withdraw-reminders", "capture"])), "\(visible)")
                 XCTAssertTrue(visible.contains("badge"))
                 XCTAssertTrue(visible.contains(ScrollTop.capability))
                 XCTAssertTrue(visible.contains("links"))
@@ -1644,16 +1646,30 @@ final class WidgetSafetyTests: XCTestCase {
     }
 
     func testATaskLinkIsEncodedAndNeverCrashes() {
-        XCTAssertEqual(WidgetPublication.taskLink("abc")?.absoluteString, "opentodo://task/abc")
-        XCTAssertEqual(WidgetPublication.taskLink("a b?c")?.absoluteString, "opentodo://task/a%20b%3Fc")
-        XCTAssertEqual(WidgetPublication.taskLink("../x")?.absoluteString, "opentodo://task/..%2Fx")
-        XCTAssertNil(WidgetPublication.taskLink(""))
+        let link = { WidgetPublication.taskLink($0, in: WidgetPublication.todayLink)?.absoluteString }
+        XCTAssertEqual(link("abc"), "opentodo://today?task=abc")
+        XCTAssertEqual(link("a b?c&d"), "opentodo://today?task=a%20b%3Fc%26d")
+        XCTAssertEqual(link("../x"), "opentodo://today?task=..%2Fx")
+        XCTAssertNil(link(""))
     }
 
+    /// task-back-returns D2: the task opens over the widget's own list, so Back returns there.
     @MainActor
-    func testAWidgetLinkOpensThatTask() throws {
+    func testAWidgetRowOpensItsTaskOverTheWidgetsList() throws {
         let model = AppModel()
-        model.handle(url: try XCTUnwrap(WidgetPublication.taskLink("a b")))
+        for (list, path) in [
+            (WidgetPublication.todayLink, "/today?task=a%20b"),
+            (WidgetPublication.inboxLink, "/inbox?task=a%20b"),
+            (WidgetPublication.listLink("garden"), "/project/garden?task=a%20b"),
+            (WidgetPublication.listLink("view:v/1"), "/views/v%2F1?task=a%20b"),
+        ] {
+            model.handle(url: try XCTUnwrap(WidgetPublication.taskLink("a b", in: list)))
+            XCTAssertEqual(model.pendingPath, path)
+        }
+        model.handle(url: try XCTUnwrap(WidgetPublication.todayLink))
+        XCTAssertEqual(model.pendingPath, "/today")
+        // A link kept from before (a reminder, another app) still opens the task.
+        model.handle(url: try XCTUnwrap(URL(string: "opentodo://task/a%20b")))
         XCTAssertEqual(model.pendingPath, "/?task=a%20b")
     }
 }

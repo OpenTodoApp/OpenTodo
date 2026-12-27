@@ -1,5 +1,6 @@
-import { Button, Icon, Menu, MenuItem, ToastRegion, useMediaQuery } from '../ui'
+import { Button, Icon, IconButton, Kbd, Menu, MenuItem, ToastRegion, useMediaQuery } from '../ui'
 import { Suspense, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { lazy } from '../lib/lazy'
 import { currentUserPrefsRow, getTask, touchReminders } from '../lib/localData'
 import { reminderSoundOn } from '../lib/reminderSoundPref'
@@ -42,6 +43,10 @@ export function ReminderToasts() {
   /** An answer was given from a card: the focus it held goes to the next card, or back. */
   const answered = useRef(false)
   const compact = useMediaQuery(COMPACT_REMINDER_QUERY)
+  // From 768 px with a fine pointer the reminder is a line at the foot of the column (calm-precise-desktop D2).
+  const lineUi = useMediaQuery(REMINDER_LINE_QUERY)
+  const [slot, setSlot] = useState<HTMLElement | null>(null)
+  useEffect(() => { setSlot(lineUi ? document.querySelector<HTMLElement>('[data-reminder-slot]') : null) }, [lineUi])
   /** The reminder whose Snooze until… fields are open. */
   const [until, setUntil] = useState<string | null>(null)
   // Reminders in the app (reminders-in-app-switch D1): off on this device, no card shows; push and system notifications still arrive.
@@ -97,6 +102,7 @@ export function ReminderToasts() {
     else await snoozeReminder(d.reminder.id, what)
     watcher.current?.poke()
   }
+  if (slot) return createPortal(<ReminderLine d={due[0]} more={due.length - 1} until={until === due[0].reminder.id} onUntil={(open) => setUntil(open ? due[0].reminder.id : null)} act={act} regionRef={region} />, slot)
   const shown = due.slice(0, compact ? 1 : 4)
   const more = due.length - shown.length
   const choices: [SnoozeChoice, string][] = [['10m', t('Snooze 10 min')], ['1h', t('1 hour')], ['tomorrow', t('Tomorrow 09:00')]]
@@ -154,6 +160,52 @@ export function ReminderToasts() {
       ))}
       {!compact && more > 0 && <p className="pointer-events-auto text-end text-meta text-muted">{moreText}</p>}
     </ToastRegion>
+  )
+}
+
+/**
+ * The reminder line (calm-precise-desktop D2, app-shell "Notices are toasts"): one line at
+ * the foot of the column with the oldest reminder, Done and 1 hour with their keys (`D`, `H`
+ * while focus is in the line, which a new reminder takes), the other snoozes in a menu and
+ * Dismiss; the next reminder after an answer, the line saying how many wait.
+ */
+function ReminderLine({ d, more, until, onUntil, act, regionRef }: {
+  d: DueReminder; more: number; until: boolean; onUntil: (open: boolean) => void
+  act: (d: DueReminder, what: SnoozeChoice | number | 'dismiss' | 'done') => Promise<void>
+  regionRef: React.RefObject<HTMLDivElement | null>
+}) {
+  const dt = useDateTimeFormat()
+  const title = d.task.title || t('Untitled')
+  return (
+    <div ref={regionRef} role="region" aria-live="assertive" data-reminder-line>
+      <div role="alertdialog" aria-label={t('Reminder: {title}', { title })}
+        className="flex min-h-10 flex-wrap items-center gap-x-2.5 gap-y-1 border-t border-soft bg-accent-soft py-1 pe-3 ps-page-gutter text-meta"
+        onKeyDown={(e) => {
+          if (e.target instanceof HTMLInputElement || e.ctrlKey || e.metaKey || e.altKey) return
+          if (e.key === 'Escape') { e.stopPropagation(); void act(d, 'dismiss') }
+          else if (e.key === 'd' || e.key === 'D') { e.preventDefault(); e.stopPropagation(); void act(d, 'done') }
+          else if (e.key === 'h' || e.key === 'H') { e.preventDefault(); e.stopPropagation(); void act(d, '1h') }
+        }}>
+        <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-accent" />
+        <button type="button" className="min-w-0 flex-1 truncate text-start" onClick={() => openTaskInList(d.task)}>
+          <span className="user-text font-semibold text-strong">{title}</span>
+          <span className="text-muted"> · {tinyText(d.task) ?? t('Reminder · {instant}', { instant: dt.formatInstant(d.reminder.fire_at as number, 'datetime') })}</span>
+          {more > 0 && <span className="text-faint"> · {t('{n, plural, one {+# more reminder} other {+# more reminders}}', { n: more })}</span>}
+        </button>
+        {until ? (
+          <Suspense fallback={null}><SnoozeUntil onSnooze={(at) => void act(d, at)} onCancel={() => onUntil(false)} /></Suspense>
+        ) : <>
+          <Button size="sm" variant="ghost" data-reminder-done aria-keyshortcuts="D" onClick={() => void act(d, 'done')}>{t('Done')}<Kbd k="D" only /></Button>
+          <Button size="sm" variant="ghost" data-reminder-first aria-keyshortcuts="H" onClick={() => void act(d, '1h')}>{t('1 hour')}<Kbd k="H" only /></Button>
+          <Menu kind="menu" label={t('Snooze')} trigger={<Icon name="ellipsis" />} triggerClassName="ui-btn ui-btn--ghost ui-btn--sm ui-btn--icon">
+            <MenuItem label={t('Snooze 10 min')} onSelect={() => void act(d, '10m')} />
+            <MenuItem label={t('Tomorrow 09:00')} onSelect={() => void act(d, 'tomorrow')} />
+            <MenuItem label={t('Until…')} data-snooze-until-open onSelect={() => onUntil(true)} />
+          </Menu>
+          <IconButton icon="x" label={t('Dismiss')} size="sm" onClick={() => void act(d, 'dismiss')} />
+        </>}
+      </div>
+    </div>
   )
 }
 
@@ -229,6 +281,9 @@ async function handleWorkerMessage(data: WorkerMessage, w: Watcher): Promise<voi
  * 44 px buttons do not fit one row, and a window under 640 px, where the card spans the page.
  */
 export const COMPACT_REMINDER_QUERY = '(pointer: coarse), (max-width: 39.99rem)'
+
+/** Where a reminder is the line at the foot of the column (calm-precise-desktop D2): from 768 px with a fine pointer. */
+export const REMINDER_LINE_QUERY = '(min-width: 48rem) and (pointer: fine)'
 
 /** Whether a newly arrived reminder must leave focus where it is. */
 export function keepFocus(active: Pick<HTMLElement, 'tagName' | 'isContentEditable' | 'closest'> | null): boolean {

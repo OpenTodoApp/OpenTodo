@@ -47,6 +47,9 @@ final class AppModel: ObservableObject {
         WidgetPublication.publish("{\"updatedAt\":0,\"locked\":false,\"count\":0,\"overdue\":0,\"tasks\":[],\"badge\":{\"counts\":{}}}")
         Reminders.showBadge()
         ShareInbox.clear()
+        // The lines from Siri were for the old server's account (apple-shortcuts D1).
+        CaptureQueue.clear()
+        prefs.capturesRead = false
         BiometricKeyStore.forget()
         FocusLive.shared.clear()
         prefs.serverOrigin = nil
@@ -91,19 +94,19 @@ final class AppModel: ObservableObject {
             // The Completed widget opens Statistics, as on Android.
             pendingPath = "/stats"
         case "today":
-            pendingPath = "/today"
+            pendingPath = Self.path("/today", task: query)
         case "voice-note":
             // The icon's Voice note (notes-on-the-go): the notes page with the recording sheet up.
             pendingPath = "/notes?record=1"
         case "inbox":
             // The Inbox widget opens the Inbox (inbox-widget D1).
-            pendingPath = "/inbox"
+            pendingPath = Self.path("/inbox", task: query)
         case "project" where !id.isEmpty:
             // The Project widget opens its project (ios-project-widget D1); the id is re-encoded as one segment.
-            if let segment = WidgetPublication.segment(id) { pendingPath = "/project/" + segment }
+            if let segment = WidgetPublication.segment(id) { pendingPath = Self.path("/project/" + segment, task: query) }
         case "view" where !id.isEmpty:
             // …or the saved view chosen in its place (widget-saved-view).
-            if let segment = WidgetPublication.segment(id) { pendingPath = "/views/" + segment }
+            if let segment = WidgetPublication.segment(id) { pendingPath = Self.path("/views/" + segment, task: query) }
         default:
             break
         }
@@ -189,6 +192,13 @@ final class AppModel: ObservableObject {
     /// Values are percent-encoded to unreserved characters only, so a `+`, an `&` or a
     /// non-ASCII letter cannot turn into a separator or a space on the other side.
     private static let unreserved = CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")
+
+    /// The page at `list`, with the link's `task` open over it when it names one (a widget's row,
+    /// task-back-returns D2): Back returns to the list.
+    private static func path(_ list: String, task query: [URLQueryItem]) -> String {
+        guard let id = query.first(where: { $0.name == "task" })?.value, let encoded = WidgetPublication.segment(id) else { return list }
+        return list + "?task=" + encoded
+    }
 
     private func path(_ items: [URLQueryItem]) -> String {
         let query = items.map { item in

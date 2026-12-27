@@ -1,5 +1,7 @@
 package app.opentodo
 
+import android.content.res.ColorStateList
+import android.os.Build
 import android.widget.RemoteViews
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -25,7 +27,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import app.opentodo.contract.ContractException
+import app.opentodo.contract.ShellRoles
+import app.opentodo.contract.ShellTheme
+import app.opentodo.kit.FallbackRoles
 import app.opentodo.kit.Kit
+import app.opentodo.kit.KitTheme
 import app.opentodo.kit.Tokens
 
 /**
@@ -56,6 +63,8 @@ enum class WidgetTheme(val wire: String) {
         val priority1: Int,
         val priority2: Int,
         val priority3: Int,
+        /** The surface under the widget, over its shape's own colour; null keeps the shape's colour. */
+        val background: Int? = null,
     )
 
     companion object {
@@ -91,103 +100,192 @@ enum class WidgetTheme(val wire: String) {
             else -> SYSTEM
         }
 
-        /** Applies explicit light/dark surface and colors to a freshly inflated [RemoteViews]. */
-        fun applySurface(v: RemoteViews, rootId: Int, theme: WidgetTheme): Palette? {
-            val p = theme.palette() ?: return null
-            v.setInt(rootId, "setBackgroundResource", p.backgroundRes)
+        /**
+         * The widget colours of the account's theme (glow-and-widget-colours D2), from the last `theme` event
+         * the app kept: its surface, text, muted, accent and danger on each side. Null without a theme, for a
+         * payload it cannot read, or when both sides are OpenTodo's own, so the default look stays the widgets' own.
+         */
+        fun appColours(json: String?): AppColours? {
+            val t = try {
+                ShellTheme.parse(json ?: return null)
+            } catch (_: ContractException) {
+                return null
+            }
+            if (isOpenTodo(t.light, FallbackRoles.LIGHT) && isOpenTodo(t.dark, FallbackRoles.DARK)) return null
+            return AppColours(fromRoles(t.light, FallbackRoles.LIGHT, LIGHT_PALETTE), fromRoles(t.dark, FallbackRoles.DARK, DARK_PALETTE))
+        }
+
+        /** The roles the widgets wear. */
+        private val WIDGET_ROLES = listOf("surface", "text", "muted", "accent", "onAccent", "danger")
+
+        private fun colour(roles: ShellRoles, table: Map<String, Long>, role: String): Int =
+            (roles[role]?.let(KitTheme::argb) ?: table.getValue(role)).toInt()
+
+        /** Whether a side's roles are OpenTodo's own (within a rounding step of the table, as the app's probe reads them). */
+        private fun isOpenTodo(roles: ShellRoles, table: Map<String, Long>): Boolean = WIDGET_ROLES.all { role ->
+            val a = colour(roles, table, role)
+            val b = table.getValue(role).toInt()
+            (0..24 step 8).all { shift -> kotlin.math.abs(((a shr shift) and 0xFF) - ((b shr shift) and 0xFF)) <= 3 }
+        }
+
+        private fun fromRoles(roles: ShellRoles, table: Map<String, Long>, base: Palette): Palette {
+            val text = colour(roles, table, "text")
+            return base.copy(
+                background = colour(roles, table, "surface") or (0xFF shl 24),
+                text = text,
+                muted = colour(roles, table, "muted"),
+                accent = colour(roles, table, "accent"),
+                onAccent = colour(roles, table, "onAccent"),
+                overdue = colour(roles, table, "danger"),
+                // The ring's track: the text, faint, as the widgets' own (12 % light, 18 % dark).
+                track = (text and 0xFFFFFF) or ((base.track ushr 24) shl 24),
+            )
+        }
+
+        /**
+         * How a widget is painted: [day] alone for a fixed side, or [day] and [night] for a widget that
+         * follows the system with the app's theme, which the launcher resolves itself (Android 12 and up), so
+         * the colours never bake in the side of the moment it was drawn (#966). Null: the layout's own colours.
+         */
+        private class Paint(val day: Palette, val night: Palette?)
+
+        private fun paint(look: WidgetLook): Paint? {
+            val app = look.app?.takeIf { Build.VERSION.SDK_INT >= Build.VERSION_CODES.S }
+            return when {
+                app == null -> look.theme.palette()?.let { Paint(it, null) }
+                look.theme == LIGHT -> Paint(app.light, null)
+                look.theme == DARK -> Paint(app.dark, null)
+                else -> Paint(app.light, app.dark)
+            }
+        }
+
+        private fun text(v: RemoteViews, id: Int, p: Paint, pick: (Palette) -> Int) {
+            val night = p.night
+            if (night != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) v.setColorInt(id, "setTextColor", pick(p.day), pick(night))
+            else v.setTextColor(id, pick(p.day))
+        }
+
+        private fun icon(v: RemoteViews, id: Int, p: Paint, pick: (Palette) -> Int) {
+            val night = p.night
+            if (night != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) v.setColorInt(id, "setColorFilter", pick(p.day), pick(night))
+            else v.setInt(id, "setColorFilter", pick(p.day))
+        }
+
+        /** The widget's surface: a fixed side's shape, then the theme's colour over it (the shape keeps its corners and its alpha). */
+        private fun surface(v: RemoteViews, rootId: Int, p: Paint) {
+            val night = p.night
+            if (night == null) v.setInt(rootId, "setBackgroundResource", p.day.backgroundRes)
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+            val day = p.day.background ?: return
+            if (night == null) v.setColorStateList(rootId, "setBackgroundTintList", ColorStateList.valueOf(day))
+            else v.setColorStateList(rootId, "setBackgroundTintList", ColorStateList.valueOf(day), ColorStateList.valueOf(night.background ?: day))
+        }
+
+        /** Applies the widget's surface to a freshly inflated [RemoteViews]; null when the layout's own colours stay. */
+        private fun applySurface(v: RemoteViews, rootId: Int, look: WidgetLook): Paint? {
+            val p = paint(look) ?: return null
+            surface(v, rootId, p)
             return p
         }
 
-        fun tintIcon(v: RemoteViews, viewId: Int, color: Int) {
-            v.setInt(viewId, "setColorFilter", color)
-        }
-
-        /** Themes a list widget container (Today, Upcoming, Inbox, Project, View, Habits) when overriding SYSTEM. */
+        /** Themes a list widget container (Today, Upcoming, Inbox, Project, View, Habits). */
         fun applyListContainer(
             v: RemoteViews,
-            theme: WidgetTheme,
+            look: WidgetLook,
             titleId: Int,
             hasAdd: Boolean = true,
             moreId: Int? = null,
             ring: Boolean = false,
         ) {
-            val p = applySurface(v, R.id.widget_root, theme) ?: return
-            v.setTextColor(titleId, p.text)
-            v.setTextColor(R.id.count, p.muted)
-            v.setTextColor(R.id.updated, p.muted)
-            v.setTextColor(R.id.message, p.muted)
+            val p = applySurface(v, R.id.widget_root, look) ?: return
+            text(v, titleId, p) { it.text }
+            text(v, R.id.count, p) { it.muted }
+            text(v, R.id.updated, p) { it.muted }
+            text(v, R.id.message, p) { it.muted }
             // The Today widget's ring (widget-ring-dial D1).
             if (ring) {
-                v.setTextColor(R.id.ring_count, p.text)
-                tintIcon(v, R.id.ring_track, p.track)
-                tintIcon(v, R.id.ring, p.accent)
+                text(v, R.id.ring_count, p) { it.text }
+                icon(v, R.id.ring_track, p) { it.track }
+                icon(v, R.id.ring, p) { it.accent }
             }
-            if (hasAdd) tintIcon(v, R.id.add, p.accent)
-            if (moreId != null) tintIcon(v, moreId, p.muted)
+            if (hasAdd) icon(v, R.id.add, p) { it.accent }
+            if (moreId != null) icon(v, moreId, p) { it.muted }
         }
 
-        /** Themes a list heading row when overriding SYSTEM. */
-        fun applyHeading(v: RemoteViews, theme: WidgetTheme) {
-            val p = theme.palette() ?: return
-            v.setTextColor(R.id.heading, p.muted)
+        /** Themes a list heading row. */
+        fun applyHeading(v: RemoteViews, look: WidgetLook) {
+            val p = paint(look) ?: return
+            text(v, R.id.heading, p) { it.muted }
         }
 
-        /** Themes a task list row when overriding SYSTEM. */
-        fun applyTaskRow(v: RemoteViews, priority: Int, theme: WidgetTheme) {
-            val p = theme.palette() ?: return
-            v.setTextColor(R.id.title, p.text)
-            v.setTextColor(R.id.date, p.overdue)
-            v.setTextColor(R.id.time, p.muted)
-            v.setTextColor(R.id.deadline, p.muted)
-            v.setTextColor(R.id.deadline_late, p.overdue)
-            v.setTextColor(R.id.subtasks, p.muted)
-            v.setTextColor(R.id.project, p.muted)
-            if (priority !in 1..3) tintIcon(v, R.id.check, p.muted)
+        /** Themes a task list row. */
+        fun applyTaskRow(v: RemoteViews, priority: Int, look: WidgetLook) {
+            val p = paint(look) ?: return
+            text(v, R.id.title, p) { it.text }
+            text(v, R.id.date, p) { it.overdue }
+            text(v, R.id.time, p) { it.muted }
+            text(v, R.id.deadline, p) { it.muted }
+            text(v, R.id.deadline_late, p) { it.overdue }
+            text(v, R.id.subtasks, p) { it.muted }
+            text(v, R.id.project, p) { it.muted }
+            if (priority !in 1..3) icon(v, R.id.check, p) { it.muted }
         }
 
-        /** Themes a Calendar widget container and its weekday header when overriding SYSTEM. */
-        fun applyCalendarHeader(v: RemoteViews, weekdayIds: IntArray, theme: WidgetTheme) {
-            val p = applySurface(v, R.id.widget_root, theme) ?: return
-            v.setTextColor(R.id.month, p.text)
-            v.setTextColor(R.id.updated, p.muted)
-            tintIcon(v, R.id.previous, p.muted)
-            tintIcon(v, R.id.next, p.muted)
-            for (id in weekdayIds) v.setTextColor(id, p.muted)
+        /** Themes a Calendar widget container and its weekday header. */
+        fun applyCalendarHeader(v: RemoteViews, weekdayIds: IntArray, look: WidgetLook) {
+            val p = applySurface(v, R.id.widget_root, look) ?: return
+            text(v, R.id.month, p) { it.text }
+            text(v, R.id.updated, p) { it.muted }
+            icon(v, R.id.previous, p) { it.muted }
+            icon(v, R.id.next, p) { it.muted }
+            for (id in weekdayIds) text(v, id, p) { it.muted }
         }
 
-        /** Themes one Calendar day cell when overriding SYSTEM. */
-        fun applyCalendarCell(cell: RemoteViews, isToday: Boolean, inMonth: Boolean, theme: WidgetTheme) {
-            val p = theme.palette() ?: return
-            cell.setTextColor(
-                R.id.day_number,
+        /** Themes one Calendar day cell. */
+        fun applyCalendarCell(cell: RemoteViews, isToday: Boolean, inMonth: Boolean, look: WidgetLook) {
+            val p = paint(look) ?: return
+            text(cell, R.id.day_number, p) {
                 when {
-                    isToday -> p.accent
-                    inMonth -> p.text
-                    else -> p.muted
-                },
-            )
-            tintIcon(cell, R.id.day_dot, p.accent)
+                    isToday -> it.accent
+                    inMonth -> it.text
+                    else -> it.muted
+                }
+            }
+            icon(cell, R.id.day_dot, p) { it.accent }
         }
 
-        /** Themes a Quick Add widget when overriding SYSTEM. */
-        fun applyQuickAdd(v: RemoteViews, rootId: Int, iconId: Int, labelId: Int, summaryId: Int?, theme: WidgetTheme) {
-            val p = applySurface(v, rootId, theme) ?: return
-            v.setTextColor(labelId, p.text)
-            if (summaryId != null) v.setTextColor(summaryId, p.muted)
-            tintIcon(v, iconId, p.accent)
+        /** Themes a Quick Add widget. */
+        fun applyQuickAdd(v: RemoteViews, rootId: Int, iconId: Int, labelId: Int, summaryId: Int?, look: WidgetLook) {
+            val p = applySurface(v, rootId, look) ?: return
+            text(v, labelId, p) { it.text }
+            if (summaryId != null) text(v, summaryId, p) { it.muted }
+            icon(v, iconId, p) { it.accent }
         }
 
-        /** Themes a Completed widget when overriding SYSTEM. */
-        fun applyCompleted(v: RemoteViews, labelIds: IntArray, hasDays: Boolean, theme: WidgetTheme) {
-            val p = applySurface(v, R.id.completed_root, theme) ?: return
-            v.setTextColor(R.id.completed_title, p.text)
-            v.setTextColor(R.id.completed_count, p.text)
-            v.setTextColor(R.id.completed_updated, p.muted)
-            v.setTextColor(R.id.completed_message, p.muted)
+        /** Themes a Completed widget. */
+        fun applyCompleted(v: RemoteViews, labelIds: IntArray, hasDays: Boolean, look: WidgetLook) {
+            val p = applySurface(v, R.id.completed_root, look) ?: return
+            text(v, R.id.completed_title, p) { it.text }
+            text(v, R.id.completed_count, p) { it.text }
+            text(v, R.id.completed_updated, p) { it.muted }
+            text(v, R.id.completed_message, p) { it.muted }
             if (hasDays) {
-                for (id in labelIds) v.setTextColor(id, p.muted)
+                for (id in labelIds) text(v, id, p) { it.muted }
             }
         }
+    }
+}
+
+/** The light and dark widget colours of the account's theme. */
+data class AppColours(val light: WidgetTheme.Palette, val dark: WidgetTheme.Palette)
+
+/**
+ * A widget's look (glow-and-widget-colours D2): its own side ([WidgetTheme]) and the colours of the
+ * account's theme, when it has one other than OpenTodo's.
+ */
+data class WidgetLook(val theme: WidgetTheme, val app: AppColours? = null) {
+    companion object {
+        val DEFAULT = WidgetLook(WidgetTheme.SYSTEM)
     }
 }
 

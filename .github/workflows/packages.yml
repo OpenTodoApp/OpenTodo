@@ -123,6 +123,7 @@ jobs:
           private-key: ${{ secrets.PACKAGES_APP_KEY }}
           owner: OpenTodoApp
           repositories: homebrew-tap
+          permission-contents: write
       - name: Formula to OpenTodoApp/homebrew-tap
         if: steps.secrets.outputs.configured == 'true'
         env:
@@ -164,6 +165,7 @@ jobs:
           private-key: ${{ secrets.PACKAGES_APP_KEY }}
           owner: OpenTodoApp
           repositories: scoop-bucket
+          permission-contents: write
       - name: Manifest to OpenTodoApp/scoop-bucket
         if: steps.secrets.outputs.configured == 'true'
         env:
@@ -205,6 +207,7 @@ jobs:
           private-key: ${{ secrets.PACKAGES_APP_KEY }}
           owner: OpenTodoApp
           repositories: packages
+          permission-contents: write
       - name: Packages to OpenTodoApp/packages, signed
         if: steps.secrets.outputs.configured == 'true'
         env:

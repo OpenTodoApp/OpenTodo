@@ -1,0 +1,7 @@
+Din registrering i OpenTodo
+
+Det här är ett meddelande om en registrering från OpenTodo.
+
+Någon försökte registrera sig på {{.Origin}} med {{.Email}}, men den här adressen har redan ett konto. Gå till serverns adress ovan för att logga in. Om du har glömt ditt lösenord använder du ”Glömt lösenordet?” på inloggningsskärmen.
+
+Om det inte var du kan du bortse från det här meddelandet: ingenting har ändrats.

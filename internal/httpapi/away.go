@@ -165,6 +165,22 @@ func (s *Server) planAway(w http.ResponseWriter, r *http.Request, uid string, in
 	return plan, true
 }
 
+// seriesToday is "today" for a series that a REST, CalDAV or assistant write
+// completes, skips, splits or projects (#3501): the user's logical today in the
+// zone their devices last reported, as the app counts it, or the server's local
+// date when no device ever reported one (a server run with TZ keeps its answer).
+func (s *Server) seriesToday(ctx context.Context, uid string) string {
+	if _, ok := s.reportedZone(ctx, uid); !ok {
+		return localToday(s.now())
+	}
+	day, err := s.userToday(ctx, uid)
+	if err != nil {
+		s.log.Warn("user today", "err", err)
+		return localToday(s.now())
+	}
+	return day
+}
+
 // userToday is the user's logical today in their own zone (the one reminders
 // and digests read, tzLocation) and their start of day.
 func (s *Server) userToday(ctx context.Context, uid string) (string, error) {

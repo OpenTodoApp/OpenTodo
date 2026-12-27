@@ -11,7 +11,7 @@ WEB_EXT := web-ext@10.7.0
 SKILL_ZIP := dist/opentodo-agent-skill.zip
 MCP_SKILL_ZIP := dist/opentodo-mcp-skill.zip
 
-.PHONY: assistant-eval bridge-contract tokens-native preview shots news news-check brand-icons site-bundle all web server cli cli-release cli-packages cli-smoke skill extension obsidian obsidian-e2e obsidian-review test-obsidian android ios ios-archive build run dev test test-go test-web test-extension check lint staticcheck deadcode modernize gosec gosec-sarif govulncheck govulncheck-sarif clean docker openspec-validate layout-check safe-area-check ux-audit docs docs-check templates templates-check docs-screenshots screens docs-site-check coolify-check coolify-smoke deploy-check release-prepare perf storybook proposal-shots ui-check ui-baselines ui-lint web-lint i18n-check i18n-status repo-check bundle-budget fmt-check ci-checks e2e e2e-signed
+.PHONY: assistant-eval bridge-contract tokens-native preview shots news news-check brand-icons site-bundle all web server cli cli-release cli-packages cli-smoke skill extension obsidian obsidian-e2e obsidian-review test-obsidian android ios ios-archive build run dev test test-go test-web test-extension check lint staticcheck deadcode modernize gosec gosec-sarif govulncheck govulncheck-sarif workflow-lint deps-audit clean docker openspec-validate layout-check safe-area-check ux-audit docs docs-check templates templates-check docs-screenshots screens docs-site-check coolify-check coolify-smoke deploy-check release-prepare perf storybook proposal-shots ui-check ui-baselines ui-lint web-lint i18n-check i18n-status repo-check bundle-budget fmt-check ci-checks e2e e2e-signed
 
 all: build
 
@@ -130,9 +130,11 @@ ios:
 ## The first half of the TestFlight upload (ios-distribution D9): a Release archive built
 ## unsigned and signed ad hoc with each target's entitlements, which the TestFlight job then
 ## signs for the App Store (scripts/release/ios-testflight.sh). APPLE_TEAM_ID names the team in
-## the entitlements; a placeholder otherwise. CI runs it on every iOS change.
+## the entitlements; a placeholder otherwise. CI runs it on every iOS change, with a re-upload build
+## number (.1) so the rewrite the signing job does before it signs is checked too.
 ios-archive:
-	scripts/release/ios-testflight.sh archive mobile/ios/build/OpenTodo.xcarchive $(IOS_VERSION) $(IOS_BUILD) $(APPLE_TEAM_ID)
+	scripts/release/ios-testflight.sh build mobile/ios/build/OpenTodo.xcarchive $(IOS_VERSION) $(IOS_BUILD)
+	scripts/release/ios-testflight.sh adhoc mobile/ios/build/OpenTodo.xcarchive $(IOS_VERSION) $(IOS_BUILD).1 $(APPLE_TEAM_ID)
 
 build: web server
 
@@ -292,7 +294,7 @@ modernize:
 ## `make gosec` prints the rest; CI (.github/workflows/security.yml) runs gosec-sarif
 ## and sends the findings to code scanning, where those on main are the baseline and a
 ## pull request that adds one is flagged.
-GOSEC_VERSION := v2.29.0
+GOSEC_VERSION := v2.30.0
 GOSEC := GOTOOLCHAIN=$$(go env GOVERSION) go run github.com/securego/gosec/v2/cmd/gosec@$(GOSEC_VERSION) -exclude=G101,G304 -exclude-generated
 gosec:
 	$(GOSEC) -quiet ./...
@@ -310,6 +312,16 @@ govulncheck:
 	$(GOVULNCHECK) ./...
 govulncheck-sarif:
 	$(GOVULNCHECK) -format sarif ./... > govulncheck.sarif
+
+## workflow-lint, static analysis of the GitHub workflows (zizmor: script injection,
+## credentials, cache poisoning, risky triggers), pinned like gosec. CI fails on a high
+## finding; a reviewed exception is a `# zizmor: ignore[rule] reason` comment on its line.
+## deps-audit, known vulnerabilities in the web app's shipped npm packages (high and up).
+ZIZMOR_VERSION := 1.33.1
+workflow-lint:
+	pipx run zizmor==$(ZIZMOR_VERSION) --offline --min-severity high .github/
+deps-audit:
+	cd web && npm audit --omit=dev --audit-level=high
 
 ## The OpenSpec CLI at an exact version (CI runs it through this target; Dependabot does not
 ## see npx, so bump it by hand).
@@ -418,7 +430,7 @@ repo-check:
 	node scripts/tokens.mjs --check
 	node --test scripts/native-parity.test.mjs scripts/contact-sheet.test.mjs
 	node scripts/native-parity.mjs
-	node --test scripts/lib/*.test.mjs scripts/repo-checks.test.mjs scripts/security-review.test.mjs scripts/brand-icons.test.mjs scripts/contracts.test.mjs scripts/bundle-budget.test.mjs scripts/release/play-upload.test.mjs scripts/release/appstore.test.mjs scripts/release/collect-assets.test.mjs scripts/release/check-public-image.test.mjs scripts/perf/budgets.test.mjs scripts/android-a11y.test.mjs scripts/accessibility.test.mjs scripts/release/accessibilityAudit.test.mjs
+	node --test scripts/lib/*.test.mjs scripts/repo-checks.test.mjs scripts/security-review.test.mjs scripts/brand-icons.test.mjs scripts/contracts.test.mjs scripts/bundle-budget.test.mjs scripts/release/play-upload.test.mjs scripts/release/appstore.test.mjs scripts/release/collect-assets.test.mjs scripts/release/check-public-image.test.mjs scripts/release/check-tag-origin.test.mjs scripts/perf/budgets.test.mjs scripts/android-a11y.test.mjs scripts/accessibility.test.mjs scripts/release/accessibilityAudit.test.mjs
 
 ## The time benchmark of the performance budgets (docs/performance.md): builds the app,
 ## the server and the 10,000-task account, then measures every server, desktop and

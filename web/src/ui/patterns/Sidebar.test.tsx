@@ -139,12 +139,26 @@ describe('SidebarHeader', () => {
     let added = 0
     const r = await render(<SidebarHeader left={<button type="button" data-workspace>Home</button>} rail={null} railLabel="OpenTodo"
       onAdd={() => added++} addLabel="Add task" addShortcut="q" onSearch={() => {}} searchLabel="Search and commands" />)
-    const buttons = [...r.container.querySelectorAll('button')]
+    const buttons = [...r.container.querySelectorAll('[data-sidebar-header] button')]
     expect(buttons.map((b) => b.getAttribute('aria-label') ?? b.textContent)).toEqual(['Home', 'Search and commands', 'Add task'])
     const add = r.container.querySelector<HTMLButtonElement>('[data-add-task-button]')!
     expect(add.getAttribute('aria-keyshortcuts')).toBe('q')
     add.click()
     expect(added).toBe(1)
+    await r.unmount()
+  })
+
+  it('from 768 px with a fine pointer search is a field with its keys under the row (calm-precise-desktop D2)', async () => {
+    let opened = 0
+    const r = await render(<SidebarHeader left={<span>Home</span>} rail={null} railLabel="OpenTodo" onSearch={() => opened++} searchLabel="Search and commands" searchShortcut="Ctrl+K" />)
+    const field = r.container.querySelector<HTMLButtonElement>('[data-palette-field]')!
+    expect(field.closest('[data-sidebar-header]')).toBeNull()
+    expect(field.className).toContain('md:pointer-fine:flex')
+    expect(field.textContent).toContain('Search')
+    expect(field.getAttribute('aria-haspopup')).toBe('dialog')
+    expect(r.container.querySelector('[data-palette-button]')!.className).toContain('md:pointer-fine:hidden')
+    field.click()
+    expect(opened).toBe(1)
     await r.unmount()
   })
 

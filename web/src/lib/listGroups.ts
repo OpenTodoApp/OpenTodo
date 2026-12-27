@@ -139,6 +139,24 @@ export interface DaySlot {
   date?: string
   part?: DayPart | null
   byPart?: true
+  /**
+   * Today's Earlier group (#3487): its tasks can be dropped on a line of the day's groups,
+   * which also plans them for this date (today); nothing is dropped into Earlier, and its
+   * rows keep Today's default order, outside the day order.
+   */
+  late?: string
+}
+
+/** Earlier's slot, one object per day like todaySlot's. */
+const lateSlots = new Map<string, DaySlot>()
+function lateSlot(today: string): DaySlot {
+  let slot = lateSlots.get(today)
+  if (!slot) {
+    if (lateSlots.size > 10) lateSlots.clear()
+    slot = { late: today }
+    lateSlots.set(today, slot)
+  }
+  return slot
 }
 
 /** The slots are shared objects, so keepGroups sees an unchanged group as the same. */
@@ -176,12 +194,12 @@ export const dayOrderMovable = (r: ListRow) => r.depth === 0 && !r.contextual
 
 /** The day order's rows on the page, in display order: the sequence a move is planned against. */
 export function dayOrderRows(groups: readonly ListGroup[]): ListRow[] {
-  return groups.filter((g) => g.daySlot).flatMap((g) => g.rows.filter(dayOrderMovable))
+  return groups.filter((g) => g.daySlot && !g.daySlot.late).flatMap((g) => g.rows.filter(dayOrderMovable))
 }
 
 /** The tasks a keyboard step moves among (D2): the task's group; in Upcoming with day parts on, its part of that day. */
 export function dayOrderSiblings(groups: readonly ListGroup[], id: string): Task[] {
-  const group = groups.find((g) => g.daySlot && g.rows.some((r) => r.task.id === id && dayOrderMovable(r)))
+  const group = groups.find((g) => g.daySlot && !g.daySlot.late && g.rows.some((r) => r.task.id === id && dayOrderMovable(r)))
   if (!group) return []
   const tasks = group.rows.filter((r) => dayOrderMovable(r) && !r.task.completed_at).map((r) => r.task)
   if (!group.daySlot?.byPart) return tasks
@@ -1098,13 +1116,15 @@ function todayGroups(p: GroupInput, row: (task: Task) => ListRow, inUpcoming = f
   // In Upcoming the part headings take no drops: a drop there would change the part and leave the date (D3);
   // a line in a group writes today and that group's part (upcoming-today-manual-order D2).
   // In Today a line in a part writes that part (day-manual-order D2).
+  // With day parts off, Today's and This Evening's headings take drops too (#3487): a late task dropped there is planned for today.
   const drop = (part: DayPart | 'none') => (inUpcoming ? { daySlot: todaySlot(p.today, part === 'none' ? null : part) } : {
-    ...(parts ? { dropPart: part } : {}), daySlot: PART_SLOTS[part],
+    dropPart: part, daySlot: PART_SLOTS[part],
   })
   if (focus.length) g.push({ key: 'focus', heading: t('Today’s focus'), rows: focus.map(row) })
   if (picked.length) g.push({ key: 'picked', heading: p.picked!.name, rows: picked.map(row) })
   // Earlier and Blocked imply nothing: how late a task is stays visible on its row (calm-rows D3, page-rhythm D5).
-  if (earlier.length) g.push({ key: 'earlier', heading: t('Earlier'), rows: rows(earlier) })
+  // In Today a late task dragged to a line of the day's groups is planned for today (#3487).
+  if (earlier.length) g.push({ key: 'earlier', heading: t('Earlier'), rows: rows(earlier), ...(inUpcoming ? {} : { daySlot: lateSlot(p.today) }) })
   const groupBy = d?.groupBy ?? 'day'
   if (groupBy !== 'day') {
     // Another grouping lays out only the day's own tasks (D3); Earlier, Blocked, Waiting and Done keep their place.

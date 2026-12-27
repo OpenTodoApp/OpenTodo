@@ -1,10 +1,9 @@
-# TODO translate
-{{.Inviter}} invited you to OpenTodo
+{{.Inviter}} t’ha convidat a OpenTodo
 
-This is an invitation to OpenTodo.
+Aquesta és una invitació a OpenTodo.
 
-{{.Inviter}} invited {{.Email}} to the OpenTodo server at {{.Origin}}. To create your account, open this link:
+{{.Inviter}} ha convidat {{.Email}} al servidor OpenTodo de {{.Origin}}. Per crear el teu compte, obre aquest enllaç:
 
 {{.Link}}
 
-The link expires in {{.Expiry}}. If you do not know {{.Inviter}}, you can ignore this message.
+L’enllaç caduca d’aquí a {{.Expiry}}. Si no coneixes {{.Inviter}}, pots ignorar aquest missatge.

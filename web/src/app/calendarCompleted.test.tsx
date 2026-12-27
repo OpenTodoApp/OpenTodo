@@ -2,6 +2,7 @@
 import 'fake-indexeddb/auto'
 import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { setTaskOpen } from '../lib/userPrefs'
 import { CALENDAR_COMPLETED_META_KEY, GRID_PREFS_META_KEY } from '../lib/calendar'
 import { db, getMeta, setMeta } from '../lib/db'
 import { setCalendarShowCompleted } from '../lib/localData'
@@ -308,3 +309,6 @@ it.each(['day', 'week'] as const)('%s preserves Slots checklists, capacity and c
   expect(r.container.querySelector('[data-slot-count]')?.textContent).toBe('1 of 2 done')
   await r.unmount()
 })
+
+// These tests open tasks as pages: the side panel became the default with calm-precise-desktop (D6).
+beforeEach(async () => { await setTaskOpen('page'); await db.outbox.clear() })

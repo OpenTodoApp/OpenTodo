@@ -1,10 +1,9 @@
-# TODO translate
-Confirm your OpenTodo account
+Confirma el teu compte d’OpenTodo
 
-This is a sign-up confirmation from OpenTodo.
+Aquesta és una confirmació de registre d’OpenTodo.
 
-Someone signed up at {{.Origin}} with {{.Email}}. To create the account, open this link and press the button on the page:
+Algú s’ha registrat a {{.Origin}} amb {{.Email}}. Per crear el compte, obre aquest enllaç i prem el botó de la pàgina:
 
 {{.Link}}
 
-The link expires in {{.Expiry}}. If you did not sign up, you can ignore this message: no account is created.
+L’enllaç caduca d’aquí a {{.Expiry}}. Si no t’hi has registrat tu, pots ignorar aquest missatge: no es crearà cap compte.

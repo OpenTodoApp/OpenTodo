@@ -18,4 +18,5 @@ export const de: SpokenTable = {
   minutes: ['minute', 'minuten', 'min'],
   and: ['und'],
   durationBefore: ['für'],
+  leading: ['erinnere mich daran', 'erinnere mich an', 'neue aufgabe'],
 }

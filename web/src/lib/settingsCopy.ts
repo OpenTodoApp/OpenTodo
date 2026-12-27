@@ -142,7 +142,7 @@ export const SETTINGS_COPY = {
     rows: {
       device: { label: msg('Sign out here'), description: msg('Clears your tasks from this device after uploading unsynced changes.') },
       everywhere: { label: msg('Sign out everywhere'), description: msg('Every device, plus your API tokens and app passwords.') },
-      connect: { label: msg('Connect an app'), description: msg('Apps such as OpenTodoFamily find this server from a code.') },
+      connect: { label: msg('Connect an app'), description: msg('Apps such as OpenTodo Family find this server from a code.') },
     },
   },
   password: {

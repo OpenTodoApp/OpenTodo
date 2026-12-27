@@ -20,7 +20,7 @@ With the [phone screens](phone-screens.md) on, the [Habits screen](habits.md) is
 
 ## Fix an earlier day
 
-Choose the day in the strip. The screen lists that day's habits and counts them under the title ("2 of 3").
+Choose the day in the strip. The screen lists that day's habits, an overdue habit on each day since it was last checked in, and counts them under the title ("2 of 3").
 
 - A ring sets a missed day to Done, and clears a kept one.
 - An amount habit's ring opens **Set amount…** for that day.

@@ -91,7 +91,7 @@ func (s *Server) occurrenceAction(kind string) http.HandlerFunc {
 			s.internal(w, err)
 			return
 		}
-		plan, err := opsync.PlanActOn(id, series, date, action, tasks, now, localToday(s.now()))
+		plan, err := opsync.PlanActOn(id, series, date, action, tasks, now, s.seriesToday(ctx, uid))
 		switch {
 		case errors.Is(err, opsync.ErrNotRecurring):
 			writeError(w, http.StatusBadRequest, "not_recurring", "the task is not an open recurring task")

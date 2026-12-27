@@ -64,7 +64,7 @@ func (s *Server) handleSplitTask(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	now := s.now().UnixMilli()
-	plan, err := opsync.PlanSplit(id, series, req.From, body, tasks, now, localToday(s.now()))
+	plan, err := opsync.PlanSplit(id, series, req.From, body, tasks, now, s.seriesToday(ctx, uid))
 	switch {
 	case errors.Is(err, opsync.ErrNotRecurring):
 		writeError(w, http.StatusBadRequest, "not_recurring", "the task is not an open recurring task")

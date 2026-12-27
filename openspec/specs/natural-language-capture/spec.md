@@ -652,6 +652,20 @@ Numeric dates SHALL be read in the order of the user's date format (OpenSpec `da
 ### Requirement: Quick add tools on a phone
 The phone's quick-add sheet SHALL show, under the line, a row of neutral chips for the attributes the line sets, each with a control that keeps its words as text, followed by a dashed placeholder chip for the project and for the label when the line sets none; and a tool row with buttons for a date, a priority, a label, an estimate and a project, then a Notes tool, and a send button. A tool button or a placeholder chip SHALL start that attribute's token at the end of the line (`#` for a project, `@` for a label, `p` for a priority, `+` for an estimate), keeping the keyboard up and the field focused, and opening the suggestions for `#` and `@`. The date tool SHALL instead open a date picker as a bottom sheet above the keyboard, with the field keeping focus; choosing a day, and optionally a time or no time, SHALL write the date into the line as words the parser reads back as exactly that date ("tomorrow 17:00", "Fri 28 Nov"; the ISO date only where no worded form reads back), so the date chip and the saved task come from parsing exactly as a typed date does, and SHALL replace the line's existing due date rather than add a second; clearing the picker SHALL remove that date from the line. The Notes tool SHALL open the notes field of "A wrapping line and notes in quick add" and move the caret into it with the keyboard up, and SHALL show as pressed while that field is open. The send button SHALL add the task exactly as Enter does. After a task, or a confirmed pasted list, is added from the sheet, the sheet SHALL stay open with its field empty and focused, so the next task can be typed at once, and a polite status SHALL announce that the task was added; the sheet SHALL close only when the user closes it (a tap outside, a drag down, Escape or the system Back). The sheet SHALL add tasks offline through the same local operation as every quick add.
 
+In a list that gives a new task a day (Today its today, Upcoming its tomorrow), the sheet SHALL show that day from the start as a set date chip, worded as the chip of that day typed in the line, with a control that removes it, and its field's hint SHALL be the list's own hint from 768 px ("Add a task for today…", "Add a task for tomorrow…"). A due date or a start the line sets SHALL take the chip's place. Removing the chip, or Clear in the date picker while the chip shows, SHALL add the next task without the list's day and SHALL bring back the hint "Add a task…" and the one-tap dates; the chip SHALL return once that task is added or the sheet is opened again. The set chips and the dashed chips SHALL share one height, 44 px on a touch screen, and differ only in fill and border, so the row does not move when a chip changes kind.
+
+#### Scenario: Today's day in the sheet
+- **WHEN** the user opens the sheet in Today and sends `Call Anna`
+- **THEN** before sending, the field read "Add a task for today…" and a set date chip read today, with no dashed Today, Tomorrow and Next week chips; the task is due today
+
+#### Scenario: Remove the list's day
+- **WHEN** the user opens the sheet in Today, removes the date chip and sends `Call Anna`
+- **THEN** "Call Anna" is added with no due date, the dashed date chips showed after the removal, and the sheet shows today's chip again for the next task
+
+#### Scenario: A typed date replaces the list's day
+- **WHEN** the user opens the sheet in Today and types `Call Anna tomorrow`
+- **THEN** the chip row shows one date chip, reading tomorrow
+
 #### Scenario: Start a project from the tool row
 - **WHEN** the user has typed `Buy primer` in the phone's sheet and taps the project tool
 - **THEN** the line reads `Buy primer #`, the field keeps focus with the keyboard up, and the project suggestions are open

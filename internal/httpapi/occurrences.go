@@ -97,7 +97,7 @@ func (s *Server) handleTaskOccurrences(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotFound, "not_found", "task not found")
 		return
 	}
-	today := localToday(s.now())
+	today := s.seriesToday(ctx, uid)
 	from, to, msg := occurrenceRange(r, today)
 	if msg != "" {
 		writeError(w, http.StatusBadRequest, "invalid_input", msg)

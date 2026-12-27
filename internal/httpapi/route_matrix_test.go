@@ -163,10 +163,10 @@ type matrixRoute struct {
 	p                     routePolicy
 }
 
-// write is what requireAuth treats as a write (quick-add parsing is a POST
-// that only reads, isReadOnlyPost).
+// write is what requireAuth treats as a write (quick-add parsing and task
+// queries are read-only POSTs).
 func (r matrixRoute) write() bool {
-	return r.method != "GET" && r.method != "HEAD" && !(r.method == "POST" && r.path == parsePath)
+	return r.method != "GET" && r.method != "HEAD" && !(r.method == "POST" && (r.path == parsePath || r.path == "/api/v1/tasks/query"))
 }
 
 func matrixRoutes(table []routeEntry) []matrixRoute {

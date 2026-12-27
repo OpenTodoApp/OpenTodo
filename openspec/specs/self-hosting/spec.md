@@ -710,7 +710,7 @@ CI SHALL run the tests of the built web app (the precache and deny list of the s
 - **THEN** they fail instead of being skipped
 
 ### Requirement: Tiered CI
-CI SHALL run in tiers. The path tier SHALL run the repository checks and, when a change touches code, the web, server and image checks and one server binary; the browser layout and end-to-end checks in one engine at every width when it changes the web app, the server or their scripts; the workbench accessibility and visual checks and the accessibility gate on real screens when it changes the web app's sources or the workbench; the Android, iOS, extension and skill jobs only when their own files change; and a change to the docs alone SHALL run the repository checks and the docs website check, and outside pull requests the site bundle. A change to the CI workflow or its path filter SHALL turn on every job of the path tier (on a pull request or a push to the default branch, every job of their fast tier; the queue runs the rest). The merge queue SHALL run the whole path tier for what the queued change adds, and its result SHALL be the check that lets a change reach the default branch. A pull request, draft or not, SHALL run the path tier without the browser layout and end-to-end, workbench, real-screen accessibility, Android, iOS, binary and site bundle jobs, which the merge queue runs before the change lands. A push to the default branch SHALL run the path tier for what it changed since the commit before, without the browser layout and end-to-end, workbench, real-screen accessibility, Android and iOS jobs, which the merge queue ran on the same tree; the image, its publishing and the CI result SHALL still run on it. A release tag, the nightly run and a run by hand without a base SHALL run every job and every engine, width, language and platform, and a release SHALL publish only after all of them succeeded; a job skipped by a tier SHALL never be the reason a pull request or a queued change fails.
+CI SHALL run in tiers. The path tier SHALL run the repository checks and, when a change touches code, the web, server and image checks and one server binary; the browser layout and end-to-end checks in one engine at every width when it changes the web app, the server or their scripts; the workbench accessibility and visual checks and the accessibility gate on real screens when it changes the web app's sources or the workbench; the Android, iOS, extension and skill jobs only when their own files change; and a change to the docs alone SHALL run the repository checks and the docs website check, and outside pull requests the site bundle. A change to the CI workflow or its path filter SHALL turn on every job of the path tier (on a pull request or a push to the default branch, every job of their fast tier; the queue runs the rest). The merge queue SHALL run the whole path tier for what the queued change adds, and its result SHALL be the check that lets a change reach the default branch. A pull request, draft or not, SHALL run the path tier without the browser layout and end-to-end, workbench accessibility, real-screen accessibility, Android, iOS, binary and site bundle jobs, which the merge queue runs before the change lands; a pull request that changes the web app's sources or the workbench SHALL run the workbench visual check, and SHALL fail when a story differs from its baseline. A push to the default branch SHALL run the path tier for what it changed since the commit before, without the browser layout and end-to-end, workbench, real-screen accessibility, Android and iOS jobs, which the merge queue ran on the same tree; the image, its publishing and the CI result SHALL still run on it. A release tag, the nightly run and a run by hand without a base SHALL run every job and every engine, width, language and platform, and a release SHALL publish only after all of them succeeded; a job skipped by a tier SHALL never be the reason a pull request or a queued change fails.
 
 #### Scenario: A server-only pull request
 - **WHEN** a pull request changes only `internal/sync`
@@ -720,9 +720,13 @@ CI SHALL run in tiers. The path tier SHALL run the repository checks and, when a
 - **WHEN** that pull request enters the merge queue
 - **THEN** the queue's run also runs the single Chromium layout and end-to-end job and the linux/amd64 binary, and the change reaches the default branch only if every job of that run passed
 
+#### Scenario: A pull request changes how a story looks
+- **WHEN** a pull request changes `web/src` so that a workbench screenshot differs, and does not carry the new baseline
+- **THEN** the visual check on the pull request fails, its CI result fails, and the failed run carries the report with the new screenshots
+
 #### Scenario: A failure only the queue finds
-- **WHEN** a pull request changes `web/src` so that a workbench screenshot differs, and enters the merge queue
-- **THEN** the queue's visual check fails, the change does not reach the default branch, and the failed run carries the report with the new screenshots
+- **WHEN** a pull request changes `web/src` so that a workbench story has a serious accessibility violation, and enters the merge queue
+- **THEN** the queue's workbench accessibility check fails and the change does not reach the default branch
 
 #### Scenario: The push after a queue merge
 - **WHEN** a change that touches `web/src` lands on the default branch through the merge queue
@@ -825,3 +829,22 @@ On a pull request, the web app SHALL be built inside the server job, the only jo
 #### Scenario: The queue shares one build
 - **WHEN** that pull request enters the merge queue
 - **THEN** the web build job runs once, and the server, layout, accessibility and binary jobs use its output
+
+### Requirement: Release trust gates
+CI SHALL analyse the workflows statically on every pull request and fail on a high finding. The jobs that read signing keys SHALL first check that the tag's commit is on `main` and stop otherwise. On release tags, builds SHALL use no dependency or image cache, and the shipped web app SHALL be installed without package install scripts. The repository checks SHALL list, per workflow, the secrets, environments and write permissions it may hold and fail on any difference, SHALL refuse `pull_request_target`, and SHALL fail when the signed web app's `refuse` switch goes from `true` back to `false`. CI SHALL fail on a known high or critical vulnerability in a shipped npm package, on a shipped npm package whose licence is not on the AGPL-3.0-compatible list, and on a new package with an install script.
+
+#### Scenario: Tag on an unmerged commit
+- **WHEN** a `v*` tag points at a commit that is not on `main`
+- **THEN** `web-sign` and `android-sign` fail before reading a key, and nothing is published
+
+#### Scenario: A workflow gains a secret
+- **WHEN** a pull request adds `secrets.NEW_TOKEN` to a workflow without adding it to the trust list
+- **THEN** the repository checks fail and name the workflow
+
+#### Scenario: Release without caches
+- **WHEN** the tag `v1.28.0` is pushed
+- **THEN** every setup step and the image build run without a cache written by another run
+
+#### Scenario: Vulnerable shipped package
+- **WHEN** a pull request adds a runtime npm package with a known high vulnerability
+- **THEN** the `checks` job fails

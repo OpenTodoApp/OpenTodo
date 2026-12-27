@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../lib/db'
 import { createField, setFieldValue } from '../lib/fields'
 import { createProject, createTask, resetDeviceId, setTaskCompleted, updateTask } from '../lib/ops'
-import { loadListColumns, saveShowCompleted, saveViewMode } from '../lib/sections'
+import { createSection, loadListColumns, saveShowCompleted, saveViewMode } from '../lib/sections'
 import { click, flush, render, mockFetch, noPublicLinks, spokenText, visibleText, minWidthPx, waitFor } from '../ui/test-utils'
 import { TaskListView } from './TaskListView'
 
@@ -184,6 +184,24 @@ describe('columns layout', () => {
     await waitFor(() => !!r3.container.querySelector('[data-columns-row]'))
     expect(r3.container.querySelector('[data-columns-total]')).toBeNull()
     await r3.unmount()
+  })
+
+  it('Subtotal per section (#3498): under each section while two or more hold tasks, the total stays', async () => {
+    const pid = await createProject({ name: 'Expenses' })
+    const amount = await createField(pid, { name: 'Amount', type: 'number' })
+    const a = await createSection(pid, 'Client A')
+    const b = await createSection(pid, 'Client B')
+    for (const [title, section, v] of [['Hotel', a, 120], ['Taxi', a, 30], ['Lunch', b, 25]] as const) {
+      const id = await createTask({ title, project_id: pid, section_id: section })
+      await setFieldValue(id, amount, v)
+    }
+    const r = await render(<TaskListView route={{ view: 'project', id: pid }} />)
+    await columnsOn(r.container)
+    await waitFor(() => r.container.querySelectorAll('[data-columns-subtotal]').length === 2, 'two subtotals')
+    const subs = [...r.container.querySelectorAll('[data-columns-subtotal]')].map((e) => e.querySelector(`[data-total="${amount}"]`)?.textContent)
+    expect(subs).toEqual(['150', '25'])
+    expect(r.container.querySelector(`[data-columns-total] [data-total="${amount}"]`)?.textContent).toBe('175')
+    await r.unmount()
   })
 
   it('Total row: counts open subtasks as shown and leaves completed tasks and their group out', async () => {

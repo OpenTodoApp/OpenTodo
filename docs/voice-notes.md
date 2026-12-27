@@ -32,6 +32,8 @@ With [dictation](quick-add.md#voice) turned on for this browser, the words appea
 
 With the [assistant](assistant.md) on, **Tidy the words** on the recording asks it to fix punctuation, drop filler words and false starts, and break the text into paragraphs, keeping what you said. Its change is shown for you to [review](assistant.md#ask-and-review) before anything changes.
 
+To get tasks out of what you said, open the note and choose **Turn this into tasks** in the [command palette](search.md#commands). The assistant proposes one task per thing to do, with a date only where you said one, and nothing is added before you apply it. The note stays as it is.
+
 ## Play it back
 
 The recording is kept in the note as a file, like any [attachment](attachments.md): it syncs, counts toward your space and is encrypted with an encrypted account. Drag along the wave or use <kbd>←</kbd> and <kbd>→</kbd> to move by five seconds, and pick 1×, 1.5× or 2×, which the device remembers.

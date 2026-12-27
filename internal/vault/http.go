@@ -50,8 +50,12 @@ func (h *HTTPTransport) client() *http.Client {
 	if h.Client != nil {
 		return h.Client
 	}
-	return &http.Client{Timeout: 60 * time.Second}
+	return &http.Client{Timeout: 60 * time.Second, CheckRedirect: noRedirects}
 }
+
+// noRedirects answers with the redirect itself, as every other `ot` request
+// does: the token and the ops go only to the server the vault names.
+func noRedirects(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
 
 // Exchange sends one sync request.
 func (h *HTTPTransport) Exchange(ctx context.Context, req Request) (Reply, error) {
@@ -100,7 +104,7 @@ func (h *HTTPTransport) Events(ctx context.Context, device string, wake chan<- s
 	}
 	r.Header.Set("Authorization", "Bearer "+h.Token)
 	r.Header.Set("Accept", "text/event-stream")
-	resp, err := (&http.Client{}).Do(r)
+	resp, err := (&http.Client{CheckRedirect: noRedirects}).Do(r)
 	if err != nil {
 		return &UnreachableError{URL: h.URL, Err: err}
 	}

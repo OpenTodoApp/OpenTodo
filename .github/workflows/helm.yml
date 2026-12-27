@@ -32,6 +32,7 @@ jobs:
       - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
+          package-manager-cache: false
           node-version: 24
       - run: helm lint --strict deploy/helm/opentodo
       - run: helm template opentodo deploy/helm/opentodo > /dev/null

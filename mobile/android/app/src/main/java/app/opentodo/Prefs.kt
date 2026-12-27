@@ -124,6 +124,9 @@ class Prefs(context: Context) {
     /** Per-widget theme override (android-widget-theme): system (default), light, or dark. */
     fun widgetTheme(widgetId: Int): WidgetTheme = WidgetTheme.parse(p.getString("widgetTheme:$widgetId", null))
 
+    /** A widget's side and the account's theme colours it wears (glow-and-widget-colours D2). */
+    fun widgetLook(widgetId: Int): WidgetLook = WidgetLook(widgetTheme(widgetId), WidgetTheme.appColours(theme))
+
     fun setWidgetTheme(widgetId: Int, theme: WidgetTheme) =
         p.edit().apply {
             if (theme == WidgetTheme.SYSTEM) remove("widgetTheme:$widgetId") else putString("widgetTheme:$widgetId", theme.wire)

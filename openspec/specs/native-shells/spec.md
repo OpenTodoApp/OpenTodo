@@ -1299,6 +1299,26 @@ On iOS 17 and later the app SHALL offer a Project widget in the medium and large
 - **WHEN** an encrypted account is locked
 - **THEN** the settings offer nothing and the widget shows the count only
 
+### Requirement: A widget's task returns to the widget's list
+A tap on a task in a home-screen or lock-screen widget SHALL open the task's page over the list the widget shows: Today, Upcoming, the Inbox, or the project or saved view chosen for it. Back on that page SHALL return to that list. It works offline and changes no data.
+
+#### Scenario: From the Today widget
+- **WHEN** the person taps a task of the project "Home" in the Today widget and then Back
+- **THEN** the app shows Today
+
+#### Scenario: From a Project widget showing a saved view
+- **WHEN** the person taps a task in a Project widget that shows the view "Calls" and then Back
+- **THEN** the app shows the view "Calls"
+
+### Requirement: A widget's header after its sheet closes
+
+When a widget's own sheet (the Android Project widget's picker or a widget's appearance sheet) changed a choice, the Android app SHALL draw the widgets again once the sheet has closed, so that the header shows the new project, view or appearance on home screens that put back the earlier header when the sheet closes.
+
+#### Scenario: Picking another project
+
+- **WHEN** someone taps the Project widget's title, picks "Garden" in place of "Work", and the sheet closes
+- **THEN** the widget's title reads "Garden" and its list shows Garden's tasks
+
 ### Requirement: Task titles in notifications on an encrypted account
 On an account with end-to-end encryption the web app SHALL hand a shell a task's title and due text for a notification only while "Show decrypted task titles" is on for that device, a switch only such an account has (OpenSpec `reminders` "Notification settings"). It SHALL be off until the person turns it on, and the device's "include task titles" option, which belongs to an account without encryption, SHALL NOT count, whatever it is or was. The switch SHALL cover everything a shell shows as a notification with a task's title: scheduled reminders, urgent alarms, location reminders and the running Focus session. While it is on, these SHALL read exactly as on an account without encryption; while it is off, the shell SHALL be handed no title and no due text and SHALL show its generic text.
 

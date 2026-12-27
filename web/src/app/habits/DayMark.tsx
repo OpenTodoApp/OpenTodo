@@ -5,8 +5,8 @@ import type { DayState } from '../../lib/habits'
 import { Icon } from '../../ui'
 
 /** A day's mark (habits-complete D1, habits-board D2): kept fills it, the tiny version half, an amount its share, skipped a dash, missed a dashed edge, a rest day faint. */
-export function DayMark({ state, later, share, size = 'md' }: { state: DayState; later: boolean; share?: number; size?: 'md' | 'lg' }) {
-  const base = `flex ${size === 'lg' ? 'h-8 w-8' : 'h-7 w-7'} items-center justify-center rounded-full border-2 transition-colors duration-(--duration-moment)`
+export function DayMark({ state, later, share, size = 'md' }: { state: DayState; later: boolean; share?: number; size?: 'sm' | 'md' | 'lg' }) {
+  const base = `flex ${size === 'lg' ? 'h-8 w-8' : size === 'sm' ? 'h-5 w-5' : 'h-7 w-7'} items-center justify-center rounded-full border-2 transition-colors duration-(--duration-moment)`
   if (share !== undefined && share < 1 && state !== 'done') {
     // index.css draws the share as a conic gradient and sweeps it when it changes (habit-mark-sweep).
     const style = { '--share': `${Math.round(share * 360)}deg` } as CSSProperties

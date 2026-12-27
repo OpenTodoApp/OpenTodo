@@ -65,7 +65,7 @@ describe('generated groups', () => {
     await again.unmount()
   })
 
-  it('Earlier is quiet (page-rhythm D5): one group bar, the dates in the danger tone, nothing else red', async () => {
+  it('Earlier is quiet (calm-precise-desktop D2): one group line, the dates in the danger tone, nothing else red', async () => {
     await createTask({ title: 'Late', due: { date: '2026-10-10' } })
     await createTask({ title: 'Later still', due: { date: '2026-10-11' } })
     await createTask({ title: 'Older', due: { date: '2026-10-12' } })
@@ -74,15 +74,15 @@ describe('generated groups', () => {
     await waitFor(() => r.container.textContent!.includes('Now'))
     const earlier = headers(r.container).find((h) => h.textContent?.includes('Earlier'))!
     const label = earlier.querySelector('[data-group-label]')!
-    expect(label.className).toContain('text-default')
+    expect(label.className).toContain('text-muted')
     expect(label.className).not.toContain('uppercase')
-    expect(earlier.className).toContain('bg-raised')
+    expect(earlier.className).toContain('border-b')
+    expect(earlier.className).not.toContain('bg-raised')
     // The DOM keeps the word's case for assistive technology.
     expect(label.textContent).toBe('Earlier')
-    // The count is a quiet pill apart from the label (list-alignment D2): a neutral surface and a muted figure, never red.
+    // The count is a plain faint figure apart from the label (calm-precise-desktop D2), never red.
     const count = earlier.querySelector('[data-group-count]')!
-    expect(count.className).toContain('bg-selected')
-    expect(count.className).toContain('text-muted')
+    expect(count.className).toContain('text-faint')
     expect(count.className).not.toMatch(/danger|warning/)
     expect(earlier.querySelector('[class*="text-danger"]')).toBeNull()
     const section = r.container.querySelector('[data-group="earlier"]')!

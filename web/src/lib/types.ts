@@ -560,6 +560,8 @@ export interface Label extends LabelFields {
   id: string
   name: string
   color: string
+  /** A name from the icon catalogue, or null/absent for the colour dot (OpenSpec change label-icons). */
+  icon?: string | null
   position: number
   created_at: number
   deleted_at: number | null
@@ -755,6 +757,8 @@ export interface RuleActions extends Omit<OnDropRule, 'due'> {
   comment?: { text: string }
   notify?: true
   webhook?: { webhook_id: string }
+  /** A routine's Change tasks step only (ruleval.ParseStepActions): move the tasks to the Trash. */
+  trash?: true
 }
 
 /** One run of an automation rule (GET /api/v1/rules/{id}/runs); titles are never stored. */
