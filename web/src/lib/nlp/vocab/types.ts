@@ -143,6 +143,8 @@ export interface Vocabulary {
   weekOnWords: string[]
   /** Latvian-style ordinal intervals: "katru 2. nedēļu" means every 2 weeks. */
   dottedIntervalCounts?: boolean
+  /** Allow a day-part suffix after a clock-cued dotted time, e.g. kl. 9.30 om aftenen. */
+  dottedClockMeridiem?: boolean
   /** A weekday may directly follow a week interval, without an "on" word. */
   bareWeekdaysAfterWeeks?: boolean
   /** Languages that write recurring days of the month as bare cardinals ("chaque 15", "todo dia 15"). */

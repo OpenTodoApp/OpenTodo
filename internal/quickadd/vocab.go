@@ -108,6 +108,7 @@ type Vocab struct {
 	WeekOnWords []string `json:"weekOnWords"`
 	// Latvian ordinal intervals and weekdays directly after a week interval.
 	DottedIntervalCounts   bool `json:"dottedIntervalCounts"`
+	DottedClockMeridiem    bool `json:"dottedClockMeridiem"`
 	BareWeekdaysAfterWeeks bool `json:"bareWeekdaysAfterWeeks"`
 	// CardinalMonthDays marks languages where recurring day-of-month rules use bare cardinals
 	// ("chaque 15", "todo dia 15"); MonthDayAfter lists trailing day words ("15-го числа", "15. datumā").
@@ -183,7 +184,7 @@ func containsWords(haystack, needle []string) bool {
 }
 
 // Bundled lists the bundled language codes in the web app's order.
-var Bundled = []string{"en", "de", "fr", "it", "es", "pt", "nl", "tr", "pl", "ru", "lv", "ca", "sv", "uk"}
+var Bundled = []string{"en", "de", "fr", "it", "es", "pt", "nl", "tr", "pl", "ru", "lv", "ca", "sv", "da", "uk"}
 
 // ActiveLanguages reduces preferred tags ("de-CH", "ja") to bundled codes in
 // order, always ending with English.

@@ -107,6 +107,7 @@ Words like `on` and `due` in front of a date are removed with it (`Pay bill on F
 | Polish | `termin`, `deadline` | `do` |
 | Russian | `крайний срок`, `дедлайн` | `до`, `к` |
 | Swedish | `deadline` | `senast` |
+| Danish | `frist:`, `deadline` | `senest` |
 
 **Start.** Put `start` (or `starts`) right before a date to set when the task [starts](tasks-and-projects.md#when-a-task-starts) instead of its due date, with a time after the date for its start time: `Write report start friday 9am` → *Write report*, no due date, starts Friday at 09:00. A time alone starts today (`start at 9am`). It combines with a due date and a deadline (`Essay start monday due friday deadline 20 october`). Without a date or a time after it the word is just text (`Start the car`), and a repeating line's `starting` still gives the rule its first date. `ot add --natural` and routines set the start date; the start time is set from the app's quick add. German `Beginn`, `beginnt`, `Start`; French `début`, `commence`; Spanish `inicio`, `empieza`, `comienza`; Italian `inizio`, `inizia`; Portuguese `início`, `começa`; Dutch `start`, `begint`; Polish `start`, `początek`; Russian `начало`, `старт`; Swedish `start`, `startar`.
 
@@ -167,7 +168,7 @@ When a line has two dates, the first one counts and the second stays in the titl
 
 ## Languages
 
-Vocabulary is bundled for **English, German, French, Italian, Spanish, Portuguese, Dutch, Turkish, Polish, Russian, Latvian, Catalan, Swedish and Ukrainian**, and **Simplified Chinese** is read without spaces between words: its reader is downloaded only when Chinese is among your languages. The active languages are the [interface language](language.md) when you picked one, then your browser's preferred languages that are bundled, plus English, which is always on; all of them are matched at the same time. With the interface language on **System** the order is your browser's, as before. Settings → Capture → Quick add can override the list on this device. Where two languages read a word differently, the longer phrase wins (Spanish `mar` alone is Tuesday; `mar 3` is March 3rd).
+Vocabulary is bundled for **English, German, French, Italian, Spanish, Portuguese, Dutch, Turkish, Polish, Russian, Latvian, Catalan, Swedish, Danish and Ukrainian**, and **Simplified Chinese** is read without spaces between words: its reader is downloaded only when Chinese is among your languages. The active languages are the [interface language](language.md) when you picked one, then your browser's preferred languages that are bundled, plus English, which is always on; all of them are matched at the same time. With the interface language on **System** the order is your browser's, as before. Settings → Capture → Quick add can override the list on this device. Where two languages read a word differently, the longer phrase wins (Spanish `mar` alone is Tuesday; `mar 3` is March 3rd).
 
 | | Examples |
 | --- | --- |
@@ -183,7 +184,10 @@ Vocabulary is bundled for **English, German, French, Italian, Spanish, Portugues
 | Latvian | `šodien`, `rīt plkst. 15:30`, `parīt`, `pirmdien`, `nākamajā pirmdienā`, `pēc 3 dienām`, `12. novembrī`, `katru pirmdienu`, `katru 2. nedēļu pirmdienā`, `ik pēc 3 dienām`, `līdz pirmdienai`, `atgādini man 30 minūtes pirms` |
 | Catalan | `avui`, `demà a les 15:30`, `demà passat`, `el proper dilluns`, `dimarts que ve`, `d’aquí a 3 dies`, `12 de novembre`, `3 d’octubre`, `a les 14 h`, `migdia`, `cada dilluns i dijous`, `cada primer dilluns del mes`, `més endavant`, `recorda-m’ho 30 minuts abans` |
 | Swedish | `idag`, `imorgon kl 15`, `i övermorgon`, `på fredag`, `nästa måndag`, `om 3 dagar`, `om en vecka`, `15 mars`, `kl. 9.30`, `kl halv 4`, `varje fredag`, `varannan vecka`, `den 25 varje månad`, `påminn mig 30 min innan` |
+| Danish | `i morgen`, `i overmorgen`, `på lørdag`, `om tre dage`, `den 12. november`, `kl. 9.30`, `kl. halv 4`, `hver fredag`, `hver anden uge`, `den 25. hver måned`, `mind mig 30 minutter før`, `senest 12. november` |
 | Ukrainian | `сьогодні`, `завтра о 15:30`, `післязавтра`, `позавтра`, `у п’ятницю`, `за три дні`, `через 3 дні`, `за тиждень`, `12 листопада`, `кожні три дні`, `щопонеділка`, `раз на два тижні`, `нагадати за тридцять хвилин до` |
+
+Danish uses day/month order by default (`12/11` is 12 November). For 15:30, write `kl. 15.30` or `kl. halv 4 om eftermiddagen`. Quick add defaults to 03:30 for `kl. halv 4` alone. Short weekdays such as `man` and `man.` need context: `på man` is Monday, but `Det gør man` stays a title. Quote a range like `Køb "3-4" tomater` so it isn't read as 3 April.
 
 In Chinese, `下周五` is Friday of next week and `这周一` stays text once it has passed; an hour from 1 to 6 without `上午` or `下午` is the afternoon (`三点开会` is 15:00); `周五前` makes Friday the deadline.
 
