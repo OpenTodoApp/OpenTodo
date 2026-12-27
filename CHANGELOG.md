@@ -6,11 +6,13 @@ All notable changes to OpenTodo are documented here. The format follows [Keep a 
 
 Changes since the last release are in [changelog.d/](changelog.d/README.md), one file per change; `make release-prepare` moves them here when a release is cut.
 
-## [1.30.0] - 2026-12-26
+## [1.30.1] - 2026-12-27
 
 **Habits with a partner, your own tab bar and a calmer calendar.** Invite someone on your server to cheer you on or do a habit with you, choose the four places of the phone's tab bar, see a quieter calendar with a new phone layout, and turn on alerts when someone changes a shared project. The Calendar widget lists task names and comes to the iPhone, Android reminders follow changes made on other devices, and the native sidebar on a tablet changes workspace.
 
 **Upgrade notes.** One database migration (habit partners and their cheers, applied on start) and no new server settings. Two new synced fields: a shared project's "Notify me of changes" and the phone's tab bar choice; apps older than 1.30 ignore them and keep the default bar. The iPhone Calendar widget needs the 1.30 iPhone app.
+
+1.30.0 was tagged but its run failed before anything was published; its changes are all here.
 
 ### Added
 
@@ -3163,8 +3165,8 @@ Other known limitations: CalDAV does not translate alarms into reminders (alarms
 | `0023_e2ee.sql` | `encryption_keys` (the wrapped key record) |
 | `0024_caldav_orphans.sql` | nothing new: removes `caldav_resources` rows of tasks that were already purged |
 
-[Unreleased]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.30.0...HEAD
-[1.30.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.29.0...v1.30.0
+[Unreleased]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.30.1...HEAD
+[1.30.1]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.29.0...v1.30.1
 [1.29.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.28.0...v1.29.0
 [1.28.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.27.0...v1.28.0
 [1.27.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.26.0...v1.27.0

@@ -199,8 +199,9 @@ class UpcomingCalendarWidgetTest {
               "items":{"$today":[{"id":"1","title":"Dentist","color":"#2A6CB0"},{"id":"2","title":"Order seeds","color":"#3F8F5A"},{"id":"3","title":"Call Ana"}],
                        "$a":[{"id":"4","title":"Book hotel","color":"#C2410C"},{"id":"5","title":"Pack","color":"#C2410C"}],
                        "$b":[{"id":"6","title":"Gym","color":"#7C3AED"}]}}}""")
-        waitForWidget("the titles") { "Dentist" in chips() }
-        assertEquals(listOf("Dentist", "Order seeds"), chips().filter { it == "Dentist" || it == "Order seeds" || it == "Call Ana" })
+        // The widget can redraw between two reads, so the check is the wait itself.
+        val shown = { chips().filter { it == "Dentist" || it == "Order seeds" || it == "Call Ana" } }
+        waitForWidget("Dentist and Order seeds, without Call Ana") { shown() == listOf("Dentist", "Order seeds") }
         for (theme in listOf(WidgetTheme.LIGHT, WidgetTheme.DARK)) {
             Prefs(context).setWidgetTheme(calendarId, theme)
             WidgetStore.redraw(context)
