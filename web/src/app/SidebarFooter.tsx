@@ -4,8 +4,7 @@
 // The icon rail stacks them; the sidebar's edge toggle expands it (sidebar-edge-toggle).
 // While an entry runs, its pill takes the name's place in the same row (sidebar-v2 D6),
 // and so does a Focus break's (focus-break-visible D2).
-// Under the row, the brand line: the app's mark, name and version (sidebar-brand-and-row-grid D1).
-// While sync needs attention, its status takes the brand line's place (sync-indicator-attention D2).
+// It ends the sidebar; a sync that needs attention shows one line above it (quiet-sidebar-end).
 import { useState } from 'react'
 import { PersonAvatar } from './PersonAvatar'
 import { IconButton, Menu, MenuItem, MenuSeparator } from '../ui'
@@ -20,7 +19,6 @@ import { navigate, type Route } from './router'
 import { SyncStatus } from './SyncStatus'
 import { RelayIndicator } from './RelayIndicator'
 import { BreakPill, RunningPill, TrackingAnnouncer, useBreakShown, useRunning } from './TrackingIndicator'
-import { SidebarBrandLine } from './SidebarBrandLine'
 
 const ACTIVE = 'bg-selected font-medium text-strong'
 const IDLE = 'text-faint hover:bg-sunken hover:text-default dark:hover:bg-raised'
@@ -51,6 +49,8 @@ export function SidebarFooter({ route, user, collapsed, onShortcuts, onFeedback 
   return (
     <div className={`shrink-0 pb-[max(0.75rem,var(--safe-bottom))] pt-2 ${collapsed ? 'px-1.5' : 'px-3'}`} data-sidebar-footer data-footer-row={!collapsed || undefined}>
       <TrackingAnnouncer running={running} />
+      {/* Above the row, so the row under the pointer never moves when it appears. */}
+      <SyncStatus compact={collapsed} />
       <div className={`flex items-center gap-0.5 ${collapsed ? 'flex-col' : 'min-w-0'}`} data-footer-icons>
         <Menu kind="menu" label={collapsed ? t('Account menu for {name}', { name }) : name} namedByContent={named} title={name}
           align="start" width="sm:w-64" tip={name} tipSide={collapsed ? 'right' : 'top'}
@@ -80,9 +80,6 @@ export function SidebarFooter({ route, user, collapsed, onShortcuts, onFeedback 
         <NotificationBell compact={collapsed} />
         <RelayIndicator />
       </div>
-      {/* The brand line ends the sidebar (sidebar-brand-and-row-grid D1): quiet, it opens About. A sync
-          that needs attention takes its slot, the same height, so nothing moves (sync-indicator-attention D2). */}
-      <SyncStatus compact={collapsed} fallback={<SidebarBrandLine collapsed={collapsed} />} />
       {signingOut && onSignOut && <SignOutDialog onConfirm={onSignOut} onCancel={() => setSigningOut(false)} />}
     </div>
   )

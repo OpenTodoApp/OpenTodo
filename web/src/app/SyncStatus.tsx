@@ -1,5 +1,5 @@
 import { lazy } from '../lib/lazy'
-import { Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { Icon, Tooltip } from '../ui'
 import { useSyncStatus } from '../lib/sync'
 import type { SyncState } from '../lib/types'
@@ -72,16 +72,15 @@ const LOOK = {
 } as const
 
 /**
- * The sync status (sync-indicator-attention, #2132): nothing while sync is healthy, so
- * `fallback` (the brand line) keeps its place; a warning or an error takes that place
- * in the same one-line slot, so nothing moves when it appears. Words and a shaped icon
+ * The sync status (sync-indicator-attention, #2132): nothing while sync is healthy;
+ * a warning or an error is one line above the footer row, so the row never moves. Words and a shaped icon
  * say the severity, never the colour alone.
  */
-export function SyncStatus({ compact = false, fallback = null }: { compact?: boolean; fallback?: ReactNode } = {}) {
+export function SyncStatus({ compact = false }: { compact?: boolean } = {}) {
   const status = useShownStatus()
   const demo = !!useDemo()
   const now = useMinute()
-  return <SyncStatusView status={status} now={now} demo={demo} compact={compact} fallback={fallback} />
+  return <SyncStatusView status={status} now={now} demo={demo} compact={compact} />
 }
 
 /** The status as shown, for a settled or retrying sync. */
@@ -90,7 +89,7 @@ export type ShownStatus = Pick<ReturnType<typeof useSyncStatus>, 'state' | 'pend
 const SyncDetails = lazy(() => import('./SyncDetails'))
 
 /** Pure rendering of SyncStatus, for the workbench. @internal */
-export function SyncStatusView({ status: s, now, demo = false, compact = false, fallback = null }: { status: ShownStatus; now: number; demo?: boolean; compact?: boolean; fallback?: ReactNode }) {
+export function SyncStatusView({ status: s, now, demo = false, compact = false }: { status: ShownStatus; now: number; demo?: boolean; compact?: boolean }) {
   const dt = useDateTimeFormat()
   const anchor = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(false)
@@ -99,7 +98,7 @@ export function SyncStatusView({ status: s, now, demo = false, compact = false, 
   if (open && (severity === 'healthy' || s.state === 'restricted')) {
     setOpen(false)
   }
-  if (severity === 'healthy') return <>{fallback}</>
+  if (severity === 'healthy') return null
   const since = s.lastSyncedAt
     ? t('Not synced since {time}', { time: dt.formatInstant(s.lastSyncedAt, now - s.lastSyncedAt > 20 * 3_600_000 ? 'datetime' : 'time') })
     : t('Not synced yet')
@@ -140,8 +139,7 @@ export function SyncStatusView({ status: s, now, demo = false, compact = false, 
           aria-haspopup={s.state === 'restricted' ? undefined : 'dialog'}
           aria-expanded={open || undefined}
           data-sync-status={s.state}
-          // The brand line's slot (sidebar-brand-and-row-grid D1): the same height, so the footer does not move.
-          className={`touch-target mt-1 flex h-6 w-full min-w-0 items-center gap-1.5 rounded-control text-meta hover:bg-sunken dark:hover:bg-raised ${compact ? 'justify-center' : 'px-1.5'}`}
+          className={`touch-target mb-1 flex h-6 w-full min-w-0 items-center gap-1.5 rounded-control text-meta hover:bg-sunken dark:hover:bg-raised ${compact ? 'justify-center' : 'px-1.5'}`}
         >
           <Icon name={look.icon} size={14} className={`${look.tone}${s.retrying ? ' animate-pulse motion-reduce:animate-none' : ''}`} />
           {!compact && <span className={`min-w-0 truncate ${look.words}`}>{text}</span>}

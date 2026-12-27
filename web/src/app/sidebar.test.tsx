@@ -1216,11 +1216,7 @@ describe('the brand header and the sidebar colour', () => {
     expect(header.querySelector('[role="img"]')!.getAttribute('aria-label')).toBe('Personal')
     expect(header.querySelector('[data-workspace-mark]')).not.toBeNull()
     expect(header.querySelector('[data-brand-mark]')).toBeNull()
-    // The brand line keeps the mark alone at the rail's end.
-    const line = r.container.querySelector('[data-brand-line]')!
-    expect(line.querySelector('[data-brand-mark]')).not.toBeNull()
-    expect(line.querySelector('[data-brand-text]')).toBeNull()
-    expect(line.getAttribute('aria-label')).toBe('OpenTodo')
+    expect(r.container.querySelector('[data-brand-mark]')).toBeNull()
     await r.unmount()
   })
 

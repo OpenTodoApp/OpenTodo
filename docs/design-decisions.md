@@ -13,6 +13,7 @@ Each row is a design choice the maintainer made, newest first. Read this page be
 
 | Date | Decision | From |
 | --- | --- | --- |
+| 2026-12-27 | The sidebar ends with the account row, in every app of the family: the line with the app's name and version is gone, and the version is in Settings → About. Replaces the brand line of `sidebar-brand-and-row-grid`. | `quiet-sidebar-end` |
 | 2026-12-27 | A person's other apps of the family (Family, Read, later ones) are a row of icons without names at the foot of the sidebar, above the account row, and in the phone's drawer; the name is the tooltip and the accessible name. Entries in the profile menu were not chosen, nor names beside the icons, because the names are long. | `your-apps` |
 | 2026-12-27 | The list column starts at 115 rem of surface, so no 1080p window gets it, and the page scroller keeps the scrollbar's room on a list, so a list's width never depends on how many rows it holds. | `steady-list-width`, #3769 |
 | 2026-12-27 | A person lays out a task's fields in Settings → Appearance → Layout → Task details → Fields (each Always, If set or Hidden, in their order), reached from Customise fields… at the end of Add; with nothing chosen every surface is unchanged. Editing the layout in the panel itself and pins in the Add menu were not chosen. | `task-fields`, #3727 |
