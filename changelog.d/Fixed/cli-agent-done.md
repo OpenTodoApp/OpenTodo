@@ -1,1 +1,0 @@
-- **`ot add --done` works with an agent token.** The CLI creates the task, then completes it, since an agent token may not create a completed task (#3648).
