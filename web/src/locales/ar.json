@@ -306,7 +306,6 @@
   "Abort the whole import": "إلغاء الاستيراد بالكامل",
   "About": "حول",
   "About OpenTodo": "حول OpenTodo",
-  "About and What's new": "حول وما الجديد",
   "About location access": "حول الوصول إلى الموقع",
   "About this demo": "حول هذا العرض التجريبي",
   "About this theme": "حول هذه السمة",
@@ -7664,7 +7663,6 @@
   "{name} · {n} proposals waiting · Review": "{name} · {n} اقتراحات بالانتظار · مراجعة",
   "{name}, column {n} of {count}": "{name}، العمود {n} من {count}",
   "{name}, hex value": "{name}، قيمة سداسية عشرية",
-  "{name}, new notes": "{name}، ملاحظات جديدة",
   "{name}, priority {n}": "{name}، الأولوية {n}",
   "{name}, revoked": "{name}، مُلغى",
   "{name}, {n, plural, one {# completed task} other {# completed tasks}}": "{name}، {n, plural, one {مهمة مكتملة واحدة} two {مهمتان مكتملتان} few {# مهام مكتملة} other {# مهمة مكتملة}}",
@@ -8560,5 +8558,6 @@
   "Always shows a field on every task; Hidden keeps it out of Add. Same on all your devices.": "«دائمًا» يُظهر الحقل في كل مهمة، و«مخفي» يُبقيه خارج «إضافة». الإعداد نفسه على كل أجهزتك.",
   "Outlook": "Outlook",
   "Make an email a task. Download this server's add-in, then add it in Outlook from a file.": "حوّل رسالة إلى مهمة. نزّل الوظيفة الإضافية لهذا الخادم، ثم أضفها في Outlook من ملف.",
-  "Outlook loads add-ins only from https. Open OpenTodo over https to download it.": "يحمّل Outlook الوظائف الإضافية من https فقط. افتح OpenTodo عبر https لتنزيلها."
+  "Outlook loads add-ins only from https. Open OpenTodo over https to download it.": "يحمّل Outlook الوظائف الإضافية من https فقط. افتح OpenTodo عبر https لتنزيلها.",
+  "Add the email text": "أضف نص البريد"
 }

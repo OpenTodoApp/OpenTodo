@@ -41,6 +41,8 @@ export interface RowInput {
   hidden?: readonly RowProperty[]
   /** The account shows deadlines as dates (deadline-dates). */
   deadlineDates?: boolean
+  /** The account shows task titles in full (full-task-titles): rows carry `fullTitle`. */
+  fullTitles?: boolean
   /** The rows carry no write (a project the person only views): open is their one action. */
   readOnly?: boolean
   /** The row names its project (not in a project's own list, a label's or the Inbox, as the phone list). */
@@ -195,7 +197,7 @@ export function rowView(r: ListRow, input: RowInput, reorderable = false): Shell
   const a11y = [title, ...facts.map((f) => f.label ?? f.text), ...extra.map((f) => f.label ?? f.text), priority < 4 ? priorityName(priority) : '', task.completed_at ? (task.skipped ? t("Won't do") : t('Completed')) : ''].filter(Boolean).join(', ')
   return {
     id: task.id, title, done: !!task.completed_at, ...(task.completed_at && task.skipped ? { wontDo: true } : {}), priority, facts: [...shellFacts, ...extra.map(({ kind, text }) => ({ kind, text }))], actions: input.readOnly ? [] : rowActions(task, { today: input.today, reorderable: reorderable && !r.contextual, ...(input.route !== undefined ? { route: input.route } : {}) }),
-    ...(detailed ? { detailed: true } : {}), ...(notes ? { notes } : {}),
+    ...(detailed ? { detailed: true } : {}), ...(input.fullTitles ? { fullTitle: true } : {}), ...(notes ? { notes } : {}),
     route: routePath({ view: 'task', id: task.id }), a11y,
     ...(r.depth ? { depth: r.depth } : {}), ...(r.contextual ? { contextual: true } : {}),
     ...(input.folds && r.hasChildren ? { fold: { open: !r.collapsed, collapse: t('Collapse subtasks'), expand: t('Expand subtasks') } } : {}),

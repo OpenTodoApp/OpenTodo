@@ -271,7 +271,6 @@
   "Abort the whole import": "中止整個匯入",
   "About": "關於",
   "About OpenTodo": "關於 OpenTodo",
-  "About and What's new": "關於與新功能",
   "About and support": "關於與支援",
   "About location access": "關於位置存取權限",
   "About this demo": "關於此示範",
@@ -8189,7 +8188,6 @@
   "{name} · {n} proposals waiting · Review": "{name} · {n} 個提案等待中 · 審閱",
   "{name}, column {n} of {count}": "{name}，第 {n} 欄（共 {count} 欄）",
   "{name}, hex value": "{name}，十六進位值",
-  "{name}, new notes": "{name}，新筆記",
   "{name}, priority {n}": "{name}，優先順序 {n}",
   "{name}, revoked": "{name}，已撤銷",
   "{name}, {n, plural, one {# completed task} other {# completed tasks}}": "{name}，{n, plural, other {# 個已完成任務}}",
@@ -8560,5 +8558,6 @@
   "Always shows a field on every task; Hidden keeps it out of Add. Same on all your devices.": "「一律顯示」會在每個任務中顯示該欄位，「隱藏」則不在「新增」中提供。在你的所有裝置上相同。",
   "Outlook": "Outlook",
   "Make an email a task. Download this server's add-in, then add it in Outlook from a file.": "把郵件變成任務。下載此伺服器的增益集，然後在 Outlook 中從檔案新增。",
-  "Outlook loads add-ins only from https. Open OpenTodo over https to download it.": "Outlook 只透過 https 載入增益集。請用 https 開啟 OpenTodo 以下載。"
+  "Outlook loads add-ins only from https. Open OpenTodo over https to download it.": "Outlook 只透過 https 載入增益集。請用 https 開啟 OpenTodo 以下載。",
+  "Add the email text": "加入電子郵件內文"
 }

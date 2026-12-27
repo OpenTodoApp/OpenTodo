@@ -10,7 +10,7 @@ const SIZES = { 16: 'size-4', 20: 'size-5', 24: 'size-6' } as const
 /**
  * A workspace's picture (sidebar-brand-and-row-grid D1, app-shell "Workspace picture"):
  * its catalogue icon on its colour, else the first character of its name on its colour,
- * else on the neutral surface. Never the app's mark: the brand line carries that.
+ * else on the neutral surface. Never the app's mark.
  */
 export function WorkspaceMark({ workspace, size = 20, all = false }: { workspace: Pick<Workspace, 'icon' | 'color' | 'default' | 'name'> | undefined; size?: 16 | 20 | 24; all?: boolean }) {
   // All workspaces (all-workspaces D1): a neutral stack, never one workspace's colour.
