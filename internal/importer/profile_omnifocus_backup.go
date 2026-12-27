@@ -161,7 +161,7 @@ func ofContents(data []byte, budget, limit int64) ([]byte, error) {
 		}
 		// The declared size can lie: enforce the budget on what is read.
 		b, err := io.ReadAll(io.LimitReader(rc, budget+1))
-		rc.Close()
+		_ = rc.Close() // a read-only entry: its errors surfaced in ReadAll
 		if err != nil {
 			return nil, &FileError{fmt.Sprintf("cannot read contents.xml: %v", err)}
 		}
