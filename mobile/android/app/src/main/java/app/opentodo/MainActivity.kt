@@ -89,6 +89,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
     private var started = false
     /** The bridge of the web view, for the version 2 channel's lifecycle events (bridge-contract D7). */
     private var bridge: Bridge? = null
+    private var details: DetailNavigation? = null
     /** native-chrome-android: the native tab bar and screen moves, with Native screens on. */
     private var frame: Frame? = null
     /** The frame took the current touch (its left-edge swipe): the page had it cancelled. */
@@ -273,6 +274,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
                     siteBar.visibility == View.VISIBLE && serverInHistory() -> backToServer()
                     frame?.closeSheet() == true -> {}
                     siteBar.visibility != View.VISIBLE && frame?.canGoBack() == true -> frame?.back()
+                    siteBar.visibility != View.VISIBLE && backFromDetail() -> {}
                     siteBar.visibility != View.VISIBLE && ::web.isInitialized && web.canGoBack() -> web.goBack()
                     // The first screen of the app: the page may take Back (it opens the drawer,
                     // android-back-opens-sidebar); else to the background, as the system does
@@ -467,6 +469,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
     }
 
     override fun onDestroy() {
+        details?.reset()
         webMic?.let { try { it.deny() } catch (e: IllegalStateException) { /* already answered */ } }
         webMic = null
         mainThread.removeCallbacksAndMessages(null)
@@ -575,6 +578,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
                 saver.download(url, origin, userAgent, disposition, mimeType) { if (Bridge.safeExternal(it)) openExternal(it) }
             }
             bridge = Bridge(this, server, this).also { it.install(web) }
+            details = bridge?.channel?.let(::DetailNavigation)
             bridge?.let { b -> frame?.attach(b, server) { web } }
             HiddenRun.schedulePeriodic(this)
             QuickAddNotification.restore(this)
@@ -586,6 +590,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
     }
 
     private fun handle(intent: Intent?) {
+        details?.cancel()
         val base = origin ?: return
         when {
             intent?.action == ACTION_CHANGE_SERVER -> { if (web.url == null) load("$base/"); confirmChangeServer() }
@@ -595,12 +600,40 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
             intent?.action == Intent.ACTION_VIEW && intent.data?.scheme == "opentodo-open" -> {
                 // Pause and Resume only with the token of the Focus notification (any app can open this).
                 val path = Focus.authorize(this, intent.data?.schemeSpecificPart.orEmpty(), intent)
+                if (openDetail(base, path)) {
+                    // A tablet drawer left open in the background would consume the first Back.
+                    frame?.closeDrawer()
+                    return
+                }
                 // Add task: the native sheet where native screens are on, as the + opens it (#3596).
                 val cold = web.url == null
                 if (path == ReminderSchedule.QUICK_ADD_PATH && frame?.addFromOutside(cold) == true) { if (cold) load("$base/"); return }
                 load(base + if (path.startsWith("/") && !path.startsWith("//")) path else "/")
             }
             web.url == null -> load("$base/")
+        }
+    }
+
+    // WebView can skip history entries pushed without a touch inside the page. A widget tap is
+    // such a navigation. With no native frame handling Back, let the page take exactly one step.
+    private fun backFromDetail(): Boolean {
+        val path = details?.opened ?: return false
+        val base = origin ?: return false
+        if (web.url != base + path) return false
+        val history = web.copyBackForwardList()
+        if (history.currentIndex < 1 || SignInFlow.originOf(history.getItemAtIndex(history.currentIndex - 1).url) != base) return false
+        val channel = bridge?.channel?.takeIf { it.connected } ?: return false
+        channel.intent("back") {}
+        return true
+    }
+
+    /** A link can reuse only this server's foreground page, never a login wall or an error. */
+    private fun openDetail(base: String, path: String): Boolean {
+        val page = details ?: return false
+        if (mainFrameFailed || lockView.visibility == View.VISIBLE || siteBar.visibility == View.VISIBLE ||
+            frame?.quickAdd?.shown == true || SignInFlow.originOf(web.url.orEmpty()) != base) return false
+        return page.open(path) {
+            if (!isDestroyed && !isFinishing && page === details && origin == base && SignInFlow.originOf(web.url.orEmpty()) == base) load(base + path)
         }
     }
 
@@ -760,6 +793,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
             // Every page starts with the web view's own text zoom until it applies the scale (text-size D3).
             view.settings.textZoom = Bridge.TextZoom.of(applied = false, system = systemTextZoom)
             // A new document has a new channel port: what the shell sends waits for it to speak.
+            details?.reset()
             bridge?.channel?.disconnect()
             mainFrameFailed = false
             errorView.visibility = View.GONE
@@ -852,6 +886,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
 
     /** Replaces the web view after its render process died, and reopens the page it showed. */
     private fun rebuildWeb() {
+        details?.reset()
         val parent = web.parent as? ViewGroup ?: return
         val last = web.url
         val index = parent.indexOfChild(web)
@@ -953,6 +988,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
 
     /** Opens a page of the server; its wall's redirect then starts a sign-in flow, whatever page showed before. */
     private fun load(url: String) {
+        details?.reset()
         flow?.started(url)
         web.loadUrl(url)
     }
@@ -1081,6 +1117,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
 
     /** "Change server": the old server's storage, schedule, location reminders, widget data, push registration and stored key go. */
     private fun forgetServer() {
+        details?.reset()
         web.loadUrl("about:blank")
         WebStorage.getInstance().deleteAllData()
         CookieManager.getInstance().removeAllCookies(null)
