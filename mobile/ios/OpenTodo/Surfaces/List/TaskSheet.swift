@@ -126,6 +126,9 @@ import SwiftUI
 /// and Choose…, the project and the priority, and Open details. Every word comes from the view.
 struct TaskSheetView: View {
     @ObservedObject var surface: TaskSheetSurface
+    /// Drawn for a still picture (the kit gallery): plain views in place of the field, the
+    /// scrolling chips and the menu, which an image renderer cannot draw.
+    var still = false
     @Environment(\.kit) private var kit
     /// The title as typed; nil shows the view's.
     @State private var title: String?
@@ -165,9 +168,10 @@ struct TaskSheetView: View {
     @ViewBuilder
     private func header(_ s: ShellTaskSheet) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            if s.readOnly == true || s.done {
+            if s.readOnly == true || s.done || still {
                 Text(s.title).kitFont(Tokens.TypeScale.h2).foregroundColor(kit.color(s.done ? "muted" : "textStrong"))
                     .strikethrough(s.done)
+                    .lineLimit(4)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityAddTraits(.isHeader)
             } else {
@@ -197,12 +201,15 @@ struct TaskSheetView: View {
             .padding(.horizontal, 20)
             .accessibilityElement(children: .combine)
             if !s.picks.isEmpty || s.choose != nil {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        ForEach(s.picks, id: \.id) { p in chip(p) }
-                        if let c = s.choose { chip(c) }
-                    }
-                    .padding(.horizontal, 20)
+                let chips = HStack(spacing: 8) {
+                    ForEach(s.picks, id: \.id) { p in chip(p) }
+                    if let c = s.choose { chip(c) }
+                }
+                .padding(.horizontal, 20)
+                if still {
+                    chips.fixedSize().frame(maxWidth: .infinity, alignment: .leading).clipped()
+                } else {
+                    ScrollView(.horizontal, showsIndicators: false) { chips }
                 }
             }
         }
@@ -243,7 +250,7 @@ struct TaskSheetView: View {
         .padding(.horizontal, 20)
         .frame(minHeight: Tokens.Size.hitTarget)
         .contentShape(Rectangle())
-        if let choices = r.choices, !choices.isEmpty {
+        if let choices = r.choices, !choices.isEmpty, !still {
             Menu {
                 ForEach(choices, id: \.id) { c in
                     Button { surface.act(c) } label: {
@@ -252,7 +259,7 @@ struct TaskSheetView: View {
                 }
             } label: { line }
             .buttonStyle(.plain)
-        } else if let a = r.action {
+        } else if let a = r.action, !still {
             Button { commit(); surface.act(a) } label: { line }.buttonStyle(.plain)
         } else {
             line.accessibilityElement(children: .combine)

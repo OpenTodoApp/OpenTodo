@@ -59,10 +59,10 @@ enum KitGallery {
         },
         // native-task-sheet: a task's quick sheet over a list, and one shared read-only.
         GalleryState(name: "task-sheet") {
-            AnyView(TaskSheetView(surface: TaskSheetSurface(showing: galleryTaskSheet(readOnly: false))).frame(height: 440))
+            AnyView(TaskSheetView(surface: TaskSheetSurface(showing: galleryTaskSheet(readOnly: false)), still: true).frame(height: 440))
         },
         GalleryState(name: "task-sheet-read-only") {
-            AnyView(TaskSheetView(surface: TaskSheetSurface(showing: galleryTaskSheet(readOnly: true))).frame(height: 360))
+            AnyView(TaskSheetView(surface: TaskSheetSurface(showing: galleryTaskSheet(readOnly: true)), still: true).frame(height: 360))
         },
         GalleryState(name: "section-header") {
             AnyView(VStack(spacing: 0) {
