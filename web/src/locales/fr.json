@@ -8535,5 +8535,9 @@
   "Slipped today": "Écart aujourd’hui",
   "e.g. No soda": "p. ex. Pas de soda",
   "slipped": "écart",
-  "Use an https link with {lat} and {lon}.": "Utilise un lien https avec {lat} et {lon}."
+  "Use an https link with {lat} and {lon}.": "Utilise un lien https avec {lat} et {lon}.",
+  "Won't do": "Ne pas faire",
+  "Close it without counting it as done": "La fermer sans la compter comme faite",
+  "{n, plural, one {# task marked Won't do} other {# tasks marked Won't do}}": "{n, plural, one {# tâche marquée « Ne pas faire »} other {# tâches marquées « Ne pas faire »}}",
+  "Reopen task, marked Won't do": "Rouvrir la tâche, marquée « Ne pas faire »"
 }

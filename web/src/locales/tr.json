@@ -8535,5 +8535,9 @@
   "Slipped today": "Bugün ihlal edildi",
   "e.g. No soda": "örn. Gazlı içecek yok",
   "slipped": "ihlal edildi",
-  "Use an https link with {lat} and {lon}.": "{lat} ve {lon} içeren bir https bağlantısı kullanın."
+  "Use an https link with {lat} and {lon}.": "{lat} ve {lon} içeren bir https bağlantısı kullanın.",
+  "Won't do": "Yapılmayacak",
+  "Close it without counting it as done": "Yapılmış saymadan kapat",
+  "{n, plural, one {# task marked Won't do} other {# tasks marked Won't do}}": "{n, plural, one {# görev Yapılmayacak olarak işaretlendi} other {# görev Yapılmayacak olarak işaretlendi}}",
+  "Reopen task, marked Won't do": "Görevi yeniden aç, Yapılmayacak olarak işaretli"
 }

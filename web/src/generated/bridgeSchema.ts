@@ -554,6 +554,10 @@ export const DEFS: Record<string, Node> = {
       "done": {
         "type": "boolean"
       },
+      "wontDo": {
+        "type": "boolean",
+        "x-since": 3
+      },
       "priority": {
         "type": "integer"
       },

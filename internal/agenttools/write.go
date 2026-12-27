@@ -111,8 +111,9 @@ func init() {
 
 	register(tool{def: func(Caller) Definition {
 		return writeDef("complete_tasks", "Complete tasks",
-			"Mark tasks completed. A recurring task records the occurrence and moves to its next date, exactly as completing it in the app does. Undo with reopen_tasks.",
-			object([]string{"ids"}, map[string]any{"ids": idsProp, "timezone": timezoneWrite}), false, true, nil, false)
+			"Mark tasks completed. A recurring task records the occurrence and moves to its next date, exactly as completing it in the app does. With wont_do true the tasks are closed as Won't do instead: they leave the lists without counting as done, and a recurring task skips its current occurrence. Undo with reopen_tasks.",
+			object([]string{"ids"}, map[string]any{"ids": idsProp, "timezone": timezoneWrite,
+				"wont_do": map[string]any{"type": "boolean", "description": "Close the tasks as Won't do (decided not to do them) instead of done. Default false."}}), false, true, nil, false)
 	}, plan: (*Registry).planCompleteTasks})
 
 	register(tool{def: func(Caller) Definition {

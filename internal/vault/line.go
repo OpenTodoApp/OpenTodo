@@ -17,18 +17,21 @@ import (
 // The Obsidian Tasks markers the vault maps (design D4). Each may be followed
 // by the emoji variation selector U+FE0F, which the parser ignores.
 const (
-	markDue      = "📅"
-	markStart    = "🛫"
-	markDone     = "✅"
-	markCreated  = "➕"
-	markRecur    = "🔁"
-	markID       = "🆔"
-	markBlocked  = "⛔"
-	markHighest  = "🔺"
-	markHigh     = "⏫"
-	markMedium   = "🔼"
-	markLow      = "🔽"
-	markLowest   = "⏬"
+	markDue     = "📅"
+	markStart   = "🛫"
+	markDone    = "✅"
+	markCreated = "➕"
+	markRecur   = "🔁"
+	markID      = "🆔"
+	markBlocked = "⛔"
+	markHighest = "🔺"
+	markHigh    = "⏫"
+	markMedium  = "🔼"
+	markLow     = "🔽"
+	markLowest  = "⏬"
+	// markCancel is the Obsidian Tasks "cancelled" date (OpenSpec change
+	// wont-do, D5): a field when a date follows it, text otherwise.
+	markCancel   = "❌"
 	variationSel = "️"
 )
 
@@ -37,9 +40,9 @@ var (
 	valueMarkers    = []string{markDue, markStart, markDone, markCreated, markRecur, markID, markBlocked}
 	priorityMarkers = map[string]int{markHighest: 1, markHigh: 2, markMedium: 3, markLow: 4, markLowest: 4}
 	// unknownMarkers are Obsidian Tasks fields the vault does not map: kept as
-	// text after the title, never parsed into a field (`⏳` scheduled, `❌`
-	// cancelled, `🏁` on completion, `⏰` reminders of other plugins).
-	unknownMarkers = []string{"⏳", "❌", "🏁", "⏰"}
+	// text after the title, never parsed into a field (`⏳` scheduled, `🏁` on
+	// completion, `⏰` reminders of other plugins, and `❌` without a date).
+	unknownMarkers = []string{"⏳", markCancel, "🏁", "⏰"}
 )
 
 // priorityMarker is how a priority is written; 4 (the default) has none.
@@ -53,7 +56,7 @@ var (
 )
 
 var (
-	taskLineRe = regexp.MustCompile(`^([ \t]*)- \[([ xX])\](?:[ \t]+(.*))?$`)
+	taskLineRe = regexp.MustCompile(`^([ \t]*)- \[([ xX-])\](?:[ \t]+(.*))?$`)
 	dateRe     = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}`)
 	idRe       = regexp.MustCompile(`^[A-Za-z0-9_-]+`)
 	blockedRe  = regexp.MustCompile(`^[A-Za-z0-9_-]+(?:[ \t]*,[ \t]*[A-Za-z0-9_-]+)*`)
@@ -73,24 +76,29 @@ type Line struct {
 	// `- [DOING]`), kept as written while the task is open; "" otherwise.
 	State string
 	Done  bool
-	Title string
+	// Cancelled is the Obsidian Tasks "cancelled" box, `- [-]` (OpenSpec change
+	// wont-do, D5): the task is closed as won't do. A cancelled line is Done.
+	Cancelled bool
+	Title     string
 	// Trailing is the text the vault does not understand (`⏳ 2026-10-24`,
 	// `[[links]]`, unknown inline fields), kept on the line after the title.
 	Trailing string
 	Due      string
 	Start    string // a date, or "someday" from [someday:: true]
 	DoneDate string
-	Created  string
-	Recur    string
-	Priority int // 0: no marker (4)
-	ID       string
-	Blocked  []string
-	Tags     []string
-	Time     string
-	TZ       string
-	Deadline string
-	Estimate string
-	Evening  bool
+	// CancelDate is the `❌` date as written: the closing date of a cancelled line.
+	CancelDate string
+	Created    string
+	Recur      string
+	Priority   int // 0: no marker (4)
+	ID         string
+	Blocked    []string
+	Tags       []string
+	Time       string
+	TZ         string
+	Deadline   string
+	Estimate   string
+	Evening    bool
 	// Span is [span:: …] as written (OpenSpec change multi-day-tasks): true
 	// draws the task from its 🛫 to its 📅 date; checked by the merge.
 	Span string
@@ -110,13 +118,20 @@ type Line struct {
 	Has map[string]bool
 }
 
-// isTaskLine reports whether a line is a task line and returns its parts.
+// isTaskLine reports whether a line is a task line and returns its parts; done
+// is true for `[x]`, `[X]` and `[-]` (cancelled, see isCancelled).
 func isTaskLine(s string) (indent string, done bool, content string, ok bool) {
 	m := taskLineRe.FindStringSubmatch(s)
 	if m == nil {
 		return "", false, "", false
 	}
 	return m[1], m[2] != " ", m[3], true
+}
+
+// isCancelled reports a `- [-]` task line (OpenSpec change wont-do, D5).
+func isCancelled(s string) bool {
+	m := taskLineRe.FindStringSubmatch(s)
+	return m != nil && m[2] == "-"
 }
 
 // widthOf is the indentation width with a tab counted as two spaces.
@@ -207,6 +222,14 @@ func fieldAt(s string) (token, int, bool) {
 		return token{kind: "priority", text: s[:n], value: string(rune('0' + p))}, n, true
 	}
 	if m, n := atMarker(s, unknownMarkers); m != "" {
+		// `❌ <date>` is the cancelled date (wont-do D5); `❌` alone stays text.
+		if m == markCancel {
+			rest := s[n:]
+			sp := len(rest) - len(skipSpace(rest))
+			if v := dateRe.FindString(rest[sp:]); v != "" {
+				return token{kind: "cancel", text: s[:n+sp+len(v)], value: v}, n + sp + len(v), true
+			}
+		}
 		return token{kind: "unknown", text: s[:n]}, n, true
 	}
 	if strings.HasPrefix(s, "[[") {
@@ -334,6 +357,8 @@ func parseTokens(indent string, done bool, content string, fieldAt fieldFunc) Li
 			l.Start = tok.value
 		case "done":
 			l.DoneDate = tok.value
+		case "cancel":
+			l.CancelDate = tok.value
 		case "created":
 			l.Created = tok.value
 		case "recur":
@@ -433,9 +458,12 @@ func escapeWith(title string, keepUnknown bool, fieldAt fieldFunc) string {
 func PrintLine(l Line) string {
 	var b strings.Builder
 	b.WriteString(l.Indent)
-	if l.Done {
+	switch {
+	case l.Cancelled:
+		b.WriteString("- [-] ")
+	case l.Done:
 		b.WriteString("- [x] ")
-	} else {
+	default:
 		b.WriteString("- [ ] ")
 	}
 	parts := []string{escapeTitle(l.Title)}
@@ -497,6 +525,9 @@ func PrintLine(l Line) string {
 	}
 	if l.Done && l.DoneDate != "" {
 		parts = append(parts, markDone+" "+l.DoneDate)
+	}
+	if l.CancelDate != "" {
+		parts = append(parts, markCancel+" "+l.CancelDate)
 	}
 	keys := make([]string, 0, len(l.ReadOnly))
 	for k := range l.ReadOnly {

@@ -8535,5 +8535,9 @@
   "Slipped today": "Passo falso oggi",
   "e.g. No soda": "es. Niente bibite",
   "slipped": "passo falso",
-  "Use an https link with {lat} and {lon}.": "Usa un link https con {lat} e {lon}."
+  "Use an https link with {lat} and {lon}.": "Usa un link https con {lat} e {lon}.",
+  "Won't do": "Non lo faccio",
+  "Close it without counting it as done": "Chiudila senza contarla come fatta",
+  "{n, plural, one {# task marked Won't do} other {# tasks marked Won't do}}": "{n, plural, one {# attività segnata Non lo faccio} other {# attività segnate Non lo faccio}}",
+  "Reopen task, marked Won't do": "Riapri attività, segnata Non lo faccio"
 }

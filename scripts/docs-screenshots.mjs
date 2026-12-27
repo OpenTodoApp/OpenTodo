@@ -1061,6 +1061,12 @@ const shots = [
   }, async after(p) {
     await p.getByRole('button', { name: 'Project menu' }).click(); await p.locator('[data-menu-label="Show completed tasks"]').click().catch(() => {})
   } },
+  // Won't do (wont-do): a Work row's menu on Won't do.
+  { name: 'wont-do', server: D, async run(p) {
+    await go(p, demoBase, '/inbox'); await openProject(p, 'Work')
+    await p.locator('li[data-task-id] [data-row-title]').first().click({ button: 'right' })
+    const item = p.getByRole('menuitem', { name: /^Won.t do/ }); await item.waitFor(); await item.hover(); await settle(p, 500)
+  }, async after(p) { await p.keyboard.press('Escape'); await p.keyboard.press('Escape') } },
   { name: 'project-move', server: D, async run(p) {
     await go(p, demoBase, '/inbox'); await openProject(p, 'Side project')
     await p.keyboard.press('m'); await p.locator('[data-picker-step]').waitFor(); await settle(p, 500)

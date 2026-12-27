@@ -8535,5 +8535,9 @@
   "Slipped today": "Snedsteg i dag",
   "e.g. No soda": "t.ex. ingen läsk",
   "slipped": "snedsteg",
-  "Use an https link with {lat} and {lon}.": "Använd en https-länk med {lat} och {lon}."
+  "Use an https link with {lat} and {lon}.": "Använd en https-länk med {lat} och {lon}.",
+  "Won't do": "Görs inte",
+  "Close it without counting it as done": "Stäng utan att räkna den som gjord",
+  "{n, plural, one {# task marked Won't do} other {# tasks marked Won't do}}": "{n, plural, one {# uppgift markerad Görs inte} other {# uppgifter markerade Görs inte}}",
+  "Reopen task, marked Won't do": "Öppna uppgiften igen, markerad Görs inte"
 }

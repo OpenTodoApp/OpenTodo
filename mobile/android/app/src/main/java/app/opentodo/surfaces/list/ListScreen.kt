@@ -252,6 +252,7 @@ internal fun rowModel(row: ShellRowView): RowModel = RowModel(
     title = row.title,
     priority = row.priority.toInt(),
     done = row.done,
+    wontDo = row.wontDo == true,
     facts = row.facts.map { f -> RowFact(f.kind, f.text, f.tone?.wire, f.color) },
     accessibleName = row.a11y,
     checkLabel = row.actions.firstOrNull { it.id == "complete" }?.label ?: "",

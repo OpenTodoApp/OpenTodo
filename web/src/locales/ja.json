@@ -8535,5 +8535,9 @@
   "Slipped today": "今日うっかり",
   "e.g. No soda": "例：炭酸飲料を飲まない",
   "slipped": "うっかり",
-  "Use an https link with {lat} and {lon}.": "{lat} と {lon} を含む https リンクを使ってください。"
+  "Use an https link with {lat} and {lon}.": "{lat} と {lon} を含む https リンクを使ってください。",
+  "Won't do": "やらない",
+  "Close it without counting it as done": "完了として数えずに閉じる",
+  "{n, plural, one {# task marked Won't do} other {# tasks marked Won't do}}": "{n, plural, other {#件のタスクを「やらない」にしました}}",
+  "Reopen task, marked Won't do": "タスクを再開（「やらない」に設定済み）"
 }

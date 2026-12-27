@@ -8535,5 +8535,9 @@
   "Slipped today": "Vandaag uitgegleden",
   "e.g. No soda": "bijv. Geen frisdrank",
   "slipped": "uitgegleden",
-  "Use an https link with {lat} and {lon}.": "Gebruik een https-link met {lat} en {lon}."
+  "Use an https link with {lat} and {lon}.": "Gebruik een https-link met {lat} en {lon}.",
+  "Won't do": "Niet doen",
+  "Close it without counting it as done": "Sluiten zonder als gedaan te tellen",
+  "{n, plural, one {# task marked Won't do} other {# tasks marked Won't do}}": "{n, plural, one {# taak gemarkeerd als Niet doen} other {# taken gemarkeerd als Niet doen}}",
+  "Reopen task, marked Won't do": "Taak heropenen, gemarkeerd als Niet doen"
 }

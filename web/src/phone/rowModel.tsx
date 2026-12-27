@@ -77,5 +77,5 @@ export function rowOf(task: Task, implied: ListRow['implied'], of: FactsOf): Pho
   // A web address in the title reads short, as on the desktop row (inbox-row-polish D3).
   const shown = shownTitle(task)
   const short = shown === task.title ? shortAddresses(shown) : { text: shown, shortened: false }
-  return { id: task.id, title: short.text, ...(short.shortened ? { fullTitle: task.title } : {}), done: !!task.completed_at, priority: (task.priority >= 1 && task.priority <= 4 ? task.priority : 4) as 1 | 2 | 3 | 4, facts: factsOf(task, implied, of) }
+  return { id: task.id, title: short.text, ...(short.shortened ? { fullTitle: task.title } : {}), done: !!task.completed_at, ...(task.completed_at && task.skipped ? { wontDo: true } : {}), priority: (task.priority >= 1 && task.priority <= 4 ? task.priority : 4) as 1 | 2 | 3 | 4, facts: factsOf(task, implied, of) }
 }

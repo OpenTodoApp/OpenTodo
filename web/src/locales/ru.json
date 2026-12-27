@@ -8535,5 +8535,9 @@
   "Slipped today": "Сегодня срыв",
   "e.g. No soda": "напр. Без газировки",
   "slipped": "срыв",
-  "Use an https link with {lat} and {lon}.": "Используйте ссылку https с {lat} и {lon}."
+  "Use an https link with {lat} and {lon}.": "Используйте ссылку https с {lat} и {lon}.",
+  "Won't do": "Не буду делать",
+  "Close it without counting it as done": "Закрыть, не считая выполненной",
+  "{n, plural, one {# task marked Won't do} other {# tasks marked Won't do}}": "{n, plural, one {# задача отмечена «Не буду делать»} few {# задачи отмечены «Не буду делать»} many {# задач отмечено «Не буду делать»} other {# задачи отмечено «Не буду делать»}}",
+  "Reopen task, marked Won't do": "Открыть задачу снова, отмечена «Не буду делать»"
 }

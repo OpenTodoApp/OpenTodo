@@ -8535,5 +8535,9 @@
   "Slipped today": "Wpadka dzisiaj",
   "e.g. No soda": "np. Bez napojów gazowanych",
   "slipped": "wpadka",
-  "Use an https link with {lat} and {lon}.": "Użyj linku https z {lat} i {lon}."
+  "Use an https link with {lat} and {lon}.": "Użyj linku https z {lat} i {lon}.",
+  "Won't do": "Nie zrobię",
+  "Close it without counting it as done": "Zamknij bez liczenia jako wykonane",
+  "{n, plural, one {# task marked Won't do} other {# tasks marked Won't do}}": "{n, plural, one {# zadanie oznaczone jako Nie zrobię} few {# zadania oznaczone jako Nie zrobię} many {# zadań oznaczonych jako Nie zrobię} other {# zadania oznaczone jako Nie zrobię}}",
+  "Reopen task, marked Won't do": "Otwórz ponownie zadanie oznaczone jako Nie zrobię"
 }

@@ -8535,5 +8535,9 @@
   "Slipped today": "Tilbagefald i dag",
   "e.g. No soda": "f.eks. Ingen sodavand",
   "slipped": "tilbagefald",
-  "Use an https link with {lat} and {lon}.": "Brug et https-link med {lat} og {lon}."
+  "Use an https link with {lat} and {lon}.": "Brug et https-link med {lat} og {lon}.",
+  "Won't do": "Gøres ikke",
+  "Close it without counting it as done": "Luk den uden at tælle den som udført",
+  "{n, plural, one {# task marked Won't do} other {# tasks marked Won't do}}": "{n, plural, one {# opgave markeret Gøres ikke} other {# opgaver markeret Gøres ikke}}",
+  "Reopen task, marked Won't do": "Genåbn opgave, markeret Gøres ikke"
 }
