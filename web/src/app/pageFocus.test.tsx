@@ -5,7 +5,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { act, type ReactNode, useEffect, useRef } from 'react'
 import { click, render, waitFor } from '../ui/test-utils'
-import { pageTitle, SkipLink, usePageFocus } from './pageFocus'
+import { pageTitle, setWorkspaceTabTitle, SkipLink, usePageFocus } from './pageFocus'
 import { ViewsCrumb } from './views/ViewsCrumb'
 
 afterEach(() => {
@@ -51,6 +51,11 @@ describe('page focus and title', () => {
     expect(pageTitle('Today')).toBe('Today – OpenTodo')
     expect(pageTitle('  ')).toBe('OpenTodo')
     expect(pageTitle(null)).toBe('OpenTodo')
+    // A workspace's own tab title takes the app's place (workspace-look D4).
+    setWorkspaceTabTitle('Work')
+    expect(pageTitle('Today')).toBe('Today – Work')
+    setWorkspaceTabTitle('')
+    expect(pageTitle('Today')).toBe('Today – OpenTodo')
   })
 
   it('names the page in the tab title, also when the heading text arrives later', async () => {

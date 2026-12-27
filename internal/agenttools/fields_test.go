@@ -117,3 +117,24 @@ func TestUpdateTasksSetsFieldValues(t *testing.T) {
 	}
 	f.mustCall(enc, "update_tasks", map[string]any{"updates": []any{map[string]any{"id": "t1", "fields": map[string]any{"cost": 1}}}})
 }
+
+// OpenSpec multiple-choice-fields: list_projects lists a `choices` field's
+// options, and a value is one or more of them, one per line.
+func TestMultipleChoiceField(t *testing.T) {
+	f := newFixture(t)
+	f.put("u1", "project", "team", map[string]any{"name": "Team", "color": "#64748b", "archived": false, "position": 1})
+	f.put("u1", "field", "for", map[string]any{"name": "For", "project_id": "team", "type": "choices", "options": "Anna\nLuca", "position": 1})
+	f.task("u1", "t1", "Report", map[string]any{"project_id": "team"})
+	c := agent("u1")
+	raw, _ := json.Marshal(f.mustCall(c, "list_projects", map[string]any{})["projects"])
+	if !strings.Contains(string(raw), `"options":["Anna","Luca"]`) {
+		t.Fatalf("projects = %s", raw)
+	}
+	f.mustCall(c, "update_tasks", map[string]any{"updates": []any{map[string]any{"id": "t1", "fields": []any{map[string]any{"id": "for", "value": "Anna\nLuca"}}}}})
+	if v := string(f.get("u1", "t1")["fields.for"]); v != `"Anna\nLuca"` {
+		t.Fatalf("value = %s", v)
+	}
+	if _, err := f.call(c, "update_tasks", map[string]any{"updates": []any{map[string]any{"id": "t1", "fields": map[string]any{"for": "Anna\nMarco"}}}}); !isArgErr(err) {
+		t.Fatalf("value outside the options: %v", err)
+	}
+}

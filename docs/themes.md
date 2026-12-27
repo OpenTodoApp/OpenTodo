@@ -227,7 +227,7 @@ Your theme choices are preferences, not content: they are not end-to-end encrypt
 
 ## Background picture
 
-Settings → Appearance → **Background picture** puts a picture of your own in the app, apart from any theme. Choose a picture file, then **Veil** (the picture, blurred, behind the whole app under a veil of your theme's colours) or **Header** (the picture behind the title of Today and Upcoming, with the title in white). Its strength is fixed, so text keeps its contrast in light and dark. The picture is redrawn in the app (longest side 1600 px) and kept on that device only: it is not synced, not uploaded, not part of the export, and nothing is requested from anywhere for it.
+Settings → Appearance → **Background picture** puts a picture of your own in the app, apart from any theme. Choose a picture file, then **Veil** (the picture, blurred, behind the whole app under a veil of your theme's colours) or **Header** (the picture behind the title of Today and Upcoming, with the title in white). Its strength is fixed, so text keeps its contrast in light and dark. The picture is redrawn in the app (longest side 1600 px) and kept on that device only: it is not synced, not uploaded, not part of the export, and nothing is requested from anywhere for it. A workspace can have [its own picture and themes](workspace-look.md).
 
 ## No custom CSS
 

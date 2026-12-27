@@ -467,7 +467,7 @@ func (r *Registry) write(ctx context.Context, c Caller, name string, rawArgs jso
 	if ok, retry := r.limits.ReserveFor(c.UserID, c.TokenID, p.Count); !ok {
 		return nil, rateLimited(retry, fmt.Sprintf("at most %d changed items per UTC day for each token and %d for each account", PerDay, AccountPerDay))
 	}
-	res, err := r.Apply(ctx, c, p.Changes)
+	res, ts, err := r.applyAt(ctx, c, p.Changes)
 	if err != nil {
 		r.limits.RefundFor(c.UserID, c.TokenID, p.Count)
 		return nil, err
@@ -478,6 +478,12 @@ func (r *Registry) write(ctx context.Context, c Caller, name string, rawArgs jso
 	}
 	*count = p.Count
 	out := p.Result
+	// The write's id, for undo_write (mcp-undo-write D1): only an agent
+	// token's own writes that stored something can be undone.
+	if res.Applied > 0 && c.Scope == ScopeAgent {
+		out["write_id"] = writeID{TS: ts, Seq: res.Seq, N: res.Applied}.String()
+		out["undo"] = "To take this call back, pass write_id to undo_write (it previews first). Every change is also in the task's history."
+	}
 	out["server_time"] = r.serverTime()
 	out["_notice"] = Notice
 	return out, nil

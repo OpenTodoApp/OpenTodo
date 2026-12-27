@@ -18,6 +18,11 @@
           "description": "project name or id (edit: none moves to the Inbox)"
         },
         {
+          "name": "section",
+          "type": "string",
+          "description": "section of the task's project: name or id (edit: none takes it out of its section)"
+        },
+        {
           "name": "parent",
           "type": "string",
           "description": "the parent task, an open task: id or unique id prefix; without --project the task takes the parent's project (edit: none moves to the top level)"
@@ -423,6 +428,11 @@
           "name": "subtasks",
           "type": "bool",
           "description": "also complete each task's open subtasks at every depth, before the task (one request each)"
+        },
+        {
+          "name": "completed-at",
+          "type": "string",
+          "description": "when it was done: YYYY-MM-DD (local) or an RFC 3339 time, never in the future; on a completed task it corrects the time (status changed); refused for an open repeating task and for an agent token"
         }
       ],
       "writes": true,
@@ -463,6 +473,11 @@
           "name": "project",
           "type": "string",
           "description": "project name or id (edit: none moves to the Inbox)"
+        },
+        {
+          "name": "section",
+          "type": "string",
+          "description": "section of the task's project: name or id (edit: none takes it out of its section)"
         },
         {
           "name": "parent",
@@ -799,7 +814,7 @@
     },
     {
       "name": "habits log",
-      "summary": "log a habit for today or an earlier day (done unless --tiny, --skip or --clear) and print its new kept and strength",
+      "summary": "log a habit for today or an earlier day (done unless --tiny, --skip, --slipped or --clear) and print its new kept and strength",
       "args": [
         {
           "name": "ref",
@@ -824,9 +839,14 @@
           "description": "skip the day (keeps the streak)"
         },
         {
+          "name": "slipped",
+          "type": "bool",
+          "description": "log a slip on an avoidance habit (resets the streak)"
+        },
+        {
           "name": "clear",
           "type": "bool",
-          "description": "clear the day (reads as missed)"
+          "description": "clear the day (reads as missed, or clean for an avoidance habit)"
         },
         {
           "name": "note",
@@ -2394,6 +2414,64 @@
       }
     },
     {
+      "name": "section add",
+      "aliases": [
+        "section create"
+      ],
+      "summary": "add a section at the end of a project and print its id",
+      "args": [
+        {
+          "name": "name",
+          "required": true,
+          "repeatable": true
+        }
+      ],
+      "flags": [
+        {
+          "name": "project",
+          "type": "string",
+          "description": "project name or id (required)"
+        },
+        {
+          "name": "idempotency-key",
+          "type": "string",
+          "description": "1-128 characters of [A-Za-z0-9._:-]; running again with the same key returns the same entity instead of creating another"
+        }
+      ],
+      "writes": true,
+      "destructive": false,
+      "dry_run": true,
+      "idempotency_key": false,
+      "output_schema": {
+        "$ref": "#/schemas/section"
+      }
+    },
+    {
+      "name": "section list",
+      "aliases": [
+        "section ls"
+      ],
+      "summary": "list the sections of a project, in order",
+      "args": [],
+      "flags": [
+        {
+          "name": "project",
+          "type": "string",
+          "description": "project name or id (required)"
+        }
+      ],
+      "writes": false,
+      "destructive": false,
+      "dry_run": false,
+      "idempotency_key": false,
+      "output_schema": {
+        "items": {
+          "$ref": "#/schemas/section"
+        },
+        "type": "array"
+      }
+    },
+    {
       "name": "skill",
       "summary": "print the agent skill file (SKILL.md) embedded in this binary",
       "args": [],
@@ -3072,6 +3150,16 @@
           "name": "whole",
           "type": "bool",
           "description": "sync a whole Obsidian vault: its folders become projects, task lines stay in their notes and only task lines change"
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "enum": [
+            "obsidian",
+            "silverbullet"
+          ],
+          "default": "obsidian",
+          "description": "how the files are written: obsidian or silverbullet"
         }
       ],
       "writes": true,
@@ -3208,6 +3296,11 @@
           "name": "take-over",
           "type": "bool",
           "description": "sync a folder another device owns from this machine: a new vault device, and a first sync that keeps the server's values and lists differing lines in conflict files"
+        },
+        {
+          "name": "quiet",
+          "type": "string",
+          "description": "a duration such as 10s: read a changed file only once it has not been saved for this long (default 1s, 10s in a SilverBullet vault)"
         }
       ],
       "writes": true,
@@ -4146,6 +4239,13 @@
         },
         "encrypted": {
           "type": "boolean"
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "avoid"
+          ],
+          "description": "present as \"avoid\" for an avoidance habit"
         }
       }
     },
@@ -4182,6 +4282,7 @@
                   "done",
                   "tiny",
                   "skipped",
+                  "slipped",
                   "missed",
                   "pending",
                   "upcoming"
@@ -5424,6 +5525,40 @@
         }
       }
     },
+    "section": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "title": "section",
+      "description": "A section of a project exactly as the REST API returns it.",
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "project_id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "project_id": {
+          "type": "string"
+        },
+        "position": {
+          "type": "number"
+        },
+        "created_at": {
+          "type": "number"
+        },
+        "deleted_at": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
     "skill": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "title": "skill",
@@ -5902,6 +6037,7 @@
                 "completed",
                 "reopened",
                 "deleted",
+                "changed",
                 "unchanged"
               ]
             }

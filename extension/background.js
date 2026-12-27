@@ -4,7 +4,7 @@
 // screenshot entry opens the server's /share screen as before. No fetch here: the
 // only network code is api.js, used by the popup in Quick save mode.
 import { PENDING_KEY, captureFromMenu, captureFromTab, descriptionOf } from './capture.js'
-import { MAX_TEXT, buildShareUrl, encodePending, filesMessage, isWebUrl, originPattern, screenshotName } from './share-url.js'
+import { MAX_TEXT, buildShareUrl, encodePending, filesMessage, isWebUrl, originPattern, screenshotName, sidebarPanel } from './share-url.js'
 
 // Firefox exposes promise-based `browser`, Chromium promise-based `chrome`.
 const ext = globalThis.browser ?? globalThis.chrome
@@ -18,6 +18,20 @@ ext.runtime.onInstalled.addListener(() => {
   ext.contextMenus.create({ id: MENU_ID, title: ext.i18n.getMessage('actionTitle'), contexts: ['page', 'selection', 'link', 'image'] })
   ext.contextMenus.create({ id: SHOT_ID, title: ext.i18n.getMessage('menuScreenshot'), contexts: ['page'] })
   ext.contextMenus.create({ id: CLIP_ID, title: ext.i18n.getMessage('menuClip'), contexts: ['page', 'selection'] })
+})
+
+// Firefox's sidebar shows the app on the server (OpenSpec change extension-sidebar).
+// The panel is set again whenever this script wakes and whenever the server
+// changes, since Firefox does not keep it across restarts; with no server the
+// packaged sidebar.html asks for one. Chromium has no sidebarAction.
+async function syncSidebar() {
+  if (typeof ext.sidebarAction?.setPanel !== 'function') return
+  const { server } = await ext.storage.sync.get('server')
+  await ext.sidebarAction.setPanel({ panel: sidebarPanel(server) })
+}
+void syncSidebar().catch(() => {})
+ext.storage.onChanged.addListener((changes, area) => {
+  if (area === 'sync' && changes.server) void syncSidebar().catch(() => {})
 })
 
 ext.contextMenus.onClicked.addListener((info, tab) => {

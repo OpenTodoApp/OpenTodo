@@ -3,8 +3,8 @@
 // a shortcut that starts with one letter, number, punctuation or symbol key (q, j, 1, ?, g
 // then t) does nothing, so speech input or a stray press cannot run a command; shortcuts
 // with Ctrl, Alt or ⌘ and the named keys (arrows, Enter, Escape, Delete) keep working.
-import { createStoredValue } from '../../lib/deviceStorage'
-import type { Chord } from '../../lib/shortcuts'
+import { createStoredValue } from './deviceStorage'
+import type { Chord } from './shortcuts'
 
 export const SINGLE_KEYS_KEY = 'opentodo.singleKeys'
 

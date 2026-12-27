@@ -43,6 +43,10 @@ const (
 	CalendarFeedCreatedName Name = "calendar_feed.created"
 	CalendarFeedRotatedName Name = "calendar_feed.rotated"
 	CalendarFeedRevokedName Name = "calendar_feed.revoked"
+	// A routine's address (routine-webhook-trigger D5); never the secret.
+	RoutineHookCreatedName Name = "routine_hook.created"
+	RoutineHookRotatedName Name = "routine_hook.rotated"
+	RoutineHookRemovedName Name = "routine_hook.removed"
 	// Email capture inbox address (OpenSpec `email-to-task`).
 	EmailInboxCreatedName Name = "email_inbox.created"
 	EmailInboxRotatedName Name = "email_inbox.rotated"
@@ -185,6 +189,7 @@ var Names = []Name{
 	TokenCreatedName, TokenRevokedName,
 	AppPasswordCreatedName, AppPasswordRevokedName,
 	CalendarFeedCreatedName, CalendarFeedRotatedName, CalendarFeedRevokedName,
+	RoutineHookCreatedName, RoutineHookRotatedName, RoutineHookRemovedName,
 	EmailInboxCreatedName, EmailInboxRotatedName, EmailInboxUpdatedName,
 	IssueConnectionCreatedName, IssueConnectionUpdatedName, IssueConnectionDeletedName,
 	AgentConnectionCreatedName, AgentConnectionUpdatedName, AgentConnectionDeletedName, AgentDelegationClosedName,
@@ -229,6 +234,7 @@ var PersonalNames = []Name{
 	TokenCreatedName, TokenRevokedName,
 	AppPasswordCreatedName, AppPasswordRevokedName,
 	CalendarFeedCreatedName, CalendarFeedRotatedName, CalendarFeedRevokedName,
+	RoutineHookCreatedName, RoutineHookRotatedName, RoutineHookRemovedName,
 	EmailInboxCreatedName, EmailInboxRotatedName, EmailInboxUpdatedName,
 	IssueConnectionCreatedName, IssueConnectionUpdatedName, IssueConnectionDeletedName,
 	AgentConnectionCreatedName, AgentConnectionUpdatedName, AgentConnectionDeletedName, AgentDelegationClosedName,
@@ -481,6 +487,18 @@ func CalendarFeedRotated(userID string) Event {
 }
 func CalendarFeedRevoked(userID string) Event {
 	return ev(CalendarFeedRevokedName, Success, userID, "")
+}
+
+// RoutineHookCreated, RoutineHookRotated and RoutineHookRemoved record a
+// change of a routine's address, naming the routine and never the secret.
+func RoutineHookCreated(userID, ruleID string) Event {
+	return ev(RoutineHookCreatedName, Success, userID, ruleID)
+}
+func RoutineHookRotated(userID, ruleID string) Event {
+	return ev(RoutineHookRotatedName, Success, userID, ruleID)
+}
+func RoutineHookRemoved(userID, ruleID string) Event {
+	return ev(RoutineHookRemovedName, Success, userID, ruleID)
 }
 
 // AppPasswordRevoked records a revoked CalDAV app password.

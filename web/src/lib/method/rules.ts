@@ -13,6 +13,7 @@ import { canEditTasks, roleOf } from '../sharing'
 import type { Label, Membership, Project, Section, Task } from '../types'
 import { isDeferred, isSomeday } from '../views'
 import { inMaintenance } from '../reviewCadence'
+import { assignedToOthersOnly } from '../people'
 
 /** A project with no completion for this long, and open tasks older than it, is stalled. */
 export const STALLED_DAYS = 21
@@ -86,7 +87,7 @@ export class MethodRules {
 
   /** Assigned to someone other than the user. */
   delegated(t: Task): boolean {
-    return !!t.assignee_id && t.assignee_id !== this.input.me
+    return assignedToOthersOnly(t, this.input.me)
   }
 
   /**

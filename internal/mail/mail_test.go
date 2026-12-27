@@ -236,7 +236,7 @@ func TestLangFrom(t *testing.T) {
 		"fr;q=0.3, pt-BR;q=0.9": "pt", "es;q=0, en": "en", "EN-gb": "en",
 		"zh-CN": "zh", "zh-Hans": "zh", "zh": "zh", "zh-SG": "zh",
 		"zh-TW": "en", "zh-HK": "en", "zh-Hant": "en", "zh-TW, zh-CN;q=0.8": "zh",
-		"tr": "tr", "tr-TR": "tr",
+		"tr": "tr", "tr-TR": "tr", "uk": "uk", "uk-UA": "uk",
 		// Regions, scripts and variants of a shipped language.
 		"fr-CA": "fr", "pt-PT": "pt", "es-419": "es", "de-CH-1996": "de", "ja, de-AT;q=0.2": "de",
 		"zh-MO": "en", "zh-Hant-CN": "en", "zh-Hans-TW": "zh", "zh-Latn": "en", "zh-yue": "en",
@@ -548,6 +548,7 @@ func TestDigestWordsForLateTasks(t *testing.T) {
 		"ca": "Encara obertes d’abans",
 		"ru": "Ещё открыто с прошлых недель",
 		"sv": "Fortfarande öppna sedan tidigare",
+		"uk": "Все ще відкрито з давнішого",
 	}
 	// The old headings, matched as whole lines where the word also names a measurement.
 	old := map[string]*regexp.Regexp{
@@ -559,6 +560,7 @@ func TestDigestWordsForLateTasks(t *testing.T) {
 		"ca": regexp.MustCompile(`(?i)vençud|(?m)^Endarrerides$`),
 		"ru": regexp.MustCompile(`(?i)просроч`),
 		"sv": regexp.MustCompile(`(?i)försen|förfall`),
+		"uk": regexp.MustCompile(`(?m)^Прострочені$`),
 	}
 	for _, lang := range Languages {
 		m := Message{Kind: KindDigest, To: "ana@example.com", Lang: lang, Origin: "https://todo.example.com",
@@ -779,6 +781,18 @@ func TestRequestMessages(t *testing.T) {
 		subj, body, _ = Render(Message{Kind: KindRequestReceived, To: "mara@example.ch", Lang: lang, Vars: vars}, "https://todo.example.com")
 		if strings.Contains(subj, "Printer") || subj == "" || !strings.Contains(body, link) {
 			t.Fatalf("%s received = %q %q", lang, subj, body)
+		}
+	}
+}
+
+// Every Ukrainian month has a date label, with no fallback to English.
+func TestFormatDayUkrainian(t *testing.T) {
+	for i, month := range []string{"січ.", "лют.", "бер.", "квіт.", "трав.", "черв.", "лип.", "серп.", "вер.", "жовт.", "лист.", "груд."} {
+		day := time.Date(2026, time.Month(i+1), 21, 0, 0, 0, 0, time.UTC)
+		weekday := []string{"нд", "пн", "вт", "ср", "чт", "пт", "сб"}[day.Weekday()]
+		want := weekday + " 21 " + month
+		if got := FormatDay(day.Format(time.DateOnly), "uk"); got != want {
+			t.Errorf("FormatDay(%s, uk) = %q, want %q", day.Format(time.DateOnly), got, want)
 		}
 	}
 }

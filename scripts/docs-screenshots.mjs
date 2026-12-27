@@ -34,7 +34,9 @@ let eisenhowerPath = null
 let completedCalendarFixture = null
 let repeatingCalendarFixture = null
 let spansCalendarFixture = null
+let timeBlocksFixture = null
 let locationReminderFixture = null
+let nearbyFixture = false
 const BIN = process.env.OPENTODO_BIN ?? 'bin/opentodo'
 const only = process.argv[2] ? new Set(process.argv[2].split(',')) : null
 const want = (name) => !only || only.has(name)
@@ -309,9 +311,11 @@ async function targetsScene(ctx, remove = false) {
 
 // ------------------------------------------------------------------ reusable list
 // The Groceries list of the reusable-list scenes, created once on the plain instance
-// (or deleted with `remove`): four aisle sections, open items and two ticked off.
+// (or deleted with `remove`): four aisle sections, open items, some with a quantity,
+// and two ticked off.
 let groceryId = null
 let groceryShots = 0
+let groceryMilk = null
 async function groceries(ctx, remove = false) {
   const api = async (method, path, body) => {
     const r = await ctx.request.fetch(plainBase + path, { method, headers: { Origin: plainBase, 'Content-Type': 'application/json' }, data: body === undefined ? undefined : JSON.stringify(body) })
@@ -325,10 +329,11 @@ async function groceries(ctx, remove = false) {
   for (const [aisle, name, icon] of [['produce', 'Produce', 'carrot'], ['bakery', 'Bakery', 'croissant'], ['dairy', 'Dairy and eggs', 'milk'], ['drinks', 'Drinks', 'cup-soda']]) {
     sec[aisle] = (await api('POST', '/api/v1/sections', { name, project_id: g.id, aisle, icon })).id
   }
-  const items = [['Bananas', 'produce'], ['Cherry tomatoes', 'produce'], ['Sourdough loaf', 'bakery'], ['Greek yoghurt', 'dairy'], ['Eggs', 'dairy'], ['Sparkling water', 'drinks'], ['Milk', 'dairy', true], ['Butter', 'dairy', true]]
+  const items = [['Bananas', 'produce'], ['Cherry tomatoes 500 g', 'produce'], ['Sourdough loaf', 'bakery'], ['Greek yoghurt', 'dairy'], ['Eggs 12', 'dairy'], ['Sparkling water x6', 'drinks'], ['Milk 1 l', 'dairy', true], ['Butter', 'dairy', true]]
   for (const [title, aisle, done] of items) {
     const t = await api('POST', '/api/v1/tasks', { title, project_id: g.id, section_id: sec[aisle] })
-    if (done) await api('PATCH', `/api/v1/tasks/${t.id}`, { completed_at: Date.now() - (title === 'Milk' ? 3_600_000 : 7_200_000) })
+    if (done) await api('PATCH', `/api/v1/tasks/${t.id}`, { completed_at: Date.now() - (title === 'Milk 1 l' ? 3_600_000 : 7_200_000) })
+    if (title === 'Milk 1 l') groceryMilk = t.id
   }
   groceryId = g.id
   return g.id
@@ -1107,6 +1112,23 @@ const shots = [
     await editor.getByRole('tab', { name: /^Reminders/ }).click(); await editor.locator('[data-location-chip]').first().waitFor(); await settle(p, 400)
     return clipOf(p, editor, 16)
   }, async after(p) { await p.keyboard.press('Escape') } },
+  // Nearby (nearby-tasks): errands within 2 km of a position in central Milan, nearest first.
+  { name: 'nearby', server: P, async run(p, { ctx }) {
+    if (!nearbyFixture) {
+      const api = async (method, path, body) => {
+        const r = await ctx.request.fetch(plainBase + path, { method, headers: { Origin: plainBase, 'Content-Type': 'application/json' }, data: JSON.stringify(body) })
+        if (!r.ok()) throw new Error(`${method} ${path} → ${r.status()} ${await r.text()}`)
+        return r.json()
+      }
+      const at = { gym: { name: 'Sport Center', lat: 45.466, lon: 9.1915 }, pharmacy: { name: 'Pharmacy', lat: 45.4688, lon: 9.1979 }, friend: { name: 'Via Roma 12', lat: 45.4552, lon: 9.2071 } }
+      for (const [title, location] of [['Pick up the sportswear', at.gym], ['Ask about size 42 shoes', at.gym], ['Prescription for Mum', at.pharmacy], ['Return the drill to Luca', at.friend]]) {
+        await api('POST', '/api/v1/tasks', { title, location })
+      }
+      nearbyFixture = true
+    }
+    await ctx.grantPermissions(['geolocation'], { origin: plainBase }); await ctx.setGeolocation({ latitude: 45.4642, longitude: 9.19 })
+    await go(p, plainBase, '/nearby', () => p.locator('[data-nearby-distance]').first().waitFor()); await settle(p, 400)
+  }, async after(p, { ctx }) { await ctx.clearPermissions() } },
   // Habits (habits-home): the Habits screen, and a habit's page with its numbers and month.
   { name: 'habits', server: P, async run(p, { ctx }) {
     await habitsScene(ctx)
@@ -1251,6 +1273,33 @@ const shots = [
     await p.setViewportSize({ width: 1280, height: 800 })
     await p.clock.setFixedTime(new Date(`${fixture.date}T09:00:00`))
     await go(p, plainBase, `/week/${fixture.date}`, () => p.locator(`[data-span-bar="${fixture.trip}"]`).waitFor())
+    await p.mouse.move(0, 0)
+  } },
+  // One task in three time blocks (task-time-blocks 5.3): a nine-hour proofread on Monday,
+  // Wednesday and Friday of next week, open in the task panel with its list of blocks.
+  { name: 'several-time-blocks', server: P, async run(p, { ctx }) {
+    const api = async (method, path, body) => {
+      const r = await ctx.request.fetch(plainBase + path, { method, headers: { Origin: plainBase, 'Content-Type': 'application/json' }, data: body === undefined ? undefined : JSON.stringify(body) })
+      if (!r.ok()) throw new Error(`${method} ${path} → ${r.status()} ${await r.text()}`)
+      return r.json()
+    }
+    if (!timeBlocksFixture) {
+      const d = new Date()
+      d.setUTCDate(d.getUTCDate() + ((8 - d.getUTCDay()) % 7 || 7))
+      const day = (n) => new Date(d.getTime() + n * 86400000).toISOString().slice(0, 10)
+      const books = await api('POST', '/api/v1/projects', { name: 'Book', color: '#0d9488' })
+      const task = await api('POST', '/api/v1/tasks', { title: 'Proofread the manuscript', project_id: books.id, due: { date: day(4), time: '13:00' }, estimate_minutes: 180 })
+      await api('PATCH', `/api/v1/tasks/${task.id}`, { time_blocks: [{ date: day(0), time: '09:00', minutes: 180 }, { date: day(2), time: '09:00', minutes: 180 }] })
+      await api('POST', '/api/v1/tasks', { title: 'Call the publisher', project_id: books.id, due: { date: day(1), time: '11:00' }, estimate_minutes: 30 })
+      timeBlocksFixture = { date: day(0), task: task.id }
+    }
+    const fixture = timeBlocksFixture
+    await p.setViewportSize({ width: 1280, height: 800 })
+    await p.clock.setFixedTime(new Date(`${fixture.date}T08:00:00`))
+    await go(p, plainBase, `/week/${fixture.date}`, () => p.locator(`[data-block="tb:${fixture.task}:0"]`).waitFor())
+    await p.locator(`[data-block="tb:${fixture.task}:0"]`).dblclick()
+    await p.locator('[data-time-blocks]').first().waitFor()
+    await p.locator(`[data-block="tb:${fixture.task}:0"]`).scrollIntoViewIfNeeded()
     await p.mouse.move(0, 0)
   } },
   // Frames (calendar-frames 5.2): "Deep work" on weekday mornings and "Admin" late in the afternoon behind the Week's blocks.
@@ -1573,6 +1622,16 @@ const shots = [
     await p.getByRole('button', { name: /^Family/ }).first().click(); await p.getByRole('tab', { name: /^Features/ }).click()
     await p.locator('[data-feature-switch="locations"]').waitFor(); await settle(p, 600)
   } },
+  // Your look in a workspace (workspace-look D1): Family's General tab with its own dark theme and tab title.
+  { name: 'workspace-look', server: P, async run(p) {
+    await go(p, plainBase, '/settings/workspaces', () => p.getByRole('heading', { name: 'Workspaces', level: 1 }).waitFor())
+    await p.getByRole('button', { name: /^Family/ }).first().click(); await p.getByRole('tab', { name: /^General/ }).click()
+    const look = p.locator('#workspace-look'); await look.waitFor()
+    await p.locator('#workspace-look-title').fill('Family'); await p.locator('#workspace-look-title').press('Enter'); await p.locator('#workspace-look-title').blur()
+    await p.locator('[data-workspace-look-reset]').waitFor(); await look.scrollIntoViewIfNeeded(); await settle(p, 600)
+    const b = await look.boundingBox()
+    return { x: Math.max(0, b.x - 24), y: Math.max(0, b.y - 24), width: b.width + 48, height: b.height + 48 }
+  } },
   // What else it can do (start-guide-discovery D6): a new account's core, the sidebar's "more features" row and its sheet.
   { name: 'what-else', server: P, async run(p) {
     const head = { Origin: plainBase, 'Content-Type': 'application/json' }
@@ -1626,8 +1685,18 @@ const shots = [
     await go(p, plainBase, `/project/${id}`, () => p.getByRole('heading', { level: 1, name: 'Groceries' }).waitFor())
     await p.getByRole('button', { name: 'Project menu' }).click(); await p.locator('[data-menu-label="Reusable list…"]').click()
     await p.locator('[data-list-mode]').waitFor(); await p.locator('[data-list-mode]').hover(); await settle(p, 500)
-  }, async after(p, { ctx }) {
+  }, async after(p) {
     await p.keyboard.press('Escape')
+  } },
+  // Quantities (reusable-lists "Quantities on list items"): "milk 2 l" brings the
+  // ticked "Milk 1 l" back as "Milk 2 l"; ticked again after each theme.
+  { name: 'reusable-list-quantities', server: P, async run(p, { ctx }) {
+    const id = await groceries(ctx)
+    await go(p, plainBase, `/project/${id}`, () => p.getByRole('heading', { level: 1, name: 'Groceries' }).waitFor())
+    const qa = p.getByRole('combobox', { name: 'Add a task' }); await qa.click(); await qa.fill('milk 2 l'); await qa.press('Enter')
+    await p.getByText('Milk 2 l is back on the list').waitFor(); await p.mouse.move(700, 120); await settle(p, 500)
+  }, async after(p, { ctx }) {
+    await ctx.request.fetch(plainBase + `/api/v1/tasks/${groceryMilk}`, { method: 'PATCH', headers: { Origin: plainBase, 'Content-Type': 'application/json' }, data: JSON.stringify({ title: 'Milk 1 l', completed_at: Date.now() - 3_600_000 }) })
     if (++groceryShots === 2) await groceries(ctx, true)
   } },
   { name: 'assistant-settings', server: 'assistant', async run(p) {

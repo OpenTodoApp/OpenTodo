@@ -22,6 +22,7 @@
 // only when there are any. Narrower rows keep the title and one run of text under it.
 // The row is its own size container (`@container/row`), so every host gets the layout
 // its width allows; the rules are in index.css, "The property column".
+import { plannedMinutes } from '../lib/timeBlocks'
 import { isSample } from '../lib/sampleTasks'
 import { hueFor, Icon, LabelChips, ProgressRing, ReadAs, ToneText, Tooltip, TruncatedText, useOverflowing, type HueName, type IconName, type Tone } from '../ui'
 import { slotName, useSlotOf } from '../lib/slots'
@@ -39,6 +40,7 @@ import type { Progress } from '../lib/subtasks'
 import { streakLabel, type HabitStats } from '../lib/habits'
 import type { Label, Project, RowProperty, Task, Workspace } from '../lib/types'
 import { AssigneeChip } from './AssigneePicker'
+import { taskPeople } from '../lib/people'
 import { rowTakesTurns } from '../lib/rotation'
 import { useAttachmentCount, useCommentCount, useRowLink, useSharedProject } from './useCommentCounts'
 import { notYetEncrypted, useEncryption } from '../lib/e2ee'
@@ -79,6 +81,8 @@ import { startWords } from '../lib/startWords'
 const RowDetails = lazy(() => import('./task-list/RowDetails'))
 // The notes preview of a board card (board-polish D6) and of a detailed row (detailed-row-notes D1): loaded with the first one shown.
 const CardNotes = lazy(() => import('./CardNotes'))
+// The picture cover of a board card (board-covers D5): loaded with the first board that shows covers.
+const CardCover = lazy(() => import('./CardCover'))
 const OneLineLabels = lazy(() => import('./OneLineLabels'))
 
 /** The project's name; in All workspaces after its workspace's mark, read out as "Family: House" (all-workspaces D8). */
@@ -483,6 +487,8 @@ export interface TaskRowProps {
   /** Display name of the assignee, given only for tasks in shared projects (task-assignment). */
   assignee?: string | null
   assignedToMe?: boolean
+  /** The names of the task's other people (multiple-assignees): the chip reads "Ben +1". */
+  assigneeOthers?: readonly string[]
   selected: boolean
   showProject: boolean
   depth?: number
@@ -593,6 +599,8 @@ export interface TaskRowProps {
   edge?: HueName
   /** A board card shows two lines of its notes as plain text (board-polish "Notes preview on cards"). */
   notes?: boolean
+  /** A board card shows its task's picture cover above the title (board-covers). */
+  cover?: boolean
   /** The urgency order's score chip (urgency-sort D4), leading the trailing group; list rows only. */
   score?: ReactNode
 }
@@ -703,7 +711,7 @@ function CompactRow({ task, date, time, today, selected, readOnly = false, proje
       <span className={`min-w-0 flex-1 ${large ? 'title-phone' : 'order-first basis-full truncate'} ${task.completed_at ? 'line-through' : ''}`}>{task.title || t('Untitled')}</span>
       {/* A span's place on this day (multi-day-tasks D3): "Day 2 of 3". */}
       {position && <span data-span-position className="shrink-0 text-hint tabular-nums text-muted">{t('Day {n} of {m}', { n: position.n, m: position.of })}</span>}
-      {task.estimate_minutes ? <span data-estimate className="shrink-0 text-hint tabular-nums text-muted">{formatMinutes(task.estimate_minutes)}</span> : null}
+      {plannedMinutes(task) ? <span data-estimate className="shrink-0 text-hint tabular-nums text-muted">{formatMinutes(plannedMinutes(task)!)}</span> : null}
       {/* The row's priority ring uses the priority colour and its accessible name. */}
       {priority && (
         <span data-priority={task.priority} className="inline-flex shrink-0 items-center">
@@ -801,7 +809,7 @@ function rowDeadline(task: Task, off: boolean, asDate: boolean, resolved: Resolv
   return { deadline: asDate ? { ...countdown, label: formatDate(task.deadline!, 'compact', resolved) } : countdown, deadlineLabel }
 }
 
-function FullRow({ task, contextual = false, project, labels = [], assignee, assignedToMe = false, selected, showProject, depth = 0, groupSeparator, progress, blockedBy = 0, held = false, waitsFor = null, habit = null, breadcrumb, hasChildren = false, collapsed = false, readOnly = false, onToggle, onOpen, selectOnClick, onOpenPage, onEditTitle, onEdit, onToggleCollapse, shape = 'row', timeColumn = false, slotsOff, actions = true, onMore, forceActions = false, onPointerDown, onContextMenu, onRowMenu, onGripDown, onGripClick, dropKey, dropIndicator = null, dropDepth, dropNote, dragging = false, ticked = false, showCheckbox = false, selectMode = false, onTick, hideFieldBadges = false, treeItem = false, implied, omitLabel, tracked: trackedProp, inline, motion, swipe = false, forceSwipe, hidden = NO_HIDDEN, workspace: space, logbook = false, expanded = false, onExpand, layout, edge, notes = false, score }: TaskRowProps) {
+function FullRow({ task, contextual = false, project, labels = [], assignee, assigneeOthers, assignedToMe = false, selected, showProject, depth = 0, groupSeparator, progress, blockedBy = 0, held = false, waitsFor = null, habit = null, breadcrumb, hasChildren = false, collapsed = false, readOnly = false, onToggle, onOpen, selectOnClick, onOpenPage, onEditTitle, onEdit, onToggleCollapse, shape = 'row', timeColumn = false, slotsOff, actions = true, onMore, forceActions = false, onPointerDown, onContextMenu, onRowMenu, onGripDown, onGripClick, dropKey, dropIndicator = null, dropDepth, dropNote, dragging = false, ticked = false, showCheckbox = false, selectMode = false, onTick, hideFieldBadges = false, treeItem = false, implied, omitLabel, tracked: trackedProp, inline, motion, swipe = false, forceSwipe, hidden = NO_HIDDEN, workspace: space, logbook = false, expanded = false, onExpand, layout, edge, notes = false, cover = false, score }: TaskRowProps) {
   const card = shape === 'card'
   // The row's layout (row-layouts D1): the list's own choice, else the account's; a card keeps its shape.
   const accountLayout = useAccountRowLayout()
@@ -849,8 +857,8 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
   const fieldsOf = useApplicableFields()
   // Tracked time joins the estimate: one item, `35m / 1h`, the tracked figure in the danger tone once over (time-tracking).
   const estimate = hides('estimate') ? null : tracked !== undefined
-    ? { text: task.estimate_minutes ? <TrackedPair tracked={tracked} estimate={task.estimate_minutes} /> : trackedText(tracked, null), label: trackedLabel(tracked, task.estimate_minutes ?? null), tracked: true }
-    : task.estimate_minutes ? { text: formatMinutes(task.estimate_minutes), label: t('Estimate {minutes}', { minutes: formatMinutes(task.estimate_minutes) }), tracked: false } : null
+    ? { text: plannedMinutes(task) ? <TrackedPair tracked={tracked} estimate={plannedMinutes(task)!} /> : trackedText(tracked, null), label: trackedLabel(tracked, plannedMinutes(task) ?? null), tracked: true }
+    : plannedMinutes(task) ? { text: formatMinutes(plannedMinutes(task)!), label: t('Estimate {minutes}', { minutes: formatMinutes(plannedMinutes(task)!) }), tracked: false } : null
   // Where the task came from (task-origin D7), quiet; an import's id is never shown (row-title-first-on-phones), nor a note's title, which the task's own title already repeats (note-tasks D2).
   const origin = hides('origin') ? null : rowOrigin(originOf(task))
   // Without an origin, the task's first link attachment takes its place, opening the page itself (row-link D1).
@@ -875,7 +883,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
     startText, someday: start === 'someday',
     estimate, energy: hides('energy') ? null : energyOf(task), request: project?.desk ? requestStatusOf(task) : null, blockedBy: done ? 0 : blockedBy, waitsFor: done ? null : waitsFor, streak: habit && !done ? habit : null,
     badges: hideFieldBadges ? [] : fieldBadges(task, fieldDefs, dt.resolved, fieldsOf),
-    assignee: assignee && task.assignee_id && !hides('assignee') ? <AssigneeChip id={task.assignee_id} name={assignee} me={assignedToMe} turns={rowTakesTurns(task)} /> : null,
+    assignee: assignee && taskPeople(task).length && !hides('assignee') ? <AssigneeChip id={taskPeople(task)[0]} name={assignee} me={assignedToMe} turns={rowTakesTurns(task)} others={assigneeOthers} /> : null,
     origin: null, space,
     labels: card ? <LabelChips labels={labels} omit={omitLabel} /> : <RowLineLabels labels={labels} omit={omitLabel} projectColumn={showProject && !hides('project')} />,
     counts: null,
@@ -968,7 +976,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
       style={depth ? { paddingInlineStart: rowIndent(depth) } : undefined}
       data-expanded={showDetails || undefined}
       data-row-layout={detailed ? 'detailed' : undefined} {...(card && edge ? { 'data-hue': edge, 'data-card-edge': '' } : {})}
-      className={`group relative flex items-start gap-2 rounded-control px-2 ${showDetails ? 'flex-wrap' : ''} ${card ? '' : '@container/row'} ${card && edge ? 'border-s-3 border-s-hue-solid' : ''} ${swipe ? 'touch-pan-y' : ''} transition-[opacity,transform,box-shadow] duration-(--duration-emphasis) ease-calm ${card ? 'py-2.5 border border-default bg-surface shadow-1 dark:bg-raised' : 'row-pad'} ${card || dragging || dropIndicator || inline || showDetails ? '' : 'row-offscreen'} ${dropIndicator === 'inside' ? feedback.inside : ''} ${ticked ? 'bg-accent-soft' : selected ? (card ? 'ring-1 ring-accent/50' : 'row-selected') : card ? '' : 'row-hover'} ${lift}`}
+      className={`group relative flex items-start gap-2 rounded-control px-2 ${showDetails || (card && cover) ? 'flex-wrap' : ''} ${card ? '' : '@container/row'} ${card && edge ? 'border-s-3 border-s-hue-solid' : ''} ${swipe ? 'touch-pan-y' : ''} transition-[opacity,transform,box-shadow] duration-(--duration-emphasis) ease-calm ${card ? 'py-2.5 border border-default bg-surface shadow-1 dark:bg-raised' : 'row-pad'} ${card || dragging || dropIndicator || inline || showDetails ? '' : 'row-offscreen'} ${dropIndicator === 'inside' ? feedback.inside : ''} ${ticked ? 'bg-accent-soft' : selected ? (card ? 'ring-1 ring-accent/50' : 'row-selected') : card ? '' : 'row-hover'} ${lift}`}
     >
       {(dropIndicator === 'before' || dropIndicator === 'after') && (
         // The drop position: a line with a dot at its start (task-list-presentation "Drag feedback").
@@ -980,8 +988,8 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
       {dropIndicator && dropNote && (
         <span data-drop-note className={`pointer-events-none absolute end-2 z-raised rounded-control bg-accent px-1.5 text-meta text-on-accent ${dropIndicator === 'after' ? '-bottom-2.5' : '-top-2.5'}`}>{dropNote}</span>
       )}
-      {!card && (
-        // The leading slot ("One row anatomy", list-alignment D1): no width before the checkbox
+      {card ? cover && <Suspense fallback={null}><CardCover task={task} /></Suspense> : (
+        // A card's picture cover above its title (board-covers D5); a row's leading slot ("One row anatomy", list-alignment D1): no width before the checkbox
         // on a fine pointer, so checkboxes line up with the group bar in tree and flat views;
         // the chevron of a row with children hangs before the checkbox.
         <span className="row-lead flex h-5" data-leading-slot>

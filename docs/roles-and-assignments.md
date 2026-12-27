@@ -11,7 +11,7 @@ order: 72
 
 <picture><source srcset="images/share-dialog-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/share-dialog-light.webp" alt="The Share dialog for Home renovation: an email field, a role menu set to editor, and the member list with the owner and one editor."></picture>
 
-Every member of a shared project has a role that says what they can do, and every task in it can be assigned to one of them. Both are set in the Share dialog and the task panel; [Sharing and comments](sharing.md) has the overview.
+Every member of a shared project has a role that says what they can do, and every task in it can be assigned to some of them. Both are set in the Share dialog and the task panel; [Sharing and comments](sharing.md) has the overview.
 
 ## Choose a role
 
@@ -45,7 +45,7 @@ When someone leaves or is removed, tasks assigned to them become unassigned.
 
 ## Assign tasks
 
-In a shared project, each task can be assigned to one member. Open the task and choose someone under **Assignee**, or select the task and press <kbd>Shift</kbd>+<kbd>A</kbd>, type a name and press <kbd>Enter</kbd>. The assignee's avatar shows on the row, and they get a notification.
+In a shared project, open a task and check people under **Assignee**, or select the task and press <kbd>Shift</kbd>+<kbd>A</kbd>, type a name and press <kbd>Enter</kbd>. Each gets a notification; the row reads "Ben +1". One tick completes it for all.
 
 **Assigned to me** in the sidebar (<kbd>g</kbd> <kbd>a</kbd>) lists every open task assigned to you, across projects.
 

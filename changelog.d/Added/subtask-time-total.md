@@ -1,0 +1,1 @@
+- **A task's time with its subtasks.** Time entries show **With subtasks** under the total when subtasks have tracked time: the task's own time plus theirs, at every depth.

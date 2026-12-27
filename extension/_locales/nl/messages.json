@@ -259,5 +259,13 @@
   "tokenAccess": {
     "message": "„Direct opslaan“ heeft toegang nodig tot het adres van je server; de browser heeft die niet verleend.",
     "description": "The browser did not grant access to the server address."
+  },
+  "sidebarTitle": {
+    "message": "OpenTodo",
+    "description": "Title of the extension's panel in Firefox's sidebar."
+  },
+  "sidebarNoServer": {
+    "message": "Stel het adres van je server in om je lijsten hier te zien.",
+    "description": "Firefox sidebar text before a server address is set."
   }
 }

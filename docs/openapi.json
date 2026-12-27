@@ -208,6 +208,7 @@
                   "not_in_workspace",
                   "not_opted_in",
                   "not_recurring",
+                  "not_webhook",
                   "note_ahead",
                   "note_required",
                   "nothing_to_do",
@@ -240,6 +241,7 @@
                   "relay-unreachable",
                   "reset_invalid",
                   "routine_changed",
+                  "routine_off",
                   "run_closed",
                   "scope_change",
                   "self_action",
@@ -294,7 +296,7 @@
         "type": "object"
       },
       "Field": {
-        "description": "field: a custom field definition of one project (OpenSpec change custom-fields, design D1). Like a section it lives in its project's sharing scope and project_id never changes after creation; type is fixed too (the REST API refuses a change). type is text|number|date|choice|link|checkbox, carried as a string so a later type is additive; options holds a choice field's options, one per line. Values live on the task as `fields.\u003cid\u003e`.",
+        "description": "field: a custom field definition of one project (OpenSpec change custom-fields, design D1). Like a section it lives in its project's sharing scope and project_id never changes after creation; type is fixed too (the REST API refuses a change). type is text|number|date|choice|choices|link|checkbox, carried as a string so a later type is additive; options holds a choice or multiple choice field's options, one per line. Values live on the task as `fields.\u003cid\u003e`; a multiple choice value is its chosen options, one per line.",
         "properties": {
           "created_at": {
             "type": "number"
@@ -1020,6 +1022,13 @@
             },
             "type": "array"
           },
+          "co_assignees": {
+            "description": "The other people assigned besides assignee_id (OpenSpec change multiple-assignees, design D1): plaintext member ids written as one whole list, checked against membership at receipt like the assignee. The task's people are the union; an older client that knows only assignee_id leaves it.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "completed_at": {
             "type": [
               "number",
@@ -1032,6 +1041,10 @@
               "string",
               "null"
             ]
+          },
+          "cover": {
+            "description": "The task's cover on a board with covers on (OpenSpec change board-covers, design D2): \"\" for its first image attachment, an attachment id, or \"none\". An id that names no image of the task reads as \"\". Not user text, so not content; additive.",
+            "type": "string"
           },
           "created_at": {
             "type": "number"
@@ -1095,6 +1108,21 @@
           "evening": {
             "type": "boolean"
           },
+          "event_at": {
+            "description": "A calendar event's start as wall time, YYYY-MM-DD or YYYY-MM-DDTHH:MM, or null.",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2})?$",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "event_link": {
+            "description": "The calendar event the task follows (OpenSpec change event-linked-tasks, design D1, D2): the event's opaque link id served with each cached event, and the event's start as wall time (\"YYYY-MM-DD\" or \"YYYY-MM-DDTHH:MM\") when the task's dates were last aligned with it. The server moves the task when the event moves (internal/eventlink). Not content; additive.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "flow_mode": {
             "description": "How the task's own subtasks flow (OpenSpec change subtask-flow, GitHub issue 1046): \"sequential\" offers its open subtasks one at a time in list order; empty, \"parallel\", missing or unknown read as parallel, as on a project. Sync checks the kind only, so a later value stays additive; a client that does not know it shows every subtask as available. Not user text, so not content.",
             "type": "string"
@@ -1124,6 +1152,10 @@
               "number",
               "null"
             ]
+          },
+          "habit_mode": {
+            "description": "Avoidance habits (habit-avoidance D1): habit_mode is \"\" (build, default) or \"avoid\"; slipped marks an occurrence record logged as a slip. Not content; additive.",
+            "type": "string"
           },
           "habit_period": {
             "type": "string"
@@ -1285,6 +1317,9 @@
           "skipped": {
             "type": "boolean"
           },
+          "slipped": {
+            "type": "boolean"
+          },
           "span": {
             "description": "Draw the task as a span from its start date to its do-on date (OpenSpec change multi-day-tasks, design D1). Only drawing changes: start keeps deferring and due stays the do-on date, and a flag without a valid range (a date start before due.date) draws as a plain task. Not content; additive.",
             "type": "boolean"
@@ -1316,6 +1351,14 @@
               "null"
             ]
           },
+          "time_blocks": {
+            "description": "The task's time blocks besides the one at its due time and estimate (OpenSpec change task-time-blocks, design D1): [{date, time, minutes}], one whole-list register. Clients keep the latest block as the due (D2); readers draw the due block and every entry. Not content; additive.",
+            "items": {
+              "$ref": "#/components/schemas/TimeBlock"
+            },
+            "maxItems": 20,
+            "type": "array"
+          },
           "tiny": {
             "description": "An occurrence record logged as the habit's tiny version (habits-home D5): set in the completion batch, never copied from the series; a full completion writes false. Not content; additive.",
             "type": "boolean"
@@ -1333,6 +1376,34 @@
         },
         "required": [
           "id"
+        ],
+        "type": "object"
+      },
+      "TimeBlock": {
+        "additionalProperties": false,
+        "description": "One time block of a task.",
+        "properties": {
+          "date": {
+            "description": "YYYY-MM-DD.",
+            "format": "date",
+            "type": "string"
+          },
+          "minutes": {
+            "description": "The length in minutes.",
+            "maximum": 1440,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "time": {
+            "description": "The start, HH:MM.",
+            "pattern": "^\\d{2}:\\d{2}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "time",
+          "minutes"
         ],
         "type": "object"
       },
@@ -7817,6 +7888,7 @@
                       },
                       "free": false,
                       "id": "00000000-0000-4000-8000-000000000001",
+                      "link": "example",
                       "location": "example",
                       "rev": "example",
                       "start": {
@@ -7929,6 +8001,9 @@
                           "id": {
                             "type": "string"
                           },
+                          "link": {
+                            "type": "string"
+                          },
                           "location": {
                             "type": "string"
                           },
@@ -7973,6 +8048,7 @@
                           "end",
                           "free",
                           "id",
+                          "link",
                           "location",
                           "start",
                           "subscriptionId",
@@ -10549,6 +10625,7 @@
                     },
                     "free": false,
                     "id": "00000000-0000-4000-8000-000000000001",
+                    "link": "example",
                     "location": "example",
                     "rev": "example",
                     "start": {
@@ -10637,6 +10714,9 @@
                         "id": {
                           "type": "string"
                         },
+                        "link": {
+                          "type": "string"
+                        },
                         "location": {
                           "type": "string"
                         },
@@ -10681,6 +10761,7 @@
                         "end",
                         "free",
                         "id",
+                        "link",
                         "location",
                         "start",
                         "subscriptionId",
@@ -10765,6 +10846,7 @@
                     },
                     "free": false,
                     "id": "00000000-0000-4000-8000-000000000001",
+                    "link": "example",
                     "location": "example",
                     "rev": "example",
                     "start": {
@@ -10853,6 +10935,9 @@
                         "id": {
                           "type": "string"
                         },
+                        "link": {
+                          "type": "string"
+                        },
                         "location": {
                           "type": "string"
                         },
@@ -10897,6 +10982,7 @@
                         "end",
                         "free",
                         "id",
+                        "link",
                         "location",
                         "start",
                         "subscriptionId",
@@ -17051,6 +17137,62 @@
         "x-opentodo-policy": "public"
       }
     },
+    "/api/v1/hooks/{secret}": {
+      "post": {
+        "description": "runs the routine now as the person who made the address, source `webhook` → `200 {run_id, outcome}`. The body is not read; `Idempotency-Key` (at most 64 characters) answers a repeated call with the first run. `404 not_found` for an unknown address, a deleted routine or one whose trigger is no longer `webhook`, `409 routine_off`, `409 paused`, `409 automations_off`, `429 rate_limited` past 60 calls an hour, or 10 wrong addresses a minute from one IP address\n\nNo authentication.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#routines"
+        },
+        "operationId": "postHooksBySecret",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "secret",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "outcome": "example",
+                  "run_id": "00000000-0000-4000-8000-000000000001"
+                },
+                "schema": {
+                  "properties": {
+                    "outcome": {
+                      "type": "string"
+                    },
+                    "run_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "outcome",
+                    "run_id"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [],
+        "summary": "Hook",
+        "tags": [
+          "Routines"
+        ],
+        "x-opentodo-policy": "public"
+      }
+    },
     "/api/v1/import": {
       "post": {
         "description": "multipart `file` + options → 202 `{job}`; the import runs in the background",
@@ -19327,7 +19469,7 @@
     },
     "/api/v1/issues/connections": {
       "get": {
-        "description": "`{connections: [...]}`: `id`, `provider` (`github`, `gitlab`, `gitea`, `jira`, `linear`, `trello`, `redmine`, `openproject`, `deck`, `azure`, `clickup`), `host`, `name`, `project_id` (null for the Inbox), `filter` (`{scope: \"assigned\"|\"repositories\", repositories, labels}`), `map_labels`, `enabled`, `interval_minutes`, `state` (`off`, `pending`, `ok`, `failed`, `stopped`), `next_poll_at`, `last_poll_at`, `last_success_at`, `last_error`, `last_error_at`, `stopped_reason`, `account_login`, `can_read_issues`, `last_run` (`{created, completed, reopened, renamed, unlinked, partial}`), `task_count`, `token_set`. Never the token.",
+        "description": "`{connections: [...]}`: `id`, `provider` (`github`, `gitlab`, `gitea`, `jira`, `linear`, `trello`, `redmine`, `openproject`, `deck`, `azure`, `clickup`), `host`, `name`, `project_id` (null for the Inbox), `filter` (`{scope: \"assigned\"|\"repositories\"|\"all\", repositories, labels}`; `all` takes every issue of the listed repositories, whoever it is assigned to, on `github`, `gitlab` and `gitea` only), `map_labels`, `enabled`, `interval_minutes`, `state` (`off`, `pending`, `ok`, `failed`, `stopped`), `next_poll_at`, `last_poll_at`, `last_success_at`, `last_error`, `last_error_at`, `stopped_reason`, `account_login`, `can_read_issues`, `last_run` (`{created, completed, reopened, renamed, unlinked, partial}`), `task_count`, `token_set`. Never the token.",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#issue-connections"
         },
@@ -30194,6 +30336,7 @@
                     }
                   ],
                   "body_version": "1794906000115:server:0a1b2c3d",
+                  "co_assignees": [],
                   "created_at": 1794906000114,
                   "created_by": "00000000-0000-4000-8000-000000000001",
                   "description": "- fence\n- beds",
@@ -40347,6 +40490,190 @@
         "x-opentodo-policy": "signed-in"
       }
     },
+    "/api/v1/rules/{id}/hook": {
+      "delete": {
+        "description": "→ `204`: removes the address; recorded as `routine_hook.removed`\n\nRefuses read and agent tokens. Needs a recently confirmed session or second factor.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#routines"
+        },
+        "operationId": "deleteRulesByIdHook",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Delete rule hook",
+        "tags": [
+          "Routines"
+        ],
+        "x-opentodo-policy": "signed-in.full-tokens.recent"
+      },
+      "get": {
+        "description": "`{hook: {created_at, last_used_at} | null}`: the address of a routine triggered by `webhook` ([its address](https://open-todo.app/docs/api/#a-routines-address))\n\nRefuses read and agent tokens.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#routines"
+        },
+        "operationId": "getRulesByIdHook",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "hook": {
+                    "created_at": 1794906000000,
+                    "last_used_at": 1794906000000
+                  }
+                },
+                "schema": {
+                  "properties": {
+                    "hook": {
+                      "properties": {
+                        "created_at": {
+                          "type": "number"
+                        },
+                        "last_used_at": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "created_at",
+                        "last_used_at"
+                      ],
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "hook"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Get rule hook",
+        "tags": [
+          "Routines"
+        ],
+        "x-opentodo-policy": "signed-in.full-tokens"
+      },
+      "post": {
+        "description": "→ `201 {hook, url}`: makes or replaces the routine's address, the only time `url` is shown; the old address stops at once. `400 not_webhook` when the trigger is not `webhook`; recorded as `routine_hook.created` or `routine_hook.rotated`\n\nRefuses read and agent tokens. Needs a recently confirmed session or second factor.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#routines"
+        },
+        "operationId": "postRulesByIdHook",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "hook": {
+                    "created_at": 1794906000000,
+                    "last_used_at": 1794906000000
+                  },
+                  "url": "https://todo.example.com/"
+                },
+                "schema": {
+                  "properties": {
+                    "hook": {
+                      "properties": {
+                        "created_at": {
+                          "type": "number"
+                        },
+                        "last_used_at": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "created_at",
+                        "last_used_at"
+                      ],
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "hook",
+                    "url"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Rule hook",
+        "tags": [
+          "Routines"
+        ],
+        "x-opentodo-policy": "signed-in.full-tokens.recent"
+      }
+    },
     "/api/v1/rules/{id}/run": {
       "post": {
         "description": "`{run_id, task_id?, note_id?, test?, call_ai?, device?}` → `{run, steps, writes, test, device_run?}`. `note_id` is the standalone note a routine triggered by a note, or run on a note (`trigger: {kind: \"manual\", on: \"note\"}`), runs on: `400 note_required` without it or with a `task_id` instead, `400 invalid_input` with both; the run then carries `note_id` instead of `task_id`. `run_id` is your UUID: the same value answers the first run again. `test: true` plans, logs a test run and writes nothing; its AI steps call the model only with `call_ai: true` (otherwise they answer nothing and carry their `estimate` of tokens). A disabled routine can be run; `409 paused` while the server paused it, `409 automations_off` when the owner turned automations off, `400 task_required` when its steps read the trigger's task and `task_id` is missing, `429 rate_limited` past 60 runs a minute (nothing is queued). On an encrypted account a routine with text or AI steps runs on a device ([below](https://open-todo.app/docs/api/#routines-on-your-devices)): `device` (session cookies only) runs it on the calling device, which gets `device_run` (the `routine.run` request) and commits it; without `device` it is sent to an opted-in device",
@@ -49072,6 +49399,7 @@
                     {
                       "appends": [],
                       "body_version": "1794906000034:server:0a1b2c3d",
+                      "co_assignees": [],
                       "created_at": 1794906000033,
                       "created_by": "00000000-0000-4000-8000-000000000001",
                       "description": "Two litres, dark green.",
@@ -49232,6 +49560,13 @@
                     },
                     "type": "array"
                   },
+                  "co_assignees": {
+                    "description": "A list of ids.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
                   "completed_at": {
                     "type": [
                       "number",
@@ -49243,6 +49578,9 @@
                       "string",
                       "null"
                     ]
+                  },
+                  "cover": {
+                    "type": "string"
                   },
                   "created_at": {
                     "type": "number"
@@ -49304,6 +49642,20 @@
                   "evening": {
                     "type": "boolean"
                   },
+                  "event_at": {
+                    "description": "A calendar event's start as wall time, YYYY-MM-DD or YYYY-MM-DDTHH:MM, or null.",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2})?$",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "event_link": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
                   "flow_mode": {
                     "type": "string"
                   },
@@ -49327,6 +49679,9 @@
                       "number",
                       "null"
                     ]
+                  },
+                  "habit_mode": {
+                    "type": "string"
                   },
                   "habit_period": {
                     "type": "string"
@@ -49475,6 +49830,9 @@
                   "skipped": {
                     "type": "boolean"
                   },
+                  "slipped": {
+                    "type": "boolean"
+                  },
                   "span": {
                     "type": "boolean"
                   },
@@ -49504,6 +49862,14 @@
                       "null"
                     ]
                   },
+                  "time_blocks": {
+                    "description": "A task's time blocks besides the one at its due time and estimate (docs/api.md \"Task fields\"); [] for none.",
+                    "items": {
+                      "$ref": "#/components/schemas/TimeBlock"
+                    },
+                    "maxItems": 20,
+                    "type": "array"
+                  },
                   "tiny": {
                     "type": "boolean"
                   },
@@ -49530,6 +49896,7 @@
                 "example": {
                   "appends": [],
                   "body_version": "1794906000034:server:0a1b2c3d",
+                  "co_assignees": [],
                   "created_at": 1794906000033,
                   "created_by": "00000000-0000-4000-8000-000000000001",
                   "description": "Two litres, dark green.",
@@ -49649,6 +50016,7 @@
                     {
                       "appends": [],
                       "body_version": "0",
+                      "co_assignees": [],
                       "created_at": 1794906000122,
                       "created_by": "00000000-0000-4000-8000-000000000001",
                       "due": {
@@ -49765,6 +50133,7 @@
                 "example": {
                   "appends": [],
                   "body_version": "1794906000034:server:0a1b2c3d",
+                  "co_assignees": [],
                   "created_at": 1794906000033,
                   "created_by": "00000000-0000-4000-8000-000000000001",
                   "description": "Two litres, dark green.",
@@ -49881,6 +50250,13 @@
                     },
                     "type": "array"
                   },
+                  "co_assignees": {
+                    "description": "A list of ids.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
                   "completed_at": {
                     "type": [
                       "number",
@@ -49892,6 +50268,9 @@
                       "string",
                       "null"
                     ]
+                  },
+                  "cover": {
+                    "type": "string"
                   },
                   "created_at": {
                     "type": "number"
@@ -49953,6 +50332,20 @@
                   "evening": {
                     "type": "boolean"
                   },
+                  "event_at": {
+                    "description": "A calendar event's start as wall time, YYYY-MM-DD or YYYY-MM-DDTHH:MM, or null.",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2})?$",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "event_link": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
                   "flow_mode": {
                     "type": "string"
                   },
@@ -49976,6 +50369,9 @@
                       "number",
                       "null"
                     ]
+                  },
+                  "habit_mode": {
+                    "type": "string"
                   },
                   "habit_period": {
                     "type": "string"
@@ -50124,6 +50520,9 @@
                   "skipped": {
                     "type": "boolean"
                   },
+                  "slipped": {
+                    "type": "boolean"
+                  },
                   "span": {
                     "type": "boolean"
                   },
@@ -50153,6 +50552,14 @@
                       "null"
                     ]
                   },
+                  "time_blocks": {
+                    "description": "A task's time blocks besides the one at its due time and estimate (docs/api.md \"Task fields\"); [] for none.",
+                    "items": {
+                      "$ref": "#/components/schemas/TimeBlock"
+                    },
+                    "maxItems": 20,
+                    "type": "array"
+                  },
                   "tiny": {
                     "type": "boolean"
                   },
@@ -50179,6 +50586,7 @@
                 "example": {
                   "appends": [],
                   "body_version": "1794906000034:server:0a1b2c3d",
+                  "co_assignees": [],
                   "created_at": 1794906000033,
                   "created_by": "00000000-0000-4000-8000-000000000001",
                   "description": "Two litres, dark green.",
@@ -51139,6 +51547,7 @@
                 "example": {
                   "appends": [],
                   "body_version": "0",
+                  "co_assignees": [],
                   "completed_at": null,
                   "created_at": 1794906000140,
                   "created_by": "00000000-0000-4000-8000-000000000001",
@@ -51211,6 +51620,7 @@
                 "example": {
                   "appends": [],
                   "body_version": "0",
+                  "co_assignees": [],
                   "completed_at": 1794906000150,
                   "completed_by": "00000000-0000-4000-8000-000000000001",
                   "created_at": 1794906000150,
@@ -51284,6 +51694,7 @@
                 "example": {
                   "appends": [],
                   "body_version": "0",
+                  "co_assignees": [],
                   "completed_at": 1794906000145,
                   "completed_by": "00000000-0000-4000-8000-000000000001",
                   "created_at": 1794906000145,
@@ -52004,6 +52415,7 @@
                 "example": {
                   "appends": [],
                   "body_version": "0",
+                  "co_assignees": [],
                   "completed_at": null,
                   "created_at": 1794906000159,
                   "created_by": "00000000-0000-4000-8000-000000000001",
@@ -54899,6 +55311,7 @@
                     {
                       "appends": [],
                       "body_version": "1794906000034:server:0a1b2c3d",
+                      "co_assignees": [],
                       "created_at": 1794906000033,
                       "created_by": "00000000-0000-4000-8000-000000000001",
                       "description": "Two litres, dark green.",

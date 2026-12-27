@@ -43,6 +43,7 @@ export const sv: Vocabulary = {
     'this-quarter': ['detta kvartal', 'det här kvartalet', 'någon gång detta kvartal'], 'next-quarter': ['nästa kvartal', 'kommande kvartal', 'någon gång nästa kvartal'],
   },
   eveningWords: ['ikväll', 'i kväll'],
+  nowWords: ['nu'],
   morningWords: ['i förmiddag'],
   afternoonWords: ['i eftermiddag'],
   partWords: { morning: ['morgon', 'förmiddag', 'bitti'], afternoon: ['eftermiddag'], evening: ['kväll'] },

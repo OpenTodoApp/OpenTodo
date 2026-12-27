@@ -5,7 +5,7 @@ import { habitDays, isGraduated, shownState, type DayState, type HabitOptions } 
 import type { Task } from './types'
 
 /** A day's state that counts as due: what the person was expected to do that day. A skip is a rest, not due. */
-const DUE: ReadonlySet<DayState> = new Set(['pending', 'done', 'tiny', 'partial', 'missed'])
+const DUE: ReadonlySet<DayState> = new Set(['pending', 'done', 'tiny', 'partial', 'missed', 'slipped'])
 
 export interface DayProgress { kept: number; due: number }
 
@@ -52,7 +52,7 @@ export function recentKept(series: Task, rows: readonly Task[], today: string, n
   let kept = 0
   let of = 0
   for (const c of habitDays(series, rows, addDays(today, 1 - n), today, today, opts)) {
-    if (KEPT.has(c.state)) { kept++; of++ } else if (c.state === 'missed') of++
+    if (KEPT.has(c.state)) { kept++; of++ } else if (c.state === 'missed' || c.state === 'slipped') of++
   }
   return { kept, of }
 }
@@ -65,7 +65,7 @@ export function weekdayRates(series: Task, rows: readonly Task[], today: string,
   const out = Array.from({ length: 7 }, () => ({ kept: 0, of: 0 }))
   for (const c of habitDays(series, rows, addDays(today, 1 - weeks * 7), today, today, opts)) {
     const wd = new Date(`${c.date}T00:00:00Z`).getUTCDay()
-    if (KEPT.has(c.state)) { out[wd].kept++; out[wd].of++ } else if (c.state === 'missed') out[wd].of++
+    if (KEPT.has(c.state)) { out[wd].kept++; out[wd].of++ } else if (c.state === 'missed' || c.state === 'slipped') out[wd].of++
   }
   return out
 }

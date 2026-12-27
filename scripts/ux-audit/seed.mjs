@@ -128,7 +128,8 @@ export async function seed({ base, pw, lang = '', now = Date.now() }) {
   await A('POST', `/api/v1/tasks/${passportTask.id}/attachments`, { url: LONG_URL, name: 'Appointment booking' })
   await upload(bctx)(quotes.id, 'price-list.pdf', 'application/pdf', '%PDF-1.4 prices', { comment_id: bobComment.id })
   const paint = (await B('GET', '/api/v1/tasks')).tasks.find((t) => t.title === 'Pick paint colours')
-  await B('PATCH', `/api/v1/tasks/${paint.id}`, { assignee_id: me.id })
+  // Ada and Bob both pick the paint (multiple-assignees): the row reads "You +1".
+  await B('PATCH', `/api/v1/tasks/${paint.id}`, { assignee_id: me.id, co_assignees: [bob.id] })
 
   const v1 = await A('POST', '/api/v1/views', { name: 'Deep work and everything else that matters', query: '@deep-work | p1', pinned: true, color: '#8b5cf6', position: 1 })
   const v2 = await A('POST', '/api/v1/views', { name: 'Due today', query: 'due <= today', pinned: false, position: 2 })

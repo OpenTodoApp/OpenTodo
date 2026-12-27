@@ -38,7 +38,7 @@ var (
 	titleProp    = map[string]any{"type": "string", "minLength": 1, "maxLength": 500, "description": "Task title."}
 	descProp     = map[string]any{"type": "string", "maxLength": 20000, "description": "Task description (Markdown)."}
 	fieldsProp   = map[string]any{"type": "array", "maxItems": opsync.MaxFieldsPerProject,
-		"description": "Custom field values to set (see list_projects for the fields of the task's project, their ids and types). Each value is text read by the field's type: a number for number fields, true or false for checkbox, YYYY-MM-DD for date, one of the options for choice, an http(s) URL for link; null clears the value. An object keyed by field id with typed values is accepted too.",
+		"description": "Custom field values to set (see list_projects for the fields of the task's project, their ids and types). Each value is text read by the field's type: a number for number fields, true or false for checkbox, YYYY-MM-DD for date, one of the options for choice, one or more of the options one per line for choices (multiple choice), an http(s) URL for link; null clears the value. An object keyed by field id with typed values is accepted too.",
 		"items": map[string]any{"type": "object", "additionalProperties": false, "required": []string{"id", "value"},
 			"properties": map[string]any{
 				"id":    map[string]any{"type": "string", "description": "Field id."},
@@ -70,6 +70,7 @@ func init() {
 			"workspace_id":     map[string]any{"type": []string{"string", "null"}, "description": "For a task without a project: its workspace (see list_workspaces); default the default workspace."},
 			"new":              newItemProp,
 			"assignee":         assigneeProp,
+			"co_assignees":     coAssigneesProp,
 		})))
 		return writeDef("create_tasks", "Create tasks",
 			fmt.Sprintf("Create up to %d tasks in one call. Returns their ids in order in results[].id, also collected in the top-level ids array; in a reusable list an item already there is reopened (status reopened) or left as it is (already_on_list) instead. Plan with the fields: due is the day to do it, deadline the day it must be done by, start the day it shows up (or someday to park it), evening This Evening, span to draw it from start to due across days, day_part the part of the day, energy deep, medium or low, sector a period it is planned for without a date (2026-W45, 2026-11, 2026-Q4), blocked_by what it waits for, location where, assignee who does it."+linkHowTo, PerCall),
@@ -95,7 +96,8 @@ func init() {
 		habitProps(props)
 		props["rotation"] = rotationProp
 		props["assignee"] = assigneeProp
-		desc := fmt.Sprintf("Change the title, description, priority, labels, estimate, recurrence, deadline, start (a date or someday), evening, span, day part, energy, how its subtasks flow, time sector, blockers, location, the assignee, the people who take turns or custom field values of up to %d tasks", PerCall)
+		props["co_assignees"] = coAssigneesProp
+		desc := fmt.Sprintf("Change the title, description, priority, labels, estimate, recurrence, deadline, start (a date or someday), evening, span, day part, energy, how its subtasks flow, time sector, blockers, location, the assignee, the other people assigned, the people who take turns or custom field values of up to %d tasks", PerCall)
 		if !c.Encrypted {
 			props["origin_url"] = originURLClearProp
 			desc = fmt.Sprintf("Change the title, description, priority, labels, estimate, recurrence, deadline, start (a date or someday), evening, span, day part, energy, how its subtasks flow, time sector, blockers, location, the assignee, the people who take turns, origin or custom field values of up to %d tasks", PerCall)

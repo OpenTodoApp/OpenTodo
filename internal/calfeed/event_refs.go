@@ -97,7 +97,13 @@ func (s *Store) ReplaceManagedEvent(ctx context.Context, subID, uid, instance st
 	if _, err := tx.ExecContext(ctx, `UPDATE calendar_subscriptions SET etag = '', updated_at = ? WHERE id = ?`, s.now().UnixMilli(), subID); err != nil {
 		return err
 	}
-	return tx.Commit()
+	if err := tx.Commit(); err != nil {
+		return err
+	}
+	if occ != nil {
+		s.changed(ctx, subID)
+	}
+	return nil
 }
 
 // LockManagedEvent marks one cached event as not changeable, for reason,

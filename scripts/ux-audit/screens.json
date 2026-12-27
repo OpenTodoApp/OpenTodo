@@ -952,6 +952,18 @@
   "ready": "h1, h2, [role=\"alert\"], main"
  },
  {
+  "id": "nearby",
+  "route": "nearby",
+  "kind": "screen",
+  "seed": "layout-check",
+  "frequency": "rare",
+  "core": false,
+  "layoutCheck": null,
+  "layoutCheckReason": "a new screen (nearby-tasks); it needs the browser's position, which the tour does not grant, so it shows its first-use state",
+  "path": "/nearby",
+  "ready": "main h1"
+ },
+ {
   "id": "rules",
   "route": "rules",
   "kind": "screen",

@@ -52,6 +52,8 @@ export const ERROR_MESSAGES: Record<string, string> = {
   demo_restricted: msg('This is disabled on the demo instance.'),
   paused: msg('The server paused this routine because it ran too often. Turn it on again first.'),
   task_required: msg('This routine works on a task: open one, then run it.'),
+  not_webhook: msg('Only a routine started by its address can have one.'),
+  routine_off: msg('This routine is off. Turn it on first.'),
   note_ahead: msg('This note has newer text than this copy. Edit it in the app, or append to it.'),
   note_required: msg('This routine works on a note: open one, then run it.'),
   demo_token: msg('This demo link is not valid.'),

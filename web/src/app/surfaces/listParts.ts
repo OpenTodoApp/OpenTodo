@@ -2,6 +2,7 @@
 // D1): a row as the phone row draws it, the hold menu's actions with their `task` intents ready,
 // a group as a section with its fold, and the words no part carries. The `today` and `list`
 // views both build from these, so a row reads the same in every native list.
+import { plannedMinutes } from '../../lib/timeBlocks'
 import type { ShellListSection, ShellListWords, ShellRowAction, ShellRowFact, ShellRowView, ShellTaskIntent } from '../../generated/bridge'
 import { dateOfPick } from '../../lib/bulk'
 import type { ResolvedDateTime } from '../../lib/dates'
@@ -72,8 +73,8 @@ export function detailFacts(task: Task, input: RowInput, assignee: string | null
   const start = task.start ?? null
   const startText = done || !start || hides('start') || !input.dateTime ? null : startWords(start, task.start_time ?? null, spanOf(task), input.dateTime)
   if (startText) out.push({ kind: 'start', text: startText })
-  if (task.estimate_minutes && !hides('estimate')) {
-    const minutes = formatMinutes(task.estimate_minutes)
+  if (plannedMinutes(task) && !hides('estimate')) {
+    const minutes = formatMinutes(plannedMinutes(task)!)
     out.push({ kind: 'estimate', text: minutes, label: t('Estimate {minutes}', { minutes }) })
   }
   const energy = hides('energy') ? null : energyOf(task)

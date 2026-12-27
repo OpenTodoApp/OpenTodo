@@ -1,0 +1,1 @@
+- Avoidance habits no longer appear in the Today, Upcoming, Calendar, Project, or Inbox widgets (`habit-avoidance-widgets`).

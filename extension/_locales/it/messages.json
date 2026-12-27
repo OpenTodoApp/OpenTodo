@@ -259,5 +259,13 @@
   "tokenAccess": {
     "message": "Il salvataggio diretto ha bisogno di accedere all’indirizzo del tuo server; il browser non l’ha concesso.",
     "description": "The browser did not grant access to the server address."
+  },
+  "sidebarTitle": {
+    "message": "OpenTodo",
+    "description": "Title of the extension's panel in Firefox's sidebar."
+  },
+  "sidebarNoServer": {
+    "message": "Imposta l’indirizzo del tuo server per vedere qui le tue liste.",
+    "description": "Firefox sidebar text before a server address is set."
   }
 }

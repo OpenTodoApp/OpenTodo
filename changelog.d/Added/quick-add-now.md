@@ -1,0 +1,1 @@
+- **`now` in quick add.** End a line with `now` (`Call Anna now`) and the task is due today at this minute, from any list, the Inbox included. Elsewhere in the line the word stays in the title. Works in every bundled language (`adesso`, `jetzt`, `maintenant`…), in the app and through the API, MCP and `ot`.

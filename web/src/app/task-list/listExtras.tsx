@@ -27,6 +27,8 @@ export interface ListExtras {
   boardGroups?: ActionGroup[]
   /** The project board's notes preview is on for this user (board-polish D4). */
   cardNotes: boolean
+  /** The project board's picture covers are on for this user (board-covers D1). */
+  cardCovers: boolean
 }
 
 /**
@@ -36,7 +38,9 @@ export function useListExtras(board: boolean, projectId: string | null = null, c
   // One device choice for every board; Project leaves cards as they were.
   const color = useColorBy(BOARD_COLOR_BY_KEY)
   // The user's own choice for this project's board, also on a shared project and as a viewer.
-  const cardNotes = useProjectPrefsRow(board ? projectId : null)?.card_notes === true
+  const prefs = useProjectPrefsRow(board ? projectId : null)
+  const cardNotes = prefs?.card_notes === true
+  const cardCovers = prefs?.card_covers === true
   // Columns by section, by request status on a desk (desk-forms D2) or by assignee on a shared project (board-by-assignee), on this device.
   const columnsItem: ActionItem[] = board && projectId && columns.choices.length > 1 ? [{ kind: 'submenu', id: 'columns-by', label: t('Columns'), icon: 'kanban',
     items: columns.choices.map((by) => ({ kind: 'check' as const, id: `columns-by-${by}`, label: COLUMNS_LABEL[by](), checked: columns.by === by,
@@ -44,11 +48,14 @@ export function useListExtras(board: boolean, projectId: string | null = null, c
   const boardGroups: ActionGroup[] | undefined = board ? [{ items: [...columnsItem, { kind: 'submenu', id: 'color-by', label: t('Colour by'), icon: 'palette',
     items: (['project', 'label', 'priority'] as const).map((mode) => ({ kind: 'check' as const, id: `color-by-${mode}`, label: COLOR_BY_LABEL[mode], checked: color.mode === mode, onSelect: () => color.setMode(mode) })) },
   ...(projectId ? [{ kind: 'check' as const, id: 'card-notes', label: t('Show notes on cards'), icon: 'text-quote' as const, checked: cardNotes,
-    onSelect: () => act(mutate('project_prefs', projectId, { card_notes: !cardNotes })) }] : [])] }] : undefined
+    onSelect: () => act(mutate('project_prefs', projectId, { card_notes: !cardNotes })) },
+  { kind: 'check' as const, id: 'card-covers', label: t('Show covers on cards'), icon: 'image' as const, checked: cardCovers,
+    onSelect: () => act(mutate('project_prefs', projectId, { card_covers: !cardCovers })) }] : [])] }] : undefined
   return {
     edgeOf: board && color.mode !== 'project' ? color.hueOf : undefined,
     boardGroups,
     cardNotes: board && cardNotes,
+    cardCovers: board && cardCovers,
   }
 }
 

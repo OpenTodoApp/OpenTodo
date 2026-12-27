@@ -432,9 +432,12 @@ func (lf liveForm) publicKind(fd opsync.FormField) (string, []string) {
 	}
 	d := lf.defs[strings.TrimPrefix(fd.Target, opsync.FieldTargetPrefix)]
 	typ := rawStr(d, "type")
-	if typ != "choice" {
+	if !opsync.HasOptions(typ) {
 		return typ, nil
 	}
+	// A multiple choice field is offered as a choice: the visitor picks one of
+	// its options, a valid value of it (multiple-choice-fields).
+	typ = "choice"
 	var opts []string
 	for o := range strings.SplitSeq(rawStr(d, "options"), "\n") {
 		if o = strings.TrimSpace(o); o != "" {

@@ -262,6 +262,8 @@ func patternAt(tokens []token, k int, v *Vocab, ctx *dateCtx) *recPattern {
 	skip := 0
 	if count > 0 {
 		skip = 1
+	} else if n, c, ok := lookupAt(tokens, k, v.CountWords); ok && c > 0 {
+		skip, count = n, c
 	}
 	if un, unit := recUnitAt(tokens, k+skip, v); un > 0 {
 		if count == 0 && unit == "day" && v.CardinalMonthDays {
@@ -281,7 +283,7 @@ func patternAt(tokens []token, k int, v *Vocab, ctx *dateCtx) *recPattern {
 		}
 		return &recPattern{n, text, false}
 	}
-	if count > 0 && anyUnitAt(tokens, k+1, v) {
+	if count > 0 && anyUnitAt(tokens, k+skip, v) {
 		return nil
 	}
 	// ordinal weekday: "2nd monday", "2e lundis", "segunda segunda-feira" (quick-add-nth-weekday D3)

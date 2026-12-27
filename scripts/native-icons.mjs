@@ -11,7 +11,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 /** The icons a `sidebar` view names (sidebarDestinations.tsx, sidebarView.ts, builtinViews.ts), and the workspaces group's. */
 export const NAMES = [
   'calendar-range', 'coffee', 'rows-3', 'clock', 'hash', 'tag', 'filter', 'folder', 'settings',
-  'circle-check-big', 'clipboard-check', 'chart-column', 'newspaper', 'map-pin', 'zap', 'trash-2',
+  'circle-check-big', 'clipboard-check', 'chart-column', 'newspaper', 'map-pin', 'locate-fixed', 'zap', 'trash-2',
   'message-circle', 'sliders-horizontal', 'hourglass', 'archive', 'user-check', 'notebook-pen', 'leaf',
   'layers', 'circle',
 ]

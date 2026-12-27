@@ -33,6 +33,7 @@ export function triggerText(tr: RuleTrigger | null | undefined, names: RuleNames
     case 'due.reached': return t('when a task is due')
     case 'overdue': return t('when a task’s date passes')
     case 'manual': return tr.on === 'note' ? t('only when I run it on a note') : t('only when I run it')
+    case 'webhook': return t('when an app calls its address')
     case 'note.created': return t('when a note is created')
     case 'note.edited': return t('when a note is edited')
     case 'note.label.added': return t('when a note gets the label {label}', { label: nameOf(names.labels, tr.label_id) })
