@@ -63,14 +63,14 @@ export function MenuItem({ label, onSelect, icon, shortcut, description, danger,
         disabled:cursor-not-allowed disabled:text-faint disabled:hover:bg-transparent
         ${danger ? 'press-danger-soft text-danger hover:bg-danger-soft focus-visible:bg-danger-soft dark:hover:bg-danger-soft dark:focus-visible:bg-danger-soft' : 'press-selected text-default'}`}
     >
-      <span className="mt-0.5 flex w-4 shrink-0 justify-center">
+      <span className="flex h-[1lh] w-4 shrink-0 items-center justify-center">
         {checked ? <Icon name="check" /> : icon ? <Icon name={icon} /> : null}
       </span>
       <span className="min-w-0 flex-1">
         <span className="block">{label}</span>
         {description && <span id={`${id}-d`} aria-hidden className="block text-meta text-muted">{description}</span>}
       </span>
-      {marker && <span aria-hidden className="mt-1 flex shrink-0 items-center" data-menu-marker>{marker}</span>}
+      {marker && <span aria-hidden className="flex h-[1lh] shrink-0 items-center" data-menu-marker>{marker}</span>}
       {shortcut && <Kbd id={`${id}-k`} aria-hidden className="-my-px shrink-0" k={shortcut} only />}
     </button>
   )
