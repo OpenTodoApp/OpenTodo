@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import vectors from '../../../internal/sync/testdata/apps.vectors.json'
+import vectors from './apps.vectors.json'
 import { addApp, type AppEntry, appProblem, cleanAppUrl, parseApps, removeApp, shownApps, yourApps } from './apps'
 
 describe('app vectors (shared with internal/sync)', () => {

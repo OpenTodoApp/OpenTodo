@@ -11,7 +11,7 @@ import (
 )
 
 func TestAppsVectors(t *testing.T) {
-	raw, err := os.ReadFile("testdata/apps.vectors.json")
+	raw, err := os.ReadFile("../../web/src/lib/apps.vectors.json")
 	if err != nil {
 		t.Fatal(err)
 	}

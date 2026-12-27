@@ -8,7 +8,7 @@
 ## 2. Server
 
 - [x] 2.1 `user_prefs.apps` in the schema (One list of a person's apps); verify `UPDATE_OP_SCHEMA=1 go test ./internal/sync -run TestGeneratedOpSchema`, then `go test ./internal/sync`
-- [x] 2.2 Parsing, limits, match, add, remove and drop in `internal/sync/apps.go` with `testdata/apps.vectors.json`, listed in `docs/contracts.md`; verify `go test ./internal/sync -run TestApps` and `make repo-check`
+- [x] 2.2 Parsing, limits, match, add, remove and drop in `internal/sync/apps.go` with `web/src/lib/apps.vectors.json`, listed in `docs/contracts.md`; verify `go test ./internal/sync -run TestApps` and `make repo-check`
 - [x] 2.3 The three routes with their policies, the limited token's narrow write and the demo refusal (Apps read the list and add themselves); verify `go test ./internal/httpapi -run 'TestApps|TestWorkspaceReachRoutes'` with a case for each error of the table, and the route matrix
 - [x] 2.4 Revoking a token drops its entry (Disconnected); verify `go test ./internal/httpapi -run TestAppsRevoke`
 - [x] 2.5 `docs/api.md` and `docs/sync.md`; verify `make docs-check` and `go test ./...`

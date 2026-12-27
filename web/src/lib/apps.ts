@@ -1,6 +1,6 @@
 // A person's apps of the OpenTodo family (OpenSpec change your-apps, design D2):
 // user_prefs.apps holds "" or a JSON array of entries. internal/sync/apps.go reads
-// and edits it the same way; both are pinned by internal/sync/testdata/apps.vectors.json.
+// and edits it the same way; both are pinned by web/src/lib/apps.vectors.json.
 
 /** How many entries the list holds, the removed ones included. */
 export const MAX_APPS = 12

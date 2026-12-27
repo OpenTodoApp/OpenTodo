@@ -12,7 +12,7 @@ import (
 
 // A person's apps of the OpenTodo family (OpenSpec change your-apps, design
 // D2): user_prefs.apps holds "" or a JSON array of App. web/src/lib/apps.ts
-// reads and edits it the same way; both are pinned by testdata/apps.vectors.json.
+// reads and edits it the same way; both are pinned by web/src/lib/apps.vectors.json.
 
 // MaxApps is how many entries the list holds, the removed ones included.
 const MaxApps = 12
