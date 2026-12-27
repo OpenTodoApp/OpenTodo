@@ -101,22 +101,29 @@ EOF
   udid=$(udid_of "$name")
   if [ -z "$udid" ]; then echo "== $label: no simulator named $name on this runner, skipped" | tee -a "$summary"; continue; fi
   echo "  $label: $name ($udid), $appearance, $size"
-  xcrun simctl shutdown "$udid" 2> /dev/null || true
-  xcrun simctl erase "$udid"
-  xcrun simctl boot "$udid"
-  xcrun simctl bootstatus "$udid" -b > /dev/null
-  xcrun simctl ui "$udid" appearance "$appearance"
-  xcrun simctl ui "$udid" content_size "$size"
-  xcrun simctl status_bar "$udid" override --time 9:41 --batteryState charged --batteryLevel 100 || true
-  start_server
-  seed
-  bundle=$work/$label.xcresult
-  (cd mobile/ios && TEST_RUNNER_OPENTODO_WALKTHROUGH_URL=$base TEST_RUNNER_OPENTODO_WALKTHROUGH_EMAIL=$email \
-    TEST_RUNNER_OPENTODO_WALKTHROUGH_PASSWORD=$password \
-    xcodebuild -project OpenTodo.xcodeproj -scheme OpenTodo -configuration Debug -derivedDataPath build \
-    -destination "id=$udid" -only-testing:OpenTodoUITests/WalkthroughTests -resultBundlePath "$bundle" \
-    test-without-building) > "$out/logs/$label.log" 2>&1 || echo "  $label: xcodebuild exited non-zero (see logs/$label.log)"
-  export_shots "$label" "$bundle"
+  # Signing in on a fresh simulator sometimes times out (iOS 27): a run that stops at sign-in goes once more.
+  for attempt in 1 2; do
+    xcrun simctl shutdown "$udid" 2> /dev/null || true
+    xcrun simctl erase "$udid"
+    xcrun simctl boot "$udid"
+    xcrun simctl bootstatus "$udid" -b > /dev/null
+    xcrun simctl ui "$udid" appearance "$appearance"
+    xcrun simctl ui "$udid" content_size "$size"
+    xcrun simctl status_bar "$udid" override --time 9:41 --batteryState charged --batteryLevel 100 || true
+    start_server
+    seed
+    bundle=$work/$label-$attempt.xcresult
+    (cd mobile/ios && TEST_RUNNER_OPENTODO_WALKTHROUGH_URL=$base TEST_RUNNER_OPENTODO_WALKTHROUGH_EMAIL=$email \
+      TEST_RUNNER_OPENTODO_WALKTHROUGH_PASSWORD=$password \
+      xcodebuild -project OpenTodo.xcodeproj -scheme OpenTodo -configuration Debug -derivedDataPath build \
+      -destination "id=$udid" -only-testing:OpenTodoUITests/WalkthroughTests -resultBundlePath "$bundle" \
+      test-without-building) > "$out/logs/$label.log" 2>&1 || echo "  $label: xcodebuild exited non-zero (see logs/$label.log)"
+    export_shots "$label" "$bundle"
+    [ "$(ls "$out/screenshots" | grep -c "^$label-" || true)" -gt 4 ] && break
+    [ "$attempt" = 1 ] || break
+    echo "  $label: stopped at sign-in, once more"; echo "$label: stopped at sign-in, ran again" >> "$summary"
+    rm -f "$out/screenshots/$label-"*
+  done
   { echo "== $label ($name, $appearance, text $size): $(ls "$out/screenshots" | grep -c "^$label-" || true) screenshots"
     grep -h -o 'walkthrough \(note\|audit\): .*' "$out/logs/$label.log" | sort -u || echo "no audit issues or notes"
     grep -h -E 'error: |Test Case .* (passed|failed|skipped)' "$out/logs/$label.log" | head -20 || true
