@@ -121,3 +121,12 @@ In a reusable list's quick add (the list's line, a section's add row, and the ph
 #### Scenario: The phone's add sheet
 - **WHEN** the person opens the add sheet with the floating add button in Groceries, types "mil", presses ↓ and Enter
 - **THEN** the sheet listed "Oat milk" then "Milk", "Oat milk" is reopened, the field is empty and the sheet stays open; in the Inbox the sheet suggests nothing
+
+### Requirement: A reusable list's add in the native frames
+
+On a reusable list the web app SHALL tell a native frame that its add button is not a plain task add, so the + opens the web app's sheet, which suggests the list's ticked items.
+
+#### Scenario: Adding milk again on Android
+
+- **WHEN** native screens are on and someone taps + on a reusable list with "Milk" ticked and types "mil"
+- **THEN** the sheet suggests "Milk"

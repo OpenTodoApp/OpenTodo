@@ -98,6 +98,11 @@ final class AppModel: ObservableObject {
         case "voice-note":
             // The icon's Voice note (notes-on-the-go): the notes page with the recording sheet up.
             pendingPath = "/notes?record=1"
+        case "day" where WidgetPublication.isDay(id):
+            // The Calendar widget's day (calendar-widget-titles), as on Android.
+            pendingPath = Self.path("/day/" + id, task: query)
+        case "upcoming":
+            pendingPath = Self.path("/upcoming", task: query)
         case "inbox":
             // The Inbox widget opens the Inbox (inbox-widget D1).
             pendingPath = Self.path("/inbox", task: query)

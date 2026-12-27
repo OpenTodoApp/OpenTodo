@@ -11,7 +11,7 @@
 import { type KeyboardEvent, useEffect, useId, useMemo, useState } from 'react'
 import { t } from '../../lib/i18n'
 import { touchOnly } from '../../lib/keyboardLikely'
-import { TICKED_LIMIT, tickedMatches, type TickedItem } from '../../lib/tickedItems'
+import { tickedMatches, type TickedItem } from '../../lib/tickedItems'
 import { Icon } from '../../ui'
 import { composing } from '../../lib/composeKey'
 
@@ -32,7 +32,7 @@ export function useTickedSuggest<I extends TickedItem>({ items, query, enabled, 
   const matches = useMemo(() => {
     if (!enabled) return []
     const typed = tickedMatches(items, query)
-    return typed.length || !browsing || !short ? typed : items.slice(0, TICKED_LIMIT)
+    return typed.length || !browsing || !short ? typed : items
   }, [enabled, items, query, browsing, short])
   const shown = matches.length > 0 && closedFor !== query
   // A new text starts with nothing chosen; an emptied field forgets an Esc.

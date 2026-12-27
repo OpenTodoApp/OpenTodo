@@ -426,7 +426,7 @@ Each release SHALL ship `opentodo-agent-skill.zip` containing `SKILL.md`, and `o
 - **THEN** `week.csv` holds the server's CSV for that range in the local time zone and `--json` reports the file and row count
 
 ### Requirement: Planning fields in list output
-`ot list` and its siblings SHALL accept `--someday` (open tasks parked in Someday), `--anytime` (open tasks neither scheduled nor parked) and `--blocked` (open tasks waiting for an open task), evaluated on the client from the task fields with the same rules as the app's views, combinable with `--project` and `--limit`. The human table SHALL add a `BY` column with the deadline when any listed task has one, mark a deadline that has passed like an overdue date, and append `(someday)`, `starts <date>`, `evening` and `waiting` to the `DUE` cell when they apply; `--json` output SHALL carry `deadline`, `start`, `evening`, `blocked_by` and `location` on every task, and the `task` schema of `ot schema` SHALL describe them within output version 1.
+`ot list` and its siblings SHALL accept `--someday` (open tasks parked in Someday), `--anytime` (open tasks neither scheduled nor parked, and not held back by a task above them as `subtasks` "Subtasks follow their parent in Anytime" says) and `--blocked` (open tasks waiting for an open task), evaluated on the client from the task fields with the same rules as the app's views, combinable with `--project` and `--limit`. The human table SHALL add a `BY` column with the deadline when any listed task has one, mark a deadline that has passed like an overdue date, and append `(someday)`, `starts <date>`, `evening` and `waiting` to the `DUE` cell when they apply; `--json` output SHALL carry `deadline`, `start`, `evening`, `blocked_by` and `location` on every task, and the `task` schema of `ot schema` SHALL describe them within output version 1.
 
 #### Scenario: Someday list
 - **WHEN** the user runs `ot list --someday`
@@ -443,6 +443,10 @@ Each release SHALL ship `opentodo-agent-skill.zip` containing `SKILL.md`, and `o
 #### Scenario: Skill file names the flags
 - **WHEN** an agent runs `ot skill`
 - **THEN** the text tells it to use `--start`, `--deadline`, `--evening` and `--blocked-by` for planning instead of forcing a due date on every task, and names `--location`
+
+#### Scenario: Anytime follows the parent
+- **WHEN** the user runs `ot list --anytime` and the undated subtask "Buy strings" belongs to "Learn the cello", parked in Someday
+- **THEN** neither task is printed
 
 ### Requirement: Shell completion
 `ot completion bash|zsh|fish` SHALL print a completion script for that shell. The script SHALL obtain candidates from the binary itself, so commands, subcommands, aliases, flags and enum values come from the same command table as `ot help` and `ot schema`. Values SHALL be completed where they are known: profile names from the configuration file; project, label and workspace names and open task ids (with their titles as descriptions) from the active profile's server within 2 seconds; `#project` and `@label` words in an `ot add` title. Completion SHALL never write to stderr or into the prompt: without a profile, a token or a reachable server it offers no values and still completes commands and flags. Names containing spaces or shell metacharacters SHALL be inserted correctly quoted. Encrypted values SHALL never be offered, and completion SHALL not store names on disk. Like every command it is an online client: values reflect only what devices have synced to the server.

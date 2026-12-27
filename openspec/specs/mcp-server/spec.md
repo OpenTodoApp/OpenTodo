@@ -723,7 +723,7 @@ Task results of the read tools, the write tools, the agent REST responses and th
 - **THEN** the result carries `location: null`, `encrypted: true` and the deadline in plain text
 
 ### Requirement: Open Loops views and the blocked filter
-`list_tasks` SHALL accept the views `someday` (open tasks parked in Someday) and `anytime` (open tasks neither scheduled nor parked, as the app's Anytime view lists them), and a boolean `blocked` filter (`true`: only blocked tasks, `false`: only unblocked ones) combinable with every other filter and view; `resources/list` SHALL expose `opentodo://views/someday` and `opentodo://views/anytime` built from the same reads. The membership rules SHALL be those of the app's views, pinned by the shared vectors the app and the server already share, and the results SHALL reflect only what devices have synced.
+`list_tasks` SHALL accept the views `someday` (open tasks parked in Someday) and `anytime` (open tasks neither scheduled nor parked, as the app's Anytime view lists them), and a boolean `blocked` filter (`true`: only blocked tasks, `false`: only unblocked ones) combinable with every other filter and view; `resources/list` SHALL expose `opentodo://views/someday` and `opentodo://views/anytime` built from the same reads. The membership rules SHALL be those of the app's views, pinned by the shared vectors the app and the server already share, including that a subtask is not in `anytime` while a task above it is not available (`subtasks` "Subtasks follow their parent in Anytime"), and the results SHALL reflect only what devices have synced.
 
 #### Scenario: Waiting list
 - **WHEN** an assistant calls `list_tasks` with `blocked: true` and `project_id` of "Launch"
@@ -736,6 +736,10 @@ Task results of the read tools, the write tools, the agent REST responses and th
 #### Scenario: Invalid view
 - **WHEN** `list_tasks` is called with `view: "later"`
 - **THEN** the response is a JSON-RPC `-32602` error naming the allowed views
+
+#### Scenario: Subtask of a parked parent
+- **WHEN** an assistant calls `list_tasks` with `view: "anytime"` and the undated task "Buy strings" is a subtask of "Learn the cello", parked in Someday
+- **THEN** the result does not list "Buy strings", and `get_task` on it still shows no start of its own
 
 ### Requirement: Location on encrypted accounts
 For an end-to-end encrypted account the `location` argument of `create_tasks` and `update_tasks` SHALL be a content argument: offered as ciphertext only, accepted as a well-formed ciphertext envelope stored unchanged, and refused as plaintext with the tool error `encryption_enabled`, exactly as titles are. `deadline`, `start`, `evening` and `blocked_by` SHALL be accepted in plain form for every account and converge with offline device edits by last-writer-wins.

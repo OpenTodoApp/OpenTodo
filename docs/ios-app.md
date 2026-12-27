@@ -94,6 +94,8 @@ On the **Lock Screen**, Today draws your day as a dial: the tasks with a time ar
 
 **Project** (iOS 17 and later) lists one [project's](projects.md) open tasks in its order, or a [saved view's](saved-views.md), with the same circles. Touch and hold the widget, then **Edit Widget**, to pick it; each Project widget keeps its own. Tap outside a task to open the project or the view.
 
+**Calendar** (iOS 17 and later) shows the month in the large size, or this week and the next in the medium size, with today marked and, in each day, the names of its first tasks on their project's colour, then **+2** for the rest. Tap a name to open that task, or elsewhere in a day to open it in [Day](calendar-views.md); while the current workspace has [Calendar switched off](workspace-features.md), Upcoming opens instead. Turn on **Show completed** in **Edit Widget** to list the tasks you completed each day too.
+
 In these widgets, a task looks as it does in the app: its circle in the colour of its [priority](priorities.md), and beside the title its time, its [deadline](deadlines-and-start-dates.md) (in red once it is due or past) and how many of its subtasks are done.
 
 With a [theme](themes.md) of your own, the home-screen widgets wear its surface and accent, following the phone's light or dark side (the surface from iOS 17); with OpenTodo's own theme they keep their usual look. The app passes a new theme to the widgets when you open it.

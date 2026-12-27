@@ -173,6 +173,15 @@ export function useProjectsLoaded(): Project[] | undefined {
   return all ? liveOf(all) : undefined
 }
 
+/**
+ * Whether a project is a reusable list (reusable-lists), from the shared project rows; false
+ * for null. A native frame's + opens the web sheet there, the one that suggests ticked items (#3602).
+ */
+export function useReusableProject(id: string | null): boolean {
+  const all = projectRows.use()
+  return !!id && !!all?.some((p) => p.id === id && p.reusable === true)
+}
+
 /** Every project row, deleted ones too, in position order: only for the Trash, history and statistics. */
 export function useAllProjects(): Project[] {
   const all = projectRows.use()

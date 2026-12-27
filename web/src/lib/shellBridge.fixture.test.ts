@@ -493,7 +493,7 @@ function haptics() {
  * has a screen" from `links`, so no background run may list anything of visibleOnly.
  */
 function capabilities() {
-  const visibleOnly = ['share', 'links', 'obsidian-links', 'app-links', 'system-bars', 'microphone', 'files', 'haptics', 'completion-sound', 'alarm-settings', 'urgent-alarms', 'first-paint', 'focus', 'quick-add-notification', 'surfaces', 'frame', 'root-back']
+  const visibleOnly = ['share', 'links', 'obsidian-links', 'app-links', 'system-bars', 'microphone', 'files', 'haptics', 'completion-sound', 'alarm-settings', 'urgent-alarms', 'first-paint', 'focus', 'quick-add-notification', 'surfaces', 'frame', 'root-back', 'battery-settings']
   const backgroundOnly = ['background']
   const both = ['reminders', 'widgets', 'push']
   const called: string[] = []
@@ -507,7 +507,7 @@ function capabilities() {
   return {
     description: 'Capabilities by kind of run (shell-reminders-on): visibleOnly is listed only by the app a person sees (biometric, app-lock and geofences depend on the device and the store build and are not listed here), backgroundOnly only by a background run, both by either. methods names the capability each new method needs; expect is what the web app does in each run.',
     visibleOnly, backgroundOnly, both,
-    methods: { openAlarmSettings: 'alarm-settings', allowUrgentAlarms: 'urgent-alarms', backgroundDone: 'background', playCompletionSound: 'completion-sound', painted: 'first-paint' },
+    methods: { openAlarmSettings: 'alarm-settings', allowUrgentAlarms: 'urgent-alarms', backgroundDone: 'background', playCompletionSound: 'completion-sound', painted: 'first-paint', openBatterySettings: 'battery-settings' },
     expect: { visible, background, called },
   }
 }
@@ -870,6 +870,8 @@ function channelFixtures(): Record<string, unknown> {
         m('shell', { v: 2, id: 's-1', kind: 'subscribe', name: 'counts' }, 'a subscription: an answer, then pushes with the same id'),
         m('page', { v: 2, id: 's-1', kind: 'answer', seq: 0, data: counts as unknown as Record<string, unknown> }, 'the first value of s-1, seq 0'),
         m('page', { v: 2, id: 's-1', kind: 'push', name: 'counts', seq: 1, data: { ...counts, today: 2 } as unknown as Record<string, unknown> }, 'a later value of s-1; seq grows by one per push'),
+        // tab-bar-places D6: the person's places, for a shell of contract version 3 or later.
+        m('page', { v: 2, id: 's-1', kind: 'push', name: 'counts', seq: 2, data: { ...counts, bar: [{ id: 'inbox', icon: 'inbox', name: 'Inbox' }, { id: 'today', icon: 'today', name: 'Today' }, { id: 'calendar', icon: 'calendar', name: 'Calendar' }, { id: 'view:v1', icon: 'view', name: 'Next few days' }] } as unknown as Record<string, unknown> }, 'the person chose the bar: four places, each with its id, icon and name'),
         m('shell', { v: 2, id: 's-1', kind: 'unsubscribe' }, 'the end of s-1: no more pushes'),
         m('shell', { v: 2, id: 'q-2', kind: 'query', name: 'agenda' }, 'a view this web app does not know'),
         m('page', { v: 2, id: 'q-2', kind: 'answer', error: { code: 'invalid', message: 'unknown view agenda' } }, 'the answer to q-2: failed, invalid'),
@@ -889,6 +891,7 @@ function channelFixtures(): Record<string, unknown> {
         m('shell', { v: 2, id: 'i-3', kind: 'intent', name: 'back' }, 'the back intent: no args'),
         m('shell', { v: 2, id: 'i-4', kind: 'intent', name: 'open-drawer' }, 'the open-drawer intent'),
         m('shell', { v: 2, id: 'i-5', kind: 'intent', name: 'open-quick-add' }, 'the open-quick-add intent'),
+        m('shell', { v: 2, id: 'i-6', kind: 'intent', name: 'item', args: { id: 'view:v1' } }, 'the item intent: ShellBarPress, a tap on a place of counts.bar'),
         m('page', { v: 2, id: 'i-1', kind: 'answer', data: { status: 'applied' } }, 'the answer to i-1: ShellIntentResult'),
       ],
     },

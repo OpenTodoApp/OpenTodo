@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { buildProjectTree } from '../../lib/projects'
 import type { Label, Project, View } from '../../lib/types'
 import { sidebarView, type SidebarInput } from './sidebarView'
+import { workspaceOfSwitchPath, workspaceSwitchPath } from '../workspaceNav'
 
 const project = (id: string, name: string, parent: string | null = null, position = 0): Project =>
   ({ id, name, color: '#2563eb', position, archived: false, parent_id: parent, created_at: 1, deleted_at: null }) as Project
@@ -72,5 +73,26 @@ describe('sidebarView', () => {
   it('leaves out an empty Favourites, Labels and Views group, as the web sidebar does', () => {
     const v = sidebarView(input({ favourites: [], labels: [], views: [], more: [] }))
     expect(v.groups.map((g) => g.id)).toEqual(['projects'])
+  })
+
+  it('lists the other workspaces first, under the current one, with two or more (#3537)', () => {
+    const list = [{ id: 'w1', name: 'Personal', color: '', default: true }, { id: 'w2', name: 'Family', color: '#16a34a', default: false }]
+    expect(sidebarView(input({ workspaces: { list: list.slice(0, 1), current: 'w1', all: false } })).groups[0].id).toBe('more')
+    const v = sidebarView(input({ workspaces: { list, current: 'w1', all: false } }))
+    expect(v.groups[0]).toMatchObject({ id: 'workspaces', title: 'Workspace: Personal' })
+    expect(v.groups[0].folded).toBeUndefined()
+    expect(v.groups[0].entries.map((e) => [e.title, e.route, e.icon ?? e.hue])).toEqual([
+      ['All workspaces', '/workspaces/*', 'layers'], ['Family', '/workspaces/w2', expect.stringMatching(/^#/)]])
+    const all = sidebarView(input({ workspaces: { list, current: 'w1', all: true } }))
+    expect(all.groups[0].title).toBe('Workspace: All workspaces')
+    expect(all.groups[0].entries.map((e) => [e.title, e.icon ?? 'hue'])).toEqual([['Personal', 'circle'], ['Family', 'hue']])
+    expect(sidebarView(input({ locked: true, workspaces: { list, current: 'w1', all: false } })).groups).toEqual([])
+  })
+
+  it('reads back the workspace a switch route names, and nothing else', () => {
+    expect(workspaceOfSwitchPath(workspaceSwitchPath('a b'))).toBe('a b')
+    expect(workspaceOfSwitchPath(workspaceSwitchPath('*'))).toBe('*')
+    expect(workspaceOfSwitchPath('/workspaces/w1/activity')).toBeNull()
+    expect(workspaceOfSwitchPath('/today')).toBeNull()
   })
 })

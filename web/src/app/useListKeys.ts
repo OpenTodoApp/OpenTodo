@@ -12,7 +12,7 @@ import { openDateForTasks, runBulk, trashTicked } from './bulk/BulkActions'
 import { act } from './actionError'
 import { completeWithUndo, deleteWithUndo, parkWithUndo, unparkWithUndo } from './undoable'
 import { toggleTracking } from '../lib/timeEntries'
-import { panelTaskId, setPanelTaskId, sidePanelDocks, usePanelTaskId } from './panel'
+import { panelTaskId, setPanelTaskId, settleFollow, sidePanelDocks, usePanelTaskId } from './panel'
 import { closeSidePanelFrom, useSidePanel } from './sidePanel'
 import { openTaskPage } from './taskTrail'
 import { eveningUndoable, priorityUndoable } from '../lib/undoActions'
@@ -136,6 +136,7 @@ export function useListKeys(opts: ListKeys): void {
     'list.open': (e) => {
       if (!row || isActivationTarget(e.target)) return false
       // The side panel shows the task first; Enter on the task it shows opens its page (task-side-panel D4).
+      settleFollow()
       if (sidePanelDocks() && panelTaskId() === row.id) openTaskPage(row.id)
       else o.setOpenId(row.id)
     },

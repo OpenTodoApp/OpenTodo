@@ -92,6 +92,8 @@ func TestPlanningListOutput(t *testing.T) {
 	h.put("task", "idea0001", map[string]any{"title": "Learn the cello", "start": "someday"})
 	h.put("task", "tax00001", map[string]any{"title": "Tax return", "deadline": "2026-11-06", "due": map[string]any{"date": "2026-10-20"}})
 	h.put("task", "late0001", map[string]any{"title": "Late form", "deadline": "2026-10-01"})
+	// A subtask follows its parent in Anytime (anytime-follows-parent).
+	h.put("task", "strings1", map[string]any{"title": "Buy strings", "parent_id": "idea0001"})
 	h.login()
 	out := h.mustRun("list", "--someday")
 	if !strings.Contains(out, "Learn the cello") || !strings.Contains(out, "(someday)") || strings.Contains(out, "Pay rent") {
@@ -105,7 +107,7 @@ func TestPlanningListOutput(t *testing.T) {
 	if out := h.mustRun("list", "--today"); strings.Contains(strings.SplitN(out, "\n", 2)[0], " BY ") {
 		t.Fatalf("BY column without a deadline:\n%s", out)
 	}
-	if out := h.mustRun("list", "--anytime"); !strings.Contains(out, "Read a book") || strings.Contains(out, "Late form") || strings.Contains(out, "Learn the cello") {
+	if out := h.mustRun("list", "--anytime"); !strings.Contains(out, "Read a book") || strings.Contains(out, "Late form") || strings.Contains(out, "Learn the cello") || strings.Contains(out, "Buy strings") {
 		t.Fatalf("anytime:\n%s", out)
 	}
 	if code, _, _ := h.run("list", "--someday", "--today"); code != ExitUsage {

@@ -310,7 +310,7 @@ The sidebar SHALL list the primary destinations that are shown in this order:
 - destinations missing from it follow in the default order;
 - ids a client does not know, and ids of places that are no longer destinations, are ignored and kept.
 
-The order is an additive field of the user's preferences row, separate from the promotion list: written offline through the outbox, converging by last-writer-wins on the whole order, and included in the export. It SHALL apply in every "How you work" mode. On a phone the tab bar lists Inbox, Today and Upcoming in this order, then Search, which is not a destination and stays last; the bar does not gain further destinations. The drawer lists the remaining primary destinations in the stored order and does not repeat the three the bar holds. The bar reads the stored order from the local preferences row, so it is right offline and follows a reorder from another device after sync.
+The order is an additive field of the user's preferences row, separate from the promotion list: written offline through the outbox, converging by last-writer-wins on the whole order, and included in the export. It SHALL apply in every "How you work" mode. Unless the person chose the tab bar's places ("Tab bar places"), on a phone the tab bar lists Inbox, Today and Upcoming in this order, then Projects. The drawer lists the primary destinations in the stored order and does not repeat those the bar holds. The bar reads the stored order from the local preferences row, so it is right offline and follows a reorder from another device after sync.
 
 #### Scenario: Move Today first
 - **WHEN** the user moves Today above Inbox with Move up in Settings → Appearance
@@ -318,7 +318,7 @@ The order is an additive field of the user's preferences row, separate from the 
 
 #### Scenario: Phone tab bar follows the order
 - **WHEN** the user moved Today above Inbox and opens the app on a 390 px phone
-- **THEN** the tab bar shows Today, Inbox, Upcoming and Search, and the drawer lists Anytime, Calendar and Views without repeating those three
+- **THEN** the tab bar shows Today, Inbox, Upcoming and Projects, and the drawer lists Anytime, Calendar and Views without repeating those three
 
 #### Scenario: Keyboard
 - **WHEN** focus is on the Calendar row of the list and the user presses Alt+↑ twice
@@ -470,3 +470,40 @@ Settings → Appearance SHALL offer a Background picture row. The person SHALL b
 #### Scenario: Removing the picture
 - **WHEN** the person removes the picture
 - **THEN** it is deleted from the device and the mode is Off
+
+### Requirement: Tab bar places
+Each user SHALL be able to choose the four places of the phone's tab bar, in order, in Settings → Appearance → Layout under **Tab bar**, shown on a phone, on a touch tablet and in the native frame. Each of the four rows SHALL offer Inbox, Today, Upcoming, Anytime, Calendar, Projects, Notes and Habits (each of the last three only while its feature is on in the current workspace), the person's saved views and their open projects; choosing a place another row holds SHALL swap the two. Each row SHALL have Move up and Move down, and **Reset** SHALL return to the default once the bar differs from it. The tab bar, the touch tablet's rail and the native frames SHALL show the chosen places in that order.
+
+The choice is an additive field of the user's preferences row: written offline through the outbox, converging by last-writer-wins on the whole list, and included in the export. Without a stored choice the bar SHALL be the default of "Phone navigation". On read, a stored place that is unknown, repeated, a saved view or project that no longer exists or is archived, or a feature that is off SHALL be shown as the first default place the bar does not hold, and the stored value SHALL stay unchanged. The bar reads the choice from the local preferences row, so it is right offline and follows a change from another device after sync.
+
+#### Scenario: Calendar instead of Upcoming
+- **WHEN** the person chooses Calendar in the third row of Tab bar on a phone
+- **THEN** the tab bar shows Inbox, Today, Calendar and Projects at once on this phone, and on their other phones after sync
+
+#### Scenario: Swap two places
+- **WHEN** the bar is Inbox, Today, Upcoming, Projects and the person chooses Projects in the first row
+- **THEN** the bar is Projects, Today, Upcoming, Inbox
+
+#### Scenario: Move a place
+- **WHEN** the person uses Move up on the Today row
+- **THEN** Today and Inbox change places in the list and in the bar
+
+#### Scenario: A deleted view
+- **WHEN** the saved view in the bar's fourth place is deleted on another device and the change syncs
+- **THEN** the fourth tab becomes Projects, and when the view is restored from the Trash it comes back
+
+#### Scenario: Calendar turned off
+- **WHEN** Calendar is in the bar and the workspace turns the calendar feature off
+- **THEN** the bar shows the first default place it does not hold instead, and the stored choice is unchanged
+
+#### Scenario: Reset
+- **WHEN** the person taps Reset under Tab bar
+- **THEN** the stored choice is cleared and the bar follows the destination order again
+
+#### Scenario: Not on a desktop
+- **WHEN** Settings → Appearance → Layout is open with a mouse at 1280 px
+- **THEN** there is no Tab bar section
+
+#### Scenario: Older client
+- **WHEN** a client that predates this change syncs a stored choice
+- **THEN** it shows its own bar and keeps the field unchanged

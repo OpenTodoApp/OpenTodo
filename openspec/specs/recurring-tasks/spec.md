@@ -99,7 +99,7 @@ For a rule without `after completion`, the next occurrence SHALL be the first da
 - **THEN** its due date becomes Saturday 2026-12-19, not 2026-12-12
 
 ### Requirement: Completion-relative rules
-For a rule with `after completion`, the next occurrence SHALL be computed from the local calendar date on which the task was completed, not from the previous due date, and the due time SHALL be preserved.
+For a rule with `after completion`, the next occurrence SHALL be computed from the local calendar date on which the task was completed, not from the previous due date, and the due time SHALL be preserved. That date SHALL stand even when a record already holds it, so completing the task again on the same day SHALL give the same due date each time; the exception jump of "Exceptions come from the records" applies to calendar rules. Every device and the server SHALL compute the same date offline from the rule and the completion day, so concurrent completions converge.
 
 #### Scenario: Every 3 days after completion
 - **WHEN** a task with `every 3 days after completion` due Monday is completed on Wednesday
@@ -108,6 +108,10 @@ For a rule with `after completion`, the next occurrence SHALL be computed from t
 #### Scenario: Completed early
 - **WHEN** the same task is completed on the Sunday before its Monday due date
 - **THEN** its due date becomes the following Wednesday
+
+#### Scenario: Completed again the same day
+- **WHEN** a task with `every 3 days after completion` due Monday is completed on Monday, and then completed again several times that same Monday
+- **THEN** its due date is Thursday after every completion, never a later date
 
 ### Requirement: End conditions
 A rule MAY end on a date (`until YYYY-MM-DD`) or after a number of completed occurrences (`for N times`). When the computed next occurrence is after the end date, or the number of completed occurrences of the series has reached N, completing the task SHALL complete it like a non-recurring task. Skipped occurrences SHALL not count towards N. The count SHALL be derived from the completed occurrence records so that it converges without a separate counter. An open occurrence record SHALL use up one of the remaining occurrences while it is open, so the current occurrence and the projections never exceed `N` minus the done and open records; completing an open record leaves that total unchanged. Every occurrence, records included, SHALL be on or before the `until` date.
@@ -727,3 +731,22 @@ The rule grammar SHALL also read `every N months on [the] last day`, stored as `
 #### Scenario: Read in the interface language
 - **WHEN** the rule `every 6 months on the last day` is shown in German
 - **THEN** it reads "Alle 6 Monate am letzten Tag"
+
+### Requirement: The next date after completing
+When the person completes one repeating task (from a list, the panel, the calendar, a key or a native list screen) and its series moves on to a next occurrence, the completion toast SHALL read "“{title}” completed. Next: {when}", where {when} is the series' new due date in a row's words as of today (Tomorrow, a weekday within the week, otherwise a short date), with its time when it has one. The toast SHALL keep its Undo and any action it offers. The undo history and the feedback after Undo SHALL keep "“{title}” completed". Completing several tasks at once SHALL keep its count, and a series that ends with this completion SHALL show the plain completion toast. The date comes from the completion's own batch, so it shows offline; the completion converges as before.
+
+#### Scenario: Weekly task
+- **WHEN** today is Monday 2026-12-28 and the user completes "Bins out", repeating every Monday and due today
+- **THEN** the toast reads "“Bins out” completed. Next: 4 Jan" with Undo
+
+#### Scenario: Daily task with a time
+- **WHEN** the user completes "Stretch", repeating every day at 08:00
+- **THEN** the toast reads "“Stretch” completed. Next: Tomorrow 08:00"
+
+#### Scenario: Undo keeps the plain name
+- **WHEN** the user completes "Bins out" and then opens the command palette
+- **THEN** it offers "Undo: “Bins out” completed"
+
+#### Scenario: Last occurrence
+- **WHEN** the user completes the last occurrence of a series that ends after 3 times
+- **THEN** the toast reads "“{title}” completed" and names no next date

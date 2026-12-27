@@ -48,6 +48,7 @@ export const lv: Vocabulary = {
   thisBefore: ['šajā', 'šo', 'šī', 'šis'],
   inWords: ['pēc'],
   oneWords: ['vienas', 'viena', 'vienu'],
+  countWords: {},
   units: {
     minute: ['minūte', 'minūti', 'minūtes', 'minūtēm', 'min'],
     hour: ['stunda', 'stundu', 'stundas', 'stundām'],

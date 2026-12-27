@@ -45,11 +45,17 @@ class CalendarWidget : AppWidgetProvider() {
         super.onReceive(context, intent)
     }
 
+    /** A resize changes how many titles fit (calendar-widget-titles D3). */
+    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: android.os.Bundle) =
+        draw(context, manager, intArrayOf(id))
+
     override fun onDeleted(context: Context, ids: IntArray) {
         val prefs = Prefs(context)
         for (id in ids) {
             prefs.setCalendarOffset(id, 0)
             prefs.setWidgetTheme(id, WidgetTheme.SYSTEM)
+            prefs.setWidgetOpacity(id, 100)
+            prefs.setCalendarCompleted(id, false)
         }
     }
 
@@ -58,6 +64,12 @@ class CalendarWidget : AppWidgetProvider() {
         const val ACTION_DAY = "app.opentodo.WIDGET_DAY"
         const val EXTRA_STEP = "step"
         private val WEEKDAY_IDS = intArrayOf(R.id.wd0, R.id.wd1, R.id.wd2, R.id.wd3, R.id.wd4, R.id.wd5, R.id.wd6)
+        private val CHIP_IDS = intArrayOf(R.id.chip1, R.id.chip2, R.id.chip3)
+
+        /** A chip's text: the title, struck through once completed (calendar-widget-titles D3). */
+        internal fun chipText(item: CalendarModel.Item): CharSequence =
+            if (!item.done) item.title
+            else android.text.SpannableString(item.title).apply { setSpan(android.text.style.StrikethroughSpan(), 0, length, 0) }
 
         /** "November 2026" in the phone's language. */
         fun monthTitle(month: YearMonth, locale: Locale = Locale.getDefault()): String =
@@ -84,6 +96,12 @@ class CalendarWidget : AppWidgetProvider() {
                 val offset = CalendarModel.clampOffset(prefs.calendarOffset(id))
                 val month = YearMonth.from(today).plusMonths(offset.toLong())
                 val theme = prefs.widgetLook(id)
+                // calendar-widget-titles D3: titles under each number when the widget is tall enough, else the dots.
+                val opts = manager.getAppWidgetOptions(id)
+                val tall = if (context.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE)
+                    opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT) else opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT)
+                val perCell = if (model == null || model.items.isEmpty()) 0 else CalendarModel.titlesPerCell(tall)
+                val showDone = prefs.calendarCompleted(id)
                 val v = RemoteViews(context.packageName, R.layout.widget_calendar)
                 WidgetTheme.applyCalendarHeader(v, WEEKDAY_IDS, theme)
                 v.setTextViewText(R.id.month, monthTitle(month))
@@ -100,7 +118,11 @@ class CalendarWidget : AppWidgetProvider() {
                     for (date in week) {
                         val isToday = date == today
                         val inMonth = YearMonth.from(date) == month
+                        val titled = perCell > 0 && inMonth
                         val layout = when {
+                            titled && isToday -> R.layout.widget_calendar_today_titles
+                            // A grid with titles draws every day at the top of its cell, so the numbers line up.
+                            perCell > 0 -> if (inMonth) R.layout.widget_calendar_day_titles else R.layout.widget_calendar_other_titles
                             isToday -> R.layout.widget_calendar_today
                             inMonth -> R.layout.widget_calendar_day
                             else -> R.layout.widget_calendar_other
@@ -109,7 +131,22 @@ class CalendarWidget : AppWidgetProvider() {
                         val cell = RemoteViews(context.packageName, layout)
                         cell.setTextViewText(R.id.day_number, date.dayOfMonth.toString())
                         WidgetTheme.applyCalendarCell(cell, isToday, inMonth, theme)
-                        cell.setViewVisibility(R.id.day_dot, if (n > 0) View.VISIBLE else View.INVISIBLE)
+                        if (titled && model != null) {
+                            val (shown, more) = model.cell(date, perCell, showDone)
+                            for ((i, chipId) in CHIP_IDS.withIndex()) {
+                                val item = shown.getOrNull(i)
+                                if (item == null) { cell.setViewVisibility(chipId, View.GONE); continue }
+                                cell.setViewVisibility(chipId, View.VISIBLE)
+                                cell.setTextViewText(chipId, chipText(item))
+                                WidgetTheme.applyCalendarChip(cell, chipId, item.color, item.done, theme)
+                                // A title opens its task over the day (ReminderSchedule.taskPath), distinct by its address.
+                                cell.setOnClickPendingIntent(chipId, WidgetStore.open(context, ReminderSchedule.taskPath(item.id, model.dayPath(date)), 131))
+                            }
+                            cell.setViewVisibility(R.id.more, if (more > 0) View.VISIBLE else View.GONE)
+                            if (more > 0) cell.setTextViewText(R.id.more, "+$more")
+                            WidgetTheme.applyCalendarMore(cell, theme)
+                            cell.setViewVisibility(R.id.day_dot, View.GONE)
+                        } else cell.setViewVisibility(R.id.day_dot, if (n > 0) View.VISIBLE else View.INVISIBLE)
                         val label = if (date == today) context.getString(R.string.widget_today) + ", " + spoken.format(date) else spoken.format(date)
                         cell.setContentDescription(R.id.cell, if (n > 0) context.getString(R.string.widget_calendar_day, label, n) else label)
                         // Distinct by its address, so each cell keeps its own day.

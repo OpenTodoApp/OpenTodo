@@ -54,6 +54,13 @@ const header = () => document.querySelector('[data-page-header]')!
 const button = (label: string) => header().querySelector<HTMLElement>(`button[aria-label="${label}"]`)!
 const rangeButton = (label: string) => [...header().querySelectorAll<HTMLElement>('[aria-label="Calendar range"] button')].find((b) => b.textContent === label)!
 
+/** Quarter and Plan are items of the page's menu from 768 px (calm-calendar). */
+async function rangeMenuItem(mode: 'quarter' | 'plan') {
+  await click(button('More actions'))
+  await waitFor(() => !!document.querySelector(`[role="menu"] [data-calendar-range-item="${mode}"]`), 'the range item')
+  await click(document.querySelector<HTMLElement>(`[role="menu"] [data-calendar-range-item="${mode}"]`)!)
+}
+
 async function openPlanList() {
   await waitFor(() => !!document.querySelector('[data-page-header] button[aria-label="More actions"]'), 'the page header')
   await click(button('More actions'))
@@ -75,7 +82,7 @@ describe('the planning list across the Calendar', () => {
       () => click(button('Next week')),
       () => click(rangeButton('Month')),
       () => click(button('Next month')),
-      () => click(rangeButton('Plan')),
+      () => rangeMenuItem('plan'),
       () => click(rangeButton('Day')),
     ]) {
       await step()

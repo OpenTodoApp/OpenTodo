@@ -119,12 +119,12 @@ export function EventRow({ ev, start, end, sub, zone, variant = 'plan' }: { ev: 
         data-agenda-event={variant === 'agenda' ? ev.id : undefined}
         data-month-event={variant === 'cell' ? ev.id : undefined}
         onClick={(e) => { e.stopPropagation(); details.toggle() }}
-        className={`flex w-full min-w-0 items-center text-start ${ROW_CLASS[variant]} ${ev.free ? 'rounded-chip border border-dashed border-hue-solid text-hue' : 'ui-block ui-block--row ui-block--event'} focus-visible:outline-2 focus-visible:outline-focus`}
+        className={`flex w-full min-w-0 items-center text-start ${ROW_CLASS[variant]} ${variant === 'cell' ? 'ui-month-line' : ev.free ? 'rounded-chip border border-dashed border-hue-solid text-hue' : 'ui-block ui-block--row ui-block--event'} focus-visible:outline-2 focus-visible:outline-focus`}
       >
         {/* Named by its visible content (WCAG 2.5.3 Label in Name); the location and calendar are not shown, so they follow as hidden text. */}
-        {!ev.free && <span aria-hidden className="ui-block-dot" />}
-        {(timed || variant === 'agenda') && <span className={`shrink-0 tabular-nums ${variant === 'agenda' ? 'w-14 text-meta' : ''}`}>{time}</span>}
-        <span className="min-w-0 flex-1 truncate font-medium">{ev.summary || t('Busy')}</span>
+        {variant === 'cell' ? <span aria-hidden className="ui-month-square" /> : !ev.free && <span aria-hidden className="ui-block-dot" />}
+        {(timed || variant === 'agenda') && <span className={`shrink-0 tabular-nums ${variant === 'agenda' ? 'w-14 text-meta' : variant === 'cell' ? 'text-faint' : ''}`}>{time}</span>}
+        <span className={`min-w-0 flex-1 truncate ${variant === 'cell' ? '' : 'font-medium'}`}>{ev.summary || t('Busy')}</span>
         {length && <span className="shrink-0 text-hint tabular-nums">{length}</span>}
         {(ev.location || sub?.name) && <span className="sr-only">{`, ${[ev.location, sub?.name].filter(Boolean).join(', ')}`}</span>}
       </button>

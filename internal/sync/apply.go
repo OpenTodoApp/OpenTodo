@@ -359,5 +359,6 @@ func (b *applyBatch) finish(guard WriteGuard) (ApplyResult, error) {
 	s.emitMentions(post, b.userID, b.nowMs, changes)
 	s.emitUnblocked(post, b.userID, b.nowMs, changes)
 	s.emitStatus(post, b.userID, b.nowMs, changes)
+	s.emitListChanges(post, b.userID, b.nowMs, changes)
 	return res, nil
 }

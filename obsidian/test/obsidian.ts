@@ -218,8 +218,9 @@ export class App {
   loadLocalStorage(key: string): unknown {
     return this.local.has(key) ? structuredClone(this.local.get(key)) : null
   }
+  /** As Obsidian does: any falsy value clears the entry, '' too. */
   saveLocalStorage(key: string, data: unknown): void {
-    if (data === null) this.local.delete(key)
+    if (!data) this.local.delete(key)
     else this.local.set(key, structuredClone(data))
   }
 }

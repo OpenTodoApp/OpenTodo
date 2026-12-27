@@ -1214,6 +1214,8 @@ export interface UserPrefs extends UserPrefsFields {
   sidebar_counts?: string
   /** Primary destination order (sidebar-polish D3): comma-separated destination ids; unknown ids are ignored and kept. */
   sidebar_order?: string
+  /** The phone tab bar's four places (tab-bar-places D2); empty is the default bar. */
+  tab_bar?: string
   /** Countdown presets (focus-everywhere D5): comma-separated minutes (5-180, at most four); '' or unreadable reads as 10,20,40. */
   focus_presets?: string
   /** Background noise (focus-everywhere D6): off | white | pink | brown; '' and anything else read as off. */
@@ -2789,11 +2791,44 @@ export interface RoutinePausedSharedPayload {
   actorName?: undefined
 }
 
+/**
+ * Someone else changed the tasks of a shared list the user follows (OpenSpec change
+ * shared-list-alerts, D4): one entry per list while unread. Names newest first; the
+ * task ids are distinct and `count` is their number (it stops at 50).
+ */
+export interface ListAlertPayload {
+  projectId: string
+  projectName: string
+  actorIds: string[]
+  actorNames: string[]
+  taskIds: string[]
+  count: number
+  at: number
+  taskId?: undefined
+  actorName?: undefined
+}
+
+/** A habit partner's invitation, cheer or thank you (habit-partners); a sealed note's text never travels here. */
+export interface HabitPartnerPayload {
+  partnershipId: string
+  actorId: string
+  actorName: string
+  habitId?: string
+  habitTitle: string
+  mode?: 'watch' | 'together'
+  cheer?: 'cheer' | 'wave' | 'sealed'
+  text?: string
+  at: number
+  taskId?: undefined
+  projectId?: undefined
+  projectName?: undefined
+}
+
 export interface AppNotification {
   id: string
   kind: string
-  /** AssignedPayload for kind `assigned`, MentionedPayload for `mentioned`, UnblockedPayload for `unblocked`, PagePayload for `page_replied` and `page_completed`, MemberInvitationPayload for `member_invitation`, RoutinePayload for `routine`. */
-  payload: AssignedPayload | MentionedPayload | UnblockedPayload | PagePayload | MemberInvitationPayload | RoutinePayload | RoutineAlertPayload | RoutinePausedSharedPayload
+  /** AssignedPayload for kind `assigned`, MentionedPayload for `mentioned`, UnblockedPayload for `unblocked`, PagePayload for `page_replied` and `page_completed`, MemberInvitationPayload for `member_invitation`, RoutinePayload for `routine`, HabitPartnerPayload for `habit_invitation`, `habit_cheer` and `habit_thanks`. */
+  payload: AssignedPayload | MentionedPayload | UnblockedPayload | PagePayload | MemberInvitationPayload | RoutinePayload | RoutineAlertPayload | RoutinePausedSharedPayload | ListAlertPayload | HabitPartnerPayload
   createdAt: number
   readAt: number | null
   readPending?: boolean

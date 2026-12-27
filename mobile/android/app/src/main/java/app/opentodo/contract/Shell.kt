@@ -39,6 +39,7 @@ enum class ShellCapability(val wire: String) {
     LIST_MOVE("list-move"),
     ROW_DETAILS("row-details"),
     CAPTURE("capture"),
+    BATTERY_SETTINGS("battery-settings"),
     ;
 
     companion object {

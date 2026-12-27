@@ -595,6 +595,9 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
             intent?.action == Intent.ACTION_VIEW && intent.data?.scheme == "opentodo-open" -> {
                 // Pause and Resume only with the token of the Focus notification (any app can open this).
                 val path = Focus.authorize(this, intent.data?.schemeSpecificPart.orEmpty(), intent)
+                // Add task: the native sheet where native screens are on, as the + opens it (#3596).
+                val cold = web.url == null
+                if (path == ReminderSchedule.QUICK_ADD_PATH && frame?.addFromOutside(cold) == true) { if (cold) load("$base/"); return }
                 load(base + if (path.startsWith("/") && !path.startsWith("//")) path else "/")
             }
             web.url == null -> load("$base/")
@@ -1133,6 +1136,14 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
     /** The system's "Alarms & reminders" page for the app; a device without it gets the app's own settings page. */
     override fun openAlarmSettings() {
         openSettings(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, 31) // inexact alarms stay when neither page opens
+    }
+
+    /**
+     * android-reminders-on-time: the app's details page, where Android 12+ keeps App battery usage
+     * (Unrestricted); the direct exemption dialog is reserved by Google Play, so it is never used.
+     */
+    override fun openBatterySettings() {
+        openSettings(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, 1)
     }
 
     /** The system page [action] for this app (from API [minSdk]), else the app's own settings page; whether one opened. */

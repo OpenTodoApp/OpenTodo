@@ -93,6 +93,7 @@
 		9D1EF08C719965283FD9CC80 /* ListScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57B107DD9B99CEDCFA24CABB /* ListScreen.swift */; };
 		9F03BA0E2CF7BFB1AC0B9AE6 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 22C4610D50FAF8C9A2F07252 /* Localizable.xcstrings */; };
 		9FFEB3465FA0C6CB292DF899 /* CompletedWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = C087EA48AD3B3776EEFD1972 /* CompletedWidget.swift */; };
+		62358776988BA0CE9E3327EB /* CalendarWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = D95540E6B30FF0C1862B4B34 /* CalendarWidget.swift */; };
 		A1D5DEAFEAAE605447031B36 /* Notifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5132F5C96551EA51999C089B /* Notifications.swift */; };
 		A1EA5598620CDF91C0650358 /* Prefs.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CE229050EA41875E276E76B /* Prefs.swift */; };
 		A427E95550C3A327A4220B16 /* ContractFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD792234F8F5763F55BEAC3B /* ContractFiles.swift */; };
@@ -347,6 +348,7 @@
 		BC8867CD8EB979347E4D3B1C /* ColdStart.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColdStart.swift; sourceTree = "<group>"; };
 		BD7E8D5D068CE23557F2C79A /* UndoTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UndoTests.swift; sourceTree = "<group>"; };
 		BDF972565A46439E40E98E7F /* Reminders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Reminders.swift; sourceTree = "<group>"; };
+		D95540E6B30FF0C1862B4B34 /* CalendarWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarWidget.swift; sourceTree = "<group>"; };
 		C087EA48AD3B3776EEFD1972 /* CompletedWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompletedWidget.swift; sourceTree = "<group>"; };
 		C1250F290C2A6FCEAA808C65 /* AppShortcutsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppShortcutsTests.swift; sourceTree = "<group>"; };
 		C3BC71F0EDC8549C92872D49 /* ListSurfaceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListSurfaceTests.swift; sourceTree = "<group>"; };
@@ -466,6 +468,7 @@
 		6ACC4C8D87733BB9B804BF11 /* OpenTodoWidget */ = {
 			isa = PBXGroup;
 			children = (
+				D95540E6B30FF0C1862B4B34 /* CalendarWidget.swift */,
 				C087EA48AD3B3776EEFD1972 /* CompletedWidget.swift */,
 				5984DC4B46E0F6132808FE8E /* FocusActivityWidget.swift */,
 				989B6D10753CB9F8A784B420 /* Info.plist */,
@@ -1051,6 +1054,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				85ECC400E431A96752877566 /* DayDial.swift in Sources */,
+				62358776988BA0CE9E3327EB /* CalendarWidget.swift in Sources */,
 				9FFEB3465FA0C6CB292DF899 /* CompletedWidget.swift in Sources */,
 				F439E80A770EC806EE7FCAAA /* ContractChannel.swift in Sources */,
 				2CCEDFEED8E0B600053306E7 /* ContractFiles.swift in Sources */,

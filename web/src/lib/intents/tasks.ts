@@ -79,7 +79,7 @@ export async function runTaskIntent(args: ShellTaskIntent, ctx: IntentContext): 
       // One task: the row's own completion, which moves a repeating task to its next occurrence.
       if (ids.length === 1) {
         const r = await completeUndoable(ids[0], args.action === 'complete')
-        return answer(r.label, r.entry?.id)
+        return answer(r.toast ?? r.label, r.entry?.id)
       }
       const r = await applyBulk(ids, { kind: 'complete' })
       return answer(r.label, r.undoId)

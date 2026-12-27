@@ -175,6 +175,7 @@ data class ShellCounts(
     val locked: Boolean,
     val tabs: List<ShellTab>? = null,
     val encrypted: Boolean? = null,
+    val bar: List<ShellBarItem>? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("inbox", inbox)
@@ -183,6 +184,7 @@ data class ShellCounts(
         put("locked", locked)
         tabs?.let { put("tabs", org.json.JSONArray().also { a -> it.forEach { a.put(it.wire) } }) }
         encrypted?.let { put("encrypted", it) }
+        bar?.let { put("bar", org.json.JSONArray().also { a -> it.forEach { a.put(it.toJson()) } }) }
     }
 
     companion object {
@@ -194,6 +196,7 @@ data class ShellCounts(
             locked = ContractJson.bool(ContractJson.need(o, "locked", "ShellCounts.locked"), "ShellCounts.locked"),
             tabs = o.opt("tabs")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellCounts.tabs", 3) { v, a -> ShellTab.fromWire(ContractJson.str(v, a)) }.filterNotNull() },
             encrypted = o.opt("encrypted")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellCounts.encrypted") },
+            bar = o.opt("bar")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellCounts.bar", 4) { v, a -> ShellBarItem.fromJson(ContractJson.obj(v, a)) } },
         )
 
         fun parse(json: String): ShellCounts = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellCounts"))
@@ -210,6 +213,7 @@ data class ShellNavigated(
     val painted: Boolean? = null,
     val launch: Boolean? = null,
     val list: Boolean? = null,
+    val barItem: String? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("route", route)
@@ -220,6 +224,7 @@ data class ShellNavigated(
         painted?.let { put("painted", it) }
         launch?.let { put("launch", it) }
         list?.let { put("list", it) }
+        barItem?.let { put("barItem", it) }
     }
 
     companion object {
@@ -233,6 +238,7 @@ data class ShellNavigated(
             painted = o.opt("painted")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellNavigated.painted") },
             launch = o.opt("launch")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellNavigated.launch") },
             list = o.opt("list")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellNavigated.list") },
+            barItem = o.opt("barItem")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellNavigated.barItem", 0, 200) },
         )
 
         fun parse(json: String): ShellNavigated = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellNavigated"))
@@ -294,6 +300,74 @@ data class ShellTabPress(
     }
 }
 
+/** The icon of a tab bar place (tab-bar-places D5): the built-in places, and one for every saved view and one for every project. */
+enum class ShellBarIcon(val wire: String) {
+    INBOX("inbox"),
+    TODAY("today"),
+    UPCOMING("upcoming"),
+    ANYTIME("anytime"),
+    CALENDAR("calendar"),
+    PROJECTS("projects"),
+    NOTES("notes"),
+    HABITS("habits"),
+    VIEW("view"),
+    PROJECT("project"),
+    ;
+
+    companion object {
+        /** The case for [wire], or null for a value this build does not know. */
+        fun fromWire(wire: String): ShellBarIcon? = entries.firstOrNull { it.wire == wire }
+
+        internal fun parse(v: Any?, at: String): ShellBarIcon =
+            ContractJson.str(v, at).let { fromWire(it) ?: throw ContractException("$at: unknown value $it") }
+    }
+}
+
+/** A place of the tab bar (tab-bar-places D6): its id, as the `item` intent and `navigated.barItem` name it, its icon (absent or unknown: a generic one) and its name, the tab's spoken name. */
+data class ShellBarItem(
+    val id: String,
+    val icon: ShellBarIcon? = null,
+    val name: String,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("id", id)
+        icon?.let { put("icon", it.wire) }
+        put("name", name)
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellBarItem = ShellBarItem(
+            id = ContractJson.str(ContractJson.need(o, "id", "ShellBarItem.id"), "ShellBarItem.id", 1, 200),
+            icon = o.opt("icon")?.takeIf { it != JSONObject.NULL }?.let { ShellBarIcon.fromWire(ContractJson.str(it, "ShellBarItem.icon")) },
+            name = ContractJson.str(ContractJson.need(o, "name", "ShellBarItem.name"), "ShellBarItem.name", 0, 200),
+        )
+
+        fun parse(json: String): ShellBarItem = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellBarItem"))
+    }
+}
+
+/** The `item` intent: the person tapped a place of `counts.bar`, or held it (`hold`), and the web app does what its own tab does. */
+data class ShellBarPress(
+    val id: String,
+    val hold: Boolean? = null,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("id", id)
+        hold?.let { put("hold", it) }
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellBarPress = ShellBarPress(
+            id = ContractJson.str(ContractJson.need(o, "id", "ShellBarPress.id"), "ShellBarPress.id", 1, 200),
+            hold = o.opt("hold")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellBarPress.hold") },
+        )
+
+        fun parse(json: String): ShellBarPress = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellBarPress"))
+    }
+}
+
 /** The `navigate` intent: open a route of the web app, a path as `navigated` reports it. */
 data class ShellNavigate(
     val route: String,
@@ -351,12 +425,16 @@ data class ShellFrame(
     val hosted: Boolean,
     val insetBottom: Long? = null,
     val sidebar: Boolean? = null,
+    val insetStart: Long? = null,
+    val insetEnd: Long? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("setting", setting)
         put("hosted", hosted)
         insetBottom?.let { put("insetBottom", it) }
         sidebar?.let { put("sidebar", it) }
+        insetStart?.let { put("insetStart", it) }
+        insetEnd?.let { put("insetEnd", it) }
     }
 
     companion object {
@@ -366,6 +444,8 @@ data class ShellFrame(
             hosted = ContractJson.bool(ContractJson.need(o, "hosted", "ShellFrame.hosted"), "ShellFrame.hosted"),
             insetBottom = o.opt("insetBottom")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.long(it, "ShellFrame.insetBottom") },
             sidebar = o.opt("sidebar")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellFrame.sidebar") },
+            insetStart = o.opt("insetStart")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.long(it, "ShellFrame.insetStart") },
+            insetEnd = o.opt("insetEnd")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.long(it, "ShellFrame.insetEnd") },
         )
 
         fun parse(json: String): ShellFrame = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellFrame"))

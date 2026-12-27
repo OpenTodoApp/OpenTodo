@@ -8,7 +8,7 @@ import type { ListColumn, ListRow } from '../../lib/listGroups'
 import type { Task } from '../../lib/types'
 import { act } from '../actionError'
 import { registerListState } from '../listActions'
-import { panelTaskId, registerPanelHandlers, setPanelTaskId as setOpenId, sidePanelDocks, taskSplitDocks, watchPanelTaskId } from '../panel'
+import { panelTaskId, registerPanelHandlers, setPanelTaskId as setOpenId, settleFollow, sidePanelDocks, taskSplitDocks, watchPanelTaskId } from '../panel'
 import { openTaskPage } from '../taskTrail'
 import type { useSelection } from '../selection'
 import { openTask, selectTask } from '../signals'
@@ -220,6 +220,7 @@ export function useListBindings(c: BindingContext): RowActions {
       }
       live.current.releaseDock?.()
       const docked = taskSplitDocks()
+      settleFollow()
       // On the Inbox's split the task is already beside the list: Enter or Space on its row opens its page (inbox-split D1).
       if (e?.detail === 0 && docked && panelTaskId() === id) { if (!sidePanelDocks() || panelOpensPage()) openTaskPage(id); return }
       setSelectedId(id)

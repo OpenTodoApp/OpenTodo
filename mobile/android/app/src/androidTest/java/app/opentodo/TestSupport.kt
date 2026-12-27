@@ -27,6 +27,8 @@ class FakeServer(https: okhttp3.tls.HandshakeCertificates? = null) {
     val uploads = CopyOnWriteArrayList<String>()
     /** The page at `/` instead of the plain one, for a test that needs its own (shell-reveal-on-paint). */
     @Volatile var rootPage: String? = null
+    /** Each answer waits this long first: a server reached through a slower link, such as a VPN (#3527). */
+    @Volatile var latencyMs: Long = 0
 
     init {
         https?.let { server.useHttps(it.sslSocketFactory(), false) }
@@ -34,6 +36,10 @@ class FakeServer(https: okhttp3.tls.HandshakeCertificates? = null) {
             override fun dispatch(request: RecordedRequest): MockResponse {
                 val path = request.path ?: "/"
                 paths += path
+                return answer(request, path).apply { if (latencyMs > 0) setHeadersDelay(latencyMs, java.util.concurrent.TimeUnit.MILLISECONDS) }
+            }
+
+            private fun answer(request: RecordedRequest, path: String): MockResponse {
                 return when {
                     // An import's input names its types; a task's attachments name none (android-camera-photo).
                     path == "/pick-file" -> html(pickPage(" accept=\".json,.csv,.txt,.zip,text/csv\""))

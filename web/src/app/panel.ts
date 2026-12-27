@@ -214,6 +214,35 @@ export function followTask(id: string): void {
   dock(id)
 }
 
+let pendingFollow: { id: string; frame: number; timer: number } | null = null
+
+/**
+ * Follow the cursor once its move has been painted (#3629): a j or k paints the two rows
+ * first, and a cursor that moves on before then skips the tasks it passed. Returns the cancel.
+ */
+export function followTaskAfterPaint(id: string): () => void {
+  cancelFollow()
+  const p = { id, frame: 0, timer: 0 }
+  p.frame = requestAnimationFrame(() => { p.timer = window.setTimeout(() => { pendingFollow = null; followTask(id) }, 0) })
+  pendingFollow = p
+  return () => { if (pendingFollow === p) cancelFollow() }
+}
+
+function cancelFollow(): void {
+  if (!pendingFollow) return
+  cancelAnimationFrame(pendingFollow.frame)
+  clearTimeout(pendingFollow.timer)
+  pendingFollow = null
+}
+
+/** A follow still waiting for its paint happens now: Enter on the cursor's row reads the panel as it will be. */
+export function settleFollow(): void {
+  const p = pendingFollow
+  if (!p) return
+  cancelFollow()
+  followTask(p.id)
+}
+
 /** The panel's Close (task-side-panel D4): on a side-panel page it also closes the panel until a task is opened again. */
 export function closeTaskPanel(): void {
   if (sidePanelDocks()) setSidePanelOpen(false)

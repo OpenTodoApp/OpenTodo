@@ -107,6 +107,9 @@ final class FrameHostView: UIView {
     /// The room the rail or a side bar keeps over the native list: the list is drawn under them,
     /// edge to edge, so its glow reaches the window's edge, and its rows keep clear of them.
     private(set) var listInsets = UIEdgeInsets.zero
+    /// The room the tablet's rail keeps over a web page drawn under it, edge to edge as the list
+    /// (left and right; the `frame` event tells the page, which lays out beside it).
+    private(set) var pageInsets = UIEdgeInsets.zero
 
     /// The edge the system keeps for bars, from iOS 27.1 (an iPhone Duo); none before.
     var systemEdge: FrameSystemEdge {
@@ -138,6 +141,10 @@ final class FrameHostView: UIView {
         let lead = side == .left ? railRoom + strip : 0
         let trail = side == .right ? railRoom + strip : 0
         let content = CGRect(x: lead, y: 0, width: max(bounds.width - lead - trail, 0), height: max(bounds.height - band, 0))
+        // On a tablet a page is drawn under the rail too, to the window's edge, and keeps clear of it
+        // itself, as the web app does beside its own rail (#3622).
+        let underRail = tablet != nil && railRoom > 0 && side.vertical
+        let pageContent = underRail ? CGRect(x: 0, y: 0, width: bounds.width, height: content.height) : content
         // A task shows in a panel that floats 12 pt in from the trailing side, the top and the bottom,
         // beside the rail when the rail is on the right.
         let inset = FrameRail.panelInset
@@ -145,8 +152,9 @@ final class FrameHostView: UIView {
             let top = max(inset, safeAreaInsets.top), bottom = band > 0 ? band : max(inset, safeAreaInsets.bottom)
             let right = side == .right ? railRoom : max(inset, safeAreaInsets.right)
             return CGRect(x: bounds.width - right - w, y: top, width: w, height: max(bounds.height - top - bottom, 0))
-        } ?? content
+        } ?? pageContent
         let panel = tablet?.panel != nil
+        pageInsets = underRail && !panel ? UIEdgeInsets(top: 0, left: lead, bottom: 0, right: trail) : .zero
         func place(_ v: UIView, _ r: CGRect) {
             v.bounds = CGRect(origin: .zero, size: r.size)
             v.center = CGPoint(x: r.midX, y: r.midY)
@@ -370,7 +378,8 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         let bar = AnyView(ProvideKit(model: kit) { [ui] in
             FrameTabBar(ui: ui, onTap: { [weak self] in self?.tab($0, hold: false) },
                         onHold: { [weak self] in self?.hold($0) },
-                        onAdd: { [weak self] in self?.add() })
+                        onAdd: { [weak self] in self?.add() },
+                        onItem: { [weak self] in self?.item($0) })
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
                 .ignoresSafeArea(.keyboard)
         })
@@ -405,7 +414,8 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         // A pick in the drawer closes it.
         sidebar.opening = { [weak self] _ in self?.capture(force: true); self?.closeDrawer() }
         let rail = UIHostingController(rootView: AnyView(ProvideKit(model: kit) { [ui] in
-            FrameTabletRail(ui: ui, onMenu: { [weak self] in self?.openDrawer() }, onTap: { [weak self] in self?.tab($0, hold: false) }, onAdd: { [weak self] in self?.add() })
+            FrameTabletRail(ui: ui, onMenu: { [weak self] in self?.openDrawer() }, onTap: { [weak self] in self?.tab($0, hold: false) }, onAdd: { [weak self] in self?.add() },
+                            onItem: { [weak self] in self?.item($0) })
         }))
         rail.view.backgroundColor = .clear
         rail.view.isHidden = true
@@ -684,8 +694,12 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         // On a tablet there is no tab bar: no room at the bottom, and the page leaves out its own sidebar (D3).
         // A bar on the side (duo-side-bar) narrows the page instead.
         let bottomBar = hosted && !tablet && view.side == .bottom
+        // The rail's room over the page, by the page's own sides (its start is the right in a right-to-left language).
+        let rtl = view.effectiveUserInterfaceLayoutDirection == .rightToLeft
+        let page = view.pageInsets
+        let start = Int((rtl ? page.right : page.left).rounded(.up)), end = Int((rtl ? page.left : page.right).rounded(.up))
         let frame = ShellFrame(setting: settings.nativeScreens, hosted: hosted, insetBottom: bottomBar ? Int(view.room.rounded(.up)) : 0,
-                               sidebar: tablet ? true : nil)
+                               sidebar: tablet ? true : nil, insetStart: start > 0 ? start : nil, insetEnd: end > 0 ? end : nil)
         guard force || frame != lastFrame, let data = try? ContractRaw(encoding: frame) else { return }
         lastFrame = frame
         channel.event("frame", data: data)
@@ -703,6 +717,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
                 self.ui.inbox = c.inbox
                 self.ui.today = c.today
                 self.ui.tabs = c.tabs ?? FrameUi.defaultTabs
+                self.ui.bar = c.bar
             }
         } else if !on, let id = countsSub {
             channel.unsubscribe(id)
@@ -734,6 +749,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
             ui.inbox = last.inbox
             ui.today = last.today
             ui.tabs = last.tabs ?? FrameUi.defaultTabs
+            ui.bar = last.bar
         }
         // The native list itself, from its kept view: it takes touches at once, and its intents
         // wait in the channel for the page (native-today-ios D4); a list's view is kept with its route.
@@ -867,6 +883,13 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         channel.intent("tab", args: args) { _ in }
     }
 
+    /// A tap on a place that is not a built-in tab (tab-bar-places D6): the web app opens it (`item`).
+    func item(_ id: String) {
+        capture(force: true)
+        guard channel.connected, let args = try? ContractRaw(encoding: ShellBarPress(id: id)) else { return }
+        channel.intent("item", args: args) { _ in }
+    }
+
     /// The add button: the native sheet over the screen where it adds a task, else the web app's own (D4).
     func add() {
         guard chrome.addTask == true, channel.connected else { return intent("open-quick-add") }
@@ -899,6 +922,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         coldRoute = nil
         topLaunch = n.launch
         ui.current = FrameUi.tabOf(n.route)
+        ui.barItem = n.barItem
         coldList = nil
         topList = n.list == true
         if depth == 0 { paneList = (topList || FrameUi.tabOf(n.route) == .today) ? n.route : nil }

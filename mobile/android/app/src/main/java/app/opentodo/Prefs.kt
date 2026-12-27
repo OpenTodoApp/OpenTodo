@@ -125,7 +125,19 @@ class Prefs(context: Context) {
     fun widgetTheme(widgetId: Int): WidgetTheme = WidgetTheme.parse(p.getString("widgetTheme:$widgetId", null))
 
     /** A widget's side and the account's theme colours it wears (glow-and-widget-colours D2). */
-    fun widgetLook(widgetId: Int): WidgetLook = WidgetLook(widgetTheme(widgetId), WidgetTheme.appColours(theme))
+    fun widgetLook(widgetId: Int): WidgetLook = WidgetLook(widgetTheme(widgetId), WidgetTheme.appColours(theme), widgetOpacity(widgetId))
+
+    /** calendar-widget-titles D4: how solid a widget's background is, in percent (100: as it always was). */
+    fun widgetOpacity(widgetId: Int): Int = p.getInt("widgetOpacity:$widgetId", 100).coerceIn(0, 100)
+
+    fun setWidgetOpacity(widgetId: Int, percent: Int) =
+        p.edit().apply { if (percent >= 100) remove("widgetOpacity:$widgetId") else putInt("widgetOpacity:$widgetId", percent.coerceIn(0, 100)) }.apply()
+
+    /** calendar-widget-titles D3: whether a Calendar widget lists the tasks completed on each day. */
+    fun calendarCompleted(widgetId: Int): Boolean = p.getBoolean("calendarCompleted:$widgetId", false)
+
+    fun setCalendarCompleted(widgetId: Int, on: Boolean) =
+        p.edit().apply { if (!on) remove("calendarCompleted:$widgetId") else putBoolean("calendarCompleted:$widgetId", true) }.apply()
 
     fun setWidgetTheme(widgetId: Int, theme: WidgetTheme) =
         p.edit().apply {

@@ -7,7 +7,7 @@
 // `today` view, while a surface subscribes, and the `task` and `undo` intents. Loaded lazily
 // by ShellChannelGate, only in a shell that opens the channel.
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import type { ShellCounts, ShellFindQuery, ShellFrame, ShellListView, ShellNavigate, ShellQuickAdd, ShellQuickAddLine, ShellShortcut, ShellSidebarView, ShellTabPress, ShellTaskIntent, ShellUndo } from '../generated/bridge'
+import type { ShellCounts, ShellFindQuery, ShellFrame, ShellListView, ShellNavigate, ShellQuickAdd, ShellQuickAddLine, ShellBarIcon, ShellBarPress, ShellShortcut, ShellSidebarView, ShellTabPress, ShellTaskIntent, ShellUndo } from '../generated/bridge'
 import { lazy } from '../lib/lazy'
 import { appearanceNow, effectiveSide, onAppearanceApplied, tabBarDestinations } from '../lib/appearance'
 import { useUpdateReason } from '../lib/appUpdate'
@@ -23,6 +23,7 @@ import type { ListFeed } from './surfaces/ListViewHost'
 import type { SidebarFeed } from './surfaces/SidebarViewHost'
 import type { QuickAddFeed } from './surfaces/QuickAddHost'
 import { findTasks } from './surfaces/findQuery'
+import { switchWorkspace, workspaceOfSwitchPath } from './workspaceNav'
 import { useOverlayDepth } from '../ui'
 import { logWinRequest } from './signals'
 import { syncNow } from '../lib/sync'
@@ -37,6 +38,8 @@ import { routeDepth } from './pageTransition'
 import { navigate, parseRoute, routePath, routeStep, useRoute, type Route } from './router'
 import { openTaskPage } from './taskTrail'
 import { shellCounts, useTabCounts } from './tabCounts'
+import { currentPlace, genericPlaceName, useTabBarPlaces } from './tabBarPlaces'
+import { placesChosen } from '../lib/tabBar'
 import { useToday } from './useViews'
 import { launchOpens, launchPending, launchRoute } from './startView'
 import { runShortcut } from './shortcuts/dispatch'
@@ -48,7 +51,11 @@ export function useShellCounts(): ShellCounts | null {
   const today = useToday()
   const enc = useEncryption()
   const locked = enc.enabled && !enc.unlocked
-  const order = tabBarDestinations(useUserPrefsRow()).join()
+  const row = useUserPrefsRow()
+  const order = tabBarDestinations(row).join()
+  // The person's places (tab-bar-places D6): sent only once chosen; an older shell never reads them.
+  const places = useTabBarPlaces()
+  const chosen = placesChosen(row)
   const [titles, setTitles] = useState(false)
   useEffect(() => {
     let on = true
@@ -61,9 +68,19 @@ export function useShellCounts(): ShellCounts | null {
     return () => clearInterval(id)
   }, [])
   return useMemo(
-    () => (live === undefined ? null : shellCounts(tab, live, today, new Date(minute), { locked, titles: titles && !enc.enabled, tabs: order.split(',') as ShellCounts['tabs'], encrypted: enc.enabled })),
-    [live, tab, today, minute, locked, titles, enc.enabled, order],
+    () => {
+      if (live === undefined) return null
+      const counts = shellCounts(tab, live, today, new Date(minute), { locked, titles: titles && !enc.enabled, tabs: order.split(',') as ShellCounts['tabs'], encrypted: enc.enabled })
+      // A view's or a project's name can say what the account holds: an encrypted account sends the generic one (D1).
+      return chosen ? { ...counts, bar: places.map((p) => ({ id: p.id, icon: barIcon(p.id), name: enc.enabled && p.id.includes(':') ? genericPlaceName(p.id) : p.label })) } : counts
+    },
+    [live, tab, today, minute, locked, titles, enc.enabled, order, chosen, places],
   )
+}
+
+/** The native icon of a place (tab-bar-places D5). */
+function barIcon(id: string): ShellBarIcon {
+  return id.startsWith('view:') ? 'view' : id.startsWith('project:') ? 'project' : id as ShellBarIcon
 }
 
 // The lists a launch can open on: the frame's cold-start picture is one of them (native-chrome-android D5).
@@ -325,6 +342,10 @@ export default function ShellChannelHost() {
   // An encrypted account's page titles can name its tasks: like the counts, they stay out (D1).
   const secret = useRef(enc.enabled)
   useLayoutEffect(() => { secret.current = enc.enabled })
+  // The bar's places, for the place whose screen a route is (tab-bar-places D6).
+  const tabPlaces = useTabBarPlaces()
+  const barPlaces = useRef(tabPlaces)
+  useLayoutEffect(() => { barPlaces.current = tabPlaces })
   const path = routePath(route)
   // The route is a list the `list` view draws (native-lists-android D5): a project only in its List layout.
   // A project's `navigated` waits for its layout, so a board never says it is a list for a moment.
@@ -354,7 +375,8 @@ export default function ShellChannelHost() {
     const send = (painted: boolean) => {
       const opens = launchOpens(path, launch.current)
       resend.current = painted ? { launch: opens, send: () => send(true) } : null
-      channel.event('navigated', { route: path, ...(document.title && !secret.current ? { title: document.title } : {}), canGoBack: history.length > 1, depth: routeDepth(parseRoute(path)), step, painted, ...withLaunch(opens), ...(isList ? { list: true } : {}) })
+      const item = currentPlace(barPlaces.current, parseRoute(path))
+      channel.event('navigated', { route: path, ...(document.title && !secret.current ? { title: document.title } : {}), canGoBack: history.length > 1, depth: routeDepth(parseRoute(path)), step, painted, ...withLaunch(opens), ...(isList ? { list: true } : {}), ...(item ? { barItem: item } : {}) })
     }
     let live = true
     const go = () => {
@@ -408,13 +430,23 @@ export function frame(ch: ShellChannel, available: boolean): () => void {
   setFrameState({ available: true, setting: false, hosted: false, insetBottom: 0 })
   const off = ch.on('frame', (d) => {
     const f = d as unknown as ShellFrame | undefined
-    if (f) setFrameState({ available: true, setting: f.setting === true, hosted: f.hosted === true, insetBottom: Math.max(0, f.insetBottom ?? 0), ...(f.sidebar === true ? { sidebar: true } : {}) })
+    if (!f) return
+    const room = (n: number | undefined) => Math.min(Math.max(0, n ?? 0), 400)
+    setFrameState({ available: true, setting: f.setting === true, hosted: f.hosted === true, insetBottom: Math.max(0, f.insetBottom ?? 0), ...(f.sidebar === true ? { sidebar: true } : {}),
+      ...(room(f.insetStart) ? { insetStart: room(f.insetStart) } : {}), ...(room(f.insetEnd) ? { insetEnd: room(f.insetEnd) } : {}) })
   })
   const offOut = setFrameOut({ chrome: (c) => ch.event('chrome', { ...c }), setting: (on) => ch.event('frame-setting', { on }) })
   // Only the frame decides where Back goes: one step back through the page's history (D3).
   ch.intent('back', async () => { history.back(); return done() })
   // A second task in the tablet's detail pane takes the first one's place (native-tablet-android D3).
-  ch.intent('navigate', async (args) => { const a = args as unknown as ShellNavigate; openRoute(parseRoute(a.route), a.replace === true); return done() })
+  ch.intent('navigate', async (args) => {
+    const a = args as unknown as ShellNavigate
+    // The native sidebar's workspace entries (#3537): switch as the web switcher does.
+    const ws = workspaceOfSwitchPath(a.route)
+    if (ws !== null) { await switchWorkspace(ws, parseRoute(location.pathname), true); return done() }
+    openRoute(parseRoute(a.route), a.replace === true)
+    return done()
+  })
   const act = async (fn: (a: NonNullable<ReturnType<typeof frameActions>>) => void) => {
     const a = frameActions()
     if (!a) return { error: 'not-found' as const, message: 'no hosted chrome' }
@@ -422,6 +454,8 @@ export function frame(ch: ShellChannel, available: boolean): () => void {
     return done()
   }
   ch.intent('tab', (args) => { const p = args as unknown as ShellTabPress; return act((a) => a.tab(p.tab, p.hold === true)) })
+  // A place of the person's bar (tab-bar-places D6): what its tab does in the web bar.
+  ch.intent('item', (args) => { const p = args as unknown as ShellBarPress; return act((a) => a.tab(p.id, p.hold === true)) })
   ch.intent('open-drawer', () => act((a) => a.openDrawer()))
   ch.intent('open-quick-add', () => act((a) => a.openQuickAdd()))
   return () => {

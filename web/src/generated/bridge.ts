@@ -55,6 +55,8 @@ export interface ShellCounts {
   tabs?: ShellTab[]
   /** The account is end-to-end encrypted (native-chrome-android D5): a shell keeps no picture of its pages for a cold start, as it may start locked. */
   encrypted?: boolean
+  /** The tab bar's four places as the person chose them (tab-bar-places D6), in order; absent: the bar is `tabs`, then Projects. A tap or hold on one comes back as the `item` intent. */
+  bar?: ShellBarItem[]
 }
 
 /** The `navigated` event: the page's route, its title for the native frame and whether Back stays in the app; for the frame (native-chrome-android D3) also the route's depth, the history step that reached it, and whether it has drawn. Sent when the route changes, and again with `painted` once it has drawn. */
@@ -71,6 +73,8 @@ export interface ShellNavigated {
   launch?: boolean
   /** The route is a list the `list` view draws (native-lists-android D5): Inbox, Upcoming, a project in its List layout, a label. Absent: it is not. */
   list?: boolean
+  /** The id of the tab bar's place whose screen this is (tab-bar-places D6), from `counts.bar`; absent: none is. */
+  barItem?: string
 }
 
 /** How a route was reached: a new history entry (push), a step back through history (pop), or the current entry replaced (replace). */
@@ -82,6 +86,22 @@ export type ShellTab = "inbox" | "today" | "upcoming" | "search" | "projects"
 /** The `tab` intent: the person tapped a tab of the native bar, or held it (`hold`), and the web app does what its own tab does. */
 export interface ShellTabPress {
   tab: ShellTab
+  hold?: boolean
+}
+
+/** The icon of a tab bar place (tab-bar-places D5): the built-in places, and one for every saved view and one for every project. */
+export type ShellBarIcon = "inbox" | "today" | "upcoming" | "anytime" | "calendar" | "projects" | "notes" | "habits" | "view" | "project"
+
+/** A place of the tab bar (tab-bar-places D6): its id, as the `item` intent and `navigated.barItem` name it, its icon (absent or unknown: a generic one) and its name, the tab's spoken name. */
+export interface ShellBarItem {
+  id: string
+  icon?: ShellBarIcon
+  name: string
+}
+
+/** The `item` intent: the person tapped a place of `counts.bar`, or held it (`hold`), and the web app does what its own tab does. */
+export interface ShellBarPress {
+  id: string
   hold?: boolean
 }
 
@@ -110,6 +130,10 @@ export interface ShellFrame {
   insetBottom?: number
   /** The frame draws the sidebar beside the page (native-tablet-android D1): the page leaves out its own sidebar, its drawer and its rail, as `hosted` leaves out the tab bar. */
   sidebar?: boolean
+  /** The room the frame's rail keeps over the page at its start edge, in CSS pixels: the page is drawn under the rail to the window's edge and lays its content out beside it, as beside its own rail. */
+  insetStart?: number
+  /** The same room at the page's end edge, where a rail lies on that side. */
+  insetEnd?: number
 }
 
 /** A word's colour in a native list, as the web app draws it: the accent (today), danger (late) or muted. */
@@ -609,7 +633,7 @@ export type ShellReminderWithdrawals = ShellReminderWithdrawal[]
 // shell: The bridge object and its answers (native-shells "The bridge is optional and versioned").
 
 /** A capability a shell lists in `capabilities`; a method of a capability the shell does not list is never called. */
-export type ShellCapability = "reminders" | "share" | "widgets" | "biometric" | "links" | "obsidian-links" | "system-bars" | "microphone" | "geofences" | "files" | "haptics" | "completion-sound" | "alarm-settings" | "urgent-alarms" | "background" | "pull-refresh" | "first-paint" | "push" | "app-links" | "scroll-top" | "focus" | "quick-add-notification" | "badge" | "surfaces" | "frame" | "root-back" | "app-lock" | "withdraw-reminders" | "list-reorder" | "list-move" | "row-details" | "capture"
+export type ShellCapability = "reminders" | "share" | "widgets" | "biometric" | "links" | "obsidian-links" | "system-bars" | "microphone" | "geofences" | "files" | "haptics" | "completion-sound" | "alarm-settings" | "urgent-alarms" | "background" | "pull-refresh" | "first-paint" | "push" | "app-links" | "scroll-top" | "focus" | "quick-add-notification" | "badge" | "surfaces" | "frame" | "root-back" | "app-lock" | "withdraw-reminders" | "list-reorder" | "list-move" | "row-details" | "capture" | "battery-settings"
 
 /** The answer of `scheduleReminders`: whether the shell may show notifications. */
 export type ShellPermission = "granted" | "denied" | "exact-denied"
@@ -771,6 +795,18 @@ export interface ShellWidgetCalendar {
   weekStart: number
   dayView: boolean
   days?: Record<string, number>
+  /** calendar-widget-titles: per date of this month's and next month's grids, the first open tasks (at most 3: timed ones first by time, then by priority, then by title), then that day's completed ones up to 3 in all. Absent from an older web app and while locked. */
+  items?: Record<string, ShellWidgetCalendarItem[]>
+  /** calendar-widget-titles: per date up to today, the tasks completed on it that Month shows with Show completed on. */
+  done?: Record<string, number>
+}
+
+/** One task in a Calendar widget day (calendar-widget-titles): its id (a tap opens it), its title, its project's colour as `#RRGGBB` when the project has one, and `done` when it was completed that day. */
+export interface ShellWidgetCalendarItem {
+  id: string
+  title: string
+  color?: string
+  done?: true
 }
 
 /** The Inbox widget (inbox-widget D1): the Inbox in its order, subtasks after their parent, at most 50. Locked: the count and no rows. */
@@ -833,7 +869,7 @@ export interface BridgeMethods {
 }
 
 /** The version of this contract (mobile/contract/VERSION), which a shell reports as `schema`. */
-export const CONTRACT_VERSION = 2
+export const CONTRACT_VERSION = 3
 
 /** The views of the version 2 channel: the arguments of a query or subscription and the data of its answer and pushes. */
 export interface ChannelViews {
@@ -850,6 +886,7 @@ export interface ChannelIntents {
   "navigate": { args: ShellNavigate; data: ShellIntentResult }
   "back": { args: undefined; data: ShellIntentResult }
   "tab": { args: ShellTabPress; data: ShellIntentResult }
+  "item": { args: ShellBarPress; data: ShellIntentResult }
   "open-drawer": { args: undefined; data: ShellIntentResult }
   "open-quick-add": { args: undefined; data: ShellIntentResult }
   "sync": { args: undefined; data: ShellIntentResult }
@@ -891,6 +928,9 @@ export const SINCE = {
   ShellNavStep: 1,
   ShellTab: 1,
   ShellTabPress: 1,
+  ShellBarIcon: 3,
+  ShellBarItem: 3,
+  ShellBarPress: 3,
   ShellNavigate: 1,
   ShellChrome: 1,
   ShellFrame: 1,
@@ -975,6 +1015,7 @@ export const SINCE = {
   ShellWidgetCompleted: 0,
   ShellWidgetUpcoming: 0,
   ShellWidgetCalendar: 0,
+  ShellWidgetCalendarItem: 2,
   ShellWidgetInbox: 0,
   ShellWidgetProject: 0,
   ShellWidgetBadge: 0,

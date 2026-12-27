@@ -6,7 +6,7 @@
 // every device converges by last-writer-wins.
 import { bulkLabel, planComplete, planLabels, planMove, planPriority, planReopen, planTrash, readTicked, repeatingStays, staysScheduled, staysScheduledLabel, toProposed, unschedulePatch } from './bulk'
 import { db, type AssistantUndo } from './db'
-import { formatDate, logicalToday } from './dates'
+import { describeDue, formatDate, logicalToday } from './dates'
 import { planSkip, seriesRule } from './recurring'
 import { duePatch, refusedSeries, seriesDateRefusal, withNotMoved } from './seriesDates'
 import { lineageRows } from './lineageRows'
@@ -95,7 +95,18 @@ export async function chooseNextActionUndoable(choice: NextChoice, label: string
 }
 
 /** Complete (subtree, or a series rolling forward) or reopen one task. */
-export async function completeUndoable(id: string, completed: boolean, opts: { now?: number; today?: string } = {}): Promise<UndoableResult & { completed?: boolean }> {
+/**
+ * The completion toast of a repeating task that moved on (start-view-key-next-date D3): the label
+ * with the series' new due in a row's words; undefined when the batch moved no series.
+ */
+function nextDateToast(task: Task, changes: readonly Change[], label: string, today: string): string | undefined {
+  if (!seriesRule(task)) return undefined
+  const due = changes.find((c) => c.entity === 'task' && c.entityId === task.id && c.patch.due)?.patch.due as Due | undefined
+  const when = due ? describeDue(due, today)?.label : undefined
+  return when ? t('{done}. Next: {when}', { done: label, when }) : undefined
+}
+
+export async function completeUndoable(id: string, completed: boolean, opts: { now?: number; today?: string } = {}): Promise<UndoableResult & { completed?: boolean; toast?: string }> {
   // A plain task needs only its subtree; a series plans its roll over every task
   // (its occurrence records). Reading all 10,000 tasks of a large account for every
   // tick queued the next writes behind it (list-rendering-at-scale).
@@ -121,7 +132,9 @@ export async function completeUndoable(id: string, completed: boolean, opts: { n
   // Completing ends the person's running entry on the task in the same step (time-tracking "Complete stops tracking").
   if (completed && !task.completed_at) changes.push(...await trackingStops(id, now))
   const result = await apply(changes, tickLabel(task, completed))
-  return { ...result, completed: completed && !task.completed_at && !!result.entry }
+  const done = completed && !task.completed_at && !!result.entry
+  const toast = done ? nextDateToast(task, changes, result.label, opts.today ?? logicalToday()) : undefined
+  return { ...result, completed: done, ...(toast ? { toast } : {}) }
 }
 
 /** Whether two field values are the same: an object (a due, a location) compared with its keys in one order. */

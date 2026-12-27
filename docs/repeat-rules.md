@@ -38,13 +38,13 @@ Rules are stored in English, whichever language you typed them in. Every detail 
 
 ## Complete, skip or split off one occurrence
 
-When you complete a repeating task, that occurrence is recorded in **Completed**, and the task moves to its next date. If it was overdue, it jumps to the next date from today, so missed occurrences don't pile up.
+When you complete a repeating task, that occurrence is recorded in **Completed**, and the task moves to its next date. If it was overdue, it jumps to the next date from today, so missed occurrences don't pile up. The message that confirms it names the next date, for example “Bins out” completed. Next: 4 Jan.
 
 The task's panel lists the days you completed it under **Completed**, newest first: the last five, and **Show all** for the rest. Skipped occurrences are not in it.
 
 The buttons under the rule handle the exceptions:
 
-- **Skip** (<kbd>Shift</kbd>+<kbd>S</kbd>) moves to the next date without recording a completion. Use it when this week's run is cancelled.
+- **Skip** (<kbd>Shift</kbd>+<kbd>K</kbd>) moves to the next date without recording a completion. Use it when this week's run is cancelled.
 - **This occurrence only** (<kbd>Shift</kbd>+<kbd>O</kbd>) splits the current occurrence off as a normal task you can change freely, while the series moves on. Use it when this week's meeting is on Thursday instead.
 
 Changing the title, notes, project, priority, labels or time of a repeating task changes the whole series.

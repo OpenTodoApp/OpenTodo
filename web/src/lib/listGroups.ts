@@ -16,7 +16,7 @@ import { t } from './i18n'
 import { logbookHeading, periodHeading, type LogbookGroup } from './logbook'
 import { compareByPosition, compareDueThenPriority } from './ordering'
 import { effectiveSection, groupBySection } from './sections'
-import { breadcrumbOf, buildTaskTree } from './subtasks'
+import { breadcrumbOf, buildTaskTree, liveProgress } from './subtasks'
 import { effectiveParents, flattenTree, type Tree, type TreeNode } from './tree'
 import { fieldSortId, type FieldDef, type Label, type Membership, type Project, type Section, type Task } from './types'
 import { compareTasks, groupTasks, inAnytime, inLater, inToday, inUpcoming, isSomeday, noProjectHeading } from './views'
@@ -26,6 +26,9 @@ import type { DayPart } from './dayParts'
 import { linkedPlaceId } from './locations'
 import { spanOf } from './span'
 import { locateById, noteChanges, patchOrdered, patchSorted, type TaskChange } from './taskDelta'
+import { heldBack, parentBlockers } from './heldBack'
+import { liveBlocked } from './dependencies'
+import { taskIndexOf } from './liveTasks'
 
 /** The list views TaskListView renders, as the router names them. */
 export type ListScope =
@@ -300,8 +303,13 @@ export function tasksForView(scope: ListScope, allTasks: readonly Task[], projec
     // Someday and Anytime (someday-and-evening D5), grouped by project in listGroups.
     case 'someday':
       return all.filter((task) => !task.completed_at && isSomeday(task) && !assignedToSomeoneElse(task, me)).sort(compareByPosition)
-    case 'anytime':
-      return all.filter((task) => inAnytime(task, today) && !assignedToSomeoneElse(task, me)).sort(compareByPosition)
+    case 'anytime': {
+      // A subtask follows its parent (anytime-follows-parent): out while a task above it is not available.
+      const byId = taskIndexOf(allTasks)
+      const blocked = liveBlocked(allTasks)
+      return all.filter((task) => inAnytime(task, today) && !assignedToSomeoneElse(task, me)
+        && !heldBack(task, (id) => byId.get(id), today, (id) => blocked.has(id))).sort(compareByPosition)
+    }
     case 'completed':
       // The logbook pages through every completion (completed-date-filters D4);
       // a habit's skipped occurrence record is not a completion (habits D6).
@@ -324,6 +332,17 @@ export function tasksForView(scope: ListScope, allTasks: readonly Task[], projec
 export interface ViewPatchContext {
   parentOf: InboxParentOf
   hasChildren: (id: string) => boolean
+  /** Anytime (anytime-follows-parent): any task of the snapshot, whether one is blocked, and whether one blocks a task with subtasks. */
+  taskOf: (id: string) => Task | undefined
+  blocked: (id: string) => boolean
+  blocksAParent: (id: string) => boolean
+}
+
+/** The ViewPatchContext of a snapshot. */
+export function viewPatchContext(tasks: readonly Task[]): ViewPatchContext {
+  const byId = (id: string) => taskIndexOf(tasks).get(id)
+  return { parentOf: byId, hasChildren: (id) => liveProgress(tasks).has(id), taskOf: byId,
+    blocked: (id) => liveBlocked(tasks).has(id), blocksAParent: (id) => parentBlockers(tasks).has(id) }
 }
 
 /**
@@ -357,8 +376,13 @@ export function patchViewTasks(prev: Task[], changes: readonly TaskChange[], sco
       return upcomingToday ? null : patchOrdered(prev, changes, (task) => shown(task) && inUpcoming(task, today) && !assignedToSomeoneElse(task, me), compareDueThenPriority)
     case 'someday':
       return patchOrdered(prev, changes, (task) => shown(task) && !task.completed_at && isSomeday(task) && !assignedToSomeoneElse(task, me), compareByPosition)
-    case 'anytime':
-      return patchOrdered(prev, changes, (task) => shown(task) && inAnytime(task, today) && !assignedToSomeoneElse(task, me), compareByPosition)
+    case 'anytime': {
+      // A change to a parent, or to what blocks one, moves its subtasks too: worked out in full.
+      const { taskOf, blocked, blocksAParent } = ctx
+      if (changes.some((c) => ctx.hasChildren(c.id) || blocksAParent(c.id))) return null
+      return patchOrdered(prev, changes, (task) => shown(task) && inAnytime(task, today) && !assignedToSomeoneElse(task, me)
+        && !heldBack(task, taskOf, today, blocked), compareByPosition)
+    }
     case 'completed':
       return patchOrdered(prev, changes, (task) => shown(task) && !!task.completed_at && !task.skipped, byDone)
     case 'project': {

@@ -207,15 +207,15 @@ func AppToICalPriority(p int) int {
 	return 0
 }
 
-// ICalToAppPriority is the inbound table: 1–3→1, 4–6→2, 7–9→3, 0 or anything
-// else→4.
+// ICalToAppPriority is the inbound table, RFC 5545's high, medium and low:
+// 1–4→1, 5→2, 6–9→3, 0 or anything else→4.
 func ICalToAppPriority(p int) int {
 	switch {
-	case p >= 1 && p <= 3:
+	case p >= 1 && p <= 4:
 		return 1
-	case p >= 4 && p <= 6:
+	case p == 5:
 		return 2
-	case p >= 7 && p <= 9:
+	case p >= 6 && p <= 9:
 		return 3
 	}
 	return 4

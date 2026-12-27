@@ -45,19 +45,39 @@ object Scheduler {
         // android-urgent-alarms D4: the channel exists before the first alarm, also for one marked urgent on another device.
         if (list.any { it.urgent }) Notifier.ensureUrgentChannel(context)
         arm(context, list)
+        armCheck(context, ReminderSchedule.checkAt(list, now))
     }
 
     /** Re-arms the stored schedule (after a reboot or a change of the exact-alarm permission). */
     fun rearm(context: Context) {
         val prefs = Prefs(context)
-        val list = ReminderSchedule.parse(prefs.reminders, System.currentTimeMillis())
+        val now = System.currentTimeMillis()
+        val list = ReminderSchedule.parse(prefs.reminders, now)
         arm(context, list)
+        armCheck(context, ReminderSchedule.checkAt(list, now))
     }
 
     fun clear(context: Context) {
         val prefs = Prefs(context)
         cancelAll(context, prefs)
+        armCheck(context, null)
         prefs.reminders = "[]"
+    }
+
+    /** The wake-up that refreshes the schedule before the next reminder (android-reminders-on-time); one at a time. */
+    private fun checkIntent(context: Context): PendingIntent {
+        val intent = Intent(context, AlarmReceiver::class.java).setData(Uri.parse(AlarmReceiver.CHECK))
+        return PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+    }
+
+    /**
+     * Arms the check at [at], replacing the one before, or cancels it for null. Inexact and allowed
+     * while idle: a few minutes late is fine, and it needs no exact-alarm permission.
+     */
+    private fun armCheck(context: Context, at: Long?) {
+        val am = context.getSystemService(AlarmManager::class.java)
+        val pi = checkIntent(context)
+        if (at == null) am.cancel(pi) else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
     }
 
     private fun cancelAll(context: Context, prefs: Prefs) {
@@ -321,9 +341,18 @@ object Notifier {
 
 class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        // android-reminders-on-time: before the next reminder, and after each one, the web app syncs
+        // and hands over the schedule again, so a reminder moved or completed elsewhere follows.
+        if (intent.data?.toString() == CHECK) return HiddenRun.enqueueRefresh(context)
         val id = intent.data?.schemeSpecificPart ?: return
         val r = Scheduler.find(context, id) ?: return
         Notifier.reminder(context, r)
+        HiddenRun.enqueueRefresh(context)
+    }
+
+    companion object {
+        /** The check's address; a reminder's is `opentodo-reminder:<id>`, so the two never meet. */
+        const val CHECK = "opentodo-check:next"
     }
 }
 

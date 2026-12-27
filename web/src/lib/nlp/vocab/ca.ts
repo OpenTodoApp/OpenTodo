@@ -48,6 +48,7 @@ export const ca: Vocabulary = {
   thisBefore: ['aquest', 'aquesta'],
   inWords: ["d'aquí a", 'en'],
   oneWords: ['un', 'una'],
+  countWords: { dos: 2, dues: 2, tres: 3, quatre: 4, cinc: 5, sis: 6, set: 7, vuit: 8, nou: 9, deu: 10, onze: 11, dotze: 12 },
   units: {
     minute: ['minut', 'minuts', 'min'],
     hour: ['hora', 'hores'],

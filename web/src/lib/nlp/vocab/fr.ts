@@ -47,6 +47,7 @@ export const fr: Vocabulary = {
   thisBefore: ['ce', 'cette'],
   inWords: ['dans'],
   oneWords: ['un', 'une'],
+  countWords: { deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9, dix: 10, onze: 11, douze: 12 },
   units: {
     minute: ['minute', 'minutes', 'min'],
     hour: ['heure', 'heures'],

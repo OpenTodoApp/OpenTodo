@@ -6,7 +6,7 @@
 // line, the understood fields as chips and a tool row with send (palette-quick-add D7).
 // It stays open after an add, the field empty and focused for the next task, until
 // the user closes it (quick-add-keep-adding D1).
-import { Popover } from '../ui'
+import { Popover, useMediaQuery } from '../ui'
 import type { RefObject } from 'react'
 import { useLabels, useProjects } from '../lib/localData'
 import { logicalToday } from '../lib/dates'
@@ -153,9 +153,12 @@ export function QuickAddSheet({ open, onClose, anchor, route, userId, context }:
     if (added) showBulkToast(added.label, added.undoId)
   }
   // Where the task goes, as the list's own quick add says it on a wide screen (placeholderFor).
+  // Below 768 px the floating add button sits at the bottom edge: a panel above it would be
+  // under the keyboard (iPad mini, GitHub issue 3537), so the sheet stays a bottom sheet there.
+  const tablet = useMediaQuery('(min-width: 48rem)')
   const placeholder = due && route.view === 'today' ? t('Add a task for today…') : due && route.view === 'upcoming' ? t('Add a task for tomorrow…') : t('Add a task…')
   return (
-    <Popover open={open} onClose={onClose} anchor={anchor} label={t('Add a task')} side="top" align="end" width="sm:w-96" className="pt-3 pb-0">
+    <Popover open={open} onClose={onClose} anchor={anchor} sheet={!tablet} label={t('Add a task')} side="top" align="end" width="sm:w-96" className="pt-3 pb-0">
       <div data-quick-add-sheet>
         {context && <p className="user-text px-3 pb-2 text-meta text-muted" data-quick-add-section>{t('Add a task to {sectionName}', { sectionName: context.sectionName })}</p>}
         <span className="sr-only" role="status" aria-live="polite" data-sheet-added>{added > 0 && <span key={added}>{t('Added')}</span>}</span>

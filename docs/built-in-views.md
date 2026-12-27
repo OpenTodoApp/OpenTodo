@@ -42,13 +42,13 @@ Each project can also be shown three ways: as a **List**, as a **Board** with a 
 
 ## Anytime, for when you have time
 
-Anytime lists every open task with no date or start, grouped by project; [quick add](quick-add.md) here adds an undated one. A task leaves it as soon as it gets a date, from any device.
+Anytime lists every open task with no date or start, grouped by project; [quick add](quick-add.md) here adds an undated one. A task leaves it once dated, on any device.
 
 **First task per project** in its menu shows only each project's [next action](method/do.md), by context. This device remembers the choice.
 
 ## Park ideas in Someday
 
-Someday holds the tasks you parked: ideas and maybes you don't want to see every day; [quick add](quick-add.md) here parks what you add. They stay out of Today, Upcoming, Anytime and the counts, and are listed here by project and under **Later** in their project. Press <kbd>n</kbd> on a task to park it or bring it back.
+Someday holds the tasks you parked: ideas and maybes you don't want to see every day; [quick add](quick-add.md) here parks what you add. They stay out of Today, Upcoming, Anytime (with their subtasks) and the counts, and are listed here by project and under **Later** in their project. Press <kbd>n</kbd> on a task to park it or bring it back.
 
 ## Quick filters
 

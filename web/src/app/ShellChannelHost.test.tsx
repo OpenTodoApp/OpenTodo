@@ -9,6 +9,8 @@ import { db, setMeta } from '../lib/db'
 import { publishEncryption } from '../lib/e2ee'
 import { applyOps, completeTask, createTask, resetDeviceId } from '../lib/ops'
 import { navigate } from './router'
+import { readWorkspaceState, storeWorkspaces } from '../lib/workspaces'
+import type { WorkspaceEntry } from '../lib/types'
 import { leaveTaskPage, taskTrail } from './taskTrail'
 import { frameState, isFramed, reportChrome, requestFrameSetting, setFrameActions } from './nativeFrame'
 import { render, waitFor } from '../ui/test-utils'
@@ -267,6 +269,24 @@ describe('the channel host', () => {
     fromShell({ id: 'n2', kind: 'intent', name: 'navigate', args: { route: '/task/b', replace: true } })
     await waitFor(() => navs().some((n) => n.route === '/task/b'), 'task b')
     expect(navs().find((n) => n.route === '/task/b')).toMatchObject({ step: 'replace' })
+    fromShell({ id: 'sb', kind: 'unsubscribe' })
+    await r.unmount()
+  })
+
+  it('switches workspace from the sidebar view and keeps the page clear of the rail (#3537, #3622)', async () => {
+    asShell(['surfaces', 'frame'])
+    await storeWorkspaces([{ id: 'w1', name: 'Personal', default: true, role: 'owner', ownerId: 'me' }, { id: 'w2', name: 'Family', role: 'owner', ownerId: 'me' }] as WorkspaceEntry[])
+    const r = await render(<ShellChannelGate />)
+    await waitFor(() => events().includes('ready'), 'ready')
+    fromShell({ id: 'fr', kind: 'event', name: 'frame', data: { setting: true, hosted: true, sidebar: true, insetStart: 96, insetEnd: 5000 } })
+    expect(frameState()).toMatchObject({ insetStart: 96, insetEnd: 400 })
+    fromShell({ id: 'sb', kind: 'subscribe', name: 'sidebar' })
+    const group = () => ([...sent].reverse().find((m) => m.id === 'sb' && m.data)?.data as ShellSidebarView | undefined)?.groups.find((g) => g.id === 'workspaces')
+    await waitFor(() => group() !== undefined, 'workspaces group')
+    expect(group()!.entries.map((e) => e.route)).toEqual(['/workspaces/*', '/workspaces/w2'])
+    fromShell({ id: 'w', kind: 'intent', name: 'navigate', args: { route: '/workspaces/w2' } })
+    await waitFor(async () => (await readWorkspaceState()).current === 'w2', 'switched')
+    await waitFor(() => group()?.title === 'Workspace: Family', 'the view follows')
     fromShell({ id: 'sb', kind: 'unsubscribe' })
     await r.unmount()
   })

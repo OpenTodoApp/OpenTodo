@@ -6,7 +6,7 @@ import { flushSync } from 'react-dom'
 import type { Task } from '../../lib/types'
 import { DESKTOP_HEADER_QUERY, useMediaQuery } from '../../ui'
 import type { RowMenuItems } from '../bulk/BulkActions'
-import { panelTaskId, setPanelTaskId, sidePanelDocks, taskSplitDocks, watchPanelTaskId } from '../panel'
+import { panelTaskId, setPanelTaskId, settleFollow, sidePanelDocks, taskSplitDocks, watchPanelTaskId } from '../panel'
 import { openTaskPage } from '../taskTrail'
 import { panelOpensPage } from '../../lib/rowClickPref'
 
@@ -62,6 +62,7 @@ export function useRowMenuItems(editable: boolean, editTitle: (id: string) => vo
   const wide = useMediaQuery(DESKTOP_HEADER_QUERY)
   const openDetails = useCallback((id: string) => {
     setSelectedId(id)
+    settleFollow()
     if (taskSplitDocks() && (!sidePanelDocks() || (panelTaskId() === id && panelOpensPage()))) openTaskPage(id)
     else setPanelTaskId(id)
   }, [setSelectedId])

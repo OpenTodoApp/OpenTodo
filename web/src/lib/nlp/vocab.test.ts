@@ -25,7 +25,7 @@ export function exportVocab() {
   return Object.fromEntries(Object.entries(VOCABULARIES).map(([code, v]) => {
     const out: Record<string, unknown> = {}
     for (const [k, x] of Object.entries(v)) {
-      if (k === 'dayWords' || k === 'timeWords' || k === 'everyOne' || k === 'ordinals' || k === 'ordinalsBeforeWeekday') {
+      if (k === 'dayWords' || k === 'timeWords' || k === 'everyOne' || k === 'ordinals' || k === 'ordinalsBeforeWeekday' || k === 'countWords') {
         out[k] = Object.fromEntries(Object.entries(x as Record<string, unknown>).map(([p, val]) => [normalize(p), val]))
       } else out[k] = fold(x)
     }

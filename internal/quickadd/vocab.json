@@ -221,6 +221,19 @@
    "an",
    "one"
   ],
+  "countWords": {
+   "two": 2,
+   "three": 3,
+   "four": 4,
+   "five": 5,
+   "six": 6,
+   "seven": 7,
+   "eight": 8,
+   "nine": 9,
+   "ten": 10,
+   "eleven": 11,
+   "twelve": 12
+  },
   "units": {
    "minute": [
     "minute",
@@ -616,6 +629,19 @@
    "eine",
    "ein"
   ],
+  "countWords": {
+   "zwei": 2,
+   "drei": 3,
+   "vier": 4,
+   "funf": 5,
+   "sechs": 6,
+   "sieben": 7,
+   "acht": 8,
+   "neun": 9,
+   "zehn": 10,
+   "elf": 11,
+   "zwolf": 12
+  },
   "units": {
    "minute": [
     "minute",
@@ -993,6 +1019,19 @@
    "un",
    "une"
   ],
+  "countWords": {
+   "deux": 2,
+   "trois": 3,
+   "quatre": 4,
+   "cinq": 5,
+   "six": 6,
+   "sept": 7,
+   "huit": 8,
+   "neuf": 9,
+   "dix": 10,
+   "onze": 11,
+   "douze": 12
+  },
   "units": {
    "minute": [
     "minute",
@@ -1378,6 +1417,19 @@
    "una",
    "uno"
   ],
+  "countWords": {
+   "due": 2,
+   "tre": 3,
+   "quattro": 4,
+   "cinque": 5,
+   "sei": 6,
+   "sette": 7,
+   "otto": 8,
+   "nove": 9,
+   "dieci": 10,
+   "undici": 11,
+   "dodici": 12
+  },
   "units": {
    "minute": [
     "minuto",
@@ -1752,6 +1804,19 @@
    "un",
    "una"
   ],
+  "countWords": {
+   "dos": 2,
+   "tres": 3,
+   "cuatro": 4,
+   "cinco": 5,
+   "seis": 6,
+   "siete": 7,
+   "ocho": 8,
+   "nueve": 9,
+   "diez": 10,
+   "once": 11,
+   "doce": 12
+  },
   "units": {
    "minute": [
     "minuto",
@@ -2134,6 +2199,20 @@
    "um",
    "uma"
   ],
+  "countWords": {
+   "dois": 2,
+   "duas": 2,
+   "tres": 3,
+   "quatro": 4,
+   "cinco": 5,
+   "seis": 6,
+   "sete": 7,
+   "oito": 8,
+   "nove": 9,
+   "dez": 10,
+   "onze": 11,
+   "doze": 12
+  },
   "units": {
    "minute": [
     "minuto",
@@ -2524,6 +2603,19 @@
    "een",
    "een"
   ],
+  "countWords": {
+   "twee": 2,
+   "drie": 3,
+   "vier": 4,
+   "vijf": 5,
+   "zes": 6,
+   "zeven": 7,
+   "acht": 8,
+   "negen": 9,
+   "tien": 10,
+   "elf": 11,
+   "twaalf": 12
+  },
   "units": {
    "minute": [
     "minuut",
@@ -2913,6 +3005,7 @@
   "oneWords": [
    "bir"
   ],
+  "countWords": {},
   "units": {
    "minute": [
     "dakika",
@@ -3308,6 +3401,18 @@
    "jedna",
    "jedno"
   ],
+  "countWords": {
+   "dwa": 2,
+   "dwie": 2,
+   "trzy": 3,
+   "cztery": 4,
+   "piec": 5,
+   "szesc": 6,
+   "siedem": 7,
+   "osiem": 8,
+   "dziewiec": 9,
+   "dziesiec": 10
+  },
   "units": {
    "minute": [
     "minuta",
@@ -3783,6 +3888,18 @@
    "одну",
    "одно"
   ],
+  "countWords": {
+   "два": 2,
+   "две": 2,
+   "три": 3,
+   "четыре": 4,
+   "пять": 5,
+   "шесть": 6,
+   "семь": 7,
+   "восемь": 8,
+   "девять": 9,
+   "десять": 10
+  },
   "units": {
    "minute": [
     "минута",
@@ -4265,6 +4382,7 @@
    "viena",
    "vienu"
   ],
+  "countWords": {},
   "units": {
    "minute": [
     "minute",
@@ -4664,6 +4782,20 @@
    "un",
    "una"
   ],
+  "countWords": {
+   "dos": 2,
+   "dues": 2,
+   "tres": 3,
+   "quatre": 4,
+   "cinc": 5,
+   "sis": 6,
+   "set": 7,
+   "vuit": 8,
+   "nou": 9,
+   "deu": 10,
+   "onze": 11,
+   "dotze": 12
+  },
   "units": {
    "minute": [
     "minut",
@@ -5068,6 +5200,19 @@
    "en",
    "ett"
   ],
+  "countWords": {
+   "tva": 2,
+   "tre": 3,
+   "fyra": 4,
+   "fem": 5,
+   "sex": 6,
+   "sju": 7,
+   "atta": 8,
+   "nio": 9,
+   "tio": 10,
+   "elva": 11,
+   "tolv": 12
+  },
   "units": {
    "minute": [
     "minut",

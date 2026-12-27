@@ -1,0 +1,20 @@
+[
+  {"name": "top-level task", "today": "2026-12-25", "tasks": [{"id": "a"}], "task": "a", "held": false},
+  {"name": "parent available", "today": "2026-12-25", "tasks": [{"id": "p"}, {"id": "a", "parent_id": "p"}], "task": "a", "held": false},
+  {"name": "parent in Someday", "today": "2026-12-25", "tasks": [{"id": "p", "start": "someday"}, {"id": "a", "parent_id": "p"}], "task": "a", "held": true},
+  {"name": "parent starts tomorrow", "today": "2026-12-25", "tasks": [{"id": "p", "start": "2026-12-26"}, {"id": "a", "parent_id": "p"}], "task": "a", "held": true},
+  {"name": "parent started today", "today": "2026-12-25", "tasks": [{"id": "p", "start": "2026-12-25"}, {"id": "a", "parent_id": "p"}], "task": "a", "held": false},
+  {"name": "parent started earlier", "today": "2026-12-25", "tasks": [{"id": "p", "start": "2026-12-01"}, {"id": "a", "parent_id": "p"}], "task": "a", "held": false},
+  {"name": "parent next month", "today": "2026-12-25", "tasks": [{"id": "p", "sector": "2027-01"}, {"id": "a", "parent_id": "p"}], "task": "a", "held": true},
+  {"name": "parent next week", "today": "2026-12-25", "tasks": [{"id": "p", "sector": "2026-W53"}, {"id": "a", "parent_id": "p"}], "task": "a", "held": true},
+  {"name": "parent this week", "today": "2026-12-25", "tasks": [{"id": "p", "sector": "2026-W52"}, {"id": "a", "parent_id": "p"}], "task": "a", "held": false},
+  {"name": "parent this month", "today": "2026-12-25", "tasks": [{"id": "p", "sector": "2026-12"}, {"id": "a", "parent_id": "p"}], "task": "a", "held": false},
+  {"name": "parent this quarter", "today": "2026-12-25", "tasks": [{"id": "p", "sector": "2026-Q4"}, {"id": "a", "parent_id": "p"}], "task": "a", "held": false},
+  {"name": "parent carried over", "today": "2026-12-25", "tasks": [{"id": "p", "sector": "2026-11"}, {"id": "a", "parent_id": "p"}], "task": "a", "held": false},
+  {"name": "parent next quarter", "today": "2026-12-25", "tasks": [{"id": "p", "sector": "2027-Q1"}, {"id": "a", "parent_id": "p"}], "task": "a", "held": true},
+  {"name": "parent blocked", "today": "2026-12-25", "tasks": [{"id": "p", "blocked": true}, {"id": "a", "parent_id": "p"}], "task": "a", "held": true},
+  {"name": "grandparent in Someday", "today": "2026-12-25", "tasks": [{"id": "g", "start": "someday"}, {"id": "p", "parent_id": "g"}, {"id": "a", "parent_id": "p"}], "task": "a", "held": true},
+  {"name": "completed parent in Someday", "today": "2026-12-25", "tasks": [{"id": "p", "start": "someday", "completed_at": 1760000000000}, {"id": "a", "parent_id": "p"}], "task": "a", "held": false},
+  {"name": "unknown parent", "today": "2026-12-25", "tasks": [{"id": "a", "parent_id": "gone"}], "task": "a", "held": false},
+  {"name": "parent loop", "today": "2026-12-25", "tasks": [{"id": "p", "parent_id": "a"}, {"id": "a", "parent_id": "p"}], "task": "a", "held": false}
+]

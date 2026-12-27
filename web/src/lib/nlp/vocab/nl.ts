@@ -51,6 +51,7 @@ export const nl: Vocabulary = {
   thisBefore: ['deze', 'dit', 'komende', 'aanstaande'],
   inWords: ['over'],
   oneWords: ['een', 'één'],
+  countWords: { twee: 2, drie: 3, vier: 4, vijf: 5, zes: 6, zeven: 7, acht: 8, negen: 9, tien: 10, elf: 11, twaalf: 12 },
   units: {
     minute: ['minuut', 'minuten', 'min'],
     hour: ['uur', 'uren'],

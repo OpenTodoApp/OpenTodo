@@ -521,7 +521,7 @@ func (r *Registry) queryTasks(snap *snapshot, q taskQuery) (map[string]any, erro
 				continue
 			}
 		case "anytime":
-			if !inbox.Anytime(plannedOf(t)) {
+			if !inbox.Anytime(plannedOf(t)) || snap.heldBack(t, today) {
 				continue
 			}
 		}
@@ -879,6 +879,18 @@ func (r *Registry) todaySummary(ctx context.Context, userID string, a args) (map
 }
 
 // plannedOf is the part of a task the Someday and Anytime rules read.
+// heldBack reports a task whose parent, or an open task above it, is not
+// available now (anytime-follows-parent): such a subtask is not in Anytime.
+func (snap *snapshot) heldBack(t opsync.Entity, today string) bool {
+	return inbox.HeldBack(str(t, "parent_id"), today, func(id string) (inbox.Above, bool) {
+		a := snap.task(id)
+		if a == nil {
+			return inbox.Above{}, false
+		}
+		return inbox.Above{Planned: plannedOf(a), ParentID: str(a, "parent_id"), Blocked: snap.blockedNow(a)}, true
+	})
+}
+
 func plannedOf(t opsync.Entity) inbox.Planned {
 	return inbox.Planned{Start: t.String("start"), HasDue: taskDue(t) != nil, HasDeadline: t.String("deadline") != "", Sector: t.String("sector"),
 		Completed: !isOpen(t), Deleted: deleted(t)}

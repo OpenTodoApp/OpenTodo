@@ -96,7 +96,9 @@ in Someday clears its due date and so ends the repetition.
 - **Completion-relative rules**: the next occurrence is counted from the local
   date of completion. `every 3 days after completion` due Monday and completed on
   Wednesday is next due Saturday; completed on the Sunday before, it is next due
-  Wednesday.
+  Wednesday. Completing it again on the same day gives the same due date each
+  time: the date counted from the completion day stands even when an earlier
+  completion that day already wrote a record for it.
 - **Month ends**: `every month` due 31 January moves to 28 (or 29) February. The
   rule has no memory of the original day, so the following month is the 28th too;
   use `every 31st` or `every last day` to stay at the end of the month.
@@ -210,9 +212,10 @@ skipped.
 ### Exceptions
 
 A date with a record is an *exception* of its series: no projection is drawn there,
-and moving the series on (completing, skipping, This occurrence only) goes to the
-first occurrence date after the current one that is not an exception. Completing
-Wednesday early in a `every mon, wed, fri` series due Monday makes Monday's
+and moving a calendar series on (completing, skipping, This occurrence only) goes to
+the first occurrence date after the current one that is not an exception. A
+completion-relative series instead always lands on the date counted from the day it
+was completed, record or not. Completing Wednesday early in a `every mon, wed, fri` series due Monday makes Monday's
 completion move the series to Friday. Nothing is stored on the series: the
 exceptions are read from the records, so two devices that act on different dates
 offline keep both.

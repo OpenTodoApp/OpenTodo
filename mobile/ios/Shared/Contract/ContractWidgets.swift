@@ -234,15 +234,71 @@ public struct ShellWidgetCalendar: Codable, Equatable, Sendable, ContractValidat
     public var weekStart: Int
     public var dayView: Bool
     public var days: [String: Int]?
+    /// calendar-widget-titles: per date of this month's and next month's grids, the first open tasks (at most 3: timed ones first by time, then by priority, then by title), then that day's completed ones up to 3 in all. Absent from an older web app and while locked.
+    public var items: [String: [ShellWidgetCalendarItem]]?
+    /// calendar-widget-titles: per date up to today, the tasks completed on it that Month shows with Show completed on.
+    public var done: [String: Int]?
 
-    public init(weekStart: Int, dayView: Bool, days: [String: Int]? = nil) {
+    public init(weekStart: Int, dayView: Bool, days: [String: Int]? = nil, items: [String: [ShellWidgetCalendarItem]]? = nil, done: [String: Int]? = nil) {
         self.weekStart = weekStart
         self.dayView = dayView
         self.days = days
+        self.items = items
+        self.done = done
     }
 
     /// The limits Codable does not check: lengths, patterns, item counts and constants.
     public func validate() throws {
+        if let v = items {
+            for item in v.values {
+                guard item.count <= 3 else { throw ContractError.invalid("ShellWidgetCalendar.items") }
+                for item in item {
+                    try item.validate()
+                }
+            }
+        }
+    }
+}
+
+/// One task in a Calendar widget day (calendar-widget-titles): its id (a tap opens it), its title, its project's colour as `#RRGGBB` when the project has one, and `done` when it was completed that day.
+public struct ShellWidgetCalendarItem: Codable, Equatable, Sendable, ContractValidating {
+    public var id: String
+    public var title: String
+    public var color: String?
+    public var done: Bool?
+
+    public init(id: String, title: String, color: String? = nil, done: Bool? = nil) {
+        self.id = id
+        self.title = title
+        self.color = color
+        self.done = done
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case title
+        case color
+        case done
+    }
+
+    public init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        id = try values.decode(String.self, forKey: .id)
+        title = try values.decode(String.self, forKey: .title)
+        color = try values.decodeIfPresent(String.self, forKey: .color)
+        done = (try? values.decodeIfPresent(Bool.self, forKey: .done)) == true ? true : nil
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard id.utf16.count <= 100 else { throw ContractError.invalid("ShellWidgetCalendarItem.id") }
+        guard title.utf16.count <= 200 else { throw ContractError.invalid("ShellWidgetCalendarItem.title") }
+        if let v = color {
+            guard v.range(of: "^#[0-9A-Fa-f]{6}$", options: .regularExpression) != nil else { throw ContractError.invalid("ShellWidgetCalendarItem.color") }
+        }
+        if let v = done {
+            guard v == true else { throw ContractError.invalid("ShellWidgetCalendarItem.done") }
+        }
     }
 }
 

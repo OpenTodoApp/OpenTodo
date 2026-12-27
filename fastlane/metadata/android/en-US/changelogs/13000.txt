@@ -1,0 +1,8 @@
+• Choose the four places of the tab bar.
+• Calendar widget: task names, and a Background setting for every widget.
+• Reminders follow changes made on your other devices.
+• Every push kind you chose shows, not only reminders.
+• Alerts for changes in a shared project.
+• A calmer calendar with dots in the Month.
+• Add task from the app icon or tile opens the native sheet.
+• Workspaces and icons in the tablet's sidebar.

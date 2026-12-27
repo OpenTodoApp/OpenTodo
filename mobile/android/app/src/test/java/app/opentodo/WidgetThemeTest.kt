@@ -27,4 +27,11 @@ class WidgetThemeTest {
         assertNotEquals(light.muted, dark.muted)
         assertNotEquals(light.accent, dark.accent)
     }
+
+    /** calendar-widget-titles D4: the background's alpha scales, the colour stays. */
+    @Test fun opacityScalesTheAlphaOnly() {
+        assertEquals(0x7FFFFFFF, WidgetTheme.withOpacity(0xFFFFFFFF.toInt(), 50))
+        assertEquals(0x001E2226, WidgetTheme.withOpacity(0xFF1E2226.toInt(), 0))
+        assertEquals(0xFF1E2226.toInt(), WidgetTheme.withOpacity(0xFF1E2226.toInt(), 100))
+    }
 }

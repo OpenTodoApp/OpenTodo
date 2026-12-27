@@ -746,6 +746,10 @@ var Schema = map[string]map[string]Field{
 		// GitHub issue #3102): the project's List also shows the open tasks of
 		// every sub-project at any depth. Personal like the row; missing reads as off.
 		"sub_projects": {Kind: kBool, Default: `false`},
+		// Notify me of changes (OpenSpec change shared-list-alerts, design D1):
+		// the server tells this user when someone else changes the tasks of this
+		// shared project. Personal like the row; missing reads as off.
+		"notify_changes": {Kind: kBool, Default: `false`},
 	},
 	// user_prefs: one user's date and time preferences (OpenSpec change
 	// `date-time-preferences`, design D1). Clients write a single row with the
@@ -922,6 +926,12 @@ var Schema = map[string]map[string]Field{
 		// order; clients ignore and keep ids they do not know. Separate from
 		// sidebar_destinations, which keeps meaning "promoted".
 		"sidebar_order": {Kind: kString, Default: `""`},
+		// The phone tab bar's four places (OpenSpec change tab-bar-places, design
+		// D2): a comma-separated list of inbox, today, upcoming, anytime,
+		// calendar, projects, notes, habits, view:<id> or project:<id>. Empty is
+		// the default bar; clients show an unknown or unavailable entry as the
+		// first default place the bar lacks, and keep the stored value.
+		"tab_bar": {Kind: kString, Default: `""`},
 		// Countdown presets (OpenSpec change focus-everywhere, design D5): a
 		// comma-separated list of up to four whole minutes (5-180) shown as
 		// chips in the Countdown dialog; clients read an empty or unreadable
