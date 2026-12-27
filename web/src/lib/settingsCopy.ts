@@ -1127,6 +1127,8 @@ export const SETTINGS_COPY = {
     icon: 'flag',
     description: msg('Your names for the levels in this workspace. Only you see them.'),
   },
+  // The person's own look in a workspace (workspace-look D1); the title names the workspace.
+  'workspace-look': { title: msg('Look per workspace'), icon: 'palette', description: msg('Only for you, on all your devices. What you leave as it is follows Appearance.') },
   'workspace-members': {
     title: msg('Members'),
     icon: 'users',

@@ -4,8 +4,9 @@
 // default workspace has the identity only. settings-foundation D8: the name and colour
 // save together with the save bar; the icon applies when picked. The owner opens
 // the workspace's Fields… dialog from here (workspace-fields). Every member names
-// the priority levels for themselves here (priority-names-per-workspace D3).
-import { useState } from 'react'
+// the priority levels for themselves here (priority-names-per-workspace D3) and sets
+// their own look in the workspace (workspace-look, lazy).
+import { Suspense, useState } from 'react'
 import { lazy } from '../lib/lazy'
 import { Button, ConfirmDialog, Field, IconPicker, Input, Menu, Select, SettingRow, SettingsSection, Switch, useDraft } from '../ui'
 import { setShownInAll } from '../lib/allWorkspaces'
@@ -23,6 +24,7 @@ import { cardCopy, rowCopy } from '../lib/settingsCopy'
 import { manages } from './workspaceRoles'
 import { WorkspacePrioritiesSection } from './PrioritiesSettings'
 
+const WorkspaceLook = lazy(() => import('./WorkspaceLook'))
 const FieldsDialog = lazy(() => import('./FieldsDialog').then((m) => ({ default: m.FieldsDialog })))
 
 export function WorkspaceGeneral({ ws, members, user, online }: { ws: Workspace; members: WorkspaceMember[]; user: User; online: boolean }) {
@@ -33,6 +35,7 @@ export function WorkspaceGeneral({ ws, members, user, online }: { ws: Workspace;
         : <p className="text-meta text-muted">{t('Only the owner and admins can change the name, colour and icon.')}</p>}
       <ShowInAllRow ws={ws} />
       <WorkspacePrioritiesSection workspace={ws.id} />
+      <Suspense fallback={null}><WorkspaceLook ws={ws} /></Suspense>
       {ws.role === 'owner' && <FieldsRow ws={ws} />}
       {ws.default
         ? <p className="text-meta text-muted" data-default-workspace-note>{cardCopy('workspace-members', { variant: 'default' }).description}</p>

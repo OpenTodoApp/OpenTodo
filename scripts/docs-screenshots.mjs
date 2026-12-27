@@ -1573,6 +1573,16 @@ const shots = [
     await p.getByRole('button', { name: /^Family/ }).first().click(); await p.getByRole('tab', { name: /^Features/ }).click()
     await p.locator('[data-feature-switch="locations"]').waitFor(); await settle(p, 600)
   } },
+  // Your look in a workspace (workspace-look D1): Family's General tab with its own dark theme and tab title.
+  { name: 'workspace-look', server: P, async run(p) {
+    await go(p, plainBase, '/settings/workspaces', () => p.getByRole('heading', { name: 'Workspaces', level: 1 }).waitFor())
+    await p.getByRole('button', { name: /^Family/ }).first().click(); await p.getByRole('tab', { name: /^General/ }).click()
+    const look = p.locator('#workspace-look'); await look.waitFor()
+    await p.locator('#workspace-look-title').fill('Family'); await p.locator('#workspace-look-title').press('Enter'); await p.locator('#workspace-look-title').blur()
+    await p.locator('[data-workspace-look-reset]').waitFor(); await look.scrollIntoViewIfNeeded(); await settle(p, 600)
+    const b = await look.boundingBox()
+    return { x: Math.max(0, b.x - 24), y: Math.max(0, b.y - 24), width: b.width + 48, height: b.height + 48 }
+  } },
   // What else it can do (start-guide-discovery D6): a new account's core, the sidebar's "more features" row and its sheet.
   { name: 'what-else', server: P, async run(p) {
     const head = { Origin: plainBase, 'Content-Type': 'application/json' }
