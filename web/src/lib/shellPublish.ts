@@ -7,6 +7,7 @@
 import { liveQuery, type Subscription } from 'dexie'
 import { badgeMode, onBadgeModeChange, shellBadge } from './appBadge'
 import { calendarTasks } from './calendar'
+import { habitsEnabled, isOpenHabit, restingHabitIds } from './habits'
 import { addDaysISO, currentDateTime, currentDayStart, localDueOf, logicalToday, viewedTask, viewerZone } from './dates'
 import { reminderBody } from './reminderBody'
 import { groupToday, groupUpcoming, todayList, upcomingList, withPicked, withoutArchived } from './dayLists'
@@ -654,6 +655,9 @@ async function publishToday(now = Date.now()): Promise<void> {
   const today = logicalToday(undefined, now)
   const locked = enc.enabled && !enc.unlocked
   const open = widgetTasks(tasks, projects)
+  // A target habit whose week or month is met rests until the next one, as on Today (habit-rest-everywhere D3).
+  const resting = habitsEnabled(prefs, tasks.some(isOpenHabit)) ? restingHabitIds(tasks, today, { weekStart: currentDateTime().weekStart }) : new Set<string>()
+  const due = resting.size ? open.filter((task) => !resting.has(task.id)) : open
   // A tap on a calendar day opens Day only where the current workspace has Calendar on (workspace-feature-switches).
   const dayView = workspaces.list.find((w) => w.id === workspaces.current)?.features?.calendar !== false
   const inboxDisplay = listDisplayOf('inbox', prefs)
@@ -662,12 +666,12 @@ async function publishToday(now = Date.now()): Promise<void> {
   const liveLabels = labels.filter((l) => !l.deleted_at)
   const liveProjects = projects.filter((p) => !p.deleted_at)
   publishWidget({
-    ...shellWidget(open, today, now, locked, me, projects, progress, pickedForToday(prefs, views, { today, labels: liveLabels, projects: liveProjects, tasks: open, me })),
+    ...shellWidget(due, today, now, locked, me, projects, progress, pickedForToday(prefs, views, { today, labels: liveLabels, projects: liveProjects, tasks: due, me })),
     // The logical day (Settings → Date and time, a day that starts after midnight), so the widgets' "today" is the app's.
     today,
     dayStart: currentDayStart(),
     completed: shellCompleted(tasks, projects, memberships, me, today, locked),
-    upcoming: shellUpcoming(open, today, locked, me, projects, progress, upcomingOptions(tasks, open, projects, prefs, today)),
+    upcoming: shellUpcoming(due, today, locked, me, projects, progress, upcomingOptions(tasks, due, projects, prefs, today)),
     calendar: shellCalendar(open, projects, today, locked, currentDateTime().weekStart, dayView, widgetCompleted(tasks, projects)),
     // The current workspace's Inbox (workspaces: the Inbox is per workspace), in its own order
     // (Display options, user_prefs inbox_sort_by and inbox_sort_dir).

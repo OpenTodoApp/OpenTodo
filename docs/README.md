@@ -135,6 +135,7 @@ The same guides are published, with screenshots and search, at [open-todo.app/do
 | [Self-hosting handbook](self-hosting/README.md) | Install, first run, TLS, backups with a restore drill, upgrades, monitoring, hardening and sizing, in order |
 | [Configuration reference](self-hosting/configuration.md) | Every `OPENTODO_*` variable with its default and example |
 | [Running with Docker](self-hosting/docker.md) | Compose, `docker run`, reverse proxies, push, bind mounts, recovery commands |
+| [Linux packages and Homebrew](self-hosting/linux-packages.md) | The `.deb` and `.rpm` with a systemd service, Homebrew on a Mac, settings, upgrades, removal |
 | [Deploying on Coolify](self-hosting/coolify.md) | One-click deployment from the compose file, environment variables, troubleshooting |
 | [Running on Unraid](self-hosting/unraid.md) | Install from Community Applications, settings, appdata permissions, https, updates and backups |
 | [Running on CasaOS and ZimaOS](self-hosting/casaos.md) | App store or custom app, settings, the data folder, https, updates and backups |

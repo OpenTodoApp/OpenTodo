@@ -11,7 +11,7 @@ WEB_EXT := web-ext@10.7.0
 SKILL_ZIP := dist/opentodo-agent-skill.zip
 MCP_SKILL_ZIP := dist/opentodo-mcp-skill.zip
 
-.PHONY: assistant-eval bridge-contract tokens-native preview shots news news-check brand-icons site-bundle all web server cli cli-release cli-packages cli-smoke skill extension obsidian obsidian-e2e obsidian-review test-obsidian android ios ios-archive build run dev test test-go test-web test-extension check lint staticcheck deadcode modernize gosec gosec-sarif govulncheck govulncheck-sarif workflow-lint deps-audit clean docker openspec-validate layout-check safe-area-check ux-audit docs docs-check templates templates-check docs-screenshots screens docs-site-check coolify-check coolify-smoke deploy-check release-prepare perf storybook proposal-shots ui-check ui-baselines ui-lint web-lint i18n-check i18n-status repo-check bundle-budget fmt-check ci-checks e2e e2e-signed
+.PHONY: assistant-eval bridge-contract tokens-native preview shots news news-check brand-icons site-bundle all web server cli cli-release cli-packages server-packages cli-smoke skill extension obsidian obsidian-e2e obsidian-review test-obsidian android ios ios-archive build run dev test test-go test-web test-extension check lint staticcheck deadcode modernize gosec gosec-sarif govulncheck govulncheck-sarif workflow-lint deps-audit clean docker openspec-validate layout-check safe-area-check ux-audit docs docs-check templates templates-check docs-screenshots screens docs-site-check coolify-check coolify-smoke deploy-check release-prepare perf storybook proposal-shots ui-check ui-baselines ui-lint web-lint i18n-check i18n-status repo-check bundle-budget fmt-check ci-checks e2e e2e-signed
 
 all: build
 
@@ -46,6 +46,13 @@ cli-packages:
 	@mkdir -p dist
 	@for arch in amd64 arm64; do CGO_ENABLED=0 GOOS=linux GOARCH=$$arch go build -trimpath -ldflags="$(LDFLAGS)" -o dist/ot-linux-$$arch ./cmd/ot || exit 1; done
 	scripts/release/linux-packages.sh $(VERSION) dist
+
+## The Linux packages of the server (.deb and .rpm for amd64 and arm64) into dist/, as the
+## release ships them (OpenSpec change server-packages D2). `make web` first.
+server-packages:
+	@mkdir -p dist
+	@for arch in amd64 arm64; do CGO_ENABLED=0 GOOS=linux GOARCH=$$arch go build -trimpath -ldflags="$(LDFLAGS)" -o dist/opentodo-linux-$$arch ./cmd/opentodo || exit 1; done
+	scripts/release/server-packages.sh $(VERSION) dist
 
 ## End-to-end check of the CLI against a freshly started local server.
 cli-smoke: server cli

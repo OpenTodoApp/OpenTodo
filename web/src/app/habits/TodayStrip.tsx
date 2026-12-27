@@ -10,7 +10,7 @@
 import { useTaskFeature } from '../../lib/allWorkspaces'
 import { Suspense, useMemo, useState } from 'react'
 import { lazy } from '../../lib/lazy'
-import { continuedIds, habitGoal, habitRowsOf, habitStats, habitStep, habitTarget, isAvoidHabit, isGraduated, isOpenHabit, threadDays, type DayState, type HabitStats } from '../../lib/habits'
+import { continuedIds, habitGoal, habitRowsOf, habitStats, habitStep, habitTarget, isAvoidHabit, isGraduated, isOpenHabit, threadDays, type DayState, type HabitOptions, type HabitStats } from '../../lib/habits'
 import { t } from '../../lib/i18n'
 import type { Project, Task } from '../../lib/types'
 import { act } from '../actionError'
@@ -34,14 +34,18 @@ const PART_ORDER = (x: Task) => (x.day_part === 'morning' ? 0 : x.day_part === '
 
 export interface StripHabit { task: Task; kept: boolean }
 
-/** The strip's habits (D3): due today or earlier and open, or kept today, a met target habit left out; in part-of-the-day order, then time and title. */
-export function stripHabits(tasks: readonly Task[], today: string): StripHabit[] {
+/**
+ * The strip's habits (D3): due today or earlier and open, or kept today, a met target habit
+ * left out; in part-of-the-day order, then time and title. `opts` carries the person's first
+ * day of the week, which decides a target habit's period (habit-rest-everywhere D2).
+ */
+export function stripHabits(tasks: readonly Task[], today: string, opts?: HabitOptions): StripHabit[] {
   const rowsOf = habitRowsOf(tasks)
   const continued = continuedIds(tasks)
   const out: StripHabit[] = []
   for (const x of tasks) {
     if (!isOpenHabit(x) || isGraduated(x) || continued.has(x.id) || !x.due) continue
-    const last = threadDays(x, rowsOf(x), today).at(-1)
+    const last = threadDays(x, rowsOf(x), today, opts).at(-1)
     const kept = last?.state === 'done' || last?.state === 'tiny'
     // A target habit whose period is met rests until the next one (habit-targets D1).
     if (!kept && habitTarget(x) && last?.state === 'rest') continue
@@ -61,8 +65,8 @@ export function habitsPlace(habits: readonly StripHabit[]): HabitsPlace {
 export function TodayStrip({ tasks, projects, today, place = 'top' }: { tasks: readonly Task[]; projects: readonly Project[]; today: string; place?: HabitsPlace }) {
   // In All workspaces a habit of a workspace with Habits off stays out (all-workspaces D5).
   const taskOn = useTaskFeature()
-  const habits = useMemo(() => stripHabits(tasks, today).filter((h) => taskOn(h.task, 'habits')), [tasks, today, taskOn])
   const opts = useHabitOptions()
+  const habits = useMemo(() => stripHabits(tasks, today, opts).filter((h) => taskOn(h.task, 'habits')), [tasks, today, opts, taskOn])
   const amountDialog = amountTarget.use()
   const rowsOf = useMemo(() => habitRowsOf(tasks), [tasks])
   const colours = useMemo(() => new Map(projects.map((p) => [p.id, p.color])), [projects])

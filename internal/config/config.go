@@ -33,8 +33,11 @@ type Config struct {
 	// direct loopback connection (OpenSpec changes auth-hardening D6 and
 	// setup-code-by-default). On unless OPENTODO_SETUP_CODE=off.
 	SetupCodeRequired bool
-	SessionTTL        time.Duration
-	LogLevel          slog.Level
+	// NoUpgradeCopy migrates without copying the database first
+	// (OPENTODO_UPGRADE_COPY=off, OpenSpec change upgrade-safety).
+	NoUpgradeCopy bool
+	SessionTTL    time.Duration
+	LogLevel      slog.Level
 	// ImportMaxMB caps the size of an uploaded import file (OPENTODO_IMPORT_MAX_MB).
 	ImportMaxMB int
 	// WebhooksAllowPrivate presets the owner's "allow private network targets"
@@ -411,6 +414,11 @@ func (c *Config) loadServerVars() error {
 	default:
 		return fmt.Errorf("OPENTODO_SETUP_CODE must be required or off, got %q", v)
 	}
+	keep, err := UpgradeCopy()
+	if err != nil {
+		return err
+	}
+	c.NoUpgradeCopy = !keep
 	if v := os.Getenv("OPENTODO_SESSION_DAYS"); v != "" {
 		d, err := strconv.Atoi(v)
 		if err != nil || d < 1 {
@@ -558,4 +566,18 @@ func optionalInt(name string, min, max int) (*int, error) {
 		return nil, fmt.Errorf("%s must be a whole number from %d to %d, got %q", name, min, max, v)
 	}
 	return &n, nil
+}
+
+// UpgradeCopy reads OPENTODO_UPGRADE_COPY: whether the database is copied
+// before a new version migrates it. The maintenance commands, which open the
+// database without the rest of the configuration, read it too.
+func UpgradeCopy() (bool, error) {
+	switch v := strings.ToLower(strings.TrimSpace(os.Getenv("OPENTODO_UPGRADE_COPY"))); v {
+	case "", "on":
+		return true, nil
+	case "off":
+		return false, nil
+	default:
+		return false, fmt.Errorf("OPENTODO_UPGRADE_COPY must be on or off, got %q", v)
+	}
 }

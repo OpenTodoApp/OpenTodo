@@ -795,6 +795,7 @@ test('the package managers are published for final tags after the release, each 
     homebrew: ['PACKAGES_APP_ID', 'PACKAGES_APP_KEY'],
     scoop: ['PACKAGES_APP_ID', 'PACKAGES_APP_KEY'],
     'linux-repo': ['PACKAGES_APP_ID', 'PACKAGES_APP_KEY', 'PACKAGES_SIGNING_KEY', 'PACKAGES_SIGNING_PASSPHRASE'],
+    'server-repo': ['PACKAGES_R2_ACCOUNT_ID', 'PACKAGES_R2_ACCESS_KEY_ID', 'PACKAGES_R2_SECRET_ACCESS_KEY', 'PACKAGES_SIGNING_KEY', 'PACKAGES_SIGNING_PASSPHRASE'],
     aur: ['AUR_SSH_KEY'],
     winget: ['WINGET_TOKEN'],
     chocolatey: ['CHOCOLATEY_API_KEY'],
@@ -807,11 +808,11 @@ test('the package managers are published for final tags after the release, each 
     assert.match(job, /^ {4}environment: release$/m, `${id} runs in the release environment`)
     assert.match(job, /::warning::[^\n]* skipped: /, `${id} warns and succeeds without its secrets`)
     assert.match(job, /^ {6}configured: \$\{\{ steps\.secrets\.outputs\.configured \}\}$/m, `${id} tells the check whether it had its secrets`)
-    const used = [...new Set([...job.matchAll(/secrets\.([A-Z_]+)/g)].map((m) => m[1]))].sort()
+    const used = [...new Set([...job.matchAll(/secrets\.([A-Z0-9_]+)/g)].map((m) => m[1]))].sort()
     assert.deepEqual(used, [...secrets].sort(), `${id} reads only its own secrets`)
   }
   assert.match(jobs.aur, /SHA256:RFzBCUItH9LZS0cKB5UE6ceAYhBD5C8GeOBip8Z11\+4/, "the AUR host key is checked against its published fingerprint")
-  assert.match(jobs['linux-repo'], /sha256sum -c -/, 'the Linux repository takes only files that match SHA256SUMS')
+  for (const id of ['linux-repo', 'server-repo']) assert.match(jobs[id], /sha256sum -c -/, `${id} takes only files that match SHA256SUMS`)
   assert.deepEqual(needsOf(jobs.check), ['release', ...Object.keys(secretsOf)], 'the check runs after every publish job')
   assert.match(jobs.check, /^ {4}if: \$\{\{ !cancelled\(\) && needs\.release\.result == 'success' \}\}$/m, 'a failed publish job does not skip the check')
   assert.doesNotMatch(jobs.check, /secrets\./, 'the check reads no secret')
@@ -1365,7 +1366,7 @@ const workflowTrust = {
   'ios-testflight.yml': { secrets: ['APPLE_TEAM_ID', 'ASC_ISSUER_ID', 'ASC_KEY_ID', 'ASC_KEY_P8'], environments: ['release'] },
   'nightly-retry.yml': { secrets: ['GITHUB_TOKEN'], write: ['retry:actions'] },
   'nightly.yml': { secrets: ['GITHUB_TOKEN'], write: ['alert:issues'] },
-  'packages.yml': { secrets: ['AUR_SSH_KEY', 'CHOCOLATEY_API_KEY', 'PACKAGES_APP_ID', 'PACKAGES_APP_KEY', 'PACKAGES_SIGNING_KEY', 'PACKAGES_SIGNING_PASSPHRASE', 'WINGET_TOKEN'], environments: ['release'] },
+  'packages.yml': { secrets: ['AUR_SSH_KEY', 'CHOCOLATEY_API_KEY', 'PACKAGES_APP_ID', 'PACKAGES_APP_KEY', 'PACKAGES_R2_ACCESS_KEY_ID', 'PACKAGES_R2_ACCOUNT_ID', 'PACKAGES_R2_SECRET_ACCESS_KEY', 'PACKAGES_SIGNING_KEY', 'PACKAGES_SIGNING_PASSPHRASE', 'WINGET_TOKEN'], environments: ['release'] },
   'post-reply.yml': { secrets: ['BOT_PRIVATE_KEY'] },
   'promote-stable.yml': { secrets: ['GITHUB_TOKEN'], write: ['promote:packages'], environments: ['promote'] },
   'scorecard.yml': { write: ['analysis:id-token', 'analysis:security-events'] },

@@ -19,6 +19,7 @@ import (
 	"time"
 
 	"github.com/OpenTodoApp/opentodo/internal/jobs"
+	"github.com/OpenTodoApp/opentodo/internal/store"
 )
 
 // Upgrades from every released version (OpenSpec change `stability-contract`,
@@ -93,6 +94,7 @@ func checkUpgrade(t *testing.T, fixture string) {
 		t.Fatalf("open %s (migrations): %v", m.Version, err)
 	}
 	defer tn.Close()
+	checkUpgradeCopy(t, m.Version, data)
 	// The one-time conversion of an older database runs as a job.
 	jobNamed(t, tn, jobs.Compaction).Run(ctx)
 	srv := httptest.NewServer(tn.Handler)
@@ -317,4 +319,40 @@ func untarGz(t *testing.T, path, dst string) {
 			t.Fatalf("%s: unexpected entry %q", path, fmt.Sprint(h.Typeflag))
 		}
 	}
+}
+
+// checkUpgradeCopy: the database as the old version left it is kept beside the
+// upgraded one (OpenSpec change upgrade-safety).
+func checkUpgradeCopy(t *testing.T, version, data string) {
+	t.Helper()
+	copies, err := filepath.Glob(filepath.Join(data, "opentodo.db.pre-upgrade-*"))
+	if err != nil || len(copies) > 1 {
+		t.Fatalf("%s: copies %v, %v", version, copies, err)
+	}
+	if len(copies) == 0 {
+		// Nothing to copy only when the version has today's schema.
+		before := t.TempDir()
+		untarGz(t, filepath.Join(upgradeFixtures, version[:strings.LastIndex(version, ".")], "data.tar.gz"), before)
+		if v := userVersion(t, store.DBPath(before)); v != store.LatestVersion() {
+			t.Fatalf("%s: schema %d was upgraded without a copy", version, v)
+		}
+		return
+	}
+	c, ok := store.ParseUpgradeCopy(filepath.Base(copies[0]))
+	if v := userVersion(t, copies[0]); !ok || v != c.Schema || v >= store.LatestVersion() {
+		t.Fatalf("%s: copy %s has schema %d", version, c.Name, v)
+	}
+}
+
+func userVersion(t *testing.T, path string) (v int) {
+	t.Helper()
+	db, err := store.OpenFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	if err := db.QueryRow("PRAGMA user_version").Scan(&v); err != nil {
+		t.Fatal(err)
+	}
+	return v
 }

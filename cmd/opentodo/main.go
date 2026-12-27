@@ -223,6 +223,8 @@ Replaces the database with the one in a backup archive. Stop the server first.
 The archive is verified (checksum, decryption, schema version) before anything
 changes; the current database is kept as opentodo.db.pre-restore-<timestamp>.
 Start the server afterwards: pending migrations run and devices re-sync.
+Instead of an archive it also takes a database copy the server keeps in the
+data directory (opentodo.db.pre-upgrade-... or opentodo.db.pre-restore-...).
 See docs/backups.md.
 
 `)
@@ -261,13 +263,27 @@ See docs/backups.md.
 	}
 	m := res.Manifest
 	fmt.Printf("restored %s into %s\n", filepath.Base(fs.Arg(0)), dir)
-	fmt.Printf("  backup created %s by opentodo %s (schema %d)\n", m.CreatedAt, m.AppVersion, m.SchemaVersion)
+	if m.AppVersion == "" {
+		fmt.Printf("  database copy made %s (schema %d)\n", m.CreatedAt, m.SchemaVersion)
+	} else {
+		fmt.Printf("  backup created %s by opentodo %s (schema %d)\n", m.CreatedAt, m.AppVersion, m.SchemaVersion)
+	}
 	if res.SafetyCopy != "" {
 		fmt.Printf("  previous database kept as %s\n", res.SafetyCopy)
 	}
 	fmt.Printf("  new log generation %s: devices re-send their local changes on their next sync\n", res.Generation)
 	fmt.Println("start the server to apply pending migrations")
 	return 0
+}
+
+// openStopped opens and migrates the database for a maintenance command that
+// holds the data directory, with the server's own rule for the upgrade copy.
+func openStopped(dir string) (*sql.DB, error) {
+	keep, err := config.UpgradeCopy()
+	if err != nil {
+		return nil, err
+	}
+	return store.OpenWith(dir, store.OpenOptions{NoUpgradeCopy: !keep})
 }
 
 // mfaReset implements `opentodo mfa-reset [--data-dir DIR] <email>`: the last
@@ -317,7 +333,7 @@ again right after signing in. Stop the server first. See SECURITY.md.
 		return 1
 	}
 	defer unlock()
-	db, err := store.Open(dir)
+	db, err := openStopped(dir)
 	if err != nil {
 		fmt.Fprintln(stderr, "opentodo mfa-reset:", err)
 		return 1
@@ -385,7 +401,7 @@ one. Nothing is sent anywhere. See docs/self-hosting/docker.md.
 	if unlock, err := store.Lock(dir); err == nil {
 		// Server stopped: open normally, applying pending migrations.
 		defer unlock()
-		if db, err = store.Open(dir); err != nil {
+		if db, err = openStopped(dir); err != nil {
 			fmt.Fprintln(stderr, "opentodo reset-owner-password:", err)
 			return 1
 		}
