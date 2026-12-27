@@ -276,5 +276,13 @@
   "tokenAccess": {
     "message": "Швидке збереження потребує доступу до адреси вашого сервера; браузер його не надав.",
     "description": "The browser did not grant access to the server address."
+  },
+  "sidebarTitle": {
+    "message": "OpenTodo",
+    "description": "Title of the extension's panel in Firefox's sidebar."
+  },
+  "sidebarNoServer": {
+    "message": "Укажіть адресу свого сервера, щоб бачити тут свої списки.",
+    "description": "Firefox sidebar text before a server address is set."
   }
 }
