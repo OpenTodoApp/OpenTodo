@@ -21,7 +21,7 @@ interface ItemBase {
   id: string
   label: string
   icon?: IconName
-  /** Keyboard hint shown right-aligned ("F2", "Alt+↑"). */
+  /** Keyboard shortcut shown right-aligned ("F2", "Alt+↑"). */
   shortcut?: string
   /** Disabled items keep their place and say why (spec: "Disabled items say why"). */
   disabled?: boolean
