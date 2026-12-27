@@ -8534,5 +8534,6 @@
   "Slip logged": "Tilbagefald registreret",
   "Slipped today": "Tilbagefald i dag",
   "e.g. No soda": "f.eks. Ingen sodavand",
-  "slipped": "tilbagefald"
+  "slipped": "tilbagefald",
+  "Use an https link with {lat} and {lon}.": "Brug et https-link med {lat} og {lon}."
 }

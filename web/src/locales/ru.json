@@ -8534,5 +8534,6 @@
   "Slip logged": "Срыв отмечен",
   "Slipped today": "Сегодня срыв",
   "e.g. No soda": "напр. Без газировки",
-  "slipped": "срыв"
+  "slipped": "срыв",
+  "Use an https link with {lat} and {lon}.": "Используйте ссылку https с {lat} и {lon}."
 }

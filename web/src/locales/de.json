@@ -8534,5 +8534,6 @@
   "Slip logged": "Ausrutscher eingetragen",
   "Slipped today": "Heute ausgerutscht",
   "e.g. No soda": "z. B. Keine Limonade",
-  "slipped": "ausgerutscht"
+  "slipped": "ausgerutscht",
+  "Use an https link with {lat} and {lon}.": "Verwende einen https-Link mit {lat} und {lon}."
 }

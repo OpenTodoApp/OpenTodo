@@ -8534,5 +8534,6 @@
   "Slip logged": "Passo falso segnato",
   "Slipped today": "Passo falso oggi",
   "e.g. No soda": "es. Niente bibite",
-  "slipped": "passo falso"
+  "slipped": "passo falso",
+  "Use an https link with {lat} and {lon}.": "Usa un link https con {lat} e {lon}."
 }

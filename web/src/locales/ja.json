@@ -8534,5 +8534,6 @@
   "Slip logged": "うっかりを記録しました",
   "Slipped today": "今日うっかり",
   "e.g. No soda": "例：炭酸飲料を飲まない",
-  "slipped": "うっかり"
+  "slipped": "うっかり",
+  "Use an https link with {lat} and {lon}.": "{lat} と {lon} を含む https リンクを使ってください。"
 }

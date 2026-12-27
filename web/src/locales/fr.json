@@ -8534,5 +8534,6 @@
   "Slip logged": "Écart noté",
   "Slipped today": "Écart aujourd’hui",
   "e.g. No soda": "p. ex. Pas de soda",
-  "slipped": "écart"
+  "slipped": "écart",
+  "Use an https link with {lat} and {lon}.": "Utilise un lien https avec {lat} et {lon}."
 }

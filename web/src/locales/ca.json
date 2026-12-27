@@ -8534,5 +8534,6 @@
   "Slip logged": "Relliscada anotada",
   "Slipped today": "Relliscada avui",
   "e.g. No soda": "p. ex. Sense refrescos",
-  "slipped": "relliscada"
+  "slipped": "relliscada",
+  "Use an https link with {lat} and {lon}.": "Fes servir un enllaç https amb {lat} i {lon}."
 }

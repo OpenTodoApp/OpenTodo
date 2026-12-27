@@ -8534,5 +8534,6 @@
   "Slip logged": "已記錄失誤",
   "Slipped today": "今天失誤",
   "e.g. No soda": "例如：不喝汽水",
-  "slipped": "失誤"
+  "slipped": "失誤",
+  "Use an https link with {lat} and {lon}.": "請使用包含 {lat} 和 {lon} 的 https 連結。"
 }

@@ -8534,5 +8534,6 @@
   "Slip logged": "Wpadka zapisana",
   "Slipped today": "Wpadka dzisiaj",
   "e.g. No soda": "np. Bez napojów gazowanych",
-  "slipped": "wpadka"
+  "slipped": "wpadka",
+  "Use an https link with {lat} and {lon}.": "Użyj linku https z {lat} i {lon}."
 }

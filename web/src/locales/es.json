@@ -8534,5 +8534,6 @@
   "Slip logged": "Tropiezo registrado",
   "Slipped today": "Tropiezo hoy",
   "e.g. No soda": "p. ej. Sin refrescos",
-  "slipped": "con tropiezo"
+  "slipped": "con tropiezo",
+  "Use an https link with {lat} and {lon}.": "Usa un enlace https con {lat} y {lon}."
 }
