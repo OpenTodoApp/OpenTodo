@@ -1447,6 +1447,7 @@
   "Add task": [
     "web/src/app/Sidebar.tsx",
     "web/src/app/TabBar.tsx",
+    "web/src/app/calendar/EventTasks.tsx",
     "web/src/app/quickadd/SheetBar.tsx",
     "web/src/app/surfaces/quickAddView.ts"
   ],
@@ -3106,6 +3107,7 @@
     "web/src/app/calendar/eventActions.ts",
     "web/src/app/surfaces/useListView.ts",
     "web/src/app/surfaces/useTodayView.ts",
+    "web/src/app/task-detail/EventLine.tsx",
     "web/src/lib/calendarEventEdits.ts"
   ],
   "Busy calendar events add to each day in Day, Week and Month.": [
@@ -5251,6 +5253,9 @@
   "Day after tomorrow": [
     "web/src/app/RuleEditor.tsx"
   ],
+  "Day before": [
+    "web/src/app/task-detail/EventLine.tsx"
+  ],
   "Day calendar": [
     "web/src/app/CalendarView.tsx"
   ],
@@ -6911,6 +6916,9 @@
     "web/src/app/AuditPanel.tsx",
     "web/src/app/CalendarEvents.tsx"
   ],
+  "Event not found": [
+    "web/src/app/task-detail/EventLine.tsx"
+  ],
   "Events": [
     "web/src/app/CaldavPanel.tsx",
     "web/src/app/WebhooksPanel.tsx"
@@ -7926,10 +7934,9 @@
   ],
   "Former member": [
     "web/src/app/AssigneePicker.tsx",
-    "web/src/app/surfaces/useRowDetails.ts",
     "web/src/app/task-detail/TimeTab.tsx",
     "web/src/app/task-detail/usePropertiesModel.ts",
-    "web/src/app/task-list/ListGroups.tsx",
+    "web/src/lib/sharing.ts",
     "web/src/lib/undoActions.ts"
   ],
   "Forms": [
@@ -17140,6 +17147,9 @@
   "Same as Appearance": [
     "web/src/app/WorkspaceLook.tsx"
   ],
+  "Same day": [
+    "web/src/app/task-detail/EventLine.tsx"
+  ],
   "Same name as a field from “{project}”. Rename one of them.": [
     "web/src/app/FieldsDialog.tsx"
   ],
@@ -19726,6 +19736,7 @@
     "web/src/app/PublicListScreen.tsx",
     "web/src/app/SpaceSwitch.tsx",
     "web/src/app/assistant/blocks/TasksBlock.tsx",
+    "web/src/app/calendar/EventTasks.tsx",
     "web/src/app/display/DisplayColumn.tsx",
     "web/src/app/notes/NoteDetails.tsx",
     "web/src/app/palette/entries.ts",
@@ -23049,7 +23060,8 @@
     "web/src/app/assistant/AssistantSettings.tsx"
   ],
   "Unlink": [
-    "web/src/app/SsoPanel.tsx"
+    "web/src/app/SsoPanel.tsx",
+    "web/src/app/task-detail/EventLine.tsx"
   ],
   "Unlink from {place}": [
     "web/src/app/locations/LocationEditor.tsx"
@@ -24458,7 +24470,6 @@
     "web/src/app/habits/partners/TwoRings.tsx",
     "web/src/app/noteCommentsView.tsx",
     "web/src/app/settingsSections.ts",
-    "web/src/app/surfaces/useRowDetails.ts",
     "web/src/app/task-detail/ActivityTab.tsx",
     "web/src/app/task-detail/CommentsTab.tsx",
     "web/src/app/task-detail/HistoryTab.tsx",
@@ -24466,7 +24477,8 @@
     "web/src/app/task-detail/RotationLine.tsx",
     "web/src/app/task-detail/TimeTab.tsx",
     "web/src/app/task-detail/usePropertiesModel.ts",
-    "web/src/app/task-list/ListGroups.tsx",
+    "web/src/lib/sharing.ts",
+    "web/src/lib/undoActions.ts",
     "web/src/lib/views.ts"
   ],
   "You accepted what is sent.": [
@@ -24949,6 +24961,9 @@
     "web/src/lib/shortcuts.ts"
   ],
   "a calendar app (CalDAV)": [
+    "web/src/lib/history.ts"
+  ],
+  "a calendar event": [
     "web/src/lib/history.ts"
   ],
   "a comment needs some text": [
@@ -29370,17 +29385,5 @@
   ],
   "⤼ Skip": [
     "web/src/app/RecurrenceField.tsx"
-  ],
-  "Day before": [
-    "web/src/app/task-detail/EventLine.tsx"
-  ],
-  "Event not found": [
-    "web/src/app/task-detail/EventLine.tsx"
-  ],
-  "Same day": [
-    "web/src/app/task-detail/EventLine.tsx"
-  ],
-  "a calendar event": [
-    "web/src/lib/history.ts"
   ]
 }
