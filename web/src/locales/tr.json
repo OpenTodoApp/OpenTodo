@@ -8482,5 +8482,8 @@
   "With subtasks {duration}": "Alt görevlerle {duration}",
   "All issues": "Tüm konular",
   "All issues in these repositories": "Bu depolardaki tüm konular",
-  "Your names for the levels in this workspace. Only you see them.": "Bu çalışma alanındaki düzeyler için adların. Yalnızca sen görürsün."
+  "Your names for the levels in this workspace. Only you see them.": "Bu çalışma alanındaki düzeyler için adların. Yalnızca sen görürsün.",
+  "Show covers on cards": "Kartlarda kapakları göster",
+  "Use {name} as cover": "{name} öğesini kapak yap",
+  "Stop using {name} as cover": "{name} öğesini kapak olarak kullanma"
 }

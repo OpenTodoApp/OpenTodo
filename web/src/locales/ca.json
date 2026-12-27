@@ -8482,5 +8482,8 @@
   "With subtasks {duration}": "Amb les subtasques {duration}",
   "All issues": "Totes les incidències",
   "All issues in these repositories": "Totes les incidències d'aquests repositoris",
-  "Your names for the levels in this workspace. Only you see them.": "Els teus noms per als nivells en aquest espai de treball. Només els veus tu."
+  "Your names for the levels in this workspace. Only you see them.": "Els teus noms per als nivells en aquest espai de treball. Només els veus tu.",
+  "Show covers on cards": "Mostra les portades a les targetes",
+  "Use {name} as cover": "Fes servir {name} com a portada",
+  "Stop using {name} as cover": "Deixa de fer servir {name} com a portada"
 }

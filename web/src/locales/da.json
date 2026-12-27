@@ -8482,5 +8482,8 @@
   "With subtasks {duration}": "Med underopgaver {duration}",
   "All issues": "Alle issues",
   "All issues in these repositories": "Alle issues i disse lagre",
-  "Your names for the levels in this workspace. Only you see them.": "Dine navne til niveauerne i dette arbejdsområde. Kun du kan se dem."
+  "Your names for the levels in this workspace. Only you see them.": "Dine navne til niveauerne i dette arbejdsområde. Kun du kan se dem.",
+  "Show covers on cards": "Vis forsider på kort",
+  "Use {name} as cover": "Brug {name} som forside",
+  "Stop using {name} as cover": "Stop med at bruge {name} som forside"
 }

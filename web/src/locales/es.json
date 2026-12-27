@@ -8482,5 +8482,8 @@
   "With subtasks {duration}": "Con subtareas {duration}",
   "All issues": "Todas las incidencias",
   "All issues in these repositories": "Todas las incidencias de estos repositorios",
-  "Your names for the levels in this workspace. Only you see them.": "Tus nombres para los niveles en este espacio de trabajo. Solo tú los ves."
+  "Your names for the levels in this workspace. Only you see them.": "Tus nombres para los niveles en este espacio de trabajo. Solo tú los ves.",
+  "Show covers on cards": "Mostrar portadas en las tarjetas",
+  "Use {name} as cover": "Usar {name} como portada",
+  "Stop using {name} as cover": "Dejar de usar {name} como portada"
 }
