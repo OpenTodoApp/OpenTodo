@@ -48,7 +48,7 @@ func tsKind(k kind) string {
 	switch k {
 	case kString, kID, kDoc, kClock, kWeekdays, kEnergy, kSector, kObjectiveTitle, kObjectivePeriod, kMemoryText:
 		return "string"
-	case kNullableString, kRecurrence, kNullableText, kDate, kStart, kDayPart, kNullableClock:
+	case kNullableString, kRecurrence, kNullableText, kDate, kStart, kDayPart, kNullableClock, kEventAt:
 		return "string | null"
 	case kNumber, kFocusSession:
 		return "number"

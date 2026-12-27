@@ -8485,5 +8485,9 @@
   "Your names for the levels in this workspace. Only you see them.": "Dina namn på nivåerna i den här arbetsytan. Bara du ser dem.",
   "Show covers on cards": "Visa omslag på kort",
   "Use {name} as cover": "Använd {name} som omslag",
-  "Stop using {name} as cover": "Sluta använda {name} som omslag"
+  "Stop using {name} as cover": "Sluta använda {name} som omslag",
+  "Day before": "Dagen före",
+  "Event not found": "Händelsen hittades inte",
+  "Same day": "Samma dag",
+  "a calendar event": "en kalenderhändelse"
 }

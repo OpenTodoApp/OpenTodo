@@ -1106,6 +1106,21 @@
           "evening": {
             "type": "boolean"
           },
+          "event_at": {
+            "description": "A calendar event's start as wall time, YYYY-MM-DD or YYYY-MM-DDTHH:MM, or null.",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2})?$",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "event_link": {
+            "description": "The calendar event the task follows (OpenSpec change event-linked-tasks, design D1, D2): the event's opaque link id served with each cached event, and the event's start as wall time (\"YYYY-MM-DD\" or \"YYYY-MM-DDTHH:MM\") when the task's dates were last aligned with it. The server moves the task when the event moves (internal/eventlink). Not content; additive.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "flow_mode": {
             "description": "How the task's own subtasks flow (OpenSpec change subtask-flow, GitHub issue 1046): \"sequential\" offers its open subtasks one at a time in list order; empty, \"parallel\", missing or unknown read as parallel, as on a project. Sync checks the kind only, so a later value stays additive; a client that does not know it shows every subtask as available. Not user text, so not content.",
             "type": "string"
@@ -7828,6 +7843,7 @@
                       },
                       "free": false,
                       "id": "00000000-0000-4000-8000-000000000001",
+                      "link": "example",
                       "location": "example",
                       "rev": "example",
                       "start": {
@@ -7940,6 +7956,9 @@
                           "id": {
                             "type": "string"
                           },
+                          "link": {
+                            "type": "string"
+                          },
                           "location": {
                             "type": "string"
                           },
@@ -7984,6 +8003,7 @@
                           "end",
                           "free",
                           "id",
+                          "link",
                           "location",
                           "start",
                           "subscriptionId",
@@ -10560,6 +10580,7 @@
                     },
                     "free": false,
                     "id": "00000000-0000-4000-8000-000000000001",
+                    "link": "example",
                     "location": "example",
                     "rev": "example",
                     "start": {
@@ -10648,6 +10669,9 @@
                         "id": {
                           "type": "string"
                         },
+                        "link": {
+                          "type": "string"
+                        },
                         "location": {
                           "type": "string"
                         },
@@ -10692,6 +10716,7 @@
                         "end",
                         "free",
                         "id",
+                        "link",
                         "location",
                         "start",
                         "subscriptionId",
@@ -10776,6 +10801,7 @@
                     },
                     "free": false,
                     "id": "00000000-0000-4000-8000-000000000001",
+                    "link": "example",
                     "location": "example",
                     "rev": "example",
                     "start": {
@@ -10864,6 +10890,9 @@
                         "id": {
                           "type": "string"
                         },
+                        "link": {
+                          "type": "string"
+                        },
                         "location": {
                           "type": "string"
                         },
@@ -10908,6 +10937,7 @@
                         "end",
                         "free",
                         "id",
+                        "link",
                         "location",
                         "start",
                         "subscriptionId",
@@ -49327,6 +49357,20 @@
                   "evening": {
                     "type": "boolean"
                   },
+                  "event_at": {
+                    "description": "A calendar event's start as wall time, YYYY-MM-DD or YYYY-MM-DDTHH:MM, or null.",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2})?$",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "event_link": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
                   "flow_mode": {
                     "type": "string"
                   },
@@ -49988,6 +50032,20 @@
                   },
                   "evening": {
                     "type": "boolean"
+                  },
+                  "event_at": {
+                    "description": "A calendar event's start as wall time, YYYY-MM-DD or YYYY-MM-DDTHH:MM, or null.",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2})?$",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "event_link": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   },
                   "flow_mode": {
                     "type": "string"

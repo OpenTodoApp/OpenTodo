@@ -14,6 +14,7 @@ import { AddFactMenu } from './AddFactMenu'
 import { PartEditor, type PropertiesProps } from './Facets'
 import { type Fact, useTaskFacts } from './useTaskFacts'
 import { RotationLine } from './RotationLine'
+import { EventLine } from './EventLine'
 
 export function TaskFacts({ attachTo, ...props }: PropertiesProps & { attachTo?: string }) {
   const { task, readOnly, userId } = props
@@ -68,7 +69,7 @@ export function TaskFacts({ attachTo, ...props }: PropertiesProps & { attachTo?:
 
   return (
     <section ref={m.section} aria-label={t('Properties')} className="space-y-4" data-facts>
-      {scheduled.length > 0 && group(t('Schedule'), 'schedule', scheduled.map(row))}
+      {(scheduled.length > 0 || task.event_link) && group(t('Schedule'), 'schedule', <>{scheduled.map(row)}<EventLine task={task} readOnly={readOnly} className="ps-[7rem]" /></>)}
       {(detailed.length > 0 || shownLocation) && group(t('Details'), 'details', <>{detailed.map(withTurns(row, (n) => <RotationLine key={n} as="div" className="ps-[7rem]" task={task} userId={userId} />))}<LocationPreview shown={shownLocation} /></>)}
       {labelsShown && group(t('Labels'), 'labels', labelRow)}
       {placed.length > 0 && group(t('Project'), 'where', placed.map(row))}

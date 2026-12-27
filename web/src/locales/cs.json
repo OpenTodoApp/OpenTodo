@@ -8485,5 +8485,9 @@
   "Your names for the levels in this workspace. Only you see them.": "Vaše názvy úrovní v tomto pracovním prostoru. Vidíte je jen vy.",
   "Show covers on cards": "Zobrazit obálky na kartách",
   "Use {name} as cover": "Použít {name} jako obálku",
-  "Stop using {name} as cover": "Přestat používat {name} jako obálku"
+  "Stop using {name} as cover": "Přestat používat {name} jako obálku",
+  "Day before": "Den předem",
+  "Event not found": "Událost nenalezena",
+  "Same day": "Týž den",
+  "a calendar event": "událost v kalendáři"
 }
