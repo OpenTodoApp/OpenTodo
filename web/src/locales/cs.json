@@ -252,7 +252,6 @@
   "Abort the whole import": "Zrušit celý import",
   "About": "O aplikaci",
   "About OpenTodo": "O OpenTodo",
-  "About and What's new": "O aplikaci a novinky",
   "About location access": "O přístupu k poloze",
   "About this demo": "O tomto demu",
   "About this theme": "O tomto motivu",
@@ -7881,7 +7880,6 @@
   "{name} · {n} proposals waiting · Review": "{name} · {n} návrhů čeká · Zkontrolovat",
   "{name}, column {n} of {count}": "{name}, sloupec {n} z {count}",
   "{name}, hex value": "{name}, hexadecimální hodnota",
-  "{name}, new notes": "{name}, nové poznámky",
   "{name}, priority {n}": "{name}, priorita {n}",
   "{name}, revoked": "{name}, odvoláno",
   "{name}, {n, plural, one {# completed task} other {# completed tasks}}": "{name}, {n, plural, one {# dokončený úkol} few {# dokončené úkoly} many {# dokončeného úkolu} other {# dokončených úkolů}}",
@@ -8560,5 +8558,6 @@
   "Always shows a field on every task; Hidden keeps it out of Add. Same on all your devices.": "Vždy zobrazí pole u každého úkolu, Skryté ho vynechá z nabídky Přidat. Stejné na všech vašich zařízeních.",
   "Outlook": "Outlook",
   "Make an email a task. Download this server's add-in, then add it in Outlook from a file.": "Udělejte z e-mailu úkol. Stáhněte doplněk tohoto serveru a přidejte ho do Outlooku ze souboru.",
-  "Outlook loads add-ins only from https. Open OpenTodo over https to download it.": "Outlook načítá doplňky jen přes https. Otevřete OpenTodo přes https a stáhněte ho."
+  "Outlook loads add-ins only from https. Open OpenTodo over https to download it.": "Outlook načítá doplňky jen přes https. Otevřete OpenTodo přes https a stáhněte ho.",
+  "Add the email text": "Přidat text e-mailu"
 }

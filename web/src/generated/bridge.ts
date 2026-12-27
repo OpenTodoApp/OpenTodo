@@ -207,6 +207,8 @@ export interface ShellRowView {
   fold?: ShellRowFold
   facts: ShellRowFact[]
   detailed?: boolean
+  /** The account shows task titles in full (full-task-titles): the title wraps onto as many lines as it takes. Absent: two lines and an ellipsis. */
+  fullTitle?: boolean
   notes?: string
   actions: ShellRowAction[]
   route: string

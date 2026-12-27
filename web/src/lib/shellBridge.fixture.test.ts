@@ -731,6 +731,8 @@ function listFixtures(): Record<string, unknown> {
       folds: v.sections.flatMap((s) => s.rows.filter((r) => r.fold).map((r) => ({ id: r.id, open: r.fold!.open }))),
       // native-row-details: the Detailed rows, their notes and how many facts they show.
       detailed: v.sections.flatMap((s) => s.rows.filter((r) => r.detailed).map((r) => ({ id: r.id, notes: r.notes ?? null, facts: r.facts.length }))),
+      // full-task-titles: the rows whose title takes as many lines as it needs.
+      ...(v.sections.some((s) => s.rows.some((r) => r.fullTitle)) ? { fullTitle: v.sections.flatMap((s) => s.rows.filter((r) => r.fullTitle).map((r) => r.id)) } : {}),
     },
   })
   const section = (id: string, name: string) => ({ id, name, project_id: 'home' }) as unknown as NonNullable<ListGroup['section']>
@@ -750,12 +752,12 @@ function listFixtures(): Record<string, unknown> {
       { key: 'all', heading: null, rows: [{ ...row(byId('plain')), hasChildren: true, collapsed: true }] },
     ], { folds: true, displayOptions: true, primary: { label: 'Process', icon: 'inbox', route: '/triage' } }))),
     // native-row-details: a shell that lists `row-details`, the Inbox in Detailed: the notes' start under the title, every fact.
-    'list-detailed.json': view('the Inbox in Detailed rows: a task with notes, a start, an estimate, its energy, an assignee and an origin; a plain one.', listView(base('inbox', '/inbox', 'Inbox', [
+    'list-detailed.json': view('the Inbox in Detailed rows with Show full task titles on: a task with notes, a start, an estimate, its energy, an assignee and an origin; a plain one.', listView(base('inbox', '/inbox', 'Inbox', [
       { key: 'all', heading: null, rows: [row(task('report', {
         title: 'Write the quarterly report', due: { date: TODAY }, deadline: '2026-10-30', start: '2026-10-20', estimate_minutes: 90, energy: 'deep', assignee_id: 'u1',
         origin: { kind: 'email', title: 'Q4 numbers' }, description: '## Outline\n- numbers from **finance**\n- notes from the offsite in Lisbon',
       } as Partial<Task>)), row(byId('plain'))] },
-    ], { details: { layout: 'detailed', assignee: (t) => (t.assignee_id === 'u1' ? 'You' : null) }, dateTime: { order: 'DM', hour12: false, weekStart: 1 } as unknown as ListInput['dateTime'] }))),
+    ], { fullTitles: true, details: { layout: 'detailed', assignee: (t) => (t.assignee_id === 'u1' ? 'You' : null) }, dateTime: { order: 'DM', hour12: false, weekStart: 1 } as unknown as ListInput['dateTime'] }))),
     'list-board.json': view('a project shown as a board: the title alone, not native; the page shows.', notNative('Zuhause')),
   }
 }

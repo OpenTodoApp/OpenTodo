@@ -1,0 +1,1 @@
+- **The sidebar ends with your account.** The line under it with the name and version is gone; the version is in Settings → About.

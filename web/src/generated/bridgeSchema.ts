@@ -590,6 +590,10 @@ export const DEFS: Record<string, Node> = {
       "detailed": {
         "type": "boolean"
       },
+      "fullTitle": {
+        "type": "boolean",
+        "x-since": 3
+      },
       "notes": {
         "type": "string",
         "maxLength": 300

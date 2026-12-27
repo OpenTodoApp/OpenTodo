@@ -890,9 +890,6 @@
   "About OpenTodo": [
     "web/src/lib/settingsCopy.ts"
   ],
-  "About and What's new": [
-    "web/src/app/SidebarBrandLine.tsx"
-  ],
   "About and support": [
     "web/src/app/SettingsView.tsx"
   ],
@@ -1460,6 +1457,9 @@
   ],
   "Add tasks to": [
     "web/src/app/IssueEditor.tsx"
+  ],
+  "Add the email text": [
+    "web/src/app/ShareCapture.tsx"
   ],
   "Add the first step: what should happen?": [
     "web/src/app/routines/RoutineEditor.tsx"
@@ -28895,9 +28895,6 @@
   ],
   "{name}, last seven days": [
     "web/src/app/habits/partners/TwoRings.tsx"
-  ],
-  "{name}, new notes": [
-    "web/src/app/SidebarBrandLine.tsx"
   ],
   "{name}, priority {n}": [
     "web/src/lib/priority.ts"

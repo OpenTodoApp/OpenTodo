@@ -630,6 +630,7 @@ data class ShellRowView(
     val fold: ShellRowFold? = null,
     val facts: List<ShellRowFact>,
     val detailed: Boolean? = null,
+    val fullTitle: Boolean? = null,
     val notes: String? = null,
     val actions: List<ShellRowAction>,
     val route: String,
@@ -646,6 +647,7 @@ data class ShellRowView(
         fold?.let { put("fold", it.toJson()) }
         put("facts", org.json.JSONArray().also { a -> facts.forEach { a.put(it.toJson()) } })
         detailed?.let { put("detailed", it) }
+        fullTitle?.let { put("fullTitle", it) }
         notes?.let { put("notes", it) }
         put("actions", org.json.JSONArray().also { a -> actions.forEach { a.put(it.toJson()) } })
         put("route", route)
@@ -665,6 +667,7 @@ data class ShellRowView(
             fold = o.opt("fold")?.takeIf { it != JSONObject.NULL }?.let { ShellRowFold.fromJson(ContractJson.obj(it, "ShellRowView.fold")) },
             facts = ContractJson.list(ContractJson.need(o, "facts", "ShellRowView.facts"), "ShellRowView.facts", 12) { v, a -> ShellRowFact.fromJson(ContractJson.obj(v, a)) },
             detailed = o.opt("detailed")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellRowView.detailed") },
+            fullTitle = o.opt("fullTitle")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellRowView.fullTitle") },
             notes = o.opt("notes")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellRowView.notes", 0, 300) },
             actions = ContractJson.list(ContractJson.need(o, "actions", "ShellRowView.actions"), "ShellRowView.actions", 12) { v, a -> ShellRowAction.fromJson(ContractJson.obj(v, a)) },
             route = ContractJson.str(ContractJson.need(o, "route", "ShellRowView.route"), "ShellRowView.route", 0, 2000),

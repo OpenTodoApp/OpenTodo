@@ -18,3 +18,9 @@
 
 - [ ] 4.1 `make check`, `make openspec-validate`
 - [ ] 4.2 Tried by the maintainer in Outlook on the web and desktop with a real mailbox (not possible from CI)
+
+## 5. The email text (D6)
+
+- [x] 5.1 Command reads the plain text and hands it over through `open.html` (messageChild), public page and service-worker bypass
+- [x] 5.2 Capture screen switch **Add the email text**, off by default, remembered per device; tests and translations
+- [x] 5.3 Guide, API docs, security note, changelog

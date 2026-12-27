@@ -271,7 +271,6 @@
   "Abort the whole import": "Afbryd hele importeringen",
   "About": "Om",
   "About OpenTodo": "Om OpenTodo",
-  "About and What's new": "Omkring og hvad er nyt",
   "About and support": "Om og support",
   "About location access": "Om adgang til placering",
   "About this demo": "Om denne demo",
@@ -8186,7 +8185,6 @@
   "{name} · {n} proposals waiting · Review": "{name} · {n} forslag afventer gennemgang · Gennemgå",
   "{name}, column {n} of {count}": "{name}, kolonne {n} af {count}",
   "{name}, hex value": "{name}, hex- værdi",
-  "{name}, new notes": "{name}, nye noter",
   "{name}, priority {n}": "{name}, prioritet {n}",
   "{name}, revoked": "{name}, tilbagekaldt",
   "{name}, {n, plural, one {# completed task} other {# completed tasks}}": "{name}, {n, plural, one {# fuldført opgave} other {# udførte opgaver}}",
@@ -8560,5 +8558,6 @@
   "Always shows a field on every task; Hidden keeps it out of Add. Same on all your devices.": "Altid viser et felt på hver opgave, Skjult holder det ude af Tilføj. Det samme på alle dine enheder.",
   "Outlook": "Outlook",
   "Make an email a task. Download this server's add-in, then add it in Outlook from a file.": "Gør en e-mail til en opgave. Hent serverens tilføjelsesprogram, og tilføj det i Outlook fra en fil.",
-  "Outlook loads add-ins only from https. Open OpenTodo over https to download it.": "Outlook indlæser kun tilføjelsesprogrammer via https. Åbn OpenTodo via https for at hente det."
+  "Outlook loads add-ins only from https. Open OpenTodo over https to download it.": "Outlook indlæser kun tilføjelsesprogrammer via https. Åbn OpenTodo via https for at hente det.",
+  "Add the email text": "Tilføj e-mailens tekst"
 }

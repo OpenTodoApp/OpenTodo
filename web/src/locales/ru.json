@@ -340,7 +340,6 @@
   "Abort the whole import": "Прервать весь импорт",
   "About": "О программе",
   "About OpenTodo": "Об OpenTodo",
-  "About and What's new": "О программе и что нового",
   "About location access": "О доступе к местоположению",
   "About this demo": "Об этой демоверсии",
   "About this theme": "Об этой теме",
@@ -7542,7 +7541,6 @@
   "{name} · {n} proposals waiting · Review": "{name} · ожидающих предложений: {n} · Проверить",
   "{name}, column {n} of {count}": "{name}, колонка {n} из {count}",
   "{name}, hex value": "{name}, шестнадцатеричное значение",
-  "{name}, new notes": "{name}, что нового",
   "{name}, priority {n}": "{name}, приоритет {n}",
   "{name}, revoked": "{name}, отозван",
   "{name}, {n, plural, one {# completed task} other {# completed tasks}}": "{name}, {n, plural, one {# выполненная задача} few {# выполненные задачи} many {# выполненных задач} other {# выполненной задачи}}",
@@ -8560,5 +8558,6 @@
   "Always shows a field on every task; Hidden keeps it out of Add. Same on all your devices.": "«Всегда» показывает поле в каждой задаче, «Скрыто» убирает его из «Добавить». Одинаково на всех ваших устройствах.",
   "Outlook": "Outlook",
   "Make an email a task. Download this server's add-in, then add it in Outlook from a file.": "Превратите письмо в задачу. Скачайте надстройку этого сервера и добавьте её в Outlook из файла.",
-  "Outlook loads add-ins only from https. Open OpenTodo over https to download it.": "Outlook загружает надстройки только по https. Откройте OpenTodo по https, чтобы скачать её."
+  "Outlook loads add-ins only from https. Open OpenTodo over https to download it.": "Outlook загружает надстройки только по https. Откройте OpenTodo по https, чтобы скачать её.",
+  "Add the email text": "Добавить текст письма"
 }

@@ -46,6 +46,8 @@ var outlookPublic = map[string]string{
 	"command.js":   "text/javascript; charset=utf-8",
 	"done.html":    "text/html; charset=utf-8",
 	"done.js":      "text/javascript; charset=utf-8",
+	"open.html":    "text/html; charset=utf-8",
+	"open.js":      "text/javascript; charset=utf-8",
 	"icon-16.png":  "image/png",
 	"icon-25.png":  "image/png",
 	"icon-32.png":  "image/png",

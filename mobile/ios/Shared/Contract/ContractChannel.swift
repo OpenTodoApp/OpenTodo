@@ -653,12 +653,14 @@ public struct ShellRowView: Codable, Equatable, Sendable, ContractValidating {
     public var fold: ShellRowFold?
     public var facts: [ShellRowFact]
     public var detailed: Bool?
+    /// The account shows task titles in full (full-task-titles): the title wraps onto as many lines as it takes. Absent: two lines and an ellipsis.
+    public var fullTitle: Bool?
     public var notes: String?
     public var actions: [ShellRowAction]
     public var route: String
     public var a11y: String
 
-    public init(id: String, title: String, done: Bool, wontDo: Bool? = nil, priority: Int, depth: Int? = nil, contextual: Bool? = nil, fold: ShellRowFold? = nil, facts: [ShellRowFact], detailed: Bool? = nil, notes: String? = nil, actions: [ShellRowAction], route: String, a11y: String) {
+    public init(id: String, title: String, done: Bool, wontDo: Bool? = nil, priority: Int, depth: Int? = nil, contextual: Bool? = nil, fold: ShellRowFold? = nil, facts: [ShellRowFact], detailed: Bool? = nil, fullTitle: Bool? = nil, notes: String? = nil, actions: [ShellRowAction], route: String, a11y: String) {
         self.id = id
         self.title = title
         self.done = done
@@ -669,6 +671,7 @@ public struct ShellRowView: Codable, Equatable, Sendable, ContractValidating {
         self.fold = fold
         self.facts = facts
         self.detailed = detailed
+        self.fullTitle = fullTitle
         self.notes = notes
         self.actions = actions
         self.route = route

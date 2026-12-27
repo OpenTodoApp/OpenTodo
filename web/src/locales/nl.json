@@ -7252,7 +7252,6 @@
   "<n-done>{done}</n-done> of <n-planned>{planned}</n-planned> done": "<n-done>{done}</n-done> van <n-planned>{planned}</n-planned> klaar",
   "A dot shows when this version has notes you have not read yet.": "Er verschijnt een punt wanneer deze versie notities heeft die je nog niet hebt gelezen.",
   "A line for tomorrow": "Een regel voor morgen",
-  "About and What's new": "Over en nieuws",
   "After": "Na",
   "After dinner": "Na het avondeten",
   "Age {n} d": "Leeftijd {n} d",
@@ -7520,7 +7519,6 @@
   "{n, plural, one {Map, # place} other {Map, # places}}": "{n, plural, one {Kaart, # plaats} other {Kaart, # plaatsen}}",
   "{n, plural, one {{p} set on # task} other {{p} set on # tasks}}": "{n, plural, one {{p} ingesteld op # taak} other {{p} ingesteld op # taken}}",
   "{name} ({workspace})": "{name} ({workspace})",
-  "{name}, new notes": "{name}, nieuwe notities",
   "{name}, priority {n}": "{name}, prioriteit {n}",
   "{n} more": "{n} meer",
   "{start}–{end}": "{start}–{end}",
@@ -8560,5 +8558,6 @@
   "Always shows a field on every task; Hidden keeps it out of Add. Same on all your devices.": "Altijd toont een veld bij elke taak, Verborgen houdt het uit Toevoegen. Hetzelfde op al je apparaten.",
   "Outlook": "Outlook",
   "Make an email a task. Download this server's add-in, then add it in Outlook from a file.": "Maak van een e-mail een taak. Download de invoegtoepassing van deze server en voeg die in Outlook toe uit een bestand.",
-  "Outlook loads add-ins only from https. Open OpenTodo over https to download it.": "Outlook laadt invoegtoepassingen alleen via https. Open OpenTodo via https om hem te downloaden."
+  "Outlook loads add-ins only from https. Open OpenTodo over https to download it.": "Outlook laadt invoegtoepassingen alleen via https. Open OpenTodo via https om hem te downloaden.",
+  "Add the email text": "Tekst van de e-mail toevoegen"
 }
