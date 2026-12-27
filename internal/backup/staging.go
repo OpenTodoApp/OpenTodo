@@ -113,7 +113,8 @@ type LastRestore struct {
 	Audited bool `json:"audited"`
 }
 
-// SafetyCopy is one opentodo.db.pre-restore-<ts> file.
+// SafetyCopy is a database copy the server keeps: opentodo.db.pre-restore-<ts>
+// or opentodo.db.pre-upgrade-<schema>-<ts> (OpenSpec change upgrade-safety).
 type SafetyCopy struct {
 	Name      string `json:"name"`
 	Size      int64  `json:"size"`
@@ -502,8 +503,8 @@ func (s *Service) stageFromFile(r StagedRestore, passphrase, ownerID string) (St
 // stageSafetyCopy stages a safety copy (undo): it skips the archive step but
 // runs the same integrity and schema checks on a fresh consistent copy.
 func (s *Service) stageSafetyCopy(name, ownerID string) (StagedRestore, error) {
-	m := safetyCopyRE.FindStringSubmatch(name)
-	if m == nil {
+	created, ok := safetyCopyTime(name)
+	if !ok {
 		return StagedRestore{}, ErrNotSafetyCopy
 	}
 	srcPath := filepath.Join(s.dataDir, name)
@@ -518,17 +519,8 @@ func (s *Service) stageSafetyCopy(name, ownerID string) (StagedRestore, error) {
 	if err != nil {
 		return StagedRestore{}, err
 	}
-	st := Staged{Dir: dir, Archive: name}
-	if err := vacuumInto(srcPath, st.DBPath()); err != nil {
-		os.RemoveAll(dir)
-		return StagedRestore{}, fmt.Errorf("%w: %v", ErrIntegrity, err)
-	}
-	v, err := schemaVersion(st.DBPath())
+	st, err := stageCopy(dir, srcPath, name, created)
 	if err != nil {
-		os.RemoveAll(dir)
-		return StagedRestore{}, err
-	}
-	if err := verifyRestored(st.DBPath(), v); err != nil {
 		os.RemoveAll(dir)
 		return StagedRestore{}, err
 	}
@@ -537,16 +529,46 @@ func (s *Service) stageSafetyCopy(name, ownerID string) (StagedRestore, error) {
 		os.RemoveAll(dir)
 		return StagedRestore{}, fmt.Errorf("%w: %v", ErrIntegrity, err)
 	}
-	created, _ := time.Parse(archiveTimeLayout, m[1])
-	man := Manifest{Format: ManifestFormat, FormatVersion: ManifestVersion, AppVersion: "", SchemaVersion: v, CreatedAt: created.UTC().Format(time.RFC3339)}
 	now := s.now()
-	r := StagedRestore{ID: id, Source: SourceSafetyCopy, Archive: name, Size: fi.Size(), Manifest: &man, Counts: &c, Verified: true,
+	r := StagedRestore{ID: id, Source: SourceSafetyCopy, Archive: name, Size: fi.Size(), Manifest: &st.Manifest, Counts: &c, Verified: true,
 		CreatedAt: now.UnixMilli(), ExpiresAt: now.Add(stagingTTL).UnixMilli()}
 	if err := s.saveStaged(dir, ownerID, r); err != nil {
 		os.RemoveAll(dir)
 		return StagedRestore{}, err
 	}
 	return r, nil
+}
+
+// stageCopy stages a database copy kept in a data directory: a consistent copy
+// of it into dir, with the same integrity and schema checks as an archive.
+func stageCopy(dir, srcPath, name string, created time.Time) (Staged, error) {
+	st := Staged{Dir: dir, Archive: name}
+	if err := vacuumInto(srcPath, st.DBPath()); err != nil {
+		return st, fmt.Errorf("%w: %v", ErrIntegrity, err)
+	}
+	v, err := schemaVersion(st.DBPath())
+	if err != nil {
+		return st, err
+	}
+	if err := verifyRestored(st.DBPath(), v); err != nil {
+		return st, err
+	}
+	st.Manifest = Manifest{Format: ManifestFormat, FormatVersion: ManifestVersion, SchemaVersion: v, CreatedAt: created.UTC().Format(time.RFC3339)}
+	return st, nil
+}
+
+// safetyCopyTime tells whether name is a database copy the server keeps in the
+// data directory, before a restore or before an upgrade, and when it was made.
+func safetyCopyTime(name string) (time.Time, bool) {
+	if c, ok := store.ParseUpgradeCopy(name); ok {
+		return c.CreatedAt, true
+	}
+	m := safetyCopyRE.FindStringSubmatch(name)
+	if m == nil {
+		return time.Time{}, false
+	}
+	t, err := time.Parse(archiveTimeLayout, m[1])
+	return t, err == nil
 }
 
 func schemaVersion(path string) (int, error) {
@@ -633,15 +655,14 @@ func safetyCopies(dataDir string) ([]SafetyCopy, error) {
 	}
 	out := []SafetyCopy{}
 	for _, e := range entries {
-		m := safetyCopyRE.FindStringSubmatch(e.Name())
-		if m == nil || !e.Type().IsRegular() {
+		t, ok := safetyCopyTime(e.Name())
+		if !ok || !e.Type().IsRegular() {
 			continue
 		}
 		info, err := e.Info()
 		if err != nil {
 			continue
 		}
-		t, _ := time.Parse(archiveTimeLayout, m[1])
 		out = append(out, SafetyCopy{Name: e.Name(), Size: info.Size(), CreatedAt: t.UnixMilli()})
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].CreatedAt > out[j].CreatedAt })
@@ -650,7 +671,7 @@ func safetyCopies(dataDir string) ([]SafetyCopy, error) {
 
 // DeleteSafetyCopy removes one safety copy and records it in the audit log.
 func (s *Service) DeleteSafetyCopy(ctx context.Context, name, actorID string) error {
-	if !safetyCopyRE.MatchString(name) {
+	if _, ok := safetyCopyTime(name); !ok {
 		return ErrNotSafetyCopy
 	}
 	if err := os.Remove(filepath.Join(s.dataDir, name)); err != nil {

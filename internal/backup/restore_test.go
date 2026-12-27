@@ -271,3 +271,59 @@ func TestRestoreBringsBackPushKey(t *testing.T) {
 		t.Fatalf("restored key mode = %v", st.Mode().Perm())
 	}
 }
+
+// The way back from an upgrade: restore takes the copy the server kept, with
+// the same checks as an archive.
+func TestRestoreUpgradeCopy(t *testing.T) {
+	e := newTestEnv(t)
+	seed(t, e)
+	e.db.Close()
+	name := fmt.Sprintf("opentodo.db.pre-upgrade-%d-20261201-100000", store.LatestVersion())
+	path := filepath.Join(e.dir, name)
+	if err := vacuumInto(store.DBPath(e.dir), path); err != nil {
+		t.Fatal(err)
+	}
+	ops := count(t, e.dir, `SELECT COUNT(*) FROM ops`)
+	db, err := store.OpenFile(store.DBPath(e.dir))
+	if err != nil {
+		t.Fatal(err)
+	}
+	// What the newer version did: another schema, and data gone.
+	for _, q := range []string{`DELETE FROM ops`, fmt.Sprintf(`PRAGMA user_version = %d`, store.LatestVersion()+1)} {
+		if _, err := db.Exec(q); err != nil {
+			t.Fatal(err)
+		}
+	}
+	db.Close()
+
+	copies, err := safetyCopies(e.dir)
+	if err != nil || len(copies) != 1 || copies[0].Name != name {
+		t.Fatalf("listed copies = %v, %v", copies, err)
+	}
+	res, err := Restore(RestoreOptions{DataDir: e.dir, Archive: path})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.Manifest.SchemaVersion != store.LatestVersion() || res.Generation == "" || res.SafetyCopy == "" {
+		t.Fatalf("result = %+v", res)
+	}
+	if got := count(t, e.dir, `SELECT COUNT(*) FROM ops`); got != ops || got == 0 {
+		t.Fatalf("%d operations after the restore, want %d", got, ops)
+	}
+	if _, err := os.Stat(path); err != nil {
+		t.Fatalf("the copy itself is gone: %v", err)
+	}
+
+	// A damaged copy changes nothing.
+	bad := filepath.Join(e.dir, "opentodo.db.pre-upgrade-3-20261202-100000")
+	if err := os.WriteFile(bad, []byte("not a database, just text that is long enough"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	before := dbBytes(t, e.dir)
+	if _, err := Restore(RestoreOptions{DataDir: e.dir, Archive: bad}); !errors.Is(err, ErrIntegrity) {
+		t.Fatalf("damaged copy: %v", err)
+	}
+	if !bytes.Equal(before, dbBytes(t, e.dir)) {
+		t.Fatal("a damaged copy changed the database")
+	}
+}

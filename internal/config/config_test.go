@@ -453,3 +453,19 @@ func TestLogLevel(t *testing.T) {
 		t.Fatal("unknown level accepted")
 	}
 }
+
+// OPENTODO_UPGRADE_COPY (upgrade-safety): the copy is on unless it says off,
+// and a typo stops the server instead of quietly choosing.
+func TestUpgradeCopySetting(t *testing.T) {
+	for in, off := range map[string]bool{"": false, "on": false, "ON": false, "off": true, " Off ": true} {
+		t.Setenv("OPENTODO_UPGRADE_COPY", in)
+		c, err := Load()
+		if err != nil || c.NoUpgradeCopy != off {
+			t.Errorf("%q: NoUpgradeCopy = %v, %v", in, c.NoUpgradeCopy, err)
+		}
+	}
+	t.Setenv("OPENTODO_UPGRADE_COPY", "no")
+	if _, err := Load(); err == nil || !strings.Contains(err.Error(), "OPENTODO_UPGRADE_COPY") {
+		t.Errorf("a typo was accepted: %v", err)
+	}
+}
