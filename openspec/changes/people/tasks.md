@@ -3,13 +3,13 @@
 ## 1. Design
 
 - [x] 1.1 Workbench proposal `Proposals/people`: a person's page (A, B, C), in a task, in a meeting. Verify: `make proposal-shots NAME=people`.
-- [ ] 1.2 The maintainer chooses the page; record it in D6 and `docs/design-decisions.md`. Verify: the row is there.
+- [x] 1.2 The maintainer chooses the page; record it in D6 and `docs/design-decisions.md`. Verify: the row is there.
 
 ## 2. Data
 
-- [ ] 2.1 `person`, `person_link` and `user_prefs.people` in `internal/sync/ops.go`, personal scope, content fields marked. Verify: `UPDATE_OP_SCHEMA=1 go test ./internal/sync -run TestGeneratedOpSchema`, `go test ./internal/sync/... ./internal/e2ee/...`.
-- [ ] 2.2 Projections, export, restore and Dexie tables. Verify: `go test ./...`, `npm test` in `web/`.
-- [ ] 2.3 `/api/v1/people` routes with policy, 401, 400 and 404 tests. Verify: `go test ./internal/httpapi/...`.
+- [x] 2.1 `person`, `person_link` and `user_prefs.people` in `internal/sync/ops.go`, personal scope, content fields marked. Verify: `UPDATE_OP_SCHEMA=1 go test ./internal/sync -run TestGeneratedOpSchema`, `go test ./internal/sync/... ./internal/e2ee/...`.
+- [x] 2.2 Projections, export, restore and Dexie tables. Verify: `go test ./...`, `npm test` in `web/`.
+- [x] 2.3 `/api/v1/people` routes with policy, 401, 400 and 404 tests. Verify: `go test ./internal/httpapi/...`.
 
 ## 3. Client
 

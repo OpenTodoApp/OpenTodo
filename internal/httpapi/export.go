@@ -49,7 +49,7 @@ func (s *Server) handleExport(w http.ResponseWriter, r *http.Request) {
 		"comments": []opsync.Entity(nil), "attachments": []opsync.Entity(nil),
 		"time_entries": []opsync.Entity(nil), "habit_tallies": []opsync.Entity(nil),
 		"places": []opsync.Entity(nil), "themes": []opsync.Entity(nil),
-		"memory": []opsync.Entity(nil), "user_prefs": []opsync.Entity(nil),
+		"memory": []opsync.Entity(nil), "people": []opsync.Entity(nil), "person_links": []opsync.Entity(nil), "user_prefs": []opsync.Entity(nil),
 		"review": []opsync.Entity(nil), "resurface": []opsync.Entity(nil), "project_prefs": []opsync.Entity(nil), "forms": []opsync.Entity(nil),
 		"workspaces": []map[string]any(nil), "encryption": (*e2ee.KeyRecord)(nil),
 	})
@@ -162,6 +162,9 @@ func (s *Server) streamExport(ctx context.Context, r *http.Request, w io.Writer,
 	// body version — a read's precondition, not data — is dropped, keeping the
 	// pending appends (notes-overview D13).
 	for plural, entity := range opsync.Plural {
+		if entity == "person" {
+			continue
+		}
 		members = append(members, exportMember{key: plural, entity: entity, prep: func(page []opsync.Entity) ([]any, error) {
 			if err := s.annotateProjects(ctx, entity, page...); err != nil {
 				return nil, err
@@ -178,7 +181,9 @@ func (s *Server) streamExport(ctx context.Context, r *http.Request, w io.Writer,
 	// ones included, but never to read or agent tokens, which MCP clients and other
 	// AI agents hold — memory stays with the person.
 	if auth.FullAccess(httpx.TokenFrom(ctx).Scope) {
-		members = append(members, exportMember{key: "memory", entity: "memory", prep: identity})
+		members = append(members, exportMember{key: "memory", entity: "memory", prep: identity},
+			// The caller's people and their links to tasks (people D1, D4), under the same rule.
+			exportMember{key: "people", entity: "person", prep: identity}, exportMember{key: "person_links", entity: "person_link", prep: identity})
 	}
 	// Workspaces (OpenSpec change workspaces): the caller's role on each; for the
 	// ones they own, the members' ids and roles and the groups. Small — whole.

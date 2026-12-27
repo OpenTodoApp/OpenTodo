@@ -756,6 +756,54 @@
         ],
         "type": "object"
       },
+      "Person": {
+        "description": "person: someone in the user's life (OpenSpec change people, design D1), who has no account here and is never contacted. Personal scope, unique id on the server.",
+        "properties": {
+          "about": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "number"
+          },
+          "deleted_at": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "id": {
+            "description": "The person's id.",
+            "type": "string"
+          },
+          "name": {
+            "description": "One line of 1 to 80 characters (ciphertext for an encrypted account).",
+            "type": "string"
+          },
+          "nickname": {
+            "type": "string"
+          },
+          "pinned": {
+            "type": "boolean"
+          },
+          "position": {
+            "type": "number"
+          },
+          "private": {
+            "description": "Kept out of anything but the user's own devices (people D4).",
+            "type": "boolean"
+          },
+          "remember": {
+            "type": "string"
+          },
+          "ways": {
+            "description": "How to reach them: [{kind, label, value}], one whole value."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
       "Project": {
         "properties": {
           "aisles": {
@@ -12665,6 +12713,12 @@
                   "memory": [
                     {}
                   ],
+                  "people": [
+                    {}
+                  ],
+                  "person_links": [
+                    {}
+                  ],
                   "places": [
                     {}
                   ],
@@ -12772,6 +12826,18 @@
                       },
                       "type": "array"
                     },
+                    "people": {
+                      "items": {
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "person_links": {
+                      "items": {
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
                     "places": {
                       "items": {
                         "type": "object"
@@ -12836,6 +12902,8 @@
                     "forms",
                     "habit_tallies",
                     "memory",
+                    "people",
+                    "person_links",
                     "places",
                     "project_prefs",
                     "resurface",
@@ -33120,6 +33188,344 @@
           "Health and authentication"
         ],
         "x-opentodo-policy": "public"
+      }
+    },
+    "/api/v1/people": {
+      "get": {
+        "operationId": "getPeople",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "people": [
+                    {
+                      "about": "example",
+                      "created_at": 1794906000000,
+                      "deleted_at": 1794906000000,
+                      "id": "00000000-0000-4000-8000-000000000001",
+                      "name": "Ada",
+                      "nickname": "Ada",
+                      "pinned": false,
+                      "position": 1,
+                      "private": false,
+                      "remember": "example",
+                      "ways": null
+                    }
+                  ]
+                },
+                "schema": {
+                  "properties": {
+                    "people": {
+                      "items": {
+                        "$ref": "#/components/schemas/Person"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "people"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Get people",
+        "tags": [
+          "People"
+        ],
+        "x-opentodo-policy": "signed-in"
+      },
+      "post": {
+        "operationId": "postPeople",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "about": "example",
+                "created_at": 1794906000000,
+                "deleted_at": 1794906000000,
+                "name": "Ada",
+                "nickname": "Ada",
+                "pinned": false,
+                "position": 1,
+                "private": false,
+                "remember": "example",
+                "ways": null
+              },
+              "schema": {
+                "properties": {
+                  "about": {
+                    "type": "string"
+                  },
+                  "created_at": {
+                    "type": "number"
+                  },
+                  "deleted_at": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "nickname": {
+                    "type": "string"
+                  },
+                  "pinned": {
+                    "type": "boolean"
+                  },
+                  "position": {
+                    "type": "number"
+                  },
+                  "private": {
+                    "type": "boolean"
+                  },
+                  "remember": {
+                    "type": "string"
+                  },
+                  "ways": {
+                    "description": "How to reach the person: at most 30 {kind, label, value}, kind one of phone, email, address or link (docs/api.md \"People\")."
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "about": "example",
+                  "created_at": 1794906000000,
+                  "deleted_at": 1794906000000,
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "name": "Ada",
+                  "nickname": "Ada",
+                  "pinned": false,
+                  "position": 1,
+                  "private": false,
+                  "remember": "example",
+                  "ways": null
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Person"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "People",
+        "tags": [
+          "People"
+        ],
+        "x-opentodo-policy": "signed-in"
+      }
+    },
+    "/api/v1/people/{id}": {
+      "delete": {
+        "operationId": "deletePeopleById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Delete a people",
+        "tags": [
+          "People"
+        ],
+        "x-opentodo-policy": "signed-in"
+      },
+      "get": {
+        "operationId": "getPeopleById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "about": "example",
+                  "created_at": 1794906000000,
+                  "deleted_at": 1794906000000,
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "name": "Ada",
+                  "nickname": "Ada",
+                  "pinned": false,
+                  "position": 1,
+                  "private": false,
+                  "remember": "example",
+                  "ways": null
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Person"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Get a people",
+        "tags": [
+          "People"
+        ],
+        "x-opentodo-policy": "signed-in"
+      },
+      "patch": {
+        "operationId": "patchPeopleById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "about": "example",
+                "created_at": 1794906000000,
+                "deleted_at": 1794906000000,
+                "name": "Ada",
+                "nickname": "Ada",
+                "pinned": false,
+                "position": 1,
+                "private": false,
+                "remember": "example",
+                "ways": null
+              },
+              "schema": {
+                "properties": {
+                  "about": {
+                    "type": "string"
+                  },
+                  "created_at": {
+                    "type": "number"
+                  },
+                  "deleted_at": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "nickname": {
+                    "type": "string"
+                  },
+                  "pinned": {
+                    "type": "boolean"
+                  },
+                  "position": {
+                    "type": "number"
+                  },
+                  "private": {
+                    "type": "boolean"
+                  },
+                  "remember": {
+                    "type": "string"
+                  },
+                  "ways": {
+                    "description": "How to reach the person: at most 30 {kind, label, value}, kind one of phone, email, address or link (docs/api.md \"People\")."
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "about": "example",
+                  "created_at": 1794906000000,
+                  "deleted_at": 1794906000000,
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "name": "Ada",
+                  "nickname": "Ada",
+                  "pinned": false,
+                  "position": 1,
+                  "private": false,
+                  "remember": "example",
+                  "ways": null
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Person"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Update a people",
+        "tags": [
+          "People"
+        ],
+        "x-opentodo-policy": "signed-in"
       }
     },
     "/api/v1/places": {
@@ -60656,6 +61062,13 @@
         "url": "https://open-todo.app/docs/api/#notification-channels"
       },
       "name": "Notification channels"
+    },
+    {
+      "description": "A person is someone you keep in [People](https://open-todo.app/docs/people/) (OpenSpec change `people`). They have no account here and OpenTodo never contacts them. A person has `name` (one line of 1 to 80 characters, required on create), `nickname`, `ways` (at most 30 `{kind, label, value}`: `kind` is `phone`, `email`, `address` or `link`, `value` 1 to 500 characters), `about`, `remember`, `pinned`, `private`, `position`, `created_at` and `deleted_at`. People are personal: another account's id answers 404. Anything invalid is 400 `invalid_input` naming the field. `DELETE` is a tombstone. `read` and `agent` tokens, which AI tools hold, get 403 `insufficient_scope` on every people route and an export without people; a token limited to workspaces sees none. On an [end-to-end encrypted](https://open-todo.app/docs/e2ee/) account the name, nickname, ways, about and remember are ciphertext.",
+      "externalDocs": {
+        "url": "https://open-todo.app/docs/api/#people"
+      },
+      "name": "People"
     },
     {
       "description": "Every user changes their own name, email and picture. Profile data is server-side account data: never written to the op log, never synced. Members of shared projects see changes on their next sync. Changes are recorded as `account.name_changed`, `account.email_change_requested`, `account.email_changed` and `account.avatar_changed`, never with a name, an address or a picture.",

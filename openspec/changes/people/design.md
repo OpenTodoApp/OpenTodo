@@ -38,7 +38,7 @@ Adding in a group creates a task in the Inbox with that link. Completing is comp
 
 ### D4. Privacy
 
-People are other people's data. `private` keeps a person out of anything but the user's own devices when later steps add the assistant and MCP. A token limited to workspaces never reaches people, as with places and goals. A saved person's name enters a shared project only when the user picks them on one of its tasks, exactly as a typed name does now.
+People are other people's data. `private` keeps a person out of anything but the user's own devices when later steps add the assistant and MCP. Until then a `read` or `agent` token, which AI tools hold, reaches no person at all, over REST or in an export, as with what the assistant remembers. A token limited to workspaces never reaches people, as with places and goals. A saved person's name enters a shared project only when the user picks them on one of its tasks, exactly as a typed name does now.
 
 ### D5. vCard on the device
 
@@ -54,7 +54,7 @@ The file is read in the browser, so import works for encrypted accounts and the 
 
 "In a task" and "In a meeting" are the same in all three. "Together", dates and the meeting belong to later steps and are drawn so the page has room for them.
 
-Choice: open, the maintainer's.
+Choice: **B**, by the maintainer on 2026-12-27. A buries who the person is under a long list; C is an address book, a second list beside the first.
 
 Patterns used: Combobox for choosing a person, Settings rows for the switch, group headers for the three groups.
 

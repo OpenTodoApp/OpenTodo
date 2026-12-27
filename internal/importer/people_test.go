@@ -1,0 +1,41 @@
+package importer
+
+import (
+	"context"
+	"testing"
+)
+
+// people 2.2: an own export's people and links come back with their ids and
+// tombstones, a person without a name is refused, and undo takes them back.
+func TestPeopleRoundTrip(t *testing.T) {
+	h := newHarness(t)
+	file := `{"format":"opentodo-export","version":1,"userId":"exporter",
+		"people":[{"id":"p1","name":"Marco","ways":[{"kind":"phone","label":"","value":"+49 30 5550 142"}],"pinned":true,"position":1,"created_at":1,"deleted_at":null},
+			{"id":"p2","name":"Ines","position":2,"created_at":1,"deleted_at":1761638400000},
+			{"id":"p3","name":"","position":3,"created_at":1,"deleted_at":null}],
+		"person_links":[{"id":"l1","person_id":"p1","task_id":"t1","role":"talk","created_at":1,"deleted_at":null}]}`
+	job := h.run(file, Options{})
+	if job.Status != StatusDone {
+		t.Fatalf("job = %+v", job)
+	}
+	ctx := context.Background()
+	p1, err := h.sync.Get(ctx, h.uid, "person", "p1")
+	if err != nil || p1 == nil || p1.String("name") != "Marco" || string(p1["pinned"]) != "true" || len(p1["ways"]) < 10 {
+		t.Fatalf("p1 = %v, %v", p1, err)
+	}
+	if p2, _ := h.sync.Get(ctx, h.uid, "person", "p2"); p2 == nil || !p2.Deleted() {
+		t.Fatalf("p2 tombstone = %v", p2)
+	}
+	if p3, _ := h.sync.Get(ctx, h.uid, "person", "p3"); p3 != nil {
+		t.Fatalf("nameless person imported: %v", p3)
+	}
+	if l1, _ := h.sync.Get(ctx, h.uid, "person_link", "l1"); l1 == nil || l1.String("role") != "talk" || l1.String("person_id") != "p1" {
+		t.Fatalf("l1 = %v", l1)
+	}
+	if _, err := h.svc.Undo(ctx, h.uid, job.ID); err != nil {
+		t.Fatal(err)
+	}
+	if p1, _ := h.sync.Get(ctx, h.uid, "person", "p1"); p1 == nil || !p1.Deleted() {
+		t.Fatalf("p1 after undo = %v", p1)
+	}
+}

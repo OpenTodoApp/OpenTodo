@@ -18,7 +18,7 @@ Each user SHALL have the additive `user_prefs` field `people` (`on` = on; empty 
 - **THEN** the same people and links are there
 
 ### Requirement: Person entity
-The system SHALL store personal `person` entities with a name of 1 to 80 characters, an optional nickname, ways to reach them, what they are about and what to remember, all content, and whether they are pinned or private. People SHALL work offline, sync to the author's devices only, converge per field by last-writer-wins, be encrypted under end-to-end encryption and be in the JSON export. OpenTodo SHALL never contact a person.
+The system SHALL store personal `person` entities with a name of 1 to 80 characters, an optional nickname, ways to reach them, what they are about and what to remember, all content, and whether they are pinned or private. People SHALL work offline, sync to the author's devices only, converge per field by last-writer-wins, be encrypted under end-to-end encryption and be in the JSON export, which restores them with their links. OpenTodo SHALL never contact a person.
 
 #### Scenario: Created offline
 - **WHEN** Ada, offline, adds Marco and reconnects
@@ -66,11 +66,15 @@ The People space SHALL import a vCard file of at most 5 MB and 5,000 cards, read
 - **THEN** the import says so and adds nobody
 
 ### Requirement: People API
-The server SHALL offer `GET` and `POST /api/v1/people`, and `GET`, `PATCH` and `DELETE /api/v1/people/{id}`, for the signed-in user's own people, writing through the op log. A token limited to workspaces SHALL not reach them.
+The server SHALL offer `GET` and `POST /api/v1/people`, and `GET`, `PATCH` and `DELETE /api/v1/people/{id}`, for the signed-in user's own people, writing through the op log. A `read` or `agent` token SHALL be refused with 403 `insufficient_scope`, and its export SHALL hold no people. A token limited to workspaces SHALL not reach them.
 
 #### Scenario: Not signed in
 - **WHEN** a request without a session or token asks for `/api/v1/people`
 - **THEN** the server answers 401
+
+#### Scenario: An AI tool's token
+- **WHEN** an `agent` token asks for `/api/v1/people`
+- **THEN** the server answers 403 `insufficient_scope`
 
 #### Scenario: Invalid name
 - **WHEN** a request creates a person with an empty name

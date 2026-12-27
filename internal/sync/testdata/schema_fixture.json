@@ -167,6 +167,25 @@
       "position",
       "title"
     ],
+    "person": [
+      "about",
+      "created_at",
+      "deleted_at",
+      "name",
+      "nickname",
+      "pinned",
+      "position",
+      "private",
+      "remember",
+      "ways"
+    ],
+    "person_link": [
+      "created_at",
+      "deleted_at",
+      "person_id",
+      "role",
+      "task_id"
+    ],
     "place": [
       "address",
       "created_at",
@@ -429,6 +448,7 @@
       "notes_per_day",
       "objectives",
       "panel_page",
+      "people",
       "place_done",
       "priority_circle_style",
       "priority_name_1",
@@ -575,6 +595,13 @@
     ],
     "objective": [
       "title"
+    ],
+    "person": [
+      "about",
+      "name",
+      "nickname",
+      "remember",
+      "ways"
     ],
     "place": [
       "address",

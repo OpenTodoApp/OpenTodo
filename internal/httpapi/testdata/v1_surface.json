@@ -2660,6 +2660,19 @@
         "position": "number",
         "title": "objective_title"
       },
+      "people": {
+        "about": "string",
+        "created_at": "number",
+        "deleted_at": "nullable_number",
+        "id": "string",
+        "name": "person_name",
+        "nickname": "string",
+        "pinned": "bool",
+        "position": "number",
+        "private": "bool",
+        "remember": "string",
+        "ways": "person_ways"
+      },
       "places": {
         "address": "string",
         "created_at": "number",
@@ -2929,6 +2942,7 @@
         "notes_per_day": "number",
         "objectives": "string",
         "panel_page": "string",
+        "people": "string",
         "place_done": "string",
         "priority_circle_style": "string",
         "priority_name_1": "string",
@@ -3036,6 +3050,8 @@
       "memory": "array",
       "notes": "array",
       "objectives": "array",
+      "people": "array",
+      "person_links": "array",
       "places": "array",
       "project_prefs": "array",
       "projects": "array",
@@ -4109,6 +4125,25 @@
       "position": "number",
       "title": "objective_title"
     },
+    "person": {
+      "about": "string",
+      "created_at": "number",
+      "deleted_at": "nullable_number",
+      "name": "person_name",
+      "nickname": "string",
+      "pinned": "bool",
+      "position": "number",
+      "private": "bool",
+      "remember": "string",
+      "ways": "person_ways"
+    },
+    "person_link": {
+      "created_at": "number",
+      "deleted_at": "nullable_number",
+      "person_id": "string",
+      "role": "string",
+      "task_id": "string"
+    },
     "place": {
       "address": "string",
       "created_at": "number",
@@ -4371,6 +4406,7 @@
       "notes_per_day": "number",
       "objectives": "string",
       "panel_page": "string",
+      "people": "string",
       "place_done": "string",
       "priority_circle_style": "string",
       "priority_name_1": "string",
@@ -4708,6 +4744,9 @@
     },
     "DELETE /api/v1/passkeys/{id}": {
       "policy": "signed-in.credential"
+    },
+    "DELETE /api/v1/people/{id}": {
+      "policy": "signed-in"
     },
     "DELETE /api/v1/projects/{id}": {
       "policy": "signed-in"
@@ -5649,6 +5688,8 @@
         "forms": "array",
         "habit_tallies": "array",
         "memory": "array",
+        "people": "array",
+        "person_links": "array",
         "places": "array",
         "project_prefs": "array",
         "resurface": "array",
@@ -7006,6 +7047,39 @@
       "statuses": [
         "200"
       ]
+    },
+    "GET /api/v1/people": {
+      "policy": "signed-in",
+      "response": {
+        "people": "array",
+        "people[].about": "string",
+        "people[].created_at": "number",
+        "people[].deleted_at": "nullable_number",
+        "people[].id": "string",
+        "people[].name": "person_name",
+        "people[].nickname": "string",
+        "people[].pinned": "bool",
+        "people[].position": "number",
+        "people[].private": "bool",
+        "people[].remember": "string",
+        "people[].ways": "person_ways"
+      }
+    },
+    "GET /api/v1/people/{id}": {
+      "policy": "signed-in",
+      "response": {
+        "about": "string",
+        "created_at": "number",
+        "deleted_at": "nullable_number",
+        "id": "string",
+        "name": "person_name",
+        "nickname": "string",
+        "pinned": "bool",
+        "position": "number",
+        "private": "bool",
+        "remember": "string",
+        "ways": "person_ways"
+      }
     },
     "GET /api/v1/places": {
       "policy": "signed-in",
@@ -9315,6 +9389,34 @@
       "statuses": [
         "200"
       ]
+    },
+    "PATCH /api/v1/people/{id}": {
+      "policy": "signed-in",
+      "request": {
+        "about": "string?",
+        "created_at": "number?",
+        "deleted_at": "nullable_number?",
+        "name": "person_name?",
+        "nickname": "string?",
+        "pinned": "bool?",
+        "position": "number?",
+        "private": "bool?",
+        "remember": "string?",
+        "ways": "person_ways?"
+      },
+      "response": {
+        "about": "string",
+        "created_at": "number",
+        "deleted_at": "nullable_number",
+        "id": "string",
+        "name": "person_name",
+        "nickname": "string",
+        "pinned": "bool",
+        "position": "number",
+        "private": "bool",
+        "remember": "string",
+        "ways": "person_ways"
+      }
     },
     "PATCH /api/v1/projects/{id}": {
       "policy": "signed-in",
@@ -12133,6 +12235,34 @@
       "policy": "public",
       "request": {
         "password": "string"
+      }
+    },
+    "POST /api/v1/people": {
+      "policy": "signed-in",
+      "request": {
+        "about": "string?",
+        "created_at": "number?",
+        "deleted_at": "nullable_number?",
+        "name": "person_name?",
+        "nickname": "string?",
+        "pinned": "bool?",
+        "position": "number?",
+        "private": "bool?",
+        "remember": "string?",
+        "ways": "person_ways?"
+      },
+      "response": {
+        "about": "string",
+        "created_at": "number",
+        "deleted_at": "nullable_number",
+        "id": "string",
+        "name": "person_name",
+        "nickname": "string",
+        "pinned": "bool",
+        "position": "number",
+        "private": "bool",
+        "remember": "string",
+        "ways": "person_ways"
       }
     },
     "POST /api/v1/project-invites/{token}/accept": {
