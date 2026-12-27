@@ -1,0 +1,29 @@
+{
+  "comment": "user_prefs.apps (OpenSpec change your-apps, D2): internal/sync/apps.go and web/src/lib/apps.ts read these the same. clean null means not an address an app may have.",
+  "clean": [
+    { "url": "https://read.example.com", "clean": "https://read.example.com" },
+    { "url": "HTTPS://Read.Example.com:8443/Books//", "clean": "https://read.example.com:8443/Books" },
+    { "url": "http://192.168.1.4:8081/", "clean": "http://192.168.1.4:8081" },
+    { "url": "http://[fd00::1]:8081", "clean": "http://[fd00::1]:8081" },
+    { "url": "https://todo.müller.example", "clean": "https://todo.müller.example" },
+    { "url": "", "clean": null },
+    { "url": "read.example.com", "clean": null },
+    { "url": "ftp://read.example.com", "clean": null },
+    { "url": "javascript:alert(1)", "clean": null },
+    { "url": "javascript://example.com/%0Aalert(1)", "clean": null },
+    { "url": "https://ada:secret@read.example.com", "clean": null },
+    { "url": "https://read.example.com?next=1", "clean": null },
+    { "url": "https://read.example.com/#today", "clean": null },
+    { "url": "https://read.example.com\\@evil.example", "clean": null },
+    { "url": "https://read.example.com/a b", "clean": null },
+    { "url": "https://read.example.com/\n", "clean": null },
+    { "url": "https://read.example.com/\u202Egro.live", "clean": null },
+    { "url": "https://read.example.com:port", "clean": null }
+  ],
+  "shown": [
+    { "value": "", "shown": [] },
+    { "value": "not json", "shown": [] },
+    { "value": "{}", "shown": [] },
+    { "value": "[{\"app\":\"family\",\"url\":\"https://f.example\",\"by\":\"t1\"},{\"app\":\"read\",\"url\":\"https://r.example\",\"by\":\"\",\"off\":true},{\"app\":\"people\",\"url\":\"https://p.example\",\"by\":\"\"},{\"app\":\"read\",\"url\":\"javascript:alert(1)\",\"by\":\"\"},{\"app\":\"Read!\",\"url\":\"https://x.example\",\"by\":\"\"}]", "shown": ["https://f.example", "https://p.example"] }
+  ]
+}

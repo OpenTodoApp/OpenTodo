@@ -244,7 +244,7 @@ describe('opening a section', () => {
     expect(rows(member, 'features')).toEqual(['all', 'focus', 'notes', 'maps'])
     expect(rows(member, 'notifications')).toEqual(['reminders', 'push', 'channels', 'digest'])
     expect(rows(member, 'capture')).toEqual(['quick-add', 'voice', 'browser', 'email'])
-    expect(rows(member, 'integrations')).toEqual(['calendars', 'issues', 'webhooks', 'app-links', 'tokens'])
+    expect(rows(member, 'integrations')).toEqual(['calendars', 'issues', 'webhooks', 'your-apps', 'app-links', 'tokens'])
     expect(rows(member, 'ai')).toEqual(['assistant', 'apps', 'agents', 'routines'])
     expect(rows(owner, 'people')).toEqual(['users', 'access-policies', 'sso'])
     expect(rows(owner, 'server')).toEqual(['backups', 'attachments', 'outgoing-email', 'branding', 'defaults', 'automations', 'speech', 'audit'])

@@ -195,6 +195,7 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
   'assistant-settings': { section: 'ai', page: 'assistant', anchor: 'ai', keywords: 'ai llm anthropic openai gemini this device clear conversations' },
   'assistant-routines': { section: 'ai', page: 'routines', keywords: 'routines ai steps ask summarise consent scheduled' },
   'assistant-memory': { section: 'ai', page: 'routines', keywords: 'memory remember facts' },
+  'your-apps': { section: 'integrations', page: 'your-apps', keywords: 'opentodo family read other apps switch icons sidebar address' },
   'app-links': { section: 'integrations', page: 'app-links', keywords: 'url scheme zotero obsidian onenote mid message deep link' },
   assistants: { section: 'ai', page: 'apps', keywords: 'mcp claude chatgpt cursor connected apps ai apps' },
   'agent-accounts': { section: 'ai', page: 'agents', keywords: 'agent agents bot a2a delegate delegation token' },

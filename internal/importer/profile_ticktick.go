@@ -113,27 +113,24 @@ func (tickTickProfile) Read(rd io.Reader, opts Options) (*Parsed, error) {
 		}
 		row.Labels = splitList(get("Tags"))
 		tickTickTaskFields(&row, get, loc)
-		content := get("Content")
+		var items []tickTickItem
+		row.Description = get("Content")
 		if strings.EqualFold(get("Kind"), "CHECKLIST") {
-			out.Rows = append(out.Rows, row)
-			n := 0
-			for item := range strings.SplitSeq(content, "\n") {
-				done, text := tickTickItem(item)
-				if text == "" {
-					continue
-				}
-				n++
-				item := Row{Line: line, Kind: KindTask, SourceID: row.SourceID + ":item:" + strconv.Itoa(n),
-					Title: text, ProjectSourceID: listSource, SectionName: row.SectionName, ParentSourceID: row.SourceID, Completed: done}
-				item.Origin = importedOrigin("ticktick", item.SourceID)
-				out.Rows = append(out.Rows, item)
-			}
-			return nil
+			row.Description, items = tickTickChecklist(row.Description)
 		}
-		row.Description = content
-		out.Rows = append(out.Rows, row)
-		if len(out.Rows) > MaxRows {
+		if len(out.Rows)+1+len(items) > MaxRows {
 			return ErrTooManyRows
+		}
+		out.Rows = append(out.Rows, row)
+		for i, it := range items {
+			item := Row{Line: line, Kind: KindTask, SourceID: row.SourceID + ":item:" + strconv.Itoa(i+1),
+				Title: it.title, ProjectSourceID: listSource, SectionName: row.SectionName, ParentSourceID: row.SourceID, Completed: it.done}
+			if row.Completed {
+				// Nothing is left to do under a closed task, whatever its items say.
+				item.Completed, item.CompletedAt = true, row.CompletedAt
+			}
+			item.Origin = importedOrigin("ticktick", item.SourceID)
+			out.Rows = append(out.Rows, item)
 		}
 		return nil
 	}); err != nil {
@@ -236,18 +233,50 @@ func tickTickTime(s string, zone *time.Location) (int64, error) {
 	return parseTimestamp(s, zone)
 }
 
-// tickTickItem reads one checklist line: "▪" marks a checked item, "▫" an open one.
-func tickTickItem(s string) (bool, string) {
+// tickTickItem is one item of a checklist.
+type tickTickItem struct {
+	done  bool
+	title string
+}
+
+// tickTickLines puts every checklist item on a line of its own: a backup may
+// write several on one line, each starting at its "▪" or "▫".
+var tickTickLines = strings.NewReplacer("\r\n", "\n", "\r", "\n", "▪", "\n▪", "▫", "\n▫")
+
+// tickTickChecklist splits a checklist task's content into its description,
+// the lines without a mark, and its items.
+func tickTickChecklist(content string) (string, []tickTickItem) {
+	var text []string
+	var items []tickTickItem
+	for line := range strings.SplitSeq(tickTickLines.Replace(content), "\n") {
+		done, title, ok := tickTickMark(line)
+		if !ok {
+			text = append(text, line)
+			continue
+		}
+		if n := len(text); n > 0 && strings.TrimSpace(text[n-1]) == "" {
+			text = text[:n-1] // the break before the item
+		}
+		if title != "" {
+			items = append(items, tickTickItem{done, title})
+		}
+	}
+	return strings.TrimSpace(strings.Join(text, "\n")), items
+}
+
+// tickTickMark reads the mark a checklist item starts with: "▪" is a checked
+// item, "▫" an open one. ok is false for a line without a mark.
+func tickTickMark(s string) (done bool, title string, ok bool) {
 	s = strings.TrimSpace(s)
 	for _, m := range []string{"▪", "- [x]", "[x]"} {
-		if rest, ok := strings.CutPrefix(s, m); ok {
-			return true, strings.TrimSpace(rest)
+		if rest, found := strings.CutPrefix(s, m); found {
+			return true, strings.TrimSpace(rest), true
 		}
 	}
 	for _, m := range []string{"▫", "- [ ]", "[ ]"} {
-		if rest, ok := strings.CutPrefix(s, m); ok {
-			return false, strings.TrimSpace(rest)
+		if rest, found := strings.CutPrefix(s, m); found {
+			return false, strings.TrimSpace(rest), true
 		}
 	}
-	return false, s
+	return false, "", false
 }

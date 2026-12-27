@@ -1016,6 +1016,17 @@ const shots = [
     }
     await p.mouse.move(900, 600); await settle(p, 500)
   } },
+  { name: 'your-apps', server: D, async run(p) {
+    // Your apps (your-apps): Family and Read added through the page; their icons are at the foot of the sidebar too.
+    await go(p, demoBase, '/settings/integrations/your-apps', () => p.locator('[data-your-app-input]').waitFor())
+    for (const app of ['family', 'read']) {
+      if (await p.locator(`[data-your-app-remove="${app}"]`).count()) continue
+      await p.locator('[data-your-app-kind]').selectOption(app)
+      await p.locator('[data-your-app-input]').fill(`https://${app}.example.com`); await p.locator('[data-your-app-add]').click()
+      await p.locator(`[data-your-app-remove="${app}"]`).waitFor()
+    }
+    await p.mouse.move(900, 600); await settle(p, 500)
+  } },
   { name: 'priorities', server: D, page: true, async run(p) {
     await go(p, demoBase, '/settings/general/priorities', () => p.locator('[data-priority-name="1"]').waitFor())
     for (const [n, name] of [[1, 'Must'], [2, 'Should'], [3, 'Could']]) await p.locator(`[data-priority-name="${n}"]`).fill(name)

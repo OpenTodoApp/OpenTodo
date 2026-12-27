@@ -1,0 +1,18 @@
+﻿Date: 2026-10-14+0000
+Version: 7.2
+"Status: 
+0 Normal
+-1 Abandoned 
+2 Completed"
+Folder Name,List Name,Title,Kind,Tags,Content,Is Check list,Start Date,Due Date,Reminder,Repeat,Priority,Status,Created Time,Completed Time,Order,Timezone,Is All Day,Is Floating,Column Name,Column Order,View Mode,taskId,parentId,projectKind
+Folder 1,List 1,Completed with items on one line,CHECKLIST,,"▫Item 1▫Item 2▫Item 3▫Item 4",Y,,,,,0,2,2026-10-14T08:00:00+0000,2026-10-13T17:45:00+0000,-1099511627776,Europe/Berlin,,false,,0,list,t200001,,TASK
+Folder 1,List 1,Completed with a description,CHECKLIST,,"Line 1
+Line 2
+
+Line 3
+▫Item 1▫Item 2▪Item 3▫Item 4",Y,,,,,0,2,2026-10-14T08:00:00+0000,2026-10-13T17:45:00+0000,-1099511627776,Europe/Berlin,,false,,0,list,t200002,,TASK
+Folder 1,List 1,Open with a description,CHECKLIST,,"Line 1▪Item 1▫Item 2",Y,,,,,0,0,2026-10-14T08:00:00+0000,,-1099511627776,Europe/Berlin,,false,,0,list,t200003,,TASK
+Folder 1,List 1,Abandoned,CHECKLIST,,"▫Item 1
+▫Item 2",Y,,,,,0,-1,2026-10-14T08:00:00+0000,2026-10-13T17:45:00+0000,-1099511627776,Europe/Berlin,,false,,0,list,t200004,,TASK
+Folder 1,List 1,Text only,CHECKLIST,,"Line 1
+Line 2",Y,,,,,0,0,2026-10-14T08:00:00+0000,,-1099511627776,Europe/Berlin,,false,,0,list,t200005,,TASK

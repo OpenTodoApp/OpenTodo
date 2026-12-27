@@ -3,7 +3,7 @@
 ## ADDED Requirements
 
 ### Requirement: One list of a person's apps
-Each person SHALL have one list of the apps of the OpenTodo family they use, kept in OpenTodo as an additive synced preference and empty by default. An entry SHALL name an app and an address, and SHALL record which token added it, if one did, and whether the person removed it. An address SHALL be `http` or `https`, without credentials, query or fragment, and at most 500 characters; the list SHALL hold at most 12 entries. Clients SHALL ignore an entry whose app they do not know or whose address breaks these rules, and SHALL keep it when they write the list. The list SHALL be readable and editable offline; edits SHALL sync later, and with concurrent edits every device SHALL end with the same list, the later write winning. The list SHALL be part of the export, and the server SHALL NOT request any address in it.
+Each person SHALL have one list of the apps of the OpenTodo family they use, kept in OpenTodo as an additive synced preference and empty by default. An entry SHALL name an app and an address, and SHALL record which token added it, if one did, and whether the person removed it. An address SHALL be `http` or `https`, without credentials, query or fragment, and at most 500 characters; the list SHALL hold at most 12 entries. Clients SHALL ignore an entry whose app they do not know or whose address breaks these rules, and SHALL keep it when they write the list. The list SHALL be readable and editable offline; edits SHALL sync later, and with concurrent edits every device SHALL end with the same list, the later write winning. The list SHALL be part of the export, an import SHALL NOT bring it back, and the server SHALL NOT request any address in it.
 
 #### Scenario: Another device
 - **WHEN** a person adds Read's address on a laptop
@@ -16,6 +16,10 @@ Each person SHALL have one list of the apps of the OpenTodo family they use, kep
 #### Scenario: A dangerous address
 - **WHEN** the synced list holds an entry with the address `javascript:alert(1)`
 - **THEN** no link is drawn for it
+
+#### Scenario: An export from someone else
+- **WHEN** a person imports an OpenTodo export whose preferences hold a list of apps
+- **THEN** their own list is unchanged
 
 #### Scenario: Concurrent edits converge
 - **WHEN** two devices change the list while offline and then sync

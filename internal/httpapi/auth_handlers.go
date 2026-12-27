@@ -555,6 +555,7 @@ func (s *Server) handleDeleteToken(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.endGrantOfToken(r.Context(), userID, grant, lookup)
+	s.dropAppOfToken(r.Context(), userID, id)
 	w.WriteHeader(http.StatusNoContent)
 }
 

@@ -164,6 +164,7 @@ func (s *Server) registerFeatureRoutes(mux *routes) {
 	s.registerOccurrenceRoutes(mux)
 	s.registerOccurrenceActionRoutes(mux)
 	s.registerAwayRoutes(mux)
+	s.registerAppsRoutes(mux)
 	s.registerSplitRoutes(mux)
 	// Habits for scripts, shortcuts and the CLI (OpenSpec change habits-assistant).
 	s.registerHabitRoutes(mux)
