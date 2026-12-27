@@ -8560,5 +8560,6 @@
   "Always shows a field on every task; Hidden keeps it out of Add. Same on all your devices.": "«Завжди» показує поле в кожному завданні, «Приховано» прибирає його з «Додати». Однаково на всіх ваших пристроях.",
   "Outlook": "Outlook",
   "Make an email a task. Download this server's add-in, then add it in Outlook from a file.": "Перетворіть лист на завдання. Завантажте надбудову цього сервера й додайте її в Outlook із файлу.",
-  "Outlook loads add-ins only from https. Open OpenTodo over https to download it.": "Outlook завантажує надбудови лише через https. Відкрийте OpenTodo через https, щоб завантажити її."
+  "Outlook loads add-ins only from https. Open OpenTodo over https to download it.": "Outlook завантажує надбудови лише через https. Відкрийте OpenTodo через https, щоб завантажити її.",
+  "Add the email text": "Додати текст листа"
 }

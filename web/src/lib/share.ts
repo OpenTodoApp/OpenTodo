@@ -62,6 +62,12 @@ function cut(s: string, max: number): string {
   return s.slice(0, end)
 }
 
+/** Shared text cut to TEXT_MAX, with the note when it was cut. */
+export function cutText(raw: string): string {
+  const text = raw.replace(/\r\n?/g, '\n').trim()
+  return text.length > TEXT_MAX ? `${cut(text, TEXT_MAX)}\n${TRUNCATED_NOTE}` : text
+}
+
 /** Parse `/share` query parameters into a safe payload. */
 export function parseShare(search: string | URLSearchParams): SharePayload {
   const q = typeof search === 'string' ? new URLSearchParams(search) : search

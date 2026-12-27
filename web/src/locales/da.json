@@ -8560,5 +8560,6 @@
   "Always shows a field on every task; Hidden keeps it out of Add. Same on all your devices.": "Altid viser et felt på hver opgave, Skjult holder det ude af Tilføj. Det samme på alle dine enheder.",
   "Outlook": "Outlook",
   "Make an email a task. Download this server's add-in, then add it in Outlook from a file.": "Gør en e-mail til en opgave. Hent serverens tilføjelsesprogram, og tilføj det i Outlook fra en fil.",
-  "Outlook loads add-ins only from https. Open OpenTodo over https to download it.": "Outlook indlæser kun tilføjelsesprogrammer via https. Åbn OpenTodo via https for at hente det."
+  "Outlook loads add-ins only from https. Open OpenTodo over https to download it.": "Outlook indlæser kun tilføjelsesprogrammer via https. Åbn OpenTodo via https for at hente det.",
+  "Add the email text": "Tilføj e-mailens tekst"
 }

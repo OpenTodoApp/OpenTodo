@@ -8560,5 +8560,6 @@
   "Always shows a field on every task; Hidden keeps it out of Add. Same on all your devices.": "«دائمًا» يُظهر الحقل في كل مهمة، و«مخفي» يُبقيه خارج «إضافة». الإعداد نفسه على كل أجهزتك.",
   "Outlook": "Outlook",
   "Make an email a task. Download this server's add-in, then add it in Outlook from a file.": "حوّل رسالة إلى مهمة. نزّل الوظيفة الإضافية لهذا الخادم، ثم أضفها في Outlook من ملف.",
-  "Outlook loads add-ins only from https. Open OpenTodo over https to download it.": "يحمّل Outlook الوظائف الإضافية من https فقط. افتح OpenTodo عبر https لتنزيلها."
+  "Outlook loads add-ins only from https. Open OpenTodo over https to download it.": "يحمّل Outlook الوظائف الإضافية من https فقط. افتح OpenTodo عبر https لتنزيلها.",
+  "Add the email text": "أضف نص البريد"
 }

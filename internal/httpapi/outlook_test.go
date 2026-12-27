@@ -67,7 +67,7 @@ func TestOutlookManifestNeedsHTTPS(t *testing.T) {
 
 func TestOutlookPagesFramedOnlyByOutlook(t *testing.T) {
 	e := newEnvWithBase(t, "https://todo.example.com", true)
-	for _, f := range []string{"command.html", "command.js", "done.html", "done.js", "icon-80.png"} {
+	for _, f := range []string{"command.html", "command.js", "done.html", "done.js", "open.html", "open.js", "icon-80.png"} {
 		resp, body := e.raw("GET", "/outlook/"+f, nil)
 		if resp.StatusCode != 200 || len(body) == 0 {
 			t.Fatalf("%s: status %d", f, resp.StatusCode)
@@ -92,14 +92,22 @@ func TestOutlookPagesFramedOnlyByOutlook(t *testing.T) {
 	}
 }
 
-func TestOutlookCommandNeverReadsTheBody(t *testing.T) {
-	js, err := outlookFiles.ReadFile("outlook/command.js")
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, banned := range []string{".body", "getAsync", "attachments", "fetch(", "XMLHttpRequest"} {
-		if strings.Contains(string(js), banned) {
-			t.Fatalf("command.js uses %q", banned)
+func TestOutlookPagesNeverSendAnything(t *testing.T) {
+	// The add-in's scripts make no request of their own and never touch
+	// attachments; the text goes to the dialog by Outlook's messaging (D6).
+	for _, f := range []string{"command.js", "open.js", "done.js"} {
+		js, err := outlookFiles.ReadFile("outlook/" + f)
+		if err != nil {
+			t.Fatal(err)
 		}
+		for _, banned := range []string{"attachments", "fetch(", "XMLHttpRequest", "sendBeacon", "WebSocket", "localStorage"} {
+			if strings.Contains(string(js), banned) {
+				t.Fatalf("%s uses %q", f, banned)
+			}
+		}
+	}
+	js, _ := outlookFiles.ReadFile("outlook/command.js")
+	if !strings.Contains(string(js), "/outlook/open.html?") || strings.Contains(string(js), "q.set('body'") {
+		t.Fatal("command.js must hand the text over by messaging, never in the address")
 	}
 }

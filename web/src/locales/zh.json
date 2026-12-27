@@ -8560,5 +8560,6 @@
   "Always shows a field on every task; Hidden keeps it out of Add. Same on all your devices.": "“始终显示”会在每个任务中显示该字段，“隐藏”则不在“添加”中提供。在你的所有设备上相同。",
   "Outlook": "Outlook",
   "Make an email a task. Download this server's add-in, then add it in Outlook from a file.": "把邮件变成任务。下载此服务器的加载项，然后在 Outlook 中从文件添加。",
-  "Outlook loads add-ins only from https. Open OpenTodo over https to download it.": "Outlook 只通过 https 加载加载项。请用 https 打开 OpenTodo 以下载。"
+  "Outlook loads add-ins only from https. Open OpenTodo over https to download it.": "Outlook 只通过 https 加载加载项。请用 https 打开 OpenTodo 以下载。",
+  "Add the email text": "添加邮件正文"
 }
