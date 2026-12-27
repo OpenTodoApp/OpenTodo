@@ -1,0 +1,1 @@
+- **Quantities in reusable lists.** Write "Cream 6 dl", "Eggs 12" or "2x Milk": the item matches "Cream 3 dl" or "Milk" already on the list instead of becoming a second one, and takes the new quantity. A ticked item added again without one comes back with its name alone.
