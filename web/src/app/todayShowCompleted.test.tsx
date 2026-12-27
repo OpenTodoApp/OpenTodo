@@ -9,7 +9,7 @@ import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db, useDatabase } from '../lib/db'
 import { setDateTime, setDayStart } from '../lib/dates'
-import { createTask, mutate, resetDeviceId, setTaskCompleted } from '../lib/ops'
+import { completeTask, createTask, mutate, resetDeviceId, setTaskCompleted, updateTask } from '../lib/ops'
 import { todayCount } from '../lib/appBadge'
 import { sidebarCounts } from '../lib/sidebarCounts'
 import { USER_PREFS_ID } from '../lib/userPrefs'
@@ -160,5 +160,23 @@ describe('counts', () => {
     const open = all.filter((x) => !x.completed_at)
     expect(todayCount(open, TODAY)).toBe(2)
     expect(sidebarCounts(all, TODAY, 'me', { parentOf: () => undefined, hasChildren: () => false, archived: new Set() }).today).toBe(2)
+  })
+})
+
+describe('Simple lists have no empty Done today (completed-everywhere D2)', () => {
+  it('a kept habit alone shows no group; a completed task does', async () => {
+    await mutate('user_prefs', USER_PREFS_ID, { habits: 'on' })
+    const habit = await createTask({ title: 'Read', due: { date: TODAY }, recurrence: 'every day' })
+    await updateTask(habit, { habit: true })
+    const task = await createTask({ title: 'Buy stamps', due: { date: TODAY } })
+    await createTask({ title: 'Post them', due: { date: TODAY } })
+    await completeTask(habit, { today: TODAY })
+    const r = await render(<TaskListView route={{ view: 'today' }} />)
+    await waitFor(() => r.container.textContent!.includes('Buy stamps') && r.container.textContent!.includes('Read'))
+    expect(r.container.querySelector('[data-group="done"]')).toBeNull()
+    await act(async () => { await setTaskCompleted(task, true) })
+    await waitFor(() => r.container.querySelector('[data-group="done"]') !== null)
+    expect(r.container.querySelector('[data-group="done"]')!.textContent).toContain('1')
+    await r.unmount()
   })
 })

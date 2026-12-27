@@ -28,7 +28,7 @@ import { bentoList, readBento, readBentoOrder, readFocusStyle } from '../../lib/
 import { othersTasksShown, upcomingStartsWithToday } from '../../lib/userPrefs'
 import { dayPartsOn } from '../../lib/dayParts'
 import { assignedToSomeoneElse } from '../../lib/dayLists'
-import { useClosedList, useWaitingNow } from './useClosedList'
+import { doneGroup, useClosedList, useWaitingNow } from './useClosedList'
 import { NO_TASKS, taskIndexOf, useLiveTasks } from '../../lib/liveTasks'
 import { Derived } from '../../lib/taskDelta'
 import { LOGBOOK_PAGE, logbookGroups } from '../../lib/logbook'
@@ -458,8 +458,8 @@ export function useListModel(route: ListRoute, userId?: string) {
   // A habit done today stays a filled chip in the strip, so it is not listed again (habits-home D3).
   const doneToday = useMemo(() => {
     const done = route.view === 'today' ? closed.doneToday ?? undefined : undefined
-    return done && todayHabits ? done.filter((x) => !(x.series_id && taskMap.get(x.series_id)?.habit)) : done
-  }, [route.view, closed.doneToday, todayHabits, taskMap])
+    return done && todayHabits ? doneGroup(done.filter((x) => !(x.series_id && taskMap.get(x.series_id)?.habit)), accountPrefs) ?? undefined : done
+  }, [route.view, closed.doneToday, todayHabits, taskMap, accountPrefs])
   // Today's focus (fewer-destinations D5): the tasks pinned with `f` or a task's menu, first on Today, in their order.
   const review = useReviewRow()
   const focus = useMemo(() => {
