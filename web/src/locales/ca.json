@@ -8535,5 +8535,8 @@
   "Slipped today": "Relliscada avui",
   "e.g. No soda": "p. ex. Sense refrescos",
   "slipped": "relliscada",
-  "Use an https link with {lat} and {lon}.": "Fes servir un enllaç https amb {lat} i {lon}."
+  "Use an https link with {lat} and {lon}.": "Fes servir un enllaç https amb {lat} i {lon}.",
+  "Outlook": "Outlook",
+  "Make an email a task. Download this server's add-in, then add it in Outlook from a file.": "Converteix un correu en tasca. Baixa el complement d’aquest servidor i afegeix-lo a l’Outlook des d’un fitxer.",
+  "Outlook loads add-ins only from https. Open OpenTodo over https to download it.": "L’Outlook només carrega complements per https. Obre l’OpenTodo per https per baixar-lo."
 }

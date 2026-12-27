@@ -8535,5 +8535,8 @@
   "Slipped today": "今日已破戒",
   "e.g. No soda": "例如：不喝汽水",
   "slipped": "破戒",
-  "Use an https link with {lat} and {lon}.": "请使用包含 {lat} 和 {lon} 的 https 链接。"
+  "Use an https link with {lat} and {lon}.": "请使用包含 {lat} 和 {lon} 的 https 链接。",
+  "Outlook": "Outlook",
+  "Make an email a task. Download this server's add-in, then add it in Outlook from a file.": "把邮件变成任务。下载此服务器的加载项，然后在 Outlook 中从文件添加。",
+  "Outlook loads add-ins only from https. Open OpenTodo over https to download it.": "Outlook 只通过 https 加载加载项。请用 https 打开 OpenTodo 以下载。"
 }

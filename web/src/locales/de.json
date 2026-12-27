@@ -8535,5 +8535,8 @@
   "Slipped today": "Heute ausgerutscht",
   "e.g. No soda": "z. B. Keine Limonade",
   "slipped": "ausgerutscht",
-  "Use an https link with {lat} and {lon}.": "Verwende einen https-Link mit {lat} und {lon}."
+  "Use an https link with {lat} and {lon}.": "Verwende einen https-Link mit {lat} und {lon}.",
+  "Outlook": "Outlook",
+  "Make an email a task. Download this server's add-in, then add it in Outlook from a file.": "Mach eine E-Mail zur Aufgabe. Lade das Add-in dieses Servers herunter und füge es in Outlook aus einer Datei hinzu.",
+  "Outlook loads add-ins only from https. Open OpenTodo over https to download it.": "Outlook lädt Add-ins nur über https. Öffne OpenTodo über https, um es herunterzuladen."
 }

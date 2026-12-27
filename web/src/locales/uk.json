@@ -8535,5 +8535,8 @@
   "“{title}” completed": "“{title}” завершено",
   "“{title}” is in a project shared differently; a task can only wait for tasks shared the same way": "“{title}” знаходиться в проєкті, до якого надано інший доступ; Завдання може чекати лише на завдання, до яких поділилися таким самим чином",
   "“{title}” reopened": "“{title}” знову відкрито",
-  "⤼ Skip": "⤼ Пропустити"
+  "⤼ Skip": "⤼ Пропустити",
+  "Outlook": "Outlook",
+  "Make an email a task. Download this server's add-in, then add it in Outlook from a file.": "Перетворіть лист на завдання. Завантажте надбудову цього сервера й додайте її в Outlook із файлу.",
+  "Outlook loads add-ins only from https. Open OpenTodo over https to download it.": "Outlook завантажує надбудови лише через https. Відкрийте OpenTodo через https, щоб завантажити її."
 }

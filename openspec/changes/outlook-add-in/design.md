@@ -7,13 +7,13 @@ An Outlook add-in is a manifest plus web pages. Outlook loads the pages from the
 ## Decisions
 
 ### D1 One XML manifest per server, generated on request
-`GET /outlook/manifest.xml` (signed in) writes the add-in only manifest with this server's origin in `SourceLocation`, `FunctionFile`, icons and `AppDomains`. Its `Id` is a UUID derived from the server's origin, so a new download replaces the installed add-in instead of adding a second. The origin is `BaseURL` when configured, else the request's origin as other features use it; Outlook requires https, so Settings offers the download only on https (or explains why not). XML rather than the unified manifest because only XML reaches Outlook on mobile and classic Outlook equally.
+`GET /outlook/manifest.xml` (signed in) writes the add-in only manifest with this server's origin in `SourceLocation`, `FunctionFile`, icons and `AppDomains`. Its `Id` is a UUID derived from the server's origin, so a new download replaces the installed add-in instead of adding a second. The origin is `BaseURL` when configured, else the request's origin (`publicOrigin`, as the CalDAV address and feeds use it); Outlook requires https, so the route answers 409 `outlook_needs_https` otherwise and Settings, on a page not served over https, explains instead of offering the download. The display name stays "OpenTodo" (not the instance's branding), so the manifest needs no escaping. XML rather than the unified manifest because only XML reaches Outlook on mobile and classic Outlook equally.
 
 ### D2 One command, no task pane (variant A)
 The button is an `ExecuteFunction` command in `MessageReadCommandSurface` (and `MobileMessageReadCommandSurface`). Its function file `/outlook/command.html` reads `item.subject`, `item.from` and the item id, converts the id to a REST id and builds the Outlook on the web deep link (`https://outlook.office.com/mail/deeplink/read/<id>`, or `outlook.live.com` for a consumer mailbox), then opens `/share?title=…&text=From: …&url=…` with `displayDialogAsync`. The capture screen is a top-level window on the server, so it uses the person's existing sign-in (first time in desktop Outlook: the sign-in screen, then back to the capture screen, as "Capture when signed out" already does). No token, no CORS. Where the dialog API is missing, `openBrowserWindow` opens the same address.
 
 ### D3 Closing the dialog
-`/share` opened with `via=outlook` goes, after Save or Cancel, to `/outlook/done.html`, which calls `messageParent`; the command page closes the dialog and calls `event.completed()`.
+`/share` opened with `via=outlook` goes, after Save or Cancel, to `/outlook/done.html`, which calls `messageParent`; the command page closes the dialog and calls `event.completed()`. The service worker leaves every GET under `/outlook/` to the server, so this navigation gets the server's page and policy rather than the app shell, and its scripts are not checked against the signed app list (they are the server's, like its API answers).
 
 ### D4 Outlook links in the capture screen
 `share.ts` recognises an Outlook message link (`outlook.office.com`, `outlook.office365.com`, `outlook.live.com`, `outlook.cloud.microsoft`, path `/mail/…/id/…` or `/mail/deeplink/read/…`) and saves `{kind: "email", provider: "outlook", id, url, title}`, the same origin the extension's Quick save writes. Pure, on the device, no request.
@@ -27,11 +27,11 @@ None: the task and its `email` origin already exist.
 
 ## Size and memory
 
-No dependency. Two small HTML files with inline-free scripts, three PNG icons (16/32/80 px, about 3 KB), one template. No change to the web bundle beyond a few lines in `share.ts` and one Settings row.
+No dependency. Two small HTML files and two scripts (about 4 KB), seven PNG icons (16 to 128 px, about 12 KB), one template. No change to the web bundle beyond a few lines in `share.ts` and one Settings row.
 
 ## Interface
 
-No new screen: one row in Settings → Integrations (download button and two lines of steps) and the existing capture screen. Within the interface budget. Proposal shown to the maintainer: https://claude.ai/artifact/TndiWUKHneaKA3BN2grKrt (A recommended; choice pending).
+No new screen: one row, **Outlook**, in Settings → Capture → Bookmarklet and extension (Download, How to install) and the existing capture screen; no chrome, property, sidebar destination, scroll region or shortcut added, so within the interface budget. Proposal shown to the maintainer as a page with two variants (https://claude.ai/artifact/TndiWUKHneaKA3BN2grKrt), not as workbench stories since neither adds a screen of the app; the maintainer went ahead with A (capture screen) on 2026-12-27. Patterns: the existing settings row (docs/design-patterns.md).
 
 ## Risks
 

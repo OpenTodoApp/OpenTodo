@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Outlook add-in download
-Settings → Integrations SHALL offer **Outlook add-in** with a download of a manifest made for this server's origin, served at `GET /outlook/manifest.xml` to a signed-in session only. The manifest SHALL name only this server's origin for its pages and icons, and its id SHALL be the same for every download from one origin. When the server's origin is not https, Settings SHALL say that Outlook needs https and offer no download. The route SHALL write nothing.
+Settings → Capture → Bookmarklet and extension SHALL offer **Outlook** with a download of a manifest made for this server's origin, served at `GET /outlook/manifest.xml` to a signed-in session only. The manifest SHALL name only this server's origin for its pages and icons, and its id SHALL be the same for every download from one origin. When the server's origin is not https, Settings SHALL say that Outlook needs https and offer no download. The route SHALL write nothing.
 
 #### Scenario: Download
 - **WHEN** a signed-in user on `https://todo.example.com` downloads the add-in twice
@@ -12,8 +12,8 @@ Settings → Integrations SHALL offer **Outlook add-in** with a download of a ma
 - **THEN** the server answers 401 and no manifest
 
 #### Scenario: Plain http
-- **WHEN** the server's origin is `http://192.168.1.10:8080`
-- **THEN** Settings explains that Outlook needs https and offers no download
+- **WHEN** the app is open at `http://192.168.1.10:8080`
+- **THEN** Settings explains that Outlook needs https and offers no download, and `GET /outlook/manifest.xml` answers 409 `outlook_needs_https`
 
 ### Requirement: Outlook add-in
 The add-in SHALL add **Add to OpenTodo** to a message being read. Choosing it SHALL open this server's capture screen in an Outlook window with the message's subject as the line, "From: " followed by the sender's name and address as the description, and the message's Outlook on the web link as the URL; the person saves or cancels there, and the window closes after either. The add-in SHALL NOT read the message body or attachments and SHALL send nothing to the server before the person saves. Its pages SHALL be static, public, and allowed to be framed only by Outlook's origins; every other page keeps refusing frames.

@@ -22,12 +22,14 @@ export function CaptureSection() {
     linkRef.current?.setAttribute('href', code)
   }, [code])
 
-  return <CaptureView code={code} linkRef={linkRef} copied={copied ? 'yes' : failed ? 'failed' : null} onCopy={() => void copy(code)} />
+  return <CaptureView code={code} linkRef={linkRef} copied={copied ? 'yes' : failed ? 'failed' : null} onCopy={() => void copy(code)} https={location.protocol === 'https:'} />
 }
 
 /** Presentational part, rendered without effects for tests and stories. */
-export function CaptureView({ code, linkRef, copied, onCopy }: {
+export function CaptureView({ code, linkRef, copied, onCopy, https = true }: {
   code: string; linkRef?: React.Ref<HTMLAnchorElement>; copied: 'yes' | 'failed' | null; onCopy: () => void
+  /** The app is on https: Outlook loads add-ins only from there (outlook-add-in). */
+  https?: boolean
 }) {
   return (
     <SettingsSection {...cardCopy('capture')}>
@@ -52,6 +54,13 @@ export function CaptureView({ code, linkRef, copied, onCopy }: {
       )}
       <SettingRow label={rowCopy('capture', 'extension').label} description={<>{t.rich(SETTINGS_COPY.capture.rows.extension.description, { path: <code>extension/</code> })}</>}
         control={<LinkButton icon="circle-help" href="/help/capture" onClick={(e) => { e.preventDefault(); navigate({ view: 'help', page: 'capture' }) }}>{t('How to install')}</LinkButton>} />
+      {/* The Outlook add-in made for this server (outlook-add-in D1). */}
+      <SettingRow {...rowCopy('capture', https ? 'outlook' : 'outlookHttp')} control={
+        <>
+          {https && <LinkButton icon="download" href="/outlook/manifest.xml" download="opentodo-outlook.xml">{t('Download')}</LinkButton>}
+          <LinkButton icon="circle-help" href="/help/outlook" onClick={(e) => { e.preventDefault(); navigate({ view: 'help', page: 'outlook' }) }}>{t('How to install')}</LinkButton>
+        </>
+      } />
       <SettingRow {...rowCopy('capture', 'phone')} />
     </SettingsSection>
   )

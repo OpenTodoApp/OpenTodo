@@ -34,6 +34,14 @@ export const OUTPUTS = [
   { path: 'extension/icons/icon-16.png', size: 16 },
   { path: 'extension/icons/icon-48.png', size: 48 },
   { path: 'extension/icons/icon-128.png', size: 128 },
+  // The Outlook add-in's icons (outlook-add-in D1): the sizes Outlook asks for.
+  { path: 'internal/httpapi/outlook/icon-16.png', size: 16 },
+  { path: 'internal/httpapi/outlook/icon-25.png', size: 25 },
+  { path: 'internal/httpapi/outlook/icon-32.png', size: 32 },
+  { path: 'internal/httpapi/outlook/icon-48.png', size: 48 },
+  { path: 'internal/httpapi/outlook/icon-64.png', size: 64 },
+  { path: 'internal/httpapi/outlook/icon-80.png', size: 80 },
+  { path: 'internal/httpapi/outlook/icon-128.png', size: 128 },
   // The deploy templates' logos and their upstream copies (deploy/README.md): the colour
   // mark named "OpenTodo", the 512 px icon, and 256 px icons for CasaOS and Cosmos.
   ...[

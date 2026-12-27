@@ -8535,5 +8535,8 @@
   "Slipped today": "今日うっかり",
   "e.g. No soda": "例：炭酸飲料を飲まない",
   "slipped": "うっかり",
-  "Use an https link with {lat} and {lon}.": "{lat} と {lon} を含む https リンクを使ってください。"
+  "Use an https link with {lat} and {lon}.": "{lat} と {lon} を含む https リンクを使ってください。",
+  "Outlook": "Outlook",
+  "Make an email a task. Download this server's add-in, then add it in Outlook from a file.": "メールをタスクにします。このサーバーのアドインをダウンロードし、Outlook でファイルから追加してください。",
+  "Outlook loads add-ins only from https. Open OpenTodo over https to download it.": "Outlook は https からのみアドインを読み込みます。OpenTodo を https で開いてダウンロードしてください。"
 }

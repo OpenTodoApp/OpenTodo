@@ -8535,5 +8535,8 @@
   "Slipped today": "Deslize hoje",
   "e.g. No soda": "ex. Sem refrigerante",
   "slipped": "deslize",
-  "Use an https link with {lat} and {lon}.": "Usa um link https com {lat} e {lon}."
+  "Use an https link with {lat} and {lon}.": "Usa um link https com {lat} e {lon}.",
+  "Outlook": "Outlook",
+  "Make an email a task. Download this server's add-in, then add it in Outlook from a file.": "Transforme um e-mail em tarefa. Descarregue o suplemento deste servidor e adicione-o no Outlook a partir de um ficheiro.",
+  "Outlook loads add-ins only from https. Open OpenTodo over https to download it.": "O Outlook só carrega suplementos por https. Abra o OpenTodo por https para o descarregar."
 }

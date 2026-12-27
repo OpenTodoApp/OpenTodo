@@ -8535,5 +8535,8 @@
   "Slipped today": "Dnes přešlap",
   "e.g. No soda": "např. Žádná limonáda",
   "slipped": "přešlap",
-  "Use an https link with {lat} and {lon}.": "Použijte odkaz https s {lat} a {lon}."
+  "Use an https link with {lat} and {lon}.": "Použijte odkaz https s {lat} a {lon}.",
+  "Outlook": "Outlook",
+  "Make an email a task. Download this server's add-in, then add it in Outlook from a file.": "Udělejte z e-mailu úkol. Stáhněte doplněk tohoto serveru a přidejte ho do Outlooku ze souboru.",
+  "Outlook loads add-ins only from https. Open OpenTodo over https to download it.": "Outlook načítá doplňky jen přes https. Otevřete OpenTodo přes https a stáhněte ho."
 }
