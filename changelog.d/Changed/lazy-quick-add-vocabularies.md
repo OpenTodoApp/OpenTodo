@@ -1,1 +1,0 @@
-- **The app starts with less to download.** Quick add's date words for each language other than English now load only for the languages you use, about 11 KB less on first load.
