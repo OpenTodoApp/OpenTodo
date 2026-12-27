@@ -1,0 +1,76 @@
+# Design
+
+## Context
+
+- `task.waiting_on` and `waiting_since` hold a typed name on a task (`people-outside-the-app`). Members of a shared project see that name.
+- Goals is the closest precedent: personal entities in the op log, a preference that is off by default, a sidebar space, a lazily loaded screen.
+- OpenTodo People computes on its server, from SQL. OpenTodo computes on the device, offline and on encrypted data. Its rules, wording and test cases carry over; its code does not.
+
+## Goals / Non-Goals
+
+**Goals:** one page that answers "what is open with Marco", offline and encrypted; no new property on a task; nothing for people who leave it off.
+
+**Non-Goals:** a contact manager, sales vocabulary, scores or streaks, shared people.
+
+## Decisions
+
+### D1. Two additive personal entities
+
+- `person`: `name`, `nickname`, `about`, `ways` (a JSON list of `{kind, label, value}` for phone, email, address and link) and `remember` (all content), `pinned`, `private`, `position`, `created_at`, `deleted_at`.
+- `person_link`: `person_id`, `task_id`, `role` (`waiting`, `talk` or `about`), `created_at`, `deleted_at`. Its id is `NameID("person-link", person_id:task_id)`, so two devices linking the same pair converge to one row.
+- `user_prefs.people`: `"on"`, anything else reads as off and is kept.
+
+`ways` is one last-writer-wins value: two devices editing one person's numbers offline at once keep the later list. Rejected: a row per number, which multiplies rows for a rare conflict.
+
+A link is its own personal row, not a field of the task, because a task of a shared project is visible to its members and a private person's id must not be. Rejected: `task.person_ids`.
+
+### D2. The typed name stays the truth of waiting
+
+Picking a saved person writes `waiting_on` and `waiting_since` as today, and a `waiting` link in the same undo step. The link counts only while the task still has a `waiting_on`; clearing the wait, also from a client that knows nothing of people, ends it. A task that waits on a name without a link is matched to the one person with that name or nickname, ignoring case; two matches match nobody. Renaming a person never rewrites tasks.
+
+### D3. Three groups, from tasks
+
+- **Waiting on**: tasks waiting on them (D2).
+- **To talk about**: open tasks linked as `talk`.
+- **To do**: open tasks linked as `about`.
+
+Adding in a group creates a task in the Inbox with that link. Completing is completing the task.
+
+### D4. Privacy
+
+People are other people's data. `private` keeps a person out of anything but the user's own devices when later steps add the assistant and MCP. A token limited to workspaces never reaches people, as with places and goals. A saved person's name enters a shared project only when the user picks them on one of its tasks, exactly as a typed name does now.
+
+### D5. vCard on the device
+
+The file is read in the browser, so import works for encrypted accounts and the server never sees who was left out. Limits: 5 MB and 5,000 cards, with embedded photos skipped in this step.
+
+### D6. The page: alternatives
+
+`Proposals/people` in the workbench (`web/src/proposals/people.stories.tsx`):
+
+- **A · One column**: what is open first, then about, to remember and together.
+- **B · Details beside**: the same, with About and To remember in a panel beside it, as an open note has; on a phone, Open and Details switch.
+- **C · List beside**: the list of people beside the person, as an address book; on a phone, the list, then the person.
+
+"In a task" and "In a meeting" are the same in all three. "Together", dates and the meeting belong to later steps and are drawn so the page has room for them.
+
+Choice: open, the maintainer's.
+
+Patterns used: Combobox for choosing a person, Settings rows for the switch, group headers for the three groups.
+
+## Data model
+
+Additive only: two entities and one preference. SQLite and Dexie projections, export, restore and encryption coverage follow the Goals entities.
+
+## Interface budget
+
+No primary destination, no task property and no new chrome row in lists. The page has one header row and at most three scroll regions. The space switch gains an icon only for those who turn People on; with every space on it holds five.
+
+## Size
+
+No dependency. The space, the page and the import load on first use; the entry chunk grows by the switch's entry and the preference.
+
+## Risks
+
+- **"People" is also the Settings section of a server's users.** The two are never on one screen; renaming that section to Users is the maintainer's choice.
+- **Large address books** sync to every device. Import asks who comes across, and 2,000 people are measured before the step ships.

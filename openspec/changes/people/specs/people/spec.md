@@ -1,0 +1,81 @@
+# Spec Delta
+
+## Purpose
+
+Lets a user keep the people in their life beside their tasks, privately, and see on one page what is open with each of them.
+
+## ADDED Requirements
+
+### Requirement: People switch
+Each user SHALL have the additive `user_prefs` field `people` (`on` = on; empty or unknown = off, an unknown value is kept), editable offline, synced to that user's devices only and converging by last-writer-wins. Settings → Features SHALL show **People** as a switch, off by default. While off, no People space or saved person SHALL be offered anywhere, and nothing is deleted.
+
+#### Scenario: Off by default
+- **WHEN** a user who never changed the switch opens the app
+- **THEN** the space switch and the assignee picker are as they were before People existed
+
+#### Scenario: Turned off again
+- **WHEN** a user with saved people turns People off and later on
+- **THEN** the same people and links are there
+
+### Requirement: Person entity
+The system SHALL store personal `person` entities with a name of 1 to 80 characters, an optional nickname, ways to reach them, what they are about and what to remember, all content, and whether they are pinned or private. People SHALL work offline, sync to the author's devices only, converge per field by last-writer-wins, be encrypted under end-to-end encryption and be in the JSON export. OpenTodo SHALL never contact a person.
+
+#### Scenario: Created offline
+- **WHEN** Ada, offline, adds Marco and reconnects
+- **THEN** Marco is on Ada's other devices and on nobody else's
+
+#### Scenario: Encrypted account
+- **WHEN** an account with end-to-end encryption adds a person
+- **THEN** the server stores the name, ways, about and remember fields as ciphertext
+
+### Requirement: Links between people and tasks
+The system SHALL store personal `person_link` entities joining a person and a task as `waiting`, `talk` or `about`, at most one per pair. Links SHALL be made and removed offline, converge by last-writer-wins, and SHALL never be visible to other members of the task's project.
+
+#### Scenario: The same link on two devices
+- **WHEN** two offline devices of one user link the same person and task, and both sync
+- **THEN** one link remains, with the role written last
+
+#### Scenario: A task of a shared project
+- **WHEN** Ada links a task of a project shared with Ben to a person
+- **THEN** Ben's devices receive neither the person nor the link
+
+### Requirement: What is open with a person
+A person's page SHALL list the user's open tasks with them in three groups: **Waiting on** (tasks waiting on them), **To talk about** and **To do**. A group without tasks SHALL not show rows. A task that waits on a name without a link SHALL count for the one person with that name or nickname, ignoring case, and for nobody when several match. The page SHALL work offline and reflect remote changes live.
+
+#### Scenario: A name typed before the person was saved
+- **WHEN** "Boiler quote" waits on "marco" and the user saves a person named Marco
+- **THEN** "Boiler quote" is under Waiting on, on Marco's page
+
+#### Scenario: Two people with one name
+- **WHEN** two saved people are named Marco and a task waits on "Marco" without a link
+- **THEN** the task is on neither page
+
+#### Scenario: Completed on the page
+- **WHEN** the user completes a task on a person's page
+- **THEN** the task is completed everywhere, and Undo reopens it
+
+### Requirement: Import from a vCard file
+The People space SHALL import a vCard file of at most 5 MB and 5,000 cards, read on the device, by showing the people found and importing only those the user chose. A card whose name and an email or phone match a saved person SHALL be marked as already there and not be chosen by default. Import SHALL work offline and SHALL be undone as one step.
+
+#### Scenario: Choosing who comes across
+- **WHEN** a user opens a file of 300 cards and chooses 4
+- **THEN** 4 people are added, and the other 296 are neither stored nor sent to the server
+
+#### Scenario: Not a vCard file
+- **WHEN** a user opens a file without any card
+- **THEN** the import says so and adds nobody
+
+### Requirement: People API
+The server SHALL offer `GET` and `POST /api/v1/people`, and `GET`, `PATCH` and `DELETE /api/v1/people/{id}`, for the signed-in user's own people, writing through the op log. A token limited to workspaces SHALL not reach them.
+
+#### Scenario: Not signed in
+- **WHEN** a request without a session or token asks for `/api/v1/people`
+- **THEN** the server answers 401
+
+#### Scenario: Invalid name
+- **WHEN** a request creates a person with an empty name
+- **THEN** the server answers 400 `invalid_input` and stores nothing
+
+#### Scenario: Someone else's person
+- **WHEN** Ben asks for the id of a person Ada saved
+- **THEN** the server answers 404 `not_found`
