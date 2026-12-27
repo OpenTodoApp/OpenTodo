@@ -468,6 +468,19 @@ for (const width of [1920, 2560]) {
   await pageA.goto(`${base}/project/${pWork}`); await settle(); await layout('List').click(); await settle()
   console.log(`  ${width} px: header actions end at the content's right edge on Inbox, Today and a project's list and board`)
 }
+// Every list has one width (steady-list-width, #3769): a maximised 1080p window spans the
+// surface on Today and Upcoming alike; a 2560 px one keeps both to the 64 rem column.
+for (const [width, column] of [[1920, false], [2560, true]]) {
+  await pageA.setViewportSize({ width, height: 900 })
+  const seen = []
+  for (const path of ['/today', '/upcoming', '/inbox']) {
+    await pageA.goto(base + path); await settle()
+    seen.push(await pageA.evaluate(() => Math.round(document.querySelector('[data-list-page]').getBoundingClientRect().width)))
+  }
+  assert(seen.every((w) => w === seen[0]), `${width} px: Today, Upcoming and Inbox differ in width (${seen.join(', ')})`)
+  assert(column ? seen[0] === 1024 : seen[0] > 1024, `${width} px: the list is ${seen[0]} px wide`)
+  console.log(`  ${width} px: Today, Upcoming and Inbox are ${seen[0]} px wide`)
+}
 await pageA.setViewportSize({ width: 1280, height: 860 })
 
 step('Help lists the new shortcuts')
