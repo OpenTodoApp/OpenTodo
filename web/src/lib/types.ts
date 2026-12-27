@@ -2362,7 +2362,7 @@ export type ImportFormat =
   | 'todoist-csv' | 'todoist-backup' | 'ticktick-csv' | 'ticktick-habits' | 'linear-csv' | 'csv'
   | 'google-tasks-json' | 'trello-json' | 'asana-csv' | 'microsoft-todo-json' | 'apple-reminders-json' | 'anydo-json'
   | 'notion-csv'
-  | 'omnifocus-csv'
+  | 'omnifocus-csv' | 'omnifocus-backup'
   | 'super-productivity-json'
   | 'tududi-db'
   | 'vikunja-export'
@@ -2374,6 +2374,7 @@ export const IMPORT_FORMATS: readonly ImportFormat[] = [
   'vikunja-export',
   'tududi-db',
   'super-productivity-json',
+  'omnifocus-backup',
   'omnifocus-csv',
   'notion-csv',
   'ics',

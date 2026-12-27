@@ -9827,7 +9827,7 @@
     "web/src/app/AgentAccessRow.tsx"
   ],
   "Keep completed tasks in place": [
-    "web/src/app/ProjectHeader.tsx"
+    "web/src/app/views/DisplayOptionsBody.tsx"
   ],
   "Keep dates in titles": [
     "web/src/lib/settingsCopy.ts"
@@ -13661,6 +13661,9 @@
     "web/src/app/notes/NotesPage.tsx"
   ],
   "OmniFocus (CSV)": [
+    "web/src/app/ImportScreen.tsx"
+  ],
+  "OmniFocus (backup)": [
     "web/src/app/ImportScreen.tsx"
   ],
   "On": [
@@ -18216,7 +18219,6 @@
     "web/src/app/notes/NotePageDialog.tsx"
   ],
   "Show completed tasks": [
-    "web/src/app/ProjectHeader.tsx",
     "web/src/app/calendar/CalendarCompletedToggle.tsx"
   ],
   "Show connections": [
