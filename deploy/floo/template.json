@@ -1,0 +1,48 @@
+{
+  "$comment": "OpenTodo's Floo template, as an agent creates it through Floo's MCP server (https://api.getfloo.com/mcp) or API. Floo has no template file to import, so this file is the record of exactly what the deploy holds, like deploy/railway/template.json. scripts/deploy/floo.mjs checks it against deploy/deploy.json, and deploy/floo/README.md lists the deploy steps. Guide: https://getfloo.com/docs/guides/mcp",
+  "description": "Open-source, local-first task manager. Works offline and syncs every device from one small container.",
+  "icon": "https://raw.githubusercontent.com/OpenTodoApp/OpenTodo/main/web/public/pwa-512.png",
+  "name": "OpenTodo",
+  "service": {
+    "healthcheckPath": "/healthz",
+    "name": "OpenTodo",
+    "networking": {
+      "http": true,
+      "targetPort": 8080
+    },
+    "replicas": 1,
+    "source": {
+      "image": "ghcr.io/opentodoapp/opentodo:stable"
+    },
+    "variables": [
+      {
+        "description": "The address people open, for example https://todo.example.com. Set it to the https address Floo assigns the app (or a custom domain) after the first deploy. Passkeys, secure cookies and links in emails use it.",
+        "name": "OPENTODO_BASE_URL",
+        "value": ""
+      },
+      {
+        "description": "Asked once, when you create the owner account. Set it as a secret in the app's Floo environment (at least 16 random characters); never commit a real value here.",
+        "name": "OPENTODO_SETUP_TOKEN",
+        "value": ""
+      },
+      {
+        "description": "true lets anyone who can reach the address create an account. Otherwise the owner invites people.",
+        "name": "OPENTODO_ALLOW_SIGNUP",
+        "value": "false"
+      },
+      {
+        "description": "Leave empty on Floo: its proxy is the only hop, and OpenTodo trusts proxies on private addresses by default.",
+        "name": "OPENTODO_TRUSTED_PROXIES",
+        "value": ""
+      },
+      {
+        "description": "The port OpenTodo listens on; Floo routes and health-checks it. Do not change it.",
+        "name": "PORT",
+        "value": "8080"
+      }
+    ],
+    "volume": {
+      "mountPath": "/data"
+    }
+  }
+}

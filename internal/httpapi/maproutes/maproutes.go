@@ -145,13 +145,27 @@ func (s *Routes) handleMapSearch(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	limit, _ := strconv.Atoi(r.URL.Query().Get("limit"))
-	res, err := s.Maps.Search(r.Context(), r.URL.Query().Get("q"), r.URL.Query().Get("lang"), limit)
+	// near=lat,lon: results there rank first (address-search-key); a malformed value is ignored.
+	var near *maps.Near
+	if a, b, ok := strings.Cut(r.URL.Query().Get("near"), ","); ok {
+		lat, errLat := strconv.ParseFloat(a, 64)
+		lon, errLon := strconv.ParseFloat(b, 64)
+		if errLat == nil && errLon == nil {
+			near = &maps.Near{Lat: lat, Lon: lon}
+		}
+	}
+	res, err := s.Maps.Search(r.Context(), r.URL.Query().Get("q"), r.URL.Query().Get("lang"), limit, near)
 	if err != nil {
 		s.Error(w, err)
 		return
 	}
 	w.Header().Set("Cache-Control", "no-store")
-	httpx.WriteJSON(w, http.StatusOK, map[string]any{"results": res})
+	out := map[string]any{"results": res}
+	// Geoapify's free plan asks for its name beside what it found (address-search-key).
+	if e, err := s.Maps.Effective(r.Context()); err == nil && e.Geocoder == maps.GeocoderGeoapify {
+		out["attribution"] = map[string]string{"name": "Geoapify", "url": "https://www.geoapify.com/"}
+	}
+	httpx.WriteJSON(w, http.StatusOK, out)
 }
 
 func (s *Routes) handleMapReverse(w http.ResponseWriter, r *http.Request) {
@@ -185,7 +199,7 @@ func (s *Routes) handleGetMapsSetting(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	httpx.WriteJSON(w, http.StatusOK, map[string]any{"enabled": e.Enabled, "tiles_url": e.TilesURL, "geocoder_url": e.GeocoderURL,
-		"locked": e.Locked, "defaults": map[string]string{"tiles_url": maps.DefaultTilesURL, "geocoder_url": maps.DefaultGeocoderURL}})
+		"geocoder": e.Geocoder, "geocoder_key_set": e.GeocoderKeySet, "locked": e.Locked, "defaults": map[string]string{"tiles_url": maps.DefaultTilesURL, "geocoder_url": maps.DefaultGeocoderURL}})
 }
 
 func (s *Routes) handlePutMapsSetting(w http.ResponseWriter, r *http.Request) {
@@ -193,9 +207,12 @@ func (s *Routes) handlePutMapsSetting(w http.ResponseWriter, r *http.Request) {
 		Enabled     *bool   `json:"enabled"`
 		TilesURL    *string `json:"tiles_url"`
 		GeocoderURL *string `json:"geocoder_url"`
+		// Geocoder is photon or geoapify; GeocoderKey replaces Geoapify's key ("" removes it).
+		Geocoder    *string `json:"geocoder"`
+		GeocoderKey *string `json:"geocoder_key"`
 	}
 	if err := httpx.ReadJSON(r, &in); err != nil || in.Enabled == nil {
-		httpx.BadBodyWith(w, err, "invalid_input", `body must be {"enabled": true|false, "tiles_url"?: string, "geocoder_url"?: string}`)
+		httpx.BadBodyWith(w, err, "invalid_input", `body must be {"enabled": true|false, "tiles_url"?: string, "geocoder_url"?: string, "geocoder"?: "photon"|"geoapify", "geocoder_key"?: string}`)
 		return
 	}
 	var cur maps.Settings
@@ -204,18 +221,36 @@ func (s *Routes) handlePutMapsSetting(w http.ResponseWriter, r *http.Request) {
 		httpx.Internal(w, s.Log, err)
 		return
 	}
-	next := maps.Settings{Enabled: *in.Enabled, TilesURL: cur.TilesURL, GeocoderURL: cur.GeocoderURL}
+	next := maps.Settings{Enabled: *in.Enabled, TilesURL: cur.TilesURL, GeocoderURL: cur.GeocoderURL, Geocoder: cur.Geocoder}
 	if in.TilesURL != nil {
 		next.TilesURL = strings.TrimSpace(*in.TilesURL)
 	}
 	if in.GeocoderURL != nil {
 		next.GeocoderURL = strings.TrimSpace(*in.GeocoderURL)
 	}
+	if in.Geocoder != nil {
+		next.Geocoder = strings.TrimSpace(*in.Geocoder)
+		if next.Geocoder == maps.GeocoderPhoton {
+			next.Geocoder = ""
+		}
+	}
+	uid := httpx.UserFrom(r.Context()).ID
+	// The key first: a key Geoapify refuses stops the whole save.
+	if in.GeocoderKey != nil {
+		if err := s.Maps.SetGeoapifyKey(r.Context(), *in.GeocoderKey); err != nil {
+			s.Error(w, err)
+			return
+		}
+		change := "set"
+		if strings.TrimSpace(*in.GeocoderKey) == "" {
+			change = "removed"
+		}
+		s.Audit.Record(r.Context(), audit.SettingsChanged(uid, "maps.geocoder_key", "", change))
+	}
 	if err := s.Maps.Save(r.Context(), next); err != nil {
 		s.Error(w, err)
 		return
 	}
-	uid := httpx.UserFrom(r.Context()).ID
 	if cur.Enabled != next.Enabled {
 		s.Audit.Record(r.Context(), audit.SettingsChanged(uid, "maps.enabled", strconv.FormatBool(cur.Enabled), strconv.FormatBool(next.Enabled)))
 	}
@@ -224,6 +259,9 @@ func (s *Routes) handlePutMapsSetting(w http.ResponseWriter, r *http.Request) {
 	}
 	if cur.GeocoderURL != next.GeocoderURL {
 		s.Audit.Record(r.Context(), audit.SettingsChanged(uid, "maps.geocoder_url", cur.GeocoderURL, next.GeocoderURL))
+	}
+	if cur.Geocoder != next.Geocoder {
+		s.Audit.Record(r.Context(), audit.SettingsChanged(uid, "maps.geocoder", cur.Geocoder, next.Geocoder))
 	}
 	s.handleGetMapsSetting(w, r)
 }

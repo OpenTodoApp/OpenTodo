@@ -209,6 +209,8 @@ export function recordFields(series: Task, date: string, now: number, today: str
     priority: series.priority, labels: [...series.labels], position: series.position,
     created_at: now, deleted_at: null, estimate_minutes: series.estimate_minutes, recurrence: null, series_id: series.id,
     ...dates, occurrence_date: date, completed_at: null, skipped: false,
+    // Whoever created the series created its records (task-created-by D5), never the writer.
+    created_by: series.created_by ?? null,
     // Same project, same column (board-view); only sent when set.
     ...(series.section_id ? { section_id: series.section_id } : {}),
     ...(series.start === 'someday' ? { start: series.start } : {}),
@@ -220,6 +222,8 @@ export function recordFields(series: Task, date: string, now: number, today: str
     // And the energy (task-energy); only sent when set.
     ...(series.energy ? { energy: series.energy } : {}),
     ...(series.assignee_id ? { assignee_id: series.assignee_id } : {}),
+    // And the co-assignees (multiple-assignees); only sent when set.
+    ...(series.co_assignees?.length ? { co_assignees: [...series.co_assignees] } : {}),
     ...(series.location ? { location: series.location } : {}),
     // Custom field values, null included, as the server's record (custom-fields);
     // mutateMany writes one `fields.<id>` op each.

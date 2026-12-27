@@ -4,6 +4,16 @@ import XCTest
 /// apple-shortcuts D4: where the opening intents lead and what "What's on today" answers.
 @MainActor
 final class AppShortcutsTests: XCTestCase {
+    /// The Control Center button names the same intent (apple-shortcuts D5): the app says what it opens.
+    func testTheQuickAddIntentOpensQuickAddInTheApp() async throws {
+        let was = OpenQuickAddIntent.open
+        defer { OpenQuickAddIntent.open = was }
+        let model = AppModel()
+        OpenQuickAddIntent.open = { ShortcutRoute.quickAdd(model) }
+        _ = try await OpenQuickAddIntent().perform()
+        XCTAssertEqual(model.pendingPath, "/?add=")
+    }
+
     func testOpenTodayAndQuickAddOpenTheWidgetsAddresses() {
         let model = AppModel()
         ShortcutRoute.today(model)
@@ -30,6 +40,8 @@ final class AppShortcutsTests: XCTestCase {
         XCTAssertTrue(OpenTodayIntent.openAppWhenRun)
         XCTAssertTrue(OpenQuickAddIntent.openAppWhenRun)
         XCTAssertFalse(TodayIntent.openAppWhenRun)
+        XCTAssertFalse(AddTaskIntent.openAppWhenRun)
+        XCTAssertLessThanOrEqual(OpenTodoShortcuts.appShortcuts.count, 10)
     }
 }
 

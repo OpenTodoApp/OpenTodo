@@ -818,7 +818,7 @@ func (k *compiler) assignedTo(name string) Pred {
 		if me == "" {
 			return never
 		}
-		return func(t Row) bool { return str(t, "assignee_id") == me }
+		return func(t Row) bool { return slices.Contains(people(t), me) }
 	}
 	set := map[string]bool{}
 	for _, m := range k.c.Members {
@@ -830,7 +830,24 @@ func (k *compiler) assignedTo(name string) Pred {
 		k.warn(`No member named "` + name + `"`)
 		return never
 	}
-	return func(t Row) bool { return set[str(t, "assignee_id")] }
+	return func(t Row) bool { return slices.ContainsFunc(people(t), func(id string) bool { return set[id] }) }
+}
+
+// people is a task's assignee and co-assignees (multiple-assignees D1), the
+// same as sync.RowPeople; kept here so the filter stays free of the sync package.
+func people(t Row) []string {
+	var out []string
+	if a := str(t, "assignee_id"); a != "" {
+		out = append(out, a)
+	}
+	var co []string
+	_ = json.Unmarshal(t["co_assignees"], &co)
+	for _, id := range co {
+		if id != "" && !slices.Contains(out, id) {
+			out = append(out, id)
+		}
+	}
+	return out
 }
 
 func (k *compiler) keyword(w string) Pred {
@@ -891,9 +908,9 @@ func (k *compiler) keyword(w string) Pred {
 	case "no energy":
 		return func(t Row) bool { return energyOf(t) == "" }
 	case "assigned":
-		return func(t Row) bool { return str(t, "assignee_id") != "" }
+		return func(t Row) bool { return len(people(t)) > 0 }
 	case "unassigned":
-		return func(t Row) bool { return str(t, "assignee_id") == "" }
+		return func(t Row) bool { return len(people(t)) == 0 }
 	case "request":
 		return func(t Row) bool { return requestStatusOf(t) != "" }
 	case "billable":

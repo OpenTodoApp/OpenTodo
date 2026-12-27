@@ -27,16 +27,20 @@ export class View {
 
   constructor(public s: S.Store, private plain: Plain | null, public zone: string, public shared: Set<string>) {}
 
-  /** A content string, decrypted. */
+  /** A content string, decrypted. A title or a name is one line: a line break in
+   *  it (a member of a shared project can set any text) would write lines of its
+   *  own into the notes. */
   text(entity: string, id: string, field: string): string {
-    const raw = S.str(S.get(this.s, entity, id), field)
-    if (!isCiphertext(raw)) return raw
-    if (this.plain) {
-      const pt = this.plain(entity, id, field, raw)
-      if (pt !== null) return pt
+    let text = S.str(S.get(this.s, entity, id), field)
+    if (isCiphertext(text)) {
+      const pt = this.plain?.(entity, id, field, text) ?? null
+      if (pt === null) {
+        this.undecryptable.add(`${entity}:${id}:${field}`)
+        return PLACEHOLDER
+      }
+      text = pt
     }
-    this.undecryptable.add(`${entity}:${id}:${field}`)
-    return PLACEHOLDER
+    return field === 'title' || field === 'name' ? text.replace(/[\r\n]+/g, ' ') : text
   }
 
   /** A project that has a file: live and not archived. */

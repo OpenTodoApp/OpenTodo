@@ -28,7 +28,7 @@ export interface ComposerProps {
   starters?: boolean
   /** The microphone (voice-ramble D2): offered when the assistant can take input. */
   voice?: boolean
-  /** A new value starts listening (the palette's "Ramble into tasks"). */
+  /** A new value starts listening (the palette's "Talk it into tasks"). */
   listenRequest?: number
   /** Photos of the next message (voice-ramble D3), and the provider that reads them (absent: no photos). */
   photos?: PreparedPhoto[]

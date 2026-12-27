@@ -129,7 +129,11 @@ type issueConnInput struct {
 
 // checkIssueHost normalises a host and applies the outbound policy: http only
 // while the owner allows private targets, no private address unless allowed.
-func (s *Server) checkIssueHost(w http.ResponseWriter, ctx context.Context, raw string) (string, bool) {
+// A hosted-only provider (Linear, Trello, ClickUp) always gets its own host.
+func (s *Server) checkIssueHost(w http.ResponseWriter, ctx context.Context, provider, raw string) (string, bool) {
+	if fixed := issues.FixedHost(provider); fixed != "" {
+		return fixed, true
+	}
 	host, err := issues.NormalizeHost(raw)
 	if fe, ok := errors.AsType[*issues.FieldError](err); ok {
 		writeFieldError(w, fe.Field, fe.Msg)
@@ -192,26 +196,31 @@ func checkIssueName(w http.ResponseWriter, p *string) (string, bool) {
 	return v, true
 }
 
-func checkIssueToken(w http.ResponseWriter, p *string) (string, bool) {
+func checkIssueToken(w http.ResponseWriter, provider string, p *string) (string, bool) {
 	v := ""
 	if p != nil {
 		v = strings.TrimSpace(*p)
 	}
 	if v == "" || len(v) > maxIssueToken || strings.ContainsAny(v, " \r\n\t") {
-		writeFieldError(w, "token", "paste the personal access token from your GitHub or GitLab settings")
+		writeFieldError(w, "token", "paste the personal access token or API key from the provider's settings")
+		return "", false
+	}
+	var fe *issues.FieldError
+	if err := issues.CheckToken(provider, v); errors.As(err, &fe) {
+		writeFieldError(w, fe.Field, fe.Msg)
 		return "", false
 	}
 	return v, true
 }
 
-func checkIssueFilter(w http.ResponseWriter, f *issues.Filter) (issues.Filter, bool) {
+func checkIssueFilter(w http.ResponseWriter, provider string, f *issues.Filter) (issues.Filter, bool) {
 	var in issues.Filter
 	if f != nil {
 		in = *f
 	}
 	n := in.Normalize()
 	var fe *issues.FieldError
-	if err := n.Validate(); errors.As(err, &fe) {
+	if err := n.Validate(provider); errors.As(err, &fe) {
 		writeFieldError(w, fe.Field, fe.Msg)
 		return n, false
 	}

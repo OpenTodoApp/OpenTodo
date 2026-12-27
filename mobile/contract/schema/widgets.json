@@ -137,7 +137,7 @@
       "x-since": 0
     },
     "ShellWidgetProjectRow": {
-      "description": "A row of the Project widget.",
+      "description": "A row of the Project widget. `project`: the task's project name, on a saved view's rows only (widget-view-project, #3586).",
       "type": "object",
       "properties": {
         "id": {
@@ -145,6 +145,9 @@
           "maxLength": 200
         },
         "title": {
+          "type": "string"
+        },
+        "project": {
           "type": "string"
         },
         "due": {
@@ -247,6 +250,24 @@
           "additionalProperties": {
             "type": "integer"
           }
+        },
+        "items": {
+          "description": "calendar-widget-titles: per date of this month's and next month's grids, the first open tasks (at most 3: timed ones first by time, then by priority, then by title), then that day's completed ones up to 3 in all. Absent from an older web app and while locked.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/ShellWidgetCalendarItem"
+            },
+            "maxItems": 3
+          }
+        },
+        "done": {
+          "description": "calendar-widget-titles: per date up to today, the tasks completed on it that Month shows with Show completed on.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
         }
       },
       "required": [
@@ -255,6 +276,34 @@
       ],
       "additionalProperties": false,
       "x-since": 0
+    },
+    "ShellWidgetCalendarItem": {
+      "description": "One task in a Calendar widget day (calendar-widget-titles): its id (a tap opens it), its title, its project's colour as `#RRGGBB` when the project has one, and `done` when it was completed that day.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "done": {
+          "type": "boolean",
+          "const": true
+        }
+      },
+      "required": [
+        "id",
+        "title"
+      ],
+      "additionalProperties": false,
+      "x-since": 2
     },
     "ShellWidgetInbox": {
       "description": "The Inbox widget (inbox-widget D1): the Inbox in its order, subtasks after their parent, at most 50. Locked: the count and no rows.",
@@ -386,6 +435,14 @@
           "$ref": "#/$defs/ShellWidgetInbox"
         },
         "projects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ShellWidgetProject"
+          },
+          "maxItems": 50
+        },
+        "views": {
+          "description": "The saved list views the Project widget may show instead of a project (widget-saved-view), in the sidebar's order, each in its own order; a tap opens /views/<id>. Absent from an older web app.",
           "type": "array",
           "items": {
             "$ref": "#/$defs/ShellWidgetProject"

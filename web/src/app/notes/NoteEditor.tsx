@@ -5,7 +5,7 @@
 // as a page on a phone. A viewer of a shared project gets it read-only, without
 // conversions. The title saves on the note editor's cadence (notes-save-cadence):
 // a timed save pushed later, leaving the field pushes at once.
-import { Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { lazy } from '../../lib/lazy'
 import { useLabels, useMembershipMap, useProjects, useUserPrefsRow } from '../../lib/localData'
 import { createLabel } from '../../lib/labels'
@@ -19,20 +19,24 @@ import { pushPendingNotes } from '../../lib/sync'
 import type { Label, Note } from '../../lib/types'
 import { resettable } from '../../lib/moduleState'
 import { useResetOnChange } from '../../lib/useResetOnChange'
-import { Button, Combobox, hueFor, Icon, LabelChip, PageBody, PageHeader, Tooltip } from '../../ui'
+import { Button, ComboboxPanel, hueFor, Icon, LabelChip, PageBody, PageHeader, Popover, Tooltip, useMediaQuery } from '../../ui'
 import { t } from '../../lib/i18n'
 import { act } from '../actionError'
 import { LinkedRefs, Markdown } from '../Markdown'
-import { PanelFrame } from '../PanelFrame'
-import { applyPanelWidth, NOTE_PANEL_WIDTH } from '../panel'
-import { PanelResizeHandle } from '../sidePanel'
 import { ProjectPickerField } from '../ProjectPickerField'
+import { ProjectMark } from '../ProjectMark'
+import { relativeLabel } from '../task-detail/RelativeTime'
+import { updatedOf } from '../../lib/noteList'
+import { useDateTimeFormat } from '../DateTimePrefsProvider'
 import { navigate } from '../router'
 import { isFavourite, setFavourite } from '../../lib/favourites'
 import { deleteNote, makeTask, turnNoteIntoTask } from './noteActions'
 import { NoteMenu } from './NoteRow'
+import { downloadNote, printNote } from './noteExport'
+import { canPrint } from '../menus/printItem'
 import { shelveTickedNotes } from './NoteBulkActions'
 import { NoteTasks } from './NoteTasks'
+import { NoteTabs } from './NoteTabs'
 import { NearbyNotes } from './NearbyNotes'
 import { openConnections, useConnected } from '../signals'
 import { useRules } from '../../lib/rules/store'
@@ -40,6 +44,7 @@ import { useOnline } from '../../lib/online'
 import { knownNotePage, subscribeTaskPages, taskPagesVersion } from '../../lib/taskPages'
 import { attachmentsRowChunk, notesEditorChunk } from './noteEditorChunks'
 import { composing } from '../../lib/composeKey'
+import { readString, writeString } from '../../lib/deviceStorage'
 
 // The editor and a standalone note's files (note-attachments D5) load with chunks of their
 // own; once in, the form renders them without suspending (noteEditorChunks.ts, issue 1580).
@@ -47,6 +52,26 @@ const LazyNotesEditor = lazy(() => notesEditorChunk.load().then((c) => ({ defaul
 const LazyAttachmentsRow = lazy(() => attachmentsRowChunk.load().then((c) => ({ default: c })))
 // Publishing a note page (note-public-links): loaded when the dialog opens.
 const NotePageDialog = lazy(() => import('./NotePageDialog'))
+// A note's versions (note-versions): loaded when they are asked for.
+const NoteVersionsDialog = lazy(() => import('./NoteVersionsDialog'))
+// A note's Details (notes-studio D3): loaded when they are first shown.
+const NoteDetails = lazy(() => import('./NoteDetails'))
+
+/** Whether the docked note shows its Details on this device (notes-studio D3). */
+const DETAILS_KEY = 'opentodo.note.details'
+const detailsListeners = new Set<() => void>()
+let detailsShown: boolean | null = null
+resettable('noteDetails', () => { detailsShown = null })
+// The margin shows unless it was hidden on this device (notes-atlas D3).
+const readDetails = () => (detailsShown ??= readString(DETAILS_KEY) !== '0')
+function setDetailsShown(on: boolean) {
+  detailsShown = on
+  writeString(DETAILS_KEY, on ? null : '0')
+  for (const l of detailsListeners) l()
+}
+function useDetailsShown(): boolean {
+  return useSyncExternalStore((l) => { detailsListeners.add(l); return () => { detailsListeners.delete(l) } }, readDetails)
+}
 
 /** One-time focus for a new note: its title, or its body when it already has a title. */
 let openingFocus: { id: string; field: 'title' | 'body' } | null = null
@@ -109,13 +134,14 @@ function TitleInput({ note, readOnly, autoFocus }: { note: Note; readOnly: boole
   const saveRef = useRef(save)
   saveRef.current = save
   useEffect(() => () => saveRef.current('now'), [note.id])
-  if (readOnly) return <h2 className="user-text text-h3 text-strong" data-note-title-field>{note.title.trim() || t('Untitled note')}</h2>
+  if (readOnly) return <h2 className="user-text text-h1 text-strong" data-note-title-field>{note.title.trim() || t('Untitled note')}</h2>
   return (
-    <input className="user-text w-full min-w-0 rounded-control bg-transparent px-1 py-1 text-h3 font-semibold text-strong placeholder:text-faint focus-visible:outline-2 focus-visible:outline-focus"
+    // A textarea one line tall that grows with the title, so a long title wraps instead of scrolling (notes-foglio D2).
+    <textarea rows={1} className="user-text block w-full min-w-0 resize-none overflow-hidden rounded-control bg-transparent px-1 py-1 text-h1 font-semibold text-strong [field-sizing:content] placeholder:text-faint focus-visible:outline-2 focus-visible:outline-focus"
       aria-label={t('Title')} placeholder={t('Untitled note')} value={value} maxLength={500} autoFocus={autoFocus} data-note-title-field
       onFocus={() => { focused.current = true }}
       onChange={(e) => {
-        setValue(e.target.value)
+        setValue(e.target.value.replace(/[\r\n]+/g, ' '))
         dirty.current = true
         if (timer.current) clearTimeout(timer.current)
         timer.current = setTimeout(() => saveRef.current('deferred'), TITLE_SAVE_MS)
@@ -129,29 +155,45 @@ function TitleInput({ note, readOnly, autoFocus }: { note: Note; readOnly: boole
   )
 }
 
+/** The note's labels as chips under the title, then Label to add one (notes-foglio D2). */
 function LabelsField({ note, readOnly, labels }: { note: Note; readOnly: boolean; labels: readonly Label[] }) {
+  const [open, setOpen] = useState(false)
+  const anchor = useRef<HTMLButtonElement>(null)
   const byId = new Map(labels.map((l) => [l.id, l]))
   const chosen = (note.labels ?? []).map((id) => byId.get(id)).filter((l): l is Label => !!l && !l.deleted_at)
   return (
-    <div className="space-y-1" data-note-labels>
-      {chosen.length > 0 && (
-        <div className="flex flex-wrap gap-1">
-          {chosen.map((l) => <LabelChip key={l.id} name={l.name} color={l.color} onRemove={readOnly ? undefined : () => act(toggleNoteLabel(note.id, l.id))} />)}
-        </div>
-      )}
+    <>
+      {chosen.map((l) => <span key={l.id} data-note-labels><LabelChip name={l.name} color={l.color} onRemove={readOnly ? undefined : () => act(toggleNoteLabel(note.id, l.id))} /></span>)}
       {!readOnly && (
-        <Combobox<Label> label={t('Labels')} placeholder={t('Add label…')} emptyText={t('No labels yet. Type a name and press Enter.')}
-          source={labels.filter((l) => !l.deleted_at)} getKey={(l) => l.id} getLabel={(l) => l.name} multiple selected={note.labels ?? []} rankContext="label"
-          renderLeading={(l) => <span aria-hidden="true" className="h-2 w-2 rounded-full bg-hue-solid" data-hue={hueFor(l.color)} />}
-          onPick={(l) => act(toggleNoteLabel(note.id, l.id))}
-          onCreate={(name) => act((async () => toggleNoteLabel(note.id, await createLabel({ name })))())} />
+        <>
+          <button ref={anchor} type="button" className="note-chip note-chip--add" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)} data-note-add-label>
+            <Icon name="plus" size="xs" />{t('Label')}
+          </button>
+          <Popover open={open} onClose={() => setOpen(false)} anchor={anchor} label={t('Labels')} align="start" width="sm:w-72" className="p-2">
+            <ComboboxPanel<Label> label={t('Labels')} placeholder={t('Add label…')} emptyText={t('No labels yet. Type a name and press Enter.')}
+              source={labels.filter((l) => !l.deleted_at)} getKey={(l) => l.id} getLabel={(l) => l.name} multiple selected={note.labels ?? []} rankContext="label"
+              renderLeading={(l) => <span aria-hidden="true" className="h-2 w-2 rounded-full bg-hue-solid" data-hue={hueFor(l.color)} />}
+              onPick={(l) => act(toggleNoteLabel(note.id, l.id))}
+              onCreate={(name) => act((async () => toggleNoteLabel(note.id, await createLabel({ name })))())}
+              onClose={() => setOpen(false)} />
+          </Popover>
+        </>
       )}
-    </div>
+    </>
   )
 }
 
+/** When the note last changed, under its title. */
+function Edited({ note }: { note: Note }) {
+  const dt = useDateTimeFormat()
+  const ts = updatedOf(note._clock, NOTE_CHANGE_FIELDS) || note.created_at || 0
+  if (!ts) return null
+  return <span className="text-meta text-faint" data-note-edited>{t('Edited {when}', { when: relativeLabel(ts, Date.now(), (ms) => dt.formatInstant(ms, 'date')) })}</span>
+}
+const NOTE_CHANGE_FIELDS = ['title', 'notes_doc', 'description', 'labels', 'project_id']
+
 /** The note's fields: title, editor, Project, Labels. */
-export function NoteForm({ note, readOnly }: { note: Note; readOnly: boolean }) {
+export function NoteForm({ note, readOnly, outline = 'auto' }: { note: Note; readOnly: boolean; /** 'menu' while the Details column shows the outline (notes-studio D3); 'none' beside the page's margin (notes-atlas D3). */ outline?: 'auto' | 'menu' | 'none' }) {
   const projects = useProjects()
   const labels = useLabels()
   const project = projects.find((p) => p.id === note.project_id)
@@ -168,23 +210,25 @@ export function NoteForm({ note, readOnly }: { note: Note; readOnly: boolean }) 
   const [AttachmentsRow] = useState(() => attachmentsRowChunk.loaded() ?? LazyAttachmentsRow)
   return (
     <div ref={form} className="space-y-4" data-note-form={note.id}>
-      <TitleInput note={note} readOnly={readOnly} autoFocus={focus === 'title'} />
+      <div className="space-y-2">
+        <TitleInput note={note} readOnly={readOnly} autoFocus={focus === 'title'} />
+        {/* Project and labels as chips under the title (notes-foglio D2), then when it changed. */}
+        <div className="flex flex-wrap items-center gap-1.5 px-1" data-note-meta>
+          {readOnly
+            ? <span className="note-chip" data-note-project>{project ? <ProjectMark project={project} size="xs" /> : <Icon name="circle" size="xs" />}{project?.name ?? t('No project')}</span>
+            : <span data-note-project><ProjectPickerField look="chip" label={t('Project')} projects={projects} value={note.project_id ?? null} inbox={false} noneLabel={t('No project')} rankContext="note.project"
+                onChange={(id) => act(setNoteProject(note.id, id).then((next) => { if (next !== note.id) navigate({ view: 'notes', id: next }, { replace: true }) }))} /></span>}
+          <LabelsField note={note} readOnly={readOnly} labels={labels} />
+          <Edited note={note} />
+        </div>
+      </div>
       {/* The rendered body sits in a frame of its own while the editor loads, so its text takes the same room the
           editor's frame gives the corner; a code block's Copy button stays at the block's own corner. */}
       <Suspense fallback={<div className="notes-frame"><div className="notes-host" aria-busy="true"><div className="notes-editor">{note.description ? <Markdown source={note.description} taskId={noteParent(note.id)} /> : <p className="text-faint">{t('Add notes…')}</p>}</div></div></div>}>
-        <NotesEditor key={note.id} note={{ ...note, entity: 'note' }} readOnly={readOnly} autoFocus={initialInput ?? (focus === 'body')} outline="auto" copied={copied} onCopied={() => setCopied(true)} />
+        <NotesEditor key={note.id} note={{ ...note, entity: 'note' }} readOnly={readOnly} autoFocus={initialInput ?? (focus === 'body')} outline={outline} insert copied={copied} onCopied={() => setCopied(true)} />
       </Suspense>
       {/* Viewers attach too (note-attachments D2); nothing shows until the note has a file. */}
       <Suspense fallback={null}><AttachmentsRow taskId={noteParent(note.id)} note={note} userId={me ?? undefined} role={role} dropTarget={form} /></Suspense>
-      <div className="grid gap-3 sm:grid-cols-[auto_1fr] sm:items-start">
-        <span className="pt-2 text-meta text-muted">{t('Project')}</span>
-        {readOnly
-          ? <span className="pt-2 text-body">{project?.name ?? t('No project')}</span>
-          : <ProjectPickerField label={t('Project')} projects={projects} value={note.project_id ?? null} inbox={false} noneLabel={t('No project')} rankContext="note.project"
-              onChange={(id) => act(setNoteProject(note.id, id).then((next) => { if (next !== note.id) navigate({ view: 'notes', id: next }, { replace: true }) }))} />}
-        <span className="pt-2 text-meta text-muted">{t('Labels')}</span>
-        <LabelsField note={note} readOnly={readOnly} labels={labels} />
-      </div>
       <LinkedRefs kind="note" id={note.id} />
       <NoteTasks noteId={note.id} readOnly={readOnly} />
       <NearbyNotes noteId={note.id} />
@@ -196,7 +240,7 @@ export function NoteForm({ note, readOnly }: { note: Note; readOnly: boolean }) 
 const toList = () => navigate({ view: 'notes' })
 
 /** The note's menu: Pin or Unpin always (a pin is personal), the conversions when the note may change. */
-export function NoteActions({ note, editable }: { note: Note; editable: boolean }) {
+export function NoteActions({ note, editable, details }: { note: Note; editable: boolean; /** The Details toggle (notes-studio D3), in place of the Versions button. */ details?: { on: boolean; toggle: () => void } }) {
   const pinned = isFavourite(useUserPrefsRow(), 'note', note.id)
   const me = useMe()
   const connected = useConnected('note', note.id)
@@ -215,6 +259,7 @@ export function NoteActions({ note, editable }: { note: Note; editable: boolean 
   useSyncExternalStore(subscribeTaskPages, taskPagesVersion)
   const page = canPublish && online ? knownNotePage(note.id) : null
   const [pageDialog, setPageDialog] = useState(false)
+  const [versions, setVersions] = useState(false)
   // An open template shows the word Template and Use template first (note-templates).
   const applyTemplate = () => void import('./TemplatePicker').then((m) => m.makeFromTemplate({ kind: 'note', note })).then((id) => { if (id) { focusBodyOnOpen(id); navigate({ view: 'notes', id }) } })
   return (
@@ -233,60 +278,51 @@ export function NoteActions({ note, editable }: { note: Note; editable: boolean 
         <Button size="sm" variant="primary" onClick={applyTemplate} data-note-use-template>{t('Use template')}</Button>
       </>
     )}
+    {details
+      ? (
+        <Tooltip label={t('Details')}>
+          <Button variant="ghost" size="sm" className="touch-target px-2 py-1.5" aria-label={t('Details')} aria-pressed={details.on} onClick={details.toggle} data-note-details-toggle>
+            <Icon name="panel-right" size="md" />
+          </Button>
+        </Tooltip>
+      )
+      : (
+        <Tooltip label={t('Versions')}>
+          <Button variant="ghost" size="sm" className="touch-target px-2 py-1.5" aria-label={t('Versions')} onClick={() => setVersions(true)} data-note-versions>
+            <Icon name="history" size="md" />
+          </Button>
+        </Tooltip>
+      )}
     <NoteMenu onAttach={me ? (kind) => requestAttach(noteParent(note.id), kind) : undefined} template={!!note.template} onTemplate={editable ? () => act(mutate('note', note.id, { template: !note.template })) : undefined} pinned={pinned} onPin={() => act(setFavourite('note', note.id, !pinned))} routines={routines} onRunRoutine={run} offline={!online}
       onConnections={connected ? () => openConnections('note', note.id) : undefined}
       onMakeTask={editable ? () => void makeTask(note.id) : undefined}
       shelved={!!note.shelved_at} onShelve={editable ? () => shelveTickedNotes([note.id], note.shelved_at ? new Set([note.id]) : undefined) : undefined}
       onTurnIntoTask={editable ? () => void turnNoteIntoTask(note.id).then((id) => { if (id) toList() }) : undefined}
       onPublish={canPublish ? () => setPageDialog(true) : undefined} published={!!page}
+      onPrint={canPrint() ? () => printNote(note) : undefined} onDownload={() => downloadNote(note)}
       onDelete={editable ? () => { toList(); void deleteNote(note.id) } : undefined} />
     {pageDialog && <Suspense fallback={null}><NotePageDialog note={note} status={page} onClose={() => setPageDialog(false)} /></Suspense>}
+    {versions && <Suspense fallback={null}><NoteVersionsDialog note={note} editable={editable} onClose={() => setVersions(false)} /></Suspense>}
     </>
   )
 }
 
-/**
- * While the note is docked, the root says so and carries the width this device chose
- * for it (note-pane-width D1): `:root[data-note-split]` sizes the slot from it, apart
- * from the docked task's width. Before paint, so the pane opens at its width.
- */
-function useNoteSplit() {
-  useLayoutEffect(() => {
-    const root = document.documentElement
-    root.setAttribute('data-note-split', '')
-    applyPanelWidth(NOTE_PANEL_WIDTH)
-    return () => root.removeAttribute('data-note-split')
-  }, [])
-}
+/** From this width the note page keeps its margin beside the text (notes-atlas D3). */
+export const NOTE_MARGIN_QUERY = '(min-width: 1100px)'
 
 /**
- * The docked panel on a computer: a non-task occupant of the shell's panel slot, resized
- * by its left edge like the docked task (D1). The text keeps a readable column, centred
- * when the pane is wide (D2).
+ * The note as a page (notes-atlas D1, D3): Back to Notes, the notes left open as tabs
+ * (from 768 px, once there are two), the text in a reading column
+ * and, on a wide screen, the margin beside it (outline, connections, history); on a
+ * narrower one the same margin opens as a sheet.
  */
-export function NotePanel({ id }: { id: string }) {
-  const note = useNoteRow(id)
-  const editable = useNoteEditable(note)
-  useNoteSplit()
-  // A note that is gone (deleted here or on another device) leaves the slot.
-  useEffect(() => { if (note === null || note?.deleted_at) toList() }, [note])
-  if (!note || note.deleted_at) return null
-  return (
-    <PanelFrame title={t('Note')} testId="note" onClose={toList} actions={<NoteActions note={note} editable={editable} />}
-      edge={<PanelResizeHandle store={NOTE_PANEL_WIDTH} label={t('Resize the note')} />}>
-      <div data-outline-room>
-        <div className="note-column px-2 pt-2 pb-12 lg:px-4" data-note-column>
-          <NoteForm note={note} readOnly={!editable} />
-        </div>
-      </div>
-    </PanelFrame>
-  )
-}
-
-/** The note as a page on a phone. */
 export function NotePage({ id }: { id: string }) {
   const note = useNoteRow(id)
   const editable = useNoteEditable(note)
+  const roomy = useMediaQuery(NOTE_MARGIN_QUERY)
+  const tabbed = useMediaQuery('(min-width: 768px)')
+  const margin = useDetailsShown()
+  const [sheet, setSheet] = useState(false)
   if (note === undefined) return null
   if (!note || note.deleted_at) {
     return (
@@ -296,10 +332,17 @@ export function NotePage({ id }: { id: string }) {
       </PageBody>
     )
   }
+  const beside = roomy && margin
+  const toggle = () => (roomy ? setDetailsShown(!margin) : setSheet(!sheet))
   return (
-    <PageBody width="form" data-note-page={id}>
-      <PageHeader title={note.title.trim() || t('Untitled note')} back={{ label: t('Notes'), onClick: toList }} menu={<NoteActions note={note} editable={editable} />} />
-      <NoteForm note={note} readOnly={!editable} />
+    <PageBody width="wide" data-note-page={id} data-note-margin={beside || undefined}>
+      <PageHeader title={note.title.trim() || t('Untitled note')} titleInBody back={{ label: t('Notes'), onClick: toList }} menu={<NoteActions note={note} editable={editable} details={{ on: roomy ? margin : sheet, toggle }} />} />
+      {tabbed && <div className="mb-3 flex"><NoteTabs current={id} hideAlone /></div>}
+      <div className="note-page" data-outline-room>
+        <div className="note-page__text" data-note-column><NoteForm note={note} readOnly={!editable} outline={roomy && !margin ? 'auto' : 'none'} /></div>
+        {beside && <Suspense fallback={null}><NoteDetails note={note} editable={editable} place="margin" onClose={() => setDetailsShown(false)} /></Suspense>}
+      </div>
+      {sheet && !roomy && <Suspense fallback={null}><NoteDetails note={note} editable={editable} place="sheet" onClose={() => setSheet(false)} /></Suspense>}
     </PageBody>
   )
 }

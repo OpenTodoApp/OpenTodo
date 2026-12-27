@@ -56,7 +56,7 @@ A project, a label, a saved view and a task without a project SHALL each carry a
 - **THEN** the project is listed in the default workspace, no operation is written, and it moves to its workspace once that workspace arrives in a sync response
 
 ### Requirement: The current workspace on a device
-Each device SHALL remember the current workspace (never synced; the default workspace on a device that has not chosen one, or whose chosen workspace is gone). The sidebar's header row SHALL be the workspace control: the current workspace's icon or colour and name, opening a switcher that lists the user's workspaces with their Inbox and Today counts, marks the current one, and offers "New workspace" and "Manage workspaces". Every view, group, count, search and quick add SHALL show and act on the current workspace only: Inbox, Today, Upcoming, Calendar, Loop home, Next, Waiting, Anytime, Someday, Assigned to me, Completed, Updates, Trash, Filter, Review, Statistics, the Favourites, Projects, Labels and Filters groups, the labels overview, the archived projects list and the Plan. Switching SHALL keep the current view when it exists in the target workspace (the Inbox stays the Inbox) and open the Inbox otherwise. The switcher SHALL be reachable by keyboard from the sidebar and through the palette commands "Switch to workspace …" (one entry per workspace) and "New workspace"; no default key SHALL be assigned.
+Each device SHALL remember the current workspace (never synced; the default workspace on a device that has not chosen one, or whose chosen workspace is gone). The sidebar's header row SHALL be the workspace control: the current workspace's icon or colour and name, opening a switcher that lists the user's workspaces with their Inbox and Today counts, marks the current one, and offers "New workspace" and "Manage workspaces". Every view, group, count, search and quick add SHALL show and act on the current workspace only, the command bar's search included (in All workspaces it searches every shown workspace and names each result's workspace): Inbox, Today, Upcoming, Calendar, Loop home, Next, Waiting, Anytime, Someday, Assigned to me, Completed, Updates, Trash, Filter, Review, Statistics, the Favourites, Projects, Labels and Filters groups, the labels overview, the archived projects list and the Plan. Switching SHALL keep the current view when it exists in the target workspace (the Inbox stays the Inbox) and open the Inbox otherwise. The switcher SHALL be reachable by keyboard from the sidebar and through the palette commands "Switch to workspace …" (one entry per workspace) and "New workspace"; no default key SHALL be assigned.
 
 #### Scenario: Switch keeps the view
 - **WHEN** the user is in Today of "Personal" with 4 tasks and switches to "Work"
@@ -80,7 +80,7 @@ Each device SHALL remember the current workspace (never synced; the default work
 
 #### Scenario: Palette crosses workspaces
 - **WHEN** the user is in "Personal", opens the palette and types the title of a task that lives in "Work"
-- **THEN** the task is listed with "Work" as its marker, and picking it switches the device to Work and opens the task
+- **THEN** the task is not listed; only in All workspaces does the same search list it, with "Work" as its marker, and picking it switches the device to Work and opens the task
 
 #### Scenario: Keyboard only
 - **WHEN** the user focuses the workspace control with the keyboard, presses Enter, moves with the arrows and presses Enter on "Work"
@@ -98,7 +98,7 @@ Opening an address that names an entity of another workspace (`?task=<id>`, `/pr
 - **THEN** the project opens in Work
 
 ### Requirement: Workspace membership and roles
-A workspace SHALL have exactly one `owner` (its creator until transferred) and any number of members with the role `admin` or `member`. In a workspace the user created, the owner and admins SHALL add an existing account by its exact email and change roles; the owner SHALL transfer ownership to a member and delete the workspace; any member but the owner SHALL leave; admins SHALL remove members, the owner anyone but themselves. Adding by email SHALL follow the project-sharing rule "Membership invitations for strangers": an account that already shares a shared project or a created workspace with the caller is added at once (201), and any other address, with or without an account, answers 202 `{pending: true}` and becomes an invitation the person accepts or declines, listed as `pending` to the workspace's owner and admins. The owner of an agent account SHALL add it at once, by its address or by its id (`userId`, accepted for one's own agent account only; any other id answers 404 `user_not_found`), since an agent cannot accept an invitation; an open invitation for an account that is added SHALL be removed. The default workspace of an account SHALL have that account as its only member and SHALL accept no members. Membership SHALL be visible to every member and cached on each device; a device SHALL adopt the server's list on every sync. Removing a member SHALL also remove every project grant they hold in that workspace, directly or through its groups, with the effects of removal from those projects.
+A workspace SHALL have exactly one `owner` (its creator until transferred) and any number of members with the role `admin` or `member`. In a workspace the user created, the owner and admins SHALL add an existing account by its exact email and change roles; the owner SHALL transfer ownership to a member and delete the workspace; any member but the owner SHALL leave, and the leave confirmation SHALL name the top-level projects they own in the workspace, which stay theirs and show in their default workspace; admins SHALL remove members, the owner anyone but themselves. Adding by email SHALL follow the project-sharing rule "Membership invitations for strangers": an account that already shares a shared project or a created workspace with the caller is added at once (201), and any other address, with or without an account, answers 202 `{pending: true}` and becomes an invitation the person accepts or declines, listed as `pending` to the workspace's owner and admins. The owner of an agent account SHALL add it at once, by its address or by its id (`userId`, accepted for one's own agent account only; any other id answers 404 `user_not_found`), since an agent cannot accept an invitation; an open invitation for an account that is added SHALL be removed. The default workspace of an account SHALL have that account as its only member and SHALL accept no members. Membership SHALL be visible to every member and cached on each device; a device SHALL adopt the server's list on every sync. Removing a member SHALL also remove every project grant they hold in that workspace, directly or through its groups, with the effects of removal from those projects.
 
 #### Scenario: Add by email
 - **WHEN** the owner of "Family" adds `bob@example.com`, an existing account that already shares a project with the owner, as `member`
@@ -147,6 +147,10 @@ A workspace SHALL have exactly one `owner` (its creator until transferred) and a
 #### Scenario: Owner adds their agent
 - **WHEN** the owner of "Family" adds their new agent account, which shares nothing with them yet, by its address or by its id
 - **THEN** the response is 201, the agent is a `member` of Family, and no invitation is pending
+
+#### Scenario: Leave with own projects
+- **WHEN** Ada, a member of "Club", owns the project "Garden plan" there, has "Club rota" shared with her there, and chooses Leave
+- **THEN** the confirmation says the projects shared with her leave her devices and lists "Garden plan" as staying hers in her default workspace, and after she leaves "Garden plan" shows in that workspace
 
 ### Requirement: A created workspace is a closed directory
 In a workspace the user created, a project in that workspace SHALL be shareable only with members and groups of that workspace: adding anyone else to the project, or accepting a project invite link to it from an account outside the workspace, SHALL be refused, and adding an address by email that is not in the directory SHALL answer 409 `not_in_workspace` whether or not an account has it. The owner of an agent account who owns or administers the workspace and adds the agent by id to one of its projects SHALL add it to the workspace as a `member` first, so the agent joins both at once. The assignee picker, the mention completion and the "add member" picker in such a project SHALL offer only the workspace's members, by name, from the local cache. In the default workspace, projects SHALL keep the rule of project sharing: any account on the server can be added by its exact email, at once when it already shares something with the caller and otherwise after accepting an invitation. A member of a shared project who is not a member of the project's workspace SHALL see the project in their default workspace, so a project shared before this change, or moved later, stays reachable for everyone on it.
@@ -579,3 +583,46 @@ While the device's current workspace has a feature off, the app SHALL hide that 
 #### Scenario: Other routes unaffected
 - **WHEN** Family has Locations off and an agent reads a task through MCP
 - **THEN** the task's location is returned as before
+
+### Requirement: Your look in a workspace
+Settings → Workspaces → *a workspace* → General SHALL offer every member a section "Your look in *name*" with a Light theme row, a Dark theme row, a Background picture row, a Tab title row and a Reset action, shown once something is chosen, that drops every choice of the section. Each theme row SHALL list "Same as Appearance" first, then the themes of its kind that Settings → Appearance offers. The Background picture row SHALL offer "Same as Appearance", and choosing, changing and removing a picture of the workspace with Off, Veil or Header, under the rules of `appearance-preferences` "Background picture per device". The Tab title SHALL be 1 to 60 characters; empty means none.
+
+While a workspace is the device's current one, its theme of a side SHALL replace Appearance's choice of that side, its picture SHALL replace Appearance's picture, and its tab title SHALL name the page in the browser tab (`app-shell` "Page changes are announced"); a choice left as "Same as Appearance" follows Appearance. Mode, accent, density and every other appearance preference SHALL stay Appearance's. In All workspaces the app SHALL use Appearance. Switching workspace SHALL apply the new look at once, without a reload, and a start of the app SHALL paint the last applied look before the first frame.
+
+The theme choices and the titles SHALL be the person's own: written as operations on their preferences row, editable offline with effect at once, converging per field by last-writer-wins, included in the export, and never applied for another member of the workspace. A workspace's picture SHALL stay on the device like Appearance's. A choice naming a theme this device cannot apply SHALL read as Appearance's choice without writing an op. A stored entry for a workspace the device does not know SHALL be kept when the person writes the field.
+
+#### Scenario: A dark theme for Work
+- **WHEN** the person picks a dark palette as Dark theme in "Your look in Work", the mode is Dark and they switch from Personal to Work
+- **THEN** the app shows that palette in Work and OpenTodo Dark again when they switch back to Personal
+
+#### Scenario: Same as Appearance
+- **WHEN** Work's Light theme is "Same as Appearance" and the person changes the light theme in Settings → Appearance
+- **THEN** Work shows the new light theme too
+
+#### Scenario: Not for other members
+- **WHEN** the owner of Family picks a theme and a tab title in "Your look in Family"
+- **THEN** another member of Family still sees their own appearance in Family
+
+#### Scenario: Synced and offline
+- **WHEN** the person sets Work's tab title offline on a laptop and the laptop later syncs
+- **THEN** the laptop's tab says "Today – Work" at once, and their phone's installed app shows it after sync
+
+#### Scenario: A picture for one workspace
+- **WHEN** the person chooses a picture with Veil in "Your look in Work" and none in Appearance
+- **THEN** Work shows the picture behind the whole app, Personal shows none, and the picture is on this device only
+
+#### Scenario: All workspaces
+- **WHEN** Work has its own theme and the person chooses All workspaces in the switcher
+- **THEN** the app shows Appearance's themes and picture and the tab says "Today – OpenTodo"
+
+#### Scenario: Reset
+- **WHEN** the person chooses Reset at the end of the section
+- **THEN** Work's themes, picture and tab title are dropped and Work looks like Appearance
+
+#### Scenario: A theme that is gone
+- **WHEN** Work's Dark theme names one of the person's own themes and that theme is deleted
+- **THEN** Work shows Appearance's dark theme, and no op is written
+
+#### Scenario: Older client
+- **WHEN** a device with an app version before this change syncs an account whose workspaces have their own look
+- **THEN** it shows Appearance in every workspace and writes nothing

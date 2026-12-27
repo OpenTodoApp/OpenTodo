@@ -5,8 +5,10 @@ name: Nightly retry
 # attempts": a hosted runner shortage, most often macOS). The re-run attempt runs
 # the nightly alert again, which then reports as usual; a second attempt is never
 # retried, and a job that failed on a runner is never re-run (scripts/nightly-retry.sh).
+# Safe for workflow_run: Nightly runs only on a schedule or by hand on this repository, the job
+# checks the run came from it, reads nothing the run produced, and passes only its id.
 on:
-  workflow_run:
+  workflow_run: # zizmor: ignore[dangerous-triggers] see the note above
     workflows: [Nightly]
     types: [completed]
 
@@ -20,7 +22,7 @@ concurrency:
 jobs:
   retry:
     name: Retry jobs that never got a runner
-    if: ${{ github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt == 1 }}
+    if: ${{ github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt == 1 && github.event.workflow_run.head_repository.full_name == github.repository }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

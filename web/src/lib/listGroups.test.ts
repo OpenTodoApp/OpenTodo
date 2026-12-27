@@ -5,7 +5,7 @@ import { currentDateTime } from './dates'
 import { isDeferred } from './views'
 import { buildProjectTree } from './projects'
 import { BLOCKED_OPEN_KEY, DONE_OPEN_KEY, inlineOpenKey, subProjectsFoldedKey, type SubProjectList, WAITING_OPEN_KEY, EARLIER_KEY, EARLIER_OPEN_KEY, earlierCollapsed, boardColumns, completedBySection, flatRow, latestOccurrences, patchCompletedBySection, withCompletedInPlace, keepGroups, laterOpenKey, listGroups, patchViewTasks, sectionBuckets, sectionOfRows, siblingPositions, splitLater, tasksForView, type GroupInput, type ListGroup } from './listGroups'
-import { defaultListDisplay, type ListDisplay } from './listDisplay'
+import { defaultListDisplay, listDisplayOf, type ListDisplay } from './listDisplay'
 import { setPriorityNames } from './priority'
 import { buildTaskTree } from './subtasks'
 import type { Label, Project, Section, Task } from './types'
@@ -73,7 +73,7 @@ describe('tasksForView', () => {
   it('a task reassigned to someone else leaves the personal views at once, and comes back when it is given back', () => {
     const shared = project('p', 1)
     const mine = task({ title: 'Mine', project_id: 'p', assignee_id: 'me', due: { date: TODAY } })
-    const ctx = { parentOf: () => undefined, hasChildren: () => false }
+    const ctx = { parentOf: () => undefined, hasChildren: () => false, taskOf: () => undefined, blocked: () => false, blocksAParent: () => false }
     for (const view of ['today', 'anytime'] as const) {
       const row = view === 'anytime' ? { ...mine, due: null } : mine
       const away = { ...row, assignee_id: 'other' }
@@ -83,6 +83,40 @@ describe('tasksForView', () => {
       expect(gone, view).toEqual([])
       expect(patchViewTasks(gone!, [{ id: row.id, before: away, after: row }], { view }, [shared], TODAY, ctx, 'me')?.map((t) => t.title), view).toEqual(['Mine'])
     }
+  })
+
+  // anytime-follows-parent: a subtask is out of Anytime while a task above it is not available.
+  it('Anytime leaves out the subtasks of a parent in Someday, deferred, in a sector ahead or blocked', () => {
+    const blocker = task({ title: 'Blocker', due: { date: TODAY } })
+    const parents = {
+      someday: task({ title: 'Someday', start: 'someday' }),
+      deferred: task({ title: 'Deferred', start: '2026-10-20' }),
+      ahead: task({ title: 'Ahead', sector: '2026-11' }),
+      current: task({ title: 'Current', sector: '2026-10' }),
+      blocked: task({ title: 'Blocked', blocked_by: [blocker.id] }),
+      free: task({ title: 'Free' }),
+    }
+    const subs = Object.values(parents).map((p) => task({ title: `${p.title} sub`, parent_id: p.id }))
+    const grand = task({ title: 'Grand sub', parent_id: subs[0].id })
+    const titles = tasksForView({ view: 'anytime' }, [blocker, ...Object.values(parents), ...subs, grand], [], TODAY).map((t) => t.title).sort()
+    expect(titles).toEqual(['Blocked', 'Current sub', 'Free', 'Free sub'])
+  })
+
+  it('Anytime follows a parent change in full, and a blocker of a parent too', () => {
+    const blocker = task({ title: 'Blocker', due: { date: TODAY } })
+    const parent = task({ title: 'Parent', blocked_by: [blocker.id] })
+    const sub = task({ title: 'Sub', parent_id: parent.id })
+    const leaf = task({ title: 'Leaf' })
+    const all = [blocker, parent, sub, leaf]
+    const byId = new Map(all.map((t) => [t.id, t]))
+    const ctx = { parentOf: () => undefined, hasChildren: (id: string) => id === parent.id, taskOf: (id: string) => byId.get(id),
+      blocked: (id: string) => id === parent.id, blocksAParent: (id: string) => id === blocker.id }
+    const before = tasksForView({ view: 'anytime' }, all, [], TODAY)
+    expect(before.map((t) => t.title).sort()).toEqual(['Leaf', 'Parent'])
+    expect(patchViewTasks(before, [{ id: parent.id, before: parent, after: { ...parent, start: 'someday' } }], { view: 'anytime' }, [], TODAY, ctx)).toBeNull()
+    expect(patchViewTasks(before, [{ id: blocker.id, before: blocker, after: { ...blocker, completed_at: 1 } }], { view: 'anytime' }, [], TODAY, ctx)).toBeNull()
+    const moved = { ...leaf, parent_id: parent.id }
+    expect(patchViewTasks(before, [{ id: leaf.id, before: leaf, after: moved }], { view: 'anytime' }, [], TODAY, ctx)?.map((t) => t.title)).toEqual(['Parent'])
   })
 
   // Issue 1979 (others-tasks-toggle D2): Show tasks assigned to others.
@@ -107,7 +141,7 @@ describe('tasksForView', () => {
     const shared = project('p', 1)
     const mine = task({ title: 'Mine', project_id: 'p', assignee_id: 'me', due: { date: TODAY } })
     const away = { ...mine, assignee_id: 'other' }
-    const ctx = { parentOf: () => undefined, hasChildren: () => false }
+    const ctx = { parentOf: () => undefined, hasChildren: () => false, taskOf: () => undefined, blocked: () => false, blocksAParent: () => false }
     const before = tasksForView({ view: 'today' }, [mine], [shared], TODAY, 'me', false, true)
     expect(patchViewTasks(before, [{ id: mine.id, before: mine, after: away }], { view: 'today' }, [shared], TODAY, ctx, 'me', false, true)?.map((t) => t.title)).toEqual(['Mine'])
   })
@@ -130,6 +164,18 @@ describe('listGroups', () => {
     expect(titles(open[3])).toEqual(['Wait'])
   })
 
+  it('Today also shows a saved view (today-also-shows): its group follows the focus, and its tasks leave the groups below', () => {
+    const pinned = task({ title: 'Pinned' })
+    const picked = task({ title: 'Picked', due: { date: TODAY } })
+    const undated = task({ title: 'Undated' })
+    const day = task({ title: 'Day', due: { date: TODAY } })
+    const groups = listGroups(input({ view: 'today', tasks: [picked, day], focus: [pinned], picked: { name: 'Picked today', tasks: [pinned, undated, picked] } }))
+    expect(groups.map((g) => [g.key, g.heading])).toEqual([['focus', 'Today’s focus'], ['picked', 'Picked today'], ['today', 'Today']])
+    expect(groups.map(titles)).toEqual([['Pinned'], ['Undated', 'Picked'], ['Day']])
+    // Upcoming’s Today portion leaves it out.
+    expect(listGroups(input({ view: 'upcoming', tasks: [], upcomingToday: true, picked: { name: 'Picked today', tasks: [undated] } })).some((g) => g.key === 'picked')).toBe(false)
+  })
+
   it('Today with day parts (day-parts D3): Today, Morning, Afternoon, This Evening; the time places a task without a part', () => {
     const untimed = task({ title: 'Untimed', due: { date: TODAY } })
     const habit = task({ title: 'Habit', due: { date: TODAY }, habit: true, recurrence: 'every day', day_part: 'morning' })
@@ -149,7 +195,8 @@ describe('listGroups', () => {
     const off = listGroups(input({ view: 'today', tasks }))
     expect(off.map((g) => g.key)).toEqual(['today', 'evening'])
     expect(off.map(titles)).toEqual([['Untimed', 'Habit', 'Two', 'Twenty', 'Night'], ['Eve']])
-    expect(off.every((g) => g.dropPart === undefined)).toBe(true)
+    // Their headings take drops with day parts off too (#3487): a late task dropped there is planned for today.
+    expect(off.map((g) => g.dropPart)).toEqual(['none', 'evening'])
   })
 
   it('Today with a limit (today-closed-list D1): waiting tasks leave the day groups for a folded group after Blocked, in fill order', () => {
@@ -1020,6 +1067,77 @@ describe('built-in view options (builtin-view-options)', () => {
     expect(next[0]).toBe(first[0])
     expect(next[1]).not.toBe(first[1])
     expect(next[1].rows[0]).toBe(first[1].rows[0])
+  })
+})
+
+// Nest subtasks on Anytime, Someday and Assigned to me (OpenSpec change nest-subtasks-more-views).
+describe('Nest subtasks in Anytime, Someday and Assigned to me (nest-subtasks-more-views)', () => {
+  const home = project('home', 1)
+  const work = project('work', 2)
+  const projects = [home, work]
+  const projectMap = new Map(projects.map((p) => [p.id, p]))
+  const nested = (kind: 'anytime' | 'someday' | 'assigned'): ListDisplay => listDisplayOf(kind, { [`${kind}_subtasks`]: 'nested' })
+  const viewInput = (view: 'anytime' | 'someday' | 'assigned', tasks: Task[], over: Partial<GroupInput> = {}): GroupInput =>
+    input({ view, tasks, projects, projectMap, taskMap: new Map(tasks.map((x) => [x.id, x])), ...over })
+  const shape = (g: ListGroup) => g.rows.map((r) => [r.task.title, r.depth, r.breadcrumb])
+
+  it('nests a matching subtask under its parent in the same project group, top-level rows in the view order and subtasks in manual order', () => {
+    const parent = task({ title: 'Parent', project_id: 'home', position: 1 })
+    const second = task({ title: 'Second', project_id: 'home', parent_id: parent.id, position: 3 })
+    const first = task({ title: 'First', project_id: 'home', parent_id: parent.id, position: 2 })
+    const solo = task({ title: 'Solo', project_id: 'home', position: 4 })
+    const grandchild = task({ title: 'Grandchild', project_id: 'home', parent_id: first.id, position: 5 })
+    // The view's order puts the parent before its subtasks and Solo after them (Anytime and Someday sort by position).
+    const tasks = [parent, first, second, solo, grandchild]
+    for (const view of ['anytime', 'someday'] as const) {
+      const g = listGroups(viewInput(view, tasks, { display: nested(view) }))
+      expect(g.map((x) => x.key), view).toEqual(['home'])
+      expect(shape(g[0]), view).toEqual([
+        ['Parent', 0, null], ['First', 1, null], ['Grandchild', 2, null], ['Second', 1, null], ['Solo', 0, null],
+      ])
+      expect(g[0].rows[0]).toMatchObject({ parent: null, hasChildren: true, collapsed: false })
+      expect(g[0].rows[1]).toMatchObject({ parent: parent.id, hasChildren: true })
+      expect(g[0].rows[2]).toMatchObject({ parent: first.id, hasChildren: false })
+      // The project heading names the project, so every row still leaves it out.
+      expect(g[0].rows.every((r) => r.implied?.project === true)).toBe(true)
+      if (view === 'someday') expect(g[0].rows.every((r) => r.implied?.someday === true)).toBe(true)
+    }
+    // Assigned to me keeps its due-then-priority view order for top-level rows; a subtask stays with its parent.
+    const dueSolo = task({ title: 'Due solo', project_id: 'home', due: { date: '2026-10-15' }, priority: 1, position: 3 })
+    const dueParent = task({ title: 'Due parent', project_id: 'home', due: { date: '2026-10-15' }, priority: 4, position: 2 })
+    const dueChild = task({ title: 'Due child', project_id: 'home', due: { date: '2026-10-15' }, priority: 4, position: 1, parent_id: dueParent.id })
+    const assignedTasks = [dueSolo, dueChild, dueParent]
+    const assigned = listGroups(viewInput('assigned', assignedTasks, { display: nested('assigned') }))
+    expect(shape(assigned[0])).toEqual([['Due solo', 0, null], ['Due parent', 0, null], ['Due child', 1, null]])
+    // Off: every row is flat with its breadcrumb, as before.
+    const flat = listGroups(viewInput('anytime', tasks, { display: defaultListDisplay('anytime') }))
+    expect(flat[0].rows.map((r) => [r.task.title, r.depth])).toEqual([['Parent', 0], ['First', 0], ['Second', 0], ['Solo', 0], ['Grandchild', 0]])
+    expect(flat[0].rows[1].breadcrumb).toBe('Parent')
+  })
+
+  it('keeps a subtask top-level with the breadcrumb naming its parent when the parent is not listed in the group', () => {
+    const parent = task({ title: 'Plan trip', project_id: 'home' })
+    const child = task({ title: 'Book flights', project_id: 'home', parent_id: parent.id })
+    const otherProject = task({ title: 'Other project parent', project_id: 'work' })
+    const crossProject = task({ title: 'In another group', project_id: 'home', parent_id: otherProject.id })
+    const tasks = [child, crossProject]
+    const taskMap = new Map([parent, otherProject, child, crossProject].map((x) => [x.id, x]))
+    for (const view of ['anytime', 'someday', 'assigned'] as const) {
+      const g = listGroups(viewInput(view, tasks, { display: nested(view), taskMap }))
+      expect(shape(g[0]), view).toEqual([['Book flights', 0, 'Plan trip'], ['In another group', 0, 'Other project parent']])
+      expect(g.flatMap((x) => x.rows.map((r) => r.task.title))).not.toContain('Plan trip')
+      expect(g.flatMap((x) => x.rows.map((r) => r.task.title))).not.toContain('Other project parent')
+    }
+  })
+
+  it('folds a parent on this device and leaves its children out until opened', () => {
+    const parent = task({ title: 'Parent', project_id: 'home' })
+    const child = task({ title: 'Child', project_id: 'home', parent_id: parent.id })
+    const g = listGroups(viewInput('anytime', [parent, child], { display: nested('anytime'), collapsed: new Set([parent.id]) }))
+    expect(shape(g[0])).toEqual([['Parent', 0, null]])
+    expect(g[0].rows[0]).toMatchObject({ hasChildren: true, collapsed: true })
+    const closed = listGroups(viewInput('anytime', [parent, child], { display: nested('anytime') }))
+    expect(shape(closed[0])).toEqual([['Parent', 0, null], ['Child', 1, null]])
   })
 })
 

@@ -346,9 +346,9 @@ func TestViewDisplayOptions(t *testing.T) {
 			t.Errorf("create response carries %s: %v", f, out)
 		}
 	}
-	resp, out = e.do("PATCH", "/api/v1/views/"+id, map[string]any{"layout": "board", "show_completed": true, "hidden_props": []string{"estimate", "project", "+workspace"}})
+	resp, out = e.do("PATCH", "/api/v1/views/"+id, map[string]any{"layout": "board", "show_completed": true, "hidden_props": []string{"estimate", "project", "priority_details", "+workspace"}})
 	e.mustStatus(resp, 200, out)
-	if out["layout"] != "board" || out["show_completed"] != true || fmt.Sprint(out["hidden_props"]) != "[estimate project +workspace]" {
+	if out["layout"] != "board" || out["show_completed"] != true || fmt.Sprint(out["hidden_props"]) != "[estimate project priority_details +workspace]" {
 		t.Fatalf("patched view = %v", out)
 	}
 	// The Board layout's notes preview (board-polish D4): a boolean, absent until set.

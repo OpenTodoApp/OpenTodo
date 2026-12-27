@@ -13,6 +13,7 @@
 import { type ReactNode, type RefObject, useLayoutEffect, useRef, useState } from 'react'
 import { Icon, type IconName } from './Icon'
 import { Tooltip } from './Tooltip'
+import { CatalogueIcon } from './CatalogueIcon'
 import { t } from '../lib/i18n'
 import { hueFor } from './tokens/palette'
 
@@ -96,15 +97,18 @@ export function NeutralChip({ icon, children, label, dot, className, ...rest }: 
 export interface LabelChipProps {
   name: string
   color: string
+  /** A name from the icon catalogue, shown before the name (label-icons); unknown names show nothing. */
+  icon?: string | null
   /** With a handler, a remove control follows the name (the label picker's chips). */
   onRemove?: () => void
   className?: string
 }
 
 /** A label's name on a soft fill, with an optional remove button. */
-export function LabelChip({ name, color, onRemove, className }: LabelChipProps) {
+export function LabelChip({ name, color, icon, onRemove, className }: LabelChipProps) {
   return (
     <span className={`inline-flex max-w-full min-w-0 items-center gap-1 rounded-chip border border-transparent bg-hue-soft px-1.5 py-px text-meta text-hue${className ? ` ${className}` : ''}`} data-label-chip data-hue={hueFor(color)}>
+      {icon && <CatalogueIcon name={icon} size="xs" className="shrink-0" />}
       <span className="truncate">{name}</span>
       {onRemove && (
         // The touch rule's 44 px minimum would blow the chip up to a box: the button stays
@@ -118,7 +122,7 @@ export function LabelChip({ name, color, onRemove, className }: LabelChipProps) 
 
 export interface LabelChipsProps {
   /** The task's labels in its order (already resolved). */
-  labels: readonly { id: string; name: string; color: string }[]
+  labels: readonly { id: string; name: string; color: string; icon?: string | null }[]
   /** A label left out because its own view is open (the omission table). */
   omit?: string
   /** Chips shown before "+n" (rows-v2 D5: two). */
@@ -189,7 +193,7 @@ export function LabelChips({ labels, omit, max = 2, fit = false }: LabelChipsPro
       <span className="sr-only">{t('Labels: {names}', { names })}</span>
       {(fit ? shown : shown.slice(0, max)).map((l, i) => (
         <span key={l.id} aria-hidden="true" data-fit-chip={fit ? '' : undefined}
-          className={`inline-flex max-w-full min-w-0 ${fit && i >= count ? 'invisible absolute' : ''} ${fit ? 'shrink-0' : ''}`}><LabelChip name={l.name} color={l.color} className="max-w-32" /></span>
+          className={`inline-flex max-w-full min-w-0 ${fit && i >= count ? 'invisible absolute' : ''} ${fit ? 'shrink-0' : ''}`}><LabelChip name={l.name} color={l.color} icon={l.icon} className="max-w-32" /></span>
       ))}
       {more > 0 && <span aria-hidden="true" className="text-meta tabular-nums text-muted" data-label-more="">+{more}</span>}
     </span>

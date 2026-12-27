@@ -30,6 +30,12 @@ export interface SpokenTable {
   and: string[]
   /** Words before a duration that are absorbed with it ("for thirty minutes"). */
   durationBefore: string[]
+  /**
+   * Request phrases dropped from the start of a line dictated to an assistant
+   * (capture-everywhere D2): "remind me to call Marco" → "call Marco". Only for lines
+   * the shell marks as spoken, and only when words follow.
+   */
+  leading: string[]
 }
 
 /**

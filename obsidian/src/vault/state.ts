@@ -3,6 +3,7 @@
 // two; `owner` and `lease_until` say which installation syncs it
 // (obsidian-vault-sync D3, D4).
 import { localDateTime } from './zone'
+import { byteOrder } from './gojson'
 import { NewerStateError, NotVaultError, OwnedError, type FileAdapter, type Owner, type State } from './types'
 
 export const STATE_DIR = '.opentodo'
@@ -69,6 +70,10 @@ export function stateJSON(st: State): Record<string, unknown> {
   if (st.notes_seeded) out.notes_seeded = st.notes_seeded
   if (st.note_files && Object.keys(st.note_files).length > 0) out.note_files = st.note_files
   if (st.viewing && st.viewing.length > 0) out.viewing = st.viewing
+  if (st.whole) out.whole = true
+  if (st.folders && Object.keys(st.folders).length > 0) out.folders = st.folders
+  if (st.exclude && st.exclude.length > 0) out.exclude = st.exclude
+  if (st.gone && Object.keys(st.gone).length > 0) out.gone = Object.fromEntries(Object.keys(st.gone).sort(byteOrder).map((id) => [id, true]))
   return out
 }
 

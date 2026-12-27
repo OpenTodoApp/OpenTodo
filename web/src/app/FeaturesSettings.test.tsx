@@ -2,6 +2,7 @@
 // Settings → Features (OpenSpec changes settings-rethink, settings-features-section).
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { api } from '../lib/api'
 import { db, useDatabase } from '../lib/db'
 import { setHabitsOn } from '../lib/habitPrefs'
 import { USER_PREFS_ID } from '../lib/userPrefs'
@@ -124,6 +125,48 @@ describe('FeaturesSettings', () => {
     const ids = [...r.container.querySelectorAll('[data-setting-row]')].map((el) => el.id)
     expect(ids.filter((id) => (FEATURE_SWITCH_IDS as readonly string[]).includes(id))).toEqual([...FEATURE_SWITCH_IDS])
     expect(r.container.querySelector('#feature-notes')).toBeNull()
+    await r.unmount()
+  })
+
+  it('gives the server owner a Desk row, last in Work, that turns desks.enabled on (desk-switch-settings)', async () => {
+    await ws('owner', {})
+    const get = vi.spyOn(api.desksSwitch, 'get').mockResolvedValue({ enabled: false })
+    const put = vi.spyOn(api.desksSwitch, 'put').mockResolvedValue({ enabled: true })
+    const r = await render(<FeaturesSettings isOwner />)
+    await waitFor(() => !!r.container.querySelector('#feature-desk') && !switchOf(r.container, 'feature-desk').disabled)
+    expect(get).toHaveBeenCalled()
+    const work = [...r.container.querySelectorAll('[data-settings-card]')][1]
+    expect([...work.querySelectorAll('[data-setting-row]')].at(-1)?.id).toBe('feature-desk')
+    const row = r.container.querySelector('#feature-desk')!
+    expect(row.textContent).toContain('This server')
+    expect(row.querySelector('[data-learn-more]')?.getAttribute('data-help-screen')).toBe('features/desk')
+    expect(switchOf(r.container, 'feature-desk').getAttribute('aria-checked')).toBe('false')
+    await click(switchOf(r.container, 'feature-desk'))
+    expect(put).toHaveBeenCalledWith(true)
+    await waitFor(() => switchOf(r.container, 'feature-desk').getAttribute('aria-checked') === 'true')
+    await r.unmount()
+  })
+
+  it('puts the Desk switch back when the server refuses', async () => {
+    await ws('owner', {})
+    vi.spyOn(api.desksSwitch, 'get').mockResolvedValue({ enabled: false })
+    vi.spyOn(api.desksSwitch, 'put').mockRejectedValue(new Error('A server variable sets this'))
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const r = await render(<FeaturesSettings isOwner />)
+    await waitFor(() => !!r.container.querySelector('#feature-desk') && !switchOf(r.container, 'feature-desk').disabled)
+    await click(switchOf(r.container, 'feature-desk'))
+    await waitFor(() => !switchOf(r.container, 'feature-desk').disabled)
+    expect(switchOf(r.container, 'feature-desk').getAttribute('aria-checked')).toBe('false')
+    await r.unmount()
+  })
+
+  it('shows no Desk row to anyone but the server owner', async () => {
+    await ws('owner', {})
+    const get = vi.spyOn(api.desksSwitch, 'get').mockResolvedValue({ enabled: true })
+    const r = await render(<FeaturesSettings />)
+    await waitFor(() => !!r.container.querySelector('#feature-notes'))
+    expect(r.container.querySelector('#feature-desk')).toBeNull()
+    expect(get).not.toHaveBeenCalled()
     await r.unmount()
   })
 

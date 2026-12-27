@@ -47,6 +47,8 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.opentodo.R
+import app.opentodo.contract.ShellBarIcon
+import app.opentodo.contract.ShellBarItem
 import app.opentodo.contract.ShellTab
 import app.opentodo.kit.Kit
 import app.opentodo.kit.Tokens
@@ -65,6 +67,19 @@ class FrameUi {
     var current by mutableStateOf<ShellTab?>(null)
     /** The bar ends with Projects (calm-mobile D2): false only for a web app whose `chrome` does not say so. */
     var projects by mutableStateOf(true)
+    /** The person's places (tab-bar-places D6): null while the web app sends none, then [tabs] and Projects. */
+    var bar by mutableStateOf<List<ShellBarItem>?>(null)
+    /** The id of the place whose screen is open, from `navigated.barItem`. */
+    var barItem by mutableStateOf<String?>(null)
+
+    /** What the bar draws: the person's places, else the built-in tabs (see [order]). */
+    fun entries(): List<FrameEntry> = bar?.takeIf { it.isNotEmpty() }?.map { b ->
+        val tab = ShellTab.fromWire(b.id)?.takeIf { it != ShellTab.SEARCH }
+        FrameEntry(b.id, tab, iconOf(b.icon, tab), b.name, b.id == barItem)
+    } ?: order(tabs, projects).map { FrameEntry(it.wire, it, iconOf(it), null, it == current) }
+
+    /** The count a place shows: open tasks of the Inbox and Today, none on the place that is open. */
+    fun countOf(e: FrameEntry): Long = if (e.active) 0L else when (e.tab) { ShellTab.INBOX -> inbox; ShellTab.TODAY -> today; else -> 0L }
 
     companion object {
         val DEFAULT_TABS = listOf(ShellTab.INBOX, ShellTab.TODAY, ShellTab.UPCOMING)
@@ -94,6 +109,13 @@ class FrameUi {
     }
 }
 
+/**
+ * One tab of the bar (tab-bar-places): a built-in [tab], whose tap and hold are the `tab` intent and
+ * whose name is the app's own, or another place of the person's bar, whose tap is the `item` intent
+ * and whose [name] the web app sends.
+ */
+data class FrameEntry(val id: String, val tab: ShellTab?, val icon: Int, val name: String?, val active: Boolean)
+
 /** The bar's height (a 56 dp tab and its 4 dp padding each side) and the 8 dp it floats above the bottom: the page keeps this room. */
 const val TAB_BAR_ROOM_DP = 72
 
@@ -112,12 +134,13 @@ fun FrameTabBar(
     onHold: (ShellTab) -> Unit,
     onAdd: () -> Unit,
     modifier: Modifier = Modifier,
+    onItem: (String) -> Unit = {},
 ) {
     if (!ui.shown) return
     val kit = Kit.current
     val minimised = ui.minimised && !reduceMotion
     val barName = stringResource(R.string.frame_tabs)
-    val tabs = FrameUi.order(ui.tabs, ui.projects)
+    val entries = ui.entries()
     Row(modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 8.dp), verticalAlignment = Alignment.Bottom) {
         Row(
             Modifier.weight(1f)
@@ -130,11 +153,11 @@ fun FrameTabBar(
                 .testTag("frame-tab-bar"),
             horizontalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            for (tab in tabs) {
-                val active = tab == ui.current
+            for (e in entries) {
                 // The current tab's screen lists its tasks: no count there.
-                val count = if (active) 0L else when (tab) { ShellTab.INBOX -> ui.inbox; ShellTab.TODAY -> ui.today; else -> 0L }
-                Tab(tab, active, count, minimised, reduceMotion, { onTap(tab) }, if (tab == ShellTab.INBOX || tab == ShellTab.TODAY) ({ onHold(tab) }) else null, Modifier.weight(1f))
+                val tab = e.tab
+                val hold = if (tab == ShellTab.INBOX || tab == ShellTab.TODAY) ({ onHold(tab) }) else null
+                Tab(e, ui.countOf(e), minimised, reduceMotion, { if (tab != null) onTap(tab) else onItem(e.id) }, hold, Modifier.weight(1f))
             }
         }
         if (ui.add && !minimised) {
@@ -145,11 +168,12 @@ fun FrameTabBar(
 }
 
 @Composable
-private fun Tab(tab: ShellTab, active: Boolean, count: Long, minimised: Boolean, reduceMotion: Boolean, onTap: () -> Unit, onHold: (() -> Unit)?, modifier: Modifier) {
+private fun Tab(e: FrameEntry, count: Long, minimised: Boolean, reduceMotion: Boolean, onTap: () -> Unit, onHold: (() -> Unit)?, modifier: Modifier) {
+    val active = e.active
     val kit = Kit.current
     val haptic = LocalHapticFeedback.current
     val height by animateDpAsState(if (minimised) 40.dp else 56.dp, if (reduceMotion) snap() else tween(Tokens.Duration.UI), label = "tab")
-    val label = stringResource(labelOf(tab))
+    val label = labelOf(e)
     val name = if (count > 0) "$label, ${pluralStringResource(R.plurals.frame_tasks, count.toInt(), count.toInt())}" else label
     Box(
         modifier.height(height)
@@ -162,12 +186,12 @@ private fun Tab(tab: ShellTab, active: Boolean, count: Long, minimised: Boolean,
                 onClick = onTap,
                 onLongClick = onHold?.let { hold -> { haptic.performHapticFeedback(HapticFeedbackType.LongPress); hold() } },
             )
-            .testTag("frame-tab-${tab.wire}")
+            .testTag("frame-tab-${e.id}")
             .clearAndSetSemantics { contentDescription = name; role = Role.Tab; selected = active },
         contentAlignment = Alignment.Center,
     ) {
         Box {
-            Image(painterResource(iconOf(tab)), null, Modifier.size(22.dp), colorFilter = ColorFilter.tint(kit.color(if (active) "accent" else "muted")))
+            Image(painterResource(e.icon), null, Modifier.size(22.dp), colorFilter = ColorFilter.tint(kit.color(if (active) "accent" else "muted")))
             // Open tasks there: one accent dot on the icon, never a filled count; the name says the number.
             if (count > 0) Box(Modifier.align(Alignment.TopEnd).offset(x = 4.dp, y = (-2).dp).size(6.dp).clip(CircleShape).background(kit.color("accent")))
         }
@@ -206,4 +230,22 @@ internal fun iconOf(tab: ShellTab): Int = when (tab) {
     ShellTab.UPCOMING -> R.drawable.ic_frame_upcoming
     ShellTab.SEARCH -> R.drawable.ic_frame_search
     ShellTab.PROJECTS -> R.drawable.ic_frame_projects
+}
+
+/** A place's name: the app's own for a built-in tab, else the one the web app sent. */
+@Composable
+internal fun labelOf(e: FrameEntry): String = e.tab?.let { stringResource(labelOf(it)) } ?: e.name.orEmpty()
+
+/** A place's icon (tab-bar-places D5): the tab's for a built-in tab, else by the icon the web app named; a generic one when unknown. */
+internal fun iconOf(icon: ShellBarIcon?, tab: ShellTab?): Int = tab?.let { iconOf(it) } ?: when (icon) {
+    ShellBarIcon.INBOX -> R.drawable.ic_frame_inbox
+    ShellBarIcon.TODAY -> R.drawable.ic_frame_today
+    ShellBarIcon.UPCOMING -> R.drawable.ic_frame_upcoming
+    ShellBarIcon.PROJECTS -> R.drawable.ic_frame_projects
+    ShellBarIcon.ANYTIME -> R.drawable.ic_frame_anytime
+    ShellBarIcon.CALENDAR -> R.drawable.ic_frame_calendar
+    ShellBarIcon.NOTES -> R.drawable.ic_frame_notes
+    ShellBarIcon.HABITS -> R.drawable.ic_frame_habits
+    ShellBarIcon.PROJECT -> R.drawable.ic_frame_project
+    ShellBarIcon.VIEW, null -> R.drawable.ic_frame_view
 }

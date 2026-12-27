@@ -9,6 +9,7 @@ import { useDatabase } from '../../lib/db'
 import { setDateTime } from '../../lib/dates'
 import { publishEncryption } from '../../lib/e2ee'
 import { createLabel } from '../../lib/labels'
+import { setListDisplay } from '../../lib/listDisplay'
 import { createProject, createTask, resetDeviceId } from '../../lib/ops'
 import { createSection, saveViewMode, setSectionCollapsed } from '../../lib/sections'
 import { mockFetch, noPublicLinks, render, waitFor } from '../../ui/test-utils'
@@ -89,7 +90,7 @@ describe('the list view', () => {
     expect(row.actions.find((a) => a.id === 'move')!.task).toEqual({ action: 'sheet', ids: [row.id], sheet: 'move' })
     // Process, as the phone's bar offers it while the Inbox holds tasks (native-lists-polish D1).
     expect(view.primary).toEqual({ label: 'Process', icon: 'inbox', route: '/triage' })
-    expect(view.menu.map((a) => a.id)).toEqual(['select', 'display'])
+    expect(view.menu.map((a) => a.id)).toEqual(['select', 'display', 'more'])
   })
 
   it('folds a parent’s subtasks where the web list folds them (native-lists-polish D2)', async () => {
@@ -105,6 +106,21 @@ describe('the list view', () => {
     toggleCollapsed(parentId, false)
   })
 
+  it('folds Upcoming’s nested subtasks when Nest subtasks is on (nest-subtasks-more-views)', async () => {
+    await seed()
+    const parentId = await createTask({ title: 'Plan trip', due: { date: '2026-10-31' } }); step()
+    const childId = await createTask({ title: 'Book flights', due: { date: '2026-10-31' }, parent_id: parentId }); step()
+    await setListDisplay({ kind: 'upcoming' }, { subtasks: true })
+    const view = await same({ view: 'upcoming' }, 'Book flights')
+    const rows = view.sections.flatMap((s) => s.rows)
+    expect(rows.find((r) => r.id === parentId)?.fold).toEqual({ open: true, collapse: 'Collapse subtasks', expand: 'Expand subtasks' })
+    expect(rows.find((r) => r.id === childId)?.depth).toBe(1)
+    toggleCollapsed(parentId, true)
+    await waitFor(() => !titlesSent(live!.view!).includes('Book flights'), 'the subtask folded')
+    expect(live!.view!.sections.flatMap((s) => s.rows).find((r) => r.id === parentId)?.fold).toMatchObject({ open: false })
+    toggleCollapsed(parentId, false)
+  })
+
   it('gives Upcoming its week, a day only where it has tasks', async () => {
     await seed()
     const view = await same({ view: 'upcoming' }, 'Call Ada')
@@ -112,6 +128,62 @@ describe('the list view', () => {
     expect(view.strip![0]).toMatchObject({ id: '2026-10-31', count: 1 })
     expect(view.strip![1]).toMatchObject({ id: '2026-11-01', count: 0 })
     expect(view.strip![0].a11y).toContain('1 task')
+  })
+
+  it('lets a drag reorder the sections the web list reorders, in a shell that sends the route (native-list-reorder)', async () => {
+    const { work, home } = await seed()
+    const sections = async (route: ListRoute, expected: string) => (await same(route, expected)).sections.filter((s) => s.rows.length)
+    // An older shell sends no route with `reorder`: nothing moves.
+    expect((await sections({ view: 'inbox' }, 'Sort the mail')).every((s) => !s.reorderable)).toBe(true)
+    for (const r of mounted.splice(0)) await r.unmount()
+    window.opentodoShell = { bridge: 1, platform: 'ios', app: '1.26.0', capabilities: ['list-reorder'] }
+    try {
+      const inbox = await sections({ view: 'inbox' }, 'Sort the mail')
+      expect(inbox.every((s) => s.reorderable)).toBe(true)
+      const rows = inbox.flatMap((s) => s.rows)
+      const [sort, read] = [rows.find((x) => x.title === 'Sort the mail')!, rows.find((x) => x.title === 'Read the letter')!]
+      // Move up and Move down name the list (native-row-menu); Move up writes the order as a drag does.
+      expect(read.actions.find((a) => a.id === 'move-up')!.task).toEqual({ action: 'move-up', ids: [read.id], route: routePath({ view: 'inbox' }) })
+      expect(await live!.step(sort.id, 1)).toBeTruthy()
+      await waitFor(() => titlesSent(live!.view!).indexOf('Read the letter') < titlesSent(live!.view!).indexOf('Sort the mail'), 'the step')
+      expect(await live!.step(sort.id, -1)).toBeTruthy()
+      await waitFor(() => titlesSent(live!.view!).indexOf('Sort the mail') < titlesSent(live!.view!).indexOf('Read the letter'), 'the step back')
+      // Read the letter dropped above Sort the mail: the web list shows the same order.
+      expect(await live!.reorder(read.id, undefined, sort.id)).toBeTruthy()
+      await waitFor(() => titlesSent(live!.view!).indexOf('Read the letter') < titlesSent(live!.view!).indexOf('Sort the mail'), 'the new order')
+      await waitFor(() => groupsOnScreen().indexOf('Read the letter') < groupsOnScreen().indexOf('Sort the mail'), 'the web list too')
+      for (const r of mounted.splice(0)) await r.unmount()
+      // Upcoming: its days of the day order.
+      const days = await sections({ view: 'upcoming' }, 'Call Ada')
+      expect(days.find((s) => s.rows.some((x) => x.title === 'Call Ada'))?.reorderable).toBe(true)
+      for (const r of mounted.splice(0)) await r.unmount()
+      expect((await sections({ view: 'project', id: work }, 'Write report')).every((s) => s.reorderable)).toBe(true)
+      for (const r of mounted.splice(0)) await r.unmount()
+      expect((await sections({ view: 'label', id: home }, 'Write report')).every((s) => s.reorderable)).toBe(true)
+    } finally {
+      delete window.opentodoShell
+    }
+  })
+
+  it('lets a row be dragged into another section where the web list does, in a shell that moves rows across (native-list-move)', async () => {
+    const { work, home } = await seed()
+    const sections = async (route: ListRoute, expected: string) => (await same(route, expected)).sections.filter((s) => s.rows.length)
+    window.opentodoShell = { bridge: 1, platform: 'ios', app: '1.26.0', capabilities: ['list-reorder'] }
+    try {
+      // A shell that only reorders: no section takes another's rows.
+      expect((await sections({ view: 'project', id: work }, 'Write report')).some((s) => s.across)).toBe(false)
+      for (const r of mounted.splice(0)) await r.unmount()
+      window.opentodoShell = { bridge: 1, platform: 'ios', app: '1.26.0', capabilities: ['list-reorder', 'list-move'] }
+      expect((await sections({ view: 'project', id: work }, 'Write report')).every((s) => s.across)).toBe(true)
+      for (const r of mounted.splice(0)) await r.unmount()
+      const days = await sections({ view: 'upcoming' }, 'Call Ada')
+      expect(days.find((s) => s.rows.some((x) => x.title === 'Call Ada'))?.across).toBe(true)
+      for (const r of mounted.splice(0)) await r.unmount()
+      // A label's groups keep their rows.
+      expect((await sections({ view: 'label', id: home }, 'Write report')).some((s) => s.across)).toBe(false)
+    } finally {
+      delete window.opentodoShell
+    }
   })
 
   it('gives a project its colour and sections, and folds a section where the list does', async () => {
@@ -130,8 +202,13 @@ describe('the list view', () => {
     expect(view.mark).toBe(view.hue)
     expect(view.subtitle).toBe('0% done')
     expect(view.sections.find((s) => s.title === 'Later')!.add).toBe('Add a task to Later')
-    expect(view.menu.map((a) => a.id)).toEqual(['select', 'display', 'layout:board', 'layout:timeline', 'layout:calendar'])
+    expect(view.menu.map((a) => a.id)).toEqual(['select', 'display', 'layout:board', 'layout:timeline', 'layout:calendar', 'add-section', 'more'])
     expect(view.menu.find((a) => a.id === 'layout:board')!.task).toEqual({ action: 'layout', ids: [], layout: 'board', route: `/project/${work}` })
+    // The web project's menu, a new section and each section's menu over the list (native-list-menus D1, D2).
+    expect(view.menu.find((a) => a.id === 'add-section')!.task).toEqual({ action: 'add-section', ids: [], section: work })
+    expect(view.menu.at(-1)).toEqual({ id: 'more', label: 'More options', icon: 'ellipsis', task: { action: 'menu', ids: [] } })
+    const later = view.sections.find((s) => s.title === 'Later')!
+    expect(later.menu).toEqual({ id: 'section-menu', label: 'Section menu for Later', icon: 'ellipsis', task: { action: 'section-menu', ids: [], section: later.id.replace('section:', '') } })
   })
 
   it('sends no empty state for a project led by its sub-projects (#3180)', async () => {

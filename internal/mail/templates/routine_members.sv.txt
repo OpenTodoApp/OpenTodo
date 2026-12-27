@@ -1,0 +1,14 @@
+{{.Subject}}
+
+{{.Text}}
+
+--
+Det här meddelandet skickades av rutinen ”{{.Routine}}” i ett projekt som du är medlem i, i OpenTodo på {{.Origin}}.
+
+Se den här körningen:
+
+{{.Link}}
+
+Du får det här meddelandet eftersom rutinen har steget Skicka e-post till projektmedlemmar och du är medlem med den verifierade adressen {{.Email}}. Öppna den här länken för att inte få fler e-postmeddelanden från rutinen:
+
+{{.Stop}}

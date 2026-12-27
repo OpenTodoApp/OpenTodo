@@ -2,9 +2,9 @@
 // task-list-presentation "Group headers"): a title, a count, a collapse control
 // and trailing actions that appear on hover, focus or touch. Date groups, section
 // groups, project groups, "Later" and "Sub-projects" all render through it. In a
-// list it is a group bar (precision-rows D4): a 32 px strip on the raised surface with
-// the label at the metadata size and medium weight in the default text tone, in
-// sentence case whoever named the group, and the count in the faint tone. On a board
+// list it is a quiet group line (calm-precise-desktop D2): no fill, a hairline under it,
+// the label at the metadata size, semibold in the muted tone, in sentence case whoever
+// named the group, and the count a plain figure in the faint tone. On a board
 // column's sunken surface it stays a plain heading. No header is red: how late a task
 // is shows on its row. A coloured section's header is tinted with its hue (section-tint):
 // the bar's fill, or on a board a strip of the same fill, never its rows.
@@ -12,8 +12,8 @@
 // The header follows the rows' columns (OpenSpec change list-alignment, D1 and D2): the
 // bar has the rows' 8 px inset and lead, so a collapsible header's chevron stands in the
 // checkboxes' 20 px column and its label where the titles start; a bar without a
-// chevron keeps the chevron's place, so every bar's label starts at the titles. The count is a small pill on the selected
-// surface, apart from the label, so "Wednesday 9 Dec" and "3" never read as one.
+// chevron keeps the chevron's place, so every bar's label starts at the titles. The count stands apart from
+// the label in a lighter weight and tone, so "Wednesday 9 Dec" and "3" never read as one.
 import { createContext, use, type ReactNode } from 'react'
 import type { HueName } from '../tokens/palette'
 import { Icon } from '../Icon'
@@ -52,14 +52,14 @@ export interface ListGroupHeaderProps {
   /** Marks the header's element for tests and drop targets. */
   testId?: string
   className?: string
-  /** The filled group bar of a list; a board column passes false (its column is the surface). */
+  /** The group line of a list (a hairline under it); a board column passes false (its column is the surface). */
   bar?: boolean
   /** A palette hue tints the header (a coloured section): the bar's fill, or a strip of the same fill on a board column. */
   hue?: HueName
 }
 
 /** The label's classes (precision-rows D4): one style whether the view or the user named the group; `kind` stays a hook for tests and drop targets. */
-const GROUP_LABEL = 'min-w-0 truncate text-meta font-medium text-default'
+const GROUP_LABEL = 'min-w-0 truncate text-meta font-semibold text-muted'
 
 
 /**
@@ -80,13 +80,13 @@ export function ListGroupHeader({ title, icon, count, countLabel, kind = 'genera
     <>
       {icon && <CatalogueIcon name={icon} size="xs" className="text-default" />}
       <span className={`${GROUP_LABEL} ${detail ? 'shrink-0' : ''}`} data-group-label={kind}>{title}</span>
-      {/* The count (list-alignment D2): a pill of the selected surface, a step from every surface a header sits on, its figure muted. */}
-      {count !== undefined && <span className="ms-0.5 inline-flex h-4.5 min-w-4.5 shrink-0 items-center justify-center rounded-full bg-selected px-1.5 text-hint tabular-nums text-muted" data-group-count><ReadAs label={countLabel ? countLabel(count) : t('{n, plural, one {# open task} other {# open tasks}}', { n: count })}>{count}</ReadAs></span>}
+      {/* The count: a plain faint figure in a list (calm-precise-desktop D2); a quiet pill on a board column and the phone's group name (list-alignment D2). */}
+      {count !== undefined && <span className={`ms-0.5 shrink-0 tabular-nums ${bar ? 'text-meta text-faint' : 'inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-selected px-1.5 text-hint text-muted'}`} data-group-count><ReadAs label={countLabel ? countLabel(count) : t('{n, plural, one {# open task} other {# open tasks}}', { n: count })}>{count}</ReadAs></span>}
       {detail && <span className="min-w-0 truncate text-meta text-muted" data-group-detail><span aria-hidden="true" className="text-faint">— </span>{detail}</span>}
     </>
   )
   return (
-    <div className={`group flex items-center gap-1.5 ${bar ? 'mt-2 mb-0.5 min-h-8 rounded-chip row-inset' : `min-h-9 ${hue ? 'rounded-chip row-inset' : 'px-1'}`} ${hue ? 'ui-group-tint' : bar ? 'bg-raised' : ''} ${actionsAlwaysVisible ? 'flex-wrap' : ''} ${className}`} data-group-header data-group-bar={bar || undefined} data-hue={hue} data-testid={testId} data-collapsed={collapsed || undefined}>
+    <div className={`group flex items-center gap-1.5 ${bar ? (hue ? 'mt-1 min-h-9 row-inset rounded-chip' : 'mx-2 mt-1 min-h-9 border-b border-soft ps-(--row-lead)') : `min-h-9 ${hue ? 'rounded-chip row-inset' : 'px-1'}`} ${hue ? 'ui-group-tint' : ''} ${actionsAlwaysVisible ? 'flex-wrap' : ''} ${className}`} data-group-header data-group-bar={bar || undefined} data-hue={hue} data-testid={testId} data-collapsed={collapsed || undefined}>
       <H className="flex min-w-0 flex-1 items-center">
         {collapsible ? (
           // Named by its visible title and count (WCAG 2.5.3 Label in Name); aria-expanded says whether it is open.

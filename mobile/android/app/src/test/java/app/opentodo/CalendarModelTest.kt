@@ -65,4 +65,37 @@ class CalendarModelTest {
         assertEquals(listOf("M", "T", "W", "T", "F", "S", "S"), CalendarWidget.weekdayLetters(1, Locale.US))
         assertEquals("S", CalendarWidget.weekdayLetters(0, Locale.US)[0])
     }
+
+    /** calendar-widget-titles D1, D3: titles per day, completed ones only when shown, and "+N". */
+    @Test fun titlesOfADayAndHowManyMore() {
+        val json = """{"updatedAt":1,"locked":false,"count":0,"overdue":0,"tasks":[],"calendar":{"weekStart":1,"dayView":true,
+            "days":{"2026-12-24":4},
+            "items":{"2026-12-24":[{"id":"a","title":"Cenone","color":"#2A6CB0"},{"id":"b","title":"Regali"},{"id":"c","title":"Vino","done":true}],
+                     "bad":[{"id":"x","title":"y"}],"2026-12-25":[{"id":"","title":"no id"},{"id":"d","title":"Pranzo","color":"red"}]},
+            "done":{"2026-12-24":2}}}"""
+        val m = CalendarModel.parse(json)!!
+        val eve = LocalDate.of(2026, 12, 24)
+        assertEquals(listOf("Cenone", "Regali"), m.cell(eve, 2, false).first.map { it.title })
+        assertEquals(2, m.cell(eve, 2, false).second)
+        assertEquals(0x2A6CB0, m.items.getValue("2026-12-24")[0].color)
+        // With the completed ones: the open tasks and the done ones count, the done one is listed after.
+        val (shown, more) = m.cell(eve, 3, true)
+        assertEquals(listOf("a", "b", "c"), shown.map { it.id })
+        assertTrue(shown[2].done)
+        assertEquals(3, more)
+        // A bad date, an empty id and an unreadable colour are dropped, nothing else.
+        assertEquals(setOf("2026-12-24", "2026-12-25"), m.items.keys)
+        assertNull(m.items.getValue("2026-12-25").single().color)
+        // Locked: no titles.
+        assertTrue(CalendarModel.parse(json.replace("\"locked\":false", "\"locked\":true"))!!.items.isEmpty())
+    }
+
+    /** calendar-widget-titles D3: none on the smallest widget (dots), more as it grows, three at most. */
+    @Test fun titlesPerCellFollowTheHeight() {
+        assertEquals(0, CalendarModel.titlesPerCell(260))
+        assertEquals(1, CalendarModel.titlesPerCell(300))
+        assertEquals(2, CalendarModel.titlesPerCell(380))
+        assertEquals(3, CalendarModel.titlesPerCell(520))
+        assertEquals(3, CalendarModel.titlesPerCell(900))
+    }
 }

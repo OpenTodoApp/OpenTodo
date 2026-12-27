@@ -165,7 +165,7 @@ export interface AssistantPrefill {
   note?: string
   /** Photos that go with the message (scan-to-note D2); in memory only. */
   photos?: PreparedPhoto[]
-  /** Start the microphone when voice capture is on (the palette's "Ramble into tasks", voice-ramble D1). */
+  /** Start the microphone when voice capture is on (the palette's "Talk it into tasks", voice-ramble D1). */
   listen?: boolean
   /**
    * Always show the change set for review, even when this device applies small changes without review: for a turn the

@@ -61,8 +61,10 @@ type CheckIn struct {
 }
 
 var (
-	tickTickGoalRe   = regexp.MustCompile(`^(\d+(?:\.\d+)?)\s*(.*?)\s*/\s*(day|daily)$`)
-	tickTickPerRe    = regexp.MustCompile(`(\d+)\s*(?:days?|times?)\s*(?:per|a|/|each|every)\s*(week|month)`)
+	tickTickGoalRe = regexp.MustCompile(`^(\d+(?:\.\d+)?)\s*(.*?)\s*/\s*(day|daily)$`)
+	tickTickPerRe  = regexp.MustCompile(`(\d+)\s*(?:days?|times?)\s*(?:per|a|/|each|every)\s*(week|month)`)
+	// TickTick's own spelling of a target: "every week 3 days" (#3574).
+	tickTickEveryRe  = regexp.MustCompile(`^every\s+(week|month)\s+(\d+)\s*(?:days?|times?)$`)
 	tickTickTimeRe   = regexp.MustCompile(`^(\d{1,2}):(\d{2})(?::\d{2})?$`)
 	tickTickHeaderRe = regexp.MustCompile(`(?i)^date$`)
 )
@@ -138,7 +140,12 @@ func tickTickHabitSheet(sh xlsxSheet, loc *time.Location) (row Row, reminder, ok
 	if len(sh.Rows) > 0 {
 		line = sh.Rows[0].N
 	}
-	row = Row{Line: line, Kind: KindTask, Title: name, SourceID: "ticktick-habit:" + name, Description: info["quote"]}
+	// TickTick writes "null" for a habit without a quote (#3574).
+	quote := info["quote"]
+	if strings.EqualFold(quote, "null") {
+		quote = ""
+	}
+	row = Row{Line: line, Kind: KindTask, Title: name, SourceID: "ticktick-habit:" + name, Description: quote}
 	if name == "" {
 		row.fail("habit name is required")
 		return row, false, true
@@ -236,7 +243,11 @@ func tickTickFrequency(row *Row, freq string) string {
 			return c
 		}
 	}
-	if m := tickTickPerRe.FindStringSubmatch(f); m != nil {
+	m := tickTickPerRe.FindStringSubmatch(f)
+	if e := tickTickEveryRe.FindStringSubmatch(f); e != nil {
+		m = []string{e[0], e[2], e[1]}
+	}
+	if m != nil {
 		n, _ := strconv.Atoi(m[1])
 		limit := 7
 		if m[2] == "month" {

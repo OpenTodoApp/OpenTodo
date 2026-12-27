@@ -17,7 +17,7 @@ A task MAY reference a parent task through the existing `parent_id` field, to an
 - **THEN** the subtask is shown at the top level of its project until the parent arrives, then nests beneath it, with no operation written
 
 ### Requirement: Create subtasks
-The user SHALL be able to add a subtask from an "Add subtask" input in the parent's detail panel, by pressing `a` with a task selected in a list, by choosing Add subtask in the task's row menu in a project or the Inbox, from the "Add a subtask" line at the end of the parent's visible subtasks in a list that shows them ("Add-subtask line in lists"), and from a check-list line in the parent's notes with Make subtask (`rich-text-editing`). `a` SHALL open the add-subtask line under the selected writable row in the list layout of the Inbox, Today, Upcoming, Anytime, Someday, Completed, Assigned to me, projects, labels and places, whether selection came from a qualifying click, `j`/`k` or the arrow keys. This applies with either task-opening preference (`task-list-presentation` "A click selects the row, a second click edits its title"). `a` typed while a title or another field is being edited SHALL stay text in that field. A new subtask SHALL inherit the parent's project, default to priority 4 and no due date, and SHALL appear beneath its parent immediately, including offline. It synchronizes when the device reconnects and converges through the existing creation operation. One made from a checked line SHALL be created completed.
+The user SHALL be able to add a subtask from an "Add subtask" input in the parent's detail panel, by pressing `a` with a task selected in a list, by choosing Add subtask in the task's row menu in a project or the Inbox, from the "Add a subtask" line at the end of the parent's visible subtasks in a list that shows them ("Add-subtask line in lists"), and from a check-list line in the parent's notes with Make subtask (`rich-text-editing`). `a` SHALL open the add-subtask line under the selected writable row in the list layout of the Inbox, Today, Upcoming, Anytime, Someday, Completed, Assigned to me, projects, labels and places, whether selection came from a qualifying click, `j`/`k` or the arrow keys. This applies with either task-opening preference (`task-list-presentation` "A click selects the row, a second click edits its title"). `a` typed while a title or another field is being edited SHALL stay text in that field. A new subtask SHALL inherit the parent's project. A line typed in one of these fields SHALL be read with quick-add syntax while parsing is on for the device (`natural-language-capture`): its dates and times, priority, labels the account already has, repeat, estimate, energy and part of the day SHALL be set and their words left out of the title, while a `#name` SHALL not be read and SHALL stay in the title, so the subtask never leaves its parent's project (GitHub issue #3326). Without such words, or with parsing off, it SHALL default to priority 4 and no due date, and SHALL appear beneath its parent immediately, including offline. It synchronizes when the device reconnects and converges through the existing creation operation. One made from a checked line SHALL be created completed.
 
 #### Scenario: Add from the detail panel
 - **WHEN** the user types "Book hotel" in the "Add subtask" input of "Plan trip" and presses Enter
@@ -46,6 +46,10 @@ The user SHALL be able to add a subtask from an "Add subtask" input in the paren
 #### Scenario: From a checked line
 - **WHEN** the user chooses Make subtask on the checked line "Pack charger" in the notes of "Plan trip"
 - **THEN** "Pack charger" appears under "Plan trip" as a completed subtask and the parent's progress counts it
+
+#### Scenario: A typed line is read like quick add
+- **WHEN** the user types "Book hotel tomorrow p1 #Work" in the "Add subtask" input of "Plan trip" and presses Enter
+- **THEN** the subtask "Book hotel #Work" is due tomorrow with priority 1, in the project of "Plan trip"
 
 ### Requirement: Nested display in lists
 Project and Inbox views SHALL render subtasks indented beneath their parent, ordered by position within each level, with a per-device collapse toggle in the row's leading slot on parents (Left collapses, Right expands on the selected row). Every list SHALL reserve the same leading slot, so checkboxes align across tree and flat views.
@@ -185,7 +189,7 @@ Pasting text with at least two non-empty lines into an empty "Add subtask" field
 - **THEN** the three subtasks are shown under the parent at once, survive a reload and upload together when the network returns
 
 ### Requirement: Subtasks in a project's Later group
-In a project's list, a subtask SHALL be listed where its top-level task is: when the top-level task is deferred or parked, the whole subtree SHALL be listed in the project's Later, nested under it as in the rest of the list, each subtask keeping its own dates and chips; when the top-level task is active, a deferred or parked subtask SHALL stay nested under its parent with its "Starts" or "Someday" chip. In a list grouped by section the subtree SHALL be in the Later of the top-level task's section (OpenSpec `start-dates` "Deferred tasks"), whatever the subtasks' own sections. Parents in Later SHALL fold like any other parent. Today, Upcoming, Anytime, Someday and the sidebar counts SHALL keep deciding per task. The placement SHALL be computed on the device from local data without any write, so it is the same offline and follows synced changes on every device.
+In a project's list, a subtask SHALL be listed where its top-level task is: when the top-level task is deferred or parked, the whole subtree SHALL be listed in the project's Later, nested under it as in the rest of the list, each subtask keeping its own dates and chips; when the top-level task is active, a deferred or parked subtask SHALL stay nested under its parent with its "Starts" or "Someday" chip. In a list grouped by section the subtree SHALL be in the Later of the top-level task's section (OpenSpec `start-dates` "Deferred tasks"), whatever the subtasks' own sections. Parents in Later SHALL fold like any other parent. Today, Upcoming, Someday and the sidebar counts SHALL keep deciding per task; Anytime follows "Subtasks follow their parent in Anytime". The placement SHALL be computed on the device from local data without any write, so it is the same offline and follows synced changes on every device.
 
 #### Scenario: Parent deferred to Later
 - **WHEN** "Paint the fence" with subtasks "Buy paint" and "Book the sprayer" (due tomorrow) is given a start date next week in the project "Home"
@@ -305,3 +309,30 @@ In the Subtasks list of a task, in the task panel, on the task page, on the phon
 #### Scenario: Completed subtask
 - **WHEN** the user completes "Paint"
 - **THEN** its line shows neither the date nor the label
+
+### Requirement: Subtasks follow their parent in Anytime
+An open subtask SHALL be left out of Anytime while its parent, or any open task above it, is not available now: parked in Someday, with a start date after the user's logical today, planned for a time sector whose period begins after today, or blocked by an open task. A parent planned for the current week, month or quarter, or for a carried sector, has begun and SHALL NOT hold its subtasks back; nor SHALL a parent's do-on date or deadline, nor a completed task above. The subtask's own fields SHALL NOT be changed: it SHALL return to Anytime by itself, with its own start, sector, dates and blockers, once the task above becomes available or loses the subtask. The parent itself SHALL be decided by its own fields as before, so an undated blocked parent stays in Anytime, dimmed. There SHALL be no setting for this. The rule SHALL be derived on the device from synced rows without any write, so it works offline and every device agrees once it has synced, and the agent tools and `ot` SHALL list Anytime by the same rule, checked by one shared set of test vectors.
+
+#### Scenario: Parent parked in Someday
+- **WHEN** "Learn the cello" with the undated subtask "Buy strings" is moved to Someday
+- **THEN** Anytime lists neither, and "Buy strings" still has no start of its own
+
+#### Scenario: Parent planned for next month
+- **WHEN** "Paint the fence", with the undated subtask "Buy paint", is planned for Next month on 25 December
+- **THEN** Anytime does not list "Buy paint", and on 1 January it lists it again without any write
+
+#### Scenario: Parent planned for this week
+- **WHEN** "Paint the fence" is planned for This week
+- **THEN** Anytime lists its undated subtask "Buy paint"
+
+#### Scenario: Blocked parent
+- **WHEN** the undated task "Launch" is blocked by the open task "Approve budget" and has the undated subtask "Write the post"
+- **THEN** Anytime lists "Launch" dimmed and not "Write the post", and lists "Write the post" once "Approve budget" is completed
+
+#### Scenario: Grandparent deferred
+- **WHEN** a task's parent is undated and the parent's own parent starts next week
+- **THEN** Anytime lists neither the task nor its parent until that start comes
+
+#### Scenario: Changed on another device
+- **WHEN** another device parks a parent in Someday and this device syncs while Anytime is open
+- **THEN** the parent's subtasks leave Anytime without a reload, and nothing is written by this device

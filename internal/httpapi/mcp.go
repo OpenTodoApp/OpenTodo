@@ -35,7 +35,7 @@ func (s *Server) registerMCPRoutes(mux *routes) {
 	}
 	s.agentTools = agenttools.New(s.sync, agenttools.Options{
 		Audit: s.audit, Log: s.log, Exclusions: s.agentExclusions, Limits: agentLimits,
-		LocalToday: func() string { return localToday(s.now()) },
+		LocalToday: func() string { return localToday(s.now()) }, UserToday: s.seriesToday,
 		// Reminders an assistant adds are read in the zone REST uses (agent-tools-complete D2).
 		UserZone: s.tzLocation,
 		Now:      s.now,

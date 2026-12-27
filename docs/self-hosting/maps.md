@@ -15,7 +15,7 @@ Task locations can show a map and search addresses ([Locations](../locations-and
 Browsers never contact the provider. They ask your server, which fetches from the provider with the user agent `OpenTodo/<version> (+https://open-todo.app)` and without cookies, tokens or the viewer's address. The provider sees:
 
 - the tiles, fonts and icons of the areas being viewed;
-- the text typed into the address search, and the point picked for a reverse search.
+- the text typed into the address search, with a point about a kilometre wide that its results should be near (the device's position when the user has already allowed it, otherwise their first saved location), and the point picked for a reverse search.
 
 It never sees accounts, task content or stored locations. Searches are limited to 30 a minute per user and are not stored.
 
@@ -32,6 +32,10 @@ As the owner, open **Settings → Server → Defaults**: switch maps off, or set
 | `OPENTODO_MAPS` | `on` or `off` |
 | `OPENTODO_MAPS_TILES_URL` | a map style URL (default `https://tiles.openfreemap.org/styles/liberty`) |
 | `OPENTODO_MAPS_GEOCODER_URL` | a Photon server (default `https://photon.komoot.io`) |
+
+### Address search with an API key
+
+Photon is free and needs no key, but it finds house numbers less reliably than a commercial service. For better results, choose **Geoapify (your API key)** under **Address search** and paste a key from [geoapify.com](https://myprojects.geoapify.com/): its free plan covers 3,000 searches a day. The server tries the key once before keeping it, stores it under `<data>/secrets/maps.json` (never in backups, never shown again) and sends Geoapify the same things it sends Photon. The results then credit Geoapify, as its free plan asks. **Remove the key** goes back to Photon.
 
 An invalid value stops the server at startup with a message naming the variable. With maps off, the app makes no request to any map route. A [demo instance](demo.md) has maps off unless `OPENTODO_MAPS=on`.
 

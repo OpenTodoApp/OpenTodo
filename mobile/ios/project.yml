@@ -139,6 +139,7 @@ targets:
       - path: Shared/Contract
       - path: OpenTodo/WidgetPublication.swift
       - path: Shared/Watch/DayDial.swift
+      - path: Shared/QuickAddIntent.swift
       - path: OpenTodo/FocusActivity.swift
       - path: OpenTodo/Store.swift
       - path: OpenTodo/JSON.swift
@@ -210,6 +211,10 @@ targets:
         CFBundleDisplayName: OpenTodo
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        # The Add complication opens the app on a new task (watch-countdown-add D2).
+        CFBundleURLTypes:
+          - CFBundleURLName: app.opentodo.watch
+            CFBundleURLSchemes: [opentodo]
         WKApplication: true
         WKCompanionAppBundleIdentifier: app.open-todo.ios
     entitlements:

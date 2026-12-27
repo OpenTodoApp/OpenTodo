@@ -287,7 +287,7 @@ describe('token lint', () => {
   })
 
   it('everything clickable shows the hand: one base rule, and no arrow without a reason (row-and-cursor)', () => {
-    const base = /@layer base\s*\{\s*:where\(([^)]*(?:\([^)]*\)[^)]*)*)\)\s*\{\s*cursor:\s*pointer;/.exec(css)
+    const base = /@layer base\s*\{\s*:where\(([^()]*(?:\([^)]*\)[^()]*)*)\)\s*\{\s*cursor:\s*pointer;/.exec(css)
     expect(base, 'the base cursor rule in index.css').not.toBeNull()
     for (const sel of ['button:not(:disabled)', '[role="button"]', '[role="menuitem"]', '[role="tab"]', '[role="option"]', 'summary', 'label[for]', 'a[href]', 'li[data-task-id]']) {
       expect(base![1]).toContain(sel)

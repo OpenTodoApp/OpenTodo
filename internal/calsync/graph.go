@@ -167,6 +167,13 @@ func query(v url.Values) string {
 // expandProperty asks Graph for OpenTodo's mark on each event.
 var expandProperty = "singleValueExtendedProperties($filter=id eq '" + TaskProperty + "')"
 
+// viewSelect is what a calendarView listing reads of each event: graphEvent
+// without the body (occurrences of a series each carry the series' HTML body,
+// and with it a page of 250 went past MaxBody) and without
+// lastModifiedDateTime, which calendarView does not allow in $select and only
+// the delta listing's changes read.
+const viewSelect = "id,subject,start,end,isAllDay,isCancelled,showAs,location,type,isOrganizer,attendees"
+
 // MicrosoftAccount is what discovery found for a Microsoft account.
 type MicrosoftAccount struct {
 	Address string

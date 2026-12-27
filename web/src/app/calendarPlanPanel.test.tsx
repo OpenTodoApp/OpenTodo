@@ -6,6 +6,7 @@
 import 'fake-indexeddb/auto'
 import { act, useEffect } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { setTaskOpen } from '../lib/userPrefs'
 import { db } from '../lib/db'
 import { getTask } from '../lib/localData'
 import { createTask, resetDeviceId } from '../lib/ops'
@@ -53,6 +54,13 @@ const header = () => document.querySelector('[data-page-header]')!
 const button = (label: string) => header().querySelector<HTMLElement>(`button[aria-label="${label}"]`)!
 const rangeButton = (label: string) => [...header().querySelectorAll<HTMLElement>('[aria-label="Calendar range"] button')].find((b) => b.textContent === label)!
 
+/** Quarter and Plan are items of the page's menu from 768 px (calm-calendar). */
+async function rangeMenuItem(mode: 'quarter' | 'plan') {
+  await click(button('More actions'))
+  await waitFor(() => !!document.querySelector(`[role="menu"] [data-calendar-range-item="${mode}"]`), 'the range item')
+  await click(document.querySelector<HTMLElement>(`[role="menu"] [data-calendar-range-item="${mode}"]`)!)
+}
+
 async function openPlanList() {
   await waitFor(() => !!document.querySelector('[data-page-header] button[aria-label="More actions"]'), 'the page header')
   await click(button('More actions'))
@@ -74,7 +82,7 @@ describe('the planning list across the Calendar', () => {
       () => click(button('Next week')),
       () => click(rangeButton('Month')),
       () => click(button('Next month')),
-      () => click(rangeButton('Plan')),
+      () => rangeMenuItem('plan'),
       () => click(rangeButton('Day')),
     ]) {
       await step()
@@ -211,6 +219,23 @@ describe('the planning list is remembered', () => {
     await waitFor(() => panelOccupant() === null)
     await leaveAndReturn()
     expect(planList()).toBeNull()
+    await r.unmount()
+  })
+
+  // plan-list-resizable (GitHub issue #3234): docked, the list has its own handle and width.
+  it('the planning list has its own resize handle', async () => {
+    const r = await render(<><Calendar /><PanelHost /></>)
+    await openPlanList()
+    const handle = planList()!.querySelector<HTMLElement>('[data-panel-resize]')!
+    expect(handle.getAttribute('aria-label')).toBe('Resize the planning list')
+    expect(document.documentElement.hasAttribute('data-plan-docked')).toBe(true)
+    await key(handle, 'ArrowLeft')
+    expect(Number(localStorage.getItem('opentodo.planPanel.width'))).toBeGreaterThan(0)
+    expect(localStorage.getItem('opentodo.taskPanel.width')).toBeNull()
+
+    await key(document.body, 'Escape')
+    await waitFor(() => panelOccupant() === null)
+    expect(document.documentElement.hasAttribute('data-plan-docked')).toBe(false)
     await r.unmount()
   })
 
@@ -351,3 +376,6 @@ describe('tap to place from the planning list', () => {
     await r.unmount()
   })
 })
+
+// These tests open tasks as pages: the side panel became the default with calm-precise-desktop (D6).
+beforeEach(async () => { await setTaskOpen('page') })

@@ -6,11 +6,12 @@ import { useEffect, useState } from 'react'
 import type { ShellIntentResult, ShellQuickAdd, ShellQuickAddLine, ShellQuickAddPreview } from '../../generated/bridge'
 import { logicalToday } from '../../lib/dates'
 import { useEncryption } from '../../lib/e2ee'
-import { t } from '../../lib/i18n'
+import { preferredLanguages, t } from '../../lib/i18n'
 import { useLabels, useProjects } from '../../lib/localData'
-import { loadQuickAddSettings, onQuickAddSettingsChange, toTaskInput } from '../../lib/nlp'
+import { loadQuickAddSettings, onQuickAddSettingsChange, resolveLanguages, toTaskInput } from '../../lib/nlp'
 import { useCurrentUserId } from '../../lib/sharing'
 import { setQuickAddPrefill } from '../../lib/shellActions'
+import { normalizeSpokenLine } from '../../lib/voice/spoken'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
 import { createLabelByName, pastedInputs, useAssignable, useParseContext } from '../QuickAdd'
 import { addLine, addLines, requestQuickAddSheet } from '../QuickAddSheet'
@@ -54,8 +55,12 @@ export default function QuickAddHost({ feed }: { feed: QuickAddFeed }): null {
     const phrases = new Map<string, string>()
     feed.engine = {
       preview: (line) => quickAddPreview({ line, context: contextOf(line), projects, labels, today: logicalToday(), dateTime: resolved, locked, phrases, reminder: (channelState().schema ?? 0) >= REMINDER_TOOL_SINCE }),
-      add: async ({ line, lines, open }) => {
+      add: async ({ line: sent, lines, open }) => {
         if (locked) return { error: 'locked' }
+        // Dictated to Siri or the watch (capture-everywhere D2): read as web dictation reads speech.
+        const line = sent.spoken
+          ? { ...sent, text: normalizeSpokenLine(sent.text, resolveLanguages(settings, preferredLanguages()), { projects, labels }), caret: undefined, dismissed: undefined }
+          : sent
         const route = parseRoute(line.route)
         // A section's "+" (`section:<id>`, "No section" without one) opens as a section's add does on the web.
         const section = line.section !== undefined && route.view === 'project'
@@ -81,7 +86,7 @@ export default function QuickAddHost({ feed }: { feed: QuickAddFeed }): null {
     }
     const waiting = feed.waiting.splice(0)
     for (const answer of waiting) answer()
-  }, [feed, context, projects, labels, resolved, locked, userId])
+  }, [feed, context, settings, projects, labels, resolved, locked, userId])
   useEffect(() => () => { feed.engine = null }, [feed])
   return null
 }

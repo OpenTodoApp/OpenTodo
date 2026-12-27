@@ -198,7 +198,7 @@ func (e *engine) plan(dry bool) error {
 		if d, ok := e.parsed[src]; ok {
 			tmpl = d
 		} else if b, ok := e.disk[src]; ok {
-			tmpl = ParseDoc(string(b), e.sectionNames(v, pid))
+			tmpl = parseDoc(string(b), e.sectionNames(v, pid), e.st.Format)
 		}
 		doc := v.render(renderInput{project: pid, tmpl: tmpl, printed: printed, extra: e.st.Extra, labels: labels, skip: e.noteTaskIDs()})
 		out := []byte(doc.Print())
@@ -344,11 +344,20 @@ func (e *engine) giveFreshIDs(p, full string) error {
 		return nil // removed meanwhile: nothing to give
 	}
 	lines := strings.Split(string(cur), "\n")
+	var keep []bool
+	if e.st.Whole {
+		// Only the lines the whole vault reads: not code, quotes or lines
+		// without the global filter, as when the ids were given.
+		keep = e.whole.taskLines(lines)
+	}
 	seen := map[string]int{}
 	given := false
 	for i, l := range lines {
-		indent, done, content, ok := isTaskLine(strings.TrimSuffix(l, "\r"))
-		if !ok || ParseLine(indent, done, content).ID != "" {
+		if keep != nil && i < len(keep) && !keep[i] {
+			continue
+		}
+		h, content, ok := e.st.Format.taskHead(strings.TrimSuffix(l, "\r"))
+		if !ok || e.st.Format.parseLine(h, content).ID != "" {
 			continue
 		}
 		raw := strings.TrimSpace(l)
@@ -361,7 +370,7 @@ func (e *engine) giveFreshIDs(p, full string) error {
 		if strings.HasSuffix(l, "\r") {
 			cr = "\r"
 		}
-		lines[i] = strings.TrimRight(strings.TrimSuffix(l, "\r"), " \t") + " " + markID + " " + id + cr
+		lines[i] = strings.TrimRight(strings.TrimSuffix(l, "\r"), " \t") + " " + e.st.Format.idSuffix(id) + cr
 		given = true
 	}
 	if !given || !unchanged(full, cur, true) {
@@ -495,7 +504,15 @@ func writeAtomic(p string, b []byte) error {
 		return err
 	}
 	tmp := p + ".opentodo-tmp"
-	if err := os.WriteFile(tmp, b, 0o600); err != nil {
+	mode := os.FileMode(0o600)
+	if fi, err := os.Stat(p); err == nil && fi.Mode().IsRegular() {
+		// A file written again keeps its permissions.
+		mode = fi.Mode().Perm()
+	}
+	if err := os.WriteFile(tmp, b, mode); err != nil {
+		return err
+	}
+	if err := os.Chmod(tmp, mode); err != nil {
 		return err
 	}
 	return os.Rename(tmp, p)

@@ -19,6 +19,10 @@ func presentRotation(e opsync.Entity) {
 	if v, has := e["rotation"]; !has || opsync.IsNull(v) {
 		e["rotation"] = json.RawMessage("[]")
 	}
+	// And the other people assigned, [] when none (multiple-assignees).
+	if v, has := e["co_assignees"]; !has || opsync.IsNull(v) {
+		e["co_assignees"] = json.RawMessage("[]")
+	}
 }
 
 // rotationOK checks a REST write that sets task.rotation: a list of at most
@@ -61,6 +65,10 @@ func (s *Server) rotationOK(ctx context.Context, w http.ResponseWriter, body map
 func notAMember(w http.ResponseWriter, rej *opsync.RejectedError) {
 	if rej.Op.Field == "rotation" {
 		writeError(w, http.StatusConflict, "not_a_member", "task.rotation: everyone who takes turns must be a member of the task's project")
+		return
+	}
+	if rej.Op.Field == "co_assignees" {
+		writeError(w, http.StatusConflict, "not_a_member", "task.co_assignees: everyone assigned must be a member of the task's project")
 		return
 	}
 	writeError(w, http.StatusBadRequest, "not_a_member",

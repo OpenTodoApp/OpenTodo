@@ -11,6 +11,7 @@ One folder per platform, each with its template in that platform's own format. T
 | Dokploy | [`dokploy/`](dokploy/) | `release` | Listed in the template catalogue ([Dokploy/templates#1265](https://github.com/Dokploy/templates/pull/1265)) |
 | Easypanel | [`easypanel/`](easypanel/) | `release` | Submitted: [easypanel-io/templates#1702](https://github.com/easypanel-io/templates/pull/1702); set up as an app service meanwhile |
 | Fly.io | [`fly/`](fly/) | `stable` | No store: `fly launch --copy-config` with the file from this repository |
+| Floo | [`floo/`](floo/) | `stable` | No store: an agent creates the deploy from `template.json` through Floo's MCP server; not yet deployed |
 | Home Assistant add-on | [`homeassistant/`](homeassistant/) | `release` | Our own add-on repository, [`OpenTodoApp/opentodo-homeassistant-addons`](https://github.com/OpenTodoApp/opentodo-homeassistant-addons), published from `upstream/`; it builds its own image from the release |
 | Kubernetes (Helm) | [`helm/`](helm/) | `release` | Published to `oci://ghcr.io/opentodoapp/charts/opentodo` by `.github/workflows/helm.yml` from the next release; install from a clone meanwhile |
 | Podman Quadlet | [`podman/`](podman/) | `stable` | No store: copy the two unit files; `podman auto-update` follows `stable` |

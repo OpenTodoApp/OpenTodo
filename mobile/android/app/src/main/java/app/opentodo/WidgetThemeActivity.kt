@@ -45,6 +45,12 @@ import app.opentodo.kit.Tokens
  */
 class WidgetThemeActivity : ComponentActivity() {
     private var widgetId = AppWidgetManager.INVALID_APPWIDGET_ID
+    private var changed = false
+
+    override fun onDestroy() {
+        super.onDestroy()
+        if (changed) WidgetStore.redrawAfterSheet(this)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -73,6 +79,9 @@ class WidgetThemeActivity : ComponentActivity() {
             androidx.compose.ui.platform.ComposeView(this).apply {
                 setContent {
                     var selected by remember { mutableStateOf(prefs.widgetTheme(widgetId)) }
+                    var opacity by remember { mutableStateOf(prefs.widgetOpacity(widgetId).let { o -> WIDGET_OPACITIES.minByOrNull { kotlin.math.abs(it - o) } ?: 100 }) }
+                    var showDone by remember { mutableStateOf(prefs.calendarCompleted(widgetId)) }
+                    val calendar = info.provider.className == CalendarWidget::class.java.name
                     ProvideKit(theme) {
                         val kit = Kit.current
                         val accent = kit.color("accent")
@@ -103,11 +112,41 @@ class WidgetThemeActivity : ComponentActivity() {
                                     selected = selected,
                                     onSelect = { next ->
                                         selected = next
+                                        changed = true
                                         prefs.setWidgetTheme(widgetId, next)
                                         WidgetStore.redraw(this@WidgetThemeActivity)
                                         setResult(RESULT_OK, result)
                                     },
                                 )
+                                Spacer(Modifier.height(12.dp))
+                                // calendar-widget-titles D4: how solid the background is; the text stays opaque.
+                                WidgetSegmented(
+                                    label = stringResource(R.string.widget_background_label),
+                                    options = WIDGET_OPACITIES.map { it to "$it%" },
+                                    selected = opacity,
+                                    onSelect = { next ->
+                                        opacity = next
+                                        changed = true
+                                        prefs.setWidgetOpacity(widgetId, next)
+                                        WidgetStore.redraw(this@WidgetThemeActivity)
+                                        setResult(RESULT_OK, result)
+                                    },
+                                )
+                                if (calendar) {
+                                    Spacer(Modifier.height(12.dp))
+                                    WidgetSegmented(
+                                        label = stringResource(R.string.widget_completed_label),
+                                        options = listOf(false to stringResource(R.string.widget_completed_hide), true to stringResource(R.string.widget_completed_show)),
+                                        selected = showDone,
+                                        onSelect = { next ->
+                                            showDone = next
+                                            changed = true
+                                            prefs.setCalendarCompleted(widgetId, next)
+                                            WidgetStore.redraw(this@WidgetThemeActivity)
+                                            setResult(RESULT_OK, result)
+                                        },
+                                    )
+                                }
                                 Spacer(Modifier.height(16.dp))
                                 Box(
                                     Modifier

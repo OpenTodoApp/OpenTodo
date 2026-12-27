@@ -127,7 +127,7 @@ func (e *engine) fileProj(m *mergeRun, pl place, baseP map[string]string) map[st
 	l := pl.node.Line
 	id := l.ID
 	bad := func(format string, args ...any) {
-		e.rep.warn("%s: %q: %s", pl.path, l.Title, fmt.Sprintf(format, args...))
+		e.rep.warn("%s: %q: %s", pl.path, l.Title, e.st.Format.names(fmt.Sprintf(format, args...)))
 	}
 	p, problems := LineFields(l)
 	for _, msg := range problems {
@@ -152,6 +152,16 @@ func (e *engine) fileProj(m *mergeRun, pl place, baseP map[string]string) map[st
 	}
 	if m.av.undecryptable["task:"+id+":description"] {
 		delete(p, "note")
+	}
+	if e.st.Whole {
+		// A whole vault syncs a line's own fields: the text under it stays
+		// the note's, and its nesting counts only when the line is new.
+		delete(p, "note")
+		delete(p, "section")
+		if baseP != nil {
+			delete(p, "parent")
+		}
+		return p
 	}
 	if baseP != nil {
 		// A line at the top whose parent is not in this file stays a subtask;
@@ -230,6 +240,14 @@ func (e *engine) mergeTask(m *mergeRun, pl place) error {
 	} else {
 		delete(e.st.Extra, id)
 	}
+	if l := pl.node.Line; l.Bullet != "" || l.State != "" {
+		if e.st.Marks == nil {
+			e.st.Marks = map[string]string{}
+		}
+		e.st.Marks[id] = l.Bullet + "|" + l.State
+	} else {
+		delete(e.st.Marks, id)
+	}
 	if e.fresh["task:"+id] {
 		e.createTask(m, pl)
 		return nil
@@ -241,7 +259,14 @@ func (e *engine) mergeTask(m *mergeRun, pl place) error {
 		baseP = e.proj(m.bv, id)
 	}
 	fileP := e.fileProj(m, pl, baseP)
-	if !a.Live() {
+	restored := !a.Live() && a != nil && e.st.Whole && e.st.Gone[id]
+	if restored {
+		// The line the whole vault trashed the task for is back.
+		e.body("task", id)["deleted_at"] = nil
+		delete(e.st.Gone, id)
+		e.rep.event("restored", pl.path, id, "restored %q: its line is back in %s", m.av.text("task", id, "title"), pl.path)
+	}
+	if !a.Live() && !restored {
 		for f, v := range fileP {
 			if e.takeOver || b.Live() && v != baseP[f] {
 				e.conflict(pl.path, pl.node.Raw, "trashed in the app")

@@ -60,3 +60,27 @@ func TestMaintainedLanguagesOnEveryServerSurface(t *testing.T) {
 		}
 	}
 }
+
+// TestNormalizeLangKeepsWrongScriptOut: a Traditional Chinese tag truncates to
+// zh and would deliver Simplified messages; those users get English instead.
+func TestNormalizeLangKeepsWrongScriptOut(t *testing.T) {
+	cases := map[string]string{
+		"zh":      "zh",
+		"zh-CN":   "zh",
+		"zh-Hans": "zh",
+		"zh-TW":   "en",
+		"zh-tw":   "en",
+		"zh-HK":   "en",
+		"zh-MO":   "en",
+		"zh-Hant": "en",
+		"de":      "de",
+		"en-US":   "en",
+		"xx":      "en",
+		"":        "en",
+	}
+	for in, want := range cases {
+		if got := normalizeLang(in); got != want {
+			t.Errorf("normalizeLang(%q) = %q, want %q", in, got, want)
+		}
+	}
+}

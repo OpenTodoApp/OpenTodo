@@ -23,7 +23,7 @@ func (s *Server) registerSplitRoutes(mux *routes) {
 
 // splitFixed are the task fields a split's changes may not set: the piece's
 // identity, its state and its link (the route writes them).
-var splitFixed = []string{"id", "series_id", "occurrence_date", "split_from", "completed_at", "completed_by", "skipped", "deleted_at", "created_at", "parent_id"}
+var splitFixed = []string{"id", "series_id", "occurrence_date", "split_from", "completed_at", "completed_by", "created_by", "skipped", "deleted_at", "created_at", "parent_id"}
 
 type splitRequest struct {
 	From    string                     `json:"from"`
@@ -64,7 +64,7 @@ func (s *Server) handleSplitTask(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	now := s.now().UnixMilli()
-	plan, err := opsync.PlanSplit(id, series, req.From, body, tasks, now, localToday(s.now()))
+	plan, err := opsync.PlanSplit(id, series, req.From, body, tasks, now, s.seriesToday(ctx, uid))
 	switch {
 	case errors.Is(err, opsync.ErrNotRecurring):
 		writeError(w, http.StatusBadRequest, "not_recurring", "the task is not an open recurring task")

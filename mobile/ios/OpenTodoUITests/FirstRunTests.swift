@@ -76,7 +76,10 @@ final class FirstRunTests: XCTestCase {
         let field = app.textFields.firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 10))
         field.tap()
-        field.typeText("Todo.Example.invalid\n")
+        field.typeText("Todo.Example.invalid")
+        // Connect, not Return: the check takes the focus from the field, which iOS 27's typing
+        // events report as a failure when it happens during the keystroke.
+        app.buttons["Connect"].tap()
         XCTAssertTrue(app.staticTexts["No answer from that address. Check the address and your connection."].waitForExistence(timeout: 30))
         XCTAssertEqual(field.value as? String, "https://todo.example.invalid")
         attach("first-run-https-shown")
@@ -122,22 +125,32 @@ final class FirstRunTests: XCTestCase {
         // their content and grow with the text size; the manual VoiceOver pass at large text
         // (docs/accessibility/audit-1.0.0.md) checks it on a device.
         // On a busy CI Mac the audit itself can run out of time (code -56) before it reports
-        // anything; that is not a finding, so it runs once more, and a second timeout fails.
+        // anything; that is not a finding, so it runs again. Right after such a timeout it has also
+        // reported a "hit area is too small" for no element at all (the screen still settling): an
+        // issue it cannot point at is not a finding either, so a run whose issues all lack an element
+        // runs again too. The third run's issues fail, with or without an element.
         var found: [String] = []
-        for attempt in 1...2 {
+        for attempt in 1...3 {
             found = []
+            var orphans = 0
             do {
                 try app.performAccessibilityAudit { issue in
                     let line = "\(issue.auditType) · \(issue.compactDescription) · \(issue.detailedDescription) · \(issue.element?.debugDescription ?? "no element")"
                     print("accessibility audit: \(line)")
                     if issue.auditType == .textClipped, let type = issue.element?.elementType, type == .textField || type == .staticText { return true }
+                    if issue.element == nil { orphans += 1 }
                     found.append(line)
                     return true
                 }
-                break
-            } catch let error as NSError where error.domain == "com.apple.xcode.xctest.accessibilityAudit" && error.code == -56 && attempt == 1 {
+            } catch let error as NSError where error.domain == "com.apple.xcode.xctest.accessibilityAudit" && error.code == -56 && attempt < 3 {
                 print("accessibility audit: ran out of time, running it again")
+                continue
             }
+            if attempt < 3 && !found.isEmpty && orphans == found.count {
+                print("accessibility audit: only issues without an element, running it again")
+                continue
+            }
+            break
         }
         XCTAssertTrue(found.isEmpty, "accessibility audit issues:\n" + found.joined(separator: "\n"))
     }

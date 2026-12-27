@@ -15,6 +15,7 @@ import { addDaysISO, logicalToday } from '../lib/dates'
 import { removeItem } from '../lib/deviceStorage'
 import { projectFilterKey, saveQueryFilter } from '../lib/deviceFilters'
 import { setAway } from '../lib/awayActions'
+import { checkIn, uncheckToday } from '../lib/habitActions'
 import { createLabel } from '../lib/labels'
 import { createPlace, getPlace, locationFromPlace } from '../lib/locations'
 import { resetLinkIndex } from '../lib/noteLinks'
@@ -25,6 +26,7 @@ import { createSampleTasks } from '../lib/sampleTasks'
 import { closeStartGuide, openStartGuide } from '../lib/startGuide'
 import { setCurrentUserId } from '../lib/sharing'
 import { logTime } from '../lib/timeEntries'
+import { setListDisplay } from '../lib/listDisplay'
 import { createProject, createTask, setTaskCompleted, updateProject, updateTask } from '../lib/ops'
 import { createSection } from '../lib/sections'
 import type { CalendarEvent, CalendarSubscription, RoutineInboxRun, User } from '../lib/types'
@@ -114,6 +116,28 @@ describe('Today in the phone list', () => {
     expect(before(row, inList('[data-phone-row]')!)).toBe(true)
     row.click()
     await waitFor(() => location.pathname === routePath({ view: 'habits' }), 'the Habits screen')
+    await r.unmount()
+  })
+
+  it('moves the habits row under Done today once every habit is kept, and back on top when one is taken back (habits-kept-below, #3422)', async () => {
+    const stretch = await createTask({ title: 'Stretch', due: { date: today }, recurrence: 'every day' })
+    await updateTask(stretch, { habit: true })
+    const task = await createTask({ title: 'Write the notes', due: { date: today } })
+    const done = await createTask({ title: 'Call the bank', due: { date: today } })
+    await setTaskCompleted(done, true)
+    await setDoneTodayShown(true)
+    const r = await open({ view: 'today' })
+    await waitFor(() => !!inList('[data-habits-row]') && rowIds().includes(task), 'the habits row')
+    expect(before(inList('[data-habits-row]')!, inList('[data-phone-row]')!)).toBe(true)
+    await checkIn(stretch)
+    await waitFor(() => inList('[data-habits-row]')?.textContent === 'Habits1 of 1', 'the habit kept')
+    const row = inList('[data-habits-row]')!
+    expect(before(inList('[data-group="done"]')!, row)).toBe(true)
+    expect(before(row, inList('[data-close-day]')!)).toBe(true)
+    expect(document.querySelectorAll('[data-habits-row]')).toHaveLength(1)
+    await uncheckToday(stretch)
+    await waitFor(() => inList('[data-habits-row]')?.textContent === 'Habits0 of 1', 'the habit due again')
+    expect(before(inList('[data-habits-row]')!, inList('[data-phone-row]')!)).toBe(true)
     await r.unmount()
   })
 
@@ -282,7 +306,7 @@ describe('a project in the phone list', () => {
     const s = await project()
     const r = await open({ view: 'project', id: s.work })
     await waitFor(() => rowIds().join() === [s.loose, s.planned].join(), 'the project\'s rows')
-    expect(headings()).toEqual(['No section', 'Backlog', 'Shipped'])
+    expect(headings()).toEqual(['No section', 'Backlog', 'Shipped', 'Completed'])
     expect(section(s.backlog).querySelector('[data-group-label]')!.textContent).toBe('Backlog')
     expect(section(s.backlog).querySelector('[data-group-count] [aria-hidden]')!.textContent).toBe('1')
     expect(section(s.backlog).closest('section')!.querySelector(`[data-phone-row="${s.planned}"]`)).not.toBeNull()
@@ -294,6 +318,7 @@ describe('a project in the phone list', () => {
 
   it('a section with only completed tasks says "n completed" with Show, and the list ends with the hidden note and Add section', async () => {
     const s = await project()
+    await setListDisplay({ kind: 'project', id: s.work }, { showCompleted: false })
     const r = await open({ view: 'project', id: s.work })
     await waitFor(() => !!section(s.shipped)?.querySelector('[data-reveal-completed]'), 'the Shipped section')
     expect(section(s.shipped).querySelector('[data-group-note]')!.textContent).toBe('1 completedShow')
@@ -606,9 +631,10 @@ describe('the page menu of the phone list, for the lists phoneLists.test.tsx lea
     // Completed selects nothing, and its display options are a control of the bar.
     // Its search is a control of the bar too (rows-one-system D5).
     ['Completed', { view: 'completed' }, ['Help', 'Print…'], ['Display options', 'Search completed tasks', ...BAR].sort()],
-    ['Anytime', { view: 'anytime' }, ['First task per project', ...MENU], BAR],
-    ['Someday', { view: 'someday' }, MENU, BAR],
-    ['Assigned to me', { view: 'assigned' }, MENU, BAR],
+    // Nest subtasks is the only display option these views offer, and it lives in Display options.
+    ['Anytime', { view: 'anytime' }, ['Display options', 'First task per project', ...MENU], BAR],
+    ['Someday', { view: 'someday' }, ['Display options', ...MENU], BAR],
+    ['Assigned to me', { view: 'assigned' }, ['Display options', ...MENU], BAR],
   ]
   for (const [name, route, menu, bar] of ROUTES) {
     it(`${name} offers every item of its menu, and its controls in the bar`, async () => {
@@ -631,7 +657,7 @@ describe('the page menu of the phone list, for the lists phoneLists.test.tsx lea
     navigate({ view: 'place', id: place })
     const r = await render(<Shell user={user} onLogout={() => {}} />)
     await waitFor(() => list()?.getAttribute('data-phone-list') === 'place' && rowIds().length > 0, 'the phone list')
-    expect(await menuOf(() => inList('[data-phone-header]'))).toEqual(MENU)
+    expect(await menuOf(() => inList('[data-phone-header]'))).toEqual(['Display options', ...MENU])
     expect(controls(inList('[data-phone-header]')!)).toEqual(BAR)
     await r.unmount()
   })

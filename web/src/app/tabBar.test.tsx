@@ -7,7 +7,7 @@ import 'fake-indexeddb/auto'
 import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../lib/db'
-import { applyOps, createProject, createTask, resetDeviceId } from '../lib/ops'
+import { applyOps, createProject, createTask, resetDeviceId, updateProject } from '../lib/ops'
 import type { User } from '../lib/types'
 import { click, key, render, minWidthPx, type, waitFor } from '../ui/test-utils'
 import { createNote } from '../lib/noteOps'
@@ -290,7 +290,7 @@ describe('the tab bar while the list scrolls', () => {
     await waitFor(() => add()?.getAttribute('aria-label') === 'New note')
     await click(add())
     await waitFor(() => !!document.querySelector('.notes-editor[contenteditable="true"]'))
-    expect(document.activeElement).toBe(document.querySelector('input[data-note-title-field]'))
+    expect(document.activeElement).toBe(document.querySelector('textarea[data-note-title-field]'))
     const id = location.pathname.split('/').at(-1)!
     expect(add()).toBeNull()
     expect(bar()).toBeTruthy()
@@ -303,7 +303,7 @@ describe('the tab bar while the list scrolls', () => {
       await type(document.querySelector<HTMLTextAreaElement>('textarea[data-notes-source]')!, 'The final sentence')
     }
     // Leave before the 400 ms save timers: unmount must retain both fields.
-    const title = document.querySelector<HTMLInputElement>('[data-note-title-field]')!
+    const title = document.querySelector<HTMLTextAreaElement>('[data-note-title-field]')!
     await act(async () => { title.focus() })
     await type(title, 'Test note')
     await act(async () => {
@@ -321,14 +321,14 @@ describe('the tab bar while the list scrolls', () => {
     // Reopening uses that same note, with its pending edits retained offline.
     await act(async () => { navigate({ view: 'notes', id }) })
     await waitFor(() => document.querySelector('.notes-editor[contenteditable="true"]')?.textContent === 'The final sentence')
-    expect(document.querySelector<HTMLInputElement>('[data-note-title-field]')!.value).toBe('Test note')
+    expect(document.querySelector<HTMLTextAreaElement>('[data-note-title-field]')!.value).toBe('Test note')
     expect(add()).toBeNull()
     await click(document.querySelector('[data-page-back]')!)
     expect(location.pathname).toBe('/notes')
     expect(await db.notes.count()).toBe(1)
     await click(add())
     await waitFor(() => location.pathname.startsWith('/notes/') && location.pathname !== `/notes/${id}`)
-    await waitFor(() => document.activeElement === document.querySelector('input[data-note-title-field]'))
+    await waitFor(() => document.activeElement === document.querySelector('textarea[data-note-title-field]'))
     expect(await db.notes.count()).toBe(2)
     await r.unmount()
   })
@@ -340,7 +340,7 @@ describe('the tab bar while the list scrolls', () => {
     const r = await render(<Shell user={user} onLogout={() => {}} />)
     await act(async () => { navigate({ view: 'notes', id }) })
     await waitFor(() => !!document.querySelector(`[data-note-page="${id}"] [data-note-title-field]`))
-    expect(document.querySelector('input[data-note-title-field]')).toBeNull()
+    expect(document.querySelector('textarea[data-note-title-field]')).toBeNull()
     expect(document.querySelector('.notes-editor[contenteditable="true"]')).toBeNull()
     expect(document.querySelector('[data-add-button]')).toBeNull()
     await click(document.querySelector('[data-page-back]')!)
@@ -393,6 +393,23 @@ describe('hosted in the native frame', () => {
     await r.unmount()
   })
 
+  it('keeps the native sheet out of a reusable list, whose add suggests its ticked items (#3602)', async () => {
+    const shop = await createProject({ name: 'Shopping' })
+    await updateProject(shop, { reusable: true })
+    const work = await createProject({ name: 'Work' })
+    const chrome: { addTask?: boolean }[] = []
+    const off = setFrameOut({ chrome: (c) => void chrome.push(c), setting: () => {} })
+    setFrameState({ available: true, setting: true, hosted: true, insetBottom: 64 })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await act(async () => { navigate({ view: 'project', id: work }) })
+    await waitFor(() => chrome.at(-1)?.addTask === true, 'the native sheet on a list')
+    await act(async () => { navigate({ view: 'project', id: shop }) })
+    await waitFor(() => chrome.at(-1)?.addTask === false, 'the web sheet on a reusable list')
+    await act(async () => { navigate({ view: 'today' }) })
+    off()
+    await r.unmount()
+  })
+
   it('leaves out its tab bar and add button, keeps the room the native bar takes, and answers its taps', async () => {
     const chrome: { shown: boolean; minimised: boolean; add: boolean; addTask?: boolean; projects?: boolean }[] = []
     const offOut = setFrameOut({ chrome: (c) => void chrome.push(c), setting: () => {} })
@@ -440,6 +457,17 @@ describe('hosted in the native frame', () => {
     expect(document.querySelector('[data-app-frame]')!.hasAttribute('inert')).toBe(false)
     await act(async () => { setFrameState({ available: true, setting: true, hosted: true, insetBottom: 0 }) })
     await waitFor(() => !!document.querySelector('#sidebar'), 'the web sidebar back')
+    await r.unmount()
+  })
+
+  it('keeps the page clear of the frame\'s rail when it is drawn under it (#3622)', async () => {
+    width = 1024
+    setFrameState({ available: true, setting: true, hosted: true, insetBottom: 0, sidebar: true, insetStart: 96 })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => !!document.querySelector('[data-app-frame]'), 'the page')
+    expect((document.querySelector('[data-app-frame]') as HTMLElement).style.marginInlineStart).toBe('96px')
+    await act(async () => { setFrameState({ available: true, setting: true, hosted: true, insetBottom: 0, sidebar: true }) })
+    expect((document.querySelector('[data-app-frame]') as HTMLElement).style.marginInlineStart).toBe('')
     await r.unmount()
   })
 })

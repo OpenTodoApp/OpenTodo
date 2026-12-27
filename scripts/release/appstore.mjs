@@ -274,7 +274,7 @@ function writeState(dir, state) {
  * as it goes, so `cleanup` removes it even when a later step fails.
  */
 /** Tries for a new certificate after retiring one, and the base pause between them. */
-export const CERT_RETRIES = 4
+export const CERT_RETRIES = 6
 export const CERT_RETRY_SECONDS = 20
 export async function prepareSigning(call, { dir, team, stamp = String(Date.now()), log = defaultLog, wait = sleep }) {
   if (!team) throw new Error('APPLE_TEAM_ID is not set')
@@ -286,14 +286,16 @@ export async function prepareSigning(call, { dir, team, stamp = String(Date.now(
       data: { type: 'certificates', attributes: { certificateType: 'DISTRIBUTION', csrContent: csr } },
     })
   let cert
+  let retired = null
   try {
     try {
       cert = await create()
     } catch (err) {
       // At Apple's limit: make room by retiring the oldest certificate of an earlier run, once.
-      if (err.status !== 409 || !(await retireOldestCertificate(call, { log }))) throw err
+      if (err.status !== 409 || !(retired = await retireOldestCertificate(call, { log }))) throw err
       // Apple takes a moment to count a revoked certificate out (v1.4.2: 409 again right after
-      // revoking), so the new one is asked for a few times with a growing pause.
+      // revoking; v1.24.0: still 409 two minutes later), so the new one is asked for a few
+      // times with a growing pause, about five minutes in all.
       for (let attempt = 1; ; attempt++) {
         try {
           cert = await create()
@@ -307,6 +309,7 @@ export async function prepareSigning(call, { dir, team, stamp = String(Date.now(
     }
   } catch (err) {
     if (err.status === 403) throw new Error(`${err.message}. The API key's role may not create certificates: make a key with the Admin role and replace ASC_KEY_ID and ASC_KEY_P8`)
+    if (err.status === 409 && retired) throw new Error(`${err.message}. This run revoked ${retired}, made by an earlier run, but Apple still counted it after every retry: run the workflow again in a few minutes`)
     if (err.status === 409) throw new Error(`${err.message}. Apple allows only a few Apple Distribution certificates per team and none of them was made by this workflow: revoke an unused one at developer.apple.com → Certificates and run again`)
     throw err
   }

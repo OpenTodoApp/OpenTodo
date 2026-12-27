@@ -175,6 +175,31 @@ describe('reminders through the apps are on by default', () => {
     hideBulkToast()
   })
 
+  // android-reminders-on-time: the battery notice, only while restricted, on and without UnifiedPush.
+  it('Settings explains battery optimisation only while Android restricts the app and UnifiedPush is off', async () => {
+    const late = 'reminders set on other devices can arrive late'
+    const view = (extra: Partial<Parameters<typeof ShellNotificationsView>[0]>, enabled = true) => renderToStaticMarkup(
+      <ShellNotificationsView state={{ enabled, includeContent: true, permission: 'granted' }} busy={false} message={null} onEnable={() => {}} onIncludeContent={() => {}} onTest={() => {}} {...extra} />,
+    )
+    expect(view({ batteryRestricted: true, onAllowBattery: () => {} })).toContain(late)
+    expect(view({ batteryRestricted: true, onAllowBattery: () => {} })).toContain('>Allow<')
+    expect(view({ batteryRestricted: false })).not.toContain(late)
+    expect(view({ batteryRestricted: true }, false)).not.toContain(late)
+    expect(view({ batteryRestricted: true, push: { offered: true, available: true, enabled: true } as Parameters<typeof ShellNotificationsView>[0]['push'] })).not.toContain(late)
+    // The shell is asked only when it lists the capability, and opened only then.
+    const { batteryRestricted, openBatterySettings } = await import('../lib/shell')
+    const restricted = vi.fn(async () => true)
+    const open = vi.fn()
+    window.opentodoShell = { bridge: 1, platform: 'android', app: '1.29.0', capabilities: ['reminders', 'links'], batteryRestricted: restricted, openBatterySettings: open } as OpenTodoShell
+    expect(await batteryRestricted()).toBe(false)
+    expect(openBatterySettings()).toBe(false)
+    expect(restricted).not.toHaveBeenCalled()
+    window.opentodoShell = { ...window.opentodoShell, capabilities: ['reminders', 'links', 'battery-settings'] } as OpenTodoShell
+    expect(await batteryRestricted()).toBe(true)
+    expect(openBatterySettings()).toBe(true)
+    expect(open).toHaveBeenCalledTimes(1)
+  })
+
   it('Settings offers Allow for exact alarms only in a shell that can open the page, and names the iPhone on iOS', () => {
     const view = (extra: Partial<Parameters<typeof ShellNotificationsView>[0]>, permission: 'denied' | 'exact-denied') => renderToStaticMarkup(
       <ShellNotificationsView state={{ enabled: permission !== 'denied', includeContent: true, permission }} busy={false} message={null} onEnable={() => {}} onIncludeContent={() => {}} onTest={() => {}} {...extra} />,

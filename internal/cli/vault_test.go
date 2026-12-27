@@ -3,6 +3,7 @@ package cli
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -339,5 +340,75 @@ func TestVaultNotesCommand(t *testing.T) {
 	h.mustRun("vault", "sync", dir)
 	if !strings.Contains(readFile(t, filepath.Join(dir, "Notes", "Recipes.md")), "opentodo-id:") {
 		t.Error("Recipes.md lost its id after off and on")
+	}
+}
+
+// A whole Obsidian vault (OpenSpec change obsidian-whole-vault): init --whole
+// takes a folder full of notes, folders become projects, lines get ids in
+// place; a sync that would trash more than 20 tasks exits 2 until --allow-trash.
+func TestVaultWhole(t *testing.T) {
+	h := newHarness(t)
+	h.login()
+	dir := t.TempDir()
+	meeting := filepath.Join(dir, "Work", "Meeting.md")
+	writeFile(t, meeting, "# Call\n\n- [ ] Send the offer\nNotes stay.\n")
+	var chores strings.Builder
+	for i := 1; i <= 21; i++ {
+		fmt.Fprintf(&chores, "- [ ] Chore %d\n", i)
+	}
+	writeFile(t, filepath.Join(dir, "Chores.md"), chores.String())
+	out := h.mustRun("vault", "init", dir, "--whole")
+	if !strings.Contains(out, "is a whole vault: 1 folders are projects and 22 tasks have a line") {
+		t.Fatalf("init output %q", out)
+	}
+	got := readFile(t, meeting)
+	if !strings.HasPrefix(got, "# Call\n\n- [ ] Send the offer 🆔 ") || !strings.HasSuffix(got, "\nNotes stay.\n") {
+		t.Fatalf("Meeting.md:\n%s", got)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "Work.md")); err == nil {
+		t.Fatal("a whole vault wrote a project file")
+	}
+	if code, _, errb := h.run("vault", "notes", "on", "--vault", dir); code != ExitUsage || !strings.Contains(errb, "whole vault") {
+		t.Fatalf("notes on: %d %q", code, errb)
+	}
+	writeFile(t, filepath.Join(dir, "Chores.md"), "All done.\n")
+	if code, _, errb := h.run("vault", "sync", dir); code != ExitUsage || !strings.Contains(errb, "--allow-trash") {
+		t.Fatalf("brake: %d %q", code, errb)
+	}
+	h.mustRun("vault", "sync", dir, "--allow-trash")
+}
+
+// TestVaultInitSilverBullet: `--format silverbullet` writes SilverBullet
+// attributes and keeps a project's page beside its sub-projects' folder; a
+// whole vault and a TaskNotes folder stay Obsidian's (vault-silverbullet).
+func TestVaultInitSilverBullet(t *testing.T) {
+	h := newHarness(t)
+	h.login()
+	h.put("project", "work0001", map[string]any{"name": "Work", "color": "#10b981", "archived": false})
+	h.put("project", "laun0001", map[string]any{"name": "Launch", "color": "#10b981", "archived": false, "parent_id": "work0001"})
+	h.put("task", "stat0001", map[string]any{"title": "Submit statistics", "project_id": "work0001", "priority": 1})
+	if code, _, errb := h.run("vault", "init", t.TempDir(), "--format", "logseq"); code != ExitUsage || !strings.Contains(errb, "obsidian or silverbullet") {
+		t.Fatalf("unknown format: %d %q", code, errb)
+	}
+	whole := t.TempDir()
+	if code, _, errb := h.run("vault", "init", whole, "--whole", "--format", "silverbullet"); code != ExitUsage || !strings.Contains(errb, "Obsidian format only") {
+		t.Fatalf("whole: %d %q", code, errb)
+	}
+	if _, err := os.Stat(filepath.Join(whole, ".opentodo")); err == nil {
+		t.Fatal("refused init created state")
+	}
+	dir := filepath.Join(t.TempDir(), "Tasks")
+	h.mustRun("vault", "init", dir, "--format", "silverbullet")
+	if got := readFile(t, filepath.Join(dir, "Work.md")); !strings.Contains(got, `- [ ] Submit statistics [priority: 1] [ot: "stat0001"]`) {
+		t.Fatalf("Work.md:\n%s", got)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "Work", "Launch.md")); err != nil {
+		t.Fatalf("Work/Launch.md: %v", err)
+	}
+	if code, _, errb := h.run("vault", "tasknotes", t.TempDir(), "--vault", dir); code != ExitUsage || !strings.Contains(errb, "Obsidian format") {
+		t.Fatalf("tasknotes: %d %q", code, errb)
+	}
+	if code, _, errb := h.run("vault", "watch", dir, "--quiet", "-1s"); code != ExitUsage || !strings.Contains(errb, "--quiet") {
+		t.Fatalf("quiet: %d %q", code, errb)
 	}
 }

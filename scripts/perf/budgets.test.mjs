@@ -86,11 +86,11 @@ test('a slower runner gets a higher time limit', () => {
 })
 
 test('a faster runner gets a lower time limit', () => {
-  const r = evaluate(relative({ desktop: 10 }), 'desktop', { 'browser-reference': [5], 'cursor-move': [30] })
+  const r = evaluate(relative({ desktop: 10 }), 'desktop', { 'browser-reference': [5], 'cursor-move': [40] })
   const m = r.metrics.find((x) => x.id === 'cursor-move')
-  assert.equal(m.scaled, 25)
+  assert.equal(m.scaled, 37.5)
   assert.equal(m.ok, false)
-  assert.equal(m.failure, 'cursor move, p95, desktop, 30 ms, budget 50 ms (25 ms on this runner)')
+  assert.equal(m.failure, 'cursor move, p95, desktop, 40 ms, budget 75 ms (37.5 ms on this runner)')
 })
 
 test('a regression on a slow runner is caught by the backstop', () => {
@@ -108,8 +108,8 @@ test('memory, and a setting without a baseline or a reference sample, stay absol
   const noBaseline = evaluate(relative({ desktop: 10 }), 'phone', { 'browser-reference': [80], 'complete-task': [216] })
   assert.equal(noBaseline.scale, undefined)
   assert.equal(noBaseline.metrics.find((x) => x.id === 'complete-task').ok, false)
-  const noSample = evaluate(relative({ desktop: 10 }), 'desktop', { 'cursor-move': [60] })
-  assert.equal(noSample.metrics.find((x) => x.id === 'cursor-move').failure, 'cursor move, p95, desktop, 60 ms, budget 50 ms')
+  const noSample = evaluate(relative({ desktop: 10 }), 'desktop', { 'cursor-move': [80] })
+  assert.equal(noSample.metrics.find((x) => x.id === 'cursor-move').failure, 'cursor move, p95, desktop, 80 ms, budget 75 ms')
 })
 
 test('the browser reference baselines are in gated browser settings', () => {

@@ -149,9 +149,12 @@ self.addEventListener('message', (event) => {
 // answered with the app shell, the sign-in sheet showed the web app instead of the
 // confirmation, in every browser that had opened the web app before.
 const SERVER_PAGES = [/^\/app\/sign-in$/]
-// A task page, a note page and a routine email's stop page (task-pages D8,
-// note-public-links D1, routines-shared-email D5) are t.html, never the app.
-const TASK_PAGES = [/^\/t\//, /^\/n\//, /^\/routine-emails\//]
+// A task page, a note page, a routine email's stop page and a request form (task-pages D8,
+// note-public-links D1, routines-shared-email D5, desk-forms D4) are t.html, never the app:
+// answered with the app shell, a form's link showed the sign-in screen (#3425).
+const TASK_PAGES = [/^\/t\//, /^\/n\//, /^\/routine-emails\//, /^\/f\//]
+// A form framed by a site (/f/<token>?embed=1) needs the server's own frame-ancestors.
+const FRAMED_FORM = (url: URL) => url.pathname.startsWith('/f/') && url.searchParams.get('embed') === '1'
 // A public list page (public-links D7) is the app, with the server's headers.
 const PUBLIC_LIST = /^\/public\//
 // A login wall's own addresses on the app's host (Cloudflare Access's
@@ -297,6 +300,7 @@ self.addEventListener('fetch', (event) => {
     return
   }
   if (navigate) {
+    if (FRAMED_FORM(url)) return
     if (TASK_PAGES.some((re) => re.test(path))) event.respondWith(taskPage(event))
     else if (SERVER_PAGES.some((re) => re.test(path))) event.respondWith(serverDocument(event))
     else event.respondWith(navigation(event))

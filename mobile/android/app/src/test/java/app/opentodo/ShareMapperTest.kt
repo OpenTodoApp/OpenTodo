@@ -55,4 +55,13 @@ class ShareMapperTest {
     @Test fun atMostTenFiles() {
         assertEquals(ShareMapper.MAX_FILES, ShareMapper.accept(List(15) { 1024L }).size)
     }
+
+    // #3527: the capture screen steps the native frame aside.
+    @Test fun theCapturePageIsKnown() {
+        assertEquals(true, ShareMapper.isCapturePage("https://todo.example/share?title=A&url=https%3A%2F%2Fa.example"))
+        assertEquals(true, ShareMapper.isCapturePage("https://todo.example/share/"))
+        assertEquals(false, ShareMapper.isCapturePage("https://todo.example/"))
+        assertEquals(false, ShareMapper.isCapturePage("https://todo.example/projects/share"))
+        assertEquals(false, ShareMapper.isCapturePage("not a url with spaces"))
+    }
 }

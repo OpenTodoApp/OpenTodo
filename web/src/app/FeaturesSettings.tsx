@@ -4,8 +4,10 @@
 // its line ending in Learn more (the feature's guide, screen `features/<id>`) and its
 // switch. A workspace feature's switch writes the current workspace's map (owner and
 // admins, online, not the demo); the others save their synced user_prefs field at once
-// and work offline. Habits is one row over both (D3).
+// and work offline. Habits is one row over both (D3). Desk is the server owner's
+// switch desks.enabled, shown to the owner only (desk-switch-settings D1-D3).
 import { useState, type ReactNode } from 'react'
+import { api } from '../lib/api'
 import { billingOn, setBilling } from '../lib/billing'
 import { useDemo } from '../lib/demo'
 import { energyLevelsOn, setEnergyLevels } from '../lib/energy'
@@ -16,6 +18,7 @@ import { t } from '../lib/i18n'
 import { useUserPrefsRow, useWorkspaceState } from '../lib/localData'
 import { objectivesOn, setObjectivesOn } from '../lib/objectivePrefs'
 import { useOnline } from '../lib/online'
+import { useLoaded } from '../lib/useLoaded'
 import { timeSectorsOn } from '../lib/sectorNames'
 import { setTimeSectors } from '../lib/sectorPrefs'
 import { cardCopy, rowCopy } from '../lib/settingsCopy'
@@ -30,7 +33,7 @@ import { manages } from './workspaceRoles'
 
 type PersonalKey = 'habits' | 'goals' | 'objectives' | 'sectors' | 'energy' | 'billing' | 'unlinked' | 'formatting'
 type WorkspaceKey = 'notes' | 'calendar' | 'routines' | 'reviews' | 'focus' | 'tracking' | 'locations'
-type FeatureKey = PersonalKey | WorkspaceKey
+type FeatureKey = PersonalKey | WorkspaceKey | 'desk'
 
 /** Each feature's row id (the personal ones kept from the earlier page for links and search), icon and guide screen. */
 const FEATURE: Record<FeatureKey, { id: string; icon: IconName; helpScreen: string }> = {
@@ -50,6 +53,7 @@ const FEATURE: Record<FeatureKey, { id: string; icon: IconName; helpScreen: stri
   focus: { id: 'feature-focus', icon: 'timer', helpScreen: 'features/focus' },
   tracking: { id: 'feature-time-tracking', icon: 'clock', helpScreen: 'features/time-tracking' },
   locations: { id: 'feature-locations', icon: 'map', helpScreen: 'features/locations' },
+  desk: { id: 'feature-desk', icon: 'inbox', helpScreen: 'features/desk' },
 }
 
 /** The workspace feature id behind each workspace row. */
@@ -58,11 +62,11 @@ const WORKSPACE_ID: Record<WorkspaceKey, FeatureId> = {
 }
 
 /** One feature: its icon, name, line with Learn more, and switch. */
-function FeatureRow({ feature, checked, onChange, disabled, status }: { feature: FeatureKey; checked: boolean; onChange: (on: boolean) => void; disabled?: boolean; status?: ReactNode }) {
+function FeatureRow({ feature, checked, onChange, disabled, status, scope }: { feature: FeatureKey; checked: boolean; onChange: (on: boolean) => void; disabled?: boolean; status?: ReactNode; scope?: 'server' }) {
   const f = FEATURE[feature]
   const copy = rowCopy('features', feature)
   return (
-    <SettingRow icon={f.icon} label={copy.label} id={f.id} htmlFor={`${f.id}-switch`} status={status}
+    <SettingRow icon={f.icon} label={copy.label} id={f.id} htmlFor={`${f.id}-switch`} status={status} scope={scope}
       description={<>{copy.description} <LearnMore screen={f.helpScreen} topic={copy.label} className="text-meta" quiet /></>}
       control={<span {...{ [`data-${f.id}-switch`]: '' }}><Switch id={`${f.id}-switch`} checked={checked} onChange={onChange} disabled={disabled} label={copy.label} hideLabel /></span>} />
   )
@@ -116,7 +120,28 @@ function HabitsRow({ scope }: { scope: Scope }) {
   )
 }
 
-export function FeaturesSettings() {
+/**
+ * Desk (desk-switch-settings D3): the server's switch desks.enabled. The row follows the
+ * press at once and the server's answer replaces it; it is disabled until read, offline and on the demo.
+ */
+function DeskRow({ canChange }: { canChange: boolean }) {
+  const read = useLoaded(async () => (await api.desksSwitch.get()).enabled, [], { initial: null as boolean | null, when: canChange })
+  const [pending, setPending] = useState<boolean | undefined>()
+  const set = async (on: boolean) => {
+    setPending(on)
+    try {
+      read.setData((await api.desksSwitch.put(on)).enabled)
+    } finally {
+      setPending(undefined)
+    }
+  }
+  return (
+    <FeatureRow feature="desk" scope="server" checked={pending ?? read.data ?? false}
+      disabled={!canChange || read.data === null || pending !== undefined} onChange={(v) => act(set(v))} />
+  )
+}
+
+export function FeaturesSettings({ isOwner = false }: { isOwner?: boolean }) {
   const prefs = useUserPrefsRow()
   const state = useWorkspaceState()
   const online = useOnline()
@@ -144,6 +169,7 @@ export function FeaturesSettings() {
         <FeatureRow feature="billing" checked={billingOn(prefs)} onChange={(v) => act(setBilling(v))} />
         {billingOn(prefs) && <BillingSnippetsRow stored={prefs?.billing_snippets ?? ''} />}
         {W('locations')}
+        {isOwner && <DeskRow canChange={online && !demo} />}
       </SettingsSection>
       <SettingsSection {...cardCopy('features-notes')}>
         {W('notes')}

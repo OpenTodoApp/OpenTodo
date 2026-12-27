@@ -1,0 +1,9 @@
+{{.Inviter}} t’ha convidat a OpenTodo
+
+Aquesta és una invitació a OpenTodo.
+
+{{.Inviter}} ha convidat {{.Email}} al servidor OpenTodo de {{.Origin}}. Per crear el teu compte, obre aquest enllaç:
+
+{{.Link}}
+
+L’enllaç caduca d’aquí a {{.Expiry}}. Si no coneixes {{.Inviter}}, pots ignorar aquest missatge.

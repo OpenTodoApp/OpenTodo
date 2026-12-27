@@ -1,5 +1,6 @@
 // Every local mutation becomes field-level ops that are applied to IndexedDB
 // immediately (optimistic, offline-safe) and queued for the server.
+import { blocksLeftAtCompletion } from './timeBlocks'
 import { OP_DEFAULTS } from '../generated/opSchema'
 import { db, entityTables, getMeta, localEpoch, setMeta, tableOf, type EntityRow, type OutboxOp } from './db'
 import { dueToInstant, hhmmOf, logicalToday, todayISO } from './dates'
@@ -402,6 +403,24 @@ export function withCompletedBy(changes: Change[], actor: string): Change[] {
   })
 }
 
+/**
+ * Who created a task (OpenSpec change task-created-by, design D3): a task patch that
+ * writes `created_at` without `created_by`, for a task this device does not hold yet,
+ * gets the signed-in account (null when unknown) in the same batch. A patch that
+ * names it keeps it: an occurrence record or a split piece carries its series' value
+ * (`recordFields`), a copy into another project the original's. Rewriting an existing
+ * task's `created_at` adds nothing: the field never changes after creation.
+ */
+export async function withCreatedBy(changes: Change[], actor: string): Promise<Change[]> {
+  if (!changes.some((c) => c.entity === 'task' && 'created_at' in c.patch && !('created_by' in c.patch))) return changes
+  const out: Change[] = []
+  for (const c of changes) {
+    if (c.entity !== 'task' || !('created_at' in c.patch) || 'created_by' in c.patch || (await db.tasks.get(c.entityId))) out.push(c)
+    else out.push({ ...c, patch: { ...c.patch, created_by: actor || null } })
+  }
+  return out
+}
+
 /** The op field prefix of a task's custom field values (custom-fields D2). */
 export const FIELD_VALUE_PREFIX = 'fields.'
 const FIELD_ID = /^[A-Za-z0-9_-]{1,64}$/
@@ -508,6 +527,7 @@ export async function mutateMany(changes: Change[], opts: MutateOptions = {}): P
     // The author of local edits, read inside the transaction (activity log).
     const actor = ((await db.meta.get('userId'))?.value as string | undefined) ?? ''
     changes = withCompletedBy(changes, actor)
+    changes = await withCreatedBy(changes, actor)
     const ops: Op[] = []
     for (const { entity, entityId, patch } of changes) {
       for (const [field, value] of Object.entries(patch)) {
@@ -851,6 +871,9 @@ export type NewTaskInput = {
    * task, 'bottom' (the default) appended. Subtasks always append.
    */
   placement?: Placement
+  /** The calendar event the task follows and the event's start (event-linked-tasks D2); only sent when set. */
+  event_link?: string | null
+  event_at?: string | null
 }
 
 /** Where a new task lands in its manual list (add-position). */
@@ -889,6 +912,7 @@ export async function planTask(input: NewTaskInput, position?: number, id = uuid
   // Only captured, mailed or imported tasks carry the field (task-origin).
   if (input.origin) extra.origin = input.origin
   if (input.location) extra.location = input.location
+  if (input.event_link && input.event_at) Object.assign(extra, { event_link: input.event_link, event_at: input.event_at })
   // A task without a project or parent lands in the current workspace's Inbox (workspaces).
   if (!input.project_id && !input.parent_id) Object.assign(extra, await workspaceFields())
   // The fields' default values where the task lands (field-defaults D1); fields.ts imports this module.
@@ -1022,11 +1046,14 @@ function remember(position: number): number {
   return position
 }
 
-/** A new subtask lives in its parent's project, with default priority and no due date. */
-export async function createSubtask(parentId: string, title: string): Promise<string> {
+/**
+ * A new subtask lives in its parent's project, with default priority and no due date
+ * unless its line set them (subtask-line-tokens D4): a title, or what the line understood.
+ */
+export async function createSubtask(parentId: string, input: string | NewTaskInput): Promise<string> {
   const parent = await db.tasks.get(parentId)
   if (!parent || parent.deleted_at) throw new Error(LOCAL_ERRORS.parentTaskNotFound)
-  return createTask({ title, project_id: parent.project_id, parent_id: parentId })
+  return createTask({ ...(typeof input === 'string' ? { title: input } : input), project_id: parent.project_id, parent_id: parentId })
 }
 
 /** Every non-deleted task; the tree helpers take the whole set so cycles are handled. */
@@ -1069,7 +1096,7 @@ export async function planTaskParent(id: string, parentId: string | null): Promi
  * different project, and changing a task's project clears its section (board-view).
  */
 // blocked_by stays behind: blockers live in one sharing scope (task-dependencies D5).
-const COPY_FIELDS = ['title', 'description', 'notes_doc', 'priority', 'due', 'labels', 'estimate_minutes', 'deadline', 'start', 'evening', 'span', 'day_part', 'energy', 'sector', 'recurrence', 'series_id', 'assignee_id', 'completed_at', 'completed_by', 'position', 'created_at', 'origin'] as const
+const COPY_FIELDS = ['title', 'description', 'notes_doc', 'priority', 'due', 'labels', 'estimate_minutes', 'deadline', 'start', 'evening', 'span', 'day_part', 'energy', 'sector', 'recurrence', 'series_id', 'assignee_id', 'co_assignees', 'completed_at', 'completed_by', 'position', 'created_at', 'created_by', 'origin'] as const
 
 /**
  * Copy tasks into `projectId` under new ids, keeping parent links between copied
@@ -1104,8 +1131,13 @@ function copyTasks(
     // The copy keeps who completed it (completed-date-filters D5); unknown stays null.
     if (patch.completed_at === null || patch.completed_at === undefined) delete patch.completed_by
     else patch.completed_by = patch.completed_by ?? null
+    // And who created it (task-created-by D4); unknown stays null, never the mover.
+    patch.created_by = patch.created_by ?? null
     if (typeof patch.assignee_id !== 'string') delete patch.assignee_id
     else if (!assignable.has(patch.assignee_id)) patch.assignee_id = null
+    // The co-assignees who can be assigned in the new project stay (multiple-assignees).
+    if (Array.isArray(patch.co_assignees)) patch.co_assignees = (patch.co_assignees as string[]).filter((id) => assignable.has(id))
+    else delete patch.co_assignees
     patch.project_id = projectId
     patch.parent_id = (tk.parent_id && ids.get(tk.parent_id)) ?? null
     patch.deleted_at = null
@@ -1318,8 +1350,19 @@ export async function setTaskCompleted(id: string, completed: boolean): Promise<
     // Reopening an occurrence record leaves series_id, so it becomes a standalone
     // open task; reopening an ended series keeps its rule (design D6).
     // Reopening a request writes open in the same batch (desk-forms D2).
-    await mutate('task', id, { completed_at: null, ...(isRequest(await db.tasks.get(id)) ? { request_status: 'open' } : {}) })
+    // A skipped occurrence comes back open, no longer skipped.
+    const task = await db.tasks.get(id)
+    await mutate('task', id, { completed_at: null, ...(isRequest(task) ? { request_status: 'open' } : {}), ...(task?.skipped ? { skipped: false } : {}) })
     return
+  }
+  // An overdue habit's completion is its check-in for today (#3564), as in completeUndoable.
+  const task = await db.tasks.get(id)
+  if (task?.habit && !task.completed_at) {
+    const { isOverdueToday, planOverdueCheckIn } = await import('./habitActions')
+    const now = Date.now()
+    const today = logicalToday()
+    const overdue = isOverdueToday(task, today) ? planOverdueCheckIn(task, await lineageRows(id), false, now, today) : null
+    if (overdue) return void await mutateMany([...overdue, ...await trackingStops(id, now)])
   }
   await completeTask(id)
 }
@@ -1370,8 +1413,11 @@ export async function trackingStops(taskId: string, now: number): Promise<Change
  */
 export function planCompletePlain(id: string, all: Task[], now: number, keep = false): Change[] {
   // Completing a request writes resolved in the same batch (desk-forms D2).
-  const resolved = isRequest(all.find((x) => x.id === id)) ? { request_status: 'resolved' } : {}
-  const changes: Change[] = [{ entity: 'task', entityId: id, patch: { completed_at: now, ...resolved } }]
+  const own = all.find((x) => x.id === id)
+  const resolved = isRequest(own) ? { request_status: 'resolved' } : {}
+  // Blocks not yet started go with the completion; started ones stay as the record (task-time-blocks D5).
+  const left = own ? blocksLeftAtCompletion(own, now) : null
+  const changes: Change[] = [{ entity: 'task', entityId: id, patch: { completed_at: now, ...resolved, ...(left ? { time_blocks: left } : {}) } }]
   if (keep) return changes
   for (const d of descendants(id, all)) {
     const task = all.find((x) => x.id === d)

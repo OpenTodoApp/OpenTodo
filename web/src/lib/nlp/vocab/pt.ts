@@ -39,6 +39,7 @@ export const pt: Vocabulary = {
     'this-quarter': ['este trimestre', 'neste trimestre', 'em algum momento deste trimestre'], 'next-quarter': ['no próximo trimestre', 'em algum momento do próximo trimestre'],
   },
   eveningWords: ['hoje à noite'],
+  nowWords: ['agora'],
   morningWords: ['esta manhã', 'hoje de manhã'],
   afternoonWords: ['esta tarde', 'hoje à tarde'],
   partWords: { morning: ['de manhã'], afternoon: ['à tarde'], evening: ['à noite'] },
@@ -47,6 +48,7 @@ export const pt: Vocabulary = {
   thisBefore: ['esta', 'este', 'nesta', 'neste'],
   inWords: ['em', 'daqui a'],
   oneWords: ['um', 'uma'],
+  countWords: { dois: 2, duas: 2, 'três': 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9, dez: 10, onze: 11, doze: 12 },
   units: {
     minute: ['minuto', 'minutos', 'min'],
     hour: ['hora', 'horas'],

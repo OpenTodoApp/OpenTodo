@@ -6,14 +6,14 @@
 import { useCallback, useMemo } from 'react'
 import { heatmapStart } from '../../lib/dashboard'
 import { addDaysISO, monthName, weekdayName } from '../../lib/dates'
-import { habitDays, type DayState, type HabitOptions } from '../../lib/habits'
+import { habitDays, shownState, type DayState, type HabitOptions } from '../../lib/habits'
 import { noteDatesOf } from '../../lib/habitNotes'
 import { t } from '../../lib/i18n'
 import type { Task } from '../../lib/types'
 import { Heatmap, type HeatDay } from '../review/charts'
 import { dayLabel } from './habitText'
 
-const LEVEL: Record<DayState, number> = { blank: 0, upcoming: 0, rest: 0, missed: 1, skipped: 2, tiny: 3, partial: 3, done: 4, pending: 5 }
+const LEVEL: Record<DayState, number> = { blank: 0, upcoming: 0, rest: 0, missed: 1, slipped: 1, skipped: 2, tiny: 3, partial: 3, done: 4, pending: 5 }
 const LEVELS = [
   'bg-sunken',
   'border border-dashed border-strong',
@@ -30,7 +30,7 @@ export function HabitYear({ series, rows, today, opts }: { series: Task; rows: r
   const { weeks, states, kept, of } = useMemo(() => {
     const start = heatmapStart(today, weekStart)
     const days = habitDays(series, rows, start, today, today, opts)
-    const states = new Map(days.map((d) => [d.date, d.state]))
+    const states = new Map(days.map((d) => [d.date, shownState(d, today)]))
     const weeks: (HeatDay | null)[][] = []
     for (let c = 0; c < 53; c++) {
       const col: (HeatDay | null)[] = []
@@ -44,7 +44,7 @@ export function HabitYear({ series, rows, today, opts }: { series: Task; rows: r
     let kept = 0
     let of = 0
     for (const d of days) {
-      if (d.state === 'done' || d.state === 'tiny' || d.state === 'partial') { kept++; of++ } else if (d.state === 'missed') of++
+      if (d.state === 'done' || d.state === 'tiny' || d.state === 'partial') { kept++; of++ } else if (d.state === 'missed' || d.state === 'slipped') of++
     }
     return { weeks, states, kept, of }
   }, [series, rows, today, weekStart, opts])

@@ -39,14 +39,14 @@ const titles = (g: { rows: { task: Task }[] }) => g.rows.map((r) => r.task.title
 
 describe('listDisplayOf', () => {
   it('reads missing, empty and unknown values as the page default', () => {
-    expect(listDisplayOf('project', null)).toEqual({ groupBy: 'section', sortBy: 'position', sortDir: 'asc', rowLayout: 'line', hidden: [], subProjects: false })
-    expect(listDisplayOf('label', { group_by: '', sort_by: 'colour', sort_dir: 'up' }, 'detailed')).toEqual({ groupBy: 'project', sortBy: 'position', sortDir: 'asc', rowLayout: 'detailed', hidden: [] })
+    expect(listDisplayOf('project', null)).toEqual({ groupBy: 'section', sortBy: 'position', sortDir: 'asc', rowLayout: 'line', showCompleted: true, completedInPlace: false, hidden: [], subProjects: false, undatedFirst: false })
+    expect(listDisplayOf('label', { group_by: '', sort_by: 'colour', sort_dir: 'up' }, 'detailed')).toEqual({ groupBy: 'project', sortBy: 'position', sortDir: 'asc', rowLayout: 'detailed', showCompleted: true, hidden: [], undatedFirst: false })
     // The page's own layout wins over the account's.
     expect(listDisplayOf('label', { row_layout: 'line' }, 'detailed').rowLayout).toBe('line')
     // A label page has no sections and no grouping by label; a project none by project.
     expect(listDisplayOf('label', { group_by: 'section' }).groupBy).toBe('project')
     expect(listDisplayOf('project', { group_by: 'project' }).groupBy).toBe('section')
-    expect(listDisplayOf('project', { group_by: 'priority', sort_by: 'deadline', sort_dir: 'desc' })).toEqual({ groupBy: 'priority', sortBy: 'deadline', sortDir: 'desc', rowLayout: 'line', hidden: [], subProjects: false })
+    expect(listDisplayOf('project', { group_by: 'priority', sort_by: 'deadline', sort_dir: 'desc' })).toEqual({ groupBy: 'priority', sortBy: 'deadline', sortDir: 'desc', rowLayout: 'line', showCompleted: true, completedInPlace: false, hidden: [], subProjects: false, undatedFirst: false })
     expect(listDisplayOf('project', { sort_by: fieldSortBy('cccccccc-cccc-4ccc-8ccc-cccccccccccc') }).sortBy).toBe(fieldSortBy('cccccccc-cccc-4ccc-8ccc-cccccccccccc'))
     expect(listDisplayOf('project', { sort_by: 'field:' }).sortBy).toBe('position')
     // urgency-sort: offered on project, label and Inbox pages; Today and Upcoming keep their own orders.
@@ -103,6 +103,39 @@ describe('compareTasks by deadline', () => {
     const none = task({ title: 'None' })
     expect([none, a, b].sort(compareTasks('deadline', 'asc')).map((x) => x.title)).toEqual(['B', 'A', 'None'])
     expect([none, b, a].sort(compareTasks('deadline', 'desc')).map((x) => x.title)).toEqual(['A', 'B', 'None'])
+  })
+})
+
+describe('No date first (GitHub issue #3264)', () => {
+  it('reads and writes the option where it is offered, and only there', async () => {
+    expect(listDisplayOf('project', { undated: 'first' }).undatedFirst).toBe(true)
+    expect(listDisplayOf('label', { undated: 'last' }).undatedFirst).toBe(false)
+    expect(listDisplayOf('inbox', { inbox_undated: 'first' }).undatedFirst).toBe(true)
+    expect(listDisplayOf('today', {}).undatedFirst).toBeUndefined()
+    expect(listDisplayOf('upcoming', {}).undatedFirst).toBeUndefined()
+    expect(isDefaultDisplay('project', { ...defaultListDisplay('project'), undatedFirst: true }, 'line')).toBe(false)
+    await db.delete()
+    await db.open()
+    await setListDisplay({ kind: 'project', id: 'p1' }, { undatedFirst: true })
+    expect(await db.prefs.get('p1')).toMatchObject({ undated: 'first' })
+    await setListDisplay({ kind: 'project', id: 'p1' }, { undatedFirst: false })
+    expect(await db.prefs.get('p1')).toMatchObject({ undated: '' })
+  })
+
+  it('puts tasks without a due date, and their group, first', () => {
+    const late = task({ title: 'Late', due: { date: '2026-10-20' } })
+    const soon = task({ title: 'Soon', due: { date: '2026-10-15' } })
+    const none = task({ title: 'None' })
+    expect([late, none, soon].sort(compareTasks('due', 'asc', { projects: [], undatedFirst: true })).map((x) => x.title)).toEqual(['None', 'Soon', 'Late'])
+    expect([late, none, soon].sort(compareTasks('due', 'desc', { projects: [], undatedFirst: true })).map((x) => x.title)).toEqual(['None', 'Late', 'Soon'])
+    const d1 = task({ title: 'D1', deadline: '2026-10-16' })
+    expect([d1, none].sort(compareTasks('deadline', 'asc', { projects: [], undatedFirst: true })).map((x) => x.title)).toEqual(['None', 'D1'])
+    const sorted = listGroups({ ...projectInput([late, none, soon]), display: { groupBy: 'section', sortBy: 'due', sortDir: 'asc', rowLayout: 'line', undatedFirst: true } })
+    expect(sorted.flatMap(titles)).toEqual(['None', 'Soon', 'Late'])
+    const grouped = listGroups({ ...projectInput([late, none, soon]), display: { groupBy: 'due', sortBy: 'position', sortDir: 'asc', rowLayout: 'line', undatedFirst: true } })
+    expect(titles(grouped[0])).toEqual(['None'])
+    const usual = listGroups({ ...projectInput([late, none, soon]), display: { groupBy: 'due', sortBy: 'position', sortDir: 'asc', rowLayout: 'line' } })
+    expect(titles(usual[usual.length - 1])).toEqual(['None'])
   })
 })
 
@@ -271,12 +304,12 @@ describe('built-in view options (builtin-view-options)', () => {
   })
 
   it('reads every default, and a missing, unknown or not-offered value as the default, writing nothing', async () => {
-    expect(listDisplayOf('today', null)).toEqual({ groupBy: 'day', sortBy: 'due', sortDir: 'asc', rowLayout: 'line', subtasks: false, showCompleted: false, hidden: [] })
-    expect(listDisplayOf('upcoming', undefined, 'detailed')).toEqual({ groupBy: 'none', sortBy: 'due', sortDir: 'asc', rowLayout: 'detailed', subtasks: false, laterInFull: false, hidden: [] })
-    expect(listDisplayOf('inbox', {})).toEqual({ groupBy: 'section', sortBy: 'position', sortDir: 'asc', rowLayout: 'line', hidden: [] })
+    expect(listDisplayOf('today', null)).toEqual({ groupBy: 'day', sortBy: 'due', sortDir: 'asc', rowLayout: 'line', subtasks: false, showCompleted: true, hidden: [] })
+    expect(listDisplayOf('upcoming', undefined, 'detailed')).toEqual({ groupBy: 'none', sortBy: 'due', sortDir: 'asc', rowLayout: 'detailed', subtasks: false, laterInFull: false, showCompleted: true, hidden: [] })
+    expect(listDisplayOf('inbox', {})).toEqual({ groupBy: 'section', sortBy: 'position', sortDir: 'asc', rowLayout: 'line', showCompleted: true, hidden: [], undatedFirst: false })
     // A project's grouping on Today, a newer client's value, a custom field in the Inbox.
     expect(listDisplayOf('today', { today_group_by: 'section', today_sort_by: 'urgency', today_sort_dir: 'sideways', today_subtasks: 'tree' }))
-      .toEqual({ groupBy: 'day', sortBy: 'due', sortDir: 'asc', rowLayout: 'line', subtasks: false, showCompleted: false, hidden: [] })
+      .toEqual({ groupBy: 'day', sortBy: 'due', sortDir: 'asc', rowLayout: 'line', subtasks: false, showCompleted: true, hidden: [] })
     // The day order (day-manual-order D1): Manual order under every grouping of Today, and in Upcoming.
     expect(listDisplayOf('today', { today_group_by: 'section', today_sort_by: 'position' }).sortBy).toBe('position')
     expect(listDisplayOf('upcoming', { upcoming_sort_by: 'position' }).sortBy).toBe('position')
@@ -286,7 +319,7 @@ describe('built-in view options (builtin-view-options)', () => {
       .toMatchObject({ groupBy: 'section', sortBy: 'position' })
     // Each view reads its own fields.
     const row = { today_group_by: 'project', today_sort_by: 'title', today_sort_dir: 'desc', today_row_layout: 'detailed', today_subtasks: 'nested', inbox_group_by: 'label', upcoming_sort_by: 'priority' }
-    expect(listDisplayOf('today', row)).toEqual({ groupBy: 'project', sortBy: 'title', sortDir: 'desc', rowLayout: 'detailed', subtasks: true, showCompleted: false, hidden: [] })
+    expect(listDisplayOf('today', row)).toEqual({ groupBy: 'project', sortBy: 'title', sortDir: 'desc', rowLayout: 'detailed', subtasks: true, showCompleted: true, hidden: [] })
     expect(listDisplayOf('inbox', row)).toMatchObject({ groupBy: 'label', sortBy: 'position' })
     expect(listDisplayOf('upcoming', row)).toMatchObject({ sortBy: 'priority', subtasks: false })
     expect(listDisplayOf('today', { today_sort_by: fieldSortBy('cccccccc-cccc-4ccc-8ccc-cccccccccccc') }).sortBy).toBe(fieldSortBy('cccccccc-cccc-4ccc-8ccc-cccccccccccc'))
@@ -309,6 +342,15 @@ describe('built-in view options (builtin-view-options)', () => {
     await setListDisplay({ kind: 'inbox' }, { subtasks: true })
     expect(await db.userPrefs.get('me')).toMatchObject({ today_subtasks: '' })
     expect((await db.userPrefs.get('me')) as unknown as Record<string, unknown>).not.toHaveProperty('inbox_subtasks')
+  })
+
+  it('keeps Priority details on by default and resets only the chosen list', async () => {
+    await setListDisplay({ kind: 'today' }, { hidden: ['priority_details'], rowLayout: 'detailed' })
+    const prefs = await db.userPrefs.get('me')
+    expect(listDisplayOf('today', prefs)).toMatchObject({ hidden: ['priority_details'], rowLayout: 'detailed' })
+    expect(listDisplayOf('upcoming', prefs).hidden).toEqual([])
+    await resetListDisplay({ kind: 'today' })
+    expect(listDisplayOf('today', await db.userPrefs.get('me')).hidden).toEqual([])
   })
 
   it('Reset writes "" to that view\'s non-empty fields only and leaves the other views alone', async () => {
@@ -342,24 +384,62 @@ describe('built-in view options (builtin-view-options)', () => {
     expect((await db.userPrefs.get('me'))?.today_manual_order).toEqual([])
   })
 
-  it('Today\'s Completed tasks is the Done today preference: the mode\'s default until stored, written as one op, cleared by Reset (today-show-completed)', async () => {
-    expect(listDisplayOf('today', { method_mode: 'lists' }).showCompleted).toBe(false)
-    expect(listDisplayOf('today', { method_mode: 'companion' }).showCompleted).toBe(true)
-    expect(listDisplayOf('today', { method_mode: 'companion', today_done: 'hidden' }).showCompleted).toBe(false)
-    expect(listDisplayOf('today', { today_done: 'shown' }).showCompleted).toBe(true)
-    expect(listDisplayOf('today', { today_done: 'later' }).showCompleted).toBe(false)
-    expect(listDisplayOf('upcoming', { today_done: 'shown' })).not.toHaveProperty('showCompleted')
-    expect(listDisplayOf('inbox', { today_done: 'shown' })).not.toHaveProperty('showCompleted')
-    // Its default follows the mode, so it never makes the display read as changed.
-    expect(isDefaultDisplay('today', listDisplayOf('today', { method_mode: 'companion' }), 'line')).toBe(true)
-    await setListDisplay({ kind: 'today' }, { showCompleted: true })
-    await setListDisplay({ kind: 'upcoming' }, { showCompleted: true })
-    expect((await db.outbox.toArray()).map((o) => [o.field, o.value])).toEqual([['today_done', 'shown']])
-    await setListDisplay({ kind: 'today' }, { showCompleted: false })
-    expect((await db.userPrefs.get('me'))?.today_done).toBe('hidden')
+  it('Completed tasks: shown unless hidden on every page, one field each, cleared by Reset (completed-everywhere)', async () => {
+    const fields = { today: 'today_done', upcoming: 'upcoming_done', inbox: 'inbox_done', anytime: 'anytime_done', someday: 'someday_done', assigned: 'assigned_done', place: 'place_done' } as const
+    for (const kind of Object.keys(fields) as (keyof typeof fields)[]) {
+      expect(listDisplayOf(kind, null).showCompleted, kind).toBe(true)
+      expect(listDisplayOf(kind, { [fields[kind]]: 'later' }).showCompleted, kind).toBe(true)
+      const hidden = listDisplayOf(kind, { [fields[kind]]: 'hidden' })
+      expect(hidden.showCompleted, kind).toBe(false)
+      expect(isDefaultDisplay(kind, hidden, 'line'), kind).toBe(false)
+      expect(isDefaultDisplay(kind, listDisplayOf(kind, {}), 'line'), kind).toBe(true)
+      await db.outbox.clear()
+      await setListDisplay({ kind }, { showCompleted: false })
+      expect((await db.outbox.toArray()).map((o) => [o.field, o.value])).toEqual([[fields[kind], 'hidden']])
+      await db.outbox.clear()
+      await resetListDisplay({ kind })
+      expect((await db.outbox.toArray()).map((o) => [o.field, o.value])).toEqual([[fields[kind], '']])
+    }
+    expect(listDisplayOf('label', { completed: 'hidden' }).showCompleted).toBe(false)
+    expect(listDisplayOf('label', {})).not.toHaveProperty('completedInPlace')
+    expect(listDisplayOf('project', { completed: 'hidden', completed_in_place: 'on' })).toMatchObject({ showCompleted: false, completedInPlace: true })
+  })
+
+  it('offers only Nest subtasks on Anytime, Someday and Assigned to me, stored per view in user_prefs and reset (nest-subtasks-more-views)', async () => {
+    // Their fixed project grouping and order stay; a missing or unknown value reads flat.
+    expect(listDisplayOf('anytime', null)).toEqual({ ...defaultListDisplay('anytime'), subtasks: false })
+    expect(listDisplayOf('anytime', {})).toMatchObject({ groupBy: 'project', sortBy: 'position', subtasks: false })
+    expect(listDisplayOf('someday', { someday_subtasks: 'tree' })).toMatchObject({ groupBy: 'project', sortBy: 'position', subtasks: false })
+    expect(listDisplayOf('assigned', { assigned_subtasks: 'nested' }, 'detailed')).toMatchObject({ groupBy: 'project', sortBy: 'due', rowLayout: 'detailed', subtasks: true })
+    expect(listDisplayOf('anytime', { anytime_subtasks: 'nested' }).subtasks).toBe(true)
+    // Each field is its own view's: another view's or an unoffered value does nothing.
+    expect(listDisplayOf('someday', { anytime_subtasks: 'nested' }).subtasks).toBe(false)
+    expect(listDisplayOf('assigned', { assigned_row_layout: 'detailed', assigned_sort_by: 'title' }, 'line')).toMatchObject({ rowLayout: 'line', sortBy: 'due' })
+    // Reset is offered only while Nest subtasks is on; the other views' choices do not count.
+    expect(isDefaultDisplay('anytime', listDisplayOf('anytime', {}), 'detailed')).toBe(true)
+    expect(isDefaultDisplay('anytime', listDisplayOf('anytime', { anytime_subtasks: 'nested' }), 'detailed')).toBe(false)
+    expect(isDefaultDisplay('someday', listDisplayOf('someday', { someday_subtasks: 'nested' }))).toBe(false)
+    expect(isDefaultDisplay('assigned', listDisplayOf('assigned', { assigned_subtasks: 'nested' }))).toBe(false)
+
+    await setListDisplay({ kind: 'anytime' }, { subtasks: true })
+    await setListDisplay({ kind: 'someday' }, { subtasks: false })
+    await setListDisplay({ kind: 'assigned' }, { subtasks: true })
+    // Ordering and grouping are not offered: nothing is written for them.
+    await setListDisplay({ kind: 'assigned' }, { sortBy: 'title', groupBy: 'priority' })
+    expect(await db.userPrefs.get('me')).toMatchObject({ anytime_subtasks: 'nested', someday_subtasks: '', assigned_subtasks: 'nested' })
+    expect(await db.outbox.toArray()).toHaveLength(3)
+    expect((await db.outbox.toArray()).map((o) => o.field).sort()).toEqual(['anytime_subtasks', 'assigned_subtasks', 'someday_subtasks'])
+    expect(listDisplayOf('anytime', await db.userPrefs.get('me')).subtasks).toBe(true)
+    expect(listDisplayOf('someday', await db.userPrefs.get('me')).subtasks).toBe(false)
+
     await db.outbox.clear()
-    await resetListDisplay({ kind: 'today' })
-    expect((await db.outbox.toArray()).map((o) => [o.field, o.value])).toEqual([['today_done', '']])
+    await resetListDisplay({ kind: 'assigned' })
+    expect((await db.outbox.toArray()).map((o) => [o.field, o.value])).toEqual([['assigned_subtasks', '']])
+    expect(listDisplayOf('assigned', await db.userPrefs.get('me')).subtasks).toBe(false)
+    expect(listDisplayOf('anytime', await db.userPrefs.get('me')).subtasks).toBe(true)
+    await db.outbox.clear()
+    await resetListDisplay({ kind: 'someday' })
+    expect(await db.outbox.count()).toBe(0)
   })
 
   it('two devices, two fields: a grouping on one and an order on the other both survive', async () => {

@@ -111,6 +111,14 @@ A run plans every step against your tasks and what the earlier steps planned (a 
 
 At most 20 steps, 60 seconds per run, 500 items written per run (each task, comment, notification, delivery and email counts one), lists of 500 items, texts of 64 KB, and 10 emails per routine and 20 per account a day. A run counts once against the rule limits, however many steps it has.
 
+## Run a routine from another app
+
+Choose **When an app calls its address** as the trigger, save the routine, and open the trigger's details: **Create address** shows a private web address once, with **Copy**. Anything that can send a POST request to it runs the routine: a phone shortcut, Home Assistant (`rest_command`), n8n, Node-RED, a cron job with `curl -X POST <address>`. The routine runs as you, just as if you had pressed **Run now**, and its History says *Called from its address*. What the app sends is not read; the trigger's value is the day of the call.
+
+For example, *When an app calls its address → Log a habit: Walk, done*: a shortcut that runs when your health app reports the day's steps ticks Walk for today.
+
+The address is the only key, so treat it like a password. **New address** replaces it (the old one stops at once) and **Remove** deletes it; both ask for your password if you signed in a while ago. Turning the routine off, changing its trigger or deleting it makes the address stop working. An address can be called 60 times an hour; a tool that retries can send an `Idempotency-Key` header so a repeated call runs only once ([API](api.md#a-routines-address)).
+
 ## AI steps
 
 Some steps need judgement: *turn these meeting notes into tasks*, *sort the Inbox into Work and Home*, *summarise what I finished this week*. **Ask AI** takes your instruction (up to 2,000 characters) and up to three values from earlier steps (text, lines, tasks or a project; tasks are sent with their title, due date, priority, labels and project) and answers as text or as lines. **Summarise** turns text, lines or tasks into a short (about 50 words) or medium (about 150 words) summary. A routine holds at most three AI steps.

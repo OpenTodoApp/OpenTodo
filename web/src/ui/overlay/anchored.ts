@@ -77,7 +77,17 @@ export function useAnchored(open: unknown, anchor: RefObject<ReferenceElement | 
     if (watched) resized?.observe(watched)
     resized?.observe(el)
     const stop = autoUpdate(a, el, update, { elementResize: false, ...(opts.current.follow ? {} : { ancestorScroll: false, ancestorResize: false, layoutShift: false }) })
-    return () => { live = false; stop(); resized?.disconnect(); cancelAnimationFrame(frame) }
+    // A panel that opens inside an ancestor still sliding in (the docked task panel) is fixed to
+    // that ancestor while its transform runs; when the motion ends, its box is the viewport's
+    // again, so the panel is placed once more or it lands off by the ancestor's offset.
+    const settled = (e: Event) => { if (e.target instanceof Node && e.target.contains(el)) { cancelAnimationFrame(frame); frame = requestAnimationFrame(update) } }
+    document.addEventListener('animationend', settled, true)
+    document.addEventListener('transitionend', settled, true)
+    return () => {
+      live = false; stop(); resized?.disconnect(); cancelAnimationFrame(frame)
+      document.removeEventListener('animationend', settled, true)
+      document.removeEventListener('transitionend', settled, true)
+    }
   }, [open, anchor, panel, placement])
 
   return pos

@@ -286,7 +286,7 @@ export function LiteralPicker({ step, def, ctx, onSet, me }: { step: RoutineStep
     case 'actions':
       // A shared routine moves tasks within its own project only (issue #3024).
       return <ActionFields value={(v ?? {}) as RuleActions} onChange={(x) => onSet({ literal: x })} encrypted={encrypted} webhooks={n.webhooks}
-        names={ctx.project ? { ...n, projects: ctx.names.projects.filter((p) => p.id === ctx.project) } : n} sharedProjects={ctx.project ? NONE : shared} />
+        names={ctx.project ? { ...n, projects: ctx.names.projects.filter((p) => p.id === ctx.project) } : n} sharedProjects={ctx.project ? NONE : shared} trash={step.kind === 'change_tasks'} />
     case 'condition':
       return <ConditionFields value={(v ?? {}) as RuleCondition} onChange={(x) => onSet({ literal: x })} names={n} />
     case 'where': {

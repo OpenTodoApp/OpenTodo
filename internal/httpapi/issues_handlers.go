@@ -28,18 +28,18 @@ func (s *Server) handleCreateIssueConnection(w http.ResponseWriter, r *http.Requ
 		return
 	}
 	if in.Provider == nil || !issues.ValidProvider(*in.Provider) {
-		writeFieldError(w, "provider", `provider must be "github" or "gitlab"`)
+		writeFieldError(w, "provider", "provider must be one of "+strings.Join(issues.Providers(), ", "))
 		return
 	}
 	raw := ""
 	if in.Host != nil {
 		raw = *in.Host
 	}
-	host, ok := s.checkIssueHost(w, ctx, raw)
+	host, ok := s.checkIssueHost(w, ctx, *in.Provider, raw)
 	if !ok {
 		return
 	}
-	token, ok := checkIssueToken(w, in.Token)
+	token, ok := checkIssueToken(w, *in.Provider, in.Token)
 	if !ok {
 		return
 	}
@@ -54,7 +54,7 @@ func (s *Server) handleCreateIssueConnection(w http.ResponseWriter, r *http.Requ
 	if !ok {
 		return
 	}
-	filter, ok := checkIssueFilter(w, in.Filter)
+	filter, ok := checkIssueFilter(w, *in.Provider, in.Filter)
 	if !ok {
 		return
 	}
@@ -122,7 +122,7 @@ func (s *Server) issuePatch(w http.ResponseWriter, r *http.Request, cur *issues.
 		return p, nil, false
 	}
 	if in.Host != nil {
-		host, ok := s.checkIssueHost(w, ctx, *in.Host)
+		host, ok := s.checkIssueHost(w, ctx, cur.Provider, *in.Host)
 		if !ok {
 			return p, nil, false
 		}
@@ -155,7 +155,7 @@ func (s *Server) issuePatch(w http.ResponseWriter, r *http.Request, cur *issues.
 		}
 	}
 	if in.Filter != nil {
-		f, ok := checkIssueFilter(w, in.Filter)
+		f, ok := checkIssueFilter(w, cur.Provider, in.Filter)
 		if !ok {
 			return p, nil, false
 		}
@@ -232,7 +232,7 @@ func (s *Server) handlePatchIssueConnection(w http.ResponseWriter, r *http.Reque
 	}
 	var token string
 	if in.Token != nil {
-		if token, ok = checkIssueToken(w, in.Token); !ok {
+		if token, ok = checkIssueToken(w, cur.Provider, in.Token); !ok {
 			return
 		}
 		p.TokenReplaced = true

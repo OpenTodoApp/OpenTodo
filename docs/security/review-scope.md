@@ -66,6 +66,8 @@ Each item names the section of the threat model that describes its controls and 
 | `web-client` | Rendering of user content (Markdown, links), the service worker, the share target | [Web client](threat-model.md#web-client) | `web/src`, `web/src/push-sw.js` |
 | `android-and-ios-bridges` | The native shells' bridge to the web app | [Android and iOS bridges](threat-model.md#android-and-ios-bridges) | `web/src/lib/shell.ts`, `mobile/android`, `mobile/ios` |
 | `container-image` | The image's base, user, build and signing | [Container image](threat-model.md#container-image) | `Dockerfile`, `.github/workflows/ci.yml` |
+| `release-pipeline` | Release tags, protected environments, signing jobs, caches, workflow permissions | [Release pipeline](threat-model.md#release-pipeline) | `.github/workflows`, `scripts/release`, `internal/websign` |
+| `push-relay` | The stateless relay that wakes the iPhone app through Apple's push service | [Push relay](threat-model.md#push-relay) | `cmd/opentodo-push-relay`, `internal/pushrelay` |
 
 ## Out of scope
 

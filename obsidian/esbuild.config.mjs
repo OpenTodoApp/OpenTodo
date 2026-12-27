@@ -18,8 +18,8 @@ import esbuild from 'esbuild'
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url))
 
-/** The budget of main.js, minified: 250 KB in obsidian-plugin, 400 KB with the vault engine (obsidian-vault-sync, design "Size"). */
-export const BUDGET_BYTES = 400 * 1024
+/** The budget of main.js, minified: 250 KB in obsidian-plugin, 400 KB with the vault engine (obsidian-vault-sync, design "Size"), 408 KB with the whole vault's deletions (obsidian-whole-vault-deletions, design "Size"), 416 KB with the Russian catalogue (#3513; 414.9 KB on 2026-12-24), 418 KB with quick add's counts written as words (triage-fixes-2026-12-25, #3625; 416.5 KB), 420 KB with the short link of a sent line (obsidian-short-link, #3547; 419.0 KB), 456 KB with the Ukrainian catalogue (#3497; about 34 KB: Obsidian loads one main.js, so a catalogue cannot load on demand). */
+export const BUDGET_BYTES = 456 * 1024
 
 /** Modules Obsidian provides at run time. */
 const EXTERNAL = ['obsidian', 'electron', '@codemirror/*', '@lezer/*', ...builtinModules, ...builtinModules.map((m) => `node:${m}`)]
@@ -46,6 +46,9 @@ export async function build({ watch = false, outdir = here('./dist') } = {}) {
     platform: 'browser',
     target: 'es2022',
     minify: !watch,
+    // UTF-8 instead of the ASCII-escaping default: Russian and the other
+    // non-English catalogues cost about a third less in the size budget.
+    charset: 'utf8',
     sourcemap: watch ? 'inline' : false,
     treeShaking: true,
     legalComments: 'none',

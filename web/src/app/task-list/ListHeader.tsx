@@ -3,7 +3,8 @@
 // phone list alike.
 import { type ReactNode } from 'react'
 import type { Label } from '../../lib/types'
-import { hueFor, PageHeader } from '../../ui'
+import { PageHeader } from '../../ui'
+import { ProjectMark } from '../ProjectMark'
 import { AwayHost } from '../away/AwayMenu'
 import { BriefingText } from '../Briefing'
 import type { Briefing } from '../../lib/briefing'
@@ -13,6 +14,7 @@ import type { ListRoute } from './useListModel'
 import { useListMenu } from './ListMenu'
 import { ViewsCrumb } from '../views/ViewsCrumb'
 import { useReviewRow } from '../../lib/localData'
+import { useFeature } from '../../lib/features'
 import { yesterdaysNote } from '../../lib/review'
 import { t } from '../../lib/i18n'
 import { useToday } from '../useViews'
@@ -48,14 +50,15 @@ export function ListHeader({ route, title, label, meta, subtitle, briefing, brie
   // The line written in Close the day (close-the-day D7) leads Today until the day is closed again (fewer-destinations D5).
   const review = useReviewRow()
   const today = useToday()
-  const note = route.view === 'today' ? yesterdaysNote(review, today) : null
+  const reviewsOn = useFeature('reviews')
+  const note = route.view === 'today' && reviewsOn ? yesterdaysNote(review, today) : null
   const lead = briefing && <BriefingText briefing={briefing} brief={briefBriefing} />
   // Print… ends every list's menu (print-lists); the Inbox and a label have their own menu.
   return (
     <>
       <PageHeader title={route.view === 'someday' || route.view === 'assigned' ? <ViewsCrumb name={title} /> : title} help={HELP_SCREENS[route.view] ?? 'inbox'} actions={phone ? phone.slots : actions} barActions={!!phone}
         overflow={overflow}
-        leading={label && <span className="h-3 w-3 rounded-full bg-hue-solid" data-hue={hueFor(label.color)} />}
+        leading={label && <ProjectMark project={label} size="md" />}
         meta={meta} subtitle={subtitle} menu={menu} kind={route.view === 'today' || route.view === 'upcoming' ? 'day' : 'tool'}
         briefing={note ? <>{lead}{lead && ' '}<span data-yesterday-line><span className="text-muted">{t('Yesterday’s line')}</span> <span className="user-text">“{note}”</span></span></> : lead} />
       {route.view === 'today' && <AwayHost />}

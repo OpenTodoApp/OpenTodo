@@ -39,10 +39,14 @@ func nullable(s schema) schema {
 // kindSchemas maps every op kind name (internal/sync kindnames.go) to its
 // schema. The compound shapes are component schemas (kindComponents).
 var kindSchemas = map[string]schema{
+	"task_state_map": {"type": "object", "additionalProperties": schema{"type": "object", "required": []any{"workspace_id", "available", "blocked", "blocks", "waiting_in_sequence"}, "properties": schema{
+		"workspace_id": schema{"type": "string"}, "available": schema{"type": "boolean"}, "blocked": schema{"type": "boolean"}, "blocks": schema{"type": "integer"}, "waiting_in_sequence": schema{"type": "boolean"},
+	}}},
 	"string":         {"type": "string"},
 	"id":             {"type": "string", "description": "An id: a UUID, or for some entities a name-based id."},
 	"clock":          {"type": "string", "description": "A wall-clock time, HH:MM.", "pattern": `^\d{2}:\d{2}$`},
 	"nullable_clock": {"type": []any{"string", "null"}, "description": "A wall-clock time, HH:MM, or null.", "pattern": `^\d{2}:\d{2}$`},
+	"event_at":       {"type": []any{"string", "null"}, "description": "A calendar event's start as wall time, YYYY-MM-DD or YYYY-MM-DDTHH:MM, or null.", "pattern": `^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?$`},
 	"weekdays":       {"type": "string", "description": "Weekdays as a string of ISO weekday numbers (1 Monday … 7 Sunday)."},
 	// A task's energy and sector: REST answers null for none and takes null or
 	// "" to clear (presentOptional, checkEnergy, checkSector).
@@ -73,6 +77,7 @@ var kindSchemas = map[string]schema{
 	"order_list":       {"type": "array", "items": schema{"type": "string"}, "description": "Ids in their display order."},
 	"reminder_kind":    {"type": "string", "enum": []any{"relative", "absolute", "deadline", "arrive", "leave"}},
 	"due":              nullable(ref("Due")),
+	"time_blocks":      {"type": "array", "maxItems": 20, "items": ref("TimeBlock"), "description": "A task's time blocks besides the one at its due time and estimate (docs/api.md \"Task fields\"); [] for none."},
 	"origin":           {"anyOf": []any{ref("Origin"), schema{"type": "string", "description": "Ciphertext on an end-to-end encrypted account."}, schema{"type": "null"}}},
 	"location":         {"anyOf": []any{ref("Location"), schema{"type": "string", "description": "Ciphertext on an end-to-end encrypted account."}, schema{"type": "null"}}},
 	"geo":              {"anyOf": []any{ref("Geo"), schema{"type": "string", "description": "Ciphertext on an end-to-end encrypted account."}, schema{"type": "null"}}},
@@ -96,6 +101,11 @@ var kindComponents = map[string]schema{
 		"date": schema{"type": "string", "format": "date", "description": "YYYY-MM-DD."},
 		"time": schema{"type": "string", "pattern": `^\d{2}:\d{2}$`, "description": "Optional wall-clock time, HH:MM."},
 		"tz":   schema{"type": "string", "description": "Optional IANA time zone, only with `time`: the due is then the instant `date time` in that zone."},
+	}},
+	"TimeBlock": {"type": "object", "required": []any{"date", "time", "minutes"}, "additionalProperties": false, "description": "One time block of a task.", "properties": schema{
+		"date":    schema{"type": "string", "format": "date", "description": "YYYY-MM-DD."},
+		"time":    schema{"type": "string", "pattern": `^\d{2}:\d{2}$`, "description": "The start, HH:MM."},
+		"minutes": schema{"type": "integer", "minimum": 1, "maximum": 1440, "description": "The length in minutes."},
 	}},
 	"Location": {"type": "object", "properties": schema{
 		"name": schema{"type": "string"}, "address": schema{"type": "string"},
@@ -140,6 +150,7 @@ var fieldSchemas = map[string]schema{
 // empty list), with the type read from the code that sets them. A field named
 // here gets the type while its analysed type is `when`.
 var fieldTypes = map[string]struct{ when, typ string }{
+	"task_state": {"object", "task_state_map"},
 	// membersView and workspaceView.
 	"pending": {"any", "pending_members"},
 	// handleAuditList: the next page's cursor, null on the last page.
@@ -189,6 +200,10 @@ var subprojectsQuery = schema{"name": "subprojects", "in": "query", "required": 
 // routeAnswers: removing a member or a group grant answers 204, or 200 with
 // only {subprojects} when the removal included the sub-projects.
 var routeAnswers = map[string]routeAnswer{
+	"GET /api/v1/tasks": {query: []schema{
+		{"name": "workspace_id", "in": "query", "schema": schema{"type": "string"}, "description": "Select the effective workspace, including inherited tasks."},
+		{"name": "include_state", "in": "query", "schema": schema{"type": "boolean"}, "description": "Include task_state keyed by task ID."},
+	}},
 	"DELETE /api/v1/projects/{id}/members/{userId}": {only: "subprojects", statuses: []string{"200", "204"}, query: []schema{subprojectsQuery}},
 	"DELETE /api/v1/projects/{id}/grants/{groupId}": {only: "subprojects", statuses: []string{"200", "204"}, query: []schema{subprojectsQuery}},
 }

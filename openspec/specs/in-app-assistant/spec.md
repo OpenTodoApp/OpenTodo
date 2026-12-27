@@ -826,11 +826,11 @@ For an encrypted account using the on-device assistant, the composer SHALL offer
 - **WHEN** the device's model server refuses the image part
 - **THEN** the answer says the model on this device does not read photos and the message's text can be sent without them
 
-### Requirement: Ramble from the command palette
-Where the assistant is available to the user, the command palette SHALL offer "Ramble into tasks", which SHALL open the assistant (the page's composer when the Assistant page is open, otherwise the panel, a full-screen sheet on a phone) with the `capture` skill chosen and, when voice capture is on for the device, the microphone listening. It SHALL have no default keyboard shortcut and SHALL add no sidebar destination. Where the assistant is not available, the entry SHALL NOT be listed.
+### Requirement: Talk it into tasks from the command palette
+Where the assistant is available to the user, the command palette SHALL offer "Talk it into tasks", found also by the search word "ramble", which SHALL open the assistant (the page's composer when the Assistant page is open, otherwise the panel, a full-screen sheet on a phone) with the `capture` skill chosen and, when voice capture is on for the device, the microphone listening. It SHALL have no default keyboard shortcut and SHALL add no sidebar destination. Where the assistant is not available, the entry SHALL NOT be listed.
 
 #### Scenario: Ramble from the palette
-- **WHEN** a user with the assistant and voice capture on opens the command palette and chooses "Ramble into tasks"
+- **WHEN** a user with the assistant and voice capture on opens the command palette and chooses "Talk it into tasks"
 - **THEN** the panel opens with "Turn this into tasks" chosen and the microphone listening
 
 #### Scenario: Voice capture off
@@ -839,7 +839,11 @@ Where the assistant is available to the user, the command palette SHALL offer "R
 
 #### Scenario: No assistant
 - **WHEN** the assistant is off on the server
-- **THEN** the palette lists no "Ramble into tasks"
+- **THEN** the palette lists no "Talk it into tasks"
+
+#### Scenario: The old word still finds it
+- **WHEN** a user with the assistant types "ramble" in the command palette
+- **THEN** "Talk it into tasks" is listed
 
 ### Requirement: Assistant consent covers routines
 The consent disclosure, for the server's assistant and for the on-device assistant, SHALL say that routines with AI steps send their inputs to the provider on schedule or on events, while the user may not be present, and which fields may be sent. Accepting it SHALL record consent for routines with the disclosure's version through `PUT /api/v1/me/assistant`; without it AI steps SHALL be unavailable with reason `ai_no_consent`, while the user's other assistant use keeps its existing consent. Routine AI calls SHALL use the assistant's provider and key rules, model response checks and prompt-injection defences, SHALL offer the model no tools, and SHALL be recorded in the user's usage tagged `routine` and counted toward the monthly allowance.

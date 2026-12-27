@@ -15,7 +15,7 @@ import { priorityShort } from './priority'
 import { dayPartName } from './dayParts'
 
 /** One page of history; ciphertext values (OpenSpec e2ee) are decrypted for display. */
-export async function fetchHistory(entity: 'task' | 'project', id: string, before?: number): Promise<HistoryPage> {
+export async function fetchHistory(entity: 'task' | 'project' | 'note', id: string, before?: number): Promise<HistoryPage> {
   const page = await api.history(entity, id, before)
   const decrypted = await Promise.all(page.changeSets.map(async (s) => ({ ...s, changes: await decryptChanges(entity, id, s.changes, s.ts) })))
   // A write that kept the value (for example the plain-text copy of a note rewritten
@@ -41,6 +41,7 @@ export function deviceLabel(set: Pick<ChangeSet, 'device' | 'userId' | 'device_l
     : set.device.startsWith('caldav:') ? t('a calendar app (CalDAV)')
     : set.device.startsWith('issues:') ? t('issue import')
     : set.device.startsWith('calsync:') ? t('calendar sync')
+    : set.device.startsWith('event:') ? t('a calendar event')
     : set.device.startsWith('a2a:') ? t('an A2A agent')
     : set.device.startsWith('public:') ? t('a public link')
     : set.device.startsWith('vault:') ? t('a Markdown vault')

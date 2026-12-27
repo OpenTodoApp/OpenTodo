@@ -6,12 +6,16 @@ import { originFromUrl } from '../lib/taskOrigin'
 import { allowsAppLink, appLinkActivation, useAppLinkSchemes } from '../lib/appLinks'
 import { t } from '../lib/i18n'
 import { Icon, Tooltip } from '../ui'
+import { calloutOfQuote } from '../lib/callout'
+import { Callout } from './Callout'
 import { CodeBlock } from './CodeBlock'
 
 /** What the app resolves on the device: embedded attachments and links to tasks. */
 export interface MarkdownEmbeds {
   Image: ComponentType<{ id: string; alt: string; taskId: string | null }>
   RefLink: ComponentType<{ kind: 'task' | 'note' | 'project'; id: string; children: ReactNode }>
+  /** Another note shown in place (note-embeds); without it the embed reads as a link. */
+  Note?: ComponentType<{ id: string; label: string }>
 }
 
 export interface MarkdownProps {
@@ -67,8 +71,12 @@ function renderBlock(b: Block, i: number, ctx: Ctx): ReactNode {
       return <p key={i} className={isTaskLine(b.c) ? 'task-line' : undefined}>{inl(b.c)}</p>
     case 'pre':
       return <CodeBlock key={i} text={b.v} lang={b.lang} />
-    case 'quote':
+    case 'quote': {
+      // A quote led by `[!NOTE]` and the like is a callout box (note-callouts).
+      const callout = calloutOfQuote(b.c)
+      if (callout) return <Callout key={i} kind={callout.kind}>{callout.blocks.map((x, k) => renderBlock(x, k, ctx))}</Callout>
       return <blockquote key={i} className="space-y-2 border-s-2 border-input ps-2 text-muted">{b.c.map((x, k) => renderBlock(x, k, ctx))}</blockquote>
+    }
     case 'h': {
       const h = HEADING[b.level] ?? { tag: 'h4' as const, cls: 'text-body font-semibold text-strong' }
       const Tag = h.tag
@@ -86,6 +94,9 @@ function renderBlock(b: Block, i: number, ctx: Ctx): ReactNode {
       )
     case 'img':
       return ctx.embeds ? <ctx.embeds.Image key={i} id={b.id} alt={b.alt} taskId={ctx.taskId} /> : <ImagePlaceholder key={i} text={t('Image')} alt={b.alt} />
+    case 'embed':
+      if (ctx.embeds?.Note) return <ctx.embeds.Note key={i} id={b.id} label={b.label} />
+      return <p key={i}>{ctx.embeds ? <ctx.embeds.RefLink kind="note" id={b.id}>{b.label}</ctx.embeds.RefLink> : b.label}</p>
     case 'list': {
       if (b.checks) {
         // Check items read as a list of read-only boxes; editing happens in the editor.

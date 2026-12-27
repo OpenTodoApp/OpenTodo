@@ -165,6 +165,8 @@ func (s *Server) registerFeatureRoutes(mux *routes) {
 	s.registerSplitRoutes(mux)
 	// Habits for scripts, shortcuts and the CLI (OpenSpec change habits-assistant).
 	s.registerHabitRoutes(mux)
+	// Partners who see a habit and cheer (OpenSpec change habit-partners).
+	s.registerHabitPartnerRoutes(mux)
 	// End-to-end encryption (OpenSpec `e2ee`): wrapped key record and history purge.
 	s.registerEncryptionRoutes(mux)
 	// Read-only MCP endpoint and its owner toggle (OpenSpec `mcp-server`).
@@ -202,7 +204,8 @@ func (s *Server) registerDataRoutes(mux *routes) {
 	mux.handle("GET /api/v1/import/jobs/{id}/items", signedIn, s.handleImportItems)
 	mux.handle("POST /api/v1/import/jobs/{id}/undo", signedIn.DemoDenied(), s.handleImportUndo)
 	// A saved view's tasks, evaluated on the server (rest-view-tasks).
-	mux.handle("GET /api/v1/views/{id}/tasks", signedIn, s.handleViewTasks)
+	mux.handle("GET /api/v1/views/{id}/tasks", signedIn.Workspaces(), s.handleViewTasks)
+	mux.handle("POST /api/v1/tasks/query", signedIn.Workspaces(), s.handleTaskQuery)
 	mux.handle("GET /api/v1/{collection}", signedIn.Workspaces(), s.handleList)
 	mux.handle("POST /api/v1/{collection}", signedIn.Workspaces(), s.handleCreate)
 	mux.handle("GET /api/v1/{collection}/{id}", signedIn.Workspaces(), s.handleGet)

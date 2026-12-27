@@ -20,7 +20,7 @@ Look for a duration filter chip in the list's header, then in **Completed**, the
 
 ## Changes don't show up on my other device
 
-**Offline · 3 pending** at the top right means the changes are still waiting on that device; click the status to sync right away. [What Sync error, Signed out and Locked mean](troubleshooting-sync.md#changes-dont-show-up-on-my-other-device).
+**Offline · 3 pending** in the sidebar means the changes are still waiting on that device. Open the status and choose **Retry** to sync right away. [What Sync error, Signed out and Locked mean](troubleshooting-sync.md#changes-dont-show-up-on-my-other-device).
 
 ## I can't sign in
 

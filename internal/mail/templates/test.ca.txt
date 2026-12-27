@@ -1,0 +1,5 @@
+Missatge de prova d’OpenTodo
+
+Aquest és un missatge de prova del servidor OpenTodo de {{.Origin}}.
+
+El correu sortint funciona: ara es poden enviar per correu els restabliments de contrasenya, les confirmacions de registre i les invitacions. No cal que facis res.

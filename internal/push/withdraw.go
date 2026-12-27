@@ -109,14 +109,8 @@ func (s *Service) withdraw(ctx context.Context, e notify.Completed) {
 		return
 	}
 	b, _ := json.Marshal(WithdrawPayload{Type: "withdraw", TaskID: e.TaskID, SeriesID: e.SeriesID})
-	now := s.now()
 	var wg gosync.WaitGroup
 	for _, uid := range users {
-		subs, err := s.ListByUser(ctx, uid)
-		if err != nil {
-			s.log.Warn("push: list subscriptions", "err", err)
-			continue
-		}
 		// With one reminder the withdrawal takes its topic, so a reminder push
 		// still waiting at the push service (the device is offline) is replaced
 		// by it and never shown.
@@ -124,20 +118,57 @@ func (s *Service) withdraw(ctx context.Context, e notify.Completed) {
 		if ids := reminders[uid]; len(ids) == 1 {
 			topic = topicFor(ids[0])
 		}
-		for _, sub := range subs {
-			if sub.Disabled(now) || !sub.Notify.Reminder || silentRefused(sub.Endpoint) {
-				continue
-			}
-			wg.Add(1)
-			go func(sub *Subscription) {
-				defer wg.Done()
-				if res, err := s.Send(ctx, sub, b, topic); res == Failed {
-					s.log.Warn("push send failed", "subscription", sub.ID, "err", err)
-				}
-			}(sub)
-		}
+		s.sendWithdrawal(ctx, &wg, uid, b, topic)
 	}
 	wg.Wait()
+}
+
+// sendWithdrawal pushes a withdrawal to the user's subscriptions that take
+// reminders, skipping the push services that refuse silent pushes.
+func (s *Service) sendWithdrawal(ctx context.Context, wg *gosync.WaitGroup, uid string, b []byte, topic string) {
+	subs, err := s.ListByUser(ctx, uid)
+	if err != nil {
+		s.log.Warn("push: list subscriptions", "err", err)
+		return
+	}
+	now := s.now()
+	for _, sub := range subs {
+		if sub.Disabled(now) || !sub.Notify.Reminder || silentRefused(sub.Endpoint) {
+			continue
+		}
+		wg.Add(1)
+		go func(sub *Subscription) {
+			defer wg.Done()
+			if res, err := s.Send(ctx, sub, b, topic); res == Failed {
+				s.log.Warn("push send failed", "subscription", sub.ID, "err", err)
+			}
+		}(sub)
+	}
+}
+
+// ReminderSettled implements notify.ReminderSettledSink (GitHub issue #3427): a
+// reminder snoozed or dismissed on one device closes the notification it left
+// on the owner's other devices, with the same withdrawal a completion sends.
+func (s *Service) ReminderSettled(ctx context.Context, e notify.ReminderSettled) {
+	if e.UserID == "" || e.TaskID == "" {
+		return
+	}
+	select {
+	case s.senders <- struct{}{}:
+	default:
+		s.log.Warn("push: withdrawal dropped, senders busy")
+		return
+	}
+	ctx = context.WithoutCancel(ctx)
+	s.inflight.Go(func() {
+		defer func() { <-s.senders }()
+		ctx, cancel := context.WithTimeout(ctx, notifyTimeout)
+		defer cancel()
+		b, _ := json.Marshal(WithdrawPayload{Type: "withdraw", TaskID: e.TaskID})
+		var wg gosync.WaitGroup
+		s.sendWithdrawal(ctx, &wg, e.UserID, b, "")
+		wg.Wait()
+	})
 }
 
 // silentRefused reports a push service whose browser revokes a subscription

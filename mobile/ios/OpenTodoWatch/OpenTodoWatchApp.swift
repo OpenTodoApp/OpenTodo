@@ -85,6 +85,8 @@ final class WatchStore: NSObject, ObservableObject, WCSessionDelegate {
 
 struct TodayView: View {
     @ObservedObject var store: WatchStore
+    /// Open from the Add complication (watch-countdown-add D2): one tap away from dictation.
+    @State private var adding = false
 
     var body: some View {
         NavigationStack {
@@ -121,13 +123,20 @@ struct TodayView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     TextFieldLink(prompt: Text("Add task")) {
-                        Image(systemName: "plus")
+                        // The toolbar fills the button with the tint: the glyph needs its own colour.
+                        Image(systemName: "plus").foregroundStyle(.black)
                     } onSubmit: { text in
                         store.add(text)
                     }
                     .accessibilityLabel(Text("Add task"))
                 }
             }
+            .sheet(isPresented: $adding) {
+                AddView(store: store)
+            }
+        }
+        .onOpenURL { url in
+            if url.host == "add" { adding = true }
         }
     }
 
@@ -140,6 +149,41 @@ struct TodayView: View {
         case 2: return .orange
         case 3: return .blue
         default: return .secondary
+        }
+    }
+}
+
+/// The new task the Add complication opens (watch-countdown-add D2): one large button that takes the
+/// words by dictation, scribble or keyboard, then closes. watchOS opens text input only on a tap, or on
+/// the double tap that stands for it.
+struct AddView: View {
+    @ObservedObject var store: WatchStore
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        TextFieldLink(prompt: Text("Add task")) {
+            Image(systemName: "mic.fill")
+                .font(.system(size: 40, weight: .semibold))
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        } onSubmit: { text in
+            store.add(text)
+            dismiss()
+        }
+        .buttonStyle(.borderedProminent)
+        .tint(TodayView.accent)
+        .accessibilityLabel(Text("Add task"))
+        .modifier(DoubleTapOpens())
+    }
+}
+
+/// Double tap opens the text input as a tap does (capture-everywhere D4): the Add complication then
+/// a double tap starts dictation with no second touch. Watches before watchOS 11 keep the tap.
+private struct DoubleTapOpens: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(watchOS 11.0, *) {
+            content.handGestureShortcut(.primaryAction)
+        } else {
+            content
         }
     }
 }

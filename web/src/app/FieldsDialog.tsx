@@ -10,7 +10,7 @@ import { useMemo, useRef, useState, type DragEvent, type FormEvent, type Keyboar
 import { useMembership, useProjectFieldRows, useProjects, useProjectsOfEveryWorkspace, useTaskRowsOfProjects, useWorkspaceMembers, useWorkspaceState } from '../lib/localData'
 import {
   ALL_WORKSPACES, countValues, createField, createGlobalField, createWorkspaceField, FIELD_TYPES, FieldError, fieldDescendants, fieldWorkspace, isGlobalField, isWorkspaceField, liveFields, MAX_FIELDS, parseOptions,
-  renameField, reorderField, setFieldOptions, workspaceFields, fieldDefault, formatValue, setFieldDefault,
+  renameField, reorderField, setFieldOptions, workspaceFields, fieldDefault, formatValue, hasOptions, setFieldDefault,
 } from '../lib/fields'
 import { FieldRow } from './task-detail/FieldsGroup'
 import { deleteFieldUndoable } from '../lib/undoActions'
@@ -264,7 +264,7 @@ function FieldItem({ def, first, last, dragging, tasks, clash, onMove, onHandleK
         <Button size="sm" variant="ghost" className="max-w-40 shrink-0 truncate order-1" aria-expanded={editingDefault} onClick={() => setEditingDefault((v) => !v)} data-field-default-toggle>
           {preset === undefined ? t('Default') : t('Default: {value}', { value: formatValue(def, preset) })}
         </Button>
-        {def.type === 'choice' && <IconButton icon="list" size="sm" label={t('Edit the options of {name}', { name: def.name })} aria-expanded={editingOptions} onClick={() => setEditingOptions((v) => !v)} />}
+        {hasOptions(def.type) && <IconButton icon="list" size="sm" label={t('Edit the options of {name}', { name: def.name })} aria-expanded={editingOptions} onClick={() => setEditingOptions((v) => !v)} />}
         <IconButton icon="arrow-up" size="sm" label={t('Move {name} up', { name: def.name })} disabled={first} onClick={() => onMove(-1)} />
         <IconButton icon="arrow-down" size="sm" label={t('Move {name} down', { name: def.name })} disabled={last} onClick={() => onMove(1)} />
         <IconButton icon="trash-2" size="sm" label={t('Delete {name}', { name: def.name })} onClick={onDelete} />
@@ -354,7 +354,7 @@ function AddField({ create, disabled }: { create: (input: FieldInput) => Promise
           </Select>
         </Field>
       </div>
-      {type === 'choice' && (
+      {hasOptions(type) && (
         <Field label={t('Options, one per line')} error={error?.field === 'options' ? error.message : undefined}>
           <Textarea ref={optionsRef} value={options} rows={3} onChange={(e) => setOptions(e.target.value)} placeholder={t('Quote\nOrdered\nDone')} />
         </Field>

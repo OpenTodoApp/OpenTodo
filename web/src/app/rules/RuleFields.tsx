@@ -23,6 +23,7 @@ export const TRIGGER_LABEL = translatedMap<RuleTriggerKind>({
   overdue: msg('A task’s date passes'),
   schedule: msg('On a schedule'),
   manual: msg('Only when I run it'),
+  webhook: msg('When an app calls its address'),
   'note.created': msg('A note is created'),
   'note.edited': msg('A note is edited'),
   'note.label.added': msg('A note gets a label'),
@@ -96,7 +97,7 @@ export const triggerOf = (kind: RuleTriggerKind): RuleTrigger =>
 
 /** Whether a trigger kind takes members beyond its kind (a time and days, a label, a project). */
 export const triggerHasDetails = (kind: RuleTriggerKind): boolean =>
-  kind === 'schedule' || kind === 'label.added' || kind === 'label.removed' || kind === 'task.moved' || kind === 'task.changed' || kind === 'note.label.added'
+  kind === 'schedule' || kind === 'webhook' || kind === 'label.added' || kind === 'label.removed' || kind === 'task.moved' || kind === 'task.changed' || kind === 'note.label.added'
 
 /** The members a trigger's kind takes: a schedule's time and days, a label, a project and section. */
 export function TriggerDetails({ value, onChange, names, sharedProjects }: { value: RuleTrigger; onChange: (v: RuleTrigger) => void; names: Names; sharedProjects: Set<string> }) {
@@ -348,8 +349,10 @@ function withAction<K extends keyof RuleActions>(a: RuleActions, key: K, value: 
 }
 
 /** The actions: the column rule's controls plus the automation keys. */
-export function ActionFields({ value, onChange, names, encrypted, webhooks, sharedProjects }: {
+export function ActionFields({ value, onChange, names, encrypted, webhooks, sharedProjects, trash = false }: {
   value: RuleActions; onChange: (v: RuleActions) => void; names: Names; encrypted: boolean; webhooks: readonly Webhook[] | null; sharedProjects: Set<string>
+  /** Offer Move to the Trash: a routine's Change tasks step (#3562), never an automation rule. */
+  trash?: boolean
 }) {
   const set = <K extends keyof RuleActions>(key: K, v: RuleActions[K] | undefined) => onChange(withAction(value, key, v))
   const projectId = value.section?.project_id ?? null
@@ -395,6 +398,7 @@ export function ActionFields({ value, onChange, names, encrypted, webhooks, shar
         : <AnySectionSelect projects={names.projects.filter((p) => !sharedProjects.has(p.id))} sections={names.sections}
           onChange={(s) => set('section', s)} />}
       <Choice label={t('Status')} value={value.state} options={RULE_STATE} names={STATE_LABEL} onChange={(v) => set('state', v)} />
+      {trash && <Switch label={t('Move to the Trash')} checked={!!value.trash} onChange={(on) => set('trash', on ? true : undefined)} />}
       <Field label={t('Comment')} description={encrypted ? t('Not available with end-to-end encryption: the server cannot encrypt a comment.') : t('Optional')}>
         <textarea className="ui-input min-h-16 w-full" maxLength={2000} disabled={encrypted} value={value.comment?.text ?? ''}
           onChange={(e) => set('comment', e.target.value ? { text: e.target.value } : undefined)} />

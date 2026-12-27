@@ -237,6 +237,10 @@ const (
 	// announce support get it (see WithClockSkewRefusal); the device corrects
 	// its clock, stamps the op again and re-sends it, so no edit is lost.
 	ReasonClockSkew = "clock_skew"
+	// ReasonCreatedBySet: a task's created_by would change once set, or be given
+	// to a task that already exists without one (OpenSpec change task-created-by,
+	// design D4): it is written only in the batch that creates the task.
+	ReasonCreatedBySet = "created_by_set"
 )
 
 type skewKey struct{}
@@ -270,14 +274,23 @@ func (e *RejectedError) Error() string {
 // Each op is authorized against the author's memberships at receipt time; refused
 // ops are reported in Rejected and never stored, the rest of the batch is applied.
 func (s *Service) Apply(ctx context.Context, userID string, ops []Op) (ApplyResult, error) {
-	return s.apply(ctx, userID, ops, false)
+	return s.apply(ctx, userID, ops, false, 0)
 }
 
 // ApplyStrict is Apply for the REST API: one refused op refuses the whole batch
 // with a *RejectedError and nothing is stored. A task completion without
-// completed_by gets one for userID (see StampCompletedBy).
+// completed_by gets one for userID (see StampCompletedBy), and so does a task
+// creation without created_by (see StampCreatedBy). The ops it adds do not count
+// towards MaxOpsPerRequest: the limit is on what the caller sent.
 func (s *Service) ApplyStrict(ctx context.Context, userID string, ops []Op) (ApplyResult, error) {
-	return s.apply(ctx, userID, StampCompletedBy(userID, ops), true)
+	sent := len(ops)
+	ops = StampCompletedBy(userID, ops)
+	known, err := s.knownTasks(ctx, ops)
+	if err != nil {
+		return ApplyResult{}, err
+	}
+	ops = StampCreatedBy(userID, ops, known)
+	return s.apply(ctx, userID, ops, true, len(ops)-sent)
 }
 
 // StampCompletedBy records who completed a task (OpenSpec change

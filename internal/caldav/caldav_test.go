@@ -166,7 +166,7 @@ func TestMapPriorityRoundTrip(t *testing.T) {
 			t.Fatalf("app %d -> %d -> %d", app, AppToICalPriority(app), got)
 		}
 	}
-	want := map[int]int{0: 4, 1: 1, 2: 1, 3: 1, 4: 2, 5: 2, 6: 2, 7: 3, 8: 3, 9: 3, 10: 4, -1: 4}
+	want := map[int]int{0: 4, 1: 1, 2: 1, 3: 1, 4: 1, 5: 2, 6: 3, 7: 3, 8: 3, 9: 3, 10: 4, -1: 4}
 	for in, app := range want {
 		if got := ICalToAppPriority(in); got != app {
 			t.Fatalf("PRIORITY %d -> %d, want %d", in, got, app)

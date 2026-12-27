@@ -148,9 +148,13 @@ export function ParseChips({ chips, misses = [], projects, labels, highlight = n
             {c.kind === 'evening' && <Icon name="moon" size="xs" />}
             {c.kind === 'assignee' && <Icon name="user-round" size="xs" />}
             {c.kind === 'label' && !label ? <span data-new-label>{t('New label “{name}”', { name: String(c.value) })}</span> : text}
+            {/* The touch rule's 44 px minimum would blow the chip up to a box (subtask-line-tokens):
+                the button stays 24 px and a transparent 44 px area around it (::after) takes the tap, as LabelChip's. */}
             <button
               type="button"
-              className="-my-1 inline-flex h-6 w-6 items-center justify-center rounded-full leading-none text-muted hover:bg-sunken hover:text-default"
+              data-touch-exempt="hit-area"
+              style={{ minWidth: 0, minHeight: 0 }}
+              className="relative -my-1 inline-flex h-6 w-6 items-center justify-center rounded-full leading-none text-muted after:absolute after:-inset-2.5 hover:bg-sunken hover:text-default"
               aria-label={t('Keep “{source}” as text', { source })}
               // A press keeps focus in the field, as the sheet's and the palette's × do: a
               // title editor that lost focus would save the line as parsed (issue 1463).

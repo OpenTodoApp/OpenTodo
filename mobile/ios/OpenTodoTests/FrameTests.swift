@@ -135,11 +135,38 @@ final class FrameBarTests: XCTestCase {
         XCTAssertEqual(FrameTabBar.icon(.projects), "FrameProjects")
     }
 
+    /// tab-bar-places D6: the person's places replace the built-in tabs; a built-in one keeps its tab.
+    func testThePersonsPlaces() {
+        let ui = FrameUi()
+        ui.today = 5
+        ui.bar = [ShellBarItem(id: "today", icon: .today, name: "Today"), ShellBarItem(id: "calendar", icon: .calendar, name: "Calendar"),
+                  ShellBarItem(id: "view:v1", icon: .view, name: "Next few days"), ShellBarItem(id: "project:p1", name: "Home")]
+        ui.barItem = "view:v1"
+        let e = ui.entries
+        XCTAssertEqual(e.map(\.id), ["today", "calendar", "view:v1", "project:p1"])
+        XCTAssertEqual(e.map(\.tab), [.today, nil, nil, nil])
+        XCTAssertEqual(e.map(\.icon), ["FrameToday", "FrameCalendar", "FrameView", "FrameView"])
+        XCTAssertEqual(e.filter(\.active).map(\.id), ["view:v1"])
+        XCTAssertEqual(e[0].spokenName(count: ui.count(of: e[0])), "Today, 5 tasks")
+        XCTAssertEqual(e[2].spokenName(count: ui.count(of: e[2])), "Next few days")
+        ui.bar = nil
+        XCTAssertEqual(ui.entries.map(\.id), ["inbox", "today", "upcoming", "projects"])
+    }
+
     func testTheFrameIsListedOnlyWhereItIsOffered() {
         XCTAssertTrue(Bridge.capabilities(biometric: false, share: true, frame: true).contains("frame"))
         XCTAssertFalse(Bridge.capabilities(biometric: false, share: true).contains("frame"))
         XCTAssertFalse(Bridge.capabilities(biometric: false, share: true, surfaces: false, frame: true).contains("frame"))
         XCTAssertFalse(Bridge.capabilities(biometric: false, share: false, frame: true).contains("frame"))
+        // native-list-reorder: lists that send their route with `reorder` come with the frame.
+        XCTAssertTrue(Bridge.capabilities(biometric: false, share: true, frame: true).contains("list-reorder"))
+        XCTAssertFalse(Bridge.capabilities(biometric: false, share: true).contains("list-reorder"))
+        // native-list-move: rows carried across sections, with the same frame.
+        XCTAssertTrue(Bridge.capabilities(biometric: false, share: true, frame: true).contains("list-move"))
+        XCTAssertFalse(Bridge.capabilities(biometric: false, share: true).contains("list-move"))
+        // native-row-details: rows with every fact and the notes come with the frame.
+        XCTAssertTrue(Bridge.capabilities(biometric: false, share: true, frame: true).contains("row-details"))
+        XCTAssertFalse(Bridge.capabilities(biometric: false, share: true).contains("row-details"))
     }
 }
 
@@ -657,5 +684,83 @@ final class FrameControllerTests: XCTestCase {
         settings.nativeScreens = true
         XCTAssertFalse(frame.coldStart())
         XCTAssertFalse(frame.coldShowing)
+    }
+
+    /// An iPad-wide window waits for the sidebar's view with the phone's layout: a layout must not
+    /// ask for another one, or the main thread lays out forever and the app takes no touch.
+    func testAWideWindowWaitingForTheSidebarLaysOutOnce() {
+        settings.nativeScreens = true
+        page("ready")
+        frame.view.frame = CGRect(x: 0, y: 0, width: 1024, height: 768)
+        frame.view.layoutIfNeeded()
+        XCTAssertFalse(frame.tablet, "no sidebar view yet")
+        XCTAssertFalse(frame.view.layer.needsLayout())
+        frame.view.layoutIfNeeded()
+        XCTAssertFalse(frame.view.layer.needsLayout())
+    }
+
+    /// #3623: a native field being typed in keeps a hardware keyboard's keys; the page's own field does not count.
+    func testANativeFieldKeepsTheKeyboard() {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 1024, height: 768))
+        let root = UIView(frame: window.bounds), page = UIView(frame: window.bounds)
+        let native = UITextField(), inPage = UITextField()
+        window.addSubview(root)
+        root.addSubview(page)
+        root.addSubview(native)
+        page.addSubview(inPage)
+        window.makeKeyAndVisible()
+        XCTAssertTrue(native.becomeFirstResponder())
+        XCTAssertTrue(FrameController.nativeTyping(in: root, page: page))
+        XCTAssertTrue(inPage.becomeFirstResponder())
+        XCTAssertFalse(FrameController.nativeTyping(in: root, page: page))
+        inPage.resignFirstResponder()
+        XCTAssertFalse(FrameController.nativeTyping(in: root, page: page))
+        window.isHidden = true
+    }
+
+    /// The native list is drawn edge to edge; on a phone nothing keeps room over it.
+    func testTheListFillsTheFrame() {
+        frame.view.frame = CGRect(x: 0, y: 0, width: 390, height: 844)
+        frame.view.layoutIfNeeded()
+        XCTAssertEqual(frame.view.list?.bounds.size, frame.view.bounds.size)
+        XCTAssertEqual(frame.view.listInsets, .zero)
+    }
+
+    /// #3622: on a tablet a web page is drawn under the rail to the window's edge, with the rail's room as its inset.
+    func testATabletPageReachesTheEdgeUnderTheRail() {
+        frame.view.frame = CGRect(x: 0, y: 0, width: 1024, height: 768)
+        frame.view.tablet = (FrameRail.room, nil)
+        frame.view.layoutIfNeeded()
+        XCTAssertEqual(frame.view.page.bounds.width, 1024)
+        XCTAssertEqual(frame.view.pageInsets.left, FrameRail.room)
+        frame.view.tablet = (FrameRail.room, 480)
+        frame.view.layoutIfNeeded()
+        XCTAssertEqual(frame.view.page.bounds.width, 480, "a task's panel keeps its own width")
+        XCTAssertEqual(frame.view.pageInsets, .zero)
+    }
+
+    func testTheSameDrawerStateAsksForNoLayout() {
+        frame.view.layoutIfNeeded()
+        frame.view.drawerOpen = false
+        XCTAssertFalse(frame.view.layer.needsLayout())
+        frame.view.drawerOpen = true
+        XCTAssertTrue(frame.view.layer.needsLayout())
+    }
+}
+
+/// duo-side-bar: the bar or the rail goes where Apple's iPhone Duo guidance puts bars.
+final class FrameSideTests: XCTestCase {
+    func testTheSystemsEdgeWins() {
+        XCTAssertEqual(FrameSide.of(edge: .trailing, rtl: false, tablet: false, phone: true, portrait: true), .right, "the outer display")
+        XCTAssertEqual(FrameSide.of(edge: .trailing, rtl: false, tablet: true, phone: true, portrait: false), .right, "the inner display sideways")
+        XCTAssertEqual(FrameSide.of(edge: .leading, rtl: false, tablet: false, phone: true, portrait: true), .left, "an app on the left in split view")
+        XCTAssertEqual(FrameSide.of(edge: .trailing, rtl: true, tablet: false, phone: true, portrait: true), .left)
+    }
+
+    func testWithoutAnEdgeNothingMovesButTheInnerDisplayUpright() {
+        XCTAssertEqual(FrameSide.of(edge: .none, rtl: false, tablet: false, phone: true, portrait: true), .bottom, "an iPhone")
+        XCTAssertEqual(FrameSide.of(edge: .none, rtl: false, tablet: true, phone: false, portrait: true), .left, "an iPad upright")
+        XCTAssertEqual(FrameSide.of(edge: .none, rtl: false, tablet: true, phone: true, portrait: false), .left, "a large iPhone sideways")
+        XCTAssertEqual(FrameSide.of(edge: .none, rtl: false, tablet: true, phone: true, portrait: true), .bottom, "the inner display upright")
     }
 }

@@ -1,0 +1,12 @@
+{{.Subject}}
+
+{{.Text}}
+
+--
+Det här meddelandet skickades av din rutin ”{{.Routine}}” i OpenTodo på {{.Origin}}.
+
+Se den här körningen:
+
+{{.Link}}
+
+Du får det här meddelandet eftersom din rutin har steget Skicka e-post till mig och skickar det till {{.Email}}. Stäng av rutinen eller ta bort steget på sidan Rutiner för att stoppa det.

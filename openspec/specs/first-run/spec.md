@@ -94,7 +94,7 @@ Offering a suggestion SHALL write its id into the additive preference `tips` (a 
 
 #### Scenario: Third run
 - **WHEN** a user with Habits not decided completes "Run", `every day`, for the third time
-- **THEN** the toast reads "Task completed" with Undo and "Track as a habit", and activating it marks "Run" as a habit, turns Habits on, and says "Tracked as a habit"
+- **THEN** the toast reads "“Run” completed" with Undo and "Track as a habit", and activating it marks "Run" as a habit, turns Habits on, and says "Tracked as a habit"
 
 #### Scenario: Offered once
 - **WHEN** the same user later completes "Stretch", `every day`, for the third time, on their phone after sync

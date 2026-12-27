@@ -241,8 +241,9 @@ func TestEmailToTaskEndToEnd(t *testing.T) {
 			}
 		}
 	}
-	// title, description, priority, created_at, position, origin (task-origin) and project_id null (entity-id-ownership).
-	if found != 7 {
+	// title, description, priority, created_at, position, origin (task-origin), project_id null (entity-id-ownership)
+	// and created_by (task-created-by).
+	if found != 8 {
 		t.Fatalf("synced ops for the task = %d", found)
 	}
 }

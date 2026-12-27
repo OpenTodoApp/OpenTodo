@@ -4,6 +4,7 @@
 // returning to the view it was opened from.
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { setTaskOpen } from '../lib/userPrefs'
 import { db } from '../lib/db'
 import { createProject, createTask, resetDeviceId } from '../lib/ops'
 import type { User } from '../lib/types'
@@ -117,6 +118,12 @@ describe('every view opens a task as its page', () => {
     await r.unmount()
   })
 
+  it('the page scrolls with the same thin scrollbar as the sidebar (consistent-scrollbars)', async () => {
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    expect(r.container.querySelector('[data-main-scroller]')!.classList.contains('ui-scroller')).toBe(true)
+    await r.unmount()
+  })
+
   it('a task deleted while its page is open says so', async () => {
     // A project: the Inbox keeps its task beside the list from 1024 px instead (inbox-split).
     const pid = await createProject({ name: 'Home' })
@@ -146,3 +153,6 @@ describe('task page order (task-panel-notes-below 2.1, GitHub issue 444)', () =>
     await r.unmount()
   })
 })
+
+// These tests open tasks as pages: the side panel became the default with calm-precise-desktop (D6).
+beforeEach(async () => { await setTaskOpen('page') })

@@ -11,6 +11,9 @@ import (
 // (routines-engine 2.2): a new write tool fails this test until it is a step
 // or listed here.
 var notAStep = map[string]string{
+	"create_view":           "saved views are made by a person or an assistant, not on every run of a routine (mcp-views)",
+	"update_view":           "as create_view",
+	"undo_write":            "takes back an assistant's own write call by its write_id; a routine has none (mcp-undo-write)",
 	"add_reminders":         "reminders follow a task's due; a routine changes the due",
 	"update_calendar_event": "an event of a connected calendar is server data, changed by a person or an assistant, never by a routine (calendar-event-edits D8)",
 	"remove_reminders":      "as add_reminders",

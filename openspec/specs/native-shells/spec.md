@@ -906,7 +906,7 @@ Over bridge version 2 the web app SHALL send the shell the resolved colour roles
 - **THEN** the role is not sent to that shell, and the shell draws with the roles it knows
 
 ### Requirement: Hosted pages and navigation messages
-A shell that draws a native frame SHALL list the capability `frame` and SHALL tell the web app over bridge version 2 that it draws the tab bar and Back, with the space its bar takes at the bottom. The web app, hosted this way, SHALL report every route change with the page's title, its depth (0 for a destination of the tab bar or the menu, more for deeper pages), how it was reached (a new page, a step back or a replacement), whether it can go back and whether the page has drawn, and what the tab bar shows: the bar at all, minimised by the page's scroll, and the add button. The shell SHALL be able to ask the web app to open a route, go back, act on a tap or hold of a tab, open the menu drawer and open quick add. Only the shell decides where Back goes. The web app SHALL NOT change its history on its own while hosted, except by following a link the person tapped, which it reports. Titles follow the encrypted-account rule. These messages carry no task data and add no synced data.
+A shell that draws a native frame SHALL list the capability `frame` and SHALL tell the web app over bridge version 2 that it draws the tab bar and Back, with the space its bar takes at the bottom. The web app, hosted this way, SHALL report every route change with the page's title, its depth (0 for a destination of the tab bar or the menu, more for deeper pages), how it was reached (a new page, a step back or a replacement), whether it can go back and whether the page has drawn, and what the tab bar shows: the bar at all, minimised by the page's scroll, the add button, and, to a shell that knows them, the bar's places (each an id, an icon from a fixed set and a name) and the place whose screen is open. The shell SHALL be able to ask the web app to open a route, go back, act on a tap or hold of a tab or of any place the bar holds, open the menu drawer and open quick add. Only the shell decides where Back goes. The web app SHALL NOT change its history on its own while hosted, except by following a link the person tapped, which it reports. Titles follow the encrypted-account rule. These messages carry no task data and add no synced data.
 
 #### Scenario: A link inside a page
 - **WHEN** the person taps a project's name inside a hosted task page
@@ -919,6 +919,10 @@ A shell that draws a native frame SHALL list the capability `frame` and SHALL te
 #### Scenario: Locked account
 - **WHEN** an encrypted account, locked or not, has a task page open
 - **THEN** the report carries no title, so the task's title never reaches the shell
+
+#### Scenario: An older shell
+- **WHEN** the person chose Calendar as a place and opens an app whose shell predates the bar's places
+- **THEN** the shell gets no places and keeps drawing Inbox, Today, Upcoming and Projects, which work as before
 
 ### Requirement: The shell keeps the last screen for a quick start
 A shell with the native frame SHALL keep an image of the last root screen and the last tab counts on the device, and SHALL draw them on a cold start until the web app reports that its page has drawn. For an encrypted account, the shell SHALL NOT keep or show such an image while the account is locked, and SHALL delete it on sign-out, server change and lock. The image never leaves the device and is never synced.
@@ -1262,3 +1266,102 @@ The iPhone app SHALL offer Lock Screen widgets that draw today as a dial: a circ
 #### Scenario: No task with a time
 - **WHEN** no open task of today has a time
 - **THEN** the dial shows only the hands, and the rectangular widget names the first open task without minutes
+
+### Requirement: Saved views in the Project widget
+
+The web app SHALL publish the saved list views, not dashboards, in the sidebar’s order, each with its open tasks in the view’s own order and the same rows as a project, and only ids and counts while an encrypted account is locked. The Android Project widget’s picker SHALL list them under a **Views** heading after the projects, the iPhone Project widget’s settings SHALL list them after the projects, and a widget showing a view SHALL open `/views/<id>`. Each of a view's rows SHALL carry the name of the task's project, none without one, and the Android Project widget SHALL show it on the row's detail line and say it, as the Today widget does.
+
+#### Scenario: Picking a saved view
+
+- **WHEN** someone has a saved view “Picked today” and picks it for a Project widget
+- **THEN** the widget shows the view’s name and its open tasks, and tapping it opens the view
+
+#### Scenario: Dashboards are left out
+
+- **WHEN** a saved view is a dashboard
+- **THEN** the picker does not list it
+
+#### Scenario: A view's rows name their project
+
+- **WHEN** a Project widget on Android shows a saved view with "Buy paint" in Home and "Call the bank" in no project
+- **THEN** "Buy paint" shows "Home" under its title and "Call the bank" shows no project
+
+### Requirement: Project widget on the iPhone
+
+On iOS 17 and later the app SHALL offer a Project widget in the medium and large sizes that shows the open tasks of one published project or saved view, in the published order, with the Today widget’s completion circles and row links. Its settings SHALL offer the published projects, then the saved views, and none while the account is locked; each widget SHALL keep its own choice. A tap outside a task SHALL open the project or the view; a choice the publication no longer lists SHALL say so.
+
+#### Scenario: Picking a project
+
+- **WHEN** someone adds the Project widget and picks “Garden” in its settings
+- **THEN** it shows Garden’s open tasks and count, and a tap on its header opens Garden
+
+#### Scenario: Locked account
+
+- **WHEN** an encrypted account is locked
+- **THEN** the settings offer nothing and the widget shows the count only
+
+### Requirement: A widget's task returns to the widget's list
+A tap on a task in a home-screen or lock-screen widget SHALL open the task's page over the list the widget shows: Today, Upcoming, the Inbox, or the project or saved view chosen for it. Back on that page SHALL return to that list. It works offline and changes no data.
+
+#### Scenario: From the Today widget
+- **WHEN** the person taps a task of the project "Home" in the Today widget and then Back
+- **THEN** the app shows Today
+
+#### Scenario: From a Project widget showing a saved view
+- **WHEN** the person taps a task in a Project widget that shows the view "Calls" and then Back
+- **THEN** the app shows the view "Calls"
+
+### Requirement: A widget's header after its sheet closes
+
+When a widget's own sheet (the Android Project widget's picker or a widget's appearance sheet) changed a choice, the Android app SHALL draw the widgets again once the sheet has closed, so that the header shows the new project, view or appearance on home screens that put back the earlier header when the sheet closes.
+
+#### Scenario: Picking another project
+
+- **WHEN** someone taps the Project widget's title, picks "Garden" in place of "Work", and the sheet closes
+- **THEN** the widget's title reads "Garden" and its list shows Garden's tasks
+
+### Requirement: Add task from outside the app opens the native sheet
+
+On Android with native screens on, Add task from the launcher shortcut, the quick settings tile or a widget's "+" SHALL open the native quick add sheet, as the + does, also when the app was not running; where the web app has no native sheet for the screen, its own sheet SHALL open. With native screens off the web app's sheet SHALL open as before.
+
+#### Scenario: The shortcut from a closed app
+
+- **WHEN** native screens are on, the app is closed, and someone picks Add task from the app icon's shortcuts
+- **THEN** the app opens with the native quick add sheet and its title field focused
+
+#### Scenario: A widget's "+" from a closed app
+
+- **WHEN** native screens are on, the app is closed, and someone taps "+" on a widget
+- **THEN** the app opens with the native quick add sheet, not the web composer over the Inbox
+
+### Requirement: Workspaces in the native sidebar
+
+With two or more workspaces, the `sidebar` view SHALL begin with a workspaces group titled with the current workspace (or All workspaces), listing All workspaces and the other workspaces. Choosing one SHALL switch the device there as the web switcher does, and the view SHALL follow. A locked encrypted account's view SHALL carry no workspace.
+
+#### Scenario: Switching on a tablet
+
+- **WHEN** native screens are on, the account has the workspaces Personal and Family, the device is in Personal, and the person opens the menu and chooses Family
+- **THEN** the device switches to Family, the page moves on as the web switcher would, and the group's title names Family
+
+#### Scenario: One workspace
+
+- **WHEN** the account has one workspace
+- **THEN** the native sidebar shows no workspaces group
+
+### Requirement: The native sidebar draws the web's icons
+
+The Android and iOS native sidebars SHALL draw beside each entry the icon the `sidebar` view names, or the entry's colour where it has one, and nothing for an icon they do not know.
+
+#### Scenario: Android tablet
+
+- **WHEN** the native sidebar is open on an Android tablet
+- **THEN** Inbox, Today, Upcoming, More's entries and the menu's entries show their icons, and each project shows its colour
+
+### Requirement: A page under the tablet rail
+
+On a tablet the native frame SHALL draw a web page under its side rail to the window's edge and tell the page the rail's room in the `frame` event; the page SHALL keep its content clear of that room. A task's floating panel keeps its own width.
+
+#### Scenario: Board on an iPad
+
+- **WHEN** native screens are on and a project's board shows on a 1024 pt wide iPad
+- **THEN** the page's background reaches the window's leading edge under the rail, and the board starts beside the rail

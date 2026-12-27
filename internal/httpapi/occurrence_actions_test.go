@@ -179,3 +179,28 @@ func TestOccurrenceRecordOnEncryptedAccount(t *testing.T) {
 		t.Fatalf("skipped record title = %v", out["title"])
 	}
 }
+
+// GitHub issue #3501: skipping a late occurrence over REST counts "today" in the
+// zone the user's devices report, not the server's. At 21:30 on 22 December at
+// UTC−5 the server's UTC date is already the 23rd.
+func TestOccurrenceSkipUsesTheUsersToday(t *testing.T) {
+	e := ownerEnv(t)
+	e.now.Freeze(time.Date(2026, 12, 23, 2, 30, 0, 0, time.UTC))
+	resp, out := e.do("POST", "/api/v1/tasks", map[string]any{"title": "Water the plants", "due": map[string]any{"date": "2026-12-21"}, "recurrence": "every day"})
+	e.mustStatus(resp, 201, out)
+	id := out["id"].(string)
+	// Without a reported zone the server's date stands (a server run with TZ keeps its answer).
+	if got := e.server.seriesToday(t.Context(), e.ownerID()); got != localToday(e.now.Now()) {
+		t.Fatalf("today without a zone = %s", got)
+	}
+	// A device reports UTC−5 with its next sync.
+	resp, out = e.do("POST", "/api/v1/sync", map[string]any{"device": "d1", "cursor": 0, "ops": []any{}, "tzOffset": -300})
+	e.mustStatus(resp, 200, out)
+	resp, out = e.do("POST", "/api/v1/tasks/"+id+"/occurrences/2026-12-21/skip", nil)
+	e.mustStatus(resp, 200, out)
+	resp, out = e.do("GET", "/api/v1/tasks/"+id, nil)
+	e.mustStatus(resp, 200, out)
+	if due := out["due"].(map[string]any); due["date"] != "2026-12-22" {
+		t.Fatalf("after the skip the series is due %v, want 22 December, the user's today (the server's date gave 24)", due)
+	}
+}

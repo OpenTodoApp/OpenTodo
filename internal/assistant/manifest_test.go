@@ -162,7 +162,7 @@ func planRows() map[string][]map[string]any {
 			{"id": "t2", "title": "Call plumber", "description": "", "project_id": "p2", "parent_id": nil, "priority": 4, "labels": []string{}, "due": map[string]any{"date": "2026-10-12", "time": "09:00"}, "completed_at": nil, "deleted_at": nil, "created_at": 1, "position": 2},
 			{"id": "t3", "title": "Buy milk", "description": "", "project_id": nil, "parent_id": nil, "priority": 4, "labels": []string{}, "due": nil, "completed_at": nil, "deleted_at": nil, "created_at": 1, "position": 3},
 			{"id": "t4", "title": "Old task", "description": "", "project_id": "p2", "parent_id": nil, "priority": 4, "labels": []string{}, "due": nil, "completed_at": 1700000000000, "deleted_at": nil, "created_at": 1, "position": 4},
-			{"id": "t5", "title": "Water plants", "description": "", "project_id": "p2", "parent_id": nil, "priority": 4, "labels": []string{}, "due": map[string]any{"date": "2026-10-12"}, "recurrence": "every day", "completed_at": nil, "deleted_at": nil, "created_at": 1, "position": 5},
+			{"id": "t5", "title": "Water plants", "description": "", "project_id": "p2", "parent_id": nil, "priority": 4, "labels": []string{}, "due": map[string]any{"date": "2026-10-12"}, "recurrence": "every day", "completed_at": nil, "deleted_at": nil, "created_at": 1, "created_by": "u1", "position": 5},
 			{"id": "t6", "title": "Draft outline", "description": "", "project_id": "p1", "parent_id": "t1", "priority": 4, "labels": []string{}, "due": nil, "completed_at": nil, "deleted_at": nil, "created_at": 1, "position": 6},
 		},
 	}

@@ -2,15 +2,16 @@
 // 555): a double-click on an empty place of Day, Week or Month opens the add dialog for
 // that day (and, on the grid, that quarter hour); a right-click, or a 500 ms long press
 // on touch, opens a small menu there: Add task here…, and on the grid New frame here…
-// (calendar-frames) and New slot here… (calendar-slots). Below 640 px the menu is a
+// (calendar-frames), New slot here… (calendar-slots) and Edit frame … for a frame under
+// the place (#3321: a block can cover its title). Below 640 px the menu is a
 // bottom sheet, like every menu. The keyboard has `q` for the same dialog.
 import { useCallback, useState, type ReactNode } from 'react'
-import { isoWeekday } from '../../lib/frames'
+import { frameOccurrences, isoWeekday, useFrames } from '../../lib/frames'
 import { t } from '../../lib/i18n'
 import type { ProjectRef } from '../../lib/nlp'
 import { Menu, MenuItem } from '../../ui'
 import { AddOnDayDialog } from './AddOnDayDialog'
-import { requestFrameAt } from './framesRequest'
+import { requestFrameAt, requestFrames } from './framesRequest'
 import { newSlotAt } from './slotActions'
 import { HOLD_MS, startHold } from './hold'
 
@@ -73,11 +74,16 @@ export function useAddHere(projects: readonly ProjectRef[]): AddHere {
 /** The menu's items: Add task here…, and on the grid the frame and the slot of that quarter hour. */
 export function AddHereItems({ place, onAdd }: { place: AddPlace; onAdd: (place: AddPlace) => void }) {
   const timed = place.start !== undefined
+  // The frames under the place: their title can sit under a block at the frame's start, so
+  // the menu reaches them too (#3321).
+  const frames = useFrames()
+  const under = timed ? frameOccurrences(frames, place.date, place.date).filter((o) => o.start <= place.start! && place.start! < o.end) : []
   return (
     <>
       <MenuItem label={t('Add task here…')} icon="plus" data-add-here="task" onSelect={() => onAdd(place)} />
       {timed && <MenuItem label={t('New frame here…')} icon="rows-2" data-add-here="frame" onSelect={() => requestFrameAt(isoWeekday(place.date), place.start!)} />}
       {timed && <MenuItem label={t('New slot here…')} icon="layers" data-add-here="slot" onSelect={() => newSlotAt(place.date, place.start!)} />}
+      {under.map((o) => <MenuItem key={o.frame.id} label={t('Edit frame {title}…', { title: o.frame.title || t('Untitled') })} icon="pencil" data-add-here="edit-frame" data-frame-id={o.frame.id} onSelect={() => requestFrames({ mode: 'edit', id: o.frame.id })} />)}
     </>
   )
 }

@@ -116,7 +116,7 @@ describe('the microphone', () => {
     await r.unmount()
   })
 
-  it('Ramble into tasks opens with the capture skill and the microphone listening', async () => {
+  it('Talk it into tasks opens with the capture skill and the microphone listening', async () => {
     voiceOn()
     openAssistantWith({ skill: 'capture', listen: true })
     const r = await panel()

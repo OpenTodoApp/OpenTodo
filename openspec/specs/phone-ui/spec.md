@@ -184,7 +184,7 @@ On a phone the app SHALL show Today, Upcoming, Inbox and Projects as four icon t
 - **THEN** no bell shows in its bar, and the menu shows the bell
 
 ### Requirement: The Projects tab as cards
-On a phone the Projects tab SHALL show each project as a card with its colour, its name, how many of its tasks are done out of all ("2 of 7"), a progress bar in segments and its next open task. The card of a project whose flow is Area (OpenSpec `project-flow` "Areas") SHALL instead show how many of its tasks are open ("8 open tasks"), counted as the sidebar counts them with its sub-projects included, and no progress bar; with no open task it SHALL show no count. Notes, Habits and Calendar SHALL show as tiles after the projects, each only while its feature is on, followed by New project. The counts SHALL be the device's own, so they hold offline and converge as the tasks sync.
+On a phone the Projects tab SHALL show each project as a card with its colour, its name, how many of its tasks are done out of all ("2 of 7"), a progress bar in segments and its next open task. The card of a project whose flow is Area (OpenSpec `project-flow` "Areas") or of a reusable list (OpenSpec `reusable-lists` "Reusable list mode"), which is restocked rather than finished, SHALL instead show how many of its tasks are open ("8 open tasks"), counted as the sidebar counts them with its sub-projects included, and no progress bar; with no open task it SHALL show no count. Notes, Habits and Calendar SHALL show as tiles before the projects, each only while its feature is on, so they keep the same place whatever the number of projects; New project SHALL follow the projects. The counts SHALL be the device's own, so they hold offline and converge as the tasks sync.
 
 #### Scenario: A feature off
 - **WHEN** the person turns Notes off in Settings → Features and opens Projects
@@ -193,6 +193,14 @@ On a phone the Projects tab SHALL show each project as a card with its colour, i
 #### Scenario: An area
 - **WHEN** "Home" is an area with 92 completed tasks and 8 open ones, two of them in its sub-project "Garden"
 - **THEN** its card reads "8 open tasks" with no progress bar, and the sidebar counts 8 for "Home" folded
+
+#### Scenario: A reusable list
+- **WHEN** "Groceries" is a reusable list with 30 completed tasks and 1 open one
+- **THEN** its card reads "1 open task" with no progress bar
+
+#### Scenario: Tiles in one place
+- **WHEN** the person has two projects on one account and twelve on another and opens Projects on a phone
+- **THEN** the Notes, Habits and Calendar tiles are the first row on both, above the first project card
 
 ### Requirement: Habits as one row on Today
 On a phone Today SHALL show the habits as one row, "Habits" with how many are done today ("0 of 3"), that opens the Habits page, where each habit shows its full name and its reminder.
@@ -215,3 +223,10 @@ On a touch screen from 768 px to below 1280 px wide and at least 640 px tall the
 #### Scenario: A laptop keeps its sidebar
 - **WHEN** the window is 1180 px wide with a mouse
 - **THEN** the sidebar column shows and there is no rail
+
+### Requirement: The add button on Habits
+On a phone the Habits page SHALL keep the round add button beside the tab bar, and it SHALL open the New habit form, as the button starts a note on Notes; the page's header SHALL then have no add of its own. A habit's own page SHALL show no add button. Presentation only: the form writes the habit through the usual local operations, offline as well.
+
+#### Scenario: Add from Habits
+- **WHEN** the person opens Habits on a phone and taps the round add button
+- **THEN** the New habit form opens, and the page header shows no **+**

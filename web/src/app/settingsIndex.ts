@@ -85,7 +85,9 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
       focus: 'feature-focus',
       tracking: 'feature-time-tracking',
       locations: 'feature-locations',
+      desk: 'feature-desk',
     },
+    rowVisible: { desk: owner },
   },
   'features-plan': { section: 'features', page: 'all', keywords: 'planning calendar routines reviews objectives goals sectors workspace turn on' },
   'features-work': { section: 'features', page: 'all', keywords: 'focus timer time tracking energy billing locations workspace turn on' },
@@ -102,6 +104,8 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
   // Workspaces
   'workspaces-list': { section: 'workspaces', keywords: 'workspace team' },
   'workspace-identity': { section: 'workspaces', keywords: 'workspace name colour color' },
+  'workspace-priorities': { section: 'workspaces', keywords: 'workspace priority priorities rename names levels' },
+  'workspace-look': { section: 'workspaces', keywords: 'workspace theme background picture wallpaper tab title' },
   'workspace-members': { section: 'workspaces' },
   'workspace-groups': { section: 'workspaces' },
   'workspace-invites': { section: 'workspaces' },
@@ -125,6 +129,7 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
     keywords: 'promote more group order reorder move count badge',
     rowAnchors: { destinations: 'sidebar-destinations', counts: 'sidebar-counts' },
   },
+  'tab-bar': { section: 'appearance', page: 'layout', keywords: 'tab bar bottom bar navigation phone calendar view' },
   'task-details': { section: 'appearance', page: 'layout', keywords: 'task details' },
   // General
   'start-view': { section: 'general', page: 'start', keywords: 'launch open on' },
@@ -141,7 +146,7 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
   tasks: { section: 'general', page: 'tasks', keywords: 'subtask subtasks parent complete keep open done cascade' },
   'daily-notes': { section: 'features', page: 'notes', keywords: 'daily note journal diary day template g j' },
   'resurface': { section: 'features', page: 'notes', keywords: 'resurface older notes per day bring back remember g b' },
-  'maps-user': { section: 'features', page: 'maps', keywords: 'map location address places' },
+  'maps-user': { section: 'features', page: 'maps', keywords: 'map location address places open in maps google apple openstreetmap link' },
   // Language and region
   language: { section: 'account', page: 'language', keywords: 'language locale translation sprache langue idioma lingua' },
   'date-time': { section: 'account', page: 'language', keywords: 'time zone timezone clock week start monday sunday day start night owl midnight' },
@@ -149,6 +154,7 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
   // Notifications
   'default-reminders': { section: 'notifications', page: 'reminders', keywords: 'reminder default automatic alarm due time all-day before' },
   'reminder-sound': { section: 'notifications', page: 'reminders', keywords: 'sound silent quiet mute vibrate notification' },
+  'reminder-cards': { section: 'notifications', page: 'reminders', keywords: 'in-app popup card toast corner snooze dismiss notification device' },
   notifications: { section: 'notifications', page: 'push', keywords: 'reminders push' },
   'location-reminders': { section: 'notifications', page: 'push', keywords: 'location place geofence arrive leave gps background phone android iphone' },
   'app-badge': { section: 'notifications', page: 'push', keywords: 'badge count icon home screen today' },

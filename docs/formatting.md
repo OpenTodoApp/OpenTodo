@@ -15,7 +15,7 @@ Notes and comments use the same editor, so everything here works in both (except
 
 ## Type to format
 
-Start a line with `- ` for a bullet list, `1. ` for a numbered list, `[ ] ` for a checklist, `# ` for a heading ([outline](note-outline.md)) or `> ` for a quote. Type ```` ``` ```` and <kbd>Enter</kbd> for a code block, which stays as typed; **Copy** copies it ([Copy a code block](copy-code-blocks.md)). Select text and press <kbd>Ctrl</kbd>+<kbd>B</kbd> for bold, <kbd>Ctrl</kbd>+<kbd>I</kbd> for italic or <kbd>Ctrl</kbd>+<kbd>K</kbd> for a link (<kbd>⌘</kbd> on a Mac). A click on a link opens it; while you are writing in the note, <kbd>Ctrl</kbd>+click does.
+Start a line with `- ` for a bullet list, `1. ` for a numbered list, `[ ] ` for a checklist, `# ` for a heading ([outline](note-outline.md)) or `> ` for a quote. Type ```` ``` ```` and <kbd>Enter</kbd> for a code block, which stays as typed; **Copy** copies it ([Copy a code block](copy-code-blocks.md)). `math` and `mermaid` blocks are drawn ([Formulas and diagrams](formulas-and-diagrams.md)). Select text and press <kbd>Ctrl</kbd>+<kbd>B</kbd> for bold, <kbd>Ctrl</kbd>+<kbd>I</kbd> for italic or <kbd>Ctrl</kbd>+<kbd>K</kbd> for a link (<kbd>⌘</kbd> on a Mac). A click on a link opens it; while you are writing in the note, <kbd>Ctrl</kbd>+click does.
 
 ## The / menu
 

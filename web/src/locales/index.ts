@@ -18,6 +18,8 @@ export const SHIPPED = [
   { code: 'nl', name: 'Nederlands' },
   { code: 'tr', name: 'Türkçe' },
   { code: 'pl', name: 'Polski' },
+  // A machine draft reviewed by a native Catalan speaker, complete on every surface.
+  { code: 'ca', name: 'Català' },
   // Machine drafts by the maintainer's decision (russian-polish), reviewed as speakers sign up.
   { code: 'ru', name: 'Русский', community: true },
   // A machine draft by the maintainer's decision (japanese), reviewed by a native speaker before it becomes maintained.
@@ -28,6 +30,12 @@ export const SHIPPED = [
   { code: 'cs', name: 'Čeština', community: true },
   // An AI-assisted draft reviewed line by line by a native Swedish speaker.
   { code: 'sv', name: 'Svenska', community: true },
+  // Traditional Chinese as used in Taiwan; a machine draft reviewed as speakers sign up.
+  { code: 'zh-TW', name: '繁體中文（台灣）', community: true },
+  // AI-assisted, reviewed line by line by its native Danish maintainer.
+  { code: 'da', name: 'Dansk', community: true },
+  // Ukrainian community translation; native speaker reviewer: kryvets.
+  { code: 'uk', name: 'Українська', community: true },
 ] as const satisfies readonly ShippedLanguage[]
 
 /** One entry of SHIPPED. */
@@ -49,7 +57,7 @@ export const isShipped = (code: unknown): code is LanguageCode => SHIPPED.some((
 export const nativeName = (code: LanguageCode): string => SHIPPED.find((l) => l.code === code)!.name
 
 // Parser-only languages are selectable for quick add, not as interface languages.
-const QUICK_ADD_NAMES: Readonly<Record<string, string>> = { lv: 'Latviešu' }
+const QUICK_ADD_NAMES: Readonly<Record<string, string>> = { lv: 'Latviešu', uk: 'Українська' }
 
 /** A language’s own name, including parser-only languages, or its code if unknown. */
 export const languageName = (code: string): string => SHIPPED.find((l) => l.code === code)?.name ?? QUICK_ADD_NAMES[code] ?? code

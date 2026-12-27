@@ -70,6 +70,26 @@ final class KitTheme {
         return Roles(sent: sent.compactMapValues(Self.rgba), table: dark ? FallbackRoles.dark : FallbackRoles.light)
     }
 
+    /// The widgets' colours (glow-and-widget-colours D2): each side's surface, accent and text on the
+    /// accent. Nil without a theme, or when both sides are OpenTodo's own (within a rounding step of the
+    /// table, as the app's probe reads them), so the widgets keep their own look.
+    var widgetColours: WidgetColours.Pair? {
+        guard let t = current else { return nil }
+        func side(_ sent: ShellRoles, _ table: [String: UInt32]) -> WidgetColours.Side {
+            let r = Roles(sent: sent.compactMapValues(Self.rgba), table: table)
+            return WidgetColours.Side(surface: r["surface"] >> 8, accent: r["accent"] >> 8, onAccent: r["onAccent"] >> 8)
+        }
+        func near(_ a: WidgetColours.Side, _ b: WidgetColours.Side) -> Bool {
+            func close(_ x: UInt32, _ y: UInt32) -> Bool {
+                stride(from: 0, through: 16, by: 8).allSatisfy { abs(Int((x >> UInt32($0)) & 0xFF) - Int((y >> UInt32($0)) & 0xFF)) <= 3 }
+            }
+            return close(a.surface, b.surface) && close(a.accent, b.accent) && close(a.onAccent, b.onAccent)
+        }
+        let light = side(t.light, FallbackRoles.light), dark = side(t.dark, FallbackRoles.dark)
+        if near(light, side([:], FallbackRoles.light)) && near(dark, side([:], FallbackRoles.dark)) { return nil }
+        return WidgetColours.Pair(light: light, dark: dark)
+    }
+
     var radius: ShellRadius { current?.radius ?? Self.defaultRadius }
     var density: ShellDensity { current?.density ?? .comfortable }
     var typeface: ShellTypeface { current?.typeface ?? .inter }

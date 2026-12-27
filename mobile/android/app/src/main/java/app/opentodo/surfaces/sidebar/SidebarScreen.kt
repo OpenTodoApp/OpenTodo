@@ -37,6 +37,8 @@ import app.opentodo.contract.ShellSidebarEntry
 import app.opentodo.kit.Glyph
 import app.opentodo.kit.GlyphIcon
 import app.opentodo.kit.Kit
+import app.opentodo.kit.SidebarIcon
+import app.opentodo.kit.SidebarIconImage
 import app.opentodo.kit.Tokens
 import app.opentodo.surfaces.list.hueColor
 
@@ -137,7 +139,12 @@ private fun Entry(e: ShellSidebarEntry, selected: Boolean, rail: Boolean, onFold
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         val hue = hueColor(e.hue)
-        if (hue != null) Box(Modifier.size(8.dp).background(hue, CircleShape))
+        // A project's, label's or view's colour stands for its icon, as on the web; else the web's icon.
+        if (hue != null) {
+            Box(Modifier.width(20.dp), contentAlignment = Alignment.Center) { Box(Modifier.size(8.dp).background(hue, CircleShape)) }
+        } else if (!rail && SidebarIcon.known(e.icon)) {
+            SidebarIconImage(e.icon!!, kit.color(if (selected) "accentText" else "muted"), Modifier.size(18.dp))
+        }
         if (rail) {
             BasicText(e.title.take(1), Modifier.width(24.dp), style = kit.text(Tokens.Type.BODY, if (selected) "textStrong" else "text"))
             return@Row

@@ -404,6 +404,26 @@ class WidgetModelTest {
         assertEquals(-1, ProjectPick.checked(m.pickable(), "archived"))
     }
 
+    /** widget-saved-view: saved views follow the projects in the picker, by a prefixed id that opens /views/<id>. */
+    @Test fun savedViewsFollowTheProjects() {
+        val json = withProjects(project("garden", pRow("a"))).removeSuffix("}") + ""","views":[${project("v1", pRow("b"), name = "Picked today")}]}"""
+        val m = WidgetModel.parse(json)!!
+        assertEquals(listOf("garden", "view:v1"), m.pickable().map { it.id })
+        assertEquals("Picked today", m.project("view:v1")?.name)
+        assertEquals("b", m.row("b", null)?.id)
+        assertEquals("/views/v1", WidgetAction.projectPath("view:v1"))
+        assertEquals("/project/garden", WidgetAction.projectPath("garden"))
+    }
+
+    /** widget-view-project (#3586): a saved view's row names its project, shown on the row's detail line. */
+    @Test fun savedViewRowsNameTheirProject() {
+        val json = withProjects(project("garden", pRow("a"))).removeSuffix("}") + ""","views":[${project("v1", pRow("b", ""","project":"Home""""), pRow("c"))}]}"""
+        val m = WidgetModel.parse(json)!!
+        assertEquals("Home", m.row("b", null)?.project)
+        assertNull(m.row("c", null)?.project)
+        assertNull(m.row("a", null)?.project)
+    }
+
     /** An older web app publishes no projects; bad entries are left out and the lists capped. */
     @Test fun projectsNeedTheirListAndTameBadEntries() {
         val none = WidgetModel.parse(publication(row("a")))!!
@@ -446,6 +466,9 @@ class WidgetModelTest {
     /** A row tap's fill-in, read by WidgetActionActivity: open a task (or Today), or complete one. */
     @Test fun rowTapsRoute() {
         assertEquals(WidgetAction.Open("/?task=t%2F1"), WidgetAction.route(WidgetAction.KIND_OPEN, "t/1"))
+        // task-back-returns D2: the task opens over the widget's own list.
+        assertEquals(WidgetAction.Open("/today?task=a"), WidgetAction.route(WidgetAction.KIND_OPEN, "a", list = "/today"))
+        assertEquals(WidgetAction.Open("/project/p%2F1?task=a"), WidgetAction.route(WidgetAction.KIND_OPEN, "a", list = WidgetAction.projectPath("p/1")))
         assertEquals(WidgetAction.Open("/today"), WidgetAction.route(WidgetAction.KIND_OPEN, null))
         assertEquals(WidgetAction.Complete("a"), WidgetAction.route(WidgetAction.KIND_COMPLETE, "a"))
         // android-upcoming-calendar-widgets D3: an Upcoming tick carries its day; a malformed day is dropped.

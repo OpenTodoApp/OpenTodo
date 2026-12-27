@@ -8,7 +8,7 @@ Lets each user read and operate the web app in their own language: the interface
 ### Requirement: Interface language preference
 Each user SHALL have an interface language preference whose value is `system` or the code of a shipped language. It SHALL default to `system`, which means the first of the browser's preferred languages that is shipped, else English. A client SHALL treat an unknown or missing value as `system` and SHALL leave the stored value unchanged.
 
-Chinese SHALL be resolved by script and region, not by the primary subtag alone. When Simplified Chinese is shipped, the tags `zh`, `zh-Hans`, `zh-CN` and `zh-SG`, and a `zh` tag whose script is `Hans`, SHALL resolve to `zh`. The tags `zh-Hant`, `zh-TW`, `zh-HK` and `zh-MO`, a `zh` tag whose script is `Hant`, and any other `zh` tag SHALL NOT resolve to `zh`. The browser's list SHALL be walked in order. A stored preference `zh` means Simplified Chinese on every device. Dates and numbers SHALL use the browser's own tag when that tag resolves to `zh`, and SHALL use `zh` otherwise.
+Chinese SHALL be resolved by script and region, not by the primary subtag alone. When Simplified Chinese is shipped, the tags `zh`, `zh-Hans`, `zh-CN` and `zh-SG`, and a `zh` tag whose script is `Hans`, SHALL resolve to `zh`. When Traditional Chinese is shipped, the tags `zh-Hant`, `zh-TW`, `zh-HK` and `zh-MO`, and a `zh` tag whose script is `Hant`, SHALL resolve to `zh-TW`. A `zh` tag of any other region SHALL NOT resolve to either. The browser's list SHALL be walked in order. A stored preference `zh` means Simplified Chinese and a stored preference `zh-TW` means Traditional Chinese on every device. Dates and numbers SHALL use the browser's own tag when that tag itself resolves to the active Chinese language, and SHALL use the bare language code otherwise.
 
 The preference SHALL be written as an operation on the user's personal data. It SHALL be editable offline and take effect at once on the editing device, SHALL converge by last-writer-wins, and SHALL be part of the JSON export like the date and time preferences.
 
@@ -29,12 +29,20 @@ The preference SHALL be written as an operation on the user's personal data. It 
 - **THEN** the interface is Simplified Chinese and dates and numbers use the `zh-CN` locale
 
 #### Scenario: Traditional Chinese browser
-- **WHEN** the browser prefers only `zh-TW`, `zh-HK`, `zh-MO` or `zh-Hant`
+- **WHEN** the browser prefers `zh-TW` and Traditional Chinese is shipped
+- **THEN** the interface is Traditional Chinese and dates and numbers use the `zh-TW` locale
+
+#### Scenario: Hong Kong browser
+- **WHEN** the browser prefers `zh-HK` and Traditional Chinese is shipped
+- **THEN** the interface is Traditional Chinese and dates and numbers use the `zh-HK` locale
+
+#### Scenario: Unknown Chinese region
+- **WHEN** the browser prefers only `zh-MY`
 - **THEN** the interface is shown in English and no error is shown
 
 #### Scenario: Traditional tag ahead of a simplified tag
-- **WHEN** the browser prefers `zh-TW` and then `zh-CN`, and the account has not chosen a language
-- **THEN** the interface is Simplified Chinese
+- **WHEN** the browser prefers `zh-TW` and then `zh-CN`, both are shipped, and the account has not chosen a language
+- **THEN** the interface is Traditional Chinese
 
 #### Scenario: Chosen Chinese on an English browser
 - **WHEN** the user has chosen Simplified Chinese and the browser prefers `en-US`
@@ -44,9 +52,17 @@ The preference SHALL be written as an operation on the user's personal data. It 
 - **WHEN** a device running a release without Simplified Chinese receives `language: "zh"` from another device
 - **THEN** it behaves as `system` and keeps the stored value, and the newer device stays in Simplified Chinese
 
+#### Scenario: Older client receives Traditional Chinese
+- **WHEN** a device running a release without Traditional Chinese receives `language: "zh-TW"` from another device
+- **THEN** it behaves as `system` and keeps the stored value, and the newer device stays in Traditional Chinese
+
 #### Scenario: Chosen offline
 - **WHEN** the installed app is offline and the user picks 简体中文
 - **THEN** the interface switches to Simplified Chinese immediately and the change reaches the other devices on the next sync, converging by last-writer-wins
+
+#### Scenario: Chosen offline in Traditional Chinese
+- **WHEN** the installed app is offline and the user picks 繁體中文（台灣）
+- **THEN** the interface switches to Traditional Chinese immediately and the change reaches the other devices on the next sync, converging by last-writer-wins
 
 ### Requirement: Language is personal, synced and offline
 The preference SHALL be written as an operation on the user's personal data, so it applies on every device of that user and never on another user's, SHALL be editable offline and take effect at once on the editing device, SHALL converge by last-writer-wins, and SHALL be part of the JSON export like the date and time preferences.
@@ -312,3 +328,26 @@ Every text the server or a native shell writes for a person (emails, the weekly 
 #### Scenario: Surface forgotten
 - **WHEN** a change lists a language as maintained without its email templates
 - **THEN** the check fails, naming the language and the missing templates
+
+### Requirement: Catalan as a community language
+Catalan (`ca`, shown as Català) SHALL be shipped as a community language. Its catalog MAY start as a machine draft, SHALL have been reviewed by a person who reads Catalan before it is listed, and SHALL name that reviewer in the translation guide. The tags `ca`, `ca-ES` and any other `ca` tag SHALL resolve to `ca`. Text outside the web app MAY be missing and SHALL then be English, as for every community language. The preference SHALL be written, synced and converged like any other language preference, and SHALL work offline once the catalog is cached.
+
+#### Scenario: Catalan browser
+- **WHEN** a user whose browser prefers `ca-ES` opens the app without ever choosing a language
+- **THEN** the interface is Catalan, the root element's `lang` is `ca`, and dates and numbers use the `ca-ES` locale
+
+#### Scenario: Catalan listed
+- **WHEN** the user opens the Language panel
+- **THEN** `Català` is listed after the maintained languages with the community caption
+
+#### Scenario: Catalan interface
+- **WHEN** the user picks Català and opens Today with an overdue task
+- **THEN** the headings, the row's due label, the quick-add placeholder and the row menu are in Catalan, and the task's title is as written
+
+#### Scenario: Older client receives Catalan
+- **WHEN** a device running a release without Catalan receives `language: "ca"` from another device
+- **THEN** it behaves as `system` and keeps the stored value, and the newer device stays in Catalan
+
+#### Scenario: Email in Catalan
+- **WHEN** a person whose app is in Catalan is sent the weekly digest
+- **THEN** the digest is in English

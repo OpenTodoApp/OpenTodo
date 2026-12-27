@@ -1,1 +1,0 @@
-- **The calendar opens tasks in the side panel.** With **Open tasks: In a side panel**, a task opened in Day, Week, Month or Plan shows beside the calendar, in place of the planning list until you close it.

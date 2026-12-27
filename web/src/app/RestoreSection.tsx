@@ -88,7 +88,7 @@ export function RestoreSectionView(p: RestoreSectionViewProps) {
                     label={dt.formatInstant(a.createdAt, 'datetime')}
                     ariaLabel={(a.encrypted ? t('Archive from {instant}, {size}, encrypted', { instant: dt.formatInstant(a.createdAt, 'datetime'), size: formatBytes(a.size) }) : t('Archive from {instant}, {size}', { instant: dt.formatInstant(a.createdAt, 'datetime'), size: formatBytes(a.size) }))}
                     meta={`${formatBytes(a.size)} · ${a.name}`}
-                    badges={<>{a.encrypted && <Badge hue="slate"><Icon name="lock" size="xs" /> {t('encrypted')}</Badge>}
+                    badges={<>{a.encrypted && <Badge hue="slate" icon="lock">{t('encrypted')}</Badge>}
                       <Button variant="secondary" disabled={disabled} busy={p.preparing === a.name} onClick={() => p.onPreview(a.name)}>{t('Preview')}</Button></>}
                   />
                 </li>

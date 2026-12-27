@@ -36,13 +36,13 @@ describe('single-action undo', () => {
     await completeWithUndo(id, true)
     expect((await db.tasks.get(id))!.completed_at).not.toBeNull()
     const offer = bulkToast()!
-    expect(offer.label).toBe('Task completed')
+    expect(offer.label).toBe('“Pay rent” completed')
     expect(offer.ttl).toBe(ACTION_TOAST_MS)
     expect(offer.undoId).toBeTruthy()
 
     await undoToast(offer.undoId!)
     expect((await db.tasks.get(id))!.completed_at).toBeNull()
-    expect(bulkToast()!.result).toBe('Undone: Task completed.')
+    expect(bulkToast()!.result).toBe('Undone: “Pay rent” completed.')
     // Both edits are in the outbox in order; the later one wins everywhere (LWW).
     const ops = (await opsFor(id, 'completed_at')).slice(-2) // after the creation's own null
     expect(ops[0].value).not.toBeNull()
@@ -123,7 +123,7 @@ describe('single-action undo', () => {
     await waitFor(() => !!document.querySelector('[data-task-id]'))
     await click(document.querySelector('[data-task-id] button[aria-label^="Complete"]')!)
     await waitFor(() => !!toast())
-    expect(toast()!.textContent).toContain('Task completed')
+    expect(toast()!.querySelector('[role="status"]')!.textContent).toBe('“Pay rent” completed')
     expect(ACTION_TOAST_MS).toBeLessThan(TOAST_MS)
     await click([...toast()!.querySelectorAll('button')].find((b) => b.textContent === 'Undo')!)
     await waitFor(() => toast()?.textContent?.includes('Undone') ?? false)

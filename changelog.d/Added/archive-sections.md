@@ -1,1 +1,0 @@
-- **Archive a section.** "Archive section" in a section's menu moves it and its tasks out of the project's list and board, into a folded "Archived sections" group at the end of the list; "Unarchive" brings it back. The tasks are not changed and still show in Today, Upcoming and search. Upgrade the server before the devices: it adds the synced field `section.archived_at`.

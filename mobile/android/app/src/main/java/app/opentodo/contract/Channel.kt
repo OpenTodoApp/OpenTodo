@@ -175,6 +175,7 @@ data class ShellCounts(
     val locked: Boolean,
     val tabs: List<ShellTab>? = null,
     val encrypted: Boolean? = null,
+    val bar: List<ShellBarItem>? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("inbox", inbox)
@@ -183,6 +184,7 @@ data class ShellCounts(
         put("locked", locked)
         tabs?.let { put("tabs", org.json.JSONArray().also { a -> it.forEach { a.put(it.wire) } }) }
         encrypted?.let { put("encrypted", it) }
+        bar?.let { put("bar", org.json.JSONArray().also { a -> it.forEach { a.put(it.toJson()) } }) }
     }
 
     companion object {
@@ -194,6 +196,7 @@ data class ShellCounts(
             locked = ContractJson.bool(ContractJson.need(o, "locked", "ShellCounts.locked"), "ShellCounts.locked"),
             tabs = o.opt("tabs")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellCounts.tabs", 3) { v, a -> ShellTab.fromWire(ContractJson.str(v, a)) }.filterNotNull() },
             encrypted = o.opt("encrypted")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellCounts.encrypted") },
+            bar = o.opt("bar")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellCounts.bar", 4) { v, a -> ShellBarItem.fromJson(ContractJson.obj(v, a)) } },
         )
 
         fun parse(json: String): ShellCounts = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellCounts"))
@@ -210,6 +213,7 @@ data class ShellNavigated(
     val painted: Boolean? = null,
     val launch: Boolean? = null,
     val list: Boolean? = null,
+    val barItem: String? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("route", route)
@@ -220,6 +224,7 @@ data class ShellNavigated(
         painted?.let { put("painted", it) }
         launch?.let { put("launch", it) }
         list?.let { put("list", it) }
+        barItem?.let { put("barItem", it) }
     }
 
     companion object {
@@ -233,6 +238,7 @@ data class ShellNavigated(
             painted = o.opt("painted")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellNavigated.painted") },
             launch = o.opt("launch")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellNavigated.launch") },
             list = o.opt("list")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellNavigated.list") },
+            barItem = o.opt("barItem")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellNavigated.barItem", 0, 200) },
         )
 
         fun parse(json: String): ShellNavigated = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellNavigated"))
@@ -294,6 +300,74 @@ data class ShellTabPress(
     }
 }
 
+/** The icon of a tab bar place (tab-bar-places D5): the built-in places, and one for every saved view and one for every project. */
+enum class ShellBarIcon(val wire: String) {
+    INBOX("inbox"),
+    TODAY("today"),
+    UPCOMING("upcoming"),
+    ANYTIME("anytime"),
+    CALENDAR("calendar"),
+    PROJECTS("projects"),
+    NOTES("notes"),
+    HABITS("habits"),
+    VIEW("view"),
+    PROJECT("project"),
+    ;
+
+    companion object {
+        /** The case for [wire], or null for a value this build does not know. */
+        fun fromWire(wire: String): ShellBarIcon? = entries.firstOrNull { it.wire == wire }
+
+        internal fun parse(v: Any?, at: String): ShellBarIcon =
+            ContractJson.str(v, at).let { fromWire(it) ?: throw ContractException("$at: unknown value $it") }
+    }
+}
+
+/** A place of the tab bar (tab-bar-places D6): its id, as the `item` intent and `navigated.barItem` name it, its icon (absent or unknown: a generic one) and its name, the tab's spoken name. */
+data class ShellBarItem(
+    val id: String,
+    val icon: ShellBarIcon? = null,
+    val name: String,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("id", id)
+        icon?.let { put("icon", it.wire) }
+        put("name", name)
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellBarItem = ShellBarItem(
+            id = ContractJson.str(ContractJson.need(o, "id", "ShellBarItem.id"), "ShellBarItem.id", 1, 200),
+            icon = o.opt("icon")?.takeIf { it != JSONObject.NULL }?.let { ShellBarIcon.fromWire(ContractJson.str(it, "ShellBarItem.icon")) },
+            name = ContractJson.str(ContractJson.need(o, "name", "ShellBarItem.name"), "ShellBarItem.name", 0, 200),
+        )
+
+        fun parse(json: String): ShellBarItem = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellBarItem"))
+    }
+}
+
+/** The `item` intent: the person tapped a place of `counts.bar`, or held it (`hold`), and the web app does what its own tab does. */
+data class ShellBarPress(
+    val id: String,
+    val hold: Boolean? = null,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("id", id)
+        hold?.let { put("hold", it) }
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellBarPress = ShellBarPress(
+            id = ContractJson.str(ContractJson.need(o, "id", "ShellBarPress.id"), "ShellBarPress.id", 1, 200),
+            hold = o.opt("hold")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellBarPress.hold") },
+        )
+
+        fun parse(json: String): ShellBarPress = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellBarPress"))
+    }
+}
+
 /** The `navigate` intent: open a route of the web app, a path as `navigated` reports it. */
 data class ShellNavigate(
     val route: String,
@@ -351,12 +425,16 @@ data class ShellFrame(
     val hosted: Boolean,
     val insetBottom: Long? = null,
     val sidebar: Boolean? = null,
+    val insetStart: Long? = null,
+    val insetEnd: Long? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("setting", setting)
         put("hosted", hosted)
         insetBottom?.let { put("insetBottom", it) }
         sidebar?.let { put("sidebar", it) }
+        insetStart?.let { put("insetStart", it) }
+        insetEnd?.let { put("insetEnd", it) }
     }
 
     companion object {
@@ -366,6 +444,8 @@ data class ShellFrame(
             hosted = ContractJson.bool(ContractJson.need(o, "hosted", "ShellFrame.hosted"), "ShellFrame.hosted"),
             insetBottom = o.opt("insetBottom")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.long(it, "ShellFrame.insetBottom") },
             sidebar = o.opt("sidebar")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellFrame.sidebar") },
+            insetStart = o.opt("insetStart")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.long(it, "ShellFrame.insetStart") },
+            insetEnd = o.opt("insetEnd")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.long(it, "ShellFrame.insetEnd") },
         )
 
         fun parse(json: String): ShellFrame = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellFrame"))
@@ -505,7 +585,7 @@ data class ShellRowAction(
     }
 }
 
-/** One of a row's facts, in the phone row's order (when, deadline, subtasks, repeat, project, labels): its words, their tone, and a project's colour. */
+/** One of a row's facts, in the phone row's order (when, deadline, subtasks, repeat, project, labels; then start, estimate, energy, assignee and origin for a shell that lists `row-details`): its words, their tone, and a project's colour. */
 data class ShellRowFact(
     val kind: String,
     val text: String,
@@ -532,7 +612,7 @@ data class ShellRowFact(
     }
 }
 
-/** A task as a native row draws it (native-today-android D1): the facts are the phone row's, `a11y` the name a screen reader reads, `route` the task page it opens, `actions` the hold menu's and the swipes' (their ids `complete` and `schedule`). */
+/** A task as a native row draws it (native-today-android D1): the facts are the phone row's, `a11y` the name a screen reader reads, `route` the task page it opens, `actions` the hold menu's and the swipes' (their ids `complete` and `schedule`). For a shell that lists `row-details` (native-row-details): the facts follow Show on rows (start, estimate, energy, assignee and origin too, more than five of them), `detailed` while the list's rows are Detailed (every fact shown, over two lines), and `notes` the plain-text start of the task's notes in Detailed rows. */
 data class ShellRowView(
     val id: String,
     val title: String,
@@ -542,6 +622,8 @@ data class ShellRowView(
     val contextual: Boolean? = null,
     val fold: ShellRowFold? = null,
     val facts: List<ShellRowFact>,
+    val detailed: Boolean? = null,
+    val notes: String? = null,
     val actions: List<ShellRowAction>,
     val route: String,
     val a11y: String,
@@ -555,6 +637,8 @@ data class ShellRowView(
         contextual?.let { put("contextual", it) }
         fold?.let { put("fold", it.toJson()) }
         put("facts", org.json.JSONArray().also { a -> facts.forEach { a.put(it.toJson()) } })
+        detailed?.let { put("detailed", it) }
+        notes?.let { put("notes", it) }
         put("actions", org.json.JSONArray().also { a -> actions.forEach { a.put(it.toJson()) } })
         put("route", route)
         put("a11y", a11y)
@@ -570,7 +654,9 @@ data class ShellRowView(
             depth = o.opt("depth")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.long(it, "ShellRowView.depth") },
             contextual = o.opt("contextual")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellRowView.contextual") },
             fold = o.opt("fold")?.takeIf { it != JSONObject.NULL }?.let { ShellRowFold.fromJson(ContractJson.obj(it, "ShellRowView.fold")) },
-            facts = ContractJson.list(ContractJson.need(o, "facts", "ShellRowView.facts"), "ShellRowView.facts", 5) { v, a -> ShellRowFact.fromJson(ContractJson.obj(v, a)) },
+            facts = ContractJson.list(ContractJson.need(o, "facts", "ShellRowView.facts"), "ShellRowView.facts", 12) { v, a -> ShellRowFact.fromJson(ContractJson.obj(v, a)) },
+            detailed = o.opt("detailed")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellRowView.detailed") },
+            notes = o.opt("notes")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellRowView.notes", 0, 300) },
             actions = ContractJson.list(ContractJson.need(o, "actions", "ShellRowView.actions"), "ShellRowView.actions", 12) { v, a -> ShellRowAction.fromJson(ContractJson.obj(v, a)) },
             route = ContractJson.str(ContractJson.need(o, "route", "ShellRowView.route"), "ShellRowView.route", 0, 2000),
             a11y = ContractJson.str(ContractJson.need(o, "a11y", "ShellRowView.a11y"), "ShellRowView.a11y", 0, 3000),
@@ -604,7 +690,7 @@ data class ShellRowFold(
     }
 }
 
-/** A group of a native list: its heading (none for the first plain group), how many open tasks it holds, its rows (at most 200; `more` counts the rest, opened by the page in the web app), whether it starts folded, whether its rows can be reordered, its heading's actions (Earlier's Reschedule) and its tone. */
+/** A group of a native list: its heading (none for the first plain group), how many open tasks it holds, its rows (at most 200; `more` counts the rest, opened by the page in the web app), whether it starts folded, whether its rows can be reordered, its heading's actions (Earlier's Reschedule), its tone, and its menu (`menu`, native-list-menus D2: an ellipsis button at the heading's end named by the action's `label`, whose tap sends the action's `task`). */
 data class ShellListSection(
     val id: String,
     val title: String? = null,
@@ -614,12 +700,14 @@ data class ShellListSection(
     val more: Long? = null,
     val folded: Boolean? = null,
     val reorderable: Boolean,
+    val across: Boolean? = null,
     val actions: List<ShellRowAction>? = null,
     val actionsLabel: String? = null,
     val tone: ShellListTone? = null,
     val hint: String? = null,
     val events: List<ShellListEvent>? = null,
     val add: String? = null,
+    val menu: ShellRowAction? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("id", id)
@@ -630,12 +718,14 @@ data class ShellListSection(
         more?.let { put("more", it) }
         folded?.let { put("folded", it) }
         put("reorderable", reorderable)
+        across?.let { put("across", it) }
         actions?.let { put("actions", org.json.JSONArray().also { a -> it.forEach { a.put(it.toJson()) } }) }
         actionsLabel?.let { put("actionsLabel", it) }
         tone?.let { put("tone", it.wire) }
         hint?.let { put("hint", it) }
         events?.let { put("events", org.json.JSONArray().also { a -> it.forEach { a.put(it.toJson()) } }) }
         add?.let { put("add", it) }
+        menu?.let { put("menu", it.toJson()) }
     }
 
     companion object {
@@ -649,12 +739,14 @@ data class ShellListSection(
             more = o.opt("more")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.long(it, "ShellListSection.more") },
             folded = o.opt("folded")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellListSection.folded") },
             reorderable = ContractJson.bool(ContractJson.need(o, "reorderable", "ShellListSection.reorderable"), "ShellListSection.reorderable"),
+            across = o.opt("across")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellListSection.across") },
             actions = o.opt("actions")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellListSection.actions", 6) { v, a -> ShellRowAction.fromJson(ContractJson.obj(v, a)) } },
             actionsLabel = o.opt("actionsLabel")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellListSection.actionsLabel", 0, 60) },
             tone = o.opt("tone")?.takeIf { it != JSONObject.NULL }?.let { ShellListTone.fromWire(ContractJson.str(it, "ShellListSection.tone")) },
             hint = o.opt("hint")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellListSection.hint", 0, 300) },
             events = o.opt("events")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellListSection.events", 6) { v, a -> ShellListEvent.fromJson(ContractJson.obj(v, a)) } },
             add = o.opt("add")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellListSection.add", 0, 300) },
+            menu = o.opt("menu")?.takeIf { it != JSONObject.NULL }?.let { ShellRowAction.fromJson(ContractJson.obj(it, "ShellListSection.menu")) },
         )
 
         fun parse(json: String): ShellListSection = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellListSection"))
@@ -1163,6 +1255,7 @@ data class ShellQuickAddLine(
     val route: String,
     val dismissed: List<ShellQuickAddRange>? = null,
     val section: String? = null,
+    val spoken: Boolean? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("text", text)
@@ -1170,6 +1263,7 @@ data class ShellQuickAddLine(
         put("route", route)
         dismissed?.let { put("dismissed", org.json.JSONArray().also { a -> it.forEach { a.put(it.toJson()) } }) }
         section?.let { put("section", it) }
+        spoken?.let { put("spoken", it) }
     }
 
     companion object {
@@ -1180,6 +1274,7 @@ data class ShellQuickAddLine(
             route = ContractJson.str(ContractJson.need(o, "route", "ShellQuickAddLine.route"), "ShellQuickAddLine.route", 1, 2000),
             dismissed = o.opt("dismissed")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellQuickAddLine.dismissed", 50) { v, a -> ShellQuickAddRange.fromJson(ContractJson.obj(v, a)) } },
             section = o.opt("section")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellQuickAddLine.section", 0, 200) },
+            spoken = o.opt("spoken")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellQuickAddLine.spoken") },
         )
 
         fun parse(json: String): ShellQuickAddLine = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellQuickAddLine"))

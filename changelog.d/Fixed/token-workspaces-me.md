@@ -1,1 +1,0 @@
-- **`ot mcp --decrypt` works with a token limited to chosen workspaces.** `ot mcp`, `ot encryption status` and the CLI refused such a token because `GET /api/v1/me` did; it now answers it with only the user, the token, the encryption state and your preferences. Unlock the key once with a token over every workspace, then switch.

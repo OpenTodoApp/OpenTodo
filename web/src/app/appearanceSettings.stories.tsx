@@ -4,6 +4,9 @@ import { FIXED_DESTINATIONS, PROMOTABLE, type Appearance, type DestinationId, ty
 import { deriveAccent } from '../lib/accentDerive'
 import type { TextSize } from '../lib/textSize'
 import { AppearanceView, SidebarView } from './AppearanceSection'
+import { TabBarView, type PlaceOption } from './TabBarSettings'
+import type { TabPlace } from '../lib/tabBar'
+import type { IconName } from '../ui'
 
 function Panel({ initial }: { initial: Appearance }) {
   const [v, setV] = useState(initial)
@@ -33,3 +36,20 @@ function Sidebar({ arranged = false }: { arranged?: boolean }) {
 }
 export const SidebarCard: StoryObj = { render: () => <Sidebar /> }
 export const SidebarCardArranged: StoryObj = { render: () => <Sidebar arranged /> }
+
+/** The tab bar card (tab-bar-places D1): the four places, a saved view among them, Reset once chosen. */
+function TabBarCard({ chosen = false }: { chosen?: boolean }) {
+  const label = (id: TabPlace) => OPTIONS.find((o) => o.id === id)?.label ?? id
+  const [ids, setIds] = useState<TabPlace[]>(chosen ? ['today', 'calendar', 'view:v1', 'projects'] : ['inbox', 'today', 'upcoming', 'projects'])
+  const places = ids.map((id) => ({ id, label: label(id), icon: OPTIONS.find((o) => o.id === id)?.icon ?? 'rows-3' }))
+  return <TabBarView places={places} options={OPTIONS} chosen={ids.join() !== 'inbox,today,upcoming,projects'}
+    onChange={setIds} onReset={() => setIds(['inbox', 'today', 'upcoming', 'projects'])} />
+}
+const OPTIONS: (PlaceOption & { icon: IconName })[] = [
+  { id: 'inbox', label: 'Inbox', group: 'place', icon: 'inbox' }, { id: 'today', label: 'Today', group: 'place', icon: 'sun' },
+  { id: 'upcoming', label: 'Upcoming', group: 'place', icon: 'calendar-days' }, { id: 'calendar', label: 'Calendar', group: 'place', icon: 'calendar-range' },
+  { id: 'projects', label: 'Projects', group: 'place', icon: 'folder' }, { id: 'view:v1', label: 'Next few days', group: 'view', icon: 'rows-3' },
+  { id: 'project:p1', label: 'Home', group: 'project', icon: 'hash' },
+]
+export const TabBarDefault: StoryObj = { render: () => <TabBarCard /> }
+export const TabBarChosen: StoryObj = { render: () => <TabBarCard chosen /> }

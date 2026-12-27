@@ -11,7 +11,7 @@ import (
 // repeating tasks' occurrences in it and pauses reminders unless
 // --keep-reminders, or end it through DELETE /api/v1/away.
 
-const awayUsage = "ot away <from> <to> [--project <ref>]... [--label <ref>]... [--keep-reminders]\not away --end"
+const awayUsage = "ot away <from> <to> [--project <ref>]... [--label <ref>]... [--workspace <ref>] [--keep-reminders]\not away --end"
 
 func cmdAway(a *App, ctx context.Context, g *globalFlags, args []string) error {
 	fs := a.flagSet("away", g)
@@ -53,7 +53,7 @@ func cmdAway(a *App, ctx context.Context, g *globalFlags, args []string) error {
 		}
 		days[i] = localDate(d)
 	}
-	c, _, err := a.connect(g)
+	c, t, err := a.connect(g)
 	if err != nil {
 		return err
 	}
@@ -87,6 +87,15 @@ func cmdAway(a *App, ctx context.Context, g *globalFlags, args []string) error {
 			ids = append(ids, id)
 		}
 		body["labels"] = ids
+	}
+	// The command's workspace (--workspace, OPENTODO_WORKSPACE or the profile) narrows
+	// the period to it, as ot import reads it (away-workspace, #3206).
+	if a.workspaceChoice(g, t) != "" {
+		s, err := a.scope(ctx, c, g, t)
+		if err != nil {
+			return err
+		}
+		body["workspaces"] = []string{s.id}
 	}
 	a.target("away", "", days[0]+".."+days[1], "set")
 	var raw json.RawMessage

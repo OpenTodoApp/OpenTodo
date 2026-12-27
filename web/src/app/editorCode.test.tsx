@@ -11,6 +11,8 @@ import { click, render, waitFor } from '../ui/test-utils'
 import { CodeBlock } from './CodeBlock'
 import { codeViews } from './editorCode'
 
+vi.mock('katex/dist/katex.min.css', () => ({}))
+
 const realClipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard')
 function stubClipboard(writeText: (t: string) => Promise<void>) {
   Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
@@ -139,5 +141,27 @@ describe('a code block in the notes editor', () => {
     await waitFor(() => writeText.mock.calls.length === 2, 'the rendered copy')
     expect(writeText.mock.calls[0]).toEqual(writeText.mock.calls[1])
     await unmount()
+  })
+})
+
+describe('a formula block in the notes editor (note-math-diagrams)', () => {
+  it('draws the formula under its source and keeps the source editable', async () => {
+    const { view, host } = await editorWithCode('a^2 + b^2 = c^2', 'math')
+    await waitFor(() => !!host.querySelector('.md-drawing .katex-display'), 'the formula drawing')
+    const code = host.querySelector('.md-code pre code') as HTMLElement
+    expect(code.textContent).toBe('a^2 + b^2 = c^2')
+    expect((host.querySelector('.md-drawing') as HTMLElement).contentEditable).toBe('false')
+    // Typing changes the source; the drawing follows after the pause.
+    const end = view.state.doc.content.size - 1
+    view.dispatch(view.state.tr.insertText(' + d', end))
+    await waitFor(() => (host.querySelector('.md-drawing annotation')?.textContent ?? '').includes('+ d'), 'the redrawn formula')
+    await close(view, host)
+  })
+
+  it('says when the formula cannot be drawn', async () => {
+    const { view, host } = await editorWithCode('\\frac{1}{', 'math')
+    await waitFor(() => !!host.querySelector('[data-drawing-failed]'), 'the failure line')
+    expect(host.querySelector('[data-drawing-failed]')?.textContent).toBe('Could not draw this formula')
+    await close(view, host)
   })
 })

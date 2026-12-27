@@ -1,0 +1,4 @@
+• Formulas and diagrams pass one more filter before they are shown; nothing changes in how they look.
+• Short Re-plan proposals keep their title visible in narrow columns.
+• Settings now write OpenTodo Family in two words.
+• Your server can now sync the tasks of a whole Obsidian vault with the Obsidian plugin; they show up here as usual.

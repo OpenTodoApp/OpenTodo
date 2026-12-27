@@ -28,10 +28,10 @@ type Config struct {
 	// token, read at each first registration so a companion can write it after
 	// start (OpenSpec change companion-setup). Exclusive with SetupToken.
 	SetupTokenFile string
-	// SetupCodeRequired (OPENTODO_SETUP_CODE=required) makes a first
-	// registration without a setup token carry the one-time code the server
-	// prints in its log, unless it comes over a direct loopback connection
-	// (OpenSpec change auth-hardening, D6). Off by default.
+	// SetupCodeRequired makes a first registration without a setup token carry
+	// the one-time code the server prints in its log, unless it comes over a
+	// direct loopback connection (OpenSpec changes auth-hardening D6 and
+	// setup-code-by-default). On unless OPENTODO_SETUP_CODE=off.
 	SetupCodeRequired bool
 	SessionTTL        time.Duration
 	LogLevel          slog.Level
@@ -405,9 +405,9 @@ func (c *Config) loadServerVars() error {
 		c.SetupTokenFile = f
 	}
 	switch v := strings.ToLower(strings.TrimSpace(os.Getenv("OPENTODO_SETUP_CODE"))); v {
-	case "", "off":
-	case "required":
+	case "", "required":
 		c.SetupCodeRequired = true
+	case "off":
 	default:
 		return fmt.Errorf("OPENTODO_SETUP_CODE must be required or off, got %q", v)
 	}

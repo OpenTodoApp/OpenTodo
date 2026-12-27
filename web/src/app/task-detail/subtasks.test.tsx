@@ -6,7 +6,8 @@ import 'fake-indexeddb/auto'
 import { act } from 'react'
 import { describe, expect, it } from 'vitest'
 import { db } from '../../lib/db'
-import { createSubtask, createTask, updateTask } from '../../lib/ops'
+import { createProject, createSubtask, createTask, updateTask } from '../../lib/ops'
+import { loadQuickAddSettings, saveQuickAddSettings } from '../../lib/nlp'
 import { addLabel, createLabel } from '../../lib/labels'
 import { click, flush, key, spokenText, type, visibleText } from '../../ui/test-utils'
 import { open, setupTaskDetailTests, waitFor } from './taskDetail.testkit'
@@ -30,6 +31,19 @@ describe('subtasks', () => {
     expect(s.querySelector('h3')!.textContent).toContain('Subtasks')
     expect(s.querySelector('h3')!.textContent).toContain('0 of 1')
     expect(input.value).toBe('')
+    await unmount()
+  })
+
+  it('a typed subtask reads quick-add syntax but stays in its parent\'s project (#3326)', async () => {
+    const home = await createTask({ title: 'Renovate' })
+    const { container, unmount } = await open(home)
+    const input = section(container).querySelector('textarea[aria-label="Add subtask"]') as HTMLTextAreaElement
+    await type(input, 'Buy paint tomorrow p1 #Garden')
+    await key(input, 'Enter')
+    await waitFor(() => section(container).querySelectorAll('li').length === 1)
+    const sub = (await db.tasks.toArray()).find((t) => t.parent_id === home)
+    expect(sub).toMatchObject({ title: 'Buy paint #Garden', priority: 1, parent_id: home })
+    expect(sub!.due?.date).toBeTruthy()
     await unmount()
   })
 
@@ -110,13 +124,13 @@ describe('a long subtask wraps', () => {
     const copy = s.querySelector<HTMLElement>('[data-add-subtask] [data-line-field-copy]')!
     expect(copy.getAttribute('aria-hidden')).toBe('true')
     expect(copy.parentElement).toBe(field.parentElement)
-    await type(field, 'Ask the hotel whether the late check-in\non Friday still works')
-    expect(field.value).toBe('Ask the hotel whether the late check-in on Friday still works')
-    expect(copy.textContent).toBe('Ask the hotel whether the late check-in on Friday still works\u200b')
+    await type(field, 'Ask the hotel whether the late check-in\nfor the whole group still works')
+    expect(field.value).toBe('Ask the hotel whether the late check-in for the whole group still works')
+    expect(copy.textContent).toBe('Ask the hotel whether the late check-in for the whole group still works\u200b')
     field.focus()
     await key(field, 'Enter')
     await waitFor(() => s.querySelectorAll('li').length === 1)
-    expect(s.querySelector('li')!.textContent).toBe('Ask the hotel whether the late check-in on Friday still works')
+    expect(s.querySelector('li')!.textContent).toBe('Ask the hotel whether the late check-in for the whole group still works')
     expect(field.value).toBe('')
     await waitFor(() => document.activeElement === field)
     await unmount()
@@ -295,5 +309,76 @@ describe('moving a subtask', () => {
     await waitFor(() => titles(container).length === 3)
     expect(section(container).querySelector('[data-move-handle]')).toBeNull()
     await unmount()
+  })
+})
+
+// OpenSpec change subtask-line-tokens: the add line reads the line as quick add does.
+describe('the add line reads tokens', () => {
+  const field = (root: ParentNode) => root.querySelector('textarea[aria-label="Add subtask"]') as HTMLTextAreaElement
+
+  it('tints and chips what it understands, keeps #name in the title and the parent\'s project with a note, and sets the rest', async () => {
+    const home = await createProject({ name: 'Home' })
+    await createProject({ name: 'Travel' })
+    const id = await createTask({ title: 'Plan trip', project_id: home })
+    const { container, unmount } = await open(id)
+    const s = section(container)
+    const input = field(s)
+    await type(input, 'Book hotel friday p1 every month #Travel')
+    await waitFor(() => s.querySelectorAll('[data-line-chips] [data-chip]').length === 3)
+    expect([...s.querySelectorAll('[data-line-chips] [data-chip]')].map((c) => c.getAttribute('data-chip'))).toEqual(['due', 'priority', 'recurrence'])
+    expect([...s.querySelectorAll('[data-line-field-copy] mark')].map((m) => m.textContent)).toEqual(['friday', 'p1', 'every month'])
+    expect(s.querySelector('[data-unmatched]')).toBeNull()
+    expect(s.querySelector('[data-project-fixed]')?.textContent).toBe('A subtask stays in its parent’s project')
+    await key(input, 'Enter')
+    await waitFor(() => s.querySelectorAll('li').length === 1)
+    const [sub] = (await db.tasks.toArray()).filter((t) => t.parent_id === id)
+    expect(sub.title).toBe('Book hotel #Travel')
+    expect(sub.project_id).toBe(home)
+    expect(sub.priority).toBe(1)
+    expect(sub.recurrence).toBeTruthy()
+    expect(sub.due?.date).toBe('2026-10-16')
+    expect(s.querySelector('[data-line-chips]')).toBeNull()
+    await unmount()
+  })
+
+  it('a chip dismissed with Backspace keeps its words in the title', async () => {
+    const id = await createTask({ title: 'Plan trip' })
+    const { container, unmount } = await open(id)
+    const s = section(container)
+    const input = field(s)
+    await type(input, 'Call mum tomorrow')
+    await waitFor(() => !!s.querySelector('[data-line-chips] [data-chip="due"]'))
+    input.setSelectionRange(input.value.length, input.value.length)
+    await key(input, 'Backspace')
+    await key(input, 'Backspace')
+    await waitFor(() => !s.querySelector('[data-line-chips]'))
+    expect(input.value).toBe('Call mum tomorrow')
+    await key(input, 'Enter')
+    await waitFor(() => s.querySelectorAll('li').length === 1)
+    const [sub] = (await db.tasks.toArray()).filter((t) => t.parent_id === id)
+    expect(sub.title).toBe('Call mum tomorrow')
+    expect(sub.due).toBeNull()
+    await unmount()
+  })
+
+  it('with parsing off the line is a plain title', async () => {
+    saveQuickAddSettings({ ...loadQuickAddSettings(), enabled: false })
+    try {
+      const id = await createTask({ title: 'Plan trip' })
+      const { container, unmount } = await open(id)
+      const s = section(container)
+      const input = field(s)
+      await type(input, 'Pack p2')
+      expect(s.querySelector('[data-line-chips]')).toBeNull()
+      expect(s.querySelector('[data-line-field-copy] mark')).toBeNull()
+      await key(input, 'Enter')
+      await waitFor(() => s.querySelectorAll('li').length === 1)
+      const [sub] = (await db.tasks.toArray()).filter((t) => t.parent_id === id)
+      expect(sub.title).toBe('Pack p2')
+      expect(sub.priority).toBe(4)
+      await unmount()
+    } finally {
+      saveQuickAddSettings({ ...loadQuickAddSettings(), enabled: true })
+    }
   })
 })

@@ -15,6 +15,7 @@ import { t } from '../lib/i18n'
 import { energyName } from '../lib/energy'
 import { hueFor, Icon, useAnchored } from '../ui'
 import { useTickedItems, type TickedItem } from '../lib/tickedItems'
+import { splitQuantity, withTypedQuantity } from '../lib/reusable'
 import type { NextChoice } from '../lib/method/rules'
 import { useTickedSuggest } from './quickadd/TickedSuggest'
 import { choiceHint } from './method/chooseNext'
@@ -46,11 +47,13 @@ export interface TokenSuggestOptions {
   onTicked?: (title: string) => void
   /** A project's open tasks to choose as its next action, suggested in place of ticked items (choose-next-action). */
   choices?: { items: readonly NextChoice[]; onPick: (choice: NextChoice) => void }
+  /** Whether `#` offers projects; off where the project is fixed (an add-subtask line, subtask-line-tokens D2). */
+  projectTokens?: boolean
 }
 
 const NO_PEOPLE: readonly MemberRef[] = []
 
-export function useTokenSuggest({ input, value, setValue, projects, labels, people = NO_PEOPLE, enabled, energy = false, reuseProjectId, tickedQuery, onTicked, choices }: TokenSuggestOptions) {
+export function useTokenSuggest({ input, value, setValue, projects, labels, people = NO_PEOPLE, enabled, energy = false, reuseProjectId, tickedQuery, onTicked, choices, projectTokens = true }: TokenSuggestOptions) {
   const listId = useId()
   const [caret, setCaret] = useState<number | null>(null)
   // The highlighted entry of one list (kind, token start and query): a new query starts again.
@@ -63,14 +66,16 @@ export function useTokenSuggest({ input, value, setValue, projects, labels, peop
   const listRef = useRef<HTMLUListElement>(null)
   // The caret the button left after its token: the list stays next to the button for that token only.
   const [anchoredEnd, setAnchoredEnd] = useState<number | null>(null)
-  const at: TokenAtCaret | null = enabled && caret !== null ? tokenAtCaret(value, caret, { energy, members: people.length > 0 }) : null
+  const found: TokenAtCaret | null = enabled && caret !== null ? tokenAtCaret(value, caret, { energy, members: people.length > 0 }) : null
+  const at = found && (projectTokens || found.kind !== 'project') ? found : null
   const open = !!at && closedAt !== at.start
   // Only while the field has focus (caret), and no query at all until two characters are typed.
   const typed = (tickedQuery ?? value).trim().length >= 2
   const tickedItems = useTickedItems(typed && !choices ? reuseProjectId : null)
   const ticked = useTickedSuggest<TickedItem | NextChoice>(choices
     ? { kind: 'next', items: choices.items, query: tickedQuery ?? value, enabled: !open && caret !== null, onPick: (item) => choices.onPick(item as NextChoice), hintOf: (item) => choiceHint(item as NextChoice) }
-    : { items: tickedItems, query: tickedQuery ?? value, enabled: !open && !!onTicked && caret !== null, onPick: (item) => onTicked?.(item.title) })
+    // Matched on the typed name; a typed quantity is kept on the picked item (reusable-quantities D3).
+    : { items: tickedItems, query: splitQuantity(tickedQuery ?? value).name, enabled: !open && !!onTicked && caret !== null, onPick: (item) => onTicked?.(withTypedQuantity(item.title, tickedQuery ?? value)) })
 
   const items = useMemo<Item[]>(() => {
     if (!at) return []

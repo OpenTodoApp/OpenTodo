@@ -5,7 +5,7 @@ export { describeOffset, resolveReminder } from './reminders'
 export type { ReminderPhrase } from './reminders'
 export type { Span } from './tokenize'
 export type { MemberRef, ProjectRef } from './attributes'
-export { BUNDLED_LANGUAGES } from './vocab'
+export { BUNDLED_LANGUAGES, VOCABULARY_LANGUAGES } from './vocab'
 export {
   formatMinutes, loadQuickAddSettings, onQuickAddSettingsChange, resolveDayMonthOrder, resolveLanguages, saveQuickAddSettings,
 } from './settings'

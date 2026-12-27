@@ -150,14 +150,17 @@ public struct ShellCounts: Codable, Equatable, Sendable, ContractValidating {
     public var tabs: [ShellTab]?
     /// The account is end-to-end encrypted (native-chrome-android D5): a shell keeps no picture of its pages for a cold start, as it may start locked.
     public var encrypted: Bool?
+    /// The tab bar's four places as the person chose them (tab-bar-places D6), in order; absent: the bar is `tabs`, then Projects. A tap or hold on one comes back as the `item` intent.
+    public var bar: [ShellBarItem]?
 
-    public init(inbox: Int, today: Int, nextTimedToday: ShellNextTimed? = nil, locked: Bool, tabs: [ShellTab]? = nil, encrypted: Bool? = nil) {
+    public init(inbox: Int, today: Int, nextTimedToday: ShellNextTimed? = nil, locked: Bool, tabs: [ShellTab]? = nil, encrypted: Bool? = nil, bar: [ShellBarItem]? = nil) {
         self.inbox = inbox
         self.today = today
         self.nextTimedToday = nextTimedToday
         self.locked = locked
         self.tabs = tabs
         self.encrypted = encrypted
+        self.bar = bar
     }
 
     enum CodingKeys: String, CodingKey {
@@ -167,6 +170,7 @@ public struct ShellCounts: Codable, Equatable, Sendable, ContractValidating {
         case locked
         case tabs
         case encrypted
+        case bar
     }
 
     public init(from decoder: Decoder) throws {
@@ -177,6 +181,7 @@ public struct ShellCounts: Codable, Equatable, Sendable, ContractValidating {
         locked = try values.decode(Bool.self, forKey: .locked)
         tabs = try values.decodeIfPresent([String].self, forKey: .tabs)?.compactMap(ShellTab.init(rawValue:))
         encrypted = try values.decodeIfPresent(Bool.self, forKey: .encrypted)
+        bar = try values.decodeIfPresent([ShellBarItem].self, forKey: .bar)
     }
 
     /// The limits Codable does not check: lengths, patterns, item counts and constants.
@@ -186,6 +191,12 @@ public struct ShellCounts: Codable, Equatable, Sendable, ContractValidating {
         }
         if let v = tabs {
             guard v.count <= 3 else { throw ContractError.invalid("ShellCounts.tabs") }
+        }
+        if let v = bar {
+            guard v.count <= 4 else { throw ContractError.invalid("ShellCounts.bar") }
+            for item in v {
+                try item.validate()
+            }
         }
     }
 }
@@ -204,8 +215,10 @@ public struct ShellNavigated: Codable, Equatable, Sendable, ContractValidating {
     public var launch: Bool?
     /// The route is a list the `list` view draws (native-lists-android D5): Inbox, Upcoming, a project in its List layout, a label. Absent: it is not.
     public var list: Bool?
+    /// The id of the tab bar's place whose screen this is (tab-bar-places D6), from `counts.bar`; absent: none is.
+    public var barItem: String?
 
-    public init(route: String, title: String? = nil, canGoBack: Bool, depth: Int? = nil, step: ShellNavStep? = nil, painted: Bool? = nil, launch: Bool? = nil, list: Bool? = nil) {
+    public init(route: String, title: String? = nil, canGoBack: Bool, depth: Int? = nil, step: ShellNavStep? = nil, painted: Bool? = nil, launch: Bool? = nil, list: Bool? = nil, barItem: String? = nil) {
         self.route = route
         self.title = title
         self.canGoBack = canGoBack
@@ -214,6 +227,7 @@ public struct ShellNavigated: Codable, Equatable, Sendable, ContractValidating {
         self.painted = painted
         self.launch = launch
         self.list = list
+        self.barItem = barItem
     }
 
     enum CodingKeys: String, CodingKey {
@@ -225,6 +239,7 @@ public struct ShellNavigated: Codable, Equatable, Sendable, ContractValidating {
         case painted
         case launch
         case list
+        case barItem
     }
 
     public init(from decoder: Decoder) throws {
@@ -237,11 +252,15 @@ public struct ShellNavigated: Codable, Equatable, Sendable, ContractValidating {
         painted = try values.decodeIfPresent(Bool.self, forKey: .painted)
         launch = try values.decodeIfPresent(Bool.self, forKey: .launch)
         list = try values.decodeIfPresent(Bool.self, forKey: .list)
+        barItem = try values.decodeIfPresent(String.self, forKey: .barItem)
     }
 
     /// The limits Codable does not check: lengths, patterns, item counts and constants.
     public func validate() throws {
         guard route.utf16.count <= 2000 else { throw ContractError.invalid("ShellNavigated.route") }
+        if let v = barItem {
+            guard v.utf16.count <= 200 else { throw ContractError.invalid("ShellNavigated.barItem") }
+        }
     }
 }
 
@@ -273,6 +292,70 @@ public struct ShellTabPress: Codable, Equatable, Sendable, ContractValidating {
 
     /// The limits Codable does not check: lengths, patterns, item counts and constants.
     public func validate() throws {
+    }
+}
+
+/// The icon of a tab bar place (tab-bar-places D5): the built-in places, and one for every saved view and one for every project.
+public enum ShellBarIcon: String, Codable, CaseIterable, Sendable {
+    case inbox
+    case today
+    case upcoming
+    case anytime
+    case calendar
+    case projects
+    case notes
+    case habits
+    case view
+    case project
+}
+
+/// A place of the tab bar (tab-bar-places D6): its id, as the `item` intent and `navigated.barItem` name it, its icon (absent or unknown: a generic one) and its name, the tab's spoken name.
+public struct ShellBarItem: Codable, Equatable, Sendable, ContractValidating {
+    public var id: String
+    public var icon: ShellBarIcon?
+    public var name: String
+
+    public init(id: String, icon: ShellBarIcon? = nil, name: String) {
+        self.id = id
+        self.icon = icon
+        self.name = name
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case icon
+        case name
+    }
+
+    public init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        id = try values.decode(String.self, forKey: .id)
+        icon = try values.decodeIfPresent(String.self, forKey: .icon).flatMap(ShellBarIcon.init(rawValue:))
+        name = try values.decode(String.self, forKey: .name)
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard id.utf16.count >= 1 else { throw ContractError.invalid("ShellBarItem.id") }
+        guard id.utf16.count <= 200 else { throw ContractError.invalid("ShellBarItem.id") }
+        guard name.utf16.count <= 200 else { throw ContractError.invalid("ShellBarItem.name") }
+    }
+}
+
+/// The `item` intent: the person tapped a place of `counts.bar`, or held it (`hold`), and the web app does what its own tab does.
+public struct ShellBarPress: Codable, Equatable, Sendable, ContractValidating {
+    public var id: String
+    public var hold: Bool?
+
+    public init(id: String, hold: Bool? = nil) {
+        self.id = id
+        self.hold = hold
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard id.utf16.count >= 1 else { throw ContractError.invalid("ShellBarPress.id") }
+        guard id.utf16.count <= 200 else { throw ContractError.invalid("ShellBarPress.id") }
     }
 }
 
@@ -324,12 +407,18 @@ public struct ShellFrame: Codable, Equatable, Sendable, ContractValidating {
     public var insetBottom: Int?
     /// The frame draws the sidebar beside the page (native-tablet-android D1): the page leaves out its own sidebar, its drawer and its rail, as `hosted` leaves out the tab bar.
     public var sidebar: Bool?
+    /// The room the frame's rail keeps over the page at its start edge, in CSS pixels: the page is drawn under the rail to the window's edge and lays its content out beside it, as beside its own rail.
+    public var insetStart: Int?
+    /// The same room at the page's end edge, where a rail lies on that side.
+    public var insetEnd: Int?
 
-    public init(setting: Bool, hosted: Bool, insetBottom: Int? = nil, sidebar: Bool? = nil) {
+    public init(setting: Bool, hosted: Bool, insetBottom: Int? = nil, sidebar: Bool? = nil, insetStart: Int? = nil, insetEnd: Int? = nil) {
         self.setting = setting
         self.hosted = hosted
         self.insetBottom = insetBottom
         self.sidebar = sidebar
+        self.insetStart = insetStart
+        self.insetEnd = insetEnd
     }
 
     /// The limits Codable does not check: lengths, patterns, item counts and constants.
@@ -355,18 +444,18 @@ public enum ShellSheet: String, Codable, CaseIterable, Sendable {
 
 /// The `task` intent's arguments, prepared by the view for each action a surface offers (native-today-android D1): the surface sends them as they are.
 public struct ShellTaskIntent: Codable, Equatable, Sendable, ContractValidating {
-    /// What the intent does, each through the function the web app's own row or menu calls: `complete` or `reopen`, `reschedule` (to `date`) or `clear-date`, `priority`, `delete`, `reorder` among the section's rows (`before`/`after`), `fold` a section open or folded (`section`, `open`, `route`), `fold-row` a row's subtasks (`ids`, `open`), `layout` a project's layout (`layout`, `route`), `events` shows (`open` true) or hides the calendar events of the list `view` names (`today`, `upcoming`), or `sheet` (open a web sheet over the native screen). A string, not a closed list, so a later action in a view does not refuse the view: a shell sends it back as it came, and the web app answers `invalid` to one it does not know.
+    /// What the intent does, each through the function the web app's own row or menu calls: `complete` or `reopen`, `reschedule` (to `date`) or `clear-date`, `priority`, `delete`, `reorder` among the section's rows (`before`/`after`), `fold` a section open or folded (`section`, `open`, `route`), `fold-row` a row's subtasks (`ids`, `open`), `layout` a project's layout (`layout`, `route`), `events` shows (`open` true) or hides the calendar events of the list `view` names (`today`, `upcoming`), `sheet` (open a web sheet over the native screen), or open one of the web list's menus over the native screen (native-list-menus): `menu` the page's menu, `section-menu` the menu of the section `section` names, `add-section` the name field of a new section in the project `section` names. A string, not a closed list, so a later action in a view does not refuse the view: a shell sends it back as it came, and the web app answers `invalid` to one it does not know.
     public var action: String
     public var ids: [String]
     /// `reschedule`: the day, YYYY-MM-DD.
     public var date: String?
     /// `priority`: 1 (highest) to 4 (none).
     public var priority: Int?
-    /// `reorder`: the section the row is dropped in; `fold`: the section folded or opened.
+    /// `reorder`: the section the row is dropped in, another `across` section when it moved there (with neither `before` nor `after` in a section it is alone in); `fold`: the section folded or opened.
     public var section: String?
     /// `fold`: true opens the section, false folds it.
     public var open: Bool?
-    /// `fold`: the list's route, as the `list` view's subscribe gave it (absent: Today).
+    /// `fold` and `reorder`: the list's route, as the `list` view's subscribe gave it (absent: Today).
     public var route: String?
     /// `reorder`: the row now above it, absent at the top.
     public var before: String?
@@ -500,7 +589,7 @@ public struct ShellRowAction: Codable, Equatable, Sendable, ContractValidating {
     }
 }
 
-/// One of a row's facts, in the phone row's order (when, deadline, subtasks, repeat, project, labels): its words, their tone, and a project's colour.
+/// One of a row's facts, in the phone row's order (when, deadline, subtasks, repeat, project, labels; then start, estimate, energy, assignee and origin for a shell that lists `row-details`): its words, their tone, and a project's colour.
 public struct ShellRowFact: Codable, Equatable, Sendable, ContractValidating {
     public var kind: String
     public var text: String
@@ -539,7 +628,7 @@ public struct ShellRowFact: Codable, Equatable, Sendable, ContractValidating {
     }
 }
 
-/// A task as a native row draws it (native-today-android D1): the facts are the phone row's, `a11y` the name a screen reader reads, `route` the task page it opens, `actions` the hold menu's and the swipes' (their ids `complete` and `schedule`).
+/// A task as a native row draws it (native-today-android D1): the facts are the phone row's, `a11y` the name a screen reader reads, `route` the task page it opens, `actions` the hold menu's and the swipes' (their ids `complete` and `schedule`). For a shell that lists `row-details` (native-row-details): the facts follow Show on rows (start, estimate, energy, assignee and origin too, more than five of them), `detailed` while the list's rows are Detailed (every fact shown, over two lines), and `notes` the plain-text start of the task's notes in Detailed rows.
 public struct ShellRowView: Codable, Equatable, Sendable, ContractValidating {
     public var id: String
     public var title: String
@@ -549,11 +638,13 @@ public struct ShellRowView: Codable, Equatable, Sendable, ContractValidating {
     public var contextual: Bool?
     public var fold: ShellRowFold?
     public var facts: [ShellRowFact]
+    public var detailed: Bool?
+    public var notes: String?
     public var actions: [ShellRowAction]
     public var route: String
     public var a11y: String
 
-    public init(id: String, title: String, done: Bool, priority: Int, depth: Int? = nil, contextual: Bool? = nil, fold: ShellRowFold? = nil, facts: [ShellRowFact], actions: [ShellRowAction], route: String, a11y: String) {
+    public init(id: String, title: String, done: Bool, priority: Int, depth: Int? = nil, contextual: Bool? = nil, fold: ShellRowFold? = nil, facts: [ShellRowFact], detailed: Bool? = nil, notes: String? = nil, actions: [ShellRowAction], route: String, a11y: String) {
         self.id = id
         self.title = title
         self.done = done
@@ -562,6 +653,8 @@ public struct ShellRowView: Codable, Equatable, Sendable, ContractValidating {
         self.contextual = contextual
         self.fold = fold
         self.facts = facts
+        self.detailed = detailed
+        self.notes = notes
         self.actions = actions
         self.route = route
         self.a11y = a11y
@@ -575,9 +668,12 @@ public struct ShellRowView: Codable, Equatable, Sendable, ContractValidating {
         if let v = fold {
             try v.validate()
         }
-        guard facts.count <= 5 else { throw ContractError.invalid("ShellRowView.facts") }
+        guard facts.count <= 12 else { throw ContractError.invalid("ShellRowView.facts") }
         for item in facts {
             try item.validate()
+        }
+        if let v = notes {
+            guard v.utf16.count <= 300 else { throw ContractError.invalid("ShellRowView.notes") }
         }
         guard actions.count <= 12 else { throw ContractError.invalid("ShellRowView.actions") }
         for item in actions {
@@ -607,7 +703,7 @@ public struct ShellRowFold: Codable, Equatable, Sendable, ContractValidating {
     }
 }
 
-/// A group of a native list: its heading (none for the first plain group), how many open tasks it holds, its rows (at most 200; `more` counts the rest, opened by the page in the web app), whether it starts folded, whether its rows can be reordered, its heading's actions (Earlier's Reschedule) and its tone.
+/// A group of a native list: its heading (none for the first plain group), how many open tasks it holds, its rows (at most 200; `more` counts the rest, opened by the page in the web app), whether it starts folded, whether its rows can be reordered, its heading's actions (Earlier's Reschedule), its tone, and its menu (`menu`, native-list-menus D2: an ellipsis button at the heading's end named by the action's `label`, whose tap sends the action's `task`).
 public struct ShellListSection: Codable, Equatable, Sendable, ContractValidating {
     public var id: String
     public var title: String?
@@ -618,6 +714,8 @@ public struct ShellListSection: Codable, Equatable, Sendable, ContractValidating
     public var more: Int?
     public var folded: Bool?
     public var reorderable: Bool
+    /// A row of another section that also has `across` may be dragged into this one (native-list-move): another day or part of the day, another project's group, another section. Absent: only its own rows move in it.
+    public var across: Bool?
     public var actions: [ShellRowAction]?
     /// With several actions, the name of the one button that opens them as a menu (Earlier's "Reschedule"); without it each action is its own button.
     public var actionsLabel: String?
@@ -627,8 +725,9 @@ public struct ShellListSection: Codable, Equatable, Sendable, ContractValidating
     public var events: [ShellListEvent]?
     /// The name of the section's add button (native-lists-polish D4); absent: the section takes no add. Its tap opens the quick-add sheet with the section's id as the line's `section`.
     public var add: String?
+    public var menu: ShellRowAction?
 
-    public init(id: String, title: String? = nil, count: Int? = nil, a11y: String? = nil, rows: [ShellRowView], more: Int? = nil, folded: Bool? = nil, reorderable: Bool, actions: [ShellRowAction]? = nil, actionsLabel: String? = nil, tone: ShellListTone? = nil, hint: String? = nil, events: [ShellListEvent]? = nil, add: String? = nil) {
+    public init(id: String, title: String? = nil, count: Int? = nil, a11y: String? = nil, rows: [ShellRowView], more: Int? = nil, folded: Bool? = nil, reorderable: Bool, across: Bool? = nil, actions: [ShellRowAction]? = nil, actionsLabel: String? = nil, tone: ShellListTone? = nil, hint: String? = nil, events: [ShellListEvent]? = nil, add: String? = nil, menu: ShellRowAction? = nil) {
         self.id = id
         self.title = title
         self.count = count
@@ -637,12 +736,14 @@ public struct ShellListSection: Codable, Equatable, Sendable, ContractValidating
         self.more = more
         self.folded = folded
         self.reorderable = reorderable
+        self.across = across
         self.actions = actions
         self.actionsLabel = actionsLabel
         self.tone = tone
         self.hint = hint
         self.events = events
         self.add = add
+        self.menu = menu
     }
 
     enum CodingKeys: String, CodingKey {
@@ -654,12 +755,14 @@ public struct ShellListSection: Codable, Equatable, Sendable, ContractValidating
         case more
         case folded
         case reorderable
+        case across
         case actions
         case actionsLabel
         case tone
         case hint
         case events
         case add
+        case menu
     }
 
     public init(from decoder: Decoder) throws {
@@ -672,12 +775,14 @@ public struct ShellListSection: Codable, Equatable, Sendable, ContractValidating
         more = try values.decodeIfPresent(Int.self, forKey: .more)
         folded = try values.decodeIfPresent(Bool.self, forKey: .folded)
         reorderable = try values.decode(Bool.self, forKey: .reorderable)
+        across = try values.decodeIfPresent(Bool.self, forKey: .across)
         actions = try values.decodeIfPresent([ShellRowAction].self, forKey: .actions)
         actionsLabel = try values.decodeIfPresent(String.self, forKey: .actionsLabel)
         tone = try values.decodeIfPresent(String.self, forKey: .tone).flatMap(ShellListTone.init(rawValue:))
         hint = try values.decodeIfPresent(String.self, forKey: .hint)
         events = try values.decodeIfPresent([ShellListEvent].self, forKey: .events)
         add = try values.decodeIfPresent(String.self, forKey: .add)
+        menu = try values.decodeIfPresent(ShellRowAction.self, forKey: .menu)
     }
 
     /// The limits Codable does not check: lengths, patterns, item counts and constants.
@@ -714,6 +819,9 @@ public struct ShellListSection: Codable, Equatable, Sendable, ContractValidating
         }
         if let v = add {
             guard v.utf16.count <= 300 else { throw ContractError.invalid("ShellListSection.add") }
+        }
+        if let v = menu {
+            try v.validate()
         }
     }
 }
@@ -1263,13 +1371,16 @@ public struct ShellQuickAddLine: Codable, Equatable, Sendable, ContractValidatin
     public var dismissed: [ShellQuickAddRange]?
     /// The section the sheet was opened for (native-lists-polish D4): the task goes in it unless the line names another project.
     public var section: String?
+    /// The text was dictated outside the page (Siri, the watch; capture-everywhere D2): the web app reads it as speech, dropping a leading request phrase and turning spoken forms into tokens.
+    public var spoken: Bool?
 
-    public init(text: String, caret: Int? = nil, route: String, dismissed: [ShellQuickAddRange]? = nil, section: String? = nil) {
+    public init(text: String, caret: Int? = nil, route: String, dismissed: [ShellQuickAddRange]? = nil, section: String? = nil, spoken: Bool? = nil) {
         self.text = text
         self.caret = caret
         self.route = route
         self.dismissed = dismissed
         self.section = section
+        self.spoken = spoken
     }
 
     /// The limits Codable does not check: lengths, patterns, item counts and constants.

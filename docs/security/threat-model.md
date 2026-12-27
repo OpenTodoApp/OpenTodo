@@ -72,7 +72,7 @@ The model describes the code on `main` at the time of writing. An external revie
 - Rate limits per client address and per account, with account lockout after 10 failures in 15 minutes (`ratelimit.go`, `accountlock.go`). Their windows survive a restart: the tenant's `limits` job writes them to `limit_windows` with keys hashed under a per-database salt, and the tenant writes them once more when it closes (`internal/ratelimit`).
 - Session cookies are `HttpOnly` and `SameSite=Lax`. Cookie writes must carry a matching `Origin` (`originAllowed` in `middleware.go`). Without `Origin`, a cookie write needs `Sec-Fetch-Site: same-origin` or, with no Fetch Metadata either, a JSON body, which a cross-site form or navigation cannot declare (`cookieWriteAllowed`). With `OPENTODO_BASE_URL` set, the request must also be addressed to the base URL's host, which defends against DNS rebinding.
 - Forwarded addresses are believed only from trusted proxies (`clientip.go`).
-- First run: `OPENTODO_SETUP_TOKEN` or `OPENTODO_SETUP_CODE=required`. Without `OPENTODO_BASE_URL`, a first registration addressed to a domain name (not an IP address, a dotless name or a local-only suffix) needs the setup code from the log even with the code off, so a rebound name cannot create the owner (`setupHostVerified` in `setuphost.go`).
+- First run: `OPENTODO_SETUP_TOKEN`, or the one-time setup code from the log, on unless `OPENTODO_SETUP_CODE=off`. Without `OPENTODO_BASE_URL`, a first registration addressed to a domain name (not an IP address, a dotless name or a local-only suffix) needs the setup code from the log even with the code off, so a rebound name cannot create the owner (`setupHostVerified` in `setuphost.go`).
 
 **Verified by.**
 - `TestEveryRouteDeclaresAPolicy`, `TestSecurityRoutePolicies` (`internal/httpapi/policy_test.go`).
@@ -463,6 +463,33 @@ The model behind an MCP client or the in-app assistant follows instructions hidd
 **Not defended.**
 - A demo is public, so anything typed into it may be seen by its operator until the reset.
 
+### Compromised maintainer account or repository
+
+Someone takes over a GitHub account with write access to the repository, or the maintainer's own account, and tries to ship their code to everyone who installs or updates OpenTodo.
+
+**Defended.**
+- Publishing from write access alone: release tags are created only by organization owners, and every job that reads a signing key or publishes to a store waits for a person to approve it in a protected environment.
+- Releasing a commit that never reached `main`.
+- Using a cache another run wrote to change a release build.
+- Quietly giving a workflow a new secret, environment, write permission or a trigger that runs untrusted code with secrets.
+- Switching signed web app refusal back off once a release turned it on.
+
+**Mechanism.**
+- The `release tags` ruleset and the protected environments `web-signing`, `signing`, `release` and `promote` ([RELEASING.md](../../RELEASING.md)).
+- `scripts/release/check-tag-origin.sh`, first in `web-sign` and `android-sign`; every publishing job waits on them.
+- No cache on release tags, and `npm ci --ignore-scripts` for the shipped web build ([Release pipeline](#release-pipeline)).
+- The trust list in `scripts/repo-checks.test.mjs` and zizmor in the `checks` job.
+- A signed web app list that says `refuse: true` keeps every device that installed it refusing unsigned updates ([Signed app code](signed-app.md)).
+
+**Verified by.**
+- `scripts/repo-checks.test.mjs`: "workflows hold only the listed secrets, environments and write permissions", "no workflow runs on pull_request_target…", "the signing jobs refuse a tag that is not on main", "release builds use no cache another run wrote…", "signed web app refusal, once on, stays on".
+- `scripts/release/check-tag-origin.test.mjs`; `make workflow-lint`.
+
+**Not defended.**
+- Whoever controls the maintainer's account can approve the environments: the signatures and attestations then prove which workflow built a release, not that the maintainer meant to publish it. Hardware keys on that account are the control. Google Play production and the App Store keep their own human gate (promotion in the Play Console, Apple's review).
+- Code merged to `main` publishes the `main` and `latest` images without an approval. The `stable` tag and version tags move only with a release.
+- Until signed web app refusal is on, a changed web app reaches installed apps and is only recorded.
+
 ## Components in the review scope
 
 Each item of the [review scope](review-scope.md) has a section here: where the code is, and which profiles above cover it.
@@ -520,10 +547,11 @@ Each item of the [review scope](review-scope.md) has a section here: where the c
 - **Code:** `internal/mcp`, `internal/agenttools`, `internal/httpapi/mcp.go`, `internal/mcpoauth`, `internal/httpapi/mcp_oauth.go`.
 - **Covered in:** [Malicious AI agent or prompt injection](#malicious-ai-agent-or-prompt-injection).
 - **OAuth for MCP:**
-  - Dynamic registration is allowed only for the redirect addresses of the known connector platforms (Gemini, ChatGPT, Claude; `mcpoauth.Platforms`), all of one platform, so only those providers' own hosts can receive a code. An owner can add a custom address only as an exact `https` address; a stored address matches more than itself only when it is a platform's own prefix, followed by exactly one segment (OpenSpec `mcp-oauth-connector-redirects`).
+  - Dynamic registration is allowed only for the redirect addresses of the known connector platforms (Gemini, ChatGPT, Claude; `mcpoauth.Platforms`), all of one platform, or for RFC 8252 §7.3 loopback redirects (`http://127.0.0.1` or `http://[::1]`, any port, exact host, path and query), all loopback (OpenSpec `mcp-oauth-connector-redirects`, `mcp-oauth-loopback-redirects`). Only those providers' own hosts or the person's own computer can receive a code; `http://localhost`, non-loopback `http`, `https` loopback and mixed requests are refused. An owner can add a custom address only as an exact `https` address; a stored address matches more than itself only when it is a platform's own prefix followed by exactly one segment, or a loopback redirect matched with the port ignored.
+  - Loopback clients are public clients with no secret; PKCE S256 is required at authorize and exchange, and the token and revocation endpoints take `client_id` alone for them. The consent screen names a self-registered loopback client **Local app on this computer**, never a connector platform, and quotes any different claimed name; Connected apps and the `MCP:` token use the same local name.
   - Consent is required, with PKCE S256 and single-use codes.
   - Refresh tokens rotate on every refresh. A refresh token that was already exchanged revokes the whole grant and records `mcp_oauth.refresh_reused` (OpenSpec `mcp-oauth-refresh-rotation`).
-  - Tests: `TestMCPOAuthAuthorizeNeedsConsent`, `TestMCPOAuthDynamicRegistrationIsGoogleOnly`, `TestMCPOAuthDynamicRegistrationPlatforms`, `TestMCPOAuthCustomRedirect`, `TestLookAlikeRedirectsAreRefused`, `TestMCPOAuthRevokeIsScopedToTheClient`, `TestMCPOAuthRefreshRotates`, `TestMCPOAuthRefreshReuseRevokesTheGrant`, `TestMCPOAuthRefreshReuseNeedsTheClient`, `TestMCPOAuthConcurrentRotatingRefreshRevokes`.
+  - Tests: `TestMCPOAuthAuthorizeNeedsConsent`, `TestMCPOAuthDynamicRegistrationIsGoogleOnly`, `TestMCPOAuthDynamicRegistrationPlatforms`, `TestMCPOAuthCustomRedirect`, `TestLookAlikeRedirectsAreRefused`, `TestMCPOAuthRevokeIsScopedToTheClient`, `TestMCPOAuthRefreshRotates`, `TestMCPOAuthRefreshReuseRevokesTheGrant`, `TestMCPOAuthRefreshReuseNeedsTheClient`, `TestMCPOAuthConcurrentRotatingRefreshRevokes`, `TestValidLoopbackRedirect`, `TestLoopbackRedirectPortAgnosticMatching`, `TestLoopbackClientIsPublic`, `TestMCPOAuthLoopbackRegistrationAndFlow`, `TestMCPOAuthLoopbackRejectsNonLoopbackHTTP`, `TestMCPOAuthLoopbackRedirectMatching`, `TestMCPOAuthLoopbackConsentCannotImpersonatePlatform`.
   - **Not defended:** a client registered only for Google's connector addresses (the Gemini preset and every dynamic client) keeps one refresh token, because Google's guide for connected apps requires the same token back on a refresh. It lasts 180 days from the last refresh, and deleting the client or revoking the grant stops it (`TestMCPOAuthGoogleClientKeepsItsRefreshToken`).
 
 ### App sign-in
@@ -608,6 +636,7 @@ Each item of the [review scope](review-scope.md) has a section here: where the c
   - Android: `BridgeFixtureTest`, `SignInFlowTest`, `WebMicrophoneTest` (`mobile/android/app/src/test/java/app/opentodo/`).
   - iOS: `BridgeTests` (`mobile/ios/OpenTodoTests/ShellDataTests.swift`). `testMessagesAreAnsweredOnlyFromTheConfiguredOrigin` checks the message handler's origin decision (`Bridge.accepts`): the main frame of the configured origin only, by scheme, host and port. `testScriptIsGuardedByOriginAndAdvertisesTheContract` checks the page script's guard. These run in CI on every iOS change (the `iOS (build and test)` job, `make ios`).
 - **Gap:** the iOS test checks the origin decision on the parts WebKit reports, not a real `WKWebView` loading another origin.
+- **Network:** the Android app trusts the system's and the user's certificate authorities, so a server with a private CA works; the platform allows plain http, and the app limits it to local addresses (`SignInFlow.secureEnough`).
 
 ### Container image
 
@@ -618,6 +647,26 @@ Each item of the [review scope](review-scope.md) has a section here: where the c
   - The image is scanned for known vulnerabilities before it is pushed (a critical one with a fix stops the release) and smoke-tested.
   - Signed with cosign (keyless), with an SBOM and build provenance; release files carry provenance attestations.
 - **Checks in `scripts/repo-checks.test.mjs`:** "base and job images are pinned by digest", "the image under test is the one built in the run, scanned and smoke-tested", "published artefacts are signed and attested, with OIDC only where needed".
+
+### Release pipeline
+
+- **Code:** `.github/workflows/ci.yml`, `packages.yml`, `ios-testflight.yml`, `scripts/release/`, `internal/websign`.
+- **Controls:**
+  - Release tags only from organization owners; signing and publishing jobs in protected environments.
+  - The tag's commit must be on `main` before a key is read.
+  - Release builds use no dependency or image cache, and the shipped web app installs without package scripts.
+  - Each workflow's secrets, environments and write permissions are listed in the repository checks; zizmor fails CI on a high finding.
+  - GitHub App tokens of the package managers ask for `contents: write` only.
+- **Covered in:** [Compromised maintainer account or repository](#compromised-maintainer-account-or-repository).
+
+### Push relay
+
+- **Code:** `cmd/opentodo-push-relay`, `internal/pushrelay` ([protocol](../../internal/pushrelay/PROTOCOL.md)).
+- **Controls:**
+  - It stores nothing: what it needs to wake a device is sealed into a handle (XChaCha20-Poly1305) only the relay can open, valid for 30 days.
+  - A wake needs a signature with the device's wake key; payloads carry no content and are built from the kind alone.
+  - It sends only to Apple's push hosts.
+- **Tests:** `TestOnlyAPNsHosts`, `TestProtocolDoc` and the handle, limit and isolation tests in `internal/pushrelay`.
 
 ### Audit log
 

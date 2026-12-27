@@ -48,7 +48,7 @@ Forgot it? If your server sends email, choose **Forgot password?** on the sign-i
 
 ## Connect an app
 
-**Connect an app → Show code**, under **Session**, shows this server's address as a code for an app such as [OpenTodoFamily](self-hosting/README.md#with-opentodofamily) to scan.
+**Connect an app → Show code**, under **Session**, shows this server's address as a code for an app such as [OpenTodo Family](self-hosting/README.md#with-opentodo-family) to scan.
 
 ## Confirm it's you
 

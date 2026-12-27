@@ -16,6 +16,7 @@ import { taskOpening } from './taskOpenHooks'
 import { resettable } from '../lib/moduleState'
 import { captureFocus } from '../ui'
 import { readString, writeString } from '../lib/deviceStorage'
+import { watchKeys } from './shortcuts/dispatch'
 
 export type PanelOccupant =
   | { kind: 'task'; id: string; path: string }
@@ -104,15 +105,15 @@ function setSidePanelOpen(open: boolean): void {
 }
 
 /**
- * A docked panel's width (task-side-panel D3, note-pane-width D1): CSS pixels on this
- * device, never synced, kept under `key` and set on the root as `cssVar`, which
- * `:root[data-task-split]` (the docked task) or `:root[data-note-split]` (the Notes
- * page's note) reads as `--panel-w` and bounds. Each keeps its own width.
+ * A docked panel's width (task-side-panel D3): CSS pixels on this device, never synced,
+ * kept under `key` and set on the root as `cssVar`, which `:root[data-task-split]` (the
+ * docked task) reads as `--panel-w` and bounds.
  */
 export interface PanelWidthStore { key: string; cssVar: string }
 export const PANEL_WIDTH_KEY = 'opentodo.taskPanel.width'
 export const TASK_PANEL_WIDTH: PanelWidthStore = { key: PANEL_WIDTH_KEY, cssVar: '--task-panel-w' }
-export const NOTE_PANEL_WIDTH: PanelWidthStore = { key: 'opentodo.notePanel.width', cssVar: '--note-panel-w' }
+/** The calendar's planning list, docked (plan-list-resizable, GitHub issue #3234). */
+export const PLAN_PANEL_WIDTH: PanelWidthStore = { key: 'opentodo.planPanel.width', cssVar: '--plan-panel-w' }
 export function storedPanelWidth(store: PanelWidthStore = TASK_PANEL_WIDTH): number | null {
   const n = Number(readString(store.key))
   return Number.isFinite(n) && n > 0 ? n : null
@@ -212,6 +213,54 @@ export function openTaskPanel(id: string, projectedDate?: string): void {
 export function followTask(id: string): void {
   if (!sidePanelDocks() || !sidePanelOpen()) return
   dock(id)
+}
+
+let pendingFollow: { id: string; frame: number; timer: number } | null = null
+
+// A held j or k repeats about thirty times a second: the panel waits until the key is let go,
+// so the cursor moves at the keyboard's pace and the panel draws once, the task it stopped on.
+// The dispatcher's keydown (the one window listener) says whether the key repeats, before the j or k runs.
+let keyHeld = false
+watchKeys((e) => { keyHeld = e.repeat })
+if (typeof window !== 'undefined') {
+  window.addEventListener('keyup', () => {
+    if (!keyHeld) return
+    keyHeld = false
+    if (pendingFollow && !pendingFollow.frame) schedule(pendingFollow)
+  }, true)
+  window.addEventListener('blur', () => { keyHeld = false })
+}
+
+function schedule(p: { id: string; frame: number; timer: number }): void {
+  p.frame = requestAnimationFrame(() => { p.timer = window.setTimeout(() => { pendingFollow = null; followTask(p.id) }, 0) })
+}
+
+/**
+ * Follow the cursor once its move has been painted (#3629): a j or k paints the two rows
+ * first, and a cursor that moves on before then skips the tasks it passed. While the key is
+ * held, the follow waits for its release. Returns the cancel.
+ */
+export function followTaskAfterPaint(id: string): () => void {
+  cancelFollow()
+  const p = { id, frame: 0, timer: 0 }
+  pendingFollow = p
+  if (!keyHeld) schedule(p)
+  return () => { if (pendingFollow === p) cancelFollow() }
+}
+
+function cancelFollow(): void {
+  if (!pendingFollow) return
+  cancelAnimationFrame(pendingFollow.frame)
+  clearTimeout(pendingFollow.timer)
+  pendingFollow = null
+}
+
+/** A follow still waiting for its paint happens now: Enter on the cursor's row reads the panel as it will be. */
+export function settleFollow(): void {
+  const p = pendingFollow
+  if (!p) return
+  cancelFollow()
+  followTask(p.id)
 }
 
 /** The panel's Close (task-side-panel D4): on a side-panel page it also closes the panel until a task is opened again. */
@@ -392,6 +441,7 @@ export function resetPanel(): void {
   focusBack = null
   focusFrom = null
   coveredSinceOpen = false
+  keyHeld = false
   emit()
 }
 resettable('panel', resetPanel)

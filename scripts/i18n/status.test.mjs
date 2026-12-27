@@ -103,6 +103,18 @@ test('SHIPPED entries carry their tier', () => {
   }
 })
 
+test('a regional catalog code is a language on disk', () => {
+  const root = tree()
+  try {
+    writeFileSync(join(root, 'web/src/locales/zh-TW.json'), '{}')
+    const row = status(root).find((r) => r.code === 'zh-TW')
+    assert.equal(row?.tier, 'work in progress')
+    assert.equal(row?.surfaces.web?.total, 4)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
 test('every language on disk, with translated / total per surface and the missing keys', () => {
   const root = tree()
   try {

@@ -136,7 +136,7 @@ A mention's excerpt follows the same rule.
 
 Every message SHALL carry a link into the app made of the server's address and the task's id.
 
-Messages SHALL be written in the language the user's app used when the channel was last saved when that language is maintained (OpenSpec `localization` "Shipped languages and their catalogs"), and in English otherwise. That language is server state on the channel, outside the op log: changing it needs a connection, and the app shows the last loaded channel while offline.
+Messages SHALL be written in the language the user's app used when the channel was last saved when that language is maintained (OpenSpec `localization` "Shipped languages and their catalogs"), and in English otherwise. A tag the server cannot write SHALL NOT fall back to a different script of the same language: a Traditional Chinese tag (`zh-Hant`, `zh-TW`, `zh-HK`, `zh-MO`) SHALL resolve to English, never to Simplified Chinese. That language is server state on the channel, outside the op log: changing it needs a connection, and the app shows the last loaded channel while offline.
 
 #### Scenario: Titles off
 - **WHEN** a reminder for "Call the plumber" fires on a channel with titles off
@@ -161,6 +161,10 @@ Messages SHALL be written in the language the user's app used when the channel w
 #### Scenario: Offline
 - **WHEN** the device is offline and the user edits a channel's language
 - **THEN** the edit is not saved and the server keeps the language it had
+
+#### Scenario: Channel saved in Traditional Chinese
+- **WHEN** a channel is saved while the app runs in Traditional Chinese and a reminder fires
+- **THEN** the message is written in English, not Simplified Chinese
 
 ### Requirement: Channel kinds and the webhook payload
 Each kind SHALL send its messages this way:

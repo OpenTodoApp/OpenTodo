@@ -85,9 +85,12 @@ func agentMoreCalls(route, id string, body map[string]json.RawMessage) ([]agentt
 		upd["id"] = id
 		return one("update_sections", map[string]any{"updates": []any{upd}}), "", ""
 	case agentPatchLabel:
-		upd, refusal := pick("label", body, "name", "color", "position")
+		upd, refusal := pick("label", body, "name", "color", "icon", "position")
 		if refusal != "" {
 			return nil, refusal, ""
+		}
+		if v, ok := body["icon"]; ok && string(v) == "null" {
+			upd["icon"] = v
 		}
 		upd["id"] = id
 		return one("update_labels", map[string]any{"updates": []any{upd}}), "", ""

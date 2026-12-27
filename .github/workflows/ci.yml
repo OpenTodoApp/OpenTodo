@@ -5,8 +5,9 @@ on:
     branches: [main, master]
     tags: ["v*"]
   # A pull request runs the fast tier (ci-pr-fast-tier, ci-pr-shorter-chain): the checks, web,
-  # server, image and the small packages; the browser, workbench, accessibility, phone, binary
-  # and site bundle jobs wait for the queue.
+  # server, image and the small packages, and the visual comparison when it changes the
+  # interface (ci-pr-visual); the browser, accessibility, phone, binary and site bundle jobs
+  # wait for the queue.
   pull_request:
     types: [opened, synchronize, reopened]
   # The merge queue: the whole path tier, the heavy jobs included, on the
@@ -48,7 +49,8 @@ jobs:
   # and the docs website. The merge queue runs the whole path tier for what it changes;
   # a pull request, draft or not, and a push to main run it without the browser,
   # workbench, accessibility and phone jobs, which the queue runs before anything lands;
-  # a pull request also skips the binary and site bundle jobs (ci-pr-shorter-chain).
+  # a pull request that changes `ui` paths does run the visual comparison (ci-pr-visual),
+  # and skips the binary and site bundle jobs (ci-pr-shorter-chain).
   # Release tags, the nightly schedule and a run by hand run every job and every matrix
   # leg (`full`, every output true). The interface audit runs nightly (ux-audit.yml).
   changes:
@@ -76,6 +78,7 @@ jobs:
       # defaults (OpenSpec release-hygiene).
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
+          package-manager-cache: false
           node-version: 24
       - run: node --test scripts/repo-checks.test.mjs
       - id: filter
@@ -127,9 +130,10 @@ jobs:
           echo "full=false" >> "$GITHUB_OUTPUT"
           git diff --name-only "$BASE"...HEAD > changed.txt
           cat changed.txt
-          # The fast tier: the checks, web, server, image and the small packages. The
-          # browser, workbench, accessibility and phone jobs run in the merge queue.
-          ./scripts/ci-changes.sh < changed.txt | sed -E 's/^(ui|layout|a11y|mobile|ios)=true$/\1=false/' >> "$GITHUB_OUTPUT"
+          # The fast tier: the checks, web, server, image and the small packages, and the
+          # visual comparison when `ui` paths changed (ci-pr-visual). The browser,
+          # accessibility and phone jobs run in the merge queue.
+          ./scripts/ci-changes.sh < changed.txt | sed -E 's/^(layout|a11y|mobile|ios)=true$/\1=false/' >> "$GITHUB_OUTPUT"
 
   # The web app is built in its own job (ci-speed): the server, layout and binary
   # jobs need only web-dist, so they start while the unit tests still run. On a pull
@@ -148,9 +152,10 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-          cache: npm
+          cache: ${{ !startsWith(github.ref, 'refs/tags/') && 'npm' || '' }} # zizmor: ignore[cache-poisoning] off on release tags
+          package-manager-cache: false
           cache-dependency-path: web/package-lock.json
-      - run: npm ci --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund --ignore-scripts
         working-directory: web
       # Build, bundle budget and the tests of the built app (scripts/ci-web-build.sh).
       - run: ./scripts/ci-web-build.sh
@@ -176,9 +181,12 @@ jobs:
     environment: web-signing
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: The tag is on main
+        run: scripts/release/check-tag-origin.sh
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+          cache: ${{ !startsWith(github.ref, 'refs/tags/') }}
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: web-dist
@@ -224,7 +232,8 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-          cache: npm
+          cache: ${{ !startsWith(github.ref, 'refs/tags/') && 'npm' || '' }} # zizmor: ignore[cache-poisoning] off on release tags
+          package-manager-cache: false
           cache-dependency-path: web/package-lock.json
       - run: npm ci --no-audit --no-fund
         working-directory: web
@@ -258,7 +267,8 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-          cache: npm
+          cache: ${{ !startsWith(github.ref, 'refs/tags/') && 'npm' || '' }} # zizmor: ignore[cache-poisoning] off on release tags
+          package-manager-cache: false
           cache-dependency-path: web/package-lock.json
       - run: npm ci --no-audit --no-fund
         working-directory: web
@@ -277,11 +287,13 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+          cache: ${{ !startsWith(github.ref, 'refs/tags/') }}
       # Node for the web build on pull requests and the sync client contract tests below.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-          cache: npm
+          cache: ${{ !startsWith(github.ref, 'refs/tags/') && 'npm' || '' }} # zizmor: ignore[cache-poisoning] off on release tags
+          package-manager-cache: false
           cache-dependency-path: web/package-lock.json
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         if: github.event_name != 'pull_request'
@@ -369,10 +381,12 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+          cache: ${{ !startsWith(github.ref, 'refs/tags/') }}
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-          cache: npm
+          cache: ${{ !startsWith(github.ref, 'refs/tags/') && 'npm' || '' }} # zizmor: ignore[cache-poisoning] off on release tags
+          package-manager-cache: false
           cache-dependency-path: web/package-lock.json
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -441,10 +455,12 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+          cache: ${{ !startsWith(github.ref, 'refs/tags/') }}
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-          cache: npm
+          cache: ${{ !startsWith(github.ref, 'refs/tags/') && 'npm' || '' }} # zizmor: ignore[cache-poisoning] off on release tags
+          package-manager-cache: false
           cache-dependency-path: web/package-lock.json
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -489,7 +505,8 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-          cache: npm
+          cache: ${{ !startsWith(github.ref, 'refs/tags/') && 'npm' || '' }} # zizmor: ignore[cache-poisoning] off on release tags
+          package-manager-cache: false
           cache-dependency-path: web/package-lock.json
       # axe-core for the accessibility checks (web devDependency).
       - run: npm ci --no-audit --no-fund
@@ -522,10 +539,12 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+          cache: ${{ !startsWith(github.ref, 'refs/tags/') }}
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-          cache: npm
+          cache: ${{ !startsWith(github.ref, 'refs/tags/') && 'npm' || '' }} # zizmor: ignore[cache-poisoning] off on release tags
+          package-manager-cache: false
           cache-dependency-path: web/package-lock.json
       - run: npm ci --no-audit --no-fund
         working-directory: web
@@ -585,7 +604,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     needs: [changes, ui-storybook]
-    if: needs.changes.outputs.ui == 'true'
+    # Not on pull requests, which run the visual comparison only (ci-pr-visual).
+    if: github.event_name != 'pull_request' && needs.changes.outputs.ui == 'true'
     # Split in two like the visual comparison (ci-speed); every part must pass.
     strategy:
       fail-fast: false
@@ -670,6 +690,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+          cache: ${{ !startsWith(github.ref, 'refs/tags/') }}
       - name: Toolchain matches go.mod (patched release toolchain)
         run: |
           want=$(sed -n 's/^toolchain //p' go.mod)
@@ -718,6 +739,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+          cache: ${{ !startsWith(github.ref, 'refs/tags/') }}
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: bin-linux-*
@@ -759,6 +781,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
+          package-manager-cache: false
           node-version: 24
       # Runs the unit tests, refuses a manifest with host permissions or a version
       # missing from extension/CHANGELOG.md, builds the Chrome and Firefox packages
@@ -787,7 +810,8 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-          cache: npm
+          cache: ${{ !startsWith(github.ref, 'refs/tags/') && 'npm' || '' }} # zizmor: ignore[cache-poisoning] off on release tags
+          package-manager-cache: false
           cache-dependency-path: |
             web/package-lock.json
             obsidian/package-lock.json
@@ -795,6 +819,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+          cache: ${{ !startsWith(github.ref, 'refs/tags/') }}
       - run: npm ci --no-audit --no-fund
         working-directory: web
       - run: make obsidian
@@ -817,7 +842,7 @@ jobs:
   # checked by scripts/android-store-check.sh on every run.
   # Tags also prove the build reproducible (play-production D5): a second build in a
   # fresh checkout, compared with the first by scripts/android-repro.sh. The JDK is
-  # pinned to the exact Temurin release named in mobile/README.md (D4).
+  # pinned to the exact release named in mobile/README.md (D4).
   android:
     name: Android app (test, lint, build)
     runs-on: ubuntu-latest
@@ -828,12 +853,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
-          distribution: temurin
-          java-version: 21.0.13+9
+          # Microsoft's build, its signature checked: Eclipse Temurin's pipeline was broken into on 2026-12-24.
+          distribution: microsoft
+          java-version: 21.0.13+1 # 21.0.13.1
+          verify-signature: true
       - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
         with:
           packages: "platforms;android-37.1 build-tools;36.0.0"
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-disabled: ${{ startsWith(github.ref, 'refs/tags/') }}
       - run: make android
       # The two release builds (play-location-later): the AAB for Google Play is built with
       # -Popentodo.play=true and must not declare background (or any) location until Play
@@ -952,14 +981,20 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: The tag is on main
+        run: scripts/release/check-tag-origin.sh
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
-          distribution: temurin
-          java-version: 21.0.13+9
+          # Microsoft's build, its signature checked: Eclipse Temurin's pipeline was broken into on 2026-12-24.
+          distribution: microsoft
+          java-version: 21.0.13+1 # 21.0.13.1
+          verify-signature: true
       - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
         with:
           packages: "platforms;android-37.1 build-tools;36.0.0"
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-disabled: ${{ startsWith(github.ref, 'refs/tags/') }}
       - name: Signed release APK and AAB
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -1025,7 +1060,7 @@ jobs:
   # on every iOS change. The signed upload is the ios-testflight job below.
   ios:
     name: iOS (build and test)
-    runs-on: macos-15
+    runs-on: xcode-27  # the iOS 27 SDK: the app fills an iPhone Duo's inner screen
     timeout-minutes: 40
     needs: [changes]
     if: needs.changes.outputs.ios == 'true'
@@ -1047,7 +1082,7 @@ jobs:
         timeout-minutes: 15
         run: |
           sim=$(xcrun simctl list devices available | sed -n 's/^[[:space:]]*//; s/ (.*//; /^iPhone/p' | head -1)
-          # The newest runtime, as xcodebuild's name= chose (iOS 26.2 with Xcode 16.4 in recent runs).
+          # The newest runtime, as xcodebuild's name= chose (iOS 27.2 on the xcode-27 image).
           udid=$(xcrun simctl list devices available -j | jq -r --arg n "$sim" '
             [.devices | to_entries[] | select(.key | test("SimRuntime\\.iOS-"))
              | {v: (.key | capture("iOS-(?<a>[0-9]+)-(?<b>[0-9]+)") | [(.a|tonumber), (.b|tonumber)]), d: .value[]}
@@ -1127,15 +1162,34 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+          cache: ${{ !startsWith(github.ref, 'refs/tags/') }}
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-          cache: npm
+          cache: ${{ !startsWith(github.ref, 'refs/tags/') && 'npm' || '' }} # zizmor: ignore[cache-poisoning] off on release tags
+          package-manager-cache: false
           cache-dependency-path: web/package-lock.json
       # The translation checks parse the sources with web's TypeScript.
       - run: npm ci --no-audit --no-fund
         working-directory: web
       - run: make ci-checks
+      # Supply chain gates (security hardening, 2026-12): the workflows' static analysis and
+      # known vulnerabilities in the shipped npm packages; govulncheck runs in the server job.
+      - name: Workflow analysis (zizmor)
+        run: make workflow-lint
+      # On a pull request only when the lockfile changed: the advisory database moves on its own,
+      # and a new advisory is handled by a Dependabot update, not by failing unrelated work.
+      # Pushes to main, tags and the nightly run always check.
+      - name: Known vulnerabilities in shipped npm packages
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ "$EVENT" = pull_request ] && git diff --quiet "$BASE" HEAD -- web/package-lock.json; then
+            echo "web/package-lock.json unchanged: skipped"
+          else
+            make deps-audit
+          fi
       # Here rather than in the web job, so a docs-only pull request runs it too.
       - name: Docs check (front matter, links, images, spec coverage, generated files current)
         run: npm run docs:check
@@ -1177,6 +1231,8 @@ jobs:
             SOURCE_COMMIT=${{ github.event.pull_request.head.sha || github.sha }}
           cache-from: type=gha,scope=image-amd64
           cache-to: type=gha,mode=max,scope=image-amd64
+          # A release tests the same uncached build it publishes.
+          no-cache: ${{ startsWith(github.ref, 'refs/tags/') }}
       # The scanner and its database are downloaded from GitHub releases, which sometimes answer
       # 504. A failed first scan runs once more: a real finding fails both times, a download
       # hiccup only the first.
@@ -1201,12 +1257,14 @@ jobs:
           output-format: table
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
+          package-manager-cache: false
           node-version: 24
       - name: Smoke test the built image like Coolify starts it
         run: node scripts/coolify-template-check.mjs --smoke --image opentodo:ci
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+          cache: ${{ !startsWith(github.ref, 'refs/tags/') }}
       # The web app the image serves matches its file list, downloaded as a browser
       # does (signed-web-app D4). Once the official keys exist, a release must be signed
       # by one of them, or it does not publish.
@@ -1301,6 +1359,8 @@ jobs:
             type=gha,scope=image-amd64
             type=gha,scope=image-release
           cache-to: type=gha,mode=max,scope=image-release
+          # A release builds from scratch: no layer comes from a cache another run wrote.
+          no-cache: ${{ startsWith(github.ref, 'refs/tags/') }}
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
       - name: Sign the image digest (keyless)
         env:
@@ -1313,7 +1373,8 @@ jobs:
   # One job publishes the GitHub release for a v* tag, after everything it ships
   # has built and every gate passed: server and `ot` binaries for every platform,
   # the extension zips (Chrome and Firefox), the agent skill zip, the site bundle and SHA256SUMS, with a
-  # build provenance attestation for each (`gh attestation verify`). Notes come from
+  # build provenance attestation for each (`gh attestation verify`), also attached as
+  # opentodo-<tag>.intoto.jsonl. Notes come from
   # the tag's section in CHANGELOG.md. A failed site bundle keeps the release unpublished.
   release:
     name: GitHub release
@@ -1340,9 +1401,17 @@ jobs:
         # app's build chunks reached v0.20.0 through a catch-all name pattern).
         run: scripts/release/collect-assets.sh artifacts release
       - name: Build provenance for every asset
+        id: provenance
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-checksums: release/SHA256SUMS
+      - name: Provenance as a release asset
+        # The same Sigstore bundle GitHub stores, attached for offline checks
+        # (`gh attestation verify --bundle`) and for tools that read release assets
+        # (OpenSSF Scorecard's Signed-Releases looks for *.intoto.jsonl).
+        env:
+          BUNDLE: ${{ steps.provenance.outputs.bundle-path }}
+        run: cp "$BUNDLE" "release/opentodo-${GITHUB_REF_NAME}.intoto.jsonl"
       - name: Release notes from CHANGELOG.md
         run: ./scripts/release-notes.sh "${GITHUB_REF_NAME#v}" > notes.md && cat notes.md
       - name: Publish
@@ -1383,10 +1452,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
-          distribution: temurin
-          java-version: 21.0.13+9
+          # Microsoft's build, its signature checked: Eclipse Temurin's pipeline was broken into on 2026-12-24.
+          distribution: microsoft
+          java-version: 21.0.13+1 # 21.0.13.1
+          verify-signature: true
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
+          package-manager-cache: false
           node-version: 24
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -1541,6 +1613,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
+          package-manager-cache: false
           node-version: 24
       - run: npm ci --no-audit --no-fund
         working-directory: web

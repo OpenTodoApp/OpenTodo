@@ -111,6 +111,7 @@
       {
         "completed_at": null,
         "created_at": 1,
+        "created_by": "u1",
         "deleted_at": null,
         "description": "",
         "due": {
@@ -310,6 +311,7 @@
           "patch": {
             "completed_at": "<ts>",
             "created_at": "<ts>",
+            "created_by": "u1",
             "deleted_at": null,
             "description": "",
             "due": {

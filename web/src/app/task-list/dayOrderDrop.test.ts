@@ -65,10 +65,18 @@ describe('Today grouped by Time of day', () => {
     expect(dayOrderDrop(c, nine, `task:${a.id}`, 0, rowY(groups, a.id, 'top'))?.drop.part).toBe('afternoon')
   })
 
-  it('takes no line in Earlier, nor for a part the user may not change, and a viewer still orders within a part', () => {
+  it('a late task dropped on a line of the day is planned for today (#3487); nothing goes into Earlier', () => {
     render(groups)
-    expect(dayOrderDrop(c, late, `task:${a.id}`, 0, rowY(groups, a.id, 'top'))).toBeNull()
+    expect(dayOrderDrop(c, late, `task:${a.id}`, 0, rowY(groups, a.id, 'top'))).toEqual({
+      indicator: { id: a.id, zone: 'before', note: 'Move to Afternoon' },
+      drop: { kind: 'day', at: { before: a.id }, date: TODAY, part: 'afternoon' },
+    })
+    expect(dayOrderDrop(c, late, `task:${untimed.id}`, 0, rowY(groups, untimed.id, 'top'))?.indicator.note).toBe('Move to Today')
     expect(dayOrderDrop(c, a, `task:${late.id}`, 0, rowY(groups, late.id, 'top'))).toBeNull()
+  })
+
+  it('takes no line for a part the user may not change, and a viewer still orders within a part', () => {
+    render(groups)
     const viewer = { ...c, canEdit: () => false }
     expect(dayOrderDrop(viewer, untimed, `task:${a.id}`, 0, rowY(groups, a.id, 'top'))).toBeNull()
     expect(dayOrderDrop(viewer, b, `task:${a.id}`, 0, rowY(groups, a.id, 'top'))?.drop).toEqual({ kind: 'day', at: { before: a.id } })
@@ -133,5 +141,49 @@ describe('Upcoming', () => {
     render(groups)
     vi.spyOn(document, 'elementFromPoint').mockReturnValue(null)
     expect(dayOrderDrop(c, call, `drop:day:${THURSDAY}`, 0, 0)).toBeNull()
+  })
+})
+
+// OpenSpec change upcoming-today-manual-order: Today's own groups in Upcoming take the line too.
+describe('Upcoming with Start with Today', () => {
+  const late = task({ title: 'Late', due: { date: addDaysISO(TODAY, -1) } })
+  const one = task({ title: 'One', due: { date: TODAY } })
+  const two = task({ title: 'Two', due: { date: TODAY } })
+  const eve = task({ title: 'Eve', due: { date: TODAY }, evening: true })
+  const next = task({ title: 'Next', due: { date: addDaysISO(TODAY, 1) } })
+  const manual = { ...defaultListDisplay('upcoming'), sortBy: 'position' as const }
+  const base = { view: 'upcoming' as const, tasks: [late, one, two, eve, next], upcomingToday: true }
+
+  it('places within Today without writing a date, and lists Today in the day order under Manual order', () => {
+    const groups = groupsOf({ ...base, display: manual, manualOrder: new Map([[two.id, 0], [one.id, 1]]) })
+    expect(groups.find((g) => g.key === 'today')!.rows.map((r) => r.task.title)).toEqual(['Two', 'One'])
+    render(groups)
+    const c = { groups, parts: false, canEdit: () => true }
+    expect(dayOrderDrop(c, one, `task:${two.id}`, 0, rowY(groups, two.id, 'top'))?.drop).toEqual({ kind: 'day', at: { before: two.id } })
+  })
+
+  it('a task from Tomorrow at a line in Today gets today; Earlier still takes no line', () => {
+    const groups = groupsOf({ ...base, display: manual })
+    render(groups)
+    const c = { groups, parts: false, canEdit: () => true }
+    expect(dayOrderDrop(c, next, `task:${one.id}`, 0, rowY(groups, one.id, 'top'))?.drop).toEqual({ kind: 'day', at: { before: one.id }, date: TODAY })
+    expect(dayOrderDrop(c, one, `task:${late.id}`, 0, rowY(groups, late.id, 'top'))).toBeNull()
+    expect(dayOrderDrop(c, late, `task:${one.id}`, 0, rowY(groups, one.id, 'top'))).toBeNull()
+  })
+
+  it('a line in This Evening writes the evening and keeps the date', () => {
+    const groups = groupsOf({ ...base, display: manual })
+    render(groups)
+    const c = { groups, parts: false, canEdit: () => true }
+    expect(dayOrderDrop(c, one, `task:${eve.id}`, 0, rowY(groups, eve.id, 'top'))?.drop).toEqual({ kind: 'day', at: { before: eve.id }, part: 'evening' })
+  })
+
+  it('under Today grouped by Priority a line stays within the task\'s priority group', () => {
+    const high = task({ title: 'High', due: { date: TODAY }, priority: 1 })
+    const groups = groupsOf({ ...base, tasks: [high, one, two], display: manual, todayDisplay: { ...defaultListDisplay('today'), groupBy: 'priority' } })
+    render(groups)
+    const c = { groups, parts: false, canEdit: () => true }
+    expect(dayOrderDrop(c, one, `task:${high.id}`, 0, rowY(groups, high.id, 'top'))).toBeNull()
+    expect(dayOrderDrop(c, two, `task:${one.id}`, 0, rowY(groups, one.id, 'top'))?.drop).toEqual({ kind: 'day', at: { before: one.id } })
   })
 })

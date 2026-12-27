@@ -1,1 +1,0 @@
-- **Include sub-projects in a project's list.** Turn it on in the display options of a project with sub-projects to see the open tasks of the project and every sub-project, at any depth, in one list; each sub-project's task names its project. Off by default, per project, on every device. Upgrade the server before the devices: it adds the synced field `project_prefs.sub_projects`.

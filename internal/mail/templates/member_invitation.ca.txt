@@ -1,0 +1,9 @@
+{{.Inviter}} vol compartir un projecte o un espai de treball amb tu
+
+{{.Inviter}} ha demanat afegir el teu compte {{.Email}} com a {{.Role}} al servidor OpenTodo de {{.Origin}}. No es comparteix res amb tu fins que responguis.
+
+Per acceptar-ho o rebutjar-ho, inicia la sessió i obre:
+
+{{.Link}}
+
+La invitació caduca d’aquí a {{.Expiry}}. Si no coneixes {{.Inviter}}, rebutja-la o deixa que caduqui.

@@ -1,1 +1,0 @@
-- **A repeating task shows only its latest completed occurrence in a project.** With completed tasks shown, in place or in the Completed group, a daily task no longer adds a ticked row each day; older occurrences stay in Completed (#3082).

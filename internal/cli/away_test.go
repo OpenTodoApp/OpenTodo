@@ -42,3 +42,21 @@ func TestAwayCommand(t *testing.T) {
 		t.Fatal("one day accepted")
 	}
 }
+
+// away-workspace (#3206): --workspace narrows the period to that workspace,
+// its tasks without a project included.
+func TestAwayCommandWorkspace(t *testing.T) {
+	h := newHarness(t)
+	h.loginAdmin()
+	work := h.apiJSON("POST", "/api/v1/workspaces", map[string]any{"name": "Work"})["id"].(string)
+	h.put("task", "stand001", map[string]any{"title": "Standup", "workspace_id": work, "recurrence": "every day", "due": map[string]any{"date": "2030-01-07"}})
+	h.put("task", "water001", map[string]any{"title": "Water", "recurrence": "every day", "due": map[string]any{"date": "2030-01-07"}})
+	out := h.mustRun("away", "2030-01-08", "2030-01-10", "--workspace", "Work", "--json")
+	var got struct{ Skipped int }
+	if err := json.Unmarshal([]byte(out), &got); err != nil {
+		t.Fatal(err)
+	}
+	if got.Skipped != 3 {
+		t.Fatalf("skipped %d, want only Standup's 3", got.Skipped)
+	}
+}

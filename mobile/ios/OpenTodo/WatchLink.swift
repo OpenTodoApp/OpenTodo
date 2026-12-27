@@ -120,7 +120,8 @@ final class WatchLink {
             answer = await engine().run(ShellTaskIntent(action: "complete", ids: [task]))
         case .add:
             guard let text = request.text?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else { return false }
-            answer = await engine().add(ShellQuickAdd(line: ShellQuickAddLine(text: String(text.prefix(4000)), route: "/today")))
+            // Dictated on the wrist (capture-everywhere D2): read as speech by the web app.
+            answer = await engine().add(ShellQuickAdd(line: ShellQuickAddLine(text: String(text.prefix(4000)), route: "/today", spoken: true)))
         }
         let ok: Bool
         if case .done = answer { ok = true } else { ok = false }

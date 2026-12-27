@@ -173,6 +173,15 @@ export function useProjectsLoaded(): Project[] | undefined {
   return all ? liveOf(all) : undefined
 }
 
+/**
+ * Whether a project is a reusable list (reusable-lists), from the shared project rows; false
+ * for null. A native frame's + opens the web sheet there, the one that suggests ticked items (#3602).
+ */
+export function useReusableProject(id: string | null): boolean {
+  const all = projectRows.use()
+  return !!id && !!all?.some((p) => p.id === id && p.reusable === true)
+}
+
 /** Every project row, deleted ones too, in position order: only for the Trash, history and statistics. */
 export function useAllProjects(): Project[] {
   const all = projectRows.use()
@@ -425,6 +434,25 @@ export function useDeletedTasks(): Task[] {
 /** Every task row, deleted ones too (statistics decide themselves what counts). */
 export function useAllTaskRows(): Task[] {
   return useLiveQuery(() => db.tasks.toArray(), [], NO_TASK_ROWS)
+}
+
+/**
+ * Statistics' task rows, deleted ones too: those of the current workspace, or of the
+ * shown workspaces in All workspaces (workspaces "The current workspace on a device",
+ * #3209); `outside` holds the ids of the other workspaces' tasks, whose time entries
+ * do not count either.
+ */
+export interface WorkspaceTaskRows { tasks: Task[]; outside: ReadonlySet<string> }
+const NO_WORKSPACE_ROWS: WorkspaceTaskRows = { tasks: NO_TASK_ROWS, outside: new Set() }
+
+export function useWorkspaceTaskRows(): WorkspaceTaskRows {
+  return useLiveQuery(async () => {
+    const [state, projects, tasks] = await Promise.all([readWorkspaceState(), db.projects.toArray(), db.tasks.toArray()])
+    const here = tasksIn(state, projects, tasks)
+    if (here.length === tasks.length) return { tasks: here, outside: new Set<string>() }
+    const kept = new Set(here.map((x) => x.id))
+    return { tasks: here, outside: new Set(tasks.filter((x) => !kept.has(x.id)).map((x) => x.id)) }
+  }, [], NO_WORKSPACE_ROWS)
 }
 
 /** Whether any live task exists; undefined while loading. Stops at the first one. */

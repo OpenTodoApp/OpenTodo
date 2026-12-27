@@ -557,6 +557,7 @@ func TestWorkspaceReachRoutes(t *testing.T) {
 		"GET /api/v1/calendar-feeds/events",
 		"GET /api/v1/calendar-feeds/subscriptions",
 		"GET /api/v1/me",
+		"GET /api/v1/views/{id}/tasks",
 		"GET /api/v1/workspaces",
 		"GET /api/v1/{collection}",
 		"GET /api/v1/{collection}/{id}",
@@ -564,6 +565,7 @@ func TestWorkspaceReachRoutes(t *testing.T) {
 		"PATCH /api/v1/{collection}/{id}",
 		"POST /api/v1/calendar-feeds/subscriptions",
 		"POST /api/v1/calendar-feeds/subscriptions/{id}/refresh",
+		"POST /api/v1/tasks/query",
 		"POST /api/v1/{collection}",
 	}
 	var got []string

@@ -1,11 +1,11 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { lazy } from '../lib/lazy'
+import { Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Icon, Tooltip } from '../ui'
-import { requestSync, useSyncStatus } from '../lib/sync'
+import { useSyncStatus } from '../lib/sync'
 import type { SyncState } from '../lib/types'
 import { useDemo } from '../lib/demo'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
 import { t } from '../lib/i18n'
-import { showActionToast } from './bulk/toastStore'
 
 /** Fired to show the two-factor enrolment wizard (App listens; OpenSpec `mfa-totp`). */
 export const ENROLMENT_EVENT = 'opentodo:mfa-enrolment-required'
@@ -85,13 +85,20 @@ export function SyncStatus({ compact = false, fallback = null }: { compact?: boo
 }
 
 /** The status as shown, for a settled or retrying sync. */
-type ShownStatus = Pick<ReturnType<typeof useSyncStatus>, 'state' | 'pending' | 'lastSyncedAt' | 'error'> & { retrying: boolean }
+export type ShownStatus = Pick<ReturnType<typeof useSyncStatus>, 'state' | 'pending' | 'lastSyncedAt' | 'error'> & { retrying: boolean }
+
+const SyncDetails = lazy(() => import('./SyncDetails'))
 
 /** Pure rendering of SyncStatus, for the workbench. @internal */
 export function SyncStatusView({ status: s, now, demo = false, compact = false, fallback = null }: { status: ShownStatus; now: number; demo?: boolean; compact?: boolean; fallback?: ReactNode }) {
   const dt = useDateTimeFormat()
+  const anchor = useRef<HTMLButtonElement>(null)
+  const [open, setOpen] = useState(false)
   const stale = syncStale(s.state, s.lastSyncedAt, now)
   const severity = syncSeverity(s.state, stale, demo)
+  if (open && (severity === 'healthy' || s.state === 'restricted')) {
+    setOpen(false)
+  }
   if (severity === 'healthy') return <>{fallback}</>
   const since = s.lastSyncedAt
     ? t('Not synced since {time}', { time: dt.formatInstant(s.lastSyncedAt, now - s.lastSyncedAt > 20 * 3_600_000 ? 'datetime' : 'time') })
@@ -115,23 +122,23 @@ export function SyncStatusView({ status: s, now, demo = false, compact = false, 
     : s.state === 'restricted' ? t('The server owner requires two-factor authentication for your account. Click to set it up; your changes upload afterwards.')
     : s.error ?? (stale ? null : s.lastSyncedAt ? t('Last synced {time}', { time: dt.formatInstant(s.lastSyncedAt, now - s.lastSyncedAt > 20 * 3_600_000 ? 'datetime' : 'time') }) : since)
   const name = detail ? `${text}. ${detail}` : text
-  // A sync error with the server's sentence: announced once, and a click shows the sentence in full.
+  // A sync error with the server's sentence: announced once, and a tap opens the details popover with Copy and Retry.
   const failed = s.state === 'error' && !!s.error
   const look = LOOK[severity]
   return (
     <div className="min-w-0" data-sync-attention={severity}>
       {/* Expanded, the words are visible: the tooltip carries only a detail they do not say. */}
-      <Tooltip label={compact ? name : detail ?? text} disabled={!compact && !detail} side={compact ? 'right' : 'top'}>
+      <Tooltip label={compact ? name : detail ?? text} disabled={open || (!compact && !detail)} side={compact ? 'right' : 'top'}>
         <button
+          ref={anchor}
           type="button"
           onClick={() => {
             if (s.state === 'restricted') return window.dispatchEvent(new Event(ENROLMENT_EVENT))
-            // A one-line slot has no room for the sentence and touch has no hover: a click shows it in full, as a
-            // failure toast, which waits behind an Undo offer instead of replacing it.
-            if (failed) showActionToast(s.error!)
-            requestSync(0)
+            setOpen((v) => !v)
           }}
           aria-label={name}
+          aria-haspopup={s.state === 'restricted' ? undefined : 'dialog'}
+          aria-expanded={open || undefined}
           data-sync-status={s.state}
           // The brand line's slot (sidebar-brand-and-row-grid D1): the same height, so the footer does not move.
           className={`touch-target mt-1 flex h-6 w-full min-w-0 items-center gap-1.5 rounded-control text-meta hover:bg-sunken dark:hover:bg-raised ${compact ? 'justify-center' : 'px-1.5'}`}
@@ -140,6 +147,9 @@ export function SyncStatusView({ status: s, now, demo = false, compact = false, 
           {!compact && <span className={`min-w-0 truncate ${look.words}`}>{text}</span>}
         </button>
       </Tooltip>
+      {open && <Suspense fallback={null}>
+        <SyncDetails anchor={anchor} text={text} detail={detail} status={s} close={() => setOpen(false)} />
+      </Suspense>}
       {/* Announced once when the sync starts failing (a fixed sentence, so a changed detail does not repeat it). */}
       {failed && <span role="alert" className="sr-only">{text}</span>}
     </div>

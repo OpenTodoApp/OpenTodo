@@ -482,3 +482,25 @@ func TestGraphBodyEndsWithTaskLink(t *testing.T) {
 		t.Fatalf("encrypted content = %q", body["content"])
 	}
 }
+
+// A calendar listing leaves the bodies out: the occurrences of a series each
+// repeat its HTML body, and 250 of them went past MaxBody.
+func TestGraphWindowLeavesBodiesOut(t *testing.T) {
+	h := newHarness(t)
+	ms, c := h.microsoft("W. Europe Standard Time")
+	for _, day := range []string{"21", "22", "23"} {
+		ms.Add(graphtest.Event{Calendar: "cal-work", Subject: "Standup " + day, Body: strings.Repeat("x", MaxBody/2),
+			Start: graphtest.DT{DateTime: "2026-10-" + day + "T09:00:00", TimeZone: "UTC"}, End: graphtest.DT{DateTime: "2026-10-" + day + "T09:15:00", TimeZone: "UTC"}})
+	}
+	tr, err := h.w.transport(h.ctx, h.conn(c.ID))
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := tr.window(h.ctx, "cal-work", calfeed.StoreWindow(h.clock))
+	if err != nil {
+		t.Fatalf("window: %v", err)
+	}
+	if len(got) != 3 || got[0].ETag == "" || got[0].Events[0].Summary != "Standup 21" {
+		t.Fatalf("window = %+v", got)
+	}
+}

@@ -1,6 +1,6 @@
 ---
 title: Markdown vault
-summary: Keep a folder of Markdown files in two-way sync with your account, readable by Obsidian Tasks and Dataview, plus your notes and TaskNotes task notes, with ot vault.
+summary: Keep a folder of Markdown files in two-way sync with your account, readable by Obsidian Tasks and Dataview or by SilverBullet, plus your notes and TaskNotes task notes, with ot vault.
 audience: developer
 section: Integrations
 specs: [cli-client, markdown-vault]
@@ -15,12 +15,12 @@ order: 25
 ot vault init ~/Notes/Tasks     # new or empty folder; --adopt accepts .md files
 ot vault sync ~/Notes/Tasks     # --dry-run plans; --read-only pushes nothing; --take-over (below)
 ot vault status ~/Notes/Tasks   # changed and conflict files, offline
-ot vault watch ~/Notes/Tasks    # keep syncing until Ctrl+C
+ot vault watch ~/Notes/Tasks    # keep syncing until Ctrl+C; --quiet 5s waits longer after a save
 ot vault tasknotes <folder>     # also sync a TaskNotes folder (see below)
 ot vault notes on|off           # sync your notes in Notes/ (on for new vaults)
 ```
 
-`watch` syncs when the app changes (over the live channel) and when a file is saved. A file that changed since the last sync is read only once it has held still for a second, also when the app's change arrives meanwhile, so a save in progress is never read half written. Every sync reads a file again right before writing or removing it: a file saved while the sync ran is left as saved (the output says "skipped … it was saved while the sync ran"), and the next sync merges that save with what changed in the app meanwhile. A new line in it still gets its `🆔`, so its task isn't created twice.
+`watch` syncs when the app changes (over the live channel) and when a file is saved. A file that changed since the last sync is read only once it has held still for a second (`--quiet` sets how long), also when the app's change arrives meanwhile, so a save in progress is never read half written. Every sync reads a file again right before writing or removing it: a file saved while the sync ran is left as saved (the output says "skipped … it was saved while the sync ran"), and the next sync merges that save with what changed in the app meanwhile. A new line in it still gets its `🆔`, so its task isn't created twice.
 
 It needs a `full` token, and it is the one part of `ot` that keeps data locally: the files and `.opentodo/state.json`.
 
@@ -92,6 +92,53 @@ Make the vault a sub-folder of your Obsidian vault and install Tasks. With Datav
 ```dataview
 TASK FROM "Tasks" WHERE !completed AND deadline <= date(today) + dur(7 days)
 ```
+
+## In SilverBullet
+
+For a [SilverBullet](https://silverbullet.md) space, make the vault a folder of the space in the SilverBullet format:
+
+```bash
+ot vault init ~/space/Tasks --format silverbullet
+ot vault watch ~/space/Tasks       # waits 10 s after the last save; --quiet changes it
+```
+
+Lines use SilverBullet attributes, so you can query them, and the id is the last one:
+
+```markdown
+* [ ] Submit statistics #work [due: "2026-12-21"] [time: "09:00"] [priority: 1] [ot: "t-work1"]
+- [DOING] Write the report [[Statistics/Script]] [estimate: "2h"] [ot: "t-work2"]
+- [x] Book the room [completed: "2026-12-18"] [ot: "t-work3"]
+```
+
+- **Fields** are the ones in the table above, as attributes: `due`, `time`, `tz`, `start`, `someday`, `deadline`, `estimate`, `evening`, `daypart`, `span`, `energy`, `sector`, `priority` (1 to 3), `repeat`, `blocked`, `created`, `completed` (the done date: `done` is SilverBullet's own) and the read-only `origin`, `location`, `tracked`, `field:Name`. Type them with one colon or two, with or without quotes; the vault writes dates and text in quotes.
+- **States:** `-` and `*` lines are tasks and keep their bullet. `[x]` is done; another state such as `[DOING]` is an open task and stays while it is open. Completed in the app, the line becomes `[x]`.
+- **Pages:** a project with sub-projects stays `Work.md`, its sub-projects in `Work/`, so links to it keep working. A new page in `Work/` is a sub-project of Work. `Library/` is never read.
+- **While you type:** `* [ ]` with nothing after it is not a task yet, and `watch` reads a page only once it has not been saved for 10 seconds.
+
+Other attributes, `[[links]]` and `[priority: high]` stay on the line as you wrote them. The format is chosen when the vault is made. A SilverBullet vault can't be a whole vault or link a TaskNotes folder, and the Obsidian plugin and older versions of `ot` refuse it.
+
+## A whole Obsidian vault
+
+To keep the task lines you already have across your whole Obsidian vault in sync, where they are, make the vault itself a whole vault:
+
+```bash
+ot vault init ~/Notes --whole
+ot vault sync ~/Notes --dry-run   # what the next sync would do
+```
+
+The [Obsidian plugin](obsidian.md#sync-the-whole-vault) does the same with **The whole vault** in Folder sync.
+
+- **Folders are projects.** `Work/Acme/Meeting.md` holds tasks of the project Acme inside Work. A folder uses a project of the same name that already exists in the same place, or gets a new one; a folder without task lines makes none. Notes at the top of the vault hold Inbox tasks. A line with `[project:: Home]` (a name, or a path such as `Work/Acme`) belongs to that project wherever its note is.
+- **Only task lines change.** A new `- [ ]` line gets `🆔 <id>` at its end. A line whose task changed in the app is written again from the app, and keeps its indentation. Nothing else in a note changes: no front matter, no note created, moved, renamed or removed. Each note is copied to `.opentodo/backup/` before its first change.
+- **A line changes only when its task changed in the app.** A line the app cannot fully read (Tasks dependencies, a created date, a date that does not exist) keeps every word until then, and keeps those when it is printed again; a block id (`^id`) stays at its end.
+- **A line's own fields sync.** Title, done, dates, priority, repeat, tags and the other fields of a line go both ways. The text under a line, its heading and, once it is a task, its nesting stay the note's own.
+- **Tasks made in the app** go to `OpenTodo.md` in their project's folder, or at the top of the vault. A task moved to another project in the app keeps its line, which gets `[project:: …]`. Moving a note to another folder moves its tasks.
+- **Not read:** hidden folders, your templates folder (Templates and Templater), files Obsidian excludes, code blocks and quotes. With the Tasks plugin's global filter (for example `#task`), only lines that have it are tasks; it stays on the line and is not a label.
+- **Removed lines** trash their tasks on the next sync; a removed line of a completed task only leaves the note. A deleted note counts as its lines removed, and a line that comes back (the note restored, a code block closed) brings its task back from the Trash.
+- **Tasks deleted in the app** lose their line, and nothing else of the note changes. A line you edited meanwhile is kept in `.opentodo/conflicts/<note>`. A task restored from the Trash goes to `OpenTodo.md`.
+- **More than 20 at once:** a sync that would trash more than 20 tasks, or take out more than 20 lines, stops and changes nothing; run `ot vault sync --allow-trash` if that is what you meant.
+
+A copied note's lines become new tasks. When a line and its task both changed, the app's version is written and the line as it was is kept in `.opentodo/conflicts/<note>`. A whole vault syncs no `Notes/` folder and no TaskNotes folder. A note over 1 MB or with more than 5,000 task lines is skipped with a warning. A renamed folder makes a new project.
 
 ## Notes
 

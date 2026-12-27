@@ -323,3 +323,25 @@ The browser extension SHALL offer "Clip to note in OpenTodo" in the context menu
 #### Scenario: Clip a selection
 - **WHEN** the user selects a paragraph and chooses Clip to note in OpenTodo
 - **THEN** the capture screen opens on Note with the paragraph as a quote and a link to the page
+
+### Requirement: The capture screen on Android with Native screens
+On Android with Native screens on, the capture screen a share opens (`/share`) SHALL be shown as the page itself: the native frame, its tab bar and the native list a launch drew SHALL step aside while it shows, so it takes touches at once, and SHALL come back when the app shows its own screens again.
+
+#### Scenario: Share a link from Chrome
+- **WHEN** Native screens are on and the person shares a page from Chrome to OpenTodo while the app is closed
+- **THEN** the capture screen opens with the link, takes touches, and saving it adds the task
+
+### Requirement: Firefox sidebar
+The Firefox package of the browser extension SHALL declare a sidebar panel, not opened at install. With a valid server address stored, the sidebar SHALL show the app at that server's origin as a top-level page, following a change of the address without a restart; with none it SHALL show a line asking for the address and a button that opens the extension's settings. The sidebar SHALL need no new permission and make no request of its own. The Chrome package SHALL declare no sidebar.
+
+#### Scenario: Lists beside the page
+- **WHEN** the server `https://todo.example.com` is set and the user opens OpenTodo in Firefox's sidebar
+- **THEN** the sidebar shows the app at `https://todo.example.com/`, signed in as in a tab
+
+#### Scenario: No server yet
+- **WHEN** no server is set and the user opens the sidebar
+- **THEN** it asks for the server's address and its Settings button opens the extension's settings; once an address is saved the sidebar shows the app
+
+#### Scenario: Chrome package
+- **WHEN** the packages are built
+- **THEN** only the Firefox manifest declares `sidebar_action`

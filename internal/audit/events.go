@@ -43,6 +43,10 @@ const (
 	CalendarFeedCreatedName Name = "calendar_feed.created"
 	CalendarFeedRotatedName Name = "calendar_feed.rotated"
 	CalendarFeedRevokedName Name = "calendar_feed.revoked"
+	// A routine's address (routine-webhook-trigger D5); never the secret.
+	RoutineHookCreatedName Name = "routine_hook.created"
+	RoutineHookRotatedName Name = "routine_hook.rotated"
+	RoutineHookRemovedName Name = "routine_hook.removed"
 	// Email capture inbox address (OpenSpec `email-to-task`).
 	EmailInboxCreatedName Name = "email_inbox.created"
 	EmailInboxRotatedName Name = "email_inbox.rotated"
@@ -185,6 +189,7 @@ var Names = []Name{
 	TokenCreatedName, TokenRevokedName,
 	AppPasswordCreatedName, AppPasswordRevokedName,
 	CalendarFeedCreatedName, CalendarFeedRotatedName, CalendarFeedRevokedName,
+	RoutineHookCreatedName, RoutineHookRotatedName, RoutineHookRemovedName,
 	EmailInboxCreatedName, EmailInboxRotatedName, EmailInboxUpdatedName,
 	IssueConnectionCreatedName, IssueConnectionUpdatedName, IssueConnectionDeletedName,
 	AgentConnectionCreatedName, AgentConnectionUpdatedName, AgentConnectionDeletedName, AgentDelegationClosedName,
@@ -229,6 +234,7 @@ var PersonalNames = []Name{
 	TokenCreatedName, TokenRevokedName,
 	AppPasswordCreatedName, AppPasswordRevokedName,
 	CalendarFeedCreatedName, CalendarFeedRotatedName, CalendarFeedRevokedName,
+	RoutineHookCreatedName, RoutineHookRotatedName, RoutineHookRemovedName,
 	EmailInboxCreatedName, EmailInboxRotatedName, EmailInboxUpdatedName,
 	IssueConnectionCreatedName, IssueConnectionUpdatedName, IssueConnectionDeletedName,
 	AgentConnectionCreatedName, AgentConnectionUpdatedName, AgentConnectionDeletedName, AgentDelegationClosedName,
@@ -293,7 +299,7 @@ var allowedDetailKeys = map[string]bool{
 	"setting":           true, // settings key, e.g. audit.retention_days
 	"from":              true, // previous value of a setting or role
 	"to":                true, // new value of a setting or role
-	"provider":          true, // identity provider name, or github | gitlab for an issue connection
+	"provider":          true, // identity provider name, or an issue connection's provider (github, gitlab, jira…)
 	"connection_id":     true, // id of an issue or calendar connection (never its host, username or secret)
 	"delegation_id":     true, // id of an A2A delegation (its message id; never the task text)
 	"state":             true, // end state of an A2A delegation, or a reason code
@@ -481,6 +487,18 @@ func CalendarFeedRotated(userID string) Event {
 }
 func CalendarFeedRevoked(userID string) Event {
 	return ev(CalendarFeedRevokedName, Success, userID, "")
+}
+
+// RoutineHookCreated, RoutineHookRotated and RoutineHookRemoved record a
+// change of a routine's address, naming the routine and never the secret.
+func RoutineHookCreated(userID, ruleID string) Event {
+	return ev(RoutineHookCreatedName, Success, userID, ruleID)
+}
+func RoutineHookRotated(userID, ruleID string) Event {
+	return ev(RoutineHookRotatedName, Success, userID, ruleID)
+}
+func RoutineHookRemoved(userID, ruleID string) Event {
+	return ev(RoutineHookRemovedName, Success, userID, ruleID)
 }
 
 // AppPasswordRevoked records a revoked CalDAV app password.

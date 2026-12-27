@@ -12,7 +12,7 @@ import { splitFromOccurrence } from '../lib/seriesSplitActions'
 import { undoBatch } from '../lib/undo'
 import { click, render, waitFor } from '../ui/test-utils'
 import { bulkToast, hideBulkToast } from './bulk/toastStore'
-import { MonthView } from './MonthView'
+import { PlanView } from './PlanView'
 import { panelTaskId, resetPanel, setPanelTaskId, setTaskSplit } from './panel'
 import { TaskDetail } from './task-detail/TaskDetail'
 
@@ -117,8 +117,8 @@ describe('This and following in the occurrence panel', () => {
 describe('End a series from an occurrence', () => {
   it('Stop after the course ends: Delete this and following on the 15 December projection', async () => {
     const id = await createTask({ title: 'Spanish class', due: { date: '2026-10-13' }, recurrence: 'every tuesday' })
-    const r = await render(<MonthView date="2026-12-01" />)
-    const on = (date: string) => r.container.querySelector<HTMLElement>(`[data-month-day="${date}"] [data-projected]`)
+    const r = await render(<PlanView date="2026-12-07" />)
+    const on = (date: string) => r.container.querySelector<HTMLElement>(`[data-plan-day="${date}"] [data-plan-projected]`)
     await waitFor(() => on('2026-12-15') !== null, 'the projection')
     await act(async () => { on('2026-12-15')!.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 5, clientY: 5 })) })
     await waitFor(() => document.querySelector('[data-occurrence-action="end-from"]') !== null, 'the menu')

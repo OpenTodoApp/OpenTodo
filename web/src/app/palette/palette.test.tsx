@@ -228,6 +228,26 @@ describe('the box (2.2, 2.3, 5.2)', () => {
     await r.unmount()
   })
 
+  // workspace-search-scope (#3209): the bar searches the current workspace; All workspaces searches them all.
+  it('searches the current workspace only, and every workspace in All workspaces', async () => {
+    const base = { icon: '', color: 'gray', role: 'owner', ownerId: 'u1' }
+    await db.workspaces.bulkPut([{ id: 'w-home', name: 'Personal', default: true, ...base }, { id: 'w-work', name: 'Work', default: false, ...base }] as never[])
+    await createTask({ title: 'Renew passport' })
+    const away = await createTask({ title: 'Passport scan for HR' })
+    await db.tasks.update(away, { workspace_id: 'w-work' })
+    navigate({ view: 'inbox' })
+    const r = await render(<CommandPalette user={user} onClose={() => {}} showShortcuts={() => {}} />)
+    await type(field(), 'passport')
+    await waitFor(() => options().some((o) => o.includes('Renew passport')), 'the Personal task')
+    expect(options().some((o) => o.includes('Passport scan for HR'))).toBe(false)
+    await r.unmount()
+    await db.meta.put({ key: 'currentWorkspace', value: '*' })
+    const all = await render(<CommandPalette user={user} onClose={() => {}} showShortcuts={() => {}} />)
+    await type(field(), 'passport')
+    await waitFor(() => options().some((o) => o.includes('Passport scan for HR') && o.includes('Work')), 'the Work task with its marker')
+    await all.unmount()
+  })
+
   it('a completed task comes after open ones even when it matches better (#2426)', async () => {
     const done = await createTask({ title: 'Passport' })
     await db.tasks.update(done, { completed_at: 1 })

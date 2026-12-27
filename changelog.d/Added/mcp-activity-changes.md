@@ -1,0 +1,1 @@
+- **AI assistants can ask what changed.** The new MCP tool `list_activity` lists what changed in your tasks and projects since a moment ("since yesterday"), by you or others, without reading every task (#3561).

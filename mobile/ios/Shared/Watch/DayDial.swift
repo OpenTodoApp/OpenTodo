@@ -61,6 +61,13 @@ enum DayDial {
         return minutes - now
     }
 
+    /// The round complication's countdown (watch-countdown-add D1): only within the hour, with the
+    /// share of the hour already gone, so the ring closes as the task nears.
+    static func countdown(_ wait: Int) -> (minutes: Int, fraction: Double)? {
+        guard wait >= 0, wait < 60 else { return nil }
+        return (wait, max(0.02, 1 - Double(wait) / 60))
+    }
+
     /// "in 19 min", "in 1 h 5 min".
     static func inWords(_ wait: Int) -> String {
         wait < 60 ? String(localized: "in \(wait) min") : String(localized: "in \(wait / 60) h \(wait % 60) min")

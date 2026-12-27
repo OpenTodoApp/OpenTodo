@@ -71,7 +71,7 @@ A task in the Waiting group SHALL offer "Take a slot" as a row action, in the ta
 - **THEN** today G is filled by the usual order, with no write
 
 ### Requirement: Done today group
-When the Done today preference reads shown, Today SHALL end with a folded **Done today** group with its count, listing the tasks completed during the user's logical today that the user can see, whatever their date, newest first, including completed occurrences of recurring tasks (OpenSpec `builtin-view-options` "Completed tasks on Today"). Its circle SHALL reopen a task. Its open state is per device. It SHALL never count toward the limit, SHALL work offline and SHALL follow synced completions and reopenings live. The preference SHALL be an additive personal field (`shown` or `hidden`) synced like the limit and switched with Completed tasks in Today's display options; an empty or unknown value SHALL read as shown in the modes "Lists with method hints" and "Full Open Loops method" and as hidden in "Simple lists". While the limit is on and the group is shown, the lead line SHALL add the count ("3 of 5 · 4 done").
+When the Done today preference reads shown, Today SHALL end with a folded **Done today** group with its count, listing the tasks completed during the user's logical today that the user can see, whatever their date, newest first, including completed occurrences of recurring tasks (OpenSpec `builtin-view-options` "Completed tasks on Today"). Its circle SHALL reopen a task. Its open state is per device. It SHALL never count toward the limit, SHALL work offline and SHALL follow synced completions and reopenings live. The preference SHALL be an additive personal field (`shown` or `hidden`) synced like the limit and switched with Completed tasks in Today's display options; an empty or unknown value SHALL read as shown, in every mode. In "Simple lists" the group SHALL be left out while nothing was completed today. While the limit is on and the group is shown, the lead line SHALL add the count ("3 of 5 · 4 done").
 
 #### Scenario: Two done today
 - **WHEN** the user in "Lists with method hints" completed two tasks today and one yesterday
@@ -86,8 +86,8 @@ When the Done today preference reads shown, Today SHALL end with a folded **Done
 - **THEN** it is in Done today until 04:00 and absent from it afterwards
 
 #### Scenario: Simple lists
-- **WHEN** a user in "Simple lists" who never changed the preference opens Today
-- **THEN** no Done today group is shown
+- **WHEN** a user in "Simple lists" who never changed the preference opens Today, then completes one task
+- **THEN** Today first has no Done today group, then ends with "Done today · 1", folded
 
 ### Requirement: Log a win
 The user SHALL be able to add a task that is already done: from the "Log a win" button on the Done today heading, from the command palette ("Log a win"), and from quick add with its "Log as done" switch on. The task SHALL be created in one batch of operations with its completion time set to now and completed by the user, through the same path as every write, offline included, and SHALL then be listed in Done today and Completed and counted in statistics and Close the day like any completion. The quick-add grammar SHALL apply, except that recurrence and reminder phrases SHALL be refused with a chip saying a win does not repeat or remind; the default project SHALL be the Inbox or the current project, and projects the user can only view SHALL not be offered. Automation rules and webhooks SHALL see an ordinary creation and completion. On an encrypted account the title SHALL be encrypted like any title.
@@ -109,7 +109,7 @@ Settings → General → Start view and briefing SHALL offer a Today limit card 
 
 #### Scenario: Simple lists see nothing new
 - **WHEN** a user in "Simple lists" opens Today's overflow menu
-- **THEN** it has no Today limit item, and Today looks as before
+- **THEN** it has no Today limit item, and Today differs from before only by the folded Done today group once a task is completed
 
 #### Scenario: Custom limit
 - **WHEN** the user picks Custom and types 12 in Settings → General → Start view and briefing → Today limit

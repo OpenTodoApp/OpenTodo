@@ -157,7 +157,7 @@ The API SHALL expose list, add, change-role, remove and transfer routes under `/
 - **THEN** the editor gets 403 `forbidden`, the admin gets 403 `forbidden`, and no grant exists
 
 ### Requirement: Sharing in the client
-The client SHALL mark shared projects in the sidebar, show the member list and roles from the project header, offer a share dialog to the owner and admins, and render the project read-only for viewers, all from the locally cached membership so it behaves the same offline. The share dialog SHALL list open invitations under "Waiting for an answer" with Cancel, and SHALL say after an add that became an invitation that the person gets an invitation to accept if they have an account. An invitation SHALL show in the notification list with Accept and Decline while it is unread, and in Settings → Account → Invitations while it is open. Every sharing action SHALL be reachable with the keyboard.
+The client SHALL mark shared projects in the sidebar, show the member list and roles from the project header, offer a share dialog to the owner and admins, and render the project read-only for viewers, all from the locally cached membership so it behaves the same offline. The share dialog SHALL list open invitations under "Waiting for an answer" with Cancel, and SHALL say after an add that became an invitation that the person gets an invitation to accept if they have an account. An invitation SHALL show in the notification list with Accept and Decline while it is unread, and in Settings → Account → Invitations while it is open. Every sharing action SHALL be reachable with the keyboard. After the user moves a project under a shared project, by a drag in the sidebar or with Move to, the move's toast SHALL offer "Share with them" when the parent has people the moved project lacks and the user may share the moved project: it SHALL add each of them with their role on the parent (the parent's owner as an admin), limited to the roles the user may grant, through the member route, so it needs a connection and converges like any membership change; nothing SHALL be shared without that choice (GitHub issue #3433).
 
 #### Scenario: Viewer opens a shared project offline
 - **WHEN** a viewer opens the app without a network and navigates to the shared project
@@ -174,6 +174,10 @@ The client SHALL mark shared projects in the sidebar, show the member list and r
 #### Scenario: Accept from the notifications
 - **WHEN** the invitee opens the notification list and chooses Accept on the invitation
 - **THEN** the project appears in their sidebar after the sync that follows, and the notification is read without Accept and Decline
+
+#### Scenario: Moved into a shared project
+- **WHEN** the owner of "Garden" drags it into "Family", which is shared with Ana as an editor, and chooses Share with them in the toast
+- **THEN** "Garden" is shared with Ana as an editor, and without the choice it stays private
 
 ### Requirement: Project invite link creation
 The project's owner or an admin SHALL create a single-use link through `POST /api/v1/projects/{id}/invites` with role `viewer` or `editor` (`admin` only for the owner), an optional email and an expiry of 1–720 hours (default 168). The secret SHALL be returned once and stored only as a hash. With `"send": true`, an email and outgoing email configured, the server SHALL also mail the link to that address. Links are server-side data, never ops: they never sync and need a connection.

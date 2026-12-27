@@ -137,6 +137,27 @@ describe('Fields group', () => {
     await r.unmount()
   })
 
+  it('a multiple choice toggles options in a list that stays open, written in the options\' order (multiple-choice-fields)', async () => {
+    const pid = await createProject({ name: 'Team' })
+    const who = await createField(pid, { name: 'For', type: 'choices', options: 'Anna\nLuca\nSara' })
+    const id = await createTask({ title: 'Report', project_id: pid })
+    const r = await open(id)
+    await waitFor(() => !!group(r.container))
+    const picker = fieldRow(r.container, who).querySelector('button[aria-haspopup]') as HTMLButtonElement
+    picker.focus()
+    await key(picker, 'ArrowDown', { altKey: true })
+    await waitFor(() => picker.getAttribute('aria-expanded') === 'true', 'the picker open')
+    const pick = async (name: string) => click([...document.querySelectorAll('[role="option"]')].find((o) => o.textContent?.includes(name))!)
+    await pick('Luca')
+    await pick('Anna')
+    await waitFor(async () => (await db.tasks.get(id))!.fields?.[who] === 'Anna\nLuca', 'both written')
+    expect(picker.getAttribute('aria-expanded')).toBe('true')
+    await pick('Luca')
+    await waitFor(async () => (await db.tasks.get(id))!.fields?.[who] === 'Anna', 'one toggled off')
+    await waitFor(() => picker.textContent?.includes('Anna') === true, 'the value shown')
+    await r.unmount()
+  })
+
   it('a value that no longer matches its type shows as text with a note; the next edit replaces it', async () => {
     const { id, cost } = await kitchen()
     // A string arrives for a number field (another device, an older client).

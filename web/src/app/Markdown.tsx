@@ -47,4 +47,10 @@ export function EmbeddedImage({ id, alt, taskId, altEditor, onTranscribe, onTidy
   return <><ImagePlaceholder text={text} alt={alt} state={s.kind} locked={s.kind === 'locked'} />{altEditor}</>
 }
 
-const EMBEDS: MarkdownEmbeds = { Image: EmbeddedImage, RefLink }
+// Another note shown in place (note-embeds): a chunk of its own; the label shows until then.
+const NoteEmbedLazy = lazy(() => import('./NoteEmbed'))
+function NoteEmbed(props: { id: string; label: string }) {
+  return <Suspense fallback={<p className="note-embed" data-note-embed={props.id}>{props.label}</p>}><NoteEmbedLazy {...props} /></Suspense>
+}
+
+const EMBEDS: MarkdownEmbeds = { Image: EmbeddedImage, RefLink, Note: NoteEmbed }

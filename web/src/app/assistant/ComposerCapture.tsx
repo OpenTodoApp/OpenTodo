@@ -16,7 +16,7 @@ export interface CaptureProps {
   onDraft: (s: string) => void
   /** Offer the microphone (the assistant is available here). */
   voice?: boolean
-  /** Start listening once the engine is ready (the palette's "Ramble into tasks"); a new value starts again. */
+  /** Start listening once the engine is ready (the palette's "Talk it into tasks"); a new value starts again. */
   listenRequest?: number
   photos?: PreparedPhoto[]
   onPhotos?: (p: PreparedPhoto[]) => void

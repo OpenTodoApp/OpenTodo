@@ -244,15 +244,19 @@ A project's, a section's, a label's and a view's menu SHALL offer "Appearance…
 - **THEN** its first item is Rename, with no row of colours above it
 
 ### Requirement: A task's right-click menu in the calendar
-A right-click on a task in the Day, Week, Month and Plan views of the calendar (a block on the grid, a row of a day's unscheduled lane, a span bar, a Month or Plan row, a task inside a slot) SHALL open that task's actions menu, the same menu a task row in a list opens with the same items, pickers and Undo, positioned at the pointer, and SHALL suppress the browser's own menu over the task. A done or skipped occurrence shown in the calendar SHALL get the same menu, whose first action reopens it. A projected occurrence SHALL keep its own occurrence menu, an empty place SHALL keep the calendar's add menu, and an event of a connected calendar SHALL keep the browser's menu. A `contextmenu` raised by touch over a task SHALL be suppressed but SHALL NOT open the menu, because the long press drags the task; while a drag is lifted, a right-click SHALL do nothing. The menu SHALL load on first use, outside the first load.
+A right-click on a task in the Day, Week, Month and Plan views of the calendar (a block on the grid, a row of a day's unscheduled lane, a span bar, a Month or Plan row, a task inside a slot) SHALL open that task's actions menu, the same menu a task row in a list opens with the same items, pickers and Undo, positioned at the pointer, and SHALL suppress the browser's own menu over the task. A done occurrence shown in the calendar SHALL get the same menu, whose first action reopens it. A skipped occurrence SHALL be drawn only while completed tasks are shown, marked Skipped and not struck through, and its menu's first action SHALL reopen it as an open occurrence on its date, no longer skipped, so a skip made by mistake can be taken back; Move to Trash on open occurrences, which skips them, SHALL say in its toast that they were skipped, with Undo, and SHALL NOT offer Show Trash. A projected occurrence SHALL keep its own occurrence menu, an empty place SHALL keep the calendar's add menu, and an event of a connected calendar SHALL keep the browser's menu. A `contextmenu` raised by touch over a task SHALL be suppressed but SHALL NOT open the menu, because the long press drags the task; while a drag is lifted, a right-click SHALL do nothing. The menu SHALL load on first use, outside the first load.
 
 #### Scenario: Complete from the calendar
 - **WHEN** the user right-clicks a date-only task in Wednesday's lane in Week and chooses Complete
 - **THEN** the task is completed, with Undo, without opening it
 
 #### Scenario: A skipped occurrence
-- **WHEN** completed tasks are shown and the user right-clicks a skipped occurrence of a repeating task
-- **THEN** its menu opens and offers Reopen
+- **WHEN** completed tasks are shown and an occurrence of a repeating task was skipped
+- **THEN** the calendar draws it marked Skipped, not struck through, and its menu offers Reopen, which brings it back as an open task on that date
+
+#### Scenario: Trash a moved occurrence
+- **WHEN** completed tasks are shown and the user right-clicks the 9:00 block of a daily task's occurrence moved to that time, and chooses Move to Trash
+- **THEN** the occurrence is skipped and drawn as Skipped, not struck through like a done task, and the toast says "1 occurrence skipped" with Undo
 
 #### Scenario: A projection keeps its menu
 - **WHEN** the user right-clicks a projected future occurrence
@@ -272,3 +276,25 @@ When a section heading is focused by someone who may edit the section, pressing 
 #### Scenario: A viewer
 - **WHEN** a viewer of a shared project presses Delete on a section heading
 - **THEN** nothing happens
+
+### Requirement: Task menus offer only what applies
+A task's row menu and its "…" menu on the panel and the page SHALL NOT offer an item of a feature that is switched off for the task's workspace: Start tracking, Stop tracking and Time entries without Time tracking, and Focus on this task without Focus. Assign SHALL NOT be offered in the row menu when none of the tasks is in a shared project; when some are and they are not all in one shared project, it SHALL stay disabled with its reason. For one parked task the person may edit, the row menu SHALL offer **Bring back from Someday**, with the `N` shortcut shown, which clears the start in one step with Undo. In the When editor's Start choices, picking Someday while the task is parked SHALL bring it back the same way. `N` and the command palette's "Bring back … from Someday" SHALL write the same step with Undo. These are local writes, applied at once and offline, that sync and converge per field like any edit of the start.
+
+#### Scenario: Time tracking off
+- **WHEN** Time tracking is off and the person opens a task's "…" menu
+- **THEN** neither Start tracking nor Time entries is in it
+
+#### Scenario: Nothing shared
+- **WHEN** a person with no shared project right-clicks a task
+- **THEN** the menu has no Assign item
+
+#### Scenario: One click back from Someday
+- **WHEN** the person opens the row menu of a parked task and chooses Bring back from Someday
+- **THEN** the task leaves Someday, and the toast offers Undo, which parks it again
+
+### Requirement: Copy tasks as text
+A task's row menu, for one task or a selection, SHALL offer **Copy as text**, which puts the tasks on the clipboard as plain text: one line per task, `- ` before its title, in the order of the selection, each task's open subtasks under it indented by two spaces per level, a ticked subtask whose ancestor is also ticked listed once under it, and "Untitled" for an empty title. A toast SHALL say that the task, or how many tasks, were copied. It SHALL read the tasks on the device, so it works offline, and SHALL write nothing, so there is nothing to sync or converge. Where the browser offers no Clipboard API (plain http), the older copy command SHALL be used, as other Copy buttons do.
+
+#### Scenario: Copy a task with its subtasks
+- **WHEN** the user right-clicks "Prepare the presentation", which has the open subtasks "Collect the figures" and "Write the summary", and chooses Copy as text
+- **THEN** the clipboard holds three lines, the subtasks indented under it, and the toast says "Copied"

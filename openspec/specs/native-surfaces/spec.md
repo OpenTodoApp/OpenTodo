@@ -28,7 +28,7 @@ A native surface SHALL draw with the colour roles of the account's current theme
 - **THEN** the first native frame is drawn in Gruvbox Dark, not in the default theme
 
 ### Requirement: The native frame on Android phones
-With Native screens on, the Android app SHALL draw the phone's tab bar, its add button and the navigation between screens natively, around the web pages, below 600 dp of window width. The tab bar SHALL behave as `app-shell` "Phone navigation" specifies: the destinations in the person's order, then Projects, as icons with the current one in the accent on a raised pill, the counts on Inbox and Today, the holds, and the bar and the add button staying in place while the page scrolls. Search is in the page's own header. A web app that does not say its bar ends with Projects SHALL get Search in that place, as it has no Search of its own; the frame SHALL send the Projects tab only to a web app that said so. Opening a deeper page SHALL push a screen with the platform's transition, and the system back gesture, the predictive back preview and the left-edge swipe on a pushed page SHALL return to the previous screen. At a tab's root the left-edge swipe SHALL open the menu drawer. Every web page SHALL keep its content, its header, its sheets and its dialogs. The frame writes no data. Offline the frame works fully, because it shows the web app's pages and the counts computed from local data.
+With Native screens on, the Android app SHALL draw the phone's tab bar, its add button and the navigation between screens natively, around the web pages, below 600 dp of window width. The tab bar SHALL behave as `app-shell` "Phone navigation" specifies: the four places of the bar, as icons with the current one in the accent on a raised pill, the counts on Inbox and Today, the holds, and the bar and the add button staying in place while the page scrolls. Search is in the page's own header. A web app that does not say its bar ends with Projects SHALL get Search in that place, as it has no Search of its own; the frame SHALL send the Projects tab only to a web app that said so. Opening a deeper page SHALL push a screen with the platform's transition, and the system back gesture, the predictive back preview and the left-edge swipe on a pushed page SHALL return to the previous screen. At a tab's root the left-edge swipe SHALL open the menu drawer. Every web page SHALL keep its content, its header, its sheets and its dialogs. The frame writes no data. Offline the frame works fully, because it shows the web app's pages and the counts computed from local data.
 
 #### Scenario: Projects in the bar
 - **WHEN** Native screens is on and the person taps Projects in the tab bar
@@ -57,6 +57,10 @@ With Native screens on, the Android app SHALL draw the phone's tab bar, its add 
 #### Scenario: A tablet window
 - **WHEN** the app's window is 700 dp wide with Native screens on
 - **THEN** the app shows the tablet layout of "Native screens on Android tablets"
+
+#### Scenario: The person's places
+- **WHEN** Native screens is on and the person chose Inbox, Today, Calendar and a saved view as the bar's places
+- **THEN** the native bar shows those four icons, the saved view's tab opens the view, and it is marked current while the view is open
 
 ### Requirement: The Native screens setting
 The Android app, and the iOS app once it has the frame, SHALL offer **Native screens** in Settings → Appearance when the app and the web app both support the native frame. It SHALL be on unless the person turned it off, on a new install and on an update alike, and SHALL never change a value the person set. It SHALL apply at once without a reload of the data, keeping the current route. It SHALL be stored on the device only and never synced. With it off, the app SHALL behave exactly as before this capability.
@@ -248,11 +252,20 @@ With Native screens on, the Android app SHALL draw the native set of the phone (
 - **THEN** the drawer lists the same entries, in the same order, with the same counts and folded groups
 
 ### Requirement: The watch complication as a dial
-The Apple Watch complication SHALL draw today as the iPhone's Lock Screen dial does: circular (the 12-hour face with the tasks with a time as dots and the hands), rectangular (the minutes to the next task, its title and the line of the day), inline (the minutes and the title) and corner (the minutes). The times SHALL come from the phone with the rows the watch already receives; a phone that sends no times SHALL leave the dial with the hands only. The complication SHALL never sync or call the server, and while the phone's account is locked SHALL show today's count without any title.
+The Apple Watch SHALL offer two complications. **Today**: in a round slot one number in a ring, the minutes to the next task with a time while it is less than an hour away (the ring closing as it nears), otherwise the number of tasks left today with the ring at the share done, and a tick once nothing is left; no hands and no words in that slot. Rectangular (the minutes to the next task, its title and the line of the day), inline (the minutes and the title) and corner (the minutes) stay as before. The times SHALL come from the phone with the rows the watch already receives. **Add task** (round and corner): a + that opens the watch app on a new task, taken by dictation, scribble or keyboard and sent to the phone as the watch's own + sends it. The complications SHALL never sync or call the server, and while the phone's account is locked Today SHALL show today's count without any title.
 
 #### Scenario: The next task on the wrist
 - **WHEN** the next task "Send the invoice" is at 11:00 and it is 10:41
 - **THEN** the rectangular complication shows "in 19 min", "Send the invoice" and the line of the day with the 11:00 dot filled
+- **AND** the round complication shows `19′` with its ring about two thirds closed
+
+#### Scenario: No task within the hour
+- **WHEN** three tasks are left today and none has a time in the next hour
+- **THEN** the round complication shows `3` in the day's ring
+
+#### Scenario: Add by voice
+- **WHEN** the person taps the Add task complication, then the button, and says "Call Marco tomorrow at 9"
+- **THEN** the phone adds the task as quick add reads it, due tomorrow at 09:00, also when the watch was not reachable at that moment (the request waits and is applied once)
 
 #### Scenario: Locked
 - **WHEN** the phone's encrypted account is locked

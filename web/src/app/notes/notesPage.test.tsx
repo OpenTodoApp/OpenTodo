@@ -24,7 +24,7 @@ import { panelOccupant, resetPanel } from '../panel'
 import { navigate, NOTES_VIEW_KEY } from '../router'
 import { ProjectNote } from '../ProjectNote'
 import { NOTE_FILTERS_KEY, NOTE_TOKENS_KEY, NotesPage } from './NotesPage'
-import { NotePanel } from './NoteEditor'
+import { NotePage } from './NoteEditor'
 
 const ME = 'u-me'
 const original = window.matchMedia
@@ -53,6 +53,9 @@ afterEach(() => {
 const titles = (root: ParentNode) => [...root.querySelectorAll('[data-note-title]')].map((e) => e.textContent)
 const rows = (root: ParentNode) => root.querySelectorAll('[data-note-key]')
 const para = (text: string): RNode => ({ type: 'paragraph', attrs: {}, runs: [{ text, marks: {} }] })
+
+/** The pinned cards of the notes home (notes-atlas D2), by note key. */
+const cards = (c: ParentNode) => [...c.querySelectorAll<HTMLElement>('[data-note-card]')].map((e) => e.dataset.noteCard)
 
 async function page(id?: string) {
   const r = await render(<NotesPage id={id} />)
@@ -296,12 +299,12 @@ describe('keyboard', () => {
 })
 
 describe('opening notes', () => {
-  it('A standalone note opens docked in the panel on a computer', async () => {
+  it('A standalone note is a page on a computer too, beside its margin (notes-atlas D1)', async () => {
     const id = await createNote({ title: 'Wi-Fi' })
     const { container } = await page(id)
-    await waitFor(() => panelOccupant()?.kind === 'custom', 'the panel')
-    expect((panelOccupant() as { key: string }).key).toBe(`note:${id}`)
-    expect(container.querySelector('[aria-current="true"]')).toBeTruthy()
+    await waitFor(() => !!container.querySelector(`[data-note-page="${id}"]`), 'the note page')
+    await waitFor(() => !!container.querySelector('[data-details-place="margin"]'), 'the margin')
+    expect(panelOccupant()).toBeNull()
   })
 
   it('A note just created opens its editor in the panel and stays open', async () => {
@@ -311,7 +314,7 @@ describe('opening notes', () => {
     // The list's snapshot is loaded and reads the table again only after the write.
     const id = await createNote()
     navigate({ view: 'notes', id })
-    const panel = await render(<NotePanel id={id} />)
+    const panel = await render(<NotePage id={id} />)
     await waitFor(() => !!panel.container.querySelector('[data-note-title-field]'), 'the editor')
     await flush()
     expect(location.pathname).toBe(`/notes/${id}`)
@@ -320,9 +323,9 @@ describe('opening notes', () => {
   it('A space typed before a pause in the title stays (#2429)', async () => {
     const id = await createNote()
     navigate({ view: 'notes', id })
-    const panel = await render(<NotePanel id={id} />)
+    const panel = await render(<NotePage id={id} />)
     await waitFor(() => !!panel.container.querySelector('[data-note-title-field]'), 'the editor')
-    const field = panel.container.querySelector<HTMLInputElement>('[data-note-title-field]')!
+    const field = panel.container.querySelector<HTMLTextAreaElement>('[data-note-title-field]')!
     await act(async () => field.focus())
     await type(field, 'Shopping ')
     // The timed save writes the trimmed title, which comes back to the field.
@@ -335,18 +338,13 @@ describe('opening notes', () => {
     await panel.unmount()
   })
 
-  it('A note that does not exist, or is deleted, goes back to the list', async () => {
-    await createNote({ title: 'Existing' })
-    const { container } = await page()
-    await waitFor(() => rows(container).length === 1, 'one row')
-    navigate({ view: 'notes', id: 'no-such-note' })
-    await render(<NotePanel id="no-such-note" />)
-    await waitFor(() => location.pathname === '/notes', 'back to the list')
+  it('A note that does not exist, or is deleted, says so with Back to Notes', async () => {
+    const gone = await render(<NotePage id="no-such-note" />)
+    await waitFor(() => gone.container.textContent!.includes('This note no longer exists.'), 'the missing note')
     const id = await createNote({ title: 'Gone' })
     await trashNote(id)
-    navigate({ view: 'notes', id })
-    await render(<NotePanel id={id} />)
-    await waitFor(() => location.pathname === '/notes', 'back to the list')
+    const trashed = await render(<NotePage id={id} />)
+    await waitFor(() => trashed.container.textContent!.includes('This note no longer exists.'), 'the trashed note')
   })
 
   it('A standalone note is a page on a phone, with its title field', async () => {
@@ -354,7 +352,7 @@ describe('opening notes', () => {
     const id = await createNote({ title: 'Wi-Fi' })
     const { container } = await page(id)
     await waitFor(() => !!container.querySelector(`[data-note-page="${id}"]`), 'the note page')
-    expect(container.querySelector<HTMLInputElement>('[data-note-title-field]')!.value).toBe('Wi-Fi')
+    expect(container.querySelector<HTMLTextAreaElement>('[data-note-title-field]')!.value).toBe('Wi-Fi')
     expect(panelOccupant()).toBeNull()
   })
 
@@ -495,7 +493,7 @@ describe('writing from the search field', () => {
     await unmount()
     const shown = await page(created.id)
     await waitFor(() => !!document.activeElement?.closest(`[data-note-page="${created.id}"] .notes-editor`), 'the caret in the body', 10_000)
-    expect(shown.container.querySelector<HTMLInputElement>('[data-note-title-field]')!.value).toBe('Shopping')
+    expect(shown.container.querySelector<HTMLTextAreaElement>('[data-note-title-field]')!.value).toBe('Shopping')
   })
 
   it('Enter twice while the note is being created makes one note', async () => {
@@ -563,28 +561,28 @@ describe('writing from the search field', () => {
 })
 
 describe('pinned notes', () => {
-  it('Pin from the row menu: Pinned first, then Recent; a search shows one list; `p` on the row unpins', async () => {
+  it('Pin from the row menu: a card under Pinned on the home, the row stays under All notes; `p` on the row unpins', async () => {
     const wifi = await createNote({ title: 'Wi-Fi', description: 'home-5G' })
     await createNote({ title: 'Trip', description: 'ferry' })
     const { container } = await page()
     await waitFor(() => rows(container).length === 2, 'two rows')
-    expect(groupTitles(container)).toEqual([])
-    expect(titles(container)).toEqual(['Trip', 'Wi-Fi'])
+    expect(groupTitles(container)).toEqual(['All notes'])
+    expect(cards(container)).toEqual([])
     await click(container.querySelector(`[data-note-key="note:${wifi}"] [data-note-menu]`)!)
     await waitFor(() => !!menuItem('Pin'), 'the menu')
     await click(menuItem('Pin')!)
-    await waitFor(() => groupTitles(container).length === 2, 'the groups')
-    expect(groupTitles(container)).toEqual(['Pinned', 'Recent'])
-    expect(titles(container)).toEqual(['Wi-Fi', 'Trip'])
+    await waitFor(() => cards(container).length === 1, 'the card')
+    expect(cards(container)).toEqual([`note:${wifi}`])
+    expect(titles(container)).toEqual(['Trip', 'Wi-Fi'])
     expect(isFavourite(await prefs(), 'note', wifi)).toBe(true)
     await type(search(container), 'ferry')
-    await waitFor(() => groupTitles(container).length === 0, 'one list while searching')
+    await waitFor(() => cards(container).length === 0 && groupTitles(container).length === 0, 'no home while searching')
     await type(search(container), '')
-    await waitFor(() => groupTitles(container).length === 2, 'the groups again')
+    await waitFor(() => cards(container).length === 1, 'the card again')
     const button = container.querySelector<HTMLElement>(`[data-note-key="note:${wifi}"] [data-note-open]`)!
     button.focus()
     await key(button, 'p')
-    await waitFor(() => groupTitles(container).length === 0, 'unpinned')
+    await waitFor(() => cards(container).length === 0, 'unpinned')
     expect(isFavourite(await prefs(), 'note', wifi)).toBe(false)
   })
 
@@ -593,12 +591,11 @@ describe('pinned notes', () => {
     await createNote({ title: 'Other' })
     await pin('note', wifi)
     const { container } = await page()
-    await waitFor(() => groupTitles(container).length === 2, 'the groups')
+    await waitFor(() => cards(container).length === 1, 'the card')
     const trashed = await trashNote(wifi)
-    await waitFor(() => groupTitles(container).length === 0, 'no groups while in the Trash')
+    await waitFor(() => cards(container).length === 0, 'no card while in the Trash')
     await undoBatch(trashed.entry!.id)
-    await waitFor(() => groupTitles(container).length === 2, 'pinned again')
-    expect(titles(container)[0]).toBe('Wi-Fi')
+    await waitFor(() => cards(container).length === 1, 'pinned again')
   })
 
   it('task notes are not pinnable: their rows have no menu', async () => {
@@ -615,7 +612,7 @@ describe('pinned notes', () => {
       steps: [{ id: 'a', kind: 'note_text', in: { of: { ref: 'trigger' } } }], position: 1, created_at: 1, deleted_at: null })
     await mutate('rule', 'r2', { name: 'On a task', enabled: false, trigger: { kind: 'manual' }, condition: null, actions: null,
       steps: [{ id: 'a', kind: 'notify', in: { text: { literal: 'x' } } }], position: 2, created_at: 1, deleted_at: null })
-    const { container } = await render(<NotePanel id={id} />)
+    const { container } = await render(<NotePage id={id} />)
     await waitFor(() => !!container.querySelector('[data-note-menu]'), 'the note menu')
     await click(container.querySelector('[data-note-menu]')!)
     await waitFor(() => !!document.querySelector('[data-note-run-routine]'), 'the routines')
@@ -624,7 +621,7 @@ describe('pinned notes', () => {
 
   it("the open note's own menu pins it", async () => {
     const id = await createNote({ title: 'Wi-Fi' })
-    const { container } = await render(<NotePanel id={id} />)
+    const { container } = await render(<NotePage id={id} />)
     await waitFor(() => !!container.querySelector('[data-note-menu]'), 'the note menu')
     await click(container.querySelector('[data-note-menu]')!)
     await waitFor(() => !!menuItem('Pin'), 'the menu')
@@ -662,8 +659,8 @@ describe('Unlinked', () => {
   })
 })
 
-describe('the row (notes-space D5)', () => {
-  it('is one line: kind, title, where it lives, labels, time', async () => {
+describe('the row (notes-foglio D1)', () => {
+  it('shows kind, title, time, two lines of text, where it lives and labels (notes-foglio D1)', async () => {
     await db.labels.put({ id: 'l-err', name: 'errand', color: '#0aa', position: 0, created_at: 0, deleted_at: null, _clock: {} })
     const p = await createProject({ name: 'Home' })
     await createTask({ title: 'Call the plumber', project_id: p, labels: ['l-err'], description: 'ask about the boiler' })
@@ -676,7 +673,7 @@ describe('the row (notes-space D5)', () => {
     expect(plumber.querySelector('[data-note-place]')!.textContent).toBe('Home')
     expect(plumber.querySelector('[data-note-labels]')!.textContent).toContain('errand')
     expect(plumber.querySelector('time')).not.toBeNull()
-    expect(plumber.textContent).not.toContain('boiler')
+    expect(plumber.querySelector('[data-note-preview]')!.textContent).toBe('ask about the boiler')
     expect(row.className).toContain('@container/note')
     const loose = [...rows(container)].find((r) => r.textContent?.includes('Loose'))!
     expect(loose.querySelector('[data-note-place]')!.textContent).toBe('Inbox')
@@ -710,7 +707,7 @@ describe('sorting the list', () => {
     for (const title of ['Week 10', 'Wi-Fi', 'Week 2', '']) await writeOne(title)
     const { container, unmount } = await page()
     await waitFor(() => rows(container).length === 4, 'four rows')
-    expect(groupTitles(container)).toEqual([])
+    expect(groupTitles(container)).toEqual(['All notes'])
     await click(moreActions())
     await waitFor(() => !!sortItem('title'), 'the menu')
     expect(sortItem('changed')!.getAttribute('role')).toBe('menuitemradio')
@@ -733,7 +730,7 @@ describe('sorting the list', () => {
     await waitFor(() => groupTitles(again.container)[0] === 'Z–A', 'remembered')
   })
 
-  it('Pinned keeps its order and the rest follow under A–Z', async () => {
+  it('Pinned cards keep their order and every note follows under A–Z', async () => {
     const wifi = await createNote({ title: 'Wi-Fi' })
     const packing = await createNote({ title: 'Packing list' })
     await createNote({ title: 'Zebra' })
@@ -741,11 +738,11 @@ describe('sorting the list', () => {
     await pin('note', wifi)
     await pin('note', packing)
     const { container } = await page()
-    await waitFor(() => groupTitles(container).length === 2, 'the groups')
+    await waitFor(() => cards(container).length === 2, 'the cards')
     await pick('title')
-    await waitFor(() => groupTitles(container)[1] === 'A–Z', 'A–Z')
-    expect(groupTitles(container)).toEqual(['Pinned', 'A–Z'])
-    expect(titles(container)).toEqual(['Wi-Fi', 'Packing list', 'Apples', 'Zebra'])
+    await waitFor(() => groupTitles(container)[0] === 'A–Z', 'A–Z')
+    expect(cards(container)).toEqual([`note:${wifi}`, `note:${packing}`])
+    expect(titles(container)).toEqual(['Apples', 'Packing list', 'Wi-Fi', 'Zebra'])
   })
 
   it('Search ranks: words keep the search ranking, clearing them lists A to Z again', async () => {
@@ -845,7 +842,7 @@ describe('templates (note-templates)', () => {
   it('"Use from the open template": a new note opens and the template stays', async () => {
     const id = await createNote({ title: '1:1', description: '## How are things' })
     await mutate('note', id, { template: true })
-    const { container } = await render(<NotePanel id={id} />)
+    const { container } = await render(<NotePage id={id} />)
     await waitFor(() => !!container.querySelector('[data-note-use-template]'), 'Use template')
     await click(container.querySelector('[data-note-use-template]')!)
     await waitFor(async () => (await db.notes.toArray()).filter((n) => !n.deleted_at).length === 2, 'the copy')

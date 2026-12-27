@@ -53,9 +53,11 @@ final class FrameHostView: UIView {
     var tablet: (rail: CGFloat, panel: CGFloat?)? {
         didSet { setNeedsLayout() }
     }
-    /// The sidebar is open as a drawer over the page.
+    /// The sidebar is open as a drawer over the page. Only a change lays out again: `layoutSubviews`
+    /// asks the frame to update, and an update that sets the same value must not ask for another
+    /// layout (a layout loop froze the iPad while it waited for the sidebar's view).
     var drawerOpen = false {
-        didSet { setNeedsLayout() }
+        didSet { if drawerOpen != oldValue { setNeedsLayout() } }
     }
     /// A tap outside the drawer or the panel; it dims nothing, as on the web.
     let scrim = UIControl()
@@ -100,18 +102,59 @@ final class FrameHostView: UIView {
     /// The room the tab bar keeps at the bottom: the bar and the home indicator's area.
     var room: CGFloat { FrameBar.room + (window?.safeAreaInsets.bottom ?? safeAreaInsets.bottom) }
 
+    /// Where the bar or the rail is drawn now (duo-side-bar), worked out at each layout.
+    private(set) var side: FrameSide = .bottom
+    /// The room the rail or a side bar keeps over the native list: the list is drawn under them,
+    /// edge to edge, so its glow reaches the window's edge, and its rows keep clear of them.
+    private(set) var listInsets = UIEdgeInsets.zero
+    /// The room the tablet's rail keeps over a web page drawn under it, edge to edge as the list
+    /// (left and right; the `frame` event tells the page, which lays out beside it).
+    private(set) var pageInsets = UIEdgeInsets.zero
+
+    /// The edge the system keeps for bars, from iOS 27.1 (an iPhone Duo); none before.
+    var systemEdge: FrameSystemEdge {
+        if #available(iOS 27.1, *) {
+            switch traitCollection.verticalBarEdge {
+            case .leading: return .leading
+            case .trailing: return .trailing
+            default: return .none
+            }
+        }
+        return .none
+    }
+
+    override func traitCollectionDidChange(_ previous: UITraitCollection?) {
+        super.traitCollectionDidChange(previous)
+        setNeedsLayout()
+    }
+
     override func layoutSubviews() {
         super.layoutSubviews()
+        side = FrameSide.of(edge: systemEdge, rtl: effectiveUserInterfaceLayoutDirection == .rightToLeft, tablet: tablet != nil,
+                            phone: traitCollection.userInterfaceIdiom == .phone, portrait: bounds.height > bounds.width)
         // Bounds and centre, not frames: the layers move by their transforms.
-        let side = tablet?.rail ?? 0
-        let content = CGRect(x: side, y: 0, width: max(bounds.width - side, 0), height: bounds.height)
-        // A task shows in a panel that floats 12 pt in from the trailing side, the top and the bottom.
+        let railRoom = tablet?.rail ?? 0
+        // The phone's bar on the side takes a strip of its own there (duo-side-bar).
+        let strip = tablet == nil && side.vertical ? FrameBar.strip + (side == .left ? safeAreaInsets.left : safeAreaInsets.right) : 0
+        // The tablet's rail along the bottom keeps a band as tall as the left rail is wide.
+        let band = tablet != nil && side == .bottom ? FrameRail.width + 12 + max(12, safeAreaInsets.bottom) : 0
+        let lead = side == .left ? railRoom + strip : 0
+        let trail = side == .right ? railRoom + strip : 0
+        let content = CGRect(x: lead, y: 0, width: max(bounds.width - lead - trail, 0), height: max(bounds.height - band, 0))
+        // On a tablet a page is drawn under the rail too, to the window's edge, and keeps clear of it
+        // itself, as the web app does beside its own rail (#3622).
+        let underRail = tablet != nil && railRoom > 0 && side.vertical
+        let pageContent = underRail ? CGRect(x: 0, y: 0, width: bounds.width, height: content.height) : content
+        // A task shows in a panel that floats 12 pt in from the trailing side, the top and the bottom,
+        // beside the rail when the rail is on the right.
         let inset = FrameRail.panelInset
         let pageRect = tablet?.panel.map { w in
-            let top = max(inset, safeAreaInsets.top), bottom = max(inset, safeAreaInsets.bottom)
-            return CGRect(x: bounds.width - max(inset, safeAreaInsets.right) - w, y: top, width: w, height: max(bounds.height - top - bottom, 0))
-        } ?? content
+            let top = max(inset, safeAreaInsets.top), bottom = band > 0 ? band : max(inset, safeAreaInsets.bottom)
+            let right = side == .right ? railRoom : max(inset, safeAreaInsets.right)
+            return CGRect(x: bounds.width - right - w, y: top, width: w, height: max(bounds.height - top - bottom, 0))
+        } ?? pageContent
         let panel = tablet?.panel != nil
+        pageInsets = underRail && !panel ? UIEdgeInsets(top: 0, left: lead, bottom: 0, right: trail) : .zero
         func place(_ v: UIView, _ r: CGRect) {
             v.bounds = CGRect(origin: .zero, size: r.size)
             v.center = CGPoint(x: r.midX, y: r.midY)
@@ -122,7 +165,8 @@ final class FrameHostView: UIView {
             v.layer.cornerCurve = .continuous
             v.clipsToBounds = panel
         }
-        if let list { place(list, content) }
+        listInsets = UIEdgeInsets(top: 0, left: lead, bottom: band, right: trail)
+        if let list { place(list, bounds) }
         if let sheet { place(sheet, bounds) }
         scrim.isHidden = tablet == nil || !(drawerOpen || panel)
         place(scrim, bounds)
@@ -130,14 +174,29 @@ final class FrameHostView: UIView {
             sidebar.isHidden = tablet == nil || !drawerOpen
             place(sidebar, CGRect(x: 0, y: 0, width: CGFloat(TabletLayout.sidebar) + safeAreaInsets.left, height: bounds.height))
         }
-        if let rail {
-            rail.isHidden = tablet == nil
-            let size = rail.sizeThatFits(CGSize(width: FrameRail.width, height: bounds.height))
-            place(rail, CGRect(x: max(12, safeAreaInsets.left), y: (bounds.height - size.height) / 2, width: FrameRail.width, height: size.height))
+        if let railView = rail {
+            railView.isHidden = tablet == nil
+            switch side {
+            case .bottom:
+                let size = railView.sizeThatFits(CGSize(width: bounds.width, height: FrameRail.width))
+                place(railView, CGRect(x: (bounds.width - size.width) / 2, y: bounds.height - max(12, safeAreaInsets.bottom) - FrameRail.width,
+                                       width: size.width, height: FrameRail.width))
+            case .left, .right:
+                let size = railView.sizeThatFits(CGSize(width: FrameRail.width, height: bounds.height))
+                let x = side == .left ? max(12, safeAreaInsets.left) : bounds.width - max(12, safeAreaInsets.right) - FrameRail.width
+                place(railView, CGRect(x: x, y: (bounds.height - size.height) / 2, width: FrameRail.width, height: size.height))
+            }
         }
         if let bar {
-            let height = room
-            bar.frame = CGRect(x: 0, y: bounds.height - height, width: bounds.width, height: height)
+            switch side {
+            case .bottom:
+                let height = room
+                bar.frame = CGRect(x: 0, y: bounds.height - height, width: bounds.width, height: height)
+            case .left:
+                bar.frame = CGRect(x: 0, y: 0, width: strip, height: bounds.height)
+            case .right:
+                bar.frame = CGRect(x: bounds.width - strip, y: 0, width: strip, height: bounds.height)
+            }
         }
         // Front to back by the order touches reach them: on a phone the list over the page; on a
         // tablet the panel over the scrim over the list, then the rail, then the drawer (with the
@@ -319,7 +378,8 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         let bar = AnyView(ProvideKit(model: kit) { [ui] in
             FrameTabBar(ui: ui, onTap: { [weak self] in self?.tab($0, hold: false) },
                         onHold: { [weak self] in self?.hold($0) },
-                        onAdd: { [weak self] in self?.add() })
+                        onAdd: { [weak self] in self?.add() },
+                        onItem: { [weak self] in self?.item($0) })
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
                 .ignoresSafeArea(.keyboard)
         })
@@ -354,7 +414,8 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         // A pick in the drawer closes it.
         sidebar.opening = { [weak self] _ in self?.capture(force: true); self?.closeDrawer() }
         let rail = UIHostingController(rootView: AnyView(ProvideKit(model: kit) { [ui] in
-            FrameTabletRail(ui: ui, onMenu: { [weak self] in self?.openDrawer() }, onTap: { [weak self] in self?.tab($0, hold: false) }, onAdd: { [weak self] in self?.add() })
+            FrameTabletRail(ui: ui, onMenu: { [weak self] in self?.openDrawer() }, onTap: { [weak self] in self?.tab($0, hold: false) }, onAdd: { [weak self] in self?.add() },
+                            onItem: { [weak self] in self?.item($0) })
         }))
         rail.view.backgroundColor = .clear
         rail.view.isHidden = true
@@ -529,6 +590,15 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
 
     /// The window's size changed: across 600 or 900 pt the layout changes (D1); else the room may have.
     private func laidOut() {
+        // Only a change: the list's SwiftUI view lays out again, never this host view.
+        let insets = view.listInsets
+        let edges = EdgeInsets(top: 0, leading: insets.left, bottom: insets.bottom, trailing: insets.right)
+        if layer.insets != edges { layer.insets = edges }
+        // The bar or the rail turned (duo-side-bar): lay out again once SwiftUI has drawn it so.
+        if ui.side != view.side {
+            ui.side = view.side
+            view.setNeedsLayout()
+        }
         let width = Double(view.bounds.width)
         let wide = hosted && TabletLayout.tablet(setting: settings.nativeScreens, width: width, onServerPage: onServerPage)
         if wide != tablet || (wide && sidebar.view == nil) || tablet != detail {
@@ -539,9 +609,11 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     }
 
     /// A key a native view left, on a tablet: the web app's shortcuts get it as a browser's keydown,
-    /// so the registry stays the one list of shortcuts (D4).
+    /// so the registry stays the one list of shortcuts (D4). A native field being typed in (the quick-add line, a search) keeps its keys: a press the frame
+    /// took here would never reach the text system, and a hardware keyboard would type nothing.
     private func forward(_ press: UIPress) -> Bool {
-        guard tablet, channel.connected, let key = press.key, let name = Self.keyName(key) else { return false }
+        guard tablet, channel.connected, !quickAdd.shown, !Self.nativeTyping(in: view, page: webView) else { return false }
+        guard let key = press.key, let name = Self.keyName(key) else { return false }
         let m = key.modifierFlags
         let init_: [String: Any] = ["key": name, "bubbles": true, "cancelable": true,
                                     "ctrlKey": m.contains(.control), "metaKey": m.contains(.command),
@@ -549,6 +621,13 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         guard let json = try? JSONSerialization.data(withJSONObject: init_), let arg = String(data: json, encoding: .utf8) else { return false }
         webView.evaluateJavaScript("document.dispatchEvent(new KeyboardEvent('keydown', \(arg)))", completionHandler: nil)
         return true
+    }
+
+    /// Whether the first responder is a native text field in `root` (not the page's own).
+    static func nativeTyping(in root: UIView, page: UIView) -> Bool {
+        if root === page { return false }
+        if root.isFirstResponder { return root is UIKeyInput }
+        return root.subviews.contains { nativeTyping(in: $0, page: page) }
     }
 
     /// The browser's `key` for a hardware key, or nil for one the page has no use for.
@@ -575,14 +654,16 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     private func layoutTablet() {
         guard tablet else {
             detail = false
+            if layer.tablet { layer.tablet = false }
             if view.tablet != nil { view.tablet = nil }
-            view.drawerOpen = false
+            if view.drawerOpen { view.drawerOpen = false }
             sidebarHost?.view.isHidden = true
             railHost?.view.isHidden = true
             return
         }
         detail = true
-        tabletUi.rail = false
+        if !layer.tablet { layer.tablet = true }
+        if tabletUi.rail { tabletUi.rail = false }
         railHost?.view.isHidden = false
     }
 
@@ -611,8 +692,14 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     private func sendFrame(force: Bool) {
         guard channel.connected else { return }
         // On a tablet there is no tab bar: no room at the bottom, and the page leaves out its own sidebar (D3).
-        let frame = ShellFrame(setting: settings.nativeScreens, hosted: hosted, insetBottom: hosted && !tablet ? Int(view.room.rounded(.up)) : 0,
-                               sidebar: tablet ? true : nil)
+        // A bar on the side (duo-side-bar) narrows the page instead.
+        let bottomBar = hosted && !tablet && view.side == .bottom
+        // The rail's room over the page, by the page's own sides (its start is the right in a right-to-left language).
+        let rtl = view.effectiveUserInterfaceLayoutDirection == .rightToLeft
+        let page = view.pageInsets
+        let start = Int((rtl ? page.right : page.left).rounded(.up)), end = Int((rtl ? page.left : page.right).rounded(.up))
+        let frame = ShellFrame(setting: settings.nativeScreens, hosted: hosted, insetBottom: bottomBar ? Int(view.room.rounded(.up)) : 0,
+                               sidebar: tablet ? true : nil, insetStart: start > 0 ? start : nil, insetEnd: end > 0 ? end : nil)
         guard force || frame != lastFrame, let data = try? ContractRaw(encoding: frame) else { return }
         lastFrame = frame
         channel.event("frame", data: data)
@@ -630,6 +717,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
                 self.ui.inbox = c.inbox
                 self.ui.today = c.today
                 self.ui.tabs = c.tabs ?? FrameUi.defaultTabs
+                self.ui.bar = c.bar
             }
         } else if !on, let id = countsSub {
             channel.unsubscribe(id)
@@ -661,6 +749,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
             ui.inbox = last.inbox
             ui.today = last.today
             ui.tabs = last.tabs ?? FrameUi.defaultTabs
+            ui.bar = last.bar
         }
         // The native list itself, from its kept view: it takes touches at once, and its intents
         // wait in the channel for the page (native-today-ios D4); a list's view is kept with its route.
@@ -794,6 +883,13 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         channel.intent("tab", args: args) { _ in }
     }
 
+    /// A tap on a place that is not a built-in tab (tab-bar-places D6): the web app opens it (`item`).
+    func item(_ id: String) {
+        capture(force: true)
+        guard channel.connected, let args = try? ContractRaw(encoding: ShellBarPress(id: id)) else { return }
+        channel.intent("item", args: args) { _ in }
+    }
+
     /// The add button: the native sheet over the screen where it adds a task, else the web app's own (D4).
     func add() {
         guard chrome.addTask == true, channel.connected else { return intent("open-quick-add") }
@@ -826,6 +922,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         coldRoute = nil
         topLaunch = n.launch
         ui.current = FrameUi.tabOf(n.route)
+        ui.barItem = n.barItem
         coldList = nil
         topList = n.list == true
         if depth == 0 { paneList = (topList || FrameUi.tabOf(n.route) == .today) ? n.route : nil }
@@ -1155,6 +1252,10 @@ private final class DisplayFrames: NSObject {
 @MainActor
 final class ListLayer: ObservableObject {
     @Published var current: ListSurface?
+    /// The room the rail keeps over the list (`FrameHostView.listInsets`).
+    @Published var insets = EdgeInsets()
+    /// The tablet layout: the rail has the menu, so the list's header leaves its own out.
+    @Published var tablet = false
 }
 
 /// The layer's content: the current list's screen, keyed by its surface, so each list keeps its own scroll.
@@ -1164,7 +1265,21 @@ struct ListLayerView: View {
 
     var body: some View {
         if let s = layer.current {
-            ListScreen(surface: s, bottom: bottom).id(ObjectIdentifier(s))
+            ListScreen(surface: s, bottom: bottom, drawer: !layer.tablet).id(ObjectIdentifier(s))
+                .modifier(RoomForRail(insets: layer.insets))
+        }
+    }
+}
+
+/// The rail's room as safe area: the rows keep clear of it, the list's background fills it.
+private struct RoomForRail: ViewModifier {
+    let insets: EdgeInsets
+
+    func body(content: Content) -> some View {
+        if #available(iOS 17, *) {
+            content.safeAreaPadding(insets)
+        } else {
+            content.padding(insets)
         }
     }
 }

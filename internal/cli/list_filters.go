@@ -16,8 +16,8 @@ func filterTasks(all []task, projects []project, view string, selected *project,
 		if t.DeletedAt != nil {
 			continue
 		}
-		if view == "project" {
-			if t.ProjectID == nil || *t.ProjectID != selected.ID || t.CompletedAt != nil {
+		if view == "project" || view == "project-all" {
+			if t.ProjectID == nil || *t.ProjectID != selected.ID || (t.CompletedAt != nil && view == "project") {
 				continue
 			}
 			out = append(out, t)
@@ -53,7 +53,7 @@ func filterTasks(all []task, projects []project, view string, selected *project,
 		out = append(out, t)
 	}
 	switch view {
-	case "inbox", "project":
+	case "inbox", "project", "project-all":
 		sort.SliceStable(out, func(i, j int) bool { return byPosition(out[i], out[j]) })
 	case "completed":
 		sort.SliceStable(out, func(i, j int) bool { return *out[i].CompletedAt > *out[j].CompletedAt })

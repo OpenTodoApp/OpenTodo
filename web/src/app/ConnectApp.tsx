@@ -1,5 +1,5 @@
 // "Connect an app" in Settings → Sessions (OpenSpec change companion-setup, design D2): this server's
-// address as text with Copy and as a QR code, for a companion such as OpenTodoFamily started on its
+// address as text with Copy and as a QR code, for a companion such as OpenTodo Family started on its
 // own. Nothing is created or sent: the address is all the app learns, and it signs in as usual.
 import { Suspense, useState } from 'react'
 import { lazy } from '../lib/lazy'

@@ -20,7 +20,8 @@ export type Rule =
   | Ends & { kind: 'weekdays'; days: number; interval: number; afterCompletion: false }
   /** `every 15th`; `every 1st, 15th` (month-days-list): the days, 1–31, ascending and distinct. */
   | Ends & { kind: 'monthDay'; monthDays: number[]; afterCompletion: false }
-  | Ends & { kind: 'lastDay'; afterCompletion: false }
+  /** With `interval` > 1 every that many months, `every 6 months on the last day` (GitHub issue #3219). */
+  | Ends & { kind: 'lastDay'; interval?: number; afterCompletion: false }
   /**
    * The ordinal-th Monday-to-Friday day of the month (1–4, or -1 for the last);
    * with `interval` > 1 every that many months, `every 6 months on the last weekday` (month-interval-weekdays).
@@ -120,6 +121,8 @@ function parseOrThrow(input: string): Rule {
     const interval = n > 1 ? { interval: n } : {}
     let r: Rule
     if (what === 'weekday') r = { kind: 'workday', ordinal: ord, ...interval, afterCompletion: false, ...ends }
+    // every 6 months on the last day (GitHub issue #3219); a numbered day is `every 15th`.
+    else if (what === 'day' && ord === -1) r = { kind: 'lastDay', ...interval, afterCompletion: false, ...ends }
     else if (has(WEEKDAY_ALIASES, what)) r = { kind: 'nthWeekday', ordinal: ord, weekday: WEEKDAY_ALIASES[what], ...interval, afterCompletion: false, ...ends }
     else throw new RuleError(t('expected a weekday after "{word}"', { word: peek() }))
     i += 2
@@ -244,6 +247,7 @@ export function canonicalOf(r: Rule): string {
       s += r.monthDays.map((d) => `${d}${ordinalSuffix(d)}`).join(', ')
       break
     case 'lastDay':
+      if (monthPhased(r)) s += `${r.interval} months on the `
       s += 'last day'
       break
     case 'workday':
@@ -415,11 +419,11 @@ export function weeklyInPhase(r: Rule & { kind: 'weekdays' }, anchor: number, z:
   return ((Math.floor((weekStart(z) - weekStart(anchor)) / 7) % r.interval) + r.interval) % r.interval === 0
 }
 
-type MonthPhased = Rule & { kind: 'workday' | 'nthWeekday'; interval: number }
+type MonthPhased = Rule & { kind: 'lastDay' | 'workday' | 'nthWeekday'; interval: number }
 
-/** A weekday-of-month rule that repeats every N > 1 months. Go: Rule.monthPhased. */
+/** A last-day or weekday-of-month rule that repeats every N > 1 months. Go: Rule.monthPhased. */
 function monthPhased(r: Rule): r is MonthPhased {
-  return (r.kind === 'workday' || (r.kind === 'nthWeekday' && !r.month)) && (r.interval ?? 0) > 1
+  return (r.kind === 'lastDay' || r.kind === 'workday' || (r.kind === 'nthWeekday' && !r.month)) && (r.interval ?? 0) > 1
 }
 
 /**

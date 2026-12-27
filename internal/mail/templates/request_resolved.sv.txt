@@ -1,0 +1,7 @@
+Förfrågan löst: {{.Title}}
+
+Teamet på {{.Origin}} har markerat din förfrågan ”{{.Title}}” som löst. Om något saknas kan du svara på dess sida inom 14 dagar, så öppnas den igen:
+
+{{.Link}}
+
+Länken går inte ut.

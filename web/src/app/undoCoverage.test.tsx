@@ -74,7 +74,7 @@ describe('ticking a task in a Filter view, a saved view, the reviews and the met
     const r = await render(<ListKeys task={(await db.tasks.get(id))!} />)
     await press('c')
     await waitFor(() => bulkToast()?.undoId != null, 'the undo toast')
-    expect(bulkToast()?.label).toBe('Task completed')
+    expect(bulkToast()?.label).toBe('“Pay rent” completed')
     expect((await db.tasks.get(id))?.completed_at).toBeTruthy()
     await act(() => undoToast(bulkToast()!.undoId!))
     expect((await db.tasks.get(id))?.completed_at).toBeNull()

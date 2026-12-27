@@ -10,7 +10,7 @@ order: 63
 
 <picture><source srcset="images/slots-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/slots-light.webp" alt="The Day calendar with an Admin slot in the afternoon: one block with a stack icon, a count and a checklist of small tasks inside it."></picture>
 
-Ten five-minute tasks on the [calendar](calendar-views.md) make ten slivers. A **slot** is one block, such as *Admin · 16:00–16:45*, holding a checklist of small tasks you do in one go.
+A **slot** is one [calendar](calendar-views.md) block, such as *Admin · 16:00–16:45*, holding a checklist of small tasks you do in one go.
 
 ## Make a slot
 
@@ -24,7 +24,7 @@ The title opens for editing; without one it reads *Slot*.
 
 - **Drag** a task onto the slot from a list, the [planning list](time-blocking.md#place-a-task-on-the-calendar), the **Unscheduled** lane or a block.
 - **Keyboard**: press **s** on a task, move over the slot with the arrows and press **Shift+Enter**. **Enter** still places the task as its own block.
-- **Phone**: the task's **Schedule** sheet offers the day's slots, such as *Add to Admin 16:00*.
+- **Choose**: the phone's **Schedule** sheet and **When → Do on** offer the day's slots, such as *Add to Admin 16:00*.
 
 Adding a task sets its date to the slot's day without a time, so it shows in Today and Upcoming, and takes it out of that day's other slots. One **Undo** reverts it all. A slot holds up to 20 tasks, and a task you may only view is added only when it is already on that day.
 

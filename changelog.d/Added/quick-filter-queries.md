@@ -1,1 +1,0 @@
-- **Save your own queries in the Filter menu.** **Add filter…** in a list's Filter menu names a query and keeps it after the quick filters, on all your devices, to apply with one choice; **Edit quick filters…** edits or removes it.

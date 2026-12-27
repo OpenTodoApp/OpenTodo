@@ -2,7 +2,7 @@
 
 ## Why
 
-OpenTodoFamily starts OpenTodo beside itself in one Compose file. To install with no settings (OpenTodoFamily change
+OpenTodo Family starts OpenTodo beside itself in one Compose file. To install with no settings (OpenTodo Family change
 `install-in-one-step`), Family must be the one that creates OpenTodo's first account, so that nobody else on the home
 network claims the server while it starts. Today the only guard is `OPENTODO_SETUP_TOKEN`, which a person has to invent
 and type into a `.env`. And a Family, an app or a phone that wants to reach an existing OpenTodo has to have its address
@@ -19,7 +19,7 @@ typed by hand.
 
 Not **BREAKING**: no new mandatory environment variable, no change to the op log.
 
-Advances OpenTodoFamily's stage 0.4 ("installs anywhere"); in this repository, self-hosting.
+Advances OpenTodo Family's stage 0.4 ("installs anywhere"); in this repository, self-hosting.
 
 ## Out of scope
 

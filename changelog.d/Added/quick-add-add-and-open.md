@@ -1,1 +1,0 @@
-- **Add and open from a list's quick add.** Ctrl+Enter (⌘+Enter on a Mac) adds the task and opens it in the side panel, so you can go on with its labels, notes or attachments. It works in the command bar's Add mode too. Enter still adds and stays in the box.

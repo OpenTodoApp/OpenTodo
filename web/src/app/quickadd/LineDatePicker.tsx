@@ -13,6 +13,7 @@ import { withDue } from '../../lib/nlp/lineDue'
 import type { Due } from '../../lib/types'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
 import { CalendarGrid } from '../datetime/DateField'
+import { TimeField } from '../datetime/TimeField'
 import { FloatingPanel, Icon } from '../../ui'
 import { FIELD_ICON, fieldOf } from './fields'
 import { composing } from '../../lib/composeKey'
@@ -111,7 +112,7 @@ export function LineDatePicker({ id, due, onPick, onKeyDown, today = logicalToda
             aria-label={`${c.label}, ${formatDate(c.date as string, 'long', resolved)}`} className={`${lineOption(c.date === date)} ${cell}`}
             onClick={() => setDate(c.date as string)}>{c.label}</button>
         ))}
-        {date && <button type="button" className={`${lineOption(false)} ${cell}`} onClick={() => onPick(null)} data-line-date-clear>{t('Clear')}</button>}
+        {date && <button type="button" className={`${lineOption(false)} ${cell}`} onClick={() => onPick(null)} data-line-date-clear>{t('Clear', { context: 'value' })}</button>}
       </div>
       <CalendarGrid value={date} prefs={resolved} onPick={setDate} today={today} compact />
       <div role="radiogroup" aria-label={t('Time')} className={floating ? TIMES_GRID : `items-center ${ROW_SCROLL}`} data-scroll-x={floating ? undefined : ''}>
@@ -122,8 +123,8 @@ export function LineDatePicker({ id, due, onPick, onKeyDown, today = logicalToda
             onClick={() => setTime(tm)}>{formatTime(tm, resolved)}</button>
         ))}
         {floating && noTime}
-        <input type="time" aria-label={t('Time')} className={`ui-input h-8 text-meta ${floating ? 'col-span-2 w-full' : 'w-28 shrink-0'}`} value={time ?? ''}
-          onChange={(e) => { if (e.target.value) setTime(e.target.value) }} data-line-date-time />
+        <TimeField label={t('Time')} hideLabel value={time ?? null} onChange={(next) => setTime(next ?? undefined)}
+          className={floating ? 'col-span-2' : 'shrink-0'} inputClassName={floating ? 'w-full text-meta' : 'w-24 text-meta'} />
       </div>
     </div>
   )

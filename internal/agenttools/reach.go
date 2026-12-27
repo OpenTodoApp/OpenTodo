@@ -15,7 +15,7 @@ import (
 var reachTools = map[string]bool{
 	// Reads.
 	"get_task": true, "list_tasks": true, "search_tasks": true, "today_summary": true,
-	"list_projects": true, "list_workspaces": true, "list_icons": true,
+	"list_projects": true, "list_sections": true, "list_workspaces": true, "list_icons": true,
 	"list_notes": true, "get_note": true, "search_notes": true, "list_time_entries": true,
 	// Writes.
 	"create_tasks": true, "update_tasks": true, "move_tasks": true, "schedule_tasks": true,

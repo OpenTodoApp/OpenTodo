@@ -58,8 +58,11 @@ describe('Habits on a phone', () => {
     await habit('Run', 'every mon, wed, fri', '2026-11-11')
     const r = await open()
     await waitFor(() => !!ring(read) && meta() === '0 of 2 today', 'the rows and the progress')
-    // New habit is in the bar; the strip has seven days ending today, today chosen.
-    expect(document.querySelector('[data-phone-header] [data-new-habit]')).not.toBeNull()
+    // New habit is the round add button, not the bar (phone-steady-places D1); the strip has seven days ending today, today chosen.
+    expect(document.querySelector('[data-phone-header] [data-new-habit]')).toBeNull()
+    expect(document.querySelector('[data-add-button="habit"]')?.getAttribute('aria-label')).toBe('New habit')
+    await click(document.querySelector('[data-add-button="habit"]')!)
+    await waitFor(() => !!document.querySelector('[data-habit-form]'), 'the New habit form')
     const days = [...document.querySelectorAll<HTMLElement>('[data-strip-day]')]
     expect(days.map((d) => d.dataset.stripDay)).toEqual(['2026-11-05', '2026-11-06', '2026-11-07', '2026-11-08', '2026-11-09', '2026-11-10', '2026-11-11'])
     expect(days.at(-1)!.getAttribute('aria-pressed')).toBe('true')
@@ -88,6 +91,23 @@ describe('Habits on a phone', () => {
     await waitFor(async () => !!(await db.tasks.get(occurrenceId(stretch, '2026-11-10')))?.completed_at, 'yesterday done')
     await waitFor(() => meta() === '1 of 1', 'counted')
     expect((await db.tasks.get(stretch))!.due?.date).toBe('2026-11-11')
+    await r.unmount()
+  })
+
+  it('An overdue habit is listed on its own day and the days after it, and the ring sets them', async () => {
+    const stretch = await habit('Stretch', 'every day', '2026-11-09') // not checked in since Monday
+    const r = await open()
+    await waitFor(() => !!ring(stretch), 'the rows')
+    await click(document.querySelector<HTMLElement>('[data-strip-day="2026-11-10"]')!)
+    await waitFor(() => !!ring(stretch), 'listed on Tuesday')
+    await click(ring(stretch)!)
+    await waitFor(async () => !!(await db.tasks.get(occurrenceId(stretch, '2026-11-10')))?.completed_at, 'Tuesday done')
+    expect((await db.tasks.get(stretch))!.due?.date).toBe('2026-11-09')
+    await click(document.querySelector<HTMLElement>('[data-strip-day="2026-11-09"]')!)
+    await waitFor(() => !!ring(stretch), 'listed on Monday')
+    await click(ring(stretch)!)
+    await waitFor(async () => (await db.tasks.get(stretch))!.due?.date === '2026-11-11', 'due today')
+    expect((await db.tasks.get(occurrenceId(stretch, '2026-11-09')))?.completed_at).toBeTruthy()
     await r.unmount()
   })
 

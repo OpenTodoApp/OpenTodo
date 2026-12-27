@@ -9,7 +9,7 @@ import { badgeMode, onBadgeModeChange, shellBadge } from './appBadge'
 import { calendarTasks } from './calendar'
 import { addDaysISO, currentDateTime, currentDayStart, localDueOf, logicalToday, viewedTask, viewerZone } from './dates'
 import { reminderBody } from './reminderBody'
-import { groupToday, groupUpcoming, todayList, upcomingList, withoutArchived } from './dayLists'
+import { groupToday, groupUpcoming, todayList, upcomingList, withPicked, withoutArchived } from './dayLists'
 import { monthGrid } from './month'
 import { db, getMeta, setMeta } from './db'
 import { blockedMap } from './dependencies'
@@ -35,10 +35,11 @@ import { currentUserId } from './sharing'
 import { compute, sharedIds } from './stats'
 import type { StatProject } from './statsCounted'
 import type { Membership } from './types'
-import type { Project, Reminder, Task, UserPrefs } from './types'
+import type { Label, Project, Reminder, Task, UserPrefs, View } from './types'
 import { buildTaskTree, progressMap, withoutKept, type Progress } from './subtasks'
 import { buildTree, flattenTree } from './tree'
-import { compareTasks, restsBetweenCheckIns } from './views'
+import { pickedForToday } from './todayViewPref'
+import { activeViews, compareTasks, isDashboard, neverLate, runView } from './views'
 import { spanClip, spanOf } from './span'
 import { blocksCount, urgency } from './urgency'
 import { deriveSets } from './taskSnapshot'
@@ -146,13 +147,14 @@ function widgetDetails(task: Task, progress: ReadonlyMap<string, Progress>): She
  * D6); `due` is a row's due date, the occurrence the widget names. `progress`: every parent's
  * subtasks, for the rows' details (widget-rows-like-app D1).
  */
-export function shellWidget(tasks: readonly Task[], today: string, now: number, locked: boolean, me?: string | null, projects: readonly Pick<Project, 'id' | 'name'>[] = [], progress: ReadonlyMap<string, Progress> = NO_PROGRESS): ShellWidgetData {
-  const list = todayList(tasks.filter((task) => !task.deleted_at && !task.completed_at), today, me)
+export function shellWidget(tasks: readonly Task[], today: string, now: number, locked: boolean, me?: string | null, projects: readonly Pick<Project, 'id' | 'name'>[] = [], progress: ReadonlyMap<string, Progress> = NO_PROGRESS, picked: readonly Task[] = []): ShellWidgetData {
+  // The saved view Today also shows (today-also-shows) leads, as on the page.
+  const list = withPicked(todayList(tasks.filter((task) => !task.deleted_at && !task.completed_at), today, me), picked)
   const names = new Map(projects.map((p) => [p.id, p.name]))
   const rows = list.slice(0, WIDGET_MAX).map((task) => {
     const due = localDueOf(task.due)
-    // A target habit's series date names its occurrence, never a missed day (#2910).
-    const overdue = !!due && due.date < today && !restsBetweenCheckIns(task)
+    // A habit is never late: its series date names its occurrence, a day not kept is missed (#2910, #3482).
+    const overdue = !!due && due.date < today && !neverLate(task)
     const project = task.project_id ? names.get(task.project_id) : undefined
     return {
       id: task.id,
@@ -172,13 +174,26 @@ export function shellWidget(tasks: readonly Task[], today: string, now: number, 
 /**
  * The tasks every widget starts from (android-upcoming-calendar-widgets D2), as the app's
  * own lists: open, not deleted, not kept (keep-open-subtasks D3), outside archived and
- * trashed projects, no graduated habit. `tasks` must be every stored row (a kept task's
- * ancestors decide).
+ * trashed projects, no graduated habit and no avoidance habit (habit-avoidance: an
+ * avoidance habit's due date is its first-day anchor, never a next occurrence to do,
+ * so it would otherwise read as overdue in the Today widget). `tasks` must be every
+ * stored row (a kept task's ancestors decide).
  */
 export function widgetTasks(tasks: readonly Task[], projects: readonly Pick<Project, 'id' | 'archived' | 'deleted_at'>[]): Task[] {
   const trashed = new Set(projects.filter((p) => p.deleted_at).map((p) => p.id))
-  const open = withoutKept(tasks).filter((task) => !task.deleted_at && !task.completed_at && !(task.project_id && trashed.has(task.project_id)))
+  const open = withoutKept(tasks).filter((task) => !task.deleted_at && !task.completed_at && task.habit_mode !== 'avoid' && !(task.project_id && trashed.has(task.project_id)))
   return withoutArchived(open, projects)
+}
+
+/**
+ * calendar-widget-titles D1: the completed tasks the Calendar widget may show, as Month
+ * shows them with Show completed on: not deleted, not skipped, outside archived and trashed
+ * projects. The widget hides them unless its own Show completed is on.
+ */
+export function widgetCompleted(tasks: readonly Task[], projects: readonly Pick<Project, 'id' | 'archived' | 'deleted_at'>[]): Task[] {
+  const trashed = new Set(projects.filter((p) => p.deleted_at).map((p) => p.id))
+  const done = tasks.filter((task) => !task.deleted_at && !!task.completed_at && !(task.skipped ?? false) && !(task.project_id && trashed.has(task.project_id)))
+  return withoutArchived(done, projects)
 }
 
 /**
@@ -329,11 +344,12 @@ const PROJECT_ROWS = 20
 /**
  * The Project widget's projects (android-project-widget D1): the ones the sidebar shows (neither
  * archived nor trashed), of every workspace, in its order, at most 50; each with its count of
- * open tasks and its first 20, ordered by position as the project's task tree, each subtask after
- * its parent. `tasks` are the widget's tasks (widgetTasks). Names and rows only while readable;
- * locked, the counts alone.
+ * open tasks and its first 20, in the order the project's Display options choose (`displays`, by
+ * project id; Position by default, the task tree's own order; GitHub issue #3230), each subtask
+ * after its parent. `tasks` are the widget's tasks (widgetTasks). Names and rows only while
+ * readable; locked, the counts alone.
  */
-export function shellProjects(tasks: readonly Task[], projects: readonly Pick<Project, 'id' | 'name' | 'parent_id' | 'position' | 'archived' | 'deleted_at'>[], locked: boolean, progress: ReadonlyMap<string, Progress> = NO_PROGRESS): NonNullable<ShellWidgetData['projects']> {
+export function shellProjects(tasks: readonly Task[], projects: readonly Pick<Project, 'id' | 'name' | 'parent_id' | 'position' | 'archived' | 'deleted_at'>[], locked: boolean, progress: ReadonlyMap<string, Progress> = NO_PROGRESS, displays: ReadonlyMap<string, Pick<ListDisplay, 'sortBy' | 'sortDir'>> = new Map()): NonNullable<ShellWidgetData['projects']> {
   const shown = flattenTree(buildTree(projects.filter((p) => !p.archived && !p.deleted_at)).roots).slice(0, PROJECT_MAX).map((n) => n.item)
   const byProject = new Map<string, Task[]>()
   for (const task of tasks) {
@@ -343,7 +359,11 @@ export function shellProjects(tasks: readonly Task[], projects: readonly Pick<Pr
     else byProject.set(task.project_id, [task])
   }
   return shown.map((p) => {
-    const list = flattenTree(buildTaskTree(byProject.get(p.id) ?? []).roots).map((n) => n.item)
+    const roots = buildTaskTree(byProject.get(p.id) ?? []).roots
+    const display = displays.get(p.id)
+    // Position, ascending, is the tree's own order (listGroups displayOrder); Urgency has no scorer here and reads as due date.
+    const order = display && !(display.sortBy === 'position' && display.sortDir === 'asc') ? compareTasks(display.sortBy, display.sortDir) : null
+    const list = flattenTree(order ? [...roots].sort((a, b) => order(a.item, b.item)) : roots).map((n) => n.item)
     if (locked) return { id: p.id, count: list.length, tasks: [] }
     return {
       id: p.id,
@@ -362,6 +382,36 @@ export function shellProjects(tasks: readonly Task[], projects: readonly Pick<Pr
       }),
     }
   })
+}
+
+/**
+ * The saved list views the Project widget may show instead of a project (widget-saved-view,
+ * GitHub issue #3272): in the sidebar's order, each view's open tasks in its own order and
+ * grouping, flattened, with the same rows as a project. Locked: id and count only.
+ */
+export function shellViews(tasks: readonly Task[], views: readonly View[], ctx: { today: string; labels: readonly Label[]; projects: readonly Project[]; me?: string | null }, locked: boolean, progress: ReadonlyMap<string, Progress> = NO_PROGRESS): NonNullable<ShellWidgetData['views']> {
+  const out: NonNullable<ShellWidgetData['views']> = []
+  const projectName = new Map(ctx.projects.filter((p) => !p.deleted_at).map((p) => [p.id, p.name]))
+  for (const view of activeViews([...views])) {
+    if (isDashboard(view)) continue
+    const r = runView(view, { today: ctx.today, labels: ctx.labels, projects: ctx.projects, tasks, me: ctx.me ?? null })
+    if (!r.ok) continue
+    const list = r.groups.flatMap((g) => g.tasks).filter((task) => !task.completed_at)
+    if (locked) out.push({ id: view.id, count: list.length, tasks: [] })
+    else {
+      out.push({
+        id: view.id, name: view.name, count: list.length,
+        tasks: list.slice(0, PROJECT_ROWS).map((task) => {
+          const due = localDueOf(task.due)
+          // A view mixes projects, so each row names its own (widget-view-project, #3586).
+          const project = task.project_id ? projectName.get(task.project_id) : undefined
+          return { id: task.id, title: task.title, ...(project ? { project } : {}), ...(due ? { due: due.date } : {}), ...(due?.time ? { time: due.time } : {}), ...widgetDetails(task, progress), priority: task.priority }
+        }),
+      })
+    }
+    if (out.length === PROJECT_MAX) break
+  }
+  return out
 }
 
 /** The rows sorted by id, as the store returns them (deriveSets looks parents up by id); a copy only when they are not. */
@@ -399,7 +449,7 @@ function monthStart(iso: string, months: number): string {
  * occurrences Month adds. Days without tasks are left out. Locked: no days, only how to
  * draw and open them.
  */
-export function shellCalendar(tasks: readonly Task[], projects: readonly Pick<Project, 'id' | 'archived'>[], today: string, locked: boolean, weekStart: number, dayView: boolean): NonNullable<ShellWidgetData['calendar']> {
+export function shellCalendar(tasks: readonly Task[], projects: readonly Pick<Project, 'id' | 'archived'>[], today: string, locked: boolean, weekStart: number, dayView: boolean, completed: readonly Task[] = []): NonNullable<ShellWidgetData['calendar']> {
   if (locked) return { weekStart, dayView }
   const from = monthGrid(monthStart(today, 0), weekStart)[0][0]
   const to = monthGrid(monthStart(today, CALENDAR_MONTHS - 1), weekStart)[5][6]
@@ -413,7 +463,66 @@ export function shellCalendar(tasks: readonly Task[], projects: readonly Pick<Pr
   }
   const days: Record<string, number> = {}
   for (const date of [...counts.keys()].sort()) days[date] = counts.get(date)!
-  return { weekStart, dayView, days }
+  return { weekStart, dayView, days, ...calendarTitles(tasks, projects, completed, today, weekStart) }
+}
+
+/** The days the Calendar widget shows titles for: this month's grid and next month's (calendar-widget-titles D2). */
+const TITLE_MONTHS = 2
+/** Titles per day: what a cell of the smallest widget shows, with "+N" for the rest. */
+const TITLES_PER_DAY = 3
+
+/** A project's colour as `#RRGGBB`, or undefined for none or one the widget cannot draw. */
+function widgetColour(color: string | undefined): string | undefined {
+  if (!color) return undefined
+  if (/^#[0-9a-f]{6}$/i.test(color)) return color.toUpperCase()
+  if (/^#[0-9a-f]{3}$/i.test(color)) return ('#' + [...color.slice(1)].map((c) => c + c).join('')).toUpperCase()
+  return undefined
+}
+
+/**
+ * calendar-widget-titles D1: per date of this month's and next month's grids, the first
+ * open tasks on it (timed ones first by time, then by priority, then by title), then the
+ * day's completed ones, at most three in all; and per date up to today, how many completed
+ * tasks Month shows there with Show completed on. A span lists its task on each of its days.
+ */
+function calendarTitles(open: readonly Task[], projects: readonly Pick<Project, 'id' | 'archived'>[], completed: readonly Task[], today: string, weekStart: number): Pick<NonNullable<ShellWidgetData['calendar']>, 'items' | 'done'> {
+  const from = monthGrid(monthStart(today, 0), weekStart)[0][0]
+  const to = monthGrid(monthStart(today, TITLE_MONTHS - 1), weekStart)[5][6]
+  const colours = new Map((projects as readonly Pick<Project, 'id' | 'archived' | 'color'>[]).map((p) => [p.id, widgetColour(p.color)]))
+  const byDay = (list: readonly Task[], last: string) => {
+    const map = new Map<string, Task[]>()
+    for (const task of list) {
+      const span = spanOf(task)
+      const clip = span && spanClip(span, from, last)
+      const put = (date: string) => { if (date >= from && date <= last) map.set(date, [...(map.get(date) ?? []), task]) }
+      if (clip) for (let d = clip.first; d <= clip.last; d = addDaysISO(d, 1)) put(d)
+      else { const due = viewedTask(task).due; if (due) put(due.date) }
+    }
+    return map
+  }
+  const order = (a: Task, b: Task) => {
+    const ta = viewedTask(a).due?.time, tb = viewedTask(b).due?.time
+    if (ta && tb && ta !== tb) return ta < tb ? -1 : 1
+    if (!!ta !== !!tb) return ta ? -1 : 1
+    if (a.priority !== b.priority) return (a.priority || 9) - (b.priority || 9)
+    return a.title.localeCompare(b.title)
+  }
+  const item = (task: Task, done: boolean) => {
+    const color = task.project_id ? colours.get(task.project_id) : undefined
+    return { id: task.id, title: task.title.slice(0, 200), ...(color ? { color } : {}), ...(done ? { done: true as const } : {}) }
+  }
+  const openDays = byDay(calendarTasks(open, projects, from, to), to)
+  const doneDays = byDay(calendarTasks(completed, projects, from, today < to ? today : to, true), today < to ? today : to)
+  const items: NonNullable<NonNullable<ShellWidgetData['calendar']>['items']> = {}
+  const done: Record<string, number> = {}
+  for (const date of [...new Set([...openDays.keys(), ...doneDays.keys()])].sort()) {
+    const o = [...(openDays.get(date) ?? [])].sort(order).slice(0, TITLES_PER_DAY).map((t) => item(t, false))
+    const d = [...(doneDays.get(date) ?? [])].sort(order)
+    if (d.length) done[date] = d.length
+    const row = [...o, ...d.slice(0, TITLES_PER_DAY - o.length).map((t) => item(t, true))]
+    if (row.length) items[date] = row
+  }
+  return { items, done }
 }
 
 /**
@@ -541,7 +650,7 @@ function upcomingOptions(tasks: readonly Task[], open: readonly Task[], projects
 /** Computes and hands over the widgets' lists now: Today, Upcoming, the calendar's days, the completions and the Inbox. */
 async function publishToday(now = Date.now()): Promise<void> {
   const enc = encryptionSnapshot()
-  const [tasks, memberships, me, projects, workspaces, prefs] = await Promise.all([db.tasks.toArray(), db.memberships.toArray(), currentUserId(), db.projects.toArray(), readWorkspaceState(), db.userPrefs.get('me')])
+  const [tasks, memberships, me, projects, workspaces, prefs, projectPrefs, views, labels] = await Promise.all([db.tasks.toArray(), db.memberships.toArray(), currentUserId(), db.projects.toArray(), readWorkspaceState(), db.userPrefs.get('me'), db.prefs.toArray(), db.views.toArray(), db.labels.toArray()])
   const today = logicalToday(undefined, now)
   const locked = enc.enabled && !enc.unlocked
   const open = widgetTasks(tasks, projects)
@@ -550,14 +659,16 @@ async function publishToday(now = Date.now()): Promise<void> {
   const inboxDisplay = listDisplayOf('inbox', prefs)
   // The rows' subtask counts, over every stored row as the app's lists count them (widget-rows-like-app D1).
   const progress = progressMap(tasks)
+  const liveLabels = labels.filter((l) => !l.deleted_at)
+  const liveProjects = projects.filter((p) => !p.deleted_at)
   publishWidget({
-    ...shellWidget(open, today, now, locked, me, projects, progress),
+    ...shellWidget(open, today, now, locked, me, projects, progress, pickedForToday(prefs, views, { today, labels: liveLabels, projects: liveProjects, tasks: open, me })),
     // The logical day (Settings → Date and time, a day that starts after midnight), so the widgets' "today" is the app's.
     today,
     dayStart: currentDayStart(),
     completed: shellCompleted(tasks, projects, memberships, me, today, locked),
     upcoming: shellUpcoming(open, today, locked, me, projects, progress, upcomingOptions(tasks, open, projects, prefs, today)),
-    calendar: shellCalendar(open, projects, today, locked, currentDateTime().weekStart, dayView),
+    calendar: shellCalendar(open, projects, today, locked, currentDateTime().weekStart, dayView, widgetCompleted(tasks, projects)),
     // The current workspace's Inbox (workspaces: the Inbox is per workspace), in its own order
     // (Display options, user_prefs inbox_sort_by and inbox_sort_dir).
     inbox: shellInbox(open, tasks, locked, {
@@ -565,7 +676,10 @@ async function publishToday(now = Date.now()): Promise<void> {
       scoreOf: (pool) => inboxUrgency(pool, today, viewerZone(), currentDayStart()),
     }),
     // The Project widget's projects (android-project-widget D1), of every workspace.
-    projects: shellProjects(open, projects, locked, progress),
+    // Each in its project's own order (Display options, project_prefs sort_by and sort_dir).
+    projects: shellProjects(open, projects, locked, progress, new Map(projectPrefs.map((row) => [row.id, listDisplayOf('project', row)]))),
+    // Saved views the Project widget may show instead (widget-saved-view).
+    views: shellViews(open, views, { today, labels: liveLabels, projects: liveProjects, me }, locked, progress),
     // The icon badge (ios-app-icon-badge D1): the installed web app's count, from the same tasks
     // (the current workspace's visible open tasks), only to a shell that sets it.
     ...(has('badge') ? { badge: shellBadge(deriveSets(byIdOrder(tasks), projects, workspaces).here.filter((task) => !task.completed_at), today, me, badgeMode()) } : {}),
@@ -599,7 +713,7 @@ export function startShellPublishers(): () => void {
     }, DEBOUNCE_MS)
   }
   // Any change to tasks, reminders, projects (trashed or archived), places (a linked place's pin), the meta table (the switches, the titles option, the current workspace), the preferences (an away period, the first day of the week) or the workspaces (their Calendar switch).
-  const sub: Subscription = liveQuery(() => Promise.all([db.tasks.count(), db.reminders.toArray(), db.tasks.toArray(), db.projects.toArray(), db.places.toArray(), db.meta.toArray(), db.userPrefs.get('me'), db.workspaces.toArray()])).subscribe({ next: run, error: () => undefined })
+  const sub: Subscription = liveQuery(() => Promise.all([db.tasks.count(), db.reminders.toArray(), db.tasks.toArray(), db.projects.toArray(), db.places.toArray(), db.meta.toArray(), db.userPrefs.get('me'), db.workspaces.toArray(), db.views.toArray(), db.labels.toArray()])).subscribe({ next: run, error: () => undefined })
   const offEnc = onEncryptionChange(run)
   // The icon badge's Count is kept in this device's storage, which liveQuery does not see.
   const offBadge = has('badge') ? onBadgeModeChange(run) : () => {}

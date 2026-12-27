@@ -262,32 +262,27 @@ export async function saveListColumns(projectId: string, on: boolean): Promise<v
 
 const completedKey = (projectId: string) => `list-completed:${projectId}`
 
-/**
- * Completed tasks kept in the project's list (project-completed-section): a
- * Completed group at the end of the list, remembered per project on this device,
- * never synced, like the columns layout.
- */
-export async function loadShowCompleted(projectId: string): Promise<boolean> {
-  return (await getMeta<unknown>(completedKey(projectId), false)) === true
-}
-
-export async function saveShowCompleted(projectId: string, on: boolean): Promise<void> {
-  await setMeta(completedKey(projectId), on)
-}
-
 const inPlaceKey = (projectId: string) => `list-completed-in-place:${projectId}`
 
-/**
- * Shown completed tasks kept in place (completed-in-place D2): in their section and
- * under their parent instead of in the Completed group, remembered per project on this
- * device, never synced, like "Show completed tasks" itself.
- */
-export async function loadCompletedInPlace(projectId: string): Promise<boolean> {
-  return (await getMeta<unknown>(inPlaceKey(projectId), false)) === true
+/** A project's completed tasks as its page shows them (completed-everywhere D1, D3). */
+export interface ProjectCompleted {
+  /** The list ends with them: shown unless hidden. */
+  list: boolean
+  /** The board has its Completed column: hidden until chosen. */
+  board: boolean
+  /** In the list they stay under their parent and in their section (completed-in-place). */
+  inPlace: boolean
 }
 
-export async function saveCompletedInPlace(projectId: string, on: boolean): Promise<void> {
-  await setMeta(inPlaceKey(projectId), on)
+/**
+ * The synced choice, else what this device chose before the choice was synced (its meta
+ * keys, no longer written), else the layout's default. Reads only; nothing is migrated.
+ */
+export async function loadProjectCompleted(projectId: string): Promise<ProjectCompleted> {
+  const [row, shown, place] = await Promise.all([db.prefs.get(projectId), getMeta<unknown>(completedKey(projectId), null), getMeta<unknown>(inPlaceKey(projectId), null)])
+  const choice = row?.completed === 'shown' ? true : row?.completed === 'hidden' ? false : typeof shown === 'boolean' ? shown : null
+  const inPlace = row?.completed_in_place === 'on' || (row?.completed_in_place !== 'off' && place === true)
+  return { list: choice !== false, board: choice === true, inPlace }
 }
 
 /** Meta keys the UI subscribes to with useLiveQuery. @internal */

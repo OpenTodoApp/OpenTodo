@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"strconv"
 	"strings"
@@ -83,7 +84,13 @@ func (s *Server) announceSetupCode() {
 	}
 	if s.auth.SetupCodeRequired() {
 		if code != "" {
-			s.log.Warn("No owner account exists yet. To create it from another machine, enter this setup code on the setup screen: "+code+
+			// Printed even when OPENTODO_LOG_LEVEL hides warnings: without it, only a
+			// browser on this machine could create the owner.
+			ctx, level := context.Background(), slog.LevelWarn
+			for !s.log.Enabled(ctx, level) && level < slog.LevelError+8 {
+				level += 4
+			}
+			s.log.Log(ctx, level, "No owner account exists yet. To create it from another machine, enter this setup code on the setup screen: "+code+
 				" (only a browser on this machine itself, without a proxy, needs no code).", "setup_code", code)
 		}
 		return
@@ -92,10 +99,10 @@ func (s *Server) announceSetupCode() {
 	if err != nil || n > 0 {
 		return
 	}
-	// The code is off by default (auth-hardening D6): without a token, the
+	// The code was turned off (OPENTODO_SETUP_CODE=off): without a token, the
 	// first visitor becomes the owner, so say so once while no owner exists.
-	msg := "No owner account exists yet: the first person to open this server becomes its owner. " +
-		"Finish setup now, or set OPENTODO_SETUP_CODE=required to require the code printed in this log."
+	msg := "No owner account exists yet and OPENTODO_SETUP_CODE=off: the first person to open this server becomes its owner. " +
+		"Finish setup now, or remove OPENTODO_SETUP_CODE=off to require the code printed in this log."
 	if code == "" {
 		s.log.Warn(msg)
 		return

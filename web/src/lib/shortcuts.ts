@@ -167,6 +167,8 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'go.projects', keys: ['g Shift+P'], label: 'All projects', description: 'Go to All projects: every project with its health, find a project, archived projects', section: 'go', scope: 'global' },
   { id: 'go.filter', keys: ['g f'], label: 'New view', description: 'Open New view: build a query, then save it as a view', section: 'go', scope: 'global' },
   { id: 'go.views', keys: ['g v'], label: 'Views', description: 'Go to Views: built-in views, saved views and dashboards', section: 'go', scope: 'global' },
+  // The start view (start-view-key-next-date D1): `g v` is Views, so the start view takes the shifted V.
+  { id: 'go.start', keys: ['g Shift+V'], label: 'Start view', description: 'Go to your start view: the screen this device opens on launch', section: 'go', scope: 'global' },
   { id: 'go.day', keys: ['g d'], label: 'Day', description: 'Go to the Calendar as Day (the sidebar opens it as last used)', section: 'go', scope: 'global' },
   { id: 'go.week', keys: ['g w'], label: 'Week', description: 'Go to the Calendar as Week', section: 'go', scope: 'global' },
   { id: 'go.month', keys: ['g m'], label: 'Month', description: 'Go to the Calendar as Month', section: 'go', scope: 'global' },
@@ -242,6 +244,9 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'list.extend-up', keys: ['Shift+↑'], description: 'Extend the ticked range up', section: 'tasks', scope: 'list' },
   { id: 'list.select-all', keys: ['Ctrl+A', '⌘+A'], description: 'Tick every task in the list', section: 'tasks', scope: 'list', when: 'once something is ticked' },
   { id: 'list.actions', keys: ['.'], description: 'Actions for the ticked tasks (or the selected one): complete, priority, labels, date, move, assign, Trash', section: 'tasks', scope: 'list', overrides: ['global.row-menu'] },
+  // Date and project keys (date-and-move-keys, issue #3568): Todoist's T and V; `v` cycles a project's layout here.
+  { id: 'list.date', keys: ['t'], description: 'Give the selected task, or the ticked tasks, a date (type fri, 3/11 or pick a day; Enter)', section: 'tasks', scope: 'list' },
+  { id: 'list.move', keys: ['Shift+M'], description: 'Move the selected task, or the ticked tasks, to a project (type to find, Enter)', section: 'tasks', scope: 'list' },
   { id: 'list.defer', keys: ['Shift+N'], description: 'Defer the selected task: type its start date, Enter', section: 'tasks', scope: 'list' },
   { id: 'list.evening', keys: ['Shift+E'], description: 'Toggle This Evening on the selected task', section: 'tasks', scope: 'list' },
   { id: 'list.schedule', keys: ['s'], description: 'Schedule the selected task: Day view in placement mode', section: 'tasks', scope: 'list', overrides: ['filter.save'] },
@@ -278,7 +283,7 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'timeline.deadline', keys: ['Shift+←', 'Shift+→'], description: 'Timeline: move the selected task’s deadline one day (from the due date when it has none)', section: 'board', scope: 'timeline' },
   { id: 'timeline.range-prev', keys: ['['], description: 'Timeline: show the previous week (or four with the week zoom)', section: 'board', scope: 'timeline', overrides: ['global.sidebar'] },
   { id: 'timeline.range-next', keys: [']'], description: 'Timeline: show the next week (or four)', section: 'board', scope: 'timeline' },
-  { id: 'timeline.today', keys: ['t'], description: 'Timeline: back to today', section: 'board', scope: 'timeline' },
+  { id: 'timeline.today', keys: ['t'], description: 'Timeline: back to today', section: 'board', scope: 'timeline', overrides: ['list.date'] },
 
   // ---- calendar
   { id: 'calendar.next', keys: ['j'], description: 'Select the next task (lane, then blocks)', section: 'calendar', scope: 'calendar' },
@@ -409,7 +414,7 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'notes.view-mode', keys: ['v'], description: 'On the Notes page: switch between the list, the stream and the graph', section: 'notes', scope: 'view', views: ['notes'] },
   // ---- Habits (habits-home D9): handled by the focused habit row itself.
   { id: 'habits.check', keys: ['Space'], description: 'On the Habits screen: check in the focused habit', section: 'habits', scope: 'view', views: ['habits'], local: true, when: 'focused habit' },
-  { id: 'habits.tiny', keys: ['Shift+Space'], description: 'On the Habits screen: log the tiny version of the focused habit', section: 'habits', scope: 'view', views: ['habits'], local: true, when: 'focused habit' },
+  { id: 'habits.tiny', keys: ['Shift+Space'], description: 'On the Habits screen: log the tiny version of the focused habit', section: 'habits', scope: 'view', views: ['habits', 'today'], local: true, when: 'focused habit' },
   { id: 'habits.open', keys: ['Enter'], description: "On the Habits screen: open the focused habit's page", section: 'habits', scope: 'view', views: ['habits'], local: true, when: 'focused habit' },
   // The routine editor (routines-editor D13): handled by the editor itself, only while it is open.
   { id: 'routines.move-up', keys: ['Alt+↑'], description: 'In the routine editor: move the focused step up (Alt+↓ moves it down)', section: 'routines', scope: 'view', views: ['rules'], local: true, when: 'focused step' },
@@ -568,7 +573,7 @@ export const SEQUENCE_STEPS: Shortcut[] = [
 export type SpotlightGroup = 'views' | 'calendar' | 'method' | 'arrange' | 'group' | 'order' | 'tools'
 const SPOTLIGHT_GROUPS: Record<string, SpotlightGroup> = {
   'go.inbox': 'views', 'go.today': 'views', 'go.upcoming': 'views', 'go.anytime': 'views', 'go.someday': 'views', 'go.assigned': 'views',
-  'go.completed': 'views', 'go.labels': 'views', 'go.projects': 'views', 'go.filter': 'views', 'go.views': 'views', 'go.trash': 'views', 'go.feed': 'views',
+  'go.completed': 'views', 'go.labels': 'views', 'go.projects': 'views', 'go.filter': 'views', 'go.views': 'views', 'go.start': 'views', 'go.trash': 'views', 'go.feed': 'views',
   'go.day': 'calendar', 'go.week': 'calendar', 'go.month': 'calendar', 'go.quarter': 'calendar', 'go.plan': 'calendar',
   'go.triage': 'method', 'go.review': 'method', 'go.waiting': 'method',
   'go.close': 'method', 'go.focus': 'method', 'go.stats': 'method', 'go.notes': 'views', 'go.habits': 'method', 'go.dailyNote': 'views', 'go.resurface': 'views',
@@ -606,6 +611,15 @@ export function listedShortcuts(vim = false): Shortcut[] {
 }
 
 // ---------------------------------------------------------------- chords
+
+/** Time a key sequence waits for its next chord. */
+export const SHORTCUT_SEQUENCE_MS = 800
+
+/** A text entry control has focus: single-key shortcuts stay out of it. */
+export function isTypingTarget(target: EventTarget | null): boolean {
+  const t = target as HTMLElement | null
+  return !!t && typeof t.tagName === 'string' && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || !!t.isContentEditable)
+}
 
 export interface Chord {
   /** `e.key`, lower-cased for letters and named keys; symbols as typed. */

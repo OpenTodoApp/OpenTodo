@@ -6,7 +6,7 @@ Defines the display options of a project's list and a label's page: grouping and
 ## Requirements
 
 ### Requirement: Display options on project and label pages
-A project page in the List layout and a label page SHALL offer the display panel of saved views (OpenSpec `custom-views` "Display panel") from a display button among the header's actions (in the phone bar's slots below 768 px), with **Group by** and **Order by** and the direction under **More options**, with **Show on rows** (one toggle per row property, as a saved view's, all shown by default; GitHub issue #2263), and without the layout and completed tasks parts. A project SHALL offer grouping by Section (default), None, Due date, Deadline, Priority or Label; a label page by Project (default), None, Due date, Deadline or Priority. Both SHALL offer ordering by Manual order, Priority, Due date, Created, Deadline, Title or a sortable Number or Date custom field (OpenSpec `custom-fields` "Sortable custom field values"), ascending or descending. Custom-field options SHALL be matched case-insensitively by name and shown once; if matching definitions have different types across tasks, Number values SHALL sort before Date values, followed by Text values in both directions, with values reversed within each type descending; missing values SHALL remain last in either direction. A choice SHALL apply at once. A project's Board layout SHALL show the panel with **Order by** and the direction only, its columns being its grouping: each column's cards SHALL follow the project's Order by, the same stored choice as its List layout, Manual order (ascending) showing them by position as before, and the Completed column SHALL keep its most recent first. Dropping a card among a column's cards, or moving it with the keyboard, SHALL switch to Manual order as in "Moving a task switches to manual order"; a drop on a column SHALL leave the order unchanged. The Timeline layout SHALL not show the panel and SHALL be unchanged by it.
+A project page in the List layout and a label page SHALL offer the display panel of saved views (OpenSpec `custom-views` "Display panel") from a display button among the header's actions (in the phone bar's slots below 768 px), with **Group by** and **Order by** and the direction under **More options**, with **Show on rows** (one toggle per row property, as a saved view's, all shown by default; GitHub issue #2263), with **Completed tasks** (Hide or Show; OpenSpec `task-list-presentation` "Completed tasks at the end of every list"), and without the layout part. While a project's List shows its completed tasks, the panel SHALL offer **Keep completed tasks in place** under Completed tasks (OpenSpec `task-list-presentation` "Completed tasks kept in place"). A reusable list SHALL offer neither, because its ticked items are always shown. A project SHALL offer grouping by Section (default), None, Due date, Deadline, Priority or Label; a label page by Project (default), None, Due date, Deadline or Priority. Both SHALL offer ordering by Manual order, Priority, Due date, Created, Deadline, Title or a sortable Number or Date custom field (OpenSpec `custom-fields` "Sortable custom field values"), ascending or descending. Custom-field options SHALL be matched case-insensitively by name and shown once; if matching definitions have different types across tasks, Number values SHALL sort before Date values, followed by Text values in both directions, with values reversed within each type descending; missing values SHALL remain last in either direction. A choice SHALL apply at once. A project's Board layout SHALL show the panel with **Order by**, the direction and **Completed tasks** only, its columns being its grouping: each column's cards SHALL follow the project's Order by, the same stored choice as its List layout, Manual order (ascending) showing them by position as before, and the Completed column SHALL keep its most recent first. Dropping a card among a column's cards, or moving it with the keyboard, SHALL switch to Manual order as in "Moving a task switches to manual order"; a drop on a column SHALL leave the order unchanged. The Timeline layout SHALL not show the panel and SHALL be unchanged by it.
 
 #### Scenario: Choose a custom field order on a project
 - **WHEN** the user opens Display options on a project with a live Number field named "WSJF" and chooses WSJF
@@ -26,7 +26,7 @@ A project page in the List layout and a label page SHALL offer the display panel
 
 #### Scenario: Board unchanged
 - **WHEN** a project grouped by priority is switched to the Board layout
-- **THEN** the board shows one column per section as before, and its display panel offers Order by and the direction but no Group by
+- **THEN** the board shows one column per section as before, and its display panel offers Order by, the direction and Completed tasks but no Group by
 
 #### Scenario: Board ordered by due date
 - **WHEN** the user opens the display panel on the board of "Courses" and chooses Order by Due date
@@ -76,7 +76,7 @@ Grouping and order SHALL apply to a project's top-level tasks; each SHALL keep i
 - **THEN** the page switches to Manual order and the task takes that place in the project's order, its deadline unchanged
 
 ### Requirement: Display options are stored per project and per label
-A project's options SHALL be stored in the user's personal preferences row of that project and a label's on the label, as one operation per field written locally first, so they work offline, follow the user to their own devices after sync and survive a restart. On a shared project each member SHALL keep their own options; a viewer may set theirs. Concurrent changes SHALL converge per field (last writer wins): a grouping changed on one device and an order changed on another both survive. A missing, empty or unknown stored value SHALL read as the default without being rewritten.
+A project's options SHALL be stored in the user's personal preferences row of that project and a label's on the label, as one operation per field written locally first, so they work offline, follow the user to their own devices after sync and survive a restart. On a shared project each member SHALL keep their own options; a viewer may set theirs. Concurrent changes SHALL converge per field (last writer wins): a grouping changed on one device and an order changed on another both survive. A missing, empty or unknown stored value SHALL read as the default without being rewritten. Completed tasks and Keep completed tasks in place SHALL be stored the same way. A project without a synced choice for either SHALL read what this device chose before the choice was synced, if anything, without writing it.
 
 #### Scenario: Survives a restart and syncs
 - **WHEN** the user orders the label "errand" by deadline on the laptop, offline, then reconnects and opens "errand" on the phone after a restart
@@ -89,6 +89,10 @@ A project's options SHALL be stored in the user's personal preferences row of th
 #### Scenario: Unknown value
 - **WHEN** a newer client stores an order this version does not know on a project
 - **THEN** this version shows the project in manual order and leaves the stored value unchanged
+
+#### Scenario: Hidden before the choice was synced
+- **WHEN** a device had "Show completed tasks" turned off by hand for "Launch" before the upgrade, and the user opens "Launch" there afterwards
+- **THEN** its completed tasks are still hidden on that device, no operation is written, and choosing Show in Display options shows them on every device after sync
 
 ### Requirement: Moving a task switches to manual order
 On a project or label page shown in another order than manual ascending, dropping a dragged task among its rows, or moving it with Alt+Up, Alt+Down, Alt+Shift+Up or Alt+Shift+Down, SHALL first set the page's order to Manual order (ascending) and then apply the move as in manual order; the grouping SHALL stay. On a label page the move SHALL change the label page's own manual order (OpenSpec `manual-ordering`, "Manual order of a label page or saved view"), never the tasks' project positions. A drop on a section heading or a sidebar target SHALL leave the order unchanged.
@@ -180,3 +184,18 @@ Choosing **Priority** in Order by, from a Display options panel or with the keyb
 #### Scenario: From the keyboard
 - **WHEN** the user presses `r o p` on a saved view ordered by due date
 - **THEN** the view is ordered by priority with priority 1 first and the notice reads "Order by: Priority · Descending (p1 first)"
+
+### Requirement: Tasks without a date first or last
+Display options on a project page, a label page and the Inbox SHALL offer, under More options, **No date** with "At the bottom", the default, and "At the top". With "At the top", an order by due date, deadline or a date custom field SHALL put the tasks without that date first in either direction, and Group by due date or deadline SHALL put the "No date" group first; the dated tasks and groups SHALL keep their order. The choice SHALL be stored with the page's other display options (`undated` on the project's personal prefs and on the label, `inbox_undated` on the user's prefs, "first" or empty) and synced like them. Today and Upcoming SHALL NOT offer it.
+
+#### Scenario: Undated tasks first
+- **WHEN** a project ordered by due date has Pay rent due tomorrow, Call Anna due next week and Read a book without a date, and the user picks No date → At the top
+- **THEN** the list reads Read a book, Pay rent, Call Anna, and on the user's other device after sync too
+
+#### Scenario: No date group first
+- **WHEN** the Inbox is grouped by due date and No date is At the top
+- **THEN** the "No date" group is the first group, above Today
+
+#### Scenario: Default unchanged
+- **WHEN** a user never changed No date
+- **THEN** tasks without a date stay at the end, as before

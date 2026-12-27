@@ -56,3 +56,10 @@ describe('recognition language', () => {
     expect(recognitionTag('pt', ['pt_PT'])).toBe('pt-PT')
   })
 })
+
+describe('Ukrainian recognition', () => {
+  it('uses uk-UA when the browser gives no Ukrainian region', () => {
+    expect(recognitionTag('uk', ['en-US'])).toBe('uk-UA')
+    expect(recognitionTag('uk', ['uk-UA'])).toBe('uk-UA')
+  })
+})

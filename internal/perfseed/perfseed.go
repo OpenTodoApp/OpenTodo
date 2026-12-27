@@ -60,7 +60,7 @@ const (
 	Passphrase    = "perf passphrase 10k"
 	DefaultSeed   = 10_000
 	batchEntities = 250
-	maxBatchOps   = 600 // under the server's 1,000 per batch, with room for the completed_by op ApplyStrict adds per completed task
+	maxBatchOps   = 600 // under the server's 1,000 per batch, (the completed_by and created_by ops ApplyStrict adds do not count)
 )
 
 // Options configure Run.

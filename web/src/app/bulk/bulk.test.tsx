@@ -118,7 +118,7 @@ describe('actions (2.5, 3.3, 4.2)', () => {
     for (const id of ids) expect((await db.tasks.get(id))!.completed_at).toBeNull()
   })
 
-  it('`.` with four ticked opens a menu titled "4 tasks"; two projects disable Assign with the reason', async () => {
+  it('`.` with four ticked opens a menu titled "4 tasks"; without a shared project Assign is not offered (#3503)', async () => {
     const a = await createProject({ name: 'A' })
     await createTask({ title: 'In A', project_id: a })
     await inbox('One', 'Two', 'Three', 'Four')
@@ -127,9 +127,8 @@ describe('actions (2.5, 3.3, 4.2)', () => {
     await key(document.body, '.')
     await waitFor(() => document.querySelectorAll('[role="menuitem"]').length > 0)
     expect(document.querySelector('[aria-label="Actions for 4 tasks"]')!.getAttribute('aria-expanded')).toBe('true')
-    const assign = [...document.querySelectorAll('[role="menuitem"]')].find((m) => m.textContent?.includes('Assign'))!
-    expect((assign as HTMLButtonElement).disabled).toBe(true)
-    expect(document.body.textContent).toContain('Tasks must be in one shared project')
+    expect([...document.querySelectorAll('[role="menuitem"]')].find((m) => m.textContent?.includes('Assign'))).toBeUndefined()
+    expect(document.body.textContent).not.toContain('Tasks must be in one shared project')
   })
 
   it('More on a row opens the menu at that button, without the Priority and Date its neighbours offer; `.` keeps them', async () => {

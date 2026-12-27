@@ -60,6 +60,7 @@ import androidx.annotation.VisibleForTesting
 import androidx.core.view.OneShotPreDrawListener
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsAnimationCompat
 import androidx.core.view.WindowInsetsCompat
 import org.json.JSONArray
 import org.json.JSONObject
@@ -252,6 +253,14 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
             WindowInsetsCompat.CONSUMED
         }
+        // The root's padding is the one place the bars and the keyboard are kept. The keyboard's
+        // animation is dispatched apart from the insets above and would reach the frame's Compose
+        // layers anyway: from Android 15 (edge to edge) they then counted the keyboard and the
+        // status bar a second time, so the quick-add sheet grew by the keyboard's height and a
+        // list's header slid down after typing (1.24.0). Stopped here, no child sees them.
+        ViewCompat.setWindowInsetsAnimationCallback(findViewById(R.id.root), object : WindowInsetsAnimationCompat.Callback(WindowInsetsAnimationCompat.Callback.DISPATCH_MODE_STOP) {
+            override fun onProgress(insets: WindowInsetsCompat, running: MutableList<WindowInsetsAnimationCompat>) = insets
+        })
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             // With the frame, the predictive back gesture previews the screen below (native-chrome-android D1).
             override fun handleOnBackStarted(backEvent: BackEventCompat) { frame?.backStarted() }
@@ -586,6 +595,9 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
             intent?.action == Intent.ACTION_VIEW && intent.data?.scheme == "opentodo-open" -> {
                 // Pause and Resume only with the token of the Focus notification (any app can open this).
                 val path = Focus.authorize(this, intent.data?.schemeSpecificPart.orEmpty(), intent)
+                // Add task: the native sheet where native screens are on, as the + opens it (#3596).
+                val cold = web.url == null
+                if (path == ReminderSchedule.QUICK_ADD_PATH && frame?.addFromOutside(cold) == true) { if (cold) load("$base/"); return }
                 load(base + if (path.startsWith("/") && !path.startsWith("//")) path else "/")
             }
             web.url == null -> load("$base/")
@@ -933,7 +945,9 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
         val foreign = o != null && o != origin
         if (foreign) cameFromSignIn = true
         siteBar.visibility = if (foreign) View.VISIBLE else View.GONE
-        frame?.serverPage(!foreign)
+        // The capture screen of a share is the page's own, without the shell (#3527): the frame
+        // and a launch's native list step aside, or they would cover it and wait for a shell.
+        frame?.serverPage(!foreign && !ShareMapper.isCapturePage(url))
         if (foreign) siteHost.text = getString(R.string.site_bar_host, SignInFlow.hostOf(url))
     }
 
@@ -1122,6 +1136,14 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
     /** The system's "Alarms & reminders" page for the app; a device without it gets the app's own settings page. */
     override fun openAlarmSettings() {
         openSettings(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, 31) // inexact alarms stay when neither page opens
+    }
+
+    /**
+     * android-reminders-on-time: the app's details page, where Android 12+ keeps App battery usage
+     * (Unrestricted); the direct exemption dialog is reserved by Google Play, so it is never used.
+     */
+    override fun openBatterySettings() {
+        openSettings(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, 1)
     }
 
     /** The system page [action] for this app (from API [minSdk]), else the app's own settings page; whether one opened. */

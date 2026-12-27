@@ -709,7 +709,7 @@ A relative reminder of an open repeating task with a calendar rule (a habit incl
 - **THEN** no repeat fires on Wednesday; the next occurrence's reminder follows the new due date as before
 
 ### Requirement: Completed tasks withdraw their reminder notifications
-When a task is completed, on any device and by any member who can complete it, the server SHALL push a withdrawal carrying only the task id (and, for a completed occurrence of a repeating task, its series id) to the subscriptions that take reminders of every user who has a reminder on that task that is not deleted, not a location reminder, and was pushed in the last seven days; for a completed occurrence, of every user with such a reminder on its series, delivered or not. The web app's service worker SHALL close the reminder notifications it shows for that task or series and SHALL show nothing. Other notifications about the task SHALL stay. A subscription of a push service whose browser revokes subscriptions after pushes that show nothing (Safari's) SHALL NOT be sent a withdrawal. A skipped occurrence, a task created already completed, a reopening and a deletion SHALL send none.
+When a task is completed, on any device and by any member who can complete it, the server SHALL push a withdrawal carrying only the task id (and, for a completed occurrence of a repeating task, its series id) to the subscriptions that take reminders of every user who has a reminder on that task that is not deleted, not a location reminder, and was pushed in the last seven days; for a completed occurrence, of every user with such a reminder on its series, delivered or not. The web app's service worker SHALL close the reminder notifications it shows for that task or series and SHALL show nothing. Other notifications about the task SHALL stay. A subscription of a push service whose browser revokes subscriptions after pushes that show nothing (Safari's) SHALL NOT be sent a withdrawal. A skipped occurrence, a task created already completed, a reopening and a deletion SHALL send none. A reminder that was pushed and is then dismissed, or snoozed (its delivery cleared as a snooze re-arms it), on any device or through the API, SHALL send the same withdrawal, carrying only its task id, to its owner's subscriptions that take reminders, with the same exceptions for location reminders and Safari's push service (GitHub issue #3427); the change converges like any reminder op, and a device offline when the withdrawal is pushed gets it from its push service when it is back.
 
 #### Scenario: Completed on the phone
 - **WHEN** a reminder for "Call the dentist" was pushed to a user's phone and laptop, and the user completes the task on the phone
@@ -730,6 +730,10 @@ When a task is completed, on any device and by any member who can complete it, t
 #### Scenario: Safari
 - **WHEN** the user's Mac receives pushes through Safari and the task is completed elsewhere
 - **THEN** no withdrawal is sent to it and its notification stays until dismissed
+
+#### Scenario: Snoozed on the phone
+- **WHEN** a reminder for "Call the dentist" was pushed to a user's phone and laptop, and the user snoozes it on the phone
+- **THEN** the laptop's notification for "Call the dentist" closes, and the reminder fires again after the snooze
 
 ### Requirement: Repeating reminders
 A time reminder (relative, absolute or deadline) MAY repeat every 15 to 1,440 minutes. The interval SHALL be a field of the reminder, none unless set, written as a field-level operation applied locally first, so it can be set offline and converges by per-field last-writer-wins like every reminder field. Once the reminder's firing time has passed it SHALL fire again at that time plus each whole interval, until its task is completed or deleted, the reminder is deleted, or its interval is removed. The repeat firings SHALL be derived on each device and on the server from the firing time and the interval and SHALL never be written; a delivery or a dismissal at or after a repeat firing SHALL answer that firing only. A snooze SHALL make the interval count from the snoozed time. Setting or changing the interval SHALL NOT move the firing time or clear its delivered or dismissed state. An absolute reminder of a repeating task and location reminders SHALL NOT repeat. When a reminder also repeats on missed occurrence days, the later of the two firings SHALL apply. Away periods, archived or trashed projects and graduated habits SHALL hold a repeat firing as they hold any firing. The reminder editor in the task panel SHALL offer the interval as one Repeat choice, and a repeating reminder SHALL show a repeat mark naming its interval.
@@ -784,3 +788,73 @@ Settings → Notifications → Reminders SHALL offer **Reminder sound**, an acco
 #### Scenario: Two devices disagree
 - **WHEN** device A turns Reminder sound off and device B, both offline, turns it on later, and both sync
 - **THEN** every device shows it on
+
+### Requirement: Reminders in the app per device
+Settings → Notifications → Reminders SHALL offer a switch, Reminders in the app, on by default and stored on the device only. While it is off, the device SHALL show no in-app reminder card. Push notifications and the system notification a hidden tab shows on a device without push SHALL NOT be affected, and reminders SHALL keep firing on the account's other devices as before.
+
+#### Scenario: Off on the desktop, push on the phone
+- **WHEN** the user turns Reminders in the app off on the desktop and a reminder fires while the app is open there
+- **THEN** no card appears on the desktop, and the phone still gets the push notification
+
+#### Scenario: On again
+- **WHEN** the user turns the switch back on while a reminder is due and not dismissed
+- **THEN** its card appears
+
+### Requirement: A VAPID contact push services take
+The VAPID `sub` claim of web push SHALL be the server's origin only when it is an `https:` address on a public name, or a `mailto:` address. For an origin on a private name (no dot, an IP address, or a name under `.internal`, `.local`, `.localhost`, `.lan`, `.home`, `.home.arpa`, `.corp`, `.intranet`, `.private`, `.test`, `.invalid` or `.example`) or without a base URL, it SHALL be the project's address, so Apple's push service accepts it. Nothing is configured and no new request is made.
+
+#### Scenario: A private name
+- **WHEN** a server runs with `OPENTODO_BASE_URL=https://todo.internal` and sends a reminder to Safari
+- **THEN** the push carries the project's address as its contact and Apple delivers it
+
+### Requirement: Shared list change pushes
+A change that notifies a member (OpenSpec `activity-feed` "Notify me of changes to a shared list") SHALL also be pushed to the member's devices with push enabled, with no further per-device choice: the per-list switch is the opt-in. The server SHALL gather a list's changes for one member for 2 minutes from the first one and then send one push with all of them; a later change starts a new 2 minutes. Not while the member's away period pauses reminders. The payload SHALL carry the type `changes`, the list's id, the name of the person who changed it (never an email address), how many others changed it, how many tasks changed and up to 5 of their ids; it SHALL carry the list's name and the tasks' titles only when the device opted in to "include task titles", the account is not end-to-end encrypted and the values are readable. The notification SHALL be titled with the list's name, from the payload or the device's local store, else "A shared project changed" in the device's language, SHALL read like "Anna: Milk, Bread +1" with the titles from the payload or the local store, SHALL replace an earlier notification of the same list, and SHALL open the list when clicked. While the app is in front on the device, no system notification SHALL be shown. Pushes are best effort: one that cannot be sent, or that was waiting when the server restarted, is not retried, and the bell keeps the change.
+
+#### Scenario: Several changes, one push
+- **WHEN** Ben adds Milk, Bread and Eggs to Groceries within a minute and Ana has the switch on and push enabled on her laptop with titles
+- **THEN** 2 minutes after the first change the laptop shows one notification titled "Groceries" reading "Ben: Milk, Bread, Eggs"
+
+#### Scenario: Titles not opted in
+- **WHEN** Ana's device has push enabled without "include task titles"
+- **THEN** the payload carries no list name and no titles, and the notification shows those it finds in the device's local store
+
+#### Scenario: Encrypted account
+- **WHEN** Ana's account is end-to-end encrypted and her device opted in to titles
+- **THEN** the payload carries no list name and no titles
+
+#### Scenario: Switch off
+- **WHEN** Ana's device has push enabled and the switch for Groceries is off
+- **THEN** no push is sent for Ben's changes to Groceries
+
+#### Scenario: Away
+- **WHEN** Ana's away period pauses reminders and Ben changes Groceries
+- **THEN** no push is sent, and the bell shows the change
+
+### Requirement: Activity pushes in the Android app
+While delivery through UnifiedPush is on in the Android app, Settings → Notifications SHALL offer the same per-device kinds as a browser, each off until the user turns it on: Assigned to me, Mentions, Ready to start, Completed or reopened, Task page replies and Routine notices; reminders stay on. The device's subscription SHALL carry these choices, and changing one SHALL update it on the server; offline the change is not saved and the switch returns to what the server holds. The choices are per device, stored on the device and never synced.
+
+The app SHALL show every push of these kinds it receives, and the changes of a shared project the user follows (`activity-feed` "Notify me of changes to a shared list"), as a notification on a channel of its own, apart from reminders, worded like a browser's: who acted, with the task's title, or the project's name and the changed tasks' titles, only when the push carries them. A newer push about the same task or project SHALL replace the older notification. A tap SHALL open the task, the project, or the routine's run. Any other kind of push SHALL still show nothing.
+
+#### Scenario: Assigned with the app closed
+- **WHEN** Ben assigns "Book the venue" to Ana and her Android phone delivers through UnifiedPush with "Assigned to me" on and titles included
+- **THEN** the phone shows "Ben assigned you a task" with "Book the venue", and a tap opens that task
+
+#### Scenario: Kind off
+- **WHEN** Ana's phone has "Mentions" off and Ben mentions her
+- **THEN** no push reaches the phone, and the bell shows the mention
+
+#### Scenario: A shared project's changes
+- **WHEN** Ana follows Groceries with "Notify me of changes" and Ben adds Milk and Bread
+- **THEN** her phone shows one notification titled "Groceries" reading "Ben: Milk, Bread", and a tap opens Groceries
+
+#### Scenario: Without titles
+- **WHEN** "include task titles" is off on the phone and Ben completes a task assigned to Ana
+- **THEN** the phone shows "Ben completed a task" with no title
+
+#### Scenario: Push delivery off
+- **WHEN** delivery through UnifiedPush is off on the phone
+- **THEN** Settings shows no kinds, and the phone gets reminders from its own schedule as before
+
+#### Scenario: Silenced on its own
+- **WHEN** Ana turns off the "Activity from others" channel in Android's settings
+- **THEN** reminders still ring, and activity pushes show nothing

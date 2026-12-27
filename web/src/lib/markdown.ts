@@ -38,6 +38,8 @@ export type Block =
   | { t: 'table'; align: (string | null)[]; head: Inline[][]; rows: Inline[][][] }
   /** An embedded attachment of the same task (resolved by the renderer). */
   | { t: 'img'; id: string; alt: string }
+  /** Another note shown in place, `![Title](?note=<id>)` alone on a line; `Title#Heading` shows one section (note-embeds D1). */
+  | { t: 'embed'; id: string; label: string }
 
 /** What the caller can resolve while parsing: mention tokens of members. */
 export interface MarkdownOptions {
@@ -47,6 +49,7 @@ export interface MarkdownOptions {
 const LIST = /^ {0,3}([-*+]|(\d{1,9})[.)])\s+(.*)$/
 const FENCE = /^ {0,3}(```+|~~~+)\s*([^`\s]*)/
 const IMAGE = /^ {0,3}!\[((?:\\.|[^\]\\])*)\]\(attachment:([A-Za-z0-9_-]+)\)\s*$/
+const EMBED = /^ {0,3}!\[((?:\\.|[^\]\\])*)\]\(\?note=([A-Za-z0-9_-]+)\)\s*$/
 const RULE_CELL = /^:?-+:?$/
 const REF_HREF = /^\?(task|note|project)=([A-Za-z0-9_-]+)$/
 
@@ -157,6 +160,12 @@ export function parseMarkdown(src: string, depth = 0, opts: MarkdownOptions = {}
     const img = IMAGE.exec(line)
     if (img) {
       out.push({ t: 'img', id: img[2], alt: img[1].replace(/\\(.)/g, '$1') })
+      i++
+      continue
+    }
+    const embed = EMBED.exec(line)
+    if (embed) {
+      out.push({ t: 'embed', id: embed[2], label: embed[1].replace(/\\(.)/g, '$1') })
       i++
       continue
     }

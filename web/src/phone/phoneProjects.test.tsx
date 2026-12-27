@@ -86,6 +86,17 @@ describe('Projects on a phone', () => {
     await r.unmount()
   })
 
+  it('shows a reusable list\'s open tasks and no progress bar', async () => {
+    const list = await createProject({ name: 'Groceries' })
+    await updateProject(list, { reusable: true })
+    await setTaskCompleted(await createTask({ title: 'Milk', project_id: list }), true)
+    await createTask({ title: 'Bread', project_id: list })
+    const r = await open()
+    await waitFor(() => card(list)?.querySelector('[data-project-count]')?.textContent === '1 open task', 'the open count')
+    expect(card(list)!.querySelector('[data-project-progress]')).toBeNull()
+    await r.unmount()
+  })
+
   it('shows a feature tile only while its feature is on', async () => {
     await storeWorkspaces([workspace({ notes: false, habits: false })])
     await createProject({ name: 'Home' })
@@ -94,6 +105,16 @@ describe('Projects on a phone', () => {
     await waitFor(() => !document.querySelector('[data-feature-tile="notes"]'), 'no Notes tile')
     expect(document.querySelector('[data-feature-tile="calendar"]')).not.toBeNull()
     expect(document.querySelector('[data-new-project]')).not.toBeNull()
+    await r.unmount()
+  })
+
+  it('puts the feature tiles first, whatever the number of projects', async () => {
+    const home = await createProject({ name: 'Home' })
+    await createProject({ name: 'Work' })
+    const r = await open()
+    await waitFor(() => !!card(home) && !!document.querySelector('[data-feature-tiles]'), 'the cards and the tiles')
+    const tiles = document.querySelector('[data-feature-tiles]')!
+    expect(tiles.compareDocumentPosition(card(home)!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     await r.unmount()
   })
 

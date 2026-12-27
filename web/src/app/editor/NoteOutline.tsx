@@ -10,7 +10,8 @@ import { Icon, Menu, MenuCloseContext } from '../../ui'
 
 export type OutlineEntry = Pick<OutlineItem, 'level' | 'text'>
 /** Where the outline may show (D2): a column when the room is wide enough, else the menu; always the menu. */
-export type OutlinePlace = 'auto' | 'menu'
+/** 'none': the page's margin lists the headings (notes-atlas D3), so the note draws no outline of its own. */
+export type OutlinePlace = 'auto' | 'menu' | 'none'
 
 /** One outline line's height in the column, for the "+n more" cut. */
 export const LINE_PX = 30

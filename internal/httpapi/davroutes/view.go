@@ -41,7 +41,7 @@ type davView struct {
 	// the Inbox's name in the user's language, read on first use.
 	ws        *davWorkspaces
 	inboxName string
-	// today is the server's calendar date; bySeries groups the tasks pointing
+	// today is the user's date for their series (seriesToday); bySeries groups the tasks pointing
 	// at each series (occurrences.go, series-exceptions).
 	today    string
 	bySeries map[string][]opsync.Entity
@@ -73,7 +73,7 @@ func (d *davRequest) base() (*davView, error) {
 	}
 	ctx, uid := d.ctx(), d.user.ID
 	v := &davView{uid: uid, scope: d.scope, events: d.events, now: d.s.now(), baseURL: d.origin(), projects: map[string]opsync.Entity{}, roles: map[string]string{},
-		labels: map[string]string{}, byName: map[string]string{}, today: localToday(d.s.now()), projectsFetched: map[string]bool{}}
+		labels: map[string]string{}, byName: map[string]string{}, today: d.s.seriesToday(ctx, uid), projectsFetched: map[string]bool{}}
 	v.resetTasks()
 	var err error
 	// The cursor is read first: anything written while the view loads moves the

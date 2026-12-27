@@ -162,8 +162,11 @@ func HashSecret(plain string) string {
 	return hex.EncodeToString(sum[:])
 }
 
-// CreateClient registers a confidential client. Its secret is returned exactly
-// once and only its hash is stored.
+// CreateClient registers a client. A client whose redirect addresses are all
+// RFC 8252 loopback addresses is public: it holds no secret and authenticates
+// with PKCE alone, and the returned secret is empty. Any other client is
+// confidential; its secret is returned exactly once and only its hash is
+// stored.
 func (s *Store) CreateClient(ctx context.Context, name string, redirects []string, scope string, dynamic bool, createdBy string) (Client, string, error) {
 	if !ValidScope(scope) {
 		return Client{}, "", ErrInvalidScope
@@ -189,9 +192,12 @@ func (s *Store) CreateClient(ctx context.Context, name string, redirects []strin
 		CreatedBy:    createdBy,
 		CreatedAt:    s.now().UnixMilli(),
 	}
-	plain := ids.Secret(32)
-	c.secretHash = HashSecret(plain)
-	c.SecretSet = true
+	plain := ""
+	if !allLoopbackRedirects(redirects) {
+		plain = ids.Secret(32)
+		c.secretHash = HashSecret(plain)
+		c.SecretSet = true
+	}
 	_, err = s.db.ExecContext(ctx, `INSERT INTO mcp_oauth_client(id,name,secret_hash,redirect_uris,scope,dynamic,created_by,created_at)
 		VALUES(?,?,?,?,?,?,?,?)`,
 		c.ID, c.Name, c.secretHash, string(encoded), c.Scope, boolInt(c.Dynamic), c.CreatedBy, c.CreatedAt)
@@ -208,12 +214,21 @@ func (s *Store) Client(ctx context.Context, id string) (Client, error) {
 	return scanClient(row)
 }
 
-// Authenticate checks a client's secret in constant time. Every client holds a
-// secret; a row without one, or an empty secret, never authenticates.
+// Authenticate authenticates a client at the token or revocation endpoint. A
+// confidential client's secret is checked in constant time; a public loopback
+// client has no secret and is identified by its client id alone. Both PKCE at
+// the code exchange and the public client's lack of a secret are enforced; the
+// built-in app client never authenticates here.
 func (s *Store) Authenticate(ctx context.Context, id, secret string) (Client, error) {
 	c, err := s.Client(ctx, id)
 	if err != nil {
 		return Client{}, err
+	}
+	if c.Public() {
+		if secret != "" {
+			return Client{}, ErrBadSecret
+		}
+		return c, nil
 	}
 	if c.secretHash == "" || secret == "" {
 		return Client{}, ErrBadSecret
@@ -605,8 +620,9 @@ func scanGrant(row interface{ Scan(...any) error }) (Grant, error) {
 // AllowsRedirect reports whether uri is one of the client's registered
 // addresses. A stored entry that is a known platform's prefix matches the
 // prefix followed by one opaque segment, which is how a connector's
-// per-connection suffix is accepted; every other entry matches only itself
-// (mcp-oauth-connector-redirects D2).
+// per-connection suffix is accepted; a loopback redirect matches the same
+// host, path and query on any port (RFC 8252 §7.3); every other entry matches
+// only itself (mcp-oauth-connector-redirects D2).
 func (c Client) AllowsRedirect(uri string) bool {
 	if uri == "" {
 		return false
@@ -614,6 +630,12 @@ func (c Client) AllowsRedirect(uri string) bool {
 	for _, r := range c.RedirectURIs {
 		if platformPrefix(r) {
 			if strings.HasPrefix(uri, r) && opaqueSegment(uri[len(r):]) {
+				return true
+			}
+			continue
+		}
+		if IsLoopbackRedirect(r) {
+			if loopbackRedirectMatches(r, uri) {
 				return true
 			}
 			continue

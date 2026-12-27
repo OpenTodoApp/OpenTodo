@@ -9,6 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../lib/db'
 import { cacheIssueConnections } from '../lib/localData'
 import type { IssueConnection } from '../lib/types'
+import { act } from 'react'
 import { click, key, render, waitFor } from '../ui/test-utils'
 import { draftBody, draftOf } from './IssueEditor'
 import { filterText, IssuesPanel, stateLine } from './IssuesPanel'
@@ -184,7 +185,9 @@ describe('issues panel', () => {
     await waitFor(() => document.querySelector('[data-testid="issue-editor"]') !== null)
     const editor = document.querySelector('[data-testid="issue-editor"]')!
     expect([...editor.querySelectorAll('[data-issue-step] h3')].map((h) => h.textContent)).toEqual(['1Where', '2Access', '3Which issues and where they go'])
-    expect(editor.querySelector('[data-issue-provider="github"]')!.getAttribute('aria-checked')).toBe('true')
+    const choose = (el: HTMLSelectElement, v: string) => act(async () => { el.value = v; el.dispatchEvent(new Event('change', { bubbles: true })) })
+    const service = editor.querySelector<HTMLSelectElement>('select[aria-label="Service"]')!
+    expect(service.value).toBe('github')
     const host = editor.querySelector<HTMLInputElement>('input[aria-label="Host"]')!
     expect(host.value).toBe('https://github.com')
     expect(host.readOnly).toBe(true)
@@ -192,17 +195,37 @@ describe('issues panel', () => {
     const bar = editor.querySelector('[data-issue-actions]')!
     expect(bar.className).toContain('sticky')
     expect(buttons(bar).map((b) => b.textContent)).toEqual(['Cancel', 'Test', 'Connect'])
+    // GitHub, GitLab and Gitea offer every issue of the listed repositories (#3613); Jira does not, and falls back.
+    const which = () => editor.querySelector<HTMLSelectElement>('select[aria-label="Which issues"]')!
+    await choose(which(), 'all')
+    expect(editor.querySelector('input[aria-label="Repositories or projects"]')).not.toBeNull()
+    await choose(service, 'jira')
+    expect([...which().options].map((o) => o.value)).toEqual(['assigned', 'repositories'])
+    expect(which().value).toBe('repositories')
+    await choose(service, 'github')
     // GitLab makes the host editable.
-    await click(editor.querySelector('[data-issue-provider="gitlab"]')!)
+    await choose(service, 'gitlab')
     expect(editor.querySelector<HTMLInputElement>('input[aria-label="Host"]')!.readOnly).toBe(false)
     expect(editor.querySelector<HTMLInputElement>('input[aria-label="Host"]')!.value).toBe('https://gitlab.com')
+    // A hosted-only service asks for no host; one without labels hides the label filter.
+    await choose(service, 'linear')
+    expect(editor.querySelector('input[aria-label="Host"]')).toBeNull()
+    await choose(service, 'redmine')
+    expect(editor.querySelector<HTMLInputElement>('input[aria-label="Host"]')!.value).toBe('')
+    expect(editor.querySelector('input[aria-label="Only with these labels"]')).toBeNull()
     await r.unmount()
   })
 
   it('words states and filters, and sends a token only when typed', () => {
+    expect(filterText({ ...healthy, provider: 'jira', filter: { scope: 'repositories', repositories: ['WEB', 'OPS'], labels: [] } })).toBe('WEB, OPS')
+    expect(stateLine({ ...healthy, provider: 'trello', state: 'failed', last_error: 'invalid_response', last_error_at: NOW }, NOW)).toContain('like Trello')
+    expect(draftBody({ ...draftOf(healthy), provider: 'redmine', labels: 'bug' }).filter!.labels).toEqual([])
     expect(stateLine({ ...healthy, state: 'stopped', stopped_reason: 'token_missing' }, NOW)).toBe('No token is stored, for example after a restore. Enter it again.')
     expect(stateLine({ ...healthy, state: 'pending', last_success_at: null }, NOW)).toBe('Waiting for the first poll')
     expect(filterText({ ...healthy, filter: { scope: 'assigned', repositories: [], labels: [] } })).toBe('Assigned to you')
+    // Every issue of the listed repositories (#3613).
+    expect(filterText({ ...healthy, filter: { scope: 'all', repositories: ['acme/web', 'acme/api'], labels: [] } })).toBe('All issues · 2 repositories')
+    expect(draftBody({ ...draftOf(healthy), scope: 'all', repositories: 'acme/web' }).filter).toMatchObject({ scope: 'all', repositories: ['acme/web'] })
     const edit = draftBody(draftOf(healthy))
     expect('token' in edit).toBe(false)
     expect(edit.filter).toEqual(healthy.filter)

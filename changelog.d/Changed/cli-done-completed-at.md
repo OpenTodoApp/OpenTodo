@@ -1,0 +1,1 @@
+- **`ot done --completed-at`** records a task done on an earlier day, or corrects when a completed task was done. An agent token is told it cannot change a completion time, instead of the change being dropped (#3646).

@@ -3,7 +3,7 @@ import Foundation
 import UIKit
 
 // Siri, Shortcuts and the Action Button (OpenSpec change apple-shortcuts, design D4). The
-// intents never make a request: the two that open the app go through AppModel's addresses,
+// intents never make a request: those that open the app go through AppModel's addresses,
 // as the widgets and the icon's quick actions do, and "What's on today" answers from the
 // last Today publication. The phrases are translated in <lang>.lproj/AppShortcuts.strings (a
 // String Catalog of phrases needs iOS 17), the titles and answers in Shared/Localizable.xcstrings.
@@ -16,18 +16,6 @@ struct OpenTodayIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult {
         ShortcutRoute.today(AppModel.shared)
-        return .result()
-    }
-}
-
-/// Opens the app at quick add, empty (`/?add=`), like the widgets' add button.
-struct OpenQuickAddIntent: AppIntent {
-    static let title: LocalizedStringResource = "Open quick add"
-    static let openAppWhenRun: Bool = true
-
-    @MainActor
-    func perform() async throws -> some IntentResult {
-        ShortcutRoute.quickAdd(AppModel.shared)
         return .result()
     }
 }
@@ -78,6 +66,8 @@ struct OpenTodoShortcuts: AppShortcutsProvider {
             "What's on today in \(.applicationName)",
             "What do I have today in \(.applicationName)",
         ])
+        // Adds without opening the app (Intents/AddTaskIntent.swift). iOS takes ten shortcuts at most.
+        AppShortcut(intent: AddTaskIntent(), phrases: ["Add a task in \(.applicationName)", "Add a task to \(.applicationName)"])
         AppShortcut(intent: OpenTodayIntent(), phrases: ["Open Today in \(.applicationName)"])
         AppShortcut(intent: OpenQuickAddIntent(), phrases: ["Open quick add in \(.applicationName)"])
         AppShortcut(intent: NewNoteIntent(), phrases: ["New note in \(.applicationName)"])

@@ -98,6 +98,8 @@ export function screens(ids, base) {
     ...(ids.habit ? [
       { name: 'habits', path: '/habits', ready: (p) => p.locator('[data-habit-row]').first().waitFor() },
       { name: 'habit', path: `/habits/${ids.habit}`, ready: (p) => p.locator('[data-habit-page]').waitFor() },
+      { name: 'partner', path: `/habits/with/${ids.partner}`, ready: (p) => p.locator('[data-cheer-bar]').waitFor() },
+      { name: 'cheering', path: `/habits/with/${ids.cheering}`, ready: (p) => p.locator('[data-cheer-bar]').waitFor() },
     ] : []),
     { name: 'focus', path: '/focus', ready: (p) => p.locator('[data-focus]').first().waitFor() },
     { name: 'trash', path: '/trash', ready: (p) => p.getByText('Old shopping list').first().waitFor(), overlays: ['trash-row-menu', 'trash-page-menu'] },
@@ -308,10 +310,11 @@ export const OVERLAYS = {
     await trigger.click()
     return { overlay: p.getByRole('dialog', { name: 'Notifications' }), trigger, kind: 'popover' }
   },
-  // Search and commands (search-and-command-palette 1.3), from the header button.
+  // Search and commands (search-and-command-palette 1.3), from the header button, or from 768 px
+  // with a fine pointer the sidebar's Search field that takes its place (calm-precise-desktop D2).
   async 'command-palette'(p) {
     await openSidebar(p)
-    const trigger = p.locator('[data-palette-button]')
+    const trigger = p.locator('[data-palette-button]:visible, [data-palette-field]:visible').first()
     await trigger.click()
     const overlay = p.getByRole('dialog', { name: 'Search and commands' })
     await overlay.getByRole('option').first().waitFor()

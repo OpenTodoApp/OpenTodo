@@ -427,6 +427,20 @@ func TestLabelsCrud(t *testing.T) {
 	resp, out = e.do("PATCH", "/api/v1/labels/"+id, map[string]any{"name": ""})
 	e.mustStatus(resp, 400, out)
 
+	// An icon is a catalogue name or null (OpenSpec change label-icons).
+	resp, out = e.do("PATCH", "/api/v1/labels/"+id, map[string]any{"icon": "shopping-cart"})
+	e.mustStatus(resp, 200, out)
+	if out["icon"] != "shopping-cart" {
+		t.Fatalf("icon = %v", out)
+	}
+	resp, out = e.do("PATCH", "/api/v1/labels/"+id, map[string]any{"icon": "nope"})
+	e.mustStatus(resp, 400, out)
+	resp, out = e.do("PATCH", "/api/v1/labels/"+id, map[string]any{"icon": nil})
+	e.mustStatus(resp, 200, out)
+	if out["icon"] != nil {
+		t.Fatalf("cleared icon = %v", out)
+	}
+
 	resp, out = e.do("GET", "/api/v1/labels", nil)
 	e.mustStatus(resp, 200, out)
 	if n := len(out["labels"].([]any)); n != 2 {

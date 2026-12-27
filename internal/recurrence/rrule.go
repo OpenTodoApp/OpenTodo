@@ -39,7 +39,11 @@ func (r Rule) RRULE() string {
 		}
 		parts = append(parts, "FREQ=MONTHLY", "BYMONTHDAY="+strings.Join(days, ","))
 	case kLastDay:
-		parts = append(parts, "FREQ=MONTHLY", "BYMONTHDAY=-1")
+		parts = append(parts, "FREQ=MONTHLY")
+		if r.interval > 1 {
+			parts = append(parts, "INTERVAL="+strconv.Itoa(r.interval))
+		}
+		parts = append(parts, "BYMONTHDAY=-1")
 	case kWorkday:
 		parts = append(parts, "FREQ=MONTHLY")
 		if r.interval > 1 {
@@ -276,6 +280,10 @@ func FromRRULE(value, due string) (rule Rule, ok bool) {
 			if interval > 1 {
 				if hasAnchor && n == ad {
 					return plain(uMonth)
+				}
+				if n == -1 {
+					r.kind, r.interval = kLastDay, interval
+					return r, true
 				}
 				return Rule{}, false
 			}

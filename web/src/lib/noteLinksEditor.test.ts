@@ -19,7 +19,7 @@ const para = (...runs: { text: string; marks: Record<string, Record<string, unkn
 
 function refs(doc: import('prosemirror-model').Node) {
   const out: { href: string; label: string }[] = []
-  doc.descendants((n) => { if (n.type === schema.nodes.ref) out.push(n.attrs as { href: string; label: string }) })
+  doc.descendants((n) => { if (n.type === schema.nodes.ref) out.push({ href: n.attrs.href as string, label: n.attrs.label as string }) })
   return out
 }
 

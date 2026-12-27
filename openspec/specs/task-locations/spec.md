@@ -215,3 +215,70 @@ If the map cannot be shown (no WebGL, the style unavailable, offline at load), t
 #### Scenario: Map unavailable
 - **WHEN** the map style answers 502 `maps_unavailable` on a wide screen
 - **THEN** the page shows the list alone, with New location, Edit and the counts working
+
+### Requirement: Open in maps on an iPhone or iPad
+On an iPhone or iPad, in the iOS app or a browser, **Open in maps** SHALL open an `https://maps.apple.com/` address for the place, which opens the Maps app, instead of a `geo:` link, which neither handles. Other phones keep the `geo:` link and computers OpenStreetMap.
+
+#### Scenario: Tap Open in maps in the iOS app
+- **WHEN** the person taps Open in maps on a task with a place in the iOS app
+- **THEN** the Maps app opens on that place
+
+### Requirement: Nearby list
+The Nearby list SHALL show the open, listed tasks not assigned to someone else whose location has coordinates readable here (the linked saved location's while it exists, else the task's own) within a radius of the device, grouped by saved location or point under its name and straight-line distance, nearest first. The radius SHALL be 500 m, 2 km (default) or 5 km, kept on the device. Rows SHALL be ordinary task rows.
+
+#### Scenario: Errands around
+- **WHEN** the person is 200 m from the saved location "Sport Center", which two open tasks link to, and 1 km from a task with its own coordinates, and the radius is 2 km
+- **THEN** "Sport Center · 200 m" is listed first with both tasks, then the other task's location with 1 km
+
+#### Scenario: Nothing near
+- **WHEN** no open task's location is within 2 km
+- **THEN** the screen says "Nothing within 2 km." and offers to widen to 5 km, which this device then keeps
+
+#### Scenario: A saved location moves
+- **WHEN** the person drags the pin of a saved location 30 km away
+- **THEN** its tasks leave the Nearby list, as their location follows the saved location
+
+#### Scenario: Offline
+- **WHEN** the device is offline and the person opens Nearby
+- **THEN** the list is worked out from the tasks and locations on the device, and no request is made
+
+### Requirement: Nearby position
+The position SHALL be read only on the device: on "Use my position", at once when already allowed, and on "Update position" or on coming back to the screen. It SHALL be kept in memory only, never in synced data, storage or a request. Nearby SHALL send no notification.
+
+#### Scenario: First use
+- **WHEN** the person opens Nearby for the first time
+- **THEN** the screen says what it shows and offers "Use my position", and the position is not read until they tap it
+
+#### Scenario: Position refused
+- **WHEN** the person refuses the position
+- **THEN** the screen says the position was not shared and offers to try again, and the rest of the app is unchanged
+
+#### Scenario: Position stays on the device
+- **WHEN** the person uses Nearby with their position
+- **THEN** no request to the server carries the position, and nothing synced changes
+
+### Requirement: Nearby placement
+Nearby SHALL be at `/nearby`, in the command palette, in the sidebar's More group right after Locations (never primary), and one of the places the phone's tab bar can hold. It SHALL be on while the workspace's Locations feature is on.
+
+#### Scenario: In the tab bar
+- **WHEN** the person puts Nearby in the tab bar's third place in Settings → Appearance → Layout
+- **THEN** the bar shows Nearby there on the web and in the native apps, and a tap opens it
+
+#### Scenario: Locations off
+- **WHEN** the workspace has Locations turned off
+- **THEN** Nearby is in neither the More group nor the palette, and `/nearby` shows the feature's off state
+
+### Requirement: Open in maps destination
+Settings → Features → Maps SHALL offer "Open in maps" with Automatic, OpenStreetMap, Google Maps, Apple Maps and Custom, kept on the device and never synced. Automatic SHALL keep the behaviour of "Setting a location" and "Open in maps on an iPhone or iPad". A provider SHALL open its own https address for the coordinates on every device. Custom SHALL take a link with `{lat}` and `{lon}` and use it only when it is an `https://` address with a host and both placeholders; otherwise "Open in maps" SHALL behave as Automatic.
+
+#### Scenario: Google Maps on a computer
+- **WHEN** the person picks Google Maps on a computer and opens a task's location with coordinates 45.4642, 9.19
+- **THEN** "Open in maps" opens `https://www.google.com/maps/search/?api=1&query=45.4642,9.19`
+
+#### Scenario: A custom link
+- **WHEN** the person picks Custom and enters `https://yandex.com/maps/?pt={lon},{lat}&z=16`
+- **THEN** "Open in maps" opens that link with the place's longitude and latitude in it
+
+#### Scenario: A link that is not https
+- **WHEN** the custom link is `javascript:alert({lat},{lon})` or lacks `{lon}`
+- **THEN** "Open in maps" behaves as Automatic

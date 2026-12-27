@@ -36,7 +36,7 @@ While sync works, the sidebar shows nothing about it. When something needs a loo
 
 An hourglass means it clears up by itself; a red alert waits for you. The count is of individual changes, not tasks.
 
-Click the status to sync now. **Settings → Data** shows the last sync and whether **live updates** bring other devices' changes within seconds. **Sync now** in the command palette syncs at any time; on a phone, pull a page down.
+Open the status and choose **Retry** to sync now. **Copy** copies a diagnostic report without the server’s error message. The details close when sync recovers. **Settings → Data** shows the last sync and whether **live updates** bring other devices' changes within seconds. **Sync now** in the command palette syncs at any time; on a phone, pull a page down.
 
 ## Several devices
 

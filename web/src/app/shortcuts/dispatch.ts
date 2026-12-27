@@ -5,11 +5,11 @@
 // registry (`web/src/lib/shortcuts.ts`) in the innermost active scope first, and
 // runs once. No DOM beyond the event and `document.activeElement`, so tests drive
 // it with plain frames and synthetic events.
-import { type Chord, chordKey, chordsOf, matchesChord, physicalShortcutKey, SEQUENCE_STEPS, SHORTCUTS, type Shortcut, type ShortcutScope } from '../../lib/shortcuts'
+import { type Chord, chordKey, chordsOf, isTypingTarget, matchesChord, physicalShortcutKey, SEQUENCE_STEPS, SHORTCUTS, SHORTCUT_SEQUENCE_MS, type Shortcut, type ShortcutScope } from '../../lib/shortcuts'
 import { resettable } from '../../lib/moduleState'
 import { inlineKey } from '../../lib/direction'
 import { createSignal } from '../../lib/store'
-import { isCharacterKey, singleKeysOn } from './singleKeys'
+import { isCharacterKey, singleKeysOn } from '../../lib/singleKeys'
 import { composing } from '../../lib/composeKey'
 
 export type ShortcutHandler = (e: KeyboardEvent, s: Shortcut, chord: Chord) => boolean | void
@@ -32,7 +32,6 @@ export interface ScopeFrame {
 
 const DEPTH: Record<ShortcutScope, number> = { vim: 8, editor: 7, panel: 6, board: 5, timeline: 5, list: 4, calendar: 4, view: 3, global: 2 }
 const MODIFIERS = new Set(['Shift', 'Control', 'Alt', 'Meta'])
-const PREFIX_MS = 800
 
 let frames: ScopeFrame[] = []
 let order = 0
@@ -66,7 +65,7 @@ const notifyPrefix = prefix.notify
 function armPrefix(seq: Chord[]): void {
   pending = seq
   clearTimeout(pendingTimer)
-  if (!held) pendingTimer = setTimeout(clearPrefix, PREFIX_MS)
+  if (!held) pendingTimer = setTimeout(clearPrefix, SHORTCUT_SEQUENCE_MS)
   notifyPrefix()
 }
 
@@ -96,7 +95,7 @@ export function holdPrefix(on: boolean): void {
   if (!pending.length) return
   held = on
   clearTimeout(pendingTimer)
-  if (!on) pendingTimer = setTimeout(clearPrefix, PREFIX_MS)
+  if (!on) pendingTimer = setTimeout(clearPrefix, SHORTCUT_SEQUENCE_MS)
 }
 
 /** Arms the `g` prefix from outside (the Vim layer's `gg` shares it). */
@@ -106,11 +105,7 @@ export function armGPrefix(): void {
 
 // ---------------------------------------------------------------- guards
 
-/** A text entry control has focus: single-key shortcuts stay out of it. */
-export function isTypingTarget(target: EventTarget | null): boolean {
-  const t = target as HTMLElement | null
-  return !!t && typeof t.tagName === 'string' && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || !!t.isContentEditable)
-}
+export { isTypingTarget } from '../../lib/shortcuts'
 
 /**
  * A control Enter activates on its own (a button, a link, a tab, a menu item): the

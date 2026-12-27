@@ -4,6 +4,7 @@
 // no project chip, and date-sorted views carry no sort note.
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { setTaskOpen } from '../lib/userPrefs'
 import { db } from '../lib/db'
 import { setDateTime } from '../lib/dates'
 import { createProject, createTask, resetDeviceId } from '../lib/ops'
@@ -145,3 +146,6 @@ describe('selection', () => {
     await r.unmount()
   })
 })
+
+// These tests open tasks as pages: the side panel became the default with calm-precise-desktop (D6).
+beforeEach(async () => { await setTaskOpen('page') })

@@ -16,6 +16,7 @@ import (
 func TestFindFreeTimeCountsCalendarEvents(t *testing.T) {
 	e := ownerEnv(t)
 	feedsOn(t, e)
+	calendarDay(e)
 	yes := true
 	if err := e.hooks.SeedAllowPrivate(context.Background(), &yes); err != nil {
 		t.Fatal(err)

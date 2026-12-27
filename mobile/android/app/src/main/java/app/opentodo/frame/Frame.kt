@@ -23,6 +23,7 @@ import app.opentodo.contract.ShellCounts
 import app.opentodo.contract.ShellFrame
 import app.opentodo.contract.ShellNavigated
 import app.opentodo.contract.ShellTab
+import app.opentodo.contract.ShellBarPress
 import app.opentodo.contract.ShellTabPress
 import androidx.compose.ui.unit.dp
 import app.opentodo.kit.ProvideKit
@@ -60,6 +61,10 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     private val coldMax = Runnable { endColdStart() }
     /** The web app said `ready`: its tasks are loaded, so its lists show them (not their empty state). */
     private var loaded = false
+    /** An Add task from outside the app (the launcher shortcut, the tile) waiting for the web app (#3596). */
+    private var addPending = false
+    /** The web app sent its first `chrome`; the cold start's placeholder chrome is not it (#3643). */
+    private var chromeSeen = false
     private val stack = NavStack<Bitmap>(PICTURES)
     /** The picture under the page (the screen below, while it slides). */
     private val under = layer()
@@ -275,6 +280,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         bridge = b
         webPage = web
         loaded = false
+        chromeSeen = false
         stack.clear()
         val ch = b.channel ?: return
         // `ready` comes once the tasks are loaded, after the first `navigated`: the stack stays.
@@ -283,6 +289,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
             update(force = true)
             // The sheet's words and dates are there before the first tap.
             if (hosted) quickAdd.warm()
+            addFromOutsideNow()
             // The cold start's picture stays until the lists are drawn with their tasks.
             if (coldShown) afterWebDraw { endColdStart() }
         }
@@ -290,7 +297,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         ch.on("covered") { d -> covered = d?.optBoolean("covered") == true; showToday() }
         ch.on("frame-setting") { d -> d?.let { prefs.nativeScreens = it.optBoolean("on"); update() } }
         // A web app that says nothing of `projects` is from before calm-mobile: its bar ends with Search.
-        ch.on("chrome") { d -> read(d) { ShellChrome.fromJson(it) }?.let { chrome = it; ui.projects = it.projects == true; showChrome() } }
+        ch.on("chrome") { d -> read(d) { ShellChrome.fromJson(it) }?.let { chrome = it; chromeSeen = true; ui.projects = it.projects == true; showChrome(); addFromOutsideNow() } }
         ch.on("navigated") { d -> read(d) { ShellNavigated.fromJson(it) }?.let(::navigated) }
         // A locked or signed-out account leaves no picture of its pages behind (D5).
         ch.on("locked") { forgetPictures(); cold.forget(); endColdStart(); coldList = null; quickAdd.forget(); showToday() }
@@ -304,7 +311,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
             ProvideKit(b.theme) { SidebarScreen(sidebar, rail = false, addLabel = androidx.compose.ui.res.stringResource(app.opentodo.R.string.frame_add_task), onAdd = { closeDrawer(); add() }) }
         }
         railLayer.setContent {
-            ProvideKit(b.theme) { FrameTabletRail(ui, onMenu = { openDrawer() }, onTap = { tab(it, hold = false) }, onAdd = { add() }) }
+            ProvideKit(b.theme) { FrameTabletRail(ui, onMenu = { openDrawer() }, onTap = { tab(it, hold = false) }, onAdd = { add() }, onItem = { item(it) }) }
         }
         addLayer.setContent { ProvideKit(b.theme) { QuickAddSheet(quickAdd) } }
         todayLayer.setContent {
@@ -312,7 +319,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         }
         bar.setContent {
             ProvideKit(b.theme) {
-                FrameTabBar(ui, reduceMotion(), onTap = { tab(it, hold = false) }, onHold = { hold(it) }, onAdd = { add() })
+                FrameTabBar(ui, reduceMotion(), onTap = { tab(it, hold = false) }, onHold = { hold(it) }, onAdd = { add() }, onItem = { item(it) })
             }
         }
     }
@@ -321,6 +328,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     fun serverPage(on: Boolean) {
         if (onServerPage == on) return
         onServerPage = on
+        // A launch's native list waits for the shell; a page without one never sends it (#3527).
+        if (!on) coldList = null
         update()
     }
 
@@ -358,6 +367,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
                     ui.inbox = c.inbox
                     ui.today = c.today
                     ui.tabs = c.tabs ?: FrameUi.DEFAULT_TABS
+                    ui.bar = c.bar
                 }
             }
         } else if (!on) countsSub?.let { ch.unsubscribe(it); countsSub = null; counts = null }
@@ -392,7 +402,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
                 todayLayer.setContent { ProvideKit(coldTheme) { current?.let { c -> key(c) { ListScreen(c, TAB_BAR_ROOM_DP.dp) } } } }
                 todayLayer.visibility = View.VISIBLE
                 chrome = ShellChrome(shown = true, minimised = false, add = true)
-                last?.let { ui.inbox = it.inbox; ui.today = it.today; ui.tabs = it.tabs ?: FrameUi.DEFAULT_TABS }
+                last?.let { ui.inbox = it.inbox; ui.today = it.today; ui.tabs = it.tabs ?: FrameUi.DEFAULT_TABS; ui.bar = it.bar }
                 showChrome()
                 return true
             }
@@ -407,7 +417,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         // On the main looper, not the page: nothing about the page can keep the picture up longer.
         main.postDelayed(coldMax, COLD_MAX_MS)
         chrome = ShellChrome(shown = true, minimised = false, add = true)
-        last?.let { ui.inbox = it.inbox; ui.today = it.today; ui.tabs = it.tabs ?: FrameUi.DEFAULT_TABS }
+        last?.let { ui.inbox = it.inbox; ui.today = it.today; ui.tabs = it.tabs ?: FrameUi.DEFAULT_TABS; ui.bar = it.bar }
         showChrome()
         return true
     }
@@ -505,6 +515,12 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         channel()?.intent("tab", ShellTabPress(tab = t, hold = if (hold) true else null).toJson()) {}
     }
 
+    /** A place of the person's bar that is not a built-in tab (tab-bar-places D6): the web app opens it. */
+    private fun item(id: String) {
+        capture(force = true)
+        channel()?.intent("item", ShellBarPress(id = id).toJson()) {}
+    }
+
     /** The add button: the native sheet over the list on screen where it adds a task, else the web app's own (D4). */
     internal fun add() {
         if (chrome.addTask == true && channel() != null) openQuickAdd(stack.top?.route ?: "/") else intent("open-quick-add")
@@ -515,6 +531,31 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         if (t != ShellTab.INBOX || chrome.addTask == null || channel() == null) return tab(t, hold = true)
         tab(t, hold = false)
         openQuickAdd("/")
+    }
+
+    /**
+     * Add task from outside the app (the launcher shortcut, the quick settings tile, #3596): the
+     * native sheet, as the + opens it, where native screens are on. False where they are off or
+     * the page is not the web app, and the caller opens the web app's `?add=` as before. On a
+     * cold start the sheet waits for the web app to be ready; a web app without the native sheet
+     * then opens its own.
+     */
+    fun addFromOutside(cold: Boolean): Boolean {
+        if (!prefs.nativeScreens) return false
+        if (!cold && !(loaded && hosted && channel() != null)) return false
+        addPending = true
+        if (!cold) addFromOutsideNow()
+        return true
+    }
+
+    private fun addFromOutsideNow() {
+        if (!addPending || !loaded || channel() == null) return
+        // `chrome` comes with the first screen; until it does, the next event decides. The
+        // cold start's placeholder chrome (shown, no `addTask`) must not decide early (#3643).
+        val decision = addOutside(hosted, chromeSeen, chrome.addTask)
+        if (decision == AddOutside.WAIT) return
+        addPending = false
+        if (decision == AddOutside.NATIVE) openQuickAdd(stack.top?.route ?: "/") else intent("open-quick-add")
     }
 
     private fun openQuickAdd(route: String, section: String? = null) {
@@ -543,6 +584,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         // An older web app says nothing: its screen is kept as before.
         topLaunch = n.launch
         ui.current = FrameUi.tabOf(n.route)
+        ui.barItem = n.barItem
         coldList = null
         topList = n.list == true
         if (topList) listRoutes.add(n.route)
@@ -836,6 +878,19 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     private inline fun <T> read(d: JSONObject?, parse: (JSONObject) -> T): T? = try { d?.let(parse) } catch (e: ContractException) { null }
 
     companion object {
+        /** What an outside Add task does once the web app is ready (#3596, #3643). */
+        enum class AddOutside { WAIT, NATIVE, WEB }
+
+        /**
+         * Hosted, the native sheet waits for the web app's first `chrome` (its `addTask`);
+         * a `chrome` without one (an older web app) opens the web sheet, as does not hosted.
+         */
+        internal fun addOutside(hosted: Boolean, chromeSeen: Boolean, addTask: Boolean?): AddOutside = when {
+            hosted && !chromeSeen -> AddOutside.WAIT
+            hosted && addTask == true -> AddOutside.NATIVE
+            else -> AddOutside.WEB
+        }
+
         /** Every this many views, the native list's view is kept (2.4). */
         const val KEEP_EVERY = 10
         /** A task's page, which the detail pane shows (D3). */

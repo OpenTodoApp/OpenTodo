@@ -252,6 +252,12 @@ func recordFields(row Entity, id, from, date string, now int64) map[string]json.
 		"completed_at":    json.RawMessage("null"),
 		"skipped":         json.RawMessage("false"),
 		"project_id":      json.RawMessage("null"),
+		// Whoever created the series created its records and pieces too
+		// (task-created-by D5); null when unknown, never the writer's id.
+		"created_by": json.RawMessage("null"),
+	}
+	if by := StringOf(row["created_by"]); by != "" {
+		rec["created_by"] = JSONOf(by)
 	}
 	encrypted := e2ee.IsCiphertextJSON(row["title"])
 	for _, f := range []string{"title", "description", "project_id", "parent_id", "priority", "labels", "position", "estimate_minutes"} {
@@ -271,6 +277,10 @@ func recordFields(row Entity, id, from, date string, now int64) map[string]json.
 		if v := StringOf(row[f]); v != "" {
 			rec[f] = JSONOf(v)
 		}
+	}
+	// The co-assignees, like the assignee (multiple-assignees).
+	if l := idList(row["co_assignees"]); len(l) > 0 {
+		rec["co_assignees"] = JSONOf(l)
 	}
 	if loc := row["location"]; !IsNull(loc) && !encrypted {
 		rec["location"] = loc

@@ -24,10 +24,11 @@ import { inboxParents, isInboxTask, type InboxParentOf } from './inbox'
 import { priorityName } from './priority'
 import { uuid } from './ids'
 import { workspaceFields } from './workspaces'
-import { lastList, type LastList } from './lastList'
+import { lastList, openableList, type LastList } from './lastList'
 import { compareManual, orderRank } from './viewOrder'
 import { spanOf } from './span'
 import { startClock, startMoment } from './startClock'
+import { startTimeHolds } from './startTimeHold'
 
 // ---- Today and Upcoming selection (OpenSpec change `deadlines`, design D3) ----
 // One definition shared by the list, its grouping and the sidebar count.
@@ -58,12 +59,21 @@ function hardDate(task: Pick<Task, 'due' | 'deadline'>, today: string): boolean 
   return (!!task.due && localDueOf(task.due).date <= today) || (deadline !== null && deadline <= today)
 }
 
+/** A due date or deadline before today: overdue, so it wins over a start time too. */
+function pastDate(task: Pick<Task, 'due' | 'deadline'>, today: string): boolean {
+  const deadline = task.deadline ?? null
+  return (!!task.due && localDueOf(task.due).date < today) || (deadline !== null && deadline < today)
+}
+
 /**
  * Today lists open tasks due today or earlier, whose deadline is today or past,
- * or whose start date has come. A hard date wins over deferral and Someday.
+ * or whose start date has come. A hard date wins over deferral and Someday. With Wait
+ * for start times on (`hold`, the account's choice), a start time later today keeps a
+ * task due today out until then (GitHub issue #3195); an overdue task stays.
  */
-export function inToday(item: DatedTask, today: string): boolean {
+export function inToday(item: DatedTask, today: string, hold = startTimeHolds()): boolean {
   if (item.completed_at) return false
+  if (hold && timeAhead(item, today) && !pastDate(item, today)) return false
   return hardDate(item, today) || isStarted(item, today)
 }
 
@@ -80,16 +90,16 @@ export function openCount(task: Pick<Task, 'completed_at' | 'start'>, today: str
 /** The Later group of a project or Inbox view: deferred or parked. */
 export const inLater = (item: StartTask, today: string): boolean => isSomeday(item) || isDeferred(item, today)
 
-/** Within Today, the Overdue group: due before today, or deadline passed and not planned for today. */
 /**
- * A habit measured over periods ("2 times a week") rests on a past day between
- * check-ins: its series date names an occurrence, never a missed day, so it is
- * never late (#2948). Read from the task alone, so habits.ts stays out of the first load.
+ * A habit is never late (#2948, #3482): a day it was not kept is missed, never overdue,
+ * and a target habit's series date names an occurrence, never a missed day. Read from
+ * the task alone, so habits.ts stays out of the first load.
  */
-export function restsBetweenCheckIns(x: Pick<Task, 'habit' | 'habit_target' | 'habit_period'>): boolean {
-  return !!x.habit && (x.habit_target ?? 0) > 0 && (x.habit_period === 'week' || x.habit_period === 'month')
+export function neverLate(x: Pick<Task, 'habit'>): boolean {
+  return !!x.habit
 }
 
+/** Within Today, the Overdue group: due before today, or deadline passed and not planned for today. */
 export function overdueInToday(item: DatedTask, today: string): boolean {
   const due = item.due ? localDueOf(item.due).date : null
   const deadline = item.deadline ?? null
@@ -102,10 +112,8 @@ export function inUpcoming(item: DatedTask, today: string): boolean {
   // A span is listed once, under its first day, and only before it (multi-day-tasks D5).
   if (spanOf(item)) return !item.completed_at && isDeferred(item, today)
   if (item.completed_at) return false
-  // A deferred task without a project has no Later group to hold it; keep it reachable in Upcoming under its due date.
-  if (item.project_id === null && isDeferred(item, today) && item.due) { // inbox-rule-ok: a scheduled task, listed in Upcoming
-    return localDueOf(item.due).date > today
-  }
+  // A deferred task with a do-on date is listed under that date, with a project or without (GitHub issue #3208).
+  if (isDeferred(item, today) && item.due) return localDueOf(item.due).date > today
   if (!isActive(item, today)) return false
   if (item.due) return localDueOf(item.due).date > today
   const deadline = item.deadline ?? null
@@ -151,6 +159,8 @@ export interface DisplayOptions {
   cardNotes: boolean
   /** The List layout nests subtasks under matching parents (GitHub issue 1108). */
   nested: boolean
+  /** Tasks without a date first under a date order or grouping (GitHub issue #3264). */
+  undatedFirst: boolean
 }
 
 function pick<T extends string>(value: unknown, allowed: readonly T[], fallback: T): T {
@@ -172,7 +182,7 @@ export function viewOptions(v: Pick<View, 'kind' | 'group_by' | 'sort_by' | 'sor
 }
 
 /** The display options of a view; a row written before views-and-display (no fields) shows everything as before. */
-export function displayOptions(v: Partial<Pick<View, 'layout' | 'show_completed' | 'hidden_props' | 'card_notes' | 'subtasks'>>): DisplayOptions {
+export function displayOptions(v: Partial<Pick<View, 'layout' | 'show_completed' | 'hidden_props' | 'card_notes' | 'subtasks' | 'undated'>>): DisplayOptions {
   return {
     layout: pick(v.layout, VIEW_LAYOUTS, 'list'),
     showCompleted: v.show_completed === true,
@@ -180,6 +190,8 @@ export function displayOptions(v: Partial<Pick<View, 'layout' | 'show_completed'
     cardNotes: v.card_notes === true,
     // Nest subtasks (GitHub issue 1108): only the exact value nests.
     nested: v.subtasks === 'nested',
+    // Undated first (#3264): only the exact value; "" and anything else read as last.
+    undatedFirst: v.undated === 'first',
     hidden: readHiddenProps(v.hidden_props),
   }
 }
@@ -257,7 +269,7 @@ export async function createView(input: NewView): Promise<string> {
   return id
 }
 
-export type ViewPatch = Partial<Pick<View, 'name' | 'query' | 'group_by' | 'sort_by' | 'sort_dir' | 'color' | 'position' | 'layout' | 'show_completed' | 'hidden_props' | 'row_layout' | 'icon' | 'card_notes' | 'subtasks'>>
+export type ViewPatch = Partial<Pick<View, 'name' | 'query' | 'group_by' | 'sort_by' | 'sort_dir' | 'color' | 'position' | 'layout' | 'show_completed' | 'hidden_props' | 'row_layout' | 'icon' | 'card_notes' | 'subtasks' | 'undated'>>
 
 /** Edit a view: one op per changed field. The kind is fixed at creation; panels go through setPanels. */
 export async function updateView(id: string, patch: ViewPatch): Promise<void> {
@@ -479,6 +491,8 @@ export interface FieldSortContext {
   fieldPlacement?: FieldPlacement
   /** The urgency order's score of a task (urgency-sort), null without one; without it the order reads as due date. */
   score?: (task: Task) => number | null
+  /** Tasks without a value first under a date order: due date, deadline or a date field (GitHub issue #3264). */
+  undatedFirst?: boolean
 }
 
 interface SortableFieldValue {
@@ -516,6 +530,8 @@ function fieldValueFor(task: Task, selectedName: string, fieldsOf: (projectId: s
  */
 export function compareTasks(sortBy: SortBy, dir: SortDir, context?: FieldSortContext): (a: Task, b: Task) => number {
   const sign = dir === 'desc' ? -1 : 1
+  // Undated last in either direction, or first when the list asks for it (#3264).
+  const blank = context?.undatedFirst ? -1 : 1
   const fallback = (a: Task, b: Task) =>
     compareDue(a.due, b.due) || a.priority - b.priority || a.position - b.position || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
   const selectedId = fieldSortId(sortBy)
@@ -532,7 +548,7 @@ export function compareTasks(sortBy: SortBy, dir: SortDir, context?: FieldSortCo
     return (a, b) => {
       const av = valueOf(a)
       const bv = valueOf(b)
-      if (!av || !bv) return (av ? -1 : bv ? 1 : 0) || fallback(a, b)
+      if (!av || !bv) return (selected.type === 'date' ? blank : 1) * (av ? -1 : bv ? 1 : 0) || fallback(a, b)
       if (av.rank !== bv.rank) return av.rank - bv.rank
       const order = typeof av.value === 'number' && typeof bv.value === 'number'
         ? av.value - bv.value
@@ -543,7 +559,7 @@ export function compareTasks(sortBy: SortBy, dir: SortDir, context?: FieldSortCo
   switch (sortBy) {
     case 'due':
       return (a, b) => {
-        if (!a.due || !b.due) return compareDue(a.due, b.due) || fallback(a, b)
+        if (!a.due || !b.due) return blank * compareDue(a.due, b.due) || fallback(a, b)
         return sign * compareDue(a.due, b.due) || fallback(a, b)
       }
     case 'priority':
@@ -571,7 +587,7 @@ export function compareTasks(sortBy: SortBy, dir: SortDir, context?: FieldSortCo
     case 'deadline':
       // Like the due date: tasks without a deadline come last in either direction.
       return (a, b) => {
-        if (!a.deadline || !b.deadline) return (a.deadline ? -1 : b.deadline ? 1 : 0) || fallback(a, b)
+        if (!a.deadline || !b.deadline) return blank * (a.deadline ? -1 : b.deadline ? 1 : 0) || fallback(a, b)
         return sign * (a.deadline < b.deadline ? -1 : a.deadline > b.deadline ? 1 : 0) || fallback(a, b)
       }
     default:
@@ -604,7 +620,7 @@ export function noProjectHeading(tasks: readonly Task[], parentOf?: InboxParentO
  * Tomorrow, each later date, then the tasks without one. `today` is the logical today.
  * Deadline keys carry a prefix so a folded group never folds its due-date namesake.
  */
-function byDay(tasks: Task[], dateOf: (task: Task) => string | null, today: string, prefix: string, none: string): ViewGroup[] {
+function byDay(tasks: Task[], dateOf: (task: Task) => string | null, today: string, prefix: string, none: string, noneFirst = false): ViewGroup[] {
   const tomorrow = addDaysISO(today, 1)
   const buckets = new Map<string, Task[]>()
   for (const task of tasks) {
@@ -615,10 +631,12 @@ function byDay(tasks: Task[], dateOf: (task: Task) => string | null, today: stri
     else buckets.set(key, [task])
   }
   const dates = [...buckets.keys()].filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k)).sort()
+  // The undated group comes last, or first when the list asks for it (GitHub issue #3264).
   const order: [string, string][] = [
+    ...(noneFirst ? [['none', none] as [string, string]] : []),
     ['overdue', t('Earlier')], ['today', t('Today')], ['tomorrow', t('Tomorrow')],
     ...dates.map((d): [string, string] => [d, formatDateHeading(d, today)]),
-    ['none', none],
+    ...(noneFirst ? [] : [['none', none] as [string, string]]),
   ]
   return order.filter(([k]) => buckets.has(k)).map(([key, heading]) => ({ key: prefix + key, heading, tasks: buckets.get(key)! }))
 }
@@ -629,7 +647,7 @@ function byDay(tasks: Task[], dateOf: (task: Task) => string | null, today: stri
  * labels is listed once, under the first of them in label order, since a list page
  * selects, drags and opens a task by its id.
  */
-export function groupTasks(tasks: Task[], groupBy: GroupBy, ctx: Pick<FilterContext, 'today' | 'labels' | 'projects' | 'workspaces' | 'workspaceOf' | 'me' | 'members'>, once = false): ViewGroup[] {
+export function groupTasks(tasks: Task[], groupBy: GroupBy, ctx: Pick<FilterContext, 'today' | 'labels' | 'projects' | 'workspaces' | 'workspaceOf' | 'me' | 'members'> & { undatedFirst?: boolean }, once = false): ViewGroup[] {
   const buckets = new Map<string, Task[]>()
   const put = (key: string, task: Task) => {
     const list = buckets.get(key)
@@ -646,10 +664,10 @@ export function groupTasks(tasks: Task[], groupBy: GroupBy, ctx: Pick<FilterCont
       return emit([1, 2, 3, 4].map((p) => [`p${p}`, priorityName(p)]))
     case 'due':
       // A zoned due groups under its date in the viewer's zone (absolute-datetimes).
-      return byDay(tasks, (task) => localDate(task.due), ctx.today, '', t('No date'))
+      return byDay(tasks, (task) => localDate(task.due), ctx.today, '', t('No date'), ctx.undatedFirst)
     case 'deadline':
       // A deadline is a floating date; its passed days are Earlier, as a due date's (group-by-deadline D2).
-      return byDay(tasks, (task) => task.deadline ?? null, ctx.today, 'deadline:', t('No deadline'))
+      return byDay(tasks, (task) => task.deadline ?? null, ctx.today, 'deadline:', t('No deadline'), ctx.undatedFirst)
     case 'label': {
       // A task with several labels appears under each of them.
       const labels = activeLabels([...ctx.labels])
@@ -716,7 +734,7 @@ export function runView(view: View, ctx: ViewContext): ViewResult {
   const c = compileView(view, ctx, displayOptions(view).showCompleted)
   if (!c.ok) return c
   const { groupBy, sortBy, sortDir } = viewOptions(view)
-  const scoped = viewScope(c, ctx)
+  const scoped = { ...viewScope(c, ctx), undatedFirst: displayOptions(view).undatedFirst }
   const tasks = scoped.tasks.filter(c.test).sort(viewComparator(view, sortBy, sortDir, scoped))
   return { ok: true, tasks, groups: groupTasks(tasks, groupBy, scoped), warnings: c.warnings }
 }
@@ -747,7 +765,7 @@ export function evaluateViews(views: View[], ctx: ViewContext, limit = PANEL_TAS
   for (const tk of every.length ? ctx.everyWorkspace!.tasks : []) for (const l of every) if (l.test(tk)) l.matches.push(tk)
   for (const l of live) {
     const { groupBy, sortBy, sortDir } = viewOptions(l.view)
-    const scoped = viewScope(l, ctx)
+    const scoped = { ...viewScope(l, ctx), undatedFirst: displayOptions(l.view).undatedFirst }
     const sorted = l.matches.sort(viewComparator(l.view, sortBy, sortDir, scoped))
     const firstN: Task[] = []
     if (limit > 0) {
@@ -790,14 +808,15 @@ export const START_VIEW_KEY = 'startView'
 /**
  * Built-in views that can be a start view (`projects` is the All projects page,
  * OpenSpec change start-view-all-projects), plus `last` for the last list used on
- * this device (OpenSpec change start-view-last-used), `view:<id>` for a saved view
+ * this device (OpenSpec change start-view-last-used), `view:<id>` for a saved view,
+ * `project:<id>` for a project (start-view-project, GitHub issue #3226)
  * and `display:<path>` for a display route with its options (OpenSpec `display-mode`).
  */
 export const BUILTIN_START_VIEWS = ['inbox', 'today', 'upcoming', 'anytime', 'projects', 'completed', 'filter', 'waiting'] as const
 /** Start views of places folded into others (fewer-destinations): a device that chose one opens the replacement. */
 const FOLDED_START_VIEWS: Readonly<Record<string, BuiltinStartView>> = { next: 'anytime', loop: 'today' }
 export type BuiltinStartView = (typeof BUILTIN_START_VIEWS)[number]
-export type StartView = BuiltinStartView | 'last' | `view:${string}` | `display:${string}`
+export type StartView = BuiltinStartView | 'last' | `view:${string}` | `project:${string}` | `display:${string}`
 
 /** The display start views offered in Settings; projects and saved views are pinned from the display itself. */
 export const DISPLAY_START_VIEWS = [
@@ -809,9 +828,10 @@ export const DISPLAY_START_VIEWS = [
  * Whether this version knows `v`. A value written by a later version (or a saved view
  * no longer listed) reads as the Inbox, which is what `resolveStartView` opens for it.
  */
-export function isKnownStartView(v: string, viewIds: readonly string[]): boolean {
+export function isKnownStartView(v: string, viewIds: readonly string[], projectIds: readonly string[] = []): boolean {
   if (v === 'last' || v.startsWith('display:')) return true
   if (v.startsWith('view:')) return viewIds.includes(v.slice('view:'.length))
+  if (v.startsWith('project:')) return projectIds.includes(v.slice('project:'.length))
   return (BUILTIN_START_VIEWS as readonly string[]).includes(v) || Object.hasOwn(FOLDED_START_VIEWS, v)
 }
 
@@ -869,6 +889,13 @@ export async function resolveStartView(): Promise<ResolvedStart> {
     const view = await db.views.get(id)
     if (view && !view.deleted_at) return { kind: 'saved', id }
     return removed()
+  }
+  // A project opens as Last used would open it: gone falls back with the notice, another workspace's quietly.
+  if (typeof v === 'string' && v.startsWith('project:')) {
+    const row = await db.projects.get(v.slice('project:'.length))
+    if (!row || row.deleted_at || row.archived) return removed()
+    const list = await openableList({ view: 'project', id: row.id })
+    return list ? { kind: 'last', list } : { kind: 'builtin', view: 'inbox', removed: false }
   }
   if (typeof v === 'string' && v.startsWith('display:')) {
     const path = v.slice('display:'.length)

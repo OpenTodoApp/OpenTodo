@@ -36,6 +36,7 @@ The same guides are published, with screenshots and search, at [open-todo.app/do
 | &nbsp;&nbsp;↳ [Completed tasks in a project](completed-in-projects.md) | Keep a project's completed tasks at the end of its list in a Completed group, for lists you tick off and reuse such as groceries. |
 | &nbsp;&nbsp;↳ [Reusable lists](reusable-lists.md) | Make a project a reusable list for groceries or packing, so adding an item that is already there brings it back and ticked items stay in its Completed group. |
 | &nbsp;&nbsp;↳ [Sort a list into aisles](reusable-list-aisles.md) | Let new items of a reusable list go to aisle sections such as Produce or Dairy and eggs, and reuse items from the API, the command line and AI assistants. |
+| &nbsp;&nbsp;↳ [Quantities in a reusable list](reusable-list-quantities.md) | Write how much you need with an item of a reusable list, such as Cream 6 dl, and it still matches the item already on the list. |
 | [Views](views.md) | Inbox, Today, Upcoming, Assigned to me, Completed and the calendar, plus views you save yourself, dashboards and the view each device opens on. |
 | &nbsp;&nbsp;↳ [The built-in views](built-in-views.md) | What Inbox, Today, Upcoming, Anytime, Someday, Assigned to me, Calendar, Completed, Filter, Trash and Updates show, their shortcuts, and the duration filter. |
 | &nbsp;&nbsp;↳ [Weekly review](review-and-statistics.md) | A guided weekly review with live data in seven steps, from the Inbox through every project, one card at a time, to Someday. |
@@ -129,6 +130,7 @@ The same guides are published, with screenshots and search, at [open-todo.app/do
 
 | Guide | What it covers |
 | --- | --- |
+| [Your first install](self-hosting/first-install.md) | Never run a server? Where OpenTodo can run (PikaPods, a laptop, a NAS, a Pi), how your phone reaches it, https at home with Tailscale |
 | [Self-hosting handbook](self-hosting/README.md) | Install, first run, TLS, backups with a restore drill, upgrades, monitoring, hardening and sizing, in order |
 | [Configuration reference](self-hosting/configuration.md) | Every `OPENTODO_*` variable with its default and example |
 | [Running with Docker](self-hosting/docker.md) | Compose, `docker run`, reverse proxies, push, bind mounts, recovery commands |
@@ -150,6 +152,7 @@ The same guides are published, with screenshots and search, at [open-todo.app/do
 | [Running on Render](self-hosting/render.md) | Deploy to Render Blueprint, the paid instance and disk it needs, the setup token, custom domains, updates and backups |
 | [Running on Synology](self-hosting/synology.md) | Container Manager project, the data folder and its owner, https with DSM's reverse proxy and Let's Encrypt, updates and backups |
 | [Running on Caliber Node](self-hosting/caliber-node.md) | A "Bring your own app" with the released image, the https address, updates by pulling `stable` again, backups |
+| [Running on Cloudron](self-hosting/cloudron.md) | The App Store package, the first account, sign-in with Cloudron, tested updates and backups, where to get help |
 | [Running on PikaPods](self-hosting/pikapods.md) | A managed pod: cost, the owner screen and setup code, invitations, keeping your own backups, moving to your own server |
 | [Public demo instance](self-hosting/demo.md) | `OPENTODO_DEMO=true`: a private sandbox per visitor, limits, expiry and the nightly reset, what is switched off, Docker and Coolify |
 | [Outgoing email](self-hosting/outgoing-email.md) | Optional SMTP for password resets, verified sign-up and invitations; Settings or `OPENTODO_SMTP_*`, providers, troubleshooting |
@@ -177,7 +180,7 @@ The full list of environment variables is in the [configuration reference](self-
 | [Show Focus elsewhere](focus-elsewhere.md) | The running Focus session for a panel, a Home Assistant card, `ot time status` or an AI assistant: the route, what it shows, and why breaks and pauses read as nothing running |
 | [n8n](n8n.md) | The community nodes: install, the token, task, project, label and comment operations, the signed trigger, example workflows, AI agents and limits |
 | [Calendar sync](calendar-sync.md) | Two-way sync with your own calendar: tasks as events in iCloud, Fastmail, Nextcloud, Google Calendar, Outlook and Microsoft 365 or any CalDAV calendar, and changes back; the Google and Microsoft client setup, conflicts, limits |
-| [Issue import](issue-import.md) | GitHub and GitLab issues assigned to you as tasks that follow the issue: tokens, filters, what follows, limits |
+| [Issue import](issue-import.md) | Issues from GitHub, GitLab, Jira, Linear, Trello and other trackers assigned to you as tasks that follow them: tokens, filters, what follows, limits |
 | [AI assistants (MCP)](mcp.md) | Enabling the MCP endpoint, read-only and assistant tokens, read and write tools, limits, prompt-injection safety |
 | [OAuth clients for AI assistants](mcp-oauth.md) | Connecting an app that requires OAuth instead of a token (Google Gemini), scopes, refresh and revocation |
 | [Delegate tasks to an A2A agent](a2a.md) | Connecting a remote agent to an agent account, what is sent and not sent (encrypted projects never), results as comments, stopping a delegation, limits and audit |

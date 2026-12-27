@@ -20,7 +20,9 @@ import type { MethodMode } from '../../lib/method/mode'
 import { openTaskCount } from '../../lib/liveTasks'
 import { listModeItem } from './listMenu'
 import { setProjectBillable } from '../../lib/billing'
+import { setNotifyChanges } from '../../lib/listAlerts'
 import { objectMenu, renameItem } from './objectMenu'
+import { withSharingOffer } from '../parentSharing'
 
 /** Sort the projects under `parent` (null = the top level) by name once, with an Undo toast (sort-projects-by-name). */
 export function sortProjectsByName(parent: string | null): void {
@@ -63,7 +65,7 @@ export function moveTargets(project: Project, projects: Project[]): MoveTarget[]
  * Archive, then Delete project last. "Pin to sidebar" (sidebar-favourites) is offered to
  * every role: it changes the user's own preferences, never the project.
  */
-export function projectMenuGroups(project: Project, o: { role: ProjectRole; shared: boolean; targets: MoveTarget[]; subCount: number; shownSubs?: number; openTasks?: number; pinned?: boolean; workspaces?: { id: string; name: string }[]; mode?: MethodMode; reviewEvery?: string; billing?: boolean; moves?: ActionItem[]; groups?: ActionGroup[] }, a: { rename: () => unknown; duplicate?: () => unknown; saveTemplate?: () => unknown; fields?: () => unknown; desk?: () => unknown; pin?: () => unknown; left?: () => unknown }): ActionGroup[] {
+export function projectMenuGroups(project: Project, o: { role: ProjectRole; shared: boolean; notifyChanges?: boolean; targets: MoveTarget[]; subCount: number; shownSubs?: number; openTasks?: number; pinned?: boolean; workspaces?: { id: string; name: string }[]; mode?: MethodMode; reviewEvery?: string; billing?: boolean; moves?: ActionItem[]; groups?: ActionGroup[] }, a: { rename: () => unknown; duplicate?: () => unknown; saveTemplate?: () => unknown; fields?: () => unknown; desk?: () => unknown; pin?: () => unknown; left?: () => unknown }): ActionGroup[] {
   const { role, targets, subCount, openTasks } = o
   const editable = canEditProject(role)
   // After an archive or delete: the caller's step (the Inbox for the page of the project), else the Inbox.
@@ -82,7 +84,7 @@ export function projectMenuGroups(project: Project, o: { role: ProjectRole; shar
       title: t('Move to'), placeholder: t('Find a project…'), emptyText: t('No other project can hold this one'),
       source: targets, getKey: (item: MoveTarget) => item.id || '__top__', getLabel: (entry: MoveTarget) => entry.name, getPath: (x1: MoveTarget) => x1.path,
       selected: [project.parent_id ?? '__top__'], rankContext: 'project-move',
-      onPick: (item: MoveTarget) => { act(moveProject(project.id, item.id || null)) },
+      onPick: (item: MoveTarget) => { act(withSharingOffer(project.id, () => moveProject(project.id, item.id || null))) },
     } }] : []),
     // Only the owner moves a project to another of their workspaces (workspaces D7).
     ...(role === 'owner' && o.workspaces?.length ? [{ kind: 'picker' as const, id: 'move-workspace', label: t('Move to workspace'), icon: 'layers' as const, picker: {
@@ -110,6 +112,8 @@ export function projectMenuGroups(project: Project, o: { role: ProjectRole; shar
     listModeItem(project, { canEdit: canEditTasks(role) }),
     // "Billable tasks" (billable-tasks D7): owner and admins, while Billing is on or the project is billable.
     ...(editable && (o.billing || project.billable) ? [{ kind: 'check' as const, id: 'billable', label: t('Billable tasks'), checked: !!project.billable, onSelect: () => { act(setProjectBillable(project.id, !project.billable)) } }] : []),
+    // "Notify me of changes" (shared-list-alerts D1): personal, for every member of a shared project.
+    ...(o.shared ? [{ kind: 'check' as const, id: 'notify-changes', label: t('Notify me of changes'), checked: !!o.notifyChanges, onSelect: () => { act(setNotifyChanges(project.id, !o.notifyChanges)) } }] : []),
     ...(flow ? [flow] : []),
     ...(every ? [every] : []),
     ...(nextAction ? [nextAction] : []),

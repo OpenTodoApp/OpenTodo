@@ -384,6 +384,17 @@ func TestUpdateLabels(t *testing.T) {
 	if l := f.entity("u1", "label", "home"); l.String("color") != "#16a34a" || l.Number("position") != 0.5 {
 		t.Fatalf("recolour = %v", l)
 	}
+	f.mustCall(c, "update_labels", map[string]any{"updates": []any{map[string]any{"id": "home", "icon": "house"}}})
+	if l := f.entity("u1", "label", "home"); l.String("icon") != "house" {
+		t.Fatalf("icon = %v", l)
+	}
+	if _, err := f.call(c, "update_labels", map[string]any{"updates": []any{map[string]any{"id": "home", "icon": "nope"}}}); !isArgErr(err) {
+		t.Fatalf("unknown icon: %v", err)
+	}
+	f.mustCall(c, "update_labels", map[string]any{"updates": []any{map[string]any{"id": "home", "icon": nil}}})
+	if l := f.entity("u1", "label", "home"); l.String("icon") != "" {
+		t.Fatalf("cleared icon = %v", l)
+	}
 	if _, err := f.call(c, "update_labels", map[string]any{"updates": []any{map[string]any{"id": "nope", "name": "x"}}}); toolCode(err) != "not_found" {
 		t.Fatalf("unknown: %v", err)
 	}

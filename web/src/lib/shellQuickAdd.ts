@@ -43,7 +43,7 @@ export function syncQuickAddReply(): void {
 
 /**
  * D4: the notification's reply, in a background run. Read with quick-add syntax (dates,
- * `#project`, priority, existing labels), in the Inbox unless a project is typed, placed by
+ * reminders, `#project`, priority, existing labels), in the Inbox unless a project is typed, placed by
  * the add position. Nothing for an empty line, signed out, or an encrypted account.
  * The shell's `id` becomes the task's id: a run WorkManager repeats finds that task and
  * creates nothing more. Answers the id of the task that exists, or null.
@@ -53,7 +53,7 @@ export async function applyNotificationAdd(text: string, id?: string, now = new 
   if (!line || (await isEnabled()) || !(await currentUserId())) return null
   const given = id && UUID.test(id) ? id : undefined
   if (given && (await db.tasks.get(given))) return given
-  const [input] = await (await import('./noteTasks')).lineInputs([line])
+  const input = await (await import('./lineInput')).lineInput(line, { newLabels: false })
   return createTask({ project_id: null, ...input, placement: await preferredPlacement() }, now, given)
 }
 

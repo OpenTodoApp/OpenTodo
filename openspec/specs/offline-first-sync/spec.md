@@ -461,12 +461,12 @@ A device that copies an account for the first time (its pull starts from the beg
 
 ### Requirement: Sync error visible in compact layouts
 
-When sync fails with an error, the status control SHALL keep its label ("Sync error") beside the alert icon in the expanded sidebar, and on the icon rail SHALL show the alert icon in the danger tone with the label and the detail in its tooltip and accessible name. The failure SHALL be announced once as an alert, and activating the control SHALL show the detail in full in a toast, in both layouts, so it is readable without hovering. When sync is healthy, no control SHALL be shown in either layout.
+When sync fails with an error, the status control SHALL keep its label ("Sync error") beside the alert icon in the expanded sidebar, and on the icon rail SHALL show the alert icon in the danger tone with the label and the detail in its tooltip and accessible name. The failure SHALL be announced once as an alert, and activating the control SHALL open a popover with the full error sentence, Copy and Retry in both layouts. The popover SHALL close when sync recovers. When sync is healthy, no control SHALL be shown in either layout.
 
 #### Scenario: Error in the icon rail
 
 - **WHEN** sync fails while the sidebar is in compact mode
-- **THEN** the alert icon shows in the danger tone, "Sync error" is announced once, and a tap shows the error text in a toast
+- **THEN** the alert icon shows in the danger tone, "Sync error" is announced once, and a tap opens the full error sentence with Copy and Retry
 
 #### Scenario: Healthy compact mode stays quiet
 
@@ -476,7 +476,7 @@ When sync fails with an error, the status control SHALL keep its label ("Sync er
 #### Scenario: Error clears
 
 - **WHEN** a later sync succeeds
-- **THEN** the alert and the control disappear and the brand line returns
+- **THEN** the popover closes, the alert and the control disappear and the brand line returns
 
 ### Requirement: A refusal on an unknown field keeps the change on the device
 The client SHALL announce `invalid_ops`. It SHALL keep an operation the server refused with reason `unknown_field`: the row SHALL keep its value, the change SHALL count as pending, and it SHALL be offered again with the changes a server limit holds. A held change, of either kind, SHALL be dropped instead of offered again once its field was written again since (the row's clock for the field wins over the change's under the last-writer-wins rule, whether the newer write was made on this device or pulled from another). A held change whose row is in the Trash SHALL stay held and SHALL NOT be offered while the row is there; once the row is restored it SHALL be offered again. A held change of `deleted_at` itself SHALL be offered as before. The rest of the outbox SHALL keep syncing. While such a change is held, the sync status SHALL show the error state with a sentence that says a change could not be accepted and stays on the device. An operation refused with reason `invalid` SHALL end like any refused change: it SHALL NOT be held or offered again, the field SHALL take the server's value, or its default when the server has none, and the not-accepted notice SHALL say that the server could not accept the value.
@@ -553,3 +553,18 @@ The client SHALL send every queued operation of one entity in the same sync requ
 #### Scenario: An attachment queued before its note
 - **WHEN** a re-seed queues a note's attachment before the note
 - **THEN** the note's operations go in the same request as the attachment's or an earlier one
+
+### Requirement: Copy safe sync diagnostics
+
+The sync status popover SHALL offer Copy and Retry. Copy SHALL include only bounded operational fields, exclude server response bodies and report success only after copying succeeds. Retry SHALL request an immediate sync.
+
+#### Scenario: Inspect and retry a failed sync
+
+- **WHEN** a person taps the sync error in the expanded sidebar
+- **THEN** the popover shows the full error sentence with Copy and Retry
+- **AND** choosing Retry starts a sync and the popover closes when it succeeds
+
+#### Scenario: Rejected copy
+
+- **WHEN** the platform cannot write to the clipboard
+- **THEN** the status does not indicate that the report was copied

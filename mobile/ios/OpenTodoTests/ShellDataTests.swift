@@ -656,7 +656,17 @@ final class WidgetPublicationTests: XCTestCase {
                 },
                 today: want["today"] as? String,
                 dayStart: want["dayStart"] as? Int,
-                deadlineDates: decoded.deadlineDates)
+                deadlineDates: decoded.deadlineDates,
+                // The Project widget's lists are checked in testTheProjectWidgetFindsAProjectOrASavedView.
+                projects: decoded.projects,
+                views: decoded.views,
+                // The Calendar widget's days are checked in testTheCalendarWidgetListsTheTitlesOfEachDay.
+                calendar: decoded.calendar)
+            // calendar-widget-titles D1: the fixture's days, first day of the week and day view as Android reads them.
+            if let calendar = want["calendar"] as? [String: Any] {
+                XCTAssertEqual(decoded.calendar?.weekStart, calendar["weekStart"] as? Int, name)
+                XCTAssertEqual(decoded.calendar?.days, decoded.locked ? [:] : (calendar["days"] as? [String: Int]) ?? [:], name)
+            }
             // widget-rows-like-app D2: deadlines as dates only when the web app says so.
             XCTAssertEqual(decoded.deadlineDates ?? false, try XCTUnwrap(want["deadlineDates"] as? Bool, name), name)
             XCTAssertEqual(decoded, expected, name)
@@ -841,6 +851,35 @@ final class WidgetPublicationTests: XCTestCase {
         XCTAssertTrue(WidgetPublication.loadPending().isEmpty)
     }
 
+    /// ios-project-widget D1, widget-saved-view: projects then saved views, each found by the widget's
+    /// choice (a view's with `view:`), its rows ticked like the Today rows, and a bad list left out.
+    func testTheProjectWidgetFindsAProjectOrASavedView() throws {
+        let json = #"{"updatedAt":1,"locked":false,"count":0,"overdue":0,"tasks":[],"actions":["complete","complete-on"],"projects":[{"id":"garden","name":"Garden","count":4,"tasks":[{"id":"seeds","title":"Seeds","priority":2,"due":"2026-10-25","time":"09:30"}]},{"name":"no id"},7],"views":[{"id":"v/1","name":"Picked today","count":1,"tasks":[{"id":"pick","title":"Pick","priority":4}]}]}"#
+        let publication = try JSONDecoder().decode(WidgetPublication.Publication.self, from: Data(json.utf8))
+        XCTAssertEqual(publication.pickable.map(\.choice), ["garden", "view:v/1"])
+        XCTAssertEqual(publication.pickable.map(\.isView), [false, true])
+        let garden = try XCTUnwrap(publication.list("garden"))
+        XCTAssertEqual(garden.count, 4)
+        XCTAssertEqual(garden.tasks, [.init(id: "seeds", title: "Seeds", time: "09:30", priority: 2, overdue: false, due: "2026-10-25")])
+        XCTAssertEqual(publication.list("view:v/1")?.name, "Picked today")
+        XCTAssertNil(publication.list("v/1"))
+        XCTAssertNil(publication.list(nil))
+        XCTAssertEqual(WidgetPublication.listLink("garden")?.absoluteString, "opentodo://project/garden")
+        XCTAssertEqual(WidgetPublication.listLink("view:v/1")?.absoluteString, "opentodo://view/v%2F1")
+        // A tick on a project's row hides it and names its occurrence.
+        XCTAssertTrue(WidgetPublication.publish(json))
+        addTeardownBlock { self.clearWidget() }
+        XCTAssertTrue(WidgetPublication.complete(taskID: "seeds"))
+        XCTAssertEqual(WidgetPublication.loadQueue(), ["seeds@2026-10-25"])
+        XCTAssertEqual(publication.visibleCount(garden, hidden: WidgetPublication.hidden()), 3)
+        // Locked: nothing to pick.
+        let locked = try JSONDecoder().decode(WidgetPublication.Publication.self, from: Data(#"{"updatedAt":1,"locked":true,"count":0,"overdue":0,"tasks":[],"projects":[{"id":"garden","count":4}]}"#.utf8))
+        XCTAssertTrue(locked.pickable.isEmpty)
+        XCTAssertEqual(locked.list("garden")?.count, 4)
+        // A value that is not a list never costs the publication.
+        XCTAssertNotNil(try? JSONDecoder().decode(WidgetPublication.Publication.self, from: Data(#"{"updatedAt":1,"locked":false,"count":0,"overdue":0,"tasks":[],"projects":"nonsense"}"#.utf8)))
+    }
+
     /// Locked: the Inbox's count without rows, and no tick.
     func testALockedInboxShowsTheCountOnly() throws {
         try publishFixture("widget-locked")
@@ -863,6 +902,42 @@ final class WidgetPublicationTests: XCTestCase {
         XCTAssertEqual(mixed.inbox, WidgetPublication.Inbox(count: 3, tasks: [.init(id: "c", title: nil, time: nil, priority: 2, overdue: false)]))
         XCTAssertTrue(WidgetPublication.publish(#"{\#(today),"inbox":"nonsense"}"#))
         addTeardownBlock { self.clearWidget() }
+    }
+
+    /// The Calendar widget's days (calendar-widget-titles D1, D3), as Android's CalendarModel:
+    /// titles per day, completed ones only when shown, "+N", and a bad part left out alone.
+    func testTheCalendarWidgetListsTheTitlesOfEachDay() throws {
+        let head = #""updatedAt":1,"locked":false,"count":0,"overdue":0,"tasks":[]"#
+        let json = ##"{\##(head),"calendar":{"weekStart":0,"dayView":true,"days":{"2026-12-24":4,"bad":2},"items":{"2026-12-24":[{"id":"a","title":"Cenone","color":"#2A6CB0"},{"id":"b","title":"Regali"},{"id":"c","title":"Vino","done":true}],"bad":[{"id":"x","title":"y"}],"2026-12-25":[{"id":"","title":"no id"},7,{"id":"d","title":"Pranzo","color":"red"}]},"done":{"2026-12-24":2}}}"##
+        let month = try XCTUnwrap(JSONDecoder().decode(WidgetPublication.Publication.self, from: Data(json.utf8)).calendar)
+        XCTAssertEqual(month.weekStart, 0)
+        XCTAssertEqual(month.days, ["2026-12-24": 4])
+        XCTAssertEqual(Set(month.items.keys), ["2026-12-24", "2026-12-25"])
+        XCTAssertEqual(month.items["2026-12-24"]?.first?.color, 0x2A6CB0)
+        XCTAssertNil(month.items["2026-12-25"]?.first?.color)
+        XCTAssertEqual(month.cell("2026-12-24", max: 2, showDone: false).shown.map(\.title), ["Cenone", "Regali"])
+        XCTAssertEqual(month.cell("2026-12-24", max: 2, showDone: false).more, 2)
+        XCTAssertEqual(month.cell("2026-12-24", max: 3, showDone: true).shown.map(\.id), ["a", "b", "c"])
+        XCTAssertEqual(month.cell("2026-12-24", max: 3, showDone: true).more, 3)
+        // A calendar that is not one never breaks the other widgets.
+        for bad in [#""calendar":"nonsense""#, #""calendar":[1]"#, #""calendar":{"items":7}"#] {
+            let publication = try JSONDecoder().decode(WidgetPublication.Publication.self, from: Data("{\(head),\(bad)}".utf8))
+            XCTAssertEqual(publication.calendar?.items, [:], bad)
+        }
+    }
+
+    /// A tap on a Calendar day opens the day, or Upcoming without the day view; a title opens its task over it.
+    @MainActor
+    func testTheCalendarWidgetOpensTheDay() throws {
+        let model = AppModel()
+        model.handle(url: try XCTUnwrap(WidgetPublication.dayLink("2026-12-24", dayView: true)))
+        XCTAssertEqual(model.pendingPath, "/day/2026-12-24")
+        model.handle(url: try XCTUnwrap(WidgetPublication.dayLink("2026-12-24", dayView: true, task: "t/1")))
+        XCTAssertEqual(model.pendingPath, "/day/2026-12-24?task=t%2F1")
+        model.handle(url: try XCTUnwrap(WidgetPublication.dayLink("2026-12-24", dayView: false)))
+        XCTAssertEqual(model.pendingPath, "/upcoming")
+        model.handle(url: try XCTUnwrap(URL(string: "opentodo://day/../settings")))
+        XCTAssertEqual(model.pendingPath, "/upcoming")
     }
 
     /// A tap on the Inbox widget opens the Inbox.
@@ -977,7 +1052,7 @@ final class BridgeTests: XCTestCase {
 
     func testCapabilitiesFollowTheDevice() {
         XCTAssertEqual(Bridge.capabilities(biometric: false, share: true),
-                       ["reminders", "widgets", "badge", "withdraw-reminders", "share", "links", "obsidian-links", "app-links", "system-bars", "pull-refresh", "first-paint", "completion-sound", "scroll-top", "focus", "haptics", "surfaces"])
+                       ["reminders", "widgets", "badge", "withdraw-reminders", "capture", "share", "links", "obsidian-links", "app-links", "system-bars", "pull-refresh", "first-paint", "completion-sound", "scroll-top", "focus", "haptics", "surfaces"])
         XCTAssertTrue(Bridge.capabilities(biometric: true, share: true).contains("biometric"))
     }
 
@@ -986,7 +1061,7 @@ final class BridgeTests: XCTestCase {
     func testHapticsNeedAScreenAndFilesAreNeverListed() {
         XCTAssertTrue(Bridge.capabilities(biometric: false, share: true, haptics: true).contains("haptics"))
         XCTAssertFalse(Bridge.capabilities(biometric: false, share: true, haptics: false).contains("haptics"))
-        XCTAssertEqual(Bridge.capabilities(biometric: false, share: false), ["reminders", "widgets", "badge", "withdraw-reminders", "background"])
+        XCTAssertEqual(Bridge.capabilities(biometric: false, share: false), ["reminders", "widgets", "badge", "withdraw-reminders", "capture", "background"])
         XCTAssertFalse(Bridge.capabilities(biometric: true, share: false, haptics: true).contains("haptics"))
         for share in [true, false] {
             XCTAssertFalse(Bridge.capabilities(biometric: true, share: share).contains("files"))
@@ -1020,6 +1095,8 @@ final class BridgeTests: XCTestCase {
         XCTAssertFalse(background.contains("biometric"))
         XCTAssertTrue(background.contains("badge"))
         XCTAssertTrue(background.contains("withdraw-reminders"))
+        // apple-shortcuts D3: the hidden run is what files a line from Siri.
+        XCTAssertTrue(background.contains("capture"))
 
         for biometric in [true, false] {
             for haptics in [true, false] {
@@ -1027,7 +1104,7 @@ final class BridgeTests: XCTestCase {
                 XCTAssertTrue(visible.isSuperset(of: both), "\(visible)")
                 XCTAssertTrue(visible.isDisjoint(with: backgroundOnly), "\(visible)")
                 // `badge` is the iPhone app's own (ios-app-icon-badge D1), listed in either run.
-                XCTAssertTrue(visible.isSubset(of: visibleOnly.union(both).union(["biometric", "pull-refresh", FirstPaint.capability, ScrollTop.capability, "badge", "withdraw-reminders"])), "\(visible)")
+                XCTAssertTrue(visible.isSubset(of: visibleOnly.union(both).union(["biometric", "pull-refresh", FirstPaint.capability, ScrollTop.capability, "badge", "withdraw-reminders", "capture"])), "\(visible)")
                 XCTAssertTrue(visible.contains("badge"))
                 XCTAssertTrue(visible.contains(ScrollTop.capability))
                 XCTAssertTrue(visible.contains("links"))
@@ -1612,16 +1689,30 @@ final class WidgetSafetyTests: XCTestCase {
     }
 
     func testATaskLinkIsEncodedAndNeverCrashes() {
-        XCTAssertEqual(WidgetPublication.taskLink("abc")?.absoluteString, "opentodo://task/abc")
-        XCTAssertEqual(WidgetPublication.taskLink("a b?c")?.absoluteString, "opentodo://task/a%20b%3Fc")
-        XCTAssertEqual(WidgetPublication.taskLink("../x")?.absoluteString, "opentodo://task/..%2Fx")
-        XCTAssertNil(WidgetPublication.taskLink(""))
+        let link = { WidgetPublication.taskLink($0, in: WidgetPublication.todayLink)?.absoluteString }
+        XCTAssertEqual(link("abc"), "opentodo://today?task=abc")
+        XCTAssertEqual(link("a b?c&d"), "opentodo://today?task=a%20b%3Fc%26d")
+        XCTAssertEqual(link("../x"), "opentodo://today?task=..%2Fx")
+        XCTAssertNil(link(""))
     }
 
+    /// task-back-returns D2: the task opens over the widget's own list, so Back returns there.
     @MainActor
-    func testAWidgetLinkOpensThatTask() throws {
+    func testAWidgetRowOpensItsTaskOverTheWidgetsList() throws {
         let model = AppModel()
-        model.handle(url: try XCTUnwrap(WidgetPublication.taskLink("a b")))
+        for (list, path) in [
+            (WidgetPublication.todayLink, "/today?task=a%20b"),
+            (WidgetPublication.inboxLink, "/inbox?task=a%20b"),
+            (WidgetPublication.listLink("garden"), "/project/garden?task=a%20b"),
+            (WidgetPublication.listLink("view:v/1"), "/views/v%2F1?task=a%20b"),
+        ] {
+            model.handle(url: try XCTUnwrap(WidgetPublication.taskLink("a b", in: list)))
+            XCTAssertEqual(model.pendingPath, path)
+        }
+        model.handle(url: try XCTUnwrap(WidgetPublication.todayLink))
+        XCTAssertEqual(model.pendingPath, "/today")
+        // A link kept from before (a reminder, another app) still opens the task.
+        model.handle(url: try XCTUnwrap(URL(string: "opentodo://task/a%20b")))
         XCTAssertEqual(model.pendingPath, "/?task=a%20b")
     }
 }
