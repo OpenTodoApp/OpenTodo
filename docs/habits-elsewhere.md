@@ -30,4 +30,4 @@ While Habits is off, none of this is offered. Outside assistants use the [MCP](m
 
 ## Routines
 
-**Find habits** lists your open habits, or only those at risk or back on track; **Log a habit** logs one as done, the tiny version or skipped. An evening routine can nudge you about a habit missed twice, and a webhook can log a walk ([routines](routines.md)).
+**Find habits** lists your open habits, or only those at risk or back on track; **Log a habit** logs one as done, the tiny version or skipped. An evening routine can nudge you about a habit missed twice, and a routine started by its own address can log a walk whenever another app calls it, with no token in that app ([Run a routine from another app](routines.md#run-a-routine-from-another-app)).

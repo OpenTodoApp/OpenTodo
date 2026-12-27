@@ -84,6 +84,13 @@ func (s *Service) RecurringCompletion(ctx context.Context, uid, id string, body 
 	}
 	record = occurrenceRecord(at, id, date, date, int64(NumberOf(completedAt)))
 	record["created_at"], record["completed_at"] = completedAt, completedAt
+	// A write that closes the series as won't do skips its occurrence instead
+	// (OpenSpec change wont-do, D2): the record is skipped, never a completion,
+	// and the series itself stays open.
+	if string(body["skipped"]) == "true" {
+		record["skipped"] = json.RawMessage("true")
+		delete(body, "skipped")
+	}
 	// A habit's full completion is not its tiny version (habits-home D5): the
 	// record says so, so a concurrent tiny log converges by last-writer-wins.
 	if string(merged["habit"]) == "true" {

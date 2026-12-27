@@ -36,6 +36,7 @@ The same guides are published, with screenshots and search, at [open-todo.app/do
 | &nbsp;&nbsp;↳ [Completed tasks in a project](completed-in-projects.md) | Keep a project's completed tasks at the end of its list in a Completed group, for lists you tick off and reuse such as groceries. |
 | &nbsp;&nbsp;↳ [Reusable lists](reusable-lists.md) | Make a project a reusable list for groceries or packing, so adding an item that is already there brings it back and ticked items stay in its Completed group. |
 | &nbsp;&nbsp;↳ [Sort a list into aisles](reusable-list-aisles.md) | Let new items of a reusable list go to aisle sections such as Produce or Dairy and eggs, and reuse items from the API, the command line and AI assistants. |
+| &nbsp;&nbsp;↳ [Quantities in a reusable list](reusable-list-quantities.md) | Write how much you need with an item of a reusable list, such as Cream 6 dl, and it still matches the item already on the list. |
 | [Views](views.md) | Inbox, Today, Upcoming, Assigned to me, Completed and the calendar, plus views you save yourself, dashboards and the view each device opens on. |
 | &nbsp;&nbsp;↳ [The built-in views](built-in-views.md) | What Inbox, Today, Upcoming, Anytime, Someday, Assigned to me, Calendar, Completed, Filter, Trash and Updates show, their shortcuts, and the duration filter. |
 | &nbsp;&nbsp;↳ [Weekly review](review-and-statistics.md) | A guided weekly review with live data in seven steps, from the Inbox through every project, one card at a time, to Someday. |
@@ -119,6 +120,7 @@ The same guides are published, with screenshots and search, at [open-todo.app/do
 | [Recurring task rules](recurrence.md) | Rule grammar, how next dates are computed, completing, skipping and detaching |
 | [Reminders reference](reminders.md) | Relative and absolute reminders, snooze, web push and its privacy |
 | [Capturing pages](capture.md) | Share sheet, bookmarklet and browser extension |
+| [Outlook add-in](outlook.md) | Turn an email into a task from any Outlook: install the add-in your server offers, what it reads |
 | [Obsidian plugin](obsidian.md) | Send lines from any note to OpenTodo with a link back to the note, and sync a folder of task files: connect, send, offline, encrypted accounts |
 | [Import formats](import.md) | Own export, CSV and other apps' JSON exports; duplicates and undo |
 | [End-to-end encryption](e2ee.md) | What is encrypted, the threat model, devices, recovery and limits |
@@ -129,9 +131,11 @@ The same guides are published, with screenshots and search, at [open-todo.app/do
 
 | Guide | What it covers |
 | --- | --- |
+| [Your first install](self-hosting/first-install.md) | Never run a server? Where OpenTodo can run (PikaPods, a laptop, a NAS, a Pi), how your phone reaches it, https at home with Tailscale |
 | [Self-hosting handbook](self-hosting/README.md) | Install, first run, TLS, backups with a restore drill, upgrades, monitoring, hardening and sizing, in order |
 | [Configuration reference](self-hosting/configuration.md) | Every `OPENTODO_*` variable with its default and example |
 | [Running with Docker](self-hosting/docker.md) | Compose, `docker run`, reverse proxies, push, bind mounts, recovery commands |
+| [Linux packages and Homebrew](self-hosting/linux-packages.md) | The `.deb` and `.rpm` with a systemd service, Homebrew on a Mac, settings, upgrades, removal |
 | [Deploying on Coolify](self-hosting/coolify.md) | One-click deployment from the compose file, environment variables, troubleshooting |
 | [Running on Unraid](self-hosting/unraid.md) | Install from Community Applications, settings, appdata permissions, https, updates and backups |
 | [Running on CasaOS and ZimaOS](self-hosting/casaos.md) | App store or custom app, settings, the data folder, https, updates and backups |

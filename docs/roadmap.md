@@ -27,6 +27,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `external-security-review` | A threat model and disclosure policy; an independent security review is optional, depending on funding | In progress (38 of 44) |
 | `caldav-verified` | CalDAV verified on real clients | In progress (6 of 16) |
 | `ot-package-managers` | `ot` in Homebrew, Scoop, winget, Chocolatey, the AUR and a signed APT and RPM repository as `opentodo-cli`, with `.deb`, `.rpm` and `.apk` release assets; the channels wait for the owner's accounts | In progress (19 of 28) |
+| `server-linux-repository` | The server in a signed APT and RPM repository at `packages.open-todo.app`, so it updates with the system; waits for the storage account | In progress (3 of 6) |
 | `play-production` | Google Play production, F-Droid and reproducible builds: reproducible builds, the F-Droid metadata and the Play upload are in; the store listings wait for the owner's Play Console and F-Droid steps | In progress (15 of 18) |
 | `ios-shell` | The iPhone and iPad app: first-run server screen, reminders on the phone without a push service, the share sheet, a Today widget, Face ID unlock | In progress (25 of 34) |
 | `ios-distribution` | The iPhone app in TestFlight and the App Store | In progress (16 of 29) |
@@ -133,6 +134,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `row-link` | A task's first link opens from the end of its row, without opening the task | Shipped in 1.17 |
 | `caldav-web-url` | A web link in a CalDAV task's URL field becomes its origin, shown and opened from the row | Shipped in 1.25 |
 | `completed-in-place` | A project list can keep its shown completed tasks in place: under their parent, in their section, by position | In progress (5 of 7) |
+| `completed-everywhere` | Every list ends with its completed tasks in a folded group, hidden or shown per list in Display options, synced | Shipped in 1.31 |
 | `detailed-row-notes` | Detailed rows show the first two lines of a task's notes; Notes joins Show on rows | In progress (3 of 5) |
 | `quick-add-assignee` | `&name` in quick add assigns the task to a member of its shared project, with suggestions and a chip; `ot add --natural` too | Shipped in 1.16 |
 | `away-periods` | Away: mark a period, also after the fact, that skips the repeating occurrences in it in one Undo, keeps streaks and pauses reminders | Shipped in 1.6 |

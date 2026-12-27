@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<omnifocus xmlns="http://www.omnigroup.com/namespace/OmniFocus/v2" app-id="com.omnigroup.OmniFocus3.MacAppStore" app-version="179.9" os-name="NSMacOSPlatform" os-version="14.5" machine-model="MacBookPro18,3">
+  <setting id="DueSoonInterval"><added>2026-01-02T09:00:00.000Z</added><plist version="1.0"><integer>86400</integer></plist></setting>
+  <context id="cErrands1aa"><added>2026-01-02T09:00:00.000Z</added><name>Errands</name><rank>0</rank><hidden>false</hidden></context>
+  <context id="cPhone11aaa"><added>2026-01-02T09:00:00.000Z</added><name>Phone</name><rank>1</rank><hidden>false</hidden></context>
+  <context id="cWaiting1aa"><context idref="cPhone11aaa"/><added>2026-01-02T09:00:00.000Z</added><name>Waiting</name><rank>0</rank><hidden>false</hidden></context>
+  <folder id="fWork111aaa"><added>2026-01-02T09:00:00.000Z</added><name>Work</name><rank>1073741824</rank><hidden>false</hidden></folder>
+  <folder id="fHome111aaa"><added>2026-01-02T09:00:00.000Z</added><name>Home</name><rank>-1073741824</rank><hidden>false</hidden></folder>
+  <folder id="fClient1aaa"><folder idref="fWork111aaa"/><added>2026-01-02T09:00:00.000Z</added><name>Clients</name><rank>0</rank><hidden>false</hidden></folder>
+  <task id="pLaunch1aaa">
+    <project><folder idref="fWork111aaa"/><singleton>false</singleton><last-review>2026-01-02T09:00:00.000Z</last-review><review-interval>@1w</review-interval><status>active</status></project>
+    <inbox>false</inbox><added>2026-01-02T09:00:00.000Z</added><name>Launch</name>
+    <note><text><p><run><lit>Ship the new site.</lit></run></p><p><run><lit>Ask &amp; review first.</lit></run></p></text></note>
+    <rank>0</rank><order>sequential</order><flagged>false</flagged><completed-by-children>false</completed-by-children>
+  </task>
+  <task id="tShip11aaaa"><task idref="pLaunch1aaa"/><added>2026-01-03T09:00:00.000Z</added><name>Ship</name><rank>300</rank><due>2026-02-10T17:00:00.000Z</due><flagged>true</flagged></task>
+  <task id="tCopy11aaaa"><task idref="pLaunch1aaa"/><added>2026-01-03T09:00:00.000Z</added><name>Write copy</name><rank>100</rank><context idref="cErrands1aa"/><start>2026-02-01T08:00:00.000Z</start><estimated-minutes>45</estimated-minutes></task>
+  <task id="tReview1aaa"><task idref="pLaunch1aaa"/><added>2026-01-03T09:00:00.000Z</added><name>Review</name><rank>200</rank><order>parallel</order></task>
+  <task id="tReviewAaaa"><task idref="tReview1aaa"/><added>2026-01-03T09:00:00.000Z</added><name>Ask legal</name><rank>2</rank><context idref="cPhone11aaa"/></task>
+  <task id="tReviewBaaa"><task idref="tReview1aaa"/><added>2026-01-03T09:00:00.000Z</added><name>Ask design</name><rank>1</rank></task>
+  <task-to-tag id="tt1aaaaaaaa"><task idref="tReviewAaaa"/><context idref="cWaiting1aa"/><rank-in-task>2</rank-in-task></task-to-tag>
+  <task-to-tag id="tt2aaaaaaaa"><task idref="tReviewAaaa"/><context idref="cErrands1aa"/><rank-in-task>1</rank-in-task></task-to-tag>
+  <task id="pAcme11aaaa">
+    <project><folder idref="fClient1aaa"/><singleton>true</singleton><status>inactive</status></project>
+    <added>2026-01-02T09:00:00.000Z</added><name>Acme</name><rank>0</rank>
+  </task>
+  <task id="tInvoice1aa"><task idref="pAcme11aaaa"/><added>2026-01-04T09:00:00.000Z</added><name>Send invoice</name><rank>0</rank><due>2026-01-31T00:00:00.000</due><repetition-rule>FREQ=MONTHLY</repetition-rule><repetition-method>fixed</repetition-method></task>
+  <task id="pChores1aaa">
+    <project><folder idref="fHome111aaa"/><singleton>true</singleton><status>active</status></project>
+    <added>2026-01-02T09:00:00.000Z</added><name>Chores</name><rank>0</rank>
+  </task>
+  <task id="tBins111aaa"><task idref="pChores1aaa"/><added>2026-01-04T09:00:00.000Z</added><name>Take out bins</name><rank>0</rank><due>2026-01-06T19:00:00.000Z</due><repetition-rule>FREQ=WEEKLY;INTERVAL=2</repetition-rule><repetition-method>fixed</repetition-method></task>
+  <task id="tPlants1aaa"><task idref="pChores1aaa"/><added>2026-01-04T09:00:00.000Z</added><name>Water plants</name><rank>1</rank><start>2026-01-05T08:00:00.000Z</start><repetition-rule>FREQ=DAILY;INTERVAL=3</repetition-rule><repetition-method>start-after-completion</repetition-method></task>
+  <task id="tFilter1aaa"><task idref="pChores1aaa"/><added>2026-01-04T09:00:00.000Z</added><name>Change filter</name><rank>2</rank><due>2026-03-01T00:00:00.000</due><repetition-rule>FREQ=MONTHLY;BYDAY=-1FR;BYSETPOS=2</repetition-rule><repetition-method>fixed</repetition-method></task>
+  <task id="tOldDone1aa"><task idref="pChores1aaa"/><added>2026-01-04T09:00:00.000Z</added><name>Paint fence</name><rank>3</rank><completed>2026-01-10T12:00:00.000Z</completed></task>
+  <task id="tDropped1aa"><task idref="pChores1aaa"/><added>2026-01-04T09:00:00.000Z</added><name>Fix gate</name><rank>4</rank><hidden>2026-01-11T12:00:00.000Z</hidden></task>
+  <task id="pOld111aaaa">
+    <project><singleton>false</singleton><status>done</status></project>
+    <added>2025-06-02T09:00:00.000Z</added><name>Old move</name><rank>5</rank><completed>2025-07-01T09:00:00.000Z</completed>
+  </task>
+  <task id="tInbox11aaa"><inbox>true</inbox><added>2026-01-05T09:00:00.000Z</added><name>Call dentist</name><rank>0</rank><context idref="cPhone11aaa"/><planned>2026-01-07T09:30:00.000Z</planned><due>2026-01-09T17:00:00.000Z</due></task>
+  <task id="tGone111aaa"><inbox>true</inbox><added>2026-01-05T09:00:00.000Z</added><name>Delete me</name><rank>1</rank></task>
+</omnifocus>

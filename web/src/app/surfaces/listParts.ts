@@ -2,6 +2,7 @@
 // D1): a row as the phone row draws it, the hold menu's actions with their `task` intents ready,
 // a group as a section with its fold, and the words no part carries. The `today` and `list`
 // views both build from these, so a row reads the same in every native list.
+import { plannedMinutes } from '../../lib/timeBlocks'
 import type { ShellListSection, ShellListWords, ShellRowAction, ShellRowFact, ShellRowView, ShellTaskIntent } from '../../generated/bridge'
 import { dateOfPick } from '../../lib/bulk'
 import type { ResolvedDateTime } from '../../lib/dates'
@@ -72,8 +73,8 @@ export function detailFacts(task: Task, input: RowInput, assignee: string | null
   const start = task.start ?? null
   const startText = done || !start || hides('start') || !input.dateTime ? null : startWords(start, task.start_time ?? null, spanOf(task), input.dateTime)
   if (startText) out.push({ kind: 'start', text: startText })
-  if (task.estimate_minutes && !hides('estimate')) {
-    const minutes = formatMinutes(task.estimate_minutes)
+  if (plannedMinutes(task) && !hides('estimate')) {
+    const minutes = formatMinutes(plannedMinutes(task)!)
     out.push({ kind: 'estimate', text: minutes, label: t('Estimate {minutes}', { minutes }) })
   }
   const energy = hides('energy') ? null : energyOf(task)
@@ -191,9 +192,9 @@ export function rowView(r: ListRow, input: RowInput, reorderable = false): Shell
   const notes = detailed ? rowNotes(task, input.hidden) : undefined
   const priority = task.priority >= 1 && task.priority <= 4 ? task.priority : 4
   const title = shownTitle(task)
-  const a11y = [title, ...facts.map((f) => f.label ?? f.text), ...extra.map((f) => f.label ?? f.text), priority < 4 ? priorityName(priority) : '', task.completed_at ? t('Completed') : ''].filter(Boolean).join(', ')
+  const a11y = [title, ...facts.map((f) => f.label ?? f.text), ...extra.map((f) => f.label ?? f.text), priority < 4 ? priorityName(priority) : '', task.completed_at ? (task.skipped ? t("Won't do") : t('Completed')) : ''].filter(Boolean).join(', ')
   return {
-    id: task.id, title, done: !!task.completed_at, priority, facts: [...shellFacts, ...extra.map(({ kind, text }) => ({ kind, text }))], actions: input.readOnly ? [] : rowActions(task, { today: input.today, reorderable: reorderable && !r.contextual, ...(input.route !== undefined ? { route: input.route } : {}) }),
+    id: task.id, title, done: !!task.completed_at, ...(task.completed_at && task.skipped ? { wontDo: true } : {}), priority, facts: [...shellFacts, ...extra.map(({ kind, text }) => ({ kind, text }))], actions: input.readOnly ? [] : rowActions(task, { today: input.today, reorderable: reorderable && !r.contextual, ...(input.route !== undefined ? { route: input.route } : {}) }),
     ...(detailed ? { detailed: true } : {}), ...(notes ? { notes } : {}),
     route: routePath({ view: 'task', id: task.id }), a11y,
     ...(r.depth ? { depth: r.depth } : {}), ...(r.contextual ? { contextual: true } : {}),

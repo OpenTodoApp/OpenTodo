@@ -56,28 +56,6 @@ struct TodayProvider: TimelineProvider {
     }
 }
 
-/// The completion circle's action (ios-widget-complete D1, D2): hides the row and queues the
-/// tick for the web app, which completes the task as its own op the next time the app runs.
-/// Runs in the widget's process, writes no task data and makes no request.
-struct CompleteTaskIntent: AppIntent {
-    static let title: LocalizedStringResource = "Complete task"
-    static let isDiscoverable = false
-
-    @Parameter(title: "Task")
-    var taskID: String
-
-    init() {}
-
-    init(taskID: String) {
-        self.taskID = taskID
-    }
-
-    func perform() async throws -> some IntentResult {
-        WidgetPublication.complete(taskID: taskID)
-        return .result()
-    }
-}
-
 /// The day as the Today widget draws it (widget-ring-dial D1, D2): what is done and open, the next
 /// task and the dots of the dial, from the publication and the rows ticked on the widget.
 struct TodayDay {

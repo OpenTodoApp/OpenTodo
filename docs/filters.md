@@ -54,7 +54,7 @@ keyword  := "overdue" | "today" | "tomorrow" | "no date" | "no project"
           | "someday" | "deferred" | "evening" | "morning" | "afternoon" | "blocked" | "unblocked" | "available" | "habit" | "recurring"
           | "origin" | "no origin" | "tracked" | "tracked occurrence" | "energy" | "no energy" | "notes" | "no notes"
           | "sector" | "no sector" | "carried" | "assigned" | "unassigned"
-          | "no section" | "billable" | "request"
+          | "no section" | "billable" | "request" | "area"
 sectorword := ("this" | "next") ("week" | "month" | "quarter"), with a space or a hyphen
 period   := YYYY "-W" WW | YYYY "-" MM | YYYY "-Q" N              a week, a month or a quarter
 duration := INT ("m" | "min" | "mins" | "minutes")? | NUM "h" (INT ("m" | "min")?)?
@@ -126,6 +126,7 @@ text     := word | '"' chars '"'
 | `energy: value` | tasks whose energy is `deep`, `medium` or `low`, ignoring case; quotes allowed. Any other value is an error. The terms work whether or not **Energy levels** is on |
 | `request` | the requests of a [service desk](service-desk.md): tasks a request form created, with a requester |
 | `request: status` | requests whose status is `new`, `open`, `waiting`, `resolved` or `closed`, ignoring case. A status this version does not know reads as `open`; any other value is an error. `request: new \| request: open` is a desk's queue |
+| `area` | tasks in an [area](project-flows.md), the projects with no end (OmniFocus's single action lists). `!area` lists the tasks of every other project, and of the Inbox; `!area & available` is the next actions of real projects. A sub-project keeps its own flow |
 | `billable` | tasks that are [billable](billing.md), by their own flag or their project's. `billable & completed = last week` lists the work to invoice. The term works whether or not **Billing** is on |
 | `assigned` | tasks that have an assignee |
 | `unassigned` | tasks with no assignee. `!assigned` is the same |
@@ -144,13 +145,14 @@ text     := word | '"' chars '"'
 
 ### Custom fields
 
-A [custom field](custom-fields.md) is named like a project or label, ignoring case, in every project you see that defines a field of that name; quote names with spaces: `"Order date" <= friday`. The words the grammar already uses (`due`, `created`, `deadline`, `start`, `completed`, `no`, `origin`, `tracked`, `energy`, `notes`, `assigned`, `section`, `billable`, `request`, the keywords and `p1` to `p4`) keep their meaning, so a field named "due" is reached only through its quoted name, `"due" <= tomorrow`. How a field compares depends on its type:
+A [custom field](custom-fields.md) is named like a project or label, ignoring case, in every project you see that defines a field of that name; quote names with spaces: `"Order date" <= friday`. The words the grammar already uses (`due`, `created`, `deadline`, `start`, `completed`, `no`, `origin`, `tracked`, `energy`, `notes`, `assigned`, `section`, `billable`, `request`, `area`, the keywords and `p1` to `p4`) keep their meaning, so a field named "due" is reached only through its quoted name, `"due" <= tomorrow`. How a field compares depends on its type:
 
 | Type | Terms |
 | --- | --- |
 | Number | `cost > 100`, `cost <= 99.5`, `cost = 0` |
 | Date | `"Order date" <= friday`, `"Order date" = this week`: the date grammar above |
 | Text, link, choice | `client = "Acme"` only, ignoring case; `client > "A"` is an error |
+| Multiple choice | `for = Anna` only, ignoring case: a task holding Anna among other options matches |
 | Checkbox | `paid = true`, `paid = false` (an unset box is unchecked) |
 
 `no client` lists the tasks of projects that define Client and have no value for it. A value is only compared while its task is in a project that defines the field. A name that no project defines is not an error: the view warns `No field named "budget"` and the term matches nothing.

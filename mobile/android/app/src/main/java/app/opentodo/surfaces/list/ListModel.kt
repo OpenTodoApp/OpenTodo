@@ -139,6 +139,76 @@ object ListModel {
     }
 
     /**
+     * Where the row at [from] of [items] would land with the finger over the item at [over], in
+     * its lower half when [lower] (android-list-drag): a line before an item of the run of
+     * sections it moves among, or another section's heading of that run, which takes it last.
+     * Its own section alone when that section is not one of [across]. Null when it would stay.
+     */
+    fun aim(items: List<ListItem>, from: Int, over: Int, lower: Boolean, across: Set<String>): Aim? {
+        val moved = items.getOrNull(from) as? ListItem.Row ?: return null
+        val (start, end) = run(items, from, across)
+        val at = over.coerceIn(start, end)
+        val item = items[at]
+        // Another section's heading takes the row into that section: a folded one whole, an open one
+        // in its upper half (its lower half is the line above its first row).
+        if (over == at && item is ListItem.Heading && item.section.id != moved.section && (!item.open || !lower)) return Aim.Into(item.section.id)
+        val want = if (over < start) start else if (over > end) end + 1 else if (lower) at + 1 else at
+        // A line goes beside a row, or under the heading of a section with no rows; never above the run's first heading.
+        val gap = (want..end + 1).firstOrNull { lineFits(items, it, start, moved) }
+            ?: (want - 1 downTo start).firstOrNull { lineFits(items, it, start, moved) } ?: return null
+        if (gap == from || gap == from + 1) return null
+        return Aim.Line(gap)
+    }
+
+    /** Whether a line before the item at [g] stands beside a row, or under the heading of a section with no rows. */
+    private fun lineFits(items: List<ListItem>, g: Int, start: Int, moved: ListItem.Row): Boolean {
+        if (g == start && items[start] is ListItem.Heading) return false
+        val prev = items.getOrNull(g - 1)
+        if (items.getOrNull(g) is ListItem.Row || prev is ListItem.Row) return true
+        val section = prev?.section ?: return false
+        return prev !is ListItem.More && items.none { it is ListItem.Row && it.section == section && it !== moved }
+    }
+
+    /** Where a drag carries a row (android-list-drag): before the item at [gap], or into a section, last. */
+    sealed interface Aim {
+        data class Line(val gap: Int) : Aim
+        data class Into(val section: String) : Aim
+    }
+
+    /**
+     * The section the row at [from] lands in for [aim], and that section's rows in their new
+     * order; null when nothing changes.
+     */
+    fun dropped(items: List<ListItem>, from: Int, aim: Aim, across: Set<String>): Pair<String, List<String>>? {
+        val moved = items.getOrNull(from) as? ListItem.Row ?: return null
+        return when (aim) {
+            is Aim.Into -> aim.section to (items.filterIsInstance<ListItem.Row>().filter { it.section == aim.section && it.row.id != moved.row.id }.map { it.row.id } + moved.row.id)
+            is Aim.Line -> {
+                val to = if (aim.gap > from) aim.gap - 1 else aim.gap
+                if (moved.section in across) landed(items, from, to - from, across)
+                else {
+                    val own = items.withIndex().filter { (_, x) -> x is ListItem.Row && x.section == moved.section }
+                    val ids = own.map { (it.value as ListItem.Row).row.id }
+                    val place = own.count { it.index < aim.gap && it.index != from }
+                    val next = ids.filter { it != moved.row.id }.toMutableList().apply { add(place, moved.row.id) }
+                    if (next == ids) null else moved.section to next
+                }
+            }
+        }
+    }
+
+    /** The first and last index of the items a row at [from] moves among: its section's, or the run of [across] sections around it. */
+    private fun run(items: List<ListItem>, from: Int, across: Set<String>): Pair<Int, Int> {
+        val own = (items[from] as ListItem.Row).section
+        val inRun: (ListItem) -> Boolean = if (own in across) { x -> x.section in across } else { x -> x.section == own && x !is ListItem.Heading }
+        var start = from
+        while (start > 0 && inRun(items[start - 1])) start--
+        var end = from
+        while (end < items.lastIndex && inRun(items[end + 1])) end++
+        return start to end
+    }
+
+    /**
      * The order of [ids] after the row [id] moved [steps] places (down when positive), clamped
      * to the section; null when it does not move.
      */

@@ -277,7 +277,7 @@ function patchNote(e: Engine, v: View, bv: View, labels: Map<string, string>, pr
       l = l.slice(0, -1)
     }
     const t = isTaskLine(l)!
-    const cur = parseLine(t.indent, t.done, t.content)
+    const cur = parseLine(t.indent, t.done, t.content, t.cancelled)
     const old = cur.id
     let id = cur.id
     let isFresh = false

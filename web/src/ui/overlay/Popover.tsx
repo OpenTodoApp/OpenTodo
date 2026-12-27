@@ -1,5 +1,6 @@
 import { Button } from '../Button'
 import { Icon } from '../Icon'
+import { useRovingMenu } from '../Menu'
 import { type ReactNode, type RefObject, useLayoutEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { useAnchored } from './anchored'
@@ -67,6 +68,7 @@ function PopoverPanel({ onClose, anchor, label, side = 'bottom', align = 'end', 
   const wide = useWide()
   const docked = !sheet && (wide || anchored)
   const panel = useRef<HTMLDivElement>(null)
+  const roving = useRovingMenu()
   // Below 640 px a popover is a bottom sheet over the page: the page behind it is inert.
   useOverlay({ panel, onClose, modal, trigger: anchor, blocking: !docked })
   // The sheet follows a drag down and closes past 80 px or on a flick (sheet-drag-dismiss);
@@ -94,9 +96,14 @@ function PopoverPanel({ onClose, anchor, label, side = 'bottom', align = 'end', 
   const onCloseRef = useRef(onClose)
   useLayoutEffect(() => { onCloseRef.current = onClose })
 
-  const onKeyDown = (e: React.KeyboardEvent) => {
+  const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (role === 'menu') roving.onKeyDown(e)
     if (modal && panel.current) trapTab(e, panel.current)
     isolate.onKeyDown(e)
+  }
+  const onBlur = (e: React.FocusEvent) => {
+    roving.onBlur()
+    isolate.onBlur(e)
   }
   const ariaRole = role && modal ? role : undefined
 
@@ -104,7 +111,7 @@ function PopoverPanel({ onClose, anchor, label, side = 'bottom', align = 'end', 
   if (!overlayRoot) return null
   if (!docked) {
     return createPortal(
-      <div className="fixed inset-0 z-overlay" data-overlay-root {...isolate} onKeyDown={onKeyDown} style={modal ? undefined : { pointerEvents: 'none' }}>
+      <div className="fixed inset-0 z-overlay" data-overlay-root {...isolate} onKeyDown={onKeyDown} onBlur={onBlur} style={modal ? undefined : { pointerEvents: 'none' }}>
         {modal && <div className="absolute inset-0 bg-scrim" aria-hidden="true" onClick={onClose} data-overlay-backdrop />}
         {/* A menu sheet is a dialog whose list carries the menu role: the title and the
             close button may not sit inside a menu. */}
@@ -127,7 +134,7 @@ function PopoverPanel({ onClose, anchor, label, side = 'bottom', align = 'end', 
     )
   }
   return createPortal(
-    <div ref={panel} role={ariaRole} aria-label={label} tabIndex={-1} data-overlay="popover" data-overlay-root {...isolate} onKeyDown={onKeyDown}
+    <div ref={panel} role={ariaRole} aria-label={label} tabIndex={-1} data-overlay="popover" data-overlay-root {...isolate} onKeyDown={onKeyDown} onBlur={onBlur}
       className={`surface-overlay fixed z-overlay overflow-y-auto overscroll-contain text-body outline-none ${pos ? 'overlay-fade-in' : ''} ${width} ${className}`}
       style={{ /* physical: useAnchored returns viewport coordinates and caps the size itself */ top: pos?.top ?? 0, left: pos?.left ?? 0, opacity: pos ? 1 : 0 }}>
       {children}

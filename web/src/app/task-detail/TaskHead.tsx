@@ -27,15 +27,17 @@ export function TaskHead({ m, readOnly, completeLocked = readOnly, projects, siz
   const { task } = m
   if (!task) return null
   const done = !!task.completed_at
+  // Won't do (wont-do D4): a dash, and a faint title without a strike.
+  const wontDo = done && !!task.skipped
   const page = size === 'page'
   return (
     <>
       <span className={`flex shrink-0 items-center self-start pointer-coarse:items-start ${page ? 'h-(--text-h1--line-height)' : 'h-(--text-title--line-height)'}`} data-panel-check>
-        <button type="button" aria-label={done ? t('Reopen task') : t('Complete task')} aria-pressed={done} disabled={completeLocked} onClick={() => m.toggle(task)} data-panel-complete
+        <button type="button" aria-label={wontDo ? t("Reopen task, marked Won't do") : done ? t('Reopen task') : t('Complete task')} aria-pressed={done} disabled={completeLocked} onClick={() => m.toggle(task)} data-panel-complete
           className="touch-target inline-flex shrink-0 items-center justify-center rounded-full pointer-coarse:items-start pointer-fine:-m-0.5 pointer-fine:size-6">
           <span className={`flex items-center ${page ? 'pointer-coarse:h-(--text-h1--line-height)' : 'pointer-coarse:h-(--text-title--line-height)'}`}>
             <span className={`flex size-[18px] items-center justify-center rounded-full border-2 transition ${done ? 'border-accent bg-accent text-on-accent' : `${PRIORITY_RING[task.priority] ?? 'border-p4'} hover:bg-success-soft`}`}>
-              {done && <Icon name="check" size="xs" />}
+              {done && <Icon name={wontDo ? 'minus' : 'check'} size="xs" />}
             </span>
           </span>
         </button>
@@ -43,7 +45,7 @@ export function TaskHead({ m, readOnly, completeLocked = readOnly, projects, siz
       {/* The title grows with its text, up to eight lines (issue 859); Enter commits. */}
       <TitleField multiline title={task.title} due={task.due} value={m.title} onChange={m.setTitle} onCommit={m.commitTitle}
         projects={projects} labels={m.labelList} readOnly={readOnly} fieldRef={m.titleField}
-        className={`block w-full resize-none overflow-hidden rounded-control bg-transparent font-semibold text-strong focus:outline-none focus-visible:ring-2 focus-visible:ring-focus/30 ${page ? 'text-h1' : 'text-title'} ${done ? 'text-faint line-through' : ''}`}
+        className={`block w-full resize-none overflow-hidden rounded-control bg-transparent font-semibold text-strong focus:outline-none focus-visible:ring-2 focus-visible:ring-focus/30 ${page ? 'text-h1' : 'text-title'} ${wontDo ? 'text-faint' : done ? 'text-faint line-through' : ''}`}
         ariaLabel={t('Title')} placeholder={t('Untitled')} dataAttrs={{ 'data-task-title': true }} />
       {m.copied && <span role="status" className="text-meta text-muted">{t('Link copied')}</span>}
       {m.pageStatus && (

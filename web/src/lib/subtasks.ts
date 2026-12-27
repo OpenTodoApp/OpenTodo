@@ -104,6 +104,11 @@ export async function parentReadyToComplete(taskId: string): Promise<Task | null
 /** The fields the kept rule reads (keep-open-subtasks D2). */
 export interface KeptRow { id: string; parent_id?: string | null; completed_at?: number | null; deleted_at?: number | null }
 
+/** Whether completing the last open subtask completes its parent too (user_prefs.complete_parent "auto", #3731); anything else offers it. */
+export function completesParentWithLast(row: { complete_parent?: string } | null | undefined): boolean {
+  return row?.complete_parent === 'auto'
+}
+
 /** Whether completing a parent leaves its open subtasks open (user_prefs.complete_subtasks "keep"; anything else completes them). */
 export function keepsOpenSubtasks(row: { complete_subtasks?: string } | null | undefined): boolean {
   return row?.complete_subtasks === 'keep'

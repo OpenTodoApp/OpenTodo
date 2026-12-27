@@ -37,7 +37,7 @@ export default function QuickAddHost({ feed }: { feed: QuickAddFeed }): null {
   const [settings, setSettings] = useState(loadQuickAddSettings)
   useEffect(() => onQuickAddSettingsChange(() => setSettings(loadQuickAddSettings())), [])
   const members = useAssignable(projects)
-  const context = useParseContext(settings, projects, null, members)
+  const context = useParseContext(settings, projects, null, members, undefined, labels)
   const { resolved } = useDateTimeFormat()
   const enc = useEncryption()
   const locked = enc.enabled && !enc.unlocked

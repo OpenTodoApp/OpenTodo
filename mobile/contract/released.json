@@ -1295,6 +1295,7 @@
     "fields": {
       "id": "string",
       "title": "string",
+      "project": "string",
       "due": "string",
       "time": "string",
       "priority": "integer",

@@ -399,6 +399,46 @@ final class FrameControllerTests: XCTestCase {
         XCTAssertEqual((lastIntent?["args"] as? [String: Any])?["hold"] as? Bool, true)
     }
 
+    private func connect() {
+        channel.connect { [unowned self] json in sent.append(try! JSONSerialization.jsonObject(with: Data(json.utf8)) as! [String: Any]) }
+    }
+
+    private var tabs: [String?] {
+        sent.filter { $0["kind"] as? String == "intent" && $0["name"] as? String == "tab" }.map { ($0["args"] as? [String: Any])?["tab"] as? String }
+    }
+
+    /// #3746: iOS ended the page; the last tap on the bar goes to the new page once its chrome is up.
+    func testATapWhileThePageOpensAgainWaitsForItsChrome() {
+        settings.nativeScreens = true
+        page("ready")
+        channel.disconnect()
+        frame.tab(.upcoming, hold: false)
+        frame.tab(.inbox, hold: false)
+        frame.pageChanged()
+        connect()
+        page("ready")
+        XCTAssertEqual(tabs, [], "the page's chrome is not up yet")
+        page("chrome", #"{"shown":true,"minimised":false,"add":true}"#)
+        XCTAssertEqual(tabs, ["inbox"], "the last tap, once")
+        page("chrome", #"{"shown":true,"minimised":false,"add":true}"#)
+        XCTAssertEqual(tabs, ["inbox"])
+        frame.tab(.today, hold: false)
+        XCTAssertEqual(tabs, ["inbox", "today"], "with the chrome up a tap goes at once")
+    }
+
+    /// A lock or a sign-out while the page opens forgets the tap.
+    func testALockForgetsTheWaitingTap() {
+        settings.nativeScreens = true
+        page("ready")
+        channel.disconnect()
+        frame.tab(.inbox, hold: false)
+        frame.pageChanged()
+        connect()
+        page("locked")
+        page("chrome", #"{"shown":true,"minimised":false,"add":true}"#)
+        XCTAssertEqual(tabs, [])
+    }
+
     /// D4: the edge at a tab's root opens the page's menu; on a pushed screen it goes back.
     func testTheEdgeOpensTheMenuAtARootAndGoesBackAbove() {
         settings.nativeScreens = true
@@ -432,6 +472,32 @@ final class FrameControllerTests: XCTestCase {
         XCTAssertFalse(frame.coldShowing)
         // The launch opened another screen: the next one will not show this picture.
         XCTAssertNil(store.server)
+    }
+
+    /// A tap on the launch's picture shows the page once it has drawn the same screen, before its tasks are in.
+    func testATapLiftsTheColdPictureOnceThePageHasDrawn() throws {
+        settings.nativeScreens = true
+        let jpeg = try XCTUnwrap(UIGraphicsImageRenderer(size: CGSize(width: 4, height: 4)).image { ctx in
+            UIColor.red.setFill()
+            ctx.fill(CGRect(x: 0, y: 0, width: 4, height: 4))
+        }.jpegData(compressionQuality: 0.8))
+        store.server = "https://todo.example"
+        store.build = "1"
+        store.route = "/"
+        store.counts = #"{"inbox":2,"today":1,"locked":false}"#
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try jpeg.write(to: dir.appendingPathComponent(ColdStart.file))
+        XCTAssertTrue(frame.coldStart())
+        // Before the page has drawn, a tap changes nothing: there is nothing under the picture.
+        frame.coldTapped()
+        XCTAssertTrue(frame.coldShowing)
+        page("navigated", #"{"route":"/","canGoBack":false,"depth":0,"step":"replace","painted":true}"#)
+        let drawn = expectation(description: "drawn")
+        DispatchQueue.main.asyncAfter(deadline: .now() + FrameController.webDrawMax + 0.3) { drawn.fulfill() }
+        wait(for: [drawn], timeout: 3)
+        XCTAssertTrue(frame.coldShowing)
+        frame.coldTapped()
+        XCTAssertFalse(frame.coldShowing)
     }
 
     func testALockForgetsTheColdStart() {

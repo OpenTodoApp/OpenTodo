@@ -27,6 +27,7 @@ Open changes, most of them part built.
 | [`external-security-review`](openspec/changes/external-security-review/) | A threat model and disclosure policy; an independent security review is optional, depending on funding |  |
 | [`caldav-verified`](openspec/changes/caldav-verified/) | CalDAV verified on real clients | [#9](https://github.com/OpenTodoApp/OpenTodo/issues/9) |
 | [`ot-package-managers`](openspec/changes/ot-package-managers/) | `ot` in Homebrew, Scoop, winget, Chocolatey, the AUR and a signed APT and RPM repository as `opentodo-cli`, with `.deb`, `.rpm` and `.apk` release assets; the channels wait for the owner's accounts |  |
+| [`server-linux-repository`](openspec/changes/server-linux-repository/) | The server in a signed APT and RPM repository at `packages.open-todo.app`, so it updates with the system; waits for the storage account |  |
 | [`play-production`](openspec/changes/play-production/) | Google Play production, F-Droid and reproducible builds: reproducible builds, the F-Droid metadata and the Play upload are in; the store listings wait for the owner's Play Console and F-Droid steps | [#603](https://github.com/OpenTodoApp/OpenTodo/issues/603) |
 | [`ios-shell`](openspec/changes/ios-shell/) | The iPhone and iPad app: first-run server screen, reminders on the phone without a push service, the share sheet, a Today widget, Face ID unlock |  |
 | [`ios-distribution`](openspec/changes/ios-distribution/) | The iPhone app in TestFlight and the App Store | [#105](https://github.com/OpenTodoApp/OpenTodo/issues/105) |
@@ -145,6 +146,7 @@ Phones, Apple, Obsidian and voice.
 | [`row-link`](openspec/changes/archive/2026-12-05-row-link/) | A task's first link opens from the end of its row, without opening the task | [#2464](https://github.com/OpenTodoApp/OpenTodo/issues/2464) |
 | [`caldav-web-url`](openspec/changes/archive/2026-12-20-caldav-web-url/) | A web link in a CalDAV task's URL field becomes its origin, shown and opened from the row | [#3306](https://github.com/OpenTodoApp/OpenTodo/issues/3306) |
 | [`completed-in-place`](openspec/changes/completed-in-place/) | A project list can keep its shown completed tasks in place: under their parent, in their section, by position | |
+| [`completed-everywhere`](openspec/changes/archive/2026-12-27-completed-everywhere/) | **Shipped.** Every list ends with its completed tasks in a folded group, hidden or shown per list in Display options, synced | |
 | [`detailed-row-notes`](openspec/changes/detailed-row-notes/) | Detailed rows show the first two lines of a task's notes; Notes joins Show on rows | |
 | [`quick-add-assignee`](openspec/changes/archive/2026-12-04-quick-add-assignee/) | **Shipped.** `&name` in quick add assigns the task to a member of its shared project, with suggestions and a chip; `ot add --natural` too | [#2172](https://github.com/OpenTodoApp/OpenTodo/issues/2172) |
 | [`away-periods`](openspec/changes/archive/2026-11-20-away-periods/) | Away: mark a period, also after the fact, that skips the repeating occurrences in it in one Undo, keeps streaks and pauses reminders | [#805](https://github.com/OpenTodoApp/OpenTodo/issues/805) |

@@ -1,0 +1,1 @@
+- **Wait on someone who doesn't use the app.** Type a name in a task's assignee picker, or choose **Waiting on someone** in a personal project: the row reads "Marco · 3d" and the task is in Waiting under that name. The name is encrypted like the title.

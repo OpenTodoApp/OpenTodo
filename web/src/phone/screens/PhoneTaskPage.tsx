@@ -23,6 +23,8 @@ import { PartEditor, type PropertiesProps } from '../../app/task-detail/Facets'
 import { FieldsGroup } from '../../app/task-detail/FieldsGroup'
 import { useFollowing, useOccurrenceView } from '../../app/task-detail/occurrenceView'
 import { RotationLine } from '../../app/task-detail/RotationLine'
+import { EventLine } from '../../app/task-detail/EventLine'
+import { TimeBlocksLine } from '../../app/task-detail/TimeBlocksLine'
 import { Subtasks } from '../../app/task-detail/Subtasks'
 import { TaskActionsMenu } from '../../app/task-detail/TaskActionsMenu'
 import { ReadOnlyNote, TaskRelations } from '../../app/task-detail/TaskHead'
@@ -107,17 +109,25 @@ function Body({ m, task, viewer, readOnly, locked, root, facts: props, nav, onBa
   const fixed = (x: Fact) => readOnly || (x.id === 'origin' && !!f.parts.get('origin')?.fixed)
   // What the task has, as rows (task-facts-set-only); a fact picked from Add is a row while its sheet is open.
   // Do, Reminder and Project are always rows on a phone (calm-mobile D3); the rest only once set, from Add details.
-  const always = (x: Fact) => !readOnly && ALWAYS.has(x.id)
-  const schedule = f.schedule.filter((x) => f.shows(x) || always(x) || (x.id === 'due' && dating)).map((x) => shown(x, fixed(x)))
-  // The desktop column's order: details, labels, then where the task is.
-  const details = f.details.filter(f.shows).map((x) => shown(x, fixed(x)))
+  // With the person's layout (task-fields D4) its Always fields replace these, in one card in their order.
+  const always = (x: Fact) => !readOnly && !f.ordered && ALWAYS.has(x.id)
   const labels = f.m.labels
-  if (f.labelsShown) {
-    details.push({ id: 'labels', label: t('Labels'), icon: 'tag', fixed: readOnly, tone: labels.length ? undefined : 'text-faint',
-      value: labels.length ? <span className="flex min-w-0 flex-wrap justify-end gap-1">{labels.map((l) => <LabelChip key={l.id} label={l} />)}</span> : t('Add labels') })
+  const labelFact: FactModel = { id: 'labels', label: t('Labels'), icon: 'tag', fixed: readOnly, tone: labels.length ? undefined : 'text-faint',
+    value: labels.length ? <span className="flex min-w-0 flex-wrap justify-end gap-1">{labels.map((l) => <LabelChip key={l.id} label={l} />)}</span> : t('Add labels') }
+  let schedule: FactModel[] = []
+  const details: FactModel[] = []
+  if (f.ordered) {
+    const rows = f.ordered.map((x) => (x === 'labels' ? labelFact : shown(x, fixed(x))))
+    if (dating && !rows.some((x) => x.id === 'due')) rows.unshift(shown(f.schedule.find((x) => x.id === 'due')!, false))
+    details.push(...rows)
+  } else {
+    schedule = f.schedule.filter((x) => f.shows(x) || always(x) || (x.id === 'due' && dating)).map((x) => shown(x, fixed(x)))
+    // The desktop column's order: details, labels, then where the task is.
+    details.push(...f.details.filter(f.shows).map((x) => shown(x, fixed(x))))
+    if (f.labelsShown) details.push(labelFact)
+    details.push(...f.where.filter((x) => f.shows(x) || always(x)).map((x) => shown(x, fixed(x))))
   }
-  details.push(...f.where.filter((x) => f.shows(x) || always(x)).map((x) => shown(x, fixed(x))))
-  const offers = f.offers.map((g) => ({ ...g, offers: g.offers.filter((o) => !ALWAYS.has(o.id)) }))
+  const offers = f.offers.map((g) => ({ ...g, offers: g.offers.filter((o) => f.ordered || !ALWAYS.has(o.id)) }))
 
   const openFact = (id: string) => {
     if (id === 'due' && !readOnly) { setDating(true); return }
@@ -134,11 +144,11 @@ function Body({ m, task, viewer, readOnly, locked, root, facts: props, nav, onBa
             className="block w-full resize-none overflow-hidden rounded-control bg-transparent text-h1 font-semibold text-strong focus:outline-none focus-visible:ring-2 focus-visible:ring-focus/30"
             ariaLabel={t('Title')} placeholder={t('Untitled')} dataAttrs={{ 'data-task-title': true }} />
         )}
-        done={!!task.completed_at} priority={(task.priority >= 1 && task.priority <= 4 ? task.priority : 4) as 1 | 2 | 3 | 4} readOnly={locked}
+        done={!!task.completed_at} wontDo={!!task.completed_at && !!task.skipped} priority={(task.priority >= 1 && task.priority <= 4 ? task.priority : 4) as 1 | 2 | 3 | 4} readOnly={locked}
         backLabel={nav.backLabel}
         schedule={schedule} details={details} openFact={dating ? 'due' : f.pe.open} factAnchor={f.pe.partRef} factsRef={f.m.section}
         add={!locked && (
-          <AddFactMenu groups={offers} attachTo={task.id} label={t('Add details')} onPick={(id) => (id === 'due' ? setDating(true) : f.add(id))}
+          <AddFactMenu groups={offers} attachTo={task.id} customise label={t('Add details')} onPick={(id) => (id === 'due' ? setDating(true) : f.add(id))}
             trigger={<><Icon name="plus" size="md" className="text-muted" /><span>{t('Add details')}</span></>}
             triggerClassName={`${FACT_ROW} text-muted focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus`} />
         )}
@@ -149,7 +159,7 @@ function Body({ m, task, viewer, readOnly, locked, root, facts: props, nav, onBa
             <TaskNotes task={task} readOnly={locked} outline="auto" />
           </div>
         )}
-        extra={<><RotationLine as="div" className="px-1" task={task} userId={userId} /><LocationPreview shown={f.shownLocation} /></>}
+        extra={<><EventLine task={task} readOnly={readOnly} className="px-1" /><RotationLine as="div" className="px-1" task={task} userId={userId} /><TimeBlocksLine task={task} readOnly={readOnly} className="px-1" /><LocationPreview shown={f.shownLocation} /></>}
         rest={(
           <div className="min-w-0 space-y-4" data-task-rest>
             <FieldsGroup task={task} readOnly={locked} />

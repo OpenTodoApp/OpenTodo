@@ -2,8 +2,9 @@
 // is already in the list is reopened or pointed at instead of added twice, with a
 // four-second toast that says which and offers Add anyway. Loaded lazily by
 // app/reuseAdd.ts, only when the add goes to a reusable list.
-import { placeInAisle, reopenItem, reopenItems, reuseMatchFor } from '../lib/reuseAdd'
+import { placeInAisle, reopenItem, reopenItems, requantifyItem, reuseMatchFor } from '../lib/reuseAdd'
 import type { NewTaskInput } from '../lib/ops'
+import { retitle } from '../lib/reusable'
 import type { Task } from '../lib/types'
 import { t } from '../lib/i18n'
 import { showBulkToast } from './bulk/toastStore'
@@ -36,12 +37,15 @@ export async function addToList<T extends NewTaskInput>(input: T, create: (input
   const match = await reuseMatchFor(input)
   if (!match) return create(await placeInAisle(input))
   const anyway = { label: t('Add anyway'), run: () => { act(create(input)) } }
-  const title = match.task.title
   if (match.state === 'open') {
+    // An add with a different quantity changes the open item's (reusable-quantities D2).
+    const changed = await requantifyItem(match.task, input.title)
     flashRow(match.task.id)
-    showBulkToast(t('{title} is already on the list', { title }), null, { ttl: REUSE_TOAST_MS, action: anyway })
+    if (changed) showBulkToast(t('Changed to {title}', { title: changed.title }), changed.entry?.id ?? null, { ttl: REUSE_TOAST_MS, action: anyway })
+    else showBulkToast(t('{title} is already on the list', { title: match.task.title }), null, { ttl: REUSE_TOAST_MS, action: anyway })
   } else {
     const entry = await reopenItem(match.task, input)
+    const title = retitle(match.task.title, input.title, 'completed') ?? match.task.title
     showBulkToast(t('{title} is back on the list', { title }), entry?.id ?? null, { ttl: REUSE_TOAST_MS, action: anyway })
   }
   return match.task.id
@@ -54,19 +58,18 @@ export async function addToList<T extends NewTaskInput>(input: T, create: (input
  */
 export async function addManyToList<T extends NewTaskInput>(inputs: readonly T[], createMany: (inputs: T[]) => Promise<unknown>): Promise<void> {
   const fresh: T[] = []
-  const reopen = new Map<string, Task>()
-  const open = new Set<string>()
+  const reopen = new Map<string, { task: Task; typed: string }>()
+  const open = new Map<string, { task: Task; typed: string }>()
   for (const input of inputs) {
     const match = await reuseMatchFor(input)
     if (!match) fresh.push(await placeInAisle(input))
-    else if (match.state === 'open') open.add(match.task.id)
-    else reopen.set(match.task.id, match.task)
+    else (match.state === 'open' ? open : reopen).set(match.task.id, { task: match.task, typed: input.title })
   }
   if (!reopen.size && !open.size) {
     await createMany(fresh)
     return
   }
-  const entry = await reopenItems([...reopen.values()])
+  const entry = await reopenItems([...reopen.values(), ...open.values()])
   if (fresh.length) await createMany(fresh)
   showBulkToast(t('{reopened, plural, one {# back on the list} other {# back on the list}}, {open, plural, one {# already there} other {# already there}}, {added, plural, one {# added} other {# added}}', {
     reopened: reopen.size, open: open.size, added: fresh.length,

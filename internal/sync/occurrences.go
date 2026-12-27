@@ -278,6 +278,10 @@ func recordFields(row Entity, id, from, date string, now int64) map[string]json.
 			rec[f] = JSONOf(v)
 		}
 	}
+	// The co-assignees, like the assignee (multiple-assignees).
+	if l := idList(row["co_assignees"]); len(l) > 0 {
+		rec["co_assignees"] = JSONOf(l)
+	}
 	if loc := row["location"]; !IsNull(loc) && !encrypted {
 		rec["location"] = loc
 	}

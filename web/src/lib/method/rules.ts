@@ -13,6 +13,7 @@ import { canEditTasks, roleOf } from '../sharing'
 import type { Label, Membership, Project, Section, Task } from '../types'
 import { isDeferred, isSomeday } from '../views'
 import { inMaintenance } from '../reviewCadence'
+import { assignedToOthersOnly, taskPeople, waitingOn } from '../people'
 
 /** A project with no completion for this long, and open tasks older than it, is stalled. */
 export const STALLED_DAYS = 21
@@ -84,9 +85,9 @@ export class MethodRules {
     return openBlockers(t, this.byId).length > 0
   }
 
-  /** Assigned to someone other than the user. */
+  /** Assigned to someone other than the user, or waiting on someone outside the app (people-outside-the-app D3). */
   delegated(t: Task): boolean {
-    return !!t.assignee_id && t.assignee_id !== this.input.me
+    return assignedToOthersOnly(t, this.input.me) || (!taskPeople(t).length && !!waitingOn(t))
   }
 
   /**

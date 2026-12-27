@@ -4,7 +4,7 @@
 // works offline and on decrypted titles.
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from './db'
-import { normalizeTitle, reopenableItems } from './reusable'
+import { normalizeTitle, reopenableItems, splitQuantity } from './reusable'
 
 export interface TickedItem { id: string; title: string }
 
@@ -29,6 +29,7 @@ export function useTickedItems(projectId: string | null | undefined): readonly T
   return useLiveQuery(async () => {
     if (!projectId) return NONE
     const rows = await db.tasks.where('project_id').equals(projectId).toArray()
-    return reopenableItems(projectId, rows).map((r) => ({ id: r.id, title: r.title }))
+    // Listed by name: an old quantity is not brought back (reusable-quantities D3).
+    return reopenableItems(projectId, rows).map((r) => ({ id: r.id, title: splitQuantity(r.title).name }))
   }, [projectId], NONE) ?? NONE
 }

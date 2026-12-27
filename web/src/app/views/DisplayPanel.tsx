@@ -43,6 +43,8 @@ export interface PanelValue {
   sortDir: SortDir
   layout?: ViewLayout
   showCompleted?: boolean
+  /** Keep completed tasks in place, offered on a project's List while they are shown (completed-everywhere D3). */
+  completedInPlace?: boolean
   hidden?: readonly RowProperty[]
   /** One line or detailed rows (row-layouts). */
   rowLayout?: RowLayout

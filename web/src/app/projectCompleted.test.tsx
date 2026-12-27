@@ -1,13 +1,13 @@
 // @vitest-environment happy-dom
 // Completed tasks kept in a project's list (OpenSpec project-completed-section,
-// issue #145): off by default, a closed Completed group at the end when on,
+// issue #145; shown unless hidden, completed-everywhere): a closed Completed group at the end,
 // completing moves a task into it and reopening brings it back.
 import 'fake-indexeddb/auto'
 import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { db } from '../lib/db'
+import { db, setMeta } from '../lib/db'
 import { createProject, createTask, resetDeviceId, setTaskCompleted } from '../lib/ops'
-import { createSection, loadShowCompleted, saveShowCompleted, saveViewMode } from '../lib/sections'
+import { createSection, loadProjectCompleted, prefKeys, saveViewMode } from '../lib/sections'
 import { click, render, mockFetch, noPublicLinks, waitFor } from '../ui/test-utils'
 import { TaskListView } from './TaskListView'
 import { setListDisplay } from '../lib/listDisplay'
@@ -41,9 +41,9 @@ async function groceries() {
 }
 
 describe('Completed group in a project', () => {
-  it('is off by default: completed tasks stay out of the list', async () => {
+  it('hidden: completed tasks stay out of the list', async () => {
     const { pid } = await groceries()
-    expect(await loadShowCompleted(pid)).toBe(false)
+    await setListDisplay({ kind: 'project', id: pid }, { showCompleted: false })
     const r = await render(<TaskListView route={{ view: 'project', id: pid }} />)
     await waitFor(() => r.container.textContent!.includes('Apples'))
     expect(group(r.container)).toBeNull()
@@ -53,7 +53,7 @@ describe('Completed group in a project', () => {
 
   it('shows a closed Completed group with the count; opening it lists the newest completion first', async () => {
     const { pid } = await groceries()
-    await saveShowCompleted(pid, true)
+    await setListDisplay({ kind: 'project', id: pid }, { showCompleted: true })
     const r = await render(<TaskListView route={{ view: 'project', id: pid }} />)
     await waitFor(() => group(r.container) !== null)
     expect(group(r.container)!.textContent).toContain('Completed')
@@ -71,7 +71,7 @@ describe('Completed group in a project', () => {
   it("follows the project's Order by (completed-follows-order, issue #3086)", async () => {
     const { pid } = await groceries()
     // Newest first is Eggs, Milk; Z to A by name is Milk, Eggs.
-    await saveShowCompleted(pid, true)
+    await setListDisplay({ kind: 'project', id: pid }, { showCompleted: true })
     await setListDisplay({ kind: 'project', id: pid }, { sortBy: 'title', sortDir: 'desc' })
     const r = await render(<TaskListView route={{ view: 'project', id: pid }} />)
     await waitFor(() => group(r.container) !== null)
@@ -87,7 +87,7 @@ describe('Completed group in a project', () => {
 
   it('completing moves a task into the group, reopening it there brings it back', async () => {
     const { pid, bread, milk } = await groceries()
-    await saveShowCompleted(pid, true)
+    await setListDisplay({ kind: 'project', id: pid }, { showCompleted: true })
     const r = await render(<TaskListView route={{ view: 'project', id: pid }} />)
     await waitFor(() => group(r.container) !== null)
     await click(toggleOf(r.container))
@@ -107,39 +107,52 @@ describe('Completed group in a project', () => {
     const done = await createSection(pid, 'Done')
     const id = await createTask({ title: 'Milk', project_id: pid, section_id: done })
     await setTaskCompleted(id, true)
+    await setListDisplay({ kind: 'project', id: pid }, { showCompleted: false })
     const r = await render(<TaskListView route={{ view: 'project', id: pid }} />)
     await waitFor(() => r.container.querySelector('[data-reveal-completed]') !== null)
-    await saveShowCompleted(pid, true)
+    await setListDisplay({ kind: 'project', id: pid }, { showCompleted: true })
     await waitFor(() => group(r.container) !== null)
     expect(r.container.querySelector('[data-reveal-completed]')).toBeNull()
     await r.unmount()
   })
 
-  it('is switched from the project menu in the List and Board layouts, not in the timeline', async () => {
+  it('is switched in Display options, one choice for the list and the board, which starts without its column', async () => {
     const { pid } = await groceries()
     const r = await render(<TaskListView route={{ view: 'project', id: pid }} />)
-    await waitFor(() => r.container.querySelector('button[aria-label="Project menu"]') !== null)
-    const item = () => document.querySelector<HTMLElement>('[data-menu-label="Show completed tasks"]')
-    await click(r.container.querySelector('button[aria-label="Project menu"]')!)
-    await waitFor(() => item() !== null)
-    expect(item()!.getAttribute('aria-checked')).toBe('false')
-    await click(item()!)
-    await waitFor(() => group(r.container) !== null)
-    expect(await loadShowCompleted(pid)).toBe(true)
-    // The board shares the preference (board-completed-column D1): its menu offers it, checked, and the board ends with the Completed column.
+    await waitFor(() => group(r.container) !== null, 'shown by default')
+    const select = () => document.querySelector<HTMLSelectElement>('[data-display-panel] select[aria-label="Completed tasks"]')
+    const open = async () => {
+      if (!select()) await click(r.container.querySelector('[data-display-trigger]')!)
+      await waitFor(() => select() !== null, 'the panel')
+    }
+    const choose = (value: string) => act(async () => { select()!.value = value; select()!.dispatchEvent(new Event('change', { bubbles: true })) })
     await saveViewMode(pid, 'board')
-    await waitFor(() => group(r.container) === null && r.container.querySelector('[data-column-completed]') !== null, 'the Completed column')
-    await click(r.container.querySelector('button[aria-label="Project menu"]')!)
-    await waitFor(() => item() !== null)
-    expect(item()!.getAttribute('aria-checked')).toBe('true')
-    await click(item()!)
+    await waitFor(() => r.container.querySelector('[data-board]') !== null, 'the board')
+    expect(r.container.querySelector('[data-column-completed]')).toBeNull()
+    await open()
+    expect(select()!.value).toBe('hide')
+    expect(document.querySelector('[data-display-completed-in-place]')).toBeNull()
+    await choose('show')
+    await waitFor(() => r.container.querySelector('[data-column-completed]') !== null, 'the Completed column')
+    await choose('hide')
     await waitFor(() => r.container.querySelector('[data-column-completed]') === null, 'the column leaves')
-    await saveViewMode(pid, 'timeline')
-    await waitFor(() => r.container.querySelector('[data-board]') === null, 'the timeline')
-    await click(r.container.querySelector('button[aria-label="Project menu"]')!)
-    await waitFor(() => document.querySelectorAll('[role^="menuitem"]').length > 0, 'the project menu')
-    expect(item()).toBeNull()
+    await saveViewMode(pid, 'list')
+    await waitFor(() => r.container.querySelector('[data-hidden-note]') !== null, 'hidden in the list too')
+    expect(group(r.container)).toBeNull()
+    expect((await db.prefs.get(pid))!.completed).toBe('hidden')
     await r.unmount()
+  })
+
+  it('keeps what this device chose before the choice was synced, until a choice is made', async () => {
+    const { pid } = await groceries()
+    await setMeta(prefKeys.completed(pid), false)
+    expect(await loadProjectCompleted(pid)).toEqual({ list: false, board: false, inPlace: false })
+    await setMeta(prefKeys.completed(pid), true)
+    await setMeta(prefKeys.inPlace(pid), true)
+    expect(await loadProjectCompleted(pid)).toEqual({ list: true, board: true, inPlace: true })
+    expect(await db.outbox.filter((o) => o.entity === 'project_prefs').count()).toBe(0)
+    await setListDisplay({ kind: 'project', id: pid }, { showCompleted: false, completedInPlace: false })
+    expect(await loadProjectCompleted(pid)).toEqual({ list: false, board: false, inPlace: false })
   })
 })
 
@@ -156,7 +169,7 @@ describe('completed subtasks in the Completed group (completed-subtasks-nested, 
     await setTaskCompleted(call, true)
     await later()
     await setTaskCompleted(trip, true)
-    await saveShowCompleted(pid, true)
+    await setListDisplay({ kind: 'project', id: pid }, { showCompleted: true })
     const r = await render(<TaskListView route={{ view: 'project', id: pid }} />)
     await waitFor(() => group(r.container) !== null)
     await click(toggleOf(r.container))
@@ -178,7 +191,7 @@ describe('ticking completed tasks (issue #2964)', () => {
 
   it('counts the ticked tasks of the Completed group in the selection bar', async () => {
     const { pid, milk, eggs } = await groceries()
-    await saveShowCompleted(pid, true)
+    await setListDisplay({ kind: 'project', id: pid }, { showCompleted: true })
     const r = await render(<TaskListView route={{ view: 'project', id: pid }} />)
     await waitFor(() => group(r.container) !== null)
     await click(toggleOf(r.container))
@@ -194,6 +207,7 @@ describe('ticking completed tasks (issue #2964)', () => {
     const done = await createSection(pid, 'Done')
     const id = await createTask({ title: 'Milk', project_id: pid, section_id: done })
     await setTaskCompleted(id, true)
+    await setListDisplay({ kind: 'project', id: pid }, { showCompleted: false })
     const r = await render(<TaskListView route={{ view: 'project', id: pid }} />)
     await waitFor(() => r.container.querySelector('[data-reveal-completed]') !== null)
     await click(r.container.querySelector('[data-reveal-completed]')!)

@@ -24,7 +24,7 @@ Open a task and choose its location on the **Where** line, or **Add → Location
 
 **Use my location** asks the browser for your position. **Pick on the map** lets you click a point. With maps on, both fill in the nearest address. **Clear** removes the location. Every change is one edit that **Undo** takes back, and it works offline except the address search.
 
-**Open in maps** opens your phone's maps app, or the position on openstreetmap.org on a computer.
+**Open in maps** opens your phone's maps app, or the position on openstreetmap.org on a computer. To use another app on this device, pick it under **Settings → Features → Maps → Open in maps**: OpenStreetMap, Google Maps, Apple Maps, or **Custom** with a link of your own that holds `{lat}` and `{lon}`, such as `https://yandex.com/maps/?pt={lon},{lat}&z=16`.
 
 A task with a point on the map can also remind you when you arrive there or leave: see [Location reminders](location-reminders.md). They fire in the Android app.
 

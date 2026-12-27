@@ -777,6 +777,22 @@ final class WidgetPublicationTests: XCTestCase {
         XCTAssertEqual(WidgetPublication.takeCompletePath(), "/?complete=a+b")
     }
 
+    /// widget-tick-now D1: the widget's circle queues the tick and hands it to the app at once; a refused tick hands nothing.
+    @MainActor
+    func testTheWidgetsTickIsHandedToTheAppAtOnce() async throws {
+        guard #available(iOS 17.0, *) else { throw XCTSkip("widget buttons run intents from iOS 17") }
+        try publishFixture()
+        let before = CompleteTaskIntent.apply
+        addTeardownBlock { await MainActor.run { CompleteTaskIntent.apply = before } }
+        var handed: [[String]] = []
+        CompleteTaskIntent.apply = { handed.append(WidgetPublication.loadQueue()) }
+        _ = try await CompleteTaskIntent(taskID: "call").perform()
+        XCTAssertEqual(handed, [["call@2026-10-22"]])
+        XCTAssertEqual(WidgetPublication.hidden(), ["call"])
+        _ = try await CompleteTaskIntent(taskID: "unknown").perform()
+        XCTAssertEqual(handed.count, 1, "a task the publication does not list is not handed over")
+    }
+
     /// Locked, an older web app without `actions`, or a task the publication does not list: nothing is hidden or queued.
     func testATickIsRefusedWhenTheWidgetCannotComplete() throws {
         try publishFixture("widget-locked")

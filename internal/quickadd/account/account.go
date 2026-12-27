@@ -88,6 +88,8 @@ func Load(ctx context.Context, sync *opsync.Service, digests *digest.Store, uid,
 	for _, l := range labels {
 		if name := idOf(l["name"]); name != "" && !e2ee.IsCiphertext(name) {
 			a.Labels[strings.ToLower(name)] = idOf(l["id"])
+			// A spoken "label urgent" names one of them (quick-add-spoken-tokens).
+			a.Ctx.Labels = append(a.Ctx.Labels, quickadd.Label{Name: name})
 		}
 	}
 	return a, nil

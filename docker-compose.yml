@@ -30,6 +30,8 @@ services:
       # The first account needs the one-time setup code from the log; "off" turns that off.
       - OPENTODO_SETUP_CODE=${OPENTODO_SETUP_CODE:-}
       - OPENTODO_SESSION_DAYS=${OPENTODO_SESSION_DAYS:-90}
+      # A new version copies the database before upgrading it; "off" turns that off.
+      - OPENTODO_UPGRADE_COPY=${OPENTODO_UPGRADE_COPY:-}
       - OPENTODO_LOG_LEVEL=${OPENTODO_LOG_LEVEL:-info}
       - OPENTODO_IMPORT_MAX_MB=${OPENTODO_IMPORT_MAX_MB:-20}
       - OPENTODO_TRASH_RETENTION_DAYS=${OPENTODO_TRASH_RETENTION_DAYS:-}

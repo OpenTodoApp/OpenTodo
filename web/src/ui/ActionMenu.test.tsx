@@ -9,15 +9,15 @@ const targets = [{ id: 'a', name: 'Alpha' }, { id: 'b', name: 'Beta' }, { id: 'c
 
 function groups(calls: string[]): ActionGroup[] {
   return [
-    { items: [{ kind: 'confirm', id: 'delete', label: 'Delete thing', icon: 'trash-2', tone: 'danger',
+    { items: [{ kind: 'confirm', id: 'delete', label: 'Delete thing', icon: 'trash-2', tone: 'danger', shortcut: 'Delete',
       confirm: { title: 'Delete thing?', body: () => '3 open tasks are affected.', confirmLabel: 'Delete thing', onConfirm: () => { calls.push('deleted') } } }] },
     { items: [
       { kind: 'action', id: 'rename', label: 'Rename', icon: 'pencil', shortcut: 'F2', onSelect: () => { calls.push('rename') } },
-      { kind: 'action', id: 'up', label: 'Move up', icon: 'arrow-up', disabled: true, reason: 'Already first', onSelect: () => { calls.push('up') } },
+      { kind: 'action', id: 'up', label: 'Move up', icon: 'arrow-up', shortcut: 'Alt+↑', disabled: true, reason: 'Already first', onSelect: () => { calls.push('up') } },
     ] },
     { items: [
       { kind: 'check', id: 'pin', label: 'Pinned to sidebar', checked: true, onSelect: () => { calls.push('pin') } },
-      { kind: 'picker', id: 'move', label: 'Move to', icon: 'folder-input', picker: {
+      { kind: 'picker', id: 'move', label: 'Move to', icon: 'folder-input', shortcut: 'm', picker: {
         title: 'Move to', source: targets.filter((t) => t.id !== 'c'), getKey: (t) => t.id, getLabel: (t) => t.name,
         onPick: (t) => { calls.push(`move:${t.id}`) },
       } },
@@ -60,6 +60,39 @@ describe('withEllipsis', () => {
 })
 
 describe('ActionMenu', () => {
+  it('activates a displayed shortcut in the menu and skips disabled items', async () => {
+    const calls: string[] = []
+    const { trigger, unmount } = await openMenu(calls)
+    await key(document.activeElement!, 'ArrowUp', { altKey: true })
+    expect(calls).toEqual([])
+    await key(document.activeElement!, 'ArrowDown')
+    await key(document.activeElement!, 'F2')
+    expect(calls).toEqual(['rename'])
+    await waitFor(() => items().length === 0, 'the menu closed')
+    expect(document.activeElement).toBe(trigger)
+    await unmount()
+  })
+
+  it('uses only the advertised shortcuts of the open submenu', async () => {
+    const calls: string[] = []
+    const menu: ActionGroup[] = [{ items: [
+      { kind: 'action', id: 'complete', label: 'Complete', shortcut: 'c', onSelect: () => calls.push('complete') },
+      { kind: 'submenu', id: 'priority', label: 'Priority', shortcut: 'p', items: [
+        { kind: 'action', id: 'urgent', label: 'Urgent', shortcut: '1', onSelect: () => calls.push('urgent') },
+      ] },
+    ] }]
+    const r = await render(<ActionMenu label="Menu" groups={menu} />)
+    await click(r.container.querySelector('button')!)
+    await waitFor(() => document.activeElement?.getAttribute('data-action') === 'complete', 'the action menu')
+    await key(document.activeElement!, 'p')
+    await waitFor(() => document.activeElement?.getAttribute('data-action') === 'urgent', 'the submenu')
+    await key(document.activeElement!, 'c')
+    expect(calls).toEqual([])
+    await key(document.activeElement!, '1')
+    expect(calls).toEqual(['urgent'])
+    await r.unmount()
+  })
+
   it('startPicker opens a step item too, and headless draws no trigger and opens only at an anchor (quick-filters D1, D7)', async () => {
     const step: ActionGroup[] = [{ items: [{ kind: 'step', id: 'custom', label: 'Custom', step: { title: 'Custom', render: () => <input data-step-field /> } }] }]
     const nowhere = { current: null }
@@ -102,7 +135,7 @@ describe('ActionMenu', () => {
   it('a picker step lists only valid targets; the first Escape goes back, the second closes', async () => {
     const calls: string[] = []
     const { unmount } = await openMenu(calls)
-    await click(items()[3])
+    await key(document.activeElement!, 'm')
     await waitFor(() => !!document.querySelector('[data-picker-step]'), 'the picker step')
     expect(document.querySelector('[data-picker-step]')).toBeTruthy()
     const options = [...document.querySelectorAll('[role="option"]')].map((o) => o.textContent)
@@ -160,7 +193,7 @@ describe('ActionMenu', () => {
   it('a confirm item closes the menu and opens an alert dialog focused on Cancel; Cancel has no side effect', async () => {
     const calls: string[] = []
     const { unmount } = await openMenu(calls)
-    await click(items()[4])
+    await key(document.activeElement!, 'Delete')
     await waitFor(() => !!document.querySelector('[role="alertdialog"]'), 'the confirm dialog')
     expect(document.querySelector('[role="menu"]')).toBeNull()
     const dialog = document.querySelector('[role="alertdialog"]')!

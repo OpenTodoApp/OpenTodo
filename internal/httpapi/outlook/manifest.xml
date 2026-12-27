@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- OpenTodo for Outlook, made for {{.Origin}} (OpenSpec change outlook-add-in). -->
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0" xmlns:mailappor="http://schemas.microsoft.com/office/mailappversionoverrides/1.0" xsi:type="MailApp">
+  <Id>{{.ID}}</Id>
+  <Version>1.0.0.0</Version>
+  <ProviderName>OpenTodo</ProviderName>
+  <DefaultLocale>en-US</DefaultLocale>
+  <DisplayName DefaultValue="OpenTodo"/>
+  <Description DefaultValue="Create a task from an email."/>
+  <IconUrl DefaultValue="{{.Origin}}/outlook/icon-64.png"/>
+  <HighResolutionIconUrl DefaultValue="{{.Origin}}/outlook/icon-128.png"/>
+  <SupportUrl DefaultValue="{{.Origin}}/"/>
+  <AppDomains>
+    <AppDomain>{{.Origin}}</AppDomain>
+  </AppDomains>
+  <Hosts>
+    <Host Name="Mailbox"/>
+  </Hosts>
+  <Requirements>
+    <Sets>
+      <Set Name="Mailbox" MinVersion="1.5"/>
+    </Sets>
+  </Requirements>
+  <FormSettings>
+    <Form xsi:type="ItemRead">
+      <DesktopSettings>
+        <SourceLocation DefaultValue="{{.Origin}}/outlook/command.html"/>
+        <RequestedHeight>250</RequestedHeight>
+      </DesktopSettings>
+    </Form>
+  </FormSettings>
+  <Permissions>ReadItem</Permissions>
+  <Rule xsi:type="RuleCollection" Mode="Or">
+    <Rule xsi:type="ItemIs" ItemType="Message" FormType="Read"/>
+  </Rule>
+  <DisableEntityHighlighting>true</DisableEntityHighlighting>
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/mailappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <VersionOverrides xmlns="http://schemas.microsoft.com/office/mailappversionoverrides/1.1" xsi:type="VersionOverridesV1_1">
+      <Requirements>
+        <bt:Sets DefaultMinVersion="1.5">
+          <bt:Set Name="Mailbox"/>
+        </bt:Sets>
+      </Requirements>
+      <Hosts>
+        <Host xsi:type="MailHost">
+          <DesktopFormFactor>
+            <FunctionFile resid="Command.Url"/>
+            <ExtensionPoint xsi:type="MessageReadCommandSurface">
+              <OfficeTab id="TabDefault">
+                <Group id="OpenTodo.Read">
+                  <Label resid="Group.Label"/>
+                  <Control xsi:type="Button" id="OpenTodo.Add">
+                    <Label resid="Add.Label"/>
+                    <Supertip>
+                      <Title resid="Add.Label"/>
+                      <Description resid="Add.Tip"/>
+                    </Supertip>
+                    <Icon>
+                      <bt:Image size="16" resid="Icon.16"/>
+                      <bt:Image size="32" resid="Icon.32"/>
+                      <bt:Image size="80" resid="Icon.80"/>
+                    </Icon>
+                    <Action xsi:type="ExecuteFunction">
+                      <FunctionName>addToOpenTodo</FunctionName>
+                    </Action>
+                  </Control>
+                </Group>
+              </OfficeTab>
+            </ExtensionPoint>
+          </DesktopFormFactor>
+          <MobileFormFactor>
+            <FunctionFile resid="Command.Url"/>
+            <ExtensionPoint xsi:type="MobileMessageReadCommandSurface">
+              <Group id="OpenTodo.MobileRead">
+                <Label resid="Group.Label"/>
+                <Control xsi:type="MobileButton" id="OpenTodo.MobileAdd">
+                  <Label resid="Add.Label"/>
+                  <Icon xsi:type="bt:MobileIconList">
+                    <bt:Image size="25" scale="1" resid="Icon.25"/>
+                    <bt:Image size="25" scale="2" resid="Icon.48"/>
+                    <bt:Image size="25" scale="3" resid="Icon.80"/>
+                    <bt:Image size="32" scale="1" resid="Icon.32"/>
+                    <bt:Image size="32" scale="2" resid="Icon.64"/>
+                    <bt:Image size="32" scale="3" resid="Icon.128"/>
+                    <bt:Image size="48" scale="1" resid="Icon.48"/>
+                    <bt:Image size="48" scale="2" resid="Icon.128"/>
+                    <bt:Image size="48" scale="3" resid="Icon.128"/>
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction">
+                    <FunctionName>addToOpenTodo</FunctionName>
+                  </Action>
+                </Control>
+              </Group>
+            </ExtensionPoint>
+          </MobileFormFactor>
+        </Host>
+      </Hosts>
+      <Resources>
+        <bt:Images>
+          <bt:Image id="Icon.16" DefaultValue="{{.Origin}}/outlook/icon-16.png"/>
+          <bt:Image id="Icon.25" DefaultValue="{{.Origin}}/outlook/icon-25.png"/>
+          <bt:Image id="Icon.32" DefaultValue="{{.Origin}}/outlook/icon-32.png"/>
+          <bt:Image id="Icon.48" DefaultValue="{{.Origin}}/outlook/icon-48.png"/>
+          <bt:Image id="Icon.64" DefaultValue="{{.Origin}}/outlook/icon-64.png"/>
+          <bt:Image id="Icon.80" DefaultValue="{{.Origin}}/outlook/icon-80.png"/>
+          <bt:Image id="Icon.128" DefaultValue="{{.Origin}}/outlook/icon-128.png"/>
+        </bt:Images>
+        <bt:Urls>
+          <bt:Url id="Command.Url" DefaultValue="{{.Origin}}/outlook/command.html"/>
+        </bt:Urls>
+        <bt:ShortStrings>
+          <bt:String id="Group.Label" DefaultValue="OpenTodo"/>
+          <bt:String id="Add.Label" DefaultValue="Add to OpenTodo"/>
+        </bt:ShortStrings>
+        <bt:LongStrings>
+          <bt:String id="Add.Tip" DefaultValue="Create a task from this email."/>
+        </bt:LongStrings>
+      </Resources>
+    </VersionOverrides>
+  </VersionOverrides>
+</OfficeApp>

@@ -444,7 +444,7 @@ The sidebar SHALL offer a find field at the top of its scroller, opened from the
 
 ### Requirement: Page changes are announced
 
-The browser tab title SHALL name the current page and the instance ("Today – OpenTodo", or "Today – Acme Tasks" when the owner named the instance, see `instance-branding`), following the page heading also when its text arrives later. A navigation the person started SHALL move focus to the new page's heading, except on the first load (including the start-view redirect), while a dialog, an overlay or the task panel holds focus, while a text field has it, and when the new page moved focus into itself. A "Skip to content" link SHALL be the first focusable element of the shell, shown while focused, and SHALL move focus to the page heading. This is presentation only and behaves the same offline.
+The browser tab title SHALL name the current page and the instance ("Today – OpenTodo", or "Today – Acme Tasks" when the owner named the instance, see `instance-branding`), or the current workspace's tab title in its place when the person gave it one ("Today – Work", see `workspaces` "Your look in a workspace"), following the page heading also when its text arrives later. A navigation the person started SHALL move focus to the new page's heading, except on the first load (including the start-view redirect), while a dialog, an overlay or the task panel holds focus, while a text field has it, and when the new page moved focus into itself. A "Skip to content" link SHALL be the first focusable element of the shell, shown while focused, and SHALL move focus to the page heading. This is presentation only and behaves the same offline.
 
 #### Scenario: Navigating from the sidebar
 
@@ -470,6 +470,11 @@ The browser tab title SHALL name the current page and the instance ("Today – O
 
 - **WHEN** the user presses Tab on a fresh page and activates the first link
 - **THEN** focus moves to the page heading
+
+#### Scenario: Workspace tab title
+
+- **WHEN** the person gave Work the tab title "Work" and activates "Today" in Work
+- **THEN** the tab title is "Today – Work", and "Today – OpenTodo" in a workspace without one
 
 ### Requirement: Compact sidebar on a desktop
 From 768 px the sidebar footer SHALL be one row: the account control (the person's avatar and name, truncated when the row is narrow) that opens the account menu, then, as icon buttons each with its name as tooltip and accessible name, the assistant launcher when the assistant is available and notifications; the sidebar toggle is on the sidebar's edge, not in the footer. The account menu SHALL offer Settings, Help, Something isn't working, and Keyboard shortcuts, the first, second and fourth with their registered shortcuts shown, and after a separator Sign out, which opens the same confirmation as Settings → Account. Something isn't working SHALL have no shortcut. Below 768 px the footer SHALL be the same row with touch-height targets. With a fine pointer, sidebar rows SHALL be 32 px high and group headings tighter; with a coarse pointer rows keep their touch height. The sidebar's scroller SHALL have a thin scrollbar in the theme's border colour, stronger while the pointer or focus is inside it, and SHALL fade its top or bottom edge only while content is hidden past that edge, leaving the scrollbar itself unfaded.
@@ -1511,7 +1516,7 @@ In the installed app's own window (display mode standalone) from 768 px wide, ou
 - **THEN** no Back and Forward buttons are in the menu drawer, and the bar's Back and the edge swipe work as before
 
 ### Requirement: A list keeps to a column on a very wide surface
-A list page that shows rows SHALL keep its content to a 64 rem column, aligned to the surface's left edge, while its surface is at least 100 rem wide; below that it SHALL span the surface as before. A board, a timeline and the Columns layout SHALL keep the whole surface.
+A list page that shows rows SHALL keep its content to a 64 rem column, aligned to the surface's left edge, while its surface is at least 115 rem wide; below that it SHALL span the surface as before. The surface's width SHALL NOT depend on how many rows the list holds: the scrollbar's room SHALL be kept whether the list scrolls or not. A board, a timeline and the Columns layout SHALL keep the whole surface.
 
 #### Scenario: Ultrawide screen
 - **WHEN** the user opens Today on a 2560 px wide window
@@ -1520,3 +1525,7 @@ A list page that shows rows SHALL keep its content to a 64 rem column, aligned t
 #### Scenario: Laptop
 - **WHEN** the user opens Today on a 1280 px wide window
 - **THEN** the page spans the surface as before
+
+#### Scenario: A maximised 1080p window
+- **WHEN** the user opens Today, which scrolls, and then Upcoming, which does not, on a 1920 px wide window with classic scrollbars
+- **THEN** both span the surface at the same width

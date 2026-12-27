@@ -274,7 +274,8 @@ data class WidgetModel(
                             title = text(t, "title", 200),
                             time = text(t, "time", 5)?.takeIf { TIME.matches(it) },
                             date = null,
-                            project = null,
+                            // A saved view's row names its project (widget-view-project, #3586); a project's rows don't.
+                            project = text(t, "project", 100),
                             priority = t.optInt("priority", 4).coerceIn(1, 4),
                             overdue = false,
                             due = text(t, "due", 10)?.takeIf { DATE.matches(it) },

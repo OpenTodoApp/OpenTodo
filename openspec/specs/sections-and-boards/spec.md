@@ -355,10 +355,10 @@ A board SHALL offer an opt-in notes preview, off by default. On a project board 
 - **THEN** both devices end with the value written with the greater timestamp
 
 ### Requirement: Completed column on a project board
-While a project's "Show completed tasks" device preference is on (`task-list-presentation` "Completed group in a project"), the project's board SHALL end with a "Completed" column after the last section column and before "Add a section", holding every completed (not skipped) task of the project, most recently completed first, with no manual order. The column SHALL be folded by default on each device and fold and unfold like any column, its fold state kept per device. Dropping a card on the column, folded or not, or moving a card into it with Shift+Right, SHALL complete the task exactly as ticking it does (a repeating task completes its occurrence and moves to its next date). Unticking a card in the column SHALL reopen it in its section; dropping a completed card on a section column, or moving it there with Shift+Left, SHALL reopen it and move it into that section in one batch. Drops between cards of the Completed column SHALL be refused, and a viewer SHALL not be able to drop. Every change SHALL be applied locally at once, work offline, appear on other devices after sync and converge as ticks and moves do, field by field with the greater timestamp winning. While the preference is off, or in a reusable list, the board SHALL show no Completed column. Saved views in the Board layout and boards of filters SHALL be unchanged.
+While Completed tasks reads Show in the Display options of a project's board (hidden until chosen; `task-list-presentation` "Completed group in a project"), the project's board SHALL end with a "Completed" column after the last section column and before "Add a section", holding every completed (not skipped) task of the project, most recently completed first, with no manual order. The column SHALL be folded by default on each device and fold and unfold like any column, its fold state kept per device. Dropping a card on the column, folded or not, or moving a card into it with Shift+Right, SHALL complete the task exactly as ticking it does (a repeating task completes its occurrence and moves to its next date). Unticking a card in the column SHALL reopen it in its section; dropping a completed card on a section column, or moving it there with Shift+Left, SHALL reopen it and move it into that section in one batch. Drops between cards of the Completed column SHALL be refused, and a viewer SHALL not be able to drop. Every change SHALL be applied locally at once, work offline, appear on other devices after sync and converge as ticks and moves do, field by field with the greater timestamp winning. While they are hidden, or in a reusable list, the board SHALL show no Completed column. Saved views in the Board layout and boards of filters SHALL be unchanged.
 
 #### Scenario: Finish a card by dropping it
-- **WHEN** "Show completed tasks" is on for "Renovation", its Completed column is folded with 4 tasks, and the user drags "Paint the hall" from "Doing" onto the Completed strip
+- **WHEN** Completed tasks reads Show for "Renovation", its Completed column is folded with 4 tasks, and the user drags "Paint the hall" from "Doing" onto the Completed strip
 - **THEN** "Paint the hall" is completed, the strip reads 5, the column stays folded, and other devices show the task completed after sync
 
 #### Scenario: Reopen into a section
@@ -370,7 +370,7 @@ While a project's "Show completed tasks" device preference is on (`task-list-pre
 - **THEN** this week's occurrence is completed and shown in the Completed column, and the task stays in its section with next week's date
 
 #### Scenario: Preference off
-- **WHEN** a device has never turned on "Show completed tasks" for "Renovation"
+- **WHEN** the user never chose Completed tasks for "Renovation"
 - **THEN** its board shows only the section columns and "Add a section"
 
 #### Scenario: Offline
@@ -378,7 +378,7 @@ While a project's "Show completed tasks" device preference is on (`task-list-pre
 - **THEN** the task is completed at once, stays completed after a restart, and the completion reaches the server on the next sync
 
 #### Scenario: Viewer
-- **WHEN** a viewer of a shared project with the preference on drags a card over the Completed strip
+- **WHEN** a viewer of a shared project who shows completed tasks drags a card over the Completed strip
 - **THEN** no placeholder appears and nothing is written
 
 ### Requirement: Sections in the Inbox
@@ -455,3 +455,38 @@ The section menu, in the list heading and on the board column, SHALL offer "Move
 #### Scenario: Shared projects
 - **WHEN** the project "Team" is shared
 - **THEN** the picker of a section of "Home" does not list "Team", and a section of "Team" offers no "Move to project…"
+
+### Requirement: Picture covers on cards
+A project board SHALL offer opt-in picture covers, off by default, turned on and off with the checkable item "Show covers on cards" in the board's page menu and stored as the user's personal preference of that project (`card_covers` of the project preferences), so each member of a shared project, viewers included, chooses for themselves. The choice SHALL be an operation written locally first, working offline, following the user to their devices and converging by last writer wins; a missing or unknown stored value SHALL read as off. When on, a card whose task has a cover SHALL show the picture across the top of the card, above the title, at a fixed height, cropped to fill the card's width; the picture is decorative and the card's accessible name is unchanged. A task's cover SHALL be chosen by its `cover` field: empty for the task's first image attachment by creation time, an attachment id for that attachment, or `none` for no cover; candidates are the task's own image files that are not removed and not attached to a comment, and an id that names no candidate SHALL read as empty. The picture SHALL come only from the bytes on the device or the app's own attachment content route, and an encrypted image SHALL be decrypted on the device; when the device cannot show it (offline without the bytes, no key, missing on the server), the card SHALL look as it does without covers. The server SHALL never compute or serve a cover of its own.
+
+#### Scenario: Turn covers on for one project
+- **WHEN** the user chooses "Show covers on cards" in the menu of the board of "Renovation", whose task "Kitchen cabinets" has a photo attached
+- **THEN** the "Kitchen cabinets" card shows the photo above its title, cards without images are unchanged, the boards of other projects are unchanged, and the user's phone shows the covers after sync
+
+#### Scenario: Personal on a shared project
+- **WHEN** Ana turns covers on for the shared project "Renovation"
+- **THEN** Ben, a member, still sees the cards without covers until he turns them on himself
+
+#### Scenario: Choose another picture
+- **WHEN** covers are on and the user chooses "Use as cover" on the second photo of "Kitchen cabinets" while offline
+- **THEN** the card shows the second photo at once, and every device shows it after sync
+
+#### Scenario: No cover for one task
+- **WHEN** the user chooses "Stop using as cover" on the current cover of "Pick paint colours"
+- **THEN** that card shows no picture while the other cards keep theirs
+
+#### Scenario: The cover is removed
+- **WHEN** the attachment chosen as a task's cover is removed and the task has another image
+- **THEN** the card shows the task's first remaining image, and with no image left it shows no picture
+
+#### Scenario: Concurrent choices
+- **WHEN** two devices choose different covers for the same task while offline and both sync
+- **THEN** every device shows the cover written with the greater timestamp
+
+#### Scenario: Encrypted image
+- **WHEN** an encrypted account turns covers on and a card's image is encrypted
+- **THEN** the card shows the image decrypted on the device, and a device without the key shows the card without a cover, never an error
+
+#### Scenario: Choosing only where covers are on
+- **WHEN** the user opens a task with two images in a project whose covers are off
+- **THEN** the attachments list offers no cover choice

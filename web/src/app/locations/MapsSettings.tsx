@@ -5,7 +5,7 @@
 import { useEffect, useState } from 'react'
 import { api, isNetworkError, type MapsSetting } from '../../lib/api'
 import { useFeature } from '../../lib/features'
-import { refreshMapsAvailable, setMapsPref, useMapsPref } from '../../lib/locations'
+import { refreshMapsAvailable, setMapsChoice, setMapsPref, useMapsChoice, useMapsPref, validMapsTemplate, type MapsApp } from '../../lib/locations'
 import { cardCopy } from '../../lib/settingsCopy'
 import { Button, Field, Input, Notice, Select, SettingsSection, Switch } from '../../ui'
 import { t } from '../../lib/i18n'
@@ -106,6 +106,41 @@ export function MapsUserSection() {
       <div className="py-3.5">
         <Switch label={t('Show maps and address search')} checked={on} onChange={(on) => act(setMapsPref(on))} />
       </div>
+      <OpenInMapsChoice />
     </SettingsSection>
+  )
+}
+
+/** Provider names, the same in every language. */
+const MAPS_NAMES: Record<Exclude<MapsApp, 'auto' | 'custom'>, string> = { osm: 'OpenStreetMap', google: 'Google Maps', apple: 'Apple Maps' }
+const TEMPLATE_EXAMPLE = 'https://maps.example.com/?q={lat},{lon}'
+
+/** Where "Open in maps" goes on this device (open-in-maps-choice, #3553). */
+function OpenInMapsChoice() {
+  const choice = useMapsChoice()
+  const [draft, setDraft] = useState(choice.template)
+  useEffect(() => setDraft(choice.template), [choice.template])
+  const invalid = choice.app === 'custom' && draft.trim() !== '' && !validMapsTemplate(draft)
+  // A usable link applies as it is typed; an unusable one stays a draft, and the link keeps the last usable one.
+  const edit = (next: string) => {
+    setDraft(next)
+    if (next.trim() === '' || validMapsTemplate(next)) setMapsChoice({ ...choice, template: next.trim() })
+  }
+  return (
+    <div className="space-y-3 py-3.5">
+      <Field label={t('Open in maps')}>
+        <Select value={choice.app} onChange={(e) => setMapsChoice({ ...choice, app: e.target.value as MapsApp })} data-maps-app>
+          <option value="auto">{t('Automatic')}</option>
+          {(Object.keys(MAPS_NAMES) as (keyof typeof MAPS_NAMES)[]).map((k) => <option key={k} value={k}>{MAPS_NAMES[k]}</option>)}
+          <option value="custom">{t('Custom')}</option>
+        </Select>
+      </Field>
+      {choice.app === 'custom' && (
+        <Field label={t('Link')} error={invalid ? t('Use an https link with {lat} and {lon}.', { lat: '{lat}', lon: '{lon}' }) : undefined}>
+          <Input type="url" inputMode="url" value={draft} spellCheck={false} autoComplete="off" placeholder={TEMPLATE_EXAMPLE}
+            onChange={(e) => edit(e.target.value)} data-maps-template />
+        </Field>
+      )}
+    </div>
   )
 }

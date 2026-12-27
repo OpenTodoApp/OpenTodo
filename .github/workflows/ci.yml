@@ -728,10 +728,14 @@ jobs:
   # hand), where `cli` builds both architectures; a pull request never runs it. Before uploading,
   # the amd64 .deb is installed on the runner and the amd64 .rpm in Fedora, and each must run
   # `ot version --json` and load its bash completion.
+  #
+  # The server's .deb and .rpm (OpenSpec change server-packages) come from the same job. Each is
+  # installed under a running systemd, upgraded from the latest release, removed and installed
+  # again (scripts/release/server-package-test.sh): the .deb on the runner, the .rpm in AlmaLinux.
   linux-packages:
-    name: Linux packages (ot)
+    name: Linux packages (ot, server)
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     needs: [changes, cli]
     if: ${{ !cancelled() && !failure() && github.event_name != 'pull_request' && needs.changes.outputs.code == 'true' && needs.changes.outputs.full == 'true' }}
     steps:
@@ -770,6 +774,52 @@ jobs:
             dist/opentodo-cli_*.deb
             dist/opentodo-cli-*.rpm
             dist/opentodo-cli_*.apk
+      - name: Build the server's packages
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          mkdir -p server
+          cp artifacts/bin-linux-amd64/opentodo-linux-amd64 artifacts/bin-linux-arm64/opentodo-linux-arm64 server/
+          case "$REF" in refs/tags/v*) version="${REF#refs/tags/v}" ;; *) version=0.0.0-dev ;; esac
+          scripts/release/server-packages.sh "$version" server
+      # What an upgrade starts from: the packages of the latest final release, never the one being
+      # built (a release made in the GitHub UI exists before its assets). 1.31.0 and earlier have no
+      # server packages, so its own binary goes into this commit's packaging.
+      - name: The version before, to upgrade from
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh release list -R "$GITHUB_REPOSITORY" --exclude-drafts --exclude-pre-releases --json tagName \
+            --jq 'map(select(.tagName != env.GITHUB_REF_NAME))[0].tagName')
+          gh release download "$tag" -R "$GITHUB_REPOSITORY" -D before -p SHA256SUMS -p opentodo-linux-amd64 \
+            -p 'opentodo_*_amd64.deb' -p 'opentodo-[0-9]*.x86_64.rpm'
+          (cd before && sha256sum -c --ignore-missing SHA256SUMS)
+          if ! ls before/opentodo_*_amd64.deb before/opentodo-[0-9]*.x86_64.rpm; then
+            ARCHES=amd64 scripts/release/server-packages.sh "$tag" before
+          fi
+      - name: Install, upgrade and remove the server's .rpm in AlmaLinux
+        run: |
+          docker build -t systemd - <<'EOF'
+          FROM almalinux:9@sha256:02df05719ef287ebd0df0a1eedb9172a00bd70703aed7b25660e426b8e0d6047
+          RUN dnf install -y -q systemd procps-ng
+          CMD ["/sbin/init"]
+          EOF
+          docker run -d --name rpm --privileged --cgroupns=private --tmpfs /run --tmpfs /tmp -v "$PWD:/src:ro" -w /src systemd
+          # "degraded" is a running system with a failed unit, normal in a container.
+          for _ in $(seq 60); do
+            case "$(docker exec rpm systemctl is-system-running 2>/dev/null || true)" in running | degraded) break ;; esac
+            sleep 1
+          done
+          docker exec rpm sh -c 'scripts/release/server-package-test.sh before/opentodo-[0-9]*.x86_64.rpm server/opentodo-[0-9]*.x86_64.rpm'
+          docker rm -f rpm
+      - name: Install, upgrade and remove the server's .deb here
+        run: sudo scripts/release/server-package-test.sh before/opentodo_*_amd64.deb server/opentodo_*_amd64.deb
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: opentodo-linux-packages
+          path: |
+            server/opentodo_*.deb
+            server/opentodo-*.rpm
 
   extension:
     name: Browser extension (test, package)

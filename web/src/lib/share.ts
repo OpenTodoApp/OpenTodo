@@ -62,6 +62,12 @@ function cut(s: string, max: number): string {
   return s.slice(0, end)
 }
 
+/** Shared text cut to TEXT_MAX, with the note when it was cut. */
+export function cutText(raw: string): string {
+  const text = raw.replace(/\r\n?/g, '\n').trim()
+  return text.length > TEXT_MAX ? `${cut(text, TEXT_MAX)}\n${TRUNCATED_NOTE}` : text
+}
+
 /** Parse `/share` query parameters into a safe payload. */
 export function parseShare(search: string | URLSearchParams): SharePayload {
   const q = typeof search === 'string' ? new URLSearchParams(search) : search
@@ -110,7 +116,40 @@ export function proposedDescription(p: SharePayload): string {
  * a URL. The URL still goes into the description too (proposedDescription).
  */
 export function proposedOrigin(p: SharePayload): Origin | null {
-  return p.url ? originFromUrl(p.url, p.title || undefined) : null
+  if (!p.url) return null
+  return outlookMessageOrigin(p.url, p.title) ?? originFromUrl(p.url, p.title || undefined)
+}
+
+/** Outlook on the web's hosts, as the extension's mail.js and the add-in know them. */
+const OUTLOOK_HOSTS = new Set(['outlook.office.com', 'outlook.office365.com', 'outlook.live.com', 'outlook.cloud.microsoft'])
+
+/**
+ * An Outlook on the web message link (`/mail/…/id/<id>` or `/mail/deeplink/read/<id>`)
+ * as the `email` origin the extension's Quick save writes, so the task shows the
+ * Outlook chip (OpenSpec change outlook-add-in D4). Null for any other address.
+ */
+export function outlookMessageOrigin(url: string, title?: string): Origin | null {
+  let u: URL
+  try {
+    u = new URL(url)
+  } catch {
+    return null
+  }
+  if (u.protocol !== 'https:' || !OUTLOOK_HOSTS.has(u.hostname.toLowerCase()) || !u.pathname.startsWith('/mail/')) return null
+  const m = /\/(?:id|read)\/([^/]+)/.exec(u.pathname)
+  if (!m) return null
+  let id: string
+  try {
+    id = decodeURIComponent(m[1])
+  } catch {
+    return null
+  }
+  // The server's origin limits (internal/origin): fall back to a plain link beyond them.
+  if (!id || [...id].length > 512 || new TextEncoder().encode(url).length > 2048) return null
+  const origin: Origin = { kind: 'email', provider: 'outlook', id, url }
+  const t = title?.trim().slice(0, TITLE_MAX)
+  if (t) origin.title = t
+  return origin
 }
 
 /**

@@ -5,14 +5,14 @@
 // shown as text with a note; the next edit replaces it.
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { useApplicableFields } from '../useFields'
-import { formatValue, matchesType, parseOptions, setFieldValue, taskFields, validateValue } from '../../lib/fields'
+import { formatValue, joinOptions, matchesType, parseOptions, pickedOptions, setFieldValue, taskFields, validateValue } from '../../lib/fields'
 import type { FieldDef, FieldValue, Task } from '../../lib/types'
 import { ComboboxPanel, Icon, Input, LinkButton, Switch, Popover, ErrorText } from '../../ui'
 import { DateField } from '../datetime/DateField'
 import { t, msg, translatedMap } from '../../lib/i18n'
 import { composing } from '../../lib/composeKey'
 
-const NOT_A = translatedMap<string>({ number: msg('not a number'), date: msg('not a date'), checkbox: msg('not on or off'), text: msg('not text'), link: msg('not a link'), choice: msg('not an option') })
+const NOT_A = translatedMap<string>({ number: msg('not a number'), date: msg('not a date'), checkbox: msg('not on or off'), text: msg('not text'), link: msg('not a link'), choice: msg('not an option'), choices: msg('not an option') })
 
 export function FieldsGroup({ task, readOnly }: { task: Task; readOnly: boolean }) {
   const projectId = task.project_id
@@ -65,6 +65,9 @@ export function FieldRow({ def, value, readOnly, onSet, label = def.name }: { de
         break
       case 'choice':
         editor = <ChoiceEditor id={id} def={def} value={typeof value === 'string' ? value : null} readOnly={readOnly} onPick={(v) => void write(v)} />
+        break
+      case 'choices':
+        editor = <ChoicesEditor id={id} def={def} value={typeof value === 'string' ? value : null} readOnly={readOnly} onSet={(v) => void write(v)} />
         break
       default:
         editor = <TextEditor id={id} def={def} value={value} readOnly={readOnly} describedBy={describedBy} invalid={!!error} onCommit={write} onReset={() => setError(null)} />
@@ -158,6 +161,59 @@ function ChoiceEditor({ id, def, value, readOnly, onPick }: { id: string; def: F
         <ComboboxPanel<string> label={def.name} placeholder={t('Find an option…')} source={items}
           getKey={(o) => o} getLabel={(o) => (o === CLEAR ? t('Clear', { context: 'value' }) : o)} pinned={value ? [CLEAR] : []} selected={value ? [value] : []}
           emptyText={t('No option matches.')} onPick={(o) => { onPick(o === CLEAR ? null : o); close() }} onClose={close} />
+      </Popover>
+    </>
+  )
+}
+
+/**
+ * A multiple choice (multiple-choice-fields): a button showing the options held,
+ * joined by commas, that opens the options as the label picker does (Enter, Space
+ * or Alt+Down). Each pick toggles one option and the list stays open; the value is
+ * written at once, in the options' order.
+ */
+function ChoicesEditor({ id, def, value, readOnly, onSet }: { id: string; def: FieldDef; value: string | null; readOnly: boolean; onSet: (v: string | null) => void }) {
+  const [open, setOpen] = useState(false)
+  const anchor = useRef<HTMLButtonElement>(null)
+  const options = parseOptions(def.options)
+  // Picks made while the list is open, so two quick toggles build on each other.
+  const [picked, setPicked] = useState(() => pickedOptions(value))
+  useEffect(() => setPicked(pickedOptions(value)), [value])
+  const items = picked.length ? [...options, CLEAR] : options
+  const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
+    if (e.altKey && e.key === 'ArrowDown') {
+      e.preventDefault()
+      setOpen(true)
+    }
+  }
+  const close = () => {
+    setOpen(false)
+    anchor.current?.focus()
+  }
+  const toggle = (o: string) => {
+    if (o === CLEAR) {
+      setPicked([])
+      onSet(null)
+      close()
+      return
+    }
+    const next = picked.includes(o) ? picked.filter((p) => p !== o) : [...picked, o]
+    setPicked(next)
+    onSet(joinOptions(def, next))
+  }
+  const shown = value ? formatValue(def, value) : ''
+  return (
+    <>
+      <button ref={anchor} id={id} type="button" disabled={readOnly} aria-haspopup="dialog" aria-expanded={open}
+        className="ui-input flex min-w-0 py-1.5 items-center justify-between gap-2 text-start"
+        onClick={() => setOpen(true)} onKeyDown={onKeyDown} data-field-choices>
+        <span className={`truncate ${shown ? 'text-default' : 'text-faint'}`}>{shown || (readOnly ? '' : t('Empty'))}</span>
+        {!readOnly && <Icon name="chevron-down" size="xs" className="shrink-0 text-faint" />}
+      </button>
+      <Popover open={open} onClose={close} anchor={anchor} label={def.name} align="start" width="sm:w-72" className="p-2">
+        <ComboboxPanel<string> label={def.name} placeholder={t('Find an option…')} source={items} multiple
+          getKey={(o) => o} getLabel={(o) => (o === CLEAR ? t('Clear', { context: 'value' }) : o)} pinned={picked.length ? [CLEAR] : []} selected={picked}
+          emptyText={t('No option matches.')} onPick={toggle} onClose={close} />
       </Popover>
     </>
   )

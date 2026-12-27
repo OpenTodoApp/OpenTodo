@@ -16,11 +16,14 @@ type Context struct {
 	DayStart int `json:"dayStart,omitempty"`
 	// RollPastTime false keeps a time already past on Today (rollPastTime in
 	// parse.ts): routine runs read times on the run's day. Nil means true.
-	RollPastTime  *bool     `json:"rollPastTime,omitempty"`
-	Languages     []string  `json:"languages"`
-	Projects      []Project `json:"projects"`
-	DayMonthOrder string    `json:"dayMonthOrder,omitempty"` // DM | MD; the first language's when empty
-	WeekStart     *int      `json:"weekStart,omitempty"`     // 0 = Sunday; Monday when nil
+	RollPastTime *bool     `json:"rollPastTime,omitempty"`
+	Languages    []string  `json:"languages"`
+	Projects     []Project `json:"projects"`
+	// Labels are the account's labels, for a spoken "label urgent"
+	// (quick-add-spoken-tokens); without them the phrase stays text.
+	Labels        []Label `json:"labels,omitempty"`
+	DayMonthOrder string  `json:"dayMonthOrder,omitempty"` // DM | MD; the first language's when empty
+	WeekStart     *int    `json:"weekStart,omitempty"`     // 0 = Sunday; Monday when nil
 	// DayParts reads the part phrases (OpenSpec change day-parts, D5): the
 	// account's Day parts preference.
 	DayParts bool `json:"dayParts,omitempty"`
@@ -121,7 +124,7 @@ type Mark struct {
 func ParseMarked(line string, ctx Context) (Result, []Mark) {
 	dctx := newCtx(ctx)
 	dctx.dashRanges = true // a quick-add line (dash-ranges D1)
-	p := &parser{line: line, ctx: ctx, dctx: dctx}
+	p := &parser{line: line, ctx: ctx, dctx: dctx, titleEnd: -1}
 	for _, v := range p.dctx.vocabs {
 		p.bareHourIsTime = p.bareHourIsTime || v.HourSuffixH
 	}
@@ -133,6 +136,8 @@ func ParseMarked(line string, ctx Context) (Result, []Mark) {
 	for i := 0; i < len(p.tokens); {
 		i = p.step(i)
 	}
+	p.applyNow()
+	p.applySpoken()
 	// A time range's length is the estimate unless the line types one (quick-add-time-ranges D1).
 	if p.estimate.value == 0 && p.timeV.minutes > 0 {
 		p.estimate.value, p.estimate.span = p.timeV.minutes, p.timeV.span
@@ -237,6 +242,29 @@ type parser struct {
 	// first that names a member of the target project (quick-add-assignee D3).
 	people   []found
 	assignee found
+	// nowWord is the first now word and nowFrom its token; titleEnd is the
+	// last token left as text, so a now word counts only as the last title
+	// word (quick-add-now).
+	nowWord  found
+	nowFrom  int
+	titleEnd int
+	// spoken are the spoken "project Home" / "label urgent" phrases, kept
+	// like a now word only after the last title word (quick-add-spoken-tokens).
+	spoken []spokenHit
+}
+
+// applyNow makes a now word the due: the current minute on the calendar day of
+// now, when it is the last title word and the line names no other date, time or
+// rule (quick-add-now). A due with its own date is not moved by today().
+func (p *parser) applyNow() {
+	if !p.nowWord.set || p.ctx.Now == "" || p.date.set || p.timeV.set || p.rec.set || p.titleEnd >= p.nowFrom {
+		return
+	}
+	day := p.ctx.Today
+	if minutesOf(p.ctx.Now) < p.ctx.DayStart {
+		day = addDays(day, 1)
+	}
+	p.timeV.value, p.timeV.date, p.timeV.span, p.timeV.set = p.ctx.Now, day, p.nowWord.span, true
 }
 
 func (p *parser) span(from, to int) Span { return spanOf(p.line, p.tokens, from, to) }
@@ -245,10 +273,17 @@ func (p *parser) span(from, to int) Span { return spanOf(p.line, p.tokens, from,
 // to read.
 func (p *parser) step(i int) int {
 	if _, link := p.links[i]; link || p.tokens[i].quoted {
+		if p.tokens[i].quoted {
+			p.titleEnd = i
+		}
 		return i + 1
 	}
 	if next, ok := p.attribute(i); ok {
 		return next
+	}
+	if h, ok := p.spokenAt(i); ok {
+		p.spoken = append(p.spoken, h)
+		return h.to
 	}
 	return p.phrase(i)
 }
@@ -440,6 +475,15 @@ func (p *parser) phrase(i int) int {
 		p.timeV.value, p.timeV.date, p.timeV.minutes, p.timeV.span, p.timeV.set = tm.time, tm.date, tm.minutes, p.span(tm.from, tm.to), true
 		return tm.to
 	}
+	if !p.nowWord.set && p.ctx.Now != "" {
+		if n := wordsAt(tokens, i, dctx, func(v *Vocab) []string { return v.NowWords }); n > 0 {
+			p.nowWord, p.nowFrom = found{p.ctx.Now, p.span(i, i+n), true}, i
+			return i + n
+		}
+	}
+	// A sector or someday phrase stays text on a line with a time, so it is a
+	// title word for a now word.
+	p.titleEnd = i
 	// A sector phrase, like a someday phrase, counts only on a line without a date (time-sectors D8).
 	if p.ctx.Sectors && !p.sector.set {
 		if n, word := sectorPhraseAt(tokens, i, dctx); n > 0 {
