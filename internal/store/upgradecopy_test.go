@@ -189,7 +189,7 @@ func TestNewerDatabaseIsRefused(t *testing.T) {
 	if !errors.Is(err, ErrNewerDatabase) {
 		t.Fatalf("err = %v, want ErrNewerDatabase", err)
 	}
-	for _, want := range []string{fmt.Sprint(latest + 2), fmt.Sprint(latest), "opentodo restore " + filepath.Join(dir, copyNames(t, dir)[0])} {
+	for _, want := range []string{fmt.Sprint(latest + 2), fmt.Sprint(latest), "opentodo restore --data-dir " + dir + " " + filepath.Join(dir, copyNames(t, dir)[0])} {
 		if !strings.Contains(err.Error(), want) {
 			t.Errorf("%q does not name %q", err, want)
 		}

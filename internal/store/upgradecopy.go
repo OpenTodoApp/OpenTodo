@@ -143,7 +143,7 @@ func newerDatabase(dataDir string, current, latest int) error {
 	}
 	for _, c := range copies {
 		if c.Schema <= latest {
-			return fmt.Errorf("%w, or go back to the copy made before the upgrade with: opentodo restore %s", err, filepath.Join(dataDir, c.Name))
+			return fmt.Errorf("%w, or go back to the copy made before the upgrade with: opentodo restore --data-dir %s %s", err, dataDir, filepath.Join(dataDir, c.Name))
 		}
 	}
 	return fmt.Errorf("%w, or restore a backup made by this version", err)
