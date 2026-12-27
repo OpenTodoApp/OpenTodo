@@ -137,8 +137,19 @@ func todoistDate(text, lang string, ref time.Time) (*Due, string, error) {
 			order = append(order, c)
 		}
 	}
+	low := strings.Join(strings.Fields(strings.ToLower(s)), " ")
+	if m, d, ok := todoistYearly(low); ok {
+		if date := nextMonthDay(m, d, ref); date != "" {
+			return &Due{Date: date}, "every year", nil
+		}
+	}
 	for _, code := range order {
 		v := nlpVocabs[code]
+		if code == "en" {
+			if rule, ok := v.recurring(code, todoistEnglishRule(low, ref)); ok {
+				return nil, rule, nil
+			}
+		}
 		if rule, ok := v.recurring(code, s); ok {
 			return nil, rule, nil
 		}
@@ -261,6 +272,13 @@ func (v *nlpVocab) date(s string, ref time.Time) (*Due, bool) {
 	}
 	if len(toks) < 2 {
 		return nil, false
+	}
+	// A year first ("2027 Jan 1", #3738): the rest is read in that year.
+	if len(toks) >= 3 && yearRe.MatchString(toks[0]) {
+		if _, isMonth := v.month(toks[1]); isMonth || dayNumRe.MatchString(toks[1]) {
+			y, _ := strconv.Atoi(toks[0])
+			return v.date(strings.Join(toks[1:], " "), time.Date(y, ref.Month(), ref.Day(), 0, 0, 0, 0, ref.Location()))
+		}
 	}
 	var day, mon int
 	var ok bool

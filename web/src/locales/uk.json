@@ -8564,5 +8564,7 @@
   "Your apps": "Ваші застосунки",
   "Apps you connect to OpenTodo add themselves here.": "Застосунки, які ви підключаєте до OpenTodo, додаються сюди самі.",
   "Use a web address, like https://read.example.com": "Вкажіть вебадресу, наприклад https://read.example.com",
-  "Only an app with its own API token can do this.": "Це може зробити лише застосунок із власним токеном API."
+  "Only an app with its own API token can do this.": "Це може зробити лише застосунок із власним токеном API.",
+  "{left} left of {total}": "Залишилось {left} з {total}",
+  "{total} estimated": "Оцінка {total}"
 }

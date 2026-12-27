@@ -137,6 +137,15 @@ func TestHabitsRouteAmounts(t *testing.T) {
 	if h := out["habit"].(map[string]any); h["today_amount"] != float64(8) || h["current_date"] != "2026-10-13" {
 		t.Fatalf("after set_amount = %v", h)
 	}
+	// Below the goal again: the check-in is taken back and the habit is due today.
+	resp, out = c.do("POST", "/api/v1/habits/"+water+"/log", map[string]any{"set_amount": 7}, bearer(full)...)
+	c.mustStatus(resp, 200, out)
+	if h := out["habit"].(map[string]any); h["today_amount"] != float64(7) || h["current_date"] != "2026-10-12" {
+		t.Fatalf("after set_amount below the goal = %v", h)
+	}
+	if d := out["days"].([]any)[0].(map[string]any); d["state"] != "partial" {
+		t.Fatalf("today after set_amount below the goal = %v", d)
+	}
 	before := countOps(t, e)
 	// Amount on a plain habit, and a negative amount: 400 naming amount, nothing written.
 	for _, tc := range []struct {

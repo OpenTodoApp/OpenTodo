@@ -8564,5 +8564,7 @@
   "Your apps": "Les teves aplicacions",
   "Apps you connect to OpenTodo add themselves here.": "Les aplicacions que connectes a OpenTodo s’afegeixen aquí soles.",
   "Use a web address, like https://read.example.com": "Fes servir una adreça web, com ara https://read.example.com",
-  "Only an app with its own API token can do this.": "Només ho pot fer una aplicació amb el seu propi token d’API."
+  "Only an app with its own API token can do this.": "Només ho pot fer una aplicació amb el seu propi token d’API.",
+  "{left} left of {total}": "{left} pendents de {total}",
+  "{total} estimated": "{total} estimades"
 }

@@ -202,7 +202,8 @@ func WeekStart(prefs opsync.Entity) int {
 // PlanAmount plans adding add to (or, with exact set, setting) the amount of
 // date from device, as the app does: the device's own tally (never below
 // zero), and the check-in once the sum reaches the goal, or clearing it when
-// the sum falls below. It answers the writes and the day's new sum.
+// the sum falls below; clearing today's makes the series due today again
+// (planBackToToday). It answers the writes and the day's new sum.
 func PlanAmount(id string, row opsync.Entity, tasks, tallies []opsync.Entity, date string, add float64, exact *float64, device string, now int64, today string) ([]Write, float64, error) {
 	if !IsOpen(row) {
 		return nil, 0, ErrNotAHabit
@@ -260,6 +261,25 @@ func PlanAmount(id string, row opsync.Entity, tasks, tallies []opsync.Entity, da
 			return nil, 0, err
 		}
 		out = append(out, more...)
+		if state == LogClear && date == today && len(more) > 0 {
+			out = append(out, planBackToToday(id, row, tasks, lineage, today)...)
+		}
 	}
 	return out, sum, nil
+}
+
+// planBackToToday moves the series id back to today once today's check-in is
+// gone (web planBackToToday): nothing when it does not stand past today, or
+// when a later day of the lineage has been recorded since.
+func planBackToToday(id string, row opsync.Entity, tasks []opsync.Entity, lineage map[string]bool, today string) []Write {
+	due := dueDate(row)
+	if due <= today || PieceFor(id, row, tasks, today) != id {
+		return nil
+	}
+	for _, t := range tasks {
+		if !t.Deleted() && lineage[t.String("series_id")] && opsync.RecordDate(t) > today {
+			return nil
+		}
+	}
+	return []Write{{ID: id, Patch: opsync.MovedDates(row, due, today)}}
 }

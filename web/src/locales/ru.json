@@ -8564,5 +8564,7 @@
   "Your apps": "Ваши приложения",
   "Apps you connect to OpenTodo add themselves here.": "Приложения, которые вы подключаете к OpenTodo, добавляются сюда сами.",
   "Use a web address, like https://read.example.com": "Укажите веб-адрес, например https://read.example.com",
-  "Only an app with its own API token can do this.": "Это может сделать только приложение с собственным токеном API."
+  "Only an app with its own API token can do this.": "Это может сделать только приложение с собственным токеном API.",
+  "{left} left of {total}": "Осталось {left} из {total}",
+  "{total} estimated": "Оценка {total}"
 }

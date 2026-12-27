@@ -8564,5 +8564,7 @@
   "Your apps": "تطبيقاتك",
   "Apps you connect to OpenTodo add themselves here.": "التطبيقات التي تربطها بـ OpenTodo تضيف نفسها هنا.",
   "Use a web address, like https://read.example.com": "استخدم عنوان ويب، مثل https://read.example.com",
-  "Only an app with its own API token can do this.": "لا يمكن فعل ذلك إلا لتطبيق لديه رمز API خاص به."
+  "Only an app with its own API token can do this.": "لا يمكن فعل ذلك إلا لتطبيق لديه رمز API خاص به.",
+  "{left} left of {total}": "متبقٍّ {left} من {total}",
+  "{total} estimated": "{total} مقدّرة"
 }

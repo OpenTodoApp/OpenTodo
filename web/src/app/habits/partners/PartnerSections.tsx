@@ -150,9 +150,10 @@ function CheeringRow({ p }: { p: HabitPartner }) {
   if (!h) return null
   const name = personName(p)
   return (
-    <li data-hue={partnerHue(p)} data-cheering={p.id} className="surface-card flex items-center gap-3 p-4">
+    // Wraps, so with large text on a phone Wave goes under the name instead of past the edge (nightly a11y, #3660).
+    <li data-hue={partnerHue(p)} data-cheering={p.id} className="surface-card flex flex-wrap items-center justify-end gap-3 p-4">
       <button type="button" onClick={() => openPartner(p.id)} data-partner-open={p.id}
-        className="flex min-w-0 flex-1 items-center gap-3 rounded-control text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+        className="flex min-w-[12rem] flex-1 items-center gap-3 rounded-control text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
         <Avatar id={p.person.id ?? p.id} name={name} size="lg" src={personPicture(p)} />
         <span className="min-w-0 flex-1 space-y-1">
           <span className="block truncate text-title text-strong">{h.title || t('Untitled')}</span>

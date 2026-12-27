@@ -137,7 +137,11 @@ const SERVER_REWRITTEN = new Set(['comment.mentions', 'task.note_mentions'])
  * author (`op.actor`, else `opts.actor` for local edits) and old value.
  */
 export async function applyOps(
-  ops: Op[], opts: { actor?: string; local?: boolean; wire?: Map<string, { kind: 'p' | 'c' | 'x'; raw?: string; v2?: boolean }> } = {},
+  ops: Op[], opts: {
+    actor?: string; local?: boolean; wire?: Map<string, { kind: 'p' | 'c' | 'x'; raw?: string; v2?: boolean }>
+    /** Notes to reconcile later (a page of a long pull, #3762): see HeldNotes. */
+    holdNotes?: HeldNotes
+  } = {},
 ): Promise<void> {
   if (ops.length === 0) return
   // The clock's receive rule (hlcReceive): a later local edit, including an
@@ -231,16 +235,20 @@ export async function applyOps(
         else writes.set(entity, [row as EntityRow])
       }
       if (rt && NOTE_ENTITIES.has(entity) && (merged !== undefined || list.some((o) => appendId(o.field)))) {
-        const fits = projectionFits(entity)
-        let patch: Record<string, unknown> | null = merged !== undefined ? reconcileNote(rt, row as unknown as Task, merged, fits) : null
-        // Rule 5 (notes-overview D13): fold pending appends at the end of the
-        // document and keep one copy of each, in the same republished pair.
-        const folded = rt.foldAppends(rt, row as AppendRow, (patch?.notes_doc as string | undefined) ?? merged, docCap(), fits)
-        if (folded) patch = { ...patch, ...folded }
-        if (patch) {
-          // The republished pair must beat the values it extends or folds in.
-          hlcSeed(Math.max(docTs, clock.description?.ts ?? 0))
-          republish.push({ entity, entityId, patch })
+        if (opts.holdNotes) {
+          // A page of a long pull (#3762): a newer plain-text `description` can be on a
+          // later page, so the note is reconciled once the pull has every page.
+          const key = `${entity}:${entityId}`
+          const held = opts.holdNotes.get(key)
+          const union = held?.merged !== undefined && merged !== undefined ? rt.mergeDocs(held.merged, merged) : merged ?? held?.merged
+          opts.holdNotes.set(key, { entity, entityId, merged: union, docTs: Math.max(held?.docTs ?? 0, docTs) })
+        } else {
+          const patch = notePatch(rt, entity, row, merged)
+          if (patch) {
+            // The republished pair must beat the values it extends or folds in.
+            hlcSeed(Math.max(docTs, clock.description?.ts ?? 0))
+            republish.push({ entity, entityId, patch })
+          }
         }
       }
     }
@@ -263,6 +271,47 @@ export async function applyOps(
   // Stored, so a reload (and the service worker) keeps stamping after them.
   if (!opts.local && hlcLast() > (await getMeta<number>(HLC_META, 0))) await setMeta(HLC_META, hlcLast())
   // Merge-and-republish (design D1): only when the merge grew the winning value.
+  if (republish.length) await republishNotes(republish)
+}
+
+/**
+ * The notes a long pull received, by `entity:id`, reconciled after its last page
+ * (#3762). A pull applies one page at a time; a note reconciled on its page could
+ * publish an older text as new before the page with a newer plain-text
+ * `description` (a REST or assistant write) arrives, and so replace it everywhere.
+ * `merged` is the union of the documents the pages brought.
+ */
+export type HeldNotes = Map<string, { entity: Entity; entityId: string; merged?: string; docTs: number }>
+
+/** The pair to republish for a note row after a received batch (design D1, notes-overview D13), or null. */
+function notePatch(rt: RichText, entity: Entity, row: Record<string, unknown>, merged: string | undefined): Record<string, unknown> | null {
+  const fits = projectionFits(entity)
+  let patch: Record<string, unknown> | null = merged !== undefined ? reconcileNote(rt, row as unknown as Task, merged, fits) : null
+  // Rule 5 (notes-overview D13): fold pending appends at the end of the
+  // document and keep one copy of each, in the same republished pair.
+  const folded = rt.foldAppends(rt, row as AppendRow, (patch?.notes_doc as string | undefined) ?? merged, docCap(), fits)
+  if (folded) patch = { ...patch, ...folded }
+  return patch
+}
+
+/**
+ * Reconciles the notes a long pull held (HeldNotes) against their stored rows,
+ * now that every page is applied, and publishes what the rules call for.
+ */
+export async function reconcileHeldNotes(held: HeldNotes): Promise<void> {
+  if (held.size === 0) return
+  const entries = [...held.values()]
+  held.clear()
+  const rt = await loadRichText()
+  const republish: Change[] = []
+  for (const h of entries) {
+    const row = (await tableOf(h.entity).get(h.entityId)) as Record<string, unknown> | undefined
+    if (!row) continue
+    const patch = notePatch(rt, h.entity, row, h.merged)
+    if (!patch) continue
+    hlcSeed(Math.max(h.docTs, (row._clock as Clock | undefined)?.description?.ts ?? 0))
+    republish.push({ entity: h.entity, entityId: h.entityId, patch })
+  }
   if (republish.length) await republishNotes(republish)
 }
 

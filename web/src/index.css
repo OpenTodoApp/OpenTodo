@@ -1000,7 +1000,8 @@ select.ui-input:not([multiple]):dir(rtl) { background-position: 0.625rem 50%, 0.
 .notes-editor li::marker { color: var(--ot-muted); }
 .notes-editor :is(p, li, h1, h2, h3, blockquote, td, th) { unicode-bidi: plaintext; }
 .notes-editor ul { @apply list-disc space-y-1 ps-5; }
-.notes-editor ol { @apply list-decimal space-y-1 ps-5; }
+/* Room for a two-digit marker ("10.") inside the field's border (#3714). */
+.notes-editor ol { @apply list-decimal space-y-1 ps-7; }
 .notes-editor li > * + * { @apply mt-1; }
 .notes-editor ul:has(> li.task-item):not(:has(> li:not(.task-item))) { @apply ps-0; }
 .notes-editor li.task-item { @apply relative list-none ps-6; }
@@ -1164,7 +1165,7 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
 .note-thread[data-resolved] { @apply opacity-70; }
 .note-thread__quote { @apply block w-full truncate border-s-2 ps-2 text-start text-meta text-muted; border-color: var(--ot-hue-yellow-solid); }
 .note-thread__comment { @apply grid items-center gap-x-1.5; grid-template-columns: auto auto 1fr; }
-.note-thread__body { @apply col-span-3 whitespace-pre-wrap text-body; }
+.note-thread__body { @apply col-span-3 min-w-0 break-words text-body; }
 /* Linked references (note-links D5): a calm section at the end, rows without boxes. */
 /* On the shelf every row is shelved: the per-row word goes (notes-shelve D2). */
 [data-shelf] [data-note-shelved] { display: none; }
