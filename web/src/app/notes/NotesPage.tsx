@@ -390,6 +390,7 @@ function useCanvas(on: boolean) {
     document.documentElement.toggleAttribute('data-notes-canvas', on)
     return () => document.documentElement.removeAttribute('data-notes-canvas')
   }, [on])
+  return on
 }
 
 /** The projects over the wall are its chips (notes-sheets D3): the one chosen is the field's `in:` chip, drawn there instead. */
@@ -532,9 +533,7 @@ export function NotesPage({ id, day, journal = false }: { id?: string; day?: str
   const topic = useMemo(() => (graphMode && tokens.length > 0 && filtered ? new Set(filtered.map((e) => e.key)) : null), [graphMode, tokens.length, filtered])
   const switchMode = (m: NotesMode) => showNotesAs(m, id)
   // The Sheets (notes-sheets D2): the page lies on the canvas, a few sheets a frame, each in the shortest column.
-  const wall = sheetsMode && !phonePage
-  const unread = !liveTasks || prefs === undefined // Today, From your notes and the pins lead the wall: it waits for them, so nothing moves once it shows
-  useCanvas(wall)
+  const wall = useCanvas(sheetsMode && !phonePage)
   const mountedSheets = useMounted(wall ? shown.length : 0, typed ? 'matches' : 'sheets')
   useWall(list)
 
@@ -667,7 +666,7 @@ export function NotesPage({ id, day, journal = false }: { id?: string; day?: str
         <Suspense fallback={<div className="notes-graph" data-notes-graph />}>
           <NotesGraph entries={graphEntries} topic={topic} topicKey={JSON.stringify(tokens)} matches={matches} openId={id} handle={graph} />
         </Suspense>
-      ) : pending || (sheetsMode && unread) ? null : sheetsMode ? (
+      ) : pending || (sheetsMode && (!liveTasks || prefs === undefined)) ? null /* what leads the wall comes with the tasks and the pins: once shown, nothing moves */ : sheetsMode ? (
         <>
           <ul ref={list} className="notes-wall" aria-label={t('Notes')} onKeyDown={onListKey} onPointerDown={holdForRowMenu} onContextMenu={contextForRowMenu} data-notes-list data-notes-wall>
             {typed && <NewNoteRow text={typed} cursor={at === 0} onCreate={() => act(createFromSearch())} />}
