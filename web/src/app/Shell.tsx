@@ -62,6 +62,8 @@ import { closeHelp, useHelpRequest } from '../lib/helpRequest'
 import { closeConnections, useConnectionsRequest } from './signals'
 import { assistantStatus, openAssistant, refreshAssistantStatus, showLauncher, useAssistantOpen, useAssistantStatus } from '../lib/assistantStatus'
 import { t } from '../lib/i18n'
+import { preferredLanguages } from '../lib/i18n/locale'
+import { loadQuickAddSettings, resolveLanguages } from '../lib/nlp/settings'
 import { onRootBack } from '../lib/shell'
 import { useRunningRepair } from '../lib/timeEntries'
 import { TrackingPill } from './TrackingIndicator'
@@ -171,6 +173,9 @@ function NoteComposerHost() {
   const composer = useNoteComposer()
   const voice = useVoiceNote()
   useEffect(takeRecordLaunch, [])
+  // Quick add's vocabularies load with their language (lazy-quick-add-vocabularies): start them
+  // with the shell, so the first line typed or handed over by a native shell reads them.
+  useEffect(() => { resolveLanguages(loadQuickAddSettings(), preferredLanguages()) }, [])
   return <>
     {composer && <PanelBoundary><Suspense fallback={null}><NoteComposerDialog /></Suspense></PanelBoundary>}
     {voice && <PanelBoundary><Suspense fallback={null}><VoiceNoteDialog /></Suspense></PanelBoundary>}
