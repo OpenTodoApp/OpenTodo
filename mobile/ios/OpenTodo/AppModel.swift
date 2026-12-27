@@ -85,7 +85,8 @@ final class AppModel: ObservableObject {
         case "share":
             pendingPath = ShareInbox.read().map { ShareMap.path(title: $0.title, text: $0.text, url: $0.url, withFiles: !$0.files.isEmpty) } ?? "/share"
         case "add":
-            show(add: query.first { $0.name == "text" }?.value ?? "")
+            // A List widget's + names its list (widget-list-choice D4); the web app checks the value.
+            show(add: query.first { $0.name == "text" }?.value ?? "", list: query.first { $0.name == "list" }?.value)
         case "focus":
             // focus-live-activity D4: the Live Activity's tap, Pause and Resume.
             pendingPath = FocusLink.path(action: query.first { $0.name == "action" }?.value,
@@ -191,8 +192,13 @@ final class AppModel: ObservableObject {
         pendingPath = path(items)
     }
 
-    /// `/?add=<text>`: quick capture from another app.
-    func show(add text: String) { pendingPath = path([URLQueryItem(name: "add", value: text)]) }
+    /// `/?add=<text>`: quick capture from another app; `&list=<list>` from a List widget's +, whose
+    /// list a new task goes to (widget-list-choice D4).
+    func show(add text: String, list: String? = nil) {
+        var items = [URLQueryItem(name: "add", value: text)]
+        if let list, !list.isEmpty, list.count <= 208 { items.append(URLQueryItem(name: "list", value: list)) }
+        pendingPath = path(items)
+    }
 
     /// Values are percent-encoded to unreserved characters only, so a `+`, an `&` or a
     /// non-ASCII letter cannot turn into a separator or a space on the other side.

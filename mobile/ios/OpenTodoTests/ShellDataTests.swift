@@ -867,6 +867,24 @@ final class WidgetPublicationTests: XCTestCase {
         XCTAssertTrue(WidgetPublication.loadPending().isEmpty)
     }
 
+    /// widget-list-choice D2: Upcoming's rows under their day, ticked like the Today rows; projected
+    /// occurrences and unreadable rows left out, and a malformed list never costs the publication.
+    func testTheListWidgetReadsUpcoming() throws {
+        let json = #"{"updatedAt":1,"locked":false,"count":0,"overdue":0,"tasks":[],"actions":["complete","complete-on"],"upcoming":{"count":3,"tasks":[{"id":"dentist","title":"Dentist","date":"2026-10-23","time":"15:00","due":"2026-10-23","priority":4},{"id":"walk","date":"2026-10-24","due":"2026-10-24","priority":4,"projected":true},{"id":"bad"},{"id":"train","title":"Train","date":"2026-10-24","priority":2}]}}"#
+        let publication = try JSONDecoder().decode(WidgetPublication.Publication.self, from: Data(json.utf8))
+        XCTAssertEqual(publication.upcoming?.tasks.map(\.id), ["dentist", "train"])
+        XCTAssertEqual(publication.upcoming?.tasks.map(\.date), ["2026-10-23", "2026-10-24"])
+        XCTAssertEqual(publication.upcoming?.count, 3)
+        XCTAssertTrue(WidgetPublication.publish(json))
+        addTeardownBlock { self.clearWidget() }
+        XCTAssertTrue(WidgetPublication.complete(taskID: "dentist"))
+        XCTAssertEqual(WidgetPublication.loadQueue(), ["dentist@2026-10-23"])
+        XCTAssertEqual(publication.visibleUpcoming(hidden: WidgetPublication.hidden()).map(\.id), ["train"])
+        XCTAssertEqual(publication.visibleUpcomingCount(hidden: WidgetPublication.hidden()), 2)
+        let broken = try JSONDecoder().decode(WidgetPublication.Publication.self, from: Data(#"{"updatedAt":1,"locked":false,"count":0,"overdue":0,"tasks":[],"upcoming":7}"#.utf8))
+        XCTAssertEqual(broken.upcoming?.tasks ?? [], [])
+    }
+
     /// ios-project-widget D1, widget-saved-view: projects then saved views, each found by the widget's
     /// choice (a view's with `view:`), its rows ticked like the Today rows, and a bad list left out.
     func testTheProjectWidgetFindsAProjectOrASavedView() throws {
@@ -1578,6 +1596,18 @@ final class AppModelTests: XCTestCase {
         let model = AppModel()
         model.handle(url: URL(string: "opentodo://add?text=a%2Bb%26c%3Dd%20%C3%A4")!)
         XCTAssertEqual(model.pendingPath, "/?add=a%2Bb%26c%3Dd%20%C3%A4")
+    }
+
+    /// widget-list-choice D4: a List widget's + names its list; the web app checks the value.
+    func testTheListWidgetsAddNamesItsList() {
+        let model = AppModel()
+        model.handle(url: URL(string: "opentodo://add?list=project:a%2Fb")!)
+        XCTAssertEqual(model.pendingPath, "/?add=&list=project%3Aa%2Fb")
+        XCTAssertEqual(WidgetPublication.addLink(nil)?.absoluteString, "opentodo://add?list=today")
+        XCTAssertEqual(WidgetPublication.addLink(WidgetPublication.upcomingChoice)?.absoluteString, "opentodo://add?list=upcoming")
+        XCTAssertEqual(WidgetPublication.addLink(WidgetPublication.inboxChoice)?.absoluteString, "opentodo://add?list=inbox")
+        XCTAssertEqual(WidgetPublication.addLink("garden")?.absoluteString, "opentodo://add?list=project:garden")
+        XCTAssertEqual(WidgetPublication.addLink("view:v1")?.absoluteString, "opentodo://add")
     }
 
     func testAnotherSchemeIsIgnored() {
