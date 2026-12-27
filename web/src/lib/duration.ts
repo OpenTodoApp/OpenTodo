@@ -2,6 +2,7 @@
 // and formatting minutes for rows, blocks and capacity headers.
 import { MAX_ESTIMATE_MINUTES, matchDuration } from './nlp/attributes'
 import { currentLanguage, currentLocale } from './i18n/catalog'
+import { resettable } from './moduleState'
 
 export { MAX_ESTIMATE_MINUTES }
 
@@ -43,6 +44,10 @@ type DurationFormatCtor = new (locale: string, options: { style: 'short' }) => D
 
 let cachedFormatterLocale = ''
 let cachedFormatter: DurationFormatter | null = null
+resettable('durationFormatter', () => {
+  cachedFormatterLocale = ''
+  cachedFormatter = null
+})
 
 /** The interface language's short duration format, or null in English / without Intl.DurationFormat. */
 function localizedFormatter(): DurationFormatter | null {
