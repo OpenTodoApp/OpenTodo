@@ -8,7 +8,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../lib/db'
 import { createField, setFieldValue } from '../lib/fields'
 import { createProject, createTask, resetDeviceId, setTaskCompleted, updateTask } from '../lib/ops'
-import { createSection, loadListColumns, saveShowCompleted, saveViewMode } from '../lib/sections'
+import { createSection, loadListColumns, saveViewMode } from '../lib/sections'
+import { setListDisplay } from '../lib/listDisplay'
 import { click, flush, render, mockFetch, noPublicLinks, spokenText, visibleText, minWidthPx, waitFor } from '../ui/test-utils'
 import { TaskListView } from './TaskListView'
 
@@ -214,7 +215,7 @@ describe('columns layout', () => {
     await setFieldValue(child, minimum, 40)
     await setFieldValue(done, minimum, 50)
     await setTaskCompleted(done, true)
-    await saveShowCompleted(pid, true)
+    await setListDisplay({ kind: 'project', id: pid }, { showCompleted: true })
     const r = await render(<TaskListView route={{ view: 'project', id: pid }} />)
     await columnsOn(r.container)
     await waitFor(() => r.container.querySelector(`[data-columns-total] [data-total="${minimum}"]`)?.textContent === '140')

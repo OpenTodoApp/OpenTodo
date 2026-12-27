@@ -42,8 +42,6 @@ const ACTIVITY_PANEL = 'project-activity'
 const HISTORY_PANEL = 'project-history'
 
 export interface ProjectMenuPage {
-  /** Items the page puts first in the panels group (Show completed tasks). */
-  before?: ActionItem[]
   /** Items the page puts last in the panels group (Print…). */
   after?: ActionItem[]
   /** The layout's groups (a board's Colour by, calendar-clarity D3). */
@@ -84,7 +82,6 @@ export function useProjectMenu(project: Project, o: { userId?: string; rename: (
   const showHistory = () => (occupant === HISTORY_PANEL ? closePanel() : openPanel(HISTORY_PANEL, () => <PanelFrame title={t('History')} testId="project-history"><Suspense fallback={<Skeleton shape="row" count={4} />}><HistoryPanel entity="project" id={project.id} readOnly={!editable} embedded /></Suspense></PanelFrame>))
 
   const panels: ActionGroup = { items: [
-    ...(o.page?.before ?? []),
     { kind: 'action', id: 'activity', label: t('Activity'), icon: 'history', shortcut: keysOf('project.activity'), onSelect: showActivity },
     { kind: 'action', id: 'history', label: t('History'), icon: 'rotate-ccw', onSelect: showHistory },
     // What links with the project (notes-graph D3), offered while something does.

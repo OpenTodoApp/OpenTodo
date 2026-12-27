@@ -8,7 +8,7 @@ import { useEffect, useMemo } from 'react'
 import { setCompletedDisplay } from '../../lib/completedDisplay'
 import { takeRowMenuRequest, takeRowPickerRequest, takeSelectRequest, reportSelecting, useRowMenuRequest, useRowPickerRequest, useSelectRequest } from '../../lib/surfaceRequests'
 import { withoutLate } from '../../lib/briefing'
-import { completedOpenKey, DONE_OPEN_KEY, subProjectLead } from '../../lib/listGroups'
+import { DONE_OPEN_KEY, subProjectLead } from '../../lib/listGroups'
 import { LOGBOOK_PAGE } from '../../lib/logbook'
 import { canEditTasks, roleOf } from '../../lib/sharing'
 import type { AccountRole } from '../../lib/types'
@@ -46,7 +46,7 @@ const earlierActions = (ids: readonly string[]) => <EarlierActions ids={ids} com
 
 export function PhoneList({ route, userId, userRole, onMenu }: { route: ListRoute; userId?: string; userRole?: AccountRole; onMenu: () => void }) {
   const s = useListScreen(route, userId, userRole)
-  const { m, rows, taskGroups, groups, projectId, today, isReadOnly, upcomingCal, selectedId, revealed, setRevealed, collapsedGroups, summarised,
+  const { m, rows, taskGroups, groups, today, isReadOnly, upcomingCal, selectedId, revealed, setRevealed, collapsedGroups, summarised,
     selection, ticked, contextIds, inline, ui, actions, actionsFrom, selectMode, setSelectMode, addingTo, rowMenu, ownOrder, manual, drag, own, hiddenDone, showCompleted,
     completedNarrowed, currentProject, currentLabel, currentPlace, phoneActions, agenda } = s
   const coarse = useMediaQuery('(pointer: coarse)')
@@ -160,7 +160,7 @@ export function PhoneList({ route, userId, userRole, onMenu }: { route: ListRout
             todayDropTarget={ownOrder?.todayDrop?.canEdit} activeTodayDrop={drag.dropGroup} contextualDrag={!!drag.draggingId && contextIds.has(drag.draggingId)}
             editable={m.projectEditable} canEdit={(id) => canEditTasks(roleOf(id, m.memberMap))} renderRow={renderRow} addingTo={addingTo} setAddingTo={ui.setAddingTo} onToggleSection={s.toggleSection}
             doneBySection={m.showCompleted ? NO_DONE : m.doneBySection} revealed={revealed}
-            completed={m.showCompleted && projectId ? { tasks: m.completedTasks, rows: m.completedTree, open: m.completedOpen, onToggle: () => m.toggleCollapsed(completedOpenKey(projectId)) } : undefined} toggleCollapsed={m.toggleCollapsed} collapsedGroups={collapsedGroups} projects={m.projects} labels={m.labels}
+            completed={m.showCompleted ? { tasks: m.completedTasks, rows: m.completedTree, open: m.completedOpen, onToggle: () => m.toggleCollapsed(m.completedKey) } : undefined} toggleCollapsed={m.toggleCollapsed} collapsedGroups={collapsedGroups} projects={m.projects} labels={m.labels}
             earlierActions={route.view === 'today' || m.upcomingToday ? earlierActions : undefined}
             eventsFor={upcomingCal.eventsFor} summarised={summarised}
             onReveal={(key) => setRevealed((prev) => { const n = new Set(prev); if (n.has(key)) n.delete(key); else n.add(key); return n })} />
