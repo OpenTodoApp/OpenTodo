@@ -1,0 +1,1 @@
+- **Show full task titles works in the iPhone and Android apps.** Since the apps draw Today and the lists themselves, their rows cut every title after two lines whatever the setting said. They now show the whole title while **Settings → Appearance → Show full task titles** is on ([#3773](https://github.com/OpenTodoApp/OpenTodo/issues/3773)).

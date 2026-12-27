@@ -1,6 +1,6 @@
 ---
 title: Outlook add-in
-summary: "Turn an email into a task from Outlook on the web, Windows, Mac and phones: the add-in your own server offers, how to install it once, and what it reads."
+summary: "Turn an email into a task from Outlook on the web, Windows, Mac and phones: the add-in your own server offers, how to install it once, and what it reads, with the email text as an option."
 audience: user
 section: Reference
 specs: [share-capture]
@@ -32,7 +32,8 @@ The task's **Outlook** chip opens the message in Outlook on the web; `origin: ou
 ## What it reads
 
 - The subject, the sender's name and address and the message's id, to build the link back.
-- Never the message body or its attachments. To keep the full text, forward the email to your [Email to task](email.md) address instead.
+- The message's plain text, but it goes into the task only if you tick **Add the email text** on the capture screen. That choice is off until you turn it on, and each device remembers it. The text is cut at 16 KB, travels to the capture window through Outlook itself, never in an address, and is forgotten if you cancel.
+- Never the attachments. To keep an email with its attachments, forward it to your [Email to task](email.md) address instead.
 - Nothing is sent to your server until you press **Save**; the add-in itself calls no API and holds no token.
 
 Outlook requires every add-in to load Microsoft's `office.js` from Microsoft's own address; it is loaded only inside Outlook, by Outlook's pages. OpenTodo's server contacts nobody.

@@ -21,6 +21,9 @@ The button is an `ExecuteFunction` command in `MessageReadCommandSurface` (and `
 ### D5 Public static pages, narrow CSP
 `/outlook/command.html`, `/outlook/done.html` and `/outlook/icon-*.png` are public (`public("Outlook loads the add-in's pages without the server's cookies; they are static and carry no data")`). Their CSP allows `script-src 'self' https://officeapis.public.onecdn.static.microsoft` and `frame-ancestors` the Outlook on the web origins, only on these paths; every other page keeps `frame-ancestors 'none'`. They read nothing from the store and accept no input but the item Outlook gives them.
 
+### D6 The email text, as an option (added after the first release, on a user's ask)
+The command reads the message's plain text (`body.getAsync(Text)`, cut to 16 KB, the capture screen's own limit) and opens `/outlook/open.html?<the same query>` instead of `/share`. That page tells the command it is ready (`messageParent('ready')`); the command answers with the text through `messageChild` (DialogApi 1.2) to this server's origin only; the page stores it in the window's `sessionStorage` and goes on to `/share`, which reads it once and removes it. The text never travels in an address, so it reaches no server log, history or proxy, and is not limited by URL length. Without DialogApi 1.2 the page goes on after 3 s without the text. The capture screen shows **Add the email text** only when a text arrived; it is off until the person turns it on, and the device remembers the choice (`opentodo.share.outlookBody`). Attachments stay out.
+
 ## Data model
 
 None: the task and its `email` origin already exist.

@@ -209,7 +209,7 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = translatedList<Sett
     ]),
   },
   // welcome-note: the version, docs, website, feedback and support links. Reached from the list's
-  // footer line and the sidebar's brand line, not listed among the sections (settings-regroup D1).
+  // footer line, not listed among the sections (settings-regroup D1).
   { id: 'about', label: msg('About'), group: 'you', icon: 'heart', unlisted: true, description: () => t('Version, documentation, website, feedback and support') },
 ], 'label')
 

@@ -406,6 +406,7 @@
         "fold": { "$ref": "#/$defs/ShellRowFold" },
         "facts": { "type": "array", "items": { "$ref": "#/$defs/ShellRowFact" }, "maxItems": 12 },
         "detailed": { "type": "boolean" },
+        "fullTitle": { "description": "The account shows task titles in full (full-task-titles): the title wraps onto as many lines as it takes. Absent: two lines and an ellipsis.", "type": "boolean", "x-since": 3 },
         "notes": { "type": "string", "maxLength": 300 },
         "actions": { "type": "array", "items": { "$ref": "#/$defs/ShellRowAction" }, "maxItems": 12 },
         "route": { "type": "string", "maxLength": 2000 },

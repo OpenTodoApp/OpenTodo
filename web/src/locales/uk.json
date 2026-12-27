@@ -283,7 +283,6 @@
   "Abort the whole import": "Перервати весь імпорт",
   "About": "Про застосунок",
   "About OpenTodo": "Про OpenTodo",
-  "About and What's new": "Про та що нового",
   "About and support": "Про та підтримка",
   "About location access": "Про доступ до місцезнаходження",
   "About this demo": "Про цю демонстрацію",
@@ -8353,7 +8352,6 @@
   "{name}, column {n} of {count}": "{name}, стовпець {n} з {count}",
   "{name}, hex value": "{name}, HEX",
   "{name}, last seven days": "{name}, останні сім днів",
-  "{name}, new notes": "{name}, нові нотатки",
   "{name}, priority {n}": "{name}, пріоритет {n}",
   "{name}, revoked": "{name}, скасовано",
   "{name}, {n, plural, one {# completed task} other {# completed tasks}}": "{name}, {n, plural, one {# виконане завдання} few {# виконані завдання} many {# виконаних завдань} other {# виконаного завдання}}",
@@ -8560,5 +8558,6 @@
   "Always shows a field on every task; Hidden keeps it out of Add. Same on all your devices.": "«Завжди» показує поле в кожному завданні, «Приховано» прибирає його з «Додати». Однаково на всіх ваших пристроях.",
   "Outlook": "Outlook",
   "Make an email a task. Download this server's add-in, then add it in Outlook from a file.": "Перетворіть лист на завдання. Завантажте надбудову цього сервера й додайте її в Outlook із файлу.",
-  "Outlook loads add-ins only from https. Open OpenTodo over https to download it.": "Outlook завантажує надбудови лише через https. Відкрийте OpenTodo через https, щоб завантажити її."
+  "Outlook loads add-ins only from https. Open OpenTodo over https to download it.": "Outlook завантажує надбудови лише через https. Відкрийте OpenTodo через https, щоб завантажити її.",
+  "Add the email text": "Додати текст листа"
 }

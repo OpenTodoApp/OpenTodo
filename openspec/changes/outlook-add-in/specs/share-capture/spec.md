@@ -16,11 +16,19 @@ Settings → Capture → Bookmarklet and extension SHALL offer **Outlook** with 
 - **THEN** Settings explains that Outlook needs https and offers no download, and `GET /outlook/manifest.xml` answers 409 `outlook_needs_https`
 
 ### Requirement: Outlook add-in
-The add-in SHALL add **Add to OpenTodo** to a message being read. Choosing it SHALL open this server's capture screen in an Outlook window with the message's subject as the line, "From: " followed by the sender's name and address as the description, and the message's Outlook on the web link as the URL; the person saves or cancels there, and the window closes after either. The add-in SHALL NOT read the message body or attachments and SHALL send nothing to the server before the person saves. Its pages SHALL be static, public, and allowed to be framed only by Outlook's origins; every other page keeps refusing frames.
+The add-in SHALL add **Add to OpenTodo** to a message being read. Choosing it SHALL open this server's capture screen in an Outlook window with the message's subject as the line, "From: " followed by the sender's name and address as the description, and the message's Outlook on the web link as the URL; the person saves or cancels there, and the window closes after either. The add-in SHALL NOT read attachments and SHALL send nothing to the server before the person saves. It MAY read the message's plain text, cut to 16 KB, and SHALL hand it to the capture window only through Outlook's dialog messaging and that window's session storage, never in an address; the capture screen SHALL then offer **Add the email text**, off until the person turns it on on that device, and SHALL put the text after the description only while it is on. Its pages SHALL be static, public, and allowed to be framed only by Outlook's origins; every other page keeps refusing frames.
 
 #### Scenario: Save an email
 - **WHEN** the user reads "Invoice 42" from "Anna Rossi <anna@example.com>" in Outlook and chooses Add to OpenTodo, then Save
 - **THEN** a task "Invoice 42" exists with a description starting "From: Anna Rossi <anna@example.com>" and the origin `{kind: "email", provider: "outlook", url: <the message link>, title: "Invoice 42"}`, and the Outlook window is closed
+
+#### Scenario: Add the email text
+- **WHEN** the user ticks Add the email text on the capture screen of "Invoice 42" and saves
+- **THEN** the description is "From: Anna Rossi <anna@example.com>", a blank line and the message's plain text; the next email captured on that device starts with the switch on
+
+#### Scenario: Email text left out by default
+- **WHEN** a device has never turned Add the email text on and the user saves
+- **THEN** the description holds no part of the message's text, and no address the add-in opened carried it
 
 #### Scenario: Not signed in in that window
 - **WHEN** the Outlook window has no session on the server

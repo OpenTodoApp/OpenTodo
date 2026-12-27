@@ -298,7 +298,6 @@
   "A win does not repeat or remind; the words stay in the title.": "Ein Erfolg wiederholt sich nicht und erinnert nicht; die Wörter bleiben im Titel.",
   "A workspace has its own projects, labels and views, and its own people. Projects stay private until you share them.": "Ein Arbeitsbereich hat eigene Projekte, Labels und Ansichten und eigene Personen. Projekte bleiben privat, bis du sie teilst.",
   "A year of done tasks": "Ein Jahr erledigter Aufgaben",
-  "About and What's new": "Info und Neuigkeiten",
   "AI": "KI",
   "AI assistant": "KI-Assistent",
   "AI assistant made changes": "KI-Assistent hat Änderungen vorgenommen",
@@ -6909,7 +6908,6 @@
   "{name} · {n} proposals waiting · Review": "{name} · {n} Vorschläge warten · Prüfen",
   "{name}, column {n} of {count}": "{name}, Spalte {n} von {count}",
   "{name}, hex value": "{name}, Hex-Wert",
-  "{name}, new notes": "{name}, neue Hinweise",
   "{name}, priority {n}": "{name}, Priorität {n}",
   "{name}, revoked": "{name}, widerrufen",
   "{name}, {n, plural, one {# open task} other {# open tasks}}": "{name}, {n, plural, one {# offene Aufgabe} other {# offene Aufgaben}}",
@@ -8560,5 +8558,6 @@
   "Always shows a field on every task; Hidden keeps it out of Add. Same on all your devices.": "Immer zeigt ein Feld bei jeder Aufgabe, Ausgeblendet hält es aus Hinzufügen heraus. Gleich auf all deinen Geräten.",
   "Outlook": "Outlook",
   "Make an email a task. Download this server's add-in, then add it in Outlook from a file.": "Mach eine E-Mail zur Aufgabe. Lade das Add-in dieses Servers herunter und füge es in Outlook aus einer Datei hinzu.",
-  "Outlook loads add-ins only from https. Open OpenTodo over https to download it.": "Outlook lädt Add-ins nur über https. Öffne OpenTodo über https, um es herunterzuladen."
+  "Outlook loads add-ins only from https. Open OpenTodo over https to download it.": "Outlook lädt Add-ins nur über https. Öffne OpenTodo über https, um es herunterzuladen.",
+  "Add the email text": "Text der E-Mail hinzufügen"
 }
