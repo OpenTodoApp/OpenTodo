@@ -1,11 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { ReactNode } from 'react'
 import { SyncStatusView } from './SyncStatus'
-import { SidebarBrandLine } from './SidebarBrandLine'
 
 // The sync status at the sidebar's end (OpenSpec change sync-indicator-attention, app-shell
-// "Sync status is quiet"): nothing while healthy, so the brand line keeps its place; a warning
-// (offline, stale) or an error (signed out, locked, a refused change) takes that one-line slot.
+// "Sync status is quiet"): nothing while healthy; a warning (offline, stale) or an
+// error (signed out, locked, a refused change) is one line above the footer row.
 const meta: Meta = { title: 'Shell/Sync status' }
 export default meta
 
@@ -18,11 +17,9 @@ function End({ children, rail = false }: { children: ReactNode; rail?: boolean }
 }
 
 const view = (status: Partial<typeof base> & { state: Parameters<typeof SyncStatusView>[0]['status']['state'] }, rail = false): StoryObj => ({
-  render: () => <End rail={rail}><SyncStatusView status={{ ...base, ...status }} now={now} compact={rail} fallback={<SidebarBrandLine collapsed={rail} />} /></End>,
+  render: () => <End rail={rail}><SyncStatusView status={{ ...base, ...status }} now={now} compact={rail} /></End>,
 })
 
-/** Synced or syncing: the brand line, no indicator. */
-export const Healthy = view({ state: 'syncing', pending: 2 })
 export const Offline = view({ state: 'offline', pending: 3, lastSyncedAt: now - 3 * 3_600_000 })
 export const Stale = view({ state: 'idle', lastSyncedAt: now - 3_600_000 })
 export const SignedOut = view({ state: 'unauthenticated' })

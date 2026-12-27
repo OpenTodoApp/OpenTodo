@@ -1,8 +1,8 @@
 // The server's version, read from auth/status while online (OpenSpec whats-new, design D2;
 // feedback-door, design D2). Settings → About shows it, the What's new dot compares it with the
-// compiled entries, and the feedback context names it. The sidebar's brand line shows the
-// version the device last received, offline too, without a request of its own
-// (sidebar-brand-and-row-grid D1): every auth/status read records it.
+// compiled entries, and the feedback context names it. The sidebar's
+// dot reads the version the device last received, offline too, without a request of its own:
+// every auth/status read records it.
 import { useEffect, useState } from 'react'
 import { api } from './api'
 import { createStoredValue } from './deviceStorage'

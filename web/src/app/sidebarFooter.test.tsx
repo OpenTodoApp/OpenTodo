@@ -2,7 +2,7 @@
 // The sidebar footer is one row (OpenSpec change quiet-sidebar, design D5, app-shell
 // "Compact sidebar on a desktop"): the account menu (Settings, Help, Keyboard
 // shortcuts, Sign out), the assistant, notifications and collapse. A healthy sync shows
-// nothing; one that needs attention takes the brand line's place (sync-indicator-attention).
+// nothing; one that needs attention is a line above the row (quiet-sidebar-end).
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../lib/db'
@@ -55,7 +55,9 @@ describe('one footer row', () => {
     // A healthy sync shows nothing (sync-indicator-attention); the toggle is in the page header now (precision-shell D2).
     expect(names).toHaveLength(2)
     expect(row.querySelector('[data-sync-status]')).toBeNull()
-    expect(r.container.querySelector('[data-brand-line]')).not.toBeNull()
+    // The row ends the sidebar: no name, no version (quiet-sidebar-end).
+    expect(row.nextElementSibling).toBeNull()
+    expect(r.container.textContent).not.toMatch(/OpenTodo/)
     await click(account(row))
     await waitFor(() => items().length > 0)
     expect(items().map((b) => b.getAttribute('data-menu-label'))).toEqual(['Settings', 'Help', "Something isn't working", 'Keyboard shortcuts', 'Sign out'])
@@ -163,7 +165,7 @@ describe('Help and sign out from the account menu', () => {
 
 // sidebar-v2 D6: the running entry is a pill in the footer's one row, in place of the name.
 describe('the running pill', () => {
-  const rows = (root: ParentNode) => [...root.querySelector('[data-sidebar-footer]')!.children].filter((c) => !c.classList.contains('sr-only') && !c.hasAttribute('data-brand-line'))
+  const rows = (root: ParentNode) => [...root.querySelector('[data-sidebar-footer]')!.children].filter((c) => !c.classList.contains('sr-only'))
   const start = async () => {
     await setCurrentUserId('u1')
     const id = await createTask({ title: 'Write the report' })

@@ -2,9 +2,8 @@
 // header row names the current workspace and opens the switcher, a menu of the
 // account's workspaces with their Inbox and Today counts, "New workspace" and
 // "Manage workspaces". It is not a destination and adds no row. It shows the
-// workspace's own picture and its name on one line (sidebar-brand-and-row-grid D1);
-// the app's mark and name are in the brand line at the sidebar's end. Switching is
-// device state.
+// workspace's own picture and its name on one line (sidebar-brand-and-row-grid D1).
+// Switching is device state.
 import { useMemo } from 'react'
 import { Icon, Menu, MenuItem, MenuSeparator, StatusDot } from '../ui'
 import { WorkspaceMark } from './WorkspaceMark'
