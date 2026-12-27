@@ -219,6 +219,7 @@ export function syncNow(): Promise<void> {
   return current
 }
 
+/** What the browser says; it can be wrong, so it never decides whether to try. */
 function isOffline(): boolean {
   return !platform.network.online()
 }
@@ -306,10 +307,6 @@ async function exchange(alive: () => void, signal: AbortSignal): Promise<void> {
     const pending = (await db.outbox.count()) + (await heldCount())
     alive()
     publish({ pending })
-    if (isOffline()) {
-      publish({ state: 'offline' })
-      return
-    }
     // End-to-end encryption (OpenSpec e2ee, design D5): a device without the key
     // of an encrypted account neither pulls nor pushes.
     // The same while the server has lost the key record (encryption-state-integrity).
@@ -319,7 +316,10 @@ async function exchange(alive: () => void, signal: AbortSignal): Promise<void> {
       publish({ state: 'locked', error: null })
       return
     }
-    publish({ state: 'syncing', error: null })
+    // `navigator.onLine` is only a hint: an Android WebView can keep saying false after
+    // the network is back, and no `online` event follows. So the exchange always asks
+    // the server; the hint only keeps "Offline" on screen until an answer arrives.
+    publish({ state: isOffline() ? 'offline' : 'syncing', error: null })
     const device = await getDeviceId()
     alive()
     // Ops a server limit held back (multi-tenant-host D5) are offered again
@@ -579,7 +579,7 @@ function reportFailure(err: unknown): void {
     publish({ state: 'locked', error: null })
     return
   }
-  if (isTransientNetworkError(err) || isOffline()) {
+  if (isTransientNetworkError(err)) {
     // No answer (the network failed, or the request timed out): offline, and
     // the exchange is tried again with backoff. Any other TypeError is a bug
     // and shows as an error, not as "offline" (client-sync-robustness).
@@ -746,11 +746,9 @@ function connectLive(): void {
     clearTimeout(reconnectTimer)
     reconnectTimer = null
   }
-  // Pointless while offline; the `online` handler calls us again.
-  if (isOffline()) return
   void getDeviceId().then(
     (device) => {
-      if (!started || !leader || source || isOffline() || quiet()) return
+      if (!started || !leader || source || quiet()) return
       const es = new EventSource(`${EVENTS_PATH}?device=${encodeURIComponent(device)}`)
       source = es
       openTimer = setTimeout(() => failLive(es), OPEN_TIMEOUT_MS)
