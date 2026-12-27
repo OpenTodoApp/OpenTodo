@@ -1327,8 +1327,12 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
 .note-page .note-outline__item[data-level="3"]::after { inline-size: 0.5rem; }
 .note-page .note-outline__item[aria-current="location"]::after { background: var(--ot-accent); }
 .note-page .note-outline__item > span { @apply opacity-0 transition-opacity duration-(--duration-ui); max-width: 0; }
-.note-page .note-outline__list:is(:hover, :focus-within) { @apply bg-pop shadow-2; }
-.note-page .note-outline__list:is(:hover, :focus-within) .note-outline__item > span { @apply opacity-100; max-width: 12rem; }
+.note-page .note-outline__list:focus-within { @apply bg-pop shadow-2; }
+.note-page .note-outline__list:focus-within .note-outline__item > span { @apply opacity-100; max-width: 12rem; }
+@media (hover: hover) {
+  .note-page .note-outline__list:hover { @apply bg-pop shadow-2; }
+  .note-page .note-outline__list:hover .note-outline__item > span { @apply opacity-100; max-width: 12rem; }
+}
 @container note-page (min-width: 52rem) {
   .notes-frame > .notes-corner { inset-inline-end: -3.25rem; }
   .notes-frame[data-corner] { --notes-corner: 0px !important; }

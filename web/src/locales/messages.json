@@ -1723,6 +1723,7 @@
     "web/src/app/Sidebar.tsx",
     "web/src/app/SidebarProjects.tsx",
     "web/src/app/SyncScopeField.tsx",
+    "web/src/app/notes/ProjectChips.tsx",
     "web/src/app/task-detail/TaskTimeline.tsx",
     "web/src/lib/rules/sentence.ts",
     "web/src/ui/Combobox/useCombobox.ts"
@@ -1775,8 +1776,7 @@
     "web/src/app/task-list/ListChrome.tsx"
   ],
   "All notes": [
-    "web/src/app/Sidebar.tsx",
-    "web/src/app/notes/NotesPage.tsx"
+    "web/src/app/Sidebar.tsx"
   ],
   "All occurrences": [
     "web/src/app/filter/ConditionEditor.tsx",
@@ -2346,6 +2346,7 @@
   "Archived": [
     "web/src/app/ProjectsView.tsx",
     "web/src/app/notes/NoteRow.tsx",
+    "web/src/app/notes/NoteSheet.tsx",
     "web/src/lib/rules/sentence.ts"
   ],
   "Archived projects": [
@@ -3275,8 +3276,7 @@
     "web/src/app/routines/RunHistory.tsx"
   ],
   "Callout": [
-    "web/src/app/editorCommands.ts",
-    "web/src/app/notes/NotesHome.tsx"
+    "web/src/app/editorCommands.ts"
   ],
   "Calls to return": [
     "web/src/lib/review.ts"
@@ -4355,6 +4355,7 @@
     "web/src/app/filter/conditionText.ts",
     "web/src/app/goals/GoalsScreen.tsx",
     "web/src/app/notes/NoteRow.tsx",
+    "web/src/app/notes/NoteSheet.tsx",
     "web/src/app/quickadd/TickedSuggest.tsx",
     "web/src/app/review/MonthlyLook.tsx",
     "web/src/app/review/StatsView.tsx",
@@ -5862,8 +5863,7 @@
   "Diagram": [
     "web/src/app/CodeDrawing.tsx",
     "web/src/app/editorCode.tsx",
-    "web/src/app/editorCommands.ts",
-    "web/src/app/notes/NotesHome.tsx"
+    "web/src/app/editorCommands.ts"
   ],
   "Dictate a note": [
     "web/src/app/notes/NotesStream.tsx"
@@ -7974,8 +7974,7 @@
     "web/src/app/desk/DeskDialog.tsx"
   ],
   "Formula": [
-    "web/src/app/editorCommands.ts",
-    "web/src/app/notes/NotesHome.tsx"
+    "web/src/app/editorCommands.ts"
   ],
   "Forward": [
     "web/src/app/HistoryButtons.tsx"
@@ -9449,6 +9448,7 @@
     "web/src/app/assistant/blocks/StatsBlock.tsx",
     "web/src/app/calendar/planSource.ts",
     "web/src/app/notes/NoteRow.tsx",
+    "web/src/app/notes/NoteSheet.tsx",
     "web/src/app/palette/index.ts",
     "web/src/app/review/StatsView.tsx",
     "web/src/app/sidebarDestinations.tsx",
@@ -13101,7 +13101,6 @@
     "web/src/app/habits/partners/PartnerMessages.tsx",
     "web/src/app/notes/NoteEditor.tsx",
     "web/src/app/notes/NoteRow.tsx",
-    "web/src/app/notes/NotesHome.tsx",
     "web/src/app/task-detail/TimeTab.tsx",
     "web/src/lib/assistantBlocks.ts",
     "web/src/lib/callout.ts",
@@ -13857,8 +13856,7 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "On this page": [
-    "web/src/app/help/HelpView.tsx",
-    "web/src/app/notes/NoteDetails.tsx"
+    "web/src/app/help/HelpView.tsx"
   ],
   "On this phone": [
     "web/src/lib/settingsCopy.ts"
@@ -15024,6 +15022,7 @@
   ],
   "Pin": [
     "web/src/app/notes/NoteBulkActions.tsx",
+    "web/src/app/notes/NoteEditor.tsx",
     "web/src/app/notes/NoteRow.tsx",
     "web/src/app/notes/NotesStream.tsx",
     "web/src/lib/rules/sentence.ts"
@@ -15053,7 +15052,8 @@
     "web/src/app/focus/FocusSettings.tsx"
   ],
   "Pinned": [
-    "web/src/app/notes/NotesHome.tsx",
+    "web/src/app/notes/NoteSheet.tsx",
+    "web/src/app/notes/NotesPage.tsx",
     "web/src/app/notes/NotesSidebar.tsx",
     "web/src/app/notes/NotesStream.tsx"
   ],
@@ -15603,6 +15603,7 @@
     "web/src/app/completed/CompletedProjectChips.tsx",
     "web/src/app/issueProviders.ts",
     "web/src/app/notes/NotesSidebar.tsx",
+    "web/src/app/notes/ProjectChips.tsx",
     "web/src/app/palette/entries.ts",
     "web/src/app/review/StatsView.tsx",
     "web/src/app/routines/Starters.tsx",
@@ -16024,7 +16025,8 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "Recording": [
-    "web/src/app/editorCommands.ts"
+    "web/src/app/editorCommands.ts",
+    "web/src/app/notes/NoteSheet.tsx"
   ],
   "Recovery code": [
     "web/src/app/AuthScreen.tsx"
@@ -18201,6 +18203,9 @@
   "Sharing projects": [
     "web/src/app/ShareDialog.tsx"
   ],
+  "Sheets": [
+    "web/src/app/notes/NotesPage.tsx"
+  ],
   "Shelve": [
     "web/src/app/notes/NoteBulkActions.tsx",
     "web/src/app/notes/NoteRow.tsx",
@@ -18209,6 +18214,7 @@
   "Shelved": [
     "web/src/app/notes/NoteEditor.tsx",
     "web/src/app/notes/NoteRow.tsx",
+    "web/src/app/notes/NoteSheet.tsx",
     "web/src/app/notes/NotesStream.tsx",
     "web/src/lib/noteBulk.ts",
     "web/src/lib/resurfaceOps.ts"
@@ -19649,8 +19655,7 @@
   ],
   "Table": [
     "web/src/app/EditorChrome.tsx",
-    "web/src/app/editorCommands.ts",
-    "web/src/app/notes/NotesHome.tsx"
+    "web/src/app/editorCommands.ts"
   ],
   "Take a break": [
     "web/src/app/focus/BreakReminder.tsx",
@@ -19914,6 +19919,7 @@
   "Template": [
     "web/src/app/notes/NoteEditor.tsx",
     "web/src/app/notes/NoteRow.tsx",
+    "web/src/app/notes/NoteSheet.tsx",
     "web/src/lib/rules/sentence.ts",
     "web/src/lib/settingsCopy.ts"
   ],
@@ -23227,6 +23233,7 @@
   ],
   "Unpin": [
     "web/src/app/notes/NoteBulkActions.tsx",
+    "web/src/app/notes/NoteEditor.tsx",
     "web/src/app/notes/NoteRow.tsx",
     "web/src/app/notes/NotesStream.tsx"
   ],
@@ -23321,6 +23328,7 @@
     "web/src/app/habits/partners/PartnerPage.tsx",
     "web/src/app/habits/partners/PartnerSections.tsx",
     "web/src/app/notes/NoteRow.tsx",
+    "web/src/app/notes/NoteSheet.tsx",
     "web/src/app/notes/NoteTasks.tsx",
     "web/src/app/objectives/ObjectiveCards.tsx",
     "web/src/app/objectives/ReviewObjectives.tsx",
@@ -23396,6 +23404,7 @@
     "web/src/app/notes/NoteEditor.tsx",
     "web/src/app/notes/NoteRow.tsx",
     "web/src/app/notes/NoteSearchField.tsx",
+    "web/src/app/notes/NoteSheet.tsx",
     "web/src/app/notes/NoteTabs.tsx",
     "web/src/app/notes/NotesHome.tsx",
     "web/src/app/notes/NotesSidebar.tsx",
@@ -23763,7 +23772,6 @@
     "web/src/lib/rules/catalogue.ts"
   ],
   "Version history": [
-    "web/src/app/notes/NoteDetails.tsx",
     "web/src/app/task-detail/TaskActionsMenu.tsx",
     "web/src/app/task-detail/TaskTimeline.tsx"
   ],
@@ -27710,7 +27718,6 @@
     "web/src/app/assistant/blocks/StatsBlock.tsx",
     "web/src/app/assistant/blocks/TaskBlock.tsx",
     "web/src/app/calendar/WeekAgenda.tsx",
-    "web/src/app/notes/NotesHome.tsx",
     "web/src/app/surfaces/todayView.ts",
     "web/src/app/task-detail/Subtasks.tsx",
     "web/src/phone/components/TodayHabitsRow.tsx",

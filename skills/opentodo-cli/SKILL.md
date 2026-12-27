@@ -80,7 +80,7 @@ ot time export --from 2026-10-12 --to 2026-10-18 -o week.csv --json
 Notes (standalone notes, and the notes of tasks and projects) are Markdown:
 
 ```bash
-ot notes list --json                 # "pinned": true marks the notes the user pinned; --pinned lists only those
+ot notes list --json
 ot notes search "plumber" --json
 ot notes show 3fa1c2d0 --json
 ot task note 8c2a41f0 --json
