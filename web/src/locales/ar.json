@@ -8535,5 +8535,15 @@
   "Slipped today": "زلة اليوم",
   "e.g. No soda": "مثلاً: بلا مشروبات غازية",
   "slipped": "زلة",
-  "Use an https link with {lat} and {lon}.": "استخدم رابط https يحتوي على {lat} و{lon}."
+  "Use an https link with {lat} and {lon}.": "استخدم رابط https يحتوي على {lat} و{lon}.",
+  "Not in the app": "خارج التطبيق",
+  "Not waiting on anyone": "لا تنتظر أحدًا",
+  "Type a name to wait on someone outside the app.": "اكتب اسمًا لانتظار شخص خارج التطبيق.",
+  "Waiting on": "بانتظار",
+  "Waiting on someone": "انتظار شخص ما",
+  "Waiting on {name}": "بانتظار {name}",
+  "Waiting on {name} since today": "بانتظار {name} منذ اليوم",
+  "Waiting on {name} · {time}": "بانتظار {name} · {time}",
+  "{n, plural, one {Waiting on {name} for # day} other {Waiting on {name} for # days}}": "{n, plural, one {بانتظار {name} منذ يوم واحد} two {بانتظار {name} منذ يومين} few {بانتظار {name} منذ # أيام} other {بانتظار {name} منذ # يومًا}}",
+  "who it waits on": "من تنتظره"
 }

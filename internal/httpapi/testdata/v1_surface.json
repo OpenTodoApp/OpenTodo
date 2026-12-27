@@ -2834,6 +2834,8 @@
         "time_blocks": "time_blocks",
         "tiny": "bool",
         "title": "string",
+        "waiting_on": "string",
+        "waiting_since": "date",
         "workspace_id": "nullable_string"
       },
       "themes": {
@@ -4273,6 +4275,8 @@
       "time_blocks": "time_blocks",
       "tiny": "bool",
       "title": "string",
+      "waiting_on": "string",
+      "waiting_since": "date",
       "workspace_id": "nullable_string"
     },
     "theme": {
@@ -8058,6 +8062,8 @@
         "tasks[].time_blocks": "time_blocks",
         "tasks[].tiny": "bool",
         "tasks[].title": "string",
+        "tasks[].waiting_on": "string",
+        "tasks[].waiting_since": "date",
         "tasks[].workspace_id": "nullable_string"
       }
     },
@@ -8130,6 +8136,8 @@
         "time_blocks": "time_blocks",
         "tiny": "bool",
         "title": "string",
+        "waiting_on": "string",
+        "waiting_since": "date",
         "workspace_id": "nullable_string"
       }
     },
@@ -9538,6 +9546,8 @@
         "time_blocks": "time_blocks?",
         "tiny": "bool?",
         "title": "string?",
+        "waiting_on": "string?",
+        "waiting_since": "date?",
         "workspace_id": "nullable_string?"
       },
       "response": {
@@ -9607,6 +9617,8 @@
         "time_blocks": "time_blocks",
         "tiny": "bool",
         "title": "string",
+        "waiting_on": "string",
+        "waiting_since": "date",
         "workspace_id": "nullable_string"
       }
     },
@@ -13155,6 +13167,8 @@
         "time_blocks": "time_blocks?",
         "tiny": "bool?",
         "title": "string?",
+        "waiting_on": "string?",
+        "waiting_since": "date?",
         "workspace_id": "nullable_string?"
       },
       "response": {
@@ -13224,6 +13238,8 @@
         "time_blocks": "time_blocks",
         "tiny": "bool",
         "title": "string",
+        "waiting_on": "string",
+        "waiting_since": "date",
         "workspace_id": "nullable_string"
       }
     },

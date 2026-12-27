@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import fixture from '../../../../internal/digest/testdata/next_action_fixture.json'
 import type { Label, Membership, Project, Section, Task } from '../types'
 import { MethodRules, contextsOf, nextActions, oldSomeday, waitingTasks, withoutNextAction, type MethodInput } from './rules'
+import { waitingGroups } from './groups'
 
 const DAY = 86_400_000
 
@@ -93,6 +94,18 @@ describe('method-views scenarios', () => {
     expect(new MethodRules(input).nextActionOf('p')).toBeNull()
     expect(waitingTasks(input).map((t) => t.id)).toEqual(['tap'])
     expect(withoutNextAction(input)).toEqual([])
+  })
+
+  it('Waiting on someone outside the app (people-outside-the-app D3): no next action, but waiting, under the name', () => {
+    const input = base([{ id: 'quote', waiting_on: 'Marco', waiting_since: '2026-10-15' }, { id: 'drill', waiting_on: 'marco' }, { id: 'bank', waiting_on: 'Bank' }, { id: 'mine', waiting_on: 'Ana', assignee_id: 'me' }])
+    const rules = new MethodRules(input)
+    expect(rules.nextActionOf('p')?.id).toBe('mine')
+    expect(waitingTasks(input).map((t) => t.id)).toEqual(['quote', 'drill', 'bank'])
+    expect(withoutNextAction(input)).toEqual([])
+    expect(waitingGroups(input).map((g) => [g.key, g.heading, g.tasks.map((t) => t.id)])).toEqual([
+      ['outside:bank', 'Bank', ['bank']],
+      ['outside:marco', 'Marco', ['quote', 'drill']],
+    ])
   })
 
   it('Only Someday tasks and Only a deferred task', () => {

@@ -27,3 +27,41 @@ export function assignedToOthersOnly(task: WithPeople, me: string | null | undef
 
 /** Whether the task is assigned to anyone. */
 export const hasPeople = (task: WithPeople): boolean => taskPeople(task).length > 0
+
+// People outside the app (OpenSpec change people-outside-the-app, design D1): a name
+// typed on the task, never a member, never contacted. It counts as "waiting on
+// someone": Waiting lists it under the name, and it is not a next action.
+
+type WithWaiting = { waiting_on?: string | null; waiting_since?: string | null; _e2ee?: { raw?: Record<string, unknown> } }
+
+/** The name of the person outside the app the task waits on, trimmed; null for none or an unreadable encrypted name. */
+export function waitingOn(task: WithWaiting): string | null {
+  if (task._e2ee?.raw?.waiting_on) return null
+  const name = (task.waiting_on ?? '').trim()
+  return name || null
+}
+
+/** Whole days since the task started waiting, 0 on the day (and for a date in the future or none). */
+export function waitingDays(task: WithWaiting, today: string): number {
+  const since = task.waiting_since
+  if (!since || !/^\d{4}-\d{2}-\d{2}$/.test(since) || since >= today) return 0
+  return Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${since}T00:00:00Z`)) / 86_400_000)
+}
+
+/** The names already used on tasks, most used first, each once whatever its case: what the picker suggests. */
+export function outsideNames(tasks: Iterable<WithWaiting & { deleted_at?: number | null }>): string[] {
+  const seen = new Map<string, { name: string; n: number }>()
+  for (const task of tasks) {
+    if (task.deleted_at) continue
+    const name = waitingOn(task)
+    if (!name) continue
+    const key = name.toLocaleLowerCase()
+    const hit = seen.get(key)
+    if (hit) hit.n++
+    else seen.set(key, { name, n: 1 })
+  }
+  return [...seen.values()].sort((a, b) => b.n - a.n || a.name.localeCompare(b.name)).map((x) => x.name)
+}
+
+/** The longest name kept, in characters: a name, not a note. */
+export const WAITING_NAME_MAX = 80

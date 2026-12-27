@@ -8535,5 +8535,15 @@
   "Slipped today": "Vandaag uitgegleden",
   "e.g. No soda": "bijv. Geen frisdrank",
   "slipped": "uitgegleden",
-  "Use an https link with {lat} and {lon}.": "Gebruik een https-link met {lat} en {lon}."
+  "Use an https link with {lat} and {lon}.": "Gebruik een https-link met {lat} en {lon}.",
+  "Not in the app": "Niet in de app",
+  "Not waiting on anyone": "Wacht op niemand",
+  "Type a name to wait on someone outside the app.": "Typ een naam om te wachten op iemand buiten de app.",
+  "Waiting on": "Wacht op",
+  "Waiting on someone": "Wachten op iemand",
+  "Waiting on {name}": "Wacht op {name}",
+  "Waiting on {name} since today": "Wacht sinds vandaag op {name}",
+  "Waiting on {name} · {time}": "Wacht op {name} · {time}",
+  "{n, plural, one {Waiting on {name} for # day} other {Waiting on {name} for # days}}": "{n, plural, one {Wacht al # dag op {name}} other {Wacht al # dagen op {name}}}",
+  "who it waits on": "op wie ze wacht"
 }

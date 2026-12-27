@@ -8535,5 +8535,15 @@
   "Slipped today": "Bugün ihlal edildi",
   "e.g. No soda": "örn. Gazlı içecek yok",
   "slipped": "ihlal edildi",
-  "Use an https link with {lat} and {lon}.": "{lat} ve {lon} içeren bir https bağlantısı kullanın."
+  "Use an https link with {lat} and {lon}.": "{lat} ve {lon} içeren bir https bağlantısı kullanın.",
+  "Not in the app": "Uygulamada değil",
+  "Not waiting on anyone": "Kimseyi beklemiyor",
+  "Type a name to wait on someone outside the app.": "Uygulama dışındaki birini beklemek için bir ad yazın.",
+  "Waiting on": "Beklenen kişi",
+  "Waiting on someone": "Birini bekle",
+  "Waiting on {name}": "{name} bekleniyor",
+  "Waiting on {name} since today": "{name} bugünden beri bekleniyor",
+  "Waiting on {name} · {time}": "{name} bekleniyor · {time}",
+  "{n, plural, one {Waiting on {name} for # day} other {Waiting on {name} for # days}}": "{n, plural, one {{name} # gündür bekleniyor} other {{name} # gündür bekleniyor}}",
+  "who it waits on": "beklenen kişiyi"
 }

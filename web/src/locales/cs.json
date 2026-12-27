@@ -8535,5 +8535,15 @@
   "Slipped today": "Dnes přešlap",
   "e.g. No soda": "např. Žádná limonáda",
   "slipped": "přešlap",
-  "Use an https link with {lat} and {lon}.": "Použijte odkaz https s {lat} a {lon}."
+  "Use an https link with {lat} and {lon}.": "Použijte odkaz https s {lat} a {lon}.",
+  "Not in the app": "Mimo aplikaci",
+  "Not waiting on anyone": "Nečeká na nikoho",
+  "Type a name to wait on someone outside the app.": "Napište jméno a čekejte na někoho mimo aplikaci.",
+  "Waiting on": "Čeká na",
+  "Waiting on someone": "Čekat na někoho",
+  "Waiting on {name}": "Čeká na {name}",
+  "Waiting on {name} since today": "Čeká na {name} od dneška",
+  "Waiting on {name} · {time}": "Čeká na {name} · {time}",
+  "{n, plural, one {Waiting on {name} for # day} other {Waiting on {name} for # days}}": "{n, plural, one {Čeká na {name} # den} few {Čeká na {name} # dny} many {Čeká na {name} # dne} other {Čeká na {name} # dní}}",
+  "who it waits on": "na koho čeká"
 }

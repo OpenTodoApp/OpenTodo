@@ -228,6 +228,15 @@ export interface TaskFields {
    */
   co_assignees?: string[]
   /**
+   * Someone outside the app the task waits on (OpenSpec change
+   * people-outside-the-app, design D1): a name the user typed, "" for none.
+   * User-written text, so content (encrypted with the title); never a member,
+   * never contacted. waiting_since is the day it was set, for "waiting 3d";
+   * a date, not content. Both additive.
+   */
+  waiting_on?: string
+  waiting_since?: string | null
+  /**
    * Section of the task's project or null (OpenSpec change board-view);
    * additive. A reference to a deleted, foreign or unknown section is a
    * display rule on clients ("No section"), never rejected on the sync path.
@@ -1816,7 +1825,7 @@ export const OP_DEFAULTS = {
     name: '', color: '#64748b', position: 0, archived: false, parent_id: null, created_at: 0, deleted_at: null, icon: null, description: '', notes_doc: '', workspace_id: null, flow_mode: '', status: '', reusable: false, aisles: false, no_next_action: false, billable: false, desk: false,
   } satisfies Omit<Project, 'id' | '_clock'>,
   task: {
-    title: '', description: '', project_id: null, parent_id: null, priority: 4, due: null, labels: [], position: 0, created_at: 0, completed_at: null, deleted_at: null, estimate_minutes: null, time_blocks: [], deadline: null, start: null, evening: false, start_time: null, span: false, day_part: null, energy: '', sector: '', flow_mode: '', blocked_by: [], event_link: null, event_at: null, note_mentions: [], rotation: [], recurrence: null, series_id: null, occurrence_date: null, split_from: null, assignee_id: null, co_assignees: [], section_id: null, ical_extra: null, notes_doc: '', habit: false, skipped: false, habit_mode: '', slipped: false, habit_tiny: '', habit_anchor: '', habit_graduated_at: null, habit_color: '', cover: '', habit_target: 0, habit_period: '', habit_amount: 0, habit_step: 1, habit_unit: '', habit_ask: false, tiny: false, reopen_subtasks: false, completed_by: null, created_by: null, origin: null, location: null, sample: false, workspace_id: null, billable: false, billing_text: '', request_status: '', requester: null, fields: {}, appends: {},
+    title: '', description: '', project_id: null, parent_id: null, priority: 4, due: null, labels: [], position: 0, created_at: 0, completed_at: null, deleted_at: null, estimate_minutes: null, time_blocks: [], deadline: null, start: null, evening: false, start_time: null, span: false, day_part: null, energy: '', sector: '', flow_mode: '', blocked_by: [], event_link: null, event_at: null, note_mentions: [], rotation: [], recurrence: null, series_id: null, occurrence_date: null, split_from: null, assignee_id: null, co_assignees: [], waiting_on: '', waiting_since: null, section_id: null, ical_extra: null, notes_doc: '', habit: false, skipped: false, habit_mode: '', slipped: false, habit_tiny: '', habit_anchor: '', habit_graduated_at: null, habit_color: '', cover: '', habit_target: 0, habit_period: '', habit_amount: 0, habit_step: 1, habit_unit: '', habit_ask: false, tiny: false, reopen_subtasks: false, completed_by: null, created_by: null, origin: null, location: null, sample: false, workspace_id: null, billable: false, billing_text: '', request_status: '', requester: null, fields: {}, appends: {},
   } satisfies Omit<Task, 'id' | '_clock'>,
   section: {
     name: '', project_id: '', position: 0, created_at: 0, deleted_at: null, color: null, icon: null, flow_mode: '', aisle: null, archived_at: null,
@@ -1898,7 +1907,7 @@ export const OP_DEFAULTS = {
 /** User-written fields a device encrypts for an account with end-to-end encryption (e2ee D2). */
 export const OP_CONTENT_FIELDS: Partial<Record<Entity, readonly string[]>> = {
   project: ['name', 'description', 'notes_doc'],
-  task: ['title', 'description', 'ical_extra', 'notes_doc', 'habit_tiny', 'habit_anchor', 'habit_unit', 'origin', 'location', 'billing_text', 'requester'],
+  task: ['title', 'description', 'waiting_on', 'ical_extra', 'notes_doc', 'habit_tiny', 'habit_anchor', 'habit_unit', 'origin', 'location', 'billing_text', 'requester'],
   section: ['name'],
   field: ['name', 'options', 'default_value'],
   form: ['name', 'fields', 'confirmation', 'brand', 'intro'],

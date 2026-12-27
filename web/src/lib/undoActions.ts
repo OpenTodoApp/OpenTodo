@@ -38,7 +38,7 @@ import { keepWorkspaceFor, Partition, readWorkspaceState, workspaceIdFor } from 
 import { resettable } from './moduleState'
 import type { NextChoice } from './method/rules'
 import { shortAddresses } from './shortAddress'
-import { taskPeople } from './people'
+import { taskPeople, waitingOn, WAITING_NAME_MAX } from './people'
 
 export interface UndoableResult {
   /** The undo entry (null when nothing changed). */
@@ -365,7 +365,23 @@ export function deadlineUndoable(id: string, deadline: string | null): Promise<U
  * change undo-assignee). The step is named with the member's name, or "you" for the person.
  */
 export async function assigneeUndoable(id: string, assignee: string | null): Promise<UndoableResult> {
-  return plainEditUndoable(id, { assignee_id: assignee }, await assigneeLabel(assignee, await membershipMap()))
+  return plainEditUndoable(id, { assignee_id: assignee, ...NOT_WAITING }, await assigneeLabel(assignee, await membershipMap()))
+}
+
+/** Writing a task's people ends waiting on someone outside the app (people-outside-the-app D2); unchanged fields are dropped. */
+const NOT_WAITING = { waiting_on: '', waiting_since: null } as const
+
+/**
+ * Wait on someone outside the app (OpenSpec change people-outside-the-app, design D2):
+ * the name, today as the day it started, and no members, in one step of undo history;
+ * null stops waiting. The name is trimmed and cut to WAITING_NAME_MAX characters.
+ */
+export async function waitingOnUndoable(id: string, name: string | null, today = logicalToday()): Promise<UndoableResult> {
+  const shown = (name ?? '').trim().slice(0, WAITING_NAME_MAX)
+  if (!shown) return plainEditUndoable(id, NOT_WAITING, t('Not waiting on anyone'))
+  const task = await db.tasks.get(id)
+  const same = task && waitingOn(task)?.toLocaleLowerCase() === shown.toLocaleLowerCase()
+  return plainEditUndoable(id, { assignee_id: null, co_assignees: [], waiting_on: shown, waiting_since: same ? task.waiting_since ?? today : today }, t('Waiting on {name}', { name: shown }))
 }
 
 /**
@@ -378,7 +394,7 @@ export async function peopleUndoable(id: string, people: readonly string[]): Pro
   const me = await currentUserId()
   const label = people.length < 2 ? await assigneeLabel(people[0] ?? null, memberships)
     : t('Assigned to {name}', { name: people.map((p) => (p === me ? t('You') : memberName(p, memberships) ?? t('Former member'))).join(', ') })
-  return plainEditUndoable(id, { assignee_id: people[0] ?? null, co_assignees: people.slice(1) }, label)
+  return plainEditUndoable(id, { assignee_id: people[0] ?? null, co_assignees: people.slice(1), ...NOT_WAITING }, label)
 }
 
 /**

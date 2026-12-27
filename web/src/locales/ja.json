@@ -8535,5 +8535,15 @@
   "Slipped today": "今日うっかり",
   "e.g. No soda": "例：炭酸飲料を飲まない",
   "slipped": "うっかり",
-  "Use an https link with {lat} and {lon}.": "{lat} と {lon} を含む https リンクを使ってください。"
+  "Use an https link with {lat} and {lon}.": "{lat} と {lon} を含む https リンクを使ってください。",
+  "Not in the app": "アプリ外の人",
+  "Not waiting on anyone": "誰も待っていません",
+  "Type a name to wait on someone outside the app.": "アプリを使っていない人を待つには名前を入力してください。",
+  "Waiting on": "待っている相手",
+  "Waiting on someone": "誰かを待つ",
+  "Waiting on {name}": "{name} を待っています",
+  "Waiting on {name} since today": "今日から {name} を待っています",
+  "Waiting on {name} · {time}": "{name} を待っています · {time}",
+  "{n, plural, one {Waiting on {name} for # day} other {Waiting on {name} for # days}}": "{n, plural, other {#日前から {name} を待っています}}",
+  "who it waits on": "待っている相手"
 }

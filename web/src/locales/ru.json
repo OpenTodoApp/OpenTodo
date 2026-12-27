@@ -8535,5 +8535,15 @@
   "Slipped today": "Сегодня срыв",
   "e.g. No soda": "напр. Без газировки",
   "slipped": "срыв",
-  "Use an https link with {lat} and {lon}.": "Используйте ссылку https с {lat} и {lon}."
+  "Use an https link with {lat} and {lon}.": "Используйте ссылку https с {lat} и {lon}.",
+  "Not in the app": "Не в приложении",
+  "Not waiting on anyone": "Никого не ждёт",
+  "Type a name to wait on someone outside the app.": "Введите имя, чтобы ждать человека вне приложения.",
+  "Waiting on": "Ждёт",
+  "Waiting on someone": "Ждать кого-то",
+  "Waiting on {name}": "Ждёт: {name}",
+  "Waiting on {name} since today": "Ждёт: {name} с сегодняшнего дня",
+  "Waiting on {name} · {time}": "Ждёт: {name} · {time}",
+  "{n, plural, one {Waiting on {name} for # day} other {Waiting on {name} for # days}}": "{n, plural, one {Ждёт: {name} # день} few {Ждёт: {name} # дня} many {Ждёт: {name} # дней} other {Ждёт: {name} # дня}}",
+  "who it waits on": "кого ждёт"
 }

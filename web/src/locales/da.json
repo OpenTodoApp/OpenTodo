@@ -8535,5 +8535,15 @@
   "Slipped today": "Tilbagefald i dag",
   "e.g. No soda": "f.eks. Ingen sodavand",
   "slipped": "tilbagefald",
-  "Use an https link with {lat} and {lon}.": "Brug et https-link med {lat} og {lon}."
+  "Use an https link with {lat} and {lon}.": "Brug et https-link med {lat} og {lon}.",
+  "Not in the app": "Ikke i appen",
+  "Not waiting on anyone": "Venter ikke på nogen",
+  "Type a name to wait on someone outside the app.": "Skriv et navn for at vente på en uden for appen.",
+  "Waiting on": "Venter på",
+  "Waiting on someone": "Vent på nogen",
+  "Waiting on {name}": "Venter på {name}",
+  "Waiting on {name} since today": "Venter på {name} siden i dag",
+  "Waiting on {name} · {time}": "Venter på {name} · {time}",
+  "{n, plural, one {Waiting on {name} for # day} other {Waiting on {name} for # days}}": "{n, plural, one {Venter på {name} i # dag} other {Venter på {name} i # dage}}",
+  "who it waits on": "hvem den venter på"
 }

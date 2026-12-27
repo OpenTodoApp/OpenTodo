@@ -8535,5 +8535,15 @@
   "Slipped today": "Écart aujourd’hui",
   "e.g. No soda": "p. ex. Pas de soda",
   "slipped": "écart",
-  "Use an https link with {lat} and {lon}.": "Utilise un lien https avec {lat} et {lon}."
+  "Use an https link with {lat} and {lon}.": "Utilise un lien https avec {lat} et {lon}.",
+  "Not in the app": "Hors de l'app",
+  "Not waiting on anyone": "N'attend personne",
+  "Type a name to wait on someone outside the app.": "Saisissez un nom pour attendre quelqu'un hors de l'app.",
+  "Waiting on": "En attente de",
+  "Waiting on someone": "Attendre quelqu'un",
+  "Waiting on {name}": "En attente de {name}",
+  "Waiting on {name} since today": "En attente de {name} depuis aujourd'hui",
+  "Waiting on {name} · {time}": "Attend {name} · {time}",
+  "{n, plural, one {Waiting on {name} for # day} other {Waiting on {name} for # days}}": "{n, plural, one {En attente de {name} depuis # jour} other {En attente de {name} depuis # jours}}",
+  "who it waits on": "la personne attendue"
 }

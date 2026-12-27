@@ -39,8 +39,8 @@ import { formatMinutes } from '../lib/duration'
 import type { Progress } from '../lib/subtasks'
 import { streakLabel, type HabitStats } from '../lib/habits'
 import type { Label, Project, RowProperty, Task, Workspace } from '../lib/types'
-import { AssigneeChip } from './AssigneePicker'
-import { taskPeople } from '../lib/people'
+import { AssigneeChip, WaitingChip } from './AssigneePicker'
+import { taskPeople, waitingOn } from '../lib/people'
 import { rowTakesTurns } from '../lib/rotation'
 import { useAttachmentCount, useCommentCount, useRowLink, useSharedProject } from './useCommentCounts'
 import { notYetEncrypted, useEncryption } from '../lib/e2ee'
@@ -809,6 +809,12 @@ function rowDeadline(task: Task, off: boolean, asDate: boolean, resolved: Resolv
   return { deadline: asDate ? { ...countdown, label: formatDate(task.deadline!, 'compact', resolved) } : countdown, deadlineLabel }
 }
 
+/** The row's person: the assignee chip, or the person outside the app it waits on (people-outside-the-app D3). */
+function rowPerson(task: Task, assignee: string | null | undefined, me: boolean | undefined, others: readonly string[] | undefined) {
+  if (assignee && taskPeople(task).length) return <AssigneeChip id={taskPeople(task)[0]} name={assignee} me={me} turns={rowTakesTurns(task)} others={others} />
+  return waitingOn(task) ? <WaitingChip task={task} /> : null
+}
+
 function FullRow({ task, contextual = false, project, labels = [], assignee, assigneeOthers, assignedToMe = false, selected, showProject, depth = 0, groupSeparator, progress, blockedBy = 0, held = false, waitsFor = null, habit = null, breadcrumb, hasChildren = false, collapsed = false, readOnly = false, onToggle, onOpen, selectOnClick, onOpenPage, onEditTitle, onEdit, onToggleCollapse, shape = 'row', timeColumn = false, slotsOff, actions = true, onMore, forceActions = false, onPointerDown, onContextMenu, onRowMenu, onGripDown, onGripClick, dropKey, dropIndicator = null, dropDepth, dropNote, dragging = false, ticked = false, showCheckbox = false, selectMode = false, onTick, hideFieldBadges = false, treeItem = false, implied, omitLabel, tracked: trackedProp, inline, motion, swipe = false, forceSwipe, hidden = NO_HIDDEN, workspace: space, logbook = false, expanded = false, onExpand, layout, edge, notes = false, cover = false, score }: TaskRowProps) {
   const card = shape === 'card'
   // The row's layout (row-layouts D1): the list's own choice, else the account's; a card keeps its shape.
@@ -883,7 +889,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
     startText, someday: start === 'someday',
     estimate, energy: hides('energy') ? null : energyOf(task), request: project?.desk ? requestStatusOf(task) : null, blockedBy: done ? 0 : blockedBy, waitsFor: done ? null : waitsFor, streak: habit && !done ? habit : null,
     badges: hideFieldBadges ? [] : fieldBadges(task, fieldDefs, dt.resolved, fieldsOf),
-    assignee: assignee && taskPeople(task).length && !hides('assignee') ? <AssigneeChip id={taskPeople(task)[0]} name={assignee} me={assignedToMe} turns={rowTakesTurns(task)} others={assigneeOthers} /> : null,
+    assignee: hides('assignee') ? null : rowPerson(task, assignee, assignedToMe, assigneeOthers),
     origin: null, space,
     labels: card ? <LabelChips labels={labels} omit={omitLabel} /> : <RowLineLabels labels={labels} omit={omitLabel} projectColumn={showProject && !hides('project')} />,
     counts: null,

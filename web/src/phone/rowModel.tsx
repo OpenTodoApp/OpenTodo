@@ -1,7 +1,7 @@
 // A task as a phone row (OpenSpec change phone-ui-trial, "Phone task rows"): the
 // words of its one line of facts, from the functions the desktop row and the task
 // page read (`describeDue`, the subtask progress, the project), in a fixed order:
-// when, deadline, subtasks, repeat, project, workspace (a view's opt-in), labels. At most four. The list's Show on rows can
+// when, deadline, waiting on, subtasks, repeat, project, workspace (a view's opt-in), labels. At most four. The list's Show on rows can
 // leave out the date, the project and the labels (OpenSpec change phone-row-labels).
 import { addDaysISO, describeDeadline, describeDue, formatDate, localDueOf } from '../lib/dates'
 import type { ResolvedDateTime } from '../lib/dates'
@@ -14,6 +14,7 @@ import { ruleWords } from '../lib/recurrenceWords'
 import { ProjectMark } from '../app/ProjectMark'
 import { WorkspaceMark } from '../app/WorkspaceMark'
 import { shortAddresses } from '../lib/shortAddress'
+import { waitingLabel, waitingWords } from '../lib/waiting'
 import { MAX_ROW_FACTS, type PhoneRowFact, type PhoneRowModel } from './components/PhoneRow'
 
 /** The title as shown: an encrypted title that cannot be read, or none, reads Untitled. */
@@ -61,6 +62,9 @@ export function factsOf(task: Task, implied: ListRow['implied'], of: FactsOf): P
     const text = of.deadlineDates ? formatDate(task.deadline!, 'compact', of.dateTime, of.today) : deadline.label
     facts.push({ id: 'deadline', text, icon: 'hourglass', label: t('Deadline {date}, {label}', { date: formatDate(task.deadline!, 'long', of.dateTime, of.today), label: deadline.label }), tone: deadline.tone === 'overdue' ? 'danger' : undefined })
   }
+  // Someone outside the app it waits on, and how long (people-outside-the-app D3); native rows read the same fact.
+  const waiting = task.completed_at || hides('assignee') ? null : waitingWords(task, of.today)
+  if (waiting) facts.push({ id: 'waiting', text: waiting, icon: 'user-round', label: waitingLabel(task, of.today) ?? waiting })
   const sub = of.progress
   if (sub && sub.total > 0) facts.push({ id: 'subtasks', text: `${sub.done}/${sub.total}`, icon: 'list-checks' })
   // The rule in the interface language, as the task's details write it (#1541); the stored rule stays English.

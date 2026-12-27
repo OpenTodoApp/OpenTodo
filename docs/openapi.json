@@ -1370,6 +1370,18 @@
           "title": {
             "type": "string"
           },
+          "waiting_on": {
+            "description": "Someone outside the app the task waits on (OpenSpec change people-outside-the-app, design D1): a name the user typed, \"\" for none. User-written text, so content (encrypted with the title); never a member, never contacted. waiting_since is the day it was set, for \"waiting 3d\"; a date, not content. Both additive.",
+            "type": "string"
+          },
+          "waiting_since": {
+            "description": "A calendar date, YYYY-MM-DD.",
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "workspace_id": {
             "description": "The workspace of a task without a project, or null for the default (OpenSpec change workspaces, design D2); a task with a project follows its project and this value is ignored there.",
             "type": [
@@ -49886,6 +49898,17 @@
                   "title": {
                     "type": "string"
                   },
+                  "waiting_on": {
+                    "type": "string"
+                  },
+                  "waiting_since": {
+                    "description": "A calendar date, YYYY-MM-DD.",
+                    "format": "date",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
                   "workspace_id": {
                     "type": [
                       "string",
@@ -50575,6 +50598,17 @@
                   },
                   "title": {
                     "type": "string"
+                  },
+                  "waiting_on": {
+                    "type": "string"
+                  },
+                  "waiting_since": {
+                    "description": "A calendar date, YYYY-MM-DD.",
+                    "format": "date",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   },
                   "workspace_id": {
                     "type": [

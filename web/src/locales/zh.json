@@ -8535,5 +8535,15 @@
   "Slipped today": "今日已破戒",
   "e.g. No soda": "例如：不喝汽水",
   "slipped": "破戒",
-  "Use an https link with {lat} and {lon}.": "请使用包含 {lat} 和 {lon} 的 https 链接。"
+  "Use an https link with {lat} and {lon}.": "请使用包含 {lat} 和 {lon} 的 https 链接。",
+  "Not in the app": "不在应用中",
+  "Not waiting on anyone": "没有在等谁",
+  "Type a name to wait on someone outside the app.": "输入一个名字，等待不使用本应用的人。",
+  "Waiting on": "等待",
+  "Waiting on someone": "等待某人",
+  "Waiting on {name}": "等待 {name}",
+  "Waiting on {name} since today": "从今天起等待 {name}",
+  "Waiting on {name} · {time}": "等待 {name} · {time}",
+  "{n, plural, one {Waiting on {name} for # day} other {Waiting on {name} for # days}}": "{n, plural, other {已等待 {name} # 天}}",
+  "who it waits on": "等待的人"
 }

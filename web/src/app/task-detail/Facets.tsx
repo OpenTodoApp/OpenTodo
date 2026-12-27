@@ -50,7 +50,7 @@ import { requesterOf, requestStatusName, requestStatusOf } from '../../lib/reque
 import { useTaskTracked } from '../../lib/timeEntries'
 import { trackedOver, trackedText } from '../../lib/time'
 import { showTaskDialog } from './taskDialogs'
-import { taskPeople } from '../../lib/people'
+import { taskPeople, waitingOn } from '../../lib/people'
 
 export const PRIORITIES: { p: Priority; cls: string }[] = [
   // Priority colours come from the p1–p4 tokens (borders, 3:1); the labels use the
@@ -119,7 +119,7 @@ export function useFacetParts(props: PropertiesProps, m: PropertiesModel, reveal
     reminders: m.reminders,
     blockerTitles: m.blockers.map((b) => b.title),
     blocks: m.blocks.length,
-    assigneeName: taskPeople(task).length ? m.assigneeName : null,
+    assigneeName: taskPeople(task).length || waitingOn(task) ? m.assigneeName : null,
     trackedText: tracking && tracked !== undefined ? trackedText(tracked, null) : null,
     trackedOver: tracking && trackedOver(tracked, task.estimate_minutes),
     requestStatus: request ? requestStatusName(request) : null,
@@ -342,6 +342,8 @@ function AddMenu({ task, userId, m }: { task: Task; userId?: string; m: Properti
     ] },
     { title: t('Who'), offers: [
       { id: 'assignee', label: solo ? t('Show in Assigned to me') : t('Assignee'), icon: 'user-check', shortcut: solo ? undefined : keysOf('list.assign'), when: !!userId, run: solo && userId ? () => act(assigneeWithUndo(task.id, userId)) : undefined },
+      // A personal task's other person: someone outside the app it waits on (people-outside-the-app D2).
+      { id: 'assignee', label: t('Waiting on someone'), icon: 'user-round', when: !!userId && solo },
       { id: 'blocked-by', label: t('Blocked by'), icon: 'lock', shortcut: keysOf('list.blocked-by') },
     ] },
   ]
@@ -353,7 +355,7 @@ function AddMenu({ task, userId, m }: { task: Task; userId?: string; m: Properti
         triggerClassName="inline-flex min-h-8 items-center rounded-control px-1 text-muted pointer-coarse:min-h-11 hover:bg-sunken hover:text-default dark:hover:bg-raised">
         {shown.map((g) => (
           <MenuGroup key={g.title} label={g.title}>
-            {g.offers.map((o) => <MenuItem key={o.id} label={o.label} icon={o.icon} shortcut={o.shortcut} onSelect={() => (o.run ? o.run() : ed.reveal(o.id as Optional))} />)}
+            {g.offers.map((o) => <MenuItem key={`${o.id}:${o.label}`} label={o.label} icon={o.icon} shortcut={o.shortcut} onSelect={() => (o.run ? o.run() : ed.reveal(o.id as Optional))} />)}
           </MenuGroup>
         ))}
         {shown.length > 0 && <MenuSeparator />}
