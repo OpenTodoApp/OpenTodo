@@ -1,0 +1,1 @@
+- **What the subtasks are estimated at.** A task's **Subtasks** heading adds up the estimates of its subtasks at every depth and says what is left, like `3h left of 3h 45m`. The task's own estimate stays as you set it ([#3787](https://github.com/OpenTodoApp/OpenTodo/issues/3787)).

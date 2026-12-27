@@ -8563,5 +8563,7 @@
   "Your apps": "Uygulamalarınız",
   "Apps you connect to OpenTodo add themselves here.": "OpenTodo’ya bağladığınız uygulamalar buraya kendiliğinden eklenir.",
   "Use a web address, like https://read.example.com": "Bir web adresi kullanın, örneğin https://read.example.com",
-  "Only an app with its own API token can do this.": "Bunu yalnızca kendi API belirteci olan bir uygulama yapabilir."
+  "Only an app with its own API token can do this.": "Bunu yalnızca kendi API belirteci olan bir uygulama yapabilir.",
+  "{left} left of {total}": "{total} içinde {left} kaldı",
+  "{total} estimated": "Tahmini {total}"
 }

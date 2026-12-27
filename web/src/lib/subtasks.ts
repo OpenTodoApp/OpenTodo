@@ -25,6 +25,43 @@ export function progressOf(task: Pick<Task, 'id'>, tasks: Iterable<Task>): Progr
   return { done, total }
 }
 
+export interface SubtaskEstimate {
+  /** The estimates of every live subtask at any depth, completed ones included. */
+  total: number
+  /** The estimates of those still open. */
+  left: number
+}
+
+/**
+ * What a task's subtasks are estimated at, at every depth (GitHub issue 3787):
+ * null when none of them has an estimate. The task's own estimate is not in it,
+ * and nothing is stored, so it is right offline and converges with the subtasks.
+ */
+export function subtaskEstimate(taskId: string, tasks: Iterable<Task>): SubtaskEstimate | null {
+  const children = new Map<string, Task[]>()
+  for (const tk of tasks) {
+    if (!tk.parent_id || tk.deleted_at) continue
+    const list = children.get(tk.parent_id)
+    if (list) list.push(tk)
+    else children.set(tk.parent_id, [tk])
+  }
+  let total = 0, left = 0, any = false
+  const seen = new Set<string>([taskId])
+  const stack = [...(children.get(taskId) ?? [])]
+  while (stack.length) {
+    const tk = stack.pop() as Task
+    if (seen.has(tk.id)) continue
+    seen.add(tk.id)
+    if (tk.estimate_minutes != null) {
+      any = true
+      total += tk.estimate_minutes
+      if (!tk.completed_at) left += tk.estimate_minutes
+    }
+    stack.push(...(children.get(tk.id) ?? []))
+  }
+  return any ? { total, left } : null
+}
+
 /** Progress of every parent in one pass; parents without children are absent. */
 export function progressMap(tasks: Iterable<Task>): Map<string, Progress> {
   const out = new Map<string, Progress>()
