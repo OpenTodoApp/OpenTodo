@@ -47,7 +47,7 @@ func Load(ctx context.Context, sync *opsync.Service, digests *digest.Store, uid,
 	a.Lang = a.Ctx.Languages[0]
 	a.TimeFormat = idOf(prefs["time_format"])
 	switch idOf(prefs["date_format"]) {
-	case "day-month":
+	case "day-month", "day-month-dots":
 		a.Ctx.DayMonthOrder = "DM"
 	case "month-day":
 		a.Ctx.DayMonthOrder = "MD"

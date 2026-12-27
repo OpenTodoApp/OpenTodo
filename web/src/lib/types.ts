@@ -1159,7 +1159,7 @@ export interface ProjectPrefs extends ProjectPrefsFields {
 }
 
 /** Date and time preference values (OpenSpec `date-time-preferences`); unknown values read as 'system'. */
-export type DateFormatPref = 'system' | 'day-month' | 'month-day' | 'iso'
+export type DateFormatPref = 'system' | 'day-month' | 'day-month-dots' | 'month-day' | 'iso'
 /** Interface language preference (app-localization D1): 'system' or a shipped language code. */
 export type LanguagePref = 'system' | LanguageCode
 export type TimeFormatPref = 'system' | '12h' | '24h'
