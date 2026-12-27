@@ -8551,5 +8551,10 @@
   "{n, plural, one {Waiting on {name} for # day} other {Waiting on {name} for # days}}": "{n, plural, one {Esperant {name} des de fa # dia} other {Esperant {name} des de fa # dies}}",
   "who it waits on": "qui espera",
   "Complete parent after subtasks": "Completa la tasca principal amb l'última subtasca",
-  "In an area": "En una àrea"
+  "In an area": "En una àrea",
+  "Always": "Sempre",
+  "If set": "Si té valor",
+  "Hidden": "Amagat",
+  "Customise fields…": "Personalitza els camps…",
+  "Always shows a field on every task; Hidden keeps it out of Add. Same on all your devices.": "Sempre mostra un camp a cada tasca; Amagat el treu d’Afegeix. Igual a tots els teus dispositius."
 }

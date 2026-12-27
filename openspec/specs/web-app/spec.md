@@ -670,7 +670,7 @@ After sign-in the client SHALL ask the browser to keep its storage persistent, s
 - **THEN** the app requests it once, and works the same whatever the answer
 
 ### Requirement: Task panel facets
-The panel SHALL group the task's properties into four facet lines, each with a leading icon and parts separated by a middle dot: Where (project › section, the parent task, the origin, except an import's origin without a link), When (do on, repeat, deadline, start, evening, reminders, zone), How (priority, estimate, labels) and Who (assignee, blocked by, blocks). Where, When and How SHALL always be shown; Who SHALL be shown when any of its parts has a value. A part SHALL read with the words the list row uses for the same fact. An import's origin without a link ("Imported from Todoist") SHALL NOT be a part of the Where line: it SHALL be shown as one quiet line at the foot of the panel's properties, after the notes, while an origin with a link keeps its part in Where.
+The panel SHALL group the task's properties into four facet lines, each with a leading icon and parts separated by a middle dot: Where (project › section, the parent task, the origin, except an import's origin without a link), When (do on, repeat, deadline, start, evening, reminders, zone), How (priority, estimate, labels) and Who (assignee, blocked by, blocks). Where, When and How SHALL always be shown; Who SHALL be shown when any of its parts has a value. A part SHALL read with the words the list row uses for the same fact. With a stored task fields layout (see `appearance-preferences` "Task fields preference"), every Always field that applies SHALL be a part while the person may change the task, the faint placeholder of an unset part where it has no value, the parts of each line SHALL follow the person's order, and the lines SHALL follow the order of their first field. An import's origin without a link ("Imported from Todoist") SHALL NOT be a part of the Where line: it SHALL be shown as one quiet line at the foot of the panel's properties, after the notes, while an origin with a link keeps its part in Where.
 
 #### Scenario: Full task reads as four lines
 - **WHEN** the user opens a task due tomorrow at 09:00 that repeats every 3 months, has a deadline in 9 days, a start two days ago, two reminders, priority 2, a 2 h estimate, three labels, is assigned to the user and waits for "Collect the numbers", in "Website launch › Doing"
@@ -700,6 +700,10 @@ The panel SHALL group the task's properties into four facet lines, each with a l
 - **WHEN** the user opens a task imported from Trello, whose origin links to the card
 - **THEN** "Imported from Trello" is a part of the Where line that opens the card
 
+#### Scenario: Layout in the panel
+- **WHEN** the person's layout has Start, Do, Deadline and Labels Always, in that order, every other field If set, and they open a task due today in "Casa › Documenti" with priority 2
+- **THEN** the lines read, in order, When "Start · Today · Deadline" with Start and Deadline faint, Labels with its faint placeholder, How "P2", Where "Casa › Documenti" (the other fields keep the default order, Priority before Project)
+
 ### Requirement: Facet editors are popovers
 Activating a part SHALL open its editor as a popover anchored to the part from 640 px and as a bottom sheet below, with the facet's name and icon as its title and a footer offering Clear (when the part has a value) and Close. The panel's content SHALL not move while a popover is open. Close, Escape or a committed single-value edit SHALL close the popover and return focus to the part; Clear SHALL remove the value and close it.
 
@@ -727,7 +731,7 @@ The When popover SHALL offer the segments Do on, Start, Deadline, Repeat and Rem
 - **THEN** the panel opens with the When popover on its Deadline segment and the date field focused
 
 ### Requirement: Add menu grouped by facet
-The Add control SHALL list the properties that have no value under the headings Where, When, How and Who, each with its shortcut, omitting a heading with nothing under it. Picking an entry SHALL add the part to its facet line with its editor open and focused; closing the editor without a value SHALL remove the part again and focus the Add control.
+The Add control SHALL list the properties that have no value under the headings Where, When, How and Who, each with its shortcut, omitting a heading with nothing under it and leaving out a field the person's layout hides, and SHALL end with **Customise fields…**, which opens Settings → Appearance → Layout at Fields. Picking an entry SHALL add the part to its facet line with its editor open and focused; closing the editor without a value SHALL remove the part again and focus the Add control.
 
 #### Scenario: Add an estimate
 - **WHEN** the user opens Add, picks Estimate under How, types `1h30` and presses Enter
@@ -736,6 +740,10 @@ The Add control SHALL list the properties that have no value under the headings 
 #### Scenario: Cancel leaves no trace
 - **WHEN** the user picks Deadline from Add and presses Escape without a date
 - **THEN** the When line is unchanged and focus is on the Add control
+
+#### Scenario: Hidden field
+- **WHEN** the person's layout hides Estimate and they open Add on a task without an estimate
+- **THEN** Estimate is not offered, and the menu ends with Customise fields…
 
 ### Requirement: Facet keyboard operation
 Each part SHALL be in the tab order; Enter or Space SHALL open its editor; `1` to `4` SHALL keep setting the priority while focus is in the panel outside a text field. Viewers' parts SHALL not be focusable as controls.
@@ -1554,7 +1562,7 @@ The app SHALL choose its panes from the width it is given, not from the device t
 - **THEN** the task stays open as an overlay panel and the list keeps its place
 
 ### Requirement: Task facts: what is set, and Add
-The task page SHALL show the properties the task has in a facts column of labelled rows, in up to four groups set apart by space and without headings, each row naming its property, in this order on every width: schedule (Do, Time sector, Start, Deadline, Reminder, Repeat), details (Priority, Estimate, Energy, Assignee, Blocked by, Blocks, Location), labels, and project (project, section, parent task, origin). A row SHALL read in the list row's words, and a value too long for its row SHALL end with an ellipsis. The project row SHALL show the task's project, or Inbox for a task in the Inbox; a task outside the Inbox without a project has none (`inbox-means-unplaced`), so Project is then offered in Add. The parent task SHALL be its row and the breadcrumb, not also a line under the title. A property without a value SHALL NOT be a row: the column SHALL end with one Add menu offering, grouped the same way, every property the task has no value for and that applies, then the attach choices (files, a link) while the task may be changed (Energy only with Energy levels on, Location only with Locations on, Time sector only with time sectors on, Assignee only when the account can assign, Section only when the project has sections; never Blocks or the origin, which follow from other tasks and the task's source). Picking a property in Add SHALL show its row, in a quiet tone with the action that sets it ("Set a deadline"), with its editor open; when that editor closes without a value the row SHALL leave again and focus SHALL return to Add. Activating a row SHALL open the same editor the facet part opens (see "Facet editors are popovers"), anchored to the row, and write the same operation. The list keys that open an editor (`d`, `Shift+N`, `b`, `e`) SHALL open the task page with that row shown and its editor open. For a viewer every row SHALL be text, and there SHALL be no Add menu. Below 768 px the phone task page SHALL show the facts (see `phone-ui` "What a task could have, in one Add row").
+The task page SHALL show the properties the task has in a facts column of labelled rows, in up to four groups set apart by space and without headings, each row naming its property, in this order on every width: schedule (Do, Time sector, Start, Deadline, Reminder, Repeat), details (Priority, Estimate, Energy, Assignee, Blocked by, Blocks, Location), labels, and project (project, section, parent task, origin). A row SHALL read in the list row's words, and a value too long for its row SHALL end with an ellipsis. The project row SHALL show the task's project, or Inbox for a task in the Inbox; a task outside the Inbox without a project has none (`inbox-means-unplaced`), so Project is then offered in Add. The parent task SHALL be its row and the breadcrumb, not also a line under the title. A property without a value SHALL NOT be a row: the column SHALL end with one Add menu offering, grouped the same way, every property the task has no value for and that applies, then the attach choices (files, a link) while the task may be changed (Energy only with Energy levels on, Location only with Locations on, Time sector only with time sectors on, Assignee only when the account can assign, Section only when the project has sections; never Blocks or the origin, which follow from other tasks and the task's source). Picking a property in Add SHALL show its row, in a quiet tone with the action that sets it ("Set a deadline"), with its editor open; when that editor closes without a value the row SHALL leave again and focus SHALL return to Add. Activating a row SHALL open the same editor the facet part opens (see "Facet editors are popovers"), anchored to the row, and write the same operation. The list keys that open an editor (`d`, `Shift+N`, `b`, `e`) SHALL open the task page with that row shown and its editor open. With a stored task fields layout (see `appearance-preferences` "Task fields preference"), the facts SHALL read as one group in the person's order instead of four, every Always field that applies SHALL be a row while the person may change the task, in its quiet tone with its action while unset, and a Hidden field SHALL NOT be offered in Add while a value it has still shows; the list keys still reveal a Hidden field. Add SHALL end with **Customise fields…**, which opens Settings → Appearance → Layout at Fields. For a viewer every row SHALL be text, and there SHALL be no Add menu. Below 768 px the phone task page SHALL show the facts (see `phone-ui` "What a task could have, in one Add row").
 
 #### Scenario: A task with one date
 - **WHEN** a repeating task due on 28 December, with no other property than its project, is opened on a 1280 px screen
@@ -1579,6 +1587,14 @@ The task page SHALL show the properties the task has in a facts column of labell
 #### Scenario: Viewer
 - **WHEN** a viewer of a shared project opens one of its tasks
 - **THEN** the facts read as text, no row opens an editor, no unset fact is listed and there is no Add menu
+
+#### Scenario: Fields always shown
+- **WHEN** the person's layout has Start, Do, Deadline and Labels Always, in that order, every other field If set, and they open a task due today with a project on a 1280 px screen
+- **THEN** the column reads Start (Set a start), Do (Today), Deadline (Set a deadline), Labels (Add labels), then the project, in one group, and Add does not offer Start, Deadline or Labels
+
+#### Scenario: Customise from Add
+- **WHEN** the person opens Add on a task page and chooses Customise fields…
+- **THEN** Settings → Appearance → Layout opens with the Fields card in view
 
 ### Requirement: Stepping through a subtask's siblings
 A subtask's task page that is not part of the list it was opened from SHALL show its place among its parent's subtasks ("1 / 3") and step to the previous and next of them with the up and down arrows and with k and j, in the order the parent lists them, each step replacing the page so Back returns to the parent. The arrow at either end SHALL be disabled. A subtask the list holds SHALL keep stepping through the list, and a subtask without siblings SHALL show no arrows.

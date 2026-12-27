@@ -8551,5 +8551,10 @@
   "{n, plural, one {Waiting on {name} for # day} other {Waiting on {name} for # days}}": "{n, plural, one {Aguardando {name} há # dia} other {Aguardando {name} há # dias}}",
   "who it waits on": "quem aguarda",
   "Complete parent after subtasks": "Concluir a tarefa com a última subtarefa",
-  "In an area": "Numa área"
+  "In an area": "Numa área",
+  "Always": "Sempre",
+  "If set": "Se definido",
+  "Hidden": "Oculto",
+  "Customise fields…": "Personalizar campos…",
+  "Always shows a field on every task; Hidden keeps it out of Add. Same on all your devices.": "Sempre mostra um campo em cada tarefa; Oculto deixa-o fora de Adicionar. Igual em todos os seus dispositivos."
 }

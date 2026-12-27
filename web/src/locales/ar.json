@@ -8551,5 +8551,10 @@
   "{n, plural, one {Waiting on {name} for # day} other {Waiting on {name} for # days}}": "{n, plural, one {بانتظار {name} منذ يوم واحد} two {بانتظار {name} منذ يومين} few {بانتظار {name} منذ # أيام} other {بانتظار {name} منذ # يومًا}}",
   "who it waits on": "من تنتظره",
   "Complete parent after subtasks": "إكمال الأصل مع آخر مهمة فرعية",
-  "In an area": "في مجال"
+  "In an area": "في مجال",
+  "Always": "دائمًا",
+  "If set": "عند التعيين",
+  "Hidden": "مخفي",
+  "Customise fields…": "تخصيص الحقول…",
+  "Always shows a field on every task; Hidden keeps it out of Add. Same on all your devices.": "«دائمًا» يُظهر الحقل في كل مهمة، و«مخفي» يُبقيه خارج «إضافة». الإعداد نفسه على كل أجهزتك."
 }

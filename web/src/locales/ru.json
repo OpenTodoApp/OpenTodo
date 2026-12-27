@@ -8551,5 +8551,10 @@
   "{n, plural, one {Waiting on {name} for # day} other {Waiting on {name} for # days}}": "{n, plural, one {Ждёт: {name} # день} few {Ждёт: {name} # дня} many {Ждёт: {name} # дней} other {Ждёт: {name} # дня}}",
   "who it waits on": "кого ждёт",
   "Complete parent after subtasks": "Завершать родительскую задачу с последней подзадачей",
-  "In an area": "В области"
+  "In an area": "В области",
+  "Always": "Всегда",
+  "If set": "Если задано",
+  "Hidden": "Скрыто",
+  "Customise fields…": "Настроить поля…",
+  "Always shows a field on every task; Hidden keeps it out of Add. Same on all your devices.": "«Всегда» показывает поле в каждой задаче, «Скрыто» убирает его из «Добавить». Одинаково на всех ваших устройствах."
 }

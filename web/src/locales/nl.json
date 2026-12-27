@@ -8551,5 +8551,10 @@
   "{n, plural, one {Waiting on {name} for # day} other {Waiting on {name} for # days}}": "{n, plural, one {Wacht al # dag op {name}} other {Wacht al # dagen op {name}}}",
   "who it waits on": "op wie ze wacht",
   "Complete parent after subtasks": "Hoofdtaak afronden met laatste subtaak",
-  "In an area": "In een gebied"
+  "In an area": "In een gebied",
+  "Always": "Altijd",
+  "If set": "Indien ingesteld",
+  "Hidden": "Verborgen",
+  "Customise fields…": "Velden aanpassen…",
+  "Always shows a field on every task; Hidden keeps it out of Add. Same on all your devices.": "Altijd toont een veld bij elke taak, Verborgen houdt het uit Toevoegen. Hetzelfde op al je apparaten."
 }

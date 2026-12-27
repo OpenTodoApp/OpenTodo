@@ -8551,5 +8551,10 @@
   "{n, plural, one {Waiting on {name} for # day} other {Waiting on {name} for # days}}": "{n, plural, one {Czeka na: {name} od # dnia} few {Czeka na: {name} od # dni} many {Czeka na: {name} od # dni} other {Czeka na: {name} od # dnia}}",
   "who it waits on": "na kogo czeka",
   "Complete parent after subtasks": "Ukończ zadanie z ostatnim podzadaniem",
-  "In an area": "W obszarze"
+  "In an area": "W obszarze",
+  "Always": "Zawsze",
+  "If set": "Gdy ustawione",
+  "Hidden": "Ukryte",
+  "Customise fields…": "Dostosuj pola…",
+  "Always shows a field on every task; Hidden keeps it out of Add. Same on all your devices.": "Zawsze pokazuje pole przy każdym zadaniu, Ukryte usuwa je z menu Dodaj. Tak samo na wszystkich Twoich urządzeniach."
 }

@@ -8551,5 +8551,10 @@
   "{n, plural, one {Waiting on {name} for # day} other {Waiting on {name} for # days}}": "{n, plural, other {#日前から {name} を待っています}}",
   "who it waits on": "待っている相手",
   "Complete parent after subtasks": "最後のサブタスクで親を完了",
-  "In an area": "エリア内"
+  "In an area": "エリア内",
+  "Always": "常に表示",
+  "If set": "設定時のみ",
+  "Hidden": "非表示",
+  "Customise fields…": "フィールドをカスタマイズ…",
+  "Always shows a field on every task; Hidden keeps it out of Add. Same on all your devices.": "「常に表示」はすべてのタスクに項目を表示し、「非表示」は「追加」から外します。すべてのデバイスで同じです。"
 }

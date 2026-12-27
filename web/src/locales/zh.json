@@ -8551,5 +8551,10 @@
   "{n, plural, one {Waiting on {name} for # day} other {Waiting on {name} for # days}}": "{n, plural, other {已等待 {name} # 天}}",
   "who it waits on": "等待的人",
   "Complete parent after subtasks": "完成最后一个子任务时完成父任务",
-  "In an area": "在领域中"
+  "In an area": "在领域中",
+  "Always": "始终显示",
+  "If set": "有值时显示",
+  "Hidden": "隐藏",
+  "Customise fields…": "自定义字段…",
+  "Always shows a field on every task; Hidden keeps it out of Add. Same on all your devices.": "“始终显示”会在每个任务中显示该字段，“隐藏”则不在“添加”中提供。在你的所有设备上相同。"
 }

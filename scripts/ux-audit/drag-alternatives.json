@@ -104,6 +104,10 @@
    { "file": "web/src/app/AppearanceSection.tsx", "item": "up" },
    { "file": "web/src/app/AppearanceSection.tsx", "item": "down" }
   ] },
+  { "id": "task-field", "what": "A task field in Settings → Appearance → Task details: reorder.", "alternatives": [
+   { "file": "web/src/app/TaskFieldsSettings.tsx", "item": "up" },
+   { "file": "web/src/app/TaskFieldsSettings.tsx", "item": "down" }
+  ] },
   { "id": "field-definition", "what": "A custom field in the Fields dialog: reorder.", "alternatives": [
    { "file": "web/src/app/FieldsDialog.tsx", "contains": "t('Move {name} up'" },
    { "file": "web/src/app/FieldsDialog.tsx", "contains": "t('Move {name} down'" }

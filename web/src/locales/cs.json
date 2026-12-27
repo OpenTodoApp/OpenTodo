@@ -8551,5 +8551,10 @@
   "{n, plural, one {Waiting on {name} for # day} other {Waiting on {name} for # days}}": "{n, plural, one {Čeká na {name} # den} few {Čeká na {name} # dny} many {Čeká na {name} # dne} other {Čeká na {name} # dní}}",
   "who it waits on": "na koho čeká",
   "Complete parent after subtasks": "Dokončit nadřazený úkol s posledním podúkolem",
-  "In an area": "V oblasti"
+  "In an area": "V oblasti",
+  "Always": "Vždy",
+  "If set": "Je-li vyplněno",
+  "Hidden": "Skryté",
+  "Customise fields…": "Přizpůsobit pole…",
+  "Always shows a field on every task; Hidden keeps it out of Add. Same on all your devices.": "Vždy zobrazí pole u každého úkolu, Skryté ho vynechá z nabídky Přidat. Stejné na všech vašich zařízeních."
 }

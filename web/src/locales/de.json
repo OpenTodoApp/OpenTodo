@@ -8551,5 +8551,10 @@
   "{n, plural, one {Waiting on {name} for # day} other {Waiting on {name} for # days}}": "{n, plural, one {Wartet seit # Tag auf {name}} other {Wartet seit # Tagen auf {name}}}",
   "who it waits on": "auf wen sie wartet",
   "Complete parent after subtasks": "Hauptaufgabe mit letzter Unteraufgabe erledigen",
-  "In an area": "In einem Bereich"
+  "In an area": "In einem Bereich",
+  "Always": "Immer",
+  "If set": "Wenn gesetzt",
+  "Hidden": "Ausgeblendet",
+  "Customise fields…": "Felder anpassen…",
+  "Always shows a field on every task; Hidden keeps it out of Add. Same on all your devices.": "Immer zeigt ein Feld bei jeder Aufgabe, Ausgeblendet hält es aus Hinzufügen heraus. Gleich auf all deinen Geräten."
 }

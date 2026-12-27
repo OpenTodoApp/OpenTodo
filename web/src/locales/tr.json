@@ -8551,5 +8551,10 @@
   "{n, plural, one {Waiting on {name} for # day} other {Waiting on {name} for # days}}": "{n, plural, one {{name} # gündür bekleniyor} other {{name} # gündür bekleniyor}}",
   "who it waits on": "beklenen kişiyi",
   "Complete parent after subtasks": "Son alt görevle üst görevi tamamla",
-  "In an area": "Bir alanda"
+  "In an area": "Bir alanda",
+  "Always": "Her zaman",
+  "If set": "Ayarlıysa",
+  "Hidden": "Gizli",
+  "Customise fields…": "Alanları özelleştir…",
+  "Always shows a field on every task; Hidden keeps it out of Add. Same on all your devices.": "Her zaman, alanı her görevde gösterir; Gizli onu Ekle'nin dışında tutar. Tüm cihazlarınızda aynıdır."
 }

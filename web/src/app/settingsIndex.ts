@@ -130,7 +130,7 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
     rowAnchors: { destinations: 'sidebar-destinations', counts: 'sidebar-counts' },
   },
   'tab-bar': { section: 'appearance', page: 'layout', keywords: 'tab bar bottom bar navigation phone calendar view' },
-  'task-details': { section: 'appearance', page: 'layout', keywords: 'task details' },
+  'task-details': { section: 'appearance', page: 'layout', keywords: 'task details fields inspector always hidden order', rowAnchors: { fields: 'task-fields' } },
   // General
   'start-view': { section: 'general', page: 'start', keywords: 'launch open on' },
   briefing: { section: 'general', page: 'start', keywords: 'briefing summary sentence today upcoming hide' },

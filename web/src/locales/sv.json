@@ -8551,5 +8551,10 @@
   "{n, plural, one {Waiting on {name} for # day} other {Waiting on {name} for # days}}": "{n, plural, one {Väntar på {name} sedan # dag} other {Väntar på {name} sedan # dagar}}",
   "who it waits on": "vem den väntar på",
   "Complete parent after subtasks": "Slutför överordnad uppgift med sista deluppgiften",
-  "In an area": "I ett område"
+  "In an area": "I ett område",
+  "Always": "Alltid",
+  "If set": "Om angivet",
+  "Hidden": "Dold",
+  "Customise fields…": "Anpassa fält…",
+  "Always shows a field on every task; Hidden keeps it out of Add. Same on all your devices.": "Alltid visar ett fält på varje uppgift, Dold håller det borta från Lägg till. Samma på alla dina enheter."
 }
