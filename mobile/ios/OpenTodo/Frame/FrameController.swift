@@ -314,6 +314,8 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     private var loaded = false
     /// The last screen's picture is drawn over the page until the page has drawn (D6).
     private var coldShown = false
+    /// The page has drawn the screen under the launch's picture, still waiting for its tasks: a tap lifts the picture.
+    private var coldPainted = false
     private var coldDue: Task<Void, Never>?
     /// The route the launch's picture shows, until the page's first screen says where it opened.
     private var coldRoute: String?
@@ -421,6 +423,9 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         rail.view.isHidden = true
         railHost = rail
         view.rail = rail.view
+        // A tap on the launch's picture: the page shows at once if it has drawn, instead of the tap doing nothing.
+        let coldTap = UITapGestureRecognizer(target: self, action: #selector(coldTapped))
+        view.over.addGestureRecognizer(coldTap)
         view.onScrim = { [weak self] in
             guard let self else { return }
             if self.view.drawerOpen { self.closeDrawer() } else { self.back() }
@@ -779,6 +784,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     func endColdStart() {
         guard coldShown else { return }
         coldShown = false
+        coldPainted = false
         coldDue?.cancel()
         coldDue = nil
         view.over.isUserInteractionEnabled = false
@@ -788,6 +794,13 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
             self.view.over.image = nil
             self.view.over.alpha = 1
         }
+    }
+
+    /// A tap on the launch's picture (it takes every touch while it shows): once the page has drawn
+    /// the same screen, the picture goes and the page takes the next tap, even before its tasks are
+    /// all loaded; before that there is nothing under it to tap.
+    @objc func coldTapped() {
+        if coldPainted { endColdStart() }
     }
 
     /// The app is leaving the screen: a fresh picture of it, which `stopped` keeps.
@@ -932,7 +945,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
             // The page has drawn in the web app; WebKit shows it a frame or two later (D3).
             afterWebDraw { [weak self] in
                 guard let self else { return }
-                if self.loaded { self.endColdStart() }
+                if self.loaded { self.endColdStart() } else { self.coldPainted = self.coldShown }
                 // What the page looks like now, for the screen above it to slide over later.
                 if !self.reveal(then: { [weak self] in self?.captureSoon() }) { self.captureSoon() }
             }

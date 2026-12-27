@@ -434,6 +434,32 @@ final class FrameControllerTests: XCTestCase {
         XCTAssertNil(store.server)
     }
 
+    /// A tap on the launch's picture shows the page once it has drawn the same screen, before its tasks are in.
+    func testATapLiftsTheColdPictureOnceThePageHasDrawn() throws {
+        settings.nativeScreens = true
+        let jpeg = try XCTUnwrap(UIGraphicsImageRenderer(size: CGSize(width: 4, height: 4)).image { ctx in
+            UIColor.red.setFill()
+            ctx.fill(CGRect(x: 0, y: 0, width: 4, height: 4))
+        }.jpegData(compressionQuality: 0.8))
+        store.server = "https://todo.example"
+        store.build = "1"
+        store.route = "/"
+        store.counts = #"{"inbox":2,"today":1,"locked":false}"#
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try jpeg.write(to: dir.appendingPathComponent(ColdStart.file))
+        XCTAssertTrue(frame.coldStart())
+        // Before the page has drawn, a tap changes nothing: there is nothing under the picture.
+        frame.coldTapped()
+        XCTAssertTrue(frame.coldShowing)
+        page("navigated", #"{"route":"/","canGoBack":false,"depth":0,"step":"replace","painted":true}"#)
+        let drawn = expectation(description: "drawn")
+        DispatchQueue.main.asyncAfter(deadline: .now() + FrameController.webDrawMax + 0.3) { drawn.fulfill() }
+        wait(for: [drawn], timeout: 3)
+        XCTAssertTrue(frame.coldShowing)
+        frame.coldTapped()
+        XCTAssertFalse(frame.coldShowing)
+    }
+
     func testALockForgetsTheColdStart() {
         store.server = "https://todo.example"
         store.build = "1"
