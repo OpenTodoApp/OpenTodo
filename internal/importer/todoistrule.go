@@ -29,7 +29,7 @@ var (
 func todoistYearly(low string) (month, day int, ok bool) {
 	if rruleYearly.MatchString(low) {
 		parts := map[string]string{}
-		for _, p := range strings.Split(strings.TrimPrefix(low, "rrule:"), ";") {
+		for p := range strings.SplitSeq(strings.TrimPrefix(low, "rrule:"), ";") {
 			if k, v, found := strings.Cut(p, "="); found {
 				parts[k] = v
 			}
