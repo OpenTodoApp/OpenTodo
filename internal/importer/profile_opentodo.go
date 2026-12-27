@@ -271,10 +271,11 @@ func countFileAttachments(list []map[string]json.RawMessage) int {
 }
 
 // unrestored are the preference fields an import never brings back: the apps a
-// person's links may open are chosen by the person who clicks (app-links D1),
-// and a restore never resumes a Focus session from the past
+// person's links may open are chosen by the person who clicks (app-links D1), a
+// file must not place a link in the sidebar (your-apps D8; an app adds itself
+// again), and a restore never resumes a Focus session from the past
 // (sync-focus-sessions D6).
-var unrestored = []string{"app_link_schemes", "focus_run"}
+var unrestored = []string{"app_link_schemes", "apps", "focus_run"}
 
 func dropUnrestored(e map[string]json.RawMessage) {
 	for _, f := range unrestored {

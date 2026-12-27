@@ -844,6 +844,10 @@ var Schema = map[string]map[string]Field{
 		// content; one string so the order is one last-writer-wins value.
 		// Clients ignore entries of an unknown kind or whose item is missing.
 		"favourites": {Kind: kString, Default: `""`},
+		// The person's other apps of the family (OpenSpec change your-apps, design
+		// D2): "" or a JSON array of {app, url, by, off} (apps.go, lib/apps.ts), a
+		// setting and never content. Clients keep the entries they do not know.
+		"apps": {Kind: kString, Default: `""`},
 		// The first-run card (ux-overhaul, first-run): "done" once the account has
 		// finished or skipped it, so a second device does not show it again after sync.
 		"first_run": {Kind: kString, Default: `""`},

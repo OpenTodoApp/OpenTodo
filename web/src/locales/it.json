@@ -8559,5 +8559,9 @@
   "Outlook": "Outlook",
   "Make an email a task. Download this server's add-in, then add it in Outlook from a file.": "Trasforma un’email in attività. Scarica il componente di questo server, poi aggiungilo in Outlook da file.",
   "Outlook loads add-ins only from https. Open OpenTodo over https to download it.": "Outlook carica i componenti solo da https. Apri OpenTodo in https per scaricarlo.",
-  "Add the email text": "Aggiungi il testo dell’email"
+  "Add the email text": "Aggiungi il testo dell’email",
+  "Your apps": "Le tue app",
+  "Apps you connect to OpenTodo add themselves here.": "Le app che colleghi a OpenTodo si aggiungono qui da sole.",
+  "Use a web address, like https://read.example.com": "Usa un indirizzo web, come https://read.example.com",
+  "Only an app with its own API token can do this.": "Può farlo solo un’app con il proprio token API."
 }

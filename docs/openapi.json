@@ -259,6 +259,7 @@
                   "stt_not_configured",
                   "stt_unavailable",
                   "task_required",
+                  "token_required",
                   "token_restricted",
                   "too_large",
                   "too_many_appends",
@@ -3504,6 +3505,181 @@
           "App sign-in"
         ],
         "x-opentodo-policy": "public"
+      }
+    },
+    "/api/v1/apps": {
+      "get": {
+        "description": "the person's apps of the OpenTodo family → `{apps: [{app, url}]}`; see [Your apps](https://open-todo.app/docs/api/#your-apps)",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "getApps",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "apps": [
+                    {
+                      "app": "read",
+                      "url": "https://read.example.com"
+                    }
+                  ]
+                },
+                "schema": {
+                  "properties": {
+                    "apps": {
+                      "items": {
+                        "properties": {
+                          "app": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "app",
+                          "url"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "apps"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "List apps",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "signed-in"
+      }
+    },
+    "/api/v1/apps/self": {
+      "delete": {
+        "description": "the calling app leaves the list → 204",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "deleteAppsSelf",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Delete apps self",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "signed-in"
+      },
+      "put": {
+        "description": "the calling app adds its own address, or updates it, `{app, url}` → `{apps}`",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "putAppsSelf",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "app": "read",
+                "url": "https://read.example.com"
+              },
+              "schema": {
+                "properties": {
+                  "app": {
+                    "type": "string"
+                  },
+                  "url": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "app",
+                  "url"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "apps": [
+                    {
+                      "app": "read",
+                      "url": "https://read.example.com"
+                    }
+                  ]
+                },
+                "schema": {
+                  "properties": {
+                    "apps": {
+                      "items": {
+                        "properties": {
+                          "app": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "app",
+                          "url"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "apps"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Update apps self",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "signed-in"
       }
     },
     "/api/v1/assistant/routine-draft": {
@@ -24139,9 +24315,9 @@
                     {
                       "clientId": "00000000-0000-4000-8000-000000000020",
                       "clientName": "Gemini",
-                      "createdAt": 1794906000180,
+                      "createdAt": 1794906000192,
                       "id": "00000000-0000-4000-8000-000000000021",
-                      "lastUsedAt": 1794906000183,
+                      "lastUsedAt": 1794906000195,
                       "scope": "agent",
                       "workspaces": []
                     }

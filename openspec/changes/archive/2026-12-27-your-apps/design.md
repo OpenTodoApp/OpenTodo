@@ -27,7 +27,7 @@ Prototype reviewed: canvas "Le tue app: due proposte per il menu" (computer and 
 | What it shows | Icons only, the name in the tooltip and for screen readers | Icon and name: the names are long and two of them fill the row |
 | Where the list lives | Once, in OpenTodo, per person | The addresses of the others typed in each app |
 
-The story `Proposals/your-apps` in the workbench shows the row in the open sidebar, the icon rail and the phone drawer, and the settings page. The settings page was not in the prototype, so the maintainer sees that story before it is built.
+The story `Proposals/your-apps` in the workbench, deleted when the change was archived, showed the row in the open sidebar, the icon rail and the phone drawer, and the settings page. The settings page was not in the prototype, so the maintainer saw it before it was merged, and approved it on 2026-12-27.
 
 ### D2. The data: one additive preference
 
@@ -81,6 +81,7 @@ The row is in the footer, which is pinned: no row of chrome above a list, no pri
 ### D8. Security
 
 - An app's token can place a link in the person's sidebar. The address is limited to `http` and `https`, checked on writing and again before it is drawn, since a session can write the preference through sync. It is drawn only under the mark of a known app; the tooltip and Settings show the address, and Settings can remove it.
+- An import does not bring the list back, so a file from someone else cannot place a link; a connected app adds itself again.
 - The server never requests the addresses, so they open no way into its network.
 - `read` and `agent` tokens cannot write the list. An assistant cannot place a link.
 - `GET` tells a limited token the addresses of the person's other apps. That is the purpose; it carries nothing of other workspaces.

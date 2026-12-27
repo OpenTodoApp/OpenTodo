@@ -8559,5 +8559,9 @@
   "Outlook": "Outlook",
   "Make an email a task. Download this server's add-in, then add it in Outlook from a file.": "把郵件變成任務。下載此伺服器的增益集，然後在 Outlook 中從檔案新增。",
   "Outlook loads add-ins only from https. Open OpenTodo over https to download it.": "Outlook 只透過 https 載入增益集。請用 https 開啟 OpenTodo 以下載。",
-  "Add the email text": "加入電子郵件內文"
+  "Add the email text": "加入電子郵件內文",
+  "Your apps": "你的應用程式",
+  "Apps you connect to OpenTodo add themselves here.": "連接到 OpenTodo 的應用程式會自動加入這裡。",
+  "Use a web address, like https://read.example.com": "請使用網址，例如 https://read.example.com",
+  "Only an app with its own API token can do this.": "只有擁有自己 API 權杖的應用程式才能執行此操作。"
 }

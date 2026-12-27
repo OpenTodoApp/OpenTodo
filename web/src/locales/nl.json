@@ -8559,5 +8559,9 @@
   "Outlook": "Outlook",
   "Make an email a task. Download this server's add-in, then add it in Outlook from a file.": "Maak van een e-mail een taak. Download de invoegtoepassing van deze server en voeg die in Outlook toe uit een bestand.",
   "Outlook loads add-ins only from https. Open OpenTodo over https to download it.": "Outlook laadt invoegtoepassingen alleen via https. Open OpenTodo via https om hem te downloaden.",
-  "Add the email text": "Tekst van de e-mail toevoegen"
+  "Add the email text": "Tekst van de e-mail toevoegen",
+  "Your apps": "Je apps",
+  "Apps you connect to OpenTodo add themselves here.": "Apps die je met OpenTodo verbindt, voegen zichzelf hier toe.",
+  "Use a web address, like https://read.example.com": "Gebruik een webadres, zoals https://read.example.com",
+  "Only an app with its own API token can do this.": "Alleen een app met een eigen API-token kan dit doen."
 }

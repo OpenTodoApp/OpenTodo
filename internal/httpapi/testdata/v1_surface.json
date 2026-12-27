@@ -2441,6 +2441,10 @@
       "400",
       "listed"
     ],
+    "token_required": [
+      "403",
+      "listed"
+    ],
     "token_restricted": [
       "403",
       "listed"
@@ -2869,6 +2873,7 @@
         "anytime_done": "string",
         "anytime_subtasks": "string",
         "app_link_schemes": "string",
+        "apps": "string",
         "assigned_done": "string",
         "assigned_subtasks": "string",
         "away": "string",
@@ -4311,6 +4316,7 @@
       "anytime_done": "string",
       "anytime_subtasks": "string",
       "app_link_schemes": "string",
+      "apps": "string",
       "assigned_done": "string",
       "assigned_subtasks": "string",
       "away": "string",
@@ -4464,6 +4470,9 @@
       "policy": "signed-in.full-tokens"
     },
     "DELETE /api/v1/app-passwords/{id}": {
+      "policy": "signed-in"
+    },
+    "DELETE /api/v1/apps/self": {
       "policy": "signed-in"
     },
     "DELETE /api/v1/attachments/{id}": {
@@ -5133,6 +5142,17 @@
         "appPasswords[].scope.mode": "string",
         "appPasswords[].scope.projects": "array",
         "appPasswords[].scope.workspaces": "array"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
+    "GET /api/v1/apps": {
+      "policy": "signed-in",
+      "response": {
+        "apps": "array",
+        "apps[].app": "string",
+        "apps[].url": "string"
       },
       "statuses": [
         "200"
@@ -13823,6 +13843,21 @@
         "last_error": "string",
         "last_ok_at": "number",
         "open_delegations": "number"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
+    "PUT /api/v1/apps/self": {
+      "policy": "signed-in",
+      "request": {
+        "app": "string",
+        "url": "string"
+      },
+      "response": {
+        "apps": "array",
+        "apps[].app": "string",
+        "apps[].url": "string"
       },
       "statuses": [
         "200"
