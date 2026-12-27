@@ -23993,6 +23993,9 @@
   "With end-to-end encryption, messages never name a task or a person.": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "With subtasks {duration}": [
+    "web/src/app/task-detail/TimeTab.tsx"
+  ],
   "With {name}": [
     "web/src/app/habits/partners/PartnerPage.tsx",
     "web/src/app/habits/partners/PartnerSections.tsx"
