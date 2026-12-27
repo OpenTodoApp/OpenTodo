@@ -106,7 +106,7 @@ describe('the shared behaviour', () => {
     expect(document.body.textContent).not.toMatch(/Plan trip.*Book flights/)
   })
 
-  it('Reset clears Nest subtasks for that view only and moves focus to the switch', async () => {
+  it('Reset clears Nest subtasks for that view only and moves focus to the first control', async () => {
     const project = await createProject({ name: 'Home' })
     const parent = await createTask({ title: 'Plan trip', project_id: project })
     await createTask({ title: 'Book flights', project_id: project, parent_id: parent })
@@ -121,7 +121,7 @@ describe('the shared behaviour', () => {
     await waitFor(() => document.querySelector('[aria-level="2"]') === null, 'flat again')
     await waitFor(() => !panel()!.querySelector('[data-display-reset]'), 'Reset gone')
     expect((await prefs()).someday_subtasks).toBe('nested')
-    await waitFor(() => document.activeElement?.getAttribute('role') === 'switch', 'focus on Nest subtasks')
+    await waitFor(() => document.activeElement?.getAttribute('aria-label') === 'Completed tasks', 'focus on Completed tasks')
     await key(document.body, 'Escape')
   })
 })

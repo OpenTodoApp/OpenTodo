@@ -7,7 +7,8 @@ import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../lib/db'
 import { createProject, createTask, mutate, resetDeviceId, setTaskCompleted, updateProject } from '../lib/ops'
-import { createSection, loadShowCompleted } from '../lib/sections'
+import { createSection } from '../lib/sections'
+import { setListDisplay } from '../lib/listDisplay'
 import { sectionMoveUndoable } from '../lib/undoActions'
 import { collapseDuplicates } from '../lib/reuseAdd'
 import { undoBatch } from '../lib/undo'
@@ -97,9 +98,9 @@ describe('adding to a reusable list', () => {
     expect(bulkToast()!.label).toBe('1 back on the list, 1 already there, 1 added')
   })
 
-  it('reopens from the list’s own quick add and keeps the Completed group whatever the device preference', async () => {
+  it('reopens from the list’s own quick add and keeps the Completed group whatever the display option', async () => {
     const { pid, milk } = await groceries()
-    expect(await loadShowCompleted(pid)).toBe(false)
+    await setListDisplay({ kind: 'project', id: pid }, { showCompleted: false })
     const r = await render(<TaskListView route={{ view: 'project', id: pid }} />)
     const group = () => r.container.querySelector<HTMLElement>('[data-completed-group]')
     await waitFor(() => group() !== null, 'the Completed group')

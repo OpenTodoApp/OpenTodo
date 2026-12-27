@@ -10,6 +10,7 @@ import { doneTodayShown, todaySlots } from '../../lib/closedListPrefs'
 import { completedOn } from '../../lib/dayLists'
 import { t } from '../../lib/i18n'
 import { useReviewRow, useUserPrefsRow } from '../../lib/localData'
+import { readMethodMode } from '../../lib/method/mode'
 import type { FlowView } from '../../lib/useFlow'
 import type { Review, Task } from '../../lib/types'
 
@@ -57,7 +58,9 @@ export function useClosedList(on: boolean, todayTasks: readonly Task[], allTasks
     (tasks, today) => completedOn(tasks, today),
     (prev, changes, _tasks, today, dayStart) => patchOrdered(prev, changes, (x) => doneOn(x, today, dayStart), newestDone),
   )).current
-  const doneToday = shown ? doneOf.get(allTasks, today, currentDayStart()) : null
+  const done = shown ? doneOf.get(allTasks, today, currentDayStart()) : null
+  // Simple lists have no empty Done today: its heading is where the method modes log a win (completed-everywhere D2).
+  const doneToday = done?.length || readMethodMode(prefs) !== 'lists' ? done : null
   const list = useMemo(() => ({ fill, taken, waitingIds, review, doneToday }), [fill, taken, waitingIds, review, doneToday])
   // The row action, the Actions menu and the palette read Today's slots from here (slotActions).
   useEffect(() => {

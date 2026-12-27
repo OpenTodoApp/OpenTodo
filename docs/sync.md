@@ -102,6 +102,8 @@ The protocol and the op schema are part of the v1 surface: within 1.x, entities 
 | view | `pinned` | boolean |
 | view, project_prefs | `card_notes` | boolean: the board's notes preview (OpenSpec change `board-polish`): cards show two lines of their notes as plain text; missing reads as `false` |
 | project_prefs | `sub_projects` | boolean: Include sub-projects (OpenSpec change `project-include-subprojects`): the project's List also shows the open tasks of every sub-project at any depth; missing reads as `false` |
+| project_prefs, label | `completed` | string: `"shown"` or `"hidden"` (OpenSpec change `completed-everywhere`): the page's completed tasks; `""` or unknown is shown in a list and hidden on a project's board. `user_prefs` has `inbox_done`, `upcoming_done`, `anytime_done`, `someday_done`, `assigned_done`, `place_done` and `today_done` for the built-in lists |
+| project_prefs | `completed_in_place` | string: `"on"` keeps shown completed tasks under their parent and in their section; `"off"`, `""` or missing keeps them in the Completed group |
 | view, project_prefs, label | `undated` | string: `"first"` lists tasks without a date first under a date order or grouping (GitHub issue #3264); `""` or missing keeps them last. `user_prefs.inbox_undated` is the Inbox's |
 | view | `subtasks` | string: `"nested"` nests matching subtasks under their matching parent in the list layout; `""` or missing is the flat list |
 | view | `panels` | array of strings (view ids) |

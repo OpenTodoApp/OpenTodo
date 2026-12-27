@@ -9,7 +9,6 @@ import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db, useDatabase } from '../lib/db'
 import { setDateTime, setDayStart } from '../lib/dates'
-import { setMethodMode } from '../lib/method/mode'
 import { createTask, mutate, resetDeviceId, setTaskCompleted } from '../lib/ops'
 import { todayCount } from '../lib/appBadge'
 import { sidebarCounts } from '../lib/sidebarCounts'
@@ -71,71 +70,29 @@ async function openDone() {
 }
 
 describe('the display option', () => {
-  it('Simple lists: Completed tasks reads Hide; Show writes the Done today preference, lists the group, and Reset clears it', async () => {
+  it('reads Show in Simple lists too; Hide writes the Done today preference, removes the group, and Reset clears it', async () => {
     const done = await createTask({ title: 'Wrote the report', due: { date: TODAY } })
     await setTaskCompleted(done, true)
     await createTask({ title: 'Open thing', due: { date: TODAY } })
     await show('today')
-    await waitFor(() => !!row('Open thing'), 'rows')
-    expect(group('done')).toBeNull()
+    await waitFor(() => !!group('done'), 'Done today')
+    expect(visibleText(group('done')!.querySelector('[data-group-count]')!)).toBe('1')
     await openPanel()
-    expect(completedSelect()!.value).toBe('hide')
+    expect(completedSelect()!.value).toBe('show')
     expect([...completedSelect()!.options].map((o) => o.textContent)).toEqual(['Hide', 'Show'])
     expect(panel()!.querySelector('[data-display-reset]')).toBeNull()
 
-    await choose(completedSelect()!, 'show')
-    await waitFor(() => !!group('done'), 'Done today shown')
-    expect(visibleText(group('done')!.querySelector('[data-group-count]')!)).toBe('1')
-    expect((await prefs()).today_done).toBe('shown')
+    await choose(completedSelect()!, 'hide')
+    await waitFor(() => !group('done'), 'hidden')
+    expect((await prefs()).today_done).toBe('hidden')
     const writes = (await db.outbox.toArray()).filter((o) => o.entity === 'user_prefs')
     expect(writes.map((o) => o.field)).toEqual(['today_done'])
 
     await waitFor(() => !!panel()!.querySelector('[data-display-reset]'), 'Reset offered')
     await click(panel()!.querySelector('[data-display-reset]')!)
-    await waitFor(() => !group('done'), 'back to the mode\'s default')
+    await waitFor(() => !!group('done'), 'back to the default')
     expect((await prefs()).today_done).toBe('')
-    expect(completedSelect()!.value).toBe('hide')
-  })
-
-  it('the method modes read Show by default; Hide removes the group', async () => {
-    await setMethodMode('companion')
-    const done = await createTask({ title: 'Paid the bill', due: { date: TODAY } })
-    await setTaskCompleted(done, true)
-    await show('today')
-    await waitFor(() => !!group('done'), 'Done today')
-    await openPanel()
     expect(completedSelect()!.value).toBe('show')
-    await choose(completedSelect()!, 'hide')
-    await waitFor(() => !group('done'), 'hidden')
-    expect((await prefs()).today_done).toBe('hidden')
-  })
-
-  it('a stored choice equal to the mode\'s default offers no Reset; one that differs does', async () => {
-    await setMethodMode('first')
-    await mutate('user_prefs', USER_PREFS_ID, { today_done: 'shown' })
-    await createTask({ title: 'Open thing', due: { date: TODAY } })
-    await show('today')
-    await waitFor(() => !!row('Open thing'), 'rows')
-    await openPanel()
-    expect(completedSelect()!.value).toBe('show')
-    expect(panel()!.querySelector('[data-display-reset]')).toBeNull()
-    await choose(completedSelect()!, 'hide')
-    await waitFor(() => !!panel()!.querySelector('[data-display-reset]'), 'Reset offered')
-    // Back in Simple lists, the stored Hide is the default again: no Reset, and the Settings choice is kept.
-    await setMethodMode('lists')
-    await waitFor(() => !panel()!.querySelector('[data-display-reset]'), 'Reset gone')
-    expect((await prefs()).today_done).toBe('hidden')
-  })
-
-  it('Upcoming and the Inbox offer no Completed tasks', async () => {
-    await createTask({ title: 'Tomorrow', due: { date: '2026-10-31' } })
-    await show('upcoming')
-    await openPanel()
-    expect(completedSelect()).toBeNull()
-    for (const r of mounted.splice(0)) await r.unmount()
-    await show('inbox')
-    await openPanel()
-    expect(completedSelect()).toBeNull()
   })
 })
 

@@ -2,7 +2,7 @@
 // tasks 1.2 and 3.3): reads never write, every write is one queued op (offline too).
 import { beforeEach, describe, expect, it } from 'vitest'
 import { fillSlots, readTodayLimit } from './closedList'
-import { closedListOffered, doneTodayChanged, doneTodayShown, giveBackSlot, setTodayLimit, takeSlot } from './closedListPrefs'
+import { closedListOffered, doneTodayShown, giveBackSlot, setTodayLimit, takeSlot } from './closedListPrefs'
 import { db, useDatabase } from './db'
 import { resetDeviceId } from './ops'
 import type { Review } from './types'
@@ -24,21 +24,11 @@ describe('reading the preferences', () => {
     expect(await db.outbox.count()).toBe(0)
   })
 
-  it('Done today: the stored choice, else shown in the method modes and hidden in Simple lists', () => {
-    expect(doneTodayShown({ method_mode: 'lists' })).toBe(false)
-    expect(doneTodayShown({ method_mode: '' })).toBe(false)
-    expect(doneTodayShown({ method_mode: 'companion' })).toBe(true)
-    expect(doneTodayShown({ method_mode: 'first' })).toBe(true)
-    expect(doneTodayShown({ method_mode: 'lists', today_done: 'shown' })).toBe(true)
+  it('Done today is shown in every mode unless hidden (completed-everywhere)', () => {
+    for (const method_mode of ['lists', '', 'companion', 'first']) expect(doneTodayShown({ method_mode })).toBe(true)
     expect(doneTodayShown({ method_mode: 'first', today_done: 'hidden' })).toBe(false)
-    expect(doneTodayShown({ method_mode: 'lists', today_done: 'later' })).toBe(false)
-    expect(doneTodayShown(null)).toBe(false)
-    // Reset is offered only for a choice that differs from the mode's default (today-show-completed D2).
-    expect(doneTodayChanged({ method_mode: 'first', today_done: 'shown' })).toBe(false)
-    expect(doneTodayChanged({ method_mode: 'lists', today_done: 'hidden' })).toBe(false)
-    expect(doneTodayChanged({ method_mode: 'lists', today_done: 'shown' })).toBe(true)
-    expect(doneTodayChanged({ method_mode: 'companion', today_done: 'hidden' })).toBe(true)
-    expect(doneTodayChanged(null)).toBe(false)
+    expect(doneTodayShown({ today_done: 'later' })).toBe(true)
+    expect(doneTodayShown(null)).toBe(true)
   })
 
   it("Today's menu offers the closed list in the method modes or once a limit is set", () => {

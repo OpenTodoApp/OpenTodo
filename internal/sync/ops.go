@@ -404,6 +404,9 @@ var Schema = map[string]map[string]Field{
 		// Where tasks without a value go under a date order (GitHub issue #3264): "first",
 		// or "" and anything else for last. An enumeration as a string, like sort_dir.
 		"undated": {Kind: kString, Default: `""`},
+		// Completed tasks at the end of the label's page (completed-everywhere
+		// D1): "shown" or "hidden"; "" or an unknown value reads as shown.
+		"completed": {Kind: kString, Default: `""`},
 		// The label page's own manual order (OpenSpec change view-manual-order,
 		// design D1, D2): the ids of the tasks placed by hand, in order; tasks
 		// not listed follow by position. One whole-list register like
@@ -746,6 +749,12 @@ var Schema = map[string]map[string]Field{
 		// GitHub issue #3102): the project's List also shows the open tasks of
 		// every sub-project at any depth. Personal like the row; missing reads as off.
 		"sub_projects": {Kind: kBool, Default: `false`},
+		// Completed tasks of the project's page (OpenSpec change
+		// completed-everywhere, design D1): "shown" or "hidden"; "" or an unknown
+		// value reads as shown in the list and hidden on the board.
+		"completed": {Kind: kString, Default: `""`},
+		// Keep completed tasks in place in the list: "on" or "off"; "" reads as off.
+		"completed_in_place": {Kind: kString, Default: `""`},
 		// Notify me of changes (OpenSpec change shared-list-alerts, design D1):
 		// the server tells this user when someone else changes the tasks of this
 		// shared project. Personal like the row; missing reads as off.
@@ -973,6 +982,15 @@ var Schema = map[string]map[string]Field{
 		// "hidden"; empty or unknown reads as shown in the method modes
 		// companion and first and as hidden in lists.
 		"today_done": {Kind: kString, Default: `""`},
+		// Completed tasks at the end of the other built-in lists and of every
+		// place's page (OpenSpec change completed-everywhere, design D1): "shown"
+		// or "hidden"; "" or an unknown value reads as shown. Never content.
+		"inbox_done":    {Kind: kString, Default: `""`},
+		"upcoming_done": {Kind: kString, Default: `""`},
+		"anytime_done":  {Kind: kString, Default: `""`},
+		"someday_done":  {Kind: kString, Default: `""`},
+		"assigned_done": {Kind: kString, Default: `""`},
+		"place_done":    {Kind: kString, Default: `""`},
 		// Today's focus style (OpenSpec change bento-daily-check, design D4):
 		// "bento" makes the focus a Large, a Medium and a Small slot; empty or
 		// unknown reads as Three tasks and is kept.

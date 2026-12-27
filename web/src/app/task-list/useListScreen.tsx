@@ -25,7 +25,8 @@ import { isNarrowed } from '../../lib/completedDisplay'
 import { createTaskThenSuggest } from '../../lib/assistantSuggest'
 import { getPlace, locationFromPlace } from '../../lib/locations'
 import { TrackedLink } from './TrackedLink'
-import { nextViewMode, saveListColumns, saveShowCompleted, saveViewMode, type ProjectViewMode } from '../../lib/sections'
+import { setListDisplay } from '../../lib/listDisplay'
+import { nextViewMode, saveListColumns, saveViewMode, type ProjectViewMode } from '../../lib/sections'
 import { parentReadyToComplete } from '../../lib/subtasks'
 import type { AccountRole, Task } from '../../lib/types'
 import type { Tree } from '../../lib/tree'
@@ -418,7 +419,7 @@ export function useListScreen(route: ListRoute, userId?: string, userRole?: Acco
   const own = m.ownRows
   // A project list whose completed tasks are hidden ends with how many (precision-rows D6).
   const hiddenDone = !m.showCompleted && projectId && viewMode === 'list' ? [...m.doneBySection.values()].reduce((n, tasks) => n + tasks.length, 0) : 0
-  const showCompleted = projectId ? () => act(saveShowCompleted(projectId, true)) : undefined
+  const showCompleted = projectId ? () => act(setListDisplay({ kind: 'project', id: projectId }, { showCompleted: true })) : undefined
   // Completed has its own display options (completed-view-review D1).
   // A project's layout, the timeline's scale and the columns open its display options, in every layout (header-diet).
   const projectLead = projectId ? <ProjectDisplayLead mode={viewMode} onChoose={chooseViewMode}

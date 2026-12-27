@@ -22,7 +22,7 @@ Some lists come back every week: groceries, the pharmacy, packing. Make such a p
 
 Open the **Project** menu at the top right of the project and choose **Reusable list…**. Turn on **Reusable list**. The setting is synced to everyone who shares the project. Editors, admins and the owner can change it; viewers cannot.
 
-Turning it off changes no items; completed tasks follow your **Show completed tasks** choice again (see [Completed tasks in a project](completed-in-projects.md)).
+Turning it off changes no items; completed tasks follow your **Completed tasks** choice again (see [Completed tasks in a list](completed-in-projects.md)).
 
 ## Adding an item that is already there
 
@@ -43,7 +43,7 @@ This works offline: the list is matched on your device.
 
 ## Ticked items: Completed
 
-A reusable list always ends with a **Completed** group holding its ticked items, in the list's **Order by**. The board and the timeline show open items only. The group starts closed; click its heading to open it. Untick an item there, or add it again, and it is back on the list. The Project menu has no **Show completed tasks** here.
+A reusable list always ends with a **Completed** group holding its ticked items, in the list's **Order by**. The board and the timeline show open items only. The group starts closed; click its heading to open it. Untick an item there, or add it again, and it is back on the list. **Display options** have no **Completed tasks** here.
 
 ## When two people add the same item
 
