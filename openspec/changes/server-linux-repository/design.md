@@ -14,11 +14,11 @@ The repository also carries `ot`, so one repository is enough on a server. Its f
 
 ### D2. One script builds, another moves files
 
-`linux-repo.sh` still turns a directory and a release into a signed repository. `r2-repo.sh` fetches the bucket, runs it, and uploads: packages first, then indexes, then the signed files that name them, and deletes last. For the seconds between two uploads a client may see an index that does not match and asks again. An interrupted run is repaired by the next. Packages are served as immutable, everything else is revalidated.
+`linux-repo.sh` still turns a directory and a release into a signed repository. `r2-repo.sh` fetches the bucket, runs it, and uploads: packages first, then indexes, then the signed files that name them, and deletes last. APT reads each index by its hash, and the previous one stays for one release, so a client never sees an index that does not match its signature. An interrupted run is repaired by the next, which reads the published index the same way. Packages are served as immutable, everything else is revalidated.
 
 ### D3. Nothing is signed because it was there
 
-The bucket's token is worth less than the signing key and must stay so. Before adding anything the script checks the published `InRelease` against the key, `Packages` against `InRelease` and each `.deb` against `Packages`, and each `.rpm` against the key alone. A file the index does not name is dropped. A mismatch stops the run before it signs or uploads.
+The bucket's token is worth less than the signing key and must stay so. Before adding anything the script checks the published `InRelease` against the key, `Packages` against `InRelease` and each `.deb` against `Packages`, and each `.rpm` against the key alone. An `.rpm` must also hold the version its name says, so an old one cannot stand in for a new release. A file the index does not name, or outside its place, is dropped. A mismatch stops the run before it signs or uploads.
 
 A published version never changes: publishing a release again keeps the files that are there, so checksums in clients' cached metadata stay true. This also stops `ot`'s repository from signing every old `.rpm` again at each release.
 

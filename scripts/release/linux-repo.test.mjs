@@ -28,7 +28,7 @@ function deb(dir, version, arch, name = 'opentodo-cli') {
 }
 
 test('the APT repository is signed, complete and keeps the five newest versions', (t) => {
-  if (!has('dpkg-deb') || !has('gpg')) return t.skip('dpkg-deb or gpg is not installed')
+  if (!has('dpkg-deb') || !has('gpg') || !has('gpgv')) return t.skip('dpkg-deb, gpg or gpgv is not installed')
   const dir = mkdtempSync(path.join(tmpdir(), 'linux-repo-'))
   try {
     const gnupg = path.join(dir, 'gnupg')
@@ -91,7 +91,7 @@ test('the APT repository is signed, complete and keeps the five newest versions'
 })
 
 test('a repository of two packages is signed again only while its content is what this key signed', (t) => {
-  if (!has('dpkg-deb') || !has('gpg')) return t.skip('dpkg-deb or gpg is not installed')
+  if (!has('dpkg-deb') || !has('gpg') || !has('gpgv')) return t.skip('dpkg-deb, gpg or gpgv is not installed')
   const dir = mkdtempSync(path.join(tmpdir(), 'linux-repo-'))
   try {
     const newKey = (name) => {
@@ -144,16 +144,44 @@ test('a repository of two packages is signed again only while its content is wha
     assert.ok(!existsSync(planted))
     assert.doesNotMatch(index(), /9\.9\.9/)
 
-    // A changed package, a changed index and another key's index each stop the run.
-    const original = readFileSync(published)
-    writeFileSync(published, 'changed')
-    assert.match(run().stderr, /opentodo_1\.34\.0-1_amd64\.deb differs from the signed index/)
-    writeFileSync(published, original)
+    // A run that stopped after the new Packages and before the new Release is repaired by the next:
+    // the signed Release still finds its own index by hash.
     const packages = path.join(site, 'deb/dists/stable/main/binary-amd64/Packages')
-    const good = readFileSync(packages)
-    writeFileSync(packages, `${good}\n`)
+    writeFileSync(packages, 'the index of a release that never finished')
+    assert.equal(run().status, 0)
+    assert.equal(index().match(/^Package: /gm).length, 4)
+
+    // The previous release's index stays by its hash, the one before it does not.
+    const byHash = path.join(path.dirname(packages), 'by-hash/SHA256')
+    const first = sha256(packages)
+    release('1.35.0')
+    assert.equal(run().status, 0)
+    assert.ok(existsSync(path.join(byHash, first)) && existsSync(path.join(byHash, sha256(packages))))
+    release('1.36.0')
+    assert.equal(run().status, 0)
+    assert.ok(!existsSync(path.join(byHash, first)))
+    assert.match(readFileSync(path.join(site, 'deb/dists/stable/InRelease'), 'utf8'), /^Acquire-By-Hash: yes$/m)
+
+    // A changed package, a changed index, an index nobody signed and another key's index each
+    // stop the run.
+    const newest = path.join(pool('opentodo'), 'opentodo_1.36.0-1_amd64.deb')
+    const original = readFileSync(newest)
+    writeFileSync(newest, 'changed')
+    assert.match(run().stderr, /opentodo_1\.36\.0-1_amd64\.deb differs from the signed index/)
+    writeFileSync(newest, original)
+    const signedIndex = path.join(byHash, sha256(packages))
+    const good = readFileSync(signedIndex)
+    writeFileSync(signedIndex, `${good}\n`)
     assert.match(run().stderr, /Packages does not match its signed Release/)
-    writeFileSync(packages, good)
+    writeFileSync(signedIndex, good)
+    const inRelease = path.join(site, 'deb/dists/stable/InRelease')
+    const signed = readFileSync(inRelease)
+    for (const armor of [[], ['--armor']]) {
+      const stored = execFileSync('gpg', ['--batch', ...armor, '--store', '--output', '-', path.join(site, 'deb/dists/stable/Release')])
+      writeFileSync(inRelease, stored)
+      assert.match(run().stderr, /the published InRelease is not signed with/)
+    }
+    writeFileSync(inRelease, signed)
     assert.match(run(newKey('theirs')).stderr, /the published InRelease is not signed with/)
     assert.equal(run().status, 0)
   } finally {

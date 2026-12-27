@@ -30,7 +30,7 @@ PACKAGES="opentodo opentodo-cli" BASE_URL=${BASE_URL:-https://packages.open-todo
 # A package file never changes once published; everything else is asked for again every time.
 s3 sync "$site" "$bucket" --exclude '*' --include '*.deb' --include '*.rpm' --cache-control 'public, max-age=31536000, immutable'
 fresh() { s3 cp "$site" "$bucket" --recursive --cache-control no-cache --exclude '*' "$@"; }
-fresh --include 'deb/dists/*/Packages*' --include 'rpm/*/repodata/*' --exclude '*/repomd.xml*'
+fresh --include 'deb/dists/*/Packages*' --include 'deb/dists/*/by-hash/*' --include 'rpm/*/repodata/*' --exclude '*/repomd.xml*'
 fresh --include 'deb/dists/*Release*' --include 'rpm/*/repodata/repomd.xml*' --include opentodo.asc --include opentodo.repo
 for d in deb rpm; do
   s3 sync "$site/$d" "$bucket/$d" --delete --cache-control no-cache

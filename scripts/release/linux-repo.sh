@@ -8,7 +8,7 @@
 #   opentodo.repo                                  the DNF/Zypper repository file
 #   deb/pool/main/o/<package>/*.deb
 #   deb/dists/stable/{Release,Release.gpg,InRelease}
-#   deb/dists/stable/main/binary-{amd64,arm64}/Packages{,.gz}
+#   deb/dists/stable/main/binary-{amd64,arm64}/{Packages{,.gz},by-hash/SHA256/*}
 #   rpm/{x86_64,aarch64}/*.rpm (signed), rpm/repodata (repomd.xml signed)
 # PACKAGES names the packages (default opentodo-cli). What <site> already holds is signed again
 # only if this key vouches for it: a .deb the signed index does not list is dropped, one whose
@@ -56,17 +56,28 @@ prune() {
 dists="$site/deb/dists/stable"
 
 # What is already published: the index must carry this key's signature, and every .deb the
-# checksum the index gives it.
+# checksum the index gives it. gpgv, not gpg --decrypt, which accepts a message nobody signed.
+# The index is read by the hash its signed Release names, so a run that stopped before it
+# uploaded the new Release leaves the old one readable. The previous index stays by its hash
+# for one more release, for clients that hold the previous Release.
 listed="$GNUPGHOME/listed"
+previous="$GNUPGHOME/previous"
 : > "$listed"
 if [ -f "$dists/InRelease" ]; then
-  gpg --batch --quiet --decrypt --output "$GNUPGHOME/Release" "$dists/InRelease" 2>/dev/null \
+  gpg --batch --export "$fpr" > "$GNUPGHOME/ours.gpg"
+  gpgv --quiet --keyring "$GNUPGHOME/ours.gpg" --output "$GNUPGHOME/Release" "$dists/InRelease" 2>/dev/null \
     || { echo "the published InRelease is not signed with $fpr" >&2; exit 1; }
   for arch in amd64 arm64; do
-    index="main/binary-$arch/Packages"
-    want=$(awk -v f="$index" '$3 == f && length($1) == 64 { print $1 }' "$GNUPGHOME/Release")
-    [ "$want" = "$(sha256sum "$dists/$index" | cut -d' ' -f1)" ] || { echo "the published $index does not match its signed Release" >&2; exit 1; }
-    awk '/^Filename: / { file = $2 } /^SHA256: / { print $2 "  " file }' "$dists/$index" >> "$listed"
+    for index in "main/binary-$arch/Packages" "main/binary-$arch/Packages.gz"; do
+      want=$(awk -v f="$index" '$3 == f && length($1) == 64 { print $1 }' "$GNUPGHOME/Release")
+      file="$dists/main/binary-$arch/by-hash/SHA256/$want"
+      [ -f "$file" ] || file="$dists/$index"
+      [ "$want" = "$(sha256sum "$file" | cut -d' ' -f1)" ] || { echo "the published $index does not match its signed Release" >&2; exit 1; }
+      mkdir -p "$previous/$arch"
+      cp "$file" "$previous/$arch/$want"
+      case "$index" in *.gz) continue ;; esac
+      awk '/^Filename: / { file = $2 } /^SHA256: / { print $2 "  " file }' "$file" >> "$listed"
+    done
   done
 fi
 find "$site/deb/pool" -type f -name '*.deb' 2>/dev/null | while read -r deb; do
@@ -106,6 +117,9 @@ for arch in amd64 arm64; do
     } >> "$out/Packages"
   done
   gzip -9nc "$out/Packages" > "$out/Packages.gz"
+  mkdir -p "$out/by-hash/SHA256"
+  if [ -d "$previous/$arch" ]; then cp "$previous/$arch"/* "$out/by-hash/SHA256/"; fi
+  for f in Packages Packages.gz; do cp "$out/$f" "$out/by-hash/SHA256/$(sha256sum "$out/$f" | cut -d' ' -f1)"; done
 done
 {
   echo "Origin: OpenTodo"
@@ -114,6 +128,7 @@ done
   echo "Codename: stable"
   echo "Architectures: amd64 arm64"
   echo "Components: main"
+  echo "Acquire-By-Hash: yes"
   echo "Description: OpenTodo packages"
   echo "Date: $(LC_ALL=C date -u '+%a, %d %b %Y %H:%M:%S UTC')"
   echo "SHA256:"
@@ -135,6 +150,15 @@ repo_gpgcheck=1
 gpgkey=$BASE_URL/opentodo.asc
 REPO
 if [ "${LINUX_REPO_RPM:-}" != skip ]; then
+  # Only packages in their place are kept: createrepo_c would index a hidden or nested file too.
+  mkdir -p "$site/rpm"
+  find "$site/rpm" -mindepth 1 ! -type d | while read -r f; do
+    case "${f#"$site/rpm/"}" in
+      */*/* | */.* | .*) rm "$f" ;;
+      x86_64/*.rpm | aarch64/*.rpm) ;;
+      *) rm "$f" ;;
+    esac
+  done
   # New files wait here until they are signed.
   new="$GNUPGHOME/new"
   for arch in x86_64 aarch64; do
@@ -166,6 +190,9 @@ if [ "${LINUX_REPO_RPM:-}" != skip ]; then
     for f in /rpm/*/*.rpm; do
       [ -f "$f" ] || continue
       ours "$f" >/dev/null || { echo "$f is not signed with $FPR" >&2; exit 1; }
+      # An old package under a newer name would pass for that release.
+      name=$(rpm -qp --nosignature --qf "%{arch}/%{name}-%{version}-%{release}.%{arch}.rpm" "$f")
+      [ "/rpm/$name" = "$f" ] || { echo "$f holds $name" >&2; exit 1; }
     done
     for f in /gnupg/new/*/*.rpm; do
       [ -f "$f" ] || continue
