@@ -507,3 +507,35 @@ func TestSearchNotesOperators(t *testing.T) {
 		t.Fatalf("ferry or train = %v", got)
 	}
 }
+
+// Notes carry what the app shows on them (notes-sheets D8): pinned by this user,
+// a template, on the shelf; pinned keeps only those, or only the others.
+func TestNotesPinned(t *testing.T) {
+	f := newFixture(t)
+	f.note("u1", "n1", "Wi-Fi", "home-5G", nil)
+	f.note("u1", "n2", "Meeting", "", map[string]any{"template": true})
+	f.note("u1", "n3", "Old trip", "", map[string]any{"shelved_at": 5})
+	f.task("u1", "t1", "Call plumber", map[string]any{"description": "leak"})
+	f.put("u1", "user_prefs", "me", map[string]any{"favourites": "project:p1,note:n1"})
+	read := func(name string, a map[string]any) map[string]any { return f.mustCall(readToken("u1"), name, a) }
+	marks := map[string]string{}
+	for _, n := range noteList(t, read("list_notes", map[string]any{})) {
+		for _, m := range []string{"pinned", "template", "shelved"} {
+			if n[m] == true {
+				marks[n["id"].(string)] += m
+			}
+		}
+	}
+	if !maps.Equal(marks, map[string]string{"n1": "pinned", "n2": "template", "n3": "shelved"}) {
+		t.Fatalf("marks: %v", marks)
+	}
+	if got := noteList(t, read("list_notes", map[string]any{"pinned": true})); len(got) != 1 || got[0]["id"] != "n1" {
+		t.Fatalf("pinned: %v", got)
+	}
+	if got := noteList(t, read("list_notes", map[string]any{"pinned": false})); len(got) != 3 {
+		t.Fatalf("not pinned: %v", got)
+	}
+	if got := asJSON(t, read("get_note", map[string]any{"id": "n1"}))["note"].(map[string]any); got["pinned"] != true {
+		t.Fatalf("get_note: %v", got)
+	}
+}

@@ -236,8 +236,9 @@ Auth column: **none** = public; **yes** = any session or token (a `read` token o
 | GET/POST/GET/PATCH/DELETE | `/api/v1/views…` | yes | same shape for saved views, see [View fields](#view-fields) |
 | GET | `/api/v1/views/{id}/tasks` | yes | the tasks a saved list view matches now, in its sort: `{tasks:[…], warnings:[…]}`, the task shape of `GET /api/v1/tasks`; see [A view's tasks](#a-views-tasks) |
 | GET/POST/GET/PATCH/DELETE | `/api/v1/reminders…` | yes | same shape for reminders, see [Reminders and push](#reminders-and-push) |
-| GET/POST/GET/PATCH/DELETE | `/api/v1/notes…` | yes | same shape for [standalone notes](#standalone-notes): `{title, description, project_id, labels}`; a read carries `body_version` and `appends` |
+| GET/POST/GET/PATCH/DELETE | `/api/v1/notes…` | yes | same shape for [standalone notes](#standalone-notes): `{title, description, project_id, labels}`; a read carries `body_version`, `appends` and `pinned` |
 | POST | `/api/v1/notes/{id}/append`, `/api/v1/tasks/{id}/note/append` | yes | `{id?, text}` adds Markdown at the end of the note without replacing it → 201 `{entity, entity_id, append_id, body_version}`; see [Appending to a note](#appending-to-a-note); 409 `too_many_appends` past 100 waiting; `read` and `agent` tokens get 403 `insufficient_scope` |
+| PUT/DELETE | `/api/v1/notes/{id}/pin` | yes | [pin or unpin](#pinning-a-note) a standalone note, for yourself only → 200 the note |
 | PUT/DELETE | `/api/v1/notes/{id}/presence` | no | who has the note open, in memory only (notes-presence): PUT `{client, device?, state?}` every few seconds and when the caret moves (`client` 8 to 64 letters, digits, `-` or `_`; `state` your own JSON, at most 1 KB) → `{clients: [{client, user_id, name, state}]}`, the others in the note; `DELETE ?client=&device=` leaves → `{clients}`. The others get a `presence` event `{note, clients}` on the [live stream](sync.md#live-updates); a device silent for 40 s leaves. 409 `limit_reached` past 24 devices, 429 `rate_limited` past 600 a minute |
 | GET/POST/GET/PATCH/DELETE | `/api/v1/objectives…` | yes | same shape for your quarterly and weekly [objectives](#objectives): `{title, period, position, done_at}`; the list takes `?period=<YYYY-Qn or YYYY-Www>` and `?open=true`; 409 `too_many_objectives` past 5 open in a period |
 | PUT | `/api/v1/daily-notes/{day}` | yes | your daily note of `day` (`YYYY-MM-DD`), the same note the apps open for that day → 200 the note, 200 when it came back from the Trash, 201 when it was created from your Daily notes settings (project, template); see [Daily notes](#daily-notes) |
@@ -993,6 +994,10 @@ curl -sS -X PATCH "$OT/api/v1/notes/<note>" -H "Authorization: Bearer $TOKEN" -H
   -H 'If-Match: "1760000000000:server"' -d '{"description":"- network: office"}'
 # 409 {"error":{"code":"body_changed","message":"…","body_version":"1760000050000:<device>"}} when it changed meanwhile
 ```
+
+#### Pinning a note
+
+`PUT /api/v1/notes/{id}/pin` puts a note among your pinned notes and `DELETE` takes it out; both answer 200 with the note, whose `pinned` says which, and sending the same again changes nothing. A pin is yours alone: it is an entry of your Favourites, other members of a shared project never see it, and a viewer can pin a note they may only read. `pinned` is read-only: a `POST` or `PATCH` that carries it leaves the pin as it was. A note in the Trash cannot be pinned (404 `not_found`).
 
 #### Appending to a note
 

@@ -341,6 +341,7 @@ Labels are referenced by name (case-insensitive, a leading `@` is ignored), full
 ot notes                                   # every note, newest change first (same as ot notes list)
 ot notes list --source task --project Home # note, task, project or all; --standalone is --source note
 ot notes list --label work --limit 20
+ot notes list --pinned                     # only the notes you pinned
 ot notes search plumber                    # every word in the title or text, title matches first
 ot notes show 3fa1                         # the text, then text appended that no device merged yet
 ot notes links Trip                        # what the note links to and what links to it
@@ -349,6 +350,7 @@ ot notes add "Meeting" --body-file agenda.md       # or --body-file - for standa
 ot notes edit 3fa1 --title "Wi-Fi at home" --project none --label none
 ot notes edit 3fa1 --body-file notes.md            # replaces the text, see below
 ot notes append Meeting "- decided: ship Friday"   # adds at the end, replaces nothing
+ot notes pin 3fa1 Trip                     # first in the app's Notes, for you only; unpin takes it back
 ot notes rm 3fa1 [--yes]                   # to the Trash
 ot notes to-task "Call the plumber"        # a task with the note's title, text, project and labels; prints its id
 ot task note 8c2a                          # a task's note as Markdown
@@ -585,13 +587,13 @@ Every command accepts `--json`. Stdout then holds only JSON, with the same field
 | `done`, `reopen`, `rm` | `task_result` (one reference) or an array of them: the task plus `ref` (what you typed) and `status` (`completed`, `reopened`, `deleted` or `unchanged`) |
 | `project list` / `add`, `rename`, `archive`, `rm` | array of `project` / `project` |
 | `token list` / `create` / `revoke` | array of `token` / `token_created` (`{token, secret}`) / `token` |
-| `notes list`, `notes search` | array of `note`: `{kind, id, title, project_id, project, label_ids, updated_at, body_version, encrypted}`, `search` adds `snippet` (`[{text, mark}]`) |
+| `notes list`, `notes search` | array of `note`: `{kind, id, title, project_id, project, label_ids, updated_at, body_version, encrypted}`, with `pinned`, `template` or `shelved` when true; `search` adds `snippet` (`[{text, mark}]`) |
 | `notes show`, `add`, `edit`, `task note` | `note_text`: `{kind, id, title, text, appends, body_version, project_id, label_ids, encrypted}` |
 | `notes links` | `note_links`: `{kind, id, title, links: [{kind, id, title, available}], linked_from: [{kind, id, title}]}` |
 | `notes append`, `task note --append` | `note_append`: `{entity, entity_id, append_id, body_version}` |
 | `task occurrences` | `occurrences`: `{series_id, rule, capped, occurrences: [{date, time?, tz?, state, record_id?, due?}]}` |
 | `task occurrence` | `task`: the occurrence's record |
-| `notes rm` / `notes to-task` | `note_result` (the `note` plus `ref` and `status`) or an array of them / `task` |
+| `notes rm`, `pin`, `unpin` / `notes to-task` | `note_result` (the `note` plus `ref` and `status`) or an array of them / `task` |
 | any write command with `--dry-run` | `dry_run` |
 | any failure | `error`: `{"error":{"code":"…","message":"…","exit":N}}` |
 

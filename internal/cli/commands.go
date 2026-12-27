@@ -176,6 +176,7 @@ var cmdSpecs = []cmdSpec{
 	{Name: "notes list", Aliases: []string{"notes ls"}, Summary: "list notes newest first: standalone notes, task notes and project notes (also bare `ot notes`)", Flags: []flagSpec{
 		{Name: "source", Type: "string", Enum: noteSources, Default: "all", Description: "which notes: note (standalone), task, project or all"},
 		{Name: "standalone", Type: "bool", Description: "only standalone notes (same as --source note)"},
+		{Name: "pinned", Type: "bool", Description: "only the notes you pinned"},
 		{Name: "project", Type: "string", Description: "notes of one project (name or id): its notes, its tasks' notes and its own note"},
 		{Name: "label", Type: "string", Description: "notes carrying this label (name or id)"},
 		{Name: "search", Type: "string", Description: "only notes whose title or text contain every word, ranked title matches first (searched on this machine)"},
@@ -184,6 +185,7 @@ var cmdSpecs = []cmdSpec{
 	{Name: "notes search", Summary: "search notes on this machine: every word in the title or text, title matches first, with a snippet", Args: []argSpec{{Name: "text", Required: true, Repeatable: true}}, Flags: []flagSpec{
 		{Name: "source", Type: "string", Enum: noteSources, Default: "all", Description: "which notes: note (standalone), task, project or all"},
 		{Name: "standalone", Type: "bool", Description: "only standalone notes (same as --source note)"},
+		{Name: "pinned", Type: "bool", Description: "only the notes you pinned"},
 		{Name: "project", Type: "string", Description: "notes of one project (name or id)"},
 		{Name: "label", Type: "string", Description: "notes carrying this label (name or id)"},
 		noteLimitFlag,
@@ -207,6 +209,8 @@ var cmdSpecs = []cmdSpec{
 		Flags:  []flagSpec{{Name: "body-file", Type: "string", Description: "read the text from a file, - for standard input"}},
 		Writes: true, DryRun: true, Output: ref("note_append")},
 	{Name: "notes rm", Aliases: []string{"notes delete"}, Summary: "move one or more standalone notes to the Trash", Args: refsArg, Flags: []flagSpec{yesFlag}, Writes: true, Destructive: true, DryRun: true, Output: oneOrMany("note_result")},
+	{Name: "notes pin", Summary: "pin one or more standalone notes: yours only, they come first in the app", Args: refsArg, Writes: true, DryRun: true, Output: oneOrMany("note_result")},
+	{Name: "notes unpin", Summary: "unpin one or more standalone notes", Args: refsArg, Writes: true, DryRun: true, Output: oneOrMany("note_result")},
 	{Name: "notes to-task", Summary: "turn a standalone note into a task (the note goes to the Trash) and print the task id", Args: []argSpec{{Name: "ref", Required: true}}, Writes: true, DryRun: true, Output: ref("task")},
 	{Name: "task show", Summary: "print a task's details, its parent and subtasks, and its reminders, location reminders included (When I arrive at Post office (150 m)); read-only", Args: []argSpec{{Name: "ref", Required: true}},
 		Output: ref("task_detail")},
