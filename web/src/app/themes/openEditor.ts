@@ -18,5 +18,5 @@ export function openTheme(id: string): void {
 
 /** Back to Settings › Appearance, at the Themes row. */
 export function backToAppearance(): void {
-  navigate({ view: 'settings', section: 'appearance', page: 'theme', anchor: 'appearance-your-themes' })
+  navigate({ view: 'settings', section: 'appearance', anchor: 'appearance-your-themes' })
 }
