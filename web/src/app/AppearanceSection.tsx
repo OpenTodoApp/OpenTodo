@@ -36,7 +36,8 @@ import { requestFrameSetting, useFrameState } from './nativeFrame'
 import { setTextSize, TEXT_SIZES, type TextSize, useTextSize } from '../lib/textSize'
 import { readTaskOpen, setTaskOpen, type TaskOpenPref } from '../lib/userPrefs'
 import { useLoaded } from '../lib/useLoaded'
-import { chooseBackgroundPicture } from '../lib/backgroundPictureFile'
+import { backgroundPreset, chooseBackgroundPicture, chooseBackgroundPreset } from '../lib/backgroundPictureFile'
+import { BackgroundGallery } from './BackgroundGallery'
 import { BACKGROUND_PICTURE_MODES, removeBackgroundPicture, setBackgroundPictureMode, useBackgroundPicture, useBackgroundPictureMode, type BackgroundPictureMode, type PictureError } from '../lib/backgroundPicture'
 import { panelOpensPage, readRowClick, ROW_CLICK_LABEL, ROW_CLICK_PREFS, setPanelOpensPage, setRowClick, useServerRowClick, type RowClickMode, type RowClickPref } from '../lib/rowClickPref'
 import { accountRowLayout, ROW_LAYOUTS, setAccountRowLayout, type RowLayout } from '../lib/rowLayout'
@@ -94,34 +95,40 @@ const BACKGROUND_LABEL = translatedMap<BackgroundPictureMode>({ off: msg('Off'),
 const PICTURE_ERROR = translatedMap<PictureError>({
   file: msg('Choose a JPEG, PNG or WebP picture under 15 MB.'),
   storage: msg("This device couldn't keep that picture. Try a smaller one."),
+  download: msg("Couldn't load that picture. Try again when you're online."),
 })
 
 /**
- * A background picture of your own, on this device (background-picture D1): Off, Veil
- * (blurred behind the whole app) or Header (behind a day page's title), once a picture is chosen.
+ * A background picture on this device (background-picture D1): one that comes with OpenTodo
+ * or one's own (background-presets D3), then Off, Veil (blurred behind the whole app) or
+ * Header (behind a day page's title).
  */
 function BackgroundPictureRow() {
   const mode = useBackgroundPictureMode()
   const picture = useBackgroundPicture()
-  const input = useRef<HTMLInputElement>(null)
+  const preset = picture ? backgroundPreset() : null
   const [error, setError] = useState<PictureError | null>(null)
-  const pick = async (file: File | undefined) => {
-    if (input.current) input.current.value = ''
-    if (file) setError(await chooseBackgroundPicture(file))
-  }
+  const copy = rowCopy('appearance', 'backgroundPicture')
   return (
-    <SettingRow id="appearance-background-picture" {...rowCopy('appearance', 'backgroundPicture')} control={
-      <div className="flex min-w-0 flex-col items-start gap-2 sm:items-end">
-        {picture && <Segmented label={t('Background picture')} items={BACKGROUND_PICTURE_MODES} labels={BACKGROUND_LABEL} value={mode} onChange={setBackgroundPictureMode} testId="appearance-background-picture" />}
-        <div className="flex flex-wrap gap-2">
-          <Button variant="secondary" size="sm" onClick={() => input.current?.click()}>{picture ? t('Change picture') : t('Choose picture')}</Button>
-          {picture && <Button variant="ghost" size="sm" onClick={() => { setError(null); removeBackgroundPicture() }}>{t('Remove picture')}</Button>}
-          <input ref={input} type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" className="sr-only" tabIndex={-1} aria-hidden="true"
-            data-testid="background-picture-file" onChange={(e) => void pick(e.target.files?.[0])} />
+    <div id="appearance-background-picture" tabIndex={-1} data-setting-row="appearance-background-picture"
+      className="space-y-3 py-4 outline-none focus-visible:rounded-control focus-visible:ring-2 focus-visible:ring-focus">
+      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-8">
+        <div className="min-w-0">
+          <p className="text-body font-medium text-strong">{copy.label}</p>
+          {copy.description && <p className="mt-1 text-meta leading-relaxed text-muted">{copy.description}</p>}
         </div>
-        {error && <ErrorText role="alert">{PICTURE_ERROR[error]}</ErrorText>}
+        {picture && (
+          <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+            <Segmented label={t('Background picture')} items={BACKGROUND_PICTURE_MODES} labels={BACKGROUND_LABEL} value={mode} onChange={setBackgroundPictureMode} testId="appearance-background-picture" />
+            <Button variant="ghost" size="sm" onClick={() => { setError(null); removeBackgroundPicture() }}>{t('Remove picture')}</Button>
+          </div>
+        )}
       </div>
-    } />
+      <BackgroundGallery picture={picture} preset={preset} testId="background-picture"
+        onPreset={async (id) => setError(await chooseBackgroundPreset(id))}
+        onFile={async (file) => setError(await chooseBackgroundPicture(file))} />
+      {error && <ErrorText role="alert">{PICTURE_ERROR[error]}</ErrorText>}
+    </div>
   )
 }
 
