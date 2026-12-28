@@ -8699,5 +8699,13 @@
   "Spouse": "Ægtefælle",
   "The diary and photos are not brought over.": "Dagbogen og billederne kommer ikke med.",
   "Choose the file named Everything (JSON) from OpenTodo People.": "Vælg filen “Everything” (JSON) fra OpenTodo People.",
-  "Everyone in this file is already in People.": "Alle i denne fil er her allerede."
+  "Everyone in this file is already in People.": "Alle i denne fil er her allerede.",
+  "Who you know, and what is open with them": "Hvem du kender, og hvad der er åbent med dem",
+  "Targets with a date and progress": "Mål med dato og fremskridt",
+  "A few aims for the quarter and the week": "Nogle få mål for kvartalet og ugen",
+  "This week or next, without a date": "Denne uge eller næste, uden dato",
+  "Tasks by the energy they need": "Opgaver efter den energi, de kræver",
+  "Billable work and the text for the invoice": "Fakturerbart arbejde og teksten til fakturaen",
+  "For everyone in this workspace": "For alle i dette arbejdsområde",
+  "Just for you": "Kun for dig"
 }

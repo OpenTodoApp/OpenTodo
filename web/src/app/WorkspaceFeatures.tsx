@@ -3,16 +3,17 @@
 // and admins switch them for everyone in the workspace, online only; everyone else
 // sees them disabled. A switch writes one key through PATCH, merged on the server.
 import { useState } from 'react'
-import { Icon, type IconName } from '../ui'
+import type { IconName } from '../ui'
 import { FEATURE_DISCOVERY_ORDER, FEATURES, featureLine, featureName, featureOn, type FeatureId } from '../lib/features'
 import { openHelp } from '../lib/helpRequest'
 import { t } from '../lib/i18n'
 import type { Workspace } from '../lib/types'
 import { workspaceApi } from '../lib/workspaceApi'
 import { act } from './actionError'
+import { FeatureTile } from './FeatureTile'
 import { manages } from './workspaceRoles'
 
-const FEATURE_ICON: Partial<Record<FeatureId, IconName>> = {
+export const FEATURE_ICON: Partial<Record<FeatureId, IconName>> = {
   habits: 'flame',
   calendar: 'calendar-sync',
   notes: 'notebook-pen',
@@ -48,19 +49,9 @@ export default function WorkspaceFeatures({ ws, online, described = false, wide 
         {(described ? FEATURE_DISCOVERY_ORDER : FEATURES).map((id) => {
           const checked = chosen ? chosen.includes(id) : pending[id] ?? featureOn(ws, id)
           return (
-            <button key={id} id={`feature-${id}`} type="button" role="switch" aria-checked={checked}
-              disabled={!canManage || !online} data-feature-switch={id}
-              onClick={() => flip(id, !checked)}
-              className={`touch-target flex flex-col items-start ${described ? 'justify-start' : 'justify-between'} gap-2 rounded-card border p-3 text-start transition duration-(--duration-ui) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-60 ${checked ? 'border-accent bg-accent-soft text-on-accent-soft' : 'border-default bg-surface text-default hover:bg-sunken'}`}>
-              <div className="flex w-full items-center justify-between gap-2">
-                <Icon name={FEATURE_ICON[id] ?? 'sliders-horizontal'} size="sm" className={checked ? 'text-accent' : 'text-muted'} />
-                <span className={`text-hint font-medium ${checked ? 'text-accent' : 'text-faint'}`}>{checked ? t('On') : t('Off')}</span>
-              </div>
-              <span className="flex flex-col gap-0.5">
-                <span className="text-body font-medium leading-snug">{featureName(id)}</span>
-                {described && <span className={`text-meta leading-snug ${checked ? 'text-on-accent-soft' : 'text-muted'}`} data-feature-line>{featureLine(id)}</span>}
-              </span>
-            </button>
+            <FeatureTile key={id} id={id} icon={FEATURE_ICON[id] ?? 'sliders-horizontal'} name={featureName(id)}
+              line={described ? featureLine(id) : undefined} checked={checked} disabled={!canManage || !online}
+              onToggle={() => flip(id, !checked)} />
           )
         })}
       </div>

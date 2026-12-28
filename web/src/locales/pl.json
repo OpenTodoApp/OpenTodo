@@ -8699,5 +8699,13 @@
   "Spouse": "Małżeństwo",
   "The diary and photos are not brought over.": "Dziennik i zdjęcia nie są przenoszone.",
   "Choose the file named Everything (JSON) from OpenTodo People.": "Wybierz plik „Everything” (JSON) z OpenTodo People.",
-  "Everyone in this file is already in People.": "Wszystkie osoby z tego pliku już tu są."
+  "Everyone in this file is already in People.": "Wszystkie osoby z tego pliku już tu są.",
+  "Who you know, and what is open with them": "Kogo znasz i co masz z nimi otwarte",
+  "Targets with a date and progress": "Cele z datą i postępem",
+  "A few aims for the quarter and the week": "Kilka celów na kwartał i tydzień",
+  "This week or next, without a date": "Ten tydzień lub następny, bez daty",
+  "Tasks by the energy they need": "Zadania według energii, jakiej wymagają",
+  "Billable work and the text for the invoice": "Praca do rozliczenia i tekst na fakturę",
+  "For everyone in this workspace": "Dla wszystkich w tej przestrzeni roboczej",
+  "Just for you": "Tylko dla ciebie"
 }

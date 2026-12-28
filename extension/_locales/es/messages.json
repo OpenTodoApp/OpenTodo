@@ -252,6 +252,10 @@
     "message": "Guarda primero la dirección del servidor.",
     "description": "A token was given before a server address."
   },
+  "tokenEmpty": {
+    "message": "Primero pega un token.",
+    "description": "Check and save token was pressed with the token field empty."
+  },
   "tokenHttp": {
     "message": "Los tokens solo viajan por https. Usa una dirección https (o localhost); la pantalla de captura sigue funcionando.",
     "description": "A token for a plain http address."

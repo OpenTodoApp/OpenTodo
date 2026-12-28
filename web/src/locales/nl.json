@@ -8699,5 +8699,13 @@
   "Spouse": "Echtgenoot of echtgenote",
   "The diary and photos are not brought over.": "Het dagboek en de foto’s worden niet overgenomen.",
   "Choose the file named Everything (JSON) from OpenTodo People.": "Kies het bestand ‘Everything’ (JSON) uit OpenTodo People.",
-  "Everyone in this file is already in People.": "Iedereen in dit bestand staat er al."
+  "Everyone in this file is already in People.": "Iedereen in dit bestand staat er al.",
+  "Who you know, and what is open with them": "Wie je kent, en wat er met hen openstaat",
+  "Targets with a date and progress": "Doelen met een datum en voortgang",
+  "A few aims for the quarter and the week": "Een paar doelen voor het kwartaal en de week",
+  "This week or next, without a date": "Deze week of volgende, zonder datum",
+  "Tasks by the energy they need": "Taken naar de energie die ze vragen",
+  "Billable work and the text for the invoice": "Factureerbaar werk en de tekst voor de factuur",
+  "For everyone in this workspace": "Voor iedereen in deze werkruimte",
+  "Just for you": "Alleen voor jou"
 }

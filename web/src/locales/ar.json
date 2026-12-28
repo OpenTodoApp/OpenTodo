@@ -8699,5 +8699,13 @@
   "Spouse": "زوج أو زوجة",
   "The diary and photos are not brought over.": "لا تُنقل اليوميات والصور.",
   "Choose the file named Everything (JSON) from OpenTodo People.": "اختر ملف «Everything» ‏(JSON) من OpenTodo People.",
-  "Everyone in this file is already in People.": "كل من في هذا الملف موجودون هنا بالفعل."
+  "Everyone in this file is already in People.": "كل من في هذا الملف موجودون هنا بالفعل.",
+  "Who you know, and what is open with them": "من تعرفهم، وما هو مفتوح معهم",
+  "Targets with a date and progress": "أهداف بتاريخ وتقدّم",
+  "A few aims for the quarter and the week": "بعض الغايات للربع والأسبوع",
+  "This week or next, without a date": "هذا الأسبوع أو القادم، بلا تاريخ",
+  "Tasks by the energy they need": "المهام حسب الطاقة التي تحتاجها",
+  "Billable work and the text for the invoice": "العمل القابل للفوترة ونص الفاتورة",
+  "For everyone in this workspace": "لكل من في مساحة العمل هذه",
+  "Just for you": "لك وحدك"
 }
