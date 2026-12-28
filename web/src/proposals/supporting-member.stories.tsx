@@ -6,7 +6,9 @@ import { Avatar, Button, Dialog, Field, Input, LinkButton, SettingRow, SettingsS
 // Supporting member: an optional thank-you for whoever has paid once, one-off or monthly, through
 // GitHub Sponsors or Buy Me a Coffee. It unlocks nothing and lasts forever. The maintainer chose the
 // stamp of the year (a heart on the avatar and a member's card were not chosen) and asked for more
-// decoration around it: the arrival, the album, the postcard and the postmark on a finished day.
+// decoration around it: the arrival with a letter, the album, the postcard and the postmark on a
+// finished day. The letter is a draft made from the maintainer's words on open-todo.app/support/;
+// it needs their approval before it ships.
 const NAME = 'Ada Lovelace'
 const INK = '#0f172a'
 const noop = () => {}
@@ -17,12 +19,14 @@ const MOTION = `
   .sm-land { animation: sm-land 420ms cubic-bezier(0.22, 1, 0.36, 1) both; transform-box: fill-box; transform-origin: center; }
   .sm-press { animation: sm-press 200ms cubic-bezier(0.5, 0, 0.9, 0.5) 700ms both; transform-box: fill-box; transform-origin: center; }
   .sm-press-now { animation: sm-press 200ms cubic-bezier(0.5, 0, 0.9, 0.5) 250ms both; }
+  .sm-open { animation: sm-open 520ms cubic-bezier(0.22, 1, 0.36, 1) both; }
   .sm-flip { transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1); }
   .sm-tilt { transition: transform 160ms ease-out; }
   .sm-worn { transition: transform 160ms ease-out; }
 }
 .sm-worn-link:hover .sm-worn, .sm-worn-link:focus-visible .sm-worn { transform: rotate(-8deg) scale(1.25); }
 @keyframes sm-land { from { transform: translateY(-46px) rotate(9deg) scale(1.15); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes sm-open { from { transform: translateY(48px) scale(0.96); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes sm-press { from { transform: scale(1.7); opacity: 0; } to { transform: none; opacity: 1; } }
 `
 const Motion = () => <style>{MOTION}</style>
@@ -83,7 +87,7 @@ function Stamp({ year, width = 96 }: { year: Year; width?: number }) {
 }
 
 /** A round postmark, 80 by 80, in the current colour. */
-function PostmarkArt({ around, day, waves = false }: { around: string; day: string; waves?: boolean }) {
+function PostmarkArt({ around, day, waves }: { around: string; day: string; waves?: 'left' | 'right' }) {
   const id = useId()
   return (
     <g fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
@@ -92,42 +96,90 @@ function PostmarkArt({ around, day, waves = false }: { around: string; day: stri
       <text fontSize="8.5" fontWeight="700" fill="currentColor" stroke="none"><textPath href={`#${id}`} textLength="166" lengthAdjust="spacing">{around}</textPath></text>
       <text x="40" y="38" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="currentColor" stroke="none">{day}</text>
       <path d="m33 47 5 5 9-9" strokeWidth="2.4" />
-      {waves && [24, 35, 46, 57].map((y) => <path key={y} d={`M80 ${y}q6-6 12 0t12 0 12 0 12 0`} />)}
+      {waves && [24, 35, 46, 57].map((y) => <path key={y} d={`M${waves === 'left' ? -48 : 80} ${y}q6-6 12 0t12 0 12 0 12 0`} />)}
     </g>
   )
 }
 const THANKS = 'OPENTODO · THANK YOU · '
 
 /** The first stamp of a member, cancelled across its corner: dark on the paper, white on the picture. */
-function PostedStamp({ year = 2026, width = 200, animate = false }: { year?: Year; width?: number; animate?: boolean }) {
+function PostedStamp({ year = 2026, width = 200, animate = false, side = 'left' }: { year?: Year; width?: number; animate?: boolean; side?: 'left' | 'right' }) {
   const id = useId()
-  const mark = <g transform="rotate(-10 110 48) translate(64 6)"><PostmarkArt around={THANKS} day="28 DEC" waves /></g>
+  // On the settings page the stamp comes first; on an envelope it sits at the right, the waves before it.
+  const x = side === 'left' ? 10 : 100
+  const press = animate ? 'sm-press' : ''
+  const mark = side === 'left'
+    ? <g transform="rotate(-10 110 48) translate(64 6)"><PostmarkArt around={THANKS} day="28 DEC" waves="right" /></g>
+    : <g transform="rotate(-10 90 48) translate(56 14)"><PostmarkArt around={THANKS} day="28 DEC" waves="left" /></g>
   return (
     <svg viewBox="0 0 206 140" width={width} height={width * 0.68} role="img" aria-label={`Your ${year} stamp, postmarked 28 December`} className="max-w-full shrink-0 overflow-visible">
-      <clipPath id={`${id}p`}><rect x="10" y="10" width="96" height="120" /></clipPath>
-      <clipPath id={`${id}a`}><rect x="19" y="19" width="78" height="102" /></clipPath>
-      <g className={`text-muted ${animate ? 'sm-press' : ''}`}>{mark}</g>
-      <g className={animate ? 'sm-land' : ''} style={PAPER_EDGE}><g transform="translate(10 10)"><StampArt year={year} /></g></g>
-      <g clipPath={`url(#${id}p)`} style={{ color: INK }}><g className={animate ? 'sm-press' : ''}>{mark}</g></g>
-      <g clipPath={`url(#${id}a)`}>
-        <g className={animate ? 'sm-press' : ''}><rect x="0" y="0" width="206" height="140" fill="none" /><g style={{ color: ART[year].ground }} strokeWidth="6">{mark}</g><g style={{ color: '#fff' }}>{mark}</g></g>
-      </g>
+      <clipPath id={`${id}p`}><rect x={x} y="10" width="96" height="120" /></clipPath>
+      <clipPath id={`${id}a`}><rect x={x + 9} y="19" width="78" height="102" /></clipPath>
+      <g className={`${side === 'left' ? 'text-muted' : ''} ${press}`}>{mark}</g>
+      <g className={animate ? 'sm-land' : ''} style={PAPER_EDGE}><g transform={`translate(${x} 10)`}><StampArt year={year} /></g></g>
+      <g clipPath={`url(#${id}p)`} style={{ color: INK }}><g className={press}>{mark}</g></g>
+      <g clipPath={`url(#${id}a)`}><g className={press}><g style={{ color: '#fff' }}>{mark}</g></g></g>
     </svg>
   )
 }
 
-// ---- 1. The arrival ----
-export function Arrival() {
-  const [run, setRun] = useState(0)
+// ---- 1. The arrival and the letter ----
+const LETTER = {
+  en: {
+    dear: 'Dear Ada,',
+    body: [
+      'thank you.',
+      "I've been building on other people's open-source work for years: their tools, their answers, their evenings and weekends. OpenTodo is my way of giving some of that back.",
+      "You didn't have to pay for it. It's free, nothing was locked, and you chipped in anyway. That buys me a few more evenings to work on it, and it helps OpenTodo stay free for everyone.",
+      "So here is a stamp with your year on it. It does nothing at all, except say that you helped. It's yours for good.",
+      'If something breaks, or you have an idea, write to me. Every message gets read.',
+      'Enjoy the app.',
+    ],
+    ps: "P.S. The stamp won't do your to-dos for you. Sorry.",
+  },
+  it: {
+    dear: 'Ciao Ada,',
+    body: [
+      'grazie.',
+      "Da anni costruisco sul lavoro open source di altre persone: i loro strumenti, le loro risposte, le loro sere e i loro fine settimana. OpenTodo è il mio modo di restituire qualcosa.",
+      'Potevi non pagare nulla. È gratis, niente era bloccato, e hai dato una mano lo stesso. Per me vuol dire qualche sera in più per lavorarci, e aiuta OpenTodo a restare gratis per tutti.',
+      "Ecco quindi un francobollo con il tuo anno. Non fa assolutamente nulla, tranne dire che hai aiutato. È tuo per sempre.",
+      "Se qualcosa si rompe, o hai un'idea, scrivimi. Leggo ogni messaggio.",
+      'Goditi OpenTodo.',
+    ],
+    ps: 'P.S. Il francobollo non farà le cose da fare al posto tuo. Mi dispiace.',
+  },
+}
+export type LetterLanguage = keyof typeof LETTER
+
+function Letter({ language = 'en' }: { language?: LetterLanguage }) {
+  const l = LETTER[language]
   return (
-    <div className="flex flex-col items-center gap-5 p-6 text-center">
+    <article lang={language} aria-label="Letter" className="sm-open w-full max-w-[34rem] rounded-card px-6 py-8 text-start text-prose sm:px-12 sm:py-11" style={{ background: '#fff', color: INK, ...PAPER_EDGE }}>
+      <div className="mb-5 flex items-start justify-between gap-4"><p className="pt-2 font-semibold">{l.dear}</p><PostedStamp width={132} side="right" /></div>
+      <div className="space-y-4">{l.body.map((p) => <p key={p}>{p}</p>)}</div>
+      <p className="mt-6 text-h2 italic">Raffaele</p>
+      <p className="mt-6 text-body">{l.ps}</p>
+    </article>
+  )
+}
+function Envelope() {
+  return (
+    <div className="relative aspect-[1.6] w-full max-w-[27rem] rounded-card" style={{ background: '#fff', color: INK, ...PAPER_EDGE }}>
+      <div className="absolute end-[4%] top-[6%] w-[48%]"><PostedStamp width={206} side="right" animate /></div>
+      <div className="absolute bottom-[14%] start-[9%] text-start text-prose"><p className="font-semibold">{NAME}</p><p>Supporting member</p><p>since 2026</p></div>
+    </div>
+  )
+}
+export function Arrival({ language, opened = false }: { language?: LetterLanguage; opened?: boolean }) {
+  const [open, setOpen] = useState(opened)
+  return (
+    <div className="flex flex-col items-center gap-6 py-2 text-center">
       <Motion />
-      <PostedStamp key={run} width={260} animate />
-      <div>
-        <p className="text-h2 text-strong">You keep OpenTodo free, Ada</p>
-        <p className="mt-2 text-body text-muted">OpenTodo is made by one person, for everyone. You are a supporting member now, for good.</p>
-      </div>
-      <Button size="sm" icon="rotate-ccw" onClick={() => setRun(run + 1)}>Play again</Button>
+      {open ? <Letter language={language} /> : <Envelope />}
+      {open
+        ? <Button size="sm" icon="rotate-ccw" onClick={() => setOpen(false)}>Play again</Button>
+        : <><p className="text-h2 text-strong">You have mail, Ada</p><Button variant="primary" onClick={() => setOpen(true)}>Open the letter</Button></>}
     </div>
   )
 }
@@ -197,11 +249,11 @@ export function Postcard() {
             </svg>
           </div>
           <div className={face} aria-hidden={!back} style={{ transform: 'rotateY(180deg)', background: '#fff', color: INK }}>
-            <svg viewBox="0 0 540 360" role="img" aria-label="Dear Ada, thank you. OpenTodo is free for everyone because some people choose to help. You are one of them. pixari" className="h-full w-full">
+            <svg viewBox="0 0 540 360" role="img" aria-label="Dear Ada, thank you. OpenTodo is free for everyone because some people choose to help. You are one of them. Raffaele" className="h-full w-full">
               <path d="M282 34v292" stroke="#cbd5e1" strokeWidth="1.5" />
               <g fontSize="17" fill={INK}>
                 {['Dear Ada,', '', 'thank you.', '', 'OpenTodo is free for', 'everyone because some', 'people choose to help.', 'You are one of them.'].map((l, i) => <text key={i} x="34" y={62 + i * 26}>{l}</text>)}
-                <text x="34" y="300" fontSize="20" fontWeight="650" fontStyle="italic">pixari</text>
+                <text x="34" y="300" fontSize="20" fontWeight="650" fontStyle="italic">Raffaele</text>
               </g>
               <g transform="translate(424 30) scale(.86)"><StampArt year={2026} /><rect width="96" height="120" fill="none" stroke="#cbd5e1" strokeWidth="0.6" /></g>
               <g transform="rotate(-10 376 72) translate(318 34)" style={{ color: '#475569' }}><PostmarkArt around={THANKS} day="28 DEC" /></g>
@@ -258,7 +310,7 @@ export function MemberPage() {
           <div className="min-w-0">
             <p className="text-h2 text-strong">Thank you, Ada</p>
             <p className="mt-1 text-body text-muted">Supporting member since 2026</p>
-            <div className="mt-4 flex flex-wrap gap-2"><Button size="sm" onClick={noop}>Open album</Button><Button size="sm" onClick={noop}>See postcard</Button></div>
+            <div className="mt-4 flex flex-wrap gap-2"><Button size="sm" onClick={noop}>Read letter</Button><Button size="sm" onClick={noop}>Open album</Button><Button size="sm" onClick={noop}>See postcard</Button></div>
           </div>
         </div>
         <SettingRow label="Stamp beside my name" control={<Switch checked={show} onChange={setShow} label="Stamp beside my name" hideLabel />} />
@@ -302,6 +354,8 @@ const meta: Meta = { title: 'Proposals/supporting-member', tags: ['no-visual', '
 export default meta
 export const Page: StoryObj = { name: 'Settings page', render: () => <MemberPage /> }
 export const Arrives: StoryObj = { name: 'Extra 1: Arrival', render: () => <Arrival /> }
+export const LetterOpen: StoryObj = { name: 'Extra 1: Letter', render: () => <Arrival opened /> }
+export const LetterItalian: StoryObj = { name: 'Extra 1: Letter, Italian', render: () => <Arrival opened language="it" /> }
 export const AlbumFirst: StoryObj = { name: 'Extra 2: Album, first year', render: () => <Album until={2026} /> }
 export const AlbumLater: StoryObj = { name: 'Extra 2: Album, 2029', render: () => <Album /> }
 export const Card: StoryObj = { name: 'Extra 3: Postcard', render: () => <Postcard /> }
