@@ -15,10 +15,12 @@ import { resettable } from './moduleState'
 
 export const BACKGROUND_PICTURE_MODE_KEY = 'opentodo.backgroundPicture'
 export const BACKGROUND_PICTURE_DATA_KEY = 'opentodo.backgroundPictureData'
+/** Which picture that comes with OpenTodo the kept one is (background-presets D2); none for a picture of one's own. */
+export const BACKGROUND_PICTURE_PRESET_KEY = 'opentodo.backgroundPicturePreset'
 export const BACKGROUND_PICTURE_MODES = ['off', 'veil', 'header'] as const
 export type BackgroundPictureMode = (typeof BACKGROUND_PICTURE_MODES)[number]
 
-export type PictureError = 'file' | 'storage'
+export type PictureError = 'file' | 'storage' | 'download'
 
 const mode = createStoredValue<BackgroundPictureMode>(BACKGROUND_PICTURE_MODE_KEY, {
   parse: (raw) => BACKGROUND_PICTURE_MODES.find((m) => m === raw) ?? 'off',
@@ -39,6 +41,7 @@ export const BACKGROUND_PICTURE_WORKSPACE_KEY = 'opentodo.backgroundPictureWorks
 export const WS_ID = /^[A-Za-z0-9_-]{1,64}$/
 export const wsModeKey = (id: string) => `${BACKGROUND_PICTURE_MODE_KEY}.ws.${id}`
 export const wsDataKey = (id: string) => `${BACKGROUND_PICTURE_DATA_KEY}.ws.${id}`
+export const wsPresetKey = (id: string) => `${BACKGROUND_PICTURE_PRESET_KEY}.ws.${id}`
 const JPEG = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/
 
 const storedPictureWorkspace = () => ((v) => (v && WS_ID.test(v) ? v : ''))(readString(BACKGROUND_PICTURE_WORKSPACE_KEY))
@@ -73,6 +76,7 @@ export function setBackgroundPictureMode(next: BackgroundPictureMode): void {
 }
 
 export function removeBackgroundPicture(): void {
+  writeString(BACKGROUND_PICTURE_PRESET_KEY, null)
   picture.set(null)
   mode.set('off')
   applyBackgroundPicture()

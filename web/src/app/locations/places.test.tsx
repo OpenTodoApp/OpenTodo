@@ -216,7 +216,7 @@ describe('New location: address search', () => {
     const address = document.querySelector<HTMLInputElement>('[data-address-field]')!
     await type(address, 'via roma 10 tor')
     await waitFor(() => !!document.querySelector('[data-address-results] [role="option"]'), 'a result')
-    expect(document.body.textContent).toContain('Powered by Geoapify')
+    expect(document.querySelector('[data-search-credit]')!.textContent).toBe('© OpenStreetMap contributors · Powered by Geoapify')
     await click(document.querySelector('[data-address-results] [role="option"]')!)
     const inputs = [...document.querySelectorAll<HTMLInputElement>('[data-new-place] input')]
     expect(inputs.map((i) => i.value)).toEqual(['Via Roma 10', 'Via Roma 10, 10121 Torino, Italia', '45.068, 7.682'])

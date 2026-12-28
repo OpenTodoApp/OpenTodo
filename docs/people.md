@@ -22,6 +22,8 @@ Open **People** from the sidebar's space switch and choose **New person**. A nam
 
 ## What is open with someone
 
+<picture><source srcset="images/people-person-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/people-person-light.webp" alt="Marco Rossi's page: Waiting on, To talk about and To do, and beside them when you were last in touch, his circle, his ties to Giulia and Lena, Lisbon with the time there, and his birthday in nine days."></picture>
+
 A person's page lists your open tasks with them, from every workspace:
 
 - **Waiting on**: tasks you wait on them for, the longest wait first.
@@ -54,6 +56,8 @@ A person's form holds their **Birthday**, other days that matter and **Gift idea
 
 ## Orbit
 
+<picture><source srcset="images/people-orbit-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/people-orbit-light.webp" alt="Orbit: ten people on rings around you, family closest, close friends further out and old friends on the outer ring, with lines for the ties between them."></picture>
+
 **Orbit** shows everyone in a circle with a rhythm around you. The ring is how often you want to hear from them; someone you have not heard from for longer moves out from it, never as far as the next ring. Choose a face to open the person. The lines are ties, on a wide screen. Beside the picture the same people are listed, the longest over their rhythm first, and a menu limits both to one circle. When a ring is too full, the list still has everyone.
 
 ## Places
@@ -67,6 +71,8 @@ A person's form holds where they **live** and their **time zone**, which is fill
 **More about them** in the form holds up to 30 lines of your own, such as "Shoe size: 39". The labels you used on other people are offered while you type.
 
 ## People in Today
+
+<picture><source srcset="images/people-today-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/people-today-light.webp" alt="Today: In touch above the tasks, with Ana Lima's birthday and three people you have not heard from for longer than their rhythm, each with a check."></picture>
 
 Above its tasks, Today shows whose birthday or other day it is, and up to three people you have not heard from for longer than their rhythm. Choose a name to open the person, or its check when you have been in touch. **Not now** on their page hides them for a week. Someone new is counted from the day you added them, and nothing is ever sent, to them or to you.
 

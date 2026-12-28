@@ -51,11 +51,11 @@ func planningProps() map[string]any {
 		"blocked_by": map[string]any{"type": "array", "maxItems": opsync.MaxBlockedBy, "items": map[string]any{"type": "string"},
 			"description": "Ids of tasks this one waits for (same project sharing, never itself, no cycles); an empty array removes every blocker."},
 		"location": map[string]any{"type": []string{"object", "null"}, "additionalProperties": false,
-			"description": "Where the task happens: a saved location by place_id (its name, address and coordinates are copied), or a name, an address and/or lat and lon; null removes it.",
+			"description": "Where the task happens: a saved location by place_id (its name, address and coordinates are copied), or a name, an address and/or lat and lon. A name or address matching one saved location links it; a full street address without lat and lon gets its point on the map from the server's address search (see locations in the result). null removes it.",
 			"properties": map[string]any{
 				"place_id": map[string]any{"type": "string", "description": "Id of one of the user's saved locations."},
 				"name":     map[string]any{"type": "string", "maxLength": location.MaxName, "description": "Place name."},
-				"address":  map[string]any{"type": "string", "maxLength": location.MaxAddress, "description": "Street address."},
+				"address":  map[string]any{"type": "string", "maxLength": location.MaxAddress, "description": "Full street address with house number, postcode and town, as written on an invitation."},
 				"lat":      map[string]any{"type": "number", "minimum": -90, "maximum": 90, "description": "Latitude."},
 				"lon":      map[string]any{"type": "number", "minimum": -180, "maximum": 180, "description": "Longitude."},
 			}},
@@ -201,6 +201,10 @@ func (snap *snapshot) locationValue(p string, v json.RawMessage, c Caller) (json
 	l, err := decodeLocationArg(v)
 	if err != nil {
 		return nil, argErr(p + err.Error())
+	}
+	if l.PlaceID == "" && l.Lat == nil {
+		// A saved location named or addressed as written (agent-locations).
+		l.PlaceID = snap.savedPlaceFor(l.Name, l.Address)
 	}
 	if l.PlaceID != "" {
 		pl, ok := snap.places[l.PlaceID]

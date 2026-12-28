@@ -401,7 +401,7 @@ func filterPlanning(tasks, all []task, which string, available func(task) bool, 
 		case "someday":
 			keep = inbox.Someday(plannedOf(t))
 		case "anytime":
-			keep = inbox.Anytime(plannedOf(t)) && (t.ParentID == nil || !inbox.HeldBack(*t.ParentID, today, above))
+			keep = inbox.Anytime(plannedOf(t)) && (t.ParentID == nil || !inbox.HeldBack(*t.ParentID, above))
 		case "blocked":
 			keep = t.CompletedAt == nil && blocked(t)
 		case "available":

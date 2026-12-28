@@ -33,7 +33,7 @@ import { createNote } from '../../lib/noteOps'
 import { NOTE_SORTS, pickNoteSort, readNoteSort, sortNotes, writeNoteSort, type NoteSort, type NoteSortBy } from '../../lib/noteSort'
 import { useNoteRows } from '../../lib/noteRows'
 import type { SnippetSegment } from '../../lib/noteSearch'
-import type { Label, Membership, Project } from '../../lib/types'
+import type { Label, Membership, Project, Task } from '../../lib/types'
 import { readJSON, readString, writeJSON, writeString } from '../../lib/deviceStorage'
 import { canEditTasks, roleOf } from '../../lib/sharing'
 import { keysOf } from '../../lib/shortcuts'
@@ -44,7 +44,7 @@ import { t } from '../../lib/i18n'
 import { act } from '../actionError'
 import { contextForRowMenu, holdForRowMenu } from '../rowMenuHold'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
-import { navigate, NOTES_VIEW_KEY, NOTES_VIEW_LIST, useRoute, type Route } from '../router'
+import { navigate, NOTES_VIEW_KEY, NOTES_VIEW_LIST, routePath, useRoute, type Route } from '../router'
 import { useShortcutScope } from '../shortcuts'
 import { relativeLabel } from '../task-detail/RelativeTime'
 import { NoteSearchField } from './NoteSearchField'
@@ -341,6 +341,23 @@ function NoteRowMenu({ entry, pinned, editable, onPin }: { entry: NoteEntry; pin
     onMakeTask={editable ? () => void makeTask(entry.id) : undefined} makeTaskKey={keysOf('notes.make-task')}
     shelved={!!entry.shelved} onShelve={editable ? () => shelveOne([entry], entry.id) : undefined} shelveKey={keysOf('notes.shelve')}
     onTurnIntoTask={editable ? () => void turnNoteIntoTask(entry.id) : undefined} onDelete={editable ? () => void deleteNote(entry.id) : undefined} />
+}
+
+/**
+ * Notes narrowed to one project: how many open tasks it has, as a link to its page
+ * (project-notes-together D3). Not drawn for several projects or none open.
+ */
+export function ProjectTasksLink({ tokens, tasks, projectById }: { tokens: readonly NoteToken[]; tasks: readonly Task[]; projectById: Map<string, Project> }) {
+  const ins = tokens.filter((x) => x.key === 'in')
+  const project = ins.length === 1 && ins[0].key === 'in' ? projectById.get(ins[0].id) : undefined
+  const open = project ? tasks.filter((x) => x.project_id === project.id && !x.deleted_at && !x.completed_at && !x.habit).length : 0
+  if (!project || open === 0) return null
+  return (
+    <a href={routePath({ view: 'project', id: project.id })} className="mb-2 inline-flex min-h-9 items-center gap-1.5 rounded-control px-2 text-meta text-muted hover:text-strong focus-visible:outline-2 focus-visible:outline-focus"
+      onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); navigate({ view: 'project', id: project.id }) }} data-notes-project-tasks={project.id}>
+      <Icon name="circle-check-big" size="sm" />{t('{n, plural, one {# open task} other {# open tasks}}', { n: open })}<Icon name="arrow-right" size="xs" />
+    </a>
+  )
 }
 
 /** One row of the List: a standalone note gets its menu, a task's note none. */
@@ -654,7 +671,7 @@ export function NotesPage({ id, day, journal = false }: { id?: string; day?: str
         {searchRow ? <NoteSearchField text={text} onText={changeText} tokens={chips.fieldTokens} onTokens={chips.changeFieldTokens} projects={projects} labels={labels} world={world}
           inputRef={search} onListKey={onFieldKey} label={graphMode ? t('Find a note') : t('Search notes')} shortcut={keysOf('notes.search')} /> : null}
       </NotesHeader>
-      {fromTemplate.picker}
+      {!graphMode && <ProjectTasksLink tokens={tokens} tasks={tasks} projectById={projectById} />}{fromTemplate.picker}
       {streamMode ? (
         <StreamView composer={shelf ? null : <StreamComposer projects={projects} labels={labels} writable={(pid) => canEditTasks(roleOf(pid, memberships))} inputRef={composer}
           onSave={(f) => createNoteWithUndo({ ...placeOfNew(), ...f, project_id: f.project_id ?? placeOfNew().project_id, labels: f.labels.length ? f.labels : placeOfNew().labels })} />}

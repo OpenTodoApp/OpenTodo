@@ -7,7 +7,7 @@ import { isCiphertext, PREFIX as CIPHERTEXT_PREFIX } from '../crypto'
 import { db } from '../db'
 import type { Due } from '../types'
 import { ArgError, ToolError, bool, date, int, limit, only, str, zone, type Args } from './args'
-import { isOpen, list, num, str as field, type Row, type Snapshot } from './data'
+import { isDeleted, isOpen, list, num, str as field, type Row, type Snapshot } from './data'
 import { labelFilterMatches, labelSearchMatches } from './labelMatch'
 import { keptIds, type KeptRow } from '../subtasks'
 import { heldBack, type Above } from '../heldBack'
@@ -33,9 +33,14 @@ function blockedNow(snap: Snapshot, t: Row): boolean {
   })
 }
 
-/** A task out of Anytime because a task above it is not available (anytime-follows-parent). */
-function heldBackRow(snap: Snapshot, t: Row, today: string): boolean {
-  return heldBack({ parent_id: field(t, 'parent_id') || null }, (id) => snap.byId.get(id) as Above | undefined, today, (id) => { const b = snap.byId.get(id); return !!b && blockedNow(snap, b) })
+/** A task out of Anytime because a task above it is planned or blocked (anytime-follows-dated-parent). */
+function heldBackRow(snap: Snapshot, t: Row): boolean {
+  const above = (id: string): Above | undefined => {
+    const a = snap.byId.get(id)
+    return a && { id, parent_id: field(a, 'parent_id') || null, due: dueOf(a), deadline: field(a, 'deadline') || null, start: (a.start as string | null | undefined) ?? null,
+      sector: field(a, 'sector') || undefined, completed_at: isOpen(a) ? null : 1, deleted_at: isDeleted(a) ? 1 : null }
+  }
+  return heldBack({ parent_id: field(t, 'parent_id') || null }, above, (id) => { const b = snap.byId.get(id); return !!b && blockedNow(snap, b) })
 }
 
 function inboxRule(snap: Snapshot): (t: Row) => boolean {
@@ -172,8 +177,8 @@ export function listTasks(snap: Snapshot, a: Args, now: number, maxItems: number
       case 'today': if (!d || day > today || !open) return false; break
       case 'upcoming': if (!d || day <= today || !open) return false; break
       case 'someday': if (!open || start !== 'someday') return false; break
-      // As the app's Anytime: no sector either, and out while a task above is not available (anytime-follows-parent).
-      case 'anytime': if (!open || d || t.deadline || start || t.sector || heldBackRow(snap, t, today)) return false; break
+      // As the app's Anytime: no sector either, and out while a task above is planned or blocked (anytime-follows-dated-parent).
+      case 'anytime': if (!open || d || t.deadline || start || t.sector || heldBackRow(snap, t)) return false; break
     }
     if (blocked !== null && blockedNow(snap, t) !== blocked) return false
     if (!open && !completed) return false

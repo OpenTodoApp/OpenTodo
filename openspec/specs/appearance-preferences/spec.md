@@ -453,7 +453,7 @@ Settings → Appearance SHALL offer **Text size** with Default, Large, Larger an
 - **THEN** "Boîte de réception" wraps to two lines inside the Inbox tab, a word too long for the tab ends in an ellipsis, and the tab bar is as tall as in English, where every name shows whole on one line
 
 ### Requirement: Background picture per device
-Settings → Appearance SHALL offer a Background picture row. The person SHALL be able to choose a picture file, change it and remove it, and with a picture kept choose Off, Veil or Header; without one the mode SHALL be Off. The picture SHALL be redrawn on the device as a JPEG of at most 1600 px on its longest side, kept in device storage, and SHALL NOT be synced, uploaded, exported or requested from any server. A file that is not a raster picture, an SVG, or a file over 15 MB SHALL be refused with a message and change nothing; a picture device storage refuses SHALL leave the kept one as it was. The picture's strength SHALL be fixed.
+Settings → Appearance SHALL offer a Background picture row. The person SHALL be able to choose a picture file or one of the pictures that come with OpenTodo, change it and remove it, and with a picture kept choose Off, Veil or Header; without one the mode SHALL be Off. The picture SHALL be redrawn on the device as a JPEG of at most 1600 px on its longest side, kept in device storage, and SHALL NOT be synced, uploaded or exported; a picture that comes with OpenTodo SHALL be fetched only from the person's own server, and no picture SHALL be requested from anywhere else. A file that is not a raster picture, an SVG, or a file over 15 MB SHALL be refused with a message and change nothing; a picture device storage refuses SHALL leave the kept one as it was. The picture's strength SHALL be fixed.
 
 #### Scenario: Choosing the first picture
 - **WHEN** the person chooses a JPEG in the Background picture row with no picture kept
@@ -474,6 +474,18 @@ Settings → Appearance SHALL offer a Background picture row. The person SHALL b
 #### Scenario: Removing the picture
 - **WHEN** the person removes the picture
 - **THEN** it is deleted from the device and the mode is Off
+
+#### Scenario: Choosing a picture that comes with OpenTodo
+- **WHEN** the person taps the Dunes tile with no picture kept
+- **THEN** the picture is fetched from their server, redrawn and kept on the device, its tile is marked, and the mode is Header
+
+#### Scenario: A picture that cannot be fetched
+- **WHEN** the person taps a tile while the server cannot be reached
+- **THEN** the row says the picture could not be loaded, and the kept picture and the mode stay as they were
+
+#### Scenario: Back to one's own
+- **WHEN** a picture that comes with OpenTodo is kept and the person chooses a file of their own
+- **THEN** the file replaces it and the tile for one's own picture is marked
 
 ### Requirement: Tab bar places
 Each user SHALL be able to choose the four places of the phone's tab bar, in order, in Settings → Appearance → Layout under **Tab bar**, shown on a phone, on a touch tablet and in the native frame. Each of the four rows SHALL offer Inbox, Today, Upcoming, Anytime, Calendar, Projects, Notes and Habits (each of the last three only while its feature is on in the current workspace), the person's saved views and their open projects; choosing a place another row holds SHALL swap the two. Each row SHALL have Move up and Move down, and **Reset** SHALL return to the default once the bar differs from it. The tab bar, the touch tablet's rail and the native frames SHALL show the chosen places in that order.

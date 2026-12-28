@@ -96,10 +96,11 @@ describe.each(views)('$name', ({ view, field, extra }) => {
 describe('the shared behaviour', () => {
   it('keeps a child whose parent is not listed as its own row, naming the parent', async () => {
     const project = await createProject({ name: 'Home' })
-    const parent = await createTask({ title: 'Plan trip', project_id: project, due: { date: '2026-10-16' } })
-    await createTask({ title: 'Book flights', project_id: project, parent_id: parent })
-    await setListDisplay({ kind: 'anytime' }, { subtasks: true })
-    await show('anytime')
+    // A child parked in Someday under a parent that is not (an undated child of a dated parent leaves Anytime, anytime-follows-dated-parent).
+    const parent = await createTask({ title: 'Plan trip', project_id: project })
+    await createTask({ title: 'Book flights', project_id: project, parent_id: parent, start: 'someday' })
+    await setListDisplay({ kind: 'someday' }, { subtasks: true })
+    await show('someday')
     await waitFor(() => titles().includes('Book flights'), 'the child')
     expect(titles()).toEqual(['Book flights'])
     expect(document.querySelector('[data-breadcrumb]')?.textContent).toContain('Plan trip')

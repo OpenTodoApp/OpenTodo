@@ -1,8 +1,9 @@
-// Reading a chosen background picture (background-picture D4): a raster file up to 15 MB is
+// Reading a chosen background picture (background-picture D4), or one that comes with OpenTodo (background-presets D1): a raster file up to 15 MB is
 // decoded and redrawn as a JPEG of at most 1600 px, so nothing of the original file is kept.
 // Loaded only by Settings; the rest of the app needs lib/backgroundPicture.ts alone.
 import { useSyncExternalStore } from 'react'
-import { applyBackgroundPicture, keepBackgroundPicture, workspacePicture, workspacePictureMode, WS_ID, wsDataKey, wsModeKey, type BackgroundPictureMode, type PictureError } from './backgroundPicture'
+import { applyBackgroundPicture, BACKGROUND_PICTURE_PRESET_KEY, keepBackgroundPicture, workspacePicture, workspacePictureMode, WS_ID, wsDataKey, wsModeKey, wsPresetKey, type BackgroundPictureMode, type PictureError } from './backgroundPicture'
+import { backgroundPresetUrl, isBackgroundPreset, type BackgroundPresetId } from './backgroundPresets'
 import { readString, removeItem, writeString } from './deviceStorage'
 import { resettable } from './moduleState'
 
@@ -27,7 +28,35 @@ export function acceptsFile(file: { type: string; size: number }): boolean {
  * Header on. With `workspaceId`, the picture is that workspace's own (workspace-look D3).
  * Returns null when it worked, else what went wrong.
  */
-export async function chooseBackgroundPicture(file: File, workspaceId?: string): Promise<PictureError | null> {
+export function chooseBackgroundPicture(file: Blob, workspaceId?: string): Promise<PictureError | null> {
+  return keepRedrawn(file, workspaceId, null)
+}
+
+/**
+ * Keeps a picture that comes with OpenTodo (background-presets D1): fetched from this
+ * server, then redrawn and kept as a chosen file is. Returns null when it worked.
+ */
+export async function chooseBackgroundPreset(id: BackgroundPresetId, workspaceId?: string): Promise<PictureError | null> {
+  if (!isBackgroundPreset(id)) return 'file'
+  let blob: Blob
+  try {
+    const res = await fetch(backgroundPresetUrl(id), { credentials: 'same-origin' })
+    if (!res.ok) return 'download'
+    blob = await res.blob()
+  } catch {
+    return 'download'
+  }
+  return keepRedrawn(blob, workspaceId, id)
+}
+
+/** The picture that comes with OpenTodo kept now, for Appearance or a workspace's own; null for one's own or none. */
+export function backgroundPreset(workspaceId?: string): BackgroundPresetId | null {
+  if (workspaceId !== undefined && !WS_ID.test(workspaceId)) return null
+  const raw = readString(workspaceId ? wsPresetKey(workspaceId) : BACKGROUND_PICTURE_PRESET_KEY)
+  return isBackgroundPreset(raw) ? raw : null
+}
+
+async function keepRedrawn(file: Blob, workspaceId: string | undefined, preset: BackgroundPresetId | null): Promise<PictureError | null> {
   if (!acceptsFile(file)) return 'file'
   let bitmap: ImageBitmap
   try {
@@ -47,7 +76,13 @@ export async function chooseBackgroundPicture(file: File, workspaceId?: string):
   ctx.drawImage(bitmap, 0, 0, w, h)
   bitmap.close()
   const url = canvas.toDataURL('image/jpeg', 0.82)
-  return workspaceId ? keepWorkspacePicture(workspaceId, url) : keepBackgroundPicture(url)
+  // The preset is written first, so the redraw that follows the kept picture shows it; a refusal puts it back.
+  const presetKey = workspaceId ? (WS_ID.test(workspaceId) ? wsPresetKey(workspaceId) : null) : BACKGROUND_PICTURE_PRESET_KEY
+  const before = presetKey ? readString(presetKey) : null
+  if (presetKey) writeString(presetKey, preset)
+  const error = workspaceId ? keepWorkspacePicture(workspaceId, url) : keepBackgroundPicture(url)
+  if (error && presetKey) writeString(presetKey, before)
+  return error
 }
 
 // A workspace's own picture on this device (workspace-look D3).
@@ -60,9 +95,10 @@ function wsChanged() {
 }
 
 /** A workspace's own mode and picture, following changes made on this device. */
-export function useWorkspacePicture(id: string): { mode: BackgroundPictureMode | null; picture: string | null } {
+export function useWorkspacePicture(id: string): { mode: BackgroundPictureMode | null; picture: string | null; preset: BackgroundPresetId | null } {
   useSyncExternalStore((fn) => { wsListeners.add(fn); return () => void wsListeners.delete(fn) }, () => wsVersion, () => 0)
-  return { mode: workspacePictureMode(id), picture: workspacePicture(id) }
+  const picture = workspacePicture(id)
+  return { mode: workspacePictureMode(id), picture, preset: picture ? backgroundPreset(id) : null }
 }
 
 /** Sets a workspace's own mode; null follows Appearance again and drops its picture. */
@@ -71,6 +107,7 @@ export function setWorkspacePictureMode(id: string, next: BackgroundPictureMode 
   if (next === null) {
     removeItem(wsModeKey(id))
     removeItem(wsDataKey(id))
+    removeItem(wsPresetKey(id))
   } else writeString(wsModeKey(id), next)
   wsChanged()
   applyBackgroundPicture()
@@ -96,6 +133,7 @@ export function keepWorkspacePicture(id: string, url: string): PictureError | nu
 export function removeWorkspacePicture(id: string): void {
   if (!WS_ID.test(id)) return
   removeItem(wsDataKey(id))
+  removeItem(wsPresetKey(id))
   writeString(wsModeKey(id), 'off')
   wsChanged()
   applyBackgroundPicture()

@@ -129,6 +129,46 @@ describe('a click on a link in the notes (#2956)', () => {
   })
 })
 
+// #3711: Vivaldi restyles a link when it is pressed, which makes the editor redraw it, and the
+// mouse events then miss it. The press is taken at pointerdown, before the mouse events.
+describe('a mouse press on a link in the notes (#3711)', () => {
+  const pointer = (a: Element, init: MouseEventInit & { pointerType?: string } = {}) => {
+    const e = new MouseEvent('pointerdown', { bubbles: true, cancelable: true, button: 0, ...init })
+    Object.defineProperty(e, 'pointerType', { value: init.pointerType ?? 'mouse' })
+    a.dispatchEvent(e)
+    return e
+  }
+  const click = (a: Element, init: MouseEventInit = {}) => a.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0, ...init }))
+
+  it('opens the link from the press, with no mouse events after it', async () => {
+    const opened = vi.spyOn(window, 'open').mockReturnValue(null)
+    const { container, unmount } = await taskWithNotes('See [the ferry](https://example.com/ferry)')
+    await waitFor(() => !!editorLink(container, 'a[href]'), 'the link')
+    const a = editorLink(container, 'a[href]')!
+    expect(pointer(a).defaultPrevented).toBe(true)
+    click(a)
+    await flush()
+    expect(opened).toHaveBeenCalledWith('https://example.com/ferry', '_blank', 'noopener,noreferrer')
+    expect(document.activeElement?.closest('.notes-editor')).toBeNull()
+    await unmount()
+  })
+
+  it('takes a Ctrl/Cmd press while the notes are being written in, and leaves a plain one and a finger to the editor', async () => {
+    const opened = vi.spyOn(window, 'open').mockReturnValue(null)
+    const { container, unmount } = await taskWithNotes('Ferry times: https://example.com/ferry today')
+    await waitFor(() => !!editorLink(container, 'a.bare-link'), 'the address as a link')
+    container.querySelector<HTMLElement>('.notes-editor[contenteditable]')!.focus()
+    await flush()
+    const a = editorLink(container, 'a.bare-link')!
+    expect(pointer(a).defaultPrevented).toBe(false)
+    expect(pointer(a, { pointerType: 'touch' }).defaultPrevented).toBe(false)
+    expect(pointer(a, { ctrlKey: true }).defaultPrevented).toBe(true)
+    click(a, { ctrlKey: true })
+    expect(opened).toHaveBeenCalledWith('https://example.com/ferry', '_blank', 'noopener,noreferrer')
+    await unmount()
+  })
+})
+
 describe('linkTaps', () => {
   const link = () => { const a = document.createElement('a'); a.href = 'https://example.com'; a.append(document.createElement('span')); document.body.append(a); return a }
   const ev = (target: Element, touches: Point[], changed: Point[], timeStamp: number) =>

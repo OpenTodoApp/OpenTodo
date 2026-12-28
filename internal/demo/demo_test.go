@@ -116,10 +116,25 @@ func TestSandboxSeedThroughOps(t *testing.T) {
 	if sam["Order new taps"] == "" || sam["Renew passport"] != "" {
 		t.Errorf("collaborator view wrong: %v", sam)
 	}
-	for entity, min := range map[string]int{"project": 5, "label": 4, "view": 4, "section": 6, "reminder": 2, "comment": 3} {
+	// Every feature the demo turns on has something to show (demo-everyday-samples).
+	for entity, min := range map[string]int{"project": 5, "label": 4, "view": 4, "section": 6, "reminder": 2, "comment": 3,
+		"note": 3, "rule": 1, "time_entry": 5, "person": 3, "circle": 1, "person_link": 2} {
 		if n := count(t, db, `SELECT COUNT(DISTINCT entity_id) FROM scope_fields WHERE entity = ?`, entity); n < min {
 			t.Errorf("%s: %d < %d", entity, n, min)
 		}
+	}
+	if n := count(t, db, `SELECT COUNT(*) FROM scope_fields WHERE entity = 'task' AND field = 'habit' AND value = 'true'`); n != 3 {
+		t.Errorf("habits = %d", n)
+	}
+	// Read 20 pages was kept every day up to yesterday: a streak in progress.
+	if n := count(t, db, `SELECT COUNT(*) FROM scope_fields f JOIN scope_fields s ON s.entity_id = f.entity_id AND s.field = 'title'
+		JOIN scope_fields c ON c.entity_id = f.entity_id AND c.field = 'completed_at'
+		WHERE f.entity = 'task' AND f.field = 'occurrence_date' AND f.value = ? AND s.value = '"Read 20 pages"' AND c.value != 'null'`,
+		`"`+time.Now().UTC().AddDate(0, 0, -1).Format("2006-01-02")+`"`); n != 1 {
+		t.Error("Read 20 pages was not kept yesterday")
+	}
+	if n := count(t, db, `SELECT COUNT(*) FROM scope_fields WHERE entity = 'user_prefs' AND field = 'people' AND value = '"on"'`); n != 1 {
+		t.Error("People is not on")
 	}
 	if n := count(t, db, `SELECT COUNT(*) FROM project_members WHERE user_id = ?`, collab); n != 1 {
 		t.Errorf("collaborator memberships = %d", n)
