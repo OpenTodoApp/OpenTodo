@@ -57,6 +57,7 @@ var kindSchemas = map[string]schema{
 	"memory_text":      {"type": "string"},
 	"person_name":      {"type": "string"},
 	"person_ways":      {"description": "How to reach the person: at most 30 {kind, label, value}, kind one of phone, email, address or link (docs/api.md \"People\")."},
+	"person_dates":     {"description": "Days that come round every year: at most 20 {kind, label, date}, kind birthday or other, date YYYY-MM-DD or --MM-DD without a year (docs/api.md \"People\")."},
 	"doc":              {"type": "string", "description": "A mergeable notes document (\"ydoc:v1:…\"), see docs/sync.md \"Mergeable documents\". Write `description` (Markdown) instead unless you merge documents yourself."},
 	"nullable_string":  {"type": []any{"string", "null"}},
 	"nullable_text":    {"type": []any{"string", "null"}},

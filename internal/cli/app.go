@@ -191,7 +191,7 @@ func init() {
 		{"calendar", "calendar events: list, edit, delete", calendarUsage, cmdCalendar},
 		{"frames", "calendar frames: list, add, rm", "ot frames\not frames add <title> [--days mon-fri] [--from HH:MM] [--to HH:MM] [--color #rrggbb] [--source label:<id>]\not frames rm <id> [--yes]", cmdFrames},
 		{"objectives", "quarterly and weekly objectives: list, add, done, undone, edit, delete", objectivesUsage, cmdObjectives},
-		{"people", "the people you keep: list, show, add, edit, link, unlink, delete, and contacts from an address book", peopleUsage, cmdPeople},
+		{"people", "the people you keep: list, show, add, edit, link, unlink, delete, their circles and dates, who to hear from, and contacts from an address book", peopleUsage, cmdPeople},
 		{"habits", "habits: list, show, log", habitsUsage, cmdHabits},
 		{"away", "set or end an away period: skip repeating tasks and pause reminders", awayUsage, cmdAway},
 		{"slots", "calendar slots: list, add, put, rm", "ot slots [--from <day>] [--to <day>]\not slots add <title> [--date <day>] [--at HH:MM] [--for 45m] [--color #rrggbb]\not slots put <slot> <task>…\not slots rm <id> [--yes]", cmdSlots},

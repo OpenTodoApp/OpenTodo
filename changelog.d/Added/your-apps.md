@@ -1,1 +1,1 @@
-- **Your other apps are one click away.** With OpenTodo Family or OpenTodo Read, their icons are at the foot of the sidebar. The addresses are in Settings → Integrations → Your apps, and an app can add its own through `PUT /api/v1/apps/self`.
+- **Your other apps are one click away.** With OpenTodo Family or OpenTodo Read, their icons are at the foot of the sidebar. The addresses are in Settings → Integrations → Your apps, where removing one has Undo, and an app can add its own through `PUT /api/v1/apps/self`.

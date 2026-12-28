@@ -2,13 +2,16 @@
 // reach them are lines that are added one at a time.
 import { useState, type FormEvent } from 'react'
 import { t } from '../../lib/i18n'
-import { createPerson, MAX_TEXT, MAX_WAY_LABEL, MAX_WAY_VALUE, MAX_WAYS, updatePerson } from '../../lib/personActions'
+import { createPerson, MAX_DATES, MAX_TEXT, MAX_WAY_LABEL, MAX_WAY_VALUE, MAX_WAYS, updatePerson } from '../../lib/personActions'
 import { waysOf } from '../../lib/persons'
-import type { Person, PersonWay } from '../../lib/types'
+import { logicalToday } from '../../lib/dates'
+import { datesOf } from '../../lib/touch'
+import type { Person, PersonDate, PersonWay } from '../../lib/types'
 import { Button, Dialog, DialogFooter, Field, IconButton, Input, Select, Textarea } from '../../ui'
 import { act } from '../actionError'
 import { showUndoToast } from '../bulk/toastStore'
 import { navigate } from '../router'
+import { DateLine, dateReady } from './DateLine'
 
 const KINDS: { id: PersonWay['kind']; name: () => string; type: string }[] = [
   { id: 'phone', name: () => t('Phone'), type: 'tel' },
@@ -23,12 +26,17 @@ export function PersonForm({ person, onClose }: { person?: Person; onClose: () =
   const [ways, setWays] = useState<PersonWay[]>(() => (person ? waysOf(person) : []))
   const [about, setAbout] = useState(person?.about ?? '')
   const [remember, setRemember] = useState(person?.remember ?? '')
+  const [dates, setDates] = useState<PersonDate[]>(() => (person ? datesOf(person) : []))
+  const [gifts, setGifts] = useState(person?.gifts ?? '')
+  const [heard, setHeard] = useState(person?.heard_on ?? '')
+  const addDate = (kind: PersonDate['kind']) => setDates([...dates, { kind, label: '', date: '' }])
   const change = (i: number, patch: Partial<PersonWay>) => setWays(ways.map((w, j) => (j === i ? { ...w, ...patch } : w)))
 
+  const ready = !!name.trim() && dates.every(dateReady) && heard <= logicalToday()
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    if (!name.trim()) return
-    const input = { name, nickname, ways, about, remember }
+    if (!ready) return
+    const input = { name, nickname, ways, about, remember, dates, gifts, ...(person && { heard_on: heard }) }
     act((async () => {
       const made = person ? null : await createPerson(input)
       const r = made ? made.result : await updatePerson(person!, input)
@@ -65,9 +73,21 @@ export function PersonForm({ person, onClose }: { person?: Person; onClose: () =
         </fieldset>
         <Field label={t('About')}><Textarea value={about} rows={2} maxLength={MAX_TEXT} onChange={(e) => setAbout(e.target.value)} /></Field>
         <Field label={t('To remember')}><Textarea value={remember} rows={3} maxLength={MAX_TEXT} onChange={(e) => setRemember(e.target.value)} /></Field>
-        <DialogFooter>
+        <fieldset className="space-y-3">
+          <legend className="mb-1.5 text-body font-medium text-default">{t('Dates')}</legend>
+          {dates.map((d, i) => <DateLine key={i} date={d} onChange={(next) => setDates(dates.map((x, j) => (j === i ? next : x)))} onRemove={() => setDates(dates.filter((_, j) => j !== i))} />)}
+          {dates.length < MAX_DATES && (
+            <div className="flex flex-wrap gap-x-2">
+              {!dates.some((d) => d.kind === 'birthday') && <Button type="button" variant="ghost" size="sm" icon="plus" onClick={() => addDate('birthday')} data-person-add-birthday>{t('Birthday')}</Button>}
+              <Button type="button" variant="ghost" size="sm" icon="plus" onClick={() => addDate('other')} data-person-add-date>{t('Another date')}</Button>
+            </div>
+          )}
+        </fieldset>
+        <Field label={t('Gift ideas')}><Textarea value={gifts} rows={2} maxLength={MAX_TEXT} onChange={(e) => setGifts(e.target.value)} /></Field>
+        {person && <Field label={t('Last in touch')}><Input type="date" value={heard} max={logicalToday()} onChange={(e) => setHeard(e.target.value)} className="w-40" data-person-heard-on /></Field>}
+        <DialogFooter className="sticky bottom-0 z-raised -mx-4 -mb-[max(1rem,var(--safe-bottom))] border-t border-default bg-surface px-4 pt-2 pb-[max(0.5rem,var(--safe-bottom))] sm:-bottom-4 sm:rounded-b-card">
           <Button type="button" variant="ghost" size="sm" onClick={onClose}>{t('Cancel')}</Button>
-          <Button type="submit" variant="primary" size="sm" disabled={!name.trim()} data-person-save>{person ? t('Save') : t('Add person')}</Button>
+          <Button type="submit" variant="primary" size="sm" disabled={!ready} data-person-save>{person ? t('Save') : t('Add person')}</Button>
         </DialogFooter>
       </form>
     </Dialog>

@@ -111,8 +111,12 @@ final class FrameHostView: UIView {
     /// (left and right; the `frame` event tells the page, which lays out beside it).
     private(set) var pageInsets = UIEdgeInsets.zero
 
+    /// The tests' stand-in for the system's edge (no simulator below iOS 27.1 names one).
+    var edgeOverride: FrameSystemEdge?
+
     /// The edge the system keeps for bars, from iOS 27.1 (an iPhone Duo); none before.
     var systemEdge: FrameSystemEdge {
+        if let edgeOverride { return edgeOverride }
         if #available(iOS 27.1, *) {
             switch traitCollection.verticalBarEdge {
             case .leading: return .leading
@@ -165,7 +169,12 @@ final class FrameHostView: UIView {
             v.layer.cornerCurve = .continuous
             v.clipsToBounds = panel
         }
-        listInsets = UIEdgeInsets(top: 0, left: lead, bottom: band, right: trail)
+        // The list is drawn to the window's edges and keeps clear of the safe area itself: over it the
+        // side bar keeps only its strip, never the safe area under the strip a second time (the outer
+        // display's status bar is on the side, and its rows were squeezed into half the screen).
+        let barRoom = strip > 0 ? FrameBar.strip : 0
+        listInsets = UIEdgeInsets(top: 0, left: side == .left ? railRoom + barRoom : 0, bottom: band,
+                                  right: side == .right ? railRoom + barRoom : 0)
         if let list { place(list, bounds) }
         if let sheet { place(sheet, bounds) }
         scrim.isHidden = tablet == nil || !(drawerOpen || panel)
@@ -376,6 +385,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         self.layer = ListLayer()
         self.quickAdd = QuickAddSurface()
         super.init()
+        layer.onSearch = { [weak self] in self?.tab(.search, hold: false) }
         view.onTouchDown = { [weak self] in self?.capture(force: false) }
         view.onLayout = { [weak self] in self?.laidOut() }
         view.onPress = { [weak self] in self?.forward($0) ?? false }
@@ -470,6 +480,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
             self.chrome = c
             // A web app that says nothing of `projects` is from before calm-mobile: its bar ends with Search.
             self.ui.projects = c.projects == true
+            if self.layer.projects != self.ui.projects { self.layer.projects = self.ui.projects }
             self.showChrome()
             self.chromeDue = false
             self.sendWaitingTap()
@@ -1308,6 +1319,10 @@ final class ListLayer: ObservableObject {
     @Published var insets = EdgeInsets()
     /// The tablet layout: the rail has the menu, so the list's header leaves its own out.
     @Published var tablet = false
+    /// The web app's bar ends with Projects (calm-mobile D2); an older one's ends with Search.
+    @Published var projects = true
+    /// Search, from a phone list's header (#3793): the web app's own Search tab.
+    var onSearch: (() -> Void)?
 }
 
 /// The layer's content: the current list's screen, keyed by its surface, so each list keeps its own scroll.
@@ -1317,7 +1332,9 @@ struct ListLayerView: View {
 
     var body: some View {
         if let s = layer.current {
-            ListScreen(surface: s, bottom: bottom, drawer: !layer.tablet).id(ObjectIdentifier(s))
+            // Search beside the menu on a phone (#3793): a tablet's rail has it, and an older web app's bar.
+            ListScreen(surface: s, bottom: bottom, drawer: !layer.tablet,
+                       search: layer.tablet || !layer.projects ? nil : layer.onSearch).id(ObjectIdentifier(s))
                 .modifier(RoomForRail(insets: layer.insets))
         }
     }

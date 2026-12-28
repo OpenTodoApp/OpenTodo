@@ -3,19 +3,28 @@
 import { useDeferredValue, useMemo, useState } from 'react'
 import { t } from '../../lib/i18n'
 import { usePeopleEnabled } from '../../lib/peoplePrefs'
+import { inDaysWords } from '../../lib/ago'
 import { findPeople, openCount } from '../../lib/persons'
-import { Button, DESKTOP_HEADER_QUERY, EmptyState, Input, MenuItem, PageBody, PageHeader, useMediaQuery } from '../../ui'
+import { nextDates } from '../../lib/touch'
+import type { Circle, Person } from '../../lib/types'
+import { Button, DESKTOP_HEADER_QUERY, EmptyState, Input, MenuItem, PageBody, PageHeader, SegmentedControl, useMediaQuery } from '../../ui'
 import { navigate } from '../router'
+import { useToday } from '../useViews'
+import { CircleForm } from './CircleForm'
+import { Circles } from './Circles'
 import { ImportPeople } from './ImportPeople'
 import { PersonFace, personHue } from './PersonFace'
 import { PersonForm } from './PersonForm'
 import { PersonPage } from './PersonPage'
 import { setPersonForm, usePersonForm } from './personFormStore'
-import { usePeopleModel } from './usePeopleModel'
-import { openTasksWords } from './words'
+import { setPeopleView, usePeopleView } from './peopleViewStore'
+import { usePeopleModel, useTouch } from './usePeopleModel'
+import { dateLabel, openTasksWords } from './words'
 
 /** From this many people on, the list can be searched. */
 const SEARCH_FROM = 9
+/** A day this close is named on a person's row. */
+const NAMED_DAYS = 14
 
 function PeopleOff() {
   return (
@@ -32,14 +41,26 @@ function Open({ n }: { n: number }) {
   return n > 0 && <span className="shrink-0 text-meta tabular-nums text-muted">{openTasksWords(n)}</span>
 }
 
+/** The next day that matters to them, when it is close: "Birthday, in 8 days". */
+function Soon({ person, today }: { person: Person; today: string }) {
+  const next = nextDates(person, today)[0]
+  if (!next || next.in > NAMED_DAYS) return null
+  return <span className="min-w-0 truncate text-meta text-muted" data-person-soon>{dateLabel(next)}, {inDaysWords(next.in)}</span>
+}
+
 export default function PeopleScreen({ id }: { id?: string }) {
   const on = usePeopleEnabled()
   const model = usePeopleModel()
+  const today = useToday()
+  const touch = useTouch(model.persons, today)
+  const view = usePeopleView()
   const adding = usePersonForm()
+  const [circleForm, setCircleForm] = useState<{ circle: Circle | null } | null>(null)
   const [importing, setImporting] = useState(false)
   const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
   const [query, setQuery] = useState('')
   const wanted = useDeferredValue(query)
+  const due = useMemo(() => new Set(touch?.due.map((d) => d.person.id)), [touch])
   const shown = useMemo(() => findPeople(model.people, wanted), [model.people, wanted])
 
   // While the faces of the pinned stand above, the list holds the others; a search looks among everybody.
@@ -47,10 +68,10 @@ export default function PeopleScreen({ id }: { id?: string }) {
   const rest = pinned.length ? shown.filter((p) => !p.pinned) : shown
 
   if (!on) return <PeopleOff />
-  if (!model.loaded) return null
+  if (!model.loaded || !touch) return null
   if (id) {
     const person = model.people.find((p) => p.id === id)
-    if (person) return <PersonPage key={id} person={person} open={model.open.get(id)} tasks={model.tasks} />
+    if (person) return <PersonPage key={id} person={person} open={model.open.get(id)} tasks={model.tasks} people={model.people} circles={touch.circles} due={due.has(id)} />
     return (
       <PageBody width="form" data-person-missing>
         <PageHeader title={t('People')} />
@@ -58,14 +79,8 @@ export default function PeopleScreen({ id }: { id?: string }) {
       </PageBody>
     )
   }
-  return (
-    <PageBody data-people-page>
-      <PageHeader title={t('People')} help="people" barActions
-        actions={desktop && <Button variant="primary" size="sm" icon="plus" onClick={() => setPersonForm(true)} data-new-person>{t('New person')}</Button>}
-        overflow={<MenuItem icon="upload" label={t('Import contacts')} onSelect={() => setImporting(true)} />} />
-      {model.people.length === 0 && (
-        <EmptyState title={t('Nobody here yet.')} action={{ label: t('New person'), onClick: () => setPersonForm(true) }} secondary={{ label: t('Import contacts'), onClick: () => setImporting(true) }} />
-      )}
+  const everyone = (
+    <>
       {model.people.length >= SEARCH_FROM && (
         <Input type="search" aria-label={t('Find people')} placeholder={t('Find people')} value={query} onChange={(e) => setQuery(e.target.value)} className="mb-4 max-w-sm" />
       )}
@@ -89,14 +104,35 @@ export default function PeopleScreen({ id }: { id?: string }) {
             <button type="button" onClick={() => navigate({ view: 'people', id: p.id })} data-person-row={p.id}
               className="flex min-h-12 w-full items-center gap-3 rounded-control px-2 text-start hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus">
               <PersonFace person={p} size="md" />
-              <span className="min-w-0 flex-1 truncate text-body text-strong">{p.name}</span>
+              <span className="flex min-w-0 flex-1 items-baseline gap-3"><span className="min-w-0 truncate text-body text-strong">{p.name}</span><Soon person={p} today={today} /></span>
               <Open n={openCount(model.open.get(p.id))} />
             </button>
           </li>
         ))}
       </ul>
       {model.people.length > 0 && shown.length === 0 && <EmptyState title={t('Nobody matches.')} />}
+    </>
+  )
+  return (
+    <PageBody data-people-page>
+      <PageHeader title={t('People')} help="people" barActions
+        actions={desktop && <Button variant="primary" size="sm" icon="plus" onClick={() => setPersonForm(true)} data-new-person>{t('New person')}</Button>}
+        overflow={<>
+          {model.people.length > 0 && <MenuItem icon="users" label={t('New circle')} onSelect={() => { setPeopleView('circles'); setCircleForm({ circle: null }) }} />}
+          <MenuItem icon="upload" label={t('Import contacts')} onSelect={() => setImporting(true)} />
+        </>} />
+      {model.people.length === 0 && (
+        <EmptyState title={t('Nobody here yet.')} action={{ label: t('New person'), onClick: () => setPersonForm(true) }} secondary={{ label: t('Import contacts'), onClick: () => setImporting(true) }} />
+      )}
+      {model.people.length > 0 && (
+        <SegmentedControl label={t('Show')} value={view} onChange={setPeopleView} className="mb-5 max-sm:w-full" data-people-view
+          options={[{ id: 'all', label: t('Everyone') }, { id: 'circles', label: t('Circles') }]} />
+      )}
+      {model.people.length > 0 && view === 'circles' ? (
+        <Circles people={model.people} circles={touch.circles} today={today} due={due} onEdit={(circle) => setCircleForm({ circle })} />
+      ) : everyone}
       {adding && <PersonForm onClose={() => setPersonForm(false)} />}
+      {circleForm && <CircleForm circle={circleForm.circle} count={touch.circles.length} people={model.people} onClose={() => setCircleForm(null)} />}
       {importing && <ImportPeople people={model.people} onClose={() => setImporting(false)} />}
     </PageBody>
   )

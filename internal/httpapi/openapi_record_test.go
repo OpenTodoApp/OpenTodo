@@ -228,6 +228,8 @@ func recordMore(x *exampleRecorder, note string) {
 	x.call("PUT /api/v1/people/{id}/tasks/{task}", with+"/"+quote, map[string]any{"group": "waiting"}, 200)
 	x.call("GET /api/v1/people/{id}/tasks", with, nil, 200)
 	x.call("DELETE /api/v1/people/{id}/tasks/{task}", with+"/"+quote, nil, 200)
+	resp, circle := x.e.do("POST", "/api/v1/circles", map[string]any{"name": "Close friends", "color": "#f97316", "every": 30})
+	x.e.mustStatus(resp, 201, circle)
 	series := x.create(map[string]any{"title": "Water the plants", "recurrence": "every week", "due": map[string]any{"date": "2026-11-20"}})
 	occ := "/api/v1/tasks/" + series + "/occurrences/"
 	x.call("PATCH /api/v1/tasks/{id}/occurrences/{date}", occ+"2026-11-27", map[string]any{"title": "Water the plants and the herbs"}, 200)
