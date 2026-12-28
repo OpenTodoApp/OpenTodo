@@ -38,18 +38,28 @@ export function Kbd({ k = '', children, only = false, hint = false, className, .
 
 /**
  * A shortcut as keys: a sequence like "g t" reads "G then T" (precision-shell D4); a
- * chord or a single key is one badge.
+ * chord or a single key is one badge; alternatives written "1 / 2 / 3 / 4" are one
+ * badge each with a slash between. It never wraps inside: a narrow tooltip moves it
+ * whole to the next line.
  */
 export function KeySequence({ keys }: { keys: string }) {
-  const steps = /^\S+( \S+)+$/.test(keys) && !keys.includes('+') ? keys.split(' ') : [keys]
+  const alternatives = keys.split(' / ')
   return (
-    <span className="inline-flex items-center gap-1" data-key-sequence data-kbd-hint>
-      {steps.map((k, i) => (
-        <span key={i} className="inline-flex items-center gap-1">
-          {i > 0 && <span className="text-muted">{t('then')}</span>}
-          <Kbd k={k.length === 1 ? k.toUpperCase() : k} only />
-        </span>
-      ))}
+    <span className="inline-flex items-center gap-1 whitespace-nowrap" data-key-sequence data-kbd-hint>
+      {alternatives.map((alt, a) => {
+        const steps = /^\S+( \S+)+$/.test(alt) && !alt.includes('+') ? alt.split(' ') : [alt]
+        return (
+          <span key={a} className="inline-flex items-center gap-1">
+            {a > 0 && <span className="text-muted">/</span>}
+            {steps.map((k, i) => (
+              <span key={i} className="inline-flex items-center gap-1">
+                {i > 0 && <span className="text-muted">{t('then')}</span>}
+                <Kbd k={k.length === 1 ? k.toUpperCase() : k} only />
+              </span>
+            ))}
+          </span>
+        )
+      })}
     </span>
   )
 }
