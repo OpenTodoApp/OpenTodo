@@ -307,6 +307,9 @@ export function ownerSwitch<Get = { enabled: boolean }, Put = Get>(name: string,
 }
 
 export const api = {
+  /** The account's code for the supporter page; empty when this version cannot check a badge (supporting-member). */
+  supporterAccount: () => request<{ account: string }>('GET', '/api/v1/supporter'),
+  addSupporterBadge: (key: string) => request<{ year: number; day: string; stamps: string[] }>('PUT', '/api/v1/supporter', { key }),
   authStatus: () => request<AuthStatus>('GET', '/api/v1/auth/status'),
   /** Hosted servers only: the owner's download of the whole server (multi-tenant-host). */
   downloadServerArchive: () => downloadServerArchive(),

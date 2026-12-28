@@ -1,4 +1,4 @@
-// Command opentodo-supporter runs supporter.open-todo.app (OpenSpec change
+// Command opentodo-supporter runs badges.open-todo.app (OpenSpec change
 // supporting-member): the page where a person who has supported OpenTodo gets
 // the key of their badge. Running it: docs/supporter-service.md.
 //
@@ -10,10 +10,14 @@
 // Its configuration is its own environment, never the OpenTodo server's:
 //
 //	SUPPORTER_SIGNING_KEY          32 random bytes in base64 (openssl rand -base64 32)
-//	SUPPORTER_ORIGIN               its own address (default https://supporter.open-todo.app)
+//	SUPPORTER_ORIGIN               its own address (default https://badges.open-todo.app)
 //	SUPPORTER_LAUNCH_DAY           YYYY-MM-DD; support before it earns the first-day stamp
+//	                               (unset while the badge has not launched: everyone is early)
 //	SUPPORTER_HELPERS              GitHub logins, comma-separated, of those who help
 //	                               without paying (optional)
+//
+// A platform with none of its variables is not offered on the page:
+//
 //	SUPPORTER_GITHUB_CLIENT_ID     the GitHub OAuth app
 //	SUPPORTER_GITHUB_CLIENT_SECRET its secret
 //	SUPPORTER_GITHUB_TOKEN         the maintainer's classic token with read:user
@@ -120,60 +124,83 @@ func list(s string) []string {
 	return out
 }
 
-// options reads the service's configuration.
+// options reads the service's configuration. A platform with none of its
+// variables is not offered; one with only some of them is a mistake.
 func options(env func(string) string, key ed25519.PrivateKey) (supporterd.Options, error) {
-	var o supporterd.Options
-	var missing []string
-	need := func(name string) string {
-		v := env(name)
-		if v == "" {
-			missing = append(missing, "SUPPORTER_"+name)
-		}
-		return v
-	}
-	o = supporterd.Options{Key: key, Origin: env("ORIGIN"), Helpers: list(env("HELPERS")),
-		GitHub: supporterd.NewGitHub(need("GITHUB_CLIENT_ID"), need("GITHUB_CLIENT_SECRET"), need("GITHUB_TOKEN")),
-		Coffee: supporterd.NewCoffee(need("COFFEE_TOKEN"))}
+	o := supporterd.Options{Key: key, Origin: env("ORIGIN"), Helpers: list(env("HELPERS"))}
 	if o.Origin == "" {
-		o.Origin = "https://supporter.open-todo.app"
-	}
-	day := need("LAUNCH_DAY")
-	smtp := mail.Config{Host: need("SMTP_HOST"), Port: 587, User: env("SMTP_USER"), Password: env("SMTP_PASSWORD"), From: need("SMTP_FROM"), Security: config.SMTPSecurityStartTLS}
-	if len(missing) > 0 {
-		return o, fmt.Errorf("set %s", strings.Join(missing, ", "))
-	}
-	var err error
-	if o.Launch, err = time.Parse(time.DateOnly, day); err != nil {
-		return o, errors.New("SUPPORTER_LAUNCH_DAY must be YYYY-MM-DD")
+		o.Origin = "https://badges.open-todo.app"
 	}
 	if !strings.HasPrefix(o.Origin, "https://") || strings.Count(o.Origin, "/") != 2 {
 		return o, errors.New("SUPPORTER_ORIGIN must be an https address without a path")
 	}
-	if p := env("SMTP_PORT"); p != "" {
-		if smtp.Port, err = strconv.Atoi(p); err != nil {
-			return o, errors.New("SUPPORTER_SMTP_PORT must be a number")
+	var err error
+	if day := env("LAUNCH_DAY"); day != "" {
+		if o.Launch, err = time.Parse(time.DateOnly, day); err != nil {
+			return o, errors.New("SUPPORTER_LAUNCH_DAY must be YYYY-MM-DD")
 		}
-	}
-	if smtp.Port == 465 {
-		smtp.Security = config.SMTPSecurityTLS
-	}
-	if _, err = mail.Envelope(smtp.From); err != nil {
-		return o, errors.New("SUPPORTER_SMTP_FROM is not an email address")
 	}
 	trusted, err := clientip.ParseTrusted(env("TRUSTED_PROXIES"))
 	if err != nil {
 		return o, fmt.Errorf("SUPPORTER_TRUSTED_PROXIES: %w", err)
 	}
 	o.ClientIP = clientip.From(env("CLIENT_IP_HEADER"), trusted)
-	transport := &mail.Transport{LocalName: strings.TrimPrefix(o.Origin, "https://")}
-	o.Mail = func(ctx context.Context, to, subject, body string) error {
-		data, err := mail.Assemble(smtp.From, to, subject, body, o.Origin, time.Now())
+	switch ok, err := together(env, "GITHUB_CLIENT_ID", "GITHUB_CLIENT_SECRET", "GITHUB_TOKEN"); {
+	case err != nil:
+		return o, err
+	case ok:
+		o.GitHub = supporterd.NewGitHub(env("GITHUB_CLIENT_ID"), env("GITHUB_CLIENT_SECRET"), env("GITHUB_TOKEN"))
+	}
+	switch ok, err := together(env, "COFFEE_TOKEN", "SMTP_HOST", "SMTP_FROM"); {
+	case err != nil:
+		return o, err
+	case ok:
+		o.Coffee = supporterd.NewCoffee(env("COFFEE_TOKEN"))
+		if o.Mail, err = mailer(env, o.Origin); err != nil {
+			return o, err
+		}
+	}
+	return o, nil
+}
+
+// together reports whether all of a group's variables are set; some without the
+// others is an error.
+func together(env func(string) string, names ...string) (bool, error) {
+	var missing []string
+	for _, n := range names {
+		if env(n) == "" {
+			missing = append(missing, "SUPPORTER_"+n)
+		}
+	}
+	if len(missing) == 0 || len(missing) == len(names) {
+		return len(missing) == 0, nil
+	}
+	return false, fmt.Errorf("set %s too", strings.Join(missing, ", "))
+}
+
+// mailer sends through the configured SMTP server.
+func mailer(env func(string) string, origin string) (func(ctx context.Context, to, subject, body string) error, error) {
+	smtp := mail.Config{Host: env("SMTP_HOST"), Port: 587, User: env("SMTP_USER"), Password: env("SMTP_PASSWORD"), From: env("SMTP_FROM"), Security: config.SMTPSecurityStartTLS}
+	var err error
+	if p := env("SMTP_PORT"); p != "" {
+		if smtp.Port, err = strconv.Atoi(p); err != nil {
+			return nil, errors.New("SUPPORTER_SMTP_PORT must be a number")
+		}
+	}
+	if smtp.Port == 465 {
+		smtp.Security = config.SMTPSecurityTLS
+	}
+	if _, err = mail.Envelope(smtp.From); err != nil {
+		return nil, errors.New("SUPPORTER_SMTP_FROM is not an email address")
+	}
+	transport := &mail.Transport{LocalName: strings.TrimPrefix(origin, "https://")}
+	return func(ctx context.Context, to, subject, body string) error {
+		data, err := mail.Assemble(smtp.From, to, subject, body, origin, time.Now())
 		if err != nil {
 			return err
 		}
 		return transport.Send(ctx, smtp, to, data)
-	}
-	return o, nil
+	}, nil
 }
 
 func serve(ctx context.Context, env func(string) string, key ed25519.PrivateKey, out io.Writer) error {

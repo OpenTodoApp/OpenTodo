@@ -21,6 +21,7 @@ const EN = {
   paused: 'Still nothing from GitHub.', again: 'Check again',
   linkTitle: 'Thank you for supporting OpenTodo', linkGo: 'Get my badge',
   readyTitle: 'Your badge is ready', goesTo: 'It goes to your OpenTodo at', open: 'Open my OpenTodo', copy: 'Copy the key instead', copied: 'Copied. Paste it in Settings, under About.',
+  soon: 'Not open yet. Come back soon.',
   start: 'Open this page from your OpenTodo: Settings, then About.',
   used: 'This link was already used, or is older than 30 minutes. Ask for a new one from your OpenTodo.',
   busy: 'Too many attempts. Try again in an hour.', retry: 'The sign-in did not work. Try again.',
@@ -42,6 +43,7 @@ const IT = {
   paused: 'Ancora niente da GitHub.', again: 'Controlla di nuovo',
   linkTitle: 'Grazie per aver sostenuto OpenTodo', linkGo: 'Prendi il mio badge',
   readyTitle: 'Il tuo badge è pronto', goesTo: 'Va al tuo OpenTodo su', open: 'Apri il mio OpenTodo', copy: 'Copia invece la chiave', copied: 'Copiata. Incollala nelle Impostazioni, sotto Informazioni.',
+  soon: 'Non è ancora aperto. Torna presto.',
   start: 'Apri questa pagina dal tuo OpenTodo: Impostazioni, poi Informazioni.',
   used: 'Questo link è già stato usato, o ha più di 30 minuti. Chiedine uno nuovo dal tuo OpenTodo.',
   busy: 'Troppi tentativi. Riprova tra un’ora.', retry: 'L’accesso non è riuscito. Riprova.',
@@ -141,9 +143,10 @@ function start(me, note) {
     say(r.error === 'invalid_email' ? T.badEmail : r.error === 'busy' ? T.busy : T.error)
     if (r.error === 'invalid_email') { input.setAttribute('aria-invalid', 'true'); input.setAttribute('aria-describedby', 'note'); input.focus() }
   }
-  show(T.title,
-    el('section', {}, el('h2', { textContent: T.github }), el('a', { className: 'button', href: '/github', textContent: T.githubGo })),
-    el('section', {}, el('h2', { textContent: T.coffee }), form))
+  const ways = document.documentElement.dataset.ways.split(' ')
+  const github = el('section', {}, el('h2', { textContent: T.github }), el('a', { className: 'button', href: '/github', textContent: T.githubGo }))
+  const offered = [...(ways.includes('github') ? [github] : []), ...(ways.includes('coffee') ? [el('section', {}, el('h2', { textContent: T.coffee }), form)] : [])]
+  show(T.title, ...(offered.length ? offered : [el('p', { textContent: T.soon })]))
   if (note) say(note)
 }
 

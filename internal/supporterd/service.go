@@ -1,4 +1,4 @@
-// Package supporterd is the service behind supporter.open-todo.app (OpenSpec
+// Package supporterd is the service behind badges.open-todo.app (OpenSpec
 // change supporting-member, design D9): it finds out whether a person has
 // supported OpenTodo and signs a key for their account. The project runs it;
 // no OpenTodo server ever contacts it.
@@ -9,6 +9,7 @@
 package supporterd
 
 import (
+	"bytes"
 	"context"
 	"crypto/ed25519"
 	"crypto/sha256"
@@ -65,19 +66,20 @@ type Supported struct{ Since time.Time }
 // errUnavailable is a platform that could not be asked: never "not a supporter".
 var errUnavailable = errors.New("the platform did not answer")
 
-// Options are the service's parts. Every field is required except Now and ClientIP.
+// Options are the service's parts. A platform left out is not offered; Now and
+// ClientIP have defaults.
 type Options struct {
-	// Origin is the service's own address, https://supporter.open-todo.app.
+	// Origin is the service's own address, https://badges.open-todo.app.
 	Origin string
 	Key    ed25519.PrivateKey
 	// Launch is the day the badge exists for everyone: who supported before it
-	// gets the first-day stamp.
+	// gets the first-day stamp. Zero while the badge has not launched: everyone is early.
 	Launch time.Time
 	// Helpers are the GitHub logins of those who help without paying.
 	Helpers []string
 	GitHub  *GitHub
 	Coffee  *Coffee
-	// Mail sends one plain-text message.
+	// Mail sends one plain-text message; Coffee needs it.
 	Mail     func(ctx context.Context, to, subject, body string) error
 	Now      func() time.Time
 	ClientIP func(*http.Request) string
@@ -143,14 +145,34 @@ func New(o Options) *Service {
 		panic(err) // embedded
 	}
 	files := http.FileServerFS(web)
-	for _, p := range []string{"GET /{$}", "GET /page.js", "GET /page.css"} {
+	for _, p := range []string{"GET /page.js", "GET /page.css"} {
 		s.mux.Handle(p, files)
 	}
+	page, err := fs.ReadFile(web, "index.html")
+	if err != nil {
+		panic(err) // embedded
+	}
+	var ways []string
+	if o.GitHub != nil {
+		ways = append(ways, "github")
+	}
+	if o.Coffee != nil {
+		ways = append(ways, "coffee")
+	}
+	page = bytes.Replace(page, []byte(`data-ways=""`), []byte(`data-ways="`+strings.Join(ways, " ")+`"`), 1)
+	s.mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		_, _ = w.Write(page)
+	})
 	s.mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusNoContent) })
-	s.mux.HandleFunc("GET /github", s.startGitHub)
-	s.mux.HandleFunc("GET /github/callback", s.finishGitHub)
-	s.mux.HandleFunc("POST /api/check", s.ownPage(s.check))
-	s.mux.HandleFunc("POST /api/email", s.ownPage(s.email))
+	if o.GitHub != nil {
+		s.mux.HandleFunc("GET /github", s.startGitHub)
+		s.mux.HandleFunc("GET /github/callback", s.finishGitHub)
+		s.mux.HandleFunc("POST /api/check", s.ownPage(s.check))
+	}
+	if o.Coffee != nil {
+		s.mux.HandleFunc("POST /api/email", s.ownPage(s.email))
+	}
 	s.mux.HandleFunc("POST /api/link", s.ownPage(s.openLink))
 	return s
 }
@@ -361,7 +383,7 @@ func (s *Service) badge(account string, sup Supported, helper bool) supporter.Ba
 	b := supporter.Badge{Account: account, Year: now.Year(), Day: now.Format(time.DateOnly)}
 	if !sup.Since.IsZero() {
 		b.Year = min(sup.Since.UTC().Year(), now.Year())
-		if sup.Since.Before(s.o.Launch) {
+		if s.o.Launch.IsZero() || sup.Since.Before(s.o.Launch) {
 			b.Stamps = append(b.Stamps, supporter.StampFirstDay)
 		}
 	}

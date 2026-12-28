@@ -64,6 +64,14 @@ func TestStartsAndSaysNoSecret(t *testing.T) {
 	}
 }
 
+// The service can be put online before a platform is ready.
+func TestStartsWithoutAPlatform(t *testing.T) {
+	env := map[string]string{"SUPPORTER_SIGNING_KEY": environment()["SUPPORTER_SIGNING_KEY"], "SUPPORTER_ADDR": "127.0.0.1:0"}
+	if out, err := start(t, env); err != nil {
+		t.Fatal(out, err)
+	}
+}
+
 func TestBadConfiguration(t *testing.T) {
 	for k, v := range map[string]string{
 		"SUPPORTER_SIGNING_KEY": "c2hvcnQ=", "SUPPORTER_LAUNCH_DAY": "soon", "SUPPORTER_ORIGIN": "http://supporter.example", "SUPPORTER_SMTP_PORT": "x",

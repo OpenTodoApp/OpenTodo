@@ -572,6 +572,21 @@ func TestPageHeadersAndFiles(t *testing.T) {
 	}
 }
 
+func TestOffersOnlyThePlatformsItHas(t *testing.T) {
+	w := newWorld(t)
+	if a := w.do(httptest.NewRequest(http.MethodGet, "/", nil)); !strings.Contains(a.body, `data-ways="github coffee"`) {
+		t.Error(a.body)
+	}
+	bare := New(Options{Origin: origin, Key: w.svc.o.Key})
+	for path, want := range map[string]int{"/": 200, "/healthz": 204, "/github": 404, "/github/callback": 404} {
+		rec := httptest.NewRecorder()
+		bare.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, path, nil))
+		if rec.Code != want || path == "/" && !strings.Contains(rec.Body.String(), `data-ways=""`) {
+			t.Errorf("%s: %d %s", path, rec.Code, rec.Body)
+		}
+	}
+}
+
 func TestCountersNameNobody(t *testing.T) {
 	w := newWorld(t)
 	w.rows = `[` + coffeeRowAda + `]`

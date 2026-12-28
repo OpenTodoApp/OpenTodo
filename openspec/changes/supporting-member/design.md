@@ -61,7 +61,7 @@ The server refuses a non-empty `supporter` whose signature does not match or who
 
 ### D5. To the supporter page and back
 
-1. One button in Settings → About, "Support OpenTodo", for paying and for those who already did, links to `https://supporter.open-todo.app/#from=<this server's origin>&account=<account code>`. A fragment is not sent to the web server.
+1. One button in Settings → About, "Support OpenTodo", for paying and for those who already did, links to `https://badges.open-todo.app/#from=<this server's origin>&account=<account code>`. A fragment is not sent to the web server.
 2. The page finds the support, or waits until it is there (D9), and gets a key signed for that account code.
 3. It shows the full address the key goes to and waits for a click on a link to `<origin>/settings/about#supporter=<key>`. It never redirects by itself. The key can also be copied.
 4. OpenTodo takes the fragment out of the address at once and shows the envelope. The key is added when the person opens the letter.

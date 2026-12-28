@@ -9,6 +9,9 @@ import (
 // SetSupporterKeys replaces the project's public keys (tests).
 func (s *Service) SetSupporterKeys(v supporter.Verifier) { s.supporterKeys = v }
 
+// SupporterKeysTrusted reports whether this version can check a badge at all.
+func (s *Service) SupporterKeysTrusted() bool { return len(s.supporterKeys) > 0 }
+
 // CheckSupporterKey returns what a badge's key says when it is genuine and was
 // made for the account of userID.
 func (s *Service) CheckSupporterKey(key, userID string) (supporter.Badge, error) {

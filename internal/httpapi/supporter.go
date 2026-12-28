@@ -9,7 +9,7 @@ import (
 )
 
 // The supporter's badge (OpenSpec change supporting-member, design D4). The key
-// is made by supporter.open-todo.app and checked here with the project's public
+// is made by badges.open-todo.app and checked here with the project's public
 // key; nobody is asked. The badge itself is user_prefs.supporter.
 
 func (s *Server) registerSupporterRoutes(mux *routes) {
@@ -17,10 +17,15 @@ func (s *Server) registerSupporterRoutes(mux *routes) {
 	mux.handle("PUT /api/v1/supporter", signedIn.SessionOnly().DemoDenied(), s.putSupporter)
 }
 
-// getSupporter answers the account's code, which Get my badge carries: it says
-// for whom the key is made, and nothing else.
+// getSupporter answers the account's code, which Support OpenTodo carries: it
+// says for whom the key is made, and nothing else. It is empty when this version
+// trusts no key: the app then offers no badge that could not be added.
 func (s *Server) getSupporter(w http.ResponseWriter, r *http.Request) {
-	writeJSON(w, http.StatusOK, map[string]string{"account": supporter.AccountCode(userFrom(r.Context()).ID)})
+	account := ""
+	if s.sync.SupporterKeysTrusted() {
+		account = supporter.AccountCode(userFrom(r.Context()).ID)
+	}
+	writeJSON(w, http.StatusOK, map[string]string{"account": account})
 }
 
 func (s *Server) putSupporter(w http.ResponseWriter, r *http.Request) {

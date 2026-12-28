@@ -9,7 +9,7 @@ order: 95
 ---
 # The supporter service
 
-People who support OpenTodo on GitHub Sponsors or Buy Me a Coffee get a badge: a decoration that unlocks nothing. `cmd/opentodo-supporter` is the small service, run by the project at supporter.open-todo.app, that finds the support and signs the badge's key. **You do not need it to run OpenTodo**, and no OpenTodo server ever contacts it: the person's browser carries the key.
+People who support OpenTodo on GitHub Sponsors or Buy Me a Coffee get a badge: a decoration that unlocks nothing. `cmd/opentodo-supporter` is the small service, run by the project at badges.open-todo.app, that finds the support and signs the badge's key. **You do not need it to run OpenTodo**, and no OpenTodo server ever contacts it: the person's browser carries the key.
 
 ## From the payment to the badge
 
@@ -31,14 +31,18 @@ Build it from the repository's root with `docker build -f cmd/opentodo-supporter
 | Variable | What it is |
 |---|---|
 | `SUPPORTER_SIGNING_KEY` | 32 random bytes in base64: `openssl rand -base64 32`. Keep a copy in a password manager |
-| `SUPPORTER_LAUNCH_DAY` | `YYYY-MM-DD`: who supported before this day gets the first-day stamp |
+| `SUPPORTER_LAUNCH_DAY` | optional, `YYYY-MM-DD`: who supported before this day gets the first-day stamp. Until it is set, everyone does |
 | `SUPPORTER_HELPERS` | optional: GitHub logins, separated by commas, of people who help without paying. They sign in with GitHub and get the helper stamp |
-| `SUPPORTER_GITHUB_CLIENT_ID`, `SUPPORTER_GITHUB_CLIENT_SECRET` | a GitHub OAuth app whose callback is `https://supporter.open-todo.app/github/callback` |
+| `SUPPORTER_GITHUB_CLIENT_ID`, `SUPPORTER_GITHUB_CLIENT_SECRET` | a GitHub OAuth app whose callback is `https://badges.open-todo.app/github/callback` |
 | `SUPPORTER_GITHUB_TOKEN` | the sponsored account's classic token with `read:user` only |
 | `SUPPORTER_COFFEE_TOKEN` | the Buy Me a Coffee account's token, which can only read. It lasts six months |
 | `SUPPORTER_SMTP_HOST`, `_PORT`, `_USER`, `_PASSWORD`, `_FROM` | the outgoing email; port 465 uses TLS from the start, any other (587 by default) needs STARTTLS |
 | `SUPPORTER_CLIENT_IP_HEADER`, `SUPPORTER_TRUSTED_PROXIES` | the header with the caller's address, and the proxies it is believed from. Without them every visitor behind the proxy shares one limit |
-| `SUPPORTER_ORIGIN`, `SUPPORTER_ADDR` | its own address and where it listens, when they differ from `https://supporter.open-todo.app` and `:8080` |
+| `SUPPORTER_ORIGIN`, `SUPPORTER_ADDR` | its own address and where it listens, when they differ from `https://badges.open-todo.app` and `:8080` |
+
+Only the signing key is required. The page offers GitHub once its three variables are set, and Buy Me a Coffee once its token and the email are; before that it says it is not open yet.
+
+The project's own service is on Coolify, from this Dockerfile. Its watch paths name only the service's files, because every deploy restarts it and forgets who is waiting.
 
 It prints its public key when it starts. That key goes in `internal/supporter/public-keys.json`; until a release carries it, every key is refused.
 

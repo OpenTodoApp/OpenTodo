@@ -21,6 +21,7 @@ import { ShellChannelGate } from './ShellChannelGate'
 import type { AuthStatus, User } from '../lib/types'
 import { takePendingInvite } from './pendingInvite'
 import { followPendingThemeLink } from './themeLink'
+import { useSupporterKey } from '../lib/supporterKey'
 import { setOutgoingEmail } from '../lib/outgoingEmail'
 import { setServerRowClick } from '../lib/rowClickPref'
 import { ACCOUNT_CHANGED_EVENT } from './accountChanged'
@@ -47,6 +48,7 @@ export { DemoBanner }
 // Display mode (display-mode): its own chunk, fetched when a display route opens.
 // The enrolment gate (mfa-totp) is the two-factor panel's wizard: loaded for the restricted session that needs it.
 // Reached only from a password reset link.
+const SupporterArrival = lazy(() => import('./supporter/SupporterArrival'))
 const ResetScreen = lazy(() => import('./ResetScreen').then((m) => ({ default: m.ResetScreen })))
 // Only an encrypted account without its key on this device sees these screens.
 const UnlockScreen = lazy(() => import('./UnlockScreen').then((m) => ({ default: m.UnlockScreen })))
@@ -261,6 +263,8 @@ export function App() {
   }, [phase.kind, route.view])
 
   const logout = useSignOut(refresh)
+  // A supporter's key from the address or from Settings: its envelope opens over any screen (supporting-member).
+  const supporterKey = useSupporterKey()
 
   // ReauthHost answers `reauth_required` on any screen (OpenSpec `mfa-totp`).
   return (
@@ -407,6 +411,7 @@ export function App() {
         ) : (
           <Shell user={phase.user} onLogout={logout} />
         )}
+        {supporterKey && <PanelBoundary><Suspense fallback={null}><SupporterArrival name={phase.user.name} /></Suspense></PanelBoundary>}
         <RelayConfirm /><OAuthConsentHost /><AppBadgeSync /><ShellChannelGate />
       </>
     )

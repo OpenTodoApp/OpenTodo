@@ -26,6 +26,10 @@ func (e *env) trustSupporterKey() func(account string) string {
 
 func TestSupporterBadge(t *testing.T) {
 	e := ownerEnv(t)
+	e.sync.SetSupporterKeys(nil)
+	if _, out := e.do("GET", "/api/v1/supporter", nil); out["account"] != "" {
+		t.Errorf("a code from a version that trusts no key: %v", out)
+	}
 	sign := e.trustSupporterKey()
 	resp, out := e.do("GET", "/api/v1/supporter", nil)
 	e.mustStatus(resp, 200, out)

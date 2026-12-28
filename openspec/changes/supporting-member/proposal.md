@@ -17,7 +17,7 @@ This change advances no ROADMAP.md item.
 - **A postcard**, saved as a picture.
 - **A postmark on a finished day**, in place of Today's drawing.
 - **A signed key.** The badge is a key made for one account. The server checks it by itself, whichever way it arrives. It never expires, and no server contacts anyone about it.
-- **Getting it.** "Get my badge" opens a small page of its own, supporter.open-todo.app, which checks the support and leads back with the key. Pasting the key works too.
+- **Getting it.** "Get my badge" opens a small page of its own, badges.open-todo.app, which checks the support and leads back with the key. Pasting the key works too.
 - **The supporter service**, `cmd/opentodo-supporter`, run by the project. It is built and tested here; it goes online only on the maintainer's yes.
 - **In the native apps** the coffee and GitHub Sponsors links of About are hidden, with the rest of the invitation.
 

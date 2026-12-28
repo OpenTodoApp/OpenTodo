@@ -1325,6 +1325,9 @@
   "Add as": [
     "web/src/app/ShareCapture.tsx"
   ],
+  "Add badge": [
+    "web/src/app/supporter/SupportCard.tsx"
+  ],
   "Add by email": [
     "web/src/app/WorkspaceMembers.tsx"
   ],
@@ -4126,6 +4129,7 @@
     "web/src/app/routines/AddStep.tsx",
     "web/src/app/routines/DescribeIt.tsx",
     "web/src/app/sidePanel.tsx",
+    "web/src/app/supporter/SupporterArrival.tsx",
     "web/src/app/surfaces/quickAddView.ts",
     "web/src/app/task-detail/FacetEditor.tsx",
     "web/src/app/task-detail/TaskDetail.tsx",
@@ -6685,6 +6689,7 @@
     "web/src/app/habits/partners/HabitPartnersRow.tsx",
     "web/src/app/people/PersonForm.tsx",
     "web/src/app/people/PersonPage.tsx",
+    "web/src/app/supporter/SupporterArrival.tsx",
     "web/src/lib/originText.ts",
     "web/src/lib/settingsCopy.ts"
   ],
@@ -7944,6 +7949,9 @@
   "Fires once the task has a due date": [
     "web/src/app/RemindersField.tsx"
   ],
+  "First day": [
+    "web/src/app/supporter/stamps.tsx"
+  ],
   "First task": [
     "web/src/lib/shortcuts.ts"
   ],
@@ -8339,6 +8347,9 @@
   ],
   "Future dates of repeating tasks, read-only": [
     "web/src/app/calendar/projectionSwitches.tsx"
+  ],
+  "Garden, {year}": [
+    "web/src/app/supporter/stamps.tsx"
   ],
   "General": [
     "web/src/app/WorkspacesSettings.tsx"
@@ -8990,6 +9001,9 @@
   ],
   "Help: {topic}": [
     "web/src/app/help/HelpLink.tsx"
+  ],
+  "Helping hand": [
+    "web/src/app/supporter/stamps.tsx"
   ],
   "Hex colour": [
     "web/src/ui/AccentPicker.tsx",
@@ -10673,6 +10687,9 @@
   ],
   "Lets this server mail password resets, confirmations and invitations.": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Letter": [
+    "web/src/app/supporter/SupporterArrival.tsx"
   ],
   "Letters a-z, digits and hyphens. Importing gives the theme a new id.": [
     "web/src/app/themes/templateText.ts"
@@ -12577,6 +12594,9 @@
   "Niece or nephew": [
     "web/src/app/people/words.ts"
   ],
+  "Night, {year}": [
+    "web/src/app/supporter/stamps.tsx"
+  ],
   "No": [
     "web/src/app/task-detail/HistoryTab.tsx",
     "web/src/lib/fields.ts",
@@ -13488,6 +13508,7 @@
     "web/src/app/habits/partners/PartnerMessages.tsx",
     "web/src/app/notes/NoteEditor.tsx",
     "web/src/app/notes/NoteRow.tsx",
+    "web/src/app/surfaces/projectNotes.ts",
     "web/src/app/task-detail/TimeTab.tsx",
     "web/src/lib/assistantBlocks.ts",
     "web/src/lib/callout.ts",
@@ -14528,6 +14549,9 @@
   "Open Upcoming": [
     "web/src/app/task-list/ListChrome.tsx"
   ],
+  "Open album": [
+    "web/src/app/supporter/SupportCard.tsx"
+  ],
   "Open an authenticator app on your phone (any app that supports time-based codes).": [
     "web/src/app/TwoFactorPanel.tsx"
   ],
@@ -14654,6 +14678,9 @@
   ],
   "Open the focused dashboard panel’s view": [
     "web/src/lib/shortcuts.ts"
+  ],
+  "Open the letter": [
+    "web/src/app/supporter/SupporterArrival.tsx"
   ],
   "Open the menu of the focused row: a label, view, section heading or project": [
     "web/src/lib/shortcuts.ts"
@@ -15227,7 +15254,8 @@
     "web/src/app/NotificationChannelEditor.tsx"
   ],
   "Paste your key": [
-    "web/src/app/assistant/AssistantSettings.tsx"
+    "web/src/app/assistant/AssistantSettings.tsx",
+    "web/src/app/supporter/SupportCard.tsx"
   ],
   "Pasted image": [
     "web/src/lib/pastedFiles.ts"
@@ -15618,6 +15646,12 @@
   ],
   "Post the comment, reply or edit; Esc cancels or leaves the field": [
     "web/src/lib/shortcuts.ts"
+  ],
+  "Postcard": [
+    "web/src/app/supporter/SupporterPostcard.tsx"
+  ],
+  "Postmark finished days": [
+    "web/src/app/supporter/SupportCard.tsx"
   ],
   "Posts a signed request to your endpoint when tasks or projects change.": [
     "web/src/lib/settingsCopy.ts"
@@ -16365,6 +16399,9 @@
   ],
   "Read it as {format}": [
     "web/src/app/ImportScreen.tsx"
+  ],
+  "Read letter": [
+    "web/src/app/supporter/SupportCard.tsx"
   ],
   "Read only": [
     "web/src/app/AssistantsPanel.tsx",
@@ -17800,7 +17837,8 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "Save picture": [
-    "web/src/app/profile/PictureDialog.tsx"
+    "web/src/app/profile/PictureDialog.tsx",
+    "web/src/app/supporter/SupporterPostcard.tsx"
   ],
   "Save providers": [
     "web/src/app/locations/MapsSettings.tsx"
@@ -17951,6 +17989,9 @@
   ],
   "Scripts, apps and assistants using this token stop working at once. You cannot undo this.": [
     "web/src/app/TokensSection.tsx"
+  ],
+  "Sea, {year}": [
+    "web/src/app/supporter/stamps.tsx"
   ],
   "Seal": [
     "web/src/app/habits/partners/PartnerMessages.tsx"
@@ -18135,6 +18176,9 @@
   ],
   "See all runs": [
     "web/src/app/routines/RoutinesInboxCard.tsx"
+  ],
+  "See postcard": [
+    "web/src/app/supporter/SupportCard.tsx"
   ],
   "See statistics": [
     "web/src/app/review/MonthlyLook.tsx",
@@ -18742,6 +18786,7 @@
   "Show all ({n})": [
     "web/src/app/ActivityPanel.tsx",
     "web/src/app/ProjectNotesGroup.tsx",
+    "web/src/app/surfaces/projectNotes.ts",
     "web/src/app/task-detail/CompletionHistory.tsx"
   ],
   "Show all routines": [
@@ -19527,7 +19572,7 @@
     "web/src/lib/rules/sentence.ts"
   ],
   "Sponsor on GitHub": [
-    "web/src/app/AboutSection.tsx"
+    "web/src/app/supporter/SupportCard.tsx"
   ],
   "Spouse": [
     "web/src/app/people/words.ts"
@@ -19538,6 +19583,10 @@
   "Stalled": [
     "web/src/app/review/MonthlyLook.tsx",
     "web/src/app/review/ProjectWalk.tsx"
+  ],
+  "Stamp beside my name": [
+    "web/src/app/supporter/SupportCard.tsx",
+    "web/src/app/supporter/SupporterAlbum.tsx"
   ],
   "Standalone notes": [
     "web/src/app/notes/NoteSearchField.tsx"
@@ -20040,6 +20089,9 @@
   "Sunken surface": [
     "web/src/app/themes/tokenNames.ts"
   ],
+  "Sunrise, {year}": [
+    "web/src/app/supporter/stamps.tsx"
+  ],
   "Sunset at sea": [
     "web/src/lib/backgroundPresets.ts"
   ],
@@ -20047,7 +20099,14 @@
     "web/src/app/ImportScreen.tsx"
   ],
   "Support OpenTodo": [
+    "web/src/app/supporter/SupportCard.tsx",
+    "web/src/app/supporter/SupporterArrival.tsx",
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Supporting member since {year}": [
+    "web/src/app/supporter/SupportCard.tsx",
+    "web/src/app/supporter/SupporterArrival.tsx",
+    "web/src/app/supporter/SupporterPostcard.tsx"
   ],
   "Surface": [
     "web/src/app/themes/tokenNames.ts"
@@ -20541,10 +20600,11 @@
     "web/src/app/ImportScreen.tsx"
   ],
   "Thank you": [
-    "web/src/app/habits/partners/PartnerMessages.tsx"
+    "web/src/app/habits/partners/PartnerMessages.tsx",
+    "web/src/app/supporter/SupportCard.tsx"
   ],
-  "Thank you for keeping OpenTodo running.": [
-    "web/src/app/AboutSection.tsx"
+  "Thank you, {name}": [
+    "web/src/app/supporter/SupportCard.tsx"
   ],
   "Thanks for installing OpenTodo": [
     "web/src/app/WelcomeNote.tsx"
@@ -22226,6 +22286,14 @@
   "This item changed in the meantime. Try again.": [
     "web/src/lib/i18n/errors.ts"
   ],
+  "This key is not valid. Copy it again, from the first letter to the last.": [
+    "web/src/app/supporter/SupportCard.tsx",
+    "web/src/app/supporter/SupporterArrival.tsx",
+    "web/src/lib/i18n/errors.ts"
+  ],
+  "This key was made for another account. Get your badge again from this one; it costs nothing.": [
+    "web/src/lib/i18n/errors.ts"
+  ],
   "This kind of link can never open": [
     "web/src/lib/settingsCopy.ts"
   ],
@@ -23438,6 +23506,9 @@
   "Turn order": [
     "web/src/app/task-detail/RotationEditor.tsx"
   ],
+  "Turn over": [
+    "web/src/app/supporter/SupporterPostcard.tsx"
+  ],
   "Turn this into tasks": [
     "web/src/app/assistant/useAssistantConversation.ts",
     "web/src/app/notes/noteAssistant.ts"
@@ -23983,6 +24054,7 @@
     "web/src/app/routines/RoutineEditor.tsx",
     "web/src/app/routines/wordPicker.tsx",
     "web/src/app/routines/words.tsx",
+    "web/src/app/surfaces/projectNotes.ts",
     "web/src/app/task-detail/AttachmentsRow.tsx",
     "web/src/lib/assistantBlocks.ts",
     "web/src/lib/noteLinks.ts",
@@ -25309,6 +25381,12 @@
   "You have done this before": [
     "web/src/app/task-list/repeatTip.ts"
   ],
+  "You have mail": [
+    "web/src/app/supporter/SupporterArrival.tsx"
+  ],
+  "You have mail, {name}": [
+    "web/src/app/supporter/SupporterArrival.tsx"
+  ],
   "You have not accepted yet; the assistant asks before your first message.": [
     "web/src/app/assistant/AssistantSettings.tsx"
   ],
@@ -25597,6 +25675,10 @@
   ],
   "Your sign-in provider manages it: {provider}.": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Your stamps": [
+    "web/src/app/supporter/SupporterAlbum.tsx",
+    "web/src/app/supporter/SupporterStamp.tsx"
   ],
   "Your start view was deleted, so the Inbox opened instead.": [
     "web/src/app/startView.ts"

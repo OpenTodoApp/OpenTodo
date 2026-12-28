@@ -883,7 +883,7 @@ All three accept a token [limited to workspaces](#token-scopes). The list is `us
 
 The thank-you for people who support OpenTodo (OpenSpec change `supporting-member`). It is a signed key, made for one account; it unlocks nothing and never expires. The server checks it with the project's public key and asks nobody.
 
-- `GET /api/v1/supporter` answers `{"account": "<43 characters>"}`, the account's code: a hash of its random id, which tells nothing about the person or the server.
+- `GET /api/v1/supporter` answers `{"account": "<43 characters>"}`, the account's code: a hash of its random id, which tells nothing about the person or the server. It is empty when this version trusts no key, so no badge can be added.
 - `PUT /api/v1/supporter` with `{"key": "OT1.…"}` adds the badge and answers `{"year": 2026, "day": "2026-12-28", "stamps": []}`: the first year of support, the day the key was made and the special stamps (`first`, `helper`). Sending the same key again writes nothing.
 
 The badge is `user_prefs.supporter`; an empty value takes it off. Every way of writing that field checks the key: through sync a wrong one is refused alone, with the reason `invalid`. Errors: `400 supporter_key_invalid` for a key that is malformed or whose signature does not match, `400 supporter_other_account` for one made for another account; `401` without a session; `403 session_required` for an API token; `403 demo_restricted` on a demo; `429 rate_limited` after 30 keys in an hour.

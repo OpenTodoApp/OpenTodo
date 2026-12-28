@@ -50,7 +50,7 @@ describe('welcome note', () => {
 })
 
 describe('Settings → About', () => {
-  beforeEach(() => mockFetch((method, path) => (method === 'GET' && path === '/api/v1/auth/status' ? { version: 'v0.7.2', authenticated: true } : undefined)))
+  beforeEach(() => mockFetch((method, path) => (method === 'GET' && path === '/api/v1/auth/status' ? { version: 'v0.7.2', authenticated: true } : path === '/api/v1/supporter' ? { account: '' } : undefined)))
   afterEach(() => vi.unstubAllGlobals())
   const links = () => Object.fromEntries([...document.querySelectorAll<HTMLAnchorElement>('[data-about-link]')].map((a) => [a.dataset.aboutLink, a.getAttribute('href')]))
 
@@ -60,6 +60,8 @@ describe('Settings → About', () => {
     expect(links()).toEqual({ docs: DOCS_URL, website: WEBSITE_URL, discord: DISCORD_URL, x: X_URL, source: REPO_URL })
     expect(document.querySelector('[data-about-feedback]')).not.toBeNull()
     for (const a of document.querySelectorAll('[data-about-link]')) expect(a.getAttribute('target')).toBe('_blank')
+    // Without the supporter page (supporting-member) the two plain links stay.
+    await waitFor(() => !!document.querySelector('[data-welcome-coffee]'), 'the support links')
     expect(document.querySelector('[data-welcome-coffee]')!.getAttribute('href')).toBe(COFFEE_URL)
     expect(document.querySelector('[data-welcome-sponsors]')!.getAttribute('href')).toBe(SPONSORS_URL)
     expect(document.querySelector('[data-about-help]')).not.toBeNull()

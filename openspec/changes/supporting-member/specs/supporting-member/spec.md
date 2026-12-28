@@ -52,7 +52,7 @@ Errors:
 - **THEN** both show the one picked later
 
 ### Requirement: Getting the badge and coming back
-Settings → About SHALL have one button for paying and for those who already did, Support OpenTodo, that opens the supporter page, `supporter.open-todo.app`, in a new tab, with this server's origin and the account's code in the address fragment only. The code SHALL reveal neither the person nor the server. An address of this server that carries a key in its fragment SHALL show the arrival, SHALL drop the fragment from the address, and SHALL add the key only when the person opens the letter. In a native shell Support OpenTodo and the key field SHALL be hidden, and a badge added elsewhere SHALL show.
+Settings → About SHALL have one button for paying and for those who already did, Support OpenTodo, that opens the supporter page, `badges.open-todo.app`, in a new tab, with this server's origin and the account's code in the address fragment only. The code SHALL reveal neither the person nor the server. An address of this server that carries a key in its fragment SHALL show the arrival, SHALL drop the fragment from the address, and SHALL add the key only when the person opens the letter. In a native shell Support OpenTodo and the key field SHALL be hidden, and a badge added elsewhere SHALL show.
 
 #### Scenario: Back with a key
 - **WHEN** a signed-in person follows the link back from the supporter page and opens the letter

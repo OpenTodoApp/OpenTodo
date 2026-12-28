@@ -2,12 +2,13 @@
 // actions, the layout switch, the duration filter, empty views, the "complete the
 // parent too?" prompt and the label and assignee dialogs. Each is a small
 // component with props only; TaskListView decides when they show.
-import type { ReactNode, RefObject } from 'react'
+import { Suspense, type ReactNode, type RefObject } from 'react'
 import type { DurationFilter } from '../../lib/filters'
 import { msg, t, translatedMap } from '../../lib/i18n'
 import type { ProjectViewMode } from '../../lib/sections'
 import { keysOf } from '../../lib/shortcuts'
 import { logicalToday } from '../../lib/dates'
+import { lazy } from '../../lib/lazy'
 import { useUserPrefsRow } from '../../lib/localData'
 import type { AccountRole, Label, Place, Project, Task } from '../../lib/types'
 import { Button, DESKTOP_HEADER_QUERY, EmptyState as EmptyStatePattern, type EmptyStateAction, type EmptyStateLink, Icon, type IconName, type IllustrationName, IconButton, MenuGroup, MenuItem, Switch, Tooltip, useMediaQuery, useNarrow, type ActionGroup, type ActionItem, Kbd } from '../../ui'
@@ -26,6 +27,8 @@ import { DisplayChoice } from '../views/DisplayChoice'
 import { ListFilter, requestListFilter, useShownQuickFilters } from './ListFilter'
 import { RowScheduleHost } from './RowSwipe'
 import type { ListRoute } from './useListModel'
+
+const FinishedDay = lazy(() => import('../supporter/FinishedDay'))
 
 /** The project layouts, in `v` order (month-and-timeline-views). */
 export const LAYOUT_LABEL = translatedMap<ProjectViewMode>({ list: msg('List'), board: msg('Board'), timeline: msg('Timeline'), calendar: msg('Calendar') })
@@ -286,6 +289,7 @@ export function EmptyState({ view, waiting = 0, readOnly = false, completed = 0,
   onShowCompleted?: () => void
 }) {
   const copy = EMPTY_COPY[view]
+  const prefs = useUserPrefsRow()
   const blocked = view === 'today' && waiting > 0
   const action = emptyAction(view === 'project' && readOnly ? 'inbox' : copy.action)
   const secondary: EmptyStateLink | undefined = blocked
@@ -298,7 +302,8 @@ export function EmptyState({ view, waiting = 0, readOnly = false, completed = 0,
   return (
     <div data-empty-state={view}>
       <EmptyStatePattern title={blocked ? t('Nothing is ready to start today.') : copy.title} action={action} secondary={secondary}
-        illustration={EMPTY_ILLUSTRATION[view]} />
+        illustration={EMPTY_ILLUSTRATION[view]}
+        drawing={view === 'today' && !blocked && prefs?.supporter ? <Suspense fallback={null}><FinishedDay prefs={prefs} /></Suspense> : undefined} />
     </div>
   )
 }

@@ -43,6 +43,8 @@ export interface EmptyStateProps {
   compact?: boolean
   /** A decorative illustration above the sentence (design-system "Illustrations"); hidden from assistive technology. */
   illustration?: IllustrationName
+  /** A decorative drawing of the view's own in the illustration's place (a supporter's finished day). */
+  drawing?: ReactNode
   /** Settings-only until `settings-copy`: an icon above the sentence. */
   icon?: IconName
   /** Settings-only until `settings-copy`: a second line of explanation. */
@@ -51,7 +53,7 @@ export interface EmptyStateProps {
   control?: ReactNode
 }
 
-export function EmptyState({ title, action, secondary, testId, compact, illustration, icon, body, control }: EmptyStateProps) {
+export function EmptyState({ title, action, secondary, testId, compact, illustration, drawing, icon, body, control }: EmptyStateProps) {
   const headingId = useId()
   const fine = useFinePointer()
   const Heading = compact ? 'h3' : 'h2'
@@ -61,8 +63,8 @@ export function EmptyState({ title, action, secondary, testId, compact, illustra
   return (
     <section aria-labelledby={headingId} data-testid={testId} data-empty-view
       className={`flex flex-col items-center text-center ${compact ? 'gap-1 px-2 py-2' : 'gap-2 px-4 py-8'}`}>
-      {illustration && <div className="mb-1"><Illustration name={illustration} /></div>}
-      {!illustration && icon && <span className="mb-1 flex h-10 w-10 items-center justify-center rounded-full bg-sunken text-muted"><Icon name={icon} size="md" /></span>}
+      {drawing ? <div className="mb-1 min-h-30">{drawing}</div> : illustration && <div className="mb-1"><Illustration name={illustration} /></div>}
+      {!drawing && !illustration && icon && <span className="mb-1 flex h-10 w-10 items-center justify-center rounded-full bg-sunken text-muted"><Icon name={icon} size="md" /></span>}
       <Heading id={headingId} className="text-body font-medium text-default">{title}</Heading>
       {body && <p className="max-w-sm text-meta text-muted">{body}</p>}
       {button && (

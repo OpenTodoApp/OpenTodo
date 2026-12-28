@@ -256,8 +256,9 @@ func recordMore(x *exampleRecorder, note string) {
 	x.call("GET /api/v1/apps", "/api/v1/apps", nil, 200)
 	x.call("DELETE /api/v1/apps/self", "/api/v1/apps/self", nil, 204, bearer(app)...)
 	// The supporter's badge (supporting-member).
+	signKey := x.e.trustSupporterKey()
 	x.call("GET /api/v1/supporter", "/api/v1/supporter", nil, 200)
-	x.call("PUT /api/v1/supporter", "/api/v1/supporter", map[string]any{"key": x.e.trustSupporterKey()(supporter.AccountCode(x.e.userID()))}, 200)
+	x.call("PUT /api/v1/supporter", "/api/v1/supporter", map[string]any{"key": signKey(supporter.AccountCode(x.e.userID()))}, 200)
 	// A connected AI app (connected-apps-list).
 	x.e.enableMCP(true)
 	x.e.connectOAuth(x.e.createOAuthClient("Gemini", "agent"))
