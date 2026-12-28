@@ -8616,5 +8616,7 @@
   "This address book has more than 5,000 contacts.": "Aquesta llibreta d’adreces té més de 5.000 contactes.",
   "This address book is empty.": "Aquesta llibreta d’adreces és buida.",
   "Other address book…": "Una altra llibreta d’adreces…",
-  "vCard file (.vcf)…": "Fitxer vCard (.vcf)…"
+  "vCard file (.vcf)…": "Fitxer vCard (.vcf)…",
+  "Collapse all subtasks": "Plega totes les subtasques",
+  "Expand all subtasks": "Desplega totes les subtasques"
 }

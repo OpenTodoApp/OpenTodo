@@ -8616,5 +8616,7 @@
   "This address book has more than 5,000 contacts.": "Denne adressebog har mere end 5.000 kontakter.",
   "This address book is empty.": "Denne adressebog er tom.",
   "Other address book…": "En anden adressebog…",
-  "vCard file (.vcf)…": "vCard-fil (.vcf)…"
+  "vCard file (.vcf)…": "vCard-fil (.vcf)…",
+  "Collapse all subtasks": "Fold alle underopgaver sammen",
+  "Expand all subtasks": "Fold alle underopgaver ud"
 }

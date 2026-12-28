@@ -8616,5 +8616,7 @@
   "This address book has more than 5,000 contacts.": "Bu adres defterinde 5.000 kişiden fazlası var.",
   "This address book is empty.": "Bu adres defteri boş.",
   "Other address book…": "Başka bir adres defteri…",
-  "vCard file (.vcf)…": "vCard dosyası (.vcf)…"
+  "vCard file (.vcf)…": "vCard dosyası (.vcf)…",
+  "Collapse all subtasks": "Tüm alt görevleri daralt",
+  "Expand all subtasks": "Tüm alt görevleri genişlet"
 }

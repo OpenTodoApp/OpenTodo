@@ -8616,5 +8616,7 @@
   "This address book has more than 5,000 contacts.": "Este catálogo de endereços tem mais de 5.000 contatos.",
   "This address book is empty.": "Este catálogo de endereços está vazio.",
   "Other address book…": "Outro catálogo de endereços…",
-  "vCard file (.vcf)…": "Arquivo vCard (.vcf)…"
+  "vCard file (.vcf)…": "Arquivo vCard (.vcf)…",
+  "Collapse all subtasks": "Recolher todas as subtarefas",
+  "Expand all subtasks": "Expandir todas as subtarefas"
 }

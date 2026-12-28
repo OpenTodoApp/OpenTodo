@@ -8616,5 +8616,7 @@
   "This address book has more than 5,000 contacts.": "このアドレス帳には 5,000 件を超える連絡先があります。",
   "This address book is empty.": "このアドレス帳は空です。",
   "Other address book…": "ほかのアドレス帳…",
-  "vCard file (.vcf)…": "vCard ファイル (.vcf)…"
+  "vCard file (.vcf)…": "vCard ファイル (.vcf)…",
+  "Collapse all subtasks": "すべてのサブタスクを折りたたむ",
+  "Expand all subtasks": "すべてのサブタスクを展開"
 }
