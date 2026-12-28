@@ -37,7 +37,7 @@ import { ApiError } from './api'
 import { markTaskNotificationsRead } from './notifications'
 
 import { describeRejected } from './sharing'
-import { dismissRejected, startSync, stopSync, stopSyncAndWait, syncNow, syncSnapshot } from './sync'
+import { dismissRejected, startSync, stopSync, stopSyncAndWait, syncNow, syncSnapshot, UNKNOWN_KINDS_META } from './sync'
 import { NetworkError, RequestTimeoutError } from './http'
 
 // The unread notifications in the cache, newest first, and their number.
@@ -278,6 +278,7 @@ describe('restore re-seed (log generation)', () => {
       { id: 'b4', entity: 'view', entityId: 'v1', field: 'name', value: 'Work', ts: 420, device: 'devB' },
     ])
     await setMeta('generation', 'gen-before')
+    await setMeta(UNKNOWN_KINDS_META, {})
     await setMeta('cursor', 42)
   }
 
@@ -803,6 +804,7 @@ describe('every entity kind (client-data-safety)', () => {
       { id: 'f2', entity: 'field', entityId: 'fd1', field: 'project_id', value: 'p1', ts: 111, device: 'devA' },
     ])
     await setMeta('generation', 'gen-before')
+    await setMeta(UNKNOWN_KINDS_META, {})
     await setMeta('cursor', 42)
     syncCalls.mockImplementation((async (...args: unknown[]) => {
       const cursor = args[1] as number
@@ -866,6 +868,7 @@ describe('malformed answers (client-data-safety)', () => {
 describe('server errors (test-integrity)', () => {
   it('a 5xx answer keeps the queued edits and the cursor; the next exchange uploads them', async () => {
     await mutate('task', 't1', { title: 'Offline edit' })
+    await setMeta(UNKNOWN_KINDS_META, {})
     await setMeta('cursor', 3)
     syncCalls.mockImplementationOnce((async () => {
       throw new ApiError(503, 'unavailable', 'the server is restarting')
@@ -1161,6 +1164,7 @@ describe('upload batches keep an entity together (sync-batch-groups)', () => {
   it('plans again after a restore re-seed', async () => {
     await applyOps([{ id: 'r1', entity: 'project', entityId: 'p1', field: 'name', value: 'Home', ts: 100, device: 'devA' }])
     await setMeta('generation', 'gen-before')
+    await setMeta(UNKNOWN_KINDS_META, {})
     await setMeta('cursor', 42)
     for (let i = 0; i < 600; i++) await queue('task', `t${i}`, ['title'])
     respond(() => ({ generation: 'gen-after' }))
