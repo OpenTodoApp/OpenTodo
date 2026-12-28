@@ -272,6 +272,10 @@ test('crowded controls (themes-layout-template): padded rows pass; touching a di
   const touching = await page.evaluate(crowdedControls, ['main', 4])
   assert.equal(touching.length, 1)
   assert.match(touching[0], /"New theme" is [01] px from a row divider/)
+  // Whole-row links in a divided list: each row is the control and its divider is the row's own edge.
+  const link = (label, last) => `<a href="#" style="display:block;padding:12px 0;${last ? '' : 'border-bottom:1px solid #ccc'}">${label}</a>`
+  await fixture(`<main style="width:300px"><div>${link('Sidebar')}${link('Task details', true)}</div></main>`)
+  assert.deepEqual(await page.evaluate(crowdedControls, ['main', 4]), [])
   await fixture('<main style="width:300px"><button style="width:120px;height:32px">One</button><button style="width:120px;height:32px;margin-left:-40px">Two</button></main>')
   assert.match((await page.evaluate(crowdedControls, ['main', 4]))[0], /"One" and "Two" overlap/)
 })
