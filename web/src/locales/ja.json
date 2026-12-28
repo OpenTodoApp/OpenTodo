@@ -2009,7 +2009,7 @@
   "Follow quick add ({language})": "クイック追加に従う（{language}）",
   "Font": "フォント",
   "Food|icon category": "食べ物",
-  "For Chromium and Firefox, in the repository under {path}.": "Chromium と Firefox 用。リポジトリの {path} にあります。",
+  "For Firefox, and for Chrome, Edge, Brave and other Chromium browsers.": "Firefox、および Chrome、Edge、Brave などの Chromium 系ブラウザー用。",
   "For Gmail and similar services, an app password.": "Gmail などのサービスではアプリパスワード。",
   "For apps like Gemini, ChatGPT or Claude that sign in with OAuth.": "OAuth でサインインする Gemini、ChatGPT、Claude などのアプリ向けです。",
   "For each item": "各項目について",

@@ -2065,7 +2065,7 @@
   "Follow quick add ({language})": "Hızlı eklemeyi izle ({language})",
   "Font": "Yazı tipi",
   "Food|icon category": "Yiyecek",
-  "For Chromium and Firefox, in the repository under {path}.": "Chromium ve Firefox için depoda {path} altında.",
+  "For Firefox, and for Chrome, Edge, Brave and other Chromium browsers.": "Firefox ile Chrome, Edge, Brave ve diğer Chromium tarayıcıları için.",
   "For Gmail and similar services, an app password.": "Gmail ve benzeri hizmetler için bir uygulama parolası.",
   "For apps like Gemini, ChatGPT or Claude that sign in with OAuth.": "OAuth ile oturum açan Gemini, ChatGPT veya Claude gibi uygulamalar için.",
   "For each item": "Her öğe için",

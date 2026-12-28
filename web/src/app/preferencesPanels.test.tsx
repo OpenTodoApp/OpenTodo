@@ -42,6 +42,19 @@ describe('Preferences rows', () => {
     await unmount()
   })
 
+  it('start view: the calendar pages while the workspace has the calendar (#3690)', async () => {
+    const onChange = vi.fn()
+    const off = await render(<StartViewView views={[]} startView="inbox" onChange={onChange} />)
+    expect(off.container.querySelector('option[value^="calendar:"]')).toBeNull()
+    await off.unmount()
+    const { container, unmount } = await render(<StartViewView views={[]} calendar startView="inbox" onChange={onChange} />)
+    const select = container.querySelector('select[aria-label="Start view on this device"]') as HTMLSelectElement
+    expect([...select.querySelectorAll('optgroup[label="Calendar"] option')].map((o) => o.textContent)).toEqual(['Day', 'Week', 'Month', 'Quarter', 'Plan'])
+    await choose(select, 'calendar:month')
+    expect(onChange).toHaveBeenCalledWith('calendar:month')
+    await unmount()
+  })
+
   it('start view: Last used is the first choice, above the groups (start-view-last-used)', async () => {
     const onChange = vi.fn()
     const { container, unmount } = await render(<StartViewView views={[]} startView="last" onChange={onChange} />)
