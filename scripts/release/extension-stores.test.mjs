@@ -3,7 +3,7 @@
 // and their order, the JWTs, the skips (no secrets, a version the store has, a review pending)
 // and that a refusal only warns.
 import assert from 'node:assert/strict'
-import { createHmac, createVerify, generateKeyPairSync } from 'node:crypto'
+import { createVerify, generateKeyPairSync } from 'node:crypto'
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -55,14 +55,10 @@ test('the notes are the version section of extension/CHANGELOG.md, as plain text
 
 test('the AMO JWT is HS256 with a fresh jti and lives at most five minutes', () => {
   const now = Date.UTC(2027, 0, 1)
-  const a = amoAuth('user:1:2', 's3cret', now).slice(4)
-  const b = amoAuth('user:1:2', 's3cret', now).slice(4)
-  const [h, c, s] = a.split('.')
-  assert.equal(s, createHmac('sha256', 's3cret').update(`${h}.${c}`).digest('base64url'))
-  const claims = JSON.parse(Buffer.from(c, 'base64url'))
-  assert.equal(claims.iss, 'user:1:2')
-  assert.ok(claims.exp - claims.iat <= 300)
-  assert.notEqual(claims.jti, JSON.parse(Buffer.from(b.split('.')[1], 'base64url')).jti)
+  // Signed independently (Python hmac) with the secret s3cret: iss user:1:2, jti fixed-jti, one minute.
+  assert.equal(amoAuth('user:1:2', 's3cret', now, 'fixed-jti'), 'JWT eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ1c2VyOjE6MiIsImp0aSI6ImZpeGVkLWp0aSIsImlhdCI6MTc5ODc2MTYwMCwiZXhwIjoxNzk4NzYxNjYwfQ.zfv-LnhiQ8c0tnLFZxYm-q_nASEKMkoT97rDptuO8cw')
+  const jti = (a) => JSON.parse(Buffer.from(a.split('.')[1], 'base64url')).jti
+  assert.notEqual(jti(amoAuth('user:1:2', 's3cret', now)), jti(amoAuth('user:1:2', 's3cret', now)))
 })
 
 const amoArgs = { version: '0.9.0', zip, guid: 'share-capture@opentodo', issuer: 'user:1:2', secret: 's', notes: '• New.', approval: 'Reviewer notes', sleep: noSleep }

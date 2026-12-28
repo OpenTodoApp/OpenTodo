@@ -81,10 +81,10 @@ export function reviewerNotes(privacy, tag) {
 const b64url = (b) => Buffer.from(b).toString('base64url')
 
 /** The Authorization header value for AMO: a fresh HS256 JWT valid for one minute. */
-export function amoAuth(issuer, secret, now = Date.now()) {
+export function amoAuth(issuer, secret, now = Date.now(), jti = randomUUID()) {
   const iat = Math.floor(now / 1000)
   const head = b64url(JSON.stringify({ alg: 'HS256', typ: 'JWT' }))
-  const claims = b64url(JSON.stringify({ iss: issuer, jti: randomUUID(), iat, exp: iat + 60 }))
+  const claims = b64url(JSON.stringify({ iss: issuer, jti, iat, exp: iat + 60 }))
   const sig = createHmac('sha256', secret).update(`${head}.${claims}`).digest()
   return `JWT ${head}.${claims}.${b64url(sig)}`
 }
