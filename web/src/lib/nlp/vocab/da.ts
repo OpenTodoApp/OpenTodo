@@ -44,6 +44,8 @@ export const da: Vocabulary = {
   },
   eveningWords: ['i aften'],
   nowWords: ['nu', 'lige nu'],
+  projectWords: ['projekt'],
+  labelWords: ['etiket'],
   morningWords: ['i formiddag'],
   afternoonWords: ['i eftermiddag'],
   partWords: { morning: ['morgen', 'tidlig', 'formiddag'], afternoon: ['eftermiddag'], evening: ['aften'] },
