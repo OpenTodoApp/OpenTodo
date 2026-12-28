@@ -64,6 +64,22 @@ final class KitThemeTests: XCTestCase {
         XCTAssertEqual(t.radius.card, 4)
         XCTAssertEqual(t.density, .compact)
         XCTAssertEqual(t.typeface, .serif)
+        XCTAssertEqual(t.textScale, 1.5)
+        XCTAssertEqual(KitValues(theme: t, systemDark: false).typeSize, .xxxLarge)
+    }
+
+    func testWithoutATextSizeDynamicTypeStays() throws {
+        let t = KitTheme(store: Memory())
+        XCTAssertNil(t.textScale)
+        t.receive(try event("theme-default.json"))
+        XCTAssertNil(t.textScale)
+        XCTAssertNil(KitValues(theme: t, systemDark: false).typeSize)
+    }
+
+    func testEachTextSizeHasItsNearestDynamicTypeSize() {
+        XCTAssertEqual(KitValues.typeSize(1.125), .xLarge)
+        XCTAssertEqual(KitValues.typeSize(1.25), .xxLarge)
+        XCTAssertEqual(KitValues.typeSize(1.5), .xxxLarge)
     }
 
     func testTheLastThemeIsKeptAndARepeatChangesNothing() throws {
