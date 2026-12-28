@@ -1,0 +1,1 @@
+- **A hardware keyboard types into Search and the other fields on iPad again.** With Native screens on, the iPad app still took every key typed in a field of the page, such as Search or a task's title, so a Bluetooth or Magic Keyboard typed nothing there (#3623).
