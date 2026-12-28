@@ -181,6 +181,8 @@ export const LEGACY_SUBPAGES: Readonly<Record<string, string>> = {
   'general/maps': 'features/maps',
   // settings-see-and-try: the start view, briefing, day parts and Today limit are the Today page.
   'general/start': 'today/day',
+  'general/priorities': 'general/tasks#priorities-heading',
+  'general/keyboard': 'general/tasks#keyboard-heading',
   'integrations/caldav': 'integrations/calendars',
   'integrations/calendar-feeds': 'integrations/calendars',
   'integrations/calendar-sync': 'integrations/calendars',

@@ -31,10 +31,10 @@ describe('legacy settings address', () => {
   it('replaces /settings/preferences with /settings/general without adding a history entry', async () => {
     const { r, replace, push } = await open('/settings/preferences')
     // From 1024 px a section opens on its first sub-page, and the address follows (settings-calm D1).
-    expect(r.container.querySelector('h1')?.textContent).toBe('Priorities')
-    expect(replace).toHaveBeenCalledWith(null, '', '/settings/general/priorities')
+    expect(r.container.querySelector('h1')?.textContent).toBe('Tasks')
+    expect(replace).toHaveBeenCalledWith(null, '', '/settings/general')
     expect(push).not.toHaveBeenCalled()
-    expect(location.pathname).toBe('/settings/general/priorities')
+    expect(location.pathname).toBe('/settings/general')
     await r.unmount()
   })
 

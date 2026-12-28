@@ -55,7 +55,8 @@ describe('routes', () => {
     expect(canonicalPath('/settings/general/maps')).toBe('/settings/features/maps')
     expect(canonicalPath('/settings/general/focus')).toBe('/settings/features/focus')
     expect(canonicalPath('/settings/general/notes')).toBe('/settings/features/notes')
-    expect(canonicalPath('/settings/general/keyboard')).toBeNull()
+    // settings-see-and-try: Tasks is one page; its old sub-pages open it at their group.
+    expect(canonicalPath('/settings/general/keyboard')).toBe('/settings/general/tasks')
   })
 
   it('opens every legacy id as the section or sub-page that holds its content, replacing the address', () => {
@@ -159,14 +160,14 @@ describe('the list', () => {
   })
 
   it('beside a page the pane keeps only search and the groups (precision-settings D2)', () => {
-    const html = render(member, 'general', 'keyboard')
+    const html = render(member, 'general')
     expect(html).toContain('data-settings-pane')
     expect(html).not.toContain('data-profile-card')
     expect(html).not.toContain('No telemetry, no tracking, no subscription.')
     expect(html).toMatch(/aria-current="page"[^>]*class="[^"]*bg-selected/)
     expect(html).toMatch(/<kbd[^>]*>\/<\/kbd>/)
     expect(html).toContain('data-settings-crumb')
-    expect(html).toMatch(/data-settings-page-head[^>]*><p aria-hidden="true" class="text-h1[^"]*">Keyboard<\/p>/)
+    expect(html).toMatch(/data-settings-page-head[^>]*><p aria-hidden="true" class="text-h1[^"]*">Tasks<\/p>/)
   })
 
   it('shows the groups as labelled sections, a search field and the footer; no Server group for a member', () => {
@@ -217,10 +218,10 @@ describe('opening a section', () => {
   })
 
   it('renders a deep-linked page with its cards and one h1', () => {
-    const html = render(member, 'general', 'keyboard')
+    const html = render(member, 'general')
     expect(html).toContain('data-settings-section="general"')
     expect(html.match(/<h1/g)).toHaveLength(1)
-    expect(html).toMatch(/<h1[^>]*tabindex="-1"[^>]*>Keyboard<\/h1>/)
+    expect(html).toMatch(/<h1[^>]*tabindex="-1"[^>]*>Tasks<\/h1>/)
     expect(html).toContain('Vim keybindings')
     expect(render(member, 'today')).toContain('Start view on this device')
     expect(render(member, 'features', 'focus')).toContain('id="focus-heading"')
@@ -242,7 +243,7 @@ describe('opening a section', () => {
     expect(rows(member, 'account')).toEqual(['profile', 'security', 'language', 'invitations'])
     // settings-see-and-try D1: one page, its sidebar and task details a detail view.
     expect(rows(member, 'appearance')).toEqual([])
-    expect(rows(member, 'general')).toEqual(['priorities', 'tasks', 'keyboard'])
+    expect(rows(member, 'general')).toEqual([])
     expect(rows(member, 'features')).toEqual(['all', 'focus', 'notes', 'maps'])
     // settings-see-and-try D1: Reminders is the page; push, channels and the digest are its detail views.
     expect(rows(member, 'notifications')).toEqual([])
@@ -396,7 +397,7 @@ describe('demo instance', () => {
   })
 
   it('leaves local settings alone and disables import', () => {
-    const general = render(member, 'general', 'keyboard')
+    const general = render(member, 'general')
     expect(general).not.toContain('demo-restricted')
     expect(general).toContain('Vim keybindings')
     const data = render(member, 'data')

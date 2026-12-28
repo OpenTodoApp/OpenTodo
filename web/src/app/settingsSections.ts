@@ -116,13 +116,9 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = translatedList<Sett
   // Tasks (settings-regroup D1): what was General without the features' own settings; its id stays general.
   {
     id: 'general', label: msg('Tasks'), group: 'work', icon: 'list-checks', description: () => t('Priorities, completing tasks and the keyboard'),
-    pages: pages([
-      // priority-names: the person's names for the four levels.
-      page({ id: 'priorities', label: msg('Priorities'), icon: 'flag', help: 'settings/priorities' }),
-      // keep-open-subtasks D1: completing a parent.
-      page({ id: 'tasks', label: msg('Completing tasks'), icon: 'list-checks', help: 'settings/tasks' }),
-      page({ id: 'keyboard', label: msg('Keyboard'), icon: 'keyboard', help: 'settings/keyboard', scope: 'device' }),
-    ]),
+    // settings-see-and-try: one page; priority-names, keep-open-subtasks D1 and the keyboard (this device) are its groups.
+    scope: 'account',
+    pages: pages([page({ id: 'tasks', label: msg('Tasks'), icon: 'list-checks', help: 'settings/general' })]),
   },
   {
     id: 'notifications', label: msg('Notifications'), group: 'work', icon: 'bell',

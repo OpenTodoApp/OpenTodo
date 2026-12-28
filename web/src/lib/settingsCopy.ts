@@ -788,7 +788,7 @@ export const SETTINGS_COPY = {
   },
   // keep-open-subtasks D1: what completing a parent does to its open subtasks.
   tasks: {
-    title: msg('Tasks'),
+    title: msg('Completing tasks'),
     icon: 'list-checks',
     learnMore: 'settings/tasks',
     rows: {
