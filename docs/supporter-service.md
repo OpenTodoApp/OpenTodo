@@ -42,7 +42,11 @@ Build it from the repository's root with `docker build -f cmd/opentodo-supporter
 
 Only the signing key is required. The page offers GitHub once its three variables are set, and Buy Me a Coffee once its token and the email are; before that it says it is not open yet.
 
-The project's own service is on Coolify, from this Dockerfile. Its watch paths name only the service's files, because every deploy restarts it and forgets who is waiting.
+Buy Me a Coffee allows 60 requests a minute and gives five payments a page, so the service reads at most 50 pages a minute, and starts a reading at most once a minute.
+
+The proxy in front must overwrite `SUPPORTER_CLIENT_IP_HEADER`, or refuse whoever did not come through the one that does: the limits per visitor rest on it. The service logs no request, and the proxy must not either.
+
+The project's own service is on Coolify, from this Dockerfile. Traefik labels there admit only [Cloudflare's addresses](https://www.cloudflare.com/ips/) and turn this host's access log off; changing the domain in Coolify can write the labels again, so check them after. The container has limits on processor and memory, so that it cannot slow the other sites. Its watch paths name only the service's files, because every deploy restarts it and forgets who is waiting.
 
 It prints its public key when it starts. That key goes in `internal/supporter/public-keys.json`; until a release carries it, every key is refused.
 

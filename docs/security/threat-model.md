@@ -677,9 +677,11 @@ Each item of the [review scope](review-scope.md) has a section here: where the c
   - No list of supporters: sign-ins, waiting addresses and unopened links are in memory, bounded in number and time. Logs are hourly counters.
   - GitHub sign-in asks for no scope, uses `state` bound to the browser and PKCE, and withdraws the token at once.
   - The emailed link is 32 random bytes kept as a hash, works once, for 30 minutes, on a press. The page answers the same for every address, before looking it up; the email repeats nothing that the request chose.
-  - Limits per network address, per recipient and in all. The page accepts only its own JSON requests, loads nothing from elsewhere, and shows the address a key goes to before the person presses.
-- **Tests:** `internal/supporterd/service_test.go` (sign-in attacks, reused and expired links, a race for one link, the same answer for everyone, unreachable platforms, limits), `internal/supporter/key_test.go` with `FuzzCheck`, `TestSupporterKeyCheckedOnEveryWrite`.
-- **Not defended:** someone who changes their own server can draw themselves a stamp, and a supporter can have a key made for a friend's account. A stolen signing key makes false badges until the next release replaces the public key.
+  - Limits (`internal/supporterd/limits.go`) per network (an IPv4 address or an IPv6 /64) and per recipient, and totals for requests at once, emails, sign-ins and questions to each platform, below the platforms' own quotas. They count under a hash salted for the process, in bounded memory; past the bound, new callers are refused.
+  - The proxy in front admits only Cloudflare's addresses to this host, so the visitor's address that Cloudflare adds cannot be forged, and keeps no access log for it. The container has half a processor, 256 MB, a read-only disk and no privileges.
+  - The page accepts only its own JSON requests, loads nothing from elsewhere, and shows the address a key goes to before the person presses.
+- **Tests:** `internal/supporterd/service_test.go` (sign-in attacks, reused and expired links, a race for one link, the same answer for everyone, unreachable platforms, limits), `internal/supporterd/limits_test.go`, `internal/supporter/key_test.go` with `FuzzCheck`, `TestSupporterKeyCheckedOnEveryWrite`.
+- **Not defended:** someone who changes their own server can draw themselves a stamp, and a supporter can have a key made for a friend's account. A stolen signing key makes false badges until the next release replaces the public key. A flood aimed at the server's own address instead of Cloudflare's must be stopped by the host's firewall. An attacker with very many networks can use up the shared limits, and new badges then wait; badges already given do not depend on the service.
 
 ### Audit log
 

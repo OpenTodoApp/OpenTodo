@@ -46,6 +46,7 @@ type world struct {
 	mails      []sent
 	mailErr    error
 	asked      int
+	ip         string // of the next requests
 }
 
 func newWorld(t *testing.T) *world {
@@ -117,7 +118,7 @@ func newWorld(t *testing.T) *world {
 	gh := NewGitHub("client", "secret", "ghp_maintainer")
 	gh.Site, gh.API = fake.URL, fake.URL
 	coffee := NewCoffee("coffee")
-	coffee.API = fake.URL
+	coffee.API, coffee.pause = fake.URL, 0
 	w.svc = New(Options{Origin: origin, Key: key, Launch: time.Date(2027, 1, 15, 0, 0, 0, 0, time.UTC), Helpers: []string{"Grace"},
 		GitHub: gh, Coffee: coffee, Now: func() time.Time { w.mu.Lock(); defer w.mu.Unlock(); return w.now },
 		ClientIP: func(r *http.Request) string { return r.Header.Get("X-Test-IP") },
@@ -146,6 +147,9 @@ type answer struct {
 
 func (w *world) do(r *http.Request) answer {
 	w.t.Helper()
+	if r.Header.Get("X-Test-IP") == "" {
+		r.Header.Set("X-Test-IP", w.ip)
+	}
 	rec := httptest.NewRecorder()
 	w.svc.ServeHTTP(rec, r)
 	a := answer{code: rec.Code, header: rec.Header(), body: rec.Body.String()}

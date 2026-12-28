@@ -28,7 +28,6 @@ import (
 	"time"
 
 	"github.com/OpenTodoApp/opentodo/internal/ids"
-	"github.com/OpenTodoApp/opentodo/internal/ratelimit"
 	"github.com/OpenTodoApp/opentodo/internal/supporter"
 )
 
@@ -42,7 +41,7 @@ const (
 	linkTTL = 30 * time.Minute
 
 	maxSessions = 10_000
-	maxWaiting  = 1_000
+	maxWaiting  = 5_000
 	maxLinks    = 1_000
 
 	// Per hour: sign-ins and address requests per network address, emails per
@@ -52,8 +51,22 @@ const (
 	mailsPerTo    = 3
 	mailsInAll    = 200
 	linksPerIP    = 30
+	// Per hour, so that nobody can use up what the platforms allow us: looks at
+	// GitHub for one person (the page asks 60 times in 20 minutes), looks in all
+	// (GitHub allows the token 5,000) and sign-ins finished in all.
+	looksPerPerson = 200
+	looksInAll     = 4_000
+	signInsInAll   = 1_000
 	// checkEvery is the least time between two looks at GitHub for one person.
 	checkEvery = 5 * time.Second
+	// readEvery is the least time between two readings of Buy Me a Coffee.
+	readEvery = time.Minute
+
+	// Of any kind: requests per network address in a minute, requests answered
+	// at the same moment, and how many of those may be waiting for GitHub.
+	perIPMinute = 120
+	atOnce      = 200
+	askingOnce  = 20
 
 	cookieName = "__Host-supporter"
 	maxBody    = 4 << 10
@@ -113,13 +126,16 @@ type Service struct {
 	stats   counters
 	salt    string // of this process: the limits never hold an address as written
 
-	starts, requests, opens, mails, mailsTo *ratelimit.Times
+	starts, requests, opens, mails, mailsTo, looks, looksAll, signIns, all *limit
+
+	busy, asking chan struct{} // one place for each request under way
 
 	mu         sync.Mutex
 	sessions   map[string]*session
 	waiting    map[[2]string]*waiting // email, account
 	links      map[[sha256.Size]byte]link
 	coffeeLate bool
+	coffeeRead time.Time
 }
 
 //go:embed web
@@ -134,8 +150,10 @@ func New(o Options) *Service {
 		o.ClientIP = func(r *http.Request) string { return r.RemoteAddr }
 	}
 	s := &Service{o: o, helpers: map[string]bool{}, mux: http.NewServeMux(), wake: make(chan struct{}, 1), salt: ids.Secret(16),
-		starts: ratelimit.NewTimes(time.Hour), requests: ratelimit.NewTimes(time.Hour), opens: ratelimit.NewTimes(time.Hour),
-		mails: ratelimit.NewTimes(time.Hour), mailsTo: ratelimit.NewTimes(time.Hour),
+		starts: newLimit(startsPerIP, time.Hour), requests: newLimit(requestsPerIP, time.Hour), opens: newLimit(linksPerIP, time.Hour),
+		mails: newLimit(mailsInAll, time.Hour), mailsTo: newLimit(mailsPerTo, time.Hour), looks: newLimit(looksPerPerson, time.Hour),
+		looksAll: newLimit(looksInAll, time.Hour), signIns: newLimit(signInsInAll, time.Hour), all: newLimit(perIPMinute, time.Minute),
+		busy: make(chan struct{}, atOnce), asking: make(chan struct{}, askingOnce),
 		sessions: map[string]*session{}, waiting: map[[2]string]*waiting{}, links: map[[sha256.Size]byte]link{}}
 	for _, h := range o.Helpers {
 		s.helpers[strings.ToLower(h)] = true
@@ -189,6 +207,19 @@ func (s *Service) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	h.Set("Permissions-Policy", "camera=(), geolocation=(), microphone=()")
 	h.Set("Strict-Transport-Security", "max-age=31536000")
 	h.Set("Cache-Control", "no-store")
+	if !enter(s.busy) {
+		s.stats.add("overloaded")
+		h.Set("Retry-After", "10")
+		fail(w, http.StatusServiceUnavailable, "unavailable")
+		return
+	}
+	defer leave(s.busy)
+	if !s.allow(s.all, s.network(r)) {
+		s.stats.add("limited")
+		h.Set("Retry-After", "60")
+		fail(w, http.StatusTooManyRequests, "busy")
+		return
+	}
 	s.mux.ServeHTTP(w, r)
 }
 
@@ -216,20 +247,6 @@ func fail(w http.ResponseWriter, status int, code string) {
 	reply(w, status, map[string]string{"error": code})
 }
 
-// allow counts one use of key and reports whether it is within max an hour.
-func (s *Service) allow(t *ratelimit.Times, key string, max int) bool {
-	now := s.o.Now()
-	sum := sha256.Sum256([]byte(s.salt + key))
-	key = string(sum[:])
-	s.mu.Lock() // one count at a time, so that a burst cannot pass together
-	defer s.mu.Unlock()
-	if len(t.Recent(key, now)) >= max {
-		return false
-	}
-	t.Add(key, now)
-	return true
-}
-
 // sweep forgets what has expired. The caller holds mu.
 func (s *Service) sweep(now time.Time) {
 	for k, v := range s.sessions {
@@ -252,7 +269,7 @@ func (s *Service) sweep(now time.Time) {
 // ---- GitHub ----
 
 func (s *Service) startGitHub(w http.ResponseWriter, r *http.Request) {
-	if !s.allow(s.starts, s.o.ClientIP(r), startsPerIP) {
+	if !s.allow(s.starts, s.network(r)) {
 		http.Redirect(w, r, "/?busy", http.StatusSeeOther)
 		return
 	}
@@ -288,6 +305,12 @@ func (s *Service) finishGitHub(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/", http.StatusSeeOther)
 		return
 	}
+	if !s.allow(s.signIns, "") || !enter(s.asking) {
+		s.stats.add("github_limited")
+		http.Redirect(w, r, "/?retry", http.StatusSeeOther)
+		return
+	}
+	defer leave(s.asking)
 	p, err := s.o.GitHub.identify(r.Context(), q.Get("code"), s.o.Origin+"/github/callback", se.verifier)
 	if err != nil {
 		s.stats.add("github_signin_failed")
@@ -353,6 +376,12 @@ func (s *Service) check(w http.ResponseWriter, r *http.Request) {
 		reply(w, http.StatusOK, map[string]string{"status": "waiting"})
 		return
 	}
+	if !s.allow(s.looks, p.NodeID) || !s.allow(s.looksAll, "") || !enter(s.asking) {
+		s.stats.add("github_limited")
+		fail(w, http.StatusServiceUnavailable, "unavailable")
+		return
+	}
+	defer leave(s.asking)
 	helper := s.helpers[strings.ToLower(p.Login)]
 	sup, err := s.o.GitHub.supported(r.Context(), p.NodeID)
 	if err != nil {
@@ -413,7 +442,7 @@ func (s *Service) email(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusBadRequest, "invalid_email")
 		return
 	}
-	if !s.allow(s.requests, s.o.ClientIP(r), requestsPerIP) {
+	if !s.allow(s.requests, s.network(r)) {
 		fail(w, http.StatusTooManyRequests, "busy")
 		return
 	}
@@ -470,6 +499,10 @@ func (s *Service) Work(ctx context.Context) {
 	due := map[string][]*waiting{}
 	s.mu.Lock()
 	s.sweep(now)
+	if now.Sub(s.coffeeRead) < readEvery {
+		s.mu.Unlock()
+		return
+	}
 	for k, v := range s.waiting {
 		if !now.Before(v.next) {
 			// 1, 2, 4, 8 and then every 10 minutes.
@@ -482,6 +515,11 @@ func (s *Service) Work(ctx context.Context) {
 	if len(due) == 0 {
 		return
 	}
+	defer func() { // from the end of a reading, which can be long
+		s.mu.Lock()
+		s.coffeeRead = s.o.Now()
+		s.mu.Unlock()
+	}()
 	wanted := map[string]bool{}
 	for e := range due {
 		wanted[e] = true
@@ -506,7 +544,11 @@ func (s *Service) Work(ctx context.Context) {
 }
 
 func (s *Service) sendLink(ctx context.Context, key string, v *waiting, sup Supported) {
-	if !s.allow(s.mailsTo, key, mailsPerTo) || !s.allow(s.mails, "all", mailsInAll) {
+	if !s.allow(s.mails, "") {
+		s.stats.add("mail_full")
+		return // tried again at its next turn
+	}
+	if !s.allow(s.mailsTo, key) {
 		s.stats.add("mail_limited")
 		s.mu.Lock()
 		delete(s.waiting, [2]string{key, v.account})
@@ -559,7 +601,7 @@ func (s *Service) openLink(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusBadRequest, "invalid_input")
 		return
 	}
-	if !s.allow(s.opens, s.o.ClientIP(r), linksPerIP) {
+	if !s.allow(s.opens, s.network(r)) {
 		fail(w, http.StatusTooManyRequests, "busy")
 		return
 	}

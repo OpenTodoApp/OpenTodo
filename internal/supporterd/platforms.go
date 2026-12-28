@@ -18,7 +18,7 @@ import (
 )
 
 const (
-	platformTimeout = 20 * time.Second
+	platformTimeout = 15 * time.Second
 	maxAnswer       = 4 << 20
 	maxPages        = 1_000
 	userAgent       = "opentodo-supporter"
@@ -162,11 +162,13 @@ type Coffee struct {
 	// API is https://developers.buymeacoffee.com/api/v1, or a test's.
 	API    string
 	client *http.Client
+	// pause is between two pages: the platform allows 60 requests a minute.
+	pause time.Duration
 }
 
 // NewCoffee returns the client of Buy Me a Coffee itself.
 func NewCoffee(token string) *Coffee {
-	return &Coffee{Token: token, API: "https://developers.buymeacoffee.com/api/v1", client: platformClient()}
+	return &Coffee{Token: token, API: "https://developers.buymeacoffee.com/api/v1", client: platformClient(), pause: 1200 * time.Millisecond}
 }
 
 type coffeeRow struct {
@@ -185,6 +187,11 @@ func (c *Coffee) supported(ctx context.Context, wanted map[string]bool) (map[str
 		for page := 1; ; page++ {
 			if page > maxPages {
 				return nil, errUnavailable
+			}
+			select {
+			case <-ctx.Done():
+				return nil, errUnavailable
+			case <-time.After(c.pause):
 			}
 			req, err := http.NewRequestWithContext(ctx, http.MethodGet, fmt.Sprintf("%s/%spage=%d", c.API, list, page), nil)
 			if err != nil {

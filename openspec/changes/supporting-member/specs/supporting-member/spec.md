@@ -104,6 +104,17 @@ The supporter service SHALL sign a key only for a person whose support it has fo
 - **WHEN** GitHub cannot be reached while the page waits
 - **THEN** the page says that GitHub is not answering and keeps trying
 
+### Requirement: A service that withstands abuse
+The service SHALL limit requests per network, emails per recipient and in all, requests answered at once, and questions to each platform below that platform's quota. It SHALL keep every count and wait in bounded memory, SHALL store or log no visitor's address, and SHALL believe the address a proxy names only when nobody else can name it.
+
+#### Scenario: A flood from one network
+- **WHEN** one network, whatever addresses of it are used, sends more requests than its limit in a minute
+- **THEN** the rest are refused until the minute ends, and visitors from other networks are served
+
+#### Scenario: Using up a platform's quota
+- **WHEN** someone signs in again and again, or sends many addresses at once
+- **THEN** the platforms are asked no more often than the limits allow
+
 ### Requirement: Special stamps
 A key MAY carry special stamps: `first` for a person who supported before the badge existed, and `helper` for one who helps without paying. They SHALL be in the album beside those of the years and can be chosen like them. A stamp that a version does not know SHALL be ignored.
 
