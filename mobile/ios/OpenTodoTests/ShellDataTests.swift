@@ -196,6 +196,16 @@ final class ShareMapTests: XCTestCase {
         return out
     }
 
+    /// #3864: the capture screen, with or without its query or a trailing slash; nothing else.
+    func testTheCapturePageIsKnownByItsPath() throws {
+        for yes in ["https://todo.example/share", "https://todo.example/share?url=https%3A%2F%2Fa.b", "https://todo.example/share/", "https://todo.example/share?files=1"] {
+            XCTAssertTrue(ShareMap.isCapturePage(try XCTUnwrap(URL(string: yes))), yes)
+        }
+        for no in ["https://todo.example/", "https://todo.example/today", "https://todo.example/shared", "https://todo.example/share/x", "https://todo.example/settings/share"] {
+            XCTAssertFalse(ShareMap.isCapturePage(try XCTUnwrap(URL(string: no))), no)
+        }
+    }
+
     /// iOS 16's `URL(string:)` refuses anything but ASCII: a share with an é was dropped.
     func testTheAddressIsASCIIForAnyText() {
         let path = ShareMap.path(title: "Café ½", text: "日本語 🎉", url: "https://example.com/ü", withFiles: false)
