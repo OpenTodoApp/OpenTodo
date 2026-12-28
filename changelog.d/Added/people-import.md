@@ -1,0 +1,1 @@
+- **Move from OpenTodo People.** Import contacts also reads the app's JSON export: people come with their circles, ties, dates, gift ideas and details, and what was open with them becomes tasks. Ties know ten more words, such as cousin, grandparent and mentor.

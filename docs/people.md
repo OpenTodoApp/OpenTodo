@@ -96,6 +96,8 @@ Your server fetches the contacts for your device and keeps neither them nor the 
 - **iCloud**: on icloud.com open Contacts, select the contacts, then Export vCard.
 - **Google**: on contacts.google.com choose Export, then vCard. Google and Outlook contacts come in as a file only.
 
+**From OpenTodo People**: in that app, open Settings → Your data and download **Everything** (JSON), then choose **OpenTodo People (.json)…** here. Everyone who is not here yet is chosen, with their circles, ties, dates and gift ideas. What was open with them becomes tasks, and the fields you made become details. The diary and photos are not brought over, nor is anything already done. Someone with a private note is hidden from AI apps, and the note stays under To remember. Importing the same file again adds only who is missing.
+
 ## Who can see them
 
 People are yours alone: they sync to your devices and never to other members, not even for a task in a shared project. With [end-to-end encryption](e2ee.md) on, names, contact details, notes, dates, gift ideas, places, details, what a tie is and the names of circles are encrypted; who is tied to whom, the day you were last in touch and a circle's rhythm are not. AI apps see them only when you say so, below. The guests of your calendar's events are kept on your server with the events, as readable as their titles, only while People is on, and shown to you alone, not to people you [share a calendar](shared-calendars.md) with. Your [export](import-export.md) holds your people, and importing it brings them back.
