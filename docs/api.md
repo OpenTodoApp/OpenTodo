@@ -3158,6 +3158,10 @@ Every error answers `{"error":{"code","message"}}`; some validation errors add `
 | `event_changed` | 409 | the `rev` sent is not the event's, or the calendar refused the write because the event changed (412); nothing was written |
 | `event_gone` | 404 | the calendar no longer holds the event; the cached copy is dropped |
 | `unauthorized_remote` | 400 | creating a calendar connection or entering a new password the calendar server refuses |
+| `contacts_refused` | 400 | an address book's server refused the username or app password, see [People](#people-1) |
+| `no_address_book` | 400 | an account without an address book |
+| `too_many_contacts` | 400 | an address book of more than 5,000 contacts |
+| `contacts_unreachable` | 502 | an address book's server that could not be reached or did not answer as CardDAV; the message has the reason |
 | `no_calendars` | 400 | a calendar account without a calendar that holds events |
 | `calendar_unreachable` | 502 | discovery of a calendar account, or a write of an event, failed; the message is the reason (`timeout`, `connection_failed`, `redirect_refused` for any 3xx answer to an event write, `unauthorized_remote`, …) |
 | `google_not_configured` | 409 | connecting Google while the owner has not set up a Google client |
