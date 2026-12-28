@@ -9009,6 +9009,9 @@
     "web/src/app/surfaces/listParts.ts",
     "web/src/app/task-list/ListMenu.tsx"
   ],
+  "Hide completed": [
+    "web/src/app/task-detail/Subtasks.tsx"
+  ],
   "Hide delivery log": [
     "web/src/app/WebhooksPanel.tsx"
   ],
@@ -18697,6 +18700,7 @@
     "web/src/app/Sections.tsx",
     "web/src/app/people/PeopleScreen.tsx",
     "web/src/app/people/PersonPage.tsx",
+    "web/src/app/task-detail/Subtasks.tsx",
     "web/src/app/task-detail/TaskTimeline.tsx",
     "web/src/app/task-list/ListChrome.tsx",
     "web/src/app/task-list/announceAdded.ts",
@@ -29641,6 +29645,9 @@
   ],
   "{n} clients": [
     "web/src/app/OAuthClients.tsx"
+  ],
+  "{n} completed": [
+    "web/src/app/task-detail/Subtasks.tsx"
   ],
   "{n} days": [
     "web/src/app/PlanView.tsx"

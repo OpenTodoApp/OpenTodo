@@ -242,6 +242,10 @@ The iPhone walkthrough (macOS with Xcode, after building `bin/opentodo`): for ea
 scripts/ios-walkthrough.sh dist/ios-walkthrough
 ```
 
+## `release/extension-stores.mjs`
+
+Sends the browser extension of a final release to addons.mozilla.org (API v5, a JWT from `AMO_JWT_ISSUER` and `AMO_JWT_SECRET`) and the Chrome Web Store (API v2, the service account in `CHROME_WEBSTORE_SERVICE_ACCOUNT_JSON` and `CHROME_WEBSTORE_PUBLISHER_ID`), each only when the extension's version is newer than the store's. The CI job `extension-stores` runs it after the release; missing secrets, a review still pending or a refusal give a warning, never a failure. Tests against fake store APIs: `node --test scripts/release/extension-stores.test.mjs` (in `make repo-check`).
+
 ## `release/play-upload.mjs`
 
 Puts the AAB of a final release on Google Play's internal testing track with the version's CHANGELOG notes (cut to 500 characters), through the Play Developer API with the service account in `PLAY_SERVICE_ACCOUNT_JSON`. The CI job `play` runs it after the release; release candidates upload nothing and missing secrets give a warning. Tests against a fake Play API: `node --test scripts/release/play-upload.test.mjs` (in `make repo-check`).

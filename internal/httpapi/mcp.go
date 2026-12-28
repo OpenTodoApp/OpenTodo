@@ -57,6 +57,10 @@ func (s *Server) registerMCPRoutes(mux *routes) {
 	}
 	// Calendar event tools (calendar-event-edits D8): the PATCH route's own path.
 	s.agentTools.SetEventEditor(calendarEventEditor{s})
+	// Addresses an assistant writes get their point on the map (agent-locations).
+	if s.maps != nil && s.mapRoutes != nil {
+		s.agentTools.SetGeocoder(&agentGeocoder{maps: s.maps, allow: s.mapRoutes.Allow, log: s.log, now: s.now})
+	}
 	s.mcp = mcp.New(s.sync, mcp.Options{Version: s.version, Log: s.log, Tools: s.agentTools, IssuesResource: s.issuesResource})
 	// Every method reaches the handler so a disabled endpoint is 404 for all of
 	// them and an enabled one can answer 405 for anything but POST.

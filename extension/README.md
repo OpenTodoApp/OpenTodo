@@ -58,10 +58,8 @@ Keep `share-url.js` in step with `web/src/lib/share.ts` (limits and the `/share`
 1. Bump `version` in `manifest.src.json` and add the matching entry at the top of `CHANGELOG.md` (the build fails otherwise).
 2. If the brand mark changed, regenerate the icons with `make brand-icons` (they are rendered from `web/src/ui/icons/brand.svg`, never edited by hand; `make test-extension` fails while they are stale).
 3. `make extension`: tests, both packages, no lint error.
-4. Chrome Web Store: upload `dist/opentodo-browser-extension-chrome.zip`; paste the listing from `store/listing.<lang>.md` per language; answer the privacy tab and the permission justifications from `store/privacy.md`; upload the shots listed in `store/screenshots.md`.
-5. addons.mozilla.org: upload `dist/opentodo-browser-extension-firefox.zip` with the same texts; the review notes are `store/privacy.md`.
+4. The packages: after the release of a final tag, the `extension-stores` job sends the Firefox package to addons.mozilla.org (Firefox desktop only, the `CHANGELOG.md` entry as release notes, `store/privacy.md` as notes for the reviewer) and the Chrome package to the Chrome Web Store, each only when the version is newer than what the store has or is reviewing ([RELEASING.md](../RELEASING.md)). A release whose `manifest.src.json` version did not change sends nothing.
+5. By hand, when they changed: the listing from `store/listing.<lang>.md` per language, the privacy tab and permission justifications from `store/privacy.md`, and the shots listed in `store/screenshots.md`. The stores' APIs send only the package. Without the job's secrets, or when it warns, upload `dist/opentodo-browser-extension-chrome.zip` and `-firefox.zip` by hand.
 6. The listings are live and linked from `docs/capture.md` and the README; keep both links working.
-
-The stores follow the extension's own version, not the app's releases: a release whose `manifest.src.json` version did not change needs no upload. When it changed, upload both packages after the release is published (steps 4 and 5), so the store versions match the zips attached to the release.
 
 CI builds and lints both packages on every push and attaches both zips to tagged releases.
