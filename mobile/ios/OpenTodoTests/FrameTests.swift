@@ -792,6 +792,27 @@ final class FrameControllerTests: XCTestCase {
         XCTAssertEqual(frame.view.listInsets, .zero)
     }
 
+    /// An iPhone Duo's outer display (status bar on the side): the side bar's strip and the safe area
+    /// under it are kept once over the list, which keeps clear of the safe area itself.
+    func testASideBarKeepsItsSafeAreaOnceOverTheList() {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 466, height: 678))
+        let root = UIViewController()
+        root.additionalSafeAreaInsets = UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 60)
+        window.rootViewController = root
+        window.makeKeyAndVisible()
+        frame.view.edgeOverride = .trailing
+        frame.view.frame = root.view.bounds
+        root.view.addSubview(frame.view)
+        frame.view.layoutIfNeeded()
+        XCTAssertEqual(frame.view.side, .right)
+        XCTAssertGreaterThanOrEqual(frame.view.safeAreaInsets.right, 60)
+        XCTAssertEqual(frame.view.listInsets.right, FrameBar.strip)
+        XCTAssertEqual(frame.view.listInsets.left, 0)
+        XCTAssertEqual(frame.view.page.bounds.width, 466 - FrameBar.strip - frame.view.safeAreaInsets.right)
+        frame.view.removeFromSuperview()
+        window.isHidden = true
+    }
+
     /// #3622: on a tablet a web page is drawn under the rail to the window's edge, with the rail's room as its inset.
     func testATabletPageReachesTheEdgeUnderTheRail() {
         frame.view.frame = CGRect(x: 0, y: 0, width: 1024, height: 768)
