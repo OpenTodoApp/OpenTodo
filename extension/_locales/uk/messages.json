@@ -269,6 +269,10 @@
     "message": "Спочатку збережіть адресу сервера.",
     "description": "A token was given before a server address."
   },
+  "tokenEmpty": {
+    "message": "Спочатку вставте токен.",
+    "description": "Check and save token was pressed with the token field empty."
+  },
   "tokenHttp": {
     "message": "Токени передаються лише через https. Використовуйте адресу https (або localhost); екран захоплення продовжує працювати.",
     "description": "A token for a plain http address."
