@@ -170,7 +170,7 @@ const PAGES: Record<string, (p: PageProps) => ReactNode> = {
   'people/access-policies': ({ demo }) => <Anchor id="access-policies"><DemoDisabled on={demo}><MfaPolicyPanel /><ProjectInvitePolicyPanel /></DemoDisabled></Anchor>,
   'people/sso': ({ demo }) => <DemoDisabled on={demo}><SsoPanel /></DemoDisabled>,
   // Backups, then the database file and notes compaction (op-log-compaction D7).
-  'server/backups': ({ user, demo }) => <DemoDisabled on={demo}><BackupsPanel /><Suspense fallback={null}><DatabaseStoragePanel isOwner={user.role === 'owner'} /></Suspense></DemoDisabled>,
+  'server/backups': ({ user, demo }) => <DemoDisabled on={demo}><BackupsPanel /><ServerArchivePanel card="backup-download" /><Suspense fallback={null}><DatabaseStoragePanel isOwner={user.role === 'owner'} /></Suspense></DemoDisabled>,
   'server/download': () => <ServerArchivePanel />,
   'server/attachments': () => <AttachmentSettingsPanel />,
   // Outgoing email (outgoing-email change): the owner's SMTP settings; a demo instance never builds the mailer.
