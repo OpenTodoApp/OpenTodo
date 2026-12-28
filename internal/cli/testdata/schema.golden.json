@@ -1898,6 +1898,11 @@
           "description": "a circle they are in, by name (repeatable; replaces the ones they have; empty for none)"
         },
         {
+          "name": "every",
+          "type": "string",
+          "description": "how often to hear from them, whatever their circles say: a number of days, week, month, year or none; circles to go by their circles"
+        },
+        {
           "name": "lives-in",
           "type": "string",
           "description": "the town they live in"
@@ -2056,7 +2061,7 @@
     },
     {
       "name": "people due",
-      "summary": "list the people it is time to hear from, the longest over the rhythm of their circles first, and the birthdays and other dates of the next 30 days",
+      "summary": "list the people it is time to hear from, the longest over their rhythm first, and the birthdays and other dates of the next 30 days",
       "args": [],
       "flags": [],
       "writes": false,
@@ -2127,6 +2132,11 @@
           "name": "circle",
           "type": "string_list",
           "description": "a circle they are in, by name (repeatable; replaces the ones they have; empty for none)"
+        },
+        {
+          "name": "every",
+          "type": "string",
+          "description": "how often to hear from them, whatever their circles say: a number of days, week, month, year or none; circles to go by their circles"
         },
         {
           "name": "lives-in",
@@ -2289,6 +2299,50 @@
       "idempotency_key": false,
       "output_schema": {
         "$ref": "#/schemas/person_notes"
+      }
+    },
+    {
+      "name": "people pause",
+      "summary": "do not say it is time to hear from a person before a day, a week from now unless --until",
+      "args": [
+        {
+          "name": "ref",
+          "required": true,
+          "repeatable": true
+        }
+      ],
+      "flags": [
+        {
+          "name": "until",
+          "type": "string",
+          "description": "the day it is said again: YYYY-MM-DD, or a number of days, week, month or year from today"
+        }
+      ],
+      "writes": true,
+      "destructive": false,
+      "dry_run": true,
+      "idempotency_key": false,
+      "output_schema": {
+        "$ref": "#/schemas/person"
+      }
+    },
+    {
+      "name": "people resume",
+      "summary": "end a person's pause",
+      "args": [
+        {
+          "name": "ref",
+          "required": true,
+          "repeatable": true
+        }
+      ],
+      "flags": [],
+      "writes": true,
+      "destructive": false,
+      "dry_run": true,
+      "idempotency_key": false,
+      "output_schema": {
+        "$ref": "#/schemas/person"
       }
     },
     {
@@ -6073,6 +6127,13 @@
             "null"
           ],
           "description": "the day you last heard from them, YYYY-MM-DD"
+        },
+        "every": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "how often to hear from them in days, whatever their circles say: 0 for never, null for as their circles"
         },
         "quiet_until": {
           "type": [

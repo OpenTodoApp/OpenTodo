@@ -75,7 +75,7 @@ export default function PeopleScreen({ id }: { id?: string }) {
   if (!model.loaded || !touch) return null
   if (id) {
     const person = personOf(model.people, id)
-    if (person) return <PersonPage key={person.id} person={person} open={model.open.get(person.id)} everyone={model.open} tasks={model.tasks} people={model.people} circles={touch.circles} due={due.has(person.id)} />
+    if (person) return <PersonPage key={person.id} person={person} open={model.open.get(person.id)} everyone={model.open} tasks={model.tasks} people={model.people} circles={touch.circles} />
     return (
       <PageBody width="form" data-person-missing>
         <PageHeader title={t('People')} />

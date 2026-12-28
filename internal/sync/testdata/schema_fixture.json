@@ -183,6 +183,7 @@
       "deleted_at",
       "details",
       "distinct_ids",
+      "every",
       "gifts",
       "heard_on",
       "lives_in",

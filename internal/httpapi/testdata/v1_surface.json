@@ -576,6 +576,7 @@
           "date": "string_list",
           "detail": "string_list",
           "email": "string_list",
+          "every": "string",
           "gifts": "string",
           "lives-in": "string",
           "nickname": "string",
@@ -648,6 +649,7 @@
           "date": "string_list",
           "detail": "string_list",
           "email": "string_list",
+          "every": "string",
           "gifts": "string",
           "lives-in": "string",
           "name": "string",
@@ -709,6 +711,25 @@
         },
         "output": {
           "(type)": "ref:person_notes"
+        }
+      },
+      "people pause": {
+        "args": {
+          "ref": "required"
+        },
+        "flags": {
+          "until": "string"
+        },
+        "output": {
+          "(type)": "ref:person"
+        }
+      },
+      "people resume": {
+        "args": {
+          "ref": "required"
+        },
+        "output": {
+          "(type)": "ref:person"
         }
       },
       "people same": {
@@ -1736,6 +1757,7 @@
         "details[].label": "string",
         "details[].value": "string",
         "distinct_ids": "array",
+        "every": "number|null",
         "gifts": "string",
         "heard_on": "string|null",
         "id": "string",
@@ -3033,6 +3055,7 @@
         "deleted_at": "nullable_number",
         "details": "person_details",
         "distinct_ids": "id_list",
+        "every": "nullable_number",
         "gifts": "string",
         "heard_on": "date",
         "id": "string",
@@ -3532,12 +3555,14 @@
         "details": "array?",
         "details[].label": "string",
         "details[].value": "string",
+        "every_days": "integer|null?",
         "gifts": "string?",
         "heard_on": "string|null?",
         "lives_in": "string?",
         "name": "string",
         "nickname": "string?",
         "pinned": "boolean?",
+        "quiet_until": "string|null?",
         "remember": "string?",
         "timezone": "string?",
         "ways": "array?",
@@ -4310,6 +4335,7 @@
         "details": "array?",
         "details[].label": "string",
         "details[].value": "string",
+        "every_days": "integer|null?",
         "gifts": "string?",
         "heard_on": "string|null?",
         "id": "string",
@@ -4317,6 +4343,7 @@
         "name": "string?",
         "nickname": "string?",
         "pinned": "boolean?",
+        "quiet_until": "string|null?",
         "remember": "string?",
         "timezone": "string?",
         "ways": "array?",
@@ -4641,6 +4668,7 @@
       "deleted_at": "nullable_number",
       "details": "person_details",
       "distinct_ids": "id_list",
+      "every": "nullable_number",
       "gifts": "string",
       "heard_on": "date",
       "lives_in": "string",
@@ -7639,6 +7667,7 @@
         "people[].deleted_at": "nullable_number",
         "people[].details": "person_details",
         "people[].distinct_ids": "id_list",
+        "people[].every": "nullable_number",
         "people[].gifts": "string",
         "people[].heard_on": "date",
         "people[].id": "string",
@@ -7671,6 +7700,7 @@
         "deleted_at": "nullable_number",
         "details": "person_details",
         "distinct_ids": "id_list",
+        "every": "nullable_number",
         "gifts": "string",
         "heard_on": "date",
         "id": "string",
@@ -10042,6 +10072,7 @@
         "deleted_at": "nullable_number?",
         "details": "person_details?",
         "distinct_ids": "id_list?",
+        "every": "nullable_number?",
         "gifts": "string?",
         "heard_on": "date?",
         "lives_in": "string?",
@@ -10064,6 +10095,7 @@
         "deleted_at": "nullable_number",
         "details": "person_details",
         "distinct_ids": "id_list",
+        "every": "nullable_number",
         "gifts": "string",
         "heard_on": "date",
         "id": "string",
@@ -12933,6 +12965,7 @@
         "deleted_at": "nullable_number?",
         "details": "person_details?",
         "distinct_ids": "id_list?",
+        "every": "nullable_number?",
         "gifts": "string?",
         "heard_on": "date?",
         "lives_in": "string?",
@@ -12955,6 +12988,7 @@
         "deleted_at": "nullable_number",
         "details": "person_details",
         "distinct_ids": "id_list",
+        "every": "nullable_number",
         "gifts": "string",
         "heard_on": "date",
         "id": "string",

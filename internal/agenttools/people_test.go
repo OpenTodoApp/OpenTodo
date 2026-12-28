@@ -190,7 +190,7 @@ func TestPeopleToolsTouch(t *testing.T) {
 			}
 		}
 	}
-	for field, bad := range map[string]any{"heard_on": "2027-01-01", "dates": []any{map[string]any{"kind": "other", "date": "--01-05"}}, "circle_ids": "family"} {
+	for field, bad := range map[string]any{"heard_on": "2027-01-01", "dates": []any{map[string]any{"kind": "other", "date": "--01-05"}}, "circle_ids": "family", "every_days": 1.5, "quiet_until": "soon"} {
 		if _, err := f.call(c, "update_person", map[string]any{"id": "tom", field: bad}); !isArgErr(err) {
 			t.Errorf("%s = %v", field, err)
 		}
@@ -199,6 +199,19 @@ func TestPeopleToolsTouch(t *testing.T) {
 	got := f.mustCall(c, "get_person", map[string]any{"id": "tom"})["person"].(personOut)
 	if got.Due || *got.HeardOn != "2026-10-11" || got.Circles[0] != "family" || got.Untrusted.Gifts != "A ticket" || got.Untrusted.Dates[0].Next != "2027-06-10" {
 		t.Fatalf("tom = %+v", got)
+	}
+	if got.Every != 7 {
+		t.Fatalf("as their circles = %v", got.Every)
+	}
+	// people-rhythm: a rhythm of their own, and a pause.
+	f.mustCall(c, "update_person", map[string]any{"id": "mum", "every_days": 5, "quiet_until": "2026-12-01"})
+	mum := f.mustCall(c, "get_person", map[string]any{"id": "mum"})["person"].(personOut)
+	if mum.Due || mum.Every != 5 || mum.Quiet != "2026-12-01" {
+		t.Fatalf("paused = %+v", mum)
+	}
+	f.mustCall(c, "update_person", map[string]any{"id": "mum", "quiet_until": nil, "every_days": nil})
+	if mum = f.mustCall(c, "get_person", map[string]any{"id": "mum"})["person"].(personOut); !mum.Due || mum.Every != 7 || mum.Quiet != "" {
+		t.Fatalf("no longer paused = %+v", mum)
 	}
 	f.mustCall(c, "update_person", map[string]any{"id": "tom", "heard_on": nil})
 	if got := f.mustCall(c, "get_person", map[string]any{"id": "tom"})["person"].(personOut); got.HeardOn != nil {

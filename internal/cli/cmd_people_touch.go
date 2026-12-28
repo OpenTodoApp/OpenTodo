@@ -33,6 +33,80 @@ func rhythmDays(word string) (int, error) {
 	return 0, usageErr("invalid --every %q: use a number of days, week, month, year or none", word)
 }
 
+// ownRhythm is what --every of one person takes: a rhythm, or circles (or
+// nothing) to go by their circles.
+func ownRhythm(word string) (any, error) {
+	if word == "" || strings.EqualFold(word, "circles") {
+		return nil, nil
+	}
+	return rhythmDays(word)
+}
+
+// pauseEnd is the day a pause ends: a day of the calendar still to come, or a
+// number of days, week, month or year from today; a week when nothing is given.
+func pauseEnd(word string, now time.Time) (string, error) {
+	today := now.Format(time.DateOnly)
+	if t, err := time.Parse(time.DateOnly, word); err == nil && t.Format(time.DateOnly) > today {
+		return word, nil
+	}
+	switch strings.ToLower(word) {
+	case "":
+		return addDays(today, persons.PauseDays), nil
+	case "week":
+		return addDays(today, 7), nil
+	case "month":
+		return now.AddDate(0, 1, 0).Format(time.DateOnly), nil
+	case "year":
+		return now.AddDate(1, 0, 0).Format(time.DateOnly), nil
+	}
+	if n, err := strconv.Atoi(word); err == nil && n >= 1 && n <= persons.MaxEvery {
+		return addDays(today, n), nil
+	}
+	return "", usageErr("invalid --until %q: use a day after today as YYYY-MM-DD, a number of days, week, month or year", word)
+}
+
+// peoplePause keeps a person out of who is due until a day, or ends that.
+func peoplePause(a *App, ctx context.Context, g *globalFlags, args []string, verb string) error {
+	fs, until := a.flagSet("people "+verb, g), new(string)
+	if verb == "pause" {
+		until = fs.String("until", "", "the day it is said again: YYYY-MM-DD, or a number of days, week, month or year from today")
+	}
+	pos, err := a.parse(g, fs, "people "+verb, args)
+	if err != nil {
+		return a.helpOr("people", err)
+	}
+	if len(pos) == 0 {
+		return usageErr("usage: ot people %s <id|name>", verb)
+	}
+	body, said := map[string]any{"quiet_until": nil}, "no longer paused"
+	if verb == "pause" {
+		day, err := pauseEnd(strings.TrimSpace(*until), a.Now())
+		if err != nil {
+			return err
+		}
+		body["quiet_until"], said = day, "paused until "+day
+	}
+	s, err := a.notesConnect(ctx, g)
+	if err != nil {
+		return err
+	}
+	ref := strings.Join(pos, " ")
+	p, err := s.resolvePerson(ctx, ref)
+	if err != nil {
+		return err
+	}
+	a.target(ref, p.ID, p.Name, "edited")
+	raw, _, err := s.c.do(ctx, http.MethodPatch, "/people/"+url.PathEscape(p.ID), body, nil)
+	if err != nil || a.dryRun() {
+		return err
+	}
+	if g.json {
+		return a.printJSON(s.personFrom(raw).Raw)
+	}
+	fmt.Fprintf(a.Stdout, "%s  %s  %s\n", shortID(p.ID), p.Name, said)
+	return nil
+}
+
 func rhythmWords(every float64) string {
 	switch every {
 	case 0:
@@ -186,6 +260,9 @@ func (s *noteSession) touchLines(ctx context.Context, p personRow, today string)
 	}
 	if every := persons.Every(e, circles); every > 0 {
 		touch = append(touch, rhythmWords(every))
+	}
+	if until := e.String("quiet_until"); until > today {
+		touch = append(touch, "paused until "+until)
 	}
 	if len(touch) > 0 {
 		out = append(out, "heard from: "+strings.Join(touch, ", "))

@@ -832,6 +832,13 @@
             },
             "type": "array"
           },
+          "every": {
+            "description": "How often to hear from them in days, whatever their circles say: 0 for never, null for as their circles (OpenSpec change people-rhythm, D1).",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
           "gifts": {
             "type": "string"
           },
@@ -33820,6 +33827,7 @@
                       "distinct_ids": [
                         "00000000-0000-4000-8000-000000000001"
                       ],
+                      "every": 1,
                       "gifts": "example",
                       "heard_on": "2026-11-20",
                       "id": "00000000-0000-4000-8000-000000000001",
@@ -33890,6 +33898,7 @@
                 "distinct_ids": [
                   "00000000-0000-4000-8000-000000000001"
                 ],
+                "every": 1,
                 "gifts": "example",
                 "heard_on": "2026-11-20",
                 "lives_in": "example",
@@ -33939,6 +33948,12 @@
                       "type": "string"
                     },
                     "type": "array"
+                  },
+                  "every": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
                   },
                   "gifts": {
                     "type": "string"
@@ -34016,6 +34031,7 @@
                   "distinct_ids": [
                     "00000000-0000-4000-8000-000000000001"
                   ],
+                  "every": 1,
                   "gifts": "example",
                   "heard_on": "2026-11-20",
                   "id": "00000000-0000-4000-8000-000000000001",
@@ -34317,6 +34333,7 @@
                   "distinct_ids": [
                     "00000000-0000-4000-8000-000000000001"
                   ],
+                  "every": 1,
                   "gifts": "example",
                   "heard_on": "2026-11-20",
                   "id": "00000000-0000-4000-8000-000000000001",
@@ -34381,6 +34398,7 @@
                 "distinct_ids": [
                   "00000000-0000-4000-8000-000000000001"
                 ],
+                "every": 1,
                 "gifts": "example",
                 "heard_on": "2026-11-20",
                 "lives_in": "example",
@@ -34430,6 +34448,12 @@
                       "type": "string"
                     },
                     "type": "array"
+                  },
+                  "every": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
                   },
                   "gifts": {
                     "type": "string"
@@ -34507,6 +34531,7 @@
                   "distinct_ids": [
                     "00000000-0000-4000-8000-000000000001"
                   ],
+                  "every": 1,
                   "gifts": "example",
                   "heard_on": "2026-11-20",
                   "id": "00000000-0000-4000-8000-000000000001",
@@ -34594,6 +34619,7 @@
                   "dates": [],
                   "details": [],
                   "distinct_ids": [],
+                  "every": null,
                   "gifts": "",
                   "heard_on": null,
                   "id": "00000000-0000-4000-8000-000000000016",
@@ -62588,7 +62614,7 @@
       "name": "Notification channels"
     },
     {
-      "description": "A person is someone you keep in [People](https://open-todo.app/docs/people/) (OpenSpec change `people`). They have no account here and OpenTodo never contacts them. A person has `name` (one line of 1 to 80 characters, required on create), `nickname`, `ways` (at most 30 `{kind, label, value}`: `kind` is `phone`, `email`, `address` or `link`, `value` 1 to 500 characters), `about`, `remember`, `dates` (at most 20 `{kind, label, date}`: `kind` is `birthday` or `other`, which needs a `label`; `date` is `YYYY-MM-DD`, or `--MM-DD` without the year), `gifts`, `circle_ids`, `heard_on` (the day you were last in touch), `quiet_until` (not shown in Today before that day), `lives_in` (at most 120 characters), `timezone` (an IANA name or empty), `details` (at most 30 `{label, value}`), `merged_ids` (who was merged into them), `distinct_ids` (who is somebody else, though they look the same), `pinned`, `private`, `position`, `created_at` and `deleted_at`. A circle groups them (OpenSpec change `people-in-touch`): `name` (1 to 80 characters), `color`, `every` (the days between two times you want to hear from the people in it, 0 for no rhythm), `position`, `created_at` and `deleted_at`. Both are personal: another account's id answers 404. Anything invalid is 400 `invalid_input` naming the field. `DELETE` is a tombstone. `read` and `agent` tokens, which AI tools hold, get 403 `insufficient_scope` on every people and circles route and an export without either; a token limited to workspaces sees none. On an [end-to-end encrypted](https://open-todo.app/docs/e2ee/) account the name, nickname, ways, about, remember, dates, gifts, lives_in, timezone, details, a circle's name and a tie's kind are ciphertext.",
+      "description": "A person is someone you keep in [People](https://open-todo.app/docs/people/) (OpenSpec change `people`). They have no account here and OpenTodo never contacts them. A person has `name` (one line of 1 to 80 characters, required on create), `nickname`, `ways` (at most 30 `{kind, label, value}`: `kind` is `phone`, `email`, `address` or `link`, `value` 1 to 500 characters), `about`, `remember`, `dates` (at most 20 `{kind, label, date}`: `kind` is `birthday` or `other`, which needs a `label`; `date` is `YYYY-MM-DD`, or `--MM-DD` without the year), `gifts`, `circle_ids`, `heard_on` (the day you were last in touch), `every` (days between two times you want to hear from them, a whole number up to 3650: 0 for never, null for the shortest rhythm of their circles), `quiet_until` (paused: not shown in Today before that day), `lives_in` (at most 120 characters), `timezone` (an IANA name or empty), `details` (at most 30 `{label, value}`), `merged_ids` (who was merged into them), `distinct_ids` (who is somebody else, though they look the same), `pinned`, `private`, `position`, `created_at` and `deleted_at`. A circle groups them (OpenSpec change `people-in-touch`): `name` (1 to 80 characters), `color`, `every` (the days between two times you want to hear from the people in it, 0 for no rhythm), `position`, `created_at` and `deleted_at`. Both are personal: another account's id answers 404. Anything invalid is 400 `invalid_input` naming the field. `DELETE` is a tombstone. `read` and `agent` tokens, which AI tools hold, get 403 `insufficient_scope` on every people and circles route and an export without either; a token limited to workspaces sees none. On an [end-to-end encrypted](https://open-todo.app/docs/e2ee/) account the name, nickname, ways, about, remember, dates, gifts, lives_in, timezone, details, a circle's name and a tie's kind are ciphertext.",
       "externalDocs": {
         "url": "https://open-todo.app/docs/api/#people"
       },

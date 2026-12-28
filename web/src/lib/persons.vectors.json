@@ -790,6 +790,57 @@
      }
     ],
     "due": []
+   },
+   {
+    "name": "a rhythm of their own wins over their circles, 0 is never and null is none of their own",
+    "people": [
+     {
+      "id": "a",
+      "circle_ids": [
+       "family"
+      ],
+      "every": 60,
+      "heard_on": "2026-10-19"
+     },
+     {
+      "id": "b",
+      "circle_ids": [
+       "family"
+      ],
+      "every": 0,
+      "heard_on": "2020-01-01"
+     },
+     {
+      "id": "c",
+      "every": 14,
+      "heard_on": "2026-11-30"
+     },
+     {
+      "id": "d",
+      "circle_ids": [
+       "family"
+      ],
+      "every": null,
+      "heard_on": "2026-12-21"
+     }
+    ],
+    "due": [
+     [
+      "c",
+      28,
+      14
+     ],
+     [
+      "a",
+      70,
+      60
+     ],
+     [
+      "d",
+      7,
+      7
+     ]
+    ]
    }
   ],
   "dates": [
@@ -1380,7 +1431,8 @@
     "heard_on": "2026-12-01",
     "quiet_until": "2027-01-01",
     "pinned": true,
-    "private": true
+    "private": true,
+    "every": 14
    },
    "out": {
     "nickname": "Marti",
@@ -1419,7 +1471,8 @@
     "merged_ids": [
      "b"
     ],
-    "distinct_ids": []
+    "distinct_ids": [],
+    "every": 14
    }
   },
   {
@@ -1460,7 +1513,8 @@
     "distinct_ids": [
      "b",
      "y"
-    ]
+    ],
+    "every": 0
    },
    "other": {
     "id": "b",
@@ -1505,7 +1559,8 @@
     "distinct_ids": [
      "a",
      "w"
-    ]
+    ],
+    "every": 30
    },
    "out": {
     "nickname": "Marti",
@@ -1556,7 +1611,8 @@
     "distinct_ids": [
      "y",
      "w"
-    ]
+    ],
+    "every": 0
    }
   },
   {
@@ -1609,7 +1665,8 @@
     "merged_ids": [
      "b"
     ],
-    "distinct_ids": []
+    "distinct_ids": [],
+    "every": null
    }
   },
   {

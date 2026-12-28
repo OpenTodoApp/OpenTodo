@@ -17,8 +17,10 @@ import (
 const (
 	// MaxDue is how many people Today says it is time to hear from.
 	MaxDue = 3
-	// QuietDays is how long "not now" lasts.
-	QuietDays = 7
+	// MaxEvery is the longest rhythm, in days.
+	MaxEvery = 3650
+	// PauseDays is how long a pause lasts when no day is given.
+	PauseDays = 7
 	// SoonDays is how far ahead a date counts as coming up.
 	SoonDays = 30
 )
@@ -49,10 +51,10 @@ func CircleIDs(p opsync.Entity) []string {
 	return ids
 }
 
-// Every is how often to hear from a person, in days: the shortest rhythm of
-// their circles, 0 for none.
+// Every is how often to hear from a person, in days: their own rhythm, else the
+// shortest of their circles; 0 for none.
 func Every(p opsync.Entity, circles []opsync.Entity) float64 {
-	return shortest(p, rhythms(circles))
+	return rhythm(p, rhythms(circles))
 }
 
 // rhythms are the days between two times by circle, without those that have none.
@@ -66,7 +68,21 @@ func rhythms(circles []opsync.Entity) map[string]float64 {
 	return out
 }
 
-func shortest(p opsync.Entity, rhythms map[string]float64) float64 {
+// EveryOK reports whether days can be a rhythm: whole, 0 for never.
+func EveryOK(days float64) bool {
+	return days == math.Trunc(days) && days >= 0 && days <= MaxEvery
+}
+
+// OwnRhythm is a person's own days between two times, whatever their circles
+// say; ok is false when they go by their circles.
+func OwnRhythm(p opsync.Entity) (days float64, ok bool) {
+	return max(0, p.Number("every")), !opsync.IsNull(p["every"])
+}
+
+func rhythm(p opsync.Entity, rhythms map[string]float64) float64 {
+	if own, ok := OwnRhythm(p); ok {
+		return own
+	}
 	var out float64
 	for _, id := range CircleIDs(p) {
 		if every := rhythms[id]; every > 0 && (out == 0 || every < out) {
@@ -108,7 +124,7 @@ func HearFrom(people, circles []opsync.Entity, today string, zone *time.Location
 	var out []Due
 	every := rhythms(circles)
 	for _, p := range people {
-		every := shortest(p, every)
+		every := rhythm(p, every)
 		if every == 0 || p.String("quiet_until") > today {
 			continue
 		}

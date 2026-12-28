@@ -43,13 +43,17 @@ func personNamed(w http.ResponseWriter, entity string, body map[string]json.RawM
 }
 
 // checkPerson refuses a day in touch that is still ahead everywhere on earth, a
-// place too long, a time zone that is none, and
+// rhythm that is no number of days, a place too long, a time zone that is none, and
 // a circle the user does not have. One since deleted may stay in the list: it is
 // ignored.
 func (s *Server) checkPerson(ctx context.Context, uid string, body map[string]json.RawMessage) (string, error) {
 	var on string
 	if json.Unmarshal(body["heard_on"], &on) == nil && on > s.now().UTC().Add(14*time.Hour).Format(time.DateOnly) {
 		return "person.heard_on must not be in the future", nil
+	}
+	var every *float64
+	if json.Unmarshal(body["every"], &every) == nil && every != nil && !persons.EveryOK(*every) {
+		return fmt.Sprintf("person.every must be a whole number of days from 0 to %d, or null for as their circles", persons.MaxEvery), nil
 	}
 	var place, zone string
 	if json.Unmarshal(body["lives_in"], &place) == nil && utf8.RuneCountInString(place) > opsync.MaxPersonPlace && !e2ee.IsCiphertext(place) {

@@ -72,6 +72,7 @@ Open changes, most of them part built.
 | [`people-in-notes`](openspec/changes/archive/2026-12-28-people-in-notes/) | **Shipped.** Link a note to someone with `[[`, and see the notes about them on their page | [#3735](https://github.com/OpenTodoApp/OpenTodo/issues/3735) |
 | [`people-import`](openspec/changes/archive/2026-12-28-people-import/) | **Shipped.** Bring in an export of OpenTodo People, with circles, ties, dates and open tasks | [#3735](https://github.com/OpenTodoApp/OpenTodo/issues/3735) |
 | [`people-merge`](openspec/changes/archive/2026-12-28-people-merge/) | **Shipped.** Find the same person saved twice and make them one | [#3735](https://github.com/OpenTodoApp/OpenTodo/issues/3735) |
+| [`people-rhythm`](openspec/changes/archive/2026-12-28-people-rhythm/) | **Shipped.** How often to hear from one person, whatever their circles say, and a pause | [#3735](https://github.com/OpenTodoApp/OpenTodo/issues/3735) |
 | [`people-search`](openspec/changes/archive/2026-12-28-people-search/) | **Shipped.** Find a person from the command bar and open their page | [#3735](https://github.com/OpenTodoApp/OpenTodo/issues/3735) |
 | [`new-kinds-after-update`](openspec/changes/archive/2026-12-28-new-kinds-after-update/) | **Shipped.** A device that ran an older version fetches what it skipped once it is updated | [#3735](https://github.com/OpenTodoApp/OpenTodo/issues/3735) |
 

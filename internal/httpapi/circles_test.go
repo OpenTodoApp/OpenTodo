@@ -31,7 +31,7 @@ func TestCirclesCollection(t *testing.T) {
 		"dates": []any{map[string]any{"kind": "birthday", "label": "", "date": "--01-05"}}, "gifts": "A book"})
 	e.mustStatus(resp, 201, out)
 	mum := "/api/v1/people/" + out["id"].(string)
-	for _, body := range []map[string]any{{"circle_ids": []any{"someone's"}}, {"dates": []any{map[string]any{"kind": "other", "label": "", "date": "--01-05"}}}, {"heard_on": "soon"}, {"heard_on": "2999-01-01"}} {
+	for _, body := range []map[string]any{{"circle_ids": []any{"someone's"}}, {"dates": []any{map[string]any{"kind": "other", "label": "", "date": "--01-05"}}}, {"heard_on": "soon"}, {"heard_on": "2999-01-01"}, {"every": -1}, {"every": 1.5}, {"every": 4000}, {"every": "7"}} {
 		if resp, out := e.do("PATCH", mum, body); resp.StatusCode != 400 || errCode(out) != "invalid_input" {
 			t.Errorf("patch %v: %d %v", body, resp.StatusCode, out)
 		}

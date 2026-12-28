@@ -1787,6 +1787,11 @@ export interface PersonFields {
    */
   merged_ids?: string[]
   distinct_ids?: string[]
+  /**
+   * How often to hear from them in days, whatever their circles say: 0 for never,
+   * null for as their circles (OpenSpec change people-rhythm, D1).
+   */
+  every?: number | null
   /** The day the user last heard from them, and until when not to say it is time to. */
   heard_on?: string | null
   quiet_until?: string | null
@@ -2014,7 +2019,7 @@ export const OP_DEFAULTS = {
     goal_id: '', date: null, value: 0, note: '', position: 0, created_at: 0, deleted_at: null,
   } satisfies Omit<GoalMetricEntry, 'id' | '_clock'>,
   person: {
-    name: '', nickname: '', ways: [], about: '', remember: '', pinned: false, private: false, dates: [], gifts: '', circle_ids: [], merged_ids: [], distinct_ids: [], heard_on: null, quiet_until: null, lives_in: '', timezone: '', details: [], position: 0, created_at: 0, deleted_at: null,
+    name: '', nickname: '', ways: [], about: '', remember: '', pinned: false, private: false, dates: [], gifts: '', circle_ids: [], merged_ids: [], distinct_ids: [], every: null, heard_on: null, quiet_until: null, lives_in: '', timezone: '', details: [], position: 0, created_at: 0, deleted_at: null,
   } satisfies Omit<Person, 'id' | '_clock'>,
   circle: {
     name: '', color: '', every: 0, position: 0, created_at: 0, deleted_at: null,
