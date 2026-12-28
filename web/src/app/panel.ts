@@ -209,6 +209,15 @@ export function openTaskPanel(id: string, projectedDate?: string): void {
   dock(id)
 }
 
+/**
+ * A double-click's open (#3808): the task's page, or the dialog while "Open tasks: In a dialog"
+ * shows tasks there, as the calendar's double-click does. Nothing docks beside a list here.
+ */
+export function openTaskWhole(id: string): void {
+  if (dialogChosen && !docks() && typeof matchMedia !== 'undefined' && matchMedia(DIALOG_QUERY).matches) { openTaskPanel(id); return }
+  openTaskPage(id)
+}
+
 /** The cursor moved (task-side-panel D4): the open side panel shows its task; a closed one stays closed. */
 export function followTask(id: string): void {
   if (!sidePanelDocks() || !sidePanelOpen()) return
