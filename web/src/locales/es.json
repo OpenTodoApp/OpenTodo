@@ -8616,5 +8616,7 @@
   "This address book has more than 5,000 contacts.": "Esta libreta de direcciones tiene más de 5000 contactos.",
   "This address book is empty.": "Esta libreta de direcciones está vacía.",
   "Other address book…": "Otra libreta de direcciones…",
-  "vCard file (.vcf)…": "Archivo vCard (.vcf)…"
+  "vCard file (.vcf)…": "Archivo vCard (.vcf)…",
+  "Ring on time": "Sonar a tiempo",
+  "For phones that hold reminders back. Android lists them as alarms.": "Para teléfonos que retrasan los recordatorios. Android los muestra como alarmas."
 }

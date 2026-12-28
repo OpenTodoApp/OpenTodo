@@ -8616,5 +8616,7 @@
   "This address book has more than 5,000 contacts.": "Bu adres defterinde 5.000 kişiden fazlası var.",
   "This address book is empty.": "Bu adres defteri boş.",
   "Other address book…": "Başka bir adres defteri…",
-  "vCard file (.vcf)…": "vCard dosyası (.vcf)…"
+  "vCard file (.vcf)…": "vCard dosyası (.vcf)…",
+  "Ring on time": "Zamanında çal",
+  "For phones that hold reminders back. Android lists them as alarms.": "Hatırlatıcıları geciktiren telefonlar için. Android bunları alarm olarak gösterir."
 }

@@ -8616,5 +8616,7 @@
   "This address book has more than 5,000 contacts.": "Tento adresář má více než 5 000 kontaktů.",
   "This address book is empty.": "Tento adresář je prázdný.",
   "Other address book…": "Jiný adresář…",
-  "vCard file (.vcf)…": "Soubor vCard (.vcf)…"
+  "vCard file (.vcf)…": "Soubor vCard (.vcf)…",
+  "Ring on time": "Zvonit včas",
+  "For phones that hold reminders back. Android lists them as alarms.": "Pro telefony, které zdržují připomínky. Android je uvádí jako budíky."
 }

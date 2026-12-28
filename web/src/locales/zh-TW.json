@@ -8616,5 +8616,7 @@
   "This address book has more than 5,000 contacts.": "這個通訊錄有超過 5,000 位聯絡人。",
   "This address book is empty.": "這個通訊錄是空的。",
   "Other address book…": "其他通訊錄…",
-  "vCard file (.vcf)…": "vCard 檔案 (.vcf)…"
+  "vCard file (.vcf)…": "vCard 檔案 (.vcf)…",
+  "Ring on time": "準時響起",
+  "For phones that hold reminders back. Android lists them as alarms.": "適用於會延遲提醒的手機。Android 會將其列為鬧鐘。"
 }

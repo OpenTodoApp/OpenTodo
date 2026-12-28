@@ -8616,5 +8616,7 @@
   "This address book has more than 5,000 contacts.": "Den här adressboken har fler än 5 000 kontakter.",
   "This address book is empty.": "Den här adressboken är tom.",
   "Other address book…": "En annan adressbok…",
-  "vCard file (.vcf)…": "vCard-fil (.vcf)…"
+  "vCard file (.vcf)…": "vCard-fil (.vcf)…",
+  "Ring on time": "Ring i tid",
+  "For phones that hold reminders back. Android lists them as alarms.": "För telefoner som håller tillbaka påminnelser. Android visar dem som alarm."
 }
