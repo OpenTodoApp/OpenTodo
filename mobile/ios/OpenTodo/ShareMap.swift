@@ -28,6 +28,14 @@ enum ShareMap {
         return "/share" + (params.isEmpty ? "" : "?" + params.joined(separator: "&"))
     }
 
+    /// Whether `url` is the capture screen a share opens (`/share`), which the web app draws
+    /// without its shell, as Android's `ShareMapper.isCapturePage`.
+    static func isCapturePage(_ url: URL) -> Bool {
+        var path = url.path
+        while path.count > 1 && path.hasSuffix("/") { path.removeLast() }
+        return path == "/share"
+    }
+
     /// Which of the offered sizes fit the limits, in order; a file over a limit is left out.
     static func accept(_ sizes: [Int64]) -> [Int] {
         var total: Int64 = 0

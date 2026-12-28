@@ -1,0 +1,1 @@
+- **Sharing to OpenTodo on iPhone and iPad works again with Native screens.** A link shared from Safari or another app opened OpenTodo but showed no capture screen, so nothing was added (#3864). The capture screen now shows, as on Android.
