@@ -112,9 +112,9 @@ export function RemindersPreview() {
   return (
     <div aria-hidden="true" inert className="flex flex-col gap-2 rounded-card bg-sunken p-3" data-settings-preview="reminders">
       {rings.map((r) => (
-        <div key={r.id} className={`rounded-control bg-surface p-3 shadow-1 ${r.line ? '' : 'opacity-50 shadow-none'}`} data-preview-reminder={r.id} data-rings={r.line ? 'yes' : 'no'}>
+        <div key={r.id} className={`rounded-control p-3 ${r.line ? 'bg-surface shadow-1' : 'border border-dashed border-default'}`} data-preview-reminder={r.id} data-rings={r.line ? 'yes' : 'no'}>
           <p className="flex items-center gap-1.5 text-hint text-muted"><Icon name="bell" size="xs" />OpenTodo</p>
-          <p className="mt-1 font-medium text-strong">{r.title}</p>
+          <p className={`mt-1 font-medium ${r.line ? 'text-strong' : 'text-muted'}`}>{r.title}</p>
           <p className="text-meta text-muted">{r.line ?? t('None')}</p>
         </div>
       ))}
