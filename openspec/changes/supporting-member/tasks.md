@@ -27,6 +27,7 @@
 
 - [ ] 4.0 The maintainer's yes to the design (D9) and to the privacy notice, before any of it is built
 - [ ] 4.1 Its own change, live before 4.2, with tests for forged and foreign keys, reused and expired links, bursts of attempts and an unreachable platform, and a second independent review; verify a key made there is accepted by a server built from this change
+- [ ] 4.1a Before it goes live: Buy Me a Coffee's terms read in full, the contracts with the host and the mail sender, the record of processing, and the privacy page of the website; verify each with the maintainer
 - [ ] 4.2 Get my badge links to it; verify the whole way with a real payment on each platform
 
 ## 5. Close

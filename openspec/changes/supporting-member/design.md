@@ -90,6 +90,8 @@ One small service run by the maintainer. No OpenTodo server ever contacts it. It
 - **No list of supporters.** Everything is in memory. Logs hold no email, name, network address or key.
 - **Honest failures:** when a platform cannot be reached the page says so, never that the person has not supported.
 - **By hand:** the page offers to write to the maintainer with the account code, and a command makes a key for it.
+- **Privacy notice**, linked beside the form with the Impressum: who, which data, why and on what legal basis, how long, the recipients, that GitHub or Buy Me a Coffee is the source of the confirmation, and the person's rights. Supporters' data is used for the badge only.
+- **A thank-you, not a sale:** the same badge for any amount, never worded as something bought, and not listed as a reward of a tier.
 - **Secrets** live only in the service's secret variables; the signing key also in the maintainer's password manager. The signing key is not used by anything else.
 
 A supporter could have keys made for friends' accounts. The service keeps no list, so it cannot count them; accepted.
