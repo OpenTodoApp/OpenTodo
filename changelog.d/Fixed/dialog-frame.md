@@ -1,0 +1,1 @@
+- **Dialogs have their rounded edge and shadow again.** On a computer a dialog had square corners and no border, and in the dark it ran into the page behind it.

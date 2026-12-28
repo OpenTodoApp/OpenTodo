@@ -899,7 +899,6 @@ body {
 .quick-add-surface:has(:disabled) { @apply opacity-60; }
 html:root[data-contrast="high"] .quick-add-surface:not(:focus-within) { @apply border-default; }
 .surface-card { @apply rounded-card border border-default bg-surface; }
-.surface-overlay { @apply rounded-popover border border-strong bg-pop shadow-3; }
 /* The rows of a floating list (floating-surfaces D3): a menu item, a suggestion, a picker
    option. 32 px with a mouse, 44 px on touch, inside the surface's 4 px inset. */
 .pop-option { @apply flex min-h-8 items-center gap-2 rounded-control px-2 py-1.5 text-body pointer-coarse:min-h-11; }
@@ -2180,6 +2179,9 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
     [data-row-layout="detailed"] [data-row-open] { display: flex; align-items: stretch; }
   }
 }
+
+/* A utility, not a plain class: dialogs take it from the sm breakpoint up (`sm:surface-overlay`). */
+@utility surface-overlay { @apply rounded-popover border border-strong bg-pop shadow-3; }
 
 /* A scroller (OpenSpec change sidebar-compact-desktop): a thin scrollbar in the border
    colour, a little stronger while the pointer is inside (the sidebar's also while the focus
