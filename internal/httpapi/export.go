@@ -169,6 +169,9 @@ func (s *Server) streamExport(ctx context.Context, r *http.Request, w io.Writer,
 			out := make([]any, len(page))
 			for i, e := range page {
 				delete(e, "body_version")
+				if entity == "note" {
+					delete(e, "pinned") // told from user_prefs' favourites, exported above
+				}
 				out[i] = e
 			}
 			return out, nil

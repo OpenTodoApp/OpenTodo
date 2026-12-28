@@ -1390,6 +1390,8 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
 /* On touch a hold opens the menu, as on a sidebar row: the button is there for the keyboard and screen readers only. */
 @media (hover: none) { .note-sheet__menu:not(:focus-within) { @apply pointer-events-none opacity-0; } }
 .note-sheet__tick { @apply pointer-events-none absolute flex size-5 items-center justify-center rounded-chip border border-strong bg-surface; inset-block-start: 0.75rem; inset-inline-end: 0.75rem; }
+/* The title makes room for the tick. */
+.note-sheet:has(> .note-sheet__tick) .note-sheet__title { padding-inline-end: 1.25rem; }
 .note-sheet__tick[data-on] { @apply border-accent bg-accent text-on-accent; }
 /* Today, on the accent; From your notes, a sheet of tasks. */
 .note-sheet--today { @apply flex flex-col gap-3 bg-accent p-[1.125rem] text-on-accent; box-shadow: none; }
@@ -1412,6 +1414,8 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
   .notes-wall { grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.25rem), 1fr)); column-gap: 0.625rem; }
   .note-sheet__text, .note-sheet__foot { @apply px-3.5; }
   .note-sheet__title { font-size: 1rem; }
+  /* A narrow sheet keeps its project's name whole: a state beside it (Template, Completed) sends the date to a second line. */
+  .note-sheet__foot:has([data-note-state]) { @apply flex-wrap; }
   .note-sheet__mini[data-quote] .markdown > blockquote:first-child { font-size: 1.1875rem; }
   .note-sheet__mini { max-height: 12rem; }
   .note-sheet--today, .note-sheet--tasks { @apply p-3.5; }
