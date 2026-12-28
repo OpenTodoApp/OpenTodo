@@ -8732,5 +8732,7 @@
   "{n} completed": "{n} fuldført",
   "Hide completed": "Skjul fuldførte",
   "Collapse all subtasks": "Fold alle underopgaver sammen",
-  "Expand all subtasks": "Fold alle underopgaver ud"
+  "Expand all subtasks": "Fold alle underopgaver ud",
+  "Ring on time": "Ring til tiden",
+  "For phones that hold reminders back. Android lists them as alarms.": "Til telefoner, der holder påmindelser tilbage. Android viser dem som alarmer."
 }

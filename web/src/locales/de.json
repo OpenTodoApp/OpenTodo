@@ -8732,5 +8732,7 @@
   "{n} completed": "{n} erledigt",
   "Hide completed": "Erledigte ausblenden",
   "Collapse all subtasks": "Alle Unteraufgaben einklappen",
-  "Expand all subtasks": "Alle Unteraufgaben ausklappen"
+  "Expand all subtasks": "Alle Unteraufgaben ausklappen",
+  "Ring on time": "Pünktlich klingeln",
+  "For phones that hold reminders back. Android lists them as alarms.": "Für Handys, die Erinnerungen zurückhalten. Android führt sie als Wecker."
 }

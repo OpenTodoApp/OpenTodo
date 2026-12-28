@@ -6,9 +6,9 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db, getMeta, setMeta } from '../lib/db'
 import { completeTask, createTask, resetDeviceId } from '../lib/ops'
-import { addReminder } from '../lib/reminders'
+import { addReminder, setReminderUrgent } from '../lib/reminders'
 import type { OpenTodoShell } from '../lib/shell'
-import { EXACT_ALARMS_EVENT, META_EXACT_NOTICED, META_SHELL_NOTIFICATIONS, publishReminders, setShellNotifications, shellNotificationsEnabled, shellTitlesEnabled } from '../lib/shellPublish'
+import { EXACT_ALARMS_EVENT, META_EXACT_NOTICED, META_SHELL_NOTIFICATIONS, publishReminders, setShellNotifications, setShellOnTime, shellNotificationsEnabled, shellTitlesEnabled } from '../lib/shellPublish'
 import { bulkToast, hideBulkToast } from './bulk/toastStore'
 import { noticeExactAlarms } from './shellExactNotice'
 import { ShellNotifications, ShellNotificationsView } from './ShellNotifications'
@@ -52,6 +52,23 @@ describe('notifications through the Android app', () => {
     )
     expect(html).toContain('Android refused notifications for OpenTodo')
     expect(html).toContain('reminders still appear inside the app')
+  })
+
+  it('Ring on time marks every ordinary reminder for an alarm clock, never an urgent one (#3661)', async () => {
+    const { scheduleReminders } = install('granted')
+    const id = await createTask({ title: 'Call the bank' })
+    await addReminder(id, { kind: 'absolute', fire_at: Date.now() + 60 * 60 * 1000 })
+    await setReminderUrgent(await addReminder(id, { kind: 'absolute', fire_at: Date.now() + 2 * 60 * 60 * 1000 }), true)
+    await setShellNotifications(true)
+    const last = () => JSON.parse((scheduleReminders.mock.calls.at(-1) as unknown as [string])[0]) as { onTime?: boolean; urgent?: boolean }[]
+    expect(last().some((r) => r.onTime)).toBe(false)
+    await setShellOnTime(true)
+    expect(last().map((r) => [!!r.urgent, !!r.onTime])).toEqual([[false, true], [true, false]])
+    // On the iPhone the row is not offered.
+    const html = (onOnTime?: () => void) => renderToStaticMarkup(
+      <ShellNotificationsView state={{ enabled: true, includeContent: true, permission: 'granted' }} busy={false} message={null} onEnable={() => {}} onIncludeContent={() => {}} onOnTime={onOnTime} onTest={() => {}} />)
+    expect(html(() => {})).toContain('Ring on time')
+    expect(html()).not.toContain('Ring on time')
   })
 
   it('turning it off hands over an empty schedule', async () => {

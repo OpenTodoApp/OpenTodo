@@ -8732,5 +8732,7 @@
   "{n} completed": "{n} 件完了",
   "Hide completed": "完了を隠す",
   "Collapse all subtasks": "すべてのサブタスクを折りたたむ",
-  "Expand all subtasks": "すべてのサブタスクを展開"
+  "Expand all subtasks": "すべてのサブタスクを展開",
+  "Ring on time": "時間どおりに鳴らす",
+  "For phones that hold reminders back. Android lists them as alarms.": "リマインダーを遅らせる端末向け。Android ではアラームとして表示されます。"
 }

@@ -8732,5 +8732,7 @@
   "{n} completed": "{n} completades",
   "Hide completed": "Amaga les completades",
   "Collapse all subtasks": "Plega totes les subtasques",
-  "Expand all subtasks": "Desplega totes les subtasques"
+  "Expand all subtasks": "Desplega totes les subtasques",
+  "Ring on time": "Sona a l’hora",
+  "For phones that hold reminders back. Android lists them as alarms.": "Per a telèfons que retarden els recordatoris. Android els mostra com a alarmes."
 }

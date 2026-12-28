@@ -1,0 +1,1 @@
+- **Ring on time on Android.** For phones that hold reminders back even with every permission allowed, **Settings → Notifications → Ring on time** sets each reminder as an alarm so it fires on time.

@@ -8732,5 +8732,7 @@
   "{n} completed": "Выполнено: {n}",
   "Hide completed": "Скрыть выполненные",
   "Collapse all subtasks": "Свернуть все подзадачи",
-  "Expand all subtasks": "Развернуть все подзадачи"
+  "Expand all subtasks": "Развернуть все подзадачи",
+  "Ring on time": "Звонить вовремя",
+  "For phones that hold reminders back. Android lists them as alarms.": "Для телефонов, которые задерживают напоминания. Android покажет их как будильники."
 }

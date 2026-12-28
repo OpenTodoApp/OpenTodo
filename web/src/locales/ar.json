@@ -8732,5 +8732,7 @@
   "{n} completed": "{n} مكتملة",
   "Hide completed": "إخفاء المكتملة",
   "Collapse all subtasks": "طي كل المهام الفرعية",
-  "Expand all subtasks": "توسيع كل المهام الفرعية"
+  "Expand all subtasks": "توسيع كل المهام الفرعية",
+  "Ring on time": "رنين في الوقت",
+  "For phones that hold reminders back. Android lists them as alarms.": "للهواتف التي تؤخر التذكيرات. يعرضها أندرويد كمنبهات."
 }

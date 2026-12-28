@@ -8732,5 +8732,7 @@
   "{n} completed": "{n} klara",
   "Hide completed": "Dölj klara",
   "Collapse all subtasks": "Fäll ihop alla deluppgifter",
-  "Expand all subtasks": "Fäll ut alla deluppgifter"
+  "Expand all subtasks": "Fäll ut alla deluppgifter",
+  "Ring on time": "Ring i tid",
+  "For phones that hold reminders back. Android lists them as alarms.": "För telefoner som håller tillbaka påminnelser. Android visar dem som alarm."
 }

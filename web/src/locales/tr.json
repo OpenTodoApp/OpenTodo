@@ -8732,5 +8732,7 @@
   "{n} completed": "{n} tamamlandı",
   "Hide completed": "Tamamlananları gizle",
   "Collapse all subtasks": "Tüm alt görevleri daralt",
-  "Expand all subtasks": "Tüm alt görevleri genişlet"
+  "Expand all subtasks": "Tüm alt görevleri genişlet",
+  "Ring on time": "Zamanında çal",
+  "For phones that hold reminders back. Android lists them as alarms.": "Hatırlatıcıları geciktiren telefonlar için. Android bunları alarm olarak gösterir."
 }

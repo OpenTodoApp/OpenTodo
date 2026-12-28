@@ -8732,5 +8732,7 @@
   "{n} completed": "{n} completate",
   "Hide completed": "Nascondi completate",
   "Collapse all subtasks": "Comprimi tutte le sottoattività",
-  "Expand all subtasks": "Espandi tutte le sottoattività"
+  "Expand all subtasks": "Espandi tutte le sottoattività",
+  "Ring on time": "Suona puntuale",
+  "For phones that hold reminders back. Android lists them as alarms.": "Per i telefoni che trattengono i promemoria. Android li mostra come sveglie."
 }
