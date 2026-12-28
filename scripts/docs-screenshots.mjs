@@ -741,7 +741,7 @@ const shots = [
     })
     // A fresh page sends /notes/<id> back to the list until the note has synced: open it from the list.
     await go(p, plainBase, '/notes', () => p.getByText('Ask the tiler about grout').first().waitFor())
-    await p.getByText('Ask the tiler about grout').first().click(); await p.locator('[data-voice-wave]').first().waitFor()
+    await p.locator('[data-note-key]', { hasText: 'Ask the tiler about grout' }).first().click(); await p.locator('[data-voice-wave]').first().waitFor()
     await p.mouse.move(10, 700); await settle(p, 800)
   }, async after(p) {
     await p.evaluate((nid) => fetch(`/api/v1/notes/${nid}`, { method: 'DELETE' }), p.voiceNote).catch(() => {})
@@ -1102,10 +1102,10 @@ const shots = [
   // Completed tasks kept in the project (project-completed-section): the switch is per device, so the scene turns it on and off again.
   { name: 'project-completed', server: D, async run(p) {
     await go(p, demoBase, '/inbox'); await openProject(p, 'Work')
-    await p.getByRole('button', { name: 'Project menu' }).click(); await p.locator('[data-menu-label="Show completed tasks"]').click()
+    // Every list ends with its folded Completed group: unfold it, and fold it again after.
     await unfold(p, p.locator('[data-completed-group] button[aria-expanded]').first()); await p.locator('[data-completed-group] [data-task-id]').first().waitFor(); await p.mouse.move(700, 120); await settle(p, 500)
   }, async after(p) {
-    await p.getByRole('button', { name: 'Project menu' }).click(); await p.locator('[data-menu-label="Show completed tasks"]').click().catch(() => {})
+    await p.locator('[data-completed-group] button[aria-expanded="true"]').first().click().catch(() => {})
   } },
   // Won't do (wont-do): a Work row's menu on Won't do.
   { name: 'wont-do', server: D, async run(p) {
