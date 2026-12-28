@@ -148,7 +148,7 @@ export function readPeopleFile(json: string, me: string, today = logicalToday())
     const said = remarks(p)
     const fact = facts(p, fields, died)
     // The days of someone who has died are kept, but never come round (D1).
-    if (died) for (const d of dates) fact.details.push({ label: d.label || t('Birthday'), value: d.date.replace(/^--/, '') })
+    if (died) for (const when of dates) fact.details.push({ label: when.label || t('Birthday'), value: when.date.replace(/^--/, '') })
     const mine = quiet || !Array.isArray(p.circles) ? [] : [...new Set(p.circles.flatMap((id) => circleName.get(id) ?? []))]
     const least = Math.min(...mine.map((name) => circles.get(personKey(name))!.every).filter(Boolean))
     const own = quiet ? 0 : days(p.rhythm)
