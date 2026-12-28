@@ -8726,5 +8726,7 @@
   "Your own picture": "Własny obraz",
   "Couldn't load that picture. Try again when you're online.": "Nie udało się wczytać obrazu. Spróbuj ponownie, gdy będziesz online.",
   "{n} completed": "Ukończone: {n}",
-  "Hide completed": "Ukryj ukończone"
+  "Hide completed": "Ukryj ukończone",
+  "Collapse all subtasks": "Zwiń wszystkie podzadania",
+  "Expand all subtasks": "Rozwiń wszystkie podzadania"
 }

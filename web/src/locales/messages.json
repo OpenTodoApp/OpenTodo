@@ -4229,6 +4229,9 @@
     "web/src/app/ProjectsView.tsx",
     "web/src/app/SidebarProjects.tsx"
   ],
+  "Collapse all subtasks": [
+    "web/src/app/task-list/useListScreen.tsx"
+  ],
   "Collapse or expand the sidebar (from 1024 px)": [
     "web/src/lib/shortcuts.ts"
   ],
@@ -7420,6 +7423,9 @@
   "Expand all": [
     "web/src/app/ProjectsView.tsx",
     "web/src/app/SidebarProjects.tsx"
+  ],
+  "Expand all subtasks": [
+    "web/src/app/task-list/useListScreen.tsx"
   ],
   "Expand subtasks": [
     "web/src/app/TaskRow.tsx",
@@ -12331,6 +12337,7 @@
     "web/src/app/SecurityPanel.tsx"
   ],
   "New note": [
+    "web/src/app/ProjectNotesGroup.tsx",
     "web/src/app/TabBar.tsx",
     "web/src/app/notes/NoteComposerDialog.tsx",
     "web/src/app/notes/NotesPage.tsx",
@@ -13526,6 +13533,7 @@
     "web/src/app/LinkOption.tsx",
     "web/src/app/LinkedReferences.tsx",
     "web/src/app/NotesEditor.tsx",
+    "web/src/app/ProjectNotesGroup.tsx",
     "web/src/app/Sidebar.tsx",
     "web/src/app/SpaceSwitch.tsx",
     "web/src/app/WebhooksPanel.tsx",
@@ -18722,6 +18730,7 @@
   ],
   "Show all ({n})": [
     "web/src/app/ActivityPanel.tsx",
+    "web/src/app/ProjectNotesGroup.tsx",
     "web/src/app/task-detail/CompletionHistory.tsx"
   ],
   "Show all routines": [
@@ -28804,6 +28813,7 @@
   "{n, plural, one {# note} other {# notes}}": [
     "web/src/app/DailyNotesSettings.tsx",
     "web/src/app/ImportScreen.tsx",
+    "web/src/app/ProjectNotesGroup.tsx",
     "web/src/app/UnlinkedMentions.tsx",
     "web/src/app/notes/NoteBulkActions.tsx",
     "web/src/app/notes/NotesPage.tsx",
@@ -28829,6 +28839,7 @@
     "web/src/app/ProjectsTable.tsx",
     "web/src/app/TimelineView.tsx",
     "web/src/app/locations/PlacesView.tsx",
+    "web/src/app/notes/NotesPage.tsx",
     "web/src/app/people/words.ts",
     "web/src/app/surfaces/listParts.ts",
     "web/src/app/useSidebarCounts.ts",

@@ -8726,5 +8726,7 @@
   "Your own picture": "Votre image",
   "Couldn't load that picture. Try again when you're online.": "Impossible de charger cette image. Réessayez une fois en ligne.",
   "{n} completed": "{n} terminées",
-  "Hide completed": "Masquer les terminées"
+  "Hide completed": "Masquer les terminées",
+  "Collapse all subtasks": "Replier toutes les sous-tâches",
+  "Expand all subtasks": "Déplier toutes les sous-tâches"
 }

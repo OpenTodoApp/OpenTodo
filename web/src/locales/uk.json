@@ -8726,5 +8726,7 @@
   "Your own picture": "Власне зображення",
   "Couldn't load that picture. Try again when you're online.": "Не вдалося завантажити зображення. Спробуйте ще раз, коли будете в мережі.",
   "{n} completed": "Виконано: {n}",
-  "Hide completed": "Сховати виконані"
+  "Hide completed": "Сховати виконані",
+  "Collapse all subtasks": "Згорнути всі підзавдання",
+  "Expand all subtasks": "Розгорнути всі підзавдання"
 }
