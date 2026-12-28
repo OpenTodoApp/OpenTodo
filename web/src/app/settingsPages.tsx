@@ -22,7 +22,7 @@ import { SettingsDetailRow } from './SettingsDetailRow'
 import { BackupsPanel } from './BackupsPanel'
 import { AddPositionSection, QuickAddSettingsSection } from './QuickAddSettings'
 import { QuickAddNotificationSection } from './QuickAddNotificationSettings'
-import { DefaultRemindersSection, ReminderCardsSection, ReminderSoundSection } from './DefaultRemindersSettings'
+import { DefaultRemindersSection, ReminderCardsSection, RemindersPreview, ReminderSoundSection } from './DefaultRemindersSettings'
 import { RoutineRunsSection } from './routines/RoutineRunsSection'
 import { VoiceSettingsSection } from './VoiceSettings'
 import { CalendarSettingsSection } from './CalendarSettings'
@@ -130,7 +130,19 @@ const PAGES: Record<string, (p: PageProps) => ReactNode> = {
   ),
   'appearance/layout': () => <><SidebarSection /><TabBarSection /><TaskDetailsSection /></>,
   // Default reminders touch no server feature, so they stay usable on the demo (default-reminders D8).
-  'notifications/reminders': () => <><DefaultRemindersSection /><ReminderSoundSection /><ReminderCardsSection /></>,
+  // settings-see-and-try D1, D3: the defaults beside what they would ring; how reminders reach you opens as detail views.
+  'notifications/reminders': () => (
+    <SettingsWithPreview preview={<RemindersPreview />}>
+      <DefaultRemindersSection />
+      <ReminderSoundSection />
+      <ReminderCardsSection />
+      <SettingsCard title={t('How they reach you')} id="reminders-reach">
+        <SettingsDetailRow section="notifications" page="push" label={t('Push notifications')} />
+        <SettingsDetailRow section="notifications" page="channels" label={t('Delivery channels')} />
+        <SettingsDetailRow section="notifications" page="digest" label={t('Weekly digest')} />
+      </SettingsCard>
+    </SettingsWithPreview>
+  ),
   'notifications/push': ({ demo }) => <><DemoDisabled on={demo}><NotificationsSettings /></DemoDisabled><Suspense fallback={null}><LocationRemindersSection /></Suspense><AppBadgeSection /><RoutineRunsSection /></>,
   'notifications/channels': ({ user, demo }) => <DemoDisabled on={demo}><NotificationChannelsCard isOwner={user.role === 'owner'} /></DemoDisabled>,
   'notifications/digest': ({ demo }) => <DemoDisabled on={demo}><DigestCard /></DemoDisabled>,

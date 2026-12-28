@@ -65,7 +65,7 @@ const DEBOUNCE_MS = 500
  * The reminders the shell should schedule: live, not dismissed, firing in the next 7
  * days, on an open task outside any trashed or archived project (OpenSpec `reminders`).
  */
-export function shellReminders(reminders: readonly Reminder[], tasks: readonly Task[], now: number, opts: { titles: boolean; encrypted: boolean; away?: string; silent?: boolean }, projects: readonly ProjectLink[] = []): ShellReminder[] {
+export function shellReminders(reminders: readonly Reminder[], tasks: readonly Task[], now: number, opts: { titles: boolean; encrypted: boolean; away?: string; silent?: boolean; onTime?: boolean }, projects: readonly ProjectLink[] = []): ShellReminder[] {
   const byId = new Map(tasks.map((task) => [task.id, task]))
   const projectById = new Map(projects.map((p) => [p.id, p]))
   const out: ShellReminder[] = []
@@ -90,6 +90,8 @@ export function shellReminders(reminders: readonly Reminder[], tasks: readonly T
     if (r.urgent === true) item.urgent = true
     // reminder-sound D3: the account's Reminder sound off; an urgent reminder keeps its sound.
     else if (opts.silent) item.silent = true
+    // android-reminders-alarm-clock: armed as an alarm clock on a phone that holds back exact alarms (#3661).
+    if (opts.onTime && r.urgent !== true) item.onTime = true
     out.push(item)
   }
   return out.sort((a, b) => a.fireAt - b.fireAt)
@@ -546,6 +548,19 @@ export async function shellTitlesEnabled(): Promise<boolean> {
   return getMeta<boolean>(META_INCLUDE, true)
 }
 
+const META_ON_TIME = 'shellOnTime'
+
+/** Whether this Android device arms every reminder as an alarm clock (android-reminders-alarm-clock); off by default. */
+export async function shellOnTimeEnabled(): Promise<boolean> {
+  return getMeta<boolean>(META_ON_TIME, false)
+}
+
+/** Sets Ring on time on this device and hands the schedule over again. */
+export async function setShellOnTime(on: boolean): Promise<void> {
+  await setMeta(META_ON_TIME, on)
+  await publishReminders()
+}
+
 /** Sets whether notifications carry task titles; the publisher re-sends the schedule. */
 export async function setShellTitles(on: boolean): Promise<void> {
   await setMeta(META_INCLUDE, on)
@@ -617,7 +632,8 @@ export async function publishReminders(now = Date.now()): Promise<ShellPermissio
   if (!on || (enc.enabled && !enc.unlocked)) return scheduleReminders([])
   const [reminders, tasks, projects, titles, prefs] = await Promise.all([db.reminders.toArray(), db.tasks.toArray(), db.projects.toArray(), shellTitlesEnabled(), db.userPrefs.get('me')])
   // A kept subtask fires no reminder (keep-open-subtasks D3).
-  const list = shellReminders(reminders, withoutKept(tasks), now, { titles, encrypted: enc.enabled, away: prefs?.away, silent: !reminderSoundOn(prefs) }, projects)
+  const onTime = shell()?.platform === 'android' && await shellOnTimeEnabled()
+  const list = shellReminders(reminders, withoutKept(tasks), now, { titles, encrypted: enc.enabled, away: prefs?.away, silent: !reminderSoundOn(prefs), onTime }, projects)
   const permission = await scheduleReminders(list)
   // ios-withdraw-reminders D4: with every hand-over, so a completion synced in either run closes its notifications.
   if (has('withdraw-reminders')) withdrawReminders(shellWithdrawals(reminders, tasks, now))

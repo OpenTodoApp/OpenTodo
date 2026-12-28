@@ -2285,6 +2285,7 @@
   "How often": "Wie oft",
   "How people who share a project with you see you.": "Wie dich Personen sehen, die ein Projekt mit dir teilen.",
   "How quick add reads what you type, on this device.": "Wie die Schnelleingabe liest, was du tippst, auf diesem Gerät.",
+  "How they reach you": "Wie sie dich erreichen",
   "How to connect a calendar app": "So verbindest du eine Kalender-App",
   "How to install": "So installierst du",
   "How to use it": "So nutzt du sie",
@@ -8732,6 +8733,8 @@
   "Hide completed": "Erledigte ausblenden",
   "Collapse all subtasks": "Alle Unteraufgaben einklappen",
   "Expand all subtasks": "Alle Unteraufgaben ausklappen",
+  "Ring on time": "Pünktlich klingeln",
+  "For phones that hold reminders back. Android lists them as alarms.": "Für Handys, die Erinnerungen zurückhalten. Android führt sie als Wecker.",
   "Download a backup": "Backup herunterladen",
   "Every account, task, note, file and setting, with all sign-in data. Keep it private.": "Alle Konten, Aufgaben, Notizen, Dateien und Einstellungen, mit den Anmeldedaten aller. Halte sie privat.",
   "The whole server as it is now, in one file you can restore here or on another server.": "Der ganze Server, wie er jetzt ist, in einer Datei, die du hier oder auf einem anderen Server wiederherstellen kannst."

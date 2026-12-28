@@ -2349,6 +2349,7 @@
   "How people who share a project with you see you.": "Sizinle bir projeyi paylaşan kişilerin sizi nasıl gördüğü.",
   "How quick add reads what you type, and where new tasks go.": "Hızlı ekle’nin yazdıklarınızı nasıl okuduğu ve yeni görevlerin nereye gittiği.",
   "How quick add reads what you type, on this device.": "Bu cihazda hızlı ekle’nin yazdıklarınızı nasıl okuduğu.",
+  "How they reach you": "Size nasıl ulaşır",
   "How to connect a calendar app": "Takvim uygulaması nasıl bağlanır",
   "How to install": "Nasıl kurulur",
   "How to use it": "Nasıl kullanılır",
@@ -8732,6 +8733,8 @@
   "Hide completed": "Tamamlananları gizle",
   "Collapse all subtasks": "Tüm alt görevleri daralt",
   "Expand all subtasks": "Tüm alt görevleri genişlet",
+  "Ring on time": "Zamanında çal",
+  "For phones that hold reminders back. Android lists them as alarms.": "Hatırlatıcıları geciktiren telefonlar için. Android bunları alarm olarak gösterir.",
   "Download a backup": "Yedek indir",
   "Every account, task, note, file and setting, with all sign-in data. Keep it private.": "Her hesap, görev, not, dosya ve ayar, herkesin oturum açma bilgileriyle birlikte. Gizli tutun.",
   "The whole server as it is now, in one file you can restore here or on another server.": "Sunucunun şu anki hâli, burada ya da başka bir sunucuda geri yükleyebileceğiniz tek bir dosyada."
