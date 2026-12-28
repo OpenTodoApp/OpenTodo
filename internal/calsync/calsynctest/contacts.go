@@ -70,20 +70,21 @@ func (c *Contacts) serve(w http.ResponseWriter, r *http.Request) {
 		}
 		answer(out)
 	case r.Method == "PROPFIND" && r.URL.Path == "/dav/me/book/":
-		out := response("/dav/me/book/", `<d:resourcetype><d:collection/><cr:addressbook/></d:resourcetype>`)
+		var out strings.Builder
+		out.WriteString(response("/dav/me/book/", `<d:resourcetype><d:collection/><cr:addressbook/></d:resourcetype>`))
 		for i := range c.Cards {
-			out += response(member(i), `<d:getetag>"1"</d:getetag><d:resourcetype/>`)
+			out.WriteString(response(member(i), `<d:getetag>"1"</d:getetag><d:resourcetype/>`))
 		}
-		answer(out)
+		answer(out.String())
 	case r.Method == "REPORT" && r.URL.Path == "/dav/me/book/":
 		body, _ := io.ReadAll(r.Body)
-		out := ""
+		var out strings.Builder
 		for i, card := range c.Cards {
 			if strings.Contains(string(body), "<d:href>"+member(i)+"</d:href>") {
-				out += response(member(i), `<cr:address-data>`+caldav.Esc(card)+`</cr:address-data>`)
+				out.WriteString(response(member(i), `<cr:address-data>`+caldav.Esc(card)+`</cr:address-data>`))
 			}
 		}
-		answer(out)
+		answer(out.String())
 	default:
 		http.Error(w, "no", http.StatusMethodNotAllowed)
 	}
