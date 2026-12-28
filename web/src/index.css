@@ -2346,6 +2346,11 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
 @utility ps-safe { padding-inline-start: var(--safe-start); }
 @utility pe-safe { padding-inline-end: var(--safe-end); }
 @layer utilities {
+/* Close the day under a group that ends on its own bar's line (Done today or Blocked
+   folded, or with no rows): that line already divides, so the row drops its own instead
+   of drawing a second line with nothing between. A phone's group name and a tinted bar
+   have no line, so there the row keeps its. Here among the utilities to outweigh border-t. */
+[data-group]:not(:has([data-task-id])):has([data-group-bar]:not([data-hue])) + [data-close-day] { border-top-width: 0; padding-top: 0; }
 /* A row that swipes sideways keeps the vertical pan for the browser. Said plainly: the composed value
    Tailwind writes (three variables with empty fallbacks) computes to `auto` in Android's WebView 113,
    where the browser then took the sideways pan and every row swipe was cancelled (seen in the 1.10.1 app
