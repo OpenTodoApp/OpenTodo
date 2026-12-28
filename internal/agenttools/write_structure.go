@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 
@@ -374,26 +375,11 @@ func (r *Registry) planSetFavourite(ctx context.Context, c Caller, a args, overl
 			_ = json.Unmarshal(v, &current)
 		}
 	}
-	list := FavouriteEntries(current)
-	entry := kind + ":" + id
-	next := make([]string, 0, len(list))
-	has := false
-	for _, e := range list {
-		if e == entry {
-			has = true
-			if !on {
-				continue
-			}
-		}
-		next = append(next, e)
-	}
-	if on && !has {
-		next = append(next, entry)
-	}
-	if on == has {
+	next, changed := SetFavourite(current, kind+":"+id, on)
+	if !changed {
 		return Plan{Result: result("set_favourite", []map[string]any{{"id": id, "status": "unchanged"}}, 0)}, nil
 	}
-	patch := map[string]json.RawMessage{"favourites": raw(strings.Join(next, ","))}
+	patch := map[string]json.RawMessage{"favourites": raw(next)}
 	if err := checkPatch("", "user_prefs", "me", patch); err != nil {
 		return Plan{}, err
 	}
@@ -412,6 +398,33 @@ func FavouriteEntries(s string) []string {
 		if e != "" && strings.Contains(e, ":") && !seen[e] {
 			seen[e] = true
 			out = append(out, e)
+		}
+	}
+	return out
+}
+
+// SetFavourite adds the entry kind:id at the end of a stored favourites value
+// or takes it out; the other entries keep their order. False when it already
+// stands as asked.
+func SetFavourite(current, entry string, on bool) (string, bool) {
+	list := FavouriteEntries(current)
+	if slices.Contains(list, entry) == on {
+		return current, false
+	}
+	if on {
+		list = append(list, entry)
+	} else {
+		list = slices.DeleteFunc(list, func(e string) bool { return e == entry })
+	}
+	return strings.Join(list, ","), true
+}
+
+// PinnedNotes are the ids of the notes in a stored favourites value.
+func PinnedNotes(favourites string) map[string]bool {
+	out := map[string]bool{}
+	for _, e := range FavouriteEntries(favourites) {
+		if id, ok := strings.CutPrefix(e, "note:"); ok {
+			out[id] = true
 		}
 	}
 	return out

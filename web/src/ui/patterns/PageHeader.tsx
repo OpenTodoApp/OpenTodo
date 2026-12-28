@@ -104,7 +104,7 @@ export interface PageHeaderProps {
   kind?: 'day' | 'tool'
   /** A day page's briefing: under the title at the prose step on a phone, one quiet line under the row from 768 px. */
   briefing?: ReactNode
-  /** The page shows its title itself (a note's title field, notes-foglio D3): on a phone the large title is left for screen readers only, and the bar takes it once scrolled. */
+  /** The page shows its title itself (a note's title field, notes-foglio D3): its header's title is left for screen readers only, and a phone's bar takes it once scrolled. */
   titleInBody?: boolean
 }
 
@@ -141,7 +141,7 @@ export function PageHeader(props: PageHeaderProps) {
   return draw && props.level !== 2 ? draw(props) : <OwnPageHeader {...props} />
 }
 
-function OwnPageHeader({ title, subtitle, meta, leading, actions, barActions = false, barAction, overflow, menu, help, back, level = 1, sticky = true, children, icon, testId, titleRef, titleTabIndex, kind = 'tool', briefing }: PageHeaderProps) {
+function OwnPageHeader({ title, subtitle, meta, leading, actions, barActions = false, barAction, overflow, menu, help, back, level = 1, sticky = true, children, icon, testId, titleRef, titleTabIndex, kind = 'tool', briefing, titleInBody = false }: PageHeaderProps) {
   const H = level === 1 ? 'h1' : 'h2'
   // The shell's phone bar shows this page's title and actions below 768 px (app-shell
   // "No desktop top bar"); the header's own row exists only above it, so the actions
@@ -173,7 +173,9 @@ function OwnPageHeader({ title, subtitle, meta, leading, actions, barActions = f
       {back.label}
     </LinkButton>
   )
-  const heading = typeof title === 'string'
+  const heading = titleInBody && !phoneDay
+    ? <H ref={titleRef} tabIndex={titleTabIndex} className="sr-only" data-page-title>{title}</H>
+    : typeof title === 'string'
     ? <TruncatedText as={H} text={title} elRef={titleRef} tabIndex={titleTabIndex} className={`min-w-0 ${TITLE[phoneDay ? 'day' : 'tool']} outline-none${toolTitle}`} data-page-title="" />
     : <H ref={titleRef} tabIndex={titleTabIndex} className={`flex min-w-0 items-center ${TITLE[phoneDay ? 'day' : 'tool']} outline-none${toolTitle}`} data-page-title>{title}</H>
   // The lead line: beside a day page's title at the prose step, beside a tool page's title at the metadata step;

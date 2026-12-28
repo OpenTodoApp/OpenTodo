@@ -14,7 +14,7 @@ import { t, msg, translatedMap } from '../lib/i18n'
 import { act } from './actionError'
 import { cardCopy, rowCopy } from '../lib/settingsCopy'
 
-const DATE_NAMES = translatedMap<DateFormatPref>({ system: msg('System'), 'day-month': msg('Day-month'), 'month-day': msg('Month-day'), iso: 'ISO' })
+const DATE_NAMES = translatedMap<DateFormatPref>({ system: msg('System'), 'day-month': msg('Day-month'), 'day-month-dots': msg('Day-month'), 'month-day': msg('Month-day'), iso: 'ISO' })
 const TIME_NAMES = translatedMap<TimeFormatPref>({ system: msg('System'), '12h': msg('12-hour'), '24h': msg('24-hour') })
 const WEEK_NAMES = translatedMap<WeekStartPref>({ system: msg('System'), mon: msg('Monday'), sun: msg('Sunday'), sat: msg('Saturday') })
 const DEFAULTS: DateTimePrefs = { date_format: 'system', time_format: 'system', week_start: 'system' }

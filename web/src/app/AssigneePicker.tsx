@@ -1,6 +1,9 @@
-import { useMemo } from 'react'
+import { useContext, useMemo } from 'react'
 import { useTask, useMembershipMap, useOutsideNames } from '../lib/localData'
-import { assigneeWithUndo, togglePersonWithUndo, waitingOnWithUndo } from './undoable'
+import { assigneeWithUndo, togglePersonWithUndo, waitingOnPersonWithUndo, waitingOnWithUndo } from './undoable'
+import { usePersons } from './people/usePeopleModel'
+import { WaitingOnThem } from '../lib/waitingOnThem'
+import { personKey } from '../lib/persons'
 import { taskPeople, waitingOn } from '../lib/people'
 import { assigneeOptions, memberName } from '../lib/sharing'
 import { PersonAvatar } from './PersonAvatar'
@@ -9,8 +12,8 @@ import { Combobox, ComboboxPanel } from '../ui'
 import { Icon } from '../ui'
 import { t, useLanguageVersion } from '../lib/i18n'
 import { logicalToday } from '../lib/dates'
-import { waitingLabel, waitingWords } from '../lib/waiting'
-import type { Task } from '../lib/types'
+import { waitingFor, waitingLabel, waitingWords } from '../lib/waiting'
+import type { Person as SavedPerson, Task } from '../lib/types'
 
 
 /**
@@ -43,14 +46,15 @@ export function AssigneeChip({ id, name, me, turns = false, others = [] }: { id:
  */
 export function WaitingChip({ task }: { task: Pick<Task, 'waiting_on' | 'waiting_since' | '_e2ee'> }) {
   const today = logicalToday()
+  const them = useContext(WaitingOnThem)
   const words = waitingWords(task, today)
   if (!words) return null
   const label = waitingLabel(task, today) ?? words
   return (
     <Tooltip label={label}>
       <span className="inline-flex min-w-0 items-center gap-1 text-muted" data-waiting-on="">
-        <Icon name="user-round" size="xs" className="shrink-0 text-faint" />
-        <span data-waiting-words="" aria-hidden="true" className="max-w-32 truncate">{words}</span>
+        <Icon name={them ? 'hourglass' : 'user-round'} size="xs" className="shrink-0 text-faint" />
+        <span data-waiting-words="" aria-hidden="true" className="max-w-32 truncate">{them ? waitingFor(task, today) : words}</span>
         <span className="sr-only">{label}</span>
       </span>
     </Tooltip>
@@ -92,15 +96,24 @@ export function AssigneePicker({ taskId, userId, onClose, inline = false, outsid
   // A rotating task takes turns among members, so it waits on nobody outside (people-outside-the-app D2).
   const offerOutside = !!task && !(task.rotation?.length)
   const waiting = task ? waitingOn(task) : null
+  // The people the user keeps come first, with their colour (OpenSpec change people, D4); a used name that is one of theirs is not listed twice.
+  const persons = usePersons()
+  const saved = task && persons ? persons.waitingFor(task) : null
   const outside = useMemo<Person[]>(() => {
     if (!offerOutside) return []
-    const list = waiting && !names.some((n) => n.toLocaleLowerCase() === waiting.toLocaleLowerCase()) ? [waiting, ...names] : names
-    return list.map((name) => ({ id: `${OUTSIDE}${name}`, name, email: '', outside: true }))
-  }, [names, waiting, offerOutside])
+    const keep = persons?.people ?? []
+    const known = new Set(keep.flatMap((p) => [personKey(p.name), personKey(p.nickname)]))
+    const list = waiting && !saved && !names.some((n) => personKey(n) === personKey(waiting)) ? [waiting, ...names] : names
+    return [
+      ...keep.map((p) => ({ id: p.id, name: p.name, email: p.nickname ?? '', outside: true, saved: p })),
+      // A name several saved people share stays: it is on this task and names none of them.
+      ...list.filter((name) => !known.has(personKey(name)) || (!saved && personKey(name) === personKey(waiting))).map((name) => ({ id: `${OUTSIDE}${name}`, name, email: '', outside: true })),
+    ]
+  }, [names, waiting, offerOutside, persons, saved])
 
   if (!task) return null
   const source = [...people, ...outside]
-  const chosenOutside = waiting ? source.find((p) => p.outside && p.name.toLocaleLowerCase() === waiting.toLocaleLowerCase())?.id : undefined
+  const chosenOutside = saved ? saved.id : waiting ? source.find((p) => p.outside && !p.saved && p.name.toLocaleLowerCase() === waiting.toLocaleLowerCase())?.id : undefined
   const current = task.assignee_id ?? null
   const currentName = waiting ?? (current ? (current === userId ? t('You') : memberName(current, memberships) ?? t('Former member')) : t('Unassigned'))
   // Several people (multiple-assignees, A · Checks): each person toggles, Unassigned
@@ -121,11 +134,12 @@ export function AssigneePicker({ taskId, userId, onClose, inline = false, outsid
     multiple,
     rankContext: `assignee:${task.project_id ?? 'personal'}`,
     emptyText: offerOutside ? t('Type a name to wait on someone outside the app.') : t('No member matches.'),
-    renderLeading: (p: Person) => (p.id === NONE ? <span className="flex h-6 w-6 items-center justify-center text-faint"><Icon name="circle" /></span> : p.outside ? <span className="flex h-6 w-6 items-center justify-center text-muted"><Icon name="user-round" /></span> : <PersonAvatar id={p.id} name={p.name} size="sm" />),
+    renderLeading: (p: Person) => (p.id === NONE ? <span className="flex h-6 w-6 items-center justify-center text-faint"><Icon name="circle" /></span> : p.outside && !p.saved ? <span className="flex h-6 w-6 items-center justify-center text-muted"><Icon name="user-round" /></span> : <PersonAvatar id={p.id} name={p.name} size="sm" />),
     onCreate: offerOutside ? async (name: string) => { await waitingOnWithUndo(task.id, name); onClose?.() } : undefined,
     onPick: async (p: Person) => {
       if (p.outside) {
-        await waitingOnWithUndo(task.id, chosenOutside === p.id ? null : p.name)
+        if (p.saved && chosenOutside !== p.id) await waitingOnPersonWithUndo(task.id, p.saved)
+        else await waitingOnWithUndo(task.id, chosenOutside === p.id ? null : p.name)
         if (multiple) onClose?.()
         return
       }
@@ -143,4 +157,4 @@ export function AssigneePicker({ taskId, userId, onClose, inline = false, outsid
 
 const NONE = '__unassigned'
 const OUTSIDE = '__outside:'
-interface Person { id: string; name: string; email: string; outside?: boolean }
+interface Person { id: string; name: string; email: string; outside?: boolean; saved?: SavedPerson }

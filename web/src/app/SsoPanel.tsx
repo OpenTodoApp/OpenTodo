@@ -53,14 +53,14 @@ export function formFrom(s: OidcSettings): SsoForm {
 /** The PUT body: every field not locked by the environment, the secret only when a new one was typed. */
 export function saveInput(s: OidcSettings, f: SsoForm): OidcSettingsInput {
   const locked = (k: string) => s.managedBy[k] === 'env'
-  const out: OidcSettingsInput = {
-    scopes: f.scopes, allowProvision: f.allowProvision, providerLogout: f.providerLogout, syncPictures: f.syncPictures,
-    trustMissingEmailVerified: f.trustMissingEmailVerified,
-  }
+  const out: OidcSettingsInput = {}
   if (!locked('issuer')) out.issuer = f.issuer.trim()
   if (!locked('clientId')) out.clientId = f.clientId.trim()
   if (!locked('displayName')) out.displayName = f.displayName.trim()
-  if (!locked('ssoOnly')) out.ssoOnly = f.ssoOnly
+  if (!locked('scopes')) out.scopes = f.scopes
+  for (const k of ['allowProvision', 'ssoOnly', 'providerLogout', 'syncPictures', 'trustMissingEmailVerified'] as const) {
+    if (!locked(k)) out[k] = f[k]
+  }
   if (!locked('clientSecret') && f.clientSecret.trim()) out.clientSecret = f.clientSecret.trim()
   return out
 }
@@ -198,7 +198,7 @@ export function SsoPanelView(p: SsoPanelViewProps & { configuring?: boolean }) {
           <div className="space-y-1">
             {text('clientSecret', t('Client secret'), {
               type: 'password',
-              placeholder: s.clientSecretSet ? t('{secret} (stored; type to replace)', { secret: s.clientSecret }) : t('Leave empty for a public client'),
+              placeholder: locked('clientSecret') ? s.clientSecret : s.clientSecretSet ? t('{secret} (stored; type to replace)', { secret: s.clientSecret }) : t('Leave empty for a public client'),
             })}
             {s.clientSecretSet && !locked('clientSecret') && (
               <Button variant="ghost" size="sm" disabled={disabled} onClick={p.onRemoveSecret}>{t('Remove stored secret')}</Button>

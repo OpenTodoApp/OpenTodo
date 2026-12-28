@@ -37,6 +37,12 @@ test('winget and Chocolatey are pending for three days, then fail', () => {
   assert.equal(verdict({ channel: 'scoop', expected: '1.16.0', got: json('v1.15.0'), releasedAt, now: day(1) }).status, 'failed')
 })
 
+test('the server\'s formula is judged like the others, under its own name', () => {
+  const server = { channel: 'homebrew-server', expected: '1.32.0', releasedAt, now: day(1) }
+  assert.deepEqual(verdict({ ...server, got: '{"version":"v1.32.0"}' }), { status: 'ok', message: 'homebrew-server: opentodo 1.32.0' })
+  assert.equal(verdict({ ...server, got: '' }).message, 'homebrew-server: did not install opentodo 1.32.0')
+})
+
 test('a channel without its credential is skipped, not failed', () => {
   const r = verdict({ channel: 'chocolatey', expected: '1.16.0', got: '', releasedAt, now: day(10), skipped: true })
   assert.equal(r.status, 'skipped')

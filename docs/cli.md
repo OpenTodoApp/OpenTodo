@@ -341,6 +341,7 @@ Labels are referenced by name (case-insensitive, a leading `@` is ignored), full
 ot notes                                   # every note, newest change first (same as ot notes list)
 ot notes list --source task --project Home # note, task, project or all; --standalone is --source note
 ot notes list --label work --limit 20
+ot notes list --pinned                     # only the notes you pinned
 ot notes search plumber                    # every word in the title or text, title matches first
 ot notes show 3fa1                         # the text, then text appended that no device merged yet
 ot notes links Trip                        # what the note links to and what links to it
@@ -349,6 +350,7 @@ ot notes add "Meeting" --body-file agenda.md       # or --body-file - for standa
 ot notes edit 3fa1 --title "Wi-Fi at home" --project none --label none
 ot notes edit 3fa1 --body-file notes.md            # replaces the text, see below
 ot notes append Meeting "- decided: ship Friday"   # adds at the end, replaces nothing
+ot notes pin 3fa1 Trip                     # first in the app's Notes, for you only; unpin takes it back
 ot notes rm 3fa1 [--yes]                   # to the Trash
 ot notes to-task "Call the plumber"        # a task with the note's title, text, project and labels; prints its id
 ot task note 8c2a                          # a task's note as Markdown
@@ -452,6 +454,24 @@ ot slots rm 7f3a [--yes]                                      # its tasks stay o
 ```
 
 `--date` takes `YYYY-MM-DD`, `today`, `tomorrow` or a weekday name (default today); `--for` a length from 15 minutes to 8 hours in 15-minute steps (default `30m`). `put` adds the tasks at the end of the slot and, in the same batch, sets each one's date to the slot's day without a time and takes it out of your other slots of that day; a slot holds at most 20 tasks, and a task you may not edit (a viewer of its project) is refused with `forbidden` and nothing changes. `add`, `put` and `rm` write, so `--dry-run`, `--read-only` and token scope apply (a `read` or `agent` token exits 5). `--json` prints the [`slot`](#machine-readable-help-ot-schema) objects; an encrypted account's titles are ciphertext and the table shows `(encrypted)`.
+
+## People
+
+The [people you keep](people.md) and the open tasks with each:
+
+```bash
+ot people                                                     # id, name, phone, email
+ot people show "Marco Bianchi"                                # how to reach them, what you keep, the next meetings, the open tasks in three groups
+ot people add "Marco Bianchi" --phone "+49 30 5550 142" --about "Plumber" [--email A] [--remember text] [--nickname N] [--pin]
+ot people edit 7f3a --email marco@example.com                # only what you give changes
+ot people link "Marco Bianchi" 9c1e --waiting                 # or --talk; without either, something about them
+ot people unlink "Marco Bianchi" 9c1e
+ot people delete 7f3a [--yes]                                 # the tasks stay
+ot people contacts --address contacts.icloud.com --user A       # who is in your address book; asks for an app password
+ot people contacts lovelace --address S --user A --add          # add who matches (--add --all: everybody not there yet)
+```
+
+A person is an id, id prefix or the exact name; a task an id, id prefix or title. `--phone` and `--email` can repeat and replace the ones of that kind. `--waiting` makes the task wait on them and removes its assignees. Every command needs a full token: a `read` or `agent` token exits 5, reading included. `--json` prints the [`person`, `person_detail` and `person_tasks`](#machine-readable-help-ot-schema) objects. On an encrypted account names are decrypted after `ot encryption unlock`; add and change people, and choose whom a task waits on, in the app.
 
 ## Objectives
 
@@ -585,13 +605,13 @@ Every command accepts `--json`. Stdout then holds only JSON, with the same field
 | `done`, `reopen`, `rm` | `task_result` (one reference) or an array of them: the task plus `ref` (what you typed) and `status` (`completed`, `reopened`, `deleted` or `unchanged`) |
 | `project list` / `add`, `rename`, `archive`, `rm` | array of `project` / `project` |
 | `token list` / `create` / `revoke` | array of `token` / `token_created` (`{token, secret}`) / `token` |
-| `notes list`, `notes search` | array of `note`: `{kind, id, title, project_id, project, label_ids, updated_at, body_version, encrypted}`, `search` adds `snippet` (`[{text, mark}]`) |
+| `notes list`, `notes search` | array of `note`: `{kind, id, title, project_id, project, label_ids, updated_at, body_version, encrypted}`, with `pinned`, `template` or `shelved` when true; `search` adds `snippet` (`[{text, mark}]`) |
 | `notes show`, `add`, `edit`, `task note` | `note_text`: `{kind, id, title, text, appends, body_version, project_id, label_ids, encrypted}` |
 | `notes links` | `note_links`: `{kind, id, title, links: [{kind, id, title, available}], linked_from: [{kind, id, title}]}` |
 | `notes append`, `task note --append` | `note_append`: `{entity, entity_id, append_id, body_version}` |
 | `task occurrences` | `occurrences`: `{series_id, rule, capped, occurrences: [{date, time?, tz?, state, record_id?, due?}]}` |
 | `task occurrence` | `task`: the occurrence's record |
-| `notes rm` / `notes to-task` | `note_result` (the `note` plus `ref` and `status`) or an array of them / `task` |
+| `notes rm`, `pin`, `unpin` / `notes to-task` | `note_result` (the `note` plus `ref` and `status`) or an array of them / `task` |
 | any write command with `--dry-run` | `dry_run` |
 | any failure | `error`: `{"error":{"code":"…","message":"…","exit":N}}` |
 

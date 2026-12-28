@@ -1,0 +1,1 @@
+- **Search is back at the top of Inbox, Today and Upcoming in the iPhone and Android apps.** Since the apps draw these lists themselves, only Projects had Search, and from the others it took two taps through the menu. It now sits beside the menu button again, as on the web ([#3793](https://github.com/OpenTodoApp/OpenTodo/issues/3793)).

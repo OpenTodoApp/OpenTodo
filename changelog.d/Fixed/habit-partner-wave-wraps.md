@@ -1,0 +1,1 @@
+- **A partner's habit row fits a phone with large text.** The Wave button goes under the habit's name instead of past the screen's edge.

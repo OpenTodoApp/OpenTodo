@@ -9,11 +9,11 @@ order: 16
 ---
 # Find your way in a long note
 
-<picture><source srcset="images/note-outline-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/note-outline-light.webp" alt="A note beside the Notes list with its Outline menu open: the headings Flights, Hotels, Days and Budget, indented by level."></picture>
+<picture><source srcset="images/note-outline-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/note-outline-light.webp" alt="A note with its outline open at its side: the headings Flights, Hotels, Days and Budget, indented by level."></picture>
 
 Task notes, project notes and standalone notes with three or more headings have an outline: the headings in order, indented by level, with the one you are reading marked.
 
-- Beside a wide note (a standalone note with room on a computer, or a task page on a large screen) the outline is a column at the note's side that stays in view as you scroll.
+- On a task page on a large screen it is a column at the note's side. Beside a standalone note with room it is one short line for each heading: point at the lines, or move to them with the keyboard, to read the headings. Both stay in view as you scroll.
 - Elsewhere (the task panel, project notes, phones) it is the **Outline** button in the note's top corner. On a computer it shows when you point at the note.
 
 Choose a heading to scroll the note to it; in a note you can edit, the cursor goes to the start of the heading.

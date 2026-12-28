@@ -1,0 +1,75 @@
+// New person and Edit person (OpenSpec change people): a name is enough; the ways to
+// reach them are lines that are added one at a time.
+import { useState, type FormEvent } from 'react'
+import { t } from '../../lib/i18n'
+import { createPerson, MAX_TEXT, MAX_WAY_LABEL, MAX_WAY_VALUE, MAX_WAYS, updatePerson } from '../../lib/personActions'
+import { waysOf } from '../../lib/persons'
+import type { Person, PersonWay } from '../../lib/types'
+import { Button, Dialog, DialogFooter, Field, IconButton, Input, Select, Textarea } from '../../ui'
+import { act } from '../actionError'
+import { showUndoToast } from '../bulk/toastStore'
+import { navigate } from '../router'
+
+const KINDS: { id: PersonWay['kind']; name: () => string; type: string }[] = [
+  { id: 'phone', name: () => t('Phone'), type: 'tel' },
+  { id: 'email', name: () => t('Email'), type: 'email' },
+  { id: 'address', name: () => t('Address'), type: 'text' },
+  { id: 'link', name: () => t('Link'), type: 'url' },
+]
+
+export function PersonForm({ person, onClose }: { person?: Person; onClose: () => void }) {
+  const [name, setName] = useState(person?.name ?? '')
+  const [nickname, setNickname] = useState(person?.nickname ?? '')
+  const [ways, setWays] = useState<PersonWay[]>(() => (person ? waysOf(person) : []))
+  const [about, setAbout] = useState(person?.about ?? '')
+  const [remember, setRemember] = useState(person?.remember ?? '')
+  const change = (i: number, patch: Partial<PersonWay>) => setWays(ways.map((w, j) => (j === i ? { ...w, ...patch } : w)))
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault()
+    if (!name.trim()) return
+    const input = { name, nickname, ways, about, remember }
+    act((async () => {
+      const made = person ? null : await createPerson(input)
+      const r = made ? made.result : await updatePerson(person!, input)
+      onClose()
+      if (r.entry) showUndoToast(r.label, r.entry.id)
+      if (made) navigate({ view: 'people', id: made.id })
+    })())
+  }
+
+  return (
+    <Dialog title={person ? t('Edit person') : t('New person')} onClose={onClose} size="md" dismissable={false} testId="person-form">
+      {/* The server checks what is stored; a link or an address half typed is kept as written. */}
+      <form className="space-y-4" onSubmit={submit} noValidate>
+        <Field label={t('Name')}><Input autoFocus value={name} maxLength={80} onChange={(e) => setName(e.target.value)} data-person-name /></Field>
+        <Field label={t('Nickname')}><Input value={nickname} maxLength={80} onChange={(e) => setNickname(e.target.value)} /></Field>
+        <fieldset className="space-y-2">
+          <legend className="mb-1.5 text-body font-medium text-default">{t('Ways to reach them')}</legend>
+          {ways.map((w, i) => {
+            const kind = KINDS.find((k) => k.id === w.kind) ?? KINDS[0]
+            return (
+              <div key={i} className="flex items-center gap-2" data-person-way>
+                <Select aria-label={t('Kind')} value={w.kind} onChange={(e) => change(i, { kind: e.target.value as PersonWay['kind'] })} className="w-28 shrink-0">
+                  {KINDS.map((k) => <option key={k.id} value={k.id}>{k.name()}</option>)}
+                </Select>
+                <Input aria-label={kind.name()} type={kind.type} value={w.value} maxLength={MAX_WAY_VALUE} autoFocus={!w.value && i === ways.length - 1 && i > 0} onChange={(e) => change(i, { value: e.target.value })} className="min-w-0 flex-1" />
+                <Input aria-label={t('Label')} placeholder={t('Label')} value={w.label} maxLength={MAX_WAY_LABEL} onChange={(e) => change(i, { label: e.target.value })} className="w-20 shrink-0" />
+                <IconButton icon="x" size="sm" label={t('Remove {name}', { name: w.value || kind.name() })} onClick={() => setWays(ways.filter((_, j) => j !== i))} />
+              </div>
+            )
+          })}
+          {ways.length < MAX_WAYS && (
+            <Button type="button" variant="ghost" size="sm" icon="plus" onClick={() => setWays([...ways, { kind: ways.length === 1 && ways[0].kind === 'phone' ? 'email' : 'phone', label: '', value: '' }])} data-person-add-way>{t('Add a phone, email or address')}</Button>
+          )}
+        </fieldset>
+        <Field label={t('About')}><Textarea value={about} rows={2} maxLength={MAX_TEXT} onChange={(e) => setAbout(e.target.value)} /></Field>
+        <Field label={t('To remember')}><Textarea value={remember} rows={3} maxLength={MAX_TEXT} onChange={(e) => setRemember(e.target.value)} /></Field>
+        <DialogFooter>
+          <Button type="button" variant="ghost" size="sm" onClick={onClose}>{t('Cancel')}</Button>
+          <Button type="submit" variant="primary" size="sm" disabled={!name.trim()} data-person-save>{person ? t('Save') : t('Add person')}</Button>
+        </DialogFooter>
+      </form>
+    </Dialog>
+  )
+}

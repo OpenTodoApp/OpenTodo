@@ -32,6 +32,10 @@ final class ShellController: NSObject, ObservableObject {
     private var cacheLoad = false
     /// The first load's deadline: a server that has not answered at all counts as unreachable (#2297).
     private var answers = AnswerWatch()
+    /// The page of the load begun last is in the web view (`didCommit`); nil before the first load.
+    private var committed: Bool?
+    /// The app has been in the background since the page was last looked at (`checkPage`).
+    private var away = UIApplication.shared.applicationState == .background
     private var bridge: Bridge?
     /// The version 2 channel's port (bridge-contract D4).
     let channelPort: ChannelPort
@@ -157,6 +161,9 @@ final class ShellController: NSObject, ObservableObject {
             center.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated { self?.channelEvent("visible") }
             },
+            center.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.away = true }
+            },
             center.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated { self?.checkPage() }
             },
@@ -241,6 +248,7 @@ final class ShellController: NSObject, ObservableObject {
     func load(path: String? = nil) {
         // The page that showed, if any, is being replaced: a failure of this load is the app's.
         loaded = false
+        committed = false
         flow.started(origin)
         triedCache = false
         cacheLoad = false
@@ -606,6 +614,7 @@ extension ShellController: WKNavigationDelegate {
 
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
         provisional = false
+        committed = true
         cacheLoad = false
         // Another document: the channel waits for it to speak, and the frame's screens start over.
         channelPort.pageChanged()
@@ -697,13 +706,29 @@ extension ShellController {
         return (result as? Int) == 0
     }
 
-    /// Asks the page whether it is still there, once the app is in the foreground again.
+    enum Return: Equatable { case nothing, probe, reopen }
+
+    /// What the shell does with the page when the app comes back. A load begun before or while the
+    /// app was in the background, with its page not in the web view yet, may have been lost with the
+    /// app's suspension, and nothing else would start it again: the native screens stayed on screen
+    /// over no page, and no tap did anything (#3746). It starts again, with its deadline and the
+    /// cache behind it. Otherwise the page is asked. `committed` is nil before the first load.
+    nonisolated static func onReturn(away: Bool, committed: Bool?) -> Return {
+        guard away, let committed else { return .nothing }
+        return committed ? .probe : .reopen
+    }
+
+    /// Looks after the page once the app is in the foreground again.
     func checkPage() {
-        guard loaded, failure == nil, foreignHost == nil else { return }
+        let next = Self.onReturn(away: away, committed: committed)
+        away = false
+        guard next != .nothing, failure == nil, foreignHost == nil else { return }
+        if next == .reopen { return reopenPage() }
         webView.evaluateJavaScript(Self.pageProbe) { [weak self] result, error in
             let gone = ShellController.pageGone(probe: result, error: error)
             MainActor.assumeIsolated {
-                guard gone, let self, self.loaded else { return }
+                // Not if the page's end was reported meanwhile: it is opening again already.
+                guard gone, let self, self.committed == true else { return }
                 self.reopenPage()
             }
         }

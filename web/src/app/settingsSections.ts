@@ -174,6 +174,8 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = translatedList<Sett
         demo: [msg('calendar apps (CalDAV)'), msg('calendar feeds'), msg('calendar sync')] }),
       page({ id: 'issues', label: msg('Issues'), icon: 'git-pull-request', help: 'settings/issues' }),
       page({ id: 'webhooks', label: msg('Webhooks'), icon: 'webhook', help: 'settings/webhooks', demo: [msg('webhooks')] }),
+      // The other apps of the family, whose icons are at the foot of the sidebar (your-apps).
+      page({ id: 'your-apps', label: msg('Your apps'), icon: 'blocks', help: 'settings/your-apps' }),
       page({ id: 'app-links', label: msg('Links to other apps'), icon: 'external-link', help: 'settings/app-links' }),
       // Keys for scripts, the command line and AI apps (account-access "API tokens in Settings").
       page({ id: 'tokens', label: msg('API tokens'), icon: 'key', help: 'settings/tokens', demo: [msg('API tokens')] }),
@@ -209,7 +211,7 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = translatedList<Sett
     ]),
   },
   // welcome-note: the version, docs, website, feedback and support links. Reached from the list's
-  // footer line and the sidebar's brand line, not listed among the sections (settings-regroup D1).
+  // footer line, not listed among the sections (settings-regroup D1).
   { id: 'about', label: msg('About'), group: 'you', icon: 'heart', unlisted: true, description: () => t('Version, documentation, website, feedback and support') },
 ], 'label')
 

@@ -103,6 +103,7 @@ export const AUDIT_LABELS = translatedMap<AuditEventName>({
   'calendar_connection.created': msg('Calendar connected'),
   'calendar_connection.updated': msg('Calendar connection changed'),
   'calendar_connection.deleted': msg('Calendar disconnected'),
+  'contacts.read': msg('Address book read'),
   'calendar_event.changed': msg('Calendar event changed'),
   'project.agent_access': msg('Project kept away from AI assistants changed'),
   'task_page.published': msg('Task published as a page'),

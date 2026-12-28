@@ -1,6 +1,11 @@
 package app.opentodo.surfaces.list
 
 import androidx.compose.foundation.Canvas
+import app.opentodo.R
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -211,6 +216,21 @@ internal fun Chevron(color: Color, modifier: Modifier) {
             lineTo(s * 0.38f, s * 0.78f)
         }
         drawPath(p, color, style = Stroke(s * 0.12f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    }
+}
+
+/** The header's Search on a phone's tab screen (app-shell "Phone navigation", #3793): the web app opens its search, as the rail's Search does. */
+@Composable
+internal fun SearchButton(label: String, onClick: () -> Unit) {
+    val kit = Kit.current
+    Box(
+        Modifier.size(Tokens.Size.HIT_TARGET.dp).clip(RoundedCornerShape(Tokens.Radius.CONTROL.dp))
+            .clickable(remember { MutableInteractionSource() }, kit.ripple, role = Role.Button, onClick = onClick)
+            .testTag("list-header-search")
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        Image(painterResource(R.drawable.ic_frame_search), null, Modifier.size(20.dp), colorFilter = ColorFilter.tint(kit.color("muted")))
     }
 }
 

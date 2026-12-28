@@ -11,7 +11,7 @@ order: 15
 
 <picture><source srcset="images/notes-stream-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/notes-stream-light.webp" alt="The Notes page in Stream mode: a New note field at the top, then today's notes under Today, each with its text and the time it was written."></picture>
 
-The **Stream** shows your [notes](notes.md) as a journal: a field at the top for a quick note, and your notes below it, grouped by the day you wrote them. Choose **Stream** in the List | Stream | Graph switch at the top of the Notes page, or press `v` until it shows. A phone opens the Stream first; each device remembers the mode you chose last.
+The **Stream** shows your [notes](notes.md) as a journal: a field at the top for a quick note, and your notes below it, grouped by the day you wrote them. Choose **Stream** in the switch at the top of the Notes page, or press `v` until it shows. Each device remembers the mode you chose last.
 
 ## Write a note
 

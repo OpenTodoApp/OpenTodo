@@ -1,0 +1,44 @@
+# The OpenTodo server as installed by the opentodo package. Settings go in
+# /etc/opentodo/opentodo.env; to change this unit itself: sudo systemctl edit opentodo
+[Unit]
+Description=OpenTodo task manager
+Documentation=https://open-todo.app/docs/self-hosting/linux-packages/
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=opentodo
+Group=opentodo
+# The file below wins over these two.
+Environment=OPENTODO_DATA_DIR=/var/lib/opentodo
+Environment=OPENTODO_ADDR=127.0.0.1:8080
+EnvironmentFile=-/etc/opentodo/opentodo.env
+ExecStart=/usr/bin/opentodo
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+StateDirectory=opentodo
+StateDirectoryMode=0700
+UMask=0077
+
+NoNewPrivileges=true
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectClock=true
+ProtectControlGroups=true
+ProtectHostname=true
+ProtectKernelLogs=true
+ProtectKernelModules=true
+ProtectKernelTunables=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

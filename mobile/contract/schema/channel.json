@@ -349,7 +349,14 @@
         "after": { "description": "`reorder`: the row now below it, absent at the end.", "type": "string", "maxLength": 200 },
         "sheet": { "$ref": "#/$defs/ShellSheet" },
         "view": { "description": "`sheet`: the list the sheet is for (`display`, `select`).", "type": "string", "maxLength": 40 },
-        "layout": { "description": "`layout`: the layout to save (`board`, `timeline`, `calendar`) for the project `route` names.", "type": "string", "maxLength": 20 }
+        "layout": { "description": "`layout`: the layout to save (`board`, `timeline`, `calendar`) for the project `route` names.", "type": "string", "maxLength": 20 },
+        "title": {
+          "description": "`rename`: the task's new title (native-task-sheet D2).",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "x-since": 3
+        }
       },
       "required": ["action", "ids"],
       "additionalProperties": false,
@@ -373,7 +380,12 @@
         "label": { "type": "string", "maxLength": 200 },
         "icon": { "type": "string", "maxLength": 60 },
         "destructive": { "type": "boolean" },
-        "task": { "$ref": "#/$defs/ShellTaskIntent" }
+        "task": { "$ref": "#/$defs/ShellTaskIntent" },
+        "selected": {
+          "description": "The pick that holds now, marked in a choice of picks (the task sheet's When, native-task-sheet D1).",
+          "type": "boolean",
+          "x-since": 3
+        }
       },
       "required": ["id", "label", "task"],
       "additionalProperties": false,
@@ -406,6 +418,7 @@
         "fold": { "$ref": "#/$defs/ShellRowFold" },
         "facts": { "type": "array", "items": { "$ref": "#/$defs/ShellRowFact" }, "maxItems": 12 },
         "detailed": { "type": "boolean" },
+        "fullTitle": { "description": "The account shows task titles in full (full-task-titles): the title wraps onto as many lines as it takes. Absent: two lines and an ellipsis.", "type": "boolean", "x-since": 3 },
         "notes": { "type": "string", "maxLength": 300 },
         "actions": { "type": "array", "items": { "$ref": "#/$defs/ShellRowAction" }, "maxItems": 12 },
         "route": { "type": "string", "maxLength": 2000 },
@@ -850,6 +863,63 @@
       "required": ["on"],
       "additionalProperties": false,
       "x-since": 1
+    },
+    "ShellTaskRef": {
+      "description": "Which task the `task-sheet` view gives (native-task-sheet D1).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 200 }
+      },
+      "required": ["id"],
+      "additionalProperties": false,
+      "x-since": 3
+    },
+    "ShellTaskSheetRow": {
+      "description": "A row of the task sheet: its words, its value, a project's colour, and either the action it opens or the choices it offers (Priority).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "label": { "type": "string", "maxLength": 200 },
+        "value": { "type": "string", "maxLength": 300 },
+        "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "action": { "$ref": "#/$defs/ShellRowAction" },
+        "choices": { "type": "array", "items": { "$ref": "#/$defs/ShellRowAction" }, "maxItems": 8 }
+      },
+      "required": ["id", "label", "value"],
+      "additionalProperties": false,
+      "x-since": 3
+    },
+    "ShellTaskSheetWords": {
+      "description": "The task sheet's own words, in the person's language.",
+      "type": "object",
+      "properties": {
+        "when": { "type": "string", "maxLength": 200 },
+        "details": { "type": "string", "maxLength": 200 },
+        "title": { "description": "The title field's name, read out.", "type": "string", "maxLength": 200 },
+        "done": { "description": "The button that ends editing the title.", "type": "string", "maxLength": 200 }
+      },
+      "required": ["when", "details", "title", "done"],
+      "additionalProperties": false,
+      "x-since": 3
+    },
+    "ShellTaskSheet": {
+      "description": "The task sheet a native row opens on a phone (native-task-sheet D1): the title, When with its words and picks (the current one `selected`) and Choose… (the web date sheet), rows such as Project and Priority, and the task page's route for All details. `readOnly`: no picks, rows or renaming.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "title": { "type": "string", "maxLength": 2000 },
+        "done": { "type": "boolean" },
+        "readOnly": { "type": "boolean" },
+        "route": { "type": "string", "maxLength": 2000 },
+        "when": { "type": "string", "maxLength": 300 },
+        "picks": { "type": "array", "items": { "$ref": "#/$defs/ShellRowAction" }, "maxItems": 6 },
+        "choose": { "$ref": "#/$defs/ShellRowAction" },
+        "rows": { "type": "array", "items": { "$ref": "#/$defs/ShellTaskSheetRow" }, "maxItems": 6 },
+        "words": { "$ref": "#/$defs/ShellTaskSheetWords" }
+      },
+      "required": ["id", "title", "done", "route", "when", "picks", "rows", "words"],
+      "additionalProperties": false,
+      "x-since": 3
     }
   },
   "x-channel": {
@@ -859,6 +929,7 @@
       "list": { "since": 1, "args": "ShellListRef", "data": "ShellListView" },
       "sidebar": { "since": 1, "data": "ShellSidebarView" },
       "quick-add": { "since": 1, "args": "ShellQuickAddLine", "data": "ShellQuickAddPreview" },
+      "task-sheet": { "since": 3, "args": "ShellTaskRef", "data": "ShellTaskSheet" },
       "find": { "since": 1, "args": "ShellFindQuery", "data": "ShellFound" }
     },
     "intents": {

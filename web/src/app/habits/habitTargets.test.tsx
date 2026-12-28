@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../../lib/db'
 import { setDateTime } from '../../lib/dates'
 import { changeAmount, checkIn, setPastDay } from '../../lib/habitActions'
-import { habitStats } from '../../lib/habits'
+import { habitStats, restingHabitIds } from '../../lib/habits'
 import { occurrenceId } from '../../lib/ids'
 import { createTask, resetDeviceId, updateTask } from '../../lib/ops'
 import { click, render, type, waitFor } from '../../ui/test-utils'
@@ -135,5 +135,19 @@ describe('targets on screen (3.3, 3.4)', () => {
     expect(stripHabits(await db.tasks.toArray(), TODAY).find((h) => h.task.id === gym)?.kept).toBe(true)
     expect(stripHabits(await db.tasks.toArray(), '2026-11-14').map((h) => h.task.id)).not.toContain(gym)
     expect(stripHabits(await db.tasks.toArray(), '2026-11-16').map((h) => h.task.id)).toContain(gym)
+  })
+
+  it('A week that starts on Sunday: met on Wednesday, the habit rests on Saturday everywhere and is back on Sunday (habit-rest-everywhere)', async () => {
+    const movie = await habit('Watch a movie', { habit_target: 1, habit_period: 'week' })
+    await checkIn(movie, false, { today: '2026-11-11' })
+    const all = await db.tasks.toArray()
+    const sunday = { weekStart: 0 }
+    // Saturday 14: the week of Sunday 8 holds its one check-in, so the strip and the widgets leave it out.
+    expect(stripHabits(all, '2026-11-14', sunday).map((h) => h.task.id)).not.toContain(movie)
+    expect(restingHabitIds(all, '2026-11-14', sunday).has(movie)).toBe(true)
+    // Sunday 15 begins a new week for this person, not for a Monday one.
+    expect(stripHabits(all, '2026-11-15', sunday).map((h) => h.task.id)).toContain(movie)
+    expect(restingHabitIds(all, '2026-11-15', sunday).has(movie)).toBe(false)
+    expect(stripHabits(all, '2026-11-15', { weekStart: 1 }).map((h) => h.task.id)).not.toContain(movie)
   })
 })

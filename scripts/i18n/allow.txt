@@ -32,6 +32,8 @@ web/src/ui/ColourField.tsx: #rrggbb
 web/src/app/CalendarSyncDialogs.tsx: common
 # New habit (habits-home): a sample repeat rule; rules are English in every language.
 web/src/app/habits/HabitForm.tsx: every weekday
+# Settings → Integrations → Your apps (your-apps): the start of an address.
+web/src/app/YourAppsSettings.tsx: https://
 # Settings → Integrations → Links to other apps (app-links): a sample URL scheme.
 web/src/app/AppLinksSettings.tsx: zotero
 # The Desk's form builder and share dialog (desk-forms): address placeholders.
@@ -39,3 +41,5 @@ web/src/app/desk/FormBuilder.tsx: https://
 web/src/app/desk/FormShareDialog.tsx: https://example.com
 # Goals → a measured goal (goals): a sample unit symbol as the Unit placeholder.
 web/src/app/goals/GoalForm.tsx: kg
+# People → import from an address book (people-address-book): a sample server name.
+web/src/app/people/AddressBooks.tsx: contacts.icloud.com

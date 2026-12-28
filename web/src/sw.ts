@@ -158,7 +158,7 @@ const FRAMED_FORM = (url: URL) => url.pathname.startsWith('/f/') && url.searchPa
 // The Outlook add-in's few pages, scripts and icons (outlook-add-in D3, D5), by name, are the server's own,
 // with the policy that lets Outlook frame them and load office.js: the browser asks
 // the server for them, never the app shell or the signed list.
-const OUTLOOK_PAGES = /^\/outlook\/(command|done)\.(html|js)$|^\/outlook\/icon-\d+\.png$/
+const OUTLOOK_PAGES = /^\/outlook\/(command|done|open)\.(html|js)$|^\/outlook\/icon-\d+\.png$/
 // A public list page (public-links D7) is the app, with the server's headers.
 const PUBLIC_LIST = /^\/public\//
 // A login wall's own addresses on the app's host (Cloudflare Access's

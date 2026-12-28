@@ -848,3 +848,68 @@ CI SHALL analyse the workflows statically on every pull request and fail on a hi
 #### Scenario: Vulnerable shipped package
 - **WHEN** a pull request adds a runtime npm package with a known high vulnerability
 - **THEN** the `checks` job fails
+
+### Requirement: Copy before an upgrade
+When a numbered migration is pending on an existing database, the server SHALL first write a consistent copy of it in the data directory, named `opentodo.db.pre-upgrade-<schema>-<timestamp>` and readable only by the server's user, and SHALL migrate only once the copy is complete. When the copy cannot be made, it SHALL change nothing and stop with a message naming the cause. It SHALL keep the newest copy of at most two schema versions, one of them the version being upgraded. `OPENTODO_UPGRADE_COPY=off` SHALL migrate without a copy. Devices are not affected: they work offline during the upgrade and sync afterwards from where they were.
+
+#### Scenario: Upgrade with a migration
+- **WHEN** a version with a pending migration starts on an older database
+- **THEN** a copy with the older schema and all its data exists beside the upgraded database
+
+#### Scenario: Nothing to migrate
+- **WHEN** the server starts on a new database, or on one that is already at its schema
+- **THEN** no copy is made
+
+#### Scenario: Not enough space
+- **WHEN** the disk cannot hold the copy
+- **THEN** the server exits non-zero naming the space needed, no migration ran, and the previous version still starts
+
+#### Scenario: Upgrade that keeps failing
+- **WHEN** a migration fails after others were applied and the server is restarted again and again
+- **THEN** the copy made before the first of them is still there
+
+#### Scenario: Two processes at once
+- **WHEN** two processes of the new version start on the same data directory
+- **THEN** one copies and migrates while the other waits, and both serve
+
+### Requirement: A newer database is refused
+The server and its maintenance commands SHALL refuse to open a database whose schema is newer than they know, without changing it, with a message naming both schemas and, when a usable upgrade copy exists, the command that restores it. A process already serving when a newer version migrates the database SHALL keep serving (requirement "Rolling updates").
+
+#### Scenario: Going back without restoring
+- **WHEN** an older version starts on a database a newer version upgraded
+- **THEN** it exits non-zero and its message contains `opentodo restore` with the path of the copy
+
+### Requirement: Server packages
+Every release SHALL attach the server as a `.deb` and an `.rpm` package named `opentodo`, for amd64 and arm64, holding that release's own binary, and a release missing one SHALL fail before it is published. A final release SHALL also publish the server to the project's Homebrew tap as `opentodo`, checked against the release's `SHA256SUMS`; a release candidate SHALL NOT.
+
+A Linux package SHALL install a systemd service that runs as its own unprivileged user, can write only to `/var/lib/opentodo`, and listens on the loopback address until the administrator sets another. Its settings file SHALL be readable by root only and SHALL survive upgrades unchanged. Upgrading SHALL restart the service only if it was meant to run. Removing or purging a package SHALL stop the service and SHALL NOT delete the data. Devices that are offline during an upgrade SHALL sync afterwards from where they were, as with any restart.
+
+Before a release publishes the packages, a check SHALL install, upgrade from the latest release, remove and reinstall both formats under a running systemd.
+
+#### Scenario: Install on Debian
+- **WHEN** an administrator installs the `.deb` on a machine that never had OpenTodo
+- **THEN** the service runs as the user `opentodo`, starts at boot, and answers on `127.0.0.1:8080` and on no other address
+
+#### Scenario: Install on Fedora
+- **WHEN** an administrator installs the `.rpm`
+- **THEN** the service is installed and not started, and the installer prints the command that starts it
+
+#### Scenario: Upgrade
+- **WHEN** a newer package is installed while the service runs with changed settings
+- **THEN** the new version runs with the same settings and the owner signs in to the same data
+
+#### Scenario: Upgrade of a stopped service
+- **WHEN** a newer package is installed while the service is stopped
+- **THEN** the service stays stopped
+
+#### Scenario: Removal
+- **WHEN** the package is removed and installed again
+- **THEN** the data was never deleted and the owner can sign in
+
+#### Scenario: Homebrew
+- **WHEN** a person runs `brew install opentodoapp/tap/opentodo` and `brew services start opentodo`
+- **THEN** the server answers on `127.0.0.1:8080` and keeps its data in Homebrew's `var/opentodo`
+
+#### Scenario: A release without a package
+- **WHEN** the arm64 `.rpm` of the server is missing from a release run's artifacts
+- **THEN** the release fails, naming the package, and nothing is published

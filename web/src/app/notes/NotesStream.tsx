@@ -270,7 +270,7 @@ const STREAM_BATCH = 4
  * list (`kind`) paints its first entries at once and grows by a batch a frame, in a
  * transition, so a keystroke meanwhile goes first.
  */
-function useMounted(total: number, kind: string): number {
+export function useMounted(total: number, kind: string): number {
   const [state, setState] = useState({ kind, n: STREAM_BATCH })
   const n = state.kind === kind ? state.n : STREAM_BATCH
   if (state.kind !== kind) setState({ kind, n })

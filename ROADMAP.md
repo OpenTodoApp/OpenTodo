@@ -27,6 +27,7 @@ Open changes, most of them part built.
 | [`external-security-review`](openspec/changes/external-security-review/) | A threat model and disclosure policy; an independent security review is optional, depending on funding |  |
 | [`caldav-verified`](openspec/changes/caldav-verified/) | CalDAV verified on real clients | [#9](https://github.com/OpenTodoApp/OpenTodo/issues/9) |
 | [`ot-package-managers`](openspec/changes/ot-package-managers/) | `ot` in Homebrew, Scoop, winget, Chocolatey, the AUR and a signed APT and RPM repository as `opentodo-cli`, with `.deb`, `.rpm` and `.apk` release assets; the channels wait for the owner's accounts |  |
+| [`server-linux-repository`](openspec/changes/server-linux-repository/) | The server in a signed APT and RPM repository at `packages.open-todo.app`, so it updates with the system; waits for the storage account |  |
 | [`play-production`](openspec/changes/play-production/) | Google Play production, F-Droid and reproducible builds: reproducible builds, the F-Droid metadata and the Play upload are in; the store listings wait for the owner's Play Console and F-Droid steps | [#603](https://github.com/OpenTodoApp/OpenTodo/issues/603) |
 | [`ios-shell`](openspec/changes/ios-shell/) | The iPhone and iPad app: first-run server screen, reminders on the phone without a push service, the share sheet, a Today widget, Face ID unlock |  |
 | [`ios-distribution`](openspec/changes/ios-distribution/) | The iPhone app in TestFlight and the App Store | [#105](https://github.com/OpenTodoApp/OpenTodo/issues/105) |
@@ -63,6 +64,10 @@ Open changes, most of them part built.
 | [`agent-accounts`](openspec/changes/agent-accounts/) | Human-owned, non-interactive agent accounts that authenticate with `agent`-scoped tokens, join shared projects as assignable members, and stay within a task-and-comment capability ceiling |  |
 | [`ai-settings-clarity`](openspec/changes/ai-settings-clarity/) | Settings → AI starts from what you want to do: an overview of the assistant, AI apps and agent accounts, "What AI may do" wherever access is given, a guided New agent, and plain names |  |
 | [`a2a-dispatch`](openspec/changes/a2a-dispatch/) | Outbound A2A v1.0 delegation of tasks assigned to an agent account, with status polling, results written back as comments, human follow-up replies, and cancellation |  |
+| [`people`](openspec/changes/archive/2026-12-28-people/) | **Shipped.** The people you keep, beside your tasks: a private page for each with what you wait for, what to talk about and what to do; off by default | [#3734](https://github.com/OpenTodoApp/OpenTodo/issues/3734), [#3735](https://github.com/OpenTodoApp/OpenTodo/issues/3735) |
+| [`people-in-meetings`](openspec/changes/archive/2026-12-28-people-in-meetings/) | **Shipped.** The saved people in a calendar event with what is open with each, and the next meetings on their page | [#3735](https://github.com/OpenTodoApp/OpenTodo/issues/3735) |
+| [`people-address-book`](openspec/changes/archive/2026-12-28-people-address-book/) | **Shipped.** Import contacts from iCloud, Fastmail, Nextcloud and any CardDAV address book, choosing who comes across; nothing is kept | [#3735](https://github.com/OpenTodoApp/OpenTodo/issues/3735) |
+| [`new-kinds-after-update`](openspec/changes/archive/2026-12-28-new-kinds-after-update/) | **Shipped.** A device that ran an older version fetches what it skipped once it is updated | [#3735](https://github.com/OpenTodoApp/OpenTodo/issues/3735) |
 
 ### Next
 

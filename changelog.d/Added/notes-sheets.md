@@ -1,0 +1,1 @@
+- **Pin notes from scripts and assistants.** `PUT` and `DELETE /api/v1/notes/{id}/pin`, `ot notes pin` and `ot notes unpin`; notes say whether they are pinned in the API, the CLI and MCP, and `list_notes` and `ot notes list --pinned` can show only those.

@@ -364,7 +364,7 @@ func TestNextStep(t *testing.T) {
 		{64, 10 * VacuumHold, 32},
 		{64, 0, 64},
 		{20, 10 * VacuumHold, vacuumMin},
-		{120, time.Microsecond, vacuumMax},
+		{480, time.Microsecond, vacuumMax},
 	} {
 		if got := nextStep(c.step, c.took); got != c.want {
 			t.Errorf("nextStep(%d, %s) = %d, want %d", c.step, c.took, got, c.want)

@@ -802,7 +802,7 @@ var Schema = map[string]map[string]Field{
 	// `date-time-preferences`, design D1). Clients write a single row with the
 	// entityId "me"; like every entity without a project it resolves to the
 	// author's personal scope, so each user's "me" row stays separate. Values are
-	// enumerations carried as strings (date_format: system|day-month|month-day|iso,
+	// enumerations carried as strings (date_format: system|day-month|day-month-dots|month-day|iso,
 	// time_format: system|12h|24h, week_start: system|mon|sun|sat); clients read
 	// an unknown value as "system", so new values stay additive.
 	"user_prefs": {
@@ -844,6 +844,10 @@ var Schema = map[string]map[string]Field{
 		// content; one string so the order is one last-writer-wins value.
 		// Clients ignore entries of an unknown kind or whose item is missing.
 		"favourites": {Kind: kString, Default: `""`},
+		// The person's other apps of the family (OpenSpec change your-apps, design
+		// D2): "" or a JSON array of {app, url, by, off} (apps.go, lib/apps.ts), a
+		// setting and never content. Clients keep the entries they do not know.
+		"apps": {Kind: kString, Default: `""`},
 		// The first-run card (ux-overhaul, first-run): "done" once the account has
 		// finished or skipped it, so a second device does not show it again after sync.
 		"first_run": {Kind: kString, Default: `""`},
@@ -1086,6 +1090,10 @@ var Schema = map[string]map[string]Field{
 		// Goals (OpenSpec change goals, design D1): "on" shows the Goals space
 		// and trackers; "" or any unknown value means off (unknown preserved).
 		"goals": {Kind: kString, Default: `""`},
+		// People (OpenSpec change people, design D1): "on" shows the People space
+		// and offers saved people in the assignee picker; "" or any unknown value
+		// means off (unknown preserved).
+		"people": {Kind: kString, Default: `""`},
 		// Full task titles (OpenSpec change full-task-titles, design D1): "on"
 		// shows every task title in list rows, on board cards and in Today in
 		// full, wrapped onto as many lines as it takes, instead of cutting it
@@ -1291,6 +1299,37 @@ var Schema = map[string]map[string]Field{
 		"value":      {Kind: kNumber, Default: `0`},
 		"note":       {Kind: kString, Default: `""`, Content: true},
 		"position":   {Kind: kNumber, Default: `0`},
+		"created_at": {Kind: kNumber, Default: `0`},
+		"deleted_at": {Kind: kNullableNumber, Default: `null`},
+	},
+	// person: someone in the user's life (OpenSpec change people, design D1), who
+	// has no account here and is never contacted. Personal scope, unique id on
+	// the server.
+	"person": {
+		// One line of 1 to 80 characters (ciphertext for an encrypted account).
+		"name":     {Kind: kPersonName, Default: `""`, Content: true},
+		"nickname": {Kind: kString, Default: `""`, Content: true},
+		// How to reach them: [{kind, label, value}], one whole value.
+		"ways":     {Kind: kPersonWays, Default: `[]`, Content: true},
+		"about":    {Kind: kString, Default: `""`, Content: true},
+		"remember": {Kind: kString, Default: `""`, Content: true},
+		"pinned":   {Kind: kBool, Default: `false`},
+		// Kept out of anything but the user's own devices (people D4).
+		"private":    {Kind: kBool, Default: `false`},
+		"position":   {Kind: kNumber, Default: `0`},
+		"created_at": {Kind: kNumber, Default: `0`},
+		"deleted_at": {Kind: kNullableNumber, Default: `null`},
+	},
+	// person_link: joins a person and a task (people D1). Personal, so members of
+	// the task's project never see it; its id is derived from the pair.
+	"person_link": {
+		"person_id": {Kind: kString, Default: `""`},
+		"task_id":   {Kind: kString, Default: `""`},
+		// "waiting", "talk" or "about"; clients ignore any other value and keep it.
+		"role": {Kind: kString, Default: `""`},
+		// The name the task waited on when a "waiting" link was made: the link
+		// counts only while the task still waits on that name (people D2).
+		"name":       {Kind: kString, Default: `""`, Content: true},
 		"created_at": {Kind: kNumber, Default: `0`},
 		"deleted_at": {Kind: kNullableNumber, Default: `null`},
 	},

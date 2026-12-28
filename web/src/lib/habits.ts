@@ -678,6 +678,23 @@ function targetDayState(records: Map<string, RecordMark>, first: string | null, 
   return n >= target ? 'rest' : 'pending'
 }
 
+/**
+ * The habits that rest today (habit-rest-everywhere D1): a target habit whose period is
+ * met holds no check-in today, so Today's strip, the widgets and the display leave it
+ * out until the next period begins, counted from the person's first day of the week.
+ * `tasks` must hold the records (completed rows), not only the open ones.
+ */
+export function restingHabitIds(tasks: readonly Task[], today: string, opts?: HabitOptions): Set<string> {
+  const out = new Set<string>()
+  let rowsOf: ((series: Task) => readonly Task[]) | null = null
+  for (const x of tasks) {
+    if (!x.habit || x.completed_at || x.deleted_at || !habitTarget(x)) continue
+    rowsOf ??= habitRowsOf(tasks)
+    if (habitDays(x, rowsOf(x), today, today, today, opts)[0]?.state === 'rest') out.add(x.id)
+  }
+  return out
+}
+
 /** The thread's days: the seven days ending on `today`. */
 export function threadDays(series: Task, tasks: Iterable<Task>, today: string, opts?: HabitOptions): DayCell[] {
   return habitDays(series, tasks, isoOf(dayOf(today) - 6), today, today, opts)

@@ -82,3 +82,46 @@ describe('leaving a capture opened by the Outlook add-in', () => {
     await r.unmount()
   })
 })
+
+describe('the email text from the Outlook add-in (outlook-add-in D6)', () => {
+  const body = 'Hi,\nthe invoice is attached.'
+  async function capture() {
+    setPendingShare(parseShare('?title=Invoice%2042&text=From%3A%20Anna'), { via: 'outlook', mailBody: body })
+    vi.stubGlobal('location', { ...location, replace: vi.fn() })
+    const r = await render(<ShareCapture />)
+    await waitFor(() => !!document.getElementById('share-capture'), 'the capture form')
+    return r
+  }
+  async function save(r: Awaited<ReturnType<typeof render>>) {
+    await act(async () => { (document.getElementById('share-capture') as HTMLFormElement).requestSubmit() })
+    await waitFor(async () => (await db.tasks.count()) > 0, 'the shared task saved')
+    await r.unmount()
+    return (await db.tasks.toArray())[0]
+  }
+  afterEach(() => localStorage.clear())
+
+  it('is left out until the switch is turned on, then the device remembers it', async () => {
+    let r = await capture()
+    const box = () => document.querySelector<HTMLInputElement>('[data-share-mail-body] input, input[data-share-mail-body]')!
+    expect(box().checked).toBe(false)
+    expect((await save(r)).description).toBe('From: Anna')
+    await db.tasks.clear()
+    r = await capture()
+    await act(async () => { box().click() })
+    expect((await save(r)).description).toBe(`From: Anna\n\n${body}`)
+    await db.tasks.clear()
+    r = await capture()
+    expect(box().checked).toBe(true)
+    await act(async () => { box().click() })
+    expect((await save(r)).description).toBe('From: Anna')
+  })
+
+  it('has no switch without a text', async () => {
+    setPendingShare(parseShare('?title=Invoice'), { via: 'outlook' })
+    const r = await render(<ShareCapture />)
+    await waitFor(() => !!document.getElementById('share-capture'), 'the capture form')
+    expect(document.querySelector('[data-share-mail-body]')).toBeNull()
+    await r.unmount()
+  })
+})
+

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
-// The notes home and collections (OpenSpec change notes-atlas): "Notes home", "Previews leave
-// out formulas and diagrams" and the Projects group's way into the list.
+// What stands on the wall of notes beside the notes (OpenSpec changes notes-atlas and
+// notes-sheets): Today, "From your notes" and the Projects group's way into the list.
 import 'fake-indexeddb/auto'
 import { act } from 'react'
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
@@ -15,7 +15,6 @@ import { USER_PREFS_ID } from '../../lib/userPrefs'
 import { flush, minWidthPx, render, type, waitFor } from '../../ui/test-utils'
 import { navigate } from '../router'
 import { openCollection } from './noteCollections'
-import { noteHolds } from './NotesHome'
 import { loadNoteFormChunks } from './noteEditorChunks'
 import { NotesPage } from './NotesPage'
 
@@ -43,19 +42,9 @@ afterEach(() => {
   document.body.innerHTML = ''
 })
 
-const titlesOf = (c: ParentNode) => [...c.querySelectorAll('[data-note-open]')].map((b) => b.querySelector('.title-phone, [data-note-title]')?.textContent ?? b.textContent)
+const titlesOf = (c: ParentNode) => [...c.querySelectorAll('[data-note-title]')].map((b) => b.textContent)
 
-describe('noteHolds', () => {
-  it('counts the checklist and names the drawn blocks', () => {
-    const md = '- [x] Passport\n- [ ] Camera\n* [X] Charger\n\n```math\nx^2\n```\n\n> [!TIP]\n> Pack light\n\n| A | B |\n|---|---|\n| 1 | 2 |\n\n```mermaid\ngraph TD\n```'
-    expect(noteHolds(md)).toEqual({ checked: 2, boxes: 3, kinds: ['formula', 'diagram', 'table', 'callout'] })
-  })
-  it('holds nothing in plain words', () => {
-    expect(noteHolds('Books for the winter.')).toEqual({ checked: 0, boxes: 0, kinds: [] })
-  })
-})
-
-describe('the notes home', () => {
+describe('the wall of notes', () => {
   it('"Add to today" writes a line at the end of today\'s daily note, creating it', async () => {
     await mutate('user_prefs', USER_PREFS_ID, { daily_notes: true, daily_notes_template: 'none' })
     await createNote({ title: 'Wi-Fi' })
@@ -74,7 +63,7 @@ describe('the notes home', () => {
     await createNote({ title: 'Wi-Fi' })
     const { container } = await render(<NotesPage />)
     await flush()
-    await waitFor(() => !!container.querySelector('[data-notes-home]'), 'the home')
+    await waitFor(() => !!container.querySelector('[data-notes-wall]'), 'the wall')
     expect(container.querySelector('[data-notes-today]')).toBeNull()
   })
 
@@ -91,7 +80,7 @@ describe('the notes home', () => {
     expect(text).not.toContain('Not from a note')
   })
 
-  it('a project from the sidebar opens the list with its chip, without the home', async () => {
+  it('a project from the sidebar opens the list with its chip, without Today', async () => {
     const home = await createProject({ name: 'Home' })
     await createNote({ title: 'Budget 2027', project_id: home })
     await createNote({ title: 'Reading list' })
@@ -101,6 +90,6 @@ describe('the notes home', () => {
     await act(async () => openCollection(home, 'Home'))
     await waitFor(() => container.querySelectorAll('[data-note-open]').length === 1, 'one row')
     expect(titlesOf(container).join()).toContain('Budget 2027')
-    expect(container.querySelector('[data-notes-home]')).toBeNull()
+    expect(container.querySelector('[data-notes-today], [data-notes-home-tasks]')).toBeNull()
   })
 })

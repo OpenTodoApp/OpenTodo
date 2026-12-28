@@ -10,6 +10,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/OpenTodoApp/opentodo/internal/agenttools"
 	"github.com/OpenTodoApp/opentodo/internal/e2ee"
 	"github.com/OpenTodoApp/opentodo/internal/ids"
 	"github.com/OpenTodoApp/opentodo/internal/rules"
@@ -35,6 +36,8 @@ func (s *Server) registerNoteRoutes(mux *routes) {
 	mux.handle("POST /api/v1/tasks/{id}/note/append", signedIn, s.appendHandler("task"))
 	mux.handle("POST /api/v1/notes/{id}/to-task", signedIn, s.handleNoteToTask)
 	mux.handle("PUT /api/v1/daily-notes/{day}", signedIn, s.handleDailyNote)
+	mux.handle("PUT /api/v1/notes/{id}/pin", signedIn, s.pinHandler(true))
+	mux.handle("DELETE /api/v1/notes/{id}/pin", signedIn, s.pinHandler(false))
 }
 
 // handleDailyNote answers the token's user's daily note of a day, creating it
@@ -156,6 +159,64 @@ func (s *Server) annotateBody(ctx context.Context, entity string, list ...opsync
 		}
 	}
 	return nil
+}
+
+// annotatePins marks each note the caller pinned (notes-sheets D8). A pin is
+// the caller's own, kept in their preferences: it says nothing about anyone else.
+func (s *Server) annotatePins(ctx context.Context, list ...opsync.Entity) error {
+	prefs, err := s.sync.Get(ctx, userFrom(ctx).ID, "user_prefs", "me")
+	if err != nil {
+		return err
+	}
+	pinned := map[string]bool{}
+	if prefs != nil {
+		pinned = agenttools.PinnedNotes(prefs.String("favourites"))
+	}
+	for _, e := range list {
+		if e != nil {
+			e["pinned"] = mustJSON(pinned[idOf(e["id"])])
+		}
+	}
+	return nil
+}
+
+// pinHandler pins a note for the caller, or unpins it, and answers with the
+// note (OpenSpec change notes-sheets, D8). The pin goes at the end of their
+// Favourites, as the app's Pin does; asking twice writes nothing the second time.
+func (s *Server) pinHandler(on bool) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ctx := r.Context()
+		uid, id := userFrom(ctx).ID, r.PathValue("id")
+		note, err := s.sync.Get(ctx, uid, "note", id)
+		if err != nil {
+			s.internal(w, err)
+			return
+		}
+		if note == nil || note.Deleted() {
+			writeError(w, http.StatusNotFound, "not_found", "not found")
+			return
+		}
+		prefs, err := s.sync.Get(ctx, uid, "user_prefs", "me")
+		if err != nil {
+			s.internal(w, err)
+			return
+		}
+		current := ""
+		if prefs != nil {
+			current = prefs.String("favourites")
+		}
+		if next, changed := agenttools.SetFavourite(current, "note:"+id, on); changed {
+			ops := fieldOps("user_prefs", "me", map[string]json.RawMessage{"favourites": mustJSON(next)}, s.opTS())
+			if _, ok := s.applyREST(w, ctx, uid, ops, "", collectionRefusals); !ok {
+				return
+			}
+		}
+		if err := s.annotateProjects(ctx, "note", note); err != nil {
+			s.internal(w, err)
+			return
+		}
+		writeJSON(w, http.StatusOK, note)
+	}
 }
 
 // withIfMatch makes a PATCH that writes description check the body version

@@ -41,6 +41,7 @@ enum ListLook {
             actions: row.actions.map { RowAction(id: $0.id, label: $0.label) },
             readOnly: row.contextual == true,
             detailed: row.detailed == true,
+            fullTitle: row.fullTitle == true,
             notes: row.notes
         )
     }

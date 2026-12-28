@@ -353,6 +353,24 @@ describe('Microsoft in calendar sync (outlook-calendar-sync)', () => {
     await r.unmount()
   })
 
+  it('says how to fix a client ID Google never issued (#3795)', async () => {
+    window.history.replaceState(null, '', '/settings/integrations/calendar-sync')
+    serve({
+      'GET /api/v1/settings/calendar-sync': { enabled: true, google: true, max_connections: 3 },
+      'GET /api/v1/calendar-sync/connections': { connections: [] },
+    })
+    const fetchOk = globalThis.fetch as ReturnType<typeof vi.fn>
+    const inner = fetchOk.getMockImplementation() as (url: string, init?: RequestInit) => Promise<Response>
+    fetchOk.mockImplementation(async (url: string, init?: RequestInit) => (String(url).includes('/google/start')
+      ? new Response(JSON.stringify({ error: { code: 'google_client_id_invalid', message: 'not a Google client ID' } }), { status: 409 })
+      : inner(url, init)))
+    const r = await render(<CalendarSyncPanel isOwner={false} />)
+    await waitFor(() => button(r.container, 'Connect Google') !== undefined)
+    await click(button(r.container, 'Connect Google')!)
+    await waitFor(() => r.container.querySelector('[data-help-screen="calendar-sync/google_client_refused"]') !== null)
+    await r.unmount()
+  })
+
   it('checks tenants and words the results', () => {
     for (const ok of ['', 'common', 'organizations', 'consumers', 'contoso.onmicrosoft.com', '72f988bf-86f1-41af-91ab-2d7cd011db47']) expect(validTenant(ok)).toBe(true)
     for (const bad of ['contoso corp', 'contoso', '../x']) expect(validTenant(bad)).toBe(false)

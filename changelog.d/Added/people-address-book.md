@@ -1,0 +1,1 @@
+- **Contacts from iCloud and other address books.** Import contacts in People reads an address book (iCloud, Fastmail, Nextcloud, any CardDAV server), from a calendar account you have connected or with an app password, and you choose who comes across. Your server keeps neither the contacts nor the password, and never changes the address book. `ot people contacts` does the same.

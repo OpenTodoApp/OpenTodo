@@ -135,6 +135,7 @@ The same guides are published, with screenshots and search, at [open-todo.app/do
 | [Self-hosting handbook](self-hosting/README.md) | Install, first run, TLS, backups with a restore drill, upgrades, monitoring, hardening and sizing, in order |
 | [Configuration reference](self-hosting/configuration.md) | Every `OPENTODO_*` variable with its default and example |
 | [Running with Docker](self-hosting/docker.md) | Compose, `docker run`, reverse proxies, push, bind mounts, recovery commands |
+| [Linux packages and Homebrew](self-hosting/linux-packages.md) | The `.deb` and `.rpm` with a systemd service, Homebrew on a Mac, settings, upgrades, removal |
 | [Deploying on Coolify](self-hosting/coolify.md) | One-click deployment from the compose file, environment variables, troubleshooting |
 | [Running on Unraid](self-hosting/unraid.md) | Install from Community Applications, settings, appdata permissions, https, updates and backups |
 | [Running on CasaOS and ZimaOS](self-hosting/casaos.md) | App store or custom app, settings, the data folder, https, updates and backups |
@@ -158,7 +159,7 @@ The same guides are published, with screenshots and search, at [open-todo.app/do
 | [Public demo instance](self-hosting/demo.md) | `OPENTODO_DEMO=true`: a private sandbox per visitor, limits, expiry and the nightly reset, what is switched off, Docker and Coolify |
 | [Outgoing email](self-hosting/outgoing-email.md) | Optional SMTP for password resets, verified sign-up and invitations; Settings or `OPENTODO_SMTP_*`, providers, troubleshooting |
 | [Speech to text](self-hosting/speech-to-text.md) | Dictation on your own network with Speaches or whisper.cpp; Settings or `OPENTODO_STT_*`, what passes through the server |
-| [Branding](self-hosting/branding.md) | Your own name and logo in the tab, the installed app's icon, the sign-in screen and the sidebar; what stays OpenTodo's |
+| [Branding](self-hosting/branding.md) | Your own name and logo in the tab, the installed app's icon, and the sign-in screen; what stays OpenTodo's |
 | [Single sign-on](self-hosting/sso.md) | Connecting an OpenID Connect provider, linking, SSO-only mode, break-glass |
 | [Host mode](self-hosting/host-mode.md) | For a hosted service: many tenants in one process by host name, limits, the operator interface |
 | [Backups](backups.md) | Scheduled backups to disk, S3 or WebDAV, encryption, restore, archive format |

@@ -28,6 +28,7 @@ One image, `ghcr.io/opentodoapp/opentodo` (linux/amd64 and linux/arm64), or one 
 | Platform | Page |
 | --- | --- |
 | Docker Compose or `docker run` (the reference install) | [Running with Docker](docker.md) |
+| Debian, Ubuntu, Fedora, RHEL (`.deb`, `.rpm`), Homebrew | [Linux packages and Homebrew](linux-packages.md) |
 | Podman with a systemd Quadlet | [Running with Podman](podman.md) |
 | Kubernetes (Helm chart) | [Running on Kubernetes](kubernetes.md) |
 | Coolify | [Deploying on Coolify](coolify.md) |
@@ -58,7 +59,7 @@ The binary runs anywhere with `OPENTODO_DATA_DIR=/var/lib/opentodo ./opentodo`; 
 
 ### The binary as a service
 
-On a Linux server with systemd, run the binary as its own user, with its data in `/var/lib/opentodo`, listening only on the machine itself behind your reverse proxy:
+The [Linux packages](linux-packages.md) set this up for you. By hand, on a Linux server with systemd, run the binary as its own user, with its data in `/var/lib/opentodo`, listening only on the machine itself behind your reverse proxy:
 
 ```sh
 sudo useradd --system --home /var/lib/opentodo --shell /usr/sbin/nologin opentodo
@@ -204,7 +205,7 @@ Last run of this drill by the maintainers: 2026-11-06, with 0.22.0 (`/healthz` o
 - **Docker Compose:** `docker compose pull && docker compose up -d`. Each platform page has its own one-line update.
 - **Binary:** replace it and restart.
 
-Migrations run at start, and a backup is taken before they do. There are no down-migrations. Any release from 0.1.0 upgrades directly to the latest; read the release's **Upgrade notes** in the [changelog](../../CHANGELOG.md) first. What every 1.x release keeps, and how upgrades are tested: [Stability and compatibility](../stability.md#upgrades). Which image tag follows what: [Updating](docker.md#updating).
+Migrations run at start, and the server copies the database in the data directory before they do ([the copy before an upgrade](../backups.md#the-copy-before-an-upgrade)). There are no down-migrations: an older version refuses to start on an upgraded database and names the copy to go back to. Any release from 0.1.0 upgrades directly to the latest; read the release's **Upgrade notes** in the [changelog](../../CHANGELOG.md) first. What every 1.x release keeps, and how upgrades are tested: [Stability and compatibility](../stability.md#upgrades). Which image tag follows what: [Updating](docker.md#updating).
 
 ## 6. Monitoring
 

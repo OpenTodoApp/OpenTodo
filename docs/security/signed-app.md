@@ -111,7 +111,7 @@ Check any server with `go run github.com/OpenTodoApp/opentodo/cmd/websign@latest
 - A stolen release key, until a rotation reaches each device.
 - The iOS app, which is a later change.
 - While report-only mode is on, everything: a failed check is recorded and the update is installed.
-- The pages the server serves for others to frame or open outside the app, which the worker leaves to the server unsandboxed: a request form embedded in a site (`/f/<token>?embed=1`) and the [Outlook add-in](../outlook.md)'s `command.html`, `done.html`, their scripts and icons under `/outlook/`.
+- The pages the server serves for others to frame or open outside the app, which the worker leaves to the server unsandboxed: a request form embedded in a site (`/f/<token>?embed=1`) and the [Outlook add-in](../outlook.md)'s `command.html`, `open.html`, `done.html`, their scripts and icons under `/outlook/`.
 - Code that was signed but has a bug: a signature says who built the code, not that it is safe.
 
 ## Tests

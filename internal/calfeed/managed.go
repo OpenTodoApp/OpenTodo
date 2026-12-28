@@ -97,7 +97,14 @@ func (s *Store) EnsureManaged(ctx context.Context, userID, connID, calendarURL, 
 			return m, err
 		}
 	}
-	return m, tx.Commit()
+	if err := tx.Commit(); err != nil {
+		return m, err
+	}
+	due, err := s.guestsDue(ctx, m.SubscriptionID)
+	if due { // read again for its guests, whether it changed or not (people-in-meetings D1)
+		m.Version = ""
+	}
+	return m, err
 }
 
 // DropManaged deletes a connection's managed subscriptions (and their events)

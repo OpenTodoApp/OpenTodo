@@ -4,7 +4,8 @@
 // naming the channel. winget and Chocolatey review each new version before serving it, so
 // for them a missing new version is pending while the release is less than three days old.
 // A channel whose credential is not configured was skipped by its publish job and is
-// reported as skipped.
+// reported as skipped. The channels ending in -server install the server, not ot
+// (server-packages D5, server-linux-repository D4).
 // Usage: node scripts/release/packages-check.mjs --channel <name> --expected <v> --released-at <ISO time>
 //          [--got <`ot version --json` output>] [--skipped]
 // Exits 1 on a failure, 0 otherwise. Tests: node --test scripts/release/packages-check.test.mjs
@@ -27,10 +28,11 @@ export function reported(got) {
 /** { status: 'ok' | 'pending' | 'failed' | 'skipped', message } for one channel. */
 export function verdict({ channel, expected, got, releasedAt, now = new Date(), skipped = false }) {
   const want = String(expected).replace(/^v/, '')
-  if (skipped) return { status: 'skipped', message: `${channel}: skipped, its credential is not configured` }
+  const program = channel.endsWith('-server') ? 'opentodo' : 'ot'
+  if (skipped) return { status: 'skipped', message: `${channel}: skipped, its credential is not configured or this release does not have it` }
   const have = reported(got)
-  if (have === want) return { status: 'ok', message: `${channel}: ot ${want}` }
-  const what = have ? `reports ${have}, expected ${want}` : `did not install ot ${want}`
+  if (have === want) return { status: 'ok', message: `${channel}: ${program} ${want}` }
+  const what = have ? `reports ${have}, expected ${want}` : `did not install ${program} ${want}`
   const age = (now - new Date(releasedAt)) / 86_400_000
   if (REVIEWED.includes(channel) && age < GRACE_DAYS) {
     return { status: 'pending', message: `${channel}: pending review (${what}; the release is ${age.toFixed(1)} days old, failing after ${GRACE_DAYS})` }

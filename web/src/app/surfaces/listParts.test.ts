@@ -26,6 +26,11 @@ const full = row({
 const kinds = (v: ReturnType<typeof rowView>) => v.facts.map((f) => f.kind)
 
 describe('a native row', () => {
+  it('asks for the whole title while Show full task titles is on (full-task-titles)', () => {
+    expect(rowView(full, input()).fullTitle).toBeUndefined()
+    expect(rowView(full, input({ fullTitles: true })).fullTitle).toBe(true)
+  })
+
   it('sends an older shell the phone row’s facts only', () => {
     const v = rowView(full, input())
     expect(kinds(v)).toEqual(['due', 'project'])

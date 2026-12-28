@@ -586,9 +586,15 @@ func TestDryRunSendsNoWrites(t *testing.T) {
 	h.put("label", "lbl00001", map[string]any{"name": "errands", "deleted_at": nil})
 	h.put("objective", "obj00001", map[string]any{"title": "Ship", "period": "2026-Q4", "position": 1, "done_at": 0})
 	h.put("task", "habi0001", map[string]any{"title": "Stretch", "recurrence": "every day", "habit": true, "due": map[string]any{"date": "2030-01-07"}, "labels": []string{}, "project_id": nil, "completed_at": nil, "deleted_at": nil})
+	h.put("person", "pers0001", map[string]any{"name": "Marco", "deleted_at": nil})
 	cfgBefore, _ := os.ReadFile(h.configPath)
 	schemas := loadSchemas(t)
 	cases := [][]string{
+		{"people", "add", "Dry person", "--phone", "123"},
+		{"people", "edit", "Marco", "--about", "Plumber"},
+		{"people", "link", "Marco", "plum", "--talk"},
+		{"people", "unlink", "Marco", "plum"},
+		{"people", "delete", "Marco"},
 		{"add", "Dry task", "--project", "Home", "--label", "brand-new-label", "--due", "tomorrow", "--idempotency-key", "dry-1"},
 		{"edit", "plum", "--title", "Renamed", "--label", "another-new-label"},
 		{"done", "rent", "plum"},
@@ -636,6 +642,8 @@ func TestDryRunSendsNoWrites(t *testing.T) {
 		{"notes", "add", "Dry note", "--body", "- item"},
 		{"notes", "edit", "Meeting", "--body", "replaced"},
 		{"notes", "append", "Meeting", "- decided"},
+		{"notes", "pin", "Meeting"},
+		{"notes", "unpin", "Meeting"},
 		{"notes", "rm", "Meeting"},
 		{"notes", "to-task", "Meeting"},
 		{"task", "note", "plum", "--set", "x"},
@@ -671,7 +679,8 @@ func TestDryRunSendsNoWrites(t *testing.T) {
 		// The vault plans its own sync ops (vault_report.planned), covered by
 		// TestVaultDryRun.
 		// Calendar event edits need a connected calendar: TestCalendarCommands.
-		if sp.Writes && !covered[sp.Name] && !strings.HasPrefix(sp.Name, "vault ") && !strings.HasPrefix(sp.Name, "calendar event ") {
+		// Contacts need an address book: TestPeopleContacts.
+		if sp.Writes && sp.Name != "people contacts" && !covered[sp.Name] && !strings.HasPrefix(sp.Name, "vault ") && !strings.HasPrefix(sp.Name, "calendar event ") {
 			t.Errorf("write command %q not covered by the dry-run test", sp.Name)
 		}
 	}

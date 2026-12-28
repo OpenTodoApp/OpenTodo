@@ -38,6 +38,7 @@ import { todayView, type TodayInput } from '../app/surfaces/todayView'
 import { SECTION_PAGE } from '../app/surfaces/listParts'
 import { listView, notNative, type ListInput } from '../app/surfaces/listView'
 import { quickAddPreview } from '../app/surfaces/quickAddView'
+import { taskSheetView } from '../app/surfaces/taskSheetView'
 import { sidebarView, type SidebarInput } from '../app/surfaces/sidebarView'
 import { findTasks } from '../app/surfaces/findQuery'
 import { buildProjectTree } from './projects'
@@ -730,6 +731,8 @@ function listFixtures(): Record<string, unknown> {
       folds: v.sections.flatMap((s) => s.rows.filter((r) => r.fold).map((r) => ({ id: r.id, open: r.fold!.open }))),
       // native-row-details: the Detailed rows, their notes and how many facts they show.
       detailed: v.sections.flatMap((s) => s.rows.filter((r) => r.detailed).map((r) => ({ id: r.id, notes: r.notes ?? null, facts: r.facts.length }))),
+      // full-task-titles: the rows whose title takes as many lines as it needs.
+      ...(v.sections.some((s) => s.rows.some((r) => r.fullTitle)) ? { fullTitle: v.sections.flatMap((s) => s.rows.filter((r) => r.fullTitle).map((r) => r.id)) } : {}),
     },
   })
   const section = (id: string, name: string) => ({ id, name, project_id: 'home' }) as unknown as NonNullable<ListGroup['section']>
@@ -749,12 +752,12 @@ function listFixtures(): Record<string, unknown> {
       { key: 'all', heading: null, rows: [{ ...row(byId('plain')), hasChildren: true, collapsed: true }] },
     ], { folds: true, displayOptions: true, primary: { label: 'Process', icon: 'inbox', route: '/triage' } }))),
     // native-row-details: a shell that lists `row-details`, the Inbox in Detailed: the notes' start under the title, every fact.
-    'list-detailed.json': view('the Inbox in Detailed rows: a task with notes, a start, an estimate, its energy, an assignee and an origin; a plain one.', listView(base('inbox', '/inbox', 'Inbox', [
+    'list-detailed.json': view('the Inbox in Detailed rows with Show full task titles on: a task with notes, a start, an estimate, its energy, an assignee and an origin; a plain one.', listView(base('inbox', '/inbox', 'Inbox', [
       { key: 'all', heading: null, rows: [row(task('report', {
         title: 'Write the quarterly report', due: { date: TODAY }, deadline: '2026-10-30', start: '2026-10-20', estimate_minutes: 90, energy: 'deep', assignee_id: 'u1',
         origin: { kind: 'email', title: 'Q4 numbers' }, description: '## Outline\n- numbers from **finance**\n- notes from the offsite in Lisbon',
       } as Partial<Task>)), row(byId('plain'))] },
-    ], { details: { layout: 'detailed', assignee: (t) => (t.assignee_id === 'u1' ? 'You' : null) }, dateTime: { order: 'DM', hour12: false, weekStart: 1 } as unknown as ListInput['dateTime'] }))),
+    ], { fullTitles: true, details: { layout: 'detailed', assignee: (t) => (t.assignee_id === 'u1' ? 'You' : null) }, dateTime: { order: 'DM', hour12: false, weekStart: 1 } as unknown as ListInput['dateTime'] }))),
     'list-board.json': view('a project shown as a board: the title alone, not native; the page shows.', notNative('Zuhause')),
   }
 }
@@ -822,6 +825,23 @@ function findFixtures(): Record<string, unknown> {
   return {
     'find-found.json': entry('the open tasks whose title holds "call", by due day.', { text: 'call' }, false),
     'find-locked.json': entry('a locked encrypted account: nothing read.', { text: 'call' }, true),
+  }
+}
+
+/** The `task-sheet` view (native-task-sheet D1): one task's quick sheet, editable and read-only. */
+function taskSheetFixtures(): Record<string, unknown> {
+  const home = { id: 'home', name: 'Home', color: 'blue', position: 0, archived: false, parent_id: null, created_at: 1, deleted_at: null } as unknown as Project
+  const dateTime = resolveDateTime({ date_format: 'iso', time_format: '24h', week_start: 'mon' })
+  const one = { id: 't-dentist', title: 'Call the dentist', project_id: 'home', parent_id: null, priority: 2, due: { date: '2026-10-23' }, labels: [], completed_at: null, deleted_at: null } as unknown as Task
+  const entry = (description: string, readOnly: boolean) => ({
+    description: `The task-sheet view (native-task-sheet D1): ${description}`,
+    view: 'task-sheet',
+    args: JSON.stringify({ id: one.id }),
+    data: JSON.stringify(taskSheetView(one, { today: TODAY, dateTime, project: home, readOnly })),
+  })
+  return {
+    'task-sheet.json': entry('a task due tomorrow in Home with priority 2: Tomorrow and P2 selected, Choose… and Move to project as web sheets.', false),
+    'task-sheet-read-only.json': entry('the same task in a project shared read-only: values, no picks, no actions.', true),
   }
 }
 
@@ -1008,7 +1028,7 @@ afterEach(() => {
 describe('Android bridge fixtures', () => {
   it('are current (mobile/contract/fixtures)', async () => {
     const want: Record<string, string> = { 'app-lock.json': text(await appLockCalls()), 'actions.json': text(actions()), 'external-links.json': text(externalLinks()), 'app-links.json': text(appLinks()), 'system-bars.json': text(systemBars()), 'save-file.json': text(saveFileCalls()), 'haptics.json': text(haptics()), 'capabilities.json': text(capabilities()), 'pull.json': text(pull()), 'painted.json': text(painted()), 'push-bridge.json': text(pushBridge()), 'scroll-top.json': text(scrollTop()), 'root-back.json': text(rootBack()), 'quick-add-notification.json': text(quickAdd()), 'capture-queue.json': text(await captureQueue()) }
-    for (const [name, f] of Object.entries({ ...fixtures(), ...focusFixtures(), ...countsFixtures(), ...todayFixtures(), ...listFixtures(), ...quickAddFixtures(), ...sidebarFixtures(), ...findFixtures(), ...channelFixtures(), ...themeFixtures() })) want[name] = text(f)
+    for (const [name, f] of Object.entries({ ...fixtures(), ...focusFixtures(), ...countsFixtures(), ...todayFixtures(), ...listFixtures(), ...quickAddFixtures(), ...taskSheetFixtures(), ...sidebarFixtures(), ...findFixtures(), ...channelFixtures(), ...themeFixtures() })) want[name] = text(f)
     if (update) {
       mkdirSync(dir, { recursive: true })
       for (const [name, body] of Object.entries(want)) writeFileSync(path.join(dir, name), body)
@@ -1064,6 +1084,10 @@ describe('Android bridge fixtures', () => {
     for (const [name, f] of Object.entries(quickAddFixtures()) as [string, { data: string; line: string }][]) {
       expect(validate('ShellQuickAddPreview', JSON.parse(f.data)), name).toBeNull()
       expect(validate('ShellQuickAddLine', JSON.parse(f.line)), name).toBeNull()
+    }
+    for (const [name, f] of Object.entries(taskSheetFixtures()) as [string, { data: string; args: string }][]) {
+      expect(validate('ShellTaskSheet', JSON.parse(f.data)), name).toBeNull()
+      expect(validate('ShellTaskRef', JSON.parse(f.args)), name).toBeNull()
     }
     const ch = channelFixtures()
     const known = (code: unknown) => validate('ShellChannelErrorCode', code) === null

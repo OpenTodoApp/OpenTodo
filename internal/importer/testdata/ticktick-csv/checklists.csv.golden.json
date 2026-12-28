@@ -1,0 +1,205 @@
+{
+  "format": "ticktick-csv",
+  "notes": [
+    "TickTick backup Version: 7.2"
+  ],
+  "totals": {
+    "rows": 19,
+    "create": 19,
+    "update": 0,
+    "skip": 0,
+    "error": 0,
+    "possibleDuplicates": 0,
+    "warnings": 0,
+    "newProjects": 2,
+    "newLabels": 1,
+    "newSections": 0,
+    "recurring": 0,
+    "reminders": 0,
+    "deadlines": 0,
+    "attachments": 0,
+    "fields": 0,
+    "timeEntries": 0,
+    "places": 0,
+    "notes": 0,
+    "comments": 0,
+    "entities": 20,
+    "written": 0,
+    "ops": 0
+  },
+  "viewHints": null,
+  "rows": [
+    {
+      "row": 8,
+      "sourceId": "ticktick:folder:Folder 1",
+      "kind": "project",
+      "title": "Folder 1",
+      "outcome": "create"
+    },
+    {
+      "row": 8,
+      "sourceId": "ticktick:list:Folder 1/List 1",
+      "kind": "project",
+      "title": "List 1",
+      "outcome": "create"
+    },
+    {
+      "row": 8,
+      "sourceId": "ticktick:t200001",
+      "kind": "task",
+      "title": "Completed with items on one line",
+      "project": "List 1",
+      "outcome": "create"
+    },
+    {
+      "row": 8,
+      "sourceId": "ticktick:t200001:item:1",
+      "kind": "task",
+      "title": "Item 1",
+      "project": "List 1",
+      "outcome": "create"
+    },
+    {
+      "row": 8,
+      "sourceId": "ticktick:t200001:item:2",
+      "kind": "task",
+      "title": "Item 2",
+      "project": "List 1",
+      "outcome": "create"
+    },
+    {
+      "row": 8,
+      "sourceId": "ticktick:t200001:item:3",
+      "kind": "task",
+      "title": "Item 3",
+      "project": "List 1",
+      "outcome": "create"
+    },
+    {
+      "row": 8,
+      "sourceId": "ticktick:t200001:item:4",
+      "kind": "task",
+      "title": "Item 4",
+      "project": "List 1",
+      "outcome": "create"
+    },
+    {
+      "row": 9,
+      "sourceId": "ticktick:t200002",
+      "kind": "task",
+      "title": "Completed with a description",
+      "project": "List 1",
+      "outcome": "create"
+    },
+    {
+      "row": 9,
+      "sourceId": "ticktick:t200002:item:1",
+      "kind": "task",
+      "title": "Item 1",
+      "project": "List 1",
+      "outcome": "create"
+    },
+    {
+      "row": 9,
+      "sourceId": "ticktick:t200002:item:2",
+      "kind": "task",
+      "title": "Item 2",
+      "project": "List 1",
+      "outcome": "create"
+    },
+    {
+      "row": 9,
+      "sourceId": "ticktick:t200002:item:3",
+      "kind": "task",
+      "title": "Item 3",
+      "project": "List 1",
+      "outcome": "create"
+    },
+    {
+      "row": 9,
+      "sourceId": "ticktick:t200002:item:4",
+      "kind": "task",
+      "title": "Item 4",
+      "project": "List 1",
+      "outcome": "create"
+    },
+    {
+      "row": 14,
+      "sourceId": "ticktick:t200003",
+      "kind": "task",
+      "title": "Open with a description",
+      "project": "List 1",
+      "outcome": "create"
+    },
+    {
+      "row": 14,
+      "sourceId": "ticktick:t200003:item:1",
+      "kind": "task",
+      "title": "Item 1",
+      "project": "List 1",
+      "outcome": "create"
+    },
+    {
+      "row": 14,
+      "sourceId": "ticktick:t200003:item:2",
+      "kind": "task",
+      "title": "Item 2",
+      "project": "List 1",
+      "outcome": "create"
+    },
+    {
+      "row": 15,
+      "sourceId": "ticktick:t200004",
+      "kind": "task",
+      "title": "Abandoned",
+      "project": "List 1",
+      "outcome": "create"
+    },
+    {
+      "row": 15,
+      "sourceId": "ticktick:t200004:item:1",
+      "kind": "task",
+      "title": "Item 1",
+      "project": "List 1",
+      "outcome": "create"
+    },
+    {
+      "row": 15,
+      "sourceId": "ticktick:t200004:item:2",
+      "kind": "task",
+      "title": "Item 2",
+      "project": "List 1",
+      "outcome": "create"
+    },
+    {
+      "row": 17,
+      "sourceId": "ticktick:t200005",
+      "kind": "task",
+      "title": "Text only",
+      "project": "List 1",
+      "outcome": "create"
+    }
+  ],
+  "fields": [
+    "label id-0017: name=\"canceled\" created_at=1791979200000",
+    "project id-0001: name=\"Folder 1\" archived=false created_at=1791979200000",
+    "project id-0002: name=\"List 1\" archived=false created_at=1791979200000 parent_id=\"id-0001\"",
+    "task id-0003: title=\"Completed with items on one line\" description=\"\" priority=4 created_at=1791964800000 project_id=\"id-0002\" origin={\"kind\":\"import\",\"provider\":\"ticktick\",\"id\":\"t200001\"} completed_at=1791913500000 labels=[]",
+    "task id-0004: title=\"Item 1\" description=\"\" priority=4 created_at=1791979200000 project_id=\"id-0002\" parent_id=\"id-0003\" origin={\"kind\":\"import\",\"provider\":\"ticktick\",\"id\":\"t200001:item:1\"} completed_at=1791913500000 labels=[]",
+    "task id-0005: title=\"Item 2\" description=\"\" priority=4 created_at=1791979200000 project_id=\"id-0002\" parent_id=\"id-0003\" origin={\"kind\":\"import\",\"provider\":\"ticktick\",\"id\":\"t200001:item:2\"} completed_at=1791913500000 labels=[]",
+    "task id-0006: title=\"Item 3\" description=\"\" priority=4 created_at=1791979200000 project_id=\"id-0002\" parent_id=\"id-0003\" origin={\"kind\":\"import\",\"provider\":\"ticktick\",\"id\":\"t200001:item:3\"} completed_at=1791913500000 labels=[]",
+    "task id-0007: title=\"Item 4\" description=\"\" priority=4 created_at=1791979200000 project_id=\"id-0002\" parent_id=\"id-0003\" origin={\"kind\":\"import\",\"provider\":\"ticktick\",\"id\":\"t200001:item:4\"} completed_at=1791913500000 labels=[]",
+    "task id-0008: title=\"Completed with a description\" description=\"Line 1\\nLine 2\\n\\nLine 3\" priority=4 created_at=1791964800000 project_id=\"id-0002\" origin={\"kind\":\"import\",\"provider\":\"ticktick\",\"id\":\"t200002\"} completed_at=1791913500000 labels=[]",
+    "task id-0009: title=\"Item 1\" description=\"\" priority=4 created_at=1791979200000 project_id=\"id-0002\" parent_id=\"id-0008\" origin={\"kind\":\"import\",\"provider\":\"ticktick\",\"id\":\"t200002:item:1\"} completed_at=1791913500000 labels=[]",
+    "task id-0010: title=\"Item 2\" description=\"\" priority=4 created_at=1791979200000 project_id=\"id-0002\" parent_id=\"id-0008\" origin={\"kind\":\"import\",\"provider\":\"ticktick\",\"id\":\"t200002:item:2\"} completed_at=1791913500000 labels=[]",
+    "task id-0011: title=\"Item 3\" description=\"\" priority=4 created_at=1791979200000 project_id=\"id-0002\" parent_id=\"id-0008\" origin={\"kind\":\"import\",\"provider\":\"ticktick\",\"id\":\"t200002:item:3\"} completed_at=1791913500000 labels=[]",
+    "task id-0012: title=\"Item 4\" description=\"\" priority=4 created_at=1791979200000 project_id=\"id-0002\" parent_id=\"id-0008\" origin={\"kind\":\"import\",\"provider\":\"ticktick\",\"id\":\"t200002:item:4\"} completed_at=1791913500000 labels=[]",
+    "task id-0013: title=\"Open with a description\" description=\"Line 1\" priority=4 created_at=1791964800000 project_id=\"id-0002\" origin={\"kind\":\"import\",\"provider\":\"ticktick\",\"id\":\"t200003\"} labels=[]",
+    "task id-0014: title=\"Item 1\" description=\"\" priority=4 created_at=1791979200000 project_id=\"id-0002\" parent_id=\"id-0013\" origin={\"kind\":\"import\",\"provider\":\"ticktick\",\"id\":\"t200003:item:1\"} completed_at=1791979200000 labels=[]",
+    "task id-0015: title=\"Item 2\" description=\"\" priority=4 created_at=1791979200000 project_id=\"id-0002\" parent_id=\"id-0013\" origin={\"kind\":\"import\",\"provider\":\"ticktick\",\"id\":\"t200003:item:2\"} labels=[]",
+    "task id-0016: title=\"Abandoned\" description=\"\" priority=4 created_at=1791964800000 project_id=\"id-0002\" origin={\"kind\":\"import\",\"provider\":\"ticktick\",\"id\":\"t200004\"} completed_at=1791913500000 labels=[\"id-0017\"]",
+    "task id-0018: title=\"Item 1\" description=\"\" priority=4 created_at=1791979200000 project_id=\"id-0002\" parent_id=\"id-0016\" origin={\"kind\":\"import\",\"provider\":\"ticktick\",\"id\":\"t200004:item:1\"} completed_at=1791913500000 labels=[]",
+    "task id-0019: title=\"Item 2\" description=\"\" priority=4 created_at=1791979200000 project_id=\"id-0002\" parent_id=\"id-0016\" origin={\"kind\":\"import\",\"provider\":\"ticktick\",\"id\":\"t200004:item:2\"} completed_at=1791913500000 labels=[]",
+    "task id-0020: title=\"Text only\" description=\"Line 1\\nLine 2\" priority=4 created_at=1791964800000 project_id=\"id-0002\" origin={\"kind\":\"import\",\"provider\":\"ticktick\",\"id\":\"t200005\"} labels=[]"
+  ]
+}

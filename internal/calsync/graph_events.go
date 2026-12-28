@@ -1,7 +1,6 @@
 package calsync
 
 import (
-	"encoding/json"
 	"strings"
 	"time"
 
@@ -40,9 +39,43 @@ type graphEvent struct {
 	} `json:"singleValueExtendedProperties"`
 	// Type, IsOrganizer and Attendees decide whether OpenTodo may change the
 	// event (calendar-event-edits D2).
-	Type        string            `json:"type"`
-	IsOrganizer *bool             `json:"isOrganizer"`
-	Attendees   []json.RawMessage `json:"attendees"`
+	Type        string          `json:"type"`
+	IsOrganizer *bool           `json:"isOrganizer"`
+	Attendees   []graphAttendee `json:"attendees"`
+	Organizer   *graphAttendee  `json:"organizer"`
+}
+
+// graphAttendee is a guest or the organiser; Type is required, optional or
+// resource (a room).
+type graphAttendee struct {
+	Type    string `json:"type"`
+	Address struct {
+		Name    string `json:"name"`
+		Address string `json:"address"`
+	} `json:"emailAddress"`
+}
+
+func (a graphAttendee) guest() (calfeed.Guest, bool) {
+	if strings.EqualFold(a.Type, "resource") {
+		return calfeed.Guest{}, false
+	}
+	return calfeed.NewGuest(a.Address.Name, a.Address.Address)
+}
+
+// guests is who is in the event (people-in-meetings D1).
+func (e *graphEvent) guests() []calfeed.Guest {
+	var list []calfeed.Guest
+	for _, a := range e.Attendees {
+		if g, ok := a.guest(); ok && len(list) < calfeed.MaxGuests {
+			list = append(list, g)
+		}
+	}
+	if e.Organizer != nil {
+		if g, ok := e.Organizer.guest(); ok {
+			return calfeed.GuestList(list, &g)
+		}
+	}
+	return calfeed.GuestList(list, nil)
 }
 
 // lock is why OpenTodo will not change the event, "" when it may.
@@ -107,7 +140,8 @@ func (e *graphEvent) event() (calfeed.Event, bool) {
 	if !ok {
 		return calfeed.Event{}, false
 	}
-	ev := calfeed.Event{UID: e.ID, Summary: e.Subject, Start: start, Cancelled: e.IsCancelled, Free: strings.EqualFold(e.ShowAs, "free")}
+	ev := calfeed.Event{UID: e.ID, Summary: e.Subject, Start: start, Cancelled: e.IsCancelled, Free: strings.EqualFold(e.ShowAs, "free"),
+		GuestList: e.guests()}
 	if end, ok := e.End.point(e.IsAllDay); ok && end.T.After(start.T) {
 		ev.End = &end
 	}

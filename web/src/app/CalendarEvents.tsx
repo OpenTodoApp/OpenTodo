@@ -44,6 +44,7 @@ function EventDetails({ ev, sub, zone, onDone, actions }: { ev: CalendarEvent; s
       {ev.access
         ? <Suspense fallback={null}><EventEditor ev={ev} zone={zone} onDone={onDone} /></Suspense>
         : <p className="text-meta text-faint">{t('From a subscribed calendar. Edit it in its own app.')}</p>}
+      <Suspense fallback={null}><EventPeople ev={ev} onDone={onDone} /></Suspense>
       {ev.link && <Suspense fallback={null}><EventTasks ev={ev} onDone={onDone} /></Suspense>}
       {actions}
     </div>
@@ -52,6 +53,9 @@ function EventDetails({ ev, sub, zone, onDone, actions }: { ev: CalendarEvent; s
 
 /** The editor of an event of a connected calendar (calendar-event-edits D7), loaded when a popover opens. */
 const EventEditor = lazy(() => import('./calendar/EventEditor'))
+
+/** The saved people in the event and what is open with them (people-in-meetings D4), loaded when a popover opens. */
+const EventPeople = lazy(() => import('./calendar/EventPeople'))
 
 /** The tasks that follow the event and Add task (event-linked-tasks D4), loaded when a popover opens. */
 const EventTasks = lazy(() => import('./calendar/EventTasks'))

@@ -623,7 +623,7 @@
     {
       "name": "list_notes",
       "kind": "read",
-      "description": "List notes, newest change first: standalone notes, task notes (a task with a description; completed tasks are marked) and project notes (archived projects are marked). Each has a short preview; get_note returns the whole text. Deleted notes are left out. Paged: pass next_cursor back as cursor.",
+      "description": "List notes, newest change first: standalone notes, task notes (a task with a description; completed tasks are marked) and project notes (archived projects are marked). Notes the user pinned are marked pinned (set_favourite pins one), templates template and notes put on the shelf shelved. Each has a short preview; get_note returns the whole text. Deleted notes are left out. Paged: pass next_cursor back as cursor.",
       "input_schema": {
         "additionalProperties": false,
         "properties": {

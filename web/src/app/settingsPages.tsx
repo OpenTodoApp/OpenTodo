@@ -48,6 +48,7 @@ import { EmailInboxPanel } from './EmailInboxPanel'
 import { BriefingSection, DayPartsSection, FocusSection, KeyboardSection, LanguageSection, StartViewSection } from './PreferencesPanels'
 import { PrioritiesSection } from './PrioritiesSettings'
 import { TasksSection } from './TasksSettings'
+import { YourAppsSection } from './YourAppsSettings'
 import { AppLinksSection } from './AppLinksSettings'
 import { DailyNotesSection, ResurfaceSection } from './DailyNotesSettings'
 // Daily notes (daily-notes): loaded when the page opens.
@@ -138,6 +139,7 @@ const PAGES: Record<string, (p: PageProps) => ReactNode> = {
   'ai/routines': ({ user, demo, hosted }) => (
     <DemoDisabled on={demo}><Suspense fallback={null}><AssistantSettingsSection isOwner={user.role === 'owner' && !hosted} part="routines" /></Suspense></DemoDisabled>
   ),
+  'integrations/your-apps': () => <YourAppsSection />,
   'integrations/app-links': () => <AppLinksSection />,
   'ai/apps': ({ user, demo, hosted }) => <DemoDisabled on={demo}><AssistantsPanel isOwner={user.role === 'owner' && !hosted} /></DemoDisabled>,
   'ai/agents': ({ user, demo, hosted }) => <DemoDisabled on={demo}><AgentAccountsPage isOwner={user.role === 'owner' && !hosted} /></DemoDisabled>,
