@@ -203,6 +203,39 @@ func TestUnknownFieldIsKept(t *testing.T) {
 	}
 }
 
+// After iCloud lost one record, or everything, both phones fill it again and a
+// phone that joins afterwards gets the same data.
+func TestLostCloudIsFilledAgain(t *testing.T) {
+	ctx := context.Background()
+	cloud := NewFakeCloud()
+	a, b := newPhone(t), newPhone(t)
+	id := a.call("POST", "/api/v1/tasks", map[string]any{"title": "Milk"})["id"].(string)
+	b.call("POST", "/api/v1/tasks", map[string]any{"title": "Bread"})
+	settle(t, cloud, a, b)
+
+	delete(cloud.recs, "task."+id)
+	if err := a.ForgetOne(ctx, "task."+id); err != nil {
+		t.Fatal(err)
+	}
+	settle(t, cloud, a, b)
+	if _, ok := cloud.recs["task."+id]; !ok {
+		t.Fatal("the lost record did not go out again")
+	}
+
+	cloud = NewFakeCloud()
+	for _, p := range []*phone{a, b} {
+		p.pos = 0
+		if err := p.Forget(ctx); err != nil {
+			t.Fatal(err)
+		}
+	}
+	c := newPhone(t)
+	settle(t, cloud, a, b, c)
+	if n := len(list(c)); n != 2 {
+		t.Fatalf("the new phone has %d tasks, not 2", n)
+	}
+}
+
 // Listen brings the server back after its socket went away.
 func TestListenAgain(t *testing.T) {
 	a := newPhone(t)

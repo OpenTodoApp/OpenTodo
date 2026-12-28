@@ -1,3 +1,5 @@
+//go:build ios
+
 // Command lib is the C library the iCloud proof app links: the server of
 // mobile/icloudproof/core behind a handful of functions that take and return
 // JSON text. Every returned string is freed by the caller with OTFree.
