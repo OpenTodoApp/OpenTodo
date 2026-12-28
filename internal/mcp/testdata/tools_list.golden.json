@@ -564,6 +564,48 @@
         "idempotentHint": true,
         "openWorldHint": false,
         "readOnlyHint": true,
+        "title": "List note comments"
+      },
+      "description": "List the comment threads people started on passages of shared standalone notes: of one note (note_id) or of every note you can read, newest activity first. Each thread has the passage it is about (quote, with the words before and after it), whether it is resolved, last_by_you (the last comment is yours, so it is not waiting for you) and its comments in order. Reply with reply_to_note_thread and close it with resolve_note_threads. Paged: pass next_cursor back as cursor.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "description": "next_cursor from a previous result, to get the following page.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Maximum number of threads to return (default and maximum 200).",
+            "maximum": 200,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "note_id": {
+            "description": "Only this standalone note's threads (see list_notes); omit for every note.",
+            "type": "string"
+          },
+          "status": {
+            "default": "open",
+            "description": "Which threads: open (default), resolved or all.",
+            "enum": [
+              "open",
+              "resolved",
+              "all"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "list_note_comments",
+      "title": "List note comments"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
         "title": "List notes"
       },
       "description": "List notes, newest change first: standalone notes, task notes (a task with a description; completed tasks are marked) and project notes (archived projects are marked). Notes the user pinned are marked pinned (set_favourite pins one), templates template and notes put on the shelf shelved. Each has a short preview; get_note returns the whole text. Deleted notes are left out. Paged: pass next_cursor back as cursor.",

@@ -8725,6 +8725,8 @@
   "Under water": "Pod vodou",
   "Your own picture": "Vlastní obrázek",
   "Couldn't load that picture. Try again when you're online.": "Obrázek se nepodařilo načíst. Zkuste to znovu, až budete online.",
+  "{n} completed": "Dokončeno: {n}",
+  "Hide completed": "Skrýt dokončené",
   "Download a backup": "Stáhnout zálohu",
   "Every account, task, note, file and setting, with everyone’s sign-in data. Keep it private.": "Každý účet, úkol, poznámka, soubor a nastavení, včetně přihlašovacích údajů všech. Uchovejte ji v soukromí.",
   "The whole server as it is now, in one file you can restore here or on another server.": "Celý server tak, jak je teď, v jednom souboru, který obnovíte zde nebo na jiném serveru."
