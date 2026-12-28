@@ -17,10 +17,20 @@ import (
 const MaxTieKind = 40
 
 // TieKinds are the words the app translates; any other is the user's own.
-var TieKinds = []string{"partner", "parent", "child", "sibling", "relative", "friend", "neighbour", "colleague", "manager", "report", "introducer", "introduced"}
+var TieKinds = []string{
+	"partner", "spouse", "ex", "parent", "child", "sibling", "grandparent", "grandchild", "auntuncle", "niecenephew", "cousin", "relative",
+	"friend", "neighbour", "housemate", "colleague", "manager", "report", "mentor", "mentee", "introducer", "introduced",
+}
 
 // turned are the kinds that read differently from the other side.
-var turned = map[string]string{"parent": "child", "child": "parent", "manager": "report", "report": "manager", "introducer": "introduced", "introduced": "introducer"}
+var turned = map[string]string{
+	"parent": "child", "child": "parent",
+	"grandparent": "grandchild", "grandchild": "grandparent",
+	"auntuncle": "niecenephew", "niecenephew": "auntuncle",
+	"manager": "report", "report": "manager",
+	"mentor": "mentee", "mentee": "mentor",
+	"introducer": "introduced", "introduced": "introducer",
+}
 
 // ZoneOK reports whether a time zone may be kept: an IANA name, or empty for none.
 func ZoneOK(name string) bool {

@@ -5,7 +5,7 @@
   "type": "object",
   "required": ["ties"],
   "properties": {
-    "ties": {"type": "array", "items": {"type": "object", "required": ["person_id", "name", "kind"], "properties": {"person_id": {"type": "string"}, "name": {"type": "string"}, "kind": {"type": "string", "description": "partner, parent, child, sibling, relative, friend, neighbour, colleague, manager, report, introducer, introduced, or a word of your own"}}}},
+    "ties": {"type": "array", "items": {"type": "object", "required": ["person_id", "name", "kind"], "properties": {"person_id": {"type": "string"}, "name": {"type": "string"}, "kind": {"type": "string", "description": "partner, spouse, ex, parent, child, sibling, grandparent, grandchild, auntuncle (aunt or uncle), niecenephew (niece or nephew), cousin, relative, friend, neighbour, housemate, colleague, manager, report, mentor, mentee, introducer, introduced, or a word of your own"}}}},
     "server_time": {"type": "string"}
   }
 }

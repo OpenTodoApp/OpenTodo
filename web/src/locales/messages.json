@@ -2129,6 +2129,9 @@
   "Animals|icon category": [
     "web/src/ui/icons/catalogue.ts"
   ],
+  "Anniversary": [
+    "web/src/lib/peopleFile.ts"
+  ],
   "Another answer is still being written. Wait for it or stop it first.": [
     "web/src/lib/assistant.ts",
     "web/src/lib/i18n/errors.ts"
@@ -2761,6 +2764,9 @@
   "Audit settings": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "Aunt or uncle": [
+    "web/src/app/people/words.ts"
+  ],
   "Authentication failed": [
     "web/src/app/OutgoingEmailPanel.tsx"
   ],
@@ -3003,7 +3009,8 @@
   "Birthday": [
     "web/src/app/people/DateLine.tsx",
     "web/src/app/people/PersonForm.tsx",
-    "web/src/app/people/words.ts"
+    "web/src/app/people/words.ts",
+    "web/src/lib/peopleFile.ts"
   ],
   "Blocked": [
     "web/src/app/NotificationsSettings.tsx",
@@ -3931,6 +3938,9 @@
   ],
   "Choose the calendar to write tasks into.": [
     "web/src/app/CalendarSyncPanel.tsx"
+  ],
+  "Choose the file named Everything (JSON) from OpenTodo People.": [
+    "web/src/app/people/ImportPeople.tsx"
   ],
   "Choose the first and the last day": [
     "web/src/app/away/AwayDialog.tsx"
@@ -4904,6 +4914,9 @@
   "Courses, deadlines, steady practice": [
     "web/src/lib/setupPresets.ts"
   ],
+  "Cousin": [
+    "web/src/app/people/words.ts"
+  ],
   "Create": [
     "web/src/app/NewBoardDialog.tsx",
     "web/src/app/NewWorkspaceDialog.tsx",
@@ -5326,6 +5339,7 @@
     "web/src/app/task-list/RowSwipe.tsx",
     "web/src/app/views/rowPropertyLabels.ts",
     "web/src/lib/fields.ts",
+    "web/src/lib/peopleFile.ts",
     "web/src/lib/rules/sentence.ts"
   ],
   "Date and time": [
@@ -5985,6 +5999,9 @@
   ],
   "Dictation through a speech service you run; members choose it in Capture.": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Died": [
+    "web/src/lib/peopleFile.ts"
   ],
   "Dinner is on me": [
     "web/src/app/habits/partners/PartnerMessages.tsx"
@@ -7309,6 +7326,9 @@
   "Everyone in the workspace is in this group.": [
     "web/src/app/WorkspaceGroups.tsx"
   ],
+  "Everyone in this file is already in People.": [
+    "web/src/app/people/ImportPeople.tsx"
+  ],
   "Everyone in {project} sees this routine; it runs as whoever turns it on.": [
     "web/src/app/routines/SharedRoutine.tsx"
   ],
@@ -8113,6 +8133,9 @@
     "web/src/lib/sharing.ts",
     "web/src/lib/undoActions.ts"
   ],
+  "Former partner": [
+    "web/src/app/people/words.ts"
+  ],
   "Forms": [
     "web/src/app/desk/DeskDialog.tsx"
   ],
@@ -8343,6 +8366,12 @@
   ],
   "Get whatever is on your mind into the Inbox the moment it appears.": [
     "web/src/lib/method/vocabulary.json"
+  ],
+  "Gift from them: {what}": [
+    "web/src/lib/peopleFile.ts"
+  ],
+  "Gift given: {what}": [
+    "web/src/lib/peopleFile.ts"
   ],
   "Gift ideas": [
     "web/src/app/people/PersonForm.tsx",
@@ -8638,6 +8667,12 @@
     "web/src/app/habits/HabitSection.tsx",
     "web/src/app/habits/HabitsScreen.tsx",
     "web/src/app/habits/HabitsSidebar.tsx"
+  ],
+  "Grandchild": [
+    "web/src/app/people/words.ts"
+  ],
+  "Grandparent": [
+    "web/src/app/people/words.ts"
   ],
   "Graph": [
     "web/src/app/Sidebar.tsx",
@@ -9056,6 +9091,9 @@
   "Household": [
     "web/src/lib/aisles/index.ts"
   ],
+  "Housemate": [
+    "web/src/app/people/words.ts"
+  ],
   "Hover": [
     "web/src/app/themes/tokenNames.ts"
   ],
@@ -9128,6 +9166,9 @@
   ],
   "How to use it": [
     "web/src/app/templates/TemplateLibrary.tsx"
+  ],
+  "How you met": [
+    "web/src/lib/peopleFile.ts"
   ],
   "How you work": [
     "web/src/app/habits/HabitsScreen.tsx",
@@ -9747,6 +9788,9 @@
   ],
   "Integrations": [
     "web/src/app/settingsSections.ts"
+  ],
+  "Interests": [
+    "web/src/lib/peopleFile.ts"
   ],
   "Interface language": [
     "web/src/lib/settingsCopy.ts"
@@ -11379,6 +11423,9 @@
   "Memory moved": [
     "web/src/lib/memory.ts"
   ],
+  "Mentee": [
+    "web/src/app/people/words.ts"
+  ],
   "Mention": [
     "web/src/app/editorCommands.ts"
   ],
@@ -11393,6 +11440,9 @@
     "web/src/app/NotificationChannelEditor.tsx",
     "web/src/lib/settingsCopy.ts",
     "web/src/push-sw.js"
+  ],
+  "Mentor": [
+    "web/src/app/people/words.ts"
   ],
   "Menu for label {name}": [
     "web/src/app/LabelsView.tsx"
@@ -12461,9 +12511,13 @@
   "Nickname": [
     "web/src/app/people/PersonForm.tsx"
   ],
+  "Niece or nephew": [
+    "web/src/app/people/words.ts"
+  ],
   "No": [
     "web/src/app/task-detail/HistoryTab.tsx",
-    "web/src/lib/fields.ts"
+    "web/src/lib/fields.ts",
+    "web/src/lib/peopleFile.ts"
   ],
   "No API key is configured for this assistant.": [
     "web/src/lib/i18n/errors.ts"
@@ -14599,6 +14653,9 @@
     "web/src/app/BrandingThemes.tsx",
     "web/src/app/ThemeRow.tsx"
   ],
+  "OpenTodo People (.json)…": [
+    "web/src/app/people/ImportPeople.tsx"
+  ],
   "OpenTodo app": [
     "web/src/app/AppSessions.tsx"
   ],
@@ -15955,6 +16012,9 @@
   ],
   "Prompts": [
     "web/src/app/review/ReviewView.tsx"
+  ],
+  "Pronouns": [
+    "web/src/lib/peopleFile.ts"
   ],
   "Properties": [
     "web/src/app/task-detail/Facets.tsx",
@@ -19388,6 +19448,9 @@
   "Sponsor on GitHub": [
     "web/src/app/AboutSection.tsx"
   ],
+  "Spouse": [
+    "web/src/app/people/words.ts"
+  ],
   "Square": [
     "web/src/app/themes/EditorSections.tsx"
   ],
@@ -20694,6 +20757,9 @@
   ],
   "The demo is busy. Try again in a moment.": [
     "web/src/lib/i18n/errors.ts"
+  ],
+  "The diary and photos are not brought over.": [
+    "web/src/app/people/ImportPeople.tsx"
   ],
   "The email could not be sent, so no invitation was created ({reason}). Turn off “Send by email” to create a link to share yourself.": [
     "web/src/app/MembersPanel.tsx"
@@ -24121,7 +24187,8 @@
   "Username": [
     "web/src/app/BackupsPanel.tsx",
     "web/src/app/CalendarSyncDialogs.tsx",
-    "web/src/app/people/AddressBooks.tsx"
+    "web/src/app/people/AddressBooks.tsx",
+    "web/src/lib/peopleFile.ts"
   ],
   "Users": [
     "web/src/app/UsersPanel.tsx",
@@ -24964,7 +25031,8 @@
     "web/src/app/people/DateLine.tsx"
   ],
   "Yes": [
-    "web/src/lib/fields.ts"
+    "web/src/lib/fields.ts",
+    "web/src/lib/peopleFile.ts"
   ],
   "Yesterday": [
     "web/src/app/FeedView.tsx",
@@ -28698,6 +28766,7 @@
     "web/src/lib/listGroups.ts"
   ],
   "{n, plural, one {# person added} other {# people added}}": [
+    "web/src/lib/peopleFile.ts",
     "web/src/lib/personActions.ts"
   ],
   "{n, plural, one {# person uses their own provider and key.} other {# people use their own provider and key.}}": [
