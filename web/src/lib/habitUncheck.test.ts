@@ -73,6 +73,27 @@ describe('taking back today (task 1.1)', () => {
   })
 })
 
+describe('clearing today from the day menu (#3912)', () => {
+  it('a habit completed as a task (the calendar) is due today again, an amount habit too', async () => {
+    for (const extra of [{}, { habit_amount: 5 }]) {
+      const id = await habit('Water', 'every day', TODAY, extra)
+      await completeTask(id, { now: NOW, today: TODAY })
+      expect((await row(id)).due?.date).toBe('2026-11-26')
+      await setPastDay(id, TODAY, 'clear', NOW + 1, TODAY)
+      expect((await row(id)).due?.date).toBe(TODAY)
+      expect(threadDays(await row(id), await lineageRows(id), TODAY).at(-1)?.state).toBe('pending')
+    }
+  })
+
+  it('keeps a series where it is when a later day was recorded since', async () => {
+    const id = await habit('Read', 'every day', TODAY)
+    await checkIn(id, false, { now: NOW, today: TODAY })
+    await completeTask(id, { now: NOW + 1, today: TODAY })
+    await setPastDay(id, TODAY, 'clear', NOW + 2, TODAY)
+    expect((await row(id)).due?.date).toBe('2026-11-27')
+  })
+})
+
 describe('taking an amount below the goal (habit-targets, Fixing a mistake)', () => {
   const water = async (goal: number) => {
     const id = await createTask({ title: 'Water', due: { date: TODAY, time: '07:00' }, recurrence: 'every day' })

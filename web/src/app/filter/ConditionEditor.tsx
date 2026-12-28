@@ -27,9 +27,9 @@ const KIND_NAME = translatedMap<ConditionKind>({
   field: msg('Custom field'), nofield: msg('Custom field is empty'), energy: msg('Energy'), sector: msg('Time sector'), request: msg('Request status'),
 })
 
-type When = 'today' | 'tomorrow' | 'yesterday' | 'this-week' | 'next-week' | 'last-week' | 'this-month' | 'next-month' | 'last-month' | 'days-ahead' | 'days-ago' | 'weeks-ago' | 'months-ago' | 'weekday' | 'date'
+type When = 'none' | 'today' | 'tomorrow' | 'yesterday' | 'this-week' | 'next-week' | 'last-week' | 'this-month' | 'next-month' | 'last-month' | 'days-ahead' | 'days-ago' | 'weeks-ago' | 'months-ago' | 'weekday' | 'date'
 
-const WHEN_NAME = translatedMap<When>({
+const WHEN_NAME = translatedMap<Exclude<When, 'none'>>({
   today: msg('Today'), tomorrow: msg('Tomorrow'), yesterday: msg('Yesterday'),
   'this-week': msg('This week'), 'next-week': msg('Next week'), 'last-week': msg('Last week'),
   'this-month': msg('This month'), 'next-month': msg('Next month'), 'last-month': msg('Last month'),
@@ -65,9 +65,22 @@ export interface Draft {
   assignee: string
   /** `tracked occurrence`: a repeating task's current occurrence only (tracked-time-api-compatible). */
   occurrence: boolean
+  /** The condition's none (NONE_OF): no project, no labels, no due date… */
+  none: boolean
 }
 
 const DATE_KINDS: readonly string[] = ['due', 'deadline', 'start', 'created', 'completed']
+
+/**
+ * The "none" of a condition, offered in its own picker as Assignee offers Unassigned
+ * (#3913): the same keyword the State list writes.
+ */
+const NONE_OF: Partial<Record<ConditionKind, Keyword>> = {
+  project: 'no project', section: 'no section', label: 'no labels', due: 'no date', deadline: 'no deadline', start: 'no start',
+}
+const NONE_KIND = new Map(Object.entries(NONE_OF).map(([k, v]) => [v, k as ConditionKind]))
+/** The picker entry that stands for the none of a label, project or section condition. */
+const NONE_ID = '\u0000none'
 
 function whenOf(d: DateExpr): Pick<Draft, 'when' | 'n' | 'weekday' | 'iso'> {
   const base = { n: '3', weekday: 1, iso: '' }
@@ -91,6 +104,7 @@ function dateOf(d: Draft): DateExpr | null {
   const n = Number(d.n)
   const count = Number.isInteger(n) && n >= 0 && d.n.trim() !== '' ? n : null
   switch (d.when) {
+    case 'none': return null
     case 'today': return { type: 'relative', days: 0 }
     case 'tomorrow': return { type: 'relative', days: 1 }
     case 'yesterday': return { type: 'relative', days: -1 }
@@ -112,7 +126,7 @@ function dateOf(d: Draft): DateExpr | null {
 export function draftOf(leaf: Leaf | null): Draft {
   const d: Draft = {
     kind: 'label', name: '', descendants: false, priority: 1, op: '<=', when: 'today', n: '3', weekday: 1, iso: '',
-    keyword: 'overdue', text: '', duration: '', value: '', energy: 'deep', request: 'new', assignee: 'me', occurrence: false,
+    keyword: 'overdue', text: '', duration: '', value: '', energy: 'deep', request: 'new', assignee: 'me', occurrence: false, none: false,
   }
   if (!leaf) return d
   switch (leaf.kind) {
@@ -120,7 +134,12 @@ export function draftOf(leaf: Leaf | null): Draft {
     case 'project': return { ...d, kind: 'project', name: leaf.name, descendants: leaf.descendants }
     case 'priority': return { ...d, kind: 'priority', priority: leaf.value }
     case 'date': return { ...d, kind: leaf.field, op: leaf.op, ...whenOf(leaf.date) }
-    case 'keyword': return leaf.keyword === 'unassigned' ? { ...d, kind: 'assignee', assignee: 'unassigned' } : { ...d, kind: 'state', keyword: leaf.keyword }
+    case 'keyword': {
+      if (leaf.keyword === 'unassigned') return { ...d, kind: 'assignee', assignee: 'unassigned' }
+      const kind = NONE_KIND.get(leaf.keyword)
+      if (kind) return { ...d, kind, none: true, ...(DATE_KINDS.includes(kind) ? { when: 'none' as const } : {}) }
+      return { ...d, kind: 'state', keyword: leaf.keyword }
+    }
     case 'assigned': return { ...d, kind: 'assignee', assignee: leaf.name.toLocaleLowerCase() === 'me' ? 'me' : leaf.name }
     case 'search': return { ...d, kind: 'search', text: leaf.text }
     case 'notes': return { ...d, kind: 'notes', text: leaf.text }
@@ -147,6 +166,8 @@ function quoted(s: string): string {
 /** The leaf a draft describes, or null while it is incomplete. */
 export function leafOf(d: Draft): Leaf | null {
   const name = d.name.trim()
+  const none = NONE_OF[d.kind]
+  if (none && (DATE_KINDS.includes(d.kind) ? d.when === 'none' : d.none)) return { kind: 'keyword', keyword: none }
   switch (d.kind) {
     case 'label': return name ? { kind: 'label', name, pos: 0 } : null
     case 'project': return name ? { kind: 'project', name, descendants: d.descendants, pos: 0 } : null
@@ -225,33 +246,39 @@ export function ConditionEditor({ leaf, not: initialNot, labels, projects, secti
   const projectMap = useMemo(() => new Map(projects.map((p) => [p.id, p])), [projects])
   const isDate = DATE_KINDS.includes(draft.kind)
   const save = () => { if (result) onSave(result, not) }
+  const noneWord = NONE_OF[draft.kind]
+  const noneEntry = { id: NONE_ID, name: noneWord ? KEYWORD_NAME[noneWord] : '' }
+  const pick = (x: { id: string; name: string }) => set(x.id === NONE_ID ? { none: true, name: '' } : { none: false, name: literalName(x.name) })
 
   return (
     <Dialog title={leaf ? t('Edit condition') : t('Add condition')} onClose={onClose} size="sm" placement="sheet" testId="condition-editor">
       <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); save() }}>
         <Field label={t('Filter on')}>
-          <Select value={draft.kind} onChange={(e) => set({ kind: e.target.value as ConditionKind, op: e.target.value === 'tracked' ? '>' : '<=' })}>
+          <Select value={draft.kind} onChange={(e) => {
+            const kind = e.target.value as ConditionKind
+            set({ kind, op: kind === 'tracked' ? '>' : '<=', none: false, ...(draft.when === 'none' && !NONE_OF[kind] ? { when: 'today' as const } : {}) })
+          }}>
             {kinds.map((k) => <option key={k} value={k}>{KIND_NAME[k]}</option>)}
           </Select>
         </Field>
 
         {(draft.kind === 'label' || draft.kind === 'project' || draft.kind === 'section') && (
           <div className="space-y-2">
-            {draft.name && <p className="text-meta text-muted">{t('Chosen:')} <NeutralChip>{draft.name}</NeutralChip></p>}
+            {(draft.none || draft.name) && <p className="text-meta text-muted">{t('Chosen:')} <NeutralChip>{draft.none ? KEYWORD_NAME[NONE_OF[draft.kind]!] : draft.name}</NeutralChip></p>}
             {draft.kind === 'label' ? (
-              <Combobox label={t('Choose a label')} placeholder={t('Search labels')} source={labels.filter((l) => !l.deleted_at)}
-                getKey={(l) => l.id} getLabel={(l) => l.name} rankContext="label" selected={labels.filter((l) => literalName(l.name) === draft.name).map((l) => l.id)}
-                onPick={(l) => set({ name: literalName(l.name) })} />
+              <Combobox label={t('Choose a label')} placeholder={t('Search labels')} source={[noneEntry as Label, ...labels.filter((l) => !l.deleted_at)]}
+                getKey={(l) => l.id} getLabel={(l) => l.name} rankContext="label" selected={draft.none ? [NONE_ID] : labels.filter((l) => literalName(l.name) === draft.name).map((l) => l.id)}
+                onPick={(l) => pick(l)} />
             ) : draft.kind === 'section' ? (
-              <Combobox label={t('Choose a section')} placeholder={t('Search sections')} source={sectionChoices}
-                getKey={(s) => s.id} getLabel={(s) => s.name} selected={sectionChoices.filter((s) => nameKey(literalName(s.name)) === nameKey(draft.name)).map((s) => s.id)}
-                onPick={(s) => set({ name: literalName(s.name) })} />
+              <Combobox label={t('Choose a section')} placeholder={t('Search sections')} source={[noneEntry as Section, ...sectionChoices]}
+                getKey={(s) => s.id} getLabel={(s) => s.name} selected={draft.none ? [NONE_ID] : sectionChoices.filter((s) => nameKey(literalName(s.name)) === nameKey(draft.name)).map((s) => s.id)}
+                onPick={(s) => pick(s)} />
             ) : (
-              <Combobox label={t('Choose a project')} placeholder={t('Search projects')} source={projects.filter((p) => !p.deleted_at)}
-                getKey={(p) => p.id} getLabel={(p) => p.name} getPath={(p) => ancestors(p.id, projectMap).reverse().map((a) => a.name)}
-                selected={projects.filter((p) => literalName(p.name) === draft.name).map((p) => p.id)} onPick={(p) => set({ name: literalName(p.name) })} />
+              <Combobox label={t('Choose a project')} placeholder={t('Search projects')} source={[noneEntry as Project, ...projects.filter((p) => !p.deleted_at)]}
+                getKey={(p) => p.id} getLabel={(p) => p.name} getPath={(p) => p.id === NONE_ID ? [] : ancestors(p.id, projectMap).reverse().map((a) => a.name)}
+                selected={draft.none ? [NONE_ID] : projects.filter((p) => literalName(p.name) === draft.name).map((p) => p.id)} onPick={(p) => pick(p)} />
             )}
-            {draft.kind === 'project' && (
+            {draft.kind === 'project' && !draft.none && (
               <Switch checked={draft.descendants} onChange={(v) => set({ descendants: v })} label={t('Include sub-projects')} />
             )}
           </div>
@@ -289,14 +316,17 @@ export function ConditionEditor({ leaf, not: initialNot, labels, projects, secti
 
         {isDate && (
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label={t('Comparison')}>
-              <Select value={draft.op} onChange={(e) => set({ op: e.target.value as Cmp })}>
-                {CMPS.map((c) => <option key={c} value={c}>{DATE_OP_NAME[c]}</option>)}
-              </Select>
-            </Field>
+            {draft.when !== 'none' && (
+              <Field label={t('Comparison')}>
+                <Select value={draft.op} onChange={(e) => set({ op: e.target.value as Cmp })}>
+                  {CMPS.map((c) => <option key={c} value={c}>{DATE_OP_NAME[c]}</option>)}
+                </Select>
+              </Field>
+            )}
             <Field label={t('When')}>
               <Select value={draft.when} onChange={(e) => set({ when: e.target.value as When })}>
-                {(Object.keys(WHEN_NAME) as When[]).map((w) => <option key={w} value={w}>{WHEN_NAME[w]}</option>)}
+                {noneWord && <option value="none">{KEYWORD_NAME[noneWord]}</option>}
+                {(Object.keys(WHEN_NAME) as Exclude<When, 'none'>[]).map((w) => <option key={w} value={w}>{WHEN_NAME[w]}</option>)}
               </Select>
             </Field>
             {(draft.when === 'days-ahead' || draft.when === 'days-ago' || draft.when === 'weeks-ago' || draft.when === 'months-ago') && (

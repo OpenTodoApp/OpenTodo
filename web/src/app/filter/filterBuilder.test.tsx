@@ -147,6 +147,17 @@ describe('condition dialog model', () => {
     }
   })
 
+  it('offers each none in its own condition, writing the State keyword (#3913)', () => {
+    for (const [q, kind] of [['no project', 'project'], ['no section', 'section'], ['no labels', 'label'], ['no date', 'due'], ['no deadline', 'deadline'], ['no start', 'start']] as const) {
+      const d = draftOf(leaf(q))
+      expect(d.kind, q).toBe(kind)
+      expect(leafOf(d), q).toEqual({ kind: 'keyword', keyword: q })
+    }
+    expect(leafOf({ ...draftOf(null), kind: 'project', none: true })).toEqual({ kind: 'keyword', keyword: 'no project' })
+    expect(leafOf({ ...draftOf(null), kind: 'deadline', when: 'none' })).toEqual({ kind: 'keyword', keyword: 'no deadline' })
+    expect(leafOf({ ...draftOf(null), kind: 'project', none: false, name: 'Home' })).toMatchObject({ kind: 'project', name: 'Home' })
+  })
+
   it('is incomplete without a name, text, valid duration or count', () => {
     expect(leafOf({ ...draftOf(null), kind: 'label', name: ' ' })).toBeNull()
     expect(leafOf({ ...draftOf(null), kind: 'search', text: '' })).toBeNull()

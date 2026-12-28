@@ -1,0 +1,1 @@
+- **"No project" where you look for it in the filter builder.** The Project, Section and Label conditions start with *No project*, *No section* and *No labels*, and the date conditions start with *No due date*, *No deadline* and *No start date*; they write the same query as the State list (#3913).
