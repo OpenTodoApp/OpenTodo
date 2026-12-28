@@ -62,6 +62,10 @@ func (s *Server) checkPerson(ctx context.Context, uid string, body map[string]js
 	if json.Unmarshal(body["timezone"], &zone) == nil && !e2ee.IsCiphertext(zone) && !persons.ZoneOK(zone) {
 		return "person.timezone must be an IANA time zone such as Europe/Lisbon, or empty", nil
 	}
+	var card string
+	if json.Unmarshal(body["card"], &card) == nil && len(card) > opsync.MaxPersonCard && !e2ee.IsCiphertext(card) {
+		return fmt.Sprintf("person.card must be at most %d bytes", opsync.MaxPersonCard), nil
+	}
 	var ids []string
 	if json.Unmarshal(body["circle_ids"], &ids) != nil {
 		return "", nil // absent, or refused by its kind

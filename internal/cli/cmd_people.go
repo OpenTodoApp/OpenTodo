@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/OpenTodoApp/opentodo/internal/e2ee"
 	"github.com/OpenTodoApp/opentodo/internal/persons"
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 )
@@ -140,7 +141,7 @@ func (s *noteSession) personFrom(raw json.RawMessage) personRow {
 	var m map[string]any
 	if s.encrypted && json.Unmarshal(raw, &m) == nil {
 		id, _ := m["id"].(string)
-		for _, field := range []string{"name", "nickname", "about", "remember", "ways", "dates", "gifts", "lives_in", "timezone", "details"} {
+		for _, field := range e2ee.ContentFields["person"] {
 			v, ok := m[field].(string)
 			if !ok {
 				continue

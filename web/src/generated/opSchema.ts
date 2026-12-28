@@ -1771,6 +1771,10 @@ export interface PersonFields {
   about?: string
   remember?: string
   pinned?: boolean
+  /** Out of the lists, with everything kept (OpenSpec change people-archive, D1). */
+  archived?: boolean
+  /** "" while they live, else the day or year they died, or "yes" when it is not known. */
+  died_on?: string
   /** Kept out of anything but the user's own devices (people D4). */
   private?: boolean
   /**
@@ -1800,6 +1804,11 @@ export interface PersonFields {
   timezone?: string
   /** The user's own lines about them: [{label, value}], one whole value. */
   details?: PersonDetail[] | string
+  /**
+   * The card as a contacts app sent it, so that what OpenTodo has no place for goes
+   * back to it: {name, uid, lines}, "" for none (OpenSpec change people-on-phone, D3).
+   */
+  card?: string
   position?: number
   created_at?: number
   deleted_at?: number | null
@@ -2019,7 +2028,7 @@ export const OP_DEFAULTS = {
     goal_id: '', date: null, value: 0, note: '', position: 0, created_at: 0, deleted_at: null,
   } satisfies Omit<GoalMetricEntry, 'id' | '_clock'>,
   person: {
-    name: '', nickname: '', ways: [], about: '', remember: '', pinned: false, private: false, dates: [], gifts: '', circle_ids: [], merged_ids: [], distinct_ids: [], every: null, heard_on: null, quiet_until: null, lives_in: '', timezone: '', details: [], position: 0, created_at: 0, deleted_at: null,
+    name: '', nickname: '', ways: [], about: '', remember: '', pinned: false, archived: false, died_on: '', private: false, dates: [], gifts: '', circle_ids: [], merged_ids: [], distinct_ids: [], every: null, heard_on: null, quiet_until: null, lives_in: '', timezone: '', details: [], card: '', position: 0, created_at: 0, deleted_at: null,
   } satisfies Omit<Person, 'id' | '_clock'>,
   circle: {
     name: '', color: '', every: 0, position: 0, created_at: 0, deleted_at: null,
@@ -2062,7 +2071,7 @@ export const OP_CONTENT_FIELDS: Partial<Record<Entity, readonly string[]>> = {
   objective: ['title'],
   goal: ['title', 'metric_unit'],
   goal_metric_entry: ['note'],
-  person: ['name', 'nickname', 'ways', 'about', 'remember', 'dates', 'gifts', 'lives_in', 'timezone', 'details'],
+  person: ['name', 'nickname', 'ways', 'about', 'remember', 'died_on', 'dates', 'gifts', 'lives_in', 'timezone', 'details', 'card'],
   circle: ['name'],
   person_link: ['name'],
   person_tie: ['kind'],

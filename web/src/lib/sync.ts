@@ -24,7 +24,7 @@ import { refreshEvents } from './calendarFeeds'
 import { ENTITIES, type Clock, type Op, type RowEncryption, type SyncResponse, type SyncState } from './types'
 import { isEnabled, loadEncryptionState, refreshFromServer, syncBlocked } from './e2ee'
 import { HELD_RETRY_MS, heldCount, holdOps, limitMessage, UNKNOWN_FIELD_REASON, requeueHeld, splitRejected } from './limits'
-import { catchUpEncryption, decryptIncoming, holdSealedIncoming, LockedError, markSent, normalizeOnSight, prepareOutgoing, reconcileMode, runMigration } from './e2eeSync'
+import { catchUpEncryption, decryptIncoming, holdSealedIncoming, LockedError, markSent, normalizeOnSight, openNewContent, prepareOutgoing, reconcileMode, runMigration } from './e2eeSync'
 import { t } from './i18n'
 import { uuid } from './ids'
 import { onTestTeardown } from './testTeardown'
@@ -373,6 +373,7 @@ async function exchange(alive: () => void, signal: AbortSignal): Promise<void> {
     // request that first carries it. Ops queued meanwhile go in the next plan.
     let planned: number[][] = []
     await rewindForNewKinds()
+    await openNewContent()
     alive()
     for (;;) {
       const cursor = await getMeta<number>('cursor', 0)

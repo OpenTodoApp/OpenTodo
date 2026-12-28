@@ -59,7 +59,7 @@ vi.mock('./api', () => ({
 import { OP_CONTENT_FIELDS } from '../generated/opSchema'
 import { encryptValue, isEnvelope, ITERATION_LIMITS } from './crypto'
 import { db, getMeta, setMeta, tableOf, useDatabase } from './db'
-import { currentKey, disableEncryption, enableEncryption, loadEncryptionState } from './e2ee'
+import { currentKey, disableEncryption, enableEncryption, loadEncryptionState, UNDECRYPTABLE } from './e2ee'
 import { CONTENT_PREFIXES } from './e2eeEnvelope'
 import { catchUpEncryption, MIGRATION_ORDER, startMigration } from './e2eeSync'
 import { mutate, resetDeviceId } from './ops'
@@ -296,6 +296,31 @@ describe('catch-up for accounts that turned encryption on with the older job', (
     expect(await getMeta('e2ee.migration', null)).toBeNull()
     await syncNow()
     expect(plaintextOnServer()).toEqual([])
+  })
+
+  it('opens a field an older app stored sealed because it did not know it, once and only with the key', async () => {
+    await on('A')
+    await enableEncryption(PASS, FAST)
+    await seed()
+    const { lock, unlock } = await import('./e2ee')
+    const key = (await currentKey())!
+    const died = await encryptValue(key, 'person', 'pe1', 'died_on', '2021-05-03')
+    const older = async (id: string, value: string) => {
+      const row = (await db.people.get(id))!
+      await db.people.put({ ...row, died_on: value })
+      await setMeta('e2ee.fields', ((await getMeta<string[]>('e2ee.fields', []))).filter((f) => f !== 'person.died_on'))
+    }
+    await older('pe1', died)
+    await older('pe2', died) // sealed for another person: it cannot be opened
+    await lock()
+    await syncNow()
+    expect((await db.people.get('pe1'))?.died_on).toBe(died)
+    await unlock(PASS, 'passphrase')
+    await syncNow()
+    expect(await db.people.get('pe1')).toMatchObject({ died_on: '2021-05-03', _e2ee: { wire: { died_on: 'c' } } })
+    expect(await db.people.get('pe2')).toMatchObject({ died_on: UNDECRYPTABLE, _e2ee: { wire: { died_on: 'x' }, raw: { died_on: died } } })
+    expect(await db.outbox.count()).toBe(0)
+    expect(await getMeta('e2ee.fields', [])).toContain('person.died_on')
   })
 
   it('does nothing on an account that never encrypted', async () => {
