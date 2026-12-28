@@ -26,7 +26,7 @@ export { followLink }
 
 /** Each page's Help screen (documentation "Help links name the same screens"); the guide's `screens` resolve them. */
 const PAGE_HELP_SCREENS: Record<SettingsSectionId, string> = {
-  account: 'settings/account', today: 'settings/today-limit', workspaces: 'settings/workspaces', appearance: 'settings/appearance', general: 'settings/general', features: 'settings/features',
+  account: 'settings/account', today: 'settings/today', workspaces: 'settings/workspaces', appearance: 'settings/appearance', general: 'settings/general', features: 'settings/features',
   notifications: 'settings/notifications', capture: 'settings/capture', about: 'settings/about', ai: 'settings/assistant', integrations: 'settings/integrations', data: 'settings/data',
   people: 'settings/people', server: 'settings/server',
 }

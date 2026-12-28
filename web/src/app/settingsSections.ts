@@ -111,7 +111,7 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = translatedList<Sett
   {
     id: 'today', label: msg('Today'), group: 'work', icon: 'sun', description: () => t('Start view, briefing, day parts, the Today limit and the daily focus'),
     scope: 'account',
-    pages: pages([page({ id: 'day', label: msg('Today'), icon: 'sun', help: 'settings/today-limit' })]),
+    pages: pages([page({ id: 'day', label: msg('Today'), icon: 'sun', help: 'settings/today' })]),
   },
   // Tasks (settings-regroup D1): what was General without the features' own settings; its id stays general.
   {

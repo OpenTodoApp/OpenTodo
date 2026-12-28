@@ -4,7 +4,7 @@ summary: The Today, Tasks, Features, Notifications and Capture sections of Setti
 audience: user
 section: Guides
 specs: [date-time-preferences]
-screens: [settings/general#tasks, settings/preferences#tasks, settings/date-time#date-and-time, settings/email#capture]
+screens: [settings/today#today, settings/general#tasks, settings/preferences#tasks, settings/date-time#date-and-time, settings/email#capture]
 order: 142
 ---
 
