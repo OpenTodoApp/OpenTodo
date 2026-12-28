@@ -23,7 +23,7 @@ A note with headings and check items is shown with those headings and boxes at r
 
 ## The project's other notes
 
-Notes in the project from [Notes](notes.md) are listed under its tasks, newest first. **Make task** in a note's **⋯** menu makes a task of it; the note stays. **New note** in the group adds one. With more than five, **Show all** opens Notes on the project. Shelved notes are left out.
+Notes in the project from [Notes](notes.md) are listed under its tasks, newest first, in the phone apps too. **Make task** in a note's **⋯** menu makes a task of it; the note stays. **New note** in the group adds one. With more than five, **Show all** opens Notes on the project. Shelved notes are left out.
 
 Notes narrowed to a project shows its open tasks: select the count to go to the project.
 
