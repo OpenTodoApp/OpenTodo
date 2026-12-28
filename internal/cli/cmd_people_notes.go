@@ -40,7 +40,11 @@ func peopleNotes(a *App, ctx context.Context, g *globalFlags, args []string) err
 	if err != nil {
 		return err
 	}
-	out := personNotesOut{ID: p.ID, Name: p.Name, LinkedFrom: linkedFrom(rows, "person:"+p.ID)}
+	was := make([]string, len(p.MergedIDs))
+	for i, id := range p.MergedIDs {
+		was[i] = "person:" + id
+	}
+	out := personNotesOut{ID: p.ID, Name: p.Name, LinkedFrom: linkedFrom(rows, "person:"+p.ID, was...)}
 	if g.json {
 		return a.printJSON(out)
 	}

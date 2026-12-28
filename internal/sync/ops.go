@@ -1330,6 +1330,10 @@ var Schema = map[string]map[string]Field{
 		"gifts": {Kind: kString, Default: `""`, Content: true},
 		// The circles they are in; an id without a live circle is ignored.
 		"circle_ids": {Kind: kIDList, Default: `[]`},
+		// The people merged into this one, so that a link to one of them still leads
+		// here, and those the user said are somebody else (OpenSpec change people-merge, D3).
+		"merged_ids":   {Kind: kIDList, Default: `[]`},
+		"distinct_ids": {Kind: kIDList, Default: `[]`},
 		// The day the user last heard from them, and until when not to say it is time to.
 		"heard_on":    {Kind: kDate, Default: `null`},
 		"quiet_until": {Kind: kDate, Default: `null`},

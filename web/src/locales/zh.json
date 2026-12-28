@@ -3654,6 +3654,17 @@
   "Pending": "待处理",
   "Pending invite links": "待处理的邀请链接",
   "People": "人员",
+  "Compare": "比较",
+  "Merge with…": "与其他人合并…",
+  "Name to keep": "保留的名字",
+  "The same person?": "是同一个人吗？",
+  "Together they hold more than one person can. Remove something from one of them first.": "两人合起来超过了一个人能保存的内容。请先从其中一人删去一些。",
+  "Two different people": "是两个人",
+  "{a} and {b} are different people": "{a}和{b}是不同的人",
+  "{a} and {b} may be the same person.": "{a}和{b}可能是同一个人。",
+  "{a} and {b} merged": "已合并{a}和{b}",
+  "{n, plural, one {# pair of people may be the same.} other {# pairs of people may be the same.}}": "{n, plural, other {有 # 对可能是同一个人。}}",
+  "Go to People": "前往“人员”",
   "People can connect a CalDAV, Google or Microsoft calendar; tasks and events stay in step.": "成员可以连接 CalDAV、Google 或 Microsoft 日历；任务和日程保持同步。",
   "People can send their notifications to ntfy, Pushover, Gotify or a webhook.": "成员可以将其通知发送到 ntfy、Pushover、Gotify 或 Webhook。",
   "People can subscribe to calendar addresses and get a private feed of their tasks.": "成员可以订阅日历地址，并获取其任务的私密订阅源。",
@@ -8761,5 +8772,9 @@
   "For phones that hold reminders back. Android lists them as alarms.": "适用于会延迟提醒的手机。Android 会将其列为闹钟。",
   "Download a backup": "下载备份",
   "Every account, task, note, file and setting, with all sign-in data. Keep it private.": "所有账户、任务、笔记、文件和设置，以及所有人的登录数据。请妥善保管。",
-  "The whole server as it is now, in one file you can restore here or on another server.": "整个服务器的当前状态，保存为一个文件，可在此处或其他服务器上恢复。"
+  "The whole server as it is now, in one file you can restore here or on another server.": "整个服务器的当前状态，保存为一个文件，可在此处或其他服务器上恢复。",
+  "Not scheduled: neither this task nor a task above it has a deadline.": "未安排：此任务及其上级任务都没有最后期限。",
+  "Not scheduled: neither this task nor a task above it has a due date.": "未安排：此任务及其上级任务都没有截止日期。",
+  "Counts from the deadline of “{title}”.": "从“{title}”的最后期限起算。",
+  "Counts from the due date of “{title}”.": "从“{title}”的截止日期起算。"
 }

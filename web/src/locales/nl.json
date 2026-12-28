@@ -3682,6 +3682,17 @@
   "Pending": "In afwachting",
   "Pending invite links": "Uitstaande uitnodigingslinks",
   "People": "Personen",
+  "Compare": "Vergelijken",
+  "Merge with…": "Samenvoegen met…",
+  "Name to keep": "Naam die blijft",
+  "The same person?": "Dezelfde persoon?",
+  "Together they hold more than one person can. Remove something from one of them first.": "Samen bevatten ze meer dan één persoon kan bevatten. Haal eerst iets weg bij een van de twee.",
+  "Two different people": "Twee verschillende personen",
+  "{a} and {b} are different people": "{a} en {b} zijn verschillende personen",
+  "{a} and {b} may be the same person.": "{a} en {b} zijn misschien dezelfde persoon.",
+  "{a} and {b} merged": "{a} en {b} samengevoegd",
+  "{n, plural, one {# pair of people may be the same.} other {# pairs of people may be the same.}}": "{n, plural, one {# paar is misschien dezelfde persoon.} other {# paren zijn misschien dezelfde persoon.}}",
+  "Go to People": "Ga naar Personen",
   "People can connect a CalDAV, Google or Microsoft calendar; tasks and events stay in step.": "Personen kunnen een CalDAV-, Google- of Microsoft-kalender verbinden; taken en afspraken blijven synchroon.",
   "People can send their notifications to ntfy, Pushover, Gotify or a webhook.": "Personen kunnen hun meldingen sturen naar ntfy, Pushover, Gotify of een webhook.",
   "People can subscribe to calendar addresses and get a private feed of their tasks.": "Personen kunnen zich abonneren op kalenderadressen en een privékanaal van hun taken krijgen.",
@@ -8761,5 +8772,9 @@
   "For phones that hold reminders back. Android lists them as alarms.": "Voor telefoons die herinneringen tegenhouden. Android toont ze als wekkers.",
   "Download a backup": "Een back-up downloaden",
   "Every account, task, note, file and setting, with all sign-in data. Keep it private.": "Elk account, elke taak, notitie, elk bestand en elke instelling, met ieders inloggegevens. Houd het privé.",
-  "The whole server as it is now, in one file you can restore here or on another server.": "De hele server zoals hij nu is, in één bestand dat je hier of op een andere server kunt terugzetten."
+  "The whole server as it is now, in one file you can restore here or on another server.": "De hele server zoals hij nu is, in één bestand dat je hier of op een andere server kunt terugzetten.",
+  "Not scheduled: neither this task nor a task above it has a deadline.": "Niet gepland: deze taak en de taken erboven hebben geen deadline.",
+  "Not scheduled: neither this task nor a task above it has a due date.": "Niet gepland: deze taak en de taken erboven hebben geen geplande datum.",
+  "Counts from the deadline of “{title}”.": "Telt vanaf de deadline van ‘{title}’.",
+  "Counts from the due date of “{title}”.": "Telt vanaf de geplande datum van ‘{title}’."
 }
