@@ -247,7 +247,7 @@ describe('opening a section', () => {
     expect(rows(member, 'features')).toEqual(['all', 'focus', 'notes', 'maps'])
     // settings-see-and-try D1: Reminders is the page; push, channels and the digest are its detail views.
     expect(rows(member, 'notifications')).toEqual([])
-    expect(rows(member, 'capture')).toEqual(['quick-add', 'voice', 'browser', 'email'])
+    expect(rows(member, 'capture')).toEqual([])
     expect(rows(member, 'integrations')).toEqual(['calendars', 'issues', 'webhooks', 'your-apps', 'app-links', 'tokens'])
     expect(rows(member, 'ai')).toEqual(['assistant', 'apps', 'agents', 'routines'])
     expect(rows(owner, 'people')).toEqual(['users', 'access-policies', 'sso'])

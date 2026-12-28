@@ -3105,6 +3105,7 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "Bookmarklet and extension": [
+    "web/src/app/settingsPages.tsx",
     "web/src/app/settingsSections.ts"
   ],
   "Border": [
@@ -6759,6 +6760,7 @@
     "web/src/app/UsersPanel.tsx"
   ],
   "Email to task": [
+    "web/src/app/settingsPages.tsx",
     "web/src/app/settingsSections.ts",
     "web/src/lib/settingsCopy.ts"
   ],
@@ -15015,6 +15017,9 @@
   ],
   "Other tasks": [
     "web/src/app/focus/FocusPicker.tsx"
+  ],
+  "Other ways in": [
+    "web/src/app/settingsPages.tsx"
   ],
   "Otherwise": [
     "web/src/app/routines/StepCard.tsx"
@@ -24561,6 +24566,7 @@
     "web/src/lib/colourNames.ts"
   ],
   "Voice capture": [
+    "web/src/app/settingsPages.tsx",
     "web/src/app/settingsSections.ts",
     "web/src/lib/settingsCopy.ts"
   ],

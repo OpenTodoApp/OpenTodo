@@ -135,10 +135,11 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = translatedList<Sett
     id: 'capture', label: msg('Capture'), group: 'work', icon: 'send',
     description: () => t('Quick add, voice, the bookmarklet and extension, and email to task'),
     pages: pages([
+      // settings-see-and-try D1: quick add is the page; voice, the browser and email open from it as detail views.
       page({ id: 'quick-add', label: msg('Quick add'), icon: 'zap', help: 'settings/quick-add' }),
-      page({ id: 'voice', label: msg('Voice capture'), icon: 'mic', help: 'settings/voice', scope: 'device' }),
-      page({ id: 'browser', label: msg('Bookmarklet and extension'), icon: 'globe', help: 'settings/capture' }),
-      page({ id: 'email', label: msg('Email to task'), icon: 'mail', help: 'settings/email', demo: [msg('email to task')] }),
+      page({ id: 'voice', label: msg('Voice capture'), icon: 'mic', help: 'settings/voice', scope: 'device', detail: true }),
+      page({ id: 'browser', label: msg('Bookmarklet and extension'), icon: 'globe', help: 'settings/capture', detail: true }),
+      page({ id: 'email', label: msg('Email to task'), icon: 'mail', help: 'settings/email', demo: [msg('email to task')], detail: true }),
     ]),
   },
   // settings-features-section D1: the optional features; settings-regroup D1: with the settings of the focus timer, notes and maps.
