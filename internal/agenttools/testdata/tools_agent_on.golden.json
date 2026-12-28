@@ -1668,10 +1668,10 @@
                 },
                 "location": {
                   "additionalProperties": false,
-                  "description": "Where the task happens: a saved location by place_id (its name, address and coordinates are copied), or a name, an address and/or lat and lon; null removes it.",
+                  "description": "Where the task happens: a saved location by place_id (its name, address and coordinates are copied), or a name, an address and/or lat and lon. A name or address matching one saved location links it; a full street address without lat and lon gets its point on the map from the server's address search (see locations in the result). null removes it.",
                   "properties": {
                     "address": {
-                      "description": "Street address.",
+                      "description": "Full street address with house number, postcode and town, as written on an invitation.",
                       "maxLength": 500,
                       "type": "string"
                     },
@@ -1997,10 +1997,10 @@
                 },
                 "location": {
                   "additionalProperties": false,
-                  "description": "Where the task happens: a saved location by place_id (its name, address and coordinates are copied), or a name, an address and/or lat and lon; null removes it.",
+                  "description": "Where the task happens: a saved location by place_id (its name, address and coordinates are copied), or a name, an address and/or lat and lon. A name or address matching one saved location links it; a full street address without lat and lon gets its point on the map from the server's address search (see locations in the result). null removes it.",
                   "properties": {
                     "address": {
-                      "description": "Street address.",
+                      "description": "Full street address with house number, postcode and town, as written on an invitation.",
                       "maxLength": 500,
                       "type": "string"
                     },

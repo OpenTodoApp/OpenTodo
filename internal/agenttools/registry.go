@@ -222,6 +222,8 @@ type Registry struct {
 	events EventSource
 	// eventEditor serves the calendar event tools (calendar-event-edits); nil: unavailable.
 	eventEditor EventEditor
+	// geocoder finds the point of an address an assistant wrote (agent-locations); nil: none.
+	geocoder Geocoder
 }
 
 // Options configure a Registry.
