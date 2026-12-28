@@ -6,7 +6,8 @@ import { dueUndoable, skipOccurrence } from './undoActions'
 import { undoBatch } from './undo'
 import { applyBulk } from './bulk'
 import { dueInstant, isDelivered, isDismissed, offsetLabel, relativeFireAt, snoozeUntil } from './reminderTime'
-import { addReminder, deleteReminder, dismissReminder, followSharedDueChanges, setReminderUrgent, snoozeReminder, updateReminder } from './reminders'
+import { addReminder, deleteReminder, dismissReminder, fillInheritedReminders, followSharedDueChanges, setReminderUrgent, snoozeReminder, updateReminder } from './reminders'
+import { createSubtask } from './ops'
 import type { Op } from './types'
 
 let n = 0
@@ -223,6 +224,97 @@ describe('relative reminders follow the due time', () => {
     expect((await db.reminders.get(abs))?.fire_at).toBe(local('2026-10-12', '08:00'))
     await skipOccurrence(t, { today: '2026-10-12' })
     expect((await db.reminders.get(rel))?.fire_at).toBe(local('2026-10-14', '09:15'))
+  })
+})
+
+// subtask-reminders-follow-parent: an undated subtask counts from the nearest task above with a date.
+describe('subtask reminders follow the parent', () => {
+  it('counts from the parent, moves with it, and stops at a subtask with its own date', async () => {
+    const parent = await createTask({ title: 'parent', due: { date: '2027-12-01', time: '10:00' } })
+    const sub = await createSubtask(parent, 'sub')
+    const deep = await createSubtask(sub, 'deep')
+    const dated = await createSubtask(parent, { title: 'dated', due: { date: '2027-11-20', time: '10:00' } })
+    const r = await addReminder(sub, { kind: 'relative', offset_minutes: -30 * 1440 })
+    const d = await addReminder(deep, { kind: 'relative', offset_minutes: 0 })
+    const own = await addReminder(dated, { kind: 'relative', offset_minutes: 0 })
+    expect((await db.reminders.get(r))?.fire_at).toBe(local('2027-11-01', '10:00'))
+    expect((await db.reminders.get(d))?.fire_at).toBe(local('2027-12-01', '10:00'))
+    await db.outbox.clear()
+    await updateTask(parent, { due: { date: '2028-01-05', time: '10:00' } })
+    expect((await db.reminders.get(r))?.fire_at).toBe(local('2027-12-06', '10:00'))
+    expect((await db.reminders.get(d))?.fire_at).toBe(local('2028-01-05', '10:00'))
+    expect((await db.reminders.get(own))?.fire_at).toBe(local('2027-11-20', '10:00'))
+    // One batch: the subtasks' firing times share the parent's due op stamp.
+    const out = await db.outbox.toArray()
+    const dueOp = out.find((o) => o.entity === 'task' && o.field === 'due')!
+    expect(out.filter((o) => o.entity === 'reminder' && o.field === 'fire_at').every((o) => o.ts === dueOp.ts)).toBe(true)
+    expect(out.some((o) => o.entityId === own)).toBe(false)
+    // Its own date wins; clearing it counts from the parent again.
+    await updateTask(sub, { due: { date: '2027-12-20' } })
+    expect((await db.reminders.get(r))?.fire_at).toBe(local('2027-11-20', '09:00'))
+    expect((await db.reminders.get(d))?.fire_at).toBe(local('2027-12-20', '09:00'))
+    await updateTask(sub, { due: null })
+    expect((await db.reminders.get(r))?.fire_at).toBe(local('2027-12-06', '10:00'))
+    // Clearing the parent's date leaves nothing to count from.
+    await updateTask(parent, { due: null })
+    expect((await db.reminders.get(r))?.fire_at).toBeNull()
+    expect((await db.reminders.get(d))?.fire_at).toBeNull()
+  })
+
+  it('a subtask moved under another parent follows the new one; a repeating parent rolling forward carries it', async () => {
+    const a = await createTask({ title: 'a', due: { date: '2027-03-10', time: '09:00' } })
+    const b = await createTask({ title: 'b', due: { date: '2027-04-10', time: '09:00' } })
+    await setRecurrence(b, 'every month')
+    const sub = await createSubtask(a, 'sub')
+    const r = await addReminder(sub, { kind: 'relative', offset_minutes: -1440 })
+    expect((await db.reminders.get(r))?.fire_at).toBe(local('2027-03-09', '09:00'))
+    await updateTask(sub, { parent_id: b })
+    expect((await db.reminders.get(r))?.fire_at).toBe(local('2027-04-09', '09:00'))
+    await completeTask(b, { today: '2027-04-10' })
+    expect((await db.tasks.get(b))?.due?.date).toBe('2027-05-10')
+    expect((await db.reminders.get(r))?.fire_at).toBe(local('2027-05-09', '09:00'))
+  })
+
+  it('deadline reminders count from the nearest deadline above', async () => {
+    const parent = await createTask({ title: 'parent', deadline: '2027-06-30' })
+    const sub = await createSubtask(parent, 'sub')
+    const r = await addReminder(sub, { kind: 'deadline', offset_minutes: -1440 })
+    expect((await db.reminders.get(r))?.fire_at).toBe(local('2027-06-29', '09:00'))
+    await updateTask(parent, { deadline: '2027-07-31' })
+    expect((await db.reminders.get(r))?.fire_at).toBe(local('2027-07-30', '09:00'))
+  })
+
+  it('fills reminders saved without a firing time, and a time already past stays silent', async () => {
+    const parent = await createTask({ title: 'parent', due: { date: '2027-12-01', time: '10:00' } })
+    const sub = await createSubtask(parent, 'sub')
+    const past = await createSubtask(parent, 'past')
+    const top = await createTask({ title: 'top' })
+    // As saved before the change: offset only, no firing time.
+    const ahead = 'r-ahead', gone = 'r-gone', none = 'r-none'
+    for (const [id, task, offset] of [[ahead, sub, -30 * 1440], [gone, past, -400 * 1440], [none, top, 0]] as const) {
+      await mutate('reminder', id, { task_id: task, kind: 'relative', offset_minutes: offset, fire_at: null, delivered_at: null, dismissed_at: null, created_at: 1, deleted_at: null })
+    }
+    const now = local('2027-06-01', '12:00')
+    expect(await fillInheritedReminders(now)).toBe(2)
+    const a = (await db.reminders.get(ahead))!
+    expect(a.fire_at).toBe(local('2027-11-01', '10:00'))
+    expect(a.dismissed_at).toBeNull()
+    const g = (await db.reminders.get(gone))!
+    expect(g.fire_at).toBe(local('2026-10-27', '10:00'))
+    expect(isDismissed(g)).toBe(true)
+    expect((await db.reminders.get(none))?.fire_at).toBeNull()
+    expect(await fillInheritedReminders(now)).toBe(0) // idempotent
+  })
+
+  it("another member's due change on a shared parent moves my subtask's reminder", async () => {
+    await db.memberships.put({ projectId: 'shared', role: 'editor', ownerId: 'u-owner', members: [] })
+    const parent = await createTask({ title: 'parent', project_id: 'shared', due: { date: '2027-02-10', time: '10:00' } })
+    const sub = await createSubtask(parent, 'sub')
+    const r = await addReminder(sub, { kind: 'relative', offset_minutes: -60 })
+    const remote: Op[] = [{ id: 'm1', entity: 'task', entityId: parent, field: 'due', value: { date: '2027-02-12', time: '10:00' }, ts: Date.now() + 10_000, device: 'other-member' }]
+    await applyOps(remote)
+    expect(await followSharedDueChanges(remote)).toBe(1)
+    expect((await db.reminders.get(r))?.fire_at).toBe(local('2027-02-12', '09:00'))
   })
 })
 

@@ -7,7 +7,7 @@ import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db, useDatabase } from '../lib/db'
 import { setDateTime } from '../lib/dates'
-import { createTask, resetDeviceId } from '../lib/ops'
+import { createSubtask, createTask, resetDeviceId, updateTask } from '../lib/ops'
 import { addReminder } from '../lib/reminders'
 import { click, key, render, type, waitFor } from '../ui/test-utils'
 import { RemindersField } from './RemindersField'
@@ -235,5 +235,21 @@ describe('RemindersField', () => {
     const [rem] = await reminders(id)
     expect(rem).toMatchObject({ kind: 'deadline', offset_minutes: -120, fire_at: new Date(2026, 10, 6, 7, 0).getTime() })
     await unmount()
+  })
+
+  // subtask-reminders-follow-parent D3: the panel names the date a subtask's reminder counts from, or says there is none.
+  it('names the parent a subtask reminder counts from, and says so when nothing above has a date', async () => {
+    const parent = await createTask({ title: 'Service the boiler', due: { date: '2026-12-01', time: '10:00' } })
+    const sub = await createSubtask(parent, 'Book the engineer')
+    await addReminder(sub, { kind: 'relative', offset_minutes: -30 * 1440 })
+    const { container, unmount } = await render(<RemindersField task={(await db.tasks.get(sub))!} />)
+    const note = () => container.querySelector('[data-testid="reminder-source-relative"]')?.textContent
+    await waitFor(() => !!note(), 'the source note')
+    expect(note()).toBe('Counts from the due date of “Service the boiler”.')
+    expect(container.querySelector('[data-testid="reminder-time"]')?.textContent).toContain('1 Nov')
+    await act(async () => { await updateTask(parent, { due: null }) })
+    await waitFor(() => note()?.startsWith('Not scheduled') === true, 'the no-date note')
+    expect(note()).toBe('Not scheduled: neither this task nor a task above it has a due date.')
+    unmount()
   })
 })

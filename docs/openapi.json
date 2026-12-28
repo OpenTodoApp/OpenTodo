@@ -825,6 +825,13 @@
           "details": {
             "description": "The user's own lines about them: [{label, value}], one whole value."
           },
+          "distinct_ids": {
+            "description": "A list of ids.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "gifts": {
             "type": "string"
           },
@@ -843,6 +850,13 @@
           "lives_in": {
             "description": "The town they live in and their IANA time zone, \"\" for none (OpenSpec change people-orbit, D1).",
             "type": "string"
+          },
+          "merged_ids": {
+            "description": "The people merged into this one, so that a link to one of them still leads here, and those the user said are somebody else (OpenSpec change people-merge, D3).",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           },
           "name": {
             "description": "One line of 1 to 80 characters (ciphertext for an encrypted account).",
@@ -22471,7 +22485,7 @@
     },
     "/api/v1/me": {
       "get": {
-        "description": "`{user, mfa, encryption: {enabled, keyVersion}, minClientVersion, auth, agent_excluded_projects}`; `auth` describes the credential, see [Credential introspection](https://open-todo.app/docs/api/#credential-introspection); `agent_excluded_projects` lists the projects [kept away from assistants](https://open-todo.app/docs/api/#keeping-a-project-away-from-assistants); `day_parts` is the account's [Day parts](https://open-todo.app/docs/day-parts/) preference, `energy_levels` its Energy levels switch and `time_sectors` its [Time sectors](https://open-todo.app/docs/time-sectors/) switch, so a client can read quick-add lines like the app; `time_format` is the account's [time format](https://open-todo.app/docs/settings-app/#date-and-time), `\"12h\"`, `\"24h\"` or `\"system\"` (follow the language; also when never chosen), so a client shows times like the app; `keep_open_subtasks` is true when the account [keeps open subtasks](https://open-todo.app/docs/keep-open-subtasks/), so a client completes a task's open subtasks with it otherwise, like the app; `closed_list` is `{limit, focus_date, focus, slots_date, slots}`, the account's [Today limit](https://open-todo.app/docs/today-limit/) (0 = off) and the dates and task ids of today's focus and taken slots as stored, so a client can fill Today's slots like the app (ids and dates only). The owner's session also gets `config_warnings: [{variable, message, ignored?}]`, configuration problems the server started despite (an invalid `OPENTODO_TRUSTED_PROXIES` entry, outgoing email without `OPENTODO_BASE_URL`), empty when there are none; admins, members and tokens never get the field",
+        "description": "`{user, mfa, encryption: {enabled, keyVersion}, minClientVersion, auth, agent_excluded_projects}`; `auth` describes the credential, see [Credential introspection](https://open-todo.app/docs/api/#credential-introspection); `agent_excluded_projects` lists the projects [kept away from assistants](https://open-todo.app/docs/api/#keeping-a-project-away-from-assistants); `day_parts` is the account's [Day parts](https://open-todo.app/docs/day-parts/) preference, `energy_levels` its Energy levels switch and `time_sectors` its [Time sectors](https://open-todo.app/docs/time-sectors/) switch, so a client can read quick-add lines like the app; `time_format` is the account's [time format](https://open-todo.app/docs/settings-app/#date-and-time), `\"12h\"`, `\"24h\"` or `\"system\"` (follow the language; also when never chosen), so a client shows times like the app; `favourites` is the account's stored favourites preference: `kind:id` entries in order (`project`, `label`, `view`, `note` or `list`, a built-in view such as `list:waiting`), empty when there are none. To show them like the sidebar, skip an entry of an unknown kind, for a missing, archived or deleted item, or for a saved view whose `pinned` is false, then add the saved views with `pinned` true that it does not name, by `position`; a built-in view added to the sidebar in an older version and never pinned since is not in it; `keep_open_subtasks` is true when the account [keeps open subtasks](https://open-todo.app/docs/keep-open-subtasks/), so a client completes a task's open subtasks with it otherwise, like the app; `closed_list` is `{limit, focus_date, focus, slots_date, slots}`, the account's [Today limit](https://open-todo.app/docs/today-limit/) (0 = off) and the dates and task ids of today's focus and taken slots as stored, so a client can fill Today's slots like the app (ids and dates only). The owner's session also gets `config_warnings: [{variable, message, ignored?}]`, configuration problems the server started despite (an invalid `OPENTODO_TRUSTED_PROXIES` entry, outgoing email without `OPENTODO_BASE_URL`), empty when there are none; admins, members and tokens never get the field",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#your-account-and-credentials"
         },
@@ -22510,6 +22524,7 @@
                     "keyVersion": 0
                   },
                   "energy_levels": false,
+                  "favourites": [],
                   "keep_open_subtasks": false,
                   "maps": true,
                   "mfa": {
@@ -22635,6 +22650,12 @@
                     },
                     "energy_levels": {
                       "type": "boolean"
+                    },
+                    "favourites": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
                     },
                     "keep_open_subtasks": {
                       "type": "boolean"
@@ -24854,11 +24875,11 @@
                 "example": {
                   "grants": [
                     {
-                      "clientId": "00000000-0000-4000-8000-000000000022",
+                      "clientId": "00000000-0000-4000-8000-000000000024",
                       "clientName": "Gemini",
-                      "createdAt": 1794906000249,
-                      "id": "00000000-0000-4000-8000-000000000023",
-                      "lastUsedAt": 1794906000252,
+                      "createdAt": 1794906000258,
+                      "id": "00000000-0000-4000-8000-000000000025",
+                      "lastUsedAt": 1794906000261,
                       "scope": "agent",
                       "workspaces": []
                     }
@@ -33803,10 +33824,16 @@
                       "dates": null,
                       "deleted_at": 1794906000000,
                       "details": null,
+                      "distinct_ids": [
+                        "00000000-0000-4000-8000-000000000001"
+                      ],
                       "gifts": "example",
                       "heard_on": "2026-11-20",
                       "id": "00000000-0000-4000-8000-000000000001",
                       "lives_in": "example",
+                      "merged_ids": [
+                        "00000000-0000-4000-8000-000000000001"
+                      ],
                       "name": "Ada",
                       "nickname": "Ada",
                       "pinned": false,
@@ -33867,9 +33894,15 @@
                 "dates": null,
                 "deleted_at": 1794906000000,
                 "details": null,
+                "distinct_ids": [
+                  "00000000-0000-4000-8000-000000000001"
+                ],
                 "gifts": "example",
                 "heard_on": "2026-11-20",
                 "lives_in": "example",
+                "merged_ids": [
+                  "00000000-0000-4000-8000-000000000001"
+                ],
                 "name": "Ada",
                 "nickname": "Ada",
                 "pinned": false,
@@ -33907,6 +33940,13 @@
                   "details": {
                     "description": "Lines of the user's own about the person: at most 30 {label, value} (docs/api.md \"People\")."
                   },
+                  "distinct_ids": {
+                    "description": "A list of ids.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
                   "gifts": {
                     "type": "string"
                   },
@@ -33920,6 +33960,13 @@
                   },
                   "lives_in": {
                     "type": "string"
+                  },
+                  "merged_ids": {
+                    "description": "A list of ids.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
                   },
                   "name": {
                     "type": "string"
@@ -33973,10 +34020,16 @@
                   "dates": null,
                   "deleted_at": 1794906000000,
                   "details": null,
+                  "distinct_ids": [
+                    "00000000-0000-4000-8000-000000000001"
+                  ],
                   "gifts": "example",
                   "heard_on": "2026-11-20",
                   "id": "00000000-0000-4000-8000-000000000001",
                   "lives_in": "example",
+                  "merged_ids": [
+                    "00000000-0000-4000-8000-000000000001"
+                  ],
                   "name": "Ada",
                   "nickname": "Ada",
                   "pinned": false,
@@ -34171,6 +34224,48 @@
         "x-opentodo-policy": "signed-in.full-tokens.recent"
       }
     },
+    "/api/v1/people/same": {
+      "get": {
+        "description": "`{pairs: [{people: [{id, name}, {id, name}]}], server_time}`: who may be the same person, the one saved first at the start; 409 `encryption_enabled`; see [People](https://open-todo.app/docs/api/#people)\n\nRefuses read and agent tokens.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "getPeopleSame",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "pairs": [
+                    {
+                      "people": [
+                        {
+                          "id": "00000000-0000-4000-8000-000000000016",
+                          "name": "Marco"
+                        }
+                      ]
+                    }
+                  ],
+                  "server_time": "2026-11-17T09:00:00Z"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Get people same",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "signed-in.full-tokens"
+      }
+    },
     "/api/v1/people/{id}": {
       "delete": {
         "operationId": "deletePeopleById",
@@ -34226,10 +34321,16 @@
                   "dates": null,
                   "deleted_at": 1794906000000,
                   "details": null,
+                  "distinct_ids": [
+                    "00000000-0000-4000-8000-000000000001"
+                  ],
                   "gifts": "example",
                   "heard_on": "2026-11-20",
                   "id": "00000000-0000-4000-8000-000000000001",
                   "lives_in": "example",
+                  "merged_ids": [
+                    "00000000-0000-4000-8000-000000000001"
+                  ],
                   "name": "Ada",
                   "nickname": "Ada",
                   "pinned": false,
@@ -34284,9 +34385,15 @@
                 "dates": null,
                 "deleted_at": 1794906000000,
                 "details": null,
+                "distinct_ids": [
+                  "00000000-0000-4000-8000-000000000001"
+                ],
                 "gifts": "example",
                 "heard_on": "2026-11-20",
                 "lives_in": "example",
+                "merged_ids": [
+                  "00000000-0000-4000-8000-000000000001"
+                ],
                 "name": "Ada",
                 "nickname": "Ada",
                 "pinned": false,
@@ -34324,6 +34431,13 @@
                   "details": {
                     "description": "Lines of the user's own about the person: at most 30 {label, value} (docs/api.md \"People\")."
                   },
+                  "distinct_ids": {
+                    "description": "A list of ids.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
                   "gifts": {
                     "type": "string"
                   },
@@ -34337,6 +34451,13 @@
                   },
                   "lives_in": {
                     "type": "string"
+                  },
+                  "merged_ids": {
+                    "description": "A list of ids.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
                   },
                   "name": {
                     "type": "string"
@@ -34390,10 +34511,16 @@
                   "dates": null,
                   "deleted_at": 1794906000000,
                   "details": null,
+                  "distinct_ids": [
+                    "00000000-0000-4000-8000-000000000001"
+                  ],
                   "gifts": "example",
                   "heard_on": "2026-11-20",
                   "id": "00000000-0000-4000-8000-000000000001",
                   "lives_in": "example",
+                  "merged_ids": [
+                    "00000000-0000-4000-8000-000000000001"
+                  ],
                   "name": "Ada",
                   "nickname": "Ada",
                   "pinned": false,
@@ -34423,6 +34550,90 @@
           "People"
         ],
         "x-opentodo-policy": "signed-in"
+      }
+    },
+    "/api/v1/people/{id}/merge": {
+      "post": {
+        "description": "`{other}`: makes `other` part of the person, with their tasks, ties and links in notes → the person; 400 when the two hold more than one person can, 409 `encryption_enabled`\n\nRefuses read and agent tokens.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "postPeopleByIdMerge",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "other": "00000000-0000-4000-8000-000000000017"
+              },
+              "schema": {
+                "properties": {
+                  "other": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "other"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "about": "",
+                  "circle_ids": [],
+                  "created_at": 1794906000142,
+                  "dates": [],
+                  "details": [],
+                  "distinct_ids": [],
+                  "gifts": "",
+                  "heard_on": null,
+                  "id": "00000000-0000-4000-8000-000000000016",
+                  "lives_in": "",
+                  "merged_ids": [
+                    "00000000-0000-4000-8000-000000000017"
+                  ],
+                  "name": "Marco",
+                  "nickname": "",
+                  "pinned": false,
+                  "position": 1794906000142,
+                  "private": false,
+                  "quiet_until": null,
+                  "remember": "",
+                  "timezone": "",
+                  "ways": []
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "People merge",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "signed-in.full-tokens"
       }
     },
     "/api/v1/people/{id}/tasks": {
@@ -53489,7 +53700,7 @@
                   "body_version": "0",
                   "co_assignees": [],
                   "completed_at": null,
-                  "created_at": 1794906000197,
+                  "created_at": 1794906000206,
                   "created_by": "00000000-0000-4000-8000-000000000001",
                   "deleted_at": null,
                   "due": {
@@ -53497,16 +53708,16 @@
                   },
                   "energy": null,
                   "fields": {},
-                  "id": "00000000-0000-4000-8000-000000000016",
+                  "id": "00000000-0000-4000-8000-000000000018",
                   "occurrence_date": "2026-11-27",
                   "origin": null,
-                  "position": 1794906000193,
+                  "position": 1794906000202,
                   "priority": 4,
                   "project_id": null,
                   "recurrence": null,
                   "rotation": [],
                   "sector": null,
-                  "series_id": "00000000-0000-4000-8000-000000000017",
+                  "series_id": "00000000-0000-4000-8000-000000000019",
                   "skipped": false,
                   "title": "Water the plants and the herbs"
                 }
@@ -53561,9 +53772,9 @@
                   "appends": [],
                   "body_version": "0",
                   "co_assignees": [],
-                  "completed_at": 1794906000207,
+                  "completed_at": 1794906000216,
                   "completed_by": "00000000-0000-4000-8000-000000000001",
-                  "created_at": 1794906000207,
+                  "created_at": 1794906000216,
                   "created_by": "00000000-0000-4000-8000-000000000001",
                   "deleted_at": null,
                   "due": {
@@ -53571,16 +53782,16 @@
                   },
                   "energy": null,
                   "fields": {},
-                  "id": "00000000-0000-4000-8000-000000000019",
+                  "id": "00000000-0000-4000-8000-000000000021",
                   "occurrence_date": "2026-11-20",
                   "origin": null,
-                  "position": 1794906000193,
+                  "position": 1794906000202,
                   "priority": 4,
                   "project_id": null,
                   "recurrence": null,
                   "rotation": [],
                   "sector": null,
-                  "series_id": "00000000-0000-4000-8000-000000000017",
+                  "series_id": "00000000-0000-4000-8000-000000000019",
                   "skipped": false,
                   "title": "Water the plants"
                 }
@@ -53635,9 +53846,9 @@
                   "appends": [],
                   "body_version": "0",
                   "co_assignees": [],
-                  "completed_at": 1794906000202,
+                  "completed_at": 1794906000211,
                   "completed_by": "00000000-0000-4000-8000-000000000001",
-                  "created_at": 1794906000202,
+                  "created_at": 1794906000211,
                   "created_by": "00000000-0000-4000-8000-000000000001",
                   "deleted_at": null,
                   "due": {
@@ -53645,16 +53856,16 @@
                   },
                   "energy": null,
                   "fields": {},
-                  "id": "00000000-0000-4000-8000-000000000018",
+                  "id": "00000000-0000-4000-8000-000000000020",
                   "occurrence_date": "2026-12-04",
                   "origin": null,
-                  "position": 1794906000193,
+                  "position": 1794906000202,
                   "priority": 4,
                   "project_id": null,
                   "recurrence": null,
                   "rotation": [],
                   "sector": null,
-                  "series_id": "00000000-0000-4000-8000-000000000017",
+                  "series_id": "00000000-0000-4000-8000-000000000019",
                   "skipped": true,
                   "title": "Water the plants"
                 }
@@ -54357,7 +54568,7 @@
                   "body_version": "0",
                   "co_assignees": [],
                   "completed_at": null,
-                  "created_at": 1794906000216,
+                  "created_at": 1794906000225,
                   "created_by": "00000000-0000-4000-8000-000000000001",
                   "deleted_at": null,
                   "due": {
@@ -54366,9 +54577,9 @@
                   },
                   "energy": null,
                   "fields": {},
-                  "id": "00000000-0000-4000-8000-000000000020",
+                  "id": "00000000-0000-4000-8000-000000000022",
                   "origin": null,
-                  "position": 1794906000212,
+                  "position": 1794906000221,
                   "priority": 4,
                   "project_id": null,
                   "recurrence": "every weekday",
@@ -54378,7 +54589,7 @@
                   "skipped": false,
                   "split_from": {
                     "date": "2026-11-25",
-                    "series": "00000000-0000-4000-8000-000000000021"
+                    "series": "00000000-0000-4000-8000-000000000023"
                   },
                   "title": "Study with Ada"
                 }
@@ -62384,7 +62595,7 @@
       "name": "Notification channels"
     },
     {
-      "description": "A person is someone you keep in [People](https://open-todo.app/docs/people/) (OpenSpec change `people`). They have no account here and OpenTodo never contacts them. A person has `name` (one line of 1 to 80 characters, required on create), `nickname`, `ways` (at most 30 `{kind, label, value}`: `kind` is `phone`, `email`, `address` or `link`, `value` 1 to 500 characters), `about`, `remember`, `dates` (at most 20 `{kind, label, date}`: `kind` is `birthday` or `other`, which needs a `label`; `date` is `YYYY-MM-DD`, or `--MM-DD` without the year), `gifts`, `circle_ids`, `heard_on` (the day you were last in touch), `quiet_until` (not shown in Today before that day), `lives_in` (at most 120 characters), `timezone` (an IANA name or empty), `details` (at most 30 `{label, value}`), `pinned`, `private`, `position`, `created_at` and `deleted_at`. A circle groups them (OpenSpec change `people-in-touch`): `name` (1 to 80 characters), `color`, `every` (the days between two times you want to hear from the people in it, 0 for no rhythm), `position`, `created_at` and `deleted_at`. Both are personal: another account's id answers 404. Anything invalid is 400 `invalid_input` naming the field. `DELETE` is a tombstone. `read` and `agent` tokens, which AI tools hold, get 403 `insufficient_scope` on every people and circles route and an export without either; a token limited to workspaces sees none. On an [end-to-end encrypted](https://open-todo.app/docs/e2ee/) account the name, nickname, ways, about, remember, dates, gifts, lives_in, timezone, details, a circle's name and a tie's kind are ciphertext.",
+      "description": "A person is someone you keep in [People](https://open-todo.app/docs/people/) (OpenSpec change `people`). They have no account here and OpenTodo never contacts them. A person has `name` (one line of 1 to 80 characters, required on create), `nickname`, `ways` (at most 30 `{kind, label, value}`: `kind` is `phone`, `email`, `address` or `link`, `value` 1 to 500 characters), `about`, `remember`, `dates` (at most 20 `{kind, label, date}`: `kind` is `birthday` or `other`, which needs a `label`; `date` is `YYYY-MM-DD`, or `--MM-DD` without the year), `gifts`, `circle_ids`, `heard_on` (the day you were last in touch), `quiet_until` (not shown in Today before that day), `lives_in` (at most 120 characters), `timezone` (an IANA name or empty), `details` (at most 30 `{label, value}`), `merged_ids` (who was merged into them), `distinct_ids` (who is somebody else, though they look the same), `pinned`, `private`, `position`, `created_at` and `deleted_at`. A circle groups them (OpenSpec change `people-in-touch`): `name` (1 to 80 characters), `color`, `every` (the days between two times you want to hear from the people in it, 0 for no rhythm), `position`, `created_at` and `deleted_at`. Both are personal: another account's id answers 404. Anything invalid is 400 `invalid_input` naming the field. `DELETE` is a tombstone. `read` and `agent` tokens, which AI tools hold, get 403 `insufficient_scope` on every people and circles route and an export without either; a token limited to workspaces sees none. On an [end-to-end encrypted](https://open-todo.app/docs/e2ee/) account the name, nickname, ways, about, remember, dates, gifts, lives_in, timezone, details, a circle's name and a tie's kind are ciphertext.",
       "externalDocs": {
         "url": "https://open-todo.app/docs/api/#people"
       },

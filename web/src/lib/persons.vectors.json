@@ -1090,5 +1090,743 @@
     ]
    ]
   }
- }
+ },
+ "same": {
+  "people": [
+   {
+    "id": "a1",
+    "name": "Anna Bianchi",
+    "created_at": 5,
+    "ways": [
+     {
+      "kind": "phone",
+      "label": "",
+      "value": "+39 02 5550 0100"
+     }
+    ]
+   },
+   {
+    "id": "a2",
+    "name": "Bianchi, Anna",
+    "created_at": 3
+   },
+   {
+    "id": "d1",
+    "name": "Dario Neri",
+    "created_at": 1,
+    "distinct_ids": [
+     "d2"
+    ]
+   },
+   {
+    "id": "d2",
+    "name": "Dario Neri",
+    "created_at": 2
+   },
+   {
+    "id": "g1",
+    "name": "Gone Twin",
+    "created_at": 1
+   },
+   {
+    "id": "g2",
+    "name": "Gone Twin",
+    "created_at": 2,
+    "deleted_at": 9
+   },
+   {
+    "id": "i1",
+    "name": "Inês Duarte",
+    "created_at": 1
+   },
+   {
+    "id": "i2",
+    "name": "Ines Duarte",
+    "created_at": 2
+   },
+   {
+    "id": "l1",
+    "name": "Luca Bianchi",
+    "created_at": 1,
+    "ways": [
+     {
+      "kind": "phone",
+      "label": "",
+      "value": "02 5550 0100"
+     }
+    ]
+   },
+   {
+    "id": "m1",
+    "name": "Marta Ferri",
+    "created_at": 1,
+    "ways": [
+     {
+      "kind": "phone",
+      "label": "",
+      "value": "+39 333 555 0142"
+     }
+    ]
+   },
+   {
+    "id": "m2",
+    "name": "Marta F.",
+    "created_at": 2,
+    "ways": [
+     {
+      "kind": "phone",
+      "label": "",
+      "value": "333-555-0142"
+     }
+    ]
+   },
+   {
+    "id": "m3",
+    "name": "Marta Rossi",
+    "created_at": 3
+   },
+   {
+    "id": "o1",
+    "name": "Omar Haddad",
+    "created_at": 1
+   },
+   {
+    "id": "o2",
+    "name": "Omar Hadad",
+    "created_at": 2
+   },
+   {
+    "id": "p1",
+    "name": "Paolo Verdi",
+    "created_at": 1,
+    "nickname": "Pablo"
+   },
+   {
+    "id": "p2",
+    "name": "Pablo",
+    "created_at": 2
+   },
+   {
+    "id": "r1",
+    "name": "Rosa",
+    "created_at": 1,
+    "ways": [
+     {
+      "kind": "email",
+      "label": "",
+      "value": "Rosa@example.com"
+     }
+    ]
+   },
+   {
+    "id": "r2",
+    "name": "R. Greco",
+    "created_at": 2,
+    "ways": [
+     {
+      "kind": "email",
+      "label": "",
+      "value": "rosa@example.com"
+     }
+    ]
+   },
+   {
+    "id": "z0",
+    "name": "Zeno",
+    "created_at": 0,
+    "ways": [
+     {
+      "kind": "email",
+      "label": "",
+      "value": "info@example.com"
+     }
+    ]
+   },
+   {
+    "id": "z1",
+    "name": "Yara",
+    "created_at": 1,
+    "ways": [
+     {
+      "kind": "email",
+      "label": "",
+      "value": "info@example.com"
+     }
+    ]
+   },
+   {
+    "id": "z2",
+    "name": "Xenia",
+    "created_at": 2,
+    "ways": [
+     {
+      "kind": "email",
+      "label": "",
+      "value": "info@example.com"
+     }
+    ]
+   },
+   {
+    "id": "z3",
+    "name": "Walter",
+    "created_at": 3,
+    "ways": [
+     {
+      "kind": "email",
+      "label": "",
+      "value": "info@example.com"
+     }
+    ]
+   },
+   {
+    "id": "z4",
+    "name": "Vera",
+    "created_at": 4,
+    "ways": [
+     {
+      "kind": "email",
+      "label": "",
+      "value": "info@example.com"
+     }
+    ]
+   },
+   {
+    "id": "s1",
+    "name": "Mario Rossi",
+    "created_at": 1
+   },
+   {
+    "id": "s2",
+    "name": "Maria Rossi",
+    "created_at": 2
+   },
+   {
+    "id": "e1",
+    "name": "🙂",
+    "created_at": 1
+   },
+   {
+    "id": "e2",
+    "name": "🙂🙂",
+    "created_at": 2
+   }
+  ],
+  "pairs": [
+   [
+    "a2",
+    "a1"
+   ],
+   [
+    "i1",
+    "i2"
+   ],
+   [
+    "m1",
+    "m2"
+   ],
+   [
+    "o1",
+    "o2"
+   ],
+   [
+    "p1",
+    "p2"
+   ],
+   [
+    "r1",
+    "r2"
+   ]
+  ]
+ },
+ "merge": [
+  {
+   "name": "an empty one takes everything",
+   "keep": {
+    "id": "a",
+    "name": "Marta Ferri"
+   },
+   "other": {
+    "id": "b",
+    "name": "marta ferri",
+    "nickname": "Marti",
+    "ways": [
+     {
+      "kind": "email",
+      "label": "Work",
+      "value": "m@example.com"
+     }
+    ],
+    "about": "Potter",
+    "remember": "Nuts",
+    "gifts": "A record",
+    "dates": [
+     {
+      "kind": "birthday",
+      "label": "",
+      "date": "1986-01-05"
+     }
+    ],
+    "details": [
+     {
+      "label": "Shoe size",
+      "value": "38"
+     }
+    ],
+    "lives_in": "Lisbon",
+    "timezone": "Europe/Lisbon",
+    "circle_ids": [
+     "c"
+    ],
+    "heard_on": "2026-12-01",
+    "quiet_until": "2027-01-01",
+    "pinned": true,
+    "private": true
+   },
+   "out": {
+    "nickname": "Marti",
+    "ways": [
+     {
+      "kind": "email",
+      "label": "Work",
+      "value": "m@example.com"
+     }
+    ],
+    "about": "Potter",
+    "remember": "Nuts",
+    "gifts": "A record",
+    "dates": [
+     {
+      "kind": "birthday",
+      "label": "",
+      "date": "1986-01-05"
+     }
+    ],
+    "details": [
+     {
+      "label": "Shoe size",
+      "value": "38"
+     }
+    ],
+    "lives_in": "Lisbon",
+    "timezone": "Europe/Lisbon",
+    "circle_ids": [
+     "c"
+    ],
+    "heard_on": "2026-12-01",
+    "quiet_until": "2027-01-01",
+    "pinned": true,
+    "private": true,
+    "merged_ids": [
+     "b"
+    ],
+    "distinct_ids": []
+   }
+  },
+  {
+   "name": "what is on both stays once, what differs is remembered",
+   "keep": {
+    "id": "a",
+    "name": "Marta Ferri",
+    "nickname": "Marti",
+    "ways": [
+     {
+      "kind": "phone",
+      "label": "Mobile",
+      "value": "+39 333 555 0142"
+     }
+    ],
+    "about": "Potter",
+    "dates": [
+     {
+      "kind": "birthday",
+      "label": "",
+      "date": "--01-05"
+     },
+     {
+      "kind": "other",
+      "label": "Wedding",
+      "date": "2010-06-12"
+     }
+    ],
+    "lives_in": "Lisbon",
+    "circle_ids": [
+     "c",
+     "d"
+    ],
+    "heard_on": "2026-12-05",
+    "merged_ids": [
+     "x"
+    ],
+    "distinct_ids": [
+     "b",
+     "y"
+    ]
+   },
+   "other": {
+    "id": "b",
+    "name": "Marta F.",
+    "nickname": "Emme",
+    "ways": [
+     {
+      "kind": "phone",
+      "label": "",
+      "value": "333 555 0142"
+     },
+     {
+      "kind": "email",
+      "label": "",
+      "value": "m@example.com"
+     }
+    ],
+    "about": "Potter",
+    "remember": "Vegetarian",
+    "dates": [
+     {
+      "kind": "birthday",
+      "label": "",
+      "date": "1986-01-05"
+     },
+     {
+      "kind": "other",
+      "label": "wedding",
+      "date": "2010-06-12"
+     }
+    ],
+    "lives_in": "Porto",
+    "timezone": "Europe/Lisbon",
+    "circle_ids": [
+     "d",
+     "e"
+    ],
+    "heard_on": "2026-11-05",
+    "merged_ids": [
+     "z"
+    ],
+    "distinct_ids": [
+     "a",
+     "w"
+    ]
+   },
+   "out": {
+    "nickname": "Marti",
+    "ways": [
+     {
+      "kind": "phone",
+      "label": "Mobile",
+      "value": "+39 333 555 0142"
+     },
+     {
+      "kind": "email",
+      "label": "",
+      "value": "m@example.com"
+     }
+    ],
+    "about": "Potter",
+    "remember": "Vegetarian\n\nMarta F. · Emme · Porto",
+    "gifts": "",
+    "dates": [
+     {
+      "kind": "birthday",
+      "label": "",
+      "date": "1986-01-05"
+     },
+     {
+      "kind": "other",
+      "label": "Wedding",
+      "date": "2010-06-12"
+     }
+    ],
+    "details": [],
+    "lives_in": "Lisbon",
+    "timezone": "",
+    "circle_ids": [
+     "c",
+     "d",
+     "e"
+    ],
+    "heard_on": "2026-12-05",
+    "quiet_until": null,
+    "pinned": false,
+    "private": false,
+    "merged_ids": [
+     "x",
+     "b",
+     "z"
+    ],
+    "distinct_ids": [
+     "y",
+     "w"
+    ]
+   }
+  },
+  {
+   "name": "another name becomes the nickname, another birthday a line",
+   "keep": {
+    "id": "a",
+    "name": "Omar Haddad",
+    "dates": [
+     {
+      "kind": "birthday",
+      "label": "",
+      "date": "1990-03-04"
+     }
+    ],
+    "about": "Chef"
+   },
+   "other": {
+    "id": "b",
+    "name": "Omar H.",
+    "dates": [
+     {
+      "kind": "birthday",
+      "label": "",
+      "date": "1990-04-03"
+     }
+    ],
+    "about": "Climbs"
+   },
+   "out": {
+    "nickname": "Omar H.",
+    "ways": [],
+    "about": "Chef\n\nClimbs",
+    "remember": "1990-04-03",
+    "gifts": "",
+    "dates": [
+     {
+      "kind": "birthday",
+      "label": "",
+      "date": "1990-03-04"
+     }
+    ],
+    "details": [],
+    "lives_in": "",
+    "timezone": "",
+    "circle_ids": [],
+    "heard_on": null,
+    "quiet_until": null,
+    "pinned": false,
+    "private": false,
+    "merged_ids": [
+     "b"
+    ],
+    "distinct_ids": []
+   }
+  },
+  {
+   "name": "too many ways",
+   "keep": {
+    "id": "a",
+    "name": "A",
+    "ways": [
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://a.example/0"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://a.example/1"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://a.example/2"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://a.example/3"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://a.example/4"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://a.example/5"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://a.example/6"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://a.example/7"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://a.example/8"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://a.example/9"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://a.example/10"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://a.example/11"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://a.example/12"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://a.example/13"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://a.example/14"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://a.example/15"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://a.example/16"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://a.example/17"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://a.example/18"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://a.example/19"
+     }
+    ]
+   },
+   "other": {
+    "id": "b",
+    "name": "A",
+    "ways": [
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://b.example/0"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://b.example/1"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://b.example/2"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://b.example/3"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://b.example/4"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://b.example/5"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://b.example/6"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://b.example/7"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://b.example/8"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://b.example/9"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://b.example/10"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://b.example/11"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://b.example/12"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://b.example/13"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://b.example/14"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://b.example/15"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://b.example/16"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://b.example/17"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://b.example/18"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://b.example/19"
+     }
+    ]
+   },
+   "out": null
+  }
+ ]
 }

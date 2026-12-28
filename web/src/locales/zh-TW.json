@@ -4160,6 +4160,17 @@
   "Pending": "待處理",
   "Pending invite links": "待處理的邀請連結",
   "People": "人員",
+  "Compare": "比較",
+  "Merge with…": "與其他人合併…",
+  "Name to keep": "保留的名字",
+  "The same person?": "是同一個人嗎？",
+  "Together they hold more than one person can. Remove something from one of them first.": "兩人合起來超過一個人能儲存的內容。請先從其中一人刪去一些。",
+  "Two different people": "是兩個人",
+  "{a} and {b} are different people": "{a}和{b}是不同的人",
+  "{a} and {b} may be the same person.": "{a}和{b}可能是同一個人。",
+  "{a} and {b} merged": "已合併{a}和{b}",
+  "{n, plural, one {# pair of people may be the same.} other {# pairs of people may be the same.}}": "{n, plural, other {有 # 對可能是同一個人。}}",
+  "Go to People": "前往人員",
   "People can connect a CalDAV, Google or Microsoft calendar; tasks and events stay in step.": "人員可連結 CalDAV、Google 或 Microsoft 行事曆；任務與活動即可保持同步。",
   "People can let an app or agent with a dedicated token change their tasks.": "人員可允許持有專屬權杖的應用程式或代理程式變更其任務。",
   "People can send their notifications to ntfy, Pushover, Gotify or a webhook.": "人員可將通知傳送至 ntfy、Pushover、Gotify 或 webhook。",
@@ -8738,5 +8749,9 @@
   "Download a backup": "下載備份",
   "Every account, task, note, file and setting, with all sign-in data. Keep it private.": "所有帳號、任務、筆記、檔案和設定，以及所有人的登入資料。請妥善保管。",
   "The whole server as it is now, in one file you can restore here or on another server.": "整個伺服器目前的狀態，存成一個檔案，可在此處或其他伺服器上還原。",
-  "New saved location: {name}": "新的已儲存地點：{name}"
+  "New saved location: {name}": "新的已儲存地點：{name}",
+  "Not scheduled: neither this task nor a task above it has a deadline.": "未排程：此任務及其上層任務皆未設截止日期。",
+  "Not scheduled: neither this task nor a task above it has a due date.": "未排程：此任務及其上層任務皆未設到期日。",
+  "Counts from the deadline of “{title}”.": "從「{title}」的截止日期起算。",
+  "Counts from the due date of “{title}”.": "從「{title}」的到期日起算。"
 }

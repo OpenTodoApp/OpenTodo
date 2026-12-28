@@ -268,12 +268,13 @@ The [people you keep](people.md) are other people's data, so their tools have a 
 
 | Tool | Arguments | Notes |
 | --- | --- | --- |
-| `list_people` | `query`, `to_hear_from` | `{people:[{id, untrusted_text:{name,nickname}, pinned, circle_ids, heard_on, to_hear_from, open_tasks:{waiting,talk,about}}], circles:[{id, every, untrusted_text:{name}}], total, today, server_time}`: by name, with the number of open tasks in each group; at most 200. `to_hear_from: true` gives only those not heard from for longer than their circles' rhythm. A circle is listed with somebody you may see in it, not while empty |
+| `list_people` | `query`, `to_hear_from`, `maybe_same` | `{people:[{id, untrusted_text:{name,nickname}, pinned, circle_ids, heard_on, to_hear_from, open_tasks:{waiting,talk,about}}], circles:[{id, every, untrusted_text:{name}}], total, today, server_time}`: by name, with the number of open tasks in each group; at most 200. `to_hear_from: true` gives only those not heard from for longer than their circles' rhythm. A circle is listed with somebody you may see in it, not while empty. `maybe_same: true` adds `maybe_same`, `[{people:[{id, untrusted_text:{name}}, …]}]`: the pairs who may be one person |
 | `get_person` | `id` (required), `timezone` | `{person, open_tasks:{waiting:[…],talk:[…],about:[…]}, today, timezone, server_time}`: `untrusted_text` adds `ways`, `about`, `remember`, `gifts`, `lives_in`, `details`, `ties` (what other people are to them) and `dates` (the next one first), the tasks are as in `list_tasks`, and `linked_from` lists the notes that link to them, as in `get_note` |
 | `create_person` | `name` (required), `nickname`, `ways` (`[{kind, label, value}]`), `about`, `remember`, `dates` (`[{kind, label, date}]`), `gifts`, `lives_in`, `timezone`, `details` (`[{label, value}]`), `circle_ids`, `heard_on`, `pinned`, `client_request_id` | An existing person with the same name is returned with status `exists` |
-| `update_person` | `id` plus any of the fields above | `ways`, `dates`, `details` and `circle_ids` replace the whole list. No tool makes or changes a circle, deletes a person or hides one from AI apps |
+| `update_person` | `id` plus any of the fields above | `ways`, `dates`, `details` and `circle_ids` replace the whole list. No tool makes or changes a circle, deletes a person other than by merging or hides one from AI apps |
 | `link_task_to_person` | `task_id`, `person_id`, `group` (`waiting`, `talk`, `about` or `none`) | `waiting` makes the task wait on them, which removes its assignees; `none` takes it off them |
 | `tie_people` | `person_id`, `other_id`, `kind` | Says what `other_id` is to `person_id`, such as `parent`; it shows on both, each from its own side. An empty `kind` takes the tie away |
+| `merge_people` | `keep_id`, `other_id` | Makes two people who are the same one: `keep_id` keeps their name and takes everything else of `other_id`, who is gone; `get_person` with the old id answers with the person kept |
 
 The first two are read tools, for any token; the others also need everything a change needs.
 

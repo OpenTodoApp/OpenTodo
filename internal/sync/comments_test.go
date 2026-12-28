@@ -6,9 +6,11 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
+	"github.com/OpenTodoApp/opentodo/internal/e2ee"
 	"github.com/OpenTodoApp/opentodo/internal/notify"
 )
 
@@ -268,7 +270,7 @@ func TestMentionNotifiesMember(t *testing.T) {
 	inbox := notify.NewInApp(f.s.db, nil)
 	f.s.AddSink(rec)
 	f.s.AddSink(inbox)
-	f.apply("alice", "A", f.commentOps("c1", "t1", "alice", "Can you   check\nthis @bob?", f.op("comment", "c1", "mentions", `["bob","alice","mallory"]`))...)
+	f.apply("alice", "A", f.commentOps("c1", "t1", "alice", "Can you   **check**\nthis @bob?", f.op("comment", "c1", "mentions", `["bob","alice","mallory"]`))...)
 	if len(rec.events) != 1 {
 		t.Fatalf("events = %+v", rec.events)
 	}
@@ -291,6 +293,27 @@ func TestMentionNotifiesMember(t *testing.T) {
 	f.apply("alice", "A", f.commentOps("c2", "inbox", "alice", "@bob", f.op("comment", "c2", "mentions", `["bob"]`))...)
 	if len(rec.events) != 2 {
 		t.Fatalf("personal mention notified: %+v", rec.events)
+	}
+}
+
+func TestExcerptIsPlainText(t *testing.T) {
+	for in, want := range map[string]string{
+		"**Danke** @ada, see [the plan](https://example.org)": "Danke @ada, see the plan",
+		"## Plan\n\n- [ ] call `Marco` about snake_case":      "Plan call Marco about snake_case",
+		// Ciphertext is left as stored.
+		e2ee.PrefixV1 + "_ab**cd_": e2ee.PrefixV1 + "_ab**cd_",
+	} {
+		if got := excerpt(in, 140); got != want {
+			t.Errorf("excerpt(%q) = %q, want %q", in, got, want)
+		}
+	}
+	// The cut comes after the stripping.
+	if got := excerpt("see [the plan](https://example.org/p) now", 10); got != "see the p…" {
+		t.Errorf("cut excerpt = %q", got)
+	}
+	// Only the start is read: the emphasis signs would all be stripped away.
+	if got := excerpt("x "+strings.Repeat("*", excerptScan)+" tail", 140); got != "x" {
+		t.Errorf("long excerpt = %q", got)
 	}
 }
 

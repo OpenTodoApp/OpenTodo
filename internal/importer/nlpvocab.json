@@ -2308,6 +2308,188 @@
       "e.m."
     ]
   },
+  "da": {
+    "dayMonthOrder": "DM",
+    "dayWords": {
+      "i dag": 0,
+      "i aften": 0,
+      "i morgen": 1,
+      "i overmorgen": 2,
+      "overmorgen": 2
+    },
+    "weekdays": [
+      [
+        "mandag",
+        "man.",
+        "man",
+        "mandagen"
+      ],
+      [
+        "tirsdag",
+        "tir.",
+        "tir",
+        "tirs.",
+        "tirsdagen"
+      ],
+      [
+        "onsdag",
+        "ons.",
+        "ons",
+        "onsdagen"
+      ],
+      [
+        "torsdag",
+        "tor.",
+        "tor",
+        "tors.",
+        "torsdagen"
+      ],
+      [
+        "fredag",
+        "fre.",
+        "fre",
+        "fredagen"
+      ],
+      [
+        "lørdag",
+        "lør.",
+        "lør",
+        "lørdagen"
+      ],
+      [
+        "søndag",
+        "søn.",
+        "søn",
+        "søndagen"
+      ]
+    ],
+    "months": [
+      {
+        "names": [
+          "januar"
+        ],
+        "abbr": [
+          "jan"
+        ]
+      },
+      {
+        "names": [
+          "februar"
+        ],
+        "abbr": [
+          "feb"
+        ]
+      },
+      {
+        "names": [
+          "marts"
+        ],
+        "abbr": [
+          "mar"
+        ]
+      },
+      {
+        "names": [
+          "april"
+        ],
+        "abbr": [
+          "apr"
+        ]
+      },
+      {
+        "names": [
+          "maj"
+        ],
+        "abbr": []
+      },
+      {
+        "names": [
+          "juni"
+        ],
+        "abbr": [
+          "jun"
+        ]
+      },
+      {
+        "names": [
+          "juli"
+        ],
+        "abbr": [
+          "jul"
+        ]
+      },
+      {
+        "names": [
+          "august"
+        ],
+        "abbr": [
+          "aug"
+        ]
+      },
+      {
+        "names": [
+          "september"
+        ],
+        "abbr": [
+          "sep",
+          "sept"
+        ]
+      },
+      {
+        "names": [
+          "oktober"
+        ],
+        "abbr": [
+          "okt"
+        ]
+      },
+      {
+        "names": [
+          "november"
+        ],
+        "abbr": [
+          "nov"
+        ]
+      },
+      {
+        "names": [
+          "december"
+        ],
+        "abbr": [
+          "dec"
+        ]
+      }
+    ],
+    "units": {
+      "day": [
+        "dag",
+        "dage"
+      ],
+      "week": [
+        "uge",
+        "uger"
+      ],
+      "month": [
+        "maned",
+        "maneder"
+      ]
+    },
+    "ofWords": [],
+    "atWords": [
+      "kl.",
+      "kl",
+      "klokken"
+    ],
+    "hourWords": [],
+    "am": [
+      "om morgenen",
+      "om formiddagen"
+    ],
+    "pm": [
+      "om eftermiddagen",
+      "om aftenen"
+    ]
+  },
   "uk": {
     "dayMonthOrder": "DM",
     "dayWords": {

@@ -14,6 +14,7 @@ import { addTaskWith, canWait, deletePerson, heardFrom, hidePersonFromAi, notNow
 import { useMemberships } from '../../lib/localData'
 import { timeIn } from '../../lib/peoplePlaces'
 import { detailsOf, openCount, PERSON_ROLES, waysOf, type OpenWith, type PersonRole } from '../../lib/persons'
+import { readable as isReadable } from '../../lib/peopleMerge'
 import { nextMeetings } from '../../lib/personMeetings'
 import { everyOf, heardDays, inCircle, nextDates, SOON_DAYS } from '../../lib/touch'
 import type { CalendarEvent, CalendarSubscription, Circle, Person, PersonWay, Task } from '../../lib/types'
@@ -29,12 +30,13 @@ import { useNowMinutes } from '../calendar/useNowMinutes'
 import { navigate } from '../router'
 import { useToday, useViewerZone } from '../useViews'
 import { CircleForm } from './CircleForm'
+import { MergeWith } from './MergePeople'
 import { PersonFace, personHue } from './PersonFace'
 import { PersonForm } from './PersonForm'
 import { PersonTies } from './PersonTies'
 import { WaitingOnThem } from '../../lib/waitingOnThem'
 import { usePersons } from './usePeopleModel'
-import { dateLabel, dayWords, everyWords, openTasksWords, ROLE_LABEL, yearsWords } from './words'
+import { dateLabel, dayWords, everyWords, openTasksWords, ROLE_LABEL, WAY_LABEL, yearsWords } from './words'
 
 const NOTHING: OpenWith = { waiting: [], talk: [], about: [] }
 
@@ -61,8 +63,6 @@ function wayHref(w: PersonWay): string | null {
   return w.kind === 'link' ? safeHref(/^[a-z][a-z\d+.-]*:/i.test(w.value) ? w.value : `https://${w.value}`) : null
 }
 
-const KIND_LABEL: Record<PersonWay['kind'], () => string> = { phone: () => t('Phone'), email: () => t('Email'), address: () => t('Address'), link: () => t('Link') }
-
 /** On a phone the details are cards of rows, as a task's facts are; beside the tasks they are plain. */
 const CARD = '@max-3xl:overflow-hidden @max-3xl:rounded-phone-card @max-3xl:bg-surface @max-3xl:shadow-1 @max-3xl:dark:bg-raised'
 const NOTE = `user-text whitespace-pre-line text-body text-default ${CARD} @max-3xl:px-4 @max-3xl:py-3`
@@ -71,7 +71,7 @@ const NOTE = `user-text whitespace-pre-line text-body text-default ${CARD} @max-
 function Way({ way }: { way: PersonWay }) {
   const href = wayHref(way)
   const inner = <>
-    <span className="block text-meta text-muted first-letter:uppercase">{way.label || (KIND_LABEL[way.kind] ?? KIND_LABEL.link)()}</span>
+    <span className="block text-meta text-muted first-letter:uppercase">{way.label || (WAY_LABEL[way.kind] ?? WAY_LABEL.link)()}</span>
     <span className={`user-text block whitespace-pre-line text-body ${href ? 'text-accent group-hover:underline' : 'text-default'}`}>{way.value}</span>
   </>
   const row = 'group block min-w-0 py-1.5 @max-3xl:min-h-12 @max-3xl:px-4 @max-3xl:py-2'
@@ -255,10 +255,11 @@ function Details({ person, people, circles, due, onEdit }: CircleProps & { perso
   )
 }
 
-export function PersonPage({ person, open = NOTHING, tasks, ...touch }: CircleProps & { person: Person; open?: OpenWith; tasks: readonly Task[] }) {
+export function PersonPage({ person, open = NOTHING, tasks, ...touch }: CircleProps & { person: Person; open?: OpenWith; tasks: readonly Task[]; everyone: ReadonlyMap<string, OpenWith> }) {
   const [side, setSide] = useState<'open' | 'details'>('open')
   const [adding, setAdding] = useState<PersonRole | null>(null)
   const [editing, setEditing] = useState(false)
+  const [merging, setMerging] = useState(false)
   const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
 
   const groups = PERSON_ROLES.map((role): TaskGroup => ({
@@ -270,7 +271,7 @@ export function PersonPage({ person, open = NOTHING, tasks, ...touch }: CirclePr
   const shared = useMemberships()
   const memberships = useMemo(() => new Map(shared.map((m) => [m.projectId, m])), [shared])
   // What this device cannot read cannot be changed here either.
-  const readable = !Object.keys(person._e2ee?.raw ?? {}).length
+  const readable = isReadable(person)
 
   // A task's own menu moves it to another group, or takes it off the person (D3).
   const menu = useMemo<ListReorder>(() => ({
@@ -298,6 +299,7 @@ export function PersonPage({ person, open = NOTHING, tasks, ...touch }: CirclePr
         overflow={<>
           <MenuItem icon={person.pinned ? 'pin-off' : 'pin'} label={person.pinned ? t('Unpin') : t('Pin')} onSelect={() => run(pinPerson(person, !person.pinned))} />
           <MenuItem icon={person.private ? 'eye' : 'eye-off'} label={person.private ? t('Show to AI apps') : t('Hide from AI apps')} onSelect={() => run(hidePersonFromAi(person, !person.private))} />
+          {readable && touch.people.length > 1 && <MenuItem icon="merge" label={t('Merge with…')} onSelect={() => setMerging(true)} />}
           <MenuItem icon="trash-2" danger label={t('Delete')} onSelect={() => { navigate({ view: 'people' }); run(deletePerson(person)) }} />
         </>} />
       <Face person={person} />
@@ -313,6 +315,7 @@ export function PersonPage({ person, open = NOTHING, tasks, ...touch }: CirclePr
           <Details person={person} {...touch} onEdit={readable ? () => setEditing(true) : undefined} />
         </aside>
       </div>
+      {merging && <MergeWith person={person} people={touch.people} open={touch.everyone} onClose={() => setMerging(false)} onDone={(keep) => { setMerging(false); navigate({ view: 'people', id: keep.id }, { replace: true }) }} />}
       {editing && <PersonForm person={person} people={touch.people} onClose={() => setEditing(false)} />}
     </PageBody>
   )

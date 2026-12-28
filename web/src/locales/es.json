@@ -3615,6 +3615,17 @@
   "Pending": "Pendiente",
   "Pending invite links": "Enlaces de invitación pendientes",
   "People": "Personas",
+  "Compare": "Comparar",
+  "Merge with…": "Combinar con…",
+  "Name to keep": "Nombre que se conserva",
+  "The same person?": "¿La misma persona?",
+  "Together they hold more than one person can. Remove something from one of them first.": "Juntas tienen más de lo que cabe en una persona. Quita antes algo de una de las dos.",
+  "Two different people": "Dos personas distintas",
+  "{a} and {b} are different people": "{a} y {b} son personas distintas",
+  "{a} and {b} may be the same person.": "{a} y {b} podrían ser la misma persona.",
+  "{a} and {b} merged": "{a} y {b} combinados",
+  "{n, plural, one {# pair of people may be the same.} other {# pairs of people may be the same.}}": "{n, plural, one {# pareja podría ser la misma persona.} many {# de parejas podrían ser la misma persona.} other {# parejas podrían ser la misma persona.}}",
+  "Go to People": "Ir a Personas",
   "People can connect a CalDAV, Google or Microsoft calendar; tasks and events stay in step.": "Se puede conectar un calendario CalDAV, de Google o de Microsoft; las tareas y los eventos se mantienen al día.",
   "People can send their notifications to ntfy, Pushover, Gotify or a webhook.": "Cada persona puede enviar sus notificaciones a ntfy, Pushover, Gotify o un webhook.",
   "People can subscribe to calendar addresses and get a private feed of their tasks.": "Cada persona puede suscribirse a calendarios y obtener un feed privado de sus tareas.",
@@ -8738,5 +8749,9 @@
   "New saved location: {name}": "Nuevo lugar guardado: {name}",
   "Download a backup": "Descargar una copia de seguridad",
   "Every account, task, note, file and setting, with all sign-in data. Keep it private.": "Cada cuenta, tarea, nota, archivo y ajuste, con los datos de inicio de sesión de todos. Guárdalo en privado.",
-  "The whole server as it is now, in one file you can restore here or on another server.": "Todo el servidor tal como está ahora, en un archivo que puedes restaurar aquí o en otro servidor."
+  "The whole server as it is now, in one file you can restore here or on another server.": "Todo el servidor tal como está ahora, en un archivo que puedes restaurar aquí o en otro servidor.",
+  "Not scheduled: neither this task nor a task above it has a deadline.": "Sin programar: ni esta tarea ni ninguna por encima tiene fecha límite.",
+  "Not scheduled: neither this task nor a task above it has a due date.": "Sin programar: ni esta tarea ni ninguna por encima tiene fecha de vencimiento.",
+  "Counts from the deadline of “{title}”.": "Cuenta desde la fecha límite de «{title}».",
+  "Counts from the due date of “{title}”.": "Cuenta desde la fecha de vencimiento de «{title}»."
 }

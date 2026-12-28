@@ -37,7 +37,7 @@ import { compute, sharedIds } from './stats'
 import type { StatProject } from './statsCounted'
 import type { Membership } from './types'
 import type { Label, Project, Reminder, Task, UserPrefs, View } from './types'
-import { buildTaskTree, progressMap, withoutKept, type Progress } from './subtasks'
+import { buildTaskTree, progressMap, withoutKept, withoutWaiting, type Progress } from './subtasks'
 import { buildTree, flattenTree } from './tree'
 import { pickedForToday } from './todayViewPref'
 import { activeViews, compareTasks, isDashboard, neverLate, runView } from './views'
@@ -631,9 +631,9 @@ export async function publishReminders(now = Date.now()): Promise<ShellPermissio
   const on = await shellNotificationsEnabled()
   if (!on || (enc.enabled && !enc.unlocked)) return scheduleReminders([])
   const [reminders, tasks, projects, titles, prefs] = await Promise.all([db.reminders.toArray(), db.tasks.toArray(), db.projects.toArray(), shellTitlesEnabled(), db.userPrefs.get('me')])
-  // A kept subtask fires no reminder (keep-open-subtasks D3).
+  // A kept subtask, or one under a task in the Trash, fires no reminder (keep-open-subtasks D3, subtask-reminders-follow-parent D5).
   const onTime = shell()?.platform === 'android' && await shellOnTimeEnabled()
-  const list = shellReminders(reminders, withoutKept(tasks), now, { titles, encrypted: enc.enabled, away: prefs?.away, silent: !reminderSoundOn(prefs), onTime }, projects)
+  const list = shellReminders(reminders, withoutWaiting(tasks), now, { titles, encrypted: enc.enabled, away: prefs?.away, silent: !reminderSoundOn(prefs), onTime }, projects)
   const permission = await scheduleReminders(list)
   // ios-withdraw-reminders D4: with every hand-over, so a completion synced in either run closes its notifications.
   if (has('withdraw-reminders')) withdrawReminders(shellWithdrawals(reminders, tasks, now))

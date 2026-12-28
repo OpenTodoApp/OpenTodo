@@ -3914,6 +3914,17 @@
   "Pending": "Ожидает",
   "Pending invite links": "Ожидающие ссылки-приглашения",
   "People": "Люди",
+  "Compare": "Сравнить",
+  "Merge with…": "Объединить с…",
+  "Name to keep": "Какое имя оставить",
+  "The same person?": "Это один человек?",
+  "Together they hold more than one person can. Remove something from one of them first.": "Вместе у них больше данных, чем помещается у одного человека. Сначала уберите что-нибудь у одного из них.",
+  "Two different people": "Это разные люди",
+  "{a} and {b} are different people": "{a} и {b} — разные люди",
+  "{a} and {b} may be the same person.": "{a} и {b}, возможно, один и тот же человек.",
+  "{a} and {b} merged": "Объединено: {a} и {b}",
+  "{n, plural, one {# pair of people may be the same.} other {# pairs of people may be the same.}}": "{n, plural, one {# пара: возможно, один и тот же человек.} few {# пары: возможно, одни и те же люди.} many {# пар: возможно, одни и те же люди.} other {# пары: возможно, одни и те же люди.}}",
+  "Go to People": "Перейти в «Люди»",
   "People can connect a CalDAV, Google or Microsoft calendar; tasks and events stay in step.": "Люди могут подключать календарь CalDAV, Google или Microsoft; задачи и события остаются согласованными.",
   "People can send their notifications to ntfy, Pushover, Gotify or a webhook.": "Люди могут отправлять свои уведомления в ntfy, Pushover, Gotify или веб-хук.",
   "People can subscribe to calendar addresses and get a private feed of their tasks.": "Люди могут подписываться на адреса календарей и получать личную ленту своих задач.",
@@ -8738,5 +8749,9 @@
   "Download a backup": "Скачать резервную копию",
   "Every account, task, note, file and setting, with all sign-in data. Keep it private.": "Все учётные записи, задачи, заметки, файлы и настройки, вместе с данными входа всех пользователей. Храните её в тайне.",
   "The whole server as it is now, in one file you can restore here or on another server.": "Весь сервер в текущем состоянии, в одном файле, который можно восстановить здесь или на другом сервере.",
-  "New saved location: {name}": "Новое сохранённое место: {name}"
+  "New saved location: {name}": "Новое сохранённое место: {name}",
+  "Not scheduled: neither this task nor a task above it has a deadline.": "Не запланировано: ни у этой задачи, ни у задач над ней нет крайнего срока.",
+  "Not scheduled: neither this task nor a task above it has a due date.": "Не запланировано: ни у этой задачи, ни у задач над ней нет даты выполнения.",
+  "Counts from the deadline of “{title}”.": "Отсчитывается от крайнего срока «{title}».",
+  "Counts from the due date of “{title}”.": "Отсчитывается от даты выполнения «{title}»."
 }

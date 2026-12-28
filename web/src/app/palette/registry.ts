@@ -100,6 +100,8 @@ export interface PaletteContext {
   timeSectors?: boolean
   /** Habits is on (habits-home D2): Go to Habits, New habit and Make it a habit are offered. */
   habits?: boolean
+  /** People is on: Go to People is offered. */
+  people?: boolean
   /** Daily notes is on (daily-notes D5): Open today's note is offered. */
   dailyNotes?: boolean
   /** The selected task's slot command on Today with a limit (today-closed-list D3). */
@@ -182,6 +184,17 @@ export const COMMAND_FEATURES: Readonly<Record<string, FeatureId>> = {
   'task:focus': 'focus',
   'routine:run': 'routines', 'routine:describe': 'routines', 'routine:describe-setup': 'routines', 'note:run-routine': 'routines',
   'task:location': 'locations',
+}
+
+/** Habits and People, each while it is on. */
+function ownPageCommands(ctx: PaletteContext): Command[] {
+  return [
+    ...(ctx.habits ? [
+      { id: 'go:habits', label: t('Go to Habits'), icon: 'leaf' as const, shortcut: keysOf('go.habits'), keywords: 'habits streak routine daily tracker', run: () => navigate({ view: 'habits' }) },
+      { id: 'habit:new', label: t('New habit'), icon: 'leaf' as const, keywords: 'habit create start tracker daily', run: () => openHabitForm() },
+    ] : []),
+    ...(ctx.people ? [{ id: 'go:people', label: t('Go to People'), icon: 'users' as const, keywords: 'people person contacts friends family birthdays', run: () => navigate({ view: 'people' }) }] : []),
+  ]
 }
 
 /** New note from anywhere (capture-to-note D2), and today's daily note where daily notes are on. */
@@ -506,10 +519,7 @@ export function commands(ctx: PaletteContext): Command[] {
     { id: 'app:sidebar-find', label: t('Find in the sidebar'), icon: 'search', shortcut: keysOf('go.find'), keywords: t('project label view'), run: () => sidebarFind.request('open') },
     { id: 'app:vim', label: ctx.vimEnabled ? t('Turn off Vim keybindings') : t('Turn on Vim keybindings'), icon: 'settings', run: () => setVimEnabled(!ctx.vimEnabled) },
     goStart(), ...noteCommands(ctx),
-    ...(ctx.habits ? [
-      { id: 'go:habits', label: t('Go to Habits'), icon: 'leaf' as const, shortcut: keysOf('go.habits'), keywords: 'habits streak routine daily tracker', run: () => navigate({ view: 'habits' }) },
-      { id: 'habit:new', label: t('New habit'), icon: 'leaf' as const, keywords: 'habit create start tracker daily', run: () => openHabitForm() },
-    ] : []),
+    ...ownPageCommands(ctx),
     // Today's closed list (today-closed-list D5, D6): no default keys.
     { id: 'today:log-win', label: t('Log a win'), icon: 'party-popper', keywords: 'done today completed logged win record unplanned',
       // After the box has closed, so the bar opens again in Add with "Log as done" on.
