@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useId, useState, type PointerEvent, type ReactNode } from 'react'
+import { DISCORD_URL } from '../app/WelcomeDialog'
 import { CoffeeButton } from '../app/WelcomeNote'
 import { Avatar, Button, Dialog, Field, Input, LinkButton, SettingRow, SettingsSection, SidebarItem, Switch } from '../ui'
 
@@ -7,8 +8,8 @@ import { Avatar, Button, Dialog, Field, Input, LinkButton, SettingRow, SettingsS
 // GitHub Sponsors or Buy Me a Coffee. It unlocks nothing and lasts forever. The maintainer chose the
 // stamp of the year (a heart on the avatar and a member's card were not chosen) and asked for more
 // decoration around it: the arrival with a letter, the album, the postcard and the postmark on a
-// finished day. The letter is a draft made from the maintainer's words on open-todo.app/support/;
-// it needs their approval before it ships.
+// finished day. The letter says what the maintainer listed on 2026-12-28, English first; they
+// approve the words before it ships.
 const NAME = 'Ada Lovelace'
 const INK = '#0f172a'
 const noop = () => {}
@@ -128,26 +129,24 @@ const LETTER = {
   en: {
     dear: 'Dear Ada,',
     body: [
-      'thank you.',
-      "I've been building on other people's open-source work for years: their tools, their answers, their evenings and weekends. OpenTodo is my way of giving some of that back.",
-      "You didn't have to pay for it. It's free, nothing was locked, and you chipped in anyway. That buys me a few more evenings to work on it, and it helps OpenTodo stay free for everyone.",
+      'Thank you. I really appreciate your generosity.',
+      'You could have used all of this for free, and you decided to donate anyway.',
+      'OpenTodo is close to my heart, and it makes me very happy to know that it can be useful to someone else.',
+      'OpenTodo is free and open source, and it always will be. Every feature is always available to everyone.',
       "So here is a stamp with your year on it. It does nothing at all, except say that you helped. It's yours for good.",
-      'If something breaks, or you have an idea, write to me. Every message gets read.',
-      'Enjoy the app.',
+      "If you run into a bug, a difficulty or a doubt, or you simply have feedback for OpenTodo, I'm always here. You can find me by email, on Discord and on Reddit.",
     ],
-    ps: "P.S. The stamp won't do your to-dos for you. Sorry.",
   },
   it: {
     dear: 'Ciao Ada,',
     body: [
-      'grazie.',
-      "Da anni costruisco sul lavoro open source di altre persone: i loro strumenti, le loro risposte, le loro sere e i loro fine settimana. OpenTodo è il mio modo di restituire qualcosa.",
-      'Potevi non pagare nulla. È gratis, niente era bloccato, e hai dato una mano lo stesso. Per me vuol dire qualche sera in più per lavorarci, e aiuta OpenTodo a restare gratis per tutti.',
-      "Ecco quindi un francobollo con il tuo anno. Non fa assolutamente nulla, tranne dire che hai aiutato. È tuo per sempre.",
-      "Se qualcosa si rompe, o hai un'idea, scrivimi. Leggo ogni messaggio.",
-      'Goditi OpenTodo.',
+      'Grazie. Apprezzo molto la tua generosità.',
+      'Potevi usare tutto questo gratuitamente, e hai deciso lo stesso di donare.',
+      'OpenTodo mi sta a cuore, e mi rende molto felice sapere che può essere utile a qualcun altro.',
+      'OpenTodo è e sarà sempre gratuito e open source. Tutte le funzionalità sono sempre disponibili per tutti.',
+      'Ecco quindi un francobollo con il tuo anno. Non fa assolutamente nulla, tranne dire che hai aiutato. È tuo per sempre.',
+      'Se incontri un bug, una difficoltà o un dubbio, o hai semplicemente un feedback per OpenTodo, sono sempre a disposizione. Mi trovi per email, su Discord e su Reddit.',
     ],
-    ps: 'P.S. Il francobollo non farà le cose da fare al posto tuo. Mi dispiace.',
   },
 }
 export type LetterLanguage = keyof typeof LETTER
@@ -155,11 +154,16 @@ export type LetterLanguage = keyof typeof LETTER
 function Letter({ language = 'en' }: { language?: LetterLanguage }) {
   const l = LETTER[language]
   return (
-    <article lang={language} aria-label="Letter" className="sm-open w-full max-w-[34rem] rounded-card px-6 py-8 text-start text-prose sm:px-12 sm:py-11" style={{ background: '#fff', color: INK, ...PAPER_EDGE }}>
+    <article lang={language} aria-label="Letter" data-theme="light" className="sm-open w-full max-w-[34rem] rounded-card px-6 py-8 text-start text-prose sm:px-12 sm:py-11" style={{ background: '#fff', color: INK, ...PAPER_EDGE }}>
       <div className="mb-5 flex items-start justify-between gap-4"><p className="pt-2 font-semibold">{l.dear}</p><PostedStamp width={132} side="right" /></div>
       <div className="space-y-4">{l.body.map((p) => <p key={p}>{p}</p>)}</div>
-      <p className="mt-6 text-h2 italic">Raffaele</p>
-      <p className="mt-6 text-body">{l.ps}</p>
+      <div className="mt-5 flex flex-wrap gap-2">
+        <LinkButton href="mailto:info@open-todo.app" icon="mail">Email</LinkButton>
+        <LinkButton href={DISCORD_URL} external icon="messages-square">Discord</LinkButton>
+        {/* The maintainer has not given the Reddit address yet. */}
+        <Button icon="message-circle" onClick={noop}>Reddit</Button>
+      </div>
+      <p className="mt-7 text-h2 italic">Raffaele</p>
     </article>
   )
 }
@@ -249,10 +253,10 @@ export function Postcard() {
             </svg>
           </div>
           <div className={face} aria-hidden={!back} style={{ transform: 'rotateY(180deg)', background: '#fff', color: INK }}>
-            <svg viewBox="0 0 540 360" role="img" aria-label="Dear Ada, thank you. OpenTodo is free for everyone because some people choose to help. You are one of them. Raffaele" className="h-full w-full">
+            <svg viewBox="0 0 540 360" role="img" aria-label="Dear Ada, thank you. You could have used OpenTodo for free, and you helped anyway. Raffaele" className="h-full w-full">
               <path d="M282 34v292" stroke="#cbd5e1" strokeWidth="1.5" />
               <g fontSize="17" fill={INK}>
-                {['Dear Ada,', '', 'thank you.', '', 'OpenTodo is free for', 'everyone because some', 'people choose to help.', 'You are one of them.'].map((l, i) => <text key={i} x="34" y={62 + i * 26}>{l}</text>)}
+                {['Dear Ada,', '', 'thank you.', '', 'You could have used', 'OpenTodo for free, and', 'you helped anyway.'].map((l, i) => <text key={i} x="34" y={62 + i * 26}>{l}</text>)}
                 <text x="34" y="300" fontSize="20" fontWeight="650" fontStyle="italic">Raffaele</text>
               </g>
               <g transform="translate(424 30) scale(.86)"><StampArt year={2026} /><rect width="96" height="120" fill="none" stroke="#cbd5e1" strokeWidth="0.6" /></g>

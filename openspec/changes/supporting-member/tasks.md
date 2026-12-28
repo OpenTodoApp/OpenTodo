@@ -9,7 +9,8 @@
 ## 2. Server
 
 - [ ] 2.1 `user_prefs.supporter` and `supporter_look` in the schema; verify `UPDATE_OP_SCHEMA=1 go test ./internal/sync -run TestGeneratedOpSchema`, then `go test ./internal/sync`
-- [ ] 2.2 `internal/supporter`: parse and check a key against a list of public keys, with test vectors; verify `go test ./internal/supporter` with a wrong signature, an unknown version, a bad payload and a key over 512 characters
+- [ ] 2.2 `internal/supporter`: the account code, and parsing and checking a key against a list of public keys, with test vectors; verify `go test ./internal/supporter` with a wrong signature, another account's key, an unknown version, a bad payload, padding or trailing bytes, and a key over 512 characters, plus a fuzz test
+- [ ] 2.2a The check on every write, in `internal/sync`; verify `go test ./internal/sync -run TestSupporter`: a forged key and another account's are refused through sync, REST and an import, an empty value passes, and a stored key survives a change of public key
 - [ ] 2.3 `PUT /api/v1/supporter` with its policy and the demo refusal; verify `go test ./internal/httpapi -run TestSupporter` with a case for each error of the table, and the route matrix
 - [ ] 2.4 `docs/api.md` and `docs/sync.md`; verify `make docs-check` and `go test ./...`
 
@@ -22,10 +23,11 @@
 - [ ] 3.5 The stamp in the account row and the postmark in Today; verify `node scripts/e2e-layout.mjs` and `make shots` at 1280 and 390 px, light and dark
 - [ ] 3.6 Words in every language and stories; verify `make ui-lint`, `npm test`, `npm run build` and `make bundle-budget`
 
-## 4. The page on open-todo.app
+## 4. The supporter service
 
-- [ ] 4.1 Its own change in OpenTodoWebsite, live before 4.2; verify a key made there is accepted by a server built from this change
-- [ ] 4.2 Get my badge links to it; verify the whole way with a real supporter's account
+- [ ] 4.0 The maintainer's yes to the design (D9) and to the privacy notice, before any of it is built
+- [ ] 4.1 Its own change, live before 4.2, with tests for forged and foreign keys, reused and expired links, bursts of attempts and an unreachable platform, and a second independent review; verify a key made there is accepted by a server built from this change
+- [ ] 4.2 Get my badge links to it; verify the whole way with a real payment on each platform
 
 ## 5. Close
 

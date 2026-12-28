@@ -14,13 +14,13 @@ A person who has supported OpenTodo once, with any amount, one-off or monthly, S
 - **THEN** their badge stays as it is
 
 ### Requirement: Adding the badge with a key
-`PUT /api/v1/supporter` SHALL accept a signed key from a browser session, check it on the server without any outbound request, and store it as an additive synced preference of that person through the op log. Adding the same key again SHALL change nothing. Adding needs the server; while offline the app SHALL say so and keep what was typed. The stored key and the member's choices SHALL be readable offline, removing the badge SHALL work offline, and with concurrent edits every device SHALL end with the same values, the later write winning. The key SHALL hold no name, email, amount or payment platform.
+`PUT /api/v1/supporter` SHALL accept a signed key from a browser session, check it on the server without any outbound request, and store it as an additive synced preference of that person through the op log. A key SHALL be valid for one account only. The server SHALL refuse a key that does not verify, or that was made for another account, on every way a preference can be written, sync and imports included; an empty value SHALL always be accepted. Adding the same key again SHALL change nothing. Adding needs the server; while offline the app SHALL say so and keep what was typed. The stored key and the member's choices SHALL be readable offline, removing the badge SHALL work offline, and with concurrent edits every device SHALL end with the same values, the later write winning. The key SHALL hold no name, email, amount or payment platform.
 
 Errors:
 
 | Error | When |
 |---|---|
-| 400 `invalid_input` | the key is malformed or its signature does not match |
+| 400 `invalid_input` | the key is malformed, its signature does not match, or it was made for another account |
 | 401 `unauthorized` | the caller is not signed in |
 | 403 `session_required` | the caller uses an API token |
 | 403 `demo_restricted` | on a demo instance |
@@ -33,6 +33,14 @@ Errors:
 - **WHEN** a person pastes a key with one character missing
 - **THEN** the answer is 400 `invalid_input`, the field keeps the text, and the badge is unchanged
 
+#### Scenario: Another account's key
+- **WHEN** a person sends a valid key that was made for another account
+- **THEN** the answer is 400 `invalid_input` and nothing is stored
+
+#### Scenario: A forged key through sync
+- **WHEN** a device pushes a `supporter` value whose signature does not match
+- **THEN** that op is refused, the others of the push apply, and the device takes back the server's value
+
 #### Scenario: Not signed in
 - **WHEN** a caller without a session sends a key
 - **THEN** the answer is 401 and nothing is stored
@@ -41,11 +49,11 @@ Errors:
 - **WHEN** two offline devices pick different stamps and then sync
 - **THEN** both show the one picked later
 
-### Requirement: Coming back from open-todo.app
-Get my badge SHALL open the supporter page of open-todo.app in a new tab, with this server's origin in the address fragment only. An address of this server that carries a key in its fragment SHALL show the arrival, SHALL drop the fragment from the address, and SHALL add the key only when the person opens the letter. In a native shell the invitation to support, Get my badge and the key field SHALL be hidden, and a badge added elsewhere SHALL show.
+### Requirement: Getting the badge and coming back
+Get my badge SHALL open the supporter page, `supporter.open-todo.app`, in a new tab, with this server's origin and the account's code in the address fragment only. The code SHALL reveal neither the person nor the server. An address of this server that carries a key in its fragment SHALL show the arrival, SHALL drop the fragment from the address, and SHALL add the key only when the person opens the letter. In a native shell the invitation to support, Get my badge and the key field SHALL be hidden, and a badge added elsewhere SHALL show.
 
 #### Scenario: Back with a key
-- **WHEN** a signed-in person follows the link back from open-todo.app and opens the letter
+- **WHEN** a signed-in person follows the link back from the supporter page and opens the letter
 - **THEN** the badge is added and the address no longer holds the key
 
 #### Scenario: Closed without opening
@@ -57,7 +65,7 @@ Get my badge SHALL open the supporter page of open-todo.app in a new tab, with t
 - **THEN** no link to pay, no Get my badge and no key field are shown
 
 ### Requirement: The arrival and the letter
-Adding a badge SHALL show an envelope with the stamp of the member's first year, postmarked with the day, and a button that opens the maintainer's letter, addressed to the person by name. It SHALL play once for each badge added. The letter SHALL be text that assistive technology reads. English SHALL be the original; another language SHALL be shown only when it is the app's language and the maintainer approved that translation. The letter SHALL open again from Settings → About. With reduced motion it SHALL appear without movement.
+Adding a badge SHALL show an envelope with the stamp of the member's first year, postmarked with the day, and a button that opens the maintainer's letter, addressed to the person by name. It SHALL play once for each badge added. The letter SHALL be text that assistive technology reads. English SHALL be the original; another language SHALL be shown only when it is the app's language and the maintainer approved that translation. It SHALL end with buttons that reach the maintainer by email, on Discord and on Reddit; each is a plain link, and nothing is loaded from those sites. The letter SHALL open again from Settings → About. With reduced motion it SHALL appear without movement.
 
 #### Scenario: Reading it again
 - **WHEN** a member chooses Read letter in Settings → About, online or offline
