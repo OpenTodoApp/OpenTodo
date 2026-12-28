@@ -75,7 +75,8 @@ function useDaily(day: string) {
 
 /**
  * The draft: the filled template, ready to type; nothing is written until the
- * draft is opened for editing (D3): a tap, a focus or the first key.
+ * draft is opened for editing (D3): a tap or the first key. Focus alone (Tab)
+ * writes nothing.
  * `onCreating` says while the note is being written: the draft stays until its
  * document is built, so the note's editor opens once, with every key typed
  * meanwhile (GitHub issue #3021).
@@ -83,7 +84,7 @@ function useDaily(day: string) {
  * The tap matters as much as the key: a plain div with only a key handler is
  * not a text field, so nothing focuses it — on touch devices no keyboard opens
  * and no key ever arrives, and the day looks uneditable. Opening on
- * focus/click too hands the tap to the real editor, which is a contentEditable
+ * a tap too hands it to the real editor, which is a contentEditable
  * the keyboard attaches to (the same reason an existing note edits fine).
  */
 export function DraftBody({ day, draft, onCreating }: { day: string; draft: DailyDraft; onCreating?: (busy: boolean) => void }) {
@@ -120,13 +121,13 @@ export function DraftBody({ day, draft, onCreating }: { day: string; draft: Dail
     e.preventDefault()
     start(e.clipboardData.getData('text/plain'))
   }
-  // A tap or focus opens the note even before a key lands: on touch there may
+  // A tap opens the note even before a key lands: on touch there may
   // never be a keydown to start from. Keys typed while it is written still
   // accumulate in `typed` and are applied by typeOnOpen above.
   const onOpen = () => start('')
   return (
     <div className="notes-host" data-daily-draft={day}>
-      <div className="notes-editor" role="textbox" aria-multiline="true" aria-label={t('Notes')} aria-busy={creating.busy || undefined} tabIndex={0} onKeyDown={onKeyDown} onPaste={onPaste} onPointerDown={onOpen} onFocus={onOpen}>
+      <div className="notes-editor" role="textbox" aria-multiline="true" aria-label={t('Notes')} aria-busy={creating.busy || undefined} tabIndex={0} onKeyDown={onKeyDown} onPaste={onPaste} onPointerDown={onOpen}>
         {draft.description ? <Markdown source={draft.description} /> : <p className="text-faint">{t('Add notes…')}</p>}
       </div>
     </div>
