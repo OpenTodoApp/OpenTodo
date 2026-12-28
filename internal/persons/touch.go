@@ -39,17 +39,37 @@ func Circles(rows []opsync.Entity) []opsync.Entity {
 
 // InCircle reports whether a person is in a circle.
 func InCircle(p, circle opsync.Entity) bool {
+	return slices.Contains(CircleIDs(p), circle.String("id"))
+}
+
+// CircleIDs are the circles a person is in, deleted ones included.
+func CircleIDs(p opsync.Entity) []string {
 	var ids []string
 	_ = json.Unmarshal(p["circle_ids"], &ids)
-	return slices.Contains(ids, circle.String("id"))
+	return ids
 }
 
 // Every is how often to hear from a person, in days: the shortest rhythm of
 // their circles, 0 for none.
 func Every(p opsync.Entity, circles []opsync.Entity) float64 {
-	var out float64
+	return shortest(p, rhythms(circles))
+}
+
+// rhythms are the days between two times by circle, without those that have none.
+func rhythms(circles []opsync.Entity) map[string]float64 {
+	out := map[string]float64{}
 	for _, c := range circles {
-		if every := c.Number("every"); every >= 1 && (out == 0 || every < out) && InCircle(p, c) {
+		if every := c.Number("every"); every >= 1 {
+			out[c.String("id")] = every
+		}
+	}
+	return out
+}
+
+func shortest(p opsync.Entity, rhythms map[string]float64) float64 {
+	var out float64
+	for _, id := range CircleIDs(p) {
+		if every := rhythms[id]; every > 0 && (out == 0 || every < out) {
 			out = every
 		}
 	}
@@ -79,21 +99,23 @@ type Due struct {
 }
 
 // HearFrom lists the people whose rhythm has passed, the longest over it first.
-// circles are live (Circles).
-func HearFrom(people, circles []opsync.Entity, today string) []Due {
+// circles are live (Circles), zone is the user's, for the day someone was added.
+func HearFrom(people, circles []opsync.Entity, today string, zone *time.Location) []Due {
 	now, ok := dayNumber(today)
 	if !ok {
 		return nil
 	}
 	var out []Due
+	every := rhythms(circles)
 	for _, p := range people {
-		every := Every(p, circles)
+		every := shortest(p, every)
 		if every == 0 || p.String("quiet_until") > today {
 			continue
 		}
 		days, heard := Heard(p, today)
 		if !heard {
-			days = now - int(math.Floor(p.Number("created_at")/86_400_000))
+			added, _ := dayNumber(time.UnixMilli(int64(p.Number("created_at"))).In(zone).Format(time.DateOnly))
+			days = now - added
 		}
 		if float64(days) >= every {
 			out = append(out, Due{p, days, heard, every})
@@ -142,7 +164,7 @@ func NextDates(p opsync.Entity, today string) []Next {
 		if on.Before(now) {
 			on = in(now.Year() + 1)
 		}
-		next := Next{PersonDate: d, On: on.Format(time.DateOnly), In: int(on.Sub(now).Hours() / 24)}
+		next := Next{PersonDate: d, On: on.Format(time.DateOnly), In: int((on.Unix() - now.Unix()) / 86400)}
 		if year > 0 {
 			next.Years = on.Year() - year
 		}

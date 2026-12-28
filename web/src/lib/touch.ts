@@ -1,6 +1,7 @@
 // Circles, being in touch and the days that come round every year (OpenSpec change
 // people-in-touch, design D2): the twin of internal/persons/touch.go, both read
 // persons.vectors.json. Days are "YYYY-MM-DD"; today is the user's.
+import { todayISO } from './dates'
 import type { Circle, Person, PersonDate } from './types'
 
 /** How many people Today says it is time to hear from. */
@@ -18,6 +19,8 @@ export function readDay(date: string): { year: number | null; month: number; day
   const m = /^(?:(\d{4})|-)-(\d\d)-(\d\d)$/.exec(date)
   if (!m) return null
   const [month, day] = [Number(m[2]), Number(m[3])]
+  // Two typed digits are not a year.
+  if (m[1] && Number(m[1]) < 1000) return null
   // Without a year, one with 29 February.
   const at = new Date(time(`${m[1] ?? '2000'}-${m[2]}-${m[3]}`))
   if (Number.isNaN(at.getTime()) || at.getUTCMonth() + 1 !== month || at.getUTCDate() !== day) return null
@@ -55,7 +58,7 @@ export function hearFrom(people: readonly Person[], circles: readonly Circle[], 
     const every = everyOf(person, circles)
     if (!every || (person.quiet_until ?? '') > today) continue
     const heard = heardDays(person, today)
-    const days = heard ?? time(today) / DAY - Math.floor((person.created_at ?? 0) / DAY)
+    const days = heard ?? Math.round((time(today) - time(todayISO(new Date(person.created_at ?? 0)))) / DAY)
     if (days >= every) out.push({ person, days, heard: heard !== null, every })
   }
   return out.sort((a, b) => b.days / b.every - a.days / a.every || (a.person.id < b.person.id ? -1 : 1))

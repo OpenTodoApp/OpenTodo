@@ -265,7 +265,7 @@ The [people you keep](people.md) are other people's data, so their tools have a 
 
 | Tool | Arguments | Notes |
 | --- | --- | --- |
-| `list_people` | `query`, `to_hear_from` | `{people:[{id, untrusted_text:{name,nickname}, pinned, circle_ids, heard_on, to_hear_from, open_tasks:{waiting,talk,about}}], circles:[{id, every, untrusted_text:{name}}], total, today, server_time}`: by name, with the number of open tasks in each group; at most 200. `to_hear_from: true` gives only those not heard from for longer than their circles' rhythm |
+| `list_people` | `query`, `to_hear_from` | `{people:[{id, untrusted_text:{name,nickname}, pinned, circle_ids, heard_on, to_hear_from, open_tasks:{waiting,talk,about}}], circles:[{id, every, untrusted_text:{name}}], total, today, server_time}`: by name, with the number of open tasks in each group; at most 200. `to_hear_from: true` gives only those not heard from for longer than their circles' rhythm. A circle is listed with somebody you may see in it, not while empty |
 | `get_person` | `id` (required), `timezone` | `{person, open_tasks:{waiting:[…],talk:[…],about:[…]}, today, timezone, server_time}`: `untrusted_text` adds `ways`, `about`, `remember`, `gifts` and `dates` (the next one first), and the tasks are as in `list_tasks` |
 | `create_person` | `name` (required), `nickname`, `ways` (`[{kind, label, value}]`), `about`, `remember`, `dates` (`[{kind, label, date}]`), `gifts`, `circle_ids`, `heard_on`, `pinned`, `client_request_id` | An existing person with the same name is returned with status `exists` |
 | `update_person` | `id` plus any of the fields above | `ways`, `dates` and `circle_ids` replace the whole list. No tool makes or changes a circle, deletes a person or hides one from AI apps |

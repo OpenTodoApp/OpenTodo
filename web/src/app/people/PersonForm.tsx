@@ -32,7 +32,7 @@ export function PersonForm({ person, onClose }: { person?: Person; onClose: () =
   const addDate = (kind: PersonDate['kind']) => setDates([...dates, { kind, label: '', date: '' }])
   const change = (i: number, patch: Partial<PersonWay>) => setWays(ways.map((w, j) => (j === i ? { ...w, ...patch } : w)))
 
-  const ready = !!name.trim() && dates.every(dateReady)
+  const ready = !!name.trim() && dates.every(dateReady) && heard <= logicalToday()
   const submit = (e: FormEvent) => {
     e.preventDefault()
     if (!ready) return
@@ -85,7 +85,7 @@ export function PersonForm({ person, onClose }: { person?: Person; onClose: () =
         </fieldset>
         <Field label={t('Gift ideas')}><Textarea value={gifts} rows={2} maxLength={MAX_TEXT} onChange={(e) => setGifts(e.target.value)} /></Field>
         {person && <Field label={t('Last in touch')}><Input type="date" value={heard} max={logicalToday()} onChange={(e) => setHeard(e.target.value)} className="w-40" data-person-heard-on /></Field>}
-        <DialogFooter>
+        <DialogFooter className="sticky bottom-0 z-raised -mx-4 -mb-[max(1rem,var(--safe-bottom))] border-t border-default bg-surface px-4 pt-2 pb-[max(0.5rem,var(--safe-bottom))] sm:-bottom-4 sm:rounded-b-card">
           <Button type="button" variant="ghost" size="sm" onClick={onClose}>{t('Cancel')}</Button>
           <Button type="submit" variant="primary" size="sm" disabled={!ready} data-person-save>{person ? t('Save') : t('Add person')}</Button>
         </DialogFooter>

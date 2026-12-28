@@ -115,7 +115,7 @@ export const PERSON_DEFAULTS: Omit<Person, 'id' | '_clock'> = OP_DEFAULTS.person
 /** A person's link to a task (people D1): links nothing until its ops arrive. */
 export const PERSON_LINK_DEFAULTS: Omit<PersonLink, 'id' | '_clock'> = OP_DEFAULTS.person_link
 /** A circle of people (people-in-touch D1): no name, so never listed, until its ops arrive. */
-export const MOMENT_DEFAULTS: Omit<Circle, 'id' | '_clock'> = OP_DEFAULTS.circle
+export const CIRCLE_DEFAULTS: Omit<Circle, 'id' | '_clock'> = OP_DEFAULTS.circle
 /** A resurface row (notes-resurface D1): never decided on. */
 export const RESURFACE_DEFAULTS: Omit<Resurface, 'id' | '_clock'> = OP_DEFAULTS.resurface
 /** A request form (desk-forms D3): no fields until its ops arrive. */
@@ -125,7 +125,7 @@ export const DEFAULTS: Record<Entity, Record<string, unknown>> = {
   project: PROJECT_DEFAULTS, task: TASK_DEFAULTS, label: LABEL_DEFAULTS, view: VIEW_DEFAULTS, reminder: REMINDER_DEFAULTS, section: SECTION_DEFAULTS,
   comment: COMMENT_DEFAULTS, project_prefs: PROJECT_PREFS_DEFAULTS, user_prefs: USER_PREFS_DEFAULTS, attachment: ATTACHMENT_DEFAULTS, field: FIELD_DEFAULTS,
   review: REVIEW_DEFAULTS, time_entry: TIME_ENTRY_DEFAULTS, place: PLACE_DEFAULTS, rule: RULE_DEFAULTS, frame: FRAME_DEFAULTS, slot: SLOT_DEFAULTS, note: NOTE_DEFAULTS, theme: THEME_DEFAULTS, objective: OBJECTIVE_DEFAULTS, memory: MEMORY_DEFAULTS, habit_tally: HABIT_TALLY_DEFAULTS, form: FORM_DEFAULTS,
-  goal: GOAL_DEFAULTS, goal_link: GOAL_LINK_DEFAULTS, goal_metric_entry: GOAL_METRIC_ENTRY_DEFAULTS, resurface: RESURFACE_DEFAULTS, person: PERSON_DEFAULTS, person_link: PERSON_LINK_DEFAULTS, circle: MOMENT_DEFAULTS,
+  goal: GOAL_DEFAULTS, goal_link: GOAL_LINK_DEFAULTS, goal_metric_entry: GOAL_METRIC_ENTRY_DEFAULTS, resurface: RESURFACE_DEFAULTS, person: PERSON_DEFAULTS, person_link: PERSON_LINK_DEFAULTS, circle: CIRCLE_DEFAULTS,
 }
 
 /**

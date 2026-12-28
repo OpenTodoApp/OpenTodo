@@ -324,7 +324,7 @@ func (s *Server) checkReferences(ctx context.Context, uid, entity string, body m
 		}
 	}
 	if entity == "person" {
-		return s.checkCircles(ctx, uid, body)
+		return s.checkPerson(ctx, uid, body)
 	}
 	if entity == "task" {
 		if raw, has := body["labels"]; has {

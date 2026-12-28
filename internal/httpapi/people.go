@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"time"
 
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 )
@@ -31,9 +32,14 @@ func personNamed(w http.ResponseWriter, entity string, body map[string]json.RawM
 	return false
 }
 
-// checkCircles refuses to put a person in a circle the user does not have. One
-// since deleted may stay in the list: it is ignored.
-func (s *Server) checkCircles(ctx context.Context, uid string, body map[string]json.RawMessage) (string, error) {
+// checkPerson refuses a day in touch that is still ahead everywhere on earth, and
+// a circle the user does not have. One since deleted may stay in the list: it is
+// ignored.
+func (s *Server) checkPerson(ctx context.Context, uid string, body map[string]json.RawMessage) (string, error) {
+	var on string
+	if json.Unmarshal(body["heard_on"], &on) == nil && on > s.now().UTC().Add(14*time.Hour).Format(time.DateOnly) {
+		return "person.heard_on must not be in the future", nil
+	}
 	var ids []string
 	if json.Unmarshal(body["circle_ids"], &ids) != nil {
 		return "", nil // absent, or refused by its kind

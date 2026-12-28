@@ -74,7 +74,7 @@ The server SHALL offer `GET` and `POST /api/v1/circles`, and `GET`, `PATCH` and 
 - **THEN** the server answers 400 `invalid_input` and stores nothing
 
 ### Requirement: Being in touch for AI apps
-Under the rules of the people tools, `get_person` SHALL return a person's dates, gift ideas, circles and the day last heard from, `list_people` SHALL list on request only those who are due, and `create_person` and `update_person` SHALL write the same fields. Names, dates and gift ideas SHALL be untrusted text. A circle all of whose people are hidden from AI apps SHALL be in no answer, and naming it SHALL read as `not_found`.
+Under the rules of the people tools, `get_person` SHALL return a person's dates, gift ideas, circles and the day last heard from, `list_people` SHALL list on request only those who are due, and `create_person` and `update_person` SHALL write the same fields. Names, dates and gift ideas SHALL be untrusted text. A circle with nobody an AI app may see in it, an empty one included, SHALL be in no answer, and naming it SHALL read as `not_found`.
 
 #### Scenario: Who should I call
 - **WHEN** an allowed app lists the people who are due

@@ -57,7 +57,10 @@ func (d PersonDate) Day() (year int, month time.Month, day int, ok bool) {
 		return 0, 0, 0, false
 	}
 	if known {
-		year = t.Year()
+		// Two typed digits are not a year.
+		if year = t.Year(); year < 1000 {
+			return 0, 0, 0, false
+		}
 	}
 	return year, t.Month(), t.Day(), true
 }

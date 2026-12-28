@@ -31,7 +31,7 @@ A past meeting does not count as having heard from someone: calendars differ per
 
 ## D3. Privacy
 
-Circles follow the people: personal, not in what `read` and `agent` tokens get, and in the export of a full token or session. The AI tools return dates, gift ideas and circle names as untrusted text. A circle whose people are all hidden from AI apps is in no answer.
+Circles follow the people: personal, not in what `read` and `agent` tokens get, and in the export of a full token or session. The AI tools return dates, gift ideas and circle names as untrusted text. A circle with nobody they may see in it is in no answer, an empty one included: the person who left it may have been hidden.
 
 ## D4. Screens
 

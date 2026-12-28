@@ -176,7 +176,13 @@ func TestPeopleToolsTouch(t *testing.T) {
 	if strings.Contains(string(raw), "ecret") || !strings.Contains(string(raw), "Family") {
 		t.Fatalf("circles = %s", raw)
 	}
-	for _, circle := range []string{"secret", "theirs", "none"} {
+	// Nor once the hidden person is deleted or taken out: an empty circle is not listed.
+	f.put("u1", "circle", "empty", map[string]any{"name": "Empty secret"})
+	f.put("u1", "person", "gone", map[string]any{"name": "Gone", "private": true, "circle_ids": []string{"empty"}, "deleted_at": 1})
+	if raw, _ := json.Marshal(f.mustCall(c, "list_people", nil)); strings.Contains(string(raw), "ecret") {
+		t.Fatalf("empty circle = %s", raw)
+	}
+	for _, circle := range []string{"secret", "empty", "theirs", "none"} {
 		for tool, a := range map[string]map[string]any{"update_person": {"id": "tom"}, "create_person": {"name": "New"}} {
 			a["circle_ids"] = []string{circle}
 			if _, err := f.call(c, tool, a); codeOf(err) != "not_found" {

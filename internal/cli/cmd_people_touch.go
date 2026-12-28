@@ -411,7 +411,7 @@ func peopleDue(a *App, ctx context.Context, g *globalFlags, args []string) error
 	for i, p := range rows {
 		names[p.ID], all[i] = p, entityOf(p)
 	}
-	for _, d := range persons.HearFrom(all, circles, today) {
+	for _, d := range persons.HearFrom(all, circles, today, a.Now().Location()) {
 		p, since := names[d.Person.String("id")], "added"
 		if d.Heard {
 			since = "heard from"

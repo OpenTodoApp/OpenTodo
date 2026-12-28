@@ -60,7 +60,10 @@ export function CircleForm({ circle, count, people, first, onClose }: {
             {rhythms.map((n) => <option key={n} value={n}>{everyWords(n)}</option>)}
           </Select>
         </Field>
-        <div className="-mx-1.5"><ColourSwatches color={color} onPick={setColor} /></div>
+        <div>
+          <p aria-hidden="true" className="text-body font-medium text-default">{t('Colour')}</p>
+          <div className="-mx-1.5 in-data-[overlay=sheet]:-mx-3"><ColourSwatches color={color} onPick={setColor} /></div>
+        </div>
         {people.length > 0 && (
           <fieldset>
             <legend className="mb-1.5 text-body font-medium text-default">{t('People')}</legend>
@@ -72,7 +75,7 @@ export function CircleForm({ circle, count, people, first, onClose }: {
             </ul>
           </fieldset>
         )}
-        <DialogFooter className="sticky bottom-0 z-raised -mx-4 -mb-[max(1rem,var(--safe-bottom))] border-t border-default bg-surface px-4 pt-2 pb-[max(0.5rem,var(--safe-bottom))] sm:-bottom-4">
+        <DialogFooter className="sticky bottom-0 z-raised -mx-4 -mb-[max(1rem,var(--safe-bottom))] border-t border-default bg-surface px-4 pt-2 pb-[max(0.5rem,var(--safe-bottom))] sm:-bottom-4 sm:rounded-b-card">
           <Button type="button" variant="ghost" size="sm" onClick={onClose}>{t('Cancel')}</Button>
           <Button type="submit" variant="primary" size="sm" disabled={!name.trim() || busy} data-circle-save>{circle ? t('Save') : t('Add circle')}</Button>
         </DialogFooter>

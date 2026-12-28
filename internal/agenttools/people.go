@@ -6,6 +6,7 @@ import (
 	"maps"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/OpenTodoApp/opentodo/internal/e2ee"
 	"github.com/OpenTodoApp/opentodo/internal/persons"
@@ -162,22 +163,33 @@ func (r *Registry) touch(ctx context.Context, userID string, b *persons.Book) (t
 		return touch{}, err
 	}
 	t := touch{today: r.userDay(ctx, userID)}
-	for _, c := range persons.Circles(rows) {
-		in := func(hidden bool) bool {
-			return slices.ContainsFunc(b.People, func(p opsync.Entity) bool { return p.Bool("private") == hidden && persons.InCircle(p, c) })
+	seen := map[string]bool{}
+	for _, p := range b.People {
+		if !p.Bool("private") {
+			for _, id := range persons.CircleIDs(p) {
+				seen[id] = true
+			}
 		}
-		// A circle of hidden people only says something about them.
-		if in(false) || !in(true) {
+	}
+	for _, c := range persons.Circles(rows) {
+		// An empty circle is left out too: hidden people may have been in it.
+		if seen[c.String("id")] {
 			t.circles = append(t.circles, c)
 		}
 	}
-	t.due = persons.HearFrom(b.People, t.circles, t.today)
+	zone := time.UTC
+	if r.userZone != nil {
+		if z := r.userZone(ctx, userID); z != nil {
+			zone = z
+		}
+	}
+	t.due = persons.HearFrom(b.People, t.circles, t.today, zone)
 	return t, nil
 }
 
 func (t touch) out() []circleOut {
 	out := []circleOut{}
-	for _, c := range t.circles {
+	for _, c := range t.circles[:min(len(t.circles), MaxItems)] {
 		out = append(out, circleOut{c.String("id"), c.Number("every"), map[string]any{"name": c.String("name")}})
 	}
 	return out
@@ -190,8 +202,9 @@ func personRow(p opsync.Entity, open persons.Open, t touch, whole bool) personOu
 		out.Open[string(role)] = len(open[role])
 	}
 	out.Circles = []string{}
+	ids := persons.CircleIDs(p)
 	for _, c := range t.circles {
-		if persons.InCircle(p, c) {
+		if slices.Contains(ids, c.String("id")) {
 			out.Circles = append(out.Circles, c.String("id"))
 		}
 	}

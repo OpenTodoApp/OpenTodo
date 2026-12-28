@@ -5,6 +5,7 @@ import (
 	"os"
 	"reflect"
 	"testing"
+	"time"
 
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 )
@@ -113,7 +114,7 @@ func TestTouchVectors(t *testing.T) {
 	}
 	for _, c := range file.Touch.Cases {
 		got := [][]any{}
-		for _, d := range HearFrom(c.People, Circles(file.Touch.Circles), file.Touch.Today) {
+		for _, d := range HearFrom(c.People, Circles(file.Touch.Circles), file.Touch.Today, time.UTC) {
 			got = append(got, []any{d.Person.String("id"), float64(d.Days), d.Every})
 		}
 		if !reflect.DeepEqual(got, c.Due) {

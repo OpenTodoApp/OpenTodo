@@ -934,6 +934,42 @@
      }
     ],
     "next": []
+   },
+   {
+    "name": "two digits or none are not a year",
+    "today": "2026-12-28",
+    "dates": [
+     {
+      "kind": "birthday",
+      "label": "",
+      "date": "0086-01-05"
+     },
+     {
+      "kind": "other",
+      "label": "x",
+      "date": "0000-01-05"
+     }
+    ],
+    "next": []
+   },
+   {
+    "name": "centuries ahead",
+    "today": "2026-12-28",
+    "dates": [
+     {
+      "kind": "other",
+      "label": "x",
+      "date": "9999-12-31"
+     }
+    ],
+    "next": [
+     [
+      "other",
+      "9999-12-31",
+      2912081,
+      0
+     ]
+    ]
    }
   ]
  }
