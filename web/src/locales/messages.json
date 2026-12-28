@@ -6266,6 +6266,9 @@
     "web/src/app/DataSettings.tsx",
     "web/src/app/TemplateDialogs.tsx"
   ],
+  "Download a backup": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Download a template": [
     "web/src/app/BrandingThemes.tsx",
     "web/src/app/themes/YourThemes.tsx"
@@ -6816,7 +6819,8 @@
     "web/src/app/Markdown.tsx"
   ],
   "Encrypted with your passphrase": [
-    "web/src/app/BackupsPanel.tsx"
+    "web/src/app/BackupsPanel.tsx",
+    "web/src/app/ServerArchivePanel.tsx"
   ],
   "Encrypted: {ENCRYPTED_FIELDS}. Visible to the server: {PLAINTEXT_FIELDS}. Keep your recovery key safe: without it and your passphrase, encrypted content is lost.": [
     "web/src/app/EncryptionPanel.tsx"
@@ -7139,6 +7143,9 @@
     "web/src/app/people/words.ts"
   ],
   "Every account can connect an app with its own token.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
+  "Every account, task, note, file and setting, with all sign-in data. Keep it private.": [
     "web/src/lib/settingsCopy.ts"
   ],
   "Every action has a shortcut; press ? to list them.": [
@@ -13373,7 +13380,8 @@
     "web/src/app/FirstDay.tsx"
   ],
   "Not encrypted": [
-    "web/src/app/BackupsPanel.tsx"
+    "web/src/app/BackupsPanel.tsx",
+    "web/src/app/ServerArchivePanel.tsx"
   ],
   "Not enough free disk space on the server: {detail}": [
     "web/src/lib/restore.ts"
@@ -21693,6 +21701,9 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "The weekly review, the Daily check, Close the day and Statistics.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
+  "The whole server as it is now, in one file you can restore here or on another server.": [
     "web/src/lib/settingsCopy.ts"
   ],
   "The whole server as one archive, to restore into your own OpenTodo server.": [

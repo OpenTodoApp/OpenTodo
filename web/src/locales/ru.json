@@ -8734,5 +8734,8 @@
   "Collapse all subtasks": "Свернуть все подзадачи",
   "Expand all subtasks": "Развернуть все подзадачи",
   "Ring on time": "Звонить вовремя",
-  "For phones that hold reminders back. Android lists them as alarms.": "Для телефонов, которые задерживают напоминания. Android покажет их как будильники."
+  "For phones that hold reminders back. Android lists them as alarms.": "Для телефонов, которые задерживают напоминания. Android покажет их как будильники.",
+  "Download a backup": "Скачать резервную копию",
+  "Every account, task, note, file and setting, with all sign-in data. Keep it private.": "Все учётные записи, задачи, заметки, файлы и настройки, вместе с данными входа всех пользователей. Храните её в тайне.",
+  "The whole server as it is now, in one file you can restore here or on another server.": "Весь сервер в текущем состоянии, в одном файле, который можно восстановить здесь или на другом сервере."
 }

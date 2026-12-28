@@ -42,6 +42,30 @@ variables can preset them (see [Environment presets](#environment-presets)).
 
 The same is available over the API ([docs/api.md](api.md#backups)).
 
+## Download a backup
+
+**Settings → Server → Backups → Download a backup → Download archive** saves the
+whole server, as it is at that moment, as one archive on the computer you are
+using: every account, workspace, task, note, comment, file and setting, with
+everyone's sign-in data. It is the same kind of file a scheduled backup writes,
+so it can be restored from the same page (**Upload a file**) or with
+`opentodo restore`, here or on another server. It needs no destination and does
+not count as a run.
+
+- Only the owner can download it. If you have not signed in for a while, the
+  app asks for your password (or second factor) first.
+- With a passphrase set, the file is encrypted with it (`.tar.gz.enc`), like
+  every scheduled backup; the card says whether it is. Without one it is a
+  plain `.tar.gz`: keep it somewhere private.
+- Each download is recorded in the audit log (`export.requested`, format
+  `archive`). Nothing is kept on the server, and the browser is told not to
+  cache it.
+- It needs a connection to the server. A large server takes a while: the file
+  is prepared on the server and saved when it has fully arrived.
+
+With an `admin` API token the same file comes from `GET /api/v1/export/archive`
+([docs/api.md](api.md#backups)).
+
 ## Destinations
 
 The server contacts a destination only for a test or a backup run, and only the

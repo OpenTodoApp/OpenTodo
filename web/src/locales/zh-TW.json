@@ -8734,5 +8734,8 @@
   "Collapse all subtasks": "收合所有子任務",
   "Expand all subtasks": "展開所有子任務",
   "Ring on time": "準時響起",
-  "For phones that hold reminders back. Android lists them as alarms.": "適用於會延遲提醒的手機。Android 會將其列為鬧鐘。"
+  "For phones that hold reminders back. Android lists them as alarms.": "適用於會延遲提醒的手機。Android 會將其列為鬧鐘。",
+  "Download a backup": "下載備份",
+  "Every account, task, note, file and setting, with all sign-in data. Keep it private.": "所有帳號、任務、筆記、檔案和設定，以及所有人的登入資料。請妥善保管。",
+  "The whole server as it is now, in one file you can restore here or on another server.": "整個伺服器目前的狀態，存成一個檔案，可在此處或其他伺服器上還原。"
 }
