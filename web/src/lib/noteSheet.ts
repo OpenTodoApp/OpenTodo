@@ -9,6 +9,8 @@ const DRAWING_MAX = 4000
 
 const FILE = /^ {0,3}!\[((?:\\.|[^\]\\])*)\]\(attachment:([A-Za-z0-9_-]+)\)\s*$/
 const EMBED = /^( {0,3})!(\[(?:\\.|[^\]\\])*\]\(\?note=[A-Za-z0-9_-]+\))\s*$/
+/** A list line with nothing on it yet, such as a template's empty box. */
+const EMPTY_ITEM = /^\s*(?:[-*+]|\d+[.)])(?:\s+\[[ xX]\])?\s*$/
 const FENCE = /^ {0,3}(`{3,}|~{3,})\s*([\w-]*)/
 
 export interface SheetContent {
@@ -42,6 +44,7 @@ export function sheetOf(text: string, skipFirst = false): SheetContent {
       file ??= picture[2]
       continue
     }
+    if (EMPTY_ITEM.test(line)) continue
     if (skip && line.trim()) {
       skip = false
       if (!FENCE.test(line)) continue

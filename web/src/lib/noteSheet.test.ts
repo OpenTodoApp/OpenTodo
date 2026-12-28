@@ -16,6 +16,9 @@ describe('what a note shows as a sheet', () => {
   it('reads another note as its link', () => {
     expect(sheetOf('![Packing](?note=n1)').body).toBe('[Packing](?note=n1)')
   })
+  it('leaves out list lines with nothing on them', () => {
+    expect(sheetOf('## Plan\n\n- [ ]\n- \n- [ ] Call Marta').body).toBe('## Plan\n\n- [ ] Call Marta')
+  })
   it('cuts long text between lines', () => {
     const body = sheetOf(Array.from({ length: 100 }, (_, i) => `line ${i} of a long note`).join('\n')).body
     expect(body.length).toBeLessThan(1100)
