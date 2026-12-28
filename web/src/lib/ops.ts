@@ -9,6 +9,7 @@ import { CLOCK_OFFSET_META, HLC_META, hlcLast, hlcNow, hlcReceive, hlcSeed, hlcS
 import { compatibleRule, firstOccurrence, parseRule } from './recurrence'
 import { deadlineFireAt, relativeFireAt } from './reminderTime'
 import { defaultReminderChanges } from './defaultReminder'
+import { withPersonLinks } from './personLinks'
 import { withSectorClears } from './sectorWrites'
 import { planCompletion, seriesRule, skipsInstead } from './recurring'
 import { assignableIn, currentUserId, membershipMap, roleOf, scopeOf } from './sharing'
@@ -16,7 +17,7 @@ import { memberSet } from './rotation'
 import { descendants, isDescendant } from './tree'
 import { completesParentWithLast, keepsOpenSubtasks } from './subtasks'
 import { GAP } from './ordering'
-import { ENTITIES, type Clock, type Attachment, type Comment, type Entity, type FieldDef, type Form, type Goal, type GoalLink, type GoalMetricEntry, type Label, type Op, type Origin, type Place, type Project, type Rule, type Frame, type CustomTheme, type MemoryItem, type Objective, type Note, type Slot, type TaskLocation, type ProjectPrefs, type Reminder, type Resurface, type Review, type Section, type Task, type TimeEntry, type HabitTally, type UserPrefs, type View } from './types'
+import { ENTITIES, type Clock, type Attachment, type Comment, type Entity, type FieldDef, type Form, type Goal, type GoalLink, type GoalMetricEntry, type Person, type PersonLink, type Label, type Op, type Origin, type Place, type Project, type Rule, type Frame, type CustomTheme, type MemoryItem, type Objective, type Note, type Slot, type TaskLocation, type ProjectPrefs, type Reminder, type Resurface, type Review, type Section, type Task, type TimeEntry, type HabitTally, type UserPrefs, type View } from './types'
 import { recordActivity, type RecordInput } from './activity'
 import { isRequest } from './requests'
 import { DOC_FIELDS, DocTooLargeError, isDocField, loadRichText, MAX_DOC_CHARS, MAX_DOC_CHARS_ENCRYPTED, MAX_TEXT_VALUE, NOTE_ENTITIES, fitsTextValue, textValueBytes, type RichText } from './docfields'
@@ -109,6 +110,10 @@ export const GOAL_DEFAULTS: Omit<Goal, 'id' | '_clock'> = OP_DEFAULTS.goal
 export const GOAL_LINK_DEFAULTS: Omit<GoalLink, 'id' | '_clock'> = OP_DEFAULTS.goal_link
 /** A goal metric entry (goals D1): no value until its ops arrive. */
 export const GOAL_METRIC_ENTRY_DEFAULTS: Omit<GoalMetricEntry, 'id' | '_clock'> = OP_DEFAULTS.goal_metric_entry
+/** A person (people D1): no name, so never listed, until their ops arrive. */
+export const PERSON_DEFAULTS: Omit<Person, 'id' | '_clock'> = OP_DEFAULTS.person
+/** A person's link to a task (people D1): links nothing until its ops arrive. */
+export const PERSON_LINK_DEFAULTS: Omit<PersonLink, 'id' | '_clock'> = OP_DEFAULTS.person_link
 /** A resurface row (notes-resurface D1): never decided on. */
 export const RESURFACE_DEFAULTS: Omit<Resurface, 'id' | '_clock'> = OP_DEFAULTS.resurface
 /** A request form (desk-forms D3): no fields until its ops arrive. */
@@ -118,7 +123,7 @@ export const DEFAULTS: Record<Entity, Record<string, unknown>> = {
   project: PROJECT_DEFAULTS, task: TASK_DEFAULTS, label: LABEL_DEFAULTS, view: VIEW_DEFAULTS, reminder: REMINDER_DEFAULTS, section: SECTION_DEFAULTS,
   comment: COMMENT_DEFAULTS, project_prefs: PROJECT_PREFS_DEFAULTS, user_prefs: USER_PREFS_DEFAULTS, attachment: ATTACHMENT_DEFAULTS, field: FIELD_DEFAULTS,
   review: REVIEW_DEFAULTS, time_entry: TIME_ENTRY_DEFAULTS, place: PLACE_DEFAULTS, rule: RULE_DEFAULTS, frame: FRAME_DEFAULTS, slot: SLOT_DEFAULTS, note: NOTE_DEFAULTS, theme: THEME_DEFAULTS, objective: OBJECTIVE_DEFAULTS, memory: MEMORY_DEFAULTS, habit_tally: HABIT_TALLY_DEFAULTS, form: FORM_DEFAULTS,
-  goal: GOAL_DEFAULTS, goal_link: GOAL_LINK_DEFAULTS, goal_metric_entry: GOAL_METRIC_ENTRY_DEFAULTS, resurface: RESURFACE_DEFAULTS,
+  goal: GOAL_DEFAULTS, goal_link: GOAL_LINK_DEFAULTS, goal_metric_entry: GOAL_METRIC_ENTRY_DEFAULTS, resurface: RESURFACE_DEFAULTS, person: PERSON_DEFAULTS, person_link: PERSON_LINK_DEFAULTS,
 }
 
 /**
@@ -407,6 +412,8 @@ export interface Change {
   entity: Entity
   entityId: string
   patch: Record<string, unknown>
+  /** The task this one is a copy of (copyTasks): the people linked to it come along (personLinks.ts). Never sent. */
+  copyOf?: string
 }
 
 /** Where a batch comes from: the user's own edit, or an in-app assistant proposal they confirmed. */
@@ -561,6 +568,7 @@ export async function mutateMany(changes: Change[], opts: MutateOptions = {}): P
   const device = await deviceFor(opts)
   // Dating a task that holds a time sector clears it in the same batch (time-sectors D2).
   if (!opts.restore) changes = await withSectorClears(changes)
+  changes = await withPersonLinks(changes)
   // A task that gets a due date gets the person's default reminder (default-reminders D3).
   if (!opts.restore) changes = [...changes, ...(await defaultReminderChanges(changes))]
   changes = [...changes, ...(await reminderFollowUps(changes))]
@@ -1190,7 +1198,7 @@ function copyTasks(
     patch.project_id = projectId
     patch.parent_id = (tk.parent_id && ids.get(tk.parent_id)) ?? null
     patch.deleted_at = null
-    changes.push({ entity: 'task', entityId: ids.get(tk.id) as string, patch })
+    changes.push({ entity: 'task', entityId: ids.get(tk.id) as string, patch, copyOf: tk.id })
   }
   return { changes, ids }
 }

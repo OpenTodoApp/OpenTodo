@@ -240,7 +240,7 @@ export async function toProposed(changes: Change[], memberships?: Map<string, Me
     const project = (c.entity === 'task' ? (c.patch.project_id ?? row?.project_id ?? null) : null) as string | null
     const shared = !!memberships && !!project && memberships.has(project)
     const base = row ? Object.fromEntries(Object.keys(c.patch).map((f) => [f, row[f] ?? null])) : undefined
-    out.push({ entity: c.entity, entityId: c.entityId, patch: c.patch, ...(base ? { base } : { create: true }), ...(shared ? { shared } : {}) })
+    out.push({ entity: c.entity, entityId: c.entityId, patch: c.patch, ...(base ? { base } : { create: true }), ...(shared ? { shared } : {}), ...(c.copyOf ? { copyOf: c.copyOf } : {}) })
   }
   return out
 }

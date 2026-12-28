@@ -162,6 +162,9 @@ var lateColumns = []column{
 	// The fields a task.changed event names (task-changed-trigger D3),
 	// comma-separated; empty for every other kind.
 	{table: "rule_events", name: "fields", def: "TEXT NOT NULL DEFAULT ''"},
+	// Whether the user lets AI apps see their people (people D8), beside
+	// allow_writes. Off until they say so.
+	{table: "user_agent_access", name: "allow_people", def: "INTEGER NOT NULL DEFAULT 0"},
 }
 
 // addColumns adds each column its table lacks, with its backfill. A table not

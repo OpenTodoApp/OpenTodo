@@ -7,6 +7,7 @@
 // one-time catch-up for accounts that turned encryption on with the older job.
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { KeyRecord } from './crypto'
+import { openValue } from './e2eeEnvelope'
 import type { Entity, Op } from './types'
 
 type Stored = Op & { seq: number }
@@ -100,6 +101,9 @@ const SECRET: { entity: Entity; id: string; field: string; text: string; row: Re
   // The names of the priority levels (priority-names D7).
   { entity: 'user_prefs', id: 'me', field: 'priority_name_1', text: 'Hide from Dad', row: { priority_name_1: 'Hide from Dad' } },
   { entity: 'objective', id: 'ob1', field: 'title', text: 'Leave the job', row: { title: 'Leave the job', period: '2026-Q4', position: 1, done_at: 0, created_at: 1, deleted_at: null } },
+  // Contact details are a list, sealed as one JSON string (people D1).
+  { entity: 'person', id: 'pe1', field: 'remember', text: 'Owes me money', row: { name: 'Marta', remember: 'Owes me money', ways: [{ kind: 'phone', label: 'home', value: '+49 30 5550 142' }], position: 1, created_at: 1, deleted_at: null } },
+  { entity: 'person_link', id: 'pel1', field: 'name', text: 'Marta B.', row: { person_id: 'pe1', task_id: 't1', role: 'waiting', name: 'Marta B.', created_at: 1, deleted_at: null } },
   // A desk's request form (desk-forms); desks are refused on encrypted accounts, but a form that reaches one is sealed.
   { entity: 'form', id: 'fm1', field: 'name', text: 'Debt advice intake', row: { name: 'Debt advice intake', project_id: 'p-desk', fields: [], position: 1, created_at: 1, deleted_at: null } },
 ]
@@ -154,6 +158,13 @@ describe('the re-write job covers every content kind', () => {
     expect(current('objective', 'ob1', 'period')).toBe('2026-Q4')
     expect((await db.places.get('pl1'))!.geo).toEqual({ lat: 52.1, lon: 4.3 })
     expect((await tableOf('time_entry').get('te1'))!.note).toBe('Therapy session')
+    expect((await db.people.get('pe1'))!.ways).toEqual([{ kind: 'phone', label: 'home', value: '+49 30 5550 142' }])
+    // Written while encryption is on, and read back from the server's envelope.
+    await mutate('person', 'pe1', { ways: [{ kind: 'email', label: '', value: 'marta@example.org' }] })
+    await syncNow()
+    const sealed = current('person', 'pe1', 'ways')
+    expect(isEnvelope(sealed)).toBe(true)
+    expect(await openValue((await currentKey())!, 'person', 'pe1', 'ways', sealed)).toEqual([{ kind: 'email', label: '', value: 'marta@example.org' }])
   })
 
   it('turning encryption off writes every kind back as plaintext', async () => {

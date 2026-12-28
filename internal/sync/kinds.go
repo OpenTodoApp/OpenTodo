@@ -194,6 +194,11 @@ const (
 	// OpenSpec change task-time-blocks, design D1): an array of at most MaxTimeBlocks
 	// {date: "YYYY-MM-DD", time: "HH:MM", minutes: 1..MaxBlockMinutes}, nothing else.
 	kTimeBlocks
+	// kPersonName and kPersonWays are a person's name and the ways to reach them
+	// (OpenSpec change people, design D1), checked in persons.go; both also take
+	// ciphertext.
+	kPersonName
+	kPersonWays
 )
 
 // MaxObjectiveTitle is the longest objective title in characters (plan-objectives D2).
@@ -257,6 +262,8 @@ var kindChecks = map[kind]func(raw json.RawMessage) error{
 	kFormAccent:      orNull(checkFormAccent),
 	kEventAt:         orNull(checkEventAt),
 	kTimeBlocks:      checkTimeBlocks,
+	kPersonName:      checkPersonName,
+	kPersonWays:      checkPersonWays,
 }
 
 // MinReminderRepeat and MaxReminderRepeat bound a repeating reminder's interval

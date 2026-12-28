@@ -163,8 +163,8 @@ Auth column: **none** = public; **yes** = any session or token (a `read` token o
 | GET | `/api/v1/me` | yes | `{user, mfa, encryption: {enabled, keyVersion}, minClientVersion, auth, agent_excluded_projects}`; `auth` describes the credential, see [Credential introspection](#credential-introspection); `agent_excluded_projects` lists the projects [kept away from assistants](#keeping-a-project-away-from-assistants); `day_parts` is the account's [Day parts](day-parts.md) preference, `energy_levels` its Energy levels switch and `time_sectors` its [Time sectors](time-sectors.md) switch, so a client can read quick-add lines like the app; `time_format` is the account's [time format](settings-app.md#date-and-time), `"12h"`, `"24h"` or `"system"` (follow the language; also when never chosen), so a client shows times like the app; `keep_open_subtasks` is true when the account [keeps open subtasks](keep-open-subtasks.md), so a client completes a task's open subtasks with it otherwise, like the app; `closed_list` is `{limit, focus_date, focus, slots_date, slots}`, the account's [Today limit](today-limit.md) (0 = off) and the dates and task ids of today's focus and taken slots as stored, so a client can fill Today's slots like the app (ids and dates only). The owner's session also gets `config_warnings: [{variable, message, ignored?}]`, configuration problems the server started despite (an invalid `OPENTODO_TRUSTED_PROXIES` entry, outgoing email without `OPENTODO_BASE_URL`), empty when there are none; admins, members and tokens never get the field |
 | POST | `/api/v1/me/password` | credential, fresh | `{currentPassword, newPassword}` → 204; signs out your other sessions |
 | GET | `/api/v1/me/activity` | yes | `{events:[…]}`: your own access events, last 90 days, at most 100 |
-| GET | `/api/v1/me/agent-access` | session or `full` token | `{allow_writes, owner_allows_writes, mcp_enabled}`: your "Let AI apps and agents change my tasks" switch; `read` and `agent` tokens → 403 `insufficient_scope` |
-| PUT | `/api/v1/me/agent-access` | session or `full` token | `{allow_writes: boolean}` → same shape; recorded as `settings.changed` (`agent.writes`); anything else → 400 `invalid_input`; demo instances → 403 `demo_restricted` |
+| GET | `/api/v1/me/agent-access` | session or `full` token | `{allow_writes, allow_people, owner_allows_writes, mcp_enabled}`: your "Let AI apps and agents change my tasks" and "Let AI apps see my people" switches; `read` and `agent` tokens → 403 `insufficient_scope` |
+| PUT | `/api/v1/me/agent-access` | session or `full` token | `{allow_writes?: boolean, allow_people?: boolean}`, at least one → same shape; a switch not given stays, and each change is recorded as `settings.changed` (`agent.writes`, `agent.people`); anything else → 400 `invalid_input`; demo instances → 403 `demo_restricted` |
 | GET | `/api/v1/agents` | session or `full` token | `{agents: [{id, name, kind, ownerId, createdAt, disabledAt?}]}`: your human-owned agent accounts (`read` and `agent` tokens → 403 `insufficient_scope`) |
 | POST | `/api/v1/agents` | session or `full` token | `{name}` → 201 agent account; empty or >60 chars → 400 `invalid_input`; hosted member limit → 403 `member_limit`; demo → 403 `demo_restricted` |
 | PATCH | `/api/v1/agents/{id}` | session or `full` token | `{name}` → updated agent account; unknown or not owned → 404 `not_found`; demo → 403 `demo_restricted` |
@@ -242,7 +242,7 @@ Auth column: **none** = public; **yes** = any session or token (a `read` token o
 | GET/POST/GET/PATCH/DELETE | `/api/v1/objectives…` | yes | same shape for your quarterly and weekly [objectives](#objectives): `{title, period, position, done_at}`; the list takes `?period=<YYYY-Qn or YYYY-Www>` and `?open=true`; 409 `too_many_objectives` past 5 open in a period |
 | PUT | `/api/v1/daily-notes/{day}` | yes | your daily note of `day` (`YYYY-MM-DD`), the same note the apps open for that day → 200 the note, 200 when it came back from the Trash, 201 when it was created from your Daily notes settings (project, template); see [Daily notes](#daily-notes) |
 | POST | `/api/v1/notes/{id}/to-task` | yes | turn the note into a task in one batch (the note goes to the Trash) → 201 task; on an encrypted account the body carries `{task_id, title, description, notes_doc?}` sealed for that id, else 409 `encryption_enabled` |
-| GET/POST | `/api/v1/{collection}` | yes | the shape the rows above share, for `tasks`, `projects`, `sections`, `fields`, `labels`, `views`, `reminders`, `notes`, `objectives` ([Objectives](#objectives)) and `rules` ([Automation rules](#automation-rules)): list, create; any other name is 404 `not_found` |
+| GET/POST | `/api/v1/{collection}` | yes | the shape the rows above share, for `tasks`, `projects`, `sections`, `fields`, `labels`, `views`, `reminders`, `notes`, `objectives` ([Objectives](#objectives)), `people` ([People](#people)) and `rules` ([Automation rules](#automation-rules)): list, create; any other name is 404 `not_found` |
 | GET/PATCH/DELETE | `/api/v1/{collection}/{id}` | yes | read, partial update, soft delete one item of those collections |
 | GET | `/api/v1/tasks/{id}/history`, `/api/v1/projects/{id}/history`, `/api/v1/notes/{id}/history` | yes | change sets from the operation log, oldest first; `?before=<ts>&limit=<1-200>` pages backwards; see [Trash and history](#trash-and-history) |
 | DELETE | `/api/v1/tasks/{id}/purge`, `/api/v1/projects/{id}/purge`, `/api/v1/notes/{id}/purge` | yes | permanently delete an item that is in the Trash → `{purged:{tasks,projects,notes,reminders,sections,comments}}`; 409 `not_deleted` otherwise |
@@ -323,6 +323,9 @@ Auth column: **none** = public; **yes** = any session or token (a `read` token o
 | POST | `/api/v1/time-entries/stop` | yes (not `read`; `agent` through the [agent routes](#agent-tokens)) | stop your running entry → the entry; 404 when none runs |
 | PATCH | `/api/v1/time-entries/{id}` | yes (not `read`; `agent` only its own entries), author only | `{startedAt?, endedAt?, note?}` → the entry |
 | DELETE | `/api/v1/time-entries/{id}` | yes (not `read`, not `agent`) | tombstone an entry (author, project admin or owner) → 204 |
+| GET | `/api/v1/people/{id}/tasks` | session or `full` token | the open tasks with a person in three groups; `timezone`; see [People](#people) |
+| PUT | `/api/v1/people/{id}/tasks/{task}` | session or `full` token | `{group}`, one of `waiting`, `talk` or `about`: puts a task in that group → the person's open tasks |
+| DELETE | `/api/v1/people/{id}/tasks/{task}` | session or `full` token | takes a task off the person → their open tasks |
 | GET | `/api/v1/habits` | yes | your open habits with their numbers (`list_habits`' shape); `graduated=true`, `timezone`; see [Habits](#habits) |
 | GET | `/api/v1/habits/{id}` | yes | one habit and its scheduled days with their states and notes (`get_habit`'s shape); `from`, `to` (at most 400 days apart, the last 31 by default), `timezone` |
 | POST | `/api/v1/habits/{id}/log` | yes (not `read`; `agent` through the [agent routes](#agent-tokens)) | `{state, date?, note?, timezone?}` logs a day as the app does, or `{amount}` / `{set_amount}` for an amount habit → the habit with its days |
@@ -1025,6 +1028,10 @@ curl -sS "$OT/api/v1/objectives?period=2026-W44&open=true" -H "Authorization: Be
 curl -sS -X PATCH "$OT/api/v1/objectives/<objective>" -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
   -d '{"done_at":1761900000000}'
 ```
+
+### People
+
+A person is someone you keep in [People](people.md) (OpenSpec change `people`). They have no account here and OpenTodo never contacts them. A person has `name` (one line of 1 to 80 characters, required on create), `nickname`, `ways` (at most 30 `{kind, label, value}`: `kind` is `phone`, `email`, `address` or `link`, `value` 1 to 500 characters), `about`, `remember`, `pinned`, `private`, `position`, `created_at` and `deleted_at`. People are personal: another account's id answers 404. Anything invalid is 400 `invalid_input` naming the field. `DELETE` is a tombstone. `read` and `agent` tokens, which AI tools hold, get 403 `insufficient_scope` on every people route and an export without people; a token limited to workspaces sees none. On an [end-to-end encrypted](e2ee.md) account the name, nickname, ways, about and remember are ciphertext.
 
 ### Sections
 
@@ -1951,6 +1958,12 @@ curl -sS "$OT/api/v1/projects/$P/activity?limit=2" -H "Authorization: Bearer $TO
 ```
 
 Kinds: `created`, `completed`, `reopened`, `deleted`, `restored`, `rescheduled`, `assigned`, `unassigned`, `moved`, `archived`, `unarchived`, `edited`, `commented`, `comment_edited`, `comment_deleted`. A malformed `before` or a `limit` outside 1–200 answers `400 invalid_input`.
+
+### People
+
+The [people you keep](people.md) are a collection, `/api/v1/people`, with `name` (1 to 80 characters), `nickname`, `ways` (`[{kind, label, value}]`, `kind` `phone`, `email`, `address` or `link`), `about`, `remember`, `pinned` and `private` (never shown to an AI app). They are yours alone, so every route here needs a session or a `full` token: `read` and `agent` tokens get `403 insufficient_scope`. An assistant uses the [MCP tools](mcp.md#people), which you allow separately.
+
+`GET /api/v1/people/{id}/tasks` returns `{open_tasks: {waiting, talk, about}, today, timezone, server_time}` with tasks shaped as `list_tasks` returns them: `waiting` the tasks that wait on the person, the longest wait first, `talk` what to bring up with them, `about` everything else. A task is in one group of a person. `PUT .../tasks/{task}` with `{"group": "waiting"}` makes the task wait on them, which removes its assignees; `talk` and `about` leave the task as it is, unless it was waiting on them. Errors: `400 invalid_input` for an unknown group or a task that takes turns, `404 not_found` for a person or task you cannot see, `403 forbidden` for making a task wait that you may only view, `409 encryption_enabled` for `waiting` on an end-to-end encrypted account.
 
 ### Habits
 

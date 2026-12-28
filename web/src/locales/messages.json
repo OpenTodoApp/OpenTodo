@@ -826,6 +826,9 @@
   "AI apps and agents can only read, whatever people choose.": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "AI apps can see {name}": [
+    "web/src/lib/personActions.ts"
+  ],
   "AI apps may connect": [
     "web/src/app/AiAccessLine.tsx",
     "web/src/app/AssistantsPanel.tsx",
@@ -885,6 +888,8 @@
     "web/src/app/ImportScreen.tsx"
   ],
   "About": [
+    "web/src/app/people/PersonForm.tsx",
+    "web/src/app/people/PersonPage.tsx",
     "web/src/app/settingsSections.ts"
   ],
   "About OpenTodo": [
@@ -1136,6 +1141,9 @@
     "web/src/app/habits/CheckInNote.tsx",
     "web/src/app/task-list/ListChrome.tsx"
   ],
+  "Add a phone, email or address": [
+    "web/src/app/people/PersonForm.tsx"
+  ],
   "Add a picture": [
     "web/src/app/profile/ProfileSection.tsx"
   ],
@@ -1326,6 +1334,7 @@
     "web/src/app/NotificationChannelEditor.tsx"
   ],
   "Add details": [
+    "web/src/app/people/PersonPage.tsx",
     "web/src/app/quickadd/LineTools.tsx",
     "web/src/app/quickadd/SheetBar.tsx",
     "web/src/app/surfaces/quickAddView.ts",
@@ -1406,6 +1415,7 @@
     "web/src/app/SecurityPanel.tsx"
   ],
   "Add person": [
+    "web/src/app/people/PersonForm.tsx",
     "web/src/app/task-detail/RotationEditor.tsx"
   ],
   "Add person…": [
@@ -1499,6 +1509,9 @@
   ],
   "Add to {app}": [
     "web/src/app/ShareCapture.tsx"
+  ],
+  "Add to {group}": [
+    "web/src/app/people/PersonPage.tsx"
   ],
   "Add to {name}": [
     "web/src/app/WorkspaceGroups.tsx"
@@ -1603,7 +1616,9 @@
   "Address": [
     "web/src/app/CalendarFeedsPanel.tsx",
     "web/src/app/NotificationChannelEditor.tsx",
-    "web/src/app/locations/AddressField.tsx"
+    "web/src/app/locations/AddressField.tsx",
+    "web/src/app/people/PersonForm.tsx",
+    "web/src/app/people/PersonPage.tsx"
   ],
   "Address logging": [
     "web/src/app/auditFormat.ts"
@@ -1788,6 +1803,10 @@
   "All of these": [
     "web/src/app/filter/FilterBuilder.tsx"
   ],
+  "All people": [
+    "web/src/app/Sidebar.tsx",
+    "web/src/app/people/PeopleScreen.tsx"
+  ],
   "All projects": [
     "web/src/app/PreferencesPanels.tsx",
     "web/src/app/SidebarProjects.tsx",
@@ -1914,6 +1933,9 @@
   ],
   "Already have an account here? <a>Sign in</a> instead; invitations are for new accounts only.": [
     "web/src/app/AuthScreen.tsx"
+  ],
+  "Already in People": [
+    "web/src/app/people/ImportPeople.tsx"
   ],
   "Already in Your themes": [
     "web/src/app/themes/AddThemeSheet.tsx"
@@ -3271,6 +3293,9 @@
   "Calendars unavailable offline for this day": [
     "web/src/app/calendar/CapacityLine.tsx"
   ],
+  "Call": [
+    "web/src/app/people/PersonPage.tsx"
+  ],
   "Called from its address": [
     "web/src/app/routines/RunHistory.tsx"
   ],
@@ -3356,6 +3381,8 @@
     "web/src/app/locations/PlacesView.tsx",
     "web/src/app/noteCommentsView.tsx",
     "web/src/app/notes/TranscribeDialog.tsx",
+    "web/src/app/people/ImportPeople.tsx",
+    "web/src/app/people/PersonForm.tsx",
     "web/src/app/profile/ProfileSection.tsx",
     "web/src/app/routines/DescribeIt.tsx",
     "web/src/app/routines/RoutineAddress.tsx",
@@ -3777,6 +3804,9 @@
   ],
   "Choose a workspace": [
     "web/src/app/filter/ConditionEditor.tsx"
+  ],
+  "Choose all {n}": [
+    "web/src/app/people/ImportPeople.tsx"
   ],
   "Choose an archive…": [
     "web/src/app/RestoreSection.tsx"
@@ -5514,6 +5544,7 @@
     "web/src/app/goals/GoalPage.tsx",
     "web/src/app/habits/HabitPage.tsx",
     "web/src/app/notes/NoteRow.tsx",
+    "web/src/app/people/PersonPage.tsx",
     "web/src/app/task-detail/CommentsTab.tsx",
     "web/src/app/task-detail/TaskActionsMenu.tsx",
     "web/src/app/task-detail/TimeTab.tsx",
@@ -5820,6 +5851,7 @@
     "web/src/app/ImportScreen.tsx",
     "web/src/app/notes/NoteDetails.tsx",
     "web/src/app/notes/NoteEditor.tsx",
+    "web/src/app/people/PersonPage.tsx",
     "web/src/app/task-detail/TaskFacts.tsx",
     "web/src/app/task-detail/useTaskFacts.tsx",
     "web/src/lib/desk.ts",
@@ -6367,6 +6399,7 @@
     "web/src/app/calendar/FrameBand.tsx",
     "web/src/app/desk/DeskDialog.tsx",
     "web/src/app/goals/GoalPage.tsx",
+    "web/src/app/people/PersonPage.tsx",
     "web/src/app/profile/ProfileSection.tsx",
     "web/src/app/task-detail/CommentsTab.tsx",
     "web/src/app/task-detail/TimeTab.tsx",
@@ -6421,6 +6454,9 @@
   ],
   "Edit memory": [
     "web/src/app/assistant/MemorySettings.tsx"
+  ],
+  "Edit person": [
+    "web/src/app/people/PersonForm.tsx"
   ],
   "Edit question": [
     "web/src/app/assistant/MessageActions.tsx"
@@ -6520,6 +6556,8 @@
     "web/src/app/ShareDialog.tsx",
     "web/src/app/WorkspaceInviteScreen.tsx",
     "web/src/app/habits/partners/HabitPartnersRow.tsx",
+    "web/src/app/people/PersonForm.tsx",
+    "web/src/app/people/PersonPage.tsx",
     "web/src/lib/originText.ts",
     "web/src/lib/settingsCopy.ts"
   ],
@@ -7352,6 +7390,9 @@
   "Export time entries": [
     "web/src/app/review/StatsView.tsx"
   ],
+  "Export your contacts as a vCard file (.vcf) from iCloud, Google or your phone, then choose who to add.": [
+    "web/src/app/people/ImportPeople.tsx"
+  ],
   "Export, import, sync status and archived projects": [
     "web/src/app/settingsSections.ts"
   ],
@@ -7698,6 +7739,11 @@
   ],
   "Find or create a project…": [
     "web/src/app/task-detail/Facets.tsx"
+  ],
+  "Find people": [
+    "web/src/app/bulk/BulkActions.tsx",
+    "web/src/app/people/ImportPeople.tsx",
+    "web/src/app/people/PeopleScreen.tsx"
   ],
   "Find tasks": [
     "web/src/lib/rules/sentence.ts"
@@ -8792,6 +8838,9 @@
     "web/src/app/task-list/RowActionCluster.tsx",
     "web/src/lib/shortcuts.ts"
   ],
+  "Hide from AI apps": [
+    "web/src/app/people/PersonPage.tsx"
+  ],
   "Hide from Today": [
     "web/src/app/calendar/HideEventActions.tsx"
   ],
@@ -9069,6 +9118,10 @@
   ],
   "Import completed": [
     "web/src/lib/webhooks.ts"
+  ],
+  "Import contacts": [
+    "web/src/app/people/ImportPeople.tsx",
+    "web/src/app/people/PeopleScreen.tsx"
   ],
   "Import data": [
     "web/src/app/DataSettings.tsx",
@@ -9986,6 +10039,7 @@
     "web/src/app/FeedView.tsx",
     "web/src/app/ProjectActivity.tsx",
     "web/src/app/WorkspaceActivity.tsx",
+    "web/src/app/people/PersonForm.tsx",
     "web/src/app/themes/EditorSections.tsx"
   ],
   "Kitchen plan": [
@@ -10000,6 +10054,7 @@
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/goals/GoalPage.tsx",
     "web/src/app/notes/NoteEditor.tsx",
+    "web/src/app/people/PersonForm.tsx",
     "web/src/app/quickadd/FieldRows.tsx",
     "web/src/app/review/StatsView.tsx",
     "web/src/app/routines/Starters.tsx",
@@ -10350,6 +10405,9 @@
   "Let AI apps and agents change my tasks": [
     "web/src/app/AiAccessLine.tsx"
   ],
+  "Let AI apps see my people": [
+    "web/src/app/AiAccessLine.tsx"
+  ],
   "Let Claude, ChatGPT or another app use your tasks": [
     "web/src/app/settingsSections.ts",
     "web/src/lib/settingsCopy.ts"
@@ -10452,6 +10510,8 @@
     "web/src/app/editorCommands.ts",
     "web/src/app/goals/GoalPage.tsx",
     "web/src/app/locations/MapsSettings.tsx",
+    "web/src/app/people/PersonForm.tsx",
+    "web/src/app/people/PersonPage.tsx",
     "web/src/app/quickadd/FieldRows.tsx",
     "web/src/app/task-detail/AttachmentsRow.tsx",
     "web/src/lib/fields.ts",
@@ -10503,6 +10563,9 @@
   ],
   "Linked references": [
     "web/src/app/LinkedReferences.tsx"
+  ],
+  "Linked to {name}": [
+    "web/src/lib/personActions.ts"
   ],
   "Linked {title}": [
     "web/src/app/UnlinkedMentions.tsx",
@@ -11000,7 +11063,8 @@
   ],
   "Manage features": [
     "web/src/app/goals/GoalsScreen.tsx",
-    "web/src/app/method/HowYouWorkSection.tsx"
+    "web/src/app/method/HowYouWorkSection.tsx",
+    "web/src/app/people/PeopleScreen.tsx"
   ],
   "Manage the custom fields of the current project: add, rename, reorder, delete": [
     "web/src/lib/shortcuts.ts"
@@ -11595,6 +11659,7 @@
     "web/src/app/menus/projectMenu.tsx"
   ],
   "Move to {name}": [
+    "web/src/app/people/PersonPage.tsx",
     "web/src/app/task-list/dayOrderDrop.ts",
     "web/src/app/workspaceNav.ts"
   ],
@@ -11807,6 +11872,7 @@
     "web/src/app/assistant/blocks/BeforeAfter.tsx",
     "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/locations/PlacesView.tsx",
+    "web/src/app/people/PersonForm.tsx",
     "web/src/app/profile/ProfileSection.tsx",
     "web/src/app/routines/RoutineEditor.tsx",
     "web/src/app/task-list/QuickQueryForm.tsx",
@@ -12037,6 +12103,11 @@
     "web/src/app/PasswordSection.tsx",
     "web/src/app/ResetScreen.tsx"
   ],
+  "New person": [
+    "web/src/app/TabBar.tsx",
+    "web/src/app/people/PeopleScreen.tsx",
+    "web/src/app/people/PersonForm.tsx"
+  ],
   "New project": [
     "web/src/app/ProjectsView.tsx",
     "web/src/app/SidebarProjects.tsx",
@@ -12220,6 +12291,9 @@
   ],
   "Next|method": [
     "web/src/lib/method/vocabulary.json"
+  ],
+  "Nickname": [
+    "web/src/app/people/PersonForm.tsx"
   ],
   "No": [
     "web/src/app/task-detail/HistoryTab.tsx",
@@ -12456,6 +12530,9 @@
   ],
   "No longer a subtask": [
     "web/src/lib/assistant.ts"
+  ],
+  "No longer linked to {name}": [
+    "web/src/lib/personActions.ts"
   ],
   "No longer waits": [
     "web/src/lib/assistant.ts"
@@ -12830,8 +12907,13 @@
   "Nobody": [
     "web/src/app/CalendarFeedsPanel.tsx"
   ],
+  "Nobody here yet.": [
+    "web/src/app/people/PeopleScreen.tsx"
+  ],
   "Nobody matches.": [
-    "web/src/app/TriageView.tsx"
+    "web/src/app/TriageView.tsx",
+    "web/src/app/people/ImportPeople.tsx",
+    "web/src/app/people/PeopleScreen.tsx"
   ],
   "Noise off": [
     "web/src/app/focus/FocusView.tsx"
@@ -14079,6 +14161,7 @@
     "web/src/app/habits/partners/PartnerPage.tsx",
     "web/src/app/notes/VoiceNoteDialog.tsx",
     "web/src/app/palette/addFromBar.ts",
+    "web/src/app/people/PersonPage.tsx",
     "web/src/app/review/ProjectWalk.tsx",
     "web/src/app/task-list/afterListAdd.ts",
     "web/src/app/task-list/inboxVisit.ts",
@@ -14305,6 +14388,9 @@
   ],
   "Open view": [
     "web/src/app/DashboardView.tsx"
+  ],
+  "Open with {name}": [
+    "web/src/app/people/PersonPage.tsx"
   ],
   "Open {name}": [
     "web/src/app/task-detail/AttachmentsRow.tsx"
@@ -14869,8 +14955,13 @@
   ],
   "People": [
     "web/src/app/ProjectsTable.tsx",
+    "web/src/app/Sidebar.tsx",
+    "web/src/app/SpaceSwitch.tsx",
     "web/src/app/UsersPanel.tsx",
-    "web/src/app/settingsSections.ts"
+    "web/src/app/people/PeopleScreen.tsx",
+    "web/src/app/people/PersonPage.tsx",
+    "web/src/app/settingsSections.ts",
+    "web/src/lib/settingsCopy.ts"
   ],
   "People can connect GitHub, Jira, Linear and more; the server polls them.": [
     "web/src/lib/settingsCopy.ts"
@@ -14886,6 +14977,9 @@
   ],
   "People can subscribe to calendar addresses and get a private feed of their tasks.": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "People is off": [
+    "web/src/app/people/PeopleScreen.tsx"
   ],
   "People this project is shared with see them only if they can also see that project.": [
     "web/src/app/FieldsDialog.tsx"
@@ -14927,7 +15021,8 @@
     "web/src/app/FeedView.tsx",
     "web/src/app/ProjectActivity.tsx",
     "web/src/app/ShareDirectory.tsx",
-    "web/src/app/WorkspaceActivity.tsx"
+    "web/src/app/WorkspaceActivity.tsx",
+    "web/src/app/bulk/BulkActions.tsx"
   ],
   "Person added to a project": [
     "web/src/app/auditFormat.ts"
@@ -14946,6 +15041,10 @@
   ],
   "Personal life": [
     "web/src/lib/setupPresets.ts"
+  ],
+  "Phone": [
+    "web/src/app/people/PersonForm.tsx",
+    "web/src/app/people/PersonPage.tsx"
   ],
   "Photo {n}": [
     "web/src/app/assistant/ComposerCapture.tsx"
@@ -15026,6 +15125,7 @@
     "web/src/app/notes/NoteBulkActions.tsx",
     "web/src/app/notes/NoteRow.tsx",
     "web/src/app/notes/NotesStream.tsx",
+    "web/src/app/people/PersonPage.tsx",
     "web/src/lib/rules/sentence.ts"
   ],
   "Pin note": [
@@ -15055,7 +15155,9 @@
   "Pinned": [
     "web/src/app/notes/NotesHome.tsx",
     "web/src/app/notes/NotesSidebar.tsx",
-    "web/src/app/notes/NotesStream.tsx"
+    "web/src/app/notes/NotesStream.tsx",
+    "web/src/app/people/PeopleScreen.tsx",
+    "web/src/app/people/PeopleSidebar.tsx"
   ],
   "Placement mode for the selected task: arrows move the ghost, Enter places it, Esc cancels": [
     "web/src/lib/shortcuts.ts"
@@ -16227,6 +16329,9 @@
   "Remove from this device": [
     "web/src/app/assistant/AssistantDevice.tsx"
   ],
+  "Remove from {name}": [
+    "web/src/app/people/PersonPage.tsx"
+  ],
   "Remove label {name}": [
     "web/src/ui/Chips.tsx"
   ],
@@ -16315,6 +16420,7 @@
     "web/src/app/WorkspaceMembers.tsx",
     "web/src/app/YourAppsSettings.tsx",
     "web/src/app/notes/NoteSearchField.tsx",
+    "web/src/app/people/PersonForm.tsx",
     "web/src/app/quickadd/PendingFiles.tsx",
     "web/src/app/task-detail/AttachmentsRow.tsx",
     "web/src/app/task-detail/RotationEditor.tsx",
@@ -17282,6 +17388,7 @@
     "web/src/app/locations/LocationEditor.tsx",
     "web/src/app/locations/PlacesView.tsx",
     "web/src/app/notes/NotesStream.tsx",
+    "web/src/app/people/PersonForm.tsx",
     "web/src/app/profile/ProfileSection.tsx",
     "web/src/app/routines/RoutineEditor.tsx",
     "web/src/app/task-detail/CommentsTab.tsx",
@@ -18240,6 +18347,7 @@
   "Show": [
     "web/src/app/NoteEmbed.tsx",
     "web/src/app/Sections.tsx",
+    "web/src/app/people/PersonPage.tsx",
     "web/src/app/task-detail/TaskTimeline.tsx",
     "web/src/app/task-list/ListChrome.tsx",
     "web/src/app/task-list/announceAdded.ts",
@@ -18446,6 +18554,9 @@
   ],
   "Show times": [
     "web/src/app/datetime/TimeField.tsx"
+  ],
+  "Show to AI apps": [
+    "web/src/app/people/PersonPage.tsx"
   ],
   "Show welcome note": [
     "web/src/app/AboutSection.tsx"
@@ -19749,7 +19860,8 @@
     "web/src/lib/resurfaceOps.ts"
   ],
   "Task name": [
-    "web/src/app/calendar/AddOnDayDialog.tsx"
+    "web/src/app/calendar/AddOnDayDialog.tsx",
+    "web/src/app/people/PersonPage.tsx"
   ],
   "Task note": [
     "web/src/app/notes/NoteRow.tsx"
@@ -20650,6 +20762,9 @@
   "The passphrase needs at least {n} characters.": [
     "web/src/app/EncryptionPanel.tsx"
   ],
+  "The people in your life, and what is open with each of them.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "The person needs an account on this server.": [
     "web/src/app/WorkspaceMembers.tsx"
   ],
@@ -21238,6 +21353,9 @@
   "Then open": [
     "web/src/app/desk/FormBuilder.tsx"
   ],
+  "There are no contacts in this file.": [
+    "web/src/app/people/ImportPeople.tsx"
+  ],
   "There are no labels yet": [
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/notes/NoteBulkActions.tsx"
@@ -21558,11 +21676,17 @@
   "This file could not be opened.": [
     "web/src/app/task-detail/AttachmentsRow.tsx"
   ],
+  "This file has more than {n} contacts.": [
+    "web/src/app/people/ImportPeople.tsx"
+  ],
   "This file is a template. Importing it creates it once, with the ids and dates in the file. To start a fresh copy with dates moved to a start day, use": [
     "web/src/app/ImportScreen.tsx"
   ],
   "This file is already stored.": [
     "web/src/lib/i18n/errors.ts"
+  ],
+  "This file is larger than {n} MB.": [
+    "web/src/app/people/ImportPeople.tsx"
   ],
   "This file is missing on the server.": [
     "web/src/lib/attachmentOpen.ts"
@@ -21837,6 +21961,9 @@
   ],
   "This person is not a member of the workspace. Ask the workspace owner to add them first.": [
     "web/src/lib/i18n/errors.ts"
+  ],
+  "This person is not in People.": [
+    "web/src/app/people/PeopleScreen.tsx"
   ],
   "This phone cannot watch places for OpenTodo.": [
     "web/src/app/LocationRemindersSettings.tsx"
@@ -22398,10 +22525,18 @@
     "web/src/app/assistant/AssistantDevice.tsx"
   ],
   "To do": [
+    "web/src/app/people/words.ts",
     "web/src/app/themes/previewData.ts"
   ],
   "To do on {date}": [
     "web/src/page/TaskPageScreen.tsx"
+  ],
+  "To remember": [
+    "web/src/app/people/PersonForm.tsx",
+    "web/src/app/people/PersonPage.tsx"
+  ],
+  "To talk about": [
+    "web/src/app/people/words.ts"
   ],
   "To use the assistant, you can turn encryption off in <a>Settings → Account → Encryption</a>; your tasks are then stored on the server without end-to-end encryption.": [
     "web/src/app/assistant/assistantHints.tsx"
@@ -23231,7 +23366,8 @@
   "Unpin": [
     "web/src/app/notes/NoteBulkActions.tsx",
     "web/src/app/notes/NoteRow.tsx",
-    "web/src/app/notes/NotesStream.tsx"
+    "web/src/app/notes/NotesStream.tsx",
+    "web/src/app/people/PersonPage.tsx"
   ],
   "Unpin from sidebar": [
     "web/src/app/menus/pinItem.ts"
@@ -23921,6 +24057,7 @@
     "web/src/app/calendar/SectorGroups.tsx"
   ],
   "Waiting on": [
+    "web/src/app/people/words.ts",
     "web/src/app/task-detail/AssigneeEditor.tsx"
   ],
   "Waiting on another task": [
@@ -23994,6 +24131,9 @@
   "Waved": [
     "web/src/app/habits/partners/PartnerMessages.tsx",
     "web/src/app/habits/partners/PartnerSections.tsx"
+  ],
+  "Ways to reach them": [
+    "web/src/app/people/PersonForm.tsx"
   ],
   "We send a link to the new address; the change happens when you open it.": [
     "web/src/app/profile/ProfileSection.tsx"
@@ -27371,6 +27511,9 @@
   "users and invitations": [
     "web/src/app/settingsSections.ts"
   ],
+  "vCard file": [
+    "web/src/app/people/ImportPeople.tsx"
+  ],
   "value": [
     "web/src/app/routines/pickers.tsx"
   ],
@@ -27959,6 +28102,9 @@
   "{n, number} on your own key, not counted toward the limit": [
     "web/src/app/assistant/AssistantSettings.tsx"
   ],
+  "{n, plural, =0 {Add people} one {Add # person} other {Add # people}}": [
+    "web/src/app/people/ImportPeople.tsx"
+  ],
   "{n, plural, =0 {Nothing is planned for the next seven days.} one {One task in the next seven days.} other {# tasks in the next seven days.}}": [
     "web/src/app/Briefing.tsx"
   ],
@@ -28246,6 +28392,7 @@
     "web/src/app/ProjectsTable.tsx",
     "web/src/app/TimelineView.tsx",
     "web/src/app/locations/PlacesView.tsx",
+    "web/src/app/people/words.ts",
     "web/src/app/surfaces/listParts.ts",
     "web/src/app/useSidebarCounts.ts",
     "web/src/phone/screens/PhoneProjects.tsx",
@@ -28268,6 +28415,9 @@
   ],
   "{n, plural, one {# past its time} other {# past their time}}": [
     "web/src/lib/listGroups.ts"
+  ],
+  "{n, plural, one {# person added} other {# people added}}": [
+    "web/src/lib/personActions.ts"
   ],
   "{n, plural, one {# person uses their own provider and key.} other {# people use their own provider and key.}}": [
     "web/src/app/assistant/AssistantSettings.tsx"
@@ -28373,7 +28523,8 @@
     "web/src/app/task-list/afterListAdd.ts"
   ],
   "{n, plural, one {# task added} other {# tasks added}}": [
-    "web/src/lib/pasteTasks.ts"
+    "web/src/lib/pasteTasks.ts",
+    "web/src/lib/personActions.ts"
   ],
   "{n, plural, one {# task carrying “{source}” will carry “{target}” instead, and “{source}” is deleted on all your devices.} other {# tasks carrying “{source}” will carry “{target}” instead, and “{source}” is deleted on all your devices.}}": [
     "web/src/app/LabelsView.tsx"
@@ -28788,6 +28939,9 @@
   "{name} activity": [
     "web/src/app/WorkspaceActivity.tsx"
   ],
+  "{name} added": [
+    "web/src/lib/personActions.ts"
+  ],
   "{name} and {n, plural, one {# other} other {# others}}": [
     "web/src/app/NotificationBell.tsx"
   ],
@@ -28812,6 +28966,9 @@
   "{name} completed a task": [
     "web/src/push-sw.js"
   ],
+  "{name} deleted": [
+    "web/src/lib/personActions.ts"
+  ],
   "{name} doesn’t need a next action": [
     "web/src/app/menus/reviewMenu.ts"
   ],
@@ -28823,6 +28980,9 @@
   ],
   "{name} hasn’t synced since {when}": [
     "web/src/app/calendar/CalendarStatus.tsx"
+  ],
+  "{name} hidden from AI apps": [
+    "web/src/lib/personActions.ts"
   ],
   "{name} is at least {value}": [
     "web/src/app/filter/conditionText.ts"
@@ -28881,6 +29041,9 @@
   "{name} no longer exists": [
     "web/src/lib/rules/fixes.ts"
   ],
+  "{name} pinned": [
+    "web/src/lib/personActions.ts"
+  ],
   "{name} ran {n} times": [
     "web/src/lib/rules/inbox.ts"
   ],
@@ -28895,6 +29058,12 @@
   ],
   "{name} settings": [
     "web/src/app/WorkspacesSettings.tsx"
+  ],
+  "{name} unpinned": [
+    "web/src/lib/personActions.ts"
+  ],
+  "{name} updated": [
+    "web/src/lib/personActions.ts"
   ],
   "{name} waved": [
     "web/src/app/habits/partners/PartnerMessages.tsx"

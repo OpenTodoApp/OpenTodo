@@ -209,7 +209,7 @@ func TestToolSurfaceIsClosed(t *testing.T) {
 
 // TestToolsListByPermission pins tools/list for each permission state with
 // golden files (design D3, D7): read token, full token, agent with switches
-// off, agent with both switches on, and agent of an encrypted account.
+// off, agent with every switch on (people too, so every tool there is), and agent of an encrypted account.
 func TestToolsListByPermission(t *testing.T) {
 	r := New(nil, Options{})
 	enc := agent("u")
@@ -222,7 +222,7 @@ func TestToolsListByPermission(t *testing.T) {
 	full.Scope = "full"
 	read := agent("u")
 	read.Scope = "read"
-	cases := map[string]Caller{"read_token": read, "full_token": full, "agent_owner_off": ownerOff, "agent_user_off": userOff, "agent_on": agent("u"), "agent_encrypted": enc}
+	cases := map[string]Caller{"read_token": read, "full_token": full, "agent_owner_off": ownerOff, "agent_user_off": userOff, "agent_on": withPeople(agent("u")), "agent_encrypted": enc}
 	for name, c := range cases {
 		got, _ := json.MarshalIndent(map[string]any{"tools": r.Definitions(c)}, "", "  ")
 		path := filepath.Join("testdata", "tools_"+name+".golden.json")

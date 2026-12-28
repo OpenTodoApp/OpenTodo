@@ -259,6 +259,20 @@ Every write tool is annotated `readOnlyHint: false`, `openWorldHint: false`; `up
 | `update_view` | `id` plus any of `name`, `query`, `pinned`, `group_by`, `sort_by`, `sort_dir`, `layout`, `show_completed`, `color`, `icon` | Changes a list view; a dashboard is refused with `invalid`. No tool deletes a view. The in-app assistant can create views but not change them. |
 | `undo_write` | `write_id` (required), `confirm` (default false) | Takes back one of this token's own write calls of the last 7 days; see [Undoing a write](#undoing-a-write). |
 
+#### People
+
+The [people you keep](people.md) are other people's data, so their tools have a switch of their own: **Let AI apps see my people**, off by default, beside the switch for changes and shown while People is on. Until then they are not listed, and calling one answers `people_not_allowed`. They are never offered to an [agent account](#agent-accounts), a token for some workspaces, the in-app assistant or an encrypted account, and a person you hide from AI apps reads as `not_found`, also for `undo_write`. A task that waits on somebody carries their name in `waiting_on`, whether they are saved, hidden or only typed.
+
+| Tool | Arguments | Notes |
+| --- | --- | --- |
+| `list_people` | `query` | `{people:[{id, untrusted_text:{name,nickname}, pinned, open_tasks:{waiting,talk,about}}], total, server_time}`: by name, with the number of open tasks in each group; at most 200 |
+| `get_person` | `id` (required), `timezone` | `{person, open_tasks:{waiting:[…],talk:[…],about:[…]}, today, timezone, server_time}`: `untrusted_text` adds `ways`, `about` and `remember`, and the tasks are as in `list_tasks` |
+| `create_person` | `name` (required), `nickname`, `ways` (`[{kind, label, value}]`), `about`, `remember`, `pinned`, `client_request_id` | An existing person with the same name is returned with status `exists` |
+| `update_person` | `id` plus any of the fields above | `ways` replaces the whole list. No tool deletes a person or hides one from AI apps |
+| `link_task_to_person` | `task_id`, `person_id`, `group` (`waiting`, `talk`, `about` or `none`) | `waiting` makes the task wait on them, which removes its assignees; `none` takes it off them |
+
+The first two are read tools, for any token; the other three also need everything a change needs.
+
 No tool, and no routine step, turns on applying AI results without asking, and no routine step creates, changes or runs a routine. Steps that send content off the server (`webhook`, `email_me`, `email_members`, and the `webhook` action) are refused in `create_routine` and `update_routine`, and so is any change to a routine that would still have one after it: these routines are yours to build, turn on and run, in the app or with your own session or token.
 
 There is no tool that deletes permanently, empties the Trash, deletes projects, sections, labels, custom fields or time entries, defines custom fields, or touches sharing, members, tokens, settings, webhooks, backups, imports or exports, and no setting adds one. `archive_projects` is the one tool that hides a project, and unarchiving is one more call or one click.
