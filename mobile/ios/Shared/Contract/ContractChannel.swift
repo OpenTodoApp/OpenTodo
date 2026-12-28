@@ -1235,13 +1235,16 @@ public struct ShellSidebarView: Codable, Equatable, Sendable, ContractValidating
     public var selected: String?
     public var menu: [ShellSidebarEntry]
     public var locked: Bool?
+    /// The sync status, as the web sidebar shows it above its footer (sync-indicator-attention), only while the sync needs attention. Absent: the sync is healthy.
+    public var status: ShellSidebarStatus?
 
-    public init(destinations: [ShellSidebarEntry], groups: [ShellSidebarGroup], selected: String? = nil, menu: [ShellSidebarEntry], locked: Bool? = nil) {
+    public init(destinations: [ShellSidebarEntry], groups: [ShellSidebarGroup], selected: String? = nil, menu: [ShellSidebarEntry], locked: Bool? = nil, status: ShellSidebarStatus? = nil) {
         self.destinations = destinations
         self.groups = groups
         self.selected = selected
         self.menu = menu
         self.locked = locked
+        self.status = status
     }
 
     /// The limits Codable does not check: lengths, patterns, item counts and constants.
@@ -1261,7 +1264,37 @@ public struct ShellSidebarView: Codable, Equatable, Sendable, ContractValidating
         for item in menu {
             try item.validate()
         }
+        if let v = status {
+            try v.validate()
+        }
     }
+}
+
+/// The native sidebar's sync line (native-sidebar-sync): how much it needs the person, its words ("Offline · 2 pending", "Sync error"), and the sentence a screen reader reads (the words and the detail). A tap asks the page to sync now.
+public struct ShellSidebarStatus: Codable, Equatable, Sendable, ContractValidating {
+    public var severity: ShellSyncSeverity
+    public var text: String
+    public var a11y: String
+
+    public init(severity: ShellSyncSeverity, text: String, a11y: String) {
+        self.severity = severity
+        self.text = text
+        self.a11y = a11y
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard text.utf16.count >= 1 else { throw ContractError.invalid("ShellSidebarStatus.text") }
+        guard text.utf16.count <= 200 else { throw ContractError.invalid("ShellSidebarStatus.text") }
+        guard a11y.utf16.count >= 1 else { throw ContractError.invalid("ShellSidebarStatus.a11y") }
+        guard a11y.utf16.count <= 1000 else { throw ContractError.invalid("ShellSidebarStatus.a11y") }
+    }
+}
+
+/// How much a sync status needs the person: a warning goes away on its own (offline, a stale sync), an error waits for them (sign in, unlock, a refused change).
+public enum ShellSyncSeverity: String, Codable, CaseIterable, Sendable {
+    case warning
+    case error
 }
 
 /// The `find` query (app-intents-engine D1): open tasks whose title holds `text`, in a project whose name holds `project`, due on `due`. Each part is optional; none finds nothing.

@@ -833,22 +833,25 @@ final class FrameControllerTests: XCTestCase {
         XCTAssertFalse(frame.view.layer.needsLayout())
     }
 
-    /// #3623: a native field being typed in keeps a hardware keyboard's keys; the page's own field does not count.
-    func testANativeFieldKeepsTheKeyboard() {
+    /// #3623: a field being typed in keeps a hardware keyboard's keys, a native one or the page's
+    /// (its search); with nothing focused the frame passes keys on to the page's shortcuts.
+    func testAFieldBeingTypedInKeepsTheKeyboard() {
+        final class PageContent: UIView { override var canBecomeFirstResponder: Bool { true } }
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 1024, height: 768))
         let root = UIView(frame: window.bounds), page = UIView(frame: window.bounds)
-        let native = UITextField(), inPage = UITextField()
+        let native = UITextField(), content = PageContent()
         window.addSubview(root)
         root.addSubview(page)
         root.addSubview(native)
-        page.addSubview(inPage)
+        page.addSubview(content)
         window.makeKeyAndVisible()
+        XCTAssertFalse(FrameController.typing(in: root, page: page), "nothing focused")
         XCTAssertTrue(native.becomeFirstResponder())
-        XCTAssertTrue(FrameController.nativeTyping(in: root, page: page))
-        XCTAssertTrue(inPage.becomeFirstResponder())
-        XCTAssertFalse(FrameController.nativeTyping(in: root, page: page))
-        inPage.resignFirstResponder()
-        XCTAssertFalse(FrameController.nativeTyping(in: root, page: page))
+        XCTAssertTrue(FrameController.typing(in: root, page: page), "the quick-add line")
+        XCTAssertTrue(content.becomeFirstResponder())
+        XCTAssertTrue(FrameController.typing(in: root, page: page), "the page's own search")
+        content.resignFirstResponder()
+        XCTAssertFalse(FrameController.typing(in: root, page: page))
         window.isHidden = true
     }
 

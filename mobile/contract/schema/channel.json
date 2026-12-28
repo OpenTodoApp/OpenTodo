@@ -635,11 +635,30 @@
         "groups": { "type": "array", "items": { "$ref": "#/$defs/ShellSidebarGroup" }, "maxItems": 8 },
         "selected": { "type": "string", "maxLength": 2000 },
         "menu": { "type": "array", "items": { "$ref": "#/$defs/ShellSidebarEntry" }, "maxItems": 8 },
-        "locked": { "type": "boolean" }
+        "locked": { "type": "boolean" },
+        "status": { "$ref": "#/$defs/ShellSidebarStatus", "description": "The sync status, as the web sidebar shows it above its footer (sync-indicator-attention), only while the sync needs attention. Absent: the sync is healthy.", "x-since": 3 }
       },
       "required": ["destinations", "groups", "menu"],
       "additionalProperties": false,
       "x-since": 1
+    },
+    "ShellSidebarStatus": {
+      "description": "The native sidebar's sync line (native-sidebar-sync): how much it needs the person, its words (\"Offline · 2 pending\", \"Sync error\"), and the sentence a screen reader reads (the words and the detail). A tap asks the page to sync now.",
+      "type": "object",
+      "properties": {
+        "severity": { "$ref": "#/$defs/ShellSyncSeverity" },
+        "text": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "a11y": { "type": "string", "minLength": 1, "maxLength": 1000 }
+      },
+      "required": ["severity", "text", "a11y"],
+      "additionalProperties": false,
+      "x-since": 3
+    },
+    "ShellSyncSeverity": {
+      "description": "How much a sync status needs the person: a warning goes away on its own (offline, a stale sync), an error waits for them (sign in, unlock, a refused change).",
+      "type": "string",
+      "enum": ["warning", "error"],
+      "x-since": 3
     },
     "ShellFindQuery": {
       "description": "The `find` query (app-intents-engine D1): open tasks whose title holds `text`, in a project whose name holds `project`, due on `due`. Each part is optional; none finds nothing.",
