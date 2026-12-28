@@ -11,13 +11,14 @@ import { useLanguageStatus, type LanguageStatus } from './LanguageProvider'
 import { Select } from '../ui'
 import { SettingRow, SettingsSection } from '../ui'
 import { Switch } from '../ui'
-import { DISPLAY_START_VIEWS, isKnownStartView, setStartView, type StartView } from '../lib/views'
+import { CALENDAR_START_VIEWS, DISPLAY_START_VIEWS, isKnownStartView, setStartView, type CalendarStartView, type StartView } from '../lib/views'
+import { useFeature } from '../lib/features'
 import type { Project, View } from '../lib/types'
 import { useStartView, useViews } from './useViews'
 import { setVimEnabled, useVimEnabled } from './vim/prefs'
 import { setShortcutHints, useShortcutHints } from '../lib/shortcutHints'
 import { setSingleKeys, useSingleKeys } from '../lib/singleKeys'
-import { resolveLanguage, t } from '../lib/i18n'
+import { msg, resolveLanguage, t, translatedMap } from '../lib/i18n'
 import { act } from './actionError'
 import { cardCopy, noticeCopy, rowCopy, SETTINGS_COPY } from '../lib/settingsCopy'
 
@@ -67,11 +68,14 @@ export function StartViewSection() {
   const views = useViews()
   const projects = useProjects()
   const startView = useStartView()
-  return <StartViewView views={views} projects={projects} startView={startView} onChange={(v) => act(setStartView(v))} />
+  const calendar = useFeature('calendar')
+  return <StartViewView views={views} projects={projects} calendar={calendar} startView={startView} onChange={(v) => act(setStartView(v))} />
 }
 
+const CALENDAR_LABEL = translatedMap<CalendarStartView>({ day: msg('Day'), week: msg('Week'), month: msg('Month'), quarter: msg('Quarter'), plan: msg('Plan') })
+
 /** Presentational part of the start view setting, rendered without effects for tests and stories. */
-export function StartViewView({ views, projects = [], startView, onChange }: { views: View[]; projects?: Project[]; startView: StartView; onChange: (v: StartView) => void }) {
+export function StartViewView({ views, projects = [], calendar = false, startView, onChange }: { views: View[]; projects?: Project[]; calendar?: boolean; startView: StartView; onChange: (v: StartView) => void }) {
   // The workspace's open projects as the sidebar nests them (start-view-project, GitHub issue #3226).
   const projectNodes = flattenTree(buildProjectTree(projects).roots)
   // A deleted saved view or project, or a value a later version wrote, shows as the Inbox it opens (start-view-all-projects D2).
@@ -95,6 +99,12 @@ export function StartViewView({ views, projects = [], startView, onChange }: { v
             <option value="anytime">{t('Anytime')}</option>
             <option value="waiting">{t('Waiting', { context: 'method' })}</option>
           </optgroup>
+          {/* The calendar's pages, while the workspace has the calendar (GitHub issue #3690). */}
+          {(calendar || startView.startsWith('calendar:')) && (
+            <optgroup label={t('Calendar')}>
+              {CALENDAR_START_VIEWS.map((v) => <option key={v} value={`calendar:${v}`}>{CALENDAR_LABEL[v]}</option>)}
+            </optgroup>
+          )}
           {views.length > 0 && (
             <optgroup label={t('Saved views')}>
               {views.map((v) => <option key={v.id} value={`view:${v.id}`}>{v.name}</option>)}
