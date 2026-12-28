@@ -7,7 +7,7 @@ import { publishEncryption } from './e2ee'
 import { setCurrentUserId } from './sharing'
 import { publishToday } from './shellPublish'
 import { switchTo } from './workspaces'
-import type { ShellWidgetData } from './shell'
+import { widgetJson, type ShellWidgetData } from './shell'
 import type { Project, Task, UserPrefs, View, Workspace } from './types'
 import { validate } from '../generated/bridgeSchema'
 
@@ -85,6 +85,19 @@ it('limits rows after splitting and keeps each count when data exceeds the widge
   expect(JSON.stringify(data).length).toBeLessThanOrEqual(512 * 1024)
   expect(data.workspaceLists?.find(w => w.id === 'home')?.today.count).toBe(60)
   expect(ids(data.workspaceLists?.find(w => w.id === 'work')?.today)).toEqual(['project'])
+})
+
+it('trims the workspace lists first, so the other widgets keep their rows', () => {
+  const row = (id: string) => ({ id, title: 'X'.repeat(1000), priority: 0 })
+  const slice = (n: number) => ({ count: n, tasks: Array.from({ length: n }, (_, i) => row('w' + i)) })
+  const data = { today: '2026-10-28', count: 3, tasks: [row('a'), row('b'), row('c')], workspaceLists: [{ id: 'home', name: 'Home', today: slice(20), inbox: slice(20) }] } as unknown as ShellWidgetData
+  const fit = JSON.parse(widgetJson(data, 30_000)) as ShellWidgetData
+  expect(fit.tasks).toHaveLength(3)
+  expect(fit.workspaceLists?.[0].today.count).toBe(20)
+  expect(fit.workspaceLists?.[0].today.tasks.length).toBeLessThan(20)
+  const tight = JSON.parse(widgetJson(data, 2_500)) as ShellWidgetData
+  expect(tight.count).toBe(3)
+  expect(tight.tasks.length).toBeLessThan(3)
 })
 
 it('keeps the occurrence date separate from the overdue flag on Today and saved views', async () => {
