@@ -85,6 +85,15 @@ describe('the dialog', () => {
     await r.unmount()
   })
 
+  it('opens a double-clicked task in the dialog, not its page (#3808)', async () => {
+    const { a, r } = await today()
+    const open = row('Order the tiles').querySelector<HTMLElement>('[data-row-open]')!
+    await act(async () => { open.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, detail: 2 })) })
+    await waitFor(() => shown() === a, 'the task in the dialog')
+    expect(location.pathname).toBe('/')
+    await r.unmount()
+  })
+
   it('keeps the task page below 1024 px', async () => {
     viewport(900)
     const { r } = await today()

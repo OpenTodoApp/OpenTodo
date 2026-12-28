@@ -15,7 +15,7 @@ import { act } from '../actionError'
 import { useBulkList } from '../bulk/useBulkList'
 import { LabelPickerDialog } from '../LabelPicker'
 import { openFromRow } from '../sidePanel'
-import { openTaskPage } from '../taskTrail'
+import { openTaskWhole } from '../panel'
 import { TaskRow } from '../TaskRow'
 import { completeWithUndo } from '../undoable'
 import { useListKeys, useListState } from '../useListKeys'
@@ -77,7 +77,7 @@ export function TaskGroups({ label, groups, tasks, countLabel, lead, after }: {
                     blockedBy={blocked.get(task.id)} breadcrumb={g.notes?.get(task.id) ?? null}
                     onToggle={() => act(completeWithUndo(task.id, !task.completed_at))}
                     selectOnClick onOpen={(e, intent) => { setSelected(key); openFromRow(task.id, e, intent) }}
-                    onOpenPage={() => openTaskPage(task.id)}
+                    onOpenPage={() => openTaskWhole(task.id)}
                     {...bulk.rowProps(task)} />
                 )
               })}
