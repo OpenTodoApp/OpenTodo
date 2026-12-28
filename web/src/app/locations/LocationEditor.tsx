@@ -53,9 +53,20 @@ function currentPosition(): Promise<Geo> {
   })
 }
 
-/** "Powered by Geoapify": the search service's name beside what it found, as its free plan asks. */
-export function SearchCredit({ credit }: { credit: MapAttribution }) {
-  return <a href={credit.url} target="_blank" rel="noreferrer noopener" className="text-faint underline hover:text-default" data-search-credit>{t('Powered by {name}', { name: credit.name })}</a>
+const CREDIT_LINK = 'text-faint underline hover:text-default'
+
+/**
+ * The credit beside found addresses: OpenStreetMap, whose data every search service
+ * here returns (its licence asks for it), then the service itself when it asks too
+ * ("Powered by Geoapify", as its free plan does).
+ */
+export function SearchCredit({ credit }: { credit: MapAttribution | null }) {
+  return (
+    <span data-search-credit>
+      <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer noopener" className={CREDIT_LINK}>© OpenStreetMap contributors</a>
+      {credit && <> · <a href={credit.url} target="_blank" rel="noreferrer noopener" className={CREDIT_LINK}>{t('Powered by {name}', { name: credit.name })}</a></>}
+    </span>
+  )
 }
 
 export function LocationEditor({ task, onClose }: { task: Task; onClose: () => void }) {
@@ -65,6 +76,7 @@ export function LocationEditor({ task, onClose }: { task: Task; onClose: () => v
   const [prefix, setPrefix] = useState<Item[]>([])
   const [message, setMessage] = useState('')
   const [credit, setCredit] = useState<MapAttribution | null>(null)
+  const [searched, setSearched] = useState(false)
   const [picking, setPicking] = useState(false)
   const [naming, setNaming] = useState<string | null>(null)
 
@@ -93,6 +105,7 @@ export function LocationEditor({ task, onClose }: { task: Task; onClose: () => v
           const { results, attribution } = await searchAddresses(q.trim(), await searchNear(places))
           if (!signal.aborted) {
             setCredit(attribution)
+            setSearched(true)
             const found: Item[] = results.map((r, i) => ({ kind: 'result', key: `result:${i}:${r.lat},${r.lon}`, label: r.name || r.address, secondary: r.name ? r.address : '', result: r }))
             setPrefix([...head, ...found])
           }
@@ -183,7 +196,7 @@ export function LocationEditor({ task, onClose }: { task: Task; onClose: () => v
           renderLeading={(i) => <Icon name={i.kind === 'place' ? 'pin' : i.kind === 'coords' ? 'locate-fixed' : i.kind === 'text' ? 'tag' : 'map-pin'} size="sm" className="text-faint" />}
           emptyText={mapsOn ? t('Type a name, an address, a saved location or coordinates such as 45.4642, 9.19.') : t('Type a name, a saved location or coordinates such as 45.4642, 9.19.')}
           onPick={pick} onClose={onClose} />
-        {mapsOn && <p className="text-meta text-faint" data-privacy-line>{t('What you type here is sent to the map provider through this server.')}{credit && <> <SearchCredit credit={credit} /></>}</p>}
+        {mapsOn && <p className="text-meta text-faint" data-privacy-line>{t('What you type here is sent to the map provider through this server.')}{searched && <> <SearchCredit credit={credit} /></>}</p>}
         {message && <p role="status" className="text-meta text-danger" data-location-message>{message}</p>}
       </div>
       <div className="flex flex-wrap gap-2">

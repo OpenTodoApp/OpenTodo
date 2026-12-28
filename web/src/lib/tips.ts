@@ -6,14 +6,18 @@ import { db } from './db'
 import { getDemo } from './demoState'
 import { featureOn, combinedRow } from './features'
 import { habitRule, habitsChoice, isGraduated } from './habits'
+import { resettable } from './moduleState'
 import { mutate } from './ops'
 import { isRecordOf } from './recurring'
 import type { Task, UserPrefs } from './types'
 import { USER_PREFS_ID } from './userPrefs'
 import { readWorkspaceState } from './workspaces'
 
-/** habit and repeat are suggestions; features is the sidebar's More features row, hidden (D6). */
-export type TipId = 'habit' | 'repeat' | 'features'
+/**
+ * habit and repeat are suggestions; features is the sidebar's More features row, hidden (D6);
+ * `seen:<feature>` records a new feature as offered in that row's sheet (new-features-come-back).
+ */
+export type TipId = 'habit' | 'repeat' | 'features' | `seen:${string}`
 
 /** The tip ids already offered on any device of the account, unknown ones included. */
 export function offeredTips(row: Partial<Pick<UserPrefs, 'tips'>> | null | undefined): string[] {
@@ -27,10 +31,24 @@ async function canOffer(id: TipId): Promise<boolean> {
 }
 
 /** Records a tip as offered: one ordinary op that keeps every id already there (D4). */
-export async function markTipOffered(id: TipId): Promise<void> {
-  const ids = offeredTips(await db.userPrefs.get(USER_PREFS_ID))
-  if (ids.includes(id)) return
-  await mutate('user_prefs', USER_PREFS_ID, { tips: [...ids, id].join(',') })
+export function markTipOffered(id: TipId): Promise<void> {
+  return markTipsOffered([id])
+}
+
+/** One write at a time, so two quick calls (the sheet opening, then Hide) never drop each other's ids. */
+let writing: Promise<void> = Promise.resolve()
+resettable('tips', () => { writing = Promise.resolve() })
+
+/** Records several tips as offered in one op; nothing is written when all are there already. */
+export function markTipsOffered(add: readonly TipId[]): Promise<void> {
+  const run = writing.then(async () => {
+    const ids = offeredTips(await db.userPrefs.get(USER_PREFS_ID))
+    const next = [...ids, ...add.filter((id, i) => !ids.includes(id) && add.indexOf(id) === i)]
+    if (next.length === ids.length) return
+    await mutate('user_prefs', USER_PREFS_ID, { tips: next.join(',') })
+  })
+  writing = run.catch(() => {})
+  return run
 }
 
 /** Completions of a series it takes before Track as a habit is offered. */

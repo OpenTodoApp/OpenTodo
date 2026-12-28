@@ -22268,7 +22268,7 @@
     },
     "/api/v1/maps/search": {
       "get": {
-        "description": "`?q=…\u0026lang=en\u0026limit=5` (1–10)`\u0026near=45.07,7.68` (optional: results there first, rounded to about a kilometre) → `{results: [{name, address, lat, lon}], attribution?: {name, url}}` (`attribution` names the search service to credit beside the results, Geoapify); 30 searches a minute per account with `/reverse` (`429 rate_limited`)\n\nRefuses read and agent tokens.",
+        "description": "`?q=…\u0026lang=en\u0026limit=5` (1–10)`\u0026near=45.07,7.68` (optional: results there first, rounded to about a kilometre) → `{results: [{name, address, lat, lon}], attribution?: {name, url}}` (`attribution` names the search service to credit beside the results, Geoapify; results from every service are OpenStreetMap data, so also credit \"© OpenStreetMap contributors\"); 30 searches a minute per account with `/reverse` (`429 rate_limited`)\n\nRefuses read and agent tokens.",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#maps"
         },

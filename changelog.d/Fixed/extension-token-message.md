@@ -1,0 +1,1 @@
+- **Browser extension 0.8.1: clearer token messages.** On the settings page, "Check and save token" with no token pasted now says so instead of doing nothing, and "Save the server address first." goes away once the address is saved.

@@ -1,38 +1,29 @@
-// Subtasks follow their parent in Anytime (OpenSpec change anytime-follows-parent):
-// a subtask leaves Anytime while a task above it is open and not available now,
-// meaning parked in Someday, starting after today, planned for a time sector that
-// has not begun, or blocked. Derived from synced rows, never written, so every
-// device agrees once it has synced. The Go twin is internal/inbox (HeldBack); both
-// run web/src/lib/heldBack.vectors.json.
-import { parseSector, periodRange } from './sectors'
+// Subtasks follow their parent out of Anytime (OpenSpec changes anytime-follows-parent,
+// anytime-follows-dated-parent): a subtask leaves Anytime while a task above it is open
+// and out of Anytime itself, by a do-on date, deadline, start or time sector, or blocked.
+// Derived from synced rows, never written, so every device agrees once it has synced.
+// The Go twin is internal/inbox (HeldBack); both run web/src/lib/heldBack.vectors.json.
 import { perList } from './taskDelta'
 import type { Task } from './types'
 
-export type Above = Pick<Task, 'id' | 'parent_id' | 'start' | 'completed_at' | 'deleted_at'> & { sector?: string }
+export type Above = Pick<Task, 'id' | 'parent_id' | 'due' | 'deadline' | 'start' | 'completed_at' | 'deleted_at'> & { sector?: string }
 
-/** A sector whose period begins after today (This week and carried ones have begun). */
-export function sectorAhead(sector: string | undefined, today: string): boolean {
-  const p = sector ? parseSector(sector) : null
-  return !!p && periodRange(p).start > today
-}
-
-/** Not available now: in Someday, starting after today, in a time sector still ahead, or blocked. */
-export function unavailable(task: Above, today: string, blocked: boolean): boolean {
-  const start = task.start ?? null
-  return start === 'someday' || (start !== null && start > today) || sectorAhead(task.sector, today) || blocked
+/** Planned (a do-on date, deadline, start or time sector) or blocked: the task's subtasks follow it out of Anytime. */
+export function holdsBack(task: Above, blocked: boolean): boolean {
+  return !!task.due || !!(task.deadline ?? null) || (task.start ?? null) !== null || !!task.sector || blocked
 }
 
 /**
- * A task with an open parent, or an open task higher up, that is not available now.
+ * A task with an open parent, or an open task higher up, that is planned or blocked.
  * `taskOf` reads any task of the snapshot; `blocked` says whether one waits for an open task.
  */
-export function heldBack(task: Pick<Task, 'parent_id'>, taskOf: (id: string) => Above | undefined, today: string, blocked: (id: string) => boolean): boolean {
+export function heldBack(task: Pick<Task, 'parent_id'>, taskOf: (id: string) => Above | undefined, blocked: (id: string) => boolean): boolean {
   const seen = new Set<string>()
   for (let id = task.parent_id ?? null; id && !seen.has(id); ) {
     seen.add(id)
     const above = taskOf(id)
     if (!above) return false
-    if (!above.completed_at && !above.deleted_at && unavailable(above, today, blocked(id))) return true
+    if (!above.completed_at && !above.deleted_at && holdsBack(above, blocked(id))) return true
     id = above.parent_id ?? null
   }
   return false

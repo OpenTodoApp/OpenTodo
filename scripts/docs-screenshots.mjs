@@ -283,6 +283,52 @@ async function plainSetup() {
 // for each of the two shots and trashed after its dark theme, so other plain scenes have none.
 let habitIds = null
 let habitShots = 0
+// People (docs/people): three circles with rhythms, ten people around you, ties, and Marco's
+// page with open tasks, his birthday, gift ideas and town. Made once; People is turned on for
+// each People shot and off after its dark one, so the other plain scenes don't show it.
+let peopleSeed = null
+let peopleShots = 0
+async function peopleScene(ctx, off = false) {
+  const api = async (method, path, body) => {
+    const r = await ctx.request.fetch(plainBase + path, { method, headers: { Origin: plainBase, 'Content-Type': 'application/json' }, data: body === undefined ? undefined : JSON.stringify(body) })
+    if (!r.ok()) throw new Error(`${method} ${path} → ${r.status()} ${await r.text()}`)
+    const t = await r.text(); return t ? JSON.parse(t) : null
+  }
+  const ts = Date.now()
+  let n = 0
+  const op = (entity, entityId, field, value) => ({ id: `docs-people-${ts}-${n++}`, entity, entityId, field, value, ts, device: 'docs-people' })
+  await api('POST', '/api/v1/sync', { device: 'docs-people', cursor: 0, ops: [op('user_prefs', 'me', 'people', off ? 'off' : 'on')] })
+  if (off || peopleSeed) return peopleSeed
+  const day = (d) => new Date(Date.now() + d * 86_400_000).toISOString().slice(0, 10)
+  const c = { family: `docs-family-${ts}`, close: `docs-close-${ts}`, old: `docs-old-${ts}` }
+  await api('POST', '/api/v1/sync', { device: 'docs-people', cursor: 0, ops:
+    [[c.family, 'Family', '#f97316', 7, 0], [c.close, 'Close friends', '#14b8a6', 14, 1], [c.old, 'Old friends', '#8b5cf6', 90, 2]]
+      .flatMap(([id, name, color, every, position]) => [op('circle', id, 'name', name), op('circle', id, 'color', color), op('circle', id, 'every', every), op('circle', id, 'position', position), op('circle', id, 'created_at', ts)]) })
+  const ids = {}
+  for (const [name, circle, ago, more] of [
+    ['Marco Rossi', c.close, 20, { nickname: 'Marco', lives_in: 'Lisbon', timezone: 'Europe/Lisbon', dates: [{ kind: 'birthday', label: '', date: `1988${day(9).slice(4)}` }], gifts: 'A good hand-drill for the new flat. Anything about the Alps.' }],
+    ['Giulia Rossi', c.close, 6, { lives_in: 'Lisbon', timezone: 'Europe/Lisbon' }],
+    ['Ana Lima', c.family, 2, { lives_in: 'Porto', timezone: 'Europe/Lisbon', dates: [{ kind: 'birthday', label: '', date: `1990${day(0).slice(4)}` }] }],
+    ['Mum', c.family, 3, { lives_in: 'Bristol', timezone: 'Europe/London' }],
+    ['Tom Berg', c.family, 1, { lives_in: 'Bristol', timezone: 'Europe/London' }],
+    ['Yuki Tanaka', c.close, 30, { lives_in: 'Kyoto', timezone: 'Asia/Tokyo' }],
+    ['Sam Okafor', c.close, 4, { lives_in: 'London', timezone: 'Europe/London' }],
+    ['Lena Fischer', c.old, 140, { lives_in: 'Berlin', timezone: 'Europe/Berlin' }],
+    ['Omar Haddad', c.old, 40, { lives_in: 'Berlin', timezone: 'Europe/Berlin' }],
+    ['Priya Shah', c.old, 60, { lives_in: 'New York', timezone: 'America/New_York' }],
+  ]) ids[name] = (await api('POST', '/api/v1/people', { name, circle_ids: [circle], heard_on: day(-ago), ...more })).id
+  for (const [a, b, kind] of [['Marco Rossi', 'Giulia Rossi', 'partner'], ['Marco Rossi', 'Lena Fischer', 'introducer'], ['Ana Lima', 'Tom Berg', 'sibling'], ['Mum', 'Tom Berg', 'child'], ['Lena Fischer', 'Omar Haddad', 'colleague']]) {
+    await api('PUT', `/api/v1/people/${ids[a]}/ties/${ids[b]}`, { kind })
+  }
+  const home = await api('POST', '/api/v1/projects', { name: 'Friends', color: '#14b8a6' })
+  for (const [title, group] of [['Quote for the new boiler', 'waiting'], ['Return the ladder', 'waiting'], ['Ask about the summer house in August', 'talk'], ['Book the climbing weekend', 'about']]) {
+    const t = await api('POST', '/api/v1/tasks', { title, project_id: home.id })
+    await api('PUT', `/api/v1/people/${ids['Marco Rossi']}/tasks/${t.id}`, { group })
+  }
+  peopleSeed = { marco: ids['Marco Rossi'] }
+  return peopleSeed
+}
+
 async function habitsScene(ctx, remove = false) {
   const api = async (method, path, body) => {
     const r = await ctx.request.fetch(plainBase + path, { method, headers: { Origin: plainBase, 'Content-Type': 'application/json' }, data: body === undefined ? undefined : JSON.stringify(body) })
@@ -1209,6 +1255,21 @@ const shots = [
     await habitsScene(ctx)
     await go(p, plainBase, '/habits', () => p.locator('[data-phone-habit]').first().waitFor()); await settle(p, 400)
   }, async after(p, { ctx }) { if (++habitShots % 2 === 0) await habitsScene(ctx, true) } },
+  // People (docs/people): Orbit, Marco's page, and In touch above Today's tasks.
+  { name: 'people-orbit', server: P, async run(p, { ctx }) {
+    await peopleScene(ctx)
+    await go(p, plainBase, '/people', () => p.getByRole('radio', { name: 'Orbit' }).or(p.getByRole('button', { name: 'Orbit', exact: true })).first().waitFor())
+    await p.getByRole('radio', { name: 'Orbit' }).or(p.getByRole('button', { name: 'Orbit', exact: true })).first().click()
+    await p.locator('[data-orbit-person]').first().waitFor(); await settle(p, 600)
+  }, async after(p, { ctx }) { if (++peopleShots % 2 === 0) await peopleScene(ctx, true) } },
+  { name: 'people-person', server: P, async run(p, { ctx }) {
+    const { marco } = await peopleScene(ctx)
+    await go(p, plainBase, `/people/${marco}`, () => p.getByText('Quote for the new boiler').first().waitFor()); await settle(p, 600)
+  }, async after(p, { ctx }) { if (++peopleShots % 2 === 0) await peopleScene(ctx, true) } },
+  { name: 'people-today', server: P, async run(p, { ctx }) {
+    await peopleScene(ctx)
+    await go(p, plainBase, '/today', () => p.getByText('Ana Lima').first().waitFor()); await settle(p, 600)
+  }, async after(p, { ctx }) { if (++peopleShots % 2 === 0) await peopleScene(ctx, true) } },
   // Habit partners (habit-partners): Run done together with Bob, both done today, with his words and a sealed note; ended after each shot.
   { name: 'habit-partners', server: P, phone: true, async run(p, { ctx }) {
     const caller = (c) => async (method, path, data) => {
