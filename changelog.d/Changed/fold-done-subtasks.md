@@ -1,0 +1,1 @@
+- **Completed subtasks fold away.** A task lists its open subtasks together and folds the completed ones into one line, "3 completed · Show".

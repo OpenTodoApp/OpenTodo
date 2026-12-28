@@ -8725,6 +8725,8 @@
   "Under water": "水下",
   "Your own picture": "自己的圖片",
   "Couldn't load that picture. Try again when you're online.": "無法載入該圖片。請在連線後再試一次。",
+  "{n} completed": "已完成 {n} 項",
+  "Hide completed": "隱藏已完成",
   "Not scheduled: neither this task nor a task above it has a deadline.": "未排程：此任務及其上層任務皆未設截止日期。",
   "Not scheduled: neither this task nor a task above it has a due date.": "未排程：此任務及其上層任務皆未設到期日。",
   "Counts from the deadline of “{title}”.": "從「{title}」的截止日期起算。",

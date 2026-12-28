@@ -8725,6 +8725,8 @@
   "Under water": "تحت الماء",
   "Your own picture": "صورتك الخاصة",
   "Couldn't load that picture. Try again when you're online.": "تعذّر تحميل الصورة. حاول مجددًا عند الاتصال بالإنترنت.",
+  "{n} completed": "{n} مكتملة",
+  "Hide completed": "إخفاء المكتملة",
   "Not scheduled: neither this task nor a task above it has a deadline.": "غير مجدولة: لا لهذه المهمة ولا لمهمة فوقها موعد نهائي.",
   "Not scheduled: neither this task nor a task above it has a due date.": "غير مجدولة: لا لهذه المهمة ولا لمهمة فوقها تاريخ استحقاق.",
   "Counts from the deadline of “{title}”.": "يُحسب من الموعد النهائي لـ «{title}».",

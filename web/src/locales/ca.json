@@ -8725,6 +8725,8 @@
   "Under water": "Sota l'aigua",
   "Your own picture": "La teva imatge",
   "Couldn't load that picture. Try again when you're online.": "No s'ha pogut carregar la imatge. Torna-ho a provar quan tinguis connexió.",
+  "{n} completed": "{n} completades",
+  "Hide completed": "Amaga les completades",
   "Not scheduled: neither this task nor a task above it has a deadline.": "Sense planificar: ni aquesta tasca ni cap tasca superior té data de venciment.",
   "Not scheduled: neither this task nor a task above it has a due date.": "Sense planificar: ni aquesta tasca ni cap tasca superior té data prevista.",
   "Counts from the deadline of “{title}”.": "Compta des de la data de venciment de «{title}».",

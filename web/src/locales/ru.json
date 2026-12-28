@@ -8725,6 +8725,8 @@
   "Under water": "Под водой",
   "Your own picture": "Своё изображение",
   "Couldn't load that picture. Try again when you're online.": "Не удалось загрузить изображение. Попробуйте снова, когда будете в сети.",
+  "{n} completed": "Выполнено: {n}",
+  "Hide completed": "Скрыть выполненные",
   "Not scheduled: neither this task nor a task above it has a deadline.": "Не запланировано: ни у этой задачи, ни у задач над ней нет крайнего срока.",
   "Not scheduled: neither this task nor a task above it has a due date.": "Не запланировано: ни у этой задачи, ни у задач над ней нет даты выполнения.",
   "Counts from the deadline of “{title}”.": "Отсчитывается от крайнего срока «{title}».",

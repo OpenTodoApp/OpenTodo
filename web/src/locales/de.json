@@ -8725,6 +8725,8 @@
   "Under water": "Unter Wasser",
   "Your own picture": "Eigenes Bild",
   "Couldn't load that picture. Try again when you're online.": "Das Bild konnte nicht geladen werden. Versuche es erneut, wenn du online bist.",
+  "{n} completed": "{n} erledigt",
+  "Hide completed": "Erledigte ausblenden",
   "Not scheduled: neither this task nor a task above it has a deadline.": "Nicht geplant: Weder diese Aufgabe noch eine Aufgabe darüber hat eine Frist.",
   "Not scheduled: neither this task nor a task above it has a due date.": "Nicht geplant: Weder diese Aufgabe noch eine Aufgabe darüber hat ein Fälligkeitsdatum.",
   "Counts from the deadline of “{title}”.": "Zählt ab der Frist von „{title}“.",

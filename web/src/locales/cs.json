@@ -8725,6 +8725,8 @@
   "Under water": "Pod vodou",
   "Your own picture": "Vlastní obrázek",
   "Couldn't load that picture. Try again when you're online.": "Obrázek se nepodařilo načíst. Zkuste to znovu, až budete online.",
+  "{n} completed": "Dokončeno: {n}",
+  "Hide completed": "Skrýt dokončené",
   "Not scheduled: neither this task nor a task above it has a deadline.": "Nenaplánováno: lhůtu nemá tento úkol ani žádný úkol nad ním.",
   "Not scheduled: neither this task nor a task above it has a due date.": "Nenaplánováno: termín nemá tento úkol ani žádný úkol nad ním.",
   "Counts from the deadline of “{title}”.": "Počítá se od lhůty úkolu „{title}“.",
