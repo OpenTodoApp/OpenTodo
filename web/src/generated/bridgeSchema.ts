@@ -2169,7 +2169,8 @@ export const DEFS: Record<string, Node> = {
       "list-move",
       "row-details",
       "capture",
-      "battery-settings"
+      "battery-settings",
+      "workspace-lists"
     ],
     "x-since": 0
   },
@@ -2549,6 +2550,10 @@ export const DEFS: Record<string, Node> = {
       "time": {
         "type": "string"
       },
+      "overdue": {
+        "type": "boolean",
+        "x-since": 4
+      },
       "priority": {
         "type": "integer"
       },
@@ -2741,6 +2746,56 @@ export const DEFS: Record<string, Node> = {
     "additionalProperties": false,
     "x-since": 0
   },
+  "ShellWidgetSlice": {
+    "type": "object",
+    "properties": {
+      "count": {
+        "type": "integer"
+      },
+      "tasks": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellWidgetProjectRow"
+        },
+        "maxItems": 20
+      }
+    },
+    "required": [
+      "count",
+      "tasks"
+    ],
+    "additionalProperties": false,
+    "x-since": 4
+  },
+  "ShellWorkspaceLists": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "name": {
+        "type": "string"
+      },
+      "hidden": {
+        "const": true
+      },
+      "today": {
+        "$ref": "#/$defs/ShellWidgetSlice"
+      },
+      "inbox": {
+        "$ref": "#/$defs/ShellWidgetSlice"
+      }
+    },
+    "required": [
+      "id",
+      "name",
+      "today",
+      "inbox"
+    ],
+    "additionalProperties": false,
+    "x-since": 4
+  },
   "ShellWidgetBadge": {
     "type": "object",
     "properties": {
@@ -2826,6 +2881,14 @@ export const DEFS: Record<string, Node> = {
           "$ref": "#/$defs/ShellWidgetProject"
         },
         "maxItems": 50
+      },
+      "workspaceLists": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellWorkspaceLists"
+        },
+        "maxItems": 50,
+        "x-since": 4
       },
       "deadlineDates": {
         "const": true

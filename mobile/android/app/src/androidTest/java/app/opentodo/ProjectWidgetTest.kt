@@ -122,6 +122,34 @@ class ProjectWidgetTest {
         assertTrue(lines(0).isEmpty())
     }
 
+    @Test fun aReattachedWorkspaceListSeesTicksAndLocksFromWhileItWasAway() {
+        val prefs = Prefs(context)
+        val home = """{"count":1,"tasks":[{"id":"call","title":"Call"}]}"""
+        val work = """{"count":1,"tasks":[{"id":"send","title":"Send"}]}"""
+        val data = publication.dropLast(1) + ""","workspaceLists":[
+            {"id":"h","name":"Home","today":$home,"inbox":$home},
+            {"id":"w","name":"Work","today":$work,"inbox":$work}]}"""
+        prefs.setWidgetProject(ids[0], WidgetModel.TODAY, setOf("h", "w"))
+        prefs.setWidgetProject(ids[1], WidgetModel.INBOX, setOf("w"))
+        WidgetStore.publish(context, data)
+        waitForWidget("different scopes") { text(0, R.id.count) == "2" && text(1, R.id.count) == "1" }
+        val cached = ProjectListFactory(context, ids[0])
+        cached.onDataSetChanged()
+        assertEquals(2, cached.count)
+        // Android can reuse a factory without delivering onDataSetChanged while it is off screen.
+        prefs.widgetPending = WidgetPending.toJson(mapOf("send" to System.currentTimeMillis()))
+        WidgetStore.redraw(context)
+        waitForWidget("both counts") { text(0, R.id.count) == "1" && text(1, R.id.count) == "0" }
+        assertEquals(1, cached.count)
+        assertEquals(listOf("Call"), lines(0))
+        assertTrue(lines(1).isEmpty())
+        WidgetStore.publish(context, data.replace("false", "true"))
+        assertEquals(0, cached.count)
+        WidgetStore.clear(context)
+        assertNull(prefs.widgetWorkspaces(ids[0]))
+        assertNull(prefs.widgetWorkspaces(ids[1]))
+    }
+
     @Test fun signingOutForgetsTheChoices() {
         WidgetStore.publish(context, publication)
         choose(0, "garden")

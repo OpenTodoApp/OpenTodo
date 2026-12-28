@@ -682,7 +682,7 @@ export type ShellReminderWithdrawals = ShellReminderWithdrawal[]
 // shell: The bridge object and its answers (native-shells "The bridge is optional and versioned").
 
 /** A capability a shell lists in `capabilities`; a method of a capability the shell does not list is never called. */
-export type ShellCapability = "reminders" | "share" | "widgets" | "biometric" | "links" | "obsidian-links" | "system-bars" | "microphone" | "geofences" | "files" | "haptics" | "completion-sound" | "alarm-settings" | "urgent-alarms" | "background" | "pull-refresh" | "first-paint" | "push" | "app-links" | "scroll-top" | "focus" | "quick-add-notification" | "badge" | "surfaces" | "frame" | "root-back" | "app-lock" | "withdraw-reminders" | "list-reorder" | "list-move" | "row-details" | "capture" | "battery-settings"
+export type ShellCapability = "reminders" | "share" | "widgets" | "biometric" | "links" | "obsidian-links" | "system-bars" | "microphone" | "geofences" | "files" | "haptics" | "completion-sound" | "alarm-settings" | "urgent-alarms" | "background" | "pull-refresh" | "first-paint" | "push" | "app-links" | "scroll-top" | "focus" | "quick-add-notification" | "badge" | "surfaces" | "frame" | "root-back" | "app-lock" | "withdraw-reminders" | "list-reorder" | "list-move" | "row-details" | "capture" | "battery-settings" | "workspace-lists"
 
 /** The answer of `scheduleReminders`: whether the shell may show notifications. */
 export type ShellPermission = "granted" | "denied" | "exact-denied"
@@ -817,6 +817,8 @@ export interface ShellWidgetProjectRow {
   project?: string
   due?: string
   time?: string
+  /** Use the same overdue date treatment as Today. Sent to workspace-lists. */
+  overdue?: boolean
   priority: number
   deadline?: string
   subtasks?: ShellWidgetSubtasks
@@ -873,6 +875,21 @@ export interface ShellWidgetProject {
   tasks: ShellWidgetProjectRow[]
 }
 
+/** One workspace's built-in list, in web order, with the full count even when rows are limited. */
+export interface ShellWidgetSlice {
+  count: number
+  tasks: ShellWidgetProjectRow[]
+}
+
+/** Today and Inbox for an Android Project widget. Hidden means excluded from All workspaces. Omitted while locked. */
+export interface ShellWorkspaceLists {
+  id: string
+  name: string
+  hidden?: true
+  today: ShellWidgetSlice
+  inbox: ShellWidgetSlice
+}
+
 /** The app icon badge (ios-app-icon-badge D1): the count of each of the next 7 days for this device's Count setting; no counts clears the badge. */
 export interface ShellWidgetBadge {
   counts: Record<string, number>
@@ -900,6 +917,7 @@ export interface ShellWidgetData {
   projects?: ShellWidgetProject[]
   /** The saved list views the Project widget may show instead of a project (widget-saved-view), in the sidebar's order, each in its own order; a tap opens /views/<id>. Absent from an older web app. */
   views?: ShellWidgetProject[]
+  workspaceLists?: ShellWorkspaceLists[]
   /** The account shows deadlines as dates (deadline-dates D1); absent when off. */
   deadlineDates?: true
   badge?: ShellWidgetBadge
@@ -919,7 +937,7 @@ export interface BridgeMethods {
 }
 
 /** The version of this contract (mobile/contract/VERSION), which a shell reports as `schema`. */
-export const CONTRACT_VERSION = 3
+export const CONTRACT_VERSION = 4
 
 /** The views of the version 2 channel: the arguments of a query or subscription and the data of its answer and pushes. */
 export interface ChannelViews {
@@ -1073,6 +1091,8 @@ export const SINCE = {
   ShellWidgetCalendarItem: 2,
   ShellWidgetInbox: 0,
   ShellWidgetProject: 0,
+  ShellWidgetSlice: 4,
+  ShellWorkspaceLists: 4,
   ShellWidgetBadge: 0,
   ShellWidgetAction: 0,
   ShellWidgetData: 0,

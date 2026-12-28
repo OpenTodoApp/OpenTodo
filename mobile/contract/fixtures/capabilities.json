@@ -26,6 +26,7 @@
   "both": [
     "reminders",
     "widgets",
+    "workspace-lists",
     "push"
   ],
   "methods": {
