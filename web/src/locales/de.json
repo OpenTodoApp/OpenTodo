@@ -2285,6 +2285,7 @@
   "How often": "Wie oft",
   "How people who share a project with you see you.": "Wie dich Personen sehen, die ein Projekt mit dir teilen.",
   "How quick add reads what you type, on this device.": "Wie die Schnelleingabe liest, was du tippst, auf diesem Gerät.",
+  "How they reach you": "Wie sie dich erreichen",
   "How to connect a calendar app": "So verbindest du eine Kalender-App",
   "How to install": "So installierst du",
   "How to use it": "So nutzt du sie",
@@ -8755,5 +8756,7 @@
   "You have mail, {name}": "Du hast Post, {name}",
   "Your stamps": "Deine Briefmarken",
   "Supporter badge": "Unterstützer-Abzeichen",
-  "Lets Settings open badges.open-todo.app, where supporters get a thank-you stamp. OpenTodo never contacts it by itself.": "Erlaubt den Einstellungen, badges.open-todo.app zu öffnen, wo Unterstützer eine Dankes-Briefmarke bekommen. OpenTodo nimmt nie von selbst Kontakt dazu auf."
+  "A thank-you stamp from badges.open-todo.app. Contacted only when you press.": "Eine Dankesmarke von badges.open-todo.app. Kontakt nur, wenn du drückst.",
+  "Ring on time": "Pünktlich klingeln",
+  "For phones that hold reminders back. Android lists them as alarms.": "Für Handys, die Erinnerungen zurückhalten. Android führt sie als Wecker."
 }

@@ -28,7 +28,7 @@ export function BadgeConsentRow() {
   const on = pageAllowed(useUserPrefsRow())
   const label = t('Supporter badge')
   return (
-    <SettingRow label={label} description={t('Lets Settings open badges.open-todo.app, where supporters get a thank-you stamp. OpenTodo never contacts it by itself.')}
+    <SettingRow label={label} description={t('A thank-you stamp from badges.open-todo.app. Contacted only when you press.')}
       control={<span data-supporter-consent><Switch checked={on} onChange={(v) => act(allowPage(v))} label={label} hideLabel /></span>} />
   )
 }

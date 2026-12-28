@@ -2556,6 +2556,7 @@
   "How people who share a project with you see you.": "Як вас бачать люди, які діляться з вами проєктом.",
   "How quick add reads what you type, and where new tasks go.": "Як швидко додавання читає те, що ви вводите, і куди потрапляють нові завдання.",
   "How quick add reads what you type, on this device.": "Як швидко додавання читає те, що ви вводите, на цьому пристрої.",
+  "How they reach you": "Як вони до вас доходять",
   "How to connect a calendar app": "Як підключити застосунок календаря",
   "How to install": "Як встановити",
   "How to use it": "Як користуватися",
@@ -8755,5 +8756,7 @@
   "You have mail, {name}": "{name}, вам лист",
   "Your stamps": "Ваші марки",
   "Supporter badge": "Значок підтримки",
-  "Lets Settings open badges.open-todo.app, where supporters get a thank-you stamp. OpenTodo never contacts it by itself.": "Дозволяє налаштуванням відкривати badges.open-todo.app, де ті, хто підтримав, отримують марку на знак подяки. OpenTodo ніколи не звертається туди сам."
+  "A thank-you stamp from badges.open-todo.app. Contacted only when you press.": "Марка-подяка з badges.open-todo.app. З’єднання лише після натискання.",
+  "Ring on time": "Дзвонити вчасно",
+  "For phones that hold reminders back. Android lists them as alarms.": "Для телефонів, що затримують нагадування. Android покаже їх як будильники."
 }

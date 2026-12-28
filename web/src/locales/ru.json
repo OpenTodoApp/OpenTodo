@@ -2345,6 +2345,7 @@
   "How people who share a project with you see you.": "Как вас видят люди, с которыми у вас общий проект.",
   "How quick add reads what you type, and where new tasks go.": "Как быстрое добавление понимает введённое и куда попадают новые задачи.",
   "How quick add reads what you type, on this device.": "Как быстрое добавление понимает введённое, на этом устройстве.",
+  "How they reach you": "Как они до вас доходят",
   "How to connect a calendar app": "Как подключить календарное приложение",
   "How to install": "Как установить",
   "How to use it": "Как пользоваться",
@@ -8755,5 +8756,7 @@
   "You have mail, {name}": "{name}, вам письмо",
   "Your stamps": "Ваши марки",
   "Supporter badge": "Значок поддержки",
-  "Lets Settings open badges.open-todo.app, where supporters get a thank-you stamp. OpenTodo never contacts it by itself.": "Разрешает настройкам открывать badges.open-todo.app, где поддержавшие получают марку в знак благодарности. OpenTodo никогда не обращается туда сам."
+  "A thank-you stamp from badges.open-todo.app. Contacted only when you press.": "Марка-благодарность с badges.open-todo.app. Соединение только по нажатию.",
+  "Ring on time": "Звонить вовремя",
+  "For phones that hold reminders back. Android lists them as alarms.": "Для телефонов, которые задерживают напоминания. Android покажет их как будильники."
 }

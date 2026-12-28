@@ -5853,6 +5853,7 @@
     "web/src/app/auditFormat.ts"
   ],
   "Delivery channels": [
+    "web/src/app/settingsPages.tsx",
     "web/src/app/settingsSections.ts",
     "web/src/lib/settingsCopy.ts"
   ],
@@ -8130,6 +8131,9 @@
   "For example: every Friday at five, make tasks in Errands from my Groceries note.": [
     "web/src/app/routines/DescribeIt.tsx"
   ],
+  "For phones that hold reminders back. Android lists them as alarms.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "For providers that send no email confirmation, such as Synology SSO Server. Such a sign-in can create an account but never links to an existing one. Turn on only for a provider you control, where people cannot choose their own address.": [
     "web/src/app/SsoPanel.tsx"
   ],
@@ -9219,6 +9223,9 @@
   ],
   "How quick add reads what you type, on this device.": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "How they reach you": [
+    "web/src/app/settingsPages.tsx"
   ],
   "How to connect a calendar app": [
     "web/src/app/CaldavPanel.tsx"
@@ -10673,7 +10680,7 @@
   "Let routines run Ask AI and Summarise steps with your assistant, on schedule or on events.": [
     "web/src/lib/settingsCopy.ts"
   ],
-  "Lets Settings open badges.open-todo.app, where supporters get a thank-you stamp. OpenTodo never contacts it by itself.": [
+  "A thank-you stamp from badges.open-todo.app. Contacted only when you press.": [
     "web/src/app/supporter/BadgeConsent.tsx"
   ],
   "Lets connectors such as Claude.ai read and write your encrypted text through this device.": [
@@ -16249,6 +16256,7 @@
     "web/src/app/NotificationsSettings.tsx"
   ],
   "Push notifications": [
+    "web/src/app/settingsPages.tsx",
     "web/src/app/settingsSections.ts"
   ],
   "Push notifications are off for this device": [
@@ -17492,6 +17500,9 @@
   ],
   "Rights": [
     "web/src/app/PublicLinksSection.tsx"
+  ],
+  "Ring on time": [
+    "web/src/lib/settingsCopy.ts"
   ],
   "Role": [
     "web/src/app/InviteLinksSection.tsx",
@@ -24720,6 +24731,7 @@
     "web/src/app/BackupsPanel.tsx"
   ],
   "Weekly digest": [
+    "web/src/app/settingsPages.tsx",
     "web/src/app/settingsSections.ts",
     "web/src/lib/settingsCopy.ts"
   ],

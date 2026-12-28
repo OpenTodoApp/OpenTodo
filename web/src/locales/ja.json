@@ -2263,6 +2263,7 @@
   "How often": "頻度",
   "How people who share a project with you see you.": "プロジェクトを共有している人にどう表示されるか。",
   "How quick add reads what you type, on this device.": "この端末でクイック追加が入力をどう読み取るか。",
+  "How they reach you": "届け方",
   "How to connect a calendar app": "カレンダーアプリの接続方法",
   "How to install": "インストール方法",
   "How to use it": "使い方",
@@ -8755,5 +8756,7 @@
   "You have mail, {name}": "{name} さん、お手紙が届いています",
   "Your stamps": "あなたの切手",
   "Supporter badge": "サポーターバッジ",
-  "Lets Settings open badges.open-todo.app, where supporters get a thank-you stamp. OpenTodo never contacts it by itself.": "設定から badges.open-todo.app を開けるようにします。支援した方はそこでお礼の切手を受け取れます。OpenTodo が自動で接続することはありません。"
+  "A thank-you stamp from badges.open-todo.app. Contacted only when you press.": "badges.open-todo.app からのお礼の切手。押したときだけ接続します。",
+  "Ring on time": "時間どおりに鳴らす",
+  "For phones that hold reminders back. Android lists them as alarms.": "リマインダーを遅らせる端末向け。Android ではアラームとして表示されます。"
 }

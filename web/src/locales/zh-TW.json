@@ -2504,6 +2504,7 @@
   "How people who share a project with you see you.": "與你共用專案的人如何看待你。",
   "How quick add reads what you type, and where new tasks go.": "快速新增如何解讀你輸入的內容，以及新任務的去向。",
   "How quick add reads what you type, on this device.": "快速新增如何在這部裝置上解讀你輸入的內容。",
+  "How they reach you": "如何送達",
   "How to connect a calendar app": "如何連接行事曆應用程式",
   "How to install": "如何安裝",
   "How to use it": "使用方式",
@@ -8755,5 +8756,7 @@
   "You have mail, {name}": "{name}，你有一封信",
   "Your stamps": "你的郵票",
   "Supporter badge": "支持者徽章",
-  "Lets Settings open badges.open-todo.app, where supporters get a thank-you stamp. OpenTodo never contacts it by itself.": "允許從設定中開啟 badges.open-todo.app，支持者可在那裡取得一枚感謝郵票。OpenTodo 絕不會自行連線到它。"
+  "A thank-you stamp from badges.open-todo.app. Contacted only when you press.": "來自 badges.open-todo.app 的感謝郵票。只有在您按下時才會連線。",
+  "Ring on time": "準時響起",
+  "For phones that hold reminders back. Android lists them as alarms.": "適用於會延遲提醒的手機。Android 會將其列為鬧鐘。"
 }

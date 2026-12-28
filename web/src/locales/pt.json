@@ -2285,6 +2285,7 @@
   "How often": "Com que frequência",
   "How people who share a project with you see you.": "Como as pessoas que compartilham um projeto com você veem você.",
   "How quick add reads what you type, on this device.": "Como a adição rápida lê o que você digita, neste dispositivo.",
+  "How they reach you": "Como chegam até você",
   "How to connect a calendar app": "Como conectar um app de calendário",
   "How to install": "Como instalar",
   "How to use it": "Como usar",
@@ -8755,5 +8756,7 @@
   "You have mail, {name}": "Você tem correspondência, {name}",
   "Your stamps": "Seus selos",
   "Supporter badge": "Selo de apoiador",
-  "Lets Settings open badges.open-todo.app, where supporters get a thank-you stamp. OpenTodo never contacts it by itself.": "Permite que as Configurações abram badges.open-todo.app, onde quem apoia recebe um selo de agradecimento. O OpenTodo nunca o contata por conta própria."
+  "A thank-you stamp from badges.open-todo.app. Contacted only when you press.": "Um selo de agradecimento de badges.open-todo.app. Só é contactado quando carrega.",
+  "Ring on time": "Tocar na hora",
+  "For phones that hold reminders back. Android lists them as alarms.": "Para telemóveis que atrasam os lembretes. O Android mostra-os como alarmes."
 }
