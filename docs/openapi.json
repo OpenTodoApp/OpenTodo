@@ -22471,7 +22471,7 @@
     },
     "/api/v1/me": {
       "get": {
-        "description": "`{user, mfa, encryption: {enabled, keyVersion}, minClientVersion, auth, agent_excluded_projects}`; `auth` describes the credential, see [Credential introspection](https://open-todo.app/docs/api/#credential-introspection); `agent_excluded_projects` lists the projects [kept away from assistants](https://open-todo.app/docs/api/#keeping-a-project-away-from-assistants); `day_parts` is the account's [Day parts](https://open-todo.app/docs/day-parts/) preference, `energy_levels` its Energy levels switch and `time_sectors` its [Time sectors](https://open-todo.app/docs/time-sectors/) switch, so a client can read quick-add lines like the app; `time_format` is the account's [time format](https://open-todo.app/docs/settings-app/#date-and-time), `\"12h\"`, `\"24h\"` or `\"system\"` (follow the language; also when never chosen), so a client shows times like the app; `keep_open_subtasks` is true when the account [keeps open subtasks](https://open-todo.app/docs/keep-open-subtasks/), so a client completes a task's open subtasks with it otherwise, like the app; `closed_list` is `{limit, focus_date, focus, slots_date, slots}`, the account's [Today limit](https://open-todo.app/docs/today-limit/) (0 = off) and the dates and task ids of today's focus and taken slots as stored, so a client can fill Today's slots like the app (ids and dates only). The owner's session also gets `config_warnings: [{variable, message, ignored?}]`, configuration problems the server started despite (an invalid `OPENTODO_TRUSTED_PROXIES` entry, outgoing email without `OPENTODO_BASE_URL`), empty when there are none; admins, members and tokens never get the field",
+        "description": "`{user, mfa, encryption: {enabled, keyVersion}, minClientVersion, auth, agent_excluded_projects}`; `auth` describes the credential, see [Credential introspection](https://open-todo.app/docs/api/#credential-introspection); `agent_excluded_projects` lists the projects [kept away from assistants](https://open-todo.app/docs/api/#keeping-a-project-away-from-assistants); `day_parts` is the account's [Day parts](https://open-todo.app/docs/day-parts/) preference, `energy_levels` its Energy levels switch and `time_sectors` its [Time sectors](https://open-todo.app/docs/time-sectors/) switch, so a client can read quick-add lines like the app; `time_format` is the account's [time format](https://open-todo.app/docs/settings-app/#date-and-time), `\"12h\"`, `\"24h\"` or `\"system\"` (follow the language; also when never chosen), so a client shows times like the app; `favourites` is the account's stored favourites preference: `kind:id` entries in order (`project`, `label`, `view`, `note` or `list`, a built-in view such as `list:waiting`), empty when there are none. To show them like the sidebar, skip an entry of an unknown kind, for a missing, archived or deleted item, or for a saved view whose `pinned` is false, then add the saved views with `pinned` true that it does not name, by `position`; a built-in view added to the sidebar in an older version and never pinned since is not in it; `keep_open_subtasks` is true when the account [keeps open subtasks](https://open-todo.app/docs/keep-open-subtasks/), so a client completes a task's open subtasks with it otherwise, like the app; `closed_list` is `{limit, focus_date, focus, slots_date, slots}`, the account's [Today limit](https://open-todo.app/docs/today-limit/) (0 = off) and the dates and task ids of today's focus and taken slots as stored, so a client can fill Today's slots like the app (ids and dates only). The owner's session also gets `config_warnings: [{variable, message, ignored?}]`, configuration problems the server started despite (an invalid `OPENTODO_TRUSTED_PROXIES` entry, outgoing email without `OPENTODO_BASE_URL`), empty when there are none; admins, members and tokens never get the field",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#your-account-and-credentials"
         },
@@ -22510,6 +22510,7 @@
                     "keyVersion": 0
                   },
                   "energy_levels": false,
+                  "favourites": [],
                   "keep_open_subtasks": false,
                   "maps": true,
                   "mfa": {
@@ -22635,6 +22636,12 @@
                     },
                     "energy_levels": {
                       "type": "boolean"
+                    },
+                    "favourites": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
                     },
                     "keep_open_subtasks": {
                       "type": "boolean"

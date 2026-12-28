@@ -6838,6 +6838,7 @@
         "encryption.enabled": "boolean",
         "encryption.keyVersion": "number",
         "energy_levels": "boolean",
+        "favourites": "array",
         "keep_open_subtasks": "boolean",
         "maps": "boolean",
         "mfa": "object|null",
