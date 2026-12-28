@@ -381,6 +381,9 @@
   "A choice field needs at least one option.": [
     "web/src/lib/fields.ts"
   ],
+  "A circle with a rhythm puts its people here.": [
+    "web/src/app/people/Orbit.tsx"
+  ],
   "A comment on a task": [
     "web/src/lib/rules/sentence.ts"
   ],
@@ -1040,6 +1043,7 @@
     "web/src/app/ThemeRow.tsx",
     "web/src/app/TrashView.tsx",
     "web/src/app/people/Circles.tsx",
+    "web/src/app/people/PersonTies.tsx",
     "web/src/app/themes/YourThemes.tsx"
   ],
   "Actions for {notes}": [
@@ -1108,6 +1112,9 @@
   ],
   "Add a comment": [
     "web/src/lib/rules/sentence.ts"
+  ],
+  "Add a detail": [
+    "web/src/app/people/PersonForm.tsx"
   ],
   "Add a field": [
     "web/src/app/FieldsDialog.tsx",
@@ -1486,6 +1493,9 @@
   "Add this theme?": [
     "web/src/app/themes/AddThemeSheet.tsx"
   ],
+  "Add tie": [
+    "web/src/app/people/PersonTies.tsx"
+  ],
   "Add time": [
     "web/src/app/task-detail/TimeTab.tsx"
   ],
@@ -1754,6 +1764,9 @@
     "web/src/app/FeedView.tsx",
     "web/src/app/KindsMenu.tsx",
     "web/src/app/ProjectActivity.tsx"
+  ],
+  "All circles": [
+    "web/src/app/people/Orbit.tsx"
   ],
   "All clear": [
     "web/src/app/review/ReviewView.tsx"
@@ -2116,6 +2129,9 @@
   "Animals|icon category": [
     "web/src/ui/icons/catalogue.ts"
   ],
+  "Anniversary": [
+    "web/src/lib/peopleFile.ts"
+  ],
   "Another answer is still being written. Wait for it or stop it first.": [
     "web/src/lib/assistant.ts",
     "web/src/lib/i18n/errors.ts"
@@ -2129,6 +2145,9 @@
   ],
   "Another time": [
     "web/src/app/habits/HabitForm.tsx"
+  ],
+  "Another word…": [
+    "web/src/app/people/PersonTies.tsx"
   ],
   "Answer AI connectors here": [
     "web/src/lib/settingsCopy.ts"
@@ -2745,6 +2764,9 @@
   "Audit settings": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "Aunt or uncle": [
+    "web/src/app/people/words.ts"
+  ],
   "Authentication failed": [
     "web/src/app/OutgoingEmailPanel.tsx"
   ],
@@ -2987,7 +3009,8 @@
   "Birthday": [
     "web/src/app/people/DateLine.tsx",
     "web/src/app/people/PersonForm.tsx",
-    "web/src/app/people/words.ts"
+    "web/src/app/people/words.ts",
+    "web/src/lib/peopleFile.ts"
   ],
   "Blocked": [
     "web/src/app/NotificationsSettings.tsx",
@@ -3403,6 +3426,7 @@
     "web/src/app/notes/TranscribeDialog.tsx",
     "web/src/app/people/CircleForm.tsx",
     "web/src/app/people/PersonForm.tsx",
+    "web/src/app/people/PersonTies.tsx",
     "web/src/app/profile/ProfileSection.tsx",
     "web/src/app/routines/DescribeIt.tsx",
     "web/src/app/routines/RoutineAddress.tsx",
@@ -3530,6 +3554,9 @@
   ],
   "Change the project {name}": [
     "web/src/lib/rules/proposal.ts"
+  ],
+  "Change tie": [
+    "web/src/app/people/PersonTies.tsx"
   ],
   "Change who recognises speech?": [
     "web/src/app/VoiceSettings.tsx"
@@ -3728,6 +3755,9 @@
   "Cheering for": [
     "web/src/app/habits/partners/PartnerSections.tsx"
   ],
+  "Child": [
+    "web/src/app/people/words.ts"
+  ],
   "Chips": [
     "web/src/app/themes/EditorSections.tsx"
   ],
@@ -3909,6 +3939,9 @@
   "Choose the calendar to write tasks into.": [
     "web/src/app/CalendarSyncPanel.tsx"
   ],
+  "Choose the file named Everything (JSON) from OpenTodo People.": [
+    "web/src/app/people/ImportPeople.tsx"
+  ],
   "Choose the first and the last day": [
     "web/src/app/away/AwayDialog.tsx"
   ],
@@ -3926,6 +3959,7 @@
   ],
   "Choose…": [
     "web/src/app/goals/GoalPage.tsx",
+    "web/src/app/people/PersonTies.tsx",
     "web/src/app/surfaces/taskSheetView.ts"
   ],
   "Chores, shopping, places to go": [
@@ -3939,6 +3973,9 @@
   ],
   "Chroma {n}": [
     "web/src/ui/ColourField.tsx"
+  ],
+  "Circle": [
+    "web/src/app/people/Orbit.tsx"
   ],
   "Circles": [
     "web/src/app/people/PeopleScreen.tsx",
@@ -4188,6 +4225,9 @@
     "web/src/app/SidebarProjects.tsx",
     "web/src/app/SubProjects.tsx",
     "web/src/app/goals/GoalsSidebar.tsx"
+  ],
+  "Colleague": [
+    "web/src/app/people/words.ts"
   ],
   "Collection URL": [
     "web/src/app/BackupsPanel.tsx"
@@ -4874,6 +4914,9 @@
   "Courses, deadlines, steady practice": [
     "web/src/lib/setupPresets.ts"
   ],
+  "Cousin": [
+    "web/src/app/people/words.ts"
+  ],
   "Create": [
     "web/src/app/NewBoardDialog.tsx",
     "web/src/app/NewWorkspaceDialog.tsx",
@@ -5296,6 +5339,7 @@
     "web/src/app/task-list/RowSwipe.tsx",
     "web/src/app/views/rowPropertyLabels.ts",
     "web/src/lib/fields.ts",
+    "web/src/lib/peopleFile.ts",
     "web/src/lib/rules/sentence.ts"
   ],
   "Date and time": [
@@ -5877,6 +5921,9 @@
   "Destination works: a test file was written and deleted.": [
     "web/src/app/BackupsPanel.tsx"
   ],
+  "Detail": [
+    "web/src/app/people/PersonForm.tsx"
+  ],
   "Detailed": [
     "web/src/app/views/DisplayPanel.tsx"
   ],
@@ -5952,6 +5999,9 @@
   ],
   "Dictation through a speech service you run; members choose it in Capture.": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Died": [
+    "web/src/lib/peopleFile.ts"
   ],
   "Dinner is on me": [
     "web/src/app/habits/partners/PartnerMessages.tsx"
@@ -6440,6 +6490,7 @@
     "web/src/app/goals/GoalPage.tsx",
     "web/src/app/people/Circles.tsx",
     "web/src/app/people/PersonPage.tsx",
+    "web/src/app/people/PersonTies.tsx",
     "web/src/app/profile/ProfileSection.tsx",
     "web/src/app/task-detail/CommentsTab.tsx",
     "web/src/app/task-detail/TimeTab.tsx",
@@ -7093,6 +7144,9 @@
   "Every device, plus your API tokens and app passwords.": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "Every few months": [
+    "web/src/app/people/words.ts"
+  ],
   "Every field needs a label.": [
     "web/src/app/desk/FormBuilder.tsx"
   ],
@@ -7204,6 +7258,9 @@
     "web/src/app/task-detail/WhenControl.tsx",
     "web/src/lib/recurrenceWords.ts"
   ],
+  "Every week or two": [
+    "web/src/app/people/words.ts"
+  ],
   "Every weekday": [
     "web/src/app/task-detail/WhenControl.tsx",
     "web/src/lib/recurrenceWords.ts"
@@ -7268,6 +7325,9 @@
   ],
   "Everyone in the workspace is in this group.": [
     "web/src/app/WorkspaceGroups.tsx"
+  ],
+  "Everyone in this file is already in People.": [
+    "web/src/app/people/ImportPeople.tsx"
   ],
   "Everyone in {project} sees this routine; it runs as whoever turns it on.": [
     "web/src/app/routines/SharedRoutine.tsx"
@@ -7799,7 +7859,8 @@
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/people/CircleForm.tsx",
     "web/src/app/people/ImportPeople.tsx",
-    "web/src/app/people/PeopleScreen.tsx"
+    "web/src/app/people/PeopleScreen.tsx",
+    "web/src/app/people/PersonTies.tsx"
   ],
   "Find tasks": [
     "web/src/lib/rules/sentence.ts"
@@ -8072,6 +8133,9 @@
     "web/src/lib/sharing.ts",
     "web/src/lib/undoActions.ts"
   ],
+  "Former partner": [
+    "web/src/app/people/words.ts"
+  ],
   "Forms": [
     "web/src/app/desk/DeskDialog.tsx"
   ],
@@ -8124,6 +8188,9 @@
   "Friday": [
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/filter/conditionText.ts"
+  ],
+  "Friend": [
+    "web/src/app/people/words.ts"
   ],
   "Frog does the Large task first; Summit warms up with the Medium one.": [
     "web/src/lib/settingsCopy.ts"
@@ -8222,6 +8289,9 @@
   "Full quick add syntax": [
     "web/src/app/ShortcutHelp.tsx"
   ],
+  "Furthest away": [
+    "web/src/app/people/Orbit.tsx"
+  ],
   "Furthest from the estimate: {values}.": [
     "web/src/app/review/StatsView.tsx"
   ],
@@ -8296,6 +8366,12 @@
   ],
   "Get whatever is on your mind into the Inbox the moment it appears.": [
     "web/src/lib/method/vocabulary.json"
+  ],
+  "Gift from them: {what}": [
+    "web/src/lib/peopleFile.ts"
+  ],
+  "Gift given: {what}": [
+    "web/src/lib/peopleFile.ts"
   ],
   "Gift ideas": [
     "web/src/app/people/PersonForm.tsx",
@@ -8591,6 +8667,12 @@
     "web/src/app/habits/HabitSection.tsx",
     "web/src/app/habits/HabitsScreen.tsx",
     "web/src/app/habits/HabitsSidebar.tsx"
+  ],
+  "Grandchild": [
+    "web/src/app/people/words.ts"
+  ],
+  "Grandparent": [
+    "web/src/app/people/words.ts"
   ],
   "Graph": [
     "web/src/app/Sidebar.tsx",
@@ -9012,6 +9094,9 @@
   "Household": [
     "web/src/lib/aisles/index.ts"
   ],
+  "Housemate": [
+    "web/src/app/people/words.ts"
+  ],
   "Hover": [
     "web/src/app/themes/tokenNames.ts"
   ],
@@ -9084,6 +9169,9 @@
   ],
   "How to use it": [
     "web/src/app/templates/TemplateLibrary.tsx"
+  ],
+  "How you met": [
+    "web/src/lib/peopleFile.ts"
   ],
   "How you work": [
     "web/src/app/habits/HabitsScreen.tsx",
@@ -9704,11 +9792,17 @@
   "Integrations": [
     "web/src/app/settingsSections.ts"
   ],
+  "Interests": [
+    "web/src/lib/peopleFile.ts"
+  ],
   "Interface language": [
     "web/src/lib/settingsCopy.ts"
   ],
   "Internal note": [
     "web/src/app/task-detail/CommentsTab.tsx"
+  ],
+  "Introduced {name}": [
+    "web/src/app/people/words.ts"
   ],
   "Introduction": [
     "web/src/app/desk/FormBuilder.tsx"
@@ -10735,6 +10829,10 @@
   "Live updates disconnected; checking every 30 s": [
     "web/src/app/DataSettings.tsx"
   ],
+  "Lives in": [
+    "web/src/app/people/PersonForm.tsx",
+    "web/src/app/people/PersonPage.tsx"
+  ],
   "Load more": [
     "web/src/app/AuditPanel.tsx"
   ],
@@ -11159,6 +11257,9 @@
     "web/src/app/AllWorkspacesEmpty.tsx",
     "web/src/app/WorkspaceControl.tsx"
   ],
+  "Manager": [
+    "web/src/app/people/words.ts"
+  ],
   "Manage…": [
     "web/src/app/OAuthClients.tsx"
   ],
@@ -11325,6 +11426,9 @@
   "Memory moved": [
     "web/src/lib/memory.ts"
   ],
+  "Mentee": [
+    "web/src/app/people/words.ts"
+  ],
   "Mention": [
     "web/src/app/editorCommands.ts"
   ],
@@ -11339,6 +11443,9 @@
     "web/src/app/NotificationChannelEditor.tsx",
     "web/src/lib/settingsCopy.ts",
     "web/src/push-sw.js"
+  ],
+  "Mentor": [
+    "web/src/app/people/words.ts"
   ],
   "Menu for label {name}": [
     "web/src/app/LabelsView.tsx"
@@ -11401,6 +11508,9 @@
   ],
   "Messages travel unencrypted to the mail server; use it only for a relay on your network.": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Met through {name}": [
+    "web/src/app/people/words.ts"
   ],
   "Method": [
     "web/src/app/routines/Starters.tsx",
@@ -11532,6 +11642,9 @@
     "web/src/app/routines/wordPicker.tsx",
     "web/src/app/sidebarDestinations.tsx",
     "web/src/app/surfaces/sidebarView.ts"
+  ],
+  "More about them": [
+    "web/src/app/people/PersonForm.tsx"
   ],
   "More actions": [
     "web/src/app/TaskRow.tsx",
@@ -12054,6 +12167,9 @@
   "Needs your consent": [
     "web/src/app/settingsStatus.ts"
   ],
+  "Neighbour": [
+    "web/src/app/people/words.ts"
+  ],
   "Neither": [
     "web/src/lib/boardTemplates.ts"
   ],
@@ -12102,6 +12218,7 @@
   "New circle": [
     "web/src/app/people/CircleForm.tsx",
     "web/src/app/people/Circles.tsx",
+    "web/src/app/people/Orbit.tsx",
     "web/src/app/people/PeopleScreen.tsx",
     "web/src/app/people/PersonPage.tsx"
   ],
@@ -12247,6 +12364,9 @@
   ],
   "New theme": [
     "web/src/app/themes/YourThemes.tsx"
+  ],
+  "New tie": [
+    "web/src/app/people/PersonTies.tsx"
   ],
   "New token": [
     "web/src/app/AgentAccountsSection.tsx",
@@ -12394,9 +12514,13 @@
   "Nickname": [
     "web/src/app/people/PersonForm.tsx"
   ],
+  "Niece or nephew": [
+    "web/src/app/people/words.ts"
+  ],
   "No": [
     "web/src/app/task-detail/HistoryTab.tsx",
-    "web/src/lib/fields.ts"
+    "web/src/lib/fields.ts",
+    "web/src/lib/peopleFile.ts"
   ],
   "No API key is configured for this assistant.": [
     "web/src/lib/i18n/errors.ts"
@@ -12771,6 +12895,9 @@
   "No password is stored, for example after a restore. Reconnect.": [
     "web/src/app/CalendarSyncPanel.tsx"
   ],
+  "No place yet": [
+    "web/src/app/people/Places.tsx"
+  ],
   "No priority": [
     "web/src/app/filter/conditionText.ts",
     "web/src/lib/priority.ts"
@@ -13013,13 +13140,17 @@
   "Nobody": [
     "web/src/app/CalendarFeedsPanel.tsx"
   ],
+  "Nobody has a place yet. Edit a person to say where they live.": [
+    "web/src/app/people/Places.tsx"
+  ],
   "Nobody here yet.": [
     "web/src/app/people/PeopleScreen.tsx"
   ],
   "Nobody matches.": [
     "web/src/app/TriageView.tsx",
     "web/src/app/people/ImportPeople.tsx",
-    "web/src/app/people/PeopleScreen.tsx"
+    "web/src/app/people/PeopleScreen.tsx",
+    "web/src/app/people/PersonTies.tsx"
   ],
   "Noise off": [
     "web/src/app/focus/FocusView.tsx"
@@ -13035,6 +13166,7 @@
     "web/src/app/ProjectPickerField.tsx",
     "web/src/app/completed/CompletedOptionsBody.tsx",
     "web/src/app/goals/GoalForm.tsx",
+    "web/src/app/people/PersonForm.tsx",
     "web/src/app/review/ProjectWalk.tsx",
     "web/src/app/rules/RuleFields.tsx",
     "web/src/app/settingsStatus.ts",
@@ -13343,6 +13475,7 @@
   "Notes": [
     "web/src/app/ImportScreen.tsx",
     "web/src/app/LinkOption.tsx",
+    "web/src/app/LinkedReferences.tsx",
     "web/src/app/NotesEditor.tsx",
     "web/src/app/Sidebar.tsx",
     "web/src/app/SpaceSwitch.tsx",
@@ -13653,6 +13786,9 @@
   ],
   "Now": [
     "web/src/app/calendar/SidebarSchedule.tsx"
+  ],
+  "Now and then": [
+    "web/src/app/people/words.ts"
   ],
   "Now {time}": [
     "web/src/app/calendar/SidebarSchedule.tsx"
@@ -14520,6 +14656,9 @@
     "web/src/app/BrandingThemes.tsx",
     "web/src/app/ThemeRow.tsx"
   ],
+  "OpenTodo People (.json)…": [
+    "web/src/app/people/ImportPeople.tsx"
+  ],
   "OpenTodo app": [
     "web/src/app/AppSessions.tsx"
   ],
@@ -14652,6 +14791,10 @@
   ],
   "Orange": [
     "web/src/lib/colourNames.ts"
+  ],
+  "Orbit": [
+    "web/src/app/people/Orbit.tsx",
+    "web/src/app/people/PeopleScreen.tsx"
   ],
   "Order": [
     "web/src/app/completed/CompletedOptionsBody.tsx",
@@ -14869,6 +15012,9 @@
   "Parallel": [
     "web/src/app/menus/flowMenu.ts"
   ],
+  "Parent": [
+    "web/src/app/people/words.ts"
+  ],
   "Parent goal": [
     "web/src/app/goals/GoalForm.tsx"
   ],
@@ -14915,6 +15061,9 @@
   ],
   "Partial": [
     "web/src/app/routines/RunHistory.tsx"
+  ],
+  "Partner": [
+    "web/src/app/people/words.ts"
   ],
   "Party popper": [
     "web/src/app/task-detail/ReactionBar.tsx"
@@ -15066,6 +15215,7 @@
     "web/src/app/InviteLinksSection.tsx"
   ],
   "People": [
+    "web/src/app/LinkOption.tsx",
     "web/src/app/ProjectsTable.tsx",
     "web/src/app/Sidebar.tsx",
     "web/src/app/SpaceSwitch.tsx",
@@ -15135,7 +15285,8 @@
     "web/src/app/ProjectActivity.tsx",
     "web/src/app/ShareDirectory.tsx",
     "web/src/app/WorkspaceActivity.tsx",
-    "web/src/app/bulk/BulkActions.tsx"
+    "web/src/app/bulk/BulkActions.tsx",
+    "web/src/app/people/PersonTies.tsx"
   ],
   "Person added to a project": [
     "web/src/app/auditFormat.ts"
@@ -15276,6 +15427,9 @@
   ],
   "Placement mode for the selected task: arrows move the ghost, Enter places it, Esc cancels": [
     "web/src/lib/shortcuts.ts"
+  ],
+  "Places": [
+    "web/src/app/people/PeopleScreen.tsx"
   ],
   "Place|method": [
     "web/src/lib/method/vocabulary.json"
@@ -15862,6 +16016,9 @@
   "Prompts": [
     "web/src/app/review/ReviewView.tsx"
   ],
+  "Pronouns": [
+    "web/src/lib/peopleFile.ts"
+  ],
   "Properties": [
     "web/src/app/task-detail/Facets.tsx",
     "web/src/app/task-detail/TaskFacts.tsx"
@@ -16320,7 +16477,8 @@
     "web/src/app/themes/EditorSections.tsx"
   ],
   "Relative": [
-    "web/src/app/RemindersField.tsx"
+    "web/src/app/RemindersField.tsx",
+    "web/src/app/people/words.ts"
   ],
   "Relative reminders fire once the task has a due date.": [
     "web/src/app/RemindersField.tsx"
@@ -16428,6 +16586,7 @@
     "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/goals/GoalPage.tsx",
+    "web/src/app/people/PersonTies.tsx",
     "web/src/app/routines/RoutineAddress.tsx",
     "web/src/app/routines/wordPicker.tsx",
     "web/src/app/task-detail/AttachmentsRow.tsx",
@@ -16799,6 +16958,9 @@
   ],
   "Replying to <strong>{name}</strong>": [
     "web/src/app/task-detail/CommentsTab.tsx"
+  ],
+  "Reports to {name}": [
+    "web/src/app/people/words.ts"
   ],
   "Repositories or projects": [
     "web/src/app/issueProviders.ts"
@@ -17511,6 +17673,7 @@
     "web/src/app/notes/NotesStream.tsx",
     "web/src/app/people/CircleForm.tsx",
     "web/src/app/people/PersonForm.tsx",
+    "web/src/app/people/PersonTies.tsx",
     "web/src/app/profile/ProfileSection.tsx",
     "web/src/app/routines/RoutineEditor.tsx",
     "web/src/app/task-detail/CommentsTab.tsx",
@@ -18742,6 +18905,9 @@
   "Shrinking the file once needs {bytes} of free disk space; old versions still go.": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "Sibling": [
+    "web/src/app/people/words.ts"
+  ],
   "Sidebar": [
     "web/src/app/themes/tokenNames.ts",
     "web/src/lib/settingsCopy.ts"
@@ -19285,6 +19451,9 @@
   ],
   "Sponsor on GitHub": [
     "web/src/app/AboutSection.tsx"
+  ],
+  "Spouse": [
+    "web/src/app/people/words.ts"
   ],
   "Square": [
     "web/src/app/themes/EditorSections.tsx"
@@ -20592,6 +20761,9 @@
   ],
   "The demo is busy. Try again in a moment.": [
     "web/src/lib/i18n/errors.ts"
+  ],
+  "The diary and photos are not brought over.": [
+    "web/src/app/people/ImportPeople.tsx"
   ],
   "The email could not be sent, so no invitation was created ({reason}). Turn off “Send by email” to create a link to share yourself.": [
     "web/src/app/MembersPanel.tsx"
@@ -22456,6 +22628,9 @@
   "Tied to <span>{domain}</span>.": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "Ties": [
+    "web/src/app/people/PersonTies.tsx"
+  ],
   "Tiling": [
     "web/src/app/themes/previewData.ts"
   ],
@@ -22546,6 +22721,8 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "Time zone": [
+    "web/src/app/people/PersonForm.tsx",
+    "web/src/app/people/PersonPage.tsx",
     "web/src/app/task-detail/ZoneControl.tsx"
   ],
   "Time zone for date-times with a zone": [
@@ -24014,7 +24191,8 @@
   "Username": [
     "web/src/app/BackupsPanel.tsx",
     "web/src/app/CalendarSyncDialogs.tsx",
-    "web/src/app/people/AddressBooks.tsx"
+    "web/src/app/people/AddressBooks.tsx",
+    "web/src/lib/peopleFile.ts"
   ],
   "Users": [
     "web/src/app/UsersPanel.tsx",
@@ -24451,6 +24629,9 @@
   "What the day is": [
     "web/src/app/people/DateLine.tsx"
   ],
+  "What they are to {name}": [
+    "web/src/app/people/PersonTies.tsx"
+  ],
   "What this device answered, without the text.": [
     "web/src/lib/settingsCopy.ts"
   ],
@@ -24854,7 +25035,8 @@
     "web/src/app/people/DateLine.tsx"
   ],
   "Yes": [
-    "web/src/lib/fields.ts"
+    "web/src/lib/fields.ts",
+    "web/src/lib/peopleFile.ts"
   ],
   "Yesterday": [
     "web/src/app/FeedView.tsx",
@@ -24882,6 +25064,7 @@
     "web/src/app/habits/partners/PartnerMessages.tsx",
     "web/src/app/habits/partners/TwoRings.tsx",
     "web/src/app/noteCommentsView.tsx",
+    "web/src/app/people/Orbit.tsx",
     "web/src/app/settingsSections.ts",
     "web/src/app/task-detail/ActivityTab.tsx",
     "web/src/app/task-detail/CommentsTab.tsx",
@@ -27880,6 +28063,12 @@
   "{at} of {n}: {title}": [
     "web/src/app/notes-graph/GraphView.tsx"
   ],
+  "{a} and {b} no longer tied": [
+    "web/src/lib/personActions.ts"
+  ],
+  "{a} and {b} tied": [
+    "web/src/lib/personActions.ts"
+  ],
   "{a} completed, {b} created": [
     "web/src/app/review/StatsView.tsx"
   ],
@@ -28531,6 +28720,7 @@
   "{n, plural, one {# note} other {# notes}}": [
     "web/src/app/DailyNotesSettings.tsx",
     "web/src/app/ImportScreen.tsx",
+    "web/src/app/UnlinkedMentions.tsx",
     "web/src/app/notes/NoteBulkActions.tsx",
     "web/src/app/notes/NotesPage.tsx",
     "web/src/app/notes/NotesStream.tsx",
@@ -28580,6 +28770,7 @@
     "web/src/lib/listGroups.ts"
   ],
   "{n, plural, one {# person added} other {# people added}}": [
+    "web/src/lib/peopleFile.ts",
     "web/src/lib/personActions.ts"
   ],
   "{n, plural, one {# person uses their own provider and key.} other {# people use their own provider and key.}}": [

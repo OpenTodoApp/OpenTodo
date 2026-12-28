@@ -20,7 +20,7 @@ import (
 // the open tasks with each, through /api/v1/people. They need a full-access
 // token: `read` and `agent` tokens never reach people here.
 
-const peopleUsage = "ot people\not people show <id|name>\not people add <name> [--phone N] [--email A] [--about text] [--remember text] [--birthday D] [--date \"What=D\"] [--gifts text] [--circle C] [--pin]\not people edit <id|name> [--name N] [--phone N] [--email A] [--about text] [--remember text] [--birthday D] [--date \"What=D\"] [--gifts text] [--circle C] [--pin|--unpin]\not people link <id|name> <task> [--waiting|--talk]\not people unlink <id|name> <task>\not people delete <id|name> [--yes]\not people due\not people heard <id|name> [--on day]\not people circles\not people circle <name> [--every N|week|month|year|none] [--color #rrggbb] [--name N]\not people uncircle <name> [--yes]\not people contacts [text] --address A --user U [--add]"
+const peopleUsage = "ot people\not people show <id|name>\not people add <name> [--phone N] [--email A] [--about text] [--remember text] [--birthday D] [--date \"What=D\"] [--gifts text] [--circle C] [--lives-in town] [--timezone Z] [--detail \"What=text\"] [--pin]\not people edit <id|name> [--name N] [--phone N] [--email A] [--about text] [--remember text] [--birthday D] [--date \"What=D\"] [--gifts text] [--circle C] [--lives-in town] [--timezone Z] [--detail \"What=text\"] [--pin|--unpin]\not people notes <id|name>\not people link <id|name> <task> [--waiting|--talk]\not people unlink <id|name> <task>\not people tie <id|name> <id|name> <what the second is to the first>\not people untie <id|name> <id|name>\not people delete <id|name> [--yes]\not people due\not people heard <id|name> [--on day]\not people circles\not people circle <name> [--every N|week|month|year|none] [--color #rrggbb] [--name N]\not people uncircle <name> [--yes]\not people contacts [text] --address A --user U [--add]"
 
 var personFlags = []flagSpec{
 	{Name: "nickname", Type: "string", Description: "another name you call them by"},
@@ -32,6 +32,9 @@ var personFlags = []flagSpec{
 	{Name: "date", Type: "string_list", Description: "another day of the year, \"What it is=YYYY-MM-DD\" or MM-DD (repeatable; replaces the ones they have; empty for none)"},
 	{Name: "gifts", Type: "string", Description: "gift ideas"},
 	{Name: "circle", Type: "string_list", Description: "a circle they are in, by name (repeatable; replaces the ones they have; empty for none)"},
+	{Name: "lives-in", Type: "string", Description: "the town they live in"},
+	{Name: "timezone", Type: "string", Description: "their time zone, such as Europe/Lisbon"},
+	{Name: "detail", Type: "string_list", Description: "a line of your own, \"Shoe size=42\" (repeatable; replaces the ones they have; empty for none)"},
 	{Name: "pin", Type: "bool", Description: "keep them at the top of People"},
 	{Name: "unpin", Type: "bool", Description: "stop keeping them at the top"},
 }
@@ -53,6 +56,9 @@ type personRow struct {
 	Dates    json.RawMessage `json:"dates"`
 	Gifts    string          `json:"gifts"`
 	Pinned   bool            `json:"pinned"`
+	LivesIn  string          `json:"lives_in"`
+	Timezone string          `json:"timezone"`
+	Details  json.RawMessage `json:"details"`
 	Raw      json.RawMessage `json:"-"`
 }
 
@@ -75,10 +81,14 @@ func cmdPeople(a *App, ctx context.Context, g *globalFlags, args []string) error
 		return peopleSave(a, ctx, g, args[1:], "add")
 	case "edit":
 		return peopleSave(a, ctx, g, args[1:], "edit")
+	case "notes":
+		return peopleNotes(a, ctx, g, args[1:])
 	case "link":
 		return peopleLink(a, ctx, g, args[1:], "link")
 	case "unlink":
 		return peopleLink(a, ctx, g, args[1:], "unlink")
+	case "tie", "untie":
+		return peopleTie(a, ctx, g, args[1:], args[0])
 	case "delete", "rm":
 		return peopleDelete(a, ctx, g, args[1:])
 	case "due":
@@ -94,7 +104,7 @@ func cmdPeople(a *App, ctx context.Context, g *globalFlags, args []string) error
 	case "contacts":
 		return peopleContacts(a, ctx, g, args[1:])
 	}
-	return usageErr("unknown people command %q (expected list, show, add, edit, link, unlink, delete, due, heard, circles, circle, uncircle or contacts)", args[0])
+	return usageErr("unknown people command %q (expected list, show, add, edit, notes, link, unlink, tie, untie, delete, due, heard, circles, circle, uncircle or contacts)", args[0])
 }
 
 func (s *noteSession) people(ctx context.Context) ([]personRow, error) {
@@ -121,7 +131,7 @@ func (s *noteSession) personFrom(raw json.RawMessage) personRow {
 	var m map[string]any
 	if s.encrypted && json.Unmarshal(raw, &m) == nil {
 		id, _ := m["id"].(string)
-		for _, field := range []string{"name", "nickname", "about", "remember", "ways", "dates", "gifts"} {
+		for _, field := range []string{"name", "nickname", "about", "remember", "ways", "dates", "gifts", "lives_in", "timezone", "details"} {
 			v, ok := m[field].(string)
 			if !ok {
 				continue
@@ -131,7 +141,7 @@ func (s *noteSession) personFrom(raw json.RawMessage) personRow {
 			switch {
 			case !ok:
 				m[field] = encryptedText
-			case (field == "ways" || field == "dates") && json.Unmarshal([]byte(pt), &list) == nil:
+			case (field == "ways" || field == "dates" || field == "details") && json.Unmarshal([]byte(pt), &list) == nil:
 				m[field] = list
 			default:
 				m[field] = pt
@@ -308,7 +318,15 @@ func peopleShow(a *App, ctx context.Context, g *globalFlags, args []string) erro
 			Open json.RawMessage `json:"open_tasks"`
 		}
 		_ = json.Unmarshal(raw, &tasks)
-		return a.printJSON(map[string]json.RawMessage{"person": p.Raw, "open_tasks": tasks.Open, "meetings": next})
+		ties, _, err := s.c.do(ctx, http.MethodGet, "/people/"+url.PathEscape(p.ID)+"/ties", nil, nil)
+		if err != nil {
+			return err
+		}
+		var tied struct {
+			Ties json.RawMessage `json:"ties"`
+		}
+		_ = json.Unmarshal(ties, &tied)
+		return a.printJSON(map[string]json.RawMessage{"person": p.Raw, "open_tasks": tasks.Open, "meetings": next, "ties": tied.Ties})
 	}
 	touch, err := s.touchLines(ctx, *p, a.Now().Format(time.DateOnly))
 	if err != nil {
@@ -327,6 +345,13 @@ func peopleShow(a *App, ctx context.Context, g *globalFlags, args []string) erro
 		fmt.Fprintf(a.Stdout, "  %s: %s\n", label, w.Value)
 	}
 	for _, l := range touch {
+		fmt.Fprintf(a.Stdout, "  %s\n", l)
+	}
+	around, err := s.aroundLines(ctx, *p, a.Now())
+	if err != nil {
+		return err
+	}
+	for _, l := range around {
 		fmt.Fprintf(a.Stdout, "  %s\n", l)
 	}
 	for _, text := range []string{p.About, p.Remember} {
@@ -358,7 +383,8 @@ func peopleSave(a *App, ctx context.Context, g *globalFlags, args []string, verb
 	if verb == "edit" {
 		text["name"] = fs.String("name", "", "the new name")
 	}
-	var phones, emails, dates, circles stringList
+	var phones, emails, dates, circles, details stringList
+	fs.Var(&details, "detail", "a line of your own, \"Shoe size=42\" (repeatable; replaces the ones they have)")
 	fs.Var(&dates, "date", "another day of the year (repeatable; replaces the ones they have)")
 	fs.Var(&circles, "circle", "a circle they are in (repeatable; replaces the ones they have)")
 	fs.Var(&phones, "phone", "a phone number (repeatable; replaces the ones they have)")
@@ -375,7 +401,7 @@ func peopleSave(a *App, ctx context.Context, g *globalFlags, args []string, verb
 	body := map[string]any{}
 	fs.Visit(func(f *flag.Flag) {
 		if v, ok := text[f.Name]; ok {
-			body[f.Name] = strings.TrimSpace(*v)
+			body[strings.ReplaceAll(f.Name, "-", "_")] = strings.TrimSpace(*v)
 		}
 	})
 	var birthday *string
@@ -390,7 +416,7 @@ func peopleSave(a *App, ctx context.Context, g *globalFlags, args []string, verb
 	if verb == "add" && ref == "" {
 		return usageErr("usage: ot people add <name> [flags] (ot help people)")
 	}
-	if verb == "edit" && (ref == "" || birthday == nil && len(body)+len(phones)+len(emails)+len(dates)+len(circles) == 0) {
+	if verb == "edit" && (ref == "" || birthday == nil && len(body)+len(phones)+len(emails)+len(dates)+len(circles)+len(details) == 0) {
 		return usageErr("usage: ot people edit <id|name> [flags] (ot help people)")
 	}
 	s, err := a.notesConnect(ctx, g)
@@ -417,6 +443,11 @@ func peopleSave(a *App, ctx context.Context, g *globalFlags, args []string, verb
 	}
 	if birthday != nil || len(dates) > 0 {
 		if body["dates"], err = personDates(days, birthday, dates); err != nil {
+			return err
+		}
+	}
+	if len(details) > 0 {
+		if body["details"], err = personDetails(details); err != nil {
 			return err
 		}
 	}
