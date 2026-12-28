@@ -8727,6 +8727,8 @@
   "Couldn't load that picture. Try again when you're online.": "Kan de afbeelding niet laden. Probeer het opnieuw als je online bent.",
   "{n} completed": "{n} voltooid",
   "Hide completed": "Voltooide verbergen",
+  "Collapse all subtasks": "Alle subtaken samenvouwen",
+  "Expand all subtasks": "Alle subtaken uitvouwen",
   "Not scheduled: neither this task nor a task above it has a deadline.": "Niet gepland: deze taak en de taken erboven hebben geen deadline.",
   "Not scheduled: neither this task nor a task above it has a due date.": "Niet gepland: deze taak en de taken erboven hebben geen geplande datum.",
   "Counts from the deadline of “{title}”.": "Telt vanaf de deadline van ‘{title}’.",

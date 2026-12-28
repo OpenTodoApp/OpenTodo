@@ -365,7 +365,9 @@ final class ShellController: NSObject, ObservableObject {
         guard let url, SignInFlow.originOf(url) != nil else { return }
         foreignHost = allowed(url) ? nil : SignInFlow.hostOf(url)
         // Over a sign-in page of another origin the frame steps aside, and its site bar stays (D1).
-        frame?.serverPage(foreignHost == nil)
+        // So it does over the capture screen of a share, which the web app draws without its shell
+        // and so never says where it is: a launch's native list would cover it for good (#3527).
+        frame?.serverPage(foreignHost == nil && !ShareMap.isCapturePage(url))
     }
 
     /// The view that goes on screen: the frame around the web view, or the web view itself.

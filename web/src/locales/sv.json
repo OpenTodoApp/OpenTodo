@@ -8727,6 +8727,8 @@
   "Couldn't load that picture. Try again when you're online.": "Det gick inte att läsa in bilden. Försök igen när du är online.",
   "{n} completed": "{n} klara",
   "Hide completed": "Dölj klara",
+  "Collapse all subtasks": "Fäll ihop alla deluppgifter",
+  "Expand all subtasks": "Fäll ut alla deluppgifter",
   "Not scheduled: neither this task nor a task above it has a deadline.": "Ej schemalagd: varken den här uppgiften eller en uppgift ovanför har en deadline.",
   "Not scheduled: neither this task nor a task above it has a due date.": "Ej schemalagd: varken den här uppgiften eller en uppgift ovanför har ett planerat datum.",
   "Counts from the deadline of “{title}”.": "Räknas från deadlinen för ”{title}”.",

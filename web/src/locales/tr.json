@@ -8727,6 +8727,8 @@
   "Couldn't load that picture. Try again when you're online.": "Resim yüklenemedi. Çevrimiçi olduğunda yeniden dene.",
   "{n} completed": "{n} tamamlandı",
   "Hide completed": "Tamamlananları gizle",
+  "Collapse all subtasks": "Tüm alt görevleri daralt",
+  "Expand all subtasks": "Tüm alt görevleri genişlet",
   "Not scheduled: neither this task nor a task above it has a deadline.": "Planlanmadı: ne bu görevin ne de üstündeki bir görevin son teslim tarihi var.",
   "Not scheduled: neither this task nor a task above it has a due date.": "Planlanmadı: ne bu görevin ne de üstündeki bir görevin bitiş tarihi var.",
   "Counts from the deadline of “{title}”.": "“{title}” görevinin son teslim tarihinden sayılır.",

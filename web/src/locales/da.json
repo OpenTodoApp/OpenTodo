@@ -8727,6 +8727,8 @@
   "Couldn't load that picture. Try again when you're online.": "Billedet kunne ikke indlæses. Prøv igen, når du er online.",
   "{n} completed": "{n} fuldført",
   "Hide completed": "Skjul fuldførte",
+  "Collapse all subtasks": "Fold alle underopgaver sammen",
+  "Expand all subtasks": "Fold alle underopgaver ud",
   "Not scheduled: neither this task nor a task above it has a deadline.": "Ikke planlagt: hverken denne opgave eller en opgave over den har en deadline.",
   "Not scheduled: neither this task nor a task above it has a due date.": "Ikke planlagt: hverken denne opgave eller en opgave over den har en forfaldsdato.",
   "Counts from the deadline of “{title}”.": "Regnes fra deadlinen for “{title}”.",

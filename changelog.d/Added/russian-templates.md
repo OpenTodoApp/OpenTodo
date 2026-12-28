@@ -1,0 +1,1 @@
+- **Russian translations for the template library.** The ten project templates, five note templates and twelve routine starters are now in Russian, like the rest of the interface.

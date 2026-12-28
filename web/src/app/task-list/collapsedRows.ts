@@ -39,6 +39,15 @@ export function toggleCollapsed(id: string, force?: boolean): void {
   for (const l of listeners) l()
 }
 
+/** Folds (true) or opens (false) many rows at once: a project's Collapse all subtasks and Expand all subtasks (#3707). */
+export function setCollapsed(ids: readonly string[], on: boolean): void {
+  const next = new Set(current())
+  for (const id of ids) { if (on) next.add(id); else next.delete(id) }
+  collapsed = next
+  writeJSON(COLLAPSE_KEY, [...next])
+  for (const l of listeners) l()
+}
+
 /** Collapsed tree rows (and the open Blocked group), per device. */
 export function useCollapsedRows() {
   return { collapsed: useSyncExternalStore(subscribe, current), toggleCollapsed }

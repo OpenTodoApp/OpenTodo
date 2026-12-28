@@ -8727,6 +8727,8 @@
   "Couldn't load that picture. Try again when you're online.": "Impossible de charger cette image. Réessayez une fois en ligne.",
   "{n} completed": "{n} terminées",
   "Hide completed": "Masquer les terminées",
+  "Collapse all subtasks": "Replier toutes les sous-tâches",
+  "Expand all subtasks": "Déplier toutes les sous-tâches",
   "Not scheduled: neither this task nor a task above it has a deadline.": "Non planifiée : ni cette tâche ni une tâche au-dessus n’a de date limite.",
   "Not scheduled: neither this task nor a task above it has a due date.": "Non planifiée : ni cette tâche ni une tâche au-dessus n’a de date d’échéance.",
   "Counts from the deadline of “{title}”.": "Compte à partir de la date limite de « {title} ».",

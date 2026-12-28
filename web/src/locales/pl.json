@@ -8727,6 +8727,8 @@
   "Couldn't load that picture. Try again when you're online.": "Nie udało się wczytać obrazu. Spróbuj ponownie, gdy będziesz online.",
   "{n} completed": "Ukończone: {n}",
   "Hide completed": "Ukryj ukończone",
+  "Collapse all subtasks": "Zwiń wszystkie podzadania",
+  "Expand all subtasks": "Rozwiń wszystkie podzadania",
   "Not scheduled: neither this task nor a task above it has a deadline.": "Niezaplanowane: ani to zadanie, ani żadne nad nim nie ma terminu.",
   "Not scheduled: neither this task nor a task above it has a due date.": "Niezaplanowane: ani to zadanie, ani żadne nad nim nie ma daty wykonania.",
   "Counts from the deadline of “{title}”.": "Liczone od terminu zadania „{title}”.",

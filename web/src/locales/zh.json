@@ -8727,6 +8727,8 @@
   "Couldn't load that picture. Try again when you're online.": "无法加载该图片。请在联网后重试。",
   "{n} completed": "已完成 {n} 项",
   "Hide completed": "隐藏已完成",
+  "Collapse all subtasks": "折叠所有子任务",
+  "Expand all subtasks": "展开所有子任务",
   "Not scheduled: neither this task nor a task above it has a deadline.": "未安排：此任务及其上级任务都没有最后期限。",
   "Not scheduled: neither this task nor a task above it has a due date.": "未安排：此任务及其上级任务都没有截止日期。",
   "Counts from the deadline of “{title}”.": "从“{title}”的最后期限起算。",
