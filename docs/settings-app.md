@@ -12,7 +12,7 @@ order: 142
 
 <picture><source srcset="images/settings-notifications-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/settings-notifications-light.webp" alt="Settings, Notifications section with the options Enable notifications on this device and Include task titles."></picture>
 
-The **How you work** group of [Settings](settings.md) is about how the app behaves. Settings marked "this device" belong to the device you're on; the others follow your account.
+The **Your day** and **Extras** groups of [Settings](settings.md) are about how the app behaves. Settings marked "this device" belong to the device you're on; the others follow your account.
 
 ## Today
 

@@ -89,7 +89,7 @@ The Settings home SHALL show a "Try something new" strip after "Needs attention"
 ## MODIFIED Requirements
 
 ### Requirement: Settings groups
-The section list SHALL show sections, called pages, in this order and in these groups (settings-see-and-try). You: Account, Appearance. Your day: Today, Tasks (route id `general`), Reminders (route id `notifications`), Capture. Extras: Features. Connected: Workspaces, Apps and calendars (route id `integrations`), AI, Data. This server: People, Server, after the others. About SHALL NOT be listed among the sections: the phone list's footer line and, from 1024 px, a quiet "About and support" row at the end of the navigation pane SHALL open it, and `/settings/about` SHALL keep opening it. Groups SHALL be labelled headings, a group with no visible section SHALL be omitted, and each group's list SHALL be exposed to assistive technology under its heading.
+The section list SHALL show sections, called pages, in this order and in these groups (settings-see-and-try). You: Account, Appearance. Your day: Today, Tasks (route id `general`), Reminders (route id `notifications`), Capture. Extras: Features. Together and connected: Workspaces, Apps and calendars (route id `integrations`), AI, Data. This server: People, Server, after the others. About SHALL NOT be listed among the sections: the phone list's footer line and, from 1024 px, a quiet "About and support" row at the end of the navigation pane SHALL open it, and `/settings/about` SHALL keep opening it. Groups SHALL be labelled headings, a group with no visible section SHALL be omitted, and each group's list SHALL be exposed to assistive technology under its heading.
 
 #### Scenario: Group headings for screen readers
 - **WHEN** a screen reader user moves through the list
@@ -185,7 +185,7 @@ There SHALL be no separate overview page of sections. Below 1024 px wide the pag
 
 #### Scenario: Phone overview
 - **WHEN** a member opens `/settings` on a 390 px wide screen
-- **THEN** they see the profile card, the search field, the groups You, Your day, Extras and Connected with their pages as tappable rows, no This server group, the "Try something new" cards when a feature is off, and the footer line with About and support
+- **THEN** they see the profile card, the search field, the groups You, Your day, Extras and Together and connected with their pages as tappable rows, no This server group, the "Try something new" cards when a feature is off, and the footer line with About and support
 
 #### Scenario: Opening a section
 - **WHEN** the user activates the Capture entry

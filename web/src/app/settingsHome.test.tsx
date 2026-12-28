@@ -24,7 +24,7 @@ describe('SettingsHome', () => {
     expect(r.container.querySelector('[data-settings-attention]')).not.toBeNull()
     expect(r.container.querySelector('[data-attention-item="outgoing-email"]')).not.toBeNull()
     expect(r.container.querySelector('[data-attention-item="mfa"]')).not.toBeNull()
-    expect(r.container.querySelectorAll('[data-settings-home-group]').length).toBe(4)
+    expect(r.container.querySelectorAll('[data-settings-home-group]').length).toBe(5)
     await click(r.container.querySelector('[data-attention-item="outgoing-email"]')!)
     expect(location.pathname).toBe('/settings/server/outgoing-email')
     await r.unmount()
@@ -33,7 +33,7 @@ describe('SettingsHome', () => {
   it('hides the Needs attention strip when there are no items', async () => {
     const r = await render(<SettingsHome user={member} onlineOverride={true} stateOverride={{}} />)
     expect(r.container.querySelector('[data-settings-attention]')).toBeNull()
-    expect(r.container.querySelectorAll('[data-settings-home-group]').length).toBe(3)
+    expect(r.container.querySelectorAll('[data-settings-home-group]').length).toBe(4)
     await r.unmount()
   })
 
@@ -42,7 +42,7 @@ describe('SettingsHome', () => {
       <SettingsHome user={owner} onlineOverride={false} stateOverride={{ outgoingEmailOff: true, mfaOff: true }} />,
     )
     expect(r.container.querySelector('[data-settings-attention]')).toBeNull()
-    expect(r.container.querySelectorAll('[data-settings-home-group]').length).toBe(4)
+    expect(r.container.querySelectorAll('[data-settings-home-group]').length).toBe(5)
     await r.unmount()
   })
 

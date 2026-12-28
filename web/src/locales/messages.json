@@ -1703,7 +1703,7 @@
   ],
   "Afternoon": [
     "web/src/app/ParseChips.tsx",
-    "web/src/app/TodaySettings.tsx",
+    "web/src/app/TodayPreview.tsx",
     "web/src/app/habits/HabitForm.tsx",
     "web/src/app/habits/habitRule.ts",
     "web/src/app/habits/useHabitsModel.ts",
@@ -2989,7 +2989,7 @@
     "web/src/app/goals/GoalsScreen.tsx"
   ],
   "Bento": [
-    "web/src/app/TodaySettings.tsx",
+    "web/src/app/TodayPreview.tsx",
     "web/src/app/method/HowYouWorkSection.tsx"
   ],
   "Best": [
@@ -6247,7 +6247,7 @@
     "web/src/app/ImportScreen.tsx"
   ],
   "Done today": [
-    "web/src/app/TodaySettings.tsx",
+    "web/src/app/TodayPreview.tsx",
     "web/src/app/display/DisplayScreen.tsx",
     "web/src/app/habits/HabitPage.tsx",
     "web/src/app/review/CloseDay.tsx",
@@ -7576,6 +7576,9 @@
   ],
   "Extend the ticked range up": [
     "web/src/lib/shortcuts.ts"
+  ],
+  "Extras": [
+    "web/src/app/settingsSections.ts"
   ],
   "Eyes": [
     "web/src/app/task-detail/ReactionBar.tsx"
@@ -9268,7 +9271,6 @@
   "How you work": [
     "web/src/app/habits/HabitsScreen.tsx",
     "web/src/app/method/MethodModeChooser.tsx",
-    "web/src/app/settingsSections.ts",
     "web/src/lib/settingsCopy.ts"
   ],
   "Hue": [
@@ -22786,7 +22788,7 @@
     "web/src/lib/stats.ts"
   ],
   "Three tasks": [
-    "web/src/app/TodaySettings.tsx",
+    "web/src/app/TodayPreview.tsx",
     "web/src/app/method/HowYouWorkSection.tsx"
   ],
   "Three tasks of any size, or a Bento: one Large, one Medium and one Small.": [
@@ -23088,7 +23090,7 @@
     "web/src/app/RuleEditor.tsx",
     "web/src/app/TabBar.tsx",
     "web/src/app/TimelineView.tsx",
-    "web/src/app/TodaySettings.tsx",
+    "web/src/app/TodayPreview.tsx",
     "web/src/app/TriageView.tsx",
     "web/src/app/WorkspaceActivity.tsx",
     "web/src/app/addedWhere.ts",
@@ -23157,6 +23159,7 @@
     "web/src/lib/rules/sentence.ts"
   ],
   "Today’s focus": [
+    "web/src/app/TodayPreview.tsx",
     "web/src/app/TodaySettings.tsx",
     "web/src/lib/listGroups.ts",
     "web/src/lib/settingsCopy.ts"
@@ -24592,7 +24595,7 @@
     "web/src/lib/activity.ts"
   ],
   "Waiting for a slot": [
-    "web/src/app/TodaySettings.tsx",
+    "web/src/app/TodayPreview.tsx",
     "web/src/lib/listGroups.ts"
   ],
   "Waiting for an answer": [
@@ -25578,6 +25581,7 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "Your day": [
+    "web/src/app/settingsSections.ts",
     "web/src/lib/settingsCopy.ts"
   ],
   "Your day by the hour": [

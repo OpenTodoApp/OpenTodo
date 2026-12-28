@@ -137,7 +137,7 @@ export function offersQuickAdd(r: Route): boolean {
 /** Settings sections, each at /settings/<id> (settings-navigation), in list order (workspaces added Workspaces, settings-features-section Features; settings-regroup made Language and region a page of Account and set About apart). */
 export const SETTINGS_SECTION_IDS = [
   'account', 'appearance',
-  'today', 'general', 'features', 'notifications', 'capture',
+  'today', 'general', 'notifications', 'capture', 'features',
   'workspaces', 'ai', 'integrations', 'data',
   'people', 'server',
   'about',

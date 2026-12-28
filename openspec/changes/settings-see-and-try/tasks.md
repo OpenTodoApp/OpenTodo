@@ -23,7 +23,7 @@
 
 ## 3. Navigation and addresses
 
-- [ ] 3.1 `settingsSections.ts`: the five groups and 13 pages; the pane lists no detail views; breadcrumb for detail views.
+- [ ] 3.1 `settingsSections.ts`: the five groups and 13 pages; the pane lists no detail views; breadcrumb for detail views. Five groups done (You, Your day, Extras, Together and connected, This server); the 13 pages wait for 2.5.
 - [ ] 3.2 Legacy table and anchors for every old sub-page address; one test per row.
 - [ ] 3.3 Search index regenerated; help screen ids kept; `docs/settings*.md` updated; `make docs` and `make docs-check`.
 - [ ] 3.4 `node scripts/ux-audit/settings-heights.mjs`: no page over 1.5 screens.

@@ -36,7 +36,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-const TEN = ['account', 'appearance', 'today', 'general', 'features', 'notifications', 'capture', 'workspaces', 'ai', 'integrations', 'data', 'people', 'server', 'about'] as const
+const TEN = ['account', 'appearance', 'today', 'general', 'notifications', 'capture', 'features', 'workspaces', 'ai', 'integrations', 'data', 'people', 'server', 'about'] as const
 
 describe('routes', () => {
   it('parses and builds /settings/<section> for the fourteen sections', () => {
@@ -109,12 +109,13 @@ describe('section table', () => {
     const shape = (u: User) => groupedSections(u).map((g) => [g.group.label, g.sections.map((s) => s.id)])
     expect(shape(owner)).toEqual([
       ['You', ['account', 'appearance']],
-      ['How you work', ['today', 'general', 'features', 'notifications', 'capture']],
+      ['Your day', ['today', 'general', 'notifications', 'capture']],
+      ['Extras', ['features']],
       ['Together and connected', ['workspaces', 'ai', 'integrations', 'data']],
       ['This server', ['people', 'server']],
     ])
     expect(shape(admin).at(-1)).toEqual(['This server', ['people']])
-    expect(shape(member).map((g) => g[0])).toEqual(['You', 'How you work', 'Together and connected'])
+    expect(shape(member).map((g) => g[0])).toEqual(['You', 'Your day', 'Extras', 'Together and connected'])
     // About is set apart (settings-regroup D1): not listed, still opened by its address.
     expect(resolveSection(member, 'about')?.label).toBe('About')
     expect(firstSection(member).id).toBe('account')
@@ -172,7 +173,7 @@ describe('the list', () => {
     const html = render(member)
     expect(html).toContain('data-settings-list')
     expect(html).toContain('aria-label="Search settings"')
-    for (const g of ['you', 'work', 'together']) expect(html).toContain(`aria-labelledby="group-${g}"`)
+    for (const g of ['you', 'work', 'extras', 'together']) expect(html).toContain(`aria-labelledby="group-${g}"`)
     expect(html).toContain('>Together and connected</h2>')
     // About is in the footer line, not among the sections (settings-regroup D1).
     expect(html).toContain('href="/settings/about"')
