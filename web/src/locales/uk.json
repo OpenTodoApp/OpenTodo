@@ -8749,6 +8749,7 @@
   "Download a backup": "Завантажити резервну копію",
   "Every account, task, note, file and setting, with all sign-in data. Keep it private.": "Усі облікові записи, завдання, нотатки, файли й налаштування, разом із даними входу всіх. Зберігайте її приватно.",
   "The whole server as it is now, in one file you can restore here or on another server.": "Увесь сервер у поточному стані, в одному файлі, який можна відновити тут або на іншому сервері.",
+  "New saved location: {name}": "Нове збережене місце: {name}",
   "Not scheduled: neither this task nor a task above it has a deadline.": "Не заплановано: ні це завдання, ні завдання над ним не має кінцевого терміну.",
   "Not scheduled: neither this task nor a task above it has a due date.": "Не заплановано: ні це завдання, ні завдання над ним не має терміну виконання.",
   "Counts from the deadline of “{title}”.": "Відлічується від кінцевого терміну «{title}».",

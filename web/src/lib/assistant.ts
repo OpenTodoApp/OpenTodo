@@ -279,6 +279,8 @@ export function describe(c: ProposedChange, local: Record<string, unknown> | und
     switch (c.entity) {
       case 'project': return { title: t('New project: {name}', { name: String(p.name ?? '') }), lines: [] }
       case 'label': return { title: t('New label: {name}', { name: String(p.name ?? '') }), lines: [] }
+      // A saved location an assistant's task location becomes (agent-locations D6).
+      case 'place': return { title: t('New saved location: {name}', { name: String(p.name ?? '') }), lines: p.address ? [clip(String(p.address), 140)] : [] }
       // A saved view (mcp-views): its name, and its query to check before applying.
       case 'view': return { title: t('New view: {name}', { name: String(p.name ?? '') }), lines: [clip(String(p.query ?? ''), 140)] }
       // assistant-memory D2: a fact to remember, applied like any other item.

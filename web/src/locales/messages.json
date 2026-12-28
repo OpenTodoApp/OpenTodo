@@ -12442,6 +12442,9 @@
     "web/src/app/routines/RoutineEditor.tsx",
     "web/src/app/routines/RoutinesView.tsx"
   ],
+  "New saved location: {name}": [
+    "web/src/lib/assistant.ts"
+  ],
   "New section name": [
     "web/src/app/Sections.tsx"
   ],
