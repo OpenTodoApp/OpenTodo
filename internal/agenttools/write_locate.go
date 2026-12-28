@@ -209,10 +209,25 @@ func sameNumbers(written, found string) bool {
 	return true
 }
 
-// withLocated tells the assistant which written addresses got a point on the
-// map, so it can say where it put the task or correct it with lat and lon.
-func withLocated(res map[string]any, located []map[string]any) {
-	if len(located) > 0 {
+// withLocations searches the planned task locations that have an address and
+// no point, once the whole call was checked, and tells the assistant which
+// got a point on the map (by item, in the order of out), so it can say where
+// it put the task or correct it with lat and lon.
+func (r *Registry) withLocations(ctx context.Context, c Caller, snap *snapshot, cs ChangeSet, out []map[string]any, res map[string]any) map[string]any {
+	item := map[string]int{}
+	for i, o := range out {
+		if id, ok := o["id"].(string); ok {
+			item[id] = i
+		}
+	}
+	var pending []pendingLocation
+	for _, ch := range cs {
+		if i, ok := item[ch.EntityID]; ok && ch.Entity == "task" && wantsLookup(ch.Patch) {
+			pending = append(pending, pendingLocation{i, ch.Patch})
+		}
+	}
+	if located := r.locateAll(ctx, c, snap, pending); len(located) > 0 {
 		res["locations"] = located
 	}
+	return res
 }

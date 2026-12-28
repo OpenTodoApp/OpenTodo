@@ -38,7 +38,6 @@ func (r *Registry) planCreateTasks(ctx context.Context, c Caller, a args, overla
 	chosen := map[string]bool{}
 	var blockers []blockerEntry
 	created := map[string]string{}
-	var pending []pendingLocation
 	for i, it := range list {
 		p := fmt.Sprintf("items[%d].", i)
 		if err := it.only(p, "title", "description", "project_id", "section_id", "parent_id", "priority", "due", "labels", "estimate_minutes", "recurrence", "fields", "origin_url", "origin", "id",
@@ -147,9 +146,6 @@ func (r *Registry) planCreateTasks(ctx context.Context, c Caller, a args, overla
 		if err := checkPatch(p, "task", id, patch); err != nil {
 			return Plan{}, err
 		}
-		if wantsLookup(patch) {
-			pending = append(pending, pendingLocation{i, patch})
-		}
 		created[id] = pid
 		blockers = withBlockers(blockers, patch, p, id, pid)
 		cs = append(cs, Change{Entity: "task", EntityID: id, Create: true, Patch: patch, opSeed: seed})
@@ -165,10 +161,8 @@ func (r *Registry) planCreateTasks(ctx context.Context, c Caller, a args, overla
 	if err := r.claimIDs(ctx, c, cs, chosen); err != nil {
 		return Plan{}, err
 	}
-	located := r.locateAll(ctx, c, snap, pending)
-	res := result("create_tasks", out, len(cs))
+	res := r.withLocations(ctx, c, snap, cs, out, result("create_tasks", out, len(cs)))
 	res["ids"] = createdIDs(out)
-	withLocated(res, located)
 	return Plan{Result: res, Changes: cs, Count: len(cs)}, nil
 }
 
@@ -204,7 +198,6 @@ func (r *Registry) planUpdateTasks(ctx context.Context, c Caller, a args, overla
 	var refused []map[string]any
 	seen := map[string]bool{}
 	var blockers []blockerEntry
-	var pending []pendingLocation
 	for i, it := range list {
 		p := fmt.Sprintf("updates[%d].", i)
 		if err := it.only(p, "id", "title", "description", "parent_id", "priority", "labels", "estimate_minutes", "recurrence", "fields", "origin_url", "origin",
@@ -281,9 +274,6 @@ func (r *Registry) planUpdateTasks(ctx context.Context, c Caller, a args, overla
 			missing = append(missing, id)
 			continue
 		}
-		if wantsLookup(patch) {
-			pending = append(pending, pendingLocation{i, patch})
-		}
 		// Habit fields (habits-assistant): checked against the task's rule.
 		if err := habitPatch(p, it, c, patch, t, r.userDay(ctx, c.UserID)); err != nil {
 			return Plan{}, err
@@ -337,10 +327,7 @@ func (r *Registry) planUpdateTasks(ctx context.Context, c Caller, a args, overla
 	if err := r.checkBlockers(ctx, c, snap, blockers, nil); err != nil {
 		return Plan{}, err
 	}
-	located := r.locateAll(ctx, c, snap, pending)
-	res := result("update_tasks", out, len(cs))
-	withLocated(res, located)
-	return Plan{Result: res, Changes: cs, Count: len(cs)}, nil
+	return Plan{Result: r.withLocations(ctx, c, snap, cs, out, result("update_tasks", out, len(cs))), Changes: cs, Count: len(cs)}, nil
 }
 
 // Follow the parent links the whole batch leaves behind. Checking one edit
