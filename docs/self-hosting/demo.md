@@ -16,7 +16,7 @@ Use a **dedicated instance with its own empty data directory**. Demo mode is not
 
 - **Sign-in screen**: a short explanation and a **Try the demo** button. There are no credentials and no password form: the button creates a sandbox and signs the browser into it.
 - **Banner** on every screen: "Demo — this sandbox is private to you and is deleted after 2 hours of inactivity. Don't store anything personal."
-- **Their own copy of the sample data**, dated relative to the day the sandbox was created so it always looks current: projects with sections and a sub-project (Work → Q4 launch, shown as a board), labels, recurring tasks, subtasks, comments with a reply and an @mention, a project shared with a demo collaborator ("Sam Rivera") including assignments and edit history, saved views and a dashboard, reminders, a few completed tasks and a few items in the Trash.
+- **Their own copy of the sample data**, dated relative to the day the sandbox was created so it always looks current: projects with sections and a sub-project (Work → Q4 launch, shown as a board), labels, recurring tasks, subtasks, comments with a reply and an @mention, a project shared with a demo collaborator ("Sam Rivera") including assignments and edit history, saved views and a dashboard, reminders, a few completed tasks and a few items in the Trash. Every other feature has something to show too: notes (two of them in projects), three habits with a few weeks of kept days, the Waiting follow-up routine (routines never run on a demo, and the Routines page says so), time tracked on a few tasks, and People switched on with three sample people and a circle.
 - Everything else works as on any instance: quick add, editing, completing, drag and drop, filters, views, the calendar, offline use, export, Trash and history.
 
 A visitor who comes back in the same browser while the sandbox is alive continues where they left off (the session cookie). When the sandbox has been deleted, the open tab's next request is answered `401 demo_expired`; the app deletes its local copy and shows "Your demo sandbox has expired" with **Start a new sandbox**.
@@ -37,7 +37,7 @@ The hidden owner exists so that "first visit creates the owner" never happens on
 
 ### Creating a sandbox
 
-The sign-in page gets a creation token from `GET /api/v1/auth/status` (`demo.token`): signed with a key kept in the database, valid for 10 minutes, usable once. "Try the demo" sends it to `POST /api/v1/demo/sandbox`, which also requires a same-origin request (an `Origin` header naming this server). The page must be opened at the host of `OPENTODO_BASE_URL`: on a demo moved to a new domain, set the base URL to the new address, or every visitor gets "cross-site request rejected" ([behind a reverse proxy](docker.md#behind-a-reverse-proxy)). Crawlers and link previews only fetch pages and never create a sandbox. The new sandbox is seeded through the op log, exactly like any REST write (about 570 ops, 0.1 s).
+The sign-in page gets a creation token from `GET /api/v1/auth/status` (`demo.token`): signed with a key kept in the database, valid for 10 minutes, usable once. "Try the demo" sends it to `POST /api/v1/demo/sandbox`, which also requires a same-origin request (an `Origin` header naming this server). The page must be opened at the host of `OPENTODO_BASE_URL`: on a demo moved to a new domain, set the base URL to the new address, or every visitor gets "cross-site request rejected" ([behind a reverse proxy](docker.md#behind-a-reverse-proxy)). Crawlers and link previews only fetch pages and never create a sandbox. The new sandbox is seeded through the op log, exactly like any REST write (about 1,050 ops, 0.1 s).
 
 ## Limits
 
@@ -63,7 +63,7 @@ The cleanup job and the nightly reset run in one server process only (the one ho
 
 To force the nightly reset, for example after changing the instance, send `SIGUSR1` to the server process that runs the background jobs: `kill -USR1 <pid>` (`docker kill --signal=USR1 <container>`). There is no HTTP route for it.
 
-Each sandbox takes about 470 KB in the database before visitor changes; 500 live sandboxes are about 235 MB, which `VACUUM` returns every night.
+Each sandbox takes about 800 KB in the database before visitor changes; 500 live sandboxes are about 400 MB, which `VACUUM` returns every night.
 
 ## What is switched off
 

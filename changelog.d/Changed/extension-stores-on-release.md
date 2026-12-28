@@ -1,0 +1,1 @@
+- **The browser extension reaches addons.mozilla.org and the Chrome Web Store with the release.** When a release carries a new version of OpenTodo Capture, it is sent to both stores for review, so the stores no longer lag behind the extension attached to the release.

@@ -1,0 +1,1 @@
+- **Pictures for the background.** Settings → Appearance → Background picture now offers sixteen pictures that come with OpenTodo, made for it: tap one and it is your background. Choosing a picture of your own stays, and a workspace's own look offers the same pictures. The background stays off until you choose one.

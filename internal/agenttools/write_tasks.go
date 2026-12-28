@@ -161,7 +161,7 @@ func (r *Registry) planCreateTasks(ctx context.Context, c Caller, a args, overla
 	if err := r.claimIDs(ctx, c, cs, chosen); err != nil {
 		return Plan{}, err
 	}
-	res := result("create_tasks", out, len(cs))
+	res := r.withLocations(ctx, c, snap, cs, out, result("create_tasks", out, len(cs)))
 	res["ids"] = createdIDs(out)
 	return Plan{Result: res, Changes: cs, Count: len(cs)}, nil
 }
@@ -327,7 +327,7 @@ func (r *Registry) planUpdateTasks(ctx context.Context, c Caller, a args, overla
 	if err := r.checkBlockers(ctx, c, snap, blockers, nil); err != nil {
 		return Plan{}, err
 	}
-	return Plan{Result: result("update_tasks", out, len(cs)), Changes: cs, Count: len(cs)}, nil
+	return Plan{Result: r.withLocations(ctx, c, snap, cs, out, result("update_tasks", out, len(cs))), Changes: cs, Count: len(cs)}, nil
 }
 
 // Follow the parent links the whole batch leaves behind. Checking one edit

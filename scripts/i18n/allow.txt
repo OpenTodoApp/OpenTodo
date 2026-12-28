@@ -43,3 +43,5 @@ web/src/app/desk/FormShareDialog.tsx: https://example.com
 web/src/app/goals/GoalForm.tsx: kg
 # People → import from an address book (people-address-book): a sample server name.
 web/src/app/people/AddressBooks.tsx: contacts.icloud.com
+# Address search credit (address-search-key): OpenStreetMap's attribution, kept as the licensor writes it, like the map's own.
+web/src/app/locations/LocationEditor.tsx: © OpenStreetMap contributors

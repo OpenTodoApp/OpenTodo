@@ -14,10 +14,11 @@ func TestHeldBackVectors(t *testing.T) {
 	}
 	var vs []struct {
 		Name  string `json:"name"`
-		Today string `json:"today"`
 		Tasks []struct {
 			ID          string `json:"id"`
 			ParentID    string `json:"parent_id"`
+			Due         string `json:"due"`
+			Deadline    string `json:"deadline"`
 			Start       string `json:"start"`
 			Sector      string `json:"sector"`
 			CompletedAt *int64 `json:"completed_at"`
@@ -35,9 +36,9 @@ func TestHeldBackVectors(t *testing.T) {
 	for _, v := range vs {
 		byID := map[string]Above{}
 		for _, x := range v.Tasks {
-			byID[x.ID] = Above{Planned: Planned{Start: x.Start, Sector: x.Sector, Completed: x.CompletedAt != nil}, ParentID: x.ParentID, Blocked: x.Blocked}
+			byID[x.ID] = Above{Planned: Planned{Start: x.Start, HasDue: x.Due != "", HasDeadline: x.Deadline != "", Sector: x.Sector, Completed: x.CompletedAt != nil}, ParentID: x.ParentID, Blocked: x.Blocked}
 		}
-		got := HeldBack(byID[v.Task].ParentID, v.Today, func(id string) (Above, bool) { a, ok := byID[id]; return a, ok })
+		got := HeldBack(byID[v.Task].ParentID, func(id string) (Above, bool) { a, ok := byID[id]; return a, ok })
 		if got != v.Held {
 			t.Errorf("%s: HeldBack = %v, want %v", v.Name, got, v.Held)
 		}

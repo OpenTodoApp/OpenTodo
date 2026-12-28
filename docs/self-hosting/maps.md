@@ -35,7 +35,7 @@ As the owner, open **Settings → Server → Defaults**: switch maps off, or set
 
 ### Address search with an API key
 
-Photon is free and needs no key, but it finds house numbers less reliably than a commercial service. For better results, choose **Geoapify (your API key)** under **Address search** and paste a key from [geoapify.com](https://myprojects.geoapify.com/): its free plan covers 3,000 searches a day. The server tries the key once before keeping it, stores it under `<data>/secrets/maps.json` (never in backups, never shown again) and sends Geoapify the same things it sends Photon. The results then credit Geoapify, as its free plan asks. **Remove the key** goes back to Photon.
+Photon is free and needs no key, but it finds house numbers less reliably than a commercial service. For better results, choose **Geoapify (your API key)** under **Address search** and paste a key from [geoapify.com](https://myprojects.geoapify.com/): its free plan covers 3,000 searches a day. The server tries the key once before keeping it, stores it under `<data>/secrets/maps.json` (never in backups, never shown again) and sends Geoapify the same things it sends Photon. The results then credit Geoapify, as its free plan asks, beside the OpenStreetMap credit every search shows. **Remove the key** goes back to Photon.
 
 An invalid value stops the server at startup with a message naming the variable. With maps off, the app makes no request to any map route. A [demo instance](demo.md) has maps off unless `OPENTODO_MAPS=on`.
 

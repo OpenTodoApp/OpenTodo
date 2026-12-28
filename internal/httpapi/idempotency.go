@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"github.com/OpenTodoApp/opentodo/internal/agenttools"
 	"net/http"
 	"regexp"
 	"strings"
@@ -136,7 +137,15 @@ func (s *Server) replayState(ctx context.Context, uid, entity, id string, planne
 		if volatileOnCreate[f] {
 			continue
 		}
-		if sv, ok := got[f]; !ok || !opsync.SameJSON(sv, v) {
+		sv, ok := got[f]
+		if !ok {
+			return replayConflict, nil
+		}
+		// A location keeps a match when the first write found its address's point.
+		if f == "location" && agenttools.SameWrittenLocation(v, sv) {
+			continue
+		}
+		if !opsync.SameJSON(sv, v) {
 			return replayConflict, nil
 		}
 	}
