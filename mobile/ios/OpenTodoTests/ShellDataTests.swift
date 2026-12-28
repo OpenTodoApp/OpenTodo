@@ -661,7 +661,16 @@ final class WidgetPublicationTests: XCTestCase {
                 projects: decoded.projects,
                 views: decoded.views,
                 // The Calendar widget's days are checked in testTheCalendarWidgetListsTheTitlesOfEachDay.
-                calendar: decoded.calendar)
+                calendar: decoded.calendar,
+                // widget-list-choice D2: checked against the fixture's Upcoming below.
+                upcoming: decoded.upcoming)
+            // widget-list-choice D2: the List widget's Upcoming, the rows Android's Upcoming widget reads, by day.
+            if let upcoming = want["upcoming"] as? [String: Any] {
+                XCTAssertEqual(decoded.upcoming?.count, upcoming["count"] as? Int, name)
+                let rows = (upcoming["rows"] as? [[String: Any]] ?? []).filter { ($0["projected"] as? Bool) != true }
+                XCTAssertEqual(decoded.upcoming?.tasks.map(\.id), decoded.locked ? [] : rows.compactMap { $0["id"] as? String }, name)
+                XCTAssertEqual(decoded.upcoming?.tasks.map(\.date), decoded.locked ? [] : rows.map { $0["date"] as? String }, name)
+            }
             // calendar-widget-titles D1: the fixture's days, first day of the week and day view as Android reads them.
             if let calendar = want["calendar"] as? [String: Any] {
                 XCTAssertEqual(decoded.calendar?.weekStart, calendar["weekStart"] as? Int, name)
