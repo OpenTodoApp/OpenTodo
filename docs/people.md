@@ -1,6 +1,6 @@
 ---
 title: People
-summary: "The people in your life beside your tasks: what you are waiting on, what to talk about and what to do for each, how to reach them, who is in a meeting, and import from an address book or a file."
+summary: "The people in your life beside your tasks: what is open with each, birthdays and gift ideas, whom to hear from, who is in a meeting, and import from an address book or a file."
 audience: user
 section: Reference
 specs: [people]
@@ -38,6 +38,20 @@ A person's page lists your open tasks with them, from every workspace:
 
 A task that already waits on a typed name appears on the page of the one person with that name or nickname. When two people share it, it appears on neither until you choose one.
 
+## Dates and gift ideas
+
+A person's form holds their **Birthday**, other days that matter and **Gift ideas**. A day may leave out the year; with it, their page also says how old they turn, or how many years it is. The next day comes first under **Details**, and People names one that is less than two weeks away beside the person.
+
+## Circles, and whom to hear from
+
+⋯ → **New circle** in People makes a circle, such as Family or Old friends, with a colour and a rhythm: how often you want to hear from the people in it, from every week to every year, or **No rhythm**. Choose a person's circles in their form; someone in several goes by the shortest rhythm. **Circles**, beside **Everyone**, shows your people by circle.
+
+**In touch today** on a person's page says you spoke, wrote or met; change the day in their form. OpenTodo never works it out from your calendar or messages.
+
+## People in Today
+
+Above its tasks, Today shows whose birthday or other day it is, and up to three people you have not heard from for longer than their rhythm. Choose a name to open the person, or its check when you have been in touch. **Not now** on their page hides them for a week. Someone new is counted from the day you added them, and nothing is ever sent, to them or to you.
+
 ## In your calendar
 
 With your calendars in OpenTodo ([calendar sync](calendar-sync.md) or a [subscribed calendar](calendar-feeds.md)), open an event to see the saved people in it, each with the open tasks between you. Their page lists the next meetings with them under **Details**.
@@ -50,7 +64,7 @@ After you turn People on, a calendar brings its guests with its next refresh, fo
 
 ## Import contacts
 
-⋯ → **Import contacts** shows who is in a file or an address book. Nobody is chosen at the start, and only the people you choose are saved. Someone already in People is marked. One Undo takes the whole import back. Photos and birthdays are not imported.
+⋯ → **Import contacts** shows who is in a file or an address book. Nobody is chosen at the start, and only the people you choose are saved. Someone already in People is marked. One Undo takes the whole import back. Birthdays come along; photos do not.
 
 **From an address book**, when the server's owner has [calendar sync](calendar-sync.md) on: iCloud, Fastmail, Nextcloud or any other CardDAV server, up to 5,000 contacts.
 
@@ -66,12 +80,12 @@ Your server fetches the contacts for your device and keeps neither them nor the 
 
 ## Who can see them
 
-People are yours alone: they sync to your devices and never to other members, not even for a task in a shared project. With [end-to-end encryption](e2ee.md) on, names, contact details and notes are encrypted. AI apps see them only when you say so, below. The guests of your calendar's events are kept on your server with the events, as readable as their titles, only while People is on, and shown to you alone, not to people you [share a calendar](shared-calendars.md) with. Your [export](import-export.md) holds your people, and importing it brings them back.
+People are yours alone: they sync to your devices and never to other members, not even for a task in a shared project. With [end-to-end encryption](e2ee.md) on, names, contact details, notes, dates, gift ideas and the names of circles are encrypted; the day you were last in touch and a circle's rhythm are not. AI apps see them only when you say so, below. The guests of your calendar's events are kept on your server with the events, as readable as their titles, only while People is on, and shown to you alone, not to people you [share a calendar](shared-calendars.md) with. Your [export](import-export.md) holds your people, and importing it brings them back.
 
 ## Let AI apps see them
 
-AI apps you connect see nobody until you turn on **Settings → AI → AI apps → Let AI apps see my people**. An app may then read your people and the tasks open with each, and with a token that can make changes also add and change people and link tasks to them. An app that lists your calendar's events is told which saved people are in them, never who else is. **Hide from AI apps** in a person's ⋯ menu keeps that person out of every answer about people; a task that waits on them still shows the name, as it does for one you type. The [in-app assistant](assistant.md) and [agent accounts](mcp.md#agent-accounts) never see them, and with end-to-end encryption neither does an app. The tools are in [AI assistants (MCP)](mcp.md#people).
+AI apps you connect see nobody until you turn on **Settings → AI → AI apps → Let AI apps see my people**. An app may then read your people, their circles, dates and gift ideas, and the tasks open with each, and with a token that can make changes also add and change people and link tasks to them. An app that lists your calendar's events is told which saved people are in them, never who else is. **Hide from AI apps** in a person's ⋯ menu keeps that person out of every answer about people, and a circle shows only with somebody else in it; a task that waits on them still shows the name, as it does for one you type. The [in-app assistant](assistant.md) and [agent accounts](mcp.md#agent-accounts) never see them, and with end-to-end encryption neither does an app. The tools are in [AI assistants (MCP)](mcp.md#people).
 
 ## From the terminal and the API
 
-[`ot people`](cli.md#people) lists, adds and changes people, links tasks to them and brings in contacts from an address book; the [HTTP API](api.md#people) does the same with a full-access token.
+[`ot people`](cli.md#people) lists, adds and changes people, links tasks to them, keeps circles, says whom to hear from and brings in contacts from an address book; the [HTTP API](api.md#people) does the same with a full-access token.

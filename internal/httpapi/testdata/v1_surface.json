@@ -571,7 +571,11 @@
         },
         "flags": {
           "about": "string",
+          "birthday": "string",
+          "circle": "string_list",
+          "date": "string_list",
           "email": "string_list",
+          "gifts": "string",
           "nickname": "string",
           "phone": "string_list",
           "pin": "bool",
@@ -580,6 +584,24 @@
         },
         "output": {
           "(type)": "ref:person"
+        }
+      },
+      "people circle": {
+        "args": {
+          "name": "required"
+        },
+        "flags": {
+          "color": "string",
+          "every": "string",
+          "name": "string"
+        },
+        "output": {
+          "(type)": "ref:circle"
+        }
+      },
+      "people circles": {
+        "output": {
+          "(type)": "array"
         }
       },
       "people contacts": {
@@ -607,19 +629,39 @@
           "(type)": "ref:person"
         }
       },
+      "people due": {
+        "output": {
+          "(type)": "ref:people_due"
+        }
+      },
       "people edit": {
         "args": {
           "ref": "required"
         },
         "flags": {
           "about": "string",
+          "birthday": "string",
+          "circle": "string_list",
+          "date": "string_list",
           "email": "string_list",
+          "gifts": "string",
           "name": "string",
           "nickname": "string",
           "phone": "string_list",
           "pin": "bool",
           "remember": "string",
           "unpin": "bool"
+        },
+        "output": {
+          "(type)": "ref:person"
+        }
+      },
+      "people heard": {
+        "args": {
+          "ref": "required"
+        },
+        "flags": {
+          "on": "string"
         },
         "output": {
           "(type)": "ref:person"
@@ -649,6 +691,17 @@
         },
         "output": {
           "(type)": "ref:person_detail"
+        }
+      },
+      "people uncircle": {
+        "args": {
+          "ref": "required"
+        },
+        "flags": {
+          "yes": "bool"
+        },
+        "output": {
+          "(type)": "ref:circle"
         }
       },
       "people unlink": {
@@ -1312,6 +1365,16 @@
         "summary": "string",
         "uid": "string"
       },
+      "circle": {
+        "(type)": "object",
+        "color": "string",
+        "created_at": "number",
+        "deleted_at": "number|null",
+        "every": "number",
+        "id": "string",
+        "name": "string",
+        "position": "number"
+      },
       "comment": {
         "(type)": "object",
         "author_id": "string",
@@ -1585,17 +1648,41 @@
         "rule": "string",
         "series_id": "string"
       },
+      "people_due": {
+        "(type)": "object",
+        "dates": "array",
+        "dates[].date": "string",
+        "dates[].in_days": "integer",
+        "dates[].kind": "string",
+        "dates[].label": "string",
+        "dates[].next": "string",
+        "dates[].person": "object",
+        "dates[].years": "integer",
+        "to_hear_from": "array",
+        "to_hear_from[].days": "integer",
+        "to_hear_from[].every_days": "number",
+        "to_hear_from[].heard": "boolean",
+        "to_hear_from[].person": "object"
+      },
       "person": {
         "(type)": "object",
         "about": "string",
+        "circle_ids": "array",
         "created_at": "number",
+        "dates": "array|string",
+        "dates[].date": "string",
+        "dates[].kind": "string",
+        "dates[].label": "string",
         "deleted_at": "number|null",
+        "gifts": "string",
+        "heard_on": "string|null",
         "id": "string",
         "name": "string",
         "nickname": "string",
         "pinned": "boolean",
         "position": "number",
         "private": "boolean",
+        "quiet_until": "string|null",
         "remember": "string",
         "ways": "array|string",
         "ways[].kind": "string",
@@ -2719,6 +2806,15 @@
         "uploaded_at": "nullable_number",
         "url": "nullable_text"
       },
+      "circles": {
+        "color": "string",
+        "created_at": "number",
+        "deleted_at": "nullable_number",
+        "every": "number",
+        "id": "string",
+        "name": "person_name",
+        "position": "number"
+      },
       "comments": {
         "anchor": "nullable_text",
         "author_id": "id",
@@ -2848,14 +2944,19 @@
       },
       "people": {
         "about": "string",
+        "circle_ids": "id_list",
         "created_at": "number",
+        "dates": "person_dates",
         "deleted_at": "nullable_number",
+        "gifts": "string",
+        "heard_on": "date",
         "id": "string",
         "name": "person_name",
         "nickname": "string",
         "pinned": "bool",
         "position": "number",
         "private": "bool",
+        "quiet_until": "date",
         "remember": "string",
         "ways": "person_ways"
       },
@@ -3221,6 +3322,7 @@
     "format": "opentodo-export",
     "members": {
       "attachments": "array",
+      "circles": "array",
       "comments": "array",
       "encryption": "object|null",
       "exportedAt": "string",
@@ -3332,7 +3434,14 @@
     "create_person": {
       "arguments": {
         "about": "string?",
+        "circle_ids": "array?",
         "client_request_id": "string?",
+        "dates": "array?",
+        "dates[].date": "string",
+        "dates[].kind": "string",
+        "dates[].label": "string?",
+        "gifts": "string?",
+        "heard_on": "string|null?",
         "name": "string",
         "nickname": "string?",
         "pinned": "boolean?",
@@ -3651,7 +3760,8 @@
     },
     "list_people": {
       "arguments": {
-        "query": "string?"
+        "query": "string?",
+        "to_hear_from": "boolean?"
       },
       "kind": "read"
     },
@@ -4052,6 +4162,13 @@
     "update_person": {
       "arguments": {
         "about": "string?",
+        "circle_ids": "array?",
+        "dates": "array?",
+        "dates[].date": "string",
+        "dates[].kind": "string",
+        "dates[].label": "string?",
+        "gifts": "string?",
+        "heard_on": "string|null?",
         "id": "string",
         "name": "string?",
         "nickname": "string?",
@@ -4213,6 +4330,14 @@
       "uploaded_at": "nullable_number",
       "url": "nullable_text"
     },
+    "circle": {
+      "color": "string",
+      "created_at": "number",
+      "deleted_at": "nullable_number",
+      "every": "number",
+      "name": "person_name",
+      "position": "number"
+    },
     "comment": {
       "anchor": "nullable_text",
       "author_id": "id",
@@ -4365,13 +4490,18 @@
     },
     "person": {
       "about": "string",
+      "circle_ids": "id_list",
       "created_at": "number",
+      "dates": "person_dates",
       "deleted_at": "nullable_number",
+      "gifts": "string",
+      "heard_on": "date",
       "name": "person_name",
       "nickname": "string",
       "pinned": "bool",
       "position": "number",
       "private": "bool",
+      "quiet_until": "date",
       "remember": "string",
       "ways": "person_ways"
     },
@@ -4778,6 +4908,9 @@
       "policy": "signed-in"
     },
     "DELETE /api/v1/calendar-sync/connections/{id}/events/{eventId}": {
+      "policy": "signed-in"
+    },
+    "DELETE /api/v1/circles/{id}": {
       "policy": "signed-in"
     },
     "DELETE /api/v1/comments/{id}": {
@@ -5893,6 +6026,31 @@
     "GET /api/v1/calendar-sync/microsoft/callback": {
       "policy": "signed-in.session-only"
     },
+    "GET /api/v1/circles": {
+      "policy": "signed-in",
+      "response": {
+        "circles": "array",
+        "circles[].color": "string",
+        "circles[].created_at": "number",
+        "circles[].deleted_at": "nullable_number",
+        "circles[].every": "number",
+        "circles[].id": "string",
+        "circles[].name": "person_name",
+        "circles[].position": "number"
+      }
+    },
+    "GET /api/v1/circles/{id}": {
+      "policy": "signed-in",
+      "response": {
+        "color": "string",
+        "created_at": "number",
+        "deleted_at": "nullable_number",
+        "every": "number",
+        "id": "string",
+        "name": "person_name",
+        "position": "number"
+      }
+    },
     "GET /api/v1/email-inbox": {
       "policy": "signed-in.full-tokens",
       "response": {
@@ -5927,6 +6085,7 @@
       "policy": "signed-in",
       "response": {
         "attachments": "array",
+        "circles": "array",
         "comments": "array",
         "encryption": "object|null",
         "encryption.createdAt": "number",
@@ -7310,14 +7469,19 @@
       "response": {
         "people": "array",
         "people[].about": "string",
+        "people[].circle_ids": "id_list",
         "people[].created_at": "number",
+        "people[].dates": "person_dates",
         "people[].deleted_at": "nullable_number",
+        "people[].gifts": "string",
+        "people[].heard_on": "date",
         "people[].id": "string",
         "people[].name": "person_name",
         "people[].nickname": "string",
         "people[].pinned": "bool",
         "people[].position": "number",
         "people[].private": "bool",
+        "people[].quiet_until": "date",
         "people[].remember": "string",
         "people[].ways": "person_ways"
       }
@@ -7326,14 +7490,19 @@
       "policy": "signed-in",
       "response": {
         "about": "string",
+        "circle_ids": "id_list",
         "created_at": "number",
+        "dates": "person_dates",
         "deleted_at": "nullable_number",
+        "gifts": "string",
+        "heard_on": "date",
         "id": "string",
         "name": "person_name",
         "nickname": "string",
         "pinned": "bool",
         "position": "number",
         "private": "bool",
+        "quiet_until": "date",
         "remember": "string",
         "ways": "person_ways"
       }
@@ -9267,6 +9436,26 @@
         "200"
       ]
     },
+    "PATCH /api/v1/circles/{id}": {
+      "policy": "signed-in",
+      "request": {
+        "color": "string?",
+        "created_at": "number?",
+        "deleted_at": "nullable_number?",
+        "every": "number?",
+        "name": "person_name?",
+        "position": "number?"
+      },
+      "response": {
+        "color": "string",
+        "created_at": "number",
+        "deleted_at": "nullable_number",
+        "every": "number",
+        "id": "string",
+        "name": "person_name",
+        "position": "number"
+      }
+    },
     "PATCH /api/v1/comments/{id}": {
       "policy": "signed-in",
       "statuses": [
@@ -9661,26 +9850,36 @@
       "policy": "signed-in",
       "request": {
         "about": "string?",
+        "circle_ids": "id_list?",
         "created_at": "number?",
+        "dates": "person_dates?",
         "deleted_at": "nullable_number?",
+        "gifts": "string?",
+        "heard_on": "date?",
         "name": "person_name?",
         "nickname": "string?",
         "pinned": "bool?",
         "position": "number?",
         "private": "bool?",
+        "quiet_until": "date?",
         "remember": "string?",
         "ways": "person_ways?"
       },
       "response": {
         "about": "string",
+        "circle_ids": "id_list",
         "created_at": "number",
+        "dates": "person_dates",
         "deleted_at": "nullable_number",
+        "gifts": "string",
+        "heard_on": "date",
         "id": "string",
         "name": "person_name",
         "nickname": "string",
         "pinned": "bool",
         "position": "number",
         "private": "bool",
+        "quiet_until": "date",
         "remember": "string",
         "ways": "person_ways"
       }
@@ -10930,6 +11129,26 @@
       "statuses": [
         "200"
       ]
+    },
+    "POST /api/v1/circles": {
+      "policy": "signed-in",
+      "request": {
+        "color": "string?",
+        "created_at": "number?",
+        "deleted_at": "nullable_number?",
+        "every": "number?",
+        "name": "person_name?",
+        "position": "number?"
+      },
+      "response": {
+        "color": "string",
+        "created_at": "number",
+        "deleted_at": "nullable_number",
+        "every": "number",
+        "id": "string",
+        "name": "person_name",
+        "position": "number"
+      }
     },
     "POST /api/v1/demo/sandbox": {
       "policy": "public",
@@ -12512,26 +12731,36 @@
       "policy": "signed-in",
       "request": {
         "about": "string?",
+        "circle_ids": "id_list?",
         "created_at": "number?",
+        "dates": "person_dates?",
         "deleted_at": "nullable_number?",
+        "gifts": "string?",
+        "heard_on": "date?",
         "name": "person_name?",
         "nickname": "string?",
         "pinned": "bool?",
         "position": "number?",
         "private": "bool?",
+        "quiet_until": "date?",
         "remember": "string?",
         "ways": "person_ways?"
       },
       "response": {
         "about": "string",
+        "circle_ids": "id_list",
         "created_at": "number",
+        "dates": "person_dates",
         "deleted_at": "nullable_number",
+        "gifts": "string",
+        "heard_on": "date",
         "id": "string",
         "name": "person_name",
         "nickname": "string",
         "pinned": "bool",
         "position": "number",
         "private": "bool",
+        "quiet_until": "date",
         "remember": "string",
         "ways": "person_ways"
       }
@@ -12547,6 +12776,10 @@
       "response": {
         "contacts": "array",
         "contacts[].about": "string",
+        "contacts[].dates": "array",
+        "contacts[].dates[].date": "string",
+        "contacts[].dates[].kind": "string",
+        "contacts[].dates[].label": "string",
         "contacts[].name": "string",
         "contacts[].nickname": "string",
         "contacts[].remember": "string",

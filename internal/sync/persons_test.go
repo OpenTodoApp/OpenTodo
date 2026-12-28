@@ -39,6 +39,14 @@ func TestPersonValidation(t *testing.T) {
 		{"ways", `[{"kind":"phone","label":"","value":"1","extra":1}]`},
 		{"ways", `[{"kind":"phone","label":"","value":"` + strings.Repeat("1", MaxPersonWayValue+1) + `"}]`},
 		{"ways", `[` + strings.Repeat(way+",", MaxPersonWays) + way + `]`},
+		{"dates", `null`},
+		{"dates", `[{"kind":"name day","label":"","date":"--01-05"}]`},
+		{"dates", `[{"kind":"other","label":"","date":"--01-05"}]`},
+		{"dates", `[{"kind":"birthday","label":"","date":"2025-02-29"}]`},
+		{"dates", `[{"kind":"birthday","label":"","date":"5 January"}]`},
+		{"dates", `[{"kind":"birthday","label":"","date":"--01-05","year":1}]`},
+		{"dates", `[` + strings.Repeat(`{"kind":"birthday","label":"","date":"--01-05"},`, MaxPersonDates) + `{"kind":"birthday","label":"","date":"--01-05"}]`},
+		{"heard_on", `"yesterday"`},
 	}
 	for _, tc := range bad {
 		if err := Validate(op("x", "person", "p1", tc[0], tc[1], 100, "A")); err == nil {
