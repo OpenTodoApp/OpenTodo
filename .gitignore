@@ -32,6 +32,8 @@ coverage.out
 gosec.sarif
 govulncheck.sarif
 *.log
+# Python packages that `pip download` leaves behind.
+*.whl
 .DS_Store
 /web/.vite/
 /web/playwright-report/
