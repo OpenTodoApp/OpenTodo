@@ -339,7 +339,12 @@ export async function openNewContent(): Promise<void> {
       }
     }
   }
-  await setMeta(K_FIELDS, all)
+  // The older app's job knew the fields no better: it runs once more, so that the server's
+  // copy is in the account's form too (catchUpEncryption).
+  await db.transaction('rw', db.meta, async () => {
+    if (key) await db.meta.delete(K_COVERED)
+    await db.meta.put({ key: K_FIELDS, value: all })
+  })
 }
 
 /**
