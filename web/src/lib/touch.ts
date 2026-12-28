@@ -43,6 +43,12 @@ export function everyOf(p: Pick<Person, 'circle_ids'>, circles: readonly Circle[
 export const heardDays = (p: Pick<Person, 'heard_on'>, today: string): number | null =>
   p.heard_on ? Math.round((time(today) - time(p.heard_on)) / DAY) : null
 
+/** Days since they were heard from or, when `heard` is false, were added. */
+export function daysSince(p: Pick<Person, 'heard_on' | 'created_at'>, today: string): { days: number; heard: boolean } {
+  const days = heardDays(p, today)
+  return { days: days ?? Math.round((time(today) - time(todayISO(new Date(p.created_at ?? 0)))) / DAY), heard: days !== null }
+}
+
 export interface Due {
   person: Person
   /** Days since they were heard from or, when `heard` is false, were added. */
@@ -57,9 +63,8 @@ export function hearFrom(people: readonly Person[], circles: readonly Circle[], 
   for (const person of people) {
     const every = everyOf(person, circles)
     if (!every || (person.quiet_until ?? '') > today) continue
-    const heard = heardDays(person, today)
-    const days = heard ?? Math.round((time(today) - time(todayISO(new Date(person.created_at ?? 0)))) / DAY)
-    if (days >= every) out.push({ person, days, heard: heard !== null, every })
+    const since = daysSince(person, today)
+    if (since.days >= every) out.push({ person, ...since, every })
   }
   return out.sort((a, b) => b.days / b.every - a.days / a.every || (a.person.id < b.person.id ? -1 : 1))
 }

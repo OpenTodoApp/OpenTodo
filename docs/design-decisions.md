@@ -13,6 +13,7 @@ Each row is a design choice the maintainer made, newest first. Read this page be
 
 | Date | Decision | From |
 | --- | --- | --- |
+| 2026-12-28 | Orbit in People is rings around the user ("A"): the ring is how often, further out is longer ago, with the same people as a list beside it. A line per rhythm ("B") and half rings over everyone ("C") were not chosen. | `people-orbit` |
 | 2026-12-28 | In Today the people whose day it is, and up to three it is time to hear from, are pills under a heading above the tasks ("A"); a group in the list ("B") and one sentence ("C") were not chosen. | `people-in-touch` |
 | 2026-12-27 | Notes open on the Sheets ("A · Sheets"): a wall of small pages drawn as the note draws itself, the projects over it, Today and pinned notes first; an open note is one sheet with a large title, its writing bar at the foot of the page, marks for its outline, and Details only when asked for. The page keeps the compact header of `calm-precise-desktop`. "Index" (large titles with the note shown beside them) and "Covers" (a drawn cover per note) were not chosen. Replaces the home above the list, the toolbar over the text and the margin of `notes-atlas`. | `notes-sheets` |
 | 2026-12-27 | A person's page shows what is open with them (Waiting on, To talk about, To do) with a Details panel beside it, as an open note has; on a phone, Open and Details switch. One long column, and the list of people beside the person, were not chosen. | `people` |

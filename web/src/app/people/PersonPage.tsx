@@ -1,18 +1,19 @@
 // A person's page (OpenSpec change people, design D3 and D6, layout B): what is open
 // with them in the centre, who they are in a Details panel beside it. Where there is
 // no room for both, Open and Details switch.
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { agoWords, inDaysWords } from '../../lib/ago'
 import { formatTime } from '../../lib/calendar'
 import { setInCircle } from '../../lib/circleActions'
 import { composing } from '../../lib/composeKey'
-import { formatDateHeading, localDueOf } from '../../lib/dates'
+import { formatDateHeading, localDueOf, zoneCity } from '../../lib/dates'
 import { t } from '../../lib/i18n'
 import { useVisibleCalendarEvents } from '../../lib/liveData'
 import { safeHref } from '../../lib/markdown'
 import { addTaskWith, canWait, deletePerson, heardFrom, hidePersonFromAi, notNow, pinPerson, setPersonRole } from '../../lib/personActions'
 import { useMemberships } from '../../lib/localData'
-import { openCount, PERSON_ROLES, waysOf, type OpenWith, type PersonRole } from '../../lib/persons'
+import { timeIn } from '../../lib/peoplePlaces'
+import { detailsOf, openCount, PERSON_ROLES, waysOf, type OpenWith, type PersonRole } from '../../lib/persons'
 import { nextMeetings } from '../../lib/personMeetings'
 import { everyOf, heardDays, inCircle, nextDates, SOON_DAYS } from '../../lib/touch'
 import type { CalendarEvent, CalendarSubscription, Circle, Person, PersonWay, Task } from '../../lib/types'
@@ -29,6 +30,7 @@ import { useToday, useViewerZone } from '../useViews'
 import { CircleForm } from './CircleForm'
 import { PersonFace, personHue } from './PersonFace'
 import { PersonForm } from './PersonForm'
+import { PersonTies } from './PersonTies'
 import { WaitingOnThem } from '../../lib/waitingOnThem'
 import { usePersons } from './usePeopleModel'
 import { dateLabel, dayWords, everyWords, openTasksWords, ROLE_LABEL, yearsWords } from './words'
@@ -185,17 +187,36 @@ function Dates({ person }: { person: Person }) {
   )
 }
 
+/** What is known in one line: its label over it, as a way to reach them has. */
+const Fact = ({ label, children }: { label: string; children: ReactNode }) => (
+  <li className="min-w-0 py-1.5 @max-3xl:min-h-12 @max-3xl:px-4 @max-3xl:py-2">
+    <span className="user-text block text-meta text-muted">{label}</span>
+    <span className="user-text block whitespace-pre-line text-body text-default">{children}</span>
+  </li>
+)
+
+/** Where they live, and what time it is there. */
+function LivesIn({ person }: { person: Person }) {
+  useNowMinutes()
+  const time = timeIn(person.timezone)
+  if (!person.lives_in && !time) return null
+  return <Fact label={person.lives_in ? t('Lives in') : t('Time zone')}>{person.lives_in || zoneCity(person.timezone!)}{time && <span className="text-muted"> · {time}</span>}</Fact>
+}
+
 interface CircleProps { people: readonly Person[]; circles: readonly Circle[]; due: boolean }
 
 function Details({ person, people, circles, due, onEdit }: CircleProps & { person: Person; onEdit?: () => void }) {
   const ways = waysOf(person)
   const { meetings, subMap, zone } = useNextMeetings(person)
-  const facts = !!(person.about || ways.length)
+  const own = detailsOf(person)
+  const lines = !!(ways.length || own.length || person.lives_in || person.timezone)
+  const facts = lines || !!person.about
   const bare = !facts && !person.remember && !person.gifts && !person.dates?.length
   return (
     <div className="space-y-6">
       <InTouch person={person} circles={circles} due={due} />
       <InCircles person={person} people={people} circles={circles} />
+      <PersonTies person={person} people={people} />
       {meetings.length > 0 && (
         <section>
           <h2 className={`pb-2 ${HEADING}`}>{t('Next meetings')}</h2>
@@ -205,8 +226,14 @@ function Details({ person, people, circles, due, onEdit }: CircleProps & { perso
       {facts && (
         <section>
           <h2 className={`pb-2 ${HEADING}`}>{t('About')}</h2>
-          {ways.length > 0 && <ul className={`${CARD} @max-3xl:divide-y @max-3xl:divide-soft`}>{ways.map((w, i) => <li key={i}><Way way={w} /></li>)}</ul>}
-          {person.about && <p className={`${NOTE} mt-3`}>{person.about}</p>}
+          {person.about && <p className={`${NOTE} mb-2 @max-3xl:mb-3`}>{person.about}</p>}
+          {lines && (
+            <ul className={`${CARD} @max-3xl:divide-y @max-3xl:divide-soft`} data-person-facts>
+              {ways.map((w, i) => <li key={i}><Way way={w} /></li>)}
+              <LivesIn person={person} />
+              {own.map((d, i) => <Fact key={i} label={d.label}>{d.value}</Fact>)}
+            </ul>
+          )}
         </section>
       )}
       <Dates person={person} />
@@ -284,7 +311,7 @@ export function PersonPage({ person, open = NOTHING, tasks, ...touch }: CirclePr
           <Details person={person} {...touch} onEdit={readable ? () => setEditing(true) : undefined} />
         </aside>
       </div>
-      {editing && <PersonForm person={person} onClose={() => setEditing(false)} />}
+      {editing && <PersonForm person={person} people={touch.people} onClose={() => setEditing(false)} />}
     </PageBody>
   )
 }

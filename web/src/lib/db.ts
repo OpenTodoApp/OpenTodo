@@ -2,7 +2,7 @@ import Dexie, { type Table } from 'dexie'
 import type { FocusState } from './focus/timer'
 import { platform } from './platform'
 import { forgetShellData } from './shell'
-import { ENTITIES, type Attachment, type Clock, type Entity, type FieldDef, type Form, type CalendarEvent, type CalendarSubscription, type EventCommand, type ActivityEntry, type AppNotification, type Comment, type Goal, type GoalLink, type GoalMetricEntry, type Person, type PersonLink, type Circle, type Label, type Membership, type Op, type Place, type Project, type Rule, type Frame, type CustomTheme, type MemoryItem, type Objective, type ProjectPrefs, type Reminder, type Resurface, type Review, type RowEncryption, type Note, type Section, type Slot, type Task, type TimeEntry, type HabitTally, type UserPrefs, type View, type Workspace, type WorkspaceGroup, type WorkspaceMember } from './types'
+import { ENTITIES, type Attachment, type Clock, type Entity, type FieldDef, type Form, type CalendarEvent, type CalendarSubscription, type EventCommand, type ActivityEntry, type AppNotification, type Comment, type Goal, type GoalLink, type GoalMetricEntry, type Person, type PersonLink, type PersonTie, type Circle, type Label, type Membership, type Op, type Place, type Project, type Rule, type Frame, type CustomTheme, type MemoryItem, type Objective, type ProjectPrefs, type Reminder, type Resurface, type Review, type RowEncryption, type Note, type Section, type Slot, type Task, type TimeEntry, type HabitTally, type UserPrefs, type View, type Workspace, type WorkspaceGroup, type WorkspaceMember } from './types'
 import { createStore } from './store'
 
 export interface OutboxOp extends Op {
@@ -214,6 +214,8 @@ class OpenTodoDB extends Dexie {
   personLinks!: Table<PersonLink, string>
   /** The circles they are in (people-in-touch D1): a synced personal entity. */
   circles!: Table<Circle, string>
+  /** What one person is to another (people-orbit D1): a synced personal entity. */
+  personTies!: Table<PersonTie, string>
   /** When each note comes back in Resurface (notes-resurface D1): the synced personal `resurface` entity, keyed by note id. */
   resurface!: Table<Resurface, string>
   /** A desk's request forms (OpenSpec desk-forms): a synced entity, by project. */
@@ -280,6 +282,7 @@ class OpenTodoDB extends Dexie {
     this.version(37).stores({ comments: 'id, task_id, note_id' }) // v37 (note-passage-comments): comments on a standalone note's passages, by note.
     this.version(38).stores({ people: 'id', personLinks: 'id, person_id, task_id' }) // v38 (people): the synced `person` and `person_link` entities.
     this.version(39).stores({ circles: 'id' }) // v39 (people-in-touch): the synced `circle` entity.
+    this.version(40).stores({ personTies: 'id' }) // v40 (people-orbit): the synced `person_tie` entity.
   }
 }
 
@@ -357,7 +360,7 @@ function tableMap(d: OpenTodoDB) {
   return {
     project: d.projects, task: d.tasks, label: d.labels, view: d.views, reminder: d.reminders, section: d.sections,
     field: d.fields, comment: d.comments, project_prefs: d.prefs, user_prefs: d.userPrefs, attachment: d.attachments, review: d.review,
-    time_entry: d.timeEntries, place: d.places, rule: d.rules, frame: d.frames, slot: d.slots, note: d.notes, theme: d.themes, objective: d.objectives, memory: d.memories, habit_tally: d.habitTallies, form: d.forms, goal: d.goals, goal_link: d.goalLinks, goal_metric_entry: d.goalMetricEntries, resurface: d.resurface, person: d.people, person_link: d.personLinks, circle: d.circles,
+    time_entry: d.timeEntries, place: d.places, rule: d.rules, frame: d.frames, slot: d.slots, note: d.notes, theme: d.themes, objective: d.objectives, memory: d.memories, habit_tally: d.habitTallies, form: d.forms, goal: d.goals, goal_link: d.goalLinks, goal_metric_entry: d.goalMetricEntries, resurface: d.resurface, person: d.people, person_link: d.personLinks, circle: d.circles, person_tie: d.personTies,
   } satisfies Record<Entity, Table<unknown, string>>
 }
 

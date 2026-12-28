@@ -2,15 +2,18 @@
 // reach them are lines that are added one at a time.
 import { useState, type FormEvent } from 'react'
 import { t } from '../../lib/i18n'
-import { createPerson, MAX_DATES, MAX_TEXT, MAX_WAY_LABEL, MAX_WAY_VALUE, MAX_WAYS, updatePerson } from '../../lib/personActions'
-import { waysOf } from '../../lib/persons'
+import { createPerson, MAX_DATES, MAX_DETAILS, MAX_PLACE, MAX_TEXT, MAX_WAY_LABEL, MAX_WAY_VALUE, MAX_WAYS, updatePerson } from '../../lib/personActions'
+import { zoneOfPlace } from '../../lib/peoplePlaces'
+import { detailsOf, waysOf } from '../../lib/persons'
 import { logicalToday } from '../../lib/dates'
 import { datesOf } from '../../lib/touch'
-import type { Person, PersonDate, PersonWay } from '../../lib/types'
+import type { Person, PersonDate, PersonDetail, PersonWay } from '../../lib/types'
+import { allZones } from '../../lib/zones'
 import { Button, Dialog, DialogFooter, Field, IconButton, Input, Select, Textarea } from '../../ui'
 import { act } from '../actionError'
 import { showUndoToast } from '../bulk/toastStore'
 import { navigate } from '../router'
+import { useViewerZone } from '../useViews'
 import { DateLine, dateReady } from './DateLine'
 
 const KINDS: { id: PersonWay['kind']; name: () => string; type: string }[] = [
@@ -20,7 +23,12 @@ const KINDS: { id: PersonWay['kind']; name: () => string; type: string }[] = [
   { id: 'link', name: () => t('Link'), type: 'url' },
 ]
 
-export function PersonForm({ person, onClose }: { person?: Person; onClose: () => void }) {
+/** The labels used on other people, to choose from while a detail is typed. */
+const LABELS = 'person-detail-labels'
+
+export function PersonForm({ person: now, people = [], onClose }: { person?: Person; people?: readonly Person[]; onClose: () => void }) {
+  // What another device changes while the form is open is not in it: Save compares with what was shown.
+  const [person] = useState(now)
   const [name, setName] = useState(person?.name ?? '')
   const [nickname, setNickname] = useState(person?.nickname ?? '')
   const [ways, setWays] = useState<PersonWay[]>(() => (person ? waysOf(person) : []))
@@ -29,14 +37,21 @@ export function PersonForm({ person, onClose }: { person?: Person; onClose: () =
   const [dates, setDates] = useState<PersonDate[]>(() => (person ? datesOf(person) : []))
   const [gifts, setGifts] = useState(person?.gifts ?? '')
   const [heard, setHeard] = useState(person?.heard_on ?? '')
+  const [place, setPlace] = useState(person?.lives_in ?? '')
+  const [zone, setZone] = useState(person?.timezone ?? '')
+  const [details, setDetails] = useState<PersonDetail[]>(() => (person ? detailsOf(person) : []))
+  const viewer = useViewerZone()
+  const [zones] = useState(() => allZones(viewer, zone ? [zone] : []).sort())
+  const labels = [...new Set(people.flatMap(detailsOf).map((d) => d.label))].filter((l) => !details.some((d) => d.label === l)).sort()
+  const changeDetail = (i: number, patch: Partial<PersonDetail>) => setDetails(details.map((d, j) => (j === i ? { ...d, ...patch } : d)))
   const addDate = (kind: PersonDate['kind']) => setDates([...dates, { kind, label: '', date: '' }])
   const change = (i: number, patch: Partial<PersonWay>) => setWays(ways.map((w, j) => (j === i ? { ...w, ...patch } : w)))
 
-  const ready = !!name.trim() && dates.every(dateReady) && heard <= logicalToday()
+  const ready = !!name.trim() && dates.every(dateReady) && details.every((d) => !d.value.trim() || !!d.label.trim()) && heard <= logicalToday()
   const submit = (e: FormEvent) => {
     e.preventDefault()
     if (!ready) return
-    const input = { name, nickname, ways, about, remember, dates, gifts, ...(person && { heard_on: heard }) }
+    const input = { name, nickname, ways, about, remember, dates, gifts, lives_in: place, timezone: zone, details, ...(person && { heard_on: heard }) }
     act((async () => {
       const made = person ? null : await createPerson(input)
       const r = made ? made.result : await updatePerson(person!, input)
@@ -57,12 +72,12 @@ export function PersonForm({ person, onClose }: { person?: Person; onClose: () =
           {ways.map((w, i) => {
             const kind = KINDS.find((k) => k.id === w.kind) ?? KINDS[0]
             return (
-              <div key={i} className="flex items-center gap-2" data-person-way>
+              <div key={i} className="flex flex-wrap items-center gap-2" data-person-way>
                 <Select aria-label={t('Kind')} value={w.kind} onChange={(e) => change(i, { kind: e.target.value as PersonWay['kind'] })} className="w-28 shrink-0">
                   {KINDS.map((k) => <option key={k.id} value={k.id}>{k.name()}</option>)}
                 </Select>
-                <Input aria-label={kind.name()} type={kind.type} value={w.value} maxLength={MAX_WAY_VALUE} autoFocus={!w.value && i === ways.length - 1 && i > 0} onChange={(e) => change(i, { value: e.target.value })} className="min-w-0 flex-1" />
-                <Input aria-label={t('Label')} placeholder={t('Label')} value={w.label} maxLength={MAX_WAY_LABEL} onChange={(e) => change(i, { label: e.target.value })} className="w-20 shrink-0" />
+                <Input aria-label={kind.name()} type={kind.type} value={w.value} maxLength={MAX_WAY_VALUE} autoFocus={!w.value && i === ways.length - 1 && i > 0} onChange={(e) => change(i, { value: e.target.value })} className="min-w-0 flex-1 max-sm:order-last max-sm:basis-full" />
+                <Input aria-label={t('Label')} placeholder={t('Label')} value={w.label} maxLength={MAX_WAY_LABEL} onChange={(e) => change(i, { label: e.target.value })} className="w-20 shrink-0 max-sm:min-w-0 max-sm:flex-1" />
                 <IconButton icon="x" size="sm" label={t('Remove {name}', { name: w.value || kind.name() })} onClick={() => setWays(ways.filter((_, j) => j !== i))} />
               </div>
             )
@@ -71,7 +86,28 @@ export function PersonForm({ person, onClose }: { person?: Person; onClose: () =
             <Button type="button" variant="ghost" size="sm" icon="plus" onClick={() => setWays([...ways, { kind: ways.length === 1 && ways[0].kind === 'phone' ? 'email' : 'phone', label: '', value: '' }])} data-person-add-way>{t('Add a phone, email or address')}</Button>
           )}
         </fieldset>
+        <div className="flex gap-2">
+          <Field label={t('Lives in')} className="min-w-0 flex-1"><Input value={place} maxLength={MAX_PLACE} onChange={(e) => setPlace(e.target.value)} onBlur={() => { if (!zone) setZone(zoneOfPlace(place)) }} data-person-place /></Field>
+          <Field label={t('Time zone')} className="min-w-0 flex-1">
+            <Select value={zone} onChange={(e) => setZone(e.target.value)} data-person-zone>
+              <option value="">{t('None')}</option>
+              {zones.map((z) => <option key={z} value={z}>{z.replace(/_/g, ' ')}</option>)}
+            </Select>
+          </Field>
+        </div>
         <Field label={t('About')}><Textarea value={about} rows={2} maxLength={MAX_TEXT} onChange={(e) => setAbout(e.target.value)} /></Field>
+        <fieldset className="space-y-2">
+          <legend className="mb-1.5 text-body font-medium text-default">{t('More about them')}</legend>
+          {labels.length > 0 && <datalist id={LABELS}>{labels.map((l) => <option key={l} value={l} />)}</datalist>}
+          {details.map((d, i) => (
+            <div key={i} className="flex flex-wrap items-center gap-2" data-person-detail>
+              <Input autoFocus={!d.label} list={LABELS} aria-label={t('Label')} placeholder={t('Label')} value={d.label} maxLength={MAX_WAY_LABEL} onChange={(e) => changeDetail(i, { label: e.target.value })} className="w-32 shrink-0 max-sm:min-w-0 max-sm:flex-1" />
+              <Input aria-label={d.label || t('Detail')} value={d.value} maxLength={MAX_WAY_VALUE} onChange={(e) => changeDetail(i, { value: e.target.value })} className="min-w-0 flex-1 max-sm:order-last max-sm:basis-full" />
+              <IconButton icon="x" size="sm" label={t('Remove {name}', { name: d.label || t('Detail') })} onClick={() => setDetails(details.filter((_, j) => j !== i))} />
+            </div>
+          ))}
+          {details.length < MAX_DETAILS && <Button type="button" variant="ghost" size="sm" icon="plus" onClick={() => setDetails([...details, { label: '', value: '' }])} data-person-add-detail>{t('Add a detail')}</Button>}
+        </fieldset>
         <Field label={t('To remember')}><Textarea value={remember} rows={3} maxLength={MAX_TEXT} onChange={(e) => setRemember(e.target.value)} /></Field>
         <fieldset className="space-y-3">
           <legend className="mb-1.5 text-body font-medium text-default">{t('Dates')}</legend>

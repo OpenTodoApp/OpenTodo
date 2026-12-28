@@ -822,6 +822,9 @@
               "null"
             ]
           },
+          "details": {
+            "description": "The user's own lines about them: [{label, value}], one whole value."
+          },
           "gifts": {
             "type": "string"
           },
@@ -835,6 +838,10 @@
           },
           "id": {
             "description": "The person's id.",
+            "type": "string"
+          },
+          "lives_in": {
+            "description": "The town they live in and their IANA time zone, \"\" for none (OpenSpec change people-orbit, D1).",
             "type": "string"
           },
           "name": {
@@ -863,6 +870,9 @@
             ]
           },
           "remember": {
+            "type": "string"
+          },
+          "timezone": {
             "type": "string"
           },
           "ways": {
@@ -13155,6 +13165,9 @@
                   "person_links": [
                     {}
                   ],
+                  "person_ties": [
+                    {}
+                  ],
                   "places": [
                     {}
                   ],
@@ -13280,6 +13293,12 @@
                       },
                       "type": "array"
                     },
+                    "person_ties": {
+                      "items": {
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
                     "places": {
                       "items": {
                         "type": "object"
@@ -13347,6 +13366,7 @@
                     "memory",
                     "people",
                     "person_links",
+                    "person_ties",
                     "places",
                     "project_prefs",
                     "resurface",
@@ -24834,11 +24854,11 @@
                 "example": {
                   "grants": [
                     {
-                      "clientId": "00000000-0000-4000-8000-000000000021",
+                      "clientId": "00000000-0000-4000-8000-000000000022",
                       "clientName": "Gemini",
-                      "createdAt": 1794906000235,
-                      "id": "00000000-0000-4000-8000-000000000022",
-                      "lastUsedAt": 1794906000238,
+                      "createdAt": 1794906000249,
+                      "id": "00000000-0000-4000-8000-000000000023",
+                      "lastUsedAt": 1794906000252,
                       "scope": "agent",
                       "workspaces": []
                     }
@@ -33782,9 +33802,11 @@
                       "created_at": 1794906000000,
                       "dates": null,
                       "deleted_at": 1794906000000,
+                      "details": null,
                       "gifts": "example",
                       "heard_on": "2026-11-20",
                       "id": "00000000-0000-4000-8000-000000000001",
+                      "lives_in": "example",
                       "name": "Ada",
                       "nickname": "Ada",
                       "pinned": false,
@@ -33792,6 +33814,7 @@
                       "private": false,
                       "quiet_until": "2026-11-20",
                       "remember": "example",
+                      "timezone": "Europe/Rome",
                       "ways": null
                     }
                   ]
@@ -33843,8 +33866,10 @@
                 "created_at": 1794906000000,
                 "dates": null,
                 "deleted_at": 1794906000000,
+                "details": null,
                 "gifts": "example",
                 "heard_on": "2026-11-20",
+                "lives_in": "example",
                 "name": "Ada",
                 "nickname": "Ada",
                 "pinned": false,
@@ -33852,6 +33877,7 @@
                 "private": false,
                 "quiet_until": "2026-11-20",
                 "remember": "example",
+                "timezone": "Europe/Rome",
                 "ways": null
               },
               "schema": {
@@ -33878,6 +33904,9 @@
                       "null"
                     ]
                   },
+                  "details": {
+                    "description": "Lines of the user's own about the person: at most 30 {label, value} (docs/api.md \"People\")."
+                  },
                   "gifts": {
                     "type": "string"
                   },
@@ -33888,6 +33917,9 @@
                       "string",
                       "null"
                     ]
+                  },
+                  "lives_in": {
+                    "type": "string"
                   },
                   "name": {
                     "type": "string"
@@ -33915,6 +33947,9 @@
                   "remember": {
                     "type": "string"
                   },
+                  "timezone": {
+                    "type": "string"
+                  },
                   "ways": {
                     "description": "How to reach the person: at most 30 {kind, label, value}, kind one of phone, email, address or link (docs/api.md \"People\")."
                   }
@@ -33937,9 +33972,11 @@
                   "created_at": 1794906000000,
                   "dates": null,
                   "deleted_at": 1794906000000,
+                  "details": null,
                   "gifts": "example",
                   "heard_on": "2026-11-20",
                   "id": "00000000-0000-4000-8000-000000000001",
+                  "lives_in": "example",
                   "name": "Ada",
                   "nickname": "Ada",
                   "pinned": false,
@@ -33947,6 +33984,7 @@
                   "private": false,
                   "quiet_until": "2026-11-20",
                   "remember": "example",
+                  "timezone": "Europe/Rome",
                   "ways": null
                 },
                 "schema": {
@@ -34187,9 +34225,11 @@
                   "created_at": 1794906000000,
                   "dates": null,
                   "deleted_at": 1794906000000,
+                  "details": null,
                   "gifts": "example",
                   "heard_on": "2026-11-20",
                   "id": "00000000-0000-4000-8000-000000000001",
+                  "lives_in": "example",
                   "name": "Ada",
                   "nickname": "Ada",
                   "pinned": false,
@@ -34197,6 +34237,7 @@
                   "private": false,
                   "quiet_until": "2026-11-20",
                   "remember": "example",
+                  "timezone": "Europe/Rome",
                   "ways": null
                 },
                 "schema": {
@@ -34242,8 +34283,10 @@
                 "created_at": 1794906000000,
                 "dates": null,
                 "deleted_at": 1794906000000,
+                "details": null,
                 "gifts": "example",
                 "heard_on": "2026-11-20",
+                "lives_in": "example",
                 "name": "Ada",
                 "nickname": "Ada",
                 "pinned": false,
@@ -34251,6 +34294,7 @@
                 "private": false,
                 "quiet_until": "2026-11-20",
                 "remember": "example",
+                "timezone": "Europe/Rome",
                 "ways": null
               },
               "schema": {
@@ -34277,6 +34321,9 @@
                       "null"
                     ]
                   },
+                  "details": {
+                    "description": "Lines of the user's own about the person: at most 30 {label, value} (docs/api.md \"People\")."
+                  },
                   "gifts": {
                     "type": "string"
                   },
@@ -34287,6 +34334,9 @@
                       "string",
                       "null"
                     ]
+                  },
+                  "lives_in": {
+                    "type": "string"
                   },
                   "name": {
                     "type": "string"
@@ -34314,6 +34364,9 @@
                   "remember": {
                     "type": "string"
                   },
+                  "timezone": {
+                    "type": "string"
+                  },
                   "ways": {
                     "description": "How to reach the person: at most 30 {kind, label, value}, kind one of phone, email, address or link (docs/api.md \"People\")."
                   }
@@ -34336,9 +34389,11 @@
                   "created_at": 1794906000000,
                   "dates": null,
                   "deleted_at": 1794906000000,
+                  "details": null,
                   "gifts": "example",
                   "heard_on": "2026-11-20",
                   "id": "00000000-0000-4000-8000-000000000001",
+                  "lives_in": "example",
                   "name": "Ada",
                   "nickname": "Ada",
                   "pinned": false,
@@ -34346,6 +34401,7 @@
                   "private": false,
                   "quiet_until": "2026-11-20",
                   "remember": "example",
+                  "timezone": "Europe/Rome",
                   "ways": null
                 },
                 "schema": {
@@ -34603,6 +34659,182 @@
           }
         },
         "summary": "Replace a people task",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "signed-in.full-tokens"
+      }
+    },
+    "/api/v1/people/{id}/ties": {
+      "get": {
+        "description": "`{ties: [{person_id, name, kind}], server_time}`: what other people you keep are to this one; see [People](https://open-todo.app/docs/api/#people)\n\nRefuses read and agent tokens.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "getPeopleByIdTies",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "server_time": "2026-11-17T09:00:00Z",
+                  "ties": [
+                    {
+                      "kind": "sibling",
+                      "name": "Ines",
+                      "person_id": "00000000-0000-4000-8000-000000000015"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "List people ties",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "signed-in.full-tokens"
+      }
+    },
+    "/api/v1/people/{id}/ties/{other}": {
+      "delete": {
+        "description": "takes the tie away → the person's ties\n\nRefuses read and agent tokens.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "deletePeopleByIdTiesByOther",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "other",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "server_time": "2026-11-17T09:00:00Z",
+                  "ties": []
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Delete a people ty",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "signed-in.full-tokens"
+      },
+      "put": {
+        "description": "`{kind}`: makes `other` the kind of the person → the person's ties\n\nRefuses read and agent tokens.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "putPeopleByIdTiesByOther",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "other",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "kind": "sibling"
+              },
+              "schema": {
+                "properties": {
+                  "kind": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "server_time": "2026-11-17T09:00:00Z",
+                  "ties": [
+                    {
+                      "kind": "sibling",
+                      "name": "Ines",
+                      "person_id": "00000000-0000-4000-8000-000000000015"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Replace a people ty",
         "tags": [
           "Tasks, projects and other synced data"
         ],
@@ -53257,7 +53489,7 @@
                   "body_version": "0",
                   "co_assignees": [],
                   "completed_at": null,
-                  "created_at": 1794906000183,
+                  "created_at": 1794906000197,
                   "created_by": "00000000-0000-4000-8000-000000000001",
                   "deleted_at": null,
                   "due": {
@@ -53265,16 +53497,16 @@
                   },
                   "energy": null,
                   "fields": {},
-                  "id": "00000000-0000-4000-8000-000000000015",
+                  "id": "00000000-0000-4000-8000-000000000016",
                   "occurrence_date": "2026-11-27",
                   "origin": null,
-                  "position": 1794906000179,
+                  "position": 1794906000193,
                   "priority": 4,
                   "project_id": null,
                   "recurrence": null,
                   "rotation": [],
                   "sector": null,
-                  "series_id": "00000000-0000-4000-8000-000000000016",
+                  "series_id": "00000000-0000-4000-8000-000000000017",
                   "skipped": false,
                   "title": "Water the plants and the herbs"
                 }
@@ -53329,9 +53561,9 @@
                   "appends": [],
                   "body_version": "0",
                   "co_assignees": [],
-                  "completed_at": 1794906000193,
+                  "completed_at": 1794906000207,
                   "completed_by": "00000000-0000-4000-8000-000000000001",
-                  "created_at": 1794906000193,
+                  "created_at": 1794906000207,
                   "created_by": "00000000-0000-4000-8000-000000000001",
                   "deleted_at": null,
                   "due": {
@@ -53339,16 +53571,16 @@
                   },
                   "energy": null,
                   "fields": {},
-                  "id": "00000000-0000-4000-8000-000000000018",
+                  "id": "00000000-0000-4000-8000-000000000019",
                   "occurrence_date": "2026-11-20",
                   "origin": null,
-                  "position": 1794906000179,
+                  "position": 1794906000193,
                   "priority": 4,
                   "project_id": null,
                   "recurrence": null,
                   "rotation": [],
                   "sector": null,
-                  "series_id": "00000000-0000-4000-8000-000000000016",
+                  "series_id": "00000000-0000-4000-8000-000000000017",
                   "skipped": false,
                   "title": "Water the plants"
                 }
@@ -53403,9 +53635,9 @@
                   "appends": [],
                   "body_version": "0",
                   "co_assignees": [],
-                  "completed_at": 1794906000188,
+                  "completed_at": 1794906000202,
                   "completed_by": "00000000-0000-4000-8000-000000000001",
-                  "created_at": 1794906000188,
+                  "created_at": 1794906000202,
                   "created_by": "00000000-0000-4000-8000-000000000001",
                   "deleted_at": null,
                   "due": {
@@ -53413,16 +53645,16 @@
                   },
                   "energy": null,
                   "fields": {},
-                  "id": "00000000-0000-4000-8000-000000000017",
+                  "id": "00000000-0000-4000-8000-000000000018",
                   "occurrence_date": "2026-12-04",
                   "origin": null,
-                  "position": 1794906000179,
+                  "position": 1794906000193,
                   "priority": 4,
                   "project_id": null,
                   "recurrence": null,
                   "rotation": [],
                   "sector": null,
-                  "series_id": "00000000-0000-4000-8000-000000000016",
+                  "series_id": "00000000-0000-4000-8000-000000000017",
                   "skipped": true,
                   "title": "Water the plants"
                 }
@@ -54125,7 +54357,7 @@
                   "body_version": "0",
                   "co_assignees": [],
                   "completed_at": null,
-                  "created_at": 1794906000202,
+                  "created_at": 1794906000216,
                   "created_by": "00000000-0000-4000-8000-000000000001",
                   "deleted_at": null,
                   "due": {
@@ -54134,9 +54366,9 @@
                   },
                   "energy": null,
                   "fields": {},
-                  "id": "00000000-0000-4000-8000-000000000019",
+                  "id": "00000000-0000-4000-8000-000000000020",
                   "origin": null,
-                  "position": 1794906000198,
+                  "position": 1794906000212,
                   "priority": 4,
                   "project_id": null,
                   "recurrence": "every weekday",
@@ -54146,7 +54378,7 @@
                   "skipped": false,
                   "split_from": {
                     "date": "2026-11-25",
-                    "series": "00000000-0000-4000-8000-000000000020"
+                    "series": "00000000-0000-4000-8000-000000000021"
                   },
                   "title": "Study with Ada"
                 }
@@ -62152,7 +62384,7 @@
       "name": "Notification channels"
     },
     {
-      "description": "A person is someone you keep in [People](https://open-todo.app/docs/people/) (OpenSpec change `people`). They have no account here and OpenTodo never contacts them. A person has `name` (one line of 1 to 80 characters, required on create), `nickname`, `ways` (at most 30 `{kind, label, value}`: `kind` is `phone`, `email`, `address` or `link`, `value` 1 to 500 characters), `about`, `remember`, `dates` (at most 20 `{kind, label, date}`: `kind` is `birthday` or `other`, which needs a `label`; `date` is `YYYY-MM-DD`, or `--MM-DD` without the year), `gifts`, `circle_ids`, `heard_on` (the day you were last in touch), `quiet_until` (not shown in Today before that day), `pinned`, `private`, `position`, `created_at` and `deleted_at`. A circle groups them (OpenSpec change `people-in-touch`): `name` (1 to 80 characters), `color`, `every` (the days between two times you want to hear from the people in it, 0 for no rhythm), `position`, `created_at` and `deleted_at`. Both are personal: another account's id answers 404. Anything invalid is 400 `invalid_input` naming the field. `DELETE` is a tombstone. `read` and `agent` tokens, which AI tools hold, get 403 `insufficient_scope` on every people and circles route and an export without either; a token limited to workspaces sees none. On an [end-to-end encrypted](https://open-todo.app/docs/e2ee/) account the name, nickname, ways, about, remember, dates, gifts and a circle's name are ciphertext.",
+      "description": "A person is someone you keep in [People](https://open-todo.app/docs/people/) (OpenSpec change `people`). They have no account here and OpenTodo never contacts them. A person has `name` (one line of 1 to 80 characters, required on create), `nickname`, `ways` (at most 30 `{kind, label, value}`: `kind` is `phone`, `email`, `address` or `link`, `value` 1 to 500 characters), `about`, `remember`, `dates` (at most 20 `{kind, label, date}`: `kind` is `birthday` or `other`, which needs a `label`; `date` is `YYYY-MM-DD`, or `--MM-DD` without the year), `gifts`, `circle_ids`, `heard_on` (the day you were last in touch), `quiet_until` (not shown in Today before that day), `lives_in` (at most 120 characters), `timezone` (an IANA name or empty), `details` (at most 30 `{label, value}`), `pinned`, `private`, `position`, `created_at` and `deleted_at`. A circle groups them (OpenSpec change `people-in-touch`): `name` (1 to 80 characters), `color`, `every` (the days between two times you want to hear from the people in it, 0 for no rhythm), `position`, `created_at` and `deleted_at`. Both are personal: another account's id answers 404. Anything invalid is 400 `invalid_input` naming the field. `DELETE` is a tombstone. `read` and `agent` tokens, which AI tools hold, get 403 `insufficient_scope` on every people and circles route and an export without either; a token limited to workspaces sees none. On an [end-to-end encrypted](https://open-todo.app/docs/e2ee/) account the name, nickname, ways, about, remember, dates, gifts, lives_in, timezone, details, a circle's name and a tie's kind are ciphertext.",
       "externalDocs": {
         "url": "https://open-todo.app/docs/api/#people"
       },
