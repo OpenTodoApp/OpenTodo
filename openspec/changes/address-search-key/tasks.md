@@ -8,6 +8,7 @@
 - [x] 2.1 `AddressField` in the location form: lookup as typed, pick fills address, coordinates and an empty name; nothing with maps off (vitest `src/app/locations/places.test.tsx` "New location: address search")
 - [x] 2.2 Task editor: results near the user, "Powered by Geoapify" (vitest `src/app/locations/locationEditor.test.tsx`)
 - [x] 2.3 Settings → Server → Maps: Address search choice, key field, Remove the key; strings in every catalog (vitest `places.test.tsx` "switches address search to Geoapify", `node scripts/i18n-check.mjs`)
+- [x] 2.4 "© OpenStreetMap contributors" beside every search's results, before "Powered by Geoapify" (vitest `locationEditor.test.tsx`, `places.test.tsx` "New location: address search")
 
 ## 3. Docs
 

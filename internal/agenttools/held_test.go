@@ -14,8 +14,10 @@ func TestAnytimeFollowsParent(t *testing.T) {
 	f.put("u1", "task", "later", map[string]any{"title": "Later", "start": "2999-01-01", "created_at": 1})
 	f.put("u1", "task", "ahead", map[string]any{"title": "Ahead", "sector": "2999-Q1", "created_at": 1})
 	f.put("u1", "task", "blocked", map[string]any{"title": "Blocked", "blocked_by": []string{"blocker"}, "created_at": 1})
+	f.put("u1", "task", "dated", map[string]any{"title": "Dated", "due": map[string]any{"date": "2999-01-01"}, "created_at": 1})
+	f.put("u1", "task", "deadline", map[string]any{"title": "Deadline", "deadline": "2999-01-01", "created_at": 1})
 	f.put("u1", "task", "free", map[string]any{"title": "Free", "created_at": 1})
-	for _, p := range []string{"someday", "later", "ahead", "blocked", "free"} {
+	for _, p := range []string{"someday", "later", "ahead", "blocked", "dated", "deadline", "free"} {
 		f.put("u1", "task", p+"-sub", map[string]any{"title": p + " sub", "parent_id": p, "created_at": 1})
 	}
 	f.put("u1", "task", "deep", map[string]any{"title": "Deep", "parent_id": "someday-sub", "created_at": 1})

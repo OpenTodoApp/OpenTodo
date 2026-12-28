@@ -17,8 +17,10 @@ name: Package managers
 #   aur          aur.archlinux.org/opentodo-cli-bin (SSH key, host key pinned; paused, no account yet)
 #   winget       a pull request to microsoft/winget-pkgs from the fork of WINGET_TOKEN's account
 #   chocolatey   community.chocolatey.org (API key)
+#   homeassistant  OpenTodoApp/opentodo-homeassistant-addons (GitHub App token): starts its Follow
+#                OpenTodo workflow, which builds and offers the add-on; checked there, not below
 # The secrets live in the `release` environment: PACKAGES_APP_ID and PACKAGES_APP_KEY (an App
-# installed on the three repositories above only), PACKAGES_SIGNING_KEY and
+# installed on the four repositories above only), PACKAGES_SIGNING_KEY and
 # PACKAGES_SIGNING_PASSPHRASE, PACKAGES_R2_ACCOUNT_ID, PACKAGES_R2_ACCESS_KEY_ID and
 # PACKAGES_R2_SECRET_ACCESS_KEY (a token for the bucket opentodo-packages only), AUR_SSH_KEY, WINGET_TOKEN and CHOCOLATEY_API_KEY. A channel
 # without its secrets warns and is skipped, so the release never depends on it; RELEASING.md
@@ -401,6 +403,49 @@ jobs:
           node scripts/release/packages.mjs "$TAG" release/SHA256SUMS out --channel chocolatey
           choco pack out/chocolatey/opentodo-cli.nuspec --outputdirectory out --limit-output
           choco push "out/opentodo-cli.${TAG#v}.nupkg" --source https://push.chocolatey.org/ --api-key "$CHOCOLATEY_API_KEY" --limit-output
+
+  # The Home Assistant add-on is not a package manager, but it follows the same release with the
+  # same App: this asks OpenTodoApp/opentodo-homeassistant-addons to run its Follow OpenTodo
+  # workflow now rather than at its next hourly check. That workflow bumps the add-on on a branch,
+  # builds its image from the release's image (published before the release) and only then moves
+  # main, so Home Assistant never offers a version without its image. The token is limited to that
+  # one repository and to Contents write, which a repository_dispatch needs. Without the secrets,
+  # or before the App is installed there, the job warns and the hourly check publishes the add-on.
+  homeassistant:
+    name: Publish (Home Assistant add-on)
+    needs: [release]
+    if: needs.release.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: release
+    steps:
+      - name: Its secrets
+        id: secrets
+        # Only whether they are set leaves this step, never a value.
+        env:
+          SET: ${{ secrets.PACKAGES_APP_ID != '' && secrets.PACKAGES_APP_KEY != '' }}
+        run: echo "configured=$SET" >> "$GITHUB_OUTPUT"
+      - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        id: token
+        if: steps.secrets.outputs.configured == 'true'
+        # Not installed on the add-on repository yet: warn below, never fail the release.
+        continue-on-error: true
+        with:
+          app-id: ${{ secrets.PACKAGES_APP_ID }}
+          private-key: ${{ secrets.PACKAGES_APP_KEY }}
+          owner: OpenTodoApp
+          repositories: opentodo-homeassistant-addons
+          permission-contents: write
+      - name: Start Follow OpenTodo in OpenTodoApp/opentodo-homeassistant-addons
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          FOLLOW: https://github.com/OpenTodoApp/opentodo-homeassistant-addons/actions/workflows/follow.yaml
+        run: |
+          if [ -n "$GH_TOKEN" ] && gh api -X POST repos/OpenTodoApp/opentodo-homeassistant-addons/dispatches -f event_type=opentodo-release; then
+            echo "Started: $FOLLOW"
+          else
+            echo "::warning::Home Assistant add-on skipped: PACKAGES_APP_ID or PACKAGES_APP_KEY is not set, or the App is not installed on OpenTodoApp/opentodo-homeassistant-addons. Its hourly check publishes it; Run workflow on $FOLLOW does it now."
+          fi
 
   check:
     name: Check (${{ matrix.channel }})

@@ -1,0 +1,1 @@
+- **The public demo shows every feature with something in it.** A new sandbox also has notes, three habits with a streak running, a routine, tracked time and People with three sample people, and the Routines page says that routines do not run on the demo instead of "Offline".
