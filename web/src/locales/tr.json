@@ -8607,5 +8607,6 @@
   "Hide from AI apps": "Yapay zekâ uygulamalarından gizle",
   "Show to AI apps": "Yapay zekâ uygulamalarına göster",
   "{name} hidden from AI apps": "{name} yapay zekâ uygulamalarından gizlendi",
-  "AI apps can see {name}": "Yapay zekâ uygulamaları {name} kişisini görebilir"
+  "AI apps can see {name}": "Yapay zekâ uygulamaları {name} kişisini görebilir",
+  "Next meetings": "Sıradaki toplantılar"
 }

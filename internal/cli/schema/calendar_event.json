@@ -14,6 +14,7 @@
     "end": {"type": "object", "description": "{date, time?, tz?}; an all-day end is exclusive"},
     "allDay": {"type": "boolean"},
     "free": {"type": "boolean"},
+    "guests": {"type": "array", "items": {"type": "object"}, "description": "[{name, email}]: who is in it; only in your own calendars, with a full-access token and People on"},
     "rev": {"type": "string", "description": "the version to send with a change"},
     "access": {"type": "object", "description": "{update, delete, reason?}: whether OpenTodo may change or delete it, and why not"},
     "changedBy": {"type": "object", "description": "{kind: assistant, name}: an assistant's change the user can still undo"}

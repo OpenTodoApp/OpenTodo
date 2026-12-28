@@ -4149,6 +4149,13 @@
         "free": {
           "type": "boolean"
         },
+        "guests": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "description": "[{name, email}]: who is in it; only in your own calendars, with a full-access token and People on"
+        },
         "rev": {
           "type": "string",
           "description": "the version to send with a change"
@@ -5480,7 +5487,7 @@
     "person_detail": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "title": "person_detail",
-      "description": "One person and the open tasks with them (OpenSpec people).",
+      "description": "One person and the open tasks with them (OpenSpec people, people-in-meetings).",
       "type": "object",
       "required": [
         "person",
@@ -5514,6 +5521,13 @@
               }
             }
           }
+        },
+        "meetings": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "description": "up to three next events they are in within 30 days, the soonest first; see calendar_event"
         }
       }
     },

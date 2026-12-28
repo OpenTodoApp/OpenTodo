@@ -1603,6 +1603,8 @@ export interface CalendarEvent {
   rev?: string
   /** Whether OpenTodo may change or delete the event, and why not; absent for subscribed calendars. */
   access?: CalendarEventAccess
+  /** Who is in it, for the person whose calendar it is while People is on (people-in-meetings D2). */
+  guests?: { name: string; email: string }[]
   /** An assistant's change the user can still undo. */
   changedBy?: { kind: 'assistant'; name: string }
 }

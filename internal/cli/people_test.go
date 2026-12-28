@@ -1,9 +1,14 @@
 package cli
 
 import (
+	"context"
 	"encoding/json"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 )
 
 // people D8: ot people reads, adds, edits, links and deletes through /api/v1/people.
@@ -49,5 +54,57 @@ func TestPeopleCommands(t *testing.T) {
 	h.mustRun("people", "delete", id, "--yes")
 	if table := h.mustRun("people"); strings.Contains(table, shortID(id)) {
 		t.Fatalf("after delete = %q", table)
+	}
+}
+
+// people-in-meetings: ot people show lists the next events a person is in.
+func TestPeopleMeetings(t *testing.T) {
+	now := time.Date(2026, 11, 2, 9, 0, 0, 0, time.UTC)
+	event := func(title, day, from, to string, guests ...map[string]string) map[string]any {
+		return map[string]any{"id": title, "subscriptionId": "s", "summary": title, "guests": guests,
+			"start": map[string]string{"date": day, "time": from, "tz": "UTC"}, "end": map[string]string{"date": day, "time": to, "tz": "UTC"}}
+	}
+	off := false
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/api/v1/people":
+			_ = json.NewEncoder(w).Encode(map[string]any{"people": []map[string]any{{"id": "marco", "name": "Marco Bianchi", "nickname": "Marco"}}})
+		case "/api/v1/calendar-feeds/events":
+			if off {
+				w.WriteHeader(404)
+				fmt.Fprint(w, `{"error":{"code":"feeds_disabled","message":"calendar feeds are not enabled"}}`)
+				return
+			}
+			_ = json.NewEncoder(w).Encode(map[string]any{"events": []map[string]any{
+				event("Breakfast with Marco", "2026-11-02", "07:00", "08:00"),
+				event("Site visit", "2026-11-05", "10:00", "11:00", map[string]string{"name": "Marco Bianchi"}),
+				event("Lunch with Marco", "2026-11-06", "12:00", "13:00"),
+				event("Lunch", "2026-11-07", "12:00", "13:00"),
+				event("Marco 3", "2026-11-08", "12:00", "13:00"),
+				event("Marco 4", "2026-11-09", "12:00", "13:00"),
+			}})
+		default:
+			fmt.Fprint(w, "{}")
+		}
+	}))
+	defer srv.Close()
+	s := &noteSession{c: &client{base: srv.URL, http: srv.Client()}}
+	titles := func() string {
+		rows, err := s.meetings(context.Background(), "marco", now)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var out []string
+		for _, e := range rows {
+			out = append(out, e.Summary)
+		}
+		return strings.Join(out, ",")
+	}
+	if got := titles(); got != "Site visit,Lunch with Marco,Marco 3" {
+		t.Fatalf("meetings = %q", got)
+	}
+	// Calendars off on the server is no error.
+	if off = true; titles() != "" {
+		t.Fatal("meetings without calendars")
 	}
 }

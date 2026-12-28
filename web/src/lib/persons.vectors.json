@@ -337,5 +337,246 @@
     }
    }
   }
- ]
+ ],
+ "meetings": {
+  "people": [
+   {
+    "id": "anna",
+    "name": "Anna Conti",
+    "ways": [
+     {
+      "kind": "phone",
+      "label": "",
+      "value": "+49 30 1"
+     },
+     {
+      "kind": "email",
+      "label": "",
+      "value": "home@example.org"
+     }
+    ]
+   },
+   {
+    "id": "bruno",
+    "name": "Bruno Conti",
+    "ways": [
+     {
+      "kind": "phone",
+      "label": "",
+      "value": "+49 30 1"
+     },
+     {
+      "kind": "email",
+      "label": "",
+      "value": "home@example.org"
+     }
+    ]
+   },
+   {
+    "id": "gone",
+    "name": "Dario",
+    "deleted_at": 1
+   },
+   {
+    "id": "jose",
+    "name": "José"
+   },
+   {
+    "id": "luca1",
+    "name": "Luca Ferri",
+    "nickname": "Luca"
+   },
+   {
+    "id": "luca2",
+    "name": "Luca Neri",
+    "nickname": "Luca"
+   },
+   {
+    "id": "marco",
+    "name": "Marco Bianchi",
+    "nickname": "Marco",
+    "ways": [
+     {
+      "kind": "phone",
+      "label": "",
+      "value": "+49 30 1"
+     },
+     {
+      "kind": "email",
+      "label": "",
+      "value": "Marco.B@example.org"
+     }
+    ]
+   },
+   {
+    "id": "may",
+    "name": "may"
+   },
+   {
+    "id": "sofia",
+    "name": "Sofia"
+   },
+   {
+    "id": "sofiak",
+    "name": "Sofia Klein"
+   }
+  ],
+  "cases": [
+   {
+    "name": "a guest by address, whatever its case",
+    "title": "Site visit",
+    "guests": [
+     {
+      "name": "",
+      "email": "marco.b@EXAMPLE.org"
+     }
+    ],
+    "in": [
+     "marco"
+    ]
+   },
+   {
+    "name": "the address wins over the name",
+    "title": "",
+    "guests": [
+     {
+      "name": "Luca Ferri",
+      "email": "marco.b@example.org"
+     }
+    ],
+    "in": [
+     "marco"
+    ]
+   },
+   {
+    "name": "a guest by name or nickname when the address says nobody",
+    "title": "",
+    "guests": [
+     {
+      "name": "luca ferri",
+      "email": "x@example.org"
+     },
+     {
+      "name": "MARCO",
+      "email": ""
+     }
+    ],
+    "in": [
+     "luca1",
+     "marco"
+    ]
+   },
+   {
+    "name": "an address two people share is settled by the name",
+    "title": "",
+    "guests": [
+     {
+      "name": "Bruno Conti",
+      "email": "home@example.org"
+     }
+    ],
+    "in": [
+     "bruno"
+    ]
+   },
+   {
+    "name": "an address two people share, without a name, is nobody",
+    "title": "",
+    "guests": [
+     {
+      "name": "",
+      "email": "home@example.org"
+     }
+    ],
+    "in": []
+   },
+   {
+    "name": "a nickname two people have is nobody",
+    "title": "",
+    "guests": [
+     {
+      "name": "Luca",
+      "email": ""
+     }
+    ],
+    "in": []
+   },
+   {
+    "name": "with guests the title says nothing",
+    "title": "Lunch with Marco",
+    "guests": [
+     {
+      "name": "Somebody",
+      "email": "s@example.org"
+     }
+    ],
+    "in": []
+   },
+   {
+    "name": "without guests the title does",
+    "title": "Lunch with Marco, Luca Neri",
+    "guests": [],
+    "in": [
+     "luca2",
+     "marco"
+    ]
+   },
+   {
+    "name": "a shared nickname in a title is nobody",
+    "title": "Lunch with Luca",
+    "guests": [],
+    "in": []
+   },
+   {
+    "name": "whole words only",
+    "title": "Marcos and San Marcofest",
+    "guests": [],
+    "in": []
+   },
+   {
+    "name": "a later whole word still counts",
+    "title": "Marcos meets Marco",
+    "guests": [],
+    "in": [
+     "marco"
+    ]
+   },
+   {
+    "name": "the same case",
+    "title": "May planning with marco",
+    "guests": [],
+    "in": []
+   },
+   {
+    "name": "an accented letter is part of the word",
+    "title": "Caffè con José",
+    "guests": [],
+    "in": [
+     "jose"
+    ]
+   },
+   {
+    "name": "the longer name wins",
+    "title": "Call Sofia Klein",
+    "guests": [],
+    "in": [
+     "sofiak"
+    ]
+   },
+   {
+    "name": "the shorter name alone",
+    "title": "Call Sofia",
+    "guests": [],
+    "in": [
+     "sofia"
+    ]
+   },
+   {
+    "name": "a deleted person is nobody",
+    "title": "Dario",
+    "guests": [],
+    "in": []
+   }
+  ]
+ }
 }

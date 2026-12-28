@@ -35,6 +35,24 @@ function byName(people: readonly Person[]): Map<string, Person | null> {
   return out
 }
 
+/** Somebody a calendar names in an event. */
+export interface MeetingGuest {
+  name: string
+  email: string
+}
+
+const WORD = /[\p{L}\p{N}\p{M}]/u
+
+/** Whether the words stand in the text on their own, in the same case. */
+function hasWords(text: string, words: string): boolean {
+  for (let at = text.indexOf(words); at >= 0; at = text.indexOf(words, at + 1)) {
+    const before = [...text.slice(Math.max(0, at - 2), at)].pop() ?? ''
+    const after = [...text.slice(at + words.length, at + words.length + 2)][0] ?? ''
+    if (!WORD.test(before) && !WORD.test(after)) return true
+  }
+  return false
+}
+
 /** Says who a task waits on and what is open with whom, over one set of rows. */
 export class Persons {
   readonly people: Person[]
@@ -78,6 +96,27 @@ export class Persons {
     return out
   }
 
+  /**
+   * The people in a calendar event (people-in-meetings D3): a guest by address, else by name;
+   * an event without guests by the names in its title. What fits two people fits nobody.
+   */
+  in(title: string, guests: readonly MeetingGuest[]): Person[] {
+    const found = new Set<Person | null | undefined>()
+    if (guests.length) {
+      const byEmail = new Map<string, Person | null>()
+      for (const p of this.people) for (const e of new Set(emailsOf(p))) byEmail.set(e, byEmail.has(e) ? null : p)
+      for (const g of guests) found.add(byEmail.get(personKey(g.email)) ?? this.names.get(personKey(g.name)))
+    } else {
+      const all = this.people.flatMap((p) => namesOf(p).filter((text) => hasWords(title, text)).map((text) => ({ p, text })))
+      for (const { p, text } of all) {
+        // The longest name wins: "Marco Bianchi" is not also the Marco who has no surname.
+        const longer = all.some((o) => o.text.length > text.length && hasWords(o.text, text))
+        if (!longer && this.names.get(personKey(text)) === p) found.add(p)
+      }
+    }
+    return this.people.filter((p) => found.has(p))
+  }
+
   /** What is open with each person (D3): the longest wait first, the rest in list order. */
   open(tasks: Iterable<Task>): Map<string, OpenWith> {
     const out = new Map<string, OpenWith>()
@@ -98,6 +137,16 @@ export class Persons {
     }
     return out
   }
+}
+
+/** A person's names and email addresses, those this device can read. */
+const namesOf = (p: Person): string[] => (['name', 'nickname'] as const).flatMap((f) => (p._e2ee?.raw?.[f] ? [] : (p[f] ?? '').trim() || []))
+const emailsOf = (p: Person): string[] => waysOf(p).flatMap((w) => (w.kind === 'email' ? personKey(w.value) || [] : []))
+
+/** Whether a meeting may be with a person: a quick look before `Persons.in` decides. */
+export function mayMeet(p: Person): (title: string, guests: readonly MeetingGuest[]) => boolean {
+  const names = namesOf(p), keys = new Set([...names.map(personKey), ...emailsOf(p)])
+  return (title, guests) => (guests.length ? guests.some((g) => keys.has(personKey(g.email)) || keys.has(personKey(g.name))) : names.some((n) => title.includes(n)))
 }
 
 export const openCount = (open: OpenWith | undefined): number => (open ? open.waiting.length + open.talk.length + open.about.length : 0)
