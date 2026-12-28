@@ -8734,5 +8734,8 @@
   "Collapse all subtasks": "Sbalit všechny podúkoly",
   "Expand all subtasks": "Rozbalit všechny podúkoly",
   "Ring on time": "Zvonit včas",
-  "For phones that hold reminders back. Android lists them as alarms.": "Pro telefony, které zdržují připomínky. Android je uvádí jako budíky."
+  "For phones that hold reminders back. Android lists them as alarms.": "Pro telefony, které zdržují připomínky. Android je uvádí jako budíky.",
+  "Download a backup": "Stáhnout zálohu",
+  "Every account, task, note, file and setting, with all sign-in data. Keep it private.": "Každý účet, úkol, poznámka, soubor a nastavení, včetně přihlašovacích údajů všech. Uchovejte ji v soukromí.",
+  "The whole server as it is now, in one file you can restore here or on another server.": "Celý server tak, jak je teď, v jednom souboru, který obnovíte zde nebo na jiném serveru."
 }

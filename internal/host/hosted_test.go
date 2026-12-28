@@ -72,8 +72,15 @@ func TestSingleTenantSettingsUnchanged(t *testing.T) {
 	if _, st := c.do("GET", "/api/v1/auth/status", nil); st["hosted"] != nil {
 		t.Fatalf("auth/status: %v", st)
 	}
-	if code, _ := c.do("GET", "/api/v1/export/archive", nil); code != http.StatusNotFound {
-		t.Fatalf("archive download on a self-hosted server: %d", code)
+	// A self-hosted owner downloads a backup from the browser too (backups).
+	resp, err := c.send(c.request("GET", "/api/v1/export/archive", nil))
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, _ = io.Copy(io.Discard, resp.Body)
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("archive download on a self-hosted server: %d", resp.StatusCode)
 	}
 }
 
@@ -99,6 +106,8 @@ func TestOwnerTakesDataAway(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+		// Read to the end: one download streams at a time.
+		_, _ = io.Copy(io.Discard, resp.Body)
 		resp.Body.Close()
 		if want := map[string]int{"read": 403, "full": 403, "admin": 200}[scope]; resp.StatusCode != want {
 			t.Fatalf("%s token download: %d, want %d", scope, resp.StatusCode, want)
