@@ -83,7 +83,32 @@ func Envelope(from string) (string, error) {
 }
 
 // Send delivers data to one recipient with c, within the transport budget.
-func (t *Transport) Send(ctx context.Context, c Config, to string, data []byte) (err error) {
+func (t *Transport) Send(ctx context.Context, c Config, to string, data []byte) error {
+	return t.session(ctx, c, func(cl *smtp.Client, from string) error {
+		if err := cl.Mail(from); err != nil {
+			return err
+		}
+		if err := cl.Rcpt(to); err != nil {
+			return err
+		}
+		w, err := cl.Data()
+		if err != nil {
+			return err
+		}
+		if _, err := w.Write(data); err != nil {
+			return err
+		}
+		return w.Close()
+	})
+}
+
+// Check connects and signs in with c, and sends nothing.
+func (t *Transport) Check(ctx context.Context, c Config) error {
+	return t.session(ctx, c, func(*smtp.Client, string) error { return nil })
+}
+
+// session connects and signs in with c, and hands the client to send.
+func (t *Transport) session(ctx context.Context, c Config, send func(cl *smtp.Client, from string) error) error {
 	budget := t.Timeout
 	if budget <= 0 {
 		budget = SendTimeout
@@ -160,21 +185,8 @@ func (t *Transport) Send(ctx context.Context, c Config, to string, data []byte) 
 			return fail(StageAuth, aerr)
 		}
 	}
-	if merr := cl.Mail(from); merr != nil {
-		return fail(StageSend, merr)
-	}
-	if rerr := cl.Rcpt(to); rerr != nil {
-		return fail(StageSend, rerr)
-	}
-	w, werr := cl.Data()
-	if werr != nil {
-		return fail(StageSend, werr)
-	}
-	if _, werr := w.Write(data); werr != nil {
-		return fail(StageSend, werr)
-	}
-	if werr := w.Close(); werr != nil {
-		return fail(StageSend, werr)
+	if serr := send(cl, from); serr != nil {
+		return fail(StageSend, serr)
 	}
 	_ = cl.Quit()
 	return nil

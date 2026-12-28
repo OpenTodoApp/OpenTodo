@@ -27,6 +27,7 @@
 //	                               start, any other needs STARTTLS (default 587)
 //	SUPPORTER_REPLY_TO             where an answer to an email goes (optional)
 //	SUPPORTER_MAILS_A_MONTH        how many emails it may send in 30 days (default 280)
+//	SUPPORTER_TEST_EMAIL           an address that counts as having paid, to try the way (optional)
 //	SUPPORTER_ADDR                 the listen address (default :8080)
 //	SUPPORTER_CLIENT_IP_HEADER     a header the proxy in front sets to the caller's address
 //	SUPPORTER_TRUSTED_PROXIES      addresses or ranges whose header is believed
@@ -128,46 +129,48 @@ func list(s string) []string {
 
 // options reads the service's configuration. A platform with none of its
 // variables is not offered; one with only some of them is a mistake.
-func options(env func(string) string, key ed25519.PrivateKey) (supporterd.Options, error) {
+func options(env func(string) string, key ed25519.PrivateKey) (supporterd.Options, func(context.Context) error, error) {
 	o := supporterd.Options{Key: key, Origin: env("ORIGIN"), Helpers: list(env("HELPERS"))}
 	if o.Origin == "" {
 		o.Origin = "https://badges.open-todo.app"
 	}
 	if !strings.HasPrefix(o.Origin, "https://") || strings.Count(o.Origin, "/") != 2 {
-		return o, errors.New("SUPPORTER_ORIGIN must be an https address without a path")
+		return o, nil, errors.New("SUPPORTER_ORIGIN must be an https address without a path")
 	}
+	var checkMail func(context.Context) error
 	var err error
 	if day := env("LAUNCH_DAY"); day != "" {
 		if o.Launch, err = time.Parse(time.DateOnly, day); err != nil {
-			return o, errors.New("SUPPORTER_LAUNCH_DAY must be YYYY-MM-DD")
+			return o, nil, errors.New("SUPPORTER_LAUNCH_DAY must be YYYY-MM-DD")
 		}
 	}
 	trusted, err := clientip.ParseTrusted(env("TRUSTED_PROXIES"))
 	if err != nil {
-		return o, fmt.Errorf("SUPPORTER_TRUSTED_PROXIES: %w", err)
+		return o, nil, fmt.Errorf("SUPPORTER_TRUSTED_PROXIES: %w", err)
 	}
 	o.ClientIP = clientip.From(env("CLIENT_IP_HEADER"), trusted)
 	switch ok, err := together(env, "GITHUB_CLIENT_ID", "GITHUB_CLIENT_SECRET", "GITHUB_TOKEN"); {
 	case err != nil:
-		return o, err
+		return o, nil, err
 	case ok:
 		o.GitHub = supporterd.NewGitHub(env("GITHUB_CLIENT_ID"), env("GITHUB_CLIENT_SECRET"), env("GITHUB_TOKEN"))
 	}
 	switch ok, err := together(env, "COFFEE_TOKEN", "SMTP_HOST", "SMTP_FROM"); {
 	case err != nil:
-		return o, err
+		return o, nil, err
 	case ok:
 		o.Coffee = supporterd.NewCoffee(env("COFFEE_TOKEN"))
-		if o.Mail, err = mailer(env, o.Origin); err != nil {
-			return o, err
+		o.TestEmail = env("TEST_EMAIL")
+		if o.Mail, checkMail, err = mailer(env, o.Origin); err != nil {
+			return o, nil, err
 		}
 		if n := env("MAILS_A_MONTH"); n != "" {
 			if o.MailsAMonth, err = strconv.Atoi(n); err != nil || o.MailsAMonth < 1 {
-				return o, errors.New("SUPPORTER_MAILS_A_MONTH must be a number above zero")
+				return o, nil, errors.New("SUPPORTER_MAILS_A_MONTH must be a number above zero")
 			}
 		}
 	}
-	return o, nil
+	return o, checkMail, nil
 }
 
 // together reports whether all of a group's variables are set; some without the
@@ -186,39 +189,39 @@ func together(env func(string) string, names ...string) (bool, error) {
 }
 
 // mailer sends through the configured SMTP server.
-func mailer(env func(string) string, origin string) (func(ctx context.Context, to, subject, body string) error, error) {
+func mailer(env func(string) string, origin string) (send func(ctx context.Context, to, subject, body string) error, check func(context.Context) error, err error) {
 	smtp := mail.Config{Host: env("SMTP_HOST"), Port: 587, User: env("SMTP_USER"), Password: env("SMTP_PASSWORD"), From: env("SMTP_FROM"), Security: config.SMTPSecurityStartTLS}
-	var err error
 	if p := env("SMTP_PORT"); p != "" {
 		if smtp.Port, err = strconv.Atoi(p); err != nil {
-			return nil, errors.New("SUPPORTER_SMTP_PORT must be a number")
+			return nil, nil, errors.New("SUPPORTER_SMTP_PORT must be a number")
 		}
 	}
 	if smtp.Port == 465 {
 		smtp.Security = config.SMTPSecurityTLS
 	}
 	if _, err = mail.Envelope(smtp.From); err != nil {
-		return nil, errors.New("SUPPORTER_SMTP_FROM is not an email address")
+		return nil, nil, errors.New("SUPPORTER_SMTP_FROM is not an email address")
 	}
 	var replyTo string
 	if a := env("REPLY_TO"); a != "" {
 		if replyTo, err = mail.Envelope(a); err != nil {
-			return nil, errors.New("SUPPORTER_REPLY_TO is not an email address")
+			return nil, nil, errors.New("SUPPORTER_REPLY_TO is not an email address")
 		}
 		replyTo = "Reply-To: " + replyTo + "\r\n"
 	}
 	transport := &mail.Transport{LocalName: strings.TrimPrefix(origin, "https://")}
+	check = func(ctx context.Context) error { return transport.Check(ctx, smtp) }
 	return func(ctx context.Context, to, subject, body string) error {
 		data, err := mail.Assemble(smtp.From, to, subject, body, origin, time.Now())
 		if err != nil {
 			return err
 		}
 		return transport.Send(ctx, smtp, to, append([]byte(replyTo), data...))
-	}, nil
+	}, check, nil
 }
 
 func serve(ctx context.Context, env func(string) string, key ed25519.PrivateKey, out io.Writer) error {
-	o, err := options(env, key)
+	o, checkMail, err := options(env, key)
 	if err != nil {
 		return err
 	}
@@ -235,10 +238,22 @@ func serve(ctx context.Context, env func(string) string, key ed25519.PrivateKey,
 	errc := make(chan error, 1)
 	go func() { errc <- srv.ListenAndServe() }()
 	_, _ = fmt.Fprintln(out, "supporter service started, public key", supporterd.PublicKey(key))
+	mailState := make(chan string, 1)
+	if checkMail != nil {
+		go func() { // the mail server's reply names nobody: nothing was sent
+			if err := checkMail(ctx); err != nil {
+				mailState <- "email does not work: " + err.Error()
+				return
+			}
+			mailState <- "email works"
+		}()
+	}
 	hour := time.NewTicker(time.Hour)
 	defer hour.Stop()
 	for {
 		select {
+		case state := <-mailState:
+			_, _ = fmt.Fprintln(out, state)
 		case <-hour.C:
 			_, _ = fmt.Fprintln(out, "counters", svc.Counters())
 		case err := <-errc:

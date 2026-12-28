@@ -39,6 +39,7 @@ Build it from the repository's root with `docker build -f cmd/opentodo-supporter
 | `SUPPORTER_SMTP_HOST`, `_PORT`, `_USER`, `_PASSWORD`, `_FROM` | the outgoing email; port 465 uses TLS from the start, any other (587 by default) needs STARTTLS |
 | `SUPPORTER_REPLY_TO` | optional: where an answer to an email goes |
 | `SUPPORTER_MAILS_A_MONTH` | optional: how many emails it may send in 30 days, 280 by default. At most 100 go out in a day, and 5 to one address |
+| `SUPPORTER_TEST_EMAIL` | optional: an address that counts as having paid, to try the whole way. Take it out afterwards |
 | `SUPPORTER_CLIENT_IP_HEADER`, `SUPPORTER_TRUSTED_PROXIES` | the header with the caller's address, and the proxies it is believed from. Without them every visitor behind the proxy shares one limit |
 | `SUPPORTER_ORIGIN`, `SUPPORTER_ADDR` | its own address and where it listens, when they differ from `https://badges.open-todo.app` and `:8080` |
 
@@ -52,7 +53,7 @@ The project's own service sends through [Lettermint](https://lettermint.co/docs/
 
 The project's own service is on Coolify, from this Dockerfile. Traefik labels there admit only [Cloudflare's addresses](https://www.cloudflare.com/ips/) and turn this host's access log off; changing the domain in Coolify can write the labels again, so check them after. The container has limits on processor and memory, so that it cannot slow the other sites. Its watch paths name only the service's files, because every deploy restarts it and forgets who is waiting.
 
-It prints its public key when it starts. That key goes in `internal/supporter/public-keys.json`; until a release carries it, every key is refused.
+It prints its public key when it starts, and whether the email server accepts its sign-in. That key goes in `internal/supporter/public-keys.json`; until a release carries it, every key is refused.
 
 ## A key by hand
 

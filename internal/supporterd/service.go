@@ -110,6 +110,8 @@ type Options struct {
 	Helpers []string
 	GitHub  *GitHub
 	Coffee  *Coffee
+	// TestEmail counts as having paid today: to try the way without a payment.
+	TestEmail string
 	// Mail sends one plain-text message; Coffee needs it.
 	Mail func(ctx context.Context, to, subject, body string) error
 	// MailsAMonth is how many it may send in 30 days, which bounds the cost
@@ -574,6 +576,11 @@ func (s *Service) Work(ctx context.Context) {
 	if err != nil {
 		s.stats.add("coffee_unavailable")
 		return
+	}
+	if e := foldEmail(s.o.TestEmail); e != "" && wanted[e] {
+		if _, paid := found[e]; !paid {
+			found[e] = Supported{Since: now, Email: s.o.TestEmail}
+		}
 	}
 	for e, list := range due {
 		sup, ok := found[e]

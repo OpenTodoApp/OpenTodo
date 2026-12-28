@@ -475,6 +475,25 @@ func TestLinkGoesToThePayersAddress(t *testing.T) {
 	}
 }
 
+func TestTestEmailCountsAsPaid(t *testing.T) {
+	w := newWorld(t)
+	w.ask("try@example.com")
+	w.svc.Work(t.Context())
+	if len(w.mails) != 0 {
+		t.Fatal(w.mails)
+	}
+	w.svc.o.TestEmail = "Try@example.com"
+	w.pass(2 * time.Minute)
+	w.ask("other@example.com")
+	w.svc.Work(t.Context())
+	if len(w.mails) != 1 || w.mails[0].to != "Try@example.com" {
+		t.Fatal(w.mails)
+	}
+	if b := w.badge(w.open(w.token()).Key); b.Year != 2027 {
+		t.Error(b)
+	}
+}
+
 // Past the month's emails the person keeps waiting and nothing is sent.
 func TestMailsAMonth(t *testing.T) {
 	w := newWorld(t)
