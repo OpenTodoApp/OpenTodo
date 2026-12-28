@@ -49,6 +49,37 @@ const EVENTS_PATH = '/api/v1/sync/events'
 /** Meta key: this device is making its first copy of the account (notes-compaction-at-scale D3). */
 export const FIRST_COPY_META = 'firstCopy'
 
+/**
+ * The kinds this device was sent and did not know, each with the cursor to pull again
+ * from once it does (OpenSpec change new-kinds-after-update): `{ person: 1200 }`.
+ */
+export const UNKNOWN_KINDS_META = 'unknownKinds'
+type UnknownKinds = Record<string, number>
+
+/**
+ * After an update that taught this device new kinds, moves the cursor back to before the
+ * first operation it skipped. A device from before this record was kept cannot say what
+ * it skipped, so it pulls everything once; operations it has change nothing.
+ */
+async function rewindForNewKinds(): Promise<void> {
+  await db.transaction('rw', db.meta, async () => {
+    const skipped = await getMeta<UnknownKinds | null>(UNKNOWN_KINDS_META, null)
+    const known = Object.keys(skipped ?? {}).filter((k) => (ENTITIES as readonly string[]).includes(k))
+    if (skipped && known.length === 0) return
+    const from = skipped ? Math.min(...known.map((k) => skipped[k]!)) : 0
+    if (from < await getMeta<number>('cursor', 0)) await setMeta('cursor', from)
+    await setMeta(UNKNOWN_KINDS_META, Object.fromEntries(Object.entries(skipped ?? {}).filter(([k]) => !known.includes(k))))
+  })
+}
+
+/** Records the kinds of a page this device skips, before the cursor moves past them. */
+async function noteUnknownKinds(ops: readonly Op[], before: number): Promise<void> {
+  const kinds = new Set(ops.map((o) => o.entity as string).filter((k) => !(ENTITIES as readonly string[]).includes(k)))
+  if (kinds.size === 0) return
+  const skipped = await getMeta<UnknownKinds>(UNKNOWN_KINDS_META, {})
+  await setMeta(UNKNOWN_KINDS_META, { ...Object.fromEntries([...kinds].map((k) => [k, before])), ...skipped })
+}
+
 interface Snapshot {
   state: SyncState
   pending: number
@@ -341,6 +372,8 @@ async function exchange(alive: () => void, signal: AbortSignal): Promise<void> {
     // each carries whole entities, since the server places an entity by the
     // request that first carries it. Ops queued meanwhile go in the next plan.
     let planned: number[][] = []
+    await rewindForNewKinds()
+    alive()
     for (;;) {
       const cursor = await getMeta<number>('cursor', 0)
       if (planned.length === 0) planned = planBatches(await db.outbox.orderBy('local').toArray()).map((b) => b.map((o) => o.local as number))
@@ -500,6 +533,8 @@ async function exchange(alive: () => void, signal: AbortSignal): Promise<void> {
         continue
       }
       alive()
+      // A joined project's history (backfill) lies anywhere before the cursor.
+      await noteUnknownKinds(res.ops, res.backfillSeq ? 0 : cursor)
       await setMeta('cursor', res.cursor)
       if (firstCopy && !res.hasMore) await setMeta(FIRST_COPY_META, false)
       // Confirms a page of a joined project's history once it was applied (sync-convergence).
