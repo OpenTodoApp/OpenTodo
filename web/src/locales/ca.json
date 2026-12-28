@@ -8758,5 +8758,8 @@
   "Supporter badge": "Insígnia de suport",
   "A thank-you stamp from badges.open-todo.app. Contacted only when you press.": "Un segell d’agraïment de badges.open-todo.app. Només s’hi connecta quan prems.",
   "Ring on time": "Sona a l’hora",
-  "For phones that hold reminders back. Android lists them as alarms.": "Per a telèfons que retarden els recordatoris. Android els mostra com a alarmes."
+  "For phones that hold reminders back. Android lists them as alarms.": "Per a telèfons que retarden els recordatoris. Android els mostra com a alarmes.",
+  "Download a backup": "Baixa una còpia de seguretat",
+  "Every account, task, note, file and setting, with all sign-in data. Keep it private.": "Cada compte, tasca, nota, fitxer i configuració, amb les dades d’inici de sessió de tothom. Guarda-la en privat.",
+  "The whole server as it is now, in one file you can restore here or on another server.": "Tot el servidor tal com és ara, en un fitxer que pots restaurar aquí o en un altre servidor."
 }

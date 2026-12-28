@@ -243,8 +243,8 @@ function uploadAttachmentContent(id: string, blob: Blob, onProgress?: (fraction:
 
 /**
  * The whole server as one backup archive (OpenSpec `multi-tenant-host`: a hosted
- * owner takes their data away). A stale session is confirmed first, as for any
- * sensitive request.
+ * owner takes their data away; `backups`: a self-hosted owner downloads a
+ * backup). A stale session is confirmed first, as for any sensitive request.
  */
 async function downloadServerArchive(retried = false): Promise<{ blob: Blob; filename: string }> {
   const res = await fetchWithTimeout('/api/v1/export/archive', { credentials: 'same-origin', timeoutMs: timeouts.transfer })
@@ -257,7 +257,10 @@ async function downloadServerArchive(retried = false): Promise<{ blob: Blob; fil
     }
   }
   const name = /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') ?? '')?.[1] ?? 'opentodo-archive.tar.gz'
-  return { blob: await res.blob(), filename: name }
+  const blob = await res.blob()
+  // An archive is never empty: an answer without a body is no backup, so nothing is saved.
+  if (blob.size === 0) throw new NetworkError()
+  return { blob, filename: name }
 }
 
 /**

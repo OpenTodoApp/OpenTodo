@@ -8758,5 +8758,8 @@
   "Supporter badge": "サポーターバッジ",
   "A thank-you stamp from badges.open-todo.app. Contacted only when you press.": "badges.open-todo.app からのお礼の切手。押したときだけ接続します。",
   "Ring on time": "時間どおりに鳴らす",
-  "For phones that hold reminders back. Android lists them as alarms.": "リマインダーを遅らせる端末向け。Android ではアラームとして表示されます。"
+  "For phones that hold reminders back. Android lists them as alarms.": "リマインダーを遅らせる端末向け。Android ではアラームとして表示されます。",
+  "Download a backup": "バックアップをダウンロード",
+  "Every account, task, note, file and setting, with all sign-in data. Keep it private.": "すべてのアカウント、タスク、メモ、ファイル、設定と、全員のサインイン情報を含みます。他人に渡さないでください。",
+  "The whole server as it is now, in one file you can restore here or on another server.": "今のサーバー全体を1つのファイルに。ここでも別のサーバーでも復元できます。"
 }

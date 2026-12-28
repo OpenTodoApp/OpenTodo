@@ -8758,5 +8758,8 @@
   "Supporter badge": "Støttemærke",
   "A thank-you stamp from badges.open-todo.app. Contacted only when you press.": "Et takkefrimærke fra badges.open-todo.app. Kontaktes kun, når du trykker.",
   "Ring on time": "Ring til tiden",
-  "For phones that hold reminders back. Android lists them as alarms.": "Til telefoner, der holder påmindelser tilbage. Android viser dem som alarmer."
+  "For phones that hold reminders back. Android lists them as alarms.": "Til telefoner, der holder påmindelser tilbage. Android viser dem som alarmer.",
+  "Download a backup": "Hent en sikkerhedskopi",
+  "Every account, task, note, file and setting, with all sign-in data. Keep it private.": "Alle konti, opgaver, noter, filer og indstillinger, med alles login-data. Hold den privat.",
+  "The whole server as it is now, in one file you can restore here or on another server.": "Hele serveren, som den er nu, i én fil, du kan gendanne her eller på en anden server."
 }

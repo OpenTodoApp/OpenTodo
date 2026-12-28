@@ -8758,5 +8758,8 @@
   "Supporter badge": "支持者徽章",
   "A thank-you stamp from badges.open-todo.app. Contacted only when you press.": "来自 badges.open-todo.app 的感谢邮票。仅在您按下时才会连接。",
   "Ring on time": "准时响铃",
-  "For phones that hold reminders back. Android lists them as alarms.": "适用于会延迟提醒的手机。Android 会将其列为闹钟。"
+  "For phones that hold reminders back. Android lists them as alarms.": "适用于会延迟提醒的手机。Android 会将其列为闹钟。",
+  "Download a backup": "下载备份",
+  "Every account, task, note, file and setting, with all sign-in data. Keep it private.": "所有账户、任务、笔记、文件和设置，以及所有人的登录数据。请妥善保管。",
+  "The whole server as it is now, in one file you can restore here or on another server.": "整个服务器的当前状态，保存为一个文件，可在此处或其他服务器上恢复。"
 }

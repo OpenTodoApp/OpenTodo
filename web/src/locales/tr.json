@@ -8758,5 +8758,8 @@
   "Supporter badge": "Destekçi rozeti",
   "A thank-you stamp from badges.open-todo.app. Contacted only when you press.": "badges.open-todo.app adresinden bir teşekkür pulu. Yalnızca bastığınızda bağlanılır.",
   "Ring on time": "Zamanında çal",
-  "For phones that hold reminders back. Android lists them as alarms.": "Hatırlatıcıları geciktiren telefonlar için. Android bunları alarm olarak gösterir."
+  "For phones that hold reminders back. Android lists them as alarms.": "Hatırlatıcıları geciktiren telefonlar için. Android bunları alarm olarak gösterir.",
+  "Download a backup": "Yedek indir",
+  "Every account, task, note, file and setting, with all sign-in data. Keep it private.": "Her hesap, görev, not, dosya ve ayar, herkesin oturum açma bilgileriyle birlikte. Gizli tutun.",
+  "The whole server as it is now, in one file you can restore here or on another server.": "Sunucunun şu anki hâli, burada ya da başka bir sunucuda geri yükleyebileceğiniz tek bir dosyada."
 }
