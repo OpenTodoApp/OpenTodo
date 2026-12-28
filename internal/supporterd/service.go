@@ -20,6 +20,7 @@ import (
 	"errors"
 	"io"
 	"io/fs"
+	"math/rand/v2"
 	"mime"
 	"net/http"
 	"net/mail"
@@ -43,23 +44,25 @@ const (
 	linkTTL = 30 * time.Minute
 
 	maxSessions = 10_000
-	maxWaiting  = 5_000
+	maxWaiting  = 20_000
 	maxLinks    = 1_000
 
-	// Per hour: sign-ins that failed and address requests per network, links
-	// tried per network.
+	// Per hour: sign-ins that failed and address requests per network.
 	failsPerIP    = 10
-	requestsPerIP = 10
-	linksPerIP    = 30
+	requestsPerIP = 6
 	// Emails per recipient and in all in a day; how many in 30 days is an
 	// option, MailsAMonth, because the sender's plan decides it.
-	mailsPerTo = 5
-	mailsInAll = 100
-	day        = 24 * time.Hour
+	mailsPerTo      = 3
+	mailsPerToMonth = 10
+	mailsInAll      = 100
+	day             = 24 * time.Hour
+	// mailSpread is over how long the emails of one reading go out, each at a
+	// moment of its own, so that nobody learns from theirs how many others went.
+	mailSpread = 40 * time.Second
 	// Per hour, so that nobody can use up what the platforms allow us: looks at
 	// GitHub for one person (the page asks 60 times in 20 minutes), looks in all
 	// (GitHub allows the token 5,000) and sign-ins that failed, in all.
-	looksPerPerson = 200
+	looksPerPerson = 80
 	looksInAll     = 4_000
 	failsInAll     = 5_000
 	// checkEvery is the least time between two looks at GitHub for one person.
@@ -71,9 +74,9 @@ const (
 	// requests answered at the same moment, and how many of those may be
 	// waiting for GitHub.
 	perIPMinute = 120
-	perIPOnce   = 20
+	perIPOnce   = 10
 	atOnce      = 200
-	askingOnce  = 20
+	askingOnce  = 40
 
 	cookieName = "__Host-supporter"
 	// startName holds a sign-in under way, its state and verifier: kept by the
@@ -96,6 +99,10 @@ type Supported struct {
 // errUnavailable is a platform that could not be asked: never "not a supporter".
 var errUnavailable = errors.New("the platform did not answer")
 
+// ErrNotSent is wrapped by an error of Mail that came before the mail server
+// took the message: such an attempt does not count.
+var ErrNotSent = errors.New("not sent")
+
 // Options are the service's parts. A platform left out is not offered; Now and
 // ClientIP have defaults.
 type Options struct {
@@ -114,11 +121,13 @@ type Options struct {
 	TestEmail string
 	// Mail sends one plain-text message; Coffee needs it.
 	Mail func(ctx context.Context, to, subject, body string) error
-	// MailsAMonth is how many it may send in 30 days, which bounds the cost
-	// too; 280 when zero.
+	// MailsAMonth is how many it may send in 30 days; 280 when zero. The
+	// count starts again with the process: the sender's own cap is the hard one.
 	MailsAMonth int
-	Now         func() time.Time
-	ClientIP    func(*http.Request) string
+	// Later runs f at a random moment within d; a test runs it at once.
+	Later    func(d time.Duration, f func())
+	Now      func() time.Time
+	ClientIP func(*http.Request) string
 }
 
 type session struct {
@@ -149,7 +158,7 @@ type Service struct {
 	stats   counters
 	salt    string // of this process: the limits never hold an address as written
 
-	fails, failsAll, requests, opens, mails, mailsMonth, mailsTo, looks, looksAll, all *limit
+	fails, failsAll, requests, mails, mailsMonth, mailsTo, mailsToMonth, looks, looksAll, all *limit
 
 	busy, asking chan struct{} // one place for each request under way
 
@@ -173,12 +182,15 @@ func New(o Options) *Service {
 	if o.ClientIP == nil {
 		o.ClientIP = func(r *http.Request) string { return r.RemoteAddr }
 	}
+	if o.Later == nil {
+		o.Later = func(d time.Duration, f func()) { time.AfterFunc(rand.N(d), f) }
+	}
 	if o.MailsAMonth <= 0 {
 		o.MailsAMonth = 280
 	}
 	s := &Service{o: o, helpers: map[string]bool{}, mux: http.NewServeMux(), wake: make(chan struct{}, 1), salt: ids.Secret(16),
-		inside: map[string]int{}, fails: newLimit(failsPerIP, time.Hour), requests: newLimit(requestsPerIP, time.Hour), opens: newLimit(linksPerIP, time.Hour),
-		mails: newLimit(mailsInAll, day), mailsMonth: newLimit(o.MailsAMonth, 30*day), mailsTo: newLimit(mailsPerTo, day), looks: newLimit(looksPerPerson, time.Hour),
+		inside: map[string]int{}, fails: newLimit(failsPerIP, time.Hour), requests: newLimit(requestsPerIP, time.Hour),
+		mails: newLimit(mailsInAll, day), mailsMonth: newLimit(o.MailsAMonth, 30*day), mailsTo: newLimit(mailsPerTo, day), mailsToMonth: newLimit(mailsPerToMonth, 30*day), looks: newLimit(looksPerPerson, time.Hour),
 		looksAll: newLimit(looksInAll, time.Hour), failsAll: newLimit(failsInAll, time.Hour), all: newLimit(perIPMinute, time.Minute),
 		busy: make(chan struct{}, atOnce), asking: make(chan struct{}, askingOnce),
 		sessions: map[string]*session{}, waiting: map[[2]string]*waiting{}, links: map[[sha256.Size]byte]link{}}
@@ -348,10 +360,11 @@ func (s *Service) finishGitHub(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/", http.StatusSeeOther)
 		return
 	}
-	// Only failures count: an invented code costs a question to GitHub, and
+	// Only failures count, and are counted before asking so that a burst cannot
+	// pass together: an invented code costs a question to GitHub, and
 	// whoever sends many must not shut out those with a real one.
 	from := s.networks(r)
-	if s.spent(s.fails, from...) || s.spent(s.failsAll, whole("")) || !enter(s.asking) {
+	if !s.allow(s.fails, from...) || !s.allow(s.failsAll, whole("")) || !enter(s.asking) {
 		s.stats.add("github_limited")
 		http.Redirect(w, r, "/?busy", http.StatusSeeOther)
 		return
@@ -359,12 +372,12 @@ func (s *Service) finishGitHub(w http.ResponseWriter, r *http.Request) {
 	defer leave(s.asking)
 	p, err := s.o.GitHub.identify(r.Context(), q.Get("code"), s.o.Origin+"/github/callback", verifier)
 	if err != nil {
-		s.allow(s.fails, from...)
-		s.allow(s.failsAll, whole(""))
 		s.stats.add("github_signin_failed")
 		http.Redirect(w, r, "/?retry", http.StatusSeeOther)
 		return
 	}
+	s.refund(s.fails, from...)
+	s.refund(s.failsAll, whole(""))
 	id, now := ids.Secret(32), s.o.Now()
 	s.mu.Lock()
 	s.sweep(now)
@@ -560,17 +573,13 @@ func (s *Service) Work(ctx context.Context) {
 	if len(due) == 0 {
 		return
 	}
-	defer func() { // from the end of a reading, which can be long
-		s.mu.Lock()
-		s.coffeeRead = s.o.Now()
-		s.mu.Unlock()
-	}()
 	wanted := map[string]bool{}
 	for e := range due {
 		wanted[e] = true
 	}
 	found, err := s.o.Coffee.supported(ctx, wanted)
 	s.mu.Lock()
+	s.coffeeRead = s.o.Now() // from its end, because it can be long
 	s.coffeeLate = err != nil
 	s.mu.Unlock()
 	if err != nil {
@@ -593,41 +602,61 @@ func (s *Service) Work(ctx context.Context) {
 	}
 }
 
+// sendLink gives one waiting address its link. Past a limit, or when the email
+// server is out of reach, it is tried again at its next turn, for as long as it
+// waits.
 func (s *Service) sendLink(ctx context.Context, key string, v *waiting, sup Supported) {
-	// Past a limit it is tried again at its next turn, for as long as it waits.
-	if s.spent(s.mails, whole("")) || s.spent(s.mailsMonth, whole("")) {
-		s.stats.add("mail_full")
-		return
+	limits := []struct {
+		l *limit
+		c caller
+	}{{s.mailsTo, whole(key)}, {s.mailsToMonth, whole(key)}, {s.mails, whole("")}, {s.mailsMonth, whole("")}}
+	back := func(n int) {
+		for _, x := range limits[:n] {
+			s.refund(x.l, x.c)
+		}
 	}
-	if !s.allow(s.mailsTo, whole(key)) {
-		s.stats.add("mail_limited")
-		return
+	for i, x := range limits {
+		if !s.allow(x.l, x.c) {
+			back(i)
+			s.stats.add("mail_limited")
+			return
+		}
 	}
-	s.allow(s.mails, whole(""))
-	s.allow(s.mailsMonth, whole(""))
 	token := ids.Secret(32)
 	hash := sha256.Sum256([]byte(token))
 	s.mu.Lock()
 	full := len(s.links) >= maxLinks
 	if !full {
-		s.links[hash] = link{badge: s.badge(v.account, sup, false), from: v.from, expires: s.o.Now().Add(linkTTL)}
+		s.links[hash] = link{badge: s.badge(v.account, sup, false), from: v.from, expires: s.o.Now().Add(mailSpread + linkTTL)}
+		v.done = true
 	}
 	s.mu.Unlock()
 	if full {
-		return // tried again at its next turn
-	}
-	subject, body := letter(v.lang, s.o.Origin+"/#link="+token)
-	if err := s.o.Mail(ctx, sup.Email, subject, body); err != nil {
-		s.stats.add("mail_failed")
-		s.mu.Lock()
-		delete(s.links, hash)
-		s.mu.Unlock()
+		back(len(limits))
 		return
 	}
-	s.stats.add("mails")
-	s.mu.Lock()
-	v.done = true
-	s.mu.Unlock()
+	subject, body := letter(v.lang, s.o.Origin+"/#link="+token)
+	s.o.Later(mailSpread, func() {
+		s.mu.Lock()
+		if l, ok := s.links[hash]; ok { // its half hour starts now
+			l.expires = s.o.Now().Add(linkTTL)
+			s.links[hash] = l
+		}
+		s.mu.Unlock()
+		err := s.o.Mail(ctx, sup.Email, subject, body)
+		if err == nil {
+			s.stats.add("mails")
+			return
+		}
+		s.stats.add("mail_failed")
+		if errors.Is(err, ErrNotSent) {
+			back(len(limits))
+		}
+		s.mu.Lock()
+		delete(s.links, hash)
+		v.done = false
+		s.mu.Unlock()
+	})
 }
 
 // letter is the email with the link. It names no address that the request
@@ -651,10 +680,8 @@ func (s *Service) openLink(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusBadRequest, "invalid_input")
 		return
 	}
-	if !s.allow(s.opens, s.networks(r)...) {
-		fail(w, http.StatusTooManyRequests, "busy")
-		return
-	}
+	// No limit of its own: a link has 256 random bits, and a shared count is
+	// something a flood could fill.
 	hash := sha256.Sum256([]byte(in.Link))
 	s.mu.Lock()
 	l, ok := s.links[hash]

@@ -216,7 +216,12 @@ func mailer(env func(string) string, origin string) (send func(ctx context.Conte
 		if err != nil {
 			return err
 		}
-		return transport.Send(ctx, smtp, to, append([]byte(replyTo), data...))
+		err = transport.Send(ctx, smtp, to, append([]byte(replyTo), data...))
+		var se *mail.SendError
+		if errors.As(err, &se) && se.Stage != mail.StageSend {
+			return fmt.Errorf("%w: %w", supporterd.ErrNotSent, err)
+		}
+		return err
 	}, check, nil
 }
 

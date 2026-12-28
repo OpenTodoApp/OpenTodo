@@ -22,7 +22,7 @@ A key is `OT1.<payload>.<signature>`: base64url JSON with the account's code, th
 
 ## What it keeps
 
-Nothing on disk. In memory: a finished GitHub sign-in or an address waiting for its payment, for an hour at most; a link not opened yet, for 30 minutes; and counts of attempts, under a hash, for an hour, or a day for emails per recipient. It logs one line of counters an hour. A restart forgets everything, and the person starts again.
+Nothing on disk. In memory: a finished GitHub sign-in or an address waiting for its payment, for an hour at most; a link not opened yet, for 30 minutes; and counts of attempts, under a hash, for an hour, or 30 days for emails per recipient. It logs one line of counters an hour. A restart forgets everything, and the person starts again.
 
 ## Running it
 
@@ -38,7 +38,7 @@ Build it from the repository's root with `docker build -f cmd/opentodo-supporter
 | `SUPPORTER_COFFEE_TOKEN` | the Buy Me a Coffee account's token, which can only read. It lasts six months |
 | `SUPPORTER_SMTP_HOST`, `_PORT`, `_USER`, `_PASSWORD`, `_FROM` | the outgoing email; port 465 uses TLS from the start, any other (587 by default) needs STARTTLS |
 | `SUPPORTER_REPLY_TO` | optional: where an answer to an email goes |
-| `SUPPORTER_MAILS_A_MONTH` | optional: how many emails it may send in 30 days, 280 by default. At most 100 go out in a day, and 5 to one address |
+| `SUPPORTER_MAILS_A_MONTH` | optional: how many emails it may send in 30 days, 280 by default. At most 100 go out in a day, and to one address 3 in a day and 10 in 30 days. A restart starts the count again, so the sender's own cap is the hard one |
 | `SUPPORTER_TEST_EMAIL` | optional: an address that counts as having paid, to try the whole way. Take it out afterwards |
 | `SUPPORTER_CLIENT_IP_HEADER`, `SUPPORTER_TRUSTED_PROXIES` | the header with the caller's address, and the proxies it is believed from. Without them every visitor behind the proxy shares one limit |
 | `SUPPORTER_ORIGIN`, `SUPPORTER_ADDR` | its own address and where it listens, when they differ from `https://badges.open-todo.app` and `:8080` |

@@ -77,20 +77,17 @@ func (s *Service) allow(l *limit, callers ...caller) bool {
 	return true
 }
 
-// spent reports whether a caller has reached the limit, counting nothing.
-func (s *Service) spent(l *limit, callers ...caller) bool {
-	now := s.o.Now()
+// refund takes back one use of every caller that allow counted.
+func (s *Service) refund(l *limit, callers ...caller) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if !now.Before(l.ends) {
-		return false
-	}
 	for _, c := range callers {
-		if l.uses[s.hash(c)] >= l.max*c.times {
-			return true
+		if k := s.hash(c); l.uses[k] > 1 {
+			l.uses[k]--
+		} else {
+			delete(l.uses, k)
 		}
 	}
-	return false
 }
 
 // arrive counts a network's request under way and reports whether it may go

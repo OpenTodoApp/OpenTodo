@@ -122,6 +122,7 @@ func newWorld(t *testing.T) *world {
 	w.svc = New(Options{Origin: origin, Key: key, Launch: time.Date(2027, 1, 15, 0, 0, 0, 0, time.UTC), Helpers: []string{"42"},
 		GitHub: gh, Coffee: coffee, Now: func() time.Time { w.mu.Lock(); defer w.mu.Unlock(); return w.now },
 		ClientIP: func(r *http.Request) string { return r.Header.Get("X-Test-IP") },
+		Later:    func(_ time.Duration, f func()) { f() },
 		Mail: func(_ context.Context, to, subject, body string) error {
 			if w.mailErr != nil {
 				return w.mailErr
@@ -475,6 +476,69 @@ func TestLinkGoesToThePayersAddress(t *testing.T) {
 	}
 }
 
+// An email server out of reach uses up nobody's emails.
+func TestMailOutageCountsNothing(t *testing.T) {
+	w := newWorld(t)
+	w.rows = `[` + coffeeRowAda + `]`
+	w.mailErr = fmt.Errorf("%w: connect", ErrNotSent)
+	w.ask("ada@example.com")
+	for range 20 {
+		w.svc.Work(t.Context())
+		w.pass(2 * time.Minute)
+	}
+	if n := len(w.svc.mails.uses) + len(w.svc.mailsTo.uses) + len(w.svc.mailsToMonth.uses) + len(w.svc.links); n != 0 {
+		t.Error("something was counted or kept:", n)
+	}
+	w.mailErr = nil
+	w.pass(10 * time.Minute)
+	w.svc.Work(t.Context())
+	if len(w.mails) != 1 {
+		t.Fatal("no email after the outage")
+	}
+}
+
+// The next reading does not wait for emails still to be sent, and one person's
+// email does not wait for another's.
+func TestMailsGoOutApart(t *testing.T) {
+	w := newWorld(t)
+	w.rows = `[` + coffeeRowAda + `]`
+	var later []func()
+	w.svc.o.Later = func(d time.Duration, f func()) {
+		if d != mailSpread {
+			t.Error(d)
+		}
+		later = append(later, f)
+	}
+	w.ask("ada@example.com")
+	w.svc.Work(t.Context())
+	if len(later) != 1 || len(w.mails) != 0 || w.svc.coffeeRead != w.now {
+		t.Fatal(len(later), len(w.mails), w.svc.coffeeRead)
+	}
+	w.pass(2 * time.Minute)
+	w.svc.Work(t.Context())
+	if len(later) != 1 {
+		t.Error("an email under way was made twice")
+	}
+	later[0]()
+	if len(w.mails) != 1 {
+		t.Error(w.mails)
+	}
+}
+
+// Nobody can be sent more than ten emails in 30 days.
+func TestMailsPerRecipientInAMonth(t *testing.T) {
+	w := newWorld(t)
+	w.rows = `[` + coffeeRowAda + `]`
+	for range 29 * 4 {
+		w.ask("ada@example.com")
+		w.svc.Work(t.Context())
+		w.pass(6 * time.Hour)
+	}
+	if len(w.mails) != mailsPerToMonth {
+		t.Error(len(w.mails))
+	}
+}
+
 func TestTestEmailCountsAsPaid(t *testing.T) {
 	w := newWorld(t)
 	w.ask("try@example.com")
@@ -600,11 +664,6 @@ func TestLimitsPerAddress(t *testing.T) {
 	for i := range requestsPerIP + 1 {
 		a := w.ask(fmt.Sprintf("a%d@example.com", i))
 		if want := i == requestsPerIP; (a.code == http.StatusTooManyRequests) != want {
-			t.Fatal(i, a.code)
-		}
-	}
-	for i := range linksPerIP + 1 {
-		if a := w.open("guess"); (a.code == http.StatusTooManyRequests) != (i == linksPerIP) {
 			t.Fatal(i, a.code)
 		}
 	}
