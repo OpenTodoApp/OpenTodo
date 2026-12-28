@@ -376,6 +376,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         self.layer = ListLayer()
         self.quickAdd = QuickAddSurface()
         super.init()
+        layer.onSearch = { [weak self] in self?.tab(.search, hold: false) }
         view.onTouchDown = { [weak self] in self?.capture(force: false) }
         view.onLayout = { [weak self] in self?.laidOut() }
         view.onPress = { [weak self] in self?.forward($0) ?? false }
@@ -470,6 +471,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
             self.chrome = c
             // A web app that says nothing of `projects` is from before calm-mobile: its bar ends with Search.
             self.ui.projects = c.projects == true
+            if self.layer.projects != self.ui.projects { self.layer.projects = self.ui.projects }
             self.showChrome()
             self.chromeDue = false
             self.sendWaitingTap()
@@ -1308,6 +1310,10 @@ final class ListLayer: ObservableObject {
     @Published var insets = EdgeInsets()
     /// The tablet layout: the rail has the menu, so the list's header leaves its own out.
     @Published var tablet = false
+    /// The web app's bar ends with Projects (calm-mobile D2); an older one's ends with Search.
+    @Published var projects = true
+    /// Search, from a phone list's header (#3793): the web app's own Search tab.
+    var onSearch: (() -> Void)?
 }
 
 /// The layer's content: the current list's screen, keyed by its surface, so each list keeps its own scroll.
@@ -1317,7 +1323,9 @@ struct ListLayerView: View {
 
     var body: some View {
         if let s = layer.current {
-            ListScreen(surface: s, bottom: bottom, drawer: !layer.tablet).id(ObjectIdentifier(s))
+            // Search beside the menu on a phone (#3793): a tablet's rail has it, and an older web app's bar.
+            ListScreen(surface: s, bottom: bottom, drawer: !layer.tablet,
+                       search: layer.tablet || !layer.projects ? nil : layer.onSearch).id(ObjectIdentifier(s))
                 .modifier(RoomForRail(insets: layer.insets))
         }
     }
