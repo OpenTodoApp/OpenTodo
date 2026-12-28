@@ -4,7 +4,7 @@ import { useDeferredValue, useMemo, useState } from 'react'
 import { t } from '../../lib/i18n'
 import { usePeopleEnabled } from '../../lib/peoplePrefs'
 import { inDaysWords } from '../../lib/ago'
-import { findPeople, openCount } from '../../lib/persons'
+import { findPeople, openCount, personOf } from '../../lib/persons'
 import { nextDates } from '../../lib/touch'
 import type { Circle, Person } from '../../lib/types'
 import { Button, DESKTOP_HEADER_QUERY, EmptyState, Input, MenuItem, PageBody, PageHeader, SegmentedControl, useMediaQuery } from '../../ui'
@@ -14,6 +14,7 @@ import { CircleForm } from './CircleForm'
 import { Circles } from './Circles'
 import { ImportPeople } from './ImportPeople'
 import { Orbit, OrbitCircle } from './Orbit'
+import { MaybeSame } from './MergePeople'
 import { PersonFace, personHue } from './PersonFace'
 import { PersonForm } from './PersonForm'
 import { PersonPage } from './PersonPage'
@@ -73,8 +74,8 @@ export default function PeopleScreen({ id }: { id?: string }) {
   if (!on) return <PeopleOff />
   if (!model.loaded || !touch) return null
   if (id) {
-    const person = model.people.find((p) => p.id === id)
-    if (person) return <PersonPage key={id} person={person} open={model.open.get(id)} tasks={model.tasks} people={model.people} circles={touch.circles} due={due.has(id)} />
+    const person = personOf(model.people, id)
+    if (person) return <PersonPage key={person.id} person={person} open={model.open.get(person.id)} everyone={model.open} tasks={model.tasks} people={model.people} circles={touch.circles} due={due.has(person.id)} />
     return (
       <PageBody width="form" data-person-missing>
         <PageHeader title={t('People')} />
@@ -84,6 +85,7 @@ export default function PeopleScreen({ id }: { id?: string }) {
   }
   const everyone = (
     <>
+      <MaybeSame people={model.people} open={model.open} />
       {model.people.length >= SEARCH_FROM && (
         <Input type="search" aria-label={t('Find people')} placeholder={t('Find people')} value={query} onChange={(e) => setQuery(e.target.value)} className="mb-4 max-w-sm" />
       )}

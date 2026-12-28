@@ -41,6 +41,9 @@ function byName(people: readonly Person[]): Map<string, Person | null> {
   return out
 }
 
+/** The person of an id: themselves, or the one they were merged into (people-merge D3). `people` are live rows. */
+export const personOf = (people: readonly Person[], id: string): Person | undefined => people.find((p) => p.id === id) ?? people.find((p) => p.merged_ids?.includes(id))
+
 /** Somebody a calendar names in an event. */
 export interface MeetingGuest {
   name: string

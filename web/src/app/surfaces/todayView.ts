@@ -100,6 +100,8 @@ export function todayView(input: TodayInput): ShellListView {
   const own = input.groups.filter((g) => g.key !== 'done').some((g) => g.rows.length > 0 || (g.count ?? 0) > 0)
   // A briefing that says the day is done or clear already speaks for an empty Today (phone-ease D2).
   const speaks = input.briefing?.mode === 'done' || input.briefing?.mode === 'clear'
+  // Habits still to keep are due today, so the empty line would be false (#3891).
+  const habitsDue = input.habits && !!input.habitsKept && input.habitsKept.done < input.habitsKept.total
   return {
     ...base,
     // Selection is web (design D5): the web Today in selection mode, over which the frame shows the page.
@@ -113,7 +115,7 @@ export function todayView(input: TodayInput): ShellListView {
     tiles: input.glance ? tilesOf(input.glance, input) : [],
     cards: cardsOf(input),
     sections,
-    ...(!own && !speaks ? { empty: { title: t('Nothing due today.') } } : {}),
+    ...(!own && !speaks && !habitsDue ? { empty: { title: t('Nothing due today.') } } : {}),
     locked: false,
   }
 }

@@ -48,7 +48,7 @@ const linkHowTo = " Link to a note, task or project with Markdown: [title](?note
 // noteLinks computes links and linked_from of kind:id for a plaintext account.
 // A person it links to is available only to a caller allowed to see people, and
 // never when hidden from AI apps (people-in-notes D5).
-func (r *Registry) noteLinks(ctx context.Context, c Caller, kind, id string) ([]linkOut, []linkedFromOut, error) {
+func (r *Registry) noteLinks(ctx context.Context, c Caller, kind string, ids ...string) ([]linkOut, []linkedFromOut, error) {
 	snap, err := r.load(ctx, c.UserID)
 	if err != nil {
 		return nil, nil, err
@@ -57,7 +57,7 @@ func (r *Registry) noteLinks(ctx context.Context, c Caller, kind, id string) ([]
 	if err != nil {
 		return nil, nil, err
 	}
-	self := kind + ":" + id
+	self := kind + ":" + ids[0]
 	notes := map[string]noteRow{}
 	var own string
 	for _, row := range rows {
@@ -95,7 +95,7 @@ func (r *Registry) noteLinks(ctx context.Context, c Caller, kind, id string) ([]
 			if people == nil {
 				break
 			}
-			if p, err := shown(people, l.ID); err == nil {
+			if p := people.Now(l.ID); p != nil && !p.Bool("private") {
 				o.Available, o.Untrusted.Title = true, p.String("name")
 			}
 		}
@@ -111,7 +111,7 @@ func (r *Registry) noteLinks(ctx context.Context, c Caller, kind, id string) ([]
 			continue
 		}
 		for _, l := range notelinks.Targets(row.plainX) {
-			if l.Key() == self {
+			if l.Kind == kind && slices.Contains(ids, l.ID) {
 				hits = append(hits, hit{linkedFromOut{Kind: row.kind, ID: row.id, Untrusted: linkText{Title: row.title}}, row.updated})
 				break
 			}

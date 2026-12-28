@@ -34,6 +34,7 @@ import { shell } from '../lib/shell'
 import { openShellChannel, resetShellChannel, type ShellChannel } from '../lib/shellChannel'
 import { shellTitlesEnabled } from '../lib/shellPublish'
 import { nativeTheme, probeRoles } from '../lib/theme/nativeRoles'
+import { TEXT_SCALE, useTextSize } from '../lib/textSize'
 import { frameActions, setFrameOut, setFrameState } from './nativeFrame'
 import { routeDepth } from './pageTransition'
 import { navigate, parseRoute, routePath, routeStep, useRoute, type Route } from './router'
@@ -331,7 +332,9 @@ export default function ShellChannelHost() {
     if (channel && loaded) channel.event('ready')
   }, [channel, loaded])
 
-  // The theme after `ready`, then on every appearance the app applies, when anything in it changed.
+  // The theme after `ready`, then on every appearance the app applies and every text size this
+  // device picks, when anything in it changed. Default leaves the native screens on the system's size.
+  const textSize = useTextSize()
   useEffect(() => {
     if (!channel || !loaded) return
     let sent = ''
@@ -339,14 +342,15 @@ export default function ShellChannelHost() {
       const now = appearanceNow()
       if (!now) return
       const { mode, density } = now.appearance
-      const theme = nativeTheme({ themes: now.themes, mode, density: density ?? 'comfortable', shown: effectiveSide(mode), probe: (side) => probeRoles(side) })
+      const textScale = textSize === 'default' ? undefined : TEXT_SCALE[textSize]
+      const theme = nativeTheme({ themes: now.themes, mode, density: density ?? 'comfortable', shown: effectiveSide(mode), probe: (side) => probeRoles(side), textScale })
       if (theme.id === sent) return
       sent = theme.id
       channel.event('theme', theme)
     }
     send()
     return onAppearanceApplied(send)
-  }, [channel, loaded])
+  }, [channel, loaded, textSize])
 
   const wasLocked = useRef(locked)
   useEffect(() => {

@@ -2087,6 +2087,9 @@ export const DEFS: Record<string, Node> = {
       },
       "silent": {
         "const": true
+      },
+      "onTime": {
+        "const": true
       }
     },
     "required": [
@@ -2376,6 +2379,9 @@ export const DEFS: Record<string, Node> = {
       },
       "titleWeight": {
         "type": "integer"
+      },
+      "textScale": {
+        "type": "number"
       }
     },
     "required": [

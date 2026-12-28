@@ -600,6 +600,7 @@ func TestDryRunSendsNoWrites(t *testing.T) {
 		{"people", "edit", "Marco", "--birthday", "01-05", "--circle", "Family"},
 		{"people", "tie", "Marco", "Ines", "sibling"},
 		{"people", "untie", "Marco", "Ines"},
+		{"people", "merge", "Marco", "Ines"},
 		{"people", "heard", "Marco", "--on", "yesterday"},
 		{"people", "circle", "Work", "--every", "month"},
 		{"people", "uncircle", "Family"},

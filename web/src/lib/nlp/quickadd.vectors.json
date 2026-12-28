@@ -2492,6 +2492,389 @@
    }
   },
   {
+   "name": "Leading ordinal of every month (en): Pay rent last friday of every month",
+   "line": "Pay rent last friday of every month",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Pay rent",
+    "due": {
+     "date": "2026-10-30"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every last friday",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Leading ordinal of every month (en): Pay rent on the last friday of each month at 9am",
+   "line": "Pay rent on the last friday of each month at 9am",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Pay rent",
+    "due": {
+     "date": "2026-10-30",
+     "time": "09:00"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every last friday",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Leading ordinal of every month (en): Board 2nd monday of every month",
+   "line": "Board 2nd monday of every month",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Board",
+    "due": {
+     "date": "2026-10-12"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 2nd monday",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Leading ordinal of every month (en): Close books last day of every month",
+   "line": "Close books last day of every month",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Close books",
+    "due": {
+     "date": "2026-10-31"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every last day",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Leading ordinal of every month (en): Close books on the first weekday of every month",
+   "line": "Close books on the first weekday of every month",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Close books",
+    "due": {
+     "date": "2026-11-02"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 1st weekday",
+    "reminders": []
+   }
+  },
+  {
+   "name": "One date without every (en): Pay rent last friday of the month",
+   "line": "Pay rent last friday of the month",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Pay rent",
+    "due": {
+     "date": "2026-10-30"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Deadline before of every month (en): Pay rent by last friday of every month",
+   "line": "Pay rent by last friday of every month",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Pay rent",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "deadline": "2026-10-30"
+   }
+  },
+  {
+   "name": "Leading ordinal of every month (fr): Loyer le dernier vendredi de chaque mois",
+   "line": "Loyer le dernier vendredi de chaque mois",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "fr",
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Loyer",
+    "due": {
+     "date": "2026-10-30"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every last friday",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Leading ordinal of every month (fr): Loyer le dernier jour de chaque mois",
+   "line": "Loyer le dernier jour de chaque mois",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "fr",
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Loyer",
+    "due": {
+     "date": "2026-10-31"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every last day",
+    "reminders": []
+   }
+  },
+  {
+   "name": "One date without every (fr): Loyer le dernier vendredi du mois",
+   "line": "Loyer le dernier vendredi du mois",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "fr",
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Loyer",
+    "due": {
+     "date": "2026-10-30"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Leading ordinal of every month (de): Miete am letzten Freitag jeden Monats",
+   "line": "Miete am letzten Freitag jeden Monats",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "de",
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Miete",
+    "due": {
+     "date": "2026-10-30"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every last friday",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Leading ordinal of every month (es): Alquiler el último viernes de cada mes",
+   "line": "Alquiler el último viernes de cada mes",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "es",
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Alquiler",
+    "due": {
+     "date": "2026-10-30"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every last friday",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Leading ordinal of every month (pt): Aluguel na última sexta de cada mês",
+   "line": "Aluguel na última sexta de cada mês",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "pt",
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Aluguel",
+    "due": {
+     "date": "2026-10-30"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every last friday",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Leading ordinal of every month (it): Affitto ultimo venerdì di ogni mese",
+   "line": "Affitto ultimo venerdì di ogni mese",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "it",
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Affitto",
+    "due": {
+     "date": "2026-10-30"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every last friday",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Leading ordinal of every month (nl): Huur laatste vrijdag van elke maand",
+   "line": "Huur laatste vrijdag van elke maand",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "nl",
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Huur",
+    "due": {
+     "date": "2026-10-30"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every last friday",
+    "reminders": []
+   }
+  },
+  {
    "name": "negative: of the month after a weekly rule stays",
    "line": "Review every monday of the month",
    "ctx": {
@@ -2874,6 +3257,279 @@
     "spentMinutes": null,
     "recurrence": null,
     "reminders": []
+   }
+  },
+  {
+   "name": "Spaced hour and minutes (fr)",
+   "line": "Dentiste demain à 14 h 30",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "fr",
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Dentiste",
+    "due": {
+     "date": "2026-10-10",
+     "time": "14:30"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Spaced hour and minutes with no-break spaces (fr)",
+   "line": "Dentiste demain à 14 h 30",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "fr",
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Dentiste",
+    "due": {
+     "date": "2026-10-10",
+     "time": "14:30"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Spaced hour without minutes (fr)",
+   "line": "Dentiste demain à 14 h",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "fr",
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Dentiste",
+    "due": {
+     "date": "2026-10-10",
+     "time": "14:00"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Spaced hour before a one-digit number (fr)",
+   "line": "Dîner demain à 20 h 6 personnes",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "fr",
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Dîner 6 personnes",
+    "due": {
+     "date": "2026-10-10",
+     "time": "20:00"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Spaced hour before a number over 59 (fr)",
+   "line": "Concert demain à 20 h 75 places",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "fr",
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Concert 75 places",
+    "due": {
+     "date": "2026-10-10",
+     "time": "20:00"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Spaced hours without an at word stay text (fr)",
+   "line": "Courir 1 h 30",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "fr",
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Courir 1 h 30",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Spaced hour and minutes (pt)",
+   "line": "Dentista amanhã às 14 h 30",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "pt",
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Dentista",
+    "due": {
+     "date": "2026-10-10",
+     "time": "14:30"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Spaced hour and minutes (es)",
+   "line": "Dentista mañana a las 14 h 30",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "es",
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Dentista",
+    "due": {
+     "date": "2026-10-10",
+     "time": "14:30"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Spaced hour and minutes (ca)",
+   "line": "Dentista demà a les 14 h 30",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "ca",
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Dentista",
+    "due": {
+     "date": "2026-10-10",
+     "time": "14:30"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Reminder at a spaced hour (fr)",
+   "line": "Dentiste demain à 14 h 30 rappelle-moi à 8 h 15",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "fr",
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Dentiste",
+    "due": {
+     "date": "2026-10-10",
+     "time": "14:30"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [
+     {
+      "kind": "moment",
+      "date": null,
+      "time": "08:15"
+     }
+    ]
    }
   },
   {
@@ -19824,6 +20480,1029 @@
    "expect": {
     "title": "Email Sam label urgent",
     "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Swedish: dotted clock does not opt into Danish suffix handling",
+   "line": "Ring imorgon kl. 9.30 på kvällen",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "sv"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Ring på kvällen",
+    "due": {
+     "date": "2026-10-10",
+     "time": "09:30"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Danish: dotted interval in weeks",
+   "line": "Gør rent hver 2. uge",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "da"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Gør rent",
+    "due": {
+     "date": "2026-10-09"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 2 weeks",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Danish: dotted interval in days",
+   "line": "Vand planter hver 3. dag",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "da"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Vand planter",
+    "due": {
+     "date": "2026-10-09"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 3 days",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Danish: dotted evening time",
+   "line": "Mød i morgen kl. 9.30 om aftenen",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "da"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Mød",
+    "due": {
+     "date": "2026-10-10",
+     "time": "21:30"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Danish: name after med",
+   "line": "Tal med Maj",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "da"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Tal med Maj",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Danish: name followed by explicit May date",
+   "line": "Tal med Maj den 12. maj",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "da"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Tal med Maj",
+    "due": {
+     "date": "2027-05-12"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Danish: day word and half hour",
+   "line": "Ring i morgen kl. halv 4",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "da-DK"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Ring",
+    "due": {
+     "date": "2026-10-10",
+     "time": "03:30"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Danish: half hour in the afternoon",
+   "line": "Ring i overmorgen kl halv 4 om eftermiddagen",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "da"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Ring",
+    "due": {
+     "date": "2026-10-11",
+     "time": "15:30"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Danish: weekday and dotted clock time",
+   "line": "Ring på lørdag kl. 9.30",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "da"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Ring",
+    "due": {
+     "date": "2026-10-10",
+     "time": "09:30"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Danish: guarded weekday in date context",
+   "line": "Ring på man kl. 9",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "da"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Ring",
+    "due": {
+     "date": "2026-10-12",
+     "time": "09:00"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Danish: named month after a dotted day",
+   "line": "Bestil bord den 12. november",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "da"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Bestil bord",
+    "due": {
+     "date": "2026-11-12"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Danish: slash date defaults to day/month",
+   "line": "Bestil bord 12/11",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "da"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Bestil bord",
+    "due": {
+     "date": "2026-11-12"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Danish: relative date with a spelled count",
+   "line": "Ring om tre dage",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "da"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Ring",
+    "due": {
+     "date": "2026-10-12"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Danish: dotted numeric day and month",
+   "line": "Bestil bord 12.11.",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "da"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Bestil bord",
+    "due": {
+     "date": "2026-11-12"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Danish: weekly recurrence and relative reminder",
+   "line": "Ring hver fredag kl. 15 mind mig 30 minutter før",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "da"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Ring",
+    "due": {
+     "date": "2026-10-09",
+     "time": "15:00"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every friday",
+    "reminders": [
+     {
+      "kind": "offset",
+      "minutes": -30
+     }
+    ]
+   }
+  },
+  {
+   "name": "Danish: every other week",
+   "line": "Gør rent hver anden uge",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "da"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Gør rent",
+    "due": {
+     "date": "2026-10-09"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 2 weeks",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Danish: monthly date recurrence",
+   "line": "Betal husleje den 25. hver måned",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "da"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Betal husleje",
+    "due": {
+     "date": "2026-10-25"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 25th",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Danish: explicit deadline beside a due date",
+   "line": "Send rapport i morgen frist: 12. november",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "da"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Send rapport",
+    "due": {
+     "date": "2026-10-10"
+    },
+    "deadline": "2026-11-12",
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Danish: senest with a date sets the deadline",
+   "line": "Send rapport senest 12. november",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "da"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Send rapport",
+    "due": null,
+    "deadline": "2026-11-12",
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Danish: senest with a date and time sets the due time",
+   "line": "Send rapport senest 12. november kl. 15",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "da"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Send rapport",
+    "due": {
+     "date": "2026-11-12",
+     "time": "15:00"
+    },
+    "deadline": "",
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Danish: man stays in an ordinary title",
+   "line": "Det gør man",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "da"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Det gør man",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Danish: bare half and number stay in a title",
+   "line": "Se klippet Halv 4 igen",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "da"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Se klippet Halv 4 igen",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Danish: English still works",
+   "line": "Ring tomorrow at 3pm",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "da"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Ring",
+    "due": {
+     "date": "2026-10-10",
+     "time": "15:00"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Danish: ordinary deadline word without a date stays in the title",
+   "line": "Aftal en frist",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "da"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Aftal en frist",
+    "due": null,
+    "deadline": "",
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Danish: a name after til stays in the title",
+   "line": "Ring til Maj",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "da"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Ring til Maj",
+    "due": null,
+    "deadline": "",
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Danish: an ordinary noun before a due date is not a deadline marker",
+   "line": "Aftal en frist i morgen",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "da"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Aftal en frist",
+    "due": {
+     "date": "2026-10-10"
+    },
+    "deadline": "",
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Danish: overmorgen without a preposition",
+   "line": "Ring overmorgen",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "da"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Ring",
+    "due": {
+     "date": "2026-10-11"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Danish: tirs. after a date cue",
+   "line": "Ring på tirs.",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "da"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Ring",
+    "due": {
+     "date": "2026-10-13"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Danish: tors. before a clock cue",
+   "line": "Ring tors. kl. 9",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "da"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Ring",
+    "due": {
+     "date": "2026-10-15",
+     "time": "09:00"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Danish: new dotted weekdays require context",
+   "line": "Find teksten tirs. eller tors.",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "da"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Find teksten tirs. eller tors.",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Danish: new weekday variants require their dot",
+   "line": "Find tirs og tors",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "da"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Find tirs og tors",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Danish: every other month",
+   "line": "Gennemgå budget hver anden måned",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "da"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Gennemgå budget",
+    "due": {
+     "date": "2026-10-09"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every 2 months",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Danish: tomorrow morning with day parts enabled",
+   "line": "Ring i morgen tidlig",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "da"
+    ],
+    "projects": [],
+    "dayParts": true
+   },
+   "expect": {
+    "title": "Ring",
+    "due": {
+     "date": "2026-10-10"
+    },
+    "dayPart": "morning",
+    "evening": false,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Danish: tomorrow evening with day parts enabled",
+   "line": "Ring i morgen aften",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "da"
+    ],
+    "projects": [],
+    "dayParts": true
+   },
+   "expect": {
+    "title": "Ring",
+    "due": {
+     "date": "2026-10-10"
+    },
+    "dayPart": null,
+    "evening": true,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Danish: tomorrow evening leaves the qualifier with day parts disabled",
+   "line": "Ring i morgen aften",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "da"
+    ],
+    "projects": [],
+    "dayParts": false
+   },
+   "expect": {
+    "title": "Ring aften",
+    "due": {
+     "date": "2026-10-10"
+    },
+    "dayPart": null,
+    "evening": false,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Danish: notify at due time",
+   "line": "Betal i morgen kl. 15 giv mig besked ved forfald",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "da"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Betal",
+    "due": {
+     "date": "2026-10-10",
+     "time": "15:00"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [
+     {
+      "kind": "offset",
+      "minutes": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "Danish: husk mig på with a reminder offset",
+   "line": "Ring i morgen kl. 15 husk mig på 30 minutter før",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "da"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Ring",
+    "due": {
+     "date": "2026-10-10",
+     "time": "15:00"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [
+     {
+      "kind": "offset",
+      "minutes": -30
+     }
+    ]
+   }
+  },
+  {
+   "name": "Danish: an at-due-time body alone stays in the title",
+   "line": "Betal ved forfald",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "da"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Betal ved forfald",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Danish: an incomplete notify phrase stays in the title",
+   "line": "Giv mig besked om ændringen",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "da"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Giv mig besked om ændringen",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Danish: påmindelse is a noun before a due date and time",
+   "line": "Skriv en påmindelse i morgen kl. 9",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "da"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Skriv en påmindelse",
+    "due": {
+     "date": "2026-10-10",
+     "time": "09:00"
+    },
     "projectId": null,
     "labels": [],
     "priority": null,

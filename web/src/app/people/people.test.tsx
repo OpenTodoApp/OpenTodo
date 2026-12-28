@@ -109,6 +109,30 @@ describe('People', () => {
     await r.unmount()
   })
 
+  // people-merge D4
+  it('asks whether two are one, merges into the name tapped, and asks no more once they are different', async () => {
+    await setPeopleOn(true)
+    const [first, second] = [await add('Dario Neri'), await add('dario neri')]
+    await add('Rosa Greco')
+    await add('Rosa Greco')
+    const r = await render(<PeopleScreen />)
+    const note = () => r.container.querySelector('[data-maybe-same]')
+    await waitFor(() => !!note()?.textContent?.includes('2 pairs'), 'the two pairs')
+    await click(note()!.querySelector<HTMLElement>('[data-compare]')!)
+    const side = (id: string) => document.querySelector<HTMLInputElement>(`[data-merge-keep="${id}"]`)
+    await waitFor(() => !!side(second.id), 'the two side by side')
+    expect([side(first.id)!.checked, side(second.id)!.checked]).toEqual([true, false])
+    await click(side(second.id)!)
+    await click(document.querySelector<HTMLElement>('[data-merge]')!)
+    await waitFor(async () => !!(await db.people.get(first.id))?.deleted_at, 'the other gone')
+    expect((await db.people.get(second.id))?.deleted_at ?? null).toBeNull()
+    await waitFor(() => !!document.querySelector('[data-merge-different]') && !side(second.id), 'the next pair')
+    await click(document.querySelector<HTMLElement>('[data-merge-different]')!)
+    await waitFor(() => !note() && !document.querySelector('[data-testid="merge-people"]'), 'nothing left to ask')
+    expect(r.container.querySelectorAll('[data-person-row]')).toHaveLength(3)
+    await r.unmount()
+  })
+
   // people-address-book D5
   it('reads a connected address book, marks who is there, and saves only who is chosen', async () => {
     await setPeopleOn(true)

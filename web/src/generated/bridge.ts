@@ -662,6 +662,8 @@ export interface ShellReminder {
   urgent?: true
   /** Only while the account's Reminder sound is off, never on an urgent reminder: the shell shows the notification without a sound (reminder-sound D3). */
   silent?: true
+  /** Only while this Android device's Ring on time is on, never on an urgent reminder: the shell arms it as an alarm clock, which phones that hold back exact alarms still fire, and shows it as an ordinary reminder (android-reminders-alarm-clock, GitHub issue #3661). */
+  onTime?: true
 }
 
 /** The argument of `scheduleReminders`: every reminder of the next 7 days, sorted by `fireAt`; the shell arms the first 500. */
@@ -757,6 +759,8 @@ export interface ShellTheme {
   typeface: ShellTypeface
   listSize?: number
   titleWeight?: number
+  /** The text size this device picked in Settings → Appearance (1.125, 1.25 or 1.5), which overrides the system's Dynamic Type or font scale. Absent when the device follows the system's size. */
+  textScale?: number
 }
 
 /** The side the account forces; absent when the system's appearance decides. */

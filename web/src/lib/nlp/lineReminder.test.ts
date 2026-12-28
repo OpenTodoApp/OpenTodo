@@ -18,6 +18,7 @@ describe('reminderPhrase', () => {
     expect(reminderPhrase({ kind: 'offset', minutes: -60 }, ctx(['de']))).toBe('erinnere mich 1 Stunde vorher')
     expect(reminderPhrase({ kind: 'offset', minutes: -15 }, ctx(['pl']))).toBe('przypomnij mi 15 minut wcześniej')
     expect(reminderPhrase({ kind: 'offset', minutes: -15 }, ctx(['ru']))).toBe('напомнить мне 15 минут заранее')
+    expect(reminderPhrase({ kind: 'offset', minutes: -15 }, ctx(['da']))).toBe('mind mig 15 minutter før')
   })
 
   it('falls back to English where the language has no words for it', () => {
@@ -25,7 +26,7 @@ describe('reminderPhrase', () => {
   })
 
   it('reads back as the picked reminder after a dated line in every bundled language', () => {
-    for (const lang of ['en', 'de', 'fr', 'it', 'es', 'pt', 'nl', 'tr', 'pl', 'ru', 'lv']) {
+    for (const lang of ['en', 'de', 'fr', 'it', 'es', 'pt', 'nl', 'tr', 'pl', 'ru', 'lv', 'da']) {
       for (const r of PRESETS) {
         const c = ctx([lang])
         const line = withReminder('Call 2026-11-22 17:00', [], r, c)

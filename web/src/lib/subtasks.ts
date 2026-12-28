@@ -190,8 +190,31 @@ export function withoutKept<T extends KeptRow>(tasks: readonly T[]): T[] {
   return kept.size ? tasks.filter((task) => !kept.has(task.id)) : (tasks as T[])
 }
 
+/**
+ * An open task under a task in the Trash (subtask-reminders-follow-parent D5): hidden with it,
+ * so its reminders wait like those of a task in the Trash until the task above is restored.
+ */
+export function underTrash(task: KeptRow, get: (id: string) => KeptRow | undefined): boolean {
+  if (task.completed_at || task.deleted_at) return false
+  const seen = new Set([task.id])
+  for (let id = task.parent_id ?? null; id && !seen.has(id); ) {
+    seen.add(id)
+    const up = get(id)
+    if (!up) return false
+    if (up.deleted_at) return true
+    id = up.parent_id ?? null
+  }
+  return false
+}
+
+/** The tasks that fire reminders: neither kept nor under a task in the Trash (the native shells' schedule). */
+export function withoutWaiting<T extends KeptRow>(tasks: readonly T[]): T[] {
+  const byId = new Map(tasks.map((t) => [t.id, t]))
+  return withoutKept(tasks).filter((t) => !t.parent_id || !underTrash(t, (id) => byId.get(id)))
+}
+
 /** The ids among `tasks` that are kept, reading their ancestors from the database (the reminder watcher reads only a few tasks). */
-export async function keptAmong(tasks: Iterable<KeptRow>): Promise<Set<string>> {
+export async function keptAmong(tasks: Iterable<KeptRow>, orUnderTrash = false): Promise<Set<string>> {
   const out = new Set<string>()
   const cache = new Map<string, KeptRow | undefined>()
   for (const task of tasks) {
@@ -201,7 +224,7 @@ export async function keptAmong(tasks: Iterable<KeptRow>): Promise<Set<string>> 
       cache.set(id, up)
       id = up?.parent_id
     }
-    if (isKept(task, (id) => cache.get(id))) out.add(task.id)
+    if (isKept(task, (id) => cache.get(id)) || (orUnderTrash && underTrash(task, (id) => cache.get(id)))) out.add(task.id)
   }
   return out
 }

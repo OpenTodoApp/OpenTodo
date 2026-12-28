@@ -109,12 +109,21 @@ func (s *noteSession) linkedPeople(ctx context.Context, r *noteRow) (map[string]
 	for _, p := range rows {
 		names[p.ID] = p.Name
 	}
+	// One merged into another reads as who they are now.
+	for _, p := range rows {
+		for _, id := range p.MergedIDs {
+			if _, live := names[id]; !live {
+				names[id] = p.Name
+			}
+		}
+	}
 	return names, err
 }
 
 // linkedFrom lists the rows whose text links to the item self ("<kind>:<id>");
-// rows are newest first, so linked references are too.
-func linkedFrom(rows []noteRow, self string) []noteLinkedFrom {
+// rows are newest first, so linked references are too. also are other names of
+// the item: the people merged into one.
+func linkedFrom(rows []noteRow, self string, also ...string) []noteLinkedFrom {
 	out := []noteLinkedFrom{}
 	for i := range rows {
 		src := &rows[i]
@@ -122,7 +131,7 @@ func linkedFrom(rows []noteRow, self string) []noteLinkedFrom {
 			continue
 		}
 		for _, l := range notelinks.Targets(src.searchText) {
-			if l.Key() == self {
+			if l.Key() == self || slices.Contains(also, l.Key()) {
 				out = append(out, noteLinkedFrom{Kind: src.kind, ID: src.id, Title: src.shownTitle()})
 				break
 			}

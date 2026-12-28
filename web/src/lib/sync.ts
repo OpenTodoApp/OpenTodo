@@ -11,7 +11,7 @@ import { ensureFeedBaselines } from './feed'
 import { CLOCK_OFFSET_META, hlcObserveServerTime, hlcOffset } from './hlc'
 import { restampSkewed, splitClockSkew } from './clockSkew'
 import { applyOps, getDeviceId, onLocalMutation, readField, reconcileHeldNotes, type HeldNotes } from './ops'
-import { followSharedDueChanges } from './reminders'
+import { fillInheritedReminders, followSharedDueChanges } from './reminders'
 import { refreshNotifications } from './notifications'
 import { dropUnconfirmed, forgetRejected, storeMemberships, type RejectedNotice } from './sharing'
 import { storeWorkspacesFromSync } from './workspaces'
@@ -480,6 +480,9 @@ async function exchange(alive: () => void, signal: AbortSignal): Promise<void> {
       alive()
       // Reminders are personal: another member moving a shared task does not move ours.
       await followSharedDueChanges(res.ops)
+      alive()
+      // Offset reminders with nothing to count from yet may now count from a task above (subtask-reminders-follow-parent D4).
+      if (!res.hasMore) await fillInheritedReminders()
       alive()
       // Series standing on an exception move on; empty records on an encrypted
       // account get their series' content (series-exceptions M5, D12).

@@ -389,6 +389,8 @@ var cmdSpecs = []cmdSpec{
 	{Name: "people delete", Aliases: []string{"people rm"}, Summary: "delete a person (soft delete); the tasks stay", Args: []argSpec{{Name: "ref", Required: true}}, Flags: []flagSpec{yesFlag}, Writes: true, Destructive: true, DryRun: true, Output: ref("person")},
 	{Name: "people tie", Summary: "say what one person is to another, such as sibling; it shows on both", Args: []argSpec{{Name: "ref", Required: true}, {Name: "other", Required: true}, {Name: "kind", Required: true, Repeatable: true}}, Writes: true, DryRun: true, Output: ref("person_ties")},
 	{Name: "people untie", Summary: "take the tie between two people away", Args: []argSpec{{Name: "ref", Required: true}, {Name: "other", Required: true}}, Writes: true, DryRun: true, Output: ref("person_ties")},
+	{Name: "people same", Summary: "list the pairs of people who may be the same person", Output: ref("people_same")},
+	{Name: "people merge", Summary: "make the second person part of the first, with their tasks, ties and links in notes", Args: []argSpec{{Name: "ref", Required: true}, {Name: "other", Required: true}}, Flags: []flagSpec{yesFlag}, Writes: true, Destructive: true, DryRun: true, Output: ref("person")},
 	{Name: "people due", Summary: "list the people it is time to hear from, the longest over the rhythm of their circles first, and the birthdays and other dates of the next 30 days", Output: ref("people_due")},
 	{Name: "people heard", Summary: "note that you heard from a person, today unless --on", Args: []argSpec{{Name: "ref", Required: true, Repeatable: true}},
 		Flags: []flagSpec{{Name: "on", Type: "string", Description: "the day: YYYY-MM-DD, today, yesterday or a weekday"}}, Writes: true, DryRun: true, Output: ref("person")},

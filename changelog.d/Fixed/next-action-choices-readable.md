@@ -1,0 +1,1 @@
+- **Choosing a next action shows the whole task title.** The list of a project's open tasks cut long titles to one line with no way to read them, and on a computer nothing said how to open it; the empty field now lists the tasks as it gets focus, and each title wraps in full.
