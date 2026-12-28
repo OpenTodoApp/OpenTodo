@@ -4,6 +4,7 @@
 - [x] 1.2 The Catalan row of `internal/channels/messages.go`. Verify `go test ./internal/channels/`.
 - [x] 1.3 `extension/_locales/ca/messages.json`. Verify `cd extension && npm test`.
 - [x] 1.4 Android `values-ca/strings.xml`; iOS `ca` in `Localizable.xcstrings` and `InfoPlist.xcstrings`, and `ca.lproj/AppShortcuts.strings` in the project. Verify `make i18n-check` and `make repo-check`.
+- [x] 1.5 `obsidian/locales/ca.json`, imported in `obsidian/src/strings.ts`, and the plugin's budget at 478 KB. Verify `make obsidian`.
 
 ## 2. Promotion
 
