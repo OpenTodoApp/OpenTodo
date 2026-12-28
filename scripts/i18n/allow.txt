@@ -41,3 +41,5 @@ web/src/app/desk/FormBuilder.tsx: https://
 web/src/app/desk/FormShareDialog.tsx: https://example.com
 # Goals → a measured goal (goals): a sample unit symbol as the Unit placeholder.
 web/src/app/goals/GoalForm.tsx: kg
+# People → import from an address book (people-address-book): a sample server name.
+web/src/app/people/AddressBooks.tsx: contacts.icloud.com
