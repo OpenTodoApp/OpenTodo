@@ -2762,6 +2762,14 @@
       "502",
       "listed"
     ],
+    "supporter_key_invalid": [
+      "400",
+      "listed"
+    ],
+    "supporter_other_account": [
+      "400",
+      "listed"
+    ],
     "task_required": [
       "400",
       "listed"
@@ -3312,6 +3320,8 @@
         "someday_subtasks": "string",
         "start_checklist": "string",
         "start_time_hold": "string",
+        "supporter": "string",
+        "supporter_look": "string",
         "tab_bar": "string",
         "task_fields": "string",
         "task_open": "string",
@@ -4917,6 +4927,8 @@
       "someday_subtasks": "string",
       "start_checklist": "string",
       "start_time_hold": "string",
+      "supporter": "string",
+      "supporter_look": "string",
       "tab_bar": "string",
       "task_fields": "string",
       "task_open": "string",
@@ -8627,6 +8639,15 @@
       "response": {
         "encrypted": "boolean",
         "id": "string"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
+    "GET /api/v1/supporter": {
+      "policy": "signed-in.session-only",
+      "response": {
+        "account": "string"
       },
       "statuses": [
         "200"
@@ -15429,6 +15450,20 @@
       },
       "response": {
         "allowPrivate": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
+    "PUT /api/v1/supporter": {
+      "policy": "signed-in.session-only",
+      "request": {
+        "key": "string"
+      },
+      "response": {
+        "day": "string",
+        "stamps": "array",
+        "year": "number"
       },
       "statuses": [
         "200"

@@ -172,6 +172,8 @@
   "stale_ciphertext",
   "stt_not_configured",
   "stt_unavailable",
+  "supporter_key_invalid",
+  "supporter_other_account",
   "task_required",
   "token_required",
   "token_restricted",

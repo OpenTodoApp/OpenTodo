@@ -1,0 +1,59 @@
+---
+title: The supporter service
+summary: "How a payment becomes a supporter's badge, and how the project runs the service that signs it."
+audience: developer
+section: Internals
+specs: []
+screens: []
+order: 95
+---
+# The supporter service
+
+People who support OpenTodo on GitHub Sponsors or Buy Me a Coffee get a badge: a decoration that unlocks nothing. `cmd/opentodo-supporter` is the small service, run by the project at supporter.open-todo.app, that finds the support and signs the badge's key. **You do not need it to run OpenTodo**, and no OpenTodo server ever contacts it: the person's browser carries the key.
+
+## From the payment to the badge
+
+1. **Settings → About → Support OpenTodo** opens the page with the server's address and the account's code after the `#`, which browsers do not send.
+2. With GitHub, the person signs in (no permission is asked) and the service asks GitHub whether that account ever sponsored, also in private or in the past. If not yet, the page waits and notices the payment by itself.
+3. With Buy Me a Coffee, the person types the address they pay with. When a payment from it is there, now or within the hour, a link goes to that address. It works once, for 30 minutes.
+4. The page shows the address of the person's OpenTodo and one button. The key travels after the `#` again, and the server checks it with the public key in `internal/supporter/public-keys.json`.
+
+A key is `OT1.<payload>.<signature>`: base64url JSON with the account's code, the first year of support, the day it was made and any special stamps, signed with Ed25519. There is no name, email, amount or platform in it, and it never expires.
+
+## What it keeps
+
+Nothing on disk. In memory: a GitHub sign-in or an address waiting for its payment, for an hour at most; a link not opened yet, for 30 minutes; and counts of attempts, under a hash, for an hour. It logs one line of counters an hour. A restart forgets everything, and the person starts again.
+
+## Running it
+
+Build it from the repository's root with `docker build -f cmd/opentodo-supporter/Dockerfile .`, and put it behind a proxy with HTTPS on a host of its own, without analytics. It listens on port 8080 and answers `GET /healthz` with 204.
+
+| Variable | What it is |
+|---|---|
+| `SUPPORTER_SIGNING_KEY` | 32 random bytes in base64: `openssl rand -base64 32`. Keep a copy in a password manager |
+| `SUPPORTER_LAUNCH_DAY` | `YYYY-MM-DD`: who supported before this day gets the first-day stamp |
+| `SUPPORTER_HELPERS` | optional: GitHub logins, separated by commas, of people who help without paying. They sign in with GitHub and get the helper stamp |
+| `SUPPORTER_GITHUB_CLIENT_ID`, `SUPPORTER_GITHUB_CLIENT_SECRET` | a GitHub OAuth app whose callback is `https://supporter.open-todo.app/github/callback` |
+| `SUPPORTER_GITHUB_TOKEN` | the sponsored account's classic token with `read:user` only |
+| `SUPPORTER_COFFEE_TOKEN` | the Buy Me a Coffee account's token, which can only read. It lasts six months |
+| `SUPPORTER_SMTP_HOST`, `_PORT`, `_USER`, `_PASSWORD`, `_FROM` | the outgoing email; port 465 uses TLS from the start, any other (587 by default) needs STARTTLS |
+| `SUPPORTER_CLIENT_IP_HEADER`, `SUPPORTER_TRUSTED_PROXIES` | the header with the caller's address, and the proxies it is believed from. Without them every visitor behind the proxy shares one limit |
+| `SUPPORTER_ORIGIN`, `SUPPORTER_ADDR` | its own address and where it listens, when they differ from `https://supporter.open-todo.app` and `:8080` |
+
+It prints its public key when it starts. That key goes in `internal/supporter/public-keys.json`; until a release carries it, every key is refused.
+
+## A key by hand
+
+For a payment from an address the person lost, or for someone who helps without a GitHub account, ask for the account code (the page's "Write to me" link includes it) and run, on the service's machine:
+
+```bash
+docker exec <container> /opentodo-supporter key -account <code> -year 2026
+docker exec <container> /opentodo-supporter key -account <code> -stamps helper
+```
+
+Send the key back: it is pasted in Settings → About.
+
+## If a secret leaks
+
+- **The signing key:** make a new one, add its public key, and remove the old one in the next release. Badges already added stay, because a key is checked when it is written.
+- **A platform's token or the email password:** withdraw it there and make another. The Buy Me a Coffee token can read supporters' names and addresses, so consider whether they must be told.

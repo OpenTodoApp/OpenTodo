@@ -668,6 +668,19 @@ Each item of the [review scope](review-scope.md) has a section here: where the c
   - It sends only to Apple's push hosts.
 - **Tests:** `TestOnlyAPNsHosts`, `TestProtocolDoc` and the handle, limit and isolation tests in `internal/pushrelay`.
 
+### Supporter service
+
+- **Code:** `cmd/opentodo-supporter`, `internal/supporterd`; the key in `internal/supporter`, its check on every write in `internal/sync/supporter.go`.
+- **What is at stake:** a decoration. A key opens no account and unlocks nothing. The service sees, for a moment, who supported: that is what must not leak.
+- **Controls:**
+  - A key is signed with Ed25519 for one account; the server refuses a forged or foreign one through sync, REST and imports, and asks nobody.
+  - No list of supporters: sign-ins, waiting addresses and unopened links are in memory, bounded in number and time. Logs are hourly counters.
+  - GitHub sign-in asks for no scope, uses `state` bound to the browser and PKCE, and withdraws the token at once.
+  - The emailed link is 32 random bytes kept as a hash, works once, for 30 minutes, on a press. The page answers the same for every address, before looking it up; the email repeats nothing that the request chose.
+  - Limits per network address, per recipient and in all. The page accepts only its own JSON requests, loads nothing from elsewhere, and shows the address a key goes to before the person presses.
+- **Tests:** `internal/supporterd/service_test.go` (sign-in attacks, reused and expired links, a race for one link, the same answer for everyone, unreachable platforms, limits), `internal/supporter/key_test.go` with `FuzzCheck`, `TestSupporterKeyCheckedOnEveryWrite`.
+- **Not defended:** someone who changes their own server can draw themselves a stamp, and a supporter can have a key made for a friend's account. A stolen signing key makes false badges until the next release replaces the public key.
+
 ### Audit log
 
 - **Code:** `internal/audit` (`chain.go`, `prune.go`), migration `0060_audit_chain.sql`, `GET /api/v1/audit/verify` and `ot audit verify`.

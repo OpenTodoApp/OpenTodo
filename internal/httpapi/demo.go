@@ -220,6 +220,7 @@ var demoRules = []demoRule{
 	{"Away periods", true, exact("/api/v1/away")},
 	// An app that adds itself to the person's list (your-apps D8): a sandbox has none.
 	{"Your apps", true, exact("/api/v1/apps/self")},
+	{"Supporter badge", true, exact("/api/v1/supporter")},
 	// Partners join two accounts (habit-partners): every method.
 	{"Habit partners", false, habitPartners},
 	// Public links publish data to anyone (public-links D9): every method.

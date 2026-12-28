@@ -1,0 +1,212 @@
+// Command opentodo-supporter runs supporter.open-todo.app (OpenSpec change
+// supporting-member): the page where a person who has supported OpenTodo gets
+// the key of their badge. Running it: docs/supporter-service.md.
+//
+//	opentodo-supporter          serves the page
+//	opentodo-supporter key      makes a key by hand, for whoever writes:
+//	                            -account CODE [-year 2026] [-stamps helper,first]
+//	opentodo-supporter public   prints the public key of the signing key
+//
+// Its configuration is its own environment, never the OpenTodo server's:
+//
+//	SUPPORTER_SIGNING_KEY          32 random bytes in base64 (openssl rand -base64 32)
+//	SUPPORTER_ORIGIN               its own address (default https://supporter.open-todo.app)
+//	SUPPORTER_LAUNCH_DAY           YYYY-MM-DD; support before it earns the first-day stamp
+//	SUPPORTER_HELPERS              GitHub logins, comma-separated, of those who help
+//	                               without paying (optional)
+//	SUPPORTER_GITHUB_CLIENT_ID     the GitHub OAuth app
+//	SUPPORTER_GITHUB_CLIENT_SECRET its secret
+//	SUPPORTER_GITHUB_TOKEN         the maintainer's classic token with read:user
+//	SUPPORTER_COFFEE_TOKEN         the maintainer's Buy Me a Coffee token, read-only
+//	SUPPORTER_SMTP_HOST, _PORT, _USER, _PASSWORD, _FROM
+//	                               the outgoing email; port 465 is TLS from the
+//	                               start, any other needs STARTTLS (default 587)
+//	SUPPORTER_ADDR                 the listen address (default :8080)
+//	SUPPORTER_CLIENT_IP_HEADER     a header the proxy in front sets to the caller's address
+//	SUPPORTER_TRUSTED_PROXIES      addresses or ranges whose header is believed
+//
+// It logs nothing per request: once an hour it writes one line of counters.
+package main
+
+import (
+	"context"
+	"crypto/ed25519"
+	"encoding/base64"
+	"errors"
+	"flag"
+	"fmt"
+	"io"
+	"log"
+	"net/http"
+	"os"
+	"os/signal"
+	"slices"
+	"strconv"
+	"strings"
+	"syscall"
+	"time"
+
+	"github.com/OpenTodoApp/opentodo/internal/clientip"
+	"github.com/OpenTodoApp/opentodo/internal/config"
+	"github.com/OpenTodoApp/opentodo/internal/mail"
+	"github.com/OpenTodoApp/opentodo/internal/supporter"
+	"github.com/OpenTodoApp/opentodo/internal/supporterd"
+)
+
+func main() {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	if err := run(ctx, os.Args[1:], os.Getenv, os.Stdout); err != nil {
+		fmt.Fprintln(os.Stderr, "opentodo-supporter:", err)
+		stop()
+		os.Exit(1) //nolint:gocritic // stop has run
+	}
+}
+
+func run(ctx context.Context, args []string, getenv func(string) string, out io.Writer) error {
+	env := func(name string) string { return strings.TrimSpace(getenv("SUPPORTER_" + name)) }
+	seed, err := base64.StdEncoding.Strict().DecodeString(env("SIGNING_KEY"))
+	if err != nil || len(seed) != ed25519.SeedSize {
+		return errors.New("SUPPORTER_SIGNING_KEY must be 32 bytes in base64: openssl rand -base64 32")
+	}
+	key := ed25519.NewKeyFromSeed(seed)
+	switch {
+	case len(args) == 0:
+		return serve(ctx, env, key, out)
+	case args[0] == "public" && len(args) == 1:
+		_, err := fmt.Fprintln(out, supporterd.PublicKey(key))
+		return err
+	case args[0] == "key":
+		return makeKey(args[1:], key, out)
+	}
+	return errors.New("unknown command: use none, key or public")
+}
+
+// makeKey signs one key by hand.
+func makeKey(args []string, key ed25519.PrivateKey, out io.Writer) error {
+	now := time.Now().UTC()
+	fs := flag.NewFlagSet("key", flag.ContinueOnError)
+	fs.SetOutput(out)
+	account := fs.String("account", "", "the account code from the person's email")
+	year := fs.Int("year", now.Year(), "the first year of support")
+	stamps := fs.String("stamps", "", "special stamps, comma-separated: "+supporter.StampHelper+", "+supporter.StampFirstDay)
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	if !supporter.ValidAccountCode(*account) {
+		return errors.New("-account must be the 43 characters of the account code")
+	}
+	b := supporter.Badge{Account: *account, Year: *year, Day: now.Format(time.DateOnly), Stamps: list(*stamps)}
+	for _, s := range b.Stamps {
+		if !slices.Contains([]string{supporter.StampHelper, supporter.StampFirstDay}, s) {
+			return fmt.Errorf("unknown stamp %q", s)
+		}
+	}
+	k, err := supporter.Sign(key, b)
+	if err != nil {
+		return err
+	}
+	_, err = fmt.Fprintln(out, k)
+	return err
+}
+
+func list(s string) []string {
+	var out []string
+	for v := range strings.SplitSeq(s, ",") {
+		if v = strings.TrimSpace(v); v != "" {
+			out = append(out, v)
+		}
+	}
+	return out
+}
+
+// options reads the service's configuration.
+func options(env func(string) string, key ed25519.PrivateKey) (supporterd.Options, error) {
+	var o supporterd.Options
+	var missing []string
+	need := func(name string) string {
+		v := env(name)
+		if v == "" {
+			missing = append(missing, "SUPPORTER_"+name)
+		}
+		return v
+	}
+	o = supporterd.Options{Key: key, Origin: env("ORIGIN"), Helpers: list(env("HELPERS")),
+		GitHub: supporterd.NewGitHub(need("GITHUB_CLIENT_ID"), need("GITHUB_CLIENT_SECRET"), need("GITHUB_TOKEN")),
+		Coffee: supporterd.NewCoffee(need("COFFEE_TOKEN"))}
+	if o.Origin == "" {
+		o.Origin = "https://supporter.open-todo.app"
+	}
+	day := need("LAUNCH_DAY")
+	smtp := mail.Config{Host: need("SMTP_HOST"), Port: 587, User: env("SMTP_USER"), Password: env("SMTP_PASSWORD"), From: need("SMTP_FROM"), Security: config.SMTPSecurityStartTLS}
+	if len(missing) > 0 {
+		return o, fmt.Errorf("set %s", strings.Join(missing, ", "))
+	}
+	var err error
+	if o.Launch, err = time.Parse(time.DateOnly, day); err != nil {
+		return o, errors.New("SUPPORTER_LAUNCH_DAY must be YYYY-MM-DD")
+	}
+	if !strings.HasPrefix(o.Origin, "https://") || strings.Count(o.Origin, "/") != 2 {
+		return o, errors.New("SUPPORTER_ORIGIN must be an https address without a path")
+	}
+	if p := env("SMTP_PORT"); p != "" {
+		if smtp.Port, err = strconv.Atoi(p); err != nil {
+			return o, errors.New("SUPPORTER_SMTP_PORT must be a number")
+		}
+	}
+	if smtp.Port == 465 {
+		smtp.Security = config.SMTPSecurityTLS
+	}
+	if _, err = mail.Envelope(smtp.From); err != nil {
+		return o, errors.New("SUPPORTER_SMTP_FROM is not an email address")
+	}
+	trusted, err := clientip.ParseTrusted(env("TRUSTED_PROXIES"))
+	if err != nil {
+		return o, fmt.Errorf("SUPPORTER_TRUSTED_PROXIES: %w", err)
+	}
+	o.ClientIP = clientip.From(env("CLIENT_IP_HEADER"), trusted)
+	transport := &mail.Transport{LocalName: strings.TrimPrefix(o.Origin, "https://")}
+	o.Mail = func(ctx context.Context, to, subject, body string) error {
+		data, err := mail.Assemble(smtp.From, to, subject, body, o.Origin, time.Now())
+		if err != nil {
+			return err
+		}
+		return transport.Send(ctx, smtp, to, data)
+	}
+	return o, nil
+}
+
+func serve(ctx context.Context, env func(string) string, key ed25519.PrivateKey, out io.Writer) error {
+	o, err := options(env, key)
+	if err != nil {
+		return err
+	}
+	svc := supporterd.New(o)
+	addr := env("ADDR")
+	if addr == "" {
+		addr = ":8080"
+	}
+	srv := &http.Server{Addr: addr, Handler: svc, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second,
+		WriteTimeout: time.Minute, IdleTimeout: 90 * time.Second, MaxHeaderBytes: 16 << 10,
+		// net/http's own messages name the remote address.
+		ErrorLog: log.New(io.Discard, "", 0)}
+	go svc.Run(ctx)
+	errc := make(chan error, 1)
+	go func() { errc <- srv.ListenAndServe() }()
+	_, _ = fmt.Fprintln(out, "supporter service started, public key", supporterd.PublicKey(key))
+	hour := time.NewTicker(time.Hour)
+	defer hour.Stop()
+	for {
+		select {
+		case <-hour.C:
+			_, _ = fmt.Fprintln(out, "counters", svc.Counters())
+		case err := <-errc:
+			return err
+		case <-ctx.Done():
+			shutdown, cancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
+			defer cancel()
+			_, _ = fmt.Fprintln(out, "counters", svc.Counters())
+			return srv.Shutdown(shutdown)
+		}
+	}
+}

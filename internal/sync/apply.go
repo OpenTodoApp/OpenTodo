@@ -240,6 +240,9 @@ func (b *applyBatch) applyOne(op Op) error {
 			return err
 		}
 	}
+	if reason == "" && b.forgedSupporter(op) {
+		reason = ReasonInvalid
+	}
 	if reason == "" && b.admit != nil {
 		reason = b.admit(op)
 	}

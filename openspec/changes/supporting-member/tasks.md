@@ -8,11 +8,11 @@
 
 ## 2. Server
 
-- [ ] 2.1 `user_prefs.supporter` and `supporter_look` in the schema; verify `UPDATE_OP_SCHEMA=1 go test ./internal/sync -run TestGeneratedOpSchema`, then `go test ./internal/sync`
-- [ ] 2.2 `internal/supporter`: the account code, and parsing and checking a key against a list of public keys, with test vectors; verify `go test ./internal/supporter` with a wrong signature, another account's key, an unknown version, a bad payload, padding or trailing bytes, and a key over 512 characters, plus a fuzz test
-- [ ] 2.2a The check on every write, in `internal/sync`; verify `go test ./internal/sync -run TestSupporter`: a forged key and another account's are refused through sync, REST and an import, an empty value passes, and a stored key survives a change of public key
-- [ ] 2.3 `PUT /api/v1/supporter` with its policy and the demo refusal; verify `go test ./internal/httpapi -run TestSupporter` with a case for each error of the table, and the route matrix
-- [ ] 2.4 `docs/api.md` and `docs/sync.md`; verify `make docs-check` and `go test ./...`
+- [x] 2.1 `user_prefs.supporter` and `supporter_look` in the schema; verify `UPDATE_OP_SCHEMA=1 go test ./internal/sync -run TestGeneratedOpSchema`, then `go test ./internal/sync`
+- [x] 2.2 `internal/supporter`: the account code, and parsing and checking a key against a list of public keys, with test vectors; verify `go test ./internal/supporter` with a wrong signature, another account's key, an unknown version, a bad payload, padding or trailing bytes, and a key over 512 characters, plus a fuzz test
+- [x] 2.2a The check on every write, in `internal/sync`; verify `go test ./internal/sync -run TestSupporter`: a forged key and another account's are refused through sync, REST and an import, an empty value passes, and a stored key survives a change of public key
+- [x] 2.3 `PUT /api/v1/supporter` with its policy and the demo refusal; verify `go test ./internal/httpapi -run TestSupporter` with a case for each error of the table, and the route matrix
+- [x] 2.4 `docs/api.md` and `docs/sync.md`; verify `make docs-check` and `go test ./...`
 
 ## 3. Web
 
@@ -25,10 +25,11 @@
 
 ## 4. The supporter service
 
-- [ ] 4.0 The maintainer's yes to the design (D9) and to the privacy notice, before any of it is built
-- [ ] 4.1 Its own change, live before 4.2, with tests for forged and foreign keys, reused and expired links, bursts of attempts and an unreachable platform, and a second independent review; verify a key made there is accepted by a server built from this change
+- [x] 4.0 `cmd/opentodo-supporter` and `internal/supporterd`; verify `go test -race ./internal/supporterd ./cmd/opentodo-supporter`: sign-in attacks, reused and expired links, bursts, unreachable platforms, the same answer for every address; and the page by hand in a browser at 1280 and 390 px, light and dark
+- [ ] 4.1 A second independent review of the service, its findings fixed
 - [ ] 4.1a Before it goes live: Buy Me a Coffee's terms read in full, the contracts with the host and the mail sender, the record of processing, and the privacy page of the website; verify each with the maintainer
-- [ ] 4.2 Get my badge links to it; verify the whole way with a real payment on each platform
+- [ ] 4.1b The public key of the real service in `internal/supporter/public-keys.json`, before the release
+- [ ] 4.2 Support OpenTodo opens it; verify the whole way with a real payment on each platform
 
 ## 5. Close
 

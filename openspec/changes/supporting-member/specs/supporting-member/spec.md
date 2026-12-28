@@ -20,7 +20,9 @@ Errors:
 
 | Error | When |
 |---|---|
-| 400 `invalid_input` | the key is malformed, its signature does not match, or it was made for another account |
+| 400 `supporter_key_invalid` | the key is malformed or its signature does not match |
+| 400 `supporter_other_account` | the key was made for another account |
+| 429 `rate_limited` | more than 30 keys in an hour |
 | 401 `unauthorized` | the caller is not signed in |
 | 403 `session_required` | the caller uses an API token |
 | 403 `demo_restricted` | on a demo instance |
@@ -31,11 +33,11 @@ Errors:
 
 #### Scenario: A mistyped key
 - **WHEN** a person pastes a key with one character missing
-- **THEN** the answer is 400 `invalid_input`, the field keeps the text, and the badge is unchanged
+- **THEN** the answer is 400 `supporter_key_invalid`, the field keeps the text, and the badge is unchanged
 
 #### Scenario: Another account's key
 - **WHEN** a person sends a valid key that was made for another account
-- **THEN** the answer is 400 `invalid_input` and nothing is stored
+- **THEN** the answer is 400 `supporter_other_account` and nothing is stored
 
 #### Scenario: A forged key through sync
 - **WHEN** a device pushes a `supporter` value whose signature does not match
@@ -50,7 +52,7 @@ Errors:
 - **THEN** both show the one picked later
 
 ### Requirement: Getting the badge and coming back
-Get my badge SHALL open the supporter page, `supporter.open-todo.app`, in a new tab, with this server's origin and the account's code in the address fragment only. The code SHALL reveal neither the person nor the server. An address of this server that carries a key in its fragment SHALL show the arrival, SHALL drop the fragment from the address, and SHALL add the key only when the person opens the letter. In a native shell the invitation to support, Get my badge and the key field SHALL be hidden, and a badge added elsewhere SHALL show.
+Settings → About SHALL have one button for paying and for those who already did, Support OpenTodo, that opens the supporter page, `supporter.open-todo.app`, in a new tab, with this server's origin and the account's code in the address fragment only. The code SHALL reveal neither the person nor the server. An address of this server that carries a key in its fragment SHALL show the arrival, SHALL drop the fragment from the address, and SHALL add the key only when the person opens the letter. In a native shell Support OpenTodo and the key field SHALL be hidden, and a badge added elsewhere SHALL show.
 
 #### Scenario: Back with a key
 - **WHEN** a signed-in person follows the link back from the supporter page and opens the letter
@@ -62,7 +64,33 @@ Get my badge SHALL open the supporter page, `supporter.open-todo.app`, in a new 
 
 #### Scenario: On the iPhone app
 - **WHEN** a person without the badge opens Settings → About in the iPhone app
-- **THEN** no link to pay, no Get my badge and no key field are shown
+- **THEN** no Support OpenTodo and no key field are shown
+
+### Requirement: Finding the support
+The supporter service SHALL sign a key only for a person whose support it has found, now or in the past, on GitHub Sponsors after a GitHub sign-in that asks for no permission, or on Buy Me a Coffee after they open a link sent to the email that paid; or for a person on the maintainer's list of helpers. A refunded coffee SHALL NOT count. When the support is not there yet the service SHALL wait for it for up to an hour, without another step from the person. When a platform does not answer it SHALL say so and keep trying, and SHALL NOT say that the person has not supported. An emailed link SHALL work once, for 30 minutes, and only on a press; the page SHALL answer the same for every email address. The service SHALL keep no list of supporters and SHALL log nothing that names a person. The page SHALL show the whole address a key goes to and SHALL wait for a press before opening it.
+
+#### Scenario: Paying while the page waits
+- **WHEN** a person signs in with GitHub, sponsors in the other tab and comes back
+- **THEN** the page shows that the badge is ready, without another press
+
+#### Scenario: A link used twice
+- **WHEN** a person opens an emailed link that was already used
+- **THEN** the page says so and gives no key
+
+#### Scenario: Someone else's address
+- **WHEN** a visitor types the email of a supporter, or one that never paid
+- **THEN** the page says the same, and only the supporter's mailbox gets an email
+
+#### Scenario: GitHub does not answer
+- **WHEN** GitHub cannot be reached while the page waits
+- **THEN** the page says that GitHub is not answering and keeps trying
+
+### Requirement: Special stamps
+A key MAY carry special stamps: `first` for a person who supported before the badge existed, and `helper` for one who helps without paying. They SHALL be in the album beside those of the years and can be chosen like them. A stamp that a version does not know SHALL be ignored.
+
+#### Scenario: An early supporter
+- **WHEN** a person who sponsored before the launch day adds their badge
+- **THEN** their album also holds the First day stamp
 
 ### Requirement: The arrival and the letter
 Adding a badge SHALL show an envelope with the stamp of the member's first year, postmarked with the day, and a button that opens the maintainer's letter, addressed to the person by name. It SHALL play once for each badge added. The letter SHALL be text that assistive technology reads. English SHALL be the original; another language SHALL be shown only when it is the app's language and the maintainer approved that translation. It SHALL end with buttons that reach the maintainer by email, on Discord and on Reddit; each is a plain link, and nothing is loaded from those sites. The letter SHALL open again from Settings → About. With reduced motion it SHALL appear without movement.

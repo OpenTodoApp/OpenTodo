@@ -68,6 +68,7 @@ Each item names the section of the threat model that describes its controls and 
 | `container-image` | The image's base, user, build and signing | [Container image](threat-model.md#container-image) | `Dockerfile`, `.github/workflows/ci.yml` |
 | `release-pipeline` | Release tags, protected environments, signing jobs, caches, workflow permissions | [Release pipeline](threat-model.md#release-pipeline) | `.github/workflows`, `scripts/release`, `internal/websign` |
 | `push-relay` | The stateless relay that wakes the iPhone app through Apple's push service | [Push relay](threat-model.md#push-relay) | `cmd/opentodo-push-relay`, `internal/pushrelay` |
+| `supporter-service` | The page that finds a supporter's payment and signs the key of their badge | [Supporter service](threat-model.md#supporter-service) | `cmd/opentodo-supporter`, `internal/supporterd`, `internal/supporter` |
 
 ## Out of scope
 

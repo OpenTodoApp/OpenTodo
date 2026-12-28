@@ -16,6 +16,7 @@ import (
 	"github.com/OpenTodoApp/opentodo/internal/ids"
 	"github.com/OpenTodoApp/opentodo/internal/notify"
 	"github.com/OpenTodoApp/opentodo/internal/store"
+	"github.com/OpenTodoApp/opentodo/internal/supporter"
 )
 
 // Service persists ops and materializes current field values.
@@ -52,6 +53,8 @@ type Service struct {
 	// quota refuses single ops once a hosted tenant reached a limit
 	// (multi-tenant-host D5); nil elsewhere.
 	quota Quota
+	// supporterKeys are the public keys a badge is checked with (supporter.go).
+	supporterKeys supporter.Verifier
 	// wsLimits bounds workspaces, members and groups (workspaces "Limits");
 	// the zero value means DefaultWorkspaceLimits.
 	wsLimits WorkspaceLimits
@@ -163,7 +166,7 @@ func (s *Service) SetAttachmentLimit(limit func() int64) { s.attachmentLimit = l
 
 // NewService wires a Service.
 func NewService(db *sql.DB) *Service {
-	s := &Service{db: db, now: time.Now, notifier: NewNotifier(), holds: &QuotaHolds{}}
+	s := &Service{db: db, now: time.Now, notifier: NewNotifier(), holds: &QuotaHolds{}, supporterKeys: supporter.Official()}
 	s.SetCommentRateLimit(CommentRateLimit, CommentRateWindow)
 	s.seedClock()
 	return s

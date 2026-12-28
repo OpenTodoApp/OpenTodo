@@ -12,16 +12,17 @@ This change advances no ROADMAP.md item.
 
 - **A stamp.** A member has a stamp with the year of their support beside their name in the sidebar.
 - **The arrival.** The badge arrives as an envelope that is postmarked and holds a letter from the maintainer. It can be read again in Settings.
+- **Special stamps.** "First day" for those who supported before the badge existed, and one for people who help with code, words or time without paying.
 - **An album.** Each year brings a new drawing. Every member has all of them from their first year on, without paying again, and picks the one beside their name.
 - **A postcard**, saved as a picture.
 - **A postmark on a finished day**, in place of Today's drawing.
 - **A signed key.** The badge is a key made for one account. The server checks it by itself, whichever way it arrives. It never expires, and no server contacts anyone about it.
 - **Getting it.** "Get my badge" opens a small page of its own, supporter.open-todo.app, which checks the support and leads back with the key. Pasting the key works too.
+- **The supporter service**, `cmd/opentodo-supporter`, run by the project. It is built and tested here; it goes online only on the maintainer's yes.
 - **In the native apps** the coffee and GitHub Sponsors links of About are hidden, with the rest of the invitation.
 
 ## Out of Scope
 
-- The supporter service, which checks the support and signs keys: its own change, once the maintainer has approved its design. The contract between the two, and what the service must hold to, is in `design.md`.
 - Any function, theme or app icon for members only.
 - Showing the stamp to other people, and a badge for a whole server.
 - Reminders to pay, counters, and prices inside the app.
@@ -41,6 +42,7 @@ This change advances no ROADMAP.md item.
 ## Impact
 
 - Server: `internal/sync/ops.go` (`user_prefs.supporter`, `user_prefs.supporter_look`), a new `internal/supporter` (the account code, parsing and checking a key), `internal/sync/apply.go` (refusing a key that does not verify), a new `internal/httpapi/supporter.go`, `internal/httpapi/demo.go`.
+- Service: `cmd/opentodo-supporter`, `internal/supporterd`; `internal/clientip`, shared with the push relay.
 - Web: `web/src/app/supporter/` (loaded when needed), `SidebarFooter.tsx`, `AboutSection.tsx`, Today's empty view.
-- Docs: a page for people, `docs/api.md`, `docs/sync.md`, `docs/design-decisions.md`.
+- Docs: a page for people, `docs/supporter-service.md`, `docs/api.md`, `docs/sync.md`, `docs/design-decisions.md`.
 - First load: the 18 px stamp only; measured with `make bundle-budget`.

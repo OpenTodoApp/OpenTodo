@@ -1,0 +1,1 @@
+- **A badge for people who support OpenTodo.** Whoever sponsors on GitHub or buys a coffee, once or every month, now or in the past, can add a stamp with the year of their support: Settings → About → Support OpenTodo. It is theirs for good and unlocks nothing: every feature stays free for everyone. Your server checks the badge by itself and contacts nobody.

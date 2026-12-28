@@ -105,6 +105,8 @@ export const ERROR_MESSAGES: Record<string, string> = {
   identity_taken: msg('This identity is already linked to another account.'),
   insufficient_scope: msg('This token or session is not allowed to do this: {detail}'),
   token_restricted: msg('This token is limited to chosen workspaces and cannot do this.'),
+  supporter_key_invalid: msg('This key is not valid. Copy it again, from the first letter to the last.'),
+  supporter_other_account: msg('This key was made for another account. Get your badge again from this one; it costs nothing.'),
   token_required: msg('Only an app with its own API token can do this.'),
   insufficient_storage: msg('The server does not have enough disk space.'),
   integrity: msg('The archive is damaged: {detail}'),

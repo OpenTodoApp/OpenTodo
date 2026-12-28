@@ -21,6 +21,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/OpenTodoApp/opentodo/internal/clientip"
 	"github.com/OpenTodoApp/opentodo/internal/pushrelay"
 	"github.com/OpenTodoApp/opentodo/internal/pushrelay/relaytest"
 )
@@ -72,7 +73,7 @@ func TestClientIPHeaderOnlyFromTrustedPeers(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	ip := clientIP("X-Forwarded-For", cfg.trusted)
+	ip := clientip.From("X-Forwarded-For", cfg.trusted)
 	for _, c := range []struct{ peer, header, want string }{
 		{"127.0.0.1:1", "203.0.113.9", "203.0.113.9"},
 		{"[::1]:1", "spoof, 203.0.113.9", "203.0.113.9"},

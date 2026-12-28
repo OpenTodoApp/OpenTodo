@@ -319,6 +319,8 @@ Auth column: **none** = public; **yes** = any session or token (a `read` token o
 | GET | `/api/v1/apps` | yes | the person's apps of the OpenTodo family → `{apps: [{app, url}]}`; see [Your apps](#your-apps) |
 | PUT | `/api/v1/apps/self` | token (not `read`, not `agent`) | the calling app adds its own address, or updates it, `{app, url}` → `{apps}` |
 | DELETE | `/api/v1/apps/self` | token (not `read`, not `agent`) | the calling app leaves the list → 204 |
+| GET | `/api/v1/supporter` | session | `{account}`: the code a supporter's key is made for; see [Supporter badge](#supporter-badge) |
+| PUT | `/api/v1/supporter` | session | `{key}` adds the supporter badge → `{year, day, stamps}`; see [Supporter badge](#supporter-badge) |
 | POST | `/api/v1/tasks/{id}/split` | yes (not `read`, not `agent`) | change a recurring task from a later occurrence on, `{from, changes}` → the new series; see [This and following](#this-and-following) |
 | POST | `/api/v1/time-entries` | yes (not `read`; `agent` through the [agent routes](#agent-tokens)) | `{taskId}` starts an entry (the running one ends at its start), or `{taskId, startedAt, endedAt, note?}` logs a closed one → 201 |
 | POST | `/api/v1/time-entries/stop` | yes (not `read`; `agent` through the [agent routes](#agent-tokens)) | stop your running entry → the entry; 404 when none runs |
@@ -876,6 +878,15 @@ The person's apps of the OpenTodo family ([Your apps](your-apps.md), OpenSpec ch
 - `DELETE /api/v1/apps/self` removes the calling token's entry (`204`, also when there is none). Revoking the token does the same.
 
 All three accept a token [limited to workspaces](#token-scopes). The list is `user_prefs.apps`; the server never requests the addresses. Errors: `400 invalid_input` for a bad `app` or `url`, or a list with 12 apps; `401` without credentials; `403 insufficient_scope` for a `read` or `agent` token on the two writes, `403 token_required` for a browser session, `403 demo_restricted` on a demo.
+
+### Supporter badge
+
+The thank-you for people who support OpenTodo (OpenSpec change `supporting-member`). It is a signed key, made for one account; it unlocks nothing and never expires. The server checks it with the project's public key and asks nobody.
+
+- `GET /api/v1/supporter` answers `{"account": "<43 characters>"}`, the account's code: a hash of its random id, which tells nothing about the person or the server.
+- `PUT /api/v1/supporter` with `{"key": "OT1.…"}` adds the badge and answers `{"year": 2026, "day": "2026-12-28", "stamps": []}`: the first year of support, the day the key was made and the special stamps (`first`, `helper`). Sending the same key again writes nothing.
+
+The badge is `user_prefs.supporter`; an empty value takes it off. Every way of writing that field checks the key: through sync a wrong one is refused alone, with the reason `invalid`. Errors: `400 supporter_key_invalid` for a key that is malformed or whose signature does not match, `400 supporter_other_account` for one made for another account; `401` without a session; `403 session_required` for an API token; `403 demo_restricted` on a demo; `429 rate_limited` after 30 keys in an hour.
 
 ### One occurrence alone
 
@@ -2994,6 +3005,8 @@ Every error answers `{"error":{"code","message"}}`; some validation errors add `
 | `session_required` | 403 | `POST /api/v1/assistant/turn` with an API token: the assistant is used from the app while signed in; confirming a restore or deleting a safety copy with an API token |
 | `unknown_skill` | 400 | `POST /api/v1/assistant/turn` naming a skill id the server does not have |
 | `insufficient_scope` | 403 | a write route or `/api/v1/sync` called with a `read` API token, or with an `agent` token outside the [agent content routes](#agent-tokens); `/api/v1/me/agent-access` with either |
+| `supporter_key_invalid` | 400 | the key of a [supporter badge](#supporter-badge) is malformed or its signature does not match |
+| `supporter_other_account` | 400 | the key of a [supporter badge](#supporter-badge) was made for another account |
 | `token_required` | 403 | a browser session on a route where an app acts with its own token ([Your apps](#your-apps)) |
 | `token_restricted` | 403 | a token limited to workspaces ([token-workspaces](#token-scopes)) on a route over the whole account, or a create or move into another workspace |
 | `demo_token` | 403 | `POST /api/v1/demo/sandbox` without a valid, unused creation token |
