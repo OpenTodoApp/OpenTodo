@@ -420,6 +420,10 @@ func (s *Server) handleGoogleStart(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusConflict, "google_not_configured", "the server owner has not set up a Google client for calendar sync")
 		return
 	}
+	if !calsync.GoogleClientIDValid(client.ID) {
+		writeError(w, http.StatusConflict, "google_client_id_invalid", "the server's Google client ID is not one Google issues: it ends in .apps.googleusercontent.com")
+		return
+	}
 	redirect := s.googleRedirectURI(r)
 	if !pageOriginIs(r.Header.Get("Origin"), redirect) {
 		writeError(w, http.StatusConflict, "base_url_mismatch", "Google would return to "+redirect+", not to the address this page is open at: set OPENTODO_BASE_URL to the address people open OpenTodo at")

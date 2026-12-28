@@ -149,6 +149,7 @@
                   "form_expired",
                   "form_invalid",
                   "form_unavailable",
+                  "google_client_id_invalid",
                   "google_not_configured",
                   "group_exists",
                   "habit_shared",
@@ -11639,7 +11640,7 @@
     },
     "/api/v1/calendar-sync/google/start": {
       "post": {
-        "description": "`{connection_id?}` (to reconnect); `{url}`: Google's consent page with a single-use state (10 minutes) and a PKCE challenge; `409 google_not_configured` without a Google client; `409 base_url_mismatch` when the request's `Origin` is not the origin of the redirect address (set `OPENTODO_BASE_URL`)\n\nNeeds a recently confirmed session or second factor.",
+        "description": "`{connection_id?}` (to reconnect); `{url}`: Google's consent page with a single-use state (10 minutes) and a PKCE challenge; `409 google_not_configured` without a Google client; `409 base_url_mismatch` when the request's `Origin` is not the origin of the redirect address (set `OPENTODO_BASE_URL`); `409 google_client_id_invalid` when the client ID is not one Google issues\n\nNeeds a recently confirmed session or second factor.",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#calendar-sync"
         },
@@ -45957,7 +45958,7 @@
         "x-opentodo-policy": "owner-only"
       },
       "put": {
-        "description": "`{client_id, client_secret?}` (an empty secret removes it); `409 managed_by_environment` while `OPENTODO_GOOGLE_CLIENT_ID` and a secret are set; recorded as `settings.changed` for `calendar_sync.google_client` without values\n\nOnly the server's owner. Needs a session or an admin token; full tokens are refused.",
+        "description": "`{client_id, client_secret?}` (an empty secret removes it); `400 google_client_id_invalid` for an ID that is not one Google issues; `409 managed_by_environment` while `OPENTODO_GOOGLE_CLIENT_ID` and a secret are set; recorded as `settings.changed` for `calendar_sync.google_client` without values\n\nOnly the server's owner. Needs a session or an admin token; full tokens are refused.",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#calendar-sync"
         },

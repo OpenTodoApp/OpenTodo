@@ -21773,6 +21773,9 @@
   "This is managed by the operator of this hosted service.": [
     "web/src/lib/i18n/errors.ts"
   ],
+  "This is not a Google client ID. Copy the Client ID from the Google client: it ends in .apps.googleusercontent.com.": [
+    "web/src/lib/i18n/errors.ts"
+  ],
   "This is not a usable OpenTodo backup: {detail}": [
     "web/src/lib/restore.ts"
   ],
