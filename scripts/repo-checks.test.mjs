@@ -811,6 +811,18 @@ test('the package managers are published for final tags after the release, each 
     const used = [...new Set([...job.matchAll(/secrets\.([A-Z0-9_]+)/g)].map((m) => m[1]))].sort()
     assert.deepEqual(used, [...secrets].sort(), `${id} reads only its own secrets`)
   }
+  // The Home Assistant add-on: the release starts its repository's Follow OpenTodo workflow,
+  // which builds the add-on's image before offering it; a missing App only warns.
+  const ha = jobs.homeassistant
+  assert.ok(ha, 'packages.yml has a homeassistant job')
+  assert.deepEqual(needsOf(ha), ['release'], 'the add-on is started only after the release')
+  assert.match(ha, /^ {4}if: needs\.release\.outputs\.publish == 'true'$/m, 'the add-on is started only when asked')
+  assert.match(ha, /^ {4}environment: release$/m)
+  assert.deepEqual([...new Set([...ha.matchAll(/secrets\.([A-Z0-9_]+)/g)].map((m) => m[1]))].sort(), ['PACKAGES_APP_ID', 'PACKAGES_APP_KEY'])
+  assert.match(ha, /^ {10}repositories: opentodo-homeassistant-addons$/m, 'the token reaches the add-on repository only')
+  assert.match(ha, /^ {10}permission-contents: write$/m, 'the token gets Contents write, which the dispatch needs')
+  assert.doesNotMatch(ha, /permission-(?!contents)/, 'the token asks for no other permission')
+  assert.match(ha, /::warning::Home Assistant add-on skipped: /, 'without the App the job warns and succeeds')
   assert.match(jobs.aur, /SHA256:RFzBCUItH9LZS0cKB5UE6ceAYhBD5C8GeOBip8Z11\+4/, "the AUR host key is checked against its published fingerprint")
   for (const id of ['linux-repo', 'server-repo']) assert.match(jobs[id], /sha256sum -c -/, `${id} takes only files that match SHA256SUMS`)
   assert.deepEqual(needsOf(jobs.check), ['release', ...Object.keys(secretsOf)], 'the check runs after every publish job')
