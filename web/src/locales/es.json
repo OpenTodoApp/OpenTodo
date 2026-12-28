@@ -8734,5 +8734,6 @@
   "Collapse all subtasks": "Contraer todas las subtareas",
   "Expand all subtasks": "Expandir todas las subtareas",
   "Ring on time": "Sonar a tiempo",
-  "For phones that hold reminders back. Android lists them as alarms.": "Para teléfonos que retrasan los recordatorios. Android los muestra como alarmas."
+  "For phones that hold reminders back. Android lists them as alarms.": "Para teléfonos que retrasan los recordatorios. Android los muestra como alarmas.",
+  "New saved location: {name}": "Nuevo lugar guardado: {name}"
 }

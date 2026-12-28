@@ -8734,5 +8734,6 @@
   "Collapse all subtasks": "Tüm alt görevleri daralt",
   "Expand all subtasks": "Tüm alt görevleri genişlet",
   "Ring on time": "Zamanında çal",
-  "For phones that hold reminders back. Android lists them as alarms.": "Hatırlatıcıları geciktiren telefonlar için. Android bunları alarm olarak gösterir."
+  "For phones that hold reminders back. Android lists them as alarms.": "Hatırlatıcıları geciktiren telefonlar için. Android bunları alarm olarak gösterir.",
+  "New saved location: {name}": "Yeni kayıtlı konum: {name}"
 }

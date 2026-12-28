@@ -74,6 +74,18 @@ func (snap *snapshot) apply(cs ChangeSet) {
 					snap.sections[ch.EntityID] = opsync.StringOf(name)
 				}
 			}
+		case "place":
+			// A saved location planned earlier in the turn (agent-locations D6)
+			// is matched like a stored one.
+			if p, ok := snap.places[ch.EntityID]; ok || ch.Create {
+				if snap.places == nil {
+					snap.places = map[string]opsync.Entity{}
+				}
+				if !ok {
+					p = opsync.Entity{"id": raw(ch.EntityID)}
+				}
+				snap.places[ch.EntityID] = merge(p, ch.Patch)
+			}
 		case "label":
 			if _, ok := snap.labels[ch.EntityID]; ok || ch.Create {
 				l := merge(opsync.Entity{"id": raw(ch.EntityID)}, ch.Patch)

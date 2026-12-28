@@ -8734,5 +8734,6 @@
   "Collapse all subtasks": "Alle Unteraufgaben einklappen",
   "Expand all subtasks": "Alle Unteraufgaben ausklappen",
   "Ring on time": "Pünktlich klingeln",
-  "For phones that hold reminders back. Android lists them as alarms.": "Für Handys, die Erinnerungen zurückhalten. Android führt sie als Wecker."
+  "For phones that hold reminders back. Android lists them as alarms.": "Für Handys, die Erinnerungen zurückhalten. Android führt sie als Wecker.",
+  "New saved location: {name}": "Neuer gespeicherter Ort: {name}"
 }
