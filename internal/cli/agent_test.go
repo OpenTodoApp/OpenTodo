@@ -642,6 +642,8 @@ func TestDryRunSendsNoWrites(t *testing.T) {
 		{"notes", "add", "Dry note", "--body", "- item"},
 		{"notes", "edit", "Meeting", "--body", "replaced"},
 		{"notes", "append", "Meeting", "- decided"},
+		{"notes", "pin", "Meeting"},
+		{"notes", "unpin", "Meeting"},
 		{"notes", "rm", "Meeting"},
 		{"notes", "to-task", "Meeting"},
 		{"task", "note", "plum", "--set", "x"},

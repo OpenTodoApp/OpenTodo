@@ -1,6 +1,7 @@
 // Touch hold on a sidebar row (touch-sidebar-names, GitHub issue 1380): on touch the row's
 // menu button is not painted, so its name has the room; a hold on the row opens the menu,
 // the gesture a task row already has (task-row-context-menu "Touch: hold and release").
+// A sheet of the Notes page opens its menu the same way (notes-sheets D2).
 // One handler on the sidebar's scroller serves every row marked `data-menu-row`: the hold
 // arms with a tint, a release then presses the row's own menu button, a move ends it as a
 // scroll (or as the drag of a row that has one, which keeps its own hold in lib/dnd).
@@ -27,7 +28,7 @@ export function contextForRowMenu(e: ReactMouseEvent<HTMLElement>): void {
 
 export function holdForRowMenu(e: ReactPointerEvent<HTMLElement>): void {
   if (e.pointerType !== 'touch') return
-  const item = (e.target as Element).closest<HTMLElement>('[data-sidebar-item], [data-label-open]')
+  const item = (e.target as Element).closest<HTMLElement>('[data-sidebar-item], [data-label-open], [data-note-open]')
   const found = item?.closest('[data-menu-row]')?.querySelector<HTMLElement>('button[aria-haspopup]')
   if (!item || !found) return
   const menu: HTMLElement = found
