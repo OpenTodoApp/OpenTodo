@@ -51,6 +51,8 @@ func TestDisclosureCoversEveryReadTool(t *testing.T) {
 		"list_activity": "task titles and descriptions",
 		// Not offered in the app (mcp-views D3).
 		"list_views": "",
+		// Not offered in the app (agent-note-comments).
+		"list_note_comments": "",
 	}
 	reg := agenttools.New(nil, agenttools.Options{})
 	reads := 0

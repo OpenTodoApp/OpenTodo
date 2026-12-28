@@ -282,8 +282,9 @@ func (r *Registry) fieldBefore(ctx context.Context, uid string, o opsync.Op) (js
 }
 
 // projectOfEntity is the project an entity belongs to, for the kept-away
-// check: a project itself, a task's or section's project, and the task's for
-// its comments, reminders and time entries ("" for none).
+// check: a project itself, a task's or section's project, the task's for its
+// comments, reminders and time entries, and the note's for a comment on a
+// note ("" for none).
 func (r *Registry) projectOfEntity(ctx context.Context, uid, entity string, e opsync.Entity) (string, error) {
 	switch entity {
 	case "project":
@@ -291,6 +292,14 @@ func (r *Registry) projectOfEntity(ctx context.Context, uid, entity string, e op
 	case "task", "section", "note", "rule", "field":
 		return e.String("project_id"), nil
 	case "comment", "reminder", "time_entry", "attachment":
+		if nid := e.String("note_id"); entity == "comment" && nid != "" {
+			// A comment on a note's passage (agent-note-comments): the note's project.
+			n, err := r.get(ctx, uid, "note", nid)
+			if err != nil || n == nil {
+				return "", err
+			}
+			return n.String("project_id"), nil
+		}
 		t, err := r.get(ctx, uid, "task", e.String("task_id"))
 		if err != nil || t == nil {
 			return "", err

@@ -8724,5 +8724,7 @@
   "Wheat field": "Campo de trigo",
   "Under water": "Bajo el agua",
   "Your own picture": "Tu imagen",
-  "Couldn't load that picture. Try again when you're online.": "No se pudo cargar la imagen. Inténtalo de nuevo cuando tengas conexión."
+  "Couldn't load that picture. Try again when you're online.": "No se pudo cargar la imagen. Inténtalo de nuevo cuando tengas conexión.",
+  "{n} completed": "{n} completadas",
+  "Hide completed": "Ocultar completadas"
 }

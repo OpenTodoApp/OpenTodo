@@ -222,6 +222,8 @@ type Registry struct {
 	events EventSource
 	// eventEditor serves the calendar event tools (calendar-event-edits); nil: unavailable.
 	eventEditor EventEditor
+	// geocoder finds the point of an address an assistant wrote (agent-locations); nil: none.
+	geocoder Geocoder
 }
 
 // Options configure a Registry.
@@ -329,6 +331,8 @@ var agentAccountAllowedWrites = map[string]bool{
 	"schedule_tasks": true,
 	"trash_tasks":    true,
 	"add_comment":    true,
+	// Replying in and resolving a note's thread write only comments (agent-note-comments D4).
+	"reply_to_note_thread": true, "resolve_note_threads": true,
 }
 
 // Definitions returns the tools offered to this caller.
