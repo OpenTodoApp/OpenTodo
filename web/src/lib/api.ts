@@ -686,6 +686,8 @@ export const api = {
     request<{ results: MapResult[]; attribution?: MapAttribution }>('GET', `/api/v1/maps/search?q=${encodeURIComponent(q)}&lang=${encodeURIComponent(lang)}&limit=5${near ? `&near=${near.lat.toFixed(2)},${near.lon.toFixed(2)}` : ''}`),
   mapReverse: (lat: number, lon: number, lang: string) =>
     request<{ result: MapResult | null }>('GET', `/api/v1/maps/reverse?lat=${lat}&lon=${lon}&lang=${encodeURIComponent(lang)}`),
+  /** The map style the app loads (task-locations), fetched once to try the owner's provider (settings-see-and-try D6). */
+  mapStyle: () => request<unknown>('GET', '/api/v1/maps/style'),
   getMapsSetting: () => request<MapsSetting>('GET', '/api/v1/settings/maps'),
   putMapsSetting: (s: { enabled: boolean; tiles_url?: string; geocoder_url?: string; geocoder?: 'photon' | 'geoapify'; geocoder_key?: string }) => request<MapsSetting>('PUT', '/api/v1/settings/maps', s),
   /** Automation rules (automation-rules): the server's state, run log and switches; the rules themselves sync. */
