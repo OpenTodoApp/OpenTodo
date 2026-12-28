@@ -12,4 +12,4 @@
 ## 3. Close
 
 - [x] 3.1 Docs (`docs/notes.md` or the project guide), translations, changelog fragment, shots at 1280 and 390 light and dark. Verify: `make docs-check`, `make i18n-check`, `make shots`.
-- [ ] 3.2 `make check`; CI green.
+- [x] 3.2 `make check`; CI green.
