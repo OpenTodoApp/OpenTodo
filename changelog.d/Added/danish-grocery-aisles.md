@@ -1,0 +1,1 @@
+- **Danish grocery aisles.** Reusable shopping lists that sort into aisles now recognize Danish grocery names, such as rugbrød and sødmælk.
