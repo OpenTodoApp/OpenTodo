@@ -8724,5 +8724,7 @@
   "Wheat field": "Pšeničné pole",
   "Under water": "Pod vodou",
   "Your own picture": "Vlastní obrázek",
-  "Couldn't load that picture. Try again when you're online.": "Obrázek se nepodařilo načíst. Zkuste to znovu, až budete online."
+  "Couldn't load that picture. Try again when you're online.": "Obrázek se nepodařilo načíst. Zkuste to znovu, až budete online.",
+  "{n} completed": "Dokončeno: {n}",
+  "Hide completed": "Skrýt dokončené"
 }

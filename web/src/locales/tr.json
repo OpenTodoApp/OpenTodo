@@ -8724,5 +8724,7 @@
   "Wheat field": "Buğday tarlası",
   "Under water": "Su altı",
   "Your own picture": "Kendi resmin",
-  "Couldn't load that picture. Try again when you're online.": "Resim yüklenemedi. Çevrimiçi olduğunda yeniden dene."
+  "Couldn't load that picture. Try again when you're online.": "Resim yüklenemedi. Çevrimiçi olduğunda yeniden dene.",
+  "{n} completed": "{n} tamamlandı",
+  "Hide completed": "Tamamlananları gizle"
 }
