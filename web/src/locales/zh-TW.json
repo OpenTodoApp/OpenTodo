@@ -2051,6 +2051,7 @@
   "Feed URL": "Feed 網址",
   "Feedback and problems": "意見回饋與問題回報",
   "Feeds": "Feed",
+  "Feel": "手感",
   "Fetch from Todoist": "從 Todoist 取得",
   "Fetching more…": "正在取得更多…",
   "Fetching older activity…": "正在取得較早的活動…",
@@ -2503,6 +2504,7 @@
   "How people who share a project with you see you.": "與你共用專案的人如何看待你。",
   "How quick add reads what you type, and where new tasks go.": "快速新增如何解讀你輸入的內容，以及新任務的去向。",
   "How quick add reads what you type, on this device.": "快速新增如何在這部裝置上解讀你輸入的內容。",
+  "How they reach you": "如何送達",
   "How to connect a calendar app": "如何連接行事曆應用程式",
   "How to install": "如何安裝",
   "How to use it": "使用方式",
@@ -3835,6 +3837,7 @@
   "On a task page: open the next task of the list it was opened from": "在任務頁面：開啟來源列表中的下一個任務",
   "On a task page: open the parent task": "在任務頁面：開啟上層任務",
   "On a task page: open the previous task of that list": "在任務頁面：開啟該列表中的上一個任務",
+  "On all your devices": "在所有裝置上",
   "On all your devices. Urgent reminders still ring.": "同步至所有裝置。緊急提醒仍會響鈴。",
   "On drop: {rule}": "放下時：{rule}",
   "On for everyone": "對所有人啟用",
@@ -6411,6 +6414,7 @@
   "Travel|icon category": "旅行",
   "Trello board (JSON)": "Trello 看板（JSON）",
   "Try again": "再試一次",
+  "Try something new": "試試新功能",
   "Try the demo": "試用示範",
   "Tududi (database)": "Tududi（資料庫）",
   "Tue": "週二",
@@ -8728,5 +8732,7 @@
   "{n} completed": "已完成 {n} 項",
   "Hide completed": "隱藏已完成",
   "Collapse all subtasks": "收合所有子任務",
-  "Expand all subtasks": "展開所有子任務"
+  "Expand all subtasks": "展開所有子任務",
+  "Ring on time": "準時響起",
+  "For phones that hold reminders back. Android lists them as alarms.": "適用於會延遲提醒的手機。Android 會將其列為鬧鐘。"
 }

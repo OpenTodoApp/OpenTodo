@@ -1941,6 +1941,7 @@
   "Include habits": "Alışkanlıkları dahil et",
   "Feedback and problems": "Geri bildirim ve sorunlar",
   "Feeds": "Akışlar",
+  "Feel": "His",
   "Fetch from Todoist": "Todoist’ten al",
   "Fetching more…": "Daha fazlası alınıyor…",
   "Fetching older activity…": "Daha eski etkinlikler alınıyor…",
@@ -2348,6 +2349,7 @@
   "How people who share a project with you see you.": "Sizinle bir projeyi paylaşan kişilerin sizi nasıl gördüğü.",
   "How quick add reads what you type, and where new tasks go.": "Hızlı ekle’nin yazdıklarınızı nasıl okuduğu ve yeni görevlerin nereye gittiği.",
   "How quick add reads what you type, on this device.": "Bu cihazda hızlı ekle’nin yazdıklarınızı nasıl okuduğu.",
+  "How they reach you": "Size nasıl ulaşır",
   "How to connect a calendar app": "Takvim uygulaması nasıl bağlanır",
   "How to install": "Nasıl kurulur",
   "How to use it": "Nasıl kullanılır",
@@ -3556,6 +3558,7 @@
   "On a task page: open the next task of the list it was opened from": "Görev sayfasında: açıldığı listedeki sonraki görevi aç",
   "On a task page: open the parent task": "Görev sayfasında: üst görevi aç",
   "On a task page: open the previous task of that list": "Görev sayfasında: o listedeki önceki görevi aç",
+  "On all your devices": "Tüm cihazlarınızda",
   "On all your devices. Urgent reminders still ring.": "Tüm cihazlarında. Acil hatırlatıcılar yine çalar.",
   "On drop: {rule}": "Bırakınca: {rule}",
   "On for everyone": "Herkes için açık",
@@ -5931,6 +5934,7 @@
   "Travel|icon category": "Seyahat",
   "Trello board (JSON)": "Trello panosu (JSON)",
   "Try again": "Tekrar dene",
+  "Try something new": "Yeni bir şey deneyin",
   "Try the demo": "Demoyu dene",
   "Tududi (database)": "Tududi (veritabanı)",
   "Tue": "Sal",
@@ -8728,5 +8732,7 @@
   "{n} completed": "{n} tamamlandı",
   "Hide completed": "Tamamlananları gizle",
   "Collapse all subtasks": "Tüm alt görevleri daralt",
-  "Expand all subtasks": "Tüm alt görevleri genişlet"
+  "Expand all subtasks": "Tüm alt görevleri genişlet",
+  "Ring on time": "Zamanında çal",
+  "For phones that hold reminders back. Android lists them as alarms.": "Hatırlatıcıları geciktiren telefonlar için. Android bunları alarm olarak gösterir."
 }

@@ -2050,6 +2050,7 @@
   "Feed URL": "URL del canal",
   "Feedback and problems": "Comentaris i problemes",
   "Feeds": "Canals",
+  "Feel": "Sensació",
   "Fetch from Todoist": "Porta-ho de Todoist",
   "Fetching more…": "S’estan carregant més…",
   "Fetching older activity…": "S’està carregant l’activitat anterior…",
@@ -2502,6 +2503,7 @@
   "How people who share a project with you see you.": "Com et veuen les persones que comparteixen un projecte amb tu.",
   "How quick add reads what you type, and where new tasks go.": "Com interpreta l’afegiment ràpid el que escrius, i on van les tasques noves.",
   "How quick add reads what you type, on this device.": "Com interpreta l’afegiment ràpid el que escrius, en aquest dispositiu.",
+  "How they reach you": "Com t’arriben",
   "How to connect a calendar app": "Com connectar una aplicació de calendari",
   "How to install": "Com s’instal·la",
   "How to use it": "Com fer-la servir",
@@ -3834,6 +3836,7 @@
   "On a task page: open the next task of the list it was opened from": "A la pàgina d’una tasca: obre la tasca següent de la llista des d’on es va obrir",
   "On a task page: open the parent task": "A la pàgina d’una tasca: obre la tasca mare",
   "On a task page: open the previous task of that list": "A la pàgina d’una tasca: obre la tasca anterior d’aquella llista",
+  "On all your devices": "A tots els teus dispositius",
   "On all your devices. Urgent reminders still ring.": "A tots els teus dispositius. Els recordatoris urgents continuen sonant.",
   "On drop: {rule}": "En deixar-la anar: {rule}",
   "On for everyone": "Activat per a tothom",
@@ -6410,6 +6413,7 @@
   "Travel|icon category": "Viatges",
   "Trello board (JSON)": "Tauler de Trello (JSON)",
   "Try again": "Torna-ho a provar",
+  "Try something new": "Prova alguna cosa nova",
   "Try the demo": "Prova la demostració",
   "Tududi (database)": "Tududi (base de dades)",
   "Tue": "dt.",
@@ -8728,5 +8732,7 @@
   "{n} completed": "{n} completades",
   "Hide completed": "Amaga les completades",
   "Collapse all subtasks": "Plega totes les subtasques",
-  "Expand all subtasks": "Desplega totes les subtasques"
+  "Expand all subtasks": "Desplega totes les subtasques",
+  "Ring on time": "Sona a l’hora",
+  "For phones that hold reminders back. Android lists them as alarms.": "Per a telèfons que retarden els recordatoris. Android els mostra com a alarmes."
 }

@@ -407,7 +407,7 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "A few aims for the quarter and the week": [
-    "web/src/app/MoreFeaturesSheet.tsx"
+    "web/src/app/personalFeatures.ts"
   ],
   "A few older notes come back each day, one at a time.": [
     "web/src/lib/settingsCopy.ts"
@@ -1797,6 +1797,7 @@
     "web/src/app/SyncScopeField.tsx"
   ],
   "All features": [
+    "web/src/app/TrySomethingNew.tsx",
     "web/src/app/settingsSections.ts"
   ],
   "All issues": [
@@ -3010,7 +3011,7 @@
     "web/src/app/menus/projectMenu.tsx"
   ],
   "Billable work and the text for the invoice": [
-    "web/src/app/MoreFeaturesSheet.tsx"
+    "web/src/app/personalFeatures.ts"
   ],
   "Billing": [
     "web/src/app/task-detail/BillingGroup.tsx",
@@ -4282,6 +4283,7 @@
     "web/src/lib/assistant.ts"
   ],
   "Colours": [
+    "web/src/app/AppearanceSection.tsx",
     "web/src/ui/AccentPicker.tsx"
   ],
   "Column menu for {title}": [
@@ -5847,6 +5849,7 @@
     "web/src/app/auditFormat.ts"
   ],
   "Delivery channels": [
+    "web/src/app/settingsPages.tsx",
     "web/src/app/settingsSections.ts",
     "web/src/lib/settingsCopy.ts"
   ],
@@ -7614,6 +7617,9 @@
   "Feeds": [
     "web/src/app/CalendarsSettings.tsx"
   ],
+  "Feel": [
+    "web/src/app/AppearanceSection.tsx"
+  ],
   "Fetch from Todoist": [
     "web/src/app/ImportScreen.tsx"
   ],
@@ -8116,6 +8122,9 @@
   ],
   "For example: every Friday at five, make tasks in Errands from my Groceries note.": [
     "web/src/app/routines/DescribeIt.tsx"
+  ],
+  "For phones that hold reminders back. Android lists them as alarms.": [
+    "web/src/lib/settingsCopy.ts"
   ],
   "For providers that send no email confirmation, such as Synology SSO Server. Such a sign-in can create an account but never links to an existing one. Turn on only for a provider you control, where people cannot choose their own address.": [
     "web/src/app/SsoPanel.tsx"
@@ -9200,6 +9209,9 @@
   ],
   "How quick add reads what you type, on this device.": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "How they reach you": [
+    "web/src/app/settingsPages.tsx"
   ],
   "How to connect a calendar app": [
     "web/src/app/CaldavPanel.tsx"
@@ -10543,6 +10555,7 @@
   ],
   "Layout": [
     "web/src/app/calendar/ProjectCalendar.tsx",
+    "web/src/app/settingsPages.tsx",
     "web/src/app/settingsSections.ts",
     "web/src/app/task-list/ListChrome.tsx",
     "web/src/app/views/DisplayOptionsBody.tsx"
@@ -10850,6 +10863,7 @@
     "web/src/app/assistant/ComposerCapture.tsx"
   ],
   "Lists": [
+    "web/src/app/AppearanceSection.tsx",
     "web/src/app/CaldavPanel.tsx",
     "web/src/app/calendar/PlanPanel.tsx",
     "web/src/app/issueProviders.ts"
@@ -13481,6 +13495,7 @@
     "web/src/app/habits/partners/PartnerMessages.tsx",
     "web/src/app/notes/NoteEditor.tsx",
     "web/src/app/notes/NoteRow.tsx",
+    "web/src/app/surfaces/projectNotes.ts",
     "web/src/app/task-detail/TimeTab.tsx",
     "web/src/lib/assistantBlocks.ts",
     "web/src/lib/callout.ts",
@@ -14119,6 +14134,7 @@
     "web/src/app/NotificationsSettings.tsx",
     "web/src/app/ShellNotifications.tsx",
     "web/src/app/SsoPanel.tsx",
+    "web/src/app/TrySomethingNew.tsx",
     "web/src/app/TwoFactorPanel.tsx",
     "web/src/app/assistant/AssistantSettings.tsx",
     "web/src/app/settingsStatus.ts"
@@ -14161,6 +14177,9 @@
   ],
   "On a task page: open the previous task of that list": [
     "web/src/lib/shortcuts.ts"
+  ],
+  "On all your devices": [
+    "web/src/app/SettingsView.tsx"
   ],
   "On all your devices. Urgent reminders still ring.": [
     "web/src/lib/settingsCopy.ts"
@@ -16201,6 +16220,7 @@
     "web/src/app/NotificationsSettings.tsx"
   ],
   "Push notifications": [
+    "web/src/app/settingsPages.tsx",
     "web/src/app/settingsSections.ts"
   ],
   "Push notifications are off for this device": [
@@ -17441,6 +17461,9 @@
   ],
   "Rights": [
     "web/src/app/PublicLinksSection.tsx"
+  ],
+  "Ring on time": [
+    "web/src/lib/settingsCopy.ts"
   ],
   "Role": [
     "web/src/app/InviteLinksSection.tsx",
@@ -18731,6 +18754,7 @@
   "Show all ({n})": [
     "web/src/app/ActivityPanel.tsx",
     "web/src/app/ProjectNotesGroup.tsx",
+    "web/src/app/surfaces/projectNotes.ts",
     "web/src/app/task-detail/CompletionHistory.tsx"
   ],
   "Show all routines": [
@@ -18970,6 +18994,7 @@
     "web/src/app/people/words.ts"
   ],
   "Sidebar": [
+    "web/src/app/settingsPages.tsx",
     "web/src/app/themes/tokenNames.ts",
     "web/src/lib/settingsCopy.ts"
   ],
@@ -20193,7 +20218,7 @@
     "web/src/app/goals/GoalForm.tsx"
   ],
   "Targets with a date and progress": [
-    "web/src/app/MoreFeaturesSheet.tsx"
+    "web/src/app/personalFeatures.ts"
   ],
   "Task": [
     "web/src/app/FieldColumns.tsx",
@@ -20223,6 +20248,7 @@
   ],
   "Task details": [
     "web/src/app/PanelHost.tsx",
+    "web/src/app/settingsPages.tsx",
     "web/src/app/task-detail/TaskDialog.tsx",
     "web/src/lib/settingsCopy.ts"
   ],
@@ -20323,7 +20349,7 @@
     "web/src/app/notes/NotesPage.tsx"
   ],
   "Tasks by the energy they need": [
-    "web/src/app/MoreFeaturesSheet.tsx"
+    "web/src/app/personalFeatures.ts"
   ],
   "Tasks for a place, on a map": [
     "web/src/lib/features.ts"
@@ -21990,10 +22016,12 @@
     "web/src/lib/demo.ts"
   ],
   "This device": [
+    "web/src/app/AppearanceSection.tsx",
     "web/src/app/RelaySettings.tsx",
     "web/src/app/assistant/AssistantSettings.tsx",
     "web/src/app/routines/RoutinesDevice.tsx",
-    "web/src/lib/settingsCopy.ts"
+    "web/src/lib/settingsCopy.ts",
+    "web/src/ui/patterns/SettingsSection.tsx"
   ],
   "This device couldn't keep that picture. Try a smaller one.": [
     "web/src/app/AppearanceSection.tsx",
@@ -22039,7 +22067,9 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "This device only": [
-    "web/src/app/SettingsView.tsx"
+    "web/src/app/AppearanceSection.tsx",
+    "web/src/app/SettingsView.tsx",
+    "web/src/ui/patterns/SettingsSection.tsx"
   ],
   "This device only.": [
     "web/src/lib/settingsCopy.ts"
@@ -22647,7 +22677,7 @@
     "web/src/lib/stats.ts"
   ],
   "This week or next, without a date": [
-    "web/src/app/MoreFeaturesSheet.tsx"
+    "web/src/app/personalFeatures.ts"
   ],
   "This week, {count} of {target}": [
     "web/src/app/habits/TargetBar.tsx"
@@ -23296,6 +23326,9 @@
     "web/src/app/notes/TranscribeDialog.tsx",
     "web/src/app/task-detail/AttachmentsRow.tsx"
   ],
+  "Try something new": [
+    "web/src/app/TrySomethingNew.tsx"
+  ],
   "Try the demo": [
     "web/src/app/AuthScreen.tsx"
   ],
@@ -23369,6 +23402,7 @@
   ],
   "Turn on": [
     "web/src/app/FeatureOff.tsx",
+    "web/src/app/TrySomethingNew.tsx",
     "web/src/app/TwoFactorPanel.tsx",
     "web/src/app/VoiceSettings.tsx"
   ],
@@ -23962,6 +23996,7 @@
     "web/src/app/routines/RoutineEditor.tsx",
     "web/src/app/routines/wordPicker.tsx",
     "web/src/app/routines/words.tsx",
+    "web/src/app/surfaces/projectNotes.ts",
     "web/src/app/task-detail/AttachmentsRow.tsx",
     "web/src/lib/assistantBlocks.ts",
     "web/src/lib/noteLinks.ts",
@@ -24621,6 +24656,7 @@
     "web/src/app/BackupsPanel.tsx"
   ],
   "Weekly digest": [
+    "web/src/app/settingsPages.tsx",
     "web/src/app/settingsSections.ts",
     "web/src/lib/settingsCopy.ts"
   ],
@@ -24855,7 +24891,7 @@
     "web/src/app/SettingsView.tsx"
   ],
   "Who you know, and what is open with them": [
-    "web/src/app/MoreFeaturesSheet.tsx"
+    "web/src/app/personalFeatures.ts"
   ],
   "Whole goal": [
     "web/src/app/goals/GoalPage.tsx"
@@ -28762,7 +28798,8 @@
     "web/src/app/assistant/blocks/DeadlinesBlock.tsx"
   ],
   "{n, plural, one {# more feature} other {# more features}}": [
-    "web/src/app/MoreFeaturesEntry.tsx"
+    "web/src/app/MoreFeaturesEntry.tsx",
+    "web/src/app/TrySomethingNew.tsx"
   ],
   "{n, plural, one {# more file was left out: a share takes at most 10.} other {# more files were left out: a share takes at most 10.}}": [
     "web/src/app/ShareCapture.tsx"

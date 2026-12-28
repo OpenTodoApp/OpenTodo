@@ -13,6 +13,8 @@ Each row is a design choice the maintainer made, newest first. Read this page be
 
 | Date | Decision | From |
 | --- | --- | --- |
+| 2026-12-28 | A settings page shows what its choices do ("A · See while you choose"): controls on the left, a preview drawn from sample data with the real rows beside them (above them on a phone), one line per row with no description, and where it applies said once beside the title. Lists and flows open as detail views, so no page has a third level. Summary cards with a drawer ("B") and one list of drill-ins ("C") were not chosen. | `settings-see-and-try` |
+| 2026-12-28 | A choice of provider (maps, address search, speech) is a card per provider with one line, the recommended one first, and a Try it that checks and saves; no separate Save. The Settings home offers the features that are off as "Try something new" cards with a sample and Turn on, taken from "B". | `settings-see-and-try` |
 | 2026-12-28 | Pictures that come with OpenTodo sit as tiles in the Background picture row, your own picture first, one tap to keep one; picking one redraws it on the device like your own, so nothing else changes. A dialog with the pictures behind a button was rejected. | `background-presets` |
 | 2026-12-28 | Orbit in People is rings around the user ("A"): the ring is how often, further out is longer ago, with the same people as a list beside it. A line per rhythm ("B") and half rings over everyone ("C") were not chosen. | `people-orbit` |
 | 2026-12-28 | In Today the people whose day it is, and up to three it is time to hear from, are pills under a heading above the tasks ("A"); a group in the list ("B") and one sentence ("C") were not chosen. | `people-in-touch` |

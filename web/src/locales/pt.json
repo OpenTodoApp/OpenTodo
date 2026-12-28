@@ -1938,6 +1938,7 @@
   "Include habits": "Incluir hábitos",
   "Feedback and problems": "Feedback e problemas",
   "Feeds": "Feeds",
+  "Feel": "Sensação",
   "Fetching more…": "Buscando mais…",
   "Fetching older activity…": "Buscando atividade mais antiga…",
   "Fetching older updates…": "Buscando atualizações mais antigas…",
@@ -2284,6 +2285,7 @@
   "How often": "Com que frequência",
   "How people who share a project with you see you.": "Como as pessoas que compartilham um projeto com você veem você.",
   "How quick add reads what you type, on this device.": "Como a adição rápida lê o que você digita, neste dispositivo.",
+  "How they reach you": "Como chegam até você",
   "How to connect a calendar app": "Como conectar um app de calendário",
   "How to install": "Como instalar",
   "How to use it": "Como usar",
@@ -3354,6 +3356,7 @@
   "On a task page: open the next task of the list it was opened from": "Na página de uma tarefa: abrir a tarefa seguinte da lista de onde foi aberta",
   "On a task page: open the parent task": "Na página de uma tarefa: abrir a tarefa pai",
   "On a task page: open the previous task of that list": "Na página de uma tarefa: abrir a tarefa anterior dessa lista",
+  "On all your devices": "Em todos os seus dispositivos",
   "On all your devices. Urgent reminders still ring.": "Em todos os seus dispositivos. Os lembretes urgentes continuam a tocar.",
   "On drop: {rule}": "Ao largar: {rule}",
   "On for everyone": "Ligado para todos",
@@ -5449,6 +5452,7 @@
   "Travel|icon category": "Viagens",
   "Trello board (JSON)": "Quadro do Trello (JSON)",
   "Try again": "Tentar de novo",
+  "Try something new": "Experimente algo novo",
   "Try the demo": "Experimentar a demonstração",
   "Tue": "ter",
   "Tuesday": "Terça-feira",
@@ -8728,5 +8732,7 @@
   "{n} completed": "{n} concluídas",
   "Hide completed": "Ocultar concluídas",
   "Collapse all subtasks": "Recolher todas as subtarefas",
-  "Expand all subtasks": "Expandir todas as subtarefas"
+  "Expand all subtasks": "Expandir todas as subtarefas",
+  "Ring on time": "Tocar na hora",
+  "For phones that hold reminders back. Android lists them as alarms.": "Para telemóveis que atrasam os lembretes. O Android mostra-os como alarmes."
 }

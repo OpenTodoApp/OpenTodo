@@ -1900,6 +1900,7 @@
   "Include habits": "習慣を含める",
   "Feedback and problems": "フィードバックと問題",
   "Feeds": "フィード",
+  "Feel": "操作感",
   "Fetching more…": "さらに取得中…",
   "Fetching older activity…": "以前のアクティビティを取得中…",
   "Fetching older updates…": "以前の更新を取得中…",
@@ -2262,6 +2263,7 @@
   "How often": "頻度",
   "How people who share a project with you see you.": "プロジェクトを共有している人にどう表示されるか。",
   "How quick add reads what you type, on this device.": "この端末でクイック追加が入力をどう読み取るか。",
+  "How they reach you": "届け方",
   "How to connect a calendar app": "カレンダーアプリの接続方法",
   "How to install": "インストール方法",
   "How to use it": "使い方",
@@ -3385,6 +3387,7 @@
   "On a task page: open the next task of the list it was opened from": "タスクページで：開いたリストの次のタスクを開く",
   "On a task page: open the parent task": "タスクページで：親タスクを開く",
   "On a task page: open the previous task of that list": "タスクページで：そのリストの前のタスクを開く",
+  "On all your devices": "すべての端末で",
   "On all your devices. Urgent reminders still ring.": "すべてのデバイスに適用されます。緊急のリマインダーは引き続き鳴ります。",
   "On drop: {rule}": "ドロップ時：{rule}",
   "On for everyone": "全員にオン",
@@ -5550,6 +5553,7 @@
   "Travel|icon category": "旅行",
   "Trello board (JSON)": "Trello のボード（JSON）",
   "Try again": "もう一度試す",
+  "Try something new": "新しいことを試す",
   "Try the demo": "デモを試す",
   "Tududi (database)": "Tududi（データベース）",
   "Tue": "火",
@@ -8728,5 +8732,7 @@
   "{n} completed": "{n} 件完了",
   "Hide completed": "完了を隠す",
   "Collapse all subtasks": "すべてのサブタスクを折りたたむ",
-  "Expand all subtasks": "すべてのサブタスクを展開"
+  "Expand all subtasks": "すべてのサブタスクを展開",
+  "Ring on time": "時間どおりに鳴らす",
+  "For phones that hold reminders back. Android lists them as alarms.": "リマインダーを遅らせる端末向け。Android ではアラームとして表示されます。"
 }

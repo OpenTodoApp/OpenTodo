@@ -1938,6 +1938,7 @@
   "Include habits": "Gewohnheiten einbeziehen",
   "Feedback and problems": "Feedback und Probleme",
   "Feeds": "Feeds",
+  "Feel": "Gefühl",
   "Fetching more…": "Weitere werden geladen…",
   "Fetching older activity…": "Ältere Aktivität wird geladen…",
   "Fetching older updates…": "Ältere Neuigkeiten werden geladen…",
@@ -2284,6 +2285,7 @@
   "How often": "Wie oft",
   "How people who share a project with you see you.": "Wie dich Personen sehen, die ein Projekt mit dir teilen.",
   "How quick add reads what you type, on this device.": "Wie die Schnelleingabe liest, was du tippst, auf diesem Gerät.",
+  "How they reach you": "Wie sie dich erreichen",
   "How to connect a calendar app": "So verbindest du eine Kalender-App",
   "How to install": "So installierst du",
   "How to use it": "So nutzt du sie",
@@ -3354,6 +3356,7 @@
   "On a task page: open the next task of the list it was opened from": "Auf einer Aufgabenseite: die nächste Aufgabe der Liste öffnen, aus der sie geöffnet wurde",
   "On a task page: open the parent task": "Auf einer Aufgabenseite: die übergeordnete Aufgabe öffnen",
   "On a task page: open the previous task of that list": "Auf einer Aufgabenseite: die vorige Aufgabe dieser Liste öffnen",
+  "On all your devices": "Auf all deinen Geräten",
   "On all your devices. Urgent reminders still ring.": "Auf all deinen Geräten. Dringende Erinnerungen klingeln weiter.",
   "On drop: {rule}": "Beim Ablegen: {rule}",
   "On for everyone": "An für alle",
@@ -5449,6 +5452,7 @@
   "Travel|icon category": "Reisen",
   "Trello board (JSON)": "Trello-Board (JSON)",
   "Try again": "Erneut versuchen",
+  "Try something new": "Probier etwas Neues",
   "Try the demo": "Demo ausprobieren",
   "Tue": "Di",
   "Tuesday": "Dienstag",
@@ -8728,5 +8732,7 @@
   "{n} completed": "{n} erledigt",
   "Hide completed": "Erledigte ausblenden",
   "Collapse all subtasks": "Alle Unteraufgaben einklappen",
-  "Expand all subtasks": "Alle Unteraufgaben ausklappen"
+  "Expand all subtasks": "Alle Unteraufgaben ausklappen",
+  "Ring on time": "Pünktlich klingeln",
+  "For phones that hold reminders back. Android lists them as alarms.": "Für Handys, die Erinnerungen zurückhalten. Android führt sie als Wecker."
 }

@@ -1958,6 +1958,7 @@
   "Include habits": "Zahrnout návyky",
   "Feedback and problems": "Zpětná vazba a problémy",
   "Feeds": "Kanály",
+  "Feel": "Pocit",
   "Fetch from Todoist": "Načíst z Todoistu",
   "Fetching more…": "Načítám další…",
   "Fetching older activity…": "Načítám starší aktivitu…",
@@ -2390,6 +2391,7 @@
   "How people who share a project with you see you.": "Jak tě vidí lidé, kteří s tebou sdílejí projekt.",
   "How quick add reads what you type, and where new tasks go.": "Jak si rychlé přidání vykládá, co píšeš, a kam jdou nové úkoly.",
   "How quick add reads what you type, on this device.": "Jak rychlé přidání čte, co píšeš, na tomto zařízení.",
+  "How they reach you": "Jak k tobě dorazí",
   "How to connect a calendar app": "Jak připojit kalendářovou aplikaci",
   "How to install": "Jak nainstalovat",
   "How to use it": "Jak to používat",
@@ -3676,6 +3678,7 @@
   "On a task page: open the next task of the list it was opened from": "Na stránce úkolu: otevři další úkol seznamu, ze kterého byl otevřen",
   "On a task page: open the parent task": "Na stránce úkolu: otevři nadřazený úkol",
   "On a task page: open the previous task of that list": "Na stránce úkolu: otevři předchozí úkol toho seznamu",
+  "On all your devices": "Na všech tvých zařízeních",
   "On all your devices. Urgent reminders still ring.": "Na všech tvých zařízeních. Naléhavé připomínky zvoní dál.",
   "On drop: {rule}": "Při přetažení: {rule}",
   "On for everyone": "Zapnuto pro všechny",
@@ -6158,6 +6161,7 @@
   "Travel|icon category": "Cestování",
   "Trello board (JSON)": "Nástěnka Trello (JSON)",
   "Try again": "Zkusit znovu",
+  "Try something new": "Vyzkoušej něco nového",
   "Try the demo": "Vyzkoušej demo",
   "Tududi (database)": "Tududi (databáze)",
   "Tue": "Út",
@@ -8728,5 +8732,7 @@
   "{n} completed": "Dokončeno: {n}",
   "Hide completed": "Skrýt dokončené",
   "Collapse all subtasks": "Sbalit všechny podúkoly",
-  "Expand all subtasks": "Rozbalit všechny podúkoly"
+  "Expand all subtasks": "Rozbalit všechny podúkoly",
+  "Ring on time": "Zvonit včas",
+  "For phones that hold reminders back. Android lists them as alarms.": "Pro telefony, které zdržují připomínky. Android je uvádí jako budíky."
 }

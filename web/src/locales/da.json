@@ -2050,6 +2050,7 @@
   "Feed URL": "Feed URL",
   "Feedback and problems": "Feedback og problemer",
   "Feeds": "Føder",
+  "Feel": "Fornemmelse",
   "Fetch from Todoist": "Hent fra Todoist",
   "Fetching more…": "Henter mere…",
   "Fetching older activity…": "Henter ældre aktivitet…",
@@ -2502,6 +2503,7 @@
   "How people who share a project with you see you.": "Hvordan folk, der deler et projekt med dig, ser dig.",
   "How quick add reads what you type, and where new tasks go.": "Sådan fortolker »Kvik tilføj« det, du skriver, og her placeres nye opgaver.",
   "How quick add reads what you type, on this device.": "Sådan fortolker »Kvik tilføj« det, du skriver på denne enhed.",
+  "How they reach you": "Sådan når de dig",
   "How to connect a calendar app": "Sådan tilslutter du en kalenderapp",
   "How to install": "Sådan installeres",
   "How to use it": "Sådan bruges det",
@@ -3832,6 +3834,7 @@
   "On a task page: open the next task of the list it was opened from": "På en opgaveside: Åbn den næste opgave på den liste, den blev åbnet fra",
   "On a task page: open the parent task": "På en opgaveside: Åbn den overordnede opgave",
   "On a task page: open the previous task of that list": "På en opgaveside: Åbn den forrige opgave på listen",
+  "On all your devices": "På alle dine enheder",
   "On all your devices. Urgent reminders still ring.": "På alle dine enheder. Presserende påmindelser ringer stadig.",
   "On drop: {rule}": "Ved drop: {rule}",
   "On for everyone": "På for alle",
@@ -6408,6 +6411,7 @@
   "Travel|icon category": "Rejser",
   "Trello board (JSON)": "Trello-tavle (JSON)",
   "Try again": "Prøv igen",
+  "Try something new": "Prøv noget nyt",
   "Try the demo": "Prøv en demo",
   "Tududi (database)": "Tududi (database)",
   "Tue": "Tir",
@@ -8728,5 +8732,7 @@
   "{n} completed": "{n} fuldført",
   "Hide completed": "Skjul fuldførte",
   "Collapse all subtasks": "Fold alle underopgaver sammen",
-  "Expand all subtasks": "Fold alle underopgaver ud"
+  "Expand all subtasks": "Fold alle underopgaver ud",
+  "Ring on time": "Ring til tiden",
+  "For phones that hold reminders back. Android lists them as alarms.": "Til telefoner, der holder påmindelser tilbage. Android viser dem som alarmer."
 }

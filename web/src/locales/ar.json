@@ -1941,6 +1941,7 @@
   "Include habits": "تضمين العادات",
   "Feedback and problems": "الملاحظات والمشكلات",
   "Feeds": "الخلاصات",
+  "Feel": "الإحساس",
   "Fetch from Todoist": "الجلب من Todoist",
   "Fetching more…": "جارٍ جلب المزيد…",
   "Fetching older activity…": "جارٍ جلب النشاط الأقدم…",
@@ -2353,6 +2354,7 @@
   "How people who share a project with you see you.": "كيف يراك من يشاركونك مشروعًا.",
   "How quick add reads what you type, and where new tasks go.": "كيف تقرأ الإضافة السريعة ما تكتبه، وأين تذهب المهام الجديدة.",
   "How quick add reads what you type, on this device.": "كيف تقرأ الإضافة السريعة ما تكتبه، على هذا الجهاز.",
+  "How they reach you": "كيف تصلك",
   "How to connect a calendar app": "كيفية ربط تطبيق تقويم",
   "How to install": "كيفية التثبيت",
   "How to use it": "كيفية الاستخدام",
@@ -3580,6 +3582,7 @@
   "On a task page: open the next task of the list it was opened from": "في صفحة مهمة: فتح المهمة التالية من القائمة التي فُتحت منها",
   "On a task page: open the parent task": "في صفحة مهمة: فتح المهمة الأصل",
   "On a task page: open the previous task of that list": "في صفحة مهمة: فتح المهمة السابقة من تلك القائمة",
+  "On all your devices": "على كل أجهزتك",
   "On all your devices. Urgent reminders still ring.": "على جميع أجهزتك. التذكيرات العاجلة ترنّ دائمًا.",
   "On drop: {rule}": "عند الإسقاط: {rule}",
   "On for everyone": "مفعّل للجميع",
@@ -5985,6 +5988,7 @@
   "Travel|icon category": "السفر",
   "Trello board (JSON)": "لوحة Trello ‏(JSON)",
   "Try again": "حاول مجددًا",
+  "Try something new": "جرّب شيئًا جديدًا",
   "Try the demo": "جرّب العرض التجريبي",
   "Tududi (database)": "Tududi (قاعدة بيانات)",
   "Tue": "ثلاثاء",
@@ -8728,5 +8732,7 @@
   "{n} completed": "{n} مكتملة",
   "Hide completed": "إخفاء المكتملة",
   "Collapse all subtasks": "طي كل المهام الفرعية",
-  "Expand all subtasks": "توسيع كل المهام الفرعية"
+  "Expand all subtasks": "توسيع كل المهام الفرعية",
+  "Ring on time": "رنين في الوقت",
+  "For phones that hold reminders back. Android lists them as alarms.": "للهواتف التي تؤخر التذكيرات. يعرضها أندرويد كمنبهات."
 }

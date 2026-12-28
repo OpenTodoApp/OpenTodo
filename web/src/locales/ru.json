@@ -1939,6 +1939,7 @@
   "Include habits": "Включать привычки",
   "Feedback and problems": "Отзывы и проблемы",
   "Feeds": "Ленты",
+  "Feel": "Ощущения",
   "Fetch from Todoist": "Загрузить из Todoist",
   "Fetching more…": "Загрузка…",
   "Fetching older activity…": "Загрузка более ранней активности…",
@@ -2344,6 +2345,7 @@
   "How people who share a project with you see you.": "Как вас видят люди, с которыми у вас общий проект.",
   "How quick add reads what you type, and where new tasks go.": "Как быстрое добавление понимает введённое и куда попадают новые задачи.",
   "How quick add reads what you type, on this device.": "Как быстрое добавление понимает введённое, на этом устройстве.",
+  "How they reach you": "Как они до вас доходят",
   "How to connect a calendar app": "Как подключить календарное приложение",
   "How to install": "Как установить",
   "How to use it": "Как пользоваться",
@@ -3550,6 +3552,7 @@
   "On a task page: open the next task of the list it was opened from": "На странице задачи: открыть следующую задачу списка, из которого она была открыта",
   "On a task page: open the parent task": "На странице задачи: открыть родительскую задачу",
   "On a task page: open the previous task of that list": "На странице задачи: открыть предыдущую задачу этого списка",
+  "On all your devices": "На всех ваших устройствах",
   "On all your devices. Urgent reminders still ring.": "На всех ваших устройствах. Срочные напоминания по-прежнему звонят.",
   "On drop: {rule}": "При перетаскивании: {rule}",
   "On for everyone": "Включено для всех",
@@ -5926,6 +5929,7 @@
   "Travel|icon category": "Путешествия",
   "Trello board (JSON)": "Доска Trello (JSON)",
   "Try again": "Попробовать снова",
+  "Try something new": "Попробуйте что-то новое",
   "Try the demo": "Попробовать демо",
   "Tududi (database)": "Tududi (база данных)",
   "Tue": "Вт",
@@ -8728,5 +8732,7 @@
   "{n} completed": "Выполнено: {n}",
   "Hide completed": "Скрыть выполненные",
   "Collapse all subtasks": "Свернуть все подзадачи",
-  "Expand all subtasks": "Развернуть все подзадачи"
+  "Expand all subtasks": "Развернуть все подзадачи",
+  "Ring on time": "Звонить вовремя",
+  "For phones that hold reminders back. Android lists them as alarms.": "Для телефонов, которые задерживают напоминания. Android покажет их как будильники."
 }
