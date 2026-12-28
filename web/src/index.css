@@ -1244,8 +1244,11 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
 .notes-corner { @apply absolute end-0 top-0 z-raised flex items-center; }
 /* A viewer's Copy note control (copy-code-block D4): present for the keyboard and
    screen readers, out of sight — the corner has no room for another visible button.
-   It takes no room of its own, so a note without a code block reserves no corner. */
-.note-copy-action { @apply absolute size-px overflow-hidden opacity-0; }
+   It takes no room of its own, so a note without a code block reserves no corner.
+   Pinned inside the corner's end and truly 1 px (#3832): unpinned, its static place
+   put the button's own 32 px past the edge and a phone page scrolled sideways; the
+   frame in the selector lets 1 px win over the button size and the touch minimum. */
+.notes-frame .note-copy-action { @apply absolute end-0 top-0 size-px min-h-0 min-w-0 overflow-hidden opacity-0; }
 .note-copy-action:focus-visible { @apply relative size-8 overflow-visible opacity-100; }
 .notes-frame[data-corner] .notes-editor > :first-child:not(.md-code),
 .notes-frame[data-corner] .editor-toolbar,
