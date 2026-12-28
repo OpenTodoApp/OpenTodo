@@ -139,6 +139,14 @@ class ListModelTest {
         assertEquals(listOf("card:note:Moving checklist", "head:section:", "row:call", "row:late", "head:section:s-later", "head:completed"), keys(ListModel.items(v)))
     }
 
+    /** A project's notes (project-notes-native D1): plain end cards after its tasks, each opening its route. */
+    @Test
+    fun aProjectsNotesComeAfterItsTasks() {
+        val v = view("list-project-notes.json")
+        assertEquals(listOf("head:section:", "row:plain", "card:project-note:Questions for the movers", "card:project-note:Paint ideas", "card:project-notes-all:Show all (7)"), keys(ListModel.items(v)))
+        assertEquals(listOf("/notes/n-movers", "/notes/n-paint", "/notes?project=home"), v.cards.map { it.route })
+    }
+
     @Test
     fun aProjectHasItsDotItsSectionsAddsItsLayoutsAndItsFolds() {
         val v = view("list-project.json")

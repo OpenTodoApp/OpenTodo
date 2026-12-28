@@ -4,6 +4,8 @@
 // subscribes to the route. `fold` applies a fold where the web list stores it (D3).
 import { useCallback, useMemo } from 'react'
 import { useRowDetails } from './useRowDetails'
+import { useNoteRows } from '../../lib/noteRows'
+import { projectNoteCards } from './projectNotes'
 import type { ShellListView } from '../../generated/bridge'
 import { act } from '../actionError'
 import { briefingHead } from '../Briefing'
@@ -83,6 +85,7 @@ export function useListView(path: string): LiveList {
   const briefing = useDayBriefing(route)
   const routines = useInboxRoutines(list === 'inbox')
   const project = m.currentProject
+  const noteRows = useNoteRows()
   const sectioned = (list === 'project' && !!project) || list === 'inbox'
   // A project's line under its title, as the phone's header reads it (native-lists-polish D3); Public needs the server and stays web.
   const projectMeta = useMemo(() => {
@@ -129,6 +132,7 @@ export function useListView(path: string): LiveList {
       && (filtered || !subProjectLead(groups))
     // The note's first line with something to show, as plain text.
     const note = notesPreview(project?.description?.split('\n').find((l) => notesPreview(l)))
+    const notes = list === 'project' && project ? projectNoteCards(noteRows, project, m.dt) : undefined
     return listView({
       list, route: path, title,
       subtitle: list === 'inbox' && inboxCount > 0 ? t('{n} to sort', { n: inboxCount }) : list === 'label' ? String(m.rows.length) : projectMeta || (briefing ? briefingHead(briefing) : undefined),
@@ -154,11 +158,12 @@ export function useListView(path: string): LiveList {
       color: list === 'project' ? project?.color : list === 'label' ? m.currentLabel?.color : undefined,
       ...(m.showCompleted ? { completed: { tasks: m.completedTasks, open: m.completedOpen } } : {}),
       ...(note && project ? { note: { title: note, route: routePath({ view: 'project', id: project.id }) } } : {}),
+      ...(notes ? { notes } : {}),
       ...(routines ? { routines } : {}),
       ...(quiet ? { empty: filtered ? t('No task matches this filter.') : emptyTitle(list) } : {}),
       locked,
     })
-  }, [known, list, project, m, locked, path, inboxCount, groups, upcomingCal.hasEvents, foldCtx, eventsFor, routines, briefing, projectMeta, upcoming, cal.toggle, deadlineDates, fullTitles, reorderable, across, details])
+  }, [known, list, project, m, locked, path, inboxCount, groups, upcomingCal.hasEvents, foldCtx, eventsFor, routines, briefing, projectMeta, upcoming, cal.toggle, deadlineDates, fullTitles, reorderable, across, details, noteRows])
 
   const fold = useCallback((section: string, open: boolean): boolean => {
     if (section === COMPLETED_SECTION && m.showCompleted) {

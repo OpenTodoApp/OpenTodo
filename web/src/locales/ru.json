@@ -8726,5 +8726,7 @@
   "Your own picture": "Своё изображение",
   "Couldn't load that picture. Try again when you're online.": "Не удалось загрузить изображение. Попробуйте снова, когда будете в сети.",
   "{n} completed": "Выполнено: {n}",
-  "Hide completed": "Скрыть выполненные"
+  "Hide completed": "Скрыть выполненные",
+  "Collapse all subtasks": "Свернуть все подзадачи",
+  "Expand all subtasks": "Развернуть все подзадачи"
 }
