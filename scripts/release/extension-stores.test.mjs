@@ -8,7 +8,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { amoAuth, chrome, compareVersions, extensionNotes, firefox, highest, reviewerNotes, run } from './extension-stores.mjs'
+import { amoAuth, chrome, compareVersions, defaultLog, extensionNotes, firefox, highest, reviewerNotes, run } from './extension-stores.mjs'
 
 const dir = mkdtempSync(join(tmpdir(), 'extension-stores-'))
 const zip = join(dir, 'pkg.zip')
@@ -158,4 +158,18 @@ test('run: a release candidate sends nothing, and a refusal or missing secrets o
   assert.match(res['addons.mozilla.org'].failed, /refused \(401\)/)
   assert.deepEqual(res['Chrome Web Store'], { skipped: 'no credentials' })
   assert.ok(out.some((l) => /^warning: addons\.mozilla\.org: reading the add-on versions refused \(401\)/.test(l)))
+})
+
+test('a pasted key that is not JSON never reaches the log, and annotations cannot start a workflow command', async () => {
+  const bad = fake([])
+  await assert.rejects(chrome({ ...cwsArgs, credentials: 'MIIEvQIBADANBg', fetchImpl: bad.fetchImpl, log: () => {} }), (err) => err.message === 'CHROME_WEBSTORE_SERVICE_ACCOUNT_JSON is not valid JSON')
+  const printed = []
+  const orig = console.log
+  console.log = (s) => printed.push(s)
+  try {
+    defaultLog('warning', 'refused: 100%\n::add-mask::x\r')
+  } finally {
+    console.log = orig
+  }
+  assert.deepEqual(printed, ['::warning::refused: 100%25%0A::add-mask::x%0D'])
 })

@@ -1575,11 +1575,19 @@ jobs:
         with:
           package-manager-cache: false
           node-version: 24
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: opentodo-browser-extension
-          path: dist
-        continue-on-error: true
+      # The zips the published release carries, checked against its SHA256SUMS: the stores get
+      # exactly what the release attests, or nothing (the script warns about a missing package).
+      - name: The extension zips of the published release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p dist
+          cd dist
+          if gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --pattern 'opentodo-browser-extension-*.zip' --pattern SHA256SUMS; then
+            grep -E '  opentodo-browser-extension-(chrome|firefox)\.zip$' SHA256SUMS | sha256sum -c - || { echo "::warning::the extension zips do not match the release's SHA256SUMS: nothing is sent to the stores"; rm -f opentodo-browser-extension-*.zip; }
+          else
+            echo "::warning::the release has no extension zips: nothing is sent to the stores"
+          fi
       - name: Send the extension to addons.mozilla.org and the Chrome Web Store
         env:
           AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}

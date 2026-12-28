@@ -56,7 +56,7 @@ export function highest(versions) {
 /** The extension/CHANGELOG.md section of `version` ("## 0.8.1 - 2026-12-28") as plain text. */
 export function extensionNotes(changelog, version) {
   const lines = changelog.split('\n')
-  const start = lines.findIndex((l) => new RegExp(`^## \\[?v?${version.replaceAll('.', '\\.')}\\b`).test(l))
+  const start = lines.findIndex((l) => new RegExp(`^## \\[?v?${version.replaceAll('.', '\\.')}(?![.\\d])`).test(l))
   if (start < 0) throw new Error(`no section for ${version} in extension/CHANGELOG.md`)
   const body = []
   for (const l of lines.slice(start + 1)) {
@@ -162,7 +162,13 @@ export async function chrome({ version, zip, credentials, publisher, item = CHRO
     log('warning', `no Chrome package (${zip}): the extension is not sent to the Chrome Web Store`)
     return { skipped: 'no package' }
   }
-  const account = JSON.parse(credentials)
+  let account
+  try {
+    // JSON.parse quotes the start of what it read: never let a pasted key reach the log.
+    account = JSON.parse(credentials)
+  } catch {
+    throw new Error('CHROME_WEBSTORE_SERVICE_ACCOUNT_JSON is not valid JSON')
+  }
   const token = await accessToken(account, fetchImpl, now(), CHROME_SCOPE)
   const headers = { authorization: `Bearer ${token}` }
   const name = `publishers/${encodeURIComponent(publisher)}/items/${encodeURIComponent(item)}`
@@ -187,13 +193,15 @@ export async function chrome({ version, zip, credentials, publisher, item = CHRO
   })
   let state = up.uploadState
   const started = now()
-  while (state === 'IN_PROGRESS' || state === 'UPLOAD_IN_PROGRESS') {
+  while (state === 'IN_PROGRESS') {
     if (now() - started > POLL_LIMIT_MS) throw new Error('the Chrome Web Store did not finish the upload within 10 minutes')
     await sleep(POLL_MS)
     state = (await status()).lastAsyncUploadState
   }
   if (state !== 'SUCCEEDED') throw new Error(`the Chrome Web Store upload ended as ${state || 'unknown'}`)
   if (up.crxVersion && up.crxVersion !== version) throw new Error(`the Chrome package is ${up.crxVersion}, the manifest says ${version}`)
+  // An upload finished later reports no version; the zip is the release's, checked against its SHA256SUMS.
+  if (!up.crxVersion) log('notice', `the Chrome Web Store finished the upload later and did not report its version; sending it as ${version}`)
   const pub = await request(fetchImpl, 'publishing', `${api}/v2/${name}:publish`, {
     method: 'POST',
     headers: { ...headers, 'content-type': 'application/json' },
@@ -204,8 +212,9 @@ export async function chrome({ version, zip, credentials, publisher, item = CHRO
   return { submitted: version, state: pub.state }
 }
 
-function defaultLog(level, message) {
-  console.log(`::${level}::${message}`)
+/** A workflow annotation; `%`, CR and LF escaped as @actions/core does, so a store's answer cannot start a workflow command. */
+export function defaultLog(level, message) {
+  console.log(`::${level}::${String(message).replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A')}`)
 }
 
 /** Both stores for `tag`, each on its own; never throws. */
@@ -257,7 +266,10 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     console.error('usage: node scripts/release/extension-stores.mjs <tag> [dist]')
     process.exit(2)
   }
-  const out = await run({ tag, dist, env: process.env })
+  const out = await run({ tag, dist, env: process.env }).catch((err) => {
+    defaultLog('warning', `browser extension stores: ${err.message}`)
+    return {}
+  })
   if (process.env.GITHUB_STEP_SUMMARY) {
     const lines = Object.entries(out).map(([store, r]) => `- ${store}: ${r.submitted ? `${r.submitted} sent` : r.skipped ? `not sent (${r.skipped})` : `failed (${r.failed})`}`)
     appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### Browser extension in the stores\n\n${lines.join('\n')}\n`)
