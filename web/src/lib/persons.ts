@@ -26,6 +26,9 @@ export function livePeople(rows: readonly Person[]): Person[] {
   return rows.filter((p) => !p.deleted_at && !!p.name).sort((a, b) => collator.compare(a.name, b.name) || (a.id < b.id ? -1 : 1))
 }
 
+/** The saved people a link can name: those whose name this device can read (people-in-notes D2). */
+export const namedPeople = (rows: readonly Person[]): Person[] => livePeople(rows).filter((p) => !p._e2ee?.raw?.name)
+
 /** Whose name is this: the one person with that name or nickname, null when nobody or several have it. */
 function byName(people: readonly Person[]): Map<string, Person | null> {
   const out = new Map<string, Person | null>()

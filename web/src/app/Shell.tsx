@@ -282,18 +282,18 @@ function CommandBar({ palette, user, showShortcuts }: { palette: ReturnType<type
 }
 
 /**
- * `?task=`, `?note=` and `?project=<id>` in the address (a notification, a link in a
+ * `?task=`, `?note=`, `?project=` and `?person=<id>` in the address (a notification, a link in a
  * note, note-links D7): the item opens and the parameter goes. True when one did.
  */
 function openAddressItem(): boolean {
   const params = new URLSearchParams(location.search)
-  for (const kind of ['task', 'note', 'project'] as const) {
+  for (const kind of ['task', 'note', 'project', 'person'] as const) {
     const id = params.get(kind)
     if (!id) continue
     params.delete(kind)
     history.replaceState(null, '', location.pathname + (params.size ? `?${params}` : ''))
     if (kind === 'task') openTaskPage(id)
-    else navigate(kind === 'note' ? { view: 'notes', id } : { view: 'project', id }, { replace: true })
+    else navigate(kind === 'note' ? { view: 'notes', id } : { view: kind === 'person' ? 'people' : 'project', id }, { replace: true })
     return true
   }
   return false

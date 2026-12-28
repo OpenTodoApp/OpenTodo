@@ -3,7 +3,7 @@
 // recently changed first, each with its icon, title, project and the line around
 // the link with the link's text highlighted. At the end of a standalone note and
 // below a task's notes; in a project's note area one folded line with the count,
-// whose open state is a per-device preference. Hidden when nothing links here.
+// whose open state is a per-device preference; on a person's page (people-in-notes D4). Hidden when nothing links here.
 // Computed on the device (lib/noteLinks): offline, encrypted accounts included,
 // nothing sent. Lazy chunk (linkedRefsLazy.tsx).
 import { useEffect, useId, useState, type ReactNode } from 'react'
@@ -11,12 +11,12 @@ import { readString, writeString } from '../lib/deviceStorage'
 import { t } from '../lib/i18n'
 import { useUserPrefsRow } from '../lib/localData'
 import { unlinkedMentionsOn } from '../lib/userPrefs'
-import { connectedNow, projectName, useReferences, watchLinks, type LinkKind, type Reference } from '../lib/noteLinks'
-import { Button, Icon } from '../ui'
+import { connectedNow, projectName, useReferences, watchLinks, type LinkKind, type Reference, type SourceKind } from '../lib/noteLinks'
+import { Button, Icon, ListGroupHeader } from '../ui'
 import { CONNECTIONS_ICON, LINK_ICON } from './LinkOption'
 import { openNote } from './notes/openNote'
 import { openConnections } from './signals'
-import UnlinkedMentions from './UnlinkedMentions'
+import UnlinkedMentions, { notesWords } from './UnlinkedMentions'
 
 /** The per-device open state of the folded line in a project's note area. */
 export const REFERENCES_OPEN_KEY = 'opentodo.linkedReferences.open'
@@ -24,7 +24,7 @@ export const REFERENCES_OPEN_KEY = 'opentodo.linkedReferences.open'
 export const REFERENCES_MARK = 'ot:note-references'
 
 /** Whether an item has connections (notes-graph D3), live; the menus' Show connections reads it through signals.ts. */
-export function watchConnected(kind: LinkKind, id: string, fn: (on: boolean) => void): () => void {
+export function watchConnected(kind: SourceKind, id: string, fn: (on: boolean) => void): () => void {
   const read = () => {
     const on = connectedNow(kind, id)
     // Offered: fetch the dialog's chunk now, so the first open paints at once (notes-graph D6).
@@ -79,8 +79,8 @@ export default function LinkedReferences({ kind, id, folded = false }: { kind: L
   }, [shown])
   return (
     <>
-      {refs && refs.length > 0 && <ReferencesSection target={`${kind}:${id}`} refs={refs} folded={folded} project={(r) => (r.kind === 'project' ? null : projectName(r.projectId))}
-        onGraph={() => openConnections(kind, id)} />}
+      {refs && refs.length > 0 && <ReferencesSection target={`${kind}:${id}`} refs={refs} folded={folded} heading={kind === 'person' ? t('Notes') : undefined} project={(r) => (r.kind === 'project' ? null : projectName(r.projectId))}
+        onGraph={kind === 'person' ? undefined : () => openConnections(kind, id)} />}
       {/* The notes that name the item without linking it (unlinked-mentions), once the index is built. */}
       {refs && unlinked && <UnlinkedMentions kind={kind} id={id} folded={folded} />}
     </>
@@ -88,7 +88,11 @@ export default function LinkedReferences({ kind, id, folded = false }: { kind: L
 }
 
 /** The section itself (stories render it with sample rows). */
-export function ReferencesSection({ target, refs, folded, project, onGraph }: { target: string; refs: readonly Reference[]; folded: boolean; project: (r: Reference) => string | null; onGraph?: () => void }) {
+export function ReferencesSection({ target, refs, folded, project, onGraph, heading: group }: {
+  target: string; refs: readonly Reference[]; folded: boolean; project: (r: Reference) => string | null; onGraph?: () => void
+  /** On a person's page the notes are one more group of what is open with them, under the same heading (people-in-notes D4). */
+  heading?: string
+}) {
   const [open, setOpen] = useState(() => !folded || readString(REFERENCES_OPEN_KEY) === '1')
   const listId = useId()
   const heading = (
@@ -97,8 +101,8 @@ export function ReferencesSection({ target, refs, folded, project, onGraph }: { 
     </>
   )
   return (
-    <section aria-label={t('Linked references')} className="linked-refs" data-linked-references={target} data-folded={folded || undefined}>
-      <div className="flex items-center gap-1">
+    <section aria-label={group ?? t('Linked references')} className={`linked-refs ${group ? 'linked-refs--group' : ''}`} data-linked-references={target} data-folded={folded || undefined}>
+      {group ? <ListGroupHeader title={group} count={refs.length} countLabel={notesWords} /> : <div className="flex items-center gap-1">
         {folded
           ? (
             <button type="button" className="linked-refs__head linked-refs__toggle" aria-expanded={open} aria-controls={listId}
@@ -114,7 +118,7 @@ export function ReferencesSection({ target, refs, folded, project, onGraph }: { 
             <Icon name={CONNECTIONS_ICON} size="sm" />
           </Button>
         )}
-      </div>
+      </div>}
       {open && <ul id={listId} className="space-y-0.5">{refs.map((r) => <ReferenceRow key={`${r.kind}:${r.id}`} r={r} project={project(r)} />)}</ul>}
     </section>
   )

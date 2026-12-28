@@ -5,26 +5,28 @@ import type { MouseEvent, ReactNode } from 'react'
 import { t } from '../lib/i18n'
 import { useHabitsEnabled } from '../lib/habitPrefs'
 import { PRIORITY_RING } from '../lib/priority'
+import type { LinkKind } from '../lib/noteLinkGrammar'
 import { useRefTarget } from '../lib/refTarget'
 import { Icon, type IconName } from '../ui'
 import { openTaskPanel } from './panel'
 import { navigate } from './router'
 
-type RefKind = 'task' | 'note' | 'project'
 
-/** Opens the target of an internal link in place (note-links D7): a task's panel or page, a project, a note. */
-export function openRef(kind: RefKind, id: string): void {
+const REF_VIEW = { note: 'notes', project: 'project', person: 'people' } as const
+
+/** Opens the target of an internal link in place (note-links D7): a task's panel or page, a project, a note, a person's page. */
+export function openRef(kind: LinkKind, id: string): void {
   if (kind === 'task') openTaskPanel(id)
-  else navigate(kind === 'note' ? { view: 'notes', id } : { view: 'project', id })
+  else navigate({ view: REF_VIEW[kind], id })
 }
 
-const REF_ICON: Record<RefKind, IconName> = { note: 'notebook-pen', task: 'circle-check-big', project: 'folder' }
+const REF_ICON: Record<LinkKind, IconName> = { note: 'notebook-pen', task: 'circle-check-big', project: 'folder', person: 'user-round' }
 
 /**
  * An internal link as it reads everywhere (note-links D2): the item's icon and
  * title; muted, not a link, when `title` is null (D4). `onOpen` opens it in place.
  */
-export function RefChip({ kind, id, title, label, done, habit, priority, onOpen, tabIndex }: { kind: RefKind; id: string; title: ReactNode | null; label: ReactNode; done?: boolean; habit?: boolean; priority?: number; onOpen?: (e: MouseEvent) => void; tabIndex?: number }) {
+export function RefChip({ kind, id, title, label, done, habit, priority, onOpen, tabIndex }: { kind: LinkKind; id: string; title: ReactNode | null; label: ReactNode; done?: boolean; habit?: boolean; priority?: number; onOpen?: (e: MouseEvent) => void; tabIndex?: number }) {
   if (title === null) return <span className="note-ref" data-ref={kind} data-ref-state="muted"><Icon name={REF_ICON[kind]} size="xs" />{label}</span>
   // A task's circle, shown only when the link is a whole line (live-task-lines D1, D2): ticking it completes the task.
   const check = kind === 'task' && !habit && <TaskLineCheck id={id} done={!!done} priority={priority ?? 4} title={typeof title === 'string' ? title : typeof label === 'string' ? label : ''} />
@@ -60,8 +62,8 @@ function HabitMark({ done }: { done?: boolean }) {
   return <Icon name={on ? 'leaf' : REF_ICON.task} size="xs" label={done ? t('Done') : undefined} />
 }
 
-/** A link to a task, note or project, read from the device's rows. */
-export default function RefLink({ kind, id, children }: { kind: RefKind; id: string; children: ReactNode }) {
+/** A link to a task, note, project or person, read from the device's rows. */
+export default function RefLink({ kind, id, children }: { kind: LinkKind; id: string; children: ReactNode }) {
   const live = useRefTarget(kind, id)
   return <RefChip kind={kind} id={id} title={live === undefined ? children : live?.title ?? null} done={live?.done} habit={live?.habit} priority={live?.priority} label={children} />
 }

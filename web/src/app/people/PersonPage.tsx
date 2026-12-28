@@ -20,6 +20,7 @@ import type { CalendarEvent, CalendarSubscription, Circle, Person, PersonWay, Ta
 import type { UndoableResult } from '../../lib/undoActions'
 import { Badge, Button, DESKTOP_HEADER_QUERY, Icon, IconButton, Input, LinkButton, Menu, MenuItem, MenuSeparator, PageBody, PageHeader, SegmentedControl, type ActionItem, useMediaQuery } from '../../ui'
 import { act } from '../actionError'
+import { LinkedRefs } from '../Markdown'
 import { ListReorderContext, type ListReorder } from '../bulk/BulkActions'
 import { showUndoToast } from '../bulk/toastStore'
 import { TaskGroups, type TaskGroup } from '../method/TaskGroups'
@@ -306,6 +307,7 @@ export function PersonPage({ person, open = NOTHING, tasks, ...touch }: CirclePr
           <ListReorderContext.Provider value={menu}><WaitingOnThem value>
             <TaskGroups label={t('Open with {name}', { name: person.name })} groups={groups} tasks={tasks} countLabel={openTasksWords} />
           </WaitingOnThem></ListReorderContext.Provider>
+          <LinkedRefs kind="person" id={person.id} />
         </div>
         <aside aria-label={t('Details')} className={`w-full @3xl:block @3xl:w-72 @3xl:shrink-0 @3xl:border-s @3xl:border-soft @3xl:ps-6 ${side === 'details' ? '' : 'hidden'}`}>
           <Details person={person} {...touch} onEdit={readable ? () => setEditing(true) : undefined} />

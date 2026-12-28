@@ -7,7 +7,7 @@ import { Fragment, Slice } from 'prosemirror-model'
 import { db, tableOf } from './db'
 import { t } from './i18n'
 import { matchTitle, mentionRange } from './noteMentions'
-import { hrefOf, type LinkKind } from './noteLinks'
+import { hrefOf, type LinkKind, type SourceKind } from './noteLinks'
 import { foldNote, getDeviceId } from './ops'
 import { activeBody, decodeDoc, encodeDoc, renderMarkdown, toModel } from './richtext'
 import { modelToPm, pmToModel, schema, writeBody } from './richtextEditor'
@@ -17,7 +17,7 @@ import { applyBatch } from './undo'
  * Links the first plain mention of `title` in the source `kind:id` to `target`; the Undo
  * entry's id, or null when no mention is left (the row then leaves the list).
  */
-export async function linkMention(source: { kind: LinkKind; id: string }, target: { kind: LinkKind; id: string; title: string }): Promise<string | null> {
+export async function linkMention(source: { kind: SourceKind; id: string }, target: { kind: LinkKind; id: string; title: string }): Promise<string | null> {
   await foldNote(source.kind, source.id)
   const row = (await tableOf(source.kind).get(source.id)) as { notes_doc?: string; description?: string; deleted_at?: number | null } | undefined
   if (!row || row.deleted_at) return null

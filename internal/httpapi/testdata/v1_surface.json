@@ -691,6 +691,14 @@
           "(type)": "array"
         }
       },
+      "people notes": {
+        "args": {
+          "ref": "required"
+        },
+        "output": {
+          "(type)": "ref:person_notes"
+        }
+      },
       "people show": {
         "args": {
           "ref": "required"
@@ -1728,6 +1736,15 @@
         "open_tasks.waiting": "array",
         "person": "object",
         "ties": "array"
+      },
+      "person_notes": {
+        "(type)": "object",
+        "id": "string",
+        "linked_from": "array",
+        "linked_from[].id": "string",
+        "linked_from[].kind": "any",
+        "linked_from[].title": "string",
+        "name": "string"
       },
       "person_tasks": {
         "(type)": "object",
