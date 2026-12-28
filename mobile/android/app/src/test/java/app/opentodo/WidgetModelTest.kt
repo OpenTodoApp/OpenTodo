@@ -374,6 +374,39 @@ class WidgetModelTest {
     private fun project(id: String, vararg rows: String, count: Int = rows.size, name: String = "Project $id") =
         """{"id":"$id","name":"$name","count":$count,"tasks":[${rows.joinToString(",")}]}"""
 
+    @Test
+    fun projectWidgetScopesAreIndependentAndNeverFallBackToAnotherWorkspace() {
+        val json = withProjects(project("garden", pRow("a"))).removeSuffix("}") + """,
+          "workspaceLists":[
+            {"id":"h","name":"Home","today":{"count":4,"tasks":[${pRow("call", ""","due":"2026-10-21","overdue":true""")}]},"inbox":{"count":1,"tasks":[${pRow("letter")}]}},
+            {"id":"w","name":"Work","hidden":true,"today":{"count":1,"tasks":[${pRow("water", ""","due":"2026-10-25"""")}]},"inbox":{"count":0,"tasks":[]}}
+          ]}"""
+        val m = WidgetModel.parse(json)!!
+        val today = m.project(WidgetModel.TODAY, setOf("w", "h"))!!
+        assertEquals(listOf("call", "water"), today.rows.map { it.id })
+        assertTrue(today.rows[0].overdue)
+        assertFalse(today.rows[1].overdue)
+        assertEquals(5, today.count)
+        assertEquals(3, today.more)
+        assertEquals(4, m.projectCount(today, setOf("water")))
+        val pending = mapOf("water" to 10L, "letter" to 11L)
+        assertEquals(pending, WidgetPending.prune(pending, m, 12L))
+        assertTrue(WidgetPending.prune(pending, WidgetModel.parse(withProjects()), 12L).isEmpty())
+        assertEquals("2026-10-25", m.row("water", null)?.due)
+        assertEquals(listOf("call"), m.project(WidgetModel.TODAY)!!.rows.map { it.id })
+        assertEquals(listOf("letter"), m.project(WidgetModel.INBOX, setOf("h"))!!.rows.map { it.id })
+        assertEquals(0, m.project(WidgetModel.INBOX, setOf("w"))!!.count)
+        assertNull(m.project(WidgetModel.INBOX, setOf("gone")))
+        assertNull(m.project(WidgetModel.TODAY, emptySet()))
+        assertEquals("garden", m.project("garden")?.id)
+        assertEquals("/today", WidgetAction.projectPath(WidgetModel.TODAY))
+        assertEquals("/inbox", WidgetAction.projectPath(WidgetModel.INBOX))
+        val locked = WidgetModel.parse(json.replace("false", "true"))!!
+        assertTrue(locked.workspaceLists.isEmpty())
+        assertNull(locked.row("water", null))
+        assertNull(WidgetModel.parse(withProjects())?.project(WidgetModel.TODAY))
+    }
+
     /** android-project-widget D1: each project with its name, count and rows in the published order, due date and time kept. */
     @Test fun projectsInTheirOrder() {
         val m = WidgetModel.parse(withProjects(

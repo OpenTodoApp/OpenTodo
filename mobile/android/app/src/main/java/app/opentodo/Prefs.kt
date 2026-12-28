@@ -115,8 +115,12 @@ class Prefs(context: Context) {
     /** The project a Project widget shows (android-project-widget D2): this home screen's choice, never synced; null removes it. */
     fun widgetProject(widgetId: Int): String? = p.getString("widgetProject:$widgetId", null)
 
-    fun setWidgetProject(widgetId: Int, projectId: String?) =
-        p.edit().apply { if (projectId == null) remove("widgetProject:$widgetId") else putString("widgetProject:$widgetId", projectId) }.apply()
+    /** Null follows All workspaces. Store explicit ids under the same prefix so sign-out clears both. */
+    fun widgetWorkspaces(widgetId: Int): Set<String>? = p.getStringSet("widgetProject:workspaces:$widgetId", null)
+
+    fun setWidgetProject(widgetId: Int, projectId: String?, workspaces: Set<String>? = null) =
+        p.edit().putString("widgetProject:$widgetId", projectId)
+            .putStringSet("widgetProject:workspaces:$widgetId", workspaces).apply()
 
     /** Every Project widget's choice (WidgetStore.clear: signing out). */
     fun clearWidgetProjects() = p.edit().apply { p.all.keys.filter { it.startsWith("widgetProject:") }.forEach { remove(it) } }.apply()

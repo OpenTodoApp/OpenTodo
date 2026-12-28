@@ -265,7 +265,15 @@ export async function testNotification(): Promise<boolean | null> {
 export function publishWidget(data: ShellWidgetData): boolean {
   const s = shell()
   if (!s || !has('widgets') || !s.publishWidget) return false
-  s.publishWidget(JSON.stringify(data))
+  // Stay within WidgetStore's 512 KiB limit even with large workspaces. Keep counts and links.
+  let json = JSON.stringify(data)
+  if (data.workspaceLists) {
+    for (let limit = 10; json.length > 512 * 1024 && limit >= 0; limit = limit ? Math.floor(limit / 2) : -1) {
+      json = JSON.stringify(data, (key, value: unknown) =>
+        key === 'tasks' && Array.isArray(value) ? value.slice(0, limit) : value)
+    }
+  }
+  s.publishWidget(json)
   return true
 }
 
