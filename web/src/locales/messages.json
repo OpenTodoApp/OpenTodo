@@ -348,9 +348,6 @@
   "A Habits screen, a strip in Today and a thread of the last seven days.": [
     "web/src/lib/settingsCopy.ts"
   ],
-  "A Photon server; the public Photon by default.": [
-    "web/src/app/locations/MapsSettings.tsx"
-  ],
   "A Pomodoro, Flowtime or Countdown timer for one task at a time.": [
     "web/src/lib/settingsCopy.ts"
   ],
@@ -472,9 +469,6 @@
   ],
   "A list as one text": [
     "web/src/lib/rules/sentence.ts"
-  ],
-  "A map style URL; OpenFreeMap by default.": [
-    "web/src/app/locations/MapsSettings.tsx"
   ],
   "A microphone in quick add, or {kbd}; nothing is saved until you press Enter.": [
     "web/src/lib/settingsCopy.ts"
@@ -680,6 +674,9 @@
   ],
   "A star on GitHub helps other people find it.": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "A style address you host": [
+    "web/src/app/locations/MapsSettings.tsx"
   ],
   "A subtask stays in its parent’s project": [
     "web/src/app/task-detail/Subtasks.tsx",
@@ -2081,6 +2078,9 @@
   ],
   "An account with this email already exists. Sign in instead.": [
     "web/src/app/AuthScreen.tsx"
+  ],
+  "An address you host": [
+    "web/src/app/locations/MapsSettings.tsx"
   ],
   "An admin token can turn off two-factor authentication, create more tokens and app passwords, manage accounts and change single sign-on and other secret settings, without your password or a code. Create one only for a script that needs it, keep it like a password and revoke it when you are done.": [
     "web/src/app/TokensSection.tsx"
@@ -8218,6 +8218,9 @@
   "Free time, {date}": [
     "web/src/lib/assistantBlocks.ts"
   ],
+  "Free, no key": [
+    "web/src/app/locations/MapsSettings.tsx"
+  ],
   "Free, open and yours.": [
     "web/src/app/Setup.tsx"
   ],
@@ -11344,6 +11347,7 @@
     "web/src/app/locations/LocationEditor.tsx"
   ],
   "Maps": [
+    "web/src/app/locations/MapsSettings.tsx",
     "web/src/app/settingsSections.ts",
     "web/src/lib/settingsCopy.ts"
   ],
@@ -15385,9 +15389,6 @@
   "Photo {n}": [
     "web/src/app/assistant/ComposerCapture.tsx"
   ],
-  "Photon (free)": [
-    "web/src/app/locations/MapsSettings.tsx"
-  ],
   "Photon server": [
     "web/src/app/locations/MapsSettings.tsx"
   ],
@@ -16227,6 +16228,9 @@
   ],
   "Push to calendar apps": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Put back {name}": [
+    "web/src/app/locations/MapsSettings.tsx"
   ],
   "Put in a slot": [
     "web/src/app/focus/focusRequest.tsx"
@@ -17807,9 +17811,6 @@
   "Save picture": [
     "web/src/app/profile/PictureDialog.tsx"
   ],
-  "Save providers": [
-    "web/src/app/locations/MapsSettings.tsx"
-  ],
   "Save senders": [
     "web/src/app/EmailInboxPanel.tsx"
   ],
@@ -17859,6 +17860,12 @@
   "Saved with its conditions and display options, in the sidebar under Views.": [
     "web/src/app/views/SaveViewCard.tsx"
   ],
+  "Saved, but it did not work: {error}": [
+    "web/src/app/locations/MapsSettings.tsx"
+  ],
+  "Saved, but the search found nothing.": [
+    "web/src/app/locations/MapsSettings.tsx"
+  ],
   "Saved.": [
     "web/src/app/assistant/AssistantSettings.tsx"
   ],
@@ -17867,6 +17874,12 @@
   ],
   "Saved. Leave empty to keep it; it is never shown again.": [
     "web/src/app/NotificationChannelEditor.tsx"
+  ],
+  "Saved. The map loaded in {ms} ms.": [
+    "web/src/app/locations/MapsSettings.tsx"
+  ],
+  "Saved. The search works.": [
+    "web/src/app/locations/MapsSettings.tsx"
   ],
   "Saving pauses this routine: it runs as {name}. Turn it on again afterwards to run it as you.": [
     "web/src/app/routines/SharedRoutine.tsx"
@@ -20438,6 +20451,7 @@
   "Test": [
     "web/src/app/IssueEditor.tsx",
     "web/src/app/SpeechServerPanel.tsx",
+    "web/src/app/locations/MapsSettings.tsx",
     "web/src/app/routines/RoutineEditor.tsx",
     "web/src/app/routines/RoutinesView.tsx",
     "web/src/app/routines/RunHistory.tsx",
@@ -25530,6 +25544,9 @@
   ],
   "Your own API key": [
     "web/src/app/assistant/AssistantSettings.tsx"
+  ],
+  "Your own map style": [
+    "web/src/app/locations/MapsSettings.tsx"
   ],
   "Your own name and logo in the tab, the app icon, the sign-in screen and the sidebar.": [
     "web/src/lib/settingsCopy.ts"
