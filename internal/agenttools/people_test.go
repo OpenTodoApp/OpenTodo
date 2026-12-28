@@ -205,3 +205,40 @@ func TestPeopleToolsTouch(t *testing.T) {
 		t.Fatalf("cleared = %v", *got.HeardOn)
 	}
 }
+
+// people-orbit D4: a tie with a hidden person is in no answer, from either side.
+func TestPeopleToolsTies(t *testing.T) {
+	f := newFixture(t)
+	c := withPeople(agent("u1"))
+	f.put("u1", "person", "marta", map[string]any{"name": "Marta"})
+	f.put("u1", "person", "tom", map[string]any{"name": "Tom"})
+	f.put("u1", "person", "hidden", map[string]any{"name": "Paolo", "private": true})
+	f.put("u1", "person_tie", "t1", map[string]any{"person_id": "marta", "other_id": "hidden", "kind": "sibling"})
+	f.mustCall(c, "tie_people", map[string]any{"person_id": "marta", "other_id": "tom", "kind": "manager"})
+	f.mustCall(c, "update_person", map[string]any{"id": "tom", "lives_in": "Lisbon", "timezone": "Europe/Lisbon", "details": []any{map[string]any{"label": "Coffee", "value": "Black"}}})
+	out := f.mustCall(c, "get_person", map[string]any{"id": "marta"})
+	raw, _ := json.Marshal(out)
+	if got := out["person"].(personOut).Untrusted.Ties; len(got) != 1 || got[0] != (tieOut{"tom", "Tom", "manager"}) || strings.Contains(string(raw), "Paolo") {
+		t.Fatalf("marta = %s", raw)
+	}
+	tom := f.mustCall(c, "get_person", map[string]any{"id": "tom"})["person"].(personOut)
+	if tom.Untrusted.Ties[0].Kind != "report" || tom.Untrusted.LivesIn != "Lisbon" || tom.Timezone != "Europe/Lisbon" || len(tom.Untrusted.Details) != 1 {
+		t.Fatalf("tom = %+v", tom)
+	}
+	for _, a := range []map[string]any{{"person_id": "marta", "other_id": "hidden"}, {"person_id": "hidden", "other_id": "marta"}, {"person_id": "marta", "other_id": "none"}} {
+		a["kind"] = "friend"
+		if _, err := f.call(c, "tie_people", a); codeOf(err) != "not_found" {
+			t.Errorf("%v = %v", a, err)
+		}
+	}
+	if _, err := f.call(c, "tie_people", map[string]any{"person_id": "tom", "other_id": "tom", "kind": "friend"}); !isArgErr(err) {
+		t.Errorf("herself = %v", err)
+	}
+	if _, err := f.call(c, "update_person", map[string]any{"id": "tom", "timezone": "Lisbon"}); !isArgErr(err) {
+		t.Errorf("zone = %v", err)
+	}
+	f.mustCall(c, "tie_people", map[string]any{"person_id": "tom", "other_id": "marta", "kind": ""})
+	if got := f.mustCall(c, "get_person", map[string]any{"id": "marta"})["person"].(personOut); len(got.Untrusted.Ties) != 0 {
+		t.Fatalf("untied = %+v", got.Untrusted.Ties)
+	}
+}

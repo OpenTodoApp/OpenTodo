@@ -1325,9 +1325,14 @@ var Schema = map[string]map[string]Field{
 		// The day the user last heard from them, and until when not to say it is time to.
 		"heard_on":    {Kind: kDate, Default: `null`},
 		"quiet_until": {Kind: kDate, Default: `null`},
-		"position":    {Kind: kNumber, Default: `0`},
-		"created_at":  {Kind: kNumber, Default: `0`},
-		"deleted_at":  {Kind: kNullableNumber, Default: `null`},
+		// The town they live in and their IANA time zone, "" for none (OpenSpec change people-orbit, D1).
+		"lives_in": {Kind: kString, Default: `""`, Content: true},
+		"timezone": {Kind: kString, Default: `""`, Content: true},
+		// The user's own lines about them: [{label, value}], one whole value.
+		"details":    {Kind: kPersonDetails, Default: `[]`, Content: true},
+		"position":   {Kind: kNumber, Default: `0`},
+		"created_at": {Kind: kNumber, Default: `0`},
+		"deleted_at": {Kind: kNullableNumber, Default: `null`},
 	},
 	// circle: a group of people, with how often to hear from them (OpenSpec change
 	// people-in-touch, design D1). Personal like a person, with ids unique on the server.
@@ -1351,6 +1356,16 @@ var Schema = map[string]map[string]Field{
 		// The name the task waited on when a "waiting" link was made: the link
 		// counts only while the task still waits on that name (people D2).
 		"name":       {Kind: kString, Default: `""`, Content: true},
+		"created_at": {Kind: kNumber, Default: `0`},
+		"deleted_at": {Kind: kNullableNumber, Default: `null`},
+	},
+	// person_tie: what other_id is to person_id, such as their sister (people-orbit
+	// D1). Personal; its id is derived from the pair, so two people have one tie.
+	"person_tie": {
+		"person_id": {Kind: kString, Default: `""`},
+		"other_id":  {Kind: kString, Default: `""`},
+		// A word of persons.TieKinds or the user's own.
+		"kind":       {Kind: kString, Default: `""`, Content: true},
 		"created_at": {Kind: kNumber, Default: `0`},
 		"deleted_at": {Kind: kNullableNumber, Default: `null`},
 	},
