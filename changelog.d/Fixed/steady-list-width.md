@@ -1,1 +1,0 @@
-- **Every list has the same width.** On a wide window, a short list (Upcoming, a label with few tasks) could stay narrower than Today and leave blank space on the right. Lists now keep one width, and a 1080p window always fills it.
