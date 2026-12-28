@@ -106,7 +106,16 @@ func (s *Service) buildPartition(ctx context.Context, userID string) (*Partition
 	if err != nil {
 		return nil, err
 	}
-	return NewPartition(ws, projects, tasks), nil
+	notes, err := s.listEntitiesAll(base, userID, "note", true, nil, nil)
+	if err != nil {
+		return nil, err
+	}
+	p := NewPartition(ws, projects, tasks)
+	p.Notes = make(map[string]PartitionNote, len(notes))
+	for _, e := range notes {
+		p.Notes[e.String("id")] = PartitionNote{WorkspaceID: e.String("workspace_id"), ProjectID: e.String("project_id")}
+	}
+	return p, nil
 }
 
 // reachReadable are entities every reach may read but never write (D2).
@@ -141,7 +150,13 @@ func workspaceOf(p *Partition, entity string, e Entity) string {
 		return p.Own(e.String("workspace_id"))
 	case "label", "view":
 		return p.Own(e.String("workspace_id"))
-	case "reminder", "comment", "attachment", "time_entry":
+	case "comment":
+		// A comment on a note's passage is where its note is (agent-note-comments).
+		if nid := e.String("note_id"); nid != "" {
+			return p.Note(nid)
+		}
+		return p.Task(e.String("task_id"))
+	case "reminder", "attachment", "time_entry":
 		return p.Task(e.String("task_id"))
 	case "habit_tally":
 		return p.Task(e.String("series_id"))
@@ -278,9 +293,14 @@ func (s *Service) checkReach(ctx context.Context, userID string, ops []Op) error
 	}
 	// Place the batch's projects and tasks as it leaves them, then every entity.
 	part := *p
-	part.Projects, part.Tasks = maps.Clone(p.Projects), maps.Clone(p.Tasks)
+	part.Projects, part.Tasks, part.Notes = maps.Clone(p.Projects), maps.Clone(p.Tasks), maps.Clone(p.Notes)
+	if part.Notes == nil {
+		part.Notes = map[string]PartitionNote{}
+	}
 	for k, e := range after {
 		switch k.entity {
+		case "note":
+			part.Notes[k.id] = PartitionNote{WorkspaceID: e.String("workspace_id"), ProjectID: e.String("project_id")}
 		case "project":
 			part.Projects[k.id] = PartitionProject{WorkspaceID: e.String("workspace_id"), ParentID: e.String("parent_id")}
 		case "task":
