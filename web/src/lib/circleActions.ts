@@ -1,0 +1,47 @@
+// What a person writes about their circles (OpenSpec change people-in-touch, design D1):
+// who is in one is stored on the person, so saving a circle is one step of undo history.
+import { t } from './i18n'
+import { uuid } from './ids'
+import type { Change } from './ops'
+import { inCircle } from './touch'
+import type { Circle, Person } from './types'
+import { apply, type UndoableResult } from './undoActions'
+
+export const MAX_CIRCLE_NAME = 80
+
+export interface CircleInput {
+  name: string
+  color: string
+  /** The rhythm in days, 0 for none. */
+  every: number
+  members: ReadonlySet<string>
+}
+
+/** The change that puts a person in a circle or takes them out. */
+function membership(person: Person, circle: string, on: boolean): Change {
+  const rest = (person.circle_ids ?? []).filter((id) => id !== circle)
+  return { entity: 'person', entityId: person.id, patch: { circle_ids: on ? [...rest, circle] : rest } }
+}
+
+/** Makes a circle, or saves what changed in one, with who is in it. */
+export async function saveCircle(circle: Circle | null, input: CircleInput, people: readonly Person[]): Promise<UndoableResult> {
+  const now = Date.now()
+  const id = circle?.id ?? uuid()
+  const name = input.name.trim()
+  const next = { name, color: input.color, every: input.every }
+  const patch: Record<string, unknown> = circle
+    ? Object.fromEntries(Object.entries(next).filter(([k, v]) => v !== circle[k as keyof typeof next]))
+    : { ...next, position: now, created_at: now }
+  const moved = people.filter((p) => input.members.has(p.id) !== inCircle(p, { id })).map((p) => membership(p, id, input.members.has(p.id)))
+  const changes: Change[] = [...(Object.keys(patch).length ? [{ entity: 'circle' as const, entityId: id, patch }] : []), ...moved]
+  if (!changes.length) return { entry: null, label: '' }
+  return apply(changes, circle ? t('{name} updated', { name }) : t('{name} added', { name }))
+}
+
+/** Deletes the circle; its people stay. */
+export const deleteCircle = (circle: Circle): Promise<UndoableResult> =>
+  apply([{ entity: 'circle', entityId: circle.id, patch: { deleted_at: Date.now() } }], t('{name} deleted', { name: circle.name }))
+
+/** Puts a person in a circle or takes them out. */
+export const setInCircle = (person: Person, circle: Circle, on: boolean): Promise<UndoableResult> =>
+  apply([membership(person, circle.id, on)], on ? t('{name} added to {circle}', { name: person.name, circle: circle.name }) : t('{name} removed from {circle}', { name: person.name, circle: circle.name }))

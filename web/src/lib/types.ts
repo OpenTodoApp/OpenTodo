@@ -488,6 +488,7 @@ export interface PersonDate {
 /** A group of people with a rhythm in days, 0 for none (OpenSpec change people-in-touch, D1). */
 export interface Circle extends CircleFields {
   id: string
+  name: string
   _clock: Clock
   _e2ee?: RowEncryption
 }

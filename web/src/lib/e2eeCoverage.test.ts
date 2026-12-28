@@ -104,6 +104,8 @@ const SECRET: { entity: Entity; id: string; field: string; text: string; row: Re
   // Contact details are a list, sealed as one JSON string (people D1).
   { entity: 'person', id: 'pe1', field: 'remember', text: 'Owes me money', row: { name: 'Marta', remember: 'Owes me money', ways: [{ kind: 'phone', label: 'home', value: '+49 30 5550 142' }], position: 1, created_at: 1, deleted_at: null } },
   { entity: 'person_link', id: 'pel1', field: 'name', text: 'Marta B.', row: { person_id: 'pe1', task_id: 't1', role: 'waiting', name: 'Marta B.', created_at: 1, deleted_at: null } },
+  { entity: 'person', id: 'pe2', field: 'gifts', text: 'The ring she liked', row: { name: 'Ada', gifts: 'The ring she liked', dates: [{ kind: 'birthday', label: '', date: '1986-01-05' }], position: 1, created_at: 1, deleted_at: null } },
+  { entity: 'circle', id: 'ci1', field: 'name', text: 'People I owe money', row: { name: 'People I owe money', every: 30, position: 1, created_at: 1, deleted_at: null } },
   // A desk's request form (desk-forms); desks are refused on encrypted accounts, but a form that reaches one is sealed.
   { entity: 'form', id: 'fm1', field: 'name', text: 'Debt advice intake', row: { name: 'Debt advice intake', project_id: 'p-desk', fields: [], position: 1, created_at: 1, deleted_at: null } },
 ]
