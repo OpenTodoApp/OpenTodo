@@ -375,6 +375,7 @@ var cmdSpecs = []cmdSpec{
 	{Name: "frames rm", Aliases: []string{"frames delete"}, Summary: "delete a calendar frame", Args: []argSpec{{Name: "ref", Required: true}}, Flags: []flagSpec{yesFlag}, Writes: true, Destructive: true, DryRun: true, Output: ref("frame")},
 	{Name: "people list", Aliases: []string{"people ls"}, Summary: "list the people you keep, by name", Output: arrayOf("person")},
 	{Name: "people show", Summary: "print how to reach a person, what you keep about them and the open tasks with them, in three groups", Args: []argSpec{{Name: "ref", Required: true, Repeatable: true}}, Output: ref("person_detail")},
+	{Name: "people notes", Summary: "list the notes that link to a person, newest change first, computed on this machine", Args: []argSpec{{Name: "ref", Required: true, Repeatable: true}}, Output: ref("person_notes")},
 	{Name: "people add", Aliases: []string{"people create"}, Summary: "add a person and print their id", Args: []argSpec{{Name: "name", Required: true, Repeatable: true}},
 		Flags: personFlags, Writes: true, DryRun: true, Output: ref("person")},
 	{Name: "people edit", Summary: "change what you keep about a person; flags not given stay as they are", Args: []argSpec{{Name: "ref", Required: true}},

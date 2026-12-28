@@ -13418,6 +13418,7 @@
   "Notes": [
     "web/src/app/ImportScreen.tsx",
     "web/src/app/LinkOption.tsx",
+    "web/src/app/LinkedReferences.tsx",
     "web/src/app/NotesEditor.tsx",
     "web/src/app/Sidebar.tsx",
     "web/src/app/SpaceSwitch.tsx",
@@ -15154,6 +15155,7 @@
     "web/src/app/InviteLinksSection.tsx"
   ],
   "People": [
+    "web/src/app/LinkOption.tsx",
     "web/src/app/ProjectsTable.tsx",
     "web/src/app/Sidebar.tsx",
     "web/src/app/SpaceSwitch.tsx",
@@ -28646,6 +28648,7 @@
   "{n, plural, one {# note} other {# notes}}": [
     "web/src/app/DailyNotesSettings.tsx",
     "web/src/app/ImportScreen.tsx",
+    "web/src/app/UnlinkedMentions.tsx",
     "web/src/app/notes/NoteBulkActions.tsx",
     "web/src/app/notes/NotesPage.tsx",
     "web/src/app/notes/NotesStream.tsx",

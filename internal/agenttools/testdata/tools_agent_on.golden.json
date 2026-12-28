@@ -30,7 +30,7 @@
     {
       "name": "get_person",
       "title": "Get a person",
-      "description": "Get one person: how to reach them, what they are about, what to remember, where they live, the user's own details about them, what other people are to them, their circles, the day last heard from, the days that matter (the next one first) and gift ideas, and the open tasks with them in three groups: waiting (the user waits on them), talk (to bring up when they next speak) and about (everything else). People have no account and are never contacted by OpenTodo.",
+      "description": "Get one person: how to reach them, what they are about, what to remember, where they live, the user's own details about them, what other people are to them, their circles, the day last heard from, the days that matter (the next one first) and gift ideas, and the open tasks with them in three groups: waiting (the user waits on them), talk (to bring up when they next speak) and about (everything else). linked_from are the notes that link to them; a note links to a person with [name](?person=\u003cid\u003e). People have no account and are never contacted by OpenTodo.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
