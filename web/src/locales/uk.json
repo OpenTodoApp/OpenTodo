@@ -2099,6 +2099,7 @@
   "Feed URL": "URL-адреса стрічки",
   "Feedback and problems": "Відгуки та проблеми",
   "Feeds": "Стрічки",
+  "Feel": "Відчуття",
   "Fetch from Todoist": "Отримати з Todoist",
   "Fetching more…": "Отримання ще…",
   "Fetching older activity…": "Отримання старішої активності…",
@@ -3910,6 +3911,7 @@
   "On a task page: open the next task of the list it was opened from": "На сторінці завдання: відкриття наступного завдання зі списку, з якого його було відкрито",
   "On a task page: open the parent task": "На сторінці завдання: відкриття батьківського завдання",
   "On a task page: open the previous task of that list": "На сторінці завдання: відкриття попереднього завдання зі списку",
+  "On all your devices": "На всіх ваших пристроях",
   "On all your devices. Urgent reminders still ring.": "На всіх ваших пристроях. Термінові нагадування все ще дзвонять.",
   "On drop: {rule}": "При натисканні: {rule}",
   "On for everyone": "Увімкнено для всіх",
@@ -6531,6 +6533,7 @@
   "Travel|icon category": "Подорожі",
   "Trello board (JSON)": "Дошка Trello (JSON)",
   "Try again": "Спробувати знову",
+  "Try something new": "Спробуйте щось нове",
   "Try the demo": "Спробуйте демо-версію",
   "Tududi (database)": "Tududi (база даних)",
   "Tue": "Вівторок",
@@ -8726,5 +8729,7 @@
   "Your own picture": "Власне зображення",
   "Couldn't load that picture. Try again when you're online.": "Не вдалося завантажити зображення. Спробуйте ще раз, коли будете в мережі.",
   "{n} completed": "Виконано: {n}",
-  "Hide completed": "Сховати виконані"
+  "Hide completed": "Сховати виконані",
+  "Collapse all subtasks": "Згорнути всі підзавдання",
+  "Expand all subtasks": "Розгорнути всі підзавдання"
 }

@@ -676,6 +676,67 @@ final class FrameControllerTests: XCTestCase {
         XCTAssertFalse(frame.coldShowing)
     }
 
+    /// #3864: a share opens the capture screen, which the web app draws without its shell and so
+    /// never says where it is. The list a launch draws from its kept view steps aside for it.
+    func testAShareAtLaunchUncoversTheCaptureScreen() throws {
+        settings.nativeScreens = true
+        let jpeg = try XCTUnwrap(UIGraphicsImageRenderer(size: CGSize(width: 4, height: 4)).image { ctx in
+            UIColor.red.setFill()
+            ctx.fill(CGRect(x: 0, y: 0, width: 4, height: 4))
+        }.jpegData(compressionQuality: 0.8))
+        store.server = "https://todo.example"
+        store.build = "1"
+        store.route = "/project/home"
+        store.counts = #"{"inbox":2,"today":3,"locked":false}"#
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try jpeg.write(to: dir.appendingPathComponent(ColdStart.file))
+        let kept = try fixture("list-project.json")
+        try Data(kept.utf8).write(to: dir.appendingPathComponent(ColdStart.viewFile))
+        channel.disconnect()
+        XCTAssertTrue(frame.coldStart())
+        XCTAssertEqual(frame.shownList, "/project/home")
+        // The capture screen commits: no `ready` or `navigated` will ever come from it.
+        frame.pageChanged()
+        frame.serverPage(false)
+        XCTAssertNil(frame.shownList)
+        XCTAssertFalse(frame.coldShowing)
+        XCTAssertFalse(frame.hosted)
+    }
+
+    /// #3864, with only the launch's picture kept: it goes at once, not after its deadline.
+    func testAShareAtLaunchLiftsThePicture() throws {
+        settings.nativeScreens = true
+        let jpeg = try XCTUnwrap(UIGraphicsImageRenderer(size: CGSize(width: 4, height: 4)).image { ctx in
+            UIColor.red.setFill()
+            ctx.fill(CGRect(x: 0, y: 0, width: 4, height: 4))
+        }.jpegData(compressionQuality: 0.8))
+        store.server = "https://todo.example"
+        store.build = "1"
+        store.route = "/"
+        store.counts = #"{"inbox":2,"today":1,"locked":false}"#
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try jpeg.write(to: dir.appendingPathComponent(ColdStart.file))
+        XCTAssertTrue(frame.coldStart())
+        XCTAssertTrue(frame.coldShowing)
+        frame.pageChanged()
+        frame.serverPage(false)
+        XCTAssertFalse(frame.coldShowing)
+        XCTAssertFalse(frame.hosted)
+    }
+
+    /// #3864 with the app open on a native list: the capture screen loads over it, and the list goes.
+    func testAShareWhileAListIsOpenUncoversTheCaptureScreen() throws {
+        settings.nativeScreens = true
+        page("ready")
+        page("navigated", #"{"route":"/project/home","canGoBack":false,"depth":0,"step":"replace","list":true}"#)
+        try answer(try XCTUnwrap(listSub("/project/home")), "list-project.json")
+        XCTAssertEqual(frame.shownList, "/project/home")
+        frame.pageChanged()
+        frame.serverPage(false)
+        XCTAssertNil(frame.shownList)
+        XCTAssertFalse(frame.hosted)
+    }
+
     // MARK: - The native quick add (native-quick-add-ios)
 
     private func intents(_ name: String) -> [[String: Any]] { sent.filter { $0["kind"] as? String == "intent" && $0["name"] as? String == name } }

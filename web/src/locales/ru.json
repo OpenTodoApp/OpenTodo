@@ -1939,6 +1939,7 @@
   "Include habits": "Включать привычки",
   "Feedback and problems": "Отзывы и проблемы",
   "Feeds": "Ленты",
+  "Feel": "Ощущения",
   "Fetch from Todoist": "Загрузить из Todoist",
   "Fetching more…": "Загрузка…",
   "Fetching older activity…": "Загрузка более ранней активности…",
@@ -3550,6 +3551,7 @@
   "On a task page: open the next task of the list it was opened from": "На странице задачи: открыть следующую задачу списка, из которого она была открыта",
   "On a task page: open the parent task": "На странице задачи: открыть родительскую задачу",
   "On a task page: open the previous task of that list": "На странице задачи: открыть предыдущую задачу этого списка",
+  "On all your devices": "На всех ваших устройствах",
   "On all your devices. Urgent reminders still ring.": "На всех ваших устройствах. Срочные напоминания по-прежнему звонят.",
   "On drop: {rule}": "При перетаскивании: {rule}",
   "On for everyone": "Включено для всех",
@@ -5926,6 +5928,7 @@
   "Travel|icon category": "Путешествия",
   "Trello board (JSON)": "Доска Trello (JSON)",
   "Try again": "Попробовать снова",
+  "Try something new": "Попробуйте что-то новое",
   "Try the demo": "Попробовать демо",
   "Tududi (database)": "Tududi (база данных)",
   "Tue": "Вт",
@@ -8726,5 +8729,7 @@
   "Your own picture": "Своё изображение",
   "Couldn't load that picture. Try again when you're online.": "Не удалось загрузить изображение. Попробуйте снова, когда будете в сети.",
   "{n} completed": "Выполнено: {n}",
-  "Hide completed": "Скрыть выполненные"
+  "Hide completed": "Скрыть выполненные",
+  "Collapse all subtasks": "Свернуть все подзадачи",
+  "Expand all subtasks": "Развернуть все подзадачи"
 }

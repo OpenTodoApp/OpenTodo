@@ -2025,6 +2025,7 @@
   "Feed URL": "Flödesadress",
   "Feedback and problems": "Feedback och problem",
   "Feeds": "Flöden",
+  "Feel": "Känsla",
   "Fetch from Todoist": "Hämta från Todoist",
   "Fetching more…": "Hämtar fler…",
   "Fetching older activity…": "Hämtar äldre aktivitet…",
@@ -3788,6 +3789,7 @@
   "On a task page: open the next task of the list it was opened from": "På en uppgiftssida: öppna nästa uppgift i listan den öppnades från",
   "On a task page: open the parent task": "På en uppgiftssida: öppna den överordnade uppgiften",
   "On a task page: open the previous task of that list": "På en uppgiftssida: öppna föregående uppgift i den listan",
+  "On all your devices": "På alla dina enheter",
   "On all your devices. Urgent reminders still ring.": "På alla dina enheter. Brådskande påminnelser ringer ändå.",
   "On drop: {rule}": "När något släpps: {rule}",
   "On for everyone": "På för alla",
@@ -6334,6 +6336,7 @@
   "Travel|icon category": "Resor",
   "Trello board (JSON)": "Trello-tavla (JSON)",
   "Try again": "Försök igen",
+  "Try something new": "Prova något nytt",
   "Try the demo": "Prova demon",
   "Tududi (database)": "Tududi (databas)",
   "Tue": "tis",
@@ -8726,5 +8729,7 @@
   "Your own picture": "Egen bild",
   "Couldn't load that picture. Try again when you're online.": "Det gick inte att läsa in bilden. Försök igen när du är online.",
   "{n} completed": "{n} klara",
-  "Hide completed": "Dölj klara"
+  "Hide completed": "Dölj klara",
+  "Collapse all subtasks": "Fäll ihop alla deluppgifter",
+  "Expand all subtasks": "Fäll ut alla deluppgifter"
 }
