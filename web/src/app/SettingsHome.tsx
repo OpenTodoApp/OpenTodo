@@ -98,12 +98,12 @@ export function SettingsHome({ user, stateOverride, onlineOverride }: { user: Us
       {attention.length > 0 && (
         <section aria-labelledby="settings-needs-attention" className="space-y-2" data-settings-attention>
           <h2 id="settings-needs-attention" className="text-h3 font-semibold text-strong">{t('Needs attention')}</h2>
-          <ul className="divide-y divide-(--ot-border) border-y border-soft">
+          <ul className="space-y-0.5">
             {attention.map((item) => (
               <li key={item.id}>
                 <a href={routePath({ view: 'settings', section: item.section, page: item.page })}
                   data-attention-item={item.id}
-                  className="flex min-h-11 items-center gap-3 py-2.5 text-body text-default hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+                  className="-mx-3 flex min-h-11 items-center gap-3 rounded-control px-3 py-2.5 text-body text-default hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
                   onClick={(e) => {
                     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
                     e.preventDefault()
@@ -125,12 +125,12 @@ export function SettingsHome({ user, stateOverride, onlineOverride }: { user: Us
         {groupedSections(user).map(({ group, sections }) => (
           <section key={group.id} aria-labelledby={`home-group-${group.id}`} className="space-y-2" data-settings-home-group={group.id}>
             <h2 id={`home-group-${group.id}`} className="text-h3 font-semibold text-strong">{group.label}</h2>
-            <ul className="divide-y divide-(--ot-border) border-y border-soft">
+            <ul className="space-y-0.5">
               {sections.map((s) => (
                 <li key={s.id}>
                   <a href={routePath({ view: 'settings', section: s.id })}
                     data-settings-home-link={s.id}
-                    className="flex min-h-11 items-center gap-3 py-2.5 text-body text-default hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+                    className="-mx-3 flex min-h-11 items-center gap-3 rounded-control px-3 py-2.5 text-body text-default hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
                     onClick={(e) => followLink(e, { view: 'settings', section: s.id })}>
                     <span className="text-muted"><Icon name={s.icon} /></span>
                     <span className="min-w-0 flex-1">

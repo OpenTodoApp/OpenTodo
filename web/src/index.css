@@ -2802,6 +2802,8 @@ html[data-bg-picture="veil"] [data-app-shell] [data-phone-screen] { background-c
   /* The sidebar's sticky group headers take the column's colour: clear like it. */
   html[data-bg-picture="veil"] [data-app-shell] > aside[data-sidebar] [class*="bg-(--sidebar-bg"] { background-color: transparent; }
 }
+/* Settings rows highlight over the picture with a tint, not the solid hover colour (settings-see-and-try). */
+html[data-bg-picture="veil"] :is([data-settings-home], [data-settings-list]) { --ot-hover: color-mix(in oklab, var(--ot-text-strong) 8%, transparent); }
 html[data-bg-picture="header"] [data-page-head="day"],
 html[data-bg-picture="header"] [data-phone-head][data-day-head] {
   position: relative;
