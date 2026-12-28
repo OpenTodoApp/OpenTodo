@@ -150,3 +150,46 @@ func TestPeopleContacts(t *testing.T) {
 		}
 	}
 }
+
+// people-in-touch: circles, days, who to hear from and heard.
+func TestPeopleTouch(t *testing.T) {
+	h := newHarness(t)
+	h.loginAdmin()
+	h.mustRun("people", "circle", "Family", "--every", "week")
+	h.mustRun("people", "circle", "Close", "friends")
+	h.mustRun("people", "circle", "family", "--every", "10", "--name", "Home")
+	id := strings.TrimSpace(h.mustRun("people", "add", "Mum", "--birthday", "02-29", "--date", "Wedding=1985-06-10", "--circle", "Home", "--circle", "close friends", "--gifts", "A book"))
+	if got := h.mustRun("people", "circles"); !strings.Contains(got, "every 10 days") || strings.Count(got, "Mum") != 2 {
+		t.Fatalf("circles = %q", got)
+	}
+	h.mustRun("people", "heard", "Mum", "--on", "2020-01-01")
+	h.mustRun("people", "edit", id, "--date", "", "--circle", "Home")
+	show := h.mustRun("people", "show", "Mum")
+	for _, want := range []string{"circles: Home\n", "heard from: 2020-01-01, every 10 days", "Birthday  ", "A book"} {
+		if !strings.Contains(show, want) {
+			t.Errorf("show lacks %q: %q", want, show)
+		}
+	}
+	if strings.Contains(show, "Wedding") {
+		t.Errorf("the other days stayed: %q", show)
+	}
+	if got := h.mustRun("people", "due"); !strings.Contains(got, "Time to hear from\n  "+shortID(id)+"  Mum") {
+		t.Fatalf("due = %q", got)
+	}
+	h.mustRun("people", "heard", "Mum")
+	var due struct {
+		Hear []any `json:"to_hear_from"`
+	}
+	if err := json.Unmarshal([]byte(h.mustRun("people", "due", "--json")), &due); err != nil || due.Hear == nil || len(due.Hear) != 0 {
+		t.Fatalf("due after heard = %+v, %v", due, err)
+	}
+	for _, args := range [][]string{{"people", "circle"}, {"people", "circle", "Home"}, {"people", "circle", "New", "--name", "X"}, {"people", "circle", "New", "--every", "often"}, {"people", "edit", id, "--birthday", "soon"}, {"people", "edit", id, "--date", "01-05"}, {"people", "edit", id, "--circle", "Nobody"}, {"people", "heard", "Mum", "--on", "2099-01-01"}} {
+		if code, _, _ := h.run(args...); code != ExitUsage {
+			t.Errorf("%v: exit %d", args, code)
+		}
+	}
+	h.mustRun("people", "uncircle", "Home", "--yes")
+	if got := h.mustRun("people", "circles"); strings.Contains(got, "Home") {
+		t.Fatalf("after uncircle = %q", got)
+	}
+}

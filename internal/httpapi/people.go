@@ -1,8 +1,11 @@
 package httpapi
 
 import (
+	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
+	"time"
 
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 )
@@ -20,13 +23,37 @@ func (s *Server) registerPeopleRoutes(mux *routes) {
 	mux.handle("DELETE /api/v1/people/{id}/tasks/{task}", signedIn.FullTokens(), s.handleUnlinkPersonTask)
 }
 
-// personNamed refuses to create a person without a name.
-func personNamed(w http.ResponseWriter, body map[string]json.RawMessage) bool {
+// personNamed refuses to create a person or a circle without a name.
+func personNamed(w http.ResponseWriter, entity string, body map[string]json.RawMessage) bool {
 	if _, has := body["name"]; has {
 		return true
 	}
-	writeError(w, http.StatusBadRequest, "invalid_input", "person.name is required")
+	writeError(w, http.StatusBadRequest, "invalid_input", entity+".name is required")
 	return false
+}
+
+// checkPerson refuses a day in touch that is still ahead everywhere on earth, and
+// a circle the user does not have. One since deleted may stay in the list: it is
+// ignored.
+func (s *Server) checkPerson(ctx context.Context, uid string, body map[string]json.RawMessage) (string, error) {
+	var on string
+	if json.Unmarshal(body["heard_on"], &on) == nil && on > s.now().UTC().Add(14*time.Hour).Format(time.DateOnly) {
+		return "person.heard_on must not be in the future", nil
+	}
+	var ids []string
+	if json.Unmarshal(body["circle_ids"], &ids) != nil {
+		return "", nil // absent, or refused by its kind
+	}
+	for _, id := range ids {
+		c, err := s.sync.Get(ctx, uid, "circle", id)
+		if err != nil {
+			return "", err
+		}
+		if c == nil {
+			return fmt.Sprintf("person.circle_ids references unknown circle %q", id), nil
+		}
+	}
+	return "", nil
 }
 
 func (s *Server) handlePersonTasks(w http.ResponseWriter, r *http.Request) {

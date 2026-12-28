@@ -4,8 +4,9 @@ import type { Person } from '../../lib/types'
 import { Avatar, avatarHue, type AvatarProps } from '../../ui'
 
 export const personHue = (id: string) => {
-  const hue = avatarHue(id)
-  return hue === 'slate' ? avatarHue(`${id}.`) : hue
+  let key = id
+  while (avatarHue(key) === 'slate') key += '.'
+  return avatarHue(key)
 }
 
 export function PersonFace({ person, ...rest }: { person: Pick<Person, 'id' | 'name'> } & Pick<AvatarProps, 'size' | 'className'>) {

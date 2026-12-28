@@ -38,7 +38,7 @@ const PHONE_MAY_IMPORT = [
   'task-detail/WhenControl', 'task-list/EarlierActions', 'habits/TodayStrip', 'habits/shared', 'NamePrompt', 'TemplateDialogHost', 'TitleField', 'LabelPicker', 'ProjectMark', 'WorkspaceMark', 'locations/LocationPreview', 'SampleNotice',
   // The task list (phone-lists D1 to D5): its wiring, its groups and row renderer, and the parts of a list shown as they are.
   'task-list/useListScreen', 'task-list/ListGroups', 'task-list/ListHeader', 'task-list/ListChrome', 'task-list/TaskListRow', 'task-list/rowHold', 'task-list/rowDraw', 'task-list/belowLine', 'listDrop',
-  'bulk/BulkActions', 'useUrgency', 'ProjectHeader', 'ProjectNote', 'Markdown', 'Sections', 'CloseDayRow', 'routines/InboxSlot', 'calendar/UpcomingAgenda', 'completed/CompletedBar',
+  'bulk/BulkActions', 'useUrgency', 'ProjectHeader', 'ProjectNote', 'Markdown', 'Sections', 'CloseDayRow', 'routines/InboxSlot', 'people/TodayPeopleSlot', 'calendar/UpcomingAgenda', 'completed/CompletedBar',
 ]
 
 export default [

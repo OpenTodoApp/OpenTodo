@@ -19,6 +19,8 @@ type Contact struct {
 	Ways     []opsync.PersonWay `json:"ways"`
 	About    string             `json:"about"`
 	Remember string             `json:"remember"`
+	// Dates holds their birthday (people-in-touch D1).
+	Dates []opsync.PersonDate `json:"dates"`
 }
 
 const (
@@ -31,6 +33,7 @@ type vcardProp struct {
 	group, name string
 	types       []string
 	value       string
+	omitYear    string
 }
 
 var (
@@ -120,6 +123,8 @@ func parseVcardLine(line string) (vcardProp, bool) {
 		switch {
 		case strings.EqualFold(value, "QUOTED-PRINTABLE"):
 			p.value = fromPrintable(line[end+1:])
+		case strings.EqualFold(key, "X-APPLE-OMIT-YEAR"):
+			p.omitYear = value
 		case strings.EqualFold(key, "TYPE"):
 			p.types = append(p.types, strings.Split(strings.ToLower(strings.ReplaceAll(value, `"`, "")), ",")...)
 		}
@@ -175,6 +180,27 @@ func oneLine(s string) string { return strings.Join(strings.Fields(s), " ") }
 
 func filled(list []string) []string {
 	return slices.DeleteFunc(list, func(s string) bool { return s == "" })
+}
+
+var vcardDay = regexp.MustCompile(`^(\d{4}|--)-?(\d\d)-?(\d\d)(?:T.*)?$`)
+
+// birthday reads BDAY: 19860105, 1986-01-05, --0105 or --01-05. Apple writes a
+// day without a year in the year its X-APPLE-OMIT-YEAR names.
+func birthday(card []vcardProp) []opsync.PersonDate {
+	for _, p := range card {
+		m := vcardDay.FindStringSubmatch(strings.TrimSpace(p.value))
+		if p.name != "BDAY" || m == nil {
+			continue
+		}
+		if m[1] == "--" || m[1] == p.omitYear {
+			m[1] = "-"
+		}
+		d := opsync.PersonDate{Kind: "birthday", Date: m[1] + "-" + m[2] + "-" + m[3]}
+		if _, _, _, ok := d.Day(); ok {
+			return []opsync.PersonDate{d}
+		}
+	}
+	return []opsync.PersonDate{}
 }
 
 func contactOf(card []vcardProp) (Contact, bool) {
@@ -245,6 +271,7 @@ func contactOf(card []vcardProp) (Contact, bool) {
 	return Contact{
 		Name: cutRunes(name, opsync.MaxPersonName), Nickname: cutRunes(strings.Join(filled(splitVcard(first("NICKNAME"), ',')), ", "), opsync.MaxPersonName),
 		Ways: ways, About: cutRunes(strings.Join(filled(about), ", "), maxContactText), Remember: cutRunes(unescapeVcard(first("NOTE")), maxContactText),
+		Dates: birthday(card),
 	}, true
 }
 
@@ -298,7 +325,7 @@ func (c Contact) Storable() Contact {
 		}, s))
 	}
 	out := Contact{Name: line(c.Name, opsync.MaxPersonName), Nickname: line(c.Nickname, opsync.MaxPersonName),
-		Ways: []opsync.PersonWay{}, About: text(c.About), Remember: text(c.Remember)}
+		Ways: []opsync.PersonWay{}, About: text(c.About), Remember: text(c.Remember), Dates: c.Dates}
 	seen := map[string]bool{}
 	for _, w := range c.Ways {
 		w.Label, w.Value = line(w.Label, opsync.MaxPersonWayLabel), line(w.Value, opsync.MaxPersonWayValue)

@@ -86,7 +86,7 @@ export function ImportPeople({ people, onClose }: { people: readonly Person[]; o
             ))}
           </ul>
           {shown.length === 0 && <p className="py-2 text-body text-muted">{t('Nobody matches.')}</p>}
-          <DialogFooter className="sticky bottom-0 z-raised -mx-4 -mb-[max(1rem,var(--safe-bottom))] border-t border-default bg-surface px-4 pt-2 pb-[max(0.5rem,var(--safe-bottom))] sm:-bottom-4">
+          <DialogFooter className="sticky bottom-0 z-raised -mx-4 -mb-[max(1rem,var(--safe-bottom))] border-t border-default bg-surface px-4 pt-2 pb-[max(0.5rem,var(--safe-bottom))] sm:-bottom-4 sm:rounded-b-card">
             <Button variant="ghost" size="sm" onClick={() => { setFound([]); setChosen(new Set()); setQuery('') }}>{t('Back')}</Button>
             <Button variant="primary" size="sm" disabled={chosen.size === 0 || busy} onClick={add} data-people-import>{t('{n, plural, =0 {Add people} one {Add # person} other {Add # people}}', { n: chosen.size })}</Button>
           </DialogFooter>

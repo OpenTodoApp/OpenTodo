@@ -386,6 +386,17 @@ var cmdSpecs = []cmdSpec{
 		}, Writes: true, DryRun: true, Output: ref("person_tasks")},
 	{Name: "people unlink", Summary: "take a task off a person", Args: []argSpec{{Name: "ref", Required: true}, {Name: "task", Required: true}}, Writes: true, DryRun: true, Output: ref("person_tasks")},
 	{Name: "people delete", Aliases: []string{"people rm"}, Summary: "delete a person (soft delete); the tasks stay", Args: []argSpec{{Name: "ref", Required: true}}, Flags: []flagSpec{yesFlag}, Writes: true, Destructive: true, DryRun: true, Output: ref("person")},
+	{Name: "people due", Summary: "list the people it is time to hear from, the longest over the rhythm of their circles first, and the birthdays and other dates of the next 30 days", Output: ref("people_due")},
+	{Name: "people heard", Summary: "note that you heard from a person, today unless --on", Args: []argSpec{{Name: "ref", Required: true, Repeatable: true}},
+		Flags: []flagSpec{{Name: "on", Type: "string", Description: "the day: YYYY-MM-DD, today, yesterday or a weekday"}}, Writes: true, DryRun: true, Output: ref("person")},
+	{Name: "people circles", Summary: "list the circles your people are in, each with how often to hear from them", Output: arrayOf("circle")},
+	{Name: "people circle", Summary: "make a circle and print its id, or change the one with that name", Args: []argSpec{{Name: "name", Required: true, Repeatable: true}},
+		Flags: []flagSpec{
+			{Name: "every", Type: "string", Description: "how often to hear from them: a number of days, week, month, year or none"},
+			{Name: "color", Type: "string", Description: "colour as #rrggbb"},
+			{Name: "name", Type: "string", Description: "the new name of a circle you have"},
+		}, Writes: true, DryRun: true, Output: ref("circle")},
+	{Name: "people uncircle", Summary: "delete a circle (soft delete); its people stay", Args: []argSpec{{Name: "ref", Required: true}}, Flags: []flagSpec{yesFlag}, Writes: true, Destructive: true, DryRun: true, Output: ref("circle")},
 	{Name: "people contacts", Summary: "list the contacts of a CardDAV address book (iCloud, Fastmail, Nextcloud) that match a text, or add them; the app password is asked for, or read from standard input, and kept nowhere",
 		Args: []argSpec{{Name: "text", Repeatable: true}},
 		Flags: []flagSpec{

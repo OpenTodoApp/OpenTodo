@@ -25,7 +25,7 @@ import type { Entity, ImportItem, ImportOptions } from './types'
 /** The collections the importer reads (internal/importer/profile_opentodo.go), with their kinds. */
 const IMPORTED: Readonly<Record<string, Entity>> = {
   labels: 'label', places: 'place', projects: 'project', sections: 'section', fields: 'field', tasks: 'task', notes: 'note',
-  comments: 'comment', reminders: 'reminder', views: 'view', rules: 'rule', themes: 'theme', objectives: 'objective', memory: 'memory', people: 'person', person_links: 'person_link',
+  comments: 'comment', reminders: 'reminder', views: 'view', rules: 'rule', themes: 'theme', objectives: 'objective', memory: 'memory', people: 'person', person_links: 'person_link', circles: 'circle',
   user_prefs: 'user_prefs', review: 'review', project_prefs: 'project_prefs', attachments: 'attachment', time_entries: 'time_entry',
 }
 
