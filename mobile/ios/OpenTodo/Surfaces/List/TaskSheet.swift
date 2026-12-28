@@ -200,16 +200,22 @@ struct TaskSheetView: View {
             }
             .padding(.horizontal, 20)
             .accessibilityElement(children: .combine)
-            if !s.picks.isEmpty || s.choose != nil {
-                let chips = HStack(spacing: 8) {
-                    ForEach(s.picks, id: \.id) { p in chip(p) }
-                    if let c = s.choose { chip(c) }
+            if still {
+                // Two to a line: a still picture has no scroll.
+                let all = s.picks + (s.choose.map { [$0] } ?? [])
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(Array(stride(from: 0, to: all.count, by: 2)), id: \.self) { i in
+                        HStack(spacing: 8) { ForEach(all[i..<min(i + 2, all.count)], id: \.id) { p in chip(p) } }
+                    }
                 }
                 .padding(.horizontal, 20)
-                if still {
-                    chips.fixedSize().frame(maxWidth: .infinity, alignment: .leading).clipped()
-                } else {
-                    ScrollView(.horizontal, showsIndicators: false) { chips }
+            } else if !s.picks.isEmpty || s.choose != nil {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(s.picks, id: \.id) { p in chip(p) }
+                        if let c = s.choose { chip(c) }
+                    }
+                    .padding(.horizontal, 20)
                 }
             }
         }
