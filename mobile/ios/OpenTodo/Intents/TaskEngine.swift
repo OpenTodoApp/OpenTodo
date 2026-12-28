@@ -188,7 +188,7 @@ final class IntentRun: NSObject, WKNavigationDelegate, WKUIDelegate {
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .default()
         config.limitsNavigationsToAppBoundDomains = AppBoundDomains.limitsNavigation(to: origin)
-        let host = BridgeHost(interactive: false, backgroundDone: {})
+        let host = BridgeHost(interactive: false, backgroundDone: { _ in })
         Bridge(origin: origin, actions: host)
             .install(into: config.userContentController, app: Version.app, capabilities: Self.capabilities)
         port.install(into: config.userContentController)
