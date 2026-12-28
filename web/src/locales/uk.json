@@ -4240,6 +4240,17 @@
   "Pending": "Очікує",
   "Pending invite links": "Активні запрошення",
   "People": "Люди",
+  "Compare": "Порівняти",
+  "Merge with…": "Об’єднати з…",
+  "Name to keep": "Яке ім’я залишити",
+  "The same person?": "Це одна людина?",
+  "Together they hold more than one person can. Remove something from one of them first.": "Разом у них більше даних, ніж уміщує одна людина. Спершу приберіть щось в одної з них.",
+  "Two different people": "Це різні люди",
+  "{a} and {b} are different people": "{a} і {b} — різні люди",
+  "{a} and {b} may be the same person.": "{a} і {b}, можливо, одна й та сама людина.",
+  "{a} and {b} merged": "Об’єднано: {a} і {b}",
+  "{n, plural, one {# pair of people may be the same.} other {# pairs of people may be the same.}}": "{n, plural, one {# пара: можливо, одна й та сама людина.} few {# пари: можливо, одні й ті самі люди.} many {# пар: можливо, одні й ті самі люди.} other {# пари: можливо, одні й ті самі люди.}}",
+  "Go to People": "Перейти до людей",
   "People can connect GitHub, Jira, Linear and more; the server polls them.": "Користувачі можуть підключити GitHub, Jira, Linear та інші сервіси, а сервер періодично перевірятиме їх.",
   "People can connect a CalDAV, Google or Microsoft calendar; tasks and events stay in step.": "Люди можуть підключатися до календаря CalDAV, Google або Microsoft; завдання та події залишаються в курсі.",
   "People can let an app or agent with a dedicated token change their tasks.": "Люди можуть дозволити програмі або агенту з виділеним токеном змінювати їхні завдання.",
@@ -8737,5 +8748,9 @@
   "For phones that hold reminders back. Android lists them as alarms.": "Для телефонів, що затримують нагадування. Android покаже їх як будильники.",
   "Download a backup": "Завантажити резервну копію",
   "Every account, task, note, file and setting, with all sign-in data. Keep it private.": "Усі облікові записи, завдання, нотатки, файли й налаштування, разом із даними входу всіх. Зберігайте її приватно.",
-  "The whole server as it is now, in one file you can restore here or on another server.": "Увесь сервер у поточному стані, в одному файлі, який можна відновити тут або на іншому сервері."
+  "The whole server as it is now, in one file you can restore here or on another server.": "Увесь сервер у поточному стані, в одному файлі, який можна відновити тут або на іншому сервері.",
+  "Not scheduled: neither this task nor a task above it has a deadline.": "Не заплановано: ні це завдання, ні завдання над ним не має кінцевого терміну.",
+  "Not scheduled: neither this task nor a task above it has a due date.": "Не заплановано: ні це завдання, ні завдання над ним не має терміну виконання.",
+  "Counts from the deadline of “{title}”.": "Відлічується від кінцевого терміну «{title}».",
+  "Counts from the due date of “{title}”.": "Відлічується від терміну виконання «{title}»."
 }

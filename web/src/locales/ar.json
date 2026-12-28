@@ -3882,6 +3882,17 @@
   "Pending": "معلّق",
   "Pending invite links": "روابط الدعوة المعلّقة",
   "People": "الأشخاص",
+  "Compare": "مقارنة",
+  "Merge with…": "دمج مع…",
+  "Name to keep": "الاسم الذي يبقى",
+  "The same person?": "الشخص نفسه؟",
+  "Together they hold more than one person can. Remove something from one of them first.": "يحتوي الاثنان معًا على أكثر مما يتسع له شخص واحد. أزل أولًا شيئًا من أحدهما.",
+  "Two different people": "شخصان مختلفان",
+  "{a} and {b} are different people": "{a} و{b} شخصان مختلفان",
+  "{a} and {b} may be the same person.": "قد يكون {a} و{b} الشخص نفسه.",
+  "{a} and {b} merged": "تم دمج {a} و{b}",
+  "{n, plural, one {# pair of people may be the same.} other {# pairs of people may be the same.}}": "{n, plural, zero {لا أزواج قد تكون للشخص نفسه.} one {زوج واحد قد يكون الشخص نفسه.} two {زوجان قد يكون كل منهما الشخص نفسه.} few {# أزواج قد يكون كل منها الشخص نفسه.} many {# زوجًا قد يكون كل منها الشخص نفسه.} other {# زوج قد يكون كل منها الشخص نفسه.}}",
+  "Go to People": "الانتقال إلى الأشخاص",
   "People can connect a CalDAV, Google or Microsoft calendar; tasks and events stay in step.": "يمكن للناس ربط تقويم CalDAV أو Google أو Microsoft؛ وتبقى المهام والأحداث متوافقة.",
   "People can send their notifications to ntfy, Pushover, Gotify or a webhook.": "يمكن للناس إرسال إشعاراتهم إلى ntfy أو Pushover أو Gotify أو Webhook.",
   "People can subscribe to calendar addresses and get a private feed of their tasks.": "يمكن للناس الاشتراك في عناوين التقويم والحصول على خلاصة خاصة بمهامهم.",
@@ -8737,5 +8748,9 @@
   "For phones that hold reminders back. Android lists them as alarms.": "للهواتف التي تؤخر التذكيرات. يعرضها أندرويد كمنبهات.",
   "Download a backup": "تنزيل نسخة احتياطية",
   "Every account, task, note, file and setting, with all sign-in data. Keep it private.": "كل حساب ومهمة وملاحظة وملف وإعداد، مع بيانات تسجيل الدخول للجميع. احتفظ بها بشكل خاص.",
-  "The whole server as it is now, in one file you can restore here or on another server.": "الخادم كله كما هو الآن، في ملف واحد يمكنك استعادته هنا أو على خادم آخر."
+  "The whole server as it is now, in one file you can restore here or on another server.": "الخادم كله كما هو الآن، في ملف واحد يمكنك استعادته هنا أو على خادم آخر.",
+  "Not scheduled: neither this task nor a task above it has a deadline.": "غير مجدولة: لا لهذه المهمة ولا لمهمة فوقها موعد نهائي.",
+  "Not scheduled: neither this task nor a task above it has a due date.": "غير مجدولة: لا لهذه المهمة ولا لمهمة فوقها تاريخ استحقاق.",
+  "Counts from the deadline of “{title}”.": "يُحسب من الموعد النهائي لـ «{title}».",
+  "Counts from the due date of “{title}”.": "يُحسب من تاريخ استحقاق «{title}»."
 }

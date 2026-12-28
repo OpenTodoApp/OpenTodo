@@ -20,7 +20,7 @@ import (
 // the open tasks with each, through /api/v1/people. They need a full-access
 // token: `read` and `agent` tokens never reach people here.
 
-const peopleUsage = "ot people\not people show <id|name>\not people add <name> [--phone N] [--email A] [--about text] [--remember text] [--birthday D] [--date \"What=D\"] [--gifts text] [--circle C] [--lives-in town] [--timezone Z] [--detail \"What=text\"] [--pin]\not people edit <id|name> [--name N] [--phone N] [--email A] [--about text] [--remember text] [--birthday D] [--date \"What=D\"] [--gifts text] [--circle C] [--lives-in town] [--timezone Z] [--detail \"What=text\"] [--pin|--unpin]\not people notes <id|name>\not people link <id|name> <task> [--waiting|--talk]\not people unlink <id|name> <task>\not people tie <id|name> <id|name> <what the second is to the first>\not people untie <id|name> <id|name>\not people delete <id|name> [--yes]\not people due\not people heard <id|name> [--on day]\not people circles\not people circle <name> [--every N|week|month|year|none] [--color #rrggbb] [--name N]\not people uncircle <name> [--yes]\not people contacts [text] --address A --user U [--add]"
+const peopleUsage = "ot people\not people show <id|name>\not people add <name> [--phone N] [--email A] [--about text] [--remember text] [--birthday D] [--date \"What=D\"] [--gifts text] [--circle C] [--lives-in town] [--timezone Z] [--detail \"What=text\"] [--pin]\not people edit <id|name> [--name N] [--phone N] [--email A] [--about text] [--remember text] [--birthday D] [--date \"What=D\"] [--gifts text] [--circle C] [--lives-in town] [--timezone Z] [--detail \"What=text\"] [--pin|--unpin]\not people notes <id|name>\not people link <id|name> <task> [--waiting|--talk]\not people unlink <id|name> <task>\not people tie <id|name> <id|name> <what the second is to the first>\not people untie <id|name> <id|name>\not people same\not people merge <id|name> <id|name> [--yes]\not people delete <id|name> [--yes]\not people due\not people heard <id|name> [--on day]\not people circles\not people circle <name> [--every N|week|month|year|none] [--color #rrggbb] [--name N]\not people uncircle <name> [--yes]\not people contacts [text] --address A --user U [--add]"
 
 var personFlags = []flagSpec{
 	{Name: "nickname", Type: "string", Description: "another name you call them by"},
@@ -59,7 +59,9 @@ type personRow struct {
 	LivesIn  string          `json:"lives_in"`
 	Timezone string          `json:"timezone"`
 	Details  json.RawMessage `json:"details"`
-	Raw      json.RawMessage `json:"-"`
+	// MergedIDs are the people merged into them: a note may still link to one.
+	MergedIDs []string        `json:"merged_ids"`
+	Raw       json.RawMessage `json:"-"`
 }
 
 func (p personRow) ways() []personWay {
@@ -87,6 +89,10 @@ func cmdPeople(a *App, ctx context.Context, g *globalFlags, args []string) error
 		return peopleLink(a, ctx, g, args[1:], "link")
 	case "unlink":
 		return peopleLink(a, ctx, g, args[1:], "unlink")
+	case "same":
+		return peopleSame(a, ctx, g, args[1:])
+	case "merge":
+		return peopleMerge(a, ctx, g, args[1:])
 	case "tie", "untie":
 		return peopleTie(a, ctx, g, args[1:], args[0])
 	case "delete", "rm":
@@ -104,7 +110,7 @@ func cmdPeople(a *App, ctx context.Context, g *globalFlags, args []string) error
 	case "contacts":
 		return peopleContacts(a, ctx, g, args[1:])
 	}
-	return usageErr("unknown people command %q (expected list, show, add, edit, notes, link, unlink, tie, untie, delete, due, heard, circles, circle, uncircle or contacts)", args[0])
+	return usageErr("unknown people command %q (expected list, show, add, edit, notes, link, unlink, tie, untie, same, merge, delete, due, heard, circles, circle, uncircle or contacts)", args[0])
 }
 
 func (s *noteSession) people(ctx context.Context) ([]personRow, error) {

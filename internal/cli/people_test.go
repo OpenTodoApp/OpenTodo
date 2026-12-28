@@ -223,3 +223,26 @@ func TestPeopleAround(t *testing.T) {
 		t.Fatalf("after = %q", got)
 	}
 }
+
+// people-merge: the pairs that may be one, and two people made one.
+func TestPeopleMerge(t *testing.T) {
+	h := newHarness(t)
+	h.loginAdmin()
+	h.mustRun("people", "add", "Marta Ferri", "--phone", "+39 333 555 0142")
+	h.mustRun("people", "add", "Marta F.", "--phone", "333 555 0142", "--about", "Potter")
+	if got := h.mustRun("people", "same"); !strings.Contains(got, "Marta Ferri  =") || !strings.Contains(got, "Marta F.") {
+		t.Fatalf("same = %q", got)
+	}
+	for _, args := range [][]string{{"people", "merge", "Marta Ferri"}, {"people", "merge", "Marta F.", "Marta F.", "--yes"}, {"people", "same", "x"}} {
+		if code, _, _ := h.run(args...); code != ExitUsage {
+			t.Errorf("%v: exit %d", args, code)
+		}
+	}
+	h.mustRun("people", "merge", "Marta Ferri", "Marta F.", "--yes")
+	if got := h.mustRun("people", "show", "Marta Ferri"); !strings.Contains(got, "Potter") {
+		t.Fatalf("merged = %q", got)
+	}
+	if got := h.mustRun("people", "same"); got != "" {
+		t.Fatalf("after = %q", got)
+	}
+}

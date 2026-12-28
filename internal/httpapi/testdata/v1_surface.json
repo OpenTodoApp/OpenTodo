@@ -691,12 +691,29 @@
           "(type)": "array"
         }
       },
+      "people merge": {
+        "args": {
+          "other": "required",
+          "ref": "required"
+        },
+        "flags": {
+          "yes": "bool"
+        },
+        "output": {
+          "(type)": "ref:person"
+        }
+      },
       "people notes": {
         "args": {
           "ref": "required"
         },
         "output": {
           "(type)": "ref:person_notes"
+        }
+      },
+      "people same": {
+        "output": {
+          "(type)": "ref:people_same"
         }
       },
       "people show": {
@@ -1697,6 +1714,14 @@
         "to_hear_from[].heard": "boolean",
         "to_hear_from[].person": "object"
       },
+      "people_same": {
+        "(type)": "object",
+        "pairs": "array",
+        "pairs[].people": "array",
+        "pairs[].people[].id": "string",
+        "pairs[].people[].name": "string",
+        "server_time": "string"
+      },
       "person": {
         "(type)": "object",
         "about": "string",
@@ -1710,10 +1735,12 @@
         "details": "array|string",
         "details[].label": "string",
         "details[].value": "string",
+        "distinct_ids": "array",
         "gifts": "string",
         "heard_on": "string|null",
         "id": "string",
         "lives_in": "string",
+        "merged_ids": "array",
         "name": "string",
         "nickname": "string",
         "pinned": "boolean",
@@ -3005,10 +3032,12 @@
         "dates": "person_dates",
         "deleted_at": "nullable_number",
         "details": "person_details",
+        "distinct_ids": "id_list",
         "gifts": "string",
         "heard_on": "date",
         "id": "string",
         "lives_in": "string",
+        "merged_ids": "id_list",
         "name": "person_name",
         "nickname": "string",
         "pinned": "bool",
@@ -3839,6 +3868,7 @@
     },
     "list_people": {
       "arguments": {
+        "maybe_same": "boolean?",
         "query": "string?",
         "to_hear_from": "boolean?"
       },
@@ -4019,6 +4049,13 @@
         "items[].note": "string?",
         "items[].started_at": "string",
         "items[].task_id": "string"
+      },
+      "kind": "write"
+    },
+    "merge_people": {
+      "arguments": {
+        "keep_id": "string",
+        "other_id": "string"
       },
       "kind": "write"
     },
@@ -4603,9 +4640,11 @@
       "dates": "person_dates",
       "deleted_at": "nullable_number",
       "details": "person_details",
+      "distinct_ids": "id_list",
       "gifts": "string",
       "heard_on": "date",
       "lives_in": "string",
+      "merged_ids": "id_list",
       "name": "person_name",
       "nickname": "string",
       "pinned": "bool",
@@ -7600,10 +7639,12 @@
         "people[].dates": "person_dates",
         "people[].deleted_at": "nullable_number",
         "people[].details": "person_details",
+        "people[].distinct_ids": "id_list",
         "people[].gifts": "string",
         "people[].heard_on": "date",
         "people[].id": "string",
         "people[].lives_in": "string",
+        "people[].merged_ids": "id_list",
         "people[].name": "person_name",
         "people[].nickname": "string",
         "people[].pinned": "bool",
@@ -7615,6 +7656,12 @@
         "people[].ways": "person_ways"
       }
     },
+    "GET /api/v1/people/same": {
+      "policy": "signed-in.full-tokens",
+      "statuses": [
+        "200"
+      ]
+    },
     "GET /api/v1/people/{id}": {
       "policy": "signed-in",
       "response": {
@@ -7624,10 +7671,12 @@
         "dates": "person_dates",
         "deleted_at": "nullable_number",
         "details": "person_details",
+        "distinct_ids": "id_list",
         "gifts": "string",
         "heard_on": "date",
         "id": "string",
         "lives_in": "string",
+        "merged_ids": "id_list",
         "name": "person_name",
         "nickname": "string",
         "pinned": "bool",
@@ -9993,9 +10042,11 @@
         "dates": "person_dates?",
         "deleted_at": "nullable_number?",
         "details": "person_details?",
+        "distinct_ids": "id_list?",
         "gifts": "string?",
         "heard_on": "date?",
         "lives_in": "string?",
+        "merged_ids": "id_list?",
         "name": "person_name?",
         "nickname": "string?",
         "pinned": "bool?",
@@ -10013,10 +10064,12 @@
         "dates": "person_dates",
         "deleted_at": "nullable_number",
         "details": "person_details",
+        "distinct_ids": "id_list",
         "gifts": "string",
         "heard_on": "date",
         "id": "string",
         "lives_in": "string",
+        "merged_ids": "id_list",
         "name": "person_name",
         "nickname": "string",
         "pinned": "bool",
@@ -12880,9 +12933,11 @@
         "dates": "person_dates?",
         "deleted_at": "nullable_number?",
         "details": "person_details?",
+        "distinct_ids": "id_list?",
         "gifts": "string?",
         "heard_on": "date?",
         "lives_in": "string?",
+        "merged_ids": "id_list?",
         "name": "person_name?",
         "nickname": "string?",
         "pinned": "bool?",
@@ -12900,10 +12955,12 @@
         "dates": "person_dates",
         "deleted_at": "nullable_number",
         "details": "person_details",
+        "distinct_ids": "id_list",
         "gifts": "string",
         "heard_on": "date",
         "id": "string",
         "lives_in": "string",
+        "merged_ids": "id_list",
         "name": "person_name",
         "nickname": "string",
         "pinned": "bool",
@@ -12937,6 +12994,15 @@
         "contacts[].ways[].kind": "string",
         "contacts[].ways[].label": "string",
         "contacts[].ways[].value": "string"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
+    "POST /api/v1/people/{id}/merge": {
+      "policy": "signed-in.full-tokens",
+      "request": {
+        "other": "string"
       },
       "statuses": [
         "200"

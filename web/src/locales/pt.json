@@ -3615,6 +3615,17 @@
   "Pending": "Pendente",
   "Pending invite links": "Links de convite pendentes",
   "People": "Pessoas",
+  "Compare": "Comparar",
+  "Merge with…": "Mesclar com…",
+  "Name to keep": "Nome a manter",
+  "The same person?": "A mesma pessoa?",
+  "Together they hold more than one person can. Remove something from one of them first.": "Juntas, elas têm mais do que cabe em uma pessoa. Remova antes algo de uma das duas.",
+  "Two different people": "Duas pessoas diferentes",
+  "{a} and {b} are different people": "{a} e {b} são pessoas diferentes",
+  "{a} and {b} may be the same person.": "{a} e {b} podem ser a mesma pessoa.",
+  "{a} and {b} merged": "{a} e {b} mesclados",
+  "{n, plural, one {# pair of people may be the same.} other {# pairs of people may be the same.}}": "{n, plural, one {# par pode ser a mesma pessoa.} many {# de pares podem ser a mesma pessoa.} other {# pares podem ser a mesma pessoa.}}",
+  "Go to People": "Ir para Pessoas",
   "People can connect a CalDAV, Google or Microsoft calendar; tasks and events stay in step.": "Cada pessoa pode ligar um calendário CalDAV, Google ou Microsoft; tarefas e eventos ficam em sintonia.",
   "People can send their notifications to ntfy, Pushover, Gotify or a webhook.": "Cada pessoa pode enviar suas notificações para ntfy, Pushover, Gotify ou um webhook.",
   "People can subscribe to calendar addresses and get a private feed of their tasks.": "As pessoas podem assinar endereços de calendário e ter um feed privado das suas tarefas.",
@@ -8737,5 +8748,9 @@
   "For phones that hold reminders back. Android lists them as alarms.": "Para telemóveis que atrasam os lembretes. O Android mostra-os como alarmes.",
   "Download a backup": "Transferir uma cópia de segurança",
   "Every account, task, note, file and setting, with all sign-in data. Keep it private.": "Todas as contas, tarefas, notas, ficheiros e definições, com os dados de início de sessão de todos. Mantenha-o privado.",
-  "The whole server as it is now, in one file you can restore here or on another server.": "O servidor inteiro tal como está agora, num ficheiro que pode restaurar aqui ou noutro servidor."
+  "The whole server as it is now, in one file you can restore here or on another server.": "O servidor inteiro tal como está agora, num ficheiro que pode restaurar aqui ou noutro servidor.",
+  "Not scheduled: neither this task nor a task above it has a deadline.": "Não agendada: nem esta tarefa nem uma acima dela tem prazo.",
+  "Not scheduled: neither this task nor a task above it has a due date.": "Não agendada: nem esta tarefa nem uma acima dela tem data de vencimento.",
+  "Counts from the deadline of “{title}”.": "Conta a partir do prazo de “{title}”.",
+  "Counts from the due date of “{title}”.": "Conta a partir da data de vencimento de “{title}”."
 }

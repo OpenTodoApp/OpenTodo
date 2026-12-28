@@ -4110,6 +4110,17 @@
   "Pending": "Väntar",
   "Pending invite links": "Väntande inbjudningslänkar",
   "People": "Personer",
+  "Compare": "Jämför",
+  "Merge with…": "Slå ihop med…",
+  "Name to keep": "Namn som behålls",
+  "The same person?": "Samma person?",
+  "Together they hold more than one person can. Remove something from one of them first.": "Tillsammans rymmer de mer än en person kan. Ta först bort något från en av dem.",
+  "Two different people": "Två olika personer",
+  "{a} and {b} are different people": "{a} och {b} är olika personer",
+  "{a} and {b} may be the same person.": "{a} och {b} är kanske samma person.",
+  "{a} and {b} merged": "{a} och {b} ihopslagna",
+  "{n, plural, one {# pair of people may be the same.} other {# pairs of people may be the same.}}": "{n, plural, one {# par är kanske samma person.} other {# par är kanske samma person.}}",
+  "Go to People": "Gå till Personer",
   "People can connect a CalDAV, Google or Microsoft calendar; tasks and events stay in step.": "Personer kan ansluta en CalDAV-, Google- eller Microsoft-kalender; uppgifter och händelser hålls i takt.",
   "People can let an app or agent with a dedicated token change their tasks.": "Personer kan låta en app eller agent med en egen token ändra deras uppgifter.",
   "People can send their notifications to ntfy, Pushover, Gotify or a webhook.": "Personer kan skicka sina aviseringar till ntfy, Pushover, Gotify eller en webhook.",
@@ -8737,5 +8748,9 @@
   "For phones that hold reminders back. Android lists them as alarms.": "För telefoner som håller tillbaka påminnelser. Android visar dem som alarm.",
   "Download a backup": "Ladda ner en säkerhetskopia",
   "Every account, task, note, file and setting, with all sign-in data. Keep it private.": "Alla konton, uppgifter, anteckningar, filer och inställningar, med allas inloggningsuppgifter. Håll den privat.",
-  "The whole server as it is now, in one file you can restore here or on another server.": "Hela servern som den är nu, i en fil som du kan återställa här eller på en annan server."
+  "The whole server as it is now, in one file you can restore here or on another server.": "Hela servern som den är nu, i en fil som du kan återställa här eller på en annan server.",
+  "Not scheduled: neither this task nor a task above it has a deadline.": "Ej schemalagd: varken den här uppgiften eller en uppgift ovanför har en deadline.",
+  "Not scheduled: neither this task nor a task above it has a due date.": "Ej schemalagd: varken den här uppgiften eller en uppgift ovanför har ett planerat datum.",
+  "Counts from the deadline of “{title}”.": "Räknas från deadlinen för ”{title}”.",
+  "Counts from the due date of “{title}”.": "Räknas från det planerade datumet för ”{title}”."
 }

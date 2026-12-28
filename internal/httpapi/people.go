@@ -23,6 +23,8 @@ import (
 func (s *Server) registerPeopleRoutes(mux *routes) {
 	calsyncOn := switchGate(s.calsyncOn, "calendar_sync_disabled", "the server owner has not enabled calendar sync")
 	mux.handle("POST /api/v1/people/contacts", signedIn.Recent().FullTokens().DemoDenied(), calsyncOn(s.handlePeopleContacts))
+	mux.handle("GET /api/v1/people/same", signedIn.FullTokens(), s.handleSamePeople)
+	mux.handle("POST /api/v1/people/{id}/merge", signedIn.FullTokens(), s.handleMergePeople)
 	mux.handle("GET /api/v1/people/{id}/tasks", signedIn.FullTokens(), s.handlePersonTasks)
 	mux.handle("PUT /api/v1/people/{id}/tasks/{task}", signedIn.FullTokens(), s.handleLinkPersonTask)
 	mux.handle("DELETE /api/v1/people/{id}/tasks/{task}", signedIn.FullTokens(), s.handleUnlinkPersonTask)
@@ -178,4 +180,63 @@ func (s *Server) tiePeople(w http.ResponseWriter, r *http.Request, kind string) 
 	if s.applyPeople(w, ctx, uid, cs) {
 		s.handlePersonTies(w, r)
 	}
+}
+
+// Two people who are one (OpenSpec change people-merge, design D5). The server
+// reads both, so an encrypted account merges in the app.
+
+func (s *Server) peopleReadable(w http.ResponseWriter, r *http.Request) bool {
+	encrypted, err := s.keys().Enabled(r.Context(), userFrom(r.Context()).ID)
+	if err != nil {
+		s.internal(w, err)
+		return false
+	}
+	if encrypted {
+		writeError(w, http.StatusConflict, "encryption_enabled", "this account uses end-to-end encryption: compare and merge people in the app")
+	}
+	return !encrypted
+}
+
+func (s *Server) handleSamePeople(w http.ResponseWriter, r *http.Request) {
+	if !s.peopleReadable(w, r) {
+		return
+	}
+	out, err := s.agentTools.SamePeople(r.Context(), userFrom(r.Context()).ID)
+	if err != nil {
+		s.writeAgentError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, out)
+}
+
+func (s *Server) handleMergePeople(w http.ResponseWriter, r *http.Request) {
+	var in struct {
+		Other string `json:"other"`
+	}
+	if err := readJSON(r, &in); err != nil {
+		badBody(w, err)
+		return
+	}
+	if in.Other == "" {
+		writeError(w, http.StatusBadRequest, "invalid_input", "other is required: the id of the person who becomes part of this one")
+		return
+	}
+	if !s.peopleReadable(w, r) {
+		return
+	}
+	ctx, uid, keep := r.Context(), userFrom(r.Context()).ID, r.PathValue("id")
+	cs, err := s.agentTools.PlanPersonMerge(ctx, uid, keep, in.Other)
+	if err != nil {
+		s.writeAgentError(w, err)
+		return
+	}
+	if !s.applyPeople(w, ctx, uid, cs) {
+		return
+	}
+	p, err := s.sync.Get(ctx, uid, "person", keep)
+	if err != nil {
+		s.internal(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, p)
 }
