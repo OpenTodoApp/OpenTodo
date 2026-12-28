@@ -3,23 +3,23 @@
 ## 0. Choice
 
 - [x] 0.1 The maintainer chooses a direction from the clickable prototypes: "A + Try something new from B" (2026-12-28).
-- [ ] 0.2 Proposal stories `Proposals/settings-see-and-try` and their shots (`make proposal-shots NAME=settings-see-and-try`); design-decisions rows added.
+- [x] 0.2 Proposal stories `Proposals/settings-see-and-try` and their shots (`make proposal-shots NAME=settings-see-and-try`); design-decisions rows added.
 
 ## 1. Shared pieces
 
-- [ ] 1.1 `PageHeader` scope chip and the `This device` row tag; verified by the Settings stories and a unit test of the chip's text per scope.
-- [ ] 1.2 `SettingsPreview` (Look, Today, Reminders, Maps samples) built from the app's row components; stories with baselines at 1280 and 390, light and dark.
+- [x] 1.1 `PageHeader` scope chip and the `This device` row tag; verified by the Settings stories and a unit test of the chip's text per scope.
+- [ ] 1.2 Previews built from the app's components: Appearance done (`AppearancePreview`, `SettingsWithPreview`); Today, Reminders, Maps with their pages; stories with baselines at 1280 and 390, light and dark.
 - [ ] 1.3 Choice cards with Try it (`RadioGroup` card look + field + result line); unit tests for success, failure and "Put back".
 - [ ] 1.4 Copy: descriptions removed outside Features, renamed rows, sample lines for Try something new, in every locale; `npm run i18n-check` and the copy lint pass, with the new "no description outside Features" check.
 
 ## 2. Pages, one PR each, with before/after shots at 1280 and 390 px, light and dark
 
-- [ ] 2.1 Look (`appearance`): Colours, Light and dark, Lists, Feel on one page with the preview; Sidebar destinations and Your themes as detail views.
+- [x] 2.1 Appearance: Colours, Lists, Feel on one page with the preview; the sidebar and task details as the Layout detail view; Background picture keeps room for the ready-made pictures of the backgrounds change.
 - [ ] 2.2 Today (`today`, new) with the preview; legacy `general/start` → `today`; Tasks (`general`) on one page.
 - [ ] 2.3 Reminders (`notifications`) on one page with the preview; push, channels and weekly digest as groups or detail rows.
 - [ ] 2.4 Server maps and speech as provider choices with Try it; the map preview.
 - [ ] 2.5 Account, Capture, Workspaces, Apps and calendars, AI, Data, People, Server: one page each, detail views for lists and flows.
-- [ ] 2.6 Settings home "Try something new" and the phone page list's cards; tests for owner, member, offline and all-on.
+- [x] 2.6 Settings home "Try something new" and the phone page list's cards; tests for owner, member, offline and all-on.
 
 ## 3. Navigation and addresses
 

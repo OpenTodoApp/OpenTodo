@@ -12,7 +12,7 @@ Settings SHALL have a Today page at `/settings/today`, in the Your day group bef
 - **THEN** the page opens and every row saves, the start view on this device and the others as synced preferences
 
 ### Requirement: Live preview beside the settings
-The Look, Today and Reminders pages and the Maps part of Server SHALL show a preview of what their settings change, drawn from fixed sample data and never from the user's tasks: Look shows a short Today list in the chosen mode, theme, accent, density, task rows, priority circles, full titles and text size; Today shows the sample day with the briefing, day parts, the limit and its "+n waiting" line, the daily focus and Done today; Reminders shows the reminders a sample timed task and a sample task with no time would ring, on a lock screen; Maps shows a sample map and the result of a sample address search with the chosen providers. The preview SHALL change as soon as a control changes, before the save completes, and SHALL return to the saved value if the save fails. From 1024 px wide the preview SHALL sit beside the controls and stay in view while the page scrolls; below 1024 px it SHALL sit under the page header, compact, above the controls. The preview SHALL be a region named "Preview", SHALL NOT take focus or hold controls, and SHALL NOT add a scroll region of its own.
+The Appearance, Today and Reminders pages and the Maps part of Server SHALL show a preview of what their settings change, drawn from fixed sample data and never from the user's tasks: Appearance shows a short Today list in the chosen mode, theme, accent, density, task rows, priority circles, full titles and text size; Today shows the sample day with the briefing, day parts, the limit and its "+n waiting" line, the daily focus and Done today; Reminders shows the reminders a sample timed task and a sample task with no time would ring, on a lock screen; Maps shows a sample map and the result of a sample address search with the chosen providers. The preview SHALL be drawn with the app's own components (the task row for lists), SHALL change as soon as a control changes, before the save completes, and SHALL return to the saved value if the save fails. When the page's column is at least 52 rem wide the preview SHALL sit beside the controls and stay in view while the page scrolls; narrower, it SHALL stay at the top of the page, cut to its first two rows, while the controls scroll under it. The preview is a picture of the controls' state: it SHALL be hidden from assistive technology, SHALL NOT take focus or hold controls, and SHALL NOT add a scroll region of its own.
 
 #### Scenario: Seeing a choice
 - **WHEN** a user on `/settings/appearance` at 1280 px chooses Detailed for Task rows
@@ -23,17 +23,17 @@ The Look, Today and Reminders pages and the Maps part of Server SHALL show a pre
 - **THEN** the preview shows one reminder at 09:00 for the sample task with no time and none for the timed task
 
 #### Scenario: Failed save
-- **WHEN** saving a Look choice is refused
+- **WHEN** saving a Appearance choice is refused
 - **THEN** the control and the preview both return to the saved value and the error is said next to the control
 
 #### Scenario: Phone
-- **WHEN** a user opens Look on a 390 px wide screen
-- **THEN** the compact preview is under the header and the controls scroll below it, with no second scroll area
+- **WHEN** a user opens Appearance on a 390 px wide screen
+- **THEN** the preview's first two rows stay at the top while the controls scroll under them, with no second scroll area
 
 ### Requirement: One line per setting row
 A setting row SHALL show its name and its control, and SHALL NOT show a description line under the name. Words a choice needs SHALL be in the choice itself (the labels of a segmented control, the line of a choice card) or in the preview. Each page SHALL keep one Help link, in its header; rows SHALL NOT carry "Learn more" links, except the feature rows of Features, which keep theirs. A row whose meaning is not clear from its name and its control SHALL be renamed or turned into a choice, not given a description.
 
-#### Scenario: Look page
+#### Scenario: Appearance page
 - **WHEN** a user opens `/settings/appearance` at 1280 px
 - **THEN** no row has a grey line under its name, and the page's only Learn more is the Help link in the header
 
@@ -45,7 +45,7 @@ A setting row SHALL show its name and its control, and SHALL NOT show a descript
 Each Settings page SHALL say once, in a chip beside its title, where its settings apply: "On all your devices", "Only on this device" or "Everyone on this server". A row that applies elsewhere than the page says SHALL carry a small tag with its own scope ("This device"); no row SHALL repeat the page's scope in words.
 
 #### Scenario: Mixed page
-- **WHEN** a user opens Look
+- **WHEN** a user opens Appearance
 - **THEN** the header chip reads "On all your devices", the Vibration and Background picture rows carry "This device", and no other row mentions devices
 
 #### Scenario: Server page
@@ -68,19 +68,19 @@ Where a setting picks an outside service (the map style, address search, speech 
 - **THEN** the line says the style could not be loaded and offers to put back OpenFreeMap, and the address stays in the field
 
 ### Requirement: Try something new on the Settings home
-The Settings home SHALL show a "Try something new" strip after "Needs attention": one card for each switchable feature of the Features page that is off for the user and that the user may turn on, at most six, in the Features page's order, each with the feature's icon and name, one sample of what it does in the user's words ("Every Friday at 17:00, add “Weekly review”."), where it shows up, and a Turn on button. Turn on SHALL write the same switch as the feature's row on the Features page, with the same rules, and the card SHALL then show On until the page is left. Below 1024 px the strip SHALL follow the section list as a row of cards that scrolls sideways. The strip SHALL be hidden when no card is left, and a card whose switch needs the server SHALL be disabled offline.
+The Settings home SHALL show a "Try something new" strip after "Needs attention": one card for each feature that is off, from the same list as the sidebar's features button, at most three: first a feature a release added that the account has not been offered yet, then, for the workspace's owner and admins while online, the workspace features that are off in the setup's discovery order, then the person's own off-by-default switches that are off. Each card SHALL have the feature's icon, name, one line and a Turn on button, then a link that names how many more are off (or "All features") and opens the Features page. Turn on SHALL write the same switch as the feature's row on the Features page, with the same rules (Habits also turns on the user's own switch), and the card SHALL then show On until the page is left. Showing a new feature SHALL record it as offered, as opening the sidebar's sheet does. Below 1024 px the strip SHALL follow the section list, one card per row. The strip SHALL NOT be shown on the demo, and SHALL be hidden when no feature is off.
 
 #### Scenario: New account
 - **WHEN** a new account opens `/settings` at 1280 px
-- **THEN** the strip shows cards for features that are off, such as Routines and Habits, each with a sample and Turn on
+- **THEN** the strip shows People (new, and now recorded as offered), Notes and Habits, each with its line and Turn on, and a link to the other features that are off
 
 #### Scenario: Turning one on
-- **WHEN** the user activates Turn on on the Routines card
-- **THEN** Routines is on, as on the Features page, the card reads On, and Routines is in the sidebar
+- **WHEN** the user activates Turn on on the Notes card
+- **THEN** Notes is on, as on the Features page, the card reads On, and Notes is in the sidebar
 
 #### Scenario: A member
 - **WHEN** a member who cannot change the workspace's switches opens the Settings home
-- **THEN** no card is shown for a workspace feature that is off, and personal features that are off are shown
+- **THEN** the strip shows only their own switches that are off, such as People and Goals
 
 #### Scenario: Everything on
 - **WHEN** every feature the user may turn on is on
@@ -89,7 +89,7 @@ The Settings home SHALL show a "Try something new" strip after "Needs attention"
 ## MODIFIED Requirements
 
 ### Requirement: Settings groups
-The section list SHALL show sections, called pages, in this order and in these groups (settings-see-and-try). You: Account, Look (route id `appearance`). Your day: Today, Tasks (route id `general`), Reminders (route id `notifications`), Capture. Extras: Features. Connected: Workspaces, Apps and calendars (route id `integrations`), AI, Data. This server: People, Server, after the others. About SHALL NOT be listed among the sections: the phone list's footer line and, from 1024 px, a quiet "About and support" row at the end of the navigation pane SHALL open it, and `/settings/about` SHALL keep opening it. Groups SHALL be labelled headings, a group with no visible section SHALL be omitted, and each group's list SHALL be exposed to assistive technology under its heading.
+The section list SHALL show sections, called pages, in this order and in these groups (settings-see-and-try). You: Account, Appearance. Your day: Today, Tasks (route id `general`), Reminders (route id `notifications`), Capture. Extras: Features. Connected: Workspaces, Apps and calendars (route id `integrations`), AI, Data. This server: People, Server, after the others. About SHALL NOT be listed among the sections: the phone list's footer line and, from 1024 px, a quiet "About and support" row at the end of the navigation pane SHALL open it, and `/settings/about` SHALL keep opening it. Groups SHALL be labelled headings, a group with no visible section SHALL be omitted, and each group's list SHALL be exposed to assistive technology under its heading.
 
 #### Scenario: Group headings for screen readers
 - **WHEN** a screen reader user moves through the list
@@ -128,7 +128,7 @@ A page SHALL hold its settings in titled groups on one page, and SHALL NOT be an
 
 #### Scenario: Appearance pages
 - **WHEN** a user opens `/settings/appearance`
-- **THEN** Look shows Colours, Light and dark, Lists and Feel on one page with the preview, and the Sidebar destinations and Your themes rows open their detail views
+- **THEN** Appearance shows Colours, Lists and Feel on one page with the preview, and its Sidebar and Task details rows open the Layout detail view
 
 #### Scenario: Warning on the overview
 - **WHEN** the owner of a server where no backup has run and outgoing email is not configured opens `/settings/server`
@@ -154,7 +154,7 @@ From 1024 px the navigation pane SHALL list one row per page, mark the open page
 - **THEN** Apps and calendars is shown with focus on its API tokens row, and Back again shows the page list
 
 ### Requirement: Settings sections and routes
-Settings SHALL be split into pages at `/settings/<id>`: `account`, `appearance` (Look), `today`, `general` (Tasks), `notifications` (Reminders), `capture`, `features`, `workspaces`, `integrations` (Apps and calendars), `ai`, `data`, `people`, `server` and `about`, and a page's detail views SHALL be at `/settings/<page>/<detail>` (see "Settings sub-pages"). From 1024 px wide `/settings` SHALL open the Settings home (see "Settings overview") and below it SHALL show the page list; `/settings/import` SHALL keep the import screen. An unknown page SHALL open the first visible page. Pages are client screens and open offline; rows that need the server show their offline state inside the page.
+Settings SHALL be split into pages at `/settings/<id>`: `account`, `appearance`, `today`, `general` (Tasks), `notifications` (Reminders), `capture`, `features`, `workspaces`, `integrations` (Apps and calendars), `ai`, `data`, `people`, `server` and `about`, and a page's detail views SHALL be at `/settings/<page>/<detail>` (see "Settings sub-pages"). From 1024 px wide `/settings` SHALL open the Settings home (see "Settings overview") and below it SHALL show the page list; `/settings/import` SHALL keep the import screen. An unknown page SHALL open the first visible page. Pages are client screens and open offline; rows that need the server show their offline state inside the page.
 
 #### Scenario: Deep link
 - **WHEN** a signed-in user opens `/settings/integrations` directly or reloads it

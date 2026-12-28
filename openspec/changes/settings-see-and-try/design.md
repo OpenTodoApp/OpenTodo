@@ -26,11 +26,13 @@ The list holds 13 pages in five groups (You; Your day; Extras; Connected; This s
 
 ### D2. Route ids stay, labels change
 
-`appearance` is labelled Look, `general` Tasks, `notifications` Reminders, `integrations` Apps and calendars; `today` is new. Bookmarks, help screen ids and the search index keep working; the legacy table only grows (`general/start` → `today`, sub-pages that became groups → their page scrolled to the group).
+`appearance` keeps its name, Appearance (its translated name is in many "Settings → Appearance" paths), `general` Tasks, `notifications` Reminders, `integrations` Apps and calendars; `today` is new. Bookmarks, help screen ids and the search index keep working; the legacy table only grows (`general/start` → `today`, sub-pages that became groups → their page scrolled to the group).
 
 ### D3. The preview is sample data, drawn from the real row components
 
-`SettingsPreview` renders a short Today list (four sample tasks), a sample day, a lock screen with sample reminders, or a sample map, using the same row, circle and chip components as the app with the page's unsaved-or-saved value applied locally, so it shows exactly what the list will show. Sample data, never the user's tasks: no privacy question in screenshots, the same picture in docs, and no load. It sits in a sticky column from 1024 px and under the header below it; it is a labelled region with no controls and no scroll of its own (interface budget: the page keeps its two scroll regions, pane and page).
+Each page's preview renders sample data with the app's own components: Appearance draws four of the theme preview's sample tasks (theme-editor D9, titles already translated, dates moved to today) with the real `TaskRow`, so the mode, theme, accent, density, task rows, priority circles and full titles reach it through the same root attributes and preferences as every list; Today, Reminders and Maps will follow on their pages. Sample data, never the user's tasks: no privacy question in screenshots, the same picture in docs, and no load. `SettingsWithPreview` lays the page out by its own width (a container query): from 52 rem the preview is a sticky 20 rem column beside the rows; narrower it stays at the top of the page cut to two rows while the rows scroll under it, so the effect stays in view on a phone too. The preview is `aria-hidden` and `inert` (the controls carry the state) and has no scroll of its own (interface budget: the page keeps its two scroll regions, pane and page). A page with a preview has no lead line and takes the wide column.
+
+Detail views are pages of a section marked `detail`: on no overview and not in the pane, opened from a `SettingsDetailRow` on the section's page, with the section in Back and the breadcrumb. A section whose other pages fold into one (Appearance: Theme and density) is that page at `/settings/<section>`; its old sub-page address opens it through the existing address repair.
 
 ### D4. No description lines; words move into choices
 
@@ -46,7 +48,7 @@ Choice cards (the `RadioGroup` with the card look) for the map style, address se
 
 ### D7. Try something new
 
-The Settings home shows, after Needs attention, up to six cards for features that are off and that this user may turn on, in the Features page's order, each with its icon, a sample line, where it shows up, and Turn on, which calls the same setter as the Features row. Cards for workspace switches appear only for the owner and admins. Below 1024 px the cards follow the page list as a row that scrolls sideways. The sample lines are new copy rows, translated like the others. This complements, not replaces, the sidebar footer's "more features" button (decision of 2026-12-15).
+The Settings home shows, after Needs attention, up to three cards for features that are off, the same list as the sidebar's features button (`lib/featureDiscovery.ts`, new-features-come-back): a feature a release added and the account has not been offered yet first, then the workspace's features in the setup's discovery order for its owner and admins while online, then the person's own off-by-default switches (People, Goals, Objectives where Reviews is allowed, Time sectors, Energy levels, Billing). Each card has its icon, name, line and Turn on, which calls the same setter as the Features row; showing a new feature records it as offered (`markTipsOffered`), as opening the sheet does. A link names how many more are off and opens the Features page. Not on the demo. Below 1024 px the cards follow the page list, one per row. This complements, not replaces, the sidebar's button.
 
 ## Interface budget
 

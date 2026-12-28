@@ -1493,7 +1493,7 @@ const shots = [
   } },
   // The custom accent picker (accent-colour D5): a pale yellow typed, previewed and adjusted for contrast.
   { name: 'custom-accent', server: P, async run(p) {
-    await go(p, plainBase, '/settings/appearance/theme', () => p.locator('[data-theme-tile="custom"]').waitFor())
+    await go(p, plainBase, '/settings/appearance', () => p.locator('[data-theme-tile="custom"]').waitFor())
     await p.locator('[data-theme-tile="custom"]').click()
     const field = p.locator('[data-accent-hex]'); await field.waitFor()
     await field.fill('#ffe066'); await p.locator('[data-accent-adjusted]').waitFor(); await settle(p, 400)
@@ -1501,7 +1501,7 @@ const shots = [
   // The built-in catalogue (theme-catalogue): Solarized Light chosen, the Light and Dark lists and the offer of Solarized Dark at night.
   { name: 'theme-catalogue', server: P, async run(p) {
     await p.setViewportSize({ width: DESKTOP.width, height: 1300 })
-    await go(p, plainBase, '/settings/appearance/theme', () => p.locator('[data-theme-card="solarized-light"]').waitFor())
+    await go(p, plainBase, '/settings/appearance', () => p.locator('[data-theme-card="solarized-light"]').waitFor())
     await p.locator('[data-theme-card="solarized-light"]').click(); await p.locator('[data-theme-offer]').waitFor(); await settle(p, 600)
     return clipOf(p, p.locator('#appearance-themes'), 16)
   }, async after(p) { await p.locator('[data-theme-card="opentodo-light"]').click(); await settle(p, 600) } },
