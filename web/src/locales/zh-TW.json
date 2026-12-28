@@ -8607,5 +8607,6 @@
   "{name} hidden from AI apps": "已對 AI 應用程式隱藏 {name}",
   "{name} pinned": "已釘選 {name}",
   "{name} unpinned": "已取消釘選 {name}",
-  "{name} updated": "已更新 {name}"
+  "{name} updated": "已更新 {name}",
+  "Next meetings": "接下來的會面"
 }

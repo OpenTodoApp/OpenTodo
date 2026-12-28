@@ -54,3 +54,34 @@ func TestWaitingForEncrypted(t *testing.T) {
 		t.Fatalf("not linked = %q", got)
 	}
 }
+
+// people-in-meetings D3: who is in an event, the cases persons.test.ts reads too.
+func TestMeetingVectors(t *testing.T) {
+	data, err := os.ReadFile("../../web/src/lib/persons.vectors.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var file struct {
+		Meetings struct {
+			People []opsync.Entity
+			Cases  []struct {
+				Name, Title string
+				Guests      []Guest
+				In          []string
+			}
+		}
+	}
+	if err := json.Unmarshal(data, &file); err != nil || len(file.Meetings.Cases) == 0 {
+		t.Fatalf("vectors: %v", err)
+	}
+	book := New(file.Meetings.People, nil)
+	for _, c := range file.Meetings.Cases {
+		got := []string{}
+		for _, p := range book.In(c.Title, c.Guests) {
+			got = append(got, p.String("id"))
+		}
+		if !reflect.DeepEqual(got, c.In) {
+			t.Errorf("%s: %v, want %v", c.Name, got, c.In)
+		}
+	}
+}

@@ -1300,7 +1300,9 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
 .note-meta > [data-note-project] { @apply -ms-2.5 max-w-full; }
 .note-meta [data-note-project].note-chip, .note-meta [data-note-project] .note-chip { @apply border-transparent; }
 .note-title { @apply rounded-control text-strong; font-size: 2.375rem; line-height: 1.12; padding-block: 0.05em 0.12em; font-weight: 700; letter-spacing: -0.035em; text-wrap: balance; overflow-wrap: anywhere; }
+/* The keyboard still sees where it is: the same soft ring as a task's title (WCAG 2.4.7). */
 .note-title:focus { @apply outline-none; }
+.note-title:focus-visible { @apply ring-2 ring-focus/30; }
 .note-form .linked-refs { @apply -mx-2 mt-8; }
 @media (min-width: 48rem) {
   .note-page-body { @apply flex min-h-full flex-col; }

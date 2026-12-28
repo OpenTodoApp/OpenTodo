@@ -8607,5 +8607,6 @@
   "Hide from AI apps": "Verbergen voor AI-apps",
   "Show to AI apps": "Tonen aan AI-apps",
   "{name} hidden from AI apps": "{name} verborgen voor AI-apps",
-  "AI apps can see {name}": "AI-apps kunnen {name} zien"
+  "AI apps can see {name}": "AI-apps kunnen {name} zien",
+  "Next meetings": "Volgende afspraken"
 }

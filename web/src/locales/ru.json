@@ -8607,5 +8607,6 @@
   "{name} hidden from AI apps": "Скрыто от ИИ-приложений: {name}",
   "{name} pinned": "Закреплено: {name}",
   "{name} unpinned": "Откреплено: {name}",
-  "{name} updated": "Обновлено: {name}"
+  "{name} updated": "Обновлено: {name}",
+  "Next meetings": "Ближайшие встречи"
 }

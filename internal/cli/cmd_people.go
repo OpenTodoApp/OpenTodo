@@ -3,12 +3,17 @@ package cli
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"net/http"
 	"net/url"
 	"slices"
 	"strings"
+	"time"
+
+	"github.com/OpenTodoApp/opentodo/internal/persons"
+	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 )
 
 // People commands (OpenSpec change people, design D8): the people you keep and
@@ -211,6 +216,45 @@ func (s *noteSession) printPersonTasks(a *App, raw []byte) error {
 	return nil
 }
 
+// maxMeetings is how many next meetings a person is shown with, meetingDays how
+// far ahead they are looked for (people-in-meetings).
+const (
+	maxMeetings = 3
+	meetingDays = 30
+)
+
+// meetings lists the next events a person is in, the soonest first; none while
+// calendars are off on the server.
+func (s *noteSession) meetings(ctx context.Context, id string, now time.Time) ([]eventRow, error) {
+	today := now.Format(time.DateOnly)
+	page, err := s.c.events(ctx, today, addDays(today, meetingDays))
+	if ee, ok := errors.AsType[*exitError](err); ok && ee.jsonCode == "feeds_disabled" {
+		return []eventRow{}, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	rows, err := s.people(ctx)
+	if err != nil {
+		return nil, err
+	}
+	all := make([]opsync.Entity, len(rows))
+	for i, r := range rows {
+		_ = json.Unmarshal(r.Raw, &all[i])
+	}
+	book, out := persons.New(all, nil), []eventRow{}
+	for _, e := range page.Events {
+		if len(out) == maxMeetings {
+			break
+		}
+		if e.over(now) || !slices.ContainsFunc(book.In(e.Summary, e.Guests), func(p opsync.Entity) bool { return p.String("id") == id }) {
+			continue
+		}
+		out = append(out, e)
+	}
+	return out, nil
+}
+
 func peopleShow(a *App, ctx context.Context, g *globalFlags, args []string) error {
 	fs := a.flagSet("people show", g)
 	pos, err := a.parse(g, fs, "people show", args)
@@ -232,12 +276,21 @@ func peopleShow(a *App, ctx context.Context, g *globalFlags, args []string) erro
 	if err != nil {
 		return err
 	}
+	meetings, err := s.meetings(ctx, p.ID, a.Now())
+	if err != nil {
+		return err
+	}
 	if g.json {
+		events := make([]json.RawMessage, len(meetings))
+		for i, e := range meetings {
+			events[i] = e.Raw
+		}
+		next, _ := json.Marshal(events)
 		var tasks struct {
 			Open json.RawMessage `json:"open_tasks"`
 		}
 		_ = json.Unmarshal(raw, &tasks)
-		return a.printJSON(map[string]json.RawMessage{"person": p.Raw, "open_tasks": tasks.Open})
+		return a.printJSON(map[string]json.RawMessage{"person": p.Raw, "open_tasks": tasks.Open, "meetings": next})
 	}
 	name := p.Name
 	if p.Nickname != "" {
@@ -254,6 +307,12 @@ func peopleShow(a *App, ctx context.Context, g *globalFlags, args []string) erro
 	for _, text := range []string{p.About, p.Remember} {
 		if text != "" {
 			fmt.Fprintf(a.Stdout, "\n%s\n", text)
+		}
+	}
+	if len(meetings) > 0 {
+		fmt.Fprintln(a.Stdout, "\nNext meetings")
+		for _, e := range meetings {
+			fmt.Fprintf(a.Stdout, "  %s  %s  %s\n", e.Start.Date, eventClock(e), e.Summary)
 		}
 	}
 	return s.printPersonTasks(a, raw)

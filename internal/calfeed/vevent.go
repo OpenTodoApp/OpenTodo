@@ -65,6 +65,8 @@ type Event struct {
 	LastModified int64
 	// Guests: the event has an ATTENDEE (calendar-event-edits D2).
 	Guests bool
+	// GuestList is who is in it, its organiser with them (people-in-meetings D1).
+	GuestList []Guest
 	// Organizer is the ORGANIZER's address, lower case without "mailto:", ""
 	// when the event names none.
 	Organizer string
@@ -156,12 +158,14 @@ func readHeader(cal *Calendar, props []caldav.Prop) {
 
 // eventBytes estimates the memory an event holds: its text and its dates.
 func eventBytes(ev Event) int {
-	return 256 + len(ev.UID) + len(ev.RecurrenceID) + len(ev.Summary) + len(ev.Location) + len(ev.RRule) + 48*(len(ev.RDates)+len(ev.ExDates))
+	return 256 + len(ev.UID) + len(ev.RecurrenceID) + len(ev.Summary) + len(ev.Location) + len(ev.RRule) + 48*(len(ev.RDates)+len(ev.ExDates)) + guestBytes(ev.GuestList)
 }
 
 func parseEvent(c *caldav.Component, defaultLoc *time.Location, w warnings) (Event, error) {
 	ev := Event{}
 	var start *Point
+	var guests []Guest
+	var organizer *Guest
 	for _, p := range c.Props {
 		switch p.Name {
 		case "UID":
@@ -204,8 +208,14 @@ func parseEvent(c *caldav.Component, defaultLoc *time.Location, w warnings) (Eve
 			ev.Sequence, _ = strconv.Atoi(strings.TrimSpace(p.Value))
 		case "ATTENDEE":
 			ev.Guests = true
+			if g, ok := guestOf(p); ok && len(guests) < MaxGuests {
+				guests = append(guests, g)
+			}
 		case "ORGANIZER":
 			ev.Organizer = Address(p.Value)
+			if g, ok := guestOf(p); ok {
+				organizer = &g
+			}
 		case "LAST-MODIFIED":
 			if t, err := time.Parse("20060102T150405Z", strings.TrimSpace(p.Value)); err == nil {
 				ev.LastModified = t.UnixMilli()
@@ -215,7 +225,7 @@ func parseEvent(c *caldav.Component, defaultLoc *time.Location, w warnings) (Eve
 	if start == nil {
 		return ev, errors.New("no DTSTART")
 	}
-	ev.Start = *start
+	ev.Start, ev.GuestList = *start, GuestList(guests, organizer)
 	return ev, nil
 }
 

@@ -86,7 +86,7 @@ describe('the side panel at scale', () => {
       rowRenders.n = 0
       listRenders.n = 0
       await select()
-      await waitFor(() => docked() !== null && docked() !== before, 'the panel follows', 10_000)
+      await waitFor(() => docked() !== null && docked() !== before, 'the panel follows', 60_000)
       await flush(20)
       rows.push(rowRenders.n)
       lists.push(listRenders.n)

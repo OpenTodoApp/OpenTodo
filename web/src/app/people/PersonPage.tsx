@@ -2,23 +2,31 @@
 // with them in the centre, who they are in a Details panel beside it. Where there is
 // no room for both, Open and Details switch.
 import { useMemo, useState } from 'react'
+import { formatTime } from '../../lib/calendar'
 import { composing } from '../../lib/composeKey'
+import { formatDateHeading, localDueOf } from '../../lib/dates'
 import { t } from '../../lib/i18n'
+import { useVisibleCalendarEvents } from '../../lib/liveData'
 import { safeHref } from '../../lib/markdown'
 import { addTaskWith, canWait, deletePerson, hidePersonFromAi, pinPerson, setPersonRole } from '../../lib/personActions'
 import { useMemberships } from '../../lib/localData'
 import { openCount, PERSON_ROLES, waysOf, type OpenWith, type PersonRole } from '../../lib/persons'
-import type { Person, PersonWay, Task } from '../../lib/types'
+import { nextMeetings } from '../../lib/personMeetings'
+import type { CalendarEvent, CalendarSubscription, Person, PersonWay, Task } from '../../lib/types'
 import type { UndoableResult } from '../../lib/undoActions'
 import { Button, DESKTOP_HEADER_QUERY, IconButton, Input, LinkButton, MenuItem, PageBody, PageHeader, SegmentedControl, type ActionItem, useMediaQuery } from '../../ui'
 import { act } from '../actionError'
 import { ListReorderContext, type ListReorder } from '../bulk/BulkActions'
 import { showUndoToast } from '../bulk/toastStore'
 import { TaskGroups, type TaskGroup } from '../method/TaskGroups'
+import { eventTimeText, useEventDetails } from '../CalendarEvents'
+import { useNowMinutes } from '../calendar/useNowMinutes'
 import { navigate } from '../router'
+import { useToday, useViewerZone } from '../useViews'
 import { PersonFace, personHue } from './PersonFace'
 import { PersonForm } from './PersonForm'
 import { WaitingOnThem } from '../../lib/waitingOnThem'
+import { usePersons } from './usePeopleModel'
 import { openTasksWords, ROLE_LABEL } from './words'
 
 const NOTHING: OpenWith = { waiting: [], talk: [], about: [] }
@@ -85,12 +93,44 @@ function Face({ person }: { person: Person }) {
   )
 }
 
+/** A meeting with them: the row opens the event's details, as in a calendar. */
+function Meeting({ ev, sub, zone }: { ev: CalendarEvent; sub?: CalendarSubscription; zone?: string }) {
+  const details = useEventDetails(ev, sub, zone)
+  const day = localDueOf({ date: ev.start.date, time: ev.start.time, tz: ev.start.tz }, zone).date
+  return (
+    <>
+      <button {...details.trigger} data-person-meeting={ev.id}
+        className="block w-full min-w-0 rounded-control py-1.5 text-start hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus @max-3xl:min-h-12 @max-3xl:px-4 @max-3xl:py-2">
+        <span className="user-text block truncate text-body text-default">{ev.summary || t('Busy')}</span>
+        <span className="block text-meta text-muted">{formatDateHeading(day)}, {eventTimeText(ev, zone)}</span>
+      </button>
+      {details.popover}
+    </>
+  )
+}
+
+function useNextMeetings(person: Person) {
+  const persons = usePersons()
+  const { events, subMap } = useVisibleCalendarEvents()
+  const zone = useViewerZone()
+  const now = `${useToday()}T${formatTime(useNowMinutes())}`
+  const meetings = useMemo(() => (persons ? nextMeetings(persons, person, events, now, zone) : []), [persons, person, events, now, zone])
+  return { meetings, subMap, zone }
+}
+
 function Details({ person, onEdit }: { person: Person; onEdit?: () => void }) {
   const ways = waysOf(person)
+  const { meetings, subMap, zone } = useNextMeetings(person)
   const facts = !!(person.about || ways.length)
-  if (!facts && !person.remember) return onEdit && <Button variant="ghost" size="sm" icon="plus" onClick={onEdit}>{t('Add details')}</Button>
+  if (!facts && !person.remember && !meetings.length) return onEdit && <Button variant="ghost" size="sm" icon="plus" onClick={onEdit}>{t('Add details')}</Button>
   return (
     <div className="space-y-6">
+      {meetings.length > 0 && (
+        <section>
+          <h2 className="pb-2 text-meta font-semibold text-muted">{t('Next meetings')}</h2>
+          <ul className={`${CARD} @max-3xl:divide-y @max-3xl:divide-soft`}>{meetings.map((ev) => <li key={ev.id}><Meeting ev={ev} sub={subMap.get(ev.subscriptionId)} zone={zone} /></li>)}</ul>
+        </section>
+      )}
       {facts && (
         <section>
           <h2 className="pb-2 text-meta font-semibold text-muted">{t('About')}</h2>
