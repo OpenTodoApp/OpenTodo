@@ -8728,6 +8728,6 @@
   "{n} completed": "{n} tamamlandı",
   "Hide completed": "Tamamlananları gizle",
   "Download a backup": "Yedek indir",
-  "Every account, task, note, file and setting, with everyone’s sign-in data. Keep it private.": "Her hesap, görev, not, dosya ve ayar, herkesin oturum açma bilgileriyle birlikte. Gizli tutun.",
+  "Every account, task, note, file and setting, with all sign-in data. Keep it private.": "Her hesap, görev, not, dosya ve ayar, herkesin oturum açma bilgileriyle birlikte. Gizli tutun.",
   "The whole server as it is now, in one file you can restore here or on another server.": "Sunucunun şu anki hâli, burada ya da başka bir sunucuda geri yükleyebileceğiniz tek bir dosyada."
 }

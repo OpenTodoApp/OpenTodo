@@ -8728,6 +8728,6 @@
   "{n} completed": "Ukończone: {n}",
   "Hide completed": "Ukryj ukończone",
   "Download a backup": "Pobierz kopię zapasową",
-  "Every account, task, note, file and setting, with everyone’s sign-in data. Keep it private.": "Każde konto, zadanie, notatka, plik i ustawienie, z danymi logowania wszystkich. Zachowaj ją w tajemnicy.",
+  "Every account, task, note, file and setting, with all sign-in data. Keep it private.": "Każde konto, zadanie, notatka, plik i ustawienie, z danymi logowania wszystkich. Zachowaj ją w tajemnicy.",
   "The whole server as it is now, in one file you can restore here or on another server.": "Cały serwer w obecnym stanie, w jednym pliku, który przywrócisz tutaj lub na innym serwerze."
 }

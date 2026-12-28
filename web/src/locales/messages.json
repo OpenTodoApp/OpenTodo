@@ -7139,7 +7139,7 @@
   "Every account can connect an app with its own token.": [
     "web/src/lib/settingsCopy.ts"
   ],
-  "Every account, task, note, file and setting, with everyone’s sign-in data. Keep it private.": [
+  "Every account, task, note, file and setting, with all sign-in data. Keep it private.": [
     "web/src/lib/settingsCopy.ts"
   ],
   "Every action has a shortcut; press ? to list them.": [

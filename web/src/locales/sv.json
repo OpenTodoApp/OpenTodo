@@ -8728,6 +8728,6 @@
   "{n} completed": "{n} klara",
   "Hide completed": "Dölj klara",
   "Download a backup": "Ladda ner en säkerhetskopia",
-  "Every account, task, note, file and setting, with everyone’s sign-in data. Keep it private.": "Alla konton, uppgifter, anteckningar, filer och inställningar, med allas inloggningsuppgifter. Håll den privat.",
+  "Every account, task, note, file and setting, with all sign-in data. Keep it private.": "Alla konton, uppgifter, anteckningar, filer och inställningar, med allas inloggningsuppgifter. Håll den privat.",
   "The whole server as it is now, in one file you can restore here or on another server.": "Hela servern som den är nu, i en fil som du kan återställa här eller på en annan server."
 }

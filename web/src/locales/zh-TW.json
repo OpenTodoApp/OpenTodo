@@ -8728,6 +8728,6 @@
   "{n} completed": "已完成 {n} 項",
   "Hide completed": "隱藏已完成",
   "Download a backup": "下載備份",
-  "Every account, task, note, file and setting, with everyone’s sign-in data. Keep it private.": "所有帳號、任務、筆記、檔案和設定，以及所有人的登入資料。請妥善保管。",
+  "Every account, task, note, file and setting, with all sign-in data. Keep it private.": "所有帳號、任務、筆記、檔案和設定，以及所有人的登入資料。請妥善保管。",
   "The whole server as it is now, in one file you can restore here or on another server.": "整個伺服器目前的狀態，存成一個檔案，可在此處或其他伺服器上還原。"
 }

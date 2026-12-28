@@ -8728,6 +8728,6 @@
   "{n} completed": "{n} مكتملة",
   "Hide completed": "إخفاء المكتملة",
   "Download a backup": "تنزيل نسخة احتياطية",
-  "Every account, task, note, file and setting, with everyone’s sign-in data. Keep it private.": "كل حساب ومهمة وملاحظة وملف وإعداد، مع بيانات تسجيل الدخول للجميع. احتفظ بها بشكل خاص.",
+  "Every account, task, note, file and setting, with all sign-in data. Keep it private.": "كل حساب ومهمة وملاحظة وملف وإعداد، مع بيانات تسجيل الدخول للجميع. احتفظ بها بشكل خاص.",
   "The whole server as it is now, in one file you can restore here or on another server.": "الخادم كله كما هو الآن، في ملف واحد يمكنك استعادته هنا أو على خادم آخر."
 }
