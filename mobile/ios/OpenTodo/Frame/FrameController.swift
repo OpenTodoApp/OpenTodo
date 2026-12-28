@@ -111,8 +111,12 @@ final class FrameHostView: UIView {
     /// (left and right; the `frame` event tells the page, which lays out beside it).
     private(set) var pageInsets = UIEdgeInsets.zero
 
+    /// The tests' stand-in for the system's edge (no simulator below iOS 27.1 names one).
+    var edgeOverride: FrameSystemEdge?
+
     /// The edge the system keeps for bars, from iOS 27.1 (an iPhone Duo); none before.
     var systemEdge: FrameSystemEdge {
+        if let edgeOverride { return edgeOverride }
         if #available(iOS 27.1, *) {
             switch traitCollection.verticalBarEdge {
             case .leading: return .leading
@@ -165,7 +169,12 @@ final class FrameHostView: UIView {
             v.layer.cornerCurve = .continuous
             v.clipsToBounds = panel
         }
-        listInsets = UIEdgeInsets(top: 0, left: lead, bottom: band, right: trail)
+        // The list is drawn to the window's edges and keeps clear of the safe area itself: over it the
+        // side bar keeps only its strip, never the safe area under the strip a second time (the outer
+        // display's status bar is on the side, and its rows were squeezed into half the screen).
+        let barRoom = strip > 0 ? FrameBar.strip : 0
+        listInsets = UIEdgeInsets(top: 0, left: side == .left ? railRoom + barRoom : 0, bottom: band,
+                                  right: side == .right ? railRoom + barRoom : 0)
         if let list { place(list, bounds) }
         if let sheet { place(sheet, bounds) }
         scrim.isHidden = tablet == nil || !(drawerOpen || panel)
