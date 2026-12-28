@@ -86,7 +86,7 @@ export function worldOf(tasks: readonly Task[], projects: readonly Project[], no
     tasks, taskById: taskIndexOf(tasks),
     projects, projectById: prev?.projects === projects ? prev.projectById : new Map(projects.map((p) => [p.id, p])),
     notes, noteById: prev?.notes === notes ? prev.noteById : new Map(notes.map((n) => [n.id, n])),
-    people, personById: prev?.people === people ? prev.personById : new Map(people.map((p) => [p.id, p])),
+    people, personById: prev?.people === people ? prev.personById : new Map([...people.flatMap((p) => (p.merged_ids ?? []).map((id): [string, Person] => [id, p])), ...people.map((p): [string, Person] => [p.id, p])]),
   }
 }
 
@@ -159,7 +159,7 @@ export function resolveIn(w: World, kind: LinkKind, id: string): Target | null {
   }
   if (kind === 'person') {
     const p = w.personById.get(id)
-    return p ? { kind, id, title: p.name, projectId: null, done: false } : null
+    return p ? { kind, id: p.id, title: p.name, projectId: null, done: false } : null
   }
   const n = w.noteById.get(id)
   return n && !n.deleted_at && !projectGone(w, n.project_id) ? { kind, id, title: noteTitle(n.title), projectId: n.project_id, done: false } : null
@@ -419,12 +419,13 @@ export class LinkIndex {
 
   /** The items linking to `kind:id` the device can read, most recently changed first. */
   references(kind: LinkKind, id: string): Reference[] {
-    const keys = this.reverse.get(`${kind}:${id}`)
-    if (!keys) return []
     const self = `${kind}:${id}`
+    // The links to those merged into a person are theirs too (people-merge D3).
+    const ids = [id, ...(kind === 'person' && this.built?.personById.get(id)?.merged_ids || [])]
+    const keys = new Map(ids.reverse().flatMap((to) => [...(this.reverse.get(`${kind}:${to}`) ?? [])].map((key): [string, string] => [key, to])))
     const title = this.built ? resolveIn(this.built, kind, id)?.title : undefined
     const out: Reference[] = []
-    for (const key of keys) {
+    for (const [key, to] of keys) {
       if (key === self) continue
       const s = this.sources.get(key)
       if (!s) continue
@@ -434,7 +435,7 @@ export class LinkIndex {
         title: s.kind === 'project' ? r.name : s.kind === 'note' ? noteTitle(r.title) : r.title,
         projectId: s.kind === 'project' ? null : r.project_id ?? null,
         updated: s.kind === 'note' ? updatedOf(r._clock, STANDALONE_FIELDS) || r.created_at || 0 : updatedOf(r._clock, NOTE_FIELDS),
-        snippet: snippetAround(s.text, kind, id, title),
+        snippet: snippetAround(s.text, kind, to, title),
       })
     }
     return out.sort((a, b) => b.updated - a.updated || (a.id < b.id ? -1 : 1))

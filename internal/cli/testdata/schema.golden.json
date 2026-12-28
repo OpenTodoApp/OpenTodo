@@ -2242,6 +2242,37 @@
       }
     },
     {
+      "name": "people merge",
+      "summary": "make the second person part of the first, with their tasks, ties and links in notes",
+      "args": [
+        {
+          "name": "ref",
+          "required": true,
+          "repeatable": false
+        },
+        {
+          "name": "other",
+          "required": true,
+          "repeatable": false
+        }
+      ],
+      "flags": [
+        {
+          "name": "yes",
+          "short": "y",
+          "type": "bool",
+          "description": "confirm a destructive command (required off a terminal and with --json)"
+        }
+      ],
+      "writes": true,
+      "destructive": true,
+      "dry_run": true,
+      "idempotency_key": false,
+      "output_schema": {
+        "$ref": "#/schemas/person"
+      }
+    },
+    {
       "name": "people notes",
       "summary": "list the notes that link to a person, newest change first, computed on this machine",
       "args": [
@@ -2258,6 +2289,19 @@
       "idempotency_key": false,
       "output_schema": {
         "$ref": "#/schemas/person_notes"
+      }
+    },
+    {
+      "name": "people same",
+      "summary": "list the pairs of people who may be the same person",
+      "args": [],
+      "flags": [],
+      "writes": false,
+      "destructive": false,
+      "dry_run": false,
+      "idempotency_key": false,
+      "output_schema": {
+        "$ref": "#/schemas/people_same"
       }
     },
     {
@@ -5875,6 +5919,50 @@
         }
       }
     },
+    "people_same": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "title": "people_same",
+      "description": "The pairs of people you keep who may be the same person, for ot people merge (OpenSpec people).",
+      "type": "object",
+      "required": [
+        "pairs"
+      ],
+      "properties": {
+        "pairs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "people"
+            ],
+            "properties": {
+              "people": {
+                "type": "array",
+                "description": "two people, the one saved first at the start",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "name"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "server_time": {
+          "type": "string"
+        }
+      }
+    },
     "person": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "title": "person",
@@ -5964,6 +6052,20 @@
             "type": "string"
           },
           "description": "the circles they are in; see circle"
+        },
+        "merged_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "the people merged into this one; a link to one of them leads here"
+        },
+        "distinct_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "people you said are somebody else, though they look the same"
         },
         "heard_on": {
           "type": [
