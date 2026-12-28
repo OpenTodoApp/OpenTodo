@@ -2233,7 +2233,7 @@
   "Follow quick add ({language})": "Як у швидкому додаванні ({language})",
   "Font": "Шрифт",
   "Food|icon category": "Їжа",
-  "For Chromium and Firefox, in the repository under {path}.": "Для Chromium та Firefox, у репозиторії під {path}.",
+  "For Firefox, and for Chrome, Edge, Brave and other Chromium browsers.": "Для Firefox, а також Chrome, Edge, Brave та інших браузерів на Chromium.",
   "For Gmail and similar services, an app password.": "Для Gmail та подібних сервісів, пароль програми.",
   "For apps like Gemini, ChatGPT or Claude that sign in with OAuth.": "Для таких програм, як Gemini, ChatGPT або Claude, які входять за допомогою OAuth.",
   "For apps you paste a token into, such as Claude Desktop or Claude Code. ChatGPT, claude.ai and Gemini sign in with OAuth instead: give them the endpoint.": "Для програм, у які ви вставляєте токен, таких як Claude Desktop або Claude Code. ChatGPT, claude.ai та Gemini входять за допомогою OAuth: надайте їм кінцеву точку.",
