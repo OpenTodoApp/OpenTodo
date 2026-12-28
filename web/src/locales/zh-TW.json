@@ -2504,6 +2504,7 @@
   "How people who share a project with you see you.": "與你共用專案的人如何看待你。",
   "How quick add reads what you type, and where new tasks go.": "快速新增如何解讀你輸入的內容，以及新任務的去向。",
   "How quick add reads what you type, on this device.": "快速新增如何在這部裝置上解讀你輸入的內容。",
+  "How they reach you": "如何送達",
   "How to connect a calendar app": "如何連接行事曆應用程式",
   "How to install": "如何安裝",
   "How to use it": "使用方式",
@@ -8731,5 +8732,7 @@
   "{n} completed": "已完成 {n} 項",
   "Hide completed": "隱藏已完成",
   "Collapse all subtasks": "收合所有子任務",
-  "Expand all subtasks": "展開所有子任務"
+  "Expand all subtasks": "展開所有子任務",
+  "Ring on time": "準時響起",
+  "For phones that hold reminders back. Android lists them as alarms.": "適用於會延遲提醒的手機。Android 會將其列為鬧鐘。"
 }

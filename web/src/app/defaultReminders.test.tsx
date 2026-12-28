@@ -8,7 +8,7 @@ import { db } from '../lib/db'
 import { resetDeviceId } from '../lib/ops'
 import { readDefaultReminders, USER_PREFS_ID } from '../lib/userPrefs'
 import { click, render, type, waitFor } from '../ui/test-utils'
-import { DefaultRemindersSection } from './DefaultRemindersSettings'
+import { DefaultRemindersSection, RemindersPreview } from './DefaultRemindersSettings'
 import { searchSettingsRanked } from './settingsIndex'
 
 beforeEach(async () => {
@@ -36,7 +36,8 @@ describe('Settings → Notifications → Default reminders', () => {
     const timed = () => r.container.querySelector<HTMLSelectElement>('#default-reminder-timed')!
     await waitFor(() => !!timed())
     expect(timed().value).toBe('none')
-    expect(r.container.textContent).toContain('Added when a task gets a date. You can remove it from any task.')
+    // settings-see-and-try D4: one line per row; the preview shows what the default does.
+    expect(r.container.textContent).not.toContain('Added when a task gets a date. You can remove it from any task.')
     await choose(timed(), '-30')
     await waitFor(async () => (await stored()).timed === -30)
     const queued = (await db.outbox.toArray()).filter((o) => o.entity === 'user_prefs' && o.field === 'reminder_default_timed')
@@ -70,5 +71,20 @@ describe('Settings → Notifications → Default reminders', () => {
     const user = { id: 'u1', email: 'ada@example.com', name: 'Ada', role: 'member' as const, createdAt: 1 }
     const hits = searchSettingsRanked('default reminders', user).map((h) => h.entry)
     expect(hits.some((e) => e.anchor === 'default-reminders-heading' && e.page === 'reminders')).toBe(true)
+  })
+})
+
+describe('the reminders preview (settings-see-and-try D3)', () => {
+  it('shows what each default rings, and None fades its sample', async () => {
+    const r = await render(<><DefaultRemindersSection /><RemindersPreview /></>)
+    const timed = () => r.container.querySelector<HTMLSelectElement>('#default-reminder-timed')!
+    const ring = (id: string) => r.container.querySelector<HTMLElement>(`[data-preview-reminder="${id}"]`)!
+    await waitFor(() => !!timed() && !!ring('timed'))
+    expect(ring('timed').dataset.rings).toBe('no')
+    await choose(timed(), '-10')
+    await waitFor(() => ring('timed').dataset.rings === 'yes', 'the timed sample rings')
+    expect(ring('timed').textContent).toContain('14:00 · 10 minutes before')
+    expect(r.container.querySelector('[data-settings-preview]')!.getAttribute('aria-hidden')).toBe('true')
+    await r.unmount()
   })
 })

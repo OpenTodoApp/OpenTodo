@@ -2286,6 +2286,7 @@
   "How people who share a project with you see you.": "Hoe mensen met wie je een project deelt je zien.",
   "How quick add reads what you type, and where new tasks go.": "Hoe snelle invoer leest wat je typt en waar nieuwe taken heen gaan.",
   "How quick add reads what you type, on this device.": "Hoe de snelle invoer leest wat je typt, op dit apparaat.",
+  "How they reach you": "Hoe ze je bereiken",
   "How to connect a calendar app": "Zo koppel je een kalender-app",
   "How to install": "Zo installeer je",
   "How to use it": "Zo gebruik je het",
@@ -8731,5 +8732,7 @@
   "{n} completed": "{n} voltooid",
   "Hide completed": "Voltooide verbergen",
   "Collapse all subtasks": "Alle subtaken samenvouwen",
-  "Expand all subtasks": "Alle subtaken uitvouwen"
+  "Expand all subtasks": "Alle subtaken uitvouwen",
+  "Ring on time": "Op tijd afgaan",
+  "For phones that hold reminders back. Android lists them as alarms.": "Voor telefoons die herinneringen tegenhouden. Android toont ze als wekkers."
 }

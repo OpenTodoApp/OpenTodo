@@ -2087,6 +2087,9 @@ export const DEFS: Record<string, Node> = {
       },
       "silent": {
         "const": true
+      },
+      "onTime": {
+        "const": true
       }
     },
     "required": [

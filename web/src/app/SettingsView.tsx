@@ -245,7 +245,7 @@ export function SettingsView({ user, onLogout, section, page: pageId, anchor }: 
  * Pages that show what their choices do beside them (settings-see-and-try D3, D4): the
  * preview says what the page is for, so it has no lead line, and it takes the wide column.
  */
-const PREVIEW_PAGES: ReadonlySet<string> = new Set(['appearance/theme'])
+const PREVIEW_PAGES: ReadonlySet<string> = new Set(['appearance/theme', 'notifications/reminders'])
 
 /**
  * The lead line of a sub-page whose sections all keep their headings (OpenSpec

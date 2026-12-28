@@ -16,7 +16,7 @@
 
 - [x] 2.1 Appearance: Colours, Lists, Feel on one page with the preview; the sidebar and task details as the Layout detail view; Background picture keeps room for the ready-made pictures of the backgrounds change.
 - [ ] 2.2 Today (`today`, new) with the preview; legacy `general/start` → `today`; Tasks (`general`) on one page.
-- [ ] 2.3 Reminders (`notifications`) on one page with the preview; push, channels and weekly digest as groups or detail rows.
+- [x] 2.3 Reminders (`notifications`) on one page with the preview (`RemindersPreview`: two sample tasks and what each default rings); push, channels and weekly digest as detail views under How they reach you.
 - [ ] 2.4 Server maps and speech as provider choices with Try it; the map preview.
 - [ ] 2.5 Account, Capture, Workspaces, Apps and calendars, AI, Data, People, Server: one page each, detail views for lists and flows.
 - [x] 2.6 Settings home "Try something new" and the phone page list's cards; tests for owner, member, offline and all-on.

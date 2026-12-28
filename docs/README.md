@@ -125,7 +125,7 @@ The same guides are published, with screenshots and search, at [open-todo.app/do
 | [Import formats](import.md) | Own export, CSV and other apps' JSON exports; duplicates and undo |
 | [End-to-end encryption](e2ee.md) | What is encrypted, the threat model, devices, recovery and limits |
 | [Accessibility](accessibility.md) | The conformance statement: WCAG 2.2 AA, how every screen is tested, the result per criterion and screen, and how to report a barrier |
-| [Feedback and support](feedback-and-support.md) | Where to report a problem or suggest an idea, where to talk to other people who use OpenTodo, how to star it on GitHub, and how to buy the maintainer a coffee. |
+| [Feedback and support](feedback-and-support.md) | Where to report a problem or suggest an idea, where to talk to other people who use OpenTodo, how to star it on GitHub, and where to support the project. |
 
 ## Self-hosting and operations
 

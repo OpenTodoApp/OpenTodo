@@ -55,7 +55,7 @@ How the app behaves: [Settings: How you work](settings-app.md).
 
 ### Notifications
 
-[Notifications](notifications.md): **Reminders** ([defaults](default-reminders.md)), **Push notifications** for reminders on this device with a test, **Delivery channels** such as ntfy, and the [weekly digest](statistics.md#weekly-digest-by-email).
+[Notifications](notifications.md): **Reminders** ([defaults](default-reminders.md)) beside what they would ring, then **Push notifications** for reminders on this device with a test, **Delivery channels** such as ntfy, and the [weekly digest](statistics.md#weekly-digest-by-email).
 
 ### Capture
 

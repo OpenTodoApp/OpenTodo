@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react'
 import { Badge, Button, Notice, SettingRow, SettingsSection, Switch } from '../ui'
 import { t } from '../lib/i18n'
 import { batteryRestricted, has, openAlarmSettings, openBatterySettings, shell, testNotification, type ShellPermission } from '../lib/shell'
-import { publishReminders, setShellNotifications, setShellTitles, shellNotificationsEnabled, shellTitlesEnabled } from '../lib/shellPublish'
+import { publishReminders, setShellNotifications, setShellOnTime, setShellTitles, shellNotificationsEnabled, shellOnTimeEnabled, shellTitlesEnabled } from '../lib/shellPublish'
 import { disableShellPush, enableShellPush, setShellPushNotify, shellPushState, type ShellPushReason, type ShellPushView } from '../lib/shellPush'
 import { CHANNEL_EVENTS } from '../lib/notificationChannels'
 import type { PushNotify } from '../lib/types'
@@ -17,6 +17,8 @@ export interface ShellNotificationsState {
   enabled: boolean
   includeContent: boolean
   permission: ShellPermission | null
+  /** android-reminders-alarm-clock: every reminder armed as an alarm clock (Android only). */
+  onTime?: boolean
 }
 
 /** Why push delivery stayed off, in words; nothing for a choice the user cancelled (shell-push). */
@@ -47,8 +49,8 @@ export function ShellNotifications() {
   useEffect(() => {
     // What the phone allows now (shell-reminders-on D3): the notice shows while exact alarms are refused,
     // and goes once the user allowed them and came back.
-    const read = () => void Promise.all([publishReminders().catch(() => null), shellNotificationsEnabled(), shellTitlesEnabled()])
-      .then(([permission, enabled, includeContent]) => setState({ enabled, includeContent, permission: enabled ? permission : null }))
+    const read = () => void Promise.all([publishReminders().catch(() => null), shellNotificationsEnabled(), shellTitlesEnabled(), shellOnTimeEnabled()])
+      .then(([permission, enabled, includeContent, onTime]) => setState({ enabled, includeContent, permission: enabled ? permission : null, onTime }))
     read()
     void readPush()
     readBattery()
@@ -88,6 +90,10 @@ export function ShellNotifications() {
     await setShellTitles(on)
     setState({ ...state, includeContent: on })
   })
+  const onTime = (on: boolean) => state && run(async () => {
+    await setShellOnTime(on)
+    setState({ ...state, onTime: on })
+  })
   const test = () => run(async () => {
     // A shell that fails to answer did not show one either.
     const shown = await testNotification().catch(() => false)
@@ -99,11 +105,11 @@ export function ShellNotifications() {
   })
   return <ShellNotificationsView state={state} busy={busy} message={message} ios={ios} push={push} onPush={(on) => void deliverByPush(on)} onNotify={(n) => void notify(n)} onAllowAlarms={has('alarm-settings') ? () => void openAlarmSettings() : undefined}
     batteryRestricted={battery} onAllowBattery={() => void openBatterySettings()}
-    onEnable={(on) => void enable(on)} onIncludeContent={(on) => void includeContent(on)} onTest={() => void test()} />
+    onEnable={(on) => void enable(on)} onIncludeContent={(on) => void includeContent(on)} onOnTime={ios ? undefined : (on) => void onTime(on)} onTest={() => void test()} />
 }
 
 /** Presentational part, rendered without effects for tests and stories. */
-export function ShellNotificationsView({ state: s, busy, message, ios = false, push = null, onPush, onNotify, onAllowAlarms, batteryRestricted: restricted = false, onAllowBattery, onEnable, onIncludeContent, onTest }: {
+export function ShellNotificationsView({ state: s, busy, message, ios = false, push = null, onPush, onNotify, onAllowAlarms, batteryRestricted: restricted = false, onAllowBattery, onEnable, onIncludeContent, onOnTime, onTest }: {
   state: ShellNotificationsState | null
   busy: boolean
   message: { kind: 'error' | 'info'; text: string } | null
@@ -122,6 +128,8 @@ export function ShellNotificationsView({ state: s, busy, message, ios = false, p
   onAllowBattery?: () => void
   onEnable: (on: boolean) => void
   onIncludeContent: (on: boolean) => void
+  /** Ring on time (android-reminders-alarm-clock); absent on the iPhone. */
+  onOnTime?: (on: boolean) => void
   onTest: () => void
 }) {
   return (
@@ -152,6 +160,10 @@ export function ShellNotificationsView({ state: s, busy, message, ios = false, p
           )}
           <SettingRow {...rowCopy('notifications', 'shellTitles')}
             control={<Switch checked={s.includeContent} disabled={busy} onChange={onIncludeContent} label={t('Include task titles')} hideLabel />} />
+          {onOnTime && (
+            <SettingRow {...rowCopy('notifications', 'shellOnTime')}
+              control={<Switch checked={!!s.onTime} disabled={busy || !s.enabled} onChange={onOnTime} label={rowCopy('notifications', 'shellOnTime').label} hideLabel />} />
+          )}
           {push?.offered && (push.available
             ? <SettingRow {...rowCopy('notifications', 'shellPush')}
                 control={<Switch checked={push.enabled} disabled={busy || !s.enabled} onChange={(on) => onPush?.(on)} label={rowCopy('notifications', 'shellPush').label} hideLabel />} />
