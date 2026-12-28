@@ -2000,6 +2000,11 @@
       "409",
       "listed"
     ],
+    "google_client_id_invalid": [
+      "400",
+      "409",
+      "listed"
+    ],
     "google_not_configured": [
       "409",
       "listed"

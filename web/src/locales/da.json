@@ -2363,6 +2363,7 @@
   "Google client": "Google-klient",
   "Google did not grant lasting access. Remove OpenTodo at myaccount.google.com/permissions and connect again.": "Google gav ikke varig adgang. Fjern OpenTodo på myaccount.google.com/permissions og tilslut igen.",
   "Google would send you back to another address than the one this page is open at. The server owner must set OPENTODO_BASE_URL to the address people open OpenTodo at.": "Google sender dig tilbage til en anden adresse end den denne side er åben på. Serverejeren skal indstille OPENTODO_BASE_URL til adressen folk åbner OpenTodo på.",
+  "This is not a Google client ID. Copy the Client ID from the Google client: it ends in .apps.googleusercontent.com.": "Dette er ikke et Google-klient-id. Kopiér klient-id'et fra Google-klienten: det slutter på .apps.googleusercontent.com.",
   "Got it": "Forstået",
   "Graduate": "Markér som indarbejdet",
   "Graduated": "Indarbejdet",

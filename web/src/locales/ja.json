@@ -7317,6 +7317,7 @@
   "Google Calendar was not connected: the calendar permission was not allowed. Connect again and leave it ticked.": "Google カレンダーは接続されませんでした：カレンダーの権限が許可されませんでした。もう一度接続し、チェックを入れたままにしてください。",
   "Google Calendar was not connected: the CalDAV API is not enabled in the server owner’s Google project.": "Google カレンダーは接続されませんでした：サーバー所有者の Google プロジェクトで CalDAV API が有効になっていません。",
   "Google would send you back to another address than the one this page is open at. The server owner must set OPENTODO_BASE_URL to the address people open OpenTodo at.": "Google は、このページを開いているアドレスとは別のアドレスに戻そうとしています。サーバー所有者は、OPENTODO_BASE_URL を利用者が OpenTodo を開くアドレスに設定する必要があります。",
+  "This is not a Google client ID. Copy the Client ID from the Google client: it ends in .apps.googleusercontent.com.": "これは Google のクライアント ID ではありません。Google クライアントからクライアント ID をコピーしてください。末尾は .apps.googleusercontent.com です。",
   "Tasks from": "タスクの取得元",
   "Only these": "これらのみ",
   "All workspaces": "すべてのワークスペース",
