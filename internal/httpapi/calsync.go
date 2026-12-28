@@ -5,6 +5,7 @@ import (
 	"errors"
 	"maps"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/OpenTodoApp/opentodo/internal/audit"
@@ -102,6 +103,10 @@ func (s *Server) handlePutGoogleClient(w http.ResponseWriter, r *http.Request) {
 	}
 	if len(*in.ClientID) > maxCalsyncSecret || (in.ClientSecret != nil && len(*in.ClientSecret) > maxCalsyncSecret) {
 		writeError(w, http.StatusBadRequest, "invalid_input", "the client id and secret are too long")
+		return
+	}
+	if id := strings.TrimSpace(*in.ClientID); id != "" && !calsync.GoogleClientIDValid(id) {
+		writeError(w, http.StatusBadRequest, "google_client_id_invalid", "this is not a Google client ID: it ends in .apps.googleusercontent.com")
 		return
 	}
 	g := s.calsync.Google

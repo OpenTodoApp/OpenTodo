@@ -2219,6 +2219,7 @@
   "Google client": "Google istemcisi",
   "Google did not grant lasting access. Remove OpenTodo at myaccount.google.com/permissions and connect again.": "Google kalıcı erişim vermedi. myaccount.google.com/permissions adresinden OpenTodo’yu kaldırıp yeniden bağlayın.",
   "Google would send you back to another address than the one this page is open at. The server owner must set OPENTODO_BASE_URL to the address people open OpenTodo at.": "Google sizi bu sayfanın açık olduğu adresten farklı bir adrese yönlendirecek. Sunucu sahibi OPENTODO_BASE_URL değerini kullanıcıların OpenTodo’yu açtığı adrese ayarlamalıdır.",
+  "This is not a Google client ID. Copy the Client ID from the Google client: it ends in .apps.googleusercontent.com.": "Bu bir Google istemci kimliği değil. İstemci kimliğini Google istemcisinden kopyalayın: .apps.googleusercontent.com ile biter.",
   "Got it": "Anlaşıldı",
   "Graduate": "Edinildi yap",
   "Graduated": "Edinildi",

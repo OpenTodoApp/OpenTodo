@@ -107,6 +107,10 @@ Google shows this on its own page when the address OpenTodo sends it back to is 
 
 Behind a reverse proxy, OpenTodo cannot always tell the address people open it at, and would send Google an internal or `http://` address. The panel then refuses to start and says that Google would return to another address. Set `OPENTODO_BASE_URL` to the address people open OpenTodo at (for example `https://todo.example.com`) and restart the server; the redirect address in the panel follows it. Register that address with Google as in step 7, and open OpenTodo at it when you connect.
 
+#### A server only on your own network or Tailscale
+
+Google never contacts your server: it only sends your browser back to it, and OpenTodo then calls Google itself. So the server need not be reachable from the internet, but Google accepts only a redirect address with `https` and a public domain name: not an IP address, not `http`, and not a name like `todo.local` or `nas.home`. With Tailscale, turn on HTTPS for your tailnet and open OpenTodo at its name, such as `https://nas.your-tailnet.ts.net`. Set `OPENTODO_BASE_URL` to that address, restart, and register the redirect address the panel then shows (step 7). Connect from a device on the tailnet.
+
 #### Access blocked or app not verified
 
 - **"Access blocked: … has not completed the Google verification process"** (Error 403: access_denied): the app is in Testing and your Google address is not one of its test users. The server owner adds it under **Google Auth Platform → Audience → Test users** (step 5), or publishes the app (step 6).
@@ -123,7 +127,7 @@ Google accepted the sign-in but its CalDAV service refused OpenTodo: the CalDAV 
 
 #### Google refused the client
 
-Google did not accept the client ID or secret: they were mistyped, the secret was replaced, or the client was deleted. The server owner pastes the current client ID and a valid secret into **Google client** (steps 8 and 9).
+Google did not accept the client ID or secret: they were mistyped, the secret was replaced, or the client was deleted. Google shows its own page for an unknown client ID: "The OAuth client was not found" (Error 401: invalid_client). The client ID ends in `.apps.googleusercontent.com`; OpenTodo refuses any other value. The server owner pastes the current client ID and a valid secret into **Google client** (steps 8 and 9).
 
 #### Access ends after 7 days
 
