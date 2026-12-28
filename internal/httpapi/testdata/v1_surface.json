@@ -574,12 +574,15 @@
           "birthday": "string",
           "circle": "string_list",
           "date": "string_list",
+          "detail": "string_list",
           "email": "string_list",
           "gifts": "string",
+          "lives-in": "string",
           "nickname": "string",
           "phone": "string_list",
           "pin": "bool",
           "remember": "string",
+          "timezone": "string",
           "unpin": "bool"
         },
         "output": {
@@ -643,13 +646,16 @@
           "birthday": "string",
           "circle": "string_list",
           "date": "string_list",
+          "detail": "string_list",
           "email": "string_list",
           "gifts": "string",
+          "lives-in": "string",
           "name": "string",
           "nickname": "string",
           "phone": "string_list",
           "pin": "bool",
           "remember": "string",
+          "timezone": "string",
           "unpin": "bool"
         },
         "output": {
@@ -693,6 +699,16 @@
           "(type)": "ref:person_detail"
         }
       },
+      "people tie": {
+        "args": {
+          "kind": "required",
+          "other": "required",
+          "ref": "required"
+        },
+        "output": {
+          "(type)": "ref:person_ties"
+        }
+      },
       "people uncircle": {
         "args": {
           "ref": "required"
@@ -711,6 +727,15 @@
         },
         "output": {
           "(type)": "ref:person_tasks"
+        }
+      },
+      "people untie": {
+        "args": {
+          "other": "required",
+          "ref": "required"
+        },
+        "output": {
+          "(type)": "ref:person_ties"
         }
       },
       "project add": {
@@ -1674,9 +1699,13 @@
         "dates[].kind": "string",
         "dates[].label": "string",
         "deleted_at": "number|null",
+        "details": "array|string",
+        "details[].label": "string",
+        "details[].value": "string",
         "gifts": "string",
         "heard_on": "string|null",
         "id": "string",
+        "lives_in": "string",
         "name": "string",
         "nickname": "string",
         "pinned": "boolean",
@@ -1684,6 +1713,7 @@
         "private": "boolean",
         "quiet_until": "string|null",
         "remember": "string",
+        "timezone": "string",
         "ways": "array|string",
         "ways[].kind": "string",
         "ways[].label": "string",
@@ -1696,7 +1726,8 @@
         "open_tasks.about": "array",
         "open_tasks.talk": "array",
         "open_tasks.waiting": "array",
-        "person": "object"
+        "person": "object",
+        "ties": "array"
       },
       "person_tasks": {
         "(type)": "object",
@@ -1707,6 +1738,14 @@
         "server_time": "string",
         "timezone": "string",
         "today": "string"
+      },
+      "person_ties": {
+        "(type)": "object",
+        "server_time": "string",
+        "ties": "array",
+        "ties[].kind": "string",
+        "ties[].name": "string",
+        "ties[].person_id": "string"
       },
       "project": {
         "(type)": "object",
@@ -2948,9 +2987,11 @@
         "created_at": "number",
         "dates": "person_dates",
         "deleted_at": "nullable_number",
+        "details": "person_details",
         "gifts": "string",
         "heard_on": "date",
         "id": "string",
+        "lives_in": "string",
         "name": "person_name",
         "nickname": "string",
         "pinned": "bool",
@@ -2958,6 +2999,7 @@
         "private": "bool",
         "quiet_until": "date",
         "remember": "string",
+        "timezone": "string",
         "ways": "person_ways"
       },
       "places": {
@@ -3340,6 +3382,7 @@
       "objectives": "array",
       "people": "array",
       "person_links": "array",
+      "person_ties": "array",
       "places": "array",
       "project_prefs": "array",
       "projects": "array",
@@ -3440,12 +3483,17 @@
         "dates[].date": "string",
         "dates[].kind": "string",
         "dates[].label": "string?",
+        "details": "array?",
+        "details[].label": "string",
+        "details[].value": "string",
         "gifts": "string?",
         "heard_on": "string|null?",
+        "lives_in": "string?",
         "name": "string",
         "nickname": "string?",
         "pinned": "boolean?",
         "remember": "string?",
+        "timezone": "string?",
         "ways": "array?",
         "ways[].kind": "string",
         "ways[].label": "string?",
@@ -4053,6 +4101,14 @@
     "stop_timer": {
       "kind": "write"
     },
+    "tie_people": {
+      "arguments": {
+        "kind": "string",
+        "other_id": "string",
+        "person_id": "string"
+      },
+      "kind": "write"
+    },
     "today_summary": {
       "arguments": {
         "timezone": "string?"
@@ -4167,13 +4223,18 @@
         "dates[].date": "string",
         "dates[].kind": "string",
         "dates[].label": "string?",
+        "details": "array?",
+        "details[].label": "string",
+        "details[].value": "string",
         "gifts": "string?",
         "heard_on": "string|null?",
         "id": "string",
+        "lives_in": "string?",
         "name": "string?",
         "nickname": "string?",
         "pinned": "boolean?",
         "remember": "string?",
+        "timezone": "string?",
         "ways": "array?",
         "ways[].kind": "string",
         "ways[].label": "string?",
@@ -4494,8 +4555,10 @@
       "created_at": "number",
       "dates": "person_dates",
       "deleted_at": "nullable_number",
+      "details": "person_details",
       "gifts": "string",
       "heard_on": "date",
+      "lives_in": "string",
       "name": "person_name",
       "nickname": "string",
       "pinned": "bool",
@@ -4503,6 +4566,7 @@
       "private": "bool",
       "quiet_until": "date",
       "remember": "string",
+      "timezone": "string",
       "ways": "person_ways"
     },
     "person_link": {
@@ -4512,6 +4576,13 @@
       "person_id": "string",
       "role": "string",
       "task_id": "string"
+    },
+    "person_tie": {
+      "created_at": "number",
+      "deleted_at": "nullable_number",
+      "kind": "string",
+      "other_id": "string",
+      "person_id": "string"
     },
     "place": {
       "address": "string",
@@ -5127,6 +5198,12 @@
       "policy": "signed-in"
     },
     "DELETE /api/v1/people/{id}/tasks/{task}": {
+      "policy": "signed-in.full-tokens",
+      "statuses": [
+        "200"
+      ]
+    },
+    "DELETE /api/v1/people/{id}/ties/{other}": {
       "policy": "signed-in.full-tokens",
       "statuses": [
         "200"
@@ -6103,6 +6180,7 @@
         "memory": "array",
         "people": "array",
         "person_links": "array",
+        "person_ties": "array",
         "places": "array",
         "project_prefs": "array",
         "resurface": "array",
@@ -7473,9 +7551,11 @@
         "people[].created_at": "number",
         "people[].dates": "person_dates",
         "people[].deleted_at": "nullable_number",
+        "people[].details": "person_details",
         "people[].gifts": "string",
         "people[].heard_on": "date",
         "people[].id": "string",
+        "people[].lives_in": "string",
         "people[].name": "person_name",
         "people[].nickname": "string",
         "people[].pinned": "bool",
@@ -7483,6 +7563,7 @@
         "people[].private": "bool",
         "people[].quiet_until": "date",
         "people[].remember": "string",
+        "people[].timezone": "string",
         "people[].ways": "person_ways"
       }
     },
@@ -7494,9 +7575,11 @@
         "created_at": "number",
         "dates": "person_dates",
         "deleted_at": "nullable_number",
+        "details": "person_details",
         "gifts": "string",
         "heard_on": "date",
         "id": "string",
+        "lives_in": "string",
         "name": "person_name",
         "nickname": "string",
         "pinned": "bool",
@@ -7504,10 +7587,17 @@
         "private": "bool",
         "quiet_until": "date",
         "remember": "string",
+        "timezone": "string",
         "ways": "person_ways"
       }
     },
     "GET /api/v1/people/{id}/tasks": {
+      "policy": "signed-in.full-tokens",
+      "statuses": [
+        "200"
+      ]
+    },
+    "GET /api/v1/people/{id}/ties": {
       "policy": "signed-in.full-tokens",
       "statuses": [
         "200"
@@ -9854,8 +9944,10 @@
         "created_at": "number?",
         "dates": "person_dates?",
         "deleted_at": "nullable_number?",
+        "details": "person_details?",
         "gifts": "string?",
         "heard_on": "date?",
+        "lives_in": "string?",
         "name": "person_name?",
         "nickname": "string?",
         "pinned": "bool?",
@@ -9863,6 +9955,7 @@
         "private": "bool?",
         "quiet_until": "date?",
         "remember": "string?",
+        "timezone": "string?",
         "ways": "person_ways?"
       },
       "response": {
@@ -9871,9 +9964,11 @@
         "created_at": "number",
         "dates": "person_dates",
         "deleted_at": "nullable_number",
+        "details": "person_details",
         "gifts": "string",
         "heard_on": "date",
         "id": "string",
+        "lives_in": "string",
         "name": "person_name",
         "nickname": "string",
         "pinned": "bool",
@@ -9881,6 +9976,7 @@
         "private": "bool",
         "quiet_until": "date",
         "remember": "string",
+        "timezone": "string",
         "ways": "person_ways"
       }
     },
@@ -12735,8 +12831,10 @@
         "created_at": "number?",
         "dates": "person_dates?",
         "deleted_at": "nullable_number?",
+        "details": "person_details?",
         "gifts": "string?",
         "heard_on": "date?",
+        "lives_in": "string?",
         "name": "person_name?",
         "nickname": "string?",
         "pinned": "bool?",
@@ -12744,6 +12842,7 @@
         "private": "bool?",
         "quiet_until": "date?",
         "remember": "string?",
+        "timezone": "string?",
         "ways": "person_ways?"
       },
       "response": {
@@ -12752,9 +12851,11 @@
         "created_at": "number",
         "dates": "person_dates",
         "deleted_at": "nullable_number",
+        "details": "person_details",
         "gifts": "string",
         "heard_on": "date",
         "id": "string",
+        "lives_in": "string",
         "name": "person_name",
         "nickname": "string",
         "pinned": "bool",
@@ -12762,6 +12863,7 @@
         "private": "bool",
         "quiet_until": "date",
         "remember": "string",
+        "timezone": "string",
         "ways": "person_ways"
       }
     },
@@ -14768,6 +14870,15 @@
       "policy": "signed-in.full-tokens",
       "request": {
         "group": "string"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
+    "PUT /api/v1/people/{id}/ties/{other}": {
+      "policy": "signed-in.full-tokens",
+      "request": {
+        "kind": "string"
       },
       "statuses": [
         "200"

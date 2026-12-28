@@ -587,6 +587,7 @@ func TestDryRunSendsNoWrites(t *testing.T) {
 	h.put("objective", "obj00001", map[string]any{"title": "Ship", "period": "2026-Q4", "position": 1, "done_at": 0})
 	h.put("task", "habi0001", map[string]any{"title": "Stretch", "recurrence": "every day", "habit": true, "due": map[string]any{"date": "2030-01-07"}, "labels": []string{}, "project_id": nil, "completed_at": nil, "deleted_at": nil})
 	h.put("person", "pers0001", map[string]any{"name": "Marco", "deleted_at": nil})
+	h.put("person", "pers0002", map[string]any{"name": "Ines", "deleted_at": nil})
 	h.put("circle", "circ0001", map[string]any{"name": "Family", "every": 7, "position": 1, "deleted_at": nil})
 	cfgBefore, _ := os.ReadFile(h.configPath)
 	schemas := loadSchemas(t)
@@ -597,6 +598,8 @@ func TestDryRunSendsNoWrites(t *testing.T) {
 		{"people", "unlink", "Marco", "plum"},
 		{"people", "delete", "Marco"},
 		{"people", "edit", "Marco", "--birthday", "01-05", "--circle", "Family"},
+		{"people", "tie", "Marco", "Ines", "sibling"},
+		{"people", "untie", "Marco", "Ines"},
 		{"people", "heard", "Marco", "--on", "yesterday"},
 		{"people", "circle", "Work", "--every", "month"},
 		{"people", "uncircle", "Family"},

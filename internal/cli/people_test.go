@@ -193,3 +193,33 @@ func TestPeopleTouch(t *testing.T) {
 		t.Fatalf("after uncircle = %q", got)
 	}
 }
+
+// people-orbit: the place, details and ties.
+func TestPeopleAround(t *testing.T) {
+	h := newHarness(t)
+	h.loginAdmin()
+	h.mustRun("people", "add", "Giulia", "--lives-in", "Lisbon, Portugal", "--timezone", "Europe/Lisbon", "--detail", "Coffee=Flat white", "--detail", "Shoe size=39")
+	h.mustRun("people", "add", "Mum")
+	if got := h.mustRun("people", "tie", "Giulia", "Mum", "parent"); !strings.Contains(got, "Mum: parent") {
+		t.Fatalf("tie = %q", got)
+	}
+	if got := h.mustRun("people", "show", "Mum"); !strings.Contains(got, "Giulia: child") {
+		t.Fatalf("mum = %q", got)
+	}
+	show := h.mustRun("people", "show", "Giulia")
+	for _, want := range []string{"lives in: Lisbon, Portugal", "time there: ", "Coffee: Flat white", "Shoe size: 39", "Mum: parent"} {
+		if !strings.Contains(show, want) {
+			t.Errorf("show lacks %q: %q", want, show)
+		}
+	}
+	for _, args := range [][]string{{"people", "tie", "Giulia", "Mum"}, {"people", "tie", "Mum", "Mum", "friend"}, {"people", "untie", "Mum"}, {"people", "edit", "Mum", "--detail", "Coffee"}} {
+		if code, _, _ := h.run(args...); code != ExitUsage {
+			t.Errorf("%v: exit %d", args, code)
+		}
+	}
+	h.mustRun("people", "edit", "Giulia", "--detail", "", "--timezone", "")
+	h.mustRun("people", "untie", "Mum", "Giulia")
+	if got := h.mustRun("people", "show", "Giulia"); strings.Contains(got, "Mum") || strings.Contains(got, "Coffee") || strings.Contains(got, "time there") {
+		t.Fatalf("after = %q", got)
+	}
+}

@@ -1,6 +1,6 @@
 ---
 title: People
-summary: "The people in your life beside your tasks: what is open with each, birthdays and gift ideas, whom to hear from, who is in a meeting, and import from an address book or a file."
+summary: "The people in your life beside your tasks: what is open with each, birthdays, whom to hear from, an orbit, places and ties, who is in a meeting, and import from an address book or a file."
 audience: user
 section: Reference
 specs: [people]
@@ -48,6 +48,20 @@ A person's form holds their **Birthday**, other days that matter and **Gift idea
 
 **In touch today** on a person's page says you spoke, wrote or met; change the day in their form. OpenTodo never works it out from your calendar or messages.
 
+## Orbit
+
+**Orbit** shows everyone in a circle with a rhythm around you. The ring is how often you want to hear from them; someone you have not heard from for longer moves out from it, never as far as the next ring. Choose a face to open the person. The lines are ties, on a wide screen. Beside the picture the same people are listed, the longest over their rhythm first, and a menu limits both to one circle. When a ring is too full, the list still has everyone.
+
+## Places
+
+A person's form holds where they **live** and their **time zone**, which is filled in when the town has a zone of its own, such as Lisbon or Berlin. Their page then says what time it is there, and **Places** in People lists everyone by town. Towns are compared as you wrote them, whatever the case and accents; nothing is looked up and there is no map.
+
+## Ties and details of your own
+
+**+** beside **Ties** on a person's page says what somebody else in People is to them: partner, parent, friend, manager, the one who introduced them, or a word of your own. It shows on both pages, each from its own side, and two people have one tie.
+
+**More about them** in the form holds up to 30 lines of your own, such as "Shoe size: 39". The labels you used on other people are offered while you type.
+
 ## People in Today
 
 Above its tasks, Today shows whose birthday or other day it is, and up to three people you have not heard from for longer than their rhythm. Choose a name to open the person, or its check when you have been in touch. **Not now** on their page hides them for a week. Someone new is counted from the day you added them, and nothing is ever sent, to them or to you.
@@ -80,12 +94,12 @@ Your server fetches the contacts for your device and keeps neither them nor the 
 
 ## Who can see them
 
-People are yours alone: they sync to your devices and never to other members, not even for a task in a shared project. With [end-to-end encryption](e2ee.md) on, names, contact details, notes, dates, gift ideas and the names of circles are encrypted; the day you were last in touch and a circle's rhythm are not. AI apps see them only when you say so, below. The guests of your calendar's events are kept on your server with the events, as readable as their titles, only while People is on, and shown to you alone, not to people you [share a calendar](shared-calendars.md) with. Your [export](import-export.md) holds your people, and importing it brings them back.
+People are yours alone: they sync to your devices and never to other members, not even for a task in a shared project. With [end-to-end encryption](e2ee.md) on, names, contact details, notes, dates, gift ideas, places, details, what a tie is and the names of circles are encrypted; who is tied to whom, the day you were last in touch and a circle's rhythm are not. AI apps see them only when you say so, below. The guests of your calendar's events are kept on your server with the events, as readable as their titles, only while People is on, and shown to you alone, not to people you [share a calendar](shared-calendars.md) with. Your [export](import-export.md) holds your people, and importing it brings them back.
 
 ## Let AI apps see them
 
-AI apps you connect see nobody until you turn on **Settings → AI → AI apps → Let AI apps see my people**. An app may then read your people, their circles, dates and gift ideas, and the tasks open with each, and with a token that can make changes also add and change people and link tasks to them. An app that lists your calendar's events is told which saved people are in them, never who else is. **Hide from AI apps** in a person's ⋯ menu keeps that person out of every answer about people, and a circle shows only with somebody else in it; a task that waits on them still shows the name, as it does for one you type. The [in-app assistant](assistant.md) and [agent accounts](mcp.md#agent-accounts) never see them, and with end-to-end encryption neither does an app. The tools are in [AI assistants (MCP)](mcp.md#people).
+AI apps you connect see nobody until you turn on **Settings → AI → AI apps → Let AI apps see my people**. An app may then read your people, their circles, dates, gift ideas, places, ties and details, and the tasks open with each, and with a token that can make changes also add and change people and link tasks to them. An app that lists your calendar's events is told which saved people are in them, never who else is. **Hide from AI apps** in a person's ⋯ menu keeps that person out of every answer about people, a circle shows only with somebody else in it, and a tie with them shows nowhere; a task that waits on them still shows the name, as it does for one you type. The [in-app assistant](assistant.md) and [agent accounts](mcp.md#agent-accounts) never see them, and with end-to-end encryption neither does an app. The tools are in [AI assistants (MCP)](mcp.md#people).
 
 ## From the terminal and the API
 
-[`ot people`](cli.md#people) lists, adds and changes people, links tasks to them, keeps circles, says whom to hear from and brings in contacts from an address book; the [HTTP API](api.md#people) does the same with a full-access token.
+[`ot people`](cli.md#people) lists, adds and changes people, links tasks to them, ties them to each other, keeps circles, says whom to hear from and brings in contacts from an address book; the [HTTP API](api.md#people) does the same with a full-access token.

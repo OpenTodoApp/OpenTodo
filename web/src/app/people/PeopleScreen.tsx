@@ -13,9 +13,11 @@ import { useToday } from '../useViews'
 import { CircleForm } from './CircleForm'
 import { Circles } from './Circles'
 import { ImportPeople } from './ImportPeople'
+import { Orbit, OrbitCircle } from './Orbit'
 import { PersonFace, personHue } from './PersonFace'
 import { PersonForm } from './PersonForm'
 import { PersonPage } from './PersonPage'
+import { Places } from './Places'
 import { setPersonForm, usePersonForm } from './personFormStore'
 import { setPeopleView, usePeopleView } from './peopleViewStore'
 import { usePeopleModel, useTouch } from './usePeopleModel'
@@ -56,6 +58,7 @@ export default function PeopleScreen({ id }: { id?: string }) {
   const view = usePeopleView()
   const adding = usePersonForm()
   const [circleForm, setCircleForm] = useState<{ circle: Circle | null } | null>(null)
+  const [circle, setCircle] = useState('')
   const [importing, setImporting] = useState(false)
   const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
   const [query, setQuery] = useState('')
@@ -125,13 +128,18 @@ export default function PeopleScreen({ id }: { id?: string }) {
         <EmptyState title={t('Nobody here yet.')} action={{ label: t('New person'), onClick: () => setPersonForm(true) }} secondary={{ label: t('Import contacts'), onClick: () => setImporting(true) }} />
       )}
       {model.people.length > 0 && (
-        <SegmentedControl label={t('Show')} value={view} onChange={setPeopleView} className="mb-5 max-sm:w-full" data-people-view
-          options={[{ id: 'all', label: t('Everyone') }, { id: 'circles', label: t('Circles') }]} />
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <SegmentedControl fill label={t('Show')} value={view} onChange={setPeopleView} className="w-full sm:w-fit" data-people-view
+            options={[{ id: 'all', label: t('Everyone') }, { id: 'circles', label: t('Circles') }, { id: 'orbit', label: t('Orbit') }, { id: 'places', label: t('Places') }]} />
+          {view === 'orbit' && <OrbitCircle people={model.people} circles={touch.circles} value={circle} onChange={setCircle} />}
+        </div>
       )}
       {model.people.length > 0 && view === 'circles' ? (
         <Circles people={model.people} circles={touch.circles} today={today} due={due} onEdit={(circle) => setCircleForm({ circle })} />
-      ) : everyone}
-      {adding && <PersonForm onClose={() => setPersonForm(false)} />}
+      ) : model.people.length > 0 && view === 'orbit' ? (
+        <Orbit people={model.people} circles={touch.circles} circle={circle} today={today} onNewCircle={() => setCircleForm({ circle: null })} />
+      ) : model.people.length > 0 && view === 'places' ? <Places people={model.people} /> : everyone}
+      {adding && <PersonForm people={model.people} onClose={() => setPersonForm(false)} />}
       {circleForm && <CircleForm circle={circleForm.circle} count={touch.circles.length} people={model.people} onClose={() => setCircleForm(null)} />}
       {importing && <ImportPeople people={model.people} onClose={() => setImporting(false)} />}
     </PageBody>

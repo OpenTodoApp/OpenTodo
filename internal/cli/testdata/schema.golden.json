@@ -1898,6 +1898,21 @@
           "description": "a circle they are in, by name (repeatable; replaces the ones they have; empty for none)"
         },
         {
+          "name": "lives-in",
+          "type": "string",
+          "description": "the town they live in"
+        },
+        {
+          "name": "timezone",
+          "type": "string",
+          "description": "their time zone, such as Europe/Lisbon"
+        },
+        {
+          "name": "detail",
+          "type": "string_list",
+          "description": "a line of your own, \"Shoe size=42\" (repeatable; replaces the ones they have; empty for none)"
+        },
+        {
           "name": "pin",
           "type": "bool",
           "description": "keep them at the top of People"
@@ -2114,6 +2129,21 @@
           "description": "a circle they are in, by name (repeatable; replaces the ones they have; empty for none)"
         },
         {
+          "name": "lives-in",
+          "type": "string",
+          "description": "the town they live in"
+        },
+        {
+          "name": "timezone",
+          "type": "string",
+          "description": "their time zone, such as Europe/Lisbon"
+        },
+        {
+          "name": "detail",
+          "type": "string_list",
+          "description": "a line of your own, \"Shoe size=42\" (repeatable; replaces the ones they have; empty for none)"
+        },
+        {
           "name": "pin",
           "type": "bool",
           "description": "keep them at the top of People"
@@ -2231,6 +2261,35 @@
       }
     },
     {
+      "name": "people tie",
+      "summary": "say what one person is to another, such as sibling; it shows on both",
+      "args": [
+        {
+          "name": "ref",
+          "required": true,
+          "repeatable": false
+        },
+        {
+          "name": "other",
+          "required": true,
+          "repeatable": false
+        },
+        {
+          "name": "kind",
+          "required": true,
+          "repeatable": true
+        }
+      ],
+      "flags": [],
+      "writes": true,
+      "destructive": false,
+      "dry_run": true,
+      "idempotency_key": false,
+      "output_schema": {
+        "$ref": "#/schemas/person_ties"
+      }
+    },
+    {
       "name": "people uncircle",
       "summary": "delete a circle (soft delete); its people stay",
       "args": [
@@ -2278,6 +2337,30 @@
       "idempotency_key": false,
       "output_schema": {
         "$ref": "#/schemas/person_tasks"
+      }
+    },
+    {
+      "name": "people untie",
+      "summary": "take the tie between two people away",
+      "args": [
+        {
+          "name": "ref",
+          "required": true,
+          "repeatable": false
+        },
+        {
+          "name": "other",
+          "required": true,
+          "repeatable": false
+        }
+      ],
+      "flags": [],
+      "writes": true,
+      "destructive": false,
+      "dry_run": true,
+      "idempotency_key": false,
+      "output_schema": {
+        "$ref": "#/schemas/person_ties"
       }
     },
     {
@@ -5876,6 +5959,32 @@
           ],
           "description": "until when they are not said to be due, YYYY-MM-DD"
         },
+        "lives_in": {
+          "type": "string",
+          "description": "the town they live in"
+        },
+        "timezone": {
+          "type": "string",
+          "description": "their IANA time zone, or empty"
+        },
+        "details": {
+          "type": [
+            "array",
+            "string"
+          ],
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            }
+          },
+          "description": "your own lines about them"
+        },
         "pinned": {
           "type": "boolean"
         },
@@ -5941,6 +6050,13 @@
             "type": "object"
           },
           "description": "up to three next events they are in within 30 days, the soonest first; see calendar_event"
+        },
+        "ties": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "description": "what other people are to them; see person_ties"
         }
       }
     },
@@ -5982,6 +6098,43 @@
         },
         "today": {
           "type": "string"
+        },
+        "server_time": {
+          "type": "string"
+        }
+      }
+    },
+    "person_ties": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "title": "person_ties",
+      "description": "What other people you keep are to one person (OpenSpec people). On an encrypted account name and kind are ciphertext.",
+      "type": "object",
+      "required": [
+        "ties"
+      ],
+      "properties": {
+        "ties": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "person_id",
+              "name",
+              "kind"
+            ],
+            "properties": {
+              "person_id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "description": "partner, parent, child, sibling, relative, friend, neighbour, colleague, manager, report, introducer, introduced, or a word of your own"
+              }
+            }
+          }
         },
         "server_time": {
           "type": "string"

@@ -32,7 +32,7 @@ import { pinnedNoteIds } from './favourites'
 import { outsideNames } from './people'
 import { dropKept } from './subtasks'
 import type {
-  AppNotification, Attachment, CalendarConnection, Goal, GoalLink, GoalMetricEntry, Person, PersonLink, Circle, CalendarSubscription, WorkspaceGroup, WorkspaceMember, IssueConnection, Comment, FieldDef, HabitTally, Label, Membership, Note, Project, ProjectPrefs, Reminder, Resurface, Review, Section, Task, UserPrefs, View,
+  AppNotification, Attachment, CalendarConnection, Goal, GoalLink, GoalMetricEntry, Person, PersonLink, PersonTie, Circle, CalendarSubscription, WorkspaceGroup, WorkspaceMember, IssueConnection, Comment, FieldDef, HabitTally, Label, Membership, Note, Project, ProjectPrefs, Reminder, Resurface, Review, Section, Task, UserPrefs, View,
 } from './types'
 
 export type { AttachmentBlob }
@@ -410,6 +410,11 @@ export function usePersonRows(on = true): Person[] | undefined {
 /** Every link between a person and a task, deleted ones too; undefined until read, or while `on` is false. */
 export function usePersonLinkRows(on = true): PersonLink[] | undefined {
   return useLiveQuery(async () => (on ? db.personLinks.toArray() : undefined), [on])
+}
+
+/** Every tie between two people on the device, deleted ones too (OpenSpec change people-orbit); undefined until read, or while `on` is false. */
+export function usePersonTieRows(on = true): PersonTie[] | undefined {
+  return useLiveQuery(async () => (on ? db.personTies.toArray() : undefined), [on])
 }
 
 /** Every circle on the device, deleted ones too (OpenSpec change people-in-touch); undefined until read, or while `on` is false. */

@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from 'react'
 import { resettable } from '../../lib/moduleState'
 
-export type PeopleView = 'all' | 'circles'
+export type PeopleView = 'all' | 'circles' | 'orbit' | 'places'
 
 let view: PeopleView = 'all'
 const listeners = new Set<() => void>()

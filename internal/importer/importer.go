@@ -92,6 +92,8 @@ const (
 	KindPersonLink = "person_link"
 	// KindCircle is a circle they are in (people-in-touch D1).
 	KindCircle = "circle"
+	// KindPersonTie is what one of them is to another (people-orbit D1).
+	KindPersonTie = "person_tie"
 	// KindComment is a comment on a task (OpenSpec change todoist-notes-comments):
 	// only the Todoist CSV profile creates one, from a note row.
 	KindComment = "comment"
