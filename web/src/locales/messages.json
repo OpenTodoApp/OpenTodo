@@ -4934,6 +4934,12 @@
   "Counted from the due time.": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "Counts from the deadline of “{title}”.": [
+    "web/src/app/RemindersField.tsx"
+  ],
+  "Counts from the due date of “{title}”.": [
+    "web/src/app/RemindersField.tsx"
+  ],
   "Counts towards parent": [
     "web/src/app/goals/GoalForm.tsx"
   ],
@@ -13439,6 +13445,12 @@
     "web/src/app/RemindersField.tsx",
     "web/src/app/ScheduleSheet.tsx",
     "web/src/lib/facets.ts"
+  ],
+  "Not scheduled: neither this task nor a task above it has a deadline.": [
+    "web/src/app/RemindersField.tsx"
+  ],
+  "Not scheduled: neither this task nor a task above it has a due date.": [
+    "web/src/app/RemindersField.tsx"
   ],
   "Not sent {day}: you were away": [
     "web/src/app/DigestCard.tsx"

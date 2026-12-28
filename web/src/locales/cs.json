@@ -8738,5 +8738,9 @@
   "For phones that hold reminders back. Android lists them as alarms.": "Pro telefony, které zdržují připomínky. Android je uvádí jako budíky.",
   "Download a backup": "Stáhnout zálohu",
   "Every account, task, note, file and setting, with all sign-in data. Keep it private.": "Každý účet, úkol, poznámka, soubor a nastavení, včetně přihlašovacích údajů všech. Uchovejte ji v soukromí.",
-  "The whole server as it is now, in one file you can restore here or on another server.": "Celý server tak, jak je teď, v jednom souboru, který obnovíte zde nebo na jiném serveru."
+  "The whole server as it is now, in one file you can restore here or on another server.": "Celý server tak, jak je teď, v jednom souboru, který obnovíte zde nebo na jiném serveru.",
+  "Not scheduled: neither this task nor a task above it has a deadline.": "Nenaplánováno: lhůtu nemá tento úkol ani žádný úkol nad ním.",
+  "Not scheduled: neither this task nor a task above it has a due date.": "Nenaplánováno: termín nemá tento úkol ani žádný úkol nad ním.",
+  "Counts from the deadline of “{title}”.": "Počítá se od lhůty úkolu „{title}“.",
+  "Counts from the due date of “{title}”.": "Počítá se od termínu úkolu „{title}“."
 }

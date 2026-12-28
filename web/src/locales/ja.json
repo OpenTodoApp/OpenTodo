@@ -8738,5 +8738,9 @@
   "For phones that hold reminders back. Android lists them as alarms.": "リマインダーを遅らせる端末向け。Android ではアラームとして表示されます。",
   "Download a backup": "バックアップをダウンロード",
   "Every account, task, note, file and setting, with all sign-in data. Keep it private.": "すべてのアカウント、タスク、メモ、ファイル、設定と、全員のサインイン情報を含みます。他人に渡さないでください。",
-  "The whole server as it is now, in one file you can restore here or on another server.": "今のサーバー全体を1つのファイルに。ここでも別のサーバーでも復元できます。"
+  "The whole server as it is now, in one file you can restore here or on another server.": "今のサーバー全体を1つのファイルに。ここでも別のサーバーでも復元できます。",
+  "Not scheduled: neither this task nor a task above it has a deadline.": "スケジュールなし：このタスクにも上位のタスクにも締め切りがありません。",
+  "Not scheduled: neither this task nor a task above it has a due date.": "スケジュールなし：このタスクにも上位のタスクにも予定日がありません。",
+  "Counts from the deadline of “{title}”.": "「{title}」の締め切りから数えます。",
+  "Counts from the due date of “{title}”.": "「{title}」の予定日から数えます。"
 }

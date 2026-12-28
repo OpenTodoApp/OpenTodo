@@ -8738,5 +8738,9 @@
   "For phones that hold reminders back. Android lists them as alarms.": "للهواتف التي تؤخر التذكيرات. يعرضها أندرويد كمنبهات.",
   "Download a backup": "تنزيل نسخة احتياطية",
   "Every account, task, note, file and setting, with all sign-in data. Keep it private.": "كل حساب ومهمة وملاحظة وملف وإعداد، مع بيانات تسجيل الدخول للجميع. احتفظ بها بشكل خاص.",
-  "The whole server as it is now, in one file you can restore here or on another server.": "الخادم كله كما هو الآن، في ملف واحد يمكنك استعادته هنا أو على خادم آخر."
+  "The whole server as it is now, in one file you can restore here or on another server.": "الخادم كله كما هو الآن، في ملف واحد يمكنك استعادته هنا أو على خادم آخر.",
+  "Not scheduled: neither this task nor a task above it has a deadline.": "غير مجدولة: لا لهذه المهمة ولا لمهمة فوقها موعد نهائي.",
+  "Not scheduled: neither this task nor a task above it has a due date.": "غير مجدولة: لا لهذه المهمة ولا لمهمة فوقها تاريخ استحقاق.",
+  "Counts from the deadline of “{title}”.": "يُحسب من الموعد النهائي لـ «{title}».",
+  "Counts from the due date of “{title}”.": "يُحسب من تاريخ استحقاق «{title}»."
 }
