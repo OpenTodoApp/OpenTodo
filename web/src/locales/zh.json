@@ -2009,7 +2009,7 @@
   "Follow quick add ({language})": "跟随快速添加（{language}）",
   "Font": "字体",
   "Food|icon category": "食物",
-  "For Chromium and Firefox, in the repository under {path}.": "适用于 Chromium 和 Firefox，位于代码库的 {path} 下。",
+  "For Firefox, and for Chrome, Edge, Brave and other Chromium browsers.": "适用于 Firefox，以及 Chrome、Edge、Brave 等 Chromium 浏览器。",
   "For Gmail and similar services, an app password.": "对于 Gmail 及类似服务，请使用应用专用密码。",
   "For apps like Gemini, ChatGPT or Claude that sign in with OAuth.": "适用于通过 OAuth 登录的 Gemini、ChatGPT 或 Claude 等应用。",
   "For each item": "针对每一项",

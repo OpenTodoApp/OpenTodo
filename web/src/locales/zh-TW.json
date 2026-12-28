@@ -2185,7 +2185,7 @@
   "Follow quick add ({language})": "跟隨快速新增（{language}）",
   "Font": "字型",
   "Food|icon category": "食物",
-  "For Chromium and Firefox, in the repository under {path}.": "Chromium 與 Firefox 的版本在存放庫的 {path}。",
+  "For Firefox, and for Chrome, Edge, Brave and other Chromium browsers.": "適用於 Firefox，以及 Chrome、Edge、Brave 等 Chromium 瀏覽器。",
   "For Gmail and similar services, an app password.": "Gmail 等類似服務需要應用程式密碼。",
   "For apps like Gemini, ChatGPT or Claude that sign in with OAuth.": "適用於以 OAuth 登入的應用程式，例如 Gemini、ChatGPT 或 Claude。",
   "For apps you paste a token into, such as Claude Desktop or Claude Code. ChatGPT, claude.ai and Gemini sign in with OAuth instead: give them the endpoint.": "適用於需要貼上權杖的應用程式，例如 Claude Desktop 或 Claude Code。ChatGPT、claude.ai 和 Gemini 則改用 OAuth 登入：請提供它們端點。",

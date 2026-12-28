@@ -4,8 +4,8 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { findTopic, helpSections, loadHelp, searchHelp } from '../../lib/help'
 import { SHORTCUTS } from '../../lib/shortcuts'
 import { PageHeader } from '../../ui'
-import { render, waitFor } from '../../ui/test-utils'
-import { parseRoute, routePath } from '../router'
+import { click, render, waitFor } from '../../ui/test-utils'
+import { navigate, parseRoute, routePath } from '../router'
 import { HelpContent } from './HelpContent'
 import { HelpLink } from './HelpLink'
 import { HELP_TASKS, HelpView } from './HelpView'
@@ -126,6 +126,41 @@ describe('Help landing (ux-overhaul)', () => {
       expect(bundle.screens[id]?.page, id).toBe(page)
       expect(bundle.screens[id]?.anchor, id).toBeTruthy()
     }
+  })
+})
+
+describe('Back from a guide (help-back-to-origin)', () => {
+  const settings = { view: 'settings', section: 'capture', page: 'browser' } as const
+  const backOf = async (page: string) => {
+    const r = await render(<HelpView page={page} />)
+    await waitFor(() => r.container.querySelector('[data-page-back]') !== null)
+    return { r, link: r.container.querySelector<HTMLAnchorElement>('[data-page-back]')! }
+  }
+
+  it('returns to the Settings page it was opened from, also after another guide', async () => {
+    navigate(settings)
+    navigate({ view: 'help', page: 'capture' })
+    navigate({ view: 'help', page: 'quick-add' })
+    const { r, link } = await backOf('quick-add')
+    expect(link.textContent).toBe('Settings')
+    expect(link.getAttribute('href')).toBe('/settings/capture/browser')
+    await click(link)
+    expect(location.pathname).toBe('/settings/capture/browser')
+    await r.unmount()
+  })
+
+  it('returns to any other page as Back, and to Help from a guide chosen there', async () => {
+    navigate({ view: 'today' })
+    navigate({ view: 'help', page: 'views' })
+    const other = await backOf('views')
+    expect([other.link.textContent, other.link.getAttribute('href')]).toEqual(['Back', '/today'])
+    await other.r.unmount()
+    navigate(settings)
+    navigate({ view: 'help' })
+    navigate({ view: 'help', page: 'views' })
+    const own = await backOf('views')
+    expect([own.link.textContent, own.link.getAttribute('href')]).toEqual(['Help', '/help'])
+    await own.r.unmount()
   })
 })
 

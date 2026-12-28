@@ -2063,7 +2063,7 @@
   "Follow quick add ({language})": "Как в быстром добавлении ({language})",
   "Font": "Шрифт",
   "Food|icon category": "Еда",
-  "For Chromium and Firefox, in the repository under {path}.": "Для Chromium и Firefox, в репозитории в {path}.",
+  "For Firefox, and for Chrome, Edge, Brave and other Chromium browsers.": "Для Firefox, а также Chrome, Edge, Brave и других браузеров на Chromium.",
   "For Gmail and similar services, an app password.": "Для Gmail и подобных сервисов — пароль приложения.",
   "For apps like Gemini, ChatGPT or Claude that sign in with OAuth.": "Для приложений вроде Gemini, ChatGPT или Claude, которые входят через OAuth.",
   "For each item": "Для каждого элемента",

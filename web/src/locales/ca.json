@@ -2184,7 +2184,7 @@
   "Follow quick add ({language})": "Segueix l’afegiment ràpid ({language})",
   "Font": "Tipus de lletra",
   "Food|icon category": "Menjar",
-  "For Chromium and Firefox, in the repository under {path}.": "Per a Chromium i Firefox, al repositori, a {path}.",
+  "For Firefox, and for Chrome, Edge, Brave and other Chromium browsers.": "Per al Firefox i per al Chrome, Edge, Brave i altres navegadors Chromium.",
   "For Gmail and similar services, an app password.": "Per a Gmail i serveis semblants, una contrasenya d’aplicació.",
   "For apps like Gemini, ChatGPT or Claude that sign in with OAuth.": "Per a aplicacions com Gemini, ChatGPT o Claude que inicien la sessió amb OAuth.",
   "For apps you paste a token into, such as Claude Desktop or Claude Code. ChatGPT, claude.ai and Gemini sign in with OAuth instead: give them the endpoint.": "Per a aplicacions on enganxes un token, com ara Claude Desktop o Claude Code. ChatGPT, claude.ai i Gemini inicien la sessió amb OAuth: dona’ls l’endpoint.",
