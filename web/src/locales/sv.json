@@ -2159,7 +2159,7 @@
   "Follow quick add ({language})": "Följ snabbinmatningen ({language})",
   "Font": "Typsnitt",
   "Food|icon category": "Mat",
-  "For Chromium and Firefox, in the repository under {path}.": "För Chromium och Firefox, i repot under {path}.",
+  "For Firefox, and for Chrome, Edge, Brave and other Chromium browsers.": "För Firefox och för Chrome, Edge, Brave och andra Chromium-webbläsare.",
   "For Gmail and similar services, an app password.": "För Gmail och liknande tjänster, ett applösenord.",
   "For apps like Gemini, ChatGPT or Claude that sign in with OAuth.": "För appar som Gemini, ChatGPT eller Claude som loggar in med OAuth.",
   "For apps you paste a token into, such as Claude Desktop or Claude Code. ChatGPT, claude.ai and Gemini sign in with OAuth instead: give them the endpoint.": "För appar som du klistrar in en token i, till exempel Claude Desktop eller Claude Code. ChatGPT, claude.ai och Gemini loggar i stället in med OAuth: ge dem slutpunkten.",

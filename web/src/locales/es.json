@@ -2044,7 +2044,7 @@
   "Follow quick add ({language})": "Como el añadido rápido ({language})",
   "Font": "Fuente",
   "Food|icon category": "Comida",
-  "For Chromium and Firefox, in the repository under {path}.": "Para Chromium y Firefox, en el repositorio en {path}.",
+  "For Firefox, and for Chrome, Edge, Brave and other Chromium browsers.": "Para Firefox y para Chrome, Edge, Brave y otros navegadores Chromium.",
   "For Gmail and similar services, an app password.": "Para Gmail y servicios similares, una contraseña de aplicación.",
   "For apps like Gemini, ChatGPT or Claude that sign in with OAuth.": "Para apps como Gemini, ChatGPT o Claude que inician sesión con OAuth.",
   "For each item": "Para cada elemento",

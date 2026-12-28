@@ -1,1 +1,0 @@
-- **Import an OmniFocus backup.** Compress an OmniFocus backup (File → Export → Backup Document) and import the ZIP: folders become parent projects, and repeats, every tag and the order of your actions come with it, which the CSV leaves out.

@@ -1,1 +1,0 @@
-- **Subtract on an amount habit makes it due today again.** Taking today's amount below the goal, with Subtract or Set amount, removed the check-in but left the habit due on its next day, so it was gone from Today and today read as missed.

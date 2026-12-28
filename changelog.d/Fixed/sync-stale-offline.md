@@ -1,1 +1,0 @@
-- **Sync recovers when the browser wrongly reports no network.** The Android app could stay on Offline with changes waiting, although the phone was connected, until it was force stopped. Sync now asks the server instead of trusting that report.

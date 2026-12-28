@@ -815,6 +815,10 @@ On a fine pointer from 768 px wide, a row SHALL hold four actions at its right e
 - **WHEN** the pointer enters a two-line row of a list 30 rem wide on a 1100 px screen
 - **THEN** the cluster appears over the end of the title's first line, the title does not move or rewrap, and the row's height does not change
 
+#### Scenario: Hover over the docked task's row
+- **WHEN** the Inbox at 1440 px shows "Pay rent" beside the list and the pointer moves over its row
+- **THEN** the row's actions appear as on any other row, and they hide again when the pointer leaves (GitHub issue #3724)
+
 ### Requirement: One row on the board, in Plan and in the review screens
 Board cards, the compact rows of Plan and the calendar's day lists, and the rows of the weekly review walk, the Daily check, the Monthly look and Close the day SHALL render from the one row component in one of three shapes (row, card, compact) and SHALL follow the same metadata language, tone rules and omission table. A card SHALL show the time or countdown first in its line instead of a column. A compact row SHALL show the time, the title, the estimate and the priority ring only. Nothing else SHALL draw a task row.
 

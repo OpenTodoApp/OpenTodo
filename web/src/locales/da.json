@@ -2184,7 +2184,7 @@
   "Follow quick add ({language})": "Følg sproget i »Kvik tilføj« ({language})",
   "Font": "Skrifttype",
   "Food|icon category": "Mad",
-  "For Chromium and Firefox, in the repository under {path}.": "For Chromium og Firefox ligger koden under {path} i kodelageret.",
+  "For Firefox, and for Chrome, Edge, Brave and other Chromium browsers.": "Til Firefox og til Chrome, Edge, Brave og andre Chromium-browsere.",
   "For Gmail and similar services, an app password.": "For Gmail og lignende tjenester, en appadgangskode.",
   "For apps like Gemini, ChatGPT or Claude that sign in with OAuth.": "For apps som Gemini, ChatGPT eller Claude, der logger ind med OAuth.",
   "For apps you paste a token into, such as Claude Desktop or Claude Code. ChatGPT, claude.ai and Gemini sign in with OAuth instead: give them the endpoint.": "Til apps, hvor du indsætter et token, f.eks. Claude Desktop eller Claude Code. ChatGPT, claude.ai og Gemini logger i stedet ind med OAuth: giv dem endpointet.",

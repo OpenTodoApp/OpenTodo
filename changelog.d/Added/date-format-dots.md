@@ -1,1 +1,0 @@
-- **A day-month date format with dots.** Settings → Date and time offers Day-month as `27.12.2026` in any interface language, so changing the language no longer changes how dates are written.
