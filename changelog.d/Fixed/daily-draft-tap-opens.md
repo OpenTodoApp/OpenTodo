@@ -1,0 +1,1 @@
+- **A new day's draft opens on a tap.** Tapping the empty daily-note draft now creates the note and opens its editor; before, only a typed key did, so on touch devices the day looked uneditable.
