@@ -13,6 +13,8 @@ export interface DateContext {
   now?: string
   vocabs: readonly Vocabulary[]
   dayMonthOrder: DayMonthOrder
+  /** The token right after a date phrase, where a dotted time ("today 17.00") needs no "at" word (#3870); -1 or absent elsewhere. */
+  dottedAt?: number
   /** First day of the week, 0 = Sunday … 6 = Saturday (date-time-preferences D5); Monday when absent. */
   weekStart?: number
   /**
@@ -658,7 +660,7 @@ export function matchTimeAt(tokens: readonly Token[], i: number, ctx: DateContex
     const j = i + at
     const named = lookupAt(tokens, j, v.timeWords, `${v.code}:tw`)
     if (named) consider({ time: named.value, from: i, to: j + named.n })
-    const c = clockAt(tokens, j, v, { afterAt: at > 0, hourSuffix: anyHourSuffix })
+    const c = clockAt(tokens, j, v, { afterAt: at > 0, hourSuffix: anyHourSuffix, dotted: j === ctx.dottedAt })
     if (c) consider({ time: c.time, from: i, to: j + c.n })
     const r = rangeAt(tokens, j, at > 0)
     if (r) consider({ time: r.time, minutes: r.minutes, from: i, to: j + r.n })
@@ -773,7 +775,7 @@ function to24(h: number, pm: boolean): number {
   return pm ? h + 12 : h
 }
 
-function clockAt(tokens: readonly Token[], j: number, v: Vocabulary, o: { afterAt: boolean; hourSuffix: boolean }): { time: string; n: number } | null {
+function clockAt(tokens: readonly Token[], j: number, v: Vocabulary, o: { afterAt: boolean; hourSuffix: boolean; dotted?: boolean }): { time: string; n: number } | null {
   const t = tokens[j]
   if (!t || t.quoted) return null
   const half = halfAt(tokens, j, v, o.afterAt)
@@ -797,7 +799,7 @@ function clockAt(tokens: readonly Token[], j: number, v: Vocabulary, o: { afterA
     const h = Number(m[1])
     const min = Number(m[2])
     const hw = hourWord(j + 1)
-    if ((!o.afterAt && !hw) || h > 23 || min > 59) return null
+    if ((!o.afterAt && !o.dotted && !hw) || h > 23 || min > 59) return null
     return { time: clock(h, min), n: 1 + hw }
   }
   if ((m = H12_RE.exec(s))) {
