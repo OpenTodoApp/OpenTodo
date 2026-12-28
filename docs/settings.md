@@ -17,6 +17,8 @@ Open **Settings** from the menu of your name at the bottom of the sidebar, or pr
 
 Longer sections open as a short list of their pages, each with its state in a word, such as "Webhooks · 2". A row opens its page.
 
+**Try something new** on the Settings home offers features your workspace has off, each with **Turn on**.
+
 **Search settings** (<kbd>/</kbd>) and the command palette (<kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>K</kbd>) search every row: "passkey" lists **Settings › Account › Security › Passkeys**.
 
 Every section and page has its own address, such as `/settings/integrations/webhooks`, to bookmark or share. Older links still work.
@@ -37,7 +39,7 @@ Your account and how the app looks for you: [Settings: You](settings-you.md).
 
 ### Appearance
 
-[Appearance](settings-you.md#appearance): **Theme and density** (System, Light or Dark, a theme, accent, density), **Layout** (the sidebar, which **More** destinations it shows, and **Task details** as a page or a side panel), all following your account.
+[Appearance](settings-you.md#appearance): **Colours**, **Lists** and **Feel** beside a preview, then **Layout** (the sidebar and **Task details**), all following your account.
 
 ## How you work
 

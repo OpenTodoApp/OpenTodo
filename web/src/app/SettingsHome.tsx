@@ -13,6 +13,7 @@ import { followLink } from './settingsLinks'
 import { openSetting } from './settingsIndex'
 import { routePath, type SettingsSectionId } from './router'
 import { groupedSections } from './settingsSections'
+import { TrySomethingNew } from './TrySomethingNew'
 
 export interface AttentionItem {
   id: 'backups' | 'outgoing-email' | 'mfa' | 'push'
@@ -117,6 +118,8 @@ export function SettingsHome({ user, stateOverride, onlineOverride }: { user: Us
           </ul>
         </section>
       )}
+
+      <TrySomethingNew />
 
       <div className="grid gap-6 sm:grid-cols-2" data-settings-home-groups>
         {groupedSections(user).map(({ group, sections }) => (
