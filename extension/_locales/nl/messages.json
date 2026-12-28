@@ -252,6 +252,10 @@
     "message": "Sla eerst het serveradres op.",
     "description": "A token was given before a server address."
   },
+  "tokenEmpty": {
+    "message": "Plak eerst een token.",
+    "description": "Check and save token was pressed with the token field empty."
+  },
   "tokenHttp": {
     "message": "Tokens worden alleen via https verstuurd. Gebruik een https-adres (of localhost); de opnamepagina blijft werken.",
     "description": "A token for a plain http address."
