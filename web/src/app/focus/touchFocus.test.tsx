@@ -8,7 +8,7 @@ import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { setFocusStyle } from '../../lib/bento'
 import { db } from '../../lib/db'
-import { createTask, mutate, resetDeviceId } from '../../lib/ops'
+import { completeTask, createTask, mutate, resetDeviceId } from '../../lib/ops'
 import type { Task, User } from '../../lib/types'
 import { click, render, type, waitFor } from '../../ui/test-utils'
 import { bulkMenuGroups } from '../bulk/BulkActions'
@@ -88,6 +88,39 @@ describe('Task menu', () => {
     await waitFor(() => bulkToast()?.label === 'Today’s focus holds 3 tasks. Take one out first.', 'the refusal')
     expect(await db.outbox.count()).toBe(before)
     expect(await focusIds()).toEqual(ids)
+    await r.unmount()
+  })
+
+  it.each(['three', 'bento'] as const)('%s: completing a repeating task frees its focus place for another task', async (style) => {
+    await setFocusStyle(style)
+    const large = await task('One', 120)
+    const repeat = await task('Repeat', 45, { recurrence: 'every day' })
+    const small = await task('Three', 20)
+    const replacement = await task('Four', 45)
+    await mutate('review', 'me', { focus_date: TODAY, focus: [large, repeat, small].join(','), focus_slots: style === 'bento' ? `L:${large},M:${repeat},S:${small}` : '' })
+    const r = await shell({ view: 'today' })
+    await waitFor(() => document.querySelectorAll('[data-group="focus"] [data-task-id]').length === 3, 'three in focus')
+    await act(async () => { await completeTask(repeat) })
+    expect((await db.tasks.get(repeat))?.completed_at).toBeNull() // The series stays open for tomorrow.
+    await waitFor(() => document.querySelectorAll('[data-group="focus"] [data-task-id]').length === 2, 'the completed occurrence leaves focus')
+    await panelMenu(replacement, style === 'bento' ? 'Put in a slot' : 'Add to today’s focus')
+    await waitFor(async () => (await focusIds()).includes(replacement), 'the replacement joins focus')
+    expect(await focusIds()).toEqual(style === 'bento' ? [large, replacement, small] : [large, small, replacement])
+    await act(async () => navigate({ view: 'today' }))
+    await waitFor(() => document.querySelectorAll('[data-group="focus"] [data-task-id]').length === 3, 'three in focus again')
+    await r.unmount()
+  })
+
+  it('Completing a non-repeating task also frees its focus place', async () => {
+    const ids = [await task('One', null), await task('Two', null), await task('Three', null)]
+    const replacement = await task('Four', null)
+    await mutate('review', 'me', { focus_date: TODAY, focus: ids.join(',') })
+    const r = await shell({ view: 'today' })
+    await waitFor(() => document.querySelectorAll('[data-group="focus"] [data-task-id]').length === 3, 'three in focus')
+    await act(async () => { await completeTask(ids[1]) })
+    await panelMenu(replacement, 'Add to today’s focus')
+    await waitFor(async () => (await focusIds()).includes(replacement), 'the replacement joins focus')
+    expect(await focusIds()).toEqual([ids[0], ids[2], replacement])
     await r.unmount()
   })
 

@@ -8727,6 +8727,8 @@
   "Couldn't load that picture. Try again when you're online.": "Не вдалося завантажити зображення. Спробуйте ще раз, коли будете в мережі.",
   "{n} completed": "Виконано: {n}",
   "Hide completed": "Сховати виконані",
+  "Collapse all subtasks": "Згорнути всі підзавдання",
+  "Expand all subtasks": "Розгорнути всі підзавдання",
   "Download a backup": "Завантажити резервну копію",
   "Every account, task, note, file and setting, with all sign-in data. Keep it private.": "Усі облікові записи, завдання, нотатки, файли й налаштування, разом із даними входу всіх. Зберігайте її приватно.",
   "The whole server as it is now, in one file you can restore here or on another server.": "Увесь сервер у поточному стані, в одному файлі, який можна відновити тут або на іншому сервері."

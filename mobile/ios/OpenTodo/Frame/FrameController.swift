@@ -604,6 +604,8 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     func serverPage(_ on: Bool) {
         guard onServerPage != on else { return }
         onServerPage = on
+        // A launch's native list waits for the page's shell; a page without one never sends it (#3527).
+        if !on { coldList = nil }
         update()
     }
 

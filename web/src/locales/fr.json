@@ -8727,6 +8727,8 @@
   "Couldn't load that picture. Try again when you're online.": "Impossible de charger cette image. Réessayez une fois en ligne.",
   "{n} completed": "{n} terminées",
   "Hide completed": "Masquer les terminées",
+  "Collapse all subtasks": "Replier toutes les sous-tâches",
+  "Expand all subtasks": "Déplier toutes les sous-tâches",
   "Download a backup": "Télécharger une sauvegarde",
   "Every account, task, note, file and setting, with all sign-in data. Keep it private.": "Chaque compte, tâche, note, fichier et réglage, avec les données de connexion de tout le monde. Gardez-le privé.",
   "The whole server as it is now, in one file you can restore here or on another server.": "Tout le serveur tel qu’il est maintenant, dans un fichier à restaurer ici ou sur un autre serveur."
