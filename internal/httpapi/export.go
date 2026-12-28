@@ -49,7 +49,7 @@ func (s *Server) handleExport(w http.ResponseWriter, r *http.Request) {
 		"comments": []opsync.Entity(nil), "attachments": []opsync.Entity(nil),
 		"time_entries": []opsync.Entity(nil), "habit_tallies": []opsync.Entity(nil),
 		"places": []opsync.Entity(nil), "themes": []opsync.Entity(nil),
-		"memory": []opsync.Entity(nil), "people": []opsync.Entity(nil), "person_links": []opsync.Entity(nil), "user_prefs": []opsync.Entity(nil),
+		"memory": []opsync.Entity(nil), "people": []opsync.Entity(nil), "person_links": []opsync.Entity(nil), "circles": []opsync.Entity(nil), "person_ties": []opsync.Entity(nil), "user_prefs": []opsync.Entity(nil),
 		"review": []opsync.Entity(nil), "resurface": []opsync.Entity(nil), "project_prefs": []opsync.Entity(nil), "forms": []opsync.Entity(nil),
 		"workspaces": []map[string]any(nil), "encryption": (*e2ee.KeyRecord)(nil),
 	})
@@ -106,9 +106,10 @@ type exportMember struct {
 // privateMembers are the collections that stay with the person: the user's own
 // session and full tokens get them, deleted rows included, but never read or
 // agent tokens, which MCP clients and other AI agents hold. They are the memory
-// (notes-memory) and the people with their links to tasks (people D1, D4).
+// (notes-memory) and the people with their links to tasks (people D1, D4) and
+// the circles they are in (people-in-touch D3) and their ties (people-orbit D4).
 func privateMembers(prep func([]opsync.Entity) ([]any, error)) []exportMember {
-	return []exportMember{{key: "memory", entity: "memory", prep: prep}, {key: "people", entity: "person", prep: prep}, {key: "person_links", entity: "person_link", prep: prep}}
+	return []exportMember{{key: "memory", entity: "memory", prep: prep}, {key: "people", entity: "person", prep: prep}, {key: "person_links", entity: "person_link", prep: prep}, {key: "circles", entity: "circle", prep: prep}, {key: "person_ties", entity: "person_tie", prep: prep}}
 }
 
 func (s *Server) streamExport(ctx context.Context, r *http.Request, w io.Writer, uid string, indent bool) (attachments []opsync.Entity, started bool, err error) {
@@ -167,7 +168,7 @@ func (s *Server) streamExport(ctx context.Context, r *http.Request, w io.Writer,
 		{key: "forms", entity: "form", prep: identity}, // desks' request forms (desk-forms), their links stay out
 	}
 	for plural, entity := range opsync.Plural {
-		if entity == "person" {
+		if peopleData[entity] {
 			continue
 		}
 		members = append(members, exportMember{key: plural, entity: entity, prep: func(page []opsync.Entity) ([]any, error) {

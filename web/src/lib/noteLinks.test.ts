@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import vectors from '../../../internal/notelinks/testdata/links.vectors.json'
 import { changedRows, LinkIndex, linksIn, refOf, resolveIn, snippetAround, worldOf, type World } from './noteLinks'
-import type { Note, Project, Task } from './types'
+import type { Note, Person, Project, Task } from './types'
 
 describe('link grammar (shared links.vectors.json with internal/notelinks)', () => {
   for (const c of vectors.cases) {
@@ -49,6 +49,20 @@ describe('link index', () => {
     const ref = idx.references('task', 't2')[0]
     expect(ref.title).toBe('Note n2')
     expect(ref.snippet).toEqual({ before: 'Plan: Trip and ', link: 'Task t2', after: '' })
+  })
+
+  it('lists the notes that link to a person, and keeps people out of the graph and of Links', () => {
+    const people = [{ id: 'ada', name: 'Ada Rossi' } as Person]
+    const w = worldOf([task('t', '')], [], [note('n', 'Lunch with [Ada](?person=ada) about [x](?task=t)')], null, people)
+    const idx = new LinkIndex()
+    idx.buildNow(w)
+    expect(idx.references('person', 'ada').map((r) => [r.id, r.snippet.link])).toEqual([['n', 'Ada Rossi']])
+    expect(idx.links('note', 'n').map((r) => r.id)).toEqual(['t'])
+    const lines: string[] = []
+    idx.forEachLink((a, b) => lines.push(`${a} ${b}`))
+    expect(lines).toEqual(['note:n task:t'])
+    expect(resolveIn(w, 'person', 'ada')?.title).toBe('Ada Rossi')
+    expect(resolveIn(worldOf([], [], [], w, []), 'person', 'ada')).toBeNull()
   })
 
   it('leaves out deleted sources and sources in a project in the Trash', () => {

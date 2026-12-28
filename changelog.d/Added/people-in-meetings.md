@@ -1,1 +1,0 @@
-- **The people in a meeting.** With People on, a calendar event's details show the saved people who are in it, by guest list or by a name in the title, each with the open tasks between you, and a person's page lists the next meetings with them. `ot people show` lists them too. The guests of your events are kept only while People is on and shown to you alone.

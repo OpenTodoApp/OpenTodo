@@ -21,6 +21,9 @@ import (
 
 var serverDevice = opsync.ServerDevice
 
+// peopleData are the collections about the people a user keeps.
+var peopleData = map[string]bool{"person": true, "circle": true}
+
 // collection is the entity a collection route names, or false with the refusal
 // answered. People are other people's data (OpenSpec change people, D4): a read
 // or agent token, which AI tools hold, does not reach them.
@@ -30,7 +33,7 @@ func collection(w http.ResponseWriter, r *http.Request) (string, bool) {
 		writeError(w, http.StatusNotFound, "not_found", "unknown collection")
 		return "", false
 	}
-	if e == "person" && !auth.FullAccess(tokenFrom(r.Context()).Scope) && sessionFrom(r.Context()) == nil {
+	if peopleData[e] && !auth.FullAccess(tokenFrom(r.Context()).Scope) && sessionFrom(r.Context()) == nil {
 		writeError(w, http.StatusForbidden, "insufficient_scope", "people need a signed-in session or a full-access API token")
 		return "", false
 	}
@@ -181,7 +184,7 @@ func (s *Server) handleCreate(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	if !valuesOK(w, entity, body) || (entity == "person" && !personNamed(w, body)) || !createdByOK(w, entity, uid, body, nil) || (entity == "objective" && !s.objectiveWriteOK(r.Context(), w, uid, id, body, nil)) || (entity == "goal" && !goalWriteOK(w, body, nil)) || !s.deskOK(r.Context(), w, uid, entity, body) {
+	if !valuesOK(w, entity, body) || (peopleData[entity] && !personNamed(w, entity, body)) || !createdByOK(w, entity, uid, body, nil) || (entity == "objective" && !s.objectiveWriteOK(r.Context(), w, uid, id, body, nil)) || (entity == "goal" && !goalWriteOK(w, body, nil)) || !s.deskOK(r.Context(), w, uid, entity, body) {
 		return
 	}
 	if entity == "task" {
@@ -319,6 +322,9 @@ func (s *Server) checkReferences(ctx context.Context, uid, entity string, body m
 				return fmt.Sprintf("label.icon must be a name from the icon catalogue or null, got %s", raw), nil
 			}
 		}
+	}
+	if entity == "person" {
+		return s.checkPerson(ctx, uid, body)
 	}
 	if entity == "task" {
 		if raw, has := body["labels"]; has {

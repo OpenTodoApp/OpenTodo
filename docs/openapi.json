@@ -58,6 +58,42 @@
       }
     },
     "schemas": {
+      "Circle": {
+        "description": "circle: a group of people, with how often to hear from them (OpenSpec change people-in-touch, design D1). Personal like a person, with ids unique on the server.",
+        "properties": {
+          "color": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "number"
+          },
+          "deleted_at": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "every": {
+            "description": "The rhythm in days, 0 for none.",
+            "type": "number"
+          },
+          "id": {
+            "description": "The circle's id.",
+            "type": "string"
+          },
+          "name": {
+            "description": "One line of 1 to 80 characters (ciphertext for an encrypted account).",
+            "type": "string"
+          },
+          "position": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
       "Due": {
         "description": "When a task is due: floating (the viewer's day) unless `tz` is set.",
         "properties": {
@@ -767,8 +803,18 @@
           "about": {
             "type": "string"
           },
+          "circle_ids": {
+            "description": "The circles they are in; an id without a live circle is ignored.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "created_at": {
             "type": "number"
+          },
+          "dates": {
+            "description": "Days that come round every year: [{kind, label, date}], one whole value (OpenSpec change people-in-touch, design D1)."
           },
           "deleted_at": {
             "type": [
@@ -776,8 +822,26 @@
               "null"
             ]
           },
+          "details": {
+            "description": "The user's own lines about them: [{label, value}], one whole value."
+          },
+          "gifts": {
+            "type": "string"
+          },
+          "heard_on": {
+            "description": "The day the user last heard from them, and until when not to say it is time to.",
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "id": {
             "description": "The person's id.",
+            "type": "string"
+          },
+          "lives_in": {
+            "description": "The town they live in and their IANA time zone, \"\" for none (OpenSpec change people-orbit, D1).",
             "type": "string"
           },
           "name": {
@@ -797,7 +861,18 @@
             "description": "Kept out of anything but the user's own devices (people D4).",
             "type": "boolean"
           },
+          "quiet_until": {
+            "description": "A calendar date, YYYY-MM-DD.",
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "remember": {
+            "type": "string"
+          },
+          "timezone": {
             "type": "string"
           },
           "ways": {
@@ -11872,6 +11947,296 @@
         "x-opentodo-policy": "signed-in.recent"
       }
     },
+    "/api/v1/circles": {
+      "get": {
+        "operationId": "getCircles",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "circles": [
+                    {
+                      "color": "#3b82f6",
+                      "created_at": 1794906000000,
+                      "deleted_at": 1794906000000,
+                      "every": 1,
+                      "id": "00000000-0000-4000-8000-000000000001",
+                      "name": "Ada",
+                      "position": 1
+                    }
+                  ]
+                },
+                "schema": {
+                  "properties": {
+                    "circles": {
+                      "items": {
+                        "$ref": "#/components/schemas/Circle"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "circles"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "List circles",
+        "tags": [
+          "Circles"
+        ],
+        "x-opentodo-policy": "signed-in"
+      },
+      "post": {
+        "operationId": "postCircles",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "color": "#3b82f6",
+                "created_at": 1794906000000,
+                "deleted_at": 1794906000000,
+                "every": 1,
+                "name": "Ada",
+                "position": 1
+              },
+              "schema": {
+                "properties": {
+                  "color": {
+                    "type": "string"
+                  },
+                  "created_at": {
+                    "type": "number"
+                  },
+                  "deleted_at": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "every": {
+                    "type": "number"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "position": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "color": "#3b82f6",
+                  "created_at": 1794906000000,
+                  "deleted_at": 1794906000000,
+                  "every": 1,
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "name": "Ada",
+                  "position": 1
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Circle"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Create a circle",
+        "tags": [
+          "Circles"
+        ],
+        "x-opentodo-policy": "signed-in"
+      }
+    },
+    "/api/v1/circles/{id}": {
+      "delete": {
+        "operationId": "deleteCirclesById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Delete a circle",
+        "tags": [
+          "Circles"
+        ],
+        "x-opentodo-policy": "signed-in"
+      },
+      "get": {
+        "operationId": "getCirclesById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "color": "#3b82f6",
+                  "created_at": 1794906000000,
+                  "deleted_at": 1794906000000,
+                  "every": 1,
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "name": "Ada",
+                  "position": 1
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Circle"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Get a circle",
+        "tags": [
+          "Circles"
+        ],
+        "x-opentodo-policy": "signed-in"
+      },
+      "patch": {
+        "operationId": "patchCirclesById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "color": "#3b82f6",
+                "created_at": 1794906000000,
+                "deleted_at": 1794906000000,
+                "every": 1,
+                "name": "Ada",
+                "position": 1
+              },
+              "schema": {
+                "properties": {
+                  "color": {
+                    "type": "string"
+                  },
+                  "created_at": {
+                    "type": "number"
+                  },
+                  "deleted_at": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "every": {
+                    "type": "number"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "position": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "color": "#3b82f6",
+                  "created_at": 1794906000000,
+                  "deleted_at": 1794906000000,
+                  "every": 1,
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "name": "Ada",
+                  "position": 1
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Circle"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Update a circle",
+        "tags": [
+          "Circles"
+        ],
+        "x-opentodo-policy": "signed-in"
+      }
+    },
     "/api/v1/comments/{id}": {
       "delete": {
         "description": "204; allowed for the author, project admins and the owner",
@@ -12767,6 +13132,9 @@
                   "attachments": [
                     {}
                   ],
+                  "circles": [
+                    {}
+                  ],
                   "comments": [
                     {}
                   ],
@@ -12795,6 +13163,9 @@
                     {}
                   ],
                   "person_links": [
+                    {}
+                  ],
+                  "person_ties": [
                     {}
                   ],
                   "places": [
@@ -12827,6 +13198,12 @@
                 "schema": {
                   "properties": {
                     "attachments": {
+                      "items": {
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "circles": {
                       "items": {
                         "type": "object"
                       },
@@ -12916,6 +13293,12 @@
                       },
                       "type": "array"
                     },
+                    "person_ties": {
+                      "items": {
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
                     "places": {
                       "items": {
                         "type": "object"
@@ -12973,6 +13356,7 @@
                   },
                   "required": [
                     "attachments",
+                    "circles",
                     "comments",
                     "encryption",
                     "exportedAt",
@@ -12982,6 +13366,7 @@
                     "memory",
                     "people",
                     "person_links",
+                    "person_ties",
                     "places",
                     "project_prefs",
                     "resurface",
@@ -24469,11 +24854,11 @@
                 "example": {
                   "grants": [
                     {
-                      "clientId": "00000000-0000-4000-8000-000000000021",
+                      "clientId": "00000000-0000-4000-8000-000000000022",
                       "clientName": "Gemini",
-                      "createdAt": 1794906000231,
-                      "id": "00000000-0000-4000-8000-000000000022",
-                      "lastUsedAt": 1794906000234,
+                      "createdAt": 1794906000249,
+                      "id": "00000000-0000-4000-8000-000000000023",
+                      "lastUsedAt": 1794906000252,
                       "scope": "agent",
                       "workspaces": []
                     }
@@ -33411,15 +33796,25 @@
                   "people": [
                     {
                       "about": "example",
+                      "circle_ids": [
+                        "00000000-0000-4000-8000-000000000001"
+                      ],
                       "created_at": 1794906000000,
+                      "dates": null,
                       "deleted_at": 1794906000000,
+                      "details": null,
+                      "gifts": "example",
+                      "heard_on": "2026-11-20",
                       "id": "00000000-0000-4000-8000-000000000001",
+                      "lives_in": "example",
                       "name": "Ada",
                       "nickname": "Ada",
                       "pinned": false,
                       "position": 1,
                       "private": false,
+                      "quiet_until": "2026-11-20",
                       "remember": "example",
+                      "timezone": "Europe/Rome",
                       "ways": null
                     }
                   ]
@@ -33465,14 +33860,24 @@
             "application/json": {
               "example": {
                 "about": "example",
+                "circle_ids": [
+                  "00000000-0000-4000-8000-000000000001"
+                ],
                 "created_at": 1794906000000,
+                "dates": null,
                 "deleted_at": 1794906000000,
+                "details": null,
+                "gifts": "example",
+                "heard_on": "2026-11-20",
+                "lives_in": "example",
                 "name": "Ada",
                 "nickname": "Ada",
                 "pinned": false,
                 "position": 1,
                 "private": false,
+                "quiet_until": "2026-11-20",
                 "remember": "example",
+                "timezone": "Europe/Rome",
                 "ways": null
               },
               "schema": {
@@ -33480,14 +33885,41 @@
                   "about": {
                     "type": "string"
                   },
+                  "circle_ids": {
+                    "description": "A list of ids.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
                   "created_at": {
                     "type": "number"
+                  },
+                  "dates": {
+                    "description": "Days that come round every year: at most 20 {kind, label, date}, kind birthday or other, date YYYY-MM-DD or --MM-DD without a year (docs/api.md \"People\")."
                   },
                   "deleted_at": {
                     "type": [
                       "number",
                       "null"
                     ]
+                  },
+                  "details": {
+                    "description": "Lines of the user's own about the person: at most 30 {label, value} (docs/api.md \"People\")."
+                  },
+                  "gifts": {
+                    "type": "string"
+                  },
+                  "heard_on": {
+                    "description": "A calendar date, YYYY-MM-DD.",
+                    "format": "date",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "lives_in": {
+                    "type": "string"
                   },
                   "name": {
                     "type": "string"
@@ -33504,7 +33936,18 @@
                   "private": {
                     "type": "boolean"
                   },
+                  "quiet_until": {
+                    "description": "A calendar date, YYYY-MM-DD.",
+                    "format": "date",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
                   "remember": {
+                    "type": "string"
+                  },
+                  "timezone": {
                     "type": "string"
                   },
                   "ways": {
@@ -33523,15 +33966,25 @@
               "application/json": {
                 "example": {
                   "about": "example",
+                  "circle_ids": [
+                    "00000000-0000-4000-8000-000000000001"
+                  ],
                   "created_at": 1794906000000,
+                  "dates": null,
                   "deleted_at": 1794906000000,
+                  "details": null,
+                  "gifts": "example",
+                  "heard_on": "2026-11-20",
                   "id": "00000000-0000-4000-8000-000000000001",
+                  "lives_in": "example",
                   "name": "Ada",
                   "nickname": "Ada",
                   "pinned": false,
                   "position": 1,
                   "private": false,
+                  "quiet_until": "2026-11-20",
                   "remember": "example",
+                  "timezone": "Europe/Rome",
                   "ways": null
                 },
                 "schema": {
@@ -33600,6 +34053,13 @@
                   "contacts": [
                     {
                       "about": "example",
+                      "dates": [
+                        {
+                          "date": "2026-11-20",
+                          "kind": "example",
+                          "label": "example"
+                        }
+                      ],
                       "name": "Ada",
                       "nickname": "Ada",
                       "remember": "example",
@@ -33620,6 +34080,28 @@
                         "properties": {
                           "about": {
                             "type": "string"
+                          },
+                          "dates": {
+                            "items": {
+                              "properties": {
+                                "date": {
+                                  "type": "string"
+                                },
+                                "kind": {
+                                  "type": "string"
+                                },
+                                "label": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "date",
+                                "kind",
+                                "label"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "array"
                           },
                           "name": {
                             "type": "string"
@@ -33655,6 +34137,7 @@
                         },
                         "required": [
                           "about",
+                          "dates",
                           "name",
                           "nickname",
                           "remember",
@@ -33736,15 +34219,25 @@
               "application/json": {
                 "example": {
                   "about": "example",
+                  "circle_ids": [
+                    "00000000-0000-4000-8000-000000000001"
+                  ],
                   "created_at": 1794906000000,
+                  "dates": null,
                   "deleted_at": 1794906000000,
+                  "details": null,
+                  "gifts": "example",
+                  "heard_on": "2026-11-20",
                   "id": "00000000-0000-4000-8000-000000000001",
+                  "lives_in": "example",
                   "name": "Ada",
                   "nickname": "Ada",
                   "pinned": false,
                   "position": 1,
                   "private": false,
+                  "quiet_until": "2026-11-20",
                   "remember": "example",
+                  "timezone": "Europe/Rome",
                   "ways": null
                 },
                 "schema": {
@@ -33784,14 +34277,24 @@
             "application/json": {
               "example": {
                 "about": "example",
+                "circle_ids": [
+                  "00000000-0000-4000-8000-000000000001"
+                ],
                 "created_at": 1794906000000,
+                "dates": null,
                 "deleted_at": 1794906000000,
+                "details": null,
+                "gifts": "example",
+                "heard_on": "2026-11-20",
+                "lives_in": "example",
                 "name": "Ada",
                 "nickname": "Ada",
                 "pinned": false,
                 "position": 1,
                 "private": false,
+                "quiet_until": "2026-11-20",
                 "remember": "example",
+                "timezone": "Europe/Rome",
                 "ways": null
               },
               "schema": {
@@ -33799,14 +34302,41 @@
                   "about": {
                     "type": "string"
                   },
+                  "circle_ids": {
+                    "description": "A list of ids.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
                   "created_at": {
                     "type": "number"
+                  },
+                  "dates": {
+                    "description": "Days that come round every year: at most 20 {kind, label, date}, kind birthday or other, date YYYY-MM-DD or --MM-DD without a year (docs/api.md \"People\")."
                   },
                   "deleted_at": {
                     "type": [
                       "number",
                       "null"
                     ]
+                  },
+                  "details": {
+                    "description": "Lines of the user's own about the person: at most 30 {label, value} (docs/api.md \"People\")."
+                  },
+                  "gifts": {
+                    "type": "string"
+                  },
+                  "heard_on": {
+                    "description": "A calendar date, YYYY-MM-DD.",
+                    "format": "date",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "lives_in": {
+                    "type": "string"
                   },
                   "name": {
                     "type": "string"
@@ -33823,7 +34353,18 @@
                   "private": {
                     "type": "boolean"
                   },
+                  "quiet_until": {
+                    "description": "A calendar date, YYYY-MM-DD.",
+                    "format": "date",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
                   "remember": {
+                    "type": "string"
+                  },
+                  "timezone": {
                     "type": "string"
                   },
                   "ways": {
@@ -33842,15 +34383,25 @@
               "application/json": {
                 "example": {
                   "about": "example",
+                  "circle_ids": [
+                    "00000000-0000-4000-8000-000000000001"
+                  ],
                   "created_at": 1794906000000,
+                  "dates": null,
                   "deleted_at": 1794906000000,
+                  "details": null,
+                  "gifts": "example",
+                  "heard_on": "2026-11-20",
                   "id": "00000000-0000-4000-8000-000000000001",
+                  "lives_in": "example",
                   "name": "Ada",
                   "nickname": "Ada",
                   "pinned": false,
                   "position": 1,
                   "private": false,
+                  "quiet_until": "2026-11-20",
                   "remember": "example",
+                  "timezone": "Europe/Rome",
                   "ways": null
                 },
                 "schema": {
@@ -34108,6 +34659,182 @@
           }
         },
         "summary": "Replace a people task",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "signed-in.full-tokens"
+      }
+    },
+    "/api/v1/people/{id}/ties": {
+      "get": {
+        "description": "`{ties: [{person_id, name, kind}], server_time}`: what other people you keep are to this one; see [People](https://open-todo.app/docs/api/#people)\n\nRefuses read and agent tokens.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "getPeopleByIdTies",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "server_time": "2026-11-17T09:00:00Z",
+                  "ties": [
+                    {
+                      "kind": "sibling",
+                      "name": "Ines",
+                      "person_id": "00000000-0000-4000-8000-000000000015"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "List people ties",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "signed-in.full-tokens"
+      }
+    },
+    "/api/v1/people/{id}/ties/{other}": {
+      "delete": {
+        "description": "takes the tie away → the person's ties\n\nRefuses read and agent tokens.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "deletePeopleByIdTiesByOther",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "other",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "server_time": "2026-11-17T09:00:00Z",
+                  "ties": []
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Delete a people ty",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "signed-in.full-tokens"
+      },
+      "put": {
+        "description": "`{kind}`: makes `other` the kind of the person → the person's ties\n\nRefuses read and agent tokens.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "putPeopleByIdTiesByOther",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "other",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "kind": "sibling"
+              },
+              "schema": {
+                "properties": {
+                  "kind": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "server_time": "2026-11-17T09:00:00Z",
+                  "ties": [
+                    {
+                      "kind": "sibling",
+                      "name": "Ines",
+                      "person_id": "00000000-0000-4000-8000-000000000015"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Replace a people ty",
         "tags": [
           "Tasks, projects and other synced data"
         ],
@@ -52762,7 +53489,7 @@
                   "body_version": "0",
                   "co_assignees": [],
                   "completed_at": null,
-                  "created_at": 1794906000179,
+                  "created_at": 1794906000197,
                   "created_by": "00000000-0000-4000-8000-000000000001",
                   "deleted_at": null,
                   "due": {
@@ -52770,16 +53497,16 @@
                   },
                   "energy": null,
                   "fields": {},
-                  "id": "00000000-0000-4000-8000-000000000015",
+                  "id": "00000000-0000-4000-8000-000000000016",
                   "occurrence_date": "2026-11-27",
                   "origin": null,
-                  "position": 1794906000175,
+                  "position": 1794906000193,
                   "priority": 4,
                   "project_id": null,
                   "recurrence": null,
                   "rotation": [],
                   "sector": null,
-                  "series_id": "00000000-0000-4000-8000-000000000016",
+                  "series_id": "00000000-0000-4000-8000-000000000017",
                   "skipped": false,
                   "title": "Water the plants and the herbs"
                 }
@@ -52834,9 +53561,9 @@
                   "appends": [],
                   "body_version": "0",
                   "co_assignees": [],
-                  "completed_at": 1794906000189,
+                  "completed_at": 1794906000207,
                   "completed_by": "00000000-0000-4000-8000-000000000001",
-                  "created_at": 1794906000189,
+                  "created_at": 1794906000207,
                   "created_by": "00000000-0000-4000-8000-000000000001",
                   "deleted_at": null,
                   "due": {
@@ -52844,16 +53571,16 @@
                   },
                   "energy": null,
                   "fields": {},
-                  "id": "00000000-0000-4000-8000-000000000018",
+                  "id": "00000000-0000-4000-8000-000000000019",
                   "occurrence_date": "2026-11-20",
                   "origin": null,
-                  "position": 1794906000175,
+                  "position": 1794906000193,
                   "priority": 4,
                   "project_id": null,
                   "recurrence": null,
                   "rotation": [],
                   "sector": null,
-                  "series_id": "00000000-0000-4000-8000-000000000016",
+                  "series_id": "00000000-0000-4000-8000-000000000017",
                   "skipped": false,
                   "title": "Water the plants"
                 }
@@ -52908,9 +53635,9 @@
                   "appends": [],
                   "body_version": "0",
                   "co_assignees": [],
-                  "completed_at": 1794906000184,
+                  "completed_at": 1794906000202,
                   "completed_by": "00000000-0000-4000-8000-000000000001",
-                  "created_at": 1794906000184,
+                  "created_at": 1794906000202,
                   "created_by": "00000000-0000-4000-8000-000000000001",
                   "deleted_at": null,
                   "due": {
@@ -52918,16 +53645,16 @@
                   },
                   "energy": null,
                   "fields": {},
-                  "id": "00000000-0000-4000-8000-000000000017",
+                  "id": "00000000-0000-4000-8000-000000000018",
                   "occurrence_date": "2026-12-04",
                   "origin": null,
-                  "position": 1794906000175,
+                  "position": 1794906000193,
                   "priority": 4,
                   "project_id": null,
                   "recurrence": null,
                   "rotation": [],
                   "sector": null,
-                  "series_id": "00000000-0000-4000-8000-000000000016",
+                  "series_id": "00000000-0000-4000-8000-000000000017",
                   "skipped": true,
                   "title": "Water the plants"
                 }
@@ -53630,7 +54357,7 @@
                   "body_version": "0",
                   "co_assignees": [],
                   "completed_at": null,
-                  "created_at": 1794906000198,
+                  "created_at": 1794906000216,
                   "created_by": "00000000-0000-4000-8000-000000000001",
                   "deleted_at": null,
                   "due": {
@@ -53639,9 +54366,9 @@
                   },
                   "energy": null,
                   "fields": {},
-                  "id": "00000000-0000-4000-8000-000000000019",
+                  "id": "00000000-0000-4000-8000-000000000020",
                   "origin": null,
-                  "position": 1794906000194,
+                  "position": 1794906000212,
                   "priority": 4,
                   "project_id": null,
                   "recurrence": "every weekday",
@@ -53651,7 +54378,7 @@
                   "skipped": false,
                   "split_from": {
                     "date": "2026-11-25",
-                    "series": "00000000-0000-4000-8000-000000000020"
+                    "series": "00000000-0000-4000-8000-000000000021"
                   },
                   "title": "Study with Ada"
                 }
@@ -61545,6 +62272,13 @@
       "name": "Calendar sync"
     },
     {
+      "description": "The Circles routes.",
+      "externalDocs": {
+        "url": "https://open-todo.app/docs/api/#circles"
+      },
+      "name": "Circles"
+    },
+    {
       "description": "The owner sets what a click on a task does for accounts that have not chosen (**Settings → Server → Defaults**): `select` (the first click selects the task, a second click on its title edits it) or `open` (a click opens the task). An account's own choice is the synced `user_prefs.row_click` (`select`, `open`, or `\"\"` to follow the server) and always wins. `GET /api/v1/auth/status` carries `\"rowClick\": {\"default\": \"select\"}` for a signed-in caller.",
       "externalDocs": {
         "url": "https://open-todo.app/docs/api/#click-a-task-to"
@@ -61650,7 +62384,7 @@
       "name": "Notification channels"
     },
     {
-      "description": "A person is someone you keep in [People](https://open-todo.app/docs/people/) (OpenSpec change `people`). They have no account here and OpenTodo never contacts them. A person has `name` (one line of 1 to 80 characters, required on create), `nickname`, `ways` (at most 30 `{kind, label, value}`: `kind` is `phone`, `email`, `address` or `link`, `value` 1 to 500 characters), `about`, `remember`, `pinned`, `private`, `position`, `created_at` and `deleted_at`. People are personal: another account's id answers 404. Anything invalid is 400 `invalid_input` naming the field. `DELETE` is a tombstone. `read` and `agent` tokens, which AI tools hold, get 403 `insufficient_scope` on every people route and an export without people; a token limited to workspaces sees none. On an [end-to-end encrypted](https://open-todo.app/docs/e2ee/) account the name, nickname, ways, about and remember are ciphertext.",
+      "description": "A person is someone you keep in [People](https://open-todo.app/docs/people/) (OpenSpec change `people`). They have no account here and OpenTodo never contacts them. A person has `name` (one line of 1 to 80 characters, required on create), `nickname`, `ways` (at most 30 `{kind, label, value}`: `kind` is `phone`, `email`, `address` or `link`, `value` 1 to 500 characters), `about`, `remember`, `dates` (at most 20 `{kind, label, date}`: `kind` is `birthday` or `other`, which needs a `label`; `date` is `YYYY-MM-DD`, or `--MM-DD` without the year), `gifts`, `circle_ids`, `heard_on` (the day you were last in touch), `quiet_until` (not shown in Today before that day), `lives_in` (at most 120 characters), `timezone` (an IANA name or empty), `details` (at most 30 `{label, value}`), `pinned`, `private`, `position`, `created_at` and `deleted_at`. A circle groups them (OpenSpec change `people-in-touch`): `name` (1 to 80 characters), `color`, `every` (the days between two times you want to hear from the people in it, 0 for no rhythm), `position`, `created_at` and `deleted_at`. Both are personal: another account's id answers 404. Anything invalid is 400 `invalid_input` naming the field. `DELETE` is a tombstone. `read` and `agent` tokens, which AI tools hold, get 403 `insufficient_scope` on every people and circles route and an export without either; a token limited to workspaces sees none. On an [end-to-end encrypted](https://open-todo.app/docs/e2ee/) account the name, nickname, ways, about, remember, dates, gifts, lives_in, timezone, details, a circle's name and a tie's kind are ciphertext.",
       "externalDocs": {
         "url": "https://open-todo.app/docs/api/#people"
       },

@@ -3,21 +3,26 @@
 // works offline. Loaded with the People screens or the first pick of a saved person.
 import { db } from './db'
 import { t } from './i18n'
-import { uuid } from './ids'
 import { planNewTasks, type Change } from './ops'
 import { taskPeople, WAITING_NAME_MAX } from './people'
+import { nameId, uuid } from './ids'
 import { linkChange } from './personLinks'
-import { personKey, Persons, waysOf, type PersonRole } from './persons'
+import { detailsOf, personKey, Persons, waysOf, type PersonRole } from './persons'
 import { canEditTask, membershipMap } from './sharing'
-import type { Membership, Person, PersonWay, Task } from './types'
+import { tieKind } from './ties'
+import { datesOf, QUIET_DAYS, readDay } from './touch'
+import type { Membership, Person, PersonDate, PersonDetail, PersonWay, Task } from './types'
 import { apply, NOT_WAITING, plainEditUndoable, waitingOnUndoable, type UndoableResult } from './undoActions'
-import { logicalToday } from './dates'
+import { addDaysISO, logicalToday } from './dates'
 import { applyBatch } from './undo'
 
 /** Limits the server holds too (internal/sync/persons.go). */
 export const MAX_WAYS = 30
 export const MAX_WAY_LABEL = 40
 export const MAX_WAY_VALUE = 500
+export const MAX_DATES = 20
+export const MAX_PLACE = 120
+export const MAX_DETAILS = 30
 /** About and To remember: well under the size of one stored value, also in other alphabets and encrypted. */
 export const MAX_TEXT = 10_000
 
@@ -27,6 +32,13 @@ export interface PersonInput {
   ways: PersonWay[]
   about: string
   remember: string
+  /** The rest is left as it is when it is not given (people-in-touch D1). */
+  dates?: PersonDate[]
+  gifts?: string
+  heard_on?: string | null
+  lives_in?: string
+  timezone?: string
+  details?: PersonDetail[]
 }
 
 const cut = (s: string, max: number) => [...s.trim()].slice(0, max).join('').trim()
@@ -45,13 +57,38 @@ export function cleanWays(ways: readonly PersonWay[]): PersonWay[] {
   return out.slice(0, MAX_WAYS)
 }
 
-const fields = (input: PersonInput) => ({
+/** Days as they are stored: real ones, each once, and a label unless it is the birthday. */
+export function cleanDates(dates: readonly PersonDate[]): PersonDate[] {
+  const seen = new Set<string>()
+  const out: PersonDate[] = []
+  for (const d of dates) {
+    const label = d.kind === 'birthday' ? '' : cut(d.label.replace(/\s+/g, ' '), MAX_WAY_LABEL)
+    const key = `${label}:${d.date}`
+    if (!readDay(d.date) || (d.kind === 'other' && !label) || seen.has(key)) continue
+    seen.add(key)
+    out.push({ kind: d.kind, label, date: d.date })
+  }
+  return out.slice(0, MAX_DATES)
+}
+
+/** Details as they are stored: a label and what it says, without empty ones (people-orbit D1). */
+export const cleanDetails = (details: readonly PersonDetail[]): PersonDetail[] =>
+  details.map((d) => ({ label: cut(d.label.replace(/\s+/g, ' '), MAX_WAY_LABEL), value: cut(d.value, MAX_WAY_VALUE) })).filter((d) => d.label && d.value).slice(0, MAX_DETAILS)
+
+/** A person's fields as they are stored. */
+export const cleanPerson = (input: PersonInput) => ({
   name: input.name.trim(), nickname: input.nickname.trim(), ways: cleanWays(input.ways), about: input.about.trim(), remember: input.remember.trim(),
+  ...(input.dates && { dates: cleanDates(input.dates) }),
+  ...(input.gifts !== undefined && { gifts: input.gifts.trim() }),
+  ...(input.lives_in !== undefined && { lives_in: cut(input.lives_in.replace(/\s+/g, ' '), MAX_PLACE) }),
+  ...(input.timezone !== undefined && { timezone: input.timezone }),
+  ...(input.details && { details: cleanDetails(input.details) }),
+  ...(input.heard_on !== undefined && { heard_on: input.heard_on || null }),
 })
 
 /** The change that creates a person: only what is filled in, so an address book is few ops. */
 function newPerson(input: PersonInput, now = Date.now()): Change {
-  const filled = Object.fromEntries(Object.entries(fields(input)).filter(([, v]) => v.length > 0))
+  const filled = Object.fromEntries(Object.entries(cleanPerson(input)).filter(([, v]) => !!v?.length))
   return { entity: 'person', entityId: uuid(), patch: { ...filled, position: now, created_at: now } }
 }
 
@@ -70,9 +107,9 @@ export async function importPeople(chosen: readonly PersonInput[]): Promise<Undo
 
 /** Saves what changed; nothing changed records nothing. */
 export async function updatePerson(person: Person, input: PersonInput): Promise<UndoableResult> {
-  const next: Record<string, unknown> = fields(input)
+  const next: Record<string, unknown> = cleanPerson(input)
   // Ways this device cannot read are none in the form: they are compared as they were shown, never erased.
-  const row: Record<string, unknown> = { ...person, ways: waysOf(person) }
+  const row: Record<string, unknown> = { ...person, ways: waysOf(person), dates: datesOf(person), gifts: person.gifts ?? '', heard_on: person.heard_on ?? null, lives_in: person.lives_in ?? '', timezone: person.timezone ?? '', details: detailsOf(person) }
   const patch = Object.fromEntries(Object.entries(next).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(row[k])))
   if (!Object.keys(patch).length) return { entry: null, label: '' }
   return apply([{ entity: 'person', entityId: person.id, patch }], t('{name} updated', { name: input.name.trim() }))
@@ -88,6 +125,14 @@ export const hidePersonFromAi = (person: Person, hidden: boolean): Promise<Undoa
 /** Deletes the person; their tasks stay, a waiting one with the name it was given. */
 export const deletePerson = (person: Person): Promise<UndoableResult> =>
   apply([{ entity: 'person', entityId: person.id, patch: { deleted_at: Date.now() } }], t('{name} deleted', { name: person.name }))
+
+/** The user heard from them today (people-in-touch D2). */
+export const heardFrom = (person: Person): Promise<UndoableResult> =>
+  apply([{ entity: 'person', entityId: person.id, patch: { heard_on: logicalToday() } }], t('In touch with {name}', { name: person.name }))
+
+/** Not now: for a while nothing says it is time to hear from them. */
+export const notNow = (person: Person): Promise<UndoableResult> =>
+  apply([{ entity: 'person', entityId: person.id, patch: { quiet_until: addDaysISO(logicalToday(), QUIET_DAYS) } }], t('Not now: {name}', { name: person.name }))
 
 /** The person's name as a task holds it (waitingOnUndoable). */
 const heldName = (person: Person) => person.name.trim().slice(0, WAITING_NAME_MAX)
@@ -122,4 +167,17 @@ export async function addTaskWith(person: Person, role: PersonRole, title: strin
   const { ids, changes } = await planNewTasks([{ title }])
   if (role === 'waiting') Object.assign(changes[0].patch, { waiting_on: heldName(person), waiting_since: logicalToday() })
   return apply([...changes, linkChange(person.id, ids[0], role, heldName(person))], t('{n, plural, one {# task added} other {# tasks added}}', { n: 1 }))
+}
+
+/** The change that makes `other` the kind of `person`, or with "" takes the tie away: one row for the two of them. */
+export function tieChange(person: string, other: string, kind: string, now = Date.now()): Change {
+  const [a, b] = person < other ? [person, other] : [other, person]
+  const patch = tieKind(kind) ? { person_id: person, other_id: other, kind: tieKind(kind), created_at: now, deleted_at: null } : { deleted_at: now }
+  return { entity: 'person_tie', entityId: nameId('person-tie', `${a}:${b}`), patch }
+}
+
+/** Says what another person is to this one, or with "" takes the tie away; two people have one (people-orbit D1). */
+export function tiePeople(person: Person, other: Person, kind: string): Promise<UndoableResult> {
+  const names = { a: person.name, b: other.name }
+  return apply([tieChange(person.id, other.id, kind)], kind ? t('{a} and {b} tied', names) : t('{a} and {b} no longer tied', names))
 }

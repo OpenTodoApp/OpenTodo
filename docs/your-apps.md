@@ -23,7 +23,7 @@ Importing an export does not bring the list back. A connected app adds itself ag
 
 ## Remove an app
 
-Choose the cross beside it in **Settings → Integrations → Your apps**. An app that added itself does not come back, unless you add the same address again by hand. When you revoke the token an app uses, its icon goes too.
+Choose the cross beside it in **Settings → Integrations → Your apps**. **Undo** brings it straight back. After that, an app that added itself does not come back, unless you add the same address again by hand. When you revoke the token an app uses, its icon goes too.
 
 ## What the server does with the addresses
 

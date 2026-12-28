@@ -1,1 +1,0 @@
-- **What another device wrote with a newer version arrives after you update.** A device still on an older version skipped things it did not know yet, such as people or goals, and never got them, not even after its own update. It now fetches them; the first sync after this update takes a little longer.

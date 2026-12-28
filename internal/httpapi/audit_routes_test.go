@@ -376,7 +376,7 @@ func TestUserExportExcludesAudit(t *testing.T) {
 			// personal goals, their links and metric entries (goals).
 			"goals", "goal_links", "goal_metric_entries",
 			// the people the user keeps and their links to tasks (people).
-			"people", "person_links",
+			"people", "person_links", "circles", "person_ties",
 			// when each note comes back in Resurface (notes-resurface).
 			"resurface",
 			// the caller's workspaces (workspaces).

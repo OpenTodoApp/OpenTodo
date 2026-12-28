@@ -1,1 +1,0 @@
-- **Numbered lists in notes keep clear of the field's edge.** A list of ten or more items no longer pushes its numbers against the border while you write.

@@ -190,3 +190,174 @@ While calendar sync is enabled on the server, the People space SHALL import from
 #### Scenario: Someone else's account
 - **WHEN** a user names another user's calendar account
 - **THEN** it answers 404
+
+### Requirement: Dates and gift ideas
+A person SHALL have up to 20 dates that come round every year, each a birthday or a day with a label of 1 to 40 characters, with or without a year, and a text of gift ideas. Both are content. The person's page SHALL list the dates by which comes next, with how far off one of the next 30 days is and, when the year is known, how many years it makes. A birthday on 29 February SHALL be on the 28th in a year without one. Importing contacts SHALL bring their birthday.
+
+#### Scenario: A birthday without a year
+- **WHEN** the user saves 5 January without a year for Marta
+- **THEN** her page shows the day and no age
+
+#### Scenario: From an address book
+- **WHEN** an imported contact has the birthday 1986-01-05
+- **THEN** the saved person has it
+
+#### Scenario: Encrypted account
+- **WHEN** an account with end-to-end encryption saves a date and a gift idea
+- **THEN** the server stores both as ciphertext
+
+### Requirement: Circles
+The system SHALL store personal `circle` entities with a name of 1 to 80 characters, which is content, a colour and optionally a rhythm in days. A person MAY be in several. Circles SHALL work offline, sync to the author's devices only, converge per field by last-writer-wins and be in the JSON export, which restores them. The People page SHALL show people by circle on request. Deleting a circle SHALL keep its people.
+
+#### Scenario: Two circles
+- **WHEN** Giulia is in Family, every week, and in Work, without a rhythm
+- **THEN** both circles show her and her rhythm is a week
+
+#### Scenario: A circle is deleted
+- **WHEN** the user deletes Family
+- **THEN** its people stay in People, and none has its rhythm
+
+### Requirement: Time to hear from someone
+The system SHALL store the day the user last heard from a person, set to today with one action that can be undone. A person SHALL be due when the shortest rhythm of their circles has passed since that day, or since they were added when there is none. "Not now" SHALL keep a person from being due for seven days. The rule SHALL give the same people on every device, in the API's tools and in the terminal.
+
+#### Scenario: A week has passed
+- **WHEN** Mum is in a weekly circle and was last heard from seven days ago
+- **THEN** she is due
+
+#### Scenario: Just added
+- **WHEN** a person is put in a weekly circle on the day they are added
+- **THEN** they are not due for seven days
+
+#### Scenario: No rhythm
+- **WHEN** none of a person's circles has a rhythm
+- **THEN** they are never due
+
+### Requirement: People in Today
+While People is on, Today SHALL show the people who have a date today, and up to three people who are due, the longest over their rhythm first. A due person's action SHALL mark them as heard from today and take them out of Today. Without anybody Today SHALL be as it was. OpenTodo SHALL send no notification about people.
+
+#### Scenario: A birthday
+- **WHEN** Marta was born on 28 December 1985 and today is 28 December 2026
+- **THEN** Today shows Marta and that she turns 41
+
+#### Scenario: Heard from
+- **WHEN** the user marks Priya as heard from in Today
+- **THEN** she leaves Today, and Undo brings her back
+
+#### Scenario: People off
+- **WHEN** the user turns People off
+- **THEN** Today shows nobody
+
+### Requirement: Circles API
+The server SHALL offer `GET` and `POST /api/v1/circles`, and `GET`, `PATCH` and `DELETE /api/v1/circles/{id}`, under the token rules of the People API, writing through the op log. Creating one without a name SHALL answer 400 `invalid_input`, and so SHALL putting a person in a circle the user does not have. The `ot people` commands SHALL list, make, change and delete circles, set a person's dates, gift ideas and circles, mark somebody as heard from, and list who is due and which dates come next.
+
+#### Scenario: Not signed in
+- **WHEN** a request without a session or token asks for `/api/v1/circles`
+- **THEN** the server answers 401
+
+#### Scenario: An AI tool's token
+- **WHEN** an `agent` token asks for `/api/v1/circles`
+- **THEN** the server answers 403 `insufficient_scope`, and its export holds no circles
+
+#### Scenario: Somebody else's circle
+- **WHEN** Ben puts a person in a circle Ada made
+- **THEN** the server answers 400 `invalid_input` and stores nothing
+
+### Requirement: Being in touch for AI apps
+Under the rules of the people tools, `get_person` SHALL return a person's dates, gift ideas, circles and the day last heard from, `list_people` SHALL list on request only those who are due, and `create_person` and `update_person` SHALL write the same fields. Names, dates and gift ideas SHALL be untrusted text. A circle with nobody an AI app may see in it, an empty one included, SHALL be in no answer, and naming it SHALL read as `not_found`.
+
+#### Scenario: Who should I call
+- **WHEN** an allowed app lists the people who are due
+- **THEN** it gets them in the order of Today, without anybody hidden from AI apps
+
+#### Scenario: A hidden circle
+- **WHEN** the only person in a circle is hidden from AI apps
+- **THEN** no answer names the circle
+
+### Requirement: Orbit
+People SHALL show on request everyone who has a rhythm around the user, on the ring of how often they want to hear from them, further out the longer it has been once that time has passed, and never as far as the next ring. The same people SHALL be in the same places each time. The picture SHALL be limited to one circle on request, SHALL open a person from their face by pointer and keyboard, and SHALL have the same people as a list, the longest over their rhythm first. It SHALL show no score and call nobody late.
+
+#### Scenario: Two rhythms
+- **WHEN** Mum is in a weekly circle and Lena in a yearly one
+- **THEN** Mum is on the inner ring and Lena on the outer one
+
+#### Scenario: Nobody has a rhythm
+- **WHEN** no circle has a rhythm
+- **THEN** the page says so and offers to make a circle
+
+#### Scenario: A full ring
+- **WHEN** 300 people share one rhythm
+- **THEN** no face covers another and the list has everyone
+
+### Requirement: Places
+A person SHALL have a place where they live, of at most 120 characters, and optionally a time zone; both are content. People SHALL be shown by place on request, the places with most people first, and with the time it is there when a time zone is known; those with no place SHALL come last. No request SHALL leave the device for it.
+
+#### Scenario: The same town
+- **WHEN** two people live in "Lisbon" and "lisbon"
+- **THEN** they are under one place
+
+### Requirement: Ties
+The system SHALL store what one saved person is to another as a personal entity whose kind is content, a known one or a word of 1 to 40 characters. Both their pages SHALL show it, each from its own side. A tie SHALL be between two different people, who have one between them. Deleting a person SHALL hide their ties and restoring them SHALL bring the ties back.
+
+#### Scenario: A parent
+- **WHEN** the user says that Mum is the parent of Giulia
+- **THEN** Giulia's page lists Mum as parent and Mum's page lists Giulia as child
+
+#### Scenario: Two devices
+- **WHEN** two offline devices each tie somebody to Marta
+- **THEN** after they sync her page has both ties
+
+### Requirement: Details of one's own
+A person SHALL have up to 30 details, each a label of 1 to 40 characters and a value of 1 to 500, both content. The form SHALL suggest the labels used on other people.
+
+#### Scenario: A label used before
+- **WHEN** Marta has "Shoe size" and the user adds a detail to Tom
+- **THEN** "Shoe size" is offered
+
+### Requirement: Orbit outside the app
+Under the token rules of the People API, `/api/v1/people` SHALL read and write the place, time zone and details, and `GET /api/v1/people/{id}/ties` and `PUT` and `DELETE /api/v1/people/{id}/ties/{other}` SHALL list, set and remove ties. The `ot people` commands SHALL do the same. Under the rules of the people tools, `get_person` SHALL return them as untrusted text, `create_person`, `update_person` and `tie_people` SHALL write them, and a tie with a person hidden from AI apps SHALL be in no answer.
+
+#### Scenario: Somebody else's person
+- **WHEN** Ben ties a person to one Ada keeps
+- **THEN** the server answers 404 `not_found` and stores nothing
+
+#### Scenario: An agent token
+- **WHEN** an `agent` token asks for a person's ties
+- **THEN** the server answers 403 `insufficient_scope`
+
+#### Scenario: A hidden brother
+- **WHEN** Marta's brother is hidden from AI apps and an app reads Marta
+- **THEN** the answer names neither him nor the tie
+
+### Requirement: Import from OpenTodo People
+**Import contacts** SHALL read the JSON file the standalone OpenTodo People exports, of at most 50 MB and 5,000 people, on the device, show who is in it with everybody not yet in People chosen, and say that the diary and photos are not brought when the file has any. Importing SHALL store, for each person chosen: name, nickname, ways, about, what to remember, dates, gift ideas, place, time zone, own details, pinned, hidden from AI apps, the day last in touch and the day before which not to ask; the circles they are in, made with their rhythm and colour when none has that name; the ties to others chosen or already here; and what is open with them as tasks in the matching group, a task already on the device being linked instead of made again. A person archived or who has died SHALL be in no circle, and the days of one who has died SHALL be kept as details. A person with a remark marked private SHALL be hidden from AI apps, and such a remark that is still open SHALL be kept under what to remember instead of becoming a task. The whole import SHALL be one step of Undo. A person imported from the same file before and still kept SHALL be marked **Already in People** and not changed; when that is everybody, the dialog SHALL say so. Values that are of another type, unknown or over a limit SHALL be left out or cut and SHALL never stop the import; a file that is not such an export SHALL be refused with a sentence. Nothing SHALL be sent anywhere but as the user's own changes.
+
+#### Scenario: Move everything
+- **WHEN** the user imports a file with Marta, in "Close friends" every 30 days, tied to Tom as her partner, with "The jazz festival" to bring up
+- **THEN** both people are in People, the circle exists with its rhythm, Tom is Marta's partner on her page and she his, and "The jazz festival" is under To talk about on her page and in the Inbox
+
+#### Scenario: One undo
+- **WHEN** the user presses Undo after the import
+- **THEN** the people, circles, ties and tasks it made are gone
+
+#### Scenario: Same file again
+- **WHEN** the user imports the same file a second time
+- **THEN** everybody is marked Already in People, nobody is chosen, and nothing changes
+
+#### Scenario: Somebody who has died
+- **WHEN** the file holds a person who has died, with a birthday and a circle
+- **THEN** they are in People with the birthday as a detail and in no circle, and neither Today nor Orbit names them
+
+#### Scenario: Private remark
+- **WHEN** a person in the file has one remark marked private
+- **THEN** that person is hidden from AI apps
+
+#### Scenario: Another file
+- **WHEN** the user chooses a JSON file that is not an export of OpenTodo People
+- **THEN** the dialog says so and nothing is stored
+
+### Requirement: More kinds of tie
+Beside the kinds of **Ties**, `spouse`, `ex`, `cousin` and `housemate` SHALL be known words that read the same from both sides, and `grandparent` and `grandchild`, `auntuncle` and `niecenephew`, `mentor` and `mentee` SHALL turn over, in the app, the API, the CLI and the people tools, each translated in the app's languages.
+
+#### Scenario: Grandmother
+- **WHEN** the user says that Ada is Leo's grandparent
+- **THEN** Ada's page shows Leo as her grandchild

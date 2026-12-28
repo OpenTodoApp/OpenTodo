@@ -578,5 +578,517 @@
     "in": []
    }
   ]
+ },
+ "touch": {
+  "today": "2026-12-28",
+  "circles": [
+   {
+    "id": "family",
+    "name": "Family",
+    "every": 7,
+    "position": 1
+   },
+   {
+    "id": "close",
+    "name": "Close friends",
+    "every": 30,
+    "position": 2
+   },
+   {
+    "id": "work",
+    "name": "Work",
+    "every": 0,
+    "position": 3
+   },
+   {
+    "id": "gone",
+    "name": "Gone",
+    "every": 1,
+    "position": 4,
+    "deleted_at": 1
+   }
+  ],
+  "cases": [
+   {
+    "name": "the longest over their rhythm first",
+    "people": [
+     {
+      "id": "marta",
+      "circle_ids": [
+       "close"
+      ],
+      "heard_on": "2026-11-27"
+     },
+     {
+      "id": "mum",
+      "circle_ids": [
+       "family"
+      ],
+      "heard_on": "2026-12-19"
+     },
+     {
+      "id": "priya",
+      "circle_ids": [
+       "close"
+      ],
+      "heard_on": "2026-10-20"
+     }
+    ],
+    "due": [
+     [
+      "priya",
+      69,
+      30
+     ],
+     [
+      "mum",
+      9,
+      7
+     ],
+     [
+      "marta",
+      31,
+      30
+     ]
+    ]
+   },
+   {
+    "name": "on the day itself, not the day before",
+    "people": [
+     {
+      "id": "a",
+      "circle_ids": [
+       "family"
+      ],
+      "heard_on": "2026-12-21"
+     },
+     {
+      "id": "b",
+      "circle_ids": [
+       "family"
+      ],
+      "heard_on": "2026-12-22"
+     }
+    ],
+    "due": [
+     [
+      "a",
+      7,
+      7
+     ]
+    ]
+   },
+   {
+    "name": "the shortest rhythm of their circles counts",
+    "people": [
+     {
+      "id": "a",
+      "circle_ids": [
+       "work",
+       "close",
+       "family"
+      ],
+      "heard_on": "2026-12-18"
+     }
+    ],
+    "due": [
+     [
+      "a",
+      10,
+      7
+     ]
+    ]
+   },
+   {
+    "name": "no rhythm, no circle, a deleted or an unknown circle",
+    "people": [
+     {
+      "id": "a",
+      "circle_ids": [
+       "work"
+      ],
+      "heard_on": "2020-01-01"
+     },
+     {
+      "id": "b",
+      "heard_on": "2020-01-01"
+     },
+     {
+      "id": "c",
+      "circle_ids": [
+       "gone",
+       "other"
+      ],
+      "heard_on": "2020-01-01"
+     }
+    ],
+    "due": []
+   },
+   {
+    "name": "never heard from counts from the day they were added",
+    "people": [
+     {
+      "id": "new",
+      "circle_ids": [
+       "family"
+      ],
+      "created_at": 1798200000000
+     },
+     {
+      "id": "old",
+      "circle_ids": [
+       "family"
+      ],
+      "created_at": 1797768000000
+     }
+    ],
+    "due": [
+     [
+      "old",
+      8,
+      7
+     ]
+    ]
+   },
+   {
+    "name": "not now holds until the day comes",
+    "people": [
+     {
+      "id": "a",
+      "circle_ids": [
+       "family"
+      ],
+      "heard_on": "2026-12-01",
+      "quiet_until": "2026-12-29"
+     },
+     {
+      "id": "b",
+      "circle_ids": [
+       "family"
+      ],
+      "heard_on": "2026-12-01",
+      "quiet_until": "2026-12-28"
+     }
+    ],
+    "due": [
+     [
+      "b",
+      27,
+      7
+     ]
+    ]
+   },
+   {
+    "name": "a day ahead of today is not due",
+    "people": [
+     {
+      "id": "a",
+      "circle_ids": [
+       "family"
+      ],
+      "heard_on": "2027-01-05"
+     }
+    ],
+    "due": []
+   }
+  ],
+  "dates": [
+   {
+    "name": "the next one first, with the years it makes",
+    "today": "2026-12-28",
+    "dates": [
+     {
+      "kind": "other",
+      "label": "Moved to Lisbon",
+      "date": "--09-12"
+     },
+     {
+      "kind": "birthday",
+      "label": "",
+      "date": "1986-01-05"
+     }
+    ],
+    "next": [
+     [
+      "birthday",
+      "2027-01-05",
+      8,
+      41
+     ],
+     [
+      "other",
+      "2027-09-12",
+      258,
+      0
+     ]
+    ]
+   },
+   {
+    "name": "today",
+    "today": "2026-12-28",
+    "dates": [
+     {
+      "kind": "birthday",
+      "label": "",
+      "date": "1985-12-28"
+     }
+    ],
+    "next": [
+     [
+      "birthday",
+      "2026-12-28",
+      0,
+      41
+     ]
+    ]
+   },
+   {
+    "name": "29 February in a year without one, and with one",
+    "today": "2027-02-01",
+    "dates": [
+     {
+      "kind": "birthday",
+      "label": "",
+      "date": "2000-02-29"
+     }
+    ],
+    "next": [
+     [
+      "birthday",
+      "2027-02-28",
+      27,
+      27
+     ]
+    ]
+   },
+   {
+    "name": "29 February in a leap year",
+    "today": "2028-02-28",
+    "dates": [
+     {
+      "kind": "birthday",
+      "label": "",
+      "date": "--02-29"
+     }
+    ],
+    "next": [
+     [
+      "birthday",
+      "2028-02-29",
+      1,
+      0
+     ]
+    ]
+   },
+   {
+    "name": "yesterday comes again next year",
+    "today": "2026-12-28",
+    "dates": [
+     {
+      "kind": "birthday",
+      "label": "",
+      "date": "2026-12-27"
+     }
+    ],
+    "next": [
+     [
+      "birthday",
+      "2027-12-27",
+      364,
+      1
+     ]
+    ]
+   },
+   {
+    "name": "a first time still ahead",
+    "today": "2026-12-28",
+    "dates": [
+     {
+      "kind": "other",
+      "label": "Wedding",
+      "date": "2028-06-10"
+     }
+    ],
+    "next": [
+     [
+      "other",
+      "2028-06-10",
+      530,
+      0
+     ]
+    ]
+   },
+   {
+    "name": "a day that is none is left out",
+    "today": "2026-12-28",
+    "dates": [
+     {
+      "kind": "birthday",
+      "label": "",
+      "date": "2025-02-30"
+     },
+     {
+      "kind": "birthday",
+      "label": "",
+      "date": "soon"
+     }
+    ],
+    "next": []
+   },
+   {
+    "name": "two digits or none are not a year",
+    "today": "2026-12-28",
+    "dates": [
+     {
+      "kind": "birthday",
+      "label": "",
+      "date": "0086-01-05"
+     },
+     {
+      "kind": "other",
+      "label": "x",
+      "date": "0000-01-05"
+     }
+    ],
+    "next": []
+   },
+   {
+    "name": "centuries ahead",
+    "today": "2026-12-28",
+    "dates": [
+     {
+      "kind": "other",
+      "label": "x",
+      "date": "9999-12-31"
+     }
+    ],
+    "next": [
+     [
+      "other",
+      "9999-12-31",
+      2912081,
+      0
+     ]
+    ]
+   }
+  ]
+ },
+ "ties": {
+  "people": [
+   {
+    "id": "mum",
+    "name": "Mum"
+   },
+   {
+    "id": "giulia",
+    "name": "Giulia"
+   },
+   {
+    "id": "marta",
+    "name": "Marta"
+   },
+   {
+    "id": "gone",
+    "name": "Gone",
+    "deleted_at": 5
+   },
+   {
+    "id": "rosa",
+    "name": "Rosa"
+   }
+  ],
+  "rows": [
+   {
+    "id": "7",
+    "person_id": "giulia",
+    "other_id": "rosa",
+    "kind": "grandparent"
+   },
+   {
+    "id": "8",
+    "person_id": "rosa",
+    "other_id": "marta",
+    "kind": "niecenephew"
+   },
+   {
+    "id": "1",
+    "person_id": "giulia",
+    "other_id": "mum",
+    "kind": "parent"
+   },
+   {
+    "id": "2",
+    "person_id": "marta",
+    "other_id": "giulia",
+    "kind": "climbing partner"
+   },
+   {
+    "id": "3",
+    "person_id": "giulia",
+    "other_id": "gone",
+    "kind": "friend"
+   },
+   {
+    "id": "4",
+    "person_id": "mum",
+    "other_id": "marta",
+    "kind": "friend",
+    "deleted_at": 5
+   },
+   {
+    "id": "5",
+    "person_id": "mum",
+    "other_id": "mum",
+    "kind": "friend"
+   },
+   {
+    "id": "6",
+    "person_id": "mum",
+    "other_id": "nobody",
+    "kind": "friend"
+   }
+  ],
+  "of": {
+   "giulia": [
+    [
+     "marta",
+     "climbing partner"
+    ],
+    [
+     "mum",
+     "parent"
+    ],
+    [
+     "rosa",
+     "grandparent"
+    ]
+   ],
+   "rosa": [
+    [
+     "giulia",
+     "grandchild"
+    ],
+    [
+     "marta",
+     "niecenephew"
+    ]
+   ],
+   "mum": [
+    [
+     "giulia",
+     "child"
+    ]
+   ],
+   "marta": [
+    [
+     "giulia",
+     "climbing partner"
+    ],
+    [
+     "rosa",
+     "auntuncle"
+    ]
+   ]
+  }
  }
 }

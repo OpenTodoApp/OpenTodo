@@ -14,6 +14,9 @@
   "views:sidebar": {
     "type": "data ShellSidebarView"
   },
+  "views:task-sheet": {
+    "type": "args ShellTaskRef, data ShellTaskSheet"
+  },
   "views:today": {
     "type": "data ShellListView"
   },
@@ -957,7 +960,8 @@
       "label": "string",
       "icon": "string",
       "destructive": "boolean",
-      "task": "ShellTaskIntent"
+      "task": "ShellTaskIntent",
+      "selected": "boolean"
     },
     "required": [
       "id",
@@ -994,12 +998,14 @@
       "id": "string",
       "title": "string",
       "done": "boolean",
+      "wontDo": "boolean",
       "priority": "integer",
       "depth": "integer",
       "contextual": "boolean",
       "fold": "ShellRowFold",
       "facts": "ShellRowFact[]",
       "detailed": "boolean",
+      "fullTitle": "boolean",
       "notes": "string",
       "actions": "ShellRowAction[]",
       "route": "string",
@@ -1120,11 +1126,73 @@
       "after": "string",
       "sheet": "ShellSheet",
       "view": "string",
-      "layout": "string"
+      "layout": "string",
+      "title": "string"
     },
     "required": [
       "action",
       "ids"
+    ]
+  },
+  "ShellTaskRef": {
+    "fields": {
+      "id": "string"
+    },
+    "required": [
+      "id"
+    ]
+  },
+  "ShellTaskSheet": {
+    "fields": {
+      "id": "string",
+      "title": "string",
+      "done": "boolean",
+      "readOnly": "boolean",
+      "route": "string",
+      "when": "string",
+      "picks": "ShellRowAction[]",
+      "choose": "ShellRowAction",
+      "rows": "ShellTaskSheetRow[]",
+      "words": "ShellTaskSheetWords"
+    },
+    "required": [
+      "done",
+      "id",
+      "picks",
+      "route",
+      "rows",
+      "title",
+      "when",
+      "words"
+    ]
+  },
+  "ShellTaskSheetRow": {
+    "fields": {
+      "id": "string",
+      "label": "string",
+      "value": "string",
+      "color": "string",
+      "action": "ShellRowAction",
+      "choices": "ShellRowAction[]"
+    },
+    "required": [
+      "id",
+      "label",
+      "value"
+    ]
+  },
+  "ShellTaskSheetWords": {
+    "fields": {
+      "when": "string",
+      "details": "string",
+      "title": "string",
+      "done": "string"
+    },
+    "required": [
+      "details",
+      "done",
+      "title",
+      "when"
     ]
   },
   "ShellTheme": {

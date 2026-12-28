@@ -156,3 +156,89 @@ func TestPlanPersonLinkEncrypted(t *testing.T) {
 		t.Fatalf("talk = %v, %v", cs, err)
 	}
 }
+
+// people-in-touch D3: the assistant reads and writes the days, circles and gift
+// ideas of the people it may see, and a circle of hidden people is not there.
+func TestPeopleToolsTouch(t *testing.T) {
+	f := newFixture(t)
+	c := withPeople(agent("u1"))
+	f.put("u1", "circle", "family", map[string]any{"name": "Family", "every": 7, "position": 1})
+	f.put("u1", "circle", "secret", map[string]any{"name": "Secret", "every": 1, "position": 2})
+	f.put("u2", "circle", "theirs", map[string]any{"name": "Theirs"})
+	f.put("u1", "person", "mum", map[string]any{"name": "Mum", "circle_ids": []string{"family"}, "heard_on": "2026-10-01", "dates": []any{map[string]any{"kind": "birthday", "label": "", "date": "1956-10-20"}}})
+	f.put("u1", "person", "hidden", map[string]any{"name": "Marta", "private": true, "circle_ids": []string{"secret", "family"}, "heard_on": "2020-01-01"})
+	f.put("u1", "person", "tom", map[string]any{"name": "Tom"})
+	out := f.mustCall(c, "list_people", map[string]any{"to_hear_from": true})
+	raw, _ := json.Marshal(out)
+	if got := out["people"].([]personOut); len(got) != 1 || got[0].ID != "mum" || !got[0].Due || got[0].Untrusted.Dates[0].Years != 70 || got[0].Untrusted.Dates[0].Days != 8 {
+		t.Fatalf("due = %s", raw)
+	}
+	if strings.Contains(string(raw), "ecret") || !strings.Contains(string(raw), "Family") {
+		t.Fatalf("circles = %s", raw)
+	}
+	// Nor once the hidden person is deleted or taken out: an empty circle is not listed.
+	f.put("u1", "circle", "empty", map[string]any{"name": "Empty secret"})
+	f.put("u1", "person", "gone", map[string]any{"name": "Gone", "private": true, "circle_ids": []string{"empty"}, "deleted_at": 1})
+	if raw, _ := json.Marshal(f.mustCall(c, "list_people", nil)); strings.Contains(string(raw), "ecret") {
+		t.Fatalf("empty circle = %s", raw)
+	}
+	for _, circle := range []string{"secret", "empty", "theirs", "none"} {
+		for tool, a := range map[string]map[string]any{"update_person": {"id": "tom"}, "create_person": {"name": "New"}} {
+			a["circle_ids"] = []string{circle}
+			if _, err := f.call(c, tool, a); codeOf(err) != "not_found" {
+				t.Errorf("%s %s = %v", tool, circle, err)
+			}
+		}
+	}
+	for field, bad := range map[string]any{"heard_on": "2027-01-01", "dates": []any{map[string]any{"kind": "other", "date": "--01-05"}}, "circle_ids": "family"} {
+		if _, err := f.call(c, "update_person", map[string]any{"id": "tom", field: bad}); !isArgErr(err) {
+			t.Errorf("%s = %v", field, err)
+		}
+	}
+	f.mustCall(c, "update_person", map[string]any{"id": "tom", "circle_ids": []string{"family"}, "heard_on": "2026-10-11", "gifts": "A ticket", "dates": []any{map[string]any{"kind": "other", "label": "Wedding", "date": "--06-10"}}})
+	got := f.mustCall(c, "get_person", map[string]any{"id": "tom"})["person"].(personOut)
+	if got.Due || *got.HeardOn != "2026-10-11" || got.Circles[0] != "family" || got.Untrusted.Gifts != "A ticket" || got.Untrusted.Dates[0].Next != "2027-06-10" {
+		t.Fatalf("tom = %+v", got)
+	}
+	f.mustCall(c, "update_person", map[string]any{"id": "tom", "heard_on": nil})
+	if got := f.mustCall(c, "get_person", map[string]any{"id": "tom"})["person"].(personOut); got.HeardOn != nil {
+		t.Fatalf("cleared = %v", *got.HeardOn)
+	}
+}
+
+// people-orbit D4: a tie with a hidden person is in no answer, from either side.
+func TestPeopleToolsTies(t *testing.T) {
+	f := newFixture(t)
+	c := withPeople(agent("u1"))
+	f.put("u1", "person", "marta", map[string]any{"name": "Marta"})
+	f.put("u1", "person", "tom", map[string]any{"name": "Tom"})
+	f.put("u1", "person", "hidden", map[string]any{"name": "Paolo", "private": true})
+	f.put("u1", "person_tie", "t1", map[string]any{"person_id": "marta", "other_id": "hidden", "kind": "sibling"})
+	f.mustCall(c, "tie_people", map[string]any{"person_id": "marta", "other_id": "tom", "kind": "manager"})
+	f.mustCall(c, "update_person", map[string]any{"id": "tom", "lives_in": "Lisbon", "timezone": "Europe/Lisbon", "details": []any{map[string]any{"label": "Coffee", "value": "Black"}}})
+	out := f.mustCall(c, "get_person", map[string]any{"id": "marta"})
+	raw, _ := json.Marshal(out)
+	if got := out["person"].(personOut).Untrusted.Ties; len(got) != 1 || got[0] != (tieOut{"tom", "Tom", "manager"}) || strings.Contains(string(raw), "Paolo") {
+		t.Fatalf("marta = %s", raw)
+	}
+	tom := f.mustCall(c, "get_person", map[string]any{"id": "tom"})["person"].(personOut)
+	if tom.Untrusted.Ties[0].Kind != "report" || tom.Untrusted.LivesIn != "Lisbon" || tom.Timezone != "Europe/Lisbon" || len(tom.Untrusted.Details) != 1 {
+		t.Fatalf("tom = %+v", tom)
+	}
+	for _, a := range []map[string]any{{"person_id": "marta", "other_id": "hidden"}, {"person_id": "hidden", "other_id": "marta"}, {"person_id": "marta", "other_id": "none"}} {
+		a["kind"] = "friend"
+		if _, err := f.call(c, "tie_people", a); codeOf(err) != "not_found" {
+			t.Errorf("%v = %v", a, err)
+		}
+	}
+	if _, err := f.call(c, "tie_people", map[string]any{"person_id": "tom", "other_id": "tom", "kind": "friend"}); !isArgErr(err) {
+		t.Errorf("herself = %v", err)
+	}
+	if _, err := f.call(c, "update_person", map[string]any{"id": "tom", "timezone": "Lisbon"}); !isArgErr(err) {
+		t.Errorf("zone = %v", err)
+	}
+	f.mustCall(c, "tie_people", map[string]any{"person_id": "tom", "other_id": "marta", "kind": ""})
+	if got := f.mustCall(c, "get_person", map[string]any{"id": "marta"})["person"].(personOut); len(got.Untrusted.Ties) != 0 {
+		t.Fatalf("untied = %+v", got.Untrusted.Ties)
+	}
+}

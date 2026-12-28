@@ -150,3 +150,76 @@ func TestPeopleContacts(t *testing.T) {
 		}
 	}
 }
+
+// people-in-touch: circles, days, who to hear from and heard.
+func TestPeopleTouch(t *testing.T) {
+	h := newHarness(t)
+	h.loginAdmin()
+	h.mustRun("people", "circle", "Family", "--every", "week")
+	h.mustRun("people", "circle", "Close", "friends")
+	h.mustRun("people", "circle", "family", "--every", "10", "--name", "Home")
+	id := strings.TrimSpace(h.mustRun("people", "add", "Mum", "--birthday", "02-29", "--date", "Wedding=1985-06-10", "--circle", "Home", "--circle", "close friends", "--gifts", "A book"))
+	if got := h.mustRun("people", "circles"); !strings.Contains(got, "every 10 days") || strings.Count(got, "Mum") != 2 {
+		t.Fatalf("circles = %q", got)
+	}
+	h.mustRun("people", "heard", "Mum", "--on", "2020-01-01")
+	h.mustRun("people", "edit", id, "--date", "", "--circle", "Home")
+	show := h.mustRun("people", "show", "Mum")
+	for _, want := range []string{"circles: Home\n", "heard from: 2020-01-01, every 10 days", "Birthday  ", "A book"} {
+		if !strings.Contains(show, want) {
+			t.Errorf("show lacks %q: %q", want, show)
+		}
+	}
+	if strings.Contains(show, "Wedding") {
+		t.Errorf("the other days stayed: %q", show)
+	}
+	if got := h.mustRun("people", "due"); !strings.Contains(got, "Time to hear from\n  "+shortID(id)+"  Mum") {
+		t.Fatalf("due = %q", got)
+	}
+	h.mustRun("people", "heard", "Mum")
+	var due struct {
+		Hear []any `json:"to_hear_from"`
+	}
+	if err := json.Unmarshal([]byte(h.mustRun("people", "due", "--json")), &due); err != nil || due.Hear == nil || len(due.Hear) != 0 {
+		t.Fatalf("due after heard = %+v, %v", due, err)
+	}
+	for _, args := range [][]string{{"people", "circle"}, {"people", "circle", "Home"}, {"people", "circle", "New", "--name", "X"}, {"people", "circle", "New", "--every", "often"}, {"people", "edit", id, "--birthday", "soon"}, {"people", "edit", id, "--date", "01-05"}, {"people", "edit", id, "--circle", "Nobody"}, {"people", "heard", "Mum", "--on", "2099-01-01"}} {
+		if code, _, _ := h.run(args...); code != ExitUsage {
+			t.Errorf("%v: exit %d", args, code)
+		}
+	}
+	h.mustRun("people", "uncircle", "Home", "--yes")
+	if got := h.mustRun("people", "circles"); strings.Contains(got, "Home") {
+		t.Fatalf("after uncircle = %q", got)
+	}
+}
+
+// people-orbit: the place, details and ties.
+func TestPeopleAround(t *testing.T) {
+	h := newHarness(t)
+	h.loginAdmin()
+	h.mustRun("people", "add", "Giulia", "--lives-in", "Lisbon, Portugal", "--timezone", "Europe/Lisbon", "--detail", "Coffee=Flat white", "--detail", "Shoe size=39")
+	h.mustRun("people", "add", "Mum")
+	if got := h.mustRun("people", "tie", "Giulia", "Mum", "parent"); !strings.Contains(got, "Mum: parent") {
+		t.Fatalf("tie = %q", got)
+	}
+	if got := h.mustRun("people", "show", "Mum"); !strings.Contains(got, "Giulia: child") {
+		t.Fatalf("mum = %q", got)
+	}
+	show := h.mustRun("people", "show", "Giulia")
+	for _, want := range []string{"lives in: Lisbon, Portugal", "time there: ", "Coffee: Flat white", "Shoe size: 39", "Mum: parent"} {
+		if !strings.Contains(show, want) {
+			t.Errorf("show lacks %q: %q", want, show)
+		}
+	}
+	for _, args := range [][]string{{"people", "tie", "Giulia", "Mum"}, {"people", "tie", "Mum", "Mum", "friend"}, {"people", "untie", "Mum"}, {"people", "edit", "Mum", "--detail", "Coffee"}} {
+		if code, _, _ := h.run(args...); code != ExitUsage {
+			t.Errorf("%v: exit %d", args, code)
+		}
+	}
+	h.mustRun("people", "edit", "Giulia", "--detail", "", "--timezone", "")
+	h.mustRun("people", "untie", "Mum", "Giulia")
+	if got := h.mustRun("people", "show", "Giulia"); strings.Contains(got, "Mum") || strings.Contains(got, "Coffee") || strings.Contains(got, "time there") {
+		t.Fatalf("after = %q", got)
+	}
+}

@@ -65,9 +65,13 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `ai-settings-clarity` | Settings → AI starts from what you want to do: an overview of the assistant, AI apps and agent accounts, "What AI may do" wherever access is given, a guided New agent, and plain names | Shipped in 1.18 |
 | `a2a-dispatch` | Outbound A2A v1.0 delegation of tasks assigned to an agent account, with status polling, results written back as comments, human follow-up replies, and cancellation | In progress (19 of 20) |
 | `people` | The people you keep, beside your tasks: a private page for each with what you wait for, what to talk about and what to do; off by default | Shipped in 0.1 |
-| `people-in-meetings` | The saved people in a calendar event with what is open with each, and the next meetings on their page | Shipped |
-| `people-address-book` | Import contacts from iCloud, Fastmail, Nextcloud and any CardDAV address book, choosing who comes across; nothing is kept | Shipped |
-| `new-kinds-after-update` | A device that ran an older version fetches what it skipped once it is updated | Shipped |
+| `people-in-meetings` | The saved people in a calendar event with what is open with each, and the next meetings on their page | Shipped in 1.32 |
+| `people-address-book` | Import contacts from iCloud, Fastmail, Nextcloud and any CardDAV address book, choosing who comes across; nothing is kept | Shipped in 1.32 |
+| `people-in-touch` | Birthdays and gift ideas, circles with a rhythm, and whom to hear from in Today | Shipped in 1.32 |
+| `people-orbit` | Everyone around you, people by place, ties and details of your own | Shipped in 1.32 |
+| `people-in-notes` | Link a note to someone with `[[`, and see the notes about them on their page | Shipped in 1.32 |
+| `people-import` | Bring in an export of OpenTodo People, with circles, ties, dates and open tasks | Shipped in 1.32 |
+| `new-kinds-after-update` | A device that ran an older version fetches what it skipped once it is updated | Shipped in 1.32 |
 
 ## Next
 

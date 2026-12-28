@@ -2,6 +2,11 @@
  "schema": 1,
  "entries": [
   {
+   "version": "1.32.0",
+   "date": "2026-12-28",
+   "body": "Turn on People to keep the people in your life beside your tasks, and wait on someone who doesn't use the app. Close a task with Won't do, turn an email into a task from Outlook, and choose which fields a task always shows. Notes open on Sheets, the iPhone has a quick sheet for a task, and the server now comes as a package too. Many fixes for the phone apps, imports and sync."
+  },
+  {
    "version": "1.31.0",
    "date": "2026-12-27",
    "body": "Invite someone on your server to cheer on one of your habits, or to do it with you. Put several people on one task, see the open tasks around you in Nearby, and end a quick-add line with \"now\". Habits can be ones to avoid, a task can follow a calendar event or take several time blocks, and the phone's tab bar shows the places you choose. The calendar is calmer, board cards can show a cover, and OpenTodo now speaks Ukrainian."

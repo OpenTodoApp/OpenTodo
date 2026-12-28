@@ -1,1 +1,0 @@
-- **TickTick checklists import as they were.** The description of a checklist task stays its description, each item becomes its own subtask, and the items of a completed task arrive completed. If you already imported a backup, undo that import and import the file again.

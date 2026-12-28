@@ -2,7 +2,7 @@
 // Declare a field in internal/sync/ops.go, then run
 // UPDATE_OP_SCHEMA=1 go test ./internal/sync -run TestGeneratedOpSchema
 import type {
-  Attachment, Comment, CustomTheme, Due, Entity, FieldDef, Form, FormAccent, FormField, FormPresets, Frame, Geo, Goal, GoalLink, GoalMetricEntry, HabitTally, Label, MemoryItem, Note, Objective, OnDropRule, Origin, Person, PersonLink, PersonWay, Place, Priority, Project, ProjectPrefs, Reminder, ReminderKind, Requester, Resurface, Review, RoutineStep, Rule, RuleActions, RuleCondition, RuleTrigger, Section, Slot, SplitFrom, Task, TaskLocation, ThemeDocument, TimeBlock, TimeEntry, UserPrefs, View,
+  Attachment, Circle, Comment, CustomTheme, Due, Entity, FieldDef, Form, FormAccent, FormField, FormPresets, Frame, Geo, Goal, GoalLink, GoalMetricEntry, HabitTally, Label, MemoryItem, Note, Objective, OnDropRule, Origin, Person, PersonDate, PersonDetail, PersonLink, PersonTie, PersonWay, Place, Priority, Project, ProjectPrefs, Reminder, ReminderKind, Requester, Resurface, Review, RoutineStep, Rule, RuleActions, RuleCondition, RuleTrigger, Section, Slot, SplitFrom, Task, TaskLocation, ThemeDocument, TimeBlock, TimeEntry, UserPrefs, View,
 } from '../lib/types'
 
 /**
@@ -1773,6 +1773,38 @@ export interface PersonFields {
   pinned?: boolean
   /** Kept out of anything but the user's own devices (people D4). */
   private?: boolean
+  /**
+   * Days that come round every year: [{kind, label, date}], one whole value
+   * (OpenSpec change people-in-touch, design D1).
+   */
+  dates?: PersonDate[] | string
+  gifts?: string
+  /** The circles they are in; an id without a live circle is ignored. */
+  circle_ids?: string[]
+  /** The day the user last heard from them, and until when not to say it is time to. */
+  heard_on?: string | null
+  quiet_until?: string | null
+  /** The town they live in and their IANA time zone, "" for none (OpenSpec change people-orbit, D1). */
+  lives_in?: string
+  timezone?: string
+  /** The user's own lines about them: [{label, value}], one whole value. */
+  details?: PersonDetail[] | string
+  position?: number
+  created_at?: number
+  deleted_at?: number | null
+}
+
+/**
+ * circle: a group of people, with how often to hear from them (OpenSpec change
+ * people-in-touch, design D1). Personal like a person, with ids unique on the server.
+ * A row written before a field existed lacks it, so every field is optional here; the entity type may require it.
+ */
+export interface CircleFields {
+  /** One line of 1 to 80 characters (ciphertext for an encrypted account). */
+  name?: string
+  color?: string
+  /** The rhythm in days, 0 for none. */
+  every?: number
   position?: number
   created_at?: number
   deleted_at?: number | null
@@ -1793,6 +1825,20 @@ export interface PersonLinkFields {
    * counts only while the task still waits on that name (people D2).
    */
   name?: string
+  created_at?: number
+  deleted_at?: number | null
+}
+
+/**
+ * person_tie: what other_id is to person_id, such as their sister (people-orbit
+ * D1). Personal; its id is derived from the pair, so two people have one tie.
+ * A row written before a field existed lacks it, so every field is optional here; the entity type may require it.
+ */
+export interface PersonTieFields {
+  person_id?: string
+  other_id?: string
+  /** A word of persons.TieKinds or the user's own. */
+  kind?: string
   created_at?: number
   deleted_at?: number | null
 }
@@ -1962,11 +2008,17 @@ export const OP_DEFAULTS = {
     goal_id: '', date: null, value: 0, note: '', position: 0, created_at: 0, deleted_at: null,
   } satisfies Omit<GoalMetricEntry, 'id' | '_clock'>,
   person: {
-    name: '', nickname: '', ways: [], about: '', remember: '', pinned: false, private: false, position: 0, created_at: 0, deleted_at: null,
+    name: '', nickname: '', ways: [], about: '', remember: '', pinned: false, private: false, dates: [], gifts: '', circle_ids: [], heard_on: null, quiet_until: null, lives_in: '', timezone: '', details: [], position: 0, created_at: 0, deleted_at: null,
   } satisfies Omit<Person, 'id' | '_clock'>,
+  circle: {
+    name: '', color: '', every: 0, position: 0, created_at: 0, deleted_at: null,
+  } satisfies Omit<Circle, 'id' | '_clock'>,
   person_link: {
     person_id: '', task_id: '', role: '', name: '', created_at: 0, deleted_at: null,
   } satisfies Omit<PersonLink, 'id' | '_clock'>,
+  person_tie: {
+    person_id: '', other_id: '', kind: '', created_at: 0, deleted_at: null,
+  } satisfies Omit<PersonTie, 'id' | '_clock'>,
   memory: {
     text: '', position: 0, created_at: 0, deleted_at: null,
   } satisfies Omit<MemoryItem, 'id' | '_clock'>,
@@ -1999,8 +2051,10 @@ export const OP_CONTENT_FIELDS: Partial<Record<Entity, readonly string[]>> = {
   objective: ['title'],
   goal: ['title', 'metric_unit'],
   goal_metric_entry: ['note'],
-  person: ['name', 'nickname', 'ways', 'about', 'remember'],
+  person: ['name', 'nickname', 'ways', 'about', 'remember', 'dates', 'gifts', 'lives_in', 'timezone', 'details'],
+  circle: ['name'],
   person_link: ['name'],
+  person_tie: ['kind'],
   memory: ['text'],
   review: ['tomorrow_note'],
 }

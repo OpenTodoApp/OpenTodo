@@ -108,3 +108,42 @@ func TestLinkFormInWriteToolDescriptions(t *testing.T) {
 func contains(list []string, s string) bool {
 	return slices.Contains(list, s)
 }
+
+// people-in-notes: a person is a link's target only for a caller allowed to see
+// them; a hidden one reads as one who does not exist, whatever the switch.
+func TestLinksToPeople(t *testing.T) {
+	f := newFixture(t)
+	f.put("u1", "person", "ada", map[string]any{"name": "Ada Rossi"})
+	f.put("u1", "person", "secret", map[string]any{"name": "Marta Bruni", "private": true})
+	f.put("u1", "person", "gone", map[string]any{"name": "Bo Ek", "deleted_at": 5})
+	f.put("u2", "person", "theirs", map[string]any{"name": "Yusuf Kaya"})
+	f.note("u1", "lunch", "Lunch in May", "[A](?person=ada) [M](?person=secret) [B](?person=gone) [Y](?person=theirs)", nil)
+	f.note("u2", "other", "Not yours", "[A](?person=ada)", nil)
+
+	type link struct {
+		title     string
+		available bool
+	}
+	links := func(c Caller) []link {
+		var out []link
+		for _, l := range f.mustCall(c, "get_note", map[string]any{"id": "lunch"})["links"].([]linkOut) {
+			out = append(out, link{l.Untrusted.Title, l.Available})
+		}
+		return out
+	}
+	allowed := withPeople(agent("u1"))
+	account := withPeople(agent("u1"))
+	account.IsAgentAccount = true
+	if got := links(allowed); !slices.Equal(got, []link{{"Ada Rossi", true}, {"M", false}, {"B", false}, {"Y", false}}) {
+		t.Fatalf("allowed = %v", got)
+	}
+	for name, c := range map[string]Caller{"off": agent("u1"), "agent account": account} {
+		if got := links(c); !slices.Equal(got, []link{{"A", false}, {"M", false}, {"B", false}, {"Y", false}}) {
+			t.Fatalf("%s = %v", name, got)
+		}
+	}
+	from := f.mustCall(allowed, "get_person", map[string]any{"id": "ada"})["linked_from"].([]linkedFromOut)
+	if len(from) != 1 || from[0].ID != "lunch" || from[0].Untrusted.Title != "Lunch in May" {
+		t.Fatalf("linked_from = %+v", from)
+	}
+}
