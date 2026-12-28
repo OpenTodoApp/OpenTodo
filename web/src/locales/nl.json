@@ -8724,5 +8724,8 @@
   "Wheat field": "Korenveld",
   "Under water": "Onder water",
   "Your own picture": "Eigen afbeelding",
-  "Couldn't load that picture. Try again when you're online.": "Kan de afbeelding niet laden. Probeer het opnieuw als je online bent."
+  "Couldn't load that picture. Try again when you're online.": "Kan de afbeelding niet laden. Probeer het opnieuw als je online bent.",
+  "Download a backup": "Een back-up downloaden",
+  "Every account, task, note, file and setting, with everyone’s sign-in data. Keep it private.": "Elk account, elke taak, notitie, elk bestand en elke instelling, met ieders inloggegevens. Houd het privé.",
+  "The whole server as it is now, in one file you can restore here or on another server.": "De hele server zoals hij nu is, in één bestand dat je hier of op een andere server kunt terugzetten."
 }

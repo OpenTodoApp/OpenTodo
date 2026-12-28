@@ -6260,6 +6260,9 @@
     "web/src/app/DataSettings.tsx",
     "web/src/app/TemplateDialogs.tsx"
   ],
+  "Download a backup": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Download a template": [
     "web/src/app/BrandingThemes.tsx",
     "web/src/app/themes/YourThemes.tsx"
@@ -6810,7 +6813,8 @@
     "web/src/app/Markdown.tsx"
   ],
   "Encrypted with your passphrase": [
-    "web/src/app/BackupsPanel.tsx"
+    "web/src/app/BackupsPanel.tsx",
+    "web/src/app/ServerArchivePanel.tsx"
   ],
   "Encrypted: {ENCRYPTED_FIELDS}. Visible to the server: {PLAINTEXT_FIELDS}. Keep your recovery key safe: without it and your passphrase, encrypted content is lost.": [
     "web/src/app/EncryptionPanel.tsx"
@@ -7133,6 +7137,9 @@
     "web/src/app/people/words.ts"
   ],
   "Every account can connect an app with its own token.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
+  "Every account, task, note, file and setting, with everyone’s sign-in data. Keep it private.": [
     "web/src/lib/settingsCopy.ts"
   ],
   "Every action has a shortcut; press ? to list them.": [
@@ -12328,6 +12335,7 @@
     "web/src/app/SecurityPanel.tsx"
   ],
   "New note": [
+    "web/src/app/ProjectNotesGroup.tsx",
     "web/src/app/TabBar.tsx",
     "web/src/app/notes/NoteComposerDialog.tsx",
     "web/src/app/notes/NotesPage.tsx",
@@ -13349,7 +13357,8 @@
     "web/src/app/FirstDay.tsx"
   ],
   "Not encrypted": [
-    "web/src/app/BackupsPanel.tsx"
+    "web/src/app/BackupsPanel.tsx",
+    "web/src/app/ServerArchivePanel.tsx"
   ],
   "Not enough free disk space on the server: {detail}": [
     "web/src/lib/restore.ts"
@@ -13523,6 +13532,7 @@
     "web/src/app/LinkOption.tsx",
     "web/src/app/LinkedReferences.tsx",
     "web/src/app/NotesEditor.tsx",
+    "web/src/app/ProjectNotesGroup.tsx",
     "web/src/app/Sidebar.tsx",
     "web/src/app/SpaceSwitch.tsx",
     "web/src/app/WebhooksPanel.tsx",
@@ -18718,6 +18728,7 @@
   ],
   "Show all ({n})": [
     "web/src/app/ActivityPanel.tsx",
+    "web/src/app/ProjectNotesGroup.tsx",
     "web/src/app/task-detail/CompletionHistory.tsx"
   ],
   "Show all routines": [
@@ -21654,6 +21665,9 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "The weekly review, the Daily check, Close the day and Statistics.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
+  "The whole server as it is now, in one file you can restore here or on another server.": [
     "web/src/lib/settingsCopy.ts"
   ],
   "The whole server as one archive, to restore into your own OpenTodo server.": [
@@ -28800,6 +28814,7 @@
   "{n, plural, one {# note} other {# notes}}": [
     "web/src/app/DailyNotesSettings.tsx",
     "web/src/app/ImportScreen.tsx",
+    "web/src/app/ProjectNotesGroup.tsx",
     "web/src/app/UnlinkedMentions.tsx",
     "web/src/app/notes/NoteBulkActions.tsx",
     "web/src/app/notes/NotesPage.tsx",
@@ -28825,6 +28840,7 @@
     "web/src/app/ProjectsTable.tsx",
     "web/src/app/TimelineView.tsx",
     "web/src/app/locations/PlacesView.tsx",
+    "web/src/app/notes/NotesPage.tsx",
     "web/src/app/people/words.ts",
     "web/src/app/surfaces/listParts.ts",
     "web/src/app/useSidebarCounts.ts",

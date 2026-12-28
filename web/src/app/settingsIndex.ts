@@ -211,6 +211,7 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
   'project-invite-policy': { section: 'people', page: 'access-policies', visible: owner, keywords: 'invite policy' },
   // Server
   backups: { section: 'server', page: 'backups', hosted: 'managed', keywords: 's3 webdav restore backup' },
+  'backup-download': { section: 'server', page: 'backups', hosted: 'managed', keywords: 'archive export download backup move copy' },
   'database-storage': { section: 'server', page: 'backups', hosted: 'managed', keywords: 'disk size vacuum compaction space' },
   'attachments-settings': { section: 'server', page: 'attachments', hosted: 'managed', keywords: 'files upload limit quota' },
   'outgoing-email': { section: 'server', page: 'outgoing-email', hosted: 'managed', keywords: 'smtp mail sender send test email forgot password' },

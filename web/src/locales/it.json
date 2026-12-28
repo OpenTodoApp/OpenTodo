@@ -8724,5 +8724,8 @@
   "Wheat field": "Campo di grano",
   "Under water": "Sott'acqua",
   "Your own picture": "La tua immagine",
-  "Couldn't load that picture. Try again when you're online.": "Impossibile caricare l'immagine. Riprova quando sei online."
+  "Couldn't load that picture. Try again when you're online.": "Impossibile caricare l'immagine. Riprova quando sei online.",
+  "Download a backup": "Scarica un backup",
+  "Every account, task, note, file and setting, with everyone’s sign-in data. Keep it private.": "Ogni account, attività, nota, file e impostazione, con i dati di accesso di tutti. Tienilo al sicuro.",
+  "The whole server as it is now, in one file you can restore here or on another server.": "Tutto il server com’è adesso, in un file che puoi ripristinare qui o su un altro server."
 }

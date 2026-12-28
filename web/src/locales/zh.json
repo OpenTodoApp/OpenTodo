@@ -8724,5 +8724,8 @@
   "Wheat field": "麦田",
   "Under water": "水下",
   "Your own picture": "自己的图片",
-  "Couldn't load that picture. Try again when you're online.": "无法加载该图片。请在联网后重试。"
+  "Couldn't load that picture. Try again when you're online.": "无法加载该图片。请在联网后重试。",
+  "Download a backup": "下载备份",
+  "Every account, task, note, file and setting, with everyone’s sign-in data. Keep it private.": "所有账户、任务、笔记、文件和设置，以及所有人的登录数据。请妥善保管。",
+  "The whole server as it is now, in one file you can restore here or on another server.": "整个服务器的当前状态，保存为一个文件，可在此处或其他服务器上恢复。"
 }

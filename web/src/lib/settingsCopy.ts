@@ -1056,6 +1056,15 @@ export const SETTINGS_COPY = {
     },
     notices: { offline: msg('Offline: backups run on the server; the status below is the last one fetched.') },
   },
+  // Download a backup (backups "Download a backup from the browser"): the archive of a self-hosted server.
+  'backup-download': {
+    title: msg('Download a backup'),
+    icon: 'download',
+    description: msg('The whole server as it is now, in one file you can restore here or on another server.'),
+    learnMore: 'settings/backups',
+    rows: { archive: { label: msg('Server archive'), description: msg('Every account, task, note, file and setting, with everyone’s sign-in data. Keep it private.') } },
+    notices: { offline: msg('You are offline. The download needs a connection to the server.') },
+  },
   // Database storage (op-log-compaction D7): the database file and the notes compaction job.
   'database-storage': {
     title: msg('Database storage'),

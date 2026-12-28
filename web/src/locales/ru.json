@@ -8724,5 +8724,8 @@
   "Wheat field": "Пшеничное поле",
   "Under water": "Под водой",
   "Your own picture": "Своё изображение",
-  "Couldn't load that picture. Try again when you're online.": "Не удалось загрузить изображение. Попробуйте снова, когда будете в сети."
+  "Couldn't load that picture. Try again when you're online.": "Не удалось загрузить изображение. Попробуйте снова, когда будете в сети.",
+  "Download a backup": "Скачать резервную копию",
+  "Every account, task, note, file and setting, with everyone’s sign-in data. Keep it private.": "Все учётные записи, задачи, заметки, файлы и настройки, вместе с данными входа всех пользователей. Храните её в тайне.",
+  "The whole server as it is now, in one file you can restore here or on another server.": "Весь сервер в текущем состоянии, в одном файле, который можно восстановить здесь или на другом сервере."
 }

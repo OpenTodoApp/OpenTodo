@@ -8724,5 +8724,8 @@
   "Wheat field": "Vetefält",
   "Under water": "Under vattnet",
   "Your own picture": "Egen bild",
-  "Couldn't load that picture. Try again when you're online.": "Det gick inte att läsa in bilden. Försök igen när du är online."
+  "Couldn't load that picture. Try again when you're online.": "Det gick inte att läsa in bilden. Försök igen när du är online.",
+  "Download a backup": "Ladda ner en säkerhetskopia",
+  "Every account, task, note, file and setting, with everyone’s sign-in data. Keep it private.": "Alla konton, uppgifter, anteckningar, filer och inställningar, med allas inloggningsuppgifter. Håll den privat.",
+  "The whole server as it is now, in one file you can restore here or on another server.": "Hela servern som den är nu, i en fil som du kan återställa här eller på en annan server."
 }

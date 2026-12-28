@@ -8724,5 +8724,8 @@
   "Wheat field": "麦畑",
   "Under water": "水の中",
   "Your own picture": "自分の画像",
-  "Couldn't load that picture. Try again when you're online.": "画像を読み込めませんでした。オンラインのときにもう一度お試しください。"
+  "Couldn't load that picture. Try again when you're online.": "画像を読み込めませんでした。オンラインのときにもう一度お試しください。",
+  "Download a backup": "バックアップをダウンロード",
+  "Every account, task, note, file and setting, with everyone’s sign-in data. Keep it private.": "すべてのアカウント、タスク、メモ、ファイル、設定と、全員のサインイン情報を含みます。他人に渡さないでください。",
+  "The whole server as it is now, in one file you can restore here or on another server.": "今のサーバー全体を1つのファイルに。ここでも別のサーバーでも復元できます。"
 }

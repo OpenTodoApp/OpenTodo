@@ -8724,5 +8724,8 @@
   "Wheat field": "Hvedemark",
   "Under water": "Under vandet",
   "Your own picture": "Dit eget billede",
-  "Couldn't load that picture. Try again when you're online.": "Billedet kunne ikke indlæses. Prøv igen, når du er online."
+  "Couldn't load that picture. Try again when you're online.": "Billedet kunne ikke indlæses. Prøv igen, når du er online.",
+  "Download a backup": "Hent en sikkerhedskopi",
+  "Every account, task, note, file and setting, with everyone’s sign-in data. Keep it private.": "Alle konti, opgaver, noter, filer og indstillinger, med alles login-data. Hold den privat.",
+  "The whole server as it is now, in one file you can restore here or on another server.": "Hele serveren, som den er nu, i én fil, du kan gendanne her eller på en anden server."
 }
