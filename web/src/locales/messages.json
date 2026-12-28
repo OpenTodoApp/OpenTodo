@@ -912,6 +912,9 @@
     "web/src/app/ThemeRow.tsx",
     "web/src/app/themes/EditorSections.tsx"
   ],
+  "Above the clouds": [
+    "web/src/lib/backgroundPresets.ts"
+  ],
   "Absolute path on the server. Empty: the backups folder inside the data directory.": [
     "web/src/app/BackupsPanel.tsx"
   ],
@@ -1938,6 +1941,9 @@
   "Allowed, counted toward the limit": [
     "web/src/app/assistant/AssistantSettings.tsx"
   ],
+  "Alpine lake": [
+    "web/src/lib/backgroundPresets.ts"
+  ],
   "Already first": [
     "web/src/app/AppearanceSection.tsx",
     "web/src/app/TabBarSettings.tsx",
@@ -2026,6 +2032,9 @@
   ],
   "Am I keeping up?": [
     "web/src/app/review/StatsView.tsx"
+  ],
+  "Amber waves": [
+    "web/src/lib/backgroundPresets.ts"
   ],
   "Amount": [
     "web/src/app/habits/AmountDialog.tsx"
@@ -2350,6 +2359,9 @@
   ],
   "Apps you connect to OpenTodo add themselves here.": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Arches": [
+    "web/src/lib/backgroundPresets.ts"
   ],
   "Archive": [
     "web/src/app/ArchivePrompt.tsx",
@@ -3534,8 +3546,6 @@
     "web/src/app/PasswordSection.tsx"
   ],
   "Change picture": [
-    "web/src/app/AppearanceSection.tsx",
-    "web/src/app/WorkspaceLook.tsx",
     "web/src/app/profile/ProfileSection.tsx"
   ],
   "Change provider or key": [
@@ -3756,6 +3766,9 @@
   "Cheering for": [
     "web/src/app/habits/partners/PartnerSections.tsx"
   ],
+  "Cherry blossom": [
+    "web/src/lib/backgroundPresets.ts"
+  ],
   "Child": [
     "web/src/app/people/words.ts"
   ],
@@ -3926,10 +3939,6 @@
   ],
   "Choose one of the offered Anthropic models.": [
     "web/src/app/assistant/AssistantSettings.tsx"
-  ],
-  "Choose picture": [
-    "web/src/app/AppearanceSection.tsx",
-    "web/src/app/WorkspaceLook.tsx"
   ],
   "Choose read-only access or access that may make changes.": [
     "web/src/lib/i18n/errors.ts"
@@ -4878,6 +4887,10 @@
   ],
   "Could not save the note: {reason}": [
     "web/src/app/NotesEditor.tsx"
+  ],
+  "Couldn't load that picture. Try again when you're online.": [
+    "web/src/app/AppearanceSection.tsx",
+    "web/src/app/WorkspaceLook.tsx"
   ],
   "Count": [
     "web/src/lib/rules/sentence.ts",
@@ -6148,6 +6161,9 @@
   "Doing": [
     "web/src/app/themes/previewData.ts"
   ],
+  "Dolomites at dawn": [
+    "web/src/lib/backgroundPresets.ts"
+  ],
   "Don't store anything personal.": [
     "web/src/lib/demo.ts"
   ],
@@ -6387,6 +6403,9 @@
   ],
   "Due {n} d ago": [
     "web/src/app/UrgencyChip.tsx"
+  ],
+  "Dunes": [
+    "web/src/lib/backgroundPresets.ts"
   ],
   "Duplicate": [
     "web/src/app/TemplateDialogs.tsx",
@@ -8402,6 +8421,9 @@
   ],
   "Give your agent the endpoint and the token:": [
     "web/src/app/AgentAccountsSection.tsx"
+  ],
+  "Glass waves": [
+    "web/src/lib/backgroundPresets.ts"
   ],
   "Go to All projects: every project with its health, find a project, archived projects": [
     "web/src/lib/shortcuts.ts"
@@ -10493,6 +10515,9 @@
   "Latest value": [
     "web/src/app/goals/GoalForm.tsx"
   ],
+  "Lavender": [
+    "web/src/lib/backgroundPresets.ts"
+  ],
   "Layout": [
     "web/src/app/calendar/ProjectCalendar.tsx",
     "web/src/app/settingsSections.ts",
@@ -11565,6 +11590,9 @@
   ],
   "Missing on the server": [
     "web/src/app/task-detail/AttachmentsRow.tsx"
+  ],
+  "Misty forest": [
+    "web/src/lib/backgroundPresets.ts"
   ],
   "Mode": [
     "web/src/app/AppearanceSection.tsx",
@@ -13196,6 +13224,9 @@
   ],
   "Normal, Insert and Command modes with counts, {kbd}, {kbd2} and {kbd3}. This device only.": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Northern lights": [
+    "web/src/lib/backgroundPresets.ts"
   ],
   "Not": [
     "web/src/app/calendar/queryFilter.tsx",
@@ -19245,6 +19276,9 @@
   "Snooze 10 minutes": [
     "web/src/app/RemindersField.tsx"
   ],
+  "Snowy dawn": [
+    "web/src/lib/backgroundPresets.ts"
+  ],
   "So you can tell your devices apart.": [
     "web/src/app/SecurityPanel.tsx"
   ],
@@ -19716,6 +19750,9 @@
   "Still visible to the server: {PLAINTEXT_FIELDS}. Shared projects are not encrypted, and new projects cannot be shared while encryption is on.": [
     "web/src/app/EncryptionPanel.tsx"
   ],
+  "Stone in water": [
+    "web/src/lib/backgroundPresets.ts"
+  ],
   "Stop": [
     "web/src/app/FeatureOff.tsx",
     "web/src/app/TrackingIndicator.tsx",
@@ -19957,6 +19994,9 @@
   ],
   "Sunken surface": [
     "web/src/app/themes/tokenNames.ts"
+  ],
+  "Sunset at sea": [
+    "web/src/lib/backgroundPresets.ts"
   ],
   "Super Productivity (backup JSON)": [
     "web/src/app/ImportScreen.tsx"
@@ -23500,6 +23540,9 @@
   "Under 30 min": [
     "web/src/lib/filters.ts"
   ],
+  "Under water": [
+    "web/src/lib/backgroundPresets.ts"
+  ],
   "Understood": [
     "web/src/app/quickadd/SheetBar.tsx",
     "web/src/app/surfaces/quickAddView.ts"
@@ -24663,6 +24706,9 @@
   "What’s next?": [
     "web/src/app/menus/useProjectMenu.tsx"
   ],
+  "Wheat field": [
+    "web/src/lib/backgroundPresets.ts"
+  ],
   "When": [
     "web/src/app/AuditPanel.tsx",
     "web/src/app/TriageBar.tsx",
@@ -25417,6 +25463,9 @@
   ],
   "Your own names for the four levels. p1 to p4 still work when you type.": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Your own picture": [
+    "web/src/app/BackgroundGallery.tsx"
   ],
   "Your own projects stay yours and show in {workspace}:": [
     "web/src/app/WorkspaceGeneral.tsx"
