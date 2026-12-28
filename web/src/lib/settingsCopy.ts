@@ -102,6 +102,8 @@ export const SETTINGS_COPY = {
       objectives: { label: msg('Objectives'), description: msg('Pin up to five quarterly and weekly objectives in Plan and the weekly review.') },
       // Goals (OpenSpec change goals): synced user_prefs.goals, off by default; off hides the space and trackers, never a goal.
       goals: { label: msg('Goals'), description: msg('Dated targets with progress derived from habits, projects, labels or a metric.') },
+      // People (OpenSpec change people): synced user_prefs.people, off by default; off never deletes a person.
+      people: { label: msg('People'), description: msg('The people in your life, and what is open with each of them.') },
       energy: { label: msg('Energy levels'), description: msg('Mark tasks Deep, Medium or Low and filter by the energy they need.') },
       billing: { label: msg('Billing'), description: msg('Mark tasks billable and write the text for the invoice.') },
       snippets: { label: msg('Billing snippets'), description: msg('Lines to reuse in billing texts, one per line.') },

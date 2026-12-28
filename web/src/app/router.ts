@@ -83,6 +83,8 @@ export type Route =
   | { view: 'habits'; id?: string; partner?: string }
   // Goals (OpenSpec change goals): the goals screen and per-goal page, while Goals is on.
   | { view: 'goals'; id?: string }
+  // People (OpenSpec change people): everybody, or one person's page.
+  | { view: 'people'; id?: string }
   // Waiting (method-views): a built-in view, listed on the Views page (fewer-destinations D2).
   | { view: 'waiting' }
   // Focus (focus-mode D7): one task and a timer; /focus takes the first task of today's focus.
@@ -111,7 +113,7 @@ export const VIEW_QUICK_ADD: Readonly<Record<Route['view'], boolean>> = {
   rules: false, settings: false, 'theme-editor': false, import: false, help: false,
   invite: false, 'project-invite': false, 'workspace-invite': false, reset: false,
   'confirm-email': false, forgot: false, verify: false, public: false, share: false,
-  trash: false, feed: false, 'workspace-activity': false, ask: false, display: false, stats: false, habits: false, goals: false,
+  trash: false, feed: false, 'workspace-activity': false, ask: false, display: false, stats: false, habits: false, goals: false, people: false,
 }
 
 /**
@@ -127,6 +129,8 @@ export function offersQuickAdd(r: Route): boolean {
   if (r.view === 'notes') return !r.id && !r.day && !r.resurface && !r.journal
   // On the Habits list the button starts a habit (phone-steady-places D1); a habit's page has none.
   if (r.view === 'habits') return !r.id && !r.partner
+  // On All people it adds a person (people D6); a person's page has its own per group.
+  if (r.view === 'people') return !r.id
   return VIEW_QUICK_ADD[r.view]
 }
 
@@ -360,6 +364,8 @@ export function parseRoute(pathname: string): Route {
       return parts[1] && /^[\w-]{1,64}$/.test(parts[1]) ? { view: 'habits', id: parts[1] } : { view: 'habits' }
     case 'goals':
       return parts[1] && /^[\w-]{1,64}$/.test(parts[1]) ? { view: 'goals', id: parts[1] } : { view: 'goals' }
+    case 'people':
+      return parts[1] && /^[\w-]{1,64}$/.test(parts[1]) ? { view: 'people', id: parts[1] } : { view: 'people' }
     case 'focus':
       return parts[1] ? { view: 'focus', id: safeDecode(parts[1]) } : { view: 'focus' }
     case 'notes': {
@@ -478,6 +484,8 @@ export function routePath(r: Route): string {
       return r.partner ? `/habits/with/${r.partner}` : r.id ? `/habits/${r.id}` : '/habits'
     case 'goals':
       return r.id ? `/goals/${r.id}` : '/goals'
+    case 'people':
+      return r.id ? `/people/${r.id}` : '/people'
     case 'notes': {
       // An explicit mode wins; with none, the mode last shown on this device.
       const stored = readString(NOTES_VIEW_KEY)

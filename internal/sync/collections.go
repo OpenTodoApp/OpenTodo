@@ -17,4 +17,5 @@ var Plural = map[string]string{
 	"goals":               "goal",
 	"goal_links":          "goal_link",
 	"goal_metric_entries": "goal_metric_entry",
+	"people":              "person",
 }

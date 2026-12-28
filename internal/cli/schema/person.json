@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "person",
+  "description": "A person you keep, as the REST API returns them (OpenSpec people), decrypted when this machine holds the account key, \"[encrypted]\" when a text cannot be decrypted.",
+  "type": "object",
+  "required": ["id", "name"],
+  "properties": {
+    "id": {"type": "string"},
+    "name": {"type": "string", "description": "one line of 1 to 80 characters"},
+    "nickname": {"type": "string"},
+    "ways": {"type": ["array", "string"], "items": {"type": "object", "properties": {"kind": {"type": "string", "enum": ["phone", "email", "address", "link"]}, "label": {"type": "string"}, "value": {"type": "string"}}}, "description": "how to reach them"},
+    "about": {"type": "string"},
+    "remember": {"type": "string"},
+    "pinned": {"type": "boolean"},
+    "private": {"type": "boolean", "description": "never shown to an AI app"},
+    "position": {"type": "number"},
+    "created_at": {"type": "number"},
+    "deleted_at": {"type": ["number", "null"]}
+  }
+}

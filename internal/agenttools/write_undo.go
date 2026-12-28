@@ -132,6 +132,10 @@ func (r *Registry) planUndoWrite(ctx context.Context, c Caller, a args, overlay 
 	if err != nil {
 		return Plan{}, err
 	}
+	people, err := r.book(ctx, c.UserID)
+	if err != nil {
+		return Plan{}, err
+	}
 	type key struct{ entity, id string }
 	byEntity := map[key][]opsync.Op{}
 	var order []key
@@ -149,7 +153,7 @@ func (r *Registry) planUndoWrite(ctx context.Context, c Caller, a args, overlay 
 		if err != nil {
 			return Plan{}, err
 		}
-		if cur == nil {
+		if cur == nil || !undoShown(c, people, k.entity, cur) {
 			return Plan{}, undoErr("something that write changed is no longer visible to you")
 		}
 		if pid, err := r.projectOfEntity(ctx, c.UserID, k.entity, cur); err != nil {
