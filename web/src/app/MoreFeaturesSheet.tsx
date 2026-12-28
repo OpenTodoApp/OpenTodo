@@ -4,19 +4,14 @@
 // short headings, each with its line and writing at once, What each one does and Hide this button.
 // Opening it records the new features as offered, so each comes back only once.
 import { useEffect, useState } from 'react'
-import { Button, Dialog, type IconName } from '../ui'
-import { setBilling } from '../lib/billing'
-import { setEnergyLevels } from '../lib/energy'
+import { Button, Dialog } from '../ui'
 import { FEATURE_DISCOVERY_ORDER, featureLine, featureName, featureOn, type FeatureId } from '../lib/features'
-import { PERSONAL_FEATURES, personalOn, seenTip, type AnyFeature, type PersonalFeature } from '../lib/featureDiscovery'
-import { setGoalsOn } from '../lib/goalPrefs'
+import { PERSONAL_FEATURES, personalOn, seenTip, type AnyFeature } from '../lib/featureDiscovery'
+import { isPersonal, PERSONAL } from './personalFeatures'
 import { openHelp } from '../lib/helpRequest'
-import { msg, t } from '../lib/i18n'
+import { t } from '../lib/i18n'
 import { useUserPrefsRow } from '../lib/localData'
-import { setObjectivesOn } from '../lib/objectivePrefs'
 import { useOnline } from '../lib/online'
-import { setPeopleOn } from '../lib/peoplePrefs'
-import { setTimeSectors } from '../lib/sectorPrefs'
 import { rowCopy } from '../lib/settingsCopy'
 import { markTipsOffered } from '../lib/tips'
 import type { Workspace } from '../lib/types'
@@ -25,16 +20,6 @@ import { act } from './actionError'
 import { FeatureTile } from './FeatureTile'
 import { FEATURE_ICON } from './WorkspaceFeatures'
 
-const PERSONAL: Record<PersonalFeature, { icon: IconName; line: string; set: (on: boolean) => Promise<void> }> = {
-  people: { icon: 'users', line: msg('Who you know, and what is open with them'), set: setPeopleOn },
-  goals: { icon: 'flag', line: msg('Targets with a date and progress'), set: setGoalsOn },
-  objectives: { icon: 'compass', line: msg('A few aims for the quarter and the week'), set: setObjectivesOn },
-  sectors: { icon: 'calendar-range', line: msg('This week or next, without a date'), set: setTimeSectors },
-  energy: { icon: 'flame', line: msg('Tasks by the energy they need'), set: setEnergyLevels },
-  billing: { icon: 'wallet', line: msg('Billable work and the text for the invoice'), set: setBilling },
-}
-
-const isPersonal = (id: AnyFeature): id is PersonalFeature => (PERSONAL_FEATURES as readonly string[]).includes(id)
 
 export default function MoreFeaturesSheet({ ws, manager, fresh, onClose }: {
   ws: Workspace | undefined; manager: boolean

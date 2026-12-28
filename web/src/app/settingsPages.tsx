@@ -5,7 +5,7 @@
 import { type ReactNode, Suspense } from 'react'
 import { lazy } from '../lib/lazy'
 import type { User } from '../lib/types'
-import { LearnMore, Notice } from '../ui'
+import { LearnMore, Notice, SettingsSection as SettingsCard } from '../ui'
 import { useDemo } from '../lib/demo'
 import { useHosted } from '../lib/hosted'
 import { t } from '../lib/i18n'
@@ -17,6 +17,8 @@ import { AssistantsPanel } from './AssistantsPanel'
 import { AgentAccountsPage } from './AgentAccountsSection'
 import { AppearanceSection, SidebarSection, TaskDetailsSection } from './AppearanceSection'
 import { TabBarSection } from './TabBarSettings'
+import { AppearancePreview, SettingsWithPreview } from './AppearancePreview'
+import { SettingsDetailRow } from './SettingsDetailRow'
 import { BackupsPanel } from './BackupsPanel'
 import { AddPositionSection, QuickAddSettingsSection } from './QuickAddSettings'
 import { QuickAddNotificationSection } from './QuickAddNotificationSettings'
@@ -116,7 +118,16 @@ const PAGES: Record<string, (p: PageProps) => ReactNode> = {
   // Settings → Language and region (settings-calm D2): the language, the formats and the calendar grid on one page.
   'account/language': () => <><LanguageSection /><DateTimeSection /><CalendarSettingsSection /></>,
   // The phone UI's switch sits with how the app looks; it shows only on a phone (phone-ui-trial D3).
-  'appearance/theme': ({ user }) => <AppearanceSection author={user.name || user.email} />,
+  // settings-see-and-try D1, D3: the choices beside a preview; the sidebar and task details open as a detail view.
+  'appearance/theme': ({ user }) => (
+    <SettingsWithPreview preview={<AppearancePreview />}>
+      <AppearanceSection author={user.name || user.email} />
+      <SettingsCard title={t('Layout')} id="appearance-layout">
+        <SettingsDetailRow section="appearance" page="layout" anchor="sidebar-counts" label={t('Sidebar')} />
+        <SettingsDetailRow section="appearance" page="layout" anchor="task-open" label={t('Task details')} />
+      </SettingsCard>
+    </SettingsWithPreview>
+  ),
   'appearance/layout': () => <><SidebarSection /><TabBarSection /><TaskDetailsSection /></>,
   // Default reminders touch no server feature, so they stay usable on the demo (default-reminders D8).
   'notifications/reminders': () => <><DefaultRemindersSection /><ReminderSoundSection /><ReminderCardsSection /></>,

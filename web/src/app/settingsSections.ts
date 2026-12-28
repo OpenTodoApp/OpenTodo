@@ -39,14 +39,19 @@ export interface SettingsPage {
   line?: () => string
   /** Set apart below the rows before it on the overview, by a gap (ai-settings-clarity D1). */
   apart?: boolean
+  /**
+   * A detail view (settings-see-and-try D1): a list or a flow opened from a row of the
+   * section's page, at /settings/<section>/<id>. It is on no overview and not in the pane.
+   */
+  detail?: true
 }
 
 /**
  * Whom a page's settings apply to (OpenSpec change settings-foundation, design D4):
- * everyone on this server, or this device only. Absent means the viewer's account,
- * which needs no line.
+ * everyone on this server, or this device only. `account` says it once beside the
+ * page's title, "On all your devices" (settings-see-and-try D5); absent says nothing.
  */
-export type SettingsScope = 'server' | 'device'
+export type SettingsScope = 'server' | 'device' | 'account'
 
 export interface SettingsSection {
   id: SettingsSectionId
@@ -92,10 +97,12 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = translatedList<Sett
   },
   {
     id: 'appearance', label: msg('Appearance'), group: 'you', icon: 'palette', description: () => t('Light or dark, colour theme, density, the sidebar and how tasks open'),
+    // settings-see-and-try D1: one page with a preview; the sidebar and task details are a detail view of it.
+    scope: 'account',
     pages: pages([
       page({ id: 'theme', label: msg('Theme and density'), icon: 'palette' }),
       // The sidebar and task details, in one page (settings-calm D2); task-side-panel D1 sets how tasks open.
-      page({ id: 'layout', label: msg('Layout'), icon: 'panel-left-open', help: 'settings/appearance' }),
+      page({ id: 'layout', label: msg('Layout'), icon: 'panel-left-open', help: 'settings/appearance', detail: true }),
     ]),
   },
   // Tasks (settings-regroup D1): what was General without the features' own settings; its id stays general.
@@ -247,20 +254,21 @@ export function firstSection(user: User): SettingsSection {
  * (an admin's People) has no overview: it is that page, so the list is empty.
  */
 export function visiblePages(user: User, section: SettingsSection, hosted = getHosted()): SettingsPage[] {
-  const list = (section.pages ?? []).filter((p) => !p.visible || p.visible(user, hosted))
+  const list = (section.pages ?? []).filter((p) => !p.detail && (!p.visible || p.visible(user, hosted)))
   return list.length > 1 ? list : []
 }
 
 /** The pages a section with one visible page renders as itself (see visiblePages). */
 export function soleVisiblePage(user: User, section: SettingsSection, hosted = getHosted()): SettingsPage | null {
-  const list = (section.pages ?? []).filter((p) => !p.visible || p.visible(user, hosted))
+  const list = (section.pages ?? []).filter((p) => !p.detail && (!p.visible || p.visible(user, hosted)))
   return list.length === 1 ? list[0] : null
 }
 
-/** The sub-page for a route's page id, or null (none, unknown, or not visible). */
+/** The sub-page or detail view for a route's page id, or null (none, unknown, or not visible). */
 export function resolvePage(user: User, section: SettingsSection, id: string | undefined, hosted = getHosted()): SettingsPage | null {
   if (!id) return null
-  return visiblePages(user, section, hosted).find((p) => p.id === id) ?? null
+  const detail = (section.pages ?? []).find((p) => p.detail && p.id === id && (!p.visible || p.visible(user, hosted)))
+  return detail ?? visiblePages(user, section, hosted).find((p) => p.id === id) ?? null
 }
 
 /** Features the demo refuses in a section or one of its pages, for the note at the top. */
