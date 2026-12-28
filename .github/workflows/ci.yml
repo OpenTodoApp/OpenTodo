@@ -1549,6 +1549,45 @@ jobs:
           fi
           node scripts/release/play-upload.mjs "$GITHUB_REF_NAME" "$upload"
 
+  # The browser extension (OpenTodo Capture) in the stores: after the release of a final tag, the
+  # Firefox package goes to addons.mozilla.org (listed, Firefox desktop only) and the Chrome package
+  # to the Chrome Web Store, each only when the extension's version is newer than what the store has
+  # or reviews (scripts/release/extension-stores.mjs). The extension versions on its own, so most
+  # releases send nothing. The secrets live in the `release` environment; without them, with a
+  # review still pending or when a store refuses, the job warns and succeeds: the release never
+  # depends on it.
+  extension-stores:
+    name: Browser extension (stores)
+    # !cancelled() && !failure(): a skipped job upstream (the app builds skip on tags) must not
+    # skip publishing; plain success() is false when any job in the needs chain was skipped (1.4.0).
+    if: ${{ !cancelled() && !failure() && startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: [release]
+    environment: release
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          package-manager-cache: false
+          node-version: 24
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: opentodo-browser-extension
+          path: dist
+        continue-on-error: true
+      - name: Send the extension to addons.mozilla.org and the Chrome Web Store
+        env:
+          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+          CHROME_WEBSTORE_SERVICE_ACCOUNT_JSON: ${{ secrets.CHROME_WEBSTORE_SERVICE_ACCOUNT_JSON }}
+          CHROME_WEBSTORE_PUBLISHER_ID: ${{ secrets.CHROME_WEBSTORE_PUBLISHER_ID }}
+        run: node scripts/release/extension-stores.mjs "$GITHUB_REF_NAME" dist
+
   # TestFlight (OpenSpec change ios-distribution D5, D9): after the release, the iPhone app of a
   # final tag is archived, signed through the App Store Connect API and uploaded to TestFlight by
   # .github/workflows/ios-testflight.yml, which the owner can also run by hand for any ref, then

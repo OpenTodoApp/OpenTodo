@@ -65,12 +65,12 @@ export function releaseNotes(changelog, version, limit = NOTES_LIMIT) {
 
 const b64url = (b) => Buffer.from(b).toString('base64url')
 
-/** An OAuth access token for the service account (RFC 7523 JWT bearer grant). */
-export async function accessToken(account, fetchImpl = fetch, now = Date.now()) {
+/** An OAuth access token for the service account (RFC 7523 JWT bearer grant), for `scope` (Play's by default). */
+export async function accessToken(account, fetchImpl = fetch, now = Date.now(), scope = SCOPE) {
   const iat = Math.floor(now / 1000)
   const tokenUri = account.token_uri || 'https://oauth2.googleapis.com/token'
   const head = b64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }))
-  const claims = b64url(JSON.stringify({ iss: account.client_email, scope: SCOPE, aud: tokenUri, iat, exp: iat + 600 }))
+  const claims = b64url(JSON.stringify({ iss: account.client_email, scope, aud: tokenUri, iat, exp: iat + 600 }))
   const signature = createSign('RSA-SHA256').update(`${head}.${claims}`).sign(account.private_key)
   const res = await fetchImpl(tokenUri, {
     method: 'POST',
