@@ -1,0 +1,33 @@
+# Tasks
+
+## 1. Proposal
+
+- [x] 1.1 Stories `web/src/proposals/supporting-member.stories.tsx`; verify the accessibility gate and the maintainer's choice of the stamp and the four decorations
+- [ ] 1.2 The maintainer's yes to the words of the letter, in English and Italian; verify the approved text is the one in the code
+- [ ] 1.3 The choice in `docs/design-decisions.md`; verify `make docs-check`
+
+## 2. Server
+
+- [ ] 2.1 `user_prefs.supporter` and `supporter_look` in the schema; verify `UPDATE_OP_SCHEMA=1 go test ./internal/sync -run TestGeneratedOpSchema`, then `go test ./internal/sync`
+- [ ] 2.2 `internal/supporter`: parse and check a key against a list of public keys, with test vectors; verify `go test ./internal/supporter` with a wrong signature, an unknown version, a bad payload and a key over 512 characters
+- [ ] 2.3 `PUT /api/v1/supporter` with its policy and the demo refusal; verify `go test ./internal/httpapi -run TestSupporter` with a case for each error of the table, and the route matrix
+- [ ] 2.4 `docs/api.md` and `docs/sync.md`; verify `make docs-check` and `go test ./...`
+
+## 3. Web
+
+- [ ] 3.1 The stamps, the postmark and the choices in `web/src/app/supporter/`; verify `npx vitest run src/app/supporter`
+- [ ] 3.2 The support card of About, for a member, for others and in a native shell; verify `npx vitest run src/app/supporter/about.test.tsx`
+- [ ] 3.3 The arrival with its letter, from a pasted key and from the address; verify a test that closing the envelope stores nothing and that the fragment leaves the address
+- [ ] 3.4 The album, the postcard and its PNG; verify their tests and a saved picture opened by hand
+- [ ] 3.5 The stamp in the account row and the postmark in Today; verify `node scripts/e2e-layout.mjs` and `make shots` at 1280 and 390 px, light and dark
+- [ ] 3.6 Words in every language and stories; verify `make ui-lint`, `npm test`, `npm run build` and `make bundle-budget`
+
+## 4. The page on open-todo.app
+
+- [ ] 4.1 Its own change in OpenTodoWebsite, live before 4.2; verify a key made there is accepted by a server built from this change
+- [ ] 4.2 Get my badge links to it; verify the whole way with a real supporter's account
+
+## 5. Close
+
+- [ ] 5.1 A page for people in `docs/`, `changelog.d/Added/supporting-member.md`; verify `make docs` and `make docs-check`
+- [ ] 5.2 Security review of the diff, with a "Security" section in the pull request; `make check`; `openspec validate --all --strict`; delete the proposal stories; archive
