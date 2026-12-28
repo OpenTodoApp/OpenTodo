@@ -93,7 +93,7 @@ describe('preference', () => {
     const user = { id: 'u1', email: 'ada@example.com', name: 'Ada', role: 'member' as const, createdAt: 1 }
     for (const q of ['full task titles', 'truncate', 'wrap']) {
       const hits = searchSettingsRanked(q, user as never).map((h) => h.entry)
-      expect(hits.some((e) => e.anchor === 'appearance-titles' && e.page === 'theme')).toBe(true)
+      expect(hits.some((e) => e.anchor === 'appearance-titles' && e.section === 'appearance' && !e.page)).toBe(true)
     }
   })
 })

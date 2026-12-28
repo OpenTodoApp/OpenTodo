@@ -239,7 +239,8 @@ describe('opening a section', () => {
     // From 1024 px the list of pages is the pane beside the section's first page (settings-calm D1).
     const rows = (u: User, id: SettingsSectionId) => [...render(u, id).matchAll(/data-settings-pane-page="([a-z-]+)"/g)].map((m) => m[1])
     expect(rows(member, 'account')).toEqual(['profile', 'security', 'language', 'invitations'])
-    expect(rows(member, 'appearance')).toEqual(['theme', 'layout'])
+    // settings-see-and-try D1: one page, its sidebar and task details a detail view.
+    expect(rows(member, 'appearance')).toEqual([])
     expect(rows(member, 'general')).toEqual(['start', 'priorities', 'tasks', 'keyboard'])
     expect(rows(member, 'features')).toEqual(['all', 'focus', 'notes', 'maps'])
     expect(rows(member, 'notifications')).toEqual(['reminders', 'push', 'channels', 'digest'])

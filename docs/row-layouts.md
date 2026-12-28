@@ -13,7 +13,7 @@ order: 19
 
 Task rows come in two layouts:
 
-- **One line** (the default): the title, with the date, project, labels, estimate and assignee in columns on the right that give way as the window narrows. A long title wraps onto a second line and ends with **…** after that; rest the pointer on it to read it all, or open the task. A phone shows the same two lines, with the date beside the first, and so do its other lists: Notes, the calendar's day lists, Close the day and search results. To read every title whole, turn on **Settings › Appearance › Theme and density › Show full task titles**.
+- **One line** (the default): the title, with the date, project, labels, estimate and assignee in columns on the right that give way as the window narrows. A long title wraps onto a second line and ends with **…** after that; rest the pointer on it to read it all, or open the task. A phone shows the same two lines, with the date beside the first, and so do its other lists: Notes, the calendar's day lists, Close the day and search results. To read every title whole, turn on **Settings › Appearance › Show full task titles**.
 - **Detailed**: the title (two lines if it needs them), the parent task's name when the parent isn't shown just above, then one line with the date and time, the **priority** (bars and the letters P1, P2 or P3, or [your name for the level](priorities.md)), the deadline, the start date, the project, the estimate and the assignee, and the labels: as many as fit the row, then **+2** for the rest. Hover or focus the labels to read every name. On a phone or with a large text size the line wraps, so nothing is cut off. Between the title and that line come the first two lines of the task's **notes**, completed tasks included.
 
 The date stays on the row in both layouts. By default, a one-line row shows priority bars (three for priority 1, two for priority 2, one for priority 3) after the title, and screen readers read "Priority 1".
@@ -22,11 +22,11 @@ In desktop lists a faint line separates each top-level task and its subtasks fro
 
 ## For every list
 
-**Settings › Appearance › Theme and density › Task rows** picks the layout of every list: Today, Upcoming, the Inbox, search results and every view, project and label without its own choice. It syncs to your devices.
+**Settings › Appearance › Task rows** picks the layout of every list: Today, Upcoming, the Inbox, search results and every view, project and label without its own choice. It syncs to your devices.
 
 ## Priority circles
 
-**Settings › Appearance › Theme and density › Priority circles**: **Filled** (the default) fills the P1 and P2 circles, **Outline only** keeps just their coloured borders. It syncs to your devices.
+**Settings › Appearance › Priority circles**: **Filled** (the default) fills the P1 and P2 circles, **Outline only** keeps just their coloured borders. It syncs to your devices.
 
 ## For one view, project or label
 

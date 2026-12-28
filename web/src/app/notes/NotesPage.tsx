@@ -62,7 +62,7 @@ import { TemplatePicker } from './TemplatePicker'
 import { mutate } from '../../lib/ops'
 import { shelveTickedNotes, useNoteBulk } from './NoteBulkActions'
 import { NoteTasks, TodayCard, useTodayNoteId } from './NotesHome'
-import { COLLECTION_EVENT, noteCollections, NOTE_TOKENS_KEY } from './noteCollections'
+import { COLLECTION_EVENT, noteCollections, NOTE_TOKENS_KEY, takeCollectionParam } from './noteCollections'
 import { openNote } from './openNote'
 import { LIST_READY, perfMark, SEARCH_RESULTS } from '../../lib/perfMarks'
 import { loadLinkedReferences } from '../linkedRefsChunk'
@@ -80,6 +80,8 @@ export { NOTE_TOKENS_KEY }
 
 /** The stored chips, else the stored filters of an earlier version as chips. */
 export function readNoteTokens(): NoteToken[] {
+  const asked = takeCollectionParam() // /notes?project=<id> (project-notes-native D2)
+  if (asked) return asked
   const stored = readJSON<NoteToken[] | null>(NOTE_TOKENS_KEY, null, parseStoredTokens)
   return stored ?? tokensFromFilters(readNoteFilters(), { projects: [], labels: [], notes: [] })
 }

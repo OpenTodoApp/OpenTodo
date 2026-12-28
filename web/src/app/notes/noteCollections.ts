@@ -27,3 +27,22 @@ export function openCollection(id: string, name: string) {
   window.dispatchEvent(new CustomEvent(COLLECTION_EVENT, { detail: tokens }))
   navigate({ view: 'notes' })
 }
+
+/** The address of Notes narrowed to a project (project-notes-native D2), for a native list that opens a route. */
+export function collectionPath(id: string): string {
+  return `/notes?project=${encodeURIComponent(id)}`
+}
+
+/** The project of `/notes?project=<id>`, taken once as the page's chip and dropped from the address. */
+export function takeCollectionParam(): { key: 'in'; id: string; name: string }[] | null {
+  const params = new URLSearchParams(location.search)
+  const id = params.get('project')
+  if (!id) return null
+  params.delete('project')
+  const rest = params.toString()
+  history.replaceState(history.state, '', `${location.pathname}${rest ? `?${rest}` : ''}`)
+  // The chip shows the project's current name; the name is looked up by id (noteQuery chipText).
+  const tokens = [{ key: 'in' as const, id, name: '' }]
+  writeJSON(NOTE_TOKENS_KEY, tokens)
+  return tokens
+}
