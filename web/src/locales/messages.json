@@ -2816,6 +2816,7 @@
     "web/src/app/Setup.tsx",
     "web/src/app/TriageView.tsx",
     "web/src/app/focus/FocusView.tsx",
+    "web/src/app/help/HelpView.tsx",
     "web/src/app/palette/CommandPalette.tsx",
     "web/src/app/people/AddressBooks.tsx",
     "web/src/app/people/ImportPeople.tsx",
@@ -8045,7 +8046,7 @@
   "Food|icon category": [
     "web/src/ui/icons/catalogue.ts"
   ],
-  "For Chromium and Firefox, in the repository under {path}.": [
+  "For Firefox, and for Chrome, Edge, Brave and other Chromium browsers.": [
     "web/src/lib/settingsCopy.ts"
   ],
   "For Gmail and similar services, an app password.": [
@@ -18467,6 +18468,7 @@
     "web/src/app/SidebarFooter.tsx",
     "web/src/app/calendar/EventEditor.tsx",
     "web/src/app/focus/FocusView.tsx",
+    "web/src/app/help/HelpView.tsx",
     "web/src/app/palette/entries.ts",
     "web/src/app/palette/index.ts",
     "web/src/app/surfaces/sidebarView.ts",

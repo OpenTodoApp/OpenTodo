@@ -1,0 +1,1 @@
+- **The calendar can be your start view.** Settings → Tasks → Start view now lists Day, Week, Month, Quarter and Plan.

@@ -583,7 +583,7 @@ export const SETTINGS_COPY = {
     learnMore: 'settings/capture',
     rows: {
       bookmarklet: { label: msg('Bookmarklet'), description: msg('Drag <strong>Add to OpenTodo</strong> to your bookmarks bar, then click it on any page.') },
-      extension: { label: msg('Browser extension'), description: msg('For Chromium and Firefox, in the repository under {path}.') },
+      extension: { label: msg('Browser extension'), description: msg('For Firefox, and for Chrome, Edge, Brave and other Chromium browsers.') },
       outlook: { label: msg('Outlook'), description: msg("Make an email a task. Download this server's add-in, then add it in Outlook from a file.") },
       outlookHttp: { label: msg('Outlook'), description: msg('Outlook loads add-ins only from https. Open OpenTodo over https to download it.') },
       phone: { label: msg('On a phone'), description: msg("Install the app and use your phone's share menu.") },

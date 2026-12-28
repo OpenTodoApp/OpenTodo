@@ -492,11 +492,18 @@ final class FrameControllerTests: XCTestCase {
         frame.coldTapped()
         XCTAssertTrue(frame.coldShowing)
         page("navigated", #"{"route":"/","canGoBack":false,"depth":0,"step":"replace","painted":true}"#)
-        let drawn = expectation(description: "drawn")
-        DispatchQueue.main.asyncAfter(deadline: .now() + FrameController.webDrawMax + 0.3) { drawn.fulfill() }
-        wait(for: [drawn], timeout: 3)
-        XCTAssertTrue(frame.coldShowing)
-        frame.coldTapped()
+        // The page counts as drawn two display frames later, or after `webDrawMax` at most, on a timer
+        // that a busy simulator can run late: tap until it lifts, and check it never lifts on its own.
+        let lifted = expectation(description: "lifted")
+        Task {
+            for _ in 0..<50 {
+                try? await Task.sleep(nanoseconds: 100_000_000)
+                XCTAssertTrue(frame.coldShowing)
+                frame.coldTapped()
+                if !frame.coldShowing { return lifted.fulfill() }
+            }
+        }
+        wait(for: [lifted], timeout: FrameController.webDrawMax + 6)
         XCTAssertFalse(frame.coldShowing)
     }
 

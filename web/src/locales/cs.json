@@ -2092,7 +2092,7 @@
   "Follow quick add ({language})": "Řídit se rychlým přidáním ({language})",
   "Font": "Písmo",
   "Food|icon category": "Jídlo",
-  "For Chromium and Firefox, in the repository under {path}.": "Pro Chromium a Firefox v repozitáři pod {path}.",
+  "For Firefox, and for Chrome, Edge, Brave and other Chromium browsers.": "Pro Firefox a pro Chrome, Edge, Brave a další prohlížeče Chromium.",
   "For Gmail and similar services, an app password.": "Pro Gmail a podobné služby heslo aplikace.",
   "For apps like Gemini, ChatGPT or Claude that sign in with OAuth.": "Pro aplikace jako Gemini, ChatGPT nebo Claude, které se přihlašují přes OAuth.",
   "For each item": "Pro každou položku",
