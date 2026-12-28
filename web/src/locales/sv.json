@@ -8576,7 +8576,6 @@
   "Call": "Ring",
   "Choose all {n}": "Välj alla {n}",
   "Edit person": "Redigera person",
-  "Export your contacts as a vCard file (.vcf) from iCloud, Google or your phone, then choose who to add.": "Exportera dina kontakter som en vCard-fil (.vcf) från iCloud, Google eller telefonen och välj sedan vilka du vill lägga till.",
   "Find people": "Hitta personer",
   "Hide from AI apps": "Dölj för AI-appar",
   "Import contacts": "Importera kontakter",
@@ -8599,7 +8598,6 @@
   "To remember": "Att komma ihåg",
   "To talk about": "Att prata om",
   "Ways to reach them": "Så når du dem",
-  "vCard file": "vCard-fil",
   "{n, plural, =0 {Add people} one {Add # person} other {Add # people}}": "{n, plural, =0 {Lägg till personer} one {Lägg till # person} other {Lägg till # personer}}",
   "{n, plural, one {# person added} other {# people added}}": "{n, plural, one {# person tillagd} other {# personer tillagda}}",
   "{name} added": "{name} har lagts till",
@@ -8608,5 +8606,15 @@
   "{name} pinned": "{name} har fästs",
   "{name} unpinned": "{name} har lossats",
   "{name} updated": "{name} har uppdaterats",
-  "Next meetings": "Nästa möten"
+  "Next meetings": "Nästa möten",
+  "Address book read": "Adressbok läst",
+  "Create an app-specific password at your provider. It is used once and not stored.": "Skapa ett applösenord hos din leverantör. Det används en gång och sparas inte.",
+  "Find contacts": "Hitta kontakter",
+  "The address book could not be read. Check the server’s address and try again.": "Adressboken kunde inte läsas. Kontrollera serverns adress och försök igen.",
+  "The server refused the username or the app password.": "Servern avvisade användarnamnet eller applösenordet.",
+  "This account has no address book.": "Det här kontot har ingen adressbok.",
+  "This address book has more than 5,000 contacts.": "Den här adressboken har fler än 5 000 kontakter.",
+  "This address book is empty.": "Den här adressboken är tom.",
+  "Other address book…": "En annan adressbok…",
+  "vCard file (.vcf)…": "vCard-fil (.vcf)…"
 }

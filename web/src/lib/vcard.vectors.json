@@ -1,0 +1,126 @@
+[
+  {
+    "name": "an iPhone card: labels, folded lines, an address, no photo",
+    "vcard": "BEGIN:VCARD\r\nVERSION:3.0\r\nN:Bianchi;Marta;;;\r\nFN:Marta Bianchi\r\nNICKNAME:Marti\r\nORG:Acme\\, Inc.;Research;\r\nTITLE:Chemist\r\nitem1.EMAIL;type=INTERNET:marta@example.org\r\nitem1.X-ABLabel:_$!<School>!$_\r\nTEL;type=CELL;type=VOICE:+39 333 1234567\r\nADR;type=HOME:;;Via Roma 1;Torino;TO;10121;Italia\r\nNOTE:Likes tea\\nand very long li\r\n nes that are folded\r\nPHOTO;ENCODING=b;TYPE=JPEG:/9j/4AAQSkZJRgABAQ\r\n AAAQABAAD=\r\nEND:VCARD\r\n",
+    "people": [
+      {
+        "name": "Marta Bianchi",
+        "nickname": "Marti",
+        "about": "Chemist, Acme, Inc., Research",
+        "remember": "Likes tea\nand very long lines that are folded",
+        "ways": [
+          {
+            "kind": "email",
+            "label": "School",
+            "value": "marta@example.org"
+          },
+          {
+            "kind": "phone",
+            "label": "mobile",
+            "value": "+39 333 1234567"
+          },
+          {
+            "kind": "address",
+            "label": "home",
+            "value": "Via Roma 1, 10121 Torino, TO, Italia"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "versions 2.1 and 4.0",
+    "vcard": "BEGIN:VCARD\nVERSION:2.1\nN;CHARSET=UTF-8;ENCODING=QUOTED-PRINTABLE:P=C3=A9rez;Jos=\n=C3=A9;;;\nTEL;HOME:12345678\nEND:VCARD\nBEGIN:VCARD\nVERSION:4.0\nFN:Ada\nTEL;VALUE=uri;TYPE=\"voice,work\":tel:+44-20-5550-100\nEND:VCARD",
+    "people": [
+      {
+        "name": "José Pérez",
+        "nickname": "",
+        "about": "",
+        "remember": "",
+        "ways": [
+          {
+            "kind": "phone",
+            "label": "home",
+            "value": "12345678"
+          }
+        ]
+      },
+      {
+        "name": "Ada",
+        "nickname": "",
+        "about": "",
+        "remember": "",
+        "ways": [
+          {
+            "kind": "phone",
+            "label": "work",
+            "value": "+44-20-5550-100"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "a card without a name takes its company or address; groups and empty cards are left out",
+    "vcard": "BEGIN:VCARD\nFN:\nORG:Acme;\nEND:VCARD\nBEGIN:VCARD\nEMAIL:someone@example.org\nEND:VCARD\nBEGIN:VCARD\nFN:Family\nX-ADDRESSBOOKSERVER-KIND:group\nEND:VCARD\nBEGIN:VCARD\nEND:VCARD",
+    "people": [
+      {
+        "name": "Acme",
+        "nickname": "",
+        "about": "",
+        "remember": "",
+        "ways": []
+      },
+      {
+        "name": "someone@example.org",
+        "nickname": "",
+        "about": "",
+        "remember": "",
+        "ways": [
+          {
+            "kind": "email",
+            "label": "",
+            "value": "someone@example.org"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "another kind of file holds nobody",
+    "vcard": "name,phone\nMarta,1",
+    "people": []
+  },
+  {
+    "name": "a trailing backslash, an empty address and a link",
+    "vcard": "BEGIN:VCARD\nFN:Bo\\\nADR:;;;;;;\nitem2.URL:https://bo.example\nitem2.X-ABLABEL:Blog\nEND:VCARD",
+    "people": [
+      {
+        "name": "Bo\\",
+        "nickname": "",
+        "about": "",
+        "remember": "",
+        "ways": [
+          {
+            "kind": "link",
+            "label": "Blog",
+            "value": "https://bo.example"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "a name longer than a person may have is cut",
+    "vcard": "BEGIN:VCARD\nFN:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nEND:VCARD",
+    "people": [
+      {
+        "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "nickname": "",
+        "about": "",
+        "remember": "",
+        "ways": []
+      }
+    ]
+  }
+]

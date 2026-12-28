@@ -8576,7 +8576,6 @@
   "Call": "Позвонить",
   "Choose all {n}": "Выбрать все: {n}",
   "Edit person": "Изменить данные человека",
-  "Export your contacts as a vCard file (.vcf) from iCloud, Google or your phone, then choose who to add.": "Экспортируйте контакты в файл vCard (.vcf) из iCloud, Google или телефона, а затем выберите, кого добавить.",
   "Find people": "Найти людей",
   "Hide from AI apps": "Скрыть от ИИ-приложений",
   "Import contacts": "Импортировать контакты",
@@ -8599,7 +8598,6 @@
   "To remember": "Запомнить",
   "To talk about": "Обсудить",
   "Ways to reach them": "Как связаться",
-  "vCard file": "Файл vCard",
   "{n, plural, =0 {Add people} one {Add # person} other {Add # people}}": "{n, plural, =0 {Добавить людей} one {Добавить # человека} few {Добавить # человека} many {Добавить # человек} other {Добавить # человека}}",
   "{n, plural, one {# person added} other {# people added}}": "{n, plural, one {Добавлен # человек} few {Добавлены # человека} many {Добавлено # человек} other {Добавлено # человека}}",
   "{name} added": "Добавлено: {name}",
@@ -8608,5 +8606,15 @@
   "{name} pinned": "Закреплено: {name}",
   "{name} unpinned": "Откреплено: {name}",
   "{name} updated": "Обновлено: {name}",
-  "Next meetings": "Ближайшие встречи"
+  "Next meetings": "Ближайшие встречи",
+  "Address book read": "Адресная книга прочитана",
+  "Create an app-specific password at your provider. It is used once and not stored.": "Создайте пароль приложения у своего провайдера. Он используется один раз и не сохраняется.",
+  "Find contacts": "Найти контакты",
+  "The address book could not be read. Check the server’s address and try again.": "Не удалось прочитать адресную книгу. Проверьте адрес сервера и попробуйте ещё раз.",
+  "The server refused the username or the app password.": "Сервер отклонил имя пользователя или пароль приложения.",
+  "This account has no address book.": "В этой учётной записи нет адресной книги.",
+  "This address book has more than 5,000 contacts.": "В этой адресной книге больше 5000 контактов.",
+  "This address book is empty.": "Эта адресная книга пуста.",
+  "Other address book…": "Другая адресная книга…",
+  "vCard file (.vcf)…": "Файл vCard (.vcf)…"
 }

@@ -251,6 +251,7 @@ var demoRules = []demoRule{
 	// Calendar sync would send a visitor's password to a visitor's server, or
 	// sign in to Google (calendar-two-way): every method.
 	{"Calendar sync", false, prefix("/api/v1/calendar-sync")},
+	{"Address books", false, exact("/api/v1/people/contacts")}, // the same, for contacts (people-address-book)
 	{"Calendar sync", false, prefix("/api/v1/settings/calendar-sync")},
 	// Automation rules write on the server on a visitor's behalf and can send
 	// webhooks (automation-rules D9): every method; nothing runs on a demo.

@@ -8576,7 +8576,6 @@
   "Call": "اتصال",
   "Choose all {n}": "اختيار الكل ({n})",
   "Edit person": "تعديل الشخص",
-  "Export your contacts as a vCard file (.vcf) from iCloud, Google or your phone, then choose who to add.": "صدّر جهات اتصالك كملف vCard ‏(.vcf) من iCloud أو Google أو هاتفك، ثم اختر من تريد إضافته.",
   "Find people": "البحث عن أشخاص",
   "Hide from AI apps": "إخفاء عن تطبيقات الذكاء الاصطناعي",
   "Import contacts": "استيراد جهات الاتصال",
@@ -8599,7 +8598,6 @@
   "To remember": "للتذكّر",
   "To talk about": "للحديث عنه",
   "Ways to reach them": "طرق التواصل",
-  "vCard file": "ملف vCard",
   "{n, plural, =0 {Add people} one {Add # person} other {Add # people}}": "{n, plural, =0 {إضافة أشخاص} one {إضافة شخص واحد} two {إضافة شخصين} few {إضافة # أشخاص} many {إضافة # شخصًا} other {إضافة # شخص}}",
   "{n, plural, one {# person added} other {# people added}}": "{n, plural, one {أُضيف شخص واحد} two {أُضيف شخصان} few {أُضيف # أشخاص} many {أُضيف # شخصًا} other {أُضيف # شخص}}",
   "{name} added": "أُضيف {name}",
@@ -8608,5 +8606,15 @@
   "{name} pinned": "ثُبّت {name}",
   "{name} unpinned": "أُلغي تثبيت {name}",
   "{name} updated": "حُدّث {name}",
-  "Next meetings": "الاجتماعات القادمة"
+  "Next meetings": "الاجتماعات القادمة",
+  "Address book read": "قُرئ دفتر العناوين",
+  "Create an app-specific password at your provider. It is used once and not stored.": "أنشئ كلمة مرور خاصة بالتطبيق لدى مزوّدك. تُستخدم مرة واحدة ولا تُحفظ.",
+  "Find contacts": "البحث عن جهات الاتصال",
+  "The address book could not be read. Check the server’s address and try again.": "تعذّرت قراءة دفتر العناوين. تحقق من عنوان الخادم وحاول مرة أخرى.",
+  "The server refused the username or the app password.": "رفض الخادم اسم المستخدم أو كلمة مرور التطبيق.",
+  "This account has no address book.": "لا يوجد دفتر عناوين في هذا الحساب.",
+  "This address book has more than 5,000 contacts.": "يحتوي دفتر العناوين هذا على أكثر من 5000 جهة اتصال.",
+  "This address book is empty.": "دفتر العناوين هذا فارغ.",
+  "Other address book…": "دفتر عناوين آخر…",
+  "vCard file (.vcf)…": "ملف vCard (‎.vcf)…"
 }

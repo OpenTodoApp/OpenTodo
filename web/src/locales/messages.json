@@ -1620,6 +1620,9 @@
     "web/src/app/people/PersonForm.tsx",
     "web/src/app/people/PersonPage.tsx"
   ],
+  "Address book read": [
+    "web/src/app/auditFormat.ts"
+  ],
   "Address logging": [
     "web/src/app/auditFormat.ts"
   ],
@@ -2240,7 +2243,8 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "App password": [
-    "web/src/app/CalendarSyncDialogs.tsx"
+    "web/src/app/CalendarSyncDialogs.tsx",
+    "web/src/app/people/AddressBooks.tsx"
   ],
   "App password created": [
     "web/src/app/CaldavPanel.tsx"
@@ -2783,6 +2787,8 @@
     "web/src/app/TriageView.tsx",
     "web/src/app/focus/FocusView.tsx",
     "web/src/app/palette/CommandPalette.tsx",
+    "web/src/app/people/AddressBooks.tsx",
+    "web/src/app/people/ImportPeople.tsx",
     "web/src/app/review/StepCard.tsx",
     "web/src/ui/ActionMenu.tsx",
     "web/src/ui/overlay/Popover.tsx"
@@ -3382,7 +3388,6 @@
     "web/src/app/locations/PlacesView.tsx",
     "web/src/app/noteCommentsView.tsx",
     "web/src/app/notes/TranscribeDialog.tsx",
-    "web/src/app/people/ImportPeople.tsx",
     "web/src/app/people/PersonForm.tsx",
     "web/src/app/profile/ProfileSection.tsx",
     "web/src/app/routines/DescribeIt.tsx",
@@ -4902,6 +4907,9 @@
   ],
   "Create an app-specific password at your provider. It is stored on your server and never shown again.": [
     "web/src/app/CalendarSyncDialogs.tsx"
+  ],
+  "Create an app-specific password at your provider. It is used once and not stored.": [
+    "web/src/app/people/AddressBooks.tsx"
   ],
   "Create app password": [
     "web/src/app/CaldavPanel.tsx"
@@ -7391,9 +7399,6 @@
   "Export time entries": [
     "web/src/app/review/StatsView.tsx"
   ],
-  "Export your contacts as a vCard file (.vcf) from iCloud, Google or your phone, then choose who to add.": [
-    "web/src/app/people/ImportPeople.tsx"
-  ],
   "Export, import, sync status and archived projects": [
     "web/src/app/settingsSections.ts"
   ],
@@ -7714,6 +7719,9 @@
   ],
   "Find calendars": [
     "web/src/app/CalendarSyncDialogs.tsx"
+  ],
+  "Find contacts": [
+    "web/src/app/people/AddressBooks.tsx"
   ],
   "Find habits": [
     "web/src/lib/rules/sentence.ts"
@@ -14610,6 +14618,9 @@
   "Other MCP clients": [
     "web/src/app/AssistantsPanel.tsx"
   ],
+  "Other address book…": [
+    "web/src/app/people/ImportPeople.tsx"
+  ],
   "Other app": [
     "web/src/app/OAuthClients.tsx"
   ],
@@ -17965,6 +17976,7 @@
   "Server": [
     "web/src/app/CalendarSyncDialogs.tsx",
     "web/src/app/NotificationChannelEditor.tsx",
+    "web/src/app/people/AddressBooks.tsx",
     "web/src/app/settingsSections.ts"
   ],
   "Server address": [
@@ -20274,6 +20286,9 @@
   "The address after sending must start with https:// or http://": [
     "web/src/app/desk/FormBuilder.tsx"
   ],
+  "The address book could not be read. Check the server’s address and try again.": [
+    "web/src/lib/i18n/errors.ts"
+  ],
   "The address is on a private network the server owner has not allowed.": [
     "web/src/app/NotificationChannels.tsx"
   ],
@@ -21111,6 +21126,9 @@
   "The server refused the file ({status}).": [
     "web/src/lib/attachments.ts"
   ],
+  "The server refused the username or the app password.": [
+    "web/src/lib/i18n/errors.ts"
+  ],
   "The server rejected the test request ({status}: {reason}). A reverse proxy or a redirect may have changed it on the way; the provider was not asked.": [
     "web/src/app/assistant/testRequestError.ts"
   ],
@@ -21438,6 +21456,9 @@
   "This account has been deactivated. Ask the server owner or an admin.": [
     "web/src/lib/i18n/errors.ts"
   ],
+  "This account has no address book.": [
+    "web/src/lib/i18n/errors.ts"
+  ],
   "This account has no calendar that holds events.": [
     "web/src/app/CalendarSyncPanel.tsx",
     "web/src/lib/i18n/errors.ts"
@@ -21463,6 +21484,12 @@
   ],
   "This address already has an account": [
     "web/src/app/EmailScreens.tsx"
+  ],
+  "This address book has more than 5,000 contacts.": [
+    "web/src/lib/i18n/errors.ts"
+  ],
+  "This address book is empty.": [
+    "web/src/app/people/AddressBooks.tsx"
   ],
   "This address is not confirmed yet.": [
     "web/src/lib/settingsCopy.ts"
@@ -23870,7 +23897,8 @@
   ],
   "Username": [
     "web/src/app/BackupsPanel.tsx",
-    "web/src/app/CalendarSyncDialogs.tsx"
+    "web/src/app/CalendarSyncDialogs.tsx",
+    "web/src/app/people/AddressBooks.tsx"
   ],
   "Users": [
     "web/src/app/UsersPanel.tsx",
@@ -27523,7 +27551,7 @@
   "users and invitations": [
     "web/src/app/settingsSections.ts"
   ],
-  "vCard file": [
+  "vCard file (.vcf)…": [
     "web/src/app/people/ImportPeople.tsx"
   ],
   "value": [

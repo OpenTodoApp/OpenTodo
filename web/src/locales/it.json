@@ -8575,7 +8575,6 @@
   "Call": "Chiama",
   "Choose all {n}": "Scegli tutte e {n}",
   "Edit person": "Modifica persona",
-  "Export your contacts as a vCard file (.vcf) from iCloud, Google or your phone, then choose who to add.": "Esporta i contatti come file vCard (.vcf) da iCloud, Google o dal telefono, poi scegli chi aggiungere.",
   "Find people": "Cerca persone",
   "Import contacts": "Importa contatti",
   "Linked to {name}": "Collegato a {name}",
@@ -8595,7 +8594,6 @@
   "To remember": "Da ricordare",
   "To talk about": "Da parlarne",
   "Ways to reach them": "Come contattarla",
-  "vCard file": "File vCard",
   "{name} added": "{name}: persona aggiunta",
   "{name} deleted": "{name}: persona eliminata",
   "{name} pinned": "{name}: persona fissata",
@@ -8608,5 +8606,15 @@
   "Show to AI apps": "Mostra alle app AI",
   "{name} hidden from AI apps": "{name}: nascosto alle app AI",
   "AI apps can see {name}": "Le app AI possono vedere {name}",
-  "Next meetings": "Prossimi incontri"
+  "Next meetings": "Prossimi incontri",
+  "Address book read": "Rubrica letta",
+  "Create an app-specific password at your provider. It is used once and not stored.": "Crea una password per app presso il tuo fornitore. Si usa una volta sola e non viene salvata.",
+  "Find contacts": "Trova contatti",
+  "The address book could not be read. Check the server’s address and try again.": "Non è stato possibile leggere la rubrica. Controlla l’indirizzo del server e riprova.",
+  "The server refused the username or the app password.": "Il server ha rifiutato il nome utente o la password per app.",
+  "This account has no address book.": "Questo account non ha una rubrica.",
+  "This address book has more than 5,000 contacts.": "Questa rubrica ha più di 5.000 contatti.",
+  "This address book is empty.": "Questa rubrica è vuota.",
+  "Other address book…": "Un’altra rubrica…",
+  "vCard file (.vcf)…": "File vCard (.vcf)…"
 }

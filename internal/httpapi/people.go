@@ -13,6 +13,8 @@ import (
 // full tokens only: an assistant uses the MCP tools, behind the user's switch.
 
 func (s *Server) registerPeopleRoutes(mux *routes) {
+	calsyncOn := switchGate(s.calsyncOn, "calendar_sync_disabled", "the server owner has not enabled calendar sync")
+	mux.handle("POST /api/v1/people/contacts", signedIn.Recent().FullTokens().DemoDenied(), calsyncOn(s.handlePeopleContacts))
 	mux.handle("GET /api/v1/people/{id}/tasks", signedIn.FullTokens(), s.handlePersonTasks)
 	mux.handle("PUT /api/v1/people/{id}/tasks/{task}", signedIn.FullTokens(), s.handleLinkPersonTask)
 	mux.handle("DELETE /api/v1/people/{id}/tasks/{task}", signedIn.FullTokens(), s.handleUnlinkPersonTask)

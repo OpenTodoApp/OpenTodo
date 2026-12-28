@@ -8575,7 +8575,6 @@
   "Call": "Zadzwoń",
   "Choose all {n}": "Wybierz wszystkie ({n})",
   "Edit person": "Edytuj osobę",
-  "Export your contacts as a vCard file (.vcf) from iCloud, Google or your phone, then choose who to add.": "Wyeksportuj kontakty jako plik vCard (.vcf) z iCloud, Google lub telefonu, a potem wybierz, kogo dodać.",
   "Find people": "Szukaj osób",
   "Import contacts": "Importuj kontakty",
   "Linked to {name}": "Powiązano: {name}",
@@ -8595,7 +8594,6 @@
   "To remember": "Do zapamiętania",
   "To talk about": "Do omówienia",
   "Ways to reach them": "Jak się skontaktować",
-  "vCard file": "Plik vCard",
   "{name} added": "Dodano: {name}",
   "{name} deleted": "Usunięto: {name}",
   "{name} pinned": "Przypięto: {name}",
@@ -8608,5 +8606,15 @@
   "Show to AI apps": "Pokaż aplikacjom AI",
   "{name} hidden from AI apps": "{name}: ukryto przed aplikacjami AI",
   "AI apps can see {name}": "Aplikacje AI widzą: {name}",
-  "Next meetings": "Najbliższe spotkania"
+  "Next meetings": "Najbliższe spotkania",
+  "Address book read": "Odczytano książkę adresową",
+  "Create an app-specific password at your provider. It is used once and not stored.": "Utwórz hasło aplikacji u swojego dostawcy. Zostanie użyte raz i nie będzie zapisane.",
+  "Find contacts": "Znajdź kontakty",
+  "The address book could not be read. Check the server’s address and try again.": "Nie udało się odczytać książki adresowej. Sprawdź adres serwera i spróbuj ponownie.",
+  "The server refused the username or the app password.": "Serwer odrzucił nazwę użytkownika albo hasło aplikacji.",
+  "This account has no address book.": "To konto nie ma książki adresowej.",
+  "This address book has more than 5,000 contacts.": "Ta książka adresowa ma ponad 5000 kontaktów.",
+  "This address book is empty.": "Ta książka adresowa jest pusta.",
+  "Other address book…": "Inna książka adresowa…",
+  "vCard file (.vcf)…": "Plik vCard (.vcf)…"
 }
