@@ -53,7 +53,7 @@ func ask(c *http.Client, req *http.Request, v any) (int, error) {
 // Person is who signed in with GitHub.
 type Person struct {
 	NodeID string `json:"node_id"`
-	Login  string `json:"login"`
+	ID     int64  `json:"id"`
 }
 
 // GitHub signs people in, asking for no scope, and asks GitHub, as the
@@ -99,7 +99,7 @@ func (g *GitHub) identify(ctx context.Context, code, redirect, verifier string) 
 	}
 	req.Header.Set("Authorization", "Bearer "+tok.AccessToken)
 	var p Person
-	if _, err := ask(g.client, req, &p); err != nil || p.NodeID == "" || p.Login == "" {
+	if _, err := ask(g.client, req, &p); err != nil || p.NodeID == "" || p.ID == 0 {
 		return nil, errUnavailable
 	}
 	return &p, nil
@@ -217,9 +217,11 @@ func (c *Coffee) supported(ctx context.Context, wanted map[string]bool) (map[str
 				if err != nil {
 					return nil, errUnavailable
 				}
-				for _, e := range []string{foldEmail(r.PayerEmail), foldEmail(r.SupportEmail)} {
+				for _, address := range []string{r.PayerEmail, r.SupportEmail} {
+					address = strings.TrimSpace(address)
+					e := foldEmail(address)
 					if have, ok := found[e]; wanted[e] && (!ok || day.Before(have.Since)) {
-						found[e] = Supported{Since: day}
+						found[e] = Supported{Since: day, Email: address}
 					}
 				}
 			}

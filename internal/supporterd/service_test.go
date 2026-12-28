@@ -38,7 +38,7 @@ type world struct {
 	now        time.Time
 	sponsor    string // createdAt, "" for none
 	graphql    string // a whole answer instead
-	login      string
+	id         int
 	rows, subs string // JSON arrays
 	down       bool
 	withdrawn  int
@@ -52,7 +52,7 @@ type world struct {
 func newWorld(t *testing.T) *world {
 	key := ed25519.NewKeyFromSeed(make([]byte, 32))
 	pub, _ := key.Public().(ed25519.PublicKey)
-	w := &world{t: t, now: time.Date(2027, 3, 1, 12, 0, 0, 0, time.UTC), login: "ada", rows: "[]", subs: "[]", pub: supporter.Verifier{pub}}
+	w := &world{t: t, now: time.Date(2027, 3, 1, 12, 0, 0, 0, time.UTC), id: 7, rows: "[]", subs: "[]", pub: supporter.Verifier{pub}}
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /login/oauth/access_token", func(rw http.ResponseWriter, r *http.Request) {
 		w.verifier = r.FormValue("code_verifier")
@@ -67,7 +67,7 @@ func newWorld(t *testing.T) *world {
 			rw.WriteHeader(http.StatusUnauthorized)
 			return
 		}
-		_, _ = fmt.Fprintf(rw, `{"node_id":"U_1","login":%q}`, w.login)
+		_, _ = fmt.Fprintf(rw, `{"node_id":"U_1","id":%d}`, w.id)
 	})
 	mux.HandleFunc("DELETE /applications/client/token", func(rw http.ResponseWriter, _ *http.Request) {
 		w.withdrawn++
@@ -119,7 +119,7 @@ func newWorld(t *testing.T) *world {
 	gh.Site, gh.API = fake.URL, fake.URL
 	coffee := NewCoffee("coffee")
 	coffee.API, coffee.pause = fake.URL, 0
-	w.svc = New(Options{Origin: origin, Key: key, Launch: time.Date(2027, 1, 15, 0, 0, 0, 0, time.UTC), Helpers: []string{"Grace"},
+	w.svc = New(Options{Origin: origin, Key: key, Launch: time.Date(2027, 1, 15, 0, 0, 0, 0, time.UTC), Helpers: []string{"42"},
 		GitHub: gh, Coffee: coffee, Now: func() time.Time { w.mu.Lock(); defer w.mu.Unlock(); return w.now },
 		ClientIP: func(r *http.Request) string { return r.Header.Get("X-Test-IP") },
 		Mail: func(_ context.Context, to, subject, body string) error {
@@ -169,7 +169,13 @@ func (w *world) post(path string, body map[string]string, cookie string) answer 
 	return w.do(r)
 }
 
-func cookieOf(a answer) string { return strings.Split(a.header.Get("Set-Cookie"), ";")[0] }
+func cookieOf(a answer) string { // the last one set: an old one is removed first
+	all := a.header.Values("Set-Cookie")
+	if len(all) == 0 {
+		return ""
+	}
+	return strings.Split(all[len(all)-1], ";")[0]
+}
 
 // begin starts a sign-in and returns its cookie and the parameters GitHub got.
 func (w *world) begin() (string, url.Values) {
@@ -251,7 +257,7 @@ func TestGitHubWaitsForTheSupport(t *testing.T) {
 
 func TestHelperGetsTheHelperStamp(t *testing.T) {
 	w := newWorld(t)
-	w.login = "grace" // the list says Grace
+	w.id = 42
 	a := w.post("/api/check", account(), w.signIn())
 	if b := w.badge(a.Key); b.Year != 2027 || fmt.Sprint(b.Stamps) != "[helper]" {
 		t.Fatalf("%+v", b)
@@ -295,19 +301,19 @@ func TestSignInAttacks(t *testing.T) {
 	for name, a := range map[string]answer{
 		"another browser's state": w.back(other, "code=good&state="+q.Get("state")),
 		"no cookie":               w.back("", "code=good&state="+q.Get("state")),
-		"made-up cookie":          w.back(cookieName+"=x", "code=good&state="),
+		"made-up cookie":          w.back(startName+"=.x", "code=good&state="),
 	} {
-		if a.header.Get("Location") != "/?retry" || a.header.Get("Set-Cookie") != "" {
+		if a.header.Get("Location") != "/?retry" || cookieOf(a) != startName+"=" {
 			t.Errorf("%s: %s", name, a.header.Get("Location"))
 		}
 	}
 	a := w.back(c, "code=good&state="+q.Get("state"))
 	signed := cookieOf(a)
-	if signed == c {
-		t.Error("the session id did not change at the sign-in")
+	if !strings.HasPrefix(signed, cookieName+"=") || !strings.HasPrefix(a.header.Get("Set-Cookie"), startName+"=; ") {
+		t.Error("the sign-in's cookie was not used up:", a.header.Values("Set-Cookie"))
 	}
-	if a := w.back(c, "code=good&state="+q.Get("state")); a.header.Get("Location") != "/?retry" {
-		t.Error("the callback was accepted twice")
+	if a := w.post("/api/check", account(), cookieName+"="+strings.TrimPrefix(c, startName+"=")); a.code != http.StatusUnauthorized {
+		t.Error("the sign-in's own cookie opens a session:", a.code)
 	}
 	if a := w.back(signed, "code=good&state="); a.header.Get("Location") != "/?retry" {
 		t.Error("an empty state was accepted for a session that is signed in")
@@ -388,7 +394,9 @@ func TestCoffeeSupporterGetsALinkThatWorksOnce(t *testing.T) {
 	if a := w.open(token); a.code != http.StatusGone || a.Key != "" {
 		t.Error("the link worked twice")
 	}
-	if len(w.svc.waiting)+len(w.svc.links) != 0 {
+	w.pass(waitTTL)
+	w.ask("else@example.com")
+	if len(w.svc.waiting) != 1 || len(w.svc.links) != 0 {
 		t.Error("something is still remembered")
 	}
 }
@@ -427,7 +435,66 @@ func TestAnswerDoesNotRevealSupporters(t *testing.T) {
 		w.svc.Work(t.Context())
 	}
 	if len(w.mails) != mailsPerTo {
-		t.Errorf("%d emails to one address in an hour", len(w.mails))
+		t.Errorf("%d emails to one address in a day", len(w.mails))
+	}
+}
+
+// A full waiting list says the same of an address that got its email and of one
+// without a payment.
+func TestFullListDoesNotRevealSupporters(t *testing.T) {
+	w := newWorld(t)
+	w.rows = `[` + coffeeRowAda + `]`
+	w.ask("ada@example.com")
+	w.ask("nobody@example.com")
+	w.svc.Work(t.Context())
+	if len(w.mails) != 1 || len(w.svc.waiting) != 2 {
+		t.Fatal(len(w.mails), len(w.svc.waiting))
+	}
+	for i := range maxWaiting - 2 {
+		w.svc.waiting[[2]string{fmt.Sprint(i)}] = &waiting{expires: w.now.Add(waitTTL)}
+	}
+	yes, no := w.ask("ada@example.com"), w.ask("nobody@example.com")
+	if yes.code != http.StatusServiceUnavailable || yes.code != no.code || yes.body != no.body {
+		t.Error(yes.code, yes.body, no.code, no.body)
+	}
+}
+
+// The link goes to the address of the payment, as the platform has it.
+func TestLinkGoesToThePayersAddress(t *testing.T) {
+	w := newWorld(t)
+	w.rows = `[` + strings.ReplaceAll(coffeeRowAda, "ada@example.com", "Ada@Example.com") + `]`
+	for _, look := range []string{"ada@examp\u0131e.com", "ada@\u0130xample.com", "\u0430da@example.com"} {
+		if a := w.ask(look); a.code != http.StatusBadRequest || a.Error != "invalid_email" {
+			t.Errorf("%q: %d", look, a.code)
+		}
+	}
+	w.ask("ADA@example.com")
+	w.svc.Work(t.Context())
+	if len(w.mails) != 1 || w.mails[0].to != "Ada@Example.com" {
+		t.Fatal(w.mails)
+	}
+}
+
+// Past the month's emails the person keeps waiting and nothing is sent.
+func TestMailsAMonth(t *testing.T) {
+	w := newWorld(t)
+	w.svc.mailsMonth.max = 1
+	w.rows = `[` + coffeeRowAda + `]`
+	w.ask("ada@example.com")
+	w.svc.Work(t.Context())
+	for range 29 {
+		w.pass(day)
+		w.ask("ada@example.com")
+		w.svc.Work(t.Context())
+	}
+	if len(w.mails) != 1 {
+		t.Fatal(len(w.mails))
+	}
+	w.pass(day)
+	w.ask("ada@example.com")
+	w.svc.Work(t.Context())
+	if len(w.mails) != 2 {
+		t.Error("still limited after 30 days")
 	}
 }
 
@@ -522,9 +589,10 @@ func TestLimitsPerAddress(t *testing.T) {
 			t.Fatal(i, a.code)
 		}
 	}
-	for i := range startsPerIP + 1 {
-		a := w.do(httptest.NewRequest(http.MethodGet, "/github", nil))
-		if (a.header.Get("Location") == "/?busy") != (i == startsPerIP) {
+	for i := range failsPerIP + 1 { // an invented code
+		c, q := w.begin()
+		a := w.back(c, "code=junk&state="+q.Get("state"))
+		if (a.header.Get("Location") == "/?busy") != (i == failsPerIP) {
 			t.Fatal(i, a.header.Get("Location"))
 		}
 	}

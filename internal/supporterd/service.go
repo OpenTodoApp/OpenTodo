@@ -18,11 +18,13 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"io"
 	"io/fs"
 	"mime"
 	"net/http"
 	"net/mail"
 	"net/url"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -44,37 +46,52 @@ const (
 	maxWaiting  = 5_000
 	maxLinks    = 1_000
 
-	// Per hour: sign-ins and address requests per network address, emails per
-	// recipient, emails in all, keys tried per network address.
-	startsPerIP   = 30
+	// Per hour: sign-ins that failed and address requests per network, links
+	// tried per network.
+	failsPerIP    = 10
 	requestsPerIP = 10
-	mailsPerTo    = 3
-	mailsInAll    = 200
 	linksPerIP    = 30
+	// Emails per recipient and in all in a day; how many in 30 days is an
+	// option, MailsAMonth, because the sender's plan decides it.
+	mailsPerTo = 5
+	mailsInAll = 100
+	day        = 24 * time.Hour
 	// Per hour, so that nobody can use up what the platforms allow us: looks at
 	// GitHub for one person (the page asks 60 times in 20 minutes), looks in all
-	// (GitHub allows the token 5,000) and sign-ins finished in all.
+	// (GitHub allows the token 5,000) and sign-ins that failed, in all.
 	looksPerPerson = 200
 	looksInAll     = 4_000
-	signInsInAll   = 1_000
+	failsInAll     = 5_000
 	// checkEvery is the least time between two looks at GitHub for one person.
 	checkEvery = 5 * time.Second
 	// readEvery is the least time between two readings of Buy Me a Coffee.
 	readEvery = time.Minute
 
-	// Of any kind: requests per network address in a minute, requests answered
-	// at the same moment, and how many of those may be waiting for GitHub.
+	// Of any kind: requests per network in a minute and at the same moment,
+	// requests answered at the same moment, and how many of those may be
+	// waiting for GitHub.
 	perIPMinute = 120
+	perIPOnce   = 20
 	atOnce      = 200
 	askingOnce  = 20
 
 	cookieName = "__Host-supporter"
-	maxBody    = 4 << 10
+	// startName holds a sign-in under way, its state and verifier: kept by the
+	// browser, so that starting many of them takes nothing here.
+	startName = "__Host-supporter-start"
+	// bodyTime is how long a request's body may take.
+	bodyTime = 2 * time.Second
+	maxBody  = 4 << 10
 )
 
 // Supported is what a platform knows: when the person first supported. A zero
 // time means they have not.
-type Supported struct{ Since time.Time }
+type Supported struct {
+	Since time.Time
+	// Email is the address the platform has: a link goes there, never to the
+	// one that was typed.
+	Email string
+}
 
 // errUnavailable is a platform that could not be asked: never "not a supporter".
 var errUnavailable = errors.New("the platform did not answer")
@@ -88,27 +105,31 @@ type Options struct {
 	// Launch is the day the badge exists for everyone: who supported before it
 	// gets the first-day stamp. Zero while the badge has not launched: everyone is early.
 	Launch time.Time
-	// Helpers are the GitHub logins of those who help without paying.
+	// Helpers are the GitHub account numbers of those who help without paying:
+	// a login can pass to someone else.
 	Helpers []string
 	GitHub  *GitHub
 	Coffee  *Coffee
 	// Mail sends one plain-text message; Coffee needs it.
-	Mail     func(ctx context.Context, to, subject, body string) error
-	Now      func() time.Time
-	ClientIP func(*http.Request) string
+	Mail func(ctx context.Context, to, subject, body string) error
+	// MailsAMonth is how many it may send in 30 days, which bounds the cost
+	// too; 280 when zero.
+	MailsAMonth int
+	Now         func() time.Time
+	ClientIP    func(*http.Request) string
 }
 
 type session struct {
-	state, verifier string // of the sign-in under way; empty once it is done
-	person          *Person
-	expires         time.Time
-	checked         time.Time
+	person  *Person
+	expires time.Time
+	checked time.Time
 }
 
 type waiting struct {
-	email, account, from, lang string
-	expires, next              time.Time
-	tries                      int
+	account, from, lang string
+	done                bool // answered: it stays until it expires, so that nothing tells it from an address without a payment
+	expires, next       time.Time
+	tries               int
 }
 
 type link struct {
@@ -126,11 +147,12 @@ type Service struct {
 	stats   counters
 	salt    string // of this process: the limits never hold an address as written
 
-	starts, requests, opens, mails, mailsTo, looks, looksAll, signIns, all *limit
+	fails, failsAll, requests, opens, mails, mailsMonth, mailsTo, looks, looksAll, all *limit
 
 	busy, asking chan struct{} // one place for each request under way
 
 	mu         sync.Mutex
+	inside     map[string]int // requests under way per network
 	sessions   map[string]*session
 	waiting    map[[2]string]*waiting // email, account
 	links      map[[sha256.Size]byte]link
@@ -149,14 +171,17 @@ func New(o Options) *Service {
 	if o.ClientIP == nil {
 		o.ClientIP = func(r *http.Request) string { return r.RemoteAddr }
 	}
+	if o.MailsAMonth <= 0 {
+		o.MailsAMonth = 280
+	}
 	s := &Service{o: o, helpers: map[string]bool{}, mux: http.NewServeMux(), wake: make(chan struct{}, 1), salt: ids.Secret(16),
-		starts: newLimit(startsPerIP, time.Hour), requests: newLimit(requestsPerIP, time.Hour), opens: newLimit(linksPerIP, time.Hour),
-		mails: newLimit(mailsInAll, time.Hour), mailsTo: newLimit(mailsPerTo, time.Hour), looks: newLimit(looksPerPerson, time.Hour),
-		looksAll: newLimit(looksInAll, time.Hour), signIns: newLimit(signInsInAll, time.Hour), all: newLimit(perIPMinute, time.Minute),
+		inside: map[string]int{}, fails: newLimit(failsPerIP, time.Hour), requests: newLimit(requestsPerIP, time.Hour), opens: newLimit(linksPerIP, time.Hour),
+		mails: newLimit(mailsInAll, day), mailsMonth: newLimit(o.MailsAMonth, 30*day), mailsTo: newLimit(mailsPerTo, day), looks: newLimit(looksPerPerson, time.Hour),
+		looksAll: newLimit(looksInAll, time.Hour), failsAll: newLimit(failsInAll, time.Hour), all: newLimit(perIPMinute, time.Minute),
 		busy: make(chan struct{}, atOnce), asking: make(chan struct{}, askingOnce),
 		sessions: map[string]*session{}, waiting: map[[2]string]*waiting{}, links: map[[sha256.Size]byte]link{}}
 	for _, h := range o.Helpers {
-		s.helpers[strings.ToLower(h)] = true
+		s.helpers[h] = true
 	}
 	web, err := fs.Sub(assets, "web")
 	if err != nil {
@@ -182,7 +207,6 @@ func New(o Options) *Service {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		_, _ = w.Write(page)
 	})
-	s.mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusNoContent) })
 	if o.GitHub != nil {
 		s.mux.HandleFunc("GET /github", s.startGitHub)
 		s.mux.HandleFunc("GET /github/callback", s.finishGitHub)
@@ -207,6 +231,36 @@ func (s *Service) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	h.Set("Permissions-Policy", "camera=(), geolocation=(), microphone=()")
 	h.Set("Strict-Transport-Security", "max-age=31536000")
 	h.Set("Cache-Control", "no-store")
+	if r.URL.Path == "/healthz" { // answered however busy the rest is
+		w.WriteHeader(http.StatusNoContent)
+		return
+	}
+	from := s.networks(r)
+	widest := from[len(from)-1].String()
+	arrived := s.arrive(widest)
+	if arrived {
+		defer s.depart(widest)
+	}
+	if !arrived || !s.allow(s.all, from...) {
+		s.stats.add("limited")
+		h.Set("Retry-After", "60")
+		fail(w, http.StatusTooManyRequests, "busy")
+		return
+	}
+	// The whole body comes in before the request takes a place, so that slow
+	// ones hold nobody else up.
+	if r.Method != http.MethodGet && r.Method != http.MethodHead {
+		ctl := http.NewResponseController(w)
+		_ = ctl.SetReadDeadline(time.Now().Add(bodyTime))
+		body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxBody))
+		if err != nil {
+			h.Set("Connection", "close")
+			fail(w, http.StatusBadRequest, "invalid_input")
+			return
+		}
+		_ = ctl.SetReadDeadline(time.Time{})
+		r.Body = io.NopCloser(bytes.NewReader(body))
+	}
 	if !enter(s.busy) {
 		s.stats.add("overloaded")
 		h.Set("Retry-After", "10")
@@ -214,12 +268,6 @@ func (s *Service) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer leave(s.busy)
-	if !s.allow(s.all, s.network(r)) {
-		s.stats.add("limited")
-		h.Set("Retry-After", "60")
-		fail(w, http.StatusTooManyRequests, "busy")
-		return
-	}
 	s.mux.ServeHTTP(w, r)
 }
 
@@ -232,7 +280,6 @@ func (s *Service) ownPage(next http.HandlerFunc) http.HandlerFunc {
 			fail(w, http.StatusForbidden, "bad_origin")
 			return
 		}
-		r.Body = http.MaxBytesReader(w, r.Body, maxBody)
 		next(w, r)
 	}
 }
@@ -269,35 +316,29 @@ func (s *Service) sweep(now time.Time) {
 // ---- GitHub ----
 
 func (s *Service) startGitHub(w http.ResponseWriter, r *http.Request) {
-	if !s.allow(s.starts, s.network(r)) {
-		http.Redirect(w, r, "/?busy", http.StatusSeeOther)
-		return
-	}
-	id, se := ids.Secret(32), &session{state: ids.Secret(32), verifier: ids.Secret(32), expires: s.o.Now().Add(sessionTTL)}
-	s.mu.Lock()
-	s.sweep(s.o.Now())
-	full := len(s.sessions) >= maxSessions
-	if !full {
-		s.sessions[id] = se
-	}
-	s.mu.Unlock()
-	if full {
-		http.Redirect(w, r, "/?busy", http.StatusSeeOther)
-		return
-	}
-	s.setCookie(w, id)
-	http.Redirect(w, r, s.o.GitHub.authorizeURL(s.o.Origin+"/github/callback", se.state, se.verifier), http.StatusSeeOther)
+	state, verifier := ids.Secret(32), ids.Secret(32)
+	setCookie(w, startName, state+"."+verifier, sessionTTL)
+	http.Redirect(w, r, s.o.GitHub.authorizeURL(s.o.Origin+"/github/callback", state, verifier), http.StatusSeeOther)
 }
 
-func (s *Service) setCookie(w http.ResponseWriter, id string) {
-	http.SetCookie(w, &http.Cookie{Name: cookieName, Value: id, Path: "/", MaxAge: int(sessionTTL.Seconds()), Secure: true, HttpOnly: true, SameSite: http.SameSiteLaxMode})
+// setCookie sets a cookie that only this host can set or read; no value removes it.
+func setCookie(w http.ResponseWriter, name, value string, keep time.Duration) {
+	c := &http.Cookie{Name: name, Value: value, Path: "/", MaxAge: int(keep.Seconds()), Secure: true, HttpOnly: true, SameSite: http.SameSiteLaxMode}
+	if value == "" {
+		c.MaxAge = -1
+	}
+	http.SetCookie(w, c)
 }
 
 func (s *Service) finishGitHub(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
-	// The sign-in is used up whatever comes next.
-	se := s.takeSession(r)
-	if se == nil || se.state == "" || subtle.ConstantTimeCompare([]byte(q.Get("state")), []byte(se.state)) != 1 {
+	c, err := r.Cookie(startName)
+	setCookie(w, startName, "", 0) // used up whatever comes next
+	var state, verifier string
+	if err == nil {
+		state, verifier, _ = strings.Cut(c.Value, ".")
+	}
+	if state == "" || subtle.ConstantTimeCompare([]byte(q.Get("state")), []byte(state)) != 1 {
 		http.Redirect(w, r, "/?retry", http.StatusSeeOther)
 		return
 	}
@@ -305,40 +346,37 @@ func (s *Service) finishGitHub(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/", http.StatusSeeOther)
 		return
 	}
-	if !s.allow(s.signIns, "") || !enter(s.asking) {
+	// Only failures count: an invented code costs a question to GitHub, and
+	// whoever sends many must not shut out those with a real one.
+	from := s.networks(r)
+	if s.spent(s.fails, from...) || s.spent(s.failsAll, whole("")) || !enter(s.asking) {
 		s.stats.add("github_limited")
-		http.Redirect(w, r, "/?retry", http.StatusSeeOther)
+		http.Redirect(w, r, "/?busy", http.StatusSeeOther)
 		return
 	}
 	defer leave(s.asking)
-	p, err := s.o.GitHub.identify(r.Context(), q.Get("code"), s.o.Origin+"/github/callback", se.verifier)
+	p, err := s.o.GitHub.identify(r.Context(), q.Get("code"), s.o.Origin+"/github/callback", verifier)
 	if err != nil {
+		s.allow(s.fails, from...)
+		s.allow(s.failsAll, whole(""))
 		s.stats.add("github_signin_failed")
 		http.Redirect(w, r, "/?retry", http.StatusSeeOther)
 		return
 	}
-	id := ids.Secret(32)
+	id, now := ids.Secret(32), s.o.Now()
 	s.mu.Lock()
-	s.sessions[id] = &session{person: p, expires: s.o.Now().Add(sessionTTL)}
+	s.sweep(now)
+	full := len(s.sessions) >= maxSessions
+	if !full {
+		s.sessions[id] = &session{person: p, expires: now.Add(sessionTTL)}
+	}
 	s.mu.Unlock()
-	s.setCookie(w, id)
+	if full {
+		http.Redirect(w, r, "/?busy", http.StatusSeeOther)
+		return
+	}
+	setCookie(w, cookieName, id, sessionTTL)
 	http.Redirect(w, r, "/?github", http.StatusSeeOther)
-}
-
-// takeSession removes and returns the caller's session.
-func (s *Service) takeSession(r *http.Request) *session {
-	c, err := r.Cookie(cookieName)
-	if err != nil {
-		return nil
-	}
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	se := s.sessions[c.Value]
-	delete(s.sessions, c.Value)
-	if se == nil || !s.o.Now().Before(se.expires) {
-		return nil
-	}
-	return se
 }
 
 // check answers the page that waits after a GitHub sign-in: the key, or
@@ -376,13 +414,13 @@ func (s *Service) check(w http.ResponseWriter, r *http.Request) {
 		reply(w, http.StatusOK, map[string]string{"status": "waiting"})
 		return
 	}
-	if !s.allow(s.looks, p.NodeID) || !s.allow(s.looksAll, "") || !enter(s.asking) {
+	if !s.allow(s.looks, whole(p.NodeID)) || !s.allow(s.looksAll, whole("")) || !enter(s.asking) {
 		s.stats.add("github_limited")
 		fail(w, http.StatusServiceUnavailable, "unavailable")
 		return
 	}
 	defer leave(s.asking)
-	helper := s.helpers[strings.ToLower(p.Login)]
+	helper := s.helpers[strconv.FormatInt(p.ID, 10)]
 	sup, err := s.o.GitHub.supported(r.Context(), p.NodeID)
 	if err != nil {
 		s.stats.add("github_unavailable")
@@ -438,11 +476,11 @@ func (s *Service) email(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	in.Email = strings.TrimSpace(in.Email)
-	if a, err := mail.ParseAddress(in.Email); err != nil || a.Address != in.Email || len(in.Email) > 254 {
+	if a, err := mail.ParseAddress(in.Email); err != nil || a.Address != in.Email || len(in.Email) > 254 || !ascii(in.Email) {
 		fail(w, http.StatusBadRequest, "invalid_email")
 		return
 	}
-	if !s.allow(s.requests, s.network(r)) {
+	if !s.allow(s.requests, s.networks(r)...) {
 		fail(w, http.StatusTooManyRequests, "busy")
 		return
 	}
@@ -450,10 +488,9 @@ func (s *Service) email(w http.ResponseWriter, r *http.Request) {
 	k := [2]string{foldEmail(in.Email), in.Account}
 	s.mu.Lock()
 	s.sweep(now)
-	_, again := s.waiting[k]
-	full := !again && len(s.waiting) >= maxWaiting
+	full := len(s.waiting) >= maxWaiting // whatever the address, known here or not
 	if !full {
-		s.waiting[k] = &waiting{email: in.Email, account: in.Account, from: in.From, lang: in.Lang, expires: now.Add(waitTTL), next: now}
+		s.waiting[k] = &waiting{account: in.Account, from: in.From, lang: in.Lang, expires: now.Add(waitTTL), next: now}
 	}
 	late := s.coffeeLate
 	s.mu.Unlock()
@@ -466,6 +503,12 @@ func (s *Service) email(w http.ResponseWriter, r *http.Request) {
 	default:
 	}
 	reply(w, http.StatusAccepted, map[string]bool{"late": late})
+}
+
+// ascii reports whether s has only plain characters. Others can look or fold
+// like them and lead to another domain.
+func ascii(s string) bool {
+	return !strings.ContainsFunc(s, func(r rune) bool { return r > 126 || r < 33 })
 }
 
 // foldEmail is the form in which two addresses are compared.
@@ -504,7 +547,7 @@ func (s *Service) Work(ctx context.Context) {
 		return
 	}
 	for k, v := range s.waiting {
-		if !now.Before(v.next) {
+		if !v.done && !now.Before(v.next) {
 			// 1, 2, 4, 8 and then every 10 minutes.
 			v.next = now.Add(min(time.Minute<<min(v.tries, 4), 10*time.Minute))
 			v.tries++
@@ -544,17 +587,17 @@ func (s *Service) Work(ctx context.Context) {
 }
 
 func (s *Service) sendLink(ctx context.Context, key string, v *waiting, sup Supported) {
-	if !s.allow(s.mails, "") {
+	// Past a limit it is tried again at its next turn, for as long as it waits.
+	if s.spent(s.mails, whole("")) || s.spent(s.mailsMonth, whole("")) {
 		s.stats.add("mail_full")
-		return // tried again at its next turn
-	}
-	if !s.allow(s.mailsTo, key) {
-		s.stats.add("mail_limited")
-		s.mu.Lock()
-		delete(s.waiting, [2]string{key, v.account})
-		s.mu.Unlock()
 		return
 	}
+	if !s.allow(s.mailsTo, whole(key)) {
+		s.stats.add("mail_limited")
+		return
+	}
+	s.allow(s.mails, whole(""))
+	s.allow(s.mailsMonth, whole(""))
 	token := ids.Secret(32)
 	hash := sha256.Sum256([]byte(token))
 	s.mu.Lock()
@@ -567,7 +610,7 @@ func (s *Service) sendLink(ctx context.Context, key string, v *waiting, sup Supp
 		return // tried again at its next turn
 	}
 	subject, body := letter(v.lang, s.o.Origin+"/#link="+token)
-	if err := s.o.Mail(ctx, v.email, subject, body); err != nil {
+	if err := s.o.Mail(ctx, sup.Email, subject, body); err != nil {
 		s.stats.add("mail_failed")
 		s.mu.Lock()
 		delete(s.links, hash)
@@ -576,7 +619,7 @@ func (s *Service) sendLink(ctx context.Context, key string, v *waiting, sup Supp
 	}
 	s.stats.add("mails")
 	s.mu.Lock()
-	delete(s.waiting, [2]string{key, v.account})
+	v.done = true
 	s.mu.Unlock()
 }
 
@@ -585,10 +628,10 @@ func (s *Service) sendLink(ctx context.Context, key string, v *waiting, sup Supp
 func letter(lang, link string) (subject, body string) {
 	if lang == "it" {
 		return "Il tuo badge di OpenTodo", "Ciao,\n\ngrazie per aver sostenuto OpenTodo. Il tuo badge ti aspetta qui:\n\n" + link +
-			"\n\nIl link funziona una volta sola, per 30 minuti. Se non l'hai chiesto tu, ignora questa email.\n"
+			"\n\nIl link funziona una volta sola, per 30 minuti. Se non l'hai chiesto tu, ignora questa email: senza il link nessuno ottiene niente.\n"
 	}
 	return "Your OpenTodo badge", "Hello,\n\nthank you for supporting OpenTodo. Your badge is waiting here:\n\n" + link +
-		"\n\nThe link works once, for 30 minutes. If you did not ask for it, ignore this email.\n"
+		"\n\nThe link works once, for 30 minutes. If you did not ask for it, ignore this email: without the link nobody gets anything.\n"
 }
 
 // openLink exchanges an emailed link for the key, once, when the person
@@ -601,7 +644,7 @@ func (s *Service) openLink(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusBadRequest, "invalid_input")
 		return
 	}
-	if !s.allow(s.opens, s.network(r)) {
+	if !s.allow(s.opens, s.networks(r)...) {
 		fail(w, http.StatusTooManyRequests, "busy")
 		return
 	}

@@ -4,8 +4,8 @@
 import { useEffect, useState } from 'react'
 import { api } from '../../lib/api'
 import { useDemo } from '../../lib/demoState'
-import { t } from '../../lib/i18n'
 import { useUserPrefsRow } from '../../lib/localData'
+import { rowCopy } from '../../lib/settingsCopy'
 import { shell } from '../../lib/shell'
 import { allowPage, pageAllowed } from '../../lib/supporter'
 import { SettingRow, Switch } from '../../ui'
@@ -26,10 +26,10 @@ export function useAccountCode(): string | undefined {
 
 export function BadgeConsentRow() {
   const on = pageAllowed(useUserPrefsRow())
-  const label = t('Supporter badge')
+  const copy = rowCopy('about-support', 'badge')
   return (
-    <SettingRow label={label} description={t('A thank-you stamp from badges.open-todo.app. Contacted only when you press.')}
-      control={<span data-supporter-consent><Switch checked={on} onChange={(v) => act(allowPage(v))} label={label} hideLabel /></span>} />
+    <SettingRow {...copy}
+      control={<span data-supporter-consent><Switch checked={on} onChange={(v) => act(allowPage(v))} label={copy.label} hideLabel /></span>} />
   )
 }
 

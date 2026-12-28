@@ -13,7 +13,7 @@
 //	SUPPORTER_ORIGIN               its own address (default https://badges.open-todo.app)
 //	SUPPORTER_LAUNCH_DAY           YYYY-MM-DD; support before it earns the first-day stamp
 //	                               (unset while the badge has not launched: everyone is early)
-//	SUPPORTER_HELPERS              GitHub logins, comma-separated, of those who help
+//	SUPPORTER_HELPERS              GitHub account numbers, comma-separated, of those who help
 //	                               without paying (optional)
 //
 // A platform with none of its variables is not offered on the page:
@@ -25,6 +25,8 @@
 //	SUPPORTER_SMTP_HOST, _PORT, _USER, _PASSWORD, _FROM
 //	                               the outgoing email; port 465 is TLS from the
 //	                               start, any other needs STARTTLS (default 587)
+//	SUPPORTER_REPLY_TO             where an answer to an email goes (optional)
+//	SUPPORTER_MAILS_A_MONTH        how many emails it may send in 30 days (default 280)
 //	SUPPORTER_ADDR                 the listen address (default :8080)
 //	SUPPORTER_CLIENT_IP_HEADER     a header the proxy in front sets to the caller's address
 //	SUPPORTER_TRUSTED_PROXIES      addresses or ranges whose header is believed
@@ -159,6 +161,11 @@ func options(env func(string) string, key ed25519.PrivateKey) (supporterd.Option
 		if o.Mail, err = mailer(env, o.Origin); err != nil {
 			return o, err
 		}
+		if n := env("MAILS_A_MONTH"); n != "" {
+			if o.MailsAMonth, err = strconv.Atoi(n); err != nil || o.MailsAMonth < 1 {
+				return o, errors.New("SUPPORTER_MAILS_A_MONTH must be a number above zero")
+			}
+		}
 	}
 	return o, nil
 }
@@ -193,13 +200,20 @@ func mailer(env func(string) string, origin string) (func(ctx context.Context, t
 	if _, err = mail.Envelope(smtp.From); err != nil {
 		return nil, errors.New("SUPPORTER_SMTP_FROM is not an email address")
 	}
+	var replyTo string
+	if a := env("REPLY_TO"); a != "" {
+		if replyTo, err = mail.Envelope(a); err != nil {
+			return nil, errors.New("SUPPORTER_REPLY_TO is not an email address")
+		}
+		replyTo = "Reply-To: " + replyTo + "\r\n"
+	}
 	transport := &mail.Transport{LocalName: strings.TrimPrefix(origin, "https://")}
 	return func(ctx context.Context, to, subject, body string) error {
 		data, err := mail.Assemble(smtp.From, to, subject, body, origin, time.Now())
 		if err != nil {
 			return err
 		}
-		return transport.Send(ctx, smtp, to, data)
+		return transport.Send(ctx, smtp, to, append([]byte(replyTo), data...))
 	}, nil
 }
 

@@ -7,7 +7,8 @@
   .sm-open { animation: sm-open 520ms cubic-bezier(0.22, 1, 0.36, 1) both; }
   .sm-flip { transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1); }
   .sm-tilt, .sm-worn { transition: transform 160ms ease-out; }
-  .sm-worn-link:hover .sm-worn, .sm-worn-link:focus-visible .sm-worn { transform: rotate(-8deg) scale(1.2); }
+  .sm-worn-link:focus-visible .sm-worn { transform: rotate(-8deg) scale(1.2); }
+  @media (hover: hover) { .sm-worn-link:hover .sm-worn { transform: rotate(-8deg) scale(1.2); } }
 }
 @keyframes sm-land { from { transform: translateY(-46px) rotate(9deg) scale(1.15); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes sm-open { from { transform: translateY(48px) scale(0.96); opacity: 0; } to { transform: none; opacity: 1; } }

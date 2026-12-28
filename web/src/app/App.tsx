@@ -144,6 +144,11 @@ function ColdStart({ route }: { route: Route }) {
   )
 }
 
+/** A supporter's key from the address or from Settings: its envelope opens over any screen (supporting-member). */
+function SupporterMail({ name }: { name: string }) {
+  return useSupporterKey() && <PanelBoundary><Suspense fallback={null}><SupporterArrival name={name} /></Suspense></PanelBoundary>
+}
+
 export function App() {
   const [phase, setPhase] = useState<Phase>({ kind: 'loading' })
   const route = useRoute()
@@ -263,8 +268,6 @@ export function App() {
   }, [phase.kind, route.view])
 
   const logout = useSignOut(refresh)
-  // A supporter's key from the address or from Settings: its envelope opens over any screen (supporting-member).
-  const supporterKey = useSupporterKey()
 
   // ReauthHost answers `reauth_required` on any screen (OpenSpec `mfa-totp`).
   return (
@@ -411,8 +414,7 @@ export function App() {
         ) : (
           <Shell user={phase.user} onLogout={logout} />
         )}
-        {supporterKey && <PanelBoundary><Suspense fallback={null}><SupporterArrival name={phase.user.name} /></Suspense></PanelBoundary>}
-        <RelayConfirm /><OAuthConsentHost /><AppBadgeSync /><ShellChannelGate />
+        <SupporterMail name={phase.user.name} /><RelayConfirm /><OAuthConsentHost /><AppBadgeSync /><ShellChannelGate />
       </>
     )
   }

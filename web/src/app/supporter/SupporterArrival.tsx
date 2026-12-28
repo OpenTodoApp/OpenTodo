@@ -24,7 +24,7 @@ function Letter({ name, badge }: { name: string; badge: Badge }) {
     <div className="flex justify-center p-4 pb-6">
       <article lang={words.lang} data-theme="light" className="sm-open w-full max-w-[34rem] rounded-card px-6 py-8 text-start text-prose sm:px-12 sm:py-10" style={{ background: PAPER, color: INK, ...PAPER_EDGE }}>
         <div className="mb-5 flex items-start justify-between gap-4">
-          <p className="min-w-0 pt-2 font-semibold [overflow-wrap:anywhere]">{words.dear(firstName(name))}</p>
+          <p tabIndex={-1} data-autofocus className="min-w-0 pt-2 font-semibold outline-none [overflow-wrap:anywhere]">{words.dear(firstName(name))}</p>
           <PostedStamp id={firstStamp(badge)} day={badge.day} width={132} letter />
         </div>
         <div className="space-y-4">{words.body.map((p) => <p key={p}>{p}</p>)}</div>

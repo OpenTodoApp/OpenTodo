@@ -10,46 +10,46 @@ const COFFEE = 'https://buymeacoffee.com/pixari'
 const EN = {
   title: 'Support OpenTodo',
   github: 'GitHub', githubGo: 'Continue with GitHub',
-  coffee: 'Buy Me a Coffee', email: 'The email you pay with', emailGo: 'Continue with email',
+  coffee: 'Buy Me a Coffee', email: 'The email you paid with', emailGo: 'Redeem',
   waitTitle: 'Your badge is on its way',
   waitGithub: 'Choose any amount on GitHub Sponsors, then come back. This page notices by itself.',
   openGithub: 'Open GitHub Sponsors',
-  waitCoffee: 'Your badge comes by email. If you have not supported yet, use the same address on Buy Me a Coffee.',
+  mailTitle: 'Check your email', waitCoffee: 'If this address has a payment, the link to your badge arrives in a few minutes. If you have not supported yet, use the same address on Buy Me a Coffee within the hour.',
   openCoffee: 'Open Buy Me a Coffee',
   late: 'Buy Me a Coffee is not answering right now. I keep trying for an hour.',
   slow: 'GitHub is not answering right now. I keep trying.',
   paused: 'Still nothing from GitHub.', again: 'Check again',
   linkTitle: 'Thank you for supporting OpenTodo', linkGo: 'Get my badge',
-  readyTitle: 'Your badge is ready', goesTo: 'It goes to your OpenTodo at', open: 'Open my OpenTodo', copy: 'Copy the key instead', copied: 'Copied. Paste it in Settings, under About.',
+  readyTitle: 'Your badge is ready', goesTo: 'Continue only if this is your OpenTodo:', open: 'Open', copy: 'Copy the key instead', copied: 'Copied. Paste it in Settings, under About.',
   soon: 'Not open yet. Come back soon.',
   start: 'Open this page from your OpenTodo: Settings, then About.',
   used: 'This link was already used, or is older than 30 minutes. Ask for a new one from your OpenTodo.',
   busy: 'Too many attempts. Try again in an hour.', retry: 'The sign-in did not work. Try again.',
   badEmail: 'Check the email address.', error: 'Something went wrong. Try again.',
   help: 'Something not working? Write to me', privacy: 'Privacy',
-  kept: 'Used only to find your payment and forgotten within the hour.',
+  kept: 'Used only to find your payment and forgotten here within the hour. Lettermint, which delivers the email, keeps it for 28 days.',
 }
 const IT = {
   title: 'Sostieni OpenTodo',
   github: 'GitHub', githubGo: 'Continua con GitHub',
-  coffee: 'Buy Me a Coffee', email: 'L’email con cui paghi', emailGo: 'Continua con l’email',
+  coffee: 'Buy Me a Coffee', email: 'L’email con cui hai pagato', emailGo: 'Riscatta',
   waitTitle: 'Il tuo badge sta arrivando',
   waitGithub: 'Scegli un importo qualsiasi su GitHub Sponsors, poi torna qui. Questa pagina se ne accorge da sola.',
   openGithub: 'Apri GitHub Sponsors',
-  waitCoffee: 'Il badge arriva per email. Se non hai ancora sostenuto, usa lo stesso indirizzo su Buy Me a Coffee.',
+  mailTitle: 'Controlla la tua email', waitCoffee: 'Se da questo indirizzo c’è un pagamento, il link al tuo badge arriva in pochi minuti. Se non hai ancora sostenuto, usa lo stesso indirizzo su Buy Me a Coffee entro un’ora.',
   openCoffee: 'Apri Buy Me a Coffee',
   late: 'Buy Me a Coffee ora non risponde. Continuo a provare per un’ora.',
   slow: 'GitHub ora non risponde. Continuo a provare.',
   paused: 'Ancora niente da GitHub.', again: 'Controlla di nuovo',
   linkTitle: 'Grazie per aver sostenuto OpenTodo', linkGo: 'Prendi il mio badge',
-  readyTitle: 'Il tuo badge è pronto', goesTo: 'Va al tuo OpenTodo su', open: 'Apri il mio OpenTodo', copy: 'Copia invece la chiave', copied: 'Copiata. Incollala nelle Impostazioni, sotto Informazioni.',
+  readyTitle: 'Il tuo badge è pronto', goesTo: 'Continua solo se questo è il tuo OpenTodo:', open: 'Apri', copy: 'Copia invece la chiave', copied: 'Copiata. Incollala nelle Impostazioni, sotto Informazioni.',
   soon: 'Non è ancora aperto. Torna presto.',
   start: 'Apri questa pagina dal tuo OpenTodo: Impostazioni, poi Informazioni.',
   used: 'Questo link è già stato usato, o ha più di 30 minuti. Chiedine uno nuovo dal tuo OpenTodo.',
   busy: 'Troppi tentativi. Riprova tra un’ora.', retry: 'L’accesso non è riuscito. Riprova.',
   badEmail: 'Controlla l’indirizzo email.', error: 'Qualcosa è andato storto. Riprova.',
   help: 'Qualcosa non funziona? Scrivimi', privacy: 'Privacy',
-  kept: 'Serve solo a trovare il pagamento e viene dimenticata entro un’ora.',
+  kept: 'Serve solo a trovare il pagamento e qui viene dimenticata entro un’ora. Lettermint, che consegna l’email, la conserva per 28 giorni.',
 }
 const lang = (navigator.language || 'en').toLowerCase().startsWith('it') ? 'it' : 'en'
 const T = lang === 'it' ? IT : EN
@@ -96,7 +96,7 @@ function ready(key, from) {
     try { await navigator.clipboard.writeText(key); say(T.copied) } catch { say(key) }
   }, true)
   show(T.readyTitle, el('section', {}, el('p', { textContent: T.goesTo }), el('p', { className: 'address', textContent: to }),
-    el('a', { className: 'button', href: `${to}/settings/about#supporter=${encodeURIComponent(key)}`, textContent: T.open }), copy))
+    el('a', { className: 'button', href: `${to}/settings/about#supporter=${encodeURIComponent(key)}`, textContent: `${T.open} ${new URL(to).host}` }), copy))
 }
 
 // ---- GitHub: this page asks again until the support shows up ----
@@ -125,7 +125,7 @@ function waitGithub(me) {
 }
 
 function waitCoffee(late) {
-  show(T.waitTitle, el('section', {}, el('p', { textContent: T.waitCoffee }), outside(T.openCoffee, COFFEE)))
+  show(T.mailTitle, el('section', {}, el('p', { textContent: T.waitCoffee }), outside(T.openCoffee, COFFEE)))
   if (late) say(T.late)
 }
 

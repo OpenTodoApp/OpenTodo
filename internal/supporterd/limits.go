@@ -22,40 +22,95 @@ type limit struct {
 
 func newLimit(max int, window time.Duration) *limit { return &limit{max: max, window: window} }
 
-// allow counts one use of key and reports whether it is within the limit. The
-// key is kept as a hash salted for this process, never as written.
-func (s *Service) allow(l *limit, key string) bool {
+// caller is whom a limit counts, and how many times the limit it may have.
+type caller struct {
+	key   string
+	times int
+}
+
+func (c caller) String() string { return c.key }
+
+// whole is a caller with the limit as it is.
+func whole(key string) caller { return caller{key, 1} }
+
+// networks is who a request comes from: an IPv4 address, or the /64, the /56
+// and the /48 of an IPv6 one, narrowest first. One customer has at least a /64
+// and can have a /48, so a wider network gets a few times the limit, not one
+// for each of its parts.
+func (s *Service) networks(r *http.Request) []caller {
+	ip := s.o.ClientIP(r)
+	a, err := netip.ParseAddr(ip)
+	if err != nil {
+		return []caller{whole(ip)}
+	}
+	if a = a.Unmap().WithZone(""); a.Is4() {
+		return []caller{whole(a.String())}
+	}
+	var out []caller
+	for i, bits := range []int{64, 56, 48} {
+		out = append(out, caller{netip.PrefixFrom(a, bits).Masked().String(), 1 << i})
+	}
+	return out
+}
+
+func (s *Service) hash(c caller) [sha256.Size]byte { return sha256.Sum256([]byte(s.salt + c.key)) }
+
+// allow counts one use for every caller and reports whether all are within the
+// limit; past it, nothing is counted. A caller is kept as a hash salted for this
+// process, never as written.
+func (s *Service) allow(l *limit, callers ...caller) bool {
 	now := s.o.Now()
-	k := sha256.Sum256([]byte(s.salt + key))
 	s.mu.Lock() // one count at a time, so that a burst cannot pass together
 	defer s.mu.Unlock()
 	if !now.Before(l.ends) {
 		l.ends, l.uses = now.Add(l.window), map[[sha256.Size]byte]int{}
 	}
-	n, known := l.uses[k]
-	if n >= l.max || !known && len(l.uses) >= maxKeys {
-		return false
+	for _, c := range callers {
+		n, known := l.uses[s.hash(c)]
+		if n >= l.max*c.times || !known && len(l.uses) >= maxKeys {
+			return false
+		}
 	}
-	l.uses[k] = n + 1
+	for _, c := range callers {
+		l.uses[s.hash(c)]++
+	}
 	return true
 }
 
-// network is whom a limit counts: an IPv4 address, or the /64 of an IPv6 one,
-// because one home or server has all of it.
-func (s *Service) network(r *http.Request) string {
-	ip := s.o.ClientIP(r)
-	a, err := netip.ParseAddr(ip)
-	if err != nil {
-		return ip
+// spent reports whether a caller has reached the limit, counting nothing.
+func (s *Service) spent(l *limit, callers ...caller) bool {
+	now := s.o.Now()
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if !now.Before(l.ends) {
+		return false
 	}
-	if a = a.Unmap(); a.Is4() {
-		return a.String()
+	for _, c := range callers {
+		if l.uses[s.hash(c)] >= l.max*c.times {
+			return true
+		}
 	}
-	p, err := a.WithZone("").Prefix(64)
-	if err != nil {
-		return ip
+	return false
+}
+
+// arrive counts a network's request under way and reports whether it may go
+// on; depart forgets it when it is over.
+func (s *Service) arrive(network string) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.inside[network] >= perIPOnce {
+		return false
 	}
-	return p.String()
+	s.inside[network]++
+	return true
+}
+
+func (s *Service) depart(network string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.inside[network]--; s.inside[network] <= 0 {
+		delete(s.inside, network)
+	}
 }
 
 // enter takes a place without waiting for one; leave gives it back.
