@@ -130,7 +130,7 @@ const LETTER = {
     dear: 'Dear Ada,',
     body: [
       'Thank you. I really appreciate your generosity.',
-      'You could have used all of this for free, and you decided to donate anyway.',
+      'You could have used all of this for free, and you decided to support it anyway.',
       'OpenTodo is close to my heart, and it makes me very happy to know that it can be useful to someone else.',
       'OpenTodo is free and open source, and it always will be. Every feature is always available to everyone.',
       "So here is a stamp with your year on it. It does nothing at all, except say that you helped. It's yours for good.",
@@ -141,7 +141,7 @@ const LETTER = {
     dear: 'Ciao Ada,',
     body: [
       'Grazie. Apprezzo molto la tua generosità.',
-      'Potevi usare tutto questo gratuitamente, e hai deciso lo stesso di donare.',
+      'Potevi usare tutto questo gratuitamente, e hai deciso lo stesso di sostenerlo.',
       'OpenTodo mi sta a cuore, e mi rende molto felice sapere che può essere utile a qualcun altro.',
       'OpenTodo è e sarà sempre gratuito e open source. Tutte le funzionalità sono sempre disponibili per tutti.',
       'Ecco quindi un francobollo con il tuo anno. Non fa assolutamente nulla, tranne dire che hai aiutato. È tuo per sempre.',
