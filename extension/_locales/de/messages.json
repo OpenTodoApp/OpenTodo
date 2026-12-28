@@ -252,6 +252,10 @@
     "message": "Speichere zuerst die Serveradresse.",
     "description": "A token was given before a server address."
   },
+  "tokenEmpty": {
+    "message": "Füge zuerst ein Token ein.",
+    "description": "Check and save token was pressed with the token field empty."
+  },
   "tokenHttp": {
     "message": "Tokens werden nur über https gesendet. Verwende eine https-Adresse (oder localhost); die Erfassungsseite funktioniert weiter.",
     "description": "A token for a plain http address."

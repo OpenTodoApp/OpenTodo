@@ -74,6 +74,7 @@ form.addEventListener('submit', async (e) => {
     return
   }
   input.value = origin
+  note(tokenStatus, '') // an earlier "Save the server address first" no longer holds
   // First, while the click still counts as a gesture: access for screenshots.
   const access = requestAccess(origin)
   savedServer = origin
@@ -128,7 +129,11 @@ tokenForm.addEventListener('submit', async (e) => {
   const token = tokenInput.value.trim()
   if (!current) return note(tokenStatus, msg('tokenNoServer'), true)
   if (!tokenAllowed(current)) return note(tokenStatus, msg('tokenHttp'), true)
-  if (!token) return
+  if (!token) {
+    note(tokenStatus, msg('tokenEmpty'), true)
+    tokenInput.focus()
+    return
+  }
   // Access to the server's address, asked from this click before anything is
   // waited for (browsers require a gesture, and Firefox loses it on the first wait).
   const access = await requestAccess(current)

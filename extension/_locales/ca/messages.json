@@ -213,6 +213,10 @@
   "tokenNoServer": {
     "message": "Primer desa l’adreça del servidor."
   },
+  "tokenEmpty": {
+    "message": "Primer enganxa un token.",
+    "description": "Check and save token was pressed with the token field empty."
+  },
   "tokenHttp": {
     "message": "Els tokens només viatgen per https. Fes servir una adreça https (o localhost); la pantalla de captura continua funcionant."
   },
