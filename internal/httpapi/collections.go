@@ -167,9 +167,6 @@ func (s *Server) handleCreate(w http.ResponseWriter, r *http.Request) {
 	}
 	applyCreateDefaults(entity, body, now, keyed, id)
 	reachDefaults(r.Context(), entity, body)
-	if _, has := body["position"]; !has && entity != "reminder" && entity != "moment" {
-		body["position"] = json.RawMessage(fmt.Sprint(now))
-	}
 	delete(body, "id")
 	stripAnnotations(entity, body)
 	if entity == "view" {
@@ -286,6 +283,9 @@ func (s *Server) handleCreate(w http.ResponseWriter, r *http.Request) {
 func applyCreateDefaults(entity string, body map[string]json.RawMessage, now int64, keyed bool, id string) {
 	if entity == "view" {
 		applyViewDefaults(body)
+	}
+	if _, has := body["position"]; !has && entity != "reminder" && entity != "moment" {
+		body["position"] = json.RawMessage(fmt.Sprint(now))
 	}
 	if _, has := body["kind"]; entity == "moment" && !has {
 		body["kind"], _ = json.Marshal(persons.MomentKinds[0])
