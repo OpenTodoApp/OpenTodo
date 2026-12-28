@@ -435,6 +435,7 @@
         "flags": {
           "label": "string",
           "limit": "int",
+          "pinned": "bool",
           "project": "string",
           "search": "string",
           "source": "string",
@@ -442,6 +443,14 @@
         },
         "output": {
           "(type)": "array"
+        }
+      },
+      "notes pin": {
+        "args": {
+          "ref": "required"
+        },
+        "output": {
+          "(type)": "any"
         }
       },
       "notes rm": {
@@ -462,6 +471,7 @@
         "flags": {
           "label": "string",
           "limit": "int",
+          "pinned": "bool",
           "project": "string",
           "source": "string",
           "standalone": "bool"
@@ -484,6 +494,14 @@
         },
         "output": {
           "(type)": "ref:task"
+        }
+      },
+      "notes unpin": {
+        "args": {
+          "ref": "required"
+        },
+        "output": {
+          "(type)": "any"
         }
       },
       "objectives add": {
@@ -1466,11 +1484,14 @@
         "id": "string",
         "kind": "any",
         "label_ids": "array",
+        "pinned": "boolean",
         "project": "string|null",
         "project_id": "string|null",
+        "shelved": "boolean",
         "snippet": "array",
         "snippet[].mark": "boolean",
         "snippet[].text": "string",
+        "template": "boolean",
         "title": "string",
         "updated_at": "integer"
       },
@@ -3559,6 +3580,7 @@
         "cursor": "string?",
         "label_id": "string?",
         "limit": "integer?",
+        "pinned": "boolean?",
         "project_id": "string?",
         "source": "string?"
       },
@@ -4876,6 +4898,12 @@
     },
     "DELETE /api/v1/notes/{id}/page": {
       "policy": "signed-in.full-tokens"
+    },
+    "DELETE /api/v1/notes/{id}/pin": {
+      "policy": "signed-in",
+      "statuses": [
+        "200"
+      ]
     },
     "DELETE /api/v1/notes/{id}/presence": {
       "policy": "signed-in",
@@ -6993,6 +7021,7 @@
         "notes[].id": "string",
         "notes[].labels": "string_list",
         "notes[].notes_doc": "doc",
+        "notes[].pinned": "boolean",
         "notes[].position": "number",
         "notes[].project_id": "nullable_string",
         "notes[].shelved_at": "nullable_number",
@@ -7013,6 +7042,7 @@
         "id": "string",
         "labels": "string_list",
         "notes_doc": "doc",
+        "pinned": "boolean",
         "position": "number",
         "project_id": "nullable_string",
         "shelved_at": "nullable_number",
@@ -9488,6 +9518,7 @@
         "id": "string",
         "labels": "string_list",
         "notes_doc": "doc",
+        "pinned": "boolean",
         "position": "number",
         "project_id": "nullable_string",
         "shelved_at": "nullable_number",
@@ -12192,6 +12223,7 @@
         "id": "string",
         "labels": "string_list",
         "notes_doc": "doc",
+        "pinned": "boolean",
         "position": "number",
         "project_id": "nullable_string",
         "shelved_at": "nullable_number",
@@ -14395,6 +14427,12 @@
       "response": {
         "ok": "boolean"
       },
+      "statuses": [
+        "200"
+      ]
+    },
+    "PUT /api/v1/notes/{id}/pin": {
+      "policy": "signed-in",
       "statuses": [
         "200"
       ]

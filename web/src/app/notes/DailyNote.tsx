@@ -17,7 +17,7 @@ import { act } from '../actionError'
 import { Markdown } from '../Markdown'
 import { navigate } from '../router'
 import { useShortcutScope } from '../shortcuts'
-import { NoteActions, NoteForm, typeOnOpen, useNoteEditable } from './NoteEditor'
+import { NoteActions, NoteForm, NoteSheetPage, typeOnOpen, useNoteEditable } from './NoteEditor'
 
 const toList = () => navigate({ view: 'notes' })
 const goDay = (day: string) => navigate({ view: 'notes', day }, { replace: true })
@@ -129,8 +129,8 @@ function DailyContent({ day }: { day: string }) {
   if (note && !(creating && draft)) return <NoteForm note={note} readOnly={!editable} />
   if (loading || !draft) return null
   return (
-    <div className="space-y-4" data-daily-day={day}>
-      <h2 className="user-text text-h1 text-strong">{draft.title}</h2>
+    <div className="note-form" data-daily-day={day}>
+      <h2 className="note-title user-text">{draft.title}</h2>
       <DraftBody day={day} draft={draft} onCreating={setCreating} />
     </div>
   )
@@ -146,9 +146,9 @@ function DailyActions({ day }: { day: string }) {
 export function DailyNotePage({ day }: { day: string }) {
   useDayKeys(day)
   return (
-    <PageBody width="form" data-daily-note={day}>
+    <PageBody width="wide" className="note-page-body" data-daily-note={day}>
       <PageHeader title={dailyTitle(day)} titleInBody back={{ label: t('Notes'), onClick: toList }} menu={<DailyActions day={day} />} />
-      <DailyContent day={day} />
+      <NoteSheetPage><DailyContent day={day} /></NoteSheetPage>
     </PageBody>
   )
 }

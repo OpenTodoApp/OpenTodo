@@ -1,10 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import type { NoteEntry } from '../../lib/noteList'
 import type { NoteToken } from '../../lib/noteQuery'
 import { NoteSearchField } from './NoteSearchField'
 import { NoteMenu, NoteRow } from './NoteRow'
-import { GroupHeading, NewNoteRow, NotesEmpty, NotesSortItems, sortHeading } from './NotesPage'
+import { NoteSheet, useWall } from './NoteSheet'
+import { ProjectChips } from './ProjectChips'
+import { GroupHeading, NewNoteRow, NotesEmpty, NotesModeSwitch, NotesSortItems, sortHeading } from './NotesPage'
 import { pickNoteSort, type NoteSort } from '../../lib/noteSort'
 import { Icon, Menu } from '../../ui'
 import { HEX, label, project } from '../stories/fixtures'
@@ -26,6 +28,64 @@ const reference = label('l-ref', 'reference', HEX.teal)
 const ideas = label('l-ideas', 'ideas', HEX.violet)
 
 const entry = (over: Partial<NoteEntry> & Pick<NoteEntry, 'key' | 'source' | 'title' | 'text'>): NoteEntry => ({ id: over.key, projectId: null, labels: [], updated: 0, ...over })
+
+const pinnable = (pinned: boolean) => <NoteMenu pinned={pinned} onPin={() => {}} onTurnIntoTask={() => {}} onDelete={() => {}} />
+
+function Wall({ children }: { children: ReactNode }) {
+  const list = useRef<HTMLUListElement>(null)
+  useWall(list)
+  return <Column><ul ref={list} className="notes-wall" aria-label="Notes" data-notes-wall>{children}</ul></Column>
+}
+
+/** The Sheets (notes-sheets D2): what a note holds is drawn on its sheet; pinned ones first. */
+export const Sheets: StoryObj = {
+  render: () => (
+    <Wall>
+      <NoteSheet entry={entry({ key: 'n4', source: 'note', title: 'Packing for Lisbon', text: '- [x] Passport\n- [x] Chargers\n- [ ] The blue jacket\n- [ ] Tickets for the tram', projectId: home.id })} project={home} updated="2 h ago" pinned onOpen={() => {}} menu={pinnable(true)} />
+      <NoteSheet entry={entry({ key: 'n5', source: 'note', title: '', text: '> We shape our buildings; thereafter they shape us.\n\nFor the talk in March.' })} updated="1 d ago" onOpen={() => {}} menu={pinnable(false)} />
+      <NoteSheet entry={entry({ key: 'n6', source: 'note', title: 'Kitchen budget', text: '| Item | Cost |\n| --- | --- |\n| Cabinets | 5 600 € |\n| Tiles | 480 € |\n\nFitters come **on Tuesday**.', projectId: home.id })} project={home} updated="3 d ago" onOpen={() => {}} menu={pinnable(false)} />
+      <NoteSheet entry={entry({ key: 't1', source: 'task', title: 'Renew passport', text: 'Two photos, the old passport.', marker: 'completed' })} updated="1 Oct" onOpen={() => {}} />
+      <NoteSheet entry={entry({ key: 'n7', source: 'note', title: 'An idea without a word more', text: '', projectId: work.id, template: true })} project={work} updated="1 Oct" onOpen={() => {}} menu={pinnable(false)} />
+    </Wall>
+  ),
+}
+
+/** A search on the wall: the passage that matches, the cursor on the best match. */
+export const SheetsSearch: StoryObj = {
+  render: () => (
+    <Wall>
+      <NewNoteRow text="ferry" cursor={false} onCreate={() => {}} />
+      <NoteSheet entry={entry({ key: 'n3', source: 'note', title: 'Trip', text: 'the ferry leaves at 7' })} updated="just now" onOpen={() => {}} cursor
+        snippet={[{ text: '…the ', mark: false }, { text: 'ferry', mark: true }, { text: ' leaves at 7…', mark: false }]} />
+    </Wall>
+  ),
+}
+
+/** Ticked sheets (notes-bulk-actions D3). */
+export const SheetsTicked: StoryObj = {
+  render: () => (
+    <Wall>
+      <NoteSheet entry={entry({ key: 'a', source: 'note', title: 'Agenda 3 Nov', text: 'Budget, rota' })} updated="2 h ago" onOpen={() => {}} tick={{ ticked: true, shown: true, onTick: () => {} }} />
+      <NoteSheet entry={entry({ key: 'b', source: 'note', title: 'Agenda 4 Nov', text: 'Hiring' })} updated="1 d ago" onOpen={() => {}} tick={{ ticked: false, shown: true, onTick: () => {} }} />
+    </Wall>
+  ),
+}
+
+function WallHead() {
+  const [chosen, setChosen] = useState<string | null>(home.id)
+  const [mode, setMode] = useState<'sheets' | 'list' | 'stream' | 'graph'>('sheets')
+  return (
+    <Column>
+      <div className="flex max-w-2xl items-center gap-3">
+        <ProjectChips collections={[{ p: home, n: 6 }, { p: work, n: 2 }]} chosen={chosen} all={chosen === null} onPick={(p) => setChosen(p?.id ?? null)} />
+        <NotesModeSwitch mode={mode} onChange={setMode} compact={false} />
+      </div>
+    </Column>
+  )
+}
+
+/** The projects over the wall and the page's four modes (notes-sheets D1, D3). */
+export const Projects: StoryObj = { render: () => <WallHead /> }
 
 /** The three sources, a long title, an untitled note and a completed task's note. */
 export const Rows: StoryObj = {

@@ -318,17 +318,9 @@ func notesRm(a *App, ctx context.Context, g *globalFlags, args []string) error {
 	if err != nil {
 		return err
 	}
-	var targets []*noteRow
-	refOf := map[string]string{}
-	for _, ref := range refs {
-		n, err := resolveNote(rows, ref)
-		if err != nil {
-			return err
-		}
-		if _, seen := refOf[n.id]; !seen {
-			refOf[n.id] = ref
-			targets = append(targets, n)
-		}
+	targets, refOf, err := resolveNotes(rows, refs)
+	if err != nil {
+		return err
 	}
 	// Off a terminal or with --json, a.parse already refused without --yes.
 	if !*yes && !a.dryRun() {
@@ -359,13 +351,80 @@ func notesRm(a *App, ctx context.Context, g *globalFlags, args []string) error {
 			fmt.Fprintf(a.Stdout, "deleted  %s  %s\n", shortID(n.id), n.shownTitle())
 		}
 	}
-	if g.json {
-		if len(results) == 1 {
-			return a.printJSON(results[0])
-		}
-		return a.printRawList(results)
+	return a.printNoteResults(g, results)
+}
+
+// notesPin pins standalone notes, or unpins them: yours only, as in the app
+// (notes-sheets D8). A pin holds no text, so no key is asked for.
+func notesPin(a *App, ctx context.Context, g *globalFlags, args []string, on bool) error {
+	name, method, status := "notes pin", http.MethodPut, "pinned"
+	if !on {
+		name, method, status = "notes unpin", http.MethodDelete, "unpinned"
 	}
-	return nil
+	refs, err := a.parse(g, a.flagSet(name, g), name, args)
+	if err != nil {
+		return a.helpOr("notes", err)
+	}
+	if len(refs) == 0 {
+		return usageErr("usage: ot %s <ref>...", name)
+	}
+	s, err := a.notesConnect(ctx, g)
+	if err != nil {
+		return err
+	}
+	rows, projects, err := s.standaloneRows(ctx)
+	if err != nil {
+		return err
+	}
+	names := map[string]string{}
+	for _, p := range projects {
+		names[p.ID] = p.Name
+	}
+	targets, refOf, err := resolveNotes(rows, refs)
+	if err != nil {
+		return err
+	}
+	results := make([]json.RawMessage, 0, len(targets))
+	for _, n := range targets {
+		a.target(refOf[n.id], n.id, n.shownTitle(), status)
+		if _, _, err := s.c.do(ctx, method, "/notes/"+url.PathEscape(n.id)+"/pin", nil, nil); err != nil {
+			return err
+		}
+		n.marks.Pinned = on
+		raw, _ := json.Marshal(n.summary(names))
+		results = append(results, withStatus(raw, refOf[n.id], status))
+		if !g.json {
+			fmt.Fprintf(a.Stdout, "%s  %s  %s\n", status, shortID(n.id), n.shownTitle())
+		}
+	}
+	return a.printNoteResults(g, results)
+}
+
+// resolveNotes finds each ref's note once, in the order given.
+func resolveNotes(rows []noteRow, refs []string) (targets []*noteRow, refOf map[string]string, err error) {
+	refOf = map[string]string{}
+	for _, ref := range refs {
+		n, err := resolveNote(rows, ref)
+		if err != nil {
+			return nil, nil, err
+		}
+		if _, seen := refOf[n.id]; !seen {
+			refOf[n.id] = ref
+			targets = append(targets, n)
+		}
+	}
+	return targets, refOf, nil
+}
+
+// printNoteResults prints --json's note_result, one or an array of them.
+func (a *App) printNoteResults(g *globalFlags, results []json.RawMessage) error {
+	if !g.json {
+		return nil
+	}
+	if len(results) == 1 {
+		return a.printJSON(results[0])
+	}
+	return a.printRawList(results)
 }
 
 func notesToTask(a *App, ctx context.Context, g *globalFlags, args []string) error {

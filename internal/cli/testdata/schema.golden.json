@@ -1442,6 +1442,11 @@
           "description": "only standalone notes (same as --source note)"
         },
         {
+          "name": "pinned",
+          "type": "bool",
+          "description": "only the notes you pinned"
+        },
+        {
           "name": "project",
           "type": "string",
           "description": "notes of one project (name or id): its notes, its tasks' notes and its own note"
@@ -1471,6 +1476,35 @@
           "$ref": "#/schemas/note"
         },
         "type": "array"
+      }
+    },
+    {
+      "name": "notes pin",
+      "summary": "pin one or more standalone notes: yours only, they come first in the app",
+      "args": [
+        {
+          "name": "ref",
+          "required": true,
+          "repeatable": true
+        }
+      ],
+      "flags": [],
+      "writes": true,
+      "destructive": false,
+      "dry_run": true,
+      "idempotency_key": false,
+      "output_schema": {
+        "oneOf": [
+          {
+            "$ref": "#/schemas/note_result"
+          },
+          {
+            "items": {
+              "$ref": "#/schemas/note_result"
+            },
+            "type": "array"
+          }
+        ]
       }
     },
     {
@@ -1541,6 +1575,11 @@
           "description": "only standalone notes (same as --source note)"
         },
         {
+          "name": "pinned",
+          "type": "bool",
+          "description": "only the notes you pinned"
+        },
+        {
           "name": "project",
           "type": "string",
           "description": "notes of one project (name or id)"
@@ -1603,6 +1642,35 @@
       "idempotency_key": false,
       "output_schema": {
         "$ref": "#/schemas/task"
+      }
+    },
+    {
+      "name": "notes unpin",
+      "summary": "unpin one or more standalone notes",
+      "args": [
+        {
+          "name": "ref",
+          "required": true,
+          "repeatable": true
+        }
+      ],
+      "flags": [],
+      "writes": true,
+      "destructive": false,
+      "dry_run": true,
+      "idempotency_key": false,
+      "output_schema": {
+        "oneOf": [
+          {
+            "$ref": "#/schemas/note_result"
+          },
+          {
+            "items": {
+              "$ref": "#/schemas/note_result"
+            },
+            "type": "array"
+          }
+        ]
       }
     },
     {
@@ -4962,6 +5030,18 @@
           "type": "boolean",
           "description": "a task note of a completed task"
         },
+        "pinned": {
+          "type": "boolean",
+          "description": "a standalone note you pinned (yours only); left out otherwise"
+        },
+        "template": {
+          "type": "boolean",
+          "description": "a standalone note used as a template; left out otherwise"
+        },
+        "shelved": {
+          "type": "boolean",
+          "description": "a standalone note put on the shelf: out of the app's lists, still found by its search; left out otherwise"
+        },
         "archived": {
           "type": "boolean",
           "description": "a project note of an archived project"
@@ -5107,7 +5187,7 @@
     "note_result": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "title": "note_result",
-      "description": "What ot notes rm prints for each note: the note as it was plus the reference given and what happened.",
+      "description": "What ot notes rm, pin and unpin print for each note: the note as it was plus the reference given and what happened.",
       "allOf": [
         {
           "$ref": "#/schemas/note"
@@ -5125,7 +5205,9 @@
             },
             "status": {
               "enum": [
-                "deleted"
+                "deleted",
+                "pinned",
+                "unpinned"
               ]
             }
           }
