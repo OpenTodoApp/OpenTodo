@@ -1,0 +1,1 @@
+- **Android: a completed task's reminder notification goes away without UnifiedPush too.** It stayed until you swiped it away, even when you ticked the task in the app. Now it closes when you complete the task on the phone, and at the app's next refresh when you complete it elsewhere. Needs the updated Android app.
