@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import NotesEditor from './NotesEditor'
 import { click, render, waitFor } from '../ui/test-utils'
+import css from '../index.css?raw'
 
 const realClipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard')
 function stubClipboard(writeText: (t: string) => Promise<void>) {
@@ -29,6 +30,13 @@ function ViewerNote() {
 const announced = (root: ParentNode) => root.querySelector('[data-notes-copy]')!.closest('.notes-frame')!.querySelector('.sr-only')!.textContent
 
 describe("a viewer's Copy note", () => {
+  it('keeps the hidden action inside the corner so it cannot widen the page (#3832)', () => {
+    // Pinned to the corner's end and truly 1 px: unpinned, its static place after the
+    // corner's controls put the button's own 32 px past the edge and the page scrolled
+    // sideways on a phone; the button size and touch minimum must not win over 1 px.
+    expect(css).toMatch(/\.notes-frame \.note-copy-action \{ @apply absolute end-0 top-0 size-px min-h-0 min-w-0 overflow-hidden opacity-0; \}/)
+  })
+
   it('offers it only on a read-only note, before the text in the Tab order', async () => {
     stubClipboard(vi.fn(async () => {}))
     let r = await render(<ViewerNote />)

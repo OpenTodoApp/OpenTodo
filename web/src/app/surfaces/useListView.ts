@@ -14,6 +14,7 @@ import { useFullTitles } from '../../lib/fullTitles'
 import { useEncryption } from '../../lib/e2ee'
 import { formatInstant } from '../../lib/dates'
 import { percentOf, projectProgressOf, shareOf, showsProgress } from '../../lib/progress'
+import { notesPreview } from '../../lib/notesPreview'
 import { inMaintenance } from '../../lib/reviewCadence'
 import { projectLine } from '../projectLine'
 import { t } from '../../lib/i18n'
@@ -129,7 +130,8 @@ export function useListView(path: string): LiveList {
     // A project led by its Sub-projects group is not empty (#3180).
     const quiet = m.ownRows.length === 0 && !upcomingCal.hasEvents && !groups.find((g) => g.key === 'all')?.folded && m.liveSections.length === 0
       && (filtered || !subProjectLead(groups))
-    const note = (project?.description ?? '').trim().split('\n').find((l) => l.trim())
+    // The note's first line with something to show, as plain text.
+    const note = notesPreview(project?.description?.split('\n').find((l) => notesPreview(l)))
     const notes = list === 'project' && project ? projectNoteCards(noteRows, project, m.dt) : undefined
     return listView({
       list, route: path, title,
@@ -155,7 +157,7 @@ export function useListView(path: string): LiveList {
       ...(upcoming && cal.toggle !== undefined ? { eventsShown: cal.toggle } : {}),
       color: list === 'project' ? project?.color : list === 'label' ? m.currentLabel?.color : undefined,
       ...(m.showCompleted ? { completed: { tasks: m.completedTasks, open: m.completedOpen } } : {}),
-      ...(note && project ? { note: { title: note.replace(/^#+\s*/, ''), route: routePath({ view: 'project', id: project.id }) } } : {}),
+      ...(note && project ? { note: { title: note, route: routePath({ view: 'project', id: project.id }) } } : {}),
       ...(notes ? { notes } : {}),
       ...(routines ? { routines } : {}),
       ...(quiet ? { empty: filtered ? t('No task matches this filter.') : emptyTitle(list) } : {}),
