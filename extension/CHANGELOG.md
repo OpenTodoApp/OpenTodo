@@ -2,6 +2,10 @@
 
 The browser extension versions on its own, independently of the app. `make extension` refuses a build whose manifest version is not the first entry here.
 
+## 0.8.1 - 2026-12-28
+
+- Settings page: "Check and save token" with an empty token field says "Paste a token first." instead of doing nothing, and saving the server address clears an earlier "Save the server address first."
+
 ## 0.8.0 - 2026-12-26
 
 - Firefox: **OpenTodo in the sidebar**. Open it from the sidebar's extension list (or View → Sidebar) and the app on your server stays beside the page you are reading; it is narrow enough for any sidebar width. Until a server is set, the sidebar asks for it (GitHub issue #3346).
