@@ -4,6 +4,7 @@
 // and phone-lists D1), shared with the phone list; this file draws the header, the add
 // row, the rows (TaskRow) and the bodies for the list, the board and the timeline.
 import { TodayStrip } from './habits/TodayStrip'
+import { TodayPeopleSlot } from './people/TodayPeopleSlot'
 import { GoalTrackerStrip } from './goals/GoalTrackers'
 import { CloseDayRow } from './CloseDayRow'
 import { Suspense, useRef, type CSSProperties } from 'react'
@@ -127,7 +128,7 @@ export function TaskListView({ route, userId, userRole }: { route: ListRoute; us
               )}
             </div>
           )}
-          {agenda.toggle && <TodayAgenda cal={agenda.cal} today={today} zone={m.zone} />}{m.todayHabits && <TodayStrip tasks={m.allTasks} projects={m.projects} today={today} />}{route.view === 'today' && <GoalTrackerStrip today={today} scope="today" />}
+          {agenda.toggle && <TodayAgenda cal={agenda.cal} today={today} zone={m.zone} />}{m.todayHabits && <TodayStrip tasks={m.allTasks} projects={m.projects} today={today} />}{route.view === 'today' && <><GoalTrackerStrip today={today} scope="today" /><TodayPeopleSlot today={today} /></>}
 
           <SelectionBar ids={ticked} onClear={selection.clear} menuOpen={actions.forTicked}
             onMenuOpenChange={actions.onOpenChange} startPicker={actions.picker} onDone={selectMode ? () => setSelectMode(false) : undefined} />

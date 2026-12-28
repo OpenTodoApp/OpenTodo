@@ -24,7 +24,8 @@
             "label": "home",
             "value": "Via Roma 1, 10121 Torino, TO, Italia"
           }
-        ]
+        ],
+        "dates": []
       }
     ]
   },
@@ -43,7 +44,8 @@
             "label": "home",
             "value": "12345678"
           }
-        ]
+        ],
+        "dates": []
       },
       {
         "name": "Ada",
@@ -56,7 +58,8 @@
             "label": "work",
             "value": "+44-20-5550-100"
           }
-        ]
+        ],
+        "dates": []
       }
     ]
   },
@@ -69,7 +72,8 @@
         "nickname": "",
         "about": "",
         "remember": "",
-        "ways": []
+        "ways": [],
+        "dates": []
       },
       {
         "name": "someone@example.org",
@@ -82,7 +86,8 @@
             "label": "",
             "value": "someone@example.org"
           }
-        ]
+        ],
+        "dates": []
       }
     ]
   },
@@ -106,7 +111,8 @@
             "label": "Blog",
             "value": "https://bo.example"
           }
-        ]
+        ],
+        "dates": []
       }
     ]
   },
@@ -119,7 +125,114 @@
         "nickname": "",
         "about": "",
         "remember": "",
-        "ways": []
+        "ways": [],
+        "dates": []
+      }
+    ]
+  },
+  {
+    "name": "birthdays: with a year, without one, Apple's way, and one that is no day",
+    "vcard": "BEGIN:VCARD\nFN:A\nBDAY:1986-01-05\nEND:VCARD\nBEGIN:VCARD\nFN:B\nBDAY;VALUE=date:19860105\nEND:VCARD\nBEGIN:VCARD\nFN:C\nBDAY:--0229\nEND:VCARD\nBEGIN:VCARD\nFN:D\nBDAY:--02-29\nEND:VCARD\nBEGIN:VCARD\nFN:E\nBDAY;X-APPLE-OMIT-YEAR=1604;VALUE=date:1604-01-05\nEND:VCARD\nBEGIN:VCARD\nFN:F\nBDAY:1986-01-05T00:00:00Z\nEND:VCARD\nBEGIN:VCARD\nFN:G\nBDAY;VALUE=text:circa 1800\nEND:VCARD\nBEGIN:VCARD\nFN:H\nBDAY:1986-02-30\nEND:VCARD",
+    "people": [
+      {
+        "name": "A",
+        "nickname": "",
+        "about": "",
+        "remember": "",
+        "ways": [],
+        "dates": [
+          {
+            "kind": "birthday",
+            "label": "",
+            "date": "1986-01-05"
+          }
+        ]
+      },
+      {
+        "name": "B",
+        "nickname": "",
+        "about": "",
+        "remember": "",
+        "ways": [],
+        "dates": [
+          {
+            "kind": "birthday",
+            "label": "",
+            "date": "1986-01-05"
+          }
+        ]
+      },
+      {
+        "name": "C",
+        "nickname": "",
+        "about": "",
+        "remember": "",
+        "ways": [],
+        "dates": [
+          {
+            "kind": "birthday",
+            "label": "",
+            "date": "--02-29"
+          }
+        ]
+      },
+      {
+        "name": "D",
+        "nickname": "",
+        "about": "",
+        "remember": "",
+        "ways": [],
+        "dates": [
+          {
+            "kind": "birthday",
+            "label": "",
+            "date": "--02-29"
+          }
+        ]
+      },
+      {
+        "name": "E",
+        "nickname": "",
+        "about": "",
+        "remember": "",
+        "ways": [],
+        "dates": [
+          {
+            "kind": "birthday",
+            "label": "",
+            "date": "--01-05"
+          }
+        ]
+      },
+      {
+        "name": "F",
+        "nickname": "",
+        "about": "",
+        "remember": "",
+        "ways": [],
+        "dates": [
+          {
+            "kind": "birthday",
+            "label": "",
+            "date": "1986-01-05"
+          }
+        ]
+      },
+      {
+        "name": "G",
+        "nickname": "",
+        "about": "",
+        "remember": "",
+        "ways": [],
+        "dates": []
+      },
+      {
+        "name": "H",
+        "nickname": "",
+        "about": "",
+        "remember": "",
+        "ways": [],
+        "dates": []
       }
     ]
   }
