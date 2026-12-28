@@ -1,0 +1,1 @@
+- **The task open beside the list shows its row actions on hover.** Edit, Schedule, Priority and More appear on its row as on every other row, so a mouse needs no trip to the panel.
