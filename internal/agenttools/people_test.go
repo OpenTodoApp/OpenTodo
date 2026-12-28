@@ -8,8 +8,7 @@ import (
 )
 
 func codeOf(err error) string {
-	var te *ToolError
-	if errors.As(err, &te) {
+	if te, ok := errors.AsType[*ToolError](err); ok {
 		return te.Code
 	}
 	return ""

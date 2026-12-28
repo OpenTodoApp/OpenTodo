@@ -3259,6 +3259,21 @@
       },
       "kind": "write"
     },
+    "create_person": {
+      "arguments": {
+        "about": "string?",
+        "client_request_id": "string?",
+        "name": "string",
+        "nickname": "string?",
+        "pinned": "boolean?",
+        "remember": "string?",
+        "ways": "array?",
+        "ways[].kind": "string",
+        "ways[].label": "string?",
+        "ways[].value": "string"
+      },
+      "kind": "write"
+    },
     "create_project": {
       "arguments": {
         "client_request_id": "string?",
@@ -3416,6 +3431,13 @@
       },
       "kind": "read"
     },
+    "get_person": {
+      "arguments": {
+        "id": "string",
+        "timezone": "string?"
+      },
+      "kind": "read"
+    },
     "get_routine": {
       "arguments": {
         "routine": "string"
@@ -3435,6 +3457,14 @@
         "timezone": "string?"
       },
       "kind": "read"
+    },
+    "link_task_to_person": {
+      "arguments": {
+        "group": "string",
+        "person_id": "string",
+        "task_id": "string"
+      },
+      "kind": "write"
     },
     "list_activity": {
       "arguments": {
@@ -3547,6 +3577,12 @@
         "server_time": "string",
         "timezone": "string"
       }
+    },
+    "list_people": {
+      "arguments": {
+        "query": "string?"
+      },
+      "kind": "read"
     },
     "list_projects": {
       "arguments": {
@@ -3939,6 +3975,21 @@
         "label_ids": "array?",
         "project_id": "string|null?",
         "title": "string?"
+      },
+      "kind": "write"
+    },
+    "update_person": {
+      "arguments": {
+        "about": "string?",
+        "id": "string",
+        "name": "string?",
+        "nickname": "string?",
+        "pinned": "boolean?",
+        "remember": "string?",
+        "ways": "array?",
+        "ways[].kind": "string",
+        "ways[].label": "string?",
+        "ways[].value": "string"
       },
       "kind": "write"
     },

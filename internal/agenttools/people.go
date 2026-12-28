@@ -3,6 +3,7 @@ package agenttools
 import (
 	"context"
 	"encoding/json"
+	"maps"
 	"slices"
 	"strings"
 
@@ -55,9 +56,7 @@ func personProps(extra map[string]any) map[string]any {
 		"remember": map[string]any{"type": "string", "maxLength": maxPersonText, "description": "What to remember about them, one thing a line."},
 		"pinned":   map[string]any{"type": "boolean", "description": "At the top of People."},
 	}
-	for k, v := range extra {
-		out[k] = v
-	}
+	maps.Copy(out, extra)
 	return out
 }
 

@@ -16,7 +16,8 @@ func TestPeopleCommands(t *testing.T) {
 	if table := h.mustRun("people"); !strings.Contains(table, "+49 30 5550 142") || !strings.Contains(table, "marco@example.com") {
 		t.Fatalf("list = %q", table)
 	}
-	for flag, group := range map[string]string{"--waiting": "Waiting on them", "--talk": "To talk about", "": "About them"} {
+	for _, step := range [][2]string{{"--waiting", "Waiting on them"}, {"--talk", "To talk about"}, {"", "About them"}} {
+		flag, group := step[0], step[1]
 		args := []string{"people", "link", "Marco Bianchi", "Boiler quote"}
 		if flag != "" {
 			args = append(args, flag)
