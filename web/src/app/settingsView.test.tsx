@@ -52,7 +52,7 @@ describe('from 1024 px', () => {
     const aside = r.container.querySelector('aside')!
     expect([...aside.querySelectorAll('h2')].map((h) => h.textContent)).toEqual(['You', 'How you work', 'Together and connected'])
     expect([...aside.querySelectorAll('section[aria-labelledby] a[data-settings-link]')].map((a) => a.getAttribute('data-settings-link')))
-      .toEqual(['account', 'appearance', 'general', 'features', 'notifications', 'capture', 'workspaces', 'ai', 'integrations', 'data'])
+      .toEqual(['account', 'appearance', 'today', 'general', 'features', 'notifications', 'capture', 'workspaces', 'ai', 'integrations', 'data'])
     await r.unmount()
   })
 
@@ -138,7 +138,7 @@ describe('below 1024 px', () => {
     expect(r.container.querySelector('[data-settings-section]')).toBeNull()
     expect(location.pathname).toBe('/settings')
     const entries = [...r.container.querySelectorAll<HTMLAnchorElement>('a[data-settings-link]')]
-    expect(entries.map((a) => a.getAttribute('data-settings-link'))).toEqual(['account', 'appearance', 'general', 'features', 'notifications', 'capture', 'workspaces', 'ai', 'integrations', 'data', 'about'])
+    expect(entries.map((a) => a.getAttribute('data-settings-link'))).toEqual(['account', 'appearance', 'today', 'general', 'features', 'notifications', 'capture', 'workspaces', 'ai', 'integrations', 'data', 'about'])
     // The section rows are tall; About is a link in the footer line (settings-regroup D1).
     expect(entries.filter((a) => a.getAttribute('data-settings-link') !== 'about').every((a) => /min-h-14/.test(a.className))).toBe(true)
 

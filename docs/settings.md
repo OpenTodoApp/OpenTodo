@@ -47,7 +47,9 @@ How the app behaves: [Settings: How you work](settings-app.md).
 
 ### Tasks
 
-[Tasks](settings-app.md#tasks): **Start view and briefing**, **Priorities**, **Completing tasks** and **Keyboard**.
+[Today](settings-app.md#today): the start view, the briefing, day parts, the Today limit and the daily focus, beside a sample Today.
+
+[Tasks](settings-app.md#tasks): **Priorities**, **Completing tasks** and **Keyboard**.
 
 ### Features
 

@@ -36,10 +36,10 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-const TEN = ['account', 'appearance', 'general', 'features', 'notifications', 'capture', 'workspaces', 'ai', 'integrations', 'data', 'people', 'server', 'about'] as const
+const TEN = ['account', 'appearance', 'today', 'general', 'features', 'notifications', 'capture', 'workspaces', 'ai', 'integrations', 'data', 'people', 'server', 'about'] as const
 
 describe('routes', () => {
-  it('parses and builds /settings/<section> for the thirteen sections', () => {
+  it('parses and builds /settings/<section> for the fourteen sections', () => {
     expect(SETTINGS_SECTION_IDS).toEqual(TEN)
     for (const id of SETTINGS_SECTION_IDS) {
       expect(parseRoute(`/settings/${id}`)).toEqual({ view: 'settings', section: id })
@@ -105,11 +105,11 @@ describe('section table', () => {
     }
   })
 
-  it('groups the twelve listed sections in the stated order per role, omitting empty groups', () => {
+  it('groups the thirteen listed sections in the stated order per role, omitting empty groups', () => {
     const shape = (u: User) => groupedSections(u).map((g) => [g.group.label, g.sections.map((s) => s.id)])
     expect(shape(owner)).toEqual([
       ['You', ['account', 'appearance']],
-      ['How you work', ['general', 'features', 'notifications', 'capture']],
+      ['How you work', ['today', 'general', 'features', 'notifications', 'capture']],
       ['Together and connected', ['workspaces', 'ai', 'integrations', 'data']],
       ['This server', ['people', 'server']],
     ])
@@ -221,7 +221,7 @@ describe('opening a section', () => {
     expect(html.match(/<h1/g)).toHaveLength(1)
     expect(html).toMatch(/<h1[^>]*tabindex="-1"[^>]*>Keyboard<\/h1>/)
     expect(html).toContain('Vim keybindings')
-    expect(render(member, 'general', 'start')).toContain('Start view on this device')
+    expect(render(member, 'today')).toContain('Start view on this device')
     expect(render(member, 'features', 'focus')).toContain('id="focus-heading"')
     // Language, date and time and the calendar grid share one page (settings-calm D2), a page of Account (settings-regroup D1).
     const language = render(member, 'account', 'language')
@@ -241,7 +241,7 @@ describe('opening a section', () => {
     expect(rows(member, 'account')).toEqual(['profile', 'security', 'language', 'invitations'])
     // settings-see-and-try D1: one page, its sidebar and task details a detail view.
     expect(rows(member, 'appearance')).toEqual([])
-    expect(rows(member, 'general')).toEqual(['start', 'priorities', 'tasks', 'keyboard'])
+    expect(rows(member, 'general')).toEqual(['priorities', 'tasks', 'keyboard'])
     expect(rows(member, 'features')).toEqual(['all', 'focus', 'notes', 'maps'])
     // settings-see-and-try D1: Reminders is the page; push, channels and the digest are its detail views.
     expect(rows(member, 'notifications')).toEqual([])

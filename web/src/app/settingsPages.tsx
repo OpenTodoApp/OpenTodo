@@ -47,14 +47,14 @@ import { CalendarsSettings } from './CalendarsSettings'
 import { IssuesPanel } from './IssuesPanel'
 import { ConfigWarningsNotice } from './ConfigWarnings'
 import { EmailInboxPanel } from './EmailInboxPanel'
-import { BriefingSection, DayPartsSection, FocusSection, KeyboardSection, LanguageSection, StartViewSection } from './PreferencesPanels'
+import { FocusSection, KeyboardSection, LanguageSection } from './PreferencesPanels'
+import { TodaySettingsPage } from './TodaySettings'
 import { PrioritiesSection } from './PrioritiesSettings'
 import { TasksSection } from './TasksSettings'
 import { YourAppsSection } from './YourAppsSettings'
 import { AppLinksSection } from './AppLinksSettings'
 import { DailyNotesSection, ResurfaceSection } from './DailyNotesSettings'
 // Daily notes (daily-notes): loaded when the page opens.
-import { ClosedListSection } from './ClosedListSettings'
 import { AutoArchiveSection } from './ProjectsSettings'
 import { CaptureSection } from './CaptureSettings'
 import { AttachmentSettingsPanel } from './AttachmentSettingsPanel'
@@ -107,7 +107,7 @@ const PAGES: Record<string, (p: PageProps) => ReactNode> = {
     </>
   ),
   'account/invitations': ({ demo }) => <Anchor id="invitations"><DemoDisabled on={demo}><InvitationsPanel /></DemoDisabled></Anchor>,
-  'general/start': () => <><StartViewSection /><BriefingSection /><DayPartsSection /><ClosedListSection /></>,
+  'today/day': () => <TodaySettingsPage />,
   'general/keyboard': () => <KeyboardSection />,
   'features/focus': () => <FocusSection />,
   'general/priorities': () => <PrioritiesSection />,

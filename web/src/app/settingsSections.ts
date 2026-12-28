@@ -105,11 +105,16 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = translatedList<Sett
       page({ id: 'layout', label: msg('Layout'), icon: 'panel-left-open', help: 'settings/appearance', detail: true }),
     ]),
   },
+  // settings-see-and-try: how the app opens and how Today fills, on one page with a preview of Today.
+  {
+    id: 'today', label: msg('Today'), group: 'work', icon: 'sun', description: () => t('Start view, briefing, day parts, the Today limit and the daily focus'),
+    scope: 'account',
+    pages: pages([page({ id: 'day', label: msg('Today'), icon: 'sun', help: 'settings/today-limit' })]),
+  },
   // Tasks (settings-regroup D1): what was General without the features' own settings; its id stays general.
   {
-    id: 'general', label: msg('Tasks'), group: 'work', icon: 'list-checks', description: () => t('Start view, briefing, priorities, completing tasks and the keyboard'),
+    id: 'general', label: msg('Tasks'), group: 'work', icon: 'list-checks', description: () => t('Priorities, completing tasks and the keyboard'),
     pages: pages([
-      page({ id: 'start', label: msg('Start view and briefing'), icon: 'house', help: 'settings/start-view' }),
       // priority-names: the person's names for the four levels.
       page({ id: 'priorities', label: msg('Priorities'), icon: 'flag', help: 'settings/priorities' }),
       // keep-open-subtasks D1: completing a parent.
