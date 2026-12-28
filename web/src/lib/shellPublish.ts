@@ -443,7 +443,7 @@ export function shellWorkspaceInboxes(tasks: readonly Task[], all: readonly Task
   projects?: readonly Project[]
   progress?: ReadonlyMap<string, Progress>
   memberships?: readonly Pick<Membership, 'projectId'>[]
-  schedule?: { today: string; now: number; me?: string | null; partition: Partition; prefs?: UserPrefs; picked?: readonly Task[]; views?: readonly View[]; labels?: readonly Label[] }
+  schedule?: { today: string; now: number; me?: string | null; partition: Partition; resting?: ReadonlySet<string>; prefs?: UserPrefs; picked?: readonly Task[]; views?: readonly View[]; labels?: readonly Label[] }
 }): NonNullable<ShellWidgetData['workspaceInboxes']> {
   const byWorkspace = new Map<string, Task[]>()
   if (opts.schedule) for (const task of tasks) {
@@ -471,10 +471,11 @@ export function shellWorkspaceInboxes(tasks: readonly Task[], all: readonly Task
     })
     const inbox = { workspaceId: w.id, count: slice.count, tasks: slice.tasks }
     if (!opts.schedule) return inbox
-    const { today, now, me, partition } = opts.schedule
+    const { today, now, me, partition, resting } = opts.schedule
     const scoped = byWorkspace.get(w.id) ?? []
+    const due = resting?.size ? scoped.filter(task => !resting.has(task.id)) : scoped
     const picked = opts.schedule.picked?.filter((task) => partition.taskRow(task) === w.id)
-    const day = shellWidget(scoped, today, now, locked, me, opts.projects, opts.progress, picked, partition)
+    const day = shellWidget(due, today, now, locked, me, opts.projects, opts.progress, picked, partition)
     const lists = views.filter(v => partition.own(v.workspace_id) === w.id)
     return { ...inbox, todayCount: day.count, todayTasks: day.tasks,
       ...(!locked ? { doneToday: done.get(w.id) ?? 0 } : {}),
@@ -483,7 +484,7 @@ export function shellWorkspaceInboxes(tasks: readonly Task[], all: readonly Task
         labels: (opts.schedule.labels ?? []).filter(l => partition.own(l.workspace_id) === w.id),
         projects: (opts.projects ?? []).filter(p => !p.deleted_at && partition.project(p.id) === w.id),
       }, locked, opts.progress) } : {}),
-      upcoming: shellUpcoming(scoped, today, locked, me, opts.projects, opts.progress, upcomingOptions(all, scoped, opts.projects ?? [], opts.schedule.prefs, today), partition) }
+      upcoming: shellUpcoming(due, today, locked, me, opts.projects, opts.progress, upcomingOptions(all, due, opts.projects ?? [], opts.schedule.prefs, today), partition) }
   })
 }
 
@@ -769,7 +770,7 @@ export async function publishToday(now = Date.now()): Promise<void> {
       workspaces: shellWorkspaces(workspaces, locked, prefs),
       workspaceInboxes: shellWorkspaceInboxes(open, tasks, locked, {
         display: inboxDisplay, workspaces, projects, memberships, progress, scoreOf,
-        schedule: { today, now, me, partition, prefs, picked, views, labels: liveLabels },
+        schedule: { today, now, me, partition, resting, prefs, picked, views, labels: liveLabels },
       }),
     } : {}),
     // The icon badge (ios-app-icon-badge D1): the installed web app's count, from the same tasks

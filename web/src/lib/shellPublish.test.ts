@@ -6,9 +6,10 @@ import { bumpLocalEpoch, useDatabase } from './db'
 import { publishEncryption } from './e2ee'
 import { installShellLinks, type OpenTodoShell, type ShellWidgetData } from './shell'
 import { inboxUrgency, publishToday, shellCalendar, shellCompleted, shellInbox, shellProjects, shellViews, shellReminders, shellUpcoming, shellWidget, shellWithdrawals, shellWorkspaceInboxes, shellWorkspaces, widgetTasks } from './shellPublish'
+import { occurrenceId } from './ids'
 import { Partition } from './workspaces'
 import { progressMap } from './subtasks'
-import type { Label, Project, Reminder, Task, View, Workspace } from './types'
+import type { Label, Project, Reminder, Task, UserPrefs, View, Workspace } from './types'
 import type { WorkspaceState } from './workspaces'
 
 const NOW = Date.UTC(2026, 9, 22, 12, 0)
@@ -682,6 +683,32 @@ describe('workspace-scoped widget publication (android-view-widget)', () => {
   afterEach(() => {
     delete window.opentodoShell
     publishEncryption({ enabled: false, unlocked: false })
+  })
+
+  it.each(['week', 'month'] as const)('rests a met %s target in account and workspace schedules until the next period', async (period) => {
+    const db = useDatabase('widget-rest-' + period)
+    await db.workspaces.bulkPut([...wsState.list])
+    await db.userPrefs.put({ id: 'me', upcoming_today: 'on' } as UserPrefs)
+    const id = 'a4d7075c-225f-4ec3-97f8-849bbd84fc30'
+    await db.tasks.bulkPut([
+      task(id, { workspace_id: 'w-work', habit: true, habit_target: 1, habit_period: period, recurrence: 'every day', due: { date: '2026-10-22' } }),
+      task(occurrenceId(id, '2026-10-21'), { workspace_id: 'w-work', series_id: id, due: { date: '2026-10-21' }, completed_at: NOW - 24 * HOUR }),
+    ])
+    const sent: ShellWidgetData[] = []
+    window.opentodoShell = {
+      platform: 'android', bridge: 1, schema: 4, capabilities: ['widgets'], app: '1.31.0',
+      publishWidget: json => sent.push(JSON.parse(json)),
+    }
+    await publishToday(NOW)
+    await publishToday(Date.UTC(2026, 10, 2, 12))
+    for (const [count, data] of sent.entries()) {
+      expect(data.count).toBe(count)
+      expect(data.upcoming?.count).toBe(count)
+      const work = data.workspaceInboxes?.find(w => w.workspaceId === 'w-work')
+      expect(work?.todayCount).toBe(count)
+      expect(work?.upcoming?.count).toBe(count)
+    }
+    expect(sent).toHaveLength(2)
   })
 
   it('sends workspace data only to Android shells that support the View widget, including background runs', async () => {
