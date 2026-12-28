@@ -20,6 +20,9 @@ export const openTasksWords = (n: number): string => t('{n, plural, one {# open 
 /** The rhythms a circle can have, in days; 0 is none. */
 export const RHYTHMS: readonly number[] = [0, 7, 14, 30, 90, 180, 365]
 
+/** Those, with one more a rhythm may already have. */
+export const rhythmsWith = (days: number): readonly number[] => (RHYTHMS.includes(days) ? RHYTHMS : [...RHYTHMS, days].sort((a, b) => a - b))
+
 /** "Every month"; any other number of days, as the terminal may set, in days. */
 export function everyWords(days: number): string {
   switch (days) {

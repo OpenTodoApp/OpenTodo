@@ -5370,6 +5370,7 @@
     "web/src/app/editorCommands.ts",
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/goals/GoalPage.tsx",
+    "web/src/app/people/InTouch.tsx",
     "web/src/app/review/CloseDay.tsx",
     "web/src/app/rules/RuleFields.tsx",
     "web/src/app/task-list/InlineEditor.tsx",
@@ -8105,6 +8106,12 @@
   "For Gmail and similar services, an app password.": [
     "web/src/app/OutgoingEmailPanel.tsx"
   ],
+  "For a month": [
+    "web/src/app/people/InTouch.tsx"
+  ],
+  "For a week": [
+    "web/src/app/people/InTouch.tsx"
+  ],
   "For apps like Gemini, ChatGPT or Claude that sign in with OAuth.": [
     "web/src/lib/settingsCopy.ts"
   ],
@@ -8991,7 +8998,11 @@
     "web/src/ui/icons/catalogue.ts"
   ],
   "Hear from them": [
-    "web/src/app/people/CircleForm.tsx"
+    "web/src/app/people/CircleForm.tsx",
+    "web/src/app/people/InTouch.tsx"
+  ],
+  "Hear from them: {how}": [
+    "web/src/app/people/InTouch.tsx"
   ],
   "Heart": [
     "web/src/app/task-detail/ReactionBar.tsx"
@@ -9709,11 +9720,11 @@
     "web/src/lib/shortcuts.ts"
   ],
   "In touch": [
-    "web/src/app/people/PersonPage.tsx",
+    "web/src/app/people/InTouch.tsx",
     "web/src/app/people/TodayPeople.tsx"
   ],
   "In touch today": [
-    "web/src/app/people/PersonPage.tsx"
+    "web/src/app/people/InTouch.tsx"
   ],
   "In touch with {name}": [
     "web/src/lib/personActions.ts"
@@ -13437,11 +13448,7 @@
     "web/src/app/ProjectInviteScreen.tsx",
     "web/src/app/WorkspaceInviteScreen.tsx",
     "web/src/app/focus/BreakReminder.tsx",
-    "web/src/app/menus/ListModeStep.tsx",
-    "web/src/app/people/PersonPage.tsx"
-  ],
-  "Not now: {name}": [
-    "web/src/lib/personActions.ts"
+    "web/src/app/menus/ListModeStep.tsx"
   ],
   "Not run": [
     "web/src/app/routines/RunHistory.tsx"
@@ -15293,13 +15300,17 @@
   "Pause": [
     "web/src/app/VoicePlayer.tsx",
     "web/src/app/focus/FocusView.tsx",
-    "web/src/app/notes/VoiceNoteDialog.tsx"
+    "web/src/app/notes/VoiceNoteDialog.tsx",
+    "web/src/app/people/InTouch.tsx"
   ],
   "Pause all routines": [
     "web/src/app/routines/RoutinesView.tsx"
   ],
   "Pause reminders": [
     "web/src/app/away/AwayDialog.tsx"
+  ],
+  "Pause {name} until": [
+    "web/src/app/people/InTouch.tsx"
   ],
   "Paused": [
     "web/src/app/AgentAccountsSection.tsx",
@@ -15310,6 +15321,9 @@
     "web/src/app/routines/SharedRoutine.tsx",
     "web/src/lib/reviewCadence.ts",
     "web/src/lib/webhooks.ts"
+  ],
+  "Paused until {day}": [
+    "web/src/app/people/InTouch.tsx"
   ],
   "Paused: edited by {who}. Turn it on again to run it as you.": [
     "web/src/app/routines/SharedRoutine.tsx"
@@ -15461,6 +15475,9 @@
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/palette/registry.ts",
     "web/src/app/task-list/EarlierActions.tsx"
+  ],
+  "Pick a day after today.": [
+    "web/src/app/people/InTouch.tsx"
   ],
   "Pick a day…": [
     "web/src/app/task-list/RowSwipe.tsx"
@@ -17333,6 +17350,7 @@
     "web/src/app/habits/HabitSection.tsx",
     "web/src/app/habits/HabitsScreen.tsx",
     "web/src/app/notes/VoiceNoteDialog.tsx",
+    "web/src/app/people/InTouch.tsx",
     "web/src/app/routines/RoutinesView.tsx"
   ],
   "Resurface": [
@@ -17743,6 +17761,9 @@
   ],
   "Same as Appearance": [
     "web/src/app/WorkspaceLook.tsx"
+  ],
+  "Same as circles": [
+    "web/src/app/people/InTouch.tsx"
   ],
   "Same day": [
     "web/src/app/task-detail/EventLine.tsx"
@@ -23907,6 +23928,12 @@
   "Unsynced changes are uploaded first when you are online, then the local copy of your tasks is cleared from this device. Your data stays on your server.": [
     "web/src/app/SignOutDialog.tsx"
   ],
+  "Until a date…": [
+    "web/src/app/people/InTouch.tsx"
+  ],
+  "Until tomorrow": [
+    "web/src/app/people/InTouch.tsx"
+  ],
   "Until…": [
     "web/src/app/ReminderToasts.tsx"
   ],
@@ -29604,6 +29631,12 @@
   ],
   "{name} no longer exists": [
     "web/src/lib/rules/fixes.ts"
+  ],
+  "{name} no longer paused": [
+    "web/src/lib/personActions.ts"
+  ],
+  "{name} paused until {day}": [
+    "web/src/lib/personActions.ts"
   ],
   "{name} pinned": [
     "web/src/lib/personActions.ts"

@@ -1,0 +1,1 @@
+- **A rhythm for one person, and a pause.** On someone's page, choose how often to hear from them whatever their circles say, and pause them until tomorrow, for a week, for a month or until a date. Also in `ot people edit --every`, `ot people pause`, the API and for AI apps.

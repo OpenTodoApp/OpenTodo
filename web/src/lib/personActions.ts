@@ -10,10 +10,10 @@ import { linkChange } from './personLinks'
 import { detailsOf, personKey, Persons, waysOf, type PersonRole } from './persons'
 import { canEditTask, membershipMap } from './sharing'
 import { tieKind } from './ties'
-import { datesOf, QUIET_DAYS, readDay } from './touch'
+import { datesOf, readDay } from './touch'
 import type { Membership, Person, PersonDate, PersonDetail, PersonWay, Task } from './types'
 import { apply, NOT_WAITING, plainEditUndoable, waitingOnUndoable, type UndoableResult } from './undoActions'
-import { addDaysISO, logicalToday } from './dates'
+import { formatDate, logicalToday } from './dates'
 import { applyBatch } from './undo'
 
 /** Limits the server holds too (internal/sync/persons.go). */
@@ -130,9 +130,13 @@ export const deletePerson = (person: Person): Promise<UndoableResult> =>
 export const heardFrom = (person: Person): Promise<UndoableResult> =>
   apply([{ entity: 'person', entityId: person.id, patch: { heard_on: logicalToday() } }], t('In touch with {name}', { name: person.name }))
 
-/** Not now: for a while nothing says it is time to hear from them. */
-export const notNow = (person: Person): Promise<UndoableResult> =>
-  apply([{ entity: 'person', entityId: person.id, patch: { quiet_until: addDaysISO(logicalToday(), QUIET_DAYS) } }], t('Not now: {name}', { name: person.name }))
+/** Until that day nothing says it is time to hear from them; null ends the pause (people-rhythm D2). */
+export const pausePerson = (person: Person, until: string | null): Promise<UndoableResult> =>
+  apply([{ entity: 'person', entityId: person.id, patch: { quiet_until: until } }], until ? t('{name} paused until {day}', { name: person.name, day: formatDate(until, 'compact') }) : t('{name} no longer paused', { name: person.name }))
+
+/** How often to hear from them, in days: 0 for never, null for as their circles (people-rhythm D1). */
+export const setRhythm = (person: Person, every: number | null): Promise<UndoableResult> =>
+  apply([{ entity: 'person', entityId: person.id, patch: { every } }], t('{name} updated', { name: person.name }))
 
 /** The person's name as a task holds it (waitingOnUndoable). */
 const heldName = (person: Person) => person.name.trim().slice(0, WAITING_NAME_MAX)

@@ -56,15 +56,17 @@ A person's form holds their **Birthday**, other days that matter and **Gift idea
 
 ## Circles, and whom to hear from
 
-⋯ → **New circle** in People makes a circle, such as Family or Old friends, with a colour and a rhythm: how often you want to hear from the people in it, from every week to every year, or **No rhythm**. Choose a person's circles in their form; someone in several goes by the shortest rhythm. **Circles**, beside **Everyone**, shows your people by circle.
+⋯ → **New circle** in People makes a circle, such as Family or Old friends, with a colour and a rhythm: how often you want to hear from the people in it, from every week to every year, or **No rhythm**. Choose a person's circles on their page; someone in several goes by the shortest rhythm. **Circles**, beside **Everyone**, shows your people by circle.
 
 **In touch today** on a person's page says you spoke, wrote or met; change the day in their form. OpenTodo never works it out from your calendar or messages.
+
+The rhythm beside **In touch** on their page is a menu: give one person a rhythm of their own, longer or shorter than their circles', or **No rhythm** to be never reminded of them; **Same as circles** goes back. **Pause** says for how long not to bring them up: until tomorrow, for a week, for a month or until a date. **Resume** ends it.
 
 ## Orbit
 
 <picture><source srcset="images/people-orbit-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/people-orbit-light.webp" alt="Orbit: ten people on rings around you, family closest, close friends further out and old friends on the outer ring, with lines for the ties between them."></picture>
 
-**Orbit** shows everyone in a circle with a rhythm around you. The ring is how often you want to hear from them; someone you have not heard from for longer moves out from it, never as far as the next ring. Choose a face to open the person. The lines are ties, on a wide screen. Beside the picture the same people are listed, the longest over their rhythm first, and a menu limits both to one circle. When a ring is too full, the list still has everyone.
+**Orbit** shows everyone with a rhythm around you. The ring is how often you want to hear from them; someone you have not heard from for longer moves out from it, never as far as the next ring. Choose a face to open the person. The lines are ties, on a wide screen. Beside the picture the same people are listed, the longest over their rhythm first, and a menu limits both to one circle. When a ring is too full, the list still has everyone.
 
 ## Places
 
@@ -80,7 +82,7 @@ A person's form holds where they **live** and their **time zone**, which is fill
 
 <picture><source srcset="images/people-today-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/people-today-light.webp" alt="Today: In touch above the tasks, with Ana Lima's birthday and three people you have not heard from for longer than their rhythm, each with a check."></picture>
 
-Above its tasks, Today shows whose birthday or other day it is, and up to three people you have not heard from for longer than their rhythm. Choose a name to open the person, or its check when you have been in touch. **Not now** on their page hides them for a week. Someone new is counted from the day you added them, and nothing is ever sent, to them or to you.
+Above its tasks, Today shows whose birthday or other day it is, and up to three people you have not heard from for longer than their rhythm. Choose a name to open the person, or its check when you have been in touch. **Pause** on their page hides them for as long as you like. Someone new is counted from the day you added them, and nothing is ever sent, to them or to you.
 
 ## In your calendar
 
@@ -112,7 +114,7 @@ Your server fetches the contacts for your device and keeps neither them nor the 
 
 ## Who can see them
 
-People are yours alone: they sync to your devices and never to other members, not even for a task in a shared project. With [end-to-end encryption](e2ee.md) on, names, contact details, notes, dates, gift ideas, places, details, what a tie is and the names of circles are encrypted; who is tied to whom, the day you were last in touch and a circle's rhythm are not. AI apps see them only when you say so, below. The guests of your calendar's events are kept on your server with the events, as readable as their titles, only while People is on, and shown to you alone, not to people you [share a calendar](shared-calendars.md) with. Your [export](import-export.md) holds your people, and importing it brings them back.
+People are yours alone: they sync to your devices and never to other members, not even for a task in a shared project. With [end-to-end encryption](e2ee.md) on, names, contact details, notes, dates, gift ideas, places, details, what a tie is and the names of circles are encrypted; who is tied to whom, the day you were last in touch and every rhythm are not. AI apps see them only when you say so, below. The guests of your calendar's events are kept on your server with the events, as readable as their titles, only while People is on, and shown to you alone, not to people you [share a calendar](shared-calendars.md) with. Your [export](import-export.md) holds your people, and importing it brings them back.
 
 ## Let AI apps see them
 
@@ -120,4 +122,4 @@ AI apps you connect see nobody until you turn on **Settings → AI → AI apps �
 
 ## From the terminal and the API
 
-[`ot people`](cli.md#people) lists, adds and changes people, links tasks to them, ties them to each other, finds and merges duplicates, keeps circles, says whom to hear from, lists the notes about someone and brings in contacts from an address book; the [HTTP API](api.md#people) does the same with a full-access token.
+[`ot people`](cli.md#people) lists, adds and changes people, links tasks to them, ties them to each other, finds and merges duplicates, keeps circles, sets a rhythm, pauses someone, says whom to hear from, lists the notes about someone and brings in contacts from an address book; the [HTTP API](api.md#people) does the same with a full-access token.

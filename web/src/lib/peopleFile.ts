@@ -33,7 +33,7 @@ export interface FilePerson extends PersonInput {
   pinned: boolean
   private: boolean
   quiet_until: string | null
-  /** The names of their circles, and a rhythm of their own in days that these do not cover. */
+  /** The names of their circles, and a rhythm of their own in days that is shorter than theirs, 0 for none. */
   circles: string[]
   every: number
   /** Who is what to them, by id. */
@@ -171,9 +171,9 @@ export function readPeopleFile(json: string, me: string, today = logicalToday())
 
 /**
  * Adds the people chosen from the file with their circles, ties and open tasks, as one
- * step (D1, D2). `rhythmName` names the circle of somebody with a rhythm of their own.
+ * step (D1, D2).
  */
-export async function importPeopleFile(file: PeopleFile, picked: readonly FilePerson[], rhythmName: (days: number) => string): Promise<UndoableResult> {
+export async function importPeopleFile(file: PeopleFile, picked: readonly FilePerson[]): Promise<UndoableResult> {
   const now = Date.now()
   const changes: ProposedChange[] = []
   const circleIds = new Map(liveCircles(await db.circles.toArray()).map((c) => [personKey(c.name), c.id]))
@@ -194,8 +194,7 @@ export async function importPeopleFile(file: PeopleFile, picked: readonly FilePe
   for (const p of await db.people.toArray()) if (!p.deleted_at) here.add(p.id)
   for (const [i, p] of chosen.entries()) {
     const circle_ids = p.circles.map((name) => { const c = file.circles.get(personKey(name))!; return circle(c.name, c.every, c.color) })
-    if (p.every) circle_ids.push(circle(rhythmName(p.every), p.every, SLATE.hex))
-    const all: Record<string, unknown> = { ...cleanPerson(p), pinned: p.pinned, private: p.private, quiet_until: p.quiet_until, circle_ids }
+    const all: Record<string, unknown> = { ...cleanPerson(p), pinned: p.pinned, private: p.private, quiet_until: p.quiet_until, every: p.every || null, circle_ids }
     // Only what is filled in, so a book is few changes; over a deleted row everything, or what it held would come back.
     const patch = was.has(p.id) ? { ...all, deleted_at: null } : Object.fromEntries(Object.entries(all).filter(([, v]) => (Array.isArray(v) ? v.length : v)))
     changes.push({ entity: 'person', entityId: p.id, patch: { ...patch, position: now + i, created_at: now }, create: true })

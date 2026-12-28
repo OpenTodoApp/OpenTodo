@@ -10,7 +10,7 @@ import { Button, Checkbox, Dialog, DialogFooter, Field, HUES, Input, Select } fr
 import { act } from '../actionError'
 import { showUndoToast } from '../bulk/toastStore'
 import { ColourSwatches } from '../menus/projectAppearance'
-import { everyWords, RHYTHMS } from './words'
+import { everyWords, rhythmsWith } from './words'
 
 /** From this many people on, they can be searched. */
 const SEARCH_FROM = 9
@@ -50,14 +50,13 @@ export function CircleForm({ circle, count, people, first, onClose }: {
       } finally { setBusy(false) }
     })())
   }
-  const rhythms = RHYTHMS.includes(every) ? RHYTHMS : [...RHYTHMS, every].sort((a, b) => a - b)
   return (
     <Dialog title={circle ? t('Edit circle') : t('New circle')} onClose={onClose} size="md" dismissable={false} testId="circle-form">
       <form className="space-y-4" onSubmit={submit} noValidate>
         <Field label={t('Name')}><Input autoFocus value={name} maxLength={MAX_CIRCLE_NAME} onChange={(e) => setName(e.target.value)} data-circle-name /></Field>
         <Field label={t('Hear from them')}>
           <Select value={String(every)} onChange={(e) => setEvery(Number(e.target.value))} data-circle-every>
-            {rhythms.map((n) => <option key={n} value={n}>{everyWords(n)}</option>)}
+            {rhythmsWith(every).map((n) => <option key={n} value={n}>{everyWords(n)}</option>)}
           </Select>
         </Field>
         <div>

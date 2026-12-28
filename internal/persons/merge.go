@@ -269,7 +269,7 @@ func Merged(keep, other opsync.Entity) (map[string]json.RawMessage, error) {
 		"nickname": raw(nickname), "ways": raw(ways), "about": raw(about), "remember": raw(remember), "gifts": raw(gifts), "dates": raw(dates), "details": raw(details),
 		"lives_in": raw(town), "timezone": raw(zone), "circle_ids": raw(circles), "heard_on": raw(later(keep, other, "heard_on")), "quiet_until": raw(later(keep, other, "quiet_until")),
 		"pinned": raw(keep.Bool("pinned") || other.Bool("pinned")), "private": raw(keep.Bool("private") || other.Bool("private")),
-		"merged_ids": raw(merged), "distinct_ids": raw(apart[max(0, len(apart)-opsync.MaxBlockedBy):]),
+		"every": either(keep, other, "every"), "merged_ids": raw(merged), "distinct_ids": raw(apart[max(0, len(apart)-opsync.MaxBlockedBy):]),
 	}, nil
 }
 
@@ -279,6 +279,16 @@ func later(a, b opsync.Entity, field string) any {
 		return day
 	}
 	return nil
+}
+
+// either is what a holds in a field, else what b does.
+func either(a, b opsync.Entity, field string) json.RawMessage {
+	for _, p := range []opsync.Entity{a, b} {
+		if !opsync.IsNull(p[field]) {
+			return p[field]
+		}
+	}
+	return raw(nil)
 }
 
 // PlanMerge makes other part of keep: what is kept about them, their tasks and

@@ -73,7 +73,10 @@ func personProps(extra map[string]any) map[string]any {
 		"timezone": map[string]any{"type": "string", "maxLength": 64, "description": "Their IANA time zone, such as Europe/Lisbon; empty clears it."},
 		"details":  map[string]any{"type": "array", "maxItems": opsync.MaxPersonDetails, "items": detail, "description": "The user's own lines about them, such as shoe size; replaces the whole list."},
 		"heard_on": map[string]any{"type": []string{"string", "null"}, "description": "The day the user last heard from them, YYYY-MM-DD, not in the future."},
-		"pinned":   map[string]any{"type": "boolean", "description": "At the top of People."},
+		"every_days": map[string]any{"type": []string{"integer", "null"}, "minimum": 0, "maximum": persons.MaxEvery,
+			"description": "How often the user wants to hear from them, in days, whatever their circles say: 0 for never, null to go by the shortest rhythm of their circles."},
+		"quiet_until": map[string]any{"type": []string{"string", "null"}, "description": "A pause: nothing says it is time to hear from them before this day, YYYY-MM-DD; null ends it."},
+		"pinned":      map[string]any{"type": "boolean", "description": "At the top of People."},
 	}
 	maps.Copy(out, extra)
 	return out
@@ -86,7 +89,7 @@ var personIDProp = map[string]any{"type": "string", "description": "Person id (s
 var personContent = []string{"name", "nickname", "ways", "about", "remember", "dates", "gifts", "lives_in", "timezone", "details"}
 
 // personPlain are the fields a call may write that are not the user's own words.
-var personPlain = []string{"pinned", "circle_ids", "heard_on"}
+var personPlain = []string{"pinned", "circle_ids", "heard_on", "every_days", "quiet_until"}
 
 func init() {
 	register(tool{
@@ -94,14 +97,14 @@ func init() {
 			"List the people the user keeps, by name, with how many open tasks they wait on each for, want to talk about with them and have to do about them; and the circles they are in, each with its rhythm in days (0 for none)."+personNote,
 			object(nil, map[string]any{
 				"query":        map[string]any{"type": "string", "maxLength": 200, "description": "Only people whose name or nickname holds these words, whatever their case."},
-				"to_hear_from": map[string]any{"type": "boolean", "description": "Only the people it is time to hear from, the longest over the rhythm of their circles first."},
+				"to_hear_from": map[string]any{"type": "boolean", "description": "Only the people it is time to hear from, the longest over their rhythm first."},
 				"maybe_same":   map[string]any{"type": "boolean", "description": "Also give maybe_same: the pairs of saved people who may be one and the same."},
 			})),
 		read: (*Registry).listPeople,
 	})
 	register(tool{
 		def: readDef("get_person", "Get a person",
-			"Get one person: how to reach them, what they are about, what to remember, where they live, the user's own details about them, what other people are to them, their circles, the day last heard from, the days that matter (the next one first) and gift ideas, and the open tasks with them in three groups: waiting (the user waits on them), talk (to bring up when they next speak) and about (everything else). linked_from are the notes that link to them; a note links to a person with [name](?person=<id>)."+personNote,
+			"Get one person: how to reach them, what they are about, what to remember, where they live, the user's own details about them, what other people are to them, their circles, the day last heard from, how often to hear from them (every_days, 0 for no rhythm) and any pause (quiet_until), the days that matter (the next one first) and gift ideas, and the open tasks with them in three groups: waiting (the user waits on them), talk (to bring up when they next speak) and about (everything else). linked_from are the notes that link to them; a note links to a person with [name](?person=<id>)."+personNote,
 			object([]string{"id"}, map[string]any{"id": personIDProp, "timezone": timezoneProp})),
 		readC: (*Registry).getPerson,
 	})
@@ -188,6 +191,8 @@ type personOut struct {
 	Open      map[string]int `json:"open_tasks"`
 	Circles   []string       `json:"circle_ids"`
 	HeardOn   *string        `json:"heard_on"`
+	Every     float64        `json:"every_days"`
+	Quiet     string         `json:"quiet_until,omitempty"`
 	Due       bool           `json:"to_hear_from"`
 	Timezone  string         `json:"timezone,omitempty"`
 }
@@ -253,6 +258,10 @@ func personRow(p opsync.Entity, open persons.Open, t touch, whole bool) personOu
 	}
 	if on := p.String("heard_on"); on != "" {
 		out.HeardOn = &on
+	}
+	out.Every = persons.Every(p, t.circles)
+	if until := p.String("quiet_until"); until > t.today {
+		out.Quiet = until
 	}
 	out.Due = slices.ContainsFunc(t.due, func(d persons.Due) bool { return d.Person.String("id") == out.ID })
 	for _, n := range persons.NextDates(p, t.today) {
@@ -492,6 +501,22 @@ func (a args) personPatch(today string) (map[string]json.RawMessage, error) {
 		}
 		if patch["heard_on"] = v; on == "" {
 			patch["heard_on"] = nullRaw
+		}
+	}
+	if v, has := a["every_days"]; has {
+		var days *float64
+		if json.Unmarshal(v, &days) != nil || days != nil && !persons.EveryOK(*days) {
+			return nil, argErr("every_days: must be a whole number of days from 0, or null")
+		}
+		patch["every"] = v
+	}
+	if v, has := a["quiet_until"]; has {
+		until, err := a.date("quiet_until")
+		if err != nil {
+			return nil, err
+		}
+		if patch["quiet_until"] = v; until == "" {
+			patch["quiet_until"] = nullRaw
 		}
 	}
 	return patch, checkPatch("", "person", "person", patch)
