@@ -823,6 +823,8 @@ test('the package managers are published for final tags after the release, each 
   assert.match(ha, /^ {10}permission-contents: write$/m, 'the token gets Contents write, which the dispatch needs')
   assert.doesNotMatch(ha, /permission-(?!contents)/, 'the token asks for no other permission')
   assert.match(ha, /::warning::Home Assistant add-on skipped: /, 'without the App the job warns and succeeds')
+  assert.match(ha, /^ {8}continue-on-error: true$/m, 'a token the App cannot mint never fails the release')
+  assert.match(ha, /\[ -n "\$GH_TOKEN" \] && gh api/, 'no token, no dispatch')
   assert.match(jobs.aur, /SHA256:RFzBCUItH9LZS0cKB5UE6ceAYhBD5C8GeOBip8Z11\+4/, "the AUR host key is checked against its published fingerprint")
   for (const id of ['linux-repo', 'server-repo']) assert.match(jobs[id], /sha256sum -c -/, `${id} takes only files that match SHA256SUMS`)
   assert.deepEqual(needsOf(jobs.check), ['release', ...Object.keys(secretsOf)], 'the check runs after every publish job')
