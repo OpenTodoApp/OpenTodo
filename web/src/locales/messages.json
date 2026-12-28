@@ -5849,6 +5849,7 @@
     "web/src/app/auditFormat.ts"
   ],
   "Delivery channels": [
+    "web/src/app/settingsPages.tsx",
     "web/src/app/settingsSections.ts",
     "web/src/lib/settingsCopy.ts"
   ],
@@ -9205,6 +9206,9 @@
   ],
   "How quick add reads what you type, on this device.": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "How they reach you": [
+    "web/src/app/settingsPages.tsx"
   ],
   "How to connect a calendar app": [
     "web/src/app/CaldavPanel.tsx"
@@ -16212,6 +16216,7 @@
     "web/src/app/NotificationsSettings.tsx"
   ],
   "Push notifications": [
+    "web/src/app/settingsPages.tsx",
     "web/src/app/settingsSections.ts"
   ],
   "Push notifications are off for this device": [
@@ -24642,6 +24647,7 @@
     "web/src/app/BackupsPanel.tsx"
   ],
   "Weekly digest": [
+    "web/src/app/settingsPages.tsx",
     "web/src/app/settingsSections.ts",
     "web/src/lib/settingsCopy.ts"
   ],
