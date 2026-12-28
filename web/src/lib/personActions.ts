@@ -75,7 +75,8 @@ export function cleanDates(dates: readonly PersonDate[]): PersonDate[] {
 export const cleanDetails = (details: readonly PersonDetail[]): PersonDetail[] =>
   details.map((d) => ({ label: cut(d.label.replace(/\s+/g, ' '), MAX_WAY_LABEL), value: cut(d.value, MAX_WAY_VALUE) })).filter((d) => d.label && d.value).slice(0, MAX_DETAILS)
 
-const fields = (input: PersonInput) => ({
+/** A person's fields as they are stored. */
+export const cleanPerson = (input: PersonInput) => ({
   name: input.name.trim(), nickname: input.nickname.trim(), ways: cleanWays(input.ways), about: input.about.trim(), remember: input.remember.trim(),
   ...(input.dates && { dates: cleanDates(input.dates) }),
   ...(input.gifts !== undefined && { gifts: input.gifts.trim() }),
@@ -87,7 +88,7 @@ const fields = (input: PersonInput) => ({
 
 /** The change that creates a person: only what is filled in, so an address book is few ops. */
 function newPerson(input: PersonInput, now = Date.now()): Change {
-  const filled = Object.fromEntries(Object.entries(fields(input)).filter(([, v]) => !!v?.length))
+  const filled = Object.fromEntries(Object.entries(cleanPerson(input)).filter(([, v]) => !!v?.length))
   return { entity: 'person', entityId: uuid(), patch: { ...filled, position: now, created_at: now } }
 }
 
@@ -106,7 +107,7 @@ export async function importPeople(chosen: readonly PersonInput[]): Promise<Undo
 
 /** Saves what changed; nothing changed records nothing. */
 export async function updatePerson(person: Person, input: PersonInput): Promise<UndoableResult> {
-  const next: Record<string, unknown> = fields(input)
+  const next: Record<string, unknown> = cleanPerson(input)
   // Ways this device cannot read are none in the form: they are compared as they were shown, never erased.
   const row: Record<string, unknown> = { ...person, ways: waysOf(person), dates: datesOf(person), gifts: person.gifts ?? '', heard_on: person.heard_on ?? null, lives_in: person.lives_in ?? '', timezone: person.timezone ?? '', details: detailsOf(person) }
   const patch = Object.fromEntries(Object.entries(next).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(row[k])))
@@ -168,11 +169,15 @@ export async function addTaskWith(person: Person, role: PersonRole, title: strin
   return apply([...changes, linkChange(person.id, ids[0], role, heldName(person))], t('{n, plural, one {# task added} other {# tasks added}}', { n: 1 }))
 }
 
+/** The change that makes `other` the kind of `person`, or with "" takes the tie away: one row for the two of them. */
+export function tieChange(person: string, other: string, kind: string, now = Date.now()): Change {
+  const [a, b] = person < other ? [person, other] : [other, person]
+  const patch = tieKind(kind) ? { person_id: person, other_id: other, kind: tieKind(kind), created_at: now, deleted_at: null } : { deleted_at: now }
+  return { entity: 'person_tie', entityId: nameId('person-tie', `${a}:${b}`), patch }
+}
+
 /** Says what another person is to this one, or with "" takes the tie away; two people have one (people-orbit D1). */
 export function tiePeople(person: Person, other: Person, kind: string): Promise<UndoableResult> {
-  const [a, b] = person.id < other.id ? [person.id, other.id] : [other.id, person.id]
-  const now = Date.now()
-  const patch = tieKind(kind) ? { person_id: person.id, other_id: other.id, kind: tieKind(kind), created_at: now, deleted_at: null } : { deleted_at: now }
   const names = { a: person.name, b: other.name }
-  return apply([{ entity: 'person_tie', entityId: nameId('person-tie', `${a}:${b}`), patch }], kind ? t('{a} and {b} tied', names) : t('{a} and {b} no longer tied', names))
+  return apply([tieChange(person.id, other.id, kind)], kind ? t('{a} and {b} tied', names) : t('{a} and {b} no longer tied', names))
 }

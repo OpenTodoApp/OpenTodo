@@ -1,1 +1,0 @@
-- **A double-click opens a task in the dialog.** With Open tasks set to In a dialog, a double-click on a task in a list or on a board now opens it in the dialog, as a click does, instead of its page.

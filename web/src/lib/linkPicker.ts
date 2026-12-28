@@ -2,11 +2,11 @@
 // tasks and projects of the current workspace whose title holds every typed word
 // (case and accents ignored, as the Notes search), ranked by title prefix, then
 // words matched at a word start, then open before done, then the most recent
-// change; at most 8, shown grouped as Notes, Tasks, Projects. In a note of a shared
-// project only that project's items are offered (owner decision 1). Lazy chunk only.
+// change; at most 8, shown grouped as Notes, Tasks, Projects, People. In a note of a shared
+// project only that project's items are offered (owner decision 1), so no person. Lazy chunk only.
 import { normalizeText } from './noteSearch'
 import type { LinkKind } from './noteLinkGrammar'
-import type { Note, Project, Task } from './types'
+import type { Note, Person, Project, Task } from './types'
 
 export const MAX_LINK_ROWS = 8
 
@@ -14,7 +14,7 @@ export interface LinkCandidate {
   kind: LinkKind
   id: string
   title: string
-  /** A faint second line: the project, or for a subtask its parent. */
+  /** A faint second line: the project, or for a subtask its parent, for a person their nickname. */
   secondary: string | null
   /** A completed task or an archived project (listed after open ones). */
   done: boolean
@@ -28,6 +28,8 @@ export interface LinkPickerInput {
   tasks: readonly Task[]
   projects: readonly Project[]
   notes: readonly Note[]
+  /** The saved people, found by name and nickname (people-in-notes). */
+  people: readonly Person[]
   /** Only items of this project (a shared project's note); null for the whole workspace. */
   scope: string | null
   /** The note being edited (`<kind>:<id>`), never offered. */
@@ -48,20 +50,20 @@ function updated(row: { _clock?: Record<string, { ts: number }>; created_at?: nu
   return best
 }
 
-const ORDER: Record<LinkKind, number> = { note: 0, task: 1, project: 2 }
+const ORDER: Record<LinkKind, number> = { note: 0, task: 1, project: 2, person: 3 }
 
-/** The rows for a query, already grouped (notes, tasks, projects), at most MAX_LINK_ROWS. */
+/** The rows for a query, already grouped (notes, tasks, projects, people), at most MAX_LINK_ROWS. */
 export function linkCandidates(query: string, input: LinkPickerInput): LinkCandidate[] {
   const q = normalizeText(query.trim())
   const words = q.split(/\s+/).filter(Boolean)
   const projectName = new Map(input.projects.map((p) => [p.id, p.name]))
   const taskTitle = new Map<string, string>()
   const scored: { c: LinkCandidate; tier: number; at: number }[] = []
-  const consider = (kind: LinkKind, row: object & { _clock?: Record<string, { ts: number }>; created_at?: number }, id: string, title: string, secondary: string | null, done: boolean) => {
+  const consider = (kind: LinkKind, row: object & { _clock?: Record<string, { ts: number }>; created_at?: number }, id: string, title: string, secondary: string | null, done: boolean, alias = '') => {
     if (`${kind}:${id}` === input.self) return
-    const n = norm(row, title)
+    const n = norm(row, `${title} ${alias}`)
     if (!words.every((w) => n.includes(w))) return
-    const tier = !q ? 0 : n.startsWith(q) ? 0 : words.every((w) => n.startsWith(w) || n.includes(` ${w}`)) ? 1 : 2
+    const tier = !q ? 0 : n.startsWith(q) || (alias && normalizeText(alias).startsWith(q)) ? 0 : words.every((w) => n.startsWith(w) || n.includes(` ${w}`)) ? 1 : 2
     scored.push({ c: { kind, id, title, secondary, done }, tier, at: updated(row) })
   }
   const inScope = (pid: string | null | undefined) => input.scope === null || pid === input.scope
@@ -79,6 +81,7 @@ export function linkCandidates(query: string, input: LinkPickerInput): LinkCandi
     if (p.deleted_at || (input.scope !== null && p.id !== input.scope)) continue
     consider('project', p, p.id, p.name, null, !!p.archived)
   }
+  if (input.scope === null) for (const p of input.people) consider('person', p, p.id, p.name, p.nickname || null, false, p.nickname ?? '')
   scored.sort((a, b) => a.tier - b.tier || Number(a.c.done) - Number(b.c.done) || b.at - a.at || (a.c.id < b.c.id ? -1 : 1))
   return scored.slice(0, MAX_LINK_ROWS).map((s) => s.c).sort((a, b) => ORDER[a.kind] - ORDER[b.kind])
 }

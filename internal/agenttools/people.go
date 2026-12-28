@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/OpenTodoApp/opentodo/internal/e2ee"
+	"github.com/OpenTodoApp/opentodo/internal/notelinks"
 	"github.com/OpenTodoApp/opentodo/internal/persons"
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 )
@@ -99,9 +100,9 @@ func init() {
 	})
 	register(tool{
 		def: readDef("get_person", "Get a person",
-			"Get one person: how to reach them, what they are about, what to remember, where they live, the user's own details about them, what other people are to them, their circles, the day last heard from, the days that matter (the next one first) and gift ideas, and the open tasks with them in three groups: waiting (the user waits on them), talk (to bring up when they next speak) and about (everything else)."+personNote,
+			"Get one person: how to reach them, what they are about, what to remember, where they live, the user's own details about them, what other people are to them, their circles, the day last heard from, the days that matter (the next one first) and gift ideas, and the open tasks with them in three groups: waiting (the user waits on them), talk (to bring up when they next speak) and about (everything else). linked_from are the notes that link to them; a note links to a person with [name](?person=<id>)."+personNote,
 			object([]string{"id"}, map[string]any{"id": personIDProp, "timezone": timezoneProp})),
-		read: (*Registry).getPerson,
+		readC: (*Registry).getPerson,
 	})
 	register(tool{def: func(Caller) Definition {
 		return writeDef("create_person", "Add a person", "Add a person to the ones the user keeps. When one with the same name exists, its id is returned and nothing changes."+personNote,
@@ -360,7 +361,8 @@ func (r *Registry) listPeople(ctx context.Context, userID string, a args) (map[s
 	return map[string]any{"people": out, "circles": t.out(), "total": total, "today": t.today, "server_time": r.serverTime()}, nil
 }
 
-func (r *Registry) getPerson(ctx context.Context, userID string, a args) (map[string]any, error) {
+func (r *Registry) getPerson(ctx context.Context, c Caller, a args) (map[string]any, error) {
+	userID := c.UserID
 	id, err := a.str("id")
 	if err != nil {
 		return nil, err
@@ -388,6 +390,9 @@ func (r *Registry) getPerson(ctx context.Context, userID string, a args) (map[st
 	row := personRow(p, open, t, true)
 	row.Untrusted.Ties = tiesOut(b.Ties(ties, id), false)
 	out["person"], out["circles"] = row, t.out()
+	if _, out["linked_from"], err = r.noteLinks(ctx, c, notelinks.KindPerson, id); err != nil {
+		return nil, err
+	}
 	return out, nil
 }
 

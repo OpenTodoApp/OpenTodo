@@ -69,6 +69,8 @@ Open changes, most of them part built.
 | [`people-address-book`](openspec/changes/archive/2026-12-28-people-address-book/) | **Shipped.** Import contacts from iCloud, Fastmail, Nextcloud and any CardDAV address book, choosing who comes across; nothing is kept | [#3735](https://github.com/OpenTodoApp/OpenTodo/issues/3735) |
 | [`people-in-touch`](openspec/changes/archive/2026-12-28-people-in-touch/) | **Shipped.** Birthdays and gift ideas, circles with a rhythm, and whom to hear from in Today | [#3735](https://github.com/OpenTodoApp/OpenTodo/issues/3735) |
 | [`people-orbit`](openspec/changes/archive/2026-12-28-people-orbit/) | **Shipped.** Everyone around you, people by place, ties and details of your own | [#3735](https://github.com/OpenTodoApp/OpenTodo/issues/3735) |
+| [`people-in-notes`](openspec/changes/archive/2026-12-28-people-in-notes/) | **Shipped.** Link a note to someone with `[[`, and see the notes about them on their page | [#3735](https://github.com/OpenTodoApp/OpenTodo/issues/3735) |
+| [`people-import`](openspec/changes/archive/2026-12-28-people-import/) | **Shipped.** Bring in an export of OpenTodo People, with circles, ties, dates and open tasks | [#3735](https://github.com/OpenTodoApp/OpenTodo/issues/3735) |
 | [`new-kinds-after-update`](openspec/changes/archive/2026-12-28-new-kinds-after-update/) | **Shipped.** A device that ran an older version fetches what it skipped once it is updated | [#3735](https://github.com/OpenTodoApp/OpenTodo/issues/3735) |
 
 ### Next

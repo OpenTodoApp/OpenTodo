@@ -1,11 +1,12 @@
 {
-  "$comment": "Internal links in a note's Markdown (OpenSpec change note-links, D1, D5): [label](?note=<id>), ?task= and ?project=, outside code spans and fenced blocks. Read by internal/notelinks/notelinks_test.go and web/src/lib/noteLinks.test.ts. Each case lists the links in order with their kind, id and label (escapes read).",
+  "$comment": "Internal links in a note's Markdown (OpenSpec change note-links, D1, D5): [label](?note=<id>), ?task=, ?project= and ?person=, outside code spans and fenced blocks. Read by internal/notelinks/notelinks_test.go and web/src/lib/noteLinks.test.ts. Each case lists the links in order with their kind, id and label (escapes read).",
   "cases": [
     { "name": "none", "markdown": "Just text with a [web link](https://example.com).", "links": [] },
     { "name": "empty", "markdown": "", "links": [] },
     { "name": "one note", "markdown": "See [Trip](?note=8f2c-a_1).", "links": [{ "kind": "note", "id": "8f2c-a_1", "label": "Trip" }] },
     { "name": "three kinds", "markdown": "[A](?task=t1) and [B](?project=p1)\n- [C](?note=n1)", "links": [
       { "kind": "task", "id": "t1", "label": "A" }, { "kind": "project", "id": "p1", "label": "B" }, { "kind": "note", "id": "n1", "label": "C" }] },
+    { "name": "a person", "markdown": "Lunch with [Ada Rossi](?person=a-1), not [her](?people=a-1)", "links": [{ "kind": "person", "id": "a-1", "label": "Ada Rossi" }] },
     { "name": "adjacent", "markdown": "[a](?note=1)[b](?note=2)", "links": [{ "kind": "note", "id": "1", "label": "a" }, { "kind": "note", "id": "2", "label": "b" }] },
     { "name": "duplicates kept", "markdown": "[x](?task=t) then [x](?task=t)", "links": [{ "kind": "task", "id": "t", "label": "x" }, { "kind": "task", "id": "t", "label": "x" }] },
     { "name": "escaped label", "markdown": "[a \\] b \\\\ c](?note=n)", "links": [{ "kind": "note", "id": "n", "label": "a ] b \\ c" }] },

@@ -122,7 +122,7 @@ describe('People', () => {
     const r = await render(<ImportPeople people={await db.people.toArray()} onClose={() => {}} />)
     const books = () => [...document.querySelectorAll<HTMLElement>('[data-import-from] button')]
     await waitFor(() => books().length > 1, 'the accounts')
-    expect(books().map((b) => b.textContent)).toEqual(['iCloud', 'Other address book…', 'vCard file (.vcf)…'])
+    expect(books().map((b) => b.textContent)).toEqual(['iCloud', 'Other address book…', 'vCard file (.vcf)…', 'OpenTodo People (.json)…'])
     await click(books()[0])
     await waitFor(() => !!document.querySelector('[data-testid="import-people"]')?.textContent?.includes('no address book'), 'why it failed')
     await click(books()[0])
@@ -136,6 +136,43 @@ describe('People', () => {
     await waitFor(async () => (await db.people.count()) === 2, 'Ada')
     expect((await db.people.toArray()).find((p) => p.id !== marco.id)?.name).toBe('Ada')
     await r.unmount()
+  })
+
+  // people-import D3
+  it('reads the export of OpenTodo People, with everybody new chosen, and refuses another file', async () => {
+    await setPeopleOn(true)
+    vi.spyOn(api.calendarSyncSwitch, 'get').mockResolvedValue({ enabled: false, google: false, max_connections: 3 })
+    const export_ = JSON.stringify({ app: 'OpenTodo People', people: [{ id: 1, name: 'Ada' }, { id: 2, name: 'Bo' }], cards: { 1: 'a', 2: 'b' } })
+    const pick = async (text: string) => {
+      const input = document.querySelector<HTMLInputElement>('[data-people-own-file]')!
+      Object.defineProperty(input, 'value', { configurable: true, writable: true, value: '' })
+      Object.defineProperty(input, 'files', { configurable: true, value: [new File([text], 'people.json')] })
+      await act(async () => { input.dispatchEvent(new Event('change', { bubbles: true })) })
+    }
+    const boxes = () => [...document.querySelectorAll<HTMLInputElement>('[data-people-found] input')]
+    const first = await render(<ImportPeople people={[]} onClose={() => {}} />)
+    await pick('{"tasks":[]}')
+    await waitFor(() => !!document.querySelector('[data-testid="import-people"]')?.textContent?.includes('Everything (JSON)'), 'the refusal')
+    await pick(export_)
+    await waitFor(() => boxes().length === 2, 'the people')
+    expect(boxes().map((b) => b.checked)).toEqual([true, true])
+    await click(boxes()[1])
+    await click(document.querySelector<HTMLElement>('[data-people-import]')!)
+    await waitFor(async () => (await db.people.count()) === 1, 'Ada')
+    await first.unmount()
+    const again = await render(<ImportPeople people={await db.people.toArray()} onClose={() => {}} />)
+    await pick(export_)
+    await waitFor(() => boxes().length === 2, 'the same people')
+    expect(boxes().map((b) => b.checked)).toEqual([false, true])
+    expect(document.querySelector('[data-people-found] li')!.textContent).toContain('Already in People')
+    await click(document.querySelector<HTMLElement>('[data-people-import]')!)
+    await waitFor(async () => (await db.people.count()) === 2, 'Bo')
+    await again.unmount()
+    const third = await render(<ImportPeople people={await db.people.toArray()} onClose={() => {}} />)
+    await pick(export_)
+    await waitFor(() => !!document.querySelector('[data-testid="import-people"]')?.textContent?.includes('already in People'), 'nobody left')
+    expect(document.querySelector('[data-people-import]')).toBeNull()
+    await third.unmount()
   })
 
   it('says when the person is gone', async () => {

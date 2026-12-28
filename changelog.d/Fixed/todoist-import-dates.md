@@ -1,1 +1,0 @@
-- **More Todoist dates come through an import.** Yearly tasks on a fixed day ("every August 1", "every year on 1 September") keep their next date and repeat every year; "every 2 Fridays", "every 1st day", a date with the year first ("2027 Jan 1") and a rule "ending Dec 29 2026" are understood too.

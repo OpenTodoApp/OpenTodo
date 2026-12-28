@@ -1,1 +1,0 @@
-- **Orbit, places and ties in People.** See everyone you want to hear from around you, further out the longer it has been; see people by town with the time it is there; say what people are to each other; and keep lines of your own about them, such as a shoe size. The API, `ot people tie` and `untie` and the AI tools know them too.
