@@ -12,7 +12,7 @@ import { setCurrentUserId } from '../../lib/sharing'
 import { USER_PREFS_ID } from '../../lib/userPrefs'
 import { storeWorkspaces, switchTo } from '../../lib/workspaces'
 import type { WorkspaceEntry } from '../../lib/types'
-import { click, flush, key, minWidthPx, render, waitFor } from '../../ui/test-utils'
+import { click, flush, key, minWidthPx, pointer, render, waitFor } from '../../ui/test-utils'
 import { DailyNotesSection } from '../DailyNotesSettings'
 import { navigate, useRoute } from '../router'
 import { installShortcutDispatcher, resetShortcutScopes } from '../shortcuts/dispatch'
@@ -76,6 +76,20 @@ describe('a daily note', () => {
     const note = (await db.notes.get(id))!
     expect(note.day).toBe('2026-11-12')
     await waitFor(() => !!container.querySelector('[data-note-form]'), 'the note opens as a note')
+  })
+
+  it('"First tap": tapping the draft creates the day\'s note and opens the editor, with no key pressed', async () => {
+    await mutate('user_prefs', USER_PREFS_ID, { daily_notes: true, daily_notes_template: 'none' })
+    await act(async () => navigate({ view: 'notes', day: '2026-11-12' }))
+    const { container } = await render(<Routed />)
+    await waitFor(() => !!container.querySelector('[data-daily-draft] [role="textbox"]'), 'the draft')
+    // On touch there is no keydown to start from: the tap itself must open it.
+    await pointer(container.querySelector('[data-daily-draft] [role="textbox"]')!)
+    const id = dailyNoteId('u1', '2026-11-12')
+    await waitFor(async () => !!(await db.notes.get(id)), 'the note written by the tap')
+    expect((await db.notes.get(id))!.day).toBe('2026-11-12')
+    await waitFor(() => !!container.querySelector('[data-note-form]'), 'the note opens as a note')
+    expect(container.querySelector('[data-daily-draft]')).toBeNull()
   })
 
   it('"First keystroke": the keys typed before the note opens land in it, in order (GitHub issue #3021)', async () => {
