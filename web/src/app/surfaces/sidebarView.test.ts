@@ -65,6 +65,14 @@ describe('sidebarView', () => {
     expect(JSON.stringify(v)).not.toMatch(/Home|Work|Errands|Quick wins/)
   })
 
+  it('carries the sync line only while the sync needs attention, locked or not (native-sidebar-sync)', () => {
+    expect(sidebarView(input()).status).toBeUndefined()
+    expect(sidebarView(input({ sync: null })).status).toBeUndefined()
+    const sync = { severity: 'warning' as const, text: 'Offline · 2 pending', name: 'Offline · 2 pending. Last synced 10:02' }
+    expect(sidebarView(input({ sync })).status).toEqual({ severity: 'warning', text: 'Offline · 2 pending', a11y: 'Offline · 2 pending. Last synced 10:02' })
+    expect(sidebarView(input({ locked: true, sync: { severity: 'error', text: 'Locked', name: 'Locked. Unlock it' } })).status).toMatchObject({ severity: 'error', text: 'Locked' })
+  })
+
   it('marks no entry when the route is not in the sidebar', () => {
     expect(sidebarView(input({ route: '/task/t1' })).selected).toBeUndefined()
     expect(sidebarView(input({ route: '/project/garden' })).selected).toBe('/project/garden')

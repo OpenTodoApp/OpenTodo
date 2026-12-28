@@ -1154,6 +1154,10 @@ export const DEFS: Record<string, Node> = {
       },
       "locked": {
         "type": "boolean"
+      },
+      "status": {
+        "$ref": "#/$defs/ShellSidebarStatus",
+        "x-since": 3
       }
     },
     "required": [
@@ -1163,6 +1167,39 @@ export const DEFS: Record<string, Node> = {
     ],
     "additionalProperties": false,
     "x-since": 1
+  },
+  "ShellSidebarStatus": {
+    "type": "object",
+    "properties": {
+      "severity": {
+        "$ref": "#/$defs/ShellSyncSeverity"
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "a11y": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1000
+      }
+    },
+    "required": [
+      "severity",
+      "text",
+      "a11y"
+    ],
+    "additionalProperties": false,
+    "x-since": 3
+  },
+  "ShellSyncSeverity": {
+    "type": "string",
+    "enum": [
+      "warning",
+      "error"
+    ],
+    "x-since": 3
   },
   "ShellFindQuery": {
     "type": "object",

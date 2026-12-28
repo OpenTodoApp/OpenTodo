@@ -69,6 +69,11 @@ final class SidebarSurface: ObservableObject {
         channel?.intent(ListSurface.task, args: args) { _ in }
     }
 
+    /// A tap on the sync line: the page syncs now, as the web footer's Retry (native-sidebar-sync).
+    func syncNow() {
+        channel?.intent(ListSurface.sync) { _ in }
+    }
+
     func open(_ route: String) {
         opening(route)
         guard let args = try? ContractRaw(encoding: ShellNavigate(route: route)) else { return }
@@ -159,6 +164,7 @@ struct SidebarScreen: View {
                 }
             }
             Spacer(minLength: 0)
+            if !rail, let status = surface.view?.status { syncLine(status) }
         }
         .padding(.horizontal, rail ? 8 : 16)
         .padding(.top, rail ? 8 : 16)
@@ -190,6 +196,25 @@ struct SidebarScreen: View {
         "user-check": "person.crop.circle.badge.checkmark", "notebook-pen": "note.text", "leaf": "leaf",
         "layers": "square.3.layers.3d", "circle": "circle",
     ]
+
+    /// The sync line (native-sidebar-sync), as the web sidebar's above its footer: a shaped icon and
+    /// words say the severity, never the colour alone; a tap syncs now.
+    private func syncLine(_ status: ShellSidebarStatus) -> some View {
+        let error = status.severity == .error
+        return Button { surface.syncNow() } label: {
+            HStack(spacing: 6) {
+                Image(systemName: error ? "exclamationmark.circle" : "hourglass")
+                    .font(.system(size: 13)).foregroundColor(kit.color(error ? "danger" : "warning"))
+                Text(status.text).kitFont(Tokens.TypeScale.meta).foregroundColor(kit.color(error ? "danger" : "muted")).lineLimit(1)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 8)
+            .frame(maxWidth: .infinity, minHeight: Tokens.Size.hitTarget, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(status.a11y)
+    }
 
     private func header(_ title: String, foldable: Bool, folded: Bool, toggle: @escaping () -> Void) -> some View {
         HStack {

@@ -778,7 +778,7 @@ function sidebarFixtures(): Record<string, unknown> {
   const project = (id: string, name: string, color: string, parent: string | null = null, position = 0): Project =>
     ({ id, name, color, position, archived: false, parent_id: parent, created_at: 1, deleted_at: null }) as Project
   const projects = [project('home', 'Zuhause', 'blue', null, 0), project('garden', 'Garden', 'green', 'home', 0), project('work', 'Work', 'orange', null, 1), project('trip', 'Lisbon trip', 'violet', null, 2)]
-  const input = (locked: boolean): SidebarInput => ({
+  const input = (locked: boolean, sync?: SidebarInput['sync']): SidebarInput => ({
     primary: [
       { id: 'inbox', route: { view: 'inbox' }, label: 'Inbox', icon: 'inbox', count: 3 },
       { id: 'today', route: { view: 'today' }, label: 'Today', icon: 'calendar-check', count: 2 },
@@ -796,19 +796,22 @@ function sidebarFixtures(): Record<string, unknown> {
     open: { more: false, projects: true, labels: true, filters: true },
     route: '/today',
     locked,
+    sync,
   })
-  const view = (description: string, locked: boolean) => {
-    const v = sidebarView(input(locked))
+  const view = (description: string, locked: boolean, sync?: SidebarInput['sync']) => {
+    const v = sidebarView(input(locked, sync))
     return {
       description: `The sidebar view (native-tablet-android D2): ${description}`,
       view: 'sidebar',
       data: JSON.stringify(v),
-      expect: { destinations: v.destinations.map((d) => d.title), groups: v.groups.map((g) => ({ id: g.id, entries: g.entries.length, folded: g.folded ?? false })), selected: v.selected ?? null, locked: v.locked ?? false },
+      expect: { destinations: v.destinations.map((d) => d.title), groups: v.groups.map((g) => ({ id: g.id, entries: g.entries.length, folded: g.folded ?? false })), selected: v.selected ?? null, locked: v.locked ?? false, status: v.status ?? null },
     }
   }
   return {
     'sidebar-seeded.json': view('the places with their counts, More folded, a favourite, a project with a sub-project, labels and a filter; Today selected.', false),
     'sidebar-locked.json': view('a locked encrypted account: the places and their counts only.', true),
+    'sidebar-offline.json': view('the seeded places while the device is offline with changes waiting: the sync line (native-sidebar-sync).', false,
+      { severity: 'warning', text: 'Offline · 2 pending', name: 'Offline · 2 pending. Last synced 09:41' }),
   }
 }
 
