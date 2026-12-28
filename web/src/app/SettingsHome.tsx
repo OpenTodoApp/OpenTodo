@@ -103,7 +103,7 @@ export function SettingsHome({ user, stateOverride, onlineOverride }: { user: Us
               <li key={item.id}>
                 <a href={routePath({ view: 'settings', section: item.section, page: item.page })}
                   data-attention-item={item.id}
-                  className="flex min-h-11 items-center gap-3 py-2.5 text-body text-default hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+                  className="-mx-3 flex min-h-11 items-center gap-3 rounded-control px-3 py-2.5 text-body text-default hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
                   onClick={(e) => {
                     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
                     e.preventDefault()
@@ -130,7 +130,7 @@ export function SettingsHome({ user, stateOverride, onlineOverride }: { user: Us
                 <li key={s.id}>
                   <a href={routePath({ view: 'settings', section: s.id })}
                     data-settings-home-link={s.id}
-                    className="flex min-h-11 items-center gap-3 py-2.5 text-body text-default hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+                    className="-mx-3 flex min-h-11 items-center gap-3 rounded-control px-3 py-2.5 text-body text-default hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
                     onClick={(e) => followLink(e, { view: 'settings', section: s.id })}>
                     <span className="text-muted"><Icon name={s.icon} /></span>
                     <span className="min-w-0 flex-1">

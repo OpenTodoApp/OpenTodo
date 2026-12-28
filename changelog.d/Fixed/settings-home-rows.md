@@ -1,0 +1,1 @@
+- **Settings rows have room when highlighted.** On the Settings home a highlighted row now has space around its icon and arrow and rounded corners, and over a background picture it is a light tint instead of a solid block.
