@@ -103,6 +103,14 @@ type exportMember struct {
 // It returns the attachment metadata it listed (for the ZIP export's file
 // entries), whether any byte reached w (so the caller can still answer with an
 // error status when nothing was sent), and the first error.
+// privateMembers are the collections that stay with the person: the user's own
+// session and full tokens get them, deleted rows included, but never read or
+// agent tokens, which MCP clients and other AI agents hold. They are the memory
+// (notes-memory) and the people with their links to tasks (people D1, D4).
+func privateMembers(prep func([]opsync.Entity) ([]any, error)) []exportMember {
+	return []exportMember{{key: "memory", entity: "memory", prep: prep}, {key: "people", entity: "person", prep: prep}, {key: "person_links", entity: "person_link", prep: prep}}
+}
+
 func (s *Server) streamExport(ctx context.Context, r *http.Request, w io.Writer, uid string, indent bool) (attachments []opsync.Entity, started bool, err error) {
 	fw := &flagWriter{w: w}
 	bw := bufio.NewWriterSize(fw, 32<<10)
@@ -177,13 +185,8 @@ func (s *Server) streamExport(ctx context.Context, r *http.Request, w io.Writer,
 			return out, nil
 		}})
 	}
-	// What the in-app assistant remembers (assistant-memory D1): personal, deleted
-	// ones included, but never to read or agent tokens, which MCP clients and other
-	// AI agents hold — memory stays with the person.
 	if auth.FullAccess(httpx.TokenFrom(ctx).Scope) {
-		members = append(members, exportMember{key: "memory", entity: "memory", prep: identity},
-			// The caller's people and their links to tasks (people D1, D4), under the same rule.
-			exportMember{key: "people", entity: "person", prep: identity}, exportMember{key: "person_links", entity: "person_link", prep: identity})
+		members = append(members, privateMembers(identity)...)
 	}
 	// Workspaces (OpenSpec change workspaces): the caller's role on each; for the
 	// ones they own, the members' ids and roles and the groups. Small — whole.

@@ -5,7 +5,8 @@ import { useMemo, useState } from 'react'
 import { composing } from '../../lib/composeKey'
 import { t } from '../../lib/i18n'
 import { safeHref } from '../../lib/markdown'
-import { addTaskWith, deletePerson, hidePersonFromAi, pinPerson, setPersonRole } from '../../lib/personActions'
+import { addTaskWith, canWait, deletePerson, hidePersonFromAi, pinPerson, setPersonRole } from '../../lib/personActions'
+import { useMemberships } from '../../lib/localData'
 import { openCount, PERSON_ROLES, waysOf, type OpenWith, type PersonRole } from '../../lib/persons'
 import type { Person, PersonWay, Task } from '../../lib/types'
 import type { UndoableResult } from '../../lib/undoActions'
@@ -84,10 +85,10 @@ function Face({ person }: { person: Person }) {
   )
 }
 
-function Details({ person, onEdit }: { person: Person; onEdit: () => void }) {
+function Details({ person, onEdit }: { person: Person; onEdit?: () => void }) {
   const ways = waysOf(person)
   const facts = !!(person.about || ways.length)
-  if (!facts && !person.remember) return <Button variant="ghost" size="sm" icon="plus" onClick={onEdit}>{t('Add details')}</Button>
+  if (!facts && !person.remember) return onEdit && <Button variant="ghost" size="sm" icon="plus" onClick={onEdit}>{t('Add details')}</Button>
   return (
     <div className="space-y-6">
       {facts && (
@@ -119,28 +120,34 @@ export function PersonPage({ person, open = NOTHING, tasks }: { person: Person; 
     after: adding === role && <AddLine label={t('Add to {group}', { group: ROLE_LABEL[role]() })} onAdd={(title) => act(addTaskWith(person, role, title))} onClose={() => setAdding(null)} />,
   }))
 
+  const shared = useMemberships()
+  const memberships = useMemo(() => new Map(shared.map((m) => [m.projectId, m])), [shared])
+  // What this device cannot read cannot be changed here either.
+  const readable = !Object.keys(person._e2ee?.raw ?? {}).length
+
   // A task's own menu moves it to another group, or takes it off the person (D3).
   const menu = useMemo<ListReorder>(() => ({
     move: () => {},
     edges: async () => null,
     contextActions: (task) => {
       const now = PERSON_ROLES.find((role) => open[role].some((x) => x.id === task.id))
-      if (!now) return []
+      // Taking a task out of Waiting on writes on the task itself, as putting it there does.
+      if (!now || (now === 'waiting' && !canWait(task, memberships))) return []
       return [
-        ...PERSON_ROLES.filter((role) => role !== now).map((role): ActionItem => ({
+        ...PERSON_ROLES.filter((role) => role !== now && (role !== 'waiting' || canWait(task, memberships))).map((role): ActionItem => ({
           kind: 'action', id: `person-${role}`, icon: 'arrow-right', label: t('Move to {name}', { name: ROLE_LABEL[role]() }), onSelect: () => run(setPersonRole(task.id, person, role)),
         })),
         { kind: 'action', id: 'person-off', icon: 'x', label: t('Remove from {name}', { name: person.name }), onSelect: () => run(setPersonRole(task.id, person, null)) },
       ]
     },
-  }), [open, person])
+  }), [open, person, memberships])
 
   return (
     <PageBody width="wide" className="@container" data-person-page={person.id}>
       {/* The name is in the page, under the face; the bar takes it on a phone once it has scrolled away. */}
       <PageHeader title={desktop ? <span className="sr-only">{person.name}</span> : person.name} titleInBody barActions help="people"
         back={{ label: t('People'), onClick: () => navigate({ view: 'people' }) }}
-        actions={<Button size="sm" variant="secondary" onClick={() => setEditing(true)} data-person-edit>{t('Edit')}</Button>}
+        actions={readable && <Button size="sm" variant="secondary" onClick={() => setEditing(true)} data-person-edit>{t('Edit')}</Button>}
         overflow={<>
           <MenuItem icon={person.pinned ? 'pin-off' : 'pin'} label={person.pinned ? t('Unpin') : t('Pin')} onSelect={() => run(pinPerson(person, !person.pinned))} />
           <MenuItem icon={person.private ? 'eye' : 'eye-off'} label={person.private ? t('Show to AI apps') : t('Hide from AI apps')} onSelect={() => run(hidePersonFromAi(person, !person.private))} />
@@ -155,7 +162,7 @@ export function PersonPage({ person, open = NOTHING, tasks }: { person: Person; 
           </WaitingOnThem></ListReorderContext.Provider>
         </div>
         <aside aria-label={t('Details')} className={`w-full @3xl:block @3xl:w-72 @3xl:shrink-0 @3xl:border-s @3xl:border-soft @3xl:ps-6 ${side === 'details' ? '' : 'hidden'}`}>
-          <Details person={person} onEdit={() => setEditing(true)} />
+          <Details person={person} onEdit={readable ? () => setEditing(true) : undefined} />
         </aside>
       </div>
       {editing && <PersonForm person={person} onClose={() => setEditing(false)} />}

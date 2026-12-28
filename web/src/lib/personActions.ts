@@ -6,8 +6,10 @@ import { t } from './i18n'
 import { uuid } from './ids'
 import { planNewTasks, type Change } from './ops'
 import { taskPeople, WAITING_NAME_MAX } from './people'
-import { linkChange, personKey, Persons, type PersonRole } from './persons'
-import type { Person, PersonWay } from './types'
+import { linkChange } from './personLinks'
+import { personKey, Persons, waysOf, type PersonRole } from './persons'
+import { canEditTask, membershipMap } from './sharing'
+import type { Membership, Person, PersonWay, Task } from './types'
 import { apply, NOT_WAITING, plainEditUndoable, waitingOnUndoable, type UndoableResult } from './undoActions'
 import { logicalToday } from './dates'
 import { applyBatch } from './undo'
@@ -16,6 +18,8 @@ import { applyBatch } from './undo'
 export const MAX_WAYS = 30
 export const MAX_WAY_LABEL = 40
 export const MAX_WAY_VALUE = 500
+/** About and To remember: well under the size of one stored value, also in other alphabets and encrypted. */
+export const MAX_TEXT = 10_000
 
 export interface PersonInput {
   name: string
@@ -67,7 +71,8 @@ export async function importPeople(chosen: readonly PersonInput[]): Promise<Undo
 /** Saves what changed; nothing changed records nothing. */
 export async function updatePerson(person: Person, input: PersonInput): Promise<UndoableResult> {
   const next: Record<string, unknown> = fields(input)
-  const row = person as unknown as Record<string, unknown>
+  // Ways this device cannot read are none in the form: they are compared as they were shown, never erased.
+  const row: Record<string, unknown> = { ...person, ways: waysOf(person) }
   const patch = Object.fromEntries(Object.entries(next).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(row[k])))
   if (!Object.keys(patch).length) return { entry: null, label: '' }
   return apply([{ entity: 'person', entityId: person.id, patch }], t('{name} updated', { name: input.name.trim() }))
@@ -94,14 +99,18 @@ async function waitingLinks(person: Person, taskId: string): Promise<Change[]> {
   return [...others.map((l): Change => ({ entity: 'person_link', entityId: l.id, patch: { deleted_at: Date.now() } })), mine]
 }
 
+/** Whether a task can wait on somebody outside: not one that takes turns, nor one this person only views. */
+export const canWait = (task: Task, memberships: Map<string, Membership>): boolean => !task.rotation?.length && canEditTask(task, memberships)
+
 /** Puts a task in a person's group, or with null takes it off them, as one step. */
 export async function setPersonRole(taskId: string, person: Person, role: PersonRole | null): Promise<UndoableResult> {
   const task = await db.tasks.get(taskId)
-  if (!task) return { entry: null, label: '' }
+  if (!task || (role === 'waiting' && !canWait(task, await membershipMap()))) return { entry: null, label: '' }
   if (role === 'waiting') return waitingOnUndoable(taskId, person.name, logicalToday(), await waitingLinks(person, taskId))
   const waits = !taskPeople(task).length && new Persons(await db.people.toArray(), await db.personLinks.where('task_id').equals(taskId).toArray()).waitingFor(task)?.id === person.id
   const link = linkChange(person.id, taskId, role ?? 'about')
   const change: Change = role ? link : { ...link, patch: { deleted_at: Date.now() } }
+  if (waits && !canEditTask(task, await membershipMap())) return { entry: null, label: '' }
   // A task that waits on them only by its name has no link to take back.
   const also = role || await db.personLinks.get(link.entityId) ? [change] : []
   const label = role ? t('Linked to {name}', { name: person.name }) : t('No longer linked to {name}', { name: person.name })

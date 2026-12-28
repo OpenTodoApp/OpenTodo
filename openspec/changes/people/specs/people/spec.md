@@ -108,3 +108,11 @@ The MCP server SHALL offer `list_people`, `get_person`, `create_person`, `update
 #### Scenario: Switched off again
 - **WHEN** the user turns the switch or the People space off
 - **THEN** the next call of an open connection is refused
+
+#### Scenario: Undo by an app after the user changed their mind
+- **WHEN** an app changed a person or linked a task to them, and the user then hides that person, deletes them or turns the switch off
+- **THEN** `undo_write` answers that the write is no longer visible, in the preview too, and nothing changes
+
+#### Scenario: A hidden person's name on a task
+- **WHEN** a task waits on a person hidden from AI apps
+- **THEN** the task keeps showing that name in `waiting_on`, as for a typed name, and no tool ties it to a person

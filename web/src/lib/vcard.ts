@@ -7,28 +7,40 @@ import type { PersonWay } from './types'
 export const VCARD_MAX_BYTES = 50 * 1024 * 1024
 export const VCARD_MAX_CARDS = 5000
 const NAME_MAX = 80
+const TEXT_MAX = 10_000
+/** A longer property is none of what is kept here; the rest of it is dropped. */
+const LINE_MAX = 131_072
 
 interface Property { group: string; name: string; types: string[]; value: string }
 
 /** Properties whose value is a file: their folded lines are dropped, not joined. */
 const FILES = /^(?:[\w-]+\.)?(?:PHOTO|LOGO|SOUND|KEY)[;:]/i
 
+const PRINTABLE = /^[^:]*;(?:ENCODING=)?QUOTED-PRINTABLE[;:]/i
+
 /** Joins folded lines: those that begin with a space, and quoted-printable ones that end with "=". */
 function* unfold(text: string): Generator<string> {
-  let line = ''
+  let parts: string[] = []
+  let size = 0
   let skip = false
+  let printable = false
   let soft = false
   for (const raw of text.split(/\r\n|\n|\r/)) {
-    if (soft) line += raw
-    else if (raw.startsWith(' ') || raw.startsWith('\t')) { if (!skip) line += raw.slice(1) } else {
-      if (line && !skip) yield line
-      line = raw
+    const folded: boolean = !soft && (raw.startsWith(' ') || raw.startsWith('\t'))
+    if (!soft && !folded) {
+      if (parts.length) yield parts.join('')
+      parts = []
+      size = 0
       skip = FILES.test(raw)
+      printable = PRINTABLE.test(raw)
     }
-    soft = !skip && line.endsWith('=') && /;(?:ENCODING=)?QUOTED-PRINTABLE[;:]/i.test(line)
-    if (soft) line = line.slice(0, -1)
+    const piece: string = folded ? raw.slice(1) : raw
+    soft = !skip && printable && piece.endsWith('=')
+    if (skip || size >= LINE_MAX) continue
+    parts.push((soft ? piece.slice(0, -1) : piece).slice(0, LINE_MAX - size))
+    size += piece.length
   }
-  if (line && !skip) yield line
+  if (parts.length) yield parts.join('')
 }
 
 function quotedPrintable(value: string): string {
@@ -85,6 +97,7 @@ function split(s: string, separator: string): string[] {
   return [...out, unescape(s.slice(start))]
 }
 
+const cut = (s: string, max: number) => [...s].slice(0, max).join('').trim()
 const oneLine = (s: string) => s.replace(/\s+/g, ' ').trim()
 const KINDS: Partial<Record<string, PersonWay['kind']>> = { TEL: 'phone', EMAIL: 'email', URL: 'link', ADR: 'address' }
 
@@ -110,8 +123,8 @@ function person(card: Property[]): PersonInput | null {
   const name = [text('FN'), [n[1], n[2], n[0]].filter(Boolean).join(' '), org, ways[0]?.value ?? ''].map(oneLine).find(Boolean)
   if (!name) return null
   return {
-    name: [...name].slice(0, NAME_MAX).join('').trim(), nickname: split(first('NICKNAME')?.value ?? '', ',').filter(Boolean).join(', '), ways,
-    about: [text('TITLE'), org === name ? '' : org].filter(Boolean).join(', '), remember: text('NOTE'),
+    name: cut(name, NAME_MAX), nickname: cut(split(first('NICKNAME')?.value ?? '', ',').filter(Boolean).join(', '), NAME_MAX), ways,
+    about: cut([text('TITLE'), org === name ? '' : org].filter(Boolean).join(', '), TEXT_MAX), remember: cut(text('NOTE'), TEXT_MAX),
   }
 }
 
@@ -127,7 +140,8 @@ export function readVcards(text: string): PersonInput[] {
     else if (p.name === 'END' && edge && card) {
       const group = card.some((x) => (x.name === 'KIND' || x.name === 'X-ADDRESSBOOKSERVER-KIND') && x.value.trim().toLowerCase() === 'group')
       const who = group ? null : person(card)
-      if (who) out.push(who)
+      // One past the limit is enough to know that the file has too many.
+      if (who && out.push(who) > VCARD_MAX_CARDS) return out
       card = null
     } else card?.push(p)
   }

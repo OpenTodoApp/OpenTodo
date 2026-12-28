@@ -1,11 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { db, useDatabase } from './db'
-import { createTask, resetDeviceId, updateTask } from './ops'
+import { createTask, moveTaskAcrossScopes, resetDeviceId, updateTask } from './ops'
 import { addTaskWith, cleanWays, createPerson, deletePerson, setPersonRole, updatePerson } from './personActions'
 import { Persons } from './persons'
 import { setCurrentUserId } from './sharing'
 import type { Person } from './types'
 import { undoBatch } from './undo'
+import { moveManyUndoable } from './undoActions'
 
 let n = 0
 beforeEach(async () => {
@@ -97,5 +98,43 @@ describe('a task and a person', () => {
     expect((await open(marco))?.waiting[0]).toMatchObject({ waiting_on: 'Marco', project_id: null })
     await undoBatch(r.entry!.id)
     expect(await groups(marco)).toEqual([0, 1, 0])
+  })
+})
+
+describe('what a device must not lose or change', () => {
+  it('never erases ways it cannot read', async () => {
+    const { id } = await createPerson({ ...input('Marco'), ways: [{ kind: 'phone', label: '', value: '1' }] })
+    await db.people.update(id, { ways: 'Cannot read' as never, _e2ee: { raw: { ways: 'e2ee' } } })
+    await updatePerson((await db.people.get(id))!, { ...input('Marco'), about: 'Plumber' })
+    expect((await db.people.get(id))?.ways).toBe('Cannot read')
+    expect((await db.people.get(id))?.about).toBe('Plumber')
+  })
+
+  it('keeps the people of a task that moves to a shared project, and one Undo puts them back', async () => {
+    const marco = await add('Marco')
+    await db.memberships.put({ projectId: 'team', role: 'owner', ownerId: 'u1', members: [] })
+    const [quote, bill] = [await createTask({ title: 'Quote' }), await createTask({ title: 'Bill' })]
+    await setPersonRole(quote, marco, 'talk')
+    await setPersonRole(bill, marco, 'waiting')
+    const r = await moveManyUndoable([quote], 'team', 'Team')
+    expect((await open(marco))?.talk.map((x) => x.project_id)).toEqual(['team'])
+    await undoBatch(r.entry!.id)
+    expect((await open(marco))?.talk.map((x) => x.id)).toEqual([quote])
+    expect((await db.personLinks.toArray()).filter((l) => !l.deleted_at)).toHaveLength(2)
+    const copy = await moveTaskAcrossScopes(quote, { project_id: 'team' })
+    expect((await open(marco))?.talk.map((x) => x.id)).toEqual([copy])
+  })
+
+  it('leaves a task that takes turns, or is only viewed, off Waiting on', async () => {
+    const marco = await add('Marco')
+    await db.memberships.put({ projectId: 'seen', role: 'viewer', ownerId: 'u2', members: [] })
+    const [turns, seen] = [await createTask({ title: 'Bins' }), await createTask({ title: 'Seen' })]
+    await db.tasks.update(turns, { rotation: ['u1', 'u2'] })
+    await db.tasks.update(seen, { project_id: 'seen' })
+    for (const id of [turns, seen]) {
+      expect((await setPersonRole(id, marco, 'waiting')).entry).toBeNull()
+      expect((await db.tasks.get(id))?.waiting_on).toBeFalsy()
+      expect((await setPersonRole(id, marco, 'talk')).entry).toBeTruthy()
+    }
   })
 })

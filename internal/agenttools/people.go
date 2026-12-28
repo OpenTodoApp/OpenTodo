@@ -3,6 +3,7 @@ package agenttools
 import (
 	"context"
 	"encoding/json"
+	"slices"
 	"strings"
 
 	"github.com/OpenTodoApp/opentodo/internal/e2ee"
@@ -148,6 +149,25 @@ func (r *Registry) book(ctx context.Context, userID string) (*persons.Book, erro
 	return persons.New(people, links), nil
 }
 
+// undoShown reports whether an assistant may still undo a write on a person or
+// on a link to one: the switch is on, and the person is neither hidden nor
+// deleted. Everything else is not its concern.
+func undoShown(c Caller, b *persons.Book, entity string, cur opsync.Entity) bool {
+	id := cur.String("id")
+	switch entity {
+	case "person_link":
+		id = cur.String("person_id")
+	case "person":
+	default:
+		return true
+	}
+	if !c.SeesPeople() {
+		return false
+	}
+	_, err := shown(b, id)
+	return err == nil
+}
+
 // shown is a person an assistant may see, or not_found.
 func shown(b *persons.Book, id string) (opsync.Entity, error) {
 	p := b.Person(id)
@@ -284,6 +304,17 @@ func (r *Registry) planCreatePerson(ctx context.Context, c Caller, a args, _ Cha
 			return Plan{Result: result("create_person", []map[string]any{{"id": p.String("id"), "status": "exists"}}, 0)}, nil
 		}
 	}
+	// A retry must not write to the person its first call made, once the user
+	// deleted or hid them.
+	if seed != "" {
+		all, err := r.sync.List(ctx, c.UserID, "person", true)
+		if err != nil {
+			return Plan{}, err
+		}
+		if slices.ContainsFunc(all, func(p opsync.Entity) bool { return p.String("id") == id }) {
+			return Plan{}, toolErr("not_found", "the person this client_request_id made is no longer visible to you; nothing was changed")
+		}
+	}
 	now := stamp()
 	patch["position"], patch["created_at"], patch["deleted_at"] = raw(now), raw(now), nullRaw
 	return Plan{Result: result("create_person", []map[string]any{{"id": id, "status": "created"}}, 1), Count: 1,
@@ -369,7 +400,7 @@ func (r *Registry) planLink(ctx context.Context, c Caller, b *persons.Book, task
 	if err != nil {
 		return Plan{}, err
 	}
-	if role == persons.Waiting && e2ee.IsCiphertext(b.Person(person).String("name")) {
+	if role == persons.Waiting && (c.Encrypted || e2ee.IsCiphertext(b.Person(person).String("name"))) {
 		return Plan{}, toolErr("encryption_enabled", "with end-to-end encryption only the user's devices can write whom a task waits on")
 	}
 	if role == persons.Waiting && len(stringList(tasks[0], "rotation")) > 0 {
@@ -430,7 +461,7 @@ func (r *Registry) PersonTasks(ctx context.Context, userID, id, timezone string)
 }
 
 // PlanPersonLink plans PUT and DELETE /api/v1/people/{id}/tasks/{task}.
-func (r *Registry) PlanPersonLink(ctx context.Context, userID, person, task, group string) (ChangeSet, error) {
+func (r *Registry) PlanPersonLink(ctx context.Context, userID, person, task, group string, encrypted bool) (ChangeSet, error) {
 	direct := *r
 	direct.exclusions = nil
 	b, err := direct.book(ctx, userID)
@@ -440,6 +471,6 @@ func (r *Registry) PlanPersonLink(ctx context.Context, userID, person, task, gro
 	if b.Person(person) == nil {
 		return nil, notFound("person", []string{person})
 	}
-	p, err := direct.planLink(ctx, Caller{UserID: userID, Scope: "full"}, b, task, person, group)
+	p, err := direct.planLink(ctx, Caller{UserID: userID, Scope: "full", Encrypted: encrypted}, b, task, person, group)
 	return p.Changes, err
 }

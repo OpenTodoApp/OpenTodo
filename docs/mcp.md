@@ -261,7 +261,7 @@ Every write tool is annotated `readOnlyHint: false`, `openWorldHint: false`; `up
 
 #### People
 
-The [people you keep](people.md) are other people's data, so their tools have a switch of their own: **Let AI apps see my people**, off by default, beside the switch for changes and shown while People is on. Until then they are not listed, and calling one answers `people_not_allowed`. They are never offered to an [agent account](#agent-accounts), a token for some workspaces, the in-app assistant or an encrypted account, and a person you hide from AI apps reads as `not_found`.
+The [people you keep](people.md) are other people's data, so their tools have a switch of their own: **Let AI apps see my people**, off by default, beside the switch for changes and shown while People is on. Until then they are not listed, and calling one answers `people_not_allowed`. They are never offered to an [agent account](#agent-accounts), a token for some workspaces, the in-app assistant or an encrypted account, and a person you hide from AI apps reads as `not_found`, also for `undo_write`. A task that waits on somebody carries their name in `waiting_on`, whether they are saved, hidden or only typed.
 
 | Tool | Arguments | Notes |
 | --- | --- | --- |

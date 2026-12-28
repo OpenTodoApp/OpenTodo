@@ -38,7 +38,7 @@ Adding in a group creates a task in the Inbox with that link. A task's menu link
 
 ### D4. Privacy
 
-People are other people's data. `private` keeps a person out of every AI app's answers (D8). Over REST a `read` or `agent` token, which AI tools hold, reaches no person at all, over REST or in an export, as with what the assistant remembers. A token limited to workspaces never reaches people, as with places and goals. A saved person's name enters a shared project only when the user picks them on one of its tasks, exactly as a typed name does now.
+People are other people's data. `private` keeps a person out of every AI app's answers (D8). Over REST a `read` or `agent` token, which AI tools hold, reaches no person at all, over REST or in an export, as with what the assistant remembers. A token limited to workspaces never reaches people, as with places and goals. A saved person's name enters a shared project only when the user picks them on one of its tasks, exactly as a typed name does now. A task that changes sharing scope is a copy under a new id, so the move rewrites its links in the same batch.
 
 ### D5. vCard on the device
 
@@ -62,7 +62,7 @@ Patterns used: Combobox for choosing a person, Settings rows for the switch, gro
 
 ### D8. API, terminal and AI apps come with each step
 
-The maintainer asked for every step to bring its API, `ot` and MCP. REST and `ot people` are the user's own access and need a full token. AI apps are somebody else's software, so they get tools behind a switch of their own, off by default: `user_agent_access.allow_people`, beside `allow_writes`, server state that no assistant can change. It is not a new token scope: a scope is chosen once per token, while this can be taken back at once for every app. The in-app assistant and agent accounts stay out until a change of their own asks for them.
+The maintainer asked for every step to bring its API, `ot` and MCP. REST and `ot people` are the user's own access and need a full token. AI apps are somebody else's software, so they get tools behind a switch of their own, off by default: `user_agent_access.allow_people`, beside `allow_writes`, server state that no assistant can change. It is not a new token scope: a scope is chosen once per token, while this can be taken back at once for every app. `undo_write` follows the same rule: it takes back a write on a person, or on a link to one, only while the switch is on and that person is neither hidden nor deleted. What the switch does not cover is a task's own `waiting_on`: it is text on the task, typed or picked, that every reader of the task gets, so a hidden person's name still shows there. The in-app assistant and agent accounts stay out until a change of their own asks for them.
 
 `internal/persons` is the Go twin of `web/src/lib/persons.ts`; both read `persons.vectors.json`.
 

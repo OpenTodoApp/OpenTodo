@@ -1,8 +1,6 @@
 // The people a user keeps and what is open with each (OpenSpec change people,
 // design D2, D3). Pure rules over local rows, so they work offline and on an
 // encrypted account. A task's assignees are in people.ts.
-import { nameId } from './ids'
-import type { Change } from './ops'
 import { taskPeople, waitingOn } from './people'
 import type { Person, PersonLink, PersonWay, Task } from './types'
 
@@ -119,12 +117,4 @@ export function alreadySaved(people: readonly Person[]): (who: { name: string; w
   })
   const saved = new Set(people.flatMap((p) => keys(p.name, waysOf(p))))
   return (who) => keys(who.name, who.ways).some((k) => saved.has(k))
-}
-
-/** The change that puts a task in a person's group: one row per pair, whichever device writes it (D1). */
-export function linkChange(personId: string, taskId: string, role: PersonRole, name = '', now = Date.now()): Change {
-  return {
-    entity: 'person_link', entityId: nameId('person-link', `${personId}:${taskId}`),
-    patch: { person_id: personId, task_id: taskId, role, name: role === 'waiting' ? name : '', created_at: now, deleted_at: null },
-  }
 }

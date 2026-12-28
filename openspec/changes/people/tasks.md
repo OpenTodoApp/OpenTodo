@@ -22,6 +22,6 @@
 
 ## 4. Close
 
-- [ ] 4.1 Measure 2,000 people: first sync, opening the space, the picker. Verify: the numbers in the pull request.
-- [ ] 4.2 `docs/people.md`, translations, changelog, `make docs`; delete the proposal file. Verify: `make docs-check`, `make i18n-check`.
+- [x] 4.1 Measure 2,000 people: first sync, opening the space, the picker. Verify: the numbers in the pull request.
+- [x] 4.2 `docs/people.md`, translations, changelog, `make docs`; delete the proposal file. Verify: `make docs-check`, `make i18n-check`.
 - [ ] 4.3 `make check` and `make bundle-budget`; security review of the sync and API diff. Verify: both pass, findings fixed.

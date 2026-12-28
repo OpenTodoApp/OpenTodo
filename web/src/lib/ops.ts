@@ -9,6 +9,7 @@ import { CLOCK_OFFSET_META, HLC_META, hlcLast, hlcNow, hlcReceive, hlcSeed, hlcS
 import { compatibleRule, firstOccurrence, parseRule } from './recurrence'
 import { deadlineFireAt, relativeFireAt } from './reminderTime'
 import { defaultReminderChanges } from './defaultReminder'
+import { withPersonLinks } from './personLinks'
 import { withSectorClears } from './sectorWrites'
 import { planCompletion, seriesRule, skipsInstead } from './recurring'
 import { assignableIn, currentUserId, membershipMap, roleOf, scopeOf } from './sharing'
@@ -411,6 +412,8 @@ export interface Change {
   entity: Entity
   entityId: string
   patch: Record<string, unknown>
+  /** The task this one is a copy of (copyTasks): the people linked to it come along (personLinks.ts). Never sent. */
+  copyOf?: string
 }
 
 /** Where a batch comes from: the user's own edit, or an in-app assistant proposal they confirmed. */
@@ -565,6 +568,7 @@ export async function mutateMany(changes: Change[], opts: MutateOptions = {}): P
   const device = await deviceFor(opts)
   // Dating a task that holds a time sector clears it in the same batch (time-sectors D2).
   if (!opts.restore) changes = await withSectorClears(changes)
+  changes = await withPersonLinks(changes)
   // A task that gets a due date gets the person's default reminder (default-reminders D3).
   if (!opts.restore) changes = [...changes, ...(await defaultReminderChanges(changes))]
   changes = [...changes, ...(await reminderFollowUps(changes))]
@@ -1194,7 +1198,7 @@ function copyTasks(
     patch.project_id = projectId
     patch.parent_id = (tk.parent_id && ids.get(tk.parent_id)) ?? null
     patch.deleted_at = null
-    changes.push({ entity: 'task', entityId: ids.get(tk.id) as string, patch })
+    changes.push({ entity: 'task', entityId: ids.get(tk.id) as string, patch, copyOf: tk.id })
   }
   return { changes, ids }
 }

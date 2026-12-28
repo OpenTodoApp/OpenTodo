@@ -2,7 +2,7 @@
 // reach them are lines that are added one at a time.
 import { useState, type FormEvent } from 'react'
 import { t } from '../../lib/i18n'
-import { createPerson, MAX_WAY_LABEL, MAX_WAY_VALUE, MAX_WAYS, updatePerson } from '../../lib/personActions'
+import { createPerson, MAX_TEXT, MAX_WAY_LABEL, MAX_WAY_VALUE, MAX_WAYS, updatePerson } from '../../lib/personActions'
 import { waysOf } from '../../lib/persons'
 import type { Person, PersonWay } from '../../lib/types'
 import { Button, Dialog, DialogFooter, Field, IconButton, Input, Select, Textarea } from '../../ui'
@@ -63,8 +63,8 @@ export function PersonForm({ person, onClose }: { person?: Person; onClose: () =
             <Button type="button" variant="ghost" size="sm" icon="plus" onClick={() => setWays([...ways, { kind: ways.length === 1 && ways[0].kind === 'phone' ? 'email' : 'phone', label: '', value: '' }])} data-person-add-way>{t('Add a phone, email or address')}</Button>
           )}
         </fieldset>
-        <Field label={t('About')}><Textarea value={about} rows={2} onChange={(e) => setAbout(e.target.value)} /></Field>
-        <Field label={t('To remember')}><Textarea value={remember} rows={3} onChange={(e) => setRemember(e.target.value)} /></Field>
+        <Field label={t('About')}><Textarea value={about} rows={2} maxLength={MAX_TEXT} onChange={(e) => setAbout(e.target.value)} /></Field>
+        <Field label={t('To remember')}><Textarea value={remember} rows={3} maxLength={MAX_TEXT} onChange={(e) => setRemember(e.target.value)} /></Field>
         <DialogFooter>
           <Button type="button" variant="ghost" size="sm" onClick={onClose}>{t('Cancel')}</Button>
           <Button type="submit" variant="primary" size="sm" disabled={!name.trim()} data-person-save>{person ? t('Save') : t('Add person')}</Button>

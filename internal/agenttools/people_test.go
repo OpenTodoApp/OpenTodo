@@ -126,3 +126,34 @@ func TestPeopleToolsRespectTasks(t *testing.T) {
 		t.Fatalf("another user's task: %v", err)
 	}
 }
+
+// A retried create_person writes nothing on the person its first call made once
+// the user hid or deleted them.
+func TestCreatePersonRetry(t *testing.T) {
+	for _, gone := range []map[string]any{{"private": true}, {"deleted_at": 5}} {
+		f := newFixture(t)
+		c := withPeople(agent("u1"))
+		a := map[string]any{"name": "Marco", "client_request_id": "1"}
+		id := f.mustCall(c, "create_person", a)["results"].([]map[string]any)[0]["id"].(string)
+		f.later()
+		f.put("u1", "person", id, gone)
+		n := f.opsOn("person")
+		if _, err := f.call(c, "create_person", a); codeOf(err) != "not_found" || f.opsOn("person") != n {
+			t.Errorf("%v: %v, %d ops then %d", gone, err, n, f.opsOn("person"))
+		}
+	}
+}
+
+// On an encrypted account the server never writes whom a task waits on, though
+// this person's name has not been encrypted yet.
+func TestPlanPersonLinkEncrypted(t *testing.T) {
+	f := newFixture(t)
+	f.put("u1", "person", "p", map[string]any{"name": "Marco"})
+	f.task("u1", "t", "Quote", nil)
+	if _, err := f.reg.PlanPersonLink(t.Context(), "u1", "p", "t", "waiting", true); codeOf(err) != "encryption_enabled" {
+		t.Fatalf("waiting = %v", err)
+	}
+	if cs, err := f.reg.PlanPersonLink(t.Context(), "u1", "p", "t", "talk", true); err != nil || len(cs) != 1 {
+		t.Fatalf("talk = %v, %v", cs, err)
+	}
+}

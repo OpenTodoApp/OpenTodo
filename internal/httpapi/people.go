@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"encoding/json"
 	"net/http"
 
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
@@ -15,6 +16,15 @@ func (s *Server) registerPeopleRoutes(mux *routes) {
 	mux.handle("GET /api/v1/people/{id}/tasks", signedIn.FullTokens(), s.handlePersonTasks)
 	mux.handle("PUT /api/v1/people/{id}/tasks/{task}", signedIn.FullTokens(), s.handleLinkPersonTask)
 	mux.handle("DELETE /api/v1/people/{id}/tasks/{task}", signedIn.FullTokens(), s.handleUnlinkPersonTask)
+}
+
+// personNamed refuses to create a person without a name.
+func personNamed(w http.ResponseWriter, body map[string]json.RawMessage) bool {
+	if _, has := body["name"]; has {
+		return true
+	}
+	writeError(w, http.StatusBadRequest, "invalid_input", "person.name is required")
+	return false
 }
 
 func (s *Server) handlePersonTasks(w http.ResponseWriter, r *http.Request) {
@@ -47,7 +57,12 @@ func (s *Server) handleUnlinkPersonTask(w http.ResponseWriter, r *http.Request) 
 
 func (s *Server) linkPersonTask(w http.ResponseWriter, r *http.Request, group string) {
 	ctx, uid, person := r.Context(), userFrom(r.Context()).ID, r.PathValue("id")
-	cs, err := s.agentTools.PlanPersonLink(ctx, uid, person, r.PathValue("task"), group)
+	encrypted, err := s.keys().Enabled(ctx, uid)
+	if err != nil {
+		s.internal(w, err)
+		return
+	}
+	cs, err := s.agentTools.PlanPersonLink(ctx, uid, person, r.PathValue("task"), group, encrypted)
 	if err != nil {
 		s.writeAgentError(w, err)
 		return
