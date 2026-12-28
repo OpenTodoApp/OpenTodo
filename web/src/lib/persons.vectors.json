@@ -972,5 +972,123 @@
     ]
    }
   ]
+ },
+ "ties": {
+  "people": [
+   {
+    "id": "mum",
+    "name": "Mum"
+   },
+   {
+    "id": "giulia",
+    "name": "Giulia"
+   },
+   {
+    "id": "marta",
+    "name": "Marta"
+   },
+   {
+    "id": "gone",
+    "name": "Gone",
+    "deleted_at": 5
+   },
+   {
+    "id": "rosa",
+    "name": "Rosa"
+   }
+  ],
+  "rows": [
+   {
+    "id": "7",
+    "person_id": "giulia",
+    "other_id": "rosa",
+    "kind": "grandparent"
+   },
+   {
+    "id": "8",
+    "person_id": "rosa",
+    "other_id": "marta",
+    "kind": "niecenephew"
+   },
+   {
+    "id": "1",
+    "person_id": "giulia",
+    "other_id": "mum",
+    "kind": "parent"
+   },
+   {
+    "id": "2",
+    "person_id": "marta",
+    "other_id": "giulia",
+    "kind": "climbing partner"
+   },
+   {
+    "id": "3",
+    "person_id": "giulia",
+    "other_id": "gone",
+    "kind": "friend"
+   },
+   {
+    "id": "4",
+    "person_id": "mum",
+    "other_id": "marta",
+    "kind": "friend",
+    "deleted_at": 5
+   },
+   {
+    "id": "5",
+    "person_id": "mum",
+    "other_id": "mum",
+    "kind": "friend"
+   },
+   {
+    "id": "6",
+    "person_id": "mum",
+    "other_id": "nobody",
+    "kind": "friend"
+   }
+  ],
+  "of": {
+   "giulia": [
+    [
+     "marta",
+     "climbing partner"
+    ],
+    [
+     "mum",
+     "parent"
+    ],
+    [
+     "rosa",
+     "grandparent"
+    ]
+   ],
+   "rosa": [
+    [
+     "giulia",
+     "grandchild"
+    ],
+    [
+     "marta",
+     "niecenephew"
+    ]
+   ],
+   "mum": [
+    [
+     "giulia",
+     "child"
+    ]
+   ],
+   "marta": [
+    [
+     "giulia",
+     "climbing partner"
+    ],
+    [
+     "rosa",
+     "auntuncle"
+    ]
+   ]
+  }
  }
 }

@@ -2,7 +2,7 @@
 // design D2, D3). Pure rules over local rows, so they work offline and on an
 // encrypted account. A task's assignees are in people.ts.
 import { taskPeople, waitingOn } from './people'
-import type { Person, PersonLink, PersonWay, Task } from './types'
+import type { Person, PersonDetail, PersonLink, PersonWay, Task } from './types'
 
 export type PersonRole = 'waiting' | 'talk' | 'about'
 export const PERSON_ROLES: readonly PersonRole[] = ['waiting', 'talk', 'about']
@@ -16,12 +16,18 @@ export const personKey = (name: string | null | undefined): string => (name ?? '
 /** The ways to reach a person; none while this device cannot read them. */
 export const waysOf = (p: Pick<Person, 'ways'>): PersonWay[] => (Array.isArray(p.ways) ? p.ways : [])
 
+/** The user's own lines about a person; none while this device cannot read them. */
+export const detailsOf = (p: Pick<Person, 'details'>): PersonDetail[] => (Array.isArray(p.details) ? p.details : [])
+
 const collator = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true })
 
 /** The saved people by name; a deleted one, or one whose name never arrived, is not listed. */
 export function livePeople(rows: readonly Person[]): Person[] {
   return rows.filter((p) => !p.deleted_at && !!p.name).sort((a, b) => collator.compare(a.name, b.name) || (a.id < b.id ? -1 : 1))
 }
+
+/** The saved people a link can name: those whose name this device can read (people-in-notes D2). */
+export const namedPeople = (rows: readonly Person[]): Person[] => livePeople(rows).filter((p) => !p._e2ee?.raw?.name)
 
 /** Whose name is this: the one person with that name or nickname, null when nobody or several have it. */
 function byName(people: readonly Person[]): Map<string, Person | null> {

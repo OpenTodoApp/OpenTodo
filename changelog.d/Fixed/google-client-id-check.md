@@ -1,1 +1,0 @@
-Calendar sync refuses a Google client ID that Google never issued, when it is saved and before Connect Google opens Google, and links to the fix, instead of Google's "Error 401: invalid_client" page (#3795).

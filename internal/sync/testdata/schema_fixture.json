@@ -181,8 +181,10 @@
       "created_at",
       "dates",
       "deleted_at",
+      "details",
       "gifts",
       "heard_on",
+      "lives_in",
       "name",
       "nickname",
       "pinned",
@@ -190,6 +192,7 @@
       "private",
       "quiet_until",
       "remember",
+      "timezone",
       "ways"
     ],
     "person_link": [
@@ -199,6 +202,13 @@
       "person_id",
       "role",
       "task_id"
+    ],
+    "person_tie": [
+      "created_at",
+      "deleted_at",
+      "kind",
+      "other_id",
+      "person_id"
     ],
     "place": [
       "address",
@@ -616,14 +626,20 @@
     "person": [
       "about",
       "dates",
+      "details",
       "gifts",
+      "lives_in",
       "name",
       "nickname",
       "remember",
+      "timezone",
       "ways"
     ],
     "person_link": [
       "name"
+    ],
+    "person_tie": [
+      "kind"
     ],
     "place": [
       "address",

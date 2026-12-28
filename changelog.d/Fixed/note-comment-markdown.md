@@ -1,1 +1,0 @@
-- **Comments on a note show their formatting.** Bold text, links and lists in a comment on a passage of a shared note are shown as they are in task comments, instead of as the characters typed.

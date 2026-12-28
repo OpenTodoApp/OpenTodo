@@ -5,12 +5,12 @@
 import type { Node as PMNode } from 'prosemirror-model'
 import { normalizeText, snippetPlain, stripMarkdown, type SnippetSegment } from './noteSearch'
 import { noteText, updatedOf } from './noteList'
-import type { LinkKind } from './noteLinkGrammar'
+import type { LinkKind, SourceKind } from './noteLinkGrammar'
 import type { Note, Project, Task } from './types'
 
 /** One row of Unlinked mentions. */
 export interface Mention {
-  kind: LinkKind
+  kind: SourceKind
   id: string
   title: string
   projectId: string | null
@@ -100,7 +100,7 @@ export function findMentions(o: {
   const self = `${o.kind}:${o.id}`
   const goneProjects = new Set(o.projects.filter((p) => p.deleted_at).map((p) => p.id))
   const out: Mention[] = []
-  const visit = (kind: LinkKind, id: string, row: Task | Project | Note, title: string, projectId: string | null, updated: number) => {
+  const visit = (kind: SourceKind, id: string, row: Task | Project | Note, title: string, projectId: string | null, updated: number) => {
     const key = `${kind}:${id}`
     if (key === self || o.linking.has(key)) return
     const text = noteText(row)

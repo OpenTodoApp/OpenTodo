@@ -2,6 +2,7 @@
 // how much is open.
 import { t } from '../../lib/i18n'
 import { formatDate, formatDateParts } from '../../lib/dates'
+import type { RingId } from '../../lib/orbit'
 import type { PersonRole } from '../../lib/persons'
 import { readDay, type NextDate } from '../../lib/touch'
 import type { PersonDate } from '../../lib/types'
@@ -29,6 +30,42 @@ export function everyWords(days: number): string {
     case 365: return t('Every year')
   }
   return t('Every {n, plural, one {# day} other {# days}}', { n: days })
+}
+
+export const RING_LABEL: Record<RingId, () => string> = {
+  weeks: () => t('Every week or two'),
+  month: () => t('Every month'),
+  months: () => t('Every few months'),
+  year: () => t('Now and then'),
+}
+
+/** What somebody is to `name`: the words the app knows, or the user's own. */
+export function tieWords(kind: string, name: string): string {
+  switch (kind) {
+    case 'partner': return t('Partner')
+    case 'spouse': return t('Spouse')
+    case 'ex': return t('Former partner')
+    case 'parent': return t('Parent')
+    case 'child': return t('Child')
+    case 'sibling': return t('Sibling')
+    case 'grandparent': return t('Grandparent')
+    case 'grandchild': return t('Grandchild')
+    case 'auntuncle': return t('Aunt or uncle')
+    case 'niecenephew': return t('Niece or nephew')
+    case 'cousin': return t('Cousin')
+    case 'relative': return t('Relative')
+    case 'friend': return t('Friend')
+    case 'neighbour': return t('Neighbour')
+    case 'housemate': return t('Housemate')
+    case 'colleague': return t('Colleague')
+    case 'manager': return t('Manager')
+    case 'report': return t('Reports to {name}', { name })
+    case 'mentor': return t('Mentor')
+    case 'mentee': return t('Mentee')
+    case 'introducer': return t('Introduced {name}', { name })
+    case 'introduced': return t('Met through {name}', { name })
+  }
+  return kind
 }
 
 export const dateLabel = (d: PersonDate): string => (d.kind === 'birthday' ? t('Birthday') : d.label)

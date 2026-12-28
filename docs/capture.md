@@ -109,7 +109,7 @@ Right-click to start from something else with **Add to OpenTodo**: on a link, th
 
 The extension's own texts follow the browser's interface language in English, German, French, Spanish, Italian, Portuguese and Simplified Chinese, and English otherwise; the chips and the capture screen follow your [interface language](language.md).
 
-**Install** from your browser's store: [Chrome Web Store](https://chromewebstore.google.com/detail/opentodo-capture/aohlkamgjanbbmkobfhhemdbliadlned) (Chrome, Edge, Brave and other Chromium browsers) or [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/opentodo-capture/).
+**Install** from your browser's store, also linked in **Settings → Capture → Bookmarklet and extension**: [Chrome Web Store](https://chromewebstore.google.com/detail/opentodo-capture/aohlkamgjanbbmkobfhhemdbliadlned) (Chrome, Edge, Brave and other Chromium browsers) or [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/opentodo-capture/).
 
 To load it without a store, download `opentodo-browser-extension-chrome.zip` or `opentodo-browser-extension-firefox.zip` from a release (or run `make extension`) and unzip it:
 
