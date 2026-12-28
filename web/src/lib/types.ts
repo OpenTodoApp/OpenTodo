@@ -1,12 +1,12 @@
 // Shared data types. Field names mirror the server op schema exactly
 // (internal/sync/ops.go); never rename a field without a migration plan.
 
-import type { AttachmentFields, CommentFields, FieldDefFields, FormFields, FrameFields, CustomThemeFields, GoalFields, GoalLinkFields, GoalMetricEntryFields, PersonFields, PersonLinkFields, HabitTallyFields, ObjectiveFields, MemoryItemFields, LabelFields, NoteFields, PlaceFields, ProjectFields, ProjectPrefsFields, ReminderFields, ResurfaceFields, ReviewFields, RuleFields, SectionFields, SlotFields, TaskFields, TimeEntryFields, UserPrefsFields, ViewFields } from '../generated/opSchema'
+import type { AttachmentFields, CommentFields, FieldDefFields, FormFields, FrameFields, CustomThemeFields, GoalFields, GoalLinkFields, GoalMetricEntryFields, PersonFields, PersonLinkFields, MomentFields, HabitTallyFields, ObjectiveFields, MemoryItemFields, LabelFields, NoteFields, PlaceFields, ProjectFields, ProjectPrefsFields, ReminderFields, ResurfaceFields, ReviewFields, RuleFields, SectionFields, SlotFields, TaskFields, TimeEntryFields, UserPrefsFields, ViewFields } from '../generated/opSchema'
 import type { LanguageCode } from '../locales'
 import type { ThemeDocument } from './theme/format'
 
-export type Entity = 'project' | 'task' | 'label' | 'view' | 'reminder' | 'section' | 'comment' | 'project_prefs' | 'user_prefs' | 'attachment' | 'field' | 'review' | 'time_entry' | 'place' | 'rule' | 'frame' | 'slot' | 'note' | 'theme' | 'objective' | 'memory' | 'habit_tally' | 'form' | 'goal' | 'goal_link' | 'goal_metric_entry' | 'resurface' | 'person' | 'person_link'
-export const ENTITIES: readonly Entity[] = ['project', 'task', 'label', 'view', 'reminder', 'section', 'comment', 'project_prefs', 'user_prefs', 'attachment', 'field', 'review', 'time_entry', 'place', 'rule', 'frame', 'slot', 'note', 'theme', 'objective', 'memory', 'habit_tally', 'form', 'goal', 'goal_link', 'goal_metric_entry', 'resurface', 'person', 'person_link']
+export type Entity = 'project' | 'task' | 'label' | 'view' | 'reminder' | 'section' | 'comment' | 'project_prefs' | 'user_prefs' | 'attachment' | 'field' | 'review' | 'time_entry' | 'place' | 'rule' | 'frame' | 'slot' | 'note' | 'theme' | 'objective' | 'memory' | 'habit_tally' | 'form' | 'goal' | 'goal_link' | 'goal_metric_entry' | 'resurface' | 'person' | 'person_link' | 'moment'
+export const ENTITIES: readonly Entity[] = ['project', 'task', 'label', 'view', 'reminder', 'section', 'comment', 'project_prefs', 'user_prefs', 'attachment', 'field', 'review', 'time_entry', 'place', 'rule', 'frame', 'slot', 'note', 'theme', 'objective', 'memory', 'habit_tally', 'form', 'goal', 'goal_link', 'goal_metric_entry', 'resurface', 'person', 'person_link', 'moment']
 
 export interface Op {
   id: string
@@ -473,6 +473,13 @@ export interface Person extends PersonFields {
 
 /** Joins a person and a task; any other role is kept and ignored (people D1). */
 export interface PersonLink extends PersonLinkFields {
+  id: string
+  _clock: Clock
+  _e2ee?: RowEncryption
+}
+
+/** A day with people the user keeps; any other kind is kept and ignored (OpenSpec change people-diary, D1). */
+export interface Moment extends MomentFields {
   id: string
   _clock: Clock
   _e2ee?: RowEncryption

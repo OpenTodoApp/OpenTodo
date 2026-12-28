@@ -17,7 +17,7 @@ import type { User } from '../lib/types'
 import { openStartView, recordList } from './startView'
 import { describeRejected } from '../lib/sharing'
 import { useSyncStatus } from '../lib/sync'
-import { canonicalPath, navigate, offersQuickAdd, useRoute, type Route } from './router'
+import { DIARY, canonicalPath, navigate, offersQuickAdd, useRoute, type Route } from './router'
 import { useProjectViewMode } from '../lib/liveData'
 import type { ListRoute } from './task-list/useListModel'
 import { SIDEBAR_COLLAPSED_REM, SIDEBAR_DEFAULT_REM, SIDEBAR_MAX_REM, SIDEBAR_MIN_REM, setSidebarCollapsed, setSidebarWidth } from './sidebarLayout'
@@ -304,14 +304,14 @@ function scrollerRoom(phoneChrome: boolean, addRoom: boolean): CSSProperties | u
   return phoneChrome ? { paddingBottom: addRoom ? `calc(${TAB_BAR_ROOM} + var(--add-room))` : TAB_BAR_ROOM } : undefined
 }
 
-/** The screens whose add button starts their own kind (notes-home, phone-steady-places D1): a note on Notes, a habit on Habits, a person on People; with the feature off, its screen offers no add. */
+/** The screens whose add button starts their own kind (notes-home, phone-steady-places D1): a note on Notes, a habit on Habits, a person on People, a moment on the diary; with the feature off, its screen offers no add. */
 function screenAddOf(route: Route): ScreenAdd | null {
-  return route.view === 'notes' ? 'note' : route.view === 'habits' ? 'habit' : route.view === 'people' ? 'person' : null
+  return route.view === 'notes' ? 'note' : route.view === 'habits' ? 'habit' : route.view === 'people' ? (route.id === DIARY ? 'moment' : 'person') : null
 }
 function startAdd(kind: ScreenAdd | null): void {
   if (kind === 'note') navigate({ view: 'notes', create: true })
   else if (kind === 'habit') openHabitForm()
-  else if (kind === 'person') setPersonForm(true)
+  else if (kind) setPersonForm(true)
 }
 
 export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) {

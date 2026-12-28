@@ -8616,5 +8616,21 @@
   "This address book has more than 5,000 contacts.": "Denne adressebog har mere end 5.000 kontakter.",
   "This address book is empty.": "Denne adressebog er tom.",
   "Other address book…": "En anden adressebog…",
-  "vCard file (.vcf)…": "vCard-fil (.vcf)…"
+  "vCard file (.vcf)…": "vCard-fil (.vcf)…",
+  "Choose a day that has been.": "Vælg en dag, der har været.",
+  "Diary": "Dagbog",
+  "Edit moment": "Rediger øjeblik",
+  "In other years": "I andre år",
+  "Keep a moment": "Gem et øjeblik",
+  "Message": "Besked",
+  "Moment deleted": "Øjeblik slettet",
+  "Moment kept": "Øjeblik gemt",
+  "Moment updated": "Øjeblik opdateret",
+  "No moments yet.": "Ingen øjeblikke endnu.",
+  "Phone call": "Telefonopkald",
+  "Place": "Sted",
+  "Story": "Historie",
+  "What happened": "Hvad skete der",
+  "Who was there": "Hvem var med",
+  "{n, plural, one {A year ago today} other {# years ago today}}": "{n, plural, one {I dag for et år siden} other {I dag for # år siden}}"
 }

@@ -1969,6 +1969,28 @@
       }
     },
     {
+      "name": "people diary",
+      "summary": "list the moments you kept with people, or with one person, the newest day first",
+      "args": [
+        {
+          "name": "ref",
+          "required": false,
+          "repeatable": true
+        }
+      ],
+      "flags": [],
+      "writes": false,
+      "destructive": false,
+      "dry_run": false,
+      "idempotency_key": false,
+      "output_schema": {
+        "items": {
+          "$ref": "#/schemas/moment"
+        },
+        "type": "array"
+      }
+    },
+    {
       "name": "people edit",
       "summary": "change what you keep about a person; flags not given stay as they are",
       "args": [
@@ -2029,6 +2051,32 @@
       }
     },
     {
+      "name": "people forget",
+      "summary": "delete a moment (soft delete)",
+      "args": [
+        {
+          "name": "ref",
+          "required": true,
+          "repeatable": false
+        }
+      ],
+      "flags": [
+        {
+          "name": "yes",
+          "short": "y",
+          "type": "bool",
+          "description": "confirm a destructive command (required off a terminal and with --json)"
+        }
+      ],
+      "writes": true,
+      "destructive": true,
+      "dry_run": true,
+      "idempotency_key": false,
+      "output_schema": {
+        "$ref": "#/schemas/moment"
+      }
+    },
+    {
       "name": "people link",
       "summary": "put a task in a person's group: something about them, unless --waiting or --talk",
       "args": [
@@ -2080,6 +2128,56 @@
           "$ref": "#/schemas/person"
         },
         "type": "array"
+      }
+    },
+    {
+      "name": "people moment",
+      "summary": "keep a moment with a person: what happened, today unless --on, and print its id",
+      "args": [
+        {
+          "name": "ref",
+          "required": true,
+          "repeatable": false
+        },
+        {
+          "name": "text",
+          "required": true,
+          "repeatable": true
+        }
+      ],
+      "flags": [
+        {
+          "name": "on",
+          "type": "string",
+          "description": "the day: YYYY-MM-DD, today, yesterday or a weekday"
+        },
+        {
+          "name": "place",
+          "type": "string",
+          "description": "where it was"
+        },
+        {
+          "name": "call",
+          "type": "bool",
+          "description": "it was a call"
+        },
+        {
+          "name": "message",
+          "type": "bool",
+          "description": "it was a message"
+        },
+        {
+          "name": "with",
+          "type": "string_list",
+          "description": "somebody else who was there (repeatable)"
+        }
+      ],
+      "writes": true,
+      "destructive": false,
+      "dry_run": true,
+      "idempotency_key": false,
+      "output_schema": {
+        "$ref": "#/schemas/moment"
       }
     },
     {
@@ -5052,6 +5150,52 @@
         },
         "position": {
           "type": "number"
+        },
+        "created_at": {
+          "type": "number"
+        },
+        "deleted_at": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    "moment": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "title": "moment",
+      "description": "A moment with people you keep, as the REST API returns it (OpenSpec people-diary), decrypted when this machine holds the account key, \"[encrypted]\" when a text cannot be decrypted.",
+      "type": "object",
+      "required": [
+        "id",
+        "date",
+        "person_ids"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string",
+          "description": "the day, YYYY-MM-DD"
+        },
+        "kind": {
+          "type": "string",
+          "description": "together, call or message"
+        },
+        "text": {
+          "type": "string"
+        },
+        "place": {
+          "type": "string"
+        },
+        "person_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "who was there; see person"
         },
         "created_at": {
           "type": "number"

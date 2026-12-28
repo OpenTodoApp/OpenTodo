@@ -33,6 +33,7 @@ func TestUndoWriteOnPeople(t *testing.T) {
 			for tool, a := range map[string]map[string]any{
 				"update_person":       {"id": "p", "remember": "After"},
 				"link_task_to_person": {"task_id": "t", "person_id": "p", "group": "talk"},
+				"create_moment":       {"date": "2026-01-01", "person_ids": []string{"p"}},
 			} {
 				out, refused := call(tool, a)
 				if refused || out["write_id"] == nil {

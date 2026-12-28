@@ -8616,5 +8616,21 @@
   "This address book has more than 5,000 contacts.": "Bu adres defterinde 5.000 kişiden fazlası var.",
   "This address book is empty.": "Bu adres defteri boş.",
   "Other address book…": "Başka bir adres defteri…",
-  "vCard file (.vcf)…": "vCard dosyası (.vcf)…"
+  "vCard file (.vcf)…": "vCard dosyası (.vcf)…",
+  "Choose a day that has been.": "Geçmiş bir gün seçin.",
+  "Diary": "Günlük",
+  "Edit moment": "Anı düzenle",
+  "In other years": "Başka yıllarda",
+  "Keep a moment": "Bir an sakla",
+  "Message": "Mesaj",
+  "Moment deleted": "An silindi",
+  "Moment kept": "An saklandı",
+  "Moment updated": "An güncellendi",
+  "No moments yet.": "Henüz an yok.",
+  "Phone call": "Telefon görüşmesi",
+  "Place": "Yer",
+  "Story": "Hikâye",
+  "What happened": "Neler oldu",
+  "Who was there": "Kimler vardı",
+  "{n, plural, one {A year ago today} other {# years ago today}}": "{n, plural, one {Bir yıl önce bugün} other {# yıl önce bugün}}"
 }

@@ -2,7 +2,7 @@
 // Declare a field in internal/sync/ops.go, then run
 // UPDATE_OP_SCHEMA=1 go test ./internal/sync -run TestGeneratedOpSchema
 import type {
-  Attachment, Comment, CustomTheme, Due, Entity, FieldDef, Form, FormAccent, FormField, FormPresets, Frame, Geo, Goal, GoalLink, GoalMetricEntry, HabitTally, Label, MemoryItem, Note, Objective, OnDropRule, Origin, Person, PersonLink, PersonWay, Place, Priority, Project, ProjectPrefs, Reminder, ReminderKind, Requester, Resurface, Review, RoutineStep, Rule, RuleActions, RuleCondition, RuleTrigger, Section, Slot, SplitFrom, Task, TaskLocation, ThemeDocument, TimeBlock, TimeEntry, UserPrefs, View,
+  Attachment, Comment, CustomTheme, Due, Entity, FieldDef, Form, FormAccent, FormField, FormPresets, Frame, Geo, Goal, GoalLink, GoalMetricEntry, HabitTally, Label, MemoryItem, Moment, Note, Objective, OnDropRule, Origin, Person, PersonLink, PersonWay, Place, Priority, Project, ProjectPrefs, Reminder, ReminderKind, Requester, Resurface, Review, RoutineStep, Rule, RuleActions, RuleCondition, RuleTrigger, Section, Slot, SplitFrom, Task, TaskLocation, ThemeDocument, TimeBlock, TimeEntry, UserPrefs, View,
 } from '../lib/types'
 
 /**
@@ -1798,6 +1798,23 @@ export interface PersonLinkFields {
 }
 
 /**
+ * moment: a day with someone the user keeps (OpenSpec change people-diary,
+ * design D1). Personal like a person, with ids unique on the server.
+ * A row written before a field existed lacks it, so every field is optional here; the entity type may require it.
+ */
+export interface MomentFields {
+  date?: string | null
+  /** "together", "call" or "message"; clients ignore any other value and keep it. */
+  kind?: string
+  text?: string
+  place?: string
+  /** Who was there, one whole value. */
+  person_ids?: string[]
+  created_at?: number
+  deleted_at?: number | null
+}
+
+/**
  * memory: one fact the user told the in-app assistant to remember (OpenSpec
  * change assistant-memory, design D1), such as "Does not work on Fridays".
  * Personal like an objective, with ids unique on the server; sent with every
@@ -1967,6 +1984,9 @@ export const OP_DEFAULTS = {
   person_link: {
     person_id: '', task_id: '', role: '', name: '', created_at: 0, deleted_at: null,
   } satisfies Omit<PersonLink, 'id' | '_clock'>,
+  moment: {
+    date: null, kind: 'together', text: '', place: '', person_ids: [], created_at: 0, deleted_at: null,
+  } satisfies Omit<Moment, 'id' | '_clock'>,
   memory: {
     text: '', position: 0, created_at: 0, deleted_at: null,
   } satisfies Omit<MemoryItem, 'id' | '_clock'>,
@@ -2001,6 +2021,7 @@ export const OP_CONTENT_FIELDS: Partial<Record<Entity, readonly string[]>> = {
   goal_metric_entry: ['note'],
   person: ['name', 'nickname', 'ways', 'about', 'remember'],
   person_link: ['name'],
+  moment: ['text', 'place'],
   memory: ['text'],
   review: ['tomorrow_note'],
 }

@@ -11,10 +11,11 @@ import { safeHref } from '../../lib/markdown'
 import { addTaskWith, canWait, deletePerson, hidePersonFromAi, pinPerson, setPersonRole } from '../../lib/personActions'
 import { useMemberships } from '../../lib/localData'
 import { openCount, PERSON_ROLES, waysOf, type OpenWith, type PersonRole } from '../../lib/persons'
+import { momentsWith } from '../../lib/moments'
 import { nextMeetings } from '../../lib/personMeetings'
 import type { CalendarEvent, CalendarSubscription, Person, PersonWay, Task } from '../../lib/types'
 import type { UndoableResult } from '../../lib/undoActions'
-import { Button, DESKTOP_HEADER_QUERY, IconButton, Input, LinkButton, MenuItem, PageBody, PageHeader, SegmentedControl, type ActionItem, useMediaQuery } from '../../ui'
+import { Button, DESKTOP_HEADER_QUERY, EmptyState, IconButton, Input, LinkButton, MenuItem, PageBody, PageHeader, SegmentedControl, type ActionItem, useMediaQuery } from '../../ui'
 import { act } from '../actionError'
 import { ListReorderContext, type ListReorder } from '../bulk/BulkActions'
 import { showUndoToast } from '../bulk/toastStore'
@@ -23,6 +24,8 @@ import { eventTimeText, useEventDetails } from '../CalendarEvents'
 import { useNowMinutes } from '../calendar/useNowMinutes'
 import { navigate } from '../router'
 import { useToday, useViewerZone } from '../useViews'
+import { Thread, useMoments } from './Diary'
+import { MomentForm } from './MomentForm'
 import { PersonFace, personHue } from './PersonFace'
 import { PersonForm } from './PersonForm'
 import { WaitingOnThem } from '../../lib/waitingOnThem'
@@ -148,12 +151,31 @@ function Details({ person, onEdit }: { person: Person; onEdit?: () => void }) {
   )
 }
 
-export function PersonPage({ person, open = NOTHING, tasks }: { person: Person; open?: OpenWith; tasks: readonly Task[] }) {
-  const [side, setSide] = useState<'open' | 'details'>('open')
+type Side = 'open' | 'story' | 'details'
+
+/** The moments with them (people-diary D4): the diary with one person in it. */
+function Story({ person, people, onAdd }: { person: Person; people: readonly Person[]; onAdd: () => void }) {
+  const moments = useMoments()
+  if (!moments) return null
+  const mine = momentsWith(moments, person.id)
+  return (
+    <div data-person-story>
+      {mine.length > 0
+        ? <div className="mb-6 @3xl:hidden"><Button variant="secondary" size="sm" icon="plus" onClick={onAdd}>{t('Keep a moment')}</Button></div>
+        : <EmptyState title={t('No moments yet.')} action={{ label: t('Keep a moment'), onClick: onAdd }} />}
+      <Thread moments={mine} people={people} except={person.id} />
+    </div>
+  )
+}
+
+export function PersonPage({ person, people, open = NOTHING, tasks }: { person: Person; people: readonly Person[]; open?: OpenWith; tasks: readonly Task[] }) {
+  const [side, setSide] = useState<Side>('open')
   const [adding, setAdding] = useState<PersonRole | null>(null)
   const [editing, setEditing] = useState(false)
+  const [keeping, setKeeping] = useState(false)
   const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
 
+  const sides: { id: Side; label: string; count?: number; name?: string }[] = [{ id: 'open', label: t('Open'), count: openCount(open) || undefined, name: openTasksWords(openCount(open)) }, { id: 'story', label: t('Story') }]
   const groups = PERSON_ROLES.map((role): TaskGroup => ({
     key: role, heading: ROLE_LABEL[role](), tasks: open[role],
     actions: <IconButton icon="plus" size="sm" label={t('Add to {group}', { group: ROLE_LABEL[role]() })} onClick={() => setAdding(role)} />,
@@ -194,9 +216,14 @@ export function PersonPage({ person, open = NOTHING, tasks }: { person: Person; 
           <MenuItem icon="trash-2" danger label={t('Delete')} onSelect={() => { navigate({ view: 'people' }); run(deletePerson(person)) }} />
         </>} />
       <Face person={person} />
-      <SegmentedControl label={t('Show')} value={side} onChange={setSide} className="mb-3 w-full @3xl:hidden" options={[{ id: 'open', label: t('Open'), count: openCount(open) || undefined, name: openTasksWords(openCount(open)) }, { id: 'details', label: t('Details') }]} />
+      {/* Where Details stands beside the page, only what is in the centre switches. */}
+      <div className="mb-3 @3xl:hidden"><SegmentedControl label={t('Show')} value={side} onChange={setSide} className="w-full" options={[...sides, { id: 'details', label: t('Details') }]} data-person-sides /></div>
+      <div className="mb-3 hidden items-center justify-between @3xl:flex"><SegmentedControl label={t('Show')} value={side === 'story' ? 'story' : 'open'} onChange={setSide} options={sides} />
+        {side === 'story' && <Button variant="secondary" size="sm" icon="plus" onClick={() => setKeeping(true)}>{t('Keep a moment')}</Button>}
+      </div>
       <div className="flex gap-6">
-        <div className={`min-w-0 flex-1 @3xl:block ${side === 'open' ? '' : 'hidden'}`}>
+        {side === 'story' && <div className="min-w-0 flex-1 pt-3"><Story person={person} people={people} onAdd={() => setKeeping(true)} /></div>}
+        <div className={`min-w-0 flex-1 ${side === 'story' ? 'hidden' : '@3xl:block'} ${side === 'open' ? '' : 'hidden'}`}>
           <ListReorderContext.Provider value={menu}><WaitingOnThem value>
             <TaskGroups label={t('Open with {name}', { name: person.name })} groups={groups} tasks={tasks} countLabel={openTasksWords} />
           </WaitingOnThem></ListReorderContext.Provider>
@@ -205,6 +232,7 @@ export function PersonPage({ person, open = NOTHING, tasks }: { person: Person; 
           <Details person={person} onEdit={readable ? () => setEditing(true) : undefined} />
         </aside>
       </div>
+      {keeping && <MomentForm people={people} with={[person.id]} onClose={() => setKeeping(false)} />}
       {editing && <PersonForm person={person} onClose={() => setEditing(false)} />}
     </PageBody>
   )

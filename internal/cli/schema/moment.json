@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "moment",
+  "description": "A moment with people you keep, as the REST API returns it (OpenSpec people-diary), decrypted when this machine holds the account key, \"[encrypted]\" when a text cannot be decrypted.",
+  "type": "object",
+  "required": ["id", "date", "person_ids"],
+  "properties": {
+    "id": {"type": "string"},
+    "date": {"type": "string", "description": "the day, YYYY-MM-DD"},
+    "kind": {"type": "string", "description": "together, call or message"},
+    "text": {"type": "string"},
+    "place": {"type": "string"},
+    "person_ids": {"type": "array", "items": {"type": "string"}, "description": "who was there; see person"},
+    "created_at": {"type": "number"},
+    "deleted_at": {"type": ["number", "null"]}
+  }
+}

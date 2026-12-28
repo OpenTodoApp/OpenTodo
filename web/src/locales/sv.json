@@ -8616,5 +8616,21 @@
   "This address book has more than 5,000 contacts.": "Den här adressboken har fler än 5 000 kontakter.",
   "This address book is empty.": "Den här adressboken är tom.",
   "Other address book…": "En annan adressbok…",
-  "vCard file (.vcf)…": "vCard-fil (.vcf)…"
+  "vCard file (.vcf)…": "vCard-fil (.vcf)…",
+  "Choose a day that has been.": "Välj en dag som har varit.",
+  "Diary": "Dagbok",
+  "Edit moment": "Redigera ögonblick",
+  "In other years": "Andra år",
+  "Keep a moment": "Spara ett ögonblick",
+  "Message": "Meddelande",
+  "Moment deleted": "Ögonblicket raderat",
+  "Moment kept": "Ögonblicket sparat",
+  "Moment updated": "Ögonblicket uppdaterat",
+  "No moments yet.": "Inga ögonblick än.",
+  "Phone call": "Telefonsamtal",
+  "Place": "Plats",
+  "Story": "Historia",
+  "What happened": "Vad hände",
+  "Who was there": "Vilka var med",
+  "{n, plural, one {A year ago today} other {# years ago today}}": "{n, plural, one {I dag för ett år sedan} other {I dag för # år sedan}}"
 }

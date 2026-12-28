@@ -8616,5 +8616,21 @@
   "This address book has more than 5,000 contacts.": "يحتوي دفتر العناوين هذا على أكثر من 5000 جهة اتصال.",
   "This address book is empty.": "دفتر العناوين هذا فارغ.",
   "Other address book…": "دفتر عناوين آخر…",
-  "vCard file (.vcf)…": "ملف vCard (‎.vcf)…"
+  "vCard file (.vcf)…": "ملف vCard (‎.vcf)…",
+  "Choose a day that has been.": "اختر يومًا قد مضى.",
+  "Diary": "اليوميات",
+  "Edit moment": "تعديل اللحظة",
+  "In other years": "في سنوات أخرى",
+  "Keep a moment": "احتفظ بلحظة",
+  "Message": "رسالة",
+  "Moment deleted": "حُذفت اللحظة",
+  "Moment kept": "حُفظت اللحظة",
+  "Moment updated": "حُدّثت اللحظة",
+  "No moments yet.": "لا لحظات بعد.",
+  "Phone call": "مكالمة هاتفية",
+  "Place": "المكان",
+  "Story": "القصة",
+  "What happened": "ماذا حدث",
+  "Who was there": "من كان هناك",
+  "{n, plural, one {A year ago today} other {# years ago today}}": "{n, plural, zero {في مثل هذا اليوم قبل # سنة} one {في مثل هذا اليوم قبل سنة} two {في مثل هذا اليوم قبل سنتين} few {في مثل هذا اليوم قبل # سنوات} many {في مثل هذا اليوم قبل # سنة} other {في مثل هذا اليوم قبل # سنة}}"
 }

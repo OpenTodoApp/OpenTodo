@@ -68,6 +68,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `people-in-meetings` | The saved people in a calendar event with what is open with each, and the next meetings on their page | Shipped |
 | `people-address-book` | Import contacts from iCloud, Fastmail, Nextcloud and any CardDAV address book, choosing who comes across; nothing is kept | Shipped |
 | `new-kinds-after-update` | A device that ran an older version fetches what it skipped once it is updated | Shipped |
+| `people-diary` | A diary of the moments with the people you keep: every one by month, this day in other years, and each person's story on their page | In progress (6 of 8) |
 
 ## Next
 

@@ -68,6 +68,7 @@ Open changes, most of them part built.
 | [`people-in-meetings`](openspec/changes/archive/2026-12-28-people-in-meetings/) | **Shipped.** The saved people in a calendar event with what is open with each, and the next meetings on their page | [#3735](https://github.com/OpenTodoApp/OpenTodo/issues/3735) |
 | [`people-address-book`](openspec/changes/archive/2026-12-28-people-address-book/) | **Shipped.** Import contacts from iCloud, Fastmail, Nextcloud and any CardDAV address book, choosing who comes across; nothing is kept | [#3735](https://github.com/OpenTodoApp/OpenTodo/issues/3735) |
 | [`new-kinds-after-update`](openspec/changes/archive/2026-12-28-new-kinds-after-update/) | **Shipped.** A device that ran an older version fetches what it skipped once it is updated | [#3735](https://github.com/OpenTodoApp/OpenTodo/issues/3735) |
+| [`people-diary`](openspec/changes/people-diary/) | A diary of the moments with the people you keep: every one by month, this day in other years, and each person's story on their page | [#3734](https://github.com/OpenTodoApp/OpenTodo/issues/3734) |
 
 ### Next
 

@@ -3,7 +3,9 @@ package httpapi
 import (
 	"encoding/json"
 	"net/http"
+	"slices"
 
+	"github.com/OpenTodoApp/opentodo/internal/persons"
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 )
 
@@ -27,6 +29,28 @@ func personNamed(w http.ResponseWriter, body map[string]json.RawMessage) bool {
 	}
 	writeError(w, http.StatusBadRequest, "invalid_input", "person.name is required")
 	return false
+}
+
+// momentOK checks the fields of a moment to be written (people-diary D1), with
+// the refusal answered. existing is nil on create; who was in it may stay, also
+// when they are no longer kept.
+func (s *Server) momentOK(w http.ResponseWriter, r *http.Request, body map[string]json.RawMessage, existing opsync.Entity) bool {
+	kept := persons.MomentPeople(existing)
+	if _, has := body["person_ids"]; has {
+		people, err := s.sync.List(r.Context(), userFrom(r.Context()).ID, "person", false)
+		if err != nil {
+			s.internal(w, err)
+			return false
+		}
+		for _, p := range people {
+			kept = append(kept, p.String("id"))
+		}
+	}
+	if msg := persons.CheckMoment(body, existing == nil, s.now(), func(id string) bool { return slices.Contains(kept, id) }); msg != "" {
+		writeError(w, http.StatusBadRequest, "invalid_input", "moment."+msg)
+		return false
+	}
+	return true
 }
 
 func (s *Server) handlePersonTasks(w http.ResponseWriter, r *http.Request) {

@@ -145,6 +145,15 @@
       "position",
       "text"
     ],
+    "moment": [
+      "created_at",
+      "date",
+      "deleted_at",
+      "kind",
+      "person_ids",
+      "place",
+      "text"
+    ],
     "note": [
       "created_at",
       "day",
@@ -587,6 +596,10 @@
       "name"
     ],
     "memory": [
+      "text"
+    ],
+    "moment": [
+      "place",
       "text"
     ],
     "note": [

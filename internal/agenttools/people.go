@@ -23,6 +23,7 @@ const DeniedPeople = "people_not_allowed"
 // peopleTools need Caller.SeesPeople, beside the write gate for the writes.
 var peopleTools = map[string]bool{
 	"list_people": true, "get_person": true, "create_person": true, "update_person": true, "link_task_to_person": true,
+	"list_moments": true, "create_moment": true,
 }
 
 // SeesPeople reports whether the people tools are offered to this caller.
@@ -156,12 +157,15 @@ func undoShown(c Caller, b *persons.Book, entity string, cur opsync.Entity) bool
 	switch entity {
 	case "person_link":
 		id = cur.String("person_id")
-	case "person":
+	case "person", "moment":
 	default:
 		return true
 	}
 	if !c.SeesPeople() {
 		return false
+	}
+	if entity == "moment" {
+		return momentShown(b, cur)
 	}
 	_, err := shown(b, id)
 	return err == nil

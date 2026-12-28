@@ -18,7 +18,7 @@ import { ViewMark, ViewMenu } from './ViewsView'
 import { FavouritesGroup } from './FavouritesGroup'
 import { useFavourites } from './useFavourites'
 import { useViews } from './useViews'
-import { navigateFromSidebar, type Route } from './router'
+import { DIARY, navigateFromSidebar, type Route } from './router'
 import { contextForRowMenu, holdForRowMenu } from './rowMenuHold'
 import { useUnreadCounts } from '../lib/feed'
 import { t } from '../lib/i18n'
@@ -166,6 +166,7 @@ export function Sidebar({ route, user, onSearch, onAddTask, onShortcuts, onFeedb
         ) : space === 'people' ? (
           <nav className="space-y-0.5" aria-label={t('People')} data-sidebar-primary>
             {item({ view: 'people' }, t('All people'), 'users')}
+            {item({ view: 'people', id: DIARY }, t('Diary'), 'notebook-pen')}
           </nav>
         ) : <nav className="space-y-0.5" aria-label={t('Primary')} data-sidebar-primary>
           {primary.map((d) => <Fragment key={d.id}>{d.node}</Fragment>)}

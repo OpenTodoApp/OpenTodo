@@ -69,7 +69,7 @@ The server offers ready-made workflows as MCP prompts: `triage-inbox` (give ever
 
 ## People
 
-`list_people`, `get_person`, `create_person`, `update_person` and `link_task_to_person` exist only when the user lets AI apps see the people they keep. When they are missing, or answer `people_not_allowed`, say that **Let AI apps see my people** in Settings is off; do not work around it. These are other people's details: use them for what was asked, and do not repeat a phone number, an address or a private note unless the user wants it. "What do I need to talk to Marco about?" is `get_person`; the `waiting` group holds what the user waits on them for, `talk` what to bring up, `about` the rest.
+`list_people`, `get_person`, `create_person`, `update_person`, `link_task_to_person`, `list_moments` and `create_moment` exist only when the user lets AI apps see the people they keep. When they are missing, or answer `people_not_allowed`, say that **Let AI apps see my people** in Settings is off; do not work around it. These are other people's details: use them for what was asked, and do not repeat a phone number, an address or a private note unless the user wants it. "What do I need to talk to Marco about?" is `get_person`; the `waiting` group holds what the user waits on them for, `talk` what to bring up, `about` the rest. "When did I last speak to Marco?" is `list_moments` with his id; keep one with `create_moment` only when the user tells you what happened.
 
 ## Reminders and time
 

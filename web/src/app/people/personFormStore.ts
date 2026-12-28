@@ -1,5 +1,5 @@
-// Whether New person is open (OpenSpec change people): one form for the header's button, the
-// empty list and the phone's round add button. Tiny, on the first load; the form itself is lazy.
+// Whether New person is open, on the diary Keep a moment (OpenSpec changes people, people-diary):
+// one form for the header's button, the empty list and the phone's round add button. Tiny, on the first load; the form itself is lazy.
 import { useSyncExternalStore } from 'react'
 import { resettable } from '../../lib/moduleState'
 

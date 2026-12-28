@@ -587,6 +587,7 @@ func TestDryRunSendsNoWrites(t *testing.T) {
 	h.put("objective", "obj00001", map[string]any{"title": "Ship", "period": "2026-Q4", "position": 1, "done_at": 0})
 	h.put("task", "habi0001", map[string]any{"title": "Stretch", "recurrence": "every day", "habit": true, "due": map[string]any{"date": "2030-01-07"}, "labels": []string{}, "project_id": nil, "completed_at": nil, "deleted_at": nil})
 	h.put("person", "pers0001", map[string]any{"name": "Marco", "deleted_at": nil})
+	h.putExact("moment", "mome0001", map[string]any{"date": "2025-12-28", "text": "Snow", "person_ids": []string{"pers0001"}})
 	cfgBefore, _ := os.ReadFile(h.configPath)
 	schemas := loadSchemas(t)
 	cases := [][]string{
@@ -595,6 +596,8 @@ func TestDryRunSendsNoWrites(t *testing.T) {
 		{"people", "link", "Marco", "plum", "--talk"},
 		{"people", "unlink", "Marco", "plum"},
 		{"people", "delete", "Marco"},
+		{"people", "moment", "Marco", "Lunch", "--on", "yesterday"},
+		{"people", "forget", "mome0001"},
 		{"add", "Dry task", "--project", "Home", "--label", "brand-new-label", "--due", "tomorrow", "--idempotency-key", "dry-1"},
 		{"edit", "plum", "--title", "Renamed", "--label", "another-new-label"},
 		{"done", "rent", "plum"},

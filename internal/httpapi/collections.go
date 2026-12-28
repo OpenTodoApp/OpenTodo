@@ -13,6 +13,7 @@ import (
 	"github.com/OpenTodoApp/opentodo/internal/auth"
 	"github.com/OpenTodoApp/opentodo/internal/iconset"
 	"github.com/OpenTodoApp/opentodo/internal/ids"
+	"github.com/OpenTodoApp/opentodo/internal/persons"
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 )
 
@@ -20,6 +21,9 @@ import (
 // device would, so REST and sync writes converge the same way.
 
 var serverDevice = opsync.ServerDevice
+
+// peopleData are the collections about the people a user keeps.
+var peopleData = map[string]bool{"person": true, "moment": true}
 
 // collection is the entity a collection route names, or false with the refusal
 // answered. People are other people's data (OpenSpec change people, D4): a read
@@ -30,7 +34,7 @@ func collection(w http.ResponseWriter, r *http.Request) (string, bool) {
 		writeError(w, http.StatusNotFound, "not_found", "unknown collection")
 		return "", false
 	}
-	if e == "person" && !auth.FullAccess(tokenFrom(r.Context()).Scope) && sessionFrom(r.Context()) == nil {
+	if peopleData[e] && !auth.FullAccess(tokenFrom(r.Context()).Scope) && sessionFrom(r.Context()) == nil {
 		writeError(w, http.StatusForbidden, "insufficient_scope", "people need a signed-in session or a full-access API token")
 		return "", false
 	}
@@ -163,7 +167,7 @@ func (s *Server) handleCreate(w http.ResponseWriter, r *http.Request) {
 	}
 	applyCreateDefaults(entity, body, now, keyed, id)
 	reachDefaults(r.Context(), entity, body)
-	if _, has := body["position"]; !has && entity != "reminder" {
+	if _, has := body["position"]; !has && entity != "reminder" && entity != "moment" {
 		body["position"] = json.RawMessage(fmt.Sprint(now))
 	}
 	delete(body, "id")
@@ -233,6 +237,10 @@ func (s *Server) handleCreate(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	// After the replay: who was there may have been deleted since the first try.
+	if entity == "moment" && !s.momentOK(w, r, body, nil) {
+		return
+	}
 	if msg, err := s.checkReferences(r.Context(), userFrom(r.Context()).ID, entity, body); err != nil {
 		s.internal(w, err)
 		return
@@ -278,6 +286,9 @@ func (s *Server) handleCreate(w http.ResponseWriter, r *http.Request) {
 func applyCreateDefaults(entity string, body map[string]json.RawMessage, now int64, keyed bool, id string) {
 	if entity == "view" {
 		applyViewDefaults(body)
+	}
+	if _, has := body["kind"]; entity == "moment" && !has {
+		body["kind"], _ = json.Marshal(persons.MomentKinds[0])
 	}
 	if entity != "label" {
 		return
@@ -600,6 +611,9 @@ func (s *Server) handlePatch(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		extra = append(extra, rops...)
+	}
+	if entity == "moment" && !s.momentOK(w, r, body, existing) {
+		return
 	}
 	s.writeFieldsAt(w, withIfMatch(r, entity, body), entity, r.PathValue("id"), body, http.StatusOK, extra, ts)
 }

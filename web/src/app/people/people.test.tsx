@@ -1,11 +1,13 @@
 // @vitest-environment happy-dom
 // OpenSpec change people: All people, a person's page, and the switch.
 import 'fake-indexeddb/auto'
+import { act } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, ApiError } from '../../lib/api'
 import { addDaysISO, logicalToday } from '../../lib/dates'
 import { db, useDatabase } from '../../lib/db'
 import { resetDeviceId } from '../../lib/ops'
+import { createMoment } from '../../lib/momentActions'
 import { addTaskWith, createPerson } from '../../lib/personActions'
 import { setPeopleOn } from '../../lib/peoplePrefs'
 import { setCurrentUserId } from '../../lib/sharing'
@@ -138,6 +140,48 @@ describe('People', () => {
     await setPeopleOn(true)
     const r = await render(<PeopleScreen id="nobody" />)
     await waitFor(() => !!r.container.querySelector('[data-person-missing]'), 'missing')
+    await r.unmount()
+  })
+})
+
+// people-diary
+describe('Diary', () => {
+  const keep = (date: string, text: string, ids: string[]) => createMoment({ date, kind: 'together', text, place: '', person_ids: ids })
+
+  it('opens with this day in another year, then lists every moment, and a name opens the page', async () => {
+    await setPeopleOn(true)
+    const marta = await add('Marta Ferri')
+    const today = logicalToday()
+    await keep(`${Number(today.slice(0, 4)) - 4}${today.slice(4)}`, 'The river from the roof', [marta.id])
+    await keep(addDaysISO(today, -2), 'Lentils', [marta.id])
+    const r = await render(<PeopleScreen id="diary" />)
+    const rows = () => [...r.container.querySelectorAll<HTMLElement>('[data-moment]')]
+    await waitFor(() => rows().length === 2, 'two moments')
+    expect(rows()[0].textContent).toContain('Lentils')
+    const year = r.container.querySelector<HTMLElement>('[data-moment-year]')!
+    expect(year.textContent).toContain('4 years ago today')
+    expect(year.textContent).toContain('The river from the roof')
+    await click([...rows()[0].querySelectorAll('button')].find((b) => b.textContent?.includes('Marta Ferri'))!)
+    expect(location.pathname).toBe(`/people/${marta.id}`)
+    await r.unmount()
+  })
+
+  it('keeps a moment from a person’s story with them already chosen', async () => {
+    await setPeopleOn(true)
+    const marta = await add('Marta Ferri')
+    const r = await render(<PeopleScreen id={marta.id} />)
+    const side = () => [...r.container.querySelectorAll<HTMLElement>('[data-person-sides] [role="radio"], [data-person-sides] button')].find((x) => x.textContent === 'Story')
+    await waitFor(() => !!side(), 'the switch')
+    await click(side()!)
+    await waitFor(() => !!r.container.querySelector('[data-person-story] button'), 'the empty story')
+    await click(r.container.querySelector('[data-person-story] button')!)
+    await waitFor(() => !!document.querySelector('[data-moment-person]'), 'Marta in the form')
+    await type(document.querySelector<HTMLTextAreaElement>('[data-moment-text]')!, 'Sunday lunch')
+    const keep = document.querySelector<HTMLButtonElement>('[data-moment-save]')!
+    await act(async () => { keep.click(); keep.click() })
+    await waitFor(() => !!r.container.querySelector('[data-moment]'), 'the moment')
+    expect(await db.moments.count()).toBe(1)
+    expect((await db.moments.toArray())[0]).toMatchObject({ date: logicalToday(), kind: 'together', text: 'Sunday lunch', person_ids: [marta.id] })
     await r.unmount()
   })
 })

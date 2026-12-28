@@ -32,7 +32,7 @@ import { pinnedNoteIds } from './favourites'
 import { outsideNames } from './people'
 import { dropKept } from './subtasks'
 import type {
-  AppNotification, Attachment, CalendarConnection, Goal, GoalLink, GoalMetricEntry, Person, PersonLink, CalendarSubscription, WorkspaceGroup, WorkspaceMember, IssueConnection, Comment, FieldDef, HabitTally, Label, Membership, Note, Project, ProjectPrefs, Reminder, Resurface, Review, Section, Task, UserPrefs, View,
+  AppNotification, Attachment, CalendarConnection, Goal, GoalLink, GoalMetricEntry, Person, PersonLink, Moment, CalendarSubscription, WorkspaceGroup, WorkspaceMember, IssueConnection, Comment, FieldDef, HabitTally, Label, Membership, Note, Project, ProjectPrefs, Reminder, Resurface, Review, Section, Task, UserPrefs, View,
 } from './types'
 
 export type { AttachmentBlob }
@@ -410,6 +410,11 @@ export function usePersonRows(on = true): Person[] | undefined {
 /** Every link between a person and a task, deleted ones too; undefined until read, or while `on` is false. */
 export function usePersonLinkRows(on = true): PersonLink[] | undefined {
   return useLiveQuery(async () => (on ? db.personLinks.toArray() : undefined), [on])
+}
+
+/** Every moment on the device, deleted ones too (OpenSpec change people-diary); undefined until read, or while `on` is false. */
+export function useMomentRows(on = true): Moment[] | undefined {
+  return useLiveQuery(async () => (on ? db.moments.toArray() : undefined), [on])
 }
 
 /** The live (not deleted) subtasks of a task, in position order. */

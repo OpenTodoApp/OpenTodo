@@ -11,6 +11,9 @@ import type { DashboardPeriod } from '../lib/stats'
 /** The periods `/stats?period=` accepts: lib/stats.ts PERIOD_KINDS, kept here so the router does not load Statistics (router.test.ts pins them equal). */
 export const STATS_PERIODS: readonly DashboardPeriod[] = ['today', 'this-week', 'this-month', 'this-quarter', 'this-year', 'last-week']
 
+/** The id of the diary among the People pages (people-diary D5); a person's id is never a word. */
+export const DIARY = 'diary'
+
 export type Route =
   | { view: 'inbox' }
   | { view: 'today' }
@@ -83,7 +86,7 @@ export type Route =
   | { view: 'habits'; id?: string; partner?: string }
   // Goals (OpenSpec change goals): the goals screen and per-goal page, while Goals is on.
   | { view: 'goals'; id?: string }
-  // People (OpenSpec change people): everybody, or one person's page.
+  // People (OpenSpec change people): everybody, one person's page, or the diary (people-diary D5).
   | { view: 'people'; id?: string }
   // Waiting (method-views): a built-in view, listed on the Views page (fewer-destinations D2).
   | { view: 'waiting' }
@@ -129,8 +132,8 @@ export function offersQuickAdd(r: Route): boolean {
   if (r.view === 'notes') return !r.id && !r.day && !r.resurface && !r.journal
   // On the Habits list the button starts a habit (phone-steady-places D1); a habit's page has none.
   if (r.view === 'habits') return !r.id && !r.partner
-  // On All people it adds a person (people D6); a person's page has its own per group.
-  if (r.view === 'people') return !r.id
+  // On All people it adds a person (people D6) and on the diary a moment; a person's page has its own per group.
+  if (r.view === 'people') return !r.id || r.id === DIARY
   return VIEW_QUICK_ADD[r.view]
 }
 

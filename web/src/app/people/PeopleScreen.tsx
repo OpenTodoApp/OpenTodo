@@ -5,8 +5,10 @@ import { t } from '../../lib/i18n'
 import { usePeopleEnabled } from '../../lib/peoplePrefs'
 import { findPeople, openCount } from '../../lib/persons'
 import { Button, DESKTOP_HEADER_QUERY, EmptyState, Input, MenuItem, PageBody, PageHeader, useMediaQuery } from '../../ui'
-import { navigate } from '../router'
+import { DIARY, navigate } from '../router'
+import { Diary } from './Diary'
 import { ImportPeople } from './ImportPeople'
+import { PeopleSwitch } from './PeopleSwitch'
 import { PersonFace, personHue } from './PersonFace'
 import { PersonForm } from './PersonForm'
 import { PersonPage } from './PersonPage'
@@ -48,9 +50,10 @@ export default function PeopleScreen({ id }: { id?: string }) {
 
   if (!on) return <PeopleOff />
   if (!model.loaded) return null
+  if (id === DIARY) return <Diary people={model.people} />
   if (id) {
     const person = model.people.find((p) => p.id === id)
-    if (person) return <PersonPage key={id} person={person} open={model.open.get(id)} tasks={model.tasks} />
+    if (person) return <PersonPage key={id} person={person} open={model.open.get(id)} people={model.people} tasks={model.tasks} />
     return (
       <PageBody width="form" data-person-missing>
         <PageHeader title={t('People')} />
@@ -63,6 +66,7 @@ export default function PeopleScreen({ id }: { id?: string }) {
       <PageHeader title={t('People')} help="people" barActions
         actions={desktop && <Button variant="primary" size="sm" icon="plus" onClick={() => setPersonForm(true)} data-new-person>{t('New person')}</Button>}
         overflow={<MenuItem icon="upload" label={t('Import contacts')} onSelect={() => setImporting(true)} />} />
+      <PeopleSwitch value="people" />
       {model.people.length === 0 && (
         <EmptyState title={t('Nobody here yet.')} action={{ label: t('New person'), onClick: () => setPersonForm(true) }} secondary={{ label: t('Import contacts'), onClick: () => setImporting(true) }} />
       )}

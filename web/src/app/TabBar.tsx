@@ -167,8 +167,8 @@ export function TabletRail({ route, onMenu, onSearch, onAdd }: { route: Route; o
 
 /** The floating add button above the tab bar; the sheet it opens is anchored to it. */
 /** On Notes it starts a note (`note`, notes-home), on Habits a habit (`habit`, phone-steady-places D1) and on People a person (`person`, people D6): the one add of that phone screen. */
-export type ScreenAdd = 'note' | 'habit' | 'person'
-const ADD_LABEL: Record<ScreenAdd | 'task', () => string> = { task: () => t('Add task'), note: () => t('New note'), habit: () => t('New habit'), person: () => t('New person') }
+export type ScreenAdd = 'note' | 'habit' | 'person' | 'moment'
+const ADD_LABEL: Record<ScreenAdd | 'task', () => string> = { task: () => t('Add task'), note: () => t('New note'), habit: () => t('New habit'), person: () => t('New person'), moment: () => t('Keep a moment') }
 export const AddButton = forwardRef<HTMLButtonElement, { onClick: () => void; open: boolean; kind?: 'task' | ScreenAdd }>(function AddButton({ onClick, open, kind = 'task' }, ref) {
   const task = kind === 'task'
   return (

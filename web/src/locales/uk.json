@@ -8616,5 +8616,21 @@
   "This address book has more than 5,000 contacts.": "У цій адресній книзі понад 5000 контактів.",
   "This address book is empty.": "Ця адресна книга порожня.",
   "Other address book…": "Інша адресна книга…",
-  "vCard file (.vcf)…": "Файл vCard (.vcf)…"
+  "vCard file (.vcf)…": "Файл vCard (.vcf)…",
+  "Choose a day that has been.": "Виберіть день, який уже минув.",
+  "Diary": "Щоденник",
+  "Edit moment": "Змінити момент",
+  "In other years": "В інші роки",
+  "Keep a moment": "Зберегти момент",
+  "Message": "Повідомлення",
+  "Moment deleted": "Момент видалено",
+  "Moment kept": "Момент збережено",
+  "Moment updated": "Момент оновлено",
+  "No moments yet.": "Моментів ще немає.",
+  "Phone call": "Телефонна розмова",
+  "Place": "Місце",
+  "Story": "Історія",
+  "What happened": "Що сталося",
+  "Who was there": "Хто там був",
+  "{n, plural, one {A year ago today} other {# years ago today}}": "{n, plural, one {# рік тому цього дня} few {# роки тому цього дня} many {# років тому цього дня} other {# року тому цього дня}}"
 }

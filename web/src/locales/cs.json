@@ -8616,5 +8616,21 @@
   "This address book has more than 5,000 contacts.": "Tento adresář má více než 5 000 kontaktů.",
   "This address book is empty.": "Tento adresář je prázdný.",
   "Other address book…": "Jiný adresář…",
-  "vCard file (.vcf)…": "Soubor vCard (.vcf)…"
+  "vCard file (.vcf)…": "Soubor vCard (.vcf)…",
+  "Choose a day that has been.": "Vyberte den, který už byl.",
+  "Diary": "Deník",
+  "Edit moment": "Upravit okamžik",
+  "In other years": "V jiných letech",
+  "Keep a moment": "Uchovat okamžik",
+  "Message": "Zpráva",
+  "Moment deleted": "Okamžik smazán",
+  "Moment kept": "Okamžik uchován",
+  "Moment updated": "Okamžik upraven",
+  "No moments yet.": "Zatím žádné okamžiky.",
+  "Phone call": "Telefonát",
+  "Place": "Místo",
+  "Story": "Příběh",
+  "What happened": "Co se stalo",
+  "Who was there": "Kdo tam byl",
+  "{n, plural, one {A year ago today} other {# years ago today}}": "{n, plural, one {Dnes před rokem} few {Dnes před # lety} many {Dnes před # roku} other {Dnes před # lety}}"
 }

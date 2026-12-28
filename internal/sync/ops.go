@@ -1333,6 +1333,19 @@ var Schema = map[string]map[string]Field{
 		"created_at": {Kind: kNumber, Default: `0`},
 		"deleted_at": {Kind: kNullableNumber, Default: `null`},
 	},
+	// moment: a day with someone the user keeps (OpenSpec change people-diary,
+	// design D1). Personal like a person, with ids unique on the server.
+	"moment": {
+		"date": {Kind: kDate, Default: `null`},
+		// "together", "call" or "message"; clients ignore any other value and keep it.
+		"kind":  {Kind: kString, Default: `"together"`},
+		"text":  {Kind: kString, Default: `""`, Content: true},
+		"place": {Kind: kString, Default: `""`, Content: true},
+		// Who was there, one whole value.
+		"person_ids": {Kind: kIDList, Default: `[]`},
+		"created_at": {Kind: kNumber, Default: `0`},
+		"deleted_at": {Kind: kNullableNumber, Default: `null`},
+	},
 	// memory: one fact the user told the in-app assistant to remember (OpenSpec
 	// change assistant-memory, design D1), such as "Does not work on Fridays".
 	// Personal like an objective, with ids unique on the server; sent with every

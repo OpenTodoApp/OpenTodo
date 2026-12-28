@@ -150,3 +150,28 @@ func TestPeopleContacts(t *testing.T) {
 		}
 	}
 }
+
+// people-diary: ot people moment keeps one, diary lists them, forget deletes one.
+func TestPeopleDiary(t *testing.T) {
+	h := newHarness(t)
+	h.loginAdmin()
+	h.mustRun("people", "add", "Giulia")
+	h.mustRun("people", "add", "Mum")
+	old := strings.TrimSpace(h.mustRun("people", "moment", "Giulia", "Night shifts", "--on", "2025-12-25", "--call"))
+	h.mustRun("people", "moment", "Mum", "Sunday", "lunch", "--on", "2025-12-28", "--place", "Bologna", "--with", "Giulia")
+	if got := h.mustRun("people", "diary"); !strings.Contains(got, "Mum, Giulia") || strings.Index(got, "Sunday lunch") > strings.Index(got, "Night shifts") {
+		t.Fatalf("diary = %q", got)
+	}
+	if got := h.mustRun("people", "diary", "Mum"); !strings.Contains(got, "Bologna") || strings.Contains(got, "Night") {
+		t.Fatalf("with Mum = %q", got)
+	}
+	for _, args := range [][]string{{"people", "moment", "Mum"}, {"people", "moment", "Mum", "x", "--call", "--message"}, {"people", "moment", "Nobody", "x"}, {"people", "forget", "nope"}} {
+		if code, _, _ := h.run(args...); code != ExitUsage {
+			t.Errorf("%v: exit %d", args, code)
+		}
+	}
+	h.mustRun("people", "forget", old, "--yes")
+	if got := h.mustRun("people", "diary"); strings.Contains(got, "Night") {
+		t.Fatalf("after forget = %q", got)
+	}
+}

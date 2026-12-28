@@ -29,6 +29,7 @@ var ContentFields = map[string][]string{
 	"goal_metric_entry": {"note"},
 	"person":            {"name", "nickname", "ways", "about", "remember"},
 	"person_link":       {"name"},
+	"moment":            {"text", "place"},
 	"memory":            {"text"},
 	"review":            {"tomorrow_note"},
 }

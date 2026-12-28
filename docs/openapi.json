@@ -625,6 +625,53 @@
         },
         "type": "object"
       },
+      "Moment": {
+        "description": "moment: a day with someone the user keeps (OpenSpec change people-diary, design D1). Personal like a person, with ids unique on the server.",
+        "properties": {
+          "created_at": {
+            "type": "number"
+          },
+          "date": {
+            "description": "A calendar date, YYYY-MM-DD.",
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "deleted_at": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "id": {
+            "description": "The moment's id.",
+            "type": "string"
+          },
+          "kind": {
+            "description": "\"together\", \"call\" or \"message\"; clients ignore any other value and keep it.",
+            "type": "string"
+          },
+          "person_ids": {
+            "description": "Who was there, one whole value.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "place": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
       "Note": {
         "description": "note: a standalone note (OpenSpec change notes-overview, design D1), not a task: it never shows in task lists, counts, calendars, filters or reminders. It lives in its project's sharing scope like a task, in the author's personal scope without a project (design D2). Its pending appends are the `appends.\u003cid\u003e` family.",
         "properties": {
@@ -12791,6 +12838,9 @@
                   "memory": [
                     {}
                   ],
+                  "moments": [
+                    {}
+                  ],
                   "people": [
                     {}
                   ],
@@ -12904,6 +12954,12 @@
                       },
                       "type": "array"
                     },
+                    "moments": {
+                      "items": {
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
                     "people": {
                       "items": {
                         "type": "object"
@@ -12980,6 +13036,7 @@
                     "forms",
                     "habit_tallies",
                     "memory",
+                    "moments",
                     "people",
                     "person_links",
                     "places",
@@ -24471,9 +24528,9 @@
                     {
                       "clientId": "00000000-0000-4000-8000-000000000021",
                       "clientName": "Gemini",
-                      "createdAt": 1794906000231,
+                      "createdAt": 1794906000236,
                       "id": "00000000-0000-4000-8000-000000000022",
-                      "lastUsedAt": 1794906000234,
+                      "lastUsedAt": 1794906000239,
                       "scope": "agent",
                       "workspaces": []
                     }
@@ -29106,6 +29163,338 @@
         "summary": "Delete a mfa trusted device",
         "tags": [
           "Your account and credentials"
+        ],
+        "x-opentodo-policy": "signed-in"
+      }
+    },
+    "/api/v1/moments": {
+      "get": {
+        "operationId": "getMoments",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "moments": [
+                    {
+                      "created_at": 1794906000000,
+                      "date": "2026-11-20",
+                      "deleted_at": 1794906000000,
+                      "id": "00000000-0000-4000-8000-000000000001",
+                      "kind": "example",
+                      "person_ids": [
+                        "00000000-0000-4000-8000-000000000001"
+                      ],
+                      "place": "example",
+                      "text": "example"
+                    }
+                  ]
+                },
+                "schema": {
+                  "properties": {
+                    "moments": {
+                      "items": {
+                        "$ref": "#/components/schemas/Moment"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "moments"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "List moments",
+        "tags": [
+          "Moments"
+        ],
+        "x-opentodo-policy": "signed-in"
+      },
+      "post": {
+        "operationId": "postMoments",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "created_at": 1794906000000,
+                "date": "2026-11-20",
+                "deleted_at": 1794906000000,
+                "kind": "example",
+                "person_ids": [
+                  "00000000-0000-4000-8000-000000000001"
+                ],
+                "place": "example",
+                "text": "example"
+              },
+              "schema": {
+                "properties": {
+                  "created_at": {
+                    "type": "number"
+                  },
+                  "date": {
+                    "description": "A calendar date, YYYY-MM-DD.",
+                    "format": "date",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "deleted_at": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "kind": {
+                    "type": "string"
+                  },
+                  "person_ids": {
+                    "description": "A list of ids.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "place": {
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "created_at": 1794906000000,
+                  "date": "2026-11-20",
+                  "deleted_at": 1794906000000,
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "kind": "example",
+                  "person_ids": [
+                    "00000000-0000-4000-8000-000000000001"
+                  ],
+                  "place": "example",
+                  "text": "example"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Moment"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Create a moment",
+        "tags": [
+          "Moments"
+        ],
+        "x-opentodo-policy": "signed-in"
+      }
+    },
+    "/api/v1/moments/{id}": {
+      "delete": {
+        "operationId": "deleteMomentsById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Delete a moment",
+        "tags": [
+          "Moments"
+        ],
+        "x-opentodo-policy": "signed-in"
+      },
+      "get": {
+        "operationId": "getMomentsById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "created_at": 1794906000000,
+                  "date": "2026-11-20",
+                  "deleted_at": 1794906000000,
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "kind": "example",
+                  "person_ids": [
+                    "00000000-0000-4000-8000-000000000001"
+                  ],
+                  "place": "example",
+                  "text": "example"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Moment"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Get a moment",
+        "tags": [
+          "Moments"
+        ],
+        "x-opentodo-policy": "signed-in"
+      },
+      "patch": {
+        "operationId": "patchMomentsById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "created_at": 1794906000000,
+                "date": "2026-11-20",
+                "deleted_at": 1794906000000,
+                "kind": "example",
+                "person_ids": [
+                  "00000000-0000-4000-8000-000000000001"
+                ],
+                "place": "example",
+                "text": "example"
+              },
+              "schema": {
+                "properties": {
+                  "created_at": {
+                    "type": "number"
+                  },
+                  "date": {
+                    "description": "A calendar date, YYYY-MM-DD.",
+                    "format": "date",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "deleted_at": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "kind": {
+                    "type": "string"
+                  },
+                  "person_ids": {
+                    "description": "A list of ids.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "place": {
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "created_at": 1794906000000,
+                  "date": "2026-11-20",
+                  "deleted_at": 1794906000000,
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "kind": "example",
+                  "person_ids": [
+                    "00000000-0000-4000-8000-000000000001"
+                  ],
+                  "place": "example",
+                  "text": "example"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Moment"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Update a moment",
+        "tags": [
+          "Moments"
         ],
         "x-opentodo-policy": "signed-in"
       }
@@ -52762,7 +53151,7 @@
                   "body_version": "0",
                   "co_assignees": [],
                   "completed_at": null,
-                  "created_at": 1794906000179,
+                  "created_at": 1794906000184,
                   "created_by": "00000000-0000-4000-8000-000000000001",
                   "deleted_at": null,
                   "due": {
@@ -52773,7 +53162,7 @@
                   "id": "00000000-0000-4000-8000-000000000015",
                   "occurrence_date": "2026-11-27",
                   "origin": null,
-                  "position": 1794906000175,
+                  "position": 1794906000180,
                   "priority": 4,
                   "project_id": null,
                   "recurrence": null,
@@ -52834,9 +53223,9 @@
                   "appends": [],
                   "body_version": "0",
                   "co_assignees": [],
-                  "completed_at": 1794906000189,
+                  "completed_at": 1794906000194,
                   "completed_by": "00000000-0000-4000-8000-000000000001",
-                  "created_at": 1794906000189,
+                  "created_at": 1794906000194,
                   "created_by": "00000000-0000-4000-8000-000000000001",
                   "deleted_at": null,
                   "due": {
@@ -52847,7 +53236,7 @@
                   "id": "00000000-0000-4000-8000-000000000018",
                   "occurrence_date": "2026-11-20",
                   "origin": null,
-                  "position": 1794906000175,
+                  "position": 1794906000180,
                   "priority": 4,
                   "project_id": null,
                   "recurrence": null,
@@ -52908,9 +53297,9 @@
                   "appends": [],
                   "body_version": "0",
                   "co_assignees": [],
-                  "completed_at": 1794906000184,
+                  "completed_at": 1794906000189,
                   "completed_by": "00000000-0000-4000-8000-000000000001",
-                  "created_at": 1794906000184,
+                  "created_at": 1794906000189,
                   "created_by": "00000000-0000-4000-8000-000000000001",
                   "deleted_at": null,
                   "due": {
@@ -52921,7 +53310,7 @@
                   "id": "00000000-0000-4000-8000-000000000017",
                   "occurrence_date": "2026-12-04",
                   "origin": null,
-                  "position": 1794906000175,
+                  "position": 1794906000180,
                   "priority": 4,
                   "project_id": null,
                   "recurrence": null,
@@ -53630,7 +54019,7 @@
                   "body_version": "0",
                   "co_assignees": [],
                   "completed_at": null,
-                  "created_at": 1794906000198,
+                  "created_at": 1794906000203,
                   "created_by": "00000000-0000-4000-8000-000000000001",
                   "deleted_at": null,
                   "due": {
@@ -53641,7 +54030,7 @@
                   "fields": {},
                   "id": "00000000-0000-4000-8000-000000000019",
                   "origin": null,
-                  "position": 1794906000194,
+                  "position": 1794906000199,
                   "priority": 4,
                   "project_id": null,
                   "recurrence": "every weekday",
@@ -61641,6 +62030,13 @@
         "url": "https://open-todo.app/docs/api/#maps"
       },
       "name": "Maps"
+    },
+    {
+      "description": "The Moments routes.",
+      "externalDocs": {
+        "url": "https://open-todo.app/docs/api/#moments"
+      },
+      "name": "Moments"
     },
     {
       "description": "A person's delivery channels: ntfy, Pushover, Gotify, or a signed webhook (OpenSpec `notification-channels`; guide: [notification-channels.md](https://open-todo.app/docs/notification-channels/)). Every `/api/v1/notification-channels` route answers `404 channels_disabled` while the owner's switch is off; these routes and the setting answer `403 demo_restricted` on the public demo. Channels are server data: never operations, never synced or exported, and their tokens, user keys and signing secrets live in `\u003cdata\u003e/secrets/notification-channels.json` only.",

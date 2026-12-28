@@ -8616,5 +8616,21 @@
   "This address book has more than 5,000 contacts.": "Aquesta llibreta d’adreces té més de 5.000 contactes.",
   "This address book is empty.": "Aquesta llibreta d’adreces és buida.",
   "Other address book…": "Una altra llibreta d’adreces…",
-  "vCard file (.vcf)…": "Fitxer vCard (.vcf)…"
+  "vCard file (.vcf)…": "Fitxer vCard (.vcf)…",
+  "Choose a day that has been.": "Tria un dia que ja hagi passat.",
+  "Diary": "Diari",
+  "Edit moment": "Edita el moment",
+  "In other years": "En altres anys",
+  "Keep a moment": "Desa un moment",
+  "Message": "Missatge",
+  "Moment deleted": "Moment suprimit",
+  "Moment kept": "Moment desat",
+  "Moment updated": "Moment actualitzat",
+  "No moments yet.": "Encara no hi ha moments.",
+  "Phone call": "Trucada",
+  "Place": "Lloc",
+  "Story": "Història",
+  "What happened": "Què va passar",
+  "Who was there": "Qui hi era",
+  "{n, plural, one {A year ago today} other {# years ago today}}": "{n, plural, one {Avui fa un any} many {Avui fa # d’anys} other {Avui fa # anys}}"
 }

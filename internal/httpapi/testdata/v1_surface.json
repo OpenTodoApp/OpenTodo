@@ -607,6 +607,14 @@
           "(type)": "ref:person"
         }
       },
+      "people diary": {
+        "args": {
+          "ref": "optional"
+        },
+        "output": {
+          "(type)": "array"
+        }
+      },
       "people edit": {
         "args": {
           "ref": "required"
@@ -625,6 +633,17 @@
           "(type)": "ref:person"
         }
       },
+      "people forget": {
+        "args": {
+          "ref": "required"
+        },
+        "flags": {
+          "yes": "bool"
+        },
+        "output": {
+          "(type)": "ref:moment"
+        }
+      },
       "people link": {
         "args": {
           "ref": "required",
@@ -641,6 +660,22 @@
       "people list": {
         "output": {
           "(type)": "array"
+        }
+      },
+      "people moment": {
+        "args": {
+          "ref": "required",
+          "text": "required"
+        },
+        "flags": {
+          "call": "bool",
+          "message": "bool",
+          "on": "string",
+          "place": "string",
+          "with": "string_list"
+        },
+        "output": {
+          "(type)": "ref:moment"
         }
       },
       "people show": {
@@ -1501,6 +1536,17 @@
         "id": "string",
         "name": "string",
         "position": "number"
+      },
+      "moment": {
+        "(type)": "object",
+        "created_at": "number",
+        "date": "string",
+        "deleted_at": "number|null",
+        "id": "string",
+        "kind": "string",
+        "person_ids": "array",
+        "place": "string",
+        "text": "string"
       },
       "note": {
         "(type)": "object",
@@ -2822,6 +2868,16 @@
         "undated": "string",
         "workspace_id": "nullable_string"
       },
+      "moments": {
+        "created_at": "number",
+        "date": "date",
+        "deleted_at": "nullable_number",
+        "id": "string",
+        "kind": "string",
+        "person_ids": "id_list",
+        "place": "string",
+        "text": "string"
+      },
       "notes": {
         "created_at": "number",
         "day": "string",
@@ -3234,6 +3290,7 @@
       "habit_tallies": "array",
       "labels": "array",
       "memory": "array",
+      "moments": "array",
       "notes": "array",
       "objectives": "array",
       "people": "array",
@@ -3316,6 +3373,17 @@
         "id": "string?",
         "name": "string",
         "workspace_id": "string|null?"
+      },
+      "kind": "write"
+    },
+    "create_moment": {
+      "arguments": {
+        "client_request_id": "string?",
+        "date": "string",
+        "kind": "string?",
+        "person_ids": "array",
+        "place": "string?",
+        "text": "string?"
       },
       "kind": "write"
     },
@@ -3618,6 +3686,14 @@
         "total": "number",
         "truncated": "boolean"
       }
+    },
+    "list_moments": {
+      "arguments": {
+        "from": "string?",
+        "person_id": "string?",
+        "to": "string?"
+      },
+      "kind": "read"
     },
     "list_notes": {
       "arguments": {
@@ -4341,6 +4417,15 @@
       "position": "number",
       "text": "memory_text"
     },
+    "moment": {
+      "created_at": "number",
+      "date": "date",
+      "deleted_at": "nullable_number",
+      "kind": "string",
+      "person_ids": "id_list",
+      "place": "string",
+      "text": "string"
+    },
     "note": {
       "created_at": "number",
       "day": "string",
@@ -4935,6 +5020,9 @@
       "policy": "signed-in"
     },
     "DELETE /api/v1/mfa/trusted-devices/{id}": {
+      "policy": "signed-in"
+    },
+    "DELETE /api/v1/moments/{id}": {
       "policy": "signed-in"
     },
     "DELETE /api/v1/notes/{id}": {
@@ -5942,6 +6030,7 @@
         "forms": "array",
         "habit_tallies": "array",
         "memory": "array",
+        "moments": "array",
         "people": "array",
         "person_links": "array",
         "places": "array",
@@ -7054,6 +7143,33 @@
       "statuses": [
         "200"
       ]
+    },
+    "GET /api/v1/moments": {
+      "policy": "signed-in",
+      "response": {
+        "moments": "array",
+        "moments[].created_at": "number",
+        "moments[].date": "date",
+        "moments[].deleted_at": "nullable_number",
+        "moments[].id": "string",
+        "moments[].kind": "string",
+        "moments[].person_ids": "id_list",
+        "moments[].place": "string",
+        "moments[].text": "string"
+      }
+    },
+    "GET /api/v1/moments/{id}": {
+      "policy": "signed-in",
+      "response": {
+        "created_at": "number",
+        "date": "date",
+        "deleted_at": "nullable_number",
+        "id": "string",
+        "kind": "string",
+        "person_ids": "id_list",
+        "place": "string",
+        "text": "string"
+      }
     },
     "GET /api/v1/notes": {
       "policy": "signed-in",
@@ -9541,6 +9657,28 @@
       "statuses": [
         "200"
       ]
+    },
+    "PATCH /api/v1/moments/{id}": {
+      "policy": "signed-in",
+      "request": {
+        "created_at": "number?",
+        "date": "date?",
+        "deleted_at": "nullable_number?",
+        "kind": "string?",
+        "person_ids": "id_list?",
+        "place": "string?",
+        "text": "string?"
+      },
+      "response": {
+        "created_at": "number",
+        "date": "date",
+        "deleted_at": "nullable_number",
+        "id": "string",
+        "kind": "string",
+        "person_ids": "id_list",
+        "place": "string",
+        "text": "string"
+      }
     },
     "PATCH /api/v1/notes/{id}": {
       "policy": "signed-in",
@@ -12249,6 +12387,28 @@
       "statuses": [
         "200"
       ]
+    },
+    "POST /api/v1/moments": {
+      "policy": "signed-in",
+      "request": {
+        "created_at": "number?",
+        "date": "date?",
+        "deleted_at": "nullable_number?",
+        "kind": "string?",
+        "person_ids": "id_list?",
+        "place": "string?",
+        "text": "string?"
+      },
+      "response": {
+        "created_at": "number",
+        "date": "date",
+        "deleted_at": "nullable_number",
+        "id": "string",
+        "kind": "string",
+        "person_ids": "id_list",
+        "place": "string",
+        "text": "string"
+      }
     },
     "POST /api/v1/notes": {
       "policy": "signed-in",

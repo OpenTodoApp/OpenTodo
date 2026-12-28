@@ -270,8 +270,10 @@ The [people you keep](people.md) are other people's data, so their tools have a 
 | `create_person` | `name` (required), `nickname`, `ways` (`[{kind, label, value}]`), `about`, `remember`, `pinned`, `client_request_id` | An existing person with the same name is returned with status `exists` |
 | `update_person` | `id` plus any of the fields above | `ways` replaces the whole list. No tool deletes a person or hides one from AI apps |
 | `link_task_to_person` | `task_id`, `person_id`, `group` (`waiting`, `talk`, `about` or `none`) | `waiting` makes the task wait on them, which removes its assignees; `none` takes it off them |
+| `list_moments` | `person_id`, `from`, `to` (YYYY-MM-DD) | `{moments:[{id, date, kind, person_ids, untrusted_text:{text,place}}], total, server_time}`: the newest day first, at most 200. A moment with somebody you hide from AI apps, or have deleted, is left out, whoever else was there |
+| `create_moment` | `date`, `person_ids` (required), `kind` (`together`, `call` or `message`), `text`, `place`, `client_request_id` | A day that has been. No tool changes or deletes a moment; `undo_write` takes back one it kept |
 
-The first two are read tools, for any token; the other three also need everything a change needs.
+`list_people`, `get_person` and `list_moments` are read tools, for any token; the others also need everything a change needs.
 
 No tool, and no routine step, turns on applying AI results without asking, and no routine step creates, changes or runs a routine. Steps that send content off the server (`webhook`, `email_me`, `email_members`, and the `webhook` action) are refused in `create_routine` and `update_routine`, and so is any change to a routine that would still have one after it: these routines are yours to build, turn on and run, in the app or with your own session or token.
 

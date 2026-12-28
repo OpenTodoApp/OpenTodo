@@ -386,6 +386,16 @@ var cmdSpecs = []cmdSpec{
 		}, Writes: true, DryRun: true, Output: ref("person_tasks")},
 	{Name: "people unlink", Summary: "take a task off a person", Args: []argSpec{{Name: "ref", Required: true}, {Name: "task", Required: true}}, Writes: true, DryRun: true, Output: ref("person_tasks")},
 	{Name: "people delete", Aliases: []string{"people rm"}, Summary: "delete a person (soft delete); the tasks stay", Args: []argSpec{{Name: "ref", Required: true}}, Flags: []flagSpec{yesFlag}, Writes: true, Destructive: true, DryRun: true, Output: ref("person")},
+	{Name: "people diary", Summary: "list the moments you kept with people, or with one person, the newest day first", Args: []argSpec{{Name: "ref", Repeatable: true}}, Output: arrayOf("moment")},
+	{Name: "people moment", Summary: "keep a moment with a person: what happened, today unless --on, and print its id", Args: []argSpec{{Name: "ref", Required: true}, {Name: "text", Required: true, Repeatable: true}},
+		Flags: []flagSpec{
+			{Name: "on", Type: "string", Description: "the day: YYYY-MM-DD, today, yesterday or a weekday"},
+			{Name: "place", Type: "string", Description: "where it was"},
+			{Name: "call", Type: "bool", Description: "it was a call"},
+			{Name: "message", Type: "bool", Description: "it was a message"},
+			{Name: "with", Type: "string_list", Description: "somebody else who was there (repeatable)"},
+		}, Writes: true, DryRun: true, Output: ref("moment")},
+	{Name: "people forget", Summary: "delete a moment (soft delete)", Args: []argSpec{{Name: "ref", Required: true}}, Flags: []flagSpec{yesFlag}, Writes: true, Destructive: true, DryRun: true, Output: ref("moment")},
 	{Name: "people contacts", Summary: "list the contacts of a CardDAV address book (iCloud, Fastmail, Nextcloud) that match a text, or add them; the app password is asked for, or read from standard input, and kept nowhere",
 		Args: []argSpec{{Name: "text", Repeatable: true}},
 		Flags: []flagSpec{

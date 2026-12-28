@@ -1808,6 +1808,7 @@
   ],
   "All people": [
     "web/src/app/Sidebar.tsx",
+    "web/src/app/people/Diary.tsx",
     "web/src/app/people/PeopleScreen.tsx"
   ],
   "All projects": [
@@ -3388,6 +3389,7 @@
     "web/src/app/locations/PlacesView.tsx",
     "web/src/app/noteCommentsView.tsx",
     "web/src/app/notes/TranscribeDialog.tsx",
+    "web/src/app/people/MomentForm.tsx",
     "web/src/app/people/PersonForm.tsx",
     "web/src/app/profile/ProfileSection.tsx",
     "web/src/app/routines/DescribeIt.tsx",
@@ -3744,6 +3746,9 @@
   ],
   "Choose a day": [
     "web/src/app/notes/DailyNote.tsx"
+  ],
+  "Choose a day that has been.": [
+    "web/src/app/people/MomentForm.tsx"
   ],
   "Choose a field": [
     "web/src/app/filter/ConditionEditor.tsx"
@@ -5309,6 +5314,7 @@
     "web/src/app/DigestCard.tsx",
     "web/src/app/calendar/occurrenceMenu.tsx",
     "web/src/app/completed/CompletedOptionsBody.tsx",
+    "web/src/app/people/MomentForm.tsx",
     "web/src/app/review/StatsView.tsx",
     "web/src/app/task-detail/CompletedAtField.tsx",
     "web/src/app/task-detail/TimeBlocksLine.tsx",
@@ -5554,6 +5560,7 @@
     "web/src/app/goals/GoalPage.tsx",
     "web/src/app/habits/HabitPage.tsx",
     "web/src/app/notes/NoteRow.tsx",
+    "web/src/app/people/MomentForm.tsx",
     "web/src/app/people/PersonPage.tsx",
     "web/src/app/task-detail/CommentsTab.tsx",
     "web/src/app/task-detail/TaskActionsMenu.tsx",
@@ -5905,6 +5912,11 @@
     "web/src/app/CodeDrawing.tsx",
     "web/src/app/editorCode.tsx",
     "web/src/app/editorCommands.ts"
+  ],
+  "Diary": [
+    "web/src/app/Sidebar.tsx",
+    "web/src/app/people/Diary.tsx",
+    "web/src/app/people/PeopleSwitch.tsx"
   ],
   "Dictate a note": [
     "web/src/app/notes/NotesStream.tsx"
@@ -6463,6 +6475,10 @@
   ],
   "Edit memory": [
     "web/src/app/assistant/MemorySettings.tsx"
+  ],
+  "Edit moment": [
+    "web/src/app/people/Diary.tsx",
+    "web/src/app/people/MomentForm.tsx"
   ],
   "Edit person": [
     "web/src/app/people/PersonForm.tsx"
@@ -7752,6 +7768,7 @@
   "Find people": [
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/people/ImportPeople.tsx",
+    "web/src/app/people/MomentForm.tsx",
     "web/src/app/people/PeopleScreen.tsx"
   ],
   "Find tasks": [
@@ -9380,6 +9397,9 @@
     "web/src/app/projectLine.ts",
     "web/src/app/review/ProjectWalk.tsx"
   ],
+  "In other years": [
+    "web/src/app/people/Diary.tsx"
+  ],
   "In quick add: add the task and open it": [
     "web/src/lib/shortcuts.ts"
   ],
@@ -9913,7 +9933,14 @@
     "web/src/app/RuleEditor.tsx",
     "web/src/app/notes/ResurfaceView.tsx",
     "web/src/app/objectives/ObjectiveCards.tsx",
+    "web/src/app/people/MomentForm.tsx",
     "web/src/app/rules/RuleFields.tsx"
+  ],
+  "Keep a moment": [
+    "web/src/app/TabBar.tsx",
+    "web/src/app/people/Diary.tsx",
+    "web/src/app/people/MomentForm.tsx",
+    "web/src/app/people/PersonPage.tsx"
   ],
   "Keep a streak, like reading daily": [
     "web/src/lib/features.ts"
@@ -10048,6 +10075,7 @@
     "web/src/app/FeedView.tsx",
     "web/src/app/ProjectActivity.tsx",
     "web/src/app/WorkspaceActivity.tsx",
+    "web/src/app/people/MomentForm.tsx",
     "web/src/app/people/PersonForm.tsx",
     "web/src/app/themes/EditorSections.tsx"
   ],
@@ -11313,6 +11341,9 @@
   "Merge…": [
     "web/src/app/LabelsPage.tsx"
   ],
+  "Message": [
+    "web/src/app/people/words.ts"
+  ],
   "Message to the assistant": [
     "web/src/app/assistant/AssistantComposer.tsx"
   ],
@@ -11400,6 +11431,15 @@
   ],
   "Model server addresses": [
     "web/src/app/assistant/AssistantDevice.tsx"
+  ],
+  "Moment deleted": [
+    "web/src/lib/momentActions.ts"
+  ],
+  "Moment kept": [
+    "web/src/lib/momentActions.ts"
+  ],
+  "Moment updated": [
+    "web/src/lib/momentActions.ts"
   ],
   "Mon": [
     "web/src/app/habits/habitRule.ts",
@@ -12585,6 +12625,10 @@
   "No microphone was found. Connect one, or keep typing.": [
     "web/src/lib/voice/controller.ts"
   ],
+  "No moments yet.": [
+    "web/src/app/people/Diary.tsx",
+    "web/src/app/people/PersonPage.tsx"
+  ],
   "No name": [
     "web/src/app/profile/ProfileSection.tsx"
   ],
@@ -12920,11 +12964,13 @@
     "web/src/app/CalendarFeedsPanel.tsx"
   ],
   "Nobody here yet.": [
+    "web/src/app/people/Diary.tsx",
     "web/src/app/people/PeopleScreen.tsx"
   ],
   "Nobody matches.": [
     "web/src/app/TriageView.tsx",
     "web/src/app/people/ImportPeople.tsx",
+    "web/src/app/people/MomentForm.tsx",
     "web/src/app/people/PeopleScreen.tsx"
   ],
   "Noise off": [
@@ -14972,6 +15018,7 @@
     "web/src/app/SpaceSwitch.tsx",
     "web/src/app/UsersPanel.tsx",
     "web/src/app/people/PeopleScreen.tsx",
+    "web/src/app/people/PeopleSwitch.tsx",
     "web/src/app/people/PersonPage.tsx",
     "web/src/app/settingsSections.ts",
     "web/src/lib/settingsCopy.ts"
@@ -15058,6 +15105,9 @@
   "Phone": [
     "web/src/app/people/PersonForm.tsx",
     "web/src/app/people/PersonPage.tsx"
+  ],
+  "Phone call": [
+    "web/src/app/people/words.ts"
   ],
   "Photo {n}": [
     "web/src/app/assistant/ComposerCapture.tsx"
@@ -15173,6 +15223,9 @@
     "web/src/app/notes/NotesStream.tsx",
     "web/src/app/people/PeopleScreen.tsx",
     "web/src/app/people/PeopleSidebar.tsx"
+  ],
+  "Place": [
+    "web/src/app/people/MomentForm.tsx"
   ],
   "Placement mode for the selected task: arrows move the ghost, Enter places it, Esc cancels": [
     "web/src/lib/shortcuts.ts"
@@ -16437,6 +16490,7 @@
     "web/src/app/WorkspaceMembers.tsx",
     "web/src/app/YourAppsSettings.tsx",
     "web/src/app/notes/NoteSearchField.tsx",
+    "web/src/app/people/MomentForm.tsx",
     "web/src/app/people/PersonForm.tsx",
     "web/src/app/quickadd/PendingFiles.tsx",
     "web/src/app/task-detail/AttachmentsRow.tsx",
@@ -17405,6 +17459,7 @@
     "web/src/app/locations/LocationEditor.tsx",
     "web/src/app/locations/PlacesView.tsx",
     "web/src/app/notes/NotesStream.tsx",
+    "web/src/app/people/MomentForm.tsx",
     "web/src/app/people/PersonForm.tsx",
     "web/src/app/profile/ProfileSection.tsx",
     "web/src/app/routines/RoutineEditor.tsx",
@@ -18369,6 +18424,7 @@
   "Show": [
     "web/src/app/NoteEmbed.tsx",
     "web/src/app/Sections.tsx",
+    "web/src/app/people/PeopleSwitch.tsx",
     "web/src/app/people/PersonPage.tsx",
     "web/src/app/task-detail/TaskTimeline.tsx",
     "web/src/app/task-list/ListChrome.tsx",
@@ -18493,6 +18549,7 @@
     "web/src/app/notes/Journal.tsx",
     "web/src/app/notes/NotesPage.tsx",
     "web/src/app/notes/NotesStream.tsx",
+    "web/src/app/people/Diary.tsx",
     "web/src/app/routines/RunHistory.tsx",
     "web/src/app/routines/wordPicker.tsx",
     "web/src/app/task-list/RowDetails.tsx"
@@ -19537,6 +19594,9 @@
   ],
   "Stored. Leave empty to keep it.": [
     "web/src/app/BackupsPanel.tsx"
+  ],
+  "Story": [
+    "web/src/app/people/PersonPage.tsx"
   ],
   "Streak": [
     "web/src/app/habits/HabitPage.tsx",
@@ -22677,7 +22737,8 @@
     "web/src/app/ImportScreen.tsx"
   ],
   "Together": [
-    "web/src/app/habits/partners/PartnerSections.tsx"
+    "web/src/app/habits/partners/PartnerSections.tsx",
+    "web/src/app/people/words.ts"
   ],
   "Together and connected": [
     "web/src/app/settingsSections.ts"
@@ -24300,6 +24361,9 @@
   "What got done": [
     "web/src/lib/closeDay.ts"
   ],
+  "What happened": [
+    "web/src/app/people/MomentForm.tsx"
+  ],
   "What happens to {title}": [
     "web/src/app/review/CarryOver.tsx"
   ],
@@ -24462,6 +24526,9 @@
   ],
   "Who turns your speech into text; each choice shows what it means first.": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Who was there": [
+    "web/src/app/people/MomentForm.tsx"
   ],
   "Who you are on this server, and how much of the method the app shows.": [
     "web/src/app/SettingsView.tsx"
@@ -28720,6 +28787,9 @@
   ],
   "{n, plural, one {+# more reminder} other {+# more reminders}}": [
     "web/src/app/ReminderToasts.tsx"
+  ],
+  "{n, plural, one {A year ago today} other {# years ago today}}": [
+    "web/src/app/people/Diary.tsx"
   ],
   "{n, plural, one {Add # subtask, one per line?} other {Add # subtasks, one per line?}}": [
     "web/src/app/quickadd/PasteOffer.tsx"

@@ -8616,5 +8616,21 @@
   "This address book has more than 5,000 contacts.": "Dit adresboek heeft meer dan 5.000 contacten.",
   "This address book is empty.": "Dit adresboek is leeg.",
   "Other address book…": "Ander adresboek…",
-  "vCard file (.vcf)…": "vCard-bestand (.vcf)…"
+  "vCard file (.vcf)…": "vCard-bestand (.vcf)…",
+  "Choose a day that has been.": "Kies een dag die al geweest is.",
+  "Diary": "Dagboek",
+  "Edit moment": "Moment bewerken",
+  "In other years": "In andere jaren",
+  "Keep a moment": "Moment bewaren",
+  "Message": "Bericht",
+  "Moment deleted": "Moment verwijderd",
+  "Moment kept": "Moment bewaard",
+  "Moment updated": "Moment bijgewerkt",
+  "No moments yet.": "Nog geen momenten.",
+  "Phone call": "Telefoongesprek",
+  "Place": "Plaats",
+  "Story": "Verhaal",
+  "What happened": "Wat is er gebeurd",
+  "Who was there": "Wie was erbij",
+  "{n, plural, one {A year ago today} other {# years ago today}}": "{n, plural, one {Vandaag een jaar geleden} other {Vandaag # jaar geleden}}"
 }

@@ -8616,5 +8616,21 @@
   "This address book has more than 5,000 contacts.": "Este catálogo de endereços tem mais de 5.000 contatos.",
   "This address book is empty.": "Este catálogo de endereços está vazio.",
   "Other address book…": "Outro catálogo de endereços…",
-  "vCard file (.vcf)…": "Arquivo vCard (.vcf)…"
+  "vCard file (.vcf)…": "Arquivo vCard (.vcf)…",
+  "Choose a day that has been.": "Escolha um dia que já passou.",
+  "Diary": "Diário",
+  "Edit moment": "Editar momento",
+  "In other years": "Em outros anos",
+  "Keep a moment": "Guardar um momento",
+  "Message": "Mensagem",
+  "Moment deleted": "Momento excluído",
+  "Moment kept": "Momento guardado",
+  "Moment updated": "Momento atualizado",
+  "No moments yet.": "Nenhum momento ainda.",
+  "Phone call": "Telefonema",
+  "Place": "Lugar",
+  "Story": "História",
+  "What happened": "O que aconteceu",
+  "Who was there": "Quem estava lá",
+  "{n, plural, one {A year ago today} other {# years ago today}}": "{n, plural, one {Há um ano hoje} many {Há # de anos hoje} other {Há # anos hoje}}"
 }

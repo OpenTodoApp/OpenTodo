@@ -1,6 +1,6 @@
 ---
 title: People
-summary: "The people in your life beside your tasks: what you are waiting on, what to talk about and what to do for each, how to reach them, who is in a meeting, and import from an address book or a file."
+summary: "The people in your life beside your tasks: what is open with each, how to reach them, a diary of your moments together, who is in a meeting, and import from an address book or a file."
 audience: user
 section: Reference
 specs: [people]
@@ -29,6 +29,15 @@ A person's page lists your open tasks with them, from every workspace:
 - **To do**: everything else that is about them.
 
 **+** beside a group adds a task there; it also goes to your Inbox. Completing it on the page completes it everywhere.
+
+## The diary
+
+Keep a call, a message or time together with one or several people, on the day it happened, in a few words and with a place if you like. **Keep a moment** is in the **Diary**, under **All people** in the sidebar and beside **People** on a phone, and in **Story** on a person's page, where that person is already chosen.
+
+- **Diary** lists every moment by month, the newest day first. A name opens that person's page. What happened on this day in earlier years stands on top.
+- **Story** on a person's page lists the moments with them, so you can look at the last one before you call.
+
+Choose a moment's words to change or delete it; Undo brings it back. Deleting a person leaves the moments with them in the diary. Nothing reminds you to call anybody, and nothing is counted.
 
 ## Link a task
 
@@ -66,12 +75,12 @@ Your server fetches the contacts for your device and keeps neither them nor the 
 
 ## Who can see them
 
-People are yours alone: they sync to your devices and never to other members, not even for a task in a shared project. With [end-to-end encryption](e2ee.md) on, names, contact details and notes are encrypted. AI apps see them only when you say so, below. The guests of your calendar's events are kept on your server with the events, as readable as their titles, only while People is on, and shown to you alone, not to people you [share a calendar](shared-calendars.md) with. Your [export](import-export.md) holds your people, and importing it brings them back.
+People and the moments with them are yours alone: they sync to your devices and never to other members, not even for a task in a shared project. With [end-to-end encryption](e2ee.md) on, names, contact details, notes and what you write about a moment are encrypted; the days and which people were there are not. AI apps see them only when you say so, below. The guests of your calendar's events are kept on your server with the events, as readable as their titles, only while People is on, and shown to you alone, not to people you [share a calendar](shared-calendars.md) with. Your [export](import-export.md) holds your people and moments, and importing it brings them back.
 
 ## Let AI apps see them
 
-AI apps you connect see nobody until you turn on **Settings → AI → AI apps → Let AI apps see my people**. An app may then read your people and the tasks open with each, and with a token that can make changes also add and change people and link tasks to them. An app that lists your calendar's events is told which saved people are in them, never who else is. **Hide from AI apps** in a person's ⋯ menu keeps that person out of every answer about people; a task that waits on them still shows the name, as it does for one you type. The [in-app assistant](assistant.md) and [agent accounts](mcp.md#agent-accounts) never see them, and with end-to-end encryption neither does an app. The tools are in [AI assistants (MCP)](mcp.md#people).
+AI apps you connect see nobody until you turn on **Settings → AI → AI apps → Let AI apps see my people**. An app may then read your people, the tasks open with each and the moments with them, and with a token that can make changes also add and change people, link tasks to them and keep a moment. An app that lists your calendar's events is told which saved people are in them, never who else is. **Hide from AI apps** in a person's ⋯ menu keeps that person, and every moment they were in, out of every answer about people; a task that waits on them still shows the name, as it does for one you type. The [in-app assistant](assistant.md) and [agent accounts](mcp.md#agent-accounts) never see them, and with end-to-end encryption neither does an app. The tools are in [AI assistants (MCP)](mcp.md#people).
 
 ## From the terminal and the API
 
-[`ot people`](cli.md#people) lists, adds and changes people, links tasks to them and brings in contacts from an address book; the [HTTP API](api.md#people) does the same with a full-access token.
+[`ot people`](cli.md#people) lists, adds and changes people, links tasks to them, keeps and lists moments and brings in contacts from an address book; the [HTTP API](api.md#people) does the same with a full-access token.
