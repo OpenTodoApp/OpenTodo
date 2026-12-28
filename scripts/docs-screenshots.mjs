@@ -167,6 +167,32 @@ async function toggleTodayEvents(p) {
   await p.locator('[data-page-header] button[aria-label="More actions"]').first().click()
   await p.locator('[data-today-events-toggle]').click(); await settle(p, 300)
 }
+// The notes of the Sheets' pictures (notes-sheets): a checklist, a quote, a table and plain text, some in the sample data's first projects.
+const WALL_NOTES = [
+  ['Packing list', '- [x] Passport\n- [x] Chargers\n- [ ] The blue jacket\n- [ ] Tickets for the tram'],
+  ['Wi-Fi', 'home-5G, the password is on the router'],
+  ['Kitchen planning call', 'The sink stays under the window, so two people can cook.\n\n## Decisions\n\n- Oak worktop, oiled\n- Fridge at the end\n\n## To ask\n\n- [ ] Delivery before the 9th?', 'Home renovation'],
+  ['', '> Attention is the rarest and purest form of generosity.\n\nSimone Weil, in a letter.'],
+  ['Sunday loaf', 'Eighty per cent water, a long cold night.\n\n| Flour | 500 g |\n| --- | --- |\n| Water | 400 g |\n| Salt | 10 g |\n| Starter | 100 g |'],
+  ['Kitchen budget', '| Item | Cost |\n| --- | --- |\n| Cabinets | 5 600 € |\n| Tiles | 480 € |\n| Painting | 900 € |', 'Home renovation'],
+  ['Books for the winter', '- The Living Mountain\n- Stoner\n- A Time of Gifts\n- The Summer Book'],
+  ['Weekly review', '## What went well\n\nThree mornings without a meeting. The plan for Monday is **one thing**.', 'Work'],
+]
+async function addWallNotes(p) {
+  const ids = await p.evaluate(async (notes) => {
+    const post = async (body) => (await (await fetch('/api/v1/notes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })).json()).id
+    const { projects } = await (await fetch('/api/v1/projects')).json()
+    const ids = []
+    for (const [title, description, project] of notes) ids.push(await post({ title, description, project_id: projects.find((x) => x.name === project)?.id ?? null }))
+    return ids
+  }, WALL_NOTES)
+  await p.locator(`[data-note-key="note:${ids.at(-1)}"]`).waitFor()
+  return ids
+}
+async function removeWallNotes(p) {
+  for (const id of p.wallNotes ?? []) await p.evaluate((nid) => fetch(`/api/v1/notes/${nid}`, { method: 'DELETE' }), id).catch(() => {})
+}
+
 async function openTask(p, title) { await row(p, title).press('Enter'); await detail(p).waitFor(); await settle(p, 500) }
 /** Clip around one element, with padding, clamped to the viewport. */
 async function clipOf(p, locator, pad = 12, extra = {}) {
@@ -471,26 +497,23 @@ const shots = [
   // display-mode: Today full screen in large type, without the shell.
   { name: 'display-today', server: D, async run(p) { await go(p, demoBase, '/display/today', () => p.locator('[data-screen="display"] [data-display-row]').first().waitFor()) } },
   { name: 'triage', server: D, async run(p) { await go(p, demoBase, '/triage', () => p.locator('[data-triage-card]').waitFor()); await settle(p, 300) } },
-  // Notes (notes-overview): the task and project notes of the sample data.
+  // Notes (notes-sheets): the Sheets with a few notes of every kind; removed after.
   { name: 'notes', server: D, async run(p) {
     await go(p, demoBase, '/notes', () => p.locator('[data-note-key], [data-empty-state]').first().waitFor())
-    await settle(p, 400)
-  } },
-  // Pinned notes (notes-home, notes-sheets): two standalone notes pinned from their menus, first on
-  // the wall before the sample data's notes; both notes are removed after (which takes them out of Pinned).
+    p.wallNotes = await addWallNotes(p)
+    await p.mouse.move(900, 940); await settle(p, 900)
+  }, after: removeWallNotes },
+  // Pinned notes (notes-home, notes-sheets): two of them pinned from their menus, first on the wall; removed after.
   { name: 'notes-home', server: D, async run(p) {
     await go(p, demoBase, '/notes', () => p.locator('[data-note-key], [data-empty-state]').first().waitFor())
-    const add = (title, description) => p.evaluate(async ([t, d]) => (await (await fetch('/api/v1/notes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: t, description: d }) })).json()).id, [title, description])
-    p.notesHome = [await add('Packing list', 'Passport, chargers, the blue jacket'), await add('Wi-Fi', 'home-5G, the password is on the router')]
-    for (const id of p.notesHome) {
-      const row = p.locator(`[data-note-key="note:${id}"]`); await row.waitFor()
-      await row.hover(); await row.locator('[data-note-menu]').click(); await p.locator('[data-note-pin="pin"]').click()
+    p.wallNotes = await addWallNotes(p)
+    for (const id of p.wallNotes.slice(0, 2)) {
+      const sheet = p.locator(`[data-note-key="note:${id}"]`); await sheet.hover()
+      await sheet.locator('[data-note-menu]').click(); await p.locator('[data-note-pin="pin"]').click()
       await p.locator(`[data-note-key="note:${id}"][data-pinned]`).waitFor()
     }
-    await p.mouse.move(900, 700); await settle(p, 500)
-  }, async after(p) {
-    for (const id of p.notesHome ?? []) await p.evaluate((nid) => fetch(`/api/v1/notes/${nid}`, { method: 'DELETE' }), id).catch(() => {})
-  } },
+    await p.mouse.move(900, 940); await settle(p, 900)
+  }, after: removeWallNotes },
   // Search tokens (notes-space): a kind chip, then `in:` typed with the project suggestions open.
   { name: 'note-tokens', server: D, async run(p) {
     await go(p, demoBase, '/notes', () => p.locator('[data-note-key], [data-empty-state]').first().waitFor())
@@ -502,10 +525,12 @@ const shots = [
   { name: 'notes-sort', server: D, async run(p) {
     await p.addInitScript(() => { try { localStorage.setItem('ot.notes.sort', '{"by":"title","reversed":false}') } catch { /* no storage */ } })
     await go(p, demoBase, '/notes', () => p.locator('[data-note-key], [data-empty-state]').first().waitFor())
+    p.wallNotes = await addWallNotes(p)
     await p.locator('[data-page-header] button[aria-label="More actions"]').first().click()
     await p.locator('[data-notes-sort="title"]').waitFor(); await p.mouse.move(900, 700); await settle(p, 400)
   }, async after(p) {
     await p.keyboard.press('Escape'); await p.evaluate(() => localStorage.removeItem('ot.notes.sort'))
+    await removeWallNotes(p)
   } },
   // The outline (note-outline, notes-sheets): a note with four headings, the names beside their marks; removed after.
   { name: 'note-outline', server: D, async run(p) {
@@ -602,13 +627,13 @@ const shots = [
     await p.keyboard.press('Control+End'); await p.keyboard.press('Enter'); await p.keyboard.type('Ask for the second quote')
     await p.locator('[data-note-title-field]').first().click()
     await settle(p, 2500)
-    // notes-atlas: Version history in the margin, or the Versions button where there is no margin.
-    await p.locator('[data-margin-versions], [data-note-versions]').first().click()
+    await p.locator('[data-note-details-open]').click()
+    await p.locator('[data-details-tabs] [data-segment="versions"]').click(); await p.locator('[data-details-version]').first().click()
     await p.locator('[data-version]').nth(1).click()
     await p.locator('[data-version-diff] ins').first().waitFor()
     await settle(p, 500)
   }, async after(p) {
-    await p.keyboard.press('Escape')
+    await p.keyboard.press('Escape'); await p.keyboard.press('Escape')
     if (p.versionNote) await p.evaluate((nid) => fetch(`/api/v1/notes/${nid}`, { method: 'DELETE' }), p.versionNote).catch(() => {})
   } },
   // The journal (note-journal): Daily notes switched on, three days written, the journal beside the list; all undone after.

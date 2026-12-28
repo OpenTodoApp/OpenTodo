@@ -1371,9 +1371,9 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
 .note-sheet__mini :is(p, li) { overflow-wrap: anywhere; }
 .note-sheet__mini :is(a, .note-ref) { @apply text-default no-underline; }
 .note-sheet__mini table { @apply w-full border-collapse text-body tabular-nums; }
-.note-sheet__mini thead { @apply hidden; }
 .note-sheet__mini :is(td, th) { @apply border-0! border-b! border-soft! px-0! py-1.5! text-default; }
 .note-sheet__mini tr:last-child td { @apply border-b-0!; }
+.note-sheet__mini thead th { @apply pt-0! text-meta font-medium text-muted!; }
 .note-sheet__mini td + td { @apply ps-3!; }
 .note-sheet__mini :is(pre, .katex-display, .md-drawing, [data-scroll-x]) { overflow: hidden; }
 .note-sheet__mini .md-code__bar { @apply hidden; }
