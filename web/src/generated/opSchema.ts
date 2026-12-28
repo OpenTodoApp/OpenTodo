@@ -1781,6 +1781,12 @@ export interface PersonFields {
   gifts?: string
   /** The circles they are in; an id without a live circle is ignored. */
   circle_ids?: string[]
+  /**
+   * The people merged into this one, so that a link to one of them still leads
+   * here, and those the user said are somebody else (OpenSpec change people-merge, D3).
+   */
+  merged_ids?: string[]
+  distinct_ids?: string[]
   /** The day the user last heard from them, and until when not to say it is time to. */
   heard_on?: string | null
   quiet_until?: string | null
@@ -2008,7 +2014,7 @@ export const OP_DEFAULTS = {
     goal_id: '', date: null, value: 0, note: '', position: 0, created_at: 0, deleted_at: null,
   } satisfies Omit<GoalMetricEntry, 'id' | '_clock'>,
   person: {
-    name: '', nickname: '', ways: [], about: '', remember: '', pinned: false, private: false, dates: [], gifts: '', circle_ids: [], heard_on: null, quiet_until: null, lives_in: '', timezone: '', details: [], position: 0, created_at: 0, deleted_at: null,
+    name: '', nickname: '', ways: [], about: '', remember: '', pinned: false, private: false, dates: [], gifts: '', circle_ids: [], merged_ids: [], distinct_ids: [], heard_on: null, quiet_until: null, lives_in: '', timezone: '', details: [], position: 0, created_at: 0, deleted_at: null,
   } satisfies Omit<Person, 'id' | '_clock'>,
   circle: {
     name: '', color: '', every: 0, position: 0, created_at: 0, deleted_at: null,

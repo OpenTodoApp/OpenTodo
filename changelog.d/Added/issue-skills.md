@@ -1,0 +1,1 @@
+- **Agent skills for filing issues.** `report-bug` and `suggest-feature` (`.claude/skills/`) walk an agent through a bug report or a feature request: search for an existing issue and check its current state, ask for the template's required fields, keep to what the person asked for, and show the draft before posting.

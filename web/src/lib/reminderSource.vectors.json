@@ -1,0 +1,14 @@
+[
+  {"name": "own due", "tasks": [{"id": "a", "due": "2027-01-10"}], "task": "a", "kind": "relative", "source": "a"},
+  {"name": "no date anywhere", "tasks": [{"id": "p"}, {"id": "a", "parent_id": "p"}], "task": "a", "kind": "relative", "source": null},
+  {"name": "parent due", "tasks": [{"id": "p", "due": "2027-01-10"}, {"id": "a", "parent_id": "p"}], "task": "a", "kind": "relative", "source": "p"},
+  {"name": "own due wins over parent", "tasks": [{"id": "p", "due": "2027-01-10"}, {"id": "a", "parent_id": "p", "due": "2027-01-05"}], "task": "a", "kind": "relative", "source": "a"},
+  {"name": "grandparent due", "tasks": [{"id": "g", "due": "2027-01-10"}, {"id": "p", "parent_id": "g"}, {"id": "a", "parent_id": "p"}], "task": "a", "kind": "relative", "source": "g"},
+  {"name": "nearest wins", "tasks": [{"id": "g", "due": "2027-01-10"}, {"id": "p", "parent_id": "g", "due": "2027-01-08"}, {"id": "a", "parent_id": "p"}], "task": "a", "kind": "relative", "source": "p"},
+  {"name": "parent deadline is not a due", "tasks": [{"id": "p", "deadline": "2027-01-10"}, {"id": "a", "parent_id": "p"}], "task": "a", "kind": "relative", "source": null},
+  {"name": "parent deadline for a deadline reminder", "tasks": [{"id": "p", "deadline": "2027-01-10"}, {"id": "a", "parent_id": "p"}], "task": "a", "kind": "deadline", "source": "p"},
+  {"name": "parent due is not a deadline", "tasks": [{"id": "p", "due": "2027-01-10"}, {"id": "a", "parent_id": "p"}], "task": "a", "kind": "deadline", "source": null},
+  {"name": "completed parent still counts", "tasks": [{"id": "p", "due": "2027-01-10", "completed_at": 1760000000000}, {"id": "a", "parent_id": "p"}], "task": "a", "kind": "relative", "source": "p"},
+  {"name": "unknown parent", "tasks": [{"id": "a", "parent_id": "gone"}], "task": "a", "kind": "relative", "source": null},
+  {"name": "parent loop", "tasks": [{"id": "p", "parent_id": "a"}, {"id": "a", "parent_id": "p"}], "task": "a", "kind": "relative", "source": null}
+]

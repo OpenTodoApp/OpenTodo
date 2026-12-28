@@ -894,6 +894,7 @@
     "web/src/app/ImportScreen.tsx"
   ],
   "About": [
+    "web/src/app/people/MergePeople.tsx",
     "web/src/app/people/PersonForm.tsx",
     "web/src/app/people/PersonPage.tsx",
     "web/src/app/settingsSections.ts"
@@ -1638,7 +1639,7 @@
     "web/src/app/NotificationChannelEditor.tsx",
     "web/src/app/locations/AddressField.tsx",
     "web/src/app/people/PersonForm.tsx",
-    "web/src/app/people/PersonPage.tsx"
+    "web/src/app/people/words.ts"
   ],
   "Address book read": [
     "web/src/app/auditFormat.ts"
@@ -2836,6 +2837,7 @@
     "web/src/app/palette/CommandPalette.tsx",
     "web/src/app/people/AddressBooks.tsx",
     "web/src/app/people/ImportPeople.tsx",
+    "web/src/app/people/MergePeople.tsx",
     "web/src/app/review/StepCard.tsx",
     "web/src/ui/ActionMenu.tsx",
     "web/src/ui/overlay/Popover.tsx"
@@ -4390,6 +4392,9 @@
   "Compact tightens rows, headers and the sidebar; touch targets stay full size.": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "Compare": [
+    "web/src/app/people/MergePeople.tsx"
+  ],
   "Compare the samples in daylight and in the evening before ordering.": [
     "web/src/app/themes/ThemePreview.tsx"
   ],
@@ -4933,6 +4938,12 @@
   ],
   "Counted from the due time.": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Counts from the deadline of “{title}”.": [
+    "web/src/app/RemindersField.tsx"
+  ],
+  "Counts from the due date of “{title}”.": [
+    "web/src/app/RemindersField.tsx"
   ],
   "Counts towards parent": [
     "web/src/app/goals/GoalForm.tsx"
@@ -6266,6 +6277,9 @@
     "web/src/app/DataSettings.tsx",
     "web/src/app/TemplateDialogs.tsx"
   ],
+  "Download a backup": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Download a template": [
     "web/src/app/BrandingThemes.tsx",
     "web/src/app/themes/YourThemes.tsx"
@@ -6686,6 +6700,7 @@
     "web/src/app/habits/partners/HabitPartnersRow.tsx",
     "web/src/app/people/PersonForm.tsx",
     "web/src/app/people/PersonPage.tsx",
+    "web/src/app/people/words.ts",
     "web/src/lib/originText.ts",
     "web/src/lib/settingsCopy.ts"
   ],
@@ -6816,7 +6831,8 @@
     "web/src/app/Markdown.tsx"
   ],
   "Encrypted with your passphrase": [
-    "web/src/app/BackupsPanel.tsx"
+    "web/src/app/BackupsPanel.tsx",
+    "web/src/app/ServerArchivePanel.tsx"
   ],
   "Encrypted: {ENCRYPTED_FIELDS}. Visible to the server: {PLAINTEXT_FIELDS}. Keep your recovery key safe: without it and your passphrase, encrypted content is lost.": [
     "web/src/app/EncryptionPanel.tsx"
@@ -7139,6 +7155,9 @@
     "web/src/app/people/words.ts"
   ],
   "Every account can connect an app with its own token.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
+  "Every account, task, note, file and setting, with all sign-in data. Keep it private.": [
     "web/src/lib/settingsCopy.ts"
   ],
   "Every action has a shortcut; press ? to list them.": [
@@ -7899,6 +7918,7 @@
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/people/CircleForm.tsx",
     "web/src/app/people/ImportPeople.tsx",
+    "web/src/app/people/MergePeople.tsx",
     "web/src/app/people/PeopleScreen.tsx",
     "web/src/app/people/PersonTies.tsx"
   ],
@@ -8520,6 +8540,9 @@
   ],
   "Go to Notes: every note with search, and the sidebar shows your notes": [
     "web/src/lib/shortcuts.ts"
+  ],
+  "Go to People": [
+    "web/src/app/palette/registry.ts"
   ],
   "Go to Projects": [
     "web/src/app/palette/registry.ts"
@@ -10750,7 +10773,7 @@
     "web/src/app/goals/GoalPage.tsx",
     "web/src/app/locations/MapsSettings.tsx",
     "web/src/app/people/PersonForm.tsx",
-    "web/src/app/people/PersonPage.tsx",
+    "web/src/app/people/words.ts",
     "web/src/app/quickadd/FieldRows.tsx",
     "web/src/app/task-detail/AttachmentsRow.tsx",
     "web/src/lib/fields.ts",
@@ -10890,6 +10913,7 @@
     "web/src/app/DataSettings.tsx"
   ],
   "Lives in": [
+    "web/src/app/people/MergePeople.tsx",
     "web/src/app/people/PersonForm.tsx",
     "web/src/app/people/PersonPage.tsx"
   ],
@@ -11543,10 +11567,15 @@
     "web/src/app/TaskFieldsSettings.tsx"
   ],
   "Merge": [
-    "web/src/app/LabelsView.tsx"
+    "web/src/app/LabelsView.tsx",
+    "web/src/app/people/MergePeople.tsx"
   ],
   "Merge into": [
     "web/src/app/LabelsView.tsx"
+  ],
+  "Merge with…": [
+    "web/src/app/people/MergePeople.tsx",
+    "web/src/app/people/PersonPage.tsx"
   ],
   "Merge “{source}” into “{target}”?": [
     "web/src/app/LabelsView.tsx"
@@ -12163,6 +12192,9 @@
   "Name this view": [
     "web/src/app/views/SaveViewCard.tsx"
   ],
+  "Name to keep": [
+    "web/src/app/people/MergePeople.tsx"
+  ],
   "Names": [
     "web/src/lib/rules/sentence.ts"
   ],
@@ -12579,6 +12611,7 @@
     "web/src/lib/method/vocabulary.json"
   ],
   "Nickname": [
+    "web/src/app/people/MergePeople.tsx",
     "web/src/app/people/PersonForm.tsx"
   ],
   "Niece or nephew": [
@@ -13216,6 +13249,7 @@
   "Nobody matches.": [
     "web/src/app/TriageView.tsx",
     "web/src/app/people/ImportPeople.tsx",
+    "web/src/app/people/MergePeople.tsx",
     "web/src/app/people/PeopleScreen.tsx",
     "web/src/app/people/PersonTies.tsx"
   ],
@@ -13373,7 +13407,8 @@
     "web/src/app/FirstDay.tsx"
   ],
   "Not encrypted": [
-    "web/src/app/BackupsPanel.tsx"
+    "web/src/app/BackupsPanel.tsx",
+    "web/src/app/ServerArchivePanel.tsx"
   ],
   "Not enough free disk space on the server: {detail}": [
     "web/src/lib/restore.ts"
@@ -13428,6 +13463,12 @@
     "web/src/app/RemindersField.tsx",
     "web/src/app/ScheduleSheet.tsx",
     "web/src/lib/facets.ts"
+  ],
+  "Not scheduled: neither this task nor a task above it has a deadline.": [
+    "web/src/app/RemindersField.tsx"
+  ],
+  "Not scheduled: neither this task nor a task above it has a due date.": [
+    "web/src/app/RemindersField.tsx"
   ],
   "Not sent {day}: you were away": [
     "web/src/app/DigestCard.tsx"
@@ -15296,6 +15337,7 @@
     "web/src/app/Sidebar.tsx",
     "web/src/app/SpaceSwitch.tsx",
     "web/src/app/UsersPanel.tsx",
+    "web/src/app/palette/entries.ts",
     "web/src/app/people/CircleForm.tsx",
     "web/src/app/people/PeopleScreen.tsx",
     "web/src/app/people/PersonPage.tsx",
@@ -15362,6 +15404,7 @@
     "web/src/app/ShareDirectory.tsx",
     "web/src/app/WorkspaceActivity.tsx",
     "web/src/app/bulk/BulkActions.tsx",
+    "web/src/app/people/MergePeople.tsx",
     "web/src/app/people/PersonTies.tsx"
   ],
   "Person added to a project": [
@@ -15384,7 +15427,7 @@
   ],
   "Phone": [
     "web/src/app/people/PersonForm.tsx",
-    "web/src/app/people/PersonPage.tsx"
+    "web/src/app/people/words.ts"
   ],
   "Photo {n}": [
     "web/src/app/assistant/ComposerCapture.tsx"
@@ -21317,6 +21360,9 @@
   "The same guides on the website, with setup and self-hosting.": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "The same person?": [
+    "web/src/app/people/MergePeople.tsx"
+  ],
   "The saved view shown here was deleted.": [
     "web/src/app/DashboardView.tsx"
   ],
@@ -21693,6 +21739,9 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "The weekly review, the Daily check, Close the day and Statistics.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
+  "The whole server as it is now, in one file you can restore here or on another server.": [
     "web/src/lib/settingsCopy.ts"
   ],
   "The whole server as one archive, to restore into your own OpenTodo server.": [
@@ -23084,6 +23133,9 @@
   "Together and connected": [
     "web/src/app/settingsSections.ts"
   ],
+  "Together they hold more than one person can. Remove something from one of them first.": [
+    "web/src/app/people/MergePeople.tsx"
+  ],
   "Toggle This Evening on the selected task": [
     "web/src/lib/shortcuts.ts"
   ],
@@ -23509,6 +23561,9 @@
   ],
   "Twenty minutes: your areas, old someday items and the four-week trend.": [
     "web/src/lib/method/vocabulary.json"
+  ],
+  "Two different people": [
+    "web/src/app/people/MergePeople.tsx"
   ],
   "Two-factor authentication": [
     "web/src/lib/settingsCopy.ts"
@@ -28192,6 +28247,15 @@
   "{at} of {n}: {title}": [
     "web/src/app/notes-graph/GraphView.tsx"
   ],
+  "{a} and {b} are different people": [
+    "web/src/lib/peopleMergeActions.ts"
+  ],
+  "{a} and {b} may be the same person.": [
+    "web/src/app/people/MergePeople.tsx"
+  ],
+  "{a} and {b} merged": [
+    "web/src/lib/peopleMergeActions.ts"
+  ],
   "{a} and {b} no longer tied": [
     "web/src/lib/personActions.ts"
   ],
@@ -28891,6 +28955,9 @@
   ],
   "{n, plural, one {# pair of colours is} other {# pairs of colours are}} below the contrast people need to read comfortably:": [
     "web/src/app/BrandingThemes.tsx"
+  ],
+  "{n, plural, one {# pair of people may be the same.} other {# pairs of people may be the same.}}": [
+    "web/src/app/people/MergePeople.tsx"
   ],
   "{n, plural, one {# parent in between} other {# parents in between}}": [
     "web/src/app/task-detail/TaskPath.tsx"

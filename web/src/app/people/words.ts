@@ -5,13 +5,15 @@ import { formatDate, formatDateParts } from '../../lib/dates'
 import type { RingId } from '../../lib/orbit'
 import type { PersonRole } from '../../lib/persons'
 import { readDay, type NextDate } from '../../lib/touch'
-import type { PersonDate } from '../../lib/types'
+import type { PersonDate, PersonWay } from '../../lib/types'
 
 export const ROLE_LABEL: Record<PersonRole, () => string> = {
   waiting: () => t('Waiting on'),
   talk: () => t('To talk about'),
   about: () => t('To do'),
 }
+
+export const WAY_LABEL: Record<PersonWay['kind'], () => string> = { phone: () => t('Phone'), email: () => t('Email'), address: () => t('Address'), link: () => t('Link') }
 
 export const openTasksWords = (n: number): string => t('{n, plural, one {# open task} other {# open tasks}}', { n })
 

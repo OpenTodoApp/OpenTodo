@@ -1,0 +1,1 @@
+- **Find a person with Ctrl+K.** Search lists the people you keep by name, nickname, number, email or town, and opens their page.

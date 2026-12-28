@@ -122,21 +122,22 @@ export function DayHeader({ day, today, tasks, meetings, prefs, showName, select
   const loading = useCalendarLoading()
   // A folded lane opens while the keyboard selection is one of its tasks, so the selection stays visible.
   const open = shape.open || (selectedId !== null && day.lane.some((tk) => tk.id === selectedId))
-  // The Week's head names the day; a day over capacity is a quiet tint, said to a screen reader (rows-one-system D7).
+  // A Week day over capacity is also a quiet tint of its head, said to a screen reader (rows-one-system D7).
   const over = showName ? (load.overTasks ? 'tasks' : load.overWithEvents ? 'meetings' : null) : null
   const head = (
     <div className="@container/dayhead">
-      <div data-day-over={over ?? undefined} className={`flex flex-col items-start px-1 @min-[10rem]/dayhead:flex-row @min-[10rem]/dayhead:items-baseline @min-[10rem]/dayhead:justify-between @min-[10rem]/dayhead:gap-1 ${over ? `rounded-chip ${over === 'tasks' ? 'bg-danger-soft' : 'bg-warning-soft'}` : ''}`}>
+      <div data-day-over={over ?? undefined} className={`flex flex-col items-start px-1 @min-[9.25rem]/dayhead:flex-row @min-[9.25rem]/dayhead:items-baseline @min-[9.25rem]/dayhead:justify-between @min-[9.25rem]/dayhead:gap-1 ${over ? `rounded-chip ${over === 'tasks' ? 'bg-danger-soft' : 'bg-warning-soft'}` : ''}`}>
         {showName ? (
           <span className="min-w-0 max-w-full">
             <TruncatedText data-day-name="" className={`max-w-full text-meta font-medium ${day.date === today ? 'text-accent' : 'text-muted'}`} text={`${weekdayName} ${d}`} />
             {over && <span className="sr-only">{capacityState(load)}</span>}
           </span>
         ) : <span />}
-        {/* The Week's heads name the day only (rows-one-system D7): the Plan's bar and the Day view carry the load. */}
-        {!showName && (
+        {/* The Week shows the hours beside the name where the column is wide enough for both (week-day-totals). */}
+        {(!showName || load.planned > 0) && (
           <Tooltip label={[capacityTooltip(load, prefs.dayLength, meetings), hiddenByFilter(hidden)].filter(Boolean).join(' ')}>
-            <CapacityLine load={load} dayLength={prefs.dayLength} unestimated focusable className={loading ? 'invisible' : ''} />
+            <CapacityLine load={load} dayLength={prefs.dayLength} unestimated={!showName} focusable={!showName} sayOver={!showName}
+              className={`${showName ? 'hidden @min-[9.25rem]/dayhead:inline' : ''} ${loading ? 'invisible' : ''}`} />
           </Tooltip>
         )}
       </div>

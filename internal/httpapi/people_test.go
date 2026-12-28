@@ -218,3 +218,52 @@ func TestPeopleOverMCP(t *testing.T) {
 		}
 	}
 }
+
+// people-merge D5: the pairs that may be one, and making two people one.
+func TestPeopleMerge(t *testing.T) {
+	e := ownerEnv(t)
+	id := func(path string, body map[string]any) string {
+		resp, out := e.do("POST", path, body)
+		e.mustStatus(resp, 201, out)
+		return out["id"].(string)
+	}
+	keep, twin := id("/api/v1/people", map[string]any{"name": "Marco Bianchi"}), id("/api/v1/people", map[string]any{"name": "marco bianchi", "about": "Plumber"})
+	quote := id("/api/v1/tasks", map[string]any{"title": "Quote"})
+	resp, out := e.do("PUT", "/api/v1/people/"+twin+"/tasks/"+quote, map[string]any{"group": "waiting"})
+	e.mustStatus(resp, 200, out)
+	resp, out = e.do("GET", "/api/v1/people/same", nil)
+	e.mustStatus(resp, 200, out)
+	if n := len(out["pairs"].([]any)); n != 1 {
+		t.Fatalf("pairs = %v", out)
+	}
+	path := "/api/v1/people/" + keep + "/merge"
+	for _, c := range []struct {
+		path  string
+		other any
+		want  int
+	}{{path, nil, 400}, {path, keep, 400}, {path, "nope", 404}, {"/api/v1/people/nope/merge", twin, 404}} {
+		if resp, out = e.do("POST", c.path, map[string]any{"other": c.other}); resp.StatusCode != c.want {
+			t.Errorf("%s with %v: %d %v", c.path, c.other, resp.StatusCode, out)
+		}
+	}
+	resp, out = e.do("POST", path, map[string]any{"other": twin})
+	e.mustStatus(resp, 200, out)
+	if out["about"] != "Plumber" {
+		t.Fatalf("merged = %v", out)
+	}
+	resp, out = e.do("GET", "/api/v1/people/"+keep+"/tasks", nil)
+	e.mustStatus(resp, 200, out)
+	if n := len(out["open_tasks"].(map[string]any)["waiting"].([]any)); n != 1 {
+		t.Fatalf("tasks = %v", out)
+	}
+	resp, out = e.do("GET", "/api/v1/people", nil)
+	e.mustStatus(resp, 200, out)
+	if n := len(out["people"].([]any)); n != 1 {
+		t.Fatalf("people = %v", out)
+	}
+	resp, out = e.do("POST", "/api/v1/tokens", map[string]any{"name": "agent", "scope": "agent"})
+	e.mustStatus(resp, 201, out)
+	if resp, out = e.bearerClient().do("GET", "/api/v1/people/same", nil, bearer(out["secret"].(string))...); resp.StatusCode != 403 {
+		t.Fatalf("agent token: %d %v", resp.StatusCode, out)
+	}
+}

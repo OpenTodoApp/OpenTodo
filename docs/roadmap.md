@@ -71,6 +71,8 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `people-orbit` | Everyone around you, people by place, ties and details of your own | Shipped in 1.32 |
 | `people-in-notes` | Link a note to someone with `[[`, and see the notes about them on their page | Shipped in 1.32 |
 | `people-import` | Bring in an export of OpenTodo People, with circles, ties, dates and open tasks | Shipped in 1.32 |
+| `people-merge` | Find the same person saved twice and make them one | Shipped in 1.32 |
+| `people-search` | Find a person from the command bar and open their page | Shipped in 1.32 |
 | `new-kinds-after-update` | A device that ran an older version fetches what it skipped once it is updated | Shipped in 1.32 |
 
 ## Next
@@ -189,7 +191,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `japanese` | Japanese (日本語) as a community language, reviewed by a native speaker | In progress (8 of 9) |
 | `arabic-rtl` | Arabic (العربية) as a community language, and the app laid out right to left | In progress (16 of 17) |
 | `catalan` | Catalan (Català) as a community language, with quick add in Catalan | Shipped in 1.22 |
-| `catalan-everywhere` | Catalan on every surface (emails, channels, extension, Android, iOS), as a maintained language | In progress (6 of 7) |
+| `catalan-everywhere` | Catalan on every surface (emails, channels, extension, Android, iOS), as a maintained language | In progress (7 of 8) |
 | `priority-names` | Rename the four priorities | Shipped in 1.4 |
 
 ## 1.0 "Trust"

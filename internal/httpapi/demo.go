@@ -299,8 +299,7 @@ var demoRules = []demoRule{
 	{"Notification channels", false, exact("/api/v1/settings/notification-channels")},
 	{"Email to task", true, prefix("/api/v1/email-inbox")},
 	{"Import", true, prefix("/api/v1/import")},
-	// Only hosted tenants register it (multi-tenant-host), never a demo: listed
-	// so the whole-server archive stays refused should that ever change.
+	// The whole-server archive (backups, multi-tenant-host): never on a demo.
 	{"Backups", false, exact("/api/v1/export/archive")},
 	{"End-to-end encryption", true, prefix("/api/v1/encryption")},
 	// iPhone push through the relay (ios-push-relay): every method, the due

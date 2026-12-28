@@ -21,7 +21,7 @@ A reminder SHALL belong to exactly one task and SHALL carry a kind (relative, ab
 - **THEN** the write is rejected as an invalid operation and nothing changes
 
 ### Requirement: Relative reminders follow the due time
-A relative reminder SHALL fire at the task's due time plus its offset (negative offsets mean before). For a task with a due date but no time, the due time SHALL be taken as 09:00 in the local time zone of the device that computes it. The device that changes a task's due date or time SHALL recompute the firing time of every relative reminder of that task in the same batch of operations, so the task and its reminders move together.
+A relative reminder SHALL fire at the task's due time plus its offset (negative offsets mean before). A task without a due date of its own SHALL count from the due date of the nearest task above it that has one (its parent, or higher up, whether that task is open or completed); a due date of its own SHALL always win. For a task with a due date but no time, the due time SHALL be taken as 09:00 in the local time zone of the device that computes it. The device or server that changes a task's due date or time SHALL recompute, in the same batch of operations, the firing time of every relative reminder of that task and of every subtask below it that counts from it, so the tasks and their reminders move together; moving a task under another parent SHALL recompute the reminders of that task, when it has no due date of its own, and of the subtasks below it that count from it. A reminder that had no date to count from SHALL show that it is not scheduled because neither the task nor a task above it has a due date, and the task panel SHALL name the task above whose date a reminder counts from. The date a reminder counts from SHALL be derived from synced rows, so a device computes it offline, and the firing times written with the date converge with it by last-writer-wins.
 
 #### Scenario: Due date moved
 - **WHEN** a task due tomorrow at 10:00 with a "30 minutes before" reminder is rescheduled to Friday at 15:00
@@ -34,6 +34,38 @@ A relative reminder SHALL fire at the task's due time plus its offset (negative 
 #### Scenario: Two devices reschedule offline
 - **WHEN** two devices move the same task to different dates offline and both sync
 - **THEN** the due date and the reminder firing time on every device both come from the device whose edit won, never a mix of the two
+
+#### Scenario: Subtask without a date counts from its parent
+- **WHEN** "Service the boiler" is due on 1 December at 10:00 and its undated subtask "Book the engineer" gets a "30 days before" reminder
+- **THEN** the reminder fires on 1 November at 10:00, and the panel says it counts from the due date of "Service the boiler"
+
+#### Scenario: Parent moved
+- **WHEN** "Service the boiler" is moved to 5 January at 10:00, on a device or through the API
+- **THEN** the subtask's reminder fires on 6 December at 10:00 on every device, written in the same batch as the parent's due date
+
+#### Scenario: Subtask with its own date
+- **WHEN** "Book the engineer" gets its own due date of 20 November
+- **THEN** its reminder counts from 20 November, and moving the parent no longer moves it
+
+#### Scenario: Repeating parent completed
+- **WHEN** a monthly parent due on 10 April is completed and rolls forward to 10 May, and its undated subtask has a "1 day before" reminder
+- **THEN** the subtask's reminder fires on 9 May
+
+#### Scenario: Moved under another parent
+- **WHEN** the undated subtask is moved under a task due on 1 March
+- **THEN** its reminder counts from 1 March
+
+#### Scenario: Nothing above has a date
+- **WHEN** the parent's due date is cleared and no task above has one
+- **THEN** the reminder is kept without a firing time, and the panel says it is not scheduled because neither the task nor a task above it has a due date
+
+#### Scenario: Reminders saved before the change
+- **WHEN** a device syncs holding a relative reminder on an undated subtask saved without a firing time, under a parent with a due date
+- **THEN** the device writes the firing time it counts to; when that time has already passed the reminder is written dismissed, so nothing fires late
+
+#### Scenario: Another member moves a shared parent
+- **WHEN** another member moves the due date of a parent in a shared project and this device syncs
+- **THEN** this device recomputes its own reminders on the parent's undated subtasks
 
 ### Requirement: Absolute reminders
 An absolute reminder SHALL fire at a moment chosen by the user, independent of the task's due date, and SHALL be displayed in the viewer's local time zone. Changing the task's due date SHALL not move an absolute reminder.
@@ -184,7 +216,7 @@ Settings SHALL offer, per device, enabling and disabling push notifications, the
 - **THEN** the explanation names the iPhone's Settings, not Android's
 
 ### Requirement: Reminders in the Trash and archived projects
-A reminder SHALL not be delivered, in the app, by push, through a notification channel or by a native shell's device-scheduled notifications, while its task is deleted or while the task's project or any ancestor project is deleted or archived. Suppression SHALL not record delivery or dismissal, so after a restore or unarchiving a reminder fires at its time, and one whose time passed meanwhile is delivered once on the next check. Devices SHALL apply the rule from local data offline; it converges because it derives from synced deletion times and archived flags. The web app and the server SHALL apply the same rule, pinned by shared vectors.
+A reminder SHALL not be delivered, in the app, by push, through a notification channel or by a native shell's device-scheduled notifications, while its task, or a task above it, is deleted or while the task's project or any ancestor project is deleted or archived. Suppression SHALL not record delivery or dismissal, so after a restore or unarchiving a reminder fires at its time, and one whose time passed meanwhile is delivered once on the next check. Devices SHALL apply the rule from local data offline; it converges because it derives from synced deletion times and archived flags. The web app and the server SHALL apply the same rule, pinned by shared vectors.
 
 #### Scenario: Task in a trashed project
 - **WHEN** a reminder falls due on a task whose project is in the Trash
@@ -213,6 +245,14 @@ A reminder SHALL not be delivered, in the app, by push, through a notification c
 #### Scenario: Unarchived after the firing time
 - **WHEN** the project is unarchived after a reminder's firing time passed while it was archived
 - **THEN** the reminder is delivered once on the next check and not again, and a reminder whose time is still ahead fires on time
+
+#### Scenario: Subtask under a task in the Trash
+- **WHEN** a reminder falls due on an open subtask whose parent was moved to the Trash on its own
+- **THEN** it is not delivered and not marked delivered, and it is delivered once after the parent is restored
+
+#### Scenario: Subtask under a completed parent
+- **WHEN** a reminder that counts from its parent's due date falls due while the parent is completed
+- **THEN** it is not delivered until the parent is reopened (`subtasks` kept subtasks)
 
 ### Requirement: Test notifications confirm arrival
 A test push SHALL be shown as a system notification even while the app is in front, SHALL not replace an earlier test notification, SHALL carry no task content, and SHALL be reported back to any open window of the app on that device. Settings SHALL say "received" only after that report and, if none arrives within a short wait, SHALL say the push was accepted but not seen on this device, with likely causes.
@@ -307,7 +347,7 @@ The reminder field SHALL show and accept reminder dates and times in the user's 
 - **THEN** the reminder toast shows the time on a 24-hour clock
 
 ### Requirement: Deadline reminders
-A reminder of kind `deadline` SHALL fire at 09:00, in the local time zone of the device that computes it, on the task's deadline plus its offset in minutes (negative means before). It SHALL have no firing time while the task has no deadline and SHALL NOT move when the due date changes. The device that changes the deadline SHALL recompute the firing time of every live deadline reminder of that task in the same batch, so both converge from one edit.
+A reminder of kind `deadline` SHALL fire at 09:00, in the local time zone of the device that computes it, on the task's deadline plus its offset in minutes (negative means before). A task without a deadline of its own SHALL count from the deadline of the nearest task above it that has one, as relative reminders do with the due date. It SHALL have no firing time while the task has no deadline and SHALL NOT move when the due date changes. The device or server that changes the deadline SHALL recompute the firing time of every live deadline reminder of that task, and of the subtasks below it that count from it, in the same batch, so all converge from one edit.
 
 #### Scenario: Add a deadline reminder
 - **WHEN** a task has the deadline 2026-11-06 and the user adds a reminder "1 day before the deadline"
@@ -328,6 +368,10 @@ A reminder of kind `deadline` SHALL fire at 09:00, in the local time zone of the
 #### Scenario: Older client leaves it alone
 - **WHEN** a device running a client that predates this kind receives a deadline reminder and reschedules the task's due date
 - **THEN** it stores and forwards the reminder untouched and recomputes only the relative reminders it knows, so the deadline reminder keeps its firing time
+
+#### Scenario: Subtask counts from the parent's deadline
+- **WHEN** a task has the deadline 2027-06-30 and its subtask without a deadline gets a reminder "1 day before the deadline"
+- **THEN** the reminder fires on 2027-06-29 at 09:00, and on 2027-07-30 once the parent's deadline moves to 2027-07-31
 
 ### Requirement: Reminders created with their task
 A reminder MAY be written in the same operation set as the task it belongs to, for example from a quick-add line or `ot add`. A relative reminder in that set SHALL carry the firing time computed from the task's due date in the same set (09:00 for a date-only due), and an absolute reminder SHALL carry the moment chosen. The set SHALL be applied locally as one transaction, queued as one upload, and SHALL converge like any reminder written later.
