@@ -2503,6 +2503,7 @@
   "How people who share a project with you see you.": "Com et veuen les persones que comparteixen un projecte amb tu.",
   "How quick add reads what you type, and where new tasks go.": "Com interpreta l’afegiment ràpid el que escrius, i on van les tasques noves.",
   "How quick add reads what you type, on this device.": "Com interpreta l’afegiment ràpid el que escrius, en aquest dispositiu.",
+  "How they reach you": "Com t’arriben",
   "How to connect a calendar app": "Com connectar una aplicació de calendari",
   "How to install": "Com s’instal·la",
   "How to use it": "Com fer-la servir",
@@ -4158,6 +4159,7 @@
   "Pending": "Pendent",
   "Pending invite links": "Enllaços d’invitació pendents",
   "People": "Persones",
+  "Go to People": "Ves a Persones",
   "People can connect a CalDAV, Google or Microsoft calendar; tasks and events stay in step.": "Es pot connectar un calendari CalDAV, de Google o de Microsoft; les tasques i els esdeveniments queden sincronitzats.",
   "People can let an app or agent with a dedicated token change their tasks.": "Cada persona pot permetre que una aplicació o un agent amb un token dedicat canviï les seves tasques.",
   "People can send their notifications to ntfy, Pushover, Gotify or a webhook.": "Cada persona pot enviar les seves notificacions a ntfy, Pushover, Gotify o un webhook.",
@@ -8732,5 +8734,6 @@
   "Hide completed": "Amaga les completades",
   "Collapse all subtasks": "Plega totes les subtasques",
   "Expand all subtasks": "Desplega totes les subtasques",
-  "Go to People": "Ves a Persones"
+  "Ring on time": "Sona a l’hora",
+  "For phones that hold reminders back. Android lists them as alarms.": "Per a telèfons que retarden els recordatoris. Android els mostra com a alarmes."
 }

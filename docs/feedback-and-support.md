@@ -1,6 +1,6 @@
 ---
 title: Feedback and support
-summary: Where to report a problem or suggest an idea, where to talk to other people who use OpenTodo, how to star it on GitHub, and how to buy the maintainer a coffee.
+summary: Where to report a problem or suggest an idea, where to talk to other people who use OpenTodo, how to star it on GitHub, and where to support the project.
 audience: user
 section: Reference
 specs: [feedback, first-run, settings-navigation, whats-new]
@@ -35,9 +35,9 @@ If something stops you because of how you use a computer or phone (a screen read
 
 [Star OpenTodo on GitHub](https://github.com/OpenTodoApp/OpenTodo). Stars are how many people discover open-source projects, so a star is a real help. Telling a friend who pays for a task app works too.
 
-## Buy me a coffee
+## Support OpenTodo
 
-If OpenTodo saves you a subscription, [a coffee](https://buymeacoffee.com/pixari) helps keep it going, or you can [sponsor it on GitHub](https://github.com/sponsors/pixari). It is entirely optional: OpenTodo has no paid plan and every feature is free.
+OpenTodo has no paid plan and every feature is free. The ways to support the project are on [Support OpenTodo](https://open-todo.app/support/).
 
 ## Settings → About
 

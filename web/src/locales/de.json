@@ -2285,6 +2285,7 @@
   "How often": "Wie oft",
   "How people who share a project with you see you.": "Wie dich Personen sehen, die ein Projekt mit dir teilen.",
   "How quick add reads what you type, on this device.": "Wie die Schnelleingabe liest, was du tippst, auf diesem Gerät.",
+  "How they reach you": "Wie sie dich erreichen",
   "How to connect a calendar app": "So verbindest du eine Kalender-App",
   "How to install": "So installierst du",
   "How to use it": "So nutzt du sie",
@@ -3614,6 +3615,7 @@
   "Pending": "Ausstehend",
   "Pending invite links": "Offene Einladungslinks",
   "People": "Personen",
+  "Go to People": "Zu Personen",
   "People can connect a CalDAV, Google or Microsoft calendar; tasks and events stay in step.": "Personen können einen CalDAV-, Google- oder Microsoft-Kalender verbinden; Aufgaben und Termine bleiben im Einklang.",
   "People can send their notifications to ntfy, Pushover, Gotify or a webhook.": "Alle können ihre Benachrichtigungen an ntfy, Pushover, Gotify oder einen Webhook senden.",
   "People can subscribe to calendar addresses and get a private feed of their tasks.": "Leute können Kalenderadressen abonnieren und einen privaten Feed ihrer Aufgaben erhalten.",
@@ -8732,5 +8734,6 @@
   "Hide completed": "Erledigte ausblenden",
   "Collapse all subtasks": "Alle Unteraufgaben einklappen",
   "Expand all subtasks": "Alle Unteraufgaben ausklappen",
-  "Go to People": "Zu Personen"
+  "Ring on time": "Pünktlich klingeln",
+  "For phones that hold reminders back. Android lists them as alarms.": "Für Handys, die Erinnerungen zurückhalten. Android führt sie als Wecker."
 }

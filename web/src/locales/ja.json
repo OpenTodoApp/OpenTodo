@@ -2263,6 +2263,7 @@
   "How often": "頻度",
   "How people who share a project with you see you.": "プロジェクトを共有している人にどう表示されるか。",
   "How quick add reads what you type, on this device.": "この端末でクイック追加が入力をどう読み取るか。",
+  "How they reach you": "届け方",
   "How to connect a calendar app": "カレンダーアプリの接続方法",
   "How to install": "インストール方法",
   "How to use it": "使い方",
@@ -3653,6 +3654,7 @@
   "Pending": "保留中",
   "Pending invite links": "保留中の招待リンク",
   "People": "メンバー",
+  "Go to People": "メンバーへ移動",
   "People can connect a CalDAV, Google or Microsoft calendar; tasks and events stay in step.": "CalDAV、Google、Microsoft のカレンダーを接続でき、タスクと予定が同期されます。",
   "People can send their notifications to ntfy, Pushover, Gotify or a webhook.": "通知を ntfy、Pushover、Gotify、Webhook に送れます。",
   "People can subscribe to calendar addresses and get a private feed of their tasks.": "カレンダーのアドレスを購読して、自分のタスクの非公開フィードを受け取れます。",
@@ -8732,5 +8734,6 @@
   "Hide completed": "完了を隠す",
   "Collapse all subtasks": "すべてのサブタスクを折りたたむ",
   "Expand all subtasks": "すべてのサブタスクを展開",
-  "Go to People": "メンバーへ移動"
+  "Ring on time": "時間どおりに鳴らす",
+  "For phones that hold reminders back. Android lists them as alarms.": "リマインダーを遅らせる端末向け。Android ではアラームとして表示されます。"
 }

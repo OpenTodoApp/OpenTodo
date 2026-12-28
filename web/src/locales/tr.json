@@ -2349,6 +2349,7 @@
   "How people who share a project with you see you.": "Sizinle bir projeyi paylaşan kişilerin sizi nasıl gördüğü.",
   "How quick add reads what you type, and where new tasks go.": "Hızlı ekle’nin yazdıklarınızı nasıl okuduğu ve yeni görevlerin nereye gittiği.",
   "How quick add reads what you type, on this device.": "Bu cihazda hızlı ekle’nin yazdıklarınızı nasıl okuduğu.",
+  "How they reach you": "Size nasıl ulaşır",
   "How to connect a calendar app": "Takvim uygulaması nasıl bağlanır",
   "How to install": "Nasıl kurulur",
   "How to use it": "Nasıl kullanılır",
@@ -3919,6 +3920,7 @@
   "Pending": "Bekliyor",
   "Pending invite links": "Bekleyen davet bağlantıları",
   "People": "Kişiler",
+  "Go to People": "Kişiler’e git",
   "People can connect a CalDAV, Google or Microsoft calendar; tasks and events stay in step.": "Kişiler CalDAV, Google veya Microsoft takvimi bağlayabilir; görevler ve etkinlikler eşitlenir.",
   "People can send their notifications to ntfy, Pushover, Gotify or a webhook.": "Kişiler bildirimlerini ntfy, Pushover, Gotify veya bir webhook’a gönderebilir.",
   "People can subscribe to calendar addresses and get a private feed of their tasks.": "Kişiler takvim adreslerine abone olup görevlerinin gizli bir akışını alabilir.",
@@ -8732,5 +8734,6 @@
   "Hide completed": "Tamamlananları gizle",
   "Collapse all subtasks": "Tüm alt görevleri daralt",
   "Expand all subtasks": "Tüm alt görevleri genişlet",
-  "Go to People": "Kişiler’e git"
+  "Ring on time": "Zamanında çal",
+  "For phones that hold reminders back. Android lists them as alarms.": "Hatırlatıcıları geciktiren telefonlar için. Android bunları alarm olarak gösterir."
 }

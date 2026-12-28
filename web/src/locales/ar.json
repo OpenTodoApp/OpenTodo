@@ -2354,6 +2354,7 @@
   "How people who share a project with you see you.": "كيف يراك من يشاركونك مشروعًا.",
   "How quick add reads what you type, and where new tasks go.": "كيف تقرأ الإضافة السريعة ما تكتبه، وأين تذهب المهام الجديدة.",
   "How quick add reads what you type, on this device.": "كيف تقرأ الإضافة السريعة ما تكتبه، على هذا الجهاز.",
+  "How they reach you": "كيف تصلك",
   "How to connect a calendar app": "كيفية ربط تطبيق تقويم",
   "How to install": "كيفية التثبيت",
   "How to use it": "كيفية الاستخدام",
@@ -3881,6 +3882,7 @@
   "Pending": "معلّق",
   "Pending invite links": "روابط الدعوة المعلّقة",
   "People": "الأشخاص",
+  "Go to People": "الانتقال إلى الأشخاص",
   "People can connect a CalDAV, Google or Microsoft calendar; tasks and events stay in step.": "يمكن للناس ربط تقويم CalDAV أو Google أو Microsoft؛ وتبقى المهام والأحداث متوافقة.",
   "People can send their notifications to ntfy, Pushover, Gotify or a webhook.": "يمكن للناس إرسال إشعاراتهم إلى ntfy أو Pushover أو Gotify أو Webhook.",
   "People can subscribe to calendar addresses and get a private feed of their tasks.": "يمكن للناس الاشتراك في عناوين التقويم والحصول على خلاصة خاصة بمهامهم.",
@@ -8732,5 +8734,6 @@
   "Hide completed": "إخفاء المكتملة",
   "Collapse all subtasks": "طي كل المهام الفرعية",
   "Expand all subtasks": "توسيع كل المهام الفرعية",
-  "Go to People": "الانتقال إلى الأشخاص"
+  "Ring on time": "رنين في الوقت",
+  "For phones that hold reminders back. Android lists them as alarms.": "للهواتف التي تؤخر التذكيرات. يعرضها أندرويد كمنبهات."
 }

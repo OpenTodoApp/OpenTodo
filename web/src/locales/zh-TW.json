@@ -2504,6 +2504,7 @@
   "How people who share a project with you see you.": "與你共用專案的人如何看待你。",
   "How quick add reads what you type, and where new tasks go.": "快速新增如何解讀你輸入的內容，以及新任務的去向。",
   "How quick add reads what you type, on this device.": "快速新增如何在這部裝置上解讀你輸入的內容。",
+  "How they reach you": "如何送達",
   "How to connect a calendar app": "如何連接行事曆應用程式",
   "How to install": "如何安裝",
   "How to use it": "使用方式",
@@ -4159,6 +4160,7 @@
   "Pending": "待處理",
   "Pending invite links": "待處理的邀請連結",
   "People": "人員",
+  "Go to People": "前往人員",
   "People can connect a CalDAV, Google or Microsoft calendar; tasks and events stay in step.": "人員可連結 CalDAV、Google 或 Microsoft 行事曆；任務與活動即可保持同步。",
   "People can let an app or agent with a dedicated token change their tasks.": "人員可允許持有專屬權杖的應用程式或代理程式變更其任務。",
   "People can send their notifications to ntfy, Pushover, Gotify or a webhook.": "人員可將通知傳送至 ntfy、Pushover、Gotify 或 webhook。",
@@ -8732,5 +8734,6 @@
   "Hide completed": "隱藏已完成",
   "Collapse all subtasks": "收合所有子任務",
   "Expand all subtasks": "展開所有子任務",
-  "Go to People": "前往人員"
+  "Ring on time": "準時響起",
+  "For phones that hold reminders back. Android lists them as alarms.": "適用於會延遲提醒的手機。Android 會將其列為鬧鐘。"
 }

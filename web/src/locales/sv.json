@@ -2470,6 +2470,7 @@
   "How people who share a project with you see you.": "Hur personer som delar ett projekt med dig ser dig.",
   "How quick add reads what you type, and where new tasks go.": "Hur snabbinmatningen tolkar det du skriver, och vart nya uppgifter hamnar.",
   "How quick add reads what you type, on this device.": "Hur snabbinmatningen tolkar det du skriver, på den här enheten.",
+  "How they reach you": "Hur de når dig",
   "How to connect a calendar app": "Så ansluter du en kalenderapp",
   "How to install": "Så installerar du",
   "How to use it": "Så använder du den",
@@ -4109,6 +4110,7 @@
   "Pending": "Väntar",
   "Pending invite links": "Väntande inbjudningslänkar",
   "People": "Personer",
+  "Go to People": "Gå till Personer",
   "People can connect a CalDAV, Google or Microsoft calendar; tasks and events stay in step.": "Personer kan ansluta en CalDAV-, Google- eller Microsoft-kalender; uppgifter och händelser hålls i takt.",
   "People can let an app or agent with a dedicated token change their tasks.": "Personer kan låta en app eller agent med en egen token ändra deras uppgifter.",
   "People can send their notifications to ntfy, Pushover, Gotify or a webhook.": "Personer kan skicka sina aviseringar till ntfy, Pushover, Gotify eller en webhook.",
@@ -8732,5 +8734,6 @@
   "Hide completed": "Dölj klara",
   "Collapse all subtasks": "Fäll ihop alla deluppgifter",
   "Expand all subtasks": "Fäll ut alla deluppgifter",
-  "Go to People": "Gå till Personer"
+  "Ring on time": "Ring i tid",
+  "For phones that hold reminders back. Android lists them as alarms.": "För telefoner som håller tillbaka påminnelser. Android visar dem som alarm."
 }

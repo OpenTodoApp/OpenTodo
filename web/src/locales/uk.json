@@ -2556,6 +2556,7 @@
   "How people who share a project with you see you.": "Як вас бачать люди, які діляться з вами проєктом.",
   "How quick add reads what you type, and where new tasks go.": "Як швидко додавання читає те, що ви вводите, і куди потрапляють нові завдання.",
   "How quick add reads what you type, on this device.": "Як швидко додавання читає те, що ви вводите, на цьому пристрої.",
+  "How they reach you": "Як вони до вас доходять",
   "How to connect a calendar app": "Як підключити застосунок календаря",
   "How to install": "Як встановити",
   "How to use it": "Як користуватися",
@@ -4239,6 +4240,7 @@
   "Pending": "Очікує",
   "Pending invite links": "Активні запрошення",
   "People": "Люди",
+  "Go to People": "Перейти до людей",
   "People can connect GitHub, Jira, Linear and more; the server polls them.": "Користувачі можуть підключити GitHub, Jira, Linear та інші сервіси, а сервер періодично перевірятиме їх.",
   "People can connect a CalDAV, Google or Microsoft calendar; tasks and events stay in step.": "Люди можуть підключатися до календаря CalDAV, Google або Microsoft; завдання та події залишаються в курсі.",
   "People can let an app or agent with a dedicated token change their tasks.": "Люди можуть дозволити програмі або агенту з виділеним токеном змінювати їхні завдання.",
@@ -8732,5 +8734,6 @@
   "Hide completed": "Сховати виконані",
   "Collapse all subtasks": "Згорнути всі підзавдання",
   "Expand all subtasks": "Розгорнути всі підзавдання",
-  "Go to People": "Перейти до людей"
+  "Ring on time": "Дзвонити вчасно",
+  "For phones that hold reminders back. Android lists them as alarms.": "Для телефонів, що затримують нагадування. Android покаже їх як будильники."
 }
