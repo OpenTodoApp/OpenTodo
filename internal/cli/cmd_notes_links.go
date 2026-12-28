@@ -2,8 +2,10 @@ package cli
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
+	"slices"
 	"strings"
 
 	"github.com/OpenTodoApp/opentodo/internal/notelinks"
@@ -61,7 +63,11 @@ func notesLinks(a *App, ctx context.Context, g *globalFlags, args []string) erro
 	if err != nil {
 		return err
 	}
-	out := computeNoteLinks(rows, r)
+	people, err := s.linkedPeople(ctx, r)
+	if err != nil {
+		return err
+	}
+	out := computeNoteLinks(rows, r, people)
 	if g.json {
 		return a.printJSON(out)
 	}
@@ -70,21 +76,46 @@ func notesLinks(a *App, ctx context.Context, g *globalFlags, args []string) erro
 }
 
 // computeNoteLinks reads the links of r's text and the rows whose text links to r.
-func computeNoteLinks(rows []noteRow, r *noteRow) noteLinksOut {
+// people are the names of the saved people it may link to, by id.
+func computeNoteLinks(rows []noteRow, r *noteRow, people map[string]string) noteLinksOut {
 	byKey := make(map[string]*noteRow, len(rows))
 	for i := range rows {
 		byKey[rows[i].kind+":"+rows[i].id] = &rows[i]
 	}
-	self := r.kind + ":" + r.id
-	out := noteLinksOut{Kind: r.kind, ID: r.id, Title: r.shownTitle(), Links: []noteLinkOut{}, LinkedFrom: []noteLinkedFrom{}}
+	out := noteLinksOut{Kind: r.kind, ID: r.id, Title: r.shownTitle(), Links: []noteLinkOut{}, LinkedFrom: linkedFrom(rows, r.kind+":"+r.id)}
 	for _, l := range notelinks.Targets(r.searchText) {
 		o := noteLinkOut{Kind: l.Kind, ID: l.ID, Title: l.Label}
 		if t, ok := byKey[l.Key()]; ok {
 			o.Title, o.Available = t.shownTitle(), true
+		} else if name, ok := people[l.ID]; ok && l.Kind == notelinks.KindPerson {
+			o.Title, o.Available = name, true
 		}
 		out.Links = append(out.Links, o)
 	}
-	// rows are newest first, so linked references are too.
+	return out
+}
+
+// linkedPeople is the names of the saved people when r links to one, by id;
+// none for a token that may not read people, whose links read "not found".
+func (s *noteSession) linkedPeople(ctx context.Context, r *noteRow) (map[string]string, error) {
+	if !slices.ContainsFunc(notelinks.Targets(r.searchText), func(l notelinks.Link) bool { return l.Kind == notelinks.KindPerson }) {
+		return nil, nil
+	}
+	rows, err := s.people(ctx)
+	if ee, ok := errors.AsType[*exitError](err); ok && ee.code == ExitNotPermitted {
+		return nil, nil
+	}
+	names := make(map[string]string, len(rows))
+	for _, p := range rows {
+		names[p.ID] = p.Name
+	}
+	return names, err
+}
+
+// linkedFrom lists the rows whose text links to the item self ("<kind>:<id>");
+// rows are newest first, so linked references are too.
+func linkedFrom(rows []noteRow, self string) []noteLinkedFrom {
+	out := []noteLinkedFrom{}
 	for i := range rows {
 		src := &rows[i]
 		if src.kind+":"+src.id == self {
@@ -92,7 +123,7 @@ func computeNoteLinks(rows []noteRow, r *noteRow) noteLinksOut {
 		}
 		for _, l := range notelinks.Targets(src.searchText) {
 			if l.Key() == self {
-				out.LinkedFrom = append(out.LinkedFrom, noteLinkedFrom{Kind: src.kind, ID: src.id, Title: src.shownTitle()})
+				out = append(out, noteLinkedFrom{Kind: src.kind, ID: src.id, Title: src.shownTitle()})
 				break
 			}
 		}

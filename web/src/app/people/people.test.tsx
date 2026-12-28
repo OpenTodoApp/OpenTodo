@@ -1,12 +1,13 @@
 // @vitest-environment happy-dom
 // OpenSpec change people: All people, a person's page, and the switch.
 import 'fake-indexeddb/auto'
+import { act } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, ApiError } from '../../lib/api'
 import { addDaysISO, logicalToday } from '../../lib/dates'
 import { db, useDatabase } from '../../lib/db'
 import { mutate, resetDeviceId } from '../../lib/ops'
-import { addTaskWith, createPerson } from '../../lib/personActions'
+import { addTaskWith, createPerson, tiePeople } from '../../lib/personActions'
 import { setPeopleOn } from '../../lib/peoplePrefs'
 import { setCurrentUserId } from '../../lib/sharing'
 import type { CalendarConnection, CalendarEvent } from '../../lib/types'
@@ -121,7 +122,7 @@ describe('People', () => {
     const r = await render(<ImportPeople people={await db.people.toArray()} onClose={() => {}} />)
     const books = () => [...document.querySelectorAll<HTMLElement>('[data-import-from] button')]
     await waitFor(() => books().length > 1, 'the accounts')
-    expect(books().map((b) => b.textContent)).toEqual(['iCloud', 'Other address book…', 'vCard file (.vcf)…'])
+    expect(books().map((b) => b.textContent)).toEqual(['iCloud', 'Other address book…', 'vCard file (.vcf)…', 'OpenTodo People (.json)…'])
     await click(books()[0])
     await waitFor(() => !!document.querySelector('[data-testid="import-people"]')?.textContent?.includes('no address book'), 'why it failed')
     await click(books()[0])
@@ -135,6 +136,43 @@ describe('People', () => {
     await waitFor(async () => (await db.people.count()) === 2, 'Ada')
     expect((await db.people.toArray()).find((p) => p.id !== marco.id)?.name).toBe('Ada')
     await r.unmount()
+  })
+
+  // people-import D3
+  it('reads the export of OpenTodo People, with everybody new chosen, and refuses another file', async () => {
+    await setPeopleOn(true)
+    vi.spyOn(api.calendarSyncSwitch, 'get').mockResolvedValue({ enabled: false, google: false, max_connections: 3 })
+    const export_ = JSON.stringify({ app: 'OpenTodo People', people: [{ id: 1, name: 'Ada' }, { id: 2, name: 'Bo' }], cards: { 1: 'a', 2: 'b' } })
+    const pick = async (text: string) => {
+      const input = document.querySelector<HTMLInputElement>('[data-people-own-file]')!
+      Object.defineProperty(input, 'value', { configurable: true, writable: true, value: '' })
+      Object.defineProperty(input, 'files', { configurable: true, value: [new File([text], 'people.json')] })
+      await act(async () => { input.dispatchEvent(new Event('change', { bubbles: true })) })
+    }
+    const boxes = () => [...document.querySelectorAll<HTMLInputElement>('[data-people-found] input')]
+    const first = await render(<ImportPeople people={[]} onClose={() => {}} />)
+    await pick('{"tasks":[]}')
+    await waitFor(() => !!document.querySelector('[data-testid="import-people"]')?.textContent?.includes('Everything (JSON)'), 'the refusal')
+    await pick(export_)
+    await waitFor(() => boxes().length === 2, 'the people')
+    expect(boxes().map((b) => b.checked)).toEqual([true, true])
+    await click(boxes()[1])
+    await click(document.querySelector<HTMLElement>('[data-people-import]')!)
+    await waitFor(async () => (await db.people.count()) === 1, 'Ada')
+    await first.unmount()
+    const again = await render(<ImportPeople people={await db.people.toArray()} onClose={() => {}} />)
+    await pick(export_)
+    await waitFor(() => boxes().length === 2, 'the same people')
+    expect(boxes().map((b) => b.checked)).toEqual([false, true])
+    expect(document.querySelector('[data-people-found] li')!.textContent).toContain('Already in People')
+    await click(document.querySelector<HTMLElement>('[data-people-import]')!)
+    await waitFor(async () => (await db.people.count()) === 2, 'Bo')
+    await again.unmount()
+    const third = await render(<ImportPeople people={await db.people.toArray()} onClose={() => {}} />)
+    await pick(export_)
+    await waitFor(() => !!document.querySelector('[data-testid="import-people"]')?.textContent?.includes('already in People'), 'nobody left')
+    expect(document.querySelector('[data-people-import]')).toBeNull()
+    await third.unmount()
   })
 
   it('says when the person is gone', async () => {
@@ -212,6 +250,93 @@ describe('In touch', () => {
     at<HTMLFormElement>('form').requestSubmit()
     await waitFor(async () => !!(await db.people.get(mum.id))!.dates?.length, 'saved')
     expect((await db.people.get(mum.id))!.dates).toEqual([{ kind: 'birthday', label: '', date: '--01-05' }])
+    await r.unmount()
+  })
+})
+
+// people-orbit
+describe('Around you', () => {
+  const at = <T extends Element>(q: string) => document.querySelector<T>(q)!
+  const choose = async (q: string, value: string) => {
+    const el = at<HTMLSelectElement>(q)
+    el.value = value
+    await act(async () => { el.dispatchEvent(new Event('change', { bubbles: true })) })
+  }
+  const say = async (name: string, patch: Record<string, unknown> = {}) => { const p = await add(name); await mutate('person', p.id, patch); return p.id }
+
+  it('says what is missing, then has everyone with a rhythm in the picture and the list', async () => {
+    await setPeopleOn(true)
+    await say('Yusuf')
+    setPeopleView('orbit')
+    const r = await render(<PeopleScreen />)
+    await waitFor(() => !!r.container.querySelector('[data-empty-action]'), 'nobody has a rhythm')
+    await mutate('circle', 'c1', { name: 'Family', every: 7, position: 1 })
+    await mutate('circle', 'c2', { name: 'Work', every: 90, position: 2 })
+    const mum = await say('Mum', { circle_ids: ['c1'], heard_on: addDaysISO(logicalToday(), -9) })
+    const lena = await say('Lena', { circle_ids: ['c2'] })
+    await tiePeople((await db.people.get(mum))!, (await db.people.get(lena))!, 'friend')
+    const faces = () => [...r.container.querySelectorAll<HTMLElement>('[data-orbit-person]')].map((x) => x.dataset.orbitPerson)
+    await waitFor(() => faces().length === 2 && !!r.container.querySelector('[data-orbit-tie]'), 'two faces and a line')
+    expect(at(`[data-orbit-person="${mum}"]`).getAttribute('aria-label')).toBe('Mum, 9 days ago')
+    expect([...r.container.querySelectorAll('[data-orbit-list] li')].map((x) => x.textContent)).toEqual(['Mum9 days ago · Every week', 'LenaEvery 3 months'])
+    await choose('[data-orbit-circle]', 'c2')
+    await waitFor(() => faces().length === 1, 'one circle')
+    expect(faces()).toEqual([lena])
+    await r.unmount()
+  })
+
+  it('lists people by place', async () => {
+    await setPeopleOn(true)
+    for (const [name, lives_in] of [['Jonas', 'Berlin'], ['Marta', 'Lisbon'], ['Tom', 'lisbon']]) await say(name, { lives_in })
+    setPeopleView('places')
+    const r = await render(<PeopleScreen />)
+    const places = () => [...r.container.querySelectorAll('[data-place]')].map((x) => x.textContent)
+    await waitFor(() => places().length === 2, 'two places')
+    expect(places()).toEqual(['LisbonMartaTom', 'BerlinJonas'])
+    await r.unmount()
+  })
+
+  it('ties two people once, seen from both sides, and takes it away', async () => {
+    await setPeopleOn(true)
+    const giulia = await say('Giulia'), mum = await say('Mum')
+    const r = await render(<PeopleScreen id={giulia} />)
+    await waitFor(() => !!at('[data-person-ties] button'), 'the ties')
+    await click(at('[data-person-ties] button'))
+    await click(at('[data-tie-person]'))
+    await waitFor(() => !!at('[role="option"]'), 'who there is')
+    await click(at('[role="option"]'))
+    await waitFor(() => at('[data-tie-person]').textContent!.includes('Mum'), 'Mum')
+    await choose('[data-tie-kind]', 'parent')
+    await click(at('[data-tie-save]'))
+    await waitFor(() => !!at(`[data-person-tie="${mum}"]`)?.textContent?.includes('Parent'), 'Mum is the parent')
+    await r.rerender(<PeopleScreen id={mum} />)
+    await waitFor(() => !!at(`[data-person-tie="${giulia}"]`)?.textContent?.includes('Child'), 'Giulia is the child')
+    const [g, m] = [(await db.people.get(giulia))!, (await db.people.get(mum))!]
+    await tiePeople(m, g, 'penfriend')
+    await waitFor(() => !!at('[data-person-tie]')?.textContent?.includes('penfriend'), 'a word of their own')
+    expect(await db.personTies.count()).toBe(1)
+    await tiePeople(g, m, '')
+    await waitFor(() => !at('[data-person-tie]'), 'no tie')
+    await r.unmount()
+  })
+
+  it('keeps a place, finds its time zone, and offers a label used before', async () => {
+    const marta = (await db.people.get(await say('Marta', { details: [{ label: 'Shoe size', value: '39' }] })))!
+    const tom = (await db.people.get(await say('Tom')))!
+    const r = await render(<PersonForm person={tom} people={[marta, tom]} onClose={() => {}} />)
+    const place = at<HTMLInputElement>('[data-person-place]')
+    await type(place, 'Lisbon, Portugal')
+    await act(async () => { place.dispatchEvent(new FocusEvent('focusout', { bubbles: true })) })
+    expect(at<HTMLSelectElement>('[data-person-zone]').value).toBe('Europe/Lisbon')
+    await click(at('[data-person-add-detail]'))
+    expect(at<HTMLOptionElement>('datalist option').value).toBe('Shoe size')
+    const [label, value] = document.querySelectorAll<HTMLInputElement>('[data-person-detail] input')
+    await type(value, 'Flat white')
+    expect(at<HTMLButtonElement>('[data-person-save]').disabled).toBe(true)
+    await type(label, 'Coffee')
+    at<HTMLFormElement>('form').requestSubmit()
+    await waitFor(async () => !!(await db.people.get(tom.id))!.lives_in, 'saved')
+    expect(await db.people.get(tom.id)).toMatchObject({ lives_in: 'Lisbon, Portugal', timezone: 'Europe/Lisbon', details: [{ label: 'Coffee', value: 'Flat white' }] })
     await r.unmount()
   })
 })

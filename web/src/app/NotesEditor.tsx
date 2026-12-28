@@ -10,7 +10,7 @@ import { canRecord } from '../lib/voice/support'
 import { recordingFile } from '../lib/voice/recorder'
 import { openVoiceNote } from './notes/voiceNote'
 import { recordNoteSelection } from '../lib/noteSelection'
-import { Fragment, type RefObject, useEffect, useId, useRef, useState } from 'react'
+import { Fragment, type RefObject, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { closeHistory, undoDepth } from 'prosemirror-history'
 import { TextSelection, type Command } from 'prosemirror-state'
@@ -36,7 +36,9 @@ import { dailyNoteId } from '../lib/dailyNoteId'
 import { loadQuickAddSettings, resolveLanguages } from '../lib/nlp'
 import { habitRowsOf, habitStats } from '../lib/habits'
 import { useHabitsEnabled } from '../lib/habitPrefs'
-import { useMembershipMap, useProjects, useUserPrefsRow } from '../lib/localData'
+import { useMembershipMap, usePersonRows, useProjects, useUserPrefsRow } from '../lib/localData'
+import { usePeopleEnabled } from '../lib/peoplePrefs'
+import { namedPeople } from '../lib/persons'
 import { NO_TASKS, useLiveTasks } from '../lib/liveTasks'
 import { hrefOf, refOf } from '../lib/noteLinks'
 import { linkTaps } from '../lib/linkTap'
@@ -220,6 +222,9 @@ function useLinkPicker(o: { self: string; projectId: string | null; enabled: boo
   const tasks = useLiveTasks() ?? NO_TASKS
   const projects = useProjects()
   const notes = useNoteRows()
+  const peopleOn = usePeopleEnabled()
+  const saved = usePersonRows(peopleOn && o.enabled)
+  const people = useMemo(() => namedPeople(saved ?? []), [saved])
   const memberships = useMembershipMap()
   const scope = o.projectId && memberships.has(o.projectId) ? o.projectId : null
   const habits = useHabitsEnabled()
@@ -229,7 +234,7 @@ function useLinkPicker(o: { self: string; projectId: string | null; enabled: boo
   if (!o.enabled) return undefined
   return {
     candidates: (query) => {
-      const rows = withHabits(linkCandidates(query, { tasks, projects, notes, scope, self: o.self, untitled: t('Untitled note') }), tasks, habits)
+      const rows = withHabits(linkCandidates(query, { tasks, projects, notes, people, scope, self: o.self, untitled: t('Untitled note') }), tasks, habits)
       const day = dayCandidate(query, me, daily)
       return day && `note:${day.id}` !== o.self ? [day, ...rows.filter((r) => r.id !== day.id)].slice(0, MAX_LINK_ROWS) : rows
     },
