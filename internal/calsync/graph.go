@@ -172,7 +172,7 @@ var expandProperty = "singleValueExtendedProperties($filter=id eq '" + TaskPrope
 // and with it a page of 250 went past MaxBody) and without
 // lastModifiedDateTime, which calendarView does not allow in $select and only
 // the delta listing's changes read.
-const viewSelect = "id,subject,start,end,isAllDay,isCancelled,showAs,location,type,isOrganizer,attendees"
+const viewSelect = "id,subject,start,end,isAllDay,isCancelled,showAs,location,type,isOrganizer,attendees,organizer"
 
 // MicrosoftAccount is what discovery found for a Microsoft account.
 type MicrosoftAccount struct {

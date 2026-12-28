@@ -459,7 +459,7 @@ The [people you keep](people.md) and the open tasks with each:
 
 ```bash
 ot people                                                     # id, name, phone, email
-ot people show "Marco Bianchi"                                # how to reach them, what you keep, the open tasks in three groups
+ot people show "Marco Bianchi"                                # how to reach them, what you keep, the next meetings, the open tasks in three groups
 ot people add "Marco Bianchi" --phone "+49 30 5550 142" --about "Plumber" [--email A] [--remember text] [--nickname N] [--pin]
 ot people edit 7f3a --email marco@example.com                # only what you give changes
 ot people link "Marco Bianchi" 9c1e --waiting                 # or --talk; without either, something about them

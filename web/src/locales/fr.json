@@ -8606,5 +8606,6 @@
   "Hide from AI apps": "Masquer aux apps d’IA",
   "Show to AI apps": "Montrer aux apps d’IA",
   "{name} hidden from AI apps": "{name} : masqué aux apps d’IA",
-  "AI apps can see {name}": "Les apps d’IA peuvent voir {name}"
+  "AI apps can see {name}": "Les apps d’IA peuvent voir {name}",
+  "Next meetings": "Prochains rendez-vous"
 }

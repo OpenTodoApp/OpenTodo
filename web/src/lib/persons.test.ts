@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { OP_DEFAULTS } from '../generated/opSchema'
-import { alreadySaved, findPeople, livePeople, openCount, Persons, waysOf } from './persons'
+import { alreadySaved, findPeople, livePeople, mayMeet, openCount, Persons, waysOf } from './persons'
 import vectors from './persons.vectors.json'
 import type { Person, PersonLink, Task } from './types'
 
@@ -24,6 +24,16 @@ describe('what is open with a person', () => {
   it('counts every group', () => {
     expect(openCount({ waiting: [task('a')], talk: [], about: [task('b')] })).toBe(2)
     expect(openCount(undefined)).toBe(0)
+  })
+})
+
+describe('who is in a calendar event (people-in-meetings D3)', () => {
+  const people = (vectors.meetings.people as Row[]).map((p) => person(p.id as string, p.name as string, p))
+  const persons = new Persons(people, [])
+  it.each(vectors.meetings.cases)('$name', ({ title, guests, in: ids }) => {
+    const got = persons.in(title, guests)
+    expect(got.map((p) => p.id)).toEqual(ids)
+    for (const p of got) expect(mayMeet(p)(title, guests)).toBe(true)
   })
 })
 

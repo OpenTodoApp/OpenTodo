@@ -8606,5 +8606,6 @@
   "{name} hidden from AI apps": "أُخفي {name} عن تطبيقات الذكاء الاصطناعي",
   "{name} pinned": "ثُبّت {name}",
   "{name} unpinned": "أُلغي تثبيت {name}",
-  "{name} updated": "حُدّث {name}"
+  "{name} updated": "حُدّث {name}",
+  "Next meetings": "الاجتماعات القادمة"
 }

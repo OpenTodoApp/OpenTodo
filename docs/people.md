@@ -1,6 +1,6 @@
 ---
 title: People
-summary: "The people in your life beside your tasks: what you are waiting on, what to talk about and what to do for each, how to reach them, and import from a contacts file."
+summary: "The people in your life beside your tasks: what you are waiting on, what to talk about and what to do for each, how to reach them, who is in a meeting, and import from a contacts file."
 audience: user
 section: Reference
 specs: [people]
@@ -38,6 +38,16 @@ A person's page lists your open tasks with them, from every workspace:
 
 A task that already waits on a typed name appears on the page of the one person with that name or nickname. When two people share it, it appears on neither until you choose one.
 
+## In your calendar
+
+With your calendars in OpenTodo ([calendar sync](calendar-sync.md) or a [subscribed calendar](calendar-feeds.md)), open an event to see the saved people in it, each with the open tasks between you. Their page lists the next meetings with them under **Details**.
+
+- **An event with guests** shows a person whose email address, or else name or nickname, is among them.
+- **An event without guests** shows a person whose name or nickname is in the title, written the same way: "Lunch with Marco".
+- When two people fit, neither is shown.
+
+After you turn People on, a calendar brings its guests with its next refresh, for a subscribed one within the hour or with **Refresh now**.
+
 ## Import contacts
 
 ⋯ → **Import contacts** reads a vCard file (`.vcf`) of up to 50 MB and 5,000 contacts. The file is read on your device: only the people you choose are saved, and the rest never reach your server. Someone already in People is marked. One Undo takes the whole import back.
@@ -49,11 +59,11 @@ Photos and birthdays are not imported.
 
 ## Who can see them
 
-People are yours alone: they sync to your devices and never to other members, not even for a task in a shared project. With [end-to-end encryption](e2ee.md) on, names, contact details and notes are encrypted. AI apps see them only when you say so, below. Your [export](import-export.md) holds them, and importing it brings them back.
+People are yours alone: they sync to your devices and never to other members, not even for a task in a shared project. With [end-to-end encryption](e2ee.md) on, names, contact details and notes are encrypted. AI apps see them only when you say so, below. The guests of your calendar's events are kept on your server with the events, as readable as their titles, only while People is on, and shown to you alone, not to people you [share a calendar](shared-calendars.md) with. Your [export](import-export.md) holds your people, and importing it brings them back.
 
 ## Let AI apps see them
 
-AI apps you connect see nobody until you turn on **Settings → AI → AI apps → Let AI apps see my people**. An app may then read your people and the tasks open with each, and with a token that can make changes also add and change people and link tasks to them. **Hide from AI apps** in a person's ⋯ menu keeps that person out of every answer about people; a task that waits on them still shows the name, as it does for one you type. The [in-app assistant](assistant.md) and [agent accounts](mcp.md#agent-accounts) never see them, and with end-to-end encryption neither does an app. The tools are in [AI assistants (MCP)](mcp.md#people).
+AI apps you connect see nobody until you turn on **Settings → AI → AI apps → Let AI apps see my people**. An app may then read your people and the tasks open with each, and with a token that can make changes also add and change people and link tasks to them. An app that lists your calendar's events is told which saved people are in them, never who else is. **Hide from AI apps** in a person's ⋯ menu keeps that person out of every answer about people; a task that waits on them still shows the name, as it does for one you type. The [in-app assistant](assistant.md) and [agent accounts](mcp.md#agent-accounts) never see them, and with end-to-end encryption neither does an app. The tools are in [AI assistants (MCP)](mcp.md#people).
 
 ## From the terminal and the API
 

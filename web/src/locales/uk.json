@@ -8606,5 +8606,6 @@
   "{name} hidden from AI apps": "Приховано від застосунків ШІ: {name}",
   "{name} pinned": "Закріплено: {name}",
   "{name} unpinned": "Відкріплено: {name}",
-  "{name} updated": "Оновлено: {name}"
+  "{name} updated": "Оновлено: {name}",
+  "Next meetings": "Найближчі зустрічі"
 }

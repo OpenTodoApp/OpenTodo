@@ -8606,5 +8606,6 @@
   "Hide from AI apps": "Amaga a les apps d’IA",
   "Show to AI apps": "Mostra a les apps d’IA",
   "{name} hidden from AI apps": "{name}: amagat a les apps d’IA",
-  "AI apps can see {name}": "Les apps d’IA poden veure {name}"
+  "AI apps can see {name}": "Les apps d’IA poden veure {name}",
+  "Next meetings": "Properes reunions"
 }

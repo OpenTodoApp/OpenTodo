@@ -8606,5 +8606,6 @@
   "Hide from AI apps": "对 AI 应用隐藏",
   "Show to AI apps": "对 AI 应用显示",
   "{name} hidden from AI apps": "已对 AI 应用隐藏{name}",
-  "AI apps can see {name}": "AI 应用可以查看{name}"
+  "AI apps can see {name}": "AI 应用可以查看{name}",
+  "Next meetings": "接下来的会面"
 }

@@ -3143,6 +3143,7 @@
     "web/src/app/calendar/SidebarSchedule.tsx",
     "web/src/app/calendar/TodayAgenda.tsx",
     "web/src/app/calendar/eventActions.ts",
+    "web/src/app/people/PersonPage.tsx",
     "web/src/app/surfaces/useListView.ts",
     "web/src/app/surfaces/useTodayView.ts",
     "web/src/app/task-detail/EventLine.tsx",
@@ -12225,6 +12226,9 @@
   ],
   "Next due": [
     "web/src/app/ProjectsTable.tsx"
+  ],
+  "Next meetings": [
+    "web/src/app/people/PersonPage.tsx"
   ],
   "Next month": [
     "web/src/app/HabitHistory.tsx",
@@ -29228,6 +29232,7 @@
     "web/src/lib/nlp/reminders.ts"
   ],
   "{n} more": [
+    "web/src/app/calendar/EventPeople.tsx",
     "web/src/app/connections/ConnectionsGraph.tsx",
     "web/src/app/surfaces/listParts.ts"
   ],
