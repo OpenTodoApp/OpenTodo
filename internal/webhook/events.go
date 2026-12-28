@@ -199,6 +199,15 @@ func presentEntity(kind string, entity opsync.Entity) any {
 	if entity == nil {
 		return nil
 	}
+	if kind == "note" {
+		// The note a comment is on (agent-note-comments D5): the fields of a
+		// note event without its text and updated_at. The text goes only to
+		// webhooks that chose note events.
+		out := presentNote(entity, 0)
+		delete(out, "updated_at")
+		delete(out, "description")
+		return out
+	}
 	e := withoutDocValues(kind, entity)
 	if kind == "task" {
 		// Custom field values as one object, like the REST API (custom-fields D3);

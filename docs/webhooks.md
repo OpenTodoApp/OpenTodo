@@ -20,8 +20,8 @@ OpenTodo can notify other systems when your tasks and projects change: switch on
 | `task.completed` | `completed_at` goes from empty to a time |
 | `task.reopened` | `completed_at` goes from a time back to empty |
 | `task.deleted` | the task gets a tombstone (`deleted_at` is set) |
-| `comment.created` | a comment appears on a task (`created_at` is set) |
-| `comment.updated` | any other field of a comment changes (its text, a reply's parent, mentions, an edit time) |
+| `comment.created` | a comment appears on a task or on a passage of a [shared note](write-together.md#comment-on-a-passage) (`created_at` is set) |
+| `comment.updated` | any other field of a comment changes (its text, a reply's parent, mentions, an edit time, a note thread resolved or opened again) |
 | `comment.deleted` | the comment gets a tombstone (`deleted_at` is set) |
 | `note.created` | a standalone [note](notes.md) appears, sent once it has been quiet (see [Notes](#notes)) |
 | `note.updated` | any other field of a note changes, including a restore from the Trash; sent once it has been quiet |
@@ -40,7 +40,7 @@ Task and project events are derived on the server from the operation log, whatev
 - **One event per entity per batch.** A sync batch that creates a task and sets six fields produces one `task.created`, not seven events. When several rules apply the first wins, in this order: created, deleted, completed, reopened, archived, updated.
 - **Only real changes.** An edit that loses under last-writer-wins (an older offline change arriving after a newer one), a duplicate retry, or a write of the value the field already had produces no event.
 - **Offline edits fire when they sync.** A task completed on a phone in airplane mode fires `task.completed` when the phone reconnects. `time` in the payload is the time the server saw the change; the task's own `completed_at` is when you did it.
-- **Project filter.** A webhook can be limited to one project. Task events then fire only for tasks in that project (or moved into or out of it); comment events only for comments on a task in that project; project events only for that project.
+- **Project filter.** A webhook can be limited to one project. Task events then fire only for tasks in that project (or moved into or out of it); comment events only for comments on a task or a note in that project; project events only for that project.
 - Webhooks only see your own data.
 
 ## Payload (version 1)
@@ -97,6 +97,8 @@ Note events are opt-in: a webhook gets them only when you tick them in the **Not
 ```
 
 A comment event looks like a task event with two records. `data.comment` is the comment (`id`, `task_id`, `parent_id`, `author_id`, `body`, `mentions`, `guest_name`, `page_id`, `created_at`, `edited_at`, `deleted_at`). `data.task` is that task's current state, the same shape as in a `task.*` event, so a receiver can read the title and project without a second request. An edit lists `body` in `changes` with `from` and `to`. `source` and `device` are the same as for every other event: a comment an assistant wrote through an agent token has `source` `device` and a `device` that starts with `agent:`, so a receiver ignores the comments it wrote itself by that prefix. Adding a comment does not also fire `task.updated`.
+
+A comment on a passage of a note carries `data.note` instead of `data.task`: the note's `id`, `title`, `project_id`, `labels`, `workspace_id`, `created_at` and `deleted_at`. Its text is not included; subscribe to the note events for that, or read the note through the API. `data.comment` then has `note_id` instead of `task_id`, and the thread's first comment also has `anchor` (the passage as JSON text: `quote` and up to 24 characters `before` and `after` it) and `resolved_at` (null while the thread is open). Resolving or reopening a thread is a `comment.updated` of its first comment with `resolved_at` in `changes`. Comment events are sent at once; they do not wait for the note to be quiet. An assistant answers such a comment with the [note comment tools](mcp.md#comment-threads-on-notes).
 
 A task's `origin` (where it came from, `null` when unset; see [Where a task came from](capture.md#where-a-task-came-from)) travels like every field: a task created from a shared GitHub issue page arrives as `task.created` with `"origin": {"kind": "issue", "provider": "github", "id": "o/r#7", "url": "https://github.com/o/r/issues/7", "title": "…"}` in `data.task` and `"origin": {"from": null, "to": {…}}` in `changes`, so a receiver can link the task back to the issue without a second request.
 
