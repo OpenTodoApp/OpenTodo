@@ -1,0 +1,1 @@
+- **The lists use the whole outer display of an iPhone Duo again.** With the bar on the side, the rows were squeezed into the left half of the screen, because the room beside the status bar was kept twice.

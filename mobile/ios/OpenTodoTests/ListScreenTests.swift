@@ -61,6 +61,12 @@ final class ListScreenTests: XCTestCase {
         XCTAssertEqual(ListLook.more(try XCTUnwrap(s.view?.words), 50), s.view?.words.more.replacingOccurrences(of: "{count}", with: "50"))
     }
 
+    /// Search sits in the header of the tab bar's three lists only (#3793), as on the web phone's bar.
+    func testSearchIsInTheHeaderOfTheThreeLists() {
+        for route in ["/", "/today", "/upcoming"] { XCTAssertTrue(ListScreen.headerSearch.contains(FrameUi.tabOf(route)), route) }
+        for route in ["/project/p1", "/label/l1", "/anytime"] { XCTAssertFalse(ListScreen.headerSearch.contains(FrameUi.tabOf(route)), route) }
+    }
+
     /// Show full task titles (full-task-titles): the rows the view marks let their title wrap.
     func testShowFullTaskTitlesLetsTheTitleWrap() throws {
         let rows = try XCTUnwrap(try surface("list-detailed.json").view?.sections.flatMap(\.rows))

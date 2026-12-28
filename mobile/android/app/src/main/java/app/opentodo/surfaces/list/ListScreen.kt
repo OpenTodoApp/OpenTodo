@@ -93,18 +93,26 @@ import app.opentodo.kit.Tokens
 import app.opentodo.kit.UndoToast
 import app.opentodo.kit.rememberHaptics
 import app.opentodo.kit.rememberReducedMotion
+import androidx.compose.ui.res.stringResource
+import app.opentodo.R
+import app.opentodo.contract.ShellTab
+import app.opentodo.frame.FrameUi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.abs
+
+/** The lists whose header has Search beside the menu: the three lists of the tab bar (as the web phone's bar). */
+private val HEADER_SEARCH = setOf(ShellTab.INBOX, ShellTab.TODAY, ShellTab.UPCOMING)
 
 /**
  * A native list (native-today-android D3, native-lists-android D6): the page header over the
  * light (the accent, or the list's own colour), Today's tiles or Upcoming's week, the cards, the
  * sections with their events and rows in a lazy list keyed by id, the empty state, the hold menu,
- * the header's menu and the undo toast. [bottom] is the room the frame's tab bar takes.
+ * the header's menu and the undo toast. [bottom] is the room the frame's tab bar takes; [search],
+ * given on a phone only, puts Search beside the menu on the tab bar's lists.
  */
 @Composable
-fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier) {
+fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier, search: (() -> Unit)? = null) {
     val kit = Kit.current
     val view = surface.view
     val list = rememberLazyListState()
@@ -207,7 +215,11 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier) 
             )
         }
         PageHeader(view?.title ?: "", barShown, Modifier.align(Alignment.TopCenter), leading = {
-            view?.words?.drawer?.let { DrawerButton(it, surface::drawer) }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                view?.words?.drawer?.let { DrawerButton(it, surface::drawer) }
+                // Search beside the menu on the tab bar's lists (app-shell "Phone navigation", #3793); the frame passes it on a phone only.
+                if (search != null && FrameUi.tabOf(surface.route ?: "/today") in HEADER_SEARCH) SearchButton(stringResource(R.string.frame_search), search)
+            }
         }, trailing = {
             // The header's own action before its menu: the Inbox's Process (native-lists-polish D1).
             view?.primary?.let { b -> PrimaryButton(b.label) { surface.open(b.route) } }
