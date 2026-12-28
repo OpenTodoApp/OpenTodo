@@ -33,7 +33,7 @@ func main() {
 	var offline [2]atomic.Bool
 	for i := range phones {
 		dir := filepath.Join(os.Args[1], fmt.Sprint("phone", i))
-		if err := os.MkdirAll(dir, 0o750); err != nil {
+		if err := os.MkdirAll(dir, 0o750); err != nil { // #nosec G703 -- the folder the developer names on the command line
 			log.Fatal(err)
 		}
 		if phones[i], err = core.Start(ctx, dir, port+i, "0.0.0-dev"); err != nil {
@@ -70,5 +70,6 @@ func main() {
 		_ = json.NewEncoder(w).Encode(out)
 	})
 	fmt.Println("control on", port+2)
-	log.Fatal(http.ListenAndServe(fmt.Sprintf("127.0.0.1:%d", port+2), nil))
+	control := &http.Server{Addr: fmt.Sprintf("127.0.0.1:%d", port+2), ReadHeaderTimeout: 10 * time.Second}
+	log.Fatal(control.ListenAndServe())
 }

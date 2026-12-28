@@ -113,8 +113,7 @@ func Start(ctx context.Context, dir string, port int, version string) (*Core, er
 	}
 	c := &Core{t: t, addr: "127.0.0.1:" + strconv.Itoa(port), log: log, refused: map[string]int{}}
 	if err := c.open(ctx, dir); err != nil {
-		c.Close()
-		return nil, err
+		return nil, errors.Join(err, c.Close())
 	}
 	return c, nil
 }
@@ -171,12 +170,12 @@ func (c *Core) Listen() error {
 	if c.srv != nil {
 		client := http.Client{Timeout: 2 * time.Second, Transport: &http.Transport{DisableKeepAlives: true}}
 		if res, err := client.Get("http://" + c.addr + "/api/v1/health"); err == nil {
-			res.Body.Close()
+			_ = res.Body.Close()
 			if res.StatusCode == http.StatusOK {
 				return nil
 			}
 		}
-		c.srv.Close()
+		_ = c.srv.Close() // it no longer answers, so its socket is already gone
 		c.srv = nil
 	}
 	ln, err := net.Listen("tcp", c.addr)
@@ -195,16 +194,17 @@ func (c *Core) Listen() error {
 
 // Close stops the server and closes the data.
 func (c *Core) Close() error {
+	var errs []error
 	c.srvMu.Lock()
 	if c.srv != nil {
-		c.srv.Close()
+		errs = append(errs, c.srv.Close())
 		c.srv = nil
 	}
 	c.srvMu.Unlock()
 	if c.mirror != nil {
-		c.mirror.Close()
+		errs = append(errs, c.mirror.Close())
 	}
-	return c.t.Close()
+	return errors.Join(append(errs, c.t.Close())...)
 }
 
 func split(name string) (entity, id string, ok bool) {

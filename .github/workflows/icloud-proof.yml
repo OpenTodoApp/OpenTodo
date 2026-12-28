@@ -16,9 +16,13 @@ concurrency:
 
 jobs:
   build:
-    name: Build and start (Simulator)
+    name: ${{ matrix.sdk == 'iphoneos' && 'Build for a device (unsigned)' || 'Build and start (Simulator)' }}
     runs-on: xcode-27
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        sdk: [iphonesimulator, iphoneos]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -35,34 +39,47 @@ jobs:
         run: cd web && npm ci --no-audit --no-fund && npm run build
       - name: XcodeGen
         run: command -v xcodegen || brew install xcodegen
+      # Signed ad hoc, with no certificate: CloudKit stops an app that carries no entitlements.
       - name: Simulator app
+        if: matrix.sdk == 'iphonesimulator'
         run: |
           mobile/icloudproof/build.sh iphonesimulator
           cd mobile/icloudproof && xcodebuild -project OpenTodoProof.xcodeproj -scheme OpenTodoProof -configuration Debug \
-            -derivedDataPath build/dd -destination 'generic/platform=iOS Simulator' ARCHS=arm64 CODE_SIGNING_ALLOWED=NO -quiet build
+            -derivedDataPath build/dd -destination 'generic/platform=iOS Simulator' ARCHS=arm64 CODE_SIGN_IDENTITY=- -quiet build
       - name: Start it, ask its server, take pictures
+        if: matrix.sdk == 'iphonesimulator'
         run: |
-          sim=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | test("iOS-")) | .value[] | select(.name | startswith("iPhone"))] | last | .udid')
+          app=app.open-todo.icloudproof
+          health() { curl -fsS --retry 40 --retry-delay 1 --retry-all-errors http://localhost:47615/api/v1/health 2> /dev/null; }
+          mkdir -p shots
+          # The newest iPhone with one screen: a picture of an iPhone Duo needs a display named.
+          sim=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | test("iOS-")) | .value[] | select(.name | test("^iPhone") and (test("Duo") | not))] | last | .udid')
           xcrun simctl bootstatus "$sim" -b > /dev/null
           xcrun simctl install "$sim" mobile/icloudproof/build/dd/Build/Products/Debug-iphonesimulator/OpenTodoProof.app
-          mkdir -p shots
-          xcrun simctl launch --stdout="$PWD/shots/out.txt" --stderr="$PWD/shots/err.txt" "$sim" app.open-todo.icloudproof
-          for i in $(seq 30); do curl -fsS http://localhost:47615/api/v1/health && break; sleep 1; done
+          xcrun simctl launch --stdout="$PWD/shots/out.txt" --stderr="$PWD/shots/err.txt" "$sim" $app
+          health
           sleep 25
           xcrun simctl io "$sim" screenshot shots/first.png
-          xcrun simctl terminate "$sim" app.open-todo.icloudproof
-          xcrun simctl launch "$sim" app.open-todo.icloudproof
+          xcrun simctl terminate "$sim" $app
+          xcrun simctl launch "$sim" $app
+          health
           sleep 15
           xcrun simctl io "$sim" screenshot shots/again.png
-          curl -fsS http://localhost:47615/api/v1/health
+          health
+      - name: Why it stopped
+        if: failure() && matrix.sdk == 'iphonesimulator'
+        run: |
+          cp ~/Library/Logs/DiagnosticReports/OpenTodoProof* shots/ || true
+          xcrun simctl spawn booted log show --last 5m --style compact --predicate 'process == "OpenTodoProof"' | tail -400 > shots/log.txt || true
       - name: Device app, unsigned
+        if: matrix.sdk == 'iphoneos'
         run: |
           mobile/icloudproof/build.sh iphoneos
           cd mobile/icloudproof && xcodebuild -project OpenTodoProof.xcodeproj -scheme OpenTodoProof -configuration Release \
             -derivedDataPath build/dd -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO -quiet build
           du -sh build/dd/Build/Products/Release-iphoneos/OpenTodoProof.app
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
+        if: always() && matrix.sdk == 'iphonesimulator'
         with:
           name: icloud-proof
           path: shots
