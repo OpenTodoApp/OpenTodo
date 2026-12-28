@@ -5,12 +5,12 @@
 // through the list's own add, which reopens it (reusable-lists D3) with its toast and Undo.
 // Esc closes the list and keeps the text; it shows only while the field has focus.
 // The same list offers a project's open tasks in a next-action field (`kind: 'next'`,
-// OpenSpec change choose-next-action, #1950): ↓ in an empty field lists them all, a touch
-// screen lists them when the empty field gets focus, each row says what choosing it
-// changes, and the field is a combobox with a count of matches at all times.
+// OpenSpec change choose-next-action, #1950): the empty field lists them all as it gets
+// focus (next-action-choices-readable, #3837), ↓ moves into the list, each row says what
+// choosing it changes and wraps a long title whole, and the field is a combobox with a
+// count of matches at all times.
 import { type KeyboardEvent, useEffect, useId, useMemo, useState } from 'react'
 import { t } from '../../lib/i18n'
-import { touchOnly } from '../../lib/keyboardLikely'
 import { tickedMatches, type TickedItem } from '../../lib/tickedItems'
 import { Icon } from '../../ui'
 import { composing } from '../../lib/composeKey'
@@ -37,8 +37,9 @@ export function useTickedSuggest<I extends TickedItem>({ items, query, enabled, 
   const shown = matches.length > 0 && closedFor !== query
   // A new text starts with nothing chosen; an emptied field forgets an Esc.
   useEffect(() => { setActive(-1); if (!query.trim()) setClosedFor(null) }, [query])
-  // On a touch screen there is no ↓: the empty field lists its choices as it gets focus, nothing chosen.
-  useEffect(() => { setBrowsing(enabled && next && touchOnly() && !query.trim()) }, [enabled]) // eslint-disable-line react-hooks/exhaustive-deps -- on focus only
+  // The empty field lists its choices as it gets focus, nothing chosen (#3837): on a
+  // touch screen there is no ↓ to discover, and on a computer nothing said ↓ opens it.
+  useEffect(() => { setBrowsing(enabled && next && !query.trim()) }, [enabled]) // eslint-disable-line react-hooks/exhaustive-deps -- on focus only
 
   const pick = (item: I) => { setActive(-1); onPick(item) }
 
@@ -101,7 +102,9 @@ export function useTickedSuggest<I extends TickedItem>({ items, query, enabled, 
             // Keep focus in the field: the pick happens on mouse down.
             onMouseDown={(e) => { e.preventDefault(); pick(item) }} data-ticked-suggestion={item.id}>
             <Icon name={next ? 'circle' : 'rotate-ccw'} size="xs" className="text-faint" />
-            <span className="min-w-0 flex-1 truncate" data-suggestion-title>{item.title}</span>
+            {/* A next action is chosen by its whole title: it wraps instead of cutting
+                to one line with no way to read the rest (#3837). */}
+            <span className={next ? 'user-text min-w-0 flex-1 break-words' : 'min-w-0 flex-1 truncate'} data-suggestion-title>{item.title}</span>
             {hint && <span className="shrink-0 truncate text-meta text-faint" data-suggestion-hint>{hint}</span>}
           </li>
         )

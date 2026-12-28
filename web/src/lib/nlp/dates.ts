@@ -743,6 +743,7 @@ const HDOTM_RE = /^(\d{1,2})\.(\d{2})$/
 const H12_RE = /^(\d{1,2})(am|pm|a\.m\.|p\.m\.)$/
 const HH_RE = /^(\d{1,2})h(\d{2})?$/
 const H_RE = /^(\d{1,2})$/
+const MIN_RE = /^[0-5]\d$/
 
 function meridiem(tokens: readonly Token[], k: number, v: Vocabulary): { n: number; pm: boolean } | null {
   const pm = phraseAt(tokens, k, v.pm, `${v.code}:pm`)
@@ -775,11 +776,24 @@ function to24(h: number, pm: boolean): number {
   return pm ? h + 12 : h
 }
 
+/**
+ * "14 h 30" or "14 h" after an "at" word: "14h30" written with spaces, as French
+ * typography has it. Without the "at" word it may be a duration ("Courir 1 h 30").
+ */
+function spacedHourAt(tokens: readonly Token[], j: number): { time: string; n: number } | null {
+  const [hour, suffix, min] = [tokens[j], tokens[j + 1], tokens[j + 2]]
+  if (!suffix || suffix.quoted || suffix.norm !== 'h' || !H_RE.test(hour.norm) || Number(hour.norm) > 23) return null
+  const minutes = !!min && !min.quoted && MIN_RE.test(min.norm)
+  return { time: clock(Number(hour.norm), minutes ? Number(min.norm) : 0), n: minutes ? 3 : 2 }
+}
+
 function clockAt(tokens: readonly Token[], j: number, v: Vocabulary, o: { afterAt: boolean; hourSuffix: boolean; dotted?: boolean }): { time: string; n: number } | null {
   const t = tokens[j]
   if (!t || t.quoted) return null
   const half = halfAt(tokens, j, v, o.afterAt)
   if (half) return half
+  const spaced = o.afterAt ? spacedHourAt(tokens, j) : null
+  if (spaced) return spaced
   const s = t.norm
   let m: RegExpExecArray | null
   const hourWord = (k: number) => phraseAt(tokens, k, v.hourWords, `${v.code}:hw`)
@@ -800,6 +814,8 @@ function clockAt(tokens: readonly Token[], j: number, v: Vocabulary, o: { afterA
     const min = Number(m[2])
     const hw = hourWord(j + 1)
     if ((!o.afterAt && !o.dotted && !hw) || h > 23 || min > 59) return null
+    const suffix = v.dottedClockMeridiem && meridiem(tokens, j + 1 + hw, v)
+    if (suffix && h >= 1 && h <= 12) return { time: clock(to24(h, suffix.pm), min), n: 1 + hw + suffix.n }
     return { time: clock(h, min), n: 1 + hw }
   }
   if ((m = H12_RE.exec(s))) {

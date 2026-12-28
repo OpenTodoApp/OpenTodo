@@ -68,6 +68,8 @@ export type ActionItem =
 
 export interface StepSpec {
   title: string
+  /** The panel's width while this step is open, when its content needs more room than the menu list (#3822). */
+  width?: string
   render: (done: () => void, back: () => void) => ReactNode
   /** The same choice as a Combobox picker, for the command palette. */
   // `any`: a menu mixes pickers of different item types.
@@ -286,7 +288,7 @@ export function ActionMenu({ label, title, groups, header, trigger, triggerClass
   }, [subItems?.id]) // eslint-disable-line react-hooks/exhaustive-deps -- only when a submenu opens or closes
   return (
     <>
-      <Menu label={label} title={current?.title ?? step?.title ?? title} kind={current || step ? 'dialog' : 'menu'} align={align} width={width} className="p-1"
+      <Menu label={label} title={current?.title ?? step?.title ?? title} kind={current || step ? 'dialog' : 'menu'} align={align} width={step?.width ?? width} className="p-1"
         onBack={current ? () => setPicker(null) : step ? () => setStep(null) : undefined}
         trigger={trigger ?? <Icon name="ellipsis" />}
         triggerClassName={triggerClassName ?? 'ui-btn ui-btn--ghost ui-btn--sm touch-target px-1.5 py-0.5 text-faint'}

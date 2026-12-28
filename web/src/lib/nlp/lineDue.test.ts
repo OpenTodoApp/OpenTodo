@@ -22,10 +22,11 @@ describe('duePhrase', () => {
     expect(duePhrase({ date: '2026-11-22' }, ctx(['it']))).toBe('domani')
     expect(duePhrase({ date: '2026-11-27' }, ctx(['it']))).toBe('ven 27 nov')
     expect(duePhrase({ date: '2026-11-27' }, ctx(['de']))).toBe('Fr. 27 Nov')
+    expect(duePhrase({ date: '2026-11-27' }, ctx(['da']))).toBe('fre. 27 nov')
   })
 
   it('reads back as the picked date in every bundled language', () => {
-    for (const lang of ['en', 'de', 'fr', 'it', 'es', 'pt', 'nl', 'tr', 'pl', 'ru', 'zh']) {
+    for (const lang of ['en', 'de', 'fr', 'it', 'es', 'pt', 'nl', 'tr', 'pl', 'ru', 'da', 'zh']) {
       for (const due of [{ date: '2026-11-21' }, { date: '2026-11-22', time: '09:30' }, { date: '2026-12-31' }, { date: '2027-03-02', time: '17:00' }]) {
         const r = parse(`Call ${duePhrase(due, ctx([lang]))}`, ctx([lang]))
         expect({ lang, title: r.title, due: r.due }).toEqual({ lang, title: 'Call', due })

@@ -996,6 +996,11 @@ func clockAt(tokens []token, j int, v *Vocab, afterAt, hourSuffix, dotted bool) 
 	if t, n, ok := halfAt(tokens, j, v, afterAt); ok {
 		return t, n, true
 	}
+	if afterAt {
+		if t, n, ok := spacedHourAt(tokens, j); ok {
+			return t, n, true
+		}
+	}
 	s := t.norm
 	atoi := func(x string) int { n, _ := strconv.Atoi(x); return n }
 	hourWord := func(k int) int { return phraseAt(tokens, k, v.HourWords) }
@@ -1026,6 +1031,11 @@ func clockAt(tokens []token, j int, v *Vocab, afterAt, hourSuffix, dotted bool) 
 		hw := hourWord(j + 1)
 		if (!afterAt && !dotted && hw == 0) || h > 23 || mins > 59 {
 			return "", 0, false
+		}
+		if v.DottedClockMeridiem && h >= 1 && h <= 12 {
+			if n, pm, ok := meridiem(tokens, j+1+hw, v); ok {
+				return clock(to24(h, pm), mins), 1 + hw + n, true
+			}
 		}
 		return clock(h, mins), 1 + hw, true
 	}

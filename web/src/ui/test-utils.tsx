@@ -49,6 +49,13 @@ export async function click(el: Element) {
   await act(async () => (el as HTMLElement).click())
 }
 
+/** A pointer press (touch or mouse): the tap a touchscreen sends before any key. */
+export async function pointer(el: Element) {
+  await act(async () => {
+    el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'touch' }))
+  })
+}
+
 export async function type(input: HTMLInputElement | HTMLTextAreaElement, text: string) {
   await act(async () => {
     const proto = input instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype

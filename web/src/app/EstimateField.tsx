@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { formatMinutes, parseDuration } from '../lib/duration'
+import { formatMinutes, formatMinutesSyntax, parseDuration } from '../lib/duration'
 import type { Task } from '../lib/types'
 import { estimateFocus } from './signals'
 import { ErrorText } from '../ui'
@@ -25,13 +25,13 @@ const MAX = 10080
  */
 export function EstimateField({ task }: { task: Task }) {
   const ref = useRef<HTMLInputElement>(null)
-  const [draft, setDraft] = useState(task.estimate_minutes ? formatMinutes(task.estimate_minutes) : '')
+  const [draft, setDraft] = useState(task.estimate_minutes ? formatMinutesSyntax(task.estimate_minutes) : '')
   const [error, setError] = useState<string | null>(null)
   /** Escape discards the draft; the blur that follows must not commit it. */
   const cancelled = useRef(false)
 
   useEffect(() => {
-    setDraft(task.estimate_minutes ? formatMinutes(task.estimate_minutes) : '')
+    setDraft(task.estimate_minutes ? formatMinutesSyntax(task.estimate_minutes) : '')
   }, [task.estimate_minutes])
 
   useEffect(() => {
@@ -48,7 +48,7 @@ export function EstimateField({ task }: { task: Task }) {
   const set = (minutes: number | null) => {
     setError(null)
     if (minutes !== task.estimate_minutes) act(estimateUndoable(task.id, minutes))
-    setDraft(minutes ? formatMinutes(minutes) : '')
+    setDraft(minutes ? formatMinutesSyntax(minutes) : '')
   }
 
   const commit = (): boolean => {
@@ -72,7 +72,7 @@ export function EstimateField({ task }: { task: Task }) {
     const next = dir > 0 ? Math.floor(now / STEP) * STEP + STEP : Math.ceil(now / STEP) * STEP - STEP
     if (next < STEP || next > MAX) return
     setError(null)
-    setDraft(formatMinutes(next))
+    setDraft(formatMinutesSyntax(next))
   }
 
   const current = parseDuration(draft.trim())
@@ -100,7 +100,7 @@ export function EstimateField({ task }: { task: Task }) {
             step(e.key === 'ArrowUp' ? 1 : -1)
           } else if (e.key === 'Escape') {
             cancelled.current = true
-            setDraft(task.estimate_minutes ? formatMinutes(task.estimate_minutes) : '')
+            setDraft(task.estimate_minutes ? formatMinutesSyntax(task.estimate_minutes) : '')
             setError(null)
           }
         }}
