@@ -23,7 +23,7 @@ const DeniedPeople = "people_not_allowed"
 
 // peopleTools need Caller.SeesPeople, beside the write gate for the writes.
 var peopleTools = map[string]bool{
-	"list_people": true, "get_person": true, "create_person": true, "update_person": true, "link_task_to_person": true,
+	"list_people": true, "get_person": true, "create_person": true, "update_person": true, "link_task_to_person": true, "tie_people": true,
 }
 
 // SeesPeople reports whether the people tools are offered to this caller.
@@ -54,6 +54,10 @@ func personProps(extra map[string]any) map[string]any {
 		"label": map[string]any{"type": "string", "maxLength": opsync.MaxPersonWayLabel, "description": "What the day is; required unless it is the birthday."},
 		"date":  map[string]any{"type": "string", "pattern": `^(\d{4}|-)-\d{2}-\d{2}$`, "description": "YYYY-MM-DD, or --MM-DD when the year is not known."},
 	})
+	detail := object([]string{"label", "value"}, map[string]any{
+		"label": map[string]any{"type": "string", "minLength": 1, "maxLength": opsync.MaxPersonWayLabel},
+		"value": map[string]any{"type": "string", "minLength": 1, "maxLength": opsync.MaxPersonWayValue},
+	})
 	out := map[string]any{
 		"name":     map[string]any{"type": "string", "minLength": 1, "maxLength": opsync.MaxPersonName, "description": "The person's name."},
 		"nickname": map[string]any{"type": "string", "maxLength": opsync.MaxPersonName, "description": "Another name the user calls them by; empty clears it."},
@@ -64,6 +68,9 @@ func personProps(extra map[string]any) map[string]any {
 		"gifts":    map[string]any{"type": "string", "maxLength": maxPersonText, "description": "Gift ideas, one a line."},
 		"circle_ids": map[string]any{"type": "array", "maxItems": opsync.MaxBlockedBy, "items": map[string]any{"type": "string"},
 			"description": "The circles they are in (see list_people); replaces the whole list."},
+		"lives_in": map[string]any{"type": "string", "maxLength": opsync.MaxPersonPlace, "description": "The town they live in, such as Lisbon, Portugal; empty clears it."},
+		"timezone": map[string]any{"type": "string", "maxLength": 64, "description": "Their IANA time zone, such as Europe/Lisbon; empty clears it."},
+		"details":  map[string]any{"type": "array", "maxItems": opsync.MaxPersonDetails, "items": detail, "description": "The user's own lines about them, such as shoe size; replaces the whole list."},
 		"heard_on": map[string]any{"type": []string{"string", "null"}, "description": "The day the user last heard from them, YYYY-MM-DD, not in the future."},
 		"pinned":   map[string]any{"type": "boolean", "description": "At the top of People."},
 	}
@@ -75,7 +82,7 @@ const maxPersonText = 10_000
 
 var personIDProp = map[string]any{"type": "string", "description": "Person id (see list_people)."}
 
-var personContent = []string{"name", "nickname", "ways", "about", "remember", "dates", "gifts"}
+var personContent = []string{"name", "nickname", "ways", "about", "remember", "dates", "gifts", "lives_in", "timezone", "details"}
 
 // personPlain are the fields a call may write that are not the user's own words.
 var personPlain = []string{"pinned", "circle_ids", "heard_on"}
@@ -92,7 +99,7 @@ func init() {
 	})
 	register(tool{
 		def: readDef("get_person", "Get a person",
-			"Get one person: how to reach them, what they are about, what to remember, their circles, the day last heard from, the days that matter (the next one first) and gift ideas, and the open tasks with them in three groups: waiting (the user waits on them), talk (to bring up when they next speak) and about (everything else)."+personNote,
+			"Get one person: how to reach them, what they are about, what to remember, where they live, the user's own details about them, what other people are to them, their circles, the day last heard from, the days that matter (the next one first) and gift ideas, and the open tasks with them in three groups: waiting (the user waits on them), talk (to bring up when they next speak) and about (everything else)."+personNote,
 			object([]string{"id"}, map[string]any{"id": personIDProp, "timezone": timezoneProp})),
 		read: (*Registry).getPerson,
 	})
@@ -112,6 +119,14 @@ func init() {
 				"group": map[string]any{"type": "string", "enum": []string{"waiting", "talk", "about", "none"}, "description": "none takes the task off the person."},
 			}), false, true, nil, false)
 	}, plan: (*Registry).planLinkPerson})
+	register(tool{def: func(Caller) Definition {
+		return writeDef("tie_people", "Tie two people",
+			"Say what one kept person is to another: other_id is the kind of person_id, such as their parent. Two people have one tie; it is shown on both, each from its own side."+personNote,
+			object([]string{"person_id", "other_id", "kind"}, map[string]any{
+				"person_id": personIDProp, "other_id": personIDProp,
+				"kind": map[string]any{"type": "string", "maxLength": persons.MaxTieKind, "description": "One of " + strings.Join(persons.TieKinds, ", ") + ", or another word; empty takes the tie away."},
+			}), false, true, []string{"kind"}, false)
+	}, plan: (*Registry).planTiePeople})
 }
 
 type personText struct {
@@ -122,6 +137,26 @@ type personText struct {
 	Remember string            `json:"remember,omitempty"`
 	Dates    []personDay       `json:"dates,omitempty"`
 	Gifts    string            `json:"gifts,omitempty"`
+	LivesIn  string            `json:"lives_in,omitempty"`
+	Details  []json.RawMessage `json:"details,omitempty"`
+	Ties     []tieOut          `json:"ties,omitempty"`
+}
+
+// tieOut is what another person is to this one.
+type tieOut struct {
+	PersonID string `json:"person_id"`
+	Name     string `json:"name"`
+	Kind     string `json:"kind"`
+}
+
+func tiesOut(ties []persons.Tie, hidden bool) []tieOut {
+	out := []tieOut{}
+	for _, t := range ties {
+		if hidden || !t.Person.Bool("private") {
+			out = append(out, tieOut{t.Person.String("id"), t.Person.String("name"), t.Kind})
+		}
+	}
+	return out
 }
 
 // personDay is a day of a person's with the next time it comes round.
@@ -147,6 +182,7 @@ type personOut struct {
 	Circles   []string       `json:"circle_ids"`
 	HeardOn   *string        `json:"heard_on"`
 	Due       bool           `json:"to_hear_from"`
+	Timezone  string         `json:"timezone,omitempty"`
 }
 
 // touch is what a person's row needs beside the person: the circles an
@@ -218,7 +254,8 @@ func personRow(p opsync.Entity, open persons.Open, t touch, whole bool) personOu
 		}
 	}
 	if whole {
-		out.Untrusted.Gifts = p.String("gifts")
+		out.Untrusted.Gifts, out.Untrusted.LivesIn, out.Timezone = p.String("gifts"), p.String("lives_in"), p.String("timezone")
+		_ = json.Unmarshal(p["details"], &out.Untrusted.Details)
 		_ = json.Unmarshal(p["ways"], &out.Untrusted.Ways)
 		out.Untrusted.About, out.Untrusted.Remember = p.String("about"), p.String("remember")
 	}
@@ -252,6 +289,11 @@ func (r *Registry) book(ctx context.Context, userID string) (*persons.Book, erro
 func undoShown(c Caller, b *persons.Book, entity string, cur opsync.Entity) bool {
 	id := cur.String("id")
 	switch entity {
+	case "person_tie":
+		if _, err := shown(b, cur.String("other_id")); err != nil {
+			return false
+		}
+		id = cur.String("person_id")
 	case "person_link":
 		id = cur.String("person_id")
 	case "person":
@@ -339,7 +381,13 @@ func (r *Registry) getPerson(ctx context.Context, userID string, a args) (map[st
 	if err != nil {
 		return nil, err
 	}
-	out["person"], out["circles"] = personRow(p, open, t, true), t.out()
+	ties, err := r.sync.List(ctx, userID, "person_tie", false)
+	if err != nil {
+		return nil, err
+	}
+	row := personRow(p, open, t, true)
+	row.Untrusted.Ties = tiesOut(b.Ties(ties, id), false)
+	out["person"], out["circles"] = row, t.out()
 	return out, nil
 }
 
@@ -368,7 +416,7 @@ func (r *Registry) openWith(ctx context.Context, userID string, b *persons.Book,
 // personPatch reads the fields a call gives, as they are stored.
 func (a args) personPatch(today string) (map[string]json.RawMessage, error) {
 	patch := map[string]json.RawMessage{}
-	for field, limit := range map[string]int{"name": opsync.MaxPersonName, "nickname": opsync.MaxPersonName, "about": maxPersonText, "remember": maxPersonText, "gifts": maxPersonText} {
+	for field, limit := range map[string]int{"name": opsync.MaxPersonName, "nickname": opsync.MaxPersonName, "about": maxPersonText, "remember": maxPersonText, "gifts": maxPersonText, "lives_in": opsync.MaxPersonPlace, "timezone": 64} {
 		v, has, err := a.text(field, false, limit)
 		if err != nil {
 			return nil, err
@@ -383,6 +431,16 @@ func (a args) personPatch(today string) (map[string]json.RawMessage, error) {
 			return nil, err
 		}
 		patch["pinned"] = raw(v)
+	}
+	if zone := opsync.Entity(patch).String("timezone"); !persons.ZoneOK(zone) {
+		return nil, argErr("timezone: must be an IANA time zone such as Europe/Lisbon")
+	}
+	if a.present("details") {
+		var details []opsync.PersonDetail
+		if json.Unmarshal(a["details"], &details) != nil || details == nil {
+			return nil, argErr("details: must be a list of {label, value}")
+		}
+		patch["details"] = raw(details)
 	}
 	if a.present("ways") {
 		var ways []opsync.PersonWay

@@ -60,6 +60,8 @@ type State struct {
 	PersonLinks []opsync.Entity
 	// Circles are the circles they are in, deleted ones included (people-in-touch D1).
 	Circles []opsync.Entity
+	// PersonTies are the ties between them, deleted ones included (people-orbit D1).
+	PersonTies []opsync.Entity
 	// Notes are standalone notes, deleted ones included (notes-overview D9).
 	Notes []opsync.Entity
 	// Rules are the account's automation rules (automation-rules).
@@ -303,7 +305,7 @@ func sectionKey(projectID, name string) string {
 func BuildPlan(parsed *Parsed, opts Options, st *State, now time.Time, newID func() string) *Plan {
 	pl := &planner{opts: opts, st: st, now: now.UnixMilli(), newID: newID, position: now.UnixMilli(), files: parsed.Files,
 		byKind: map[string]map[string]opsync.Entity{KindProject: {}, KindLabel: {}, KindTask: {},
-			KindSection: {}, KindReminder: {}, KindView: {}, KindRule: {}, KindUserPrefs: {}, KindAttachment: {}, KindTimeEntry: {}, KindPlace: {}, KindField: {}, KindReview: {}, KindProjectPrefs: {}, KindNote: {}, KindTheme: {}, KindObjective: {}, KindMemory: {}, KindPerson: {}, KindPersonLink: {}, KindCircle: {}, KindComment: {}},
+			KindSection: {}, KindReminder: {}, KindView: {}, KindRule: {}, KindUserPrefs: {}, KindAttachment: {}, KindTimeEntry: {}, KindPlace: {}, KindField: {}, KindReview: {}, KindProjectPrefs: {}, KindNote: {}, KindTheme: {}, KindObjective: {}, KindMemory: {}, KindPerson: {}, KindPersonLink: {}, KindCircle: {}, KindPersonTie: {}, KindComment: {}},
 		projectByName: map[string]string{}, labelByName: map[string]string{}, fingerprints: map[string]string{},
 		implicitProj: map[string]*implicit{}, implicitByID: map[string]*implicit{}, implicitLbl: map[string]*implicit{},
 		sectionByKey: map[string]string{}, implicitSec: map[string]*implicit{}, createdBySource: map[string]string{}}
@@ -311,7 +313,7 @@ func BuildPlan(parsed *Parsed, opts Options, st *State, now time.Time, newID fun
 		st.Remembered = map[string][]string{}
 	}
 	for kind, list := range map[string][]opsync.Entity{KindProject: st.Projects, KindLabel: st.Labels, KindTask: st.Tasks,
-		KindSection: st.Sections, KindReminder: st.Reminders, KindView: st.Views, KindRule: st.Rules, KindUserPrefs: st.UserPrefs, KindAttachment: st.Attachments, KindTimeEntry: st.TimeEntries, KindPlace: st.Places, KindField: st.Fields, KindReview: st.Review, KindProjectPrefs: st.ProjectPrefs, KindNote: st.Notes, KindTheme: st.Themes, KindObjective: st.Objectives, KindMemory: st.Memory, KindPerson: st.People, KindPersonLink: st.PersonLinks, KindCircle: st.Circles, KindComment: st.Comments} {
+		KindSection: st.Sections, KindReminder: st.Reminders, KindView: st.Views, KindRule: st.Rules, KindUserPrefs: st.UserPrefs, KindAttachment: st.Attachments, KindTimeEntry: st.TimeEntries, KindPlace: st.Places, KindField: st.Fields, KindReview: st.Review, KindProjectPrefs: st.ProjectPrefs, KindNote: st.Notes, KindTheme: st.Themes, KindObjective: st.Objectives, KindMemory: st.Memory, KindPerson: st.People, KindPersonLink: st.PersonLinks, KindCircle: st.Circles, KindPersonTie: st.PersonTies, KindComment: st.Comments} {
 		for _, e := range list {
 			id := e.String("id")
 			pl.byKind[kind][id] = e

@@ -22,6 +22,8 @@ const (
 	MaxPersonWayLabel = 40
 	MaxPersonWayValue = 500
 	MaxPersonDates    = 20
+	MaxPersonDetails  = 30
+	MaxPersonPlace    = 120
 )
 
 // PersonWayKinds are the ways to reach a person.
@@ -30,6 +32,12 @@ var PersonWayKinds = []string{"phone", "email", "address", "link"}
 // PersonWay is one way to reach a person.
 type PersonWay struct {
 	Kind  string `json:"kind"`
+	Label string `json:"label"`
+	Value string `json:"value"`
+}
+
+// PersonDetail is a line of the user's own about a person, such as their shoe size.
+type PersonDetail struct {
 	Label string `json:"label"`
 	Value string `json:"value"`
 }
@@ -126,6 +134,30 @@ func checkPersonDates(raw json.RawMessage) error {
 			return fmt.Errorf("entry %d: label must be one line of 1 to %d characters", i, MaxPersonWayLabel)
 		case !ok:
 			return fmt.Errorf("entry %d: date must be YYYY-MM-DD, or --MM-DD without a year", i)
+		}
+	}
+	return nil
+}
+
+// checkPersonDetails accepts at most MaxPersonDetails {label, value} and nothing
+// else, or ciphertext.
+func checkPersonDetails(raw json.RawMessage) error {
+	if isCiphertextString(raw) {
+		return nil
+	}
+	var details []PersonDetail
+	if err := strictDecode(raw, &details); err != nil || IsNull(raw) {
+		return errors.New("must be a list of {label, value}")
+	}
+	if len(details) > MaxPersonDetails {
+		return fmt.Errorf("must hold at most %d entries", MaxPersonDetails)
+	}
+	for i, d := range details {
+		switch {
+		case !oneLine(d.Label, MaxPersonWayLabel):
+			return fmt.Errorf("entry %d: label must be one line of 1 to %d characters", i, MaxPersonWayLabel)
+		case strings.TrimSpace(d.Value) == "" || utf8.RuneCountInString(d.Value) > MaxPersonWayValue:
+			return fmt.Errorf("entry %d: value must be 1 to %d characters", i, MaxPersonWayValue)
 		}
 	}
 	return nil
