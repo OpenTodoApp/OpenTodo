@@ -448,7 +448,7 @@
         "additionalProperties": false,
         "properties": {
           "kind": {
-            "description": "One of partner, parent, child, sibling, relative, friend, neighbour, colleague, manager, report, introducer, introduced, or another word; empty takes the tie away.",
+            "description": "One of partner, spouse, ex, parent, child, sibling, grandparent, grandchild, auntuncle, niecenephew, cousin, relative, friend, neighbour, housemate, colleague, manager, report, mentor, mentee, introducer, introduced, or another word; empty takes the tie away.",
             "maxLength": 40,
             "type": "string"
           },

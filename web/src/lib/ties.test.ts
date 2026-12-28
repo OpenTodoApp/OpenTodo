@@ -11,7 +11,7 @@ const ties = rows.map((r) => ({ ...OP_DEFAULTS.person_tie, _clock: {}, ...r }) a
 describe('ties from each side (people-orbit D1)', () => {
   it('knows a word whatever its case, and takes any other as it is', () => {
     expect([tieKind(' Parent '), tieKind('Old  flame'), tieKind(' ')]).toEqual(['parent', 'Old flame', ''])
-    expect([turnTie('parent'), turnTie('constructor')]).toEqual(['child', 'constructor'])
+    expect([turnTie('parent'), turnTie('mentor'), turnTie('cousin'), turnTie('constructor')]).toEqual(['child', 'mentee', 'cousin', 'constructor'])
   })
 
   it.each(Object.entries(of))('%s', (id, want) => {

@@ -70,6 +70,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `people-in-touch` | Birthdays and gift ideas, circles with a rhythm, and whom to hear from in Today | Shipped in 1.32 |
 | `people-orbit` | Everyone around you, people by place, ties and details of your own | Shipped in 1.32 |
 | `people-in-notes` | Link a note to someone with `[[`, and see the notes about them on their page | Shipped in 1.32 |
+| `people-import` | Bring in an export of OpenTodo People, with circles, ties, dates and open tasks | Shipped in 1.32 |
 | `new-kinds-after-update` | A device that ran an older version fetches what it skipped once it is updated | Shipped in 1.32 |
 
 ## Next

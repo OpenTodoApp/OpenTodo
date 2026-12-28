@@ -3,10 +3,14 @@
 import type { Person, PersonTie } from './types'
 
 /** The words the app translates; any other is the user's own. */
-export const TIE_KINDS = ['partner', 'parent', 'child', 'sibling', 'relative', 'friend', 'neighbour', 'colleague', 'manager', 'report', 'introducer', 'introduced'] as const
+export const TIE_KINDS = [
+  'partner', 'spouse', 'ex', 'parent', 'child', 'sibling', 'grandparent', 'grandchild', 'auntuncle', 'niecenephew', 'cousin', 'relative',
+  'friend', 'neighbour', 'housemate', 'colleague', 'manager', 'report', 'mentor', 'mentee', 'introducer', 'introduced',
+] as const
 export const MAX_TIE_KIND = 40
 
-const TURNED = new Map(Object.entries({ parent: 'child', child: 'parent', manager: 'report', report: 'manager', introducer: 'introduced', introduced: 'introducer' }))
+const TURNED = new Map([['parent', 'child'], ['grandparent', 'grandchild'], ['auntuncle', 'niecenephew'], ['manager', 'report'], ['mentor', 'mentee'], ['introducer', 'introduced']]
+  .flatMap(([a, b]): [string, string][] => [[a, b], [b, a]]))
 
 /** What a tie is from the other side. */
 export const turnTie = (kind: string): string => TURNED.get(kind) ?? kind
