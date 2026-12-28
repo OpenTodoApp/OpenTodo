@@ -315,7 +315,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         }
         addLayer.setContent { ProvideKit(b.theme) { QuickAddSheet(quickAdd) } }
         todayLayer.setContent {
-            ProvideKit(b.theme) { current?.let { s -> key(s) { ListScreen(s, TAB_BAR_ROOM_DP.dp) } } }
+            ProvideKit(b.theme) { current?.let { s -> key(s) { ListScreen(s, TAB_BAR_ROOM_DP.dp, search = headerSearch()) } } }
         }
         bar.setContent {
             ProvideKit(b.theme) {
@@ -344,6 +344,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         val changed = now != hosted || tabletNow != tablet
         hosted = now
         tablet = tabletNow
+        ui.tablet = tabletNow
         layout()
         if (!now) { settle(); endColdStart() }
         // Hosted now: a picture of the screen as it is, for the cold start and the first push.
@@ -399,7 +400,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
             if (s?.view != null) {
                 coldList = s
                 current = s
-                todayLayer.setContent { ProvideKit(coldTheme) { current?.let { c -> key(c) { ListScreen(c, TAB_BAR_ROOM_DP.dp) } } } }
+                todayLayer.setContent { ProvideKit(coldTheme) { current?.let { c -> key(c) { ListScreen(c, TAB_BAR_ROOM_DP.dp, search = headerSearch()) } } } }
                 todayLayer.visibility = View.VISIBLE
                 chrome = ShellChrome(shown = true, minimised = false, add = true)
                 last?.let { ui.inbox = it.inbox; ui.today = it.today; ui.tabs = it.tabs ?: FrameUi.DEFAULT_TABS; ui.bar = it.bar }
@@ -509,6 +510,9 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         ui.minimised = chrome.minimised
         ui.add = chrome.add
     }
+
+    /** Search in a phone list's header (#3793): not on a tablet, whose rail has it, nor for a web app whose bar still ends with Search. */
+    private fun headerSearch(): (() -> Unit)? = if (!ui.tablet && ui.projects) ({ tab(ShellTab.SEARCH, hold = false) }) else null
 
     private fun tab(t: ShellTab, hold: Boolean) {
         capture(force = true)

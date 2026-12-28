@@ -17,6 +17,7 @@ import { BulkActionsMenu, ListReorderContext, SelectionBar } from '../../app/bul
 import { TodayAgenda } from '../../app/calendar/TodayAgenda'
 import { UpcomingEventsNote } from '../../app/calendar/UpcomingAgenda'
 import { CloseDayRow } from '../../app/CloseDayRow'
+import { TodayPeopleSlot } from '../../app/people/TodayPeopleSlot'
 import { TodayHabitsRow } from '../components/TodayHabitsRow'
 import { LinkedRefs } from '../../app/Markdown'
 import { ProjectHeader } from '../../app/ProjectHeader'
@@ -136,7 +137,7 @@ export function PhoneList({ route, userId, userRole, onMenu }: { route: ListRout
               group.style.scrollMarginTop = `${(strip?.offsetHeight ?? 0) + 56}px`
               group.scrollIntoView({ behavior: 'smooth', block: 'start' })
             }} />}
-          {agenda.toggle && <TodayAgenda cal={agenda.cal} today={today} zone={m.zone} />}{m.todayHabits && <TodayHabitsRow tasks={m.allTasks} projects={m.projects} today={today} />}
+          {agenda.toggle && <TodayAgenda cal={agenda.cal} today={today} zone={m.zone} />}{m.todayHabits && <TodayHabitsRow tasks={m.allTasks} projects={m.projects} today={today} />}{isToday && <TodayPeopleSlot today={today} />}
 
           {/* Close ends the selection whole (phone-lists "Selecting tasks"): nothing stays ticked behind rows that show their checks again. */}
           <SelectionBar ids={ticked} onClear={selection.clear} menuOpen={actions.forTicked}

@@ -9,15 +9,17 @@ import { taskPeople, WAITING_NAME_MAX } from './people'
 import { linkChange } from './personLinks'
 import { personKey, Persons, waysOf, type PersonRole } from './persons'
 import { canEditTask, membershipMap } from './sharing'
-import type { Membership, Person, PersonWay, Task } from './types'
+import { datesOf, QUIET_DAYS, readDay } from './touch'
+import type { Membership, Person, PersonDate, PersonWay, Task } from './types'
 import { apply, NOT_WAITING, plainEditUndoable, waitingOnUndoable, type UndoableResult } from './undoActions'
-import { logicalToday } from './dates'
+import { addDaysISO, logicalToday } from './dates'
 import { applyBatch } from './undo'
 
 /** Limits the server holds too (internal/sync/persons.go). */
 export const MAX_WAYS = 30
 export const MAX_WAY_LABEL = 40
 export const MAX_WAY_VALUE = 500
+export const MAX_DATES = 20
 /** About and To remember: well under the size of one stored value, also in other alphabets and encrypted. */
 export const MAX_TEXT = 10_000
 
@@ -27,6 +29,10 @@ export interface PersonInput {
   ways: PersonWay[]
   about: string
   remember: string
+  /** The rest is left as it is when it is not given (people-in-touch D1). */
+  dates?: PersonDate[]
+  gifts?: string
+  heard_on?: string | null
 }
 
 const cut = (s: string, max: number) => [...s.trim()].slice(0, max).join('').trim()
@@ -45,13 +51,30 @@ export function cleanWays(ways: readonly PersonWay[]): PersonWay[] {
   return out.slice(0, MAX_WAYS)
 }
 
+/** Days as they are stored: real ones, each once, and a label unless it is the birthday. */
+export function cleanDates(dates: readonly PersonDate[]): PersonDate[] {
+  const seen = new Set<string>()
+  const out: PersonDate[] = []
+  for (const d of dates) {
+    const label = d.kind === 'birthday' ? '' : cut(d.label.replace(/\s+/g, ' '), MAX_WAY_LABEL)
+    const key = `${label}:${d.date}`
+    if (!readDay(d.date) || (d.kind === 'other' && !label) || seen.has(key)) continue
+    seen.add(key)
+    out.push({ kind: d.kind, label, date: d.date })
+  }
+  return out.slice(0, MAX_DATES)
+}
+
 const fields = (input: PersonInput) => ({
   name: input.name.trim(), nickname: input.nickname.trim(), ways: cleanWays(input.ways), about: input.about.trim(), remember: input.remember.trim(),
+  ...(input.dates && { dates: cleanDates(input.dates) }),
+  ...(input.gifts !== undefined && { gifts: input.gifts.trim() }),
+  ...(input.heard_on !== undefined && { heard_on: input.heard_on || null }),
 })
 
 /** The change that creates a person: only what is filled in, so an address book is few ops. */
 function newPerson(input: PersonInput, now = Date.now()): Change {
-  const filled = Object.fromEntries(Object.entries(fields(input)).filter(([, v]) => v.length > 0))
+  const filled = Object.fromEntries(Object.entries(fields(input)).filter(([, v]) => !!v?.length))
   return { entity: 'person', entityId: uuid(), patch: { ...filled, position: now, created_at: now } }
 }
 
@@ -72,7 +95,7 @@ export async function importPeople(chosen: readonly PersonInput[]): Promise<Undo
 export async function updatePerson(person: Person, input: PersonInput): Promise<UndoableResult> {
   const next: Record<string, unknown> = fields(input)
   // Ways this device cannot read are none in the form: they are compared as they were shown, never erased.
-  const row: Record<string, unknown> = { ...person, ways: waysOf(person) }
+  const row: Record<string, unknown> = { ...person, ways: waysOf(person), dates: datesOf(person), gifts: person.gifts ?? '', heard_on: person.heard_on ?? null }
   const patch = Object.fromEntries(Object.entries(next).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(row[k])))
   if (!Object.keys(patch).length) return { entry: null, label: '' }
   return apply([{ entity: 'person', entityId: person.id, patch }], t('{name} updated', { name: input.name.trim() }))
@@ -88,6 +111,14 @@ export const hidePersonFromAi = (person: Person, hidden: boolean): Promise<Undoa
 /** Deletes the person; their tasks stay, a waiting one with the name it was given. */
 export const deletePerson = (person: Person): Promise<UndoableResult> =>
   apply([{ entity: 'person', entityId: person.id, patch: { deleted_at: Date.now() } }], t('{name} deleted', { name: person.name }))
+
+/** The user heard from them today (people-in-touch D2). */
+export const heardFrom = (person: Person): Promise<UndoableResult> =>
+  apply([{ entity: 'person', entityId: person.id, patch: { heard_on: logicalToday() } }], t('In touch with {name}', { name: person.name }))
+
+/** Not now: for a while nothing says it is time to hear from them. */
+export const notNow = (person: Person): Promise<UndoableResult> =>
+  apply([{ entity: 'person', entityId: person.id, patch: { quiet_until: addDaysISO(logicalToday(), QUIET_DAYS) } }], t('Not now: {name}', { name: person.name }))
 
 /** The person's name as a task holds it (waitingOnUndoable). */
 const heldName = (person: Person) => person.name.trim().slice(0, WAITING_NAME_MAX)

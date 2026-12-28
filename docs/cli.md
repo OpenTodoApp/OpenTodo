@@ -462,16 +462,21 @@ The [people you keep](people.md) and the open tasks with each:
 ```bash
 ot people                                                     # id, name, phone, email
 ot people show "Marco Bianchi"                                # how to reach them, what you keep, the next meetings, the open tasks in three groups
-ot people add "Marco Bianchi" --phone "+49 30 5550 142" --about "Plumber" [--email A] [--remember text] [--nickname N] [--pin]
+ot people add "Marco Bianchi" --phone "+49 30 5550 142" --about "Plumber" [--email A] [--remember text] [--nickname N] [--pin] [--birthday 1986-01-05] [--date "Wedding=06-20"] [--gifts text] [--circle Family]
 ot people edit 7f3a --email marco@example.com                # only what you give changes
 ot people link "Marco Bianchi" 9c1e --waiting                 # or --talk; without either, something about them
 ot people unlink "Marco Bianchi" 9c1e
 ot people delete 7f3a [--yes]                                 # the tasks stay
+ot people due                                                 # whom it is time to hear from, and the days of the next month
+ot people heard "Marco Bianchi" [--on yesterday]              # you were in touch
+ot people circles                                             # your circles, their rhythm and who is in them
+ot people circle Family --every week [--color #c2410c]        # make or change one; --name renames it
+ot people uncircle Family [--yes]                             # the people stay
 ot people contacts --address contacts.icloud.com --user A       # who is in your address book; asks for an app password
 ot people contacts lovelace --address S --user A --add          # add who matches (--add --all: everybody not there yet)
 ```
 
-A person is an id, id prefix or the exact name; a task an id, id prefix or title. `--phone` and `--email` can repeat and replace the ones of that kind. `--waiting` makes the task wait on them and removes its assignees. Every command needs a full token: a `read` or `agent` token exits 5, reading included. `--json` prints the [`person`, `person_detail` and `person_tasks`](#machine-readable-help-ot-schema) objects. On an encrypted account names are decrypted after `ot encryption unlock`; add and change people, and choose whom a task waits on, in the app.
+A person is an id, id prefix or the exact name; a task an id, id prefix or title. `--phone` and `--email` can repeat and replace the ones of that kind; so do `--date` and `--circle`, and an empty value takes them away. A day without the year is `MM-DD`. `--waiting` makes the task wait on them and removes its assignees. Every command needs a full token: a `read` or `agent` token exits 5, reading included. `--json` prints the [`person`, `person_detail`, `person_tasks`, `circle` and `people_due`](#machine-readable-help-ot-schema) objects. On an encrypted account names are decrypted after `ot encryption unlock`; add and change people, and choose whom a task waits on, in the app.
 
 ## Objectives
 

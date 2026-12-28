@@ -17,6 +17,14 @@
       "uploaded_at",
       "url"
     ],
+    "circle": [
+      "color",
+      "created_at",
+      "deleted_at",
+      "every",
+      "name",
+      "position"
+    ],
     "comment": [
       "anchor",
       "author_id",
@@ -169,13 +177,18 @@
     ],
     "person": [
       "about",
+      "circle_ids",
       "created_at",
+      "dates",
       "deleted_at",
+      "gifts",
+      "heard_on",
       "name",
       "nickname",
       "pinned",
       "position",
       "private",
+      "quiet_until",
       "remember",
       "ways"
     ],
@@ -556,6 +569,9 @@
       "name",
       "url"
     ],
+    "circle": [
+      "name"
+    ],
     "comment": [
       "anchor",
       "body",
@@ -599,6 +615,8 @@
     ],
     "person": [
       "about",
+      "dates",
+      "gifts",
       "name",
       "nickname",
       "remember",

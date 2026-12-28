@@ -199,6 +199,8 @@ const (
 	// ciphertext.
 	kPersonName
 	kPersonWays
+	// kPersonDates is a person's days of the year (people-in-touch D1).
+	kPersonDates
 )
 
 // MaxObjectiveTitle is the longest objective title in characters (plan-objectives D2).
@@ -264,6 +266,7 @@ var kindChecks = map[kind]func(raw json.RawMessage) error{
 	kTimeBlocks:      checkTimeBlocks,
 	kPersonName:      checkPersonName,
 	kPersonWays:      checkPersonWays,
+	kPersonDates:     checkPersonDates,
 }
 
 // MinReminderRepeat and MaxReminderRepeat bound a repeating reminder's interval
