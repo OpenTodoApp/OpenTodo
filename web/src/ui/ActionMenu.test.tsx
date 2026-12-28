@@ -75,6 +75,19 @@ describe('ActionMenu', () => {
     at.remove()
   })
 
+  it('a step with its own width widens the panel only while the step is open (#3822)', async () => {
+    const menu: ActionGroup[] = [{ items: [{ kind: 'step', id: 'appearance', label: 'Appearance', step: { title: 'Appearance', width: 'sm:w-[22rem]', render: () => <div data-step-body /> } }] }]
+    const r = await render(<ActionMenu label="Menu" groups={menu} width="sm:w-60" />)
+    await click(r.container.querySelector('button')!)
+    await waitFor(() => items().length > 0, 'the open menu')
+    expect(document.querySelector('[data-overlay]')!.className).toContain('sm:w-60')
+    await click(items()[0])
+    await waitFor(() => !!document.querySelector('[data-step-body]'), 'the step')
+    expect(document.querySelector('[data-overlay]')!.className).toContain('sm:w-[22rem]')
+    expect(document.querySelector('[data-overlay]')!.className).not.toContain('sm:w-60')
+    await r.unmount()
+  })
+
   it('shows one "…" on a picker whose label already ends in one (#2028)', async () => {
     const menu: ActionGroup[] = [{ items: [{ kind: 'picker', id: 'move-workspace', label: 'In Arbeitsbereich verschieben…', picker: {
       title: 'Move to workspace', source: targets, getKey: (t) => t.id, getLabel: (t) => t.name, onPick: () => {} } }] }]
