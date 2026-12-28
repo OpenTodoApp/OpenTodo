@@ -2470,6 +2470,7 @@
   "How people who share a project with you see you.": "Hur personer som delar ett projekt med dig ser dig.",
   "How quick add reads what you type, and where new tasks go.": "Hur snabbinmatningen tolkar det du skriver, och vart nya uppgifter hamnar.",
   "How quick add reads what you type, on this device.": "Hur snabbinmatningen tolkar det du skriver, på den här enheten.",
+  "How they reach you": "Hur de når dig",
   "How to connect a calendar app": "Så ansluter du en kalenderapp",
   "How to install": "Så installerar du",
   "How to use it": "Så använder du den",
@@ -8732,5 +8733,7 @@
   "{n} completed": "{n} klara",
   "Hide completed": "Dölj klara",
   "Collapse all subtasks": "Fäll ihop alla deluppgifter",
-  "Expand all subtasks": "Fäll ut alla deluppgifter"
+  "Expand all subtasks": "Fäll ut alla deluppgifter",
+  "Ring on time": "Ring i tid",
+  "For phones that hold reminders back. Android lists them as alarms.": "För telefoner som håller tillbaka påminnelser. Android visar dem som alarm."
 }
