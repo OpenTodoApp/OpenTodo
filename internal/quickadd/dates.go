@@ -993,6 +993,11 @@ func clockAt(tokens []token, j int, v *Vocab, afterAt, hourSuffix bool) (string,
 	if t, n, ok := halfAt(tokens, j, v, afterAt); ok {
 		return t, n, true
 	}
+	if afterAt {
+		if t, n, ok := spacedHourAt(tokens, j); ok {
+			return t, n, true
+		}
+	}
 	s := t.norm
 	atoi := func(x string) int { n, _ := strconv.Atoi(x); return n }
 	hourWord := func(k int) int { return phraseAt(tokens, k, v.HourWords) }
