@@ -2050,6 +2050,7 @@
   "Feed URL": "Feed URL",
   "Feedback and problems": "Feedback og problemer",
   "Feeds": "Føder",
+  "Feel": "Fornemmelse",
   "Fetch from Todoist": "Hent fra Todoist",
   "Fetching more…": "Henter mere…",
   "Fetching older activity…": "Henter ældre aktivitet…",
@@ -3832,6 +3833,7 @@
   "On a task page: open the next task of the list it was opened from": "På en opgaveside: Åbn den næste opgave på den liste, den blev åbnet fra",
   "On a task page: open the parent task": "På en opgaveside: Åbn den overordnede opgave",
   "On a task page: open the previous task of that list": "På en opgaveside: Åbn den forrige opgave på listen",
+  "On all your devices": "På alle dine enheder",
   "On all your devices. Urgent reminders still ring.": "På alle dine enheder. Presserende påmindelser ringer stadig.",
   "On drop: {rule}": "Ved drop: {rule}",
   "On for everyone": "På for alle",
@@ -6408,6 +6410,7 @@
   "Travel|icon category": "Rejser",
   "Trello board (JSON)": "Trello-tavle (JSON)",
   "Try again": "Prøv igen",
+  "Try something new": "Prøv noget nyt",
   "Try the demo": "Prøv en demo",
   "Tududi (database)": "Tududi (database)",
   "Tue": "Tir",
@@ -8726,5 +8729,7 @@
   "Your own picture": "Dit eget billede",
   "Couldn't load that picture. Try again when you're online.": "Billedet kunne ikke indlæses. Prøv igen, når du er online.",
   "{n} completed": "{n} fuldført",
-  "Hide completed": "Skjul fuldførte"
+  "Hide completed": "Skjul fuldførte",
+  "Collapse all subtasks": "Fold alle underopgaver sammen",
+  "Expand all subtasks": "Fold alle underopgaver ud"
 }

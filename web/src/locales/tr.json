@@ -1941,6 +1941,7 @@
   "Include habits": "Alışkanlıkları dahil et",
   "Feedback and problems": "Geri bildirim ve sorunlar",
   "Feeds": "Akışlar",
+  "Feel": "His",
   "Fetch from Todoist": "Todoist’ten al",
   "Fetching more…": "Daha fazlası alınıyor…",
   "Fetching older activity…": "Daha eski etkinlikler alınıyor…",
@@ -3556,6 +3557,7 @@
   "On a task page: open the next task of the list it was opened from": "Görev sayfasında: açıldığı listedeki sonraki görevi aç",
   "On a task page: open the parent task": "Görev sayfasında: üst görevi aç",
   "On a task page: open the previous task of that list": "Görev sayfasında: o listedeki önceki görevi aç",
+  "On all your devices": "Tüm cihazlarınızda",
   "On all your devices. Urgent reminders still ring.": "Tüm cihazlarında. Acil hatırlatıcılar yine çalar.",
   "On drop: {rule}": "Bırakınca: {rule}",
   "On for everyone": "Herkes için açık",
@@ -5931,6 +5933,7 @@
   "Travel|icon category": "Seyahat",
   "Trello board (JSON)": "Trello panosu (JSON)",
   "Try again": "Tekrar dene",
+  "Try something new": "Yeni bir şey deneyin",
   "Try the demo": "Demoyu dene",
   "Tududi (database)": "Tududi (veritabanı)",
   "Tue": "Sal",
@@ -8726,5 +8729,7 @@
   "Your own picture": "Kendi resmin",
   "Couldn't load that picture. Try again when you're online.": "Resim yüklenemedi. Çevrimiçi olduğunda yeniden dene.",
   "{n} completed": "{n} tamamlandı",
-  "Hide completed": "Tamamlananları gizle"
+  "Hide completed": "Tamamlananları gizle",
+  "Collapse all subtasks": "Tüm alt görevleri daralt",
+  "Expand all subtasks": "Tüm alt görevleri genişlet"
 }

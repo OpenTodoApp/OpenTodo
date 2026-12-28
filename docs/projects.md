@@ -22,9 +22,10 @@ The **Project** menu at the top right of a project lets you:
 - **Rename** it,
 - choose its colour and icon with **Appearance…** (**No icon** keeps the dot),
 - **Pin to sidebar**, which adds it to **Favourites** (see below),
-- **Move to…** another project, or back to the top level; <kbd>m</kbd> opens the menu straight at this step.
+- **Move to…** another project, or back to the top level (<kbd>m</kbd>),
 - choose a **Flow…** ([flows](project-flows.md)), **Review every…** or **Put in maintenance** ([intervals](review-intervals.md)),
 - make it a [reusable list](reusable-lists.md) with **Reusable list…**,
+- **Collapse all subtasks** and **Expand all subtasks**,
 - **Archive…** it: it and its sub-projects leave the sidebar, every task kept,
 - **Delete project…**, which moves it to the Trash.
 

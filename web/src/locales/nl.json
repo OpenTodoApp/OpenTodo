@@ -1919,6 +1919,7 @@
   "Include habits": "Gewoontes opnemen",
   "Feedback and problems": "Feedback en problemen",
   "Feeds": "Feeds",
+  "Feel": "Gevoel",
   "Fetching more…": "Meer laden…",
   "Fetching older activity…": "Oudere activiteit wordt geladen…",
   "Fetching older updates…": "Oudere updates worden geladen…",
@@ -3405,6 +3406,7 @@
   "On a task page: open the next task of the list it was opened from": "Op een taakpagina: de volgende taak openen van de lijst vanwaaruit deze is geopend",
   "On a task page: open the parent task": "Op een taakpagina: de bovenliggende taak openen",
   "On a task page: open the previous task of that list": "Op een taakpagina: de vorige taak van die lijst openen",
+  "On all your devices": "Op al je apparaten",
   "On all your devices. Urgent reminders still ring.": "Op al je apparaten. Dringende herinneringen gaan nog steeds af.",
   "On drop: {rule}": "Bij neerzetten: {rule}",
   "On for everyone": "Aan voor iedereen",
@@ -5596,6 +5598,7 @@
   "Travel|icon category": "Reizen",
   "Trello board (JSON)": "Trello-bord (JSON)",
   "Try again": "Opnieuw proberen",
+  "Try something new": "Probeer iets nieuws",
   "Try the demo": "Probeer de demo",
   "Tududi (database)": "Tududi (database)",
   "Tue": "Di",
@@ -8726,5 +8729,7 @@
   "Your own picture": "Eigen afbeelding",
   "Couldn't load that picture. Try again when you're online.": "Kan de afbeelding niet laden. Probeer het opnieuw als je online bent.",
   "{n} completed": "{n} voltooid",
-  "Hide completed": "Voltooide verbergen"
+  "Hide completed": "Voltooide verbergen",
+  "Collapse all subtasks": "Alle subtaken samenvouwen",
+  "Expand all subtasks": "Alle subtaken uitvouwen"
 }

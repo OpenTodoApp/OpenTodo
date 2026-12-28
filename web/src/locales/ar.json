@@ -1941,6 +1941,7 @@
   "Include habits": "تضمين العادات",
   "Feedback and problems": "الملاحظات والمشكلات",
   "Feeds": "الخلاصات",
+  "Feel": "الإحساس",
   "Fetch from Todoist": "الجلب من Todoist",
   "Fetching more…": "جارٍ جلب المزيد…",
   "Fetching older activity…": "جارٍ جلب النشاط الأقدم…",
@@ -3580,6 +3581,7 @@
   "On a task page: open the next task of the list it was opened from": "في صفحة مهمة: فتح المهمة التالية من القائمة التي فُتحت منها",
   "On a task page: open the parent task": "في صفحة مهمة: فتح المهمة الأصل",
   "On a task page: open the previous task of that list": "في صفحة مهمة: فتح المهمة السابقة من تلك القائمة",
+  "On all your devices": "على كل أجهزتك",
   "On all your devices. Urgent reminders still ring.": "على جميع أجهزتك. التذكيرات العاجلة ترنّ دائمًا.",
   "On drop: {rule}": "عند الإسقاط: {rule}",
   "On for everyone": "مفعّل للجميع",
@@ -5985,6 +5987,7 @@
   "Travel|icon category": "السفر",
   "Trello board (JSON)": "لوحة Trello ‏(JSON)",
   "Try again": "حاول مجددًا",
+  "Try something new": "جرّب شيئًا جديدًا",
   "Try the demo": "جرّب العرض التجريبي",
   "Tududi (database)": "Tududi (قاعدة بيانات)",
   "Tue": "ثلاثاء",
@@ -8726,5 +8729,7 @@
   "Your own picture": "صورتك الخاصة",
   "Couldn't load that picture. Try again when you're online.": "تعذّر تحميل الصورة. حاول مجددًا عند الاتصال بالإنترنت.",
   "{n} completed": "{n} مكتملة",
-  "Hide completed": "إخفاء المكتملة"
+  "Hide completed": "إخفاء المكتملة",
+  "Collapse all subtasks": "طي كل المهام الفرعية",
+  "Expand all subtasks": "توسيع كل المهام الفرعية"
 }

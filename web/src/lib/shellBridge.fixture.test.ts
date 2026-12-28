@@ -748,6 +748,13 @@ function listFixtures(): Record<string, unknown> {
       color: 'blue', mark: 'blue', subtitle: '50% done', folds: true, sectionAdd: true, displayOptions: true, layouts: true,
       completed: { tasks: [task('was', { title: 'Paid the rent', completed_at: 1 })], open: false }, note: { title: 'Moving checklist', route: '/project/home' },
     }))),
+    // project-notes-native D1: the project's notes as end cards after its tasks, and Show all.
+    'list-project-notes.json': view('a project with its notes after its tasks: two notes and Show all, opening each note and Notes on the project.', listView(base('project', '/project/home', 'Zuhause', [
+      { key: 'section:', heading: 'No section', section: null, rows: [row(byId('plain'))] },
+    ], {
+      color: 'blue', mark: 'blue', layouts: true,
+      notes: { rows: [{ title: 'Questions for the movers', summary: 'Note · 2 h ago', route: '/notes/n-movers' }, { title: 'Paint ideas', summary: 'Note · 12 Dec', route: '/notes/n-paint' }], all: { title: 'Show all (7)', route: '/notes?project=home' } },
+    }))),
     'list-inbox.json': view('the Inbox with a task and a folded parent: Process in the header.', listView(base('inbox', '/inbox', 'Inbox', [
       { key: 'all', heading: null, rows: [{ ...row(byId('plain')), hasChildren: true, collapsed: true }] },
     ], { folds: true, displayOptions: true, primary: { label: 'Process', icon: 'inbox', route: '/triage' } }))),
