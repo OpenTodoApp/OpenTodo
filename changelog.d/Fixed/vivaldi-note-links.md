@@ -1,0 +1,1 @@
+- **Links in notes open in Vivaldi.** A click on a link in a note's text did nothing there but put the cursor in it, and Ctrl or Cmd and a click did not open it either, because Vivaldi's "Allow Text Selection in Links" changes the link as it is pressed. The press is now taken before that, in every browser (#3711).
