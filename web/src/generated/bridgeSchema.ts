@@ -2376,6 +2376,9 @@ export const DEFS: Record<string, Node> = {
       },
       "titleWeight": {
         "type": "integer"
+      },
+      "textScale": {
+        "type": "number"
       }
     },
     "required": [

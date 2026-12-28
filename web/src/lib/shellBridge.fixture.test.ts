@@ -936,7 +936,7 @@ function channelFixtures(): Record<string, unknown> {
  * native-kit D2: the `theme` event for OpenTodo's own themes (the stylesheet's roles, which the
  * shells' generated table also holds), Solarized on both sides (a palette whose colours the
  * derivation adapted to pass their contrast pairs), and a user's theme with its own shape and
- * type on the dark side, forced dark, in compact rows. `expect` names a few roles a shell checks.
+ * type on the dark side, forced dark, in compact rows, at the Largest text size. `expect` names a few roles a shell checks.
  */
 function themeFixtures(): Record<string, unknown> {
   const byte = (x: number) => Math.round(x * 255).toString(16).padStart(2, '0')
@@ -956,15 +956,15 @@ function themeFixtures(): Record<string, unknown> {
     description: `The theme event (native-kit D2): ${description}`,
     event: 'theme',
     data: JSON.stringify(t),
-    expect: { side: t.side ?? null, density: t.density, typeface: t.typeface, listSize: t.listSize ?? null, titleWeight: t.titleWeight ?? null, radius: t.radius, roles: Object.keys(t.light).length, light: pick(t.light), dark: pick(t.dark) },
+    expect: { side: t.side ?? null, density: t.density, typeface: t.typeface, listSize: t.listSize ?? null, titleWeight: t.titleWeight ?? null, textScale: t.textScale ?? null, radius: t.radius, roles: Object.keys(t.light).length, light: pick(t.light), dark: pick(t.dark) },
   })
   return {
     'theme-default.json': event("OpenTodo Light and Dark, emerald, comfortable rows, the system's side: the roles equal the shells' generated FallbackRoles.",
       nativeTheme({ themes: {}, mode: 'system', density: 'comfortable', shown: 'light', probe: stylesheet })),
     'theme-palette.json': event('Solarized Light and Dark, with the colours the derivation adapted to pass their pairs.',
       nativeTheme({ themes: { light: applied(doc('solarized-light')), dark: applied(doc('solarized-dark')) }, mode: 'system', density: 'comfortable', shown: 'dark', probe: stylesheet })),
-    'theme-user.json': event("a user's dark theme with its own radius, a serif face, 15 px lists and bolder titles, forced dark in compact rows; the light side is OpenTodo's.",
-      nativeTheme({ themes: { dark: applied(user) }, mode: 'dark', density: 'compact', shown: 'dark', probe: stylesheet })),
+    'theme-user.json': event("a user's dark theme with its own radius, a serif face, 15 px lists and bolder titles, forced dark in compact rows, on a device whose text size is Largest; the light side is OpenTodo's.",
+      nativeTheme({ themes: { dark: applied(user) }, mode: 'dark', density: 'compact', shown: 'dark', probe: stylesheet, textScale: 1.5 })),
   }
 }
 

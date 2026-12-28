@@ -757,6 +757,8 @@ export interface ShellTheme {
   typeface: ShellTypeface
   listSize?: number
   titleWeight?: number
+  /** The text size this device picked in Settings → Appearance (1.125, 1.25 or 1.5), which overrides the system's Dynamic Type or font scale. Absent when the device follows the system's size. */
+  textScale?: number
 }
 
 /** The side the account forces; absent when the system's appearance decides. */
