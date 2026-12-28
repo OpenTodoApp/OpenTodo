@@ -8575,7 +8575,6 @@
   "Call": "Bellen",
   "Choose all {n}": "Alle {n} kiezen",
   "Edit person": "Persoon bewerken",
-  "Export your contacts as a vCard file (.vcf) from iCloud, Google or your phone, then choose who to add.": "Exporteer je contacten als vCard-bestand (.vcf) uit iCloud, Google of je telefoon en kies wie je toevoegt.",
   "Find people": "Personen zoeken",
   "Import contacts": "Contacten importeren",
   "Linked to {name}": "Gekoppeld aan {name}",
@@ -8595,7 +8594,6 @@
   "To remember": "Om te onthouden",
   "To talk about": "Om te bespreken",
   "Ways to reach them": "Hoe te bereiken",
-  "vCard file": "vCard-bestand",
   "{name} added": "{name} toegevoegd",
   "{name} deleted": "{name} verwijderd",
   "{name} pinned": "{name} vastgezet",
@@ -8608,5 +8606,15 @@
   "Show to AI apps": "Tonen aan AI-apps",
   "{name} hidden from AI apps": "{name} verborgen voor AI-apps",
   "AI apps can see {name}": "AI-apps kunnen {name} zien",
-  "Next meetings": "Volgende afspraken"
+  "Next meetings": "Volgende afspraken",
+  "Address book read": "Adresboek gelezen",
+  "Create an app-specific password at your provider. It is used once and not stored.": "Maak een app-wachtwoord aan bij je provider. Het wordt één keer gebruikt en niet bewaard.",
+  "Find contacts": "Contacten zoeken",
+  "The address book could not be read. Check the server’s address and try again.": "Het adresboek kon niet worden gelezen. Controleer het adres van de server en probeer het opnieuw.",
+  "The server refused the username or the app password.": "De server heeft de gebruikersnaam of het app-wachtwoord geweigerd.",
+  "This account has no address book.": "Dit account heeft geen adresboek.",
+  "This address book has more than 5,000 contacts.": "Dit adresboek heeft meer dan 5.000 contacten.",
+  "This address book is empty.": "Dit adresboek is leeg.",
+  "Other address book…": "Ander adresboek…",
+  "vCard file (.vcf)…": "vCard-bestand (.vcf)…"
 }

@@ -582,6 +582,20 @@
           "(type)": "ref:person"
         }
       },
+      "people contacts": {
+        "args": {
+          "text": "optional"
+        },
+        "flags": {
+          "add": "bool",
+          "address": "string",
+          "all": "bool",
+          "user": "string"
+        },
+        "output": {
+          "(type)": "array"
+        }
+      },
       "people delete": {
         "args": {
           "ref": "required"
@@ -1309,6 +1323,18 @@
         "mentions": "array",
         "parent_id": "string|null",
         "task_id": "string"
+      },
+      "contact": {
+        "(type)": "object",
+        "about": "string",
+        "name": "string",
+        "nickname": "string",
+        "remember": "string",
+        "saved": "boolean",
+        "ways": "array",
+        "ways[].kind": "string",
+        "ways[].label": "string",
+        "ways[].value": "string"
       },
       "dry_run": {
         "(type)": "object",
@@ -2038,6 +2064,14 @@
       "409",
       "listed"
     ],
+    "contacts_refused": [
+      "400",
+      "listed"
+    ],
+    "contacts_unreachable": [
+      "502",
+      "listed"
+    ],
     "default_workspace": [
       "409",
       "listed"
@@ -2335,6 +2369,10 @@
       "409",
       "listed"
     ],
+    "no_address_book": [
+      "400",
+      "listed"
+    ],
     "no_calendars": [
       "400",
       "listed"
@@ -2599,6 +2637,10 @@
       "listed"
     ],
     "too_many_appends": [
+      "listed"
+    ],
+    "too_many_contacts": [
+      "400",
       "listed"
     ],
     "too_many_objectives": [
@@ -12493,6 +12535,29 @@
         "remember": "string",
         "ways": "person_ways"
       }
+    },
+    "POST /api/v1/people/contacts": {
+      "policy": "signed-in.full-tokens.recent",
+      "request": {
+        "connection_id": "string?",
+        "password": "string?",
+        "server_url": "string?",
+        "username": "string?"
+      },
+      "response": {
+        "contacts": "array",
+        "contacts[].about": "string",
+        "contacts[].name": "string",
+        "contacts[].nickname": "string",
+        "contacts[].remember": "string",
+        "contacts[].ways": "array",
+        "contacts[].ways[].kind": "string",
+        "contacts[].ways[].label": "string",
+        "contacts[].ways[].value": "string"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "POST /api/v1/project-invites/{token}/accept": {
       "policy": "signed-in",

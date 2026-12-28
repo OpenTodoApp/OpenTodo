@@ -8576,7 +8576,6 @@
   "Call": "Зателефонувати",
   "Choose all {n}": "Обрати всі: {n}",
   "Edit person": "Редагувати дані людини",
-  "Export your contacts as a vCard file (.vcf) from iCloud, Google or your phone, then choose who to add.": "Експортуйте контакти у файл vCard (.vcf) з iCloud, Google або телефону, а потім оберіть, кого додати.",
   "Find people": "Знайти людей",
   "Hide from AI apps": "Приховати від застосунків ШІ",
   "Import contacts": "Імпортувати контакти",
@@ -8599,7 +8598,6 @@
   "To remember": "Запам’ятати",
   "To talk about": "Обговорити",
   "Ways to reach them": "Як зв’язатися",
-  "vCard file": "Файл vCard",
   "{n, plural, =0 {Add people} one {Add # person} other {Add # people}}": "{n, plural, =0 {Додати людей} one {Додати # людину} few {Додати # людини} many {Додати # людей} other {Додати # людини}}",
   "{n, plural, one {# person added} other {# people added}}": "{n, plural, one {Додано # людину} few {Додано # людини} many {Додано # людей} other {Додано # людини}}",
   "{name} added": "Додано: {name}",
@@ -8608,5 +8606,15 @@
   "{name} pinned": "Закріплено: {name}",
   "{name} unpinned": "Відкріплено: {name}",
   "{name} updated": "Оновлено: {name}",
-  "Next meetings": "Найближчі зустрічі"
+  "Next meetings": "Найближчі зустрічі",
+  "Address book read": "Адресну книгу прочитано",
+  "Create an app-specific password at your provider. It is used once and not stored.": "Створіть пароль програми у свого постачальника. Він використовується один раз і не зберігається.",
+  "Find contacts": "Знайти контакти",
+  "The address book could not be read. Check the server’s address and try again.": "Не вдалося прочитати адресну книгу. Перевірте адресу сервера й спробуйте ще раз.",
+  "The server refused the username or the app password.": "Сервер відхилив ім’я користувача або пароль програми.",
+  "This account has no address book.": "У цьому обліковому записі немає адресної книги.",
+  "This address book has more than 5,000 contacts.": "У цій адресній книзі понад 5000 контактів.",
+  "This address book is empty.": "Ця адресна книга порожня.",
+  "Other address book…": "Інша адресна книга…",
+  "vCard file (.vcf)…": "Файл vCard (.vcf)…"
 }

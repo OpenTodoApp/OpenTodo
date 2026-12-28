@@ -8575,7 +8575,6 @@
   "Call": "Truca",
   "Choose all {n}": "Tria-les totes ({n})",
   "Edit person": "Edita la persona",
-  "Export your contacts as a vCard file (.vcf) from iCloud, Google or your phone, then choose who to add.": "Exporta els contactes com a fitxer vCard (.vcf) des d’iCloud, Google o el telèfon i tria qui vols afegir.",
   "Find people": "Cerca persones",
   "Import contacts": "Importa contactes",
   "Linked to {name}": "Enllaçada amb {name}",
@@ -8595,7 +8594,6 @@
   "To remember": "Per recordar",
   "To talk about": "Per parlar-ne",
   "Ways to reach them": "Com contactar-hi",
-  "vCard file": "Fitxer vCard",
   "{name} added": "{name}: afegit",
   "{name} deleted": "{name}: suprimit",
   "{name} pinned": "{name}: fixat",
@@ -8608,5 +8606,15 @@
   "Show to AI apps": "Mostra a les apps d’IA",
   "{name} hidden from AI apps": "{name}: amagat a les apps d’IA",
   "AI apps can see {name}": "Les apps d’IA poden veure {name}",
-  "Next meetings": "Properes reunions"
+  "Next meetings": "Properes reunions",
+  "Address book read": "Llibreta d’adreces llegida",
+  "Create an app-specific password at your provider. It is used once and not stored.": "Crea una contrasenya d’aplicació al teu proveïdor. S’utilitza una sola vegada i no es desa.",
+  "Find contacts": "Cerca contactes",
+  "The address book could not be read. Check the server’s address and try again.": "No s’ha pogut llegir la llibreta d’adreces. Comprova l’adreça del servidor i torna-ho a provar.",
+  "The server refused the username or the app password.": "El servidor ha rebutjat el nom d’usuari o la contrasenya d’aplicació.",
+  "This account has no address book.": "Aquest compte no té cap llibreta d’adreces.",
+  "This address book has more than 5,000 contacts.": "Aquesta llibreta d’adreces té més de 5.000 contactes.",
+  "This address book is empty.": "Aquesta llibreta d’adreces és buida.",
+  "Other address book…": "Una altra llibreta d’adreces…",
+  "vCard file (.vcf)…": "Fitxer vCard (.vcf)…"
 }

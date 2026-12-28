@@ -8575,7 +8575,6 @@
   "Call": "Appeler",
   "Choose all {n}": "Choisir les {n}",
   "Edit person": "Modifier la personne",
-  "Export your contacts as a vCard file (.vcf) from iCloud, Google or your phone, then choose who to add.": "Exportez vos contacts en fichier vCard (.vcf) depuis iCloud, Google ou votre téléphone, puis choisissez qui ajouter.",
   "Find people": "Rechercher une personne",
   "Import contacts": "Importer des contacts",
   "Linked to {name}": "Lié à {name}",
@@ -8595,7 +8594,6 @@
   "To remember": "À retenir",
   "To talk about": "À aborder",
   "Ways to reach them": "Comment la joindre",
-  "vCard file": "Fichier vCard",
   "{name} added": "{name} : ajout effectué",
   "{name} deleted": "{name} : suppression effectuée",
   "{name} pinned": "{name} : épinglage effectué",
@@ -8608,5 +8606,15 @@
   "Show to AI apps": "Montrer aux apps d’IA",
   "{name} hidden from AI apps": "{name} : masqué aux apps d’IA",
   "AI apps can see {name}": "Les apps d’IA peuvent voir {name}",
-  "Next meetings": "Prochains rendez-vous"
+  "Next meetings": "Prochains rendez-vous",
+  "Address book read": "Carnet d’adresses lu",
+  "Create an app-specific password at your provider. It is used once and not stored.": "Créez un mot de passe d’application chez votre fournisseur. Il sert une seule fois et n’est pas enregistré.",
+  "Find contacts": "Trouver les contacts",
+  "The address book could not be read. Check the server’s address and try again.": "Le carnet d’adresses n’a pas pu être lu. Vérifiez l’adresse du serveur et réessayez.",
+  "The server refused the username or the app password.": "Le serveur a refusé le nom d’utilisateur ou le mot de passe d’application.",
+  "This account has no address book.": "Ce compte n’a pas de carnet d’adresses.",
+  "This address book has more than 5,000 contacts.": "Ce carnet d’adresses contient plus de 5 000 contacts.",
+  "This address book is empty.": "Ce carnet d’adresses est vide.",
+  "Other address book…": "Un autre carnet d’adresses…",
+  "vCard file (.vcf)…": "Fichier vCard (.vcf)…"
 }

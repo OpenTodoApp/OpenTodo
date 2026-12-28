@@ -8576,7 +8576,6 @@
   "Call": "電話する",
   "Choose all {n}": "{n} 件すべてを選択",
   "Edit person": "人を編集",
-  "Export your contacts as a vCard file (.vcf) from iCloud, Google or your phone, then choose who to add.": "iCloud、Google、またはスマートフォンから連絡先を vCard ファイル (.vcf) として書き出し、追加する人を選んでください。",
   "Find people": "人を検索",
   "Hide from AI apps": "AI アプリに表示しない",
   "Import contacts": "連絡先をインポート",
@@ -8599,7 +8598,6 @@
   "To remember": "覚えておくこと",
   "To talk about": "話したいこと",
   "Ways to reach them": "連絡方法",
-  "vCard file": "vCard ファイル",
   "{n, plural, =0 {Add people} one {Add # person} other {Add # people}}": "{n, plural, =0 {人を追加} other {#人を追加}}",
   "{n, plural, one {# person added} other {# people added}}": "{n, plural, other {#人を追加しました}}",
   "{name} added": "{name} を追加しました",
@@ -8608,5 +8606,15 @@
   "{name} pinned": "{name} をピン留めしました",
   "{name} unpinned": "{name} のピン留めを外しました",
   "{name} updated": "{name} を更新しました",
-  "Next meetings": "今後の予定"
+  "Next meetings": "今後の予定",
+  "Address book read": "アドレス帳を読み込みました",
+  "Create an app-specific password at your provider. It is used once and not stored.": "プロバイダーでアプリ用パスワードを作成してください。一度だけ使用され、保存されません。",
+  "Find contacts": "連絡先を探す",
+  "The address book could not be read. Check the server’s address and try again.": "アドレス帳を読み込めませんでした。サーバーのアドレスを確認して、もう一度お試しください。",
+  "The server refused the username or the app password.": "サーバーがユーザー名またはアプリパスワードを拒否しました。",
+  "This account has no address book.": "このアカウントにアドレス帳はありません。",
+  "This address book has more than 5,000 contacts.": "このアドレス帳には 5,000 件を超える連絡先があります。",
+  "This address book is empty.": "このアドレス帳は空です。",
+  "Other address book…": "ほかのアドレス帳…",
+  "vCard file (.vcf)…": "vCard ファイル (.vcf)…"
 }

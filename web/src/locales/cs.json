@@ -8576,7 +8576,6 @@
   "Call": "Zavolat",
   "Choose all {n}": "Vybrat všech {n}",
   "Edit person": "Upravit osobu",
-  "Export your contacts as a vCard file (.vcf) from iCloud, Google or your phone, then choose who to add.": "Exportujte kontakty jako soubor vCard (.vcf) z iCloudu, Googlu nebo telefonu a pak vyberte, koho přidat.",
   "Find people": "Hledat lidi",
   "Hide from AI apps": "Skrýt před AI aplikacemi",
   "Import contacts": "Importovat kontakty",
@@ -8599,7 +8598,6 @@
   "To remember": "K zapamatování",
   "To talk about": "K probrání",
   "Ways to reach them": "Jak je zastihnout",
-  "vCard file": "Soubor vCard",
   "{n, plural, =0 {Add people} one {Add # person} other {Add # people}}": "{n, plural, =0 {Přidat lidi} one {Přidat # osobu} few {Přidat # osoby} many {Přidat # osoby} other {Přidat # osob}}",
   "{n, plural, one {# person added} other {# people added}}": "{n, plural, one {# osoba přidána} few {# osoby přidány} many {# osoby přidáno} other {# osob přidáno}}",
   "{name} added": "Přidáno: {name}",
@@ -8608,5 +8606,15 @@
   "{name} pinned": "Připnuto: {name}",
   "{name} unpinned": "Odepnuto: {name}",
   "{name} updated": "Upraveno: {name}",
-  "Next meetings": "Příští schůzky"
+  "Next meetings": "Příští schůzky",
+  "Address book read": "Adresář přečten",
+  "Create an app-specific password at your provider. It is used once and not stored.": "Vytvořte si u poskytovatele heslo aplikace. Použije se jednou a neuloží se.",
+  "Find contacts": "Najít kontakty",
+  "The address book could not be read. Check the server’s address and try again.": "Adresář se nepodařilo načíst. Zkontrolujte adresu serveru a zkuste to znovu.",
+  "The server refused the username or the app password.": "Server odmítl uživatelské jméno nebo heslo aplikace.",
+  "This account has no address book.": "Tento účet nemá žádný adresář.",
+  "This address book has more than 5,000 contacts.": "Tento adresář má více než 5 000 kontaktů.",
+  "This address book is empty.": "Tento adresář je prázdný.",
+  "Other address book…": "Jiný adresář…",
+  "vCard file (.vcf)…": "Soubor vCard (.vcf)…"
 }

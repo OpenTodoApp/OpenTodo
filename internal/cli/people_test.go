@@ -9,6 +9,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/OpenTodoApp/opentodo/internal/calsync/calsynctest"
 )
 
 // people D8: ot people reads, adds, edits, links and deletes through /api/v1/people.
@@ -106,5 +108,45 @@ func TestPeopleMeetings(t *testing.T) {
 	// Calendars off on the server is no error.
 	if off = true; titles() != "" {
 		t.Fatal("meetings without calendars")
+	}
+}
+
+// people-address-book: ot people contacts lists an address book, and adds only who is asked for.
+func TestPeopleContacts(t *testing.T) {
+	h := newHarness(t)
+	h.loginAdmin()
+	card := func(name, mail string) string {
+		return "BEGIN:VCARD\r\nFN:" + name + "\r\nEMAIL:" + mail + "\r\nEND:VCARD\r\n"
+	}
+	book := calsynctest.NewContacts(card("Marco", "marco@example.org"), card("Ada Lovelace", "ada@example.org"), card("Bo", "bo@example.org"))
+	defer book.Close()
+	h.apiJSON("PUT", "/api/v1/settings/calendar-sync", map[string]any{"enabled": true})
+	h.apiJSON("PUT", "/api/v1/settings/webhooks", map[string]any{"allowPrivate": true})
+	h.mustRun("people", "add", "Marco", "--email", "marco@example.org")
+	ask := func(args ...string) []string {
+		h.stdin = "app-pass\n"
+		return append([]string{"people", "contacts", "--address", book.URL, "--user", "me"}, args...)
+	}
+	if got := h.mustRun(ask()...); !strings.Contains(got, "Ada Lovelace") || strings.Count(got, "already in People") != 1 {
+		t.Fatalf("list = %q", got)
+	}
+	if got := h.mustRun(ask("ada", "--add", "--dry-run")...); strings.Contains(got, "app-pass") || !strings.Contains(got, "ada@example.org") || strings.Contains(got, "/people/contacts") {
+		t.Fatalf("dry run = %q", got)
+	}
+	if got := h.mustRun("people"); strings.Contains(got, "Ada") {
+		t.Fatalf("a dry run added somebody: %q", got)
+	}
+	h.mustRun(ask("ada", "--add")...)
+	if got := h.mustRun("people"); !strings.Contains(got, "ada@example.org") || strings.Contains(got, "Bo") {
+		t.Fatalf("after --add = %q", got)
+	}
+	h.mustRun(ask("--add", "--all")...)
+	if got := h.mustRun("people"); strings.Count(got, "Marco") != 1 || !strings.Contains(got, "bo@example.org") {
+		t.Fatalf("after --all = %q", got)
+	}
+	for _, args := range [][]string{ask("--add"), ask("--all"), {"people", "contacts"}} {
+		if code, _, _ := h.run(args...); code != ExitUsage {
+			t.Errorf("%v: exit %d", args, code)
+		}
 	}
 }

@@ -8575,7 +8575,6 @@
   "Call": "打电话",
   "Choose all {n}": "全选 {n} 人",
   "Edit person": "编辑人员",
-  "Export your contacts as a vCard file (.vcf) from iCloud, Google or your phone, then choose who to add.": "从 iCloud、Google 或手机将联系人导出为 vCard 文件（.vcf），然后选择要添加的人。",
   "Find people": "查找人员",
   "Import contacts": "导入联系人",
   "Linked to {name}": "已关联到{name}",
@@ -8595,7 +8594,6 @@
   "To remember": "需要记住",
   "To talk about": "要谈的事",
   "Ways to reach them": "联系方式",
-  "vCard file": "vCard 文件",
   "{name} added": "已添加{name}",
   "{name} deleted": "已删除{name}",
   "{name} pinned": "已置顶{name}",
@@ -8608,5 +8606,15 @@
   "Show to AI apps": "对 AI 应用显示",
   "{name} hidden from AI apps": "已对 AI 应用隐藏{name}",
   "AI apps can see {name}": "AI 应用可以查看{name}",
-  "Next meetings": "接下来的会面"
+  "Next meetings": "接下来的会面",
+  "Address book read": "已读取通讯录",
+  "Create an app-specific password at your provider. It is used once and not stored.": "在你的服务商处创建应用专用密码。它只使用一次，不会保存。",
+  "Find contacts": "查找联系人",
+  "The address book could not be read. Check the server’s address and try again.": "无法读取通讯录。请检查服务器地址后重试。",
+  "The server refused the username or the app password.": "服务器拒绝了用户名或应用专用密码。",
+  "This account has no address book.": "此账户没有通讯录。",
+  "This address book has more than 5,000 contacts.": "此通讯录的联系人超过 5,000 个。",
+  "This address book is empty.": "此通讯录是空的。",
+  "Other address book…": "其他通讯录…",
+  "vCard file (.vcf)…": "vCard 文件 (.vcf)…"
 }

@@ -124,6 +124,8 @@
                   "connection_disabled",
                   "connection_stopped",
                   "consent_required",
+                  "contacts_refused",
+                  "contacts_unreachable",
                   "default_workspace",
                   "demo_busy",
                   "demo_expired",
@@ -197,6 +199,7 @@
                   "mfa_required_by_policy",
                   "microsoft_not_configured",
                   "newer_schema",
+                  "no_address_book",
                   "no_calendars",
                   "no_key",
                   "not_a_habit",
@@ -264,6 +267,7 @@
                   "token_restricted",
                   "too_large",
                   "too_many_appends",
+                  "too_many_contacts",
                   "too_many_objectives",
                   "turn_in_progress",
                   "unauthorized",
@@ -33452,6 +33456,9 @@
         "x-opentodo-policy": "signed-in"
       },
       "post": {
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#people"
+        },
         "operationId": "postPeople",
         "requestBody": {
           "content": {
@@ -33546,6 +33553,139 @@
           "People"
         ],
         "x-opentodo-policy": "signed-in"
+      }
+    },
+    "/api/v1/people/contacts": {
+      "post": {
+        "description": "`{server_url, username, password}` or `{connection_id}` → the contacts of a CardDAV address book, none of them saved; see [People](https://open-todo.app/docs/api/#people)\n\nRefuses read and agent tokens. Needs a recently confirmed session or second factor.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "postPeopleContacts",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "connection_id": "00000000-0000-4000-8000-000000000001",
+                "password": "correct horse battery staple",
+                "server_url": "https://todo.example.com/",
+                "username": "Ada"
+              },
+              "schema": {
+                "properties": {
+                  "connection_id": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string"
+                  },
+                  "server_url": {
+                    "type": "string"
+                  },
+                  "username": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "contacts": [
+                    {
+                      "about": "example",
+                      "name": "Ada",
+                      "nickname": "Ada",
+                      "remember": "example",
+                      "ways": [
+                        {
+                          "kind": "example",
+                          "label": "example",
+                          "value": null
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "schema": {
+                  "properties": {
+                    "contacts": {
+                      "items": {
+                        "properties": {
+                          "about": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "nickname": {
+                            "type": "string"
+                          },
+                          "remember": {
+                            "type": "string"
+                          },
+                          "ways": {
+                            "items": {
+                              "properties": {
+                                "kind": {
+                                  "type": "string"
+                                },
+                                "label": {
+                                  "type": "string"
+                                },
+                                "value": {
+                                  "description": "The field's value: any JSON value of the field's kind (docs/sync.md \"Schema (v1)\")."
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "label",
+                                "value"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "array"
+                          }
+                        },
+                        "required": [
+                          "about",
+                          "name",
+                          "nickname",
+                          "remember",
+                          "ways"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "contacts"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Create a people contact",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "signed-in.full-tokens.recent"
       }
     },
     "/api/v1/people/{id}": {

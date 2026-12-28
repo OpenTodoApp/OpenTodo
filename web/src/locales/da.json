@@ -8576,7 +8576,6 @@
   "Call": "Ring",
   "Choose all {n}": "Vælg alle {n}",
   "Edit person": "Rediger person",
-  "Export your contacts as a vCard file (.vcf) from iCloud, Google or your phone, then choose who to add.": "Eksportér dine kontakter som en vCard-fil (.vcf) fra iCloud, Google eller din telefon, og vælg så, hvem du vil tilføje.",
   "Find people": "Find personer",
   "Hide from AI apps": "Skjul for AI-apps",
   "Import contacts": "Importér kontakter",
@@ -8599,7 +8598,6 @@
   "To remember": "Værd at huske",
   "To talk about": "At tale om",
   "Ways to reach them": "Sådan får du fat i dem",
-  "vCard file": "vCard-fil",
   "{n, plural, =0 {Add people} one {Add # person} other {Add # people}}": "{n, plural, =0 {Tilføj personer} one {Tilføj # person} other {Tilføj # personer}}",
   "{n, plural, one {# person added} other {# people added}}": "{n, plural, one {# person tilføjet} other {# personer tilføjet}}",
   "{name} added": "{name} tilføjet",
@@ -8608,5 +8606,15 @@
   "{name} pinned": "{name} fastgjort",
   "{name} unpinned": "{name} frigjort",
   "{name} updated": "{name} opdateret",
-  "Next meetings": "Næste møder"
+  "Next meetings": "Næste møder",
+  "Address book read": "Adressebog læst",
+  "Create an app-specific password at your provider. It is used once and not stored.": "Opret en app-adgangskode hos din udbyder. Den bruges én gang og gemmes ikke.",
+  "Find contacts": "Find kontakter",
+  "The address book could not be read. Check the server’s address and try again.": "Adressebogen kunne ikke læses. Kontrollér serverens adresse, og prøv igen.",
+  "The server refused the username or the app password.": "Serveren afviste brugernavnet eller app-adgangskoden.",
+  "This account has no address book.": "Denne konto har ingen adressebog.",
+  "This address book has more than 5,000 contacts.": "Denne adressebog har mere end 5.000 kontakter.",
+  "This address book is empty.": "Denne adressebog er tom.",
+  "Other address book…": "En anden adressebog…",
+  "vCard file (.vcf)…": "vCard-fil (.vcf)…"
 }

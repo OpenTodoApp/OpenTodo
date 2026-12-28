@@ -8575,7 +8575,6 @@
   "Call": "Llamar",
   "Choose all {n}": "Elegir las {n}",
   "Edit person": "Editar persona",
-  "Export your contacts as a vCard file (.vcf) from iCloud, Google or your phone, then choose who to add.": "Exporta tus contactos como archivo vCard (.vcf) desde iCloud, Google o tu teléfono y elige a quién añadir.",
   "Find people": "Buscar personas",
   "Import contacts": "Importar contactos",
   "Linked to {name}": "Vinculada con {name}",
@@ -8595,7 +8594,6 @@
   "To remember": "Para recordar",
   "To talk about": "Para hablar",
   "Ways to reach them": "Cómo contactar",
-  "vCard file": "Archivo vCard",
   "{name} added": "{name}: añadido",
   "{name} deleted": "{name}: eliminado",
   "{name} pinned": "{name}: fijado",
@@ -8608,5 +8606,15 @@
   "Show to AI apps": "Mostrar a las apps de IA",
   "{name} hidden from AI apps": "{name}: oculto a las apps de IA",
   "AI apps can see {name}": "Las apps de IA pueden ver a {name}",
-  "Next meetings": "Próximas reuniones"
+  "Next meetings": "Próximas reuniones",
+  "Address book read": "Libreta de direcciones leída",
+  "Create an app-specific password at your provider. It is used once and not stored.": "Crea una contraseña de aplicación en tu proveedor. Se usa una sola vez y no se guarda.",
+  "Find contacts": "Buscar contactos",
+  "The address book could not be read. Check the server’s address and try again.": "No se pudo leer la libreta de direcciones. Comprueba la dirección del servidor y vuelve a intentarlo.",
+  "The server refused the username or the app password.": "El servidor rechazó el usuario o la contraseña de aplicación.",
+  "This account has no address book.": "Esta cuenta no tiene libreta de direcciones.",
+  "This address book has more than 5,000 contacts.": "Esta libreta de direcciones tiene más de 5000 contactos.",
+  "This address book is empty.": "Esta libreta de direcciones está vacía.",
+  "Other address book…": "Otra libreta de direcciones…",
+  "vCard file (.vcf)…": "Archivo vCard (.vcf)…"
 }

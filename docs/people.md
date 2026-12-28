@@ -1,6 +1,6 @@
 ---
 title: People
-summary: "The people in your life beside your tasks: what you are waiting on, what to talk about and what to do for each, how to reach them, who is in a meeting, and import from a contacts file."
+summary: "The people in your life beside your tasks: what you are waiting on, what to talk about and what to do for each, how to reach them, who is in a meeting, and import from an address book or a file."
 audience: user
 section: Reference
 specs: [people]
@@ -50,12 +50,19 @@ After you turn People on, a calendar brings its guests with its next refresh, fo
 
 ## Import contacts
 
-⋯ → **Import contacts** reads a vCard file (`.vcf`) of up to 50 MB and 5,000 contacts. The file is read on your device: only the people you choose are saved, and the rest never reach your server. Someone already in People is marked. One Undo takes the whole import back.
+⋯ → **Import contacts** shows who is in a file or an address book. Nobody is chosen at the start, and only the people you choose are saved. Someone already in People is marked. One Undo takes the whole import back. Photos and birthdays are not imported.
+
+**From an address book**, when the server's owner has [calendar sync](calendar-sync.md) on: iCloud, Fastmail, Nextcloud or any other CardDAV server, up to 5,000 contacts.
+
+- **The name of a calendar account** you have connected uses its app password, which must allow contacts too (Fastmail asks when you create one).
+- **Other address book…** asks for the server, your username and an app password. For iCloud: `contacts.icloud.com`, your Apple Account's email address, and an app-specific password from account.apple.com.
+
+Your server fetches the contacts for your device and keeps neither them nor the password. It never changes your address book, and later changes there do not reach People; import again to add who is new.
+
+**From a file**: a vCard file (`.vcf`) of up to 50 MB and 5,000 contacts. It is read on your device, and the people you leave out never reach your server.
 
 - **iCloud**: on icloud.com open Contacts, select the contacts, then Export vCard.
-- **Google**: on contacts.google.com choose Export, then vCard.
-
-Photos and birthdays are not imported.
+- **Google**: on contacts.google.com choose Export, then vCard. Google and Outlook contacts come in as a file only.
 
 ## Who can see them
 
@@ -67,4 +74,4 @@ AI apps you connect see nobody until you turn on **Settings → AI → AI apps �
 
 ## From the terminal and the API
 
-[`ot people`](cli.md#people) lists, adds and changes people and links tasks to them; the [HTTP API](api.md#people) does the same with a full-access token.
+[`ot people`](cli.md#people) lists, adds and changes people, links tasks to them and brings in contacts from an address book; the [HTTP API](api.md#people) does the same with a full-access token.

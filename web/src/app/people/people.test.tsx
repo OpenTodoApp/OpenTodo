@@ -1,16 +1,18 @@
 // @vitest-environment happy-dom
 // OpenSpec change people: All people, a person's page, and the switch.
 import 'fake-indexeddb/auto'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { api, ApiError } from '../../lib/api'
 import { addDaysISO, logicalToday } from '../../lib/dates'
 import { db, useDatabase } from '../../lib/db'
 import { resetDeviceId } from '../../lib/ops'
 import { addTaskWith, createPerson } from '../../lib/personActions'
 import { setPeopleOn } from '../../lib/peoplePrefs'
 import { setCurrentUserId } from '../../lib/sharing'
-import type { CalendarEvent } from '../../lib/types'
+import type { CalendarConnection, CalendarEvent } from '../../lib/types'
 import { click, render, type, waitFor } from '../../ui/test-utils'
 import EventPeople from '../calendar/EventPeople'
+import { ImportPeople } from './ImportPeople'
 import PeopleScreen from './PeopleScreen'
 
 let n = 0
@@ -100,6 +102,35 @@ describe('People', () => {
     await waitFor(() => here() === 1, 'Marco once People is on')
     await setPeopleOn(false)
     await waitFor(() => here() === 0, 'nobody once it is off')
+    await r.unmount()
+  })
+
+  // people-address-book D5
+  it('reads a connected address book, marks who is there, and saves only who is chosen', async () => {
+    await setPeopleOn(true)
+    const way = (value: string) => [{ kind: 'email' as const, label: '', value }]
+    const contact = (name: string, value: string) => ({ name, nickname: '', about: '', remember: '', ways: way(value) })
+    const marco = await createPerson(contact('Marco', 'marco@example.org'))
+    vi.spyOn(api.calendarSyncSwitch, 'get').mockResolvedValue({ enabled: true, google: false, max_connections: 3 })
+    vi.spyOn(api, 'listCalendarConnections').mockResolvedValue({ connections: [{ id: 'c1', name: 'iCloud', provider: 'caldav' }, { id: 'g1', name: 'Google', provider: 'google' }] as CalendarConnection[] })
+    const read = vi.spyOn(api, 'readContacts').mockRejectedValueOnce(new ApiError(400, 'no_address_book', 'this account has no address book'))
+      .mockResolvedValue({ contacts: [contact('Marco', 'marco@example.org'), contact('Ada', 'ada@example.org'), contact('Bo', 'bo@example.org')] })
+    const r = await render(<ImportPeople people={await db.people.toArray()} onClose={() => {}} />)
+    const books = () => [...document.querySelectorAll<HTMLElement>('[data-import-from] button')]
+    await waitFor(() => books().length > 1, 'the accounts')
+    expect(books().map((b) => b.textContent)).toEqual(['iCloud', 'Other address book…', 'vCard file (.vcf)…'])
+    await click(books()[0])
+    await waitFor(() => !!document.querySelector('[data-testid="import-people"]')?.textContent?.includes('no address book'), 'why it failed')
+    await click(books()[0])
+    const boxes = () => [...document.querySelectorAll<HTMLInputElement>('[data-people-found] input')]
+    await waitFor(() => boxes().length === 3, 'the contacts')
+    expect(read).toHaveBeenLastCalledWith({ connection_id: 'c1' })
+    expect(boxes().some((b) => b.checked)).toBe(false)
+    expect(document.querySelector('[data-people-found] li')!.textContent).toContain('Already in People')
+    await click(boxes()[1])
+    await click(document.querySelector<HTMLElement>('[data-people-import]')!)
+    await waitFor(async () => (await db.people.count()) === 2, 'Ada')
+    expect((await db.people.toArray()).find((p) => p.id !== marco.id)?.name).toBe('Ada')
     await r.unmount()
   })
 

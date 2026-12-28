@@ -8575,7 +8575,6 @@
   "Call": "Ara",
   "Choose all {n}": "Tümünü seç ({n})",
   "Edit person": "Kişiyi düzenle",
-  "Export your contacts as a vCard file (.vcf) from iCloud, Google or your phone, then choose who to add.": "Kişilerini iCloud, Google veya telefonundan vCard dosyası (.vcf) olarak dışa aktar, sonra kimi ekleyeceğini seç.",
   "Find people": "Kişi ara",
   "Import contacts": "Kişileri içe aktar",
   "Linked to {name}": "Bağlandı: {name}",
@@ -8595,7 +8594,6 @@
   "To remember": "Hatırlanacaklar",
   "To talk about": "Konuşulacaklar",
   "Ways to reach them": "Ulaşma yolları",
-  "vCard file": "vCard dosyası",
   "{name} added": "{name} eklendi",
   "{name} deleted": "{name} silindi",
   "{name} pinned": "{name} sabitlendi",
@@ -8608,5 +8606,15 @@
   "Show to AI apps": "Yapay zekâ uygulamalarına göster",
   "{name} hidden from AI apps": "{name} yapay zekâ uygulamalarından gizlendi",
   "AI apps can see {name}": "Yapay zekâ uygulamaları {name} kişisini görebilir",
-  "Next meetings": "Sıradaki toplantılar"
+  "Next meetings": "Sıradaki toplantılar",
+  "Address book read": "Adres defteri okundu",
+  "Create an app-specific password at your provider. It is used once and not stored.": "Sağlayıcınızda uygulamaya özel bir parola oluşturun. Bir kez kullanılır ve saklanmaz.",
+  "Find contacts": "Kişileri bul",
+  "The address book could not be read. Check the server’s address and try again.": "Adres defteri okunamadı. Sunucunun adresini kontrol edip yeniden deneyin.",
+  "The server refused the username or the app password.": "Sunucu kullanıcı adını veya uygulama parolasını reddetti.",
+  "This account has no address book.": "Bu hesapta adres defteri yok.",
+  "This address book has more than 5,000 contacts.": "Bu adres defterinde 5.000 kişiden fazlası var.",
+  "This address book is empty.": "Bu adres defteri boş.",
+  "Other address book…": "Başka bir adres defteri…",
+  "vCard file (.vcf)…": "vCard dosyası (.vcf)…"
 }

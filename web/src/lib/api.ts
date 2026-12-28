@@ -1,3 +1,4 @@
+import type { PersonInput } from './personActions'
 import type { HabitMessage, HabitPartnerMode, HabitPartners } from './habitPartners'
 import { errorMessage } from './i18n/errors'
 import { t } from './i18n/catalog'
@@ -30,6 +31,9 @@ import type {
 import { createSignal } from './store'
 
 export { FileReadError } from './http'
+
+/** The address book to read: a connected account's, or one with an app password (people-address-book). */
+export type AddressBook = { connection_id: string } | { server_url: string; username: string; password: string }
 
 export class ApiError extends Error {
   /** The server's own message (English, a machine contract). */
@@ -663,6 +667,7 @@ export const api = {
   patchCalendarConnection: (id: string, body: CalendarConnectionPatch) =>
     request<{ connection: CalendarConnection }>('PATCH', `/api/v1/calendar-sync/connections/${encodeURIComponent(id)}`, body),
   deleteCalendarConnection: (id: string) => request<void>('DELETE', `/api/v1/calendar-sync/connections/${encodeURIComponent(id)}`),
+  readContacts: (from: AddressBook) => request<{ contacts: PersonInput[] }>('POST', '/api/v1/people/contacts', from),
   syncCalendarConnection: (id: string) =>
     request<{ ok: boolean; reason?: string; run?: CalendarSyncRun; connection: CalendarConnection }>('POST', `/api/v1/calendar-sync/connections/${encodeURIComponent(id)}/sync`),
   startGoogleCalendar: (connectionId?: string) =>

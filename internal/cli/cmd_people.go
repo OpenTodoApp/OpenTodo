@@ -20,7 +20,7 @@ import (
 // the open tasks with each, through /api/v1/people. They need a full-access
 // token: `read` and `agent` tokens never reach people here.
 
-const peopleUsage = "ot people\not people show <id|name>\not people add <name> [--phone N] [--email A] [--about text] [--remember text] [--pin]\not people edit <id|name> [--name N] [--phone N] [--email A] [--about text] [--remember text] [--pin|--unpin]\not people link <id|name> <task> [--waiting|--talk]\not people unlink <id|name> <task>\not people delete <id|name> [--yes]"
+const peopleUsage = "ot people\not people show <id|name>\not people add <name> [--phone N] [--email A] [--about text] [--remember text] [--pin]\not people edit <id|name> [--name N] [--phone N] [--email A] [--about text] [--remember text] [--pin|--unpin]\not people link <id|name> <task> [--waiting|--talk]\not people unlink <id|name> <task>\not people delete <id|name> [--yes]\not people contacts [text] --address A --user U [--add]"
 
 var personFlags = []flagSpec{
 	{Name: "nickname", Type: "string", Description: "another name you call them by"},
@@ -75,8 +75,10 @@ func cmdPeople(a *App, ctx context.Context, g *globalFlags, args []string) error
 		return peopleLink(a, ctx, g, args[1:], "unlink")
 	case "delete", "rm":
 		return peopleDelete(a, ctx, g, args[1:])
+	case "contacts":
+		return peopleContacts(a, ctx, g, args[1:])
 	}
-	return usageErr("unknown people command %q (expected list, show, add, edit, link, unlink or delete)", args[0])
+	return usageErr("unknown people command %q (expected list, show, add, edit, link, unlink, delete or contacts)", args[0])
 }
 
 func (s *noteSession) people(ctx context.Context) ([]personRow, error) {
