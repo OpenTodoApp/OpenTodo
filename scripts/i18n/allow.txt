@@ -47,3 +47,9 @@ web/src/app/goals/GoalForm.tsx: kg
 web/src/app/people/AddressBooks.tsx: contacts.icloud.com
 # Address search credit (address-search-key): OpenStreetMap's attribution, kept as the licensor writes it, like the map's own.
 web/src/app/locations/LocationEditor.tsx: © OpenStreetMap contributors
+# Supporting member (supporting-member): the start of every key, names of places, and the maintainer's signature.
+web/src/app/supporter/SupportCard.tsx: OT1.
+web/src/app/supporter/SupporterArrival.tsx: Discord
+web/src/app/supporter/SupporterArrival.tsx: Reddit
+web/src/app/supporter/SupporterArrival.tsx: Raffaele
+web/src/app/supporter/SupporterPostcard.tsx: Raffaele

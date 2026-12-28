@@ -11,6 +11,7 @@ import { storeCataloguesOnceControlled } from './lib/i18n/catalog'
 import { logUnhandledRejections, watchAppUpdates } from './lib/appUpdate'
 import { announcePainted, has, installShellLinks, shell } from './lib/shell'
 import { openThemeLinkAtStart } from './app/themeLink'
+import { captureSupporterKey } from './lib/supporterKey'
 
 // Bottom sheets sit above the on-screen keyboard; the focused field stays visible.
 watchVisualViewport()
@@ -65,6 +66,9 @@ function Painted() {
 // A theme link opened here (/theme#t=…) is kept on the device and the address moves to
 // Settings › Appearance before the first render (theme-library D3); only that visit loads it.
 const themeLink = openThemeLinkAtStart().catch(() => undefined)
+
+// A supporter's key in the address (supporting-member) waits for its person to sign in, and leaves the address.
+captureSupporterKey()
 
 // The last language applied on this device (else the browser's) is loaded before
 // the first render, so there is no flash of English (app-localization D3).

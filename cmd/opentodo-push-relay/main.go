@@ -45,6 +45,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/OpenTodoApp/opentodo/internal/clientip"
 	"github.com/OpenTodoApp/opentodo/internal/pushrelay"
 )
 
@@ -75,20 +76,11 @@ func readConfig(getenv func(string) string) (config, error) {
 	if c.addr == "" {
 		c.addr = ":8080"
 	}
-	for v := range strings.SplitSeq(getenv("PUSH_RELAY_TRUSTED_PROXIES"), ",") {
-		if v = strings.TrimSpace(v); v == "" {
-			continue
-		}
-		p, err := netip.ParsePrefix(v)
-		if err != nil {
-			a, aerr := netip.ParseAddr(v)
-			if aerr != nil {
-				return c, fmt.Errorf("PUSH_RELAY_TRUSTED_PROXIES: %q is not an address or a CIDR range", v)
-			}
-			p = netip.PrefixFrom(a.Unmap(), a.Unmap().BitLen())
-		}
-		c.trusted = append(c.trusted, p.Masked())
+	trusted, err := clientip.ParseTrusted(getenv("PUSH_RELAY_TRUSTED_PROXIES"))
+	if err != nil {
+		return c, fmt.Errorf("PUSH_RELAY_TRUSTED_PROXIES: %w", err)
 	}
+	c.trusted = trusted
 	var missing []string
 	for name, v := range map[string]string{"PUSH_RELAY_APNS_KEY_FILE": c.keyFile, "PUSH_RELAY_APNS_KEY_ID": c.keyID,
 		"PUSH_RELAY_APNS_TEAM_ID": c.teamID, "PUSH_RELAY_SEAL_KEYS_FILE": c.sealFile} {
@@ -143,7 +135,7 @@ func run(ctx context.Context, getenv func(string) string, out io.Writer, ln net.
 	if err != nil {
 		return err
 	}
-	relay := pushrelay.New(pushrelay.Options{Keys: ring, APNs: apns, Now: th.now, ClientIP: clientIP(cfg.ipHeader, cfg.trusted), Log: logger})
+	relay := pushrelay.New(pushrelay.Options{Keys: ring, APNs: apns, Now: th.now, ClientIP: clientip.From(cfg.ipHeader, cfg.trusted), Log: logger})
 	srv := &http.Server{
 		Handler:           relay,
 		ReadHeaderTimeout: 5 * time.Second,
@@ -184,45 +176,6 @@ func run(ctx context.Context, getenv func(string) string, out io.Writer, ln net.
 // writeCounters writes the hour's counter line.
 func writeCounters(out io.Writer, relay *pushrelay.Relay) {
 	_, _ = fmt.Fprintln(out, "counters", relay.Stats().Flush())
-}
-
-// clientIP reads the caller's address from header (its last entry, the one
-// the proxy in front added) when the connection comes from loopback or a
-// trusted proxy and the value is an IP address, and from the connection
-// otherwise.
-func clientIP(header string, trusted []netip.Prefix) func(*http.Request) string {
-	if header == "" {
-		return pushrelay.RemoteIP
-	}
-	return func(r *http.Request) string {
-		peer := pushrelay.RemoteIP(r)
-		pa, err := netip.ParseAddr(peer)
-		if err != nil || !trustedPeer(pa.Unmap(), trusted) {
-			return peer
-		}
-		v := r.Header.Values(header)
-		if len(v) == 0 {
-			return peer
-		}
-		parts := strings.Split(v[len(v)-1], ",")
-		a, err := netip.ParseAddr(strings.TrimSpace(parts[len(parts)-1]))
-		if err != nil {
-			return peer
-		}
-		return a.Unmap().String()
-	}
-}
-
-func trustedPeer(a netip.Addr, trusted []netip.Prefix) bool {
-	if a.IsLoopback() {
-		return true
-	}
-	for _, p := range trusted {
-		if p.Contains(a) {
-			return true
-		}
-	}
-	return false
 }
 
 // classOnly turns net/http's error log into a class, dropping its text.

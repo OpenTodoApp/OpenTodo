@@ -10,6 +10,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/OpenTodoApp/opentodo/internal/supporter"
 )
 
 // The recorded examples of the OpenAPI description (openapi-description):
@@ -38,6 +40,8 @@ var (
 	}{
 		{regexp.MustCompile(`\bserver:[0-9a-f]{8}\b`), "server:0a1b2c3d"},
 		{regexp.MustCompile(`\b[0-9a-f]{32}\b`), "0a1b2c3d4e5f60718293a4b5c6d7e8f9"},
+		{regexp.MustCompile(`^OT1\.[\w-]+\.[\w-]+$`), "OT1.eyJhIjoi4oCmIn0.c2lnbmF0dXJl"},
+		{regexp.MustCompile(`^[\w-]{43}$`), "c3VwcG9ydGVyLWFjY291bnQtY29kZS1leGFtcGxlLTE"},
 	}
 )
 
@@ -255,6 +259,10 @@ func recordMore(x *exampleRecorder, note string) {
 	x.call("PUT /api/v1/apps/self", "/api/v1/apps/self", map[string]any{"app": "read", "url": "https://read.example.com"}, 200, bearer(app)...)
 	x.call("GET /api/v1/apps", "/api/v1/apps", nil, 200)
 	x.call("DELETE /api/v1/apps/self", "/api/v1/apps/self", nil, 204, bearer(app)...)
+	// The supporter's badge (supporting-member).
+	signKey := x.e.trustSupporterKey()
+	x.call("GET /api/v1/supporter", "/api/v1/supporter", nil, 200)
+	x.call("PUT /api/v1/supporter", "/api/v1/supporter", map[string]any{"key": signKey(supporter.AccountCode(x.e.userID()))}, 200)
 	// A connected AI app (connected-apps-list).
 	x.e.enableMCP(true)
 	x.e.connectOAuth(x.e.createOAuthClient("Gemini", "agent"))

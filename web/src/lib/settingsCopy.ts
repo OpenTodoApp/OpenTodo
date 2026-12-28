@@ -642,6 +642,7 @@ export const SETTINGS_COPY = {
     title: msg('Support OpenTodo'),
     icon: 'messages-square',
     description: msg('No paid plan: if it saves you a subscription, a coffee helps.'),
+    rows: { badge: { label: msg('Supporter badge'), description: msg('A thank-you stamp from badges.open-todo.app. Contacted only when you press.') } },
   },
 
   // Settings → Integrations

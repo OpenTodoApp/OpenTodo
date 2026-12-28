@@ -796,3 +796,21 @@ func TestFormatDayUkrainian(t *testing.T) {
 		}
 	}
 }
+
+// Check signs in and sends nothing.
+func TestTransportCheck(t *testing.T) {
+	srv := smtptest.New(t, smtptest.Options{ImplicitTLS: true, User: "u", Pass: "p"})
+	tr := &Transport{RootCAs: srv.RootCAs()}
+	c := Config{Host: srv.Host, Port: srv.Port, User: "u", Password: "p", From: "a@example.com", Security: config.SMTPSecurityTLS}
+	if err := tr.Check(t.Context(), c); err != nil {
+		t.Fatal(err)
+	}
+	c.Password = "wrong"
+	var se *SendError
+	if err := tr.Check(t.Context(), c); !errors.As(err, &se) || se.Stage != StageAuth || strings.Contains(err.Error(), "wrong") {
+		t.Fatal(err)
+	}
+	if n := len(srv.Messages()); n != 0 {
+		t.Error(n, "messages")
+	}
+}

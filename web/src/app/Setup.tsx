@@ -3,17 +3,18 @@
 // stage of design D2, one step at a time: Welcome, How do you work?, What is it for?
 // (a start that preselects features), Turn on what you need (the default workspace's
 // switches, preselected by the start) and It's all set (what was chosen, the support
-// links, Open OpenTodo). A person who cannot change the workspace's switches skips the
+// links with the supporter badge's switch, Open OpenTodo). A person who cannot change the workspace's switches skips the
 // two feature steps. Every way of leaving (Skip setup, Escape, Open OpenTodo) finishes
 // it; the host writes `first_run` (and `welcome`) when it opened on its own.
 // Writes: the "How you work" preference on leaving its step, the feature switches in one
 // PATCH on leaving theirs (online only), nothing else.
-import { useId, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Suspense, useId, useMemo, useRef, useState, type ReactNode } from 'react'
 import { BrandMark, BrandWordmark, Button, Icon, useOverlay, useOverlayRoot } from '../ui'
 import { createPortal } from 'react-dom'
 import { FEATURE_DISCOVERY_ORDER, featureName, type FeatureId } from '../lib/features'
 import { formatList, t } from '../lib/i18n'
 import { useWorkspaceState } from '../lib/localData'
+import { lazy } from '../lib/lazy'
 import { useOnline } from '../lib/online'
 import { createSampleTasks } from '../lib/sampleTasks'
 import { featureChanges, featuresOn, presetFeatures, presetLabel, SETUP_PRESETS, type SetupPresetId } from '../lib/setupPresets'
@@ -26,6 +27,8 @@ import { CoffeeButton, SponsorLink } from './WelcomeNote'
 import { REPO_URL } from './WelcomeDialog'
 import { manages } from './workspaceRoles'
 import WorkspaceFeatures from './WorkspaceFeatures'
+
+const SetupBadgeConsent = lazy(() => import('./supporter/BadgeConsent'))
 
 export type SetupStep = 'welcome' | 'work' | 'preset' | 'features' | 'done'
 const ALL_STEPS: SetupStep[] = ['welcome', 'work', 'preset', 'features', 'done']
@@ -154,6 +157,7 @@ export function Setup({ fresh, sampleOffer = false, onClose, initialStep = 'welc
             {t('Star OpenTodo on GitHub')}
           </a>
           <SponsorLink />
+          <Suspense fallback={null}><SetupBadgeConsent /></Suspense>
         </div>
       </div>
     ),

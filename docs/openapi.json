@@ -298,6 +298,8 @@
                   "stale_ciphertext",
                   "stt_not_configured",
                   "stt_unavailable",
+                  "supporter_key_invalid",
+                  "supporter_other_account",
                   "task_required",
                   "token_required",
                   "token_restricted",
@@ -24870,9 +24872,9 @@
                     {
                       "clientId": "00000000-0000-4000-8000-000000000024",
                       "clientName": "Gemini",
-                      "createdAt": 1794906000258,
+                      "createdAt": 1794906000263,
                       "id": "00000000-0000-4000-8000-000000000025",
-                      "lastUsedAt": 1794906000261,
+                      "lastUsedAt": 1794906000266,
                       "scope": "agent",
                       "workspaces": []
                     }
@@ -50832,6 +50834,136 @@
           "Calendar slots"
         ],
         "x-opentodo-policy": "signed-in"
+      }
+    },
+    "/api/v1/supporter": {
+      "get": {
+        "description": "`{account}`: the code a supporter's key is made for; see [Supporter badge](https://open-todo.app/docs/api/#supporter-badge)\n\nNeeds a session; tokens are refused.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "getSupporter",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "account": "c3VwcG9ydGVyLWFjY291bnQtY29kZS1leGFtcGxlLTE"
+                },
+                "schema": {
+                  "properties": {
+                    "account": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "account"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Get supporter",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "signed-in.session-only"
+      },
+      "put": {
+        "description": "`{key}` adds the supporter badge → `{year, day, stamps}`; see [Supporter badge](https://open-todo.app/docs/api/#supporter-badge)\n\nNeeds a session; tokens are refused.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "putSupporter",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "key": "OT1.eyJhIjoi4oCmIn0.c2lnbmF0dXJl"
+              },
+              "schema": {
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "key"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "day": "2026-12-28",
+                  "stamps": [
+                    "helper"
+                  ],
+                  "year": 2026
+                },
+                "schema": {
+                  "properties": {
+                    "day": {
+                      "type": "string"
+                    },
+                    "stamps": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "year": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "day",
+                    "stamps",
+                    "year"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Update supporter",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "signed-in.session-only"
       }
     },
     "/api/v1/sync": {

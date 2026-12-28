@@ -6,12 +6,14 @@
 // and so does a Focus break's (focus-break-visible D2).
 // It ends the sidebar; a sync that needs attention shows one line above it (quiet-sidebar-end),
 // and a person's other apps of the family are a row of icons there (your-apps).
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import { PersonAvatar } from './PersonAvatar'
 import { IconButton, Menu, MenuItem, MenuSeparator } from '../ui'
 import { keysOf } from '../lib/shortcuts'
 import type { User } from '../lib/types'
 import { t } from '../lib/i18n'
+import { lazy } from '../lib/lazy'
+import { useUserPrefsRow } from '../lib/localData'
 import { SignOutDialog } from './SignOutDialog'
 import { openFeedback } from '../lib/feedbackRequest'
 import { NotificationBell } from './NotificationBell'
@@ -21,6 +23,9 @@ import { SyncStatus } from './SyncStatus'
 import { YourApps } from './YourApps'
 import { RelayIndicator } from './RelayIndicator'
 import { BreakPill, RunningPill, TrackingAnnouncer, useBreakShown, useRunning } from './TrackingIndicator'
+
+// A supporter's stamp (supporting-member): only a member's device loads it.
+const SupporterStamp = lazy(() => import('./supporter/SupporterStamp'))
 
 const ACTIVE = 'bg-selected font-medium text-strong'
 const IDLE = 'text-faint hover:bg-sunken hover:text-default dark:hover:bg-raised'
@@ -48,6 +53,9 @@ export function SidebarFooter({ route, user, collapsed, onShortcuts, onFeedback 
   const resting = useBreakShown(running, route)
   // The name shows unless the pill has its place; the menu stays named by the person.
   const named = !collapsed && !running && !resting
+  const prefs = useUserPrefsRow()
+  // A supporter's stamp takes some of the name's room, which then shows its first word whole.
+  const stamp = !!prefs?.supporter && !prefs.supporter_look?.includes('"name":false')
   return (
     <div className={`shrink-0 pb-[max(0.75rem,var(--safe-bottom))] pt-2 ${collapsed ? 'px-1.5' : 'px-3'}`} data-sidebar-footer data-footer-row={!collapsed || undefined}>
       <TrackingAnnouncer running={running} />
@@ -62,7 +70,7 @@ export function SidebarFooter({ route, user, collapsed, onShortcuts, onFeedback 
           trigger={<>
             <PersonAvatar id={user.id} name={name} />
             {/* On touch the name shows whole or not at all (touch-sidebar-names): the avatar alone names the control then. */}
-            {named && <span className="ui-whole min-w-0 flex-1 truncate"><span>{name}</span></span>}
+            {named && <span className="ui-whole min-w-0 flex-1 truncate"><span>{stamp ? name.trim().split(/\s+/)[0] : name}</span></span>}
           </>}>
           <MenuItem label={t('Settings')} icon="settings" shortcut={keysOf('go.settings')} onSelect={() => navigate({ view: 'settings' })} data-settings-button />
           <MenuItem label={t('Help')} icon="circle-help" shortcut={keysOf('go.help')} onSelect={() => navigate({ view: 'help' })} data-help-button />
@@ -77,6 +85,7 @@ export function SidebarFooter({ route, user, collapsed, onShortcuts, onFeedback 
         {/* The running time entry (time-tracking D6): in the row, never a line of its own. */}
         {running && <RunningPill running={running} collapsed={collapsed} />}
         {resting && <BreakPill session={resting} collapsed={collapsed} />}
+        {named && stamp && <Suspense fallback={null}><SupporterStamp prefs={prefs} className={`h-8 w-6 shrink-0 ${TOUCH}`} /></Suspense>}
         {onAssistant && <IconButton icon="message-circle" label={t('Assistant')} shortcut={keysOf('global.assistant')} size="sm" className={`shrink-0 ${TOUCH}`} onClick={onAssistant} aria-haspopup="dialog" data-assistant-launcher />}
         {/* What is off, in sight without opening Settings (start-guide-discovery D6). */}
         <MoreFeaturesButton compact={collapsed} />

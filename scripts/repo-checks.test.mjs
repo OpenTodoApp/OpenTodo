@@ -1545,3 +1545,17 @@ test('no workflow repeats a key in one mapping', () => {
     })
   }
 })
+
+// supporting-member "Nothing by itself": the badge service is reached by a person's press only.
+test('nothing in the app or the server contacts the badge service', () => {
+  const files = execFileSync('git', ['ls-files', 'web/src', 'web/public', 'web/index.html', 'internal', 'cmd', 'mobile', 'desktop'], { cwd: root, encoding: 'utf8' }).split('\n')
+    .filter((f) => /\.(ts|tsx|js|css|html|go|swift|kt|json)$/.test(f) && !/[._]test\.|\.stories\.|\/locales\/|\/generated\//.test(f) && existsSync(path.join(root, f)))
+  const service = /^(cmd\/opentodo-supporter|internal\/supporterd)\//
+  const code = (f) => read(f).split('\n').filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l)).join('\n')
+  const naming = files.filter((f) => !service.test(f) && /https?:\/\/badges\.open-todo\.app/.test(code(f)))
+  assert.deepEqual(naming, ['web/src/lib/supporter.ts'], 'its address is in one place')
+  const users = files.filter((f) => /supporterPageUrl\(/.test(code(f)) && f !== 'web/src/lib/supporter.ts')
+  assert.deepEqual(users, ['web/src/app/supporter/SupportCard.tsx'], 'and used in one place')
+  assert.match(read(users[0]), /onClick=\{\(\) => window\.open\(supporterPageUrl\(/, 'on a press')
+  assert.deepEqual(files.filter((f) => f.endsWith('.go') && !service.test(f) && read(f).includes('internal/supporterd"')), [], 'the server does not hold the service')
+})

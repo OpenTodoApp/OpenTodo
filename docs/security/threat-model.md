@@ -668,6 +668,21 @@ Each item of the [review scope](review-scope.md) has a section here: where the c
   - It sends only to Apple's push hosts.
 - **Tests:** `TestOnlyAPNsHosts`, `TestProtocolDoc` and the handle, limit and isolation tests in `internal/pushrelay`.
 
+### Supporter service
+
+- **Code:** `cmd/opentodo-supporter`, `internal/supporterd`; the key in `internal/supporter`, its check on every write in `internal/sync/supporter.go`.
+- **What is at stake:** a decoration. A key opens no account and unlocks nothing. The service sees, for a moment, who supported: that is what must not leak.
+- **Controls:**
+  - A key is signed with Ed25519 for one account; the server refuses a forged or foreign one through sync, REST and imports, and asks nobody.
+  - No list of supporters: sign-ins, waiting addresses and unopened links are in memory, bounded in number and time. Logs are hourly counters.
+  - GitHub sign-in asks for no scope, uses `state` bound to the browser and PKCE, and withdraws the token at once.
+  - The emailed link is 32 random bytes kept as a hash, works once, for 30 minutes, on a press. The page answers the same for every address, before looking it up, also when its list is full; the link goes to the address the platform has, only plain characters are compared, and the email repeats nothing that the request chose.
+  - Limits (`internal/supporterd/limits.go`) per network (an IPv4 address, or an IPv6 /64 with a few times as much for its /56 and /48) and per recipient, and totals for requests at once, emails, sign-ins and questions to each platform, below the platforms' own quotas. A sign-in under way is kept by the browser, only failed ones count against the shared limit, and a body must arrive within two seconds before its request takes a place. They count under a hash salted for the process, in bounded memory; past the bound, new callers are refused.
+  - The proxy in front admits only Cloudflare's addresses to this host, so the visitor's address that Cloudflare adds cannot be forged, and keeps no access log for it. The container has half a processor, 256 MB, a read-only disk and no privileges.
+  - The page accepts only its own JSON requests, loads nothing from elsewhere, and shows the address a key goes to before the person presses.
+- **Tests:** `internal/supporterd/service_test.go` (sign-in attacks, reused and expired links, a race for one link, the same answer for everyone, unreachable platforms, limits), `internal/supporterd/limits_test.go`, `internal/supporter/key_test.go` with `FuzzCheck`, `TestSupporterKeyCheckedOnEveryWrite`.
+- **Not defended:** someone who changes their own server can draw themselves a stamp, and a supporter can have a key made for a friend's account. A stolen signing key makes false badges until the next release replaces the public key. A flood aimed at the server's own address instead of Cloudflare's must be stopped by the host's firewall. A link made by someone else can name their own address: the page shows it and asks to continue only if it is the person's OpenTodo. Whoever knows a supporter's address can have three links a day and ten in 30 days sent to it, which are of no use to them but use up that person's own; the page's "Write to me" is the way round. About fifty GitHub accounts, or some hundreds of networks, can use up an hour's shared questions to GitHub. The email sender keeps the address for 28 days. An attacker with very many networks can use up the shared limits, and new badges then wait; badges already given do not depend on the service.
+
 ### Audit log
 
 - **Code:** `internal/audit` (`chain.go`, `prune.go`), migration `0060_audit_chain.sql`, `GET /api/v1/audit/verify` and `ot audit verify`.

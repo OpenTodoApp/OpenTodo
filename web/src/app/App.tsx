@@ -21,6 +21,7 @@ import { ShellChannelGate } from './ShellChannelGate'
 import type { AuthStatus, User } from '../lib/types'
 import { takePendingInvite } from './pendingInvite'
 import { followPendingThemeLink } from './themeLink'
+import { useSupporterKey } from '../lib/supporterKey'
 import { setOutgoingEmail } from '../lib/outgoingEmail'
 import { setServerRowClick } from '../lib/rowClickPref'
 import { ACCOUNT_CHANGED_EVENT } from './accountChanged'
@@ -47,6 +48,7 @@ export { DemoBanner }
 // Display mode (display-mode): its own chunk, fetched when a display route opens.
 // The enrolment gate (mfa-totp) is the two-factor panel's wizard: loaded for the restricted session that needs it.
 // Reached only from a password reset link.
+const SupporterArrival = lazy(() => import('./supporter/SupporterArrival'))
 const ResetScreen = lazy(() => import('./ResetScreen').then((m) => ({ default: m.ResetScreen })))
 // Only an encrypted account without its key on this device sees these screens.
 const UnlockScreen = lazy(() => import('./UnlockScreen').then((m) => ({ default: m.UnlockScreen })))
@@ -140,6 +142,11 @@ function ColdStart({ route }: { route: Route }) {
       <div className="w-full max-w-[62rem] px-page-gutter pt-page-top pb-6 md:max-w-[64rem]"><Skeleton shape="row" count={8} label={t('Loading your tasks')} /></div>
     </PhoneFrameSkeleton>
   )
+}
+
+/** A supporter's key from the address or from Settings: its envelope opens over any screen (supporting-member). */
+function SupporterMail({ name }: { name: string }) {
+  return useSupporterKey() && <PanelBoundary><Suspense fallback={null}><SupporterArrival name={name} /></Suspense></PanelBoundary>
 }
 
 export function App() {
@@ -407,7 +414,7 @@ export function App() {
         ) : (
           <Shell user={phase.user} onLogout={logout} />
         )}
-        <RelayConfirm /><OAuthConsentHost /><AppBadgeSync /><ShellChannelGate />
+        <SupporterMail name={phase.user.name} /><RelayConfirm /><OAuthConsentHost /><AppBadgeSync /><ShellChannelGate />
       </>
     )
   }

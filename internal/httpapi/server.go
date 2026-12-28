@@ -133,6 +133,8 @@ type Server struct {
 	// emailChangeLimiter caps email change requests per account (5/hour) and
 	// avatarLimiter picture uploads per account (30/hour) (settings-refresh D10).
 	emailChangeLimiter, avatarLimiter *rateLimiter
+	// supporterLimiter keys tried per account (30/hour) (supporting-member D4).
+	supporterLimiter *rateLimiter
 	// dav is the CalDAV endpoint (internal/httpapi/davroutes).
 	dav *davroutes.Server
 	// speech serves speech to text (internal/httpapi/speech); its limiter caps
@@ -350,6 +352,7 @@ func (s *Server) initLimiters() {
 	s.accountLimiter = s.limit("account", accountFailures, accountWindow)
 	s.mfaLimiter, s.reauthLimiter = s.limit("mfa", 10, time.Minute), s.limit("reauth", 10, time.Minute)
 	s.adminLimiter, s.passwordLimiter = s.limit("admin", 60, time.Hour), s.limit("password", 10, time.Hour)
+	s.supporterLimiter = s.limit("supporter", 30, time.Hour)
 	s.emailChangeLimiter, s.avatarLimiter = s.limit("email.change", 5, time.Hour), s.limit("avatar", 30, time.Hour)
 	s.oidcLimiter, s.davLimiter = s.limit("oidc", 20, time.Minute), s.limit("dav.auth", 10, time.Minute)
 	s.emailLimiter, s.memberAddLimiter = s.limit("email", 30, time.Hour), s.limit("member.add", memberAddsPerHour, time.Hour)

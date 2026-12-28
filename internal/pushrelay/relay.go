@@ -9,13 +9,14 @@ import (
 	"errors"
 	"io"
 	"log/slog"
-	"net"
 	"net/http"
 	"sort"
 	"strconv"
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/OpenTodoApp/opentodo/internal/clientip"
 )
 
 // Options configure a Relay.
@@ -54,7 +55,7 @@ func New(o Options) *Relay {
 		r.now = time.Now
 	}
 	if r.ip == nil {
-		r.ip = RemoteIP
+		r.ip = clientip.Remote
 	}
 	if r.log == nil {
 		r.log = slog.New(slog.NewTextHandler(io.Discard, nil))
@@ -64,15 +65,6 @@ func New(o Options) *Relay {
 	r.mux.HandleFunc(RouteWake, r.handleWake)
 	r.mux.HandleFunc(RouteHealth, r.handleHealth)
 	return r
-}
-
-// RemoteIP is the connection's remote address without its port.
-func RemoteIP(r *http.Request) string {
-	host, _, err := net.SplitHostPort(r.RemoteAddr)
-	if err != nil {
-		return r.RemoteAddr
-	}
-	return host
 }
 
 // Stats are the relay's hourly counters.

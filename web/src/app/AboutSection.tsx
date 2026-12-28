@@ -1,19 +1,19 @@
 // Settings → About (OpenSpec change welcome-note): the version, the documentation,
 // the website, the source code, where to report a problem, the Discord server
-// (discord-community), the account on X (x-account-link), Buy Me a Coffee, and the
-// owner's welcome note on demand. Every link is a plain link opening a new tab;
+// (discord-community), the account on X (x-account-link), the support card
+// (supporting-member), and the owner's welcome note on demand. Every link is a plain link opening a new tab;
 // the version comes from this server's status while online. What's new (OpenSpec whats-new)
 // loads with this section. The App code row says who signed the code this device
 // runs (signed-web-app).
 import { Suspense, useState } from 'react'
 import { lazy } from '../lib/lazy'
-import { Badge, Button, Icon, LinkButton, Notice, SettingRow, SettingsSection } from '../ui'
+import { Badge, Button, LinkButton, Notice, SettingRow, SettingsSection } from '../ui'
 import { DOCS_URL, WEBSITE_URL } from '../lib/website'
 import { t } from '../lib/i18n'
 import type { User } from '../lib/types'
 import { navigate } from './router'
-import { DISCORD_URL, REPO_URL, SPONSORS_URL, X_URL } from './WelcomeDialog'
-import { CoffeeButton, WelcomeNote } from './WelcomeNote'
+import { DISCORD_URL, REPO_URL, X_URL } from './WelcomeDialog'
+import { WelcomeNote } from './WelcomeNote'
 import { openFeedback } from '../lib/feedbackRequest'
 import { cardCopy } from '../lib/settingsCopy'
 import { shell, shellOutdated, type OpenTodoShell } from '../lib/shell'
@@ -24,6 +24,7 @@ import { useChannelState } from '../lib/shellChannelState'
 import { channelOffered } from './ShellChannelGate'
 
 const WhatsNew = lazy(() => import('./WhatsNew'))
+const SupportCard = lazy(() => import('./supporter/SupportCard'))
 
 export { DOCS_URL, WEBSITE_URL }
 
@@ -82,17 +83,7 @@ export function AboutSection({ user }: { user: User }) {
       <Suspense fallback={null}>
         <WhatsNew serverVersion={version} />
       </Suspense>
-      <SettingsSection {...cardCopy('about-support')}>
-        <div className="grid gap-2 pt-1 sm:grid-cols-2" data-about-support>
-          <CoffeeButton />
-          <a href={SPONSORS_URL} target="_blank" rel="noopener noreferrer" data-welcome-sponsors
-            className="flex items-center justify-center gap-2 rounded-control border border-default bg-surface px-4 py-2.5 text-body font-semibold text-default shadow-1 hover:bg-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
-            <Icon name="heart" />
-            {t('Sponsor on GitHub')}
-          </a>
-        </div>
-        <p className="pt-3 text-meta text-muted" data-about-thanks>{t('Thank you for keeping OpenTodo running.')}</p>
-      </SettingsSection>
+      <Suspense fallback={null}><SupportCard user={user} /></Suspense>
       {note && <WelcomeNote onClose={() => setNote(false)} />}
     </>
   )
