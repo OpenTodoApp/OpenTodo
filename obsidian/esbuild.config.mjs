@@ -18,8 +18,8 @@ import esbuild from 'esbuild'
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url))
 
-/** The budget of main.js, minified: 250 KB in obsidian-plugin, 400 KB with the vault engine (obsidian-vault-sync, design "Size"), 408 KB with the whole vault's deletions (obsidian-whole-vault-deletions, design "Size"), 416 KB with the Russian catalogue (#3513; 414.9 KB on 2026-12-24), 418 KB with quick add's counts written as words (triage-fixes-2026-12-25, #3625; 416.5 KB), 420 KB with the short link of a sent line (obsidian-short-link, #3547; 419.0 KB), 456 KB with the Ukrainian catalogue (#3497; about 34 KB: Obsidian loads one main.js, so a catalogue cannot load on demand), 458 KB with won't-do lines (wont-do D5; 456.7 KB), 460 KB with quick add's spoken project and label words (quick-add-spoken-tokens, #3730; 457.2 KB on its own), 464 KB with Danish quick add (#3718; about 3.2 KB, the single file bundles every vocabulary). */
-export const BUDGET_BYTES = 464 * 1024
+/** The budget of main.js, minified: 250 KB in obsidian-plugin, 400 KB with the vault engine (obsidian-vault-sync, design "Size"), 408 KB with the whole vault's deletions (obsidian-whole-vault-deletions, design "Size"), 416 KB with the Russian catalogue (#3513; 414.9 KB on 2026-12-24), 418 KB with quick add's counts written as words (triage-fixes-2026-12-25, #3625; 416.5 KB), 420 KB with the short link of a sent line (obsidian-short-link, #3547; 419.0 KB), 456 KB with the Ukrainian catalogue (#3497; about 34 KB: Obsidian loads one main.js, so a catalogue cannot load on demand), 458 KB with won't-do lines (wont-do D5; 456.7 KB), 460 KB with quick add's spoken project and label words (quick-add-spoken-tokens, #3730; 457.2 KB on its own), 464 KB with Danish quick add (#3718; about 3.2 KB, the single file bundles every vocabulary), 482 KB with the Catalan catalogue (#3895; about 18 KB). */
+export const BUDGET_BYTES = 482 * 1024
 
 /** Modules Obsidian provides at run time. */
 const EXTERNAL = ['obsidian', 'electron', '@codemirror/*', '@lezer/*', ...builtinModules, ...builtinModules.map((m) => `node:${m}`)]
