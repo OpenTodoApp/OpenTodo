@@ -90,6 +90,8 @@ const (
 	// to tasks (OpenSpec change people, D1), restored verbatim from an own export.
 	KindPerson     = "person"
 	KindPersonLink = "person_link"
+	// KindCircle is a circle they are in (people-in-touch D1).
+	KindCircle = "circle"
 	// KindComment is a comment on a task (OpenSpec change todoist-notes-comments):
 	// only the Todoist CSV profile creates one, from a note row.
 	KindComment = "comment"

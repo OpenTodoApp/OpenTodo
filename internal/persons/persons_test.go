@@ -85,3 +85,48 @@ func TestMeetingVectors(t *testing.T) {
 		}
 	}
 }
+
+// people-in-touch D2: who is due and which day comes next, the cases touch.test.ts reads too.
+func TestTouchVectors(t *testing.T) {
+	data, err := os.ReadFile("../../web/src/lib/persons.vectors.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var file struct {
+		Touch struct {
+			Today   string
+			Circles []opsync.Entity
+			Cases   []struct {
+				Name   string
+				People []opsync.Entity
+				Due    [][]any
+			}
+			Dates []struct {
+				Name, Today string
+				Dates       json.RawMessage
+				Next        [][]any
+			}
+		}
+	}
+	if err := json.Unmarshal(data, &file); err != nil || len(file.Touch.Cases) == 0 || len(file.Touch.Dates) == 0 {
+		t.Fatalf("vectors: %v", err)
+	}
+	for _, c := range file.Touch.Cases {
+		got := [][]any{}
+		for _, d := range HearFrom(c.People, Circles(file.Touch.Circles), file.Touch.Today) {
+			got = append(got, []any{d.Person.String("id"), float64(d.Days), d.Every})
+		}
+		if !reflect.DeepEqual(got, c.Due) {
+			t.Errorf("%s: %v, want %v", c.Name, got, c.Due)
+		}
+	}
+	for _, c := range file.Touch.Dates {
+		got := [][]any{}
+		for _, n := range NextDates(opsync.Entity{"dates": c.Dates}, c.Today) {
+			got = append(got, []any{n.Kind, n.On, float64(n.In), float64(n.Years)})
+		}
+		if !reflect.DeepEqual(got, c.Next) {
+			t.Errorf("%s: %v, want %v", c.Name, got, c.Next)
+		}
+	}
+}

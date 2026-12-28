@@ -1,8 +1,9 @@
 // Reads a vCard file on the device (OpenSpec change people, design D5): versions 2.1
-// to 4.0, as phones, iCloud, Google and Outlook write them. Photos, dates and fields
+// to 4.0, as phones, iCloud, Google and Outlook write them. Photos and fields
 // People does not keep are left out. Pure: the caller decides who is saved.
 import type { PersonInput } from './personActions'
-import type { PersonWay } from './types'
+import { readDay } from './touch'
+import type { PersonDate, PersonWay } from './types'
 
 export const VCARD_MAX_BYTES = 50 * 1024 * 1024
 export const VCARD_MAX_CARDS = 5000
@@ -11,7 +12,7 @@ const TEXT_MAX = 10_000
 /** A longer property is none of what is kept here; the rest of it is dropped. */
 const LINE_MAX = 131_072
 
-interface Property { group: string; name: string; types: string[]; value: string }
+interface Property { group: string; name: string; types: string[]; value: string; omitYear: string }
 
 /** Properties whose value is a file: their folded lines are dropped, not joined. */
 const FILES = /^(?:[\w-]+\.)?(?:PHOTO|LOGO|SOUND|KEY)[;:]/i
@@ -74,14 +75,16 @@ function parse(line: string): Property | null {
   const dot = head.indexOf('.')
   const types: string[] = []
   let printable = false
+  let omitYear = ''
   for (const p of params) {
     // Version 2.1 writes TEL;HOME: for TEL;TYPE=HOME:
     const [key, value] = p.includes('=') ? [p.slice(0, p.indexOf('=')).toUpperCase(), p.slice(p.indexOf('=') + 1)] : ['TYPE', p]
     if (value.toUpperCase() === 'QUOTED-PRINTABLE') printable = true
+    else if (key === 'X-APPLE-OMIT-YEAR') omitYear = value
     else if (key === 'TYPE') types.push(...value.replaceAll('"', '').toLowerCase().split(','))
   }
   const value = line.slice(end + 1)
-  return { group: dot > 0 ? head.slice(0, dot).toUpperCase() : '', name: head.slice(dot + 1).toUpperCase(), types, value: printable ? quotedPrintable(value) : value }
+  return { group: dot > 0 ? head.slice(0, dot).toUpperCase() : '', name: head.slice(dot + 1).toUpperCase(), types, value: printable ? quotedPrintable(value) : value, omitYear }
 }
 
 const unescape = (s: string) => s.replace(/\\([\s\S])/g, (_, c: string) => (c === 'n' || c === 'N' ? '\n' : c)).trim()
@@ -100,6 +103,20 @@ function split(s: string, separator: string): string[] {
 const cut = (s: string, max: number) => [...s].slice(0, max).join('').trim()
 const oneLine = (s: string) => s.replace(/\s+/g, ' ').trim()
 const KINDS: Partial<Record<string, PersonWay['kind']>> = { TEL: 'phone', EMAIL: 'email', URL: 'link', ADR: 'address' }
+
+/**
+ * Their birthday: 19860105, 1986-01-05, --0105 or --01-05. Apple writes a day without a
+ * year in the year its X-APPLE-OMIT-YEAR names.
+ */
+function birthday(card: Property[]): PersonDate[] {
+  for (const p of card) {
+    const m = p.name === 'BDAY' && /^(\d{4}|--)-?(\d\d)-?(\d\d)(?:T.*)?$/.exec(p.value.trim())
+    if (!m) continue
+    const date = `${m[1] === '--' || m[1] === p.omitYear ? '-' : m[1]}-${m[2]}-${m[3]}`
+    if (readDay(date)) return [{ kind: 'birthday', label: '', date }]
+  }
+  return []
+}
 
 function person(card: Property[]): PersonInput | null {
   // Apple writes a label of one's own as item1.X-ABLabel beside item1.TEL, its own ones as _$!<School>!$_.
@@ -124,7 +141,7 @@ function person(card: Property[]): PersonInput | null {
   if (!name) return null
   return {
     name: cut(name, NAME_MAX), nickname: cut(split(first('NICKNAME')?.value ?? '', ',').filter(Boolean).join(', '), NAME_MAX), ways,
-    about: cut([text('TITLE'), org === name ? '' : org].filter(Boolean).join(', '), TEXT_MAX), remember: cut(text('NOTE'), TEXT_MAX),
+    about: cut([text('TITLE'), org === name ? '' : org].filter(Boolean).join(', '), TEXT_MAX), remember: cut(text('NOTE'), TEXT_MAX), dates: birthday(card),
   }
 }
 

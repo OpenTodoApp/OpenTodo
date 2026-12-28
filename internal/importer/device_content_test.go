@@ -42,7 +42,7 @@ func readableAs(t *testing.T) (*harness, []byte, map[string]any) {
 func contentTexts(doc map[string]any) []string {
 	kinds := map[string]string{"projects": KindProject, "tasks": KindTask, "labels": KindLabel, "sections": KindSection, "fields": KindField,
 		"notes": KindNote, "comments": KindComment, "views": KindView, "rules": KindRule, "attachments": KindAttachment, "places": KindPlace,
-		"time_entries": KindTimeEntry, "objectives": KindObjective, "memory": KindMemory, "people": KindPerson, "person_links": KindPersonLink, "review": KindReview, "user_prefs": KindUserPrefs}
+		"time_entries": KindTimeEntry, "objectives": KindObjective, "memory": KindMemory, "people": KindPerson, "person_links": KindPersonLink, "circles": KindCircle, "review": KindReview, "user_prefs": KindUserPrefs}
 	var out []string
 	add := func(s string) {
 		if s != "" && !e2ee.IsEnvelope(s) {

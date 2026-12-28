@@ -1315,7 +1315,28 @@ var Schema = map[string]map[string]Field{
 		"remember": {Kind: kString, Default: `""`, Content: true},
 		"pinned":   {Kind: kBool, Default: `false`},
 		// Kept out of anything but the user's own devices (people D4).
-		"private":    {Kind: kBool, Default: `false`},
+		"private": {Kind: kBool, Default: `false`},
+		// Days that come round every year: [{kind, label, date}], one whole value
+		// (OpenSpec change people-in-touch, design D1).
+		"dates": {Kind: kPersonDates, Default: `[]`, Content: true},
+		"gifts": {Kind: kString, Default: `""`, Content: true},
+		// The circles they are in; an id without a live circle is ignored.
+		"circle_ids": {Kind: kIDList, Default: `[]`},
+		// The day the user last heard from them, and until when not to say it is time to.
+		"heard_on":    {Kind: kDate, Default: `null`},
+		"quiet_until": {Kind: kDate, Default: `null`},
+		"position":    {Kind: kNumber, Default: `0`},
+		"created_at":  {Kind: kNumber, Default: `0`},
+		"deleted_at":  {Kind: kNullableNumber, Default: `null`},
+	},
+	// circle: a group of people, with how often to hear from them (OpenSpec change
+	// people-in-touch, design D1). Personal like a person, with ids unique on the server.
+	"circle": {
+		// One line of 1 to 80 characters (ciphertext for an encrypted account).
+		"name":  {Kind: kPersonName, Default: `""`, Content: true},
+		"color": {Kind: kString, Default: `""`},
+		// The rhythm in days, 0 for none.
+		"every":      {Kind: kNumber, Default: `0`},
 		"position":   {Kind: kNumber, Default: `0`},
 		"created_at": {Kind: kNumber, Default: `0`},
 		"deleted_at": {Kind: kNullableNumber, Default: `null`},
