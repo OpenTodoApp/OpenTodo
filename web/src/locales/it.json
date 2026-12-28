@@ -8707,5 +8707,9 @@
   "Tasks by the energy they need": "Attività secondo l’energia che chiedono",
   "Billable work and the text for the invoice": "Lavoro da fatturare e il testo per la fattura",
   "For everyone in this workspace": "Per tutti in questo spazio di lavoro",
-  "Just for you": "Solo per te"
+  "Just for you": "Solo per te",
+  "Not scheduled: neither this task nor a task above it has a deadline.": "Non pianificato: né questa attività né una sopra di essa ha un termine.",
+  "Not scheduled: neither this task nor a task above it has a due date.": "Non pianificato: né questa attività né una sopra di essa ha una data di scadenza.",
+  "Counts from the deadline of “{title}”.": "Conta dal termine di “{title}”.",
+  "Counts from the due date of “{title}”.": "Conta dalla data di scadenza di “{title}”."
 }

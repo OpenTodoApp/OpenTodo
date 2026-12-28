@@ -8707,5 +8707,9 @@
   "Tasks by the energy they need": "المهام حسب الطاقة التي تحتاجها",
   "Billable work and the text for the invoice": "العمل القابل للفوترة ونص الفاتورة",
   "For everyone in this workspace": "لكل من في مساحة العمل هذه",
-  "Just for you": "لك وحدك"
+  "Just for you": "لك وحدك",
+  "Not scheduled: neither this task nor a task above it has a deadline.": "غير مجدولة: لا لهذه المهمة ولا لمهمة فوقها موعد نهائي.",
+  "Not scheduled: neither this task nor a task above it has a due date.": "غير مجدولة: لا لهذه المهمة ولا لمهمة فوقها تاريخ استحقاق.",
+  "Counts from the deadline of “{title}”.": "يُحسب من الموعد النهائي لـ «{title}».",
+  "Counts from the due date of “{title}”.": "يُحسب من تاريخ استحقاق «{title}»."
 }

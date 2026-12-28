@@ -8707,5 +8707,9 @@
   "Tasks by the energy they need": "依所需精力安排任務",
   "Billable work and the text for the invoice": "可計費的工作和發票文字",
   "For everyone in this workspace": "給此工作區的所有人",
-  "Just for you": "只給你"
+  "Just for you": "只給你",
+  "Not scheduled: neither this task nor a task above it has a deadline.": "未排程：此任務及其上層任務皆未設截止日期。",
+  "Not scheduled: neither this task nor a task above it has a due date.": "未排程：此任務及其上層任務皆未設到期日。",
+  "Counts from the deadline of “{title}”.": "從「{title}」的截止日期起算。",
+  "Counts from the due date of “{title}”.": "從「{title}」的到期日起算。"
 }

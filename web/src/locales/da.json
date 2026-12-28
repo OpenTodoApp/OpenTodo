@@ -8707,5 +8707,9 @@
   "Tasks by the energy they need": "Opgaver efter den energi, de kræver",
   "Billable work and the text for the invoice": "Fakturerbart arbejde og teksten til fakturaen",
   "For everyone in this workspace": "For alle i dette arbejdsområde",
-  "Just for you": "Kun for dig"
+  "Just for you": "Kun for dig",
+  "Not scheduled: neither this task nor a task above it has a deadline.": "Ikke planlagt: hverken denne opgave eller en opgave over den har en deadline.",
+  "Not scheduled: neither this task nor a task above it has a due date.": "Ikke planlagt: hverken denne opgave eller en opgave over den har en forfaldsdato.",
+  "Counts from the deadline of “{title}”.": "Regnes fra deadlinen for “{title}”.",
+  "Counts from the due date of “{title}”.": "Regnes fra forfaldsdatoen for “{title}”."
 }

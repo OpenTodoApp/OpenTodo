@@ -8707,5 +8707,9 @@
   "Tasks by the energy they need": "Taken naar de energie die ze vragen",
   "Billable work and the text for the invoice": "Factureerbaar werk en de tekst voor de factuur",
   "For everyone in this workspace": "Voor iedereen in deze werkruimte",
-  "Just for you": "Alleen voor jou"
+  "Just for you": "Alleen voor jou",
+  "Not scheduled: neither this task nor a task above it has a deadline.": "Niet gepland: deze taak en de taken erboven hebben geen deadline.",
+  "Not scheduled: neither this task nor a task above it has a due date.": "Niet gepland: deze taak en de taken erboven hebben geen geplande datum.",
+  "Counts from the deadline of “{title}”.": "Telt vanaf de deadline van ‘{title}’.",
+  "Counts from the due date of “{title}”.": "Telt vanaf de geplande datum van ‘{title}’."
 }

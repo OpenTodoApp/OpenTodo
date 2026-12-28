@@ -8707,5 +8707,9 @@
   "Tasks by the energy they need": "Úkoly podle energie, kterou potřebují",
   "Billable work and the text for the invoice": "Fakturovatelná práce a text na fakturu",
   "For everyone in this workspace": "Pro všechny v tomto pracovním prostoru",
-  "Just for you": "Jen pro vás"
+  "Just for you": "Jen pro vás",
+  "Not scheduled: neither this task nor a task above it has a deadline.": "Nenaplánováno: lhůtu nemá tento úkol ani žádný úkol nad ním.",
+  "Not scheduled: neither this task nor a task above it has a due date.": "Nenaplánováno: termín nemá tento úkol ani žádný úkol nad ním.",
+  "Counts from the deadline of “{title}”.": "Počítá se od lhůty úkolu „{title}“.",
+  "Counts from the due date of “{title}”.": "Počítá se od termínu úkolu „{title}“."
 }

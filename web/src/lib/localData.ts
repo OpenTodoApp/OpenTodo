@@ -31,6 +31,7 @@ import { ownIn, Partition, projectsIn, readWorkspaceState, tasksIn, type Workspa
 import { pinnedNoteIds } from './favourites'
 import { outsideNames } from './people'
 import { dropKept } from './subtasks'
+import { dbReader, hasOwnDate, readSource, type OffsetKind } from './reminderSource'
 import type {
   AppNotification, Attachment, CalendarConnection, Goal, GoalLink, GoalMetricEntry, Person, PersonLink, PersonTie, Circle, CalendarSubscription, WorkspaceGroup, WorkspaceMember, IssueConnection, Comment, FieldDef, HabitTally, Label, Membership, Note, Project, ProjectPrefs, Reminder, Resurface, Review, Section, Task, UserPrefs, View,
 } from './types'
@@ -390,6 +391,20 @@ export function useHabitTallies(): HabitTally[] {
 export function useTask(id: string | null | undefined): Task | null | undefined {
   const read = useLiveQuery(async () => (id ? { id, task: (await db.tasks.get(id)) ?? null } : undefined), [id])
   return id && read?.id === id ? read.task : undefined
+}
+
+/**
+ * The task whose date an offset reminder of the task counts from
+ * (subtask-reminders-follow-parent): the task itself, the nearest task above with that
+ * date, or null; undefined while loading.
+ */
+export function useReminderSource(task: Task, kind: OffsetKind): Task | null | undefined {
+  const own = hasOwnDate(task, kind)
+  const read = useLiveQuery(async () => (own || !task.parent_id ? null : { id: task.id, source: await readSource(task, kind, dbReader) }),
+    [task.id, task.parent_id, own, kind])
+  if (own) return task
+  if (!task.parent_id) return null
+  return read?.id === task.id ? read.source : undefined
 }
 
 /**

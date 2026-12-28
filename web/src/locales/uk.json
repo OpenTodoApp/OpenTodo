@@ -8707,5 +8707,9 @@
   "Tasks by the energy they need": "Завдання за потрібною їм енергією",
   "Billable work and the text for the invoice": "Оплачувана робота й текст для рахунку",
   "For everyone in this workspace": "Для всіх у цьому робочому просторі",
-  "Just for you": "Лише для вас"
+  "Just for you": "Лише для вас",
+  "Not scheduled: neither this task nor a task above it has a deadline.": "Не заплановано: ні це завдання, ні завдання над ним не має кінцевого терміну.",
+  "Not scheduled: neither this task nor a task above it has a due date.": "Не заплановано: ні це завдання, ні завдання над ним не має терміну виконання.",
+  "Counts from the deadline of “{title}”.": "Відлічується від кінцевого терміну «{title}».",
+  "Counts from the due date of “{title}”.": "Відлічується від терміну виконання «{title}»."
 }

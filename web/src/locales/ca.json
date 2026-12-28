@@ -8707,5 +8707,9 @@
   "Tasks by the energy they need": "Tasques segons l’energia que demanen",
   "Billable work and the text for the invoice": "Feina facturable i el text de la factura",
   "For everyone in this workspace": "Per a tothom en aquest espai de treball",
-  "Just for you": "Només per a tu"
+  "Just for you": "Només per a tu",
+  "Not scheduled: neither this task nor a task above it has a deadline.": "Sense planificar: ni aquesta tasca ni cap tasca superior té data de venciment.",
+  "Not scheduled: neither this task nor a task above it has a due date.": "Sense planificar: ni aquesta tasca ni cap tasca superior té data prevista.",
+  "Counts from the deadline of “{title}”.": "Compta des de la data de venciment de «{title}».",
+  "Counts from the due date of “{title}”.": "Compta des de la data prevista de «{title}»."
 }

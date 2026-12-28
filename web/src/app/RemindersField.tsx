@@ -1,7 +1,7 @@
 import { Button, ErrorText, Icon, Menu, NumberInput, Select } from '../ui'
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { lazy } from '../lib/lazy'
-import { useReminderRows } from '../lib/localData'
+import { useReminderRows, useReminderSource } from '../lib/localData'
 import { addDaysISO, localDueOf, todayISO } from '../lib/dates'
 import { addReminder, deleteReminder, dismissReminder, rearmReminder, setReminderUrgent, snoozeReminder, sortReminders, updateReminder, type ReminderInput } from '../lib/reminders'
 import { isLocationKind, radiusOf, reminderPoint, useGeofencesHere, type LocationKind } from '../lib/geofences'
@@ -13,6 +13,7 @@ import { allowUrgentAlarms } from '../lib/shell'
 const LocationReminderEditor = lazy(() => import('./LocationReminderEditor').then((m) => ({ default: m.LocationReminderEditor })))
 import { DEADLINE_PRESETS, deadlineOffsetLabel, DEFAULT_REMINDER_TIME, fromLocalParts, isDelivered, isDismissed, offsetLabel, RELATIVE_PRESETS, toLocalParts } from '../lib/reminderTime'
 import type { Reminder, Task } from '../lib/types'
+import type { OffsetKind } from '../lib/reminderSource'
 import { MenuGroup, MenuItem, MenuSeparator } from '../ui'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
 import { DateField } from './datetime/DateField'
@@ -40,6 +41,9 @@ function defaultMoment(task: Task): { date: string; time: string } {
  */
 export function RemindersField({ task, onAddLocation }: { task: Task; onAddLocation?: () => void }) {
   const rows = useReminderRows(task.id)
+  // A subtask without the date counts from the nearest task above with it (subtask-reminders-follow-parent).
+  const dueSource = useReminderSource(task, 'relative')
+  const deadlineSource = useReminderSource(task, 'deadline')
   const reminders = useMemo(() => sortReminders(rows.filter((r) => !r.deleted_at)), [rows])
   const [adding, setAdding] = useState<'custom' | 'deadline' | 'absolute' | LocationKind | null>(null)
   // Location reminders (location-reminders D5): the task's point and the place's name.
@@ -142,11 +146,11 @@ export function RemindersField({ task, onAddLocation }: { task: Task; onAddLocat
           trigger={<><Icon name="plus" />{t('Add reminder')}</>} triggerClassName="ui-btn ui-btn--ghost ui-btn--sm px-2 py-1 text-body text-accent">
           <MenuGroup label={t('Before the due time')}>
             {RELATIVE_PRESETS.map((p) => (
-              <MenuItem key={p.minutes} label={p.label} icon="bell" description={task.due ? undefined : t('Fires once the task has a due date')}
+              <MenuItem key={p.minutes} label={p.label} icon="bell" description={dueSource ? undefined : t('Fires once the task has a due date')}
                 onSelect={() => void run(() => addReminder(task.id, { kind: 'relative', offset_minutes: p.minutes }))} />
             ))}
           </MenuGroup>
-          {task.deadline && (
+          {deadlineSource && (
             <>
               <MenuSeparator />
               <MenuGroup label={t('Before the deadline')}>
@@ -176,18 +180,30 @@ export function RemindersField({ task, onAddLocation }: { task: Task; onAddLocat
           onSave={(input) => void run(() => addReminder(task.id, input))}
         />
       )}
-      {!task.due && reminders.some((r) => r.kind === 'relative') && (
-        <p className="text-meta text-faint">{t('Relative reminders fire once the task has a due date.')}</p>
-      )}
-      {task.due && !task.due.time && reminders.some((r) => r.kind === 'relative') && (
-        <p className="text-meta text-faint">{t('No due time: relative reminders count from {DEFAULT_REMINDER_TIME}.', { DEFAULT_REMINDER_TIME })}</p>
-      )}
-      {!task.deadline && reminders.some((r) => r.kind === 'deadline') && (
-        <p className="text-meta text-faint">{t('Deadline reminders fire once the task has a deadline.')}</p>
-      )}
+      {reminders.some((r) => r.kind === 'relative') && <SourceNote kind="relative" task={task} source={dueSource} />}
+      {reminders.some((r) => r.kind === 'deadline') && <SourceNote kind="deadline" task={task} source={deadlineSource} />}
       {error && <ErrorText>{error}</ErrorText>}
     </div>
   )
+}
+
+/**
+ * What an offset reminder counts from, under the reminders (subtask-reminders-follow-parent):
+ * the task's own date says nothing unless the due has no time; a task above is named; and
+ * with no date to count from anywhere, the note says so plainly.
+ */
+function SourceNote({ kind, task, source }: { kind: OffsetKind; task: Task; source: Task | null | undefined }) {
+  if (source === undefined) return null
+  const note = (text: string) => <p className="text-meta text-faint" data-testid={`reminder-source-${kind}`}>{text}</p>
+  if (source === null) {
+    if (kind === 'deadline') return note(task.parent_id ? t('Not scheduled: neither this task nor a task above it has a deadline.') : t('Deadline reminders fire once the task has a deadline.'))
+    return note(task.parent_id ? t('Not scheduled: neither this task nor a task above it has a due date.') : t('Relative reminders fire once the task has a due date.'))
+  }
+  if (source.id !== task.id) {
+    return note(kind === 'deadline' ? t('Counts from the deadline of “{title}”.', { title: source.title }) : t('Counts from the due date of “{title}”.', { title: source.title }))
+  }
+  if (kind === 'relative' && source.due && !source.due.time) return note(t('No due time: relative reminders count from {DEFAULT_REMINDER_TIME}.', { DEFAULT_REMINDER_TIME }))
+  return null
 }
 
 /** The kinds the time editor sets. */

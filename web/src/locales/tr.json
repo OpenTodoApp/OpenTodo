@@ -8707,5 +8707,9 @@
   "Tasks by the energy they need": "İstedikleri enerjiye göre görevler",
   "Billable work and the text for the invoice": "Faturalanabilir iş ve fatura metni",
   "For everyone in this workspace": "Bu çalışma alanındaki herkes için",
-  "Just for you": "Sadece senin için"
+  "Just for you": "Sadece senin için",
+  "Not scheduled: neither this task nor a task above it has a deadline.": "Planlanmadı: ne bu görevin ne de üstündeki bir görevin son teslim tarihi var.",
+  "Not scheduled: neither this task nor a task above it has a due date.": "Planlanmadı: ne bu görevin ne de üstündeki bir görevin bitiş tarihi var.",
+  "Counts from the deadline of “{title}”.": "“{title}” görevinin son teslim tarihinden sayılır.",
+  "Counts from the due date of “{title}”.": "“{title}” görevinin bitiş tarihinden sayılır."
 }

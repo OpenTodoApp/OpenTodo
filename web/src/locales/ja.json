@@ -8707,5 +8707,9 @@
   "Tasks by the energy they need": "必要なエネルギーでタスクを分ける",
   "Billable work and the text for the invoice": "請求できる作業と請求書の文面",
   "For everyone in this workspace": "このワークスペースの全員に",
-  "Just for you": "あなただけに"
+  "Just for you": "あなただけに",
+  "Not scheduled: neither this task nor a task above it has a deadline.": "スケジュールなし：このタスクにも上位のタスクにも締め切りがありません。",
+  "Not scheduled: neither this task nor a task above it has a due date.": "スケジュールなし：このタスクにも上位のタスクにも予定日がありません。",
+  "Counts from the deadline of “{title}”.": "「{title}」の締め切りから数えます。",
+  "Counts from the due date of “{title}”.": "「{title}」の予定日から数えます。"
 }

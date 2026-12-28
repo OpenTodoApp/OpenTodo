@@ -153,4 +153,25 @@ describe('reminder watcher', () => {
     await restoreProject(home)
     expect((await checkReminders(now + 60_000)).map((d) => d.task.title).sort()).toEqual(['In Garden', 'In Work'])
   })
+
+  // subtask-reminders-follow-parent D5: an inherited reminder never rings while the task it counts from is completed or in the Trash.
+  it('a reminder counting from a parent waits while the parent is completed or in the Trash', async () => {
+    const now = Date.now()
+    const { createSubtask, mutate, updateTask } = await import('./ops')
+    const due = new Date(now - 60 * 60_000)
+    const iso = `${due.getFullYear()}-${String(due.getMonth() + 1).padStart(2, '0')}-${String(due.getDate()).padStart(2, '0')}`
+    const time = `${String(due.getHours()).padStart(2, '0')}:${String(due.getMinutes()).padStart(2, '0')}`
+    const parent = await createTask({ title: 'Parent', due: { date: iso, time } })
+    const sub = await createSubtask(parent, 'Sub')
+    await addReminder(sub, { kind: 'relative', offset_minutes: 0 })
+    expect((await checkReminders(now)).map((d) => d.task.title)).toEqual(['Sub'])
+    await mutate('task', parent, { completed_at: now })
+    expect(await checkReminders(now)).toEqual([])
+    await updateTask(parent, { completed_at: null })
+    // Trashed alone (an assistant's trash does not take the subtasks along): still silent.
+    await mutate('task', parent, { deleted_at: now })
+    expect(await checkReminders(now)).toEqual([])
+    await mutate('task', parent, { deleted_at: null })
+    expect((await checkReminders(now)).map((d) => d.task.title)).toEqual(['Sub'])
+  })
 })
