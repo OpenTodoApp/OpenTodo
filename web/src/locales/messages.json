@@ -13491,6 +13491,7 @@
     "web/src/app/habits/partners/PartnerMessages.tsx",
     "web/src/app/notes/NoteEditor.tsx",
     "web/src/app/notes/NoteRow.tsx",
+    "web/src/app/surfaces/projectNotes.ts",
     "web/src/app/task-detail/TimeTab.tsx",
     "web/src/lib/assistantBlocks.ts",
     "web/src/lib/callout.ts",
@@ -18746,6 +18747,7 @@
   "Show all ({n})": [
     "web/src/app/ActivityPanel.tsx",
     "web/src/app/ProjectNotesGroup.tsx",
+    "web/src/app/surfaces/projectNotes.ts",
     "web/src/app/task-detail/CompletionHistory.tsx"
   ],
   "Show all routines": [
@@ -23987,6 +23989,7 @@
     "web/src/app/routines/RoutineEditor.tsx",
     "web/src/app/routines/wordPicker.tsx",
     "web/src/app/routines/words.tsx",
+    "web/src/app/surfaces/projectNotes.ts",
     "web/src/app/task-detail/AttachmentsRow.tsx",
     "web/src/lib/assistantBlocks.ts",
     "web/src/lib/noteLinks.ts",
