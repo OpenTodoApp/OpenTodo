@@ -54,6 +54,9 @@ final class ListSurface: ObservableObject {
     @Published var openRoute: String?
     /// Whether a task opened now takes the place of the one in the pane (`navigate` `replace`).
     var replacing: () -> Bool = { false }
+    /// A task row's quick sheet (native-task-sheet D3): true when the frame opened it, so the
+    /// row's page does not open too; nil or false on a tablet and with a web app without it.
+    var sheetWanted: ((ShellRowView) -> Bool)?
 
     let overlay: ListOverlay
     private var channel: SurfaceChannel?
@@ -216,6 +219,18 @@ final class ListSurface: ObservableObject {
         leaving()
         guard let args = try? ContractRaw(encoding: ShellNavigate(route: route, replace: replacing() ? true : nil)) else { return }
         channel?.intent(Self.navigate, args: args) { _ in }
+    }
+
+    /// A tap on a task row: its quick sheet on a phone, else its page.
+    func openRow(_ r: ShellRowView) {
+        if quickSheet(r) { return }
+        open(r.route)
+    }
+
+    /// Opens row `r`'s quick sheet if the frame has one for it now.
+    func quickSheet(_ r: ShellRowView) -> Bool {
+        guard r.route.hasPrefix("/task/"), let wanted = sheetWanted else { return false }
+        return wanted(r)
     }
 
     /// The header's menu button: the web app opens its menu of places, as the frame's edge swipe does.

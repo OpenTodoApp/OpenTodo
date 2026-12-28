@@ -458,6 +458,12 @@ export const DEFS: Record<string, Node> = {
       "layout": {
         "type": "string",
         "maxLength": 20
+      },
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2000,
+        "x-since": 3
       }
     },
     "required": [
@@ -503,6 +509,10 @@ export const DEFS: Record<string, Node> = {
       },
       "task": {
         "$ref": "#/$defs/ShellTaskIntent"
+      },
+      "selected": {
+        "type": "boolean",
+        "x-since": 3
       }
     },
     "required": [
@@ -1643,6 +1653,149 @@ export const DEFS: Record<string, Node> = {
     "additionalProperties": false,
     "x-since": 1
   },
+  "ShellTaskRef": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "additionalProperties": false,
+    "x-since": 3
+  },
+  "ShellTaskSheetRow": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40
+      },
+      "label": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "value": {
+        "type": "string",
+        "maxLength": 300
+      },
+      "color": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "action": {
+        "$ref": "#/$defs/ShellRowAction"
+      },
+      "choices": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellRowAction"
+        },
+        "maxItems": 8
+      }
+    },
+    "required": [
+      "id",
+      "label",
+      "value"
+    ],
+    "additionalProperties": false,
+    "x-since": 3
+  },
+  "ShellTaskSheetWords": {
+    "type": "object",
+    "properties": {
+      "when": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "details": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "title": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "done": {
+        "type": "string",
+        "maxLength": 200
+      }
+    },
+    "required": [
+      "when",
+      "details",
+      "title",
+      "done"
+    ],
+    "additionalProperties": false,
+    "x-since": 3
+  },
+  "ShellTaskSheet": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "title": {
+        "type": "string",
+        "maxLength": 2000
+      },
+      "done": {
+        "type": "boolean"
+      },
+      "readOnly": {
+        "type": "boolean"
+      },
+      "route": {
+        "type": "string",
+        "maxLength": 2000
+      },
+      "when": {
+        "type": "string",
+        "maxLength": 300
+      },
+      "picks": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellRowAction"
+        },
+        "maxItems": 6
+      },
+      "choose": {
+        "$ref": "#/$defs/ShellRowAction"
+      },
+      "rows": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellTaskSheetRow"
+        },
+        "maxItems": 6
+      },
+      "words": {
+        "$ref": "#/$defs/ShellTaskSheetWords"
+      }
+    },
+    "required": [
+      "id",
+      "title",
+      "done",
+      "route",
+      "when",
+      "picks",
+      "rows",
+      "words"
+    ],
+    "additionalProperties": false,
+    "x-since": 3
+  },
   "ShellFileChunk": {
     "type": "object",
     "properties": {
@@ -2726,6 +2879,11 @@ export const CHANNEL: Record<'views' | 'intents' | 'events', Record<string, { si
       "since": 1,
       "args": "ShellQuickAddLine",
       "data": "ShellQuickAddPreview"
+    },
+    "task-sheet": {
+      "since": 3,
+      "args": "ShellTaskRef",
+      "data": "ShellTaskSheet"
     },
     "find": {
       "since": 1,

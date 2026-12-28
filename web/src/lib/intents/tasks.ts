@@ -8,7 +8,7 @@ import { applyBulk } from '../bulk'
 import { encryptionSnapshot } from '../e2ee'
 import { taskIndexOf } from '../liveTasks'
 import type { Priority, Task } from '../types'
-import { completeUndoable, trashUndoable, type UndoableResult } from '../undoActions'
+import { completeUndoable, titleUndoable, trashUndoable, type UndoableResult } from '../undoActions'
 import { undoBatch } from '../undo'
 import { setTodayEventsShown, setUpcomingEventsShown, USER_PREFS_ID } from '../userPrefs'
 import { requestPageMenu, requestSection } from '../surfaceRequests'
@@ -89,6 +89,13 @@ export async function runTaskIntent(args: ShellTaskIntent, ctx: IntentContext): 
       if (args.action === 'reschedule' && !args.date) return { error: 'invalid', message: 'reschedule needs a date' }
       const r = await applyBulk(ids, { kind: 'due', pick: args.action === 'reschedule' ? args.date! : null })
       return answer(r.label, r.undoId)
+    }
+    case 'rename': {
+      // The task sheet's title (native-task-sheet D2): as the task page saves it, with its Undo.
+      const title = args.title?.trim()
+      if (!title || ids.length !== 1) return { error: 'invalid', message: 'rename needs one task and a title' }
+      const r = await titleUndoable(ids[0], title)
+      return answer(r.label, r.entry?.id)
     }
     case 'priority': {
       const p = args.priority

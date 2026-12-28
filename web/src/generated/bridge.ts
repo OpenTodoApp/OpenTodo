@@ -166,6 +166,8 @@ export interface ShellTaskIntent {
   view?: string
   /** `layout`: the layout to save (`board`, `timeline`, `calendar`) for the project `route` names. */
   layout?: string
+  /** `rename`: the task's new title (native-task-sheet D2). */
+  title?: string
 }
 
 /** The `undo` intent: the token an intent's answer gave. */
@@ -180,6 +182,8 @@ export interface ShellRowAction {
   icon?: string
   destructive?: boolean
   task: ShellTaskIntent
+  /** The pick that holds now, marked in a choice of picks (the task sheet's When, native-task-sheet D1). */
+  selected?: boolean
 }
 
 /** One of a row's facts, in the phone row's order (when, deadline, subtasks, repeat, project, labels; then start, estimate, energy, assignee and origin for a shell that lists `row-details`): its words, their tone, and a project's colour. */
@@ -505,6 +509,45 @@ export interface ShellShortcut {
 /** The `frame-setting` event: the person turned Native screens on or off in Settings. */
 export interface ShellFrameSetting {
   on: boolean
+}
+
+/** Which task the `task-sheet` view gives (native-task-sheet D1). */
+export interface ShellTaskRef {
+  id: string
+}
+
+/** A row of the task sheet: its words, its value, a project's colour, and either the action it opens or the choices it offers (Priority). */
+export interface ShellTaskSheetRow {
+  id: string
+  label: string
+  value: string
+  color?: string
+  action?: ShellRowAction
+  choices?: ShellRowAction[]
+}
+
+/** The task sheet's own words, in the person's language. */
+export interface ShellTaskSheetWords {
+  when: string
+  details: string
+  /** The title field's name, read out. */
+  title: string
+  /** The button that ends editing the title. */
+  done: string
+}
+
+/** The task sheet a native row opens on a phone (native-task-sheet D1): the title, When with its words and picks (the current one `selected`) and Choose… (the web date sheet), rows such as Project and Priority, and the task page's route for All details. `readOnly`: no picks, rows or renaming. */
+export interface ShellTaskSheet {
+  id: string
+  title: string
+  done: boolean
+  readOnly?: boolean
+  route: string
+  when: string
+  picks: ShellRowAction[]
+  choose?: ShellRowAction
+  rows: ShellTaskSheetRow[]
+  words: ShellTaskSheetWords
 }
 
 // files: Files made in the page and saved by the shell (shell-repairs D2).
@@ -883,6 +926,7 @@ export interface ChannelViews {
   "list": { args: ShellListRef; data: ShellListView }
   "sidebar": { args: undefined; data: ShellSidebarView }
   "quick-add": { args: ShellQuickAddLine; data: ShellQuickAddPreview }
+  "task-sheet": { args: ShellTaskRef; data: ShellTaskSheet }
   "find": { args: ShellFindQuery; data: ShellFound }
 }
 
@@ -978,6 +1022,10 @@ export const SINCE = {
   ShellQuickAdd: 1,
   ShellShortcut: 1,
   ShellFrameSetting: 1,
+  ShellTaskRef: 3,
+  ShellTaskSheetRow: 3,
+  ShellTaskSheetWords: 3,
+  ShellTaskSheet: 3,
   ShellFileChunk: 0,
   ShellFocusState: 0,
   ShellFocusMode: 0,
