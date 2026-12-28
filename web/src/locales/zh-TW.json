@@ -8753,5 +8753,7 @@
   "Turn over": "翻面",
   "You have mail": "你有一封信",
   "You have mail, {name}": "{name}，你有一封信",
-  "Your stamps": "你的郵票"
+  "Your stamps": "你的郵票",
+  "Supporter badge": "支持者徽章",
+  "Lets Settings open badges.open-todo.app, where supporters get a thank-you stamp. OpenTodo never contacts it by itself.": "允許從設定中開啟 badges.open-todo.app，支持者可在那裡取得一枚感謝郵票。OpenTodo 絕不會自行連線到它。"
 }

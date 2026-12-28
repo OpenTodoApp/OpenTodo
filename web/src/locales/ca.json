@@ -8753,5 +8753,7 @@
   "Turn over": "Gira",
   "You have mail": "Tens correu",
   "You have mail, {name}": "Tens correu, {name}",
-  "Your stamps": "Els teus segells"
+  "Your stamps": "Els teus segells",
+  "Supporter badge": "Insígnia de suport",
+  "Lets Settings open badges.open-todo.app, where supporters get a thank-you stamp. OpenTodo never contacts it by itself.": "Permet que la Configuració obri badges.open-todo.app, on qui dona suport rep un segell d’agraïment. OpenTodo no hi contacta mai pel seu compte."
 }

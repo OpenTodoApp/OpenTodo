@@ -8753,5 +8753,7 @@
   "Turn over": "Vänd",
   "You have mail": "Du har post",
   "You have mail, {name}": "Du har post, {name}",
-  "Your stamps": "Dina frimärken"
+  "Your stamps": "Dina frimärken",
+  "Supporter badge": "Stödmärke",
+  "Lets Settings open badges.open-todo.app, where supporters get a thank-you stamp. OpenTodo never contacts it by itself.": "Låter Inställningar öppna badges.open-todo.app, där de som stödjer får ett tackfrimärke. OpenTodo kontaktar den aldrig på egen hand."
 }

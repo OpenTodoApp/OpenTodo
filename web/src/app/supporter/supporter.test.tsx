@@ -13,6 +13,7 @@ import { USER_PREFS_ID } from '../../lib/userPrefs'
 import { render, waitFor } from '../../ui/test-utils'
 import { SidebarFooter } from '../SidebarFooter'
 import { EmptyState } from '../task-list/ListChrome'
+import SetupBadgeConsent from './BadgeConsent'
 import SupportCard from './SupportCard'
 import SupporterArrival from './SupporterArrival'
 
@@ -43,12 +44,21 @@ beforeEach(async () => {
 })
 
 describe('Support OpenTodo in Settings', () => {
-  it('is one button to the page, with a place for a key', async () => {
+  it('is off until the person says so, then one button that opens the page on a press', async () => {
+    const open = vi.spyOn(window, 'open').mockReturnValue(null)
     await render(<SupportCard user={user} />)
+    await waitFor(() => !!q('[data-supporter-consent]'), 'the switch')
+    expect(q('[data-supporter-consent] [role=switch]')!.getAttribute('aria-checked')).toBe('false')
+    expect(q('[data-supporter-start]') ?? q('#supporter-key')).toBeNull()
+    expect(q('[data-welcome-coffee]')).not.toBeNull()
+    await click('[data-supporter-consent] [role=switch]')
     await waitFor(() => !!q('[data-supporter-start]'), 'the button')
-    const a = q<HTMLAnchorElement>('[data-supporter-start]')!
-    expect(a.href).toContain('https://badges.open-todo.app/#from=')
-    expect([a.target, a.rel]).toEqual(['_blank', 'noopener noreferrer'])
+    expect((await prefs())!.supporter_page).toBe('on')
+    expect(open).not.toHaveBeenCalled()
+    // Its address is nowhere on the page: a browser may look up the host of a link it shows.
+    expect(document.querySelector('[href*="badges."], [src*="badges."], link[rel]')).toBeNull()
+    await click('[data-supporter-start]')
+    expect(open.mock.calls).toEqual([[expect.stringMatching(/^https:\/\/badges\.open-todo\.app\/#from=/), '_blank', 'noopener,noreferrer']])
     expect(document.querySelectorAll('[data-supporter-start], [data-welcome-coffee], [data-welcome-sponsors]')).toHaveLength(1)
     expect(q('#supporter-key')).not.toBeNull()
   })
@@ -75,6 +85,25 @@ describe('Support OpenTodo in Settings', () => {
     await reactAct(() => mutate('user_prefs', USER_PREFS_ID, { supporter: KEY }))
     await waitFor(() => r.container.textContent!.includes('Supporting member since 2026'), 'the badge')
     expect(calls).toEqual([])
+  })
+})
+
+describe('nothing by itself', () => {
+  it('no screen of the badge asks anything outside the own server, with the choice off or on', async () => {
+    const open = vi.spyOn(window, 'open').mockReturnValue(null)
+    for (const supporter_page of ['', 'on']) {
+      await mutate('user_prefs', USER_PREFS_ID, { supporter_page, supporter: '' })
+      const views = [await render(<SetupBadgeConsent />), await render(<SupportCard user={user} />), await render(<SidebarFooter route={{ view: 'inbox' }} user={user} collapsed={false} />)]
+      await waitFor(() => document.querySelectorAll('[data-supporter-consent]').length === 2, 'both switches')
+      await reactAct(() => mutate('user_prefs', USER_PREFS_ID, { supporter: KEY }))
+      await waitFor(() => !!q('[data-supporter-worn]') && !!q('[data-supporter-album]'), 'the badge')
+      await click('[data-supporter-album]')
+      await waitFor(() => !!q('[data-supporter-stamp]'), 'the album')
+      for (const v of views) await v.unmount()
+    }
+    expect(calls.length).toBeGreaterThan(0)
+    expect(calls.filter(([, url]) => !url.startsWith('/api/v1/'))).toEqual([])
+    expect(open).not.toHaveBeenCalled()
   })
 })
 

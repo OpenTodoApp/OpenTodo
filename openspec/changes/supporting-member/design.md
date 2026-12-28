@@ -99,6 +99,9 @@ One small service run by the maintainer, who asked for it on 2026-12-28. No Open
 
 A supporter could have keys made for friends' accounts. The service keeps no list, so it cannot count them; accepted.
 
+## D10. Consent before the page
+The maintainer asked on 2026-12-28 that nothing contact the service without an explicit yes, asked on the first screen, where sponsoring is already named. `user_prefs.supporter_page` is `""` or `"on"`. It decides only whether Settings offers the page. Nothing automatic exists to switch on: the app's Content-Security-Policy allows requests to its own server only, the server has no client for the service, and the page opens with `window.open` on a press, so that no link is there for a browser to look up. `scripts/repo-checks.test.mjs` keeps the address in one place.
+
 ## Risks / Trade-offs
 
 - The signing key could leak: only badges are at stake. The next release swaps the public key; badges already stored stay, because a key is checked when it is written.

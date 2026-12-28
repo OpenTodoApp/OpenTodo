@@ -8753,5 +8753,7 @@
   "Turn over": "Otočit",
   "You have mail": "Máte poštu",
   "You have mail, {name}": "Máte poštu, {name}",
-  "Your stamps": "Vaše známky"
+  "Your stamps": "Vaše známky",
+  "Supporter badge": "Odznak podporovatele",
+  "Lets Settings open badges.open-todo.app, where supporters get a thank-you stamp. OpenTodo never contacts it by itself.": "Umožní Nastavení otevřít badges.open-todo.app, kde podporovatelé dostanou známku jako poděkování. OpenTodo se s ním nikdy nespojuje samo."
 }

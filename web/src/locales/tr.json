@@ -8753,5 +8753,7 @@
   "Turn over": "Çevir",
   "You have mail": "Mektubunuz var",
   "You have mail, {name}": "Mektubunuz var, {name}",
-  "Your stamps": "Pullarınız"
+  "Your stamps": "Pullarınız",
+  "Supporter badge": "Destekçi rozeti",
+  "Lets Settings open badges.open-todo.app, where supporters get a thank-you stamp. OpenTodo never contacts it by itself.": "Ayarlar’ın, destekçilerin teşekkür pulu aldığı badges.open-todo.app adresini açmasına izin verir. OpenTodo oraya asla kendiliğinden bağlanmaz."
 }

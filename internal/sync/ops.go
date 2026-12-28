@@ -853,6 +853,9 @@ var Schema = map[string]map[string]Field{
 		// that does not verify for the author (supporter.go).
 		"supporter":      {Kind: kString, Default: `""`},
 		"supporter_look": {Kind: kString, Default: `""`},
+		// "on" once the person let the app offer the badge service's page
+		// (badges.open-todo.app); off by default, and nothing contacts it by itself.
+		"supporter_page": {Kind: kString, Default: `""`},
 		// The first-run card (ux-overhaul, first-run): "done" once the account has
 		// finished or skipped it, so a second device does not show it again after sync.
 		"first_run": {Kind: kString, Default: `""`},

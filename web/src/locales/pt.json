@@ -8753,5 +8753,7 @@
   "Turn over": "Virar",
   "You have mail": "Você tem correspondência",
   "You have mail, {name}": "Você tem correspondência, {name}",
-  "Your stamps": "Seus selos"
+  "Your stamps": "Seus selos",
+  "Supporter badge": "Selo de apoiador",
+  "Lets Settings open badges.open-todo.app, where supporters get a thank-you stamp. OpenTodo never contacts it by itself.": "Permite que as Configurações abram badges.open-todo.app, onde quem apoia recebe um selo de agradecimento. O OpenTodo nunca o contata por conta própria."
 }

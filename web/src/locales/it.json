@@ -8753,5 +8753,7 @@
   "Turn over": "Gira",
   "You have mail": "C’è posta per te",
   "You have mail, {name}": "C’è posta per te, {name}",
-  "Your stamps": "I tuoi francobolli"
+  "Your stamps": "I tuoi francobolli",
+  "Supporter badge": "Badge sostenitore",
+  "Lets Settings open badges.open-todo.app, where supporters get a thank-you stamp. OpenTodo never contacts it by itself.": "Permette alle Impostazioni di aprire badges.open-todo.app, dove chi sostiene riceve un francobollo di ringraziamento. OpenTodo non lo contatta mai da solo."
 }

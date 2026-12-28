@@ -21,6 +21,7 @@
 - [ ] 3.3 The arrival with its letter, from a pasted key and from the address; verify a test that closing the envelope stores nothing and that the fragment leaves the address
 - [ ] 3.4 The album, the postcard and its PNG; verify their tests and a saved picture opened by hand
 - [ ] 3.5 The stamp in the account row and the postmark in Today; verify `node scripts/e2e-layout.mjs` and `make shots` at 1280 and 390 px, light and dark
+- [x] 3.5a Supporter badge, off by default, on the setup's last step and in Settings; verify the "nothing by itself" tests and a browser run that records every request
 - [ ] 3.6 Words in every language and stories; verify `make ui-lint`, `npm test`, `npm run build` and `make bundle-budget`
 
 ## 4. The supporter service

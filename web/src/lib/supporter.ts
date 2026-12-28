@@ -74,7 +74,16 @@ export function setLook(prefs: Prefs, change: Partial<Look>): Promise<void> {
   return mutate('user_prefs', USER_PREFS_ID, { supporter_look: JSON.stringify({ ...(stamp ? { stamp } : {}), ...(name ? {} : { name }), ...(days ? {} : { days }) }) })
 }
 
-/** The page where a person supports and gets their key; the address and the code stay in the fragment, which is not sent. */
+/** Whether the person let the app offer the badge service's page: off until they say so. */
+export const pageAllowed = (prefs: Partial<Pick<UserPrefs, 'supporter_page'>> | null | undefined): boolean => prefs?.supporter_page === 'on'
+
+export const allowPage = (on: boolean): Promise<void> => mutate('user_prefs', USER_PREFS_ID, { supporter_page: on ? 'on' : '' })
+
+/**
+ * The page where a person supports and gets their key; the address and the code stay in the
+ * fragment, which is not sent. Opened on a press only, and never drawn as a link: a browser
+ * may look up the host of a link it shows.
+ */
 export function supporterPageUrl(account: string, origin = location.origin): string {
   return `https://badges.open-todo.app/#from=${encodeURIComponent(origin)}&account=${account}`
 }

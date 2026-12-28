@@ -8753,5 +8753,7 @@
   "Turn over": "Перевернути",
   "You have mail": "Вам лист",
   "You have mail, {name}": "{name}, вам лист",
-  "Your stamps": "Ваші марки"
+  "Your stamps": "Ваші марки",
+  "Supporter badge": "Значок підтримки",
+  "Lets Settings open badges.open-todo.app, where supporters get a thank-you stamp. OpenTodo never contacts it by itself.": "Дозволяє налаштуванням відкривати badges.open-todo.app, де ті, хто підтримав, отримують марку на знак подяки. OpenTodo ніколи не звертається туди сам."
 }

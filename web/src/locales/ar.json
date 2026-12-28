@@ -8753,5 +8753,7 @@
   "Turn over": "قلب البطاقة",
   "You have mail": "لديك رسالة",
   "You have mail, {name}": "لديك رسالة، {name}",
-  "Your stamps": "طوابعك"
+  "Your stamps": "طوابعك",
+  "Supporter badge": "شارة الداعم",
+  "Lets Settings open badges.open-todo.app, where supporters get a thank-you stamp. OpenTodo never contacts it by itself.": "يسمح للإعدادات بفتح badges.open-todo.app حيث يحصل الداعمون على طابع شكر. لا يتصل به OpenTodo من تلقاء نفسه أبدًا."
 }

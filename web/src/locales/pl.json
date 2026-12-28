@@ -8753,5 +8753,7 @@
   "Turn over": "Odwróć",
   "You have mail": "Masz pocztę",
   "You have mail, {name}": "Masz pocztę, {name}",
-  "Your stamps": "Twoje znaczki"
+  "Your stamps": "Twoje znaczki",
+  "Supporter badge": "Odznaka wspierającego",
+  "Lets Settings open badges.open-todo.app, where supporters get a thank-you stamp. OpenTodo never contacts it by itself.": "Pozwala Ustawieniom otworzyć badges.open-todo.app, gdzie wspierający dostają znaczek z podziękowaniem. OpenTodo nigdy nie łączy się z nią samo."
 }

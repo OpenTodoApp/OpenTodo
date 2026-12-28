@@ -8753,5 +8753,7 @@
   "Turn over": "裏返す",
   "You have mail": "お手紙が届いています",
   "You have mail, {name}": "{name} さん、お手紙が届いています",
-  "Your stamps": "あなたの切手"
+  "Your stamps": "あなたの切手",
+  "Supporter badge": "サポーターバッジ",
+  "Lets Settings open badges.open-todo.app, where supporters get a thank-you stamp. OpenTodo never contacts it by itself.": "設定から badges.open-todo.app を開けるようにします。支援した方はそこでお礼の切手を受け取れます。OpenTodo が自動で接続することはありません。"
 }

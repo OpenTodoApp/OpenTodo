@@ -8753,5 +8753,7 @@
   "Turn over": "Umdrehen",
   "You have mail": "Du hast Post",
   "You have mail, {name}": "Du hast Post, {name}",
-  "Your stamps": "Deine Briefmarken"
+  "Your stamps": "Deine Briefmarken",
+  "Supporter badge": "Unterstützer-Abzeichen",
+  "Lets Settings open badges.open-todo.app, where supporters get a thank-you stamp. OpenTodo never contacts it by itself.": "Erlaubt den Einstellungen, badges.open-todo.app zu öffnen, wo Unterstützer eine Dankes-Briefmarke bekommen. OpenTodo nimmt nie von selbst Kontakt dazu auf."
 }

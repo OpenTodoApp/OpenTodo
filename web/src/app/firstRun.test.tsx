@@ -19,7 +19,7 @@ import { setDemo } from '../lib/demo'
 import { applyOps, createTask, createTasks, resetDeviceId } from '../lib/ops'
 import type { WorkspaceEntry } from '../lib/types'
 import { USER_PREFS_ID } from '../lib/userPrefs'
-import { click, flush, key, render, waitFor } from '../ui/test-utils'
+import { click, flush, key, mockFetch, render, waitFor } from '../ui/test-utils'
 import { FirstRunGuide } from './FirstRun'
 import { navigate, parseRoute, useRoute } from './router'
 import { HowYouWorkSection } from './method/HowYouWorkSection'
@@ -46,8 +46,11 @@ beforeEach(async () => {
   setDemo(null)
   navigate({ view: 'inbox' })
   await storeWorkspaces([personal])
+  // It's all set asks the person's own server whether a supporter's badge can be added (supporting-member).
+  mockFetch((method, path) => (method === 'GET' && path === '/api/v1/supporter' ? { account: '' } : undefined))
 })
 afterEach(() => {
+  vi.unstubAllGlobals()
   closeStartGuide()
   vi.restoreAllMocks()
   vi.useRealTimers()

@@ -8753,5 +8753,7 @@
   "Turn over": "Dar la vuelta",
   "You have mail": "Tienes correo",
   "You have mail, {name}": "Tienes correo, {name}",
-  "Your stamps": "Tus sellos"
+  "Your stamps": "Tus sellos",
+  "Supporter badge": "Insignia de apoyo",
+  "Lets Settings open badges.open-todo.app, where supporters get a thank-you stamp. OpenTodo never contacts it by itself.": "Permite que Ajustes abra badges.open-todo.app, donde quienes apoyan reciben un sello de agradecimiento. OpenTodo nunca lo contacta por su cuenta."
 }

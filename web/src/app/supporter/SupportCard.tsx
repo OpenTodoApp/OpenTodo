@@ -1,21 +1,20 @@
-// Settings → About → Support OpenTodo (OpenSpec change supporting-member): one button for
-// whoever wants to support and whoever already did; for a member, their stamp and its
-// extras. A native shell shows a member's card and never a way to pay.
-import { Suspense, useEffect, useState, type FormEvent } from 'react'
-import { api } from '../../lib/api'
-import { useDemo } from '../../lib/demoState'
+// Settings → About → Support OpenTodo (OpenSpec change supporting-member): the two plain
+// links, and once the person switched the supporter badge on, one button to its page for
+// whoever wants to support and whoever already did; for a member, their stamp and its extras. A native shell shows a member's card and never a way to pay.
+import { Suspense, useState, type FormEvent } from 'react'
 import { t } from '../../lib/i18n'
 import { lazy } from '../../lib/lazy'
 import { useUserPrefsRow } from '../../lib/localData'
 import { cardCopy } from '../../lib/settingsCopy'
 import { shell } from '../../lib/shell'
-import { firstStamp, readBadge, readLook, setLook, supporterPageUrl, type Badge } from '../../lib/supporter'
+import { firstStamp, pageAllowed, readBadge, readLook, setLook, supporterPageUrl, type Badge } from '../../lib/supporter'
 import { setSupporterKey } from '../../lib/supporterKey'
 import type { User, UserPrefs } from '../../lib/types'
-import { Button, ErrorText, Icon, Input, LinkButton, SettingRow, SettingsSection, Switch } from '../../ui'
+import { Button, ErrorText, Icon, Input, SettingRow, SettingsSection, Switch } from '../../ui'
 import { act } from '../actionError'
 import { SPONSORS_URL } from '../WelcomeDialog'
 import { CoffeeButton } from '../WelcomeNote'
+import { BadgeConsentRow, useAccountCode } from './BadgeConsent'
 import { firstName } from './letter'
 import { SupporterLetter } from './SupporterArrival'
 import { PostedStamp } from './stamps'
@@ -60,21 +59,9 @@ function Member({ user, prefs, badge }: { user: User; prefs: Partial<UserPrefs>;
   )
 }
 
-/** The account's code: undefined while asking, empty when no badge can be added here (offline, a demo, a version without the project's key). */
-function useAccountCode(): string | undefined {
-  const demo = useDemo()
-  const [code, setCode] = useState<string>()
-  useEffect(() => {
-    if (demo) return
-    let live = true
-    api.supporterAccount().then((r) => r.account ?? '', () => '').then((c) => { if (live) setCode(c) })
-    return () => { live = false }
-  }, [demo])
-  return demo ? '' : code
-}
-
 function Invitation() {
   const account = useAccountCode()
+  const allowed = pageAllowed(useUserPrefsRow())
   const [text, setText] = useState('')
   const [wrong, setWrong] = useState(false)
   const add = (e: FormEvent) => {
@@ -87,8 +74,8 @@ function Invitation() {
   return (
     <SettingsSection {...cardCopy('about-support')} testId="supporter-card">
       <div className="min-h-11 py-2" data-about-support>
-        {account && <LinkButton href={supporterPageUrl(account)} external variant="primary" icon="heart" data-supporter-start>{t('Support OpenTodo')}</LinkButton>}
-        {account === '' && (
+        {account && allowed && <Button variant="primary" icon="heart" iconEnd="external-link" onClick={() => window.open(supporterPageUrl(account), '_blank', 'noopener,noreferrer')} data-supporter-start>{t('Support OpenTodo')}</Button>}
+        {(account === '' || (account && !allowed)) && (
           <div className="grid gap-2 sm:grid-cols-2">
             <CoffeeButton />
             <a href={SPONSORS_URL} target="_blank" rel="noopener noreferrer" data-welcome-sponsors
@@ -99,7 +86,8 @@ function Invitation() {
           </div>
         )}
       </div>
-      {account && (
+      {account && <BadgeConsentRow />}
+      {account && allowed && (
         <form onSubmit={add} noValidate>
           <SettingRow htmlFor="supporter-key" label={t('Paste your key')} status={wrong ? <ErrorText inline>{t('This key is not valid. Copy it again, from the first letter to the last.')}</ErrorText> : undefined}
             control={

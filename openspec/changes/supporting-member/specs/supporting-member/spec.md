@@ -52,7 +52,7 @@ Errors:
 - **THEN** both show the one picked later
 
 ### Requirement: Getting the badge and coming back
-Settings → About SHALL have one button for paying and for those who already did, Support OpenTodo, that opens the supporter page, `badges.open-todo.app`, in a new tab, with this server's origin and the account's code in the address fragment only. The code SHALL reveal neither the person nor the server. An address of this server that carries a key in its fragment SHALL show the arrival, SHALL drop the fragment from the address, and SHALL add the key only when the person opens the letter. In a native shell Support OpenTodo and the key field SHALL be hidden, and a badge added elsewhere SHALL show.
+Settings → About SHALL have, once Supporter badge is on, one button for paying and for those who already did, Support OpenTodo, that opens the supporter page, `badges.open-todo.app`, in a new tab, with this server's origin and the account's code in the address fragment only. The code SHALL reveal neither the person nor the server. An address of this server that carries a key in its fragment SHALL show the arrival, SHALL drop the fragment from the address, and SHALL add the key only when the person opens the letter. In a native shell Support OpenTodo and the key field SHALL be hidden, and a badge added elsewhere SHALL show.
 
 #### Scenario: Back with a key
 - **WHEN** a signed-in person follows the link back from the supporter page and opens the letter
@@ -65,6 +65,25 @@ Settings → About SHALL have one button for paying and for those who already di
 #### Scenario: On the iPhone app
 - **WHEN** a person without the badge opens Settings → About in the iPhone app
 - **THEN** no Support OpenTodo and no key field are shown
+
+### Requirement: Nothing by itself
+OpenTodo SHALL NOT contact the badge service by itself: not the server, not the app, and not to look for a payment, a new year's stamp or whether the service is there. The stamps of every year SHALL come with OpenTodo's releases, and a key SHALL be checked without asking anyone. The app SHALL offer the service's page only to a person who switched Supporter badge on. It SHALL be off by default, be asked once on the setup's last step, where going on without it takes no extra press, and be changeable in Settings → About. The page SHALL open only on the person's press, in their browser, and until then its address SHALL NOT be a link, an image or a preload on any screen. While the choice is off, the Buy Me a Coffee and GitHub Sponsors links SHALL stay as they are.
+
+#### Scenario: Never asked
+- **WHEN** a person leaves the setup without touching Supporter badge and uses OpenTodo
+- **THEN** no request, name lookup or link to the badge service comes from the app or from the server
+
+#### Scenario: Switched on
+- **WHEN** a person switches Supporter badge on
+- **THEN** still nothing is sent to the service; Settings → About shows Support OpenTodo, and pressing it opens the page in a new tab
+
+#### Scenario: Switched off again
+- **WHEN** a person switches Supporter badge off in Settings → About
+- **THEN** Support OpenTodo and the key field are gone and the two plain links are back
+
+#### Scenario: A new year for a member
+- **WHEN** a member opens the album in a new year
+- **THEN** the new stamp is there without a request to the service
 
 ### Requirement: Finding the support
 The supporter service SHALL sign a key only for a person whose support it has found, now or in the past, on GitHub Sponsors after a GitHub sign-in that asks for no permission, or on Buy Me a Coffee after they open a link sent to the email that paid; or for a person on the maintainer's list of helpers. A refunded coffee SHALL NOT count. When the support is not there yet the service SHALL wait for it for up to an hour, without another step from the person. When a platform does not answer it SHALL say so and keep trying, and SHALL NOT say that the person has not supported. An emailed link SHALL work once, for 30 minutes, and only on a press; the page SHALL answer the same for every email address. The service SHALL keep no list of supporters and SHALL log nothing that names a person. The page SHALL show the whole address a key goes to and SHALL wait for a press before opening it.

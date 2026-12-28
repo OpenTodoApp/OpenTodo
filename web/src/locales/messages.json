@@ -10673,6 +10673,9 @@
   "Let routines run Ask AI and Summarise steps with your assistant, on schedule or on events.": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "Lets Settings open badges.open-todo.app, where supporters get a thank-you stamp. OpenTodo never contacts it by itself.": [
+    "web/src/app/supporter/BadgeConsent.tsx"
+  ],
   "Lets connectors such as Claude.ai read and write your encrypted text through this device.": [
     "web/src/lib/settingsCopy.ts"
   ],
@@ -20102,6 +20105,9 @@
     "web/src/app/supporter/SupportCard.tsx",
     "web/src/app/supporter/SupporterArrival.tsx",
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Supporter badge": [
+    "web/src/app/supporter/BadgeConsent.tsx"
   ],
   "Supporting member since {year}": [
     "web/src/app/supporter/SupportCard.tsx",
