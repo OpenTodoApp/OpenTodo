@@ -2,14 +2,16 @@
 // settings/your-apps): the person's other apps of the family with their addresses.
 // An app that is connected adds itself; one can be added by hand and any removed.
 import { type FormEvent, useState } from 'react'
-import { addApp, type AppEntry, appProblem, appsValue, FAMILY_APP_IDS, FAMILY_APPS, type FamilyApp, MAX_APPS, parseApps, removeApp, yourApps } from '../lib/apps'
+import { addApp, type AppEntry, appProblem, appsValue, FAMILY_APP_IDS, FAMILY_APPS, type FamilyApp, MAX_APPS, parseApps, removeApp, type YourApp, yourApps } from '../lib/apps'
 import { t } from '../lib/i18n'
 import { useUserPrefsRow } from '../lib/localData'
 import { mutate } from '../lib/ops'
 import { cardCopy, noticeCopy } from '../lib/settingsCopy'
+import { applyBatch } from '../lib/undo'
 import { USER_PREFS_ID } from '../lib/userPrefs'
 import { AppMark, Button, ErrorText, IconButton, Input, Select, SettingRow, SettingsSection } from '../ui'
 import { act } from './actionError'
+import { showUndoToast } from './bulk/toastStore'
 
 export function YourAppsSection() {
   const list = parseApps(useUserPrefsRow()?.apps)
@@ -17,6 +19,11 @@ export function YourAppsSection() {
   const [app, setApp] = useState<FamilyApp>(FAMILY_APP_IDS[0])
   const [text, setText] = useState('')
   const [problem, setProblem] = useState<string | null>(null)
+  const remove = (a: YourApp) => {
+    const label = t('Removed “{name}”', { name: a.name })
+    act(applyBatch([{ entity: 'user_prefs', entityId: USER_PREFS_ID, patch: { apps: appsValue(removeApp(list, a.app, a.url)) }, base: { apps: appsValue(list) } }], { source: 'action', label })
+      .then((entry) => { if (entry) showUndoToast(label, entry.id) }))
+  }
   const add = (e: FormEvent) => {
     e.preventDefault()
     const why = appProblem(list, app, text.trim())
@@ -33,7 +40,7 @@ export function YourAppsSection() {
         <SettingRow key={a.app + a.url} inline
           label={<span className="flex items-center gap-3"><AppMark app={a.app} />{FAMILY_APPS[a.app]}</span>}
           description={<span className="block ps-8 [overflow-wrap:anywhere]">{a.url}</span>}
-          control={<IconButton icon="x" size="sm" label={t('Remove {name}', { name: a.name })} onClick={() => save(removeApp(list, a.app, a.url))} data-your-app-remove={a.app} />} />
+          control={<IconButton icon="x" size="sm" label={t('Remove {name}', { name: a.name })} onClick={() => remove(a)} data-your-app-remove={a.app} />} />
       ))}
       <form onSubmit={add} noValidate>
         <SettingRow htmlFor="your-app-url" label={t('Add an app')} status={problem ? <ErrorText inline data-your-app-problem>{problem}</ErrorText> : undefined}
