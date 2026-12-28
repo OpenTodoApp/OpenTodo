@@ -69,7 +69,7 @@ export interface MapResult {
 }
 
 /** The owner's map switch and providers; `locked` names fields set by an OPENTODO_MAPS* variable. */
-/** The search service to credit beside its results (Geoapify's free plan asks for it). */
+/** The search service to credit beside its results, after OpenStreetMap (Geoapify's free plan asks for it). */
 export interface MapAttribution {
   name: string
   url: string

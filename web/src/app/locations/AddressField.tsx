@@ -108,7 +108,7 @@ export function AddressField({ value, onChange, onPick, search, near }: {
             </li>
           ))}
         </ul>
-        {credit && <p className="px-2.5 pb-1 pt-0.5 text-meta"><SearchCredit credit={credit} /></p>}
+        <p className="px-2.5 pb-1 pt-0.5 text-meta"><SearchCredit credit={credit} /></p>
       </Popover>
     </>
   )
