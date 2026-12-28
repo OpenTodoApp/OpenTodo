@@ -5855,6 +5855,7 @@
     "web/src/app/auditFormat.ts"
   ],
   "Delivery channels": [
+    "web/src/app/settingsPages.tsx",
     "web/src/app/settingsSections.ts",
     "web/src/lib/settingsCopy.ts"
   ],
@@ -8128,6 +8129,9 @@
   "For example: every Friday at five, make tasks in Errands from my Groceries note.": [
     "web/src/app/routines/DescribeIt.tsx"
   ],
+  "For phones that hold reminders back. Android lists them as alarms.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "For providers that send no email confirmation, such as Synology SSO Server. Such a sign-in can create an account but never links to an existing one. Turn on only for a provider you control, where people cannot choose their own address.": [
     "web/src/app/SsoPanel.tsx"
   ],
@@ -9211,6 +9215,9 @@
   ],
   "How quick add reads what you type, on this device.": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "How they reach you": [
+    "web/src/app/settingsPages.tsx"
   ],
   "How to connect a calendar app": [
     "web/src/app/CaldavPanel.tsx"
@@ -13500,6 +13507,7 @@
     "web/src/app/habits/partners/PartnerMessages.tsx",
     "web/src/app/notes/NoteEditor.tsx",
     "web/src/app/notes/NoteRow.tsx",
+    "web/src/app/surfaces/projectNotes.ts",
     "web/src/app/task-detail/TimeTab.tsx",
     "web/src/lib/assistantBlocks.ts",
     "web/src/lib/callout.ts",
@@ -16224,6 +16232,7 @@
     "web/src/app/NotificationsSettings.tsx"
   ],
   "Push notifications": [
+    "web/src/app/settingsPages.tsx",
     "web/src/app/settingsSections.ts"
   ],
   "Push notifications are off for this device": [
@@ -17464,6 +17473,9 @@
   ],
   "Rights": [
     "web/src/app/PublicLinksSection.tsx"
+  ],
+  "Ring on time": [
+    "web/src/lib/settingsCopy.ts"
   ],
   "Role": [
     "web/src/app/InviteLinksSection.tsx",
@@ -18754,6 +18766,7 @@
   "Show all ({n})": [
     "web/src/app/ActivityPanel.tsx",
     "web/src/app/ProjectNotesGroup.tsx",
+    "web/src/app/surfaces/projectNotes.ts",
     "web/src/app/task-detail/CompletionHistory.tsx"
   ],
   "Show all routines": [
@@ -23995,6 +24008,7 @@
     "web/src/app/routines/RoutineEditor.tsx",
     "web/src/app/routines/wordPicker.tsx",
     "web/src/app/routines/words.tsx",
+    "web/src/app/surfaces/projectNotes.ts",
     "web/src/app/task-detail/AttachmentsRow.tsx",
     "web/src/lib/assistantBlocks.ts",
     "web/src/lib/noteLinks.ts",
@@ -24654,6 +24668,7 @@
     "web/src/app/BackupsPanel.tsx"
   ],
   "Weekly digest": [
+    "web/src/app/settingsPages.tsx",
     "web/src/app/settingsSections.ts",
     "web/src/lib/settingsCopy.ts"
   ],

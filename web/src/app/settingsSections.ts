@@ -133,10 +133,11 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = translatedList<Sett
     id: 'notifications', label: msg('Notifications'), group: 'work', icon: 'bell',
     description: () => t('Default reminders, push notifications on this device, delivery channels and the weekly digest'),
     pages: pages([
-      page({ id: 'reminders', label: msg('Reminders'), icon: 'alarm-clock', help: 'settings/default-reminders' }),
-      page({ id: 'push', label: msg('Push notifications'), icon: 'bell', help: 'settings/notifications', demo: [msg('push notifications')] }),
-      page({ id: 'channels', label: msg('Delivery channels'), icon: 'send', help: 'settings/notification-channels' }),
-      page({ id: 'digest', label: msg('Weekly digest'), icon: 'mail', help: 'settings/digest', demo: [msg('the weekly digest')] }),
+      // settings-see-and-try D1: Reminders is the page, with its preview; push, channels and the digest are its detail views.
+      page({ id: 'reminders', label: msg('Reminders'), icon: 'alarm-clock', help: 'settings/default-reminders', scope: 'account' }),
+      page({ id: 'push', label: msg('Push notifications'), icon: 'bell', help: 'settings/notifications', demo: [msg('push notifications')], detail: true, scope: 'device' }),
+      page({ id: 'channels', label: msg('Delivery channels'), icon: 'send', help: 'settings/notification-channels', detail: true }),
+      page({ id: 'digest', label: msg('Weekly digest'), icon: 'mail', help: 'settings/digest', demo: [msg('the weekly digest')], detail: true }),
     ]),
   },
   {

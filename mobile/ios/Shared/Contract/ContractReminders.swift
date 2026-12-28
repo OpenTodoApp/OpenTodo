@@ -16,8 +16,10 @@ public struct ShellReminder: Codable, Equatable, Sendable, ContractValidating {
     public var urgent: Bool?
     /// Only while the account's Reminder sound is off, never on an urgent reminder: the shell shows the notification without a sound (reminder-sound D3).
     public var silent: Bool?
+    /// Only while this Android device's Ring on time is on, never on an urgent reminder: the shell arms it as an alarm clock, which phones that hold back exact alarms still fire, and shows it as an ordinary reminder (android-reminders-alarm-clock, GitHub issue #3661).
+    public var onTime: Bool?
 
-    public init(id: String, taskId: String, fireAt: Int, title: String? = nil, due: String? = nil, urgent: Bool? = nil, silent: Bool? = nil) {
+    public init(id: String, taskId: String, fireAt: Int, title: String? = nil, due: String? = nil, urgent: Bool? = nil, silent: Bool? = nil, onTime: Bool? = nil) {
         self.id = id
         self.taskId = taskId
         self.fireAt = fireAt
@@ -25,6 +27,7 @@ public struct ShellReminder: Codable, Equatable, Sendable, ContractValidating {
         self.due = due
         self.urgent = urgent
         self.silent = silent
+        self.onTime = onTime
     }
 
     enum CodingKeys: String, CodingKey {
@@ -35,6 +38,7 @@ public struct ShellReminder: Codable, Equatable, Sendable, ContractValidating {
         case due
         case urgent
         case silent
+        case onTime
     }
 
     public init(from decoder: Decoder) throws {
@@ -46,6 +50,7 @@ public struct ShellReminder: Codable, Equatable, Sendable, ContractValidating {
         due = try values.decodeIfPresent(String.self, forKey: .due)
         urgent = (try? values.decodeIfPresent(Bool.self, forKey: .urgent)) == true ? true : nil
         silent = (try? values.decodeIfPresent(Bool.self, forKey: .silent)) == true ? true : nil
+        onTime = (try? values.decodeIfPresent(Bool.self, forKey: .onTime)) == true ? true : nil
     }
 
     /// The limits Codable does not check: lengths, patterns, item counts and constants.
@@ -57,6 +62,9 @@ public struct ShellReminder: Codable, Equatable, Sendable, ContractValidating {
         }
         if let v = silent {
             guard v == true else { throw ContractError.invalid("ShellReminder.silent") }
+        }
+        if let v = onTime {
+            guard v == true else { throw ContractError.invalid("ShellReminder.onTime") }
         }
     }
 }
