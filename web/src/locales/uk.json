@@ -8699,5 +8699,13 @@
   "Spouse": "Чоловік або дружина",
   "The diary and photos are not brought over.": "Щоденник і фотографії не переносяться.",
   "Choose the file named Everything (JSON) from OpenTodo People.": "Виберіть файл «Everything» (JSON) з OpenTodo People.",
-  "Everyone in this file is already in People.": "Усі люди з цього файлу вже тут."
+  "Everyone in this file is already in People.": "Усі люди з цього файлу вже тут.",
+  "Who you know, and what is open with them": "Кого ви знаєте і що з ними не закрито",
+  "Targets with a date and progress": "Цілі з датою та поступом",
+  "A few aims for the quarter and the week": "Кілька цілей на квартал і тиждень",
+  "This week or next, without a date": "Цей тиждень або наступний, без дати",
+  "Tasks by the energy they need": "Завдання за потрібною їм енергією",
+  "Billable work and the text for the invoice": "Оплачувана робота й текст для рахунку",
+  "For everyone in this workspace": "Для всіх у цьому робочому просторі",
+  "Just for you": "Лише для вас"
 }

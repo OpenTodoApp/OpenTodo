@@ -1,0 +1,1 @@
+- **The blocks button beside the bell tells you about new features.** It now counts your own switches that start off too, such as People and Goals, and a feature a new version adds comes first in its sheet, under New. If you hid the button, it comes back once for each new feature, and only for that one.
