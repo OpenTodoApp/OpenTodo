@@ -812,6 +812,8 @@ function clockAt(tokens: readonly Token[], j: number, v: Vocabulary, o: { afterA
     const min = Number(m[2])
     const hw = hourWord(j + 1)
     if ((!o.afterAt && !hw) || h > 23 || min > 59) return null
+    const suffix = v.dottedClockMeridiem && meridiem(tokens, j + 1 + hw, v)
+    if (suffix && h >= 1 && h <= 12) return { time: clock(to24(h, suffix.pm), min), n: 1 + hw + suffix.n }
     return { time: clock(h, min), n: 1 + hw }
   }
   if ((m = H12_RE.exec(s))) {
