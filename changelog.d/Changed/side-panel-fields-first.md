@@ -1,1 +1,0 @@
-- **The task side panel shows the facts above the notes again.** The project, dates, priority, labels and assignee no longer squeeze into a narrow column beside the notes; widen the panel past about 770 px to have them in a column on the right, now two fifths of the panel.
