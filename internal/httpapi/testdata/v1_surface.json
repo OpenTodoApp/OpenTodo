@@ -3793,6 +3793,20 @@
         "truncated": "boolean"
       }
     },
+    "list_note_comments": {
+      "arguments": {
+        "cursor": "string?",
+        "limit": "integer?",
+        "note_id": "string?",
+        "status": "string?"
+      },
+      "kind": "read",
+      "result": {
+        "_notice": "string",
+        "server_time": "string",
+        "threads": "array"
+      }
+    },
     "list_notes": {
       "arguments": {
         "cursor": "string?",
@@ -4038,6 +4052,22 @@
       "arguments": {
         "ids": "array",
         "project_id": "string"
+      },
+      "kind": "write"
+    },
+    "reply_to_note_thread": {
+      "arguments": {
+        "body": "string",
+        "id": "string?",
+        "note_id": "string",
+        "parent_id": "string"
+      },
+      "kind": "write"
+    },
+    "resolve_note_threads": {
+      "arguments": {
+        "ids": "array",
+        "resolved": "boolean?"
       },
       "kind": "write"
     },

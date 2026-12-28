@@ -329,6 +329,8 @@ var agentAccountAllowedWrites = map[string]bool{
 	"schedule_tasks": true,
 	"trash_tasks":    true,
 	"add_comment":    true,
+	// Replying in and resolving a note's thread write only comments (agent-note-comments D4).
+	"reply_to_note_thread": true, "resolve_note_threads": true,
 }
 
 // Definitions returns the tools offered to this caller.

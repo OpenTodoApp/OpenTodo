@@ -582,11 +582,11 @@ func (s *Service) enqueue(ctx context.Context, changes []opsync.Change) error {
 					continue
 				}
 				if c.Entity == "comment" && related == nil {
-					task, err := s.commentTask(ctx, userID, entity)
+					kind, parent, err := s.commentParent(ctx, userID, entity)
 					if err != nil {
 						return err
 					}
-					related = map[string]opsync.Entity{"task": task}
+					related = map[string]opsync.Entity{kind: parent}
 				}
 				id := ids.New()
 				body, err := BuildPayload(id, sub.id, event, now, c.Origin, actor, c.Entity, entity, c.Fields, related)
@@ -737,7 +737,8 @@ func (s *Service) matchesProject(ctx context.Context, userID, filter string, c o
 	return *entity != nil && opsync.StringOf((*entity)["project_id"]) == filter
 }
 
-// commentInProject matches a project filter against the comment's task.
+// commentInProject matches a project filter against the comment's task, or
+// its note for a comment on a note's passage (agent-note-comments D5).
 func (s *Service) commentInProject(ctx context.Context, userID, filter string, c opsync.Change, entity *opsync.Entity, loaded *bool) bool {
 	if !*loaded {
 		e, err := s.sync.Get(ctx, userID, c.Entity, c.EntityID)
@@ -747,22 +748,28 @@ func (s *Service) commentInProject(ctx context.Context, userID, filter string, c
 		}
 		*entity, *loaded = e, true
 	}
-	task, err := s.commentTask(ctx, userID, *entity)
+	_, parent, err := s.commentParent(ctx, userID, *entity)
 	if err != nil {
-		s.log.Error("webhooks: load comment task", "err", err)
+		s.log.Error("webhooks: load comment parent", "err", err)
 		return false
 	}
-	return task != nil && opsync.StringOf(task["project_id"]) == filter
+	return parent != nil && opsync.StringOf(parent["project_id"]) == filter
 }
 
-// commentTask is the task a comment belongs to, or nil when it cannot be read.
-func (s *Service) commentTask(ctx context.Context, userID string, comment opsync.Entity) (opsync.Entity, error) {
+// commentParent is what a comment is on: ("note", the note) for a comment on a
+// note's passage, else ("task", the task); the entity is nil when it cannot be read.
+func (s *Service) commentParent(ctx context.Context, userID string, comment opsync.Entity) (string, opsync.Entity, error) {
 	if comment == nil {
-		return nil, nil
+		return "task", nil, nil
+	}
+	if nid := opsync.StringOf(comment["note_id"]); nid != "" {
+		note, err := s.sync.Get(ctx, userID, "note", nid)
+		return "note", note, err
 	}
 	tid := opsync.StringOf(comment["task_id"])
 	if tid == "" {
-		return nil, nil
+		return "task", nil, nil
 	}
-	return s.sync.Get(ctx, userID, "task", tid)
+	task, err := s.sync.Get(ctx, userID, "task", tid)
+	return "task", task, err
 }
