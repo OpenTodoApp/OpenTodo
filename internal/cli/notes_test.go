@@ -211,6 +211,30 @@ func TestNotesRmNeedsYes(t *testing.T) {
 	}
 }
 
+// Pin and unpin (notes-sheets D8): the list marks the pinned notes, --pinned keeps only those.
+func TestNotesPin(t *testing.T) {
+	h := newHarness(t)
+	h.login()
+	h.seedNotes()
+	if out := h.mustRun("notes", "pin", "3fa1", "--json"); !strings.Contains(out, `"status":"pinned"`) || !strings.Contains(out, `"pinned":true`) {
+		t.Fatalf("pin: %s", out)
+	}
+	if out := h.mustRun("notes", "list", "--pinned", "--json"); strings.Count(out, `"kind"`) != 1 || !strings.Contains(out, `"id":"3fa10001"`) || !strings.Contains(out, `"pinned":true`) {
+		t.Fatalf("list --pinned: %s", out)
+	}
+	h.requestLog()
+	h.mustRun("notes", "unpin", "3fa1", "--dry-run")
+	if out := h.mustRun("notes", "list", "--pinned", "--json"); strings.TrimSpace(out) == "[]" {
+		t.Fatal("a dry run unpinned the note")
+	}
+	if out := h.mustRun("notes", "unpin", "3fa1"); !strings.HasPrefix(out, "unpinned  ") {
+		t.Fatalf("unpin: %s", out)
+	}
+	if out := h.mustRun("notes", "list", "--pinned", "--json"); strings.TrimSpace(out) != "[]" {
+		t.Fatalf("still pinned: %s", out)
+	}
+}
+
 // Scenario "Turn into a task".
 func TestNotesToTask(t *testing.T) {
 	h := newHarness(t)

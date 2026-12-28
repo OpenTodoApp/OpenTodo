@@ -91,9 +91,9 @@ export type Route =
   | { view: 'focus'; id?: string }
   // Notes (notes-overview D7): every note, /notes/<id> one standalone note; `create` (/notes?new=1) starts a new note.
   // `graph` (notes-graph-page D1): the Graph mode, ?view=graph; left out, the mode last shown on this device.
-  // `stream` (notes-stream D1): the Stream mode, ?view=stream.
+  // `stream` (notes-stream D1): the Stream mode, ?view=stream. `list` (notes-sheets D1): the List, ?view=list; /notes alone is the Sheets.
   // `resurface` (notes-resurface D4): /notes/resurface, a few older notes one at a time.
-  | { view: 'notes'; id?: string; create?: boolean; graph?: boolean; stream?: boolean; day?: string; resurface?: boolean; journal?: boolean }
+  | { view: 'notes'; id?: string; create?: boolean; graph?: boolean; stream?: boolean; list?: boolean; day?: string; resurface?: boolean; journal?: boolean }
 
 /**
  * Whether a view offers quick add, which decides the floating add button on a
@@ -370,7 +370,7 @@ export function parseRoute(pathname: string): Route {
       return parts[1] ? { view: 'focus', id: safeDecode(parts[1]) } : { view: 'focus' }
     case 'notes': {
       const v = new URLSearchParams(query).get('view')
-      const graph = v === 'graph' ? { graph: true } : v === 'stream' ? { stream: true } : {}
+      const graph = v === 'graph' ? { graph: true } : v === 'stream' ? { stream: true } : v === 'list' ? { list: true } : {}
       // A daily note (daily-notes D5): /notes/day/YYYY-MM-DD.
       if (parts[1] === 'day' && /^\d{4}-\d{2}-\d{2}$/.test(parts[2] ?? '')) return { view: 'notes', day: parts[2], ...graph }
       if (parts[1] === 'resurface' && !parts[2]) return { view: 'notes', resurface: true }
@@ -489,7 +489,9 @@ export function routePath(r: Route): string {
     case 'notes': {
       // An explicit mode wins; with none, the mode last shown on this device.
       const stored = readString(NOTES_VIEW_KEY)
-      const mode = r.graph ? 'graph' : r.stream ? 'stream' : r.graph === false || r.stream === false ? '' : stored === 'graph' || stored === 'stream' ? stored : ''
+      // All notes in the sidebar rules out the graph only: the List, once chosen, stays (notes-sheets D1).
+      const listKept = stored === NOTES_VIEW_LIST && r.list === undefined && r.stream === undefined
+      const mode = r.graph ? 'graph' : r.stream ? 'stream' : r.list || listKept ? 'list' : r.graph === false || r.stream === false ? '' : stored === 'graph' || stored === 'stream' ? stored : ''
       const q = mode ? `view=${mode}` : ''
       if (r.resurface) return '/notes/resurface'
       if (r.day) return `/notes/day/${r.day}${q ? `?${q}` : ''}`
@@ -508,6 +510,8 @@ export const ANYTIME_FIRST_KEY = 'opentodo.anytime.show'
 
 /** The Notes page's mode last shown on this device (notes-graph-page D1), written by the page. */
 export const NOTES_VIEW_KEY = 'opentodo.notes.view'
+/** What the key holds once the List was chosen (notes-sheets D1); an earlier version wrote `list` on every visit, chosen or not, so that word opens the Sheets. */
+export const NOTES_VIEW_LIST = 'rows'
 
 /**
  * The address the router tracks: the path, plus the query on display routes,
@@ -516,7 +520,7 @@ export const NOTES_VIEW_KEY = 'opentodo.notes.view'
 export function addressOf(loc: Pick<Location, 'pathname' | 'search'>): string {
   // The Notes page's Graph mode is its address (notes-graph-page D1); its other parameters are not.
   const notesView = new URLSearchParams(loc.search).get('view')
-  if ((loc.pathname === '/notes' || loc.pathname.startsWith('/notes/')) && (notesView === 'graph' || notesView === 'stream')) return `${loc.pathname}?view=${notesView}`
+  if ((loc.pathname === '/notes' || loc.pathname.startsWith('/notes/')) && (notesView === 'graph' || notesView === 'stream' || notesView === 'list')) return `${loc.pathname}?view=${notesView}`
   // A routine's page keeps ?run=<run> (routines-editor-page D1), so a reload shows the run.
   return loc.pathname === '/display' || loc.pathname.startsWith('/display/') || loc.pathname.startsWith('/routines/') ? `${loc.pathname}${loc.search}` : loc.pathname
 }

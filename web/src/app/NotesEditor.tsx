@@ -10,7 +10,8 @@ import { canRecord } from '../lib/voice/support'
 import { recordingFile } from '../lib/voice/recorder'
 import { openVoiceNote } from './notes/voiceNote'
 import { recordNoteSelection } from '../lib/noteSelection'
-import { type RefObject, useEffect, useId, useRef, useState } from 'react'
+import { Fragment, type RefObject, useEffect, useId, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { closeHistory, undoDepth } from 'prosemirror-history'
 import { TextSelection, type Command } from 'prosemirror-state'
 import { EditorView } from 'prosemirror-view'
@@ -62,7 +63,7 @@ import { filesFrom } from '../lib/pastedFiles'
 import type { OutlinePlace } from './editor/NoteOutline'
 import { headingStops, useNoteOutline } from './editor/useNoteOutline'
 import { useSourceMode } from './editor/useSourceMode'
-import { ErrorText, IconButton, useCopy, useMediaQuery } from '../ui'
+import { DESKTOP_HEADER_QUERY, ErrorText, IconButton, useCopy, useMediaQuery } from '../ui'
 import type { ReactNode } from 'react'
 import { preferredLanguages, t } from '../lib/i18n'
 import { keysOf } from '../lib/shortcuts'
@@ -356,11 +357,12 @@ function focusAt(v: EditorView, input: true | string) {
   v.dispatch(input ? tr.insertText(input) : tr)
 }
 
-export default function NotesEditor({ note, readOnly, autoFocus = false, onEscape, outline: outlinePlace = 'menu', copied, onCopied, insert = false }: {
+export default function NotesEditor({ note, readOnly, autoFocus = false, onEscape, outline: outlinePlace = 'menu', copied, onCopied, bar }: {
   note: NoteTarget
   readOnly: boolean; copied?: boolean
-  /** `insert`: the Insert bar over the text (notes-studio D2), a standalone note's. */
-  onCopied?: () => void; insert?: boolean
+  onCopied?: () => void
+  /** A note page's place for the formatting bar, Insert first, at the foot of the page (notes-sheets D6); null until it is drawn. */
+  bar?: HTMLElement | null
   /** The outline (note-outline D2): 'auto' for a column when the `[data-outline-room]` around the note is wide; else the menu. */
   outline?: OutlinePlace
   /** Focus the editor when it mounts (the project note opens in place); a string puts the caret at the end and types it there (a daily note's first keystrokes, daily-notes D3). */
@@ -382,8 +384,7 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
   const [unreadable, setUnreadable] = useState(false)
   const [sizeNote, setSizeNote] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
-  // While focused the notes read as an editor; at rest they are a quiet block of
-  // text, or one placeholder line when empty (ux-overhaul, "Task panel layout").
+  // While focused the notes read as an editor; at rest a quiet block of text, or one placeholder line (ux-overhaul).
   const [editing, setEditing] = useState(false)
   // Mod-k asks for the address in the app's link dialog; the editor applies the answer.
   const [linkAsk, setLinkAsk] = useState<{ current: string; answer: (href: string | null) => void } | null>(null)
@@ -396,8 +397,8 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
   const me = useMe()
   const picker = useRef<HTMLInputElement>(null)
   const [menuOpen, setMenuOpen] = useState(false)
-  // The Formatting toggle on a computer (notes-toolbar-desktop D1-D4); the row needs the view.
-  const formatting = useFormattingToggle('notes', !readOnly)
+  const insert = bar !== undefined // a note page: its bar in place of the row and its toggle
+  const formatting = useFormattingToggle('notes', !readOnly) // on a computer (notes-toolbar-desktop D1-D4); the row needs the view
   const rowId = `${useId()}-formatting`
   const [, setMounted] = useState(0)
   const [mentioned, projectId, workspace] = [useLatest(note.note_mentions), useLatest(note.project_id ?? null), useLatest(note.workspace_id ?? null)]
@@ -414,8 +415,7 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
   const linkTo = useLinkPicker({ self: `${entity}:${taskId}`, projectId: entity === 'project' ? taskId : note.project_id ?? null, enabled: !readOnly, save: (change, id, depth) => saveCreated('note')([change], [id], depth) })
   const source = useSourceMode(view, readOnly, () => onEscapeRef.current?.())
   const coarse = useMediaQuery('(pointer: coarse)')
-  // The formatting row sticks just under the page's own sticky header while a long note scrolls (#2014).
-  const rowTop = useNotesRowTop(frame, !readOnly)
+  const rowTop = useNotesRowTop(frame, !readOnly && !insert) // a task's row sticks under the page's sticky header (#2014)
   const { others, comments } = useWritingTogether(view, frame, entity === 'note' ? taskId : null, readOnly, note.project_id)
   const env: CommandEnv = {
     notes: isTask, members: members.length > 0, askLink, notify: (m) => chrome.notify(m),
@@ -423,7 +423,7 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
   }
   const chrome = useEditorChrome({ id: `${useId()}-notes`, env, members, me })
   const envRef = useLatest(env)
-  const outline = useNoteOutline({ view, frame, readOnly, place: outlinePlace === 'none' ? 'menu' : outlinePlace })
+  const outline = useNoteOutline({ view, frame, readOnly, place: outlinePlace })
   const outlineRef = useLatest(outline)
   const sourceRef = useLatest(source)
 
@@ -511,9 +511,9 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
           setEditing(true)
           return false
         },
-        blur: () => {
+        blur: (_view, event) => {
           flush.current('now')
-          setEditing(false)
+          setEditing(ontoBar(event))
           return false
         },
       },
@@ -592,10 +592,11 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
   return (
     <NotesCorner frame={frame} rowTop={rowTop} extra={presenceExtraRem(peopleIn(others).length)} formatting={(formatting.offered && !insert) || undefined} outlinePlace={outline.place} source={source.on} buttons={[
       others.length > 0 && <PresenceAvatars key="presence" others={others} />,
-      readOnly && <CopyNoteButton key="copy" copied={!!copied} onCopied={onCopied} text={note.description ?? ''} />, outline.place === 'menu' && outlinePlace !== 'none' && outline.element, !coarse && <SourceButton key="source" on={source.on} onToggle={source.toggle} />, formatting.offered && !source.on && !insert && <FormattingToggle key="formatting" className="ui-reveal" pressed={formatting.pressed} onToggle={formatting.set} controls={rowId} data-notes-formatting="" />,
+      readOnly && <CopyNoteButton key="copy" copied={!!copied} onCopied={onCopied} text={note.description ?? ''} />, outline.place === 'menu' && <Fragment key="outline">{outline.element}</Fragment>, !coarse && <SourceButton key="source" on={source.on} onToggle={source.toggle} />, formatting.offered && !source.on && !insert && <FormattingToggle key="formatting" className="ui-reveal" pressed={formatting.pressed} onToggle={formatting.set} controls={rowId} data-notes-formatting="" />,
     ]}>
       {outline.place === 'column' && !source.on && outline.element}
-      {!readOnly && !source.on && <EditorToolbar id={rowId} view={view.current} env={env} visible={editing || menuOpen} onMenu={setMenuOpen} always={insert || formatting.open} insert={insert ? (i) => <InsertButton view={view.current} env={env} tabIndex={i} /> : undefined} />}
+      {!readOnly && !source.on && !insert && <EditorToolbar id={rowId} view={view.current} env={env} visible={editing || menuOpen} onMenu={setMenuOpen} always={formatting.open} />}
+      {!readOnly && !source.on && bar && <NoteBar slot={bar} id={rowId} view={view.current} env={env} writing={editing || menuOpen} onMenu={setMenuOpen} onLeave={() => setEditing(false)} />}
       <div ref={host} className="notes-host" data-notes-editing={editing || undefined} hidden={source.on} />
       {source.element}
       {chrome.overlays}
@@ -605,6 +606,22 @@ export default function NotesEditor({ note, readOnly, autoFocus = false, onEscap
       {linkAsk && <LinkAsk ask={linkAsk} onDone={() => setLinkAsk(null)} />}
     </NotesCorner>
   )
+}
+
+/** From the text to its bar with Tab: the bar stays (notes-sheets D6). */
+const ontoBar = (e: Event) => !!((e as FocusEvent).relatedTarget as Element | null)?.closest?.('[data-note-bar]')
+
+/**
+ * A note page's bar (notes-sheets D6): Insert, then the formatting, drawn at the foot of the
+ * page. On a phone it shows while one writes, over the keyboard; the tab bar has the rest.
+ */
+function NoteBar({ slot, id, view, env, writing, onMenu, onLeave }: {
+  slot: HTMLElement; id: string; view: EditorView | null; env: CommandEnv; writing: boolean; onMenu: (open: boolean) => void; onLeave: () => void
+}) {
+  const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
+  if (!desktop && !writing) return null
+  return createPortal(
+    <EditorToolbar id={id} view={view} env={env} visible onMenu={onMenu} always onLeave={onLeave} insert={(i) => <InsertButton view={view} env={env} tabIndex={i} onOpen={onMenu} />} />, slot)
 }
 
 /**

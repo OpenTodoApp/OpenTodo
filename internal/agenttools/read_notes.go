@@ -36,6 +36,7 @@ var (
 		"description": "Which notes: note (standalone notes), task (task notes), project (project notes) or all (default)."}
 	noteProjectProp = map[string]any{"type": "string", "description": "Only notes of this project (see list_projects): its standalone notes, its tasks' notes and its own note."}
 	noteLabelProp   = map[string]any{"type": "string", "description": "Only notes carrying this label (id, or name case-insensitive); project notes carry none."}
+	notePinnedProp  = map[string]any{"type": "boolean", "description": "true: only the notes the user pinned, the ones the app shows first; false: only the others."}
 	noteLimitProp   = map[string]any{"type": "integer", "minimum": 1, "maximum": MaxItems, "description": "Maximum number of notes to return (default 50, maximum 200)."}
 	noteKindProp    = map[string]any{"type": "string", "enum": []string{"note", "task", "project"}, "default": "note",
 		"description": "What id names: a standalone note (default), a task (its note) or a project (its note)."}
@@ -44,11 +45,12 @@ var (
 func init() {
 	register(tool{
 		def: readDef("list_notes", "List notes",
-			"List notes, newest change first: standalone notes, task notes (a task with a description; completed tasks are marked) and project notes (archived projects are marked). Each has a short preview; get_note returns the whole text. Deleted notes are left out. Paged: pass next_cursor back as cursor.",
+			"List notes, newest change first: standalone notes, task notes (a task with a description; completed tasks are marked) and project notes (archived projects are marked). Notes the user pinned are marked pinned (set_favourite pins one), templates template and notes put on the shelf shelved. Each has a short preview; get_note returns the whole text. Deleted notes are left out. Paged: pass next_cursor back as cursor.",
 			object(nil, map[string]any{
 				"source":     noteSourceProp,
 				"project_id": noteProjectProp,
 				"label_id":   noteLabelProp,
+				"pinned":     notePinnedProp,
 				"limit":      noteLimitProp,
 				"cursor":     cursorProp,
 			})),
@@ -91,6 +93,28 @@ type noteRow struct {
 	encrypted bool
 	completed bool
 	archived  bool
+	noteMarks
+}
+
+// noteMarks are what a standalone note carries beside its text (notes-sheets
+// D8): pinned by this user, a template, on the shelf.
+type noteMarks struct {
+	Pinned   bool `json:"pinned,omitempty"`
+	Template bool `json:"template,omitempty"`
+	Shelved  bool `json:"shelved,omitempty"`
+}
+
+func marksOf(n opsync.Entity, pinned map[string]bool) noteMarks {
+	return noteMarks{Pinned: pinned[n.String("id")], Template: n.Bool("template"), Shelved: n.Number("shelved_at") > 0}
+}
+
+// pinnedNotes are the notes the user pinned: ids in their preferences, no content.
+func (r *Registry) pinnedNotes(ctx context.Context, userID string) (map[string]bool, error) {
+	prefs, err := r.get(ctx, userID, "user_prefs", "me")
+	if err != nil || prefs == nil {
+		return map[string]bool{}, err
+	}
+	return PinnedNotes(prefs.String("favourites")), nil
 }
 
 // noteText is a note's user-written content in a list or search result.
@@ -112,10 +136,12 @@ type noteOut struct {
 	Encrypted bool `json:"encrypted"`
 	Completed bool `json:"completed,omitempty"`
 	Archived  bool `json:"archived,omitempty"`
+	noteMarks
 }
 
 type noteQuery struct {
 	source, projectID, label string
+	pinned                   *bool
 	limit                    int
 	cursor                   string
 }
@@ -138,6 +164,13 @@ func parseNoteQuery(a args) (noteQuery, error) {
 	}
 	if q.label, err = a.str("label_id"); err != nil {
 		return q, err
+	}
+	if a.present("pinned") {
+		on, err := a.boolean("pinned")
+		if err != nil {
+			return q, err
+		}
+		q.pinned = &on
 	}
 	n, ok, err := a.integer("limit")
 	if err != nil {
@@ -269,16 +302,25 @@ func (r *Registry) collectNotesIn(ctx context.Context, userID string, q noteQuer
 		if err != nil {
 			return nil, err
 		}
+		pinned, err := r.pinnedNotes(ctx, userID)
+		if err != nil {
+			return nil, err
+		}
 		for _, n := range notes {
 			id := n.String("id")
+			if q.pinned != nil && *q.pinned != pinned[id] {
+				continue
+			}
 			row := r.noteRowOf("note", id, "title", n, bi[id])
-			row.projectID, row.labels = n.String("project_id"), labelList(n)
+			row.projectID, row.labels, row.noteMarks = n.String("project_id"), labelList(n), marksOf(n, pinned)
 			if keep(row.projectID, row.labels) {
 				rows = append(rows, row)
 			}
 		}
 	}
-	if q.source == "all" || q.source == "task" {
+	// Only standalone notes can be pinned.
+	onlyPinned := q.pinned != nil && *q.pinned
+	if (q.source == "all" || q.source == "task") && !onlyPinned {
 		bi, err := infos("task")
 		if err != nil {
 			return nil, err
@@ -295,7 +337,7 @@ func (r *Registry) collectNotesIn(ctx context.Context, userID string, q noteQuer
 			}
 		}
 	}
-	if q.source == "all" || q.source == "project" {
+	if (q.source == "all" || q.source == "project") && !onlyPinned {
 		bi, err := infos("project")
 		if err != nil {
 			return nil, err
@@ -332,7 +374,7 @@ func (r *Registry) preview(text string) *string {
 
 func (row noteRow) out() noteOut {
 	o := noteOut{Kind: row.kind, ID: row.id, Untrusted: noteText{Title: row.title}, LabelIDs: row.labels,
-		UpdatedAt: isoTime(float64(row.updated)), Encrypted: row.encrypted, Completed: row.completed, Archived: row.archived}
+		UpdatedAt: isoTime(float64(row.updated)), Encrypted: row.encrypted, Completed: row.completed, Archived: row.archived, noteMarks: row.noteMarks}
 	if row.projectID != "" {
 		pid := row.projectID
 		o.ProjectID = &pid
@@ -341,7 +383,7 @@ func (row noteRow) out() noteOut {
 }
 
 func (r *Registry) listNotes(ctx context.Context, userID string, a args) (map[string]any, error) {
-	if err := a.only("", "source", "project_id", "label_id", "limit", "cursor"); err != nil {
+	if err := a.only("", "source", "project_id", "label_id", "pinned", "limit", "cursor"); err != nil {
 		return nil, err
 	}
 	q, err := parseNoteQuery(a)
@@ -445,6 +487,7 @@ type noteDetail struct {
 	Encrypted   bool           `json:"encrypted"`
 	Completed   bool           `json:"completed,omitempty"`
 	Archived    bool           `json:"archived,omitempty"`
+	noteMarks
 }
 
 func (r *Registry) getNote(ctx context.Context, c Caller, a args) (map[string]any, error) {
@@ -518,6 +561,12 @@ func (r *Registry) noteDetail(ctx context.Context, userID, kind, id string) (map
 	}
 	pid := e.String("project_id")
 	switch kind {
+	case "note":
+		pinned, err := r.pinnedNotes(ctx, userID)
+		if err != nil {
+			return nil, err
+		}
+		d.noteMarks = marksOf(e, pinned)
 	case "task":
 		d.Completed = !isOpen(e)
 	case "project":

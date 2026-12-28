@@ -55,10 +55,14 @@ func cmdNotes(a *App, ctx context.Context, g *globalFlags, args []string) error 
 		return notesRm(a, ctx, g, rest)
 	case "to-task":
 		return notesToTask(a, ctx, g, rest)
+	case "pin":
+		return notesPin(a, ctx, g, rest, true)
+	case "unpin":
+		return notesPin(a, ctx, g, rest, false)
 	case "links":
 		return notesLinks(a, ctx, g, rest)
 	}
-	return usageErr("unknown notes command %q (expected list, search, show, links, add, edit, append, rm or to-task)", sub)
+	return usageErr("unknown notes command %q (expected list, search, show, links, add, edit, append, pin, unpin, rm or to-task)", sub)
 }
 
 // cmdTask is the `task` group; `note` is its first command (the top-level
@@ -320,6 +324,7 @@ type noteRow struct {
 	searchText  string
 	completed   bool
 	archived    bool
+	marks       noteMarks
 	notesDoc    json.RawMessage
 	raw         json.RawMessage
 }
@@ -351,6 +356,17 @@ type noteBody struct {
 	BodyVersion string          `json:"body_version"`
 	Appends     []pendingAppend `json:"appends"`
 	NotesDoc    json.RawMessage `json:"notes_doc"`
+	Pinned      bool            `json:"pinned"`
+	Template    bool            `json:"template"`
+	ShelvedAt   *float64        `json:"shelved_at"`
+}
+
+// noteMarks are what a standalone note carries beside its text: pinned by you,
+// a template, on the shelf.
+type noteMarks struct {
+	Pinned   bool `json:"pinned,omitempty"`
+	Template bool `json:"template,omitempty"`
+	Shelved  bool `json:"shelved,omitempty"`
 }
 
 // rowOf builds the row of one read of kind note, task or project, decrypting
@@ -366,6 +382,9 @@ func (s *noteSession) rowOf(kind string, raw json.RawMessage) (noteRow, error) {
 	}
 	r := noteRow{kind: kind, id: b.ID, bodyVersion: b.BodyVersion, labels: b.Labels, completed: b.CompletedAt != nil,
 		archived: b.Archived, notesDoc: b.NotesDoc, raw: raw}
+	if kind == "note" {
+		r.marks = noteMarks{Pinned: b.Pinned, Template: b.Template, Shelved: b.ShelvedAt != nil}
+	}
 	if r.bodyVersion == "" {
 		r.bodyVersion = "0"
 	}
@@ -543,23 +562,24 @@ func resolveNote(rows []noteRow, ref string) (*noteRow, error) {
 // ---- output shapes (schemas note, note_text) ----
 
 type noteSummary struct {
-	Kind        string               `json:"kind"`
-	ID          string               `json:"id"`
-	Title       string               `json:"title"`
-	ProjectID   *string              `json:"project_id"`
-	Project     *string              `json:"project"`
-	LabelIDs    []string             `json:"label_ids"`
-	UpdatedAt   int64                `json:"updated_at"`
-	BodyVersion string               `json:"body_version"`
-	Encrypted   bool                 `json:"encrypted"`
-	Completed   bool                 `json:"completed,omitempty"`
-	Archived    bool                 `json:"archived,omitempty"`
-	Snippet     []notesearch.Segment `json:"snippet,omitempty"`
+	Kind        string   `json:"kind"`
+	ID          string   `json:"id"`
+	Title       string   `json:"title"`
+	ProjectID   *string  `json:"project_id"`
+	Project     *string  `json:"project"`
+	LabelIDs    []string `json:"label_ids"`
+	UpdatedAt   int64    `json:"updated_at"`
+	BodyVersion string   `json:"body_version"`
+	Encrypted   bool     `json:"encrypted"`
+	Completed   bool     `json:"completed,omitempty"`
+	Archived    bool     `json:"archived,omitempty"`
+	noteMarks
+	Snippet []notesearch.Segment `json:"snippet,omitempty"`
 }
 
 func (r *noteRow) summary(projectName map[string]string) noteSummary {
 	o := noteSummary{Kind: r.kind, ID: r.id, Title: r.shownTitle(), LabelIDs: r.labels, UpdatedAt: r.updated,
-		BodyVersion: r.bodyVersion, Encrypted: r.encrypted, Completed: r.kind == "task" && r.completed, Archived: r.kind == "project" && r.archived}
+		BodyVersion: r.bodyVersion, Encrypted: r.encrypted, Completed: r.kind == "task" && r.completed, Archived: r.kind == "project" && r.archived, noteMarks: r.marks}
 	if r.projectID != "" {
 		pid := r.projectID
 		o.ProjectID = &pid
@@ -621,7 +641,7 @@ func kindLabel(r *noteRow) string {
 
 type notesListFlags struct {
 	source, project, label, search string
-	standalone                     bool
+	standalone, pinned             bool
 	limit                          int
 }
 
@@ -630,6 +650,7 @@ func notesList(a *App, ctx context.Context, g *globalFlags, args []string, name 
 	var f notesListFlags
 	fs.StringVar(&f.source, "source", "all", "note, task, project or all")
 	fs.BoolVar(&f.standalone, "standalone", false, "only standalone notes")
+	fs.BoolVar(&f.pinned, "pinned", false, "only the notes you pinned")
 	fs.StringVar(&f.project, "project", "", "project name or id")
 	fs.StringVar(&f.label, "label", "", "label name or id")
 	if name == "notes list" {
@@ -643,10 +664,10 @@ func notesList(a *App, ctx context.Context, g *globalFlags, args []string, name 
 	pos = undashAll(pos)
 	if name == "notes search" {
 		if f.search = strings.TrimSpace(strings.Join(pos, " ")); f.search == "" {
-			return usageErr("usage: ot notes search <text> [--source note|task|project|all] [--project <ref>] [--label <ref>] [--limit <n>]")
+			return usageErr("usage: ot notes search <text> [--source note|task|project|all] [--pinned] [--project <ref>] [--label <ref>] [--limit <n>]")
 		}
 	} else if len(pos) > 0 {
-		return usageErr("usage: ot notes list [--source note|task|project|all] [--standalone] [--project <ref>] [--label <ref>] [--search <text>] [--limit <n>]")
+		return usageErr("usage: ot notes list [--source note|task|project|all] [--standalone] [--pinned] [--project <ref>] [--label <ref>] [--search <text>] [--limit <n>]")
 	}
 	switch f.source {
 	case "all", "note", "task", "project":
@@ -699,6 +720,9 @@ func (s *noteSession) filterNotes(ctx context.Context, rows []noteRow, projects 
 	}
 	out := rows[:0]
 	for _, r := range rows {
+		if f.pinned && !r.marks.Pinned {
+			continue
+		}
 		if pid != "" && r.projectID != pid {
 			continue
 		}

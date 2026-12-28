@@ -15,9 +15,10 @@
 // first under Pinned, the others under Recent (D4); typed text offers New note
 // "<text>" as the first row, under the cursor when no note matches (D3); Source
 // gains Unlinked, read from the note-links index (D5); `p` pins the focused note.
+import { composing } from '../../lib/composeKey'
 import { canRecord } from '../../lib/voice/support'
 import { openVoiceNote } from './voiceNote'
-import { Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent } from 'react'
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent } from 'react'
 import { lazy } from '../../lib/lazy'
 import { encryptionSnapshot, onEncryptionChange } from '../../lib/e2ee'
 import { currentLanguage } from '../../lib/i18n/catalog'
@@ -41,8 +42,9 @@ import { Button, DESKTOP_HEADER_QUERY, EmptyState, Icon, IconButton, ListGroupHe
 import type { ReactNode, RefObject } from 'react'
 import { t } from '../../lib/i18n'
 import { act } from '../actionError'
+import { contextForRowMenu, holdForRowMenu } from '../rowMenuHold'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
-import { navigate, NOTES_VIEW_KEY, useRoute, type Route } from '../router'
+import { navigate, NOTES_VIEW_KEY, NOTES_VIEW_LIST, useRoute, type Route } from '../router'
 import { useShortcutScope } from '../shortcuts'
 import { relativeLabel } from '../task-detail/RelativeTime'
 import { NoteSearchField } from './NoteSearchField'
@@ -53,12 +55,14 @@ const DailyNotePage = lazy(() => import('./DailyNote').then((m) => ({ default: m
 const Journal = lazy(() => import('./Journal'))
 import { createNoteWithUndo, deleteNote, makeTask, turnNoteIntoTask } from './noteActions'
 import { NoteMenu, NoteRow } from './NoteRow'
-import { StreamComposer, StreamView, StreamEntry } from './NotesStream'
+import { NoteSheet, sheetToward, useWall } from './NoteSheet'
+import { ProjectChips } from './ProjectChips'
+import { StreamComposer, StreamView, StreamEntry, useMounted } from './NotesStream'
 import { TemplatePicker } from './TemplatePicker'
 import { mutate } from '../../lib/ops'
 import { shelveTickedNotes, useNoteBulk } from './NoteBulkActions'
-import { NotesHome } from './NotesHome'
-import { COLLECTION_EVENT, NOTE_TOKENS_KEY } from './noteCollections'
+import { NoteTasks, TodayCard, useTodayNoteId } from './NotesHome'
+import { COLLECTION_EVENT, noteCollections, NOTE_TOKENS_KEY } from './noteCollections'
 import { openNote } from './openNote'
 import { LIST_READY, perfMark, SEARCH_RESULTS } from '../../lib/perfMarks'
 import { loadLinkedReferences } from '../linkedRefsChunk'
@@ -169,8 +173,8 @@ function useNotesMarks(listed: boolean, query: string, rows: unknown) {
   useEffect(() => { if (query.trim()) perfMark(SEARCH_RESULTS, { view: 'notes' }) }, [query, rows])
 }
 
-type NotesMode = 'list' | 'stream' | 'graph'
-const MODES: readonly NotesMode[] = ['list', 'stream', 'graph']
+type NotesMode = 'sheets' | 'list' | 'stream' | 'graph'
+const MODES: readonly NotesMode[] = ['sheets', 'list', 'stream', 'graph']
 
 /** The heading over the sorted notes: the order's name (notes-sort D3). */
 export function sortHeading(sort: NoteSort): string {
@@ -204,33 +208,34 @@ export function NotesSortItems({ sort, onSort }: { sort: NoteSort; onSort: (by: 
 }
 
 /**
- * The page's mode (notes-stream D1): the address's, else the one last shown on this
- * device, else the List, whose top is the notes home, on every width (notes-atlas D2).
+ * The page's mode (notes-stream D1): the address's, else the Sheets (notes-sheets D1),
+ * else, on a phone that last showed it, the Stream.
  */
 function modeOf(route: Route, wide: boolean, stored: string | null): NotesMode {
-  if (route.view !== 'notes') return 'list'
+  if (route.view !== 'notes') return 'sheets'
   if (route.graph) return 'graph'
   if (route.stream) return 'stream'
-  if (route.graph === false || route.stream === false) return 'list'
-  return !wide && stored === 'stream' ? 'stream' : 'list'
+  if (route.list) return 'list'
+  if (route.graph === false || route.stream === false) return 'sheets'
+  return !wide && stored === 'stream' ? 'stream' : 'sheets'
 }
 
 const storedModeChanged = new Set<() => void>()
 const subscribeStoredMode = (fn: () => void) => { storedModeChanged.add(fn); return () => { storedModeChanged.delete(fn) } }
 const storedMode = () => readString(NOTES_VIEW_KEY)
 
-/** Show notes as (the header's switch): List has no address of its own (/notes), so it is remembered first, or a phone would open its Stream. */
+/** Show notes as (the header's switch): the Sheets have no address of their own (/notes), so the choice is remembered first, or a phone would open its Stream. */
 export function showNotesAs(m: NotesMode, id?: string) {
-  writeString(NOTES_VIEW_KEY, m)
-  // A phone's Stream and its List share /notes: the address does not change, so the page is told.
+  writeString(NOTES_VIEW_KEY, m === 'list' ? NOTES_VIEW_LIST : m)
+  // A phone's Stream and its Sheets share /notes: the address does not change, so the page is told.
   storedModeChanged.forEach((fn) => fn())
-  navigate({ view: 'notes', ...(id ? { id } : {}), graph: m === 'graph', stream: m === 'stream' })
+  navigate({ view: 'notes', ...(id ? { id } : {}), graph: m === 'graph', stream: m === 'stream', list: m === 'list' })
 }
 
-/** List | Stream | Graph in the header (notes-graph-page D1, notes-stream D1): three buttons on a computer, a menu of the three on a phone. */
+/** Sheets | List | Stream | Graph in the header (notes-graph-page D1, notes-sheets D1): four buttons on a computer, a menu of the four on a phone. */
 export function NotesModeSwitch({ mode, onChange, compact }: { mode: NotesMode; onChange: (m: NotesMode) => void; compact: boolean }) {
-  const label = { list: t('List'), stream: t('Stream'), graph: t('Graph') }
-  const icon = { list: 'list', stream: 'rows-3', graph: 'waypoints' } as const
+  const label = { sheets: t('Sheets'), list: t('List'), stream: t('Stream'), graph: t('Graph') }
+  const icon = { sheets: 'layout-grid', list: 'list', stream: 'rows-3', graph: 'waypoints' } as const
   if (compact) {
     return (
       <Menu kind="menu" label={t('Show notes as')} trigger={<Icon name={icon[mode]} size="md" />} triggerClassName="ui-btn ui-btn--ghost ui-btn--sm touch-target px-2 py-1.5"
@@ -245,7 +250,7 @@ export function NotesModeSwitch({ mode, onChange, compact }: { mode: NotesMode; 
         <Tooltip key={m} label={label[m]} shortcut={keysOf('notes.view-mode')}>
           <button type="button" aria-pressed={mode === m} onClick={() => onChange(m)} data-notes-mode-option={m}
             className={`${i === 0 ? 'rounded-s-control' : i === MODES.length - 1 ? 'rounded-e-control' : ''} touch-target flex items-center gap-1.5 px-2 py-1 ${mode === m ? 'bg-sunken font-medium dark:bg-raised' : 'text-muted hover:bg-sunken dark:hover:bg-raised'}`}>
-            <Icon name={icon[m]} size="sm" /><span className="max-lg:sr-only">{label[m]}</span>
+            <Icon name={icon[m]} size="sm" /><span className={mode === m ? 'max-lg:sr-only' : 'sr-only'}>{label[m]}</span>
           </button>
         </Tooltip>
       ))}
@@ -286,17 +291,18 @@ export function NotesHeader({ count, desktop, onNew, onFromTemplate, templateAnc
 }
 
 /**
- * The Stream keeps one field under the header, its composer (notes-stream D2): the
- * search row shows on request, or while it holds words or chips.
+ * The Stream keeps one field under the header, its composer (notes-stream D2), and the
+ * Sheets on a phone their projects (notes-sheets D3): the search row shows on request,
+ * or while it holds words or chips.
  */
-function useStreamSearch(search: RefObject<HTMLInputElement | null>) {
+function useFoldedSearch(search: RefObject<HTMLInputElement | null>) {
   const [searchShown, setSearchShown] = useState(false)
   const composer = useRef<HTMLTextAreaElement>(null)
   const openSearch = () => { setSearchShown(true); requestAnimationFrame(() => search.current?.focus()) }
   return { searchShown, setSearchShown, openSearch, composer }
 }
 
-/** Under the List: the sentence when no note matches, and Show more with the count. */
+/** Under the notes: the sentence when no note matches (while typing, New note "<text>" is the answer), and Show more with the count. */
 function NotesListFoot({ none, more, shown, total, onMore }: { none: boolean; more: boolean; shown: number; total: number; onMore: () => void }) {
   return (
     <>
@@ -355,6 +361,17 @@ function NotesListRow({ entry, snippet, cursored, openId, pinned, editable, proj
   )
 }
 
+/** One note on the wall (notes-sheets D2): a standalone note gets the List's menu. */
+function WallSheet({ entry, snippet, cursor, pinned, editable, project, now, tick, onPin }: {
+  entry: NoteEntry; snippet?: SnippetSegment[]; cursor: boolean; pinned: boolean; editable: boolean; project?: Project; now: number
+  tick: ReturnType<ReturnType<typeof useNoteBulk>['tickOf']>; onPin: (noteId: string) => void
+}) {
+  const dt = useDateTimeFormat()
+  return <NoteSheet entry={entry} snippet={snippet} cursor={cursor} pinned={pinned} project={project} onOpen={() => openNote(entry)} tick={tick}
+    updated={entry.updated ? relativeLabel(entry.updated, now, (ms) => dt.formatInstant(ms, 'date')) : ''} updatedTitle={entry.updated ? dt.formatInstant(entry.updated, 'datetime') : undefined}
+    menu={entry.source === 'note' ? <NoteRowMenu entry={entry} pinned={pinned} editable={editable} onPin={onPin} /> : undefined} />
+}
+
 /** One note in the Stream, with the row menu of the List (notes-stream D3). */
 function NotesStreamEntry({ entry, openId, pinned, editable, projectById, labelById, onPin, tasks }: {
   entry: NoteEntry; openId?: string; pinned: boolean; editable: boolean
@@ -367,25 +384,81 @@ function NotesStreamEntry({ entry, openId, pinned, editable, projectById, labelB
     menu={<NoteRowMenu entry={entry} pinned={pinned} editable={editable} onPin={onPin} />} />
 }
 
+/** The page lies on the canvas while the wall shows (notes-sheets D2). An attribute on the root: a `:has()` on the page's frame costs every style pass. */
+function useCanvas(on: boolean) {
+  useLayoutEffect(() => {
+    document.documentElement.toggleAttribute('data-notes-canvas', on)
+    return () => document.documentElement.removeAttribute('data-notes-canvas')
+  }, [on])
+  return on
+}
+
+/** The projects over the wall are its chips (notes-sheets D3): the one chosen is the field's `in:` chip, drawn there instead. */
+function useProjectChip(on: boolean, notes: Parameters<typeof noteCollections>[0], projects: Project[], tokens: NoteToken[], change: (next: NoteToken[]) => void) {
+  const collections = useMemo(() => (on ? noteCollections(notes, projects) : []), [on, notes, projects])
+  const chosen = tokens.filter((x): x is Extract<NoteToken, { key: 'in' }> => x.key === 'in')
+  const others = tokens.filter((x) => x.key !== 'in')
+  const shown = chosen.length === 1 && collections.some(({ p }) => p.id === chosen[0].id) ? chosen[0].id : null
+  return {
+    collections, shown, all: chosen.length === 0,
+    fieldTokens: shown ? others : tokens,
+    changeFieldTokens: (next: NoteToken[]) => change(shown ? [...chosen, ...next] : next),
+    pick: (p: Project | null) => change([...others, ...(p ? [{ key: 'in' as const, id: p.id, name: p.name }] : [])]),
+  }
+}
+
+/** Where a new note goes: the project of the first `in:` chip the user may write in, and the labels of the label chips (notes-space D6). */
+function placeFrom(tokens: readonly NoteToken[], projects: readonly Project[], labels: readonly Label[], memberships: Map<string, Membership>) {
+  const project = tokens.find((x): x is Extract<NoteToken, { key: 'in' }> => x.key === 'in' && canEditTasks(roleOf(x.id, memberships)) && projects.some((p) => p.id === x.id && !p.deleted_at))
+  const live = new Set(labels.filter((l) => !l.deleted_at).map((l) => l.id))
+  return { project_id: project?.id ?? null, labels: tokens.flatMap((x) => (x.key === 'label' && live.has(x.id) ? [x.id] : [])) }
+}
+
+/** `j`, `k` and the arrows move between the notes. On the wall the arrows go where they point; `j` and `k` keep the notes' order (notes-sheets D2). */
+function moveInRows(e: KeyboardEvent, all: readonly HTMLButtonElement[], at: number, wall: boolean) {
+  const step = e.key === 'j' || e.key === 'ArrowDown' ? 1 : e.key === 'k' || e.key === 'ArrowUp' ? -1 : 0
+  const to = (wall && sheetToward(all, at, e.key)) || (step ? all[Math.max(0, Math.min(all.length - 1, at + step))] : null)
+  if (!to) return
+  e.preventDefault()
+  e.stopPropagation()
+  to.focus()
+}
+
+/** The search field's keys in Graph mode (notes-graph-page D4): Enter and the arrows fly to the next or previous match, Escape returns to the graph; true when one acted. */
+function graphFieldKey(e: KeyboardEvent, typed: string, graph: RefObject<GraphHandle | null>): boolean {
+  if (e.altKey || e.ctrlKey || e.metaKey) return false
+  const step = e.key === 'Enter' ? (e.shiftKey ? -1 : 1) : e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0
+  if (step && typed) {
+    e.preventDefault()
+    graph.current?.find(step)
+    return true
+  }
+  if (e.key !== 'Escape') return false
+  e.preventDefault()
+  e.stopPropagation()
+  document.querySelector<HTMLElement>('[data-notes-graph-area]')?.focus()
+  return true
+}
+
 /** `r` on the Notes page (voice-notes-capture D2), where the browser can record. */
 const recordVoiceNote = () => { if (canRecord()) openVoiceNote() }
 
 export function NotesPage({ id, day, journal = false }: { id?: string; day?: string; journal?: boolean }) {
   const route = useRoute()
-  const desktopWide = useMediaQuery(DESKTOP_HEADER_QUERY)
-  const mode = modeOf(route, desktopWide, useSyncExternalStore(subscribeStoredMode, storedMode, storedMode))
+  const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
+  const mode = modeOf(route, desktop, useSyncExternalStore(subscribeStoredMode, storedMode, storedMode))
   const graphMode = mode === 'graph'
   const streamMode = mode === 'stream'
+  const sheetsMode = mode === 'sheets'
   const graph = useRef<GraphHandle>(null)
   const show = graphShow.use()
-  const dt = useDateTimeFormat()
-  const tasks = useLiveTasks() ?? NO_TASKS
+  const liveTasks = useLiveTasks()
+  const tasks = liveTasks ?? NO_TASKS
   const projects = useProjects()
   const labels = useLabels()
   const notes = useNoteRows()
   const prefs = useUserPrefsRow()
   const memberships = useMembershipMap()
-  const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
   const [tokens, setTokens] = useState<NoteToken[]>(readNoteTokens)
   const [text, setText] = useState('')
   const [limit, setLimit] = useState(NOTES_PAGE)
@@ -393,14 +466,13 @@ export function NotesPage({ id, day, journal = false }: { id?: string; day?: str
   // The list cursor while the search field holds words: an index over the rows, New note first; null is the default (D3).
   const [cursor, setCursor] = useState<number | null>(null)
   const search = useRef<HTMLInputElement>(null)
-  const { searchShown, setSearchShown, openSearch, composer } = useStreamSearch(search)
+  const { searchShown, setSearchShown, openSearch, composer } = useFoldedSearch(search)
   const list = useRef<HTMLUListElement>(null)
   const index = useRef<NoteIndex | null>(null)
 
   // A note opened from here paints its form and Linked references without waiting on their
   // chunks, so no fallback holds back the reveal (linkedRefsChunk.ts, noteEditorChunks.ts).
   useEffect(() => { void loadLinkedReferences(); void loadNoteFormChunks() }, [])
-  // On a computer the note is docked beside the list; on a phone it is the page.
   // Notes as pages (notes-atlas D1): an open note, a day or the journal takes the page, on every width.
   const phonePage = !!id || !!day || journal
 
@@ -437,25 +509,33 @@ export function NotesPage({ id, day, journal = false }: { id?: string; day?: str
     return index.current.search(kept, query, undefined, limit).map((r) => ({ entry: r.note, snippet: r.snippet }))
   }, [kept, sorted, query, limit])
   const typed = query.trim()
-  // With no words and no chip, the notes home shows above All notes (notes-atlas D2): pinned notes are cards there.
+  // With no words and no chip, pinned notes come first (notes-home D4), and the Sheets open on Today and From your notes (notes-sheets D2).
   const home = !typed && tokens.length === 0
-  const pinnedCards = useMemo(() => (home ? homeGroups(sorted, pinnedIds).pinned : []), [home, sorted, pinnedIds])
-  const pinnedRows: Row[] = []
-  // The heading names the order once it is not the default; on the home it is All notes.
-  const sortNamed = !typed && (home || sort.by !== 'changed' || sort.reversed)
-  const recent: Row[] = rows
+  const todayNote = useTodayNoteId()
+  const groups = useMemo(() => {
+    if (!home || graphMode) return { pinned: [], recent: [] }
+    return homeGroups(sheetsMode && todayNote ? sorted.filter((e) => e.id !== todayNote) : sorted, pinnedIds)
+  }, [home, graphMode, sheetsMode, todayNote, sorted, pinnedIds])
+  const pinnedRows = useMemo<Row[]>(() => groups.pinned.map((entry) => ({ entry })), [groups])
+  // The heading names the order once it is not the default, or under Pinned.
+  const sortNamed = !typed && (pinnedRows.length > 0 || sort.by !== 'changed' || sort.reversed)
+  const recent = useMemo<Row[]>(() => (home && !graphMode ? groups.recent.map((entry) => ({ entry })) : rows), [home, graphMode, groups, rows])
   const recentShown = recent.slice(0, limit)
   const shown = [...pinnedRows, ...recentShown]
   // Ticking standalone notes the user may write (notes-bulk-actions D1, D2); none in Graph mode.
-  const bulk = useNoteBulk({ rows: shown.map((r) => r.entry), enabled: mode === 'list', projects, labels, memberships, favourites: prefs?.favourites })
+  const bulk = useNoteBulk({ rows: shown.map((r) => r.entry), enabled: mode === 'list' || sheetsMode, projects, labels, memberships, favourites: prefs?.favourites })
   // The cursor starts on the first match, else on New note; the arrows in the field move it.
   const at = typed ? Math.min(cursor ?? (shown.length > 0 ? 1 : 0), shown.length) : -1
   useNotesMarks(entries.length > 0, query, rows)
-  useEffect(() => { writeString(NOTES_VIEW_KEY, mode) }, [mode]) // the last mode shown is where Notes opens next (D1)
+  useEffect(() => { writeString(NOTES_VIEW_KEY, mode === 'list' ? NOTES_VIEW_LIST : mode) }, [mode]) // the last mode shown is where Notes opens next (D1)
   const graphEntries = useMemo(() => onShelf(entries, tokens, ''), [entries, tokens]) // Graph: chips are the topic, words find (D4, D5); no shelved node
   const matches = useMemo(() => (graphMode && typed ? rows.map((r) => r.entry.key) : null), [graphMode, typed, rows])
   const topic = useMemo(() => (graphMode && tokens.length > 0 && filtered ? new Set(filtered.map((e) => e.key)) : null), [graphMode, tokens.length, filtered])
   const switchMode = (m: NotesMode) => showNotesAs(m, id)
+  // The Sheets (notes-sheets D2): the page lies on the canvas, a few sheets a frame, each in the shortest column.
+  const wall = useCanvas(sheetsMode && !phonePage)
+  const mountedSheets = useMounted(wall ? shown.length : 0, typed ? 'matches' : 'sheets')
+  useWall(list)
 
   const changeTokens = (next: NoteToken[]) => {
     setTokens(next)
@@ -463,16 +543,13 @@ export function NotesPage({ id, day, journal = false }: { id?: string; day?: str
     setLimit(NOTES_PAGE)
     writeJSON(NOTE_TOKENS_KEY, next) // storage refused: the chips hold for this visit
   }
+  const chips = useProjectChip(sheetsMode, notes, projects, tokens, changeTokens)
   useCollectionOpened((next) => { changeTokens(next); setText('') }) // a collection opened from the sidebar (notes-atlas D3)
   const changeText = (next: string) => { setText(next); setLimit(NOTES_PAGE); setCursor(null) }
   const changeSort = (by: NoteSortBy) => { pickSort(by); setLimit(NOTES_PAGE) }
 
   // A new note takes the project of the first `in:` chip the user may write in, and the labels of the label chips (D6).
-  const placeOfNew = () => {
-    const project = tokens.find((x): x is Extract<NoteToken, { key: 'in' }> => x.key === 'in' && canEditTasks(roleOf(x.id, memberships)) && projects.some((p) => p.id === x.id && !p.deleted_at))
-    const live = new Set(labels.filter((l) => !l.deleted_at).map((l) => l.id))
-    return { project_id: project?.id ?? null, labels: tokens.flatMap((x) => (x.key === 'label' && live.has(x.id) ? [x.id] : [])) }
-  }
+  const placeOfNew = () => placeFrom(tokens, projects, labels, memberships)
   const newNote = () => act(createNote(placeOfNew()).then((id) => {
     if (!desktop) focusTitleOnOpen(id)
     navigate({ view: 'notes', id })
@@ -510,7 +587,7 @@ export function NotesPage({ id, day, journal = false }: { id?: string; day?: str
 
   if (phonePage) return journal ? <Suspense fallback={null}><Journal /></Suspense> : day ? <Suspense fallback={null}><DailyNotePage day={day} /></Suspense> : <NotePage id={id as string} />
 
-  const searchRow = !streamMode || searchShown || !!text || tokens.length > 0
+  const searchRow = (!streamMode && (desktop || !sheetsMode)) || searchShown || !!text || chips.fieldTokens.length > 0
   const projectById = new Map(projects.map((p) => [p.id, p]))
   const labelById = new Map(labels.map((l) => [l.id, l]))
   const now = Date.now()
@@ -527,48 +604,32 @@ export function NotesPage({ id, day, journal = false }: { id?: string; day?: str
     const rowKey = all[at].closest('[data-note-key]')?.getAttribute('data-note-key') ?? ''
     if (e.key === 'p' && rowKey.startsWith('note:')) { e.preventDefault(); e.stopPropagation(); togglePin(rowKey.slice(5)); return }
     if (noteRowKey(e, rowKey, entries, memberships)) return
-    const step = e.key === 'j' || e.key === 'ArrowDown' ? 1 : e.key === 'k' || e.key === 'ArrowUp' ? -1 : 0
-    if (!step) return
-    e.preventDefault()
-    e.stopPropagation()
-    all[Math.max(0, Math.min(all.length - 1, at + step))]?.focus()
+    moveInRows(e, all, at, sheetsMode)
   }
   // The field's own keys come first (chips, suggestions); these move the list's cursor.
   const onFieldKey = (e: KeyboardEvent<HTMLInputElement>) => {
     // Graph mode (D4): Enter and the arrows fly to the next or previous match, Escape returns to the graph.
-    if (graphMode && !e.altKey && !e.ctrlKey && !e.metaKey && !e.nativeEvent.isComposing) {
-      const step = e.key === 'Enter' ? (e.shiftKey ? -1 : 1) : e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0
-      if (step && typed) {
-        e.preventDefault()
-        graph.current?.find(step)
-        return
-      }
-      if (e.key === 'Escape') {
-        e.preventDefault()
-        e.stopPropagation()
-        document.querySelector<HTMLElement>('[data-notes-graph-area]')?.focus()
-        return
-      }
-    }
+    if (composing(e)) return
+    if (graphMode && graphFieldKey(e, typed, graph)) return
     if (typed && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
       e.preventDefault()
       setCursor(Math.max(0, Math.min(shown.length, at + (e.key === 'ArrowDown' ? 1 : -1))))
       return
     }
-    if (typed && e.key === 'Enter' && !e.nativeEvent.isComposing) {
+    if (typed && e.key === 'Enter') {
       e.preventDefault()
       rowsOf()[at]?.click()
       return
     }
     if (e.key !== 'Escape') return
-    // Escape returns to the list (the open note's row, else the first).
     e.preventDefault()
     e.stopPropagation()
-    // An empty search row in the Stream folds away again, back to the composer.
+    // An empty search row in the Stream folds away again, back to the composer; so it does over a phone's Sheets.
     if (streamMode && !text && tokens.length === 0) { setSearchShown(false); composer.current?.focus(); return }
+    if (sheetsMode && !text) setSearchShown(false)
     const all = rowsOf()
     const current = all.findIndex((b) => b.getAttribute('aria-current') === 'true')
-    // The open note's row, else the first note (New note "<text>" only when nothing matched).
+    // Back to the list: the open note's row, else the first note (New note "<text>" only when nothing matched).
     const first = all.findIndex((b) => !b.hasAttribute('data-note-create'))
     if (all.length) focusRow(current >= 0 ? current : Math.max(0, first))
     else e.currentTarget.blur()
@@ -580,16 +641,17 @@ export function NotesPage({ id, day, journal = false }: { id?: string; day?: str
       editable={standalone && canEditTasks(roleOf(entry.projectId, memberships))} projectById={projectById} labelById={labelById} now={now} tick={bulk.tickOf(entry.key)} onPin={togglePin} />
   }
 
-  // The header's menu: Sort in List mode, the graph's display choices (D2) in Graph mode, which ignores the order.
+  // The header's menu: Sort in the Sheets and the List, the graph's display choices (D2) in Graph mode, which ignores the order.
   const templateItem = !desktop && <FromTemplateItem onOpen={fromTemplate.open} />
   const [shelf, toggleShelf] = shelfOf(tokens, changeTokens) // the shelf (notes-shelve D2): its count, no composer, no per-row word
-  const overflow = mode === 'list' ? <>{templateItem}{bulk.selectItem}<ShelfItem on={shelf} onToggle={toggleShelf} /><MenuSeparator /><NotesSortItems sort={sort} onSort={changeSort} /></> : streamMode ? <>{templateItem}<ShelfItem on={shelf} onToggle={toggleShelf} /></> : <>{templateItem}<GraphShowItems show={show} /></>
+  const overflow = mode === 'list' || sheetsMode ? <>{templateItem}{bulk.selectItem}<ShelfItem on={shelf} onToggle={toggleShelf} /><MenuSeparator /><NotesSortItems sort={sort} onSort={changeSort} /></> : streamMode ? <>{templateItem}<ShelfItem on={shelf} onToggle={toggleShelf} /></> : <>{templateItem}<GraphShowItems show={show} /></>
 
   return (
-    <PageBody width="list" data-page="notes" flush={graphMode} className={graphMode ? 'page-fill flex flex-col' : undefined} data-notes-mode={mode} data-shelf={shelf || undefined}>
+    <PageBody width={sheetsMode ? 'wide' : 'list'} data-page="notes" flush={graphMode} className={graphMode ? 'page-fill flex flex-col' : undefined} data-notes-mode={mode} data-shelf={shelf || undefined}>
       <NotesHeader count={listed.filter((e) => !e.shelved === !shelf).length} desktop={desktop} onNew={newNote} composerOwnsNew={streamMode} onFromTemplate={fromTemplate.open} templateAnchor={fromTemplate.anchor}
         viewSwitch={<>{!searchRow && <IconButton icon="search" label={t('Search notes')} shortcut={keysOf('notes.search')} onClick={openSearch} data-notes-search-open />}<NotesModeSwitch mode={mode} onChange={switchMode} compact={!desktop} /></>} overflow={overflow}>
-        {searchRow ? <NoteSearchField text={text} onText={changeText} tokens={tokens} onTokens={changeTokens} projects={projects} labels={labels} world={world}
+        {sheetsMode && (desktop || !searchRow) && <ProjectChips collections={chips.collections} chosen={chips.shown} all={chips.all} onPick={chips.pick} />}
+        {searchRow ? <NoteSearchField text={text} onText={changeText} tokens={chips.fieldTokens} onTokens={chips.changeFieldTokens} projects={projects} labels={labels} world={world}
           inputRef={search} onListKey={onFieldKey} label={graphMode ? t('Find a note') : t('Search notes')} shortcut={keysOf('notes.search')} /> : null}
       </NotesHeader>
       {fromTemplate.picker}
@@ -604,19 +666,30 @@ export function NotesPage({ id, day, journal = false }: { id?: string; day?: str
         <Suspense fallback={<div className="notes-graph" data-notes-graph />}>
           <NotesGraph entries={graphEntries} topic={topic} topicKey={JSON.stringify(tokens)} matches={matches} openId={id} handle={graph} />
         </Suspense>
-      ) : pending ? null : (
+      ) : pending || (sheetsMode && (!liveTasks || prefs === undefined)) ? null /* what leads the wall comes with the tasks and the pins: once shown, nothing moves */ : sheetsMode ? (
         <>
-          {home && !shelf && <NotesHome pinned={pinnedCards} projectById={projectById} updatedLabel={(e) => (e.updated ? relativeLabel(e.updated, now, (ms) => dt.formatInstant(ms, 'date')) : '')} />}
+          <ul ref={list} className="notes-wall" aria-label={t('Notes')} onKeyDown={onListKey} onPointerDown={holdForRowMenu} onContextMenu={contextForRowMenu} data-notes-list data-notes-wall>
+            {typed && <NewNoteRow text={typed} cursor={at === 0} onCreate={() => act(createFromSearch())} />}
+            {home && <TodayCard />}
+            {home && <NoteTasks />}
+            {shown.slice(0, mountedSheets).map((r, i) => <WallSheet key={r.entry.key} entry={r.entry} snippet={r.snippet} cursor={typed ? i + 1 === at : false} pinned={r.entry.source === 'note' && pinnedIds.includes(r.entry.id)}
+              editable={canEditTasks(roleOf(r.entry.projectId, memberships))} project={r.entry.projectId ? projectById.get(r.entry.projectId) : undefined} now={now} tick={bulk.tickOf(r.entry.key)} onPin={togglePin} />)}
+          </ul>
+          <NotesListFoot none={shown.length === 0 && !typed} more={recent.length > recentShown.length} shown={shown.length} total={pinnedRows.length + recent.length} onMore={() => setLimit((n) => n + NOTES_PAGE)} />
+        </>
+      ) : (
+        <>
           <ul ref={list} className="space-y-px" aria-label={t('Notes')} onKeyDown={onListKey} data-notes-list>
             {typed && <NewNoteRow text={typed} cursor={at === 0} onCreate={() => act(createFromSearch())} />}
-            {sortNamed && <GroupHeading title={home && sort.by === 'changed' && !sort.reversed ? t('All notes') : sortHeading(sort)} count={recent.length} testId="recent" />}
+            {pinnedRows.length > 0 && <GroupHeading title={t('Pinned')} count={pinnedRows.length} testId="pinned" />}
+            {pinnedRows.map((r) => renderRow(r, false))}
+            {sortNamed && <GroupHeading title={sortHeading(sort)} count={recent.length} testId="recent" />}
             {recentShown.map((r, i) => renderRow(r, typed ? i + 1 === at : false))}
           </ul>
-          {/* While typing, New note "<text>" is the answer to an empty search: no sentence under it. */}
           <NotesListFoot none={shown.length === 0 && !typed} more={recent.length > recentShown.length} shown={shown.length} total={pinnedRows.length + recent.length} onMore={() => setLimit((n) => n + NOTES_PAGE)} />
         </>
       )}
-      {mode === 'list' && bulk.bar}
+      {(mode === 'list' || sheetsMode) && bulk.bar}
     </PageBody>
   )
 }
