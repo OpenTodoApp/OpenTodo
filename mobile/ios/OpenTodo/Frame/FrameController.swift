@@ -655,11 +655,13 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         }
     }
 
-    /// A key a native view left, on a tablet: the web app's shortcuts get it as a browser's keydown,
-    /// so the registry stays the one list of shortcuts (D4). A native field being typed in (the quick-add line, a search) keeps its keys: a press the frame
-    /// took here would never reach the text system, and a hardware keyboard would type nothing.
+    /// A key no view took, on a tablet: the web app's shortcuts get it as a browser's keydown, so the
+    /// registry stays the one list of shortcuts (D4). A press the frame takes here never reaches the
+    /// text system, so a field being typed in keeps its keys (#3623): a native one (the quick-add
+    /// line), and any while the page has the keyboard (its search, a task's title), since the page
+    /// then gets its keys from WebKit itself.
     private func forward(_ press: UIPress) -> Bool {
-        guard tablet, channel.connected, !quickAdd.shown, !Self.nativeTyping(in: view, page: webView) else { return false }
+        guard tablet, channel.connected, !quickAdd.shown, !Self.typing(in: view, page: webView) else { return false }
         guard let key = press.key, let name = Self.keyName(key) else { return false }
         let m = key.modifierFlags
         let init_: [String: Any] = ["key": name, "bubbles": true, "cancelable": true,
@@ -670,11 +672,16 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         return true
     }
 
-    /// Whether the first responder is a native text field in `root` (not the page's own).
-    static func nativeTyping(in root: UIView, page: UIView) -> Bool {
-        if root === page { return false }
-        if root.isFirstResponder { return root is UIKeyInput }
-        return root.subviews.contains { nativeTyping(in: $0, page: page) }
+    /// Whether a field in `root` has the keyboard: a native text field, or the page (`page`) itself.
+    static func typing(in root: UIView, page: UIView) -> Bool {
+        guard let r = firstResponder(in: root) else { return false }
+        return r is UIKeyInput || r.isDescendant(of: page)
+    }
+
+    private static func firstResponder(in v: UIView) -> UIView? {
+        if v.isFirstResponder { return v }
+        for s in v.subviews { if let r = firstResponder(in: s) { return r } }
+        return nil
     }
 
     /// The browser's `key` for a hardware key, or nil for one the page has no use for.
@@ -933,6 +940,9 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
 
     /// A tap or a hold on a tab: the web app's own tab does what it does (`tab`).
     func tab(_ t: ShellTab, hold: Bool) {
+        // Search focuses the page's field: the page takes the keyboard first, so a hardware keyboard
+        // types there even though the tap was on the rail, not in the page (#3623).
+        if t == .search && tablet { webView.becomeFirstResponder() }
         guard let args = try? ContractRaw(encoding: ShellTabPress(tab: t, hold: hold ? true : nil)) else { return }
         intent("tab", args: args)
     }
