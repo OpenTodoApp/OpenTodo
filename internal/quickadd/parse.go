@@ -444,6 +444,10 @@ func (p *parser) phrase(i int) int {
 			rm = &recMatch{from: i, to: i + n, literal: true}
 		}
 	}
+	// A rule wins over a date of the same length ("last friday of every month").
+	if rm != nil && !rm.literal && dm != nil && dm.to == rm.to {
+		dm = nil
+	}
 	mm := matchReminderAt(tokens, i, dctx)
 	end := func(to int, ok bool) int {
 		if ok {

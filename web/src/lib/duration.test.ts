@@ -1,5 +1,10 @@
-import { describe, expect, it } from 'vitest'
-import { formatMinutes, parseDuration } from './duration'
+import { afterEach, describe, expect, it } from 'vitest'
+import { applyCatalog } from './i18n/catalog'
+import { formatMinutes, formatMinutesSyntax, parseDuration } from './duration'
+
+afterEach(() => {
+  applyCatalog('en', 'en', {})
+})
 
 describe('parseDuration', () => {
   it.each([
@@ -14,17 +19,28 @@ describe('parseDuration', () => {
   })
 })
 
-describe('formatMinutes', () => {
+describe('formatMinutesSyntax', () => {
   it('formats compactly with a space between hours and minutes', () => {
-    expect([15, 45, 60, 90, 120, 125, 10080].map(formatMinutes)).toEqual(['15m', '45m', '1h', '1h 30m', '2h', '2h 5m', '168h'])
+    expect([15, 45, 60, 90, 120, 125, 10080].map(formatMinutesSyntax)).toEqual(['15m', '45m', '1h', '1h 30m', '2h', '2h 5m', '168h'])
   })
 
   it('treats zero and negatives as 0m', () => {
-    expect(formatMinutes(0)).toBe('0m')
-    expect(formatMinutes(-5)).toBe('0m')
+    expect(formatMinutesSyntax(0)).toBe('0m')
+    expect(formatMinutesSyntax(-5)).toBe('0m')
   })
 
   it('round-trips through parseDuration', () => {
-    for (const n of [1, 15, 59, 60, 61, 95, 480, 10080]) expect(parseDuration(formatMinutes(n))).toBe(n)
+    for (const n of [1, 15, 59, 60, 61, 95, 480, 10080]) expect(parseDuration(formatMinutesSyntax(n))).toBe(n)
+  })
+})
+
+describe('formatMinutes', () => {
+  it('keeps the compact syntax in English', () => {
+    expect([15, 45, 60, 90, 120, 125, 10080, 0].map(formatMinutes)).toEqual(['15m', '45m', '1h', '1h 30m', '2h', '2h 5m', '168h', '0m'])
+  })
+
+  it('uses the interface language’s short units elsewhere', () => {
+    applyCatalog('ru', 'ru', {})
+    expect([15, 60, 90, 120, 125].map(formatMinutes)).toEqual(['15 мин', '1 ч', '1 ч 30 мин', '2 ч', '2 ч 5 мин'])
   })
 })

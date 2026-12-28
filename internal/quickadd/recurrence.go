@@ -219,6 +219,23 @@ func leadingMonthDayAt(tokens []token, i int, v *Vocab, ctx *dateCtx) (int, int,
 	return j + n + ofm - i, day, true
 }
 
+// leadingOrdinalAt reads a leading ordinal with a recurring "of every month" tail
+// ("last friday of every month", "le dernier jour de chaque mois"): the pattern
+// "every" would take. "of the month" is one date.
+func leadingOrdinalAt(tokens []token, i int, v *Vocab, ctx *dateCtx) (int, string) {
+	j := i + monthDayOnAt(tokens, i, v)
+	j += phraseAt(tokens, j, v.OrdinalArticles)
+	p := patternAt(tokens, j, v, ctx)
+	if p == nil || !p.monthly {
+		return 0, ""
+	}
+	ofm := phraseAt(tokens, j+p.n, v.recurringOfMonth)
+	if ofm == 0 {
+		return 0, ""
+	}
+	return j + p.n + ofm - i, p.text
+}
+
 func ordinalAt(tokens []token, i int, v *Vocab) (int, int, bool) {
 	t := tok(tokens, i)
 	if t == nil {
@@ -547,6 +564,9 @@ func ruleAt(tokens []token, i int, ctx *dateCtx) *recMatch {
 		}
 		if n, day, ok := leadingMonthDayAt(tokens, i, v, ctx); ok {
 			consider(dayPattern(day), i+n)
+		}
+		if n, pattern := leadingOrdinalAt(tokens, i, v, ctx); n > 0 {
+			consider(pattern, i+n)
 		}
 		if n, p, ok := lookupAt(tokens, i, v.EveryOne); ok {
 			if p == "month" {

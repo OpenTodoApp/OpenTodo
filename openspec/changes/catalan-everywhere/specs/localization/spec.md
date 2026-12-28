@@ -5,7 +5,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Catalan as a maintained language
-Catalan (`ca`, shown as Català) SHALL be shipped as a maintained language, complete on every surface: the web app, the service worker's notifications, the emails and the weekly digest, notification-channel messages, the browser extension, and the Android and iOS shells. Its catalogs MAY start as a machine draft, SHALL have been reviewed by a person who reads Catalan, and SHALL name that reviewer in the translation guide. The tags `ca`, `ca-ES` and any other `ca` tag SHALL resolve to `ca`. The preference SHALL be written, synced and converged like any other language preference, and SHALL work offline once the catalog is cached.
+Catalan (`ca`, shown as Català) SHALL be shipped as a maintained language, complete on every surface: the web app, the service worker's notifications, the emails and the weekly digest, notification-channel messages, the browser extension, the Android and iOS shells and the Obsidian plugin. Its catalogs MAY start as a machine draft, SHALL have been reviewed by a person who reads Catalan, and SHALL name that reviewer in the translation guide. The tags `ca`, `ca-ES` and any other `ca` tag SHALL resolve to `ca`. The preference SHALL be written, synced and converged like any other language preference, and SHALL work offline once the catalog is cached.
 
 #### Scenario: Catalan browser
 - **WHEN** a user whose browser prefers `ca-ES` opens the app without ever choosing a language

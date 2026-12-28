@@ -5,6 +5,7 @@
 import { describeDue } from '../../lib/dates'
 import { inboxParents, isInboxTask, type InboxParentOf } from '../../lib/inbox'
 import { UNDECRYPTABLE } from '../../lib/e2ee'
+import { stripMarkdown } from '../../lib/noteSearch'
 import { originText } from '../../lib/originText'
 import { livePeople, waysOf } from '../../lib/persons'
 import { originOf } from '../../lib/taskOrigin'
@@ -50,12 +51,16 @@ export function makeTaskEntry(projects: readonly Project[], today?: string, else
     const project = tk.project_id ? byId.get(tk.project_id)?.name ?? t('Project') : isInboxTask(tk, parentOf) ? t('Inbox') : t('No project')
     const due = describeDue(tk.due, today)?.label
     const origin = originOf(tk)
+    const written = undecryptable ? '' : tk.description.replace(/\s+/g, ' ').trim().slice(0, 2000)
+    const shown = undecryptable ? '' : stripMarkdown(tk.description.slice(0, 4000)).slice(0, 2000)
     return {
       kind: 'task', key: `task:${tk.id}`,
       // Undecryptable rows are indexed by what the app shows, never by ciphertext.
       label: undecryptable ? t(UNDECRYPTABLE) : tk.title || t('Untitled'),
       // An import's id is the importer's key, never shown (GitHub issue 945): it reads as its app.
-      secondary: [project, due, origin && (origin.kind === 'import' ? originText(origin) : origin.id), origin?.title, undecryptable ? '' : tk.description.replace(/\s+/g, ' ').slice(0, 2000)].filter(Boolean).join(' · '),
+      secondary: [project, due, origin && (origin.kind === 'import' ? originText(origin) : origin.id), origin?.title, shown].filter(Boolean).join(' · '),
+      // The notes as written, never shown: a link's address is still found.
+      keywords: written === shown ? undefined : written,
       marker: [ws, tk.completed_at ? 'completed' : undefined].filter(Boolean).join(' · ') || undefined,
       run: () => openTaskInList(tk),
     }

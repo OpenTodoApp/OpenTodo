@@ -134,6 +134,12 @@ describe('index (2.1)', () => {
     expect(list.map((e) => e.key)).toEqual(['task:a', 'task:d', 'task:b'])
     expect(list.find((e) => e.key === 'task:b')!.marker).toBe('completed')
   })
+  it('shows a task\'s notes without Markdown signs, and still finds a link\'s address', () => {
+    const [e] = entries([task({ id: 'm', title: 'Palette test', description: '## Plan\n\n**Call** [Marco](https://example.org/p)' })])
+    expect(e.secondary).toContain('Plan Call Marco')
+    expect(e.secondary).not.toMatch(/[#*[\]]|https/)
+    expect(finds('example', e.label, `${e.secondary} ${e.keywords}`)).toBe(true)
+  })
   it('finds a task by its origin id and title, from local data (task-origin 3.4)', () => {
     const [e] = entries([task({ id: 'o', title: 'Fix the login timeout', origin: { kind: 'issue', provider: 'linear', id: 'ENG-123', title: 'Login times out' } })])
     expect(finds('eng-123', e.label, e.secondary)).toBe(true)
