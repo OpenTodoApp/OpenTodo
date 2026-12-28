@@ -32,7 +32,7 @@ import { pinnedNoteIds } from './favourites'
 import { outsideNames } from './people'
 import { dropKept } from './subtasks'
 import type {
-  AppNotification, Attachment, CalendarConnection, Goal, GoalLink, GoalMetricEntry, CalendarSubscription, WorkspaceGroup, WorkspaceMember, IssueConnection, Comment, FieldDef, HabitTally, Label, Membership, Note, Project, ProjectPrefs, Reminder, Resurface, Review, Section, Task, UserPrefs, View,
+  AppNotification, Attachment, CalendarConnection, Goal, GoalLink, GoalMetricEntry, Person, PersonLink, CalendarSubscription, WorkspaceGroup, WorkspaceMember, IssueConnection, Comment, FieldDef, HabitTally, Label, Membership, Note, Project, ProjectPrefs, Reminder, Resurface, Review, Section, Task, UserPrefs, View,
 } from './types'
 
 export type { AttachmentBlob }
@@ -401,6 +401,16 @@ export function useOutsideNames(): string[] {
   return useLiveQuery(() => db.tasks.filter((tk) => !!tk.waiting_on && !tk.deleted_at).toArray().then(outsideNames), [], NO_OUTSIDE_NAMES)
 }
 const NO_OUTSIDE_NAMES: string[] = []
+
+/** Every person row on the device, deleted ones too (OpenSpec change people); undefined until read, or while `on` is false. */
+export function usePersonRows(on = true): Person[] | undefined {
+  return useLiveQuery(async () => (on ? db.people.toArray() : undefined), [on])
+}
+
+/** Every link between a person and a task, deleted ones too; undefined until read, or while `on` is false. */
+export function usePersonLinkRows(on = true): PersonLink[] | undefined {
+  return useLiveQuery(async () => (on ? db.personLinks.toArray() : undefined), [on])
+}
 
 /** The live (not deleted) subtasks of a task, in position order. */
 export function useSubtasks(parentId: string): Task[] {

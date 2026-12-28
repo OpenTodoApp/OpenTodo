@@ -149,6 +149,7 @@
                   "form_expired",
                   "form_invalid",
                   "form_unavailable",
+                  "google_client_id_invalid",
                   "google_not_configured",
                   "group_exists",
                   "habit_shared",
@@ -753,6 +754,54 @@
         },
         "required": [
           "kind"
+        ],
+        "type": "object"
+      },
+      "Person": {
+        "description": "person: someone in the user's life (OpenSpec change people, design D1), who has no account here and is never contacted. Personal scope, unique id on the server.",
+        "properties": {
+          "about": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "number"
+          },
+          "deleted_at": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "id": {
+            "description": "The person's id.",
+            "type": "string"
+          },
+          "name": {
+            "description": "One line of 1 to 80 characters (ciphertext for an encrypted account).",
+            "type": "string"
+          },
+          "nickname": {
+            "type": "string"
+          },
+          "pinned": {
+            "type": "boolean"
+          },
+          "position": {
+            "type": "number"
+          },
+          "private": {
+            "description": "Kept out of anything but the user's own devices (people D4).",
+            "type": "boolean"
+          },
+          "remember": {
+            "type": "string"
+          },
+          "ways": {
+            "description": "How to reach them: [{kind, label, value}], one whole value."
+          }
+        },
+        "required": [
+          "id"
         ],
         "type": "object"
       },
@@ -11591,7 +11640,7 @@
     },
     "/api/v1/calendar-sync/google/start": {
       "post": {
-        "description": "`{connection_id?}` (to reconnect); `{url}`: Google's consent page with a single-use state (10 minutes) and a PKCE challenge; `409 google_not_configured` without a Google client; `409 base_url_mismatch` when the request's `Origin` is not the origin of the redirect address (set `OPENTODO_BASE_URL`)\n\nNeeds a recently confirmed session or second factor.",
+        "description": "`{connection_id?}` (to reconnect); `{url}`: Google's consent page with a single-use state (10 minutes) and a PKCE challenge; `409 google_not_configured` without a Google client; `409 base_url_mismatch` when the request's `Origin` is not the origin of the redirect address (set `OPENTODO_BASE_URL`); `409 google_client_id_invalid` when the client ID is not one Google issues\n\nNeeds a recently confirmed session or second factor.",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#calendar-sync"
         },
@@ -12665,6 +12714,12 @@
                   "memory": [
                     {}
                   ],
+                  "people": [
+                    {}
+                  ],
+                  "person_links": [
+                    {}
+                  ],
                   "places": [
                     {}
                   ],
@@ -12772,6 +12827,18 @@
                       },
                       "type": "array"
                     },
+                    "people": {
+                      "items": {
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "person_links": {
+                      "items": {
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
                     "places": {
                       "items": {
                         "type": "object"
@@ -12836,6 +12903,8 @@
                     "forms",
                     "habit_tallies",
                     "memory",
+                    "people",
+                    "person_links",
                     "places",
                     "project_prefs",
                     "resurface",
@@ -22350,7 +22419,7 @@
     },
     "/api/v1/me/agent-access": {
       "get": {
-        "description": "`{allow_writes, owner_allows_writes, mcp_enabled}`: your \"Let AI apps and agents change my tasks\" switch; `read` and `agent` tokens → 403 `insufficient_scope`\n\nRefuses read and agent tokens.",
+        "description": "`{allow_writes, allow_people, owner_allows_writes, mcp_enabled}`: your \"Let AI apps and agents change my tasks\" and \"Let AI apps see my people\" switches; `read` and `agent` tokens → 403 `insufficient_scope`\n\nRefuses read and agent tokens.",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#your-account-and-credentials"
         },
@@ -22360,12 +22429,16 @@
             "content": {
               "application/json": {
                 "example": {
+                  "allow_people": false,
                   "allow_writes": false,
                   "mcp_enabled": false,
                   "owner_allows_writes": false
                 },
                 "schema": {
                   "properties": {
+                    "allow_people": {
+                      "type": "boolean"
+                    },
                     "allow_writes": {
                       "type": "boolean"
                     },
@@ -22377,6 +22450,7 @@
                     }
                   },
                   "required": [
+                    "allow_people",
                     "allow_writes",
                     "mcp_enabled",
                     "owner_allows_writes"
@@ -22401,7 +22475,7 @@
         "x-opentodo-policy": "signed-in.full-tokens"
       },
       "put": {
-        "description": "`{allow_writes: boolean}` → same shape; recorded as `settings.changed` (`agent.writes`); anything else → 400 `invalid_input`; demo instances → 403 `demo_restricted`\n\nRefuses read and agent tokens.",
+        "description": "`{allow_writes?: boolean, allow_people?: boolean}`, at least one → same shape; a switch not given stays, and each change is recorded as `settings.changed` (`agent.writes`, `agent.people`); anything else → 400 `invalid_input`; demo instances → 403 `demo_restricted`\n\nRefuses read and agent tokens.",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#your-account-and-credentials"
         },
@@ -22411,12 +22485,16 @@
             "content": {
               "application/json": {
                 "example": {
+                  "allow_people": false,
                   "allow_writes": false,
                   "mcp_enabled": false,
                   "owner_allows_writes": false
                 },
                 "schema": {
                   "properties": {
+                    "allow_people": {
+                      "type": "boolean"
+                    },
                     "allow_writes": {
                       "type": "boolean"
                     },
@@ -22428,6 +22506,7 @@
                     }
                   },
                   "required": [
+                    "allow_people",
                     "allow_writes",
                     "mcp_enabled",
                     "owner_allows_writes"
@@ -24313,11 +24392,11 @@
                 "example": {
                   "grants": [
                     {
-                      "clientId": "00000000-0000-4000-8000-000000000020",
+                      "clientId": "00000000-0000-4000-8000-000000000021",
                       "clientName": "Gemini",
-                      "createdAt": 1794906000192,
-                      "id": "00000000-0000-4000-8000-000000000021",
-                      "lastUsedAt": 1794906000195,
+                      "createdAt": 1794906000225,
+                      "id": "00000000-0000-4000-8000-000000000022",
+                      "lastUsedAt": 1794906000228,
                       "scope": "agent",
                       "workspaces": []
                     }
@@ -33120,6 +33199,584 @@
           "Health and authentication"
         ],
         "x-opentodo-policy": "public"
+      }
+    },
+    "/api/v1/people": {
+      "get": {
+        "operationId": "getPeople",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "people": [
+                    {
+                      "about": "example",
+                      "created_at": 1794906000000,
+                      "deleted_at": 1794906000000,
+                      "id": "00000000-0000-4000-8000-000000000001",
+                      "name": "Ada",
+                      "nickname": "Ada",
+                      "pinned": false,
+                      "position": 1,
+                      "private": false,
+                      "remember": "example",
+                      "ways": null
+                    }
+                  ]
+                },
+                "schema": {
+                  "properties": {
+                    "people": {
+                      "items": {
+                        "$ref": "#/components/schemas/Person"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "people"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Get people",
+        "tags": [
+          "People"
+        ],
+        "x-opentodo-policy": "signed-in"
+      },
+      "post": {
+        "operationId": "postPeople",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "about": "example",
+                "created_at": 1794906000000,
+                "deleted_at": 1794906000000,
+                "name": "Ada",
+                "nickname": "Ada",
+                "pinned": false,
+                "position": 1,
+                "private": false,
+                "remember": "example",
+                "ways": null
+              },
+              "schema": {
+                "properties": {
+                  "about": {
+                    "type": "string"
+                  },
+                  "created_at": {
+                    "type": "number"
+                  },
+                  "deleted_at": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "nickname": {
+                    "type": "string"
+                  },
+                  "pinned": {
+                    "type": "boolean"
+                  },
+                  "position": {
+                    "type": "number"
+                  },
+                  "private": {
+                    "type": "boolean"
+                  },
+                  "remember": {
+                    "type": "string"
+                  },
+                  "ways": {
+                    "description": "How to reach the person: at most 30 {kind, label, value}, kind one of phone, email, address or link (docs/api.md \"People\")."
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "about": "example",
+                  "created_at": 1794906000000,
+                  "deleted_at": 1794906000000,
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "name": "Ada",
+                  "nickname": "Ada",
+                  "pinned": false,
+                  "position": 1,
+                  "private": false,
+                  "remember": "example",
+                  "ways": null
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Person"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "People",
+        "tags": [
+          "People"
+        ],
+        "x-opentodo-policy": "signed-in"
+      }
+    },
+    "/api/v1/people/{id}": {
+      "delete": {
+        "operationId": "deletePeopleById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Delete a people",
+        "tags": [
+          "People"
+        ],
+        "x-opentodo-policy": "signed-in"
+      },
+      "get": {
+        "operationId": "getPeopleById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "about": "example",
+                  "created_at": 1794906000000,
+                  "deleted_at": 1794906000000,
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "name": "Ada",
+                  "nickname": "Ada",
+                  "pinned": false,
+                  "position": 1,
+                  "private": false,
+                  "remember": "example",
+                  "ways": null
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Person"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Get a people",
+        "tags": [
+          "People"
+        ],
+        "x-opentodo-policy": "signed-in"
+      },
+      "patch": {
+        "operationId": "patchPeopleById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "about": "example",
+                "created_at": 1794906000000,
+                "deleted_at": 1794906000000,
+                "name": "Ada",
+                "nickname": "Ada",
+                "pinned": false,
+                "position": 1,
+                "private": false,
+                "remember": "example",
+                "ways": null
+              },
+              "schema": {
+                "properties": {
+                  "about": {
+                    "type": "string"
+                  },
+                  "created_at": {
+                    "type": "number"
+                  },
+                  "deleted_at": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "nickname": {
+                    "type": "string"
+                  },
+                  "pinned": {
+                    "type": "boolean"
+                  },
+                  "position": {
+                    "type": "number"
+                  },
+                  "private": {
+                    "type": "boolean"
+                  },
+                  "remember": {
+                    "type": "string"
+                  },
+                  "ways": {
+                    "description": "How to reach the person: at most 30 {kind, label, value}, kind one of phone, email, address or link (docs/api.md \"People\")."
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "about": "example",
+                  "created_at": 1794906000000,
+                  "deleted_at": 1794906000000,
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "name": "Ada",
+                  "nickname": "Ada",
+                  "pinned": false,
+                  "position": 1,
+                  "private": false,
+                  "remember": "example",
+                  "ways": null
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Person"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Update a people",
+        "tags": [
+          "People"
+        ],
+        "x-opentodo-policy": "signed-in"
+      }
+    },
+    "/api/v1/people/{id}/tasks": {
+      "get": {
+        "description": "the open tasks with a person in three groups; `timezone`; see [People](https://open-todo.app/docs/api/#people)\n\nRefuses read and agent tokens.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "getPeopleByIdTasks",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "open_tasks": {
+                    "about": [],
+                    "talk": [],
+                    "waiting": [
+                      {
+                        "billable": false,
+                        "blocked": false,
+                        "blocked_by": [],
+                        "completed": false,
+                        "created_at": "2026-11-17T09:00:00Z",
+                        "created_by": "00000000-0000-4000-8000-000000000001",
+                        "day_part": null,
+                        "deadline": null,
+                        "due": null,
+                        "energy": null,
+                        "evening": false,
+                        "fields": {},
+                        "id": "00000000-0000-4000-8000-000000000014",
+                        "label_ids": [],
+                        "location": null,
+                        "origin": null,
+                        "priority": 4,
+                        "project_id": null,
+                        "sector": null,
+                        "start": null,
+                        "tracked_minutes": 0,
+                        "untrusted_text": {
+                          "labels": [],
+                          "project": "Inbox",
+                          "title": "Boiler quote"
+                        }
+                      }
+                    ]
+                  },
+                  "server_time": "2026-11-17T09:00:00Z",
+                  "timezone": "UTC",
+                  "today": "2026-11-17"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "List people tasks",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "signed-in.full-tokens"
+      }
+    },
+    "/api/v1/people/{id}/tasks/{task}": {
+      "delete": {
+        "description": "takes a task off the person → their open tasks\n\nRefuses read and agent tokens.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "deletePeopleByIdTasksByTask",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "task",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "open_tasks": {
+                    "about": [],
+                    "talk": [],
+                    "waiting": []
+                  },
+                  "server_time": "2026-11-17T09:00:00Z",
+                  "timezone": "UTC",
+                  "today": "2026-11-17"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Delete a people task",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "signed-in.full-tokens"
+      },
+      "put": {
+        "description": "`{group}`, one of `waiting`, `talk` or `about`: puts a task in that group → the person's open tasks\n\nRefuses read and agent tokens.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "putPeopleByIdTasksByTask",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "task",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "group": "waiting"
+              },
+              "schema": {
+                "properties": {
+                  "group": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "group"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "open_tasks": {
+                    "about": [],
+                    "talk": [],
+                    "waiting": [
+                      {
+                        "billable": false,
+                        "blocked": false,
+                        "blocked_by": [],
+                        "completed": false,
+                        "created_at": "2026-11-17T09:00:00Z",
+                        "created_by": "00000000-0000-4000-8000-000000000001",
+                        "day_part": null,
+                        "deadline": null,
+                        "due": null,
+                        "energy": null,
+                        "evening": false,
+                        "fields": {},
+                        "id": "00000000-0000-4000-8000-000000000014",
+                        "label_ids": [],
+                        "location": null,
+                        "origin": null,
+                        "priority": 4,
+                        "project_id": null,
+                        "sector": null,
+                        "start": null,
+                        "tracked_minutes": 0,
+                        "untrusted_text": {
+                          "labels": [],
+                          "project": "Inbox",
+                          "title": "Boiler quote"
+                        }
+                      }
+                    ]
+                  },
+                  "server_time": "2026-11-17T09:00:00Z",
+                  "timezone": "UTC",
+                  "today": "2026-11-17"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Replace a people task",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "signed-in.full-tokens"
       }
     },
     "/api/v1/places": {
@@ -45301,7 +45958,7 @@
         "x-opentodo-policy": "owner-only"
       },
       "put": {
-        "description": "`{client_id, client_secret?}` (an empty secret removes it); `409 managed_by_environment` while `OPENTODO_GOOGLE_CLIENT_ID` and a secret are set; recorded as `settings.changed` for `calendar_sync.google_client` without values\n\nOnly the server's owner. Needs a session or an admin token; full tokens are refused.",
+        "description": "`{client_id, client_secret?}` (an empty secret removes it); `400 google_client_id_invalid` for an ID that is not one Google issues; `409 managed_by_environment` while `OPENTODO_GOOGLE_CLIENT_ID` and a secret are set; recorded as `settings.changed` for `calendar_sync.google_client` without values\n\nOnly the server's owner. Needs a session or an admin token; full tokens are refused.",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#calendar-sync"
         },
@@ -51770,7 +52427,7 @@
                   "body_version": "0",
                   "co_assignees": [],
                   "completed_at": null,
-                  "created_at": 1794906000140,
+                  "created_at": 1794906000173,
                   "created_by": "00000000-0000-4000-8000-000000000001",
                   "deleted_at": null,
                   "due": {
@@ -51778,16 +52435,16 @@
                   },
                   "energy": null,
                   "fields": {},
-                  "id": "00000000-0000-4000-8000-000000000014",
+                  "id": "00000000-0000-4000-8000-000000000015",
                   "occurrence_date": "2026-11-27",
                   "origin": null,
-                  "position": 1794906000136,
+                  "position": 1794906000169,
                   "priority": 4,
                   "project_id": null,
                   "recurrence": null,
                   "rotation": [],
                   "sector": null,
-                  "series_id": "00000000-0000-4000-8000-000000000015",
+                  "series_id": "00000000-0000-4000-8000-000000000016",
                   "skipped": false,
                   "title": "Water the plants and the herbs"
                 }
@@ -51842,9 +52499,9 @@
                   "appends": [],
                   "body_version": "0",
                   "co_assignees": [],
-                  "completed_at": 1794906000150,
+                  "completed_at": 1794906000183,
                   "completed_by": "00000000-0000-4000-8000-000000000001",
-                  "created_at": 1794906000150,
+                  "created_at": 1794906000183,
                   "created_by": "00000000-0000-4000-8000-000000000001",
                   "deleted_at": null,
                   "due": {
@@ -51852,16 +52509,16 @@
                   },
                   "energy": null,
                   "fields": {},
-                  "id": "00000000-0000-4000-8000-000000000017",
+                  "id": "00000000-0000-4000-8000-000000000018",
                   "occurrence_date": "2026-11-20",
                   "origin": null,
-                  "position": 1794906000136,
+                  "position": 1794906000169,
                   "priority": 4,
                   "project_id": null,
                   "recurrence": null,
                   "rotation": [],
                   "sector": null,
-                  "series_id": "00000000-0000-4000-8000-000000000015",
+                  "series_id": "00000000-0000-4000-8000-000000000016",
                   "skipped": false,
                   "title": "Water the plants"
                 }
@@ -51916,9 +52573,9 @@
                   "appends": [],
                   "body_version": "0",
                   "co_assignees": [],
-                  "completed_at": 1794906000145,
+                  "completed_at": 1794906000178,
                   "completed_by": "00000000-0000-4000-8000-000000000001",
-                  "created_at": 1794906000145,
+                  "created_at": 1794906000178,
                   "created_by": "00000000-0000-4000-8000-000000000001",
                   "deleted_at": null,
                   "due": {
@@ -51926,16 +52583,16 @@
                   },
                   "energy": null,
                   "fields": {},
-                  "id": "00000000-0000-4000-8000-000000000016",
+                  "id": "00000000-0000-4000-8000-000000000017",
                   "occurrence_date": "2026-12-04",
                   "origin": null,
-                  "position": 1794906000136,
+                  "position": 1794906000169,
                   "priority": 4,
                   "project_id": null,
                   "recurrence": null,
                   "rotation": [],
                   "sector": null,
-                  "series_id": "00000000-0000-4000-8000-000000000015",
+                  "series_id": "00000000-0000-4000-8000-000000000016",
                   "skipped": true,
                   "title": "Water the plants"
                 }
@@ -52638,7 +53295,7 @@
                   "body_version": "0",
                   "co_assignees": [],
                   "completed_at": null,
-                  "created_at": 1794906000159,
+                  "created_at": 1794906000192,
                   "created_by": "00000000-0000-4000-8000-000000000001",
                   "deleted_at": null,
                   "due": {
@@ -52647,9 +53304,9 @@
                   },
                   "energy": null,
                   "fields": {},
-                  "id": "00000000-0000-4000-8000-000000000018",
+                  "id": "00000000-0000-4000-8000-000000000019",
                   "origin": null,
-                  "position": 1794906000155,
+                  "position": 1794906000188,
                   "priority": 4,
                   "project_id": null,
                   "recurrence": "every weekday",
@@ -52659,7 +53316,7 @@
                   "skipped": false,
                   "split_from": {
                     "date": "2026-11-25",
-                    "series": "00000000-0000-4000-8000-000000000019"
+                    "series": "00000000-0000-4000-8000-000000000020"
                   },
                   "title": "Study with Ada"
                 }
@@ -60656,6 +61313,13 @@
         "url": "https://open-todo.app/docs/api/#notification-channels"
       },
       "name": "Notification channels"
+    },
+    {
+      "description": "A person is someone you keep in [People](https://open-todo.app/docs/people/) (OpenSpec change `people`). They have no account here and OpenTodo never contacts them. A person has `name` (one line of 1 to 80 characters, required on create), `nickname`, `ways` (at most 30 `{kind, label, value}`: `kind` is `phone`, `email`, `address` or `link`, `value` 1 to 500 characters), `about`, `remember`, `pinned`, `private`, `position`, `created_at` and `deleted_at`. People are personal: another account's id answers 404. Anything invalid is 400 `invalid_input` naming the field. `DELETE` is a tombstone. `read` and `agent` tokens, which AI tools hold, get 403 `insufficient_scope` on every people route and an export without people; a token limited to workspaces sees none. On an [end-to-end encrypted](https://open-todo.app/docs/e2ee/) account the name, nickname, ways, about and remember are ciphertext.",
+      "externalDocs": {
+        "url": "https://open-todo.app/docs/api/#people"
+      },
+      "name": "People"
     },
     {
       "description": "Every user changes their own name, email and picture. Profile data is server-side account data: never written to the op log, never synced. Members of shared projects see changes on their next sync. Changes are recorded as `account.name_changed`, `account.email_change_requested`, `account.email_changed` and `account.avatar_changed`, never with a name, an address or a picture.",

@@ -59,6 +59,7 @@
   "form_expired",
   "form_invalid",
   "form_unavailable",
+  "google_client_id_invalid",
   "google_not_configured",
   "group_exists",
   "habit_shared",

@@ -138,6 +138,8 @@ export interface ProposedChange {
   patch: Record<string, unknown>
   base?: Record<string, unknown>
   shared?: boolean
+  /** The task this one is a copy of (Change.copyOf). */
+  copyOf?: string
 }
 
 export type TurnEvent =

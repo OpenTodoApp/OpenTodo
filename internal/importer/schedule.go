@@ -74,6 +74,13 @@ func parseRecurrence(text, dueDate string) (string, error) {
 			low = low[:j]
 		}
 	}
+	// A yearly rule on a fixed day (Todoist's "every August 1", FREQ=YEARLY with
+	// BYMONTH and BYMONTHDAY) is "every year" from a due date on that day (#3738).
+	if m, d, ok := todoistYearly(low); ok && dueDate != "" && len(dueDate) >= 10 {
+		if due, err := time.Parse("2006-01-02", dueDate[:10]); err == nil && int(due.Month()) == m && due.Day() == d {
+			return "every year", nil
+		}
+	}
 	if strings.Contains(low, "freq=") {
 		if r, ok := recurrence.FromRRULE(low, dueDate); ok {
 			return r.Canonical(), nil
@@ -91,6 +98,11 @@ func parseRecurrence(text, dueDate string) (string, error) {
 	if rest, ok := strings.CutPrefix(low, "ev "); ok {
 		low = "every " + rest
 	}
+	ref := time.Now()
+	if d, err := time.Parse("2006-01-02", strings.TrimSpace(dueDate)[:min(10, len(strings.TrimSpace(dueDate)))]); err == nil {
+		ref = d // an "ending Dec 29" without a year reads in the due date's year
+	}
+	low = todoistEnglishRule(low, ref)
 	low = strings.TrimSpace(clockSuffix.ReplaceAllString(low, ""))
 	if v, ok := spellings[low]; ok {
 		if v == "" {

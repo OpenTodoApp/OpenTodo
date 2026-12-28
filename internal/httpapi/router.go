@@ -168,6 +168,7 @@ func (s *Server) registerFeatureRoutes(mux *routes) {
 	s.registerSplitRoutes(mux)
 	// Habits for scripts, shortcuts and the CLI (OpenSpec change habits-assistant).
 	s.registerHabitRoutes(mux)
+	s.registerPeopleRoutes(mux)
 	// Partners who see a habit and cheer (OpenSpec change habit-partners).
 	s.registerHabitPartnerRoutes(mux)
 	// End-to-end encryption (OpenSpec `e2ee`): wrapped key record and history purge.

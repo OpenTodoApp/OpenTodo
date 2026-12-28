@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { api } from '../lib/api'
 import { resetAiAccess } from '../lib/aiAccess'
 import type { AgentAccess, McpStatus } from '../lib/assistants'
+import { setPeopleOn } from '../lib/peoplePrefs'
 import { click, render, waitFor } from '../ui/test-utils'
 import { AiAccessLine } from './AiAccessLine'
 
@@ -72,6 +73,23 @@ describe('What AI may do', () => {
     await waitFor(() => answer(two()) === 'read', 'both read')
     await click(switchFor(one(), 'Let AI apps and agents change my tasks')!)
     await waitFor(() => answer(two()) === 'change', 'the second line follows')
+    await r.unmount()
+  })
+
+  it('asks about people only while the People space is on, and leaves changes alone', async () => {
+    vi.spyOn(api, 'getMcpSettings').mockResolvedValue(mcp())
+    vi.spyOn(api, 'getAgentAccess').mockResolvedValue({ ...mine(false), allow_people: false })
+    const set = vi.spyOn(api, 'setAgentPeople').mockResolvedValue({ ...mine(false), allow_people: true })
+    const r = await render(<AiAccessLine isOwner={false} />)
+    await waitFor(() => answer(r.container) === 'read', 'read')
+    expect(switchFor(r.container, 'Let AI apps see my people')).toBeUndefined()
+    await setPeopleOn(true)
+    await waitFor(() => !!switchFor(r.container, 'Let AI apps see my people'), 'the people switch')
+    await click(switchFor(r.container, 'Let AI apps see my people')!)
+    expect(set).toHaveBeenCalledWith(true)
+    await waitFor(() => switchFor(r.container, 'Let AI apps see my people')?.getAttribute('aria-checked') === 'true', 'on')
+    expect(answer(r.container)).toBe('read')
+    await setPeopleOn(false)
     await r.unmount()
   })
 

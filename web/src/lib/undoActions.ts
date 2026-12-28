@@ -164,18 +164,18 @@ async function reachesPast(task: Task, patch: Record<string, unknown>): Promise<
  * splits the series and has no Undo) and an Also past ones edit that writes past records (which
  * records its own step) go through updateTask as before.
  */
-async function seriesEditUndoable(id: string, patch: Partial<Task>, label: string): Promise<UndoableResult> {
+async function seriesEditUndoable(id: string, patch: Partial<Task>, label: string, also: Change[] = []): Promise<UndoableResult> {
   const none = { entry: null, label: '' }
   const task = await db.tasks.get(id)
   const planned = task && !editRedirected(id) ? await planTaskEdit(id, patch) : null
   if (!task || !planned || await reachesPast(task, planned[0].patch)) {
     await updateTask(id, patch)
-    return none
+    return also.length ? apply(also, label) : none
   }
   const changed = changedFields(task, patch)
-  if (!Object.keys(changed).length) return none
+  if (!Object.keys(changed).length) return also.length ? apply(also, label) : none
   const changes = await planTaskEdit(id, changed)
-  return changes ? apply(changes, label) : none
+  return changes ? apply([...changes, ...also], label) : none
 }
 
 /**
@@ -198,18 +198,19 @@ export async function recurrenceUndoable(id: string, input: string | null, opts:
  * One task's fields that updateTask writes as they are (no date, start or project rules), as
  * one step of undo history (OpenSpec change undo-estimate). Planned from the one row; a field
  * already at that value is left out and nothing at all records nothing. A repeating task's edit
- * carries to its series as one step (seriesEditUndoable).
+ * carries to its series as one step (seriesEditUndoable). `also` holds other entities' changes of
+ * the same step (a person's link, people D2).
  */
-async function plainEditUndoable(id: string, patch: Partial<Task>, label: string): Promise<UndoableResult> {
+export async function plainEditUndoable(id: string, patch: Partial<Task>, label: string, also: Change[] = []): Promise<UndoableResult> {
   const task = await db.tasks.get(id)
   if (!task) {
     await updateTask(id, patch)
     return { entry: null, label: '' }
   }
-  if (task.recurrence) return seriesEditUndoable(id, patch, label)
+  if (task.recurrence) return seriesEditUndoable(id, patch, label, also)
   const changed = changedFields(task, patch)
-  if (!Object.keys(changed).length) return { entry: null, label: '' }
-  return apply([{ entity: 'task', entityId: id, patch: changed }], label)
+  const own: Change[] = Object.keys(changed).length ? [{ entity: 'task', entityId: id, patch: changed }] : []
+  return own.length || also.length ? apply([...own, ...also], label) : { entry: null, label: '' }
 }
 
 /** Set or with null clear one task's location, as one step of undo history (OpenSpec change undo-panel-extras). */
@@ -369,19 +370,20 @@ export async function assigneeUndoable(id: string, assignee: string | null): Pro
 }
 
 /** Writing a task's people ends waiting on someone outside the app (people-outside-the-app D2); unchanged fields are dropped. */
-const NOT_WAITING = { waiting_on: '', waiting_since: null } as const
+export const NOT_WAITING = { waiting_on: '', waiting_since: null } as const
 
 /**
  * Wait on someone outside the app (OpenSpec change people-outside-the-app, design D2):
  * the name, today as the day it started, and no members, in one step of undo history;
- * null stops waiting. The name is trimmed and cut to WAITING_NAME_MAX characters.
+ * null stops waiting. The name is trimmed and cut to WAITING_NAME_MAX characters. A saved
+ * person picked for it brings their link, in the same step (`also`, people D2).
  */
-export async function waitingOnUndoable(id: string, name: string | null, today = logicalToday()): Promise<UndoableResult> {
+export async function waitingOnUndoable(id: string, name: string | null, today = logicalToday(), also: Change[] = []): Promise<UndoableResult> {
   const shown = (name ?? '').trim().slice(0, WAITING_NAME_MAX)
   if (!shown) return plainEditUndoable(id, NOT_WAITING, t('Not waiting on anyone'))
   const task = await db.tasks.get(id)
   const same = task && waitingOn(task)?.toLocaleLowerCase() === shown.toLocaleLowerCase()
-  return plainEditUndoable(id, { assignee_id: null, co_assignees: [], waiting_on: shown, waiting_since: same ? task.waiting_since ?? today : today }, t('Waiting on {name}', { name: shown }))
+  return plainEditUndoable(id, { assignee_id: null, co_assignees: [], waiting_on: shown, waiting_since: same ? task.waiting_since ?? today : today }, t('Waiting on {name}', { name: shown }), also)
 }
 
 /**

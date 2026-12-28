@@ -51,8 +51,14 @@ A test reads the code and fails when a variable is read but missing here, or lis
 | `OPENTODO_OIDC_ISSUER` | unset (locks) | `https://auth.example.com/application/o/opentodo/` | [Single sign-on](sso.md#configuration-through-the-environment) |
 | `OPENTODO_OIDC_CLIENT_ID` | unset (locks) | `opentodo` | [Single sign-on](sso.md#configuration-through-the-environment) |
 | `OPENTODO_OIDC_CLIENT_SECRET` | unset (locks) | the client secret | [Single sign-on](sso.md#configuration-through-the-environment) |
+| `OPENTODO_OIDC_CLIENT_SECRET_FILE` | unset (locks) | `/run/secrets/oidc_secret`; not with `OPENTODO_OIDC_CLIENT_SECRET` | [Single sign-on](sso.md#configuration-through-the-environment) |
 | `OPENTODO_OIDC_DISPLAY_NAME` | unset (locks) | `Authentik` | [Single sign-on](sso.md#configuration-through-the-environment) |
+| `OPENTODO_OIDC_SCOPES` | unset (locks) | `openid email profile` | [Single sign-on](sso.md#configuration-through-the-environment) |
+| `OPENTODO_OIDC_ALLOW_PROVISION` | unset (locks) | `true` | [Single sign-on](sso.md#configuration-through-the-environment) |
 | `OPENTODO_OIDC_SSO_ONLY` | unset (locks) | `true` | [Single sign-on](sso.md#sso-only) |
+| `OPENTODO_OIDC_PROVIDER_LOGOUT` | unset (locks) | `true` | [Single sign-on](sso.md#signing-out) |
+| `OPENTODO_OIDC_SYNC_PICTURES` | unset (locks) | `true` | [Single sign-on](sso.md#profile-pictures-from-the-provider) |
+| `OPENTODO_OIDC_TRUST_MISSING_EMAIL_VERIFIED` | unset (locks) | `true`, only for a provider you control | [Single sign-on](sso.md#providers-without-email_verified) |
 
 ## Features
 

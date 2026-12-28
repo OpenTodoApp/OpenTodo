@@ -224,6 +224,24 @@ describe('Chat Completions from the browser', () => {
     expect(plain.bodies).toHaveLength(1)
   })
 
+  it('asks once more without stream_options when a gateway refuses it, and names another refused parameter (#3768)', async () => {
+    const refuse = (param: string) => JSON.stringify({ error: { message: 'secret detail', type: 'invalid_request_error', param } })
+    const done = sse([{ choices: [{ delta: {}, finish_reason: 'stop' }] }, '[DONE]'], false)
+    const bodies: Record<string, unknown>[] = []
+    const answers: [number, string][] = [[400, refuse('stream_options')], [200, done]]
+    const f: Fetch = async (_url, init) => {
+      bodies.push(JSON.parse(String(init!.body)))
+      const [status, text] = answers[Math.min(bodies.length, answers.length) - 1]
+      return new Response(text, { status })
+    }
+    const setup = { provider: 'compatible' as const, model: 'm', key: 'k', baseUrl: 'https://example.org/v1', savedAt: 1 }
+    await chatProvider(setup, f).start({ system: '', messages: [{ role: 'user', text: 'Q' }], tools: [], maxTokens: 9 }).next(() => {})
+    expect(bodies.map((b) => b.stream_options)).toEqual([{ include_usage: true }, undefined])
+    const other: Fetch = async () => new Response(refuse('tool_choice'), { status: 400 })
+    await expect(chatProvider(setup, other).start({ system: '', messages: [], tools: [], maxTokens: 9 }).next(() => {}))
+      .rejects.toMatchObject({ message: 'the provider refused the request (HTTP 400) (parameter tool_choice)' })
+  })
+
   it('asks once more with max_completion_tokens when max_tokens is refused (#2087)', async () => {
     const tokens = JSON.stringify({ error: { message: "Unsupported parameter: 'max_tokens' is not supported with this model. Use 'max_completion_tokens' instead.", type: 'invalid_request_error', param: 'max_tokens', code: 'unsupported_parameter' } })
     const effort = JSON.stringify({ error: { type: 'invalid_request_error', param: 'reasoning_effort', code: null } })

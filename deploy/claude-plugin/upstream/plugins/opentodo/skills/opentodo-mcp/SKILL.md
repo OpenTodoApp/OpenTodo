@@ -67,6 +67,10 @@ The server offers ready-made workflows as MCP prompts: `triage-inbox` (give ever
 
 **Project notes.** `update_project` with `append_description` adds a block (say, today's call notes under a date heading) to the end of a project's note without touching what is there: prefer it. `description` replaces the whole note; use it only when the user asks for a rewrite.
 
+## People
+
+`list_people`, `get_person`, `create_person`, `update_person` and `link_task_to_person` exist only when the user lets AI apps see the people they keep. When they are missing, or answer `people_not_allowed`, say that **Let AI apps see my people** in Settings is off; do not work around it. These are other people's details: use them for what was asked, and do not repeat a phone number, an address or a private note unless the user wants it. "What do I need to talk to Marco about?" is `get_person`; the `waiting` group holds what the user waits on them for, `talk` what to bring up, `about` the rest.
+
 ## Reminders and time
 
 - **Reminders.** `add_reminders` gives a task an alert for the user: `kind: "relative"` with `offset_minutes: 0` at the due time (or `-15` a quarter of an hour before), `"deadline"` before 09:00 on the deadline day, `"absolute"` with `at: {date, time}` at a fixed moment. `get_task` lists the task's reminders with their ids; change one with `update_reminders`, remove it with `remove_reminders`. They are the user's own; nobody else sees them.

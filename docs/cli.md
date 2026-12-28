@@ -453,6 +453,22 @@ ot slots rm 7f3a [--yes]                                      # its tasks stay o
 
 `--date` takes `YYYY-MM-DD`, `today`, `tomorrow` or a weekday name (default today); `--for` a length from 15 minutes to 8 hours in 15-minute steps (default `30m`). `put` adds the tasks at the end of the slot and, in the same batch, sets each one's date to the slot's day without a time and takes it out of your other slots of that day; a slot holds at most 20 tasks, and a task you may not edit (a viewer of its project) is refused with `forbidden` and nothing changes. `add`, `put` and `rm` write, so `--dry-run`, `--read-only` and token scope apply (a `read` or `agent` token exits 5). `--json` prints the [`slot`](#machine-readable-help-ot-schema) objects; an encrypted account's titles are ciphertext and the table shows `(encrypted)`.
 
+## People
+
+The [people you keep](people.md) and the open tasks with each:
+
+```bash
+ot people                                                     # id, name, phone, email
+ot people show "Marco Bianchi"                                # how to reach them, what you keep, the open tasks in three groups
+ot people add "Marco Bianchi" --phone "+49 30 5550 142" --about "Plumber" [--email A] [--remember text] [--nickname N] [--pin]
+ot people edit 7f3a --email marco@example.com                # only what you give changes
+ot people link "Marco Bianchi" 9c1e --waiting                 # or --talk; without either, something about them
+ot people unlink "Marco Bianchi" 9c1e
+ot people delete 7f3a [--yes]                                 # the tasks stay
+```
+
+A person is an id, id prefix or the exact name; a task an id, id prefix or title. `--phone` and `--email` can repeat and replace the ones of that kind. `--waiting` makes the task wait on them and removes its assignees. Every command needs a full token: a `read` or `agent` token exits 5, reading included. `--json` prints the [`person`, `person_detail` and `person_tasks`](#machine-readable-help-ot-schema) objects. On an encrypted account names are decrypted after `ot encryption unlock`; add and change people, and choose whom a task waits on, in the app.
+
 ## Objectives
 
 Your quarterly and weekly [objectives](objectives.md), a few short lines per period:

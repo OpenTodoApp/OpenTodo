@@ -14,7 +14,7 @@ import { ruleWords } from '../lib/recurrenceWords'
 import { ProjectMark } from '../app/ProjectMark'
 import { WorkspaceMark } from '../app/WorkspaceMark'
 import { shortAddresses } from '../lib/shortAddress'
-import { waitingLabel, waitingWords } from '../lib/waiting'
+import { waitingFor, waitingLabel, waitingWords } from '../lib/waiting'
 import { MAX_ROW_FACTS, type PhoneRowFact, type PhoneRowModel } from './components/PhoneRow'
 
 /** The title as shown: an encrypted title that cannot be read, or none, reads Untitled. */
@@ -39,6 +39,8 @@ export interface FactsOf {
   workspace?: Workspace
   /** The account shows deadlines as dates (deadline-dates) instead of the countdown. */
   deadlineDates?: boolean
+  /** The list is the page of whom its tasks wait on: a row says how long, not the name again (people D6). */
+  waitingOnThem?: boolean
   /** Keeps every fact, not the row's first four: a native Detailed row shows them all (native-row-details D2). */
   all?: boolean
 }
@@ -64,7 +66,7 @@ export function factsOf(task: Task, implied: ListRow['implied'], of: FactsOf): P
   }
   // Someone outside the app it waits on, and how long (people-outside-the-app D3); native rows read the same fact.
   const waiting = task.completed_at || hides('assignee') ? null : waitingWords(task, of.today)
-  if (waiting) facts.push({ id: 'waiting', text: waiting, icon: 'user-round', label: waitingLabel(task, of.today) ?? waiting })
+  if (waiting) facts.push({ id: 'waiting', text: of.waitingOnThem ? waitingFor(task, of.today) : waiting, icon: of.waitingOnThem ? 'hourglass' : 'user-round', label: waitingLabel(task, of.today) ?? waiting })
   const sub = of.progress
   if (sub && sub.total > 0) facts.push({ id: 'subtasks', text: `${sub.done}/${sub.total}`, icon: 'list-checks' })
   // The rule in the interface language, as the task's details write it (#1541); the stored rule stays English.

@@ -608,6 +608,35 @@ func TestChatMaxCompletionTokens(t *testing.T) {
 	}
 }
 
+// TestChatStreamOptionsRefused: a gateway that refuses stream_options (issue
+// #3768) is asked again without it; another named parameter is reported by
+// its name, never with the provider's message.
+func TestChatStreamOptionsRefused(t *testing.T) {
+	req := Request{System: "s", Messages: []Message{{Role: "user", Text: "x"}}, MaxTokens: 64}
+	refuse := func(param string) func(http.ResponseWriter, map[string]any) {
+		return func(w http.ResponseWriter, _ map[string]any) {
+			w.WriteHeader(400)
+			_, _ = io.WriteString(w, `{"error":{"message":"secret detail","type":"invalid_request_error","param":"`+param+`"}}`)
+		}
+	}
+	srv, rec := fakeAnthropic(t, refuse("stream_options"), sse(chatText("ok", "stop")))
+	if _, err := chatFor(srv, Compatible).Start(req).Next(context.Background(), func(string) {}); err != nil || rec.n() != 2 {
+		t.Fatalf("%v %d", err, rec.n())
+	}
+	if rec.bodies[0]["stream_options"] == nil || rec.bodies[1]["stream_options"] != nil || rec.bodies[1]["stream"] != true {
+		t.Fatalf("bodies %v", rec.bodies)
+	}
+	srv, rec = fakeAnthropic(t, refuse("tool_choice"))
+	_, err := chatFor(srv, Compatible).Start(req).Next(context.Background(), func(string) {})
+	pe, ok := AsProviderError(err)
+	if !ok || pe.Code != CodeProviderError || rec.n() != 1 || !strings.Contains(pe.Msg, "(parameter tool_choice)") || strings.Contains(pe.Error(), "secret") {
+		t.Fatalf("%v %d", err, rec.n())
+	}
+	if got := paramName(`a"b`); got != "" {
+		t.Fatalf("paramName kept %q", got)
+	}
+}
+
 func TestRefusedParam(t *testing.T) {
 	for body, want := range map[string]refusal{
 		`{"error":{"param":"max_tokens","code":"unsupported_parameter"}}`:             {"max_tokens", "unsupported_parameter"},

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "person_detail",
+  "description": "One person and the open tasks with them (OpenSpec people).",
+  "type": "object",
+  "required": ["person", "open_tasks"],
+  "properties": {
+    "person": {"type": "object", "description": "see person"},
+    "open_tasks": {"type": "object", "description": "open tasks by group: waiting (longest first), talk and about", "properties": {"waiting": {"type": "array", "items": {"type": "object"}}, "talk": {"type": "array", "items": {"type": "object"}}, "about": {"type": "array", "items": {"type": "object"}}}}
+  }
+}

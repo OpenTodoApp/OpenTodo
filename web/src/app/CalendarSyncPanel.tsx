@@ -69,6 +69,7 @@ export const GOOGLE_HELP: Readonly<Record<string, { helpScreen: string }>> = {
   redirect_uri_mismatch: { helpScreen: 'calendar-sync/redirect_uri_mismatch' },
   base_url_mismatch: { helpScreen: 'calendar-sync/base_url_mismatch' },
   google_client_refused: { helpScreen: 'calendar-sync/google_client_refused' },
+  google_client_id_invalid: { helpScreen: 'calendar-sync/google_client_refused' },
   scope_not_granted: { helpScreen: 'calendar-sync/scope_not_granted' },
   caldav_api_disabled: { helpScreen: 'calendar-sync/caldav_api_disabled' },
 }
@@ -378,9 +379,10 @@ export function CalendarSyncPanel({ isOwner }: { isOwner: boolean }) {
           const { url } = await api.startGoogleCalendar(c?.id)
           window.location.assign(url)
         } catch (err) {
-          // A redirect address Google would refuse: say how to fix it instead of a bare error.
-          if (!(err instanceof ApiError) || err.code !== 'base_url_mismatch') throw err
-          setNotice({ text: err.message, help: GOOGLE_HELP.base_url_mismatch.helpScreen })
+          // A start Google would refuse (a redirect address, or a client ID Google never issued, #3795):
+          // say how to fix it instead of a bare error.
+          if (!(err instanceof ApiError) || (err.code !== 'base_url_mismatch' && err.code !== 'google_client_id_invalid')) throw err
+          setNotice({ text: err.message, help: (GOOGLE_HELP[err.code] ?? GOOGLE_HELP.google_client_refused).helpScreen })
         }
       })}
       onConnectMicrosoft={(c) => void run(async () => {
