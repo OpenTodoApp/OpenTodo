@@ -3682,6 +3682,7 @@
   "Pending": "In afwachting",
   "Pending invite links": "Uitstaande uitnodigingslinks",
   "People": "Personen",
+  "Go to People": "Ga naar Personen",
   "People can connect a CalDAV, Google or Microsoft calendar; tasks and events stay in step.": "Personen kunnen een CalDAV-, Google- of Microsoft-kalender verbinden; taken en afspraken blijven synchroon.",
   "People can send their notifications to ntfy, Pushover, Gotify or a webhook.": "Personen kunnen hun meldingen sturen naar ntfy, Pushover, Gotify of een webhook.",
   "People can subscribe to calendar addresses and get a private feed of their tasks.": "Personen kunnen zich abonneren op kalenderadressen en een privékanaal van hun taken krijgen.",

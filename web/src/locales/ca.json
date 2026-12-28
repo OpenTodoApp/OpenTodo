@@ -4159,6 +4159,7 @@
   "Pending": "Pendent",
   "Pending invite links": "Enllaços d’invitació pendents",
   "People": "Persones",
+  "Go to People": "Ves a Persones",
   "People can connect a CalDAV, Google or Microsoft calendar; tasks and events stay in step.": "Es pot connectar un calendari CalDAV, de Google o de Microsoft; les tasques i els esdeveniments queden sincronitzats.",
   "People can let an app or agent with a dedicated token change their tasks.": "Cada persona pot permetre que una aplicació o un agent amb un token dedicat canviï les seves tasques.",
   "People can send their notifications to ntfy, Pushover, Gotify or a webhook.": "Cada persona pot enviar les seves notificacions a ntfy, Pushover, Gotify o un webhook.",

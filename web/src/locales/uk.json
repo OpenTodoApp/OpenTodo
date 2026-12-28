@@ -4240,6 +4240,7 @@
   "Pending": "Очікує",
   "Pending invite links": "Активні запрошення",
   "People": "Люди",
+  "Go to People": "Перейти до людей",
   "People can connect GitHub, Jira, Linear and more; the server polls them.": "Користувачі можуть підключити GitHub, Jira, Linear та інші сервіси, а сервер періодично перевірятиме їх.",
   "People can connect a CalDAV, Google or Microsoft calendar; tasks and events stay in step.": "Люди можуть підключатися до календаря CalDAV, Google або Microsoft; завдання та події залишаються в курсі.",
   "People can let an app or agent with a dedicated token change their tasks.": "Люди можуть дозволити програмі або агенту з виділеним токеном змінювати їхні завдання.",

@@ -8528,6 +8528,9 @@
   "Go to Notes: every note with search, and the sidebar shows your notes": [
     "web/src/lib/shortcuts.ts"
   ],
+  "Go to People": [
+    "web/src/app/palette/registry.ts"
+  ],
   "Go to Projects": [
     "web/src/app/palette/registry.ts"
   ],
@@ -15304,6 +15307,7 @@
     "web/src/app/Sidebar.tsx",
     "web/src/app/SpaceSwitch.tsx",
     "web/src/app/UsersPanel.tsx",
+    "web/src/app/palette/entries.ts",
     "web/src/app/people/CircleForm.tsx",
     "web/src/app/people/PeopleScreen.tsx",
     "web/src/app/people/PersonPage.tsx",

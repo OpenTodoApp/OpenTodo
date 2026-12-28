@@ -20,6 +20,8 @@ Keep the people in your life beside your tasks, and see on one page what is open
 
 Open **People** from the sidebar's space switch and choose **New person**. A name is enough; a nickname, ways to reach them, a line about them and what to remember can follow. **Pin** in the ⋯ menu puts someone at the top of People and in the sidebar.
 
+**Find people** filters the list, and [search](search.md) (<kbd>Ctrl</kbd>+<kbd>K</kbd>) opens someone's page from anywhere.
+
 ## What is open with someone
 
 <picture><source srcset="images/people-person-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/people-person-light.webp" alt="Marco Rossi's page: Waiting on, To talk about and To do, and beside them when you were last in touch, his circle, his ties to Giulia and Lena, Lisbon with the time there, and his birthday in nine days."></picture>

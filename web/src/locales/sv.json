@@ -4110,6 +4110,7 @@
   "Pending": "Väntar",
   "Pending invite links": "Väntande inbjudningslänkar",
   "People": "Personer",
+  "Go to People": "Gå till Personer",
   "People can connect a CalDAV, Google or Microsoft calendar; tasks and events stay in step.": "Personer kan ansluta en CalDAV-, Google- eller Microsoft-kalender; uppgifter och händelser hålls i takt.",
   "People can let an app or agent with a dedicated token change their tasks.": "Personer kan låta en app eller agent med en egen token ändra deras uppgifter.",
   "People can send their notifications to ntfy, Pushover, Gotify or a webhook.": "Personer kan skicka sina aviseringar till ntfy, Pushover, Gotify eller en webhook.",

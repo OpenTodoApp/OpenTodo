@@ -3914,6 +3914,7 @@
   "Pending": "Ожидает",
   "Pending invite links": "Ожидающие ссылки-приглашения",
   "People": "Люди",
+  "Go to People": "Перейти в «Люди»",
   "People can connect a CalDAV, Google or Microsoft calendar; tasks and events stay in step.": "Люди могут подключать календарь CalDAV, Google или Microsoft; задачи и события остаются согласованными.",
   "People can send their notifications to ntfy, Pushover, Gotify or a webhook.": "Люди могут отправлять свои уведомления в ntfy, Pushover, Gotify или веб-хук.",
   "People can subscribe to calendar addresses and get a private feed of their tasks.": "Люди могут подписываться на адреса календарей и получать личную ленту своих задач.",

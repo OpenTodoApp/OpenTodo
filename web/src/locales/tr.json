@@ -3920,6 +3920,7 @@
   "Pending": "Bekliyor",
   "Pending invite links": "Bekleyen davet bağlantıları",
   "People": "Kişiler",
+  "Go to People": "Kişiler’e git",
   "People can connect a CalDAV, Google or Microsoft calendar; tasks and events stay in step.": "Kişiler CalDAV, Google veya Microsoft takvimi bağlayabilir; görevler ve etkinlikler eşitlenir.",
   "People can send their notifications to ntfy, Pushover, Gotify or a webhook.": "Kişiler bildirimlerini ntfy, Pushover, Gotify veya bir webhook’a gönderebilir.",
   "People can subscribe to calendar addresses and get a private feed of their tasks.": "Kişiler takvim adreslerine abone olup görevlerinin gizli bir akışını alabilir.",

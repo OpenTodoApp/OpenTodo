@@ -3990,6 +3990,7 @@
   "Pending": "Čeká",
   "Pending invite links": "Čekající zvací odkazy",
   "People": "Lidé",
+  "Go to People": "Přejít na Lidi",
   "People can connect a CalDAV, Google or Microsoft calendar; tasks and events stay in step.": "Lidé můžou připojit kalendář CalDAV, Google nebo Microsoft; úkoly a události zůstávají v souladu.",
   "People can send their notifications to ntfy, Pushover, Gotify or a webhook.": "Lidé můžou posílat svá oznámení na ntfy, Pushover, Gotify nebo webhook.",
   "People can subscribe to calendar addresses and get a private feed of their tasks.": "Lidé můžou odebírat kalendářové adresy a dostat soukromý feed svých úkolů.",

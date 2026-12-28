@@ -3615,6 +3615,7 @@
   "Pending": "Ausstehend",
   "Pending invite links": "Offene Einladungslinks",
   "People": "Personen",
+  "Go to People": "Zu Personen",
   "People can connect a CalDAV, Google or Microsoft calendar; tasks and events stay in step.": "Personen können einen CalDAV-, Google- oder Microsoft-Kalender verbinden; Aufgaben und Termine bleiben im Einklang.",
   "People can send their notifications to ntfy, Pushover, Gotify or a webhook.": "Alle können ihre Benachrichtigungen an ntfy, Pushover, Gotify oder einen Webhook senden.",
   "People can subscribe to calendar addresses and get a private feed of their tasks.": "Leute können Kalenderadressen abonnieren und einen privaten Feed ihrer Aufgaben erhalten.",

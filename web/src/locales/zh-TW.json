@@ -4160,6 +4160,7 @@
   "Pending": "待處理",
   "Pending invite links": "待處理的邀請連結",
   "People": "人員",
+  "Go to People": "前往人員",
   "People can connect a CalDAV, Google or Microsoft calendar; tasks and events stay in step.": "人員可連結 CalDAV、Google 或 Microsoft 行事曆；任務與活動即可保持同步。",
   "People can let an app or agent with a dedicated token change their tasks.": "人員可允許持有專屬權杖的應用程式或代理程式變更其任務。",
   "People can send their notifications to ntfy, Pushover, Gotify or a webhook.": "人員可將通知傳送至 ntfy、Pushover、Gotify 或 webhook。",

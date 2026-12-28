@@ -3654,6 +3654,7 @@
   "Pending": "保留中",
   "Pending invite links": "保留中の招待リンク",
   "People": "メンバー",
+  "Go to People": "メンバーへ移動",
   "People can connect a CalDAV, Google or Microsoft calendar; tasks and events stay in step.": "CalDAV、Google、Microsoft のカレンダーを接続でき、タスクと予定が同期されます。",
   "People can send their notifications to ntfy, Pushover, Gotify or a webhook.": "通知を ntfy、Pushover、Gotify、Webhook に送れます。",
   "People can subscribe to calendar addresses and get a private feed of their tasks.": "カレンダーのアドレスを購読して、自分のタスクの非公開フィードを受け取れます。",
