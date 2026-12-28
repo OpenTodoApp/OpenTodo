@@ -8700,6 +8700,14 @@
   "The diary and photos are not brought over.": "Дневник и фотографии не переносятся.",
   "Choose the file named Everything (JSON) from OpenTodo People.": "Выберите файл «Everything» (JSON) из OpenTodo People.",
   "Everyone in this file is already in People.": "Все люди из этого файла уже здесь.",
+  "Who you know, and what is open with them": "Кого вы знаете и что с ними не закрыто",
+  "Targets with a date and progress": "Цели с датой и прогрессом",
+  "A few aims for the quarter and the week": "Несколько задач на квартал и неделю",
+  "This week or next, without a date": "Эта неделя или следующая, без даты",
+  "Tasks by the energy they need": "Задачи по нужной им энергии",
+  "Billable work and the text for the invoice": "Оплачиваемая работа и текст для счёта",
+  "For everyone in this workspace": "Для всех в этом рабочем пространстве",
+  "Just for you": "Только для вас",
   "{n} completed": "Выполнено: {n}",
   "Hide completed": "Скрыть выполненные"
 }

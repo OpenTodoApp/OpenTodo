@@ -8700,6 +8700,14 @@
   "The diary and photos are not brought over.": "El diari i les fotos no s’importen.",
   "Choose the file named Everything (JSON) from OpenTodo People.": "Tria el fitxer «Everything» (JSON) d’OpenTodo People.",
   "Everyone in this file is already in People.": "Totes les persones d’aquest fitxer ja hi són.",
+  "Who you know, and what is open with them": "Qui coneixes, i què tens obert amb cadascú",
+  "Targets with a date and progress": "Fites amb data i progrés",
+  "A few aims for the quarter and the week": "Uns pocs objectius per al trimestre i la setmana",
+  "This week or next, without a date": "Aquesta setmana o la següent, sense data",
+  "Tasks by the energy they need": "Tasques segons l’energia que demanen",
+  "Billable work and the text for the invoice": "Feina facturable i el text de la factura",
+  "For everyone in this workspace": "Per a tothom en aquest espai de treball",
+  "Just for you": "Només per a tu",
   "{n} completed": "{n} completades",
   "Hide completed": "Amaga les completades"
 }

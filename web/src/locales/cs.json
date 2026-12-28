@@ -8700,6 +8700,14 @@
   "The diary and photos are not brought over.": "Deník a fotky se nepřenášejí.",
   "Choose the file named Everything (JSON) from OpenTodo People.": "Vyberte soubor „Everything“ (JSON) z OpenTodo People.",
   "Everyone in this file is already in People.": "Všichni z tohoto souboru už tu jsou.",
+  "Who you know, and what is open with them": "Koho znáte a co s nimi máte otevřené",
+  "Targets with a date and progress": "Cíle s datem a postupem",
+  "A few aims for the quarter and the week": "Pár cílů na čtvrtletí a týden",
+  "This week or next, without a date": "Tento nebo příští týden, bez data",
+  "Tasks by the energy they need": "Úkoly podle energie, kterou potřebují",
+  "Billable work and the text for the invoice": "Fakturovatelná práce a text na fakturu",
+  "For everyone in this workspace": "Pro všechny v tomto pracovním prostoru",
+  "Just for you": "Jen pro vás",
   "{n} completed": "Dokončeno: {n}",
   "Hide completed": "Skrýt dokončené"
 }

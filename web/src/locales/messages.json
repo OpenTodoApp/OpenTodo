@@ -406,6 +406,9 @@
   "A dot shows when this version has notes you have not read yet.": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "A few aims for the quarter and the week": [
+    "web/src/app/MoreFeaturesSheet.tsx"
+  ],
   "A few older notes come back each day, one at a time.": [
     "web/src/lib/settingsCopy.ts"
   ],
@@ -2993,6 +2996,9 @@
   ],
   "Billable tasks": [
     "web/src/app/menus/projectMenu.tsx"
+  ],
+  "Billable work and the text for the invoice": [
+    "web/src/app/MoreFeaturesSheet.tsx"
   ],
   "Billing": [
     "web/src/app/task-detail/BillingGroup.tsx",
@@ -8060,6 +8066,9 @@
   "For every project": [
     "web/src/app/FieldsDialog.tsx"
   ],
+  "For everyone in this workspace": [
+    "web/src/app/MoreFeaturesSheet.tsx"
+  ],
   "For everyone on this server": [
     "web/src/app/AgentAccountsSection.tsx",
     "web/src/app/AssistantsPanel.tsx",
@@ -9032,7 +9041,7 @@
     "web/src/app/FirstDay.tsx"
   ],
   "Hide this button": [
-    "web/src/app/MoreFeaturesEntry.tsx"
+    "web/src/app/MoreFeaturesSheet.tsx"
   ],
   "Hide this one": [
     "web/src/app/calendar/HideEventActions.tsx"
@@ -10073,6 +10082,9 @@
   ],
   "Just 2 minutes": [
     "web/src/app/habits/HabitForm.tsx"
+  ],
+  "Just for you": [
+    "web/src/app/MoreFeaturesSheet.tsx"
   ],
   "Just me": [
     "web/src/app/routines/RoutinesView.tsx"
@@ -11663,7 +11675,7 @@
     "web/src/app/surfaces/listParts.ts"
   ],
   "More features": [
-    "web/src/app/MoreFeaturesEntry.tsx"
+    "web/src/app/MoreFeaturesSheet.tsx"
   ],
   "More for {title}": [
     "web/src/app/review/CarryOver.tsx"
@@ -12196,7 +12208,9 @@
     "web/src/app/NotificationChannelEditor.tsx"
   ],
   "New": [
+    "web/src/app/FeatureTile.tsx",
     "web/src/app/FeedView.tsx",
+    "web/src/app/MoreFeaturesSheet.tsx",
     "web/src/app/routines/Starters.tsx"
   ],
   "New API token": [
@@ -13887,6 +13901,7 @@
     "web/src/app/DigestCard.tsx",
     "web/src/app/EmailInboxPanel.tsx",
     "web/src/app/EncryptionPanel.tsx",
+    "web/src/app/FeatureTile.tsx",
     "web/src/app/IssuesPanel.tsx",
     "web/src/app/LocationRemindersSettings.tsx",
     "web/src/app/NotificationChannels.tsx",
@@ -13894,7 +13909,6 @@
     "web/src/app/ShellNotifications.tsx",
     "web/src/app/SsoPanel.tsx",
     "web/src/app/TwoFactorPanel.tsx",
-    "web/src/app/WorkspaceFeatures.tsx",
     "web/src/app/WorkspaceLook.tsx",
     "web/src/app/assistant/AssistantSettings.tsx",
     "web/src/app/focus/FocusSettings.tsx",
@@ -14059,6 +14073,7 @@
     "web/src/app/ChannelRow.tsx",
     "web/src/app/EmailInboxPanel.tsx",
     "web/src/app/EncryptionPanel.tsx",
+    "web/src/app/FeatureTile.tsx",
     "web/src/app/IssuesPanel.tsx",
     "web/src/app/LocationRemindersSettings.tsx",
     "web/src/app/NotificationChannels.tsx",
@@ -14066,7 +14081,6 @@
     "web/src/app/ShellNotifications.tsx",
     "web/src/app/SsoPanel.tsx",
     "web/src/app/TwoFactorPanel.tsx",
-    "web/src/app/WorkspaceFeatures.tsx",
     "web/src/app/assistant/AssistantSettings.tsx",
     "web/src/app/settingsStatus.ts"
   ],
@@ -19303,7 +19317,8 @@
     "web/src/app/assistant/useAssistantConversation.ts"
   ],
   "Some switches need a connection to your server.": [
-    "web/src/app/FeaturesSettings.tsx"
+    "web/src/app/FeaturesSettings.tsx",
+    "web/src/app/MoreFeaturesSheet.tsx"
   ],
   "Someday": [
     "web/src/app/ParseChips.tsx",
@@ -20128,6 +20143,9 @@
   "Target date must be on or after start date.": [
     "web/src/app/goals/GoalForm.tsx"
   ],
+  "Targets with a date and progress": [
+    "web/src/app/MoreFeaturesSheet.tsx"
+  ],
   "Task": [
     "web/src/app/FieldColumns.tsx",
     "web/src/app/ShareCapture.tsx",
@@ -20254,6 +20272,9 @@
   ],
   "Tasks and projects without notes": [
     "web/src/app/notes/NotesPage.tsx"
+  ],
+  "Tasks by the energy they need": [
+    "web/src/app/MoreFeaturesSheet.tsx"
   ],
   "Tasks for a place, on a map": [
     "web/src/lib/features.ts"
@@ -22576,6 +22597,9 @@
     "web/src/lib/sectorNames.ts",
     "web/src/lib/stats.ts"
   ],
+  "This week or next, without a date": [
+    "web/src/app/MoreFeaturesSheet.tsx"
+  ],
   "This week, {count} of {target}": [
     "web/src/app/habits/TargetBar.tsx"
   ],
@@ -23398,7 +23422,6 @@
     "web/src/app/EncryptionPanel.tsx"
   ],
   "Turning these on needs a connection to your server.": [
-    "web/src/app/MoreFeaturesEntry.tsx",
     "web/src/app/Setup.tsx"
   ],
   "Twenty minutes: your areas, old someday items and the four-week trend.": [
@@ -24591,6 +24614,7 @@
     "web/src/app/palette/BarParts.tsx"
   ],
   "What each one does": [
+    "web/src/app/MoreFeaturesSheet.tsx",
     "web/src/app/WorkspaceFeatures.tsx"
   ],
   "What else is on your mind? Read each prompt and catch whatever comes up. Process it in the Inbox step afterwards.": [
@@ -24774,6 +24798,9 @@
   ],
   "Who you are on this server, and how much of the method the app shows.": [
     "web/src/app/SettingsView.tsx"
+  ],
+  "Who you know, and what is open with them": [
+    "web/src/app/MoreFeaturesSheet.tsx"
   ],
   "Whole goal": [
     "web/src/app/goals/GoalPage.tsx"

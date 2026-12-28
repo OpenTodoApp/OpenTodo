@@ -8700,6 +8700,14 @@
   "The diary and photos are not brought over.": "日记和照片不会导入。",
   "Choose the file named Everything (JSON) from OpenTodo People.": "请选择 OpenTodo People 的“Everything”(JSON) 文件。",
   "Everyone in this file is already in People.": "此文件中的所有人都已在这里。",
+  "Who you know, and what is open with them": "你认识的人，以及与他们相关的未完成事项",
+  "Targets with a date and progress": "带日期和进度的目标",
+  "A few aims for the quarter and the week": "本季度和本周的几个目标",
+  "This week or next, without a date": "本周或下周，无需日期",
+  "Tasks by the energy they need": "按所需精力安排任务",
+  "Billable work and the text for the invoice": "可计费的工作和发票文字",
+  "For everyone in this workspace": "适用于此工作区的所有人",
+  "Just for you": "仅限你自己",
   "{n} completed": "已完成 {n} 项",
   "Hide completed": "隐藏已完成"
 }

@@ -8700,6 +8700,14 @@
   "The diary and photos are not brought over.": "Le journal et les photos ne sont pas repris.",
   "Choose the file named Everything (JSON) from OpenTodo People.": "Choisissez le fichier « Everything » (JSON) d’OpenTodo People.",
   "Everyone in this file is already in People.": "Toutes les personnes de ce fichier sont déjà là.",
+  "Who you know, and what is open with them": "Les gens que vous connaissez, et ce qui reste ouvert avec eux",
+  "Targets with a date and progress": "Des cibles avec une date et une progression",
+  "A few aims for the quarter and the week": "Quelques objectifs pour le trimestre et la semaine",
+  "This week or next, without a date": "Cette semaine ou la prochaine, sans date",
+  "Tasks by the energy they need": "Les tâches selon l’énergie qu’elles demandent",
+  "Billable work and the text for the invoice": "Le travail facturable et le texte de la facture",
+  "For everyone in this workspace": "Pour tout le monde dans cet espace de travail",
+  "Just for you": "Rien que pour vous",
   "{n} completed": "{n} terminées",
   "Hide completed": "Masquer les terminées"
 }
