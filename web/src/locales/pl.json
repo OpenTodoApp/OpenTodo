@@ -8734,5 +8734,8 @@
   "Collapse all subtasks": "Zwiń wszystkie podzadania",
   "Expand all subtasks": "Rozwiń wszystkie podzadania",
   "Ring on time": "Dzwoń na czas",
-  "For phones that hold reminders back. Android lists them as alarms.": "Dla telefonów, które wstrzymują przypomnienia. Android pokazuje je jako alarmy."
+  "For phones that hold reminders back. Android lists them as alarms.": "Dla telefonów, które wstrzymują przypomnienia. Android pokazuje je jako alarmy.",
+  "Download a backup": "Pobierz kopię zapasową",
+  "Every account, task, note, file and setting, with all sign-in data. Keep it private.": "Każde konto, zadanie, notatka, plik i ustawienie, z danymi logowania wszystkich. Zachowaj ją w tajemnicy.",
+  "The whole server as it is now, in one file you can restore here or on another server.": "Cały serwer w obecnym stanie, w jednym pliku, który przywrócisz tutaj lub na innym serwerze."
 }

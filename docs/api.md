@@ -1402,6 +1402,12 @@ curl -sS "$OT/api/v1/backups" -H "Authorization: Bearer $TOKEN" | jq '.lastRun'
 
 **Test destination** — `POST /api/v1/backups/test` writes a small `opentodo-probe-<ms>.txt` object to the saved destination and deletes it again → 200 `{"ok":true}`. A destination failure is a 502 `destination_error` whose message is the destination's own (for example `s3 put opentodo/opentodo-probe-…: 403 Forbidden AccessDenied: …`). The server contacts a remote destination only for a test, a run, the archive list or a restore.
 
+**Download** — `GET /api/v1/export/archive` (owner, a session or an `admin` token, since the archive holds every account's credentials; a stale session gets `403 reauth_required`, a `full`, read or agent token `403 insufficient_scope`, members `403 forbidden`; refused on the demo) streams the whole server, as it is now, as one backup archive in the format `opentodo restore` and the web restore read: every account, workspace, task, note, comment, file and setting, with the sign-in data. With a backup passphrase it is encrypted with it (`application/octet-stream`, `….tar.gz.enc`), as scheduled backups are; without one it is `application/gzip`. A browser request another site started (a link, `Sec-Fetch-Mode: navigate`, a foreign `Origin` or `Sec-Fetch-Site`) gets `403 bad_origin`: the app fetches the file itself. One download runs at a time (`409 conflict`), and only with room for the database snapshot (`507 insufficient_storage`). The response carries `Cache-Control: no-store`, nothing is kept on the server, and the download is recorded as `export.requested` with format `archive` before it streams.
+
+```bash
+curl -sS -OJ "$OT/api/v1/export/archive" -H "Authorization: Bearer $ADMIN_TOKEN"
+```
+
 #### Restore from the web app
 
 The owner can restore the whole server from a backup without shell access (see [backups.md](backups.md#restore-from-the-web-app)). The flow is *prepare* (verify and preview, nothing changes), then *confirm* (the server restarts and applies it before reopening the database). Every route below needs the owner (403 `forbidden` otherwise, before anything is read or stored) and is refused on a demo instance.
@@ -2556,7 +2562,7 @@ In `usage`, `input` is fresh input, `cached` input read from the provider's prom
 
 A tenant of a host (see [host mode](self-hosting/host-mode.md)) answers like any server, with these differences. `GET /api/v1/auth/status` adds `"hosted": true`. Settings that belong to the operator answer `403 host_managed` before authentication: `/api/v1/settings/smtp*`, `/api/v1/settings/oidc*` and `/api/v1/backups*` for every method, and writes to `/api/v1/settings/mcp`, `/api/v1/settings/assistant*`, `/api/v1/settings/webhooks` and `/api/v1/settings/attachments`.
 
-`GET /api/v1/export/archive` (owner, a session or an `admin` token, since the archive holds every account's credentials; a stale session gets `403 reauth_required`, a `full` token `403 insufficient_scope`) streams the whole server as a backup archive (`application/gzip`, the format `opentodo restore` reads) and records `export.requested` with format `archive`. Read and agent tokens get `403 insufficient_scope`. The route does not exist on a self-hosted server.
+The owner's [download](#backups) `GET /api/v1/export/archive` works on a tenant too, never encrypted (the backup settings belong to the operator).
 
 The host answers these codes itself, before the tenant's server sees the request:
 

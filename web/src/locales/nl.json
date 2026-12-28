@@ -8734,5 +8734,8 @@
   "Collapse all subtasks": "Alle subtaken samenvouwen",
   "Expand all subtasks": "Alle subtaken uitvouwen",
   "Ring on time": "Op tijd afgaan",
-  "For phones that hold reminders back. Android lists them as alarms.": "Voor telefoons die herinneringen tegenhouden. Android toont ze als wekkers."
+  "For phones that hold reminders back. Android lists them as alarms.": "Voor telefoons die herinneringen tegenhouden. Android toont ze als wekkers.",
+  "Download a backup": "Een back-up downloaden",
+  "Every account, task, note, file and setting, with all sign-in data. Keep it private.": "Elk account, elke taak, notitie, elk bestand en elke instelling, met ieders inloggegevens. Houd het privé.",
+  "The whole server as it is now, in one file you can restore here or on another server.": "De hele server zoals hij nu is, in één bestand dat je hier of op een andere server kunt terugzetten."
 }

@@ -72,4 +72,26 @@ describe('hosted settings', () => {
     expect(off.container.textContent).toContain('offline')
     await off.unmount()
   })
+
+  // backups "Download a backup from the browser": a self-hosted owner gets the
+  // same archive on Settings → Server → Backups, and sees whether it is encrypted.
+  it('offers a self-hosted owner the download on the Backups page', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => url === '/api/v1/backups'
+      ? new Response(JSON.stringify({ enabled: false, destination: 'local', encrypted: true, schedule: { frequency: 'off', time: '03:00', weekday: 0 }, running: null, nextRunAt: null, lastRun: null, history: [] }), { status: 200 })
+      : new Response('{}', { status: 404 })))
+    const r = await render(<SettingsView user={owner} onLogout={() => {}} section="server" page="backups" />)
+    await waitFor(() => !!r.container.querySelector('[data-testid="backup-download"]'), 'the backup download')
+    const card = r.container.querySelector('[data-testid="backup-download"]')!
+    expect(card.textContent).toContain('sign-in data')
+    await waitFor(() => !!card.textContent?.includes('Encrypted with your passphrase'), 'the encryption state')
+    expect(r.container.querySelector('[data-testid="server-archive"]')).toBeNull()
+    await r.unmount()
+  })
+
+  it('says when the download is not encrypted', async () => {
+    const r = await render(<ServerArchiveView card="backup-download" encrypted={false} online busy={false} error={null} onDownload={() => {}} />)
+    expect(r.container.textContent).toContain('Not encrypted')
+    expect(r.container.textContent).toContain('Download a backup')
+    await r.unmount()
+  })
 })

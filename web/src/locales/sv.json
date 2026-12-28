@@ -8734,5 +8734,8 @@
   "Collapse all subtasks": "Fäll ihop alla deluppgifter",
   "Expand all subtasks": "Fäll ut alla deluppgifter",
   "Ring on time": "Ring i tid",
-  "For phones that hold reminders back. Android lists them as alarms.": "För telefoner som håller tillbaka påminnelser. Android visar dem som alarm."
+  "For phones that hold reminders back. Android lists them as alarms.": "För telefoner som håller tillbaka påminnelser. Android visar dem som alarm.",
+  "Download a backup": "Ladda ner en säkerhetskopia",
+  "Every account, task, note, file and setting, with all sign-in data. Keep it private.": "Alla konton, uppgifter, anteckningar, filer och inställningar, med allas inloggningsuppgifter. Håll den privat.",
+  "The whole server as it is now, in one file you can restore here or on another server.": "Hela servern som den är nu, i en fil som du kan återställa här eller på en annan server."
 }
