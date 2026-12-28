@@ -12,6 +12,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/ed25519"
+	"crypto/rand"
 	"crypto/sha256"
 	"crypto/subtle"
 	"embed"
@@ -20,7 +21,7 @@ import (
 	"errors"
 	"io"
 	"io/fs"
-	"math/rand/v2"
+	"math/big"
 	"mime"
 	"net/http"
 	"net/mail"
@@ -183,7 +184,13 @@ func New(o Options) *Service {
 		o.ClientIP = func(r *http.Request) string { return r.RemoteAddr }
 	}
 	if o.Later == nil {
-		o.Later = func(d time.Duration, f func()) { time.AfterFunc(rand.N(d), f) }
+		o.Later = func(d time.Duration, f func()) {
+			n, err := rand.Int(rand.Reader, big.NewInt(int64(d)))
+			if err != nil {
+				n = big.NewInt(int64(d)) // the latest moment tells nothing either
+			}
+			time.AfterFunc(time.Duration(n.Int64()), f)
+		}
 	}
 	if o.MailsAMonth <= 0 {
 		o.MailsAMonth = 280
