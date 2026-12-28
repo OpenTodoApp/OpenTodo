@@ -406,6 +406,9 @@
   "A dot shows when this version has notes you have not read yet.": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "A few aims for the quarter and the week": [
+    "web/src/app/MoreFeaturesSheet.tsx"
+  ],
   "A few older notes come back each day, one at a time.": [
     "web/src/lib/settingsCopy.ts"
   ],
@@ -911,6 +914,9 @@
     "web/src/app/ThemeAbout.tsx",
     "web/src/app/ThemeRow.tsx",
     "web/src/app/themes/EditorSections.tsx"
+  ],
+  "Above the clouds": [
+    "web/src/lib/backgroundPresets.ts"
   ],
   "Absolute path on the server. Empty: the backups folder inside the data directory.": [
     "web/src/app/BackupsPanel.tsx"
@@ -1938,6 +1944,9 @@
   "Allowed, counted toward the limit": [
     "web/src/app/assistant/AssistantSettings.tsx"
   ],
+  "Alpine lake": [
+    "web/src/lib/backgroundPresets.ts"
+  ],
   "Already first": [
     "web/src/app/AppearanceSection.tsx",
     "web/src/app/TabBarSettings.tsx",
@@ -2026,6 +2035,9 @@
   ],
   "Am I keeping up?": [
     "web/src/app/review/StatsView.tsx"
+  ],
+  "Amber waves": [
+    "web/src/lib/backgroundPresets.ts"
   ],
   "Amount": [
     "web/src/app/habits/AmountDialog.tsx"
@@ -2350,6 +2362,9 @@
   ],
   "Apps you connect to OpenTodo add themselves here.": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Arches": [
+    "web/src/lib/backgroundPresets.ts"
   ],
   "Archive": [
     "web/src/app/ArchivePrompt.tsx",
@@ -2994,6 +3009,9 @@
   "Billable tasks": [
     "web/src/app/menus/projectMenu.tsx"
   ],
+  "Billable work and the text for the invoice": [
+    "web/src/app/MoreFeaturesSheet.tsx"
+  ],
   "Billing": [
     "web/src/app/task-detail/BillingGroup.tsx",
     "web/src/lib/settingsCopy.ts"
@@ -3229,6 +3247,7 @@
   ],
   "Calendar": [
     "web/src/app/AppearanceSection.tsx",
+    "web/src/app/PreferencesPanels.tsx",
     "web/src/app/assistant/ChangeSetReview.tsx",
     "web/src/app/shortcuts/Spotlight.tsx",
     "web/src/app/sidebarDestinations.tsx",
@@ -3534,8 +3553,6 @@
     "web/src/app/PasswordSection.tsx"
   ],
   "Change picture": [
-    "web/src/app/AppearanceSection.tsx",
-    "web/src/app/WorkspaceLook.tsx",
     "web/src/app/profile/ProfileSection.tsx"
   ],
   "Change provider or key": [
@@ -3756,6 +3773,9 @@
   "Cheering for": [
     "web/src/app/habits/partners/PartnerSections.tsx"
   ],
+  "Cherry blossom": [
+    "web/src/lib/backgroundPresets.ts"
+  ],
   "Child": [
     "web/src/app/people/words.ts"
   ],
@@ -3926,10 +3946,6 @@
   ],
   "Choose one of the offered Anthropic models.": [
     "web/src/app/assistant/AssistantSettings.tsx"
-  ],
-  "Choose picture": [
-    "web/src/app/AppearanceSection.tsx",
-    "web/src/app/WorkspaceLook.tsx"
   ],
   "Choose read-only access or access that may make changes.": [
     "web/src/lib/i18n/errors.ts"
@@ -4879,6 +4895,10 @@
   "Could not save the note: {reason}": [
     "web/src/app/NotesEditor.tsx"
   ],
+  "Couldn't load that picture. Try again when you're online.": [
+    "web/src/app/AppearanceSection.tsx",
+    "web/src/app/WorkspaceLook.tsx"
+  ],
   "Count": [
     "web/src/lib/rules/sentence.ts",
     "web/src/lib/settingsCopy.ts"
@@ -5379,6 +5399,7 @@
     "web/src/app/BackupsPanel.tsx",
     "web/src/app/CalendarRange.tsx",
     "web/src/app/DigestCard.tsx",
+    "web/src/app/PreferencesPanels.tsx",
     "web/src/app/calendar/occurrenceMenu.tsx",
     "web/src/app/completed/CompletedOptionsBody.tsx",
     "web/src/app/people/DateLine.tsx",
@@ -6148,6 +6169,9 @@
   "Doing": [
     "web/src/app/themes/previewData.ts"
   ],
+  "Dolomites at dawn": [
+    "web/src/lib/backgroundPresets.ts"
+  ],
   "Don't store anything personal.": [
     "web/src/lib/demo.ts"
   ],
@@ -6387,6 +6411,9 @@
   ],
   "Due {n} d ago": [
     "web/src/app/UrgencyChip.tsx"
+  ],
+  "Dunes": [
+    "web/src/lib/backgroundPresets.ts"
   ],
   "Duplicate": [
     "web/src/app/TemplateDialogs.tsx",
@@ -8058,6 +8085,9 @@
   "For every project": [
     "web/src/app/FieldsDialog.tsx"
   ],
+  "For everyone in this workspace": [
+    "web/src/app/MoreFeaturesSheet.tsx"
+  ],
   "For everyone on this server": [
     "web/src/app/AgentAccountsSection.tsx",
     "web/src/app/AssistantsPanel.tsx",
@@ -8402,6 +8432,9 @@
   ],
   "Give your agent the endpoint and the token:": [
     "web/src/app/AgentAccountsSection.tsx"
+  ],
+  "Glass waves": [
+    "web/src/lib/backgroundPresets.ts"
   ],
   "Go to All projects: every project with its health, find a project, archived projects": [
     "web/src/lib/shortcuts.ts"
@@ -9027,7 +9060,7 @@
     "web/src/app/FirstDay.tsx"
   ],
   "Hide this button": [
-    "web/src/app/MoreFeaturesEntry.tsx"
+    "web/src/app/MoreFeaturesSheet.tsx"
   ],
   "Hide this one": [
     "web/src/app/calendar/HideEventActions.tsx"
@@ -10069,6 +10102,9 @@
   "Just 2 minutes": [
     "web/src/app/habits/HabitForm.tsx"
   ],
+  "Just for you": [
+    "web/src/app/MoreFeaturesSheet.tsx"
+  ],
   "Just me": [
     "web/src/app/routines/RoutinesView.tsx"
   ],
@@ -10492,6 +10528,9 @@
   ],
   "Latest value": [
     "web/src/app/goals/GoalForm.tsx"
+  ],
+  "Lavender": [
+    "web/src/lib/backgroundPresets.ts"
   ],
   "Layout": [
     "web/src/app/calendar/ProjectCalendar.tsx",
@@ -11566,6 +11605,9 @@
   "Missing on the server": [
     "web/src/app/task-detail/AttachmentsRow.tsx"
   ],
+  "Misty forest": [
+    "web/src/lib/backgroundPresets.ts"
+  ],
   "Mode": [
     "web/src/app/AppearanceSection.tsx",
     "web/src/app/palette/BarParts.tsx",
@@ -11606,6 +11648,7 @@
   ],
   "Month": [
     "web/src/app/CalendarRange.tsx",
+    "web/src/app/PreferencesPanels.tsx",
     "web/src/app/completed/CompletedOptionsBody.tsx",
     "web/src/app/goals/GoalPage.tsx",
     "web/src/app/habits/HabitPage.tsx",
@@ -11657,7 +11700,7 @@
     "web/src/app/surfaces/listParts.ts"
   ],
   "More features": [
-    "web/src/app/MoreFeaturesEntry.tsx"
+    "web/src/app/MoreFeaturesSheet.tsx"
   ],
   "More for {title}": [
     "web/src/app/review/CarryOver.tsx"
@@ -12190,7 +12233,9 @@
     "web/src/app/NotificationChannelEditor.tsx"
   ],
   "New": [
+    "web/src/app/FeatureTile.tsx",
     "web/src/app/FeedView.tsx",
+    "web/src/app/MoreFeaturesSheet.tsx",
     "web/src/app/routines/Starters.tsx"
   ],
   "New API token": [
@@ -13197,6 +13242,9 @@
   "Normal, Insert and Command modes with counts, {kbd}, {kbd2} and {kbd3}. This device only.": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "Northern lights": [
+    "web/src/lib/backgroundPresets.ts"
+  ],
   "Not": [
     "web/src/app/calendar/queryFilter.tsx",
     "web/src/app/filter/ConditionEditor.tsx",
@@ -13881,6 +13929,7 @@
     "web/src/app/DigestCard.tsx",
     "web/src/app/EmailInboxPanel.tsx",
     "web/src/app/EncryptionPanel.tsx",
+    "web/src/app/FeatureTile.tsx",
     "web/src/app/IssuesPanel.tsx",
     "web/src/app/LocationRemindersSettings.tsx",
     "web/src/app/NotificationChannels.tsx",
@@ -13888,7 +13937,6 @@
     "web/src/app/ShellNotifications.tsx",
     "web/src/app/SsoPanel.tsx",
     "web/src/app/TwoFactorPanel.tsx",
-    "web/src/app/WorkspaceFeatures.tsx",
     "web/src/app/WorkspaceLook.tsx",
     "web/src/app/assistant/AssistantSettings.tsx",
     "web/src/app/focus/FocusSettings.tsx",
@@ -14053,6 +14101,7 @@
     "web/src/app/ChannelRow.tsx",
     "web/src/app/EmailInboxPanel.tsx",
     "web/src/app/EncryptionPanel.tsx",
+    "web/src/app/FeatureTile.tsx",
     "web/src/app/IssuesPanel.tsx",
     "web/src/app/LocationRemindersSettings.tsx",
     "web/src/app/NotificationChannels.tsx",
@@ -14060,7 +14109,6 @@
     "web/src/app/ShellNotifications.tsx",
     "web/src/app/SsoPanel.tsx",
     "web/src/app/TwoFactorPanel.tsx",
-    "web/src/app/WorkspaceFeatures.tsx",
     "web/src/app/assistant/AssistantSettings.tsx",
     "web/src/app/settingsStatus.ts"
   ],
@@ -15449,6 +15497,7 @@
   ],
   "Plan": [
     "web/src/app/CalendarRange.tsx",
+    "web/src/app/PreferencesPanels.tsx",
     "web/src/app/calendar/PlanPanel.tsx",
     "web/src/lib/shortcuts.ts"
   ],
@@ -16175,6 +16224,7 @@
   ],
   "Quarter": [
     "web/src/app/CalendarRange.tsx",
+    "web/src/app/PreferencesPanels.tsx",
     "web/src/app/goals/GoalPage.tsx",
     "web/src/app/task-detail/SectorChoice.tsx",
     "web/src/lib/shortcuts.ts"
@@ -19245,6 +19295,9 @@
   "Snooze 10 minutes": [
     "web/src/app/RemindersField.tsx"
   ],
+  "Snowy dawn": [
+    "web/src/lib/backgroundPresets.ts"
+  ],
   "So you can tell your devices apart.": [
     "web/src/app/SecurityPanel.tsx"
   ],
@@ -19294,7 +19347,8 @@
     "web/src/app/assistant/useAssistantConversation.ts"
   ],
   "Some switches need a connection to your server.": [
-    "web/src/app/FeaturesSettings.tsx"
+    "web/src/app/FeaturesSettings.tsx",
+    "web/src/app/MoreFeaturesSheet.tsx"
   ],
   "Someday": [
     "web/src/app/ParseChips.tsx",
@@ -19716,6 +19770,9 @@
   "Still visible to the server: {PLAINTEXT_FIELDS}. Shared projects are not encrypted, and new projects cannot be shared while encryption is on.": [
     "web/src/app/EncryptionPanel.tsx"
   ],
+  "Stone in water": [
+    "web/src/lib/backgroundPresets.ts"
+  ],
   "Stop": [
     "web/src/app/FeatureOff.tsx",
     "web/src/app/TrackingIndicator.tsx",
@@ -19958,6 +20015,9 @@
   "Sunken surface": [
     "web/src/app/themes/tokenNames.ts"
   ],
+  "Sunset at sea": [
+    "web/src/lib/backgroundPresets.ts"
+  ],
   "Super Productivity (backup JSON)": [
     "web/src/app/ImportScreen.tsx"
   ],
@@ -20119,6 +20179,9 @@
   "Target date must be on or after start date.": [
     "web/src/app/goals/GoalForm.tsx"
   ],
+  "Targets with a date and progress": [
+    "web/src/app/MoreFeaturesSheet.tsx"
+  ],
   "Task": [
     "web/src/app/FieldColumns.tsx",
     "web/src/app/ShareCapture.tsx",
@@ -20245,6 +20308,9 @@
   ],
   "Tasks and projects without notes": [
     "web/src/app/notes/NotesPage.tsx"
+  ],
+  "Tasks by the energy they need": [
+    "web/src/app/MoreFeaturesSheet.tsx"
   ],
   "Tasks for a place, on a map": [
     "web/src/lib/features.ts"
@@ -22567,6 +22633,9 @@
     "web/src/lib/sectorNames.ts",
     "web/src/lib/stats.ts"
   ],
+  "This week or next, without a date": [
+    "web/src/app/MoreFeaturesSheet.tsx"
+  ],
   "This week, {count} of {target}": [
     "web/src/app/habits/TargetBar.tsx"
   ],
@@ -23389,7 +23458,6 @@
     "web/src/app/EncryptionPanel.tsx"
   ],
   "Turning these on needs a connection to your server.": [
-    "web/src/app/MoreFeaturesEntry.tsx",
     "web/src/app/Setup.tsx"
   ],
   "Twenty minutes: your areas, old someday items and the four-week trend.": [
@@ -23499,6 +23567,9 @@
   ],
   "Under 30 min": [
     "web/src/lib/filters.ts"
+  ],
+  "Under water": [
+    "web/src/lib/backgroundPresets.ts"
   ],
   "Understood": [
     "web/src/app/quickadd/SheetBar.tsx",
@@ -24503,6 +24574,7 @@
   ],
   "Week": [
     "web/src/app/CalendarRange.tsx",
+    "web/src/app/PreferencesPanels.tsx",
     "web/src/app/completed/CompletedOptionsBody.tsx",
     "web/src/app/goals/GoalPage.tsx",
     "web/src/app/task-detail/SectorChoice.tsx",
@@ -24581,6 +24653,7 @@
     "web/src/app/palette/BarParts.tsx"
   ],
   "What each one does": [
+    "web/src/app/MoreFeaturesSheet.tsx",
     "web/src/app/WorkspaceFeatures.tsx"
   ],
   "What else is on your mind? Read each prompt and catch whatever comes up. Process it in the Inbox step afterwards.": [
@@ -24662,6 +24735,9 @@
   ],
   "What’s next?": [
     "web/src/app/menus/useProjectMenu.tsx"
+  ],
+  "Wheat field": [
+    "web/src/lib/backgroundPresets.ts"
   ],
   "When": [
     "web/src/app/AuditPanel.tsx",
@@ -24764,6 +24840,9 @@
   ],
   "Who you are on this server, and how much of the method the app shows.": [
     "web/src/app/SettingsView.tsx"
+  ],
+  "Who you know, and what is open with them": [
+    "web/src/app/MoreFeaturesSheet.tsx"
   ],
   "Whole goal": [
     "web/src/app/goals/GoalPage.tsx"
@@ -25417,6 +25496,9 @@
   ],
   "Your own names for the four levels. p1 to p4 still work when you type.": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Your own picture": [
+    "web/src/app/BackgroundGallery.tsx"
   ],
   "Your own projects stay yours and show in {workspace}:": [
     "web/src/app/WorkspaceGeneral.tsx"

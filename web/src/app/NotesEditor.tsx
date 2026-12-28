@@ -734,14 +734,21 @@ function linkClicks() {
     return a ? linkHrefAt(pv, a) : ''
   }
   const open = (event: Event, href: string) => { event.preventDefault(); openAppLink(href); return true }
+  // A press that opens the link: a plain one while the note is not being written in, or Ctrl/Cmd.
+  const press = (pv: EditorView, event: MouseEvent) => {
+    const a = (event.target as HTMLElement).closest?.('a')
+    pressed = a && pv.editable && event.button === 0 && ((!pv.hasFocus() && plain(event)) || event.metaKey || event.ctrlKey) ? a : null
+    if (!pressed) return false
+    event.preventDefault()
+    return true
+  }
   return {
-    mousedown: (pv: EditorView, event: MouseEvent) => {
-      const a = (event.target as HTMLElement).closest?.('a')
-      pressed = a && pv.editable && !pv.hasFocus() && plain(event) ? a : null
-      if (!pressed) return false
-      event.preventDefault()
-      return true
-    },
+    // Taken at the pointer's press, before the mouse events: a browser that restyles a link
+    // when it is pressed (Vivaldi's "Allow Text Selection in Links") makes the editor redraw
+    // it, and the press and the click then miss it (GitHub issue #3711). Cancelling the press
+    // also keeps the caret out and the focus where it was. A finger has its own taps.
+    pointerdown: (pv: EditorView, event: PointerEvent) => event.pointerType !== 'touch' && press(pv, event),
+    mousedown: press,
     click: (pv: EditorView, event: MouseEvent) => {
       const a = (event.target as HTMLElement).closest('a')
       const away = !!a && a === pressed && plain(event)

@@ -306,11 +306,11 @@ export function tasksForView(scope: ListScope, allTasks: readonly Task[], projec
     case 'someday':
       return all.filter((task) => !task.completed_at && isSomeday(task) && !assignedToSomeoneElse(task, me)).sort(compareByPosition)
     case 'anytime': {
-      // A subtask follows its parent (anytime-follows-parent): out while a task above it is not available.
+      // A subtask follows its parent (anytime-follows-dated-parent): out while a task above it is planned or blocked.
       const byId = taskIndexOf(allTasks)
       const blocked = liveBlocked(allTasks)
       return all.filter((task) => inAnytime(task, today) && !assignedToSomeoneElse(task, me)
-        && !heldBack(task, (id) => byId.get(id), today, (id) => blocked.has(id))).sort(compareByPosition)
+        && !heldBack(task, (id) => byId.get(id), (id) => blocked.has(id))).sort(compareByPosition)
     }
     case 'completed':
       // The logbook pages through every completion (completed-date-filters D4);
@@ -384,7 +384,7 @@ export function patchViewTasks(prev: Task[], changes: readonly TaskChange[], sco
       const { taskOf, blocked, blocksAParent } = ctx
       if (changes.some((c) => ctx.hasChildren(c.id) || blocksAParent(c.id))) return null
       return patchOrdered(prev, changes, (task) => shown(task) && inAnytime(task, today) && !assignedToSomeoneElse(task, me)
-        && !heldBack(task, taskOf, today, blocked), compareByPosition)
+        && !heldBack(task, taskOf, blocked), compareByPosition)
     }
     case 'completed':
       return patchOrdered(prev, changes, (task) => shown(task) && listedClosed(task), byDone)
