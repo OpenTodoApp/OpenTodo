@@ -24,7 +24,7 @@ const DeniedPeople = "people_not_allowed"
 
 // peopleTools need Caller.SeesPeople, beside the write gate for the writes.
 var peopleTools = map[string]bool{
-	"list_people": true, "get_person": true, "create_person": true, "update_person": true, "link_task_to_person": true, "tie_people": true,
+	"list_people": true, "get_person": true, "create_person": true, "update_person": true, "link_task_to_person": true, "tie_people": true, "merge_people": true,
 }
 
 // SeesPeople reports whether the people tools are offered to this caller.
@@ -95,6 +95,7 @@ func init() {
 			object(nil, map[string]any{
 				"query":        map[string]any{"type": "string", "maxLength": 200, "description": "Only people whose name or nickname holds these words, whatever their case."},
 				"to_hear_from": map[string]any{"type": "boolean", "description": "Only the people it is time to hear from, the longest over the rhythm of their circles first."},
+				"maybe_same":   map[string]any{"type": "boolean", "description": "Also give maybe_same: the pairs of saved people who may be one and the same."},
 			})),
 		read: (*Registry).listPeople,
 	})
@@ -128,6 +129,11 @@ func init() {
 				"kind": map[string]any{"type": "string", "maxLength": persons.MaxTieKind, "description": "One of " + strings.Join(persons.TieKinds, ", ") + ", or another word; empty takes the tie away."},
 			}), false, true, []string{"kind"}, false)
 	}, plan: (*Registry).planTiePeople})
+	register(tool{def: func(Caller) Definition {
+		return writeDef("merge_people", "Merge two people",
+			"Make two kept people who are the same one: keep_id keeps their name and takes what is kept about other_id, their tasks, ties and links in notes; other_id is gone. Only when the user says they are the same person."+personNote,
+			object([]string{"keep_id", "other_id"}, map[string]any{"keep_id": personIDProp, "other_id": personIDProp}), true, false, nil, false)
+	}, plan: (*Registry).planMergePeople})
 }
 
 type personText struct {
@@ -326,6 +332,10 @@ func (r *Registry) listPeople(ctx context.Context, userID string, a args) (map[s
 	if err != nil {
 		return nil, err
 	}
+	same, err := a.boolean("maybe_same")
+	if err != nil {
+		return nil, err
+	}
 	b, err := r.book(ctx, userID)
 	if err != nil {
 		return nil, err
@@ -358,7 +368,11 @@ func (r *Registry) listPeople(ctx context.Context, userID string, a args) (map[s
 	if total > MaxItems {
 		out = out[:MaxItems]
 	}
-	return map[string]any{"people": out, "circles": t.out(), "total": total, "today": t.today, "server_time": r.serverTime()}, nil
+	res := map[string]any{"people": out, "circles": t.out(), "total": total, "today": t.today, "server_time": r.serverTime()}
+	if same {
+		res["maybe_same"] = maybeSame(b)
+	}
+	return res, nil
 }
 
 func (r *Registry) getPerson(ctx context.Context, c Caller, a args) (map[string]any, error) {
@@ -373,7 +387,11 @@ func (r *Registry) getPerson(ctx context.Context, c Caller, a args) (map[string]
 	}
 	p, err := shown(b, id)
 	if err != nil {
-		return nil, err
+		// The id of one merged into another, as a note may still hold it.
+		if p = b.Now(id); p == nil || p.Bool("private") {
+			return nil, err
+		}
+		id = p.String("id")
 	}
 	t, err := r.touch(ctx, userID, b)
 	if err != nil {
@@ -390,7 +408,7 @@ func (r *Registry) getPerson(ctx context.Context, c Caller, a args) (map[string]
 	row := personRow(p, open, t, true)
 	row.Untrusted.Ties = tiesOut(b.Ties(ties, id), false)
 	out["person"], out["circles"] = row, t.out()
-	if _, out["linked_from"], err = r.noteLinks(ctx, c, notelinks.KindPerson, id); err != nil {
+	if _, out["linked_from"], err = r.noteLinks(ctx, c, notelinks.KindPerson, append([]string{id}, stringList(p, "merged_ids")...)...); err != nil {
 		return nil, err
 	}
 	return out, nil

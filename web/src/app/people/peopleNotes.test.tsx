@@ -8,6 +8,7 @@ import { db, useDatabase } from '../../lib/db'
 import { connectedNow, resetLinkIndex } from '../../lib/noteLinks'
 import { createNote } from '../../lib/noteOps'
 import { createProject, mutate, resetDeviceId } from '../../lib/ops'
+import { mergePeople } from '../../lib/peopleMergeActions'
 import { createPerson, deletePerson } from '../../lib/personActions'
 import { setPeopleOn } from '../../lib/peoplePrefs'
 import { setCurrentUserId } from '../../lib/sharing'
@@ -114,4 +115,18 @@ describe('the notes on a person\'s page', () => {
     expect(r.container.querySelector('.linked-refs')).toBeNull()
     await r.unmount()
   })
+})
+
+// people-merge D3
+it('a link to somebody merged leads to who they are now, on whose page the note is listed', async () => {
+  const [marta, twin] = [await add('Marta Ferri'), await add('Marta F.')]
+  await createNote({ title: 'Studio', description: `Ask [Marta](?person=${twin.id})`, project_id: null })
+  await mergePeople(marta, twin)
+  const link = await render(<Markdown source={`[x](?person=${twin.id})`} />)
+  await waitFor(() => link.container.querySelector('.note-ref')?.textContent === 'Marta Ferri', 'her name now')
+  await link.unmount()
+  const page = await render(<PeopleScreen id={twin.id} />)
+  await waitFor(() => !!page.container.querySelector(`[data-person-page="${marta.id}"]`), 'her page')
+  await waitFor(() => !!page.container.textContent?.includes('Studio'), 'the note')
+  await page.unmount()
 })

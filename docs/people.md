@@ -42,6 +42,10 @@ A person's page lists your open tasks with them, from every workspace:
 
 A task that already waits on a typed name appears on the page of the one person with that name or nickname. When two people share it, it appears on neither until you choose one.
 
+## The same person twice
+
+When two people may be the same, because of their name, an email address or a number, People asks above the list. **Compare** shows them side by side: choose the **Name to keep**, then **Merge**. Everything else of both stays, with the tasks, ties and links in notes; another name or town goes under **To remember**. **Two different people** is remembered, and nobody is ever merged without you. ⋯ → **Merge with…** on someone's page merges two that were not suggested. Undo brings both back.
+
 ## In your notes
 
 Type `[[` and a name in a note of your own to link to someone: `[[ada` offers Ada Rossi, and the link opens her page and follows her name. In a shared project's notes nobody is offered. With People off, or once you delete her, the link reads as plain muted text. Under your open tasks with someone, their page lists the **Notes** that link to them, and under **Unlinked mentions** those that only name them; **Link** links the name, except in a shared project's note. More in [Link notes, tasks and projects](note-links.md).
@@ -112,8 +116,8 @@ People are yours alone: they sync to your devices and never to other members, no
 
 ## Let AI apps see them
 
-AI apps you connect see nobody until you turn on **Settings → AI → AI apps → Let AI apps see my people**. An app may then read your people, their circles, dates, gift ideas, places, ties and details, the tasks open with each and the notes that link to them, and with a token that can make changes also add and change people and link tasks to them. An app that lists your calendar's events is told which saved people are in them, never who else is. **Hide from AI apps** in a person's ⋯ menu keeps that person out of every answer about people, a circle shows only with somebody else in it, and a tie with them shows nowhere; a task that waits on them, or a note you wrote about them, still shows the name, as it does for one you type. The [in-app assistant](assistant.md) and [agent accounts](mcp.md#agent-accounts) never see them, and with end-to-end encryption neither does an app. The tools are in [AI assistants (MCP)](mcp.md#people).
+AI apps you connect see nobody until you turn on **Settings → AI → AI apps → Let AI apps see my people**. An app may then read your people, their circles, dates, gift ideas, places, ties and details, the tasks open with each and the notes that link to them, and with a token that can make changes also add, change and merge people and link tasks to them. An app that lists your calendar's events is told which saved people are in them, never who else is. **Hide from AI apps** in a person's ⋯ menu keeps that person out of every answer about people, a circle shows only with somebody else in it, and a tie with them shows nowhere; a task that waits on them, or a note you wrote about them, still shows the name, as it does for one you type. The [in-app assistant](assistant.md) and [agent accounts](mcp.md#agent-accounts) never see them, and with end-to-end encryption neither does an app. The tools are in [AI assistants (MCP)](mcp.md#people).
 
 ## From the terminal and the API
 
-[`ot people`](cli.md#people) lists, adds and changes people, links tasks to them, ties them to each other, keeps circles, says whom to hear from, lists the notes about someone and brings in contacts from an address book; the [HTTP API](api.md#people) does the same with a full-access token.
+[`ot people`](cli.md#people) lists, adds and changes people, links tasks to them, ties them to each other, finds and merges duplicates, keeps circles, says whom to hear from, lists the notes about someone and brings in contacts from an address book; the [HTTP API](api.md#people) does the same with a full-access token.

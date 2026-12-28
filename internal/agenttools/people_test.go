@@ -242,3 +242,34 @@ func TestPeopleToolsTies(t *testing.T) {
 		t.Fatalf("untied = %+v", got.Untrusted.Ties)
 	}
 }
+
+// people-merge D5: two people become one, hidden people stay out, and a note's
+// link to the one who is gone leads to the one who stays.
+func TestPeopleToolsMerge(t *testing.T) {
+	f := newFixture(t)
+	c := withPeople(agent("u1"))
+	f.put("u1", "person", "marta", map[string]any{"name": "Marta Ferri", "created_at": 1})
+	f.put("u1", "person", "twin", map[string]any{"name": "marta ferri", "about": "Potter", "created_at": 2})
+	f.put("u1", "person", "hidden", map[string]any{"name": "Marta Ferri", "private": true, "created_at": 3})
+	f.put("u1", "note", "n1", map[string]any{"title": "Studio", "description": "Ask [Marta](?person=twin)", "created_at": 1})
+	pairs := f.mustCall(c, "list_people", map[string]any{"maybe_same": true})["maybe_same"].([]samePair)
+	if len(pairs) != 1 || pairs[0].People[0].ID != "marta" || pairs[0].People[1].ID != "twin" {
+		t.Fatalf("pairs = %+v", pairs)
+	}
+	for _, a := range []map[string]any{{"keep_id": "marta", "other_id": "hidden"}, {"keep_id": "none", "other_id": "marta"}} {
+		if _, err := f.call(c, "merge_people", a); codeOf(err) != "not_found" {
+			t.Errorf("%v = %v", a, err)
+		}
+	}
+	if _, err := f.call(c, "merge_people", map[string]any{"keep_id": "marta", "other_id": "marta"}); !isArgErr(err) {
+		t.Errorf("herself = %v", err)
+	}
+	f.mustCall(c, "merge_people", map[string]any{"keep_id": "marta", "other_id": "twin"})
+	out := f.mustCall(c, "get_person", map[string]any{"id": "twin"})
+	if p := out["person"].(personOut); p.ID != "marta" || p.Untrusted.About != "Potter" {
+		t.Fatalf("merged = %+v", p)
+	}
+	if from := out["linked_from"].([]linkedFromOut); len(from) != 1 || from[0].ID != "n1" {
+		t.Fatalf("notes = %+v", from)
+	}
+}
