@@ -11,9 +11,9 @@
 ## 2. Client
 
 - [x] 2.1 The same rules, birthdays from a file, and actions with undo. Verify: `npx vitest run src/lib/touch.test.ts src/lib/vcard.test.ts`.
-- [ ] 2.2 A person's page and form, circles, and Today in the drawing chosen (D4). Verify: `npx vitest run src/app/people`, `make shots`.
+- [x] 2.2 A person's page and form, circles, and Today in the drawing chosen (D4). Verify: `npx vitest run src/app/people`, `make shots`.
 
 ## 3. Close
 
 - [x] 3.1 `docs/people.md`, `api.md`, `cli.md`, `mcp.md`; translations; changelog. Verify: `make docs-check`, `make i18n-check`.
-- [ ] 3.2 Security review of the diff, a second review by a fresh agent, findings fixed; `make bundle-budget`; CI green.
+- [x] 3.2 Security review of the diff, a second review by a fresh agent, findings fixed; `make bundle-budget`; CI green.
