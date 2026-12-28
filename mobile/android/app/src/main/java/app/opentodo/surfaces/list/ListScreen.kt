@@ -191,7 +191,7 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier, 
                             onOpen = { surface.open(item.row.route) },
                             onHold = {
                                 haptic("selection")
-                                drag.arm(item.key, topOf(list, item.key), item.reorderable) { surface.openMenu(ListMenu.Row(item.row, item.section)) }
+                                drag.arm(item.key, topOf(list, item.key), item.reorderable, menu = { surface.openMenu(ListMenu.Row(item.row, item.section)) }, size = sizeOf(list, item.key))
                             },
                             onAction = { id -> item.row.actions.firstOrNull { it.id == id }?.let { surface.act(it, item.section) } },
                             held = drag.key == item.key,

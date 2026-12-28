@@ -669,7 +669,8 @@ export const api = {
   deleteCalendarConnection: (id: string) => request<void>('DELETE', `/api/v1/calendar-sync/connections/${encodeURIComponent(id)}`),
   readContacts: (from: AddressBook) => request<{ contacts: PersonInput[] }>('POST', '/api/v1/people/contacts', from),
   syncCalendarConnection: (id: string) =>
-    request<{ ok: boolean; reason?: string; run?: CalendarSyncRun; connection: CalendarConnection }>('POST', `/api/v1/calendar-sync/connections/${encodeURIComponent(id)}/sync`),
+    // A sync reads the calendars and writes a cycle (up to 2 min, calsync.CycleTimeout): more than a request's 30 s (#3871).
+    request<{ ok: boolean; reason?: string; run?: CalendarSyncRun; connection: CalendarConnection }>('POST', `/api/v1/calendar-sync/connections/${encodeURIComponent(id)}/sync`, undefined, false, { timeoutMs: 3 * 60_000 }),
   startGoogleCalendar: (connectionId?: string) =>
     request<{ url: string }>('POST', '/api/v1/calendar-sync/google/start', connectionId ? { connection_id: connectionId } : {}),
   getMicrosoftClient: () => request<MicrosoftClientSetting>('GET', '/api/v1/settings/calendar-sync/microsoft'),
