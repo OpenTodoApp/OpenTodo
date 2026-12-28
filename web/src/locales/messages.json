@@ -18168,7 +18168,6 @@
     "web/src/app/rules/RuleFields.tsx",
     "web/src/app/task-detail/Facets.tsx",
     "web/src/app/task-detail/useTaskFacts.tsx",
-    "web/src/app/views/DisplayPanel.tsx",
     "web/src/lib/rules/proposal.ts",
     "web/src/lib/rules/sentence.ts",
     "web/src/lib/shortcuts.ts"
@@ -18213,6 +18212,9 @@
   ],
   "Sections in a project, one per line": [
     "web/src/lib/rules/sentence.ts"
+  ],
+  "Section|group": [
+    "web/src/app/views/DisplayPanel.tsx"
   ],
   "Sector": [
     "web/src/app/task-detail/WhenControl.tsx"

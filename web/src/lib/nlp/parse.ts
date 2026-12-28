@@ -354,6 +354,7 @@ export function parse(line: string, ctx: ParseContext): ParseResult {
   // A bare month ("September") is replaced by a later complete date phrase (quick-add-month-and-every-other D1).
   let date: { value: string; span: Span; bare?: true } | null = null
   let time: { value: string; date?: string; minutes?: number; span: Span } | null = null
+  let dateEnd = -1 // the token after the date phrase: a dotted time there needs no "at" word (#3870)
   let project: { id: string; span: Span } | null = null
   let priority: { value: Priority; span: Span } | null = null
   let estimate: { value: number; span: Span } | null = null
@@ -485,6 +486,7 @@ export function parse(line: string, ctx: ParseContext): ParseResult {
     let dm: DateMatch | null = date && !date.bare ? null : matchDateAt(tokens, i, dctx)
     // After a bare month only a complete date phrase counts; another bare month stays text.
     if (date && dm?.bare) dm = null
+    dctx.dottedAt = date && !date.bare && i === dateEnd ? i : -1
     let tm: TimeMatch | null = time ? null : matchTimeAt(tokens, i, dctx) ?? matchByTimeAt(tokens, i, dctx)
     let rm: RecurrenceMatch | null = matchRecurrenceAt(tokens, i, dctx)
     // After the first rule only a literal match still counts (it keeps "cada 2 lunes" whole).
@@ -515,6 +517,7 @@ export function parse(line: string, ctx: ParseContext): ParseResult {
     } else if (dm && dSpan && (!tm || dm.to >= tm.to)) {
       date = { value: dm.date, span: dSpan, bare: dm.bare }
       i = partAfter(dm.to)
+      dateEnd = i
     } else if (tm && tSpan) {
       time = { value: tm.time, date: tm.date, minutes: tm.minutes, span: tSpan }
       i = tm.to

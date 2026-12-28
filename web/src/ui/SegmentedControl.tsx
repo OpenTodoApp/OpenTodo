@@ -5,7 +5,7 @@
 // equal columns as wide as the longest label (a grid, not flex-1 items, which split
 // the room evenly and cut the longer label even with room to spare); they truncate
 // only when the row itself has no more room. With `labels="selected"` (habits-space D1)
-// every option has an icon: the unselected ones are squares named in their tooltip,
+// every option has an icon: the unselected ones are 44 px wide (an easier target, #3834), named in their tooltip,
 // the selected one takes the rest of the row with its icon and name.
 import { useRef, type KeyboardEvent } from 'react'
 import { selectionHaptic, useTouchPress } from './touchPress'
@@ -73,9 +73,9 @@ export function SegmentedControl<T extends string>({ options, value, onChange, l
             <Tooltip key={o.id} label={o.label}>
               <button ref={(el) => { refs.current[o.id] = el }} type="button" role="radio" aria-checked={on} aria-label={o.label} tabIndex={on || (none && i === 0) ? 0 : -1} disabled={disabled}
                 data-segment={o.id} onPointerDown={press.down} onClick={() => { const touch = press.byTouch(); if (on) return; if (touch) selectionHaptic(); onChange(o.id) }}
-                className={`touch-target flex min-h-6 min-w-7 items-center justify-center gap-1.5 rounded-chip py-0.5 text-meta font-medium outline-none
+                className={`touch-target flex min-h-6 items-center justify-center gap-1.5 rounded-chip py-0.5 text-meta font-medium outline-none
                   transition-[flex-grow,background-color,color,box-shadow] duration-(--duration-ui) focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed
-                  ${on ? 'min-w-0 grow px-2.5 bg-surface text-strong shadow-1 forced-colors:border forced-colors:border-[Highlight]' : 'shrink-0 grow-0 px-0 text-muted pointer-fine:hover:text-default'}`}>
+                  ${on ? 'min-w-0 grow px-2.5 bg-surface text-strong shadow-1 forced-colors:border forced-colors:border-[Highlight]' : 'min-w-11 shrink-0 grow-0 px-0 text-muted pointer-fine:hover:text-default'}`}>
                 {o.icon && <Icon name={o.icon} />}
                 {on && <span className="min-w-0 truncate" aria-hidden data-segment-label>{o.label}</span>}
               </button>

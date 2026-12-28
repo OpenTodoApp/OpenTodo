@@ -4306,6 +4306,7 @@
   "Second-factor code rejected": "双重验证码被拒绝",
   "Secret key": "密钥",
   "Secret refused": "密钥被拒绝",
+  "Section|group": "按分组",
   "Section": "分组",
   "Section archived": "分组已归档",
   "Section flow changed": "分组流程已更改",

@@ -65,6 +65,9 @@ internal class ListDrag {
     /** Where the finger holds the row: its distance from the row's top. */
     var grab by mutableFloatStateOf(0f)
         private set
+    /** The held row's height in the list, so the lifted copy is exactly as tall (#3843); 0 when unknown. */
+    var size by mutableFloatStateOf(0f)
+        private set
     private var pressed = false
     private var start = 0f
     private var reorderable = false
@@ -74,9 +77,10 @@ internal class ListDrag {
      * A hold on the row [key] whose top is at [top]: a move after it drags it when [reorderable];
      * a release opens [menu]. A hold with no finger down (the screen reader's) opens the menu at once.
      */
-    fun arm(key: String, top: Float?, reorderable: Boolean, menu: () -> Unit) {
+    fun arm(key: String, top: Float?, reorderable: Boolean, menu: () -> Unit, size: Float = 0f) {
         if (!pressed) return menu()
         this.key = key
+        this.size = size
         this.reorderable = reorderable
         this.menu = menu
         start = finger
@@ -143,6 +147,9 @@ internal fun aimOf(list: LazyListState, items: List<ListItem>, key: String, y: F
 
 /** The top of the row [key] in the list, when it is on screen. */
 internal fun topOf(list: LazyListState, key: String): Float? = list.layoutInfo.visibleItemsInfo.firstOrNull { it.key == key }?.let { list.top(it) }
+
+/** The height of the row [key] in the list, or 0 when it is not laid out. */
+internal fun sizeOf(list: LazyListState, key: String): Float = list.layoutInfo.visibleItemsInfo.firstOrNull { it.key == key }?.size?.toFloat() ?: 0f
 
 /**
  * What a drag draws over the list (android-list-drag): the line where the row lands, or the
@@ -213,6 +220,8 @@ internal fun BoxScope.DragLayer(drag: ListDrag, list: LazyListState, items: List
         Modifier.zIndex(2f)
             .offset { IntOffset(0, (drag.finger - drag.grab).roundToInt()) }
             .padding(horizontal = Tokens.Space.PAGE_GUTTER.dp).fillMaxWidth()
+            // As tall as the held row: never the list's whole height (#3843).
+            .then(if (drag.size > 0f) Modifier.height(with(density) { drag.size.toDp() }) else Modifier)
             .graphicsLayer { shadowElevation = 8.dp.toPx(); shape = CARD_SHAPE; clip = true }
             .background(kit.color("selected"))
             .clearAndSetSemantics {}
