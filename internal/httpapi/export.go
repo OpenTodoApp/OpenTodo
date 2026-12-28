@@ -158,23 +158,9 @@ func (s *Server) streamExport(ctx context.Context, r *http.Request, w io.Writer,
 		{key: "project_prefs", entity: "project_prefs", prep: identity},
 		{key: "forms", entity: "form", prep: identity}, // desks' request forms (desk-forms), their links stay out
 	}
-	// The REST collections: each page is annotated like a REST read, then the
-	// body version — a read's precondition, not data — is dropped, keeping the
-	// pending appends (notes-overview D13).
 	for plural, entity := range opsync.Plural {
 		members = append(members, exportMember{key: plural, entity: entity, prep: func(page []opsync.Entity) ([]any, error) {
-			if err := s.annotateProjects(ctx, entity, page...); err != nil {
-				return nil, err
-			}
-			out := make([]any, len(page))
-			for i, e := range page {
-				delete(e, "body_version")
-				if entity == "note" {
-					delete(e, "pinned") // told from user_prefs' favourites, exported above
-				}
-				out[i] = e
-			}
-			return out, nil
+			return s.exportCollectionPage(ctx, entity, page)
 		}})
 	}
 	// What the in-app assistant remembers (assistant-memory D1): personal, deleted
@@ -343,6 +329,25 @@ func (s *Server) exportWorkspaces(ctx context.Context, uid string) ([]map[string
 			e["members"], e["groups"] = members, ws.Groups
 		}
 		out = append(out, e)
+	}
+	return out, nil
+}
+
+// exportCollectionPage annotates a page of a REST collection like a REST read,
+// then drops what is not the entity's data: the body version, a read's
+// precondition (the pending appends stay, notes-overview D13), and a note's pin,
+// told from the favourites the export carries in user_prefs (notes-sheets D8).
+func (s *Server) exportCollectionPage(ctx context.Context, entity string, page []opsync.Entity) ([]any, error) {
+	if err := s.annotateProjects(ctx, entity, page...); err != nil {
+		return nil, err
+	}
+	out := make([]any, len(page))
+	for i, e := range page {
+		delete(e, "body_version")
+		if entity == "note" {
+			delete(e, "pinned")
+		}
+		out[i] = e
 	}
 	return out, nil
 }
