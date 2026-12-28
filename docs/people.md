@@ -20,6 +20,8 @@ Keep the people in your life beside your tasks, and see on one page what is open
 
 Open **People** from the sidebar's space switch and choose **New person**. A name is enough; a nickname, ways to reach them, a line about them and what to remember can follow. **Pin** in the ⋯ menu puts someone at the top of People and in the sidebar.
 
+**Find people** filters the list, and [search](search.md) (<kbd>Ctrl</kbd>+<kbd>K</kbd>) opens someone's page from anywhere.
+
 ## What is open with someone
 
 A person's page lists your open tasks with them, from every workspace:

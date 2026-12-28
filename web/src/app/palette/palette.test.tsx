@@ -9,9 +9,11 @@ import { prepare, prepareQuery, matchPrepared } from '../../ui'
 import { applyCatalog, t } from '../../lib/i18n/catalog'
 import { labelOf, secondaryOf, type Entry } from './entries'
 import { createProject, createTask, resetDeviceId } from '../../lib/ops'
+import { createPerson } from '../../lib/personActions'
+import { setPeopleOn } from '../../lib/peoplePrefs'
 import { recordPick } from '../../lib/pickRank'
-import type { Task, User } from '../../lib/types'
-import { flush, key, render, type, waitFor } from '../../ui/test-utils'
+import type { Person, Task, User } from '../../lib/types'
+import { click, flush, key, render, type, waitFor } from '../../ui/test-utils'
 import { registerListState, type ListState } from '../listActions'
 import { navigate, parseRoute, routePath } from '../router'
 import { Shell } from '../Shell'
@@ -77,6 +79,31 @@ describe('opening (1.1)', () => {
   })
 })
 
+// people-search
+describe('people', () => {
+  it('lists a saved person with their face and opens their page, only while People is on', async () => {
+    const { id } = await createPerson({ name: 'Marta Ferri', nickname: '', ways: [], about: 'Potter', remember: '' })
+    navigate({ view: 'inbox' })
+    const r = await render(<CommandPalette user={user} onClose={() => {}} showShortcuts={() => {}} />)
+    await waitFor(() => !!field())
+    // The Undo of adding her names her too, so a person is told by her face.
+    const found = () => document.querySelector<HTMLElement>('[data-palette] [role="option"]:has([data-initials="MF"])')
+    await type(field(), 'marta')
+    await waitFor(() => options().some((o) => o.includes('Add “marta” as a task')), 'the results')
+    expect(found()).toBeNull()
+    expect(options().some((o) => o.includes('Go to People'))).toBe(false)
+    await act(async () => { await setPeopleOn(true) })
+    await type(field(), 'go to people')
+    await waitFor(() => options().some((o) => o.includes('Go to People')), 'the command')
+    await type(field(), 'marta')
+    await waitFor(() => !!found(), 'the person')
+    expect(found()!.textContent).toContain('Potter')
+    await click(found()!)
+    await waitFor(() => location.pathname === `/people/${id}`, 'her page')
+    await r.unmount()
+  })
+})
+
 describe('index (2.1)', () => {
   const entries = (tasks: Task[]) => buildEntries({ tasks, projects: [], labels: [], views: [], user: null })
   const finds = (q: string, label: string, secondary = '') => matchPrepared(prepareQuery(q), prepare(label, secondary), label.length).tier > 0
@@ -123,6 +150,21 @@ describe('index (2.1)', () => {
     const [e] = entries([task({ id: 'x', title: 'eyJjaXBoZXJ0ZXh0', description: 'eyJub3Rlcw', _e2ee: { raw: { title: 'eyJjaXBoZXJ0ZXh0' } } } as unknown as Partial<Task>)])
     expect(e.label).toBe('[Cannot decrypt]')
     expect(e.secondary).not.toContain('eyJ')
+  })
+  // people-search D1, D3
+  it('finds a person by name, nickname, number and town, never by what to remember or by ciphertext', () => {
+    const person = (over: object) => ({ id: 'm', name: 'Marta Ferri', nickname: 'Marti', about: 'Potter', remember: 'Allergic to nuts', gifts: 'A record', lives_in: 'Lisbon', ways: [{ kind: 'phone', label: '', value: '+39 02 5550 0142' }], position: 0, created_at: 0, deleted_at: null, _clock: {}, ...over }) as unknown as Person
+    const list = buildEntries({ tasks: [], projects: [], labels: [], views: [], user: null, people: [person({ _e2ee: { wire: {}, raw: {} } }), person({ id: 'n', name: 'Nora Diaz', nickname: 'eyJuaWNr', about: 'Plumber', lives_in: 'eyJsaXZl', _e2ee: { raw: { nickname: 'eyJuaWNr', lives_in: 'eyJsaXZl' } } }), person({ id: 'g', name: 'Gone', deleted_at: 1 }), person({ id: 'x', name: 'eyJuYW1l', about: 'eyJhYm91dA', _e2ee: { raw: { name: 'eyJuYW1l' } } })] })
+    const marta = list.find((e) => e.key === 'person:m')!
+    const text = [secondaryOf(marta, false), marta.keywords].join(' ')
+    expect(list).toHaveLength(3)
+    for (const q of ['mart', 'marti', 'potter', '5550 0142', 'lisbon']) expect([q, finds(q, marta.label, text)]).toEqual([q, true])
+    for (const q of ['nuts', 'record']) expect([q, finds(q, marta.label, text)]).toEqual([q, false])
+    // One field this device cannot read hides that field, not the rest.
+    const nora = list.find((e) => e.key === 'person:n')!
+    expect([nora.secondary, nora.keywords]).toEqual(['Plumber', '+39 02 5550 0142'])
+    const sealed = list.find((e) => e.key === 'person:x')!
+    expect([sealed.label, sealed.secondary, sealed.keywords]).toEqual(['[Cannot decrypt]', undefined, undefined])
   })
   it('folds 5 000 tasks quickly', () => {
     const many = Array.from({ length: 5000 }, (_, i) => task({ id: `t${i}`, title: `Task number ${i} with a longer title`, description: 'some notes here' }))
