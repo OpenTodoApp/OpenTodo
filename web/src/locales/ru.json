@@ -8616,5 +8616,7 @@
   "This address book has more than 5,000 contacts.": "В этой адресной книге больше 5000 контактов.",
   "This address book is empty.": "Эта адресная книга пуста.",
   "Other address book…": "Другая адресная книга…",
-  "vCard file (.vcf)…": "Файл vCard (.vcf)…"
+  "vCard file (.vcf)…": "Файл vCard (.vcf)…",
+  "{n} completed": "Выполнено: {n}",
+  "Hide completed": "Скрыть выполненные"
 }

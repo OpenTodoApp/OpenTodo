@@ -8616,5 +8616,7 @@
   "This address book has more than 5,000 contacts.": "此通讯录的联系人超过 5,000 个。",
   "This address book is empty.": "此通讯录是空的。",
   "Other address book…": "其他通讯录…",
-  "vCard file (.vcf)…": "vCard 文件 (.vcf)…"
+  "vCard file (.vcf)…": "vCard 文件 (.vcf)…",
+  "{n} completed": "已完成 {n} 项",
+  "Hide completed": "隐藏已完成"
 }

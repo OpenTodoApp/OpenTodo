@@ -8616,5 +8616,7 @@
   "This address book has more than 5,000 contacts.": "Ce carnet d’adresses contient plus de 5 000 contacts.",
   "This address book is empty.": "Ce carnet d’adresses est vide.",
   "Other address book…": "Un autre carnet d’adresses…",
-  "vCard file (.vcf)…": "Fichier vCard (.vcf)…"
+  "vCard file (.vcf)…": "Fichier vCard (.vcf)…",
+  "{n} completed": "{n} terminées",
+  "Hide completed": "Masquer les terminées"
 }

@@ -8616,5 +8616,7 @@
   "This address book has more than 5,000 contacts.": "يحتوي دفتر العناوين هذا على أكثر من 5000 جهة اتصال.",
   "This address book is empty.": "دفتر العناوين هذا فارغ.",
   "Other address book…": "دفتر عناوين آخر…",
-  "vCard file (.vcf)…": "ملف vCard (‎.vcf)…"
+  "vCard file (.vcf)…": "ملف vCard (‎.vcf)…",
+  "{n} completed": "{n} مكتملة",
+  "Hide completed": "إخفاء المكتملة"
 }
