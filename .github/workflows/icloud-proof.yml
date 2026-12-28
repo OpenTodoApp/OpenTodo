@@ -58,19 +58,21 @@ jobs:
           xcrun simctl install "$sim" mobile/icloudproof/build/dd/Build/Products/Debug-iphonesimulator/OpenTodoProof.app
           xcrun simctl launch --stdout="$PWD/shots/out.txt" --stderr="$PWD/shots/err.txt" "$sim" $app
           health
-          sleep 25
-          xcrun simctl io "$sim" screenshot shots/first.png
+          for at in 20 60 120; do
+            sleep $((at - ${last:-0})); last=$at
+            xcrun simctl io "$sim" screenshot shots/first-$at.png
+          done
           xcrun simctl terminate "$sim" $app
           xcrun simctl launch "$sim" $app
           health
-          sleep 15
+          sleep 30
           xcrun simctl io "$sim" screenshot shots/again.png
           health
-      - name: Why it stopped
-        if: failure() && matrix.sdk == 'iphonesimulator'
+      - name: What it did
+        if: always() && matrix.sdk == 'iphonesimulator'
         run: |
           cp ~/Library/Logs/DiagnosticReports/OpenTodoProof* shots/ || true
-          xcrun simctl spawn booted log show --last 5m --style compact --predicate 'process == "OpenTodoProof"' | tail -400 > shots/log.txt || true
+          xcrun simctl spawn booted log show --last 5m --style compact --predicate 'process == "OpenTodoProof" OR process BEGINSWITH "com.apple.WebKit"' | grep -iE 'error|fail|crash|terminat|denied|OpenTodoProof.*(CloudKit|CKSync)' | tail -600 > shots/log.txt || true
       - name: Device app, unsigned
         if: matrix.sdk == 'iphoneos'
         run: |

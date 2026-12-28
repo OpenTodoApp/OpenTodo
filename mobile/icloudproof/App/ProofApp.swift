@@ -110,6 +110,9 @@ final class Boot: ObservableObject {
                 await WKWebsiteDataStore.default().httpCookieStore.setCookie(cookie)
                 AppModel.shared.connect(Server.origin)
                 state = .ready
+                #if DEBUG
+                PageReport.start()
+                #endif
                 await CloudSync.shared.start()
             } catch { state = .failed(error.localizedDescription) }
         }
@@ -148,3 +151,39 @@ final class ProofDelegate: NSObject, UIApplicationDelegate {
         }
     }
 }
+
+#if DEBUG
+/// Writes what the web page is doing to stderr, for the build that runs with nobody watching.
+@MainActor
+private enum PageReport {
+    static func start() {
+        Task {
+            for _ in 0..<12 {
+                try? await Task.sleep(for: .seconds(10))
+                await write()
+            }
+        }
+    }
+
+    private static func write() async {
+        let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
+        guard let web = windows.lazy.compactMap({ find($0) }).first else { return say("no web view") }
+        let script = """
+        JSON.stringify({ready: document.readyState, title: document.title, text: (document.body?.innerText ?? '').slice(0, 300),
+          root: document.getElementById('root')?.innerHTML.length, scripts: [...document.scripts].map(s => s.src).slice(0, 5),
+          files: performance.getEntriesByType('resource').map(e => e.name.split('/').pop() + ' ' + e.responseStatus + ' ' + Math.round(e.duration)).slice(-12)})
+        """
+        let page = (try? await web.evaluateJavaScript(script)) as? String
+        say("url \(web.url?.absoluteString ?? "none") loading \(web.isLoading) progress \(web.estimatedProgress) alpha \(web.alpha) frame \(web.frame) page \(page ?? "no answer")")
+    }
+
+    private static func find(_ view: UIView) -> WKWebView? {
+        if let web = view as? WKWebView { return web }
+        return view.subviews.lazy.compactMap { find($0) }.first
+    }
+
+    private static func say(_ line: String) {
+        FileHandle.standardError.write(Data("page: \(line)\n".utf8))
+    }
+}
+#endif
