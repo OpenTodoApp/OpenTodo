@@ -8727,5 +8727,7 @@
   "Couldn't load that picture. Try again when you're online.": "No se pudo cargar la imagen. Inténtalo de nuevo cuando tengas conexión.",
   "{n} completed": "{n} completadas",
   "Hide completed": "Ocultar completadas",
+  "Collapse all subtasks": "Contraer todas las subtareas",
+  "Expand all subtasks": "Expandir todas las subtareas",
   "Go to People": "Ir a Personas"
 }

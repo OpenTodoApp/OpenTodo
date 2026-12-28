@@ -8727,5 +8727,7 @@
   "Couldn't load that picture. Try again when you're online.": "Resim yüklenemedi. Çevrimiçi olduğunda yeniden dene.",
   "{n} completed": "{n} tamamlandı",
   "Hide completed": "Tamamlananları gizle",
+  "Collapse all subtasks": "Tüm alt görevleri daralt",
+  "Expand all subtasks": "Tüm alt görevleri genişlet",
   "Go to People": "Kişiler’e git"
 }

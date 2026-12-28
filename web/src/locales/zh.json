@@ -8727,5 +8727,7 @@
   "Couldn't load that picture. Try again when you're online.": "无法加载该图片。请在联网后重试。",
   "{n} completed": "已完成 {n} 项",
   "Hide completed": "隐藏已完成",
+  "Collapse all subtasks": "折叠所有子任务",
+  "Expand all subtasks": "展开所有子任务",
   "Go to People": "前往“人员”"
 }

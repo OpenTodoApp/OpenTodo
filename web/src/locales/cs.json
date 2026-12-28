@@ -8727,5 +8727,7 @@
   "Couldn't load that picture. Try again when you're online.": "Obrázek se nepodařilo načíst. Zkuste to znovu, až budete online.",
   "{n} completed": "Dokončeno: {n}",
   "Hide completed": "Skrýt dokončené",
+  "Collapse all subtasks": "Sbalit všechny podúkoly",
+  "Expand all subtasks": "Rozbalit všechny podúkoly",
   "Go to People": "Přejít na Lidi"
 }

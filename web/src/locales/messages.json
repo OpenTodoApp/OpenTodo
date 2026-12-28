@@ -4229,6 +4229,9 @@
     "web/src/app/ProjectsView.tsx",
     "web/src/app/SidebarProjects.tsx"
   ],
+  "Collapse all subtasks": [
+    "web/src/app/task-list/useListScreen.tsx"
+  ],
   "Collapse or expand the sidebar (from 1024 px)": [
     "web/src/lib/shortcuts.ts"
   ],
@@ -7420,6 +7423,9 @@
   "Expand all": [
     "web/src/app/ProjectsView.tsx",
     "web/src/app/SidebarProjects.tsx"
+  ],
+  "Expand all subtasks": [
+    "web/src/app/task-list/useListScreen.tsx"
   ],
   "Expand subtasks": [
     "web/src/app/TaskRow.tsx",

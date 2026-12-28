@@ -8727,5 +8727,7 @@
   "Couldn't load that picture. Try again when you're online.": "無法載入該圖片。請在連線後再試一次。",
   "{n} completed": "已完成 {n} 項",
   "Hide completed": "隱藏已完成",
+  "Collapse all subtasks": "收合所有子任務",
+  "Expand all subtasks": "展開所有子任務",
   "Go to People": "前往人員"
 }

@@ -15,7 +15,7 @@ import type { Review, Task, UserPrefs } from './types'
 import { applyBatch } from './undo'
 import { USER_PREFS_ID } from './userPrefs'
 
-/** What the rules read: the review row, the preferences, the logical today and the tasks (at least the focused ones and the one pressed). */
+/** What the rules read: the review row, the preferences, the logical today and the tasks (at least the focused ones, their occurrence records and the one pressed). */
 export interface FocusContext {
   review: (Pick<Review, 'focus' | 'focus_date'> & Partial<Pick<Review, 'focus_slots'>>) | null | undefined
   prefs: Partial<UserPrefs> | null | undefined
@@ -23,13 +23,18 @@ export interface FocusContext {
   tasks: readonly Task[]
 }
 
-/** The context for `ids` from the local rows (the menus): the focused tasks and the given ones. */
+/** The context for `ids` from the local rows (the menus): the focused tasks, their occurrence records and the given tasks. */
 export async function readFocusContext(ids: readonly string[]): Promise<FocusContext> {
   const [review, prefs] = await Promise.all([db.review.get(REVIEW_ID), db.userPrefs.get(USER_PREFS_ID)])
   const today = logicalToday()
-  const want = [...new Set([...storedFocus(review, today), ...ids])]
-  const tasks = (await db.tasks.bulkGet(want)).filter((x): x is Task => !!x)
-  return { review, prefs, today, tasks }
+  const focused = storedFocus(review, today)
+  const want = [...new Set([...focused, ...ids])]
+  // A series stays open when completed; its occurrence records tell us if it is done today.
+  const [rows, occurrences] = await Promise.all([
+    db.tasks.bulkGet(want),
+    db.tasks.where('series_id').anyOf(focused).toArray(),
+  ])
+  return { review, prefs, today, tasks: [...rows.filter((x): x is Task => !!x), ...occurrences] }
 }
 
 export type FocusOutcome =
@@ -40,13 +45,12 @@ export type FocusOutcome =
   /** Bento without a usable estimate: ask for a slot. */
   | { kind: 'choose'; task: Task }
 
-const open = (tasks: readonly Task[]) => tasks.filter((x) => !x.completed_at && !x.deleted_at)
 const leftText = (task: Task) => t('{title} left today’s focus.', { title: task.title })
 const fullBento = () => t('Every slot is full. Take one out first.')
 
-/** Today's Bento as the rules see it: completed and deleted tasks are out, without a write. */
+/** Today's Bento as shown on Today: completed, deleted and repeating tasks done today are out, without a write. */
 export function bentoOf(ctx: FocusContext) {
-  return readBento(ctx.review, ctx.today, open(ctx.tasks))
+  return readBento(ctx.review, ctx.today, focusTasks(ctx.review, ctx.today, ctx.tasks))
 }
 
 async function writeThree(ctx: FocusContext, ids: string[], text: string): Promise<FocusOutcome> {
