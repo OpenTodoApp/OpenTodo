@@ -54,6 +54,21 @@ afterEach(() => {
 })
 
 describe('the channel host', () => {
+  it('reports a native pull as queued while the local account is unconfirmed', async () => {
+    asShell()
+    const r = await render(<ShellChannelGate />)
+    try {
+      await waitFor(() => events().includes('ready'), 'ready')
+      fromShell({ id: 'pull', kind: 'intent', name: 'sync' })
+      const answer = () => sent.find((m) => m.id === 'pull' && m.kind === 'answer')
+      await waitFor(() => answer() !== undefined, 'sync answered')
+      expect(answer()?.data).toEqual({ status: 'queued' })
+      expect(vi.mocked(fetch).mock.calls.some(([url]) => String(url).endsWith('/api/v1/sync'))).toBe(false)
+    } finally {
+      await r.unmount()
+    }
+  })
+
   it('loads nothing outside a shell with surfaces and a schema', async () => {
     for (const [caps, schema] of [[['widgets'], 1], [['surfaces'], null]] as const) {
       asShell([...caps], schema)

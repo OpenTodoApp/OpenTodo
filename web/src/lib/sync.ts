@@ -100,6 +100,7 @@ let activeExchangeProgress: { at: number } | null = null
 let debounce: ReturnType<typeof setTimeout> | null = null
 let timer: ReturnType<typeof setInterval> | null = null
 let started = false
+let awaitingAccount = false
 /** True until notifications were fetched once in this session (task-assignment). */
 let needNotifications = true
 /** When ops held back by a server limit were last offered again (multi-tenant-host). */
@@ -219,7 +220,18 @@ export function pushPendingNotes(): void {
   if (noteQuiet || noteMaxWait) fireNotePush()
 }
 
+/**
+ * The app can show a local copy before it knows which account the server will
+ * use. Hold manual pulls as well as scheduled requests. Once allowed, startSync
+ * already exchanges the entire outbox. A standalone client can still sync once.
+ */
+export function holdSyncForAccount(): () => void {
+  awaitingAccount = true
+  return () => { awaitingAccount = false }
+}
+
 export function requestSync(delay = 250): void {
+  if (awaitingAccount) return
   // Another tab runs the sync loop: ask it (one tab syncs).
   if (started && !leader && channel) {
     post({ type: 'sync' })
@@ -230,6 +242,7 @@ export function requestSync(delay = 250): void {
 }
 
 export function syncNow(): Promise<void> {
+  if (awaitingAccount) return Promise.resolve()
   if (started && !leader && channel) return syncViaLeader()
   if (running) {
     again = true
@@ -964,6 +977,7 @@ export function stopSync(): void {
  * status, refusal notice and held-ops retry, as after a fresh import.
  */
 resettable('sync', () => {
+  awaitingAccount = false
   if (started) stopSync()
   lastHeldRetry = 0
   heldReason = null
