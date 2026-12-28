@@ -44,7 +44,7 @@ func (p *PreparedExport) Write(w io.Writer) error {
 
 // Close removes the snapshot and lets the next download start.
 func (p *PreparedExport) Close() {
-	os.Remove(p.snap)
+	_ = os.Remove(p.snap) // a leftover is swept by sweepTemp
 	p.s.exportMu.Unlock()
 }
 
