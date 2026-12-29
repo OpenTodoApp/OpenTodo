@@ -153,6 +153,53 @@ func TestPeopleContacts(t *testing.T) {
 	}
 }
 
+// people-update: ot people contacts says what changed, and --update takes it over.
+func TestPeopleContactsUpdate(t *testing.T) {
+	h := newHarness(t)
+	h.loginAdmin()
+	card := func(name, tel, more string) string {
+		return "BEGIN:VCARD\r\nFN:" + name + "\r\nTEL;TYPE=CELL:" + tel + "\r\n" + more + "END:VCARD\r\n"
+	}
+	book := calsynctest.NewContacts(card("Marta Ferri", "+39 340 777 0199", ""), card("Marta Bianchi", "+39 333 555 0142", "BDAY:1986-05-03\r\n"), card("Ada", "+44 20 5550 1234", "TITLE:Vet\r\n"), card("Ada", "+44 20 5550 1234", "NICKNAME:Addie\r\n"), card("Zoe", "+39 02 555 0100", ""))
+	defer book.Close()
+	h.apiJSON("PUT", "/api/v1/settings/calendar-sync", map[string]any{"enabled": true})
+	h.apiJSON("PUT", "/api/v1/settings/webhooks", map[string]any{"allowPrivate": true})
+	for name, tel := range map[string]string{"Marta Ferri": "+39 347 000 1111", "Marta B": "333 555 0142", "Ada": "+44 20 5550 1234"} {
+		h.apiJSON("POST", "/api/v1/people", map[string]any{"name": name, "remember": "Tea", "ways": []map[string]string{{"kind": "phone", "label": "mobile", "value": tel}}})
+	}
+	ask := func(args ...string) string {
+		h.stdin = "app-pass\n"
+		return h.mustRun(append([]string{"people", "contacts", "--address", book.URL, "--user", "me"}, args...)...)
+	}
+	if got := ask(); !strings.Contains(got, "changed: mobile: +39 340 777 0199, was +39 347 000 1111") || !strings.Contains(got, "name: Marta Bianchi, was Marta B; birthday: 1986-05-03") {
+		t.Fatalf("list = %q", got)
+	}
+	// Everybody: without who is known by name alone, and nobody is added.
+	ask("--update", "--all")
+	got := h.mustRun("people", "--json")
+	for _, want := range []string{"Marta Bianchi", "1986-05-03", "Addie", "Vet", "+39 347 000 1111"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("after --update --all without %q: %s", want, got)
+		}
+	}
+	if strings.Contains(got, "Zoe") || strings.Count(got, "Tea") != 3 {
+		t.Errorf("after --update --all = %s", got)
+	}
+	ask("ferri", "--update", "--dry-run")
+	if got := h.mustRun("people", "--json"); strings.Contains(got, "0199") {
+		t.Errorf("a dry run changed somebody: %s", got)
+	}
+	if got := ask("ferri", "--update"); !strings.Contains(got, "updated: mobile") {
+		t.Errorf("--update = %q", got)
+	}
+	if got := h.mustRun("people", "--json"); !strings.Contains(got, "0199") || strings.Contains(got, "0001111") || strings.Contains(got, "000 1111") {
+		t.Errorf("after ferri = %s", got)
+	}
+	if got := ask(); strings.Contains(got, "changed:") {
+		t.Errorf("said again: %q", got)
+	}
+}
+
 // people-in-touch: circles, days, who to hear from and heard.
 func TestPeopleTouch(t *testing.T) {
 	h := newHarness(t)

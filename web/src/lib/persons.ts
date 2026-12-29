@@ -187,13 +187,3 @@ export function findPeople(people: readonly Person[], query: string): Person[] {
   if (!q) return [...people]
   return people.filter((p) => [p.name, p.nickname, ...waysOf(p).map((w) => w.value)].some((s) => personKey(s).includes(q)))
 }
-
-/** Whether a person of a file is one already saved: the same name, and an email or phone in common. */
-export function alreadySaved(people: readonly Person[]): (who: { name: string; ways: readonly PersonWay[] }) => boolean {
-  const keys = (name: string, ways: readonly PersonWay[]) => ways.flatMap((w) => {
-    const value = w.kind === 'phone' ? w.value.replace(/\D/g, '') : w.kind === 'email' ? personKey(w.value) : ''
-    return value ? [`${personKey(name)}\n${value}`] : []
-  })
-  const saved = new Set(people.flatMap((p) => keys(p.name, waysOf(p))))
-  return (who) => keys(who.name, who.ways).some((k) => saved.has(k))
-}
