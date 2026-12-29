@@ -10,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/OpenTodoApp/opentodo/internal/activity"
 	"github.com/OpenTodoApp/opentodo/internal/e2ee"
 	"github.com/OpenTodoApp/opentodo/internal/notify"
 )
@@ -498,5 +499,42 @@ func TestCommentRateLimitSkippedForImportJob(t *testing.T) {
 	}
 	if res, _ := f.s.Apply(WithoutCommentLimit(f.ctx), "alice", bob); !slices.Contains(reasons(res), ReasonForbidden) {
 		t.Fatalf("comment authored by another account = %+v", res)
+	}
+}
+
+// TestTaskTitleOpsScopes (activity-title-then D4): title ops are read only from
+// the scope the caller reads the task in. Alice renames t1 in her personal
+// project, shares the project with Bob (its history moves with it) and holds
+// another title for t1 in her personal scope, as data written before
+// entity-id-ownership could: Bob never gets it, and Carol gets nothing.
+func TestTaskTitleOpsScopes(t *testing.T) {
+	t.Parallel()
+	f := newSharing(t)
+	f.apply("alice", "A", f.op("task", "t1", "title", `"Oat milk"`))
+	f.add("alice", "bob", RoleEditor)
+	f.legacyWrite("alice", PersonalScope("alice"), f.op("task", "t1", "title", `"Alice's private name"`))
+	var all int
+	if err := f.s.db.QueryRow(`SELECT COUNT(*) FROM ops WHERE entity = 'task' AND entity_id = 't1' AND field = 'title'`).Scan(&all); err != nil || all != 3 {
+		t.Fatalf("t1 title ops by id alone = %d, %v", all, err)
+	}
+	values := func(ops []activity.TitleOp) []string {
+		var out []string
+		for _, op := range ops {
+			out = append(out, string(op.Value))
+		}
+		return out
+	}
+	got, err := f.s.TaskTitleOps(f.ctx, "bob", []string{"t1", "t1", "inbox", "unknown"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v := values(got["t1"]); !slices.Equal(v, []string{`"Milk"`, `"Oat milk"`}) {
+		t.Fatalf("bob's t1 titles = %v", v)
+	}
+	if len(got) != 1 {
+		t.Fatalf("bob got titles of %d tasks: %v", len(got), got)
+	}
+	if got, err := f.s.TaskTitleOps(f.ctx, "carol", []string{"t1", "inbox"}); err != nil || len(got) != 0 {
+		t.Fatalf("carol = %v, %v", got, err)
 	}
 }

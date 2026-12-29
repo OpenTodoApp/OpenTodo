@@ -19,6 +19,7 @@ import { t } from './i18n'
 import { geoOf, locationLabel, placeEncrypted, searchAddress, shownLocation } from './locations'
 import { membershipMap, currentUserId } from './sharing'
 import { projectActivity, taskActivity } from './activity'
+import { withTitlesThen } from './activityTitles'
 import { todayLimitOf } from './closedList'
 import { isInboxTask } from './inbox'
 import { lineageRows } from './lineageRows'
@@ -338,7 +339,7 @@ export function useBlockTimeline(id: string, today: string): { project: Project 
 
 /** An activity block's events, newest first, from this device's activity record. */
 export function useBlockActivity(block: Extract<AssistantBlock, { kind: 'activity' }>): ActivityEvent[] | undefined {
-  return useLiveQuery(() => (block.of === 'project' ? projectActivity(block.id) : taskActivity(block.id)), [block.of, block.id])
+  return useLiveQuery(async () => (block.of === 'project' ? withTitlesThen(await projectActivity(block.id)) : taskActivity(block.id)), [block.of, block.id])
 }
 
 /** The numbers of a stats block, as Statistics, Today and the Inbox count them on this device. */

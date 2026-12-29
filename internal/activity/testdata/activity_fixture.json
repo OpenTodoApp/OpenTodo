@@ -830,5 +830,358 @@
       ],
       "events": []
     }
+  ],
+  "titles": [
+    {
+      "name": "three renames",
+      "ops": [
+        {
+          "value": "Title 1",
+          "ts": 1000,
+          "device": "da"
+        },
+        {
+          "value": "Title 2",
+          "ts": 20000,
+          "device": "da"
+        },
+        {
+          "value": "Title 3",
+          "ts": 40000,
+          "device": "da"
+        }
+      ],
+      "checks": [
+        {
+          "event": {
+            "entity": "task",
+            "ts": 1000,
+            "changes": [
+              {
+                "field": "created_at",
+                "from": null,
+                "to": 1000
+              },
+              {
+                "field": "title",
+                "from": null,
+                "to": "Title 1"
+              }
+            ]
+          },
+          "want": "Title 1"
+        },
+        {
+          "event": {
+            "entity": "task",
+            "ts": 20000,
+            "changes": [
+              {
+                "field": "title",
+                "from": "Title 1",
+                "to": "Title 2"
+              }
+            ]
+          },
+          "want": "Title 2"
+        },
+        {
+          "event": {
+            "entity": "task",
+            "ts": 40000,
+            "changes": [
+              {
+                "field": "title",
+                "from": "Title 2",
+                "to": "Title 3"
+              }
+            ]
+          },
+          "want": "Title 3"
+        },
+        {
+          "event": {
+            "entity": "task",
+            "ts": 45000,
+            "changes": [
+              {
+                "field": "due",
+                "from": null,
+                "to": {
+                  "date": "2026-12-30"
+                }
+              }
+            ]
+          },
+          "want": "Title 3"
+        }
+      ]
+    },
+    {
+      "name": "a comment and a time entry between renames",
+      "ops": [
+        {
+          "value": "Title 1",
+          "ts": 1000,
+          "device": "da"
+        },
+        {
+          "value": "Title 2",
+          "ts": 20000,
+          "device": "da"
+        },
+        {
+          "value": "Title 3",
+          "ts": 40000,
+          "device": "da"
+        }
+      ],
+      "checks": [
+        {
+          "event": {
+            "entity": "comment",
+            "ts": 30000,
+            "changes": []
+          },
+          "want": "Title 2"
+        },
+        {
+          "event": {
+            "entity": "time_entry",
+            "ts": 20000,
+            "changes": []
+          },
+          "want": "Title 2"
+        },
+        {
+          "event": {
+            "entity": "comment",
+            "ts": 50000,
+            "changes": []
+          },
+          "want": "Title 3"
+        }
+      ]
+    },
+    {
+      "name": "a rename folded into a later event within Window",
+      "ops": [
+        {
+          "value": "Title 1",
+          "ts": 1000,
+          "device": "da"
+        },
+        {
+          "value": "Title 2",
+          "ts": 20000,
+          "device": "da"
+        },
+        {
+          "value": "Title 3",
+          "ts": 40000,
+          "device": "da"
+        },
+        {
+          "value": "Title 4",
+          "ts": 52000,
+          "device": "da"
+        }
+      ],
+      "checks": [
+        {
+          "event": {
+            "entity": "task",
+            "ts": 50000,
+            "changes": [
+              {
+                "field": "completed_at",
+                "from": null,
+                "to": 50000
+              },
+              {
+                "field": "title",
+                "from": "Title 3",
+                "to": "Title 4"
+              }
+            ]
+          },
+          "want": "Title 4"
+        },
+        {
+          "event": {
+            "entity": "comment",
+            "ts": 51000,
+            "changes": []
+          },
+          "want": "Title 3"
+        }
+      ]
+    },
+    {
+      "name": "equal timestamps ordered by device",
+      "ops": [
+        {
+          "value": "From B",
+          "ts": 5000,
+          "device": "db"
+        },
+        {
+          "value": "From A",
+          "ts": 5000,
+          "device": "da"
+        }
+      ],
+      "checks": [
+        {
+          "event": {
+            "entity": "comment",
+            "ts": 5000,
+            "changes": []
+          },
+          "want": "From B"
+        },
+        {
+          "event": {
+            "entity": "comment",
+            "ts": 6000,
+            "changes": []
+          },
+          "want": "From B"
+        }
+      ]
+    },
+    {
+      "name": "trimmed history with a known from",
+      "ops": [
+        {
+          "value": "Title 3",
+          "ts": 40000,
+          "device": "da",
+          "from": "Title 2"
+        }
+      ],
+      "checks": [
+        {
+          "event": {
+            "entity": "comment",
+            "ts": 30000,
+            "changes": []
+          },
+          "want": "Title 2"
+        },
+        {
+          "event": {
+            "entity": "comment",
+            "ts": 45000,
+            "changes": []
+          },
+          "want": "Title 3"
+        }
+      ]
+    },
+    {
+      "name": "a losing op with no from",
+      "ops": [
+        {
+          "value": "Title 3",
+          "ts": 40000,
+          "device": "da"
+        }
+      ],
+      "checks": [
+        {
+          "event": {
+            "entity": "comment",
+            "ts": 30000,
+            "changes": []
+          },
+          "want": null
+        },
+        {
+          "event": {
+            "entity": "comment",
+            "ts": 45000,
+            "changes": []
+          },
+          "want": "Title 3"
+        }
+      ]
+    },
+    {
+      "name": "an empty title",
+      "ops": [
+        {
+          "value": "",
+          "ts": 1000,
+          "device": "da"
+        },
+        {
+          "value": "Named",
+          "ts": 9000,
+          "device": "da",
+          "from": ""
+        }
+      ],
+      "checks": [
+        {
+          "event": {
+            "entity": "task",
+            "ts": 1000,
+            "changes": [
+              {
+                "field": "title",
+                "from": null,
+                "to": ""
+              }
+            ]
+          },
+          "want": null
+        },
+        {
+          "event": {
+            "entity": "comment",
+            "ts": 2000,
+            "changes": []
+          },
+          "want": null
+        },
+        {
+          "event": {
+            "entity": "comment",
+            "ts": 9500,
+            "changes": []
+          },
+          "want": "Named"
+        }
+      ]
+    },
+    {
+      "name": "no history",
+      "ops": [],
+      "checks": [
+        {
+          "event": {
+            "entity": "comment",
+            "ts": 1000,
+            "changes": []
+          },
+          "want": null
+        },
+        {
+          "event": {
+            "entity": "project",
+            "ts": 1000,
+            "changes": [
+              {
+                "field": "name",
+                "from": null,
+                "to": "Home"
+              }
+            ]
+          },
+          "want": null
+        }
+      ]
+    }
   ]
 }

@@ -185,6 +185,52 @@ func TestFeedPagesMatchWholeHistory(t *testing.T) {
 	if evs := out["events"].([]any); len(evs) != 5 || evs[0].(map[string]any)["id"] != want[0].ID || out["cursor"] != activity.Cursor(want[4]) {
 		t.Fatalf("route page = %v, want 5 events starting %s", out, want[0].ID)
 	}
+	// Every route page carries the title at the time the whole history gives
+	// (activity-title-then), and pages the same events.
+	titleOps := map[string][]activity.TitleOp{}
+	ms, err := se.alice.sync.Memberships(ctx, alice)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, m := range ms {
+		ops, err := se.alice.sync.ActivityOps(ctx, alice, "project", m.ProjectID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, o := range ops {
+			if o.Entity == "task" && o.Field == "title" {
+				titleOps[o.EntityID] = append(titleOps[o.EntityID], activity.TitleOp{Value: o.Value, TS: o.TS, Device: o.Device})
+			}
+		}
+	}
+	for _, list := range titleOps {
+		activity.SortTitleOps(list)
+	}
+	all = feedReference(t, se.alice, alice, "", "", "")
+	cursor, i := "", 0
+	for {
+		path := "/api/v1/activity?limit=7"
+		if cursor != "" {
+			path += "&cursor=" + url.QueryEscape(cursor)
+		}
+		resp, out = se.alice.do("GET", path, nil)
+		se.alice.mustStatus(resp, 200, out)
+		for _, e := range out["events"].([]any) {
+			ev := e.(map[string]any)
+			then, _ := ev["taskTitleThen"].(string)
+			if ev["id"] != all[i].ID || then != activity.TitleThen(all[i], titleOps[all[i].TaskID]) {
+				t.Fatalf("route event %d = %v, want %s titled %q", i, ev, all[i].ID, activity.TitleThen(all[i], titleOps[all[i].TaskID]))
+			}
+			i++
+		}
+		if out["more"] != true {
+			break
+		}
+		cursor = out["cursor"].(string)
+	}
+	if i != len(all) {
+		t.Fatalf("route paged %d events, want %d", i, len(all))
+	}
 }
 
 // A first page of a project with a long history reads a few entities, not the
@@ -220,6 +266,12 @@ func TestFeedFirstPageCostDoesNotGrowWithHistory(t *testing.T) {
 	se.alice.mustStatus(resp, 200, out)
 	if evs := out["events"].([]any); len(evs) != 20 || out["more"] != true {
 		t.Fatalf("first page = %d events more %v", len(evs), out["more"])
+	}
+	// The titles at the time are read for the page's tasks only (activity-title-then D3).
+	for _, e := range out["events"].([]any) {
+		if ev := e.(map[string]any); ev["taskId"] != nil && ev["taskTitleThen"] != ev["taskTitle"] {
+			t.Fatalf("first page event without its title at the time: %v", ev)
+		}
 	}
 	allocated := after.TotalAlloc - before.TotalAlloc
 	t.Logf("first feed page over %d tasks: %v, %d KiB allocated", tasks, took, allocated/1024)

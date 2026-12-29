@@ -1,6 +1,7 @@
 import { Button, ErrorText, Tooltip } from '../ui'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { activityLine, describeCommentOn, describeEvent, fetchActivity, guestActorLabel, isOwnEvent, isPending, KIND_FILTERS, mergeOlder, usePendingOpIds, useProjectActivity } from '../lib/activity'
+import { activityLine, describeCommentOn, describeEvent, fetchActivity, guestActorLabel, isOwnEvent, isPending, KIND_FILTERS, mergeOlder, projectActivity, usePendingOpIds } from '../lib/activity'
+import { useActivityWithTitles } from '../lib/activityTitles'
 import { isNetworkError } from '../lib/api'
 import { useAllProjects, useProjectTaskRows, useMembershipMap } from '../lib/localData'
 import { markSeen } from '../lib/feed'
@@ -25,12 +26,14 @@ export function ProjectActivity({ project }: { project: Project }) {
   return <ActivityList project={project} />
 }
 
+const NO_EVENTS: ActivityEvent[] = []
+
 function ActivityList({ project }: { project: Project }) {
   const dt = useDateTimeFormat()
   const online = useOnline()
   const me = useMe()
   const memberships = useMembershipMap()
-  const local = useProjectActivity(project.id)
+  const local = useActivityWithTitles(() => projectActivity(project.id), [project.id]) ?? NO_EVENTS
   const pending = usePendingOpIds()
   const tasks = useProjectTaskRows(project.id)
   const projects = useAllProjects()
@@ -108,7 +111,7 @@ function ActivityList({ project }: { project: Project }) {
       {shown.length === 0 && <p className="text-meta text-faint">{actor || kind ? t('No activity matches these filters.') : t('No activity on this device yet.')}</p>}
       <ol className="space-y-1" aria-label={t('Activity')}>
         {shown.map((e) => {
-          const title = e.taskId ? titles.get(e.taskId) || e.taskTitle || t('a task') : null
+          const title = e.taskId ? e.taskTitleThen || titles.get(e.taskId) || e.taskTitle || t('a task') : null
           const link = title && e.entity !== 'project' ? (
             <button type="button" className="text-muted underline decoration-dotted" onClick={() => e.taskId && openTask.request(e.taskId)}>
               {title}

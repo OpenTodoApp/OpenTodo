@@ -49,7 +49,7 @@ export function titleThen(ev: ActivityEvent, ops: TitleOp[]): string | undefined
 
 **D4. Scopes.** The title read follows `ActivityOps`: `loadAccess`, then only the scopes the caller can read, and the same reach check `Get` applies to a token. Ops are never queried by task id alone, so a task moved from Alice's personal project into a shared one never gives Bob a title from her personal scope.
 
-**D5. The device reads title entries by `entityId`.** A helper attaches `taskTitleThen` to events in the hooks the four views use, reading `db.activity` through the `entityId` index (not by project, because a task may have been renamed before it moved) and sorting by (ts, device). It stays out of `projectActivity` and `feedEvents`, which unread counts also use and which need no titles. A server event that already has `taskTitleThen` keeps it; one without it gets the device's value when the device has one.
+**D5. The device reads title entries by `entityId`.** A helper (`web/src/lib/activityTitles.ts`) attaches `taskTitleThen` to events in the hooks the four views use, reading `db.activity` through the `entityId` index (not by project, because a task may have been renamed before it moved) and sorting by (ts, device). It stays out of `projectActivity` and `feedEvents`, which unread counts also use and which need no titles. A server event that already has `taskTitleThen` keeps it; one without it gets the device's value when the device has one.
 
 **D6. Encrypted accounts.** `decryptActivityPage` decrypts `taskTitleThen` the way it decrypts `taskTitle`; local title entries are decrypted the same way the views already decrypt titles. A value that cannot be decrypted is treated as unknown, so the view falls back.
 
@@ -63,7 +63,7 @@ Rejected:
 ## Data model and size
 
 - Data model: none. No op field, entity, table, index or migration; `taskTitleThen` is a derived response field.
-- Size: no dependency. A few dozen lines of Go and TypeScript; the web code joins modules the activity views already load, so the first-load gzip budget is not expected to move (checked by `make bundle-budget`).
+- Size: no dependency. A few dozen lines of Go and TypeScript. The device's rule and helper live in `web/src/lib/activityTitles.ts`, which only the activity lists load (the two server-page fetchers import it on demand): in `activity.ts` they put the first load 0.4 KB over its budget. The first load grows by 0.3 KB gzip, the decryption of the new field (`make bundle-budget`).
 - Runtime: one extra batched read per scope per activity page on the server; one indexed read per shown task on the device.
 
 ## Interface budget
@@ -78,8 +78,8 @@ No layout change: the four lists show the same rows with a different task name i
 
 ## Open Questions
 
-For the maintainer, before implementation:
+Answered by the maintainer on [#3723](https://github.com/OpenTodoApp/OpenTodo/pull/3723) ("the approach is right: work the title out from the title ops, store nothing new"), with the recommendations taken:
 
-1. Should this cover all project-wide activity lists or only Updates? Recommended: all of them (Updates, project Activity, workspace Activity and the assistant's activity block), because they share the bug. The specs are written for all four.
-2. Is `taskTitleThen` an acceptable field name?
-3. The MCP tool `list_activity` also labels events with the current title. Recommended: leave it for a follow-up.
+1. All four project-wide activity lists: Updates, project Activity, workspace Activity and the assistant's activity block.
+2. The field is `taskTitleThen`.
+3. MCP `list_activity` keeps the current title; a possible follow-up.

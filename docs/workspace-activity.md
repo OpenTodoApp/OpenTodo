@@ -11,7 +11,7 @@ order: 73
 
 <picture><source srcset="images/workspace-activity-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/workspace-activity-light.webp" alt="The Activity page of the Personal workspace: date range, kind, project and person filters above today's changes, comments by Sam Rivera and you, an assignment and new tasks in Garage sale and Side project."></picture>
 
-A workspace's **Activity** lists every change in its projects and its Inbox, by you and by everyone you share with, newest first and grouped by day. Use it for a weekly look back, or to see where the time went.
+A workspace's **Activity** lists every change in its projects and its Inbox, by you and by everyone you share with, newest first and grouped by day. Each change names the task as it was called then, so a renamed task keeps its old name on earlier changes. Use it for a weekly look back, or to see where the time went.
 
 ## Open it
 

@@ -81,6 +81,68 @@ func (s *Service) ActivityOps(ctx context.Context, userID, entity, id string) ([
 	return out, nil
 }
 
+// TaskTitleOps returns the title ops of each task, sorted for
+// activity.TitleThen (OpenSpec activity-title-then, design D3/D4). Like
+// ActivityOps it reads each task's ops only from the scope the user reads it in,
+// one query per scope in chunks of 400 ids; a task the user cannot see, or one
+// outside a token's reach, has no entry.
+func (s *Service) TaskTitleOps(ctx context.Context, userID string, taskIDs []string) (map[string][]activity.TitleOp, error) {
+	acc, err := loadAccess(ctx, s.db, userID)
+	if err != nil {
+		return nil, err
+	}
+	byScope := map[string][]string{}
+	var scopes []string
+	seen := map[string]bool{}
+	for _, id := range taskIDs {
+		if seen[id] || id == "" {
+			continue
+		}
+		seen[id] = true
+		if reachOf(ctx) != nil {
+			if e, err := s.Get(ctx, userID, "task", id); err != nil || e == nil {
+				if err != nil {
+					return nil, err
+				}
+				continue
+			}
+		}
+		scope, _, ok, err := locate(ctx, s.db, acc, "task", id)
+		if err != nil {
+			return nil, err
+		}
+		if !ok {
+			continue
+		}
+		if _, ok := byScope[scope]; !ok {
+			scopes = append(scopes, scope)
+		}
+		byScope[scope] = append(byScope[scope], id)
+	}
+	out := map[string][]activity.TitleOp{}
+	const cols = `SELECT o.seq,o.op_id,o.entity,o.entity_id,o.field,o.value,o.ts,o.device,o.user_id FROM ops o JOIN op_scopes s ON s.seq = o.seq `
+	for _, scope := range scopes {
+		ids := byScope[scope]
+		for len(ids) > 0 {
+			n := min(len(ids), 400)
+			chunk := ids[:n]
+			ids = ids[n:]
+			ops, err := s.readOps(ctx, cols+`WHERE s.scope_id = ? AND o.entity = 'task' AND o.field = 'title' AND o.entity_id IN (`+placeholders(n)+`) ORDER BY o.seq`,
+				append([]any{scope}, anys(chunk)...)...)
+			if err != nil {
+				return nil, err
+			}
+			for _, op := range ops {
+				out[op.EntityID] = append(out[op.EntityID], activity.TitleOp{Value: op.Value, TS: op.TS, Device: op.Device})
+			}
+		}
+	}
+	for _, list := range out {
+		activity.SortTitleOps(list)
+	}
+	return out, nil
+}
+
 // activityEntities are the entities activity is derived from (activity.Derive
 // ignores every other one), as an SQL list.
 const activityEntities = `('task','project','comment','time_entry')`

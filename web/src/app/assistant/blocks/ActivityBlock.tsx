@@ -37,7 +37,7 @@ export default function ActivityBlock({ block }: { block: Extract<AssistantBlock
       {events.length === 0 ? <p className="text-meta text-faint">{t('No activity on this device yet.')}</p> : (
         <ol className="space-y-1.5" aria-label={t('Activity')}>
           {events.map((e) => {
-            const title = block.of === 'project' && e.taskId && e.entity !== 'project' ? titles.get(e.taskId) || e.taskTitle || t('a task') : null
+            const title = block.of === 'project' && e.taskId && e.entity !== 'project' ? e.taskTitleThen || titles.get(e.taskId) || e.taskTitle || t('a task') : null
             const link = title
               ? <button type="button" className="text-default underline decoration-dotted underline-offset-2 user-text" onClick={() => openTaskPanel(e.taskId!)}>{title}</button> : null
             return (

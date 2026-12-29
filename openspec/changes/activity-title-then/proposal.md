@@ -30,7 +30,7 @@ None.
 ## Impact
 
 - Server: `internal/activity` (the rule as a pure function), `internal/sync/activity.go` (a batched read of title operations for a page's tasks, limited to the caller's scopes), `internal/httpapi/comments.go` (`apiEvent.TaskTitleThen`, filled in `labelEvents`, which all four routes use).
-- Web: `web/src/lib/activity.ts` (the same rule, and attaching it to local events), `web/src/lib/types.ts` (`ActivityEvent.taskTitleThen`), `web/src/lib/e2ee.ts` (decrypted like `taskTitle`), the hooks behind the four views, and `FeedView.tsx`, `ProjectActivity.tsx`, `WorkspaceActivity.tsx`, `assistant/blocks/ActivityBlock.tsx`.
+- Web: `web/src/lib/activityTitles.ts` (the same rule, and attaching it to local events, loaded only by the activity lists), `web/src/lib/types.ts` (`ActivityEvent.taskTitleThen`), `web/src/lib/e2ee.ts` (decrypted like `taskTitle`), the hooks behind the four views, and `FeedView.tsx`, `ProjectActivity.tsx`, `WorkspaceActivity.tsx`, `assistant/blocks/ActivityBlock.tsx`.
 - Shared contract: a `titles` list of cases in `internal/activity/testdata/activity_fixture.json`, run by both test suites; its row in `docs/contracts.md`.
 - Docs: `docs/api.md`, `docs/openapi.json`, `docs/sync.md`, `docs/comments-and-activity.md`, `docs/workspace-activity.md`; the v1 surface snapshot grows by one field.
 - No change to the op schema, the database, the bundle's first load or the server's dependencies.

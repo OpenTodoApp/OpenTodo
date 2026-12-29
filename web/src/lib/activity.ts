@@ -507,7 +507,11 @@ export function mergeOlder(shown: ActivityEvent[], page: ActivityEvent[]): Activ
 /** One page of older events from the server. */
 export async function fetchActivity(entity: 'task' | 'project', id: string, before?: string): Promise<ActivityPage> {
   // Ciphertext values (OpenSpec e2ee) are decrypted for display.
-  return decryptActivityPage(await api.activity(entity, id, before))
+  const page = await decryptActivityPage(await api.activity(entity, id, before))
+  if (entity === 'task') return page
+  // A server that does not send the title at the time: the device's, when it has one.
+  const { withTitlesThen } = await import('./activityTitles')
+  return { ...page, events: await withTitlesThen(page.events) }
 }
 
 // ---- wording ----
@@ -591,11 +595,6 @@ export const KIND_FILTERS: KindFilter[] = translatedList<KindFilter, 'label'>([
 /** The ids of this device's ops not yet sent, live (none until read). */
 export function usePendingOpIds(): Set<string> {
   return useLiveQuery(() => pendingOpIds(), [], new Set<string>())
-}
-
-/** A project's activity from local data, live (none until read). */
-export function useProjectActivity(projectId: string): ActivityEvent[] {
-  return useLiveQuery(() => projectActivity(projectId), [projectId], [] as ActivityEvent[])
 }
 
 /** A task's activity from local data, live (none until read). */

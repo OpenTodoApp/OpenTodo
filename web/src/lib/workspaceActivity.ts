@@ -8,6 +8,7 @@ import { api } from './api'
 import { db } from './db'
 import { decryptActivityPage } from './e2ee'
 import { newestFirst, projectActivity } from './activity'
+import { withTitlesThen } from './activityTitles'
 import { readJSON, writeJSON } from './deviceStorage'
 import { FEED_KINDS, feedKindOf, type FeedKind } from './feed'
 import type { ActivityEvent, ActivityPage } from './types'
@@ -89,7 +90,7 @@ export async function localWorkspaceEvents(workspaceId: string, state: Workspace
 
 /** The workspace's retained events, live; undefined until read. */
 export function useWorkspaceEvents(workspaceId: string, state: WorkspaceState): ActivityEvent[] | undefined {
-  return useLiveQuery(() => localWorkspaceEvents(workspaceId, state), [workspaceId, state])
+  return useLiveQuery(async () => withTitlesThen(await localWorkspaceEvents(workspaceId, state)), [workspaceId, state])
 }
 
 /** One page from the server with the filters applied. */
@@ -100,5 +101,6 @@ export async function fetchWorkspaceActivity(workspaceId: string, f: WorkspaceFi
   })
   // An Inbox filter is applied here: the route has no Inbox-only parameter.
   const events = f.project === 'inbox' ? page.events.filter((e) => !e.projectId) : page.events
-  return decryptActivityPage({ ...page, events })
+  const decrypted = await decryptActivityPage({ ...page, events })
+  return { ...decrypted, events: await withTitlesThen(decrypted.events) }
 }

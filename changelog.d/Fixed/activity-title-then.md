@@ -1,0 +1,1 @@
+- **Activity names a task as it was called then.** After a rename, earlier entries in Updates, Activity and the assistant's activity block keep the name the task had, instead of all showing the newest one. The activity routes return it as `taskTitleThen`; `taskTitle` stays the current title.

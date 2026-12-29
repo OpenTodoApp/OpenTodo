@@ -141,7 +141,9 @@ export function groupByDay(events: ActivityEvent[]): { day: string; events: Acti
 export async function fetchFeed(opts: FeedFilter & { cursor?: string } = {}): Promise<ActivityPage> {
   // Ciphertext values (OpenSpec e2ee) are decrypted for display.
   const { kinds, ...rest } = opts
-  return decryptActivityPage(await api.feed({ ...rest, kind: kinds?.join(',') }))
+  const page = await decryptActivityPage(await api.feed({ ...rest, kind: kinds?.join(',') }))
+  const { withTitlesThen } = await import('./activityTitles')
+  return { ...page, events: await withTitlesThen(page.events) }
 }
 
 // ---- unread ----
@@ -276,9 +278,4 @@ export function useUnreadCounts(): UnreadCounts {
 /** The ids of the shared projects, live; null until read. */
 export function useSharedProjectIds(): string[] | null {
   return useLiveQuery(() => sharedProjectIds(), [], null as string[] | null)
-}
-
-/** The feed's events from local data, live; null until read. */
-export function useFeedEvents() {
-  return useLiveQuery(() => feedEvents(), [], null as Awaited<ReturnType<typeof feedEvents>> | null)
 }

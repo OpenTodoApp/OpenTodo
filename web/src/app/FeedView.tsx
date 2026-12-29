@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { activityLine, describeCommentOn, describeEvent, guestActorLabel, isOwnEvent, isPending, mergeOlder, usePendingOpIds } from '../lib/activity'
 import { isNetworkError } from '../lib/api'
 import { useAllProjects, useProjectsLoaded, useTasksByIdRead, useMembershipMap } from '../lib/localData'
-import { countsAsUnread, dayOf, FEED_KINDS, fetchFeed, filterFeed, groupByDay, markEventsSeen, seenTimes, type FeedKind, useSharedProjectIds, useFeedEvents } from '../lib/feed'
+import { countsAsUnread, dayOf, FEED_KINDS, fetchFeed, filterFeed, groupByDay, markEventsSeen, seenTimes, feedEvents, type FeedKind, useSharedProjectIds } from '../lib/feed'
+import { useActivityWithTitles } from '../lib/activityTitles'
 import { useOnline } from '../lib/online'
 import { memberName, useCurrentUserId } from '../lib/sharing'
 import type { ActivityEvent } from '../lib/types'
@@ -30,7 +31,7 @@ export function FeedView() {
   const me = meRead ?? null
   const memberships = useMembershipMap()
   const shared = useSharedProjectIds()
-  const local = useFeedEvents()
+  const local = useActivityWithTitles(feedEvents, []) ?? null
   const pending = usePendingOpIds()
   const projects = useAllProjects()
   const taskIds = useMemo(() => [...new Set((local ?? []).map((e) => e.taskId).filter((id): id is string => !!id))], [local])
@@ -165,7 +166,7 @@ export function FeedView() {
               {g.events.map((e, i) => {
                 // The project once per run of its rows (header-diet): a row repeats it only when it changes.
                 const sameProject = i > 0 && (g.events[i - 1].projectId ?? null) === (e.projectId ?? null)
-                const title = e.taskId ? titles.get(e.taskId) || e.taskTitle || t('a task') : null
+                const title = e.taskId ? e.taskTitleThen || titles.get(e.taskId) || e.taskTitle || t('a task') : null
                 const p = e.projectId ? projectById.get(e.projectId) : undefined
                 const fresh = isNew(e)
                 // A link, not a button: it stays inline and wraps with its sentence on a phone (header-diet).

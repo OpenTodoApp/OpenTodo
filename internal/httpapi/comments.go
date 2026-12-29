@@ -242,21 +242,29 @@ const (
 // ProjectID and ProjectName are set by the feed route (activity-feed) only.
 type apiEvent struct {
 	activity.Event
-	ActorName   string `json:"actorName,omitempty"`
-	TaskTitle   string `json:"taskTitle,omitempty"`
-	ProjectID   string `json:"projectId,omitempty"`
-	ProjectName string `json:"projectName,omitempty"`
+	ActorName string `json:"actorName,omitempty"`
+	TaskTitle string `json:"taskTitle,omitempty"`
+	// TaskTitleThen is the task's title at the event's time, left out when
+	// unknown (activity-title-then D1); TaskTitle stays the current title.
+	TaskTitleThen string `json:"taskTitleThen,omitempty"`
+	ProjectID     string `json:"projectId,omitempty"`
+	ProjectName   string `json:"projectName,omitempty"`
 }
 
 func toActivityOps(ops []opsync.Op) []activity.Op { return opsync.ActivityInput(ops) }
 
-// labelEvents resolves actor names and task titles for one page of events.
+// labelEvents resolves actor names, task titles and each event's title at its
+// time for one page of events.
 func (s *Server) labelEvents(ctx context.Context, uid string, page []activity.Event) []apiEvent {
 	actors := make([]string, 0, len(page))
+	tasks := make([]string, 0, len(page))
 	for _, e := range page {
 		actors = append(actors, e.Actor)
+		tasks = append(tasks, e.TaskID)
 	}
 	names := s.sync.UserNames(ctx, actors)
+	// Only a label: on an error every event falls back to the current title.
+	titleOps, _ := s.sync.TaskTitleOps(ctx, uid, tasks)
 	titles := map[string]string{}
 	public := s.publicLabeler(uid)
 	out := make([]apiEvent, len(page))
@@ -276,6 +284,7 @@ func (s *Server) labelEvents(ctx context.Context, uid string, page []activity.Ev
 			titles[e.TaskID] = title
 		}
 		out[i].TaskTitle = title
+		out[i].TaskTitleThen = activity.TitleThen(e, titleOps[e.TaskID])
 	}
 	return out
 }

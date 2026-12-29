@@ -31,7 +31,7 @@ With **All** chosen, the list also shows the task's changes between the comments
 
 ## See what others changed
 
-**Updates** (in the sidebar's **More** group, or <kbd>g</kbd> <kbd>h</kbd>) lists the latest changes in all your shared projects, newest first and grouped by day. A shared project with unread changes shows a dot; opening the feed or the project marks them as seen. Filter by project, person or kinds of change (completed, created, commented, assigned, rescheduled, time tracked); several kinds can be chosen at once. A whole workspace's history, your own changes included, is in [Workspace activity](workspace-activity.md). Ticks made through a [public link](public-links.md) show **Public link** as the person, not the member who created the link, also in a task's activity and in a project's activity.
+**Updates** (in the sidebar's **More** group, or <kbd>g</kbd> <kbd>h</kbd>) lists the latest changes in all your shared projects, newest first and grouped by day. A shared project with unread changes shows a dot; opening the feed or the project marks them as seen. Filter by project, person or kinds of change (completed, created, commented, assigned, rescheduled, time tracked); several kinds can be chosen at once. A whole workspace's history, your own changes included, is in [Workspace activity](workspace-activity.md). Ticks made through a [public link](public-links.md) show **Public link** as the person, not the member who created the link, in every activity list. Changes name tasks as they were then.
 
 <picture><source srcset="images/activity-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/activity-light.webp" alt="The Activity feed listing recent changes by Sam Rivera and you in the Home renovation project."></picture>
 

@@ -131,3 +131,45 @@ describe('Updates with a mouse', () => {
     await r.unmount()
   })
 })
+
+// Entries name the task as it was then (activity-title-then).
+describe('Updates name the task as it was then', () => {
+  const texts = () => rows().map((li) => li.textContent ?? '')
+
+  it('three renames show three titles, from what the device holds (offline too)', async () => {
+    const now = Date.now()
+    await db.memberships.put({ projectId: 'house', role: 'editor', ownerId: 'bob', members: [] })
+    await applyOps([
+      op('project', 'house', 'name', 'House', now - 90_000),
+      op('task', 'paint', 'title', 'Title 1', now - 60_000), op('task', 'paint', 'project_id', 'house', now - 60_000),
+      op('task', 'paint', 'created_at', now - 60_000, now - 60_000),
+    ])
+    await applyOps([op('task', 'paint', 'title', 'Title 2', now - 40_000)])
+    await applyOps([op('task', 'paint', 'title', 'Title 3', now - 20_000)])
+    const r = await render(<FeedView />)
+    await waitFor(() => rows().length === 4, 'the four entries')
+    const task = texts().filter((s) => s.includes('Title'))
+    expect(task.map((s) => s.match(/Title \d/g))).toEqual([['Title 3'], ['Title 2'], ['Title 1']])
+    await r.unmount()
+  })
+
+  it('an older server page keeps its title at the time, and one without it falls back', async () => {
+    const now = Date.now()
+    await seed()
+    const page = {
+      events: [
+        { id: 's1', kind: 'commented', actor: 'carol', actorName: 'Carol', entity: 'comment', entityId: 'c1', taskId: 'old1', taskTitle: 'Now called this', taskTitleThen: 'Called this then', ts: now - 200_000, opIds: ['s1'], changes: [], projectId: 'house', projectName: 'House' },
+        { id: 's2', kind: 'commented', actor: 'carol', actorName: 'Carol', entity: 'comment', entityId: 'c2', taskId: 'old2', taskTitle: 'An older server', ts: now - 300_000, opIds: ['s2'], changes: [], projectId: 'house', projectName: 'House' },
+      ],
+      more: false,
+    }
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => (String(url).includes('/api/v1/activity') ? new Response(JSON.stringify(page), { status: 200, headers: { 'Content-Type': 'application/json' } }) : new Response('{}', { status: 404 }))))
+    const r = await render(<FeedView />)
+    await waitFor(() => rows().length === 2, 'the local entries')
+    await click([...document.querySelectorAll('button')].find((b) => b.textContent === 'Load older updates')!)
+    await waitFor(() => rows().length === 4, 'the server entries')
+    expect(texts().some((s) => s.includes('Called this then') && !s.includes('Now called this'))).toBe(true)
+    expect(texts().some((s) => s.includes('An older server'))).toBe(true)
+    await r.unmount()
+  })
+})

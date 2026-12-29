@@ -144,7 +144,7 @@ export default function WorkspaceActivity({ id }: { id: string }) {
             <h2 className="mb-1 text-meta font-semibold uppercase tracking-wide text-faint">{dayLabel(g.day)}</h2>
             <ol className="divide-y divide-(--ot-border)" aria-label={t('Activity')}>
               {g.events.map((e) => {
-                const task = e.taskId ? titles.get(e.taskId) || e.taskTitle || t('a task') : null
+                const task = e.taskId ? e.taskTitleThen || titles.get(e.taskId) || e.taskTitle || t('a task') : null
                 const link = task && e.entity !== 'project'
                   ? <button type="button" className="text-default underline decoration-dotted" onClick={() => open(e)}>{task}</button> : null
                 return (

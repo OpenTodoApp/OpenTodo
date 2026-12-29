@@ -88,3 +88,45 @@ describe('workspace activity page', () => {
     await r.unmount()
   })
 })
+
+// Entries name the task as it was then (activity-title-then).
+describe('workspace activity titles', () => {
+  const lines = () => [...document.querySelectorAll('[data-workspace-activity] li')].map((li) => li.textContent ?? '')
+
+  async function renamed() {
+    const now = Date.now()
+    await applyOps([
+      op('project', 'planning', 'name', 'Planning', now - 90_000), op('project', 'planning', 'workspace_id', 'work', now - 90_000),
+      op('task', 'plan', 'title', 'Title 1', now - 60_000), op('task', 'plan', 'project_id', 'planning', now - 60_000),
+      op('task', 'plan', 'created_at', now - 60_000, now - 60_000),
+    ])
+    await applyOps([op('task', 'plan', 'title', 'Title 2', now - 40_000)])
+    await applyOps([op('task', 'plan', 'title', 'Title 3', now - 20_000)])
+  }
+
+  it('offline: three renames show three titles', async () => {
+    vi.stubGlobal('navigator', { ...navigator, onLine: false })
+    await renamed()
+    const r = await render(<WorkspaceActivity id="work" />)
+    await waitFor(() => rows().length === 4, 'four events')
+    expect(lines().filter((s) => s.includes('Title')).map((s) => s.match(/Title \d/g))).toEqual([['Title 3'], ['Title 2'], ['Title 1']])
+    await r.unmount()
+  })
+
+  it('online: a server event keeps its title at the time; one without it falls back', async () => {
+    await renamed()
+    vi.spyOn(api, 'workspaceActivity').mockResolvedValue({
+      events: [
+        { id: 'then', kind: 'completed', actor: 'bob', actorName: 'Bob', entity: 'task', entityId: 'gone', taskId: 'gone', taskTitle: 'Its name now', taskTitleThen: 'Its name then', ts: 2000, opIds: ['then'], changes: [], projectId: 'planning' },
+        { id: 'plain', kind: 'completed', actor: 'bob', actorName: 'Bob', entity: 'task', entityId: 'gone2', taskId: 'gone2', taskTitle: 'No field', ts: 1000, opIds: ['plain'], changes: [], projectId: 'planning' },
+      ],
+      more: false,
+    })
+    const r = await render(<WorkspaceActivity id="work" />)
+    await waitFor(() => rows().length === 6, 'local and server')
+    expect(lines().some((s) => s.includes('Its name then') && !s.includes('Its name now'))).toBe(true)
+    expect(lines().some((s) => s.includes('No field'))).toBe(true)
+    expect(lines().filter((s) => s.includes('Title')).map((s) => s.match(/Title \d/g))).toEqual([['Title 3'], ['Title 2'], ['Title 1']])
+    await r.unmount()
+  })
+})

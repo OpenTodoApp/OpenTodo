@@ -5867,6 +5867,7 @@
         "events[].projectName": "string",
         "events[].taskId": "string",
         "events[].taskTitle": "string",
+        "events[].taskTitleThen": "string",
         "events[].ts": "number",
         "more": "boolean"
       },
@@ -8034,6 +8035,7 @@
         "events[].projectName": "string",
         "events[].taskId": "string",
         "events[].taskTitle": "string",
+        "events[].taskTitleThen": "string",
         "events[].ts": "number",
         "more": "boolean"
       },
@@ -9122,6 +9124,7 @@
         "events[].projectName": "string",
         "events[].taskId": "string",
         "events[].taskTitle": "string",
+        "events[].taskTitleThen": "string",
         "events[].ts": "number",
         "more": "boolean"
       },
@@ -9569,6 +9572,7 @@
         "events[].projectName": "string",
         "events[].taskId": "string",
         "events[].taskTitle": "string",
+        "events[].taskTitleThen": "string",
         "events[].ts": "number",
         "more": "boolean"
       },

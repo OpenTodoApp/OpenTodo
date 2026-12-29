@@ -707,6 +707,15 @@ describe('server reads shown in the UI', () => {
     expect(changes.map((c) => [c.from, c.to])).toEqual([['Dentist', 'Dentist'], [null, { date: '2026-10-11' }], [UNDECRYPTABLE, '']])
     const page = await decryptActivityPage({ events: [{ entity: 'task' as const, entityId: 't1', taskId: 't1', taskTitle: title, changes: [] }] })
     expect(page.events[0].taskTitle).toBe('Dentist')
+    // The title at the time is decrypted the same way; one that cannot be decrypted is left out.
+    const tampered = title.slice(0, -1) + (title.endsWith('A') ? 'B' : 'A')
+    const then = await decryptActivityPage({ events: [
+      { entity: 'comment' as const, entityId: 'c1', taskId: 't1', taskTitle: title, taskTitleThen: title, changes: [] },
+      { entity: 'comment' as const, entityId: 'c2', taskId: 't1', taskTitle: title, taskTitleThen: tampered, changes: [] },
+    ] })
+    expect(then.events[0].taskTitleThen).toBe('Dentist')
+    expect('taskTitleThen' in then.events[1]).toBe(false)
+    expect(then.events[1].taskTitle).toBe('Dentist')
   })
 })
 

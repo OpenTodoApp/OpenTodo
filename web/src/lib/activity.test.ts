@@ -5,6 +5,7 @@ import {
   deriveActivity, describeEvent, isPending, LOCAL_RETENTION, mergeOlder, newestFirst, pendingOpIds, projectActivity, taskActivity, trimProject,
   type ActivityOp,
 } from './activity'
+import { sortTitleOps, titleThen, withTitlesThen, type TitleOp } from './activityTitles'
 import { createComment, deleteComment, editComment } from './comments'
 import { db, useDatabase } from './db'
 import { applyOps, createTask, resetDeviceId, setTaskCompleted, updateTask } from './ops'
@@ -24,6 +25,14 @@ describe('activity rule', () => {
     for (const c of fixture.cases) {
       const got = JSON.parse(JSON.stringify(deriveActivity(c.ops as ActivityOp[])))
       expect(got, c.name).toEqual(c.events)
+    }
+  })
+
+  it('matches the shared title cases', () => {
+    expect(fixture.titles.length).toBeGreaterThan(7)
+    for (const c of fixture.titles) {
+      const ops = sortTitleOps(c.ops as TitleOp[])
+      c.checks.forEach((ch, i) => expect(titleThen(ch.event as ActivityEvent, ops), `${c.name}, check ${i}`).toBe(ch.want ?? undefined))
     }
   })
 
@@ -98,6 +107,36 @@ describe('local activity log', () => {
     expect(events.some((e) => e.id === 'o0')).toBe(false)
     expect(await trimProject('p1', 10)).toBe(LOCAL_RETENTION - 10)
     expect(await projectActivity('p1')).toHaveLength(10)
+  })
+
+  it('names the task as it was then from the entries the device holds (activity-title-then)', async () => {
+    const t0 = Date.now() - 3_600_000
+    const op = (id: string, field: string, value: unknown, ts: number, entity: Op['entity'] = 'task', entityId = 'rn'): Op =>
+      ({ id, entity, entityId, field, value, ts, device: 'B', actor: 'bob' })
+    await applyOps([op('r1', 'title', 'Title 1', t0), op('r2', 'project_id', null, t0), op('r3', 'created_at', t0, t0)])
+    await applyOps([op('c1', 'task_id', 'rn', t0 + 10_000, 'comment', 'cm'), op('c2', 'body', 'hi', t0 + 10_000, 'comment', 'cm'), op('c3', 'created_at', t0 + 10_000, t0 + 10_000, 'comment', 'cm')])
+    await applyOps([op('r4', 'title', 'Title 2', t0 + 20_000)])
+    await applyOps([op('r5', 'title', 'Title 3', t0 + 40_000)])
+    const events = await withTitlesThen(await projectActivity('inbox'))
+    expect(events.filter((e) => e.taskId === 'rn').map((e) => `${e.kind}:${e.taskTitleThen}`)).toEqual(['edited:Title 3', 'edited:Title 2', 'commented:Title 1', 'created:Title 1'])
+    // A value the server sent is kept; an event with no title entries has none.
+    const server: ActivityEvent = { id: 's', kind: 'commented', actor: 'a', entity: 'comment', entityId: 'x', taskId: 'rn', taskTitleThen: 'From the server', ts: t0 + 30_000, opIds: ['s'], changes: [] }
+    const unknown: ActivityEvent = { id: 'u', kind: 'commented', actor: 'a', entity: 'comment', entityId: 'y', taskId: 'none', ts: t0, opIds: ['u'], changes: [] }
+    const [kept, none] = await withTitlesThen([server, unknown])
+    expect(kept.taskTitleThen).toBe('From the server')
+    expect(none).not.toHaveProperty('taskTitleThen')
+  })
+
+  it('takes a trimmed task title from the known old value, never from a losing op', async () => {
+    const t0 = Date.now() - 3_600_000
+    await db.activity.bulkPut([
+      { id: 'k1', actor: 'bob', entity: 'task', entityId: 'tr', field: 'title', value: 'Title 3', from: 'Title 2', ts: t0 + 40_000, device: 'B', projectKey: 'inbox', taskId: 'tr' },
+      { id: 'k2', actor: 'bob', entity: 'task', entityId: 'lo', field: 'title', value: 'Lost', from: undefined, ts: t0 + 40_000, device: 'B', projectKey: 'inbox', taskId: 'lo' },
+    ])
+    const ev = (taskId: string): ActivityEvent => ({ id: `e-${taskId}`, kind: 'commented', actor: 'a', entity: 'comment', entityId: `c-${taskId}`, taskId, ts: t0, opIds: [`e-${taskId}`], changes: [] })
+    const [trimmed, losing] = await withTitlesThen([ev('tr'), ev('lo')])
+    expect(trimmed.taskTitleThen).toBe('Title 2')
+    expect(losing).not.toHaveProperty('taskTitleThen')
   })
 
   it('merges older server pages without duplicates', () => {

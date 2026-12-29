@@ -1973,15 +1973,15 @@ curl -sS -X DELETE "$OT/api/v1/comments/$C" -H "Authorization: Bearer $TOKEN"
 # 204; the comment is no longer listed (devices show a placeholder in the thread)
 ```
 
-Activity is derived from the operation log on request, never stored (see [sync](sync.md#activity) for the rule shared with the client). A task's activity covers the task and its comments; a project's covers its tasks, their comments and the project. Events are newest first; `cursor` is present when `more` is true and is passed back as `before` for the next page (pages never overlap). `actor` is the author's account id, `actorName` and `taskTitle` are resolved for display, `changes` lists each touched field with its old and new value (empty for comment events), `opIds` the operations the event folds.
+Activity is derived from the operation log on request, never stored (see [sync](sync.md#activity) for the rule shared with the client). A task's activity covers the task and its comments; a project's covers its tasks, their comments and the project. Events are newest first; `cursor` is present when `more` is true and is passed back as `before` for the next page (pages never overlap). `actor` is the author's account id, `actorName` and `taskTitle` (the task's current title) are resolved for display, `taskTitleThen` is the title the task had at the event's time (left out when it is unknown, never filled with the current title; worked out from the task's title operations in scopes you can read, see [sync](sync.md#activity)), `changes` lists each touched field with its old and new value (empty for comment events), `opIds` the operations the event folds.
 
 ```sh
 curl -sS "$OT/api/v1/projects/$P/activity?limit=2" -H "Authorization: Bearer $TOKEN"
 # 200 {"events":[
 #   {"id":"…","kind":"completed","actor":"<bob>","actorName":"Bob","entity":"task","entityId":"<task>","taskId":"<task>",
-#    "taskTitle":"Milk","ts":1760090500000,"opIds":["…"],"changes":[{"field":"completed_at","from":null,"to":1760090500000}]},
+#    "taskTitle":"Milk","taskTitleThen":"Milk","ts":1760090500000,"opIds":["…"],"changes":[{"field":"completed_at","from":null,"to":1760090500000}]},
 #   {"id":"…","kind":"commented","actor":"<you>","actorName":"Alice","entity":"comment","entityId":"<comment>",
-#    "taskId":"<task>","taskTitle":"Milk","ts":1760090000000,"opIds":["…","…"],"changes":[]}],
+#    "taskId":"<task>","taskTitle":"Milk","taskTitleThen":"Buy milk","ts":1760090000000,"opIds":["…","…"],"changes":[]}],
 #  "more":true,"cursor":"1760090000000:…"}
 ```
 
@@ -2073,7 +2073,7 @@ Query parameters, all optional:
 curl -sS "$OT/api/v1/activity?kind=completed&limit=1" -H "Authorization: Bearer $TOKEN"
 # 200 {"events":[
 #   {"id":"…","kind":"completed","actor":"<bob>","actorName":"Bob","entity":"task","entityId":"<task>","taskId":"<task>",
-#    "taskTitle":"Milk","projectId":"<project>","projectName":"Home","ts":1760090500000,"opIds":["…"],
+#    "taskTitle":"Milk","taskTitleThen":"Milk","projectId":"<project>","projectName":"Home","ts":1760090500000,"opIds":["…"],
 #    "changes":[{"field":"completed_at","from":null,"to":1760090500000}]}],
 #  "more":true,"cursor":"1760090500000:…"}
 
@@ -2095,7 +2095,7 @@ A time entry's events are `time_tracked` (an entry logged, or a running one stop
 curl -sS "$OT/api/v1/workspaces/<workspace>/activity?kind=time&limit=1" -H "Authorization: Bearer $TOKEN"
 # 200 {"events":[
 #   {"id":"…","kind":"time_tracked","actor":"<bob>","actorName":"Bob","entity":"time_entry","entityId":"<entry>","taskId":"<task>",
-#    "taskTitle":"Fix the login page","projectId":"<project>","projectName":"Website","ts":1760090500000,"opIds":["…"],
+#    "taskTitle":"Fix the login page","taskTitleThen":"Fix the login page","projectId":"<project>","projectName":"Website","ts":1760090500000,"opIds":["…"],
 #    "changes":[{"field":"ended_at","from":null,"to":1760090500000}],"minutes":42}],
 #  "more":true,"cursor":"1760090500000:…"}
 

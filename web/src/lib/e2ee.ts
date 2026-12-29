@@ -746,16 +746,24 @@ export async function decryptChanges<T extends { field: string; from: unknown; t
   })))
 }
 
-type ActivityLike = { entity: 'task' | 'project' | 'comment' | 'time_entry'; entityId: string; taskId?: string; taskTitle?: string; changes: { field: string; from: unknown; to: unknown }[] }
+type ActivityLike = { entity: 'task' | 'project' | 'comment' | 'time_entry'; entityId: string; taskId?: string; taskTitle?: string; taskTitleThen?: string; changes: { field: string; from: unknown; to: unknown }[] }
 
-/** Decrypt the values and resolved task titles of a page of server activity events. */
+/**
+ * Decrypt the values and resolved task titles of a page of server activity events.
+ * A title at the time that cannot be decrypted is left out, so views fall back to
+ * the current title (activity-title-then D6).
+ */
 export async function decryptActivityPage<P extends { events: ActivityLike[] }>(page: P): Promise<P> {
-  const events = await Promise.all(page.events.map(async (e) => ({
-    ...e,
-    changes: await decryptChanges(e.entity, e.entityId, e.changes),
-    ...(e.taskTitle !== undefined && e.taskId ? { taskTitle: (await displayValue('task', e.taskId, 'title', e.taskTitle)) as string } : {}),
-  })))
-  return { ...page, events }
+  const events = await Promise.all(page.events.map(async ({ taskTitleThen, ...e }) => {
+    const then = taskTitleThen !== undefined && e.taskId ? await displayValue('task', e.taskId, 'title', taskTitleThen) : undefined
+    return {
+      ...e,
+      changes: await decryptChanges(e.entity, e.entityId, e.changes),
+      ...(e.taskTitle !== undefined && e.taskId ? { taskTitle: (await displayValue('task', e.taskId, 'title', e.taskTitle)) as string } : {}),
+      ...(typeof then === 'string' && then !== '' && then !== UNDECRYPTABLE ? { taskTitleThen: then } : {}),
+    }
+  }))
+  return { ...page, events } as P
 }
 
 // ---- biometric unlock in a native shell (OpenSpec change native-shells, design D7) ----
