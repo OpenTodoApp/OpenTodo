@@ -21,6 +21,9 @@
         bgData = localStorage.getItem('opentodo.backgroundPictureData.ws.' + bgWs)
       }
     }
+    // How much of the picture the veil lets through, in percent (background-picture-opacity D1).
+    var bgOpacity = Math.min(100, Math.max(0, parseInt(localStorage.getItem('opentodo.backgroundPictureOpacity'), 10)))
+    document.documentElement.style.setProperty('--bg-picture-opacity', String(isFinite(bgOpacity) ? bgOpacity : 30))
     if ((bgMode === 'veil' || bgMode === 'header') && bgData && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(bgData)) {
       document.documentElement.setAttribute('data-bg-picture', bgMode)
       document.documentElement.style.setProperty('--bg-picture-url', 'url("' + bgData + '")')

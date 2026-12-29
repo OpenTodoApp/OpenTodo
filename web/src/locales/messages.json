@@ -20042,6 +20042,7 @@
     "web/src/app/notes/NotesPage.tsx"
   ],
   "Strength": [
+    "web/src/app/AppearanceSection.tsx",
     "web/src/app/habits/HabitPage.tsx"
   ],
   "Strength {strength}": [

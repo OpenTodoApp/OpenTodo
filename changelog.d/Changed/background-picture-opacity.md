@@ -1,0 +1,1 @@
+- **Background picture strength.** Under Veil, Settings → Appearance → Background picture has a Strength slider from 0 to 100 per cent (30 per cent by default, the look it had). Header is unchanged.

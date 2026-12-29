@@ -2793,7 +2793,7 @@ html[data-bg-picture="veil"] [data-app-shell]::before {
   z-index: -1;
   pointer-events: none;
   filter: blur(24px);
-  background: linear-gradient(color-mix(in srgb, var(--ot-canvas) 70%, transparent), color-mix(in srgb, var(--ot-canvas) 70%, transparent)), var(--bg-picture-url) center / cover no-repeat;
+  background: linear-gradient(color-mix(in srgb, var(--ot-canvas) calc(100% - var(--bg-picture-opacity, 30) * 1%), transparent), color-mix(in srgb, var(--ot-canvas) calc(100% - var(--bg-picture-opacity, 30) * 1%), transparent)), var(--bg-picture-url) center / cover no-repeat;
 }
 html[data-bg-picture="veil"] [data-app-shell] > main[data-app-frame],
 html[data-bg-picture="veil"] [data-app-shell] [data-phone-screen] { background-color: transparent; }

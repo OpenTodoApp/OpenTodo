@@ -38,7 +38,7 @@ import { readTaskOpen, setTaskOpen, type TaskOpenPref } from '../lib/userPrefs'
 import { useLoaded } from '../lib/useLoaded'
 import { backgroundPreset, chooseBackgroundPicture, chooseBackgroundPreset } from '../lib/backgroundPictureFile'
 import { BackgroundGallery } from './BackgroundGallery'
-import { BACKGROUND_PICTURE_MODES, removeBackgroundPicture, setBackgroundPictureMode, useBackgroundPicture, useBackgroundPictureMode, type BackgroundPictureMode, type PictureError } from '../lib/backgroundPicture'
+import { BACKGROUND_PICTURE_MODES, BACKGROUND_PICTURE_OPACITY_STEP, removeBackgroundPicture, setBackgroundPictureMode, setBackgroundPictureOpacity, useBackgroundPicture, useBackgroundPictureMode, useBackgroundPictureOpacity, type BackgroundPictureMode, type PictureError } from '../lib/backgroundPicture'
 import { panelOpensPage, readRowClick, ROW_CLICK_LABEL, ROW_CLICK_PREFS, setPanelOpensPage, setRowClick, useServerRowClick, type RowClickMode, type RowClickPref } from '../lib/rowClickPref'
 import { accountRowLayout, ROW_LAYOUTS, setAccountRowLayout, type RowLayout } from '../lib/rowLayout'
 import { ROW_LAYOUT_LABEL } from './views/DisplayPanel'
@@ -124,11 +124,25 @@ function BackgroundPictureRow() {
           </div>
         )}
       </div>
+      {picture && mode === 'veil' && <PictureOpacity />}
       <BackgroundGallery picture={picture} preset={preset} testId="background-picture"
         onPreset={async (id) => setError(await chooseBackgroundPreset(id))}
         onFile={async (file) => setError(await chooseBackgroundPicture(file))} />
       {error && <ErrorText role="alert">{PICTURE_ERROR[error]}</ErrorText>}
     </div>
+  )
+}
+
+/** How much of the picture the Veil shows, 0 to 100 percent (background-picture-opacity D1). */
+function PictureOpacity() {
+  const value = useBackgroundPictureOpacity()
+  return (
+    <label className="flex w-full items-center gap-3 text-meta text-muted sm:w-72" htmlFor="appearance-background-opacity">
+      <span className="shrink-0">{t('Strength')}</span>
+      <input id="appearance-background-opacity" type="range" min={0} max={100} step={BACKGROUND_PICTURE_OPACITY_STEP} value={value} aria-valuetext={`${value}%`}
+        data-testid="appearance-background-opacity" className="min-w-0 flex-1 accent-(--ot-accent)" onChange={(e) => setBackgroundPictureOpacity(Number(e.target.value))} />
+      <span className="w-10 shrink-0 text-end font-mono tabular-nums text-default" aria-hidden="true">{value}%</span>
+    </label>
   )
 }
 

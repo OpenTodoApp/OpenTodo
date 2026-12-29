@@ -33,8 +33,23 @@ const picture = createStoredValue<string | null>(BACKGROUND_PICTURE_DATA_KEY, {
   serialize: (v) => v,
 }, { crossTab: true, server: null })
 
+/** How much of the picture the Veil lets through, in percent (background-picture-opacity D1). Header is not affected. */
+export const BACKGROUND_PICTURE_OPACITY_KEY = 'opentodo.backgroundPictureOpacity'
+export const BACKGROUND_PICTURE_OPACITY_DEFAULT = 30
+export const BACKGROUND_PICTURE_OPACITY_STEP = 5
+/** A whole percent from 0 to 100; anything else stored reads as the default. */
+export function clampOpacity(v: number): number {
+  return Number.isFinite(v) ? Math.min(100, Math.max(0, Math.round(v))) : BACKGROUND_PICTURE_OPACITY_DEFAULT
+}
+
+const opacity = createStoredValue<number>(BACKGROUND_PICTURE_OPACITY_KEY, {
+  parse: (raw) => (raw == null || raw === '' ? BACKGROUND_PICTURE_OPACITY_DEFAULT : clampOpacity(Number(raw))),
+  serialize: (v) => String(v),
+}, { crossTab: true, server: BACKGROUND_PICTURE_OPACITY_DEFAULT })
+
 export const useBackgroundPictureMode = mode.use
 export const useBackgroundPicture = picture.use
+export const useBackgroundPictureOpacity = opacity.use
 
 /** The workspace whose picture this device showed last (workspace-look D3), read by public/appearance.js. */
 export const BACKGROUND_PICTURE_WORKSPACE_KEY = 'opentodo.backgroundPictureWorkspace'
@@ -75,6 +90,11 @@ export function setBackgroundPictureMode(next: BackgroundPictureMode): void {
   applyBackgroundPicture()
 }
 
+export function setBackgroundPictureOpacity(next: number): void {
+  opacity.set(clampOpacity(next))
+  applyBackgroundPicture()
+}
+
 export function removeBackgroundPicture(): void {
   writeString(BACKGROUND_PICTURE_PRESET_KEY, null)
   picture.set(null)
@@ -98,6 +118,7 @@ export function keepBackgroundPicture(url: string): PictureError | null {
 /** Writes this device's picture on <html>, the current workspace's when it has its own (`data-bg-picture`, `--bg-picture-url`); public/appearance.js does the same before the first paint. */
 export function applyBackgroundPicture(): void {
   const root = document.documentElement
+  root.style.setProperty('--bg-picture-opacity', String(opacity.get()))
   const own = pictureWorkspace ? workspacePictureMode(pictureWorkspace) : null
   const m = own ?? mode.get()
   const url = own ? workspacePicture(pictureWorkspace) : picture.get()

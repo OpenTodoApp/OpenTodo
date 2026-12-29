@@ -100,3 +100,29 @@ describe('a workspace of its own (workspace-look D3)', () => {
     setPictureWorkspace('')
   })
 })
+
+describe('the opacity of the veil', () => {
+  it('is 30 percent until it is changed, and is written on the root as a whole number', async () => {
+    const { setBackgroundPictureOpacity, BACKGROUND_PICTURE_OPACITY_KEY, BACKGROUND_PICTURE_OPACITY_DEFAULT } = await import('./backgroundPicture')
+    expect(BACKGROUND_PICTURE_OPACITY_DEFAULT).toBe(30)
+    setBackgroundPictureOpacity(55.4)
+    expect(localStorage.getItem(BACKGROUND_PICTURE_OPACITY_KEY)).toBe('55')
+    expect(root().style.getPropertyValue('--bg-picture-opacity')).toBe('55')
+    setBackgroundPictureOpacity(0)
+    expect(root().style.getPropertyValue('--bg-picture-opacity')).toBe('0')
+    setBackgroundPictureOpacity(100)
+    expect(root().style.getPropertyValue('--bg-picture-opacity')).toBe('100')
+  })
+
+  it('clamps to 0 through 100 and reads a stored value it cannot use as the default', async () => {
+    const { setBackgroundPictureOpacity, clampOpacity, BACKGROUND_PICTURE_OPACITY_KEY } = await import('./backgroundPicture')
+    setBackgroundPictureOpacity(250)
+    expect(root().style.getPropertyValue('--bg-picture-opacity')).toBe('100')
+    setBackgroundPictureOpacity(-5)
+    expect(root().style.getPropertyValue('--bg-picture-opacity')).toBe('0')
+    expect(clampOpacity(Number.NaN)).toBe(30)
+    localStorage.setItem(BACKGROUND_PICTURE_OPACITY_KEY, 'lots')
+    applyBackgroundPicture()
+    expect(root().style.getPropertyValue('--bg-picture-opacity')).toBe('30')
+  })
+})
