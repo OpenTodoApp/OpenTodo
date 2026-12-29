@@ -8842,6 +8842,8 @@
   "Add your default reminder to this import?": "Lägga till din standardpåminnelse i den här importen?",
   "Its open tasks with a date and no reminder get one. Reminders whose time has passed send no notification.": "Dess öppna uppgifter med datum och utan påminnelse får en. Påminnelser vars tid har passerat skickar ingen avisering.",
   "{n, plural, =0 {Every task already has its reminders.} one {# task got your default reminder.} other {# tasks got your default reminder.}}": "{n, plural, =0 {Varje uppgift har redan sina påminnelser.} one {# uppgift fick din standardpåminnelse.} other {# uppgifter fick din standardpåminnelse.}}",
+  "Nothing is written to this account, so a read-only app password is enough.": "Inget skrivs till det här kontot, så ett applösenord med bara läsbehörighet räcker.",
+  "Only shows calendars · {n, plural, one {# calendar shown} other {# calendars shown}}": "Visar bara kalendrar · {n, plural, one {# kalender visas} other {# kalendrar visas}}",
   "A weekday": "En veckodag",
   "Can't repeat like this yet": "Det går inte att upprepa så än",
   "Choose instead": "Välj i stället",

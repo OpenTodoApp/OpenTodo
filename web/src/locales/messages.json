@@ -13483,6 +13483,7 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "None": [
+    "web/src/app/CalendarSyncDialogs.tsx",
     "web/src/app/DefaultRemindersSettings.tsx",
     "web/src/app/ProjectPickerField.tsx",
     "web/src/app/completed/CompletedOptionsBody.tsx",
@@ -13979,6 +13980,9 @@
   ],
   "Nothing is waiting.": [
     "web/src/app/review/ReviewView.tsx"
+  ],
+  "Nothing is written to this account, so a read-only app password is enough.": [
+    "web/src/app/CalendarSyncDialogs.tsx"
   ],
   "Nothing left for today": [
     "web/src/app/display/DisplayScreen.tsx"
@@ -14700,6 +14704,9 @@
   ],
   "Only photos can be added: JPEG, PNG, WebP, GIF or HEIC.": [
     "web/src/lib/assistantImages.ts"
+  ],
+  "Only shows calendars · {n, plural, one {# calendar shown} other {# calendars shown}}": [
+    "web/src/app/CalendarSyncPanel.tsx"
   ],
   "Only the addresses you list below.": [
     "web/src/app/assistant/AssistantDevice.tsx"

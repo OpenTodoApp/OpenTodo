@@ -16,7 +16,7 @@ The **Connections** and **Data** groups of [Settings](settings.md) connect OpenT
 
 ## Integrations
 
-One page per tool, each row with its state (**Webhooks · 2**). Some need the server owner to switch them on.
+One page: **Calendars**, then the other tools below it, each with its state (**Webhooks · 2**), opening on its own page. Some need the server owner to switch them on.
 
 - **Calendars**: **CalDAV apps** (Apple Reminders, Thunderbird, Nextcloud Tasks, with per-device app passwords), **Feeds** (subscribed calendars and private task feeds) and **Sync** (two-way sync with CalDAV, Google or Microsoft calendars), as tabs. See [Calendar apps](caldav.md), [Calendar feeds](calendar-feeds.md) and [Calendar sync](calendar-sync.md).
 - **Issues**: open issues assigned to you in GitHub, GitLab, Jira, Linear, Trello and other trackers become tasks that complete when the issue closes. The server owner turns it on here. See [Issue import](issue-import.md).

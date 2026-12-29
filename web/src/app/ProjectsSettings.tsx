@@ -26,7 +26,7 @@ export function AutoArchiveView({ on, onChange }: { on: boolean; onChange: (on: 
     <SettingsSection {...cardCopy('projects')} description={
       <>{t.rich(SETTINGS_COPY.projects.description, { a: (chunks) => <a className="text-accent underline" href="/trash" onClick={(e) => { e.preventDefault(); navigate({ view: 'trash' }) }}>{chunks}</a> })}</>
     }>
-      <SettingRow {...rowCopy('projects', 'auto')}
+      <SettingRow {...rowCopy('projects', 'auto')} scope="device"
         control={<Switch checked={on} onChange={onChange} label={t('Archive projects automatically after 30 days without open tasks (this device)')} hideLabel />} />
       <SettingRow {...rowCopy('projects', 'archived')}
         control={<LinkButton size="sm" href="/projects#archived" data-archived-link

@@ -180,8 +180,11 @@ function ConnectionCard({ c, p, disabled, onChoose, onPassword, onDelete }: { c:
           {c.target && (
             <p className="text-meta text-muted">{t('Tasks go to {calendar} · {n, plural, one {# calendar shown} other {# calendars shown}}', { calendar: calendarName(c, c.target), n: c.read.length })}</p>
           )}
+          {c.read_only && (
+            <p className="text-meta text-muted" data-calendar-read-only>{t('Only shows calendars · {n, plural, one {# calendar shown} other {# calendars shown}}', { n: c.read.length })}</p>
+          )}
           {utc && <p className="text-meta text-muted" data-calendar-utc>{t('Times in UTC: set your Outlook time zone')}</p>}
-          {run && <p className="text-meta text-faint">{run}</p>}
+          {run && !c.read_only && <p className="text-meta text-faint">{run}</p>}
         </div>
         <div className="flex items-center gap-1">
           {c.state === 'choose_calendar' ? (
@@ -391,7 +394,7 @@ export function CalendarSyncPanel({ isOwner }: { isOwner: boolean }) {
       })}
       onPatch={(c, patch) => act(async () => {
         upsert((await api.patchCalendarConnection(c.id, patch)).connection)
-        if (patch.read || patch.target) void refreshEvents()
+        if (patch.read || patch.target || patch.read_only) void refreshEvents()
       })}
       onSync={(c) => {
         setSyncing((s) => new Set(s).add(c.id))

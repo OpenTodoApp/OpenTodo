@@ -3,4 +3,4 @@
 - [x] Add shared vectors and verify them and the existing picker with `npm test -- nlp danishQuickAdd`.
 - [x] Document supported examples and add a changelog fragment.
 - [x] Verify backend vectors with `go test ./internal/quickadd/`.
-- [ ] Run the full `make check`.
+- [x] Run the full `make check`.

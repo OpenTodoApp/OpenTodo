@@ -8842,6 +8842,8 @@
   "Add your default reminder to this import?": "Adicionar o seu lembrete padrão a esta importação?",
   "Its open tasks with a date and no reminder get one. Reminders whose time has passed send no notification.": "As suas tarefas abertas com data e sem lembrete recebem um. Lembretes cuja hora já passou não enviam notificação.",
   "{n, plural, =0 {Every task already has its reminders.} one {# task got your default reminder.} other {# tasks got your default reminder.}}": "{n, plural, =0 {Todas as tarefas já têm os seus lembretes.} one {# tarefa recebeu o seu lembrete padrão.} other {# tarefas receberam o seu lembrete padrão.}}",
+  "Nothing is written to this account, so a read-only app password is enough.": "Nada é escrito nesta conta, por isso basta uma palavra-passe de aplicação só de leitura.",
+  "Only shows calendars · {n, plural, one {# calendar shown} other {# calendars shown}}": "Só mostra calendários · {n, plural, one {# calendário mostrado} other {# calendários mostrados}}",
   "A weekday": "Um dia da semana",
   "Can't repeat like this yet": "Ainda não é possível repetir assim",
   "Choose instead": "Escolher em vez disso",

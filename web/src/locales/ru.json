@@ -8842,6 +8842,8 @@
   "Add your default reminder to this import?": "Добавить напоминание по умолчанию к этому импорту?",
   "Its open tasks with a date and no reminder get one. Reminders whose time has passed send no notification.": "Его открытые задачи с датой и без напоминания получат его. Напоминания, время которых прошло, не отправляют уведомлений.",
   "{n, plural, =0 {Every task already has its reminders.} one {# task got your default reminder.} other {# tasks got your default reminder.}}": "{n, plural, =0 {У каждой задачи уже есть напоминания.} one {# задача получила напоминание по умолчанию.} few {# задачи получили напоминание по умолчанию.} many {# задач получили напоминание по умолчанию.} other {# задачи получили напоминание по умолчанию.}}",
+  "Nothing is written to this account, so a read-only app password is enough.": "В этот аккаунт ничего не записывается, поэтому достаточно пароля приложения только для чтения.",
+  "Only shows calendars · {n, plural, one {# calendar shown} other {# calendars shown}}": "Только показывает календари · {n, plural, one {показан # календарь} few {показано # календаря} many {показано # календарей} other {показано # календаря}}",
   "A weekday": "День недели",
   "Can't repeat like this yet": "Так пока нельзя повторять",
   "Choose instead": "Выбрать вместо этого",
