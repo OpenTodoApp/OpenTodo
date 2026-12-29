@@ -29,7 +29,7 @@ func TestOpenVectors(t *testing.T) {
 	for _, c := range file.Cases {
 		got := map[string]map[Role][]string{}
 		for id, open := range New(c.People, c.Links).Open(c.Tasks) {
-			got[id] = map[Role][]string{Waiting: {}, Talk: {}, About: {}}
+			got[id] = map[Role][]string{Waiting: {}, Talk: {}, About: {}, Lent: {}, Borrowed: {}}
 			for role, tasks := range open {
 				for _, task := range tasks {
 					got[id][role] = append(got[id][role], task.String("id"))

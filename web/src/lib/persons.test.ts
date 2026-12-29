@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { OP_DEFAULTS } from '../generated/opSchema'
-import { alreadySaved, findPeople, livePeople, mayMeet, openCount, Persons, waysOf } from './persons'
+import { alreadySaved, findPeople, livePeople, mayMeet, nothingOpen, openCount, Persons, waysOf } from './persons'
 import vectors from './persons.vectors.json'
 import type { Person, PersonLink, Task } from './types'
 
@@ -18,11 +18,11 @@ describe('what is open with a person', () => {
       (people as Row[]).map((p) => person(p.id as string, p.name as string, p)),
       (links as Row[]).map((l) => link(l.person_id as string, l.task_id as string, l.role as string, l)),
     ).open((tasks as Row[]).map((x) => task(x.id as string, x)))
-    expect(Object.fromEntries([...got].map(([id, o]) => [id, { waiting: names(o.waiting), talk: names(o.talk), about: names(o.about) }]))).toEqual(open)
+    expect(Object.fromEntries([...got].map(([id, o]) => [id, Object.fromEntries(Object.entries(o).map(([role, list]) => [role, names(list)]))]))).toEqual(open)
   })
 
   it('counts every group', () => {
-    expect(openCount({ waiting: [task('a')], talk: [], about: [task('b')] })).toBe(2)
+    expect(openCount({ ...nothingOpen(), waiting: [task('a')], about: [task('b')], lent: [task('c')] })).toBe(3)
     expect(openCount(undefined)).toBe(0)
   })
 })

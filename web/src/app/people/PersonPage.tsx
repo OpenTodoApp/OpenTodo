@@ -14,7 +14,7 @@ import { safeHref } from '../../lib/markdown'
 import { addTaskWith, archivePerson, canWait, deletePerson, hidePersonFromAi, pinPerson, setPersonRole } from '../../lib/personActions'
 import { useMemberships } from '../../lib/localData'
 import { timeIn } from '../../lib/peoplePlaces'
-import { detailsOf, openCount, PERSON_ROLES, waysOf, type OpenWith, type PersonRole } from '../../lib/persons'
+import { detailsOf, nothingOpen, openCount, PERSON_ROLES, shortLoanTitle, waysOf, type OpenWith, type PersonRole } from '../../lib/persons'
 import { readable as isReadable } from '../../lib/peopleMerge'
 import { nextMeetings } from '../../lib/personMeetings'
 import { comingDates, heardDays, inCircle, isAway, nextDates, SOON_DAYS } from '../../lib/touch'
@@ -33,6 +33,7 @@ import { navigate } from '../router'
 import { useToday, useViewerZone } from '../useViews'
 import { CircleForm } from './CircleForm'
 import { Away, InTouch } from './InTouch'
+import { LoanForm, type LoanRole } from './LoanForm'
 import { MergeWith } from './MergePeople'
 import { PersonFace, personHue } from './PersonFace'
 import { PersonForm } from './PersonForm'
@@ -41,7 +42,7 @@ import { WaitingOnThem } from '../../lib/waitingOnThem'
 import { usePersons } from './usePeopleModel'
 import { beforeWords, dateLabel, dayWords, openTasksWords, ROLE_LABEL, WAY_LABEL, yearsWords } from './words'
 
-const NOTHING: OpenWith = { waiting: [], talk: [], about: [] }
+const NOTHING = nothingOpen()
 
 const run = (p: Promise<UndoableResult>) => act(p.then((r) => { if (r.entry) showUndoToast(r.label, r.entry.id) }))
 
@@ -268,13 +269,17 @@ function Details({ person, people, circles, reminders, onEdit }: CircleProps & {
 export function PersonPage({ person, open = NOTHING, tasks, ...touch }: CircleProps & { person: Person; open?: OpenWith; tasks: readonly Task[]; everyone: ReadonlyMap<string, OpenWith> }) {
   const [side, setSide] = useState<'open' | 'details'>(openCount(open) ? 'open' : 'details')
   const [adding, setAdding] = useState<PersonRole | null>(null)
+  const [loan, setLoan] = useState<LoanRole | 'either' | null>(null)
   const [editing, setEditing] = useState(false)
   const [merging, setMerging] = useState(false)
   const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
 
-  const groups = PERSON_ROLES.map((role): TaskGroup => ({
+  const short = useMemo(() => shortLoanTitle(person.name), [person.name])
+  // Lent and Borrowed stand there while something is (people-loans D2).
+  const isLoan = (role: PersonRole): role is LoanRole => role === 'lent' || role === 'borrowed'
+  const groups = PERSON_ROLES.filter((role) => !isLoan(role) || open[role].length).map((role): TaskGroup => ({
     key: role, heading: ROLE_LABEL[role](), tasks: open[role],
-    actions: <IconButton icon="plus" size="sm" label={t('Add to {group}', { group: ROLE_LABEL[role]() })} onClick={() => setAdding(role)} />,
+    actions: <IconButton icon="plus" size="sm" label={t('Add to {group}', { group: ROLE_LABEL[role]() })} onClick={() => (isLoan(role) ? setLoan(role) : setAdding(role))} />,
     after: adding === role && <AddLine label={t('Add to {group}', { group: ROLE_LABEL[role]() })} onAdd={(title) => act(addTaskWith(person, role, title))} onClose={() => setAdding(null)} />,
   }))
 
@@ -314,6 +319,8 @@ export function PersonPage({ person, open = NOTHING, tasks, ...touch }: CirclePr
         back={{ label: t('People'), onClick: () => navigate({ view: 'people' }) }}
         actions={readable && <Button size="sm" variant="secondary" onClick={() => setEditing(true)} data-person-edit>{t('Edit')}</Button>}
         overflow={<>
+          <MenuItem icon="arrow-left-right" label={t('Lent or borrowed…')} onSelect={() => setLoan('either')} />
+          <MenuSeparator />
           <MenuItem icon={person.pinned ? 'pin-off' : 'pin'} label={person.pinned ? t('Unpin') : t('Pin')} onSelect={() => run(pinPerson(person, !person.pinned))} />
           <MenuItem icon={person.private ? 'eye' : 'eye-off'} label={person.private ? t('Show to AI apps') : t('Hide from AI apps')} onSelect={() => run(hidePersonFromAi(person, !person.private))} />
           {readable && touch.people.length > 1 && <MenuItem icon="merge" label={t('Merge with…')} onSelect={() => setMerging(true)} />}
@@ -327,7 +334,7 @@ export function PersonPage({ person, open = NOTHING, tasks, ...touch }: CirclePr
       <SegmentedControl label={t('Show')} value={side} onChange={setSide} className="mb-3 w-full @3xl:hidden" options={[{ id: 'open', label: t('Open'), count: openCount(open) || undefined, name: openTasksWords(openCount(open)) }, { id: 'details', label: t('Details') }]} />
       <div className="flex gap-6">
         <div className={`min-w-0 flex-1 @3xl:block ${side === 'open' ? '' : 'hidden'}`}>
-          <ListReorderContext.Provider value={menu}><WaitingOnThem value>
+          <ListReorderContext.Provider value={menu}><WaitingOnThem value={short}>
             <TaskGroups label={t('Open with {name}', { name: person.name })} groups={groups} tasks={tasks} countLabel={openTasksWords} />
           </WaitingOnThem></ListReorderContext.Provider>
           <LinkedRefs kind="person" id={person.id} hide={dayTasks} />
@@ -338,6 +345,7 @@ export function PersonPage({ person, open = NOTHING, tasks, ...touch }: CirclePr
       </div>
       </>}
       {merging && <MergeWith person={person} people={touch.people} open={touch.everyone} onClose={() => setMerging(false)} onDone={(keep) => { setMerging(false); navigate({ view: 'people', id: keep.id }, { replace: true }) }} />}
+      {loan && <LoanForm person={person} way={loan} onClose={() => setLoan(null)} />}
       {editing && <PersonForm person={person} people={touch.people} onClose={() => setEditing(false)} />}
     </PageBody>
   )
