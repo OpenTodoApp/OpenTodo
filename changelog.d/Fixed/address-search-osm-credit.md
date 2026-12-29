@@ -1,1 +1,0 @@
-- **Found addresses credit OpenStreetMap.** Address search results now show "© OpenStreetMap contributors" whichever search service answers, as OpenStreetMap's licence asks; with Geoapify, "Powered by Geoapify" follows it.

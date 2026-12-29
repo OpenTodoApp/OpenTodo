@@ -1,2 +1,0 @@
-- **Chinese: "Group by" no longer offers an option that reads "Group".** The Section option now reads 按分组 (按區段 in Traditional Chinese) ([#3861](https://github.com/OpenTodoApp/OpenTodo/issues/3861)).
-- **The space switch in the sidebar is easier to hit.** The icons of the spaces you're not in are wider ([#3834](https://github.com/OpenTodoApp/OpenTodo/issues/3834)).

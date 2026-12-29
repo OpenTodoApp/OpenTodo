@@ -1,1 +1,0 @@
-- **The sidebar on iPad and Android tablets says when your changes are not syncing.** With Native screens on, the sidebar shows the same line as the web app's while the sync needs attention, such as "Offline · 2 pending" or "Sync error"; a tap syncs now (#3622).

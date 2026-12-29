@@ -1,1 +1,0 @@
-- **Quick add reads a dotted time after a date.** `Task today 17.00` is due today at 17:00, as `today 17:00` already was ([#3870](https://github.com/OpenTodoApp/OpenTodo/issues/3870)).
