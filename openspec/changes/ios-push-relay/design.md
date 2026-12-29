@@ -82,7 +82,7 @@ HTTPS only. JSON bodies of at most 4 KB, and unknown fields are refused. No cook
 | --- | --- | --- | --- |
 | `POST /v1/register` | `{token (hex, 64–200), environment ("production" \| "development"), wakeKey (base64url 32 B)}` | none: anyone can register a token they know (D6 says why that is acceptable). Nothing is stored. | `200 {handle, expiresAt}`; `400 invalid`; `429` with `Retry-After` |
 | `POST /v1/wake` | `{handle, kind ("refresh" \| "due"), ts (unix seconds), sig}`; `sig = base64url(HMAC-SHA256(wakeKey, "opentodo-push-relay/1\n" + kind + "\n" + ts + "\n" + handle))` | the signature with the handle's own `wakeKey`; `ts` within ±300 s | `202`; `400 invalid`; `401 signature` (bad signature, unknown key id, skew); `410 expired` / `410 gone` (Apple says the token is dead); `429` with `Retry-After`; `502 apns` (transient) |
-| `GET /v1/health` | — | public | `200 {"protocol": 1}` |
+| `GET /v1/health` | — | public | `200 {"protocol": 1}`; `502 apns` while Apple takes no push |
 
 There are no other routes, and nothing lists, reads or deletes devices. `401` carries the same body for a bad signature, a forged handle and an unknown key, so the relay offers no oracle. A replayed wake within the 300 s window re-sends the same content-free push, within the per-handle limits of D6.
 
@@ -109,11 +109,14 @@ The counters live in memory, in fixed windows, inside an LRU of at most 200,000 
 | --- | --- |
 | per device, `refresh` | 3 an hour (Apple's guidance for background pushes) |
 | per device, `due` | 4 an hour, 24 a day |
-| per source address (IPv4, IPv6 per /56), `wake` | 3,000 an hour (a server with hundreds of iPhones) |
+| per source address (IPv4, IPv6 per /56), `wake` | 3,000 an hour (a server with hundreds of iPhones), 10 a second |
 | per source address, `register` | 30 an hour |
-| whole instance | 50 wakes a second, queued briefly and then answered with `429`, so one abuser cannot get the project's APNs key throttled by Apple |
+| per IPv6 /48 | 4 times the limits of an address, since one customer commonly gets a whole /48 |
+| whole instance | 50 wakes a second that go to Apple, then `429`, so one abuser cannot get the project's APNs key throttled by Apple |
 
 The `due` cap is low on purpose. It is the most a stranger can send to one phone, and a user who has more than four reminders an hour on a stale schedule gets the rest from the phone's own schedule, or from the next refresh, as today.
+
+**What counts** (added after the review before the first deployment). The device's limit is checked before the instance's, so a phone over its cap cannot use up everyone's. A wake that certainly did not reach Apple, or that Apple refused, is given back to the device, so an outage does not leave a phone capped when its reminder is sent again. A push that was sent and never answered stays counted, since the phone may have it. A token Apple refuses gives its counters back and is remembered for the rest of the clock hour, so invented tokens do not fill the device counters and reach Apple about once an hour each. A wake counts when its body has arrived, and the limiter never steps back to an earlier window, so a slow request cannot start a limit over.
 
 Registration carries no proof of a genuine app. DeviceCheck was considered and dropped: its token is not bound to the APNs token or to the request, so it proves only that some Apple device ran the app once, and it adds a call to Apple per registration. Instead, what a registration can do is bounded:
 - **Registering a token** only works for a token the caller already knows, and APNs tokens are known to the device, Apple, and the device's own server.
@@ -231,7 +234,7 @@ Nothing gets worse than today:
 ### D12. Privacy: what the relay logs, and for how long
 
 - **Per request:** nothing. No address, handle, token, kind or timing is written anywhere. Errors are logged by class (`apns 410`) without the request's data.
-- **Counters:** every hour, the relay writes one line to stdout: registrations, wakes by kind and outcome, `429`s by limit, and APNs errors by reason. There is no metrics endpoint. The counters live in memory and are gone on restart.
+- **Counters:** once a day (an hour would show when the only user of a small relay got a reminder), the relay writes one line to stdout: registrations, wakes by kind and outcome, `429`s by limit, and APNs errors by reason. There is no metrics endpoint. The counters live in memory and are gone on restart.
 - **The rate-limit LRU** holds salted, daily-rotated keys in memory only.
 - **The host:** the deployment turns off the proxy's access logs, and the deployment notes say so. The hosting provider can still see connection metadata at the network level. `docs/push-relay.md` says that openly, names the host the project uses, and says that the relay operator together with Apple could link a server's address to the Apple devices it wakes.
 - **The server** keeps no APNs token after registration, and the relay keeps nothing at all.
@@ -268,7 +271,8 @@ Nothing gets worse than today:
   - someone who has a server's database can do the same for that server's iPhones until their handles expire. The wake signature does not help there, because the key sits beside the handle (D2);
   - a flood from many addresses below the per-address limit, beyond the instance cap;
   - a restart of the relay resets its limits;
-  - someone holding a very large number of valid handles (about 100,000, each needing a registration, capped at 30 an hour per address) can fill the device counters: no cap is reset, because device counters are never evicted, but phones without counters that day get `429` until the UTC day ends and keep their own schedule.
+  - a stranger who knows a phone's APNs token, such as the operator of a server the phone once used, can use up its caps, so that hour's real alerts are refused; the phone's own schedule still rings. Only a proof that the caller holds the phone would prevent it, which the protocol does not have;
+  - someone holding a very large number of handles of real devices (about 67,000: a token Apple does not know holds no counter) can fill the device counters: no cap is reset, because device counters are never evicted, but phones without counters that day get `429` until the UTC day ends and keep their own schedule.
 
 **Component "Push relay":**
 - *Code:* `internal/pushrelay`, `cmd/opentodo-push-relay`, `internal/push/apple.go`, `mobile/ios/OpenTodoNotify`.
@@ -287,7 +291,7 @@ Nothing gets worse than today:
 ### Size and memory
 
 - **OpenTodo server:** about 10 KB of code and no dependency. The image grows by that much.
-- **Relay:** a separate image of about 10 MB distroless. It keeps two rate-limit LRUs of at most 200,000 keys each, one for source addresses and one for device tokens, and uses under 80 MB of memory with both full.
+- **Relay:** a separate image of about 10 MB distroless. It keeps three rate-limit LRUs of at most 200,000 keys each (source addresses, device tokens and tokens Apple refused): about 80 MB live with all three full, so give it 200 MB. The device counters hold about 67,000 phones a day.
 - **iOS:** the extension target adds about 200 KB.
 - **Web:** `applePush.ts` is a lazy chunk, so the first load does not grow (`make bundle-budget`).
 
