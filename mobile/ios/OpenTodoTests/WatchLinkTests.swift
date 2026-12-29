@@ -22,7 +22,7 @@ final class WatchLinkTests: XCTestCase {
     }
 
     /// A link over a fake session and an engine whose channel records each request and answers `answer`.
-    private func link(available: Bool = true) -> WatchLink {
+    private func link(available: Bool = true, captures: WatchLink.Captures = .none) -> WatchLink {
         WatchLink(session: WatchLink.Session(available: { available }, update: { [unowned self] in contexts.append($0) }),
                   engine: { [unowned self] in
                       let c = SurfaceChannel { "m\(self.asked.count + 1)" }
@@ -39,7 +39,7 @@ final class WatchLinkTests: XCTestCase {
                           DispatchQueue.main.async { c.receive(reply) }
                       }
                       return TaskEngine(channel: { _ in c }, timeout: 2)
-                  })
+                  }, captures: captures)
     }
 
     func testTodaysRowsBecomeTheContext() throws {
@@ -101,6 +101,44 @@ final class WatchLinkTests: XCTestCase {
         let empty = await l.received(.add("   ", id: "w3"))
         XCTAssertFalse(empty)
         XCTAssertEqual(asked, ["quick-add"])
+    }
+
+    // #3966: lines from the watch wait in the capture queue, and nothing is applied twice.
+
+    func testAnAddWaitsInTheCaptureQueue() async {
+        var kept: [String: String] = [:]
+        var filed = 0
+        let l = link(captures: WatchLink.Captures(read: { true }, add: { text, id in kept[id] = text; return true }, file: { filed += 1 }))
+        let ok = await l.received(.add("  Buy milk tomorrow ", id: "w5"))
+        XCTAssertTrue(ok)
+        XCTAssertEqual(kept, ["w5": "Buy milk tomorrow"])
+        XCTAssertEqual(filed, 1)
+        XCTAssertEqual(asked, [], "the web app files it from the queue")
+    }
+
+    func testAnAddGoesToQuickAddWhenTheQueueIsNotRead() async {
+        let l = link(captures: WatchLink.Captures(read: { false }, add: { _, _ in XCTFail("not kept"); return true }, file: {}))
+        let ok = await l.received(.add("Buy milk", id: "w6"))
+        XCTAssertTrue(ok)
+        XCTAssertEqual(asked, ["quick-add"])
+    }
+
+    func testAnAddTheQueueCannotKeepGoesToQuickAdd() async {
+        let l = link(captures: WatchLink.Captures(read: { true }, add: { _, _ in false }, file: { XCTFail("nothing to file") }))
+        let ok = await l.received(.add("Buy milk", id: "w7"))
+        XCTAssertTrue(ok)
+        XCTAssertEqual(asked, ["quick-add"])
+    }
+
+    func testTheSameRequestWhileTheFirstRunsIsAppliedOnce() async {
+        let l = link()
+        // The watch's fallback after a slow answer: the same id while the first is still going.
+        async let first = l.received(.complete("call", id: "w8"))
+        async let second = l.received(.complete("call", id: "w8"))
+        let (a, b) = await (first, second)
+        XCTAssertTrue(a)
+        XCTAssertTrue(b)
+        XCTAssertEqual(asked, ["task"])
     }
 
     func testAFailedRequestIsNotRemembered() async {
