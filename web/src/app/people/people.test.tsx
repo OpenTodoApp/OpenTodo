@@ -281,6 +281,42 @@ describe('In touch', () => {
   const today = logicalToday()
   const say = (name: string, patch: Record<string, unknown>) => add(name).then((p) => mutate('person', p.id, patch).then(() => p.id))
 
+  it('makes a circle that fills itself, and keeps who was chosen (people-smart)', async () => {
+    await setPeopleOn(true)
+    await mutate('circle', 'c1', { name: 'Friends', every: 30, position: 1 })
+    const lena = await say('Lena', { lives_in: 'Berlin', heard_on: addDaysISO(today, -100) })
+    const tom = await say('Tom', { lives_in: 'berlin', circle_ids: ['c1'], heard_on: today })
+    setPeopleView('circles')
+    const r = await render(<PeopleScreen />)
+    await waitFor(() => !!r.container.querySelector('[data-circle="c1"]'), 'Friends')
+    const form = () => document.querySelector<HTMLElement>('[data-testid="circle-form"]')
+    await click(r.container.querySelector('[data-circle="c1"] button[aria-haspopup]')!)
+    await click([...document.querySelectorAll('[role=menuitem]')].find((x) => x.textContent === 'Edit')!)
+    await waitFor(() => !!form(), 'the form')
+    const choose = async (at: string, value: string) => {
+      const el = form()!.querySelector<HTMLSelectElement>(at)!
+      el.value = value
+      await act(async () => { el.dispatchEvent(new Event('change', { bubbles: true })) })
+    }
+    const tab = (name: string) => [...form()!.querySelectorAll('[data-circle-who] button, [data-circle-who] [role=radio]')].find((x) => x.textContent === name)!
+    await click(tab('By conditions'))
+    const save = () => form()!.querySelector<HTMLButtonElement>('[data-circle-save]')!
+    expect(save().disabled).toBe(true)
+    await choose('[data-circle-place]', 'Berlin')
+    expect(form()!.querySelector('[data-circle-found]')!.getAttribute('data-circle-found')).toBe('2')
+    await choose('[data-circle-quiet]', '90')
+    await click(save())
+    const inside = () => [...r.container.querySelectorAll('[data-circle="c1"] [data-circle-person]')].map((x) => x.getAttribute('data-circle-person'))
+    await waitFor(() => inside().join() === lena, 'only Lena')
+    expect(r.container.querySelector('[data-circle-rule]')!.textContent).toBe('Berlin · Not in touch: 3 months')
+    expect((await db.people.get(tom))!.circle_ids).toEqual(['c1'])
+    // Heard from: she leaves by herself.
+    await mutate('person', lena, { heard_on: today })
+    await waitFor(() => inside().length === 0, 'nobody')
+    setPeopleView('all')
+    await r.unmount()
+  })
+
   it('shows by circle, and makes one with who is in it as one step', async () => {
     await setPeopleOn(true)
     const mum = await say('Mum', { heard_on: addDaysISO(today, -9) })

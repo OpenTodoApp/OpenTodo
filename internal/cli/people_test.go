@@ -226,6 +226,45 @@ func TestPeopleTouch(t *testing.T) {
 	}
 }
 
+// people-smart: a circle that fills itself.
+func TestPeopleSmartCircle(t *testing.T) {
+	h := newHarness(t)
+	h.loginAdmin()
+	h.mustRun("people", "circle", "Friends", "--every", "month")
+	h.mustRun("people", "add", "Lena", "--lives-in", "berlin", "--circle", "Friends")
+	h.mustRun("people", "add", "Tom", "--lives-in", "Berlin")
+	h.mustRun("people", "heard", "Lena", "--on", "2020-01-01")
+	h.mustRun("people", "circle", "In Berlin", "--lives-in", "Berlin", "--quiet", "")
+	if got := h.mustRun("people", "circles"); !strings.Contains(got, "in Berlin ") || !strings.Contains(got, "Lena, Tom") {
+		t.Fatalf("circles = %q", got)
+	}
+	h.mustRun("people", "circle", "In Berlin", "--quiet", "90", "--in", "Friends")
+	if got := h.mustRun("people", "circles"); !strings.Contains(got, "of Friends, in Berlin, quiet for 90 days") || strings.Contains(got, "Tom") {
+		t.Fatalf("circles = %q", got)
+	}
+	h.mustRun("people", "circle", "In Berlin", "--quiet", "", "--in", "", "--open", "waiting")
+	h.mustRun("add", "Quote")
+	h.mustRun("people", "link", "Tom", "Quote", "--waiting")
+	if got := h.mustRun("people", "circles"); !strings.Contains(got, "in Berlin, open: waiting  Tom") {
+		t.Fatalf("circles = %q", got)
+	}
+	h.mustRun("people", "circle", "In Berlin", "--open", "", "--lives-in", "")
+	if got := h.mustRun("people", "circles", "--json"); strings.Contains(got, "place") {
+		t.Fatalf("circles = %q", got)
+	}
+	h.mustRun("people", "circle", "Soon", "--birthday", "30")
+	for _, args := range [][]string{{"people", "circle", "Soon", "--every", "week"}, {"people", "edit", "Tom", "--circle", "Soon"}} {
+		if code, _, _ := h.run(args...); code != ExitUsage {
+			t.Errorf("%v: exit %d", args, code)
+		}
+	}
+	for _, args := range [][]string{{"--quiet", "often"}, {"--quiet", "0"}, {"--open", "stolen"}, {"--birthday", "x"}, {"--in", "Soon"}, {"--in", "Nobody"}, {"--lives-in", "Berlin", "--every", "week"}} {
+		if code, _, _ := h.run(append([]string{"people", "circle", "New"}, args...)...); code != ExitUsage {
+			t.Errorf("%v: exit %d", args, code)
+		}
+	}
+}
+
 // people-orbit: the place, details and ties.
 func TestPeopleAround(t *testing.T) {
 	h := newHarness(t)

@@ -193,6 +193,8 @@ type circleOut struct {
 	ID        string         `json:"id"`
 	Every     float64        `json:"every_days"`
 	Untrusted map[string]any `json:"untrusted_text"`
+	// PersonIDs are who a circle that fills itself holds now; nobody is put in one.
+	PersonIDs []string `json:"person_ids,omitempty"`
 }
 
 type personOut struct {
@@ -213,8 +215,11 @@ type personOut struct {
 // assistant may see, and who is due.
 type touch struct {
 	today   string
+	zone    *time.Location
 	circles []opsync.Entity
-	due     []persons.Due
+	// smart are the circles that fill themselves, whoever is in them.
+	smart []opsync.Entity
+	due   []persons.Due
 }
 
 func (r *Registry) touch(ctx context.Context, userID string, b *persons.Book) (touch, error) {
@@ -233,24 +238,46 @@ func (r *Registry) touch(ctx context.Context, userID string, b *persons.Book) (t
 	}
 	for _, c := range persons.Circles(rows) {
 		// An empty circle is left out too: hidden people may have been in it.
-		if seen[c.String("id")] {
+		if persons.Smart(c) {
+			t.smart = append(t.smart, c)
+		} else if seen[c.String("id")] {
 			t.circles = append(t.circles, c)
 		}
 	}
-	zone := time.UTC
+	t.zone = time.UTC
 	if r.userZone != nil {
 		if z := r.userZone(ctx, userID); z != nil {
-			zone = z
+			t.zone = z
 		}
 	}
-	t.due = persons.HearFrom(b.People, t.circles, t.today, zone)
+	t.due = persons.HearFrom(b.People, t.circles, t.today, t.zone)
 	return t, nil
 }
 
 func (t touch) out() []circleOut {
 	out := []circleOut{}
 	for _, c := range t.circles[:min(len(t.circles), MaxItems)] {
-		out = append(out, circleOut{c.String("id"), c.Number("every"), map[string]any{"name": c.String("name")}})
+		out = append(out, circleOut{ID: c.String("id"), Every: c.Number("every"), Untrusted: map[string]any{"name": c.String("name")}})
+	}
+	return out
+}
+
+// filled are the circles that fill themselves with somebody an assistant may
+// see, each with who that is; one with nobody else is not named.
+func (t touch) filled(people []opsync.Entity, open map[string]persons.Open) []circleOut {
+	around := persons.Around{Circles: t.circles, Today: t.today, Zone: t.zone, Open: func(id string) (persons.Open, error) { return open[id], nil }}
+	seen := slices.DeleteFunc(slices.Clone(people), func(p opsync.Entity) bool { return p.Bool("private") })
+	var out []circleOut
+	for _, c := range t.smart[:min(len(t.smart), MaxItems)] {
+		in, _ := around.Members(c, seen)
+		if len(in) == 0 {
+			continue
+		}
+		row := circleOut{ID: c.String("id"), Untrusted: map[string]any{"name": c.String("name"), "rule": json.RawMessage(c.String("rule"))}}
+		for _, p := range in[:min(len(in), MaxItems)] {
+			row.PersonIDs = append(row.PersonIDs, p.String("id"))
+		}
+		out = append(out, row)
 	}
 	return out
 }
@@ -396,7 +423,7 @@ func (r *Registry) listPeople(ctx context.Context, userID string, a args) (map[s
 	if total > MaxItems {
 		out = out[:MaxItems]
 	}
-	res := map[string]any{"people": out, "circles": t.out(), "total": total, "today": t.today, "server_time": r.serverTime()}
+	res := map[string]any{"people": out, "circles": append(t.out(), t.filled(b.People, open)...), "total": total, "today": t.today, "server_time": r.serverTime()}
 	if same {
 		res["maybe_same"] = maybeSame(b)
 	}

@@ -39,9 +39,10 @@ func Circles(rows []opsync.Entity) []opsync.Entity {
 	return out
 }
 
-// InCircle reports whether a person is in a circle.
+// InCircle reports whether a person was put in a circle; nobody is put in one
+// that fills itself (Around.Members).
 func InCircle(p, circle opsync.Entity) bool {
-	return slices.Contains(CircleIDs(p), circle.String("id"))
+	return !Smart(circle) && slices.Contains(CircleIDs(p), circle.String("id"))
 }
 
 // CircleIDs are the circles a person is in, deleted ones included.
@@ -78,7 +79,7 @@ func Every(p opsync.Entity, circles []opsync.Entity) float64 {
 func rhythms(circles []opsync.Entity) map[string]float64 {
 	out := map[string]float64{}
 	for _, c := range circles {
-		if every := c.Number("every"); every >= 1 {
+		if every := c.Number("every"); every >= 1 && !Smart(c) {
 			out[c.String("id")] = every
 		}
 	}
@@ -125,6 +126,16 @@ func Heard(p opsync.Entity, today string) (days int, ok bool) {
 	return now - on, known && valid
 }
 
+// since is how many days ago they were heard from or, when heard is false, were added.
+func since(p opsync.Entity, today string, zone *time.Location) (days int, heard, ok bool) {
+	if days, heard = Heard(p, today); heard {
+		return days, true, true
+	}
+	now, ok := dayNumber(today)
+	added, _ := dayNumber(time.UnixMilli(int64(p.Number("created_at"))).In(zone).Format(time.DateOnly))
+	return now - added, false, ok
+}
+
 // Due is a person it is time to hear from.
 type Due struct {
 	Person opsync.Entity
@@ -137,10 +148,6 @@ type Due struct {
 // HearFrom lists the people whose rhythm has passed, the longest over it first.
 // circles are live (Circles), zone is the user's, for the day someone was added.
 func HearFrom(people, circles []opsync.Entity, today string, zone *time.Location) []Due {
-	now, ok := dayNumber(today)
-	if !ok {
-		return nil
-	}
 	var out []Due
 	every := rhythms(circles)
 	for _, p := range people {
@@ -148,12 +155,7 @@ func HearFrom(people, circles []opsync.Entity, today string, zone *time.Location
 		if every == 0 || p.String("quiet_until") > today {
 			continue
 		}
-		days, heard := Heard(p, today)
-		if !heard {
-			added, _ := dayNumber(time.UnixMilli(int64(p.Number("created_at"))).In(zone).Format(time.DateOnly))
-			days = now - added
-		}
-		if float64(days) >= every {
+		if days, heard, ok := since(p, today, zone); ok && float64(days) >= every {
 			out = append(out, Due{p, days, heard, every})
 		}
 	}

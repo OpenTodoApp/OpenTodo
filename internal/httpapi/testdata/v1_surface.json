@@ -607,9 +607,14 @@
           "name": "required"
         },
         "flags": {
+          "birthday": "string",
           "color": "string",
           "every": "string",
-          "name": "string"
+          "in": "string",
+          "lives-in": "string",
+          "name": "string",
+          "open": "string",
+          "quiet": "string"
         },
         "output": {
           "(type)": "ref:circle"

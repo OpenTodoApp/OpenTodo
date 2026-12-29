@@ -17,9 +17,10 @@ import { timeIn } from '../../lib/peoplePlaces'
 import { detailsOf, nothingOpen, openCount, PERSON_ROLES, shortLoanTitle, waysOf, type OpenWith, type PersonRole } from '../../lib/persons'
 import { readable as isReadable } from '../../lib/peopleMerge'
 import { nextMeetings } from '../../lib/personMeetings'
+import { isSmart, type Around } from '../../lib/smartCircles'
 import { comingDates, heardDays, inCircle, isAway, nextDates, SOON_DAYS } from '../../lib/touch'
 import { saveContacts } from '../../lib/vcardWrite'
-import type { CalendarEvent, CalendarSubscription, Circle, Person, PersonDate, PersonWay, Task } from '../../lib/types'
+import type { CalendarEvent, CalendarSubscription, Person, PersonDate, PersonWay, Task } from '../../lib/types'
 import type { UndoableResult } from '../../lib/undoActions'
 import { Badge, Button, DESKTOP_HEADER_QUERY, Icon, IconButton, Input, LinkButton, Menu, MenuItem, MenuSeparator, PageBody, PageHeader, SegmentedControl, type ActionItem, useMediaQuery } from '../../ui'
 import { act } from '../actionError'
@@ -142,8 +143,9 @@ function useNextMeetings(person: Person) {
 const HEADING = 'text-meta font-semibold text-muted'
 
 /** The circles they are in; the + takes them in and out, and makes a new one with them in it. */
-function InCircles({ person, people, circles }: { person: Person; people: readonly Person[]; circles: readonly Circle[] }) {
+function InCircles({ person, people, around }: { person: Person; people: readonly Person[]; around: Around }) {
   const [adding, setAdding] = useState(false)
+  const circles = around.circles.filter((c) => !isSmart(c))
   const mine = circles.filter((c) => inCircle(person, c))
   return (
     <section data-person-circles>
@@ -156,7 +158,7 @@ function InCircles({ person, people, circles }: { person: Person; people: readon
         </Menu>
       </div>
       {mine.length > 0 && <ul className="flex flex-wrap gap-1.5 pt-1">{mine.map((c) => <li key={c.id} className="min-w-0"><Badge color={c.color}>{c.name}</Badge></li>)}</ul>}
-      {adding && <CircleForm circle={null} count={circles.length} people={people} first={person.id} onClose={() => setAdding(false)} />}
+      {adding && <CircleForm circle={null} around={around} people={people} first={person.id} onClose={() => setAdding(false)} />}
     </section>
   )
 }
@@ -215,9 +217,9 @@ function LivesIn({ person }: { person: Person }) {
   return <Fact label={person.lives_in ? t('Lives in') : t('Time zone')}>{person.lives_in || zoneCity(person.timezone!)}{time && <span className="text-muted"> · {time}</span>}</Fact>
 }
 
-interface CircleProps { people: readonly Person[]; circles: readonly Circle[] }
+interface CircleProps { people: readonly Person[]; around: Around }
 
-function Details({ person, people, circles, reminders, onEdit }: CircleProps & { person: Person; reminders: ReturnType<typeof useDayReminders>; onEdit?: () => void }) {
+function Details({ person, people, around, reminders, onEdit }: CircleProps & { person: Person; reminders: ReturnType<typeof useDayReminders>; onEdit?: () => void }) {
   const ways = waysOf(person)
   const { meetings, subMap, zone } = useNextMeetings(person)
   const own = detailsOf(person)
@@ -226,7 +228,7 @@ function Details({ person, people, circles, reminders, onEdit }: CircleProps & {
   const bare = !facts && !person.remember && !person.gifts && !person.dates?.length
   return (
     <div className="space-y-6">
-      {!isAway(person) && <InTouch person={person} circles={circles} heading={HEADING} />}
+      {!isAway(person) && <InTouch person={person} circles={around.circles} heading={HEADING} />}
       {person.remember && (
         <section>
           <h2 className={`pb-2 ${HEADING}`}>{t('To remember')}</h2>
@@ -259,14 +261,14 @@ function Details({ person, people, circles, reminders, onEdit }: CircleProps & {
           )}
         </section>
       )}
-      <InCircles person={person} people={people} circles={circles} />
+      <InCircles person={person} people={people} around={around} />
       <PersonTies person={person} people={people} />
       {bare && onEdit && <Button variant="ghost" size="sm" icon="plus" onClick={onEdit}>{t('Add details')}</Button>}
     </div>
   )
 }
 
-export function PersonPage({ person, open = NOTHING, tasks, ...touch }: CircleProps & { person: Person; open?: OpenWith; tasks: readonly Task[]; everyone: ReadonlyMap<string, OpenWith> }) {
+export function PersonPage({ person, open = NOTHING, tasks, ...touch }: CircleProps & { person: Person; open?: OpenWith; tasks: readonly Task[] }) {
   const [side, setSide] = useState<'open' | 'details'>(openCount(open) ? 'open' : 'details')
   const [adding, setAdding] = useState<PersonRole | null>(null)
   const [loan, setLoan] = useState<LoanRole | 'either' | null>(null)
@@ -344,7 +346,7 @@ export function PersonPage({ person, open = NOTHING, tasks, ...touch }: CirclePr
         </aside>
       </div>
       </>}
-      {merging && <MergeWith person={person} people={touch.people} open={touch.everyone} onClose={() => setMerging(false)} onDone={(keep) => { setMerging(false); navigate({ view: 'people', id: keep.id }, { replace: true }) }} />}
+      {merging && <MergeWith person={person} people={touch.people} open={touch.around.open} onClose={() => setMerging(false)} onDone={(keep) => { setMerging(false); navigate({ view: 'people', id: keep.id }, { replace: true }) }} />}
       {loan && <LoanForm person={person} way={loan} onClose={() => setLoan(null)} />}
       {editing && <PersonForm person={person} people={touch.people} onClose={() => setEditing(false)} />}
     </PageBody>

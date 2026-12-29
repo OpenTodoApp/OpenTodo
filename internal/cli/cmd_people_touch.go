@@ -3,6 +3,7 @@ package cli
 import (
 	"context"
 	"encoding/json"
+	"flag"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -19,7 +20,7 @@ import (
 // Circles, being in touch and the days that come round every year (OpenSpec
 // change people-in-touch), under the token rules of `ot people`.
 
-const circleUsage = "usage: ot people circle <name> [--every N|week|month|year|none] [--color #rrggbb] [--name N]"
+const circleUsage = "usage: ot people circle <name> [--every N|week|month|year|none] [--color #rrggbb] [--name N]\n   or: ot people circle <name> [--in CIRCLE] [--lives-in PLACE] [--quiet N|month|year] [--open any|waiting|talk|about|lent|borrowed] [--birthday N]"
 
 // rhythms are the words --every takes beside a number of days.
 var rhythms = map[string]int{"none": 0, "day": 1, "week": 7, "month": 30, "year": 365}
@@ -192,6 +193,9 @@ func (s *noteSession) circleIDs(ctx context.Context, refs []string) ([]string, e
 		if err != nil {
 			return nil, err
 		}
+		if persons.Smart(*c) {
+			return nil, usageErr("%q fills itself: nobody is put in it", c.String("name"))
+		}
 		if id := circleID(c); !slices.Contains(ids, id) {
 			ids = append(ids, id)
 		}
@@ -345,18 +349,133 @@ func peopleCircles(a *App, ctx context.Context, g *globalFlags, args []string) e
 	if err != nil {
 		return err
 	}
+	everybody, names := make([]opsync.Entity, len(people)), map[string]string{}
+	for i, p := range people {
+		everybody[i], names[p.ID] = entityOf(p), p.Name
+	}
+	around := persons.Around{Circles: rows, Today: a.Now().Format(time.DateOnly), Zone: a.Now().Location(), Open: s.openWith(ctx, a)}
 	tbl := newTable("ID", "NAME", "HEAR FROM", "PEOPLE")
 	for _, c := range rows {
-		var names []string
-		for _, p := range people {
-			if persons.InCircle(entityOf(p), c) {
-				names = append(names, p.Name)
-			}
+		in, err := around.Members(c, everybody)
+		if err != nil {
+			return err
 		}
-		tbl.add(cell{text: shortID(c.String("id")), style: styleCyan}, plain(c.String("name")), plain(rhythmWords(c.Number("every"))), plain(strings.Join(names, ", ")))
+		said := make([]string, len(in))
+		for i, p := range in {
+			said[i] = names[p.String("id")]
+		}
+		when := rhythmWords(c.Number("every"))
+		if persons.Smart(c) {
+			when = ruleWords(c, rows)
+		}
+		tbl.add(cell{text: shortID(c.String("id")), style: styleCyan}, plain(c.String("name")), plain(when), plain(strings.Join(said, ", ")))
 	}
 	tbl.render(a.Stdout, a.color())
 	return nil
+}
+
+// openWith reads what is open with a person, once each.
+func (s *noteSession) openWith(ctx context.Context, a *App) func(string) (persons.Open, error) {
+	read := map[string]persons.Open{}
+	return func(id string) (persons.Open, error) {
+		if open, ok := read[id]; ok {
+			return open, nil
+		}
+		raw, _, err := s.c.do(ctx, http.MethodGet, "/people/"+url.PathEscape(id)+"/tasks"+a.habitQuery(nil), nil, nil)
+		if err != nil {
+			return nil, err
+		}
+		var page struct {
+			Open persons.Open `json:"open_tasks"`
+		}
+		if err := json.Unmarshal(raw, &page); err != nil {
+			return nil, fmt.Errorf("decode a person's tasks: %w", err)
+		}
+		read[id] = page.Open
+		return page.Open, nil
+	}
+}
+
+// ruleWords are the conditions of a circle that fills itself, "in Berlin, quiet for 90 days".
+func ruleWords(c opsync.Entity, circles []opsync.Entity) string {
+	rule, ok := persons.RuleOf(c)
+	if !ok {
+		return "by itself"
+	}
+	var out []string
+	for _, from := range circles {
+		if from.String("id") == rule.Circle {
+			out = append(out, "of "+from.String("name"))
+		}
+	}
+	if rule.Place != "" {
+		out = append(out, "in "+rule.Place)
+	}
+	if rule.Quiet > 0 {
+		out = append(out, fmt.Sprintf("quiet for %d days", rule.Quiet))
+	}
+	if rule.Open != "" {
+		out = append(out, "open: "+rule.Open)
+	}
+	if rule.Birthday != nil {
+		out = append(out, fmt.Sprintf("birthday in %d days", *rule.Birthday))
+	}
+	return strings.Join(out, ", ")
+}
+
+// conditions are the flags that make a circle fill itself; nil is one not given,
+// and an empty one takes its condition away.
+type conditions struct{ in, place, quiet, open, birthday *string }
+
+func (f conditions) given() bool {
+	return f.in != nil || f.place != nil || f.quiet != nil || f.open != nil || f.birthday != nil
+}
+
+// onto puts the conditions given in place of those a circle had.
+func (f conditions) onto(rule persons.Rule, circles []opsync.Entity) (persons.Rule, error) {
+	if f.in != nil {
+		rule.Circle = ""
+		if *f.in != "" {
+			c, err := resolveCircle(circles, *f.in)
+			if err != nil {
+				return rule, err
+			}
+			if persons.Smart(*c) {
+				return rule, usageErr("%q fills itself: --in takes a circle whose people were chosen", c.String("name"))
+			}
+			rule.Circle = c.String("id")
+		}
+	}
+	if f.place != nil {
+		rule.Place = *f.place
+	}
+	if f.quiet != nil {
+		rule.Quiet = 0
+		if *f.quiet != "" {
+			n, err := rhythmDays(*f.quiet)
+			if err != nil || n < 1 {
+				return rule, usageErr("invalid --quiet %q: use a number of days, week, month or year", *f.quiet)
+			}
+			rule.Quiet = n
+		}
+	}
+	if f.open != nil {
+		rule.Open = strings.ToLower(*f.open)
+		if rule.Open != "" && rule.Open != persons.OpenAny && !slices.Contains(persons.Roles, persons.Role(rule.Open)) {
+			return rule, usageErr("invalid --open %q: use any, waiting, talk, about, lent or borrowed", *f.open)
+		}
+	}
+	if f.birthday != nil {
+		rule.Birthday = nil
+		if *f.birthday != "" {
+			n, err := strconv.Atoi(*f.birthday)
+			if err != nil || n < 0 || n > 366 {
+				return rule, usageErr("invalid --birthday %q: use within how many days, 0 to 366", *f.birthday)
+			}
+			rule.Birthday = &n
+		}
+	}
+	return rule, nil
 }
 
 // peopleCircle makes a circle, or changes the one with that id or name.
@@ -365,9 +484,33 @@ func peopleCircle(a *App, ctx context.Context, g *globalFlags, args []string) er
 	every := fs.String("every", "", "how often to hear from them: a number of days, week, month, year or none")
 	color := fs.String("color", "", "colour as #rrggbb")
 	name := fs.String("name", "", "the new name of a circle you have")
+	fs.String("in", "", "fills itself: with people of this circle")
+	fs.String("lives-in", "", "fills itself: who lives there")
+	fs.String("quiet", "", "fills itself: who you were not in touch with for a number of days, week, month or year")
+	fs.String("open", "", "fills itself: with whom something is open: any, waiting, talk, about, lent or borrowed")
+	fs.String("birthday", "", "fills itself: whose birthday is within so many days")
 	pos, err := a.parse(g, fs, "people circle", args)
 	if err != nil {
 		return a.helpOr("people", err)
+	}
+	var when conditions
+	fs.Visit(func(f *flag.Flag) {
+		said := strings.TrimSpace(f.Value.String())
+		switch f.Name {
+		case "in":
+			when.in = &said
+		case "lives-in":
+			when.place = &said
+		case "quiet":
+			when.quiet = &said
+		case "open":
+			when.open = &said
+		case "birthday":
+			when.birthday = &said
+		}
+	})
+	if when.given() && *every != "" {
+		return usageErr("a circle that fills itself has no rhythm: leave out --every")
 	}
 	ref := strings.TrimSpace(strings.Join(pos, " "))
 	if ref == "" {
@@ -391,9 +534,24 @@ func peopleCircle(a *App, ctx context.Context, g *globalFlags, args []string) er
 		return err
 	}
 	method, path := http.MethodPost, "/circles"
-	if i := slices.IndexFunc(rows, func(c opsync.Entity) bool {
+	i := slices.IndexFunc(rows, func(c opsync.Entity) bool {
 		return c.String("id") == ref || strings.EqualFold(c.String("name"), ref)
-	}); i >= 0 {
+	})
+	if when.given() {
+		var had persons.Rule
+		if i >= 0 {
+			had, _ = persons.RuleOf(rows[i])
+		}
+		rule, err := when.onto(had, rows)
+		if err != nil {
+			return err
+		}
+		body["rule"] = rule.Text()
+	}
+	if i >= 0 {
+		if *every != "" && persons.Smart(rows[i]) {
+			return usageErr("%q fills itself, so it has no rhythm", rows[i].String("name"))
+		}
 		if *name != "" {
 			body["name"] = strings.TrimSpace(*name)
 		}
@@ -408,8 +566,8 @@ func peopleCircle(a *App, ctx context.Context, g *globalFlags, args []string) er
 	} else {
 		body["name"] = ref
 	}
-	if s.encrypted && body["name"] != nil {
-		return &exitError{code: ExitNotPermitted, jsonCode: "encryption_enabled", msg: "this account uses end-to-end encryption: name circles in the app. Nothing was sent."}
+	if s.encrypted && (body["name"] != nil || body["rule"] != nil) {
+		return &exitError{code: ExitNotPermitted, jsonCode: "encryption_enabled", msg: "this account uses end-to-end encryption: name circles and set who fills them in the app. Nothing was sent."}
 	}
 	raw, _, err := s.c.do(ctx, method, path, body, nil)
 	if err != nil || a.dryRun() {
