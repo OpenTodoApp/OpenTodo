@@ -87,14 +87,15 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = translatedList<Sett
     id: 'account', label: msg('Account'), group: 'you', icon: 'user-check',
     description: () => t('Profile, security and sessions, language and region, and invitations'),
     pages: pages([
+      // settings-see-and-try D1: the profile is the page; security, language and invitations open from it as detail views.
       page({ id: 'profile', label: msg('Profile'), icon: 'user-round', help: 'settings/account', anchors: ['profile', 'how-you-work'] }),
       // Security holds the sign-in settings, end-to-end encryption, the sessions and the recent activity (settings-calm D2).
       page({ id: 'security', label: msg('Security'), icon: 'shield-check', help: 'settings/security', anchors: ['security', 'session', 'sessions', 'encryption', 'activity'],
-        demo: [msg('password and two-factor authentication'), msg('passkeys'), msg('linked accounts'), msg('end-to-end encryption')] }),
+        demo: [msg('password and two-factor authentication'), msg('passkeys'), msg('linked accounts'), msg('end-to-end encryption')], detail: true }),
       // The language, the date and time formats and the calendar grid (settings-calm D2), a page of Account since settings-regroup.
-      page({ id: 'language', label: msg('Language and region'), icon: 'languages', help: 'settings/language' }),
+      page({ id: 'language', label: msg('Language and region'), icon: 'languages', help: 'settings/language', detail: true }),
       // Invitations to join a project or workspace (member-add-consent).
-      page({ id: 'invitations', label: msg('Invitations'), icon: 'mail', help: 'settings/invitations', anchors: ['invitations'] }),
+      page({ id: 'invitations', label: msg('Invitations'), icon: 'mail', help: 'settings/invitations', anchors: ['invitations'], detail: true }),
     ]),
   },
   {

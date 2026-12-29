@@ -240,7 +240,8 @@ describe('opening a section', () => {
   it('lists the sub-pages of each section with an overview, in order', () => {
     // From 1024 px the list of pages is the pane beside the section's first page (settings-calm D1).
     const rows = (u: User, id: SettingsSectionId) => [...render(u, id).matchAll(/data-settings-pane-page="([a-z-]+)"/g)].map((m) => m[1])
-    expect(rows(member, 'account')).toEqual(['profile', 'security', 'language', 'invitations'])
+    // settings-see-and-try D1: the profile is the page; security, language and invitations are its detail views.
+    expect(rows(member, 'account')).toEqual([])
     // settings-see-and-try D1: one page, its sidebar and task details a detail view.
     expect(rows(member, 'appearance')).toEqual([])
     expect(rows(member, 'general')).toEqual([])

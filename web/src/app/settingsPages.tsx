@@ -86,7 +86,16 @@ interface PageProps { user: User; demo: boolean; hosted: boolean; onLogout: () =
 
 /** The cards of each sub-page, by `<section>/<page>`. */
 const PAGES: Record<string, (p: PageProps) => ReactNode> = {
-  'account/profile': ({ user }) => <><Anchor id="profile"><ProfileSection user={user} /></Anchor><Anchor id="how-you-work"><HowYouWorkSection /></Anchor></>,
+  'account/profile': ({ user }) => (
+    <>
+      <Anchor id="profile"><ProfileSection user={user} /></Anchor><Anchor id="how-you-work"><HowYouWorkSection /></Anchor>
+      <SettingsCard title={t('More')} id="account-more">
+        <SettingsDetailRow section="account" page="security" label={t('Security')} />
+        <SettingsDetailRow section="account" page="language" label={t('Language and region')} />
+        <SettingsDetailRow section="account" page="invitations" label={t('Invitations')} />
+      </SettingsCard>
+    </>
+  ),
   'account/security': ({ user, demo, onLogout }) => (
     <>
       <Anchor id="security">
