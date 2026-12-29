@@ -1,0 +1,1 @@
+- **Circles that fill themselves.** Choose **By conditions** in a circle's form and say what its people have in common, such as friends who live in Berlin and whom you have not been in touch with for three months. The circle keeps up with every change, offline too. In the terminal: `ot people circle … --lives-in Berlin --quiet 90`.

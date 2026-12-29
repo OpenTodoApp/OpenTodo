@@ -38,6 +38,7 @@ public enum ShellCapability: String, Codable, CaseIterable, Sendable {
     case rowDetails = "row-details"
     case capture
     case batterySettings = "battery-settings"
+    case workspaceLists = "workspace-lists"
 }
 
 /// The answer of `scheduleReminders`: whether the shell may show notifications.

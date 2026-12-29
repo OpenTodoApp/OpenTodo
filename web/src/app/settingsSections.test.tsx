@@ -36,10 +36,10 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-const TEN = ['account', 'appearance', 'general', 'features', 'notifications', 'capture', 'workspaces', 'ai', 'integrations', 'data', 'people', 'server', 'about'] as const
+const TEN = ['account', 'appearance', 'today', 'general', 'notifications', 'capture', 'features', 'workspaces', 'ai', 'integrations', 'data', 'people', 'server', 'about'] as const
 
 describe('routes', () => {
-  it('parses and builds /settings/<section> for the thirteen sections', () => {
+  it('parses and builds /settings/<section> for the fourteen sections', () => {
     expect(SETTINGS_SECTION_IDS).toEqual(TEN)
     for (const id of SETTINGS_SECTION_IDS) {
       expect(parseRoute(`/settings/${id}`)).toEqual({ view: 'settings', section: id })
@@ -55,7 +55,8 @@ describe('routes', () => {
     expect(canonicalPath('/settings/general/maps')).toBe('/settings/features/maps')
     expect(canonicalPath('/settings/general/focus')).toBe('/settings/features/focus')
     expect(canonicalPath('/settings/general/notes')).toBe('/settings/features/notes')
-    expect(canonicalPath('/settings/general/keyboard')).toBeNull()
+    // settings-see-and-try: Tasks is one page; its old sub-pages open it at their group.
+    expect(canonicalPath('/settings/general/keyboard')).toBe('/settings/general/tasks')
   })
 
   it('opens every legacy id as the section or sub-page that holds its content, replacing the address', () => {
@@ -105,16 +106,17 @@ describe('section table', () => {
     }
   })
 
-  it('groups the twelve listed sections in the stated order per role, omitting empty groups', () => {
+  it('groups the thirteen listed sections in the stated order per role, omitting empty groups', () => {
     const shape = (u: User) => groupedSections(u).map((g) => [g.group.label, g.sections.map((s) => s.id)])
     expect(shape(owner)).toEqual([
       ['You', ['account', 'appearance']],
-      ['How you work', ['general', 'features', 'notifications', 'capture']],
+      ['Your day', ['today', 'general', 'notifications', 'capture']],
+      ['Extras', ['features']],
       ['Together and connected', ['workspaces', 'ai', 'integrations', 'data']],
       ['This server', ['people', 'server']],
     ])
     expect(shape(admin).at(-1)).toEqual(['This server', ['people']])
-    expect(shape(member).map((g) => g[0])).toEqual(['You', 'How you work', 'Together and connected'])
+    expect(shape(member).map((g) => g[0])).toEqual(['You', 'Your day', 'Extras', 'Together and connected'])
     // About is set apart (settings-regroup D1): not listed, still opened by its address.
     expect(resolveSection(member, 'about')?.label).toBe('About')
     expect(firstSection(member).id).toBe('account')
@@ -158,21 +160,21 @@ describe('the list', () => {
   })
 
   it('beside a page the pane keeps only search and the groups (precision-settings D2)', () => {
-    const html = render(member, 'general', 'keyboard')
+    const html = render(member, 'general')
     expect(html).toContain('data-settings-pane')
     expect(html).not.toContain('data-profile-card')
     expect(html).not.toContain('No telemetry, no tracking, no subscription.')
     expect(html).toMatch(/aria-current="page"[^>]*class="[^"]*bg-selected/)
     expect(html).toMatch(/<kbd[^>]*>\/<\/kbd>/)
     expect(html).toContain('data-settings-crumb')
-    expect(html).toMatch(/data-settings-page-head[^>]*><p aria-hidden="true" class="text-h1[^"]*">Keyboard<\/p>/)
+    expect(html).toMatch(/data-settings-page-head[^>]*><p aria-hidden="true" class="text-h1[^"]*">Tasks<\/p>/)
   })
 
   it('shows the groups as labelled sections, a search field and the footer; no Server group for a member', () => {
     const html = render(member)
     expect(html).toContain('data-settings-list')
     expect(html).toContain('aria-label="Search settings"')
-    for (const g of ['you', 'work', 'together']) expect(html).toContain(`aria-labelledby="group-${g}"`)
+    for (const g of ['you', 'work', 'extras', 'together']) expect(html).toContain(`aria-labelledby="group-${g}"`)
     expect(html).toContain('>Together and connected</h2>')
     // About is in the footer line, not among the sections (settings-regroup D1).
     expect(html).toContain('href="/settings/about"')
@@ -216,12 +218,12 @@ describe('opening a section', () => {
   })
 
   it('renders a deep-linked page with its cards and one h1', () => {
-    const html = render(member, 'general', 'keyboard')
+    const html = render(member, 'general')
     expect(html).toContain('data-settings-section="general"')
     expect(html.match(/<h1/g)).toHaveLength(1)
-    expect(html).toMatch(/<h1[^>]*tabindex="-1"[^>]*>Keyboard<\/h1>/)
+    expect(html).toMatch(/<h1[^>]*tabindex="-1"[^>]*>Tasks<\/h1>/)
     expect(html).toContain('Vim keybindings')
-    expect(render(member, 'general', 'start')).toContain('Start view on this device')
+    expect(render(member, 'today')).toContain('Start view on this device')
     expect(render(member, 'features', 'focus')).toContain('id="focus-heading"')
     // Language, date and time and the calendar grid share one page (settings-calm D2), a page of Account (settings-regroup D1).
     const language = render(member, 'account', 'language')
@@ -238,15 +240,17 @@ describe('opening a section', () => {
   it('lists the sub-pages of each section with an overview, in order', () => {
     // From 1024 px the list of pages is the pane beside the section's first page (settings-calm D1).
     const rows = (u: User, id: SettingsSectionId) => [...render(u, id).matchAll(/data-settings-pane-page="([a-z-]+)"/g)].map((m) => m[1])
-    expect(rows(member, 'account')).toEqual(['profile', 'security', 'language', 'invitations'])
+    // settings-see-and-try D1: the profile is the page; security, language and invitations are its detail views.
+    expect(rows(member, 'account')).toEqual([])
     // settings-see-and-try D1: one page, its sidebar and task details a detail view.
     expect(rows(member, 'appearance')).toEqual([])
-    expect(rows(member, 'general')).toEqual(['start', 'priorities', 'tasks', 'keyboard'])
+    expect(rows(member, 'general')).toEqual([])
     expect(rows(member, 'features')).toEqual(['all', 'focus', 'notes', 'maps'])
     // settings-see-and-try D1: Reminders is the page; push, channels and the digest are its detail views.
     expect(rows(member, 'notifications')).toEqual([])
-    expect(rows(member, 'capture')).toEqual(['quick-add', 'voice', 'browser', 'email'])
-    expect(rows(member, 'integrations')).toEqual(['calendars', 'issues', 'webhooks', 'your-apps', 'app-links', 'tokens'])
+    expect(rows(member, 'capture')).toEqual([])
+    // settings-see-and-try D1: calendars are the page; the rest are its detail views.
+    expect(rows(member, 'integrations')).toEqual([])
     expect(rows(member, 'ai')).toEqual(['assistant', 'apps', 'agents', 'routines'])
     expect(rows(owner, 'people')).toEqual(['users', 'access-policies', 'sso'])
     expect(rows(owner, 'server')).toEqual(['backups', 'attachments', 'outgoing-email', 'branding', 'defaults', 'automations', 'speech', 'audit'])
@@ -395,7 +399,7 @@ describe('demo instance', () => {
   })
 
   it('leaves local settings alone and disables import', () => {
-    const general = render(member, 'general', 'keyboard')
+    const general = render(member, 'general')
     expect(general).not.toContain('demo-restricted')
     expect(general).toContain('Vim keybindings')
     const data = render(member, 'data')

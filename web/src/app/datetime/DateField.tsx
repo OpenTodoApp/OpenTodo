@@ -37,6 +37,8 @@ export interface DateFieldProps {
    * the current value, so a dialog can close on it.
    */
   inlineCalendar?: boolean
+  /** What stands in the empty field, in place of an example of a date. */
+  placeholder?: string
   /** The first day the calendar offers: it opens there without a value, and earlier days are dimmed. */
   min?: string
 }
@@ -47,7 +49,7 @@ export function inputLanguages(): string[] {
   return resolveLanguages(loadQuickAddSettings(), browser)
 }
 
-export function DateField({ value, onChange, label, hideLabel, disabled, className, inputClassName = 'min-w-0 flex-1', autoFocus, validate, inlineCalendar = false, min }: DateFieldProps) {
+export function DateField({ value, onChange, label, hideLabel, disabled, className, inputClassName = 'min-w-0 flex-1', autoFocus, validate, inlineCalendar = false, min, placeholder }: DateFieldProps) {
   const { resolved } = useDateTimeFormat()
   const shown = value ? formatDate(value, 'numeric', resolved) : ''
   const [draft, setDraft] = useState(shown)
@@ -115,7 +117,7 @@ export function DateField({ value, onChange, label, hideLabel, disabled, classNa
       <Field label={label} hideLabel={hideLabel} error={error}>
         <div className="flex items-center gap-1">
           <Input className={inputClassName} value={draft} disabled={disabled} autoComplete="off" spellCheck={false} {...focusProps}
-            placeholder={formatDate(min ?? logicalToday(), 'numeric', resolved)} aria-keyshortcuts="Alt+ArrowDown"
+            placeholder={placeholder ?? formatDate(min ?? logicalToday(), 'numeric', resolved)} aria-keyshortcuts="Alt+ArrowDown"
             onChange={(e) => setDraft(e.target.value)} onBlur={inlineCalendar ? undefined : commit} onKeyDown={onKey} />
           {!inlineCalendar && <IconButton ref={button} icon="calendar-days" label={t('Open calendar')} disabled={disabled}
             aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen((o) => !o)} />}

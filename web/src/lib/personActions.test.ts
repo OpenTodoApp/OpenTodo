@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { db, useDatabase } from './db'
 import { createTask, moveTaskAcrossScopes, resetDeviceId, updateTask } from './ops'
-import { addTaskWith, cleanWays, createPerson, deletePerson, setPersonRole, updatePerson } from './personActions'
+import { addTaskWith, cleanWays, createPerson, deletePerson, setPersonRole, updatePerson, waitOnNewPerson } from './personActions'
 import { Persons } from './persons'
 import { setCurrentUserId } from './sharing'
 import type { Person } from './types'
@@ -55,6 +55,18 @@ describe('a task and a person', () => {
     await undoBatch(r.entry!.id)
     expect((await db.tasks.get(id))?.waiting_on).toBeFalsy()
     expect((await db.personLinks.toArray()).filter((l) => !l.deleted_at)).toHaveLength(0)
+  })
+
+  it('waits on a new name saved in People too, and one Undo takes both back (#3911)', async () => {
+    const id = await createTask({ title: 'Boiler quote' })
+    const r = await waitOnNewPerson(id, ' Giulia ')
+    const giulia = (await db.people.toArray()).find((p) => p.name === 'Giulia')!
+    expect(giulia.deleted_at ?? null).toBeNull()
+    expect((await db.tasks.get(id))?.waiting_on).toBe('Giulia')
+    expect(await groups(giulia)).toEqual([1, 0, 0])
+    await undoBatch(r.entry!.id)
+    expect((await db.tasks.get(id))?.waiting_on).toBeFalsy()
+    expect((await db.people.get(giulia.id))?.deleted_at).toBeTruthy()
   })
 
   it('moves to the namesake picked instead, though the name stays the same', async () => {

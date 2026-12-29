@@ -260,6 +260,7 @@ var demoRules = []demoRule{
 	{"Automations", false, exact("/api/v1/settings/automations")},
 	{"CalDAV", false, prefix("/dav")},
 	{"CalDAV", false, prefix("/.well-known/caldav")},
+	{"CardDAV", false, prefix("/.well-known/carddav")},
 	{"CalDAV", false, prefix("/principals")},
 	{"AI assistants (MCP)", false, prefix("/mcp")},
 	// App sign-in hands out credentials (app-sign-in): every

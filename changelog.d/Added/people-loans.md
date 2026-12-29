@@ -1,0 +1,1 @@
+- **Remember what you lent and borrowed.** ⋯ → **Lent or borrowed…** on someone's page keeps a book, a drill or twenty euros, with the day it should be back. It is a task, so it reminds you and is done once it is back. In the terminal: `ot people link … --lent` or `--borrowed`.

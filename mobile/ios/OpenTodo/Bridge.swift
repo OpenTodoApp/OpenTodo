@@ -119,7 +119,8 @@ protocol BridgeActions: AnyObject {
     func bridgedSetSystemBars(_ json: String)
     func bridgedHaptic(_ kind: String)
     func bridgedPlayCompletionSound()
-    func bridgedBackgroundDone()
+    /// `json`: the run's result (`ShellRunResult`), empty when the web app gave none.
+    func bridgedBackgroundDone(_ json: String)
     func bridgedPullHandled()
     func bridgedPainted()
     /// focus-live-activity D1: the whole Focus session; only the visible app shows it.
@@ -253,7 +254,7 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
             if args.isEmpty { actions.bridgedPlayCompletionSound() }
             reply(nil, nil)
         case "backgroundDone":
-            actions.bridgedBackgroundDone()
+            actions.bridgedBackgroundDone(string(0))
         case PullRefresh.method:
             actions.bridgedPullHandled()
             reply(nil, nil)
@@ -373,7 +374,7 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
             setSystemBars: function (json) { call('setSystemBars', [String(json)]) },
             haptic: function (kind) { call('haptic', [String(kind)]) },
             playCompletionSound: function () { call('playCompletionSound', []).catch(function () {}) },
-            backgroundDone: function () { call('backgroundDone', []) },
+            backgroundDone: function (json) { call('backgroundDone', json == null ? [] : [String(json)]) },
             pullHandled: function () { call('pullHandled') },
             painted: function () { call('painted') },
             publishFocus: function (json) { call('publishFocus', [String(json)]) },

@@ -39,9 +39,10 @@ func Circles(rows []opsync.Entity) []opsync.Entity {
 	return out
 }
 
-// InCircle reports whether a person is in a circle.
+// InCircle reports whether a person was put in a circle; nobody is put in one
+// that fills itself (Around.Members).
 func InCircle(p, circle opsync.Entity) bool {
-	return slices.Contains(CircleIDs(p), circle.String("id"))
+	return !Smart(circle) && slices.Contains(CircleIDs(p), circle.String("id"))
 }
 
 // CircleIDs are the circles a person is in, deleted ones included.
@@ -51,8 +52,25 @@ func CircleIDs(p opsync.Entity) []string {
 	return ids
 }
 
+// Away reports whether a person is archived or has died: nothing asks to hear
+// from them and their days do not come round (people-archive D2).
+func Away(p opsync.Entity) bool { return p.Bool("archived") || p.String("died_on") != "" }
+
+// DiedOK reports whether a value says when somebody died: "" while they live, a
+// day, a year, or "yes" when it is not known.
+func DiedOK(on string) bool {
+	if on == "" || on == "yes" {
+		return true
+	}
+	if len(on) == len("2021") {
+		on += "-01-01"
+	}
+	year, _, _, ok := opsync.PersonDate{Date: on}.Day()
+	return ok && year > 0
+}
+
 // Every is how often to hear from a person, in days: their own rhythm, else the
-// shortest of their circles; 0 for none.
+// shortest of their circles; 0 for none, and for who is away.
 func Every(p opsync.Entity, circles []opsync.Entity) float64 {
 	return rhythm(p, rhythms(circles))
 }
@@ -61,7 +79,7 @@ func Every(p opsync.Entity, circles []opsync.Entity) float64 {
 func rhythms(circles []opsync.Entity) map[string]float64 {
 	out := map[string]float64{}
 	for _, c := range circles {
-		if every := c.Number("every"); every >= 1 {
+		if every := c.Number("every"); every >= 1 && !Smart(c) {
 			out[c.String("id")] = every
 		}
 	}
@@ -80,6 +98,9 @@ func OwnRhythm(p opsync.Entity) (days float64, ok bool) {
 }
 
 func rhythm(p opsync.Entity, rhythms map[string]float64) float64 {
+	if Away(p) {
+		return 0
+	}
 	if own, ok := OwnRhythm(p); ok {
 		return own
 	}
@@ -105,6 +126,16 @@ func Heard(p opsync.Entity, today string) (days int, ok bool) {
 	return now - on, known && valid
 }
 
+// since is how many days ago they were heard from or, when heard is false, were added.
+func since(p opsync.Entity, today string, zone *time.Location) (days int, heard, ok bool) {
+	if days, heard = Heard(p, today); heard {
+		return days, true, true
+	}
+	now, ok := dayNumber(today)
+	added, _ := dayNumber(time.UnixMilli(int64(p.Number("created_at"))).In(zone).Format(time.DateOnly))
+	return now - added, false, ok
+}
+
 // Due is a person it is time to hear from.
 type Due struct {
 	Person opsync.Entity
@@ -117,10 +148,6 @@ type Due struct {
 // HearFrom lists the people whose rhythm has passed, the longest over it first.
 // circles are live (Circles), zone is the user's, for the day someone was added.
 func HearFrom(people, circles []opsync.Entity, today string, zone *time.Location) []Due {
-	now, ok := dayNumber(today)
-	if !ok {
-		return nil
-	}
 	var out []Due
 	every := rhythms(circles)
 	for _, p := range people {
@@ -128,18 +155,20 @@ func HearFrom(people, circles []opsync.Entity, today string, zone *time.Location
 		if every == 0 || p.String("quiet_until") > today {
 			continue
 		}
-		days, heard := Heard(p, today)
-		if !heard {
-			added, _ := dayNumber(time.UnixMilli(int64(p.Number("created_at"))).In(zone).Format(time.DateOnly))
-			days = now - added
-		}
-		if float64(days) >= every {
+		if days, heard, ok := since(p, today, zone); ok && float64(days) >= every {
 			out = append(out, Due{p, days, heard, every})
 		}
 	}
 	slices.SortStableFunc(out, func(a, c Due) int {
 		return cmp.Or(cmp.Compare(float64(c.Days)/c.Every, float64(a.Days)/a.Every), cmp.Compare(a.Person.String("id"), c.Person.String("id")))
 	})
+	return out
+}
+
+// Ways are how to reach a person, none for ciphertext.
+func Ways(p opsync.Entity) []opsync.PersonWay {
+	var out []opsync.PersonWay
+	_ = json.Unmarshal(p["ways"], &out)
 	return out
 }
 
@@ -158,6 +187,14 @@ type Next struct {
 	In int
 	// Years is how many it makes, 0 when the year is not known.
 	Years int
+}
+
+// Coming are the days of a person's that come round, none for who is away.
+func Coming(p opsync.Entity, today string) []Next {
+	if Away(p) {
+		return nil
+	}
+	return NextDates(p, today)
 }
 
 // NextDates lists a person's days by which comes next.

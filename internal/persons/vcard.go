@@ -203,22 +203,8 @@ func birthday(card []vcardProp) []opsync.PersonDate {
 	return []opsync.PersonDate{}
 }
 
-func contactOf(card []vcardProp) (Contact, bool) {
-	first := func(name string) string {
-		for _, p := range card {
-			if p.name == name && strings.TrimSpace(p.value) != "" {
-				return p.value
-			}
-		}
-		return ""
-	}
-	// Apple writes a label of one's own as item1.X-ABLabel beside item1.TEL.
-	labels := map[string]string{}
-	for _, p := range card {
-		if p.group != "" && p.name == "X-ABLABEL" {
-			labels[p.group] = vcardLabel.ReplaceAllString(unescapeVcard(p.value), "$1")
-		}
-	}
+// waysOf reads how to reach them; labels are those of one's own, by group.
+func waysOf(card []vcardProp, labels map[string]string) []opsync.PersonWay {
 	ways := []opsync.PersonWay{}
 	for _, p := range card {
 		kind := vcardKinds[p.name]
@@ -249,9 +235,31 @@ func contactOf(card []vcardProp) (Contact, bool) {
 		}
 		ways = append(ways, opsync.PersonWay{Kind: kind, Label: label, Value: value})
 	}
-	n := append(splitVcard(first("N"), ';'), "", "", "")
+	return ways
+}
+
+// labelOf reads X-ABLabel; Apple writes its own ones as _$!<Home>!$_.
+func labelOf(value string) string { return vcardLabel.ReplaceAllString(unescapeVcard(value), "$1") }
+
+func contactOf(card []vcardProp) (Contact, bool) {
+	first := func(name string) string {
+		for _, p := range card {
+			if p.name == name && strings.TrimSpace(p.value) != "" {
+				return p.value
+			}
+		}
+		return ""
+	}
+	// Apple writes a label of one's own as item1.X-ABLabel beside item1.TEL.
+	labels := map[string]string{}
+	for _, p := range card {
+		if p.group != "" && p.name == "X-ABLABEL" {
+			labels[p.group] = labelOf(p.value)
+		}
+	}
+	ways := waysOf(card, labels)
 	org := strings.Join(filled(splitVcard(first("ORG"), ';')), ", ")
-	names := []string{unescapeVcard(first("FN")), strings.Join(filled([]string{n[1], n[2], n[0]}), " "), org}
+	names := []string{unescapeVcard(first("FN")), nameOf(first("N")), org}
 	if len(ways) > 0 {
 		names = append(names, ways[0].Value)
 	}
@@ -356,37 +364,4 @@ func dropControl(r rune) rune {
 		return -1
 	}
 	return r
-}
-
-// AlreadySaved tells whether somebody is among the saved people: the same name
-// with an email address or phone number they have (alreadySaved in persons.ts).
-func AlreadySaved(saved []Contact) func(Contact) bool {
-	keys := func(c Contact) []string {
-		var out []string
-		for _, w := range c.Ways {
-			v := ""
-			switch w.Kind {
-			case "email":
-				v = key(w.Value)
-			case "phone":
-				v = strings.Map(func(r rune) rune {
-					if r < '0' || r > '9' {
-						return -1
-					}
-					return r
-				}, w.Value)
-			}
-			if v != "" {
-				out = append(out, key(c.Name)+"\n"+v)
-			}
-		}
-		return out
-	}
-	have := map[string]bool{}
-	for _, c := range saved {
-		for _, k := range keys(c) {
-			have[k] = true
-		}
-	}
-	return func(c Contact) bool { return slices.ContainsFunc(keys(c), func(k string) bool { return have[k] }) }
 }

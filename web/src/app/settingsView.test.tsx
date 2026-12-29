@@ -9,6 +9,7 @@ import { useState } from 'react'
 import { closeHelp, useHelpRequest } from '../lib/helpRequest'
 import type { User } from '../lib/types'
 import { click, render, type, minWidthPx, waitFor } from '../ui/test-utils'
+import { SettingsSection } from '../ui'
 import { HelpPanel } from './help/HelpPanel'
 import { navigate } from './router'
 import { SettingsView } from './SettingsView'
@@ -50,9 +51,9 @@ describe('from 1024 px', () => {
     const r = await render(<SettingsView user={member} onLogout={() => {}} section="general" />)
     await waitFor(() => !!r.container.querySelector('aside h2'), 'the list column')
     const aside = r.container.querySelector('aside')!
-    expect([...aside.querySelectorAll('h2')].map((h) => h.textContent)).toEqual(['You', 'How you work', 'Together and connected'])
+    expect([...aside.querySelectorAll('h2')].map((h) => h.textContent)).toEqual(['You', 'Your day', 'Extras', 'Together and connected'])
     expect([...aside.querySelectorAll('section[aria-labelledby] a[data-settings-link]')].map((a) => a.getAttribute('data-settings-link')))
-      .toEqual(['account', 'appearance', 'general', 'features', 'notifications', 'capture', 'workspaces', 'ai', 'integrations', 'data'])
+      .toEqual(['account', 'appearance', 'today', 'general', 'notifications', 'capture', 'features', 'workspaces', 'ai', 'integrations', 'data'])
     await r.unmount()
   })
 
@@ -76,20 +77,20 @@ describe('from 1024 px', () => {
   // OpenSpec settings-tree: the open section's sub-pages sit under its row in the pane.
   it('lists the open section\'s sub-pages under its row, marks the current one, and jumps between them', async () => {
     width = 1280
-    history.replaceState(null, '', '/settings/integrations/webhooks')
+    history.replaceState(null, '', '/settings/features/notes')
     window.dispatchEvent(new PopStateEvent('popstate'))
-    const r = await render(<SettingsView user={member} onLogout={() => {}} section="integrations" page="webhooks" />)
-    await waitFor(() => !!r.container.querySelector('aside [data-settings-pane-page="webhooks"]'), 'the pane pages')
+    const r = await render(<SettingsView user={member} onLogout={() => {}} section="features" page="notes" />)
+    await waitFor(() => !!r.container.querySelector('aside [data-settings-pane-page="notes"]'), 'the pane pages')
     const aside = r.container.querySelector('aside')!
-    const pane = [...aside.querySelectorAll<HTMLAnchorElement>('[data-settings-pane-pages="integrations"] a[data-settings-pane-page]')]
-    expect(pane.map((a) => a.getAttribute('data-settings-pane-page'))).toEqual(['calendars', 'issues', 'webhooks', 'your-apps', 'app-links', 'tokens'])
-    expect(pane.find((a) => a.getAttribute('data-settings-pane-page') === 'webhooks')?.getAttribute('aria-current')).toBe('page')
-    expect(aside.querySelector('a[data-settings-link="integrations"]')?.getAttribute('aria-current')).toBe('true')
+    const pane = [...aside.querySelectorAll<HTMLAnchorElement>('[data-settings-pane-pages="features"] a[data-settings-pane-page]')]
+    expect(pane.map((a) => a.getAttribute('data-settings-pane-page'))).toEqual(['all', 'focus', 'notes', 'maps'])
+    expect(pane.find((a) => a.getAttribute('data-settings-pane-page') === 'notes')?.getAttribute('aria-current')).toBe('page')
+    expect(aside.querySelector('a[data-settings-link="features"]')?.getAttribute('aria-current')).toBe('true')
     // Only the open section lists its pages.
     expect(aside.querySelectorAll('[data-settings-pane-pages]')).toHaveLength(1)
-    expect(pane.find((a) => a.getAttribute('data-settings-pane-page') === 'app-links')?.getAttribute('href')).toBe('/settings/integrations/app-links')
-    await click(pane.find((a) => a.getAttribute('data-settings-pane-page') === 'app-links')!)
-    expect(location.pathname).toBe('/settings/integrations/app-links')
+    expect(pane.find((a) => a.getAttribute('data-settings-pane-page') === 'maps')?.getAttribute('href')).toBe('/settings/features/maps')
+    await click(pane.find((a) => a.getAttribute('data-settings-pane-page') === 'maps')!)
+    expect(location.pathname).toBe('/settings/features/maps')
     await r.unmount()
     navigate({ view: 'settings' })
   })
@@ -138,7 +139,7 @@ describe('below 1024 px', () => {
     expect(r.container.querySelector('[data-settings-section]')).toBeNull()
     expect(location.pathname).toBe('/settings')
     const entries = [...r.container.querySelectorAll<HTMLAnchorElement>('a[data-settings-link]')]
-    expect(entries.map((a) => a.getAttribute('data-settings-link'))).toEqual(['account', 'appearance', 'general', 'features', 'notifications', 'capture', 'workspaces', 'ai', 'integrations', 'data', 'about'])
+    expect(entries.map((a) => a.getAttribute('data-settings-link'))).toEqual(['account', 'appearance', 'today', 'general', 'notifications', 'capture', 'features', 'workspaces', 'ai', 'integrations', 'data', 'about'])
     // The section rows are tall; About is a link in the footer line (settings-regroup D1).
     expect(entries.filter((a) => a.getAttribute('data-settings-link') !== 'about').every((a) => /min-h-14/.test(a.className))).toBe(true)
 
@@ -153,41 +154,35 @@ describe('below 1024 px', () => {
     await r.unmount()
   })
 
-  it('each level is its own page: an overview row opens the sub-page, whose back action returns to the overview and its row', async () => {
+  it('a detail row opens its detail view, whose back action returns to the page (settings-see-and-try D1)', async () => {
     // A tablet: the header renders its own row with the back action (below 768 px the shell's bar carries it).
     width = 800
     history.replaceState(null, '', '/settings/capture')
     window.dispatchEvent(new PopStateEvent('popstate'))
     const r = await render(<SettingsView user={member} onLogout={() => {}} section="capture" />)
-    await waitFor(() => r.container.querySelectorAll('a[data-settings-subpage]').length > 0, 'the Capture pages')
-    const rows = [...r.container.querySelectorAll<HTMLAnchorElement>('a[data-settings-subpage]')]
-    expect(rows.map((a) => a.getAttribute('data-settings-subpage'))).toEqual(['quick-add', 'voice', 'browser', 'email'])
-    expect(rows.every((a) => /min-h-11/.test(a.className))).toBe(true)
-    expect(r.container.querySelector('nav[aria-label="Capture"]')).toBeTruthy()
-    await click(rows[1])
+    await waitFor(() => r.container.querySelectorAll('a[data-settings-detail]').length > 0, 'the Capture page')
+    expect(r.container.querySelector('a[data-settings-subpage]')).toBeNull()
+    const rows = [...r.container.querySelectorAll<HTMLAnchorElement>('a[data-settings-detail]')]
+    expect(rows.map((a) => a.getAttribute('data-settings-detail'))).toEqual(['voice', 'browser', 'email'])
+    await click(rows[0])
     expect(location.pathname).toBe('/settings/capture/voice')
     await r.rerender(<SettingsView user={member} onLogout={() => {}} section="capture" page="voice" />)
-    await waitFor(() => r.container.querySelector('[data-settings-page]')?.getAttribute('data-settings-page') === 'voice' && !!r.container.querySelector('#voice-settings-heading'), 'the voice page')
-    expect(r.container.querySelector('[data-settings-page]')?.getAttribute('data-settings-page')).toBe('voice')
-    expect(r.container.querySelector('#voice-settings-heading')).toBeTruthy()
+    await waitFor(() => !!r.container.querySelector('#voice-settings-heading'), 'the voice page')
     expect(r.container.querySelector('#quick-add-heading')).toBeNull()
     const back = r.container.querySelector<HTMLAnchorElement>('[data-page-back]')!
     expect(back.getAttribute('href')).toBe('/settings/capture')
-    expect(back.className).not.toMatch(/lg:hidden/)
     await click(back)
     expect(location.pathname).toBe('/settings/capture')
-    await r.rerender(<SettingsView user={member} onLogout={() => {}} section="capture" />)
-    await waitFor(() => document.activeElement?.getAttribute('data-settings-subpage') === 'voice')
     await r.unmount()
   })
 
   it('an unknown sub-page opens the section overview, replacing the address', async () => {
     width = 390
-    history.replaceState(null, '', '/settings/integrations/nonsense')
+    history.replaceState(null, '', '/settings/ai/nonsense')
     window.dispatchEvent(new PopStateEvent('popstate'))
-    const r = await render(<SettingsView user={member} onLogout={() => {}} section="integrations" page="nonsense" />)
-    await waitFor(() => location.pathname === '/settings/integrations')
-    expect(r.container.querySelector('a[data-settings-subpage="webhooks"]')).toBeTruthy()
+    const r = await render(<SettingsView user={member} onLogout={() => {}} section="ai" page="nonsense" />)
+    await waitFor(() => location.pathname === '/settings/ai')
+    expect(r.container.querySelector('a[data-settings-subpage="apps"]')).toBeTruthy()
     await r.unmount()
     navigate({ view: 'settings' })
   })
@@ -227,10 +222,12 @@ describe('Learn more on a settings card', () => {
   }
 
   it('opens the webhooks guide beside the card, keeps the typed address and returns focus to the link', async () => {
-    const r = await render(<><Webhooks /><HelpSlot /></>)
+    // The Webhooks card's own line is quiet now (settings-see-and-try D4); a card whose line shows keeps its Learn more.
+    const r = await render(<><SettingsSection title="Webhooks" description="Send events to another app." learnMore="settings/webhooks" testId="help-card"><Webhooks /></SettingsSection><HelpSlot /></>)
+    expect(r.container.querySelector('[data-testid="webhooks-panel"] [data-settings-line]')).toBeNull()
     const url = document.querySelector<HTMLInputElement>('input[type="url"]')!
     await type(url, 'https://n8n.example.com/webhook/garden')
-    const link = r.container.querySelector<HTMLButtonElement>('[data-testid="webhooks-panel"] [data-settings-line] [data-learn-more]')!
+    const link = r.container.querySelector<HTMLButtonElement>('[data-testid="help-card"] [data-settings-line] [data-learn-more]')!
     expect(link.dataset.helpScreen).toBe('settings/webhooks')
     expect(link.getAttribute('aria-label')).toBe('Learn more: Webhooks')
     await click(link)

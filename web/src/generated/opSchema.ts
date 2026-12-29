@@ -1771,6 +1771,10 @@ export interface PersonFields {
   about?: string
   remember?: string
   pinned?: boolean
+  /** Out of the lists, with everything kept (OpenSpec change people-archive, D1). */
+  archived?: boolean
+  /** "" while they live, else the day or year they died, or "yes" when it is not known. */
+  died_on?: string
   /** Kept out of anything but the user's own devices (people D4). */
   private?: boolean
   /**
@@ -1800,6 +1804,11 @@ export interface PersonFields {
   timezone?: string
   /** The user's own lines about them: [{label, value}], one whole value. */
   details?: PersonDetail[] | string
+  /**
+   * The card as a contacts app sent it, so that what OpenTodo has no place for goes
+   * back to it: {name, uid, lines}, "" for none (OpenSpec change people-on-phone, D3).
+   */
+  card?: string
   position?: number
   created_at?: number
   deleted_at?: number | null
@@ -1816,6 +1825,11 @@ export interface CircleFields {
   color?: string
   /** The rhythm in days, 0 for none. */
   every?: number
+  /**
+   * Who is in it by themselves, as a JSON object of conditions that must all hold
+   * (OpenSpec change people-smart, design D1); "" for a circle filled by hand.
+   */
+  rule?: string
   position?: number
   created_at?: number
   deleted_at?: number | null
@@ -1829,11 +1843,15 @@ export interface CircleFields {
 export interface PersonLinkFields {
   person_id?: string
   task_id?: string
-  /** "waiting", "talk" or "about"; clients ignore any other value and keep it. */
+  /**
+   * "waiting", "talk", "about", "lent" or "borrowed", or "day" for the yearly task of one of their
+   * days (people-day-reminders D1); clients ignore any other value and keep it.
+   */
   role?: string
   /**
    * The name the task waited on when a "waiting" link was made: the link
-   * counts only while the task still waits on that name (people D2).
+   * counts only while the task still waits on that name (people D2). On a
+   * "day" link the label of the day, empty for the birthday.
    */
   name?: string
   created_at?: number
@@ -2019,10 +2037,10 @@ export const OP_DEFAULTS = {
     goal_id: '', date: null, value: 0, note: '', position: 0, created_at: 0, deleted_at: null,
   } satisfies Omit<GoalMetricEntry, 'id' | '_clock'>,
   person: {
-    name: '', nickname: '', ways: [], about: '', remember: '', pinned: false, private: false, dates: [], gifts: '', circle_ids: [], merged_ids: [], distinct_ids: [], every: null, heard_on: null, quiet_until: null, lives_in: '', timezone: '', details: [], position: 0, created_at: 0, deleted_at: null,
+    name: '', nickname: '', ways: [], about: '', remember: '', pinned: false, archived: false, died_on: '', private: false, dates: [], gifts: '', circle_ids: [], merged_ids: [], distinct_ids: [], every: null, heard_on: null, quiet_until: null, lives_in: '', timezone: '', details: [], card: '', position: 0, created_at: 0, deleted_at: null,
   } satisfies Omit<Person, 'id' | '_clock'>,
   circle: {
-    name: '', color: '', every: 0, position: 0, created_at: 0, deleted_at: null,
+    name: '', color: '', every: 0, rule: '', position: 0, created_at: 0, deleted_at: null,
   } satisfies Omit<Circle, 'id' | '_clock'>,
   person_link: {
     person_id: '', task_id: '', role: '', name: '', created_at: 0, deleted_at: null,
@@ -2062,8 +2080,8 @@ export const OP_CONTENT_FIELDS: Partial<Record<Entity, readonly string[]>> = {
   objective: ['title'],
   goal: ['title', 'metric_unit'],
   goal_metric_entry: ['note'],
-  person: ['name', 'nickname', 'ways', 'about', 'remember', 'dates', 'gifts', 'lives_in', 'timezone', 'details'],
-  circle: ['name'],
+  person: ['name', 'nickname', 'ways', 'about', 'remember', 'died_on', 'dates', 'gifts', 'lives_in', 'timezone', 'details', 'card'],
+  circle: ['name', 'rule'],
   person_link: ['name'],
   person_tie: ['kind'],
   memory: ['text'],

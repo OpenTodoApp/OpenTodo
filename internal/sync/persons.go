@@ -24,6 +24,11 @@ const (
 	MaxPersonDates    = 20
 	MaxPersonDetails  = 30
 	MaxPersonPlace    = 120
+	// MaxPersonCard bounds, in bytes, what a contacts app keeps in a person: below
+	// what a write may hold, with room for its encryption.
+	MaxPersonCard = 32_000
+	// MaxCircleRule bounds a circle's rule, in bytes.
+	MaxCircleRule = 2_000
 )
 
 // PersonWayKinds are the ways to reach a person.
@@ -82,6 +87,24 @@ func checkPersonName(raw json.RawMessage) error {
 	}
 	if !e2ee.IsCiphertext(v) && !oneLine(v, MaxPersonName) {
 		return fmt.Errorf("must be one line of 1 to %d characters", MaxPersonName)
+	}
+	return nil
+}
+
+// checkCircleRule accepts "", a JSON object of at most MaxCircleRule bytes or
+// ciphertext. What the conditions are is the readers' matter, so that a newer app
+// may add one.
+func checkCircleRule(raw json.RawMessage) error {
+	var v string
+	if err := json.Unmarshal(raw, &v); err != nil || IsNull(raw) {
+		return errors.New("must be a string")
+	}
+	if v == "" || e2ee.IsCiphertext(v) {
+		return nil
+	}
+	var rule map[string]json.RawMessage
+	if len(v) > MaxCircleRule || json.Unmarshal([]byte(v), &rule) != nil || rule == nil {
+		return fmt.Errorf("must be empty or a JSON object of at most %d bytes", MaxCircleRule)
 	}
 	return nil
 }

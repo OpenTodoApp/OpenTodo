@@ -47,14 +47,14 @@ import { CalendarsSettings } from './CalendarsSettings'
 import { IssuesPanel } from './IssuesPanel'
 import { ConfigWarningsNotice } from './ConfigWarnings'
 import { EmailInboxPanel } from './EmailInboxPanel'
-import { BriefingSection, DayPartsSection, FocusSection, KeyboardSection, LanguageSection, StartViewSection } from './PreferencesPanels'
+import { FocusSection, KeyboardSection, LanguageSection } from './PreferencesPanels'
+import { TodaySettingsPage } from './TodaySettings'
 import { PrioritiesSection } from './PrioritiesSettings'
 import { TasksSection } from './TasksSettings'
 import { YourAppsSection } from './YourAppsSettings'
 import { AppLinksSection } from './AppLinksSettings'
 import { DailyNotesSection, ResurfaceSection } from './DailyNotesSettings'
 // Daily notes (daily-notes): loaded when the page opens.
-import { ClosedListSection } from './ClosedListSettings'
 import { AutoArchiveSection } from './ProjectsSettings'
 import { CaptureSection } from './CaptureSettings'
 import { AttachmentSettingsPanel } from './AttachmentSettingsPanel'
@@ -86,7 +86,16 @@ interface PageProps { user: User; demo: boolean; hosted: boolean; onLogout: () =
 
 /** The cards of each sub-page, by `<section>/<page>`. */
 const PAGES: Record<string, (p: PageProps) => ReactNode> = {
-  'account/profile': ({ user }) => <><Anchor id="profile"><ProfileSection user={user} /></Anchor><Anchor id="how-you-work"><HowYouWorkSection /></Anchor></>,
+  'account/profile': ({ user }) => (
+    <>
+      <Anchor id="profile"><ProfileSection user={user} /></Anchor><Anchor id="how-you-work"><HowYouWorkSection /></Anchor>
+      <SettingsCard title={t('More')} id="account-more">
+        <SettingsDetailRow section="account" page="security" label={t('Security')} />
+        <SettingsDetailRow section="account" page="language" label={t('Language and region')} />
+        <SettingsDetailRow section="account" page="invitations" label={t('Invitations')} />
+      </SettingsCard>
+    </>
+  ),
   'account/security': ({ user, demo, onLogout }) => (
     <>
       <Anchor id="security">
@@ -107,11 +116,9 @@ const PAGES: Record<string, (p: PageProps) => ReactNode> = {
     </>
   ),
   'account/invitations': ({ demo }) => <Anchor id="invitations"><DemoDisabled on={demo}><InvitationsPanel /></DemoDisabled></Anchor>,
-  'general/start': () => <><StartViewSection /><BriefingSection /><DayPartsSection /><ClosedListSection /></>,
-  'general/keyboard': () => <KeyboardSection />,
+  'today/day': () => <TodaySettingsPage />,
   'features/focus': () => <FocusSection />,
-  'general/priorities': () => <PrioritiesSection />,
-  'general/tasks': () => <TasksSection />,
+  'general/tasks': () => <><PrioritiesSection /><TasksSection /><KeyboardSection /></>,
   'features/notes': () => <><DailyNotesSection /><ResurfaceSection /></>,
   'features/maps': () => <MapsUserSection />,
   'features/all': ({ user }) => <FeaturesSettings isOwner={user.role === 'owner'} />,
@@ -147,11 +154,31 @@ const PAGES: Record<string, (p: PageProps) => ReactNode> = {
   'notifications/channels': ({ user, demo }) => <DemoDisabled on={demo}><NotificationChannelsCard isOwner={user.role === 'owner'} /></DemoDisabled>,
   'notifications/digest': ({ demo }) => <DemoDisabled on={demo}><DigestCard /></DemoDisabled>,
   // The Android app's quick-add notification (android-quick-add-notification): only where the shell offers it.
-  'capture/quick-add': () => <><QuickAddSettingsSection /><AddPositionSection /><QuickAddNotificationSection /></>,
+  'capture/quick-add': () => (
+    <>
+      <QuickAddSettingsSection /><AddPositionSection /><QuickAddNotificationSection />
+      <SettingsCard title={t('Other ways in')} id="capture-other">
+        <SettingsDetailRow section="capture" page="voice" label={t('Voice capture')} />
+        <SettingsDetailRow section="capture" page="browser" label={t('Bookmarklet and extension')} />
+        <SettingsDetailRow section="capture" page="email" label={t('Email to task')} />
+      </SettingsCard>
+    </>
+  ),
   'capture/voice': () => <VoiceSettingsSection />,
   'capture/browser': () => <CaptureSection />,
   'capture/email': ({ demo }) => <DemoDisabled on={demo}><EmailInboxPanel /></DemoDisabled>,
-  'integrations/calendars': ({ user, demo }) => <DemoDisabled on={demo}><CalendarsSettings isOwner={user.role === 'owner'} email={user.email} /></DemoDisabled>,
+  'integrations/calendars': ({ user, demo }) => (
+    <>
+      <DemoDisabled on={demo}><CalendarsSettings isOwner={user.role === 'owner'} email={user.email} /></DemoDisabled>
+      <SettingsCard title={t('More')} id="integrations-more">
+        <SettingsDetailRow section="integrations" page="issues" label={t('Issues')} />
+        <SettingsDetailRow section="integrations" page="webhooks" label={t('Webhooks')} />
+        <SettingsDetailRow section="integrations" page="your-apps" label={t('Your apps')} />
+        <SettingsDetailRow section="integrations" page="app-links" label={t('Links to other apps')} />
+        <SettingsDetailRow section="integrations" page="tokens" label={t('API tokens')} />
+      </SettingsCard>
+    </>
+  ),
   'integrations/issues': ({ user, demo }) => <DemoDisabled on={demo}><IssuesPanel isOwner={user.role === 'owner'} /></DemoDisabled>,
   'integrations/webhooks': ({ user, demo, hosted }) => <DemoDisabled on={demo}><WebhooksPanel isOwner={user.role === 'owner' && !hosted} /></DemoDisabled>,
   'integrations/tokens': ({ user, demo, hosted }) => <DemoDisabled on={demo}><TokensSection isOwner={user.role === 'owner' && !hosted} /></DemoDisabled>,

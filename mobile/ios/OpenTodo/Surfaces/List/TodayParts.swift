@@ -505,11 +505,14 @@ struct WeekStrip: View {
         let content = VStack(spacing: 4) {
             Text(d.label.uppercased()).kitFont(Tokens.TypeScale.hint, weight: 600).foregroundColor(kit.color(on ? "accent" : "muted")).lineLimit(1)
             Text(d.day).kitFont(Tokens.TypeScale.title, tabular: true).foregroundColor(kit.color(on ? "onAccent" : has ? "textStrong" : "faint")).lineLimit(1)
-                .frame(width: 36, height: 36)
-                .background(Circle().fill(on ? kit.color("accent") : Color.clear))
+                // A circle that grows into a capsule for a longer day name, such as "21日" (#3940).
+                .fixedSize()
+                .padding(.horizontal, 4)
+                .frame(minWidth: 36, minHeight: 36)
+                .background(Capsule().fill(on ? kit.color("accent") : Color.clear))
             Circle().fill(has ? kit.color("accent") : Color.clear).frame(width: 4, height: 4)
         }
-        .frame(width: 44)
+        .frame(minWidth: 44)
         .frame(minHeight: Tokens.Size.hitTarget)
         .padding(.vertical, 2)
         .contentShape(Rectangle())

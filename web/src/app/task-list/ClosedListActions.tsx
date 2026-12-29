@@ -9,6 +9,6 @@ import { navigate } from '../router'
 export function ClosedListMenuItems() {
   return (
     <MenuItem icon="list-checks" label={t('Limit Today…')} data-today-limit-item
-      onSelect={() => navigate({ view: 'settings', section: 'general', page: 'start', anchor: 'today-limit' })} />
+      onSelect={() => navigate({ view: 'settings', section: 'today', anchor: 'today-limit' })} />
   )
 }

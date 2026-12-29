@@ -3,9 +3,10 @@
 // last-writer-wins like tasks. Relative reminders are kept in step with their
 // task's due time, and deadline reminders with its deadline, by mutateMany (see
 // reminderFollowUps in ops.ts).
-import { db } from './db'
+import { db, getMeta, setMeta } from './db'
+import { isKnownZone, isZoned, viewerZone } from './dates'
 import { mutate, mutateMany, type Change } from './ops'
-import { snoozeUntil, type SnoozeChoice } from './reminderTime'
+import { isDelivered, isDismissed, snoozeUntil, type SnoozeChoice } from './reminderTime'
 import { dbReader, followerFirings, readSource, sourceFireAt, type Root } from './reminderSource'
 import type { Op, Reminder, Task } from './types'
 import { uuid } from './ids'
@@ -193,4 +194,61 @@ export async function fillInheritedReminders(now = Date.now()): Promise<number> 
   }
   if (changes.length) await mutateMany(changes)
   return changes.length
+}
+
+/** The zone this device last computed floating reminders in (reminders-follow-zone D2). */
+export const REMINDER_ZONE_KEY = 'reminder_zone'
+
+/**
+ * A floating due or deadline means the same wall-clock time wherever the person is
+ * (reminders-follow-zone): when this device's time zone changes from `from` to `to`,
+ * every pending offset reminder counting from a floating date moves to that wall time
+ * in `to`. Only a reminder still holding the firing computed in `from` moves, so one
+ * snoozed, or moved by a device elsewhere, keeps its time; a zoned due (an instant) and
+ * an absolute reminder never move. Ordinary ops, so the move syncs and the server's
+ * push and the other devices' schedules follow.
+ */
+export async function followZoneChange(from: string, to: string, now = Date.now()): Promise<number> {
+  if (from === to || !isKnownZone(from) || !isKnownZone(to)) return 0
+  const pending = await db.reminders.filter((r) => !r.deleted_at && (r.kind === 'relative' || r.kind === 'deadline') && r.fire_at !== null && r.fire_at > now && !isDelivered(r) && !isDismissed(r)).toArray()
+  if (!pending.length) return 0
+  const tasks = await db.tasks.bulkGet([...new Set(pending.map((r) => r.task_id))])
+  const byId = new Map(tasks.filter((t): t is Task => !!t && !t.deleted_at && !t.completed_at).map((t) => [t.id, t]))
+  const changes: Change[] = []
+  for (const r of pending) {
+    const task = byId.get(r.task_id)
+    if (!task) continue
+    const kind = r.kind as 'relative' | 'deadline'
+    const source = await readSource(task, kind, dbReader)
+    // A zoned due is an instant: its reminders already fire at the right moment everywhere.
+    if (!source || (kind === 'relative' && source.due && isZoned(source.due))) continue
+    if (sourceFireAt(kind, source, r.offset_minutes, from) !== r.fire_at) continue
+    const next = sourceFireAt(kind, source, r.offset_minutes, to)
+    if (next === null || next === r.fire_at) continue
+    changes.push({ entity: 'reminder', entityId: r.id, patch: { fire_at: next } })
+  }
+  if (changes.length) await mutateMany(changes)
+  return changes.length
+}
+
+/** The run in progress, which clears itself when done. */
+const following: { run: Promise<number> | null } = { run: null }
+
+/**
+ * Compares this device's zone with the one it last computed reminders in and, when
+ * they differ, moves the floating reminders (followZoneChange). Runs after every
+ * completed pull and when the app sees the zone change; one run at a time. A device's
+ * first run only records its zone.
+ */
+export function followDeviceZone(now = Date.now()): Promise<number> {
+  if (following.run) return following.run
+  following.run = (async () => {
+    const to = viewerZone()
+    const from = await getMeta<string | null>(REMINDER_ZONE_KEY, null)
+    if (from === to) return 0
+    const moved = from ? await followZoneChange(from, to, now) : 0
+    await setMeta(REMINDER_ZONE_KEY, to)
+    return moved
+  })().finally(() => { following.run = null })
+  return following.run
 }

@@ -19,6 +19,9 @@ const TURN = 2 * Math.PI
 /** The most of a small ring its name takes, to each side. */
 const MOST_GAP = 1.1
 
+/** How much further round each ring starts: the golden cut, which never brings two rings in line. */
+const RING_TURN = 0.236
+
 /** The room a face and half a ring's name take, in the picture's units: more on a small screen. */
 export interface OrbitRoom { face: number; label: number }
 
@@ -65,9 +68,9 @@ export function orbit(all: readonly Around[], circles: readonly Circle[], room: 
       .sort((a, b) => a.days - b.days || (a.person.id < b.person.id ? -1 : 1))
       .slice(0, Math.floor((free * ring.radius) / (room.face / 2)))
       .sort((a, b) => place(a) - place(b) || collator.compare(a.person.name, b.person.name) || (a.person.id < b.person.id ? -1 : 1))
-    const places = Math.max(here.length, 4)
     return here.map((a, i) => {
-      const angle = Math.PI / 2 + gap + (((i + 0.5 + r * 0.27) % places) / places) * free
+      // Each ring starts further round than the one inside it, so that a few people fill the picture instead of one side.
+      const angle = Math.PI / 2 + gap + (((i + 0.5) / here.length + r * RING_TURN) % 1) * free
       const radius = ring.radius + Math.max(0, a.away - 1) * DRIFT
       return { ...a, ring: ring.id, x: 500 + radius * Math.cos(angle), y: 500 + radius * Math.sin(angle), size: 1 }
     })

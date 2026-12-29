@@ -1,5 +1,5 @@
 // Reads and brings in what the standalone OpenTodo People exports as JSON (OpenSpec change
-// people-import, design D1, D2), on the device. Nothing in the file is trusted: a value of
+// people-import, design D1, D2), and through monicaFile.ts what Monica does, on the device. Nothing in the file is trusted: a value of
 // another type is as if it were not there, and a text is cut to what its field holds here.
 import { isKnownZone, logicalToday } from './dates'
 import { db } from './db'
@@ -8,29 +8,31 @@ import { nameId, uuid } from './ids'
 import { planNewTasks, type Change } from './ops'
 import { MAX_CIRCLE_NAME } from './circleActions'
 import { cleanPerson, MAX_DETAILS, MAX_TEXT, MAX_WAY_VALUE, tieChange, type PersonInput } from './personActions'
+import { readMonica } from './monicaFile'
 import { linkChange } from './personLinks'
 import { personKey, type PersonRole } from './persons'
 import { WAITING_NAME_MAX } from './people'
-import { liveCircles, readDay } from './touch'
+import { liveCircles, readDay, readDied } from './touch'
 import type { PersonDate, PersonDetail, PersonWay } from './types'
 import type { ProposedChange } from './assistantTypes'
 import { applyBatch } from './undo'
 import type { UndoableResult } from './undoActions'
 import { HUES } from '../ui/tokens/palette'
 
-const NAME_MAX = 80
-const TITLE_MAX = 500
+export const NAME_MAX = 80
+export const TITLE_MAX = 500
 const MAX_EVERY = 3650
 const SLATE = HUES.find((h) => h.name === 'slate')!
 
 /** Something open with a person: a task here. `task` is the id it already has in OpenTodo. */
-interface OpenItem { role: PersonRole; title: string; day: string | null; task: string }
+export interface OpenItem { role: PersonRole; title: string; day: string | null; task: string; rule?: string; note?: string }
 
 /** A person of the file, with what a form does not hold. */
 export interface FilePerson extends PersonInput {
   /** The id they get here, the same for the same file on every device (D2). */
   id: string
   pinned: boolean
+  archived: boolean
   private: boolean
   quiet_until: string | null
   /** The names of their circles, and a rhythm of their own in days that is shorter than theirs, 0 for none. */
@@ -39,25 +41,34 @@ export interface FilePerson extends PersonInput {
   /** Who is what to them, by id. */
   ties: { other: string; kind: string }[]
   open: OpenItem[]
+  /** Some of what the file says about them is longer than fits. */
+  cut: boolean
 }
 
 export interface PeopleFile {
+  from: 'people' | 'monica'
   people: FilePerson[]
   /** By name as names are compared. */
   circles: ReadonlyMap<string, { name: string; every: number; color: string }>
-  /** The file also has a diary or photos, which OpenTodo does not keep. */
+  /** The file also has a history or photos, which OpenTodo does not keep. */
   more: boolean
 }
 
-type Raw = Record<string, unknown>
-const isRaw = (v: unknown): v is Raw => !!v && typeof v === 'object' && !Array.isArray(v)
-const list = (v: unknown): Raw[] => (Array.isArray(v) ? v.filter(isRaw) : [])
-const text = (v: unknown): string => (typeof v === 'string' ? v.trim() : '')
-const line = (v: unknown): string => text(v).replace(/\s+/g, ' ')
-const cut = (s: string, max: number) => [...s].slice(0, max).join('').trim()
-const days = (v: unknown): number => (typeof v === 'number' && Number.isInteger(v) && v > 0 ? Math.min(v, MAX_EVERY) : 0)
+export type Raw = Record<string, unknown>
+export const isRaw = (v: unknown): v is Raw => !!v && typeof v === 'object' && !Array.isArray(v)
+export const list = (v: unknown): Raw[] => (Array.isArray(v) ? v.filter(isRaw) : [])
+export const text = (v: unknown): string => (typeof v === 'string' ? v.trim() : '')
+export const line = (v: unknown): string => text(v).replace(/\s+/g, ' ')
+export const cut = (s: string, max: number) => [...s].slice(0, max).join('').trim()
+export const days = (v: unknown): number => (typeof v === 'number' && Number.isInteger(v) && v > 0 ? Math.min(v, MAX_EVERY) : 0)
 const day = (v: unknown): string | null => (readDay(text(v))?.year ? text(v) : null)
 const lines = (...all: (string | false)[]) => all.filter(Boolean).join('\n')
+/** The three long texts of a person, each cut to what it holds, and whether one was. */
+export function saidOf(about: string[], remember: string[], gifts: string[]) {
+  const all = [about, remember, gifts].map((x) => lines(...x).trim())
+  const [a, r, g] = all.map((s) => cut(s, MAX_TEXT))
+  return { about: a, remember: r, gifts: g, cut: all.some((s) => [...s].length > MAX_TEXT) }
+}
 const two = (n: unknown) => String(Number(n) || 0).padStart(2, '0')
 
 function dateOf(d: Raw): PersonDate[] {
@@ -96,13 +107,12 @@ function remarks(p: Raw) {
 }
 
 /** What the file says in fields of its own or the user's, as details; one too long for a detail is left to remember. */
-function facts(p: Raw, fields: ReadonlyMap<string, Raw>, died: string): { details: PersonDetail[]; long: string[] } {
+function facts(p: Raw, fields: ReadonlyMap<string, Raw>): { details: PersonDetail[]; long: string[] } {
   const own = isRaw(p.fields) ? Object.entries(p.fields) : []
   const all: [string, string][] = [
     [t('Pronouns'), line(p.pronouns)],
     [t('Interests'), Array.isArray(p.interests) ? p.interests.map(line).filter(Boolean).join(', ') : ''],
     [t('How you met'), [text(p.howMet), line(p.metOn)].filter(Boolean).join(', ')],
-    [t('Died'), died === 'yes' ? t('Yes') : died],
     ...own.map(([id, v]): [string, string] => {
       const f = fields.get(id)
       const value = text(v)
@@ -121,12 +131,13 @@ function facts(p: Raw, fields: ReadonlyMap<string, Raw>, died: string): { detail
 }
 
 /**
- * The people of an export of OpenTodo People, or null when the text is something else.
+ * The people of an export of OpenTodo People or Monica, or null when the text is something else.
  * `me` is the account: on a server many use, each gets people of their own.
  */
 export function readPeopleFile(json: string, me: string, today = logicalToday()): PeopleFile | null {
   let file: unknown
   try { file = JSON.parse(json) } catch { return null }
+  if (isRaw(file) && file.app === undefined) return readMonica(file, me, today)
   if (!isRaw(file) || file.app !== 'OpenTodo People' || !Array.isArray(file.people)) return null
   const cards = isRaw(file.cards) ? file.cards : {}
   const fields = new Map(list(file.fields).map((f) => [String(f.id), f]))
@@ -143,30 +154,26 @@ export function readPeopleFile(json: string, me: string, today = logicalToday())
   const ids = new Map(rows.map((p) => [p.id, nameId('people-import', `${me}:${text(cards[String(p.id)]) || `${String(p.id)}:${line(p.name)}`}`)]))
   const people = rows.map((p): FilePerson => {
     const died = line(p.diedOn)
-    const quiet = died !== '' || p.archived === true
     const dates = list(p.dates).flatMap(dateOf)
     const said = remarks(p)
-    const fact = facts(p, fields, died)
-    // The days of someone who has died are kept, but never come round (D1).
-    if (died) for (const when of dates) fact.details.push({ label: when.label || t('Birthday'), value: when.date.replace(/^--/, '') })
-    const mine = quiet || !Array.isArray(p.circles) ? [] : [...new Set(p.circles.flatMap((id) => circleName.get(id) ?? []))]
+    const fact = facts(p, fields)
+    const mine = !Array.isArray(p.circles) ? [] : [...new Set(p.circles.flatMap((id) => circleName.get(id) ?? []))]
     const least = Math.min(...mine.map((name) => circles.get(personKey(name))!.every).filter(Boolean))
-    const own = quiet ? 0 : days(p.rhythm)
+    const own = days(p.rhythm)
     const last = day(p.last)
     const ways = list(p.ways).filter((w) => WAYS.has(w.kind)).map((w) => ({ kind: w.kind as PersonWay['kind'], label: line(w.label), value: text(w.value) }))
     return {
       id: ids.get(p.id)!, name: cut(line(p.name), NAME_MAX), nickname: cut(line(p.nickname), NAME_MAX), ways,
-      about: cut(lines([line(p.role), line(p.work)].filter(Boolean).join(', '), text(p.about)), MAX_TEXT),
-      remember: cut(lines(...said.remember, ...fact.long), MAX_TEXT), gifts: cut(lines(...said.gifts), MAX_TEXT),
-      dates: died ? [] : dates, heard_on: last && last <= today ? last : null,
+      ...saidOf([[line(p.role), line(p.work)].filter(Boolean).join(', '), text(p.about)], [...said.remember, ...fact.long], said.gifts),
+      dates, died_on: died && !readDied(died) ? 'yes' : died, heard_on: last && last <= today ? last : null,
       lives_in: line(p.place), timezone: text(p.timezone) && isKnownZone(text(p.timezone)) ? text(p.timezone) : '', details: fact.details,
-      pinned: p.starred === true, private: p.private === true || said.private, quiet_until: day(p.restUntil),
+      pinned: p.starred === true, archived: p.archived === true, private: p.private === true || said.private, quiet_until: day(p.restUntil),
       circles: mine, every: own && !(least <= own) ? own : 0,
       ties: list(p.ties).flatMap((x) => { const other = ids.get(x.person); return other && line(x.kind) ? [{ other, kind: line(x.kind) }] : [] }),
       open: said.open,
     }
   })
-  return { people, circles, more: list(file.moments).length > 0 || rows.some((p) => text(p.photo) !== '') }
+  return { from: 'people', people, circles, more: list(file.moments).length > 0 || rows.some((p) => text(p.photo) !== '') }
 }
 
 /**
@@ -194,7 +201,7 @@ export async function importPeopleFile(file: PeopleFile, picked: readonly FilePe
   for (const p of await db.people.toArray()) if (!p.deleted_at) here.add(p.id)
   for (const [i, p] of chosen.entries()) {
     const circle_ids = p.circles.map((name) => { const c = file.circles.get(personKey(name))!; return circle(c.name, c.every, c.color) })
-    const all: Record<string, unknown> = { ...cleanPerson(p), pinned: p.pinned, private: p.private, quiet_until: p.quiet_until, every: p.every || null, circle_ids }
+    const all: Record<string, unknown> = { ...cleanPerson(p), pinned: p.pinned, archived: p.archived, private: p.private, quiet_until: p.quiet_until, every: p.every || null, circle_ids }
     // Only what is filled in, so a book is few changes; over a deleted row everything, or what it held would come back.
     const patch = was.has(p.id) ? { ...all, deleted_at: null } : Object.fromEntries(Object.entries(all).filter(([, v]) => (Array.isArray(v) ? v.length : v)))
     changes.push({ entity: 'person', entityId: p.id, patch: { ...patch, position: now + i, created_at: now }, create: true })
@@ -209,7 +216,7 @@ export async function importPeopleFile(file: PeopleFile, picked: readonly FilePe
   const open = chosen.flatMap((p) => p.open.map((x) => ({ p, ...x })))
   const known = await db.tasks.bulkGet(open.map((x) => x.task))
   const made = open.filter((_, i) => !known[i] || known[i]!.deleted_at)
-  const planned = await planNewTasks(made.map((x) => ({ title: x.title, ...(x.day && { due: { date: x.day } }) })))
+  const planned = await planNewTasks(made.map((x) => ({ title: x.title, ...(x.day && { due: { date: x.day } }), ...(x.rule && { recurrence: x.rule }), ...(x.note && { description: x.note }) })))
   const plan = new Map(planned.changes.filter((c) => c.entity === 'task').map((c): [string, Change] => [c.entityId, c]))
   for (const [i, x] of made.entries()) {
     const id = planned.ids[i]

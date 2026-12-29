@@ -109,7 +109,7 @@ func (b *Book) MaybeSame() [][2]opsync.Entity {
 	}
 	for i, p := range b.People {
 		id, name := p.String("id"), nameWords(plain(p, "name"))
-		if len(name) == 0 {
+		if len(name) == 0 || p.Bool("archived") {
 			continue
 		}
 		names[id], at[id] = name, i
@@ -206,15 +206,7 @@ func self(s string) string { return s }
 // mergeDates is the days of both. One birthday stays: the same day with its year,
 // else the kept person's, and the other is returned.
 func mergeDates(a, b []opsync.PersonDate) (dates []opsync.PersonDate, other string) {
-	born := func(days []opsync.PersonDate) string {
-		for _, d := range days {
-			if d.Kind == "birthday" {
-				return d.Date
-			}
-		}
-		return ""
-	}
-	mine, theirs := born(a), born(b)
+	mine, theirs := bornOn(a), bornOn(b)
 	stays := cmp.Or(mine, theirs)
 	if mine != "" && theirs != "" && mine != theirs {
 		same := mine[len(mine)-5:] == theirs[len(theirs)-5:]
@@ -268,7 +260,7 @@ func Merged(keep, other opsync.Entity) (map[string]json.RawMessage, error) {
 	return map[string]json.RawMessage{
 		"nickname": raw(nickname), "ways": raw(ways), "about": raw(about), "remember": raw(remember), "gifts": raw(gifts), "dates": raw(dates), "details": raw(details),
 		"lives_in": raw(town), "timezone": raw(zone), "circle_ids": raw(circles), "heard_on": raw(later(keep, other, "heard_on")), "quiet_until": raw(later(keep, other, "quiet_until")),
-		"pinned": raw(keep.Bool("pinned") || other.Bool("pinned")), "private": raw(keep.Bool("private") || other.Bool("private")),
+		"pinned": raw(keep.Bool("pinned") || other.Bool("pinned")), "archived": raw(keep.Bool("archived") && other.Bool("archived")), "died_on": raw(cmp.Or(s(keep, "died_on"), s(other, "died_on"))), "card": raw(mergeCards(keep, other)), "private": raw(keep.Bool("private") || other.Bool("private")),
 		"every": either(keep, other, "every"), "merged_ids": raw(merged), "distinct_ids": raw(apart[max(0, len(apart)-opsync.MaxBlockedBy):]),
 	}, nil
 }
@@ -323,6 +315,9 @@ func (b *Book) PlanMerge(tasks, ties []opsync.Entity, keep, other string, now in
 		}
 		for _, l := range b.links[id] {
 			if l.person == other {
+				if Role(l.role) == Day {
+					link(id, Day, l.name)
+				}
 				out = append(out, Write{"person_link", l.id, gone})
 			}
 		}

@@ -1,0 +1,94 @@
+[
+  {
+    "name": "labels, an address and a birthday; nothing private",
+    "person": {
+      "id": "p1",
+      "name": "Marta Ferri",
+      "nickname": "Marti",
+      "about": "Chemist",
+      "remember": "Owes me 20",
+      "gifts": "Tea",
+      "ways": [
+        {
+          "kind": "phone",
+          "label": "mobile",
+          "value": "+39 333 1234567"
+        },
+        {
+          "kind": "email",
+          "label": "School",
+          "value": "marta@example.org"
+        },
+        {
+          "kind": "address",
+          "label": "home",
+          "value": "Via Roma 1, 10121 Torino"
+        },
+        {
+          "kind": "link",
+          "label": "",
+          "value": "https://example.org/marta"
+        }
+      ],
+      "dates": [
+        {
+          "kind": "other",
+          "label": "Wedding",
+          "date": "2015-06-20"
+        },
+        {
+          "kind": "birthday",
+          "label": "",
+          "date": "1986-01-05"
+        }
+      ]
+    },
+    "vcard": "BEGIN:VCARD\r\nVERSION:3.0\r\nUID:p1\r\nN:Ferri;Marta;;;\r\nFN:Marta Ferri\r\nNICKNAME:Marti\r\nTEL;TYPE=CELL:+39 333 1234567\r\nitem1.EMAIL:marta@example.org\r\nitem1.X-ABLabel:School\r\nADR;TYPE=HOME:;;Via Roma 1\\, 10121 Torino;;;;\r\nURL:https://example.org/marta\r\nBDAY:1986-01-05\r\nEND:VCARD\r\n"
+  },
+  {
+    "name": "one word, a day without its year",
+    "person": {
+      "id": "p2",
+      "name": "Madonna",
+      "dates": [
+        {
+          "kind": "birthday",
+          "label": "",
+          "date": "--02-29"
+        }
+      ]
+    },
+    "vcard": "BEGIN:VCARD\r\nVERSION:3.0\r\nUID:p2\r\nN:;Madonna;;;\r\nFN:Madonna\r\nBDAY;X-APPLE-OMIT-YEAR=1604:1604-02-29\r\nEND:VCARD\r\n"
+  },
+  {
+    "name": "somebody who has died has no birthday",
+    "person": {
+      "id": "p3",
+      "name": "Nonno Aldo",
+      "died_on": "2021",
+      "dates": [
+        {
+          "kind": "birthday",
+          "label": "",
+          "date": "1931-01-02"
+        }
+      ]
+    },
+    "vcard": "BEGIN:VCARD\r\nVERSION:3.0\r\nUID:p3\r\nN:Aldo;Nonno;;;\r\nFN:Nonno Aldo\r\nEND:VCARD\r\n"
+  },
+  {
+    "name": "a name cannot add a line, and long ones fold between letters",
+    "person": {
+      "id": "p4",
+      "name": "Ada\r\nTEL:1; \\ b",
+      "ways": [
+        {
+          "kind": "address",
+          "label": "Büro; EG",
+          "value": "ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß"
+        }
+      ]
+    },
+    "vcard": "BEGIN:VCARD\r\nVERSION:3.0\r\nUID:p4\r\nN:b;Ada\\nTEL:1\\; \\\\;;;\r\nFN:Ada\\nTEL:1\\; \\\\ b\r\nitem1.ADR:;;ßßßßßßßßßßßßßßßßßßßßßßßßßßßßßßß\r\n ßßßßßßßßßßßßßß;;;;\r\nitem1.X-ABLabel:Büro\\; EG\r\nEND:VCARD\r\n"
+  }
+]

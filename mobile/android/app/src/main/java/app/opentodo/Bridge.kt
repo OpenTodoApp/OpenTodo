@@ -251,7 +251,7 @@ class Bridge(
          * what needs a screen only in the visible app, `background` only in the hidden run.
          */
         fun capabilityList(play: Boolean, hasScreen: Boolean, background: Boolean, sdkInt: Int, biometric: Boolean, surfaces: Boolean = true, appLock: Boolean = false): List<String> {
-            val caps = mutableListOf("reminders", "widgets", "withdraw-reminders")
+            val caps = mutableListOf("reminders", "widgets", "workspace-lists", "withdraw-reminders")
             if (!play) caps += "geofences"
             // shell-push D5: also a background run, which reads pushState to notice a new endpoint.
             caps += "push"

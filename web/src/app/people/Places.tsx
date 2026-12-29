@@ -17,7 +17,7 @@ export function Places({ people }: { people: readonly Person[] }) {
       {places.map((place) => (
         <section key={place.key} aria-label={place.name} data-place={place.key}>
           <header className="flex items-baseline gap-3 border-b border-soft pb-2">
-            <h2 className="user-text min-w-0 text-h2 text-strong">{place.name}</h2>
+            <h2 className="user-text min-w-0 text-h3 text-strong">{place.name}</h2>
             {place.timezone && <span className="shrink-0 text-meta tabular-nums text-muted">{timeIn(place.timezone)}</span>}
           </header>
           <ul className="-mx-2 pt-1">{place.people.map((p) => <li key={p.id} className="row-offscreen"><PersonRow person={p} /></li>)}</ul>

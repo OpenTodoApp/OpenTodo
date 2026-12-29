@@ -1,16 +1,17 @@
 // What a person writes about the people they keep (OpenSpec change people, design
 // D1 to D3): each action is one step of undo history, written locally first, so it
 // works offline. Loaded with the People screens or the first pick of a saved person.
+import { followDays } from './dayReminders'
 import { db } from './db'
 import { t } from './i18n'
 import { planNewTasks, type Change } from './ops'
 import { taskPeople, WAITING_NAME_MAX } from './people'
 import { nameId, uuid } from './ids'
 import { linkChange } from './personLinks'
-import { detailsOf, personKey, Persons, waysOf, type PersonRole } from './persons'
+import { detailsOf, loanTitle, personKey, Persons, waysOf, type PersonRole } from './persons'
 import { canEditTask, membershipMap } from './sharing'
 import { tieKind } from './ties'
-import { datesOf, readDay } from './touch'
+import { datesOf, readDay, readDied } from './touch'
 import type { Membership, Person, PersonDate, PersonDetail, PersonWay, Task } from './types'
 import { apply, NOT_WAITING, plainEditUndoable, waitingOnUndoable, type UndoableResult } from './undoActions'
 import { formatDate, logicalToday } from './dates'
@@ -39,6 +40,8 @@ export interface PersonInput {
   lives_in?: string
   timezone?: string
   details?: PersonDetail[]
+  /** "" while they live (people-archive D1). */
+  died_on?: string
 }
 
 const cut = (s: string, max: number) => [...s.trim()].slice(0, max).join('').trim()
@@ -83,6 +86,7 @@ export const cleanPerson = (input: PersonInput) => ({
   ...(input.lives_in !== undefined && { lives_in: cut(input.lives_in.replace(/\s+/g, ' '), MAX_PLACE) }),
   ...(input.timezone !== undefined && { timezone: input.timezone }),
   ...(input.details && { details: cleanDetails(input.details) }),
+  ...(input.died_on !== undefined && { died_on: readDied(input.died_on) ? input.died_on : '' }),
   ...(input.heard_on !== undefined && { heard_on: input.heard_on || null }),
 })
 
@@ -97,34 +101,48 @@ export async function createPerson(input: PersonInput): Promise<{ id: string; re
   return { id: change.entityId, result: await apply([change], t('{name} added', { name: input.name.trim() })) }
 }
 
-/** Adds the people chosen from a file, as one step. */
-export async function importPeople(chosen: readonly PersonInput[]): Promise<UndoableResult> {
+/** The change to a saved person: only what differs, with the tasks of their days; none when nothing does. */
+async function editPerson(person: Person, input: PersonInput): Promise<Change[]> {
+  const next: Record<string, unknown> = cleanPerson(input)
+  // Ways this device cannot read are none in the form: they are compared as they were shown, never erased.
+  const row: Record<string, unknown> = { ...person, ways: waysOf(person), dates: datesOf(person), gifts: person.gifts ?? '', heard_on: person.heard_on ?? null, lives_in: person.lives_in ?? '', timezone: person.timezone ?? '', details: detailsOf(person), died_on: person.died_on ?? '' }
+  const patch = Object.fromEntries(Object.entries(next).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(row[k])))
+  if (!Object.keys(patch).length) return []
+  return [{ entity: 'person', entityId: person.id, patch }, ...await followDays(person, patch)]
+}
+
+/** Adds the people chosen from contacts and takes over what changed for those already here (people-update), as one step. */
+export async function importPeople(chosen: readonly PersonInput[], changed: readonly { person: Person; input: PersonInput }[] = []): Promise<UndoableResult> {
   const now = Date.now()
-  const label = t('{n, plural, one {# person added} other {# people added}}', { n: chosen.length })
-  const entry = await applyBatch(chosen.map((input) => ({ ...newPerson(input, now), create: true })), { source: 'bulk', label })
+  const edits = (await Promise.all(changed.map((c) => editPerson(c.person, c.input)))).flat()
+  const label = [
+    chosen.length > 0 && t('{n, plural, one {# person added} other {# people added}}', { n: chosen.length }),
+    changed.length > 0 && t('{n, plural, one {# person updated} other {# people updated}}', { n: changed.length }),
+  ].filter(Boolean).join(' · ')
+  const entry = await applyBatch([...chosen.map((input) => ({ ...newPerson(input, now), create: true })), ...edits], { source: 'bulk', label })
   return { entry, label }
 }
 
 /** Saves what changed; nothing changed records nothing. */
 export async function updatePerson(person: Person, input: PersonInput): Promise<UndoableResult> {
-  const next: Record<string, unknown> = cleanPerson(input)
-  // Ways this device cannot read are none in the form: they are compared as they were shown, never erased.
-  const row: Record<string, unknown> = { ...person, ways: waysOf(person), dates: datesOf(person), gifts: person.gifts ?? '', heard_on: person.heard_on ?? null, lives_in: person.lives_in ?? '', timezone: person.timezone ?? '', details: detailsOf(person) }
-  const patch = Object.fromEntries(Object.entries(next).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(row[k])))
-  if (!Object.keys(patch).length) return { entry: null, label: '' }
-  return apply([{ entity: 'person', entityId: person.id, patch }], t('{name} updated', { name: input.name.trim() }))
+  const changes = await editPerson(person, input)
+  return changes.length ? apply(changes, t('{name} updated', { name: input.name.trim() })) : { entry: null, label: '' }
 }
 
 export const pinPerson = (person: Person, pinned: boolean): Promise<UndoableResult> =>
   apply([{ entity: 'person', entityId: person.id, patch: { pinned } }], pinned ? t('{name} pinned', { name: person.name }) : t('{name} unpinned', { name: person.name }))
 
+/** Takes the person out of the lists, with everything kept about them, or brings them back (people-archive D1). */
+export const archivePerson = async (person: Person, archived: boolean): Promise<UndoableResult> =>
+  apply([{ entity: 'person', entityId: person.id, patch: { archived } }, ...await followDays(person, { archived })], archived ? t('{name} archived', { name: person.name }) : t('{name} back in People', { name: person.name }))
+
 /** Keeps the person out of every AI app's answers, even while the user lets them see people (D8). */
 export const hidePersonFromAi = (person: Person, hidden: boolean): Promise<UndoableResult> =>
   apply([{ entity: 'person', entityId: person.id, patch: { private: hidden } }], hidden ? t('{name} hidden from AI apps', { name: person.name }) : t('AI apps can see {name}', { name: person.name }))
 
-/** Deletes the person; their tasks stay, a waiting one with the name it was given. */
-export const deletePerson = (person: Person): Promise<UndoableResult> =>
-  apply([{ entity: 'person', entityId: person.id, patch: { deleted_at: Date.now() } }], t('{name} deleted', { name: person.name }))
+/** Deletes the person; their tasks stay, a waiting one with the name it was given, but not those of their days. */
+export const deletePerson = async (person: Person): Promise<UndoableResult> =>
+  apply([{ entity: 'person', entityId: person.id, patch: { deleted_at: Date.now() } }, ...await followDays(person, { archived: true })], t('{name} deleted', { name: person.name }))
 
 /** The user heard from them today (people-in-touch D2). */
 export const heardFrom = (person: Person): Promise<UndoableResult> =>
@@ -146,6 +164,15 @@ async function waitingLinks(person: Person, taskId: string): Promise<Change[]> {
   const mine = linkChange(person.id, taskId, 'waiting', heldName(person))
   const others = await db.personLinks.where('task_id').equals(taskId).filter((l) => l.role === 'waiting' && !l.deleted_at && l.id !== mine.entityId).toArray()
   return [...others.map((l): Change => ({ entity: 'person_link', entityId: l.id, patch: { deleted_at: Date.now() } })), mine]
+}
+
+/** The task waits on somebody new, saved in People at once (#3911): the person, their link and the name, as one step. */
+export async function waitOnNewPerson(taskId: string, name: string): Promise<UndoableResult> {
+  const task = await db.tasks.get(taskId)
+  const shown = name.trim().slice(0, WAITING_NAME_MAX)
+  if (!task || !shown || !canWait(task, await membershipMap())) return { entry: null, label: '' }
+  const person = newPerson({ name: shown, nickname: '', ways: [], about: '', remember: '' })
+  return waitingOnUndoable(taskId, shown, logicalToday(), [person, ...await waitingLinks({ id: person.entityId, name: shown } as Person, taskId)])
 }
 
 /** Whether a task can wait on somebody outside: not one that takes turns, nor one this person only views. */
@@ -171,6 +198,12 @@ export async function addTaskWith(person: Person, role: PersonRole, title: strin
   const { ids, changes } = await planNewTasks([{ title }])
   if (role === 'waiting') Object.assign(changes[0].patch, { waiting_on: heldName(person), waiting_since: logicalToday() })
   return apply([...changes, linkChange(person.id, ids[0], role, heldName(person))], t('{n, plural, one {# task added} other {# tasks added}}', { n: 1 }))
+}
+
+/** Something lent to them or borrowed from them, as a task that says so wherever it shows: done once it is back (people-loans D1). */
+export async function addLoan(person: Person, role: 'lent' | 'borrowed', what: string, back: string | null): Promise<UndoableResult> {
+  const { ids, changes } = await planNewTasks([{ title: loanTitle(role, what, person.name), due: back ? { date: back } : null }])
+  return apply([...changes, linkChange(person.id, ids[0], role)], t('{n, plural, one {# task added} other {# tasks added}}', { n: 1 }))
 }
 
 /** The change that makes `other` the kind of `person`, or with "" takes the tie away: one row for the two of them. */

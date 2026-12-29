@@ -71,7 +71,17 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `people-orbit` | Everyone around you, people by place, ties and details of your own | Shipped in 1.32 |
 | `people-in-notes` | Link a note to someone with `[[`, and see the notes about them on their page | Shipped in 1.32 |
 | `people-import` | Bring in an export of OpenTodo People, with circles, ties, dates and open tasks | Shipped in 1.32 |
+| `people-loans` | What you lent to someone and borrowed from them, with the day it should be back | Shipped |
+| `people-monica` | Bring in everything from Monica, with notes, ties, reminders and money owed | Shipped |
+| `people-smart` | Circles that fill themselves, such as friends in Berlin you have not heard from in three months | Shipped |
+| `people-update` | Importing contacts again shows what changed for the people already here, and you choose what to take over | Shipped |
+| `people-one-design` | What matters about a person comes first, and People looks like one place | Shipped in 1.32 |
+| `people-briefing` | Today's meetings with people you keep, and what is good to know before each | Shipped in 1.32 |
 | `people-merge` | Find the same person saved twice and make them one | Shipped in 1.32 |
+| `people-on-phone` | People in the phone's contacts, both ways (CardDAV) | Shipped in 1.32 |
+| `people-day-reminders` | A reminder before a birthday or another date of a person | Shipped in 1.32 |
+| `people-vcard` | Export people as vCards | Shipped in 1.32 |
+| `people-archive` | Archive a person, and note when somebody died | Shipped in 1.32 |
 | `people-rhythm` | How often to hear from one person, whatever their circles say, and a pause | Shipped in 1.32 |
 | `people-search` | Find a person from the command bar and open their page | Shipped in 1.32 |
 | `new-kinds-after-update` | A device that ran an older version fetches what it skipped once it is updated | Shipped in 1.32 |

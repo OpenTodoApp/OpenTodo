@@ -155,8 +155,8 @@ export function ProjectWalk({ walk, notDue = [], now, onAdd, paused }: {
         </div>
         {outcome && <p className="user-text mt-2 text-body text-muted" data-walk-outcome>{outcome}</p>}
         <dl className="mt-3 grid gap-1 text-body">
-          <div className="flex flex-wrap gap-x-2"><dt className="text-muted">{t('Next action')}</dt>
-            <dd className="user-text text-default" data-walk-next>{w.nextAction ? w.nextAction.title || t('Untitled') : t('None')}</dd></div>
+          {!w.project.no_next_action && <div className="flex flex-wrap gap-x-2"><dt className="text-muted">{t('Next action')}</dt>
+            <dd className="user-text text-default" data-walk-next>{w.nextAction ? w.nextAction.title || t('Untitled') : t('None')}</dd></div>}
           {w.waiting > 0 && <div className="flex gap-x-2"><dt className="text-muted">{t('Waiting')}</dt><dd>{w.waiting}</dd></div>}
           {w.deferred > 0 && <div className="flex gap-x-2"><dt className="text-muted">{t('Starts later')}</dt><dd>{w.deferred}</dd></div>}
         </dl>

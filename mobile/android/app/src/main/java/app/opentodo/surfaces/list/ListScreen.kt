@@ -1,6 +1,6 @@
 package app.opentodo.surfaces.list
 
-import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -35,6 +35,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import app.opentodo.contract.ShellListStripDay
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -97,6 +98,7 @@ import androidx.compose.ui.res.stringResource
 import app.opentodo.R
 import app.opentodo.contract.ShellTab
 import app.opentodo.frame.FrameUi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -191,7 +193,7 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier, 
                             onOpen = { surface.open(item.row.route) },
                             onHold = {
                                 haptic("selection")
-                                drag.arm(item.key, topOf(list, item.key), item.reorderable) { surface.openMenu(ListMenu.Row(item.row, item.section)) }
+                                drag.arm(item.key, topOf(list, item.key), item.reorderable, menu = { surface.openMenu(ListMenu.Row(item.row, item.section)) }, size = sizeOf(list, item.key))
                             },
                             onAction = { id -> item.row.actions.firstOrNull { it.id == id }?.let { surface.act(it, item.section) } },
                             held = drag.key == item.key,
@@ -303,7 +305,10 @@ private fun SwipeRow(
     val reduced = rememberReducedMotion()
     val density = LocalDensity.current
     val reveal = with(density) { Gestures.Pull.THRESHOLD.dp.toPx() }
-    val offset = remember(row.id) { Animatable(0f) }
+    // The row follows the finger in step, and one settle brings it home after the release:
+    // a snap queued behind the release used to cancel the settle and leave it half open (#3920).
+    val offset = remember(row.id) { mutableFloatStateOf(0f) }
+    val settle = remember(row.id) { arrayOfNulls<Job>(1) }
     val travel = remember(row.id) { floatArrayOf(0f) }
     val scope = rememberCoroutineScope()
     val right = row.actions.firstOrNull { it.id == "complete" }
@@ -331,11 +336,11 @@ private fun SwipeRow(
                     if ((next > 0 && right != null) || (next < 0 && left != null) || next == 0f) {
                         travel[0] = next
                         // Under reduced motion the row stays put; the release still acts.
-                        if (!reduced) scope.launch { offset.snapTo(next) }
+                        if (!reduced) offset.floatValue = next
                     }
                 },
                 Orientation.Horizontal,
-                onDragStarted = { travel[0] = 0f },
+                onDragStarted = { settle[0]?.cancel(); travel[0] = offset.floatValue },
                 onDragStopped = {
                     val o = travel[0]
                     travel[0] = 0f
@@ -343,11 +348,13 @@ private fun SwipeRow(
                         o >= reveal && right != null -> onAction(right.id)
                         o <= -reveal && left != null -> onAction(left.id)
                     }
-                    offset.animateTo(0f, tween(Tokens.Duration.UI))
+                    settle[0] = scope.launch {
+                        animate(offset.floatValue, 0f, animationSpec = tween(Tokens.Duration.UI)) { v, _ -> offset.floatValue = v }
+                    }
                 },
             ),
     ) {
-        val o = offset.value
+        val o = offset.floatValue
         if (o != 0f) {
             val doing = if (o > 0) right else left
             Row(
@@ -360,7 +367,7 @@ private fun SwipeRow(
         }
         val card = cardColor()
         val hairline = kit.color("borderSoft")
-        Box(Modifier.graphicsLayer { translationX = offset.value }.background(if (held || selected) kit.color("selected") else card)
+        Box(Modifier.graphicsLayer { translationX = offset.floatValue }.background(if (held || selected) kit.color("selected") else card)
             // The line between rows of a card starts after the circle (FactRow's `inset-s-12`).
             // A subtask is indented inside the card, which stays whole (3.2: a padded card looked notched).
             .drawBehind { if (divider) drawLine(hairline, Offset((48.dp + indent).toPx(), 0f), Offset(size.width, 0f), 1.dp.toPx()) }

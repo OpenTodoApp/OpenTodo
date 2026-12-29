@@ -440,6 +440,7 @@ object ReminderActions {
 /**
  * Alarms do not survive a reboot or a change of the exact-alarm permission, and proximity
  * alerts and the quick-add notification not a reboot or an app update: arm them again.
+ * A change of time zone starts a refresh of the web app.
  */
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -460,6 +461,9 @@ class BootReceiver : BroadcastReceiver() {
                 Geofences.rearm(context)
                 QuickAddNotification.restore(context)
             }
+            // A new time zone: the web app moves floating reminders to the new wall time and
+            // hands the schedule over again (reminders-follow-zone).
+            Intent.ACTION_TIMEZONE_CHANGED -> HiddenRun.enqueueRefresh(context)
         }
     }
 }

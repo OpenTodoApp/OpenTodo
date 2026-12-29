@@ -193,7 +193,7 @@ function ownPageCommands(ctx: PaletteContext): Command[] {
       { id: 'go:habits', label: t('Go to Habits'), icon: 'leaf' as const, shortcut: keysOf('go.habits'), keywords: 'habits streak routine daily tracker', run: () => navigate({ view: 'habits' }) },
       { id: 'habit:new', label: t('New habit'), icon: 'leaf' as const, keywords: 'habit create start tracker daily', run: () => openHabitForm() },
     ] : []),
-    ...(ctx.people ? [{ id: 'go:people', label: t('Go to People'), icon: 'users' as const, keywords: 'people person contacts friends family birthdays', run: () => navigate({ view: 'people' }) }] : []),
+    ...(ctx.people ? [{ id: 'go:people', label: t('Go to People'), icon: 'users' as const, shortcut: keysOf('go.people'), keywords: 'people person contacts friends family birthdays', run: () => navigate({ view: 'people' }) }] : []),
   ]
 }
 
@@ -525,7 +525,7 @@ export function commands(ctx: PaletteContext): Command[] {
       // After the box has closed, so the bar opens again in Add with "Log as done" on.
       run: () => { setTimeout(() => logWinRequest.request('palette'), 0) } },
     { id: 'today:limit', label: t('Limit Today…'), icon: 'list-checks', keywords: 'today limit slots closed list wip cap',
-      run: () => navigate({ view: 'settings', section: 'general', page: 'start', anchor: 'today-limit' }) },
+      run: () => navigate({ view: 'settings', section: 'today', anchor: 'today-limit' }) },
   )
   // Talk it into tasks (voice-ramble D1, talk-it-into-tasks): the assistant with the capture skill and the microphone; no default key.
   if (assistantStatus()?.available) {

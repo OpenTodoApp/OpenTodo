@@ -176,7 +176,11 @@ Whatever the app saves opens Android's save dialog, where you choose the folder:
 
 ## Opening the app
 
+After you sign in, the app can open the tasks and habits stored on your phone while it checks your session. If the account needs unlocking, you still see the unlock screen. Opening a task or habit directly skips the picture of your previous list.
+
 The app opens on its icon over the app's background colour, light or dark with the phone, and keeps that until the page is ready, so no blank screen comes between them. A server that takes longer than five seconds gets the page as far as it has loaded; one that can't be reached gets the usual message.
+
+When the app is already open, a task or habit you tap in a widget or reminder opens in the running page. From a widget task, Back returns to the list the widget shows.
 
 Long-press the app icon for **Add task** (quick add), **Today**, **Voice note** (a [voice note](voice-notes.md), ready to record) or [**Change server**](#connect-to-your-server). The same **Add task** is also a tile for the phone's quick settings: pull down the quick settings, tap the pencil to edit them and drag **Add task** in, then a tap opens quick add from any app (after unlocking).
 
@@ -229,7 +233,7 @@ The app appears in Android's share menu for links, text, photos and files, also 
 
 ## Widgets
 
-Seven home-screen widgets: **Today**, **Upcoming**, **Inbox**, **Project**, **Calendar**, **Completed** and **Quick add**. Long-press the home screen, choose **Widgets** and drag one from OpenTodo; each can be resized. Each widget follows the phone's light or dark theme; to keep one always light or always dark, choose **Theme** in that widget's settings. **Background** there makes it see-through over the wallpaper (Android 12 and later). With a [theme](themes.md) of your own, on Android 12 and later the widgets wear its surface, text and accent, on the light and the dark side; with OpenTodo's own theme they keep their usual look. The **⋯** at the top of a list widget refreshes it, opens its settings or opens it in the app.
+Seven home-screen widgets: **Today**, **Upcoming**, **Inbox**, **Project**, **Calendar**, **Completed** and **Quick add**. Long-press the home screen, choose **Widgets** and drag one from OpenTodo; each can be resized. Each widget follows the phone's light or dark theme; to keep one always light or always dark, choose **Theme** in that widget's settings. **Background** there makes it see-through over the wallpaper (Android 12 and later). With a [theme](themes.md) of your own, on Android 12 and later the widgets wear its surface, text and accent, on the light and the dark side; with OpenTodo's own theme they keep their usual look. Tap **⋯** on a list widget to refresh it, change its settings or open it in the app. The menu opens and closes in place beside the button. Tap outside it or press Back to dismiss it.
 
 **Today** lists your tasks for [Today](today-and-upcoming.md) in a list that scrolls: overdue ones under **Earlier** with their date, the rest under **Today**, each with its time and project when it has them. Tap a task to open it, the circle beside it to complete it, and **+** to open quick add. A completed task leaves the widget at once; the app records the completion in the background, as if you had ticked it in the app (a repeating task moves to its next date), and syncs it when the phone is online. Without a connection the completion waits on the phone like any other change. If the completion could not be recorded (an older server, the app could not start in the background, or your session or a [login wall's](#behind-a-login-page-pangolin-authelia-and-others) session has expired), it is not applied and the task comes back after half an hour; open the app, sign in again if it asks, and tick it there. The header shows a ring that closes as you complete today's tasks, with the number left inside, how many are done and when the list was last updated.
 
@@ -237,7 +241,9 @@ Seven home-screen widgets: **Today**, **Upcoming**, **Inbox**, **Project**, **Ca
 
 **Inbox** lists the tasks in your [Inbox](process-the-inbox.md) in the current workspace, in the order you chose for it, with the same circles; tap the header to open the Inbox.
 
-**Project** lists one [project's](projects.md) open tasks in the project's order, each with its date, and the same circles. When you add it, pick the project it shows; to switch, tap the project's name at the top of the widget and pick another, without opening the app. Each Project widget keeps its own project, so you can have one per project. The picker also lists your [saved views](saved-views.md) under **Views**; a view's tasks show their project under the title. It shows the first 20 tasks; **+ N more** opens the project in the app.
+**Project** shows a [project](projects.md), a [saved view](saved-views.md), **Today** or **Inbox**. Tap the name to change the list. A saved view can filter by workspace, for example `(workspace: Home | workspace: Work) & no project`. Its rows name each task’s project.
+
+For **Today** and **Inbox**, choose one or more workspaces. **All workspaces** follows your exclusions. Each widget keeps its selection when you switch workspaces in the app. You can have Today for Home and Work next to Inbox for Work. Tap a circle to complete a task. **+ N more** opens the list in the app.
 
 In all four, a task looks as it does in the app: its circle in the colour of its [priority](priorities.md), and under the title its time, its [deadline](deadlines-and-start-dates.md) (in red once it is due or past) and how many of its subtasks are done.
 
