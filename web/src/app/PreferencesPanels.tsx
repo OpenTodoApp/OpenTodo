@@ -6,7 +6,7 @@ import { dayPartsOn, setDayParts } from '../lib/dayParts'
 import { briefingHidden, readLanguage, setBriefingShown, setUserPref } from '../lib/userPrefs'
 import type { LanguagePref } from '../lib/types'
 import { SHIPPED, isCommunity, nativeName, panelOrder, type ShippedLanguage } from '../locales'
-import { Notice, Kbd } from '../ui'
+import { Notice } from '../ui'
 import { useLanguageStatus, type LanguageStatus } from './LanguageProvider'
 import { Select } from '../ui'
 import { SettingRow, SettingsSection } from '../ui'
@@ -20,7 +20,7 @@ import { setShortcutHints, useShortcutHints } from '../lib/shortcutHints'
 import { setSingleKeys, useSingleKeys } from '../lib/singleKeys'
 import { msg, resolveLanguage, t, translatedMap } from '../lib/i18n'
 import { act } from './actionError'
-import { cardCopy, noticeCopy, rowCopy, SETTINGS_COPY } from '../lib/settingsCopy'
+import { cardCopy, noticeCopy, rowCopy } from '../lib/settingsCopy'
 
 // Settings → General → Focus (focus-mode) lives beside its screen; listed here with the other General cards.
 export { FocusSection } from './focus/FocusSettings'
@@ -182,9 +182,7 @@ export function KeyboardView({ vim, onVim, hints = false, onHints = () => {}, si
         control={<span data-hints-switch><Switch checked={hints} onChange={onHints} label={t('Show shortcut hints (this device)')} hideLabel /></span>} />
       <SettingRow {...rowCopy('keyboard', 'singleKeys')} scope="device" id="single-keys"
         control={<span data-single-keys-switch><Switch checked={singleKeys} onChange={onSingleKeys} label={t('Single-key shortcuts (this device)')} hideLabel /></span>} />
-      <SettingRow label={rowCopy('keyboard', 'vim').label} scope="device" description={
-        <>{t.rich(SETTINGS_COPY.keyboard.rows.vim.description, { kbd: <Kbd hint k="gg" />, kbd2: <Kbd hint k="dd" />, kbd3: <Kbd hint k=":" /> })}</>
-      } control={<span data-vim-switch><Switch checked={vim} onChange={onVim} label={t('Vim keybindings (this device)')} hideLabel /></span>} />
+      <SettingRow label={rowCopy('keyboard', 'vim').label} scope="device" control={<span data-vim-switch><Switch checked={vim} onChange={onVim} label={t('Vim keybindings (this device)')} hideLabel /></span>} />
     </SettingsSection>
   )
 }

@@ -9,8 +9,8 @@
 ## 2. Docs
 
 - [x] 2.1 `docs/mcp.md`, `docs/assistant-proposals.md`; changelog `changelog.d/Changed/agent-locations.md`; `make docs`
-- [ ] 2.2 `SECURITY.md`: the MCP and assistant tools' outbound address search (separate pull request, critical path)
+- [x] 2.2 `SECURITY.md`: the MCP and assistant tools' outbound address search (separate pull request, critical path)
 
 ## 3. Check
 
-- [ ] 3.1 `make check`, `make openspec-validate`
+- [x] 3.1 `make check`, `make openspec-validate`

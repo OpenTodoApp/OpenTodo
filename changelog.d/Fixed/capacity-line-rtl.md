@@ -1,0 +1,1 @@
+- **A day's load reads right in Arabic.** In the calendar's Day and Week, the planned hours against the day ("3 س و45 د / 8 س") were laid out left to right and came out jumbled; they now read right to left, with "+5?" kept whole.

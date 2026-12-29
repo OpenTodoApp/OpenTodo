@@ -214,16 +214,19 @@ func (w *Worker) Client(ctx context.Context, c *Connection) (*DAV, error) {
 	if secret == "" {
 		return nil, &Error{Reason: ReasonSecretMissing}
 	}
+	var d *DAV
 	if c.Provider == ProviderGoogle {
 		access, err := w.accessToken(ctx, c.ID, secret)
 		if err != nil {
 			return nil, err
 		}
-		return NewDAV(w.HTTP, w.GoogleBase, func(h http.Header) { h.Set("Authorization", "Bearer "+access) }, w.Version, w.Now), nil
+		d = NewDAV(w.HTTP, w.GoogleBase, func(h http.Header) { h.Set("Authorization", "Bearer "+access) }, w.Version, w.Now)
+	} else {
+		basic := "Basic " + base64.StdEncoding.EncodeToString([]byte(c.Username+":"+secret))
+		d = NewDAV(w.HTTP, c.ServerURL, func(h http.Header) { h.Set("Authorization", basic) }, w.Version, w.Now)
 	}
-	user := c.Username
-	basic := "Basic " + base64.StdEncoding.EncodeToString([]byte(user+":"+secret))
-	return NewDAV(w.HTTP, c.ServerURL, func(h http.Header) { h.Set("Authorization", basic) }, w.Version, w.Now), nil
+	d.ReadOnly = c.ReadOnly
+	return d, nil
 }
 
 // accessToken returns a Google access token, refreshing it when it expires

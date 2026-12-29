@@ -33,6 +33,9 @@ type Graph struct {
 	Access    string
 	UserAgent string
 	now       func() time.Time
+	// ReadOnly refuses every request but GET before sending
+	// (calsync-read-only).
+	ReadOnly bool
 }
 
 // NewGraph builds a client for an access token.
@@ -66,6 +69,9 @@ func (g *Graph) address(target string) (string, error) {
 // ReasonRateLimited with Graph's Retry-After; 401 is ReasonUnauthorized; a
 // redirect is refused.
 func (g *Graph) do(ctx context.Context, method, target string, header map[string]string, body any) (*Response, error) {
+	if err := refuseWrite(g.ReadOnly, method); err != nil {
+		return nil, err
+	}
 	addr, err := g.address(target)
 	if err != nil {
 		return nil, err

@@ -10,4 +10,4 @@
 ## 3. Docs and checks
 
 - [x] 3.1 `docs/backups.md`, `docs/settings-server.md`, `docs/api.md`, `docs/openapi.json` (`UPDATE_OPENAPI=1 go test ./internal/httpapi -run TestOpenAPIDescription`), changelog fragment `changelog.d/Added/backup-download.md`, `make docs`
-- [ ] 3.2 Go tests, web tests, typecheck and lint, `make openspec-validate`, an independent security review of the diff, CI green
+- [x] 3.2 Go tests, web tests, typecheck and lint, `make openspec-validate`, an independent security review of the diff, CI green
