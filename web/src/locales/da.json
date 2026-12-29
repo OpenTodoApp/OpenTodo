@@ -8826,5 +8826,7 @@
   "Not scheduled: neither this task nor a task above it has a deadline.": "Ikke planlagt: hverken denne opgave eller en opgave over den har en deadline.",
   "Not scheduled: neither this task nor a task above it has a due date.": "Ikke planlagt: hverken denne opgave eller en opgave over den har en forfaldsdato.",
   "Counts from the deadline of “{title}”.": "Regnes fra deadlinen for “{title}”.",
-  "Counts from the due date of “{title}”.": "Regnes fra forfaldsdatoen for “{title}”."
+  "Counts from the due date of “{title}”.": "Regnes fra forfaldsdatoen for “{title}”.",
+  "Go to Goals (while Goals is on)": "Gå til Mål (mens Mål er på)",
+  "Go to People (while People is on)": "Gå til Personer (mens Personer er på)"
 }

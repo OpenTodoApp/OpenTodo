@@ -1,0 +1,1 @@
+- **The sidebar's space switch names its keys and no longer cuts a name.** Hovering Tasks, Notes, Habits, Goals or People shows the key that opens it; Goals and People get their own, `g` then `Shift+G` and `g` then `Shift+O`. With five spaces in a narrow sidebar the selected one shows its icon instead of a name cut to one letter.

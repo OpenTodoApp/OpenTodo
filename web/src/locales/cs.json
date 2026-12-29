@@ -8826,5 +8826,7 @@
   "Not scheduled: neither this task nor a task above it has a deadline.": "Nenaplánováno: lhůtu nemá tento úkol ani žádný úkol nad ním.",
   "Not scheduled: neither this task nor a task above it has a due date.": "Nenaplánováno: termín nemá tento úkol ani žádný úkol nad ním.",
   "Counts from the deadline of “{title}”.": "Počítá se od lhůty úkolu „{title}“.",
-  "Counts from the due date of “{title}”.": "Počítá se od termínu úkolu „{title}“."
+  "Counts from the due date of “{title}”.": "Počítá se od termínu úkolu „{title}“.",
+  "Go to Goals (while Goals is on)": "Přejít na Záměry (když jsou Záměry zapnuté)",
+  "Go to People (while People is on)": "Přejít na Lidi (když jsou Lidé zapnutí)"
 }

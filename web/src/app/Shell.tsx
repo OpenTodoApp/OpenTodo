@@ -8,6 +8,7 @@ import { resettable } from '../lib/moduleState'
 import { openHabitForm, useHabitForm } from './habits/habitFormStore'
 import { setPersonForm } from './people/personFormStore'
 import { usePeopleEnabled } from '../lib/peoplePrefs'
+import { useGoalsEnabled } from '../lib/goalPrefs'
 import { useNoteComposer } from './notes/noteComposer'
 import { takeRecordLaunch, useVoiceNote } from './notes/voiceNote'
 import { DESKTOP_HEADER_QUERY, IconButton, PageActions, PageBarTitle, Skeleton, TruncatedText, trapTab, useMediaQuery, useOverlay, pageBar, usePageBar, useOverlayDepth } from '../ui'
@@ -407,7 +408,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
   const [panelOpen, panelCoversPage] = [!!usePanel(), usePanelCovering()]
   const phoneChrome = !sheetOpen && !panelOpen && hasPhoneChrome(route)
   // The add button's room at the end of the page: only where the button is.
-  const habitsOn = useHabitsEnabled(), peopleOn = usePeopleEnabled(), dailyOn = useUserPrefsRow()?.daily_notes === true
+  const habitsOn = useHabitsEnabled(), goalsOn = useGoalsEnabled(), peopleOn = usePeopleEnabled(), dailyOn = useUserPrefsRow()?.daily_notes === true
   const addRoom = phoneChrome && offersQuickAdd(route) && (route.view !== 'habits' || habitsOn) && (route.view !== 'people' || peopleOn), screenAdd = screenAddOf(route), reusableHere = useReusableProject(route.view === 'project' ? route.id : null)
   // The one keydown listener (keyboard-shortcuts "One shortcut registry with
   // scopes"); the shell owns the `global` scope: the palette, `g` navigation, the
@@ -427,7 +428,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
     // Weekly review and Statistics (stats-and-review).
     'go.review': go({ view: 'review' }), 'go.stats': go({ view: 'stats' }), 'go.waiting': go({ view: 'waiting' }),
     'go.focus': go({ view: 'focus' }), 'go.notes': go({ view: 'notes' }), 'go.resurface': go({ view: 'notes', resurface: true }), 'go.close': go({ view: 'review', step: 'close' }),
-    'go.habits': () => (habitsOn ? navigate({ view: 'habits' }) : false), 'go.dailyNote': () => (dailyOn && on('notes') ? navigate({ view: 'notes', day: logicalToday() }) : false),
+    'go.habits': () => (habitsOn ? navigate({ view: 'habits' }) : false), 'go.goals': () => (goalsOn ? navigate({ view: 'goals' }) : false), 'go.people': () => (peopleOn ? navigate({ view: 'people' }) : false), 'go.dailyNote': () => (dailyOn && on('notes') ? navigate({ view: 'notes', day: logicalToday() }) : false),
     // `g /` (sidebar-groups): the sidebar's find field; the rail expands and the drawer opens first.
     'go.find': () => sidebarFind.request('open'),
     'global.help': () => setShowHelp((v) => !v),
