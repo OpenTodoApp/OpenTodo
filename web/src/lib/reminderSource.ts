@@ -14,9 +14,9 @@ export type OffsetKind = 'relative' | 'deadline'
 export const hasOwnDate = (task: Pick<Task, 'due' | 'deadline'>, kind: OffsetKind): boolean =>
   kind === 'deadline' ? !!(task.deadline ?? null) : !!task.due
 
-/** The firing time from the source's date and the offset; null without a source. */
-export function sourceFireAt(kind: OffsetKind, source: Pick<Task, 'due' | 'deadline'> | null, offset: number | null): number | null {
-  return kind === 'deadline' ? deadlineFireAt(source?.deadline ?? null, offset) : relativeFireAt(source?.due ?? null, offset)
+/** The firing time from the source's date and the offset; null without a source. A floating date is read in `floatingZone` when given, else in this device's zone. */
+export function sourceFireAt(kind: OffsetKind, source: Pick<Task, 'due' | 'deadline'> | null, offset: number | null, floatingZone?: string): number | null {
+  return kind === 'deadline' ? deadlineFireAt(source?.deadline ?? null, offset, floatingZone) : relativeFireAt(source?.due ?? null, offset, floatingZone)
 }
 
 /** Reads the tasks the walk needs, as the batch will leave them. */
