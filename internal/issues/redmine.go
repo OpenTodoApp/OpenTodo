@@ -9,7 +9,8 @@ import (
 )
 
 // redmineClient reads Redmine issues assigned to the API key's user over the
-// REST API (issue-providers design D1). Redmine has no labels.
+// REST API (issue-providers design D1), or every issue of a listed project for
+// the all scope. Redmine has no labels.
 type redmineClient struct {
 	api  *api
 	host string
@@ -54,6 +55,9 @@ func (c *redmineClient) List(ctx context.Context, r Request) (*Page, error) {
 	}
 	if r.Repo != "" {
 		q.Set("project_id", r.Repo)
+		if r.Login == "" { // the all scope: whoever the issue is assigned to
+			q.Del("assigned_to_id")
+		}
 	}
 	resp, err := c.api.get(ctx, "/issues.json", q, "")
 	if err != nil {

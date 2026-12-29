@@ -8584,6 +8584,7 @@
   "With subtasks {duration}": "Med deluppgifter {duration}",
   "All issues": "Alla ärenden",
   "All issues in these repositories": "Alla ärenden i de här repona",
+  "All issues in these projects": "Alla ärenden i de här projekten",
   "Your names for the levels in this workspace. Only you see them.": "Dina namn på nivåerna i den här arbetsytan. Bara du ser dem.",
   "Show covers on cards": "Visa omslag på kort",
   "Use {name} as cover": "Använd {name} som omslag",
@@ -8838,5 +8839,9 @@
   "Counts from the deadline of “{title}”.": "Räknas från deadlinen för ”{title}”.",
   "Counts from the due date of “{title}”.": "Räknas från det planerade datumet för ”{title}”.",
   "Go to Goals (while Goals is on)": "Gå till Mål (medan Mål är på)",
-  "Go to People (while People is on)": "Gå till Personer (medan Personer är på)"
+  "Go to People (while People is on)": "Gå till Personer (medan Personer är på)",
+  "Add reminders": "Lägg till påminnelser",
+  "Add your default reminder to this import?": "Lägga till din standardpåminnelse i den här importen?",
+  "Its open tasks with a date and no reminder get one. Reminders whose time has passed send no notification.": "Dess öppna uppgifter med datum och utan påminnelse får en. Påminnelser vars tid har passerat skickar ingen avisering.",
+  "{n, plural, =0 {Every task already has its reminders.} one {# task got your default reminder.} other {# tasks got your default reminder.}}": "{n, plural, =0 {Varje uppgift har redan sina påminnelser.} one {# uppgift fick din standardpåminnelse.} other {# uppgifter fick din standardpåminnelse.}}"
 }
