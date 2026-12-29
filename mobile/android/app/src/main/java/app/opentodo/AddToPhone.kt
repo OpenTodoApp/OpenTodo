@@ -67,27 +67,30 @@ object AddToPhone {
         if (!asked) return done(false)
         // The system reports no refusal: look again once its question has gone.
         val main = Handler(Looper.getMainLooper())
+        var asking = false
         fun look(waited: Long) {
-            when (next(count() > before, activity.hasWindowFocus(), activity.isDestroyed, waited)) {
+            val focused = activity.hasWindowFocus()
+            if (!focused) asking = true
+            when (next(count() > before, focused && (asking || waited >= OPEN_MS), activity.isDestroyed, waited)) {
                 Next.ADDED -> done(true)
                 Next.NOT_ADDED -> done(false)
                 Next.WAIT -> main.postDelayed({ look(waited + STEP_MS) }, STEP_MS)
             }
         }
-        main.postDelayed({ look(FIRST_MS) }, FIRST_MS)
+        look(0)
     }
 
     enum class Next { ADDED, NOT_ADDED, WAIT }
 
-    /** What the widget's wait does [waited] ms after the question: focus back on the app without a new widget is a refusal. */
-    fun next(added: Boolean, focused: Boolean, gone: Boolean, waited: Long): Next = when {
+    /** What the widget's wait does [waited] ms after the question: the question gone ([answered]) without a new widget is a refusal. */
+    fun next(added: Boolean, answered: Boolean, gone: Boolean, waited: Long): Next = when {
         added -> Next.ADDED
-        focused || gone || waited >= LIMIT_MS -> Next.NOT_ADDED
+        answered || gone || waited >= LIMIT_MS -> Next.NOT_ADDED
         else -> Next.WAIT
     }
 
-    /** Time for the system's question to take the focus. */
-    const val FIRST_MS = 1_500L
+    /** A question that has not taken the focus by now is not coming; a slow phone needs seconds to show it. */
+    const val OPEN_MS = 8_000L
     const val STEP_MS = 500L
     const val LIMIT_MS = 120_000L
 }

@@ -43,10 +43,10 @@ class AddToPhoneTest {
     }
 
     @Test fun theWidgetsWaitEnds() {
-        assertEquals(AddToPhone.Next.WAIT, AddToPhone.next(added = false, focused = false, gone = false, waited = 1_500))
-        assertEquals(AddToPhone.Next.ADDED, AddToPhone.next(added = true, focused = false, gone = false, waited = 1_500))
-        assertEquals(AddToPhone.Next.NOT_ADDED, AddToPhone.next(added = false, focused = true, gone = false, waited = 1_500))
-        assertEquals(AddToPhone.Next.NOT_ADDED, AddToPhone.next(added = false, focused = false, gone = true, waited = 1_500))
-        assertEquals(AddToPhone.Next.NOT_ADDED, AddToPhone.next(added = false, focused = false, gone = false, waited = AddToPhone.LIMIT_MS))
+        assertEquals(AddToPhone.Next.WAIT, AddToPhone.next(added = false, answered = false, gone = false, waited = 1_500))
+        assertEquals(AddToPhone.Next.ADDED, AddToPhone.next(added = true, answered = false, gone = false, waited = 1_500))
+        assertEquals(AddToPhone.Next.NOT_ADDED, AddToPhone.next(added = false, answered = true, gone = false, waited = 1_500))
+        assertEquals(AddToPhone.Next.NOT_ADDED, AddToPhone.next(added = false, answered = false, gone = true, waited = 1_500))
+        assertEquals(AddToPhone.Next.NOT_ADDED, AddToPhone.next(added = false, answered = false, gone = false, waited = AddToPhone.LIMIT_MS))
     }
 }
