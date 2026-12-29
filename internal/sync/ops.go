@@ -1119,6 +1119,9 @@ var Schema = map[string]map[string]Field{
 		// Task IDs placed by hand in the day order Today and Upcoming share
 		// (day-manual-order), in personal order; whole-list last-writer-wins.
 		"today_manual_order": {Kind: kOrderList, Default: `[]`},
+		// Habit IDs placed by hand within their part of the day on the Habits
+		// screen (habit-own-order D1), in personal order; whole-list last-writer-wins.
+		"habits_manual_order": {Kind: kOrderList, Default: `[]`},
 		// Today's order direction: "asc" or "desc"; empty or unknown reads as "asc".
 		"today_sort_dir": {Kind: kString, Default: `""`},
 		// Today's row layout (row-layouts): "line" or "detailed"; empty or
