@@ -3,7 +3,7 @@
 // OPENTODO_MAPS* variable sets them, and each user's own switch in Settings →
 // General (synced as user_prefs.maps).
 import { useEffect, useState } from 'react'
-import { api, isNetworkError, type MapsSetting } from '../../lib/api'
+import { api, isNetworkError, type MapResult, type MapsSetting } from '../../lib/api'
 import { useFeature } from '../../lib/features'
 import { refreshMapsAvailable, setMapsChoice, setMapsPref, useMapsChoice, useMapsPref, validMapsTemplate, type MapsApp } from '../../lib/locations'
 import { Button, Field, Icon, Input, Notice, RadioGroup, Select, SettingRow, SettingsSection, Switch } from '../../ui'
@@ -12,11 +12,14 @@ import { composing } from '../../lib/composeKey'
 import { currentLanguage, t } from '../../lib/i18n'
 import { act } from '../actionError'
 import { messageOf } from '../../lib/errorText'
+import { LocationMap } from './LocationMap'
 
 type TilesChoice = 'default' | 'own'
 type SearchChoice = 'photon' | 'photon-own' | 'geoapify'
 /** What Test said (settings-see-and-try D6): it worked, with what it saw, or what failed and what to put back. */
 type Tried = { ok: true; line: string } | { ok: false; line: string; putBack: () => void; name: string }
+/** The sample place the preview shows until a Test search finds its own (settings-see-and-try D3). */
+const SAMPLE: MapResult = { name: 'Roma', address: '', lat: 41.8933, lon: 12.4829 }
 
 /**
  * Settings → Server → Maps (owner only; settings-see-and-try D6): the switch, then the map
@@ -37,6 +40,7 @@ export function MapsServerPanel() {
   const [error, setError] = useState('')
   const [tried, setTried] = useState<{ tiles?: Tried; search?: Tried }>({})
   const [busy, setBusy] = useState<'tiles' | 'search' | null>(null)
+  const [found, setFound] = useState<MapResult>(SAMPLE)
   const show = (v: MapsSetting) => {
     setS(v)
     // The server answers with the address in effect, its default filled in: only another address is the owner's own.
@@ -97,8 +101,9 @@ export function MapsServerPanel() {
         : { enabled, geocoder: 'photon' as const, geocoder_url: geocoder.trim() === s.defaults.geocoder_url ? '' : geocoder.trim() }
       if (!(await save(next))) return
       try {
-        const found = await api.mapSearch('Roma', currentLanguage())
-        setTried((x) => ({ ...x, search: { ok: true, line: found.results.length > 0 ? t('Saved. The search works.') : t('Saved, but the search found nothing.') } }))
+        const { results } = await api.mapSearch('Roma', currentLanguage())
+        if (results[0]) setFound(results[0])
+        setTried((x) => ({ ...x, search: { ok: true, line: results.length > 0 ? t('Saved. The search works.') : t('Saved, but the search found nothing.') } }))
       } catch (err) {
         setTried((x) => ({ ...x, search: { ok: false, line: t('Saved, but it did not work: {error}', { error: messageOf(err) }), name: 'Photon', putBack: () => chooseSearch('photon') } }))
       }
@@ -113,6 +118,7 @@ export function MapsServerPanel() {
       </SettingsSection>
       {enabled && (
         <>
+          <MapsPreview tiles={s.tiles_url} place={found} />
           <SettingsSection title={t('Map tiles')} id="maps-tiles">
             <div className="space-y-3 py-3.5">
               <RadioGroup label={t('Map tiles')} hideLabel value={tilesChoice} onChange={chooseTiles} disabled={locked('tiles_url')} dataKey="maps-tiles" options={[
@@ -150,6 +156,21 @@ export function MapsServerPanel() {
         </>
       )}
       {error && <Notice tone="danger">{error}</Notice>}
+    </div>
+  )
+}
+
+/**
+ * The map preview (settings-see-and-try D3): the sample place, or the first place a Test
+ * search found, on the map style in effect, drawn by the app's own map and loaded again
+ * when the style changes. A picture of the choices, so hidden from assistive technology;
+ * nothing shows where the browser cannot draw a map.
+ */
+function MapsPreview({ tiles, place }: { tiles: string; place: MapResult }) {
+  return (
+    <div aria-hidden="true" inert className="empty:hidden" data-settings-preview="maps">
+      <LocationMap key={tiles} label={t('Map')} className="h-40 w-full overflow-hidden rounded-control border border-default"
+        points={[{ lat: place.lat, lon: place.lon, label: place.name }]} />
     </div>
   )
 }
