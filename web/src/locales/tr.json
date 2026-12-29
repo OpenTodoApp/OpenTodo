@@ -3921,6 +3921,14 @@
   "Pending": "Bekliyor",
   "Pending invite links": "Bekleyen davet bağlantıları",
   "People": "Kişiler",
+  "Everyone is already in People, and nothing changed.": "Herkes zaten Kişiler’de ve hiçbir şey değişmedi.",
+  "What changed": "Neler değişti",
+  "Everyone else": "Diğer herkes",
+  "{label}, instead of {value}": "{label}, {value} yerine",
+  "Add as another person": "Başka bir kişi olarak ekle",
+  "Add {n} and update {m}": "{n} ekle, {m} güncelle",
+  "{n, plural, one {# person updated} other {# people updated}}": "{n, plural, one {# kişi güncellendi} other {# kişi güncellendi}}",
+  "{n, plural, one {Update # person} other {Update # people}}": "{n, plural, one {# kişiyi güncelle} other {# kişiyi güncelle}}",
   "By conditions": "Koşullara göre",
   "By hand": "Elle",
   "Also in": "Şurada da",
@@ -8826,5 +8834,7 @@
   "Not scheduled: neither this task nor a task above it has a deadline.": "Planlanmadı: ne bu görevin ne de üstündeki bir görevin son teslim tarihi var.",
   "Not scheduled: neither this task nor a task above it has a due date.": "Planlanmadı: ne bu görevin ne de üstündeki bir görevin bitiş tarihi var.",
   "Counts from the deadline of “{title}”.": "“{title}” görevinin son teslim tarihinden sayılır.",
-  "Counts from the due date of “{title}”.": "“{title}” görevinin bitiş tarihinden sayılır."
+  "Counts from the due date of “{title}”.": "“{title}” görevinin bitiş tarihinden sayılır.",
+  "Go to Goals (while Goals is on)": "Amaçlar’a git (Amaçlar açıkken)",
+  "Go to People (while People is on)": "Kişiler’e git (Kişiler açıkken)"
 }

@@ -1,1 +1,0 @@
-- **Android: a widget's + adds to its own list.** The Today widget's + opens quick add with today's date, a Project widget's in its project ([#3644](https://github.com/OpenTodoApp/OpenTodo/issues/3644)).

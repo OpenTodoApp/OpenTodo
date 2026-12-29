@@ -4158,6 +4158,14 @@
   "Pending": "Afventer",
   "Pending invite links": "Afventende invitationslinks",
   "People": "Personer",
+  "Everyone is already in People, and nothing changed.": "Alle er allerede i Personer, og intet er ændret.",
+  "What changed": "Hvad der er ændret",
+  "Everyone else": "Alle andre",
+  "{label}, instead of {value}": "{label}, i stedet for {value}",
+  "Add as another person": "Tilføj som en anden person",
+  "Add {n} and update {m}": "Tilføj {n} og opdater {m}",
+  "{n, plural, one {# person updated} other {# people updated}}": "{n, plural, one {# person opdateret} other {# personer opdateret}}",
+  "{n, plural, one {Update # person} other {Update # people}}": "{n, plural, one {Opdater # person} other {Opdater # personer}}",
   "By conditions": "Efter betingelser",
   "By hand": "I hånden",
   "Also in": "Også i",
@@ -8826,5 +8834,7 @@
   "Not scheduled: neither this task nor a task above it has a deadline.": "Ikke planlagt: hverken denne opgave eller en opgave over den har en deadline.",
   "Not scheduled: neither this task nor a task above it has a due date.": "Ikke planlagt: hverken denne opgave eller en opgave over den har en forfaldsdato.",
   "Counts from the deadline of “{title}”.": "Regnes fra deadlinen for “{title}”.",
-  "Counts from the due date of “{title}”.": "Regnes fra forfaldsdatoen for “{title}”."
+  "Counts from the due date of “{title}”.": "Regnes fra forfaldsdatoen for “{title}”.",
+  "Go to Goals (while Goals is on)": "Gå til Mål (mens Mål er på)",
+  "Go to People (while People is on)": "Gå til Personer (mens Personer er på)"
 }

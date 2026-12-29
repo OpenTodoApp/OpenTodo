@@ -1,1 +1,0 @@
-- **Choose workspaces in the Android Project widget.** Pick Today or Inbox for one or more workspaces, independently of the app. Saved views with workspace filters now find their tasks in the Project widget on Android and iPhone.

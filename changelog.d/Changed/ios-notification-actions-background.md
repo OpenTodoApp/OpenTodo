@@ -1,1 +1,0 @@
-- **Done, Snooze and Dismiss on an iPhone reminder no longer open the app.** The app does them in the background, as on Android; on the Lock Screen iOS asks for Face ID or the passcode first. An action the phone could not do right away is kept and done at the next background refresh or when you open the app.

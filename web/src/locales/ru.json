@@ -3915,6 +3915,14 @@
   "Pending": "Ожидает",
   "Pending invite links": "Ожидающие ссылки-приглашения",
   "People": "Люди",
+  "Everyone is already in People, and nothing changed.": "Все уже в разделе «Люди», ничего не изменилось.",
+  "What changed": "Что изменилось",
+  "Everyone else": "Все остальные",
+  "{label}, instead of {value}": "{label}, вместо {value}",
+  "Add as another person": "Добавить как другого человека",
+  "Add {n} and update {m}": "Добавить {n} и обновить {m}",
+  "{n, plural, one {# person updated} other {# people updated}}": "{n, plural, one {Обновлён # человек} few {Обновлено # человека} many {Обновлено # человек} other {Обновлено # человека}}",
+  "{n, plural, one {Update # person} other {Update # people}}": "{n, plural, one {Обновить # человека} few {Обновить # человек} many {Обновить # человек} other {Обновить # человека}}",
   "By conditions": "По условиям",
   "By hand": "Вручную",
   "Also in": "Также в",
@@ -8826,5 +8834,7 @@
   "Not scheduled: neither this task nor a task above it has a deadline.": "Не запланировано: ни у этой задачи, ни у задач над ней нет крайнего срока.",
   "Not scheduled: neither this task nor a task above it has a due date.": "Не запланировано: ни у этой задачи, ни у задач над ней нет даты выполнения.",
   "Counts from the deadline of “{title}”.": "Отсчитывается от крайнего срока «{title}».",
-  "Counts from the due date of “{title}”.": "Отсчитывается от даты выполнения «{title}»."
+  "Counts from the due date of “{title}”.": "Отсчитывается от даты выполнения «{title}».",
+  "Go to Goals (while Goals is on)": "Перейти в «Цели» (если цели включены)",
+  "Go to People (while People is on)": "Перейти в «Люди» (если «Люди» включены)"
 }

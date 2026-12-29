@@ -2044,7 +2044,7 @@
     },
     {
       "name": "people contacts",
-      "summary": "list the contacts of a CardDAV address book (iCloud, Fastmail, Nextcloud) that match a text, or add them; the app password is asked for, or read from standard input, and kept nowhere",
+      "summary": "list the contacts of a CardDAV address book (iCloud, Fastmail, Nextcloud) that match a text and what changed for those already in People, or add them or take the changes over; the app password is asked for, or read from standard input, and kept nowhere",
       "args": [
         {
           "name": "text",
@@ -2069,9 +2069,14 @@
           "description": "add the contacts that match to People, without those already there"
         },
         {
+          "name": "update",
+          "type": "bool",
+          "description": "take over what changed for those already in People"
+        },
+        {
           "name": "all",
           "type": "bool",
-          "description": "with --add and no text: add everybody"
+          "description": "with --add or --update and no text: everybody"
         }
       ],
       "writes": true,

@@ -4111,6 +4111,14 @@
   "Pending": "Väntar",
   "Pending invite links": "Väntande inbjudningslänkar",
   "People": "Personer",
+  "Everyone is already in People, and nothing changed.": "Alla finns redan i Personer och inget har ändrats.",
+  "What changed": "Vad som har ändrats",
+  "Everyone else": "Alla andra",
+  "{label}, instead of {value}": "{label}, i stället för {value}",
+  "Add as another person": "Lägg till som en annan person",
+  "Add {n} and update {m}": "Lägg till {n} och uppdatera {m}",
+  "{n, plural, one {# person updated} other {# people updated}}": "{n, plural, one {# person uppdaterad} other {# personer uppdaterade}}",
+  "{n, plural, one {Update # person} other {Update # people}}": "{n, plural, one {Uppdatera # person} other {Uppdatera # personer}}",
   "By conditions": "Efter villkor",
   "By hand": "För hand",
   "Also in": "Även i",
@@ -8826,5 +8834,7 @@
   "Not scheduled: neither this task nor a task above it has a deadline.": "Ej schemalagd: varken den här uppgiften eller en uppgift ovanför har en deadline.",
   "Not scheduled: neither this task nor a task above it has a due date.": "Ej schemalagd: varken den här uppgiften eller en uppgift ovanför har ett planerat datum.",
   "Counts from the deadline of “{title}”.": "Räknas från deadlinen för ”{title}”.",
-  "Counts from the due date of “{title}”.": "Räknas från det planerade datumet för ”{title}”."
+  "Counts from the due date of “{title}”.": "Räknas från det planerade datumet för ”{title}”.",
+  "Go to Goals (while Goals is on)": "Gå till Mål (medan Mål är på)",
+  "Go to People (while People is on)": "Gå till Personer (medan Personer är på)"
 }
