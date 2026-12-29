@@ -433,18 +433,21 @@ public enum ShellListTone: String, Codable, CaseIterable, Sendable {
     case muted
 }
 
-/// A web sheet the frame shows over a native screen: the date sheet, the move picker, the list's display options, the list in selection mode, or quick add with Log as done on (Log a win).
+/// A web sheet the frame shows over a native screen: the date sheet, the move picker, the list's display options, the list in selection mode, quick add with Log as done on (Log a win), or a row’s title, priority or labels.
 public enum ShellSheet: String, Codable, CaseIterable, Sendable {
     case date
     case move
     case display
     case select
     case win
+    case editTitle = "edit-title"
+    case priority
+    case labels
 }
 
 /// The `task` intent's arguments, prepared by the view for each action a surface offers (native-today-android D1): the surface sends them as they are.
 public struct ShellTaskIntent: Codable, Equatable, Sendable, ContractValidating {
-    /// What the intent does, each through the function the web app's own row or menu calls: `complete` or `reopen`, `reschedule` (to `date`) or `clear-date`, `priority`, `delete`, `reorder` among the section's rows (`before`/`after`), `fold` a section open or folded (`section`, `open`, `route`), `fold-row` a row's subtasks (`ids`, `open`), `layout` a project's layout (`layout`, `route`), `events` shows (`open` true) or hides the calendar events of the list `view` names (`today`, `upcoming`), `sheet` (open a web sheet over the native screen), or open one of the web list's menus over the native screen (native-list-menus): `menu` the page's menu, `section-menu` the menu of the section `section` names, `add-section` the name field of a new section in the project `section` names. A string, not a closed list, so a later action in a view does not refuse the view: a shell sends it back as it came, and the web app answers `invalid` to one it does not know.
+    /// What the intent does, each through the function the web app's own row or menu calls: `complete` or `reopen`, `reschedule` (to `date`) or `clear-date`, `priority`, `delete`, `reorder` among the section's rows (`before`/`after`), `fold` a section open or folded (`section`, `open`, `route`), `fold-row` a row's subtasks (`ids`, `open`), `layout` a project's layout (`layout`, `route`), `events` shows (`open` true) or hides the calendar events of the list `view` names (`today`, `upcoming`), `sheet` (open a web sheet over the native screen), `duplicate`, `swipe-today`, `swipe-tomorrow` and `swipe-next-week` (relative to the day of the gesture), or open one of the web list's menus over the native screen (native-list-menus): `menu` the page's menu, `section-menu` the menu of the section `section` names, `add-section` the name field of a new section in the project `section` names. A string, not a closed list, so a later action in a view does not refuse the view: a shell sends it back as it came, and the web app answers `invalid` to one it does not know.
     public var action: String
     public var ids: [String]
     /// `reschedule`: the day, YYYY-MM-DD.
@@ -640,6 +643,71 @@ public struct ShellRowFact: Codable, Equatable, Sendable, ContractValidating {
     }
 }
 
+/// One task intent scoped to the enclosing row. The shell supplies that row's id once on dispatch, without repeating ids in every choice.
+public struct ShellSwipeAction: Codable, Equatable, Sendable, ContractValidating {
+    public var id: String
+    public var label: String
+    public var action: String
+    public var sheet: ShellSheet?
+    public var destructive: Bool?
+
+    public init(id: String, label: String, action: String, sheet: ShellSheet? = nil, destructive: Bool? = nil) {
+        self.id = id
+        self.label = label
+        self.action = action
+        self.sheet = sheet
+        self.destructive = destructive
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case label
+        case action
+        case sheet
+        case destructive
+    }
+
+    public init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        id = try values.decode(String.self, forKey: .id)
+        label = try values.decode(String.self, forKey: .label)
+        action = try values.decode(String.self, forKey: .action)
+        sheet = try values.decodeIfPresent(String.self, forKey: .sheet).flatMap(ShellSheet.init(rawValue:))
+        destructive = try values.decodeIfPresent(Bool.self, forKey: .destructive)
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard id.utf16.count >= 1 else { throw ContractError.invalid("ShellSwipeAction.id") }
+        guard id.utf16.count <= 60 else { throw ContractError.invalid("ShellSwipeAction.id") }
+        guard label.utf16.count <= 200 else { throw ContractError.invalid("ShellSwipeAction.label") }
+        guard action.utf16.count >= 1 else { throw ContractError.invalid("ShellSwipeAction.action") }
+        guard action.utf16.count <= 40 else { throw ContractError.invalid("ShellSwipeAction.action") }
+    }
+}
+
+/// One direction on an editable native row. A full swipe only invokes a non-destructive primary. Delete requires a tap. A missing primary never promotes a secondary choice. No choices disables that side.
+public struct ShellSwipeSide: Codable, Equatable, Sendable, ContractValidating {
+    public var primary: ShellSwipeAction?
+    public var more: [ShellSwipeAction]
+
+    public init(primary: ShellSwipeAction? = nil, more: [ShellSwipeAction]) {
+        self.primary = primary
+        self.more = more
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        if let v = primary {
+            try v.validate()
+        }
+        guard more.count <= 2 else { throw ContractError.invalid("ShellSwipeSide.more") }
+        for item in more {
+            try item.validate()
+        }
+    }
+}
+
 /// A task as a native row draws it (native-today-android D1): the facts are the phone row's, `a11y` the name a screen reader reads, `route` the task page it opens, `actions` the hold menu's and the swipes' (their ids `complete` and `schedule`). For a shell that lists `row-details` (native-row-details): the facts follow Show on rows (start, estimate, energy, assignee and origin too, more than five of them), `detailed` while the list's rows are Detailed (every fact shown, over two lines), and `notes` the plain-text start of the task's notes in Detailed rows.
 public struct ShellRowView: Codable, Equatable, Sendable, ContractValidating {
     public var id: String
@@ -657,10 +725,14 @@ public struct ShellRowView: Codable, Equatable, Sendable, ContractValidating {
     public var fullTitle: Bool?
     public var notes: String?
     public var actions: [ShellRowAction]
+    /// Towards the end of the line. Absent uses the row's complete action.
+    public var swipeRight: ShellSwipeSide?
+    /// Towards the start of the line. Absent uses the row's schedule action.
+    public var swipeLeft: ShellSwipeSide?
     public var route: String
     public var a11y: String
 
-    public init(id: String, title: String, done: Bool, wontDo: Bool? = nil, priority: Int, depth: Int? = nil, contextual: Bool? = nil, fold: ShellRowFold? = nil, facts: [ShellRowFact], detailed: Bool? = nil, fullTitle: Bool? = nil, notes: String? = nil, actions: [ShellRowAction], route: String, a11y: String) {
+    public init(id: String, title: String, done: Bool, wontDo: Bool? = nil, priority: Int, depth: Int? = nil, contextual: Bool? = nil, fold: ShellRowFold? = nil, facts: [ShellRowFact], detailed: Bool? = nil, fullTitle: Bool? = nil, notes: String? = nil, actions: [ShellRowAction], swipeRight: ShellSwipeSide? = nil, swipeLeft: ShellSwipeSide? = nil, route: String, a11y: String) {
         self.id = id
         self.title = title
         self.done = done
@@ -674,6 +746,8 @@ public struct ShellRowView: Codable, Equatable, Sendable, ContractValidating {
         self.fullTitle = fullTitle
         self.notes = notes
         self.actions = actions
+        self.swipeRight = swipeRight
+        self.swipeLeft = swipeLeft
         self.route = route
         self.a11y = a11y
     }
@@ -696,6 +770,12 @@ public struct ShellRowView: Codable, Equatable, Sendable, ContractValidating {
         guard actions.count <= 12 else { throw ContractError.invalid("ShellRowView.actions") }
         for item in actions {
             try item.validate()
+        }
+        if let v = swipeRight {
+            try v.validate()
+        }
+        if let v = swipeLeft {
+            try v.validate()
         }
         guard route.utf16.count <= 2000 else { throw ContractError.invalid("ShellRowView.route") }
         guard a11y.utf16.count <= 3000 else { throw ContractError.invalid("ShellRowView.a11y") }

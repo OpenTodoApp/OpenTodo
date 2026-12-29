@@ -14,6 +14,9 @@ import { createProject, createTask, resetDeviceId, updateProject } from '../../l
 import { createSection, saveViewMode, setSectionCollapsed } from '../../lib/sections'
 import { mockFetch, noPublicLinks, render, waitFor } from '../../ui/test-utils'
 import type { ShellListView } from '../../generated/bridge'
+import { defaults, swipeSettings } from '../swipeSettings'
+import { prune } from '../../lib/shellChannel'
+import { validate } from '../../generated/bridgeSchema'
 import { resetPanel } from '../panel'
 import { TaskListView } from '../TaskListView'
 import type { ListRoute } from '../task-list/useListModel'
@@ -80,6 +83,30 @@ async function same(route: ListRoute, expected: string) {
 }
 
 describe('the list view', () => {
+  it('updates custom swipes on the same native list without changing its menu or legacy rows', async () => {
+    await seed()
+    const first = await same({ view: 'inbox' }, 'Sort the mail')
+    const row = () => live!.view!.sections.flatMap(s => s.rows)[0]
+    const before = row()
+    expect(before.swipeLeft).toBeUndefined()
+    try {
+      swipeSettings.set({ left: ['tomorrow', 'labels', 'delete'], right: [] })
+      await waitFor(() => live?.view !== first, 'a new row publication')
+      expect(live?.view?.native).toBe(true)
+      expect(row().swipeLeft?.primary?.id).toBe('tomorrow')
+      expect(row().swipeLeft?.more.map(a => a.id)).toEqual(['labels', 'delete'])
+      expect(row().swipeRight).toEqual({ more: [] })
+      expect(row().actions).toEqual(before.actions)
+      expect(validate('ShellListView', live!.view)).toBeNull()
+      expect(prune('ShellRowView', row(), 3)).toEqual(before)
+      swipeSettings.set(defaults)
+      await waitFor(() => !row().swipeLeft, 'back to defaults')
+      expect(row()).toEqual(before)
+    } finally {
+      swipeSettings.set(defaults)
+    }
+  })
+
   it('holds the rows the web Inbox draws, in its order', async () => {
     await seed()
     const view = await same({ view: 'inbox' }, 'Sort the mail')

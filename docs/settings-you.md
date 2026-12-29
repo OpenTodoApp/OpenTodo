@@ -33,14 +33,15 @@ The **You** group of [Settings](settings.md) holds your account and how the app 
 
 ## Appearance
 
-One page, with sample tasks that change as you choose. It follows your account, also offline, except rows marked **This device**. **Sidebar** and **Task details** open **Layout**.
+Sample tasks preview your choices. Settings follow your account offline too, except those marked **This device**. **Sidebar** and **Task details** open **Layout**.
 
-- **Mode**: **System** follows your device's light or dark setting (the default), **Light** and **Dark** keep the app that way.
-- **Theme**: the colours of the whole app, one [theme](themes.md) for light and one for dark.
+- **Mode** follows your device by default (**System**). Choose **Light** or **Dark** to fix it.
+- **Theme** sets [colours](themes.md) separately for light and dark.
 - **Accent**: the colour of buttons, links and selected items: **Emerald** (the default) to **Graphite**, or [**Custom**](custom-accent.md). The arrow keys move between the tiles; on a phone they are one scrollable row.
 - **Density**: **Comfortable** (the default) or **Compact**, which makes task rows, group headers and the sidebar tighter. On a touch screen every target stays full size in both.
 - **Task rows and priority circles**: [row appearance](row-layouts.md).
 - **Text size**: on this device only.
+- **Swipe left** and **Swipe right** take up to three actions. Swipe partway to choose, fully for the first. **Delete** needs a tap. **Off** removes an action.
 - **Show full task titles**: long titles wrap instead of ending with **…**.
 - **Haptic feedback**: a tick on completion, drags, switches and failures. On by default where supported.
 - **Task completion sound**: one short cue per completion action, off by default. Phone apps respect Silent mode.

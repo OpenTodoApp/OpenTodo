@@ -5,6 +5,7 @@
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db, useDatabase } from '../db'
+import { quickScheduleUndoable } from '../../app/undoable'
 import { publishEncryption } from '../e2ee'
 import { createTask, deleteTask, resetDeviceId } from '../ops'
 import type { Task } from '../types'
@@ -20,6 +21,7 @@ const sheets: unknown[][] = []
 const ctx = (order: readonly Task[] = []): IntentContext => ({
   tasks: () => all,
   dayOrder: () => order,
+  quickSchedule: quickScheduleUndoable,
   reorder: async (...a) => { reorders.push(a); return a[0] === '/inbox' ? { entry: null, label: 'Moved' } : null },
   step: async (...a) => { steps.push(a); return a[2] === -1 ? { entry: null, label: 'Order changed' } : null },
   rowMenu: (id) => void menus.push(id),
@@ -58,6 +60,42 @@ afterEach(() => {
 })
 
 describe('the task intent', () => {
+  it('uses the row schedule rules for quick swipes, preserves the time and undoes the change', async () => {
+    const id = await createTask({ title: 'Call Ada', due: { date: TODAY, time: '10:30' } })
+    await refresh()
+    const result = await runTaskIntent({ action: 'swipe-tomorrow', ids: [id] }, ctx())
+    expect(result).toMatchObject({ status: 'applied', undo: expect.any(String) })
+    expect((await task(id)).due).toMatchObject({ date: '2026-10-31', time: '10:30' })
+    if ('undo' in result && result.undo) await runUndo({ token: result.undo })
+    expect((await task(id)).due).toMatchObject({ date: TODAY, time: '10:30' })
+  })
+
+  it('opens the configured editor or picker for just one live row', async () => {
+    const id = await createTask({ title: 'Call Ada' })
+    await refresh()
+    for (const sheet of ['edit-title', 'priority', 'labels'] as const) {
+      expect(await runTaskIntent({ action: 'sheet', ids: [id], sheet }, ctx())).toEqual({ status: 'applied' })
+      expect(sheets.at(-1)).toEqual([sheet, [id], undefined])
+      expect(await runTaskIntent({ action: 'sheet', ids: ['gone'], sheet }, ctx())).toMatchObject({ error: 'not-found' })
+    }
+    expect(sheets).toHaveLength(3)
+    expect(await runTaskIntent({ action: 'duplicate', ids: [id, 'gone'] }, ctx())).toMatchObject({ error: 'invalid' })
+    expect(await runTaskIntent({ action: 'duplicate', ids: [id] }, ctx())).toEqual({ status: 'applied' })
+    expect(await db.tasks.count()).toBe(2)
+  })
+
+  it('rejects stale swipe actions after the task becomes read-only', async () => {
+    const id = await createTask({ title: 'Call Ada', project_id: 'p' })
+    await refresh()
+    await db.memberships.put({ projectId: 'p', role: 'viewer', ownerId: 'someone', members: [] })
+    for (const action of ['duplicate', 'swipe-today', 'complete', 'delete', 'sheet']) {
+      expect(await runTaskIntent({ action, ids: [id], sheet: 'priority' }, ctx())).toMatchObject({ error: 'forbidden' })
+    }
+    expect(sheets).toHaveLength(0)
+    expect(await db.tasks.count()).toBe(1)
+    expect((await task(id)).deleted_at).toBeFalsy()
+  })
+
   it('completes, and the answer undoes it', async () => {
     const id = await createTask({ title: 'Call Ada', due: { date: TODAY } })
     await refresh()

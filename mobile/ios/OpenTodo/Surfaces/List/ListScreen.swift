@@ -1,6 +1,25 @@
 #if canImport(UIKit)
 import SwiftUI
 
+/// Keep the full-swipe slot distinct. Only an absent side uses the old default.
+struct RowSwipes {
+    let actions: [ShellRowAction]
+    let allowsFullSwipe: Bool
+
+    init(_ row: ShellRowView, leading: Bool) {
+        if let side = leading ? row.swipeRight : row.swipeLeft {
+            allowsFullSwipe = side.primary.map { $0.destructive != true && $0.action != "delete" } ?? false
+            actions = ((side.primary.map { [$0] } ?? []) + side.more).map {
+                ShellRowAction(id: $0.id, label: $0.label, destructive: $0.destructive,
+                               task: ShellTaskIntent(action: $0.action, ids: [row.id], sheet: $0.sheet))
+            }
+        } else {
+            actions = row.actions.filter { $0.id == (leading ? "complete" : "schedule") }
+            allowsFullSwipe = !actions.isEmpty
+        }
+    }
+}
+
 /// A native list on iPhone (native-today-ios D2): the page header over the accent light, Today's
 /// glance, the cards, the groups with their events and rows, the empty state and the undo toast,
 /// in the platform's own list, so its scrolling, swipe actions, context menu, drag to reorder and
@@ -205,7 +224,29 @@ struct ListScreen: View {
         }
     }
 
-    /// A row on its group's card: swipe right completes, left schedules, a hold shows its menu (and
+    @ViewBuilder
+    private func swipeButtons(_ side: RowSwipes, row: ShellRowView, section: String) -> some View {
+        ForEach(side.actions, id: \.id) { action in
+            Button {
+                if action.id == "complete" { playHaptic("success") }
+                // The existing quick sheet on a phone, otherwise the web date picker.
+                if action.id != "schedule" || !surface.quickSheet(row) {
+                    surface.act(action, section: section)
+                }
+            } label: {
+                if action.id == "complete" {
+                    Label(action.label, systemImage: row.done ? "arrow.uturn.backward" : "checkmark")
+                } else if action.id == "schedule" {
+                    Label(action.label, systemImage: "calendar")
+                } else {
+                    Text(action.label)
+                }
+            }
+            .tint(kit.color(action.destructive == true ? "danger" : action.id == "complete" ? "success" : "accent"))
+        }
+    }
+
+    /// A row on its group's card: a swipe uses the configured actions, a hold shows its menu (and
     /// a move after the hold drags it in a reorderable section), a tap opens the task's quick
     /// sheet on a phone (native-task-sheet), else its page.
     @ViewBuilder
@@ -213,7 +254,8 @@ struct ListScreen: View {
         if case .row(let r, let section, _, let first, let last, let open) = item {
             let indent = CGFloat(min(r.depth ?? 0, 4) * 24)
             let complete = r.actions.first { $0.id == "complete" }
-            let schedule = r.actions.first { $0.id == "schedule" }
+            let right = RowSwipes(r, leading: true)
+            let left = RowSwipes(r, leading: false)
             TaskRow(
                 row: ListLook.rowModel(r),
                 onCheck: { ask in
@@ -233,21 +275,11 @@ struct ListScreen: View {
             // A hardware keyboard on a focused row: Space completes, Delete deletes (native-tablet-ios D4).
             .modifier(RowKeys(complete: complete.map { a in { surface.act(a, section: section) } },
                               delete: r.actions.first { $0.id == "delete" }.map { a in { surface.act(a, section: section) } }))
-            .swipeActions(edge: .leading, allowsFullSwipe: true) {
-                if let complete {
-                    Button {
-                        playHaptic("success")
-                        surface.act(complete, section: section)
-                    } label: { Label(complete.label, systemImage: "checkmark") }
-                    .tint(kit.color("success"))
-                }
+            .swipeActions(edge: .leading, allowsFullSwipe: right.allowsFullSwipe) {
+                swipeButtons(right, row: r, section: section)
             }
-            .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                if let schedule {
-                    // The quick sheet on a phone (native-task-sheet D3), else the web date picker.
-                    Button { if !surface.quickSheet(r) { surface.act(schedule, section: section) } } label: { Label(schedule.label, systemImage: "calendar") }
-                        .tint(kit.color("accent"))
-                }
+            .swipeActions(edge: .trailing, allowsFullSwipe: left.allowsFullSwipe) {
+                swipeButtons(left, row: r, section: section)
             }
             .contextMenu {
                 ForEach(r.actions, id: \.id) { a in

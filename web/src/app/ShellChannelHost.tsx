@@ -9,6 +9,7 @@
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { ShellCounts, ShellFindQuery, ShellFrame, ShellListView, ShellNavigate, ShellQuickAdd, ShellQuickAddLine, ShellBarIcon, ShellBarPress, ShellShortcut, ShellSidebarView, ShellTabPress, ShellTaskIntent, ShellTaskSheet, ShellUndo } from '../generated/bridge'
 import { lazy } from '../lib/lazy'
+import { quickScheduleUndoable } from './undoable'
 import { appearanceNow, effectiveSide, onAppearanceApplied, tabBarDestinations } from '../lib/appearance'
 import { useUpdateReason } from '../lib/appUpdate'
 import { encryptionSnapshot, useEncryption } from '../lib/e2ee'
@@ -17,7 +18,7 @@ import type { Task } from '../lib/types'
 import type { ProjectViewMode } from '../lib/sections'
 import { toggleCollapsed } from './task-list/collapsedRows'
 import { useProjectLayoutRead } from '../lib/liveData'
-import { requestRowMenu, requestRowPicker, requestSelect, useSelecting } from '../lib/surfaceRequests'
+import { requestRowMenu, requestRowPicker, requestSelect, useListCovered } from '../lib/surfaceRequests'
 import type { TodayFeed } from './surfaces/TodayViewHost'
 import type { ListFeed } from './surfaces/ListViewHost'
 import type { SidebarFeed } from './surfaces/SidebarViewHost'
@@ -139,21 +140,22 @@ function openSheet(sheet: NonNullable<ShellTaskIntent['sheet']>, ids: readonly s
   else if (sheet === 'select' && view) requestSelect(view)
   else if (sheet === 'win') logWinRequest.request('today')
   // The row's project picker, over the list (native-lists-android D4).
-  else if (sheet === 'move' && ids.length === 1) requestRowPicker(ids[0], 'move')
+  else if ((sheet === 'move' || sheet === 'labels' || sheet === 'edit-title') && ids.length === 1) requestRowPicker(ids[0], sheet)
+  else if (sheet === 'priority' && ids.length === 1) void import('./task-list/RowSwipe').then((m) => m.openRowPriority(ids[0]))
   // The web list's display panel, as its phone menu opens it (native-lists-polish D5).
   else if (sheet === 'display') void import('./views/DisplayPanel').then((m) => m.requestDisplayOptions())
 }
 
 /**
  * Tells the shell when the page shows something over its list (native-today-android D5): an
- * overlay of the stack (a sheet, a dialog, a menu, the drawer) or a list in selection mode. A
+ * overlay of the stack (a sheet, a dialog, a menu, the drawer) or a list selecting or editing a row. A
  * native screen standing in for the list steps aside meanwhile.
  */
 function CoveredReport({ channel }: { channel: ShellChannel }) {
   const depth = useOverlayDepth()
-  const selecting = useSelecting()
+  const listCovered = useListCovered()
   const typing = useTypingInList()
-  const covered = depth > 0 || selecting !== null || typing
+  const covered = depth > 0 || listCovered || typing
   const sent = useRef(false)
   useEffect(() => {
     if (covered === sent.current) return
@@ -298,7 +300,7 @@ export default function ShellChannelHost() {
     const fold = (route: string | undefined, section: string, open: boolean) => (route === undefined ? today : route === 'sidebar' ? sidebar : lists.get(route))?.fold(section, open) ?? false
     const reorder = (route: string, id: string, above?: string, below?: string, section?: string) => lists.get(route)?.reorder(id, above, below, section) ?? Promise.resolve(null)
     const step = (route: string | undefined, id: string, by: -1 | 1) => (route === undefined ? today : lists.get(route))?.step(id, by) ?? Promise.resolve(null)
-    const ctx = { tasks: () => liveRef.current ?? NO_TASKS, dayOrder: () => today.dayOrder, reorder, step, todayMove: (...a: Parameters<TodayFeed['move']>) => today.move(...a), rowMenu: (id: string) => requestRowMenu(id), openSheet, fold, foldRow: (id: string, open: boolean) => toggleCollapsed(id, !open), layout: saveLayout }
+    const ctx = { tasks: () => liveRef.current ?? NO_TASKS, dayOrder: () => today.dayOrder, reorder, step, quickSchedule: quickScheduleUndoable, todayMove: (...a: Parameters<TodayFeed['move']>) => today.move(...a), rowMenu: (id: string) => requestRowMenu(id), openSheet, fold, foldRow: (id: string, open: boolean) => toggleCollapsed(id, !open), layout: saveLayout }
     ch.intent('task', (args) => import('../lib/intents/tasks').then((m) => m.runTaskIntent(args as unknown as ShellTaskIntent, ctx)))
     ch.intent('undo', (args) => import('../lib/intents/tasks').then((m) => m.runUndo(args as unknown as ShellUndo)))
     // A native list's pull (native-today-android): the sync the web list's pull runs; the answer once it ends.

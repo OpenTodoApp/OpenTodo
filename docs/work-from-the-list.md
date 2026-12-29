@@ -28,7 +28,7 @@ New tasks without a project land in the **Inbox**; tasks added in a project go t
 
 ## Complete, reopen and delete
 
-Click a task's circle or press <kbd>c</kbd>. On a phone, swipe right to complete, left to schedule, or tap its grip to select. Completed tasks move to **Completed**, where you can reopen them.
+Click the circle or press <kbd>c</kbd>. On phones, swipe right to complete, left to schedule, or tap the grip to select. [Customise swipes](settings-you.md#appearance). Reopen finished tasks from **Completed**.
 
 Deleting a task (the **Delete** button in the panel, or <kbd>Delete</kbd> in the list) moves it to the Trash, along with its subtasks, where you can restore it. See [Trash and history](trash-and-history.md).
 

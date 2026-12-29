@@ -3,6 +3,7 @@
 // Inbox's routines, handed to listView(). Mounted by the channel host only while a surface
 // subscribes to the route. `fold` applies a fold where the web list stores it (D3).
 import { useCallback, useMemo } from 'react'
+import { customSwipes, swipeSettings } from '../swipeSettings'
 import { useRowDetails } from './useRowDetails'
 import { useNoteRows } from '../../lib/noteRows'
 import { projectNoteCards } from './projectNotes'
@@ -71,6 +72,7 @@ export function useListView(path: string): LiveList {
   const deadlineDates = useDeadlineDates()
   const fullTitles = useFullTitles()
   const m = useListModel(route, userId)
+  const swipes = swipeSettings.use()
   const details = useRowDetails(m.display?.rowLayout, m.memberMap, userId)
   const enc = useEncryption()
   const locked = enc.enabled && !enc.unlocked
@@ -137,6 +139,7 @@ export function useListView(path: string): LiveList {
       list, route: path, title,
       subtitle: list === 'inbox' && inboxCount > 0 ? t('{n} to sort', { n: inboxCount }) : list === 'label' ? String(m.rows.length) : projectMeta || (briefing ? briefingHead(briefing) : undefined),
       groups, today: m.today, zone: m.zone, dateTime: m.dt.resolved, projectMap: m.projectMap, labelMap: m.labelMap, progress: m.progress, hidden: m.display?.hidden, deadlineDates, fullTitles, details,
+      memberships: m.memberMap, swipes: customSwipes(swipes) ? swipes : undefined,
       readOnly: m.projectReadOnly,
       // Tree rows carry their fold: a project or the Inbox, and Upcoming with Nest subtasks (native-lists-polish D2).
       folds: m.treeView || m.nested,
@@ -163,7 +166,7 @@ export function useListView(path: string): LiveList {
       ...(quiet ? { empty: filtered ? t('No task matches this filter.') : emptyTitle(list) } : {}),
       locked,
     })
-  }, [known, list, project, m, locked, path, inboxCount, groups, upcomingCal.hasEvents, foldCtx, eventsFor, routines, briefing, projectMeta, upcoming, cal.toggle, deadlineDates, fullTitles, reorderable, across, details, noteRows])
+  }, [known, list, project, m, locked, path, inboxCount, groups, upcomingCal.hasEvents, foldCtx, eventsFor, routines, briefing, projectMeta, upcoming, cal.toggle, deadlineDates, fullTitles, reorderable, across, details, noteRows, swipes])
 
   const fold = useCallback((section: string, open: boolean): boolean => {
     if (section === COMPLETED_SECTION && m.showCompleted) {

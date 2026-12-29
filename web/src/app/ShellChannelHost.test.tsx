@@ -16,7 +16,7 @@ import { leaveTaskPage, taskTrail } from './taskTrail'
 import { frameState, isFramed, reportChrome, requestFrameSetting, setFrameActions } from './nativeFrame'
 import { render, waitFor } from '../ui/test-utils'
 import { pushOverlay } from '../ui'
-import { reportSelecting } from '../lib/surfaceRequests'
+import { reportListCovered } from '../lib/surfaceRequests'
 import { act } from 'react'
 import { channelOffered, ShellChannelGate } from './ShellChannelGate'
 import { registerShortcutScope } from './shortcuts/dispatch'
@@ -508,8 +508,8 @@ describe('the channel host', () => {
     await waitFor(() => covered().length === 1, 'covered')
     await act(async () => { sheet!.pop() })
     await waitFor(() => covered().length === 2, 'uncovered')
-    await act(async () => { reportSelecting('today') })
-    await act(async () => { reportSelecting(null) })
+    await act(async () => { reportListCovered(true) })
+    await act(async () => { reportListCovered(false) })
     await waitFor(() => covered().length === 4, 'selection')
     expect(covered()).toEqual([true, false, true, false])
     // A field of the list page the person types in (a Rename, a new section): covered while it has focus (native-list-menus D3).

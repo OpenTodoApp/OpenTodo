@@ -8,6 +8,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.interaction.DragInteraction
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.shape.CircleShape
@@ -72,6 +75,8 @@ import app.opentodo.contract.ShellListCard
 import app.opentodo.contract.ShellListTile
 import app.opentodo.contract.ShellListTone
 import app.opentodo.contract.ShellRowAction
+import app.opentodo.contract.ShellSwipeSide
+import app.opentodo.contract.ShellTaskIntent
 import app.opentodo.contract.ShellRowView
 import app.opentodo.kit.Check
 import app.opentodo.kit.EmptyState
@@ -195,7 +200,8 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier, 
                                 haptic("selection")
                                 drag.arm(item.key, topOf(list, item.key), item.reorderable, menu = { surface.openMenu(ListMenu.Row(item.row, item.section)) }, size = sizeOf(list, item.key))
                             },
-                            onAction = { id -> item.row.actions.firstOrNull { it.id == id }?.let { surface.act(it, item.section) } },
+                            onAction = { surface.act(it, item.section) },
+                            onChoices = { surface.openMenu(ListMenu.Row(item.row.copy(actions = it), item.section)) },
                             held = drag.key == item.key,
                             lifted = drag.moving && drag.key == item.key,
                             open = item.open,
@@ -270,18 +276,48 @@ internal fun rowModel(row: ShellRowView): RowModel = RowModel(
     facts = row.facts.map { f -> RowFact(f.kind, f.text, f.tone?.wire, f.color) },
     accessibleName = row.a11y,
     checkLabel = row.actions.firstOrNull { it.id == "complete" }?.label ?: "",
-    actions = row.actions.map { RowAction(it.id, it.label) },
-    readOnly = row.contextual == true,
+    actions = row.accessibleActions().map { RowAction(it.id, it.label) },
+    readOnly = row.contextual == true || row.actions.isEmpty(),
     detailed = row.detailed == true,
     fullTitle = row.fullTitle == true,
     notes = row.notes,
 )
 
-/**
- * A row that swipes (phone-ui row swipes): right completes, left schedules, each past the reveal
- * distance; a hold opens its menu. Under reduced motion it does not follow the finger, and the
- * release still acts, and the same actions stay in the menu and the screen reader's actions.
- */
+/** Scope the web engine's intent to its row. Only an absent side uses the legacy gesture. */
+private fun ShellRowView.choices(side: ShellSwipeSide?, fallback: String): List<ShellRowAction> {
+    if (side == null) return listOfNotNull(actions.firstOrNull { it.id == fallback })
+    return (listOfNotNull(side.primary) + side.more).map {
+        ShellRowAction(it.id, it.label, destructive = it.destructive, task = ShellTaskIntent(it.action, listOf(id), sheet = it.sheet))
+    }
+}
+
+private fun ShellRowView.accessibleActions(): List<ShellRowAction> {
+    if (swipeLeft == null && swipeRight == null) return actions
+    return (actions + choices(swipeLeft, "schedule") + choices(swipeRight, "complete")).distinctBy { it.id }
+}
+
+/** Logical dp, positive towards the end of the line. An unavailable first choice never promotes the next. */
+internal class RowSwipes(private val row: ShellRowView) {
+    private val left = row.choices(row.swipeLeft, "schedule")
+    private val right = row.choices(row.swipeRight, "complete")
+    val enabled = left.isNotEmpty() || right.isNotEmpty()
+    fun side(distance: Float) = if (distance > 0) right else left
+    private fun configured(distance: Float) = if (distance > 0) row.swipeRight else row.swipeLeft
+    fun asks(distance: Float): Boolean {
+        val settings = configured(distance) ?: return false
+        if (abs(distance) < 48f) return false
+        val primary = settings.primary ?: return settings.more.isNotEmpty()
+        if (primary.destructive == true || primary.action == "delete") return true
+        return settings.more.isNotEmpty() && abs(distance) < 96f
+    }
+    fun release(distance: Float): List<ShellRowAction> {
+        if (asks(distance)) return side(distance)
+        val threshold = if (configured(distance) == null) Gestures.Pull.THRESHOLD else 96f
+        return if (abs(distance) >= threshold) side(distance).take(1) else emptyList()
+    }
+}
+
+/** A short swipe can open the same native sheet as a hold, with just this side's choices. */
 @Composable
 private fun SwipeRow(
     row: ShellRowView,
@@ -291,7 +327,8 @@ private fun SwipeRow(
     onCheck: (Check.Ask) -> Unit,
     onOpen: () -> Unit,
     onHold: () -> Unit,
-    onAction: (String) -> Unit,
+    onAction: (ShellRowAction) -> Unit,
+    onChoices: (List<ShellRowAction>) -> Unit,
     /** Held: tinted until the release (android-list-drag). */
     held: Boolean = false,
     /** Lifted by a drag: a faint stand-in stays in its place while the row follows the finger. */
@@ -304,15 +341,32 @@ private fun SwipeRow(
     val kit = Kit.current
     val reduced = rememberReducedMotion()
     val density = LocalDensity.current
-    val reveal = with(density) { Gestures.Pull.THRESHOLD.dp.toPx() }
+    val direction = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
+    val swipes = remember(row) { RowSwipes(row) }
     // The row follows the finger in step, and one settle brings it home after the release:
     // a snap queued behind the release used to cancel the settle and leave it half open (#3920).
     val offset = remember(row.id) { mutableFloatStateOf(0f) }
     val settle = remember(row.id) { arrayOfNulls<Job>(1) }
     val travel = remember(row.id) { floatArrayOf(0f) }
     val scope = rememberCoroutineScope()
-    val right = row.actions.firstOrNull { it.id == "complete" }
-    val left = row.actions.firstOrNull { it.id == "schedule" }
+    val release by rememberUpdatedState<(Float) -> Unit> { distance ->
+        val choices = swipes.release(distance)
+        if (swipes.asks(distance)) onChoices(choices) else choices.singleOrNull()?.let(onAction)
+    }
+    // onDragStopped also runs on cancellation. Only a normal Stop can dispatch a choice.
+    val drags = remember(row.id) { MutableInteractionSource() }
+    LaunchedEffect(drags) {
+        drags.interactions.collect { drag ->
+            if (drag is DragInteraction.Stop || drag is DragInteraction.Cancel) {
+                val distance = travel[0]
+                travel[0] = 0f
+                if (drag is DragInteraction.Stop) release(distance)
+                settle[0] = scope.launch {
+                    animate(offset.floatValue, 0f, animationSpec = tween(Tokens.Duration.UI)) { v, _ -> offset.floatValue = v }
+                }
+            }
+        }
+    }
     val indent = ((row.depth ?: 0L).coerceAtMost(4L).toInt() * 24).dp
     Box(
         modifier.fillMaxWidth()
@@ -325,55 +379,50 @@ private fun SwipeRow(
                 val id = RowKeys.action(e.key) ?: return@onPreviewKeyEvent false
                 val action = row.actions.firstOrNull { it.id == id } ?: return@onPreviewKeyEvent false
                 if (e.type == KeyEventType.KeyUp) {
-                    if (id == "complete") onCheck(if (row.done) Check.Ask.REOPEN else Check.Ask.COMPLETE) else onAction(action.id)
+                    if (id == "complete") onCheck(if (row.done) Check.Ask.REOPEN else Check.Ask.COMPLETE) else onAction(action)
                 }
                 true
             }
             .clip(shape)
             .draggable(
                 rememberDraggableState { d ->
-                    val next = travel[0] + d
-                    if ((next > 0 && right != null) || (next < 0 && left != null) || next == 0f) {
-                        travel[0] = next
-                        // Under reduced motion the row stays put; the release still acts.
-                        if (!reduced) offset.floatValue = next
-                    }
+                    val next = travel[0] + direction * d / density.density
+                    travel[0] = if (swipes.side(next).isEmpty()) 0f else next
+                    // Under reduced motion the row stays put; the release still acts.
+                    if (!reduced) offset.floatValue = travel[0]
                 },
                 Orientation.Horizontal,
+                enabled = swipes.enabled && !held,
+                interactionSource = drags,
                 onDragStarted = { settle[0]?.cancel(); travel[0] = offset.floatValue },
-                onDragStopped = {
-                    val o = travel[0]
-                    travel[0] = 0f
-                    when {
-                        o >= reveal && right != null -> onAction(right.id)
-                        o <= -reveal && left != null -> onAction(left.id)
-                    }
-                    settle[0] = scope.launch {
-                        animate(offset.floatValue, 0f, animationSpec = tween(Tokens.Duration.UI)) { v, _ -> offset.floatValue = v }
-                    }
-                },
             ),
     ) {
         val o = offset.floatValue
         if (o != 0f) {
-            val doing = if (o > 0) right else left
+            val doing = swipes.side(o).firstOrNull()
+            val color = when {
+                doing?.destructive == true -> "danger"
+                doing?.id == "complete" -> "success"
+                else -> "accent"
+            }
             Row(
-                Modifier.matchParentSize().background(kit.color(if (o > 0) "success" else "accent")).padding(horizontal = 20.dp),
+                Modifier.matchParentSize().background(kit.color(color)).padding(horizontal = 20.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = if (o > 0) Arrangement.Start else Arrangement.End,
             ) {
-                BasicText(doing?.label ?: "", style = kit.text(Tokens.Type.META, "onAccent").copy(fontWeight = FontWeight.Medium).let { s -> if (abs(o) >= reveal) s else s.copy(color = s.color.copy(alpha = 0.7f)) })
+                BasicText(doing?.label ?: "", style = kit.text(Tokens.Type.META, "onAccent").copy(fontWeight = FontWeight.Medium).let { s -> if (swipes.release(o).isNotEmpty()) s else s.copy(color = s.color.copy(alpha = 0.7f)) })
             }
         }
         val card = cardColor()
         val hairline = kit.color("borderSoft")
-        Box(Modifier.graphicsLayer { translationX = offset.floatValue }.background(if (held || selected) kit.color("selected") else card)
+        Box(Modifier.graphicsLayer { translationX = direction * offset.floatValue * density.density }.background(if (held || selected) kit.color("selected") else card)
             // The line between rows of a card starts after the circle (FactRow's `inset-s-12`).
             // A subtask is indented inside the card, which stays whole (3.2: a padded card looked notched).
             .drawBehind { if (divider) drawLine(hairline, Offset((48.dp + indent).toPx(), 0f), Offset(size.width, 0f), 1.dp.toPx()) }
             .padding(start = indent)) {
             TaskRow(
-                remember(row) { rowModel(row) }, onCheck = onCheck, onOpen = onOpen, onAction = onAction, onHold = onHold,
+                remember(row) { rowModel(row) }, onCheck = onCheck, onOpen = onOpen, onHold = onHold,
+                onAction = { id -> row.accessibleActions().firstOrNull { it.id == id }?.let(onAction) },
                 trailing = if (open != null) ({ FoldButton(open, row.fold?.let { if (open) it.collapse else it.expand } ?: "", onFold) }) else null,
             )
         }

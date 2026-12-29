@@ -401,7 +401,10 @@ export const DEFS: Record<string, Node> = {
       "move",
       "display",
       "select",
-      "win"
+      "win",
+      "edit-title",
+      "priority",
+      "labels"
     ],
     "x-since": 1
   },
@@ -549,6 +552,58 @@ export const DEFS: Record<string, Node> = {
     "additionalProperties": false,
     "x-since": 1
   },
+  "ShellSwipeAction": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 60
+      },
+      "label": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "action": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40
+      },
+      "sheet": {
+        "$ref": "#/$defs/ShellSheet"
+      },
+      "destructive": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "id",
+      "label",
+      "action"
+    ],
+    "additionalProperties": false,
+    "x-since": 5
+  },
+  "ShellSwipeSide": {
+    "type": "object",
+    "properties": {
+      "primary": {
+        "$ref": "#/$defs/ShellSwipeAction"
+      },
+      "more": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellSwipeAction"
+        },
+        "maxItems": 2
+      }
+    },
+    "required": [
+      "more"
+    ],
+    "additionalProperties": false,
+    "x-since": 5
+  },
   "ShellRowView": {
     "type": "object",
     "properties": {
@@ -604,6 +659,14 @@ export const DEFS: Record<string, Node> = {
           "$ref": "#/$defs/ShellRowAction"
         },
         "maxItems": 12
+      },
+      "swipeRight": {
+        "$ref": "#/$defs/ShellSwipeSide",
+        "x-since": 5
+      },
+      "swipeLeft": {
+        "$ref": "#/$defs/ShellSwipeSide",
+        "x-since": 5
       },
       "route": {
         "type": "string",
