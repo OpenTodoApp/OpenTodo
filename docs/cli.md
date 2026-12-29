@@ -231,6 +231,17 @@ ot edit bins --no-rotate                             # stop taking turns
 
 `--natural` uses the same grammar as the web app, pinned by shared test cases, with two differences because `ot` cannot read your preferences: weeks start on Monday (`next week`), and numeric dates such as `3/11` follow the first language (day first in German, month first in English) rather than your date-format setting.
 
+### Add from anywhere on a Mac
+
+A Shortcut can open a one-line box from any app with a key, the way quick entry works in other task apps, and hand the line to `ot add --natural`:
+
+1. Install `ot` with Homebrew and run `ot login` once in Terminal.
+2. In the Shortcuts app, make a shortcut with two actions: **Ask for Input** (Text), then **Run Shell Script** with **Pass Input** set to **as arguments** and the script `/opt/homebrew/bin/ot add --natural "$1"` (`/usr/local/bin/ot` on an Intel Mac; `which ot` shows the path).
+3. Allow scripts once in **Shortcuts → Settings → Advanced → Allow Running Scripts**.
+4. In the shortcut's details, **Add Keyboard Shortcut**, for example **⌃⌥Space**.
+
+Press the keys in any app, type `Call the dentist Friday 10am #home`, and press Return: the task lands as it would from the app's quick add. Escape closes the box without adding anything. The task is in your account the moment the command returns; without a connection the command fails and nothing is kept.
+
 ### Complete, reopen, delete
 
 ```bash
@@ -603,6 +614,7 @@ The note tools work through the bridge too: `create_note`, `update_note` and `ap
 ot vault init ~/Notes/Tasks [--adopt]
 ot vault init ~/Notes --whole        # a whole Obsidian vault: folders are projects
 ot vault init ~/space/Tasks --format silverbullet   # SilverBullet attributes and pages
+ot vault init ~/space --whole --format silverbullet [--tag ot]   # tagged lines on any page
 ot vault sync [<dir>] [--dry-run] [--read-only] [--take-over] [--allow-trash] [--json]
 ot vault status [<dir>] [--json]
 ot vault watch [<dir>] [--take-over] [--quiet <duration>]
@@ -611,7 +623,7 @@ ot vault notes on|off [--vault <dir>]
 
 A whole vault changes only task lines in your notes. A sync that would trash more than 20 tasks at once, or take out more than 20 lines of tasks deleted in the app, stops with `vault_trash`, exit 2, and changes nothing; `--allow-trash` runs it. See [Markdown vault](vault.md#a-whole-obsidian-vault).
 
-`--format silverbullet` writes SilverBullet attributes (`[due: "2026-12-21"]`, the id as `[ot: "…"]`) and keeps a project's page beside its sub-projects' folder; it can't be combined with `--whole`. `watch --quiet` reads a changed file only once it has not been saved for that long (1s, 10s in a SilverBullet vault). See [Markdown vault](vault.md#in-silverbullet).
+`--format silverbullet` writes SilverBullet attributes (`[due: "2026-12-21"]`, the id as `[ot: "…"]`) and keeps a project's page beside its sub-projects' folder. With `--whole` it makes a SilverBullet space a vault whose lines tagged `#ot` (or the `--tag` you name) are tasks, on any page; nothing else of a page changes. `watch --quiet` reads a changed file only once it has not been saved for that long (1s, 10s in a SilverBullet vault). See [Markdown vault](vault.md#in-silverbullet) and [Tagged lines on any page](vault.md#tagged-lines-on-any-page).
 
 `ot vault notes` works offline and only changes the folder's state: `on` (the default for a new vault) writes every note on the next sync, `off` stops syncing `Notes/` and leaves its files. See [Markdown vault](vault.md#notes).
 

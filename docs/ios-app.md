@@ -88,7 +88,7 @@ All nine are in the Shortcuts app, ready to use in your own shortcuts, and any o
 
 On the **Lock Screen**, Today draws your day as a dial: the tasks with a time are dots on a clock face, the next one larger, with the minutes left to it beside it or under it. Titles there are hidden while the phone is locked if you turned off **Lock Screen Widgets** under **Settings → Face ID & Passcode**.
 
-**Add task** is a button that opens quick add, for the Home Screen and the Lock Screen. On iOS 18 and later there is also an **Add task** button for Control Center, the corners of the Lock Screen and the Action Button.
+**Add task** is a button that opens quick add, for the Home Screen and the Lock Screen. On iOS 18 and later there is also an **Add task** button for Control Center, the corners of the Lock Screen and the Action Button. **Settings → Capture** in the app shows the steps to add them.
 
 **Inbox** lists the tasks in your [Inbox](process-the-inbox.md) in the current workspace the same way, with the same circles; tap outside a task to open the Inbox.
 
@@ -144,7 +144,7 @@ The web app records voice notes and can attach a photo taken with the camera. iO
 
 ## Native screens
 
-**Settings → Appearance → Theme → Native screens** lets the app itself draw the tab bar, the add button and the moves between screens on an iPhone or iPad with iOS 17 or later. A task or a project slides in over the page you were on, and a swipe from the left edge slides it away again. At Inbox, Today or Upcoming the same swipe opens the menu. The other pages, their sheets and their menus stay the same. It is on at first and applies to this device only, at once; turn the switch off for the web app's own look.
+**Settings → Appearance → Native screens** lets the app itself draw the tab bar, the add button and the moves between screens on an iPhone or iPad with iOS 17 or later. A task or a project slides in over the page you were on, and a swipe from the left edge slides it away again. At Inbox, Today or Upcoming the same swipe opens the menu. The other pages, their sheets and their menus stay the same. It is on at first and applies to this device only, at once; turn the switch off for the web app's own look.
 
 Today is drawn by the app too. Swipe a task to the right to complete it, or to the left to pick a day. Hold a task for its actions, or hold it and move your finger to put it elsewhere in its group. Tap it to open it, and pull the list down to sync. When the app starts, the Today you left shows at once. With VoiceOver, each task's actions are in the Actions rotor.
 

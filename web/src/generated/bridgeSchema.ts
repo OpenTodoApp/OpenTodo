@@ -2245,7 +2245,9 @@ export const DEFS: Record<string, Node> = {
       "row-details",
       "capture",
       "battery-settings",
-      "workspace-lists"
+      "workspace-lists",
+      "add-tile",
+      "add-widget"
     ],
     "x-since": 0
   },
@@ -2311,6 +2313,22 @@ export const DEFS: Record<string, Node> = {
       "denied"
     ],
     "x-since": 0
+  },
+  "ShellPlace": {
+    "type": "string",
+    "enum": [
+      "tile",
+      "widget"
+    ],
+    "x-since": 5
+  },
+  "ShellPlaced": {
+    "type": "string",
+    "enum": [
+      "added",
+      "not-added"
+    ],
+    "x-since": 5
   },
   "ShellCaptureSource": {
     "type": "string",
@@ -2995,6 +3013,7 @@ export const METHODS: Record<string, string> = {
   "withdrawReminders": "ShellReminderWithdrawals",
   "setSystemBars": "ShellSystemBars",
   "quickAddNotification": "ShellQuickAddRequest",
+  "addToPhone": "ShellPlace",
   "ackCaptures": "ShellCaptureIds",
   "publishWidget": "ShellWidgetData"
 }

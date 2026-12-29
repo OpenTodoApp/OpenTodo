@@ -147,6 +147,9 @@ type calendarPatch struct {
 	// (calendar-event-edits D12).
 	EditEvents     *bool `json:"edit_events"`
 	AssistantEdits *bool `json:"assistant_edits"`
+	// ReadOnly true writes tasks into no calendar ("Write tasks into: None",
+	// calsync-read-only); choosing a target ends it.
+	ReadOnly *bool `json:"read_only"`
 }
 
 // patchOf checks a patch against the connection's calendars; it returns the
@@ -161,6 +164,22 @@ func patchOf(c *calsync.Connection, in calendarPatch) (calsync.Patch, []string, 
 		}
 		p.Name = &v
 		changed = append(changed, "name")
+	}
+	readOnly := in.ReadOnly != nil && *in.ReadOnly
+	if readOnly && in.Target != nil {
+		return p, nil, "read_only", "choose a calendar to write tasks into or none, not both"
+	}
+	// Read-only after the patch: no calendar per project, event edits stay off.
+	stays := readOnly || (c.ReadOnly && in.Target == nil && in.ReadOnly == nil)
+	if stays && in.ProjectCalendars != nil && len(*in.ProjectCalendars) > 0 {
+		return p, nil, "project_calendars", "a connection that writes no tasks has no calendar per project"
+	}
+	if stays && ((in.EditEvents != nil && *in.EditEvents) || (in.AssistantEdits != nil && *in.AssistantEdits)) {
+		return p, nil, "edit_events", "a connection that writes no tasks cannot edit events; choose a calendar to write tasks into first"
+	}
+	if in.ReadOnly != nil {
+		p.ReadOnly = in.ReadOnly
+		changed = append(changed, "read_only")
 	}
 	if in.Target != nil {
 		cal := c.Calendar(*in.Target)
@@ -263,7 +282,7 @@ func (s *Server) handlePatchCalendarConnection(w http.ResponseWriter, r *http.Re
 		}
 		changed = append(changed, "calendar_colors")
 	}
-	if _, err := s.calsync.Store.Update(ctx, uid, c.ID, p); err != nil {
+	if _, err := s.calsync.UpdateConnection(ctx, uid, c.ID, p); err != nil {
 		s.internal(w, err)
 		return
 	}
@@ -368,7 +387,7 @@ func (s *Server) handleSyncCalendarConnection(w http.ResponseWriter, r *http.Req
 			}
 		}
 	}
-	if fresh, err := s.calsync.Store.ByID(ctx, c.ID); err == nil && fresh.Enabled && fresh.StoppedReason == "" && fresh.TargetURL != "" {
+	if fresh, err := s.calsync.Store.ByID(ctx, c.ID); err == nil && fresh.Enabled && fresh.StoppedReason == "" && (fresh.TargetURL != "" || fresh.ReadOnly) {
 		run, err := s.calsync.Cycle(ctx, fresh)
 		if err != nil {
 			s.calendarSyncResult(w, r, c, err)

@@ -245,6 +245,7 @@ The same frame on an iPhone with iOS 17 or later (native-chrome-ios): the app li
   | `ShareTest` | text, a lone link, two photos as the `opentodo-files` message, a share waiting for the first-run screen |
   | `ReminderTest` | an exact alarm firing, the inexact fallback, Snooze and Dismiss through the hidden run, a tap opening the task, re-arming after a reboot |
   | `WidgetTest` | the Today widget in a bound host: rows, counts and "+ n more", counts only while locked, no request of its own |
+  | `AddToPhoneDeviceTest` | the system's questions for the quick settings tile and the Quick add widget, refused and accepted, with the answer the page gets |
   | `BiometricTest` | without an enrolled finger: no `biometric` capability, nothing stored, the wrapped key forgotten; the prompt with an enrolled finger is skipped on the emulator and checked in the device smoke test |
 
   The tests allow exact alarms with `appops` and bind the widget with `appwidget grantbind`; turning exact alarms off in-process would stop the app, so the fallback is armed through `Scheduler.arm(…, exact = false)`.

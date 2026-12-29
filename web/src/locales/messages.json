@@ -96,7 +96,8 @@
   ],
   "+{n}": [
     "web/src/app/calendar/DayMarks.tsx",
-    "web/src/app/connections/ConnectionsGraph.tsx"
+    "web/src/app/connections/ConnectionsGraph.tsx",
+    "web/src/app/people/TodayPeople.tsx"
   ],
   "+{n} min": [
     "web/src/app/focus/FocusView.tsx"
@@ -1093,6 +1094,7 @@
   ],
   "Add": [
     "web/src/app/AppLinksSettings.tsx",
+    "web/src/app/FastestCapture.tsx",
     "web/src/app/PlanView.tsx",
     "web/src/app/WorkspaceMembers.tsx",
     "web/src/app/YourAppsSettings.tsx",
@@ -1248,9 +1250,6 @@
     "web/src/app/QuickAddSheet.tsx",
     "web/src/app/task-list/ListChrome.tsx"
   ],
-  "Add a task from the notification shade, in any app.": [
-    "web/src/lib/settingsCopy.ts"
-  ],
   "Add a task labelled {label}…": [
     "web/src/app/task-list/ListChrome.tsx"
   ],
@@ -1286,6 +1285,9 @@
   ],
   "Add a task with this label…": [
     "web/src/app/task-list/ListChrome.tsx"
+  ],
+  "Add a task without opening the app first.": [
+    "web/src/lib/settingsCopy.ts"
   ],
   "Add a task, run a command, ask the assistant; the same character again returns to Search": [
     "web/src/lib/shortcuts.ts"
@@ -1457,6 +1459,9 @@
   "Add reminder": [
     "web/src/app/RemindersField.tsx"
   ],
+  "Add reminders": [
+    "web/src/app/ImportScreen.tsx"
+  ],
   "Add row above": [
     "web/src/app/editorCommands.ts"
   ],
@@ -1481,6 +1486,7 @@
     "web/src/app/task-detail/Subtasks.tsx"
   ],
   "Add task": [
+    "web/src/app/FastestCapturePicture.tsx",
     "web/src/app/Sidebar.tsx",
     "web/src/app/TabBar.tsx",
     "web/src/app/calendar/EventTasks.tsx",
@@ -1567,6 +1573,9 @@
   "Add webhook": [
     "web/src/app/WebhooksPanel.tsx"
   ],
+  "Add your default reminder to this import?": [
+    "web/src/app/ImportScreen.tsx"
+  ],
   "Add your own OpenAI or Gemini key to transcribe with it.": [
     "web/src/lib/i18n/errors.ts"
   ],
@@ -1589,7 +1598,11 @@
   "Add “{text}” as a task": [
     "web/src/app/palette/CommandPalette.tsx"
   ],
+  "Add: {name}": [
+    "web/src/app/FastestCapture.tsx"
+  ],
   "Added": [
+    "web/src/app/FastestCapture.tsx",
     "web/src/app/QuickAddSheet.tsx",
     "web/src/app/surfaces/QuickAddHost.tsx"
   ],
@@ -1733,7 +1746,6 @@
     "web/src/app/UrgencyChip.tsx"
   ],
   "Agent": [
-    "web/src/app/AgentAccountsSection.tsx",
     "web/src/app/AssigneePicker.tsx"
   ],
   "Agent account created": [
@@ -1817,8 +1829,11 @@
   "All issues": [
     "web/src/app/IssuesPanel.tsx"
   ],
+  "All issues in these projects": [
+    "web/src/app/issueProviders.ts"
+  ],
   "All issues in these repositories": [
-    "web/src/app/IssueEditor.tsx"
+    "web/src/app/issueProviders.ts"
   ],
   "All its tasks together, as one step": [
     "web/src/app/menus/flowMenu.ts"
@@ -3414,6 +3429,9 @@
   "Call": [
     "web/src/app/people/PersonPage.tsx"
   ],
+  "Call the dentist Friday": [
+    "web/src/app/FastestCapturePicture.tsx"
+  ],
   "Called from its address": [
     "web/src/app/routines/RunHistory.tsx"
   ],
@@ -4162,7 +4180,6 @@
     "web/src/app/SsoPanel.tsx"
   ],
   "Close": [
-    "web/src/app/AgentAccountsSection.tsx",
     "web/src/app/AppSignIn.tsx",
     "web/src/app/BackupsPanel.tsx",
     "web/src/app/CompleteLinkConfirm.tsx",
@@ -4765,6 +4782,9 @@
   "Contrast": [
     "web/src/app/themes/ContrastPanel.tsx",
     "web/src/app/themes/ImportReport.tsx"
+  ],
+  "Control Center": [
+    "web/src/lib/settingsCopy.ts"
   ],
   "Controls": [
     "web/src/app/themes/EditorSections.tsx"
@@ -6400,6 +6420,12 @@
   "Drag <strong>Add to OpenTodo</strong> to your bookmarks bar, then click it on any page.": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "Drag Add task up to the other tiles.": [
+    "web/src/app/FastestCapture.tsx"
+  ],
+  "Drag Quick add to the home screen.": [
+    "web/src/app/FastestCapture.tsx"
+  ],
   "Drag a task onto a time, or focus one and press {key}.": [
     "web/src/app/calendar/PlanPanel.tsx"
   ],
@@ -7697,6 +7723,9 @@
   "Faint text": [
     "web/src/app/themes/tokenNames.ts"
   ],
+  "Fastest on this device": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Favourite": [
     "web/src/lib/rules/sentence.ts"
   ],
@@ -8390,6 +8419,9 @@
   "From address": [
     "web/src/app/OutgoingEmailPanel.tsx"
   ],
+  "From any app": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "From earlier steps": [
     "web/src/app/routines/wordPicker.tsx"
   ],
@@ -8399,6 +8431,9 @@
   ],
   "From the backup destination": [
     "web/src/app/RestoreSection.tsx"
+  ],
+  "From the browser": [
+    "web/src/lib/settingsCopy.ts"
   ],
   "From the calendar": [
     "web/src/app/CalendarSyncDialogs.tsx"
@@ -8516,6 +8551,9 @@
   "Get the date {date}": [
     "web/src/lib/rules/sentence.ts"
   ],
+  "Get the extension": [
+    "web/src/app/FastestCapture.tsx"
+  ],
   "Get the note text of {of}": [
     "web/src/lib/rules/sentence.ts"
   ],
@@ -8536,6 +8574,9 @@
   ],
   "Get whatever is on your mind into the Inbox the moment it appears.": [
     "web/src/lib/method/vocabulary.json"
+  ],
+  "Get {name}": [
+    "web/src/app/FastestCapture.tsx"
   ],
   "Gift from them: {what}": [
     "web/src/lib/monicaFile.ts",
@@ -9272,6 +9313,9 @@
   ],
   "Home renovation": [
     "web/src/app/themes/previewData.ts"
+  ],
+  "Home screen widget": [
+    "web/src/lib/settingsCopy.ts"
   ],
   "Home, Office, Gym…": [
     "web/src/app/locations/LocationEditor.tsx",
@@ -10205,6 +10249,9 @@
   ],
   "Its link stops working. Requests it created stay.": [
     "web/src/app/desk/DeskDialog.tsx"
+  ],
+  "Its open tasks with a date and no reminder get one. Reminders whose time has passed send no notification.": [
+    "web/src/app/ImportScreen.tsx"
   ],
   "Its tasks one at a time, in list order": [
     "web/src/app/menus/flowMenu.ts"
@@ -11244,6 +11291,9 @@
     "web/src/lib/features.ts",
     "web/src/lib/settingsCopy.ts"
   ],
+  "Lock Screen": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Lock this device": [
     "web/src/app/EncryptionPanel.tsx"
   ],
@@ -11478,9 +11528,6 @@
     "web/src/app/ShareDialog.tsx"
   ],
   "Making its token…": [
-    "web/src/app/AgentAccountsSection.tsx"
-  ],
-  "Manage": [
     "web/src/app/AgentAccountsSection.tsx"
   ],
   "Manage features": [
@@ -13446,6 +13493,7 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "None": [
+    "web/src/app/CalendarSyncDialogs.tsx",
     "web/src/app/DefaultRemindersSettings.tsx",
     "web/src/app/ProjectPickerField.tsx",
     "web/src/app/completed/CompletedOptionsBody.tsx",
@@ -13942,6 +13990,9 @@
   ],
   "Nothing is waiting.": [
     "web/src/app/review/ReviewView.tsx"
+  ],
+  "Nothing is written to this account, so a read-only app password is enough.": [
+    "web/src/app/CalendarSyncDialogs.tsx"
   ],
   "Nothing left for today": [
     "web/src/app/display/DisplayScreen.tsx"
@@ -14447,6 +14498,9 @@
   "On the Habits screen: log the tiny version of the focused habit": [
     "web/src/lib/shortcuts.ts"
   ],
+  "On the Habits screen: move the focused habit one place up / down within its part of the day": [
+    "web/src/lib/shortcuts.ts"
+  ],
   "On the Habits screen: open the focused habit's page": [
     "web/src/lib/shortcuts.ts"
   ],
@@ -14659,6 +14713,9 @@
   ],
   "Only photos can be added: JPEG, PNG, WebP, GIF or HEIC.": [
     "web/src/lib/assistantImages.ts"
+  ],
+  "Only shows calendars · {n, plural, one {# calendar shown} other {# calendars shown}}": [
+    "web/src/app/CalendarSyncPanel.tsx"
   ],
   "Only the addresses you list below.": [
     "web/src/app/assistant/AssistantDevice.tsx"
@@ -15141,6 +15198,7 @@
     "web/src/app/views/useDisplayKeys.ts"
   ],
   "Order changed": [
+    "web/src/lib/habitOrder.ts",
     "web/src/lib/undoActions.ts",
     "web/src/lib/viewOrderMove.ts"
   ],
@@ -16561,6 +16619,9 @@
   "Quick dates": [
     "web/src/app/datetime/DatePicker.tsx",
     "web/src/app/quickadd/LineDatePicker.tsx"
+  ],
+  "Quick settings tile": [
+    "web/src/lib/settingsCopy.ts"
   ],
   "Quick wins": [
     "web/src/lib/filters.ts"
@@ -18269,6 +18330,9 @@
   "Search completed tasks": [
     "web/src/app/completed/CompletedBar.tsx"
   ],
+  "Search for OpenTodo and tap Add task.": [
+    "web/src/app/FastestCapture.tsx"
+  ],
   "Search help": [
     "web/src/app/help/HelpView.tsx"
   ],
@@ -19122,6 +19186,12 @@
   "Show maps and address search": [
     "web/src/app/locations/MapsSettings.tsx"
   ],
+  "Show me": [
+    "web/src/app/FastestCapture.tsx"
+  ],
+  "Show me: {name}": [
+    "web/src/app/FastestCapture.tsx"
+  ],
   "Show more": [
     "web/src/app/ProjectNote.tsx",
     "web/src/app/UnlinkedMentions.tsx",
@@ -19474,6 +19544,9 @@
   ],
   "Single-key shortcuts (this device)": [
     "web/src/app/PreferencesPanels.tsx"
+  ],
+  "Siri": [
+    "web/src/lib/settingsCopy.ts"
   ],
   "Site visit": [
     "web/src/app/themes/previewData.ts"
@@ -20366,6 +20439,12 @@
   "Swatches": [
     "web/src/ui/ColourField.tsx"
   ],
+  "Swipe down from the top right corner.": [
+    "web/src/app/FastestCapture.tsx"
+  ],
+  "Swipe down twice from the top of the screen.": [
+    "web/src/app/FastestCapture.tsx"
+  ],
   "Swipe right to complete, left to schedule. Also in a task's menu.": [
     "web/src/app/task-list/RowSwipe.tsx"
   ],
@@ -20494,8 +20573,20 @@
   "Talk it into tasks": [
     "web/src/app/palette/registry.ts"
   ],
+  "Tap OpenTodo, then Add task.": [
+    "web/src/app/FastestCapture.tsx"
+  ],
+  "Tap Widgets, then OpenTodo.": [
+    "web/src/app/FastestCapture.tsx"
+  ],
   "Tap a time to plan {title}": [
     "web/src/app/calendar/tapPlace.tsx"
+  ],
+  "Tap the pencil.": [
+    "web/src/app/FastestCapture.tsx"
+  ],
+  "Tap the space below the clock.": [
+    "web/src/app/FastestCapture.tsx"
   ],
   "Target": [
     "web/src/app/goals/GoalForm.tsx",
@@ -23557,6 +23648,15 @@
   ],
   "Total {duration}": [
     "web/src/app/task-detail/TimeTab.tsx"
+  ],
+  "Touch and hold an empty spot on the home screen.": [
+    "web/src/app/FastestCapture.tsx"
+  ],
+  "Touch and hold an empty spot, then tap Add a Control.": [
+    "web/src/app/FastestCapture.tsx"
+  ],
+  "Touch and hold the Lock Screen, then tap Customize.": [
+    "web/src/app/FastestCapture.tsx"
   ],
   "Track as a habit": [
     "web/src/app/habits/HabitSection.tsx",
@@ -26939,6 +27039,9 @@
   "iCalendar tasks (.ics)": [
     "web/src/app/ImportScreen.tsx"
   ],
+  "iOS 18 or later": [
+    "web/src/app/FastestCapture.tsx"
+  ],
   "iPhone or iPad": [
     "web/src/app/SecurityPanel.tsx"
   ],
@@ -28950,6 +29053,9 @@
   "{n, plural, =0 {Add people} one {Add # person} other {Add # people}}": [
     "web/src/app/people/ImportPeople.tsx"
   ],
+  "{n, plural, =0 {Every task already has its reminders.} one {# task got your default reminder.} other {# tasks got your default reminder.}}": [
+    "web/src/app/ImportScreen.tsx"
+  ],
   "{n, plural, =0 {Nothing is planned for the next seven days.} one {One task in the next seven days.} other {# tasks in the next seven days.}}": [
     "web/src/app/Briefing.tsx"
   ],
@@ -30531,6 +30637,9 @@
   ],
   "· joined as {name}": [
     "web/src/app/MembersPanel.tsx"
+  ],
+  "“Add a task in OpenTodo”": [
+    "web/src/app/FastestCapture.tsx"
   ],
   "“{name}” (admin)": [
     "web/src/app/auditFormat.ts"

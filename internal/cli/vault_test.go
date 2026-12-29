@@ -380,7 +380,8 @@ func TestVaultWhole(t *testing.T) {
 
 // TestVaultInitSilverBullet: `--format silverbullet` writes SilverBullet
 // attributes and keeps a project's page beside its sub-projects' folder; a
-// whole vault and a TaskNotes folder stay Obsidian's (vault-silverbullet).
+// TaskNotes folder stays Obsidian's (vault-silverbullet); a whole vault is a
+// space whose tagged lines are tasks (vault-silverbullet-tagged).
 func TestVaultInitSilverBullet(t *testing.T) {
 	h := newHarness(t)
 	h.login()
@@ -390,12 +391,28 @@ func TestVaultInitSilverBullet(t *testing.T) {
 	if code, _, errb := h.run("vault", "init", t.TempDir(), "--format", "logseq"); code != ExitUsage || !strings.Contains(errb, "obsidian or silverbullet") {
 		t.Fatalf("unknown format: %d %q", code, errb)
 	}
-	whole := t.TempDir()
-	if code, _, errb := h.run("vault", "init", whole, "--whole", "--format", "silverbullet"); code != ExitUsage || !strings.Contains(errb, "Obsidian format only") {
-		t.Fatalf("whole: %d %q", code, errb)
+	// --tag belongs to a SilverBullet space (vault-silverbullet-tagged).
+	for _, args := range [][]string{{"--tag", "ot"}, {"--whole", "--tag", "ot"}, {"--format", "silverbullet", "--tag", "ot"}, {"--whole", "--format", "silverbullet", "--tag", "1 2"}} {
+		refused := t.TempDir()
+		if code, _, errb := h.run(append([]string{"vault", "init", refused}, args...)...); code != ExitUsage || !strings.Contains(errb, "--tag") {
+			t.Fatalf("%v: %d %q", args, code, errb)
+		}
+		if _, err := os.Stat(filepath.Join(refused, ".opentodo")); err == nil {
+			t.Fatal("refused init created state")
+		}
 	}
-	if _, err := os.Stat(filepath.Join(whole, ".opentodo")); err == nil {
-		t.Fatal("refused init created state")
+	space := t.TempDir()
+	journal := "# Monday\n\n- [ ] Buy milk\n- [ ] Call Anna #ot\n"
+	writeFile(t, filepath.Join(space, "Journal", "Monday.md"), journal)
+	out := h.mustRun("vault", "init", space, "--whole", "--format", "silverbullet")
+	if !strings.Contains(out, "is a SilverBullet space: 1 lines tagged #ot are tasks") {
+		t.Fatalf("space init output %q", out)
+	}
+	if got := readFile(t, filepath.Join(space, "Journal", "Monday.md")); !strings.HasPrefix(got, "# Monday\n\n- [ ] Buy milk\n- [ ] Call Anna #ot [ot: \"") {
+		t.Fatalf("Monday.md:\n%s", got)
+	}
+	if code, _, errb := h.run("vault", "tasknotes", t.TempDir(), "--vault", space); code != ExitUsage || !strings.Contains(errb, "whole vault") {
+		t.Fatalf("tasknotes on a space: %d %q", code, errb)
 	}
 	dir := filepath.Join(t.TempDir(), "Tasks")
 	h.mustRun("vault", "init", dir, "--format", "silverbullet")

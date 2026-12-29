@@ -1384,7 +1384,10 @@ export interface ActivityEvent {
   device?: string
   /** Server pages only: display names resolved by the server. */
   actorName?: string
+  /** The task's current title. */
   taskTitle?: string
+  /** The task's title at the event's time (activity-title-then): from the server, or worked out on the device; absent when unknown. */
+  taskTitleThen?: string
   /** Feed (activity-feed): the shared project the event belongs to; set by the feed route and the local feed. */
   projectId?: string
   projectName?: string
@@ -1766,6 +1769,8 @@ export interface CalendarConnection {
   /** "Edit events in OpenTodo" and "Let assistants edit events"; absent from older servers: off. */
   edit_events?: boolean
   assistant_edits?: boolean
+  /** "Write tasks into: None": only shows calendars, never writes to the account (calsync-read-only); absent from older servers: false. */
+  read_only?: boolean
 }
 
 /** The owner's Google client for calendar sync; never the secret. */
@@ -1804,6 +1809,8 @@ export interface CalendarConnectionPatch {
   /** "Edit events in OpenTodo" and "Let assistants edit events" (calendar-event-edits D12). */
   edit_events?: boolean
   assistant_edits?: boolean
+  /** true writes tasks into no calendar; a target ends it (calsync-read-only). */
+  read_only?: boolean
 }
 
 /**

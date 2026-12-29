@@ -182,7 +182,7 @@ The app opens on its icon over the app's background colour, light or dark with t
 
 When the app is already open, a task or habit you tap in a widget or reminder opens in the running page. From a widget task, Back returns to the list the widget shows.
 
-Long-press the app icon for **Add task** (quick add), **Today**, **Voice note** (a [voice note](voice-notes.md), ready to record) or [**Change server**](#connect-to-your-server). The same **Add task** is also a tile for the phone's quick settings: pull down the quick settings, tap the pencil to edit them and drag **Add task** in, then a tap opens quick add from any app (after unlocking).
+Long-press the app icon for **Add task** (quick add), **Today**, **Voice note** (a [voice note](voice-notes.md), ready to record) or [**Change server**](#connect-to-your-server). The same **Add task** is also a tile for the phone's quick settings: press **Add** beside **Quick settings tile** in **Settings → Capture** (Android 13 and later), or pull down the quick settings, tap the pencil to edit them and drag **Add task** in. A tap then opens quick add from any app (after unlocking).
 
 ### Complete a task from an NFC tag
 
@@ -194,7 +194,7 @@ Back closes what is open (a dialog, a sheet, a task), then goes back through the
 
 ## Native screens
 
-**Settings → Appearance → Theme → Native screens** lets the app itself draw the tab bar, the add button and the moves between screens on a phone. A task or a project slides in over the page you were on, and Back, the back gesture with its preview, and a swipe from the left edge slide it away again. At Inbox, Today or Upcoming the swipe from the left edge opens the menu. The other pages, their sheets and their menus stay the same.
+**Settings → Appearance → Native screens** lets the app itself draw the tab bar, the add button and the moves between screens on a phone. A task or a project slides in over the page you were on, and Back, the back gesture with its preview, and a swipe from the left edge slide it away again. At Inbox, Today or Upcoming the swipe from the left edge opens the menu. The other pages, their sheets and their menus stay the same.
 
 It is on at first and applies to this device only, at once. To go back to the web app's own look, turn the switch off.
 
@@ -251,13 +251,13 @@ In all four, a task looks as it does in the app: its circle in the colour of its
 
 The widgets list the tasks the app's own lists show: open subtasks you [kept](keep-open-subtasks.md) when completing their parent stay out, and so do tasks of archived or trashed projects. They cover every workspace of your account, except Inbox, which follows the workspace you are in.
 
-**Completed** shows how many tasks you completed today and a bar for each of the last 7 days (counted as in [Statistics](statistics.md), which a tap opens), and **Quick add** opens the app's quick add.
+**Completed** shows how many tasks you completed today and a bar for each of the last 7 days (counted as in [Statistics](statistics.md), which a tap opens), and **Quick add** opens the app's quick add. **Add** beside **Home screen widget** in **Settings → Capture** places the Quick add widget without looking for it, where your home screen app allows it.
 
 The widgets follow the phone's light or dark mode, and show what the app last saw: it refreshes them while it is open and about once an hour in the background. While an encrypted account is locked, the Today, Upcoming, Inbox and Project widgets show only counts, without circles, the Calendar widget shows the month without dots, and the Completed widget only today's number.
 
 ## Quick add in the notifications
 
-To add tasks from any app, turn on **Settings → Capture → Quick add → Quick add notification → On this phone**. It is off until you turn it on, and it is set per phone. On Android 13 and later, the app asks to send notifications the first time; if you refuse, the switch stays off until you allow notifications for OpenTodo in Android's settings. If you turn off the **Quick add** channel there, the switch reads off too.
+To add tasks from any app, turn on **Settings → Capture → Fastest on this device → Quick add notification**. It is off until you turn it on, and it is set per phone. On Android 13 and later, the app asks to send notifications the first time; if you refuse, the switch stays off until you allow notifications for OpenTodo in Android's settings. If you turn off the **Quick add** channel there, the switch reads off too.
 
 A silent notification then stays in the notification shade, on its own **Quick add** channel:
 

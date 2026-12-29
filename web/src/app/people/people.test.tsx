@@ -17,11 +17,18 @@ import { click, render, type, waitFor } from '../../ui/test-utils'
 import EventPeople from '../calendar/EventPeople'
 import { ImportPeople } from './ImportPeople'
 import { PersonForm } from './PersonForm'
+import { closePanel, usePanel } from '../panel'
 import { LoanForm } from './LoanForm'
 import PeopleScreen from './PeopleScreen'
 import { setPeopleView } from './peopleViewStore'
 import { createNote } from '../../lib/noteOps'
 import TodayPeople from './TodayPeople'
+
+/** The shell's panel slot, as PanelHost draws a custom occupant. */
+function Slot() {
+  const o = usePanel()
+  return o?.kind === 'custom' ? <>{o.render()}</> : null
+}
 
 let n = 0
 beforeEach(async () => {
@@ -402,6 +409,30 @@ describe('In touch', () => {
     await r.unmount()
   })
 
+  // today-talk-topic: what to talk about instead of how long it has been
+  it('Today says what to talk about with someone it is time to hear from', async () => {
+    await setPeopleOn(true)
+    await mutate('circle', 'c1', { name: 'Friends', every: 7, position: 1 })
+    const marta = await say('Marta', { circle_ids: ['c1'], heard_on: addDaysISO(today, -90) })
+    const luca = await say('Luca', { circle_ids: ['c1'], heard_on: addDaysISO(today, -35) })
+    await addTaskWith((await db.people.get(marta))!, 'talk', 'Ask how the move went')
+    await addTaskWith((await db.people.get(marta))!, 'talk', 'The wedding photos')
+    await addTaskWith((await db.people.get(luca))!, 'about', 'Return his drill')
+    const move = (await db.tasks.toArray()).find((x) => x.title === 'Ask how the move went')!
+    const r = await render(<TodayPeople today={today} />)
+    const pill = (id: string) => r.container.querySelector<HTMLElement>(`[data-today-person="${id}"]`)
+    await waitFor(() => !!pill(marta)?.querySelector('[data-today-topic]'), 'her topic')
+    expect(pill(marta)!.querySelector('[data-today-topic]')!.textContent).toBe('Ask how the move went+1')
+    expect(pill(marta)!.textContent).not.toContain('months ago')
+    pill(marta)!.querySelector('button')!.focus()
+    await waitFor(() => !!document.querySelector('[role="tooltip"]')?.textContent?.includes('3 months ago'), 'how long it has been, on focus')
+    expect(pill(luca)!.querySelector('[data-today-topic]')).toBeNull()
+    expect(pill(luca)!.textContent).toContain('5 weeks ago')
+    await mutate('task', move.id, { completed_at: Date.now() })
+    await waitFor(() => pill(marta)?.querySelector('[data-today-topic]')?.textContent === 'The wedding photos', 'the next topic')
+    await r.unmount()
+  })
+
   it("a person's page says what is kept, and takes a rhythm of their own and a pause", async () => {
     await setPeopleOn(true)
     await mutate('circle', 'c1', { name: 'Family', every: 7, position: 1 })
@@ -457,6 +488,23 @@ describe('In touch', () => {
     const day = await render(<TodayPeople today={today} />)
     expect(day.container.querySelector('[data-today-person]')).toBeNull()
     await day.unmount()
+  })
+
+  it('edits a person in the side panel, not in a dialog (person-edit-panel)', async () => {
+    await setPeopleOn(true)
+    const tom = await say('Tom', {})
+    const r = await render(<><PeopleScreen id={tom} /><Slot /></>)
+    const at = <T extends Element>(q: string) => document.querySelector<T>(q)!
+    await waitFor(() => !!at('[data-person-edit]'), 'his page')
+    await click(at('[data-person-edit]'))
+    await waitFor(() => !!at('[data-panel-frame="person-form"] [data-person-form="panel"]'), 'the panel')
+    expect(document.querySelector('[role="dialog"]')).toBeNull()
+    await type(at<HTMLInputElement>('[data-person-name]'), 'Tom Rossi')
+    await click(at('[data-person-save]'))
+    await waitFor(async () => (await db.people.get(tom))!.name === 'Tom Rossi', 'saved')
+    await waitFor(() => !at('[data-panel-frame]'), 'closed')
+    await r.unmount()
+    closePanel()
   })
 
   it('keeps a birthday without a year, and does not save a day that is none', async () => {

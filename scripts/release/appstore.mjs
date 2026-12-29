@@ -374,15 +374,28 @@ export async function retireOldestCertificate(call, { log = defaultLog } = {}) {
       runs.set(c.id, run)
     }
   }
-  const oldest = [...runs.values()].sort((a, b) => a.created - b.created || a.id.localeCompare(b.id))[0]
-  if (!oldest) return null
   const gone = (err) => {
     if (err.status !== 404) throw err
   }
-  await call(`revoking certificate ${oldest.id}`, 'DELETE', `/v1/certificates/${oldest.id}`).catch(gone)
-  for (const id of oldest.profileIds) await call(`deleting profile ${id}`, 'DELETE', `/v1/profiles/${id}`).catch(gone)
-  log('notice', `at Apple's limit of distribution certificates: revoked ${oldest.id}, made by an earlier run, and deleted its ${oldest.profileIds.length} profiles`)
-  return oldest.id
+  // A certificate already revoked (or expired) keeps its profiles until they are deleted, and Apple
+  // refuses to revoke it again ("not in an issued state", v1.33.0): delete those profiles, so no
+  // later run picks it again, and go on to the next oldest.
+  const notIssued = (err) => err.status === 409 && /not in an? "?issued"? state/i.test(`${err.detail ?? ''} ${err.message ?? ''}`)
+  for (const run of [...runs.values()].sort((a, b) => a.created - b.created || a.id.localeCompare(b.id))) {
+    let stale = false
+    await call(`revoking certificate ${run.id}`, 'DELETE', `/v1/certificates/${run.id}`).catch((err) => {
+      if (notIssued(err)) stale = true
+      else gone(err)
+    })
+    for (const id of run.profileIds) await call(`deleting profile ${id}`, 'DELETE', `/v1/profiles/${id}`).catch(gone)
+    if (stale) {
+      log('notice', `certificate ${run.id}, made by an earlier run, was no longer in use: deleted its ${run.profileIds.length} profiles`)
+      continue
+    }
+    log('notice', `at Apple's limit of distribution certificates: revoked ${run.id}, made by an earlier run, and deleted its ${run.profileIds.length} profiles`)
+    return run.id
+  }
+  return null
 }
 
 /** Revokes the certificate and deletes the profiles `prepareSigning` recorded, for a run that uploaded nothing. Missing ones are fine. */

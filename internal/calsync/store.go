@@ -30,19 +30,22 @@ const connColumns = `id, user_id, provider, name, server_url, username, principa
 	last_error_at, COALESCE(stopped_reason,''), last_run, created_at, updated_at,
 	COALESCE((SELECT scope FROM calsync_scopes WHERE connection_id = calsync_connections.id), ''),
 	(SELECT assistants FROM calsync_event_edit WHERE connection_id = calsync_connections.id),
-	COALESCE((SELECT json_group_array(address) FROM calsync_account_addresses WHERE connection_id = calsync_connections.id), '[]')`
+	COALESCE((SELECT json_group_array(address) FROM calsync_account_addresses WHERE connection_id = calsync_connections.id), '[]'),
+	EXISTS(SELECT 1 FROM calsync_read_only WHERE connection_id = calsync_connections.id)`
 
 func scanConn(row interface{ Scan(...any) error }) (Connection, error) {
 	var c Connection
 	var cals, reads, run, scope, addrs string
-	var dateOnly, enabled int
+	var dateOnly, enabled, readOnly int
 	var lastSync, lastSuccess, lastErrAt, edits sql.NullInt64
 	if err := row.Scan(&c.ID, &c.UserID, &c.Provider, &c.Name, &c.ServerURL, &c.Username, &c.PrincipalURL, &c.HomeURL, &cals, &c.TargetURL, &reads,
 		&dateOnly, &c.SyncToken, &c.CTag, &enabled, &c.NextSyncAt, &c.BackoffSeconds, &lastSync, &lastSuccess, &c.LastError,
-		&lastErrAt, &c.StoppedReason, &run, &c.CreatedAt, &c.UpdatedAt, &scope, &edits, &addrs); err != nil {
+		&lastErrAt, &c.StoppedReason, &run, &c.CreatedAt, &c.UpdatedAt, &scope, &edits, &addrs, &readOnly); err != nil {
 		return Connection{}, err
 	}
-	c.EditEvents, c.AssistantEdits = edits.Valid, edits.Valid && edits.Int64 == 1
+	c.ReadOnly = readOnly == 1
+	// A read-only connection never edits events, whatever a row says.
+	c.EditEvents, c.AssistantEdits = edits.Valid && !c.ReadOnly, edits.Valid && edits.Int64 == 1 && !c.ReadOnly
 	_ = json.Unmarshal([]byte(addrs), &c.Addresses)
 	c.IncludeDateOnly, c.Enabled = dateOnly == 1, enabled == 1
 	c.Scope = syncscope.Parse(scope)
@@ -192,6 +195,10 @@ type Patch struct {
 	// (calendar-event-edits D12); turning EditEvents off turns both off.
 	EditEvents     *bool
 	AssistantEdits *bool
+	// ReadOnly true writes tasks into no calendar (calsync-read-only): it
+	// clears the target like a new target would, and turns event edits off. A
+	// new TargetURL ends it.
+	ReadOnly *bool
 }
 
 // Update applies a patch. A new scope makes the connection due now; a new target forgets the old calendar's links, sync
@@ -215,6 +222,12 @@ func (s *Store) Update(ctx context.Context, userID, id string, p Patch) (*Connec
 	if p.Name != nil {
 		set, args = append(set, "name = ?"), append(args, *p.Name)
 	}
+	readOnly := p.ReadOnly != nil && *p.ReadOnly
+	if readOnly {
+		// Write into no calendar: forget the target as a new target would.
+		empty := ""
+		p.TargetURL = &empty
+	}
 	if p.TargetURL != nil && *p.TargetURL != cur.TargetURL {
 		set = append(set, "target_url = ?", "sync_token = ''", "ctag = ''")
 		args = append(args, *p.TargetURL)
@@ -225,6 +238,22 @@ func (s *Store) Update(ctx context.Context, userID, id string, p Patch) (*Connec
 			return nil, err
 		}
 		if _, err := tx.ExecContext(ctx, `DELETE FROM calsync_cursors WHERE connection_id = ?`, id); err != nil {
+			return nil, err
+		}
+		due = true
+	}
+	if readOnly && !cur.ReadOnly {
+		for _, q := range []string{`INSERT OR IGNORE INTO calsync_read_only(connection_id) VALUES(?)`,
+			`DELETE FROM calsync_event_edit WHERE connection_id = ?`, `DELETE FROM calsync_project_targets WHERE connection_id = ?`,
+			`DELETE FROM calsync_target_state WHERE connection_id = ?`} {
+			if _, err := tx.ExecContext(ctx, q, id); err != nil {
+				return nil, err
+			}
+		}
+		due = true
+	}
+	if !readOnly && cur.ReadOnly && (p.ReadOnly != nil || (p.TargetURL != nil && *p.TargetURL != "")) {
+		if _, err := tx.ExecContext(ctx, `DELETE FROM calsync_read_only WHERE connection_id = ?`, id); err != nil {
 			return nil, err
 		}
 		due = true
@@ -254,8 +283,10 @@ func (s *Store) Update(ctx context.Context, userID, id string, p Patch) (*Connec
 			}
 		}
 	}
-	if err := saveEditOptions(ctx, tx, id, cur, p); err != nil {
-		return nil, err
+	if !readOnly {
+		if err := saveEditOptions(ctx, tx, id, cur, p); err != nil {
+			return nil, err
+		}
 	}
 	if due {
 		set = append(set, "next_sync_at = ?", "backoff_seconds = 0")
@@ -313,7 +344,8 @@ func (s *Store) Delete(ctx context.Context, userID, id string) error {
 // syncable is the condition of a connection that cycles run for.
 // syncable: on, not stopped, with a target, of an active account (a
 // deactivated account's connection waits until it is reactivated).
-const syncable = `enabled = 1 AND stopped_reason IS NULL AND target_url != ''
+const syncable = `enabled = 1 AND stopped_reason IS NULL
+	AND (target_url != '' OR id IN (SELECT connection_id FROM calsync_read_only))
 	AND user_id NOT IN (SELECT user_id FROM user_status WHERE deactivated_at IS NOT NULL)`
 
 // Due lists the connections to sync now.

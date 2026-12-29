@@ -1,0 +1,1 @@
+- **Show a private calendar without OpenTodo writing to it.** In **Settings → Integrations → Calendars → Sync**, choose **None** under **Write tasks into**: the account's chosen calendars appear in Day and Week and nothing is ever written to the account, so a read-only app password (Fastmail's, for example) is enough.
