@@ -1,1 +1,0 @@
-- **Reminders follow you to another time zone.** A reminder for a task due at 09:00 rings at 09:00 where you are, not at the moment it had in the zone where it was set. Tasks fixed to a time zone, absolute and snoozed reminders keep their moment ([#3706](https://github.com/OpenTodoApp/OpenTodo/issues/3706)).
