@@ -206,15 +206,7 @@ func self(s string) string { return s }
 // mergeDates is the days of both. One birthday stays: the same day with its year,
 // else the kept person's, and the other is returned.
 func mergeDates(a, b []opsync.PersonDate) (dates []opsync.PersonDate, other string) {
-	born := func(days []opsync.PersonDate) string {
-		for _, d := range days {
-			if d.Kind == "birthday" {
-				return d.Date
-			}
-		}
-		return ""
-	}
-	mine, theirs := born(a), born(b)
+	mine, theirs := bornOn(a), bornOn(b)
 	stays := cmp.Or(mine, theirs)
 	if mine != "" && theirs != "" && mine != theirs {
 		same := mine[len(mine)-5:] == theirs[len(theirs)-5:]

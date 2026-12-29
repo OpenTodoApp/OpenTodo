@@ -633,6 +633,7 @@
           "add": "bool",
           "address": "string",
           "all": "bool",
+          "update": "bool",
           "user": "string"
         },
         "output": {
