@@ -345,12 +345,23 @@ describe('shell address actions', () => {
     takeQuickAddDraft()
   })
 
+  it('cleans the preset address immediately and refuses a missing project without opening a draft', async () => {
+    history.replaceState(null, '', '/?add=Milk&project=gone&label=a&label=b&priority=1&due=today&keep=x#part')
+    const open = vi.fn(() => true)
+    const result = handleShellUrl(open)
+    expect(location.search + location.hash).toBe('?keep=x#part')
+    await expect(result).rejects.toThrow('That project is not available any more.')
+    expect(open).not.toHaveBeenCalled()
+    expect(takeQuickAddDraft()).toBeNull()
+    expect(await db.tasks.count()).toBe(0)
+  })
+
   it('add prefills quick add without creating a task, and leaves the address clean', async () => {
     history.replaceState(null, '', '/?add=Call%20the%20plumber%20tomorrow%209am')
     let opened = 0
-    const action = await handleShellUrl(() => { opened++; return true })
-    expect(action).toEqual({ kind: 'add', text: 'Call the plumber tomorrow 9am' })
-    expect(opened).toBe(1)
+    const action = handleShellUrl(() => { opened++; return true })
+    expect(opened).toBe(1) // Plain Add does not wait for the preset reader.
+    expect(await action).toEqual({ kind: 'add', text: 'Call the plumber tomorrow 9am' })
     expect(takeQuickAddDraft()?.text).toBe('Call the plumber tomorrow 9am')
     expect(takeQuickAddDraft()).toBeNull()
     expect(location.search).toBe('')

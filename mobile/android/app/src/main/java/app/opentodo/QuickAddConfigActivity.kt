@@ -45,13 +45,21 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.core.content.pm.ShortcutInfoCompat
+import androidx.core.content.pm.ShortcutManagerCompat
+import androidx.core.graphics.drawable.IconCompat
 import androidx.core.view.WindowCompat
+import androidx.lifecycle.lifecycleScope
 import app.opentodo.kit.Kit
 import app.opentodo.kit.KitTheme
 import app.opentodo.kit.ProvideKit
 import app.opentodo.kit.Sheet
 import app.opentodo.kit.ThemeStore
 import app.opentodo.kit.Tokens
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.util.UUID
 
 /**
  * Configures a Quick add home-screen widget (APPWIDGET_CONFIGURE) or creates a
@@ -61,6 +69,7 @@ import app.opentodo.kit.Tokens
 class QuickAddConfigActivity : ComponentActivity() {
     private var widgetId = AppWidgetManager.INVALID_APPWIDGET_ID
     private var shortcutMode = false
+    private var creatingShortcut = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -97,33 +106,44 @@ class QuickAddConfigActivity : ComponentActivity() {
                             onDismiss = { finish() },
                             onSave = { preset ->
                                 if (shortcutMode) {
-                                    // A launcher starts this result under its own UID. Keep its explicit entry point exported.
-                                    val launch = WidgetStore.openIntent(this@QuickAddConfigActivity, preset.path())
-                                        .setClass(this@QuickAddConfigActivity, MainActivity::class.java)
-                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                                    val title = preset.displayTitle(model, getString(R.string.widget_quick_add_label))
-                                    @Suppress("DEPRECATION")
-                                    val out = Intent()
-                                        .putExtra(Intent.EXTRA_SHORTCUT_INTENT, launch)
-                                        .putExtra(Intent.EXTRA_SHORTCUT_NAME, title)
-                                        .putExtra(
-                                            Intent.EXTRA_SHORTCUT_ICON_RESOURCE,
-                                            Intent.ShortcutIconResource.fromContext(this@QuickAddConfigActivity, R.drawable.ic_shortcut_add),
-                                        )
-                                    setResult(RESULT_OK, out)
+                                    saveShortcut(preset, preset.displayTitle(model, getString(R.string.widget_quick_add_label)))
                                 } else {
                                     prefs.setWidgetTheme(widgetId, selectedTheme)
                                     prefs.setWidgetQuickAdd(widgetId, if (preset.isEmpty()) null else preset.toJson())
                                     QuickAddWidget.draw(this@QuickAddConfigActivity, manager, intArrayOf(widgetId))
                                     setResult(RESULT_OK, widgetResult())
+                                    finish()
                                 }
-                                finish()
                             },
                         )
                     }
                 }
             },
         )
+    }
+
+    private fun saveShortcut(preset: QuickAddPreset, title: String) {
+        if (creatingShortcut) return
+        creatingShortcut = true
+        // Launchers open the shortcut under their own UID. Keep the explicit exported entry point.
+        val launch = WidgetStore.openIntent(this, preset.path())
+            .setClass(this, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        val shortcut = ShortcutInfoCompat.Builder(this, "quick-add-" + UUID.randomUUID())
+            .setShortLabel(title)
+            .setIcon(IconCompat.createWithResource(this, R.drawable.ic_shortcut_add))
+            .setIntent(launch)
+            .build()
+        lifecycleScope.launch {
+            // Launcher3 needs a system pin request. AndroidX also includes the legacy shortcut extras.
+            val result = withContext(Dispatchers.IO) {
+                ShortcutManagerCompat.createShortcutResultIntent(applicationContext, shortcut)
+            }
+            if (!isFinishing) {
+                setResult(RESULT_OK, result)
+                finish()
+            }
+        }
     }
 
     private fun widgetResult(): Intent = Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
