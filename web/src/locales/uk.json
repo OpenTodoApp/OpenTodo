@@ -8916,5 +8916,12 @@
   "{n, plural, one {# time} other {# times}}": "{n, plural, one {# раз} few {# рази} many {# разів} other {# рази}}",
   "{often} {when}, {end}": "{often} {when}, {end}",
   "{often}, {end}": "{often}, {end}",
-  "{ordinal, select, first {First} second {Second} third {Third} fourth {Fourth} other {Last}}": "{ordinal, select, first {Перший} second {Другий} third {Третій} fourth {Четвертий} other {Останній}}"
+  "{ordinal, select, first {First} second {Second} third {Third} fourth {Fourth} other {Last}}": "{ordinal, select, first {Перший} second {Другий} third {Третій} fourth {Четвертий} other {Останній}}",
+  "Agent access to all projects changed": "Доступ агента до всіх проєктів змінено",
+  "Agent left out of a project changed": "Виключення агента з проєкту змінено",
+  "All your projects in {workspace}": "Усі ваші проєкти в {workspace}",
+  "Leave out": "Виключити",
+  "Leave out {name}": "Виключити {name}",
+  "workspace access": "доступ до робочого простору",
+  "{agent} works in all your projects in {workspace}": "{agent} працює в усіх ваших проєктах у {workspace}"
 }

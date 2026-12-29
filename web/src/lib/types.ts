@@ -2395,6 +2395,7 @@ export const AUDIT_EVENT_NAMES = [
   'workspace_invite.created', 'workspace_invite.accepted', 'workspace_invite.revoked',
   'member_invitation.created', 'member_invitation.accepted', 'member_invitation.declined', 'member_invitation.cancelled',
   'agent.created', 'agent.renamed', 'agent.disabled', 'agent.reactivated', 'agent.deleted',
+  'agent.workspace_access', 'agent.left_out',
   'calendar_connection.created', 'calendar_connection.updated', 'calendar_connection.deleted', 'calendar_event.changed', 'contacts.read',
   'project.agent_access',
   'task_page.published', 'task_page.revoked',
@@ -2603,6 +2604,13 @@ export interface AgentAccount {
   ownerId: string
   createdAt: number
   disabledAt?: number
+}
+
+/** An agent account's access to all your projects of one workspace (agent-project-access). */
+export interface AgentWorkspaceAccess {
+  workspaceId: string
+  allProjects: boolean
+  leftOut: string[]
 }
 
 /** An agent account's A2A connection as the API shows it: whether a credential is set, never the credential. */

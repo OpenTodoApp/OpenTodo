@@ -8916,5 +8916,12 @@
   "{n, plural, one {# time} other {# times}}": "{n, plural, one {# raz} few {# razy} many {# razy} other {# raza}}",
   "{often} {when}, {end}": "{often} {when}, {end}",
   "{often}, {end}": "{often}, {end}",
-  "{ordinal, select, first {First} second {Second} third {Third} fourth {Fourth} other {Last}}": "{ordinal, select, first {Pierwszy} second {Drugi} third {Trzeci} fourth {Czwarty} other {Ostatni}}"
+  "{ordinal, select, first {First} second {Second} third {Third} fourth {Fourth} other {Last}}": "{ordinal, select, first {Pierwszy} second {Drugi} third {Trzeci} fourth {Czwarty} other {Ostatni}}",
+  "Agent access to all projects changed": "Zmieniono dostęp agenta do wszystkich projektów",
+  "Agent left out of a project changed": "Zmieniono wykluczenie agenta z projektu",
+  "All your projects in {workspace}": "Wszystkie twoje projekty w {workspace}",
+  "Leave out": "Wyklucz",
+  "Leave out {name}": "Wyklucz {name}",
+  "workspace access": "dostęp do obszaru roboczego",
+  "{agent} works in all your projects in {workspace}": "{agent} pracuje we wszystkich twoich projektach w {workspace}"
 }

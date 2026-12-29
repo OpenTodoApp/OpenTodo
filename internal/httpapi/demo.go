@@ -143,6 +143,17 @@ func projectAgentAccessPath(p string) bool {
 	return len(parts) == 2 && parts[1] == "agent-access"
 }
 
+// projectAgentLeftOutPath matches /api/v1/projects/{id}/agents/{agentId}/left-out
+// (OpenSpec `agent-project-access`).
+func projectAgentLeftOutPath(p string) bool {
+	rest, ok := strings.CutPrefix(p, "/api/v1/projects/")
+	if !ok {
+		return false
+	}
+	parts := strings.Split(rest, "/")
+	return len(parts) == 4 && parts[1] == "agents" && parts[3] == "left-out"
+}
+
 // taskPage matches /api/v1/tasks/{id}/page[/...] (OpenSpec `task-pages`).
 func taskPage(p string) bool {
 	rest, ok := strings.CutPrefix(p, "/api/v1/tasks/")
@@ -281,6 +292,8 @@ var demoRules = []demoRule{
 	{"AI assistants (MCP)", true, prefix("/api/v1/me/oauth-grants")},
 	// Keeping a project away from assistants (agent-planning-fields D9).
 	{"AI assistants (MCP)", true, projectAgentAccessPath},
+	// Leaving an agent with workspace access out of a project (agent-project-access).
+	{"Agent accounts", true, projectAgentLeftOutPath},
 	// The device relay serves encrypted accounts' MCP calls (mcp-device-relay):
 	// every method, like /mcp itself.
 	{"AI assistants (MCP)", false, prefix("/api/v1/relay")},
