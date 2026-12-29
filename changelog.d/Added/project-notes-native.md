@@ -1,0 +1,1 @@
+- **A project's notes in the iPhone and Android apps.** The project's notes show after its tasks on the native project screen too; a tap opens the note.

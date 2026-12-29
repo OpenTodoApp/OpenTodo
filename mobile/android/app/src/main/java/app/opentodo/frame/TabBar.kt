@@ -67,6 +67,8 @@ class FrameUi {
     var current by mutableStateOf<ShellTab?>(null)
     /** The bar ends with Projects (calm-mobile D2): false only for a web app whose `chrome` does not say so. */
     var projects by mutableStateOf(true)
+    /** The frame draws the tablet layout, whose rail has Search: the lists' headers then leave it out. */
+    var tablet by mutableStateOf(false)
     /** The person's places (tab-bar-places D6): null while the web app sends none, then [tabs] and Projects. */
     var bar by mutableStateOf<List<ShellBarItem>?>(null)
     /** The id of the place whose screen is open, from `navigated.barItem`. */

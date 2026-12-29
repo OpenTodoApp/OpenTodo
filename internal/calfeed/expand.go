@@ -23,6 +23,8 @@ type Occurrence struct {
 	// Repeats: the occurrence belongs to a repeating series (an RRULE or
 	// RDATE, or a RECURRENCE-ID override), event-linked-tasks D1.
 	Repeats bool
+	// GuestList is who is in it (people-in-meetings D1), shared by a series.
+	GuestList []Guest
 }
 
 // Window is the span occurrences are kept for: they must overlap [From, To).
@@ -204,7 +206,7 @@ func occurrence(ev Event, start Point) Occurrence {
 	if end.T.Before(start.T) {
 		end.T = start.T
 	}
-	return Occurrence{UID: ev.UID, Summary: ev.Summary, Location: ev.Location, Start: start, End: end, AllDay: start.AllDay, Free: ev.Free}
+	return Occurrence{UID: ev.UID, Summary: ev.Summary, Location: ev.Location, Start: start, End: end, AllDay: start.AllDay, Free: ev.Free, GuestList: ev.GuestList}
 }
 
 // sortKey orders occurrences; floating and all-day times sort by their wall time.

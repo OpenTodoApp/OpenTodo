@@ -93,6 +93,11 @@ final class KitTheme {
     var radius: ShellRadius { current?.radius ?? Self.defaultRadius }
     var density: ShellDensity { current?.density ?? .comfortable }
     var typeface: ShellTypeface { current?.typeface ?? .inter }
+    /// The device's text size from Settings → Appearance, within 85 % to 200 % like the web app's; nil follows Dynamic Type.
+    var textScale: CGFloat? {
+        guard let s = current?.textScale, s.isFinite, s > 0 else { return nil }
+        return CGFloat(min(2, max(0.85, s)))
+    }
 
     /// `#rrggbb` or `#rrggbbaa` as RGBA; nil for anything else.
     static func rgba(_ hex: String) -> UInt32? {

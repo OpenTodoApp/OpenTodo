@@ -233,7 +233,8 @@ func (s *Server) agentReplay(w http.ResponseWriter, r *http.Request, c agenttool
 	var crid string
 	_ = json.Unmarshal(args["client_request_id"], &crid)
 	target := agenttools.KeyedChange(c, crid, entity, 0)
-	plans, err := s.agentTools.PlanAll(ctx, c, calls)
+	// Planned again only to compare: no address is searched (agent-locations).
+	plans, err := s.agentTools.PlanAll(agenttools.WithoutLookups(ctx), c, calls)
 	if err != nil {
 		// Planning errors are reported by the real call (and audited there).
 		return false

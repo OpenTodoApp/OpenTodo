@@ -19,15 +19,18 @@ import { t } from './i18n'
 import { liveSnapshot } from './liveSnapshot'
 import { resettable } from './moduleState'
 import { everyTask, taskIndexOf } from './liveTasks'
-import { linksIn, type LinkKind } from './noteLinkGrammar'
+import { linksIn, type LinkKind, type SourceKind } from './noteLinkGrammar'
 import { noteText, updatedOf } from './noteList'
 import { stripMarkdown } from './noteSearch'
-import type { Note, Project, Task } from './types'
+import { peopleEnabled } from './peoplePrefs'
+import { namedPeople } from './persons'
+import type { Note, Person, Project, Task } from './types'
+import { USER_PREFS_ID } from './userPrefs'
 
-export { linksIn, type LinkKind }
+export { linksIn, type LinkKind, type SourceKind }
 
-/** An address of this app that names an item: `?note=<id>`, `?task=<id>` or `?project=<id>`. */
-const HREF = /^\?(note|task|project)=([A-Za-z0-9_-]+)$/
+/** An address of this app that names an item: `?note=<id>`, `?task=<id>`, `?project=<id>` or `?person=<id>`. */
+const HREF = /^\?(note|task|project|person)=([A-Za-z0-9_-]+)$/
 
 /** The target of an internal link address, or null for any other address. */
 export function refOf(href: string): { kind: LinkKind; id: string } | null {
@@ -58,6 +61,8 @@ export const noteTitle = (title: string | undefined): string => title?.trim() ||
 
 const projectRows = liveSnapshot('link projects', () => db.projects.toArray())
 const noteRows = liveSnapshot('link notes', () => db.notes.toArray())
+/** The saved people whose name this device can read; nobody while People is off (people-in-notes D2). */
+const peopleRows = liveSnapshot('link people', async () => (peopleEnabled(await db.userPrefs.get(USER_PREFS_ID)) ? namedPeople(await db.people.toArray()) : []))
 
 export interface World {
   tasks: readonly Task[]
@@ -66,6 +71,8 @@ export interface World {
   projectById: Map<string, Project>
   notes: readonly Note[]
   noteById: Map<string, Note>
+  people: readonly Person[]
+  personById: Map<string, Person>
 }
 
 let world: World | null = null
@@ -74,11 +81,12 @@ const listeners = new Set<() => void>()
 let unsubs: (() => void)[] = []
 
 /** The rows as the index and resolution read them; `prev` lends the maps of rows that did not change. */
-export function worldOf(tasks: readonly Task[], projects: readonly Project[], notes: readonly Note[], prev?: World | null): World {
+export function worldOf(tasks: readonly Task[], projects: readonly Project[], notes: readonly Note[], prev?: World | null, people: readonly Person[] = prev?.people ?? []): World {
   return {
     tasks, taskById: taskIndexOf(tasks),
     projects, projectById: prev?.projects === projects ? prev.projectById : new Map(projects.map((p) => [p.id, p])),
     notes, noteById: prev?.notes === notes ? prev.noteById : new Map(notes.map((n) => [n.id, n])),
+    people, personById: prev?.people === people ? prev.personById : new Map([...people.flatMap((p) => (p.merged_ids ?? []).map((id): [string, Person] => [id, p])), ...people.map((p): [string, Person] => [p.id, p])]),
   }
 }
 
@@ -86,9 +94,10 @@ function read(): World | null {
   const tasks = everyTask.read()
   const projects = projectRows.read()
   const notes = noteRows.read()
-  if (!tasks || !projects || !notes) return null
-  if (world && world.tasks === tasks && world.projects === projects && world.notes === notes) return world
-  world = worldOf(tasks, projects, notes, world)
+  const people = peopleRows.read()
+  if (!tasks || !projects || !notes || !people) return null
+  if (world && world.tasks === tasks && world.projects === projects && world.notes === notes && world.people === people) return world
+  world = worldOf(tasks, projects, notes, world, people)
   return world
 }
 
@@ -103,7 +112,7 @@ function changed(): void {
 function subscribe(fn: () => void): () => void {
   listeners.add(fn)
   if (listeners.size === 1) {
-    unsubs = [everyTask.subscribe(changed), projectRows.subscribe(changed), noteRows.subscribe(changed), onEncryptionChange(onLock)]
+    unsubs = [everyTask.subscribe(changed), projectRows.subscribe(changed), noteRows.subscribe(changed), peopleRows.subscribe(changed), onEncryptionChange(onLock)]
     changed()
   }
   return () => {
@@ -148,6 +157,10 @@ export function resolveIn(w: World, kind: LinkKind, id: string): Target | null {
     const p = w.projectById.get(id)
     return p && !p.deleted_at ? { kind, id, title: p.name, projectId: p.id, done: !!p.archived } : null
   }
+  if (kind === 'person') {
+    const p = w.personById.get(id)
+    return p ? { kind, id: p.id, title: p.name, projectId: null, done: false } : null
+  }
   const n = w.noteById.get(id)
   return n && !n.deleted_at && !projectGone(w, n.project_id) ? { kind, id, title: noteTitle(n.title), projectId: n.project_id, done: false } : null
 }
@@ -172,7 +185,7 @@ export function projectName(id: string | null | undefined): string | null {
 }
 
 /** The rows the index and the picker read (null until loaded). */
-export function linkRows(): Pick<World, 'tasks' | 'projects' | 'notes'> | null {
+export function linkRows(): Pick<World, 'tasks' | 'projects' | 'notes' | 'people'> | null {
   return read()
 }
 
@@ -180,7 +193,7 @@ export function linkRows(): Pick<World, 'tasks' | 'projects' | 'notes'> | null {
 
 interface Source {
   key: string
-  kind: LinkKind
+  kind: SourceKind
   id: string
   row: Task | Project | Note
   text: string
@@ -189,7 +202,7 @@ interface Source {
 
 /** One row of Linked references. */
 export interface Reference {
-  kind: LinkKind
+  kind: SourceKind
   id: string
   title: string
   projectId: string | null
@@ -309,7 +322,7 @@ export class LinkIndex {
     return out
   }
 
-  private put(kind: LinkKind, id: string, row: Task | Project | Note): void {
+  private put(kind: SourceKind, id: string, row: Task | Project | Note): void {
     const key = `${kind}:${id}`
     const text = noteText(row)
     const old = this.sources.get(key)
@@ -382,9 +395,9 @@ export class LinkIndex {
     return out
   }
 
-  /** Calls `fn` once per link of the index, source key then target key (notes-graph-page D2: the graph's lines). */
+  /** Calls `fn` once per link of the index, source key then target key (notes-graph-page D2: the graph's lines; never a person, people-in-notes D4). */
   forEachLink(fn: (source: string, target: string) => void): void {
-    for (const s of this.sources.values()) for (const tk of s.targets) if (tk !== s.key) fn(s.key, tk)
+    for (const s of this.sources.values()) for (const tk of s.targets) if (tk !== s.key && !tk.startsWith('person:')) fn(s.key, tk)
   }
 
   /**
@@ -406,12 +419,13 @@ export class LinkIndex {
 
   /** The items linking to `kind:id` the device can read, most recently changed first. */
   references(kind: LinkKind, id: string): Reference[] {
-    const keys = this.reverse.get(`${kind}:${id}`)
-    if (!keys) return []
     const self = `${kind}:${id}`
+    // The links to those merged into a person are theirs too (people-merge D3).
+    const ids = [id, ...(kind === 'person' && this.built?.personById.get(id)?.merged_ids || [])]
+    const keys = new Map(ids.reverse().flatMap((to) => [...(this.reverse.get(`${kind}:${to}`) ?? [])].map((key): [string, string] => [key, to])))
     const title = this.built ? resolveIn(this.built, kind, id)?.title : undefined
     const out: Reference[] = []
-    for (const key of keys) {
+    for (const [key, to] of keys) {
       if (key === self) continue
       const s = this.sources.get(key)
       if (!s) continue
@@ -421,7 +435,7 @@ export class LinkIndex {
         title: s.kind === 'project' ? r.name : s.kind === 'note' ? noteTitle(r.title) : r.title,
         projectId: s.kind === 'project' ? null : r.project_id ?? null,
         updated: s.kind === 'note' ? updatedOf(r._clock, STANDALONE_FIELDS) || r.created_at || 0 : updatedOf(r._clock, NOTE_FIELDS),
-        snippet: snippetAround(s.text, kind, id, title),
+        snippet: snippetAround(s.text, kind, to, title),
       })
     }
     return out.sort((a, b) => b.updated - a.updated || (a.id < b.id ? -1 : 1))
@@ -430,17 +444,17 @@ export class LinkIndex {
   /**
    * What `kind:id` links to that the device can read, as rows of Linked references
    * with the line around each link in the item's own text, most recently changed
-   * first (notes-graph D5: the List view's Links).
+   * first (notes-graph D5: the List view's Links); never a person (people-in-notes D4).
    */
-  links(kind: LinkKind, id: string): Reference[] {
+  links(kind: SourceKind, id: string): Reference[] {
     const s = this.sources.get(`${kind}:${id}`)
     const w = this.built
     if (!s || !w) return []
     const out: Reference[] = []
     for (const tk of s.targets) {
-      if (tk === s.key) continue
+      if (tk === s.key || tk.startsWith('person:')) continue
       const at = tk.indexOf(':')
-      const k = tk.slice(0, at) as LinkKind
+      const k = tk.slice(0, at) as SourceKind
       const tid = tk.slice(at + 1)
       const target = resolveIn(w, k, tid)
       if (!target) continue
@@ -453,20 +467,20 @@ export class LinkIndex {
   }
 
   /** An item as the index reads it now, with when it last changed; null when unreachable (D4). */
-  target(kind: LinkKind, id: string): (Target & { updated: number }) | null {
+  target(kind: SourceKind, id: string): (Target & { updated: number }) | null {
     const w = this.built
     const target = w ? resolveIn(w, kind, id) : null
     return target && w ? { ...target, updated: changedAt(rowIn(w, kind, id)) } : null
   }
 
   /** Whether `kind:id` links to, or is linked from, an item the device can read (notes-graph D3). */
-  connected(kind: LinkKind, id: string): boolean {
+  connected(kind: SourceKind, id: string): boolean {
     return this.references(kind, id).length > 0 || this.links(kind, id).length > 0
   }
 }
 
 /** The row of an item, for its last change. */
-function rowIn(w: World, kind: LinkKind, id: string): Task | Project | Note | undefined {
+function rowIn(w: World, kind: SourceKind, id: string): Task | Project | Note | undefined {
   return kind === 'task' ? w.taskById.get(id) : kind === 'project' ? w.projectById.get(id) : w.noteById.get(id)
 }
 
@@ -548,7 +562,7 @@ export function useLinkIndex(enabled = true): { index: LinkIndex; version: numbe
 }
 
 /** Whether an item has a link either way now (false while the index is being built, which it starts). */
-export function connectedNow(kind: LinkKind, id: string): boolean {
+export function connectedNow(kind: SourceKind, id: string): boolean {
   const idx = sharedIndex()
   return !!idx?.ready && idx.connected(kind, id)
 }

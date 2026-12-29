@@ -302,6 +302,9 @@ func (s *Store) Success(ctx context.Context, id string, r *Result) error {
 		if err := writeSeries(ctx, tx, id, r.Occurrences); err != nil {
 			return err
 		}
+		if err := writeGuests(ctx, tx, id, r.Occurrences); err != nil {
+			return err
+		}
 	}
 	var refresh any
 	if r.RefreshSeconds != nil {
@@ -427,8 +430,11 @@ type EventRow struct {
 	Rev       string       `json:"rev,omitempty"`
 	Access    *EventAccess `json:"access,omitempty"`
 	ChangedBy *ChangedBy   `json:"changedBy,omitempty"`
+	// Guests are who is in it, set by AddGuests for the reader's own calendars.
+	Guests []Guest `json:"guests,omitempty"`
 	// Ref is the managed join, never served.
-	Ref *ManagedRef `json:"-"`
+	Ref      *ManagedRef `json:"-"`
+	instance string
 }
 
 // EventAccess says whether OpenTodo may change or delete an event, and why not.
@@ -539,6 +545,7 @@ func scanEvent(row interface{ Scan(...any) error }) (EventRow, error) {
 	r.AllDay, r.Free = allDay == 1, free == 1
 	r.Start.Time, r.Start.TZ = nullPtr(st), nullPtr(sz)
 	r.End.Time, r.End.TZ = nullPtr(et), nullPtr(ez)
+	r.instance = instance
 	r.ID = EventID(r.SubscriptionID, r.UID, instance)
 	if conn.Valid {
 		r.Ref = &ManagedRef{ConnectionID: conn.String, CalendarURL: cal.String, Instance: instance, Known: href.Valid,

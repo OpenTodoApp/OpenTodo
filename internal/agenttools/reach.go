@@ -16,7 +16,7 @@ var reachTools = map[string]bool{
 	// Reads.
 	"get_task": true, "list_tasks": true, "search_tasks": true, "today_summary": true,
 	"list_projects": true, "list_sections": true, "list_workspaces": true, "list_icons": true,
-	"list_notes": true, "get_note": true, "search_notes": true, "list_time_entries": true,
+	"list_notes": true, "get_note": true, "search_notes": true, "list_time_entries": true, "list_note_comments": true,
 	// Writes.
 	"create_tasks": true, "update_tasks": true, "move_tasks": true, "schedule_tasks": true,
 	"complete_tasks": true, "reopen_tasks": true, "trash_tasks": true,
@@ -25,6 +25,7 @@ var reachTools = map[string]bool{
 	"create_sections": true, "update_sections": true, "reorder_sections": true,
 	"create_label": true, "update_labels": true,
 	"create_note": true, "update_note": true, "append_to_note": true, "note_to_task": true, "trash_note": true,
+	"reply_to_note_thread": true, "resolve_note_threads": true,
 	"log_time": true, "start_timer": true, "stop_timer": true, "update_time_entries": true,
 }
 

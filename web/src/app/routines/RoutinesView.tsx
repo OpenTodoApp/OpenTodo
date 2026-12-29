@@ -9,6 +9,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../../lib/api'
 import { formatInstant } from '../../lib/dates'
+import { getDemo } from '../../lib/demoState'
 import { msg, t, translatedMap } from '../../lib/i18n'
 import { uuid } from '../../lib/ids'
 import { useOnline } from '../../lib/online'
@@ -38,12 +39,16 @@ import { DisclosureNotice } from '../assistant/DisclosureNotice'
 
 const PAUSE_REASON = translatedMap<string>({ runaway: msg('Paused: it ran too often') })
 
+// A demo instance runs no routine and refuses the routes (demo-mode): its state is known without asking.
+const DEMO_RULES: RulesStatus = { enabled: false, paused: false, rules: {} }
+
 /** The server's state for the page, refreshed when the routines change; null offline. */
 function useRulesStatus(rules: Rule[]): [RulesStatus | null, (s: RulesStatus) => void] {
   const online = useOnline()
   const [status, setStatus] = useState<RulesStatus | null>(null)
   const key = rules.map((r) => `${r.id}:${r.enabled}`).join()
   useEffect(() => {
+    if (getDemo()) { setStatus(DEMO_RULES); return }
     if (!online) { setStatus(null); return }
     api.myRules().then(setStatus, () => setStatus(null))
   }, [online, key])

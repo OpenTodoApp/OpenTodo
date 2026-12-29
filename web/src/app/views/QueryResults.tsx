@@ -16,7 +16,7 @@ import { act } from '../actionError'
 import { useBulkList } from '../bulk/useBulkList'
 import { LabelPickerDialog } from '../LabelPicker'
 import { openFromRow } from '../sidePanel'
-import { openTaskPage } from '../taskTrail'
+import { openTaskWhole } from '../panel'
 import { TaskRow, type TaskRowProps } from '../TaskRow'
 import { completeWithUndo } from '../undoable'
 import { UrgencyChip, type UrgencyOf } from '../useUrgency'
@@ -115,7 +115,7 @@ export function QueryResults({ list, facts, groups, display, foldScope, label, l
               habit={habits.get(tk.id)}
               breadcrumb={tk.parent_id ? breadcrumbOf(tk, taskMap) : null}
               onToggle={() => act(completeWithUndo(tk.id, !tk.completed_at))}
-              selectOnClick onOpen={(e, intent) => { setSelected(key); openFromRow(tk.id, e, intent) }} onOpenPage={() => openTaskPage(tk.id)}
+              selectOnClick onOpen={(e, intent) => { setSelected(key); openFromRow(tk.id, e, intent) }} onOpenPage={() => openTaskWhole(tk.id)}
               expanded={expanded === key}
               onExpand={() => { setSelected(key); setExpanded((cur) => (cur === key ? null : key)) }}
               score={urgency && shape !== 'card' ? <UrgencyChip of={urgency} task={tk} /> : undefined}

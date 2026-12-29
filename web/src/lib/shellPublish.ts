@@ -38,7 +38,7 @@ import { compute, sharedIds } from './stats'
 import type { StatProject } from './statsCounted'
 import type { Membership } from './types'
 import type { Label, Project, Reminder, Task, UserPrefs, View } from './types'
-import { buildTaskTree, progressMap, withoutKept, type Progress } from './subtasks'
+import { buildTaskTree, progressMap, withoutKept, withoutWaiting, type Progress } from './subtasks'
 import { buildTree, flattenTree } from './tree'
 import { pickedForToday } from './todayViewPref'
 import { activeViews, compareTasks, isDashboard, neverLate, runView } from './views'
@@ -64,7 +64,7 @@ const DEBOUNCE_MS = 500
  * The reminders the shell should schedule: live, not dismissed, firing in the next 7
  * days, on an open task outside any trashed or archived project (OpenSpec `reminders`).
  */
-export function shellReminders(reminders: readonly Reminder[], tasks: readonly Task[], now: number, opts: { titles: boolean; away?: string; silent?: boolean }, projects: readonly ProjectLink[] = []): ShellReminder[] {
+export function shellReminders(reminders: readonly Reminder[], tasks: readonly Task[], now: number, opts: { titles: boolean; away?: string; silent?: boolean; onTime?: boolean }, projects: readonly ProjectLink[] = []): ShellReminder[] {
   const byId = new Map(tasks.map((task) => [task.id, task]))
   const projectById = new Map(projects.map((p) => [p.id, p]))
   const out: ShellReminder[] = []
@@ -89,6 +89,8 @@ export function shellReminders(reminders: readonly Reminder[], tasks: readonly T
     if (r.urgent === true) item.urgent = true
     // reminder-sound D3: the account's Reminder sound off; an urgent reminder keeps its sound.
     else if (opts.silent) item.silent = true
+    // android-reminders-alarm-clock: armed as an alarm clock on a phone that holds back exact alarms (#3661).
+    if (opts.onTime && r.urgent !== true) item.onTime = true
     out.push(item)
   }
   return out.sort((a, b) => a.fireAt - b.fireAt)
@@ -536,6 +538,19 @@ export function shellCompleted(tasks: readonly Task[], projects: readonly StatPr
   return locked ? { today: days[days.length - 1].done } : { today: days[days.length - 1].done, days }
 }
 
+const META_ON_TIME = 'shellOnTime'
+
+/** Whether this Android device arms every reminder as an alarm clock (android-reminders-alarm-clock); off by default. */
+export async function shellOnTimeEnabled(): Promise<boolean> {
+  return getMeta<boolean>(META_ON_TIME, false)
+}
+
+/** Sets Ring on time on this device and hands the schedule over again. */
+export async function setShellOnTime(on: boolean): Promise<void> {
+  await setMeta(META_ON_TIME, on)
+  await publishReminders()
+}
+
 /** Whether the device's notifications go through the shell: on until the user turns it off (shell-reminders-on D1). */
 export async function shellNotificationsEnabled(): Promise<boolean> {
   return getMeta<boolean>(META_SHELL_NOTIFICATIONS, true)
@@ -597,8 +612,9 @@ export async function recheckShellNotifications(): Promise<void> {
 export async function publishReminders(now = Date.now()): Promise<ShellPermission | null> {
   if (!(await shellNotificationsEnabled()) || (await isLocked())) return scheduleReminders([])
   const [reminders, tasks, projects, titles, prefs] = await Promise.all([db.reminders.toArray(), db.tasks.toArray(), db.projects.toArray(), shellTitlesEnabled(), db.userPrefs.get('me')])
-  // A kept subtask fires no reminder (keep-open-subtasks D3).
-  const list = shellReminders(reminders, withoutKept(tasks), now, { titles, away: prefs?.away, silent: !reminderSoundOn(prefs) }, projects)
+  // A kept subtask, or one under a task in the Trash, fires no reminder (keep-open-subtasks D3, subtask-reminders-follow-parent D5).
+  const onTime = shell()?.platform === 'android' && await shellOnTimeEnabled()
+  const list = shellReminders(reminders, withoutWaiting(tasks), now, { titles, away: prefs?.away, silent: !reminderSoundOn(prefs), onTime }, projects)
   const permission = await scheduleReminders(list)
   // ios-withdraw-reminders D4: with every hand-over, so a completion synced in either run closes its notifications.
   if (has('withdraw-reminders')) withdrawReminders(shellWithdrawals(reminders, tasks, now))

@@ -1,0 +1,1 @@
+- **Subtasks follow a planned parent out of Anytime.** An undated subtask leaves Anytime while a task above it has a do-on date, deadline, start or time sector, and is found under that task in Today, Upcoming or its project. Nothing is written to the subtask, and a subtask with its own date keeps it.

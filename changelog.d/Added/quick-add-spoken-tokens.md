@@ -1,1 +1,0 @@
-- **Quick add reads "project Home" and "label urgent".** At the end of a line, the words `project` and `label` (or `tag`, and their equivalents in the other languages) followed by an existing name work like `#` and `@`, so lines from dictation apps such as Wispr Flow land in the right place ([#3730](https://github.com/OpenTodoApp/OpenTodo/issues/3730)).

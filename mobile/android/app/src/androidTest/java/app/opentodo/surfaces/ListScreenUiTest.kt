@@ -60,12 +60,12 @@ class ListScreenUiTest {
     private fun intents(name: String) = sent.filter { it.optString("kind") == "intent" && it.optString("name") == name }
     private fun checkNamed(label: String) = SemanticsMatcher("the check named $label") { it.config.getOrNull(SemanticsActions.OnClick)?.label == label }
 
-    private fun show(scale: Float = 1f) {
+    private fun show(scale: Float = 1f, search: (() -> Unit)? = null) {
         surface.start()
         compose.setContent {
             val d = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(d.density, scale)) {
-                ProvideKit(theme, systemDark = false) { ListScreen(surface, 64.dp) }
+                ProvideKit(theme, systemDark = false) { ListScreen(surface, 64.dp, search = search) }
             }
         }
         compose.runOnIdle { surface.received(JSONObject(seeded)) }
@@ -88,6 +88,22 @@ class ListScreenUiTest {
         compose.onNodeWithContentDescription("Earlier, ", substring = true).assertIsDisplayed()
         compose.onNodeWithContentDescription("Überweisung «Miete», Oct 20, 1/2, Zuhause, Priority 2", substring = true).assertIsDisplayed()
         compose.onNodeWithText("Close the day").assertExists()
+    }
+
+    @Test
+    fun searchSitsBesideTheMenuOnlyWhenTheFrameGivesIt() {
+        var searched = 0
+        show(search = { searched++ })
+        compose.onNodeWithContentDescription("Open menu").assertExists()
+        compose.onNodeWithContentDescription("Search").assertExists().performClick()
+        compose.waitForIdle()
+        assertEquals(1, searched)
+    }
+
+    @Test
+    fun noSearchInTheHeaderWithoutIt() {
+        show()
+        compose.onNodeWithContentDescription("Search").assertDoesNotExist()
     }
 
     @Test

@@ -1,0 +1,1 @@
+- **Durations follow the interface language.** Estimates and totals read "15 мин" and "1 ч 30 мин" in Russian instead of "15m" and "1h 30m"; the estimate field still accepts the same shorthand (45m, 1h30).

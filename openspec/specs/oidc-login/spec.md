@@ -6,7 +6,7 @@ Lets the owner connect one OpenID Connect provider so members sign in with an id
 ## Requirements
 
 ### Requirement: Provider configuration
-The owner SHALL configure at most one provider through `GET`/`PUT /api/v1/settings/oidc` (issuer, client id, client secret, display name, and the provisioning, SSO-only, provider-logout, profile-picture (`syncPictures`) and missing-email-confirmation (`trustMissingEmailVerified`, off by default) switches) and check it with `POST /api/v1/settings/oidc/test`. The secret SHALL never be returned. Optional `OPENTODO_OIDC_ISSUER`, `OPENTODO_OIDC_CLIENT_ID` and `OPENTODO_OIDC_CLIENT_SECRET` pre-fill and lock those fields. Configuration is server state, not synced, unavailable offline.
+The owner SHALL configure at most one provider through `GET`/`PUT /api/v1/settings/oidc` (issuer, client id, client secret, display name, and the provisioning, SSO-only, provider-logout, profile-picture (`syncPictures`) and missing-email-confirmation (`trustMissingEmailVerified`, off by default) switches) and check it with `POST /api/v1/settings/oidc/test`. The secret SHALL never be returned. Every field SHALL have an optional `OPENTODO_OIDC_*` variable (`ISSUER`, `CLIENT_ID`, `CLIENT_SECRET` or `CLIENT_SECRET_FILE`, `DISPLAY_NAME`, `SCOPES`, `ALLOW_PROVISION`, `SSO_ONLY`, `PROVIDER_LOGOUT`, `SYNC_PICTURES`, `TRUST_MISSING_EMAIL_VERIFIED`) that overrides the stored value and locks the field while it is set; the override SHALL NOT be stored, so the stored value applies again without the variable. An invalid value, both client secret variables together, or an unreadable or empty secret file SHALL stop startup with a message naming the variable and never the secret. Configuration is server state, not synced, unavailable offline.
 
 #### Scenario: Owner configures and tests
 - **WHEN** the owner saves an issuer whose discovery document is reachable and runs the test
@@ -31,6 +31,18 @@ The owner SHALL configure at most one provider through `GET`/`PUT /api/v1/settin
 #### Scenario: Missing email confirmation switch
 - **WHEN** the owner saves `trustMissingEmailVerified: true`
 - **THEN** the response carries it, the change is recorded as `settings.changed` (`oidc.trust_missing_email_verified`), the panel shows a warning while it is on, and the server logs a warning at every start while it stays on
+
+#### Scenario: A switch set in the environment
+- **WHEN** the owner had saved `allowProvision: true` and the server starts with `OPENTODO_OIDC_ALLOW_PROVISION=false`
+- **THEN** the settings answer `false` managed by the environment, a `PUT` with `true` is refused with `invalid_input`, and after a start without the variable the saved `true` applies again
+
+#### Scenario: Missing email confirmation from the environment
+- **WHEN** the server starts with a provider configured and `OPENTODO_OIDC_TRUST_MISSING_EMAIL_VERIFIED=true`
+- **THEN** the panel shows the same warning as for the switch and the server logs it at start
+
+#### Scenario: Client secret from a file
+- **WHEN** `OPENTODO_OIDC_CLIENT_SECRET_FILE` names a file holding the secret
+- **THEN** its trimmed content is the client secret and the field is locked
 
 ### Requirement: Sign-in through the provider
 When a provider is configured, `GET /api/v1/auth/oidc/start` SHALL redirect to the provider using the authorization-code flow with PKCE, a single-use `state` and a `nonce`, and `GET /api/v1/auth/oidc/callback` SHALL exchange the code, verify the identity token (signature, issuer, audience, expiry, nonce) and start a session under the same cookie rules as password sign-in. Both routes SHALL be rate limited per client address.

@@ -3,14 +3,13 @@
 // due on the event's day and already linked, in the workspace's Inbox. Loaded with
 // the popover, only for an event the server can follow (one with a link).
 import { useState, type FormEvent } from 'react'
-import { formatShort } from '../../lib/dates'
 import { linkedTaskFields, useEventTasks } from '../../lib/eventLink'
 import { t } from '../../lib/i18n'
 import { createTask } from '../../lib/ops'
 import type { CalendarEvent } from '../../lib/types'
 import { Icon, Input } from '../../ui'
 import { act } from '../actionError'
-import { openTaskPanel } from '../panel'
+import { EventTaskRow } from './EventTaskRow'
 
 export default function EventTasks({ ev, onDone }: { ev: CalendarEvent; onDone?: () => void }) {
   const tasks = useEventTasks(ev.link)
@@ -28,15 +27,7 @@ export default function EventTasks({ ev, onDone }: { ev: CalendarEvent; onDone?:
       {tasks.length > 0 && (
         <ul className="space-y-0.5">
           {tasks.map((tk) => (
-            <li key={tk.id}>
-              <button type="button" data-event-task={tk.id}
-                className="flex w-full min-w-0 items-center gap-2 rounded-control px-1 py-1 text-start text-body hover:bg-hover focus-visible:outline-2 focus-visible:outline-focus"
-                onClick={() => { onDone?.(); openTaskPanel(tk.id) }}>
-                <Icon name={tk.completed_at ? 'circle-check-big' : 'circle'} size="xs" className="shrink-0 text-faint" />
-                <span className={`min-w-0 flex-1 truncate ${tk.completed_at ? 'text-muted line-through' : ''}`}>{tk.title}</span>
-                {tk.due && <span className="shrink-0 text-meta text-muted">{formatShort(tk.due.date)}</span>}
-              </button>
-            </li>
+            <li key={tk.id}><EventTaskRow task={tk} onDone={onDone} /></li>
           ))}
         </ul>
       )}

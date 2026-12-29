@@ -133,6 +133,8 @@ Swiping OpenTodo away from the recent apps does not stop its reminders on most p
 
 The same goes for your UnifiedPush app (ntfy and the others): a phone that stops it after a swipe holds back the reminders it would deliver. [dontkillmyapp.com](https://dontkillmyapp.com) has the steps for other phones.
 
+If reminders still come late or not at all with everything allowed (some ColorOS phones do this), turn on **Ring on time** in **Settings → Notifications**. Each reminder is then set as an alarm, which those phones let through, and looks as before; Android shows the next one as your next alarm.
+
 ### Urgent reminders
 
 A reminder marked **Urgent** (in its menu in the task panel, on any device) rings as an alarm: at its time the screen turns on over the lock screen with the task's name (or **Reminder** with task names off, or on a lock screen set to hide sensitive content), and the phone's alarm sound plays at the alarm volume, also with the ringer silent, until you tap **Done**, **Snooze 10 min** or **Dismiss**. Swiping the notification away or opening the notifications only silences it. While you use the phone it rings as a notification at the top of the screen with the same buttons.

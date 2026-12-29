@@ -11,6 +11,8 @@ struct ListScreen: View {
     var bottom: CGFloat = 0
     /// The header has the menu button when the view offers one (not on a tablet: the rail has it).
     var drawer = true
+    /// Search beside the menu on the tab bar's three lists (app-shell "Phone navigation", #3793); the frame gives it on a phone only.
+    var search: (() -> Void)?
     @Environment(\.kit) private var kit
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var titleShown = true
@@ -19,6 +21,9 @@ struct ListScreen: View {
     /// scrolled away, when it stays under the header.
     @State private var picked: String?
     @State private var stripGone = false
+
+    /// The lists whose header has Search: the three lists of the tab bar, as the web phone's bar.
+    static let headerSearch: Set<ShellTab?> = [.inbox, .today, .upcoming]
 
     var body: some View {
         let view = surface.view
@@ -115,6 +120,10 @@ struct ListScreen: View {
             if self.drawer, let drawer = view?.words.drawer {
                 HeaderButton(icon: "line.3.horizontal", label: drawer) { surface.drawer() }
             }
+            if let search, Self.headerSearch.contains(FrameUi.tabOf(surface.route ?? "/today")) {
+                HeaderButton(icon: "magnifyingglass", label: String(localized: "Search"), action: search)
+                    .accessibilityIdentifier("list-header-search")
+            }
         }, trailing: {
             // The header's own action before its menu: the Inbox's Process.
             if let b = view?.primary { PrimaryButton(label: b.label) { surface.open(b.route) } }
@@ -195,7 +204,8 @@ struct ListScreen: View {
     }
 
     /// A row on its group's card: swipe right completes, left schedules, a hold shows its menu (and
-    /// a move after the hold drags it in a reorderable section), a tap opens the task.
+    /// a move after the hold drags it in a reorderable section), a tap opens the task's quick
+    /// sheet on a phone (native-task-sheet), else its page.
     @ViewBuilder
     private func row(_ item: ListItem) -> some View {
         if case .row(let r, let section, _, let first, let last, let open) = item {
@@ -208,7 +218,7 @@ struct ListScreen: View {
                     let id = ask == .complete ? "complete" : "reopen"
                     if let a = r.actions.first(where: { $0.id == id }) ?? complete { surface.act(a, section: section) }
                 },
-                onOpen: { surface.open(r.route) },
+                onOpen: { surface.openRow(r) },
                 onAction: { id in if let a = r.actions.first(where: { $0.id == id }) { surface.act(a, section: section) } },
                 trailing: open.map { o in
                     AnyView(FoldButton(open: o, label: r.fold.map { o ? $0.collapse : $0.expand } ?? "") { surface.foldRow(r) })
@@ -232,7 +242,8 @@ struct ListScreen: View {
             }
             .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                 if let schedule {
-                    Button { surface.act(schedule, section: section) } label: { Label(schedule.label, systemImage: "calendar") }
+                    // The quick sheet on a phone (native-task-sheet D3), else the web date picker.
+                    Button { if !surface.quickSheet(r) { surface.act(schedule, section: section) } } label: { Label(schedule.label, systemImage: "calendar") }
                         .tint(kit.color("accent"))
                 }
             }

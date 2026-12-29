@@ -65,12 +65,12 @@ export function releaseNotes(changelog, version, limit = NOTES_LIMIT) {
 
 const b64url = (b) => Buffer.from(b).toString('base64url')
 
-/** An OAuth access token for the service account (RFC 7523 JWT bearer grant). */
-export async function accessToken(account, fetchImpl = fetch, now = Date.now()) {
+/** An OAuth access token for the service account (RFC 7523 JWT bearer grant), for `scope` (Play's by default). */
+export async function accessToken(account, fetchImpl = fetch, now = Date.now(), scope = SCOPE) {
   const iat = Math.floor(now / 1000)
   const tokenUri = account.token_uri || 'https://oauth2.googleapis.com/token'
   const head = b64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }))
-  const claims = b64url(JSON.stringify({ iss: account.client_email, scope: SCOPE, aud: tokenUri, iat, exp: iat + 600 }))
+  const claims = b64url(JSON.stringify({ iss: account.client_email, scope, aud: tokenUri, iat, exp: iat + 600 }))
   const signature = createSign('RSA-SHA256').update(`${head}.${claims}`).sign(account.private_key)
   const res = await fetchImpl(tokenUri, {
     method: 'POST',
@@ -100,7 +100,15 @@ export async function upload({ tag, aab, credentials, changelog, fetchImpl = fet
     log('warning', `no signed bundle (${aab || 'none given'}): no Google Play upload for this release`)
     return { skipped: 'no bundle' }
   }
-  const account = typeof credentials === 'string' ? JSON.parse(credentials) : credentials
+  let account = credentials
+  if (typeof credentials === 'string') {
+    // JSON.parse quotes the start of what it read: never let a pasted key reach the log.
+    try {
+      account = JSON.parse(credentials)
+    } catch {
+      throw new Error('PLAY_SERVICE_ACCOUNT_JSON is not valid JSON')
+    }
+  }
   const notes = releaseNotes(changelog, v.version)
   const token = await accessToken(account, fetchImpl, now)
   const base = `${api}/androidpublisher/v3/applications/${PACKAGE}/edits`
@@ -130,8 +138,9 @@ export async function upload({ tag, aab, credentials, changelog, fetchImpl = fet
   return { versionCode: v.code, editId: edit.id }
 }
 
-function defaultLog(level, message) {
-  console.log(`::${level}::${message}`)
+/** A workflow annotation; `%`, CR and LF escaped as @actions/core does, so a store's answer cannot start a workflow command. */
+export function defaultLog(level, message) {
+  console.log(`::${level}::${String(message).replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A')}`)
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {

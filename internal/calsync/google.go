@@ -9,6 +9,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"regexp"
 	"slices"
 	"strings"
 	"sync"
@@ -37,6 +38,15 @@ type GoogleClient struct {
 	// FromEnv is set when OPENTODO_GOOGLE_* configure it.
 	FromEnv bool
 }
+
+// googleClientID is the shape of every client ID Google issues: the project
+// number, a dash, a key and ".apps.googleusercontent.com".
+var googleClientID = regexp.MustCompile(`^[0-9]+-[A-Za-z0-9_]+\.apps\.googleusercontent\.com$`)
+
+// GoogleClientIDValid reports whether id has the shape of a Google client ID.
+// Google answers any other value with its own "Error 401: invalid_client"
+// page, which never returns to OpenTodo (GitHub issue #3795).
+func GoogleClientIDValid(id string) bool { return googleClientID.MatchString(id) }
 
 // Complete reports whether both values are there.
 func (g GoogleClient) Complete() bool { return g.ID != "" && g.Secret != "" }

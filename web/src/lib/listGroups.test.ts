@@ -87,21 +87,24 @@ describe('tasksForView', () => {
     }
   })
 
-  // anytime-follows-parent: a subtask is out of Anytime while a task above it is not available.
-  it('Anytime leaves out the subtasks of a parent in Someday, deferred, in a sector ahead or blocked', () => {
+  // anytime-follows-dated-parent: a subtask is out of Anytime while a task above it is planned or blocked.
+  it('Anytime leaves out the subtasks of a parent that is planned in any way or blocked', () => {
     const blocker = task({ title: 'Blocker', due: { date: TODAY } })
     const parents = {
       someday: task({ title: 'Someday', start: 'someday' }),
       deferred: task({ title: 'Deferred', start: '2026-10-20' }),
       ahead: task({ title: 'Ahead', sector: '2026-11' }),
       current: task({ title: 'Current', sector: '2026-10' }),
+      started: task({ title: 'Started', start: TODAY }),
+      due: task({ title: 'Due', due: { date: '2026-10-20' } }),
+      deadline: task({ title: 'Deadline', deadline: '2026-10-31' }),
       blocked: task({ title: 'Blocked', blocked_by: [blocker.id] }),
       free: task({ title: 'Free' }),
     }
     const subs = Object.values(parents).map((p) => task({ title: `${p.title} sub`, parent_id: p.id }))
     const grand = task({ title: 'Grand sub', parent_id: subs[0].id })
     const titles = tasksForView({ view: 'anytime' }, [blocker, ...Object.values(parents), ...subs, grand], [], TODAY).map((t) => t.title).sort()
-    expect(titles).toEqual(['Blocked', 'Current sub', 'Free', 'Free sub'])
+    expect(titles).toEqual(['Blocked', 'Free', 'Free sub'])
   })
 
   it('Anytime follows a parent change in full, and a blocker of a parent too', () => {

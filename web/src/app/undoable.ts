@@ -5,7 +5,8 @@
 import { assigneeUndoable, peopleUndoable, togglePersonUndoable, waitingOnUndoable, calendarEditUndoable, completeUndoable, deadlineUndoable, doOnUndoable, dueUndoable, estimateUndoable, moveTaskByUndoable, moveTaskUndoable, moveToNewProjectUndoable, moveUndoable, parkUndoable, unparkUndoable, rescheduleUndoable, sectionMoveUndoable, spanUndoable, trashUndoable, type UndoableResult } from '../lib/undoActions'
 import type { Step, TaskTarget } from '../lib/move'
 import type { DoOnChoice } from '../lib/dayParts'
-import type { Task } from '../lib/types'
+import type { Person, Task } from '../lib/types'
+import type { PersonRole } from '../lib/persons'
 import { hideBulkToast, showActionToast, showBulkToast, showUndoToast, TIP_TOAST_MS } from './bulk/toastStore'
 import { habitsChoice } from '../lib/habits'
 import { trackAsHabit } from '../lib/habitPrefs'
@@ -130,6 +131,18 @@ export async function peopleWithUndo(id: string, people: readonly string[]): Pro
 /** Wait on someone outside the app (people-outside-the-app D2), or with null stop, as one change with Undo. */
 export async function waitingOnWithUndo(id: string, name: string | null): Promise<void> {
   const r = await waitingOnUndoable(id, name)
+  if (r.entry) showUndoToast(r.label, r.entry.id)
+}
+
+/** The task waits on a person the user keeps (OpenSpec change people): the name, and the link that says which one. */
+export async function waitingOnPersonWithUndo(id: string, person: Person): Promise<void> {
+  await personRoleWithUndo(id, person, 'waiting')
+}
+
+/** Links a task to a person of People, or with null takes it off them; the code loads on use. */
+export async function personRoleWithUndo(id: string, person: Person, role: PersonRole | null): Promise<void> {
+  const { setPersonRole } = await import('../lib/personActions')
+  const r = await setPersonRole(id, person, role)
   if (r.entry) showUndoToast(r.label, r.entry.id)
 }
 

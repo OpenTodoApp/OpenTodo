@@ -650,5 +650,5 @@ func (s *Server) warnSSOTrust() {
 		return
 	}
 	s.log.Warn("single sign-on accepts a missing email confirmation for new accounts: only safe when people cannot set their own address at the provider",
-		"provider", c.Name(), "setting", oidc.KeyTrustMissingEmailVerified)
+		"provider", c.Name(), "setting", oidc.KeyTrustMissingEmailVerified, "set_by", c.ManagedBy["trustMissingEmailVerified"])
 }

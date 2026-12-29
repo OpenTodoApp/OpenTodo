@@ -1,0 +1,1 @@
+- **The Home Assistant add-on updates with the release.** A release now starts the add-on's update as soon as it is published, so Home Assistant offers it shortly after, instead of at the add-on's scheduled check, which GitHub often ran hours late.

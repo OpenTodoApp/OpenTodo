@@ -125,8 +125,11 @@ export interface SettingRowProps {
   inline?: boolean
   /** Stack the control under the label below 640 px even when it is a switch. */
   stack?: boolean
-  /** "server": an owner's switch on a personal page; it applies to everyone on this server (settings-foundation D4). */
-  scope?: 'server'
+  /**
+   * "server": an owner's switch on a personal page; it applies to everyone on this server (settings-foundation D4).
+   * "device": a row of a synced page that stays on this device (settings-see-and-try D5).
+   */
+  scope?: 'server' | 'device'
   /** An icon before the label and line (settings-features-section D2), muted, on the label's line. */
   icon?: IconName
 }
@@ -156,6 +159,7 @@ export function SettingRow({ label, description, status, control, htmlFor, id, i
           <div className="flex flex-wrap items-center gap-2">
             <Label {...(htmlFor ? { htmlFor } : {})} className="block text-body font-medium text-strong">{label}</Label>
             {scope === 'server' && <Badge hue="slate" title={t('Applies to everyone on this server')}>{t('This server')}</Badge>}
+            {scope === 'device' && <Badge hue="slate" title={t('This device only')}>{t('This device')}</Badge>}
             {status && <span className="text-meta text-default" data-setting-status>{status}</span>}
           </div>
           {description && <p className="mt-1 text-meta leading-relaxed text-muted">{description}</p>}

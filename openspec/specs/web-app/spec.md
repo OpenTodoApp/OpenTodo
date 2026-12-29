@@ -379,7 +379,7 @@ CI SHALL open every screen and every overlay at 360, 390 and 768 px wide, in lig
 - **THEN** the layout job fails for WebKit
 
 ### Requirement: Task panel layout
-The task page SHALL show, top to bottom: a compact header with the breadcrumb (the list the task was opened from as a link back to it, the task's project, its parent tasks as Subtask path requires, and the task), the task's place in the list it was opened from ("4 / 12") with the next and previous task, a menu holding Delete, Copy link, Attach and the less frequent actions, and Close; then the content column with the task's checkbox and editable title, the notes (never clamped), the project's custom fields, the subtasks as one bordered block with their count and progress, the attachments list only when there are attachments, and the tabbed area with Comments, Activity, History and Time, the comment composer pinned to the bottom; and the facts column, which also holds Attach in its Add menu, beside the content from 1024 px and running the column's full height, above the notes below that. The docked panel of a page that keeps a split SHALL keep the earlier panel layout: the sticky header with the subtask path as its first line when the task has a parent, then the checkbox, the title, the menu (with Expand) and Close, the facet lines with Add, the custom fields, the subtasks, the attachments, the notes in full and the tabs; except that while the docked panel's body is at least 30 rem wide its facet lines with Add SHALL stand in a column of about 11 rem at its trailing side, apart by a hairline, and the custom fields, the subtasks, the attachments and the notes SHALL take the rest beside them; the tabs follow under both.
+The task page SHALL show, top to bottom: a compact header with the breadcrumb (the list the task was opened from as a link back to it, the task's project, its parent tasks as Subtask path requires, and the task), the task's place in the list it was opened from ("4 / 12") with the next and previous task, a menu holding Delete, Copy link, Attach and the less frequent actions, and Close; then the content column with the task's checkbox and editable title, the notes (never clamped), the project's custom fields, the subtasks as one bordered block with their count and progress, the attachments list only when there are attachments, and the tabbed area with Comments, Activity, History and Time, the comment composer pinned to the bottom; and the facts column, which also holds Attach in its Add menu, beside the content from 1024 px and running the column's full height, above the notes below that. The docked panel of a page that keeps a split SHALL keep the earlier panel layout: the sticky header with the subtask path as its first line when the task has a parent, then the checkbox, the title, the menu (with Expand) and Close, the facet lines with Add, the custom fields, the subtasks, the attachments, the notes in full and the tabs, with a hairline under the facet lines; except that while the docked panel's body is at least 48 rem wide its facet lines with Add SHALL stand in a column at its trailing side, apart by a hairline, taking two fifths of the body and at least 16 rem, and the custom fields, the subtasks, the attachments and the notes SHALL take the rest beside them; the tabs follow under both.
 
 #### Scenario: Delete from the header menu
 - **WHEN** the user opens the header menu on the task page and chooses Delete
@@ -413,9 +413,13 @@ The task page SHALL show, top to bottom: a compact header with the breadcrumb (t
 - **WHEN** the user opens a task as a page at 768 px wide
 - **THEN** the facts card is shown between the title and the notes
 
+#### Scenario: A docked task at its usual width
+- **WHEN** the user opens "Get three quotes for the kitchen" (today 10:00, reminder 09:45, Home renovation, 1 h) from Today on a 1900 px screen with the side panel at its default width
+- **THEN** the panel shows the facet lines (the project, "Today 10:00", the estimate) ending with Add, each on one line, then a hairline, then the subtasks and the notes at the panel's full width
+
 #### Scenario: A docked task with its facts beside it
-- **WHEN** the user opens "Get three quotes for the kitchen" (today 10:00, reminder 09:45, Home renovation, 1 h) from Today on a 1280 px screen with the side panel
-- **THEN** the panel shows the subtasks and the notes on its left, and on its right a column of the facet lines (the project, "Today 10:00", the estimate) ending with Add
+- **WHEN** the user opens "Get three quotes for the kitchen" on a 1900 px screen with the side panel widened with its handle to 1000 px
+- **THEN** the panel shows the subtasks and the notes on its left, and on its right a column of about 380 px holding the facet lines ending with Add
 
 ### Requirement: Subtask path
 The header of a subtask, on the task page and in the docked panel, SHALL show the path from its project through every parent to the task. Each part except the task itself SHALL open that part. The path SHALL be a navigation region named "Task path", and the task SHALL be its current item. A task with one parent SHALL show that parent as its own crumb. A task with more than one parent SHALL keep the project, the nearest parent and the task on one line and put every parent between them in one menu anchored to that line, including below 640 px, where the menu SHALL NOT become a sheet. The chain SHALL stop at a missing or deleted parent and SHALL still show a completed parent. Pressing `u` SHALL open the nearest parent from the task page, and from the docked panel while focus is inside it, and SHALL do nothing to the path while a text field has focus. A task with no parent SHALL keep the header it has without this path.
@@ -1313,7 +1317,7 @@ This is presentation only and the same offline.
 The Subtasks section of the task panel and the task page SHALL be a heading followed by a checklist:
 - The heading SHALL carry the section's weight: "Subtasks" at the label size in medium weight, the count "2 of 5" and the progress bar.
 - Each subtask SHALL be a quiet checklist row: a 16 px checkbox and the title in the default tone at the body size, with no border, no background and no icon of its own.
-- A completed subtask SHALL read in the faint tone with its strike.
+- A completed subtask SHALL read in the faint tone with its strike. Completed subtasks SHALL fold into one line after the checklist, "2 completed" and Show, so the open ones stay together (GitHub issue #3805); Show lists them in their places and the line then reads Hide completed. A subtask ticked while the section is shown SHALL stay in view until the task is shown again. The count in the heading SHALL stay as it is. Nothing of this is stored or synced. In an expanded row the same applies.
 - The row's actions SHALL appear on hover or focus within it, always on a coarse pointer.
 - The add field SHALL be the last row, reading "Add a subtask" in the faint tone until focused.
 
@@ -1321,11 +1325,15 @@ Ticking and editing write through the usual task operations, offline included, c
 
 #### Scenario: Heading and items
 - **WHEN** a task has five subtasks, two done
-- **THEN** the section shows "Subtasks", "2 of 5" and the progress bar in its heading, then five checklist rows without borders, the two done ones in the faint tone with their strike
+- **THEN** the section shows "Subtasks", "2 of 5" and the progress bar in its heading, then the three open ones as checklist rows without borders and the line "2 completed" with Show, which shows the two done ones in the faint tone with their strike
 
 #### Scenario: Tick offline
 - **WHEN** the device is offline and the user ticks a subtask in the panel
 - **THEN** the row is shown done at once, the heading reads "3 of 5", and the change syncs on reconnect
+
+#### Scenario: A subtask ticked stays in view
+- **WHEN** a task has five subtasks, two done and folded, and the user ticks a third
+- **THEN** the third stays in its place, done, and the line still reads "2 completed" until the task is shown again
 
 ### Requirement: Compact estimate editor
 The estimate editor SHALL be one field and one row of four presets:

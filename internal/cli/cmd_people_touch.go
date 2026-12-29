@@ -1,0 +1,533 @@
+package cli
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"net/url"
+	"slices"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/OpenTodoApp/opentodo/internal/persons"
+	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
+)
+
+// Circles, being in touch and the days that come round every year (OpenSpec
+// change people-in-touch), under the token rules of `ot people`.
+
+const circleUsage = "usage: ot people circle <name> [--every N|week|month|year|none] [--color #rrggbb] [--name N]"
+
+// rhythms are the words --every takes beside a number of days.
+var rhythms = map[string]int{"none": 0, "day": 1, "week": 7, "month": 30, "year": 365}
+
+func rhythmDays(word string) (int, error) {
+	if n, ok := rhythms[strings.ToLower(word)]; ok {
+		return n, nil
+	}
+	if n, err := strconv.Atoi(word); err == nil && n >= 0 && n <= 3650 {
+		return n, nil
+	}
+	return 0, usageErr("invalid --every %q: use a number of days, week, month, year or none", word)
+}
+
+// ownRhythm is what --every of one person takes: a rhythm, or circles (or
+// nothing) to go by their circles.
+func ownRhythm(word string) (any, error) {
+	if word == "" || strings.EqualFold(word, "circles") {
+		return nil, nil
+	}
+	return rhythmDays(word)
+}
+
+// pauseEnd is the day a pause ends: a day of the calendar still to come, or a
+// number of days, week, month or year from today; a week when nothing is given.
+func pauseEnd(word string, now time.Time) (string, error) {
+	today := now.Format(time.DateOnly)
+	if t, err := time.Parse(time.DateOnly, word); err == nil && t.Format(time.DateOnly) > today {
+		return word, nil
+	}
+	switch strings.ToLower(word) {
+	case "":
+		return addDays(today, persons.PauseDays), nil
+	case "week":
+		return addDays(today, 7), nil
+	case "month":
+		return now.AddDate(0, 1, 0).Format(time.DateOnly), nil
+	case "year":
+		return now.AddDate(1, 0, 0).Format(time.DateOnly), nil
+	}
+	if n, err := strconv.Atoi(word); err == nil && n >= 1 && n <= persons.MaxEvery {
+		return addDays(today, n), nil
+	}
+	return "", usageErr("invalid --until %q: use a day after today as YYYY-MM-DD, a number of days, week, month or year", word)
+}
+
+// peoplePause keeps a person out of who is due until a day, or ends that.
+func peoplePause(a *App, ctx context.Context, g *globalFlags, args []string, verb string) error {
+	fs, until := a.flagSet("people "+verb, g), new(string)
+	if verb == "pause" {
+		until = fs.String("until", "", "the day it is said again: YYYY-MM-DD, or a number of days, week, month or year from today")
+	}
+	pos, err := a.parse(g, fs, "people "+verb, args)
+	if err != nil {
+		return a.helpOr("people", err)
+	}
+	if len(pos) == 0 {
+		return usageErr("usage: ot people %s <id|name>", verb)
+	}
+	body, said := map[string]any{"quiet_until": nil}, "no longer paused"
+	if verb == "pause" {
+		day, err := pauseEnd(strings.TrimSpace(*until), a.Now())
+		if err != nil {
+			return err
+		}
+		body["quiet_until"], said = day, "paused until "+day
+	}
+	s, err := a.notesConnect(ctx, g)
+	if err != nil {
+		return err
+	}
+	ref := strings.Join(pos, " ")
+	p, err := s.resolvePerson(ctx, ref)
+	if err != nil {
+		return err
+	}
+	a.target(ref, p.ID, p.Name, "edited")
+	raw, _, err := s.c.do(ctx, http.MethodPatch, "/people/"+url.PathEscape(p.ID), body, nil)
+	if err != nil || a.dryRun() {
+		return err
+	}
+	if g.json {
+		return a.printJSON(s.personFrom(raw).Raw)
+	}
+	fmt.Fprintf(a.Stdout, "%s  %s  %s\n", shortID(p.ID), p.Name, said)
+	return nil
+}
+
+func rhythmWords(every float64) string {
+	switch every {
+	case 0:
+		return ""
+	case 1:
+		return "every day"
+	case 7:
+		return "every week"
+	case 30:
+		return "every month"
+	case 365:
+		return "every year"
+	}
+	return fmt.Sprintf("every %g days", every)
+}
+
+// circles are the live circles in their order, names decrypted where this machine can.
+func (s *noteSession) circles(ctx context.Context) ([]opsync.Entity, error) {
+	raw, _, err := s.c.do(ctx, http.MethodGet, "/circles", nil, nil)
+	if err != nil {
+		return nil, err
+	}
+	var page struct {
+		Circles []opsync.Entity `json:"circles"`
+	}
+	if err := json.Unmarshal(raw, &page); err != nil {
+		return nil, fmt.Errorf("decode circles: %w", err)
+	}
+	for _, c := range page.Circles {
+		name, ok := s.open("circle", c.String("id"), "name", c.String("name"))
+		if !ok {
+			name = encryptedText
+		}
+		c["name"], _ = json.Marshal(name)
+	}
+	return persons.Circles(page.Circles), nil
+}
+
+func circleID(c *opsync.Entity) string   { return c.String("id") }
+func circleName(c *opsync.Entity) string { return c.String("name") }
+
+func resolveCircle(rows []opsync.Entity, ref string) (*opsync.Entity, error) {
+	return resolveRef(rows, ref, "circle", "ot people circles", circleID, circleName, false)
+}
+
+// circleIDs are the circles --circle names; an empty one stands for none.
+func (s *noteSession) circleIDs(ctx context.Context, refs []string) ([]string, error) {
+	rows, err := s.circles(ctx)
+	if err != nil {
+		return nil, err
+	}
+	ids := []string{}
+	for _, ref := range refs {
+		if strings.TrimSpace(ref) == "" {
+			continue
+		}
+		c, err := resolveCircle(rows, ref)
+		if err != nil {
+			return nil, err
+		}
+		if id := circleID(c); !slices.Contains(ids, id) {
+			ids = append(ids, id)
+		}
+	}
+	return ids, nil
+}
+
+// personDates puts a birthday and other days in place of the ones of their
+// kind; nil keeps them, an empty text clears them.
+func personDates(had []opsync.PersonDate, birthday *string, others []string) ([]opsync.PersonDate, error) {
+	out := []opsync.PersonDate{}
+	add := func(kind, label, text string) error {
+		d := opsync.PersonDate{Kind: kind, Label: strings.TrimSpace(label), Date: strings.TrimSpace(text)}
+		if len(d.Date) == len("01-05") {
+			d.Date = "--" + d.Date
+		}
+		if _, _, _, ok := d.Day(); !ok {
+			return usageErr("invalid day %q: use YYYY-MM-DD, or MM-DD without the year", text)
+		}
+		out = append(out, d)
+		return nil
+	}
+	for _, d := range had {
+		if d.Kind == "birthday" && birthday == nil || d.Kind != "birthday" && others == nil {
+			out = append(out, d)
+		}
+	}
+	if birthday != nil && strings.TrimSpace(*birthday) != "" {
+		if err := add("birthday", "", *birthday); err != nil {
+			return nil, err
+		}
+	}
+	for _, o := range others {
+		if strings.TrimSpace(o) == "" {
+			continue
+		}
+		label, day, ok := strings.Cut(o, "=")
+		if !ok || strings.TrimSpace(label) == "" {
+			return nil, usageErr("invalid --date %q: use \"What it is=YYYY-MM-DD\"", o)
+		}
+		if err := add("other", label, day); err != nil {
+			return nil, err
+		}
+	}
+	return out, nil
+}
+
+func entityOf(p personRow) opsync.Entity {
+	var e opsync.Entity
+	_ = json.Unmarshal(p.Raw, &e)
+	return e
+}
+
+// dateWords is one of a person's days as it is read: "Birthday  2027-01-05  in 8 days, 41".
+func dateWords(n persons.Next) string {
+	label, when := n.Label, fmt.Sprintf("in %d days", n.In)
+	if label == "" {
+		label = "Birthday"
+	}
+	switch n.In {
+	case 0:
+		when = "today"
+	case 1:
+		when = "tomorrow"
+	}
+	if n.Years > 0 {
+		when += fmt.Sprintf(", %d years", n.Years)
+	}
+	return label + "  " + n.On + "  " + when
+}
+
+// touchLines are what `ot people show` says about circles, being in touch and days.
+func (s *noteSession) touchLines(ctx context.Context, p personRow, today string) ([]string, error) {
+	circles, err := s.circles(ctx)
+	if err != nil {
+		return nil, err
+	}
+	e := entityOf(p)
+	var names, out []string
+	for _, c := range circles {
+		if persons.InCircle(e, c) {
+			names = append(names, c.String("name"))
+		}
+	}
+	if len(names) > 0 {
+		out = append(out, "circles: "+strings.Join(names, ", "))
+	}
+	touch := []string{}
+	if on := e.String("heard_on"); on != "" {
+		touch = append(touch, on)
+	}
+	if every := persons.Every(e, circles); every > 0 {
+		touch = append(touch, rhythmWords(every))
+	}
+	if until := e.String("quiet_until"); until > today {
+		touch = append(touch, "paused until "+until)
+	}
+	if len(touch) > 0 {
+		out = append(out, "heard from: "+strings.Join(touch, ", "))
+	}
+	for _, n := range persons.NextDates(e, today) {
+		out = append(out, dateWords(n))
+	}
+	return out, nil
+}
+
+func peopleCircles(a *App, ctx context.Context, g *globalFlags, args []string) error {
+	fs := a.flagSet("people circles", g)
+	pos, err := a.parse(g, fs, "people circles", args)
+	if err != nil {
+		return a.helpOr("people", err)
+	}
+	if len(pos) != 0 {
+		return usageErr("usage: ot people circles")
+	}
+	s, err := a.notesConnect(ctx, g)
+	if err != nil {
+		return err
+	}
+	rows, err := s.circles(ctx)
+	if err != nil {
+		return err
+	}
+	if g.json {
+		if rows == nil {
+			rows = []opsync.Entity{}
+		}
+		return a.printJSON(rows)
+	}
+	if len(rows) == 0 {
+		fmt.Fprintln(a.Stdout, "No circles.")
+		return nil
+	}
+	people, err := s.people(ctx)
+	if err != nil {
+		return err
+	}
+	tbl := newTable("ID", "NAME", "HEAR FROM", "PEOPLE")
+	for _, c := range rows {
+		var names []string
+		for _, p := range people {
+			if persons.InCircle(entityOf(p), c) {
+				names = append(names, p.Name)
+			}
+		}
+		tbl.add(cell{text: shortID(c.String("id")), style: styleCyan}, plain(c.String("name")), plain(rhythmWords(c.Number("every"))), plain(strings.Join(names, ", ")))
+	}
+	tbl.render(a.Stdout, a.color())
+	return nil
+}
+
+// peopleCircle makes a circle, or changes the one with that id or name.
+func peopleCircle(a *App, ctx context.Context, g *globalFlags, args []string) error {
+	fs := a.flagSet("people circle", g)
+	every := fs.String("every", "", "how often to hear from them: a number of days, week, month, year or none")
+	color := fs.String("color", "", "colour as #rrggbb")
+	name := fs.String("name", "", "the new name of a circle you have")
+	pos, err := a.parse(g, fs, "people circle", args)
+	if err != nil {
+		return a.helpOr("people", err)
+	}
+	ref := strings.TrimSpace(strings.Join(pos, " "))
+	if ref == "" {
+		return usageErr(circleUsage)
+	}
+	body := map[string]any{}
+	if *every != "" {
+		if body["every"], err = rhythmDays(*every); err != nil {
+			return err
+		}
+	}
+	if *color != "" {
+		body["color"] = *color
+	}
+	s, err := a.notesConnect(ctx, g)
+	if err != nil {
+		return err
+	}
+	rows, err := s.circles(ctx)
+	if err != nil {
+		return err
+	}
+	method, path := http.MethodPost, "/circles"
+	if i := slices.IndexFunc(rows, func(c opsync.Entity) bool {
+		return c.String("id") == ref || strings.EqualFold(c.String("name"), ref)
+	}); i >= 0 {
+		if *name != "" {
+			body["name"] = strings.TrimSpace(*name)
+		}
+		if len(body) == 0 {
+			return usageErr(circleUsage)
+		}
+		id := rows[i].String("id")
+		a.target(ref, id, rows[i].String("name"), "edited")
+		method, path = http.MethodPatch, "/circles/"+url.PathEscape(id)
+	} else if *name != "" {
+		return usageErr("no circle %q to rename (ot people circles)", ref)
+	} else {
+		body["name"] = ref
+	}
+	if s.encrypted && body["name"] != nil {
+		return &exitError{code: ExitNotPermitted, jsonCode: "encryption_enabled", msg: "this account uses end-to-end encryption: name circles in the app. Nothing was sent."}
+	}
+	raw, _, err := s.c.do(ctx, method, path, body, nil)
+	if err != nil || a.dryRun() {
+		return err
+	}
+	if g.json {
+		return a.printJSON(json.RawMessage(raw))
+	}
+	var c opsync.Entity
+	if err := json.Unmarshal(raw, &c); err != nil {
+		return fmt.Errorf("decode a circle: %w", err)
+	}
+	fmt.Fprintln(a.Stdout, c.String("id"))
+	return nil
+}
+
+func peopleUncircle(a *App, ctx context.Context, g *globalFlags, args []string) error {
+	return a.removeCmd(ctx, g, args, removeSpec{cmd: "people uncircle", help: "people", usage: "ot people uncircle <name> [--yes]",
+		find: func(ctx context.Context, g *globalFlags, ref string) (*removal, error) {
+			s, err := a.notesConnect(ctx, g)
+			if err != nil {
+				return nil, err
+			}
+			rows, err := s.circles(ctx)
+			if err != nil {
+				return nil, err
+			}
+			c, err := resolveCircle(rows, ref)
+			if err != nil {
+				return nil, err
+			}
+			raw, _ := json.Marshal(*c)
+			return &removal{c: s.c, id: circleID(c), name: circleName(c), path: "/circles/" + circleID(c), raw: raw,
+				prompt: fmt.Sprintf("Delete the circle %s? Its people stay.", circleName(c))}, nil
+		}})
+}
+
+func peopleHeard(a *App, ctx context.Context, g *globalFlags, args []string) error {
+	fs := a.flagSet("people heard", g)
+	on := fs.String("on", "", "the day: YYYY-MM-DD, today, yesterday or a weekday")
+	pos, err := a.parse(g, fs, "people heard", args)
+	if err != nil {
+		return a.helpOr("people", err)
+	}
+	if len(pos) == 0 {
+		return usageErr("usage: ot people heard <id|name> [--on day]")
+	}
+	day, err := dayOf(*on, a.Now())
+	if err != nil {
+		return err
+	}
+	if day.After(a.Now()) {
+		return usageErr("invalid --on %q: that day has not come yet", *on)
+	}
+	s, err := a.notesConnect(ctx, g)
+	if err != nil {
+		return err
+	}
+	ref := strings.Join(pos, " ")
+	p, err := s.resolvePerson(ctx, ref)
+	if err != nil {
+		return err
+	}
+	a.target(ref, p.ID, p.Name, "edited")
+	raw, _, err := s.c.do(ctx, http.MethodPatch, "/people/"+url.PathEscape(p.ID), map[string]any{"heard_on": day.Format(time.DateOnly)}, nil)
+	if err != nil || a.dryRun() {
+		return err
+	}
+	if g.json {
+		return a.printJSON(s.personFrom(raw).Raw)
+	}
+	fmt.Fprintf(a.Stdout, "%s  %s  heard from on %s\n", shortID(p.ID), p.Name, day.Format(time.DateOnly))
+	return nil
+}
+
+type dueRow struct {
+	Person json.RawMessage `json:"person"`
+	// Days since they were heard from or, when Heard is false, were added.
+	Days  int     `json:"days"`
+	Heard bool    `json:"heard"`
+	Every float64 `json:"every_days"`
+}
+
+type dateRow struct {
+	Person json.RawMessage `json:"person"`
+	opsync.PersonDate
+	Next  string `json:"next"`
+	In    int    `json:"in_days"`
+	Years int    `json:"years"`
+}
+
+func peopleDue(a *App, ctx context.Context, g *globalFlags, args []string) error {
+	fs := a.flagSet("people due", g)
+	pos, err := a.parse(g, fs, "people due", args)
+	if err != nil {
+		return a.helpOr("people", err)
+	}
+	if len(pos) != 0 {
+		return usageErr("usage: ot people due")
+	}
+	s, err := a.notesConnect(ctx, g)
+	if err != nil {
+		return err
+	}
+	rows, err := s.people(ctx)
+	if err != nil {
+		return err
+	}
+	circles, err := s.circles(ctx)
+	if err != nil {
+		return err
+	}
+	today := a.Now().Format(time.DateOnly)
+	names, all := map[string]personRow{}, make([]opsync.Entity, len(rows))
+	hear, dates := []dueRow{}, []dateRow{}
+	var hearLines, dateLines []string
+	for i, p := range rows {
+		names[p.ID], all[i] = p, entityOf(p)
+	}
+	for _, d := range persons.HearFrom(all, circles, today, a.Now().Location()) {
+		p, since := names[d.Person.String("id")], "added"
+		if d.Heard {
+			since = "heard from"
+		}
+		hear = append(hear, dueRow{p.Raw, d.Days, d.Heard, d.Every})
+		hearLines = append(hearLines, fmt.Sprintf("  %s  %s  %s %d days ago, %s", shortID(p.ID), p.Name, since, d.Days, rhythmWords(d.Every)))
+	}
+	type line struct {
+		in   int
+		row  dateRow
+		text string
+	}
+	var soon []line
+	for i, p := range rows {
+		for _, n := range persons.NextDates(all[i], today) {
+			if n.In <= persons.SoonDays {
+				soon = append(soon, line{n.In, dateRow{p.Raw, n.PersonDate, n.On, n.In, n.Years}, fmt.Sprintf("  %s  %s  %s", shortID(p.ID), p.Name, dateWords(n))})
+			}
+		}
+	}
+	slices.SortStableFunc(soon, func(a, b line) int { return a.in - b.in })
+	for _, l := range soon {
+		dates, dateLines = append(dates, l.row), append(dateLines, l.text)
+	}
+	if g.json {
+		return a.printJSON(map[string]any{"to_hear_from": hear, "dates": dates})
+	}
+	if len(hear)+len(dates) == 0 {
+		fmt.Fprintln(a.Stdout, "Nobody to hear from, and no date in the next 30 days.")
+		return nil
+	}
+	if len(hearLines) > 0 {
+		fmt.Fprintf(a.Stdout, "Time to hear from\n%s\n", strings.Join(hearLines, "\n"))
+	}
+	if len(dateLines) > 0 {
+		if len(hearLines) > 0 {
+			fmt.Fprintln(a.Stdout)
+		}
+		fmt.Fprintf(a.Stdout, "Coming up\n%s\n", strings.Join(dateLines, "\n"))
+	}
+	return nil
+}

@@ -14,6 +14,7 @@ import { key, render, waitFor } from '../../ui/test-utils'
 import { resetPanel } from '../panel'
 import { navigate } from '../router'
 import { Shell } from '../Shell'
+import { outcomeOf } from './ProjectWalk'
 
 const user = { id: 'u1', email: 'a@example.com', name: 'Ada', role: 'owner', createdAt: 0 } as User
 const NOW = new Date(2026, 9, 14, 12, 0)
@@ -91,5 +92,17 @@ describe('Project walk with review intervals', () => {
     await waitFor(() => !!document.querySelector('[data-walk-rest]'))
     expect(document.querySelector('[data-walk-rest]')!.textContent).toBe('1 not due yet, 1 of them paused')
     await r.unmount()
+  })
+})
+
+describe('Project walk outcome', () => {
+  it('keeps leading digits and letters, and shows links as their text', () => {
+    expect(outcomeOf('2027 budget agreed\n\nXmas party: see [Venue plan](https://example.org/p)'))
+      .toBe('2027 budget agreed Xmas party: see Venue plan')
+  })
+
+  it('takes the first two lines with text and cuts at 160 characters', () => {
+    expect(outcomeOf('## **Goal**\n\n![photo](attachment:1)\n---\n- [ ] ship snake_case\nmore')).toBe('Goal ship snake_case')
+    expect(outcomeOf('x'.repeat(200))).toBe(`${'x'.repeat(157)}…`)
   })
 })

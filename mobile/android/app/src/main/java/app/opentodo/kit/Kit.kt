@@ -17,12 +17,14 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorProducer
 import androidx.compose.ui.node.DelegatableNode
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -104,5 +106,9 @@ fun ProvideKit(theme: KitTheme, systemDark: Boolean = isSystemInDarkTheme(), con
     val values = remember(current, systemDark) {
         KitValues(theme.roles(systemDark), theme.isDark(systemDark), theme.radius, theme.density, fontFamily(theme.typeface))
     }
-    CompositionLocalProvider(LocalKit provides values, content = content)
+    // The app's own text size overrides the system's font scale, like the web app's root font size.
+    val system = LocalDensity.current
+    val scale = remember(current) { theme.textScale }
+    val density = scale?.let { Density(system.density, it) } ?: system
+    CompositionLocalProvider(LocalKit provides values, LocalDensity provides density, content = content)
 }

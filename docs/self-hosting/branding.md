@@ -1,6 +1,6 @@
 ---
 title: Branding
-summary: Give your server its own name, logo and themes - in the tab, the app icon, the sign-in screen, the sidebar and a default look for everyone - while the footer says it is powered by OpenTodo.
+summary: Give your server its own name, logo and themes - in the tab, the app icon, the sign-in screen, and a default look for everyone - while the footer says it is powered by OpenTodo.
 audience: admin
 specs: [instance-branding, themes]
 screens: []
@@ -16,7 +16,7 @@ The **Name** (up to 40 characters) replaces "OpenTodo" wherever the app named it
 
 - the browser tab ("Today – Acme Tasks"),
 - the installed app's name on the home screen (from the web app manifest),
-- the sign-in, invitation and password-reset screens, the share-capture screen, the sidebar and the workspace control.
+- the sign-in, invitation and password-reset screens and the share-capture screen.
 
 Clear the field and save to get "OpenTodo" back.
 
@@ -30,7 +30,7 @@ Choose one square **PNG or JPEG** of at least 192 pixels on each side (at most 4
 | 180 px | the Apple touch icon (Add to Home Screen on iPhone and iPad) |
 | 192 and 512 px | the installed app's icons (the web app manifest) |
 | 512 px, maskable | the adaptive icon Android launchers mask; the logo sits at 80 percent on its own edge colour |
-| 24 and 32 px in the app | the sidebar rail, the sign-in card and the other screens that showed the mark |
+| 24 and 32 px in the app | the sign-in card and the other screens that showed the mark |
 
 The files live under `<data>/branding/` and are part of your backups. Every address carries the logo's version, so browsers cache it for a year and still pick up a new logo at once. **Remove logo** brings OpenTodo's own icons back.
 

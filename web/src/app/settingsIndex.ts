@@ -75,6 +75,7 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
       sectors: 'time-sectors',
       objectives: 'objectives',
       goals: 'goals',
+      people: 'people',
       energy: 'energy-levels',
       billing: 'billing',
       snippets: 'billing-snippets',
@@ -93,7 +94,7 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
   },
   'features-plan': { section: 'features', page: 'all', keywords: 'planning calendar routines reviews objectives goals sectors workspace turn on' },
   'features-work': { section: 'features', page: 'all', keywords: 'focus timer time tracking energy billing locations workspace turn on' },
-  'features-notes': { section: 'features', page: 'all', keywords: 'notes habits mentions formatting workspace turn on' },
+  'features-notes': { section: 'features', page: 'all', keywords: 'notes habits people contacts mentions formatting workspace turn on' },
   invitations: { section: 'account', page: 'invitations', keywords: 'invite project workspace' },
   session: { section: 'account', page: 'security', keywords: 'logout log out sign out' },
   password: { section: 'account', page: 'security' },
@@ -114,7 +115,7 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
   'workspace-danger': { section: 'workspaces' },
   // Appearance
   appearance: {
-    section: 'appearance', page: 'theme',
+    section: 'appearance',
     keywords: 'dark light theme palette colours colors look accent compact rows',
     rowAnchors: {
       mode: 'appearance-mode',
@@ -201,6 +202,7 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
   'assistant-settings': { section: 'ai', page: 'assistant', anchor: 'ai', keywords: 'ai llm anthropic openai gemini this device clear conversations' },
   'assistant-routines': { section: 'ai', page: 'routines', keywords: 'routines ai steps ask summarise consent scheduled' },
   'assistant-memory': { section: 'ai', page: 'routines', keywords: 'memory remember facts' },
+  'your-apps': { section: 'integrations', page: 'your-apps', keywords: 'opentodo family read other apps switch icons sidebar address' },
   'app-links': { section: 'integrations', page: 'app-links', keywords: 'url scheme zotero obsidian onenote mid message deep link' },
   assistants: { section: 'ai', page: 'apps', keywords: 'mcp claude chatgpt cursor connected apps ai apps' },
   'agent-accounts': { section: 'ai', page: 'agents', keywords: 'agent agents bot a2a delegate delegation token' },
@@ -215,6 +217,7 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
   'project-invite-policy': { section: 'people', page: 'access-policies', visible: owner, keywords: 'invite policy' },
   // Server
   backups: { section: 'server', page: 'backups', hosted: 'managed', keywords: 's3 webdav restore backup' },
+  'backup-download': { section: 'server', page: 'backups', hosted: 'managed', keywords: 'archive export download backup move copy' },
   'database-storage': { section: 'server', page: 'backups', hosted: 'managed', keywords: 'disk size vacuum compaction space' },
   'attachments-settings': { section: 'server', page: 'attachments', hosted: 'managed', keywords: 'files upload limit quota' },
   'outgoing-email': { section: 'server', page: 'outgoing-email', hosted: 'managed', keywords: 'smtp mail sender send test email forgot password' },

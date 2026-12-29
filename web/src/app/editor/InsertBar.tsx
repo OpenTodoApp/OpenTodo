@@ -1,6 +1,5 @@
-// The Insert button of a note page (OpenSpec change notes-atlas, design D4; was the
-// Insert bar of notes-studio D2): at the end of the note's one toolbar, after the
-// formatting controls, it opens every block the caret can take as a grid of named tiles
+// The Insert button of a note page (OpenSpec changes notes-atlas, design D4, and
+// notes-sheets, design D6): the first control of the note's one bar, it opens every block the caret can take as a grid of named tiles
 // (a sheet on a phone), so nobody has to know "/" to find them. Lives in the editor's lazy chunk.
 import { useMemo, useState } from 'react'
 import type { EditorView } from 'prosemirror-view'
@@ -13,15 +12,16 @@ const NOT_BLOCKS = new Set(['bold', 'italic', 'strike', 'indent', 'outdent', 'ma
 
 const labelOf = (c: EditorCommand) => (c.id === 'embed' ? t('Note') : c.label)
 
-export function InsertButton({ view, env, tabIndex }: { view: EditorView | null; env: CommandEnv; tabIndex: number }) {
+export function InsertButton({ view, env, tabIndex, onOpen }: { view: EditorView | null; env: CommandEnv; tabIndex: number; /** The bar stays while the tiles are open. */ onOpen?: (open: boolean) => void }) {
   const commands = useMemo(() => editorCommands(), [])
-  const [open, setOpen] = useState(false)
+  const [open, setShown] = useState(false)
+  const setOpen = (on: boolean) => { setShown(on); onOpen?.(on) }
   if (!view) return null
   const blocks = open ? commands.filter((c) => !NOT_BLOCKS.has(c.id) && (c.available ? c.available(view, env) : true)) : []
   return (
     <>
       <button type="button" className="notes-insert" tabIndex={tabIndex} aria-haspopup="dialog" data-toolbar-item="" data-notes-insert onClick={() => setOpen(true)}>
-        <Icon name="plus" size="sm" /><span className="max-sm:sr-only">{t('Insert')}</span>
+        <Icon name="plus" size="sm" />{t('Insert')}
       </button>
       {open && (
         <Dialog title={t('Insert')} placement="sheet" size="lg" onClose={() => { setOpen(false); view.focus() }} testId="insert-dialog">

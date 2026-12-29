@@ -1,0 +1,66 @@
+// People by circle (OpenSpec change people-in-touch, design D4): a card in each circle's own
+// colour with the people in it and how long it has been; who is in none comes last.
+import { agoWords } from '../../lib/ago'
+import { deleteCircle } from '../../lib/circleActions'
+import { t } from '../../lib/i18n'
+import { heardDays, inCircle } from '../../lib/touch'
+import type { Circle, Person } from '../../lib/types'
+import { EmptyState, hueFor, Icon, Menu, MenuItem } from '../../ui'
+import { act } from '../actionError'
+import { showUndoToast } from '../bulk/toastStore'
+import { navigate } from '../router'
+import { PersonFace } from './PersonFace'
+import { everyWords } from './words'
+
+function Faces({ people, today, due }: { people: readonly Person[]; today: string; due: ReadonlySet<string> }) {
+  return (
+    <ul className="-mx-2 mt-2 flex flex-wrap">
+      {people.map((p) => {
+        const days = heardDays(p, today)
+        return (
+          <li key={p.id}>
+            <button type="button" onClick={() => navigate({ view: 'people', id: p.id })} data-circle-person={p.id}
+              className="flex w-24 flex-col items-start gap-1.5 rounded-card p-2 text-start hover:bg-hue-soft focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus sm:w-28">
+              <PersonFace person={p} size="xl" className="ring-4 ring-canvas" />
+              <span className="mt-1 w-full truncate text-body text-strong">{p.name}</span>
+              {days !== null && <span className={`text-meta ${due.has(p.id) ? 'font-semibold text-strong' : 'text-default'}`}>{agoWords(days)}</span>}
+            </button>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+export function Circles({ people, circles, today, due, onEdit }: {
+  people: readonly Person[]; circles: readonly Circle[]; today: string; due: ReadonlySet<string>; onEdit: (circle: Circle | null) => void
+}) {
+  if (circles.length === 0) return <EmptyState title={t('No circles yet.')} action={{ label: t('New circle'), onClick: () => onEdit(null) }} />
+  const rest = people.filter((p) => !circles.some((c) => inCircle(p, c)))
+  return (
+    <div className="space-y-4" data-people-circles>
+      {circles.map((c) => {
+        const members = people.filter((p) => inCircle(p, c))
+        return (
+          <section key={c.id} data-hue={hueFor(c.color)} data-circle={c.id} aria-label={c.name} className="rounded-card bg-hue-soft p-4">
+            <header className="flex items-center gap-2">
+              <h2 className="user-text min-w-0 truncate text-h2 text-strong">{c.name}</h2>
+              {!!c.every && <span className="shrink-0 text-meta text-hue">{everyWords(c.every)}</span>}
+              <Menu kind="menu" align="end" label={t('Actions for {name}', { name: c.name })} trigger={<Icon name="ellipsis" />} triggerClassName="ui-btn ui-btn--ghost ui-btn--sm ui-btn--icon ms-auto">
+                <MenuItem icon="pencil" label={t('Edit')} onSelect={() => onEdit(c)} />
+                <MenuItem icon="trash-2" danger label={t('Delete')} onSelect={() => act(deleteCircle(c).then((r) => { if (r.entry) showUndoToast(r.label, r.entry.id) }))} />
+              </Menu>
+            </header>
+            {members.length > 0 && <Faces people={members} today={today} due={due} />}
+          </section>
+        )
+      })}
+      {rest.length > 0 && (
+        <section aria-label={t('In no circle')} className="px-4">
+          <h2 className="text-meta font-semibold text-muted">{t('In no circle')}</h2>
+          <Faces people={rest} today={today} due={due} />
+        </section>
+      )}
+    </div>
+  )
+}

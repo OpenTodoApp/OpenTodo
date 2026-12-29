@@ -20,7 +20,7 @@ import androidx.compose.ui.graphics.drawscope.scale
  * (a section's add) and inbox (Process). Decorative: the words beside
  * them, or the button's own label, carry the meaning.
  */
-enum class Glyph { REPEAT, SUBTASKS, SUN, MOON, CALENDAR, BELL, FOLDER, TAG, FLAG, ARROW_UP, X, MORE, PLUS, INBOX }
+enum class Glyph { REPEAT, SUBTASKS, SUN, MOON, CALENDAR, BELL, FOLDER, TAG, FLAG, ARROW_UP, X, MORE, PLUS, INBOX, ALERT, HOURGLASS }
 
 @Composable
 fun GlyphIcon(glyph: Glyph, color: Color, modifier: Modifier) {
@@ -106,5 +106,17 @@ private fun path(glyph: Glyph): Path = when (glyph) {
         moveTo(22f, 12f); lineTo(16f, 12f); lineTo(14f, 15f); lineTo(10f, 15f); lineTo(8f, 12f); lineTo(2f, 12f)
         moveTo(5.45f, 5.11f); lineTo(2f, 12f); lineTo(2f, 18f); quadraticTo(2f, 20f, 4f, 20f); lineTo(20f, 20f); quadraticTo(22f, 20f, 22f, 18f)
         lineTo(22f, 12f); lineTo(18.55f, 5.11f); quadraticTo(18f, 4f, 16.76f, 4f); lineTo(7.24f, 4f); quadraticTo(6f, 4f, 5.45f, 5.11f); close()
+    }
+    // Lucide's circle-alert and hourglass: the sidebar's sync line (native-sidebar-sync).
+    Glyph.ALERT -> Path().apply {
+        addOval(Rect(2f, 2f, 22f, 22f))
+        moveTo(12f, 8f); lineTo(12f, 12f)
+        moveTo(12f, 16f); lineTo(12.01f, 16f)
+    }
+    Glyph.HOURGLASS -> Path().apply {
+        moveTo(5f, 22f); lineTo(19f, 22f)
+        moveTo(5f, 2f); lineTo(19f, 2f)
+        moveTo(17f, 22f); lineTo(17f, 17.83f); lineTo(12f, 12f); lineTo(7f, 17.83f); lineTo(7f, 22f)
+        moveTo(7f, 2f); lineTo(7f, 6.17f); lineTo(12f, 12f); lineTo(17f, 6.17f); lineTo(17f, 2f)
     }
 }

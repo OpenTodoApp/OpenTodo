@@ -476,7 +476,7 @@ When sync fails with an error, the status control SHALL keep its label ("Sync er
 #### Scenario: Error clears
 
 - **WHEN** a later sync succeeds
-- **THEN** the popover closes, the alert and the control disappear and the brand line returns
+- **THEN** the popover closes, the alert and the control disappear
 
 ### Requirement: A refusal on an unknown field keeps the change on the device
 The client SHALL announce `invalid_ops`. It SHALL keep an operation the server refused with reason `unknown_field`: the row SHALL keep its value, the change SHALL count as pending, and it SHALL be offered again with the changes a server limit holds. A held change, of either kind, SHALL be dropped instead of offered again once its field was written again since (the row's clock for the field wins over the change's under the last-writer-wins rule, whether the newer write was made on this device or pulled from another). A held change whose row is in the Trash SHALL stay held and SHALL NOT be offered while the row is there; once the row is restored it SHALL be offered again. A held change of `deleted_at` itself SHALL be offered as before. The rest of the outbox SHALL keep syncing. While such a change is held, the sync status SHALL show the error state with a sentence that says a change could not be accepted and stays on the device. An operation refused with reason `invalid` SHALL end like any refused change: it SHALL NOT be held or offered again, the field SHALL take the server's value, or its default when the server has none, and the not-accepted notice SHALL say that the server could not accept the value.
@@ -568,3 +568,14 @@ The sync status popover SHALL offer Copy and Retry. Copy SHALL include only boun
 
 - **WHEN** the platform cannot write to the clipboard
 - **THEN** the status does not indicate that the report was copied
+
+### Requirement: A device gets what it skipped once it knows the kind
+A client that receives an operation on a kind of entity it does not know SHALL skip it without failing the exchange, and SHALL remember the cursor from before the first one it skipped of each kind. Once an update taught it the kind, its next exchange SHALL pull again from there. A device that synced before this record was kept SHALL pull everything once. Pulling again SHALL NOT change a value the device already has, drop a queued edit or hide the lists.
+
+#### Scenario: Written on another device before this one updated
+- **WHEN** a phone keeps a person while the laptop runs a build that does not know people, the laptop syncs, and then updates
+- **THEN** the person is on the laptop after its next exchange
+
+#### Scenario: Nothing was skipped
+- **WHEN** an updated device that skipped nothing syncs
+- **THEN** it pulls only what is new

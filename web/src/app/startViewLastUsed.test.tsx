@@ -228,3 +228,22 @@ describe('the All projects start view on launch', () => {
     await r.unmount()
   })
 })
+
+describe('a calendar page as the start view (#3690)', () => {
+  it('opens the Week when the app opens at its root, and the Inbox when the workspace has no calendar', async () => {
+    await setStartView('calendar:week')
+    expect(await resolveStartView()).toEqual({ kind: 'last', list: { view: 'week' } })
+    const r = await launch()
+    await opened()
+    expect(location.pathname).toBe('/week')
+    await r.unmount()
+    vi.mocked(openStartView).mockClear()
+    navigate({ view: 'inbox' })
+    await db.workspaces.bulkPut([{ id: 'home', name: 'Home', icon: '', color: '', default: true, role: 'owner', ownerId: 'u1', features: { calendar: false } } as Workspace])
+    await switchTo('home')
+    const again = await launch()
+    await opened()
+    expect(location.pathname).toBe('/')
+    await again.unmount()
+  })
+})

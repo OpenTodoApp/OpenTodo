@@ -218,6 +218,8 @@ var demoRules = []demoRule{
 	// An away period plans over every series of the account (away-periods):
 	// heavy on purpose and of no use in a sandbox.
 	{"Away periods", true, exact("/api/v1/away")},
+	// An app that adds itself to the person's list (your-apps D8): a sandbox has none.
+	{"Your apps", true, exact("/api/v1/apps/self")},
 	// Partners join two accounts (habit-partners): every method.
 	{"Habit partners", false, habitPartners},
 	// Public links publish data to anyone (public-links D9): every method.
@@ -249,6 +251,7 @@ var demoRules = []demoRule{
 	// Calendar sync would send a visitor's password to a visitor's server, or
 	// sign in to Google (calendar-two-way): every method.
 	{"Calendar sync", false, prefix("/api/v1/calendar-sync")},
+	{"Address books", false, exact("/api/v1/people/contacts")}, // the same, for contacts (people-address-book)
 	{"Calendar sync", false, prefix("/api/v1/settings/calendar-sync")},
 	// Automation rules write on the server on a visitor's behalf and can send
 	// webhooks (automation-rules D9): every method; nothing runs on a demo.
@@ -296,8 +299,7 @@ var demoRules = []demoRule{
 	{"Notification channels", false, exact("/api/v1/settings/notification-channels")},
 	{"Email to task", true, prefix("/api/v1/email-inbox")},
 	{"Import", true, prefix("/api/v1/import")},
-	// Only hosted tenants register it (multi-tenant-host), never a demo: listed
-	// so the whole-server archive stays refused should that ever change.
+	// The whole-server archive (backups, multi-tenant-host): never on a demo.
 	{"Backups", false, exact("/api/v1/export/archive")},
 	{"End-to-end encryption", true, prefix("/api/v1/encryption")},
 	// iPhone push through the relay (ios-push-relay): every method, the due

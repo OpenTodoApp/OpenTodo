@@ -25,6 +25,43 @@ export function progressOf(task: Pick<Task, 'id'>, tasks: Iterable<Task>): Progr
   return { done, total }
 }
 
+export interface SubtaskEstimate {
+  /** The estimates of every live subtask at any depth, completed ones included. */
+  total: number
+  /** The estimates of those still open. */
+  left: number
+}
+
+/**
+ * What a task's subtasks are estimated at, at every depth (GitHub issue 3787):
+ * null when none of them has an estimate. The task's own estimate is not in it,
+ * and nothing is stored, so it is right offline and converges with the subtasks.
+ */
+export function subtaskEstimate(taskId: string, tasks: Iterable<Task>): SubtaskEstimate | null {
+  const children = new Map<string, Task[]>()
+  for (const tk of tasks) {
+    if (!tk.parent_id || tk.deleted_at) continue
+    const list = children.get(tk.parent_id)
+    if (list) list.push(tk)
+    else children.set(tk.parent_id, [tk])
+  }
+  let total = 0, left = 0, any = false
+  const seen = new Set<string>([taskId])
+  const stack = [...(children.get(taskId) ?? [])]
+  while (stack.length) {
+    const tk = stack.pop() as Task
+    if (seen.has(tk.id)) continue
+    seen.add(tk.id)
+    if (tk.estimate_minutes != null) {
+      any = true
+      total += tk.estimate_minutes
+      if (!tk.completed_at) left += tk.estimate_minutes
+    }
+    stack.push(...(children.get(tk.id) ?? []))
+  }
+  return any ? { total, left } : null
+}
+
 /** Progress of every parent in one pass; parents without children are absent. */
 export function progressMap(tasks: Iterable<Task>): Map<string, Progress> {
   const out = new Map<string, Progress>()
@@ -153,8 +190,31 @@ export function withoutKept<T extends KeptRow>(tasks: readonly T[]): T[] {
   return kept.size ? tasks.filter((task) => !kept.has(task.id)) : (tasks as T[])
 }
 
+/**
+ * An open task under a task in the Trash (subtask-reminders-follow-parent D5): hidden with it,
+ * so its reminders wait like those of a task in the Trash until the task above is restored.
+ */
+export function underTrash(task: KeptRow, get: (id: string) => KeptRow | undefined): boolean {
+  if (task.completed_at || task.deleted_at) return false
+  const seen = new Set([task.id])
+  for (let id = task.parent_id ?? null; id && !seen.has(id); ) {
+    seen.add(id)
+    const up = get(id)
+    if (!up) return false
+    if (up.deleted_at) return true
+    id = up.parent_id ?? null
+  }
+  return false
+}
+
+/** The tasks that fire reminders: neither kept nor under a task in the Trash (the native shells' schedule). */
+export function withoutWaiting<T extends KeptRow>(tasks: readonly T[]): T[] {
+  const byId = new Map(tasks.map((t) => [t.id, t]))
+  return withoutKept(tasks).filter((t) => !t.parent_id || !underTrash(t, (id) => byId.get(id)))
+}
+
 /** The ids among `tasks` that are kept, reading their ancestors from the database (the reminder watcher reads only a few tasks). */
-export async function keptAmong(tasks: Iterable<KeptRow>): Promise<Set<string>> {
+export async function keptAmong(tasks: Iterable<KeptRow>, orUnderTrash = false): Promise<Set<string>> {
   const out = new Set<string>()
   const cache = new Map<string, KeptRow | undefined>()
   for (const task of tasks) {
@@ -164,7 +224,7 @@ export async function keptAmong(tasks: Iterable<KeptRow>): Promise<Set<string>> 
       cache.set(id, up)
       id = up?.parent_id
     }
-    if (isKept(task, (id) => cache.get(id))) out.add(task.id)
+    if (isKept(task, (id) => cache.get(id)) || (orUnderTrash && underTrash(task, (id) => cache.get(id)))) out.add(task.id)
   }
   return out
 }

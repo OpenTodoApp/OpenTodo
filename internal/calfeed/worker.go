@@ -63,6 +63,15 @@ func (w *Worker) Refresh(ctx context.Context, sub *Subscription) (*Result, error
 		return nil, err
 	}
 	defer w.release()
+	due, err := w.Store.guestsDue(ctx, sub.ID)
+	if err != nil {
+		w.Logger().Error("calendar feeds: guests", "err", err)
+	}
+	if due { // read in full, whether it changed or not (people-in-meetings D1)
+		full := *sub
+		full.ETag, full.LastModified = "", ""
+		sub = &full
+	}
 	res, err := w.Fetcher.Fetch(ctx, sub)
 	host := ""
 	if u, perr := url.Parse(sub.URL); perr == nil {

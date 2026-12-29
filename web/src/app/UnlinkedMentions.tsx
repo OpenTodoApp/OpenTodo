@@ -1,7 +1,8 @@
 // Unlinked mentions (OpenSpec change unlinked-mentions, D1 to D4): below Linked
 // references, one folded line with the count of the notes that name the item without
 // linking to it; expanded, their rows with the line around the mention, 50 at a time,
-// each with Link for a source the user may edit. Hidden at 0. Matched in idle time after
+// each with Link for a source the user may edit (a person never into a shared project's
+// note: people are personal, people-in-notes D3). Hidden at 0. Matched in idle time after
 // Linked references paint, on the device, over the local decrypted rows; nothing is sent.
 // Part of the Linked references chunk.
 import { useEffect, useId, useState } from 'react'
@@ -13,11 +14,14 @@ import { findMentions, type Mention } from '../lib/noteMentions'
 import { linkMention } from '../lib/noteMentionLink'
 import { linkRows, projectName, resolve, useLinkIndex, type LinkKind } from '../lib/noteLinks'
 import { canEditProjectNote, canEditTasks, roleOf } from '../lib/sharing'
-import { Button, Icon } from '../ui'
+import { Button, Icon, ListGroupHeader } from '../ui'
 import { act } from './actionError'
 import { showUndoToast } from './bulk/toastStore'
 import { LINK_ICON } from './LinkOption'
 import { openNote } from './notes/openNote'
+
+/** What a count of notes reads as. */
+export const notesWords = (n: number) => t('{n, plural, one {# note} other {# notes}}', { n })
 
 /** The per-device open state of the Unlinked mentions line. */
 export const MENTIONS_OPEN_KEY = 'opentodo.unlinkedMentions.open'
@@ -81,33 +85,40 @@ export default function UnlinkedMentions({ kind, id, folded = false }: { kind: L
     }
   }, [shown])
   if (!mentions || mentions.length === 0) return null
+  const mayLink = (m: Mention) => {
+    const project = m.kind === 'project' ? m.id : m.projectId
+    if (kind === 'person' && project && memberships.has(project)) return false
+    return m.kind === 'project' ? canEditProjectNote(roleOf(m.id, memberships)) : canEditTasks(roleOf(m.projectId, memberships))
+  }
   const link = (m: Mention) => act((async () => {
     const target = resolve(kind, id)
     if (!target) return
     const undo = await linkMention({ kind: m.kind, id: m.id }, { kind, id, title: target.title })
     if (undo) showUndoToast(t('Linked {title}', { title: target.title }), undo)
   })())
-  return <MentionsSection target={`${kind}:${id}`} mentions={mentions} folded={folded} project={(m) => (m.kind === 'project' ? null : projectName(m.projectId))}
-    onLink={(m) => ((m.kind === 'project' ? canEditProjectNote(roleOf(m.id, memberships)) : canEditTasks(roleOf(m.projectId, memberships))) ? () => link(m) : undefined)} />
+  return <MentionsSection target={`${kind}:${id}`} mentions={mentions} folded={folded} group={kind === 'person'} project={(m) => (m.kind === 'project' ? null : projectName(m.projectId))}
+    onLink={(m) => (mayLink(m) ? () => link(m) : undefined)} />
 }
 
 /** The section itself (stories render it with sample rows): the folded line, then 50 rows at a time. */
-export function MentionsSection({ target, mentions, folded, project, onLink, open: openAtFirst }: {
+export function MentionsSection({ target, mentions, folded, project, onLink, open: openAtFirst, group = false }: {
   target: string; mentions: readonly Mention[]; folded: boolean; project: (m: Mention) => string | null
   /** Link for a source the user may edit, else undefined. */
   onLink: (m: Mention) => (() => void) | undefined
+  /** A person's page: the heading of a group of tasks (people-in-notes D4). */
+  group?: boolean
   /** Open at first (stories); else this device's choice. */
   open?: boolean
 }) {
   const [open, setOpen] = useState(() => openAtFirst ?? readString(MENTIONS_OPEN_KEY) === '1')
   const [limit, setLimit] = useState(PAGE)
   const listId = useId()
+  const toggle = () => { setOpen(!open); writeString(MENTIONS_OPEN_KEY, open ? '0' : '1') }
   return (
-    <section aria-label={t('Unlinked mentions')} className="linked-refs linked-refs--mentions" data-unlinked-mentions={target} data-folded={folded || undefined}>
-      <button type="button" className="linked-refs__head linked-refs__toggle" aria-expanded={open} aria-controls={listId}
-        onClick={() => { setOpen(!open); writeString(MENTIONS_OPEN_KEY, open ? '0' : '1') }}>
+    <section aria-label={t('Unlinked mentions')} className={`linked-refs ${group ? 'linked-refs--group' : 'linked-refs--mentions'}`} data-unlinked-mentions={target} data-folded={folded || undefined}>
+      {group ? <ListGroupHeader title={t('Unlinked mentions')} count={mentions.length} countLabel={notesWords} collapsed={!open} onToggle={toggle} /> : <button type="button" className="linked-refs__head linked-refs__toggle" aria-expanded={open} aria-controls={listId} onClick={toggle}>
         <Icon name={open ? 'chevron-down' : 'chevron-right'} size="xs" />{t('Unlinked mentions')}<span className="text-faint tabular-nums">{mentions.length}</span>
-      </button>
+      </button>}
       {open && (
         <>
           <ul id={listId} className="space-y-0.5">

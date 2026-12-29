@@ -17,6 +17,14 @@
       "uploaded_at",
       "url"
     ],
+    "circle": [
+      "color",
+      "created_at",
+      "deleted_at",
+      "every",
+      "name",
+      "position"
+    ],
     "comment": [
       "anchor",
       "author_id",
@@ -166,6 +174,44 @@
       "period",
       "position",
       "title"
+    ],
+    "person": [
+      "about",
+      "circle_ids",
+      "created_at",
+      "dates",
+      "deleted_at",
+      "details",
+      "distinct_ids",
+      "every",
+      "gifts",
+      "heard_on",
+      "lives_in",
+      "merged_ids",
+      "name",
+      "nickname",
+      "pinned",
+      "position",
+      "private",
+      "quiet_until",
+      "remember",
+      "timezone",
+      "ways"
+    ],
+    "person_link": [
+      "created_at",
+      "deleted_at",
+      "name",
+      "person_id",
+      "role",
+      "task_id"
+    ],
+    "person_tie": [
+      "created_at",
+      "deleted_at",
+      "kind",
+      "other_id",
+      "person_id"
     ],
     "place": [
       "address",
@@ -374,6 +420,7 @@
       "anytime_done",
       "anytime_subtasks",
       "app_link_schemes",
+      "apps",
       "assigned_done",
       "assigned_subtasks",
       "away",
@@ -428,6 +475,7 @@
       "notes_per_day",
       "objectives",
       "panel_page",
+      "people",
       "place_done",
       "priority_circle_style",
       "priority_name_1",
@@ -534,6 +582,9 @@
       "name",
       "url"
     ],
+    "circle": [
+      "name"
+    ],
     "comment": [
       "anchor",
       "body",
@@ -574,6 +625,24 @@
     ],
     "objective": [
       "title"
+    ],
+    "person": [
+      "about",
+      "dates",
+      "details",
+      "gifts",
+      "lives_in",
+      "name",
+      "nickname",
+      "remember",
+      "timezone",
+      "ways"
+    ],
+    "person_link": [
+      "name"
+    ],
+    "person_tie": [
+      "kind"
     ],
     "place": [
       "address",

@@ -110,7 +110,7 @@ TickTick's backup is one CSV, created from its settings (Backup). It starts with
 | `List Name` | a project inside its folder (`Inbox` goes to your Inbox or the target project) |
 | `View Mode` `kanban` | the project opens as a board on the importing device |
 | `Column Name` | the section |
-| `Kind` `CHECKLIST` with item lines in `Content` | a task with one subtask per item; checked items are completed |
+| `Kind` `CHECKLIST` with items in `Content` | a task with one subtask per item (`▫` open, `▪` checked); text outside the items is the description. Checked items, and every item of a completed or abandoned task, are completed |
 | `parentId` | the parent task |
 | `Tags` | labels |
 | `Content` | the description |

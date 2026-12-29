@@ -17,7 +17,7 @@ The due date is when you plan to work on a task. Two more say when it must be do
 
 A **deadline** is the day a task must be finished by, and the two are separate: you can plan a report for Tuesday that is due to your boss on Friday. Moving or clearing the due date never changes the deadline, and you may even plan a task after its deadline; the countdown then turns red.
 
-A deadline shows a countdown by an hourglass: `3d`, `Today`, `2d over`, amber in the last week and red from the day on. Hover it for the full date, or turn on **Settings › Appearance › Theme and density › Show deadlines as dates**. It moves on at midnight, even offline.
+A deadline shows a countdown by an hourglass: `3d`, `Today`, `2d over`, amber in the last week and red from the day on. Hover it for the full date, or turn on **Settings › Appearance › Show deadlines as dates**. It moves on at midnight, even offline.
 
 On the [calendar](calendar-views.md#open-the-calendar), a deadline shows on its day with an amber diamond: a chip in the Day and Week strip under the day's name, a row at the end of a Month day, and a row at the end of a Plan column. When the task is planned on its deadline day, the diamond sits on the task instead. They never count toward the day's capacity.
 

@@ -1,0 +1,265 @@
+package cli
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/OpenTodoApp/opentodo/internal/calsync/calsynctest"
+)
+
+// people D8: ot people reads, adds, edits, links and deletes through /api/v1/people.
+func TestPeopleCommands(t *testing.T) {
+	h := newHarness(t)
+	h.loginAdmin()
+	task := h.apiJSON("POST", "/api/v1/tasks", map[string]any{"title": "Boiler quote"})["id"].(string)
+	id := strings.TrimSpace(h.mustRun("people", "add", "Marco Bianchi", "--phone", "+49 30 5550 142", "--about", "Plumber"))
+	h.mustRun("people", "edit", "marco bianchi", "--email", "marco@example.com", "--about", "")
+	if table := h.mustRun("people"); !strings.Contains(table, "+49 30 5550 142") || !strings.Contains(table, "marco@example.com") {
+		t.Fatalf("list = %q", table)
+	}
+	for _, step := range [][2]string{{"--waiting", "Waiting on them"}, {"--talk", "To talk about"}, {"", "About them"}} {
+		flag, group := step[0], step[1]
+		args := []string{"people", "link", "Marco Bianchi", "Boiler quote"}
+		if flag != "" {
+			args = append(args, flag)
+		}
+		if got := h.mustRun(args...); !strings.Contains(got, group+"\n  "+shortID(task)+"  Boiler quote") || strings.Count(got, "Boiler") != 1 {
+			t.Fatalf("link %s = %q", flag, got)
+		}
+	}
+	h.mustRun("people", "link", id, task, "--waiting", "--dry-run")
+	var detail struct {
+		Person map[string]any              `json:"person"`
+		Open   map[string][]map[string]any `json:"open_tasks"`
+	}
+	if err := json.Unmarshal([]byte(h.mustRun("people", "show", "Marco", "Bianchi", "--json")), &detail); err != nil {
+		t.Fatal(err)
+	}
+	if detail.Person["about"] != "" || len(detail.Open["about"]) != 1 || len(detail.Open["waiting"]) != 0 {
+		t.Fatalf("show = %+v", detail)
+	}
+	if got := h.mustRun("people", "unlink", id, task); strings.Contains(got, "Boiler") {
+		t.Fatalf("unlink = %q", got)
+	}
+	h.mustRun("people", "add", "marco bianchi")
+	for _, args := range [][]string{{"people", "show", "Marco Bianchi"}, {"people", "show", "Nobody"}, {"people", "edit", id}, {"people", "add"}, {"people", "link", id, task, "--waiting", "--talk"}, {"people", "nope"}} {
+		if code, _, _ := h.run(args...); code != ExitUsage {
+			t.Errorf("%v: exit %d", args, code)
+		}
+	}
+	h.mustRun("people", "delete", id, "--yes")
+	if table := h.mustRun("people"); strings.Contains(table, shortID(id)) {
+		t.Fatalf("after delete = %q", table)
+	}
+}
+
+// people-in-meetings: ot people show lists the next events a person is in.
+func TestPeopleMeetings(t *testing.T) {
+	now := time.Date(2026, 11, 2, 9, 0, 0, 0, time.UTC)
+	event := func(title, day, from, to string, guests ...map[string]string) map[string]any {
+		return map[string]any{"id": title, "subscriptionId": "s", "summary": title, "guests": guests,
+			"start": map[string]string{"date": day, "time": from, "tz": "UTC"}, "end": map[string]string{"date": day, "time": to, "tz": "UTC"}}
+	}
+	off := false
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/api/v1/people":
+			_ = json.NewEncoder(w).Encode(map[string]any{"people": []map[string]any{{"id": "marco", "name": "Marco Bianchi", "nickname": "Marco"}}})
+		case "/api/v1/calendar-feeds/events":
+			if off {
+				w.WriteHeader(404)
+				fmt.Fprint(w, `{"error":{"code":"feeds_disabled","message":"calendar feeds are not enabled"}}`)
+				return
+			}
+			_ = json.NewEncoder(w).Encode(map[string]any{"events": []map[string]any{
+				event("Breakfast with Marco", "2026-11-02", "07:00", "08:00"),
+				event("Site visit", "2026-11-05", "10:00", "11:00", map[string]string{"name": "Marco Bianchi"}),
+				event("Lunch with Marco", "2026-11-06", "12:00", "13:00"),
+				event("Lunch", "2026-11-07", "12:00", "13:00"),
+				event("Marco 3", "2026-11-08", "12:00", "13:00"),
+				event("Marco 4", "2026-11-09", "12:00", "13:00"),
+			}})
+		default:
+			fmt.Fprint(w, "{}")
+		}
+	}))
+	defer srv.Close()
+	s := &noteSession{c: &client{base: srv.URL, http: srv.Client()}}
+	titles := func() string {
+		rows, err := s.meetings(context.Background(), "marco", now)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var out []string
+		for _, e := range rows {
+			out = append(out, e.Summary)
+		}
+		return strings.Join(out, ",")
+	}
+	if got := titles(); got != "Site visit,Lunch with Marco,Marco 3" {
+		t.Fatalf("meetings = %q", got)
+	}
+	// Calendars off on the server is no error.
+	if off = true; titles() != "" {
+		t.Fatal("meetings without calendars")
+	}
+}
+
+// people-address-book: ot people contacts lists an address book, and adds only who is asked for.
+func TestPeopleContacts(t *testing.T) {
+	h := newHarness(t)
+	h.loginAdmin()
+	card := func(name, mail string) string {
+		return "BEGIN:VCARD\r\nFN:" + name + "\r\nEMAIL:" + mail + "\r\nEND:VCARD\r\n"
+	}
+	book := calsynctest.NewContacts(card("Marco", "marco@example.org"), card("Ada Lovelace", "ada@example.org"), card("Bo", "bo@example.org"))
+	defer book.Close()
+	h.apiJSON("PUT", "/api/v1/settings/calendar-sync", map[string]any{"enabled": true})
+	h.apiJSON("PUT", "/api/v1/settings/webhooks", map[string]any{"allowPrivate": true})
+	h.mustRun("people", "add", "Marco", "--email", "marco@example.org")
+	ask := func(args ...string) []string {
+		h.stdin = "app-pass\n"
+		return append([]string{"people", "contacts", "--address", book.URL, "--user", "me"}, args...)
+	}
+	if got := h.mustRun(ask()...); !strings.Contains(got, "Ada Lovelace") || strings.Count(got, "already in People") != 1 {
+		t.Fatalf("list = %q", got)
+	}
+	if got := h.mustRun(ask("ada", "--add", "--dry-run")...); strings.Contains(got, "app-pass") || !strings.Contains(got, "ada@example.org") || strings.Contains(got, "/people/contacts") {
+		t.Fatalf("dry run = %q", got)
+	}
+	if got := h.mustRun("people"); strings.Contains(got, "Ada") {
+		t.Fatalf("a dry run added somebody: %q", got)
+	}
+	h.mustRun(ask("ada", "--add")...)
+	if got := h.mustRun("people"); !strings.Contains(got, "ada@example.org") || strings.Contains(got, "Bo") {
+		t.Fatalf("after --add = %q", got)
+	}
+	h.mustRun(ask("--add", "--all")...)
+	if got := h.mustRun("people"); strings.Count(got, "Marco") != 1 || !strings.Contains(got, "bo@example.org") {
+		t.Fatalf("after --all = %q", got)
+	}
+	for _, args := range [][]string{ask("--add"), ask("--all"), {"people", "contacts"}} {
+		if code, _, _ := h.run(args...); code != ExitUsage {
+			t.Errorf("%v: exit %d", args, code)
+		}
+	}
+}
+
+// people-in-touch: circles, days, who to hear from and heard.
+func TestPeopleTouch(t *testing.T) {
+	h := newHarness(t)
+	h.loginAdmin()
+	h.mustRun("people", "circle", "Family", "--every", "week")
+	h.mustRun("people", "circle", "Close", "friends")
+	h.mustRun("people", "circle", "family", "--every", "10", "--name", "Home")
+	id := strings.TrimSpace(h.mustRun("people", "add", "Mum", "--birthday", "02-29", "--date", "Wedding=1985-06-10", "--circle", "Home", "--circle", "close friends", "--gifts", "A book"))
+	if got := h.mustRun("people", "circles"); !strings.Contains(got, "every 10 days") || strings.Count(got, "Mum") != 2 {
+		t.Fatalf("circles = %q", got)
+	}
+	h.mustRun("people", "heard", "Mum", "--on", "2020-01-01")
+	h.mustRun("people", "edit", id, "--date", "", "--circle", "Home")
+	show := h.mustRun("people", "show", "Mum")
+	for _, want := range []string{"circles: Home\n", "heard from: 2020-01-01, every 10 days", "Birthday  ", "A book"} {
+		if !strings.Contains(show, want) {
+			t.Errorf("show lacks %q: %q", want, show)
+		}
+	}
+	if strings.Contains(show, "Wedding") {
+		t.Errorf("the other days stayed: %q", show)
+	}
+	if got := h.mustRun("people", "due"); !strings.Contains(got, "Time to hear from\n  "+shortID(id)+"  Mum") {
+		t.Fatalf("due = %q", got)
+	}
+	h.mustRun("people", "pause", "Mum", "--until", "month")
+	if got := h.mustRun("people", "due"); strings.Contains(got, "Mum") {
+		t.Fatalf("paused, still due: %q", got)
+	}
+	h.mustRun("people", "resume", "Mum")
+	h.mustRun("people", "edit", id, "--every", "none")
+	if got := h.mustRun("people", "due"); strings.Contains(got, "Time to hear from") {
+		t.Fatalf("never, still due: %q", got)
+	}
+	h.mustRun("people", "edit", id, "--every", "year")
+	if got := h.mustRun("people", "due"); !strings.Contains(got, "every year") {
+		t.Fatalf("own rhythm = %q", got)
+	}
+	h.mustRun("people", "edit", id, "--every", "circles")
+	if got := h.mustRun("people", "due"); !strings.Contains(got, "every 10 days") {
+		t.Fatalf("back to the circle = %q", got)
+	}
+	h.mustRun("people", "heard", "Mum")
+	var due struct {
+		Hear []any `json:"to_hear_from"`
+	}
+	if err := json.Unmarshal([]byte(h.mustRun("people", "due", "--json")), &due); err != nil || due.Hear == nil || len(due.Hear) != 0 {
+		t.Fatalf("due after heard = %+v, %v", due, err)
+	}
+	for _, args := range [][]string{{"people", "circle"}, {"people", "circle", "Home"}, {"people", "circle", "New", "--name", "X"}, {"people", "circle", "New", "--every", "often"}, {"people", "edit", id, "--birthday", "soon"}, {"people", "edit", id, "--date", "01-05"}, {"people", "edit", id, "--circle", "Nobody"}, {"people", "heard", "Mum", "--on", "2099-01-01"}, {"people", "pause", "Mum", "--until", "2020-01-01"}, {"people", "pause", "Mum", "--until", "0"}, {"people", "edit", id, "--every", "often"}} {
+		if code, _, _ := h.run(args...); code != ExitUsage {
+			t.Errorf("%v: exit %d", args, code)
+		}
+	}
+	h.mustRun("people", "uncircle", "Home", "--yes")
+	if got := h.mustRun("people", "circles"); strings.Contains(got, "Home") {
+		t.Fatalf("after uncircle = %q", got)
+	}
+}
+
+// people-orbit: the place, details and ties.
+func TestPeopleAround(t *testing.T) {
+	h := newHarness(t)
+	h.loginAdmin()
+	h.mustRun("people", "add", "Giulia", "--lives-in", "Lisbon, Portugal", "--timezone", "Europe/Lisbon", "--detail", "Coffee=Flat white", "--detail", "Shoe size=39")
+	h.mustRun("people", "add", "Mum")
+	if got := h.mustRun("people", "tie", "Giulia", "Mum", "parent"); !strings.Contains(got, "Mum: parent") {
+		t.Fatalf("tie = %q", got)
+	}
+	if got := h.mustRun("people", "show", "Mum"); !strings.Contains(got, "Giulia: child") {
+		t.Fatalf("mum = %q", got)
+	}
+	show := h.mustRun("people", "show", "Giulia")
+	for _, want := range []string{"lives in: Lisbon, Portugal", "time there: ", "Coffee: Flat white", "Shoe size: 39", "Mum: parent"} {
+		if !strings.Contains(show, want) {
+			t.Errorf("show lacks %q: %q", want, show)
+		}
+	}
+	for _, args := range [][]string{{"people", "tie", "Giulia", "Mum"}, {"people", "tie", "Mum", "Mum", "friend"}, {"people", "untie", "Mum"}, {"people", "edit", "Mum", "--detail", "Coffee"}} {
+		if code, _, _ := h.run(args...); code != ExitUsage {
+			t.Errorf("%v: exit %d", args, code)
+		}
+	}
+	h.mustRun("people", "edit", "Giulia", "--detail", "", "--timezone", "")
+	h.mustRun("people", "untie", "Mum", "Giulia")
+	if got := h.mustRun("people", "show", "Giulia"); strings.Contains(got, "Mum") || strings.Contains(got, "Coffee") || strings.Contains(got, "time there") {
+		t.Fatalf("after = %q", got)
+	}
+}
+
+// people-merge: the pairs that may be one, and two people made one.
+func TestPeopleMerge(t *testing.T) {
+	h := newHarness(t)
+	h.loginAdmin()
+	h.mustRun("people", "add", "Marta Ferri", "--phone", "+39 333 555 0142")
+	h.mustRun("people", "add", "Marta F.", "--phone", "333 555 0142", "--about", "Potter")
+	if got := h.mustRun("people", "same"); !strings.Contains(got, "Marta Ferri  =") || !strings.Contains(got, "Marta F.") {
+		t.Fatalf("same = %q", got)
+	}
+	for _, args := range [][]string{{"people", "merge", "Marta Ferri"}, {"people", "merge", "Marta F.", "Marta F.", "--yes"}, {"people", "same", "x"}} {
+		if code, _, _ := h.run(args...); code != ExitUsage {
+			t.Errorf("%v: exit %d", args, code)
+		}
+	}
+	h.mustRun("people", "merge", "Marta Ferri", "Marta F.", "--yes")
+	if got := h.mustRun("people", "show", "Marta Ferri"); !strings.Contains(got, "Potter") {
+		t.Fatalf("merged = %q", got)
+	}
+	if got := h.mustRun("people", "same"); got != "" {
+		t.Fatalf("after = %q", got)
+	}
+}

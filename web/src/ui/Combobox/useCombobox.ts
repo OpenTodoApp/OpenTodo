@@ -255,14 +255,15 @@ export function useCombobox<T>(cfg: ComboboxConfig<T>) {
 
   const pick = async (opt: ComboOption<T> | undefined) => {
     if (!opt) return
+    // Cleared before the pick settles, so what is typed meanwhile is kept.
+    if (cfg.multiple) setQuery('')
     if (opt.kind === 'create') {
       await cfg.onCreate?.(opt.query)
     } else {
       await cfg.onPick(opt.item)
       if (cfg.rankContext) void recordPick(cfg.rankContext, opt.key.replace(/^recent:/, '')).catch(() => {})
     }
-    if (cfg.multiple) setQuery('')
-    else cfg.onClose?.()
+    if (!cfg.multiple) cfg.onClose?.()
   }
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {

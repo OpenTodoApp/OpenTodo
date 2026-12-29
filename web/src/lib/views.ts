@@ -816,7 +816,10 @@ export const BUILTIN_START_VIEWS = ['inbox', 'today', 'upcoming', 'anytime', 'pr
 /** Start views of places folded into others (fewer-destinations): a device that chose one opens the replacement. */
 const FOLDED_START_VIEWS: Readonly<Record<string, BuiltinStartView>> = { next: 'anytime', loop: 'today' }
 export type BuiltinStartView = (typeof BUILTIN_START_VIEWS)[number]
-export type StartView = BuiltinStartView | 'last' | `view:${string}` | `project:${string}` | `display:${string}`
+/** The calendar's pages as start views (GitHub issue #3690): they open as Last used would open them, so a workspace without the calendar opens the Inbox. */
+export const CALENDAR_START_VIEWS = ['day', 'week', 'month', 'quarter', 'plan'] as const
+export type CalendarStartView = (typeof CALENDAR_START_VIEWS)[number]
+export type StartView = BuiltinStartView | 'last' | `view:${string}` | `project:${string}` | `display:${string}` | `calendar:${CalendarStartView}`
 
 /** The display start views offered in Settings; projects and saved views are pinned from the display itself. */
 export const DISPLAY_START_VIEWS = [
@@ -830,6 +833,7 @@ export const DISPLAY_START_VIEWS = [
  */
 export function isKnownStartView(v: string, viewIds: readonly string[], projectIds: readonly string[] = []): boolean {
   if (v === 'last' || v.startsWith('display:')) return true
+  if (v.startsWith('calendar:')) return (CALENDAR_START_VIEWS as readonly string[]).includes(v.slice('calendar:'.length))
   if (v.startsWith('view:')) return viewIds.includes(v.slice('view:'.length))
   if (v.startsWith('project:')) return projectIds.includes(v.slice('project:'.length))
   return (BUILTIN_START_VIEWS as readonly string[]).includes(v) || Object.hasOwn(FOLDED_START_VIEWS, v)
@@ -906,6 +910,10 @@ export async function resolveStartView(): Promise<ResolvedStart> {
       if (!row || row.deleted_at) return removed()
     }
     return { kind: 'display', path }
+  }
+  if (typeof v === 'string' && v.startsWith('calendar:')) {
+    const range = v.slice('calendar:'.length)
+    if ((CALENDAR_START_VIEWS as readonly string[]).includes(range)) return { kind: 'last', list: { view: range as CalendarStartView } }
   }
   if (typeof v === 'string' && Object.hasOwn(FOLDED_START_VIEWS, v)) return { kind: 'builtin', view: FOLDED_START_VIEWS[v], removed: false }
   return { kind: 'builtin', view: (BUILTIN_START_VIEWS as readonly string[]).includes(v) ? (v as BuiltinStartView) : 'inbox', removed: false }

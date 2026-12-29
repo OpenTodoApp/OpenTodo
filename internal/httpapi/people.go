@@ -1,0 +1,246 @@
+package httpapi
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"strings"
+	"time"
+	"unicode/utf8"
+
+	"github.com/OpenTodoApp/opentodo/internal/agenttools"
+	"github.com/OpenTodoApp/opentodo/internal/e2ee"
+	"github.com/OpenTodoApp/opentodo/internal/persons"
+	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
+)
+
+// The tasks open with a person (OpenSpec change people, design D4): reading them
+// by group, and putting a task in a group or taking it off, with the rules the
+// app uses. A person itself is a collection row (/api/v1/people). Session and
+// full tokens only: an assistant uses the MCP tools, behind the user's switch.
+
+func (s *Server) registerPeopleRoutes(mux *routes) {
+	calsyncOn := switchGate(s.calsyncOn, "calendar_sync_disabled", "the server owner has not enabled calendar sync")
+	mux.handle("POST /api/v1/people/contacts", signedIn.Recent().FullTokens().DemoDenied(), calsyncOn(s.handlePeopleContacts))
+	mux.handle("GET /api/v1/people/same", signedIn.FullTokens(), s.handleSamePeople)
+	mux.handle("POST /api/v1/people/{id}/merge", signedIn.FullTokens(), s.handleMergePeople)
+	mux.handle("GET /api/v1/people/{id}/tasks", signedIn.FullTokens(), s.handlePersonTasks)
+	mux.handle("PUT /api/v1/people/{id}/tasks/{task}", signedIn.FullTokens(), s.handleLinkPersonTask)
+	mux.handle("DELETE /api/v1/people/{id}/tasks/{task}", signedIn.FullTokens(), s.handleUnlinkPersonTask)
+	mux.handle("GET /api/v1/people/{id}/ties", signedIn.FullTokens(), s.handlePersonTies)
+	mux.handle("PUT /api/v1/people/{id}/ties/{other}", signedIn.FullTokens(), s.handleTiePeople)
+	mux.handle("DELETE /api/v1/people/{id}/ties/{other}", signedIn.FullTokens(), s.handleUntiePeople)
+}
+
+// personNamed refuses to create a person or a circle without a name.
+func personNamed(w http.ResponseWriter, entity string, body map[string]json.RawMessage) bool {
+	if _, has := body["name"]; has {
+		return true
+	}
+	writeError(w, http.StatusBadRequest, "invalid_input", entity+".name is required")
+	return false
+}
+
+// checkPerson refuses a day in touch that is still ahead everywhere on earth, a
+// rhythm that is no number of days, a place too long, a time zone that is none, and
+// a circle the user does not have. One since deleted may stay in the list: it is
+// ignored.
+func (s *Server) checkPerson(ctx context.Context, uid string, body map[string]json.RawMessage) (string, error) {
+	var on string
+	if json.Unmarshal(body["heard_on"], &on) == nil && on > s.now().UTC().Add(14*time.Hour).Format(time.DateOnly) {
+		return "person.heard_on must not be in the future", nil
+	}
+	var every *float64
+	if json.Unmarshal(body["every"], &every) == nil && every != nil && !persons.EveryOK(*every) {
+		return fmt.Sprintf("person.every must be a whole number of days from 0 to %d, or null for as their circles", persons.MaxEvery), nil
+	}
+	var place, zone string
+	if json.Unmarshal(body["lives_in"], &place) == nil && utf8.RuneCountInString(place) > opsync.MaxPersonPlace && !e2ee.IsCiphertext(place) {
+		return fmt.Sprintf("person.lives_in must be at most %d characters", opsync.MaxPersonPlace), nil
+	}
+	if json.Unmarshal(body["timezone"], &zone) == nil && !e2ee.IsCiphertext(zone) && !persons.ZoneOK(zone) {
+		return "person.timezone must be an IANA time zone such as Europe/Lisbon, or empty", nil
+	}
+	var ids []string
+	if json.Unmarshal(body["circle_ids"], &ids) != nil {
+		return "", nil // absent, or refused by its kind
+	}
+	for _, id := range ids {
+		c, err := s.sync.Get(ctx, uid, "circle", id)
+		if err != nil {
+			return "", err
+		}
+		if c == nil {
+			return fmt.Sprintf("person.circle_ids references unknown circle %q", id), nil
+		}
+	}
+	return "", nil
+}
+
+func (s *Server) handlePersonTasks(w http.ResponseWriter, r *http.Request) {
+	out, err := s.agentTools.PersonTasks(r.Context(), userFrom(r.Context()).ID, r.PathValue("id"), r.URL.Query().Get("timezone"))
+	if err != nil {
+		s.writeAgentError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, out)
+}
+
+func (s *Server) handleLinkPersonTask(w http.ResponseWriter, r *http.Request) {
+	var in struct {
+		Group string `json:"group"`
+	}
+	if err := readJSON(r, &in); err != nil {
+		badBody(w, err)
+		return
+	}
+	if in.Group != "waiting" && in.Group != "talk" && in.Group != "about" {
+		writeError(w, http.StatusBadRequest, "invalid_input", "group: must be waiting, talk or about")
+		return
+	}
+	s.linkPersonTask(w, r, in.Group)
+}
+
+func (s *Server) handleUnlinkPersonTask(w http.ResponseWriter, r *http.Request) {
+	s.linkPersonTask(w, r, "none")
+}
+
+func (s *Server) linkPersonTask(w http.ResponseWriter, r *http.Request, group string) {
+	ctx, uid, person := r.Context(), userFrom(r.Context()).ID, r.PathValue("id")
+	encrypted, err := s.keys().Enabled(ctx, uid)
+	if err != nil {
+		s.internal(w, err)
+		return
+	}
+	cs, err := s.agentTools.PlanPersonLink(ctx, uid, person, r.PathValue("task"), group, encrypted)
+	if err != nil {
+		s.writeAgentError(w, err)
+		return
+	}
+	if s.applyPeople(w, ctx, uid, cs) {
+		s.handlePersonTasks(w, r)
+	}
+}
+
+// applyPeople writes a plan about people; false when the refusal is answered.
+func (s *Server) applyPeople(w http.ResponseWriter, ctx context.Context, uid string, cs agenttools.ChangeSet) bool {
+	ts := s.opTS()
+	var ops []opsync.Op
+	for _, c := range cs {
+		ops = append(ops, fieldOps(c.Entity, c.EntityID, c.Patch, ts)...)
+	}
+	if len(ops) == 0 {
+		return true
+	}
+	_, ok := s.applyREST(w, ctx, uid, ops, "", collectionRefusals)
+	return ok
+}
+
+// The ties between two people (OpenSpec change people-orbit, design D1).
+
+func (s *Server) handlePersonTies(w http.ResponseWriter, r *http.Request) {
+	out, err := s.agentTools.PersonTies(r.Context(), userFrom(r.Context()).ID, r.PathValue("id"))
+	if err != nil {
+		s.writeAgentError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, out)
+}
+
+func (s *Server) handleTiePeople(w http.ResponseWriter, r *http.Request) {
+	var in struct {
+		Kind string `json:"kind"`
+	}
+	if err := readJSON(r, &in); err != nil {
+		badBody(w, err)
+		return
+	}
+	if strings.TrimSpace(in.Kind) == "" {
+		writeError(w, http.StatusBadRequest, "invalid_input", "kind is required")
+		return
+	}
+	encrypted, err := s.keys().Enabled(r.Context(), userFrom(r.Context()).ID)
+	if err != nil {
+		s.internal(w, err)
+		return
+	}
+	if encrypted {
+		writeError(w, http.StatusConflict, "encryption_enabled", "this account uses end-to-end encryption: tie people in the app")
+		return
+	}
+	s.tiePeople(w, r, in.Kind)
+}
+
+func (s *Server) handleUntiePeople(w http.ResponseWriter, r *http.Request) { s.tiePeople(w, r, "") }
+
+func (s *Server) tiePeople(w http.ResponseWriter, r *http.Request, kind string) {
+	ctx, uid := r.Context(), userFrom(r.Context()).ID
+	cs, err := s.agentTools.PlanPersonTie(ctx, uid, r.PathValue("id"), r.PathValue("other"), kind)
+	if err != nil {
+		s.writeAgentError(w, err)
+		return
+	}
+	if s.applyPeople(w, ctx, uid, cs) {
+		s.handlePersonTies(w, r)
+	}
+}
+
+// Two people who are one (OpenSpec change people-merge, design D5). The server
+// reads both, so an encrypted account merges in the app.
+
+func (s *Server) peopleReadable(w http.ResponseWriter, r *http.Request) bool {
+	encrypted, err := s.keys().Enabled(r.Context(), userFrom(r.Context()).ID)
+	if err != nil {
+		s.internal(w, err)
+		return false
+	}
+	if encrypted {
+		writeError(w, http.StatusConflict, "encryption_enabled", "this account uses end-to-end encryption: compare and merge people in the app")
+	}
+	return !encrypted
+}
+
+func (s *Server) handleSamePeople(w http.ResponseWriter, r *http.Request) {
+	if !s.peopleReadable(w, r) {
+		return
+	}
+	out, err := s.agentTools.SamePeople(r.Context(), userFrom(r.Context()).ID)
+	if err != nil {
+		s.writeAgentError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, out)
+}
+
+func (s *Server) handleMergePeople(w http.ResponseWriter, r *http.Request) {
+	var in struct {
+		Other string `json:"other"`
+	}
+	if err := readJSON(r, &in); err != nil {
+		badBody(w, err)
+		return
+	}
+	if in.Other == "" {
+		writeError(w, http.StatusBadRequest, "invalid_input", "other is required: the id of the person who becomes part of this one")
+		return
+	}
+	if !s.peopleReadable(w, r) {
+		return
+	}
+	ctx, uid, keep := r.Context(), userFrom(r.Context()).ID, r.PathValue("id")
+	cs, err := s.agentTools.PlanPersonMerge(ctx, uid, keep, in.Other)
+	if err != nil {
+		s.writeAgentError(w, err)
+		return
+	}
+	if !s.applyPeople(w, ctx, uid, cs) {
+		return
+	}
+	p, err := s.sync.Get(ctx, uid, "person", keep)
+	if err != nil {
+		s.internal(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, p)
+}

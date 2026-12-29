@@ -2,9 +2,11 @@ package agenttools
 
 import (
 	"context"
+	"slices"
 	"sort"
 
 	"github.com/OpenTodoApp/opentodo/internal/notelinks"
+	"github.com/OpenTodoApp/opentodo/internal/persons"
 )
 
 // Links between notes, tasks and projects in get_note and get_task (OpenSpec
@@ -44,16 +46,18 @@ const linkDescription = " On an account without end-to-end encryption it also re
 const linkHowTo = " Link to a note, task or project with Markdown: [title](?note=<id>), [title](?task=<id>) or [title](?project=<id>); the app shows the item's current title."
 
 // noteLinks computes links and linked_from of kind:id for a plaintext account.
-func (r *Registry) noteLinks(ctx context.Context, userID, kind, id string) ([]linkOut, []linkedFromOut, error) {
-	snap, err := r.load(ctx, userID)
+// A person it links to is available only to a caller allowed to see people, and
+// never when hidden from AI apps (people-in-notes D5).
+func (r *Registry) noteLinks(ctx context.Context, c Caller, kind string, ids ...string) ([]linkOut, []linkedFromOut, error) {
+	snap, err := r.load(ctx, c.UserID)
 	if err != nil {
 		return nil, nil, err
 	}
-	rows, err := r.collectNotesIn(ctx, userID, noteQuery{source: "all"}, snap)
+	rows, err := r.collectNotesIn(ctx, c.UserID, noteQuery{source: "all"}, snap)
 	if err != nil {
 		return nil, nil, err
 	}
-	self := kind + ":" + id
+	self := kind + ":" + ids[0]
 	notes := map[string]noteRow{}
 	var own string
 	for _, row := range rows {
@@ -64,8 +68,15 @@ func (r *Registry) noteLinks(ctx context.Context, userID, kind, id string) ([]li
 			own = row.plainX
 		}
 	}
+	targets := notelinks.Targets(own)
+	var people *persons.Book
+	if c.SeesPeople() && slices.ContainsFunc(targets, func(l notelinks.Link) bool { return l.Kind == notelinks.KindPerson }) {
+		if people, err = r.book(ctx, c.UserID); err != nil {
+			return nil, nil, err
+		}
+	}
 	links := []linkOut{}
-	for _, l := range notelinks.Targets(own) {
+	for _, l := range targets {
 		o := linkOut{Kind: l.Kind, ID: l.ID, Untrusted: linkText{Title: l.Label}}
 		switch l.Kind {
 		case notelinks.KindTask:
@@ -80,6 +91,13 @@ func (r *Registry) noteLinks(ctx context.Context, userID, kind, id string) ([]li
 			if n, ok := notes[l.ID]; ok {
 				o.Available, o.Untrusted.Title = true, n.title
 			}
+		case notelinks.KindPerson:
+			if people == nil {
+				break
+			}
+			if p := people.Now(l.ID); p != nil && !p.Bool("private") {
+				o.Available, o.Untrusted.Title = true, p.String("name")
+			}
 		}
 		links = append(links, o)
 	}
@@ -93,7 +111,7 @@ func (r *Registry) noteLinks(ctx context.Context, userID, kind, id string) ([]li
 			continue
 		}
 		for _, l := range notelinks.Targets(row.plainX) {
-			if l.Key() == self {
+			if l.Kind == kind && slices.Contains(ids, l.ID) {
 				hits = append(hits, hit{linkedFromOut{Kind: row.kind, ID: row.id, Untrusted: linkText{Title: row.title}}, row.updated})
 				break
 			}
@@ -118,7 +136,7 @@ func (r *Registry) withLinks(ctx context.Context, c Caller, kind, id string, out
 	if c.Encrypted {
 		return out, nil
 	}
-	links, from, err := r.noteLinks(ctx, c.UserID, kind, id)
+	links, from, err := r.noteLinks(ctx, c, kind, id)
 	if err != nil {
 		return nil, err
 	}

@@ -132,6 +132,10 @@ func (r *Registry) planUndoWrite(ctx context.Context, c Caller, a args, overlay 
 	if err != nil {
 		return Plan{}, err
 	}
+	people, err := r.book(ctx, c.UserID)
+	if err != nil {
+		return Plan{}, err
+	}
 	type key struct{ entity, id string }
 	byEntity := map[key][]opsync.Op{}
 	var order []key
@@ -149,7 +153,7 @@ func (r *Registry) planUndoWrite(ctx context.Context, c Caller, a args, overlay 
 		if err != nil {
 			return Plan{}, err
 		}
-		if cur == nil {
+		if cur == nil || !undoShown(c, people, k.entity, cur) {
 			return Plan{}, undoErr("something that write changed is no longer visible to you")
 		}
 		if pid, err := r.projectOfEntity(ctx, c.UserID, k.entity, cur); err != nil {
@@ -159,7 +163,7 @@ func (r *Registry) planUndoWrite(ctx context.Context, c Caller, a args, overlay 
 		}
 		patch := map[string]json.RawMessage{}
 		if created(byEntity[k]) {
-			busy, err := r.createdInUse(ctx, c, k.entity, k.id, w.TS)
+			busy, err := r.createdInUse(ctx, c, k.entity, k.id, w.TS, ops)
 			if err != nil {
 				return Plan{}, err
 			}
@@ -278,8 +282,9 @@ func (r *Registry) fieldBefore(ctx context.Context, uid string, o opsync.Op) (js
 }
 
 // projectOfEntity is the project an entity belongs to, for the kept-away
-// check: a project itself, a task's or section's project, and the task's for
-// its comments, reminders and time entries ("" for none).
+// check: a project itself, a task's or section's project, the task's for its
+// comments, reminders and time entries, and the note's for a comment on a
+// note ("" for none).
 func (r *Registry) projectOfEntity(ctx context.Context, uid, entity string, e opsync.Entity) (string, error) {
 	switch entity {
 	case "project":
@@ -287,6 +292,14 @@ func (r *Registry) projectOfEntity(ctx context.Context, uid, entity string, e op
 	case "task", "section", "note", "rule", "field":
 		return e.String("project_id"), nil
 	case "comment", "reminder", "time_entry", "attachment":
+		if nid := e.String("note_id"); entity == "comment" && nid != "" {
+			// A comment on a note's passage (agent-note-comments): the note's project.
+			n, err := r.get(ctx, uid, "note", nid)
+			if err != nil || n == nil {
+				return "", err
+			}
+			return n.String("project_id"), nil
+		}
 		t, err := r.get(ctx, uid, "task", e.String("task_id"))
 		if err != nil || t == nil {
 			return "", err
@@ -329,22 +342,40 @@ func (r *Registry) placeOf(ctx context.Context, uid, entity string, patch map[st
 
 // createdInUse reports whether an entity a write created was changed since by
 // anyone, or (a project) holds tasks: then undo leaves it out of the Trash.
-func (r *Registry) createdInUse(ctx context.Context, c Caller, entity, id string, ts int64) (bool, error) {
+func (r *Registry) createdInUse(ctx context.Context, c Caller, entity, id string, ts int64, write []opsync.Op) (bool, error) {
 	changed, err := r.sync.EntityChangedAfter(ctx, c.UserID, entity, id, ts, c.Device())
 	if err != nil || changed {
 		return changed, err
 	}
-	if entity != "project" {
+	if entity != "project" && entity != "place" {
 		return false, nil
 	}
 	tasks, err := r.list(ctx, c.UserID, "task", false)
 	if err != nil {
 		return false, err
 	}
+	own := map[string]bool{}
+	for _, o := range write {
+		own[o.Entity+"\x00"+o.EntityID] = true
+	}
 	for _, t := range tasks {
-		if t.String("project_id") == id && !deleted(t) {
+		if deleted(t) {
+			continue
+		}
+		// A saved location is in use while a task outside this write links it
+		// (agent-locations D6); the write's own tasks go to the Trash with it.
+		if entity == "project" && t.String("project_id") == id ||
+			entity == "place" && linksPlace(t, id) && !own["task\x00"+t.String("id")] {
 			return true, nil
 		}
 	}
 	return false, nil
+}
+
+// linksPlace reports a task whose location links saved location id.
+func linksPlace(t opsync.Entity, id string) bool {
+	var l struct {
+		PlaceID string `json:"place_id"`
+	}
+	return json.Unmarshal(t["location"], &l) == nil && l.PlaceID == id
 }

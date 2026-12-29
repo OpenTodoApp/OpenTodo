@@ -573,6 +573,18 @@
   "ready": "main h1"
  },
  {
+  "id": "people",
+  "route": "people",
+  "kind": "screen",
+  "seed": "layout-check",
+  "frequency": "rare",
+  "core": false,
+  "layoutCheck": null,
+  "layoutCheckReason": "a new screen (people); added to the tour, not yet to the layout check",
+  "path": "/people",
+  "ready": "main h1"
+ },
+ {
   "id": "completed",
   "route": "completed",
   "kind": "screen",

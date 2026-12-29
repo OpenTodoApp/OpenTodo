@@ -27,8 +27,8 @@ Select some words and choose **Comment**: the button beside the selection, **Com
 - Click marked words to find their thread; click a thread's quote to select its words.
 - The mark follows its words while the note changes. When the words are deleted, the thread stays with its quote.
 
-Comments on a note don't notify anyone yet and stay out of the project's activity.
+Comments on a note don't notify anyone yet and stay out of the project's activity. An AI assistant you allow to make changes can read the threads, reply and resolve them, so you can comment "this is too formal" and have it rework the passage: see [Comment threads on notes](mcp.md#comment-threads-on-notes).
 
 ## For developers
 
-Presence is kept in the server's memory only and reaches the others through the [live-update stream](sync.md#live-updates); see the presence routes in the [API](api.md).
+Presence is kept in the server's memory only and reaches the others through the [live-update stream](sync.md#live-updates); see the presence routes in the [API](api.md). A comment on a passage fires the `comment.*` [webhook events](webhooks.md#payload-version-1), with the note in `data.note`.

@@ -1,0 +1,1 @@
+- **The browser extension is one press away.** Settings → Capture links to it in the Chrome Web Store (also for Edge, Brave and other Chromium browsers) and in Firefox Add-ons.

@@ -3,18 +3,20 @@
 // on this device and the browser tab title; each starts as "Same as Appearance".
 // The themes and the title are the person's own synced preferences (D2); the
 // picture stays on the device (D3). Lazy: it lists the theme catalogue.
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { BUILTIN_THEMES, customChoice, instanceChoice, type Side } from '../lib/theme/choice'
 import { useInstanceThemes } from '../lib/theme/choice'
 import { useCustomThemeList } from '../lib/theme/custom'
 import { useUserPrefsRow } from '../lib/localData'
-import { chooseBackgroundPicture, removeWorkspacePicture, setWorkspacePictureMode, useWorkspacePicture } from '../lib/backgroundPictureFile'
+import { chooseBackgroundPicture, chooseBackgroundPreset, removeWorkspacePicture, setWorkspacePictureMode, useWorkspacePicture } from '../lib/backgroundPictureFile'
 import { BACKGROUND_PICTURE_MODES, type BackgroundPictureMode, type PictureError } from '../lib/backgroundPicture'
 import { TITLE_MAX, workspaceThemes, workspaceTitle } from '../lib/workspaceLook'
 import { resetWorkspaceLook, setWorkspaceTheme, setWorkspaceTitle } from '../lib/workspaceLookEdit'
 import type { Workspace } from '../lib/types'
 import { Button, ErrorText, Input, Select, SettingRow, SettingsSection } from '../ui'
 import { msg, t, translatedMap } from '../lib/i18n'
+import { BackgroundGallery } from './BackgroundGallery'
+import type { BackgroundPresetId } from '../lib/backgroundPresets'
 import { act } from './actionError'
 import { composing } from '../lib/composeKey'
 import { cardCopy, rowCopy } from '../lib/settingsCopy'
@@ -27,6 +29,7 @@ const PICTURE_LABEL = translatedMap<BackgroundPictureMode>({ off: msg('Off'), ve
 const PICTURE_ERROR = translatedMap<PictureError>({
   file: msg('Choose a JPEG, PNG or WebP picture under 15 MB.'),
   storage: msg("This device couldn't keep that picture. Try a smaller one."),
+  download: msg("Couldn't load that picture. Try again when you're online."),
 })
 
 interface Option { value: string; label: string }
@@ -69,7 +72,7 @@ export default function WorkspaceLook({ ws }: { ws: Workspace }) {
           } />
         )
       })}
-      <PictureRow ws={ws} mode={pic.mode} picture={pic.picture} />
+      <PictureRow ws={ws} mode={pic.mode} picture={pic.picture} preset={pic.preset} />
       <TitleRow key={`${ws.id}:${title}`} ws={ws} title={title} onSave={(v) => act(setWorkspaceTitle(ws.id, v))} />
       {changed && (
         <div className="flex justify-end py-3">
@@ -83,32 +86,32 @@ export default function WorkspaceLook({ ws }: { ws: Workspace }) {
   )
 }
 
-/** The workspace's picture on this device: Same as Appearance, or its own with Off, Veil or Header (D3). */
-function PictureRow({ ws, mode, picture }: { ws: Workspace; mode: BackgroundPictureMode | null; picture: string | null }) {
-  const input = useRef<HTMLInputElement>(null)
+/** The workspace's picture on this device: Same as Appearance, or its own with Off, Veil or Header (D3), chosen from the same pictures (background-presets D3). */
+function PictureRow({ ws, mode, picture, preset }: { ws: Workspace; mode: BackgroundPictureMode | null; picture: string | null; preset: BackgroundPresetId | null }) {
   const [error, setError] = useState<PictureError | null>(null)
-  const pick = async (file: File | undefined) => {
-    if (input.current) input.current.value = ''
-    if (file) setError(await chooseBackgroundPicture(file, ws.id))
-  }
   const modes = picture ? BACKGROUND_PICTURE_MODES : (['off'] as const)
+  const copy = rowCopy('appearance', 'backgroundPicture')
   return (
-    <SettingRow {...rowCopy('appearance', 'backgroundPicture')} htmlFor="workspace-look-picture" control={
-      <div className="flex min-w-0 flex-col items-start gap-2 sm:items-end">
-        <Select id="workspace-look-picture" value={mode ?? SAME} data-workspace-look="picture"
-          onChange={(e) => setWorkspacePictureMode(ws.id, e.target.value === SAME ? null : e.target.value as BackgroundPictureMode)}>
-          <option value={SAME}>{t('Same as Appearance')}</option>
-          {modes.map((m) => <option key={m} value={m}>{PICTURE_LABEL[m]}</option>)}
-        </Select>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="secondary" size="sm" onClick={() => input.current?.click()}>{picture ? t('Change picture') : t('Choose picture')}</Button>
-          {picture && <Button variant="ghost" size="sm" onClick={() => { setError(null); removeWorkspacePicture(ws.id) }}>{t('Remove picture')}</Button>}
-          <input ref={input} type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" className="sr-only" tabIndex={-1} aria-hidden="true"
-            data-testid="workspace-look-picture-file" onChange={(e) => void pick(e.target.files?.[0])} />
+    <div className="space-y-3 py-4" data-workspace-look-picture-row>
+      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-8">
+        <div className="min-w-0">
+          <label htmlFor="workspace-look-picture" className="block text-body font-medium text-strong">{copy.label}</label>
+          {copy.description && <p className="mt-1 text-meta leading-relaxed text-muted">{copy.description}</p>}
         </div>
-        {error && <ErrorText role="alert">{PICTURE_ERROR[error]}</ErrorText>}
+        <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+          <Select id="workspace-look-picture" className="min-w-44" value={mode ?? SAME} data-workspace-look="picture"
+            onChange={(e) => setWorkspacePictureMode(ws.id, e.target.value === SAME ? null : e.target.value as BackgroundPictureMode)}>
+            <option value={SAME}>{t('Same as Appearance')}</option>
+            {modes.map((m) => <option key={m} value={m}>{PICTURE_LABEL[m]}</option>)}
+          </Select>
+          {picture && <Button variant="ghost" size="sm" onClick={() => { setError(null); removeWorkspacePicture(ws.id) }}>{t('Remove picture')}</Button>}
+        </div>
       </div>
-    } />
+      <BackgroundGallery picture={picture} preset={preset} testId="workspace-look-picture"
+        onPreset={async (id) => setError(await chooseBackgroundPreset(id, ws.id))}
+        onFile={async (file) => setError(await chooseBackgroundPicture(file, ws.id))} />
+      {error && <ErrorText role="alert">{PICTURE_ERROR[error]}</ErrorText>}
+    </div>
   )
 }
 

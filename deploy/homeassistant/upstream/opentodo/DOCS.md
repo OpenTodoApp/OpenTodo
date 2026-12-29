@@ -52,7 +52,7 @@ OpenTodo also has its own backups (**Settings → Server**: scheduled snapshots,
 
 ## Updates
 
-Each add-on version runs one OpenTodo release; the version is the same, such as `0.12.0`. When OpenTodo publishes a release, the add-on gets the same version within a day and Home Assistant offers the update. Database changes run on start and cannot be undone, so let Home Assistant take a backup when it updates (the default). Release candidates are never offered.
+Each add-on version runs one OpenTodo release; the version is the same, such as `0.12.0`. When OpenTodo publishes a release, the add-on gets the same version once its image is built, usually within the hour, and Home Assistant offers the update. Database changes run on start and cannot be undone, so let Home Assistant take a backup when it updates (the default). Release candidates are never offered.
 
 ## Forgot the owner password
 

@@ -48,6 +48,17 @@ class SidebarSurfaceTest {
         assertEquals("/project/work", nav.getJSONObject("args").getString("route"))
     }
 
+    /** native-sidebar-sync: the sync line comes with the view while the sync needs attention; a tap syncs now. */
+    @Test fun showsTheSyncLineAndATapSyncs() {
+        val id = subscribed()
+        push(id, 0, view)
+        assertEquals(null, s.view!!.status)
+        push(id, 1, view.trimEnd('}') + ""","status":{"severity":"warning","text":"Offline","a11y":"Offline. Last synced 09:41"}}""")
+        assertEquals("Offline", s.view!!.status!!.text)
+        s.syncNow()
+        assertEquals("sync", sent.last().getString("name"))
+    }
+
     @Test fun aFoldShowsAtOnceAndGoesToTheWebApp() {
         val id = subscribed()
         push(id, 0, view)

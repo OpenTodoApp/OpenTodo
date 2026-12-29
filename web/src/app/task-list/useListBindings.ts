@@ -8,7 +8,7 @@ import type { ListColumn, ListRow } from '../../lib/listGroups'
 import type { Task } from '../../lib/types'
 import { act } from '../actionError'
 import { registerListState } from '../listActions'
-import { panelTaskId, registerPanelHandlers, setPanelTaskId as setOpenId, settleFollow, sidePanelDocks, taskSplitDocks, watchPanelTaskId } from '../panel'
+import { openTaskWhole, panelTaskId, registerPanelHandlers, setPanelTaskId as setOpenId, settleFollow, sidePanelDocks, taskSplitDocks, watchPanelTaskId } from '../panel'
 import { openTaskPage } from '../taskTrail'
 import type { useSelection } from '../selection'
 import { openTask, selectTask } from '../signals'
@@ -229,7 +229,7 @@ export function useListBindings(c: BindingContext): RowActions {
     // A double-click opens the page, or with the side panel set to keep tasks, shows it there (#3311).
     openPage: (id) => {
       if (sidePanelDocks() && !panelOpensPage()) { setSelectedId(id); setOpenId(id); return }
-      openTaskPage(id)
+      openTaskWhole(id)
     },
     editTitle: (id) => live.current.editTitle(id),
     tick: (id, range) => {

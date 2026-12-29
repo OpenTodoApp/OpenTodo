@@ -1,0 +1,1 @@
+- **One line under Done today.** With Done today folded, Today showed two lines one under the other above Close the day; now there is one.

@@ -450,7 +450,10 @@ var notInApp = map[string]bool{"update_project": true, "set_favourite": true, "c
 	"set_today_focus": true,
 	// Calendar events (calendar-event-edits D8): the edit is no change set the
 	// review screen can hold, and the disclosure does not name event titles.
-	"list_calendar_events": true, "update_calendar_event": true}
+	"list_calendar_events": true, "update_calendar_event": true,
+	// Note comment threads are answered by external agents (agent-note-comments):
+	// in the app people answer them in the note itself.
+	"list_note_comments": true, "reply_to_note_thread": true, "resolve_note_threads": true}
 
 // withWorkday gives find_free_time the device's working day when the model
 // names none (assistant-time-blocks D2), so its answer matches the block.
