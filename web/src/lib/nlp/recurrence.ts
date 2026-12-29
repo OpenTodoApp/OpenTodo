@@ -214,6 +214,17 @@ function ordinalAt(tokens: readonly Token[], i: number, v: Vocabulary): { n: num
   return word ? { n: word.n, value: word.value } : null
 }
 
+/**
+ * An ordinal number before a unit is an interval ("every 2nd week", "jede 2. Woche"):
+ * its count, or 0. Before "of the month" it is a day of the month instead.
+ */
+function ordinalIntervalAt(tokens: readonly Token[], k: number, v: Vocabulary, ctx: DateContext): number {
+  const count = dayOrdinal(tokens[k])
+  if (count < 2 || /[,;]$/.test(tokens[k].text) || !anyUnitAt(tokens, k + 1, v)) return 0
+  const unit = recUnitAt(tokens, k + 1, v)
+  return unit && ofMonthAt(tokens, k + 1 + unit.n, ctx) ? 0 : count
+}
+
 /** The pattern after "every" at token k: [N] unit, weekday list, collective weekday, ordinal forms. */
 function patternAt(tokens: readonly Token[], k: number, v: Vocabulary, ctx: DateContext): Pattern | null {
   const all = phraseAt(tokens, k, v.weekdayAll, `${v.code}:wdall`)
@@ -224,7 +235,7 @@ function patternAt(tokens: readonly Token[], k: number, v: Vocabulary, ctx: Date
     ? (v.dottedIntervalCounts && anyUnitAt(tokens, k + 1, v) ? token.norm.replace(/\.$/, '') : token.norm)
     : ''
   const spelled = v.countWords && lookupAt(tokens, k, v.countWords, `${v.code}:count`)
-  const count = /^\d{1,3}$/.test(number) ? Number(number) : spelled?.value || 0
+  const count = /^\d{1,3}$/.test(number) ? Number(number) : spelled?.value || ordinalIntervalAt(tokens, k, v, ctx)
   const skip = count ? (spelled?.n ?? 1) : 0
   const unit = recUnitAt(tokens, k + skip, v)
   if (unit) {
@@ -261,6 +272,11 @@ function patternAt(tokens: readonly Token[], k: number, v: Vocabulary, ctx: Date
     }
     // A bare day of the month ("every 15th", "каждого 15-го числа"); ordinal words alone mean nothing.
     if (/^\d/.test(tokens[k].norm) && ord.value >= 1 && ord.value <= 31) {
+      const unit = recUnitAt(tokens, j, v)
+      if (unit && ofMonthAt(tokens, j + unit.n, ctx)) {
+        // "every 2nd day of the month"; "every 2nd week of the month" is not expressible.
+        return unit.unit === 'day' ? { n: ord.n + unit.n, pattern: dayPattern(ord.value), monthly: true } : null
+      }
       return { n: ord.n + monthDaySuffixAt(tokens, j, v), pattern: dayPattern(ord.value), monthly: true }
     }
     return null
