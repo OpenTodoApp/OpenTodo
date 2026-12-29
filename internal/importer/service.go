@@ -799,7 +799,7 @@ func (s *Service) AddDefaultReminders(ctx context.Context, uid, id string) (int,
 			ops = append(ops, opsync.Op{ID: s.newID(), Entity: KindReminder, EntityID: c.ReminderID, Field: c.Field, Value: c.Value, TS: ts, Device: Device})
 			written[c.ReminderID] = true
 		}
-		res, err := s.sync.Apply(ctx, uid, ops)
+		res, err := s.sync.ApplyStrict(ctx, uid, ops)
 		if err != nil {
 			return 0, err
 		}
