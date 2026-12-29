@@ -5,7 +5,7 @@
 // space lists the four priority levels (priority-names D4): the names teach the
 // tokens, and only the numeric token is ever inserted or parsed. A whole `p1` is
 // already a chip, so Enter saves the task instead of picking a suggestion.
-import { foldName, matchMember, matchProject, memberQuery, type MemberRef, type ProjectRef } from './attributes'
+import { foldName, matchMember, matchPerson, matchProject, memberQuery, type MemberRef, type PersonRef, type ProjectRef } from './attributes'
 import { findLabel, type LabelRef } from './quickadd'
 
 /** The `#`, `@`, `~`, `&` or `p` token the caret is in, with the text typed after the symbol. */
@@ -132,6 +132,35 @@ export function memberSuggestions(query: string, members: readonly MemberRef[]):
     .sort((a, b) => a.r - b.r || a.m.name.localeCompare(b.m.name))
     .slice(0, MAX)
     .map(({ m, token }) => ({ member: m, token }))
+}
+
+/**
+ * The `&` token that names this person of People (people-in-quick-add D3): their first name,
+ * else the whole name, else the nickname, without spaces; null when none names only them,
+ * or when a member of the line's project answers to it first.
+ */
+export function personToken(p: PersonRef, persons: readonly PersonRef[], members: readonly MemberRef[] = []): string | null {
+  const name = p.name.trim()
+  for (const word of [name.split(/\s+/)[0], name.replace(/\s+/g, ''), (p.nickname ?? '').replace(/\s+/g, '')]) {
+    const token = `&${word}`
+    const q = word ? memberQuery(token) : null
+    const member = q && members.length ? matchMember(q, members[0].projectId, members) : null
+    if (!q || (member && !('reason' in member && member.reason === 'none'))) continue
+    const hit = matchPerson(q, persons)
+    if (hit && 'person' in hit && hit.person.id === p.id) return token
+  }
+  return null
+}
+
+/** The people of People matching `query`, after the members, each with the token picking them inserts. */
+export function personSuggestions(query: string, persons: readonly PersonRef[], members: readonly MemberRef[] = []): { person: PersonRef; token: string }[] {
+  const q = foldName(query)
+  return persons
+    .map((p) => ({ p, r: Math.min(...[p.name, p.nickname ?? ''].filter(Boolean).map((n) => rank(n, [], q)).map((r) => (r < 0 ? 9 : r))), token: personToken(p, persons, members) }))
+    .filter((x): x is { p: PersonRef; r: number; token: string } => x.r < 9 && x.token !== null)
+    .sort((a, b) => a.r - b.r || a.p.name.localeCompare(b.p.name))
+    .slice(0, MAX)
+    .map(({ p, token }) => ({ person: p, token }))
 }
 
 /** Whether the typed name is exactly an existing item (so no Create entry is offered). */

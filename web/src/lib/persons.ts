@@ -69,6 +69,10 @@ function hasWords(text: string, words: string): boolean {
   return false
 }
 
+/** "Marta", or "Marta +1": the row's words for the people a task is with (task-shows-its-people D1). */
+export const peopleWords = (people: readonly Pick<Person, 'name'>[]): string | null =>
+  people.length === 0 ? null : people.length > 1 ? `${people[0].name} +${people.length - 1}` : people[0].name
+
 /** Says who a task waits on and what is open with whom, over one set of rows. */
 export class Persons {
   readonly people: Person[]
@@ -110,6 +114,29 @@ export class Persons {
     const waiting = this.waitingFor(task)
     if (waiting) out.set(waiting.id, 'waiting')
     return out
+  }
+
+  /**
+   * The people a task shows it is with (task-shows-its-people D1): those linked to it
+   * in a group of their page, the link made last first. The person it waits on is
+   * left out, since the task already names them; so is anyone archived, who has died,
+   * or whose name this device cannot read.
+   */
+  with(task: Task): Person[] {
+    const out: Person[] = []
+    for (const [id, role] of this.of(task)) {
+      const p = this.byId.get(id)
+      if (role !== 'waiting' && p && !p.archived && !p.died_on && !p._e2ee?.raw?.name) out.push(p)
+    }
+    return out
+  }
+
+  /**
+   * Whom a typed `&name` may name (people-in-quick-add D1): everyone current and alive whose
+   * name this device can read, with the nickname when it can read that too.
+   */
+  refs(): { id: string; name: string; nickname?: string }[] {
+    return this.people.flatMap((p) => (p.archived || p.died_on || p._e2ee?.raw?.name ? [] : [{ id: p.id, name: p.name, ...(p.nickname && !p._e2ee?.raw?.nickname ? { nickname: p.nickname } : {}) }]))
   }
 
   /**

@@ -58,6 +58,9 @@ func TestPersonTies(t *testing.T) {
 		if rows, _ := out["person_ties"].([]any); (len(rows) == 1) != (scope == "full") {
 			t.Errorf("%s export: %v", scope, rows)
 		}
+		if _, has := out["person_touches"]; has != (scope == "full") {
+			t.Errorf("%s export has the days in touch: %v", scope, has)
+		}
 	}
 	ben, _ := e.member("ben@example.com", "203.0.113.9")
 	resp, out = ben.do("POST", "/api/v1/people", map[string]any{"name": "Ines"})

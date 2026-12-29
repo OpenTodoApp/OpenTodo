@@ -4,6 +4,7 @@ import { Button, ErrorText, Skeleton } from '../ui'
 import { AppearanceProvider } from './AppearanceProvider'
 import { DateTimePrefsProvider } from './DateTimePrefsProvider'
 import { LanguageProvider } from './LanguageProvider'
+import { RowPersonsProvider } from './people/TaskPeople'
 import { useLanguageVersion, t } from '../lib/i18n'
 import { useAction } from '../lib/useAction'
 import { useTouchZoom } from '../lib/touchZoom'
@@ -339,7 +340,7 @@ export function App() {
         <DateTimePrefsProvider>
           <ReauthHost />
           <UpdateBanner />
-          {screen()}
+          <RowPersonsProvider>{screen()}</RowPersonsProvider>
         </DateTimePrefsProvider>
       </LanguageProvider>
     </AppearanceProvider>

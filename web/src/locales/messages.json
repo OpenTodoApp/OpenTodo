@@ -91,10 +91,12 @@
     "web/src/app/routines/StepCard.tsx"
   ],
   "+{hidden} more": [
+    "web/src/app/calendar/DayColumn.tsx",
     "web/src/app/calendar/MonthDensityCells.tsx",
     "web/src/app/calendar/MonthWeek.tsx"
   ],
   "+{n}": [
+    "web/src/app/calendar/DayColumn.tsx",
     "web/src/app/calendar/DayMarks.tsx",
     "web/src/app/connections/ConnectionsGraph.tsx",
     "web/src/app/people/TodayPeople.tsx"
@@ -1109,6 +1111,7 @@
     "web/src/app/palette/CommandPalette.tsx",
     "web/src/app/palette/modes.ts",
     "web/src/app/people/LoanForm.tsx",
+    "web/src/app/people/PersonForm.tsx",
     "web/src/app/quickadd/FieldRows.tsx",
     "web/src/app/task-detail/AddFactMenu.tsx",
     "web/src/app/task-detail/AttachmentsRow.tsx",
@@ -1584,6 +1587,9 @@
   ],
   "Add {input}": [
     "web/src/app/routines/StepCard.tsx"
+  ],
+  "Add {name}": [
+    "web/src/app/people/PersonForm.tsx"
   ],
   "Add {n} and update {m}": [
     "web/src/app/people/ImportPeople.tsx"
@@ -3609,6 +3615,7 @@
     "web/src/app/assistant/AssistantDevice.tsx",
     "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/import/SwitchFromPicker.tsx",
+    "web/src/app/people/PersonForm.tsx",
     "web/src/page/TaskPageScreen.tsx"
   ],
   "Change email": [
@@ -3664,6 +3671,9 @@
   ],
   "Change your password in Settings → Account → Password. To reset the password of another account, sign out first.": [
     "web/src/app/EmailScreens.tsx"
+  ],
+  "Change {name}": [
+    "web/src/app/people/PersonForm.tsx"
   ],
   "Change {name}, {value}, {state}": [
     "web/src/ui/ColourField.tsx"
@@ -4544,6 +4554,7 @@
   "Complete {title}": [
     "web/src/app/RefChip.tsx",
     "web/src/app/TaskRow.tsx",
+    "web/src/app/calendar/DayColumn.tsx",
     "web/src/app/display/DisplayColumn.tsx",
     "web/src/app/focus/FocusParts.tsx",
     "web/src/app/notes/NoteTasks.tsx",
@@ -8058,7 +8069,8 @@
     "web/src/app/people/ImportPeople.tsx",
     "web/src/app/people/MergePeople.tsx",
     "web/src/app/people/PeopleScreen.tsx",
-    "web/src/app/people/PersonTies.tsx"
+    "web/src/app/people/PersonTies.tsx",
+    "web/src/app/task-detail/WithLine.tsx"
   ],
   "Find tasks": [
     "web/src/lib/rules/sentence.ts"
@@ -11027,6 +11039,9 @@
   ],
   "Link created {time}": [
     "web/src/app/desk/FormShareDialog.tsx"
+  ],
+  "Link someone": [
+    "web/src/app/task-detail/WithLine.tsx"
   ],
   "Link to": [
     "web/src/app/EditorChrome.tsx"
@@ -15245,7 +15260,7 @@
     "web/src/app/views/useDisplayKeys.ts"
   ],
   "Order changed": [
-    "web/src/lib/habitOrder.ts",
+    "web/src/lib/habitOrderMove.ts",
     "web/src/lib/undoActions.ts",
     "web/src/lib/viewOrderMove.ts"
   ],
@@ -15645,6 +15660,7 @@
     "web/src/app/ProjectsTable.tsx",
     "web/src/app/Sidebar.tsx",
     "web/src/app/SpaceSwitch.tsx",
+    "web/src/app/TokenSuggest.tsx",
     "web/src/app/UsersPanel.tsx",
     "web/src/app/palette/entries.ts",
     "web/src/app/people/CircleForm.tsx",
@@ -15710,12 +15726,14 @@
   ],
   "Person": [
     "web/src/app/FeedView.tsx",
+    "web/src/app/ParseChips.tsx",
     "web/src/app/ProjectActivity.tsx",
     "web/src/app/ShareDirectory.tsx",
     "web/src/app/WorkspaceActivity.tsx",
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/people/MergePeople.tsx",
-    "web/src/app/people/PersonTies.tsx"
+    "web/src/app/people/PersonTies.tsx",
+    "web/src/app/task-detail/WithLine.tsx"
   ],
   "Person added to a project": [
     "web/src/app/auditFormat.ts"
@@ -15741,6 +15759,9 @@
   "Phone": [
     "web/src/app/people/PersonForm.tsx",
     "web/src/app/people/words.ts"
+  ],
+  "Photo": [
+    "web/src/app/people/PersonForm.tsx"
   ],
   "Photo {n}": [
     "web/src/app/assistant/ComposerCapture.tsx"
@@ -17279,6 +17300,7 @@
     "web/src/app/PublicListScreen.tsx",
     "web/src/app/RefChip.tsx",
     "web/src/app/TaskRow.tsx",
+    "web/src/app/calendar/DayColumn.tsx",
     "web/src/app/display/DisplayColumn.tsx",
     "web/src/app/focus/FocusParts.tsx",
     "web/src/app/notes/NoteTasks.tsx",
@@ -22862,6 +22884,9 @@
   "This photo is still larger than 3.75 MB after scaling. Try a smaller one.": [
     "web/src/lib/assistantImages.ts"
   ],
+  "This picture could not be used.": [
+    "web/src/app/people/PersonForm.tsx"
+  ],
   "This project": [
     "web/src/app/assistant/AssistantPanel.tsx"
   ],
@@ -23695,6 +23720,9 @@
     "web/src/app/SidebarProjects.tsx",
     "web/src/app/TemplateDialogs.tsx",
     "web/src/app/templates/TemplateLibrary.tsx"
+  ],
+  "Top picture": [
+    "web/src/app/people/PersonForm.tsx"
   ],
   "Topic": [
     "web/src/app/NotificationChannelEditor.tsx"
@@ -25417,6 +25445,10 @@
   "Windows PC": [
     "web/src/app/SecurityPanel.tsx"
   ],
+  "With": [
+    "web/src/app/surfaces/taskSheetView.ts",
+    "web/src/app/task-detail/WithLine.tsx"
+  ],
   "With encryption, events are titled “Encrypted item”; calendar renames are not applied.": [
     "web/src/lib/settingsCopy.ts"
   ],
@@ -25428,6 +25460,11 @@
   ],
   "With subtasks {duration}": [
     "web/src/app/task-detail/TimeTab.tsx"
+  ],
+  "With {names}": [
+    "web/src/app/ParseChips.tsx",
+    "web/src/app/people/TaskPeople.tsx",
+    "web/src/app/surfaces/listParts.ts"
   ],
   "With {name}": [
     "web/src/app/habits/partners/PartnerPage.tsx",
@@ -28829,6 +28866,9 @@
   ],
   "{count} passkeys": [
     "web/src/app/SecurityPanel.tsx"
+  ],
+  "{count} people match “{name}”": [
+    "web/src/app/ParseChips.tsx"
   ],
   "{count} projects match “{name}”": [
     "web/src/app/ParseChips.tsx"
