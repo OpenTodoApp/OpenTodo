@@ -1472,7 +1472,8 @@
     "pinned": true,
     "private": true,
     "every": 14,
-    "died_on": "2021-05-03"
+    "died_on": "2021-05-03",
+    "card": "{\"name\":\"b.vcf\",\"uid\":\"u-b\",\"lines\":[\"ORG:Rossi & Co <x>\",\"item1.URL:https://a.example/\",\"item1.X-ABLABEL:blog\",\"TITLE:Cook\"]}"
    },
    "out": {
     "nickname": "Marti",
@@ -1514,7 +1515,8 @@
     "distinct_ids": [],
     "every": 14,
     "archived": false,
-    "died_on": "2021-05-03"
+    "died_on": "2021-05-03",
+    "card": "{\"name\":\"\",\"uid\":\"\",\"lines\":[\"ORG:Rossi & Co <x>\",\"mitem1.URL:https://a.example/\",\"mitem1.X-ABLABEL:blog\",\"TITLE:Cook\"]}"
    }
   },
   {
@@ -1556,7 +1558,8 @@
      "b",
      "y"
     ],
-    "every": 0
+    "every": 0,
+    "card": "{\"name\":\"a.vcf\",\"uid\":\"u-a\",\"lines\":[\"ORG:Rossi & Co <x>\",\"item1.ADR;TYPE=HOME:;;Via Roma 1;Torino;;;\",\"item1.X-ABLABEL:casa\"]}"
    },
    "other": {
     "id": "b",
@@ -1602,7 +1605,8 @@
      "a",
      "w"
     ],
-    "every": 30
+    "every": 30,
+    "card": "{\"name\":\"b.vcf\",\"uid\":\"u-b\",\"lines\":[\"ORG:Rossi & Co <x>\",\"item1.URL:https://a.example/\",\"item1.X-ABLABEL:blog\",\"TITLE:Cook\"]}"
    },
    "out": {
     "nickname": "Marti",
@@ -1656,7 +1660,8 @@
     ],
     "every": 0,
     "archived": false,
-    "died_on": ""
+    "died_on": "",
+    "card": "{\"name\":\"a.vcf\",\"uid\":\"u-a\",\"lines\":[\"ORG:Rossi & Co <x>\",\"item1.ADR;TYPE=HOME:;;Via Roma 1;Torino;;;\",\"item1.X-ABLABEL:casa\",\"mitem1.URL:https://a.example/\",\"mitem1.X-ABLABEL:blog\",\"TITLE:Cook\"]}"
    }
   },
   {
@@ -1712,7 +1717,8 @@
     "distinct_ids": [],
     "every": null,
     "archived": false,
-    "died_on": ""
+    "died_on": "",
+    "card": ""
    }
   },
   {

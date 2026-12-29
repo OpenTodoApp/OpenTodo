@@ -659,7 +659,7 @@ export const SETTINGS_COPY = {
     rows: {
       server: {
         label: msg('On this server'),
-        description: { owner: msg('Let calendar apps sync with this server.'), member: msg('Ask the server owner to turn it on.') },
+        description: { owner: msg('Let calendar and contacts apps sync with this server.'), member: msg('Ask the server owner to turn it on.') },
       },
       address: { label: msg('Server address') },
       user: { label: msg('User name'), description: msg('Sign in with an app password, never your account password.') },

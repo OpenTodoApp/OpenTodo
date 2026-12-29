@@ -109,6 +109,10 @@ func (s *Server) handleDAV(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "CalDAV is not available for accounts with end-to-end encryption", http.StatusForbidden)
 		return
 	}
+	if ap.Contacts {
+		s.handleContacts(w, r, u, ap)
+		return
+	}
 	w.Header().Set("DAV", s.davHeader(r.Context()))
 	p, ok := parseDavPath(r.URL.Path, u.ID)
 	if !ok {
@@ -198,7 +202,7 @@ func (s *Server) handleDAVRoot(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if r.Method == http.MethodOptions {
-		w.Header().Set("DAV", davCompliance)
+		w.Header().Set("DAV", davCompliance+", addressbook")
 		w.Header().Set("Allow", "OPTIONS, PROPFIND")
 		w.WriteHeader(http.StatusOK)
 		return
@@ -611,7 +615,7 @@ func resourcePropsOf(v *davView, t opsync.Entity, body []byte, etag string) map[
 }
 
 // allpropSkip lists properties left out of <allprop/> (expensive or large).
-var allpropSkip = map[caldav.PropName]bool{pCalendarData: true}
+var allpropSkip = map[caldav.PropName]bool{pCalendarData: true, pAddressData: true}
 
 // respond adds one resource to m with the requested properties.
 func respond(m *caldav.Multistatus, href string, props map[caldav.PropName]propFunc, names []caldav.PropName, all bool) {

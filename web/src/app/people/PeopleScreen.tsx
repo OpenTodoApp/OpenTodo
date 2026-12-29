@@ -19,6 +19,7 @@ import { MaybeSame } from './MergePeople'
 import { PersonFace, personHue } from './PersonFace'
 import { PersonForm } from './PersonForm'
 import { PersonPage } from './PersonPage'
+import { PhoneContacts } from './PhoneContacts'
 import { Places } from './Places'
 import { setPersonForm, usePersonForm } from './personFormStore'
 import { setPeopleView, usePeopleView } from './peopleViewStore'
@@ -63,6 +64,7 @@ export default function PeopleScreen({ id }: { id?: string }) {
   const [circleForm, setCircleForm] = useState<{ circle: Circle | null } | null>(null)
   const [circle, setCircle] = useState('')
   const [importing, setImporting] = useState(false)
+  const [onPhone, setOnPhone] = useState(false)
   const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
   const [query, setQuery] = useState('')
   const wanted = useDeferredValue(query)
@@ -139,6 +141,7 @@ export default function PeopleScreen({ id }: { id?: string }) {
           {model.people.length > 0 && <MenuItem icon="users" label={t('New circle')} onSelect={() => { setPeopleView('circles'); setCircleForm({ circle: null }) }} />}
           <MenuItem icon="upload" label={t('Import contacts')} onSelect={() => setImporting(true)} />
           {model.people.length > 0 && <MenuItem icon="download" label={t('Export contacts')} onSelect={() => void saveContacts(model.people)} />}
+          <MenuItem icon="smartphone" label={t('Sync with phone')} onSelect={() => setOnPhone(true)} />
         </>} />
       {model.people.length === 0 && (
         <EmptyState title={t('Nobody here yet.')} action={{ label: t('New person'), onClick: () => setPersonForm(true) }} secondary={{ label: t('Import contacts'), onClick: () => setImporting(true) }} />
@@ -158,6 +161,7 @@ export default function PeopleScreen({ id }: { id?: string }) {
       {adding && <PersonForm people={model.people} onClose={() => setPersonForm(false)} />}
       {circleForm && <CircleForm circle={circleForm.circle} count={touch.circles.length} people={model.people} onClose={() => setCircleForm(null)} />}
       {importing && <ImportPeople people={model.everybody} onClose={() => setImporting(false)} />}
+      {onPhone && <PhoneContacts onClose={() => setOnPhone(false)} />}
     </PageBody>
   )
 }

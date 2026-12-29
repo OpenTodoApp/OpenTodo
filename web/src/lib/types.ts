@@ -2189,6 +2189,8 @@ export interface AppPassword {
   scope?: SyncScope
   /** Shows the calendars as events instead of to-dos (caldav-events); absent means to-dos. */
   events?: boolean
+  /** Reaches the user's people as an address book, and no calendar (people-on-phone). */
+  contacts?: boolean
 }
 
 export interface WebhookDelivery {

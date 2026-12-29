@@ -44,54 +44,78 @@ func foldVcard(b *strings.Builder, line string) {
 	b.WriteString("\r\n")
 }
 
+// vcardWriter collects the lines of a card; item counts its groups.
+type vcardWriter struct {
+	lines []string
+	item  int
+}
+
+// head begins the card with who it is, and with parts their name in its parts.
+func (w *vcardWriter) head(p opsync.Entity, uid string, parts bool) {
+	name := strings.TrimSpace(p.String("name"))
+	w.lines = append(w.lines, "BEGIN:VCARD", "VERSION:3.0", "UID:"+escapeVcard(uid))
+	if parts {
+		// The last word is taken for the surname, which only sorts the list; FN is the name shown.
+		given, family := name, ""
+		if i := strings.LastIndexByte(name, ' '); i >= 0 {
+			given, family = name[:i], name[i+1:]
+		}
+		w.lines = append(w.lines, "N:"+escapeVcard(family)+";"+escapeVcard(given)+";;;")
+	}
+	w.lines = append(w.lines, "FN:"+escapeVcard(name))
+	if nick := escapeVcard(p.String("nickname")); nick != "" {
+		w.lines = append(w.lines, "NICKNAME:"+nick)
+	}
+}
+
+func (w *vcardWriter) ways(ways []opsync.PersonWay) {
+	for _, way := range ways {
+		value := escapeVcard(way.Value)
+		if way.Kind == "address" {
+			value = ";;" + value + ";;;;"
+		}
+		label := strings.TrimSpace(way.Label)
+		property := vcardProperties[way.Kind]
+		if kind := vcardTypes[strings.ToLower(label)]; kind != "" {
+			w.lines = append(w.lines, property+";TYPE="+kind+":"+value)
+			continue
+		}
+		if label == "" {
+			w.lines = append(w.lines, property+":"+value)
+			continue
+		}
+		w.item++
+		w.lines = append(w.lines, fmt.Sprintf("item%d.%s:%s", w.item, property, value), fmt.Sprintf("item%d.X-ABLabel:%s", w.item, escapeVcard(label)))
+	}
+}
+
+func (w *vcardWriter) birthday(d *opsync.PersonDate) {
+	if d == nil {
+		return
+	}
+	if rest, ok := strings.CutPrefix(d.Date, "-"); ok {
+		w.lines = append(w.lines, "BDAY;X-APPLE-OMIT-YEAR="+vcardNoYear+":"+vcardNoYear+rest)
+	} else {
+		w.lines = append(w.lines, "BDAY:"+d.Date)
+	}
+}
+
+func (w *vcardWriter) String() string {
+	var b strings.Builder
+	for _, line := range append(w.lines, "END:VCARD") {
+		foldVcard(&b, line)
+	}
+	return b.String()
+}
+
 // WriteVcard is a person as a vCard 3.0 (OpenSpec change people-vcard): their
 // name, nickname, how to reach them and, while they live, their birthday. What
 // the user keeps to themselves about somebody stays out of it. It is the twin
 // of web/src/lib/vcardWrite.ts: both write vcardWrite.vectors.json.
 func WriteVcard(p opsync.Entity) string {
-	// The last word is taken for the surname, which only sorts the list; FN is the name shown.
-	name := strings.TrimSpace(p.String("name"))
-	given, family := name, ""
-	if i := strings.LastIndexByte(name, ' '); i >= 0 {
-		given, family = name[:i], name[i+1:]
-	}
-	lines := []string{"BEGIN:VCARD", "VERSION:3.0", "UID:" + escapeVcard(p.String("id")), "N:" + escapeVcard(family) + ";" + escapeVcard(given) + ";;;", "FN:" + escapeVcard(name)}
-	if nick := escapeVcard(p.String("nickname")); nick != "" {
-		lines = append(lines, "NICKNAME:"+nick)
-	}
-	item := 0
-	for _, w := range Ways(p) {
-		value := escapeVcard(w.Value)
-		if w.Kind == "address" {
-			value = ";;" + value + ";;;;"
-		}
-		label := strings.TrimSpace(w.Label)
-		property := vcardProperties[w.Kind]
-		if kind := vcardTypes[strings.ToLower(label)]; kind != "" {
-			lines = append(lines, property+";TYPE="+kind+":"+value)
-			continue
-		}
-		if label == "" {
-			lines = append(lines, property+":"+value)
-			continue
-		}
-		item++
-		lines = append(lines, fmt.Sprintf("item%d.%s:%s", item, property, value), fmt.Sprintf("item%d.X-ABLabel:%s", item, escapeVcard(label)))
-	}
-	for _, d := range Dates(p) {
-		if _, _, _, ok := d.Day(); d.Kind != "birthday" || !ok || p.String("died_on") != "" {
-			continue
-		}
-		if rest, ok := strings.CutPrefix(d.Date, "-"); ok {
-			lines = append(lines, "BDAY;X-APPLE-OMIT-YEAR="+vcardNoYear+":"+vcardNoYear+rest)
-		} else {
-			lines = append(lines, "BDAY:"+d.Date)
-		}
-		break
-	}
-	var b strings.Builder
-	for _, line := range append(lines, "END:VCARD") {
-		foldVcard(&b, line)
-	}
-	return b.String()
+	w := vcardWriter{}
+	w.head(p, p.String("id"), true)
+	w.ways(Ways(p))
+	w.birthday(Birthday(p))
+	return w.String()
 }

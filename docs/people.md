@@ -128,6 +128,20 @@ Your server fetches the contacts for your device and keeps neither them nor the 
 
 ⋯ → **Export contacts** saves everyone who is not archived as one vCard file (`.vcf`), and ⋯ → **Export contact** on someone's page saves only them. Phones, iCloud, Google and Outlook open it. A card holds the name, the nickname, how to reach them and their birthday. What you keep to yourself, such as notes, gift ideas and details, stays out, so you can pass a card on.
 
+## Sync with your phone
+
+⋯ → **Sync with phone** puts your people in the phone's own contacts and keeps both in step: a number you change on the phone changes here, and somebody you add there is here too.
+
+1. Choose **iPhone**, **Android** or **Another app**. The first time, on your own server, this also lets calendar and contacts apps sync with it; members ask the owner to do so.
+2. On an iPhone open **Settings → Apps → Contacts → Contacts Accounts → Add Account → Other → Add CardDAV Account**. On Android install [DAVx⁵](https://www.davx5.com/) and choose **Login with URL and user name**. Other apps that speak CardDAV, such as Contacts on a Mac or Thunderbird, take the same three values.
+3. Enter the server, user name and password shown. The password reaches your people and nothing else, and is shown once; **Disconnect** in the same place stops one phone.
+
+The phone gets the name, nickname, how to reach them and their birthday. What you keep to yourself, such as notes, gift ideas and details, stays here, where no other app on the phone can read it. What the phone knows and People does not, such as a social profile, stays on the contact; pictures do not. A note you write on the phone is added to **To remember**.
+
+**Deleting a contact on the phone archives the person here**, so nothing you wrote is lost. Archived people are not on the phone.
+
+Contacts apps can't read an account with [end-to-end encryption](e2ee.md). Sync with a real iPhone or Android phone has not been verified yet; it has with [vdirsyncer](https://vdirsyncer.pimutils.org/).
+
 ## Who can see them
 
 People are yours alone: they sync to your devices and never to other members, not even for a task in a shared project. With [end-to-end encryption](e2ee.md) on, names, contact details, notes, dates, when they died, gift ideas, places, details, what a tie is and the names of circles are encrypted; who is tied to whom, the day you were last in touch, who is archived and every rhythm are not. AI apps see them only when you say so, below. The guests of your calendar's events are kept on your server with the events, as readable as their titles, only while People is on, and shown to you alone, not to people you [share a calendar](shared-calendars.md) with. Your [export](import-export.md) holds your people, and importing it brings them back.

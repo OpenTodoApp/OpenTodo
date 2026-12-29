@@ -75,6 +75,7 @@ test('claude-plugin: manifests keep their required fields', () => {
 
 test('claude-plugin: no address or token in the plugin', () => {
   has(checkSecrets('f', 'token: ot_abcdefgh12345678'), /shaped like an OpenTodo token/)
+  has(checkSecrets('f', 'password: otap_abcde-fghjk-mnpqr-stuvw'), /shaped like an OpenTodo token/)
   has(checkSecrets('f', '"Authorization": "Bearer abc123"'), /Bearer value/)
   has(checkSecrets('f', 'see https://todo.my-house.net/mcp'), /names the address todo\.my-house\.net/)
   assert.deepEqual(checkSecrets('f', 'Bearer ${user_config.agent_token} https://todo.example.com https://open-todo.app/docs/ `ot_…`'), [])
