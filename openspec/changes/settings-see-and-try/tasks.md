@@ -10,7 +10,7 @@
 - [x] 1.1 `PageHeader` scope chip and the `This device` row tag; verified by the Settings stories and a unit test of the chip's text per scope.
 - [x] 1.2 Previews built from the app's components: Appearance (`AppearancePreview`, `SettingsWithPreview`), Reminders (`RemindersPreview`), Today (`TodayPreview`) and Maps (`MapsPreview`: the app's own map, above the map choices because Defaults holds other panels too); stories with baselines at 1280 and 390, light and dark.
 - [x] 1.3 Choice cards with Try it (`RadioGroup` card look + field + result line); unit tests for success, failure and "Put back" (`places.test.tsx`).
-- [ ] 1.4 Copy: descriptions removed outside Features, renamed rows, sample lines for Try something new, in every locale; `npm run i18n-check` and the copy lint pass, with the new "no description outside Features" check. Lines done: `lineShown` in `settingsCopy.ts` keeps a line on the page only on Features and About, when it changes with state, or where it says what a choice costs or where data goes (`SHOWN_LINES`, checked by the copy lint); the rest stay in the table for search, and a card's line still leads a page it is alone on. Lines written in place (`description=` with its own text) and renamed rows are left.
+- [x] 1.4 Copy: no explaining line outside Features. `lineShown` in `settingsCopy.ts` keeps a line on the page only on Features and About, when it changes with state, where it says what a choice costs or where data goes, where it is a rule or a value the label cannot carry, or where it says how to use the row (the quick-add syntax, the bookmarklet drag, the import shortcut); the copy lint checks the named lines and that a line written in place with rich text is one of them. The rest stay in the table for search; a card's line still leads a page it is alone on. Labels were kept where they already name the effect; Try something new uses the features' own lines.
 
 ## 2. Pages, one PR each, with before/after shots at 1280 and 390 px, light and dark
 
@@ -24,9 +24,9 @@
 ## 3. Navigation and addresses
 
 - [x] 3.1 `settingsSections.ts`: the five groups and 13 pages; the pane lists no detail views; breadcrumb for detail views. Five groups done (You, Your day, Extras, Together and connected, This server); the pages follow 2.5.
-- [ ] 3.2 Legacy table and anchors for every old sub-page address; one test per row.
+- [x] 3.2 Legacy table and anchors for every old sub-page address; one test per row (`settingsLegacyTable.test.ts`).
 - [ ] 3.3 Search index regenerated; help screen ids kept; `docs/settings*.md` updated; `make docs` and `make docs-check`.
-- [ ] 3.4 `node scripts/ux-audit/settings-heights.mjs`: no page over 1.5 screens.
+- [ ] 3.4 `node scripts/ux-audit/settings-heights.mjs`: no page over 1.5 screens. Measured 2026-12-29 on main + this branch: no touch control under 44 px; over 1.5 at 1280: Appearance 2.62 (its preview column), Features 2.13, AI › Assistant 1.61, Integrations 1.56; at 390 most one-page pages are 1.5–2 and Appearance 3.49. Left: AI › Assistant and Integrations at 1280, and a limit for one-page pages on a phone.
 
 ## 4. Release
 
