@@ -381,6 +381,12 @@ function dragDetail(target: DropTarget | null): string {
   }
 }
 
+/** Saturday or Sunday, for the Week's faint weekend tint (calm-calendar D2). */
+function isWeekendDate(iso: string): boolean {
+  const dow = new Date(`${iso}T00:00:00Z`).getUTCDay()
+  return dow === 0 || dow === 6
+}
+
 /** The label that follows the pointer during a drag: the detail stays whole, the title truncates. */
 function DragLabel({ x, y, title, detail }: { x: number; y: number; title: string; detail: string }) {
   return (
@@ -497,8 +503,10 @@ function CalendarGrid({ mode, days, today, nowMinutes, prefs, shown, meetings, f
       laneTarget={drag?.target?.type === 'lane' && drag.target.date === d.date} onSelect={onSelect} onOpen={onOpen}
       onPointerDown={(e, id) => onDragStart(e, { taskId: id, kind: 'move' })} hueOf={hueOf} projectionHue={projectionHue}
       deadlines={deadlines.get(d.date)} hidden={hidden.get(d.date) ?? 0} gestures={gestures}
-      spanRows={spanRowsOn(d.date)} spanHidden={hiddenOn.get(d.date) ?? 0} onExtend={extend} compact={compact} />
+      spanRows={spanRowsOn(d.date)} spanHidden={hiddenOn.get(d.date) ?? 0} onExtend={extend} compact={compact} dropping={!!drag} />
   )
+  // The all-day row is drawn only while some day of the range uses it, or as the drop target of a drag (calm-calendar D2).
+  const rowShown = !!drag || spans.length > 0 || days.some((d) => d.lane.length + d.laneProjected.length + d.allDay.length + (deadlines.get(d.date)?.length ?? 0) > 0)
   const gutter = (label: boolean) => (
     <div className="w-12 shrink-0 pt-1 text-end text-hint text-faint" aria-hidden>
       {label && <span className="pe-1">{t('all day')}</span>}
@@ -509,12 +517,12 @@ function CalendarGrid({ mode, days, today, nowMinutes, prefs, shown, meetings, f
       {/* Sticky header: day name, capacity, the span band, the all-day strip and the unscheduled lane of each column. */}
       {spans.length === 0 && !compact ? (
         <div className="sticky top-0 z-sticky flex border-b border-default bg-surface">
-          {gutter(true)}
+          {gutter(rowShown)}
           {days.map((d) => header(d, 'all'))}
         </div>
       ) : (
         <div className="sticky top-0 z-sticky border-b border-default bg-surface" data-span-header={spans.length > 0 ? '' : undefined}>
-          <div className="flex">{gutter(true)}{days.map((d) => header(d, 'head'))}</div>
+          <div className="flex">{gutter(rowShown)}{days.map((d) => header(d, 'head'))}</div>
           {spans.length > 0 && (
             <div className="flex">
               {gutter(false)}
@@ -534,7 +542,7 @@ function CalendarGrid({ mode, days, today, nowMinutes, prefs, shown, meetings, f
       <div className="isolate flex" data-calendar-grid>
         <HourGutter />
         {days.map((d) => (
-          <DayColumn key={d.date} day={d} prefs={prefs} isToday={d.date === today} isPast={d.date < today} nowMinutes={nowMinutes} taskMap={taskMap} hueOf={hueOf} projectionHue={projectionHue} gestures={gestures}
+          <DayColumn key={d.date} day={d} prefs={prefs} isToday={d.date === today} isPast={d.date < today} isWeekend={mode === 'week' && isWeekendDate(d.date)} canComplete={editable} nowMinutes={nowMinutes} taskMap={taskMap} hueOf={hueOf} projectionHue={projectionHue} gestures={gestures}
             subMap={subMap} zone={zone} selectedId={selectedId} draggingId={drag?.taskId ?? null} slotDrop={drag?.target?.type === 'into-slot' ? drag.target.slotId : null} expanded={expanded} setExpanded={setExpanded}
             preview={previewFor(d)} replan={replanFor?.(d.date)} frames={frames.get(d.date)} onTapTime={onTapTime} onSelect={onSelect} onOpen={onOpen} onDragStart={onDragStart}
             eventCommands={eventCommands} />

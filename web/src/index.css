@@ -1492,6 +1492,28 @@ html:root[data-contrast="high"] .ui-block--projected:not(:focus-visible) { backg
   color: var(--ot-muted);
 }
 .ui-block-dot { @apply inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-hue-solid; }
+/* A task block of Day and Week (calm-calendar D2, D3): the soft fill without a leading edge,
+   led by its completion circle in the solid hue; without an estimate, a dashed outline. */
+.ui-block--task { border-inline-start: 0; padding-inline-start: 0.375rem; }
+.ui-block--task.ui-block--dashed { outline: 1px dashed var(--hue-solid); outline-offset: -1px; }
+.ui-block-check-room { width: 0.875rem; }
+.ui-block-check-indent { padding-inline-start: calc(0.875rem + 0.25rem); }
+.ui-block-check {
+  width: 0.875rem; height: 0.875rem; margin-inline-start: 0.375rem;
+  border: 1.5px solid var(--hue-solid); border-radius: 9999px; background: transparent;
+}
+/* A 24 px target around the 14 px circle. */
+.ui-block-check::before { content: ""; position: absolute; inset: -5px; }
+@media (hover: hover) { .ui-block-check:hover { background: color-mix(in oklab, var(--hue-solid) 25%, transparent); } }
+.ui-block-check:focus-visible { outline: 2px solid var(--ot-focus); outline-offset: 1px; }
+.ui-block-check--done { background: var(--hue-solid); }
+.ui-block-check--past { border-color: color-mix(in oklab, var(--hue-solid) 60%, var(--ot-surface)); }
+.ui-block-check--done.ui-block-check--past { background: color-mix(in oklab, var(--hue-solid) 60%, var(--ot-surface)); }
+/* An event of Day and Week (calm-calendar, Events drawn in Day and Week): the surface with a
+   1 px outline in its calendar's colour and no circle, told from a task by its shape. */
+.ui-block--outline { background: var(--ot-surface); border: 1px solid var(--hue-solid); border-radius: var(--radius-control); color: var(--ot-text-strong); }
+/* Saturday and Sunday in Day and Week: a faint tint under the hour lines (calm-calendar D2). */
+.ui-weekend { background-color: color-mix(in oklab, var(--ot-text) 3.5%, transparent); }
 /* A Month cell's row (calm-calendar, Cell contents): one quiet line with no fill, a round
    mark in the hue (a square one for an event), the time faint; days before today faint. */
 .ui-month-line { border-radius: var(--radius-chip); color: var(--ot-text-strong); }
@@ -2426,7 +2448,7 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
   .ot-learn-more { min-height: 0; min-width: 0; }
   /* And time-grid blocks on the calendar (issue #2669): their height encodes duration and their width
      encodes overlap lanes; clamping them to 44 px makes a 15–45 minute block look nearly an hour tall. */
-  [data-drop-day] > :is([data-block], [data-event], [data-projected]) { min-height: 0; min-width: 0; }
+  [data-drop-day] > :is([data-block], [data-event], [data-projected], [data-block-check]) { min-height: 0; min-width: 0; }
   /* A hold on a group's or a board column's name is the start of a drag or nothing: not a text selection with Android's Copy and Share bar. */
   [data-group-label], [data-timeline-group], [data-timeline-name] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   :where(input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="range"], [type="color"]), textarea) { min-height: 44px; }
