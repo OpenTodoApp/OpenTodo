@@ -1384,7 +1384,10 @@ export interface ActivityEvent {
   device?: string
   /** Server pages only: display names resolved by the server. */
   actorName?: string
+  /** The task's current title. */
   taskTitle?: string
+  /** The task's title at the event's time (activity-title-then): from the server, or worked out on the device; absent when unknown. */
+  taskTitleThen?: string
   /** Feed (activity-feed): the shared project the event belongs to; set by the feed route and the local feed. */
   projectId?: string
   projectName?: string

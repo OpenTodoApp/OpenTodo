@@ -708,6 +708,19 @@ describe('server reads shown in the UI', () => {
     const page = await decryptActivityPage({ events: [{ entity: 'task' as const, entityId: 't1', taskId: 't1', taskTitle: title, changes: [] }] })
     expect(page.events[0].taskTitle).toBe('Dentist')
   })
+
+  it('a title at the time is decrypted, and one that does not open is left out (activity-title-then D6)', async () => {
+    await enableOnA()
+    const { decryptActivityPage } = await import('./e2ee')
+    const title = current('task', 't1', 'title') as string
+    const page = await decryptActivityPage({ events: [
+      { entity: 'comment' as const, entityId: 'c1', taskId: 't1', taskTitleThen: title, changes: [] },
+      // Sealed for another task: it cannot be this task's title.
+      { entity: 'comment' as const, entityId: 'c2', taskId: 't2', taskTitle: 'Now', taskTitleThen: title, changes: [] },
+    ] })
+    expect(page.events[0].taskTitleThen).toBe('Dentist')
+    expect(page.events[1].taskTitleThen).toBeUndefined()
+  })
 })
 
 describe('weekly digest (stats-and-review)', () => {
