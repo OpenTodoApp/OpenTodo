@@ -211,7 +211,7 @@ jobs:
             exit 1
           fi
       # This workflow's own copy of scripts/release: the Xcode steps run it on the tag's checkout,
-      # and the submission runs its appstore.mjs, so an older tag can still be signed and submitted
+      # and signing, cleanup and the submission run its appstore.mjs, so an older tag gets today's fixes
       # (compatibility, not a security boundary: the tag's own scripts run in this job too).
       - name: Release scripts of this workflow's commit
         if: steps.secrets.outputs.ready == 'true'
@@ -286,7 +286,7 @@ jobs:
         if: steps.secrets.outputs.ready == 'true' && inputs.app_store != 'submit-only'
         run: |
           "$TOOLS"/ios-testflight.sh csr "$SIGNING"
-          node scripts/release/appstore.mjs sign "$SIGNING"
+          node "$TOOLS"/appstore.mjs sign "$SIGNING"
           "$TOOLS"/ios-testflight.sh keychain "$SIGNING"
       - name: Export for the App Store, then check its signature
         if: steps.secrets.outputs.ready == 'true' && inputs.app_store != 'submit-only'
@@ -335,7 +335,7 @@ jobs:
           UPLOADED: ${{ steps.upload.outcome == 'success' }}
         run: |
           status=0
-          if [ "$UPLOADED" != "true" ] && [ -f "$SIGNING/state.json" ]; then node scripts/release/appstore.mjs cleanup "$SIGNING" || status=$?; fi
+          if [ "$UPLOADED" != "true" ] && [ -f "$SIGNING/state.json" ]; then node "$TOOLS"/appstore.mjs cleanup "$SIGNING" || status=$?; fi
           "$TOOLS"/ios-testflight.sh cleanup "$SIGNING" || status=$?
           rm -rf "$RUNNER_TEMP/asc-keys"
           exit $status
