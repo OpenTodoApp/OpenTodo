@@ -90,9 +90,7 @@ func (s *Server) handleSync(w http.ResponseWriter, r *http.Request) {
 		s.sync.NotifyApplied(res, in.Device)
 		// A new project, or one moved to another workspace, reaches the
 		// caller's agents with workspace access (agent-project-access).
-		if touchesProjects(in.Ops) {
-			s.reconcileAgentAccess(r.Context(), uid)
-		}
+		s.afterProjectOps(r.Context(), uid, in.Ops)
 	}
 	if in.supports("push_only") {
 		s.writePushOnly(w, r, uid, res)

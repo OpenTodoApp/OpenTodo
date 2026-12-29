@@ -151,6 +151,24 @@ func (s *Server) handlePutAgentLeftOut(w http.ResponseWriter, r *http.Request) {
 		s.memberError(w, err)
 		return
 	}
+	// Who may act comes first, so nobody else learns whether an agent is
+	// left out: a project owner or admin, or the agent's owner.
+	manager := m.Role == opsync.RoleOwner || m.Role == opsync.RoleAdmin
+	owner, err := s.auth.AgentOwnerID(ctx, agentID)
+	switch {
+	case errors.Is(err, auth.ErrNotFound) && !manager:
+		writeError(w, http.StatusForbidden, "forbidden", "only the project's owner and admins can leave an agent out")
+		return
+	case errors.Is(err, auth.ErrNotFound):
+		writeError(w, http.StatusNotFound, "not_found", "no agent reaches this project through workspace access")
+		return
+	case err != nil:
+		s.internal(w, err)
+		return
+	case owner != u.ID && !manager:
+		writeError(w, http.StatusForbidden, "forbidden", "only the project's owner and admins can leave an agent out")
+		return
+	}
 	reached := false
 	for _, mem := range m.Members {
 		if mem.UserID == agentID && slices.ContainsFunc(mem.Via, func(g opsync.GroupRef) bool { return g.ID == opsync.ViaWorkspaceAccess }) {
@@ -164,18 +182,6 @@ func (s *Server) handlePutAgentLeftOut(w http.ResponseWriter, r *http.Request) {
 	}
 	if !reached && !left {
 		writeError(w, http.StatusNotFound, "not_found", "no agent reaches this project through workspace access")
-		return
-	}
-	owner, err := s.auth.AgentOwnerID(ctx, agentID)
-	if errors.Is(err, auth.ErrNotFound) {
-		writeError(w, http.StatusNotFound, "not_found", "no agent reaches this project through workspace access")
-		return
-	} else if err != nil {
-		s.internal(w, err)
-		return
-	}
-	if owner != u.ID && m.Role != opsync.RoleOwner && m.Role != opsync.RoleAdmin {
-		writeError(w, http.StatusForbidden, "forbidden", "only the project's owner and admins can leave an agent out")
 		return
 	}
 	var in map[string]json.RawMessage
@@ -227,15 +233,58 @@ func symmetricDiff(a, b []string) []string {
 	return out
 }
 
-// touchesProjects reports whether a batch writes a project, which can create
-// one or move it to another workspace.
-func touchesProjects(ops []opsync.Op) bool {
+// projectOps sorts a batch's project writes: created lists projects a batch
+// may create (a name or created_at, which a new project always carries), moved
+// those it moves (parent or workspace), archives or deletes. Only these can
+// change what an agent with workspace access reaches; a colour costs nothing.
+func projectOps(ops []opsync.Op) (created, moved []string) {
 	for _, op := range ops {
-		if op.Entity == "project" {
-			return true
+		if op.Entity != "project" {
+			continue
+		}
+		switch op.Field {
+		case "parent_id", "workspace_id", "archived", "deleted_at":
+			if !slices.Contains(moved, op.EntityID) {
+				moved = append(moved, op.EntityID)
+			}
+		case "name", "created_at":
+			if !slices.Contains(created, op.EntityID) {
+				created = append(created, op.EntityID)
+			}
 		}
 	}
-	return false
+	return created, moved
+}
+
+// afterProjectOps keeps workspace access right after someone's batch: the
+// writer's agents gain a new project; for a moved one, the owners it concerns
+// are reconciled and every granted project is recomputed, so a project moved
+// under one kept away from AI assistants drops its agents whoever moved it.
+func (s *Server) afterProjectOps(ctx context.Context, writerID string, ops []opsync.Op) {
+	created, moved := projectOps(ops)
+	if len(created)+len(moved) == 0 {
+		return
+	}
+	s.reconcileAgentAccess(ctx, writerID)
+	if len(moved) == 0 {
+		return
+	}
+	for _, id := range moved {
+		s.reconcileProjectAgentAccess(ctx, id)
+	}
+	s.recomputeAgentGrants(ctx)
+}
+
+// recomputeAgentGrants recomputes every project an agent reaches through
+// workspace access and wakes whoever changed.
+func (s *Server) recomputeAgentGrants(ctx context.Context) {
+	audience, err := s.sync.RecomputeAgentGrants(context.WithoutCancel(ctx))
+	if err != nil {
+		s.log.Warn("agent workspace access", "err", err)
+	}
+	if len(audience) > 0 {
+		s.sync.NotifyMembership(audience)
+	}
 }
 
 // reconcileProjectAgentAccess reconciles every owner a change to one project
@@ -243,6 +292,19 @@ func touchesProjects(ops []opsync.Op) bool {
 // and admins who have agents with workspace access.
 func (s *Server) reconcileProjectAgentAccess(ctx context.Context, projectID string) {
 	owners, err := s.sync.AgentAccessOwners(ctx, projectID)
+	if err != nil {
+		s.log.Warn("agent workspace access", "err", err)
+		return
+	}
+	for _, o := range owners {
+		s.reconcileAgentAccess(ctx, o)
+	}
+}
+
+// reconcileAllAgentAccess reconciles every owner whose agents have workspace
+// access on, for a change that can reach projects below the one changed.
+func (s *Server) reconcileAllAgentAccess(ctx context.Context) {
+	owners, err := s.sync.AgentAccessAllOwners(ctx)
 	if err != nil {
 		s.log.Warn("agent workspace access", "err", err)
 		return

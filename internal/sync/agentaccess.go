@@ -55,6 +55,11 @@ func putWorkspaceAccessAgents(ctx context.Context, tx *sql.Tx, projectID, ownerI
 	if err != nil || len(rows) == 0 {
 		return err
 	}
+	// Kept away from AI assistants, by the project or any ancestor, whoever
+	// can see them: decided here, so no caller's view of the tree matters.
+	if kept, err := keptAwayFromAgents(ctx, tx, projectID); err != nil || kept {
+		return err
+	}
 	ws, err := fullWorkspace(ctx, tx, projectID, ownerID)
 	if err != nil {
 		return err
@@ -62,6 +67,13 @@ func putWorkspaceAccessAgents(ctx context.Context, tx *sql.Tx, projectID, ownerI
 	for _, r := range rows {
 		if e := want[r.owner]; e == nil || (e.role != RoleOwner && e.role != RoleAdmin) {
 			continue
+		}
+		// An agent taken out of a created workspace's directory leaves its
+		// projects too.
+		if err := requireInDirectory(ctx, tx, projectID, r.agent); errors.Is(err, ErrNotInWorkspace) {
+			continue
+		} else if err != nil {
+			return err
 		}
 		var one int
 		err := tx.QueryRowContext(ctx, `SELECT 1 FROM agent_workspace_access WHERE agent_id = ? AND workspace_id = ?`, r.agent, ws).Scan(&one)
@@ -74,6 +86,63 @@ func putWorkspaceAccessAgents(ctx context.Context, tx *sql.Tx, projectID, ownerI
 		put(r.agent, RoleEditor, ViaWorkspaceAccess)
 	}
 	return nil
+}
+
+// keptAwayFromAgents reports whether the project or one of its ancestors is
+// kept away from AI assistants (project_agent_exclusions). It follows the
+// shared project's parent_id, or for an unshared one every personal record of
+// it: a record someone else wrote with the same id can only hide more, never
+// less, which is the safe side.
+func keptAwayFromAgents(ctx context.Context, q querier, projectID string) (bool, error) {
+	seen := map[string]bool{}
+	queue := []string{projectID}
+	for len(queue) > 0 && len(seen) < 256 {
+		id := queue[0]
+		queue = queue[1:]
+		if id == "" || seen[id] {
+			continue
+		}
+		seen[id] = true
+		var one int
+		err := q.QueryRowContext(ctx, `SELECT 1 FROM project_agent_exclusions WHERE project_id = ?`, id).Scan(&one)
+		if err == nil {
+			return true, nil
+		}
+		if !errors.Is(err, sql.ErrNoRows) {
+			return false, err
+		}
+		parents, err := store.AppendRows(ctx, q, nil, func(row store.Scanner) (string, error) {
+			var raw string
+			err := row.Scan(&raw)
+			return StringOf([]byte(raw)), err
+		}, `SELECT f.value FROM scope_fields f WHERE f.entity = 'project' AND f.entity_id = ? AND f.field = 'parent_id'
+			AND (f.scope_id = 'project:' || f.entity_id
+				OR (f.scope_id LIKE 'user:%' AND NOT EXISTS (SELECT 1 FROM project_scopes ps WHERE ps.project_id = f.entity_id)))`, id)
+		if err != nil {
+			return false, err
+		}
+		queue = append(queue, parents...)
+	}
+	return false, nil
+}
+
+// RecomputeAgentGrants recomputes every project that holds a workspace-access
+// grant, so what no longer holds (a project moved under one kept away, or to
+// another workspace, by someone else) drops at once. It returns who to wake.
+func (s *Service) RecomputeAgentGrants(ctx context.Context) ([]string, error) {
+	projects, err := store.AppendRows(ctx, s.db, nil, store.ScanString, `SELECT DISTINCT project_id FROM agent_project_grants ORDER BY 1`)
+	if err != nil {
+		return nil, err
+	}
+	var audience []string
+	for _, p := range projects {
+		ch, err := s.recomputeAgentProject(ctx, p, nil)
+		if err != nil {
+			return audience, err
+		}
+		audience = append(audience, ch.Audience...)
+	}
+	return audience, nil
 }
 
 // AgentWorkspaceAccess is an agent's access in one workspace: the switch and
@@ -303,6 +372,13 @@ func (s *Service) AgentAccessOwners(ctx context.Context, projectID string) ([]st
 		ORDER BY 1`, projectID, projectID)
 }
 
+// AgentAccessAllOwners lists every owner with an agent whose workspace access
+// is on: a project kept away or allowed again can concern any of them through
+// its sub-projects, which they may administer without seeing it.
+func (s *Service) AgentAccessAllOwners(ctx context.Context) ([]string, error) {
+	return store.AppendRows(ctx, s.db, nil, store.ScanString, `SELECT DISTINCT a.owner_id FROM agent_workspace_access w JOIN agent_accounts a ON a.user_id = w.agent_id ORDER BY 1`)
+}
+
 // SetAgentProjectGrant gives the agent a workspace-access grant on a project
 // its owner manages, sharing the project first when it is the owner's and not
 // shared yet, or takes the grant away. The agent must already be in the
@@ -341,6 +417,19 @@ func (s *Service) SetAgentProjectGrant(ctx context.Context, ownerID, projectID, 
 // dropAgentProjectGrant removes a workspace-access grant and recomputes the
 // project, also when the owner has lost their own access to it meanwhile.
 func (s *Service) dropAgentProjectGrant(ctx context.Context, ownerID, projectID, agentID string) (MemberChange, error) {
+	return s.recomputeAgentProject(ctx, projectID, func(tx *sql.Tx) (string, string, error) {
+		if _, err := tx.ExecContext(ctx, `DELETE FROM agent_project_grants WHERE project_id = ? AND agent_id = ?`, projectID, agentID); err != nil {
+			return "", "", err
+		}
+		return ownerID, agentID, nil
+	})
+}
+
+// recomputeAgentProject recomputes a project after change (when given) ran in
+// the same transaction, and wakes whoever was or is in it. change names the
+// actor and the member whose role the answer reports; without it the
+// project's owner acts.
+func (s *Service) recomputeAgentProject(ctx context.Context, projectID string, change func(*sql.Tx) (actor, target string, err error)) (MemberChange, error) {
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
 		return MemberChange{}, err
@@ -350,7 +439,14 @@ func (s *Service) dropAgentProjectGrant(ctx context.Context, ownerID, projectID,
 	if err != nil {
 		return MemberChange{}, err
 	}
-	if _, err := tx.ExecContext(ctx, `DELETE FROM agent_project_grants WHERE project_id = ? AND agent_id = ?`, projectID, agentID); err != nil {
+	var ownerID, agentID string
+	if change != nil {
+		if ownerID, agentID, err = change(tx); err != nil {
+			return MemberChange{}, err
+		}
+	} else if err := tx.QueryRowContext(ctx, `SELECT owner_id FROM project_scopes WHERE project_id = ?`, projectID).Scan(&ownerID); errors.Is(err, sql.ErrNoRows) {
+		return MemberChange{}, nil
+	} else if err != nil {
 		return MemberChange{}, err
 	}
 	from, err := memberRole(ctx, tx, projectID, agentID)

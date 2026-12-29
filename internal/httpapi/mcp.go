@@ -44,9 +44,7 @@ func (s *Server) registerMCPRoutes(mux *routes) {
 		// A project an AI app creates or moves reaches agents with workspace
 		// access (agent-project-access).
 		Applied: func(ctx context.Context, uid string, ops []opsync.Op) {
-			if touchesProjects(ops) {
-				s.reconcileAgentAccess(ctx, uid)
-			}
+			s.afterProjectOps(ctx, uid, ops)
 		},
 		// Relative reminders follow a new due date (deadline reminders a new
 		// deadline), as for a REST write, and a task that gets a due date gets

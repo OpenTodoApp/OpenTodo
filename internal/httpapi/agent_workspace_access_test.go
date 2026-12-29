@@ -213,3 +213,38 @@ func TestAgentWorkspaceAccessFromSyncAndDeletion(t *testing.T) {
 		t.Fatalf("rows left after deleting the agent: %d %v", n, err)
 	}
 }
+
+// Someone else moving a project under one kept away from AI assistants, which
+// the agent's owner cannot see, takes the agent out at once; moving it back
+// brings it back (agent-project-access).
+func TestAgentWorkspaceAccessInheritedKeptAway(t *testing.T) {
+	se := newShareEnv(t)
+	agentID := se.alice.expect("POST", "/api/v1/agents", map[string]any{"name": "Chore manager"}, http.StatusCreated, "")["id"].(string)
+	ws := createWorkspace(se.alice, "Work")
+	addByEmail(se.alice, se.bob, "/api/v1/workspaces/"+ws+"/members", "bob@example.com", "member")
+	child := newProject(t, se.bob, "Child")
+	se.bob.expect("PATCH", "/api/v1/projects/"+child, map[string]any{"workspace_id": ws}, http.StatusOK, "")
+	addByEmail(se.bob, se.alice, "/api/v1/projects/"+child+"/members", "alice@example.com", "admin")
+	parent := newProject(t, se.bob, "Hidden")
+	se.bob.expect("PATCH", "/api/v1/projects/"+parent, map[string]any{"workspace_id": ws}, http.StatusOK, "")
+	se.bob.expect("PUT", "/api/v1/projects/"+parent+"/agent-access", map[string]any{"kept_away": true}, http.StatusOK, "")
+
+	se.alice.expect("PUT", "/api/v1/agents/"+agentID+"/workspaces/"+ws+"/access", map[string]any{"allProjects": true}, http.StatusOK, "")
+	if got := agentProjects(t, se.alice, agentID); !slices.Contains(got, child) {
+		t.Fatalf("Child not reached: %v", got)
+	}
+	se.bob.expect("PATCH", "/api/v1/projects/"+child, map[string]any{"parent_id": parent}, http.StatusOK, "")
+	if got := agentProjects(t, se.alice, agentID); slices.Contains(got, child) {
+		t.Fatalf("Child under a kept-away project still reached: %v", got)
+	}
+	// Alice herself changing something else does not bring it back.
+	se.alice.expect("PATCH", "/api/v1/projects/"+child, map[string]any{"name": "Child 2"}, http.StatusOK, "")
+	if got := agentProjects(t, se.alice, agentID); slices.Contains(got, child) {
+		t.Fatalf("Child reached again after a rename: %v", got)
+	}
+	// Allowing the parent again brings it back.
+	se.bob.expect("PUT", "/api/v1/projects/"+parent+"/agent-access", map[string]any{"kept_away": false}, http.StatusOK, "")
+	if got := agentProjects(t, se.alice, agentID); !slices.Contains(got, child) {
+		t.Fatalf("Child not reached after the parent is allowed: %v", got)
+	}
+}

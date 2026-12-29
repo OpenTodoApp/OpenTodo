@@ -73,7 +73,9 @@ func (s *Server) handlePutProjectAgentAccess(w http.ResponseWriter, r *http.Requ
 	}
 	// Agents with workspace access leave a project kept away, and come back
 	// when it is allowed again (agent-project-access).
-	s.reconcileProjectAgentAccess(r.Context(), id)
+	// Sub-projects follow, also for owners who cannot see this project.
+	s.reconcileAllAgentAccess(r.Context())
+	s.recomputeAgentGrants(r.Context())
 	s.projectAgentAccess(w, r, id)
 }
 
