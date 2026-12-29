@@ -380,7 +380,7 @@ export async function retireOldestCertificate(call, { log = defaultLog } = {}) {
   // A certificate already revoked (or expired) keeps its profiles until they are deleted, and Apple
   // refuses to revoke it again ("not in an issued state", v1.33.0): delete those profiles, so no
   // later run picks it again, and go on to the next oldest.
-  const notIssued = (err) => err.status === 409 && /issued/i.test(`${err.detail ?? ''} ${err.message ?? ''}`)
+  const notIssued = (err) => err.status === 409 && /not in an? "?issued"? state/i.test(`${err.detail ?? ''} ${err.message ?? ''}`)
   for (const run of [...runs.values()].sort((a, b) => a.created - b.created || a.id.localeCompare(b.id))) {
     let stale = false
     await call(`revoking certificate ${run.id}`, 'DELETE', `/v1/certificates/${run.id}`).catch((err) => {

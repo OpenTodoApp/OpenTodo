@@ -375,6 +375,21 @@ test('a certificate an earlier run made that is already revoked is passed over, 
   assert.deepEqual(removed, ['Pdead', 'Pold'], 'the stale profiles go too, so no later run picks that certificate again')
 })
 
+test('any other refusal to revoke stops the run and deletes nothing', async () => {
+  const dir = signingDir()
+  const removed = []
+  const profile = (id, name, cert, created) => ({ type: 'profiles', id, attributes: { name, createdDate: created }, relationships: { certificates: { data: [{ type: 'certificates', id: cert }] } } })
+  const { call } = fakeAsc({
+    'GET /v1/bundleIds': (u) => [200, { data: [bundle(`B-${u.searchParams.get('filter[identifier]')}`, u.searchParams.get('filter[identifier]'))] }],
+    'POST /v1/certificates': () => [409, { errors: [{ code: 'ENTITY_ERROR', detail: 'You already have a current Distribution certificate or a pending certificate request.' }] }],
+    'GET /v1/profiles': () => [200, { data: [profile('Pold', 'OpenTodo CI app.open-todo.ios 3.1', 'Cold', '2026-11-01T10:00:00Z')] }],
+    'DELETE /v1/certificates/Cold': () => [409, { errors: [{ code: 'ENTITY_ERROR', detail: 'Something else went wrong.' }] }],
+    'DELETE /v1/profiles/Pold': () => (removed.push('Pold'), [204, null]),
+  })
+  await assert.rejects(prepareSigning(call, { dir, team: 'TEAM123456', log: () => {} }))
+  assert.deepEqual(removed, [])
+})
+
 test('after retiring a certificate, sign asks again while Apple still counts it (v1.4.2)', async () => {
   const dir = signingDir()
   let tries = 0
