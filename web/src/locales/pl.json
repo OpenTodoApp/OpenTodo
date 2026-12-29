@@ -7323,6 +7323,7 @@
   "{count} more overlapping items": "więcej nakładających się elementów: {count}",
   "{count} open tasks": "otwarte zadania: {count}",
   "{count} passkeys": "klucze dostępu: {count}",
+  "{count} people match “{name}”": "osoby pasujące do „{name}”: {count}",
   "{count} projects match “{name}”": "projekty pasujące do „{name}”: {count}",
   "{count} reminder(s)": "przypomnienia: {count}",
   "{count} selected": "wybrano: {count}",

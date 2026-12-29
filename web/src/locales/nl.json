@@ -6895,6 +6895,7 @@
   "{count} more overlapping items": "{count} meer overlappende items",
   "{count} open tasks": "{count} openstaande taken",
   "{count} passkeys": "{count} passkeys",
+  "{count} people match “{name}”": "{count} personen komen overeen met “{name}”",
   "{count} projects match “{name}”": "{count} projecten komen overeen met “{name}”",
   "{count} reminder(s)": "{count} herinnering(en)",
   "{count} selected": "{count} geselecteerd",

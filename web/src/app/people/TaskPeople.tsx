@@ -4,7 +4,10 @@
 // (people D1), read from this device, so it works offline and on an encrypted account.
 import { createContext, useContext, useMemo, type ReactNode } from 'react'
 import { t } from '../../lib/i18n'
-import { peopleWords, type Persons } from '../../lib/persons'
+import { usePeopleEnabled } from '../../lib/peoplePrefs'
+import { usePersonRows } from '../../lib/localData'
+import type { PersonRef } from '../../lib/nlp/attributes'
+import { peopleWords, Persons } from '../../lib/persons'
 import type { Person, Task } from '../../lib/types'
 import { Tooltip } from '../../ui'
 import { PersonFace } from './PersonFace'
@@ -32,6 +35,18 @@ export function ExceptThem({ id, children }: { id: string; children: ReactNode }
 export function useRowPeople(task: Task): Person[] {
   const { persons, except } = useContext(RowPersons)
   return useMemo(() => (persons ? persons.with(task).filter((p) => p.id !== except) : []), [persons, except, task])
+}
+
+const NO_REFS: PersonRef[] = []
+
+/**
+ * Whom an `&name` typed in quick add may name (people-in-quick-add D1): the people the rows
+ * already read, else this device's own read (a quick add outside the screens); none while People is off.
+ */
+export function usePersonRefs(): readonly PersonRef[] {
+  const { persons: shared } = useContext(RowPersons)
+  const rows = usePersonRows(usePeopleEnabled() && !shared)
+  return useMemo(() => (shared ?? (rows ? new Persons(rows, []) : null))?.refs() ?? NO_REFS, [shared, rows])
 }
 
 /** The row's item: the first person's face and name, then "+n". */

@@ -10,7 +10,7 @@ import { compatibleRule, firstOccurrence, parseRule } from './recurrence'
 import { relativeFireAt } from './reminderTime'
 import { followerFirings, hasOwnDate, type Root, type TaskReader } from './reminderSource'
 import { defaultReminderChanges } from './defaultReminder'
-import { withPersonLinks } from './personLinks'
+import { linkChange, withPersonLinks } from './personLinks'
 import { withSectorClears } from './sectorWrites'
 import { planCompletion, seriesRule, skipsInstead } from './recurring'
 import { assignableIn, currentUserId, membershipMap, roleOf, scopeOf } from './sharing'
@@ -950,6 +950,8 @@ export type NewTaskInput = {
   reminders?: ReminderPhrase[]
   /** URLs typed in quick add (quick-add-links D2): link attachments written in the same batch as the task. */
   links?: string[]
+  /** Someone of People named with `&name` (people-in-quick-add D2): an "about" link written in the same batch as the task. */
+  person_id?: string
   /** Files pasted into quick add (quick-add-files D1): attachments written in the same batch as the task. */
   files?: File[]
   /**
@@ -1030,7 +1032,7 @@ export function planReminders(taskId: string, due: Task['due'], phrases: readonl
   })
 }
 
-/** A planned task with what quick add asked for alongside it: its reminders, the time already spent and its links. */
+/** A planned task with what quick add asked for alongside it: its reminders, the time already spent, its links and the person it is about. */
 export async function planCompanions(input: NewTaskInput, planned: { id: string; change: Change }, now: Date): Promise<Change[]> {
   const { id, change } = planned
   const changes: Change[] = [change, ...planReminders(id, (change.patch as { due: Task['due'] }).due, input.reminders, now)]
@@ -1038,6 +1040,7 @@ export async function planCompanions(input: NewTaskInput, planned: { id: string;
   const me = input.spent_minutes || input.links?.length ? await currentUserId() : null
   // Links typed in the line (quick-add-links D2): link attachments, not the origin again.
   changes.push(...linkChanges(id, input.links, me, { origin: input.origin?.url, now: now.getTime(), id: uuid }))
+  if (input.person_id) changes.push(linkChange(input.person_id, id, 'about', '', now.getTime()))
   if (me && input.spent_minutes) {
     const end = now.getTime()
     changes.push({ entity: 'time_entry', entityId: uuid(), patch: {

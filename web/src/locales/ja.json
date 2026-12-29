@@ -6849,6 +6849,7 @@
   "{count} more overlapping items": "ほかに重なっている項目が {count} 件",
   "{count} open tasks": "未完了のタスク {count} 件",
   "{count} passkeys": "パスキー {count} 件",
+  "{count} people match “{name}”": "「{name}」に一致する人が {count} 人",
   "{count} projects match “{name}”": "「{name}」に一致するプロジェクトが {count} 件",
   "{count} reminder(s)": "リマインダー {count} 件",
   "{count} selected": "{count} 件を選択中",

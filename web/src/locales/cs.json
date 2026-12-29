@@ -7657,6 +7657,7 @@
   "{count} more overlapping items": "{count} dalších překrývajících se položek",
   "{count} open tasks": "{count} otevřených úkolů",
   "{count} passkeys": "{count} přístupových klíčů",
+  "{count} people match “{name}”": "Počet lidí odpovídajících „{name}“: {count}",
   "{count} projects match “{name}”": "{count} projektů odpovídá „{name}“",
   "{count} reminder(s)": "{count} připomínek",
   "{count} selected": "{count} vybráno",
