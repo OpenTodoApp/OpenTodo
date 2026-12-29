@@ -53,6 +53,11 @@ import { showTaskDialog } from './taskDialogs'
 import { CustomiseFieldsItem } from './CustomiseFields'
 import { alwaysParts, type FieldLayout, offeredPart, rankOfPart, sortParts, useTaskFields } from '../../lib/taskFields'
 import { taskPeople, waitingOn } from '../../lib/people'
+import type { Origin } from '../../lib/types'
+import { openNoteOrigin } from '../noteOrigin'
+
+/** The note a `note` origin names, which opens in the app (note-tasks D2). */
+const noteOriginId = (origin: Origin | null | undefined) => (origin?.kind === 'note' && origin.id ? origin.id : undefined)
 
 export const PRIORITIES: { p: Priority; cls: string }[] = [
   // Priority colours come from the p1–p4 tokens (borders, 3:1); the labels use the
@@ -115,7 +120,8 @@ export function useFacetParts(props: PropertiesProps, m: PropertiesModel, reveal
     originText: origin ? originText(origin) : null,
     // An origin the device will not open (a shell without Obsidian links) copies its link instead (obsidian-origin).
     originTitle: origin ? (originLink(origin) ? originTip(origin) : origin.url ? t('Copy link') : origin.title) ?? null : null,
-    originLinked: !!origin?.url,
+    // A note of this app opens in the app (note-tasks D2), like the row's note icon.
+    originLinked: !!origin?.url || !!noteOriginId(origin),
     locationText: shownLocation ? locationLabel(shownLocation) || t('Location') : null,
     labels: m.labels,
     reminders: m.reminders,
@@ -152,6 +158,8 @@ export function usePartEditor(m: PropertiesModel, task: Task) {
     // open (obsidian-origin); removing it is in the header menu.
     if (id === 'origin') {
       const origin = originOf(task)
+      const noteId = noteOriginId(origin)
+      if (noteId) { void openNoteOrigin(noteId); return }
       if (origin?.url) { if (originLink(origin)) openOrigin(origin); else act(copyText(origin.url)) }
       return
     }

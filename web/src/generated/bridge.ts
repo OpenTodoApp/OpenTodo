@@ -724,7 +724,7 @@ export type ShellReminderWithdrawals = ShellReminderWithdrawal[]
 // shell: The bridge object and its answers (native-shells "The bridge is optional and versioned").
 
 /** A capability a shell lists in `capabilities`; a method of a capability the shell does not list is never called. */
-export type ShellCapability = "reminders" | "share" | "widgets" | "biometric" | "links" | "obsidian-links" | "system-bars" | "microphone" | "geofences" | "files" | "haptics" | "completion-sound" | "alarm-settings" | "urgent-alarms" | "background" | "pull-refresh" | "first-paint" | "push" | "app-links" | "scroll-top" | "focus" | "quick-add-notification" | "badge" | "surfaces" | "frame" | "root-back" | "app-lock" | "withdraw-reminders" | "list-reorder" | "list-move" | "row-details" | "capture" | "battery-settings" | "workspace-lists"
+export type ShellCapability = "reminders" | "share" | "widgets" | "biometric" | "links" | "obsidian-links" | "system-bars" | "microphone" | "geofences" | "files" | "haptics" | "completion-sound" | "alarm-settings" | "urgent-alarms" | "background" | "pull-refresh" | "first-paint" | "push" | "app-links" | "scroll-top" | "focus" | "quick-add-notification" | "badge" | "surfaces" | "frame" | "root-back" | "app-lock" | "withdraw-reminders" | "list-reorder" | "list-move" | "row-details" | "capture" | "battery-settings" | "workspace-lists" | "add-tile" | "add-widget"
 
 /** The answer of `scheduleReminders`: whether the shell may show notifications. */
 export type ShellPermission = "granted" | "denied" | "exact-denied"
@@ -748,6 +748,12 @@ export interface ShellQuickAddRequest {
 
 /** The answer of `quickAddNotification`. */
 export type ShellQuickAddState = "on" | "off" | "denied"
+
+/** What `addToPhone` asks the system to add (fastest-capture D3): the Add task quick settings tile (`add-tile`) or the Quick add widget (`add-widget`). */
+export type ShellPlace = "tile" | "widget"
+
+/** The answer of `addToPhone`: `not-added` when the person refused or the system could not ask. */
+export type ShellPlaced = "added" | "not-added"
 
 /** Where a capture was made (apple-shortcuts D1). */
 export type ShellCaptureSource = "siri" | "shortcut" | "widget" | "control"
@@ -993,6 +999,7 @@ export interface BridgeMethods {
   withdrawReminders: ShellReminderWithdrawals
   setSystemBars: ShellSystemBars
   quickAddNotification: ShellQuickAddRequest
+  addToPhone: ShellPlace
   ackCaptures: ShellCaptureIds
   publishWidget: ShellWidgetData
 }
@@ -1137,6 +1144,8 @@ export const SINCE = {
   ShellSystemBars: 0,
   ShellQuickAddRequest: 0,
   ShellQuickAddState: 0,
+  ShellPlace: 5,
+  ShellPlaced: 5,
   ShellCaptureSource: 2,
   ShellCapture: 2,
   ShellCaptures: 2,

@@ -46,6 +46,11 @@ class Bridge(
         fun allowUrgentAlarms() {}
         /** android-reminders-on-time: the app's own system page, where the user lets it run unrestricted. */
         fun openBatterySettings() {}
+        /**
+         * fastest-capture D3: asks the system to add the tile or the widget (main thread); done gets
+         * whether it was added. The default refuses, so a host without a screen never asks.
+         */
+        fun addToPhone(place: AddToPhone.Place, done: (Boolean) -> Unit) = done(false)
         /** The microphone for dictation. The default refuses, so a host without a screen never grants it. */
         fun requestMicrophone(done: (Boolean) -> Unit) { done(false) }
         fun biometricStore(key: ByteArray, done: (Boolean) -> Unit)
@@ -111,6 +116,7 @@ class Bridge(
         biometric = host != null && BiometricKeyStore.available(context),
         surfaces = channel != null,
         appLock = host != null && AppLock.secure(context),
+        pinWidget = host != null && AddToPhone.canPinWidget(context),
     )
 
     /** False on a WebView too old for origin-restricted injection: the app then runs as the plain web app. */
@@ -196,6 +202,12 @@ class Bridge(
             "quickAddNotification" -> if (host == null) answer("off") else main.post {
                 QuickAddNotification.handle(context, QuickAddNotification.parse(args.optString(0, "{}")), { done -> host.requestNotificationPermission(done) }) { answer(it) }
             }
+            // fastest-capture D3: only the visible app asks, and only for a place it knows.
+            "addToPhone" -> {
+                val place = AddToPhone.place(args.optString(0))
+                if (host == null || place == null) answer(AddToPhone.NOT_ADDED)
+                else main.post { host.addToPhone(place) { answer(AddToPhone.answer(it)) } }
+            }
             "setSystemBars" -> if (host != null) {
                 // A malformed payload keeps the bars, and nothing of it is logged.
                 val json = args.optString(0)
@@ -247,7 +259,7 @@ class Bridge(
          * The capability list, by what the bridge has: geofences never in the Play build,
          * what needs a screen only in the visible app, `background` only in the hidden run.
          */
-        fun capabilityList(play: Boolean, hasScreen: Boolean, background: Boolean, sdkInt: Int, biometric: Boolean, surfaces: Boolean = hasScreen, appLock: Boolean = false): List<String> {
+        fun capabilityList(play: Boolean, hasScreen: Boolean, background: Boolean, sdkInt: Int, biometric: Boolean, surfaces: Boolean = hasScreen, appLock: Boolean = false, pinWidget: Boolean = false): List<String> {
             val caps = mutableListOf("reminders", "widgets", "workspace-lists", "withdraw-reminders")
             if (!play) caps += "geofences"
             // shell-push D5: also a background run, which reads pushState to notice a new endpoint.
@@ -270,6 +282,9 @@ class Bridge(
             if (hasScreen && biometric) caps += "biometric"
             // android-app-lock D1: only where the phone has a screen lock to fall back to.
             if (hasScreen && appLock) caps += "app-lock"
+            // fastest-capture D3: the tile's question came with Android 13; the widget's needs a launcher that asks.
+            if (hasScreen && AddToPhone.canAskForTile(sdkInt)) caps += "add-tile"
+            if (hasScreen && pinWidget) caps += "add-widget"
             if (background && !hasScreen) caps += "background"
             return caps
         }
@@ -372,7 +387,8 @@ class Bridge(
                 pushSubscribe: function (key) { return call('pushSubscribe', [String(key)]) },
                 pushState: function () { return call('pushState', []) },
                 pushUnsubscribe: function () { send('pushUnsubscribe', []) },
-                quickAddNotification: function (json) { return call('quickAddNotification', [String(json)]) }
+                quickAddNotification: function (json) { return call('quickAddNotification', [String(json)]) },
+                addToPhone: function (place) { return call('addToPhone', [String(place)]) }
               });
             })();
         """.trimIndent()
