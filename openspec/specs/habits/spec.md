@@ -201,7 +201,7 @@ While off, the app SHALL show no habit control anywhere: no Habits screen or des
 - **THEN** both show the state written with the greater timestamp
 
 ### Requirement: Habits screen
-While Habits is on, the app SHALL offer a **Habits** screen as the home of the sidebar's Habits space (`app-shell` "Sidebar spaces"), opened from the space switch, the space's **Habits** row, `g` then `Shift+H` and the command palette; it SHALL NOT be a destination of the More group nor a promotable destination. It SHALL list every open habit the user can see, grouped by part of the day (Morning, Afternoon, This Evening, then Any time), each as one row with the habit's colour, title, anchor, a thread of the last seven days, its measure and a check button for the current occurrence. A row SHALL keep the title on one line, cut with an ellipsis when it does not fit, with the full title in the tooltip and the accessible name; below 640 px the thread SHALL take a second line under the title while the measure and the button stay on the first. Every row SHALL have a check button: for a habit whose current occurrence is later than today, it SHALL check in that occurrence early, exactly as completing the task does, and its accessible name SHALL name the date. The title SHALL open the habit page. Graduated habits SHALL follow in a folded **Graduated** group. The screen SHALL render from the device's rows only, offline too, and SHALL be reachable and operable with the keyboard alone. With no habit, it SHALL show three starters (such as Drink water, Read 10 minutes, Walk after lunch) that each open **New habit** filled in, and no illustration.
+While Habits is on, the app SHALL offer a **Habits** screen as the home of the sidebar's Habits space (`app-shell` "Sidebar spaces"), opened from the space switch, the space's **Habits** row, `g` then `Shift+H` and the command palette; it SHALL NOT be a destination of the More group nor a promotable destination. It SHALL list every open habit the user can see, grouped by part of the day (Morning, Afternoon, This Evening, then Any time), each as one row with the habit's colour, title, anchor, a thread of the last seven days, its measure and a check button for the current occurrence. A row SHALL keep the title on one line, cut with an ellipsis when it does not fit, with the full title in the tooltip and the accessible name; below 640 px the thread SHALL take a second line under the title while the measure and the button stay on the first. Every row SHALL have a check button: for a habit whose current occurrence is later than today, it SHALL check in that occurrence early, exactly as completing the task does, and its accessible name SHALL name the date. The title SHALL open the habit page. Graduated habits SHALL follow in a folded **Graduated** group. The screen SHALL render from the device's rows only, offline too, and SHALL be reachable and operable with the keyboard alone. With no habit, it SHALL show a gallery of six starters (each with an icon, a title and a short cadence, such as Drink water, Read 10 minutes, Walk after lunch) that each open **New habit** filled in, a **Create custom** action that opens an empty **New habit**, and no illustration.
 
 #### Scenario: A morning at a glance
 - **WHEN** the user has "Run" (Morning, `every mon, wed, fri`), "Read" (This Evening, `every day`) and a graduated "Floss", and opens Habits on a Wednesday
@@ -229,7 +229,11 @@ While Habits is on, the app SHALL offer a **Habits** screen as the home of the s
 
 #### Scenario: Not while off
 - **WHEN** Habits is off and the user opens the Habits address or presses `g` then `Shift+H`
-- **THEN** the shortcut does nothing, the space switch has no Habits option, and the address shows that Habits is off with a link to Features
+- **THEN** the shortcut does nothing, the space switch has no Habits option, and the address shows that Habits is off with a link to How you work
+
+#### Scenario: Starters on an empty Habits screen
+- **WHEN** the user has no habit and opens Habits
+- **THEN** six starter cards are shown, choosing "Drink water" opens New habit with the title "Drink water" filled in, and "Create custom" opens an empty New habit
 
 ### Requirement: Habits strip in Today
 While Habits is on, Today SHALL show its habits as pills above its first task group, except on a phone, where they are one row (phone-ui "Habits as one row on Today") and the rest of this requirement applies to the wide list only, under a quiet "Habits" link that opens the Habits screen, without a group heading, count or fold. A pill SHALL stand for each habit whose current occurrence is due on the logical today or earlier and is not done, in part-of-the-day order. A habit done today SHALL stay until the day ends, its pill tinted with its hue. A pill SHALL be one line: the habit's day mark in its hue, small, as on the Habits screen (an empty ring while due, filled with a check when kept, half filled for the tiny version, and filled by its share of the day's amount for an amount habit), then the whole title, without a border. The measure with its span ("5 of last 7", "Back on track", "2 of 3 this week", "3 of 8 glasses") SHALL not be drawn on the pill; it SHALL be the pill's tooltip and be read to assistive technology. The mark SHALL check in the habit with one Undo. On a kept habit it SHALL be a pressed toggle that takes the check-in back. On an amount habit it SHALL add a step and be named for it, the unit named only for a step of more than one ("Add one to Water", "Add 2 glasses to Water"). The rest of the pill SHALL open the habit page, and both SHALL be reachable with the keyboard. Each pill SHALL be as wide as its mark and title need, and the pills SHALL flow along the row in part-of-the-day order and wrap onto more rows, so every habit shows; a title SHALL be cut only when it is wider than the list. Those habits SHALL then not be listed among Today's task rows, and SHALL not count toward the Today limit, as before. When no habit is due or done today, the row SHALL not be shown. While Habits is not decided or off, habits SHALL be ordinary Today rows, as before. The pills SHALL render from the device's rows and tallies only, offline too.
@@ -275,10 +279,10 @@ While Habits is on, Today SHALL show its habits as pills above its first task gr
 - **THEN** Today shows one row "Habits" reading "0 of 2" above its tasks, no habit pills, and Read and Stretch are not task rows
 
 ### Requirement: New habit and Make it a habit
-While Habits is on, **New habit** on the Habits screen and in the command palette, and **Make it a habit** in a task's menu and its page, and **Edit** on a habit's page SHALL open one form with the title, how often (Every day, Days of the week, or any calendar rule typed as in the repeat editor), the tiny version, the anchor, the part of the day and the colour, and create or change the task in one batch of operations with one Undo. The Tiny version and After labels SHALL each have a "?" control that shows a one-line explanation in a tooltip on hover and on keyboard focus. The form SHALL show no other task field. A new habit SHALL have no project unless one is chosen. **Make it a habit** on a task with a calendar rule SHALL keep that rule; on a task without one it SHALL propose `every day`; a task with a rule and no due date SHALL get its first date from the rule; on a task with a completion-relative rule it SHALL ask for a calendar rule first. Everything SHALL work offline and converge as ordinary field operations.
+While Habits is on, **New habit** on the Habits screen and in the command palette, and **Make it a habit** in a task's menu and its page, and **Edit** on a habit's page SHALL open one form in a side sheet with the title, how often (Every day, Specific days of the week, times per week, times per month, or any calendar rule typed as in the repeat editor), the tiny version, the routine trigger, the part of the day and the colour, and create or change the task in one batch of operations with one Undo. The primary action SHALL stay in the sheet's footer. For a daily habit the form SHALL offer an optional daily target with its unit; an amount step SHALL appear on its own row only once a target is entered. The part of the day SHALL be chosen from four labelled tiles (Morning, Afternoon, Evening, Any time). The Tiny version and Routine trigger labels SHALL each have a "?" control that shows a one-line explanation in a tooltip on hover and on keyboard focus. The form SHALL show no other task field and SHALL offer no example text to tap; its fields SHALL carry placeholders only. A new habit SHALL have no project unless one is chosen. **Make it a habit** on a task with a calendar rule SHALL keep that rule; on a task without one it SHALL propose `every day`; a task with a rule and no due date SHALL get its first date from the rule; on a task with a completion-relative rule it SHALL ask for a calendar rule first. Everything SHALL work offline and converge as ordinary field operations.
 
 #### Scenario: Create in one step
-- **WHEN** the user chooses New habit, types "Read", picks Every day, the tiny version "One page", the anchor "After dinner" and This Evening, and confirms
+- **WHEN** the user chooses New habit, types "Read", picks Every day, the tiny version "One page", the routine trigger "After dinner" and This Evening, and confirms
 - **THEN** one task "Read" with `every day`, `habit` true, that tiny version, anchor and part of the day exists, and it is listed under This Evening
 
 #### Scenario: From a one-off task
@@ -286,12 +290,17 @@ While Habits is on, **New habit** on the Habits screen and in the command palett
 - **THEN** the form proposes Every day, and confirming sets the rule and the flag in one Undo
 
 #### Scenario: What tiny means
-- **WHEN** the user focuses the "?" after Tiny version
-- **THEN** a tooltip reads "The two-minute version that still counts on a bad day"
+- **WHEN** the user focuses the "?" after Minimum on hard days (tiny version)
+- **THEN** a tooltip reads "A 2-minute fallback that still counts and keeps your streak alive when energy is low."
+
+#### Scenario: Daily target step appears with a target
+- **WHEN** the user leaves the daily target empty
+- **THEN** no step field is shown, and once the user enters a target such as 8 glasses, the step field appears on its own row, labelled "Each check-in adds", with no second input beside the unit
 
 #### Scenario: From a completion-relative task
 - **WHEN** the user chooses Make it a habit on "Water the plants" with `every 3 days after completion`
 - **THEN** the form asks for a calendar rule and writes nothing until one is chosen
+</contents>
 
 ### Requirement: Forgiving measure and strength
 For a habit, the device SHALL compute, from the series, its records and the logical today only: **kept**, the number of the last seven scheduled dates before the current occurrence that have a done record (tiny included), shown as "N of M"; **strength**, from 0 to 100, an exponential moving average over the scheduled dates in which a done or tiny day adds, a skipped day leaves the value unchanged and a missed day lowers it, so that one miss after a long run lowers it by a few points only; **at risk**, true when the two latest scheduled dates before the current occurrence are both missed; and **back on track**, true when the latest scheduled date is done after a run of at least two missed dates. The current and best streaks SHALL stay as specified. The Habits screen and the strip SHALL show kept, the habit's page SHALL show strength, kept and both streaks; no screen SHALL use a danger colour for a missed day. Every device with the same rows SHALL show the same values, and test vectors SHALL pin them.
@@ -427,7 +436,7 @@ A habit's page SHALL list its records that have a note under **Check-ins with a 
 
 #### Scenario: A month of runs
 - **WHEN** Run has 12 records with a note in October
-- **THEN** the page lists them newest first and the grid marks those 12 days
+- **THEN** the page lists them newest first, its heading reads "Check-ins with a note" with count "12", and the grid marks those 12 days
 
 #### Scenario: Screen reader
 - **WHEN** a screen reader user reaches a day with a note in the grid
@@ -553,10 +562,10 @@ On a device whose main pointer is coarse, the control of a habit's row that open
 - **THEN** the control is not drawn
 
 ### Requirement: Habits on a phone
-While Habits is on and the phone screens are on below 768 px, the Habits screen SHALL be drawn for the phone: the phone header with **New habit** in its bar and the day's progress as its lead line; a strip of the seven days ending on the logical today, today chosen; then the habits grouped by part of the day, each as one row with a ring of at least 44 px in the habit's hue, the title on up to two lines, one line with the anchor and the measure, and the last seven days as small read-only marks. A tap on the ring SHALL act on the chosen day; a hold on the row SHALL open the row's actions as a sheet; a tap on the title SHALL open the habit page. Choosing an earlier day SHALL list only the habits with that day in their history, an overdue habit included on the day it stands on and on the scheduled days after it, draw each ring with that day's state, and let a tap set it: a missed, skipped or rest day, or such a day of an overdue habit, becomes done, a done or tiny day is cleared, and an amount habit opens Set amount for that day. Each action SHALL be one batch with one Undo, SHALL work offline, and SHALL converge as the same action does on the desktop screen. With the switch off or from 768 px the screen SHALL be the desktop screen.
+While Habits is on, below 768 px the Habits screen SHALL be drawn for the phone: the phone header with **New habit** in its bar and the day's progress as its lead line; a strip of the seven days ending on the logical today, today chosen; then the habits grouped by part of the day, each as one row with a ring of at least 44 px in the habit's hue, the title on up to two lines, one line with the anchor and the measure, and the last seven days as small read-only marks. A tap on the ring SHALL act on the chosen day; a hold on the row SHALL open the row's actions as a sheet; a tap on the title SHALL open the habit page. Choosing an earlier day SHALL list only the habits with that day in their history, an overdue habit included on the day it stands on and on the scheduled days after it, draw each ring with that day's state, and let a tap set it: a missed, skipped or rest day, or such a day of an overdue habit, becomes done, a done or tiny day is cleared, and an amount habit opens Set amount for that day. Each action SHALL be one batch with one Undo, SHALL work offline, and SHALL converge as the same action does on the desktop screen. From 768 px the screen SHALL be the desktop screen.
 
 #### Scenario: Check in with a thumb
-- **WHEN** the phone screens are on at 390 px and the person taps the ring of Read
+- **WHEN** at 390 px the person taps the ring of Read
 - **THEN** today's occurrence of Read is completed, the ring fills, and one Undo reverts it
 
 #### Scenario: Fix yesterday
@@ -568,7 +577,7 @@ While Habits is on and the phone screens are on below 768 px, the Habits screen 
 - **THEN** a sheet offers Check in, the tiny version, Skip this day, Open and Edit
 
 #### Scenario: Off
-- **WHEN** the phone screens are off, or the window is 768 px wide
+- **WHEN** the window is 768 px wide
 - **THEN** the Habits screen is the desktop screen
 
 #### Scenario: An overdue habit on an earlier day
@@ -851,3 +860,14 @@ While Habits is on, a target habit whose current period is met and that holds no
 #### Scenario: Display mode dates
 - **WHEN** a daily habit's series date is two days ago and display mode shows Today
 - **THEN** the habit is under Today, without a date and not in the late colour
+
+### Requirement: Habit-linked goal trackers in Habits overview
+While both Habits and Goals are on and at least one open goal links to a habit, the Habits screen SHALL display a compact tracker strip for those habit-linked goals (title, progress and on-pace indicator, opening the goal's page), computed locally and offline. When no open goal links to a habit, or when Goals is off, no tracker strip SHALL appear on the Habits screen.
+
+#### Scenario: Habit-linked goals shown in Habits overview
+- **WHEN** Habits and Goals are both on and an open goal links to a habit
+- **THEN** the Habits screen shows a compact tracker for that goal that navigates to the goal's page
+
+#### Scenario: No habit-linked goals or Goals off
+- **WHEN** Goals is off, or no open goal links to any habit
+- **THEN** the Habits screen shows no goal tracker strip

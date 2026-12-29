@@ -382,11 +382,11 @@ A region of the Statistics page that scrolls sideways inside itself (the heatmap
 ### Requirement: Time entries list
 The Statistics screen SHALL list the period's time entries directly below the headline tiles, before the chart panels, in a card headed "Time entries", across the full width. From 64 rem of content its rows SHALL flow in two columns, row by row, newest first. It SHALL list exactly the entries the Tracked tile counts: the user's own live entries on live tasks (not in the Trash, not in a trashed project) whose `started_at` falls on a logical day of the period, each belonging to the logical day it started on. Other members' entries SHALL NOT be listed. Rows SHALL be ordered newest first by start, ties broken by id, so every device lists them in the same order.
 
-Each row SHALL show the task's title, the entry's start and end times (`09:00–10:15`, in the user's clock format), its duration and its note when it has one. For every period but Today the row SHALL also show the entry's day, the first day of a longer period included. A running entry SHALL read as running in words ("now" in place of the end), and its duration SHALL count up to the current minute without a reload. Activating a row SHALL open its task on the Time tab, the way any task opens on that screen size; returning SHALL bring back Statistics on the same period. The list SHALL offer no editing of its own.
+Each row SHALL show the task's title, the entry's start and end times (`09:00–10:15`, in the user's clock format), its duration and its note when it has one. For every period but Today the row SHALL also show the entry's day, the first day of a longer period included. A running entry SHALL read as running in words ("now" in place of the end), and its duration SHALL count up to the current minute without a reload. Activating a row SHALL open its task with its Time entries open, the way any task opens on that screen size; returning SHALL bring back Statistics on the same period. The list SHALL offer no editing of its own.
 
 The list SHALL show the ten newest rows first and a "Show more" button that shows more rows each time it is activated, until all are shown; focus SHALL then move to the first row it added. When the period has no entries the panel SHALL be left out, since the Tracked tile already reads zero. The list SHALL be computed on the device from local rows like every statistic: it works offline, sends nothing, writes nothing, and updates live when an entry is added, edited, stopped or deleted on this device or arrives by sync. Synced devices SHALL list the same rows for the same period. There is nothing to converge, since the list writes nothing.
 
-For an account with end-to-end encryption, task titles and notes SHALL be shown decrypted on the device, as the Time tab shows them, with the "cannot decrypt" placeholder for a value the device cannot decrypt. Nothing about the list SHALL leave the device.
+For an account with end-to-end encryption, task titles and notes SHALL be shown decrypted on the device, as the task's Time entries show them, with the "cannot decrypt" placeholder for a value the device cannot decrypt. Nothing about the list SHALL leave the device.
 
 The rows SHALL form a list with an accessible name, each row a single control whose accessible name reads the task, the times, the duration, the note, and "running" for a running entry. The ticking duration SHALL NOT be announced each minute. Each row SHALL be at least 44 px tall on a touch screen.
 
@@ -396,7 +396,7 @@ The rows SHALL form a list with an accessible name, each row a single control wh
 
 #### Scenario: Open an entry to correct it
 - **WHEN** the user activates the "Write the report" row
-- **THEN** the task opens on its Time tab, where the entry's start, end and note can be edited, and going back shows Statistics on Today with the list updated
+- **THEN** the task opens with its Time entries open, where the entry's start, end and note can be edited, and going back shows Statistics on Today with the list updated
 
 #### Scenario: A running entry counts up
 - **WHEN** a running entry reads 25m and a minute passes
@@ -419,7 +419,7 @@ The rows SHALL form a list with an accessible name, each row a single control wh
 - **THEN** the Tracked tile reads 0m and no Time entries panel is shown
 
 #### Scenario: Offline edit
-- **WHEN** the device is offline and the user changes an entry's end in the Time tab, then goes back to Statistics
+- **WHEN** the device is offline and the user changes an entry's end in Time entries, then goes back to Statistics
 - **THEN** the row shows the new end and duration at once, from local data, and no request is made for the list
 
 #### Scenario: Entry edited on another device
@@ -432,7 +432,7 @@ The rows SHALL form a list with an accessible name, each row a single control wh
 
 #### Scenario: Keyboard
 - **WHEN** the user tabs from the period chooser past the menu and into the list and presses Enter on a row
-- **THEN** the task opens on its Time tab, and going back returns to Statistics with focus on that row
+- **THEN** the task opens with its Time entries open, and going back returns to Statistics with focus on that row
 
 ### Requirement: Opening Statistics on a period
 The address `/stats?period=<kind>`, where `<kind>` is one of the offered periods (`today`, `this-week`, `this-month`, `this-quarter`, `this-year`, `last-week`), SHALL open Statistics on that period. It SHALL NOT change the period this device remembers: `/stats` without a period still opens on the remembered one. An unknown or missing `period` SHALL open the remembered period and SHALL NOT be an error. Choosing a period on the screen SHALL remember it on the device as before and SHALL drop `period` from the address, so going back and forward shows what was on screen. The address is device navigation behind the app's sign-in: it reads and writes no task data, sends nothing, and works offline. There is nothing to converge.
@@ -509,3 +509,10 @@ Where Notes is on, the dashboard SHALL show "A year of notes" under "A year of d
 #### Scenario: Notes off
 - **WHEN** the workspace has Notes turned off
 - **THEN** "A year of notes" is not shown, whatever notes exist
+
+### Requirement: The weekday and hour grid fits a half-width card
+With a fine pointer the weekday and hour grid's columns SHALL be 16 px, its largest dot no larger, so the 24 hours fit a half-width card at 1280 px without scrolling and no dot is cut or faded at the card's edge; on touch the columns stay 24 px and the grid scrolls sideways inside its card as before.
+
+#### Scenario: Late completions on a Thursday
+- **WHEN** Statistics shows this week at 1280 px and a task was completed on Thursday at 22:00
+- **THEN** Thursday's 22:00 dot is whole inside the card, in the light and the dark theme
