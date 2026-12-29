@@ -137,7 +137,7 @@ export function offersQuickAdd(r: Route): boolean {
 /** Settings sections, each at /settings/<id> (settings-navigation), in list order (workspaces added Workspaces, settings-features-section Features; settings-regroup made Language and region a page of Account and set About apart). */
 export const SETTINGS_SECTION_IDS = [
   'account', 'appearance',
-  'general', 'features', 'notifications', 'capture',
+  'today', 'general', 'notifications', 'capture', 'features',
   'workspaces', 'ai', 'integrations', 'data',
   'people', 'server',
   'about',
@@ -179,6 +179,8 @@ export const LEGACY_SUBPAGES: Readonly<Record<string, string>> = {
   'general/focus': 'features/focus',
   'general/notes': 'features/notes',
   'general/maps': 'features/maps',
+  // settings-see-and-try: the start view, briefing, day parts and Today limit are the Today page.
+  'general/start': 'today/day',
   'integrations/caldav': 'integrations/calendars',
   'integrations/calendar-feeds': 'integrations/calendars',
   'integrations/calendar-sync': 'integrations/calendars',

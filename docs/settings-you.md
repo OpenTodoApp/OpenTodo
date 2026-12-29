@@ -29,7 +29,7 @@ The **You** group of [Settings](settings.md) holds your account and how the app 
 
 ## How you work
 
-**How you work** chooses how much the app shows [Open Loops](method/overview.md): **Simple lists**, **Lists with method hints** or **Full Open Loops method**; see [Set up in ten minutes](method/set-up.md). **Daily focus** is **Three tasks** or a [Bento](method/rhythms.md#bento), with its **Order** while Bento is on. **Manage features** opens [Settings → Features](settings-features.md), where the optional features are turned on or off.
+**How you work** chooses how much the app shows [Open Loops](method/overview.md): **Simple lists**, **Lists with method hints** or **Full Open Loops method**; see [Set up in ten minutes](method/set-up.md). **Manage features** opens [Settings → Features](settings-features.md), where the optional features are turned on or off.
 
 ## Appearance
 
