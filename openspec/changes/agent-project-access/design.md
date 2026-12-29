@@ -2,48 +2,53 @@
 
 ## Context
 
-`agent-accounts` stores each agent as a `users` row paired with `agent_accounts(user_id, owner_id, created_at)` and limits agent read/write access to projects listed in `project_members`. `agent-project-exclusion` stores per-project `"Keep away from AI assistants"` state as server-side access state. `task-assignment` supports `assignee_id` and `co_assignees` (`Any of the people counts`).
+`agent-accounts` stores each agent as a `users` row paired with `agent_accounts(user_id, owner_id, created_at)` and limits agent read/write access to projects in `project_members`. `project-sharing` already supports `project_members.via` to attribute server-kept memberships (such as group grants) separately from direct grants. `agent-project-exclusion` stores per-project `"Keep away from AI assistants"` state as server-side access state. `a2a-dispatch` already refuses to delegate tasks in encrypted projects (`"not sent: encrypted project"`).
 
 ## Goals / Non-Goals
 
 **Goals:**
-- Let an agent's owner opt into **Access tasks outside of Projects** (`Tasks` section) and/or **Access all projects in this workspace** (`Projects` section) independently per `(agent account, workspace)`.
-- Keep explicit `project_members` rows untouched by All-Projects access so toggling it off cleanly reverts to explicit shares.
+- Let an agent's owner opt into **Access all projects in this workspace** (`Projects` section) per `(agent account, workspace)`.
+- Model inherited access as server-kept `project_members` rows marked with `via` (like group grants), keeping direct `project_members` grants untouched.
 - Give project `owner` and `admin` members visibility and per-agent refusal control in `Share project…`.
-- Guarantee encrypted projects and encrypted personal scopes never go out over A2A.
+- Enforce `FullTokens().DemoDenied()` on the workspace-access route.
 
 **Non-Goals:**
-- Changing op-log schemas or sync convergence semantics (all new toggles are server-side access state).
+- Inbox and projectless tasks (deferred to a separate follow-up change).
+- Changing op-log schemas or sync convergence semantics (all new toggles and server-kept memberships are server-side access state).
+- Adding duplicate E2EE A2A rules (already handled by `a2a-dispatch`).
 - Implementing `#2686` (`ot agent run`) or changing `viewer`/`editor` project-sharing permissions.
 
 ## Decisions
 
-### D1. Additive server-side access tables (no op-log changes)
+### D1. Server-kept `project_members.via` memberships + additive settings tables
 Store workspace-level agent settings and project-level exclusions as server-side access state:
-- `agent_workspace_access(agent_id, workspace_id, access_all_projects, access_projectless_tasks, updated_at)` — both booleans default `false`.
+- `agent_workspace_access(agent_id, workspace_id, access_all_projects, updated_at)` — `access_all_projects` defaults `false`.
 - `agent_project_exclusions(agent_id, project_id, excluded_by, created_at)` — records exclusions set either by the agent's owner in `Settings → AI → Agent accounts → Manage` or by a project `owner`/`admin` in `Share project…`.
+- **Server-kept memberships (`project_members.via`):** When `access_all_projects` is enabled (and whenever a project is created, its sharing/role changes, `"Keep away from AI assistants"` toggles, or an exclusion changes), the server reconciles `project_members` rows for that agent with `via` set to the workspace-access grant (e.g., `workspace:<workspace_id>` / owner attribution), mirroring how group grants populate `project_members.via`.
 
-**Why:** Keeping `agent_workspace_access` and `agent_project_exclusions` separate from `project_members` ensures turning off `"Access all projects in this workspace"` immediately revokes inherited access while preserving explicit `project_members` shares.
+**Why:** Using `project_members.via` reuses existing membership checks, assignee pickers, `task-assignment`, `Share project…` member lists, and offline directory sync uniformly. Direct `project_members` grants have empty `via`, so turning off `"Access all projects in this workspace"` or excluding a project deletes only the `via`-marked rows while preserving direct shares.
 
-### D2. Effective access resolution
-- **Projects:** Effective access is `(explicit project_members) OR (access_all_projects AND owner is project owner/admin)` **AND NOT** `(Keep away from AI assistants on project or any ancestor)` **AND NOT** `(entry in agent_project_exclusions)`.
-- **Projectless tasks (`project_id IS NULL`):** Accessible if and only if `access_projectless_tasks` is enabled for `(agent, task.workspace_id)` **AND** `(task.assignee_id == agent.user_id OR agent.user_id IN task.co_assignees)` **AND** `task.owner_id == agent.owner_id`.
+### D2. Effective membership reconciliation
+A server-kept `project_members.via` row exists for `(agent, project)` if and only if:
+1. `access_all_projects` is `true` for `(agent, project.workspace_id)`; AND
+2. The agent's owner holds `owner` or `admin` role on `project` (including unshared projects); AND
+3. Neither `project` nor any ancestor project has `"Keep away from AI assistants"` enabled; AND
+4. `(agent, project)` is not in `agent_project_exclusions`.
 
 ### D3. Roles & Permissions in `Share project…`
 
 | Role | Can see (Existing) | Can see (New) | Can change (Existing) | Can change (New) |
 | :--- | :--- | :--- | :--- | :--- |
-| **viewer** | Project members (including explicit agents with `kind: "agent"`) and `"AI assistants"` state. | Same, plus All-Projects inherited agents labeled with source (e.g. `member · via workspace access (<owner>)`). | Nothing. | Nothing. |
+| **viewer** | Project members (including explicit agents with `kind: "agent"`) and `"AI assistants"` state. | Same, plus All-Projects inherited agents labeled via `project_members.via` (e.g. `member · via workspace access (<owner>)`). | Nothing. | Nothing. |
 | **editor** | Same as `viewer`. | Same as `viewer`. | Nothing. | Nothing. |
 | **admin** | Same as `viewer`. | Same as `viewer`. | Manage explicit members (except `owner`), toggle `"Keep away from AI assistants"`. | Same, plus exclude/re-allow a specific All-Projects inherited agent on this project. |
 | **owner** | Same as `viewer`. | Same as `viewer`. | Everything `admin` can do, plus manage admins / delete / transfer project. | Same as `admin`. |
 
-### D4. Revocation, token rotation, and E2EE
-- Turning off either toggle immediately revokes access on the next server check (`not_found`), preserves historical `assignee_id` / `co_assignees` values, and cancels queued or open A2A delegations for newly inaccessible entities.
-- Disabling the agent or revoking a leaked `agent` token immediately returns `401 unauthorized`; toggling off All-Projects / projectless access immediately shrinks blast radius and is recorded in the audit log.
-- Before queuing or sending any A2A delegation, `internal/a2a` verifies the target project (or personal scope for projectless tasks) is not end-to-end encrypted; if encrypted, nothing is queued or sent and status records `"not sent: encrypted project"`.
+### D4. Route policy & revocation
+- Management routes (`/api/v1/agents/{id}/workspaces/{workspaceId}/access` and owner exclusion routes) use `signedIn.FullTokens().DemoDenied()`, refusing `agent` tokens, `read` tokens, and demo-mode sessions.
+- Turning off `"Access all projects in this workspace"` immediately removes `via`-marked `project_members` rows (`not_found` on next check), preserves historical `assignee_id` / `co_assignees` values, cancels queued or open A2A delegations for newly inaccessible projects, and writes an audit event.
 
 ### Data-Model, Dependency & Interface Budget Impact
-- **Database:** Two additive tables (`agent_workspace_access`, `agent_project_exclusions`); zero changes to `ops` or entity schemas.
+- **Database:** Two additive tables (`agent_workspace_access`, `agent_project_exclusions`) plus `project_members.via` workspace-grant attribution; zero changes to `ops` or entity schemas.
 - **Dependencies:** None. Container image size and runtime memory impact: **0 bytes / negligible**.
-- **Interface budget (`docs/interface-guide.md`):** Changes live exclusively inside existing `Settings → AI → Agent accounts → Manage` (`Projects` and `Tasks` sections) and `Share project…`. Zero new sidebar destinations (≤6), zero new list chrome rows (≤2), zero new default task properties (≤7), and ≤3 vertical scroll regions preserved. All toggles are keyboard-accessible.
+- **Interface budget (`docs/interface-guide.md`):** Changes live exclusively inside existing `Settings → AI → Agent accounts → Manage` (`Projects` section) and `Share project…`. Zero new sidebar destinations (≤6), zero new list chrome rows (≤2), zero new default task properties (≤7), and ≤3 vertical scroll regions preserved. All toggles are keyboard-accessible.
