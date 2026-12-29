@@ -1,7 +1,7 @@
 // What a person writes about the people they keep (OpenSpec change people, design
 // D1 to D3): each action is one step of undo history, written locally first, so it
 // works offline. Loaded with the People screens or the first pick of a saved person.
-import { isPictureURL } from './personPictures'
+import { isPictureURL } from './personPictureUrl'
 import { followDays } from './dayReminders'
 import { db } from './db'
 import { t } from './i18n'

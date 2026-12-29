@@ -1,7 +1,7 @@
 // A kept person's face: their photo, or their initials in their own colour (OpenSpec changes people,
 // design D6, and person-pictures, D3). Grey reads as nobody in particular, so a person whose id falls
 // on it takes another colour.
-import { isPictureURL } from '../../lib/personPictures'
+import { isPictureURL } from '../../lib/personPictureUrl'
 import type { Person } from '../../lib/types'
 import { Avatar, avatarHue, type AvatarProps } from '../../ui'
 

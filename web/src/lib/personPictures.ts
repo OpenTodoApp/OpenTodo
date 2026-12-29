@@ -2,6 +2,8 @@
 // design D1, D2): the device redraws the chosen file small, so only pixels are kept (no
 // EXIF, no place), and stores it as a data URL in the person's content fields.
 
+import { isPictureURL } from './personPictureUrl'
+
 export type PersonPictureKind = 'photo' | 'cover'
 
 /** The largest size drawn: a square face, a 3:1 strip across the top of the page. */
@@ -59,8 +61,6 @@ const browserCodec: PictureCodec = {
   },
 }
 
-/** True for a value the server takes as a picture (checkPersonPicture in internal/sync/persons.go). */
-export const isPictureURL = (v: string | undefined): v is string => !!v && /^data:image\/(jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(v)
 
 /**
  * Redraws an image file as a person's photo or cover: WebP where the browser makes it,

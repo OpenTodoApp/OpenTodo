@@ -10,7 +10,7 @@ People are personal entities synced through the op log; their text fields are co
 
 ### D2 The device shrinks a picture
 
-Before it is written the picture is drawn on a canvas: the photo as a centred square of at most 320 px, the cover at most 1200 × 400 px, cropped to 3:1 from the centre; WebP where the browser encodes it, else JPEG, lowering the quality until it is under 96 KiB, so that ciphertext stays under the limit and a 2 MB sync request holds about a dozen. EXIF and every other piece of metadata are gone, since only pixels are drawn.
+Before it is written the picture is drawn on a canvas: the photo as a centred square of at most 320 px, the cover at most 1080 × 360 px, cropped to 3:1 from the centre; WebP where the browser encodes it, else JPEG, lowering the quality and then the size until it is under 44 KiB, so that its ciphertext (about 4/3 of it) stays under the server's 64 KiB for one op value. The redrawing loads lazily, only when a picture is chosen. EXIF and every other piece of metadata are gone, since only pixels are drawn.
 
 ### D3 Where they are changed and shown
 
@@ -28,9 +28,9 @@ The MCP and assistant people tools build their own output and leave both fields 
 
 ## Risks
 
-- Large people lists with many covers make the first sync of a new device heavier (at most ~100 KiB a picture). Covers are expected on few people.
+- Large people lists with many covers make the first sync of a new device heavier (at most 44 KiB a picture). Covers are expected on few people.
 - The data URL is decoded by the browser only as an image; the server never decodes it.
 
 ## Effect on size
 
-No dependency. A small shrinker module in the People chunk; first-load bundle unchanged.
+No dependency. The first load grows 0.6 KB (the face's picture rule and the two form rows; budget 611 → 612 KB); the redrawing is a lazy chunk.

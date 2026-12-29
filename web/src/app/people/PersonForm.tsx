@@ -5,7 +5,8 @@ import { useRef, useState, type FormEvent } from 'react'
 import { t } from '../../lib/i18n'
 import { createPerson, MAX_DATES, MAX_DETAILS, MAX_PLACE, MAX_TEXT, MAX_WAY_LABEL, MAX_WAY_VALUE, MAX_WAYS, updatePerson } from '../../lib/personActions'
 import { zoneOfPlace } from '../../lib/peoplePlaces'
-import { isPictureURL, personPicture, type PersonPictureKind } from '../../lib/personPictures'
+import { isPictureURL } from '../../lib/personPictureUrl'
+import type { PersonPictureKind } from '../../lib/personPictures'
 import { detailsOf, waysOf } from '../../lib/persons'
 import { logicalToday } from '../../lib/dates'
 import { datesOf, readDied } from '../../lib/touch'
@@ -44,6 +45,8 @@ function PictureRow({ kind, value, name, id, onChange }: { kind: PersonPictureKi
     if (!f) return
     setError(false)
     try {
+      // The redrawing is loaded only when a picture is chosen.
+      const { personPicture } = await import('../../lib/personPictures')
       onChange(await personPicture(f, kind))
     } catch {
       setError(true)

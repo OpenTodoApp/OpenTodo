@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
-import { isPictureURL, MAX_PICTURE_CHARS, personPicture, PersonPictureError, pictureCrop, type PictureCodec } from './personPictures'
+import { isPictureURL } from './personPictureUrl'
+import { MAX_PICTURE_CHARS, personPicture, PersonPictureError, pictureCrop, type PictureCodec } from './personPictures'
 
 // person-pictures 3.1: the device redraws a picture small, cropped to its shape, under the limit.
 describe('person pictures', () => {
