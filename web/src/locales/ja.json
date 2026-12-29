@@ -8586,6 +8586,7 @@
   "With subtasks {duration}": "サブタスク込み {duration}",
   "All issues": "すべての Issue",
   "All issues in these repositories": "これらのリポジトリのすべての Issue",
+  "All issues in these projects": "これらのプロジェクトのすべての Issue",
   "Your names for the levels in this workspace. Only you see them.": "このワークスペースでの優先度の名前です。あなただけに表示されます。",
   "Show covers on cards": "カードにカバーを表示",
   "Use {name} as cover": "{name} をカバーにする",

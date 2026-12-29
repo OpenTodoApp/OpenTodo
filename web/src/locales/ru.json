@@ -8586,6 +8586,7 @@
   "With subtasks {duration}": "С подзадачами {duration}",
   "All issues": "Все задачи",
   "All issues in these repositories": "Все задачи в этих репозиториях",
+  "All issues in these projects": "Все задачи в этих проектах",
   "Your names for the levels in this workspace. Only you see them.": "Ваши названия уровней в этом рабочем пространстве. Их видите только вы.",
   "Show covers on cards": "Показывать обложки на карточках",
   "Use {name} as cover": "Сделать {name} обложкой",
