@@ -35,19 +35,10 @@ export const pendingCompleteLink = createStore<string | null>('pendingCompleteLi
 export type ReminderAction = 'snooze' | 'dismiss' | 'done'
 export type FocusAction = 'pause' | 'resume'
 
-export interface QuickAddPreset {
-  text: string
-  workspace?: string
-  project?: string
-  labels?: string[]
-  priority?: 1 | 2 | 3 | 4
-  due?: string
-}
-
 export type ShellUrlAction =
   | { kind: 'reminder'; id: string; action: ReminderAction; at?: number }
   | { kind: 'complete'; ids: string[]; on?: Record<string, string> }
-  | ({ kind: 'add'; id?: string; list?: AddList } & QuickAddPreset)
+  | { kind: 'add'; text: string; id?: string; list?: AddList }
   | { kind: 'focus'; action: FocusAction }
   | { kind: 'ask-complete'; id: string }
   | null
@@ -99,25 +90,7 @@ export function shellUrlAction(search: string, pathname = '/'): ShellUrlAction {
   // A quick-add notification's reply also names the task's id (android-quick-add-notification D4).
   const addId = p.get('id')
   const list = addList(p.get('list'))
-  if (add != null) {
-    const workspace = p.get('workspace')?.trim().slice(0, 200) || undefined
-    const project = p.get('project')?.trim().slice(0, 200) || undefined
-    const labels = [...new Set(p.getAll('label').map((l) => l.trim().slice(0, 200)).filter(Boolean))].slice(0, 20)
-    const rawPriority = Number(p.get('priority'))
-    const priority = rawPriority === 1 || rawPriority === 2 || rawPriority === 3 || rawPriority === 4 ? rawPriority : undefined
-    const rawDue = p.get('due')?.trim()
-    const due = rawDue === 'today' || rawDue === 'tomorrow' || (rawDue && /^\d{4}-\d{2}-\d{2}$/.test(rawDue)) ? rawDue : undefined
-    return {
-      kind: 'add',
-      text: add.slice(0, 500),
-      ...(list ? { list } : {}), ...(addId ? { id: addId } : {}),
-      ...(workspace ? { workspace } : {}),
-      ...(project ? { project } : {}),
-      ...(labels.length ? { labels } : {}),
-      ...(priority ? { priority } : {}),
-      ...(due ? { due } : {}),
-    }
-  }
+  if (add != null) return { kind: 'add', text: add.slice(0, 500), ...(addId ? { id: addId } : {}), ...(list ? { list } : {}) }
   return null
 }
 
@@ -283,6 +256,8 @@ export function takeQuickAddDraft(): { text: string; dismissed: readonly Span[] 
   return draft
 }
 
+const PRESET_KEYS = ['workspace', 'project', 'label', 'priority', 'due']
+
 /** Handles the shell's address action, if any, and removes it from the address. Returns what it did. */
 export async function handleShellUrl(openQuickAdd: (list?: AddList) => boolean, loc: Location = location, hist: History = history, synced: () => Promise<void> = afterFirstSync): Promise<ShellUrlAction> {
   const action = shellUrlAction(loc.search, loc.pathname)
@@ -290,7 +265,9 @@ export async function handleShellUrl(openQuickAdd: (list?: AddList) => boolean, 
   const p = new URLSearchParams(loc.search)
   for (const k of ['reminder', 'action', 'add', 'complete']) p.delete(k)
   if (action.kind === 'reminder') p.delete('at')
-  if (action.kind === 'add') for (const k of ['id', 'list', 'workspace', 'project', 'label', 'priority', 'due']) p.delete(k)
+  // Keep the original search until the preset reader has loaded. Remove its fields from the address now.
+  const preset = action.kind === 'add' && PRESET_KEYS.some((key) => p.has(key)) ? loc.search : null
+  if (action.kind === 'add') for (const k of ['id', 'list', ...PRESET_KEYS]) p.delete(k)
   const query = p.toString()
   hist.replaceState(hist.state, '', `${loc.pathname}${query ? `?${query}` : ''}${loc.hash}`)
   if (action.kind === 'reminder') {
@@ -331,9 +308,9 @@ export async function handleShellUrl(openQuickAdd: (list?: AddList) => boolean, 
   }
   else {
     let text = action.text
-    if (action.workspace || action.project || action.labels || action.priority || action.due) {
+    if (preset) {
       const { preparePreset } = await import('./shellQuickAddPreset')
-      const draft = await preparePreset(action)
+      const draft = await preparePreset(action.text, preset)
       if ('error' in draft) throw new Error(draft.message)
       text = draft.text
     }

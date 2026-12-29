@@ -11,28 +11,42 @@ import { parse } from './nlp/parse'
 import { findLabel } from './nlp/quickadd'
 import { loadQuickAddSettings, resolveLanguages } from './nlp/settings'
 import { labelToken, projectToken } from './nlp/suggest'
-import { shellUrlAction, type QuickAddPreset } from './shellActions'
+import { shellUrlAction } from './shellActions'
 import { Partition, readWorkspaceState, switchTo } from './workspaces'
 
 type Draft = ShellQuickAddPresetDraft | { error: ShellChannelErrorCode; message: string }
 
 export async function preparePresetPath(path: unknown): Promise<Draft> {
-  const action = typeof path === 'string' && path.startsWith('/?') ? shellUrlAction(path.slice(1)) : null
-  return action?.kind === 'add' ? preparePreset(action) : { error: 'invalid', message: t('Invalid query') }
+  const search = typeof path === 'string' && path.startsWith('/?') ? path.slice(1) : ''
+  const action = shellUrlAction(search)
+  return action?.kind === 'add' ? preparePreset(action.text, search) : { error: 'invalid', message: t('Invalid query') }
 }
 
-export async function preparePreset(preset: QuickAddPreset): Promise<Draft> {
+function readPreset(text: string, search: string) {
+  const p = new URLSearchParams(search)
+  const workspace = p.get('workspace')?.trim().slice(0, 200) || undefined
+  const project = p.get('project')?.trim().slice(0, 200) || undefined
+  const labels = [...new Set(p.getAll('label').map((l) => l.trim().slice(0, 200)).filter(Boolean))].slice(0, 20)
+  const rawPriority = Number(p.get('priority'))
+  const priority = rawPriority === 1 || rawPriority === 2 || rawPriority === 3 || rawPriority === 4 ? rawPriority : undefined
+  const rawDue = p.get('due')?.trim()
+  const due = rawDue === 'today' || rawDue === 'tomorrow' || (rawDue && /^\d{4}-\d{2}-\d{2}$/.test(rawDue)) ? rawDue : undefined
+  return { text, workspace, project, labels, priority, due }
+}
+
+export async function preparePreset(title: string, search: string): Promise<Draft> {
+  const preset = readPreset(title, search)
   const enc = encryptionSnapshot()
   if (enc.enabled && !enc.unlocked) return { error: 'locked', message: t('Unlock your tasks') }
   const settings = loadQuickAddSettings()
-  if (!settings.enabled && (preset.project || preset.labels?.length || preset.priority || preset.due)) {
+  if (!settings.enabled && (preset.project || preset.labels.length || preset.priority || preset.due)) {
     return { error: 'invalid', message: t('Parse natural language in quick add') }
   }
 
   const [ws, projects, labels] = await Promise.all([readWorkspaceState(), db.projects.toArray(), db.labels.toArray()])
   const partition = new Partition(ws.defaultId, ws.list.map((w) => w.id), projects)
   const project = projects.find((p) => p.id === preset.project && !p.deleted_at && !p.archived)
-  const chosenLabels = (preset.labels ?? []).map((id) => labels.find((l) => l.id === id && !l.deleted_at))
+  const chosenLabels = preset.labels.map((id) => labels.find((l) => l.id === id && !l.deleted_at))
   const firstLabel = chosenLabels[0]
   const target = preset.workspace ?? (project ? partition.project(project.id) : firstLabel ? partition.own(firstLabel.workspace_id) : ws.current)
   if (preset.workspace && !ws.list.some((w) => w.id === target)) return { error: 'not-found', message: t('That workspace is no longer available') }
