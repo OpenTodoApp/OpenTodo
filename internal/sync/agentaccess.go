@@ -330,24 +330,19 @@ func (s *Service) AgentAccessStateOf(ctx context.Context, ownerID string) (Agent
 		{st.LeftOut, `SELECT l.agent_id, l.project_id FROM agent_project_leave_outs l JOIN agent_accounts a ON a.user_id = l.agent_id WHERE a.owner_id = ?`},
 		{st.Granted, `SELECT g.agent_id, g.project_id FROM agent_project_grants g JOIN agent_accounts a ON a.user_id = g.agent_id WHERE a.owner_id = ?`},
 	} {
-		rows, err := s.db.QueryContext(ctx, q.query, ownerID)
+		pairs, err := store.AppendRows(ctx, s.db, nil, func(sc store.Scanner) ([2]string, error) {
+			var p [2]string
+			err := sc.Scan(&p[0], &p[1])
+			return p, err
+		}, q.query, ownerID)
 		if err != nil {
 			return st, err
 		}
-		for rows.Next() {
-			var a, b string
-			if err := rows.Scan(&a, &b); err != nil {
-				rows.Close()
-				return st, err
+		for _, p := range pairs {
+			if q.into[p[0]] == nil {
+				q.into[p[0]] = map[string]bool{}
 			}
-			if q.into[a] == nil {
-				q.into[a] = map[string]bool{}
-			}
-			q.into[a][b] = true
-		}
-		rows.Close()
-		if err := rows.Err(); err != nil {
-			return st, err
+			q.into[p[0]][p[1]] = true
 		}
 	}
 	return st, nil
