@@ -1,6 +1,7 @@
 package app.opentodo
 
 import app.opentodo.contract.ContractException
+import app.opentodo.contract.ShellReminderWithdrawal
 import org.json.JSONArray
 import app.opentodo.contract.ShellReminder as ContractReminder
 
@@ -64,6 +65,23 @@ object ReminderSchedule {
             if (r.onTime) put("onTime", true)
         })
         return arr.toString()
+    }
+
+    /**
+     * android-withdraw-without-push D2: which of the [shown] reminder notifications (a reminder's id
+     * and its firing time) the web app's withdrawals make out of date: a listed reminder's that fired
+     * at or before the completion of its task. The next occurrence of a repeating task fires later
+     * and stays. A withdrawal that does not parse is skipped.
+     */
+    fun withdrawn(json: String, shown: List<Pair<String, Long>>): Set<String> {
+        val arr = try { JSONArray(json) } catch (e: Exception) { return emptySet() }
+        val before = HashMap<String, Long>()
+        for (i in 0 until arr.length()) {
+            val o = arr.optJSONObject(i) ?: continue
+            val w = try { ShellReminderWithdrawal.fromJson(o) } catch (e: ContractException) { continue }
+            before[w.id] = maxOf(before[w.id] ?: w.before, w.before)
+        }
+        return shown.filter { (id, firedAt) -> before[id]?.let { firedAt <= it } == true }.map { it.first }.toSet()
     }
 
     private const val SHOWN_KEEP_MS = 24L * 60 * 60 * 1000
