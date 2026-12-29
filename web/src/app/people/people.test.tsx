@@ -143,6 +143,20 @@ describe('People', () => {
     await r.unmount()
   })
 
+  // people-one-design D1
+  it('opens on what is kept where nothing is open, and says the short of it under the name', async () => {
+    await setPeopleOn(true)
+    const okafor = await add('Dr Okafor')
+    await db.people.update(okafor.id, { about: 'Dentist\nMondays', remember: 'Fear of needles' })
+    const r = await render(<PeopleScreen id={okafor.id} />)
+    await waitFor(() => !!r.container.querySelector('[data-person-short]'), 'the short of it')
+    expect(r.container.querySelector('[data-person-short]')!.textContent).toBe('Dentist')
+    expect(r.container.querySelector('aside')!.className).not.toMatch(/(^| )hidden/)
+    const details = r.container.querySelector('aside')!.textContent!
+    expect(details.indexOf('Fear of needles')).toBeLessThan(details.indexOf('Dentist'))
+    await r.unmount()
+  })
+
   // people-merge D4
   it('asks whether two are one, merges into the name tapped, and asks no more once they are different', async () => {
     await setPeopleOn(true)

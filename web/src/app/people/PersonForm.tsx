@@ -68,7 +68,7 @@ export function PersonForm({ person: now, people = [], onClose }: { person?: Per
       <form className="space-y-4" onSubmit={submit} noValidate>
         <Field label={t('Name')}><Input autoFocus value={name} maxLength={80} onChange={(e) => setName(e.target.value)} data-person-name /></Field>
         <Field label={t('Nickname')}><Input value={nickname} maxLength={80} onChange={(e) => setNickname(e.target.value)} /></Field>
-        <fieldset className="space-y-2">
+        <fieldset className="space-y-2 max-sm:space-y-4">
           <legend className="mb-1.5 text-body font-medium text-default">{t('Ways to reach them')}</legend>
           {ways.map((w, i) => {
             const kind = KINDS.find((k) => k.id === w.kind) ?? KINDS[0]

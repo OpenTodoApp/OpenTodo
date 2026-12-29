@@ -286,7 +286,7 @@ Under the rules of the people tools, `get_person` SHALL return a person's dates,
 - **THEN** no answer names the circle
 
 ### Requirement: Orbit
-People SHALL show on request everyone who has a rhythm around the user, on the ring of how often they want to hear from them, further out the longer it has been once that time has passed, and never as far as the next ring. The same people SHALL be in the same places each time. The picture SHALL be limited to one circle on request, SHALL open a person from their face by pointer and keyboard, and SHALL have the same people as a list, the longest over their rhythm first. It SHALL show no score and call nobody late.
+People SHALL show on request everyone who has a rhythm around the user, on the ring of how often they want to hear from them, further out the longer it has been once that time has passed, and never as far as the next ring. The people of a ring SHALL be spread evenly around it, each ring turned against the one inside it, and the same people SHALL be in the same places each time. The picture SHALL be limited to one circle on request, SHALL open a person from their face by pointer and keyboard, and SHALL have the same people as a list, the longest over their rhythm first. It SHALL show no score and call nobody late.
 
 #### Scenario: Two rhythms
 - **WHEN** Mum is in a weekly circle and Lena in a yearly one
@@ -299,6 +299,10 @@ People SHALL show on request everyone who has a rhythm around the user, on the r
 #### Scenario: A full ring
 - **WHEN** 300 people share one rhythm
 - **THEN** no face covers another and the list has everyone
+
+#### Scenario: A few people
+- **WHEN** two people are on each of the two inner rings
+- **THEN** they stand on more than one side of the user
 
 ### Requirement: Places
 A person SHALL have a place where they live, of at most 120 characters, and optionally a time zone; both are content. People SHALL be shown by place on request, the places with most people first, and with the time it is there when a time zone is known; those with no place SHALL come last. No request SHALL leave the device for it.
@@ -557,3 +561,14 @@ Once an event of today has begun, its details SHALL offer to note that the user 
 #### Scenario: Tomorrow
 - **WHEN** the user runs `ot people meetings --on tomorrow` and tomorrow has "Lunch with Marta"
 - **THEN** it prints the lunch, what to remember about Marta and the tasks open with her
+
+### Requirement: A person at a glance
+A person's details SHALL start with being in touch, what to remember about them and their dates, before how to reach them, circles and ties. Where the details are not beside the open tasks, a line under the name SHALL say how long ago the user was in touch and a date within 30 days, or else the first line of what they are about, and the page SHALL open on the details when no task is open with them.
+
+#### Scenario: On a phone
+- **WHEN** Marta was heard from five weeks ago and has her birthday in nine days
+- **THEN** the line under her name says both
+
+#### Scenario: Nothing open
+- **WHEN** the user opens the dentist on a phone and no task is open with them
+- **THEN** the page shows the details

@@ -2,7 +2,7 @@
 // with them in the centre, who they are in a Details panel beside it. Where there is
 // no room for both, Open and Details switch.
 import { useMemo, useState, type ReactNode } from 'react'
-import { inDaysWords } from '../../lib/ago'
+import { agoWords, inDaysWords } from '../../lib/ago'
 import { formatTime } from '../../lib/calendar'
 import { setInCircle } from '../../lib/circleActions'
 import { DAYS_BEFORE, daysBefore, setDayReminder, useDayReminders } from '../../lib/dayReminders'
@@ -17,7 +17,7 @@ import { timeIn } from '../../lib/peoplePlaces'
 import { detailsOf, openCount, PERSON_ROLES, waysOf, type OpenWith, type PersonRole } from '../../lib/persons'
 import { readable as isReadable } from '../../lib/peopleMerge'
 import { nextMeetings } from '../../lib/personMeetings'
-import { inCircle, isAway, nextDates, SOON_DAYS } from '../../lib/touch'
+import { comingDates, heardDays, inCircle, isAway, nextDates, SOON_DAYS } from '../../lib/touch'
 import { saveContacts } from '../../lib/vcardWrite'
 import type { CalendarEvent, CalendarSubscription, Circle, Person, PersonDate, PersonWay, Task } from '../../lib/types'
 import type { UndoableResult } from '../../lib/undoActions'
@@ -83,14 +83,23 @@ function Way({ way }: { way: PersonWay }) {
     : <div className={row}>{inner}</div>
 }
 
+/** On a phone, where the details are a tap away: how long it has been and the day that comes up, else who they are. */
+function InShort({ person }: { person: Person }) {
+  const today = useToday()
+  const heard = heardDays(person, today)
+  const day = comingDates(person, today).find((d) => d.in <= SOON_DAYS)
+  const words = [heard !== null && agoWords(heard), day && `${dateLabel(day)} ${inDaysWords(day.in)}`].filter(Boolean).join(' · ') || person.about?.split('\n')[0]
+  return words && !isAway(person) ? <p className="user-text truncate px-1 pt-1 text-body text-muted @3xl:hidden" data-person-short>{words}</p> : null
+}
+
 /** Who this is: a band in the person's own colour, their face over it, their name, and one tap to call or write. */
 function Face({ person }: { person: Person }) {
   const ways = waysOf(person)
   const reach = (['phone', 'email'] as const).flatMap((kind) => ways.find((w) => w.kind === kind && wayHref(w)) ?? [])
   return (
     <section className="mb-6" data-hue={personHue(person.id)} aria-label={person.name}>
-      <div className="h-20 rounded-card bg-hue-solid/30" />
-      <div className="-mt-9 flex flex-wrap items-end gap-x-2 gap-y-3 px-1 @lg:flex-nowrap @lg:gap-x-4 @lg:px-4">
+      <div className="h-14 rounded-card bg-hue-solid/30 max-md:mt-2 @lg:h-20" />
+      <div className="-mt-7 flex flex-wrap items-end gap-x-2 gap-y-3 px-1 @lg:-mt-9 @lg:flex-nowrap @lg:gap-x-4 @lg:ps-4 @lg:pe-0">
         <PersonFace person={person} size="hero" className="ring-4 ring-canvas md:ring-(--ot-surface)" />
         <p aria-hidden="true" className="user-text order-last w-full min-w-0 text-display text-strong @lg:order-none @lg:w-auto @lg:flex-1">{person.name}{person.nickname && <span className="ps-2 text-h2 font-normal text-muted">{person.nickname}</span>}</p>
         {reach.map((w, i) => (
@@ -99,6 +108,7 @@ function Face({ person }: { person: Person }) {
           </LinkButton>
         ))}
       </div>
+      <InShort person={person} />
     </section>
   )
 }
@@ -216,12 +226,23 @@ function Details({ person, people, circles, reminders, onEdit }: CircleProps & {
   return (
     <div className="space-y-6">
       {!isAway(person) && <InTouch person={person} circles={circles} heading={HEADING} />}
-      <InCircles person={person} people={people} circles={circles} />
-      <PersonTies person={person} people={people} />
+      {person.remember && (
+        <section>
+          <h2 className={`pb-2 ${HEADING}`}>{t('To remember')}</h2>
+          <p className={NOTE}>{person.remember}</p>
+        </section>
+      )}
       {meetings.length > 0 && (
         <section>
           <h2 className={`pb-2 ${HEADING}`}>{t('Next meetings')}</h2>
           <ul className={`${CARD} @max-3xl:divide-y @max-3xl:divide-soft`}>{meetings.map((ev) => <li key={ev.id}><Meeting ev={ev} sub={subMap.get(ev.subscriptionId)} zone={zone} /></li>)}</ul>
+        </section>
+      )}
+      <Dates person={person} reminders={reminders} />
+      {person.gifts && (
+        <section>
+          <h2 className={`pb-2 ${HEADING}`}>{t('Gift ideas')}</h2>
+          <p className={NOTE}>{person.gifts}</p>
         </section>
       )}
       {facts && (
@@ -237,26 +258,15 @@ function Details({ person, people, circles, reminders, onEdit }: CircleProps & {
           )}
         </section>
       )}
-      <Dates person={person} reminders={reminders} />
-      {person.gifts && (
-        <section>
-          <h2 className={`pb-2 ${HEADING}`}>{t('Gift ideas')}</h2>
-          <p className={NOTE}>{person.gifts}</p>
-        </section>
-      )}
-      {person.remember && (
-        <section>
-          <h2 className={`pb-2 ${HEADING}`}>{t('To remember')}</h2>
-          <p className={NOTE}>{person.remember}</p>
-        </section>
-      )}
+      <InCircles person={person} people={people} circles={circles} />
+      <PersonTies person={person} people={people} />
       {bare && onEdit && <Button variant="ghost" size="sm" icon="plus" onClick={onEdit}>{t('Add details')}</Button>}
     </div>
   )
 }
 
 export function PersonPage({ person, open = NOTHING, tasks, ...touch }: CircleProps & { person: Person; open?: OpenWith; tasks: readonly Task[]; everyone: ReadonlyMap<string, OpenWith> }) {
-  const [side, setSide] = useState<'open' | 'details'>('open')
+  const [side, setSide] = useState<'open' | 'details'>(openCount(open) ? 'open' : 'details')
   const [adding, setAdding] = useState<PersonRole | null>(null)
   const [editing, setEditing] = useState(false)
   const [merging, setMerging] = useState(false)
