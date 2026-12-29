@@ -96,9 +96,18 @@ A person's form holds where they **live** and their **time zone**, which is fill
 
 Above its tasks, Today shows whose birthday or other day it is, and up to three people you have not heard from for longer than their rhythm. Choose a name to open the person, or its check when you have been in touch. **Pause** on their page hides them for as long as you like. Someone new is counted from the day you added them, and nothing is ever sent, to them or to you.
 
+## Before you meet
+
+When a calendar of yours has a meeting today with somebody you keep, Today shows it above the tasks with their face. Choose it to read what is good to know: what to remember about them, a birthday or other day in the next 30 days with your gift ideas, when you were last in touch, the tasks open between you and the newest notes that link to them. With today's events shown in Today, the faces are on the events instead.
+
+- Once the meeting has begun, **Today** beside **In touch** says you met. OpenTodo never does that by itself.
+- **Take notes** starts a note named after the meeting with a link to each person, so it is there the next time you meet.
+
+It works offline and with encryption on, because your device puts it together. In the terminal it is `ot people meetings`.
+
 ## In your calendar
 
-With your calendars in OpenTodo ([calendar sync](calendar-sync.md) or a [subscribed calendar](calendar-feeds.md)), open an event to see the saved people in it, each with the open tasks between you. Their page lists the next meetings with them under **Details**.
+With your calendars in OpenTodo ([calendar sync](calendar-sync.md) or a [subscribed calendar](calendar-feeds.md)), open an event to see the saved people in it, each with the same. Their page lists the next meetings with them under **Details**.
 
 - **An event with guests** shows a person whose email address, or else name or nickname, is among them.
 - **An event without guests** shows a person whose name or nickname is in the title, written the same way: "Lunch with Marco".
@@ -127,6 +136,20 @@ Your server fetches the contacts for your device and keeps neither them nor the 
 ## Export contacts
 
 ⋯ → **Export contacts** saves everyone who is not archived as one vCard file (`.vcf`), and ⋯ → **Export contact** on someone's page saves only them. Phones, iCloud, Google and Outlook open it. A card holds the name, the nickname, how to reach them and their birthday. What you keep to yourself, such as notes, gift ideas and details, stays out, so you can pass a card on.
+
+## Sync with your phone
+
+⋯ → **Sync with phone** puts your people in the phone's own contacts and keeps both in step: a number you change on the phone changes here, and somebody you add there is here too.
+
+1. Choose **iPhone**, **Android** or **Another app**. The first time, on your own server, this also lets calendar and contacts apps sync with it; members ask the owner to do so.
+2. On an iPhone open **Settings → Apps → Contacts → Contacts Accounts → Add Account → Other → Add CardDAV Account**. On Android install [DAVx⁵](https://www.davx5.com/) and choose **Login with URL and user name**. Other apps that speak CardDAV, such as Contacts on a Mac or Thunderbird, take the same three values.
+3. Enter the server, user name and password shown. The password reaches your people and nothing else, and is shown once; **Disconnect** in the same place stops one phone.
+
+The phone gets the name, nickname, how to reach them and their birthday. What you keep to yourself, such as notes, gift ideas and details, stays here, where no other app on the phone can read it. What the phone knows and People does not, such as a social profile, stays on the contact; pictures do not. A note you write on the phone is added to **To remember**.
+
+**Deleting a contact on the phone archives the person here**, so nothing you wrote is lost. Archived people are not on the phone.
+
+Contacts apps can't read an account with [end-to-end encryption](e2ee.md). Sync with a real iPhone or Android phone has not been verified yet; it has with [vdirsyncer](https://vdirsyncer.pimutils.org/).
 
 ## Who can see them
 

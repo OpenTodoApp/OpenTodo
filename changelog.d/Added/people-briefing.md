@@ -1,0 +1,1 @@
+- **Know what matters before you meet.** Today shows your meetings with people you keep. Open one to read what to remember, a birthday coming up with your gift ideas, when you were last in touch, what is open between you and your newest notes about them. **Take notes** starts the note for the next time. In the terminal: `ot people meetings`.

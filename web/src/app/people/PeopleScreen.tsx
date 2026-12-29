@@ -19,6 +19,7 @@ import { MaybeSame } from './MergePeople'
 import { PersonFace, personHue } from './PersonFace'
 import { PersonForm } from './PersonForm'
 import { PersonPage } from './PersonPage'
+import { PhoneContacts } from './PhoneContacts'
 import { Places } from './Places'
 import { setPersonForm, usePersonForm } from './personFormStore'
 import { setPeopleView, usePeopleView } from './peopleViewStore'
@@ -45,12 +46,12 @@ function Open({ n }: { n: number }) {
   return n > 0 && <span className="shrink-0 text-meta tabular-nums text-muted">{openTasksWords(n)}</span>
 }
 
-/** The next day that matters to them, when it is close: "Birthday, in 8 days". A search says who is archived. */
+/** The next day that matters to them, when it is close: "Birthday in 8 days". A search says who is archived. */
 function Soon({ person, today, searching }: { person: Person; today: string; searching: boolean }) {
   const next = comingDates(person, today)[0]
   if (person.archived || person.died_on) return <span className="min-w-0 truncate text-meta text-muted">{[diedWords(person.died_on), searching && person.archived && t('Archived')].filter(Boolean).join(' · ')}</span>
   if (!next || next.in > NAMED_DAYS) return null
-  return <span className="min-w-0 truncate text-meta text-muted" data-person-soon>{dateLabel(next)}, {inDaysWords(next.in)}</span>
+  return <span className="min-w-0 truncate text-meta text-accent" data-person-soon>{dateLabel(next)} {inDaysWords(next.in)}</span>
 }
 
 export default function PeopleScreen({ id }: { id?: string }) {
@@ -63,6 +64,7 @@ export default function PeopleScreen({ id }: { id?: string }) {
   const [circleForm, setCircleForm] = useState<{ circle: Circle | null } | null>(null)
   const [circle, setCircle] = useState('')
   const [importing, setImporting] = useState(false)
+  const [onPhone, setOnPhone] = useState(false)
   const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
   const [query, setQuery] = useState('')
   const wanted = useDeferredValue(query)
@@ -93,7 +95,8 @@ export default function PeopleScreen({ id }: { id?: string }) {
       <button type="button" onClick={() => navigate({ view: 'people', id: p.id })} data-person-row={p.id}
         className="flex min-h-12 w-full items-center gap-3 rounded-control px-2 text-start hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus">
         <PersonFace person={p} size="md" />
-        <span className="flex min-w-0 flex-1 items-baseline gap-3"><span className="min-w-0 truncate text-body text-strong">{p.name}</span><Soon person={p} today={today} searching={!!wanted.trim()} /></span>
+        <span className="user-text min-w-0 flex-1 truncate text-body text-strong">{p.name}</span>
+        <Soon person={p} today={today} searching={!!wanted.trim()} />
         <Open n={openCount(model.open.get(p.id))} />
       </button>
     </li>
@@ -139,12 +142,13 @@ export default function PeopleScreen({ id }: { id?: string }) {
           {model.people.length > 0 && <MenuItem icon="users" label={t('New circle')} onSelect={() => { setPeopleView('circles'); setCircleForm({ circle: null }) }} />}
           <MenuItem icon="upload" label={t('Import contacts')} onSelect={() => setImporting(true)} />
           {model.people.length > 0 && <MenuItem icon="download" label={t('Export contacts')} onSelect={() => void saveContacts(model.people)} />}
+          <MenuItem icon="smartphone" label={t('Sync with phone')} onSelect={() => setOnPhone(true)} />
         </>} />
       {model.people.length === 0 && (
         <EmptyState title={t('Nobody here yet.')} action={{ label: t('New person'), onClick: () => setPersonForm(true) }} secondary={{ label: t('Import contacts'), onClick: () => setImporting(true) }} />
       )}
       {model.people.length > 0 && (
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div className="mb-5 flex min-h-9 flex-wrap items-center justify-between gap-3">
           <SegmentedControl fill label={t('Show')} value={view} onChange={setPeopleView} className="w-full sm:w-fit" data-people-view
             options={[{ id: 'all', label: t('Everyone') }, { id: 'circles', label: t('Circles') }, { id: 'orbit', label: t('Orbit') }, { id: 'places', label: t('Places') }]} />
           {view === 'orbit' && <OrbitCircle people={model.people} circles={touch.circles} value={circle} onChange={setCircle} />}
@@ -158,6 +162,7 @@ export default function PeopleScreen({ id }: { id?: string }) {
       {adding && <PersonForm people={model.people} onClose={() => setPersonForm(false)} />}
       {circleForm && <CircleForm circle={circleForm.circle} count={touch.circles.length} people={model.people} onClose={() => setCircleForm(null)} />}
       {importing && <ImportPeople people={model.everybody} onClose={() => setImporting(false)} />}
+      {onPhone && <PhoneContacts onClose={() => setOnPhone(false)} />}
     </PageBody>
   )
 }

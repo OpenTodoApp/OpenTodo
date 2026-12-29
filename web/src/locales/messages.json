@@ -1111,6 +1111,9 @@
   "Add OAuth app…": [
     "web/src/app/OAuthClients.tsx"
   ],
+  "Add a CardDAV account": [
+    "web/src/app/people/PhoneContacts.tsx"
+  ],
   "Add a block": [
     "web/src/app/task-detail/TimeBlocksLine.tsx"
   ],
@@ -1895,7 +1898,7 @@
     "web/src/app/AttachmentSettingsPanel.tsx",
     "web/src/lib/settingsCopy.ts"
   ],
-  "Allow calendar apps to sync with this server": [
+  "Allow calendar and contacts apps to sync with this server": [
     "web/src/app/CaldavPanel.tsx"
   ],
   "Allow calendar feeds on this server": [
@@ -2153,6 +2156,9 @@
   "Another answer is still being written. Wait for it or stop it first.": [
     "web/src/lib/assistant.ts",
     "web/src/lib/i18n/errors.ts"
+  ],
+  "Another app": [
+    "web/src/app/people/PhoneContacts.tsx"
   ],
   "Another date": [
     "web/src/app/people/DateLine.tsx",
@@ -2541,6 +2547,9 @@
   ],
   "Ask the server owner to turn on automations": [
     "web/src/lib/rules/catalogue.ts"
+  ],
+  "Ask your server’s owner to let calendar and contacts apps sync.": [
+    "web/src/app/people/PhoneContacts.tsx"
   ],
   "Asks for your passphrase again before showing your tasks.": [
     "web/src/lib/settingsCopy.ts"
@@ -3217,6 +3226,7 @@
     "web/src/app/calendar/TodayAgenda.tsx",
     "web/src/app/calendar/eventActions.ts",
     "web/src/app/people/PersonPage.tsx",
+    "web/src/app/people/TodayPeople.tsx",
     "web/src/app/surfaces/useListView.ts",
     "web/src/app/surfaces/useTodayView.ts",
     "web/src/app/task-detail/EventLine.tsx",
@@ -4132,6 +4142,7 @@
     "web/src/app/notes/NotePageDialog.tsx",
     "web/src/app/notes/VoiceNoteDialog.tsx",
     "web/src/app/palette/CommandPalette.tsx",
+    "web/src/app/people/PhoneContacts.tsx",
     "web/src/app/review/StatsDetail.tsx",
     "web/src/app/routines/AddStep.tsx",
     "web/src/app/routines/DescribeIt.tsx",
@@ -4665,6 +4676,9 @@
   "Connected": [
     "web/src/app/AgentAccountsSection.tsx"
   ],
+  "Connecting one lets calendar and contacts apps sync with this server.": [
+    "web/src/app/people/PhoneContacts.tsx"
+  ],
   "Connecting…": [
     "web/src/app/RelaySettings.tsx",
     "web/src/app/routines/RoutinesDevice.tsx"
@@ -4688,6 +4702,9 @@
   ],
   "Consent for routines": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Contacts": [
+    "web/src/app/CaldavPanel.tsx"
   ],
   "Contains": [
     "web/src/app/RestoreSection.tsx"
@@ -4843,10 +4860,11 @@
     "web/src/app/MembersPanel.tsx"
   ],
   "Copy this {what} now. It will not be shown again.": [
-    "web/src/app/TokensSection.tsx"
+    "web/src/app/TokensSection.tsx",
+    "web/src/app/people/PhoneContacts.tsx"
   ],
   "Copy {label}": [
-    "web/src/app/CaldavPanel.tsx"
+    "web/src/app/CopyValue.tsx"
   ],
   "Copying is blocked here; select the text above and copy it.": [
     "web/src/app/AppCodeRow.tsx",
@@ -6112,10 +6130,15 @@
   ],
   "Disconnect": [
     "web/src/app/AgentAccountsSection.tsx",
-    "web/src/app/ConnectedApps.tsx"
+    "web/src/app/ConnectedApps.tsx",
+    "web/src/app/people/PhoneContacts.tsx"
+  ],
+  "Disconnect {name}": [
+    "web/src/app/people/PhoneContacts.tsx"
   ],
   "Disconnect {name}?": [
-    "web/src/app/ConnectedApps.tsx"
+    "web/src/app/ConnectedApps.tsx",
+    "web/src/app/people/PhoneContacts.tsx"
   ],
   "Dismiss": [
     "web/src/app/ArchivePrompt.tsx",
@@ -7142,7 +7165,8 @@
   ],
   "Event": [
     "web/src/app/AuditPanel.tsx",
-    "web/src/app/CalendarEvents.tsx"
+    "web/src/app/CalendarEvents.tsx",
+    "web/src/app/calendar/EventPeople.tsx"
   ],
   "Event not found": [
     "web/src/app/task-detail/EventLine.tsx"
@@ -9652,6 +9676,9 @@
   "In shared projects this includes text other members wrote. Changes are only proposed: nothing in your tasks changes until you review and apply them, and you can undo them. Conversations stay on this device. You can withdraw consent in Settings → Integrations → Assistant.": [
     "web/src/app/assistant/AssistantConsent.tsx"
   ],
+  "In the DAVx⁵ app: Login with URL and user name": [
+    "web/src/app/people/PhoneContacts.tsx"
+  ],
   "In the Inbox: process its tasks one at a time": [
     "web/src/lib/shortcuts.ts"
   ],
@@ -9746,16 +9773,19 @@
     "web/src/lib/shortcuts.ts"
   ],
   "In touch": [
+    "web/src/app/calendar/EventPeople.tsx",
     "web/src/app/people/InTouch.tsx",
     "web/src/app/people/TodayPeople.tsx"
   ],
   "In touch today": [
+    "web/src/app/calendar/EventPeople.tsx",
     "web/src/app/people/InTouch.tsx"
   ],
   "In touch with {name}": [
     "web/src/lib/personActions.ts"
   ],
   "In touch with {name} today": [
+    "web/src/app/calendar/EventPeople.tsx",
     "web/src/app/people/TodayPeople.tsx"
   ],
   "In {breadcrumb}": [
@@ -10089,6 +10119,9 @@
   ],
   "It sees nothing until it works in a project.": [
     "web/src/app/AgentAccountsSection.tsx"
+  ],
+  "It stops syncing at once. Your people stay here.": [
+    "web/src/app/people/PhoneContacts.tsx"
   ],
   "It will no longer sign you in. Your password and other passkeys keep working.": [
     "web/src/app/SecurityPanel.tsx"
@@ -10568,6 +10601,9 @@
   "Last synced {time}": [
     "web/src/app/SyncStatus.tsx"
   ],
+  "Last used {day}": [
+    "web/src/app/people/PhoneContacts.tsx"
+  ],
   "Last used|start view": [
     "web/src/app/PreferencesPanels.tsx"
   ],
@@ -10713,7 +10749,7 @@
   "Let assistants edit events": [
     "web/src/app/CalendarSyncDialogs.tsx"
   ],
-  "Let calendar apps sync with this server.": [
+  "Let calendar and contacts apps sync with this server.": [
     "web/src/lib/settingsCopy.ts"
   ],
   "Let encrypted accounts use the assistant from their own device": [
@@ -11492,6 +11528,9 @@
   ],
   "Medium|weight": [
     "web/src/app/themes/EditorSections.tsx"
+  ],
+  "Meeting today": [
+    "web/src/app/people/TodayPeople.tsx"
   ],
   "Member": [
     "web/src/lib/roleNames.ts"
@@ -13397,6 +13436,9 @@
     "web/src/app/RestoreSection.tsx",
     "web/src/page/RoutineEmailStopScreen.tsx"
   ],
+  "Not available with end-to-end encryption: a contacts app can’t read your people.": [
+    "web/src/app/people/PhoneContacts.tsx"
+  ],
   "Not available with end-to-end encryption: calendar apps cannot read encrypted titles.": [
     "web/src/lib/settingsCopy.ts"
   ],
@@ -13442,6 +13484,9 @@
   ],
   "Not connected": [
     "web/src/app/AgentAccountsSection.tsx"
+  ],
+  "Not connected yet": [
+    "web/src/app/people/PhoneContacts.tsx"
   ],
   "Not done": [
     "web/src/app/MarkdownView.tsx"
@@ -13632,6 +13677,7 @@
     "web/src/app/Sidebar.tsx",
     "web/src/app/SpaceSwitch.tsx",
     "web/src/app/WebhooksPanel.tsx",
+    "web/src/app/calendar/EventPeople.tsx",
     "web/src/app/habits/HabitPage.tsx",
     "web/src/app/notes/DailyNote.tsx",
     "web/src/app/notes/Journal.tsx",
@@ -15275,6 +15321,7 @@
     "web/src/app/OutgoingEmailPanel.tsx",
     "web/src/app/ReauthDialogView.tsx",
     "web/src/app/WorkspaceInviteScreen.tsx",
+    "web/src/app/people/PhoneContacts.tsx",
     "web/src/lib/settingsCopy.ts"
   ],
   "Password changed": [
@@ -15612,6 +15659,7 @@
     "web/src/app/calendar/PlanPanel.tsx"
   ],
   "Plain http: app passwords would travel unencrypted. Use HTTPS outside your home network.": [
+    "web/src/app/people/PhoneContacts.tsx",
     "web/src/lib/settingsCopy.ts"
   ],
   "Plain http://: task content travels unencrypted. Use https:// outside a trusted network.": [
@@ -18446,6 +18494,7 @@
     "web/src/app/CalendarSyncDialogs.tsx",
     "web/src/app/NotificationChannelEditor.tsx",
     "web/src/app/people/AddressBooks.tsx",
+    "web/src/app/people/PhoneContacts.tsx",
     "web/src/app/settingsSections.ts"
   ],
   "Server address": [
@@ -18691,6 +18740,9 @@
   ],
   "Settings → Appearance → Theme: add the theme link or theme file you copied (outside text fields)": [
     "web/src/lib/shortcuts.ts"
+  ],
+  "Settings → Apps → Contacts → Contacts Accounts → Add Account → Other → Add CardDAV Account": [
+    "web/src/app/people/PhoneContacts.tsx"
   ],
   "Settings → People → Users and invitations: copy the invite link created in this session": [
     "web/src/lib/shortcuts.ts"
@@ -20226,6 +20278,10 @@
     "web/src/app/palette/registry.ts",
     "web/src/app/vim/commands.ts"
   ],
+  "Sync with phone": [
+    "web/src/app/people/PeopleScreen.tsx",
+    "web/src/app/people/PhoneContacts.tsx"
+  ],
   "Sync your tasks with calendar and reminder apps; each project is a list.": [
     "web/src/lib/settingsCopy.ts"
   ],
@@ -20288,6 +20344,9 @@
   "Take a slot for {title}": [
     "web/src/app/palette/registry.ts",
     "web/src/app/task-list/WaitingSoon.tsx"
+  ],
+  "Take notes": [
+    "web/src/app/calendar/EventPeople.tsx"
   ],
   "Take requests": [
     "web/src/app/desk/DeskDialog.tsx"
@@ -24447,6 +24506,7 @@
   ],
   "User name": [
     "web/src/app/OutgoingEmailPanel.tsx",
+    "web/src/app/people/PhoneContacts.tsx",
     "web/src/lib/settingsCopy.ts"
   ],
   "Username": [
@@ -25565,6 +25625,7 @@
   ],
   "Your apps": [
     "web/src/app/YourApps.tsx",
+    "web/src/app/people/PhoneContacts.tsx",
     "web/src/app/settingsSections.ts",
     "web/src/lib/settingsCopy.ts"
   ],
@@ -25714,6 +25775,9 @@
   "Your password, second factor and passkeys, and where you are signed in.": [
     "web/src/app/SettingsView.tsx"
   ],
+  "Your people in the phone’s own contacts. What you change on one side changes on the other.": [
+    "web/src/app/people/PhoneContacts.tsx"
+  ],
   "Your position stays on this device.": [
     "web/src/app/locations/NearbyView.tsx"
   ],
@@ -25810,6 +25874,9 @@
   ],
   "Yours alone. Share its projects by email, or create a workspace for a team.": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "You’re offline. Connect a phone when you’re back online.": [
+    "web/src/app/people/PhoneContacts.tsx"
   ],
   "Zoom": [
     "web/src/app/profile/PictureCropper.tsx"
@@ -26045,7 +26112,8 @@
     "web/src/app/routines/words.tsx"
   ],
   "app password": [
-    "web/src/app/CaldavPanel.tsx"
+    "web/src/app/CaldavPanel.tsx",
+    "web/src/app/people/PhoneContacts.tsx"
   ],
   "append, note, write": [
     "web/src/lib/rules/sentence.ts"

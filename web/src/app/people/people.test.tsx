@@ -17,6 +17,7 @@ import { ImportPeople } from './ImportPeople'
 import { PersonForm } from './PersonForm'
 import PeopleScreen from './PeopleScreen'
 import { setPeopleView } from './peopleViewStore'
+import { createNote } from '../../lib/noteOps'
 import TodayPeople from './TodayPeople'
 
 let n = 0
@@ -106,6 +107,53 @@ describe('People', () => {
     await waitFor(() => here() === 1, 'Marco once People is on')
     await setPeopleOn(false)
     await waitFor(() => here() === 0, 'nobody once it is off')
+    await r.unmount()
+  })
+
+  // people-briefing D1, D2 and D3
+  it('shows in Today who the user meets, and before it what is good to know', async () => {
+    await setPeopleOn(true)
+    const today = logicalToday()
+    const marta = await add('Marta')
+    const soon = addDaysISO(today, 9)
+    await db.people.update(marta.id, { remember: 'Allergic to nuts', gifts: 'Tea', heard_on: addDaysISO(today, -35), dates: [{ kind: 'birthday', label: '', date: `1986${soon.slice(4)}` }] })
+    await addTaskWith(marta, 'talk', 'The summer house')
+    await createNote({ title: 'Kiln opening', description: `With [Marta](?person=${marta.id})` })
+    const at = (id: string, from: string, to: string, patch: Partial<CalendarEvent> = {}) => meeting(id, { start: { date: today, time: from }, end: { date: addDaysISO(today, 1), time: to }, ...patch })
+    await db.calendarSubscriptions.put({ id: 's', name: 'Work', color: '', enabled: true, lastSuccessAt: 1 })
+    await db.calendarEvents.bulkPut([
+      at('Lunch with Marta', '00:00', '01:00'),
+      at('Marta is away', '00:00', '01:00', { allDay: true, start: { date: today }, end: { date: addDaysISO(today, 1) } }),
+      at('Budget', '00:00', '01:00'),
+      meeting('Marta tomorrow', {}),
+    ])
+    const r = await render(<TodayPeople today={today} />)
+    const pills = () => [...r.container.querySelectorAll<HTMLElement>('[data-today-meeting]')]
+    await waitFor(() => pills().length > 0, 'the meeting')
+    expect(pills().map((x) => x.dataset.todayMeeting)).toEqual(['Lunch with Marta'])
+    await click(pills()[0].querySelector('button')!)
+    const here = () => document.querySelector<HTMLElement>(`[data-event-person="${marta.id}"]`)
+    await waitFor(() => !!here()?.querySelector('[data-event-note]') && !!here()?.querySelector('[data-event-task]'), 'her note and her task')
+    for (const text of ['Allergic to nuts', 'Birthday', 'in 9 days', 'Tea', '5 weeks ago', 'The summer house', 'Kiln opening']) expect(here()!.textContent).toContain(text)
+    await click(here()!.querySelector<HTMLElement>('[data-event-heard]')!)
+    await waitFor(() => !here()!.querySelector('[data-event-heard]'), 'in touch')
+    expect((await db.people.get(marta.id))?.heard_on).toBe(today)
+    await click(document.querySelector<HTMLElement>('[data-event-take-notes]')!)
+    await waitFor(async () => (await db.notes.toArray()).some((n) => n.title.startsWith('Lunch with Marta, ') && n.description.includes(`[Marta](?person=${marta.id})`)), 'the note')
+    await r.unmount()
+  })
+
+  // people-one-design D1
+  it('opens on what is kept where nothing is open, and says the short of it under the name', async () => {
+    await setPeopleOn(true)
+    const okafor = await add('Dr Okafor')
+    await db.people.update(okafor.id, { about: 'Dentist\nMondays', remember: 'Fear of needles' })
+    const r = await render(<PeopleScreen id={okafor.id} />)
+    await waitFor(() => !!r.container.querySelector('[data-person-short]'), 'the short of it')
+    expect(r.container.querySelector('[data-person-short]')!.textContent).toBe('Dentist')
+    expect(r.container.querySelector('aside')!.className).not.toMatch(/(^| )hidden/)
+    const details = r.container.querySelector('aside')!.textContent!
+    expect(details.indexOf('Fear of needles')).toBeLessThan(details.indexOf('Dentist'))
     await r.unmount()
   })
 

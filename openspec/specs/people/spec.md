@@ -117,7 +117,7 @@ The MCP server SHALL offer `list_people`, `get_person`, `create_person`, `update
 - **THEN** the task keeps showing that name in `waiting_on`, as for a typed name, and no tool ties it to a person
 
 ### Requirement: People in a calendar event
-While People is on, the details of a calendar event SHALL list the saved people who are in it, each with their name as a link to their page and their open tasks, in the order of their page, at most three and then how many more. A person is in an event when a guest has one of their email addresses, whatever its case; else when a guest has their name or nickname, whatever its case; and, for an event without guests only, when their name or nickname stands in the title as whole words with the same case. What fits two people SHALL match neither. The match SHALL happen on the device, so it works offline and on an encrypted account.
+While People is on, the details of a calendar event SHALL list the saved people who are in it, each with their name as a link to their page, what is good to know before meeting them, and their open tasks, in the order of their page, at most three and then how many more. A person is in an event when a guest has one of their email addresses, whatever its case; else when a guest has their name or nickname, whatever its case; and, for an event without guests only, when their name or nickname stands in the title as whole words with the same case. What fits two people SHALL match neither. The match SHALL happen on the device, so it works offline and on an encrypted account.
 
 #### Scenario: A guest by address
 - **WHEN** an event has the guest `Marco.B@Example.org` and the saved Marco Bianchi has the email `marco.b@example.org`
@@ -286,7 +286,7 @@ Under the rules of the people tools, `get_person` SHALL return a person's dates,
 - **THEN** no answer names the circle
 
 ### Requirement: Orbit
-People SHALL show on request everyone who has a rhythm around the user, on the ring of how often they want to hear from them, further out the longer it has been once that time has passed, and never as far as the next ring. The same people SHALL be in the same places each time. The picture SHALL be limited to one circle on request, SHALL open a person from their face by pointer and keyboard, and SHALL have the same people as a list, the longest over their rhythm first. It SHALL show no score and call nobody late.
+People SHALL show on request everyone who has a rhythm around the user, on the ring of how often they want to hear from them, further out the longer it has been once that time has passed, and never as far as the next ring. The people of a ring SHALL be spread evenly around it, each ring turned against the one inside it, and the same people SHALL be in the same places each time. The picture SHALL be limited to one circle on request, SHALL open a person from their face by pointer and keyboard, and SHALL have the same people as a list, the longest over their rhythm first. It SHALL show no score and call nobody late.
 
 #### Scenario: Two rhythms
 - **WHEN** Mum is in a weekly circle and Lena in a yearly one
@@ -299,6 +299,10 @@ People SHALL show on request everyone who has a rhythm around the user, on the r
 #### Scenario: A full ring
 - **WHEN** 300 people share one rhythm
 - **THEN** no face covers another and the list has everyone
+
+#### Scenario: A few people
+- **WHEN** two people are on each of the two inner rings
+- **THEN** they stand on more than one side of the user
 
 ### Requirement: Places
 A person SHALL have a place where they live, of at most 120 characters, and optionally a time zone; both are content. People SHALL be shown by place on request, the places with most people first, and with the time it is there when a time zone is known; those with no place SHALL come last. No request SHALL leave the device for it.
@@ -479,3 +483,92 @@ The API and `ot people remind` SHALL list, set and take off the reminders of a p
 #### Scenario: From the terminal
 - **WHEN** the user runs `ot people remind "Marta Ferri" --before 7`
 - **THEN** the app shows a week before beside Marta's birthday
+
+### Requirement: People as an address book
+While the owner allows calendar and contacts apps, the server SHALL serve a user's people who are not archived as one CardDAV address book to an app password made for contacts, and SHALL take changes from it as ops. A card SHALL hold the name, the nickname, the ways to reach them and the birthday of somebody who has not died, and SHALL hold nothing the user keeps about them otherwise. What an app wrote that OpenTodo has no place for SHALL be served back unchanged, except pictures. A stale write SHALL be refused with 412. The address book SHALL be refused to accounts with end-to-end encryption.
+
+#### Scenario: A number changed on the phone
+- **WHEN** the user changes Marta's number in the phone's contacts
+- **THEN** her page in OpenTodo shows the new number, and her gift ideas and notes are as before
+
+#### Scenario: A name changed here
+- **WHEN** the user renames Marta in OpenTodo and the phone syncs
+- **THEN** the phone shows the new name, and the social profile added on the phone is still there
+
+#### Scenario: Deleted on the phone
+- **WHEN** the user deletes Marta in the phone's contacts
+- **THEN** she is archived in OpenTodo with everything kept, and unarchiving her brings her back to the phone
+
+#### Scenario: Notes stay here
+- **WHEN** the phone reads Marta, about whom the user noted a gift idea
+- **THEN** the card does not have it
+
+#### Scenario: Without a password
+- **WHEN** the address book is requested without credentials or with an API token
+- **THEN** the response is 401
+
+#### Scenario: A group
+- **WHEN** an app writes a group, or anything but one contact with a name
+- **THEN** the response is 403 and nothing is written
+
+### Requirement: Sync with phone
+**Sync with phone** in the menu of People SHALL make an app password for contacts with one choice (iPhone, Android, another app), show the server, the user name and the password once with where to enter them, and list the connected ones with a way to disconnect each. For the owner it SHALL turn on the server's switch for calendar and contacts apps, having said so; a member SHALL be told to ask the owner.
+
+#### Scenario: One tap
+- **WHEN** the owner chooses iPhone while the switch is off
+- **THEN** the switch is on, and the dialog shows the server, the user name and the password
+
+#### Scenario: Encrypted account
+- **WHEN** a user with end-to-end encryption opens Sync with phone
+- **THEN** it says that it is not available and makes no password
+
+### Requirement: What is good to know before a meeting
+For each person in an event, its details SHALL show, each only when there is one: what to remember about them; the next of their dates within 30 days, with the gift ideas; how long ago the user was in touch; and the two newest notes that link to them. All of it SHALL come from the device, offline and on an encrypted account.
+
+#### Scenario: Lunch with Marta
+- **WHEN** Marta has something to remember, a birthday in 9 days, gift ideas and a note that links to her, and the user opens "Lunch with Marta"
+- **THEN** the details show all four with her open tasks
+
+#### Scenario: Only a name
+- **WHEN** nothing but a name is kept for somebody
+- **THEN** the details show only the name
+
+### Requirement: Today's meetings with people
+While People is on, Today SHALL show up to three of today's timed events with a saved person who is not archived and has not died, until each ends, the soonest first, with their faces; one SHALL open what is good to know. While Today shows the day's events, their rows SHALL carry the faces instead. An event hidden from Today SHALL not show.
+
+#### Scenario: A lunch at one
+- **WHEN** today's calendar has "Lunch with Marta" at 13:00
+- **THEN** Today shows it with her face above the tasks until it ends
+
+#### Scenario: All day
+- **WHEN** an all-day event is called "Marta away"
+- **THEN** Today shows no meeting
+
+### Requirement: After a meeting
+Once an event of today has begun, its details SHALL offer to note that the user was in touch with each person, unless that is noted already, with Undo. OpenTodo SHALL never note it by itself. While Notes is on, the details SHALL offer a new note named after the event and its day that links to each person in it.
+
+#### Scenario: They met
+- **WHEN** lunch began an hour ago and the user marks Marta as in touch
+- **THEN** her page says today, and the offer is gone
+
+#### Scenario: Notes for the next time
+- **WHEN** the user takes notes in "Lunch with Marta" and opens another event with her a month later
+- **THEN** its details list that note
+
+### Requirement: Meetings in the terminal
+`ot people meetings` SHALL list the timed events of a day, today unless `--on`, that have not ended and have a saved person in them, each person with when the user was in touch, the dates of the next 30 days with gift ideas, what to remember and the open tasks; `--json` SHALL give the events, people and tasks as other commands do.
+
+#### Scenario: Tomorrow
+- **WHEN** the user runs `ot people meetings --on tomorrow` and tomorrow has "Lunch with Marta"
+- **THEN** it prints the lunch, what to remember about Marta and the tasks open with her
+
+### Requirement: A person at a glance
+A person's details SHALL start with being in touch, what to remember about them and their dates, before how to reach them, circles and ties. Where the details are not beside the open tasks, a line under the name SHALL say how long ago the user was in touch and a date within 30 days, or else the first line of what they are about, and the page SHALL open on the details when no task is open with them.
+
+#### Scenario: On a phone
+- **WHEN** Marta was heard from five weeks ago and has her birthday in nine days
+- **THEN** the line under her name says both
+
+#### Scenario: Nothing open
+- **WHEN** the user opens the dentist on a phone and no task is open with them
+- **THEN** the page shows the details
