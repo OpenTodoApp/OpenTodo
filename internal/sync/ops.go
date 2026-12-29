@@ -1343,7 +1343,11 @@ var Schema = map[string]map[string]Field{
 		"details": {Kind: kPersonDetails, Default: `[]`, Content: true},
 		// The card as a contacts app sent it, so that what OpenTodo has no place for goes
 		// back to it: {name, uid, lines}, "" for none (OpenSpec change people-on-phone, D3).
-		"card":       {Kind: kString, Default: `""`, Content: true},
+		"card": {Kind: kString, Default: `""`, Content: true},
+		// A photo of their face and the picture on top of their page, shrunk on the
+		// device: "" for none (OpenSpec change person-pictures, design D1).
+		"photo":      {Kind: kPersonPicture, Default: `""`, Content: true},
+		"cover":      {Kind: kPersonPicture, Default: `""`, Content: true},
 		"position":   {Kind: kNumber, Default: `0`},
 		"created_at": {Kind: kNumber, Default: `0`},
 		"deleted_at": {Kind: kNullableNumber, Default: `null`},

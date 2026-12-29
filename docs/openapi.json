@@ -822,6 +822,10 @@
             },
             "type": "array"
           },
+          "cover": {
+            "description": "A person's photo or top picture: \"\", or a JPEG or WebP data URL in base64 of at most 192 KiB (docs/api.md \"People\").",
+            "type": "string"
+          },
           "created_at": {
             "type": "number"
           },
@@ -886,6 +890,10 @@
             "type": "string"
           },
           "nickname": {
+            "type": "string"
+          },
+          "photo": {
+            "description": "A photo of their face and the picture on top of their page, shrunk on the device: \"\" for none (OpenSpec change person-pictures, design D1).",
             "type": "string"
           },
           "pinned": {
@@ -33877,6 +33885,7 @@
                       "circle_ids": [
                         "00000000-0000-4000-8000-000000000001"
                       ],
+                      "cover": "example",
                       "created_at": 1794906000000,
                       "dates": null,
                       "deleted_at": 1794906000000,
@@ -33895,6 +33904,7 @@
                       ],
                       "name": "Ada",
                       "nickname": "Ada",
+                      "photo": "example",
                       "pinned": false,
                       "position": 1,
                       "private": false,
@@ -33951,6 +33961,7 @@
                 "circle_ids": [
                   "00000000-0000-4000-8000-000000000001"
                 ],
+                "cover": "example",
                 "created_at": 1794906000000,
                 "dates": null,
                 "deleted_at": 1794906000000,
@@ -33968,6 +33979,7 @@
                 ],
                 "name": "Ada",
                 "nickname": "Ada",
+                "photo": "example",
                 "pinned": false,
                 "position": 1,
                 "private": false,
@@ -33993,6 +34005,10 @@
                       "type": "string"
                     },
                     "type": "array"
+                  },
+                  "cover": {
+                    "description": "A person's photo or top picture: \"\", or a JPEG or WebP data URL in base64 of at most 192 KiB (docs/api.md \"People\").",
+                    "type": "string"
                   },
                   "created_at": {
                     "type": "number"
@@ -34052,6 +34068,10 @@
                   "nickname": {
                     "type": "string"
                   },
+                  "photo": {
+                    "description": "A person's photo or top picture: \"\", or a JPEG or WebP data URL in base64 of at most 192 KiB (docs/api.md \"People\").",
+                    "type": "string"
+                  },
                   "pinned": {
                     "type": "boolean"
                   },
@@ -34096,6 +34116,7 @@
                   "circle_ids": [
                     "00000000-0000-4000-8000-000000000001"
                   ],
+                  "cover": "example",
                   "created_at": 1794906000000,
                   "dates": null,
                   "deleted_at": 1794906000000,
@@ -34114,6 +34135,7 @@
                   ],
                   "name": "Ada",
                   "nickname": "Ada",
+                  "photo": "example",
                   "pinned": false,
                   "position": 1,
                   "private": false,
@@ -34401,6 +34423,7 @@
                   "circle_ids": [
                     "00000000-0000-4000-8000-000000000001"
                   ],
+                  "cover": "example",
                   "created_at": 1794906000000,
                   "dates": null,
                   "deleted_at": 1794906000000,
@@ -34419,6 +34442,7 @@
                   ],
                   "name": "Ada",
                   "nickname": "Ada",
+                  "photo": "example",
                   "pinned": false,
                   "position": 1,
                   "private": false,
@@ -34469,6 +34493,7 @@
                 "circle_ids": [
                   "00000000-0000-4000-8000-000000000001"
                 ],
+                "cover": "example",
                 "created_at": 1794906000000,
                 "dates": null,
                 "deleted_at": 1794906000000,
@@ -34486,6 +34511,7 @@
                 ],
                 "name": "Ada",
                 "nickname": "Ada",
+                "photo": "example",
                 "pinned": false,
                 "position": 1,
                 "private": false,
@@ -34511,6 +34537,10 @@
                       "type": "string"
                     },
                     "type": "array"
+                  },
+                  "cover": {
+                    "description": "A person's photo or top picture: \"\", or a JPEG or WebP data URL in base64 of at most 192 KiB (docs/api.md \"People\").",
+                    "type": "string"
                   },
                   "created_at": {
                     "type": "number"
@@ -34570,6 +34600,10 @@
                   "nickname": {
                     "type": "string"
                   },
+                  "photo": {
+                    "description": "A person's photo or top picture: \"\", or a JPEG or WebP data URL in base64 of at most 192 KiB (docs/api.md \"People\").",
+                    "type": "string"
+                  },
                   "pinned": {
                     "type": "boolean"
                   },
@@ -34614,6 +34648,7 @@
                   "circle_ids": [
                     "00000000-0000-4000-8000-000000000001"
                   ],
+                  "cover": "example",
                   "created_at": 1794906000000,
                   "dates": null,
                   "deleted_at": 1794906000000,
@@ -34632,6 +34667,7 @@
                   ],
                   "name": "Ada",
                   "nickname": "Ada",
+                  "photo": "example",
                   "pinned": false,
                   "position": 1,
                   "private": false,
@@ -34708,6 +34744,7 @@
                   "archived": false,
                   "card": "",
                   "circle_ids": [],
+                  "cover": "",
                   "created_at": 1794906000142,
                   "dates": [],
                   "details": [],
@@ -34723,6 +34760,7 @@
                   ],
                   "name": "Marco",
                   "nickname": "",
+                  "photo": "",
                   "pinned": false,
                   "position": 1794906000142,
                   "private": false,
@@ -62876,7 +62914,7 @@
       "name": "Notification channels"
     },
     {
-      "description": "A person is someone you keep in [People](https://open-todo.app/docs/people/) (OpenSpec change `people`). They have no account here and OpenTodo never contacts them. A person has `name` (one line of 1 to 80 characters, required on create), `nickname`, `ways` (at most 30 `{kind, label, value}`: `kind` is `phone`, `email`, `address` or `link`, `value` 1 to 500 characters), `about`, `remember`, `dates` (at most 20 `{kind, label, date}`: `kind` is `birthday` or `other`, which needs a `label`; `date` is `YYYY-MM-DD`, or `--MM-DD` without the year), `gifts`, `circle_ids`, `heard_on` (the day you were last in touch), `every` (days between two times you want to hear from them, a whole number up to 3650: 0 for never, null for the shortest rhythm of their circles), `quiet_until` (paused: not shown in Today before that day), `lives_in` (at most 120 characters), `timezone` (an IANA name or empty), `details` (at most 30 `{label, value}`), `merged_ids` (who was merged into them), `distinct_ids` (who is somebody else, though they look the same), `archived` (out of the lists), `died_on` (`YYYY-MM-DD`, `YYYY`, `yes` when it is not known, or empty while they live; their days then stop coming round and they are never due), `pinned`, `private`, `position`, `created_at` and `deleted_at`. A circle groups them (OpenSpec change `people-in-touch`): `name` (1 to 80 characters), `color`, `every` (the days between two times you want to hear from the people in it, 0 for no rhythm), `rule` (empty, or the conditions of a circle that fills itself, see below), `position`, `created_at` and `deleted_at`. Both are personal: another account's id answers 404. Anything invalid is 400 `invalid_input` naming the field. `DELETE` is a tombstone. `read` and `agent` tokens, which AI tools hold, get 403 `insufficient_scope` on every people and circles route and an export without either; a token limited to workspaces sees none. On an [end-to-end encrypted](https://open-todo.app/docs/e2ee/) account the name, nickname, ways, about, remember, died_on, dates, gifts, lives_in, timezone, details, a circle's name and rule and a tie's kind are ciphertext.",
+      "description": "A person is someone you keep in [People](https://open-todo.app/docs/people/) (OpenSpec change `people`). They have no account here and OpenTodo never contacts them. A person has `name` (one line of 1 to 80 characters, required on create), `nickname`, `ways` (at most 30 `{kind, label, value}`: `kind` is `phone`, `email`, `address` or `link`, `value` 1 to 500 characters), `about`, `remember`, `dates` (at most 20 `{kind, label, date}`: `kind` is `birthday` or `other`, which needs a `label`; `date` is `YYYY-MM-DD`, or `--MM-DD` without the year), `gifts`, `circle_ids`, `heard_on` (the day you were last in touch), `every` (days between two times you want to hear from them, a whole number up to 3650: 0 for never, null for the shortest rhythm of their circles), `quiet_until` (paused: not shown in Today before that day), `lives_in` (at most 120 characters), `timezone` (an IANA name or empty), `details` (at most 30 `{label, value}`), `merged_ids` (who was merged into them), `distinct_ids` (who is somebody else, though they look the same), `archived` (out of the lists), `photo` and `cover` (their photo and the picture on top of their page: empty, or a JPEG or WebP data URL in base64 of at most 192 KiB, which the app makes small; never given to an AI app), `died_on` (`YYYY-MM-DD`, `YYYY`, `yes` when it is not known, or empty while they live; their days then stop coming round and they are never due), `pinned`, `private`, `position`, `created_at` and `deleted_at`. A circle groups them (OpenSpec change `people-in-touch`): `name` (1 to 80 characters), `color`, `every` (the days between two times you want to hear from the people in it, 0 for no rhythm), `rule` (empty, or the conditions of a circle that fills itself, see below), `position`, `created_at` and `deleted_at`. Both are personal: another account's id answers 404. Anything invalid is 400 `invalid_input` naming the field. `DELETE` is a tombstone. `read` and `agent` tokens, which AI tools hold, get 403 `insufficient_scope` on every people and circles route and an export without either; a token limited to workspaces sees none. On an [end-to-end encrypted](https://open-todo.app/docs/e2ee/) account the name, nickname, ways, about, remember, died_on, dates, gifts, lives_in, timezone, details, photo, cover, a circle's name and rule and a tie's kind are ciphertext.",
       "externalDocs": {
         "url": "https://open-todo.app/docs/api/#people"
       },

@@ -1,6 +1,7 @@
 package sync
 
 import (
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -24,6 +25,10 @@ const (
 	MaxPersonDates    = 20
 	MaxPersonDetails  = 30
 	MaxPersonPlace    = 120
+	// MaxPersonPicture is the longest photo or cover in bytes, as a data URL or
+	// its ciphertext (person-pictures D1): the device shrinks a picture well
+	// under it, so a sync request of the 2 MB a client sends holds a dozen.
+	MaxPersonPicture = 192 << 10
 	// MaxPersonCard bounds, in bytes, what a contacts app keeps in a person: below
 	// what a write may hold, with room for its encryption.
 	MaxPersonCard = 32_000
@@ -184,4 +189,31 @@ func checkPersonDetails(raw json.RawMessage) error {
 		}
 	}
 	return nil
+}
+
+// checkPersonPicture accepts "", a JPEG or WebP data URL in base64 or ciphertext,
+// of at most MaxPersonPicture bytes (person-pictures D1). Nothing else may be
+// drawn from a person's picture: no SVG, no remote address.
+func checkPersonPicture(raw json.RawMessage) error {
+	var v string
+	if err := json.Unmarshal(raw, &v); err != nil || IsNull(raw) {
+		return errors.New("must be a string")
+	}
+	if v == "" {
+		return nil
+	}
+	if len(v) > MaxPersonPicture {
+		return fmt.Errorf("must be at most %d bytes", MaxPersonPicture)
+	}
+	if e2ee.IsCiphertext(v) {
+		return nil
+	}
+	for _, prefix := range []string{"data:image/jpeg;base64,", "data:image/webp;base64,"} {
+		if data, ok := strings.CutPrefix(v, prefix); ok {
+			if _, err := base64.StdEncoding.DecodeString(data); err == nil && data != "" {
+				return nil
+			}
+		}
+	}
+	return errors.New("must be empty, a JPEG or WebP data URL, or ciphertext")
 }
