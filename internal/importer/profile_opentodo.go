@@ -67,10 +67,11 @@ func (opentodoProfile) Read(r io.Reader, opts Options) (*Parsed, error) {
 		Memory []map[string]json.RawMessage `json:"memory"`
 		// People and PersonLinks are the people the user keeps and their links to
 		// tasks (people D1), tombstones included.
-		People      []map[string]json.RawMessage `json:"people"`
-		PersonLinks []map[string]json.RawMessage `json:"person_links"`
-		Circles     []map[string]json.RawMessage `json:"circles"`
-		PersonTies  []map[string]json.RawMessage `json:"person_ties"`
+		People        []map[string]json.RawMessage `json:"people"`
+		PersonLinks   []map[string]json.RawMessage `json:"person_links"`
+		Circles       []map[string]json.RawMessage `json:"circles"`
+		PersonTies    []map[string]json.RawMessage `json:"person_ties"`
+		PersonTouches []map[string]json.RawMessage `json:"person_touches"`
 		// UserID is the exporting account.
 		UserID string `json:"userId"`
 		// UserPrefs is the exporting account's date and time preferences row
@@ -146,6 +147,7 @@ func (opentodoProfile) Read(r io.Reader, opts Options) (*Parsed, error) {
 	add(KindPersonLink, "", doc.PersonLinks)
 	add(KindCircle, "", doc.Circles)
 	add(KindPersonTie, "", doc.PersonTies)
+	add(KindPersonTouch, "", doc.PersonTouches)
 	add(KindUserPrefs, "", doc.UserPrefs)
 	add(KindReview, "", doc.Review)
 	add(KindProjectPrefs, "", doc.ProjectPrefs)
