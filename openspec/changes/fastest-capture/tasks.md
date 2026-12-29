@@ -13,7 +13,7 @@
 - [x] 2.4 The steps for iPhone and for older Android.
 - [x] 2.5 Texts in every language, guides and changelog.
 - [x] 2.6 Before and after pictures at 1280 and 390 px, light and dark; the checks pass.
-- [ ] 2.7 Open the pull request.
+- [x] 2.7 Open the pull request.
 
 ## 3. Try it
 
