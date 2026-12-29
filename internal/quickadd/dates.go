@@ -21,6 +21,9 @@ type dateCtx struct {
 	// dashRanges marks a quick-add line, where "3-4 tomatoes" is a quantity range
 	// (dash-ranges D1); off for a phrase that only takes a date (ParseReminder).
 	dashRanges bool
+	// dottedAt is the token right after a date phrase, where a dotted time
+	// ("today 17.00") needs no "at" word (#3870); -1 elsewhere.
+	dottedAt int
 }
 
 type dateMatch struct {
@@ -804,7 +807,7 @@ func matchTimeAt(tokens []token, i int, ctx *dateCtx) *timeMatch {
 		if n, t, ok := lookupAt(tokens, j, v.TimeWords); ok {
 			consider(&timeMatch{time: t, from: i, to: j + n})
 		}
-		if t, n, ok := clockAt(tokens, j, v, at > 0, anyHourSuffix); ok {
+		if t, n, ok := clockAt(tokens, j, v, at > 0, anyHourSuffix, j == ctx.dottedAt); ok {
 			consider(&timeMatch{time: t, from: i, to: j + n})
 		}
 		if t, mins, n, ok := rangeAt(tokens, j, at > 0); ok {
@@ -985,7 +988,7 @@ func to24(h int, pm bool) int {
 	return h
 }
 
-func clockAt(tokens []token, j int, v *Vocab, afterAt, hourSuffix bool) (string, int, bool) {
+func clockAt(tokens []token, j int, v *Vocab, afterAt, hourSuffix, dotted bool) (string, int, bool) {
 	t := tok(tokens, j)
 	if t == nil {
 		return "", 0, false
@@ -1026,7 +1029,7 @@ func clockAt(tokens []token, j int, v *Vocab, afterAt, hourSuffix bool) (string,
 	if m := hdotmRE.FindStringSubmatch(s); m != nil {
 		h, mins := atoi(m[1]), atoi(m[2])
 		hw := hourWord(j + 1)
-		if (!afterAt && hw == 0) || h > 23 || mins > 59 {
+		if (!afterAt && !dotted && hw == 0) || h > 23 || mins > 59 {
 			return "", 0, false
 		}
 		if v.DottedClockMeridiem && h >= 1 && h <= 12 {

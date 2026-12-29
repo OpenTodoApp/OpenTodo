@@ -102,7 +102,7 @@ func newCtx(ctx Context) *dateCtx {
 	if ctx.WeekStart != nil {
 		ws = *ctx.WeekStart
 	}
-	return &dateCtx{today: ctx.Today, now: ctx.Now, vocabs: vocabs, dayMonthOrder: order, weekStart: ws}
+	return &dateCtx{today: ctx.Today, now: ctx.Now, vocabs: vocabs, dayMonthOrder: order, weekStart: ws, dottedAt: -1}
 }
 
 // Parse reads a quick-add line. Pure: the result depends only on the line and ctx.
@@ -211,6 +211,8 @@ type parser struct {
 	// date phrase replaces (quick-add-month-and-every-other D1); recStart is the
 	// date of a start phrase next to the rule (quick-add-weekday-recurrence D3).
 	dateBare bool
+	// dateEnd is the token after the date phrase, where a dotted time needs no "at" word (#3870).
+	dateEnd  int
 	recStart string
 	// dayPart is Morning or Afternoon (day-parts D5); Evening is evening.
 	dayPart found
@@ -430,9 +432,14 @@ func (p *parser) phrase(i int) int {
 		}
 	}
 	if !p.timeV.set {
+		dctx.dottedAt = -1
+		if p.date.set && !p.dateBare && i == p.dateEnd {
+			dctx.dottedAt = i
+		}
 		if tm = matchTimeAt(tokens, i, dctx); tm == nil {
 			tm = matchByTimeAt(tokens, i, dctx)
 		}
+		dctx.dottedAt = -1
 	}
 	// After the first rule only a literal match still counts; a suffixed number
 	// above four before a weekday is one too (quick-add-nth-weekday D1, D3).
@@ -474,7 +481,8 @@ func (p *parser) phrase(i int) int {
 		return i
 	case dm != nil && (tm == nil || dm.to >= tm.to):
 		p.date, p.dateBare = found{dm.date, p.span(dm.from, dm.to), true}, dm.bare
-		return p.partAfter(dm.to)
+		p.dateEnd = p.partAfter(dm.to)
+		return p.dateEnd
 	case tm != nil:
 		p.timeV.value, p.timeV.date, p.timeV.minutes, p.timeV.span, p.timeV.set = tm.time, tm.date, tm.minutes, p.span(tm.from, tm.to), true
 		return tm.to
