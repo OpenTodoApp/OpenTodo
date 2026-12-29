@@ -6,4 +6,4 @@
 ## 2. Docs and checks
 
 - [x] 2.1 `docs/people.md`, changelog fragment `changelog.d/Added/today-talk-topic.md`, `make docs`
-- [ ] 2.2 Typecheck, lint, web tests, `make openspec-validate`, shots at 1280 and 390 px light and dark, CI green
+- [x] 2.2 Typecheck, lint, web tests, `make openspec-validate`, shots at 1280 and 390 px light and dark, CI green
