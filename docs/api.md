@@ -353,6 +353,7 @@ Auth column: **none** = public; **yes** = any session or token (a `read` token o
 | GET | `/api/v1/import/jobs/{id}` | yes | `{job}` with status, counts and row errors |
 | GET | `/api/v1/import/jobs/{id}/items` | yes | `{items:[{sourceId, entity, entityId, action}]}`, what the job wrote (ids and kinds only), see [Import](#import) |
 | POST | `/api/v1/import/jobs/{id}/undo` | yes | tombstone everything the job created → `{job}` (status `undone`); idempotent |
+| POST | `/api/v1/import/jobs/{id}/reminders` | yes | give the tasks the job created your default reminder, where they never had a reminder → `{tasks}` (how many got one); idempotent |
 
 #### Integrations
 
@@ -2148,6 +2149,8 @@ For a Notion export (`notion-csv`), `columns` also holds `roles`, the column cho
 **Items** — `GET /api/v1/import/jobs/{id}/items` returns `{items}`, one per entity the job wrote, in the order written: `sourceId` (the file's id), `entity`, `entityId` and `action` (`created` or `updated`). Ids and kinds only; 404 `not_found` for another account's job.
 
 **Content written on the device** — with `content: "device"` the file is an OpenTodo export without its content values, which the client writes itself once the job is done (the web app does this for an [encrypted account](e2ee.md#exports)). The server refuses any other format (400 `invalid_input`), drops any content value that is not empty, null or a ciphertext envelope, clears the rows' titles, skips routines, attachments and guest replies with a reason, and reports an existing item as `update` under `existing: "overwrite"` even when nothing it received differs. The client then reads the items and writes the content of each `created` or `updated` item through `/api/v1/sync`.
+
+**Default reminders** — tasks imported from another app with a due date get your [default reminder](reminders.md) when they have no reminder of their own; one whose time has passed is added already dismissed, so an import notifies nothing. `POST /api/v1/import/jobs/{id}/reminders` does the same for an earlier import, for its tasks that are open and dated and never had a reminder (a reminder you deleted keeps the task without one), in the time zone the import used, and returns `{tasks}`, how many got one. Calling it again adds none; undoing the import removes them.
 
 **Undo** — `POST /api/v1/import/jobs/{id}/undo` soft-deletes every project, task, label, section, reminder and saved view the job created and returns the job with status `undone`. Calling it again is a no-op.
 

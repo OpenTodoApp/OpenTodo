@@ -8838,6 +8838,10 @@
   "Counts from the due date of “{title}”.": "Compta des de la data prevista de «{title}».",
   "Go to Goals (while Goals is on)": "Ves a Objectius (mentre Objectius està activat)",
   "Go to People (while People is on)": "Ves a Persones (mentre Persones està activat)",
+  "Add reminders": "Afegeix recordatoris",
+  "Add your default reminder to this import?": "Vols afegir el teu recordatori per defecte a aquesta importació?",
+  "Its open tasks with a date and no reminder get one. Reminders whose time has passed send no notification.": "Les seves tasques obertes amb data i sense recordatori en reben un. Els recordatoris amb l’hora ja passada no envien cap notificació.",
+  "{n, plural, =0 {Every task already has its reminders.} one {# task got your default reminder.} other {# tasks got your default reminder.}}": "{n, plural, =0 {Cada tasca ja té els seus recordatoris.} one {# tasca ha rebut el teu recordatori per defecte.} other {# tasques han rebut el teu recordatori per defecte.}}",
   "Nothing is written to this account, so a read-only app password is enough.": "No s’escriu res en aquest compte, així que n’hi ha prou amb una contrasenya d’aplicació només de lectura.",
   "Only shows calendars · {n, plural, one {# calendar shown} other {# calendars shown}}": "Només mostra calendaris · {n, plural, one {# calendari visible} other {# calendaris visibles}}"
 }

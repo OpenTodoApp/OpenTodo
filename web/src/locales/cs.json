@@ -8838,6 +8838,10 @@
   "Counts from the due date of “{title}”.": "Počítá se od termínu úkolu „{title}“.",
   "Go to Goals (while Goals is on)": "Přejít na Záměry (když jsou Záměry zapnuté)",
   "Go to People (while People is on)": "Přejít na Lidi (když jsou Lidé zapnutí)",
+  "Add reminders": "Přidat připomínky",
+  "Add your default reminder to this import?": "Přidat k tomuto importu výchozí připomínku?",
+  "Its open tasks with a date and no reminder get one. Reminders whose time has passed send no notification.": "Jeho otevřené úkoly s datem a bez připomínky ji dostanou. Připomínky, jejichž čas uplynul, neposílají oznámení.",
+  "{n, plural, =0 {Every task already has its reminders.} one {# task got your default reminder.} other {# tasks got your default reminder.}}": "{n, plural, =0 {Každý úkol už má své připomínky.} one {# úkol dostal výchozí připomínku.} few {# úkoly dostaly výchozí připomínku.} many {# úkolu dostalo výchozí připomínku.} other {# úkolů dostalo výchozí připomínku.}}",
   "Nothing is written to this account, so a read-only app password is enough.": "Do tohoto účtu se nic nezapisuje, takže stačí heslo aplikace jen pro čtení.",
   "Only shows calendars · {n, plural, one {# calendar shown} other {# calendars shown}}": "Jen zobrazuje kalendáře · {n, plural, one {# zobrazený kalendář} few {# zobrazené kalendáře} many {# zobrazeného kalendáře} other {# zobrazených kalendářů}}"
 }
