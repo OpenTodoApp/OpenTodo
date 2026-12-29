@@ -419,6 +419,7 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'habits.check', keys: ['Space'], description: 'On the Habits screen: check in the focused habit', section: 'habits', scope: 'view', views: ['habits'], local: true, when: 'focused habit' },
   { id: 'habits.tiny', keys: ['Shift+Space'], description: 'On the Habits screen: log the tiny version of the focused habit', section: 'habits', scope: 'view', views: ['habits', 'today'], local: true, when: 'focused habit' },
   { id: 'habits.open', keys: ['Enter'], description: "On the Habits screen: open the focused habit's page", section: 'habits', scope: 'view', views: ['habits'], local: true, when: 'focused habit' },
+  { id: 'habits.move', keys: ['Alt+↑', 'Alt+↓'], description: 'On the Habits screen: move the focused habit one place up / down within its part of the day', section: 'habits', scope: 'view', views: ['habits'], local: true, when: 'focused habit', overrides: ['list.move-up', 'list.move-down'] },
   // The routine editor (routines-editor D13): handled by the editor itself, only while it is open.
   { id: 'routines.move-up', keys: ['Alt+↑'], description: 'In the routine editor: move the focused step up (Alt+↓ moves it down)', section: 'routines', scope: 'view', views: ['rules'], local: true, when: 'focused step' },
   { id: 'routines.move-down', keys: ['Alt+↓'], description: 'In the routine editor: move the focused step down', section: 'routines', scope: 'view', views: ['rules'], local: true, when: 'focused step', hidden: true },

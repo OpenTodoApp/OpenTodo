@@ -80,7 +80,8 @@ describe('the Habits screen', () => {
   })
 
   it('the control that opens the other ways to check in shows by touch, and on hover or focus with a mouse (touch-open-and-controls)', async () => {
-    const read = await habit('Read', 'every day', '2026-11-11')
+    // Read in another part, so Walk is alone in its part and has no Move up or down either (habit-own-order).
+    const read = await habit('Read', 'every day', '2026-11-11', { day_part: 'morning' })
     const walk = await habit('Walk', 'every day', '2026-11-11')
     await completeTask(walk, { today: '2026-11-11' })
     const r = await render(<HabitsScreen />)

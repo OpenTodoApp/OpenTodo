@@ -3406,6 +3406,7 @@
         "full_titles": "string",
         "goals": "string",
         "habits": "string",
+        "habits_manual_order": "order_list",
         "haptics": "string",
         "id": "string",
         "inbox_done": "string",
@@ -5140,6 +5141,7 @@
       "full_titles": "string",
       "goals": "string",
       "habits": "string",
+      "habits_manual_order": "order_list",
       "haptics": "string",
       "inbox_done": "string",
       "inbox_group_by": "string",
@@ -5876,6 +5878,7 @@
         "events[].projectName": "string",
         "events[].taskId": "string",
         "events[].taskTitle": "string",
+        "events[].taskTitleThen": "string",
         "events[].ts": "number",
         "more": "boolean"
       },
@@ -8044,6 +8047,7 @@
         "events[].projectName": "string",
         "events[].taskId": "string",
         "events[].taskTitle": "string",
+        "events[].taskTitleThen": "string",
         "events[].ts": "number",
         "more": "boolean"
       },
@@ -9132,6 +9136,7 @@
         "events[].projectName": "string",
         "events[].taskId": "string",
         "events[].taskTitle": "string",
+        "events[].taskTitleThen": "string",
         "events[].ts": "number",
         "more": "boolean"
       },
@@ -9579,6 +9584,7 @@
         "events[].projectName": "string",
         "events[].taskId": "string",
         "events[].taskTitle": "string",
+        "events[].taskTitleThen": "string",
         "events[].ts": "number",
         "more": "boolean"
       },

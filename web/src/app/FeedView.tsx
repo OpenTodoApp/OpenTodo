@@ -13,6 +13,7 @@ import { useDateTimeFormat } from './DateTimePrefsProvider'
 import { Button, DESKTOP_HEADER_QUERY, ErrorText, hueFor, Icon, ListGroupHeader, Menu, MenuGroup, MenuItem, PageBody, PageHeader, Skeleton, Tooltip, useMediaQuery } from '../ui'
 import { t } from '../lib/i18n'
 import { ProjectMark } from './ProjectMark'
+import { useTitlesThen } from '../lib/activityTitles'
 
 /**
  * The activity feed (OpenSpec `activity-feed`): every shared project's recent
@@ -65,7 +66,8 @@ export function FeedView() {
   }, [local, seenAtOpen])
 
   const projectById = useMemo(() => new Map(projects.map((p) => [p.id, p])), [projects])
-  const all = useMemo(() => mergeOlder(local ?? [], older), [local, older])
+  // Each entry names its task as it was then (activity-title-then).
+  const all = useTitlesThen(useMemo(() => mergeOlder(local ?? [], older), [local, older]))
   const filter = useMemo(() => ({ project, actor, kinds }), [project, actor, kinds])
   const shown = useMemo(() => filterFeed(all, filter), [all, filter])
   const groups = useMemo(() => groupByDay(shown), [shown])
@@ -165,7 +167,7 @@ export function FeedView() {
               {g.events.map((e, i) => {
                 // The project once per run of its rows (header-diet): a row repeats it only when it changes.
                 const sameProject = i > 0 && (g.events[i - 1].projectId ?? null) === (e.projectId ?? null)
-                const title = e.taskId ? titles.get(e.taskId) || e.taskTitle || t('a task') : null
+                const title = e.taskId ? e.taskTitleThen || titles.get(e.taskId) || e.taskTitle || t('a task') : null
                 const p = e.projectId ? projectById.get(e.projectId) : undefined
                 const fresh = isNew(e)
                 // A link, not a button: it stays inline and wraps with its sentence on a phone (header-diet).
