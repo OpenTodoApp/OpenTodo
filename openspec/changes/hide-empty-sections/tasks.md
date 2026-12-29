@@ -12,7 +12,7 @@
 - [x] 2.3 List: hide empty sections, the line that says how many and shows them, show them while dragging, keep a section added in the list, the native list's folded line; verify with `src/lib/listGroups.test.ts` and `src/app/hideEmptySections.test.tsx`
 - [x] 2.4 Tests for every scenario; verify with `npm test` in web/
 - [x] 2.5 Guides (reusable-list-aisles "Hide empty aisles", a link from sections-and-boards), changelog fragment, text in every shipped language; verify with `make docs-check` and `make i18n-check`
-- [ ] 2.6 Shots at 1280 and 390 px, light and dark, before and after, in the pull request
+- [x] 2.6 Shots at 1280 and 390 px, light and dark, before and after, in the pull request
 - [ ] 2.7 @person Try it on your grocery list on the phone.
   - Open a reusable list with aisles where several are empty.
   - Open Display options and choose Empty sections → Hide.
