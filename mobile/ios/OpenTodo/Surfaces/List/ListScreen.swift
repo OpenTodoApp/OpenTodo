@@ -72,15 +72,17 @@ struct ListScreen: View {
             .animation(reduceMotion ? nil : .timingCurve(Tokens.Ease.calm.x1, Tokens.Ease.calm.y1, Tokens.Ease.calm.x2, Tokens.Ease.calm.y2,
                                                          duration: Double(Tokens.Duration.emphasis) / 1000),
                        value: blocks.map(\.id) + blocks.flatMap(\.rowIds))
-            .safeAreaInset(edge: .top, spacing: 0) {
-                VStack(spacing: 0) {
-                    header(view)
-                    if stripGone, let days = view?.strip, !days.isEmpty {
-                        WeekStrip(days: days, picked: picked, nothing: view?.words.nothing, pinned: true) { d in pick(d, proxy: proxy) }
-                            .padding(.horizontal, Tokens.Space.pageGutter)
-                    }
+            // The pinned week strip lies over the list, as on Android: as part of the top inset it
+            // changed the list's geometry, which brought the strip row back and unpinned it, so
+            // the list fought the finger near the top (#3939).
+            .overlay(alignment: .top) {
+                if stripGone, let days = view?.strip, !days.isEmpty {
+                    WeekStrip(days: days, picked: picked, nothing: view?.words.nothing, pinned: true) { d in pick(d, proxy: proxy) }
+                        .padding(.horizontal, Tokens.Space.pageGutter)
+                        .background(kit.color("canvas"))
                 }
             }
+            .safeAreaInset(edge: .top, spacing: 0) { header(view) }
         }
         .background(alignment: .top) {
             ZStack(alignment: .top) {
