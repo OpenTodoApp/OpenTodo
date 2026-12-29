@@ -23,7 +23,7 @@ import { toggleTracking, useRunningEntry } from '../../lib/timeEntries'
 import { useLoaded } from '../../lib/useLoaded'
 import { act } from '../actionError'
 import { prepareCompletionSound } from '../completionSound'
-import type { Persons } from '../../lib/persons'
+import { currentPeople, type Persons } from '../../lib/persons'
 import { PersonFace } from '../people/PersonFace'
 import { usePersons } from '../people/usePeopleModel'
 import type { Label, Membership, Person, Priority, Project, Section, Task } from '../../lib/types'
@@ -430,7 +430,7 @@ function personItem(task: Task, persons: Persons | undefined): ActionItem[] {
   if (!persons?.people.length) return []
   const linked = persons.of(task)
   return [{ kind: 'picker', id: 'person', label: t('Person'), icon: 'users', picker: {
-    title: t('Person'), placeholder: t('Find people'), source: persons.people, selected: [...linked.keys()], rankContext: 'person',
+    title: t('Person'), placeholder: t('Find people'), source: currentPeople(persons.people), selected: [...linked.keys()], rankContext: 'person',
     getKey: (p: Person) => p.id, getLabel: (p: Person) => p.name, getSecondary: (p: Person) => p.nickname || undefined,
     renderLeading: (p: Person) => <PersonFace person={p} size="sm" />,
     onPick: (p: Person) => { act(personRoleWithUndo(task.id, p, linked.has(p.id) ? null : 'about')) },

@@ -37,9 +37,15 @@ export function circlesEvery(p: Pick<Person, 'circle_ids'>, circles: readonly Ci
   return all.length ? Math.min(...all) : 0
 }
 
-/** How often to hear from a person, in days: their own rhythm, else that of their circles; 0 for none. */
-export const everyOf = (p: Pick<Person, 'circle_ids' | 'every'>, circles: readonly Circle[]): number =>
-  p.every == null ? circlesEvery(p, circles) : Math.max(0, p.every)
+/** Archived or dead: nothing asks to hear from them, and their days do not come round (people-archive D2). */
+export const isAway = (p: Pick<Person, 'archived' | 'died_on'>): boolean => !!p.archived || !!p.died_on
+
+/** Whether a value says when somebody died: a day, a year, or "yes" when it is not known. */
+export const readDied = (on: string): boolean => on === 'yes' || !!readDay(/^\d{4}$/.test(on) ? `${on}-01-01` : on)?.year
+
+/** How often to hear from a person, in days: their own rhythm, else that of their circles; 0 for none, and for who is away. */
+export const everyOf = (p: Pick<Person, 'circle_ids' | 'every' | 'archived' | 'died_on'>, circles: readonly Circle[]): number =>
+  isAway(p) ? 0 : p.every == null ? circlesEvery(p, circles) : Math.max(0, p.every)
 
 /** Until when nothing says it is time to hear from them, null when that is over. */
 export const pausedUntil = (p: Pick<Person, 'quiet_until'>, today: string): string | null => (p.quiet_until && p.quiet_until > today ? p.quiet_until : null)
@@ -85,6 +91,9 @@ export interface NextDate extends PersonDate {
   /** How many years it makes, 0 when the year is not known. */
   years: number
 }
+
+/** The days of a person's that come round, the next one first; none for who is away. */
+export const comingDates = (p: Pick<Person, 'dates' | 'archived' | 'died_on'>, today: string): NextDate[] => (isAway(p) ? [] : nextDates(p, today))
 
 /** A person's days by which comes next; 29 February is on the 28th in a year without one. */
 export function nextDates(p: Pick<Person, 'dates'>, today: string): NextDate[] {

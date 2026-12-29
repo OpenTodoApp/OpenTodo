@@ -4,7 +4,7 @@
 import { agoWords } from '../../lib/ago'
 import { t } from '../../lib/i18n'
 import { heardFrom } from '../../lib/personActions'
-import { MAX_DUE, nextDates, type NextDate } from '../../lib/touch'
+import { comingDates, MAX_DUE, type NextDate } from '../../lib/touch'
 import type { Person } from '../../lib/types'
 import { Icon, IconButton } from '../../ui'
 import { act } from '../actionError'
@@ -36,7 +36,7 @@ export default function TodayPeople({ today }: { today: string }) {
   const persons = usePersons()
   const touch = useTouch(persons, today)
   if (!persons || !touch) return null
-  const days = persons.people.flatMap((person) => nextDates(person, today).filter((d) => d.in === 0).map((d) => ({ person, d })))
+  const days = persons.people.flatMap((person) => comingDates(person, today).filter((d) => d.in === 0).map((d) => ({ person, d })))
   const due = touch.due.slice(0, MAX_DUE)
   if (!days.length && !due.length) return null
   return (

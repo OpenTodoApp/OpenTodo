@@ -80,9 +80,9 @@ describe('reading the file (people-import D1)', () => {
     expect(read({ ...CARLO, notes: [{ kind: 'next', text: 'The surgery', private: true, done: null }] }).people[0]).toMatchObject({ private: true, remember: 'The surgery', open: [] })
   })
 
-  it('never brings round the days of someone who died, or asks to hear from them', () => {
-    expect(read(ROSA).people[0]).toMatchObject({ dates: [], circles: [], every: 0, details: [{ label: 'Died', value: '2021' }, { label: 'Birthday', value: '02-09' }] })
-    expect(read({ ...MARTA, archived: true }).people[0]).toMatchObject({ circles: [], every: 0 })
+  it('keeps who has died, and who was archived, as such', () => {
+    expect(read(ROSA).people[0]).toMatchObject({ died_on: '2021', dates: [{ kind: 'birthday', label: '', date: '--02-09' }], details: [] })
+    expect(read({ ...MARTA, archived: true }).people[0]).toMatchObject({ archived: true, circles: ['Family', 'Friends'] })
   })
 
   it('leaves out what has the wrong shape, and cuts what is too long', () => {

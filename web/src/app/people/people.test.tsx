@@ -7,7 +7,7 @@ import { api, ApiError } from '../../lib/api'
 import { addDaysISO, logicalToday } from '../../lib/dates'
 import { db, useDatabase } from '../../lib/db'
 import { mutate, resetDeviceId } from '../../lib/ops'
-import { addTaskWith, createPerson, tiePeople } from '../../lib/personActions'
+import { archivePerson, addTaskWith, createPerson, tiePeople } from '../../lib/personActions'
 import { setPeopleOn } from '../../lib/peoplePrefs'
 import { setCurrentUserId } from '../../lib/sharing'
 import type { CalendarConnection, CalendarEvent } from '../../lib/types'
@@ -276,6 +276,34 @@ describe('In touch', () => {
     await click(r.container.querySelector('[data-person-heard]')!)
     await waitFor(() => !r.container.querySelector('[data-person-heard]'), 'heard today')
     await r.unmount()
+  })
+
+  it('archives somebody out of the lists and back, and asks nothing of who has died', async () => {
+    await setPeopleOn(true)
+    await say('Tom', {})
+    const mum = await say('Mum', { every: 7, heard_on: addDaysISO(today, -9), dates: [{ kind: 'birthday', label: '', date: `1950${today.slice(4)}` }] })
+    await archivePerson((await db.people.get(mum))!, true)
+    const r = await render(<PeopleScreen />)
+    const rows = () => [...r.container.querySelectorAll('[data-person-row]')].map((x) => x.textContent)
+    await waitFor(() => !!r.container.querySelector('[data-people-archived]'), 'the list')
+    expect(rows()).toHaveLength(1)
+    expect(rows()[0]).toContain('Tom')
+    await click(r.container.querySelector('[data-people-archived]')!)
+    await waitFor(() => rows().length === 2, 'archived too')
+    expect(rows()[1]).toContain('Mum')
+    await r.unmount()
+    const page = await render(<PeopleScreen id={mum} />)
+    await waitFor(() => !!page.container.querySelector('[data-person-unarchive]'), 'her page')
+    expect(page.container.querySelector('[data-person-heard]')).toBeNull()
+    await click(page.container.querySelector('[data-person-unarchive]')!)
+    await waitFor(() => !!page.container.querySelector('[data-person-heard]'), 'back')
+    await mutate('person', mum, { died_on: '2021' })
+    await waitFor(() => !!page.container.textContent?.includes('Died 2021'), 'died')
+    expect(page.container.querySelector('[data-person-heard]')).toBeNull()
+    await page.unmount()
+    const day = await render(<TodayPeople today={today} />)
+    expect(day.container.querySelector('[data-today-person]')).toBeNull()
+    await day.unmount()
   })
 
   it('keeps a birthday without a year, and does not save a day that is none', async () => {

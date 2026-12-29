@@ -26,6 +26,9 @@ export function livePeople(rows: readonly Person[]): Person[] {
   return rows.filter((p) => !p.deleted_at && !!p.name).sort((a, b) => collator.compare(a.name, b.name) || (a.id < b.id ? -1 : 1))
 }
 
+/** Those not archived: whom the lists show and a task can be given to. */
+export const currentPeople = (people: readonly Person[]): Person[] => people.filter((p) => !p.archived)
+
 /** The saved people a link can name: those whose name this device can read (people-in-notes D2). */
 export const namedPeople = (rows: readonly Person[]): Person[] => livePeople(rows).filter((p) => !p._e2ee?.raw?.name)
 

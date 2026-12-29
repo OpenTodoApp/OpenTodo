@@ -4,6 +4,7 @@ import { assigneeWithUndo, togglePersonWithUndo, waitingOnPersonWithUndo, waitin
 import { usePersons } from './people/usePeopleModel'
 import { WaitingOnThem } from '../lib/waitingOnThem'
 import { personKey } from '../lib/persons'
+import { isAway } from '../lib/touch'
 import { taskPeople, waitingOn } from '../lib/people'
 import { assigneeOptions, memberName } from '../lib/sharing'
 import { PersonAvatar } from './PersonAvatar'
@@ -105,7 +106,7 @@ export function AssigneePicker({ taskId, userId, onClose, inline = false, outsid
     const known = new Set(keep.flatMap((p) => [personKey(p.name), personKey(p.nickname)]))
     const list = waiting && !saved && !names.some((n) => personKey(n) === personKey(waiting)) ? [waiting, ...names] : names
     return [
-      ...keep.map((p) => ({ id: p.id, name: p.name, email: p.nickname ?? '', outside: true, saved: p })),
+      ...keep.filter((p) => !isAway(p)).map((p) => ({ id: p.id, name: p.name, email: p.nickname ?? '', outside: true, saved: p })),
       // A name several saved people share stays: it is on this task and names none of them.
       ...list.filter((name) => !known.has(personKey(name)) || (!saved && personKey(name) === personKey(waiting))).map((name) => ({ id: `${OUTSIDE}${name}`, name, email: '', outside: true })),
     ]

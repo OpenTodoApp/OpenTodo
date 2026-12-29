@@ -75,6 +75,9 @@ export function tieWords(kind: string, name: string): string {
 
 export const dateLabel = (d: PersonDate): string => (d.kind === 'birthday' ? t('Birthday') : d.label)
 
+/** "Died 3 May 2021", "Died 2021", or only "Died" when the day is not known; empty while they live. */
+export const diedWords = (on: string | undefined): string => (!on ? '' : on === 'yes' ? t('Died') : t('Died {day}', { day: dayWords(on) }))
+
 /** What a day makes when it comes: "turns 41" for a birthday, "3 years" for another one; empty without a year. */
 export const yearsWords = (d: NextDate): string =>
   d.years < 1 ? '' : d.kind === 'birthday' ? t('turns {n}', { n: d.years }) : t('{n, plural, one {# year} other {# years}}', { n: d.years })

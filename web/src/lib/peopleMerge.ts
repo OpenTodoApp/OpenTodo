@@ -41,7 +41,7 @@ export const readable = (p: Person): boolean => !Object.keys(p._e2ee?.raw ?? {})
 
 /** The pairs that may be one person, by name; the one saved first comes first in a pair (D1). */
 export function maybeSame(rows: readonly Person[]): [Person, Person][] {
-  const people = livePeople(rows).filter(readable)
+  const people = livePeople(rows).filter((p) => !p.archived && readable(p))
   const names = new Map(people.map((p) => [p.id, wordsOf(p.name)]))
   const at = new Map(people.map((p, i) => [p.id, i]))
   const groups = new Map<string, Person[]>()
@@ -112,6 +112,8 @@ export interface MergedPerson {
   quiet_until: string | null
   every: number | null
   pinned: boolean
+  archived: boolean
+  died_on: string
   private: boolean
   merged_ids: string[]
   distinct_ids: string[]
@@ -138,7 +140,7 @@ export function mergedPerson(keep: Person, other: Person): MergedPerson | null {
     timezone: keep.timezone || (same(lives_in, other.lives_in ?? '') ? other.timezone ?? '' : ''),
     circle_ids: unique([...(keep.circle_ids ?? []), ...(other.circle_ids ?? [])], String),
     heard_on: later(keep.heard_on, other.heard_on), quiet_until: later(keep.quiet_until, other.quiet_until), every: keep.every ?? other.every ?? null,
-    pinned: !!(keep.pinned || other.pinned), private: !!(keep.private || other.private),
+    pinned: !!(keep.pinned || other.pinned), archived: !!(keep.archived && other.archived), died_on: keep.died_on || other.died_on || '', private: !!(keep.private || other.private),
     merged_ids: unique([...(keep.merged_ids ?? []), other.id, ...(other.merged_ids ?? [])], String),
     distinct_ids: unique([...(keep.distinct_ids ?? []), ...(other.distinct_ids ?? [])], String).filter((id) => id !== keep.id && id !== other.id).slice(-MOST.ids),
   }

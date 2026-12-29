@@ -46,6 +46,12 @@ A task that already waits on a typed name appears on the page of the one person 
 
 When two people may be the same, because of their name, an email address or a number, People asks above the list. **Compare** shows them side by side: choose the **Name to keep**, then **Merge**. Everything else of both stays, with the tasks, ties and links in notes; another name or town goes under **To remember**. **Two different people** is remembered, and nobody is ever merged without you. ⋯ → **Merge with…** on someone's page merges two that were not suggested. Undo brings both back.
 
+## People you no longer see
+
+⋯ → **Archive** on someone's page takes them out of the lists, Orbit, Today and the pickers, with everything you kept. **Archived**, at the end of **Everyone**, holds them; a search finds them too, and **Unarchive** on their page brings them back.
+
+When somebody has died, choose **Died** under **Dates** in their form and give the day, only the year, or neither. They stay in People, but their birthday no longer comes up and nothing asks you to be in touch.
+
 ## In your notes
 
 Type `[[` and a name in a note of your own to link to someone: `[[ada` offers Ada Rossi, and the link opens her page and follows her name. In a shared project's notes nobody is offered. With People off, or once you delete her, the link reads as plain muted text. Under your open tasks with someone, their page lists the **Notes** that link to them, and under **Unlinked mentions** those that only name them; **Link** links the name, except in a shared project's note. More in [Link notes, tasks and projects](note-links.md).
@@ -110,11 +116,11 @@ Your server fetches the contacts for your device and keeps neither them nor the 
 - **iCloud**: on icloud.com open Contacts, select the contacts, then Export vCard.
 - **Google**: on contacts.google.com choose Export, then vCard. Google and Outlook contacts come in as a file only.
 
-**From OpenTodo People**: in that app, open Settings → Your data and download **Everything** (JSON), then choose **OpenTodo People (.json)…** here. Everyone who is not here yet is chosen, with their circles, ties, dates and gift ideas. What was open with them becomes tasks, and the fields you made become details. The diary and photos are not brought over, nor is anything already done. Someone with a private note is hidden from AI apps, and the note stays under To remember. Importing the same file again adds only who is missing.
+**From OpenTodo People**: in that app, open Settings → Your data and download **Everything** (JSON), then choose **OpenTodo People (.json)…** here. Everyone who is not here yet is chosen, with their circles, ties, dates and gift ideas. What was open with them becomes tasks, and the fields you made become details. Whoever was archived or has died stays so. The diary and photos are not brought over, nor is anything already done. Someone with a private note is hidden from AI apps, and the note stays under To remember. Importing the same file again adds only who is missing.
 
 ## Who can see them
 
-People are yours alone: they sync to your devices and never to other members, not even for a task in a shared project. With [end-to-end encryption](e2ee.md) on, names, contact details, notes, dates, gift ideas, places, details, what a tie is and the names of circles are encrypted; who is tied to whom, the day you were last in touch and every rhythm are not. AI apps see them only when you say so, below. The guests of your calendar's events are kept on your server with the events, as readable as their titles, only while People is on, and shown to you alone, not to people you [share a calendar](shared-calendars.md) with. Your [export](import-export.md) holds your people, and importing it brings them back.
+People are yours alone: they sync to your devices and never to other members, not even for a task in a shared project. With [end-to-end encryption](e2ee.md) on, names, contact details, notes, dates, when they died, gift ideas, places, details, what a tie is and the names of circles are encrypted; who is tied to whom, the day you were last in touch, who is archived and every rhythm are not. AI apps see them only when you say so, below. The guests of your calendar's events are kept on your server with the events, as readable as their titles, only while People is on, and shown to you alone, not to people you [share a calendar](shared-calendars.md) with. Your [export](import-export.md) holds your people, and importing it brings them back.
 
 ## Let AI apps see them
 
@@ -122,4 +128,4 @@ AI apps you connect see nobody until you turn on **Settings → AI → AI apps �
 
 ## From the terminal and the API
 
-[`ot people`](cli.md#people) lists, adds and changes people, links tasks to them, ties them to each other, finds and merges duplicates, keeps circles, sets a rhythm, pauses someone, says whom to hear from, lists the notes about someone and brings in contacts from an address book; the [HTTP API](api.md#people) does the same with a full-access token.
+[`ot people`](cli.md#people) lists, adds and changes people, links tasks to them, ties them to each other, finds and merges duplicates, keeps circles, sets a rhythm, pauses or archives someone, says whom to hear from, lists the notes about someone and brings in contacts from an address book; the [HTTP API](api.md#people) does the same with a full-access token.

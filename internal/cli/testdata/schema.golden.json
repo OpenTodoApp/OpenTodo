@@ -1918,6 +1918,11 @@
           "description": "a line of your own, \"Shoe size=42\" (repeatable; replaces the ones they have; empty for none)"
         },
         {
+          "name": "died",
+          "type": "string",
+          "description": "the day or year they died, or yes when you do not know it; empty for none"
+        },
+        {
           "name": "pin",
           "type": "bool",
           "description": "keep them at the top of People"
@@ -1926,6 +1931,31 @@
           "name": "unpin",
           "type": "bool",
           "description": "stop keeping them at the top"
+        }
+      ],
+      "writes": true,
+      "destructive": false,
+      "dry_run": true,
+      "idempotency_key": false,
+      "output_schema": {
+        "$ref": "#/schemas/person"
+      }
+    },
+    {
+      "name": "people archive",
+      "summary": "take a person out of the lists with everything kept, or bring them back with --undo",
+      "args": [
+        {
+          "name": "ref",
+          "required": true,
+          "repeatable": true
+        }
+      ],
+      "flags": [
+        {
+          "name": "undo",
+          "type": "bool",
+          "description": "bring an archived person back"
         }
       ],
       "writes": true,
@@ -2154,6 +2184,11 @@
           "description": "a line of your own, \"Shoe size=42\" (repeatable; replaces the ones they have; empty for none)"
         },
         {
+          "name": "died",
+          "type": "string",
+          "description": "the day or year they died, or yes when you do not know it; empty for none"
+        },
+        {
           "name": "pin",
           "type": "bool",
           "description": "keep them at the top of People"
@@ -2239,7 +2274,13 @@
       ],
       "summary": "list the people you keep, by name",
       "args": [],
-      "flags": [],
+      "flags": [
+        {
+          "name": "archived",
+          "type": "bool",
+          "description": "the archived people instead"
+        }
+      ],
       "writes": false,
       "destructive": false,
       "dry_run": false,
@@ -6170,6 +6211,14 @@
         },
         "pinned": {
           "type": "boolean"
+        },
+        "archived": {
+          "type": "boolean",
+          "description": "out of the lists, with everything kept"
+        },
+        "died_on": {
+          "type": "string",
+          "description": "empty while they live, else the day or year they died, or yes when it is not known"
         },
         "private": {
           "type": "boolean",

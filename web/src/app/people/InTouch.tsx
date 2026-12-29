@@ -5,8 +5,8 @@ import { agoWords } from '../../lib/ago'
 import { addDaysISO, formatDate } from '../../lib/dates'
 import { t } from '../../lib/i18n'
 import { addMonths } from '../../lib/nlp/dates'
-import { heardFrom, pausePerson, setRhythm } from '../../lib/personActions'
-import { circlesEvery, daysSince, everyOf, heardDays, pausedUntil } from '../../lib/touch'
+import { archivePerson, heardFrom, pausePerson, setRhythm } from '../../lib/personActions'
+import { circlesEvery, daysSince, everyOf, heardDays, isAway, pausedUntil } from '../../lib/touch'
 import type { Circle, Person } from '../../lib/types'
 import type { UndoableResult } from '../../lib/undoActions'
 import { Button, Dialog, Icon, Menu, MenuItem } from '../../ui'
@@ -14,7 +14,7 @@ import { act } from '../actionError'
 import { showUndoToast } from '../bulk/toastStore'
 import { DateField } from '../datetime/DateField'
 import { useToday } from '../useViews'
-import { everyWords, rhythmsWith } from './words'
+import { diedWords, everyWords, rhythmsWith } from './words'
 
 const run = (p: Promise<UndoableResult>) => act(p.then((r) => { if (r.entry) showUndoToast(r.label, r.entry.id) }))
 
@@ -57,6 +57,17 @@ function Pause({ person, today }: { person: Person; today: string }) {
         </Dialog>
       )}
     </>
+  )
+}
+
+/** Under their name, why nothing asks to hear from them: they died, or are archived, which one tap takes back. */
+export function Away({ person }: { person: Person }) {
+  if (!isAway(person)) return null
+  return (
+    <div className="mb-4 flex min-h-8 flex-wrap items-center gap-x-3 px-1 text-body text-muted @lg:px-4" data-person-away>
+      <span>{[diedWords(person.died_on), person.archived && t('Archived')].filter(Boolean).join(' · ')}</span>
+      {person.archived && <Button size="sm" onClick={() => run(archivePerson(person, false))} data-person-unarchive>{t('Unarchive')}</Button>}
+    </div>
   )
 }
 

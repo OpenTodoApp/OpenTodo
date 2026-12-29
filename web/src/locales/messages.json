@@ -2371,6 +2371,7 @@
   "Archive": [
     "web/src/app/ArchivePrompt.tsx",
     "web/src/app/menus/projectMenu.tsx",
+    "web/src/app/people/PersonPage.tsx",
     "web/src/app/projectBulk.tsx",
     "web/src/app/review/ProjectWalk.tsx"
   ],
@@ -2417,6 +2418,8 @@
     "web/src/app/ProjectsView.tsx",
     "web/src/app/notes/NoteRow.tsx",
     "web/src/app/notes/NoteSheet.tsx",
+    "web/src/app/people/InTouch.tsx",
+    "web/src/app/people/PeopleScreen.tsx",
     "web/src/lib/rules/sentence.ts"
   ],
   "Archived projects": [
@@ -3031,8 +3034,7 @@
   "Birthday": [
     "web/src/app/people/DateLine.tsx",
     "web/src/app/people/PersonForm.tsx",
-    "web/src/app/people/words.ts",
-    "web/src/lib/peopleFile.ts"
+    "web/src/app/people/words.ts"
   ],
   "Blocked": [
     "web/src/app/NotificationsSettings.tsx",
@@ -6041,7 +6043,12 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "Died": [
-    "web/src/lib/peopleFile.ts"
+    "web/src/app/people/DateLine.tsx",
+    "web/src/app/people/PersonForm.tsx",
+    "web/src/app/people/words.ts"
+  ],
+  "Died {day}": [
+    "web/src/app/people/words.ts"
   ],
   "Dinner is on me": [
     "web/src/app/habits/partners/PartnerMessages.tsx"
@@ -23679,7 +23686,9 @@
     "web/src/app/FieldsDialog.tsx"
   ],
   "Unarchive": [
-    "web/src/app/Sections.tsx"
+    "web/src/app/Sections.tsx",
+    "web/src/app/people/InTouch.tsx",
+    "web/src/app/people/PersonPage.tsx"
   ],
   "Unassign": [
     "web/src/app/rules/RuleFields.tsx"
@@ -29557,8 +29566,14 @@
   "{name} answered about <task>{title}</task>": [
     "web/src/app/Briefing.tsx"
   ],
+  "{name} archived": [
+    "web/src/lib/personActions.ts"
+  ],
   "{name} assigned you a task": [
     "web/src/push-sw.js"
+  ],
+  "{name} back in People": [
+    "web/src/lib/personActions.ts"
   ],
   "{name} can sign in again.": [
     "web/src/app/UsersPanel.tsx"
