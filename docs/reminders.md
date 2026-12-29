@@ -51,7 +51,7 @@ For something you must not miss, open a reminder's menu and choose **Urgent**: t
 
 ## End-to-end encryption
 
-For an account with [end-to-end encryption](e2ee.md) the server never puts a title or a due in a push, even for devices that opted in to titles: it cannot read it, and ciphertext would be useless. A browser's notification and the in-app reminder toasts show both from the device's own decrypted copy. In the Android and iPhone apps a notification only says that there is a reminder, until you turn on **Settings → Notifications → Show decrypted task titles** on that phone; the names can then show on its lock screen, and the server still gets none of them.
+For an account with [end-to-end encryption](e2ee.md) the server never puts a title or a due in a push, even for devices that opted in to titles: it cannot read it, and ciphertext would be useless. A browser's notification and the in-app reminder toasts show both from the device's own decrypted copy. In the Android and iPhone apps a notification only says that there is a reminder, until you turn on **Settings → Notifications → Push notifications → Show decrypted task titles** on that phone; the names can then show on its lock screen, and the server still gets none of them.
 
 ## For operators
 
