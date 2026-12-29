@@ -34,7 +34,14 @@ function readPreset(text: string, search: string) {
   return { text, workspace, project, labels, priority, due }
 }
 
-export async function preparePreset(title: string, search: string): Promise<Draft> {
+/** The web sheet reports errors through its normal action handler. The native sheet receives the error code. */
+export async function presetText(title: string, search: string): Promise<string> {
+  const draft = await preparePreset(title, search)
+  if ('error' in draft) throw new Error(draft.message)
+  return draft.text
+}
+
+async function preparePreset(title: string, search: string): Promise<Draft> {
   const preset = readPreset(title, search)
   const enc = encryptionSnapshot()
   if (enc.enabled && !enc.unlocked) return { error: 'locked', message: t('Unlock your tasks') }

@@ -256,18 +256,25 @@ export function takeQuickAddDraft(): { text: string; dismissed: readonly Span[] 
   return draft
 }
 
-const PRESET_KEYS = ['workspace', 'project', 'label', 'priority', 'due']
-
 /** Handles the shell's address action, if any, and removes it from the address. Returns what it did. */
 export async function handleShellUrl(openQuickAdd: (list?: AddList) => boolean, loc: Location = location, hist: History = history, synced: () => Promise<void> = afterFirstSync): Promise<ShellUrlAction> {
-  const action = shellUrlAction(loc.search, loc.pathname)
+  const search = loc.search
+  const action = shellUrlAction(search, loc.pathname)
   if (!action) return null
-  const p = new URLSearchParams(loc.search)
+  const p = new URLSearchParams(search)
   for (const k of ['reminder', 'action', 'add', 'complete']) p.delete(k)
   if (action.kind === 'reminder') p.delete('at')
-  // Keep the original search until the preset reader has loaded. Remove its fields from the address now.
-  const preset = action.kind === 'add' && PRESET_KEYS.some((key) => p.has(key)) ? loc.search : null
-  if (action.kind === 'add') for (const k of ['id', 'list', ...PRESET_KEYS]) p.delete(k)
+  // Strip preset fields before loading their reader. Plain Add opens synchronously.
+  let preset = false
+  if (action.kind === 'add') {
+    p.delete('id')
+    p.delete('list')
+    for (const key of ['workspace', 'project', 'label', 'priority', 'due']) {
+      if (!p.has(key)) continue
+      preset = true
+      p.delete(key)
+    }
+  }
   const query = p.toString()
   hist.replaceState(hist.state, '', `${loc.pathname}${query ? `?${query}` : ''}${loc.hash}`)
   if (action.kind === 'reminder') {
@@ -307,13 +314,9 @@ export async function handleShellUrl(openQuickAdd: (list?: AddList) => boolean, 
     }
   }
   else {
-    let text = action.text
-    if (preset) {
-      const { preparePreset } = await import('./shellQuickAddPreset')
-      const draft = await preparePreset(action.text, preset)
-      if ('error' in draft) throw new Error(draft.message)
-      text = draft.text
-    }
+    const text = preset
+      ? await import('./shellQuickAddPreset').then((m) => m.presetText(action.text, search))
+      : action.text
     setQuickAddPrefill(text)
     if (!openQuickAdd(action.list)) pendingAdd = null
   }
