@@ -34,7 +34,9 @@ func (w *Worker) graphFor(ctx context.Context, c *Connection) (*Graph, error) {
 	if err != nil {
 		return nil, err
 	}
-	return w.Graph(access), nil
+	g := w.Graph(access)
+	g.ReadOnly = c.ReadOnly
+	return g, nil
 }
 
 // Graph is a Graph client for an access token.

@@ -1,0 +1,1 @@
+- **Editing a person opens in the side panel.** Edit on a person's page shows the form beside the page instead of a dialog over it, and as a sheet from the side on a phone.

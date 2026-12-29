@@ -46,8 +46,8 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `ios-microphone-origin` | The iPhone app grants the microphone to the configured server only, without a second prompt | Shipped in 1.7 |
 | `ios-quick-look` | An attached image or PDF opens in Quick Look in the iPhone app, without saving it first | Shipped in 1.7 |
 | `ios-web-location` | "Use my location" in a task's location editor works in the iPhone app | In progress (5 of 6) |
-| `home-assistant-zones` | Home Assistant's zones as saved locations, kept in step by Home Assistant; built, the integration's side follows | In progress (6 of 8) |
-| `address-search-key` | A new location's address is looked up as you type and fills its coordinates; results near you first; address search through Geoapify with the owner's own API key | In progress (8 of 9) |
+| `home-assistant-zones` | Home Assistant's zones as saved locations, kept in step by Home Assistant; built, the integration's side follows | In progress (7 of 8) |
+| `address-search-key` | A new location's address is looked up as you type and fills its coordinates; results near you first; address search through Geoapify with the owner's own API key | Shipped in 1.33 |
 | `click-selects-title` | One click rule in every list: a first click selects the row (and shows it beside the list), a second click edits its title, `a` adds a subtask after a click; the device setting went, and the account's "Click a task to" (`click-default`) keeps Open details | Shipped in 1.18 |
 | `day-manual-order` | Arrange a day by hand in Today (any grouping) and Upcoming, one order for both; a day's tasks by part of the day under Due date | Shipped in 1.8 |
 | `new-project-top-level` | New project in the sidebar starts at the top level, whatever project is on screen | Shipped in 1.7 |
@@ -314,7 +314,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `task-group-separators` | Wide One line and Detailed lists show a faint separator between top-level task groups | Shipped in 1.6 |
 | `p3-completion-outline` | Open P3 tasks use an empty blue completion circle | Shipped in 1.7 |
 | `priority-row-details` | Choose whether One line and Detailed rows show priority details while keeping the priority circle and accessible announcement | Shipped in 1.25 |
-| `settings-calm` | Settings has fewer, calmer pages: Layout, Language and region on one page, Calendars with tabs, Server Defaults, one theme list at a time, one `Invite someone` action, and heavy settings behind a toggle or a `Configure…` dialog | In progress (5 of 22) |
+| `settings-calm` | Settings has fewer, calmer pages: Layout, Language and region on one page, Calendars with tabs, Server Defaults, one theme list at a time, one `Invite someone` action, and heavy settings behind a toggle or a `Configure…` dialog | In progress (7 of 22) |
 | `close-the-day-wizard` | Close the day takes the weekly review's stepper and step card, an Undo on every step and after the close, ticks on What got done that reopen, and a compact row menu | Shipped in 1.13 |
 | `date-dialog-calendar` | "Date for N tasks" shows the month calendar under its field at once, on the tasks' shared upcoming date | Shipped in 1.13 |
 | `quick-filters` | A list's Filter button opens a compact menu: quick filters on one line, Custom… for a query in place (also in the Inbox and Today), and your own choice and order of quick filters | Shipped in 1.13 |
