@@ -11,7 +11,7 @@ order: 51
 
 <picture><source srcset="images/repeat-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/repeat-light.webp" alt="The When editor on its Repeat tab: one-click rules, the rule every monday with its next three dates, the Skip and This occurrence only buttons, and Track as a habit."></picture>
 
-A repeat rule is typed into the **Repeat** field of a task, as described in [Recurring tasks and reminders](recurring-and-reminders.md#make-a-task-repeat). This page lists the rules and explains what happens to each occurrence.
+A repeat rule is chosen under **Repeat** → **Custom…**, by tapping the words of its sentence, or typed after **Type a rule instead**, as described in [Recurring tasks and reminders](recurring-and-reminders.md#make-a-task-repeat). Both write the same rule. This page lists the rules and explains what happens to each occurrence.
 
 ## Rules you can write
 

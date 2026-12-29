@@ -10,7 +10,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { shellGeofences } from './geofences'
-import { ackCaptures, allowUrgentAlarms, announcePainted, appLock, backgroundDone, forgetShellData, onRootBack, openAlarmSettings, ROOT_BACK_EVENT, setSystemBars, shellHaptic, shellVisible, takeOverPull, readCaptures, type OpenTodoShell, type ShellCapability, type ShellCapture, type ShellGeofencePayload, type ShellHaptic } from './shell'
+import { ackCaptures, addToPhone, allowUrgentAlarms, announcePainted, appLock, backgroundDone, forgetShellData, onRootBack, openAlarmSettings, ROOT_BACK_EVENT, setSystemBars, shellHaptic, shellVisible, takeOverPull, readCaptures, type OpenTodoShell, type ShellCapability, type ShellCapture, type ShellGeofencePayload, type ShellHaptic, type ShellPlace } from './shell'
 import { fileChunks } from './saveFile'
 import { shellUrlAction } from './shellActions'
 import { parsePushState, parsePushSubscription, pushState, pushSubscribe, pushUnsubscribe } from './shellPush'
@@ -494,7 +494,7 @@ function haptics() {
  * has a screen" from `links`, so no background run may list anything of visibleOnly.
  */
 function capabilities() {
-  const visibleOnly = ['share', 'links', 'obsidian-links', 'app-links', 'system-bars', 'microphone', 'files', 'haptics', 'completion-sound', 'alarm-settings', 'urgent-alarms', 'first-paint', 'focus', 'quick-add-notification', 'surfaces', 'frame', 'root-back', 'battery-settings']
+  const visibleOnly = ['share', 'links', 'obsidian-links', 'app-links', 'system-bars', 'microphone', 'files', 'haptics', 'completion-sound', 'alarm-settings', 'urgent-alarms', 'first-paint', 'focus', 'quick-add-notification', 'surfaces', 'frame', 'root-back', 'battery-settings', 'add-tile']
   const backgroundOnly = ['background']
   const both = ['reminders', 'widgets', 'workspace-lists', 'push']
   const called: string[] = []
@@ -506,7 +506,7 @@ function capabilities() {
   const background = { shellVisible: shellVisible(), openAlarmSettings: openAlarmSettings(), allowUrgentAlarms: allowUrgentAlarms(), backgroundDone: backgroundDone() }
   delete window.opentodoShell
   return {
-    description: 'Capabilities by kind of run (shell-reminders-on): visibleOnly is listed only by the app a person sees (biometric, app-lock and geofences depend on the device and the store build and are not listed here), backgroundOnly only by a background run, both by either. methods names the capability each new method needs; expect is what the web app does in each run.',
+    description: 'Capabilities by kind of run (shell-reminders-on): visibleOnly is listed only by the app a person sees (biometric, app-lock, add-widget and geofences depend on the device and the store build and are not listed here), backgroundOnly only by a background run, both by either. methods names the capability each new method needs; expect is what the web app does in each run.',
     visibleOnly, backgroundOnly, both,
     methods: { openAlarmSettings: 'alarm-settings', allowUrgentAlarms: 'urgent-alarms', backgroundDone: 'background', playCompletionSound: 'completion-sound', painted: 'first-paint', openBatterySettings: 'battery-settings' },
     expect: { visible, background, called },
@@ -606,6 +606,26 @@ function quickAdd() {
     answers: ['on', 'off', 'denied'],
     replies,
     done: done.map((json) => { const r = json ? (JSON.parse(json) as { added: string[]; failed?: boolean }) : null; return { json: json ?? null, added: r?.added ?? [], failed: r?.failed ?? false } }),
+  }
+}
+
+/** fastest-capture D3: the places the web app asks for, captured from the real calls, and the answers it reads. */
+async function addToPhoneCalls() {
+  const calls: string[] = []
+  const shellOf = (capabilities: string[], answer: string): OpenTodoShell => ({ bridge: 1, platform: 'android', app: '1.34.0', capabilities, addToPhone: (place: string) => { calls.push(place); return answer } })
+  window.opentodoShell = shellOf(['add-tile', 'add-widget'], 'added')
+  const added = [await addToPhone('tile'), await addToPhone('widget')]
+  window.opentodoShell = shellOf([], 'added')
+  // A shell that does not list the capability is never called.
+  const unlisted = await addToPhone('tile')
+  delete window.opentodoShell
+  if (!added.every(Boolean) || unlisted) throw new Error('addToPhone reads "added" only from a shell that lists the place')
+  return {
+    description: 'Add to the phone (fastest-capture D3): the visible Android app lists add-tile from Android 13 and add-widget where the launcher can ask. The web app calls the method with one of calls when the person presses Add; the shell asks the system and answers one of answers. An unknown place is answered not-added.',
+    capabilities: { tile: 'add-tile', widget: 'add-widget' } satisfies Record<ShellPlace, ShellCapability>,
+    method: 'addToPhone' as const,
+    calls,
+    answers: ['added', 'not-added'],
   }
 }
 
@@ -1037,7 +1057,7 @@ afterEach(() => {
 
 describe('Android bridge fixtures', () => {
   it('are current (mobile/contract/fixtures)', async () => {
-    const want: Record<string, string> = { 'app-lock.json': text(await appLockCalls()), 'actions.json': text(actions()), 'external-links.json': text(externalLinks()), 'app-links.json': text(appLinks()), 'system-bars.json': text(systemBars()), 'save-file.json': text(saveFileCalls()), 'haptics.json': text(haptics()), 'capabilities.json': text(capabilities()), 'pull.json': text(pull()), 'painted.json': text(painted()), 'push-bridge.json': text(pushBridge()), 'scroll-top.json': text(scrollTop()), 'root-back.json': text(rootBack()), 'quick-add-notification.json': text(quickAdd()), 'capture-queue.json': text(await captureQueue()) }
+    const want: Record<string, string> = { 'app-lock.json': text(await appLockCalls()), 'actions.json': text(actions()), 'external-links.json': text(externalLinks()), 'app-links.json': text(appLinks()), 'system-bars.json': text(systemBars()), 'save-file.json': text(saveFileCalls()), 'haptics.json': text(haptics()), 'capabilities.json': text(capabilities()), 'pull.json': text(pull()), 'painted.json': text(painted()), 'push-bridge.json': text(pushBridge()), 'scroll-top.json': text(scrollTop()), 'root-back.json': text(rootBack()), 'quick-add-notification.json': text(quickAdd()), 'capture-queue.json': text(await captureQueue()), 'add-to-phone.json': text(await addToPhoneCalls()) }
     for (const [name, f] of Object.entries({ ...fixtures(), ...focusFixtures(), ...countsFixtures(), ...todayFixtures(), ...listFixtures(), ...quickAddFixtures(), ...taskSheetFixtures(), ...sidebarFixtures(), ...findFixtures(), ...channelFixtures(), ...themeFixtures() })) want[name] = text(f)
     if (update) {
       mkdirSync(dir, { recursive: true })

@@ -21,7 +21,7 @@ import { AppearancePreview, SettingsWithPreview } from './AppearancePreview'
 import { SettingsDetailRow } from './SettingsDetailRow'
 import { BackupsPanel } from './BackupsPanel'
 import { AddPositionSection, QuickAddSettingsSection } from './QuickAddSettings'
-import { QuickAddNotificationSection } from './QuickAddNotificationSettings'
+import { FastestCaptureSection } from './FastestCapture'
 import { DefaultRemindersSection, ReminderCardsSection, RemindersPreview, ReminderSoundSection } from './DefaultRemindersSettings'
 import { RoutineRunsSection } from './routines/RoutineRunsSection'
 import { VoiceSettingsSection } from './VoiceSettings'
@@ -153,10 +153,10 @@ const PAGES: Record<string, (p: PageProps) => ReactNode> = {
   'notifications/push': ({ demo }) => <><DemoDisabled on={demo}><NotificationsSettings /></DemoDisabled><Suspense fallback={null}><LocationRemindersSection /></Suspense><AppBadgeSection /><RoutineRunsSection /></>,
   'notifications/channels': ({ user, demo }) => <DemoDisabled on={demo}><NotificationChannelsCard isOwner={user.role === 'owner'} /></DemoDisabled>,
   'notifications/digest': ({ demo }) => <DemoDisabled on={demo}><DigestCard /></DemoDisabled>,
-  // The Android app's quick-add notification (android-quick-add-notification): only where the shell offers it.
+  // The device's own ways first (fastest-capture); absent where there are none.
   'capture/quick-add': () => (
     <>
-      <QuickAddSettingsSection /><AddPositionSection /><QuickAddNotificationSection />
+      <FastestCaptureSection /><QuickAddSettingsSection /><AddPositionSection />
       <SettingsCard title={t('Other ways in')} id="capture-other">
         <SettingsDetailRow section="capture" page="voice" label={t('Voice capture')} />
         <SettingsDetailRow section="capture" page="browser" label={t('Bookmarklet and extension')} />

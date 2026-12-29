@@ -79,6 +79,8 @@ async function checkedOf(root: ParentNode) {
 describe.each([1280, 390])('completed calendar tasks at %i px', (width) => {
   it.each(Object.entries(modes))('%s defaults off, includes completed work only when enabled and keeps capacity unchanged', async (_mode, view) => {
     viewport(width)
+    // On a phone the date-only tasks fold into one line until opened (calm-calendar D2): opened on this device.
+    localStorage.setItem('calendar.laneFold', 'open')
     const open = await createTask({ title: 'Still to do', due: { date: DATE, time: '10:00' }, estimate_minutes: 30 })
     const done = await createTask({ title: 'Already done', due: { date: DATE, time: '09:00' }, estimate_minutes: 180 })
     const lane = await createTask({ title: 'Finished all day', due: { date: DATE } })

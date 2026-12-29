@@ -1,5 +1,5 @@
 // Generated settings index & ranking tests (OpenSpec change settings-rethink).
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { SETTINGS_COPY, SETTINGS_SEARCH_SUGGESTIONS, type CardCopyEntry, type SettingsCopyId } from '../lib/settingsCopy'
 import type { User } from '../lib/types'
 import { CARD_LOCATIONS, searchSettingsRanked, visibleEntries } from './settingsIndex'
@@ -22,6 +22,9 @@ export function indexProblems(entries = visibleEntries(owner)): string[] {
   }
   return problems
 }
+
+// Every device's ways at once: which of them a device has is fastestCapture.test.tsx's.
+vi.mock('../lib/captureWays', async (load) => { const m = await load<typeof import('../lib/captureWays')>(); return { ...m, captureWays: () => m.CAPTURE_WAYS } })
 
 describe('generated settings index', () => {
   it('maps every SETTINGS_COPY card and has a valid section, page and anchor for every entry', () => {

@@ -166,6 +166,8 @@ describe('WhenControl', () => {
     expect(seg('repeat').querySelector('[data-rule-words]')!.textContent).toBe('Every week on Thursday')
     from = await mark()
     await click(seg('repeat').querySelector('[data-preset="custom"]')!)
+    await waitFor(() => !!seg('repeat').querySelector('[data-repeat-mode="type"]'), 'Type a rule instead')
+    await click(seg('repeat').querySelector('[data-repeat-mode="type"]')!)
     await waitFor(() => !!seg('repeat').querySelector('input[aria-label="Repeat rule"]'), 'the rule field')
     const input = seg('repeat').querySelector('input[aria-label="Repeat rule"]') as HTMLInputElement
     await type(input, 'every week')
@@ -175,6 +177,80 @@ describe('WhenControl', () => {
     expect(Object.keys(fields)).toEqual(['recurrence'])
     expect((await db.tasks.get(id))!.recurrence).toBeTruthy()
     await unmount()
+  })
+
+  // OpenSpec change repeat-rule-pickers: Custom… builds the rule with words to tap, locally first.
+  describe('Custom… with choices', () => {
+    const word = (seg: HTMLElement, label: string) => seg.querySelector<HTMLButtonElement>(`[data-word="${label}"]`)!
+    const custom = async (seg: (n: string) => HTMLElement) => {
+      await click(seg('repeat').querySelector('[data-preset="custom"]')!)
+      await waitFor(() => !!seg('repeat').querySelector('[data-repeat-sentence]'), 'the sentence')
+    }
+
+    it('two days of the month: every 1st and 10th, with the next dates', async () => {
+      const id = await createTask({ title: 'Pay rent', due: { date: '2026-10-15' } })
+      const { seg, unmount } = await mount(id, 'repeat')
+      await custom(seg)
+      // Nothing is written until a choice changes.
+      expect((await db.tasks.get(id))!.recurrence).toBeFalsy()
+      await click(word(seg('repeat'), 'How often'))
+      const units = seg('repeat').querySelector('[data-word-choices="often"]')!
+      await click([...units.querySelectorAll('button')].find((b) => b.textContent === 'Months')!)
+      await waitFor(async () => (await db.tasks.get(id))!.recurrence === 'every 15th', 'monthly on the due day')
+      await click(word(seg('repeat'), 'Days'))
+      const days = () => [...seg('repeat').querySelectorAll<HTMLButtonElement>('[data-month-days] button')]
+      await click(days().find((b) => b.textContent === '1')!)
+      await click(days().find((b) => b.textContent === '10')!)
+      await click(days().find((b) => b.textContent === '15')!)
+      await waitFor(async () => (await db.tasks.get(id))!.recurrence === 'every 1st, 10th', 'the 1st and the 10th')
+      await waitFor(() => seg('repeat').querySelector('[data-repeat-sentence] p')!.textContent === 'Every month on days 1 and 10, forever', 'the sentence')
+      await waitFor(() => !!seg('repeat').querySelector('[data-recurrence-preview]'), 'the next dates')
+      expect(seg('repeat').querySelector('[data-recurrence-preview]')!.textContent).toContain('1 Nov')
+      await unmount()
+    })
+
+    it('every six months on the last working day stores what typing stores, as one field', async () => {
+      const id = await createTask({ title: 'Report', due: { date: '2026-10-15' } })
+      const { seg, unmount } = await mount(id, 'repeat')
+      await custom(seg)
+      await click(word(seg('repeat'), 'How often'))
+      const often = seg('repeat').querySelector('[data-word-choices="often"]')!
+      await click([...often.querySelectorAll('button')].find((b) => b.textContent === 'Months')!)
+      const n = often.querySelector('input') as HTMLInputElement
+      await type(n, '6')
+      await click(word(seg('repeat'), 'Days'))
+      const daysBox = seg('repeat').querySelector('[data-word-choices="days"]')!
+      await click([...daysBox.querySelectorAll('button')].find((b) => b.textContent === 'A weekday')!)
+      const select = (label: string) => seg('repeat').querySelector<HTMLSelectElement>(`[data-word-choices="days"] select[data-pick="${label}"]`)!
+      const from = await mark()
+      select('which').value = '-1'; select('which').dispatchEvent(new Event('change', { bubbles: true }))
+      await waitFor(async () => (await db.tasks.get(id))!.recurrence?.includes('last') === true, 'the last')
+      select('day').value = '0'; select('day').dispatchEvent(new Event('change', { bubbles: true }))
+      await waitFor(async () => (await db.tasks.get(id))!.recurrence === 'every 6 months on the last weekday', 'the last working day')
+      expect(Object.keys(await queuedFields(id, from))).toEqual(['recurrence'])
+      await unmount()
+    })
+
+    it('ends after ten times', async () => {
+      const id = await createTask({ title: 'Physio', due: { date: '2026-10-12' } })
+      const { seg, unmount } = await mount(id, 'repeat')
+      await custom(seg)
+      await click(word(seg('repeat'), 'Ends'))
+      const end = seg('repeat').querySelector('[data-word-choices="end"]')!
+      await click([...end.querySelectorAll('button')].find((b) => b.textContent === 'After')!)
+      await waitFor(async () => (await db.tasks.get(id))!.recurrence === 'every monday for 10 times', 'ten Mondays')
+      await unmount()
+    })
+
+    it('a typed rule opens as its choices, and an unreadable one as text', async () => {
+      const id = await createTask({ title: 'Club', due: { date: '2026-10-13' }, recurrence: 'every 2nd tuesday' })
+      const { seg, unmount } = await mount(id, 'repeat')
+      await waitFor(() => !!seg('repeat').querySelector('[data-repeat-sentence]'), 'the sentence')
+      expect(seg('repeat').querySelector('[data-repeat-sentence] p')!.textContent).toBe('Every month on the second Tuesday, forever')
+      await click(seg('repeat').querySelector('[data-repeat-mode="type"]')!)
+      await waitFor(() => !!seg('repeat').querySelector('input[aria-label="Repeat rule"]'), 'the typed field')
+      await unmount()
+    })
   })
 
   it('a preset rule offers Reopen subtasks when it repeats, as Custom does (#3114)', async () => {
@@ -202,6 +278,8 @@ describe('WhenControl', () => {
       const id = await createTask({ title: 'Filter vervangen', due: { date: '2026-10-14' } })
       const { seg, unmount } = await mount(id, 'repeat')
       await click(seg('repeat').querySelector('[data-preset="custom"]')!)
+      await waitFor(() => !!seg('repeat').querySelector('[data-repeat-mode="type"]'), 'Type a rule instead')
+      await click(seg('repeat').querySelector('[data-repeat-mode="type"]')!)
       await waitFor(() => !!seg('repeat').querySelector('input[aria-label]'), 'the rule field')
       const input = seg('repeat').querySelector('input[list="recurrence-suggestions"]') as HTMLInputElement
       expect(input.placeholder).toContain('elke werkdag')
@@ -239,6 +317,8 @@ describe('WhenControl', () => {
       const id = await createTask({ title: 'Bins', due: { date } })
       const { seg, unmount } = await mount(id, 'repeat')
       await click(seg('repeat').querySelector('[data-preset="custom"]')!)
+      await waitFor(() => !!seg('repeat').querySelector('[data-repeat-mode="type"]'), 'Type a rule instead')
+      await click(seg('repeat').querySelector('[data-repeat-mode="type"]')!)
       await waitFor(() => !!seg('repeat').querySelector('input[aria-label="Repeat rule"]'), 'the rule field')
       const input = seg('repeat').querySelector('input[aria-label="Repeat rule"]') as HTMLInputElement
       const from = await mark()
