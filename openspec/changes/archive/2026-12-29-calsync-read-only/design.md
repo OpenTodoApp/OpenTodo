@@ -6,7 +6,7 @@ A side table `calsync_read_only(connection_id)`, a row meaning read-only, like `
 
 ## D2. Becoming read-only
 
-`read_only: true` clears the target exactly as a new target does (links, sync token, CTag and cursors are forgotten, a `calendar_missing`, `calendar_read_only` or `write_refused` stop is cleared), and also removes the calendar-per-project matches and their states and the event edit row. Events written before stay in the calendar as ordinary events, as with a new target or a deleted connection. A `target` removes the row. `read_only` with a `target`, a non-empty `project_calendars`, or `edit_events`/`assistant_edits` set to true while the connection stays read-only is `400 invalid_input`; the audit event names `read_only` among the changed settings.
+`read_only: true` clears the target exactly as a new target does (links, sync token, CTag and cursors are forgotten, a `calendar_missing`, `calendar_read_only` or `write_refused` stop is cleared), and also removes the calendar-per-project matches and their states and the event edit row. Events written before stay in the calendar as ordinary events, as with a new target or a deleted connection. A `target` removes the row. `read_only` with a `target`, a non-empty `project_calendars`, or `edit_events`/`assistant_edits` set to true while the connection stays read-only is `400 invalid_input`; the audit event names `read_only` among the changed settings. Turning it on waits for the connection's cycle or event edit in progress (the worker's per-connection gate), so nothing started with the old client writes after the answer.
 
 ## D3. The cycle
 

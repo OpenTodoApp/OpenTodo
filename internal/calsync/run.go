@@ -202,3 +202,18 @@ func (w *Worker) Rediscover(ctx context.Context, c *Connection) error {
 
 // RememberToken caches a Google access token just obtained (the callback).
 func (w *Worker) RememberToken(connID string, t Token) { w.tokens.put(connID, t) }
+
+// UpdateConnection applies a patch. Making a connection read-only waits for a
+// cycle or an event edit of it in progress (the same gate), so nothing that
+// started with the old client writes to the account after the answer
+// (calsync-read-only).
+func (w *Worker) UpdateConnection(ctx context.Context, userID, id string, p Patch) (*Connection, error) {
+	if p.ReadOnly != nil && *p.ReadOnly {
+		release, err := w.gate.Enter(ctx, InFlight, id)
+		if err != nil {
+			return nil, err
+		}
+		defer release()
+	}
+	return w.Store.Update(ctx, userID, id, p)
+}

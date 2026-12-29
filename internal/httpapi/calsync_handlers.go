@@ -282,7 +282,7 @@ func (s *Server) handlePatchCalendarConnection(w http.ResponseWriter, r *http.Re
 		}
 		changed = append(changed, "calendar_colors")
 	}
-	if _, err := s.calsync.Store.Update(ctx, uid, c.ID, p); err != nil {
+	if _, err := s.calsync.UpdateConnection(ctx, uid, c.ID, p); err != nil {
 		s.internal(w, err)
 		return
 	}
