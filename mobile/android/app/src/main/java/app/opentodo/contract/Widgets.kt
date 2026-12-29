@@ -333,12 +333,14 @@ data class ShellWidgetInbox(
 data class ShellWidgetProject(
     val id: String,
     val name: String? = null,
+    val workspaceId: String? = null,
     val count: Long,
     val tasks: List<ShellWidgetProjectRow>,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("id", id)
         name?.let { put("name", it) }
+        workspaceId?.let { put("workspaceId", it) }
         put("count", count)
         put("tasks", org.json.JSONArray().also { a -> tasks.forEach { a.put(it.toJson()) } })
     }
@@ -348,6 +350,7 @@ data class ShellWidgetProject(
         fun fromJson(o: JSONObject): ShellWidgetProject = ShellWidgetProject(
             id = ContractJson.str(ContractJson.need(o, "id", "ShellWidgetProject.id"), "ShellWidgetProject.id", 0, 200),
             name = o.opt("name")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetProject.name", 0, Int.MAX_VALUE) },
+            workspaceId = o.opt("workspaceId")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetProject.workspaceId", 0, 200) },
             count = ContractJson.long(ContractJson.need(o, "count", "ShellWidgetProject.count"), "ShellWidgetProject.count"),
             tasks = ContractJson.list(ContractJson.need(o, "tasks", "ShellWidgetProject.tasks"), "ShellWidgetProject.tasks", 20) { v, a -> ShellWidgetProjectRow.fromJson(ContractJson.obj(v, a)) },
         )
@@ -407,6 +410,54 @@ data class ShellWorkspaceLists(
     }
 }
 
+/** One workspace for Quick add presets (android-quick-add-presets D1). Locked: id only, no name. */
+data class ShellWidgetWorkspace(
+    val id: String,
+    val name: String? = null,
+    val default: Boolean? = null,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("id", id)
+        name?.let { put("name", it) }
+        default?.let { put("default", it) }
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellWidgetWorkspace = ShellWidgetWorkspace(
+            id = ContractJson.str(ContractJson.need(o, "id", "ShellWidgetWorkspace.id"), "ShellWidgetWorkspace.id", 0, 200),
+            name = o.opt("name")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetWorkspace.name", 0, Int.MAX_VALUE) },
+            default = o.opt("default")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellWidgetWorkspace.default") },
+        )
+
+        fun parse(json: String): ShellWidgetWorkspace = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellWidgetWorkspace"))
+    }
+}
+
+/** One label for Quick add presets (android-quick-add-presets D1). Locked: id only, no name. */
+data class ShellWidgetLabel(
+    val id: String,
+    val name: String? = null,
+    val workspaceId: String? = null,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("id", id)
+        name?.let { put("name", it) }
+        workspaceId?.let { put("workspaceId", it) }
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellWidgetLabel = ShellWidgetLabel(
+            id = ContractJson.str(ContractJson.need(o, "id", "ShellWidgetLabel.id"), "ShellWidgetLabel.id", 0, 200),
+            name = o.opt("name")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetLabel.name", 0, Int.MAX_VALUE) },
+            workspaceId = o.opt("workspaceId")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetLabel.workspaceId", 0, 200) },
+        )
+
+        fun parse(json: String): ShellWidgetLabel = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellWidgetLabel"))
+    }
+}
+
 /** The app icon badge (ios-app-icon-badge D1): the count of each of the next 7 days for this device's Count setting; no counts clears the badge. */
 data class ShellWidgetBadge(
     val counts: Map<String, Long>,
@@ -457,6 +508,8 @@ data class ShellWidgetData(
     val projects: List<ShellWidgetProject>? = null,
     val views: List<ShellWidgetProject>? = null,
     val workspaceLists: List<ShellWorkspaceLists>? = null,
+    val workspaces: List<ShellWidgetWorkspace>? = null,
+    val labels: List<ShellWidgetLabel>? = null,
     val deadlineDates: Boolean? = null,
     val badge: ShellWidgetBadge? = null,
 ) {
@@ -476,6 +529,8 @@ data class ShellWidgetData(
         projects?.let { put("projects", org.json.JSONArray().also { a -> it.forEach { a.put(it.toJson()) } }) }
         views?.let { put("views", org.json.JSONArray().also { a -> it.forEach { a.put(it.toJson()) } }) }
         workspaceLists?.let { put("workspaceLists", org.json.JSONArray().also { a -> it.forEach { a.put(it.toJson()) } }) }
+        workspaces?.let { put("workspaces", org.json.JSONArray().also { a -> it.forEach { a.put(it.toJson()) } }) }
+        labels?.let { put("labels", org.json.JSONArray().also { a -> it.forEach { a.put(it.toJson()) } }) }
         deadlineDates?.let { put("deadlineDates", it) }
         badge?.let { put("badge", it.toJson()) }
     }
@@ -498,6 +553,8 @@ data class ShellWidgetData(
             projects = o.opt("projects")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellWidgetData.projects", 50) { v, a -> ShellWidgetProject.fromJson(ContractJson.obj(v, a)) } },
             views = o.opt("views")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellWidgetData.views", 50) { v, a -> ShellWidgetProject.fromJson(ContractJson.obj(v, a)) } },
             workspaceLists = o.opt("workspaceLists")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellWidgetData.workspaceLists", 50) { v, a -> ShellWorkspaceLists.fromJson(ContractJson.obj(v, a)) } },
+            workspaces = o.opt("workspaces")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellWidgetData.workspaces", 50) { v, a -> ShellWidgetWorkspace.fromJson(ContractJson.obj(v, a)) } },
+            labels = o.opt("labels")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellWidgetData.labels", 200) { v, a -> ShellWidgetLabel.fromJson(ContractJson.obj(v, a)) } },
             deadlineDates = o.opt("deadlineDates")?.let { if (ContractJson.same(it, true)) true else null },
             badge = o.opt("badge")?.takeIf { it != JSONObject.NULL }?.let { ShellWidgetBadge.fromJson(ContractJson.obj(it, "ShellWidgetData.badge")) },
         )

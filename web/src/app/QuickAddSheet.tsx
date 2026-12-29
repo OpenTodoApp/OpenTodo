@@ -19,6 +19,8 @@ import { QuickAdd, type QuickAddInput } from './QuickAdd'
 import { QUICK_ADD_DRAFT_KEYS } from './quickadd/draft'
 import type { Route } from './router'
 import { t } from '../lib/i18n'
+import { useEncryption } from '../lib/e2ee'
+import { act } from './actionError'
 import { handleShellUrl, takeQuickAddDraft, type AddList } from '../lib/shellActions'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { addManyToList, addToList } from './reuseAdd'
@@ -65,6 +67,8 @@ export function addListRoute(list: AddList): Route {
 
 /** One capture session in the shell; context belongs to an opening, never to a later page. */
 export function useQuickAddSheet(route: Route) {
+  const enc = useEncryption()
+  const locked = enc.enabled && !enc.unlocked
   const [open, setOpen] = useState(false)
   const [context, setContext] = useState<QuickAddSheetRequest>()
   // Opened from outside the app: the route whose defaults a new task takes, else null.
@@ -83,9 +87,9 @@ export function useQuickAddSheet(route: Route) {
   }, [route])
   useEffect(() => {
     const off = onQuickAddSheetRequest((request, from) => { openedAt.current = location.href; fromOutside.current = !!from; setContext(request); setOutside(from === true ? INBOX : from || null); setOpen(true) })
-    void handleShellUrl((list) => requestQuickAddSheet(undefined, list ? addListRoute(list) : true))
+    if (!locked || !new URLSearchParams(location.search).has('add')) act(handleShellUrl((list) => requestQuickAddSheet(undefined, list ? addListRoute(list) : true)))
     return off
-  }, [])
+  }, [locked])
   // The route whose defaults a new task takes: the Inbox's for an opening from outside the app,
   // the widget's list for its + (widget-list-choice D4).
   return { open, context, close, defaultsRoute: outside ?? route }

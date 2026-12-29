@@ -213,7 +213,7 @@ let applied = 0
 let failed = 0
 let stopped = false
 let added: string[] = []
-resettable('shellActions', () => { added = []; stopped = false })
+resettable('shellActions', () => { pendingAdd = null; added = []; stopped = false })
 
 /** How many notification and widget actions this page has written; a background run waits for its own (shell-reminders-on D4). */
 export function reminderActionsApplied(): number {
@@ -256,6 +256,8 @@ export function takeQuickAddDraft(): { text: string; dismissed: readonly Span[] 
   return draft
 }
 
+const PRESET_KEYS = ['workspace', 'project', 'label', 'priority', 'due']
+
 /** Handles the shell's address action, if any, and removes it from the address. Returns what it did. */
 export async function handleShellUrl(openQuickAdd: (list?: AddList) => boolean, loc: Location = location, hist: History = history, synced: () => Promise<void> = afterFirstSync): Promise<ShellUrlAction> {
   const action = shellUrlAction(loc.search, loc.pathname)
@@ -263,7 +265,9 @@ export async function handleShellUrl(openQuickAdd: (list?: AddList) => boolean, 
   const p = new URLSearchParams(loc.search)
   for (const k of ['reminder', 'action', 'add', 'complete']) p.delete(k)
   if (action.kind === 'reminder') p.delete('at')
-  if (action.kind === 'add') { p.delete('id'); p.delete('list') }
+  // Keep the original search until the preset reader has loaded. Remove its fields from the address now.
+  const preset = action.kind === 'add' && PRESET_KEYS.some((key) => p.has(key)) ? loc.search : null
+  if (action.kind === 'add') for (const k of ['id', 'list', ...PRESET_KEYS]) p.delete(k)
   const query = p.toString()
   hist.replaceState(hist.state, '', `${loc.pathname}${query ? `?${query}` : ''}${loc.hash}`)
   if (action.kind === 'reminder') {
@@ -303,7 +307,14 @@ export async function handleShellUrl(openQuickAdd: (list?: AddList) => boolean, 
     }
   }
   else {
-    pendingAdd = { text: action.text, dismissed: [] }
+    let text = action.text
+    if (preset) {
+      const { preparePreset } = await import('./shellQuickAddPreset')
+      const draft = await preparePreset(action.text, preset)
+      if ('error' in draft) throw new Error(draft.message)
+      text = draft.text
+    }
+    setQuickAddPrefill(text)
     if (!openQuickAdd(action.list)) pendingAdd = null
   }
   return action
