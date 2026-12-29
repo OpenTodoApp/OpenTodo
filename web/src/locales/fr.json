@@ -3619,6 +3619,8 @@
   "Pending": "En attente",
   "Pending invite links": "Liens d’invitation en attente",
   "People": "Personnes",
+  "Export contact": "Exporter le contact",
+  "Export contacts": "Exporter les contacts",
   "Died {day}": "Décès : {day}",
   "{name} archived": "{name} : archivage effectué",
   "{name} back in People": "{name} de retour dans Personnes",

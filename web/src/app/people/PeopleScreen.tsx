@@ -6,6 +6,7 @@ import { usePeopleEnabled } from '../../lib/peoplePrefs'
 import { inDaysWords } from '../../lib/ago'
 import { findPeople, openCount, personOf } from '../../lib/persons'
 import { comingDates } from '../../lib/touch'
+import { saveContacts } from '../../lib/vcardWrite'
 import type { Circle, Person } from '../../lib/types'
 import { Button, DESKTOP_HEADER_QUERY, EmptyState, Icon, Input, MenuItem, PageBody, PageHeader, SegmentedControl, useMediaQuery } from '../../ui'
 import { navigate } from '../router'
@@ -137,6 +138,7 @@ export default function PeopleScreen({ id }: { id?: string }) {
         overflow={<>
           {model.people.length > 0 && <MenuItem icon="users" label={t('New circle')} onSelect={() => { setPeopleView('circles'); setCircleForm({ circle: null }) }} />}
           <MenuItem icon="upload" label={t('Import contacts')} onSelect={() => setImporting(true)} />
+          {model.people.length > 0 && <MenuItem icon="download" label={t('Export contacts')} onSelect={() => void saveContacts(model.people)} />}
         </>} />
       {model.people.length === 0 && (
         <EmptyState title={t('Nobody here yet.')} action={{ label: t('New person'), onClick: () => setPersonForm(true) }} secondary={{ label: t('Import contacts'), onClick: () => setImporting(true) }} />

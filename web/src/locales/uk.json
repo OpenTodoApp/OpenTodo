@@ -4242,6 +4242,8 @@
   "Pending": "Очікує",
   "Pending invite links": "Активні запрошення",
   "People": "Люди",
+  "Export contact": "Експортувати контакт",
+  "Export contacts": "Експортувати контакти",
   "Died {day}": "Дата смерті: {day}",
   "{name} archived": "В архіві: {name}",
   "{name} back in People": "{name} знову у списку людей",

@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -274,5 +276,22 @@ func TestPeopleMerge(t *testing.T) {
 	}
 	if got := h.mustRun("people", "same"); got != "" {
 		t.Fatalf("after = %q", got)
+	}
+}
+
+// people-vcard: one person or everybody not archived, as vCards.
+func TestPeopleExport(t *testing.T) {
+	h := newHarness(t)
+	h.loginAdmin()
+	h.mustRun("people", "add", "Marta Ferri", "--email", "marta@example.org", "--remember", "owes me 20")
+	h.mustRun("people", "add", "Lena")
+	h.mustRun("people", "archive", "Lena")
+	if got := h.mustRun("people", "export"); !strings.Contains(got, "EMAIL:marta@example.org\r\n") || strings.Contains(got, "Lena") || strings.Contains(got, "owes") {
+		t.Fatalf("everybody = %q", got)
+	}
+	file := filepath.Join(t.TempDir(), "lena.vcf")
+	h.mustRun("people", "export", "Lena", "-o", file)
+	if got, err := os.ReadFile(file); err != nil || !strings.Contains(string(got), "FN:Lena\r\n") || strings.Contains(string(got), "Marta") {
+		t.Fatalf("Lena = %q, %v", got, err)
 	}
 }

@@ -3884,6 +3884,8 @@
   "Pending": "معلّق",
   "Pending invite links": "روابط الدعوة المعلّقة",
   "People": "الأشخاص",
+  "Export contact": "تصدير جهة الاتصال",
+  "Export contacts": "تصدير جهات الاتصال",
   "Died {day}": "الوفاة: {day}",
   "{name} archived": "أُرشف {name}",
   "{name} back in People": "عاد {name} إلى الأشخاص",

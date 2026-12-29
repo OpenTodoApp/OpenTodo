@@ -163,6 +163,13 @@ func HearFrom(people, circles []opsync.Entity, today string, zone *time.Location
 	return out
 }
 
+// Ways are how to reach a person, none for ciphertext.
+func Ways(p opsync.Entity) []opsync.PersonWay {
+	var out []opsync.PersonWay
+	_ = json.Unmarshal(p["ways"], &out)
+	return out
+}
+
 // Dates are the days kept for a person, none for ciphertext.
 func Dates(p opsync.Entity) []opsync.PersonDate {
 	var out []opsync.PersonDate

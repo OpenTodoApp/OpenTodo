@@ -1,0 +1,1 @@
+- **Export contacts from People.** One person or everyone, as a vCard file that phones, iCloud, Google and Outlook open. Notes, gift ideas and details stay out of it. Also as `ot people export`.
