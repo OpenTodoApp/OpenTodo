@@ -162,7 +162,7 @@ Always available, as app sign-in is, and refused on a demo instance, where `/hea
 
 ### D10. Audit events
 
-The events of app sign-in: `mcp_oauth.granted` on approval (`token_scope` `read` or `full`), `mcp_oauth.revoked` when one grant is ended in Settings or by the device, and `mcp_oauth.refresh_reused`, each with `oauth_client_id` `opentodo-device`. For devices they carry two more fields, `device` (the cleaned name) and, on approval, `workspaces` (how many, 0 for all): after a wrong approval these are what an owner wants to know.
+The events of app sign-in: `mcp_oauth.granted` on approval (`token_scope` `read` or `full`), `mcp_oauth.revoked` when one grant is ended in Settings or by the device, and `mcp_oauth.refresh_reused`, each with `oauth_client_id` `opentodo-device`. For devices they carry two more fields, `device_name` (the cleaned name) and, on approval, `workspace_count` (how many, 0 for all; the audit log allows no field named like one of a synced entity, so not `device`): after a wrong approval these are what an owner wants to know.
 
 As for the app, the approval is what is recorded, also when the device never collects. Sign out everywhere, a password change or reset and deactivation end devices inside their own event, as they end apps; they record no event per device.
 
