@@ -27,7 +27,7 @@ Not **BREAKING**: no new environment variable, no op or sync change. Routes and 
 
 ## Roadmap
 
-No `ROADMAP.md` item covers it. A row is added with the implementation; the direction was agreed in #3215.
+None (the direction was agreed in #3215; ROADMAP.md stays unchanged).
 
 ## Capabilities
 
