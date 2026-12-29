@@ -1838,11 +1838,15 @@ export interface CircleFields {
 export interface PersonLinkFields {
   person_id?: string
   task_id?: string
-  /** "waiting", "talk" or "about"; clients ignore any other value and keep it. */
+  /**
+   * "waiting", "talk" or "about", or "day" for the yearly task of one of their
+   * days (people-day-reminders D1); clients ignore any other value and keep it.
+   */
   role?: string
   /**
    * The name the task waited on when a "waiting" link was made: the link
-   * counts only while the task still waits on that name (people D2).
+   * counts only while the task still waits on that name (people D2). On a
+   * "day" link the label of the day, empty for the birthday.
    */
   name?: string
   created_at?: number

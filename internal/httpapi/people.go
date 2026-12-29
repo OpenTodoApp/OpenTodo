@@ -28,6 +28,9 @@ func (s *Server) registerPeopleRoutes(mux *routes) {
 	mux.handle("GET /api/v1/people/{id}/tasks", signedIn.FullTokens(), s.handlePersonTasks)
 	mux.handle("PUT /api/v1/people/{id}/tasks/{task}", signedIn.FullTokens(), s.handleLinkPersonTask)
 	mux.handle("DELETE /api/v1/people/{id}/tasks/{task}", signedIn.FullTokens(), s.handleUnlinkPersonTask)
+	mux.handle("GET /api/v1/people/{id}/reminders", signedIn.FullTokens(), s.handlePersonReminders)
+	mux.handle("PUT /api/v1/people/{id}/reminders", signedIn.FullTokens(), s.handleSetPersonReminder)
+	mux.handle("DELETE /api/v1/people/{id}/reminders", signedIn.FullTokens(), s.handleDeletePersonReminder)
 	mux.handle("GET /api/v1/people/{id}/ties", signedIn.FullTokens(), s.handlePersonTies)
 	mux.handle("PUT /api/v1/people/{id}/ties/{other}", signedIn.FullTokens(), s.handleTiePeople)
 	mux.handle("DELETE /api/v1/people/{id}/ties/{other}", signedIn.FullTokens(), s.handleUntiePeople)
@@ -194,6 +197,56 @@ func (s *Server) tiePeople(w http.ResponseWriter, r *http.Request, kind string) 
 	}
 }
 
+// Reminders of a person's days (OpenSpec change people-day-reminders, design
+// D4). The server reads the days, so an encrypted account sets them in the app.
+
+func (s *Server) handlePersonReminders(w http.ResponseWriter, r *http.Request) {
+	if !s.peopleReadable(w, r) {
+		return
+	}
+	out, err := s.agentTools.PersonReminders(r.Context(), userFrom(r.Context()).ID, r.PathValue("id"))
+	if err != nil {
+		s.writeAgentError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, out)
+}
+
+func (s *Server) handleSetPersonReminder(w http.ResponseWriter, r *http.Request) {
+	var in struct {
+		Label string `json:"label"`
+		Days  *int   `json:"days_before"`
+	}
+	if err := readJSON(r, &in); err != nil {
+		badBody(w, err)
+		return
+	}
+	if in.Days == nil {
+		writeError(w, http.StatusBadRequest, "invalid_input", "days_before is required: how many days before the day the reminder comes")
+		return
+	}
+	s.setPersonReminder(w, r, in.Label, in.Days)
+}
+
+func (s *Server) handleDeletePersonReminder(w http.ResponseWriter, r *http.Request) {
+	s.setPersonReminder(w, r, r.URL.Query().Get("label"), nil)
+}
+
+func (s *Server) setPersonReminder(w http.ResponseWriter, r *http.Request, label string, days *int) {
+	if !s.peopleReadable(w, r) {
+		return
+	}
+	uid := userFrom(r.Context()).ID
+	cs, err := s.agentTools.PlanPersonReminder(r.Context(), uid, r.PathValue("id"), label, days)
+	if err != nil {
+		s.writeAgentError(w, err)
+		return
+	}
+	if s.applyPeople(w, r.Context(), uid, cs) {
+		s.handlePersonReminders(w, r)
+	}
+}
+
 // Two people who are one (OpenSpec change people-merge, design D5). The server
 // reads both, so an encrypted account merges in the app.
 
@@ -204,7 +257,7 @@ func (s *Server) peopleReadable(w http.ResponseWriter, r *http.Request) bool {
 		return false
 	}
 	if encrypted {
-		writeError(w, http.StatusConflict, "encryption_enabled", "this account uses end-to-end encryption: compare and merge people in the app")
+		writeError(w, http.StatusConflict, "encryption_enabled", "this account uses end-to-end encryption: do this in the app")
 	}
 	return !encrypted
 }

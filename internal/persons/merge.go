@@ -323,6 +323,9 @@ func (b *Book) PlanMerge(tasks, ties []opsync.Entity, keep, other string, now in
 		}
 		for _, l := range b.links[id] {
 			if l.person == other {
+				if Role(l.role) == Day {
+					link(id, Day, l.name)
+				}
 				out = append(out, Write{"person_link", l.id, gone})
 			}
 		}

@@ -118,6 +118,7 @@
   ],
   "1 day before": [
     "web/src/app/DefaultRemindersSettings.tsx",
+    "web/src/app/people/words.ts",
     "web/src/lib/relativeDoOn.ts",
     "web/src/lib/reminderTime.ts"
   ],
@@ -149,6 +150,7 @@
   ],
   "1 week before": [
     "web/src/app/DefaultRemindersSettings.tsx",
+    "web/src/app/people/words.ts",
     "web/src/lib/relativeDoOn.ts"
   ],
   "1. Change the colours: #rrggbb, or oklch(L C H) with L from 0 to 1.": [
@@ -165,6 +167,7 @@
     "web/src/app/DefaultRemindersSettings.tsx"
   ],
   "2 weeks before": [
+    "web/src/app/people/words.ts",
     "web/src/lib/relativeDoOn.ts"
   ],
   "2. Import the file: Settings → Appearance → Your themes → Import → Theme file.": [
@@ -13094,6 +13097,9 @@
   "No remembered browsers.": [
     "web/src/app/TwoFactorPanel.tsx"
   ],
+  "No reminder": [
+    "web/src/app/people/PersonPage.tsx"
+  ],
   "No replies yet.": [
     "web/src/page/TaskPageScreen.tsx"
   ],
@@ -14319,6 +14325,9 @@
   ],
   "On the Notes page: tick the focused note for an action on several (Shift+↑ / ↓ extend, Ctrl+A ticks all, . the Actions, Delete the Trash, Esc clears)": [
     "web/src/lib/shortcuts.ts"
+  ],
+  "On the day": [
+    "web/src/app/people/words.ts"
   ],
   "On the day at 09:00": [
     "web/src/app/DefaultRemindersSettings.tsx"
@@ -16719,7 +16728,8 @@
     "web/src/app/ReminderToasts.tsx"
   ],
   "Reminder: {title}": [
-    "web/src/app/ReminderToasts.tsx"
+    "web/src/app/ReminderToasts.tsx",
+    "web/src/app/people/PersonPage.tsx"
   ],
   "Reminders": [
     "web/src/app/NotificationChannelEditor.tsx",
@@ -28822,6 +28832,7 @@
     "web/src/app/filter/conditionText.ts"
   ],
   "{n, plural, one {# day before} other {# days before}}": [
+    "web/src/app/people/words.ts",
     "web/src/lib/nlp/reminders.ts"
   ],
   "{n, plural, one {# day from now} other {# days from now}}": [
@@ -29578,6 +29589,7 @@
   ],
   "{name} added": [
     "web/src/lib/circleActions.ts",
+    "web/src/lib/dayReminders.ts",
     "web/src/lib/personActions.ts"
   ],
   "{name} added to {circle}": [
@@ -29615,6 +29627,7 @@
   ],
   "{name} deleted": [
     "web/src/lib/circleActions.ts",
+    "web/src/lib/dayReminders.ts",
     "web/src/lib/personActions.ts"
   ],
   "{name} doesn’t need a next action": [
@@ -29721,6 +29734,7 @@
   ],
   "{name} updated": [
     "web/src/lib/circleActions.ts",
+    "web/src/lib/dayReminders.ts",
     "web/src/lib/personActions.ts"
   ],
   "{name} waved": [
@@ -29808,6 +29822,9 @@
   ],
   "{name}: {n, plural, one {# item written} other {# items written}}": [
     "web/src/app/palette/routineCommand.ts"
+  ],
+  "{name}’s birthday": [
+    "web/src/lib/dayReminders.ts"
   ],
   "{name}’s habit is not shared right now.": [
     "web/src/app/habits/partners/PartnerPage.tsx"

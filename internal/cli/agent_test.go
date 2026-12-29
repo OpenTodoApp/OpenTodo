@@ -605,6 +605,7 @@ func TestDryRunSendsNoWrites(t *testing.T) {
 		{"people", "pause", "Marco", "--until", "month"},
 		{"people", "resume", "Marco"},
 		{"people", "archive", "Marco"},
+		{"people", "remind", "Marco", "--before", "3"},
 		{"people", "circle", "Work", "--every", "month"},
 		{"people", "uncircle", "Family"},
 		{"add", "Dry task", "--project", "Home", "--label", "brand-new-label", "--due", "tomorrow", "--idempotency-key", "dry-1"},
