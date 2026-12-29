@@ -4,7 +4,7 @@ import { SecretReveal } from './TokensSection'
 import { api, ApiError } from '../lib/api'
 import { useLoaded } from '../lib/useLoaded'
 import { useAction } from '../lib/useAction'
-import type { A2AConnection, AgentAccount } from '../lib/types'
+import type { A2AConnection, AgentAccount, AgentWorkspaceAccess } from '../lib/types'
 import { type ApiToken, connectionSnippet } from '../lib/assistants'
 import { useMemberships, useProjects } from '../lib/localData'
 import type { ProjectRole } from '../lib/types'
@@ -13,6 +13,7 @@ import { cardCopy, rowCopy } from '../lib/settingsCopy'
 import { formatInstant } from '../lib/dates'
 import { useOnline } from '../lib/online'
 import { AiAccessLine } from './AiAccessLine'
+import { useCurrentWorkspace } from './WorkspaceControl'
 import { loadAiAccess, useAiAccess } from '../lib/aiAccess'
 
 type A2AEditorProps = {
@@ -119,26 +120,42 @@ function A2AEditor({ agentId, connected, busy, switchOn, a2a, a2aCardUrl, setA2A
   )
 }
 
-/** The projects an agent works in: each of yours it may join, with a switch (agent-accounts). */
+/**
+ * The projects an agent works in: a switch for all your projects of the current
+ * workspace (agent-project-access), then each of yours it may join, with a switch
+ * (agent-accounts). With the first on, turning one project off leaves the agent out of it.
+ */
 function AgentProjects({ agentId, agentName, connected }: { agentId: string; agentName: string; connected: boolean }) {
   const projects = useProjects()
   const memberships = useMemberships()
+  const { workspace, name: workspaceName, all: everyWorkspace } = useCurrentWorkspace()
+  const workspaceId = everyWorkspace ? undefined : workspace?.id
   const { busy, error, run } = useAction({ describe: (err) => (err instanceof ApiError ? err.message : t('Could not reach the server.')) })
   const joined = useLoaded(async () => new Map((await api.listAgentProjects(agentId)).projects.map((p) => [p.id, p.role])), [agentId],
     { initial: new Map<string, ProjectRole>(), when: connected })
+  const access = useLoaded(async () => (workspaceId ? api.getAgentWorkspaceAccess(agentId, workspaceId) : null), [agentId, workspaceId],
+    { initial: null as AgentWorkspaceAccess | null, when: connected })
   const roles = new Map(memberships.map((m) => [m.projectId, m.role]))
   // Projects you may share: your own, and shared ones where you are an admin.
   const mine = projects.filter((p) => !p.archived && ['owner', 'admin'].includes(roles.get(p.id) ?? 'owner'))
+  const allOn = !!access.data?.allProjects
+  const reload = async () => joined.setData(new Map((await api.listAgentProjects(agentId)).projects.map((p) => [p.id, p.role])))
+  const setAll = (on: boolean) =>
+    void run(async () => {
+      if (!workspaceId) return
+      access.setData(await api.setAgentWorkspaceAccess(agentId, workspaceId, { allProjects: on }))
+      await reload()
+    })
   const toggle = (projectId: string, on: boolean) =>
     void run(async () => {
-      if (on) await api.addMemberById(projectId, agentId, 'editor')
-      else await api.removeMember(projectId, agentId)
-      joined.setData((prev) => {
-        const next = new Map(prev)
-        if (on) next.set(projectId, 'editor')
-        else next.delete(projectId)
-        return next
-      })
+      const left = access.data?.leftOut ?? []
+      if (allOn && workspaceId && (on ? left.includes(projectId) : !left.includes(projectId))) {
+        const leftOut = on ? left.filter((id) => id !== projectId) : [...left, projectId]
+        access.setData(await api.setAgentWorkspaceAccess(agentId, workspaceId, { allProjects: true, leftOut }))
+      }
+      if (on && !allOn) await api.addMemberById(projectId, agentId, 'editor')
+      else if (!on && joined.data.has(projectId) && !allOn) await api.removeMember(projectId, agentId)
+      await reload()
     })
   return (
     <div className="space-y-3" data-agent-projects>
@@ -147,6 +164,13 @@ function AgentProjects({ agentId, agentName, connected }: { agentId: string; age
         <p className="text-meta text-muted">{t('Where the agent works. Its tasks can be assigned to it there.')}</p>
       </div>
       {error && <Notice tone="danger">{error}</Notice>}
+      {workspaceId && (
+        <div className="flex items-center justify-between gap-2 rounded-control border border-soft bg-surface px-3 py-2 text-meta" data-agent-all-projects>
+          <span className="user-text min-w-0 truncate font-medium text-default">{t('All your projects in {workspace}', { workspace: workspaceName })}</span>
+          <Switch checked={allOn} disabled={!connected || busy || access.data === null} onChange={setAll}
+            label={t('{agent} works in all your projects in {workspace}', { agent: agentName, workspace: workspaceName })} hideLabel />
+        </div>
+      )}
       {mine.length === 0 ? (
         <p className="text-meta text-faint">{t('No projects yet.')}</p>
       ) : (
@@ -160,7 +184,7 @@ function AgentProjects({ agentId, agentName, connected }: { agentId: string; age
           ))}
         </ul>
       )}
-      {mine.length > 0 && joined.data.size === 0 && <p className="text-meta text-muted" data-agent-no-projects>{t('It sees nothing until it works in a project.')}</p>}
+      {mine.length > 0 && joined.data.size === 0 && !allOn && <p className="text-meta text-muted" data-agent-no-projects>{t('It sees nothing until it works in a project.')}</p>}
     </div>
   )
 }

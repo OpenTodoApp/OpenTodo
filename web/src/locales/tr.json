@@ -8912,5 +8912,12 @@
   "{n, plural, one {# time} other {# times}}": "{n, plural, one {# kez} other {# kez}}",
   "{often} {when}, {end}": "{often} {when}, {end}",
   "{often}, {end}": "{often}, {end}",
-  "{ordinal, select, first {First} second {Second} third {Third} fourth {Fourth} other {Last}}": "{ordinal, select, first {İlk} second {İkinci} third {Üçüncü} fourth {Dördüncü} other {Son}}"
+  "{ordinal, select, first {First} second {Second} third {Third} fourth {Fourth} other {Last}}": "{ordinal, select, first {İlk} second {İkinci} third {Üçüncü} fourth {Dördüncü} other {Son}}",
+  "Agent access to all projects changed": "Ajanın tüm projelere erişimi değişti",
+  "Agent left out of a project changed": "Bir ajanın projeden dışlanması değişti",
+  "All your projects in {workspace}": "{workspace} içindeki tüm projelerin",
+  "Leave out": "Dışarıda bırak",
+  "Leave out {name}": "{name} dışarıda bırak",
+  "workspace access": "çalışma alanı erişimi",
+  "{agent} works in all your projects in {workspace}": "{agent}, {workspace} içindeki tüm projelerinde çalışır"
 }

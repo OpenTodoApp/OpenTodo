@@ -26,7 +26,7 @@ import type {
   CalendarConnection, CalendarConnectionPatch, CalendarEventPatch, CalendarSyncRun, SyncScope, GoogleClientSetting, MicrosoftClientSetting,
   OwnTaskPage, PublishTaskPageInput, TaskPageCreated, TaskPageStatus,
   AutomationsSetting, RuleRun, RulesStatus, RoutineCatalogueEntry, RoutineInboxRun, RoutineRun, RoutineTestResult, RoutineStep, RuleCondition, RuleTrigger,
-  RoutineAIUsage, RoutineProposal, RoutineProposalApplied,
+  RoutineAIUsage, RoutineProposal, RoutineProposalApplied, AgentWorkspaceAccess,
 } from './types'
 import { createSignal } from './store'
 
@@ -472,6 +472,14 @@ export const api = {
   /** Adds one of your agent accounts, or a member of the workspace's directory, by id. */
   addMemberById: (projectId: string, userId: string, role: ProjectRole) =>
     request<Membership>('POST', `/api/v1/projects/${encodeURIComponent(projectId)}/members`, { userId, role }),
+  /** One of your agents in all your projects of a workspace, and the projects it is left out of (agent-project-access). */
+  getAgentWorkspaceAccess: (id: string, workspaceId: string) =>
+    request<AgentWorkspaceAccess>('GET', `/api/v1/agents/${encodeURIComponent(id)}/workspaces/${encodeURIComponent(workspaceId)}/access`),
+  setAgentWorkspaceAccess: (id: string, workspaceId: string, body: { allProjects: boolean; leftOut?: string[] }) =>
+    request<AgentWorkspaceAccess>('PUT', `/api/v1/agents/${encodeURIComponent(id)}/workspaces/${encodeURIComponent(workspaceId)}/access`, body),
+  /** Leaves an agent that reaches the project through workspace access out of it, or lets it back in. */
+  setAgentLeftOut: (projectId: string, agentId: string, leftOut: boolean) =>
+    request<{ leftOut: boolean }>('PUT', `/api/v1/projects/${encodeURIComponent(projectId)}/agents/${encodeURIComponent(agentId)}/left-out`, { leftOut }),
   listAgentTokens: (id: string) => request<{ tokens: ApiToken[] }>('GET', `/api/v1/agents/${encodeURIComponent(id)}/tokens`),
   createAgentToken: (id: string, name: string, workspaces?: string[]) =>
     request<{ token: ApiToken; secret: string }>('POST', `/api/v1/agents/${encodeURIComponent(id)}/tokens`, workspaces ? { name, scope: 'agent', workspaces } : { name, scope: 'agent' }),

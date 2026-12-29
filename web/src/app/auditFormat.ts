@@ -100,6 +100,8 @@ export const AUDIT_LABELS = translatedMap<AuditEventName>({
   'agent.disabled': msg('Agent account disabled'),
   'agent.reactivated': msg('Agent account reactivated'),
   'agent.deleted': msg('Agent account deleted'),
+  'agent.workspace_access': msg('Agent access to all projects changed'),
+  'agent.left_out': msg('Agent left out of a project changed'),
   'calendar_connection.created': msg('Calendar connected'),
   'calendar_connection.updated': msg('Calendar connection changed'),
   'calendar_connection.deleted': msg('Calendar disconnected'),
