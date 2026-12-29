@@ -1,0 +1,1 @@
+- **Today says what to talk about.** Someone Today says it is time to hear from shows the first thing under **To talk about** on their page instead of how long it has been, with "+1" when there are more.

@@ -6,7 +6,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api, FileReadError, isNetworkError } from '../lib/api'
 import { errorText } from '../lib/errorText'
 import { useAction } from '../lib/useAction'
-import { useProjectsOfEveryWorkspace, useWorkspaceState } from '../lib/localData'
+import { useProjectsOfEveryWorkspace, useUserPrefsRow, useWorkspaceState } from '../lib/localData'
+import { readDefaultReminders } from '../lib/defaultReminder'
 import { visibleProjects } from '../lib/projects'
 import { projectsIn } from '../lib/workspaces'
 import { applyImportViewHints } from '../lib/sections'
@@ -167,6 +168,10 @@ export interface ImportViewProps {
   onColumn: (role: NotionRole, column: string | null) => void
   onStart: () => void
   onUndo: (job: ImportJob) => void
+  /** Gives a past import's tasks the default reminder (import-default-reminders D3); absent while no default is set. */
+  onAddReminders?: (job: ImportJob) => void
+  /** How many tasks of which import just got a reminder. */
+  remindersAdded?: { jobId: string; tasks: number } | null
   /** The content this device writes for an encrypted account's import (encrypted-reimport D7), or null. */
   content?: ContentResult | null
 }
@@ -416,7 +421,13 @@ export function ImportView(p: ImportViewProps) {
                   {dt.formatInstant(j.createdAt, 'datetime')}
                 </p>
                 <p className="truncate text-meta text-muted">{jobSummary(j)}{j.message ? ` · ${j.message}` : ''}</p>
+                {p.remindersAdded?.jobId === j.id && (
+                  <p role="status" className="text-meta text-muted">{t('{n, plural, =0 {Every task already has its reminders.} one {# task got your default reminder.} other {# tasks got your default reminder.}}', { n: p.remindersAdded.tasks })}</p>
+                )}
               </div>
+              {(j.status === 'done' || j.status === 'failed') && j.totals.create > 0 && p.onAddReminders && (
+                <Button variant="secondary" size="sm" className="text-meta" disabled={disabled} onClick={() => p.onAddReminders?.(j)}>{t('Add reminders')}</Button>
+              )}
               {(j.status === 'done' || j.status === 'failed') && (
                 <Button variant="danger" size="sm" className="text-meta" disabled={disabled} onClick={() => p.onUndo(j)}>{t('Undo')}</Button>
               )}
@@ -653,6 +664,17 @@ export function ImportScreen() {
     })
   }
 
+  const defaults = readDefaultReminders(useUserPrefsRow())
+  const [reminding, setReminding] = useState<ImportJob | null>(null)
+  const [remindersAdded, setRemindersAdded] = useState<{ jobId: string; tasks: number } | null>(null)
+  async function addReminders(j: ImportJob) {
+    await run(async () => {
+      const res = await api.addImportReminders(j.id)
+      setRemindersAdded({ jobId: j.id, tasks: res.tasks })
+      void syncNow()
+    })
+  }
+
   const created = undoing ? undoing.totals.create + undoing.totals.newProjects + undoing.totals.newLabels : 0
   return (
     <>
@@ -713,12 +735,19 @@ export function ImportScreen() {
       }}
       onStart={() => void start()}
       onUndo={setUndoing}
+      onAddReminders={defaults.timed !== null || defaults.dated !== null ? setReminding : undefined}
+      remindersAdded={remindersAdded}
       content={content}
     />
     {undoing && (
       <ConfirmDialog title={t('Undo this import?')} confirmLabel={t('Undo import')}
         consequence={t('{n, plural, one {The # item it created will be deleted on every device. Items it updated are kept.} other {The # items it created will be deleted on every device. Items it updated are kept.}}', { n: created })}
         onConfirm={() => undo(undoing)} onCancel={() => setUndoing(null)} />
+    )}
+    {reminding && (
+      <ConfirmDialog tone="default" title={t('Add your default reminder to this import?')} confirmLabel={t('Add reminders')}
+        consequence={t('Its open tasks with a date and no reminder get one. Reminders whose time has passed send no notification.')}
+        onConfirm={() => addReminders(reminding)} onCancel={() => setReminding(null)} />
     )}
     </>
   )
