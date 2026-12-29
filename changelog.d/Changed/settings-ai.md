@@ -1,0 +1,1 @@
+- **Agent accounts open with one click.** In Settings → AI → Agent accounts each agent is one row with its name and the projects it works in; click it to open its projects, tokens, Disable and Delete. The server's limits on Settings → AI → Assistant are a short list, and the save button shows only once you change which assistant you use.

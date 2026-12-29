@@ -238,3 +238,47 @@ func (s *Service) UserNames(ctx context.Context, ids []string) map[string]string
 	}
 	return out
 }
+
+// TitleOps reads the title ops of tasks for the title they had at an event's
+// time (OpenSpec change activity-title-then, design D3/D4): one batched query
+// per scope the user can read, 400 ids at a time, never by task id alone, so a
+// task moved from someone's personal project into a shared one gives a member
+// only the shared scope's titles. Each task's ops come sorted for
+// activity.TitleThen. The ids must already be within the request's reach
+// (token-workspaces D3): the activity routes read each task with Get first.
+func (s *Service) TitleOps(ctx context.Context, userID string, taskIDs []string) (map[string][]activity.TitleOp, error) {
+	out := map[string][]activity.TitleOp{}
+	if len(taskIDs) == 0 {
+		return out, nil
+	}
+	acc, err := loadAccess(ctx, s.db, userID)
+	if err != nil {
+		return nil, err
+	}
+	const cols = `SELECT o.seq,o.op_id,o.entity,o.entity_id,o.field,o.value,o.ts,o.device,o.user_id FROM ops o JOIN op_scopes s ON s.seq = o.seq `
+	seen := map[int64]bool{}
+	for _, scope := range acc.scopes() {
+		ids := taskIDs
+		for len(ids) > 0 {
+			n := min(len(ids), 400)
+			chunk := ids[:n]
+			ids = ids[n:]
+			ops, err := s.readOps(ctx, cols+`WHERE s.scope_id = ? AND o.entity = 'task' AND o.field = 'title' AND o.entity_id IN (`+placeholders(n)+`) ORDER BY o.seq`,
+				append([]any{scope}, anys(chunk)...)...)
+			if err != nil {
+				return nil, err
+			}
+			for _, op := range ops {
+				if seen[op.Seq] {
+					continue
+				}
+				seen[op.Seq] = true
+				out[op.EntityID] = append(out[op.EntityID], activity.TitleOp{Value: op.Value, TS: op.TS, Device: op.Device})
+			}
+		}
+	}
+	for _, list := range out {
+		activity.SortTitleOps(list)
+	}
+	return out, nil
+}
