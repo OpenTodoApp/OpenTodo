@@ -1,1 +1,0 @@
-- **A guide takes you back where you were.** Opened from Settings, a help page now goes back to that Settings page, and from any other page back to it, instead of to the first page of Help.
