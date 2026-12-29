@@ -59,6 +59,7 @@ The **Sample** shows which day is today, a due date, a date, a due time, a comme
 
 ## Capture
 
+- **Fastest on this device**: ways to add a task without opening OpenTodo first. [Android](android-app.md#quick-add-in-the-notifications), [iPhone](ios-app.md#siri-and-shortcuts) and a computer's browser each show their own, with a picture.
 - **Quick add**: turn natural-language parsing on or off, and pick the languages it understands. Dates like `12/11` follow your date format. See [Quick add syntax](quick-add.md#languages).
 - **Voice capture**: dictate tasks into quick add. Off until you turn it on, and the app explains first what your browser does with the audio. See [Quick add syntax](quick-add.md#voice).
 - **Bookmarklet and extension**: the **Add to OpenTodo** bookmarklet, to save the page you're reading as a task. See [Capturing pages](capture.md).
