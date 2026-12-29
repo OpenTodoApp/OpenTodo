@@ -15,10 +15,10 @@
 ## 2. Pages, one PR each, with before/after shots at 1280 and 390 px, light and dark
 
 - [x] 2.1 Appearance: Colours, Lists, Feel on one page with the preview; the sidebar and task details as the Layout detail view; Background picture keeps room for the ready-made pictures of the backgrounds change.
-- [ ] 2.2 Today (`today`, new) with the preview; legacy `general/start` → `today`; Tasks (`general`) on one page. Today done (`TodaySettingsPage`, `TodayPreview`: briefing, daily focus, day parts, Waiting for a slot, Done today; the daily focus moved from Account → Profile; `general/start` → `today`); Tasks on one page is left for 3.1.
+- [ ] 2.2 Today (`today`, new) with the preview; legacy `general/start` → `today`; Tasks (`general`) on one page. Today done (`TodaySettingsPage`, `TodayPreview`: briefing, daily focus, day parts, Waiting for a slot, Done today; the daily focus moved from Account → Profile; `general/start` → `today`); Tasks (`general`) is one page too: Priorities, Completing tasks and Keyboard (rows tagged This device) as its groups; `general/priorities` and `general/keyboard` open it at their group.
 - [x] 2.3 Reminders (`notifications`) on one page with the preview (`RemindersPreview`: two sample tasks and what each default rings); push, channels and weekly digest as detail views under How they reach you.
 - [ ] 2.4 Server maps and speech as provider choices with Try it; the map preview. Maps done (`MapsServerPanel`: OpenFreeMap or your own style; Photon, your own Photon or Geoapify; Test saves then loads the style or runs a sample search, with Put back on failure). Speech already tests a draft; the map preview is left.
-- [ ] 2.5 Account, Capture, Workspaces, Apps and calendars, AI, Data, People, Server: one page each, detail views for lists and flows.
+- [ ] 2.5 Capture done (quick add is the page; voice, browser and email are detail views under Other ways in). Left: Account, Workspaces, Apps and calendars, AI, Data, People, Server: one page each, detail views for lists and flows.
 - [x] 2.6 Settings home "Try something new" and the phone page list's cards; tests for owner, member, offline and all-on.
 
 ## 3. Navigation and addresses

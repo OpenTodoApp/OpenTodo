@@ -3107,6 +3107,7 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "Bookmarklet and extension": [
+    "web/src/app/settingsPages.tsx",
     "web/src/app/settingsSections.ts"
   ],
   "Border": [
@@ -4529,7 +4530,7 @@
     "web/src/app/TriageView.tsx"
   ],
   "Completing tasks": [
-    "web/src/app/settingsSections.ts"
+    "web/src/lib/settingsCopy.ts"
   ],
   "Completing the task assigns it to the next person in this order.": [
     "web/src/app/task-detail/RotationEditor.tsx"
@@ -6766,6 +6767,7 @@
     "web/src/app/UsersPanel.tsx"
   ],
   "Email to task": [
+    "web/src/app/settingsPages.tsx",
     "web/src/app/settingsSections.ts",
     "web/src/lib/settingsCopy.ts"
   ],
@@ -10299,7 +10301,6 @@
     "web/src/app/TwoFactorPanel.tsx"
   ],
   "Keyboard": [
-    "web/src/app/settingsSections.ts",
     "web/src/lib/settingsCopy.ts"
   ],
   "Keyboard guide": [
@@ -15030,6 +15031,9 @@
   "Other tasks": [
     "web/src/app/focus/FocusPicker.tsx"
   ],
+  "Other ways in": [
+    "web/src/app/settingsPages.tsx"
+  ],
   "Otherwise": [
     "web/src/app/routines/StepCard.tsx"
   ],
@@ -15822,7 +15826,6 @@
     "web/src/app/notes/NoteRow.tsx"
   ],
   "Priorities": [
-    "web/src/app/settingsSections.ts",
     "web/src/app/themes/tokenNames.ts",
     "web/src/lib/settingsCopy.ts"
   ],
@@ -20437,8 +20440,7 @@
     "web/src/app/review/StatsView.tsx",
     "web/src/app/settingsSections.ts",
     "web/src/lib/listGroups.ts",
-    "web/src/lib/rules/sentence.ts",
-    "web/src/lib/settingsCopy.ts"
+    "web/src/lib/rules/sentence.ts"
   ],
   "Tasks (CSV)": [
     "web/src/app/DataSettings.tsx"
@@ -24579,6 +24581,7 @@
     "web/src/lib/colourNames.ts"
   ],
   "Voice capture": [
+    "web/src/app/settingsPages.tsx",
     "web/src/app/settingsSections.ts",
     "web/src/lib/settingsCopy.ts"
   ],

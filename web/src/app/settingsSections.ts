@@ -116,13 +116,9 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = translatedList<Sett
   // Tasks (settings-regroup D1): what was General without the features' own settings; its id stays general.
   {
     id: 'general', label: msg('Tasks'), group: 'work', icon: 'list-checks', description: () => t('Priorities, completing tasks and the keyboard'),
-    pages: pages([
-      // priority-names: the person's names for the four levels.
-      page({ id: 'priorities', label: msg('Priorities'), icon: 'flag', help: 'settings/priorities' }),
-      // keep-open-subtasks D1: completing a parent.
-      page({ id: 'tasks', label: msg('Completing tasks'), icon: 'list-checks', help: 'settings/tasks' }),
-      page({ id: 'keyboard', label: msg('Keyboard'), icon: 'keyboard', help: 'settings/keyboard', scope: 'device' }),
-    ]),
+    // settings-see-and-try: one page; priority-names, keep-open-subtasks D1 and the keyboard (this device) are its groups.
+    scope: 'account',
+    pages: pages([page({ id: 'tasks', label: msg('Tasks'), icon: 'list-checks', help: 'settings/general' })]),
   },
   {
     id: 'notifications', label: msg('Notifications'), group: 'work', icon: 'bell',
@@ -139,10 +135,11 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = translatedList<Sett
     id: 'capture', label: msg('Capture'), group: 'work', icon: 'send',
     description: () => t('Quick add, voice, the bookmarklet and extension, and email to task'),
     pages: pages([
+      // settings-see-and-try D1: quick add is the page; voice, the browser and email open from it as detail views.
       page({ id: 'quick-add', label: msg('Quick add'), icon: 'zap', help: 'settings/quick-add' }),
-      page({ id: 'voice', label: msg('Voice capture'), icon: 'mic', help: 'settings/voice', scope: 'device' }),
-      page({ id: 'browser', label: msg('Bookmarklet and extension'), icon: 'globe', help: 'settings/capture' }),
-      page({ id: 'email', label: msg('Email to task'), icon: 'mail', help: 'settings/email', demo: [msg('email to task')] }),
+      page({ id: 'voice', label: msg('Voice capture'), icon: 'mic', help: 'settings/voice', scope: 'device', detail: true }),
+      page({ id: 'browser', label: msg('Bookmarklet and extension'), icon: 'globe', help: 'settings/capture', detail: true }),
+      page({ id: 'email', label: msg('Email to task'), icon: 'mail', help: 'settings/email', demo: [msg('email to task')], detail: true }),
     ]),
   },
   // settings-features-section D1: the optional features; settings-regroup D1: with the settings of the focus timer, notes and maps.
