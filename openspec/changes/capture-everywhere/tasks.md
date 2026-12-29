@@ -22,13 +22,14 @@ Web tasks run `npm test` and `npm run build` in `web/`; server tasks `go test ./
 
 ## 4. Watch double tap
 
-- [ ] 4.1 `.handGestureShortcut(.primaryAction)` on the new-task field behind `if #available(watchOS 11, *)`. Verified by the watch target building in `make ios` and a device run on TestFlight.
+- [x] 4.1 `.handGestureShortcut(.primaryAction)` on the new-task field behind `if #available(watchOS 11, *)`. Verified by the watch target building in `make ios`.
 - [x] 4.2 Docs: `docs/ios-app.md#apple-watch` mentions double tap. Verified by `make docs-check`.
+- [ ] 4.3 Device run on TestFlight: a double tap in the Add view starts dictation on a watch with the gesture.
 
 ## 5. Voice note to tasks
 
 - [x] 5.1 "Turn this into tasks" among the open note's assistant commands, shown with the assistant on the server, sending one reviewed turn with the capture skill. Verified by `noteAssistant.test.ts` (shown/hidden, the turn) and `make i18n-check`.
-- [ ] 5.2 Docs: `docs/voice-notes.md` and `docs/assistant-capture.md`. Verified by `make docs-check`.
+- [x] 5.2 Docs: `docs/voice-notes.md` and `docs/assistant-capture.md`. Verified by `make docs-check`.
 
 ## 6. Email subject
 
@@ -37,4 +38,5 @@ Web tasks run `npm test` and `npm run build` in `web/`; server tasks `go test ./
 
 ## 7. Wrap up
 
-- [ ] 7.1 Changelog fragment `changelog.d/Added/capture-everywhere.md`; `make check` passes; archive the change.
+- [x] 7.1 Changelog entry (in the 1.29.0 notes) and `make check` green on the merged pull request.
+- [ ] 7.2 Archive the change once 2.3 and 4.3 are done.

@@ -14,7 +14,6 @@ ios-shell D3 rejected a native REST client in the shell: it would be a second AP
 **Goals:**
 - Hands-free capture with Siri, the Action Button and the lock screen, working offline and on encrypted accounts.
 - Read-only glances (count, next tasks) without opening the app.
-- Capture from Shortcuts for people who only use the installed web app.
 
 **Non-Goals:**
 - Editing or completing tasks from Siri, a watch app, Android App Actions, a capture token scope.
@@ -81,18 +80,8 @@ WidgetKit has no text field (ios-shell D8), but a widget can be a button that op
 
 All of them read the same published JSON as the Today widget and follow its rules: titles only from an unlocked publication, counts only for a locked account, and the update time shown where there is room. Titles on the lock screen are marked `privacySensitive()`, so iOS hides them while the phone is locked, unless the user allowed lock-screen widget data in iOS settings. The widgets never make a request.
 
-**D6. The Shortcuts pack reuses the browser extension's two modes.**
-Two Shortcuts, built from plist sources in `mobile/shortcuts/` and signed for distribution (`shortcuts sign --mode anyone`) on the macOS CI runner on final tags. They are attached to the release and linked from the docs.
-- **Add to OpenTodo.** It asks for text (dictation works) and runs in one of two modes, chosen when the Shortcut is imported:
-  - *Capture screen* (default, no token): opens `https://<server>/share?title=<text>` in Safari or the installed web app, where the text fills the quick-add style title field. The user saves there, and an encrypted account encrypts on the device.
-  - *Quick save* (a `full` token, as the extension's Quick save): first reads `GET /api/v1/me`. When `encryption.enabled` is true it uses the capture screen instead, because the server accepts a plaintext REST write for an encrypted account and encrypts it only later (`end-to-end-encryption`), and a phone capture must not put a readable title into the log. Otherwise it calls `POST /api/v1/quick-add/parse`, then `POST /api/v1/tasks` with the parsed fields, and shows "Saved". On 401, 403 or no answer within 10 seconds, it falls back to the capture screen with the same text and says why.
-- **OpenTodo Today.** Opens `https://<server>/today`.
-
-Import questions ask for the server address and, for Quick save, the token. The docs tell the user to create a dedicated token named "iPhone Shortcuts" so it can be revoked alone, and never to use an `admin` token. The Shortcut talks only to the address the user typed.
-
-Rejected: a new `capture` token scope. It would be a new scope in AGENTS rule 4, a new side table and new policy code for a convenience that the capture screen already offers without any token. Also rejected: an `agent` token. History would label the task "AI assistant" and it depends on the AI switches.
-
-If CI cannot sign Shortcuts (the command needs a signed-in macOS user), the owner signs them by hand on release and attaches them. Task 5.3 records which way works.
+**D6. No ready-made Shortcuts.**
+The plan had two signed Shortcuts for people who use the web app without the iOS app. The maintainer left them out on 2026-12-29 (OT-1457): the app captures by Siri, locked and offline, which they could not, and they would have to be signed on a Mac and kept up with each release.
 
 ## Data model impact
 
@@ -112,4 +101,3 @@ Nothing new appears in the web app for anyone not using the iOS app. In the iOS 
 
 - **Late filing in the portable build.** A capture made offline is filed once the app can load. Siri says so, and the docs explain it.
 - **Siri phrase quality per language.** The phrases are reviewed by the same translators as the web app (docs/translating.md).
-- **Shortcut signing in CI** may not work headless (D6). There is a manual fallback.
