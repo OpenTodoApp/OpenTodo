@@ -29,7 +29,7 @@ import { useOverlayDepth } from '../ui'
 import { logWinRequest } from './signals'
 import { syncNow, syncStarted } from '../lib/sync'
 import { LIST_READY } from '../lib/perfMarks'
-import { useProjects, useUserPrefsRow } from '../lib/localData'
+import { useProjects, useUserPrefsRow, useWorkspaceState } from '../lib/localData'
 import { shell } from '../lib/shell'
 import { openShellChannel, resetShellChannel, type ShellChannel } from '../lib/shellChannel'
 import { shellTitlesEnabled } from '../lib/shellPublish'
@@ -55,9 +55,9 @@ export function useShellCounts(): ShellCounts | null {
   const locked = enc.enabled && !enc.unlocked
   const row = useUserPrefsRow()
   const order = tabBarDestinations(row).join()
-  // The person's places (tab-bar-places D6): sent only once chosen; an older shell never reads them.
+  // Combined places must also reach frames that would otherwise use their built-in bar.
   const places = useTabBarPlaces()
-  const chosen = placesChosen(row)
+  const sendBar = !!useWorkspaceState().all || placesChosen(row)
   const [titles, setTitles] = useState(false)
   useEffect(() => {
     let on = true
@@ -74,9 +74,9 @@ export function useShellCounts(): ShellCounts | null {
       if (live === undefined) return null
       const counts = shellCounts(tab, live, today, new Date(minute), { locked, titles: titles && !enc.enabled, tabs: order.split(',') as ShellCounts['tabs'], encrypted: enc.enabled })
       // A view's or a project's name can say what the account holds: an encrypted account sends the generic one (D1).
-      return chosen ? { ...counts, bar: places.map((p) => ({ id: p.id, icon: barIcon(p.id), name: enc.enabled && p.id.includes(':') ? genericPlaceName(p.id) : p.label })) } : counts
+      return sendBar ? { ...counts, bar: places.map((p) => ({ id: p.id, icon: barIcon(p.id), name: enc.enabled && p.id.includes(':') ? genericPlaceName(p.id) : p.label })) } : counts
     },
-    [live, tab, today, minute, locked, titles, enc.enabled, order, chosen, places],
+    [live, tab, today, minute, locked, titles, enc.enabled, order, sendBar, places],
   )
 }
 
@@ -366,10 +366,9 @@ export default function ShellChannelHost() {
   // An encrypted account's page titles can name its tasks: like the counts, they stay out (D1).
   const secret = useRef(enc.enabled)
   useLayoutEffect(() => { secret.current = enc.enabled })
-  // The bar's places, for the place whose screen a route is (tab-bar-places D6).
-  const tabPlaces = useTabBarPlaces()
-  const barPlaces = useRef(tabPlaces)
-  useLayoutEffect(() => { barPlaces.current = tabPlaces })
+  // A workspace switch can change which place is current without changing the address.
+  const item = currentPlace(useTabBarPlaces(), route)
+  const lastSent = useRef<string | null>(null)
   const path = routePath(route)
   // The route is a list the `list` view draws (native-lists-android D5): a project only in its List layout.
   // A project's `navigated` waits for its layout, so a board never says it is a list for a moment.
@@ -394,12 +393,12 @@ export default function ShellChannelHost() {
   }, [path])
   useEffect(() => {
     if (!channel || !layoutKnown) return
-    const step = routeStep()
+    const step = lastSent.current === path ? 'replace' : routeStep()
     let frame = 0
     const send = (painted: boolean) => {
       const opens = launchOpens(path, launch.current)
       resend.current = painted ? { launch: opens, send: () => send(true) } : null
-      const item = currentPlace(barPlaces.current, parseRoute(path))
+      lastSent.current = path
       channel.event('navigated', { route: path, ...(document.title && !secret.current ? { title: document.title } : {}), canGoBack: history.length > 1, depth: routeDepth(parseRoute(path)), step, painted, ...withLaunch(opens), ...(isList ? { list: true } : {}), ...(item ? { barItem: item } : {}) })
     }
     let live = true
@@ -416,7 +415,7 @@ export default function ShellChannelHost() {
       else go()
     }, 0)
     return () => { live = false; clearTimeout(id); cancelAnimationFrame(frame); resend.current = null }
-  }, [channel, path, isList, layoutKnown])
+  }, [channel, path, isList, layoutKnown, item])
 
   useEffect(() => {
     if (channel && upgrade === 'release') channel.event('server-upgraded')

@@ -42,7 +42,7 @@ export function useSidebarView(): { view: ShellSidebarView | null; setGroupOpen:
   const workspaces = useMemo(() => ({ list: wsList, current: wsCurrent, all: !!wsAll }), [wsList, wsCurrent, wsAll])
   const { counts, viewCounts, today } = useSidebarCounts({ userId, tree, collapsed, views, labels, allProjects })
   // `drawer: false`: beside a native sidebar there is no tab bar, so Inbox, Today and Upcoming stay in it.
-  const { primary, rest } = useDestinations({ route, collapsed: false, drawer: false, hints: false, prefsRow, today, counts, shared: memberMap.size > 0, unreadTotal: unread.total, on })
+  const { primary, rest } = useDestinations({ route, collapsed: false, drawer: false, hints: false, prefsRow, today, counts, shared: memberMap.size > 0, unreadTotal: unread.total, on, all: wsAll })
   const line = useSyncLine()
   // Kept while its words are the same, so the view is sent again only when they change.
   const sync = useMemo(() => line && { severity: line.severity, text: line.text, name: line.name }, [line?.severity, line?.text, line?.name]) // eslint-disable-line react-hooks/exhaustive-deps
