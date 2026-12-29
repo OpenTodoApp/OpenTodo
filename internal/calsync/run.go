@@ -27,11 +27,14 @@ func (w *Worker) Cycle(ctx context.Context, c *Connection) (RunCounts, error) {
 		return RunCounts{}, err
 	}
 	c = fresh
-	if !c.Enabled || c.StoppedReason != "" || c.TargetURL == "" {
+	if !c.Enabled || c.StoppedReason != "" || (c.TargetURL == "" && !c.ReadOnly) {
 		return RunCounts{}, &CycleError{Reason: firstOf(c.StoppedReason, "not_syncable")}
 	}
 	cctx, cancel := context.WithTimeout(ctx, CycleTimeout)
 	defer cancel()
+	if c.ReadOnly {
+		return w.readOnlyCycle(ctx, cctx, c)
+	}
 	targets, err := w.Store.ProjectTargets(ctx, c.ID)
 	if err != nil {
 		return RunCounts{}, err
@@ -72,6 +75,30 @@ func (w *Worker) Cycle(ctx context.Context, c *Connection) (RunCounts, error) {
 	}
 	w.Logger().Debug("calendar sync: cycle", "connection", c.ID, "moved", total.Moved, "written", total.Written, "removed", total.Removed)
 	return total, nil
+}
+
+// readOnlyCycle is the cycle of a connection that writes tasks into no
+// calendar (calsync-read-only): it only refreshes the shown calendars. No task
+// is read back or written, and its client refuses every request that would
+// change the account.
+func (w *Worker) readOnlyCycle(ctx, cctx context.Context, c *Connection) (RunCounts, error) {
+	r := &cycle{w: w, c: c}
+	tr, err := w.transport(cctx, c)
+	if err == nil {
+		r.tr = tr
+		err = r.readCalendars(cctx)
+	}
+	if err == nil {
+		err = r.tr.commit(cctx)
+	}
+	if err != nil {
+		return r.counts, w.fail(ctx, r, err)
+	}
+	if err := w.Store.Success(ctx, c.ID, "", "", r.counts); err != nil {
+		return r.counts, err
+	}
+	w.Logger().Debug("calendar sync: read-only cycle", "connection", c.ID)
+	return r.counts, nil
 }
 
 // prepareFor readies r to sync the calendar url of its connection.
@@ -175,3 +202,18 @@ func (w *Worker) Rediscover(ctx context.Context, c *Connection) error {
 
 // RememberToken caches a Google access token just obtained (the callback).
 func (w *Worker) RememberToken(connID string, t Token) { w.tokens.put(connID, t) }
+
+// UpdateConnection applies a patch. Making a connection read-only waits for a
+// cycle or an event edit of it in progress (the same gate), so nothing that
+// started with the old client writes to the account after the answer
+// (calsync-read-only).
+func (w *Worker) UpdateConnection(ctx context.Context, userID, id string, p Patch) (*Connection, error) {
+	if p.ReadOnly != nil && *p.ReadOnly {
+		release, err := w.gate.Enter(ctx, InFlight, id)
+		if err != nil {
+			return nil, err
+		}
+		defer release()
+	}
+	return w.Store.Update(ctx, userID, id, p)
+}

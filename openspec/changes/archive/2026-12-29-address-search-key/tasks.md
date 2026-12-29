@@ -16,5 +16,5 @@
 
 ## 4. Check
 
-- [ ] 4.1 `go test ./...`, `npm test`, `npm run typecheck`, `npm run lint` in web/, `make i18n-check`, `make openspec-validate`
+- [x] 4.1 `go test ./...`, `npm test`, `npm run typecheck`, `npm run lint` in web/, `make i18n-check`, `make openspec-validate`
 - [x] 4.2 Shots of New location with results and of Settings → Server → Maps at 1280 and 390 px, light and dark, before and after

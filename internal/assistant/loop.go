@@ -453,7 +453,11 @@ var notInApp = map[string]bool{"update_project": true, "set_favourite": true, "c
 	"list_calendar_events": true, "update_calendar_event": true,
 	// Note comment threads are answered by external agents (agent-note-comments):
 	// in the app people answer them in the note itself.
-	"list_note_comments": true, "reply_to_note_thread": true, "resolve_note_threads": true}
+	"list_note_comments": true, "reply_to_note_thread": true, "resolve_note_threads": true,
+	// Objectives, frames and slots are written through MCP only (mcp-plan-writes D1).
+	"create_objective": true, "update_objective": true, "trash_objective": true,
+	"create_frame": true, "update_frame": true, "trash_frame": true,
+	"create_slot": true, "update_slot": true, "trash_slot": true}
 
 // withWorkday gives find_free_time the device's working day when the model
 // names none (assistant-time-blocks D2), so its answer matches the block.

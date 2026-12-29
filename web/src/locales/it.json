@@ -8841,5 +8841,7 @@
   "Add reminders": "Aggiungi promemoria",
   "Add your default reminder to this import?": "Aggiungere il tuo promemoria predefinito a questa importazione?",
   "Its open tasks with a date and no reminder get one. Reminders whose time has passed send no notification.": "Le sue attività aperte con una data e senza promemoria ne ricevono uno. I promemoria la cui ora è passata non inviano notifiche.",
-  "{n, plural, =0 {Every task already has its reminders.} one {# task got your default reminder.} other {# tasks got your default reminder.}}": "{n, plural, =0 {Ogni attività ha già i suoi promemoria.} one {# attività ha ricevuto il tuo promemoria predefinito.} other {# attività hanno ricevuto il tuo promemoria predefinito.}}"
+  "{n, plural, =0 {Every task already has its reminders.} one {# task got your default reminder.} other {# tasks got your default reminder.}}": "{n, plural, =0 {Ogni attività ha già i suoi promemoria.} one {# attività ha ricevuto il tuo promemoria predefinito.} other {# attività hanno ricevuto il tuo promemoria predefinito.}}",
+  "Nothing is written to this account, so a read-only app password is enough.": "In questo account non viene scritto nulla, quindi basta una password per app di sola lettura.",
+  "Only shows calendars · {n, plural, one {# calendar shown} other {# calendars shown}}": "Mostra solo i calendari · {n, plural, one {# calendario mostrato} other {# calendari mostrati}}"
 }

@@ -14,8 +14,8 @@ import (
 //
 // Frames are recurring background windows on the user's Day and Week grid
 // ("Deep work" on weekdays from 09:00 to 11:00). An assistant reads their
-// occurrences to propose ordinary due edits inside them; there is no write
-// tool for frames.
+// occurrences to propose ordinary due edits inside them; MCP agents change
+// frames with the tools of write_frames.go (mcp-plan-writes).
 
 // MaxFrameDays bounds the range list_frames expands.
 const MaxFrameDays = 31
