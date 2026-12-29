@@ -19,7 +19,7 @@ import type { Persons } from '../../lib/persons'
 import { todayEventsShown } from '../../lib/userPrefs'
 import { comingDates, MAX_DUE, type NextDate } from '../../lib/touch'
 import type { CalendarEvent, Person } from '../../lib/types'
-import { Icon, IconButton, Popover, type IconName } from '../../ui'
+import { Icon, IconButton, Popover, Tooltip, type IconName } from '../../ui'
 import { act } from '../actionError'
 import { showUndoToast } from '../bulk/toastStore'
 import { eventTimeText } from '../CalendarEvents'
@@ -83,7 +83,8 @@ function Pill({ person, icon, say, topic, onHeard }: { person: Person; icon?: Ic
   return (
     <li data-today-person={person.id} className={`${PILL} ${onHeard ? 'pe-1 max-md:pe-2' : 'pe-3 max-md:pe-4'}`}>
       <PersonFace person={person} size="sm" />
-      <button type="button" onClick={() => navigate({ view: 'people', id: person.id })} title={topic?.ago || undefined}
+      <Tooltip label={topic?.ago} disabled={!topic?.ago}>
+      <button type="button" onClick={() => navigate({ view: 'people', id: person.id })}
         className={HIT}>
         <span className="flex min-w-0 flex-1 items-baseline gap-2">
           <span className={`min-w-0 truncate max-md:flex-1 ${topic ? 'max-w-[50%] max-md:max-w-none max-md:flex-none' : ''}`}>{person.name}</span>
@@ -96,6 +97,7 @@ function Pill({ person, icon, say, topic, onHeard }: { person: Person; icon?: Ic
           ) : (icon || say) && <span className="shrink-0 text-meta text-muted">{icon && <Icon name={icon} className="me-1 inline-block align-[-0.15em]" />}{say}</span>}
         </span>
       </button>
+      </Tooltip>
       {onHeard && <IconButton icon="check" size="sm" label={t('In touch with {name} today', { name: person.name })} onClick={onHeard} className="relative z-1 rounded-full" data-today-heard />}
     </li>
   )
