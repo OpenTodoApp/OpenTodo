@@ -39,7 +39,7 @@ Encrypted, in your personal data (Inbox, your own projects, labels, saved views)
 | calendar frame | `title` of a [frame](frames.md) |
 | slot | `title` of a [slot](slots.md) |
 | person | `name`, `nickname`, `ways`, `about`, `remember`, `died_on`, `dates`, `gifts`, `lives_in`, `timezone` and `details` of a [person you keep](people.md) |
-| circle, tie, link to a task | a circle's `name`, a tie's `kind` (what one person is to another) and the `name` a link holds |
+| circle, tie, link to a task | a circle's `name` and `rule` (who is in it by themselves), a tie's `kind` (what one person is to another) and the `name` a link holds |
 | saved location | `name`, `address` and `geo` (the coordinates, one ciphertext string) of a [saved location](locations-and-places.md) |
 
 When a view sorts by a custom field, its plaintext sort setting carries only `field:<definition-id>`. The device resolves that id to the decrypted field name and matches definitions locally; the field name remains encrypted and never enters the operation log.

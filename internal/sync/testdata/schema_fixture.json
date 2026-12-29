@@ -23,7 +23,8 @@
       "deleted_at",
       "every",
       "name",
-      "position"
+      "position",
+      "rule"
     ],
     "comment": [
       "anchor",
@@ -586,7 +587,8 @@
       "url"
     ],
     "circle": [
-      "name"
+      "name",
+      "rule"
     ],
     "comment": [
       "anchor",

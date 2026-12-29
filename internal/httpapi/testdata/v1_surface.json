@@ -2988,7 +2988,8 @@
         "every": "number",
         "id": "string",
         "name": "person_name",
-        "position": "number"
+        "position": "number",
+        "rule": "circle_rule"
       },
       "comments": {
         "anchor": "nullable_text",
@@ -4589,7 +4590,8 @@
       "deleted_at": "nullable_number",
       "every": "number",
       "name": "person_name",
-      "position": "number"
+      "position": "number",
+      "rule": "circle_rule"
     },
     "comment": {
       "anchor": "nullable_text",
@@ -6318,7 +6320,8 @@
         "circles[].every": "number",
         "circles[].id": "string",
         "circles[].name": "person_name",
-        "circles[].position": "number"
+        "circles[].position": "number",
+        "circles[].rule": "circle_rule"
       }
     },
     "GET /api/v1/circles/{id}": {
@@ -6330,7 +6333,8 @@
         "every": "number",
         "id": "string",
         "name": "person_name",
-        "position": "number"
+        "position": "number",
+        "rule": "circle_rule"
       }
     },
     "GET /api/v1/email-inbox": {
@@ -9765,7 +9769,8 @@
         "deleted_at": "nullable_number?",
         "every": "number?",
         "name": "person_name?",
-        "position": "number?"
+        "position": "number?",
+        "rule": "circle_rule?"
       },
       "response": {
         "color": "string",
@@ -9774,7 +9779,8 @@
         "every": "number",
         "id": "string",
         "name": "person_name",
-        "position": "number"
+        "position": "number",
+        "rule": "circle_rule"
       }
     },
     "PATCH /api/v1/comments/{id}": {
@@ -11479,7 +11485,8 @@
         "deleted_at": "nullable_number?",
         "every": "number?",
         "name": "person_name?",
-        "position": "number?"
+        "position": "number?",
+        "rule": "circle_rule?"
       },
       "response": {
         "color": "string",
@@ -11488,7 +11495,8 @@
         "every": "number",
         "id": "string",
         "name": "person_name",
-        "position": "number"
+        "position": "number",
+        "rule": "circle_rule"
       }
     },
     "POST /api/v1/demo/sandbox": {
