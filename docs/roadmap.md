@@ -32,7 +32,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `ios-shell` | The iPhone and iPad app: first-run server screen, reminders on the phone without a push service, the share sheet, a Today widget, Face ID unlock | In progress (25 of 34) |
 | `ios-distribution` | The iPhone app in TestFlight and the App Store | In progress (16 of 29) |
 | `ios-push-relay` | Reminders on time in the iPhone app through a push relay run by the project: content-free wake-ups, off until the owner and the user turn it on | In progress (9 of 29) |
-| `apple-shortcuts` | Siri, Shortcuts, the Action Button and iOS widgets | In progress (15 of 22) |
+| `apple-shortcuts` | Siri, Shortcuts, the Action Button and iOS widgets | In progress (15 of 18) |
 | `focus-live-activity` | Focus as a Live Activity and in the Dynamic Island | Shipped in 1.17 |
 | `location-reminders` | Reminders when you arrive at or leave a place. Shipped on Android; iOS follows | In progress (16 of 18) |
 | `mobile-native-feel` | The phone apps made to feel native: the plan and the order, one change per step | Shipped in 1.17 |
@@ -314,7 +314,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `task-group-separators` | Wide One line and Detailed lists show a faint separator between top-level task groups | Shipped in 1.6 |
 | `p3-completion-outline` | Open P3 tasks use an empty blue completion circle | Shipped in 1.7 |
 | `priority-row-details` | Choose whether One line and Detailed rows show priority details while keeping the priority circle and accessible announcement | Shipped in 1.25 |
-| `settings-calm` | Settings has fewer, calmer pages: Layout, Language and region on one page, Calendars with tabs, Server Defaults, one theme list at a time, one `Invite someone` action, and heavy settings behind a toggle or a `Configure…` dialog | In progress (5 of 22) |
+| `settings-calm` | Settings has fewer, calmer pages: Layout, Language and region on one page, Calendars with tabs, Server Defaults, one theme list at a time, one `Invite someone` action, and heavy settings behind a toggle or a `Configure…` dialog | In progress (7 of 22) |
 | `close-the-day-wizard` | Close the day takes the weekly review's stepper and step card, an Undo on every step and after the close, ticks on What got done that reopen, and a compact row menu | Shipped in 1.13 |
 | `date-dialog-calendar` | "Date for N tasks" shows the month calendar under its field at once, on the tasks' shared upcoming date | Shipped in 1.13 |
 | `quick-filters` | A list's Filter button opens a compact menu: quick filters on one line, Custom… for a query in place (also in the Inbox and Today), and your own choice and order of quick filters | Shipped in 1.13 |

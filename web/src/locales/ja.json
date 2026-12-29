@@ -8842,5 +8842,9 @@
   "Top picture": "上部の画像",
   "Add {name}": "{name}を追加",
   "Change {name}": "{name}を変更",
-  "This picture could not be used.": "この画像は使用できませんでした。"
+  "This picture could not be used.": "この画像は使用できませんでした。",
+  "Add reminders": "リマインダーを追加",
+  "Add your default reminder to this import?": "このインポートにデフォルトのリマインダーを追加しますか？",
+  "Its open tasks with a date and no reminder get one. Reminders whose time has passed send no notification.": "日付があってリマインダーのない未完了のタスクに追加されます。時刻を過ぎたリマインダーは通知を送りません。",
+  "{n, plural, =0 {Every task already has its reminders.} one {# task got your default reminder.} other {# tasks got your default reminder.}}": "{n, plural, =0 {すべてのタスクにリマインダーがあります。} other {# 件のタスクにデフォルトのリマインダーを追加しました。}}"
 }

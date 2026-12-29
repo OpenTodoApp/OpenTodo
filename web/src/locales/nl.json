@@ -8842,5 +8842,9 @@
   "Top picture": "Afbeelding bovenaan",
   "Add {name}": "{name} toevoegen",
   "Change {name}": "{name} wijzigen",
-  "This picture could not be used.": "Deze afbeelding kon niet worden gebruikt."
+  "This picture could not be used.": "Deze afbeelding kon niet worden gebruikt.",
+  "Add reminders": "Herinneringen toevoegen",
+  "Add your default reminder to this import?": "Je standaardherinnering aan deze import toevoegen?",
+  "Its open tasks with a date and no reminder get one. Reminders whose time has passed send no notification.": "De open taken met een datum en zonder herinnering krijgen er een. Herinneringen waarvan de tijd voorbij is, sturen geen melding.",
+  "{n, plural, =0 {Every task already has its reminders.} one {# task got your default reminder.} other {# tasks got your default reminder.}}": "{n, plural, =0 {Elke taak heeft al zijn herinneringen.} one {# taak kreeg je standaardherinnering.} other {# taken kregen je standaardherinnering.}}"
 }

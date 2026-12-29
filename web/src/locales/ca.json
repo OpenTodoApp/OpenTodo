@@ -8842,5 +8842,9 @@
   "Top picture": "Imatge superior",
   "Add {name}": "Afegeix {name}",
   "Change {name}": "Canvia {name}",
-  "This picture could not be used.": "No s'ha pogut fer servir aquesta imatge."
+  "This picture could not be used.": "No s'ha pogut fer servir aquesta imatge.",
+  "Add reminders": "Afegeix recordatoris",
+  "Add your default reminder to this import?": "Vols afegir el teu recordatori per defecte a aquesta importació?",
+  "Its open tasks with a date and no reminder get one. Reminders whose time has passed send no notification.": "Les seves tasques obertes amb data i sense recordatori en reben un. Els recordatoris amb l’hora ja passada no envien cap notificació.",
+  "{n, plural, =0 {Every task already has its reminders.} one {# task got your default reminder.} other {# tasks got your default reminder.}}": "{n, plural, =0 {Cada tasca ja té els seus recordatoris.} one {# tasca ha rebut el teu recordatori per defecte.} other {# tasques han rebut el teu recordatori per defecte.}}"
 }

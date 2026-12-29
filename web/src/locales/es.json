@@ -8842,5 +8842,9 @@
   "Top picture": "Imagen superior",
   "Add {name}": "Añadir {name}",
   "Change {name}": "Cambiar {name}",
-  "This picture could not be used.": "No se ha podido usar esta imagen."
+  "This picture could not be used.": "No se ha podido usar esta imagen.",
+  "Add reminders": "Añadir recordatorios",
+  "Add your default reminder to this import?": "¿Añadir tu recordatorio predeterminado a esta importación?",
+  "Its open tasks with a date and no reminder get one. Reminders whose time has passed send no notification.": "Sus tareas abiertas con fecha y sin recordatorio reciben uno. Los recordatorios cuya hora ya pasó no envían notificación.",
+  "{n, plural, =0 {Every task already has its reminders.} one {# task got your default reminder.} other {# tasks got your default reminder.}}": "{n, plural, =0 {Cada tarea ya tiene sus recordatorios.} one {# tarea recibió tu recordatorio predeterminado.} other {# tareas recibieron tu recordatorio predeterminado.}}"
 }

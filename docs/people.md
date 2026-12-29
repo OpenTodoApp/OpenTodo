@@ -105,7 +105,7 @@ A person's form holds where they **live** and their **time zone**, which is fill
 
 <picture><source srcset="images/people-today-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/people-today-light.webp" alt="Today: In touch above the tasks, with Ana Lima's birthday and three people you have not heard from for longer than their rhythm, each with a check."></picture>
 
-Above its tasks, Today shows whose birthday or other day it is, and up to three people you have not heard from for longer than their rhythm. Choose a name to open the person, or its check when you have been in touch. **Pause** on their page hides them for as long as you like. Someone new is counted from the day you added them, and nothing is ever sent, to them or to you.
+Above its tasks, Today shows whose birthday or other day it is, and up to three people you have not heard from for longer than their rhythm. When something waits under **To talk about** on their page, Today shows the first of it instead of how long it has been, such as *Ask how the move went*, with **+1** when there is more. Choose a name to open the person, or its check when you have been in touch. **Pause** on their page hides them for as long as you like. Someone new is counted from the day you added them, and nothing is ever sent, to them or to you.
 
 ## Before you meet
 

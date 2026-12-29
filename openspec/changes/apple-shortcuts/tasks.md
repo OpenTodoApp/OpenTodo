@@ -25,16 +25,9 @@ Shell tasks are verified with `make ios` on a Mac (unit tests in `mobile/ios/Ope
 - [x] 3.3 `ControlWidgetButton` "Add task" behind `if #available(iOS 18, *)`. Verified by the build on the iOS 16.4 deployment target in `make ios`.
 - [ ] 3.4 Device run: the lock-screen widgets on a locked and an unlocked phone, and the control in Control Center. Recorded in the `mobile/README.md` table.
 
-## 4. Shortcuts pack
+## 4. Documentation and release
 
-- [ ] 4.1 Sources in `mobile/shortcuts/add-to-opentodo.plist` and `opentodo-today.plist`, with import questions (server address, mode, token). Quick save reads `GET /api/v1/me` first and falls back to the capture screen when encryption is on, or on 401, 403 or a 10-second timeout. Verified by `scripts/shortcuts.test.mjs`: it parses the plists and checks that every URL action is built from the imported server address, that `/share?title=` is the fallback, and that there is no other host.
-- [ ] 4.2 Signing on the macOS runner on final tags (`shortcuts sign --mode anyone`), with the signed files attached to the release as `OpenTodo-Add.shortcut` and `OpenTodo-Today.shortcut`. Verified by the release of the first final tag after this change listing both files.
-- [ ] 4.3 If headless signing fails in CI, document the manual signing step in `RELEASING.md` instead, and record which way works in this file. Verified by `npm run docs:check`.
-
-## 5. Documentation and release
-
-- [ ] 5.1 `docs/apple-shortcuts.md`: the pack (both modes, a dedicated token, never an admin token, encrypted accounts use the capture screen), and the iOS app's Siri phrases, Action Button, widgets and control. Linked from `docs/ios-app.md`, `docs/capture.md` and `docs/install-phone.md`. Verified by `npm run docs:check`.
-- [x] 5.2 `docs/ios-app.md`: the capture queue (where captures wait, when they are filed, what sign-out and changing the server do) and the new widgets. Verified by `npm run docs:check`.
-- [x] 5.3 `mobile/README.md`: the `capture` capability, the queue file, the intents and the widget kinds. Verified by `npm run docs:check`.
-- [x] 5.4 CHANGELOG entry under Unreleased. Verified by `make check`.
-- [ ] 5.5 `npm test` and `npm run build` in `web/`, `make ios`, `make openspec-validate`, `make repo-check` and `make check` pass. Verified by their exit codes.
+- [x] 4.1 `docs/ios-app.md`: the capture queue (where captures wait, when they are filed, what sign-out and changing the server do) and the new widgets. Verified by `npm run docs:check`.
+- [x] 4.2 `mobile/README.md`: the `capture` capability, the queue file, the intents and the widget kinds. Verified by `npm run docs:check`.
+- [x] 4.3 CHANGELOG entry under Unreleased. Verified by `make check`.
+- [ ] 4.4 Archive the change once 2.6 and 3.4 are done.

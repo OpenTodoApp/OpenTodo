@@ -8842,5 +8842,9 @@
   "Top picture": "Image du haut",
   "Add {name}": "Ajouter {name}",
   "Change {name}": "Changer {name}",
-  "This picture could not be used.": "Impossible d’utiliser cette image."
+  "This picture could not be used.": "Impossible d’utiliser cette image.",
+  "Add reminders": "Ajouter des rappels",
+  "Add your default reminder to this import?": "Ajouter votre rappel par défaut à cet import ?",
+  "Its open tasks with a date and no reminder get one. Reminders whose time has passed send no notification.": "Ses tâches ouvertes avec une date et sans rappel en reçoivent un. Les rappels dont l’heure est passée n’envoient aucune notification.",
+  "{n, plural, =0 {Every task already has its reminders.} one {# task got your default reminder.} other {# tasks got your default reminder.}}": "{n, plural, =0 {Chaque tâche a déjà ses rappels.} one {# tâche a reçu votre rappel par défaut.} other {# tâches ont reçu votre rappel par défaut.}}"
 }

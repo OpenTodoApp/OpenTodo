@@ -1,0 +1,1 @@
+- **Imported tasks get your default reminder.** Dated tasks imported from Todoist and other apps now get the reminder set under Settings → Notifications, like tasks you date in the app; overdue ones get it without a notification. For tasks imported earlier, choose **Add reminders** beside the import under Settings → Import → Past imports (#3970).

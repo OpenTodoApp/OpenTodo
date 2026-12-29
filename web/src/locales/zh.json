@@ -8842,5 +8842,9 @@
   "Top picture": "顶部图片",
   "Add {name}": "添加{name}",
   "Change {name}": "更换{name}",
-  "This picture could not be used.": "无法使用这张图片。"
+  "This picture could not be used.": "无法使用这张图片。",
+  "Add reminders": "添加提醒",
+  "Add your default reminder to this import?": "为这次导入添加你的默认提醒？",
+  "Its open tasks with a date and no reminder get one. Reminders whose time has passed send no notification.": "其中有日期但没有提醒的未完成任务会得到一个提醒。时间已过的提醒不会发送通知。",
+  "{n, plural, =0 {Every task already has its reminders.} one {# task got your default reminder.} other {# tasks got your default reminder.}}": "{n, plural, =0 {每个任务都已有提醒。} other {# 个任务获得了你的默认提醒。}}"
 }
