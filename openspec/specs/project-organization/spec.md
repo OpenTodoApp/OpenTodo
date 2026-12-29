@@ -717,7 +717,7 @@ From 768 px, a sub-project's page header SHALL show the projects above it before
 - **THEN** "Client A" shows no path and "Halloween" reads "Client A › Halloween"
 
 ### Requirement: Needs a next action setting
-A project SHALL have an additive boolean field `no_next_action`, false by default, shown as the setting "Needs a next action", which is on while the field is false. While it is off, the project follows method-views "Projects that need no next action are not flagged"; its tasks are listed, counted, dated and reminded exactly as before.
+A project SHALL have an additive boolean field `no_next_action`, false by default, shown as the setting "Needs a next action", which is on while the field is false. While it is off, the project follows method-views "Projects that need no next action have none"; its tasks are listed, counted, dated and reminded exactly as before.
 
 Sync and storage:
 - It SHALL be written as an ordinary project operation, applied locally at once (offline too), synced to every member of a shared project, and converge by last-writer-wins.
