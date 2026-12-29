@@ -1,0 +1,1 @@
+- **Move from Monica with everything.** People ⋯ → **Import contacts** → **Monica or OpenTodo People (.json)…** reads the JSON export of Monica 4 and of the newer Monica: notes, dates, ties, tags, gift ideas, reminders, open tasks and money owed, not only names and phone numbers. The file is read on your device.

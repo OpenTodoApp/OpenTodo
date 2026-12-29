@@ -6603,7 +6603,7 @@
               },
               "kind": {
                 "type": "string",
-                "description": "partner, spouse, ex, parent, child, sibling, grandparent, grandchild, auntuncle (aunt or uncle), niecenephew (niece or nephew), cousin, relative, friend, neighbour, housemate, colleague, manager, report, mentor, mentee, introducer, introduced, or a word of your own"
+                "description": "partner, spouse, ex, parent, child, sibling, grandparent, grandchild, stepparent, stepchild, godparent, godchild, auntuncle (aunt or uncle), niecenephew (niece or nephew), cousin, relative, friend, neighbour, housemate, colleague, manager, report, mentor, mentee, introducer, introduced, or a word of your own"
               }
             }
           }
