@@ -268,7 +268,8 @@ func (o Origin) Label() string {
 }
 
 // importApps names the apps an importer profile writes as an imported origin's
-// provider (internal/importer importedOrigin). The twin of IMPORT_APPS in
+// provider (internal/importer importedOrigin), and SilverBullet, whose pages
+// are the origin of the tasks a SilverBullet space makes (internal/vault). The twin of IMPORT_APPS in
 // web/src/lib/taskOrigin.ts; the shared label vectors pin both.
 var importApps = map[string]string{
 	"anydo":              "Any.do",
@@ -279,6 +280,7 @@ var importApps = map[string]string{
 	"microsoft-todo":     "Microsoft To Do",
 	"notion":             "Notion",
 	"omnifocus":          "OmniFocus",
+	"silverbullet":       "SilverBullet",
 	"super-productivity": "Super Productivity",
 	"things":             "Things",
 	"ticktick":           "TickTick",

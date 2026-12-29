@@ -17,11 +17,18 @@ import { click, render, type, waitFor } from '../../ui/test-utils'
 import EventPeople from '../calendar/EventPeople'
 import { ImportPeople } from './ImportPeople'
 import { PersonForm } from './PersonForm'
+import { closePanel, usePanel } from '../panel'
 import { LoanForm } from './LoanForm'
 import PeopleScreen from './PeopleScreen'
 import { setPeopleView } from './peopleViewStore'
 import { createNote } from '../../lib/noteOps'
 import TodayPeople from './TodayPeople'
+
+/** The shell's panel slot, as PanelHost draws a custom occupant. */
+function Slot() {
+  const o = usePanel()
+  return o?.kind === 'custom' ? <>{o.render()}</> : null
+}
 
 let n = 0
 beforeEach(async () => {
@@ -481,6 +488,23 @@ describe('In touch', () => {
     const day = await render(<TodayPeople today={today} />)
     expect(day.container.querySelector('[data-today-person]')).toBeNull()
     await day.unmount()
+  })
+
+  it('edits a person in the side panel, not in a dialog (person-edit-panel)', async () => {
+    await setPeopleOn(true)
+    const tom = await say('Tom', {})
+    const r = await render(<><PeopleScreen id={tom} /><Slot /></>)
+    const at = <T extends Element>(q: string) => document.querySelector<T>(q)!
+    await waitFor(() => !!at('[data-person-edit]'), 'his page')
+    await click(at('[data-person-edit]'))
+    await waitFor(() => !!at('[data-panel-frame="person-form"] [data-person-form="panel"]'), 'the panel')
+    expect(document.querySelector('[role="dialog"]')).toBeNull()
+    await type(at<HTMLInputElement>('[data-person-name]'), 'Tom Rossi')
+    await click(at('[data-person-save]'))
+    await waitFor(async () => (await db.people.get(tom))!.name === 'Tom Rossi', 'saved')
+    await waitFor(() => !at('[data-panel-frame]'), 'closed')
+    await r.unmount()
+    closePanel()
   })
 
   it('keeps a birthday without a year, and does not save a day that is none', async () => {

@@ -73,10 +73,16 @@ export function PasswordDialog({ connection, onSave, ...p }: FormProps & { conne
 
 const dot = (c: SyncCalendar) => <span aria-hidden="true" className="h-2 w-2 rounded-full bg-hue-solid" data-hue={hueFor(c.color || 'slate')} />
 
+/** "Write tasks into: None" (calsync-read-only): the picker's first choice, saved as read_only. */
+const NONE = 'none:'
+
 /** Choose the calendar tasks are written into, the calendars shown, and the date-only option. */
 export function CalendarsDialog({ connection, onSave, ...p }: FormProps & { connection: CalendarConnection; onSave: (patch: CalendarConnectionPatch) => void }) {
   const writable = connection.calendars.filter((c) => !c.read_only)
-  const [target, setTarget] = useState(connection.target || writable[0]?.url || '')
+  // None writes nothing to the account; it is the first choice when no calendar can be written.
+  const [target, setTarget] = useState(connection.read_only ? NONE : connection.target || writable[0]?.url || NONE)
+  const none = target === NONE
+  const noneCal: SyncCalendar = { url: NONE, name: t('None'), color: '', read_only: false }
   const [read, setRead] = useState<string[]>(connection.read)
   const [dateOnly, setDateOnly] = useState(connection.include_date_only)
   // Editing events from OpenTodo, and by assistants (calendar-event-edits D12): off by default.
@@ -103,24 +109,30 @@ export function CalendarsDialog({ connection, onSave, ...p }: FormProps & { conn
           const before = connection.calendar_colors ?? {}
           const recolored = Object.fromEntries([...new Set([...Object.keys(before), ...Object.keys(colors)])]
             .filter((u) => (colors[u] ?? '') !== (before[u] ?? '')).map((u) => [u, colors[u] ?? '']))
+          const colorPatch = Object.keys(recolored).length ? { calendar_colors: recolored } : {}
+          if (none) {
+            onSave({ read_only: true, read, ...(had ? { project_calendars: {} } : {}), ...colorPatch })
+            return
+          }
           onSave({ target, read: read.filter((u) => u !== target), include_date_only: dateOnly, scope, ...(perProject || had ? { project_calendars: chosen } : {}),
-            ...(Object.keys(recolored).length ? { calendar_colors: recolored } : {}),
+            ...colorPatch,
             ...(editEvents !== !!connection.edit_events ? { edit_events: editEvents } : {}),
             ...(editEvents && assistantEdits) !== !!connection.assistant_edits ? { assistant_edits: editEvents && assistantEdits } : {} })
         }}>
         <fieldset className="space-y-2">
           <legend className="text-body font-medium text-default">{t('Write tasks into')}</legend>
-          <p className="text-meta text-muted">{t('Dated tasks become events in this calendar. Choose one you use only for tasks, or your main one.')}</p>
-          {targetCal && <p className="flex items-center gap-2 text-body text-default" data-target-calendar>{dot(targetCal)}{targetCal.name}</p>}
-          <Combobox label={t('Write tasks into')} placeholder={t('Find a calendar…')} source={writable} getKey={(c: SyncCalendar) => c.url}
-            getLabel={(c: SyncCalendar) => c.name} selected={target ? [target] : []} emptyText={t('No calendar of this account can be written.')}
-            renderLeading={dot} onPick={(c: SyncCalendar) => setTarget(c.url)} />
-          {writable.length > 1 && (
+          <p className="text-meta text-muted">{none ? t('Nothing is written to this account, so a read-only app password is enough.')
+            : t('Dated tasks become events in this calendar. Choose one you use only for tasks, or your main one.')}</p>
+          {(targetCal || none) && <p className="flex items-center gap-2 text-body text-default" data-target-calendar>{targetCal && dot(targetCal)}{none ? t('None') : targetCal?.name}</p>}
+          <Combobox label={t('Write tasks into')} placeholder={t('Find a calendar…')} source={[noneCal, ...writable]} getKey={(c: SyncCalendar) => c.url}
+            getLabel={(c: SyncCalendar) => c.name} selected={[target]} emptyText={t('No calendar of this account can be written.')}
+            renderLeading={(c: SyncCalendar) => (c.url === NONE ? null : dot(c))} onPick={(c: SyncCalendar) => setTarget(c.url)} />
+          {!none && writable.length > 1 && (
             <RadioGroup variant="list" label={t('Write to')} name="calendar-per-project" dataKey="calendar-per-project" value={perProject ? 'projects' : 'one'}
               onChange={(v) => setPerProject(v === 'projects')}
               options={[{ value: 'one', label: t('One calendar') }, { value: 'projects', label: t('A calendar per project') }]} />
           )}
-          {perProject && writable.length > 1 && (
+          {!none && perProject && writable.length > 1 && (
             <ul className="space-y-1" data-project-calendars aria-label={t('A calendar per project')}>
               {projects.map((pr) => (
                 <li key={pr.id} className="flex items-center justify-between gap-3">
@@ -156,26 +168,30 @@ export function CalendarsDialog({ connection, onSave, ...p }: FormProps & { conn
             getLabel={(c: SyncCalendar) => (c.read_only ? t('{name} (read-only)', { name: c.name }) : c.name)} multiple selected={read} emptyText={t('No other calendars.')} renderLeading={dot}
             onPick={(c: SyncCalendar) => toggle(c.url)} />
         </fieldset>
-        <SyncScopeField label={t('Tasks from')} value={scope} onChange={setScope} />
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <p className="text-body font-medium text-default">{t('Include tasks without a time')}</p>
-            <p className="text-meta text-muted">{t('Tasks with only a date become all-day events.')}</p>
-          </div>
-          <Switch checked={dateOnly} onChange={setDateOnly} label={t('Include tasks without a time')} hideLabel />
-        </div>
-        <div data-edit-events>
-          <Switch checked={editEvents} onChange={setEditEvents} label={t('Edit events in OpenTodo')} />
-        </div>
-        {editEvents && (
-          <div data-assistant-edits>
-            <Switch checked={assistantEdits} onChange={setAssistantEdits} label={t('Let assistants edit events')} />
-          </div>
+        {!none && (
+          <>
+            <SyncScopeField label={t('Tasks from')} value={scope} onChange={setScope} />
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-body font-medium text-default">{t('Include tasks without a time')}</p>
+                <p className="text-meta text-muted">{t('Tasks with only a date become all-day events.')}</p>
+              </div>
+              <Switch checked={dateOnly} onChange={setDateOnly} label={t('Include tasks without a time')} hideLabel />
+            </div>
+            <div data-edit-events>
+              <Switch checked={editEvents} onChange={setEditEvents} label={t('Edit events in OpenTodo')} />
+            </div>
+            {editEvents && (
+              <div data-assistant-edits>
+                <Switch checked={assistantEdits} onChange={setAssistantEdits} label={t('Let assistants edit events')} />
+              </div>
+            )}
+          </>
         )}
         {p.error && <Notice tone="danger">{p.error}</Notice>}
         <DialogFooter>
           <Button variant="ghost" onClick={p.onClose}>{t('Cancel')}</Button>
-          <Button variant="primary" type="submit" busy={p.busy} disabled={!p.connected || !target}>{t('Save')}</Button>
+          <Button variant="primary" type="submit" busy={p.busy} disabled={!p.connected}>{t('Save')}</Button>
         </DialogFooter>
       </form>
     </Dialog>
