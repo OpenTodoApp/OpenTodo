@@ -173,6 +173,10 @@ describe('the today view', () => {
     }
     expect(todayView({ ...input, habitsKept: { done: 1, total: 3 } }).cards[0]).toEqual({ kind: 'habits', title: 'Habits', summary: '1 of 3', route: '/habits' })
     expect(todayView({ ...input, habitsKept: { done: 0, total: 0 } }).cards.map((c) => c.kind)).toEqual(['close-day'])
+    // Habits still to keep are due today, so an otherwise empty Today does not say
+    // nothing is due (#3891); once every habit is kept, the empty line is true again.
+    expect(todayView({ ...input, habitsKept: { done: 0, total: 2 } }).empty).toBeUndefined()
+    expect(todayView({ ...input, habitsKept: { done: 2, total: 2 } }).empty).toEqual({ title: 'Nothing due today.' })
   })
 
   it('moves the Habits card to the end, above Close the day, once every habit is kept (habits-kept-below, #3422)', () => {

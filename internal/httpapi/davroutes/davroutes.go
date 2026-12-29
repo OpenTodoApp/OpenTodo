@@ -83,6 +83,9 @@ func (s *Server) Register(mux httpx.Router) {
 	mux.Handle("/dav", httpx.Public("CalDAV clients authenticate with an app password in the handler").DemoDenied(), s.handleDAV)
 	mux.Handle("/.well-known/caldav", httpx.Public("CalDAV discovery; the handler authenticates with an app password").DemoDenied(), s.handleDAV)
 	mux.Handle("/.well-known/caldav/", httpx.Public("CalDAV discovery; the handler authenticates with an app password").DemoDenied(), s.handleDAV)
+	// The address book of a contacts password (people-on-phone).
+	mux.Handle("/.well-known/carddav", httpx.Public("CardDAV discovery; the handler redirects to /dav/").DemoDenied(), s.handleDAV)
+	mux.Handle("/.well-known/carddav/", httpx.Public("CardDAV discovery; the handler redirects to /dav/").DemoDenied(), s.handleDAV)
 	// Discovery from the host root (issue #249): Apple's clients probe the root
 	// and /principals/ with WebDAV methods when the well-known address does not
 	// lead them; without CalDAV these answer as the web app did (405, 404).

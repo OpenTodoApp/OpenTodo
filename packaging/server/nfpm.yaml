@@ -1,0 +1,49 @@
+# The Linux packages of the OpenTodo server (OpenSpec change server-packages): .deb and .rpm of
+# the release's own binary with a systemd service. Built by `make server-packages` and by the
+# linux-packages job in .github/workflows/ci.yml, never by hand. OT_VERSION (without the
+# leading v) and OT_ARCH (amd64 or arm64) come from the environment. The paths under contents
+# are relative: scripts/release/server-packages.sh runs nfpm in a staging directory.
+name: opentodo
+arch: ${OT_ARCH}
+platform: linux
+version: ${OT_VERSION}
+version_schema: semver
+release: "1"
+section: web
+priority: optional
+maintainer: OpenTodo <info@open-todo.app>
+description: |-
+  OpenTodo, the self-hosted task manager (server).
+  The server with its web app: one program, one SQLite database, no other
+  service. The command-line client is the package opentodo-cli.
+vendor: OpenTodo
+homepage: https://open-todo.app
+license: AGPL-3.0-only
+contents:
+  - src: ./opentodo
+    dst: /usr/bin/opentodo
+    file_info:
+      mode: 0755
+  - src: ./opentodo.service
+    dst: /usr/lib/systemd/system/opentodo.service
+    file_info:
+      mode: 0644
+  # Root only: it may hold passwords, and systemd reads it before it drops to the service's user.
+  - src: ./opentodo.env
+    dst: /etc/opentodo/opentodo.env
+    type: config|noreplace
+    file_info:
+      mode: 0600
+scripts:
+  postinstall: ./postinstall.sh
+  preremove: ./preremove.sh
+  postremove: ./postremove.sh
+overrides:
+  deb:
+    depends: [passwd]
+  rpm:
+    depends: [shadow-utils, systemd]
+deb:
+  compression: xz
+rpm:
+  compression: xz

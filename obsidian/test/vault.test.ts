@@ -112,6 +112,8 @@ describe('the vault in the plugin', () => {
     button(modal, 'Sync the whole vault')!.click()
     await until(() => h.plugin.vault.status.kind === 'synced')
     expect(h.plugin.vault.folder()).toBe('')
+    // Kept across a restart: Obsidian's storage drops an empty string.
+    expect(h.app.loadLocalStorage('opentodo:vaultFolder')).toBe('/')
     expect(h.app.files.get('Daily/2026-11-02.md')).toMatch(/^# Monday\n\n- \[ \] Call the bank 🆔 [0-9a-f-]+\nSome prose\.\n$/)
     expect(h.app.files.get('OpenTodo.md')).toContain('- [ ] Water the plants [project:: Home] 🆔 t-1')
     expect(h.app.files.get('.opentodo/backup/Daily/2026-11-02.md')).toBe('# Monday\n\n- [ ] Call the bank\nSome prose.\n')

@@ -353,6 +353,24 @@ describe('Microsoft in calendar sync (outlook-calendar-sync)', () => {
     await r.unmount()
   })
 
+  it('says how to fix a client ID Google never issued (#3795)', async () => {
+    window.history.replaceState(null, '', '/settings/integrations/calendar-sync')
+    serve({
+      'GET /api/v1/settings/calendar-sync': { enabled: true, google: true, max_connections: 3 },
+      'GET /api/v1/calendar-sync/connections': { connections: [] },
+    })
+    const fetchOk = globalThis.fetch as ReturnType<typeof vi.fn>
+    const inner = fetchOk.getMockImplementation() as (url: string, init?: RequestInit) => Promise<Response>
+    fetchOk.mockImplementation(async (url: string, init?: RequestInit) => (String(url).includes('/google/start')
+      ? new Response(JSON.stringify({ error: { code: 'google_client_id_invalid', message: 'not a Google client ID' } }), { status: 409 })
+      : inner(url, init)))
+    const r = await render(<CalendarSyncPanel isOwner={false} />)
+    await waitFor(() => button(r.container, 'Connect Google') !== undefined)
+    await click(button(r.container, 'Connect Google')!)
+    await waitFor(() => r.container.querySelector('[data-help-screen="calendar-sync/google_client_refused"]') !== null)
+    await r.unmount()
+  })
+
   it('checks tenants and words the results', () => {
     for (const ok of ['', 'common', 'organizations', 'consumers', 'contoso.onmicrosoft.com', '72f988bf-86f1-41af-91ab-2d7cd011db47']) expect(validTenant(ok)).toBe(true)
     for (const bad of ['contoso corp', 'contoso', '../x']) expect(validTenant(bad)).toBe(false)
@@ -361,6 +379,57 @@ describe('Microsoft in calendar sync (outlook-calendar-sync)', () => {
     expect(microsoftResultText('authorization_failed')).toContain('did not complete the sign-in')
     expect(syncStateLine({ ...base, state: 'stopped', stopped_reason: 'microsoft_client_refused' }, NOW)).toContain('client secret')
     expect(syncStateLine({ ...base, state: 'stopped', stopped_reason: 'calendar_read_only' }, NOW)).toContain('can no longer be changed')
+  })
+
+  it('writes tasks into None with a read-only password and only shows calendars (calsync-read-only)', async () => {
+    const family = 'https://caldav.fastmail.com/cal/family/'
+    // A read-only app password: no calendar can be written, so None is proposed.
+    const readOnlyCals = base.calendars.map((c) => ({ ...c, read_only: true }))
+    serve({
+      'GET /api/v1/settings/calendar-sync': { enabled: true, google: false, max_connections: 3 },
+      'GET /api/v1/calendar-sync/connections': { connections: [{ ...base, calendars: readOnlyCals, target: '', state: 'choose_calendar', read: [family] }] },
+      'GET /api/v1/settings/calendar-sync/google': { client_id: '', secret_set: false, from_env: false, redirect_uri: 'x' },
+      'PATCH /api/v1/calendar-sync/connections/c1': { connection: { ...base, calendars: readOnlyCals, target: '', read_only: true, read: [family], state: 'pending' } },
+      'GET /api/v1/calendar-feeds/events': { events: [], subscriptions: [] },
+    })
+    const r = await render(<CalendarSyncPanel isOwner={false} />)
+    await waitFor(() => button(r.container, 'Choose calendars') !== undefined)
+    await click(button(r.container, 'Choose calendars')!)
+    await waitFor(() => document.querySelector('[data-testid="calendar-choice"]') !== null)
+    const choice = document.querySelector('[data-testid="calendar-choice"]')!
+    expect(choice.querySelector('[data-target-calendar]')!.textContent).toBe('None')
+    expect(choice.textContent).toContain('a read-only app password is enough')
+    // Nothing about writing tasks or editing events is offered.
+    expect(choice.querySelector('[data-edit-events]')).toBeNull()
+    expect(choice.textContent).not.toContain('Include tasks without a time')
+    await click(button(choice, 'Save')!)
+    await waitFor(() => keys().includes('PATCH /api/v1/calendar-sync/connections/c1'))
+    expect(calls.find((c) => c.key === 'PATCH /api/v1/calendar-sync/connections/c1')!.body).toEqual({ read_only: true, read: [family] })
+    await waitFor(() => r.container.querySelector('[data-calendar-read-only]') !== null)
+    expect(r.container.querySelector('[data-calendar-read-only]')!.textContent).toBe('Only shows calendars · 1 calendar shown')
+    await r.unmount()
+  })
+
+  it('keeps a read-only connection on None (calsync-read-only)', async () => {
+    serve({
+      'GET /api/v1/settings/calendar-sync': { enabled: true, google: false, max_connections: 3 },
+      'GET /api/v1/calendar-sync/connections': { connections: [{ ...base, target: '', read_only: true }] },
+      'GET /api/v1/settings/calendar-sync/google': { client_id: '', secret_set: false, from_env: false, redirect_uri: 'x' },
+      'PATCH /api/v1/calendar-sync/connections/c1': { connection: { ...base, target: '', read_only: true } },
+      'GET /api/v1/calendar-feeds/events': { events: [], subscriptions: [] },
+    })
+    const r = await render(<CalendarSyncPanel isOwner={false} />)
+    await waitFor(() => r.container.querySelector('[data-calendar-read-only]') !== null)
+    await click([...r.container.querySelectorAll<HTMLElement>('button')].find((b) => b.getAttribute('aria-label')?.startsWith('Actions for'))!)
+    await waitFor(() => [...document.querySelectorAll('[role="menuitem"]')].some((e) => e.textContent?.includes('Choose calendars')))
+    await click([...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((e) => e.textContent?.includes('Choose calendars'))!)
+    await waitFor(() => document.querySelector('[data-testid="calendar-choice"]') !== null)
+    const choice = document.querySelector('[data-testid="calendar-choice"]')!
+    expect(choice.querySelector('[data-target-calendar]')!.textContent).toBe('None')
+    await click(button(choice, 'Save')!)
+    await waitFor(() => keys().includes('PATCH /api/v1/calendar-sync/connections/c1'))
+    expect(calls.find((c) => c.key === 'PATCH /api/v1/calendar-sync/connections/c1')!.body).toEqual({ read_only: true, read: [] })
+    await r.unmount()
   })
 
   it('explains a refused write and offers Reconnect (issue 3043)', () => {

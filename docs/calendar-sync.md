@@ -4,7 +4,7 @@ summary: "Two-way sync with your own calendar: dated tasks become events in iClo
 audience: user
 section: Integrations
 specs: [calendar-sync, calendar-feeds, calendar-event-edits, end-to-end-encryption]
-screens: [settings/calendar-sync, calendar-sync/denied#access-blocked-or-app-not-verified, calendar-sync/authorization_failed#fix-a-failed-google-connection, calendar-sync/redirect_uri_mismatch#error-400-redirect_uri_mismatch, calendar-sync/base_url_mismatch#wrong-address-behind-a-proxy, calendar-sync/google_client_refused#google-refused-the-client, calendar-sync/scope_not_granted#calendar-permission-not-ticked, calendar-sync/caldav_api_disabled#the-caldav-api-is-not-enabled]
+screens: [settings/calendar-sync, calendar-sync/denied#access-blocked-or-app-not-verified, calendar-sync/authorization_failed#fix-a-failed-google-connection, calendar-sync/redirect_uri_mismatch#error-400-redirect_uri_mismatch, calendar-sync/base_url_mismatch#wrong-address-behind-a-proxy, calendar-sync/google_client_refused#google-refused-the-client-error-401-invalid_client, calendar-sync/scope_not_granted#calendar-permission-not-ticked, calendar-sync/caldav_api_disabled#the-caldav-api-is-not-enabled]
 order: 33
 ---
 # Calendar sync
@@ -48,7 +48,7 @@ Tasks are written from 30 days back to a year ahead, the same tasks as the [task
 
 1. Create an **app password** at your provider (your account password usually does not work, and should not be given to another server anyway):
    - **iCloud**: sign in at account.apple.com → **Sign-In and Security** → **App-Specific Passwords**. Server `caldav.icloud.com`, username your Apple Account email.
-   - **Fastmail**: **Settings → Privacy & Security → Manage app passwords and access** → **New app password** with read and write access to calendars (CalDAV); a read-only one cannot save tasks. Server `caldav.fastmail.com`, username your full Fastmail address.
+   - **Fastmail**: **Settings → Privacy & Security → Manage app passwords and access** → **New app password** with read and write access to calendars (CalDAV); a read-only one is enough to [only show calendars](#only-show-calendars). Server `caldav.fastmail.com`, username your full Fastmail address.
    - **Nextcloud**: **Settings → Security → Devices & sessions** → **Create new app password**. Server `https://cloud.example.com/remote.php/dav`, username your Nextcloud user name.
    - **Synology, Radicale, Baïkal, mailbox.org and others**: the CalDAV address your server documents, or just its host name.
 2. Open **Settings → Integrations → Calendars → Sync** and choose **Connect CalDAV**.
@@ -56,6 +56,10 @@ Tasks are written from 30 days back to a year ahead, the same tasks as the [task
 4. Choose the calendar to **write tasks into** and, if you like, other calendars to **also show in Day and Week**. Calendars that only hold to-dos are not offered; read-only calendars (holidays, shared calendars you cannot edit) can be shown but not written into.
 
 A calendar of its own for tasks ("OpenTodo") keeps them easy to hide or recolour in your calendar app; your main calendar works too.
+
+### Only show calendars
+
+To see a private calendar next to your tasks without OpenTodo ever writing to the account, choose **None** under **Write tasks into**, then the calendars to **also show in Day and Week**. No task becomes an event, nothing in the account is created, changed or deleted, and a read-only app password is enough; **None** is already chosen when no calendar of the account can be written. The card then reads **Only shows calendars**. Events written before you chose **None** stay in their calendar, and moving them no longer moves the task; delete them there if you no longer want them. Choose a calendar again to go back to writing tasks.
 
 ## Choose which tasks sync
 
@@ -107,6 +111,10 @@ Google shows this on its own page when the address OpenTodo sends it back to is 
 
 Behind a reverse proxy, OpenTodo cannot always tell the address people open it at, and would send Google an internal or `http://` address. The panel then refuses to start and says that Google would return to another address. Set `OPENTODO_BASE_URL` to the address people open OpenTodo at (for example `https://todo.example.com`) and restart the server; the redirect address in the panel follows it. Register that address with Google as in step 7, and open OpenTodo at it when you connect.
 
+#### A server only on your own network or Tailscale
+
+Google never contacts your server: it only sends your browser back to it, and OpenTodo then calls Google itself. So the server need not be reachable from the internet, but Google accepts only a redirect address with `https` and a public domain name: not an IP address, not `http`, and not a name like `todo.local` or `nas.home`. With Tailscale, turn on HTTPS for your tailnet and open OpenTodo at its name, such as `https://nas.your-tailnet.ts.net`. Set `OPENTODO_BASE_URL` to that address, restart, and register the redirect address the panel then shows (step 7). Connect from a device on the tailnet.
+
 #### Access blocked or app not verified
 
 - **"Access blocked: … has not completed the Google verification process"** (Error 403: access_denied): the app is in Testing and your Google address is not one of its test users. The server owner adds it under **Google Auth Platform → Audience → Test users** (step 5), or publishes the app (step 6).
@@ -121,9 +129,9 @@ Google's consent page lets you untick each permission. Without the calendar perm
 
 Google accepted the sign-in but its CalDAV service refused OpenTodo: the CalDAV API is not enabled in the server owner's project, or it was enabled in another project than the client's. The server owner enables it (step 2) in the same project as the OAuth client; after a few minutes, connect again.
 
-#### Google refused the client
+#### Google refused the client (Error 401: invalid_client)
 
-Google did not accept the client ID or secret: they were mistyped, the secret was replaced, or the client was deleted. The server owner pastes the current client ID and a valid secret into **Google client** (steps 8 and 9).
+Google did not accept the client ID or secret: they were mistyped, the secret was replaced, or the client was deleted. For an unknown client ID, Google shows its own page: "The OAuth client was not found". The client ID ends in `.apps.googleusercontent.com`; OpenTodo refuses any other value. The server owner pastes the current client ID and a valid secret into **Google client** (steps 8 and 9).
 
 #### Access ends after 7 days
 
@@ -197,7 +205,7 @@ Changes made from the calendar appear in a task's history as "calendar sync".
 
 ## The connection card
 
-Each connection shows its state first: **Choose a calendar**, **Waiting** for the first check, **Up to date** with the time of the last check, **Failed** with the reason and the last success, **Reconnect** when the server refused the password, the calendar refused to save a task (the app password may only read: give it write access to calendars), or Google's or Microsoft's access was removed, or **Stopped** when the calendar tasks are written into no longer exists or can no longer be written, or when Microsoft refused the server owner's client secret. Below: the account, where tasks go, how many calendars are shown, and what the last check did.
+Each connection shows its state first: **Choose a calendar**, **Waiting** for the first check, **Up to date** with the time of the last check, **Failed** with the reason and the last success, **Reconnect** when the server refused the password, the calendar refused to save a task (the app password may only read: give it write access to calendars), or Google's or Microsoft's access was removed, or **Stopped** when the calendar tasks are written into no longer exists or can no longer be written, or when Microsoft refused the server owner's client secret. Below: the account, where tasks go (or **Only shows calendars**), how many calendars are shown, and what the last check did.
 
 While a connection is **Failed**, **Reconnect** or **Stopped**, Day, Week, Month and Today's agenda say so above the calendar, for example "Fastmail hasn’t synced since 17:02"; choose it to open this card.
 

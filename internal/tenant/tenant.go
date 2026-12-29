@@ -98,7 +98,7 @@ func Open(ctx context.Context, cfg config.Config, o Options) (t *Tenant, err err
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", cfg.DataDir, err)
 	}
-	db, err := store.Open(cfg.DataDir)
+	db, err := store.OpenWith(cfg.DataDir, store.OpenOptions{NoUpgradeCopy: cfg.NoUpgradeCopy})
 	if err != nil {
 		unlock()
 		return nil, err

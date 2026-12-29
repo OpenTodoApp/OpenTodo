@@ -11,9 +11,15 @@ import { completeTask, createProject, createTask, resetDeviceId, updateTask } fr
 import { currentSpace, readSpace, setSpace, SPACE_KEY, spaceOfView } from '../lib/sidebarSpace'
 import type { User } from '../lib/types'
 import { storeWorkspaces } from '../lib/workspaces'
-import { click, render, waitFor } from '../ui/test-utils'
+import { click, key, render, waitFor } from '../ui/test-utils'
 import { resetPanel } from './panel'
+import { navigate } from './router'
 import { Sidebar } from './Sidebar'
+import { useSpacePositionKeys } from './SpaceSwitch'
+import { useShortcutDispatcher } from './shortcuts'
+import { setShortcutHints } from '../lib/shortcutHints'
+import { act } from 'react'
+import { shortcut } from '../lib/shortcuts'
 import { resetSidebarLayout } from './sidebarLayout'
 
 const user = { id: 'u1', email: 'a@example.com', name: 'Ada', role: 'owner', created_at: 0 } as unknown as User
@@ -36,6 +42,10 @@ describe('spaceOfView (D3)', () => {
     expect(spaceOfView('notes')).toBe('notes')
     for (const v of ['inbox', 'today', 'project', 'task', 'label', 'view', 'day', 'loop', 'focus', 'review', 'anytime']) expect(spaceOfView(v)).toBe('tasks')
     for (const v of ['settings', 'help', 'import', 'theme-editor', 'ask', 'trash']) expect(spaceOfView(v)).toBeNull()
+  })
+
+  it('every space keeps its named key (space-switch-keys D1)', () => {
+    expect(['go.start', 'go.notes', 'go.habits', 'go.goals', 'go.people'].map((id) => shortcut(id).keys[0])).toEqual(['g Shift+V', 'g e', 'g Shift+H', 'g Shift+G', 'g Shift+O'])
   })
 
   it('spaceOfView maps habits to Habits', () => {
@@ -299,6 +309,68 @@ describe('the Habits space (habits-space D4, D5)', () => {
     await waitFor(() => !!habitRow(r.container, read), 'the rows')
     expect(fetch).not.toHaveBeenCalled()
     vi.unstubAllGlobals()
+    await r.unmount()
+  })
+})
+
+/** The shell's part: the one key listener and `g 1` to `g 5` (space-switch-digits D1). */
+function Keys() {
+  useShortcutDispatcher()
+  useSpacePositionKeys()
+  return null
+}
+
+const pressG = async (digit: string) => {
+  ;(document.activeElement as HTMLElement | null)?.blur()
+  await key(document.body, 'g')
+  await key(document.body, digit)
+}
+
+describe('position keys and digits (space-switch-digits)', () => {
+  it('g then a digit opens the space at that position', async () => {
+    await setHabitsOn(true)
+    navigate({ view: 'today' })
+    const r = await render(<><Keys /><Sidebar route={{ view: 'today' }} user={user} /></>)
+    await waitFor(() => switchOptions(r.container).join() === 'tasks,notes,habits', 'three spaces')
+    await pressG('3')
+    await waitFor(() => location.pathname === '/habits' && currentSpace() === 'habits', 'Habits')
+    await pressG('2')
+    await waitFor(() => location.pathname === '/notes' && currentSpace() === 'notes', 'Notes')
+    await r.unmount()
+  })
+
+  it('a digit with no space does nothing', async () => {
+    await setHabitsOn(true)
+    navigate({ view: 'today' })
+    const r = await render(<><Keys /><Sidebar route={{ view: 'today' }} user={user} /></>)
+    await waitFor(() => switchOptions(r.container).length === 3, 'three spaces')
+    await pressG('5')
+    expect(location.pathname).toBe('/today')
+    expect(currentSpace()).toBe('tasks')
+    await r.unmount()
+  })
+
+  it('names each option with its position key and draws the digits only while hints are on', async () => {
+    await setHabitsOn(true)
+    const r = await render(<Sidebar route={{ view: 'today' }} user={user} />)
+    await waitFor(() => switchOptions(r.container).length === 3, 'three spaces')
+    const digits = () => [...r.container.querySelectorAll('[data-space-switch] [data-segment-hint]')].map((k) => k.textContent)
+    expect(digits()).toEqual([])
+    await act(async () => { setShortcutHints(true) })
+    expect(digits()).toEqual(['1', '2', '3'])
+    await act(async () => { segment(r.container, 'habits').dispatchEvent(new FocusEvent('focusin', { bubbles: true })) })
+    expect(document.querySelector('[role="tooltip"] [data-key-sequence]')?.textContent).toMatch(/G.*3/)
+    await act(async () => { setShortcutHints(false) })
+    await r.unmount()
+  })
+
+  it('the rail draws the same digits while hints are on', async () => {
+    await setHabitsOn(true)
+    setShortcutHints(true)
+    const r = await render(<Sidebar route={{ view: 'today' }} user={user} collapsed />)
+    await waitFor(() => switchOptions(r.container).length === 3, 'three icons')
+    expect([...r.container.querySelectorAll('[data-space-switch] [data-space-digit]')].map((k) => k.textContent)).toEqual(['1', '2', '3'])
+    setShortcutHints(false)
     await r.unmount()
   })
 })

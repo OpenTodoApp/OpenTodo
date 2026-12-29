@@ -90,10 +90,12 @@ export interface NativeThemeInput {
   shown: Side
   /** The roles of a side's OpenTodo theme ({@link probeRoles} in the app). */
   probe: (side: Side) => ShellRoles
+  /** This device's explicit text size (Settings → Appearance); absent when it follows the system. */
+  textScale?: number
 }
 
 /** The `theme` event: both sides' roles, the shown theme's shape and type, and an id that changes with any of it. */
-export function nativeTheme({ themes, mode, density, shown, probe }: NativeThemeInput): ShellTheme {
+export function nativeTheme({ themes, mode, density, shown, probe, textScale }: NativeThemeInput): ShellTheme {
   const side = (s: Side): ShellRoles => (themes[s] ? rolesFromTokens(themes[s].tokens) : probe(s))
   const t: AppliedTheme | undefined = themes[shown]
   const radius: ShellRadius = { ...DEFAULT_RADIUS, ...t?.radius, phoneCard: 16 }
@@ -106,6 +108,7 @@ export function nativeTheme({ themes, mode, density, shown, probe }: NativeTheme
     typeface: typeface(t?.font),
     ...(t?.list ? { listSize: t.list } : {}),
     ...(t?.titleWeight ? { titleWeight: t.titleWeight } : {}),
+    ...(textScale ? { textScale } : {}),
   }
   return { id: themeHash(JSON.stringify(body), 1), ...body }
 }

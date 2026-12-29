@@ -9,9 +9,18 @@
 (function () {
   // A background picture of your own (background-picture), on this device: the mode and
   // the redrawn JPEG that src/lib/backgroundPicture.ts keeps; nothing else is ever drawn.
+  // The workspace shown last may have its own (workspace-look D3).
   try {
     var bgMode = localStorage.getItem('opentodo.backgroundPicture')
     var bgData = localStorage.getItem('opentodo.backgroundPictureData')
+    var bgWs = localStorage.getItem('opentodo.backgroundPictureWorkspace')
+    if (bgWs && /^[A-Za-z0-9_-]{1,64}$/.test(bgWs)) {
+      var wsMode = localStorage.getItem('opentodo.backgroundPicture.ws.' + bgWs)
+      if (wsMode === 'off' || wsMode === 'veil' || wsMode === 'header') {
+        bgMode = wsMode
+        bgData = localStorage.getItem('opentodo.backgroundPictureData.ws.' + bgWs)
+      }
+    }
     if ((bgMode === 'veil' || bgMode === 'header') && bgData && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(bgData)) {
       document.documentElement.setAttribute('data-bg-picture', bgMode)
       document.documentElement.style.setProperty('--bg-picture-url', 'url("' + bgData + '")')

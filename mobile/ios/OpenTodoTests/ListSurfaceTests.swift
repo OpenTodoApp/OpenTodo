@@ -360,6 +360,10 @@ final class ListSurfaceTests: XCTestCase {
         XCTAssertEqual(TabletLayout.sidebarWidth(1180), TabletLayout.sidebar)
         XCTAssertEqual(TabletLayout.listWidth(900), 400)
         XCTAssertEqual(TabletLayout.listWidth(1100), 440)
+        XCTAssertEqual(SidebarScreen.symbol("inbox"), "FrameInbox", "the rail's own drawing")
+        XCTAssertEqual(SidebarScreen.symbol("hash"), "number")
+        XCTAssertNil(SidebarScreen.symbol("not-an-icon"))
+        XCTAssertNil(SidebarScreen.symbol(nil))
         XCTAssertNil(QuickAddSheet.dialogWidth(599))
         XCTAssertEqual(QuickAddSheet.dialogWidth(600), 560)
     }
@@ -391,6 +395,21 @@ final class ListSurfaceTests: XCTestCase {
         s.open("/project/work")
         XCTAssertEqual(sent().last?["name"] as? String, "navigate")
         XCTAssertEqual((sent().last?["args"] as? [String: Any])?["route"] as? String, "/project/work")
+    }
+
+    /// native-sidebar-sync: the sync line comes with the view while the sync needs attention; a tap syncs now.
+    func testTheSidebarShowsTheSyncLineAndATapSyncs() throws {
+        let (ch, sent) = channel()
+        let s = SidebarSurface()
+        s.attach(ch)
+        s.received(try raw("sidebar-seeded.json"))
+        XCTAssertNil(s.view?.status)
+        s.received(try raw("sidebar-offline.json"))
+        let status = try XCTUnwrap(s.view?.status)
+        XCTAssertEqual(status.severity, .warning)
+        XCTAssertEqual(status.text, "Offline · 2 pending")
+        s.syncNow()
+        XCTAssertEqual(sent().last?["name"] as? String, "sync")
     }
 
     func testALockedSidebarHasItsPlacesOnly() throws {

@@ -22,6 +22,7 @@ import type { ListState } from '../listActions'
 import { startFocusOn } from '../focus/startFocus'
 import { projectMenuGroups, type MoveTarget } from '../ProjectHeader'
 import { navigate, type Route } from '../router'
+import { openStartView } from '../startView'
 import { sectionMenuGroups } from '../Sections'
 import { projectFlowPicker } from '../menus/flowMenu'
 import { reviewEveryPicker, setMaintenance, setNoNextAction } from '../menus/reviewMenu'
@@ -99,6 +100,8 @@ export interface PaletteContext {
   timeSectors?: boolean
   /** Habits is on (habits-home D2): Go to Habits, New habit and Make it a habit are offered. */
   habits?: boolean
+  /** People is on: Go to People is offered. */
+  people?: boolean
   /** Daily notes is on (daily-notes D5): Open today's note is offered. */
   dailyNotes?: boolean
   /** The selected task's slot command on Today with a limit (today-closed-list D3). */
@@ -125,6 +128,9 @@ interface Command {
   run: () => unknown
 }
 
+/** Go to start view (start-view-key-next-date D2): opened as a launch and the Tasks space open it. */
+const goStart = (): Command => ({ id: 'go:start', label: t('Go to start view'), icon: 'house', shortcut: keysOf('go.start'), keywords: 'start home launch default view', run: () => openStartView() })
+
 // The "Go to" commands; their shortcut column is the registry's `go.*` rows (keyboard-shortcuts "Registry drives the guide and the palette").
 type RouteCommand = { label: string; route: Route; icon: IconName; shortcut?: string; keywords?: string }
 const ROUTES: RouteCommand[] = translatedList<RouteCommand, 'label'>([
@@ -148,6 +154,7 @@ const ROUTES: RouteCommand[] = translatedList<RouteCommand, 'label'>([
   { label: msg('Go to Trash'), route: { view: 'trash' }, icon: 'trash-2', shortcut: keysOf('go.trash') },
   // Saved locations (task-locations D7): a command without a default key.
   { label: msg('Go to Locations'), route: { view: 'places' }, icon: 'map-pin', keywords: 'places map addresses' },
+  { label: msg('Go to Nearby'), route: { view: 'nearby' }, icon: 'locate-fixed', keywords: 'near here around position errands distance' },
   { label: msg('Go to Routines'), route: { view: 'rules' }, icon: 'zap', keywords: 'rules automations automation triggers' },
   { label: msg('New routine'), route: { view: 'rules', create: true }, icon: 'zap', keywords: 'rule automation create' },
   { label: msg('Go to Updates'), route: { view: 'feed' }, icon: 'newspaper', shortcut: keysOf('go.feed'), keywords: 'activity feed changes' },
@@ -177,6 +184,17 @@ export const COMMAND_FEATURES: Readonly<Record<string, FeatureId>> = {
   'task:focus': 'focus',
   'routine:run': 'routines', 'routine:describe': 'routines', 'routine:describe-setup': 'routines', 'note:run-routine': 'routines',
   'task:location': 'locations',
+}
+
+/** Habits and People, each while it is on. */
+function ownPageCommands(ctx: PaletteContext): Command[] {
+  return [
+    ...(ctx.habits ? [
+      { id: 'go:habits', label: t('Go to Habits'), icon: 'leaf' as const, shortcut: keysOf('go.habits'), keywords: 'habits streak routine daily tracker', run: () => navigate({ view: 'habits' }) },
+      { id: 'habit:new', label: t('New habit'), icon: 'leaf' as const, keywords: 'habit create start tracker daily', run: () => openHabitForm() },
+    ] : []),
+    ...(ctx.people ? [{ id: 'go:people', label: t('Go to People'), icon: 'users' as const, shortcut: keysOf('go.people'), keywords: 'people person contacts friends family birthdays', run: () => navigate({ view: 'people' }) }] : []),
+  ]
 }
 
 /** New note from anywhere (capture-to-note D2), and today's daily note where daily notes are on. */
@@ -500,17 +518,14 @@ export function commands(ctx: PaletteContext): Command[] {
     { id: 'app:shortcuts', label: t('Keyboard shortcuts'), icon: 'list', shortcut: keysOf('global.help'), run: () => ctx.showShortcuts() },
     { id: 'app:sidebar-find', label: t('Find in the sidebar'), icon: 'search', shortcut: keysOf('go.find'), keywords: t('project label view'), run: () => sidebarFind.request('open') },
     { id: 'app:vim', label: ctx.vimEnabled ? t('Turn off Vim keybindings') : t('Turn on Vim keybindings'), icon: 'settings', run: () => setVimEnabled(!ctx.vimEnabled) },
-    ...noteCommands(ctx),
-    ...(ctx.habits ? [
-      { id: 'go:habits', label: t('Go to Habits'), icon: 'leaf' as const, shortcut: keysOf('go.habits'), keywords: 'habits streak routine daily tracker', run: () => navigate({ view: 'habits' }) },
-      { id: 'habit:new', label: t('New habit'), icon: 'leaf' as const, keywords: 'habit create start tracker daily', run: () => openHabitForm() },
-    ] : []),
+    goStart(), ...noteCommands(ctx),
+    ...ownPageCommands(ctx),
     // Today's closed list (today-closed-list D5, D6): no default keys.
     { id: 'today:log-win', label: t('Log a win'), icon: 'party-popper', keywords: 'done today completed logged win record unplanned',
       // After the box has closed, so the bar opens again in Add with "Log as done" on.
       run: () => { setTimeout(() => logWinRequest.request('palette'), 0) } },
     { id: 'today:limit', label: t('Limit Today…'), icon: 'list-checks', keywords: 'today limit slots closed list wip cap',
-      run: () => navigate({ view: 'settings', section: 'general', page: 'start', anchor: 'today-limit' }) },
+      run: () => navigate({ view: 'settings', section: 'today', anchor: 'today-limit' }) },
   )
   // Talk it into tasks (voice-ramble D1, talk-it-into-tasks): the assistant with the capture skill and the microphone; no default key.
   if (assistantStatus()?.available) {

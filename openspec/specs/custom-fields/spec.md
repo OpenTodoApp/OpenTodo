@@ -1,7 +1,7 @@
 # custom-fields Specification
 
 ## Purpose
-Lets a project define typed fields (text, number, date, choice, link, checkbox) that its tasks carry as values, so a task can hold a cost, a client or a link that converges per field, filters, exports and shows wherever the task shows.
+Lets a project define typed fields (text, number, date, choice, multiple choice, link, checkbox) that its tasks carry as values, so a task can hold a cost, a client or a link that converges per field, filters, exports and shows wherever the task shows.
 
 ## Requirements
 
@@ -450,3 +450,55 @@ A field definition SHALL have the additive content field `default_value`: the JS
 #### Scenario: Renamed default option
 - **WHEN** the default "Quote" is renamed to "Estimate" in the options
 - **THEN** the field's default reads "Estimate" and the next new task starts with "Estimate"
+
+### Requirement: Multiple choice fields
+A field definition MAY have the type `choices` besides the types listed in "Field definition entity". It SHALL have options like a choice field, with the same limits, editor and rename behaviour. Its value SHALL be a string of one or more of its options, one per line, each at most once, written in the options' order; an empty selection SHALL clear the value (null). Clients, the REST API and assistant tools SHALL refuse a line that is not an option, a repeated line or an empty value, with the same error as a choice outside its options. The server's shape check SHALL stay the one of every value (a string), so the value and its definition may arrive in any order. Values SHALL be written offline as one `fields.<id>` operation and SHALL converge by last-writer-wins on the whole value.
+
+The task panel SHALL edit the value with a picker that toggles options and stays open, reachable with Enter or Alt+Down; rows, cards, columns and the assistant SHALL show the options joined by commas. Renaming an option SHALL rewrite it inside every value holding it, as ordinary operations, in the same scopes as a choice field's rename. A default value MAY hold several options; a default with a line no longer among the options SHALL be no default. A filter term `name = value` SHALL match a task whose value holds that option, ignoring case. A desk's form that targets the field SHALL offer its options and set the one the visitor picks. A client that does not know the type SHALL show the value read-only as text.
+
+#### Scenario: Two people in one field
+- **WHEN** the user adds the field "For" of type multiple choice with options "Anna", "Luca" and "Sara", and picks Luca then Anna on a task while offline
+- **THEN** the task holds "Anna" and "Luca", its row shows "For Anna, Luca", and the value reaches the other devices after the network returns
+
+#### Scenario: Filter by one option
+- **WHEN** tasks hold "Anna", "Anna, Luca" and "Luca" and the user filters `for = anna`
+- **THEN** the first two tasks match
+
+#### Scenario: Rename an option held with others
+- **WHEN** the option "Luca" is renamed "Luca B." and a task holds "Anna" and "Luca"
+- **THEN** the task holds "Anna" and "Luca B."
+
+#### Scenario: Value outside the options
+- **WHEN** an API client patches the field with "Anna\nMarco" and "Marco" is not an option
+- **THEN** the response is 400 `invalid_input` naming the field and nothing changes
+
+#### Scenario: Older client
+- **WHEN** a client that does not know `choices` shows a task holding "Anna" and "Luca"
+- **THEN** it shows the value as text and does not change it
+
+### Requirement: Total row under Number columns
+In a project's Columns layout on a wide screen, when at least one open task drawn in the list holds a numeric value in a Number field, the table SHALL show a total row below the open rows and before the Completed group: the task column SHALL read "Total", one cell per Number column SHALL show the sum of the values of the open tasks drawn in the list (subtasks included as they are shown), in the user's locale number format with tabular figures and a muted tone, and the cells of other columns SHALL be empty. Completed tasks and their Completed group SHALL be left out. Values that do not match the Number type SHALL be skipped, and the row SHALL be hidden when no open task drawn holds a numeric value in any Number column. The total SHALL be computed on the device from local data: it SHALL write no operation, require no schema change, and work offline and in encrypted accounts. While more than one section of the project holds open rows, each section SHALL end with a Subtotal row, quieter than the Total row, summing its own open rows (its Later included) the same way; a section whose rows hold no value SHALL show none, and with only one such section no Subtotal SHALL be shown, since it would repeat the Total (GitHub issue #3498).
+
+#### Scenario: Sum open tasks
+- **WHEN** "Bills" has the Number field "Minimum payment" and its Columns layout shows open tasks with 1200 and 35.5
+- **THEN** the total row reads "Total" and shows "1,235.5" under "Minimum payment", with the other columns' cells empty
+
+#### Scenario: Completed tasks are left out
+- **WHEN** an open task holds 120 and a completed task holds 50 in the same Number field
+- **THEN** the total row shows 120, and opening the Completed group does not change it
+
+#### Scenario: Subtasks as shown
+- **WHEN** a task holds 100 and its visible subtask holds 40
+- **THEN** the total row shows 140; folding the parent hides the subtask from the list and the total shows 100
+
+#### Scenario: Non-numeric values and no values
+- **WHEN** a task holds a stored value that does not match the Number type and another holds 40, or no open task holds a Number value
+- **THEN** the non-numeric value is skipped and the total shows 40, or the total row is not shown
+
+#### Scenario: A subtotal per section
+- **WHEN** a project's Amount column holds 120 and 30 under Client A and 25 under Client B
+- **THEN** a Subtotal row reads 150 at the end of Client A and 25 at the end of Client B, and the Total row still reads 175
+
+#### Scenario: Offline and encrypted
+- **WHEN** the device is offline, or the account is end-to-end encrypted, and the user opens the project in the Columns layout
+- **THEN** the total row shows the same sum from the local tasks and writes no operation

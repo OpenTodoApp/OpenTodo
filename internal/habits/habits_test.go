@@ -40,6 +40,7 @@ type vectors struct {
 		WeekStart *int                      `json:"weekStart"`
 		Amount    float64                   `json:"amount"`
 		Tallies   map[string]map[string]int `json:"tallies"`
+		Mode      string                    `json:"mode"`
 	} `json:"cases"`
 	SetAmount []struct {
 		Others float64 `json:"others"`
@@ -60,7 +61,7 @@ const (
 	root   = "root-1"
 )
 
-var char = map[string]string{Blank: ".", Done: "D", Tiny: "T", Partial: "A", Skipped: "S", Missed: "M", Rest: "R", Pending: "P", Upcoming: "U"}
+var char = map[string]string{Blank: ".", Done: "D", Tiny: "T", Partial: "A", Skipped: "S", Slipped: "X", Missed: "M", Rest: "R", Pending: "P", Upcoming: "U"}
 
 func entity(fields map[string]any) opsync.Entity {
 	e := opsync.Entity{}
@@ -85,6 +86,9 @@ func recordRows(seriesID string, records map[string]string) []opsync.Entity {
 		}
 		if state == "tiny" {
 			f["tiny"] = true
+		}
+		if state == "slipped" {
+			f["slipped"] = true
 		}
 		if moved || state == "open" {
 			f["occurrence_date"] = date
@@ -136,6 +140,9 @@ func TestVectors(t *testing.T) {
 			}
 			if c.Amount > 0 {
 				all[0]["habit_amount"] = opsync.JSONOf(c.Amount)
+			}
+			if c.Mode != "" {
+				all[0]["habit_mode"] = opsync.JSONOf(c.Mode)
 			}
 			opts := Options{WeekStart: c.WeekStart}
 			for date, byDevice := range c.Tallies {
@@ -238,5 +245,53 @@ func TestLogicalToday(t *testing.T) {
 	}
 	if got := LogicalToday(at, time.UTC, 0); got != "2026-10-15" {
 		t.Fatalf("got %s", got)
+	}
+}
+
+// Taking today's amount below the goal takes the check-in back: the series is
+// due today again, unless a later day was recorded since (web habitUncheck.test.ts).
+func TestPlanAmountBelowTheGoal(t *testing.T) {
+	const yesterday, today, tomorrow, next = "2026-12-25", "2026-12-26", "2026-12-27", "2026-12-28"
+	cases := []struct {
+		name, due, date string
+		records         map[string]string
+		wantDue         string
+	}{
+		{"today", tomorrow, today, map[string]string{today: "done"}, today},
+		{"a later day recorded since", next, today, map[string]string{today: "done", tomorrow: "done"}, ""},
+		{"a past day", tomorrow, yesterday, map[string]string{yesterday: "done", today: "done"}, ""},
+		{"not reached", today, today, nil, ""},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			all := rows("every day", c.due, c.records, nil)
+			all[0]["habit_amount"] = opsync.JSONOf(2)
+			all[0]["due"] = opsync.JSONOf(map[string]string{"date": c.due, "time": "07:00"})
+			all[0]["start"] = opsync.JSONOf(c.due)
+			tallies := []opsync.Entity{entity(map[string]any{"id": TallyID(series, c.date, "d"), "series_id": series, "date": c.date, "device": "d", "count": 2, "deleted_at": nil})}
+			writes, sum, err := PlanAmount(series, all[0], all, tallies, c.date, -1, nil, "d", 200, today)
+			if err != nil || sum != 1 {
+				t.Fatalf("sum = %v, err = %v", sum, err)
+			}
+			cleared, due, start := false, "", ""
+			for _, w := range writes {
+				switch w.ID {
+				case opsync.OccurrenceID(series, c.date):
+					cleared = !opsync.IsNull(w.Patch["deleted_at"])
+				case series:
+					due, start = string(w.Patch["due"]), opsync.StringOf(w.Patch["start"])
+				}
+			}
+			if cleared != (c.records != nil) {
+				t.Errorf("check-in cleared = %v", cleared)
+			}
+			want := ""
+			if c.wantDue != "" {
+				want = `{"date":"` + c.wantDue + `","time":"07:00"}`
+			}
+			if due != want || start != c.wantDue {
+				t.Errorf("series moved to %q (start %q), want %q", due, start, want)
+			}
+		})
 	}
 }

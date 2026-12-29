@@ -35,6 +35,8 @@ export type Route =
   // Saved locations (task-locations, the `place` entity): /locations, and /location/<id> lists the open tasks linked to one.
   | { view: 'places' }
   | { view: 'place'; id: string }
+  // Nearby (nearby-tasks): /nearby, the open tasks around this device.
+  | { view: 'nearby' }
   // Routines (routines-editor; automation-rules before): /routines, /routines/runs
   // the Runs tab; the editor page (routines-editor-page D1) at /routines/new
   // (/routines#new before) and /routines/<id>, ?run=<run> one run on it; /rules is
@@ -78,18 +80,20 @@ export type Route =
   /** `period`: Statistics opened on a period by address, not remembered (statistics-time-entries D7). */
   | { view: 'stats'; period?: DashboardPeriod }
   // Habits (habits-home D9): the habits screen, while Habits is on.
-  | { view: 'habits'; id?: string }
+  | { view: 'habits'; id?: string; partner?: string }
   // Goals (OpenSpec change goals): the goals screen and per-goal page, while Goals is on.
   | { view: 'goals'; id?: string }
+  // People (OpenSpec change people): everybody, or one person's page.
+  | { view: 'people'; id?: string }
   // Waiting (method-views): a built-in view, listed on the Views page (fewer-destinations D2).
   | { view: 'waiting' }
   // Focus (focus-mode D7): one task and a timer; /focus takes the first task of today's focus.
   | { view: 'focus'; id?: string }
   // Notes (notes-overview D7): every note, /notes/<id> one standalone note; `create` (/notes?new=1) starts a new note.
   // `graph` (notes-graph-page D1): the Graph mode, ?view=graph; left out, the mode last shown on this device.
-  // `stream` (notes-stream D1): the Stream mode, ?view=stream.
+  // `stream` (notes-stream D1): the Stream mode, ?view=stream. `list` (notes-sheets D1): the List, ?view=list; /notes alone is the Sheets.
   // `resurface` (notes-resurface D4): /notes/resurface, a few older notes one at a time.
-  | { view: 'notes'; id?: string; create?: boolean; graph?: boolean; stream?: boolean; day?: string; resurface?: boolean; journal?: boolean }
+  | { view: 'notes'; id?: string; create?: boolean; graph?: boolean; stream?: boolean; list?: boolean; day?: string; resurface?: boolean; journal?: boolean }
 
 /**
  * Whether a view offers quick add, which decides the floating add button on a
@@ -104,12 +108,12 @@ export const VIEW_QUICK_ADD: Readonly<Record<Route['view'], boolean>> = {
   inbox: true, today: true, upcoming: true, someday: true, anytime: true,
   day: true, week: true, month: true, quarter: true, plan: true,
   completed: true, assigned: true, project: true, task: true, label: true, labels: true,
-  places: true, place: true, projects: true, filter: true, views: true, view: true,
+  places: true, place: true, nearby: false, projects: true, filter: true, views: true, view: true,
   triage: false, review: true, waiting: true, focus: false, notes: true,
   rules: false, settings: false, 'theme-editor': false, import: false, help: false,
   invite: false, 'project-invite': false, 'workspace-invite': false, reset: false,
   'confirm-email': false, forgot: false, verify: false, public: false, share: false,
-  trash: false, feed: false, 'workspace-activity': false, ask: false, display: false, stats: false, habits: false, goals: false,
+  trash: false, feed: false, 'workspace-activity': false, ask: false, display: false, stats: false, habits: false, goals: false, people: false,
 }
 
 /**
@@ -124,14 +128,16 @@ export function offersQuickAdd(r: Route): boolean {
   // Resurface ends in its own three choices (notes-resurface D4).
   if (r.view === 'notes') return !r.id && !r.day && !r.resurface && !r.journal
   // On the Habits list the button starts a habit (phone-steady-places D1); a habit's page has none.
-  if (r.view === 'habits') return !r.id
+  if (r.view === 'habits') return !r.id && !r.partner
+  // On All people it adds a person (people D6); a person's page has its own per group.
+  if (r.view === 'people') return !r.id
   return VIEW_QUICK_ADD[r.view]
 }
 
 /** Settings sections, each at /settings/<id> (settings-navigation), in list order (workspaces added Workspaces, settings-features-section Features; settings-regroup made Language and region a page of Account and set About apart). */
 export const SETTINGS_SECTION_IDS = [
   'account', 'appearance',
-  'general', 'features', 'notifications', 'capture',
+  'today', 'general', 'notifications', 'capture', 'features',
   'workspaces', 'ai', 'integrations', 'data',
   'people', 'server',
   'about',
@@ -173,6 +179,10 @@ export const LEGACY_SUBPAGES: Readonly<Record<string, string>> = {
   'general/focus': 'features/focus',
   'general/notes': 'features/notes',
   'general/maps': 'features/maps',
+  // settings-see-and-try: the start view, briefing, day parts and Today limit are the Today page.
+  'general/start': 'today/day',
+  'general/priorities': 'general/tasks#priorities-heading',
+  'general/keyboard': 'general/tasks#keyboard-heading',
   'integrations/caldav': 'integrations/calendars',
   'integrations/calendar-feeds': 'integrations/calendars',
   'integrations/calendar-sync': 'integrations/calendars',
@@ -250,6 +260,8 @@ export function parseRoute(pathname: string): Route {
       return { view: 'labels' }
     case 'locations':
       return { view: 'places' }
+    case 'nearby':
+      return { view: 'nearby' }
     case 'rules':
     case 'routines':
     {
@@ -351,14 +363,18 @@ export function parseRoute(pathname: string): Route {
     }
     case 'habits':
       // /habits/<id>: a habit's own page (habits-polish D3).
+      // /habits/with/<id>: a habit partner (habit-partners).
+      if (parts[1] === 'with' && parts[2] && /^[\w-]{1,64}$/.test(parts[2])) return { view: 'habits', partner: parts[2] }
       return parts[1] && /^[\w-]{1,64}$/.test(parts[1]) ? { view: 'habits', id: parts[1] } : { view: 'habits' }
     case 'goals':
       return parts[1] && /^[\w-]{1,64}$/.test(parts[1]) ? { view: 'goals', id: parts[1] } : { view: 'goals' }
+    case 'people':
+      return parts[1] && /^[\w-]{1,64}$/.test(parts[1]) ? { view: 'people', id: parts[1] } : { view: 'people' }
     case 'focus':
       return parts[1] ? { view: 'focus', id: safeDecode(parts[1]) } : { view: 'focus' }
     case 'notes': {
       const v = new URLSearchParams(query).get('view')
-      const graph = v === 'graph' ? { graph: true } : v === 'stream' ? { stream: true } : {}
+      const graph = v === 'graph' ? { graph: true } : v === 'stream' ? { stream: true } : v === 'list' ? { list: true } : {}
       // A daily note (daily-notes D5): /notes/day/YYYY-MM-DD.
       if (parts[1] === 'day' && /^\d{4}-\d{2}-\d{2}$/.test(parts[2] ?? '')) return { view: 'notes', day: parts[2], ...graph }
       if (parts[1] === 'resurface' && !parts[2]) return { view: 'notes', resurface: true }
@@ -413,6 +429,8 @@ export function routePath(r: Route): string {
       return `/location/${r.id}`
     case 'places':
       return '/locations'
+    case 'nearby':
+      return '/nearby'
     case 'rules':
       if (r.describe) return '/routines/describe'
       if (r.starters) return r.starter ? `/routines/starters/${encodeURIComponent(r.starter)}` : '/routines/starters'
@@ -467,13 +485,17 @@ export function routePath(r: Route): string {
     case 'focus':
       return r.id ? `/focus/${encodeURIComponent(r.id)}` : '/focus'
     case 'habits':
-      return r.id ? `/habits/${r.id}` : '/habits'
+      return r.partner ? `/habits/with/${r.partner}` : r.id ? `/habits/${r.id}` : '/habits'
     case 'goals':
       return r.id ? `/goals/${r.id}` : '/goals'
+    case 'people':
+      return r.id ? `/people/${r.id}` : '/people'
     case 'notes': {
       // An explicit mode wins; with none, the mode last shown on this device.
       const stored = readString(NOTES_VIEW_KEY)
-      const mode = r.graph ? 'graph' : r.stream ? 'stream' : r.graph === false || r.stream === false ? '' : stored === 'graph' || stored === 'stream' ? stored : ''
+      // All notes in the sidebar rules out the graph only: the List, once chosen, stays (notes-sheets D1).
+      const listKept = stored === NOTES_VIEW_LIST && r.list === undefined && r.stream === undefined
+      const mode = r.graph ? 'graph' : r.stream ? 'stream' : r.list || listKept ? 'list' : r.graph === false || r.stream === false ? '' : stored === 'graph' || stored === 'stream' ? stored : ''
       const q = mode ? `view=${mode}` : ''
       if (r.resurface) return '/notes/resurface'
       if (r.day) return `/notes/day/${r.day}${q ? `?${q}` : ''}`
@@ -492,6 +514,8 @@ export const ANYTIME_FIRST_KEY = 'opentodo.anytime.show'
 
 /** The Notes page's mode last shown on this device (notes-graph-page D1), written by the page. */
 export const NOTES_VIEW_KEY = 'opentodo.notes.view'
+/** What the key holds once the List was chosen (notes-sheets D1); an earlier version wrote `list` on every visit, chosen or not, so that word opens the Sheets. */
+export const NOTES_VIEW_LIST = 'rows'
 
 /**
  * The address the router tracks: the path, plus the query on display routes,
@@ -500,7 +524,7 @@ export const NOTES_VIEW_KEY = 'opentodo.notes.view'
 export function addressOf(loc: Pick<Location, 'pathname' | 'search'>): string {
   // The Notes page's Graph mode is its address (notes-graph-page D1); its other parameters are not.
   const notesView = new URLSearchParams(loc.search).get('view')
-  if ((loc.pathname === '/notes' || loc.pathname.startsWith('/notes/')) && (notesView === 'graph' || notesView === 'stream')) return `${loc.pathname}?view=${notesView}`
+  if ((loc.pathname === '/notes' || loc.pathname.startsWith('/notes/')) && (notesView === 'graph' || notesView === 'stream' || notesView === 'list')) return `${loc.pathname}?view=${notesView}`
   // A routine's page keeps ?run=<run> (routines-editor-page D1), so a reload shows the run.
   return loc.pathname === '/display' || loc.pathname.startsWith('/display/') || loc.pathname.startsWith('/routines/') ? `${loc.pathname}${loc.search}` : loc.pathname
 }
@@ -569,6 +593,22 @@ export function routeBeforeFocus(): Route {
   return parseRoute(beforeFocus)
 }
 
+// Where a guide in Help was opened from (help-back-to-origin): its Back returns there. Kept from
+// guide to guide; none for a guide chosen on Help's own landing, or opened by its address.
+let beforeGuide: string | null = null
+resettable('beforeGuide', () => { beforeGuide = null })
+const isGuidePath = (p: string) => p.startsWith('/help/')
+function rememberGuideOrigin(from: string, to: string): void {
+  if (!isGuidePath(to) || isGuidePath(from)) return
+  beforeGuide = parseRoute(from).view === 'help' ? null : from
+}
+
+/** The page the open guide was reached from, or null when that was Help itself. */
+export function useRouteBeforeGuide(): Route | null {
+  const path = useSyncExternalStore((fn) => { listeners.add(fn); return () => listeners.delete(fn) }, () => beforeGuide, () => null)
+  return useMemo(() => (path === null ? null : parseRoute(path)), [path])
+}
+
 // How the current route was reached (native-chrome-android D3): the native frame mirrors history with it.
 let step: 'push' | 'pop' | 'replace' = 'replace'
 resettable('routeStep', () => { step = 'replace' })
@@ -612,6 +652,7 @@ export function navigate(r: Route, opts: { replace?: boolean; resetScroll?: bool
   else history.pushState(null, '', path)
   step = opts.replace ? 'replace' : 'push'
   const from = current
+  rememberGuideOrigin(from, path)
   track(path)
   show(opts.resetScroll ? () => {
     const scroller = document.querySelector<HTMLElement>('[data-main-scroller]')

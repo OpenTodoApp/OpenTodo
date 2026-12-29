@@ -92,6 +92,9 @@ export function clientTransport(c: Client): Transport {
   return { exchange: (req) => c.exchange(req) }
 }
 
+/** The whole vault (folder '') as stored: Obsidian's saveLocalStorage drops an empty string. */
+const WHOLE_VAULT = '/'
+
 export class VaultSync {
   status: VaultStatus = { kind: 'off' }
   private running: Promise<VaultStatus> | null = null
@@ -114,7 +117,12 @@ export class VaultSync {
 
   /** The synced folder on this device, null when vault sync is off. */
   folder(): string | null {
-    return this.host.store.get<string>(K.vaultFolder)
+    const kept = this.host.store.get<string>(K.vaultFolder)
+    return kept === WHOLE_VAULT ? '' : kept
+  }
+
+  private keepFolder(folder: string): void {
+    this.host.store.set(K.vaultFolder, folder || WHOLE_VAULT)
   }
 
   /** Whether a path is a file of the synced folder (Send line refuses its lines, D8). */
@@ -145,12 +153,12 @@ export class VaultSync {
     const { state, notes } = await this.check(folder)
     if (!state && notes > 0 && !adopt && !whole) throw new NeedsAdoptError(notes)
     const prev = this.folder()
-    this.host.store.set(K.vaultFolder, folder)
+    this.keepFolder(folder)
     const init = state ? null : { ...newState('default', this.host.server() ?? '', randomDevice()), ...(whole ? { whole: true } : {}) }
     const s = await this.run('enable', init)
     if (s.kind !== 'synced' && s.kind !== 'owned' && s.kind !== 'locked') {
       if (prev === null) this.host.store.remove(K.vaultFolder)
-      else this.host.store.set(K.vaultFolder, prev)
+      else this.keepFolder(prev)
       if (prev === null) this.status = { kind: 'off' }
       this.host.changed()
     }

@@ -17,6 +17,8 @@ enum WidgetPublication {
     static let inboxKind = "InboxWidget"
     /// The Project widget (ios-project-widget D1), drawn from the same publication.
     static let projectKind = "ProjectWidget"
+    /// The Calendar widget (calendar-widget-titles).
+    static let calendarKind = "CalendarWidget"
 
     struct Task: Decodable, Equatable {
         let id: String
@@ -30,6 +32,8 @@ enum WidgetPublication {
         var deadline: String? = nil
         /// Its subtasks, done of all; nil without any (widget-rows-like-app D1).
         var subtasks: Subtasks? = nil
+        /// The day an Upcoming row is listed under, `YYYY-MM-DD` (widget-list-choice D2); nil elsewhere.
+        var date: String? = nil
 
         /// Priorities run 1 (highest) to 4, which means "no priority"; only 1-3 get a flag.
         var flagged: Bool { (1...3).contains(priority) }
@@ -66,6 +70,94 @@ enum WidgetPublication {
     /// What a tap on the Today and the Inbox widget opens.
     static let todayLink = URL(string: "opentodo://today")
     static let inboxLink = URL(string: "opentodo://inbox")
+    static let upcomingLink = URL(string: "opentodo://upcoming")
+
+    /// The List widget's own lists (widget-list-choice D1), beside the projects and saved views.
+    static let todayChoice = "list:today"
+    static let upcomingChoice = "list:upcoming"
+    static let inboxChoice = "list:inbox"
+
+    /// What the List widget's + opens (widget-list-choice D4): quick add, with the list a new task
+    /// goes to for Today, Upcoming, the Inbox and a project; a saved view gives no list.
+    static func addLink(_ choice: String?) -> URL? {
+        var components = URLComponents()
+        components.scheme = "opentodo"
+        components.host = "add"
+        let list: String?
+        switch choice ?? todayChoice {
+        case todayChoice: list = "today"
+        case upcomingChoice: list = "upcoming"
+        case inboxChoice: list = "inbox"
+        case let id where id.hasPrefix(viewPrefix) || id.hasPrefix("list:"): list = nil
+        case let id: list = "project:" + id
+        }
+        if let list { components.queryItems = [URLQueryItem(name: "list", value: list)] }
+        return components.url
+    }
+
+    /// The Upcoming list (widget-list-choice D2, android-upcoming-calendar-widgets D1): Upcoming after
+    /// today in day order, at most 50, each row under its `date`; `count` is the whole list. Projected
+    /// occurrences of a repeating task are left out. Locked: the count and no rows.
+    struct Upcoming: Decodable, Equatable {
+        let count: Int
+        let tasks: [Task]
+
+        init(count: Int, tasks: [Task]) {
+            self.count = count
+            self.tasks = tasks
+        }
+
+        private enum CodingKeys: String, CodingKey { case count, tasks }
+        private struct Row: Decodable {
+            let id: String
+            let title: String?
+            let date: String
+            let time: String?
+            let due: String?
+            let priority: Int?
+            let deadline: String?
+            let subtasks: Subtasks?
+            let projected: Bool?
+
+            private enum CodingKeys: String, CodingKey { case id, title, date, time, due, priority, deadline, subtasks, projected }
+
+            /// The details are read leniently: one that cannot be read is left out, not the row.
+            init(from decoder: Decoder) throws {
+                let c = try decoder.container(keyedBy: CodingKeys.self)
+                id = try c.decode(String.self, forKey: .id)
+                date = try c.decode(String.self, forKey: .date)
+                title = try? c.decodeIfPresent(String.self, forKey: .title)
+                time = try? c.decodeIfPresent(String.self, forKey: .time)
+                due = try? c.decodeIfPresent(String.self, forKey: .due)
+                priority = try? c.decodeIfPresent(Int.self, forKey: .priority)
+                deadline = try? c.decodeIfPresent(String.self, forKey: .deadline)
+                subtasks = try? c.decodeIfPresent(Subtasks.self, forKey: .subtasks)
+                projected = try? c.decodeIfPresent(Bool.self, forKey: .projected)
+            }
+        }
+
+        private struct LenientRow: Decodable {
+            let row: Row?
+            init(from decoder: Decoder) throws { row = try? Row(from: decoder) }
+        }
+
+        /// Never throws: a malformed `upcoming` reads as an empty one.
+        init(from decoder: Decoder) throws {
+            guard let c = try? decoder.container(keyedBy: CodingKeys.self) else {
+                count = 0
+                tasks = []
+                return
+            }
+            let rows = ((try? c.decodeIfPresent([LenientRow].self, forKey: .tasks)) ?? []).compactMap(\.row)
+                .filter { !$0.id.isEmpty && $0.projected != true && WidgetPublication.isDay($0.date) }.prefix(50)
+            tasks = rows.map {
+                Task(id: $0.id, title: $0.title, time: $0.time.flatMap { WidgetPublication.isTime($0) ? $0 : nil }, priority: $0.priority ?? 4, overdue: false,
+                     due: $0.due.flatMap { WidgetPublication.isDay($0) ? $0 : nil },
+                     deadline: $0.deadline.flatMap { WidgetPublication.isDay($0) ? $0 : nil }, subtasks: Subtasks.valid($0.subtasks), date: $0.date)
+            }
+            count = max(tasks.count, (try? c.decodeIfPresent(Int.self, forKey: .count)) ?? tasks.count)
+        }
+    }
 
     /// The Inbox widget's list (inbox-widget D1): the app's Inbox in its order, title and
     /// priority only, at most 50; `count` is the whole list. Locked: the count and no rows.
@@ -257,6 +349,95 @@ enum WidgetPublication {
         }
     }
 
+    /// The Calendar widget's month (calendar-widget-titles D1, D3), as Android's CalendarModel:
+    /// open tasks per day, the first titles of each day of this month and the next, and the tasks
+    /// completed on each day up to today. Read leniently: an unreadable part is left out, never the
+    /// whole publication. Locked: counts only.
+    struct Month: Decodable, Equatable {
+        struct Item: Equatable {
+            let id: String
+            let title: String
+            /// The project's colour, `0xRRGGBB`, when it has one.
+            let color: UInt32?
+            let done: Bool
+        }
+
+        /// 0 = Sunday, as the web app's week start.
+        var weekStart = 1
+        /// Whether a tap opens the day (`/day/<date>`) rather than Upcoming.
+        var dayView = false
+        var days: [String: Int] = [:]
+        var items: [String: [Item]] = [:]
+        var done: [String: Int] = [:]
+
+        private static let maxDays = 93
+
+        init(weekStart: Int = 1, dayView: Bool = false, days: [String: Int] = [:], items: [String: [Item]] = [:], done: [String: Int] = [:]) {
+            self.weekStart = weekStart
+            self.dayView = dayView
+            self.days = days
+            self.items = items
+            self.done = done
+        }
+
+        private enum Keys: String, CodingKey { case weekStart, dayView, days, items, done }
+        private struct Row: Decodable {
+            let id: String?
+            let title: String?
+            let color: String?
+            let done: Bool?
+        }
+
+        init(from decoder: Decoder) throws {
+            guard let c = try? decoder.container(keyedBy: Keys.self) else { return }
+            if let w = try? c.decode(Int.self, forKey: .weekStart), (0...6).contains(w) { weekStart = w }
+            dayView = (try? c.decode(Bool.self, forKey: .dayView)) ?? false
+            days = Self.counts((try? c.decode([String: Int].self, forKey: .days)) ?? [:])
+            done = Self.counts((try? c.decode([String: Int].self, forKey: .done)) ?? [:])
+            let rows = (try? c.decode([String: [Tolerant<Row>]].self, forKey: .items)) ?? [:]
+            for key in rows.keys.sorted() where WidgetPublication.isDay(key) && items.count < Self.maxDays {
+                let list = (rows[key] ?? []).compactMap(\.value).prefix(3).compactMap { row -> Item? in
+                    guard let id = row.id, !id.isEmpty, let title = row.title, !title.isEmpty else { return nil }
+                    return Item(id: id, title: title, color: Self.colour(row.color), done: row.done == true)
+                }
+                if !list.isEmpty { items[key] = Array(list) }
+            }
+        }
+
+        private static func counts(_ raw: [String: Int]) -> [String: Int] {
+            raw.filter { WidgetPublication.isDay($0.key) && $0.value > 0 }
+        }
+
+        /// `#RRGGBB` as `0xRRGGBB`; nil for anything else.
+        static func colour(_ hex: String?) -> UInt32? {
+            guard let hex, hex.count == 7, hex.hasPrefix("#") else { return nil }
+            return UInt32(hex.dropFirst(), radix: 16)
+        }
+
+        /// What a day's cell lists (calendar-widget-titles D3): at most `max` titles, completed ones
+        /// only with `showDone`, and how many more the day holds ("+N").
+        func cell(_ day: String, max: Int, showDone: Bool) -> (shown: [Item], more: Int) {
+            let all = (items[day] ?? []).filter { showDone || !$0.done }
+            let total = (days[day] ?? 0) + (showDone ? done[day] ?? 0 : 0)
+            let shown = Array(all.prefix(Swift.max(0, max)))
+            return (shown, Swift.max(0, total - shown.count))
+        }
+    }
+
+    /// A value that decodes to nil instead of failing its array.
+    struct Tolerant<T: Decodable>: Decodable {
+        let value: T?
+        init(from decoder: Decoder) throws { value = try? T(from: decoder) }
+    }
+
+    /// What a tap on a Calendar day opens: the day, or Upcoming when the day view is off; with
+    /// `task`, that task over it.
+    static func dayLink(_ day: String, dayView: Bool, task: String? = nil) -> URL? {
+        let list = dayView && isDay(day) ? URL(string: "opentodo://day/" + day) : URL(string: "opentodo://upcoming")
+        guard let task else { return list }
+        return taskLink(task, in: list)
+    }
+
     struct Publication: Decodable, Equatable {
         let updatedAt: Double
         let locked: Bool
@@ -278,6 +459,10 @@ enum WidgetPublication {
         /// The Project widget's projects and saved views (ios-project-widget D1, widget-saved-view); absent from an older web app.
         var projects: TaskLists? = nil
         var views: TaskLists? = nil
+        /// The Calendar widget's days (calendar-widget-titles D1); absent from an older web app.
+        var calendar: Month? = nil
+        /// Upcoming after today, for the List widget (widget-list-choice D2); absent from an older web app.
+        var upcoming: Upcoming? = nil
 
         /// The list a Project widget chose: a project's id, or a saved view's prefixed with `view:`;
         /// nil when none is chosen or the publication no longer lists it.
@@ -300,7 +485,7 @@ enum WidgetPublication {
 
         /// Every row any widget lists, for a tick and its pruning.
         var allRows: [Task] {
-            tasks + (inbox?.tasks ?? []) + (projects?.items ?? []).flatMap(\.tasks) + (views?.items ?? []).flatMap(\.tasks)
+            tasks + (inbox?.tasks ?? []) + (upcoming?.tasks ?? []) + (projects?.items ?? []).flatMap(\.tasks) + (views?.items ?? []).flatMap(\.tasks)
         }
 
         /// A list's rows and count once the `hidden` ticks are left out; none while locked.
@@ -352,6 +537,10 @@ enum WidgetPublication {
         /// The Inbox rows still shown, and its count, once the `hidden` ticks are left out (inbox-widget D1).
         func visibleInbox(hidden: Set<String>) -> [Task] { locked ? [] : (inbox?.tasks ?? []).filter { !hidden.contains($0.id) } }
         func visibleInboxCount(hidden: Set<String>) -> Int { max(0, (inbox?.count ?? 0) - (inbox?.tasks ?? []).filter { hidden.contains($0.id) }.count) }
+
+        /// The Upcoming rows still shown, and its count, once the `hidden` ticks are left out (widget-list-choice D2).
+        func visibleUpcoming(hidden: Set<String>) -> [Task] { locked ? [] : (upcoming?.tasks ?? []).filter { !hidden.contains($0.id) } }
+        func visibleUpcomingCount(hidden: Set<String>) -> Int { max(0, (upcoming?.count ?? 0) - (upcoming?.tasks ?? []).filter { hidden.contains($0.id) }.count) }
     }
 
     @discardableResult
@@ -586,6 +775,7 @@ enum WidgetPublication {
         WidgetCenter.shared.reloadTimelines(ofKind: completedKind)
         WidgetCenter.shared.reloadTimelines(ofKind: inboxKind)
         WidgetCenter.shared.reloadTimelines(ofKind: projectKind)
+        WidgetCenter.shared.reloadTimelines(ofKind: calendarKind)
         #endif
     }
 }
@@ -594,7 +784,7 @@ enum WidgetPublication {
 /// rows (widget-rows-like-app D2) are read leniently, so a wrong type leaves that one out, never the
 /// whole publication.
 extension WidgetPublication.Publication {
-    private enum CodingKeys: String, CodingKey { case updatedAt, locked, count, overdue, tasks, actions, inbox, today, dayStart, deadlineDates, badge, projects, views }
+    private enum CodingKeys: String, CodingKey { case updatedAt, locked, count, overdue, tasks, actions, inbox, today, dayStart, deadlineDates, badge, projects, views, calendar, upcoming }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -612,7 +802,11 @@ extension WidgetPublication.Publication {
                   badge: try? c.decodeIfPresent(WidgetPublication.Badge.self, forKey: .badge),
                   // The Project widget's lists never cost the publication (ios-project-widget D1).
                   projects: try? c.decodeIfPresent(WidgetPublication.TaskLists.self, forKey: .projects),
-                  views: try? c.decodeIfPresent(WidgetPublication.TaskLists.self, forKey: .views))
+                  views: try? c.decodeIfPresent(WidgetPublication.TaskLists.self, forKey: .views),
+                  // The Calendar widget's days never cost the publication (calendar-widget-titles D1).
+                  calendar: try? c.decodeIfPresent(WidgetPublication.Month.self, forKey: .calendar),
+                  // Upcoming never costs the publication (widget-list-choice D2).
+                  upcoming: try? c.decodeIfPresent(WidgetPublication.Upcoming.self, forKey: .upcoming))
     }
 }
 

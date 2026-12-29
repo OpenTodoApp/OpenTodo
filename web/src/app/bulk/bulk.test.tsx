@@ -291,7 +291,12 @@ describe('indent and undo', () => {
     await key(document.body, 'Tab')
     await waitFor(async () => (await parent()) === ids[0], 'Two under One')
     await waitFor(async () => (await db.assistantUndo.count()) === 1, 'the step recorded')
-    await key(document.body, 'z', { ctrlKey: true })
+    // The page reads the recorded step a moment after it is stored (useUndoHistory), and until then the key does nothing.
+    await waitFor(async () => {
+      const undo = new KeyboardEvent('keydown', { key: 'z', ctrlKey: true, bubbles: true, cancelable: true })
+      await act(async () => { document.body.dispatchEvent(undo) })
+      return undo.defaultPrevented
+    }, 'Ctrl+Z taken by the undo')
     await waitFor(async () => (await parent()) === null, 'Two at the top level again')
   })
 })

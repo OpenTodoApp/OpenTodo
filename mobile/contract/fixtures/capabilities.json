@@ -1,5 +1,5 @@
 {
-  "description": "Capabilities by kind of run (shell-reminders-on): visibleOnly is listed only by the app a person sees (biometric, app-lock and geofences depend on the device and the store build and are not listed here), backgroundOnly only by a background run, both by either. methods names the capability each new method needs; expect is what the web app does in each run.",
+  "description": "Capabilities by kind of run (shell-reminders-on): visibleOnly is listed only by the app a person sees (biometric, app-lock, add-widget and geofences depend on the device and the store build and are not listed here), backgroundOnly only by a background run, both by either. methods names the capability each new method needs; expect is what the web app does in each run.",
   "visibleOnly": [
     "share",
     "links",
@@ -17,7 +17,9 @@
     "quick-add-notification",
     "surfaces",
     "frame",
-    "root-back"
+    "root-back",
+    "battery-settings",
+    "add-tile"
   ],
   "backgroundOnly": [
     "background"
@@ -25,6 +27,7 @@
   "both": [
     "reminders",
     "widgets",
+    "workspace-lists",
     "push"
   ],
   "methods": {
@@ -32,7 +35,8 @@
     "allowUrgentAlarms": "urgent-alarms",
     "backgroundDone": "background",
     "playCompletionSound": "completion-sound",
-    "painted": "first-paint"
+    "painted": "first-paint",
+    "openBatterySettings": "battery-settings"
   },
   "expect": {
     "visible": {

@@ -438,12 +438,26 @@ var notInApp = map[string]bool{"update_project": true, "set_favourite": true, "c
 	// Objectives are read by external agents only (plan-objectives D7): the
 	// in-app assistant's disclosure does not name them.
 	"list_objectives": true,
+	// The app has its own Undo for what the assistant applied (undo-history);
+	// undo_write is for external agents' own writes (mcp-undo-write).
+	"undo_write": true,
+	// Saved views are listed and changed by external agents (mcp-views D3): the
+	// app's disclosure names view names only for Describe it. Creating one is
+	// offered, and the review shows its name and query.
+	"list_views": true, "update_view": true,
 	// Today's focus is set in the Daily check; the review screen does not
 	// describe a focus change (mcp-set-today-focus).
 	"set_today_focus": true,
 	// Calendar events (calendar-event-edits D8): the edit is no change set the
 	// review screen can hold, and the disclosure does not name event titles.
-	"list_calendar_events": true, "update_calendar_event": true}
+	"list_calendar_events": true, "update_calendar_event": true,
+	// Note comment threads are answered by external agents (agent-note-comments):
+	// in the app people answer them in the note itself.
+	"list_note_comments": true, "reply_to_note_thread": true, "resolve_note_threads": true,
+	// Objectives, frames and slots are written through MCP only (mcp-plan-writes D1).
+	"create_objective": true, "update_objective": true, "trash_objective": true,
+	"create_frame": true, "update_frame": true, "trash_frame": true,
+	"create_slot": true, "update_slot": true, "trash_slot": true}
 
 // withWorkday gives find_free_time the device's working day when the model
 // names none (assistant-time-blocks D2), so its answer matches the block.

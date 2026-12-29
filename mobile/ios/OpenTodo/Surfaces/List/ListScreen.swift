@@ -9,6 +9,10 @@ import SwiftUI
 struct ListScreen: View {
     @ObservedObject var surface: ListSurface
     var bottom: CGFloat = 0
+    /// The header has the menu button when the view offers one (not on a tablet: the rail has it).
+    var drawer = true
+    /// Search beside the menu on the tab bar's three lists (app-shell "Phone navigation", #3793); the frame gives it on a phone only.
+    var search: (() -> Void)?
     @Environment(\.kit) private var kit
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var titleShown = true
@@ -17,6 +21,9 @@ struct ListScreen: View {
     /// scrolled away, when it stays under the header.
     @State private var picked: String?
     @State private var stripGone = false
+
+    /// The lists whose header has Search: the three lists of the tab bar, as the web phone's bar.
+    static let headerSearch: Set<ShellTab?> = [.inbox, .today, .upcoming]
 
     var body: some View {
         let view = surface.view
@@ -65,15 +72,17 @@ struct ListScreen: View {
             .animation(reduceMotion ? nil : .timingCurve(Tokens.Ease.calm.x1, Tokens.Ease.calm.y1, Tokens.Ease.calm.x2, Tokens.Ease.calm.y2,
                                                          duration: Double(Tokens.Duration.emphasis) / 1000),
                        value: blocks.map(\.id) + blocks.flatMap(\.rowIds))
-            .safeAreaInset(edge: .top, spacing: 0) {
-                VStack(spacing: 0) {
-                    header(view)
-                    if stripGone, let days = view?.strip, !days.isEmpty {
-                        WeekStrip(days: days, picked: picked, nothing: view?.words.nothing, pinned: true) { d in pick(d, proxy: proxy) }
-                            .padding(.horizontal, Tokens.Space.pageGutter)
-                    }
+            // The pinned week strip lies over the list, as on Android: as part of the top inset it
+            // changed the list's geometry, which brought the strip row back and unpinned it, so
+            // the list fought the finger near the top (#3939).
+            .overlay(alignment: .top) {
+                if stripGone, let days = view?.strip, !days.isEmpty {
+                    WeekStrip(days: days, picked: picked, nothing: view?.words.nothing, pinned: true) { d in pick(d, proxy: proxy) }
+                        .padding(.horizontal, Tokens.Space.pageGutter)
+                        .background(kit.color("canvas"))
                 }
             }
+            .safeAreaInset(edge: .top, spacing: 0) { header(view) }
         }
         .background(alignment: .top) {
             ZStack(alignment: .top) {
@@ -110,8 +119,12 @@ struct ListScreen: View {
 
     private func header(_ view: ShellListView?) -> some View {
         PageHeader(title: view?.title ?? "", shown: barShown, leading: {
-            if let drawer = view?.words.drawer {
+            if self.drawer, let drawer = view?.words.drawer {
                 HeaderButton(icon: "line.3.horizontal", label: drawer) { surface.drawer() }
+            }
+            if let search, Self.headerSearch.contains(FrameUi.tabOf(surface.route ?? "/today")) {
+                HeaderButton(icon: "magnifyingglass", label: String(localized: "Search"), action: search)
+                    .accessibilityIdentifier("list-header-search")
             }
         }, trailing: {
             // The header's own action before its menu: the Inbox's Process.
@@ -193,7 +206,8 @@ struct ListScreen: View {
     }
 
     /// A row on its group's card: swipe right completes, left schedules, a hold shows its menu (and
-    /// a move after the hold drags it in a reorderable section), a tap opens the task.
+    /// a move after the hold drags it in a reorderable section), a tap opens the task's quick
+    /// sheet on a phone (native-task-sheet), else its page.
     @ViewBuilder
     private func row(_ item: ListItem) -> some View {
         if case .row(let r, let section, _, let first, let last, let open) = item {
@@ -206,7 +220,7 @@ struct ListScreen: View {
                     let id = ask == .complete ? "complete" : "reopen"
                     if let a = r.actions.first(where: { $0.id == id }) ?? complete { surface.act(a, section: section) }
                 },
-                onOpen: { surface.open(r.route) },
+                onOpen: { surface.openRow(r) },
                 onAction: { id in if let a = r.actions.first(where: { $0.id == id }) { surface.act(a, section: section) } },
                 trailing: open.map { o in
                     AnyView(FoldButton(open: o, label: r.fold.map { o ? $0.collapse : $0.expand } ?? "") { surface.foldRow(r) })
@@ -230,7 +244,8 @@ struct ListScreen: View {
             }
             .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                 if let schedule {
-                    Button { surface.act(schedule, section: section) } label: { Label(schedule.label, systemImage: "calendar") }
+                    // The quick sheet on a phone (native-task-sheet D3), else the web date picker.
+                    Button { if !surface.quickSheet(r) { surface.act(schedule, section: section) } } label: { Label(schedule.label, systemImage: "calendar") }
                         .tint(kit.color("accent"))
                 }
             }

@@ -15,56 +15,66 @@
    "languages": [
     "en",
     "fr",
-    "it"
+    "it",
+    "ru"
    ],
    "text": {
     "title": {
      "en": "Trip planning",
      "fr": "Organiser un voyage",
-     "it": "Organizzare un viaggio"
+     "it": "Organizzare un viaggio",
+     "ru": "Планирование поездки"
     },
     "summary": {
      "en": "Bookings, documents and a packing list with subtasks, for a holiday or a work trip.",
      "fr": "Réservations, documents et une liste de bagages avec des sous-tâches, pour des vacances ou un déplacement professionnel.",
-     "it": "Prenotazioni, documenti e una lista di cose da mettere in valigia con le sottoattività, per una vacanza o un viaggio di lavoro."
+     "it": "Prenotazioni, documenti e una lista di cose da mettere in valigia con le sottoattività, per una vacanza o un viaggio di lavoro.",
+     "ru": "Бронирования, документы и список вещей с подзадачами — для отпуска или командировки."
     },
     "description": {
      "en": "A trip has three phases: book, sort out the documents, pack. This template gives each a section and uses [subtasks](https://open-todo.app/docs/tasks-and-projects/) for the packing list, so you can tick items off on your phone while you pack.\n\nAdd a [reminder](https://open-todo.app/docs/reminders/) to the passport task if your trip is far away; renewals take time.",
      "fr": "Un voyage comprend trois phases : réserver, gérer les documents, faire sa valise. Ce modèle attribue une section à chacune et utilise les [sous-tâches](https://open-todo.app/docs/tasks-and-projects/) pour la liste de bagages, afin que tu puisses cocher les éléments depuis ton téléphone pendant que tu te prépares.\n\nAjoute un [rappel](https://open-todo.app/docs/reminders/) à la tâche du passeport si le voyage est lointain : les renouvellements prennent du temps.\n",
-     "it": "Un viaggio ha tre fasi: prenotare, sistemare i documenti, fare la valigia. Questo modello dà a ognuna una sezione e usa le [sottoattività](https://open-todo.app/docs/tasks-and-projects/) per la lista della valigia, così puoi spuntare le cose dal telefono mentre prepari.\n\nAggiungi un [promemoria](https://open-todo.app/docs/reminders/) all'attività del passaporto se il viaggio è lontano: i rinnovi richiedono tempo.\n"
+     "it": "Un viaggio ha tre fasi: prenotare, sistemare i documenti, fare la valigia. Questo modello dà a ognuna una sezione e usa le [sottoattività](https://open-todo.app/docs/tasks-and-projects/) per la lista della valigia, così puoi spuntare le cose dal telefono mentre prepari.\n\nAggiungi un [promemoria](https://open-todo.app/docs/reminders/) all'attività del passaporto se il viaggio è lontano: i rinnovi richiedono tempo.\n",
+     "ru": "У поездки три этапа: забронировать, разобраться с документами, собрать вещи. Этот шаблон даёт каждому свой раздел и использует [подзадачи](https://open-todo.app/docs/tasks-and-projects/) для списка вещей, чтобы отмечать их в телефоне прямо во время сборов.\n\nДобавьте [напоминание](https://open-todo.app/docs/reminders/) к задаче про паспорт, если поездка не скоро: переоформление занимает время."
     },
     "howToUse": [
      {
       "en": "Start the template; the three sections are book, documents and pack.",
       "fr": "Lance le modèle ; les trois sections sont réserver, documents et valise.",
-      "it": "Avvia il modello; le tre sezioni sono prenotare, documenti e valigia."
+      "it": "Avvia il modello; le tre sezioni sono prenotare, documenti e valigia.",
+      "ru": "Запустите шаблон; три раздела — это бронирование, документы и сборы."
      },
      {
       "en": "Add a reminder to the passport task if the trip is far away.",
       "fr": "Ajoute un rappel à la tâche du passeport si le voyage est lointain.",
-      "it": "Aggiungi un promemoria all'attività del passaporto se il viaggio è lontano."
+      "it": "Aggiungi un promemoria all'attività del passaporto se il viaggio è lontano.",
+      "ru": "Добавьте напоминание к задаче про паспорт, если поездка не скоро."
      },
      {
       "en": "Tick the packing subtasks off on your phone while you pack.",
       "fr": "Coche les sous-tâches de la valise depuis ton téléphone pendant que tu te prépares.",
-      "it": "Spunta le sottoattività della valigia dal telefono mentre prepari."
+      "it": "Spunta le sottoattività della valigia dal telefono mentre prepari.",
+      "ru": "Отмечайте подзадачи сборов в телефоне, пока собираетесь."
      }
     ],
     "makeItYours": [
      {
       "en": "Copy the packing list into a \"Standard packing\" project and reuse it for every trip.",
       "fr": "Copie la liste de bagages dans un projet \"Valise type\" et réutilise-la pour chaque voyage.",
-      "it": "Copia la lista della valigia in un progetto \"Valigia standard\" e riusala per ogni viaggio."
+      "it": "Copia la lista della valigia in un progetto \"Valigia standard\" e riusala per ogni viaggio.",
+      "ru": "Скопируйте список вещей в проект «Стандартные сборы» и используйте его в каждой поездке."
      },
      {
       "en": "Share the project with your travel companions and split the bookings.",
       "fr": "Partage le projet avec tes compagnons de voyage et attribue une réservation à chacun.",
-      "it": "Condividi il progetto con chi viaggia con te e dividetevi le prenotazioni."
+      "it": "Condividi il progetto con chi viaggia con te e dividetevi le prenotazioni.",
+      "ru": "Поделитесь проектом с попутчиками и распределите бронирования."
      },
      {
       "en": "Add the dates: flights, check-in, the day the insurance must be sorted.",
       "fr": "Ajoute les dates : vols, enregistrement, la date limite pour souscrire l’assurance.",
-      "it": "Aggiungi le date: voli, check-in, il giorno entro cui sistemare l'assicurazione."
+      "it": "Aggiungi le date: voli, check-in, il giorno entro cui sistemare l'assicurazione.",
+      "ru": "Добавьте даты: рейсы, регистрация, день, к которому нужно оформить страховку."
      }
     ]
    },
@@ -73,14 +83,16 @@
      "name": {
       "en": "booking",
       "fr": "réservation",
-      "it": "prenotazione"
+      "it": "prenotazione",
+      "ru": "бронирование"
      }
     },
     {
      "name": {
       "en": "packing",
       "fr": "valise",
-      "it": "valigia"
+      "it": "valigia",
+      "ru": "сборы"
      }
     }
    ],
@@ -89,7 +101,8 @@
      "name": {
       "en": "Trip",
       "fr": "Voyage",
-      "it": "Viaggio"
+      "it": "Viaggio",
+      "ru": "Поездка"
      },
      "color": "#0891b2",
      "sections": [
@@ -97,14 +110,16 @@
        "name": {
         "en": "Book",
         "fr": "Réserver",
-        "it": "Prenotare"
+        "it": "Prenotare",
+        "ru": "Бронирование"
        },
        "tasks": [
         {
          "title": {
           "en": "Flights or train tickets",
           "fr": "Billet d’avion ou de train",
-          "it": "Biglietti aerei o del treno"
+          "it": "Biglietti aerei o del treno",
+          "ru": "Билеты на самолёт или поезд"
          },
          "priority": 1,
          "due": "+2d",
@@ -116,7 +131,8 @@
          "title": {
           "en": "Accommodation",
           "fr": "Hébergement",
-          "it": "Alloggio"
+          "it": "Alloggio",
+          "ru": "Жильё"
          },
          "priority": 1,
          "due": "+3d",
@@ -128,7 +144,8 @@
          "title": {
           "en": "Travel insurance",
           "fr": "Assurance voyage",
-          "it": "Assicurazione di viaggio"
+          "it": "Assicurazione di viaggio",
+          "ru": "Туристическая страховка"
          },
          "due": "+1w",
          "labels": [
@@ -141,14 +158,16 @@
        "name": {
         "en": "Documents",
         "fr": "Documents",
-        "it": "Documenti"
+        "it": "Documenti",
+        "ru": "Документы"
        },
        "tasks": [
         {
          "title": {
           "en": "Check passport expiry date",
           "fr": "Vérifier la date d’expiration du passeport",
-          "it": "Controllare la scadenza del passaporto"
+          "it": "Controllare la scadenza del passaporto",
+          "ru": "Проверить срок действия паспорта"
          },
          "priority": 1,
          "due": "+0d"
@@ -157,7 +176,8 @@
          "title": {
           "en": "Print or download tickets",
           "fr": "Imprimer ou télécharger les billets",
-          "it": "Stampare o scaricare i biglietti"
+          "it": "Stampare o scaricare i biglietti",
+          "ru": "Распечатать или скачать билеты"
          },
          "due": "+3w"
         }
@@ -167,14 +187,16 @@
        "name": {
         "en": "Pack",
         "fr": "Valise",
-        "it": "Valigia"
+        "it": "Valigia",
+        "ru": "Сборы"
        },
        "tasks": [
         {
          "title": {
           "en": "Clothes",
           "fr": "Vêtements",
-          "it": "Vestiti"
+          "it": "Vestiti",
+          "ru": "Одежда"
          },
          "due": "+4w",
          "labels": [
@@ -185,14 +207,16 @@
            "title": {
             "en": "Rain jacket",
             "fr": "Veste de pluie",
-            "it": "Giacca da pioggia"
+            "it": "Giacca da pioggia",
+            "ru": "Дождевик"
            }
           },
           {
            "title": {
             "en": "Comfortable shoes",
             "fr": "Chaussures confortables",
-            "it": "Scarpe comode"
+            "it": "Scarpe comode",
+            "ru": "Удобная обувь"
            }
           }
          ]
@@ -201,7 +225,8 @@
          "title": {
           "en": "Toiletries",
           "fr": "Articles de toilette",
-          "it": "Prodotti per l'igiene"
+          "it": "Prodotti per l'igiene",
+          "ru": "Туалетные принадлежности"
          },
          "due": "+4w",
          "labels": [
@@ -212,7 +237,8 @@
          "title": {
           "en": "Chargers and adapters",
           "fr": "Chargeurs et adaptateurs",
-          "it": "Caricabatterie e adattatori"
+          "it": "Caricabatterie e adattatori",
+          "ru": "Зарядки и переходники"
          },
          "due": "+4w",
          "labels": [
@@ -245,56 +271,66 @@
    "languages": [
     "en",
     "fr",
-    "it"
+    "it",
+    "ru"
    ],
    "text": {
     "title": {
      "en": "Home maintenance",
      "fr": "Entretien de la maison",
-     "it": "Manutenzione della casa"
+     "it": "Manutenzione della casa",
+     "ru": "Уход за домом"
     },
     "summary": {
      "en": "The yearly and seasonal jobs every home needs, repeating so you never have to remember them.",
      "fr": "Les tâches récurrentes annuelles et saisonnières indispensables à tout foyer, évitant ainsi d’avoir à les garder en mémoire.",
-     "it": "I lavori stagionali e annuali di cui ogni casa ha bisogno, ripetuti così non devi ricordarli."
+     "it": "I lavori stagionali e annuali di cui ogni casa ha bisogno, ripetuti così non devi ricordarli.",
+     "ru": "Ежегодные и сезонные дела, которые нужны любому дому, с повторами — чтобы о них не помнить."
     },
     "description": {
      "en": "Some jobs come round only once a season or once a year, which is exactly why they get forgotten. Every task here [repeats](https://open-todo.app/docs/recurrence/) at its own interval; add a [reminder](https://open-todo.app/docs/reminders/) to the ones that need booking a tradesperson.",
      "fr": "Certains travaux ne se présentent qu’une fois par saison ou par an, et c’est précisément pour cela qu’on les oublie. Chaque tâche [se répète](https://open-todo.app/docs/recurrence/)  à son propre intervalle; ajoute un [rappel](https://open-todo.app/docs/reminders/) à celles qui nécessitent la réservation d’un artisan.\n",
-     "it": "Alcuni lavori capitano una volta a stagione o una volta l'anno, ed è proprio per questo che si dimenticano. Ogni attività qui si [ripete](https://open-todo.app/docs/recurrence/) con il suo intervallo; aggiungi un [promemoria](https://open-todo.app/docs/reminders/) a quelle che richiedono di prenotare un tecnico.\n"
+     "it": "Alcuni lavori capitano una volta a stagione o una volta l'anno, ed è proprio per questo che si dimenticano. Ogni attività qui si [ripete](https://open-todo.app/docs/recurrence/) con il suo intervallo; aggiungi un [promemoria](https://open-todo.app/docs/reminders/) a quelle che richiedono di prenotare un tecnico.\n",
+     "ru": "Некоторые дела случаются раз в сезон или раз в год — именно поэтому о них и забывают. Здесь каждая задача [повторяется](https://open-todo.app/docs/recurrence/) со своим интервалом; добавьте [напоминание](https://open-todo.app/docs/reminders/) тем задачам, для которых нужно вызвать мастера."
     },
     "howToUse": [
      {
       "en": "Start the template; every task repeats at its own interval, from monthly to yearly.",
       "fr": "Lance le modèle ; chaque tâche se répète selon son propre intervalle, de mensuel à annuel.",
-      "it": "Avvia il modello; ogni attività si ripete con il suo intervallo, da mensile ad annuale."
+      "it": "Avvia il modello; ogni attività si ripete con il suo intervallo, da mensile ad annuale.",
+      "ru": "Запустите шаблон; каждая задача повторяется со своим интервалом — от ежемесячного до ежегодного."
      },
      {
       "en": "Open the ones that need booking a tradesperson and add a reminder a week ahead.",
       "fr": "Ouvre celles qui nécessitent un technicien et ajoute un rappel une semaine avant.",
-      "it": "Apri quelle che richiedono un tecnico e aggiungi un promemoria una settimana prima."
+      "it": "Apri quelle che richiedono un tecnico e aggiungi un promemoria una settimana prima.",
+      "ru": "Откройте задачи, где нужен мастер, и поставьте напоминание за неделю."
      },
      {
       "en": "Complete a task when it is done and the next occurrence appears.",
       "fr": "Termine une tâche lorsqu’elle est faite et la prochaine récurrence apparaîtra.",
-      "it": "Completa un'attività quando è fatta e compare la prossima ripetizione."
+      "it": "Completa un'attività quando è fatta e compare la prossima ripetizione.",
+      "ru": "Выполните задачу, когда она сделана, — и появится следующее повторение."
      }
     ],
     "makeItYours": [
      {
       "en": "Delete what your home does not have (no chimney, no garden) and add what it does.",
       "fr": "Supprime ce que ta maison n’a pas (pas de cheminée, pas de jardin) et ajoute ce qu’elle a.",
-      "it": "Elimina quello che la tua casa non ha (niente camino, niente giardino) e aggiungi quello che ha."
+      "it": "Elimina quello che la tua casa non ha (niente camino, niente giardino) e aggiungi quello che ha.",
+      "ru": "Удалите то, чего в вашем доме нет (нет дымохода, нет сада), и добавьте то, что есть."
      },
      {
       "en": "Adjust intervals to your climate: gutters more often under trees, less in a flat.",
       "fr": "Adapte les intervalles au climat : les gouttières plus souvent sous les arbres, moins dans un appartement.",
-      "it": "Adatta gli intervalli al clima: grondaie più spesso sotto gli alberi, meno in un appartamento."
+      "it": "Adatta gli intervalli al clima: grondaie più spesso sotto gli alberi, meno in un appartamento.",
+      "ru": "Подстройте интервалы под свой климат: водостоки чаще под деревьями, реже в квартире."
      },
      {
       "en": "Share it with whoever else looks after the house.",
       "fr": "Partage-le avec les personnes qui s’occupent de la maison avec toi.",
-      "it": "Condividilo con chi si occupa della casa insieme a te."
+      "it": "Condividilo con chi si occupa della casa insieme a te.",
+      "ru": "Поделитесь с теми, кто ещё ухаживает за домом."
      }
     ]
    },
@@ -303,14 +339,16 @@
      "name": {
       "en": "outside",
       "fr": "extérieur",
-      "it": "fuori"
+      "it": "fuori",
+      "ru": "снаружи"
      }
     },
     {
      "name": {
       "en": "inside",
       "fr": "intérieur",
-      "it": "dentro"
+      "it": "dentro",
+      "ru": "внутри"
      }
     }
    ],
@@ -319,7 +357,8 @@
      "name": {
       "en": "Home maintenance",
       "fr": "Entretien de la maison",
-      "it": "Manutenzione della casa"
+      "it": "Manutenzione della casa",
+      "ru": "Уход за домом"
      },
      "color": "#64748b",
      "sections": [
@@ -327,14 +366,16 @@
        "name": {
         "en": "Every season",
         "fr": "Chaque saison",
-        "it": "Ogni stagione"
+        "it": "Ogni stagione",
+        "ru": "Каждый сезон"
        },
        "tasks": [
         {
          "title": {
           "en": "Clean the gutters",
           "fr": "Nettoyer les gouttières",
-          "it": "Pulire le grondaie"
+          "it": "Pulire le grondaie",
+          "ru": "Прочистить водостоки"
          },
          "due": "+2w",
          "recurrence": "every 3 months",
@@ -346,7 +387,8 @@
          "title": {
           "en": "Replace the cooker hood filter",
           "fr": "Changer le filtre de la hotte",
-          "it": "Cambiare il filtro della cappa"
+          "it": "Cambiare il filtro della cappa",
+          "ru": "Заменить фильтр вытяжки"
          },
          "due": "+1m",
          "recurrence": "every 3 months",
@@ -360,14 +402,16 @@
        "name": {
         "en": "Every year",
         "fr": "Chaque année",
-        "it": "Ogni anno"
+        "it": "Ogni anno",
+        "ru": "Каждый год"
        },
        "tasks": [
         {
          "title": {
           "en": "Service the boiler",
           "fr": "Révision de la chaudière",
-          "it": "Revisione della caldaia"
+          "it": "Revisione della caldaia",
+          "ru": "Обслужить котёл"
          },
          "priority": 2,
          "due": "+1m",
@@ -380,7 +424,8 @@
          "title": {
           "en": "Check the roof and chimney",
           "fr": "Vérifier le toit et la cheminée",
-          "it": "Controllare tetto e camino"
+          "it": "Controllare tetto e camino",
+          "ru": "Проверить крышу и дымоход"
          },
          "due": "+2m",
          "recurrence": "every year",
@@ -392,7 +437,8 @@
          "title": {
           "en": "Bleed the radiators",
           "fr": "Purger les radiateurs",
-          "it": "Sfiatare i termosifoni"
+          "it": "Sfiatare i termosifoni",
+          "ru": "Спустить воздух из радиаторов"
          },
          "due": "+3w",
          "recurrence": "every year",
@@ -426,56 +472,66 @@
    "languages": [
     "en",
     "fr",
-    "it"
+    "it",
+    "ru"
    ],
    "text": {
     "title": {
      "en": "Household chores",
      "fr": "Tâches ménagères",
-     "it": "Faccende di casa"
+     "it": "Faccende di casa",
+     "ru": "Домашние дела"
     },
     "summary": {
      "en": "Daily, weekly and monthly chores on repeat, ready to share and assign in a household.",
      "fr": "Tâches quotidiennes, hebdomadaires et mensuelles récurrentes, prêtes à être partagées et assignées au sein du foyer.",
-     "it": "Faccende quotidiane, settimanali e mensili che si ripetono, pronte da condividere e assegnare in famiglia."
+     "it": "Faccende quotidiane, settimanali e mensili che si ripetono, pronte da condividere e assegnare in famiglia.",
+     "ru": "Ежедневные, еженедельные и ежемесячные дела с повторами — можно делиться и назначать в семье."
     },
     "description": {
      "en": "Chores are the reason many households want a shared task list. Every task here [repeats](https://open-todo.app/docs/recurrence/) on its own schedule, and when you complete one the next occurrence appears.\n\n[Share the project](https://open-todo.app/docs/sharing/) with everyone at home and assign tasks to people, or leave them open for whoever gets there first.",
      "fr": "Les tâches ménagères sont la raison pour laquelle de nombreux foyers souhaitent une liste partagée. Chaque tâche ici se [répète](https://open-todo.app/docs/recurrence/) selon sa propre fréquence, et lorsque tu en termines une, la suivante apparaît.\n\n[Partage le projet](https://open-todo.app/docs/sharing/) avec les personnes qui vivent avec toi et attribue les tâches, ou laisse-les libres pour le premier disponible.\n",
-     "it": "Le faccende sono il motivo per cui molte famiglie vogliono una lista condivisa. Ogni attività qui si [ripete](https://open-todo.app/docs/recurrence/) con la sua cadenza, e quando ne completi una compare la successiva.\n\n[Condividi il progetto](https://open-todo.app/docs/sharing/) con chi vive con te e assegna le attività alle persone, o lasciale libere per chi arriva prima.\n"
+     "it": "Le faccende sono il motivo per cui molte famiglie vogliono una lista condivisa. Ogni attività qui si [ripete](https://open-todo.app/docs/recurrence/) con la sua cadenza, e quando ne completi una compare la successiva.\n\n[Condividi il progetto](https://open-todo.app/docs/sharing/) con chi vive con te e assegna le attività alle persone, o lasciale libere per chi arriva prima.\n",
+     "ru": "Домашние дела — главная причина, по которой многим семьям нужен общий список задач. Каждая задача здесь [повторяется](https://open-todo.app/docs/recurrence/) по своему расписанию, и когда вы её выполняете, появляется следующее повторение.\n\n[Поделитесь проектом](https://open-todo.app/docs/sharing/) со всеми домашними и назначайте задачи людям или оставляйте их свободными — для того, кто возьмётся первым."
     },
     "howToUse": [
      {
       "en": "Start the template, then share the project with everyone at home as editors.",
       "fr": "Lance le modèle, puis partage le projet avec les personnes qui vivent avec toi en tant qu’éditeurs.",
-      "it": "Avvia il modello, poi condividi il progetto con chi vive con te come editor."
+      "it": "Avvia il modello, poi condividi il progetto con chi vive con te come editor.",
+      "ru": "Запустите шаблон, затем поделитесь проектом со всеми домашними с правами редакторов."
      },
      {
       "en": "Assign each chore to a person, or leave it open for whoever gets there first.",
       "fr": "Attribue chaque tâche ménagère à une personne, ou laisse-la libre pour le premier disponible.",
-      "it": "Assegna ogni faccenda a una persona, o lasciala libera per chi arriva prima."
+      "it": "Assegna ogni faccenda a una persona, o lasciala libera per chi arriva prima.",
+      "ru": "Назначьте каждое дело человеку или оставьте его свободным — для того, кто возьмётся первым."
      },
      {
       "en": "Tick a chore off and its next occurrence appears on its schedule.",
       "fr": "Coche une tâche et la suivante apparaît selon sa fréquence.",
-      "it": "Spunta una faccenda e la successiva compare secondo la sua cadenza."
+      "it": "Spunta una faccenda e la successiva compare secondo la sua cadenza.",
+      "ru": "Отметьте дело выполненным — и следующее повторение появится по его расписанию."
      }
     ],
     "makeItYours": [
      {
       "en": "Change the days: your bins may go out on Tuesday, not Thursday.",
       "fr": "Change les jours : le tri sélectif passe peut-être le mardi chez toi, et non le jeudi.",
-      "it": "Cambia i giorni: la tua raccolta differenziata può passare il martedì, non il giovedì."
+      "it": "Cambia i giorni: la tua raccolta differenziata può passare il martedì, non il giovedì.",
+      "ru": "Поменяйте дни: у вас мусор могут выносить во вторник, а не в четверг."
      },
      {
       "en": "Split the project into sections by room or by person and show it as a board.",
       "fr": "Divise le projet en sections par pièce ou par personne et affiche-le sous forme de tableau.",
-      "it": "Dividi il progetto in sezioni per stanza o per persona e mostralo come bacheca."
+      "it": "Dividi il progetto in sezioni per stanza o per persona e mostralo come bacheca.",
+      "ru": "Разделите проект на разделы по комнатам или по людям и покажите его доской."
      },
      {
       "en": "Add labels like `@10min` so a short gap can be filled from the list.",
       "fr": "Ajoute des étiquettes comme `@10min` pour occuper un moment libre à partir de la liste.",
-      "it": "Aggiungi etichette come `@10min` per riempire un momento libero dalla lista."
+      "it": "Aggiungi etichette come `@10min` per riempire un momento libero dalla lista.",
+      "ru": "Добавьте метки вроде `@10min`, чтобы заполнять короткие окна делами из списка."
      }
     ]
    },
@@ -484,21 +540,24 @@
      "name": {
       "en": "kitchen",
       "fr": "cuisine",
-      "it": "cucina"
+      "it": "cucina",
+      "ru": "кухня"
      }
     },
     {
      "name": {
       "en": "cleaning",
       "fr": "nettoyage",
-      "it": "pulizie"
+      "it": "pulizie",
+      "ru": "уборка"
      }
     },
     {
      "name": {
       "en": "garden",
       "fr": "jardin",
-      "it": "giardino"
+      "it": "giardino",
+      "ru": "сад"
      }
     }
    ],
@@ -507,7 +566,8 @@
      "name": {
       "en": "Household",
       "fr": "Maison",
-      "it": "Casa"
+      "it": "Casa",
+      "ru": "Хозяйство"
      },
      "color": "#16a34a",
      "sections": [
@@ -515,14 +575,16 @@
        "name": {
         "en": "Daily",
         "fr": "Chaque jour",
-        "it": "Ogni giorno"
+        "it": "Ogni giorno",
+        "ru": "Ежедневно"
        },
        "tasks": [
         {
          "title": {
           "en": "Load or empty the dishwasher",
           "fr": "Remplir ou vider le lave-vaisselle",
-          "it": "Caricare o svuotare la lavastoviglie"
+          "it": "Caricare o svuotare la lavastoviglie",
+          "ru": "Загрузить или разгрузить посудомойку"
          },
          "due": "+0d",
          "recurrence": "every day",
@@ -534,7 +596,8 @@
          "title": {
           "en": "Wipe the kitchen counters",
           "fr": "Nettoyer les plans de travail de la cuisine",
-          "it": "Pulire i piani della cucina"
+          "it": "Pulire i piani della cucina",
+          "ru": "Протереть кухонные столешницы"
          },
          "due": "+0d",
          "recurrence": "every day",
@@ -548,14 +611,16 @@
        "name": {
         "en": "Weekly",
         "fr": "Chaque semaine",
-        "it": "Ogni settimana"
+        "it": "Ogni settimana",
+        "ru": "Еженедельно"
        },
        "tasks": [
         {
          "title": {
           "en": "Vacuum and mop",
           "fr": "Passer l’aspirateur et laver les sols",
-          "it": "Aspirapolvere e lavare i pavimenti"
+          "it": "Aspirapolvere e lavare i pavimenti",
+          "ru": "Пропылесосить и помыть полы"
          },
          "due": "+0d",
          "recurrence": "every saturday",
@@ -568,7 +633,8 @@
          "title": {
           "en": "Change the bed sheets",
           "fr": "Changer les draps",
-          "it": "Cambiare le lenzuola"
+          "it": "Cambiare le lenzuola",
+          "ru": "Сменить постельное бельё"
          },
          "due": "+0d",
          "recurrence": "every sunday",
@@ -580,7 +646,8 @@
          "title": {
           "en": "Take out recycling",
           "fr": "Sortir les poubelles de tri",
-          "it": "Portare fuori la differenziata"
+          "it": "Portare fuori la differenziata",
+          "ru": "Вынести вторсырьё"
          },
          "due": "+0d",
          "recurrence": "every tuesday"
@@ -589,7 +656,8 @@
          "title": {
           "en": "Water the plants",
           "fr": "Arroser les plantes",
-          "it": "Annaffiare le piante"
+          "it": "Annaffiare le piante",
+          "ru": "Полить растения"
          },
          "due": "+0d",
          "recurrence": "every wednesday and saturday",
@@ -603,14 +671,16 @@
        "name": {
         "en": "Monthly",
         "fr": "Chaque mois",
-        "it": "Ogni mese"
+        "it": "Ogni mese",
+        "ru": "Ежемесячно"
        },
        "tasks": [
         {
          "title": {
           "en": "Clean the fridge",
           "fr": "Nettoyer le réfrigérateur",
-          "it": "Pulire il frigorifero"
+          "it": "Pulire il frigorifero",
+          "ru": "Помыть холодильник"
          },
          "due": "+1w",
          "recurrence": "every month",
@@ -622,7 +692,8 @@
          "title": {
           "en": "Descale the kettle and coffee machine",
           "fr": "Détartrer la bouilloire et la machine à café",
-          "it": "Decalcificare bollitore e macchina del caffè"
+          "it": "Decalcificare bollitore e macchina del caffè",
+          "ru": "Удалить накипь из чайника и кофемашины"
          },
          "due": "+2w",
          "recurrence": "every month",
@@ -634,7 +705,8 @@
          "title": {
           "en": "Test the smoke alarms",
           "fr": "Tester les détecteurs de fumée",
-          "it": "Provare i rilevatori di fumo"
+          "it": "Provare i rilevatori di fumo",
+          "ru": "Проверить датчики дыма"
          },
          "due": "+3w",
          "recurrence": "every month"
@@ -665,56 +737,66 @@
    "languages": [
     "en",
     "fr",
-    "it"
+    "it",
+    "ru"
    ],
    "text": {
     "title": {
      "en": "Meal planning",
      "fr": "Planifier les repas",
-     "it": "Pianificare i pasti"
+     "it": "Pianificare i pasti",
+     "ru": "Планирование меню"
     },
     "summary": {
      "en": "A weekly rhythm for choosing meals, writing the shopping list and prepping ahead.",
      "fr": "Un rythme hebdomadaire pour choisir les repas, rédiger la liste de courses et cuisiner à l’avance.",
-     "it": "Un ritmo settimanale per scegliere i pasti, scrivere la lista della spesa e preparare in anticipo."
+     "it": "Un ritmo settimanale per scegliere i pasti, scrivere la lista della spesa e preparare in anticipo.",
+     "ru": "Недельный ритм: выбрать блюда, написать список покупок и подготовиться заранее."
     },
     "description": {
      "en": "Planning meals once a week saves both money and evenings. This template sets a Sunday rhythm with [repeating tasks](https://open-todo.app/docs/recurrence/): choose, write the list, shop, prep.\n\nKeep the shopping list in the same [shared project](https://open-todo.app/docs/sharing/) so whoever is in the shop sees it live.",
      "fr": "Planifier les repas une fois par semaine permet d’économiser de l’argent et des soirées. Ce modèle instaure un rythme le dimanche avec des [tâches récurrentes](https://open-todo.app/docs/recurrence/) : choisir, faire la liste, faire les courses, préparer.\n\nConserve la liste de courses dans le même [projet partagé](https://open-todo.app/docs/sharing/), afin que la personne au supermarché puisse la voir mise à jour.\n",
-     "it": "Pianificare i pasti una volta a settimana fa risparmiare soldi e serate. Questo modello imposta un ritmo domenicale con [attività che si ripetono](https://open-todo.app/docs/recurrence/): scegliere, scrivere la lista, fare la spesa, preparare.\n\nTieni la lista della spesa nello stesso [progetto condiviso](https://open-todo.app/docs/sharing/), così chi è al supermercato la vede aggiornata.\n"
+     "it": "Pianificare i pasti una volta a settimana fa risparmiare soldi e serate. Questo modello imposta un ritmo domenicale con [attività che si ripetono](https://open-todo.app/docs/recurrence/): scegliere, scrivere la lista, fare la spesa, preparare.\n\nTieni la lista della spesa nello stesso [progetto condiviso](https://open-todo.app/docs/sharing/), così chi è al supermercato la vede aggiornata.\n",
+     "ru": "Планирование меню раз в неделю экономит и деньги, и вечера. Этот шаблон задаёт ритм воскресенья с [повторяющимися задачами](https://open-todo.app/docs/recurrence/): выбрать, написать список, сходить за покупками, подготовиться.\n\nДержите список покупок в том же [общем проекте](https://open-todo.app/docs/sharing/), чтобы тот, кто в магазине, видел его вживую."
     },
     "howToUse": [
      {
       "en": "Start the template; the Sunday rhythm repeats every week: choose, write the list, shop, prep.",
       "fr": "Lance le modèle ; le rythme du dimanche se répète chaque semaine : choisir, rédiger la liste, faire les courses, préparer.",
-      "it": "Avvia il modello; il ritmo della domenica si ripete ogni settimana: scegliere, scrivere la lista, fare la spesa, preparare."
+      "it": "Avvia il modello; il ritmo della domenica si ripete ogni settimana: scegliere, scrivere la lista, fare la spesa, preparare.",
+      "ru": "Запустите шаблон; ритм воскресенья повторяется каждую неделю: выбрать, написать список, сходить за покупками, подготовиться."
      },
      {
       "en": "Share the project so whoever is in the shop sees the list live.",
       "fr": "Partage le projet pour que la personne au supermarché voie la liste mise à jour.",
-      "it": "Condividi il progetto così chi è al supermercato vede la lista aggiornata."
+      "it": "Condividi il progetto così chi è al supermercato vede la lista aggiornata.",
+      "ru": "Поделитесь проектом, чтобы тот, кто в магазине, видел список вживую."
      },
      {
       "en": "Add this week's groceries as subtasks of the shopping task and tick them off in the aisle.",
       "fr": "Ajoute les achats de la semaine comme sous-tâches des courses et coche-les dans les allées du magasin.",
-      "it": "Aggiungi la spesa della settimana come sottoattività della spesa e spuntala tra gli scaffali."
+      "it": "Aggiungi la spesa della settimana come sottoattività della spesa e spuntala tra gli scaffali.",
+      "ru": "Добавьте покупки этой недели подзадачами к задаче о покупках и отмечайте их прямо в магазине."
      }
     ],
     "makeItYours": [
      {
       "en": "Move the planning day to whenever your week starts.",
       "fr": "Déplace le jour de la planification au moment où ta semaine commence.",
-      "it": "Sposta il giorno della pianificazione a quando inizia la tua settimana."
+      "it": "Sposta il giorno della pianificazione a quando inizia la tua settimana.",
+      "ru": "Перенесите день планирования на тот, когда начинается ваша неделя."
      },
      {
       "en": "Add a section per weekday with the dish as the task title, so the plan is visible on the phone.",
       "fr": "Ajoute une section par jour avec le plat comme titre de la tâche, afin de visualiser le menu sur ton téléphone.",
-      "it": "Aggiungi una sezione per giorno con il piatto come titolo dell'attività, così il piano si vede sul telefono."
+      "it": "Aggiungi una sezione per giorno con il piatto come titolo dell'attività, così il piano si vede sul telefono.",
+      "ru": "Добавьте по разделу на день недели с названием блюда в заголовке задачи, чтобы меню было видно в телефоне."
      },
      {
       "en": "Keep a \"Staples\" section of things you always need and copy from it.",
       "fr": "Conserve une section \"Réserves\" avec les produits indispensables et pioche dedans.",
-      "it": "Tieni una sezione \"Scorte\" con le cose che servono sempre e copia da lì."
+      "it": "Tieni una sezione \"Scorte\" con le cose che servono sempre e copia da lì.",
+      "ru": "Держите раздел «Базовые продукты» с тем, что нужно всегда, и копируйте из него."
      }
     ]
    },
@@ -723,7 +805,8 @@
      "name": {
       "en": "shopping",
       "fr": "courses",
-      "it": "spesa"
+      "it": "spesa",
+      "ru": "покупки"
      }
     }
    ],
@@ -732,7 +815,8 @@
      "name": {
       "en": "Meals",
       "fr": "Repas",
-      "it": "Pasti"
+      "it": "Pasti",
+      "ru": "Меню"
      },
      "color": "#ea580c",
      "sections": [
@@ -740,14 +824,16 @@
        "name": {
         "en": "Plan",
         "fr": "Planifier",
-        "it": "Pianificare"
+        "it": "Pianificare",
+        "ru": "План"
        },
        "tasks": [
         {
          "title": {
           "en": "Choose dinners for the week",
           "fr": "Choisir les dîners de la semaine",
-          "it": "Scegliere le cene della settimana"
+          "it": "Scegliere le cene della settimana",
+          "ru": "Выбрать ужины на неделю"
          },
          "due": "+0d",
          "recurrence": "every sunday",
@@ -757,7 +843,8 @@
          "title": {
           "en": "Check the fridge and cupboards",
           "fr": "Vérifier le réfrigérateur et le garde-manger",
-          "it": "Controllare frigo e dispensa"
+          "it": "Controllare frigo e dispensa",
+          "ru": "Проверить холодильник и шкафы"
          },
          "due": "+0d",
          "recurrence": "every sunday"
@@ -768,14 +855,16 @@
        "name": {
         "en": "Shop",
         "fr": "Courses",
-        "it": "Spesa"
+        "it": "Spesa",
+        "ru": "Покупки"
        },
        "tasks": [
         {
          "title": {
           "en": "Write the shopping list",
           "fr": "Écrire la liste de courses",
-          "it": "Scrivere la lista della spesa"
+          "it": "Scrivere la lista della spesa",
+          "ru": "Написать список покупок"
          },
          "due": "+0d",
          "recurrence": "every sunday",
@@ -787,7 +876,8 @@
          "title": {
           "en": "Big shop",
           "fr": "Grandes courses",
-          "it": "Spesa grande"
+          "it": "Spesa grande",
+          "ru": "Большая закупка"
          },
          "due": "+1d",
          "recurrence": "every monday",
@@ -801,14 +891,16 @@
        "name": {
         "en": "Prep",
         "fr": "Préparer",
-        "it": "Preparare"
+        "it": "Preparare",
+        "ru": "Подготовка"
        },
        "tasks": [
         {
          "title": {
           "en": "Cook a batch of grains and vegetables",
           "fr": "Préparer une fournée de céréales et de légumes",
-          "it": "Cuocere una scorta di cereali e verdure"
+          "it": "Cuocere una scorta di cereali e verdure",
+          "ru": "Приготовить запас круп и овощей"
          },
          "due": "+0d",
          "recurrence": "every sunday",
@@ -840,56 +932,66 @@
    "languages": [
     "en",
     "fr",
-    "it"
+    "it",
+    "ru"
    ],
    "text": {
     "title": {
      "en": "Moving house",
      "fr": "Déménagement",
-     "it": "Trasloco"
+     "it": "Trasloco",
+     "ru": "Переезд"
     },
     "summary": {
      "en": "Everything from notice periods to the last box, in sections you can share with everyone who is moving.",
      "fr": "Tout, de la résiliation au dernier carton, réparti dans des sections à partager avec les personnes qui déménagent.",
-     "it": "Tutto, dalla disdetta all'ultimo scatolone, in sezioni da condividere con chi trasloca."
+     "it": "Tutto, dalla disdetta all'ultimo scatolone, in sezioni da condividere con chi trasloca.",
+     "ru": "Всё от уведомления арендодателя до последней коробки — в разделах, которыми можно поделиться со всеми, кто переезжает."
     },
     "description": {
      "en": "Moving is a project with a deadline and a lot of people involved. Start this template, then [share the project](https://open-todo.app/docs/sharing/) with everyone who is moving so each person can pick up tasks.\n\nThe sections follow the calendar, from six weeks before to after the move. Switch the project to a [board](https://open-todo.app/docs/sections-and-boards/) to see the stages side by side. Due dates count from the start day you pick, so adjust the first one and move the rest as needed.",
      "fr": "Un déménagement est un projet doté d’une échéance et impliquant de nombreuses personnes. Lance ce modèle, puis [partage le projet](https://open-todo.app/docs/sharing/) avec les personnes qui déménagent, afin que chacun puisse prendre en charge des tâches.\n\nLes sections suivent le calendrier, de six semaines avant jusqu’après le déménagement. Affiche le projet sous forme de [tableau](https://open-todo.app/docs/sections-and-boards/) pour voir les différentes phases côte à côte. Les dates d’échéance se calculent à partir de la date de début que tu choisis : définis la première, puis décale les autres en conséquence.\n",
-     "it": "Un trasloco è un progetto con una scadenza e tante persone coinvolte. Avvia questo modello, poi [condividi il progetto](https://open-todo.app/docs/sharing/) con chi trasloca, così ognuno può prendersi delle attività.\n\nLe sezioni seguono il calendario, da sei settimane prima a dopo il trasloco. Passa il progetto alla [bacheca](https://open-todo.app/docs/sections-and-boards/) per vedere le fasi una accanto all'altra. Le scadenze contano dal giorno di inizio che scegli, quindi sistema la prima e sposta le altre di conseguenza.\n"
+     "it": "Un trasloco è un progetto con una scadenza e tante persone coinvolte. Avvia questo modello, poi [condividi il progetto](https://open-todo.app/docs/sharing/) con chi trasloca, così ognuno può prendersi delle attività.\n\nLe sezioni seguono il calendario, da sei settimane prima a dopo il trasloco. Passa il progetto alla [bacheca](https://open-todo.app/docs/sections-and-boards/) per vedere le fasi una accanto all'altra. Le scadenze contano dal giorno di inizio che scegli, quindi sistema la prima e sposta le altre di conseguenza.\n",
+     "ru": "Переезд — это проект со сроком и множеством людей. Запустите шаблон, затем [поделитесь проектом](https://open-todo.app/docs/sharing/) со всеми, кто переезжает, чтобы каждый мог брать задачи.\n\nРазделы идут по календарю: от шести недель до переезда до первых недель после него. Переключите проект на [доску](https://open-todo.app/docs/sections-and-boards/), чтобы видеть этапы рядом. Сроки отсчитываются от выбранного дня начала, поэтому поправьте первый и сдвиньте остальные."
     },
     "howToUse": [
      {
       "en": "Start the template, then share the project with everyone who is moving.",
       "fr": "Lance le modèle, puis partage le projet avec les personnes qui déménagent.",
-      "it": "Avvia il modello, poi condividi il progetto con chi trasloca."
+      "it": "Avvia il modello, poi condividi il progetto con chi trasloca.",
+      "ru": "Запустите шаблон, затем поделитесь проектом со всеми, кто переезжает."
      },
      {
       "en": "Due dates count from the start day; set the moving day and move the rest to match.",
       "fr": "Les dates d’échéance se calculent à partir de la date de début ; fixe le jour du déménagement et décale les autres en conséquence.",
-      "it": "Le scadenze contano dal giorno di inizio; fissa il giorno del trasloco e sposta le altre di conseguenza."
+      "it": "Le scadenze contano dal giorno di inizio; fissa il giorno del trasloco e sposta le altre di conseguenza.",
+      "ru": "Сроки отсчитываются от дня начала; укажите день переезда и сдвиньте остальные."
      },
      {
       "en": "Switch the project to a board to see the stages side by side.",
       "fr": "Affiche le projet sous forme de tableau pour voir les différentes phases côte à côte.",
-      "it": "Passa il progetto alla bacheca per vedere le fasi una accanto all'altra."
+      "it": "Passa il progetto alla bacheca per vedere le fasi una accanto all'altra.",
+      "ru": "Переключите проект на доску, чтобы видеть этапы рядом."
      }
     ],
     "makeItYours": [
      {
       "en": "Delete the tasks that do not apply (no pets, no car) and add the ones that do.",
       "fr": "Supprime les tâches qui ne te concernent pas (pas d’animaux, pas de voiture) et ajoute celles dont tu as besoin.",
-      "it": "Elimina le attività che non ti riguardano (niente animali, niente auto) e aggiungi quelle che servono."
+      "it": "Elimina le attività che non ti riguardano (niente animali, niente auto) e aggiungi quelle che servono.",
+      "ru": "Удалите задачи, которые к вам не относятся (нет питомцев, нет машины), и добавьте то, что относится."
      },
      {
       "en": "Assign the admin tasks to one person and the packing to everyone.",
       "fr": "Attribue les démarches administratives à une personne et les cartons à tout le monde.",
-      "it": "Assegna le pratiche a una persona e gli scatoloni a tutti."
+      "it": "Assegna le pratiche a una persona e gli scatoloni a tutti.",
+      "ru": "Назначьте бумажные дела одному человеку, а сборы — всем."
      },
      {
       "en": "Add a label `@call` for the tasks that need a phone call during office hours.",
       "fr": "Ajoute une étiquette `@appeler` pour les tâches qui nécessitent un appel pendant les heures de bureau.",
-      "it": "Aggiungi un'etichetta `@telefonare` per le attività che richiedono una chiamata in orario d'ufficio."
+      "it": "Aggiungi un'etichetta `@telefonare` per le attività che richiedono una chiamata in orario d'ufficio.",
+      "ru": "Добавьте метку `@call` для задач, где нужен звонок в рабочее время."
      }
     ]
    },
@@ -898,14 +1000,16 @@
      "name": {
       "en": "admin",
       "fr": "démarches",
-      "it": "pratiche"
+      "it": "pratiche",
+      "ru": "бумаги"
      }
     },
     {
      "name": {
       "en": "packing",
       "fr": "cartons",
-      "it": "scatoloni"
+      "it": "scatoloni",
+      "ru": "сборы"
      }
     }
    ],
@@ -914,7 +1018,8 @@
      "name": {
       "en": "Moving house",
       "fr": "Déménagement",
-      "it": "Trasloco"
+      "it": "Trasloco",
+      "ru": "Переезд"
      },
      "color": "#d97706",
      "sections": [
@@ -922,14 +1027,16 @@
        "name": {
         "en": "Six weeks before",
         "fr": "Six semaines avant",
-        "it": "Sei settimane prima"
+        "it": "Sei settimane prima",
+        "ru": "За шесть недель"
        },
        "tasks": [
         {
          "title": {
           "en": "Give notice to the landlord",
           "fr": "Donner le congé au propriétaire",
-          "it": "Dare la disdetta al proprietario"
+          "it": "Dare la disdetta al proprietario",
+          "ru": "Предупредить арендодателя"
          },
          "priority": 1,
          "due": "+0d",
@@ -941,7 +1048,8 @@
          "title": {
           "en": "Book the removal company",
           "fr": "Réserver l’entreprise de déménagement",
-          "it": "Prenotare la ditta di traslochi"
+          "it": "Prenotare la ditta di traslochi",
+          "ru": "Заказать переездную компанию"
          },
          "priority": 2,
          "due": "+3d",
@@ -950,14 +1058,16 @@
            "title": {
             "en": "Get three quotes",
             "fr": "Demander trois devis",
-            "it": "Chiedere tre preventivi"
+            "it": "Chiedere tre preventivi",
+            "ru": "Запросить три сметы"
            }
           },
           {
            "title": {
             "en": "Check insurance cover",
             "fr": "Vérifier la couverture de l’assurance",
-            "it": "Verificare la copertura assicurativa"
+            "it": "Verificare la copertura assicurativa",
+            "ru": "Проверить страховое покрытие"
            }
           }
          ]
@@ -966,7 +1076,8 @@
          "title": {
           "en": "Declutter one room per weekend",
           "fr": "Vider une pièce chaque week-end",
-          "it": "Svuotare una stanza ogni fine settimana"
+          "it": "Svuotare una stanza ogni fine settimana",
+          "ru": "Разбирать по одной комнате за выходные"
          },
          "due": "+1w",
          "recurrence": "every saturday",
@@ -980,14 +1091,16 @@
        "name": {
         "en": "Two weeks before",
         "fr": "Deux semaines avant",
-        "it": "Due settimane prima"
+        "it": "Due settimane prima",
+        "ru": "За две недели"
        },
        "tasks": [
         {
          "title": {
           "en": "Redirect post",
           "fr": "Faire suivre son courrier",
-          "it": "Far inoltrare la posta"
+          "it": "Far inoltrare la posta",
+          "ru": "Переадресовать почту"
          },
          "due": "+4w",
          "labels": [
@@ -998,7 +1111,8 @@
          "title": {
           "en": "Tell the bank, doctor and employer",
           "fr": "Prévenir la banque, le médecin et l’employeur",
-          "it": "Avvisare banca, medico e datore di lavoro"
+          "it": "Avvisare banca, medico e datore di lavoro",
+          "ru": "Сообщить в банк, врачу и работодателю"
          },
          "due": "+4w",
          "labels": [
@@ -1009,7 +1123,8 @@
          "title": {
           "en": "Order boxes and tape",
           "fr": "Commander des cartons et du ruban adhésif",
-          "it": "Ordinare scatoloni e nastro adesivo"
+          "it": "Ordinare scatoloni e nastro adesivo",
+          "ru": "Заказать коробки и скотч"
          },
          "due": "+4w",
          "labels": [
@@ -1022,14 +1137,16 @@
        "name": {
         "en": "Moving day",
         "fr": "Le jour du déménagement",
-        "it": "Il giorno del trasloco"
+        "it": "Il giorno del trasloco",
+        "ru": "День переезда"
        },
        "tasks": [
         {
          "title": {
           "en": "Read the meters and take photos",
           "fr": "Relever les compteurs et prendre des photos",
-          "it": "Leggere i contatori e fare le foto"
+          "it": "Leggere i contatori e fare le foto",
+          "ru": "Снять показания счётчиков и сделать фото"
          },
          "priority": 1,
          "due": "+6w"
@@ -1038,7 +1155,8 @@
          "title": {
           "en": "Pack an open-first box",
           "fr": "Préparer un carton à ouvrir en premier",
-          "it": "Preparare uno scatolone da aprire per primo"
+          "it": "Preparare uno scatolone da aprire per primo",
+          "ru": "Собрать коробку «открыть в первую очередь»"
          },
          "due": "+6w",
          "labels": [
@@ -1049,21 +1167,24 @@
            "title": {
             "en": "Kettle, mugs and tea",
             "fr": "Bouilloire, tasses et thé",
-            "it": "Bollitore, tazze e tè"
+            "it": "Bollitore, tazze e tè",
+            "ru": "Чайник, кружки и чай"
            }
           },
           {
            "title": {
             "en": "Toilet paper and towels",
             "fr": "Papier toilette et serviettes",
-            "it": "Carta igienica e asciugamani"
+            "it": "Carta igienica e asciugamani",
+            "ru": "Туалетная бумага и полотенца"
            }
           },
           {
            "title": {
             "en": "Phone chargers",
             "fr": "Chargeurs de téléphone",
-            "it": "Caricabatterie del telefono"
+            "it": "Caricabatterie del telefono",
+            "ru": "Зарядки для телефонов"
            }
           }
          ]
@@ -1074,14 +1195,16 @@
        "name": {
         "en": "After the move",
         "fr": "Après le déménagement",
-        "it": "Dopo il trasloco"
+        "it": "Dopo il trasloco",
+        "ru": "После переезда"
        },
        "tasks": [
         {
          "title": {
           "en": "Register at the new address",
           "fr": "Enregistrer sa nouvelle adresse",
-          "it": "Registrare il nuovo indirizzo"
+          "it": "Registrare il nuovo indirizzo",
+          "ru": "Зарегистрироваться по новому адресу"
          },
          "due": "+7w",
          "labels": [
@@ -1092,7 +1215,8 @@
          "title": {
           "en": "Update the address everywhere online",
           "fr": "Mettre à jour son adresse sur tous les sites",
-          "it": "Aggiornare l'indirizzo su tutti i siti"
+          "it": "Aggiornare l'indirizzo su tutti i siti",
+          "ru": "Обновить адрес везде в интернете"
          },
          "due": "+7w",
          "labels": [
@@ -1125,56 +1249,66 @@
    "languages": [
     "en",
     "fr",
-    "it"
+    "it",
+    "ru"
    ],
    "text": {
     "title": {
      "en": "First 90 days in a new job",
      "fr": "Les 90 premiers jours dans un nouvel emploi",
-     "it": "I primi 90 giorni in un nuovo lavoro"
+     "it": "I primi 90 giorni in un nuovo lavoro",
+     "ru": "Первые 90 дней на новой работе"
     },
     "summary": {
      "en": "A plan for your first three months, split into learn, contribute and lead.",
      "fr": "Un plan pour les trois premiers mois, divisé en apprentissage, contribution et autonomie.",
-     "it": "Un piano per i primi tre mesi, diviso in imparare, contribuire e guidare."
+     "it": "Un piano per i primi tre mesi, diviso in imparare, contribuire e guidare.",
+     "ru": "План первых трёх месяцев: учиться, приносить пользу и вести за собой."
     },
     "description": {
      "en": "The first three months in a new job go fast. This template breaks them into learning, contributing and leading, with [subtasks](https://open-todo.app/docs/tasks-and-projects/) for the details and estimates so you can block the time on your [calendar](https://open-todo.app/docs/time-blocking/).",
      "fr": "Les trois premiers mois dans un nouvel emploi passent vite. Ce modèle les divise en apprentissage, contribution et autonomie, avec des [sous-tâches](https://open-todo.app/docs/tasks-and-projects/) pour les détails et des durées estimées pour bloquer du temps dans le [calendrier](https://open-todo.app/docs/time-blocking/).\n",
-     "it": "I primi tre mesi in un nuovo lavoro passano in fretta. Questo modello li divide in imparare, contribuire e guidare, con [sottoattività](https://open-todo.app/docs/tasks-and-projects/) per i dettagli e stime per bloccare il tempo nel [calendario](https://open-todo.app/docs/time-blocking/).\n"
+     "it": "I primi tre mesi in un nuovo lavoro passano in fretta. Questo modello li divide in imparare, contribuire e guidare, con [sottoattività](https://open-todo.app/docs/tasks-and-projects/) per i dettagli e stime per bloccare il tempo nel [calendario](https://open-todo.app/docs/time-blocking/).\n",
+     "ru": "Первые три месяца на новой работе летят быстро. Этот шаблон делит их на учёбу, участие и лидерство, с [подзадачами](https://open-todo.app/docs/tasks-and-projects/) для деталей и оценками, чтобы вы могли забронировать время в [календаре](https://open-todo.app/docs/time-blocking/)."
     },
     "howToUse": [
      {
       "en": "Start the template; the three sections cover learning, contributing and leading over three months.",
       "fr": "Lance le modèle ; les trois sections couvrent l’apprentissage, la contribution et l’autonomie sur trois mois.",
-      "it": "Avvia il modello; le tre sezioni coprono imparare, contribuire e guidare in tre mesi."
+      "it": "Avvia il modello; le tre sezioni coprono imparare, contribuire e guidare in tre mesi.",
+      "ru": "Запустите шаблон; три раздела охватывают учёбу, участие и лидерство за три месяца."
      },
      {
       "en": "Give the first week's tasks a time on the Week calendar so they do not slip.",
       "fr": "Planifie les activités de la première semaine dans ton calendrier hebdomadaire pour t’assurer de les réaliser.",
-      "it": "Dai un orario alle attività della prima settimana nel calendario settimanale così non scivolano."
+      "it": "Dai un orario alle attività della prima settimana nel calendario settimanale così non scivolano.",
+      "ru": "Укажите время для задач первой недели в календаре на неделю, чтобы они не потерялись."
      },
      {
       "en": "Complete the subtasks as you go; the parent shows your progress.",
       "fr": "Coche les sous-tâches au fur et à mesure ; la tâche principale indique ta progression.",
-      "it": "Completa le sottoattività man mano; l'attività principale mostra i tuoi progressi."
+      "it": "Completa le sottoattività man mano; l'attività principale mostra i tuoi progressi.",
+      "ru": "Отмечайте подзадачи по ходу — родительская задача показывает ваш прогресс."
      }
     ],
     "makeItYours": [
      {
       "en": "Replace the placeholder names with your actual team and systems.",
       "fr": "Remplace les noms génériques par les membres de ton équipe et tes outils.",
-      "it": "Sostituisci i nomi generici con il tuo team e i vostri sistemi."
+      "it": "Sostituisci i nomi generici con il tuo team e i vostri sistemi.",
+      "ru": "Замените условные названия на реальные команду и системы."
      },
      {
       "en": "Add the questions you want answered by day 30, 60 and 90 as subtasks.",
       "fr": "Ajoute sous forme de sous-tâches les questions auxquelles tu souhaites obtenir des réponses aux jours 30, 60 et 90.",
-      "it": "Aggiungi come sottoattività le domande a cui vuoi una risposta entro il giorno 30, 60 e 90."
+      "it": "Aggiungi come sottoattività le domande a cui vuoi una risposta entro il giorno 30, 60 e 90.",
+      "ru": "Добавьте подзадачами вопросы, на которые хотите получить ответ к 30, 60 и 90-му дню."
      },
      {
       "en": "Keep it private, or share a copy of the first section with your manager.",
       "fr": "Garde ce plan pour toi, ou partage une copie de la première section avec ton responsable.",
-      "it": "Tienilo privato, o condividi una copia della prima sezione con il tuo responsabile."
+      "it": "Tienilo privato, o condividi una copia della prima sezione con il tuo responsabile.",
+      "ru": "Держите проект приватным или поделитесь копией первого раздела с руководителем."
      }
     ]
    },
@@ -1183,7 +1317,8 @@
      "name": {
       "en": "people",
       "fr": "personnes",
-      "it": "persone"
+      "it": "persone",
+      "ru": "люди"
      }
     }
    ],
@@ -1192,7 +1327,8 @@
      "name": {
       "en": "First 90 days",
       "fr": "Premiers 90 jours",
-      "it": "Primi 90 giorni"
+      "it": "Primi 90 giorni",
+      "ru": "Первые 90 дней"
      },
      "color": "#4f46e5",
      "sections": [
@@ -1200,14 +1336,16 @@
        "name": {
         "en": "Days 1 to 30, learn",
         "fr": "Jours 1 à 30, apprentissage",
-        "it": "Giorni 1-30, imparare"
+        "it": "Giorni 1-30, imparare",
+        "ru": "Дни 1–30: учиться"
        },
        "tasks": [
         {
          "title": {
           "en": "Meet every person on the team one to one",
           "fr": "Rencontrer individuellement chaque membre de l’équipe",
-          "it": "Incontrare ogni persona del team a tu per tu"
+          "it": "Incontrare ogni persona del team a tu per tu",
+          "ru": "Познакомиться с каждым в команде один на один"
          },
          "due": "+2w",
          "labels": [
@@ -1218,7 +1356,8 @@
            "title": {
             "en": "Ask what they wish the new person knew",
             "fr": "Demander ce qu’ils aimeraient que les nouveaux arrivants sachent",
-            "it": "Chiedere cosa vorrebbero che sapesse chi arriva"
+            "it": "Chiedere cosa vorrebbero che sapesse chi arriva",
+            "ru": "Спросить, что, по их мнению, стоит знать новому человеку"
            }
           }
          ]
@@ -1227,7 +1366,8 @@
          "title": {
           "en": "Read the last three months of decisions",
           "fr": "Lire les comptes rendus de décision des trois derniers mois",
-          "it": "Leggere le decisioni degli ultimi tre mesi"
+          "it": "Leggere le decisioni degli ultimi tre mesi",
+          "ru": "Прочитать решения за последние три месяца"
          },
          "due": "+2w",
          "estimate": 120
@@ -1236,7 +1376,8 @@
          "title": {
           "en": "Agree on 90-day goals with your manager",
           "fr": "Valider les objectifs des 90 premiers jours avec ton responsable",
-          "it": "Concordare gli obiettivi dei 90 giorni con il responsabile"
+          "it": "Concordare gli obiettivi dei 90 giorni con il responsabile",
+          "ru": "Согласовать цели на 90 дней с руководителем"
          },
          "priority": 1,
          "due": "+3w"
@@ -1247,14 +1388,16 @@
        "name": {
         "en": "Days 31 to 60, contribute",
         "fr": "Jours 31 à 60, contribution",
-        "it": "Giorni 31-60, contribuire"
+        "it": "Giorni 31-60, contribuire",
+        "ru": "Дни 31–60: приносить пользу"
        },
        "tasks": [
         {
          "title": {
           "en": "Ship a first small improvement",
           "fr": "Livrer une première petite amélioration",
-          "it": "Rilasciare un primo piccolo miglioramento"
+          "it": "Rilasciare un primo piccolo miglioramento",
+          "ru": "Выпустить первое небольшое улучшение"
          },
          "priority": 2,
          "due": "+6w"
@@ -1263,7 +1406,8 @@
          "title": {
           "en": "Write down what confused you in month one",
           "fr": "Noter ce qui t’a semblé confus pendant ton premier mois",
-          "it": "Annotare cosa ti ha confuso nel primo mese"
+          "it": "Annotare cosa ti ha confuso nel primo mese",
+          "ru": "Записать, что сбивало с толку в первый месяц"
          },
          "due": "+5w"
         }
@@ -1273,14 +1417,16 @@
        "name": {
         "en": "Days 61 to 90, lead",
         "fr": "Jours 61 à 90, autonomie",
-        "it": "Giorni 61-90, guidare"
+        "it": "Giorni 61-90, guidare",
+        "ru": "Дни 61–90: вести за собой"
        },
        "tasks": [
         {
          "title": {
           "en": "Propose one change to how the team works",
           "fr": "Proposer une modification des méthodes de travail de l’équipe",
-          "it": "Proporre un cambiamento al modo di lavorare del team"
+          "it": "Proporre un cambiamento al modo di lavorare del team",
+          "ru": "Предложить одно изменение в работе команды"
          },
          "due": "+11w"
         },
@@ -1288,7 +1434,8 @@
          "title": {
           "en": "Review the goals with your manager",
           "fr": "Faire le point sur les objectifs avec ton responsable",
-          "it": "Rivedere gli obiettivi con il responsabile"
+          "it": "Rivedere gli obiettivi con il responsabile",
+          "ru": "Обсудить цели с руководителем"
          },
          "priority": 1,
          "due": "+12w",
@@ -1323,56 +1470,66 @@
    "languages": [
     "en",
     "fr",
-    "it"
+    "it",
+    "ru"
    ],
    "text": {
     "title": {
      "en": "Product launch",
      "fr": "Lancement d’un produit",
-     "it": "Lancio di un prodotto"
+     "it": "Lancio di un prodotto",
+     "ru": "Запуск продукта"
     },
     "summary": {
      "en": "A small team's launch plan on a board, from final checks to the announcement and the week after.",
      "fr": "Le plan de lancement d’une petite équipe sur un tableau, des vérifications finales à l’annonce et à la semaine qui suit.",
-     "it": "Il piano di lancio di un piccolo team su una bacheca, dalle verifiche finali all'annuncio e alla settimana dopo."
+     "it": "Il piano di lancio di un piccolo team su una bacheca, dalle verifiche finali all'annuncio e alla settimana dopo.",
+     "ru": "План запуска небольшой команды на доске: от финальных проверок до анонса и недели после."
     },
     "description": {
      "en": "A launch needs everyone to see the same plan. Start this template, [share the project](https://open-todo.app/docs/sharing/) with your team as editors, and show it as a [board](https://open-todo.app/docs/sections-and-boards/): Backlog, This week, Launch day, Week after.\n\nTasks carry estimates, so the [Week calendar](https://open-todo.app/docs/time-blocking/) shows whether the plan fits into the days you have.",
      "fr": "Un lancement nécessite que tout le monde voie le même plan. Lance ce modèle, [partage le projet](https://open-todo.app/docs/sharing/) avec l’équipe en tant qu’éditeurs et affiche-le sous forme de [tableau](https://open-todo.app/docs/sections-and-boards/) : À faire, Cette semaine, Jour du lancement, Semaine suivante.\n\nLes tâches disposent d’estimations, de sorte que le [calendrier hebdomadaire](https://open-todo.app/docs/time-blocking/) indique si le plan tient dans les jours dont tu disposes.\n",
-     "it": "Un lancio ha bisogno che tutti vedano lo stesso piano. Avvia questo modello, [condividi il progetto](https://open-todo.app/docs/sharing/) con il team come editor e mostralo come [bacheca](https://open-todo.app/docs/sections-and-boards/): Da fare, Questa settimana, Giorno del lancio, Settimana dopo.\n\nLe attività hanno delle stime, così il [calendario settimanale](https://open-todo.app/docs/time-blocking/) mostra se il piano sta nei giorni che hai.\n"
+     "it": "Un lancio ha bisogno che tutti vedano lo stesso piano. Avvia questo modello, [condividi il progetto](https://open-todo.app/docs/sharing/) con il team come editor e mostralo come [bacheca](https://open-todo.app/docs/sections-and-boards/): Da fare, Questa settimana, Giorno del lancio, Settimana dopo.\n\nLe attività hanno delle stime, così il [calendario settimanale](https://open-todo.app/docs/time-blocking/) mostra se il piano sta nei giorni che hai.\n",
+     "ru": "Для запуска нужно, чтобы все видели один план. Запустите шаблон, [поделитесь проектом](https://open-todo.app/docs/sharing/) с командой с правами редакторов и покажите его [доской](https://open-todo.app/docs/sections-and-boards/): «Бэклог», «На этой неделе», «День запуска», «Неделя после».\n\nУ задач есть оценки, поэтому [календарь на неделю](https://open-todo.app/docs/time-blocking/) показывает, помещается ли план в отведённые дни."
     },
     "howToUse": [
      {
       "en": "Start the template, share the project with your team as editors, and show it as a board.",
       "fr": "Lance le modèle, partage le projet avec l’équipe en tant qu’éditeurs et affiche-le sous forme de tableau.",
-      "it": "Avvia il modello, condividi il progetto con il team come editor e mostralo come bacheca."
+      "it": "Avvia il modello, condividi il progetto con il team come editor e mostralo come bacheca.",
+      "ru": "Запустите шаблон, поделитесь проектом с командой с правами редакторов и покажите его доской."
      },
      {
       "en": "Assign the tasks and give each an estimate; the Week calendar then shows whether the plan fits the days you have.",
       "fr": "Attribue les tâches et donne à chacune une estimation ; le calendrier hebdomadaire indique si le plan tient dans les jours dont tu disposes.",
-      "it": "Assegna le attività e dai a ognuna una stima; il calendario settimanale mostra se il piano sta nei giorni che hai."
+      "it": "Assegna le attività e dai a ognuna una stima; il calendario settimanale mostra se il piano sta nei giorni che hai.",
+      "ru": "Назначьте задачи и укажите каждой оценку; календарь на неделю покажет, помещается ли план в ваши дни."
      },
      {
       "en": "Move cards across Backlog, This week, Launch day and Week after as the launch approaches.",
       "fr": "Déplace les cartes entre À faire, Cette semaine, Jour du lancement et Semaine suivante au fur et à mesure que le lancement approche.",
-      "it": "Sposta le schede tra Da fare, Questa settimana, Giorno del lancio e Settimana dopo man mano che il lancio si avvicina."
+      "it": "Sposta le schede tra Da fare, Questa settimana, Giorno del lancio e Settimana dopo man mano che il lancio si avvicina.",
+      "ru": "Перемещайте карточки по разделам «Бэклог», «На этой неделе», «День запуска» и «Неделя после» по мере приближения запуска."
      }
     ],
     "makeItYours": [
      {
       "en": "Rename the sections to your own stages, or add a \"Blocked\" column.",
       "fr": "Renomme les sections selon tes propres phases, ou ajoute une colonne \"Bloqué\".",
-      "it": "Rinomina le sezioni con le tue fasi, o aggiungi una colonna \"Bloccato\"."
+      "it": "Rinomina le sezioni con le tue fasi, o aggiungi una colonna \"Bloccato\".",
+      "ru": "Переименуйте разделы под свои этапы или добавьте колонку «Заблокировано»."
      },
      {
       "en": "Save a view `#Launch & due <= 7 days` for the stand-up.",
       "fr": "Enregistre une vue `#Lancement & due <= 7 days` pour la réunion quotidienne.",
-      "it": "Salva una vista `#Lancio & due <= 7 days` per la riunione quotidiana."
+      "it": "Salva una vista `#Lancio & due <= 7 days` per la riunione quotidiana.",
+      "ru": "Сохраните представление `#Launch & due <= 7 days` для планёрки."
      },
      {
       "en": "Add a label per workstream (`@marketing`, `@engineering`) and filter the board by it.",
       "fr": "Ajoute une étiquette par domaine d’activité (`@marketing`, `@développement`) et filtre le tableau.",
-      "it": "Aggiungi un'etichetta per area di lavoro (`@marketing`, `@sviluppo`) e filtra la bacheca."
+      "it": "Aggiungi un'etichetta per area di lavoro (`@marketing`, `@sviluppo`) e filtra la bacheca.",
+      "ru": "Добавьте метку на каждое направление (`@marketing`, `@engineering`) и фильтруйте доску по ней."
      }
     ]
    },
@@ -1381,21 +1538,24 @@
      "name": {
       "en": "marketing",
       "fr": "marketing",
-      "it": "marketing"
+      "it": "marketing",
+      "ru": "маркетинг"
      }
     },
     {
      "name": {
       "en": "engineering",
       "fr": "développement",
-      "it": "sviluppo"
+      "it": "sviluppo",
+      "ru": "разработка"
      }
     },
     {
      "name": {
       "en": "support",
       "fr": "support",
-      "it": "assistenza"
+      "it": "assistenza",
+      "ru": "поддержка"
      }
     }
    ],
@@ -1404,7 +1564,8 @@
      "name": {
       "en": "Product launch",
       "fr": "Lancement",
-      "it": "Lancio"
+      "it": "Lancio",
+      "ru": "Запуск продукта"
      },
      "color": "#7c3aed",
      "sections": [
@@ -1412,14 +1573,16 @@
        "name": {
         "en": "Backlog",
         "fr": "À faire",
-        "it": "Da fare"
+        "it": "Da fare",
+        "ru": "Бэклог"
        },
        "tasks": [
         {
          "title": {
           "en": "Write the announcement post",
           "fr": "Rédiger l’article d’annonce",
-          "it": "Scrivere l'articolo di annuncio"
+          "it": "Scrivere l'articolo di annuncio",
+          "ru": "Написать пост-анонс"
          },
          "estimate": 120,
          "labels": [
@@ -1430,7 +1593,8 @@
          "title": {
           "en": "Record a two-minute demo video",
           "fr": "Enregistrer une vidéo de démonstration de deux minutes",
-          "it": "Registrare un video dimostrativo di due minuti"
+          "it": "Registrare un video dimostrativo di due minuti",
+          "ru": "Записать двухминутное демо-видео"
          },
          "estimate": 90,
          "labels": [
@@ -1443,14 +1607,16 @@
        "name": {
         "en": "This week",
         "fr": "Cette semaine",
-        "it": "Questa settimana"
+        "it": "Questa settimana",
+        "ru": "На этой неделе"
        },
        "tasks": [
         {
          "title": {
           "en": "Freeze features and cut the release candidate",
           "fr": "Geler les fonctionnalités et préparer la version candidate (release candidate)",
-          "it": "Congelare le funzioni e preparare la release candidate"
+          "it": "Congelare le funzioni e preparare la release candidate",
+          "ru": "Заморозить функции и выпустить релиз-кандидат"
          },
          "priority": 1,
          "due": "+2d",
@@ -1462,7 +1628,8 @@
          "title": {
           "en": "Update the documentation",
           "fr": "Mettre à jour la documentation",
-          "it": "Aggiornare la documentazione"
+          "it": "Aggiornare la documentazione",
+          "ru": "Обновить документацию"
          },
          "priority": 2,
          "due": "+3d",
@@ -1475,7 +1642,8 @@
          "title": {
           "en": "Prepare support answers for the top ten questions",
           "fr": "Préparer les réponses aux dix questions les plus fréquentes",
-          "it": "Preparare le risposte alle dieci domande più frequenti"
+          "it": "Preparare le risposte alle dieci domande più frequenti",
+          "ru": "Подготовить ответы поддержки на десять главных вопросов"
          },
          "due": "+4d",
          "labels": [
@@ -1488,14 +1656,16 @@
        "name": {
         "en": "Launch day",
         "fr": "Jour du lancement",
-        "it": "Giorno del lancio"
+        "it": "Giorno del lancio",
+        "ru": "День запуска"
        },
        "tasks": [
         {
          "title": {
           "en": "Publish the release",
           "fr": "Publier la version",
-          "it": "Pubblicare la release"
+          "it": "Pubblicare la release",
+          "ru": "Опубликовать релиз"
          },
          "priority": 1,
          "due": "+1w",
@@ -1508,7 +1678,8 @@
          "title": {
           "en": "Send the announcement",
           "fr": "Diffuser l’annonce",
-          "it": "Inviare l'annuncio"
+          "it": "Inviare l'annuncio",
+          "ru": "Отправить анонс"
          },
          "priority": 1,
          "due": "+1w",
@@ -1523,14 +1694,16 @@
        "name": {
         "en": "Week after",
         "fr": "Semaine suivante",
-        "it": "Settimana dopo"
+        "it": "Settimana dopo",
+        "ru": "Неделя после"
        },
        "tasks": [
         {
          "title": {
           "en": "Collect feedback and file follow-ups",
           "fr": "Recueillir les retours et noter les suites à donner",
-          "it": "Raccogliere i commenti e registrare i seguiti"
+          "it": "Raccogliere i commenti e registrare i seguiti",
+          "ru": "Собрать обратную связь и завести задачи по итогам"
          },
          "due": "+2w",
          "labels": [
@@ -1541,7 +1714,8 @@
          "title": {
           "en": "Write a short retrospective",
           "fr": "Rédiger une brève rétrospective",
-          "it": "Scrivere una breve retrospettiva"
+          "it": "Scrivere una breve retrospettiva",
+          "ru": "Написать короткую ретроспективу"
          },
          "due": "+2w",
          "estimate": 45
@@ -1571,56 +1745,66 @@
    "languages": [
     "en",
     "fr",
-    "it"
+    "it",
+    "ru"
    ],
    "text": {
     "title": {
      "en": "Study plan",
      "fr": "Plan d’étude",
-     "it": "Piano di studio"
+     "it": "Piano di studio",
+     "ru": "План учёбы"
     },
     "summary": {
      "en": "Weekly study blocks, revision and exam dates for a course or certification.",
      "fr": "Blocs d’étude hebdomadaires, révisions et dates d’examen pour un cours ou une certification.",
-     "it": "Blocchi di studio settimanali, ripasso e date d'esame per un corso o una certificazione."
+     "it": "Blocchi di studio settimanali, ripasso e date d'esame per un corso o una certificazione.",
+     "ru": "Еженедельные блоки учёбы, повторение и даты экзаменов для курса или сертификации."
     },
     "description": {
      "en": "Studying works best as a rhythm. This template puts fixed study blocks on your [Week calendar](https://open-todo.app/docs/time-blocking/) with [repeating rules](https://open-todo.app/docs/recurrence/), plus the milestones that keep you on track.",
      "fr": "On étudie mieux avec un rythme. Ce modèle place des blocs d’étude fixes dans le [calendrier hebdomadaire](https://open-todo.app/docs/time-blocking/) avec des [règles de récurrence](https://open-todo.app/docs/recurrence/), plus les étapes clés qui te maintiennent sur la bonne voie.\n",
-     "it": "Si studia meglio con un ritmo. Questo modello mette blocchi di studio fissi nel [calendario settimanale](https://open-todo.app/docs/time-blocking/) con [regole di ripetizione](https://open-todo.app/docs/recurrence/), più le tappe che ti tengono in carreggiata.\n"
+     "it": "Si studia meglio con un ritmo. Questo modello mette blocchi di studio fissi nel [calendario settimanale](https://open-todo.app/docs/time-blocking/) con [regole di ripetizione](https://open-todo.app/docs/recurrence/), più le tappe che ti tengono in carreggiata.\n",
+     "ru": "Учиться лучше всего, когда есть ритм. Этот шаблон ставит фиксированные блоки учёбы в [календарь на неделю](https://open-todo.app/docs/time-blocking/) с [правилами повтора](https://open-todo.app/docs/recurrence/) и добавляет этапы, которые не дают сбиться с курса."
     },
     "howToUse": [
      {
       "en": "Start the template; the study blocks repeat on fixed days and already carry estimates.",
       "fr": "Lance le modèle ; les blocs d’étude se répètent à des jours fixes et disposent déjà d’une estimation.",
-      "it": "Avvia il modello; i blocchi di studio si ripetono in giorni fissi e hanno già una stima."
+      "it": "Avvia il modello; i blocchi di studio si ripetono in giorni fissi e hanno già una stima.",
+      "ru": "Запустите шаблон; блоки учёбы повторяются в фиксированные дни и уже несут оценки."
      },
      {
       "en": "Open the Week calendar to see the blocks in place, and drag them to the hours that suit you.",
       "fr": "Ouvre le calendrier hebdomadaire pour voir les blocs à leur place et fais-les glisser vers les horaires de ton choix.",
-      "it": "Apri il calendario settimanale per vedere i blocchi al loro posto e trascinali agli orari che preferisci."
+      "it": "Apri il calendario settimanale per vedere i blocchi al loro posto e trascinali agli orari che preferisci.",
+      "ru": "Откройте календарь на неделю, чтобы увидеть блоки, и перетащите их на удобные часы."
      },
      {
       "en": "Milestones count from the start day; set the exam date and move them back from it.",
       "fr": "Les étapes clés se calculent à partir du jour de début ; fixe la date de l’examen et décale-les à rebours à partir de là.",
-      "it": "Le tappe contano dal giorno di inizio; fissa la data dell'esame e spostale a ritroso da lì."
+      "it": "Le tappe contano dal giorno di inizio; fissa la data dell'esame e spostale a ritroso da lì.",
+      "ru": "Этапы отсчитываются от дня начала; укажите дату экзамена и сдвиньте их от неё."
      }
     ],
     "makeItYours": [
      {
       "en": "One project per subject, with the same sections, keeps revision honest.",
       "fr": "Un projet par matière, avec les mêmes sections, permet une révision honnête.",
-      "it": "Un progetto per materia, con le stesse sezioni, rende il ripasso onesto."
+      "it": "Un progetto per materia, con le stesse sezioni, rende il ripasso onesto.",
+      "ru": "Один проект на предмет с теми же разделами помогает не обманывать себя с повторением."
      },
      {
       "en": "Shorten the blocks if you work better in short bursts; the Pomodoro guide shows how.",
       "fr": "Raccourcis les blocs si tu travailles mieux par courtes sessions ; le guide de la méthode Pomodoro explique comment faire.",
-      "it": "Accorcia i blocchi se lavori meglio a scatti brevi; la guida al Pomodoro spiega come."
+      "it": "Accorcia i blocchi se lavori meglio a scatti brevi; la guida al Pomodoro spiega come.",
+      "ru": "Сократите блоки, если вам лучше работается короткими рывками; руководство по методу помодоро показывает как."
      },
      {
       "en": "Add a `@revise` label and a saved view for the last two weeks.",
       "fr": "Ajoute une étiquette `@révision` et une vue enregistrée pour les deux dernières semaines.",
-      "it": "Aggiungi un'etichetta `@ripasso` e una vista salvata per le ultime due settimane."
+      "it": "Aggiungi un'etichetta `@ripasso` e una vista salvata per le ultime due settimane.",
+      "ru": "Добавьте метку `@revise` и сохранённое представление на последние две недели."
      }
     ]
    },
@@ -1629,7 +1813,8 @@
      "name": {
       "en": "study",
       "fr": "étude",
-      "it": "studio"
+      "it": "studio",
+      "ru": "учёба"
      }
     }
    ],
@@ -1638,7 +1823,8 @@
      "name": {
       "en": "Study plan",
       "fr": "Plan d’étude",
-      "it": "Piano di studio"
+      "it": "Piano di studio",
+      "ru": "План учёбы"
      },
      "color": "#db2777",
      "sections": [
@@ -1646,14 +1832,16 @@
        "name": {
         "en": "Weekly rhythm",
         "fr": "Rythme hebdomadaire",
-        "it": "Ritmo settimanale"
+        "it": "Ritmo settimanale",
+        "ru": "Недельный ритм"
        },
        "tasks": [
         {
          "title": {
           "en": "Study block, new material",
           "fr": "Bloc d’étude, nouveaux sujets",
-          "it": "Blocco di studio, argomenti nuovi"
+          "it": "Blocco di studio, argomenti nuovi",
+          "ru": "Блок учёбы: новый материал"
          },
          "due": "+1d",
          "time": "19:00",
@@ -1667,7 +1855,8 @@
          "title": {
           "en": "Practice questions",
           "fr": "Exercices",
-          "it": "Esercizi"
+          "it": "Esercizi",
+          "ru": "Прорешать вопросы"
          },
          "due": "+5d",
          "time": "10:00",
@@ -1683,14 +1872,16 @@
        "name": {
         "en": "Milestones",
         "fr": "Étapes clés",
-        "it": "Tappe"
+        "it": "Tappe",
+        "ru": "Этапы"
        },
        "tasks": [
         {
          "title": {
           "en": "Finish the first half of the syllabus",
           "fr": "Terminer la première moitié du programme",
-          "it": "Finire la prima metà del programma"
+          "it": "Finire la prima metà del programma",
+          "ru": "Пройти первую половину программы"
          },
          "priority": 2,
          "due": "+6w"
@@ -1699,7 +1890,8 @@
          "title": {
           "en": "Full mock exam",
           "fr": "Examen blanc complet",
-          "it": "Simulazione d'esame completa"
+          "it": "Simulazione d'esame completa",
+          "ru": "Полный пробный экзамен"
          },
          "priority": 1,
          "due": "+10w",
@@ -1709,7 +1901,8 @@
          "title": {
           "en": "Exam day",
           "fr": "Jour de l’examen",
-          "it": "Giorno dell'esame"
+          "it": "Giorno dell'esame",
+          "ru": "День экзамена"
          },
          "priority": 1,
          "due": "+12w"
@@ -1741,56 +1934,66 @@
    "languages": [
     "en",
     "fr",
-    "it"
+    "it",
+    "ru"
    ],
    "text": {
     "title": {
      "en": "Getting Things Done setup",
      "fr": "Configuration Getting Things Done",
-     "it": "Configurazione Getting Things Done"
+     "it": "Configurazione Getting Things Done",
+     "ru": "Настройка Getting Things Done"
     },
     "summary": {
      "en": "Contexts, a waiting-for list and a someday list, ready for the GTD method in a few minutes.",
      "fr": "Des contextes, une liste \"en attente\" et une liste \"un jour\", prêts pour la méthode GTD en quelques minutes.",
-     "it": "Contesti, una lista delle attese e una lista \"un giorno\", pronti per il metodo GTD in pochi minuti."
+     "it": "Contesti, una lista delle attese e una lista \"un giorno\", pronti per il metodo GTD in pochi minuti.",
+     "ru": "Контексты, список ожидания и список «когда-нибудь» — готовый метод GTD за несколько минут."
     },
     "description": {
      "en": "Getting Things Done works with any tool that has an inbox, contexts and lists. In OpenTodo, contexts are [labels](https://open-todo.app/docs/labels-and-filters/) and each list is a saved filter.\n\nThe template creates the [labels](https://open-todo.app/docs/labels-and-filters/) `@home`, `@computer`, `@phone`, `@errand`, `@waiting` and `@someday`, a GTD project with sections for next actions, waiting-for and someday, and a weekly reminder to check every project for a next action.\n\nCreate views like `@phone & !@waiting` for the moments you have only your phone. [Saved views](https://open-todo.app/docs/views/) can be pinned to the sidebar with live counts.",
      "fr": "Getting Things Done fonctionne avec n’importe quel outil disposant d’une boîte de réception, de contextes et de listes. Dans OpenTodo, les contextes sont des [étiquettes](https://open-todo.app/docs/labels-and-filters/) et chaque liste est un filtre enregistré.\n\nCe modèle crée les [étiquettes](https://open-todo.app/docs/labels-and-filters/) `@maison`, `@ordinateur`, `@téléphone`, `@courses`, `@en-attente` et `@un-jour`, un projet GTD doté des sections actions suivantes, en attente et un jour, ainsi qu’un rappel hebdomadaire pour vérifier que chaque projet possède une action suivante.\n\nCrée des vues telles que `@téléphone & !@en-attente` pour les moments où tu n’as que ton téléphone. Les [vues enregistrées](https://open-todo.app/docs/views/) peuvent être épinglées dans la barre latérale avec les compteurs mis à jour.\n",
-     "it": "Getting Things Done funziona con qualsiasi strumento che abbia una inbox, dei contesti e delle liste. In OpenTodo i contesti sono [etichette](https://open-todo.app/docs/labels-and-filters/) e ogni lista è un filtro salvato.\n\nIl modello crea le [etichette](https://open-todo.app/docs/labels-and-filters/) `@casa`, `@computer`, `@telefono`, `@commissione`, `@in-attesa` e `@un-giorno`, un progetto GTD con le sezioni prossime azioni, in attesa e un giorno, e un promemoria settimanale per controllare che ogni progetto abbia una prossima azione.\n\nCrea viste come `@telefono & !@in-attesa` per i momenti in cui hai solo il telefono. Le [viste salvate](https://open-todo.app/docs/views/) si possono fissare nella barra laterale con i conteggi aggiornati.\n"
+     "it": "Getting Things Done funziona con qualsiasi strumento che abbia una inbox, dei contesti e delle liste. In OpenTodo i contesti sono [etichette](https://open-todo.app/docs/labels-and-filters/) e ogni lista è un filtro salvato.\n\nIl modello crea le [etichette](https://open-todo.app/docs/labels-and-filters/) `@casa`, `@computer`, `@telefono`, `@commissione`, `@in-attesa` e `@un-giorno`, un progetto GTD con le sezioni prossime azioni, in attesa e un giorno, e un promemoria settimanale per controllare che ogni progetto abbia una prossima azione.\n\nCrea viste come `@telefono & !@in-attesa` per i momenti in cui hai solo il telefono. Le [viste salvate](https://open-todo.app/docs/views/) si possono fissare nella barra laterale con i conteggi aggiornati.\n",
+     "ru": "Getting Things Done работает с любым инструментом, где есть входящие, контексты и списки. В OpenTodo контексты — это [метки](https://open-todo.app/docs/labels-and-filters/), а каждый список — сохранённое представление.\n\nШаблон создаёт [метки](https://open-todo.app/docs/labels-and-filters/) `@дом`, `@компьютер`, `@телефон`, `@поручения`, `@ожидание` и `@когда-нибудь`, проект GTD с разделами «Следующие действия», «Ожидание» и «Когда-нибудь / может быть» и еженедельное напоминание проверять, есть ли в каждом проекте следующее действие.\n\nСоздавайте представления вроде `@телефон & !@ожидание` для моментов, когда под рукой только телефон. [Сохранённые представления](https://open-todo.app/docs/views/) можно закрепить на боковой панели со счётчиками в реальном времени."
     },
     "howToUse": [
      {
       "en": "Start the template; it creates the labels, the GTD project and its sections.",
       "fr": "Lance le modèle ; crée les étiquettes, le projet GTD et ses sections.",
-      "it": "Avvia il modello; crea le etichette, il progetto GTD e le sue sezioni."
+      "it": "Avvia il modello; crea le etichette, il progetto GTD e le sue sezioni.",
+      "ru": "Запустите шаблон; он создаст метки, проект GTD и его разделы."
      },
      {
       "en": "Save the views the guide suggests, such as `@phone & !@waiting`, and pin them to the sidebar.",
       "fr": "Enregistre les vues suggérées par le guide, telles que `@téléphone & !@en-attente`, et épingle-les dans la barre latérale.",
-      "it": "Salva le viste suggerite dalla guida, come `@telefono & !@in-attesa`, e fissale nella barra laterale."
+      "it": "Salva le viste suggerite dalla guida, come `@telefono & !@in-attesa`, e fissale nella barra laterale.",
+      "ru": "Сохраните представления, которые предлагает руководство, например `@телефон & !@ожидание`, и закрепите их на боковой панели."
      },
      {
       "en": "Every Friday, the review task asks you to check each project for a next action.",
       "fr": "Chaque vendredi, l’activité de révision te demande de vérifier que chaque projet possède une action suivante.",
-      "it": "Ogni venerdì l'attività di revisione ti chiede di controllare che ogni progetto abbia una prossima azione."
+      "it": "Ogni venerdì l'attività di revisione ti chiede di controllare che ogni progetto abbia una prossima azione.",
+      "ru": "Каждую пятницу задача обзора предлагает вам проверить в каждом проекте следующее действие."
      }
     ],
     "makeItYours": [
      {
       "en": "Rename the contexts to the places you actually work: `@office`, `@workshop`, `@town`.",
       "fr": "Renomme les contextes avec les lieux où tu travailles réellement : `@bureau`, `@atelier`, `@centre`.",
-      "it": "Rinomina i contesti con i luoghi dove lavori davvero: `@ufficio`, `@laboratorio`, `@centro`."
+      "it": "Rinomina i contesti con i luoghi dove lavori davvero: `@ufficio`, `@laboratorio`, `@centro`.",
+      "ru": "Переименуйте контексты в места, где вы на самом деле работаете: `@офис`, `@мастерская`, `@город`."
      },
      {
       "en": "Delete the sections you do not use; a smaller system is one you keep.",
       "fr": "Supprime les sections dont tu ne te sers pas : un système plus petit est un système que tu maintiens plus facilement.",
-      "it": "Elimina le sezioni che non usi: un sistema più piccolo è uno che mantieni."
+      "it": "Elimina le sezioni che non usi: un sistema più piccolo è uno che mantieni.",
+      "ru": "Удалите разделы, которыми не пользуетесь; меньше системы — та, которую вы ведёте."
      },
      {
       "en": "Give the review task a time that fits your week.",
       "fr": "Programme l’activité de révision à un horaire adapté à ta semaine.",
-      "it": "Dai all'attività di revisione un orario adatto alla tua settimana."
+      "it": "Dai all'attività di revisione un orario adatto alla tua settimana.",
+      "ru": "Поставьте задаче обзора время, которое подходит вашему графику."
      }
     ]
    },
@@ -1799,42 +2002,48 @@
      "name": {
       "en": "home",
       "fr": "maison",
-      "it": "casa"
+      "it": "casa",
+      "ru": "дом"
      }
     },
     {
      "name": {
       "en": "computer",
       "fr": "ordinateur",
-      "it": "computer"
+      "it": "computer",
+      "ru": "компьютер"
      }
     },
     {
      "name": {
       "en": "phone",
       "fr": "téléphone",
-      "it": "telefono"
+      "it": "telefono",
+      "ru": "телефон"
      }
     },
     {
      "name": {
       "en": "errand",
       "fr": "courses",
-      "it": "commissione"
+      "it": "commissione",
+      "ru": "поручения"
      }
     },
     {
      "name": {
       "en": "waiting",
       "fr": "en-attente",
-      "it": "in-attesa"
+      "it": "in-attesa",
+      "ru": "ожидание"
      }
     },
     {
      "name": {
       "en": "someday",
       "fr": "un-jour",
-      "it": "un-giorno"
+      "it": "un-giorno",
+      "ru": "когда-нибудь"
      }
     }
    ],
@@ -1843,7 +2052,8 @@
      "name": {
       "en": "GTD",
       "fr": "GTD",
-      "it": "GTD"
+      "it": "GTD",
+      "ru": "GTD"
      },
      "color": "#2563eb",
      "sections": [
@@ -1851,14 +2061,16 @@
        "name": {
         "en": "Next actions",
         "fr": "Actions suivantes",
-        "it": "Prossime azioni"
+        "it": "Prossime azioni",
+        "ru": "Следующие действия"
        },
        "tasks": [
         {
          "title": {
           "en": "Call the bank about the new card",
           "fr": "Appeler la banque pour la nouvelle carte",
-          "it": "Chiamare la banca per la nuova carta"
+          "it": "Chiamare la banca per la nuova carta",
+          "ru": "Позвонить в банк насчёт новой карты"
          },
          "labels": [
           2
@@ -1868,7 +2080,8 @@
          "title": {
           "en": "Update the budget spreadsheet",
           "fr": "Mettre à jour le tableau du budget",
-          "it": "Aggiornare il foglio del budget"
+          "it": "Aggiornare il foglio del budget",
+          "ru": "Обновить таблицу бюджета"
          },
          "estimate": 30,
          "labels": [
@@ -1879,7 +2092,8 @@
          "title": {
           "en": "Pick up the dry cleaning",
           "fr": "Récupérer les vêtements au pressing",
-          "it": "Ritirare i vestiti in lavanderia"
+          "it": "Ritirare i vestiti in lavanderia",
+          "ru": "Забрать вещи из химчистки"
          },
          "labels": [
           3
@@ -1889,7 +2103,8 @@
          "title": {
           "en": "Fix the squeaky door",
           "fr": "Réparer la porte qui grince",
-          "it": "Sistemare la porta che cigola"
+          "it": "Sistemare la porta che cigola",
+          "ru": "Починить скрипящую дверь"
          },
          "labels": [
           0
@@ -1901,14 +2116,16 @@
        "name": {
         "en": "Waiting for",
         "fr": "En attente",
-        "it": "In attesa"
+        "it": "In attesa",
+        "ru": "Ожидание"
        },
        "tasks": [
         {
          "title": {
           "en": "Quote from the electrician",
           "fr": "Devis de l’électricien",
-          "it": "Preventivo dell'elettricista"
+          "it": "Preventivo dell'elettricista",
+          "ru": "Смета от электрика"
          },
          "due": "+1w",
          "labels": [
@@ -1919,7 +2136,8 @@
          "title": {
           "en": "Reply from Sam about the venue",
           "fr": "Réponse de Sam concernant le local",
-          "it": "Risposta di Sam sul locale"
+          "it": "Risposta di Sam sul locale",
+          "ru": "Ответ от Сэма насчёт площадки"
          },
          "due": "+3d",
          "labels": [
@@ -1932,14 +2150,16 @@
        "name": {
         "en": "Someday / maybe",
         "fr": "Un jour / peut-être",
-        "it": "Un giorno / forse"
+        "it": "Un giorno / forse",
+        "ru": "Когда-нибудь / может быть"
        },
        "tasks": [
         {
          "title": {
           "en": "Learn to make sourdough",
           "fr": "Apprendre à faire du pain au levain",
-          "it": "Imparare a fare il pane con il lievito madre"
+          "it": "Imparare a fare il pane con il lievito madre",
+          "ru": "Научиться печь хлеб на закваске"
          },
          "labels": [
           5
@@ -1949,7 +2169,8 @@
          "title": {
           "en": "Plan a trip to Japan",
           "fr": "Organiser un voyage au Japon",
-          "it": "Organizzare un viaggio in Giappone"
+          "it": "Organizzare un viaggio in Giappone",
+          "ru": "Спланировать поездку в Японию"
          },
          "labels": [
           5
@@ -1963,7 +2184,8 @@
      "name": {
       "en": "Projects list",
       "fr": "Liste des projets",
-      "it": "Elenco dei progetti"
+      "it": "Elenco dei progetti",
+      "ru": "Список проектов"
      },
      "color": "#7c3aed",
      "tasks": [
@@ -1971,7 +2193,8 @@
        "title": {
         "en": "Review every project for a next action",
         "fr": "Vérifier que chaque projet possède une action suivante",
-        "it": "Controllare che ogni progetto abbia una prossima azione"
+        "it": "Controllare che ogni progetto abbia una prossima azione",
+        "ru": "Проверить в каждом проекте следующее действие"
        },
        "due": "+0d",
        "recurrence": "every week",
@@ -2002,56 +2225,66 @@
    "languages": [
     "en",
     "fr",
-    "it"
+    "it",
+    "ru"
    ],
    "text": {
     "title": {
      "en": "Weekly review",
      "fr": "Revue hebdomadaire",
-     "it": "Revisione settimanale"
+     "it": "Revisione settimanale",
+     "ru": "Еженедельный обзор"
     },
     "summary": {
      "en": "A thirty-minute Friday ritual that empties your inboxes, looks back at the week and plans the next one.",
      "fr": "Un rituel du vendredi de trente minutes pour vider les boîtes de réception, faire le bilan de la semaine et planifier la suivante.",
-     "it": "Un rituale del venerdì di trenta minuti che svuota le inbox, guarda indietro alla settimana e pianifica la prossima."
+     "it": "Un rituale del venerdì di trenta minuti che svuota le inbox, guarda indietro alla settimana e pianifica la prossima.",
+     "ru": "Тридцатиминутный ритуал пятницы: разобрать входящие, оглянуться на неделю и спланировать следующую."
     },
     "description": {
      "en": "A weekly review keeps a task list trustworthy. Once a week you get everything out of your head, look at what happened, and decide what matters next.\n\nThis template gives you a project with three sections that repeat [every Friday](https://open-todo.app/docs/recurrence/). Each task carries a small estimate, so the whole review fits in about thirty minutes on the [Day and Week calendars](https://open-todo.app/docs/time-blocking/).\n\nPair it with a saved view such as `@review & due <= today`, pinned to the sidebar, and you have a review dashboard in one click. The [filters guide](https://open-todo.app/docs/filters/) explains the query language.",
      "fr": "Une revue hebdomadaire garantit la fiabilité d’une liste de tâches. Une fois par semaine, tu te vides la tête, tu examines ce qui s’est passé et tu décides de ce qui compte maintenant.\n\nCe modèle te fournit un projet avec trois sections qui se répètent [chaque vendredi](https://open-todo.app/docs/recurrence/). Chaque tâche comporte une petite estimation, de sorte que l’ensemble de la revue prend environ trente minutes dans les [calendriers quotidien et hebdomadaire](https://open-todo.app/docs/time-blocking/).\n\nAssocie-le à une vue enregistrée telle que `@revue & due <= today`, épinglée dans la barre latérale, et tu obtiendras un tableau de bord de revue en un clic. Le [guide des filtres](https://open-todo.app/docs/filters/) explique le langage des requêtes.\n",
-     "it": "Una revisione settimanale mantiene affidabile una lista di attività. Una volta a settimana togli tutto dalla testa, guardi cosa è successo e decidi cosa conta adesso.\n\nQuesto modello ti dà un progetto con tre sezioni che si ripetono [ogni venerdì](https://open-todo.app/docs/recurrence/). Ogni attività ha una piccola stima, così l'intera revisione sta in circa trenta minuti nei [calendari giornaliero e settimanale](https://open-todo.app/docs/time-blocking/).\n\nAbbinalo a una vista salvata come `@revisione & due <= today`, fissata nella barra laterale, e hai una dashboard di revisione a un clic. La [guida ai filtri](https://open-todo.app/docs/filters/) spiega il linguaggio delle query.\n"
+     "it": "Una revisione settimanale mantiene affidabile una lista di attività. Una volta a settimana togli tutto dalla testa, guardi cosa è successo e decidi cosa conta adesso.\n\nQuesto modello ti dà un progetto con tre sezioni che si ripetono [ogni venerdì](https://open-todo.app/docs/recurrence/). Ogni attività ha una piccola stima, così l'intera revisione sta in circa trenta minuti nei [calendari giornaliero e settimanale](https://open-todo.app/docs/time-blocking/).\n\nAbbinalo a una vista salvata come `@revisione & due <= today`, fissata nella barra laterale, e hai una dashboard di revisione a un clic. La [guida ai filtri](https://open-todo.app/docs/filters/) spiega il linguaggio delle query.\n",
+     "ru": "Еженедельный обзор помогает доверять списку задач. Раз в неделю вы выгружаете всё из головы, смотрите, что произошло, и решаете, что важно дальше.\n\nЭтот шаблон даёт проект из трёх разделов, которые повторяются [каждую пятницу](https://open-todo.app/docs/recurrence/). У каждой задачи небольшая оценка, поэтому весь обзор укладывается примерно в тридцать минут в [календарях на день и неделю](https://open-todo.app/docs/time-blocking/).\n\nДобавьте к нему сохранённое представление вроде `@review & due <= today`, закреплённое на боковой панели, — и панель обзора у вас в один клик. [Руководство по фильтрам](https://open-todo.app/docs/filters/) объясняет язык запросов."
     },
     "howToUse": [
      {
       "en": "Start the template; the review repeats every Friday with small estimates, about thirty minutes in all.",
       "fr": "Lance le modèle ; la revue se répète chaque vendredi avec de petites estimations, environ trente minutes au total.",
-      "it": "Avvia il modello; la revisione si ripete ogni venerdì con piccole stime, circa trenta minuti in tutto."
+      "it": "Avvia il modello; la revisione si ripete ogni venerdì con piccole stime, circa trenta minuti in tutto.",
+      "ru": "Запустите шаблон; обзор повторяется каждую пятницу с небольшими оценками — всего около тридцати минут."
      },
      {
       "en": "Save a view `@review & due <= today` and pin it: on Friday it is your checklist.",
       "fr": "Enregistre une vue `@revue & due <= today` et épingle-la : le vendredi, c’est ta liste de contrôle.",
-      "it": "Salva una vista `@revisione & due <= today` e fissala: il venerdì è la tua lista di controllo."
+      "it": "Salva una vista `@revisione & due <= today` e fissala: il venerdì è la tua lista di controllo.",
+      "ru": "Сохраните представление `@review & due <= today` и закрепите его: в пятницу это ваш чек-лист."
      },
      {
       "en": "Work through the three sections in order: get clear, look back, look ahead.",
       "fr": "Suis les trois sections dans l’ordre : vider la tête, faire le bilan, regarder vers l’avenir.",
-      "it": "Segui le tre sezioni in ordine: fare chiarezza, guardare indietro, guardare avanti."
+      "it": "Segui le tre sezioni in ordine: fare chiarezza, guardare indietro, guardare avanti.",
+      "ru": "Пройдите три раздела по порядку: разобрать, оглянуться, посмотреть вперёд."
      }
     ],
     "makeItYours": [
      {
       "en": "Move it to the day your week actually ends.",
       "fr": "Déplace-la au jour où se termine réellement ta semaine.",
-      "it": "Spostala al giorno in cui finisce davvero la tua settimana."
+      "it": "Spostala al giorno in cui finisce davvero la tua settimana.",
+      "ru": "Перенесите его на день, когда у вас реально заканчивается неделя."
      },
      {
       "en": "Add your own inboxes to the first section: a notebook, a chat app, a desk drawer.",
       "fr": "Ajoute tes boîtes de réception à la première section : un carnet, une messagerie, un tiroir de bureau.",
-      "it": "Aggiungi le tue inbox alla prima sezione: un quaderno, una chat, un cassetto della scrivania."
+      "it": "Aggiungi le tue inbox alla prima sezione: un quaderno, una chat, un cassetto della scrivania.",
+      "ru": "Добавьте в первый раздел свои входящие: блокнот, чат, ящик стола."
      },
      {
       "en": "Cut anything that does not earn its minutes after a month.",
       "fr": "Au bout d’un mois, supprime ce qui ne mérite pas d’y consacrer du temps.",
-      "it": "Dopo un mese, togli quello che non vale i suoi minuti."
+      "it": "Dopo un mese, togli quello che non vale i suoi minuti.",
+      "ru": "Через месяц уберите всё, что не оправдывает своих минут."
      }
     ]
    },
@@ -2060,7 +2293,8 @@
      "name": {
       "en": "review",
       "fr": "revue",
-      "it": "revisione"
+      "it": "revisione",
+      "ru": "обзор"
      }
     }
    ],
@@ -2069,7 +2303,8 @@
      "name": {
       "en": "Weekly review",
       "fr": "Revue hebdomadaire",
-      "it": "Revisione settimanale"
+      "it": "Revisione settimanale",
+      "ru": "Еженедельный обзор"
      },
      "color": "#059669",
      "sections": [
@@ -2077,14 +2312,16 @@
        "name": {
         "en": "Get clear",
         "fr": "Vider la tête",
-        "it": "Fare chiarezza"
+        "it": "Fare chiarezza",
+        "ru": "Разобрать"
        },
        "tasks": [
         {
          "title": {
           "en": "Empty the inbox",
           "fr": "Vider la boîte de réception",
-          "it": "Svuotare la inbox"
+          "it": "Svuotare la inbox",
+          "ru": "Разобрать входящие"
          },
          "due": "+0d",
          "time": "16:00",
@@ -2098,21 +2335,24 @@
            "title": {
             "en": "Paper notes and receipts",
             "fr": "Notes papier et reçus",
-            "it": "Appunti di carta e scontrini"
+            "it": "Appunti di carta e scontrini",
+            "ru": "Бумажные заметки и чеки"
            }
           },
           {
            "title": {
             "en": "Email flagged for follow-up",
             "fr": "E-mails marqués à suivre",
-            "it": "Email segnate da seguire"
+            "it": "Email segnate da seguire",
+            "ru": "Письма, помеченные для ответа"
            }
           },
           {
            "title": {
             "en": "Inbox in OpenTodo",
             "fr": "Boîte de réception OpenTodo",
-            "it": "Inbox di OpenTodo"
+            "it": "Inbox di OpenTodo",
+            "ru": "Входящие в OpenTodo"
            }
           }
          ]
@@ -2121,7 +2361,8 @@
          "title": {
           "en": "Close open loops from meetings",
           "fr": "Finaliser les points en suspend des réunions",
-          "it": "Chiudere i punti aperti delle riunioni"
+          "it": "Chiudere i punti aperti delle riunioni",
+          "ru": "Закрыть открытые хвосты со встреч"
          },
          "due": "+0d",
          "recurrence": "every friday",
@@ -2136,14 +2377,16 @@
        "name": {
         "en": "Look back",
         "fr": "Faire le bilan",
-        "it": "Guardare indietro"
+        "it": "Guardare indietro",
+        "ru": "Оглянуться"
        },
        "tasks": [
         {
          "title": {
           "en": "Skim what you completed this week",
           "fr": "Parcourir ce que tu as accompli cette semaine",
-          "it": "Scorrere cosa hai completato questa settimana"
+          "it": "Scorrere cosa hai completato questa settimana",
+          "ru": "Просмотреть, что вы выполнили за неделю"
          },
          "due": "+0d",
          "recurrence": "every friday",
@@ -2156,7 +2399,8 @@
          "title": {
           "en": "Reschedule or drop anything overdue",
           "fr": "Replanifier ou abandonner ce qui est en retard",
-          "it": "Ripianificare o lasciar perdere ciò che è scaduto"
+          "it": "Ripianificare o lasciar perdere ciò che è scaduto",
+          "ru": "Перенести или удалить всё просроченное"
          },
          "due": "+0d",
          "recurrence": "every friday",
@@ -2171,14 +2415,16 @@
        "name": {
         "en": "Look ahead",
         "fr": "Regarder vers l’avenir",
-        "it": "Guardare avanti"
+        "it": "Guardare avanti",
+        "ru": "Посмотреть вперёд"
        },
        "tasks": [
         {
          "title": {
           "en": "Check next week's calendar",
           "fr": "Vérifier le calendrier de la semaine prochaine",
-          "it": "Controllare il calendario della prossima settimana"
+          "it": "Controllare il calendario della prossima settimana",
+          "ru": "Проверить календарь на следующую неделю"
          },
          "due": "+0d",
          "recurrence": "every friday",
@@ -2191,7 +2437,8 @@
          "title": {
           "en": "Pick three priorities for next week",
           "fr": "Choisir trois priorités pour la semaine prochaine",
-          "it": "Scegliere tre priorità per la prossima settimana"
+          "it": "Scegliere tre priorità per la prossima settimana",
+          "ru": "Выбрать три приоритета на следующую неделю"
          },
          "priority": 1,
          "due": "+0d",
@@ -2228,6 +2475,7 @@
     "it": "{{weekday}} {{date}}",
     "nl": "{{weekday}} {{date}}",
     "pt": "{{weekday}} {{date}}",
+    "ru": "{{weekday}} {{date}}",
     "zh": "{{weekday}} {{date}}"
    },
    "summary": {
@@ -2238,6 +2486,7 @@
     "it": "Una pagina per la giornata: il piano, gli appunti man mano e com’è andata.",
     "nl": "Eén pagina voor de dag: het plan, aantekeningen zoals ze komen en hoe het ging.",
     "pt": "Uma página para o dia: o plano, notas à medida que surgem e como correu.",
+    "ru": "Одна страница на день: план, заметки по ходу и как всё прошло.",
     "zh": "一天一页：计划、随手记录，以及这一天过得如何。"
    },
    "body": {
@@ -2248,6 +2497,7 @@
     "it": "## Piano\n- [ ] \n\n## Appunti\n\n## Com’è andata\n",
     "nl": "## Plan\n- [ ] \n\n## Aantekeningen\n\n## Hoe het ging\n",
     "pt": "## Plano\n- [ ] \n\n## Notas\n\n## Como correu\n",
+    "ru": "## План\n- [ ] \n\n## Заметки\n\n## Как прошло\n",
     "zh": "## 计划\n- [ ] \n\n## 记录\n\n## 今天如何\n"
    }
   },
@@ -2264,6 +2514,7 @@
     "it": "1:1 {{date}}",
     "nl": "1:1 {{date}}",
     "pt": "1:1 {{date}}",
+    "ru": "1:1 {{date}}",
     "zh": "一对一 {{date}}"
    },
    "summary": {
@@ -2274,6 +2525,7 @@
     "it": "Un incontro uno a uno: come va, cosa blocca e cosa viene dopo.",
     "nl": "Een één-op-één: hoe het gaat, wat in de weg zit en wat er volgt.",
     "pt": "Uma conversa a dois: como vão as coisas, o que está a travar e o que vem a seguir.",
+    "ru": "Разговор один на один: как дела, что мешает и что дальше.",
     "zh": "一对一面谈：近况、阻碍和下一步。"
    },
    "body": {
@@ -2284,6 +2536,7 @@
     "it": "## Come va\n\n## Cosa blocca\n\n## Feedback\n\n## Prossimi passi\n- [ ] ",
     "nl": "## Hoe gaat het\n\n## Wat zit in de weg\n\n## Feedback\n\n## Volgende stappen\n- [ ] ",
     "pt": "## Como vão as coisas\n\n## O que está a travar\n\n## Feedback\n\n## Próximos passos\n- [ ] ",
+    "ru": "## Как дела\n\n## Что мешает\n\n## Обратная связь\n\n## Следующие шаги\n- [ ] ",
     "zh": "## 近况\n\n## 阻碍\n\n## 反馈\n\n## 下一步\n- [ ] "
    }
   },
@@ -2300,6 +2553,7 @@
     "it": "Riunione {{date}}",
     "nl": "Vergadering {{date}}",
     "pt": "Reunião {{date}}",
+    "ru": "Встреча {{date}}",
     "zh": "会议 {{date}}"
    },
    "summary": {
@@ -2310,6 +2564,7 @@
     "it": "Partecipanti, ordine del giorno, appunti e le azioni che nascono da una riunione.",
     "nl": "Aanwezigen, agenda, aantekeningen en de acties die uit een vergadering komen.",
     "pt": "Participantes, agenda, notas e as ações que saem de uma reunião.",
+    "ru": "Участники, повестка, заметки и действия, которые вышли из встречи.",
     "zh": "参会人、议程、记录，以及会议产生的行动项。"
    },
    "body": {
@@ -2320,6 +2575,7 @@
     "it": "## Partecipanti\n\n## Ordine del giorno\n\n## Appunti\n\n## Azioni\n- [ ] ",
     "nl": "## Aanwezigen\n\n## Agenda\n\n## Aantekeningen\n\n## Acties\n- [ ] ",
     "pt": "## Participantes\n\n## Agenda\n\n## Notas\n\n## Ações\n- [ ] ",
+    "ru": "## Участники\n\n## Повестка\n\n## Заметки\n\n## Действия\n- [ ] ",
     "zh": "## 参会人\n\n## 议程\n\n## 记录\n\n## 行动项\n- [ ] "
    }
   },
@@ -2336,6 +2592,7 @@
     "it": "Viaggio",
     "nl": "Reis",
     "pt": "Viagem",
+    "ru": "Поездка",
     "zh": "旅行"
    },
    "summary": {
@@ -2346,6 +2603,7 @@
     "it": "Dove vai, come ci arrivi, dove dormi e cosa portare.",
     "nl": "Waar je heen gaat, hoe je er komt, waar je slaapt en wat je inpakt.",
     "pt": "Para onde vais, como chegas, onde dormes e o que levar.",
+    "ru": "Куда вы едете, как добираетесь, где живёте и что взять с собой.",
     "zh": "去哪里、怎么去、住哪里、带什么。"
    },
    "body": {
@@ -2356,6 +2614,7 @@
     "it": "## Date\n\n## Come arrivare\n\n## Dove dormire\n\n## Da portare\n- [ ] \n\n## Idee\n",
     "nl": "## Data\n\n## Erheen\n\n## Overnachten\n\n## Inpakken\n- [ ] \n\n## Ideeën\n",
     "pt": "## Datas\n\n## Como chegar\n\n## Onde ficar\n\n## Para levar\n- [ ] \n\n## Ideias\n",
+    "ru": "## Даты\n\n## Дорога\n\n## Где жить\n\n## Взять с собой\n- [ ] \n\n## Идеи\n",
     "zh": "## 日期\n\n## 交通\n\n## 住宿\n\n## 行李\n- [ ] \n\n## 想法\n"
    }
   },
@@ -2372,6 +2631,7 @@
     "it": "Revisione settimanale",
     "nl": "Weekoverzicht",
     "pt": "Revisão semanal",
+    "ru": "Еженедельный обзор",
     "zh": "每周回顾"
    },
    "summary": {
@@ -2382,6 +2642,7 @@
     "it": "Guarda indietro alla settimana, chiarisci ciò che è aperto e scegli cosa conta la prossima.",
     "nl": "Terugkijken op de week, openstaande zaken ophelderen en kiezen wat volgende week telt.",
     "pt": "Olha para trás na semana, esclarece o que está em aberto e escolhe o que importa na próxima.",
+    "ru": "Оглянуться на неделю, разобрать открытое и выбрать, что важно на следующей.",
     "zh": "回顾这一周，理清未完成的事，选出下周的重点。"
    },
    "body": {
@@ -2392,6 +2653,7 @@
     "it": "## Cosa è andato bene\n\n## Cosa no\n\n## Ancora aperto\n\n## La prossima settimana\n- [ ] ",
     "nl": "## Wat ging goed\n\n## Wat niet\n\n## Nog open\n\n## Volgende week\n- [ ] ",
     "pt": "## O que correu bem\n\n## O que não correu\n\n## Ainda em aberto\n\n## Próxima semana\n- [ ] ",
+    "ru": "## Что получилось\n\n## Что не получилось\n\n## Что осталось открытым\n\n## Следующая неделя\n- [ ] ",
     "zh": "## 顺利的事\n\n## 不顺的事\n\n## 仍未完成\n\n## 下周\n- [ ] "
    }
   }

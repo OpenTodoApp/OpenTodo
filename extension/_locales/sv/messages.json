@@ -252,6 +252,10 @@
     "message": "Spara serveradressen först.",
     "description": "A token was given before a server address."
   },
+  "tokenEmpty": {
+    "message": "Klistra in en token först.",
+    "description": "Check and save token was pressed with the token field empty."
+  },
   "tokenHttp": {
     "message": "Token skickas bara över https. Använd en https-adress (eller localhost); fångstskärmen fungerar fortfarande.",
     "description": "A token for a plain http address."
@@ -259,5 +263,13 @@
   "tokenAccess": {
     "message": "Snabbspara behöver åtkomst till din servers adress; webbläsaren gav inte åtkomst.",
     "description": "The browser did not grant access to the server address."
+  },
+  "sidebarTitle": {
+    "message": "OpenTodo",
+    "description": "Title of the extension's panel in Firefox's sidebar."
+  },
+  "sidebarNoServer": {
+    "message": "Ange adressen till din server för att se dina listor här.",
+    "description": "Firefox sidebar text before a server address is set."
   }
 }

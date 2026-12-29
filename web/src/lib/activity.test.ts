@@ -5,6 +5,7 @@ import {
   deriveActivity, describeEvent, isPending, LOCAL_RETENTION, mergeOlder, newestFirst, pendingOpIds, projectActivity, taskActivity, trimProject,
   type ActivityOp,
 } from './activity'
+import { sortTitleOps, titleThen, withTitlesThen, type TitleOp } from './activityTitles'
 import { createComment, deleteComment, editComment } from './comments'
 import { db, useDatabase } from './db'
 import { applyOps, createTask, resetDeviceId, setTaskCompleted, updateTask } from './ops'
@@ -24,6 +25,15 @@ describe('activity rule', () => {
     for (const c of fixture.cases) {
       const got = JSON.parse(JSON.stringify(deriveActivity(c.ops as ActivityOp[])))
       expect(got, c.name).toEqual(c.events)
+    }
+  })
+
+  it('gives the title at the time as the shared fixture says', () => {
+    expect(fixture.titles.length).toBeGreaterThan(5)
+    for (const c of fixture.titles) {
+      const ops = sortTitleOps(c.ops as TitleOp[])
+      const got = c.events.map((ev) => titleThen(ev as ActivityEvent, ops) ?? null)
+      expect(got, c.name).toEqual(c.want)
     }
   })
 
@@ -115,5 +125,28 @@ describe('dependencies events (task-dependencies)', () => {
     expect(describeEvent(ev(['t2']), () => 'Alice', () => 'Inbox', (id) => titles.get(id))).toBe('now waits for “Confirm dates”')
     expect(describeEvent(ev(['t9']), () => 'Alice', () => 'Inbox', (id) => titles.get(id))).toBe('changed what this task waits for')
     expect(describeEvent(ev([]), () => 'Alice', () => 'Inbox')).toBe('stopped waiting for other tasks')
+  })
+})
+
+describe('title at the time on this device', () => {
+  it('names each entry by the title it had then, also offline', async () => {
+    const id = await createTask({ title: 'Title 1' })
+    const t0 = (await taskActivity(id))[0].ts
+    // Each rename later than the fold window, so it forms its own event.
+    for (const [i, title] of ['Title 2', 'Title 3'].entries()) {
+      await applyOps([{ id: `r${i}`, entity: 'task', entityId: id, field: 'title', value: title, ts: t0 + (i + 1) * 60_000, device: 'other' } as Op])
+    }
+    const events = await withTitlesThen(await taskActivity(id))
+    expect(events.map((e) => e.taskTitleThen)).toEqual(['Title 3', 'Title 2', 'Title 1'])
+  })
+
+  it('keeps a title the server sent and fills one it left out', async () => {
+    const id = await createTask({ title: 'Title 1' })
+    const ts = (await taskActivity(id))[0].ts
+    const ev = (over: Partial<ActivityEvent>): ActivityEvent => ({ id: 'c', kind: 'commented', actor: 'bob', entity: 'comment', entityId: 'c', taskId: id, ts: ts + 1, opIds: ['c'], changes: [], ...over })
+    const [sent, missing, unknown] = await withTitlesThen([ev({ taskTitleThen: 'From server' }), ev({}), ev({ taskId: 'elsewhere' })])
+    expect(sent.taskTitleThen).toBe('From server')
+    expect(missing.taskTitleThen).toBe('Title 1')
+    expect(unknown.taskTitleThen).toBeUndefined()
   })
 })

@@ -163,6 +163,10 @@ Data is kept in the `opentodo-data` volume. To create the owner account from ano
 
 The image is published for `linux/amd64` and `linux/arm64`. `:stable` is the latest release, `:1` follows every 1.x release, a minor tag such as `:1.13` gets that line's fixes only, a full version such as `:1.13.3` pins one release, and `:latest` follows the main branch. Upgrades from any release since 0.1.0 work directly, and nothing you rely on breaks within 1.x ([stability](docs/stability.md)). More in [Running with Docker](docs/self-hosting/docker.md).
 
+### Linux packages and Homebrew
+
+Every release has a `.deb` and an `.rpm` that run OpenTodo as a systemd service, and `brew install opentodoapp/tap/opentodo` installs it on a Mac: [Linux packages and Homebrew](docs/self-hosting/linux-packages.md).
+
 ### Single binary
 
 Download `opentodo-<os>-<arch>` for Linux, macOS or Windows (amd64 or arm64), or FreeBSD (amd64), from the [latest release](https://github.com/OpenTodoApp/OpenTodo/releases/latest) and run it. It serves on port 8080 and keeps its data in `./data`.
@@ -258,7 +262,7 @@ Without code:
 
 ## Support OpenTodo
 
-OpenTodo is free and always will be, with no paid tier to fund it. If it helps you, you can help keep it going:
+OpenTodo is free and always will be. If it helps you and you feel like saying thanks:
 
 <p>
   <a href="https://github.com/sponsors/pixari"><img alt="Sponsor on GitHub" src="https://img.shields.io/badge/GitHub%20Sponsors-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white"></a>
@@ -268,9 +272,9 @@ OpenTodo is free and always will be, with no paid tier to fund it. If it helps y
 - **[GitHub Sponsors](https://github.com/sponsors/pixari)** or **[Buy Me a Coffee](https://buymeacoffee.com/pixari)**: whichever you prefer. Buy Me a Coffee needs no GitHub account.
 - **Managed hosting:** [PikaPods](https://www.pikapods.com/apps/opentodo) passes a share to the project when you host through it, and [InstaPods](https://app.instapods.com/signup?r=opentodo) through the project's referral link.
 
-The [support page](https://open-todo.app/support/) says what it costs to run and where the money goes.
+More ways to help are on the [support page](https://open-todo.app/support/).
 
-Thank you to everyone who keeps OpenTodo going. Supporters who want to be listed appear here.
+Thank you to everyone who supports OpenTodo. Supporters who want to be listed appear here.
 
 <!-- names added with consent -->
 

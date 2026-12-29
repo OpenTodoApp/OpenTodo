@@ -75,7 +75,8 @@ function headOffenders(page: string, root: ParentNode): string[] {
   const out: string[] = []
   const title = root.querySelector('[data-settings-page-head] [aria-hidden="true"]')?.textContent?.trim()
   // people/sso renders a stub here (SsoPanel is mocked above), so it has no section to lead with.
-  if (page !== 'people/sso' && !root.querySelector('[data-settings-page-head] [data-settings-lead]')?.textContent?.trim()) out.push(`${page}: no lead line`)
+  // A page with a preview (settings-see-and-try D3, D4) lets the preview say what it is for.
+  if (page !== 'people/sso' && !root.querySelector('[data-settings-preview]') && !root.querySelector('[data-settings-page-head] [data-settings-lead]')?.textContent?.trim()) out.push(`${page}: no lead line`)
   for (const h of root.querySelectorAll('[data-settings-card]:not([data-settings-bare]) > div > h2')) {
     if (title && h.textContent?.trim() === title) out.push(`${page}: the section heading repeats the page title "${title}"`)
   }
@@ -141,5 +142,25 @@ describe('flat settings pages (precision-settings D3)', () => {
     }
     expect(offenders).toEqual([])
     expect(sections).toBeGreaterThan(20)
+  })
+
+  it('says once where a page applies, beside the title (settings-see-and-try D5), and a row that stays on this device says so', async () => {
+    const chip = async (section: SettingsSectionId, page?: string) => {
+      const r = await render(<SettingsView user={owner} onLogout={() => {}} section={section} page={page} />)
+      await waitFor(() => !!r.container.querySelector('[data-settings-page-head]'), `${section} open`)
+      await flush()
+      const text = r.container.querySelector('[data-settings-scope]')?.textContent ?? ''
+      const tags = [...r.container.querySelectorAll('[data-setting-row]')].filter((row) => row.textContent?.includes('This device')).length
+      await r.unmount()
+      return { text, tags }
+    }
+    const look = await chip('appearance')
+    expect(look.text).toBe('On all your devices')
+    expect(look.tags).toBeGreaterThan(0)
+    const tasks = await chip('general')
+    expect(tasks.text).toBe('On all your devices')
+    expect(tasks.tags).toBeGreaterThanOrEqual(2)
+    expect((await chip('capture', 'voice')).text).toBe('This device only')
+    expect((await chip('server', 'branding')).text).toBe('Applies to everyone on this server')
   })
 })

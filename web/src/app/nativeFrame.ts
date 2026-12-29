@@ -18,6 +18,9 @@ export interface FrameState {
   insetBottom: number
   /** The frame draws the sidebar beside the page (native-tablet-android D1): the page leaves out its own. */
   sidebar?: boolean
+  /** The room the frame's tablet rail keeps over the page at its start and end edges, in CSS pixels (#3622). */
+  insetStart?: number
+  insetEnd?: number
 }
 
 const OFF: FrameState = { available: false, setting: false, hosted: false, insetBottom: 0 }
@@ -26,7 +29,8 @@ const listeners = new Set<() => void>()
 
 /** What the hosted chrome needs from the shell: set by the Shell while it is mounted. */
 export interface FrameActions {
-  tab(id: ShellTab, hold: boolean): void
+  /** A tab of the native bar, or a place of the person's bar (`item`, tab-bar-places D6), by its id. */
+  tab(id: ShellTab | string, hold: boolean): void
   openDrawer(): void
   openQuickAdd(): void
 }
@@ -47,7 +51,8 @@ export function isFramed(): boolean {
 }
 
 export function setFrameState(next: FrameState): void {
-  if (next.available === state.available && next.setting === state.setting && next.hosted === state.hosted && next.insetBottom === state.insetBottom && !!next.sidebar === !!state.sidebar) return
+  if (next.available === state.available && next.setting === state.setting && next.hosted === state.hosted && next.insetBottom === state.insetBottom && !!next.sidebar === !!state.sidebar
+    && (next.insetStart ?? 0) === (state.insetStart ?? 0) && (next.insetEnd ?? 0) === (state.insetEnd ?? 0)) return
   state = next
   for (const fn of listeners) fn()
 }

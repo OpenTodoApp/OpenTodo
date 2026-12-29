@@ -21,8 +21,31 @@ import (
 //go:embed migrations/*.sql
 var migrations embed.FS
 
-// Open creates the data directory if needed, opens the database and migrates it.
-func Open(dataDir string) (*sql.DB, error) {
+// OpenOptions configure OpenWith. The zero value is what Open uses.
+type OpenOptions struct {
+	// NoUpgradeCopy migrates without copying the database first
+	// (OPENTODO_UPGRADE_COPY=off).
+	NoUpgradeCopy bool
+	// Now is the clock that names an upgrade copy; nil is time.Now.
+	Now func() time.Time
+	// freeSpace replaces FreeSpace in tests.
+	freeSpace func(dir string) (uint64, bool, error)
+}
+
+func (o OpenOptions) now() time.Time {
+	if o.Now != nil {
+		return o.Now()
+	}
+	return time.Now()
+}
+
+// Open is OpenWith with the default options.
+func Open(dataDir string) (*sql.DB, error) { return OpenWith(dataDir, OpenOptions{}) }
+
+// OpenWith creates the data directory if needed, opens the database, copies it
+// when a migration is pending (upgradecopy.go) and migrates it. It refuses a
+// database that a newer version migrated (ErrNewerDatabase).
+func OpenWith(dataDir string, o OpenOptions) (*sql.DB, error) {
 	if err := os.MkdirAll(dataDir, 0o750); err != nil {
 		return nil, fmt.Errorf("create data dir: %w", err)
 	}
@@ -30,7 +53,7 @@ func Open(dataDir string) (*sql.DB, error) {
 	if err != nil {
 		return nil, err
 	}
-	if err := Migrate(context.Background(), db); err != nil {
+	if err := upgrade(context.Background(), dataDir, db, o); err != nil {
 		db.Close()
 		return nil, err
 	}

@@ -43,7 +43,7 @@ const (
 	VacuumStep = 64
 	VacuumHold = 20 * time.Millisecond
 	vacuumMin  = 16
-	vacuumMax  = 128
+	vacuumMax  = 512
 	// QuietFor is how long no op may have arrived before the one-time
 	// conversion runs; after ConvertAnyway without such a moment it runs at the
 	// next run anyway.

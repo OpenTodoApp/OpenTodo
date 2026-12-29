@@ -2,12 +2,13 @@
 // brand.svg is the one source: this inlines its symbols, and
 // scripts/brand-icons.mjs renders every raster from the same file.
 import source from './brand.svg?raw'
+import family from './family.svg?raw'
 
 export type BrandVariant = 'mono' | 'colour'
 export type BrandSize = 14 | 16 | 20 | 24 | 32
 
-/** The inner markup and viewBox of one `<symbol>` in brand.svg. */
-export function brandSymbol(svg: string, id: BrandVariant): { viewBox: string; body: string } {
+/** The inner markup and viewBox of one `<symbol>` in brand.svg or family.svg. */
+export function brandSymbol(svg: string, id: string): { viewBox: string; body: string } {
   const m = new RegExp(`<symbol id="${id}" viewBox="([^"]+)">([\\s\\S]*?)</symbol>`).exec(svg)
   if (!m) throw new Error(`brand.svg has no symbol "${id}"`)
   return { viewBox: m[1], body: m[2] }
@@ -37,6 +38,20 @@ export function BrandMark({ size = 24, variant = 'mono', title, className }: Bra
       data-brand-mark={variant}
       {...a11y}
       // Static markup from the bundled brand.svg (never user input).
+      dangerouslySetInnerHTML={{ __html: body }}
+    />
+  )
+}
+
+const FAMILY = { family: brandSymbol(family, 'family'), read: brandSymbol(family, 'read') }
+
+/** The mark of another app of the family (your-apps D6), decorative: what holds it carries the name. */
+export function AppMark({ app, size = 20 }: { app: keyof typeof FAMILY; size?: 20 | 24 }) {
+  const { viewBox, body } = FAMILY[app]
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox={viewBox} className="shrink-0" data-app-mark={app}
+      aria-hidden="true" focusable="false"
+      // Static markup from the bundled family.svg (never user input).
       dangerouslySetInnerHTML={{ __html: body }}
     />
   )

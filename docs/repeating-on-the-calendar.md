@@ -1,6 +1,6 @@
 ---
 title: Repeating tasks on the calendar
-summary: See the coming dates of repeating tasks and habits in Day, Week and Month, and complete, skip or move one of them alone.
+summary: See the coming dates of repeating tasks and habits in Day, Week and Plan, and complete, skip or move one of them alone.
 audience: user
 section: Guides
 specs: [recurring-tasks, planner-view, habits]
@@ -13,16 +13,15 @@ order: 64
 
 ## See repeating tasks ahead
 
-A repeating task stands on its current date, and the dates after it are drawn as faint
-blocks and rows with a dashed edge and the repeat icon, so next Tuesday's study session
-or Friday's habit is already on the grid.
+A repeating task stands on its current date, and the dates after it are drawn quietly
+with the repeat icon, so next Tuesday's study session or Friday's habit is already on
+the grid: a timed one as a dashed outline without a fill, one without a time as faint text.
 
 - **Day and Week:** a timed occurrence is a block at its time, as tall as the task's
   estimate; one without a time is in the day's **Unscheduled** lane. On a phone's Week
   they follow each day's tasks.
-- **Month:** they are rows of their day, in order with its tasks, and count in
-  **+N more**. On a phone the count on each day counts tasks only; the day's list
-  shows them after its tasks.
+- **Month:** the cells show tasks only, so a daily habit doesn't fill every day. On a
+  phone the day's list under the month shows them after its tasks.
 - **Capacity:** each day's planned total adds their estimates, and its tooltip names
   them ("45m repeating").
 - They are not selected with <kbd>j</kbd> and <kbd>k</kbd>. Tab reaches them, and a
@@ -41,7 +40,7 @@ Wednesday's study session to 19:00 without touching the others:
   and press <kbd>Shift</kbd>+<kbd>F10</kbd>: **Open**, **Complete this occurrence**,
   **Skip this occurrence** (**Skip this day** for a habit), **Move to…** a day and
   time, or **Delete this and following**.
-- **Drag** it with the mouse to another day in Month and Plan, or to another time in
+- **Drag** it with the mouse to another day in Plan, or to another time in
   Day and Week. Only that occurrence moves, and a toast offers Undo. Dragging the
   task's own block still moves the whole series.
 - **Open** it: the panel shows **This occurrence** under the title, with the date, the

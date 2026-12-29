@@ -109,7 +109,7 @@ export async function lineToInput(line: string, projects: readonly ProjectRef[],
   const langs = preferredLanguages()
   const parsed = parse(line, {
     ...parseClock(), languages: resolveLanguages(settings, langs), dayMonthOrder: resolveDayMonthOrder(settings, langs, null),
-    weekStart: currentDateTime().weekStart, projects, dismissed: [],
+    weekStart: currentDateTime().weekStart, projects, labels, dismissed: [],
     // Part phrases only while the account uses day parts (day-parts D5).
     dayParts: await dayPartsPreferred(),
     // The `~deep` tokens only while the account offers energy (task-energy D3).

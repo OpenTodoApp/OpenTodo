@@ -137,6 +137,7 @@ final class ContractFixtureTests: XCTestCase {
                 XCTAssertTrue(Contract.intents.contains(m.name ?? ""), raw)
                 if m.name == "tab" { let t = try XCTUnwrap(m.args).decode(ShellTabPress.self); XCTAssertEqual(t.tab, .inbox); XCTAssertEqual(t.hold, true) }
                 if m.name == "navigate" { XCTAssertEqual(try XCTUnwrap(m.args).decode(ShellNavigate.self).route, "/upcoming") }
+                if m.name == "item" { XCTAssertEqual(try XCTUnwrap(m.args).decode(ShellBarPress.self).id, "view:v1") }
             case .event: XCTAssertTrue(Contract.pageEvents.union(Contract.shellEvents).contains(m.name ?? ""), raw)
             default: break
             }

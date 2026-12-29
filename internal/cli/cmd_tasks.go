@@ -115,6 +115,14 @@ func (o *listOptions) view() (string, error) {
 		return "open", nil
 	case 1:
 		return strings.TrimPrefix(views[0], "--"), nil
+	case 2:
+		// A project is the scope, --completed and --all its state (GitHub issue 3649).
+		switch strings.Join(views, " ") {
+		case "--completed --project":
+			return "project-completed", nil
+		case "--all --project":
+			return "project-all", nil
+		}
 	}
 	return "", usageErr("choose one of %s", strings.Join(views, ", "))
 }
@@ -201,7 +209,7 @@ func runList(a *App, ctx context.Context, g *globalFlags, o *listOptions) error 
 		return err
 	}
 	var selected *project
-	if view == "project" {
+	if strings.HasPrefix(view, "project") {
 		if selected, err = findProject(projects, o.project); err != nil {
 			return err
 		}
@@ -221,6 +229,8 @@ func runList(a *App, ctx context.Context, g *globalFlags, o *listOptions) error 
 			return err
 		}
 		tasks = completedBetween(all, projects, selected, after, before)
+	} else if view == "project-completed" {
+		tasks = completedBetween(all, projects, selected, 0, 0)
 	} else {
 		me := ""
 		if view == "today" || view == "upcoming" {
@@ -243,7 +253,7 @@ func runList(a *App, ctx context.Context, g *globalFlags, o *listOptions) error 
 			}
 			available = availableRule(all, projects, out.Sections, today)
 		}
-		tasks = filterPlanning(tasks, all, planning, available)
+		tasks = filterPlanning(tasks, all, planning, available, today)
 	}
 	if wantSector != "" {
 		tasks = filterSector(tasks, wantSector, today)
@@ -257,7 +267,7 @@ func runList(a *App, ctx context.Context, g *globalFlags, o *listOptions) error 
 		tasks = withoutKept(tasks, all)
 	}
 	// One workspace's tasks (workspaces); a named project is shown wherever it is.
-	if view != "project" {
+	if !strings.HasPrefix(view, "project") {
 		tasks = scope.filterTasks(projects, all, tasks)
 	}
 	// Today's closed list (today-closed-list D7): the slots first, then the waiting tasks.
@@ -431,9 +441,11 @@ func findProject(ps []project, ref string) (*project, error) {
 
 type taskFlags struct {
 	title, project, dueWord, clock, note string
-	priority                             int
-	labels                               stringList
-	repeat                               string
+	// section is --section (GitHub issue 3647): a section of the task's project, or none on edit.
+	section  string
+	priority int
+	labels   stringList
+	repeat   string
 	// originURL is --origin-url (task-origin): the page or issue the task comes from.
 	originURL string
 	plan      planningFlags
@@ -467,6 +479,7 @@ func (f *taskFlags) bind(fs *flag.FlagSet, edit bool) {
 	}
 	fs.StringVar(&f.parent, "parent", "", "parent task: id or unique id prefix (edit: `none` moves to the top level)")
 	fs.StringVar(&f.project, "project", "", "project name or id (edit: `none` moves to Inbox)")
+	fs.StringVar(&f.section, "section", "", "section of the task's project: name or id (edit: `none` takes it out of its section)")
 	fs.StringVar(&f.dueWord, "due", "", "YYYY-MM-DD, today, tomorrow or a weekday (edit: `none` clears)")
 	fs.StringVar(&f.clock, "time", "", "due time HH:MM")
 	fs.IntVar(&f.priority, "priority", 0, "1 (highest) to 4 (lowest)")
@@ -656,10 +669,8 @@ func cmdAdd(a *App, ctx context.Context, g *globalFlags, args []string) error {
 		}
 		body["labels"] = ids
 	}
-	if set["parent"] {
-		if err := addParent(ctx, c, f.parent, body); err != nil {
-			return err
-		}
+	if err := a.placeNew(ctx, c, &f, set, body); err != nil {
+		return err
 	}
 	// A task without a project goes to the chosen workspace's Inbox (workspaces).
 	_, inWorkspace := body["workspace_id"]
@@ -675,12 +686,9 @@ func cmdAdd(a *App, ctx context.Context, g *globalFlags, args []string) error {
 	if err := f.plan.fill(ctx, a, c, set, body, func() ([]task, error) { return c.tasks(ctx) }); err != nil {
 		return err
 	}
-	if f.done {
-		// Created completed now in the one request; the server records who completed it.
-		// Recurrence and reminder phrases a --natural title held stay out.
-		delete(body, "recurrence")
+	completeAfter := f.done && a.logWin(ctx, c, body)
+	if f.done { // a win: reminder phrases a --natural title held stay out
 		phrases = nil
-		body["completed_at"] = a.Now().UnixMilli()
 	}
 	if err := markReuse(ctx, c, body, f.fresh || f.done || len(f.links) > 0); err != nil {
 		return err
@@ -691,6 +699,9 @@ func cmdAdd(a *App, ctx context.Context, g *globalFlags, args []string) error {
 	}
 	var created task
 	_ = json.Unmarshal(raw, &created)
+	if raw, err = a.completeCreated(ctx, c, completeAfter, raw, created.ID, set["idempotency-key"], *key); err != nil {
+		return err
+	}
 	waiting, err := a.createReminders(ctx, c, created.ID, body, phrases, set["idempotency-key"], *key)
 	if err != nil {
 		return err
@@ -820,8 +831,8 @@ func cmdEdit(a *App, ctx context.Context, g *globalFlags, args []string) error {
 	if set["rotate"] && set["no-rotate"] {
 		return usageErr("pass --rotate or --no-rotate, not both")
 	}
-	if !set["title"] && !set["priority"] && !set["label"] && !set["note"] && !set["due"] && !set["time"] && !set["project"] && !set["repeat"] && !set["origin-url"] && !set["rotate"] && !set["no-rotate"] && !set["parent"] && !f.plan.any(set) {
-		return usageErr("nothing to change; pass at least one of --title, --project, --parent, --due, --time, --priority, --label, --note, --repeat, --origin-url, --deadline, --start, --evening, --span, --no-span, --part, --energy, --sector, --blocked-by, --location, --rotate, --no-rotate")
+	if !set["title"] && !set["priority"] && !set["label"] && !set["note"] && !set["due"] && !set["time"] && !set["project"] && !set["section"] && !set["repeat"] && !set["origin-url"] && !set["rotate"] && !set["no-rotate"] && !set["parent"] && !f.plan.any(set) {
+		return usageErr("nothing to change; pass at least one of --title, --project, --section, --parent, --due, --time, --priority, --label, --note, --repeat, --origin-url, --deadline, --start, --evening, --span, --no-span, --part, --energy, --sector, --blocked-by, --location, --rotate, --no-rotate")
 	}
 	c, _, err := a.connect(g)
 	if err != nil {
@@ -889,6 +900,11 @@ func cmdEdit(a *App, ctx context.Context, g *globalFlags, args []string) error {
 	}
 	if set["parent"] {
 		if err := editParent(all, t, f.parent, set["project"], patch); err != nil {
+			return err
+		}
+	}
+	if set["section"] {
+		if err := a.fillSection(ctx, c, f.section, t, patch); err != nil {
 			return err
 		}
 	}

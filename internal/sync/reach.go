@@ -23,6 +23,7 @@ type reach struct {
 	order []string
 	mu    stdsync.Mutex
 	part  *Partition
+	apps  bool // may also write user_prefs.apps (WithAppsWrite)
 }
 
 // stale drops the placement after a write, so the request's later reads place
@@ -43,6 +44,16 @@ func WithReach(ctx context.Context, workspaces []string) context.Context {
 		}
 	}
 	return context.WithValue(ctx, reachKey{}, r)
+}
+
+// WithAppsWrite lets the writes of ctx, under a reach, also set the person's
+// list of apps (OpenSpec change your-apps, design D3) and no other preference.
+// Only the routes of an app's own entry use it: they build the op themselves.
+func WithAppsWrite(ctx context.Context) context.Context {
+	if r := reachOf(ctx); r != nil {
+		return context.WithValue(ctx, reachKey{}, &reach{in: r.in, order: r.order, apps: true})
+	}
+	return ctx
 }
 
 // Reached reports whether ctx is limited to workspaces.
@@ -95,7 +106,16 @@ func (s *Service) buildPartition(ctx context.Context, userID string) (*Partition
 	if err != nil {
 		return nil, err
 	}
-	return NewPartition(ws, projects, tasks), nil
+	notes, err := s.listEntitiesAll(base, userID, "note", true, nil, nil)
+	if err != nil {
+		return nil, err
+	}
+	p := NewPartition(ws, projects, tasks)
+	p.Notes = make(map[string]PartitionNote, len(notes))
+	for _, e := range notes {
+		p.Notes[e.String("id")] = PartitionNote{WorkspaceID: e.String("workspace_id"), ProjectID: e.String("project_id")}
+	}
+	return p, nil
 }
 
 // reachReadable are entities every reach may read but never write (D2).
@@ -130,7 +150,13 @@ func workspaceOf(p *Partition, entity string, e Entity) string {
 		return p.Own(e.String("workspace_id"))
 	case "label", "view":
 		return p.Own(e.String("workspace_id"))
-	case "reminder", "comment", "attachment", "time_entry":
+	case "comment":
+		// A comment on a note's passage is where its note is (agent-note-comments).
+		if nid := e.String("note_id"); nid != "" {
+			return p.Note(nid)
+		}
+		return p.Task(e.String("task_id"))
+	case "reminder", "attachment", "time_entry":
 		return p.Task(e.String("task_id"))
 	case "habit_tally":
 		return p.Task(e.String("series_id"))
@@ -242,6 +268,9 @@ func (s *Service) checkReach(ctx context.Context, userID string, ops []Op) error
 	first := map[key]Op{}
 	var order []key
 	for _, op := range ops {
+		if r.apps && op.Entity == "user_prefs" && op.Field == "apps" {
+			continue
+		}
 		if reachReadable[op.Entity] {
 			return &RejectedError{Op: op, Reason: ReasonReachLimit}
 		}
@@ -264,9 +293,14 @@ func (s *Service) checkReach(ctx context.Context, userID string, ops []Op) error
 	}
 	// Place the batch's projects and tasks as it leaves them, then every entity.
 	part := *p
-	part.Projects, part.Tasks = maps.Clone(p.Projects), maps.Clone(p.Tasks)
+	part.Projects, part.Tasks, part.Notes = maps.Clone(p.Projects), maps.Clone(p.Tasks), maps.Clone(p.Notes)
+	if part.Notes == nil {
+		part.Notes = map[string]PartitionNote{}
+	}
 	for k, e := range after {
 		switch k.entity {
+		case "note":
+			part.Notes[k.id] = PartitionNote{WorkspaceID: e.String("workspace_id"), ProjectID: e.String("project_id")}
 		case "project":
 			part.Projects[k.id] = PartitionProject{WorkspaceID: e.String("workspace_id"), ParentID: e.String("parent_id")}
 		case "task":

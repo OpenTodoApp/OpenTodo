@@ -163,7 +163,7 @@ A row SHALL never omit a value because of what it is, only because the heading o
 - **THEN** its row reads `35m / 1h` as one item, with no second item and no glyph, and the number of visible properties is unchanged
 
 #### Scenario: Rings distinguish the four priorities
-- **WHEN** a list holds a P1, a P2, a P3 and a P4 task
+- **WHEN** a list holds a P1, a P2, a P3 and a P4 task, and Priority circles is set to Filled
 - **THEN** P1 and P2 carry their priority colours and fills, P3 has a blue outline with an empty centre, and P4 has the neutral ring
 
 #### Scenario: Three labels on a row
@@ -395,7 +395,7 @@ A dragged row SHALL lift with the popover elevation and a slight scale, the drop
 - **THEN** one line with a dot appears above Clients at the top level's indent, no row is ringed, and dropping makes Acme a top-level project before Clients
 
 ### Requirement: Skeleton loading
-While a list, the panel or a settings page waits for local data, it SHALL show skeleton rows in the row's shape, never a spinner or a "Loading…" sentence; the skeleton SHALL be replaced in place. A screen SHALL draw what depends on its local data only once that data has been read, never an empty state, empty groups, a header that is replaced, or a sidebar group that opens and then folds first: a list, a project and Statistics draw nothing below the shell until then, and the Plan, Projects and Updates show their skeleton. A settings section whose cards ask the server SHALL draw its cards together once each has its first answer, waiting at most 600 ms, so a card that grows with its answer does not push the cards below it. On these screens the audit's layout shift (M12) SHALL stay at or below 0.1 at every width.
+While a list, the panel or a settings page waits for local data, it SHALL show skeleton rows in the row's shape, never a spinner or a "Loading…" sentence; the skeleton SHALL be replaced in place. On a device whose local store held no tasks and had never synced when the app started, the tasks SHALL count as not yet read until that device's first copy of the account ends (the last page of its first sync), while sync runs; offline or when sync stops with an error, the screen SHALL show what the device has. A screen SHALL draw what depends on its local data only once that data has been read, never an empty state, empty groups, a header that is replaced, or a sidebar group that opens and then folds first: a list, a project and Statistics draw nothing below the shell until then, and the Plan, Projects and Updates show their skeleton. The calendar's Day, Week and Month SHALL keep their grid's frame (the weekday header, the cells, the hour lines) while the tasks are read and leave out what would read as an empty day: a day's load ("0m / 8h"), the Unscheduled lane's word, slots ("0 of 0 done") and "Nothing planned.", keeping their room so nothing moves when the tasks arrive. A settings section whose cards ask the server SHALL draw its cards together once each has its first answer, waiting at most 600 ms, so a card that grows with its answer does not push the cards below it. On these screens the audit's layout shift (M12) SHALL stay at or below 0.1 at every width.
 
 #### Scenario: Cold start
 - **WHEN** the app opens before the local database has answered
@@ -416,6 +416,14 @@ While a list, the panel or a settings page waits for local data, it SHALL show s
 #### Scenario: Later reloads do not hide the page
 - **WHEN** the user creates an app password and the list reloads
 - **THEN** the section stays visible while it reloads
+
+#### Scenario: The calendar opens with its tasks
+- **WHEN** the Day, the Week or the Month opens before the local database has answered
+- **THEN** the grid's frame is drawn at once without load figures, slots, the lane's word or "Nothing planned.", and the tasks and figures then appear in place without moving the grid
+
+#### Scenario: First copy on a new device
+- **WHEN** a person signs in on a device that held nothing and the Plan opens before the first sync has brought the tasks
+- **THEN** the Plan shows its skeleton until the first copy ends, then the days with their tasks in one step, never "Nothing planned" first
 
 ### Requirement: Large lists stay responsive
 
@@ -466,27 +474,31 @@ The keyboard cursor of a task list SHALL be real focus: when the cursor moves to
 - **THEN** its complete button is named "Complete Pack"
 
 ### Requirement: Completed group in a project
-Outside a reusable list (OpenSpec `reusable-lists`), a project's Project menu SHALL offer "Show completed tasks" in the list layout and in the board layout, one preference of the device per project, shared by both layouts, off by default and never synced. While it is on, the project's list SHALL end with a "Completed" group holding every completed (not skipped) task of the project in the list's Order by (`list-display-options` "Grouping and order of a project or label list"), the same order as the open tasks; under manual order, the default, most recently completed first, and the project's board SHALL end with a Completed column (`sections-and-boards` "Completed column on a project board"). The group SHALL be closed by default with its count on the heading, and its open or closed state SHALL be remembered on the device. Completing a task SHALL move it into the group; unticking a task in the group SHALL reopen it and return it among the open tasks. While it is off and the project has completed tasks, a list with open tasks SHALL end with one line, "n completed tasks hidden by display options" and a Show link that turns the preference on. The timeline SHALL be unchanged. In a reusable list the group SHALL always be shown, headed "Completed" like any other, whatever the device preference, the Project menu SHALL NOT offer the preference, and the hidden-tasks line SHALL NOT appear. A completed task's circle SHALL show the filled check without the priority ring. The preference SHALL work offline, and since it is never synced there is nothing to converge.
+Outside a reusable list (OpenSpec `reusable-lists`), a project's Display options SHALL offer **Completed tasks** (Hide or Show) in the list layout and in the board layout, one personal synced choice per project shared by both layouts. Until it is chosen, the list SHALL show them and the board SHALL hide them; the Project menu SHALL NOT offer it. While shown, the project's list SHALL end with a "Completed" group holding every completed (not skipped) task of the project that its filters let through, in the list's Order by (`list-display-options` "Grouping and order of a project or label list"), the same order as the open tasks; under manual order, the default, most recently completed first, and the project's board SHALL end with a Completed column (`sections-and-boards` "Completed column on a project board"). The group SHALL be closed by default with its count on the heading, and its open or closed state SHALL be remembered on the device. Completing a task SHALL move it into the group; unticking a task in the group SHALL reopen it and return it among the open tasks. While hidden and the project has completed tasks, a list with open tasks SHALL end with one line, "n completed tasks hidden by display options" and a Show link that chooses Show. The timeline SHALL be unchanged. In a reusable list the group SHALL always be shown, headed "Completed" like any other, whatever is stored, the panel SHALL NOT offer the choice, and the hidden-tasks line SHALL NOT appear. A completed task's circle SHALL show the filled check without the priority ring. The choice SHALL work offline, reach the user's other devices after sync, and converge by the last writer.
 
 #### Scenario: Groceries reused
-- **WHEN** a user turns on "Show completed tasks" in a Groceries project where Milk and Eggs were ticked off, Eggs last, and opens the Completed group
+- **WHEN** a user opens a Groceries project where Milk and Eggs were ticked off, Eggs last, and unfolds the Completed group
 - **THEN** the group's heading reads "Completed 2", Eggs is listed above Milk, both show a ticked circle, and unticking Milk puts it back among the open tasks
 
 #### Scenario: Off by default
-- **WHEN** a user opens a project they never changed the setting for
-- **THEN** no Completed group is shown, completed tasks are only in the Completed view, and the list ends with "2 completed tasks hidden by display options · Show" when two were completed
+- **WHEN** a user opens the board of a project they never chose anything for
+- **THEN** it has no Completed column, while its list ends with the folded Completed group
+
+#### Scenario: Hidden
+- **WHEN** a user chooses Completed tasks: Hide in a project where two tasks were completed
+- **THEN** no Completed group is shown, the list ends with "2 completed tasks hidden by display options · Show", and Show brings the group back on every device
 
 #### Scenario: Board layout
-- **WHEN** the project is shown as a board and the user opens the Project menu
-- **THEN** it offers "Show completed tasks", and with it on the board ends with a folded Completed column
+- **WHEN** a project where nothing was chosen is shown as a board and the user opens Display options
+- **THEN** Completed tasks reads Hide, and choosing Show ends the board with a folded Completed column
 
 #### Scenario: One preference for both layouts
-- **WHEN** the user turns on "Show completed tasks" from the Project menu of "Renovation" in the board layout and switches to the list layout
-- **THEN** the list ends with the Completed group, and on the user's phone, where the preference was never changed, neither layout shows completed tasks
+- **WHEN** the user chooses Completed tasks: Show on the board of "Renovation" and switches to the list layout
+- **THEN** the list ends with the Completed group, and after sync the user's phone shows it in both layouts too
 
 #### Scenario: Reusable list ignores the device preference
-- **WHEN** a device with "Show completed tasks" off opens a reusable list where Milk was ticked off
-- **THEN** the list ends with "Completed 1" holding Milk, and the Project menu has no "Show completed tasks" item
+- **WHEN** a project whose completed tasks were hidden, by the synced choice or by the device's old one, is made a reusable list and Milk was ticked off
+- **THEN** the list ends with "Completed 1" holding Milk, and Display options offers no Completed tasks
 
 #### Scenario: A list ordered by name
 - **WHEN** the Groceries project is ordered by Name, Z to A, and Milk and then Eggs were ticked off
@@ -811,6 +823,10 @@ On a fine pointer from 768 px wide, a row SHALL hold four actions at its right e
 - **WHEN** the pointer enters a two-line row of a list 30 rem wide on a 1100 px screen
 - **THEN** the cluster appears over the end of the title's first line, the title does not move or rewrap, and the row's height does not change
 
+#### Scenario: Hover over the docked task's row
+- **WHEN** the Inbox at 1440 px shows "Pay rent" beside the list and the pointer moves over its row
+- **THEN** the row's actions appear as on any other row, and they hide again when the pointer leaves (GitHub issue #3724)
+
 ### Requirement: One row on the board, in Plan and in the review screens
 Board cards, the compact rows of Plan and the calendar's day lists, and the rows of the weekly review walk, the Daily check, the Monthly look and Close the day SHALL render from the one row component in one of three shapes (row, card, compact) and SHALL follow the same metadata language, tone rules and omission table. A card SHALL show the time or countdown first in its line instead of a column. A compact row SHALL show the time, the title, the estimate and the priority ring only. Nothing else SHALL draw a task row.
 
@@ -889,7 +905,7 @@ Below 768 px a list SHALL show its actions in the shell's bar and its overflow m
 
 #### Scenario: Inbox on a phone
 - **WHEN** the Inbox with eight tasks and three planned tasks without a project opens on a phone
-- **THEN** the bar shows "Process 8" as a visible action, no subtitle, and no row of controls under it; the three planned tasks are the folded group at the end of the list
+- **THEN** the bar shows "Process" as a visible action, the Inbox's count once in its head ("8 to sort"), no subtitle, and no row of controls under it; the three planned tasks are the folded group at the end of the list
 
 #### Scenario: A project on a small phone
 - **WHEN** a project opens on a 360 px screen with no filter on
@@ -1274,7 +1290,7 @@ On a touch device, a task row or sidebar row held for a long press SHALL visibly
 
 ### Requirement: Separators between task groups
 
-The main on-screen task lists in built-in views, projects, labels, and saved and ad hoc filters SHALL draw a decorative hairline in the theme's soft border colour between adjacent visible top-level task groups in One line and Detailed. Within each list section, a top-level task and its visible descendants SHALL form one group. The first group in a section, rows within a group, and rows on phones or in narrow panes SHALL have no separator. The hairline SHALL follow the actual task row width, add no space or focus target, and require no user setting.
+The main on-screen desktop task lists in built-in views, projects, labels, and saved and ad hoc filters SHALL draw a decorative hairline in the theme's soft border colour between adjacent visible top-level task groups. Detailed rows SHALL show the line at any desktop pane width. One line rows SHALL show it from 40 rem of row width. Within each list section, a top-level task and its visible descendants SHALL form one group. The first group in a section and rows within a group SHALL have no group separator. Phone lists SHALL retain their own dividers. The hairline SHALL follow the actual task row width, add no space or focus target, and require no user setting.
 
 #### Scenario: Adjacent tasks in a wide list
 - **WHEN** a wide list section shows two top-level tasks in One line or Detailed
@@ -1289,8 +1305,12 @@ The main on-screen task lists in built-in views, projects, labels, and saved and
 - **THEN** the hairlines follow the current groups and the first task group of each visible section has no leading line
 
 #### Scenario: A narrow pane on a wide screen
-- **WHEN** the task details panel leaves less than 40 rem for a row, or the viewport uses the phone layout
-- **THEN** no hairlines appear, regardless of the chosen row layout
+- **WHEN** a desktop row has less than 40 rem, such as beside an open task details panel
+- **THEN** the group separator appears in Detailed and stays hidden in One line
+
+#### Scenario: Phone layout
+- **WHEN** the list uses the phone layout
+- **THEN** its existing phone dividers are unchanged and the desktop group separator does not appear
 
 ### Requirement: Click a task to: the account's choice and the server's default
 The account preference "Click a task to" in Settings → Appearance → Task details SHALL offer "Use the server default" (the initial value, naming the default it follows), "Select, then edit the title" and "Open details". It SHALL be stored in the synced user preferences, written through the op log, so a choice made offline applies at once on that device and reaches the account's other devices on sync, converging per field by last-writer-wins. An unknown stored value SHALL read as "Use the server default" and be kept.
@@ -1432,11 +1452,11 @@ After a task is added from a list page's quick add outside the Inbox, when the n
 - **THEN** no "Added to" toast with Open appears
 
 ### Requirement: A task's link in its row
-A task whose row shows no origin (it has none, or an import without a URL) and that has at least one link attachment of its own, not one on a comment, SHALL show its earliest link attachment (by creation time) in the row's trailing group and at the end of a card, where and as an origin with a URL shows: the link icon and the address's host without `www.`, quiet like the counts, with the attachment's name as its tooltip when it differs from the host. It SHALL be a link that opens the address in a new tab without passing the opener or the referrer, SHALL never open, select or drag the task, and SHALL be named "Open link <name>". Only an `http` or `https` address, as the device reads it after any decryption, SHALL be shown; any other address SHALL not be shown in the row. A row SHALL show at most one item at its end: the origin when it has one, else the link. The display option that hides the origin SHALL hide the link; a link SHALL count as an origin when the list decides whether its trailing group takes width; and the narrow-row rules of "The title comes first on a narrow row" SHALL apply to it as to an origin. It is display only: it writes nothing, shows offline from the device's rows at once, and follows the attachment as it syncs and converges.
+A task whose row shows no origin (it has none, or an import without a URL) and that has at least one link attachment of its own, not one on a comment, SHALL show its earliest link attachment (by creation time) in the row's trailing group and at the end of a card, where and as an origin with a URL shows: the link icon and the address's host without `www.`, quiet like the counts, with the attachment's name as its tooltip when it differs from the host. It SHALL be a link that opens the address in a new tab without passing the opener or the referrer, SHALL never open, select or drag the task, and SHALL be named "Open link <name>, <host>" when the attachment's name differs from the host it shows, else "Open link <host>", so the name holds the words the item shows (WCAG 2.5.3 Label in Name). Only an `http` or `https` address, as the device reads it after any decryption, SHALL be shown; any other address SHALL not be shown in the row. A row SHALL show at most one item at its end: the origin when it has one, else the link. The display option that hides the origin SHALL hide the link; a link SHALL count as an origin when the list decides whether its trailing group takes width; and the narrow-row rules of "The title comes first on a narrow row" SHALL apply to it as to an origin. It is display only: it writes nothing, shows offline from the device's rows at once, and follows the attachment as it syncs and converges.
 
 #### Scenario: Open a link from the list
 - **WHEN** a task "Review the mockup" without an origin has a link attachment "Mockup" to `https://design.example.com/m/1`, and the user clicks the link item at the end of its row
-- **THEN** the page opens in a new tab without the referrer, the task does not open, and the item reads "design.example.com" with the tooltip "Mockup" and the name "Open link Mockup"
+- **THEN** the page opens in a new tab without the referrer, the task does not open, and the item reads "design.example.com" with the tooltip "Mockup" and the name "Open link Mockup, design.example.com"
 
 #### Scenario: The origin wins
 - **WHEN** a task with the origin `{kind: "issue", provider: "github", id: "o/r#7", url: "https://github.com/o/r/issues/7"}` also has a link attachment
@@ -1453,6 +1473,10 @@ A task whose row shows no origin (it has none, or an import without a URL) and t
 #### Scenario: The columns line up
 - **WHEN** the only task of a project list with something at its row's end has a link attachment and no origin
 - **THEN** every row of the list keeps the trailing group's width, so the date column ends at the same place on every row
+
+#### Scenario: The name holds what the item shows
+- **WHEN** the accessibility gate checks a list whose row shows a link attachment named "Mockup" as "design.example.com"
+- **THEN** the item's accessible name contains "design.example.com" and the gate reports no label-content-name-mismatch
 
 ### Requirement: A web address in a row's title reads short
 In a task row, each `http` or `https` address in the title SHALL show as its host without `www.`, then `/…/` and its last path segment cut at 24 characters with an ellipsis, or the host alone when it has no path. Query and fragment SHALL be left out. The row's tooltip SHALL hold the full title, its accessible name SHALL be the text it shows and its description the full title. The stored title, editors, task page and panel, search, the CLI and exports keep the full text, and nothing is written.
@@ -1482,7 +1506,7 @@ With a fine pointer at a viewport width of at least 768 px, a mouse, trackpad or
 
 This SHALL apply to the list layout of the Inbox, Today, Upcoming, Anytime, Someday, Completed, Assigned to me, projects, labels and places. Board cards, the Filter view, saved views, Next and Waiting SHALL select on a first click in the same way; a second click there SHALL change nothing. The calendar's Day, Week, Month and Plan, the timeline, dashboards, the review screens and Close the day keep their own clicks.
 
-A double-click on a task row of those lists or a board card SHALL open the task's page, including when the side panel or the Inbox's split is shown, unless the account has switched off "Double-click opens the page" in Settings → Appearance → Task details: that switch, on by default and shown while Open tasks is In a side panel, is the synced `user_prefs.panel_page` ("never" when off), written as one op that works offline and converges by last-writer-wins; while it is off and the side panel is shown, a double-click SHALL show the task in the side panel and Enter on the task the panel already shows SHALL keep it there (GitHub issue #3311). The second click of a double-click SHALL do nothing of its own, so a double-click on a row that was not selected never shows a title field; a double-click on the selected row whose first click turned the title into a field SHALL open the page and close the field with nothing changed. A double-click on a row's controls (the checkbox, the chevron, the selection box, the revealed actions, the disclosure, the edit bar) SHALL keep their own meaning, and a double-click inside a title already being edited SHALL select a word and open nothing.
+A double-click on a task row of those lists or a board card SHALL open the task's page, or the task dialog while "Open tasks: In a dialog" shows tasks there (as the calendar's double-click does; GitHub issue #3808), including when the side panel or the Inbox's split is shown, unless the account has switched off "Double-click opens the page" in Settings → Appearance → Task details: that switch, on by default and shown while Open tasks is In a side panel, is the synced `user_prefs.panel_page` ("never" when off), written as one op that works offline and converges by last-writer-wins; while it is off and the side panel is shown, a double-click SHALL show the task in the side panel and Enter on the task the panel already shows SHALL keep it there (GitHub issue #3311). The second click of a double-click SHALL do nothing of its own, so a double-click on a row that was not selected never shows a title field; a double-click on the selected row whose first click turned the title into a field SHALL open the page and close the field with nothing changed. A double-click on a row's controls (the checkbox, the chevron, the selection box, the revealed actions, the disclosure, the edit bar) SHALL keep their own meaning, and a double-click inside a title already being edited SHALL select a word and open nothing.
 
 Shift or Ctrl/⌘ clicks and Select mode SHALL keep ticking rows, a press that moves into a drag or a swipe SHALL not select or edit on release, and a row's controls keep their actions. Enter or Space on the row's open control, assistive-technology activation of it, and a click without a matching pointer press SHALL open the task as Enter does. A finger tap, including on a hybrid device with a fine pointer connected, and a click below 768 px SHALL open the task as before. The destination is the page, the side panel or the Inbox's split where they show. The keyboard SHALL be unchanged: Enter opens the task, `F2` edits the title, → shows the details and `a` adds a subtask. This rule SHALL be what a click does under the account's "Select, then edit the title", the server's default until the owner changes it; under "Open details" a click SHALL open the task as Enter does ("Click a task to: the account's choice and the server's default"). Selection works offline and performs no data write.
 
@@ -1562,6 +1586,10 @@ Shift or Ctrl/⌘ clicks and Select mode SHALL keep ticking rows, a press that m
 - **WHEN** Open tasks is In a side panel, "Double-click opens the page" is off, and the user double-clicks "Call the plumber" and then presses Enter
 - **THEN** the side panel shows "Call the plumber" and no task page opens
 
+#### Scenario: Double-click opens the dialog when tasks open in one
+- **WHEN** Open tasks is In a dialog on a 1280 px screen and the user double-clicks the title of "Pay rent" in a project
+- **THEN** "Pay rent" shows in the dialog over the project, and no page opens
+
 ### Requirement: Subtasks in a project's Completed group
 In a project's Completed group (list layout, web and phone), a completed subtask whose parent is also in the group SHALL be listed under its parent, indented one level per depth, in the subtasks' order, and SHALL fold with the parent's fold control as in the open list, on this device. The group's top-level rows SHALL follow the group's order ("Completed group in a project"): under manual order the most recently completed first, each by its own completion time. A completed subtask whose parent is not in the group (still open, or in another project) SHALL be a top-level row of the group that names its parent. The group's heading count SHALL count every completed task in it, nested or not. Nothing is written: the nesting is drawn from the tasks' parents, so it follows sync like the open list.
 
@@ -1583,3 +1611,109 @@ In a project's list that shows completed tasks, kept in place or in its Complete
 #### Scenario: In the Completed group
 - **WHEN** the same project shows completed tasks in its Completed group and the user ticks today's occurrence
 - **THEN** the group's count stays the same, today's occurrence replaces yesterday's in the group, and a one-off task completed earlier is still listed
+
+### Requirement: Completed tasks at the end of every list
+Inbox, Upcoming, Anytime, Someday, Assigned to me, a label's page and a place's page SHALL end with a **Completed** group, closed by default, with its count on the heading, as a project's list does, unless Completed tasks reads Hide in the list's Display options. The group SHALL hold the completed tasks the list would hold if they were open: with the same project, label, place, date, assignee, archived-project and filter rules; Upcoming's SHALL hold only tasks dated after today. Skipped occurrences and deleted tasks SHALL be left out, and of a repeating task only the occurrence completed most recently SHALL be listed. A label's page and the Inbox SHALL order the group by their own Order by, most recently completed first under manual order; the other lists SHALL order it most recently completed first. The group SHALL not be shown while it would be empty.
+
+Completing a task SHALL move it into the group; its circle there SHALL reopen the task and return it among the open ones. Whether the group is open SHALL be remembered per list on the device. Completed tasks SHALL never count in a list's count, the sidebar or the icon badge. The group SHALL be worked out on the device from its own tasks, SHALL work offline, and SHALL follow completions, reopenings and edits synced from other devices, so devices holding the same tasks show the same group. It SHALL be the same on the phone and in the native lists. Today SHALL keep Done today (OpenSpec `today-closed-list`), and saved views SHALL keep the choice they have.
+
+#### Scenario: Ticked by mistake
+- **WHEN** the user ticks "Buy stamps" in the Inbox, unfolds Completed at the end of the list and clicks its circle
+- **THEN** "Buy stamps" is open again among the Inbox's open tasks, without leaving the Inbox
+
+#### Scenario: Upcoming
+- **WHEN** a task dated next Friday and a task dated last Friday are both completed
+- **THEN** Upcoming's Completed group lists the first and not the second
+
+#### Scenario: Label
+- **WHEN** the label "errand" is on two completed tasks, one of them in an archived project
+- **THEN** the label's page ends with "Completed 1", holding the other one
+
+#### Scenario: Repeating task
+- **WHEN** "Water the plants" with the label "home" was completed on each of the last five days
+- **THEN** the label's Completed group lists it once, by the latest occurrence
+
+#### Scenario: Completed on another device
+- **WHEN** the phone completes a task of Anytime offline and then syncs
+- **THEN** the laptop's Anytime moves the task into its Completed group without a reload, and both devices show the same count
+
+#### Scenario: Counts
+- **WHEN** the Inbox holds two open tasks and five completed ones
+- **THEN** its count reads 2 and its Completed heading reads 5
+
+### Requirement: A cut value ends in an ellipsis
+A row's property cell (its project, labels, date or estimate) whose value is wider than its slot SHALL end in an ellipsis, never be cut mid-word at the slot's edge, and the whole value SHALL stay in its accessible name or its tooltip.
+
+#### Scenario: A long project name in Today
+- **WHEN** Today lists a task of "Home renovation with a rather long project name" at 1280 px
+- **THEN** the project cell reads "Home renovation wit…" inside its slot, and resting the pointer on it or focusing it shows the whole name
+
+### Requirement: Completed tasks kept in place
+While a project's list layout shows completed tasks (Completed tasks: Show, not a reusable list, not the timeline), its Display options SHALL offer **Keep completed tasks in place** under Completed tasks, off by default, one personal synced choice per project (OpenSpec change `completed-everywhere`). When on, each completed task of the project SHALL be shown where an open task with the same parent, section and position would be, as a completed row (ticked, title struck through), with its subtasks under it; the list SHALL have no Completed group and no section SHALL offer its "n completed". The view's query and duration filters SHALL apply to completed tasks as to open ones. A sub-project open in place in that list SHALL show its own completed tasks in place too. Unticking a task SHALL reopen it where it is. The board, the timeline and reusable lists SHALL be unchanged. Only the choice is written: the list is the same offline, and follows the tasks as they sync and converge.
+
+#### Scenario: A finished task and its steps
+- **WHEN** both are chosen and the project holds the completed "Abrechnung 2025" with its completed subtasks "12/2025", "11/2025", "10/2025" and "09/2025" in that order, completed in another order, and the open "02/2026"
+- **THEN** the list shows "Abrechnung 2025" struck through with its four subtasks under it in their order, then "02/2026", and no Completed group
+
+#### Scenario: Off by default
+- **WHEN** Completed tasks reads Show and nothing else was chosen
+- **THEN** the completed tasks are in the Completed group at the end, newest first, as before
+
+#### Scenario: A section
+- **WHEN** both are chosen and the section "Garden" holds the open "Mow" and the completed "Weed"
+- **THEN** "Weed" is shown in "Garden" after "Mow", and "Garden" shows no "n completed"
+
+#### Scenario: A sub-project opened in place
+- **WHEN** both are chosen in "Home" and the user opens its sub-project "Garden", which holds the open "Mow" and the completed "Weed"
+- **THEN** Garden's block shows "Mow" then "Weed"
+
+#### Scenario: Completed tasks hidden
+- **WHEN** Keep completed tasks in place is on and the user chooses Completed tasks: Hide
+- **THEN** the list shows open tasks only, and Display options no longer offers Keep completed tasks in place
+
+### Requirement: A row's menu nests and un-nests the task
+In a tree list the person may reorder (the Inbox, a project in its List layout), the row's menu SHALL offer "Make subtask of “…”", naming the task above it at the same level that Tab would make its parent, and "Move out of “…”", naming its parent, which Shift+Tab would leave, each only where that key would act. Each SHALL write what the key writes, as one step with Undo. The native row's More actions… opens this menu, so the apps reach them without a sideways drag.
+
+#### Scenario: Make a subtask from the menu
+- **WHEN** a project lists "Plan the trip" above "Book the hotel" at the top level and the person opens the menu of "Book the hotel" and chooses Make subtask of “Plan the trip”
+- **THEN** "Book the hotel" shows under "Plan the trip", and Undo puts it back
+
+#### Scenario: Nothing to nest under
+- **WHEN** the person opens the menu of a project's first top-level task
+- **THEN** the menu offers neither item
+
+### Requirement: Distinguish edit and schedule during a swipe
+On rows that support touch title editing, the revealed short and full swipes toward the start of the line SHALL identify their actions with distinct icons, localized labels and theme tints. The short swipe SHALL show a pencil, **Edit** and the informational tint. The full swipe SHALL show a calendar, **Schedule** and the accent tint.
+
+#### Scenario: Short swipe edits the title
+- **WHEN** a user releases a short swipe on an editable phone list row
+- **THEN** the list opens and focuses the inline title editor without another tap
+- **AND** the revealed edge identifies the action with a pencil, **Edit** and the informational tint
+
+#### Scenario: Full swipe opens scheduling
+- **WHEN** the user continues the swipe past the scheduling threshold and releases
+- **THEN** the edge switches to a calendar, **Schedule** and the accent tint and the date sheet opens on release
+
+#### Scenario: Save a title offline
+- **WHEN** the user saves a title while offline
+- **THEN** the edit is recorded by the existing task title operation and follows its normal sync and convergence rules
+
+### Requirement: Audio feedback for a completed task
+
+While **Task completion sound** is on, a successful user-initiated completion in the foreground SHALL request one short, locally generated cue. A completed occurrence, a parent with descendants or a bulk completion SHALL produce at most one cue for the action. Playback SHALL work offline when allowed by the playback host and SHALL leave task data and its convergence unaffected. Reopen, Undo, rejected or no-op actions, automation and changes received through sync SHALL produce no cue. Playback SHALL never delay or fail the task operation. There SHALL be no queued cue when a client is hidden or audio is unavailable.
+
+#### Scenario: Complete a recurring occurrence or a parent
+- **WHEN** the opted-in user checks a recurring occurrence or completes a parent with open subtasks in the foreground
+- **THEN** the action produces one cue regardless of how many task records change
+
+#### Scenario: Finish several selected tasks
+- **WHEN** the opted-in user completes a selection containing open tasks
+- **THEN** the successful bulk action produces one cue
+
+#### Scenario: Completion from another client
+- **WHEN** a task completion arrives through sync or an automation
+- **THEN** rows and counts update according to the existing rules and no cue plays
+
+#### Scenario: Sound unavailable
+- **WHEN** the audio host blocks playback during a task completion
+- **THEN** completion and Undo work as usual and the sound is skipped

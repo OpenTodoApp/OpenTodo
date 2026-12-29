@@ -57,6 +57,11 @@ export function placesScopeLabel(kind: PlaceKind): string {
   }
 }
 
+/** The label of the scope that takes every issue of the listed places, whoever it is assigned to. */
+export function allScopeLabel(kind: PlaceKind): string {
+  return kind === 'projects' ? t('All issues in these projects') : t('All issues in these repositories')
+}
+
 /** The label of the field that lists them. */
 export function placesFieldLabel(kind: PlaceKind): string {
   switch (kind) {

@@ -10,9 +10,10 @@ export const DEFAULT_REMINDER_TIME = '09:00'
 
 /**
  * The instant a due denotes: a zoned due (absolute-datetimes) is its wall time in
- * its own zone; a floating date/time is read in this device's time zone.
+ * its own zone; a floating date/time is read in this device's time zone, or in
+ * `floatingZone` when given (reminders-follow-zone: the zone a device has left).
  */
-export function dueInstant(due: Due): number {
+export function dueInstant(due: Due, floatingZone?: string): number {
   if (isZoned(due)) {
     try {
       return zonedInstant(due.date, due.time, due.tz)
@@ -20,24 +21,25 @@ export function dueInstant(due: Due): number {
       // Unknown zone in this browser: fall back to the floating reading.
     }
   }
+  if (floatingZone) return zonedInstant(due.date, due.time ?? DEFAULT_REMINDER_TIME, floatingZone)
   const [y, m, d] = due.date.split('-').map(Number)
   const [hh, mm] = (due.time ?? DEFAULT_REMINDER_TIME).split(':').map(Number)
   return new Date(y, m - 1, d, hh, mm, 0, 0).getTime()
 }
 
 /** Firing instant of a relative reminder: due time plus offset, null without a due date. */
-export function relativeFireAt(due: Due | null, offsetMinutes: number | null): number | null {
+export function relativeFireAt(due: Due | null, offsetMinutes: number | null, floatingZone?: string): number | null {
   if (!due) return null
-  return dueInstant(due) + (offsetMinutes ?? 0) * 60_000
+  return dueInstant(due, floatingZone) + (offsetMinutes ?? 0) * 60_000
 }
 
 /**
  * Firing instant of a deadline reminder (OpenSpec change `deadlines`, design D5):
  * 09:00 local on the deadline day plus offset, null without a deadline.
  */
-export function deadlineFireAt(deadline: string | null | undefined, offsetMinutes: number | null): number | null {
+export function deadlineFireAt(deadline: string | null | undefined, offsetMinutes: number | null, floatingZone?: string): number | null {
   if (!deadline) return null
-  return dueInstant({ date: deadline }) + (offsetMinutes ?? 0) * 60_000
+  return dueInstant({ date: deadline }, floatingZone) + (offsetMinutes ?? 0) * 60_000
 }
 
 /** The firing that `delivered_at` acknowledges is the current one (not an earlier, snoozed or moved one). */

@@ -74,30 +74,66 @@ func (s *Service) emitAssigned(ctx context.Context, at int64, changes []Change, 
 		if c.Entity != "task" {
 			continue
 		}
-		fc, ok := c.Fields["assignee_id"]
-		if !ok {
-			continue
-		}
-		// A new occurrence record copies its series' assignee: nobody was
+		// A new occurrence record copies its series' people: nobody was
 		// assigned anything (the series' own change carries a turn).
 		if _, record := c.Fields["series_id"]; record {
 			continue
 		}
-		author, turn := who(c)
-		assignee := StringOf(fc.To)
-		if assignee == "" || assignee == author {
+		people := newlyAssigned(c)
+		if len(people) == 0 {
 			continue
 		}
+		author, turn := who(c)
 		actorName, loaded := names[author]
-		if !loaded {
-			actorName = s.userName(ctx, author)
-			names[author] = actorName
+		var title, pid, pname string
+		for _, assignee := range people {
+			if assignee == author {
+				continue
+			}
+			if !loaded {
+				actorName, loaded = s.userName(ctx, author), true
+				names[author] = actorName
+			}
+			if title == "" {
+				title = s.stringField(ctx, c.ScopeID, "task", c.EntityID, "title")
+				pid, pname = s.taskProject(ctx, c.ScopeID, c.EntityID)
+			}
+			e := notify.Assigned{AssigneeID: assignee, ActorID: author, ActorName: actorName, TaskID: c.EntityID, At: at, Turn: turn,
+				TaskTitle: title, ProjectID: pid, ProjectName: pname}
+			s.sinks.Assigned(ctx, e)
 		}
-		e := notify.Assigned{AssigneeID: assignee, ActorID: author, ActorName: actorName, TaskID: c.EntityID, At: at, Turn: turn}
-		e.TaskTitle = s.stringField(ctx, c.ScopeID, "task", c.EntityID, "title")
-		e.ProjectID, e.ProjectName = s.taskProject(ctx, c.ScopeID, c.EntityID)
-		s.sinks.Assigned(ctx, e)
 	}
+}
+
+// newlyAssigned lists the people a task change assigns: the new assignee, and
+// each co-assignee that was not one before (multiple-assignees D1), each once.
+// A co-assignee who becomes the assignee is not assigned anew.
+func newlyAssigned(c Change) []string {
+	var out []string
+	before := map[string]bool{}
+	if fc, ok := c.Fields["co_assignees"]; ok {
+		for _, id := range idList(fc.From) {
+			before[id] = true
+		}
+	}
+	if fc, ok := c.Fields["assignee_id"]; ok {
+		if from := StringOf(fc.From); from != "" {
+			before[from] = true
+		}
+		if id := StringOf(fc.To); id != "" && !before[id] {
+			out = append(out, id)
+			before[id] = true
+		}
+	}
+	if fc, ok := c.Fields["co_assignees"]; ok {
+		for _, id := range idList(fc.To) {
+			if !before[id] {
+				out = append(out, id)
+				before[id] = true
+			}
+		}
+	}
+	return out
 }
 
 // taskProject is the project of a task for notification text: its id and

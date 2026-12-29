@@ -5,10 +5,13 @@
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { applyAppearance, readAppearance } from '../lib/appearance'
+import { setTextSize } from '../lib/textSize'
 import { db, setMeta } from '../lib/db'
 import { publishEncryption } from '../lib/e2ee'
 import { applyOps, completeTask, createTask, resetDeviceId } from '../lib/ops'
 import { navigate } from './router'
+import { readWorkspaceState, storeWorkspaces } from '../lib/workspaces'
+import type { WorkspaceEntry } from '../lib/types'
 import { leaveTaskPage, taskTrail } from './taskTrail'
 import { frameState, isFramed, reportChrome, requestFrameSetting, setFrameActions } from './nativeFrame'
 import { render, waitFor } from '../ui/test-utils'
@@ -17,7 +20,7 @@ import { reportSelecting } from '../lib/surfaceRequests'
 import { act } from 'react'
 import { channelOffered, ShellChannelGate } from './ShellChannelGate'
 import { registerShortcutScope } from './shortcuts/dispatch'
-import type { ShellChannelMessage, ShellCounts, ShellListView, ShellSidebarView, ShellTheme } from '../generated/bridge'
+import type { ShellChannelMessage, ShellCounts, ShellListView, ShellSidebarView, ShellTaskSheet, ShellTheme } from '../generated/bridge'
 
 const DAY = '2026-12-04'
 let sent: ShellChannelMessage[] = []
@@ -51,6 +54,21 @@ afterEach(() => {
 })
 
 describe('the channel host', () => {
+  it('reports a native pull as queued while the local account is unconfirmed', async () => {
+    asShell()
+    const r = await render(<ShellChannelGate />)
+    try {
+      await waitFor(() => events().includes('ready'), 'ready')
+      fromShell({ id: 'pull', kind: 'intent', name: 'sync' })
+      const answer = () => sent.find((m) => m.id === 'pull' && m.kind === 'answer')
+      await waitFor(() => answer() !== undefined, 'sync answered')
+      expect(answer()?.data).toEqual({ status: 'queued' })
+      expect(vi.mocked(fetch).mock.calls.some(([url]) => String(url).endsWith('/api/v1/sync'))).toBe(false)
+    } finally {
+      await r.unmount()
+    }
+  })
+
   it('loads nothing outside a shell with surfaces and a schema', async () => {
     for (const [caps, schema] of [[['widgets'], 1], [['surfaces'], null]] as const) {
       asShell([...caps], schema)
@@ -172,6 +190,20 @@ describe('the channel host', () => {
     await r.unmount()
   })
 
+  it("sends this device's text size with the theme, so the native screens follow it, and drops it at Default", async () => {
+    applyAppearance(readAppearance(null))
+    asShell()
+    const r = await render(<ShellChannelGate />)
+    await waitFor(() => events().includes('theme'), 'the theme')
+    const themes = () => sent.filter((m) => m.name === 'theme').map((m) => m.data as unknown as ShellTheme)
+    expect(themes()[0]).not.toHaveProperty('textScale')
+    await act(async () => { setTextSize('largest') })
+    expect(themes().at(-1)).toMatchObject({ textScale: 1.5 })
+    await act(async () => { setTextSize('default') })
+    expect(themes().at(-1)).not.toHaveProperty('textScale')
+    await r.unmount()
+  })
+
   it('says ready to the native frame only once the list it opened on has drawn its rows (native-chrome-android D5)', async () => {
     navigate({ view: 'today' } as never)
     performance.clearMarks('ot:list-ready')
@@ -271,6 +303,24 @@ describe('the channel host', () => {
     await r.unmount()
   })
 
+  it('switches workspace from the sidebar view and keeps the page clear of the rail (#3537, #3622)', async () => {
+    asShell(['surfaces', 'frame'])
+    await storeWorkspaces([{ id: 'w1', name: 'Personal', default: true, role: 'owner', ownerId: 'me' }, { id: 'w2', name: 'Family', role: 'owner', ownerId: 'me' }] as WorkspaceEntry[])
+    const r = await render(<ShellChannelGate />)
+    await waitFor(() => events().includes('ready'), 'ready')
+    fromShell({ id: 'fr', kind: 'event', name: 'frame', data: { setting: true, hosted: true, sidebar: true, insetStart: 96, insetEnd: 5000 } })
+    expect(frameState()).toMatchObject({ insetStart: 96, insetEnd: 400 })
+    fromShell({ id: 'sb', kind: 'subscribe', name: 'sidebar' })
+    const group = () => ([...sent].reverse().find((m) => m.id === 'sb' && m.data)?.data as ShellSidebarView | undefined)?.groups.find((g) => g.id === 'workspaces')
+    await waitFor(() => group() !== undefined, 'workspaces group')
+    expect(group()!.entries.map((e) => e.route)).toEqual(['/workspaces/*', '/workspaces/w2'])
+    fromShell({ id: 'w', kind: 'intent', name: 'navigate', args: { route: '/workspaces/w2' } })
+    await waitFor(async () => (await readWorkspaceState()).current === 'w2', 'switched')
+    await waitFor(() => group()?.title === 'Workspace: Family', 'the view follows')
+    fromShell({ id: 'sb', kind: 'unsubscribe' })
+    await r.unmount()
+  })
+
   it('a task a native list opens remembers the list, so its Back returns there and not to the project (task-back-returns)', async () => {
     asShell(['surfaces', 'frame'])
     navigate({ view: 'today' } as never)
@@ -313,6 +363,27 @@ describe('the channel host', () => {
 
     fromShell({ id: 'u1', kind: 'intent', name: 'undo', args: { token: (answers()[0].data as { undo: string }).undo } })
     await waitFor(() => !!lastView()!.sections.some((s) => s.rows.some((x) => x.id === id)), 'the row back')
+    await r.unmount()
+  })
+
+  it('serves a task\'s quick sheet that follows its changes, and refuses a gone task (native-task-sheet)', async () => {
+    // A shell of contract 3, the first that knows the sheet; an older one is refused the view.
+    asShell(['surfaces'], 3)
+    const id = await createTask({ title: 'Call Ada', due: { date: DAY } })
+    const r = await render(<ShellChannelGate />)
+    await waitFor(() => events().includes('ready'), 'ready')
+    fromShell({ id: 'ts', kind: 'subscribe', name: 'task-sheet', args: { id } })
+    const lastSheet = () => [...sent].reverse().find((m) => m.id === 'ts' && m.data)?.data as ShellTaskSheet | undefined
+    await waitFor(() => lastSheet()?.title === 'Call Ada', 'the sheet')
+    expect(lastSheet()!.picks.find((p) => p.selected)?.id).toBe('today')
+    const tomorrow = lastSheet()!.picks.find((p) => p.id === 'tomorrow')!.task
+    fromShell({ id: 'p1', kind: 'intent', name: 'task', args: tomorrow })
+    await waitFor(() => lastSheet()?.picks.find((p) => p.selected)?.id === 'tomorrow', 'the sheet follows the pick')
+    fromShell({ id: 'n1', kind: 'intent', name: 'task', args: { action: 'rename', ids: [id], title: 'Call Ada at 5' } })
+    await waitFor(() => lastSheet()?.title === 'Call Ada at 5', 'the sheet follows the rename')
+    fromShell({ id: 'ts', kind: 'unsubscribe' })
+    fromShell({ id: 'gone', kind: 'subscribe', name: 'task-sheet', args: { id: 'nope' } })
+    await waitFor(() => sent.some((m) => m.id === 'gone' && m.error?.code === 'not-found'), 'not-found')
     await r.unmount()
   })
 

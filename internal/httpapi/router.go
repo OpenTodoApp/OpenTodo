@@ -56,6 +56,8 @@ func (s *Server) registerAccountRoutes(mux *routes) {
 	s.registerTaskPageRoutes(mux)
 	s.registerFormRoutes(mux)
 	s.registerNotePageRoutes(mux)
+	// The Outlook add-in (outlook-add-in): its manifest and its static pages.
+	s.registerOutlookRoutes(mux)
 
 	mux.handle("GET /api/v1/me", signedIn.Workspaces(), s.handleMe)
 	mux.handle("GET /api/v1/tokens", signedIn.FullTokens(), s.handleListTokens)
@@ -106,6 +108,11 @@ func (s *Server) registerAdminRoutes(mux *routes) {
 	mux.handle("POST /api/v1/backups/restore/prepare", ownerOnly("manage backups").DemoDenied(), s.handleRestorePrepare)
 	mux.handle("DELETE /api/v1/backups/restore/safety-copies/{name}", ownerOnly("manage backups").SessionOnly().Recent().DemoDenied(), s.handleDeleteSafetyCopy)
 	mux.handle("DELETE /api/v1/backups/restore/{id}", ownerOnly("manage backups").DemoDenied(), s.handleRestoreCancel)
+	// The whole server as one archive (OpenSpec `backups` "Download a backup
+	// from the browser", `multi-tenant-host` "Owners can take their data
+	// away"): owner, recently confirmed session or admin token. Outside
+	// /api/v1/backups, so a hosted tenant's owner reaches it too.
+	mux.handle("GET /api/v1/export/archive", ownerOnly("download the server archive").Sensitive().DemoDenied(), s.handleArchiveDownload)
 }
 
 // registerFeatureRoutes: sharing, push, notifications, trash, CalDAV and
@@ -162,9 +169,13 @@ func (s *Server) registerFeatureRoutes(mux *routes) {
 	s.registerOccurrenceRoutes(mux)
 	s.registerOccurrenceActionRoutes(mux)
 	s.registerAwayRoutes(mux)
+	s.registerAppsRoutes(mux)
 	s.registerSplitRoutes(mux)
 	// Habits for scripts, shortcuts and the CLI (OpenSpec change habits-assistant).
 	s.registerHabitRoutes(mux)
+	s.registerPeopleRoutes(mux)
+	// Partners who see a habit and cheer (OpenSpec change habit-partners).
+	s.registerHabitPartnerRoutes(mux)
 	// End-to-end encryption (OpenSpec `e2ee`): wrapped key record and history purge.
 	s.registerEncryptionRoutes(mux)
 	// Read-only MCP endpoint and its owner toggle (OpenSpec `mcp-server`).
@@ -183,8 +194,6 @@ func (s *Server) registerFeatureRoutes(mux *routes) {
 	s.registerEmailRoutes(mux)
 	// Demo sandboxes (OpenSpec `demo-sandboxes`): registered on a demo instance only.
 	s.registerDemoRoutes(mux)
-	// Hosted tenants (OpenSpec `multi-tenant-host`): the owner's archive download.
-	s.registerHostedRoutes(mux)
 }
 
 // registerDataRoutes: sync, live updates, export, import and the generic REST
@@ -201,6 +210,7 @@ func (s *Server) registerDataRoutes(mux *routes) {
 	mux.handle("GET /api/v1/import/jobs/{id}", signedIn, s.handleImportJob)
 	mux.handle("GET /api/v1/import/jobs/{id}/items", signedIn, s.handleImportItems)
 	mux.handle("POST /api/v1/import/jobs/{id}/undo", signedIn.DemoDenied(), s.handleImportUndo)
+	mux.handle("POST /api/v1/import/jobs/{id}/reminders", signedIn.DemoDenied(), s.handleImportReminders)
 	// A saved view's tasks, evaluated on the server (rest-view-tasks).
 	mux.handle("GET /api/v1/views/{id}/tasks", signedIn.Workspaces(), s.handleViewTasks)
 	mux.handle("POST /api/v1/tasks/query", signedIn.Workspaces(), s.handleTaskQuery)

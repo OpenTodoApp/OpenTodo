@@ -39,6 +39,9 @@ export const en: Vocabulary = {
     'this-quarter': ['this quarter', 'sometime this quarter'], 'next-quarter': ['next quarter', 'sometime next quarter'],
   },
   eveningWords: ['tonight', 'this evening'],
+  nowWords: ['now', 'right now'],
+  projectWords: ['project'],
+  labelWords: ['label', 'tag'],
   morningWords: ['this morning'],
   afternoonWords: ['this afternoon'],
   partWords: { morning: ['morning'], afternoon: ['afternoon'], evening: ['evening'] },
@@ -47,6 +50,7 @@ export const en: Vocabulary = {
   thisBefore: ['this'],
   inWords: ['in'],
   oneWords: ['a', 'an', 'one'],
+  countWords: { two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 },
   units: {
     minute: ['minute', 'minutes', 'min', 'mins'],
     hour: ['hour', 'hours', 'hr', 'hrs'],

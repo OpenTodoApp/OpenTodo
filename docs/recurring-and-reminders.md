@@ -16,7 +16,7 @@ Some tasks come back: pay the rent, water the plants, the weekly one-to-one. Mak
 
 ## Make a task repeat
 
-Click a task's date, or **Schedule** on its row with a mouse, and choose **Repeat**: pick **Every day**, **Every weekday**, **Every week on Thursday**, **Every month on day 22** or **Every year**, named from the task's date. **Custom…** takes any rule, such as `every 3 months`, and shows the next three dates so you can check it does what you meant.
+Click a task's date, or **Schedule** on its row with a mouse, and choose **Repeat**: pick **Every day**, **Every weekday**, **Every week on Thursday**, **Every month on day 22** or **Every year**, named from the task's date. **Custom…** reads the rule as a sentence: tap a word to change it, and check the next three dates.
 
 Set a rule in the task panel under **Repeat**, or type it straight into quick add: `Water plants every Monday` creates the task with the rule and its first date. See [Repeat and remind](quick-add.md#repeat-and-remind) for the phrases in each language.
 
@@ -28,7 +28,7 @@ Repeating tasks show a ↻ symbol on the row. To stop repeating, select the **×
 
 ## Complete, skip or split off one occurrence
 
-Completing a repeating task records that occurrence and moves the task to its next date. **Skip** (<kbd>Shift</kbd>+<kbd>S</kbd>) moves on without recording a completion; **This occurrence only** (<kbd>Shift</kbd>+<kbd>O</kbd>) splits the current occurrence off as a normal task while the series moves on. See [Repeat rules](repeat-rules.md#complete-skip-or-split-off-one-occurrence).
+Completing a repeating task records that occurrence and moves the task to its next date. **Skip** (<kbd>Shift</kbd>+<kbd>K</kbd>) moves on without recording a completion; **This occurrence only** (<kbd>Shift</kbd>+<kbd>O</kbd>) splits the current occurrence off as a normal task while the series moves on. See [Repeat rules](repeat-rules.md#complete-skip-or-split-off-one-occurrence).
 
 ## Track a habit
 
@@ -42,7 +42,7 @@ Open a task and select **+ Add reminder** under **Reminders**: at the due time, 
 
 ## When a reminder goes off
 
-While OpenTodo is open, a reminder pops up in the corner of the screen with snooze and dismiss buttons, without a connection and without any permission. To get reminders when the app is closed, turn on notifications for each device in **Settings → Notifications**. See [Task reminders](task-reminders.md#when-a-reminder-goes-off).
+While OpenTodo is open, a due reminder shows at the foot of the page (in the corner on a touch screen), without a connection and without any permission. To get reminders when the app is closed, turn on notifications for each device in **Settings → Notifications**. See [Task reminders](task-reminders.md#when-a-reminder-goes-off).
 
 ## Shared projects
 

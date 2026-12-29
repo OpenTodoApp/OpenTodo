@@ -22,6 +22,7 @@ const root = join(here, '..')
 export const FILES = [
   'background.js', 'capture.js', 'share-url.js', 'settings.js', 'api.js', 'mail.js',
   'popup.html', 'popup.css', 'popup.js', 'popup-state.js', 'options.html', 'options.js',
+  'sidebar.html', 'sidebar.css', 'sidebar.js',
   'icons/icon-16.png', 'icons/icon-48.png', 'icons/icon-128.png', '_locales',
 ]
 
@@ -47,6 +48,7 @@ export function manifestFor(m, browser) {
   if (browser === 'chrome') {
     delete out.background.scripts
     delete out.browser_specific_settings
+    delete out.sidebar_action // Firefox only (extension-sidebar)
   } else {
     delete out.background.service_worker
   }

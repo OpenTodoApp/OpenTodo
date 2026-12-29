@@ -168,6 +168,7 @@ type engine struct {
 func (e *engine) newView(s Store, shared map[string]bool) *view {
 	v := newView(s, e.o.Crypter, e.o.Loc, shared)
 	v.notesDir = e.st.notesFence() != ""
+	v.format, v.marks = e.st.Format, e.st.Marks
 	return v
 }
 
@@ -219,7 +220,9 @@ func Sync(ctx context.Context, o Options) (*Report, error) {
 		bodies: map[string]map[string]map[string]any{}, fresh: map[string]bool{}, retouch: map[string]bool{},
 		raced: map[string]bool{}, racedTasks: map[string]bool{}, freshLines: map[string]map[string]string{}, tsAt: map[string]int64{}}
 	e.clk = clock{st: st, now: o.Now}
-	if st.Whole {
+	if st.Whole && st.Format.sb() {
+		e.whole = loadSpaceConfig(st.Tag, st.Exclude)
+	} else if st.Whole {
 		e.whole = loadWholeConfig(o.Dir, st.Exclude)
 	}
 	if err := e.loadNotes(); err != nil {
@@ -422,6 +425,40 @@ func scanFiles(dir string, fences ...string) (map[string][]byte, error) {
 	return out, err
 }
 
+// inOtherVault reports a note of a SilverBullet space inside a folder that is
+// a vault of its own (a vault folder `Tasks/` in the space): that vault syncs
+// its lines, the space never reads them. seen caches the folders looked at.
+func (e *engine) inOtherVault(p string, seen map[string]bool) bool {
+	for d := wholeDir(p); d != ""; d = wholeDir(d) {
+		v, ok := seen[d]
+		if !ok {
+			_, err := os.Stat(filepath.Join(e.o.Dir, filepath.FromSlash(d), StateDir, stateFile))
+			v = err == nil
+			seen[d] = v
+		}
+		if v {
+			return true
+		}
+	}
+	return false
+}
+
+// templatePage reports a SilverBullet template, a page tagged meta/template
+// (in its front matter or as #meta/template): a space never reads it, so the
+// pages made from it do not copy a task's id.
+func templatePage(b []byte) bool {
+	if bytes.Contains(b, []byte("#meta/template")) {
+		return true
+	}
+	text := strings.ReplaceAll(string(b), "\r\n", "\n")
+	if rest, ok := strings.CutPrefix(text, "---\n"); ok {
+		if fm, _, ok := strings.Cut(rest, "\n---"); ok && strings.Contains(fm, "meta/template") {
+			return true
+		}
+	}
+	return false
+}
+
 // scan reads the folder, finds the files changed since the last write and
 // checks the file limits.
 func (e *engine) scan() error {
@@ -429,14 +466,15 @@ func (e *engine) scan() error {
 	if e.tn != nil {
 		fence = e.tn.fence
 	}
-	disk, err := scanFiles(e.o.Dir, fence, e.st.notesFence())
+	disk, err := scanFiles(e.o.Dir, fence, e.st.notesFence(), e.st.Format.fence())
 	if err != nil {
 		return err
 	}
 	e.kept = map[string]bool{}
 	if e.st.Whole {
+		inVault := map[string]bool{}
 		for p := range disk {
-			if e.whole.excluded(p) {
+			if e.whole.excluded(p) || e.whole.space() && (e.inOtherVault(p, inVault) || templatePage(disk[p])) {
 				delete(disk, p)
 				e.kept[p] = true
 			}
@@ -484,7 +522,7 @@ func (e *engine) scan() error {
 		}
 		lines := 0
 		for l := range strings.SplitSeq(string(b), "\n") {
-			if _, _, _, ok := isTaskLine(l); ok {
+			if e.st.Format.isTask(l) {
 				lines++
 			}
 		}
@@ -602,14 +640,13 @@ func (e *engine) lostLines(p string, cur []byte) (missing int, elsewhere bool) {
 		if at != p {
 			continue
 		}
-		mark := []byte(markID + " " + id)
-		if bytes.Contains(cur, mark) {
+		if e.st.Format.holdsID(cur, id) {
 			continue
 		}
 		missing++
 		found := false
 		for q, b := range e.disk {
-			if q != p && bytes.Contains(b, mark) {
+			if q != p && e.st.Format.holdsID(b, id) {
 				found = true
 				break
 			}
@@ -774,7 +811,7 @@ func ReadStatus(dir string) (*Status, error) {
 			fence = filepath.ToSlash(rel)
 		}
 	}
-	disk, err := scanFiles(dir, fence, st.notesFence())
+	disk, err := scanFiles(dir, fence, st.notesFence(), st.Format.fence())
 	if err != nil {
 		return nil, err
 	}

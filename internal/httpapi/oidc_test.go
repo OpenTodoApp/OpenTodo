@@ -807,4 +807,14 @@ func TestWarnSSOTrustAtStart(t *testing.T) {
 	if !strings.Contains(buf.String(), "level=WARN") || !strings.Contains(buf.String(), oidc.KeyTrustMissingEmailVerified) {
 		t.Fatalf("switch on: %q", buf.String())
 	}
+	// The same warning when the switch comes from the environment (sso-environment).
+	if _, err := svc.Save(ctx, oidc.Update{TrustMissingEmailVerified: &off}); err != nil {
+		t.Fatal(err)
+	}
+	buf.Reset()
+	s.oidc = oidc.New(settings.New(db), dir, oidc.Options{Env: oidc.Env{TrustMissingEmailVerified: &on}})
+	s.warnSSOTrust()
+	if !strings.Contains(buf.String(), "level=WARN") || !strings.Contains(buf.String(), "set_by=env") {
+		t.Fatalf("switch on through the environment: %q", buf.String())
+	}
 }

@@ -5,7 +5,13 @@ The maintainer approved the design on #1025 (2026-11-08). The work lands in two 
 ## 0. Decisions
 
 - [x] 0.1 The maintainer answers questions 1 to 6 in design.md, and the answers and his three additions (report-only first, hosting tests before refusal, an actionable message) are folded into design.md, the specs and these tasks. Verified by `make openspec-validate` and the maintainer's approval on the pull request.
-- [ ] 0.2 The maintainer generates the release key and the recovery key offline with `websign keygen`, stores the release key as the secret `WEB_SIGNING_KEY` of the `web-signing` environment (deployment rule: `v*` tags only; required reviewer: the maintainer), keeps the recovery key offline with a second copy elsewhere, and commits both public keys to `internal/websign/release-keys.json`. Verified by `gh api repos/OpenTodoApp/OpenTodo/environments/web-signing` showing the tag rule and the reviewer, and by the two public keys in `internal/websign/release-keys.json`.
+- [ ] 0.2 @person Check that the signing setup in GitHub is complete. The two keys already exist: both public keys are in the code since 28 December and release 1.33.0 was signed. Expect: the web-signing environment releases only tags starting with v, waits for your approval, and holds the secret WEB_SIGNING_KEY.
+  1. On a computer, open https://github.com/OpenTodoApp/OpenTodo/settings/environments and choose web-signing.
+  2. Under "Deployment protection rules", "Required reviewers" is ticked with you in it.
+  3. Under "Deployment branches and tags", "Selected branches and tags" lists only the rule v*.
+  4. Under "Environment secrets", WEB_SIGNING_KEY is there.
+  5. The recovery key file is on an offline device, with a second copy in another place, and no copy of the release key file is left on your computer.
+  6. If something is missing, fix it there; to make new keys instead, follow "Setting it up" in docs/security/signed-app.md.
 
 ## Phase 1: report-only
 

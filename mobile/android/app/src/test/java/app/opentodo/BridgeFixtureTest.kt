@@ -42,6 +42,28 @@ class BridgeFixtureTest {
         }, got)
     }
 
+    /** android-withdraw-without-push D2: the completed tasks' reminders the web app hands over, and which shown notifications go. */
+    @Test fun withdrawalsFollowTheFixture() {
+        val f = fixture("reminders-withdraw.json")
+        assertEquals("withdrawReminders", f.getString("method"))
+        val delivered = f.getJSONObject("expect").getJSONArray("delivered")
+        val rows = (0 until delivered.length()).map { delivered.getJSONObject(it) }
+        val id = { o: JSONObject -> o.getString("identifier").removePrefix("opentodo.reminder.") }
+        assertEquals(
+            rows.filter { it.getBoolean("removed") }.map(id).toSet(),
+            ReminderSchedule.withdrawn(f.getString("payload"), rows.map { id(it) to it.getLong("at") }),
+        )
+        // What does not parse removes nothing, and does not stop the rest.
+        val shown = listOf("a" to 10L, "b" to 10L)
+        assertEquals(emptySet<String>(), ReminderSchedule.withdrawn("no json", shown))
+        assertEquals(setOf("b"), ReminderSchedule.withdrawn("""[{"id":"a"},7,{"id":"b","before":10}]""", shown))
+        // In the visible app, a background run and the Play build alike.
+        for (screen in listOf(true, false)) for (play in listOf(true, false)) {
+            assertTrue(Bridge.capabilityList(play = play, hasScreen = screen, background = !screen, sdkInt = 26, biometric = false).contains("withdraw-reminders"))
+        }
+        assertTrue(Bridge.script("1.0.0", listOf("reminders")).contains("withdrawReminders: function (json) { send('withdrawReminders', [String(json)]) }"))
+    }
+
     /** A row's subtasks, done of all (widget-rows-like-app D1); null when the fixture says none. */
     private fun subtasks(r: JSONObject): WidgetModel.Subtasks? =
         r.optJSONObject("subtasks")?.let { WidgetModel.Subtasks(it.getInt("done"), it.getInt("total")) }
@@ -116,7 +138,11 @@ class BridgeFixtureTest {
         else {
             val days = calendar.getJSONObject("days")
             val expectedDays = days.keys().asSequence().associateWith { days.getInt(it) }
-            assertEquals(name, CalendarModel(want.getLong("updatedAt"), want.getBoolean("locked"), calendar.getInt("weekStart"), calendar.getBoolean("dayView"), expectedDays, nullableString(want, "today"), want.getInt("dayStart")), got)
+            assertEquals(name, CalendarModel(want.getLong("updatedAt"), want.getBoolean("locked"), calendar.getInt("weekStart"), calendar.getBoolean("dayView"), expectedDays, nullableString(want, "today"), want.getInt("dayStart")), got?.copy(items = emptyMap(), done = emptyMap()))
+            // calendar-widget-titles D1: every published day's titles are read, ids and titles as sent.
+            val sent = org.json.JSONObject(payload).getJSONObject("calendar").optJSONObject("items")
+            val sentTitles = sent?.keys()?.asSequence()?.associateWith { d -> sent.getJSONArray(d).let { a -> (0 until a.length()).map { a.getJSONObject(it).getString("title") } } }.orEmpty()
+            assertEquals(name, sentTitles, got?.items?.mapValues { (_, list) -> list.map { it.title } })
         }
     }
 
@@ -426,9 +452,10 @@ class BridgeFixtureTest {
 
     /** `background` only in a run without a screen; the Play build drops geofences; biometric needs a screen. */
     @Test fun capabilityListByBuildAndRun() {
-        assertEquals(listOf("reminders", "widgets", "geofences", "push"), Bridge.capabilityList(play = false, hasScreen = false, background = false, sdkInt = 36, biometric = true))
-        assertEquals(listOf("reminders", "widgets", "push", "background"), Bridge.capabilityList(play = true, hasScreen = false, background = true, sdkInt = 36, biometric = false))
+        assertEquals(listOf("reminders", "widgets", "workspace-lists", "withdraw-reminders", "geofences", "push"), Bridge.capabilityList(play = false, hasScreen = false, background = false, sdkInt = 36, biometric = true))
+        assertEquals(listOf("reminders", "widgets", "workspace-lists", "withdraw-reminders", "push", "background"), Bridge.capabilityList(play = true, hasScreen = false, background = true, sdkInt = 36, biometric = false))
         val visible = Bridge.capabilityList(play = true, hasScreen = true, background = true, sdkInt = 36, biometric = true)
+        assertTrue("workspace-lists" in visible)
         assertFalse(visible.toString(), visible.contains("background") || visible.contains("geofences"))
         assertTrue(visible.toString(), visible.contains("biometric") && visible.contains("links"))
     }

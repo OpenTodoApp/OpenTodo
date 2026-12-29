@@ -28,7 +28,7 @@ If you stop the entry on another device, the indicator disappears here after tha
 
 ## Time entries
 
-Choose **Time entries** in a task's **⋯** menu, or select the time tracked on its How line in the side panel. It lists the task's entries, newest first, with their day, times, duration and note, and in a shared project who tracked each one. It shows the total, **Start tracking** or **Stop tracking**, and **Add time**:
+Choose **Time entries** in a task's **⋯** menu, or select the time tracked on its How line in the side panel. It lists the task's entries, newest first, with their day, times, duration and note, and in a shared project who tracked each one. It shows the total (and, when its subtasks have time too, **With subtasks**: the task's time plus theirs at every depth, completed ones included), **Start tracking** or **Stop tracking**, and **Add time**:
 
 - Type a duration, `45m`, `1h30` or `90` (minutes). On today it ends now; on another day it ends at 17:00.
 - Or choose **Enter a start and an end** and type both times.
@@ -38,7 +38,7 @@ An end before the start is refused. The **⋯** menu of each of your own entries
 
 ## Tracked against estimated
 
-Once a task has entries, its row shows the tracked time with the estimate, `35m / 1h`, or `35m tracked` without one. It takes the estimate's place in the line under the title, as one item. A running entry counts up to the current minute. Rows, the How line and Time entries show the task's total, everyone's entries included. Once the tracked time is over the estimate, the tracked figure turns red, in the row and on the How line; at exactly the estimate it stays in the usual colour. The task page's **Estimate** row reads the same `22m / 5m` and still opens the estimate.
+Once a task has entries, its row shows the tracked time with the estimate, `35m / 1h`, or `35m tracked` without one. It takes the estimate's place in the line under the title, as one item. A running entry counts up to the current minute. A task's **Subtasks** heading adds up their estimates at every depth and says what is left, `3h left of 3h 45m`; the task's own estimate is not in it. Rows, the How line and Time entries show the task's total, everyone's entries included. Once the tracked time is over the estimate, the tracked figure turns red, in the row and on the How line; at exactly the estimate it stays in the usual colour. The task page's **Estimate** row reads the same `22m / 5m` and still opens the estimate.
 
 A [repeating task](recurrence.md) is one task that moves on to its next date, so its entries stay on it from one occurrence to the next. Its total against the estimate counts only the current occurrence: the entries that started since it was last completed (or, for a [habit](recurrence.md#habits), skipped). An entry counts whole for the occurrence it started in. Time entries still lists every entry and adds **All occurrences** with their sum under the total. Skipping a repeating task that is not a habit leaves no record of the skipped day, so its time stays with the next occurrence. Statistics, the CSV export, Today's tracked total and the routine step **Tracked time** count every entry by the day it started, as before. The filter term `tracked`, the routine condition on tracked time and `tracked_minutes` for [AI assistants](mcp.md) also keep counting every entry, as in 1.0; `tracked occurrence` and `tracked_minutes_occurrence` give the current occurrence.
 

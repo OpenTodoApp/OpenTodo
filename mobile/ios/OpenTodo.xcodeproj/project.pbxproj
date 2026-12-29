@@ -10,6 +10,8 @@
 		941B5311BB7662957F8F99DB /* CaptureQueueTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A142A1F2BFCF73F4B816C838 /* CaptureQueueTests.swift */; };
 		2D3D1E200556AA561101D17A /* AddWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4411802C77E2E199ED2D2B9 /* AddWidget.swift */; };
 		C69F380D3BB005FC12005DCA /* QuickAddIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADCFD3B4E5DA68B9D5F9783A /* QuickAddIntent.swift */; };
+		2C01B59F69178E61BEF86018 /* WidgetIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0974DFB719FA877F87E7CF68 /* WidgetIntents.swift */; };
+		90F227E5CB3B6B104D7B71B2 /* WidgetIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0974DFB719FA877F87E7CF68 /* WidgetIntents.swift */; };
 		C0A9BC7FE2DACF4A4C01CD34 /* QuickAddIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADCFD3B4E5DA68B9D5F9783A /* QuickAddIntent.swift */; };
 		D3B9545D78ADC207DD23FDB6 /* AddTaskIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = F22067E85F00BE6CC0473C47 /* AddTaskIntent.swift */; };
 		A773AC83C0A0897DC74E4589 /* CaptureQueue.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F9C70D5061FAC5286D136C1 /* CaptureQueue.swift */; };
@@ -93,6 +95,7 @@
 		9D1EF08C719965283FD9CC80 /* ListScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57B107DD9B99CEDCFA24CABB /* ListScreen.swift */; };
 		9F03BA0E2CF7BFB1AC0B9AE6 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 22C4610D50FAF8C9A2F07252 /* Localizable.xcstrings */; };
 		9FFEB3465FA0C6CB292DF899 /* CompletedWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = C087EA48AD3B3776EEFD1972 /* CompletedWidget.swift */; };
+		62358776988BA0CE9E3327EB /* CalendarWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = D95540E6B30FF0C1862B4B34 /* CalendarWidget.swift */; };
 		A1D5DEAFEAAE605447031B36 /* Notifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5132F5C96551EA51999C089B /* Notifications.swift */; };
 		A1EA5598620CDF91C0650358 /* Prefs.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CE229050EA41875E276E76B /* Prefs.swift */; };
 		A427E95550C3A327A4220B16 /* ContractFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD792234F8F5763F55BEAC3B /* ContractFiles.swift */; };
@@ -150,6 +153,8 @@
 		F8C5D307B15836BA66169E1A /* FocusLive.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07117355CF4BF8E85D733469 /* FocusLive.swift */; };
 		F9304913D27047D51F991C6C /* OpenTodoWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AD7B10BFBCEEACA429B6C41 /* OpenTodoWatchApp.swift */; };
 		FE82561EF551D746BA34C723 /* QuickAddSurfaceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54171258681CF50F8C46A234 /* QuickAddSurfaceTests.swift */; };
+		625766CCF0B260A34707233E /* TaskSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1A9C66A9C6A16067C577F54 /* TaskSheet.swift */; };
+		BA1D70A1CE57E8C504DEACAD /* TaskSheetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC608D9FAA910835A288395B /* TaskSheetTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -238,6 +243,7 @@
 		A142A1F2BFCF73F4B816C838 /* CaptureQueueTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureQueueTests.swift; sourceTree = "<group>"; };
 		C4411802C77E2E199ED2D2B9 /* AddWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddWidget.swift; sourceTree = "<group>"; };
 		ADCFD3B4E5DA68B9D5F9783A /* QuickAddIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickAddIntent.swift; sourceTree = "<group>"; };
+		0974DFB719FA877F87E7CF68 /* WidgetIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetIntents.swift; sourceTree = "<group>"; };
 		F22067E85F00BE6CC0473C47 /* AddTaskIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddTaskIntent.swift; sourceTree = "<group>"; };
 		4F9C70D5061FAC5286D136C1 /* CaptureQueue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureQueue.swift; sourceTree = "<group>"; };
 		B5A1258CF3FC8287E725D77B /* DayDial.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayDial.swift; sourceTree = "<group>"; };
@@ -312,6 +318,7 @@
 		7DBFFA13DDE2752DC1E0D5A6 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		7E7E2197B6EEC884FFDC6015 /* FocusActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusActivity.swift; sourceTree = "<group>"; };
 		8307D2FDFC125FAAE4DB8984 /* zh */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = zh; path = zh.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
+		D751AE4E4C4D5C9B83E22B00 /* uk */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = uk; path = uk.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
 		839E8C719F0068DACF63F900 /* OpenTodoWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = OpenTodoWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		8407A0F4AD2F032D414F19A2 /* Origin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Origin.swift; sourceTree = "<group>"; };
 		86F0AF4C0DCD4DA7E8506A42 /* SidebarScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarScreen.swift; sourceTree = "<group>"; };
@@ -347,6 +354,7 @@
 		BC8867CD8EB979347E4D3B1C /* ColdStart.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColdStart.swift; sourceTree = "<group>"; };
 		BD7E8D5D068CE23557F2C79A /* UndoTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UndoTests.swift; sourceTree = "<group>"; };
 		BDF972565A46439E40E98E7F /* Reminders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Reminders.swift; sourceTree = "<group>"; };
+		D95540E6B30FF0C1862B4B34 /* CalendarWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarWidget.swift; sourceTree = "<group>"; };
 		C087EA48AD3B3776EEFD1972 /* CompletedWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompletedWidget.swift; sourceTree = "<group>"; };
 		C1250F290C2A6FCEAA808C65 /* AppShortcutsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppShortcutsTests.swift; sourceTree = "<group>"; };
 		C3BC71F0EDC8549C92872D49 /* ListSurfaceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListSurfaceTests.swift; sourceTree = "<group>"; };
@@ -374,6 +382,8 @@
 		F44BDB908FFA6D9D6BFDEFF7 /* OpenTodo.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = OpenTodo.entitlements; sourceTree = "<group>"; };
 		F4D84ED69955E20CCCF10F45 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		F85A10909FB7B3339F19E5DB /* StatusBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusBar.swift; sourceTree = "<group>"; };
+		B1A9C66A9C6A16067C577F54 /* TaskSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskSheet.swift; sourceTree = "<group>"; };
+		BC608D9FAA910835A288395B /* TaskSheetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskSheetTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -418,6 +428,7 @@
 				69C11C49D8498F5347417429 /* Watch */,
 				22C4610D50FAF8C9A2F07252 /* Localizable.xcstrings */,
 				ADCFD3B4E5DA68B9D5F9783A /* QuickAddIntent.swift */,
+				0974DFB719FA877F87E7CF68 /* WidgetIntents.swift */,
 			);
 			path = Shared;
 			sourceTree = "<group>";
@@ -466,6 +477,7 @@
 		6ACC4C8D87733BB9B804BF11 /* OpenTodoWidget */ = {
 			isa = PBXGroup;
 			children = (
+				D95540E6B30FF0C1862B4B34 /* CalendarWidget.swift */,
 				C087EA48AD3B3776EEFD1972 /* CompletedWidget.swift */,
 				5984DC4B46E0F6132808FE8E /* FocusActivityWidget.swift */,
 				989B6D10753CB9F8A784B420 /* Info.plist */,
@@ -501,6 +513,7 @@
 				96DD4510CBE9BFE160B0EA9D /* ListModel.swift */,
 				57B107DD9B99CEDCFA24CABB /* ListScreen.swift */,
 				2CEAEFA30E7A2B489EC8A973 /* ListSurface.swift */,
+				B1A9C66A9C6A16067C577F54 /* TaskSheet.swift */,
 				86F0AF4C0DCD4DA7E8506A42 /* SidebarScreen.swift */,
 				97699F3B760A80AB1C9BAC76 /* TodayParts.swift */,
 			);
@@ -582,6 +595,7 @@
 				236FB9D7C55210450E11DF2E /* KitThemeTests.swift */,
 				55ADCA306C2312AC40B41447 /* ListScreenTests.swift */,
 				C3BC71F0EDC8549C92872D49 /* ListSurfaceTests.swift */,
+				BC608D9FAA910835A288395B /* TaskSheetTests.swift */,
 				4930DD0B38E41C4712A16636 /* QuickAddSheetTests.swift */,
 				54171258681CF50F8C46A234 /* QuickAddSurfaceTests.swift */,
 				96393A759F2B87B27D9E7E0A /* ShellDataTests.swift */,
@@ -841,6 +855,7 @@
 				pt,
 				sv,
 				tr,
+				uk,
 				zh,
 			);
 			mainGroup = DD10E658F83B49123FC9514F;
@@ -1008,6 +1023,7 @@
 				33BD3AACBBAF6409DFE4A6F0 /* ListModel.swift in Sources */,
 				9D1EF08C719965283FD9CC80 /* ListScreen.swift in Sources */,
 				76C9E172C74ECC39DEA47F49 /* ListSurface.swift in Sources */,
+				625766CCF0B260A34707233E /* TaskSheet.swift in Sources */,
 				D9B763689DA9D093B7663736 /* NavStack.swift in Sources */,
 				A1D5DEAFEAAE605447031B36 /* Notifications.swift in Sources */,
 				12E06B7CA8F6B63FB7795774 /* OpenTodoApp.swift in Sources */,
@@ -1032,6 +1048,7 @@
 				85291CF8F390D05AA7F8B2F0 /* TaskEngine.swift in Sources */,
 				567EE59F7947B3CF0B077DCA /* TaskIntents.swift in Sources */,
 				C0A9BC7FE2DACF4A4C01CD34 /* QuickAddIntent.swift in Sources */,
+				2C01B59F69178E61BEF86018 /* WidgetIntents.swift in Sources */,
 				D3B9545D78ADC207DD23FDB6 /* AddTaskIntent.swift in Sources */,
 				A773AC83C0A0897DC74E4589 /* CaptureQueue.swift in Sources */,
 				AB7B3EE9C263DA5E77B7A6E9 /* TaskRow.swift in Sources */,
@@ -1051,6 +1068,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				85ECC400E431A96752877566 /* DayDial.swift in Sources */,
+				62358776988BA0CE9E3327EB /* CalendarWidget.swift in Sources */,
 				9FFEB3465FA0C6CB292DF899 /* CompletedWidget.swift in Sources */,
 				F439E80A770EC806EE7FCAAA /* ContractChannel.swift in Sources */,
 				2CCEDFEED8E0B600053306E7 /* ContractFiles.swift in Sources */,
@@ -1070,6 +1088,7 @@
 				3FDFB7915FCF248E011B9902 /* TodayWidget.swift in Sources */,
 				2D3D1E200556AA561101D17A /* AddWidget.swift in Sources */,
 				C69F380D3BB005FC12005DCA /* QuickAddIntent.swift in Sources */,
+				90F227E5CB3B6B104D7B71B2 /* WidgetIntents.swift in Sources */,
 				754F1F0DA4E9CEC80D381AC0 /* WidgetPublication.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1089,6 +1108,7 @@
 				058841945514CA463D9F95BF /* KitThemeTests.swift in Sources */,
 				8B082B6CA52769BF0A3D3FF5 /* ListScreenTests.swift in Sources */,
 				F33B511E96AE1369505C6D18 /* ListSurfaceTests.swift in Sources */,
+				BA1D70A1CE57E8C504DEACAD /* TaskSheetTests.swift in Sources */,
 				9A0E731C877A9B87907E1341 /* QuickAddSheetTests.swift in Sources */,
 				FE82561EF551D746BA34C723 /* QuickAddSurfaceTests.swift in Sources */,
 				405EE73A8C49116F83C05E74 /* ShellDataTests.swift in Sources */,
@@ -1161,6 +1181,7 @@
 				177D0178714F6F5ECBBB106B /* pt */,
 				9FFDB0F882E2BDA18BB7DB4C /* sv */,
 				1B3B9E0C12445930A9813C72 /* tr */,
+				D751AE4E4C4D5C9B83E22B00 /* uk */,
 				8307D2FDFC125FAAE4DB8984 /* zh */,
 			);
 			name = AppShortcuts.strings;

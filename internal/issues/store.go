@@ -44,7 +44,20 @@ const (
 const (
 	ScopeAssigned     = "assigned"
 	ScopeRepositories = "repositories"
+	// ScopeAll is every issue of the listed repositories, whoever it is assigned
+	// to (GitHub issue 3613); only for providers in AllIssues.
+	ScopeAll = "all"
 )
+
+// AllIssues reports a provider whose places can be listed without the assignee
+// filter: GitHub, GitLab and Gitea (repositories) and Redmine (projects, GitHub
+// issue 3969).
+func AllIssues(provider string) bool {
+	return provider == GitHub || provider == GitLab || provider == Gitea || provider == Redmine
+}
+
+// InPlaces reports a filter that lists the given repositories one by one.
+func (f Filter) InPlaces() bool { return f.Scope == ScopeRepositories || f.Scope == ScopeAll }
 
 // Reasons stored on a connection (not HTTP codes; design D10).
 const (
@@ -116,12 +129,15 @@ func (f Filter) Normalize() Filter {
 func (f Filter) Validate(provider string) error {
 	switch f.Scope {
 	case ScopeAssigned:
-	case ScopeRepositories:
+	case ScopeRepositories, ScopeAll:
+		if f.Scope == ScopeAll && !AllIssues(provider) {
+			return &FieldError{"scope", `scope "all" is for GitHub, GitLab, Gitea and Redmine only`}
+		}
 		if len(f.Repositories) == 0 {
-			return &FieldError{"repositories", "list at least one repository or project for the repositories scope"}
+			return &FieldError{"repositories", "list at least one repository or project for the " + f.Scope + " scope"}
 		}
 	default:
-		return &FieldError{"scope", `scope must be "assigned" or "repositories"`}
+		return &FieldError{"scope", `scope must be "assigned", "repositories" or "all"`}
 	}
 	if len(f.Repositories) > MaxRepositories {
 		return &FieldError{"repositories", fmt.Sprintf("list at most %d repositories or projects", MaxRepositories)}

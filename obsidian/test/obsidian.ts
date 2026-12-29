@@ -218,8 +218,9 @@ export class App {
   loadLocalStorage(key: string): unknown {
     return this.local.has(key) ? structuredClone(this.local.get(key)) : null
   }
+  /** As Obsidian does: any falsy value clears the entry, '' too. */
   saveLocalStorage(key: string, data: unknown): void {
-    if (data === null) this.local.delete(key)
+    if (!data) this.local.delete(key)
     else this.local.set(key, structuredClone(data))
   }
 }
@@ -242,6 +243,8 @@ export class Plugin {
     return c
   }
   registerEvent(): void {}
+  registerMarkdownPostProcessor(): void {}
+  registerEditorExtension(): void {}
   registerDomEvent(): void {}
   registerInterval(id: number): number {
     clearInterval(id)
@@ -371,3 +374,6 @@ export class Setting {
 export function debounce<T extends (...a: never[]) => unknown>(fn: T): T {
   return fn
 }
+
+/** Live Preview's state field; the editor extension only reads it in a real editor. */
+export const editorLivePreviewField = { id: 'editorLivePreviewField' }

@@ -14,7 +14,7 @@ import type { Priority, Task } from '../../lib/types'
 import type { Tree } from '../../lib/tree'
 import { act } from '../actionError'
 import { openDateForTasks, runBulk, trashTicked } from '../bulk/BulkActions'
-import { panelTaskId, setPanelTaskId as setOpenId, sidePanelDocks, taskSplitDocks } from '../panel'
+import { panelTaskId, setPanelTaskId as setOpenId, settleFollow, sidePanelDocks, taskSplitDocks } from '../panel'
 import { closeSidePanelFrom } from '../sidePanel'
 import { navigate } from '../router'
 import { openTaskPage } from '../taskTrail'
@@ -213,6 +213,7 @@ export function useListShortcuts(c: ShortcutContext) {
       // On the Inbox's split the task is already beside the list: Enter opens its page (inbox-split D1).
       // The side panel shows it first, then opens its page (task-side-panel D4).
       // "Double-click and Enter: Keep it in the panel" (#3311) leaves it there.
+      settleFollow()
       if (taskSplitDocks() && (!sidePanelDocks() || (panelTaskId() === selectedId && panelOpensPage()))) openTaskPage(selectedId)
       else setOpenId(selectedId)
     },

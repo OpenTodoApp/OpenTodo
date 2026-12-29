@@ -184,6 +184,17 @@ describe('the widgets\' Today list', () => {
     expect(w.count).toBe(3)
     expect(w.tasks.map((r) => r.id).sort()).toEqual(['late', 'mine', 'now'])
   })
+
+  it('never lists an avoidance habit, which would otherwise read as overdue (habit-avoidance)', () => {
+    const avoid = task('avoid', { habit: true, habit_mode: 'avoid', recurrence: 'every day', due: { date: '2026-10-14' } })
+    const build = task('build', { habit: true, recurrence: 'every day', due: { date: today } })
+    const rows = [...tasks, avoid, build]
+    const w = shellWidget(widgetTasks(rows, []), today, NOW, false)
+    expect(w.tasks.map((r) => r.id)).not.toContain('avoid')
+    expect(w.tasks.map((r) => r.id)).toContain('build')
+    expect(w.count).toBe(3)
+    expect(w.overdue).toBe(1)
+  })
 })
 
 describe('the Completed widget (completed-widget D1)', () => {
@@ -224,6 +235,7 @@ describe('the widgets\' task set (android-upcoming-calendar-widgets D2)', () => 
       task('trashed', { project_id: 'bin' }),
       task('live', { project_id: 'live' }),
       task('gone', { deleted_at: NOW }),
+      task('avoid', { habit: true, habit_mode: 'avoid', recurrence: 'every day', due: { date: '2026-10-14' } }),
     ]
     expect(widgetTasks(rows, projects).map((t) => t.id)).toEqual(['child', 'open', 'live'])
   })
@@ -533,7 +545,7 @@ describe('the Calendar widget (android-upcoming-calendar-widgets D1)', () => {
   it('counts open tasks per day of the six grids (this month and the next five), a span on each of its days', () => {
     // Monday first: October 2026's grid starts on 28 September, March 2027's ends on 11 April.
     const c = shellCalendar(tasks, projects, today, false, 1, true)
-    expect(c).toEqual({
+    expect({ weekStart: c.weekStart, dayView: c.dayView, days: c.days }).toEqual({
       weekStart: 1, dayView: true,
       days: { '2026-09-28': 1, '2026-10-03': 2, '2026-10-30': 1, '2026-10-31': 1, '2026-11-01': 1, '2026-11-02': 1, '2026-12-31': 1, '2027-03-31': 1, '2027-04-11': 1 },
     })
@@ -547,6 +559,33 @@ describe('the Calendar widget (android-upcoming-calendar-widgets D1)', () => {
 
   it('locked: how to draw and open the days, no days', () => {
     expect(shellCalendar(tasks, projects, today, true, 0, false)).toEqual({ weekStart: 0, dayView: false })
+  })
+
+  // calendar-widget-titles D1: titles for this month's and next month's grids, three a day at most.
+  it('lists the first titles of each day of two months, timed first, then the completed ones', () => {
+    const colored = [...projects, { id: 'home', archived: false, color: '#2a6' }]
+    const open = [
+      task('late', { title: 'Late', due: { date: '2026-10-03' }, priority: 4 }),
+      task('urgent', { title: 'Urgent', due: { date: '2026-10-03' }, priority: 1, project_id: 'home' }),
+      task('nine', { title: 'Nine', due: { date: '2026-10-03', time: '09:00' } }),
+      task('eight', { title: 'Eight', due: { date: '2026-10-03', time: '08:00' } }),
+      task('next', { title: 'Next month', due: { date: '2026-11-20' } }),
+      task('far', { title: 'Too far', due: { date: '2026-12-31' } }),
+    ]
+    const done = [
+      task('did', { title: 'Did it', due: { date: '2026-10-01' }, completed_at: NOW }),
+      task('future', { title: 'Done early', due: { date: '2026-10-25' }, completed_at: NOW }),
+    ]
+    const c = shellCalendar(open, colored as never, today, false, 1, true, done)
+    expect(c.items?.['2026-10-03']).toEqual([{ id: 'eight', title: 'Eight' }, { id: 'nine', title: 'Nine' }, { id: 'urgent', title: 'Urgent', color: '#22AA66' }])
+    expect(c.items?.['2026-11-20']).toEqual([{ id: 'next', title: 'Next month' }])
+    expect(c.items?.['2026-12-31']).toBeUndefined()
+    // Completed ones only up to today, after the open ones.
+    expect(c.items?.['2026-10-01']).toEqual([{ id: 'did', title: 'Did it', done: true }])
+    expect(c.done).toEqual({ '2026-10-01': 1 })
+    expect(c.days?.['2026-10-03']).toBe(4)
+    // Locked: no titles.
+    expect(shellCalendar(open, colored as never, today, true, 1, true, done).items).toBeUndefined()
   })
 })
 
@@ -616,5 +655,12 @@ describe('the Project widget\'s saved views (widget-saved-view)', () => {
 
   it('locked: ids and counts only', () => {
     expect(shellViews(tasks, [view('b', '@today', 0)], ctx, true)).toEqual([{ id: 'b', count: 1, tasks: [] }])
+  })
+
+  it('names each row\'s project, since a view mixes them (widget-view-project, #3586)', () => {
+    const home = { id: 'p-home', name: 'Home', position: 0, created_at: 0, deleted_at: null } as unknown as Project
+    const rows = [task('in-home', { labels: ['l-today'], project_id: 'p-home' } as Partial<Task>), task('loose', { labels: ['l-today'] } as Partial<Task>)]
+    const [out] = shellViews(rows, [view('b', '@today', 0)], { ...ctx, projects: [home] }, false)
+    expect(Object.fromEntries(out.tasks.map((x) => [x.id, x.project ?? null]))).toEqual({ 'in-home': 'Home', loose: null })
   })
 })

@@ -43,6 +43,9 @@ export const sv: Vocabulary = {
     'this-quarter': ['detta kvartal', 'det här kvartalet', 'någon gång detta kvartal'], 'next-quarter': ['nästa kvartal', 'kommande kvartal', 'någon gång nästa kvartal'],
   },
   eveningWords: ['ikväll', 'i kväll'],
+  nowWords: ['nu'],
+  projectWords: ['projekt'],
+  labelWords: ['etikett'],
   morningWords: ['i förmiddag'],
   afternoonWords: ['i eftermiddag'],
   partWords: { morning: ['morgon', 'förmiddag', 'bitti'], afternoon: ['eftermiddag'], evening: ['kväll'] },
@@ -52,6 +55,7 @@ export const sv: Vocabulary = {
   thisBefore: ['denna', 'detta', 'kommande'],
   inWords: ['om'],
   oneWords: ['en', 'ett'],
+  countWords: { 'två': 2, tre: 3, fyra: 4, fem: 5, sex: 6, sju: 7, 'åtta': 8, nio: 9, tio: 10, elva: 11, tolv: 12 },
   units: {
     minute: ['minut', 'minuter', 'min'],
     hour: ['timme', 'timmar', 'tim'],

@@ -1,1 +1,0 @@
-- **A task never writes more than its own line into your vault.** A line break in a task's title or a project's name, which anyone in a shared project could set, added lines of their choosing to your Markdown files and Obsidian notes, and the next sync could take them for new tasks. It is now a space, in `ot vault` and in the Obsidian plugin.

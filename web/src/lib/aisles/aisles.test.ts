@@ -13,7 +13,7 @@ const section = (id: string, aisle: string | null, position: number, extra: Part
 describe('aisle vocabularies (reusable-lists D5)', () => {
   const files = readdirSync(dir).filter((f) => f.endsWith('.json'))
   it('has one file per app language', () => {
-    expect(files.sort()).toEqual(['de.json', 'en.json', 'es.json', 'fr.json', 'it.json', 'pt.json'])
+    expect(files.sort()).toEqual(['da.json', 'de.json', 'en.json', 'es.json', 'fr.json', 'it.json', 'pt.json', 'uk.json'])
   })
   for (const f of files) {
     it(`${f}: normalized keys of at most four words, known aisles only`, () => {
@@ -47,6 +47,54 @@ describe('placing a new item', () => {
     expect(aisleForTitle('Pain au chocolat', fr)).toBe('bakery')
     expect(aisleForTitle('Crème fraîche', fr)).toBe('dairy')
     expect(await loadVocabularies('xx')).toHaveLength(1)
+  })
+
+  it('loads Danish for da-DK with English as a fallback', async () => {
+    const da = await loadVocabularies('da-DK')
+    expect(da).toHaveLength(2)
+    expect(aisleForTitle('Sødmælk', da)).toBe('dairy')
+    expect(aisleForTitle('Milk', da)).toBe('dairy')
+  })
+
+  it.each([
+    ['2 kg gulerødder', 'produce'],
+    ['Friske blåbær', 'produce'],
+    ['Frosne blåbær 300 g', 'frozen'],
+    ['400 g blåbær på frost', 'frozen'],
+    ['2 poser ærter på frost', 'frozen'],
+    ['Tomater på dåse', 'pantry'],
+    ['Broccoli på frost', 'frozen'],
+    ['Ærter på dåse', 'pantry'],
+    ['Makrel på dåse', 'pantry'],
+    ['Tun i egen saft', 'pantry'],
+    ['Kakaomælk', 'drinks'],
+    ['Kølet kakaomælk', 'dairy'],
+    ['Rugbrød (2 stk.)', 'bakery'],
+    ['Toastbrød', 'bakery'],
+    ['Flute', 'bakery'],
+    ['2 flutes', 'bakery'],
+    ['SØDMÆLK, 1 l', 'dairy'],
+    ['500 g hakket oksekød', 'meat'],
+    ['Frosne grønne bønner 400 g', 'frozen'],
+    ['Flåede tomater', 'pantry'],
+    ['Æblejuice x2', 'drinks'],
+    ['2x køkkenruller', 'household'],
+    ['Tandtråd', 'personal'],
+  ] as const)('places Danish item %s in %s', async (title, aisle) => {
+    expect(aisleForTitle(title, await loadVocabularies('da-DK'))).toBe(aisle)
+  })
+
+  it('prefers specific Danish phrases over shorter matches', async () => {
+    const da = await loadVocabularies('da-DK')
+    expect(aisleForTitle('Grønne bønner', da)).toBe('produce')
+    expect(aisleForTitle('Frosne grønne bønner', da)).toBe('frozen')
+    expect(aisleForTitle('Gulerødder med black pepper', da)).toBe('produce') // Danish before the longer English phrase
+    expect(aisleForTitle('Tomater', da)).toBe('produce')
+    expect(aisleForTitle('Hakkede tomater', da)).toBe('pantry')
+  })
+
+  it.each(['', '  ', 'Fødselsdagskort', '2 poser', 'Hakket', 'Frosne'])('leaves %j without an aisle in Danish', async (title) => {
+    expect(aisleForTitle(title, await loadVocabularies('da-DK'))).toBeNull()
   })
 
   it('uses the first live section with the key, by position', () => {

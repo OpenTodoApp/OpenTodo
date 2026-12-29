@@ -1,1 +1,0 @@
-- **Swedish beyond the web app.** Email, push notifications, channel messages, the browser extension and the Android and iPhone apps are in Swedish too, and quick add reads Swedish dates, repeats and reminders: `imorgon kl 15`, `varje fredag`, `den 25 varje månad`, `påminn mig 30 min innan`.

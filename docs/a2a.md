@@ -3,7 +3,7 @@ title: Delegate tasks to an A2A agent
 summary: Let an agent account hand assigned tasks to a remote agent over the A2A protocol, read its replies in the task and stop it when needed.
 audience: admin
 section: Integrations
-specs: []
+specs: [a2a-dispatch]
 screens: []
 order: 41
 ---
@@ -19,7 +19,7 @@ Delegation is **off by default**. Nothing leaves the server until the server own
 
 ## 2. Connect an agent account (its owner)
 
-Create the agent account first ([agent accounts](mcp.md#agent-accounts)). Then, in **Settings → AI → Agent accounts**, choose **Manage** on the agent, open **Hand tasks to another service**, and fill in:
+Create the agent account first ([agent accounts](mcp.md#agent-accounts)). Then, in **Settings → AI → Agent accounts**, open the agent, open **Hand tasks to another service**, and fill in:
 
 - **Agent card address**: the HTTPS address of the remote agent's card, usually `https://agent.example/.well-known/agent-card.json`. OpenTodo fetches the card once to check it is an A2A 1.0 agent and to find its endpoint. Redirects to other hosts, and addresses on private networks, are refused.
 - **Remote agent token**: the credential the remote agent expects. OpenTodo stores it in `secrets/a2a.json` in the data directory. It is write-only: the settings never show it again, the API never returns it, and it never appears in logs or exports. To change it, type a new one and choose **Save token**.

@@ -1,6 +1,10 @@
 package agenttools
 
-import "context"
+import (
+	"context"
+
+	"github.com/OpenTodoApp/opentodo/internal/persons"
+)
 
 // Calendar events for agents (OpenSpec change calendar-event-edits, D8): a
 // read tool and one write tool that moves or renames an event. There is no
@@ -39,8 +43,18 @@ type EventItem struct {
 	Free         bool         `json:"free"`
 	Access       *EventAccess `json:"access,omitempty"`
 	Untrusted    EventText    `json:"untrusted_text"`
+	// People are the saved people in it (people-in-meetings D5).
+	People []EventPerson `json:"people,omitempty"`
+	// Guests are who the calendar names, to find People; an app never gets them.
+	Guests []persons.Guest `json:"-"`
 	// Undoable says the change can be undone by the user (an edit kept its undo).
 	Undoable bool `json:"-"`
+}
+
+// EventPerson is a saved person in an event.
+type EventPerson struct {
+	ID        string     `json:"id"`
+	Untrusted personText `json:"untrusted_text"`
 }
 
 // EventUpdate is a call of update_calendar_event.

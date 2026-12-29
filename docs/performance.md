@@ -106,7 +106,8 @@ The settings:
 | `search-keystroke` A keystroke in search, to the updated results (95th percentile) | ms | 100 | 200 | 150 | 150 |
 | `saved-view` A saved view of eight clauses, to the list | ms | 100 | 300 | — | — |
 | `complete-task` Completing a task in the 2,000-row list, from the click to the paint that shows the tick, as INP measures it (95th percentile) | ms | 100 | 200 | 150 | 150 |
-| `cursor-move` Moving the cursor with j or k, to the next frame (95th percentile) | ms | 50 | 150 | — | — |
+| `cursor-move` Moving the cursor with j or k, to the paint that shows it, as INP measures it (95th percentile) | ms | 75 | 200 | — | — |
+| `cursor-settle` The same move, to the frame after it and a task: the side panel has caught up (95th percentile) | ms | 300 | 300 | — | — |
 | `first-sync` First sync of a new device, sign-in to all 10,000 tasks on it, starting on the Inbox | s | 30 | 75 | 90 | 90 |
 | `first-sync-long-task` Longest main-thread task during that sync | ms | 200 | — | — | — |
 | `remote-edit` An edit on another device, painted here | ms | 1,000 | — | — | — |
@@ -121,7 +122,7 @@ The settings:
 | Metric | Unit | Server | Raspberry Pi 4 |
 | --- | --- | --- | --- |
 | `server-start` Start to healthy | ms | 2,000 | 8,000 |
-| `server-idle-rss` Memory when idle | MB | 60 | 240 |
+| `server-idle-rss` Memory when idle | MB | 65 | 240 |
 | `server-pull-rss` Peak memory during one device's first sync | MB | 150 | 600 |
 | `server-export-rss` Peak memory during the JSON export | MB | 110 | 440 |
 | `server-pull-page` A sync page of 1,000 operations (95th percentile) | ms | 80 | 320 |
@@ -133,6 +134,8 @@ The settings:
 | `server-db-size` The database file | MB | 150 | 150 |
 
 **The server's time limits are relative to the runner.** Each run also times a fixed reference workload, SQLite reads and JSON of 2,000 rows, with the same driver as the server (`internal/perf/reference_test.go`). A server limit in ms or s is multiplied by that run's reference time over its baseline (`reference` in `budgets.json`), so a runner twice as slow is allowed twice the time. The absolute limit × 1.5 holds on any runner. Memory and sizes stay absolute. `server-list-project` is 170 ms: its floor is SQLite's cost per row, and the same code read 95 to 161 ms on different runners ([#1656](https://github.com/OpenTodoApp/OpenTodo/issues/1656)).
+
+`server-idle-rss` is 65 MB: at start the server checks every file of the embedded web app against its signed list, which reads the whole app, about 9 MB, so the figure grows with the app. Five runs of one night spread over 1 MB, and the last nights read 57 to 61 MB, too close to the old 60 MB ([#3975](https://github.com/OpenTodoApp/OpenTodo/issues/3975)). The memory the check allocates while decoding is handed back to the system when it ends.
 
 ### With a year of note history
 

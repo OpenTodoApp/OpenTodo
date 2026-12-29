@@ -4,7 +4,7 @@
 // day's goal checks the day in as any check-in does, falling below it clears that
 // check-in. Pure functions of the local rows, like habitLog.ts.
 import { amountsOf, habitGoal, pieceFor } from './habits'
-import { planLog, planPastDay } from './habitLog'
+import { planBackToToday, planLog, planPastDay } from './habitLog'
 import { nameId, occurrenceId } from './ids'
 import { lineageOf } from './lineage'
 import type { Change } from './ops'
@@ -33,7 +33,8 @@ export interface AmountPlan {
 /**
  * The writes of an amount change on `date` from `device`: its own tally (never
  * below zero), and the check-in when the sum reaches the goal, or clearing it
- * when the sum falls below. Null for a habit without an amount or a future day.
+ * when the sum falls below; clearing today's makes the series due today again, as
+ * taking back a check-in does (planUncheck). Null for a habit without an amount or a future day.
  */
 export function planAmount(series: Task, tasks: readonly Task[], tallies: readonly HabitTally[], date: string, how: AmountChange,
   device: string, now: number, today: string): AmountPlan | null {
@@ -57,6 +58,7 @@ export function planAmount(series: Task, tasks: readonly Task[], tallies: readon
     if (Array.isArray(log)) changes.push(...log)
   } else if (amount < goal && record) {
     changes.push(...(planPastDay(series, tasks, date, 'clear', now, today) ?? []))
+    if (date === today) changes.push(...planBackToToday(series, tasks, today))
   }
   return { changes, amount, goal }
 }

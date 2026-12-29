@@ -85,10 +85,16 @@ export const SETTINGS_COPY = {
     },
     rows: {
       guide: { label: msg('Setup'), description: msg('Welcome, how you work, a start and your features.') },
-      // Today's focus style and Bento order (bento-daily-check D4): synced user_prefs, as in the Daily check's menu.
+      features: { label: msg('Features'), description: msg('Turn optional features such as Habits, Time sectors and Billing on or off.') },
+    },
+  },
+  // Today's focus style and Bento order (bento-daily-check D4): synced user_prefs, as in the Daily check's menu; on the Today page since settings-see-and-try.
+  'daily-focus': {
+    title: msg('Today’s focus'),
+    icon: 'star',
+    rows: {
       focus: { label: msg('Daily focus'), description: msg('Three tasks of any size, or a Bento: one Large, one Medium and one Small.') },
       order: { label: msg('Order'), description: msg('Frog does the Large task first; Summit warms up with the Medium one.') },
-      features: { label: msg('Features'), description: msg('Turn optional features such as Habits, Time sectors and Billing on or off.') },
     },
   },
   features: {
@@ -102,6 +108,8 @@ export const SETTINGS_COPY = {
       objectives: { label: msg('Objectives'), description: msg('Pin up to five quarterly and weekly objectives in Plan and the weekly review.') },
       // Goals (OpenSpec change goals): synced user_prefs.goals, off by default; off hides the space and trackers, never a goal.
       goals: { label: msg('Goals'), description: msg('Dated targets with progress derived from habits, projects, labels or a metric.') },
+      // People (OpenSpec change people): synced user_prefs.people, off by default; off never deletes a person.
+      people: { label: msg('People'), description: msg('The people in your life, and what is open with each of them.') },
       energy: { label: msg('Energy levels'), description: msg('Mark tasks Deep, Medium or Low and filter by the energy they need.') },
       billing: { label: msg('Billing'), description: msg('Mark tasks billable and write the text for the invoice.') },
       snippets: { label: msg('Billing snippets'), description: msg('Lines to reuse in billing texts, one per line.') },
@@ -272,6 +280,12 @@ export const SETTINGS_COPY = {
       destinations: { label: msg('Sidebar destinations'), description: msg("Drag or use a row's menu to reorder. Switched-on ones sit next to Inbox and Today.") },
     },
   },
+  // The phone tab bar's four places (tab-bar-places D1): the synced user_prefs.tab_bar.
+  'tab-bar': {
+    title: msg('Tab bar'),
+    icon: 'rows-2',
+    learnMore: 'settings/appearance',
+  },
   // How a task opens from a list (task-side-panel D1): the synced user_prefs.task_open.
   'task-details': {
     title: msg('Task details'),
@@ -284,6 +298,8 @@ export const SETTINGS_COPY = {
       click: { label: msg('Click a task to') },
       // #3311: the synced user_prefs.panel_page, shown while tasks open in the side panel.
       page: { label: msg('Double-click opens the page'), description: msg('Also Enter on the task the panel shows. Off keeps the task in the panel.') },
+      // task-fields D5: the synced user_prefs.task_fields.
+      fields: { label: msg('Fields'), description: msg('Always shows a field on every task; Hidden keeps it out of Add. Same on all your devices.') },
     },
   },
 
@@ -330,7 +346,7 @@ export const SETTINGS_COPY = {
     learnMore: 'settings/day-parts',
     rows: { group: { label: msg('Group by day part'), description: msg('Morning, Afternoon and This Evening; a task with a time goes to its part.') } },
   },
-  // Today's closed list (today-closed-list D5): the synced user_prefs.today_limit and today_done; Done today is also switched in Today's display options (today-show-completed).
+  // Today's closed list (today-closed-list D5): the synced user_prefs.today_limit and today_done; Done today is also switched in Today's display options (completed-everywhere).
   'today-limit': {
     title: msg('Today limit'),
     icon: 'list-checks',
@@ -422,6 +438,8 @@ export const SETTINGS_COPY = {
       // A native shell's rows (native-shells): no push service, the app schedules reminders.
       shell: { label: msg('Notifications through the app'), description: msg('Reminders are scheduled on this phone and shown without a push service.') },
       shellTitles: { label: msg('Include task titles'), description: msg('Off: reminders read "Reminder" until you open the app. Never with encryption.') },
+      // android-reminders-alarm-clock (#3661): every reminder armed as an alarm clock, for phones that hold reminders back.
+      shellOnTime: { label: msg('Ring on time'), description: msg('For phones that hold reminders back. Android lists them as alarms.') },
       // shell-push: the Android app as a push subscriber through the user's UnifiedPush app.
       shellPush: { label: msg('Deliver instantly through UnifiedPush') },
     },
@@ -503,13 +521,21 @@ export const SETTINGS_COPY = {
       keepDates: { label: msg('Keep dates in titles'), description: msg('"22 December Fix the car" is due on 22 December and keeps its whole title.') },
     },
   },
-  // The Android app's quick-add notification (android-quick-add-notification D1): the shell's switch for this phone.
-  'quick-add-notification': {
-    title: msg('Quick add notification'),
-    icon: 'bell',
-    description: msg('Add a task from the notification shade, in any app.'),
-    learnMore: 'android-app',
-    rows: { phone: { label: msg('On this phone') } },
+  // The fastest ways to add a task on this device (fastest-capture D2); the notification's switch is the shell's (android-quick-add-notification D1).
+  'fastest-capture': {
+    title: msg('Fastest on this device'),
+    icon: 'zap',
+    description: msg('Add a task without opening the app first.'),
+    rows: {
+      notification: { label: msg('Quick add notification'), keywords: ['android', 'notification', 'shade'] },
+      tile: { label: msg('Quick settings tile'), keywords: ['android', 'tile', 'shortcut'] },
+      widget: { label: msg('Home screen widget'), keywords: ['android', 'widget', 'launcher'] },
+      siri: { label: msg('Siri'), keywords: ['voice', 'shortcuts', 'iphone', 'ipad'] },
+      control: { label: msg('Control Center'), keywords: ['iphone', 'ipad', 'action button'] },
+      lock: { label: msg('Lock Screen'), keywords: ['iphone', 'ipad', 'widget'] },
+      extension: { label: msg('From the browser'), keywords: ['extension', 'chrome', 'firefox', 'edge'] },
+      buddy: { label: msg('From any app'), keywords: ['buddy', 'global shortcut', 'desktop'] },
+    },
     notices: { denied: msg('Android refused notifications for OpenTodo. Allow them in Android\'s settings.') },
   },
   // Default reminders (default-reminders D8): the synced user_prefs.reminder_default_*.
@@ -573,7 +599,9 @@ export const SETTINGS_COPY = {
     learnMore: 'settings/capture',
     rows: {
       bookmarklet: { label: msg('Bookmarklet'), description: msg('Drag <strong>Add to OpenTodo</strong> to your bookmarks bar, then click it on any page.') },
-      extension: { label: msg('Browser extension'), description: msg('For Chromium and Firefox, in the repository under {path}.') },
+      extension: { label: msg('Browser extension'), description: msg('For Firefox, and for Chrome, Edge, Brave and other Chromium browsers.') },
+      outlook: { label: msg('Outlook'), description: msg("Make an email a task. Download this server's add-in, then add it in Outlook from a file.") },
+      outlookHttp: { label: msg('Outlook'), description: msg('Outlook loads add-ins only from https. Open OpenTodo over https to download it.') },
       phone: { label: msg('On a phone'), description: msg("Install the app and use your phone's share menu.") },
     },
     notices: { copied: msg('Copied. Create a bookmark and paste it as the address.') },
@@ -639,7 +667,7 @@ export const SETTINGS_COPY = {
     rows: {
       server: {
         label: msg('On this server'),
-        description: { owner: msg('Let calendar apps sync with this server.'), member: msg('Ask the server owner to turn it on.') },
+        description: { owner: msg('Let calendar and contacts apps sync with this server.'), member: msg('Ask the server owner to turn it on.') },
       },
       address: { label: msg('Server address') },
       user: { label: msg('User name'), description: msg('Sign in with an app password, never your account password.') },
@@ -720,6 +748,18 @@ export const SETTINGS_COPY = {
       tooLong: msg('At most {n} characters'),
     },
   },
+  // Settings → Integrations → Your apps (your-apps): the other apps of the family, synced user_prefs.
+  'your-apps': {
+    title: msg('Your apps'),
+    icon: 'blocks',
+    description: msg('Apps you connect to OpenTodo add themselves here.'),
+    learnMore: 'settings/your-apps',
+    notices: {
+      invalid: msg('Use a web address, like https://read.example.com'),
+      duplicate: msg('Already on the list'),
+      full: msg('At most {n} apps'),
+    },
+  },
   // Settings → Integrations → Links to other apps (app-links): the person's schemes, synced user_prefs.
   'app-links': {
     title: msg('Links to other apps'),
@@ -756,11 +796,12 @@ export const SETTINGS_COPY = {
   },
   // keep-open-subtasks D1: what completing a parent does to its open subtasks.
   tasks: {
-    title: msg('Tasks'),
+    title: msg('Completing tasks'),
     icon: 'list-checks',
     learnMore: 'settings/tasks',
     rows: {
       completeSubtasks: { label: msg('Complete subtasks with parent') },
+      completeParent: { label: msg('Complete parent after subtasks') },
     },
   },
   'maps-user': {
@@ -1031,6 +1072,15 @@ export const SETTINGS_COPY = {
     },
     notices: { offline: msg('Offline: backups run on the server; the status below is the last one fetched.') },
   },
+  // Download a backup (backups "Download a backup from the browser"): the archive of a self-hosted server.
+  'backup-download': {
+    title: msg('Download a backup'),
+    icon: 'download',
+    description: msg('The whole server as it is now, in one file you can restore here or on another server.'),
+    learnMore: 'settings/backups',
+    rows: { archive: { label: msg('Server archive'), description: msg('Every account, task, note, file and setting, with all sign-in data. Keep it private.') } },
+    notices: { offline: msg('You are offline. The download needs a connection to the server.') },
+  },
   // Database storage (op-log-compaction D7): the database file and the notes compaction job.
   'database-storage': {
     title: msg('Database storage'),
@@ -1115,6 +1165,14 @@ export const SETTINGS_COPY = {
     description: msg('Each workspace has its own projects, labels and views, and its own people.'),
   },
   'workspace-identity': { title: msg('Name and colour'), icon: 'palette' },
+  // A workspace's own priority names (priority-names-per-workspace D3): personal, synced user_prefs.
+  'workspace-priorities': {
+    title: msg('Priorities'),
+    icon: 'flag',
+    description: msg('Your names for the levels in this workspace. Only you see them.'),
+  },
+  // The person's own look in a workspace (workspace-look D1); the title names the workspace.
+  'workspace-look': { title: msg('Look per workspace'), icon: 'palette', description: msg('Only for you, on all your devices. What you leave as it is follows Appearance.') },
   'workspace-members': {
     title: msg('Members'),
     icon: 'users',
@@ -1165,8 +1223,34 @@ export function pickText(text: CopyText | undefined, variant: string | undefined
 
 const entry = (id: SettingsCopyId): CardCopyEntry => SETTINGS_COPY[id]
 
+/**
+ * Which lines still show on the page (settings-see-and-try D4): a row's line on Features,
+ * the About page's, a line that changes with state, the few that say what a choice costs
+ * or where data goes, and a card's line where it leads a page the card is alone on.
+ * Every other line stays in the table for the settings search (its matches and the line
+ * under each result) but not on the page: the label, a choice's own words and the page's
+ * scope say it.
+ */
+export const SHOWN_CARDS: ReadonlySet<string> = new Set(['features', 'about', 'about-news', 'about-support'])
+export const SHOWN_LINES: ReadonlySet<string> = new Set([
+  'profile.picture', 'session.device', 'session.everywhere', 'password', 'location-reminders',
+  'workspace-danger.transfer', 'workspace-danger.delete', 'workspace-danger.leave',
+  'e2ee', 'email-inbox.address', 'backup-download.archive', 'server-archive.archive', 'outgoing-email.server',
+  'assistants.relay', 'assistants.relayConfirmReads', 'e2ee.routines',
+  // A rule the label cannot carry.
+  'date-time.dayStart', 'branding.name', 'branding.logo',
+  // How to use it: the syntax, the drag, the shortcut.
+  'quick-add.parse', 'capture.bookmarklet', 'data.import',
+  // A value: the domain passkeys are tied to.
+  'security.count',
+])
+export function lineShown(id: string, row?: string, text?: CopyText): boolean {
+  if (SHOWN_CARDS.has(id) || (text !== undefined && typeof text !== 'string')) return true
+  return SHOWN_LINES.has(row ? `${id}.${row}` : id)
+}
+
 /** A card's heading, line, Learn more and heading id, translated, to spread into SettingsSection. */
-export function cardCopy(id: SettingsCopyId, opts: CopyOptions = {}): { title: string; icon?: string; description?: string; learnMore?: string; headingId: string } {
+export function cardCopy(id: SettingsCopyId, opts: CopyOptions = {}): { title: string; icon?: string; description?: string; learnMore?: string; quiet?: true; headingId: string } {
   const e: CardCopyEntry = entry(id)
   const description = pickText(e.description, opts.variant, id)
   return {
@@ -1174,6 +1258,8 @@ export function cardCopy(id: SettingsCopyId, opts: CopyOptions = {}): { title: s
     ...(e.icon ? { icon: e.icon } : {}),
     ...(description !== undefined ? { description: t(description, opts.values) } : {}),
     ...(e.learnMore ? { learnMore: e.learnMore } : {}),
+    // The line still leads a page the card is alone on; under the card's own heading it goes.
+    ...(lineShown(id, undefined, e.description) ? {} : { quiet: true }),
     headingId: `${id}-heading`,
   }
 }
@@ -1189,7 +1275,7 @@ export function cardIcon(anchor: string): string | undefined {
 export function rowCopy<I extends SettingsCopyId>(id: I, row: RowsOf<I>, opts: CopyOptions = {}): { label: string; description?: string } {
   const r = entry(id).rows?.[row]
   if (!r) throw new Error(`settings copy ${id}: no row ${row}`)
-  const description = pickText(r.description, opts.variant, `${id}.${row}`)
+  const description = lineShown(id, row, r.description) ? pickText(r.description, opts.variant, `${id}.${row}`) : undefined
   return { label: t(r.label), ...(description !== undefined ? { description: t(description, opts.values) } : {}) }
 }
 

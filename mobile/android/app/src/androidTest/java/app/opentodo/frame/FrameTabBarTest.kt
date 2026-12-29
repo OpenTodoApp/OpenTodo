@@ -15,6 +15,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.longClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import app.opentodo.contract.ShellBarIcon
+import app.opentodo.contract.ShellBarItem
 import app.opentodo.contract.ShellTab
 import app.opentodo.kit.KitTheme
 import app.opentodo.kit.ProvideKit
@@ -38,7 +40,7 @@ class FrameTabBarTest {
 
     private fun show(ui: FrameUi, reduceMotion: Boolean = false) = compose.setContent {
         ProvideKit(theme, systemDark = false) {
-            FrameTabBar(ui, reduceMotion, onTap = { taps += "tap:${it.wire}" }, onHold = { taps += "hold:${it.wire}" }, onAdd = { taps += "add" })
+            FrameTabBar(ui, reduceMotion, onTap = { taps += "tap:${it.wire}" }, onHold = { taps += "hold:${it.wire}" }, onAdd = { taps += "add" }, onItem = { taps += "item:$it" })
         }
     }
 
@@ -53,6 +55,28 @@ class FrameTabBarTest {
     fun theDestinationsInThePersonsOrderWithProjectsLast() {
         show(bar().apply { tabs = listOf(ShellTab.UPCOMING, ShellTab.TODAY, ShellTab.INBOX) })
         assertEquals(listOf("frame-tab-upcoming", "frame-tab-today", "frame-tab-inbox", "frame-tab-projects"), order())
+    }
+
+    @Test
+    // tab-bar-places D6: the person's places, the open one from `navigated.barItem`; a built-in tab keeps its intent.
+    fun thePersonsPlaces() {
+        show(bar().apply {
+            bar = listOf(
+                ShellBarItem(id = "today", icon = ShellBarIcon.TODAY, name = "Today"),
+                ShellBarItem(id = "calendar", icon = ShellBarIcon.CALENDAR, name = "Calendar"),
+                ShellBarItem(id = "view:v1", icon = ShellBarIcon.VIEW, name = "Next few days"),
+                ShellBarItem(id = "projects", icon = ShellBarIcon.PROJECTS, name = "Projects"),
+            )
+            barItem = "view:v1"
+        })
+        assertEquals(listOf("frame-tab-today", "frame-tab-calendar", "frame-tab-view:v1", "frame-tab-projects"), order())
+        compose.onNodeWithTag("frame-tab-view:v1").assertIsSelected()
+        compose.onNodeWithTag("frame-tab-today").assertIsNotSelected()
+        assertEquals("Next few days", description("frame-tab-view:v1"))
+        assertEquals("Today, 5 tasks", description("frame-tab-today"))
+        compose.onNodeWithTag("frame-tab-calendar").performClick()
+        compose.onNodeWithTag("frame-tab-today").performClick()
+        assertEquals(listOf("item:calendar", "tap:today"), taps)
     }
 
     @Test

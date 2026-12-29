@@ -1,1 +1,0 @@
-- **Russian translation of the other surfaces: notifications, browser extension, Android and iPhone apps, emails and the weekly digest, notification channels and the Obsidian plugin.** The Russian catalog is now complete on every surface.

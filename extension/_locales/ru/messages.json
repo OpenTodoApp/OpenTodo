@@ -269,6 +269,10 @@
     "message": "Сначала сохраните адрес сервера.",
     "description": "A token was given before a server address."
   },
+  "tokenEmpty": {
+    "message": "Сначала вставьте токен.",
+    "description": "Check and save token was pressed with the token field empty."
+  },
   "tokenHttp": {
     "message": "Токены передаются только по https. Используйте адрес https (или localhost); страница добавления продолжит работать.",
     "description": "A token for a plain http address."
@@ -276,5 +280,13 @@
   "tokenAccess": {
     "message": "Для быстрого сохранения нужен доступ к адресу вашего сервера; браузер его не дал.",
     "description": "The browser did not grant access to the server address."
+  },
+  "sidebarTitle": {
+    "message": "OpenTodo",
+    "description": "Title of the extension's panel in Firefox's sidebar."
+  },
+  "sidebarNoServer": {
+    "message": "Укажите адрес своего сервера, чтобы видеть здесь свои списки.",
+    "description": "Firefox sidebar text before a server address is set."
   }
 }

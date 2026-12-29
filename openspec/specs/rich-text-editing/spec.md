@@ -370,7 +370,7 @@ A read of a task, project or note through the REST API SHALL return `body_versio
 - **THEN** the response is 409 `note_ahead`, nothing is written, and an append to the same note is still accepted
 
 ### Requirement: Outline of a note
-A task note, project note or standalone note with 3 or more top-level headings SHALL show its outline: the headings of levels 1 to 3 in document order, indented by level, with the heading currently at the top of the reading area marked and announced as the current location. Choosing a heading SHALL scroll the note to it and, in a note the user may edit, put the caret at its start. When the note's column is at least 52 rem wide the outline SHALL be a column beside the note that stays in view while the note scrolls, inside the existing scroller and never as a scroll region of its own; otherwise, and always in the docked task panel and in project notes, it SHALL be an **Outline** button in the note's top corner opening a menu of the headings. Notes with fewer than 3 headings SHALL show neither. The outline SHALL follow local and remote edits at once, SHALL work offline and on encrypted accounts from the local, decrypted document, and SHALL not be stored or synced, so offline behaviour and convergence of notes are unchanged.
+A task note, project note or standalone note with 3 or more top-level headings SHALL show its outline: the headings of levels 1 to 3 in document order, indented by level, with the heading currently at the top of the reading area marked and announced as the current location. Choosing a heading SHALL scroll the note to it and, in a note the user may edit, put the caret at its start. When the note's column is at least 52 rem wide the outline SHALL be a column beside the note that stays in view while the note scrolls, inside the existing scroller and never as a scroll region of its own; on the page of a standalone or daily note that column SHALL be one short mark for each heading, longer for a higher level, whose names show while the pointer or the focus is on it and are always there for assistive technology; otherwise, and always in the docked task panel and in project notes, it SHALL be an **Outline** button in the note's top corner opening a menu of the headings. Notes with fewer than 3 headings SHALL show neither. The outline SHALL follow local and remote edits at once, SHALL work offline and on encrypted accounts from the local, decrypted document, and SHALL not be stored or synced, so offline behaviour and convergence of notes are unchanged.
 
 #### Scenario: Jump to a section
 - **WHEN** a standalone note on a 1440 px screen has the headings "Flights", "Hotels" and "Days" and the user chooses "Days" in the outline column
@@ -391,6 +391,10 @@ A task note, project note or standalone note with 3 or more top-level headings S
 #### Scenario: Read-only
 - **WHEN** a viewer of a shared project chooses a heading in a project note's outline
 - **THEN** the note scrolls to the heading and focus moves to it, and the note stays read-only
+
+#### Scenario: Marks beside a note's page
+- **WHEN** the user points at the marks beside the note "Trip to Lisbon", which has four headings, on a 1440 px screen
+- **THEN** the four headings are listed beside their marks, the current one marked, and they go when the pointer leaves
 
 ### Requirement: Outline from the keyboard
 While a note with an outline has focus, `Ctrl+Shift+O` (`⌘+Shift+O` on a Mac) SHALL move focus to the outline column or open the outline menu; ↑ and ↓ SHALL move between headings, Home and End to the first and last, Enter SHALL go to the focused heading and Esc SHALL return focus to the note where it was. The shortcut SHALL be registered in the keyboard registry's editing section without a conflict and listed in the cheat sheet.
@@ -548,7 +552,7 @@ On a touch screen, a tap on a link in the notes editor SHALL open the link inste
 - **THEN** the caret is placed in the link and nothing opens
 
 ### Requirement: Markdown markers around the caret
-While the editor has focus and the caret (or the start of the selection) is inside text with bold, italic, strikethrough, inline code or a link, the editor SHALL show that span's Markdown markers around it in a muted tone: `**` for bold, `_` for italic, `~~` for strikethrough, `` ` `` for inline code, and `[` before and `](address)` after a link. On a heading line holding the caret, the editor SHALL show its `#` markers in the margin at the line's start. The markers SHALL disappear when the caret leaves the span or the editor loses focus. They SHALL be drawn only: they SHALL NOT be part of the note's text, its plain-text projection, the clipboard or its sync, and the caret SHALL NOT stop inside them. A read-only note SHALL NOT show them.
+While the editor has focus and the caret (or the start of the selection) is inside text with bold, italic, strikethrough, inline code or a link, the editor SHALL show that span's Markdown markers around it in a muted tone: `**` for bold, `_` for italic, `~~` for strikethrough, `` ` `` for inline code, and `[` before and `](address)` after a link. On a heading line holding the caret, the editor SHALL show its `#` markers in the margin at the line's start. The markers SHALL disappear when the caret leaves the span or the editor loses focus. At the start or end of a span the caret SHALL be inside it when text typed there takes that formatting and outside it otherwise, and the span's marker at the caret SHALL be drawn on the other side of the caret: `**word|**` while typing continues bold, `**word**|` while it is plain. The arrow key towards the end of the line (→, or ← in right-to-left text) at the end of a span that typing would continue SHALL step out of it, so that text typed next does not take that formatting, without moving the caret; where no such span ends at the caret the key SHALL move the caret as usual. They SHALL be drawn only: they SHALL NOT be part of the note's text, its plain-text projection, the clipboard or its sync, and the caret SHALL NOT stop inside them. A read-only note SHALL NOT show them.
 
 #### Scenario: Caret enters bold text
 - **WHEN** a note reads "take the **morning ferry**" and the user moves the caret into "morning"
@@ -565,6 +569,14 @@ While the editor has focus and the caret (or the start of the selection) is insi
 #### Scenario: Heading level
 - **WHEN** the caret is on a level-two heading
 - **THEN** `##` shows in the margin at the start of that line, and no other heading shows its markers
+
+#### Scenario: Stepping out at the end of a line
+- **WHEN** a note ends with the bold word "vet", the caret is after it showing `**vet|**`, and the user presses →
+- **THEN** the caret stays at the end of the line, the markers read `**vet**|`, and the space and words typed next are plain
+
+#### Scenario: Plain at the caret, marker before it
+- **WHEN** the caret is at the end of a link, or at the end of bold text after Bold was turned off at the caret
+- **THEN** the closing marker is drawn before the caret
 
 ### Requirement: Backspace undoes an input rule
 Right after an input rule changed the text (a Markdown shortcut such as `- `, `## ` or `**bold**`, or a smart typography replacement), pressing Backspace SHALL undo that rule and leave the characters exactly as they were typed, with the caret after them. Any other key, or moving the caret, SHALL end this, and Backspace SHALL then delete as usual.
@@ -775,3 +787,25 @@ Heading 1, 2 or 3 chosen from the editor's menus on a heading of that level SHAL
 #### Scenario: Not offered on normal text
 - **WHEN** the caret is in a paragraph
 - **THEN** Normal text is not offered
+
+### Requirement: Formatting the last word of a line from the row
+When Bold or Italic in the formatting row applies its formatting to a selection that ends at the end of its line, the editor SHALL place the caret at the end of the selection, outside the formatting just applied, so that text typed next is plain. A selection that ends anywhere else SHALL stay selected as before. Only the caret and the formatting of what is typed next change: the note's text, its sync and offline behaviour are unchanged.
+
+#### Scenario: Bold on the last word on a phone
+- **WHEN** a task's note reads "call vet", the user double-taps "vet" and taps Bold in the row, then types " now"
+- **THEN** the note reads "call **vet** now", with "now" plain
+
+#### Scenario: A word in the middle of a line
+- **WHEN** the user selects "vet" in "call vet now" and taps Bold in the row
+- **THEN** "vet" is bold and stays selected
+
+### Requirement: The formatting row shows what is on
+The formatting row's Bold, Italic, Link, Bullet list and Checklist controls SHALL show as pressed, and SHALL report it to assistive technology (`aria-pressed`), while their formatting applies at the selection: a mark when every selected character carries it, or, with nothing selected, when it is stored at the caret or carried by the text there; Bullet list when the caret's nearest list item is a bullet list's item without a checkbox, Checklist when it has one. The row SHALL read this again after every change of the editor, including a moved caret.
+
+#### Scenario: The caret in bold text
+- **WHEN** the row is shown and the caret moves from plain text into bold text
+- **THEN** Bold shows as pressed, and no longer does when the caret moves back
+
+#### Scenario: A checklist
+- **WHEN** the caret is in an item with a checkbox
+- **THEN** Checklist shows as pressed and Bullet list does not

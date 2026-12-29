@@ -34,6 +34,7 @@ A test reads the code and fails when a variable is read but missing here, or lis
 | `OPENTODO_BASE_URL` | unset, inferred from requests | `https://todo.example.com` | [Behind a reverse proxy](docker.md#behind-a-reverse-proxy) |
 | `OPENTODO_TRUSTED_PROXIES` | loopback and private networks | `cloudflare` | [Behind a reverse proxy](docker.md#behind-a-reverse-proxy) |
 | `OPENTODO_CORS_ORIGINS` | unset, off | `https://dash.example.com,http://localhost:5173` | [Calling the API from another site](../api.md#calling-the-api-from-another-site) |
+| `OPENTODO_UPGRADE_COPY` | `on` | `off` | [The copy before an upgrade](../backups.md#the-copy-before-an-upgrade) |
 | `OPENTODO_LOG_LEVEL` | `info` | `debug` | [Monitoring](README.md#6-monitoring) |
 
 `OPENTODO_BIND` in the `.env` next to `docker-compose.yml` is read by Compose, not by the server: it sets the host address the port is published on (default `0.0.0.0`).
@@ -50,8 +51,14 @@ A test reads the code and fails when a variable is read but missing here, or lis
 | `OPENTODO_OIDC_ISSUER` | unset (locks) | `https://auth.example.com/application/o/opentodo/` | [Single sign-on](sso.md#configuration-through-the-environment) |
 | `OPENTODO_OIDC_CLIENT_ID` | unset (locks) | `opentodo` | [Single sign-on](sso.md#configuration-through-the-environment) |
 | `OPENTODO_OIDC_CLIENT_SECRET` | unset (locks) | the client secret | [Single sign-on](sso.md#configuration-through-the-environment) |
+| `OPENTODO_OIDC_CLIENT_SECRET_FILE` | unset (locks) | `/run/secrets/oidc_secret`; not with `OPENTODO_OIDC_CLIENT_SECRET` | [Single sign-on](sso.md#configuration-through-the-environment) |
 | `OPENTODO_OIDC_DISPLAY_NAME` | unset (locks) | `Authentik` | [Single sign-on](sso.md#configuration-through-the-environment) |
+| `OPENTODO_OIDC_SCOPES` | unset (locks) | `openid email profile` | [Single sign-on](sso.md#configuration-through-the-environment) |
+| `OPENTODO_OIDC_ALLOW_PROVISION` | unset (locks) | `true` | [Single sign-on](sso.md#configuration-through-the-environment) |
 | `OPENTODO_OIDC_SSO_ONLY` | unset (locks) | `true` | [Single sign-on](sso.md#sso-only) |
+| `OPENTODO_OIDC_PROVIDER_LOGOUT` | unset (locks) | `true` | [Single sign-on](sso.md#signing-out) |
+| `OPENTODO_OIDC_SYNC_PICTURES` | unset (locks) | `true` | [Single sign-on](sso.md#profile-pictures-from-the-provider) |
+| `OPENTODO_OIDC_TRUST_MISSING_EMAIL_VERIFIED` | unset (locks) | `true`, only for a provider you control | [Single sign-on](sso.md#providers-without-email_verified) |
 
 ## Features
 

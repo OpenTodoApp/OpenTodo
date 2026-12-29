@@ -12,7 +12,7 @@ import { createTask, planCompanions, planNewTasks, planTask } from '../lib/ops'
 import { preferredPlacement } from '../lib/userPrefs'
 import { addTasksUndoable } from '../lib/pasteTasks'
 import { showBulkToast } from './bulk/toastStore'
-import { captureFiles, type CapturedFile, isEmptyShare, parseShare, proposedDescription, proposedOrigin, proposedTitle, titleFromFiles, type SharePayload } from '../lib/share'
+import { captureFiles, type CapturedFile, cutText, isEmptyShare, parseShare, proposedDescription, proposedOrigin, proposedTitle, titleFromFiles, type SharePayload } from '../lib/share'
 import { deleteInboxEntry, getInboxEntry, type SharedFile } from '../lib/shareInbox'
 import { Button, Checkbox, ErrorText, IconButton, Input, Kbd, SegmentedControl } from '../ui'
 import { Icon } from '../ui'
@@ -33,7 +33,27 @@ export const SHARE_KIND_KEY = 'opentodo.share.kind'
 type Kind = 'task' | 'note'
 
 /** How files come with this share: the hand-over store, the extension's message, lost on the way, or refused by the service worker. */
-export type ShareFiles = { inbox?: string | null; mode?: 'extension' | 'denied' | 'lost' | 'unverified' | null }
+export type ShareFiles = {
+  inbox?: string | null; mode?: 'extension' | 'denied' | 'lost' | 'unverified' | null; via?: 'outlook' | null
+  /** The email's plain text the Outlook add-in handed over (outlook-add-in D6), added only with its switch on. */
+  mailBody?: string | null
+}
+
+/** Where the add-in's open.html leaves the email's text for this screen, which removes it at once. */
+export const OUTLOOK_BODY_KEY = 'opentodo.outlookBody'
+/** The device's choice for "Add the email text", off until chosen. */
+export const OUTLOOK_BODY_PREF = 'opentodo.share.outlookBody'
+
+/** The handed-over text, read once and removed; cut to the share limit. */
+function takeOutlookBody(): string | null {
+  try {
+    const text = sessionStorage.getItem(OUTLOOK_BODY_KEY)
+    sessionStorage.removeItem(OUTLOOK_BODY_KEY)
+    return text?.trim() ? cutText(text) : null
+  } catch {
+    return null
+  }
+}
 
 // The payload lives in memory only, read once from the address bar before the auth
 // gate renders. The query string is then removed from the address bar and history so
@@ -46,7 +66,8 @@ if (typeof location !== 'undefined' && location.pathname.replace(/\/+$/, '') ===
   const q = new URLSearchParams(location.search)
   pending = parseShare(q)
   const mode = q.get('files')
-  pendingFiles = { inbox: q.get('inbox'), mode: mode === '1' ? 'extension' : mode === 'denied' || mode === 'lost' || mode === 'unverified' ? mode : null }
+  pendingFiles = { inbox: q.get('inbox'), mode: mode === '1' ? 'extension' : mode === 'denied' || mode === 'lost' || mode === 'unverified' ? mode : null, via: q.get('via') === 'outlook' ? 'outlook' : null }
+  if (pendingFiles.via === 'outlook') pendingFiles.mailBody = takeOutlookBody()
   if (location.search) history.replaceState(history.state, '', '/share')
 }
 
@@ -79,11 +100,74 @@ export function blobFromDataUrl(data: unknown, type: string): Blob | null {
  */
 function leave(to: Route) {
   const inbox = pendingFiles.inbox
+  const outlook = pendingFiles.via === 'outlook'
   setPendingShare(null)
   if (inbox) void deleteInboxEntry(indexedDB, inbox).catch(() => undefined)
+  // Opened by the Outlook add-in: its last page tells Outlook to close the window
+  // (outlook-add-in D3).
+  if (outlook) {
+    location.replace('/outlook/done.html')
+    return
+  }
   if (window.opener || history.length <= 1) window.close()
   // window.close() is ignored for windows a script did not open; then stay in the app.
   setTimeout(() => navigate(to, { replace: true }), 50)
+}
+
+/** `text` after the description, a blank line between. */
+function withText(description: string, text: string): string {
+  return description.trim() ? `${description.trimEnd()}\n\n${text}` : text
+}
+
+/** The description without `text` where withText put it; edits elsewhere are kept. */
+function withoutText(description: string, text: string): string {
+  if (description === text) return ''
+  const tail = `\n\n${text}`
+  const at = description.lastIndexOf(tail)
+  return at >= 0 ? description.slice(0, at) + description.slice(at + tail.length) : description
+}
+
+/** The extension's screenshot (design D10): once, from this page only, and only when the popup was opened for it. */
+function useExtensionScreenshot(on: boolean, setShared: (f: (s: SharedFile[]) => SharedFile[]) => void) {
+  useEffect(() => {
+    if (!on) return
+    let taken = false
+    function onMessage(e: MessageEvent) {
+      if (taken || e.source !== window || e.origin !== location.origin) return
+      const data = e.data as { type?: unknown; files?: { name?: unknown; type?: unknown; data?: unknown }[] } | null
+      if (data?.type !== 'opentodo-files' || !Array.isArray(data.files)) return
+      taken = true
+      // Tells the extension's injected script to stop posting.
+      document.documentElement.dataset.opentodoFiles = 'received'
+      const list: SharedFile[] = []
+      for (const f of data.files) {
+        const type = typeof f.type === 'string' ? f.type : ''
+        const blob = blobFromDataUrl(f.data, type)
+        if (blob) list.push({ name: typeof f.name === 'string' ? f.name : 'screenshot.png', type: blob.type, blob })
+      }
+      setShared((s) => [...s, ...list])
+    }
+    window.addEventListener('message', onMessage)
+    return () => window.removeEventListener('message', onMessage)
+  }, [on, setShared])
+}
+
+/**
+ * The email's text from the Outlook add-in (outlook-add-in D6): after the description
+ * while "Add the email text" is on, a choice the device remembers, off until chosen.
+ */
+function useMailBody(body: string | null) {
+  const [on, setOn] = useState(() => !!body && readString(OUTLOOK_BODY_PREF) === 'on')
+  return {
+    body,
+    on,
+    initial: (description: string) => (on && body ? withText(description, body) : description),
+    toggle: (next: boolean) => {
+      setOn(next)
+      writeString(OUTLOOK_BODY_PREF, next ? 'on' : 'off')
+      return (d: string) => (!body ? d : next ? withText(d, body) : withoutText(d, body))
+    },
+  }
 }
 
 export function ShareCapture() {
@@ -107,29 +191,7 @@ export function ShareCapture() {
       }
     }, () => undefined).finally(() => setReady(true))
   }, [files.inbox])
-  // The extension's screenshot (design D10): once, from this page only, and only
-  // when the popup was opened for it.
-  useEffect(() => {
-    if (files.mode !== 'extension') return
-    let taken = false
-    function onMessage(e: MessageEvent) {
-      if (taken || e.source !== window || e.origin !== location.origin) return
-      const data = e.data as { type?: unknown; files?: { name?: unknown; type?: unknown; data?: unknown }[] } | null
-      if (data?.type !== 'opentodo-files' || !Array.isArray(data.files)) return
-      taken = true
-      // Tells the extension's injected script to stop posting.
-      document.documentElement.dataset.opentodoFiles = 'received'
-      const list: SharedFile[] = []
-      for (const f of data.files) {
-        const type = typeof f.type === 'string' ? f.type : ''
-        const blob = blobFromDataUrl(f.data, type)
-        if (blob) list.push({ name: typeof f.name === 'string' ? f.name : 'screenshot.png', type: blob.type, blob })
-      }
-      setShared((s) => [...s, ...list])
-    }
-    window.addEventListener('message', onMessage)
-    return () => window.removeEventListener('message', onMessage)
-  }, [files.mode])
+  useExtensionScreenshot(files.mode === 'extension', setShared)
   const captured = useMemo(() => captureFiles(shared, limits?.max_file_bytes ?? null, formatBytes), [shared, limits])
   const listed = captured.files.filter((f) => !removed.has(f.key))
   const attach = demo || limits?.enabled === false ? [] : listed.filter((f) => !f.refused)
@@ -149,7 +211,8 @@ export function ShareCapture() {
   // A note reads the shared text as a quote with its source link (clip-to-note D1), without the link when it joins
   // the page's note, which has it already; text the person has not edited follows these choices.
   const proposal = (k: Kind, join = joins(k)) => (k !== 'note' ? proposedDescription(payload) : join ? clipAddition(clipText(payload), payload) || clipText(payload) : clipText(payload))
-  const [description, setDescription] = useState(() => proposal(kind))
+  const mail = useMailBody(files.mailBody ?? null)
+  const [description, setDescription] = useState(() => mail.initial(proposal(kind)))
   const retext = (next: string) => setDescription((d) => (d === proposal(kind) ? next : d))
   const choose = (k: Kind) => {
     retext(proposal(k))
@@ -317,6 +380,7 @@ export function ShareCapture() {
             }}
           />
         </label>
+        {mail.body && <Checkbox className="mt-2" checked={mail.on} onChange={(e) => setDescription(mail.toggle(e.target.checked))} data-share-mail-body label={t('Add the email text')} />}
         <div className="mt-3 block text-body">
           <span className="mb-1 block text-muted" aria-hidden>{t('Project')}</span>
           <ProjectPickerField label={t('Project')} projects={projects} value={projectId || null} onChange={(id) => setProjectId(id ?? '')} rankContext="capture.project" />

@@ -22,10 +22,11 @@
 // only when there are any. Narrower rows keep the title and one run of text under it.
 // The row is its own size container (`@container/row`), so every host gets the layout
 // its width allows; the rules are in index.css, "The property column".
+import { plannedMinutes } from '../lib/timeBlocks'
 import { isSample } from '../lib/sampleTasks'
 import { hueFor, Icon, LabelChips, ProgressRing, ReadAs, ToneText, Tooltip, TruncatedText, useOverflowing, type HueName, type IconName, type Tone } from '../ui'
 import { slotName, useSlotOf } from '../lib/slots'
-import { memo, type ReactNode, Suspense, use, useLayoutEffect, useMemo, useRef } from 'react'
+import { useContext, memo, type ReactNode, Suspense, use, useLayoutEffect, useMemo, useRef } from 'react'
 import { lazy } from '../lib/lazy'
 import { RowBlockContext } from './task-list/rowBlockContext'
 import { ProjectMark } from './ProjectMark'
@@ -38,7 +39,9 @@ import { formatMinutes } from '../lib/duration'
 import type { Progress } from '../lib/subtasks'
 import { streakLabel, type HabitStats } from '../lib/habits'
 import type { Label, Project, RowProperty, Task, Workspace } from '../lib/types'
-import { AssigneeChip } from './AssigneePicker'
+import { AssigneeChip, WaitingChip } from './AssigneePicker'
+import { RowPeopleChip, useRowPeople } from './people/TaskPeople'
+import { taskPeople, waitingOn } from '../lib/people'
 import { rowTakesTurns } from '../lib/rotation'
 import { useAttachmentCount, useCommentCount, useRowLink, useSharedProject } from './useCommentCounts'
 import { notYetEncrypted, useEncryption } from '../lib/e2ee'
@@ -72,6 +75,7 @@ import { sectorLabel } from '../lib/sectorNames'
 import { formatSpan, spanOf } from '../lib/span'
 import { usePendingDone } from '../lib/pendingDone'
 import { DOUBLE_CLICK_MS, type RowClickIntent } from './rowClick'
+import { WaitingOnThem } from '../lib/waitingOnThem'
 import { shortAddresses } from '../lib/shortAddress'
 import { startWords } from '../lib/startWords'
 
@@ -79,6 +83,8 @@ import { startWords } from '../lib/startWords'
 const RowDetails = lazy(() => import('./task-list/RowDetails'))
 // The notes preview of a board card (board-polish D6) and of a detailed row (detailed-row-notes D1): loaded with the first one shown.
 const CardNotes = lazy(() => import('./CardNotes'))
+// The picture cover of a board card (board-covers D5): loaded with the first board that shows covers.
+const CardCover = lazy(() => import('./CardCover'))
 const OneLineLabels = lazy(() => import('./OneLineLabels'))
 
 /** The project's name; in All workspaces after its workspace's mark, read out as "Family: House" (all-workspaces D8). */
@@ -247,6 +253,8 @@ interface MetaValues {
   streak: HabitStats | null
   badges: FieldBadge[]
   assignee?: ReactNode
+  /** Whom of People the task is with (task-shows-its-people D1), after the assignee. */
+  people?: ReactNode
   origin?: ReactNode
   project?: ReactNode
   /** The task's workspace (row-workspace-chip), only when the view shows it. */
@@ -259,7 +267,7 @@ interface MetaValues {
 
 /** How many items the line has to show (the project and the repeat mark are placed apart). */
 function metaItems(m: MetaValues): number {
-  return [m.sample, m.breadcrumb, m.date, m.hint, m.repeat, m.deadline, m.startText, m.estimate, m.energy, m.request, m.blockedBy > 0 || !!m.waitsFor, m.streak, m.badges.length > 0, m.assignee, m.origin, m.space, m.labels, m.counts, m.progress].filter(Boolean).length
+  return [m.sample, m.breadcrumb, m.date, m.hint, m.repeat, m.deadline, m.startText, m.estimate, m.energy, m.request, m.blockedBy > 0 || !!m.waitsFor, m.streak, m.badges.length > 0, m.assignee, m.people, m.origin, m.space, m.labels, m.counts, m.progress].filter(Boolean).length
 }
 
 /**
@@ -332,6 +340,7 @@ function CardMeta({ m }: { m: MetaValues }) {
       {m.project}
       {m.labels && <span data-row-labels="" className="inline-flex max-w-full min-w-0">{m.labels}</span>}
       {m.counts}
+      {m.people && <span data-row-people-cell="" className="inline-flex min-w-0 items-center gap-1 text-meta">{m.people}</span>}
       {m.assignee && <span data-row-assignee="" className="ms-auto inline-flex min-w-0 items-center gap-1 text-meta">{m.assignee}</span>}
     </div>
   )
@@ -388,6 +397,7 @@ function DetailedMeta({ m, priority, projectMark, labels, collapseEmpty }: { m: 
     m.request && <RequestWord key="request" status={m.request} />,
     m.energy && <EnergyWord key="energy" energy={m.energy} />,
     m.assignee && <span key="assignee" data-row-assignee="" className="inline-flex min-w-0 items-center gap-1 text-meta">{m.assignee}</span>,
+    m.people && <span key="people" data-row-people-cell="" className="inline-flex min-w-0 items-center gap-1 text-meta">{m.people}</span>,
     m.sample && <ToneText key="sample" data-sample="">{t('Sample')}</ToneText>,
     (m.blockedBy > 0 || m.waitsFor) && <BlockMark key="blocked" m={m} />,
     m.streak && <ToneText key="streak" icon="flame" data-streak="" data-at-risk={m.streak.overdue ? '' : undefined} label={streakLabel(m.streak)}>{m.streak.current}</ToneText>,
@@ -432,6 +442,8 @@ function RowLine({ m, projectMark, projectColumn, slotsOff }: { m: MetaValues; p
   const deadline = (rowItem: boolean) => m.deadline && <ToneText tone={DEADLINE_TONE[m.deadline.tone]} icon="hourglass" data-deadline="" data-row-item={rowItem ? '' : undefined} label={m.deadlineLabel}>{m.deadline.label}</ToneText>
   const rest = [
     // After the column, so it reads right after the estimate; a phone row hides the rest (precision-phone D2).
+    // Whom of People it is with (task-shows-its-people D1), first of the facts, under the title from 40 rem.
+    m.people && <span key="people" data-row-item="" data-row-people-cell="" className="inline-flex min-w-0 items-center gap-1 text-meta">{m.people}</span>,
     m.space && <WorkspaceChip key="workspace" workspace={m.space} rowItem />,
     m.request && <RequestWord key="request" status={m.request} rowItem />,
     m.energy && <EnergyWord key="energy" energy={m.energy} rowItem />,
@@ -483,6 +495,8 @@ export interface TaskRowProps {
   /** Display name of the assignee, given only for tasks in shared projects (task-assignment). */
   assignee?: string | null
   assignedToMe?: boolean
+  /** The names of the task's other people (multiple-assignees): the chip reads "Ben +1". */
+  assigneeOthers?: readonly string[]
   selected: boolean
   showProject: boolean
   depth?: number
@@ -593,6 +607,8 @@ export interface TaskRowProps {
   edge?: HueName
   /** A board card shows two lines of its notes as plain text (board-polish "Notes preview on cards"). */
   notes?: boolean
+  /** A board card shows its task's picture cover above the title (board-covers). */
+  cover?: boolean
   /** The urgency order's score chip (urgency-sort D4), leading the trailing group; list rows only. */
   score?: ReactNode
 }
@@ -700,10 +716,11 @@ function CompactRow({ task, date, time, today, selected, readOnly = false, proje
       {/* Named by its visible content (WCAG 2.5.3 Label in Name), in reading order; only "read-only" has no visible text. */}
       {time && <span data-plan-time className={`shrink-0 tabular-nums ${TONE_TEXT[ladderTone(date, today)] ?? 'text-muted'}`}>{formatTime(time)}</span>}
       {/* In a narrow column the title takes the first line and the time, estimate and priority the second. */}
-      <span className={`min-w-0 flex-1 ${large ? 'title-phone' : 'order-first basis-full truncate'} ${task.completed_at ? 'line-through' : ''}`}>{task.title || t('Untitled')}</span>
+      <span className={`min-w-0 flex-1 ${large ? 'title-phone' : 'order-first basis-full truncate'} ${task.completed_at && !task.skipped ? 'line-through' : ''}`}>{task.title || t('Untitled')}</span>
+      {task.completed_at && task.skipped ? <span className="sr-only">{t("Won't do")}</span> : null}
       {/* A span's place on this day (multi-day-tasks D3): "Day 2 of 3". */}
       {position && <span data-span-position className="shrink-0 text-hint tabular-nums text-muted">{t('Day {n} of {m}', { n: position.n, m: position.of })}</span>}
-      {task.estimate_minutes ? <span data-estimate className="shrink-0 text-hint tabular-nums text-muted">{formatMinutes(task.estimate_minutes)}</span> : null}
+      {plannedMinutes(task) ? <span data-estimate className="shrink-0 text-hint tabular-nums text-muted">{formatMinutes(plannedMinutes(task)!)}</span> : null}
       {/* The row's priority ring uses the priority colour and its accessible name. */}
       {priority && (
         <span data-priority={task.priority} className="inline-flex shrink-0 items-center">
@@ -750,7 +767,12 @@ function RowTitle({ title, shown = title, tone, waiting, undecryptable, unencryp
 
 /** A web address in the title reads short in the row only (inbox-row-polish D3); an undecryptable title is shown as it is. */
 function useShortTitle(title: string, undecryptable: boolean) {
-  return useMemo(() => undecryptable ? { text: title, shortened: false } : shortAddresses(title), [title, undecryptable])
+  const theirs = useContext(WaitingOnThem)
+  return useMemo(() => {
+    if (undecryptable) return { text: title, shortened: false }
+    const mine = theirs?.(title) ?? title, short = shortAddresses(mine)
+    return mine === title ? short : { ...short, shortened: true }
+  }, [title, undecryptable, theirs])
 }
 
 /** The marks beside a list row's title in one run on its first baseline (sidebar-brand-and-row-grid D3): smaller than the title, 12 px icons. */
@@ -801,7 +823,21 @@ function rowDeadline(task: Task, off: boolean, asDate: boolean, resolved: Resolv
   return { deadline: asDate ? { ...countdown, label: formatDate(task.deadline!, 'compact', resolved) } : countdown, deadlineLabel }
 }
 
-function FullRow({ task, contextual = false, project, labels = [], assignee, assignedToMe = false, selected, showProject, depth = 0, groupSeparator, progress, blockedBy = 0, held = false, waitsFor = null, habit = null, breadcrumb, hasChildren = false, collapsed = false, readOnly = false, onToggle, onOpen, selectOnClick, onOpenPage, onEditTitle, onEdit, onToggleCollapse, shape = 'row', timeColumn = false, slotsOff, actions = true, onMore, forceActions = false, onPointerDown, onContextMenu, onRowMenu, onGripDown, onGripClick, dropKey, dropIndicator = null, dropDepth, dropNote, dragging = false, ticked = false, showCheckbox = false, selectMode = false, onTick, hideFieldBadges = false, treeItem = false, implied, omitLabel, tracked: trackedProp, inline, motion, swipe = false, forceSwipe, hidden = NO_HIDDEN, workspace: space, logbook = false, expanded = false, onExpand, layout, edge, notes = false, score }: TaskRowProps) {
+/** The estimate item, with the tracked time beside it once there is some (time-tracking). */
+function rowEstimate(task: Task, tracked: number | undefined): MetaValues['estimate'] {
+  return tracked !== undefined
+    ? { text: plannedMinutes(task) ? <TrackedPair tracked={tracked} estimate={plannedMinutes(task)!} /> : trackedText(tracked, null), label: trackedLabel(tracked, plannedMinutes(task) ?? null), tracked: true }
+    : plannedMinutes(task) ? { text: formatMinutes(plannedMinutes(task)!), label: t('Estimate {minutes}', { minutes: formatMinutes(plannedMinutes(task)!) }), tracked: false } : null
+}
+
+/** The row's person: the assignee chip, or the person outside the app it waits on (people-outside-the-app D3). */
+function rowPerson(task: Task, assignee: string | null | undefined, me: boolean | undefined, others: readonly string[] | undefined) {
+  if (assignee && taskPeople(task).length) return <AssigneeChip id={taskPeople(task)[0]} name={assignee} me={me} turns={rowTakesTurns(task)} others={others} />
+  return waitingOn(task) ? <WaitingChip task={task} /> : null
+}
+
+
+function FullRow({ task, contextual = false, project, labels = [], assignee, assigneeOthers, assignedToMe = false, selected, showProject, depth = 0, groupSeparator, progress, blockedBy = 0, held = false, waitsFor = null, habit = null, breadcrumb, hasChildren = false, collapsed = false, readOnly = false, onToggle, onOpen, selectOnClick, onOpenPage, onEditTitle, onEdit, onToggleCollapse, shape = 'row', timeColumn = false, slotsOff, actions = true, onMore, forceActions = false, onPointerDown, onContextMenu, onRowMenu, onGripDown, onGripClick, dropKey, dropIndicator = null, dropDepth, dropNote, dragging = false, ticked = false, showCheckbox = false, selectMode = false, onTick, hideFieldBadges = false, treeItem = false, implied, omitLabel, tracked: trackedProp, inline, motion, swipe = false, forceSwipe, hidden = NO_HIDDEN, workspace: space, logbook = false, expanded = false, onExpand, layout, edge, notes = false, cover = false, score }: TaskRowProps) {
   const card = shape === 'card'
   // The row's layout (row-layouts D1): the list's own choice, else the account's; a card keeps its shape.
   const accountLayout = useAccountRowLayout()
@@ -848,9 +884,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
   const fieldDefs = useFieldDefs()
   const fieldsOf = useApplicableFields()
   // Tracked time joins the estimate: one item, `35m / 1h`, the tracked figure in the danger tone once over (time-tracking).
-  const estimate = hides('estimate') ? null : tracked !== undefined
-    ? { text: task.estimate_minutes ? <TrackedPair tracked={tracked} estimate={task.estimate_minutes} /> : trackedText(tracked, null), label: trackedLabel(tracked, task.estimate_minutes ?? null), tracked: true }
-    : task.estimate_minutes ? { text: formatMinutes(task.estimate_minutes), label: t('Estimate {minutes}', { minutes: formatMinutes(task.estimate_minutes) }), tracked: false } : null
+  const estimate = hides('estimate') ? null : rowEstimate(task, tracked)
   // Where the task came from (task-origin D7), quiet; an import's id is never shown (row-title-first-on-phones), nor a note's title, which the task's own title already repeats (note-tasks D2).
   const origin = hides('origin') ? null : rowOrigin(originOf(task))
   // Without an origin, the task's first link attachment takes its place, opening the page itself (row-link D1).
@@ -861,6 +895,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
   const workspace = useTaskWorkspace(task, showProject && !hides('project') && !space)
   const projectName = showProject && !hides('project') ? project?.name ?? (workspace ? workspaceLabel(workspace.name, workspace.default) : null) : null
   const hint = zoneHint(task.due)
+  const withPeople = useRowPeople(task) // whom of People it is with, read once for every row (task-shows-its-people D1)
   // A task without a do-on date shows its time sector in the date slot (time-sectors D4); a dated task never does.
   const sector = !task.due && !hides('date') ? sectorLabel(task.sector, logicalToday(), dt.resolved) : null
   const m: MetaValues = {
@@ -875,7 +910,8 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
     startText, someday: start === 'someday',
     estimate, energy: hides('energy') ? null : energyOf(task), request: project?.desk ? requestStatusOf(task) : null, blockedBy: done ? 0 : blockedBy, waitsFor: done ? null : waitsFor, streak: habit && !done ? habit : null,
     badges: hideFieldBadges ? [] : fieldBadges(task, fieldDefs, dt.resolved, fieldsOf),
-    assignee: assignee && task.assignee_id && !hides('assignee') ? <AssigneeChip id={task.assignee_id} name={assignee} me={assignedToMe} turns={rowTakesTurns(task)} /> : null,
+    assignee: hides('assignee') ? null : rowPerson(task, assignee, assignedToMe, assigneeOthers),
+    people: hides('assignee') || withPeople.length === 0 ? null : <RowPeopleChip people={withPeople} />,
     origin: null, space,
     labels: card ? <LabelChips labels={labels} omit={omitLabel} /> : <RowLineLabels labels={labels} omit={omitLabel} projectColumn={showProject && !hides('project')} />,
     counts: null,
@@ -908,7 +944,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
 
   const departing = motion === 'leave'
   // The tick the user just gave shows before the write comes back (list-rendering-at-scale D3).
-  const checked = usePendingDone(task) || departing
+  const checked = usePendingDone(task) || departing, wontDo = checked && !departing && !!task.completed_at && !!task.skipped // wont-do D4: a dash, no strike
   const rowRef = useRowHeight(departing)
   // In a long list's block (incremental-list-updates D5) the lists around the row are presentational: it says it is an item.
   const inBlock = use(RowBlockContext)
@@ -968,7 +1004,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
       style={depth ? { paddingInlineStart: rowIndent(depth) } : undefined}
       data-expanded={showDetails || undefined}
       data-row-layout={detailed ? 'detailed' : undefined} {...(card && edge ? { 'data-hue': edge, 'data-card-edge': '' } : {})}
-      className={`group relative flex items-start gap-2 rounded-control px-2 ${showDetails ? 'flex-wrap' : ''} ${card ? '' : '@container/row'} ${card && edge ? 'border-s-3 border-s-hue-solid' : ''} ${swipe ? 'touch-pan-y' : ''} transition-[opacity,transform,box-shadow] duration-(--duration-emphasis) ease-calm ${card ? 'py-2.5 border border-default bg-surface shadow-1 dark:bg-raised' : 'row-pad'} ${card || dragging || dropIndicator || inline || showDetails ? '' : 'row-offscreen'} ${dropIndicator === 'inside' ? feedback.inside : ''} ${ticked ? 'bg-accent-soft' : selected ? (card ? 'ring-1 ring-accent/50' : 'row-selected') : card ? '' : 'row-hover'} ${lift}`}
+      className={`group relative flex items-start gap-2 rounded-control px-2 ${showDetails || (card && cover) ? 'flex-wrap' : ''} ${card ? '' : '@container/row'} ${card && edge ? 'border-s-3 border-s-hue-solid' : ''} ${swipe ? 'touch-pan-y' : ''} transition-[opacity,transform,box-shadow] duration-(--duration-emphasis) ease-calm ${card ? 'py-2.5 border border-default bg-surface shadow-1 dark:bg-raised' : 'row-pad'} ${card || dragging || dropIndicator || inline || showDetails ? '' : 'row-offscreen'} ${dropIndicator === 'inside' ? feedback.inside : ''} ${ticked ? 'bg-accent-soft' : selected ? (card ? 'ring-1 ring-accent/50' : 'row-selected') : card ? '' : 'row-hover'} ${lift}`}
     >
       {(dropIndicator === 'before' || dropIndicator === 'after') && (
         // The drop position: a line with a dot at its start (task-list-presentation "Drag feedback").
@@ -980,8 +1016,8 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
       {dropIndicator && dropNote && (
         <span data-drop-note className={`pointer-events-none absolute end-2 z-raised rounded-control bg-accent px-1.5 text-meta text-on-accent ${dropIndicator === 'after' ? '-bottom-2.5' : '-top-2.5'}`}>{dropNote}</span>
       )}
-      {!card && (
-        // The leading slot ("One row anatomy", list-alignment D1): no width before the checkbox
+      {card ? cover && <Suspense fallback={null}><CardCover task={task} /></Suspense> : (
+        // A card's picture cover above its title (board-covers D5); a row's leading slot ("One row anatomy", list-alignment D1): no width before the checkbox
         // on a fine pointer, so checkboxes line up with the group bar in tree and flat views;
         // the chevron of a row with children hangs before the checkbox.
         <span className="row-lead flex h-5" data-leading-slot>
@@ -1002,7 +1038,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
           className={`group/check touch-target press-selected press-inset inline-flex items-center justify-center rounded-full pointer-fine:-m-0.5 pointer-fine:size-6 pointer-coarse:-m-3 ${onTick && !readOnly && (showCheckbox || ticked) ? 'invisible' : ''}`}
         >
           <span data-check-mark className={`flex h-5 w-5 items-center justify-center rounded-full border-2 transition-colors duration-(--duration-ui) ${checked ? 'bg-faint border-input text-on-accent' : `${PRIORITY_RING[task.priority]} group-hover/check:bg-success-soft`}`}>
-            {checked && <Icon name="check" size="xs" />}
+            {checked && <Icon name={wontDo ? 'minus' : 'check'} size="xs" />}
           </span>
         </button>
         {onTick && !readOnly && <RowTick name={name} ticked={ticked} showCheckbox={showCheckbox} onTick={onTick} />}
@@ -1017,8 +1053,8 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
           clickRow(e, onOpen)
         }}>
         <div className={card ? '' : 'flex min-w-0 items-baseline gap-2'} data-row-head>
-        <RowTitle title={task.title} shown={shortTitle.text} tone={checked ? (logbook ? 'text-muted' : 'text-faint line-through') : contextual || held || blockedBy > 0 || (waitsFor && !done) ? 'text-muted' : ''} waiting={!!waitsFor && !done}
-          undecryptable={undecryptable} unencrypted={unencrypted} measure={!inline && !departing} />
+        <RowTitle title={task.title} shown={shortTitle.text} tone={checked ? (logbook ? 'text-muted' : wontDo ? 'text-faint' : 'text-faint line-through') : contextual || held || blockedBy > 0 || (waitsFor && !done) ? 'text-muted' : ''} waiting={!!waitsFor && !done}
+          undecryptable={undecryptable} unencrypted={unencrypted} measure={!inline && !departing} />{wontDo && <span className="sr-only">{t("Won't do")}</span>}
         {!card && <RowMarks priority={detailed || hides('priority_details') ? null : priority} hiddenPriority={hides('priority_details') ? priority : null} m={m} counts={counts} />}
         </div>
         {task.description && (card ? notes : detailed && !hides('notes')) && <Suspense fallback={null}><CardNotes task={task} /></Suspense>}

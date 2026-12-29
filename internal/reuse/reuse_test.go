@@ -30,6 +30,18 @@ type vectors struct {
 		Attached []string                     `json:"attached"`
 		Losers   []string                     `json:"losers"`
 	} `json:"duplicates"`
+	Quantity []struct {
+		In       string `json:"in"`
+		Name     string `json:"name"`
+		Quantity string `json:"quantity"`
+		Lead     bool   `json:"lead"`
+	} `json:"quantity"`
+	Retitle []struct {
+		Current string  `json:"current"`
+		Typed   string  `json:"typed"`
+		State   State   `json:"state"`
+		Out     *string `json:"out"`
+	} `json:"retitle"`
 }
 
 func load(t *testing.T) vectors {
@@ -49,8 +61,8 @@ func load(t *testing.T) vectors {
 // one side only fails.
 func TestVectorCounts(t *testing.T) {
 	v := load(t)
-	got := []int{len(v.Normalize), len(v.Match), len(v.Duplicates)}
-	if want := []int{28, 15, 10}; !slices.Equal(got, want) {
+	got := []int{len(v.Normalize), len(v.Match), len(v.Duplicates), len(v.Quantity), len(v.Retitle)}
+	if want := []int{28, 18, 10, 22, 10}; !slices.Equal(got, want) {
 		t.Fatalf("vector counts %v, want %v", got, want)
 	}
 }
@@ -83,6 +95,26 @@ func TestDuplicateVectors(t *testing.T) {
 		}
 		if got := DuplicateLosers(c.Project, FromRows(c.Tasks), attached); !slices.Equal(got, c.Losers) {
 			t.Errorf("%s: losers %v, want %v", c.Name, got, c.Losers)
+		}
+	}
+}
+
+func TestQuantityVectors(t *testing.T) {
+	for _, c := range load(t).Quantity {
+		if got, want := SplitQuantity(c.In), (Parts{Name: c.Name, Quantity: c.Quantity, Lead: c.Lead}); got != want {
+			t.Errorf("SplitQuantity(%q) = %+v, want %+v", c.In, got, want)
+		}
+	}
+}
+
+func TestRetitleVectors(t *testing.T) {
+	for _, c := range load(t).Retitle {
+		got, ok := Retitle(c.Current, c.Typed, c.State)
+		switch {
+		case c.Out == nil && ok:
+			t.Errorf("Retitle(%q, %q, %s) = %q, want unchanged", c.Current, c.Typed, c.State, got)
+		case c.Out != nil && (!ok || got != *c.Out):
+			t.Errorf("Retitle(%q, %q, %s) = %q %v, want %q", c.Current, c.Typed, c.State, got, ok, *c.Out)
 		}
 	}
 }

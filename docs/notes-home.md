@@ -9,9 +9,9 @@ order: 16
 ---
 # Find, pin and start notes
 
-<picture><source srcset="images/notes-home-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/notes-home-light.webp" alt="The Notes page: Today with a field to add a line, two pinned notes as cards, then All notes, each with its first line and when it changed."></picture>
+<picture><source srcset="images/notes-home-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/notes-home-light.webp" alt="The Notes page: the Today sheet with a field to add a line, two pinned notes beside it, then the other notes as sheets."></picture>
 
-The search field is the first thing on the [Notes](notes.md) page. Press `/` to reach it from anywhere on the page.
+The search field is at the top of the [Notes](notes.md) page; on a phone, choose the magnifier. Press `/` to reach it from anywhere on the page.
 
 ## Searching
 
@@ -31,9 +31,11 @@ From any other screen, **New note** in the command palette opens the [Stream](no
 
 ## Pinned notes
 
-Choose **Pin** in a standalone note's menu (in the list, or in the note itself), or press `p` on a note in the list. Pinned notes are cards under **Pinned** at the top of the page, in the order of your Favourites; every note is still listed under **All notes**. Pinned notes are also listed under **Pinned** in the sidebar's Notes side, where a note's menu (or <kbd>Alt</kbd>+<kbd>↑</kbd> and <kbd>↓</kbd>) moves it up or down or unpins it. On a phone, a long press on a row opens its menu.
+Choose **Pin** in a standalone note's menu (in the list, or in the note itself), or press `p` on a note in the list. Pinned notes come first on the wall, with a pin at their foot, in the order of your Favourites; an open note has the pin at its top. They are also listed under **Pinned** in the sidebar's Notes side, where a note's menu (or <kbd>Alt</kbd>+<kbd>↑</kbd> and <kbd>↓</kbd>) moves it up or down or unpins it. On a phone, a long press on a note opens its menu.
 
-Pins are yours: in a shared project, other members do not see your pins. They sync to your other devices, offline included. A pinned note in the Trash leaves Pinned and comes back when you restore it. Searching or filtering hides the cards and shows one list. Older versions of the app keep your pinned notes and do not show them. Assistants can pin and unpin notes with `set_favourite` ([MCP](mcp.md)).
+Pins are yours: in a shared project, other members do not see your pins. They sync to your other devices, offline included. A pinned note in the Trash leaves Pinned and comes back when you restore it. While you search with words, the best match comes first, pinned or not.
+
+Scripts pin with `ot notes pin` ([CLI](cli.md#notes)) or [the API](api.md#pinning-a-note), and assistants with `set_favourite` ([MCP](mcp.md)).
 
 ## Notes nothing links to
 

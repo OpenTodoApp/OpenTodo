@@ -34,9 +34,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.opentodo.contract.ShellSidebarEntry
+import app.opentodo.contract.ShellSidebarStatus
+import app.opentodo.contract.ShellSyncSeverity
 import app.opentodo.kit.Glyph
 import app.opentodo.kit.GlyphIcon
 import app.opentodo.kit.Kit
+import app.opentodo.kit.SidebarIcon
+import app.opentodo.kit.SidebarIconImage
 import app.opentodo.kit.Tokens
 import app.opentodo.surfaces.list.hueColor
 
@@ -73,6 +77,26 @@ fun SidebarScreen(s: SidebarSurface, rail: Boolean, addLabel: String, onAdd: () 
                 items(v.menu, key = { "m:" + it.id }) { e -> Entry(e, v.selected == e.route, rail = false) { s.open(e.route) } }
             }
         }
+        if (!rail) v.status?.let { SyncLine(it) { s.syncNow() } }
+    }
+}
+
+/**
+ * The sync line (native-sidebar-sync), as the web sidebar's above its footer: only while the sync
+ * needs attention; a shaped icon and words say the severity, never the colour alone; a tap syncs now.
+ */
+@Composable
+private fun SyncLine(status: ShellSidebarStatus, onSync: () -> Unit) {
+    val kit = Kit.current
+    val error = status.severity == ShellSyncSeverity.ERROR
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = Tokens.Size.HIT_TARGET.dp).clip(RoundedCornerShape(Tokens.Radius.CONTROL.dp))
+            .clickable(role = Role.Button) { onSync() }.padding(horizontal = 8.dp)
+            .semantics(mergeDescendants = true) { contentDescription = status.a11y },
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        GlyphIcon(if (error) Glyph.ALERT else Glyph.HOURGLASS, kit.color(if (error) "danger" else "warning"), Modifier.size(14.dp))
+        BasicText(status.text, Modifier.weight(1f), style = kit.text(Tokens.Type.META, if (error) "danger" else "muted"), maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -137,7 +161,12 @@ private fun Entry(e: ShellSidebarEntry, selected: Boolean, rail: Boolean, onFold
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         val hue = hueColor(e.hue)
-        if (hue != null) Box(Modifier.size(8.dp).background(hue, CircleShape))
+        // A project's, label's or view's colour stands for its icon, as on the web; else the web's icon.
+        if (hue != null) {
+            Box(Modifier.width(20.dp), contentAlignment = Alignment.Center) { Box(Modifier.size(8.dp).background(hue, CircleShape)) }
+        } else if (!rail && SidebarIcon.known(e.icon)) {
+            SidebarIconImage(e.icon!!, kit.color(if (selected) "accentText" else "muted"), Modifier.size(18.dp))
+        }
         if (rail) {
             BasicText(e.title.take(1), Modifier.width(24.dp), style = kit.text(Tokens.Type.BODY, if (selected) "textStrong" else "text"))
             return@Row

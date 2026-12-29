@@ -18,7 +18,7 @@ const MARKS = 3
 export function TodayHabitsRow({ tasks, projects, today, place = 'top' }: { tasks: readonly Task[]; projects: readonly Project[]; today: string; place?: HabitsPlace }) {
   const taskOn = useTaskFeature()
   const opts = useHabitOptions()
-  const habits = useMemo(() => stripHabits(tasks, today).filter((h) => taskOn(h.task, 'habits')), [tasks, today, taskOn])
+  const habits = useMemo(() => stripHabits(tasks, today, opts).filter((h) => taskOn(h.task, 'habits')), [tasks, today, opts, taskOn])
   const marks = useMemo(() => {
     const rowsOf = habitRowsOf(tasks)
     const colours = new Map(projects.map((p) => [p.id, p.color]))

@@ -13,6 +13,7 @@ import { canEditTasks, roleOf } from '../sharing'
 import type { Label, Membership, Project, Section, Task } from '../types'
 import { isDeferred, isSomeday } from '../views'
 import { inMaintenance } from '../reviewCadence'
+import { assignedToOthersOnly, taskPeople, waitingOn } from '../people'
 
 /** A project with no completion for this long, and open tasks older than it, is stalled. */
 export const STALLED_DAYS = 21
@@ -84,9 +85,9 @@ export class MethodRules {
     return openBlockers(t, this.byId).length > 0
   }
 
-  /** Assigned to someone other than the user. */
+  /** Assigned to someone other than the user, or waiting on someone outside the app (people-outside-the-app D3). */
   delegated(t: Task): boolean {
-    return !!t.assignee_id && t.assignee_id !== this.input.me
+    return assignedToOthersOnly(t, this.input.me) || (!taskPeople(t).length && !!waitingOn(t))
   }
 
   /**
@@ -113,7 +114,7 @@ export class MethodRules {
     return inMaintenance(this.working.find((p) => p.id === projectId))
   }
 
-  /** Needs no next action (loop-next-structure D2, method-views "Projects that need no next action are not flagged"): never stalled, never without a next action. */
+  /** Needs no next action (loop-next-structure D2, method-views "Projects that need no next action have none"): never stalled, never without a next action, and no next action listed. */
   needsNoNext(projectId: string): boolean {
     return !!this.working.find((p) => p.id === projectId)?.no_next_action
   }
@@ -126,8 +127,9 @@ export class MethodRules {
     return [...(this.openTop.get(projectId) ?? [])].sort((a, b) => sectionRank(a) - sectionRank(b) || compareByPosition(a, b))
   }
 
-  /** The project's next action: its first actionable task in list order, or null. */
+  /** The project's next action: its first actionable task in list order, or null; none in a project that needs none (#3838). */
   nextActionOf(projectId: string): Task | null {
+    if (this.needsNoNext(projectId)) return null
     return this.inListOrder(projectId).find((t) => this.actionable(t)) ?? null
   }
 

@@ -15,12 +15,12 @@ import { anchorTarget } from './settingsIndex'
 import { storeWorkspaces } from '../lib/workspaces'
 
 /** The personal feature rows on Settings → Features, in order, before the workspace knows workspaces. */
-const FEATURE_SWITCH_IDS = ['objectives', 'goals', 'time-sectors', 'energy-levels', 'billing', 'habits', 'unlinked-mentions', 'formatting-button'] as const
+const FEATURE_SWITCH_IDS = ['objectives', 'goals', 'time-sectors', 'energy-levels', 'billing', 'habits', 'people', 'unlinked-mentions', 'formatting-button'] as const
 
 /** Every row once a workspace is known, in order: Plan, Work, Notes and habits (features-one-list D1). */
 const ALL_ROWS = ['feature-calendar', 'feature-routines', 'feature-reviews', 'objectives', 'goals', 'time-sectors',
   'feature-focus', 'feature-time-tracking', 'energy-levels', 'billing', 'feature-locations',
-  'feature-notes', 'habits', 'unlinked-mentions', 'formatting-button'] as const
+  'feature-notes', 'habits', 'people', 'unlinked-mentions', 'formatting-button'] as const
 
 const ws = (role: 'owner' | 'member', features: Record<string, boolean>) =>
   storeWorkspaces([{ id: 'w-p', name: 'Personal', icon: '', color: '', default: true, role, ownerId: 'u1', features, members: [], groups: [] }])

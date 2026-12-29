@@ -5,7 +5,7 @@
 import type { IconName, ConfirmSpec, PickerSpec } from '../../ui'
 import { msg, stripIsolates, translatedMap } from '../../lib/i18n'
 
-export type EntryKind = 'command' | 'task' | 'project' | 'label' | 'view' | 'settings' | 'filter' | 'note'
+export type EntryKind = 'command' | 'task' | 'project' | 'label' | 'view' | 'settings' | 'filter' | 'note' | 'person'
 
 /** What a command may ask for after it is picked; the palette shows it in place. */
 export type Step =
@@ -25,6 +25,8 @@ export interface Entry {
   icon?: IconName
   /** A catalogue icon drawn instead of `icon` once known (a saved view's own, sidebar-polish D4); `icon` is the fallback. */
   catalogueIcon?: string
+  /** Whose face is drawn instead of `icon`. */
+  face?: { id: string; name: string }
   shortcut?: string
   /** Words the entry also matches on, never shown (the old name of a renamed page). */
   keywords?: string
@@ -51,7 +53,7 @@ export function labelOf(e: Entry): string { return stripIsolates(e.label) }
 
 /** Section headings of the palette (keyboard-shortcuts / search-and-command-palette: Recent, Tasks, Projects, Labels, Views, Commands, Settings). */
 export const KIND_GROUP = translatedMap<EntryKind>({
-  command: msg('Commands'), task: msg('Tasks'), project: msg('Projects'), label: msg('Labels'), view: msg('Views'), settings: msg('Settings'), filter: msg('Views'), note: msg('Notes'),
+  command: msg('Commands'), task: msg('Tasks'), project: msg('Projects'), label: msg('Labels'), view: msg('Views'), settings: msg('Settings'), filter: msg('Views'), note: msg('Notes'), person: msg('People'),
 })
 
 export function groupOf(e: Entry): string {
@@ -59,7 +61,7 @@ export function groupOf(e: Entry): string {
 }
 
 export const KIND_ICON: Record<EntryKind, IconName> = {
-  command: 'chevron-right', task: 'circle', project: 'hash', label: 'tag', view: 'filter', settings: 'settings', filter: 'filter', note: 'notebook-pen',
+  command: 'chevron-right', task: 'circle', project: 'hash', label: 'tag', view: 'filter', settings: 'settings', filter: 'filter', note: 'notebook-pen', person: 'users',
 }
 
 export function isStep(v: unknown): v is Step {

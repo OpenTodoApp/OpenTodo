@@ -213,10 +213,22 @@
   "tokenNoServer": {
     "message": "Primer desa l’adreça del servidor."
   },
+  "tokenEmpty": {
+    "message": "Primer enganxa un token.",
+    "description": "Check and save token was pressed with the token field empty."
+  },
   "tokenHttp": {
     "message": "Els tokens només viatgen per https. Fes servir una adreça https (o localhost); la pantalla de captura continua funcionant."
   },
   "tokenAccess": {
     "message": "El desat directe necessita accés a l’adreça del teu servidor; el navegador no l’ha concedit."
+  },
+  "sidebarTitle": {
+    "message": "OpenTodo",
+    "description": "Title of the extension's panel in Firefox's sidebar."
+  },
+  "sidebarNoServer": {
+    "message": "Indica l’adreça del teu servidor per veure aquí les teves llistes.",
+    "description": "Firefox sidebar text before a server address is set."
   }
 }

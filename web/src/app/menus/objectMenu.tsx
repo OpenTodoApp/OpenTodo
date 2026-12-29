@@ -81,6 +81,11 @@ export interface Appearance {
 export function appearanceItem(a: Appearance): ActionItem {
   return { kind: 'step', id: 'appearance', label: t('Appearance'), icon: 'palette', step: {
     title: t('Appearance'),
+    // The icon grid (eight 36 px cells, 302 px with gaps) and a 13-dot colour row
+    // need more than the 240–288 px menus that hold this step: at the menu width
+    // the dots overlapped and the grid scrolled sideways (#3822). 22 rem leaves
+    // room for the insets and the grid's own scrollbar; the menu list stays narrow.
+    ...(a.icon ? { width: 'sm:w-[22rem]' } : {}),
     render: (done, back) => (
       <div data-appearance-step>
         {a.colour && <ColourChoice value={a.colour.value} none={a.colour.none} onPick={(hex) => { void a.colour!.pick(hex); if (!a.icon) done() }} />}

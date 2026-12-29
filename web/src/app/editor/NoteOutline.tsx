@@ -10,8 +10,7 @@ import { Icon, Menu, MenuCloseContext } from '../../ui'
 
 export type OutlineEntry = Pick<OutlineItem, 'level' | 'text'>
 /** Where the outline may show (D2): a column when the room is wide enough, else the menu; always the menu. */
-/** 'none': the page's margin lists the headings (notes-atlas D3), so the note draws no outline of its own. */
-export type OutlinePlace = 'auto' | 'menu' | 'none'
+export type OutlinePlace = 'auto' | 'menu'
 
 /** One outline line's height in the column, for the "+n more" cut. */
 export const LINE_PX = 30
@@ -71,7 +70,7 @@ export function OutlineColumn({ ref, items, current, onGo, onEscape, menuOpen, o
       <ol className="note-outline__list">
         {listed.map((e, i) => (
           <li key={i}>
-            <button type="button" data-outline-item aria-current={i === current ? 'location' : undefined} onClick={() => onGo(i)}
+            <button type="button" data-outline-item aria-current={i === current ? 'location' : undefined} data-level={e.level} onClick={() => onGo(i)}
               className={`note-outline__item ${INDENT[e.level]} ${i === current ? 'font-medium text-accent' : e.level === 1 ? 'text-default' : 'text-muted'}`}>
               <span className="truncate">{label(e)}</span>
             </button>

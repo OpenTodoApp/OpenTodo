@@ -151,10 +151,11 @@ ot list                        # every open task, soonest first
 ot list --project Home         # one project (name or id), subtasks under their parent
 ot list --parent 3f1d          # the direct subtasks of a task
 ot list --completed            # most recently completed first
+ot list --project Home --completed   # that project's, most recent first (--all: open and completed)
 ot list --all --limit 20       # open and completed
 ot list --completed-after 2026-10-05 --completed-before 2026-10-12   # completed that week
 ot list --someday              # parked in Someday
-ot list --anytime              # no due date, deadline or start
+ot list --anytime              # no due date, deadline or start, nor a task above with one
 ot list --blocked --project Home   # waiting for an open task
 ot list --available                # what can be done now: not blocked, not waiting for an earlier step
 ot list --sector this-week         # planned for this week without a date; carried: periods that ended
@@ -198,6 +199,7 @@ ot edit bins --no-rotate                             # stop taking turns
 | Flag | Meaning |
 | --- | --- |
 | `--project <name-or-id>` | Project; `none` (edit) takes the task out of its project (into the Inbox while it has no date) |
+| `--section <name-or-id>` | Section of the task's project (the `--project` given, or the one it is in); `none` (edit) takes it out of its section |
 | `--parent <ref>` | Make the task a [subtask](#subtasks) of an open task, by id or unique id prefix; `none` (edit) moves it back to the top level |
 | `--due <when>` | `YYYY-MM-DD`, `today`, `tomorrow` or an English weekday name (next occurrence; `monday` on a Monday means next week); `none` (edit) clears the date |
 | `--time HH:MM` | Due time, 24-hour; with `ot add` and no `--due` the date is today |
@@ -220,7 +222,7 @@ ot edit bins --no-rotate                             # stop taking turns
 | `--location <where>` | A saved location's name (case-insensitive) or id, sent with its current name, address and coordinates; or `lat,lon`; `none` (edit) clears it. An unknown name exits 1 before any write |
 | `--remind <phrase>` | `ot add` only, repeatable: a reminder without the reminder word, either an offset (`"30 min before"`, `"1 day before"`, `"2 hours after"`), a due-time phrase (`"at due time"`) or a moment (`"at 9"`, `"tomorrow at 9"`, `"20 Oct at 9"`). It is resolved like a quick-add reminder: relative to the task's due time (09:00 for a date-only due), or absolute in your local time zone when the task has no due date. An offset on an undated task waits for a due date, and the command says so |
 | `--natural` | `ot add` only: read the title like the app's [quick add](quick-add.md): dates and times, `#project`, `@label`, `p1`–`p4`, `+30m`, `30m/2h` (time spent and an estimate), `every …` rules and `remind me …` reminders, in nine languages, and `~deep`, `~medium`, `~low` while your account has Energy levels on; an `http` or `https` address is attached to the task as a link and leaves the title. Explicit flags win over what the line says; an unknown `#name` stays in the title |
-| `--done` | `ot add` only: [log a win](today-limit.md#log-a-win), a task created already completed now by you in the one request, so it counts in Completed and your statistics like any completion. `--repeat` and `--remind` are usage errors with it (a win does not repeat or remind), and with `--natural` a rule or reminder phrase in the title is left out |
+| `--done` | `ot add` only: [log a win](today-limit.md#log-a-win), a task created already completed now by you in the one request (with an agent token, created and then completed in two), so it counts in Completed and your statistics like any completion. `--repeat` and `--remind` are usage errors with it (a win does not repeat or remind), and with `--natural` a rule or reminder phrase in the title is left out |
 | `--lang <codes>` | Languages for `--natural` and `--remind`, e.g. `de,en`. Default: the language of `LC_ALL`, `LC_MESSAGES` or `LANG`; English is always active |
 | `--no-default-reminder` | `ot add` and `ot edit`: add no [default reminder](default-reminders.md). Without it, a command that sets a due date asks the server for your default reminder (`?default_reminder=true`); `--remind` (or a `remind me …` phrase with `--natural`) also leaves it out, since you chose your own. With an `agent` token the server always applies your defaults |
 | `--idempotency-key <key>` | `ot add` only: a retry with the same key returns the same task, see [Retry-safe creates](#retry-safe-creates). Reminders send `<key>.r1`, `<key>.r2`, …, so a retry also converges to one set of reminders |
@@ -229,10 +231,22 @@ ot edit bins --no-rotate                             # stop taking turns
 
 `--natural` uses the same grammar as the web app, pinned by shared test cases, with two differences because `ot` cannot read your preferences: weeks start on Monday (`next week`), and numeric dates such as `3/11` follow the first language (day first in German, month first in English) rather than your date-format setting.
 
+### Add from anywhere on a Mac
+
+A Shortcut can open a one-line box from any app with a key, the way quick entry works in other task apps, and hand the line to `ot add --natural`:
+
+1. Install `ot` with Homebrew and run `ot login` once in Terminal.
+2. In the Shortcuts app, make a shortcut with two actions: **Ask for Input** (Text), then **Run Shell Script** with **Pass Input** set to **as arguments** and the script `/opt/homebrew/bin/ot add --natural "$1"` (`/usr/local/bin/ot` on an Intel Mac; `which ot` shows the path).
+3. Allow scripts once in **Shortcuts → Settings → Advanced → Allow Running Scripts**.
+4. In the shortcut's details, **Add Keyboard Shortcut**, for example **⌃⌥Space**.
+
+Press the keys in any app, type `Call the dentist Friday 10am #home`, and press Return: the task lands as it would from the app's quick add. Escape closes the box without adding anything. The task is in your account the moment the command returns; without a connection the command fails and nothing is kept.
+
 ### Complete, reopen, delete
 
 ```bash
 ot done 8c2a 3f1d          # one or more references
+ot done 8c2a --completed-at 2026-10-04   # done that day; on a completed task, corrects its time
 ot reopen 8c2a
 ot rm 8c2a                 # asks on a terminal
 ot rm 8c2a --yes           # required off a terminal and with --json
@@ -304,9 +318,20 @@ ot project archive Garden [--undo]
 ot project rm Garden [--yes]
 ```
 
-In a [reusable list](reusable-lists.md), `ot add Milk --project Groceries` reopens a ticked-off Milk instead of adding a second one, or finds it already open; it prints the item's id and says "reopened" or "already on the list" on stderr. `--new` always adds a new task.
+In a [reusable list](reusable-lists.md), `ot add Milk --project Groceries` reopens a ticked-off Milk instead of adding a second one, or finds it already open; it prints the item's id and says "reopened" or "already on the list" on stderr. `ot add "Milk 2 l" --project Groceries` matches Milk too and gives it the [quantity](reusable-list-quantities.md). `--new` always adds a new task.
 
 Projects are referenced by name (case-insensitive), full id or unique id prefix. `ot project list` shows every workspace's projects with a WORKSPACE column and each project's FLOW (`parallel`, `sequential` or `area`, see [Sequential projects and areas](project-flows.md)), and STATUS `archived` or `maintenance` ([Review intervals and maintenance](review-intervals.md)); `--workspace` narrows it to one. `--parent` makes a [sub-project](projects.md#sub-projects): it takes an open project, follows that project's workspace and goes last among its sub-projects; a project can't move under itself or one of its own sub-projects. `--json` output carries `parent_id`.
+
+### Sections
+
+```bash
+ot section list --project Work           # in their order; --json for scripts
+ot section add "Testing" --project Work  # last in the project; prints its id
+ot add "Write tests" --project Work --section "To do"
+ot edit 3f1d --section Testing           # --section none takes it out
+```
+
+A section is named by its name (case-insensitive), full id or unique id prefix, and only among the sections of the task's project: a section of another project is not found, two sections with the same name ask for the id, and the Inbox has none. `--dry-run` shows the resolved `section_id`. Moving a task to another project without `--section` takes it out of its section.
 
 ## Labels
 
@@ -327,6 +352,7 @@ Labels are referenced by name (case-insensitive, a leading `@` is ignored), full
 ot notes                                   # every note, newest change first (same as ot notes list)
 ot notes list --source task --project Home # note, task, project or all; --standalone is --source note
 ot notes list --label work --limit 20
+ot notes list --pinned                     # only the notes you pinned
 ot notes search plumber                    # every word in the title or text, title matches first
 ot notes show 3fa1                         # the text, then text appended that no device merged yet
 ot notes links Trip                        # what the note links to and what links to it
@@ -335,13 +361,14 @@ ot notes add "Meeting" --body-file agenda.md       # or --body-file - for standa
 ot notes edit 3fa1 --title "Wi-Fi at home" --project none --label none
 ot notes edit 3fa1 --body-file notes.md            # replaces the text, see below
 ot notes append Meeting "- decided: ship Friday"   # adds at the end, replaces nothing
+ot notes pin 3fa1 Trip                     # first in the app's Notes, for you only; unpin takes it back
 ot notes rm 3fa1 [--yes]                   # to the Trash
 ot notes to-task "Call the plumber"        # a task with the note's title, text, project and labels; prints its id
 ot task note 8c2a                          # a task's note as Markdown
 ot task note 8c2a --set "New plan" | --file plan.md | --file - | --append "- called, no answer" | --clear
 ```
 
-A note `<ref>` is a full id, a unique id prefix, a title (ignoring case) or a unique title prefix; an ambiguous one changes nothing and exits 2 with the candidates. `ot notes show` accepts the id of a task or project note from the list too; `edit`, `append`, `rm` and `to-task` act on standalone notes, and `ot task note` on a task's note (a task id, unique id prefix or title). The list prints KIND (`note`, `task`, `project`; `task (done)` and `project (archived)` are marked), id prefix, title (`Untitled note` when a note has none), project and when its text last changed; `ot notes search` adds a MATCH column with the text around the first match. Search runs on your machine over the notes the server returned, with the matching of the app: every word must occur in the title or the text, case and accents ignored, a quoted phrase as one, `OR` in capitals between alternatives and `title:` or `text:` to look in one field (`ot notes search 'ferry OR train'`); title matches first. `ot notes links <ref>` (a note, or a task or project, with or without a note) prints two lists: what its text links to (`[Title](?note=<id>)`, `?task=`, `?project=`; `(not found)` for something missing, in the Trash or not yours) and the notes that link to it, newest change first. It is worked out on your machine from the notes the server returned, so it works with an unlocked encrypted account; a locked one stops with `encryption_enabled` (exit 5).
+A note `<ref>` is a full id, a unique id prefix, a title (ignoring case) or a unique title prefix; an ambiguous one changes nothing and exits 2 with the candidates. `ot notes show` accepts the id of a task or project note from the list too; `edit`, `append`, `rm` and `to-task` act on standalone notes, and `ot task note` on a task's note (a task id, unique id prefix or title). The list prints KIND (`note`, `task`, `project`; `task (done)` and `project (archived)` are marked), id prefix, title (`Untitled note` when a note has none), project and when its text last changed; `ot notes search` adds a MATCH column with the text around the first match. Search runs on your machine over the notes the server returned, with the matching of the app: every word must occur in the title or the text, case and accents ignored, a quoted phrase as one, `OR` in capitals between alternatives and `title:` or `text:` to look in one field (`ot notes search 'ferry OR train'`); title matches first. `ot notes links <ref>` (a note, or a task or project, with or without a note) prints two lists: what its text links to (`[Title](?note=<id>)`, `?task=`, `?project=`, `?person=`; `(not found)` for something missing, in the Trash or not yours, and for people with a token that may not read them) and the notes that link to it, newest change first. It is worked out on your machine from the notes the server returned, so it works with an unlocked encrypted account; a locked one stops with `encryption_enabled` (exit 5).
 
 Text is Markdown. What a note shows is its text followed by anything appended that no device has merged into it yet; the next device that opens the note turns the Markdown into formatted content. **A replacement** (`edit --body`, `edit --body-file`, `task note --set`, `--file` and `--clear`) carries the version `ot` read: when someone changed the note in the app after that (or another write came first), the server refuses it with `body_changed`, exit 1, and nothing changes. Read it again and retry. A note too long for its plain text to sync is refused with `note_ahead`: edit it in the app, or append. **An append** (`ot notes append`, `ot task note --append`) never replaces anything, so it is safe while someone edits the same note on a phone: every device adds the text at the end once. A note holds at most 100 appends no device has merged yet (`too_many_appends`). `ot task note` takes one of `--set`, `--file`, `--append` and `--clear` per call; two exit 2 before anything is sent.
 
@@ -438,6 +465,45 @@ ot slots rm 7f3a [--yes]                                      # its tasks stay o
 ```
 
 `--date` takes `YYYY-MM-DD`, `today`, `tomorrow` or a weekday name (default today); `--for` a length from 15 minutes to 8 hours in 15-minute steps (default `30m`). `put` adds the tasks at the end of the slot and, in the same batch, sets each one's date to the slot's day without a time and takes it out of your other slots of that day; a slot holds at most 20 tasks, and a task you may not edit (a viewer of its project) is refused with `forbidden` and nothing changes. `add`, `put` and `rm` write, so `--dry-run`, `--read-only` and token scope apply (a `read` or `agent` token exits 5). `--json` prints the [`slot`](#machine-readable-help-ot-schema) objects; an encrypted account's titles are ciphertext and the table shows `(encrypted)`.
+
+## People
+
+The [people you keep](people.md) and the open tasks with each:
+
+```bash
+ot people                                                     # id, name, phone, email
+ot people show "Marco Bianchi"                                # how to reach them, what you keep, the next meetings, the open tasks by group
+ot people add "Marco Bianchi" --phone "+49 30 5550 142" --about "Plumber" [--email A] [--remember text] [--nickname N] [--pin] [--birthday 1986-01-05] [--date "Wedding=06-20"] [--gifts text] [--circle Family]
+ot people edit 7f3a --email marco@example.com                # only what you give changes
+ot people notes "Marco Bianchi"                               # the notes that link to him, newest change first
+ot people link "Marco Bianchi" 9c1e --waiting                 # or --talk, --lent, --borrowed; without one, something about them
+ot people unlink "Marco Bianchi" 9c1e
+ot people delete 7f3a [--yes]                                 # the tasks stay
+ot people edit 7f3a --lives-in Lisbon --timezone Europe/Lisbon --detail "Shoe size=39"
+ot people tie "Marco Bianchi" Ines sibling                    # Ines is his sibling; shows on both
+ot people untie "Marco Bianchi" Ines
+ot people same                                                # pairs who may be the same person
+ot people merge "Marta Ferri" 7f3a [--yes]                     # the second becomes part of the first
+ot people meetings [--on tomorrow]                            # who you meet that day, and what is good to know before
+ot people due                                                 # whom it is time to hear from, and the days of the next month
+ot people heard "Marco Bianchi" [--on yesterday]              # you were in touch
+ot people edit "Marco Bianchi" --every month                   # a rhythm of his own; none for never, circles for as his circles
+ot people pause "Marco Bianchi" [--until 2027-03-01]          # not due before then; also a number of days, week, month or year (default a week)
+ot people resume "Marco Bianchi"
+ot people archive "Marco Bianchi" [--undo]                    # out of the lists, with everything kept; ot people --archived lists them
+ot people edit 7f3a --died 2021-05-03                         # or 2021, or yes when you do not know the day
+ot people export [-o people.vcf]                              # vCards for an address book; with a name, only that person
+ot people remind "Marco Bianchi" [--before 7] [--day Wedding]  # a yearly task that reminds you of his birthday, or another day; --off takes it away
+ot people circles                                             # your circles, their rhythm and who is in them
+ot people circle Family --every week [--color #c2410c]        # make or change one; --name renames it
+ot people circle "Berlin, too long" --lives-in Berlin --quiet 90 [--in Friends] [--open any] [--birthday 30]   # fills itself with who meets all of it
+ot people uncircle Family [--yes]                             # the people stay
+ot people contacts --address contacts.icloud.com --user A       # who is in your address book; asks for an app password
+ot people contacts lovelace --address S --user A --add          # add who matches (--add --all: everybody not there yet)
+ot people contacts lovelace --address S --user A --update       # take over what changed for who is already there (--update --all: everybody but who is known by name alone)
+```
+
+A person is an id, id prefix or the exact name; a task an id, id prefix or title. `--phone` and `--email` can repeat and replace the ones of that kind; so do `--date`, `--circle` and `--detail`, and an empty value takes them away. A day without the year is `MM-DD`. A circle with a condition fills itself and has no rhythm; an empty value takes a condition away, and without any the circle holds the people you put in it again. `--waiting` makes the task wait on them and removes its assignees. Every command needs a full token: a `read` or `agent` token exits 5, reading included. `--json` prints the [`person`, `person_detail`, `person_tasks`, `person_ties`, `circle`, `people_same` and `people_due`](#machine-readable-help-ot-schema) objects. On an encrypted account names are decrypted after `ot encryption unlock`, while what a tie is shows only in the app; add, change and merge people, and choose whom a task waits on, in the app.
 
 ## Objectives
 
@@ -547,13 +613,17 @@ The note tools work through the bridge too: `create_note`, `update_note` and `ap
 ```bash
 ot vault init ~/Notes/Tasks [--adopt]
 ot vault init ~/Notes --whole        # a whole Obsidian vault: folders are projects
+ot vault init ~/space/Tasks --format silverbullet   # SilverBullet attributes and pages
+ot vault init ~/space --whole --format silverbullet [--tag ot]   # tagged lines on any page
 ot vault sync [<dir>] [--dry-run] [--read-only] [--take-over] [--allow-trash] [--json]
 ot vault status [<dir>] [--json]
-ot vault watch [<dir>] [--take-over]
+ot vault watch [<dir>] [--take-over] [--quiet <duration>]
 ot vault notes on|off [--vault <dir>]
 ```
 
 A whole vault changes only task lines in your notes. A sync that would trash more than 20 tasks at once, or take out more than 20 lines of tasks deleted in the app, stops with `vault_trash`, exit 2, and changes nothing; `--allow-trash` runs it. See [Markdown vault](vault.md#a-whole-obsidian-vault).
+
+`--format silverbullet` writes SilverBullet attributes (`[due: "2026-12-21"]`, the id as `[ot: "…"]`) and keeps a project's page beside its sub-projects' folder. With `--whole` it makes a SilverBullet space a vault whose lines tagged `#ot` (or the `--tag` you name) are tasks, on any page; nothing else of a page changes. `watch --quiet` reads a changed file only once it has not been saved for that long (1s, 10s in a SilverBullet vault). See [Markdown vault](vault.md#in-silverbullet) and [Tagged lines on any page](vault.md#tagged-lines-on-any-page).
 
 `ot vault notes` works offline and only changes the folder's state: `on` (the default for a new vault) writes every note on the next sync, `off` stops syncing `Notes/` and leaves its files. See [Markdown vault](vault.md#notes).
 
@@ -568,13 +638,13 @@ Every command accepts `--json`. Stdout then holds only JSON, with the same field
 | `done`, `reopen`, `rm` | `task_result` (one reference) or an array of them: the task plus `ref` (what you typed) and `status` (`completed`, `reopened`, `deleted` or `unchanged`) |
 | `project list` / `add`, `rename`, `archive`, `rm` | array of `project` / `project` |
 | `token list` / `create` / `revoke` | array of `token` / `token_created` (`{token, secret}`) / `token` |
-| `notes list`, `notes search` | array of `note`: `{kind, id, title, project_id, project, label_ids, updated_at, body_version, encrypted}`, `search` adds `snippet` (`[{text, mark}]`) |
+| `notes list`, `notes search` | array of `note`: `{kind, id, title, project_id, project, label_ids, updated_at, body_version, encrypted}`, with `pinned`, `template` or `shelved` when true; `search` adds `snippet` (`[{text, mark}]`) |
 | `notes show`, `add`, `edit`, `task note` | `note_text`: `{kind, id, title, text, appends, body_version, project_id, label_ids, encrypted}` |
 | `notes links` | `note_links`: `{kind, id, title, links: [{kind, id, title, available}], linked_from: [{kind, id, title}]}` |
 | `notes append`, `task note --append` | `note_append`: `{entity, entity_id, append_id, body_version}` |
 | `task occurrences` | `occurrences`: `{series_id, rule, capped, occurrences: [{date, time?, tz?, state, record_id?, due?}]}` |
 | `task occurrence` | `task`: the occurrence's record |
-| `notes rm` / `notes to-task` | `note_result` (the `note` plus `ref` and `status`) or an array of them / `task` |
+| `notes rm`, `pin`, `unpin` / `notes to-task` | `note_result` (the `note` plus `ref` and `status`) or an array of them / `task` |
 | any write command with `--dry-run` | `dry_run` |
 | any failure | `error`: `{"error":{"code":"…","message":"…","exit":N}}` |
 

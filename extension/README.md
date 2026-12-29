@@ -6,6 +6,7 @@ A small Manifest V3 extension for Chromium-based browsers and Firefox 128+ that 
 - **Add to OpenTodo** in the context menu of pages, selections, links and images stores what was clicked in `storage.session` and opens the popup in the same tick (`action.openPopup()`); where that fails, the capture screen opens directly.
 - **Clip to note in OpenTodo** in the context menu of pages and selections opens the capture screen on Note (`kind=note`): the selection as a quote, the page as a source link (OpenSpec change clip-to-note).
 - **Add screenshot to OpenTodo** captures the visible tab and posts the PNG into the server's capture screen, as before (needs the optional access to the server's origin).
+- Firefox's sidebar shows the app on the server (`sidebar.html` until a server is set; the background script points the panel at the server's origin, a top-level page, so the server's framing refusal stands). The Chrome package declares no sidebar (OpenSpec change extension-sidebar).
 - A message open in Gmail or Outlook on the web (`mail.js`): the subject from the tab title, the permalink and id from the address, the sender from one `executeScript` on the click. Never the message body; no permission for any mail host.
 
 ## Two modes
@@ -32,6 +33,7 @@ Quick save needs a `full` or `admin` token over `https` (or `http://localhost` /
 | `mail.js` | Pure: Gmail and Outlook recognition, the header selector table |
 | `settings.js` | Pure: where settings live, which addresses may get a token, what each scope allows |
 | `share-url.js` | Pure: server URL validation, the `/share` URL, the screenshot message |
+| `sidebar.html`, `sidebar.css`, `sidebar.js` | Firefox's sidebar before a server is set |
 | `options.html`, `options.js` | Server address, mode, token (check, save, forget), screenshot permission |
 | `_locales/` | Texts in six languages (`locales.test.js` checks keys and placeholders) |
 | `build.mjs` | Builds both packages; refuses host permissions, content scripts or a version missing from `CHANGELOG.md` |
@@ -56,10 +58,8 @@ Keep `share-url.js` in step with `web/src/lib/share.ts` (limits and the `/share`
 1. Bump `version` in `manifest.src.json` and add the matching entry at the top of `CHANGELOG.md` (the build fails otherwise).
 2. If the brand mark changed, regenerate the icons with `make brand-icons` (they are rendered from `web/src/ui/icons/brand.svg`, never edited by hand; `make test-extension` fails while they are stale).
 3. `make extension`: tests, both packages, no lint error.
-4. Chrome Web Store: upload `dist/opentodo-browser-extension-chrome.zip`; paste the listing from `store/listing.<lang>.md` per language; answer the privacy tab and the permission justifications from `store/privacy.md`; upload the shots listed in `store/screenshots.md`.
-5. addons.mozilla.org: upload `dist/opentodo-browser-extension-firefox.zip` with the same texts; the review notes are `store/privacy.md`.
+4. The packages: after the release of a final tag, the `extension-stores` job sends the Firefox package to addons.mozilla.org (Firefox desktop only, the `CHANGELOG.md` entry as release notes, `store/privacy.md` as notes for the reviewer) and the Chrome package to the Chrome Web Store, each only when the version is newer than what the store has or is reviewing ([RELEASING.md](../RELEASING.md)). A release whose `manifest.src.json` version did not change sends nothing.
+5. By hand, when they changed: the listing from `store/listing.<lang>.md` per language, the privacy tab and permission justifications from `store/privacy.md`, and the shots listed in `store/screenshots.md`. The stores' APIs send only the package. Without the job's secrets, or when it warns, upload `dist/opentodo-browser-extension-chrome.zip` and `-firefox.zip` by hand.
 6. The listings are live and linked from `docs/capture.md` and the README; keep both links working.
-
-The stores follow the extension's own version, not the app's releases: a release whose `manifest.src.json` version did not change needs no upload. When it changed, upload both packages after the release is published (steps 4 and 5), so the store versions match the zips attached to the release.
 
 CI builds and lints both packages on every push and attaches both zips to tagged releases.

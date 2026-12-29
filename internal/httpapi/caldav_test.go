@@ -231,7 +231,7 @@ func TestDavRootDiscovery(t *testing.T) {
 		t.Fatal(err)
 	}
 	resp.Body.Close()
-	if resp.StatusCode != 200 || resp.Header.Get("DAV") != "1, 3, calendar-access, extended-mkcol" || !strings.Contains(resp.Header.Get("Allow"), "PROPFIND") {
+	if resp.StatusCode != 200 || resp.Header.Get("DAV") != "1, 3, calendar-access, extended-mkcol, addressbook" || !strings.Contains(resp.Header.Get("Allow"), "PROPFIND") {
 		t.Fatalf("root OPTIONS: %d %v", resp.StatusCode, resp.Header)
 	}
 	// Behind a trusted proxy the Location follows the forwarded host and scheme.

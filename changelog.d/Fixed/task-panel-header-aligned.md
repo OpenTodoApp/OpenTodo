@@ -1,1 +1,0 @@
-- **The task panel's header lines up.** The checkbox, the title, Focus, the task menu and Close now sit on one line in the middle of the header, with the same margin on both sides and icons of one size. Before, the buttons sat below the title and the header had more room above than below.

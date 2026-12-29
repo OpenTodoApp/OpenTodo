@@ -15,7 +15,7 @@ When the assistant proposes changes, nothing changes until you apply them. Until
 
 ## Its own shape
 
-A proposal that moves tasks within one week shows as a **calendar**: the days, the tasks already on them and the proposed ones marked. One that creates a project shows as an **outline**, and one that sets places as a **map**. **List** switches to the lines, with the same checkboxes. <kbd>Enter</kbd> applies and <kbd>Esc</kbd> discards in every shape.
+A proposal that moves tasks within one week shows as a **calendar**: the days, the tasks already on them and the proposed ones marked. One that creates a project shows as an **outline**, and one that sets places as a **map**. A street address the assistant proposes is looked up already then and gets its pin from the server's [address search](locations-and-places.md#set-a-location) while maps are on, and the name of a saved location links it, or a new saved location is proposed for it; an address the search cannot place stays as written, without a pin. **List** switches to the lines, with the same checkboxes. <kbd>Enter</kbd> applies and <kbd>Esc</kbd> discards in every shape.
 
 ## Edit an item
 

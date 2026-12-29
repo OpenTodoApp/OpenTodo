@@ -7,7 +7,7 @@ import 'fake-indexeddb/auto'
 import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../lib/db'
-import { applyOps, createProject, createTask, resetDeviceId } from '../lib/ops'
+import { applyOps, createProject, createTask, resetDeviceId, updateProject } from '../lib/ops'
 import type { User } from '../lib/types'
 import { click, key, render, minWidthPx, type, waitFor } from '../ui/test-utils'
 import { createNote } from '../lib/noteOps'
@@ -393,6 +393,23 @@ describe('hosted in the native frame', () => {
     await r.unmount()
   })
 
+  it('keeps the native sheet out of a reusable list, whose add suggests its ticked items (#3602)', async () => {
+    const shop = await createProject({ name: 'Shopping' })
+    await updateProject(shop, { reusable: true })
+    const work = await createProject({ name: 'Work' })
+    const chrome: { addTask?: boolean }[] = []
+    const off = setFrameOut({ chrome: (c) => void chrome.push(c), setting: () => {} })
+    setFrameState({ available: true, setting: true, hosted: true, insetBottom: 64 })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await act(async () => { navigate({ view: 'project', id: work }) })
+    await waitFor(() => chrome.at(-1)?.addTask === true, 'the native sheet on a list')
+    await act(async () => { navigate({ view: 'project', id: shop }) })
+    await waitFor(() => chrome.at(-1)?.addTask === false, 'the web sheet on a reusable list')
+    await act(async () => { navigate({ view: 'today' }) })
+    off()
+    await r.unmount()
+  })
+
   it('leaves out its tab bar and add button, keeps the room the native bar takes, and answers its taps', async () => {
     const chrome: { shown: boolean; minimised: boolean; add: boolean; addTask?: boolean; projects?: boolean }[] = []
     const offOut = setFrameOut({ chrome: (c) => void chrome.push(c), setting: () => {} })
@@ -440,6 +457,17 @@ describe('hosted in the native frame', () => {
     expect(document.querySelector('[data-app-frame]')!.hasAttribute('inert')).toBe(false)
     await act(async () => { setFrameState({ available: true, setting: true, hosted: true, insetBottom: 0 }) })
     await waitFor(() => !!document.querySelector('#sidebar'), 'the web sidebar back')
+    await r.unmount()
+  })
+
+  it('keeps the page clear of the frame\'s rail when it is drawn under it (#3622)', async () => {
+    width = 1024
+    setFrameState({ available: true, setting: true, hosted: true, insetBottom: 0, sidebar: true, insetStart: 96 })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => !!document.querySelector('[data-app-frame]'), 'the page')
+    expect((document.querySelector('[data-app-frame]') as HTMLElement).style.marginInlineStart).toBe('96px')
+    await act(async () => { setFrameState({ available: true, setting: true, hosted: true, insetBottom: 0, sidebar: true }) })
+    expect((document.querySelector('[data-app-frame]') as HTMLElement).style.marginInlineStart).toBe('')
     await r.unmount()
   })
 })

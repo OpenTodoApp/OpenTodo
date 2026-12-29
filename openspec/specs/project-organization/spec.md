@@ -29,11 +29,15 @@ A project SHALL have a name, a colour, a sort position, an archived flag, an opt
 - **THEN** the project reads as an ordinary project, and no operation is written
 
 ### Requirement: Sub-projects through the parent reference
-A project whose parent is unset SHALL be a top-level project; a project whose parent is set SHALL be a sub-project of that parent, to any depth. The parent reference SHALL be stored and synced as the existing `parent_id` field, so edits made offline are applied locally at once and converge under per-field last-writer-wins.
+A project whose parent is unset SHALL be a top-level project; a project whose parent is set SHALL be a sub-project of that parent, to any depth. A new project SHALL start at the top level and SHALL be nested only when the user chooses a parent in the create form; the project on screen SHALL NOT be taken as its parent. The parent reference SHALL be stored and synced as the existing `parent_id` field, so edits made offline are applied locally at once and converge under per-field last-writer-wins.
 
 #### Scenario: Create a sub-project
-- **WHEN** the user creates a project from within an existing project's view or chooses a parent in the create form
+- **WHEN** the user chooses a parent in the create form
 - **THEN** the new project appears nested under that parent in the sidebar, with the parent expanded so it is visible
+
+#### Scenario: New projects in a row
+- **WHEN** the user creates a project from the sidebar while another project is on screen, and then another one right after
+- **THEN** both new projects are top-level
 
 #### Scenario: Parent referencing a missing project
 - **WHEN** a project's parent refers to a project this device has not received, or that is deleted
@@ -717,7 +721,7 @@ From 768 px, a sub-project's page header SHALL show the projects above it before
 - **THEN** "Client A" shows no path and "Halloween" reads "Client A › Halloween"
 
 ### Requirement: Needs a next action setting
-A project SHALL have an additive boolean field `no_next_action`, false by default, shown as the setting "Needs a next action", which is on while the field is false. While it is off, the project follows method-views "Projects that need no next action are not flagged"; its tasks are listed, counted, dated and reminded exactly as before.
+A project SHALL have an additive boolean field `no_next_action`, false by default, shown as the setting "Needs a next action", which is on while the field is false. While it is off, the project follows method-views "Projects that need no next action have none"; its tasks are listed, counted, dated and reminded exactly as before.
 
 Sync and storage:
 - It SHALL be written as an ordinary project operation, applied locally at once (offline too), synced to every member of a shared project, and converge by last-writer-wins.

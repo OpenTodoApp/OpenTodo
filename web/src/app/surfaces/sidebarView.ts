@@ -1,14 +1,16 @@
 // The `sidebar` view (native-tablet-android D2): what the web sidebar lists, as data for the
 // native tablet frame. Worked out from the same inputs the Sidebar component reads, so the two
 // cannot drift; `useSidebarView` gathers them. Pure, so it is tested without React.
-import type { ShellSidebarEntry, ShellSidebarGroup, ShellSidebarView } from '../../generated/bridge'
+import type { ShellSidebarEntry, ShellSidebarGroup, ShellSidebarStatus, ShellSidebarView } from '../../generated/bridge'
 import type { Favourite } from '../../lib/favourites'
 import { t } from '../../lib/i18n'
 import type { ProjectNode, ProjectTree } from '../../lib/projects'
-import type { Label, View } from '../../lib/types'
+import type { Label, View, Workspace } from '../../lib/types'
+import { ALL_WORKSPACES, workspaceLabel } from '../../lib/workspaces'
 import { BUILTIN_VIEW_ICON, builtinViewName } from '../builtinViews'
 import { routePath, type Route } from '../router'
 import { openTasksLabel } from '../useSidebarCounts'
+import { workspaceSwitchPath } from '../workspaceNav'
 import { hueHex } from './listParts'
 
 /** A destination as `useDestinations` gives it. */
@@ -34,6 +36,33 @@ export interface SidebarInput {
   route: string
   /** An encrypted account that is locked: destinations and counts only (umbrella D6). */
   locked: boolean
+  /** The account's workspaces and the one the device is in (`all`: All workspaces), for the switcher (#3537). */
+  workspaces?: { list: readonly Pick<Workspace, 'id' | 'name' | 'color' | 'default'>[]; current: string; all: boolean }
+  /** The sync line while the sync needs attention (`syncLine`), as the web sidebar shows it above its footer. */
+  sync?: { severity: 'warning' | 'error'; text: string; name: string } | null
+}
+
+/** The sync line for the native sidebar (native-sidebar-sync), within the contract's lengths. */
+function syncStatus(sync: SidebarInput['sync']): { status?: ShellSidebarStatus } {
+  if (!sync || !sync.text) return {}
+  return { status: { severity: sync.severity, text: sync.text.slice(0, 200), a11y: (sync.name || sync.text).slice(0, 1000) } }
+}
+
+/**
+ * The web sidebar header's switcher as a group (#3537): titled with the current workspace, it lists
+ * All workspaces and the other workspaces, each opening `workspaceSwitchPath`. Only with two or more.
+ */
+function workspaceGroup(w: NonNullable<SidebarInput['workspaces']>): ShellSidebarGroup | null {
+  if (w.list.length < 2) return null
+  const current = w.all ? undefined : w.list.find((x) => x.id === w.current)
+  const name = w.all ? t('All workspaces') : current ? workspaceLabel(current.name, current.default) : t('Personal')
+  const entries: ShellSidebarEntry[] = []
+  if (!w.all) entries.push(entry(`ws:${ALL_WORKSPACES}`, workspaceSwitchPath(ALL_WORKSPACES), t('All workspaces'), { icon: 'layers' }))
+  for (const x of w.list) {
+    if (!w.all && x.id === w.current) continue
+    entries.push(entry(`ws:${x.id}`, workspaceSwitchPath(x.id), workspaceLabel(x.name, x.default), x.color ? { hue: hueHex(x.color) } : { icon: 'circle' }))
+  }
+  return { id: 'workspaces', title: t('Workspace: {name}', { name }), entries }
 }
 
 const MAX_ENTRIES = 2000
@@ -93,8 +122,10 @@ export function sidebarView(i: SidebarInput): ShellSidebarView {
     entry('labels', routePath({ view: 'labels' } as Route), t('All labels'), { icon: 'tag' }),
     entry('settings', routePath({ view: 'settings' } as Route), t('Settings'), { icon: 'settings' }),
   ]
-  if (i.locked) return { destinations, groups: [], menu, locked: true }
+  if (i.locked) return { destinations, groups: [], menu, locked: true, ...syncStatus(i.sync) }
   const groups: ShellSidebarGroup[] = []
+  const ws = i.workspaces && workspaceGroup(i.workspaces)
+  if (ws) groups.push(ws)
   if (i.more.length) groups.push({ id: 'more', title: t('More'), folded: !i.open.more, entries: i.more.map(destination) })
   const favs = i.favourites.map((f) => favouriteEntry(f, i)).filter((e): e is ShellSidebarEntry => e !== null)
   if (favs.length) groups.push({ id: 'favourites', title: t('Favourites'), entries: favs })
@@ -107,5 +138,5 @@ export function sidebarView(i: SidebarInput): ShellSidebarView {
       { icon: 'filter', hue: v.color ? hueHex(v.color) : undefined, count: c?.ok ? c.count : undefined }) }) })
   const all = [...destinations, ...groups.flatMap((g) => g.entries)]
   const selected = all.find((e) => e.route === i.route)?.route
-  return { destinations, groups, menu, ...(selected ? { selected } : {}) }
+  return { destinations, groups, menu, ...(selected ? { selected } : {}), ...syncStatus(i.sync) }
 }

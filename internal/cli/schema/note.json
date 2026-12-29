@@ -15,6 +15,9 @@
     "body_version": {"type": "string", "description": "opaque; changes whenever the text changes"},
     "encrypted": {"type": "boolean", "description": "some of its text could not be decrypted on this machine"},
     "completed": {"type": "boolean", "description": "a task note of a completed task"},
+    "pinned": {"type": "boolean", "description": "a standalone note you pinned (yours only); left out otherwise"},
+    "template": {"type": "boolean", "description": "a standalone note used as a template; left out otherwise"},
+    "shelved": {"type": "boolean", "description": "a standalone note put on the shelf: out of the app's lists, still found by its search; left out otherwise"},
     "archived": {"type": "boolean", "description": "a project note of an archived project"},
     "snippet": {"type": "array", "description": "ot notes search: the text around the first match; marked segments are matches (plain text, never HTML)",
       "items": {"type": "object", "required": ["text", "mark"], "properties": {"text": {"type": "string"}, "mark": {"type": "boolean"}}}}

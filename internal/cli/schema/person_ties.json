@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "person_ties",
+  "description": "What other people you keep are to one person (OpenSpec people). On an encrypted account name and kind are ciphertext.",
+  "type": "object",
+  "required": ["ties"],
+  "properties": {
+    "ties": {"type": "array", "items": {"type": "object", "required": ["person_id", "name", "kind"], "properties": {"person_id": {"type": "string"}, "name": {"type": "string"}, "kind": {"type": "string", "description": "partner, spouse, ex, parent, child, sibling, grandparent, grandchild, stepparent, stepchild, godparent, godchild, auntuncle (aunt or uncle), niecenephew (niece or nephew), cousin, relative, friend, neighbour, housemate, colleague, manager, report, mentor, mentee, introducer, introduced, or a word of your own"}}}},
+    "server_time": {"type": "string"}
+  }
+}

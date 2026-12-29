@@ -268,6 +268,10 @@
     "message": "Önce sunucu adresini kaydedin.",
     "description": "A token was given before a server address."
   },
+  "tokenEmpty": {
+    "message": "Önce bir belirteç yapıştırın.",
+    "description": "Check and save token was pressed with the token field empty."
+  },
   "tokenHttp": {
     "message": "Belirteçler yalnızca https üzerinden iletilir. Bir https adresi (veya localhost) kullanın; yakalama ekranı çalışmaya devam eder.",
     "description": "A token for a plain http address."
@@ -275,5 +279,13 @@
   "tokenAccess": {
     "message": "Hızlı kaydetme sunucu adresinize erişim gerektirir; tarayıcı bu izni vermedi.",
     "description": "The browser did not grant access to the server address."
+  },
+  "sidebarTitle": {
+    "message": "OpenTodo",
+    "description": "Title of the extension's panel in Firefox's sidebar."
+  },
+  "sidebarNoServer": {
+    "message": "Listelerinizi burada görmek için sunucunuzun adresini girin.",
+    "description": "Firefox sidebar text before a server address is set."
   }
 }

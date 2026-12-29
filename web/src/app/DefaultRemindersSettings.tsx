@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
-import { Button, ErrorText, NumberInput, Select, SettingRow, SettingsSection, Switch } from '../ui'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Button, ErrorText, Icon, NumberInput, Select, SettingRow, SettingsSection, Switch } from '../ui'
 import { useUserPrefsRow } from '../lib/localData'
 import { offsetLabel } from '../lib/reminderTime'
 import { msg, t, translatedList } from '../lib/i18n'
@@ -9,6 +9,7 @@ import { MAX_DEFAULT_OFFSET } from '../lib/defaultReminder'
 import { reminderSoundOn, setReminderSound } from '../lib/reminderSoundPref'
 import { setReminderCardsShown, useReminderCardsShown } from '../lib/reminderCardsPref'
 import { act } from './actionError'
+import { previewData } from './themes/previewData'
 import { composing } from '../lib/composeKey'
 
 type Kind = 'timed' | 'dated'
@@ -46,7 +47,7 @@ export function DefaultRemindersView({ value, onChange }: { value: DefaultRemind
     const id = `default-reminder-${kind}`
     return (
       <div key={kind}>
-        <SettingRow {...rowCopy('default-reminders', kind)} htmlFor={id} id={`${id}-row`} control={
+        <SettingRow label={rowCopy('default-reminders', kind).label} htmlFor={id} id={`${id}-row`} control={
           <Select id={id} className="sm:w-56" value={custom === kind ? 'custom' : current === null ? 'none' : String(current)}
             onChange={(e) => {
               const v = e.target.value
@@ -71,7 +72,7 @@ export function DefaultRemindersView({ value, onChange }: { value: DefaultRemind
     )
   }
   return (
-    <SettingsSection {...cardCopy('default-reminders')}>
+    <SettingsSection title={cardCopy('default-reminders').title!}>
       {row('timed')}
       {row('dated')}
     </SettingsSection>
@@ -86,10 +87,38 @@ export function ReminderSoundSection() {
 export function ReminderSoundView({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }) {
   const row = rowCopy('reminder-sound', 'sound')
   return (
-    <SettingsSection {...cardCopy('reminder-sound')}>
-      <SettingRow {...row} id="reminder-sound" htmlFor="reminder-sound-switch"
+    <SettingsSection title={cardCopy('reminder-sound').title!}>
+      <SettingRow label={row.label} id="reminder-sound" htmlFor="reminder-sound-switch"
         control={<Switch id="reminder-sound-switch" checked={on} onChange={onChange} label={row.label} hideLabel />} />
     </SettingsSection>
+  )
+}
+
+/**
+ * What the default reminders would ring (settings-see-and-try D3): two of the sample tasks,
+ * one due today at 14:00 and one due today with no time, as notifications with the time
+ * each default sets. Never the user's own tasks; hidden from assistive technology.
+ */
+export function RemindersPreview() {
+  const value = readDefaultReminders(useUserPrefsRow())
+  const d = useMemo(previewData, [])
+  const [paint, quote] = d.sections[0].tasks
+  const when = (kind: Kind, minutes: number) => PRESETS[kind].find((p) => p.minutes === minutes)?.label ?? offsetLabel(minutes)
+  // A default set to None shows its sample task faded, with None: nothing rings for it.
+  const rings = [
+    { id: 'timed', title: quote.title, line: value.timed !== null ? `14:00 · ${when('timed', value.timed)}` : null },
+    { id: 'dated', title: paint.title, line: value.dated !== null ? when('dated', value.dated) : null },
+  ]
+  return (
+    <div aria-hidden="true" inert className="flex flex-col gap-2 rounded-card bg-sunken p-3" data-settings-preview="reminders">
+      {rings.map((r) => (
+        <div key={r.id} className={`rounded-control p-3 ${r.line ? 'bg-surface shadow-1' : 'border border-dashed border-default'}`} data-preview-reminder={r.id} data-rings={r.line ? 'yes' : 'no'}>
+          <p className="flex items-center gap-1.5 text-hint text-muted"><Icon name="bell" size="xs" />OpenTodo</p>
+          <p className={`mt-1 font-medium ${r.line ? 'text-strong' : 'text-muted'}`}>{r.title}</p>
+          <p className="text-meta text-muted">{r.line ?? t('None')}</p>
+        </div>
+      ))}
+    </div>
   )
 }
 
@@ -101,8 +130,8 @@ export function ReminderCardsSection() {
 export function ReminderCardsView({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }) {
   const row = rowCopy('reminder-cards', 'cards')
   return (
-    <SettingsSection {...cardCopy('reminder-cards')}>
-      <SettingRow {...row} id="reminder-cards" htmlFor="reminder-cards-switch"
+    <SettingsSection title={cardCopy('reminder-cards').title!}>
+      <SettingRow label={row.label} scope="device" id="reminder-cards" htmlFor="reminder-cards-switch"
         control={<Switch id="reminder-cards-switch" checked={on} onChange={onChange} label={row.label} hideLabel />} />
     </SettingsSection>
   )

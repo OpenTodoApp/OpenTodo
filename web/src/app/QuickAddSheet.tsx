@@ -6,7 +6,7 @@
 // line, the understood fields as chips and a tool row with send (palette-quick-add D7).
 // It stays open after an add, the field empty and focused for the next task, until
 // the user closes it (quick-add-keep-adding D1).
-import { Popover } from '../ui'
+import { Popover, useMediaQuery } from '../ui'
 import type { RefObject } from 'react'
 import { useLabels, useProjects } from '../lib/localData'
 import { logicalToday } from '../lib/dates'
@@ -19,7 +19,7 @@ import { QuickAdd, type QuickAddInput } from './QuickAdd'
 import { QUICK_ADD_DRAFT_KEYS } from './quickadd/draft'
 import type { Route } from './router'
 import { t } from '../lib/i18n'
-import { handleShellUrl, takeQuickAddDraft } from '../lib/shellActions'
+import { handleShellUrl, takeQuickAddDraft, type AddList } from '../lib/shellActions'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { addManyToList, addToList } from './reuseAdd'
 import { openedByLaunch } from './startView'
@@ -35,10 +35,10 @@ export interface QuickAddSheetRequest {
   trigger?: HTMLElement
 }
 
-let opener: ((request?: QuickAddSheetRequest, outside?: boolean) => void) | null = null
+let opener: ((request?: QuickAddSheetRequest, outside?: boolean | Route) => void) | null = null
 
 /** The Shell's way to open the sheet; returns the unregister function. */
-export function onQuickAddSheetRequest(fn: (request?: QuickAddSheetRequest, outside?: boolean) => void): () => void {
+export function onQuickAddSheetRequest(fn: (request?: QuickAddSheetRequest, outside?: boolean | Route) => void): () => void {
   opener = fn
   return () => { if (opener === fn) opener = null }
 }
@@ -46,9 +46,10 @@ export function onQuickAddSheetRequest(fn: (request?: QuickAddSheetRequest, outs
 /**
  * Opens the quick-add sheet; false when no Shell is mounted to open it. `outside`:
  * opened from outside the app (a widget, the app icon's Add task), so a task lands
- * in the Inbox with no date rather than in the page the app opened on (#2636).
+ * in the Inbox with no date rather than in the page the app opened on (#2636); a route:
+ * opened from a widget's +, so a task takes that widget's list's defaults (widget-list-choice D4).
  */
-export function requestQuickAddSheet(request?: QuickAddSheetRequest, outside = false): boolean {
+export function requestQuickAddSheet(request?: QuickAddSheetRequest, outside: boolean | Route = false): boolean {
   if (!opener) return false
   opener(request, outside)
   return true
@@ -56,11 +57,18 @@ export function requestQuickAddSheet(request?: QuickAddSheetRequest, outside = f
 
 const INBOX: Route = { view: 'inbox' }
 
+/** The route whose defaults a widget's + gives a new task (widget-list-choice D4). */
+export function addListRoute(list: AddList): Route {
+  if (list === 'today' || list === 'upcoming' || list === 'inbox') return { view: list }
+  return { view: 'project', id: list.slice('project:'.length) }
+}
+
 /** One capture session in the shell; context belongs to an opening, never to a later page. */
 export function useQuickAddSheet(route: Route) {
   const [open, setOpen] = useState(false)
   const [context, setContext] = useState<QuickAddSheetRequest>()
-  const [outside, setOutside] = useState(false)
+  // Opened from outside the app: the route whose defaults a new task takes, else null.
+  const [outside, setOutside] = useState<Route | null>(null)
   const openedAt = useRef('')
   const fromOutside = useRef(false)
   const close = () => { setOpen(false); setContext(undefined) }
@@ -74,12 +82,13 @@ export function useQuickAddSheet(route: Route) {
     setOpen(false); setContext(undefined)
   }, [route])
   useEffect(() => {
-    const off = onQuickAddSheetRequest((request, from) => { openedAt.current = location.href; fromOutside.current = from === true; setContext(request); setOutside(from === true); setOpen(true) })
-    void handleShellUrl(() => requestQuickAddSheet(undefined, true))
+    const off = onQuickAddSheetRequest((request, from) => { openedAt.current = location.href; fromOutside.current = !!from; setContext(request); setOutside(from === true ? INBOX : from || null); setOpen(true) })
+    void handleShellUrl((list) => requestQuickAddSheet(undefined, list ? addListRoute(list) : true))
     return off
   }, [])
-  // The route whose defaults a new task takes: the Inbox's for an opening from outside the app.
-  return { open, context, close, defaultsRoute: outside ? INBOX : route }
+  // The route whose defaults a new task takes: the Inbox's for an opening from outside the app,
+  // the widget's list for its + (widget-list-choice D4).
+  return { open, context, close, defaultsRoute: outside ?? route }
 }
 
 /**
@@ -153,9 +162,12 @@ export function QuickAddSheet({ open, onClose, anchor, route, userId, context }:
     if (added) showBulkToast(added.label, added.undoId)
   }
   // Where the task goes, as the list's own quick add says it on a wide screen (placeholderFor).
+  // Below 768 px the floating add button sits at the bottom edge: a panel above it would be
+  // under the keyboard (iPad mini, GitHub issue 3537), so the sheet stays a bottom sheet there.
+  const tablet = useMediaQuery('(min-width: 48rem)')
   const placeholder = due && route.view === 'today' ? t('Add a task for today…') : due && route.view === 'upcoming' ? t('Add a task for tomorrow…') : t('Add a task…')
   return (
-    <Popover open={open} onClose={onClose} anchor={anchor} label={t('Add a task')} side="top" align="end" width="sm:w-96" className="pt-3 pb-0">
+    <Popover open={open} onClose={onClose} anchor={anchor} sheet={!tablet} label={t('Add a task')} side="top" align="end" width="sm:w-96" className="pt-3 pb-0">
       <div data-quick-add-sheet>
         {context && <p className="user-text px-3 pb-2 text-meta text-muted" data-quick-add-section>{t('Add a task to {sectionName}', { sectionName: context.sectionName })}</p>}
         <span className="sr-only" role="status" aria-live="polite" data-sheet-added>{added > 0 && <span key={added}>{t('Added')}</span>}</span>

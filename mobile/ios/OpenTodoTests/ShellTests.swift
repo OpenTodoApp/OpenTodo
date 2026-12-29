@@ -384,6 +384,15 @@ final class OfflineStartTests: XCTestCase {
         XCTAssertFalse(ShellController.pageGone(probe: nil, error: script))
     }
 
+    /// #3746: a load the app's suspension may have lost starts again on the way back; a page that is
+    /// in the web view is asked; a launch, which was never in the background, is left alone.
+    func testALoadLostInTheBackgroundStartsAgain() {
+        XCTAssertEqual(ShellController.onReturn(away: true, committed: false), .reopen)
+        XCTAssertEqual(ShellController.onReturn(away: true, committed: true), .probe)
+        XCTAssertEqual(ShellController.onReturn(away: true, committed: nil), .nothing, "no load begun yet")
+        XCTAssertEqual(ShellController.onReturn(away: false, committed: false), .nothing, "a launch's own load")
+    }
+
     /// #2297: the deadline only when the cache holds a copy of this origin's app, as on Android.
     func testTheDeadlineNeedsACopy() throws {
         let origin = try XCTUnwrap(URL(string: "https://todo.example.com"))

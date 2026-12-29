@@ -2,6 +2,22 @@
 
 The add-on's version is the OpenTodo release it runs. A version with a fourth number, such as `0.12.0.1`, changes only the add-on and runs the same OpenTodo release. OpenTodo's own changes are in its [changelog](https://github.com/OpenTodoApp/OpenTodo/blob/main/CHANGELOG.md).
 
+## 1.33.0
+
+- OpenTodo [1.33.0](https://github.com/OpenTodoApp/OpenTodo/releases/tag/v1.33.0).
+
+## 1.32.0
+
+- OpenTodo [1.32.0](https://github.com/OpenTodoApp/OpenTodo/releases/tag/v1.32.0).
+
+## 1.31.0
+
+- OpenTodo [1.31.0](https://github.com/OpenTodoApp/OpenTodo/releases/tag/v1.31.0).
+
+## 1.29.0
+
+- OpenTodo [1.29.0](https://github.com/OpenTodoApp/OpenTodo/releases/tag/v1.29.0).
+
 ## 1.28.0
 
 - OpenTodo [1.28.0](https://github.com/OpenTodoApp/OpenTodo/releases/tag/v1.28.0).

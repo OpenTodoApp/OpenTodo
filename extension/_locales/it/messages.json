@@ -252,6 +252,10 @@
     "message": "Salva prima l’indirizzo del server.",
     "description": "A token was given before a server address."
   },
+  "tokenEmpty": {
+    "message": "Incolla prima un token.",
+    "description": "Check and save token was pressed with the token field empty."
+  },
   "tokenHttp": {
     "message": "I token viaggiano solo su https. Usa un indirizzo https (o localhost); la schermata di acquisizione continua a funzionare.",
     "description": "A token for a plain http address."
@@ -259,5 +263,13 @@
   "tokenAccess": {
     "message": "Il salvataggio diretto ha bisogno di accedere all’indirizzo del tuo server; il browser non l’ha concesso.",
     "description": "The browser did not grant access to the server address."
+  },
+  "sidebarTitle": {
+    "message": "OpenTodo",
+    "description": "Title of the extension's panel in Firefox's sidebar."
+  },
+  "sidebarNoServer": {
+    "message": "Imposta l’indirizzo del tuo server per vedere qui le tue liste.",
+    "description": "Firefox sidebar text before a server address is set."
   }
 }

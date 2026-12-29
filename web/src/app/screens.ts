@@ -18,6 +18,7 @@ import type { Route } from './router'
 export const ROUTE_SCREENS: Record<Route['view'], string | null> = {
   inbox: 'inbox',
   goals: 'goals',
+  people: 'people',
   today: 'today',
   upcoming: 'upcoming',
   someday: 'someday',
@@ -35,6 +36,7 @@ export const ROUTE_SCREENS: Record<Route['view'], string | null> = {
   labels: 'labels',
   places: 'locations',
   place: 'locations',
+  nearby: 'nearby',
   rules: 'routines',
   projects: 'projects',
   filter: 'filter',
@@ -77,7 +79,7 @@ export const ROUTE_SCREENS: Record<Route['view'], string | null> = {
  */
 export const ROUTE_FEATURES: Partial<Record<Route['view'], FeatureId>> = {
   day: 'calendar', week: 'calendar', month: 'calendar', quarter: 'calendar', plan: 'calendar',
-  places: 'locations', place: 'locations', rules: 'routines',
+  places: 'locations', place: 'locations', nearby: 'locations', rules: 'routines',
   review: 'reviews', stats: 'reviews', habits: 'habits', focus: 'focus', notes: 'notes',
 }
 
@@ -94,8 +96,8 @@ export const SETTINGS_SCREENS: readonly string[] = [
   'settings/general', 'settings/integrations', 'settings/invitations', 'settings/issues', 'settings/keyboard',
   'settings/language', 'settings/notification-channels', 'settings/notifications', 'settings/outgoing-email',
   'settings/notes', 'settings/people', 'settings/priorities', 'settings/quick-add', 'settings/security', 'settings/server', 'settings/sso',
-  'settings/start-view', 'settings/tasks', 'settings/tokens', 'settings/users', 'settings/voice', 'settings/webhooks',
-  'settings/workspaces',
+  'settings/start-view', 'settings/tasks', 'settings/today', 'settings/today-limit', 'settings/tokens', 'settings/users', 'settings/voice', 'settings/webhooks',
+  'settings/workspaces', 'settings/your-apps',
 ]
 
 /** Dialogs and panels with their own Help action. */

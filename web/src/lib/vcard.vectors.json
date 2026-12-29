@@ -1,0 +1,259 @@
+[
+  {
+    "name": "an iPhone card: labels, folded lines, an address, no photo",
+    "vcard": "BEGIN:VCARD\r\nVERSION:3.0\r\nN:Bianchi;Marta;;;\r\nFN:Marta Bianchi\r\nNICKNAME:Marti\r\nORG:Acme\\, Inc.;Research;\r\nTITLE:Chemist\r\nitem1.EMAIL;type=INTERNET:marta@example.org\r\nitem1.X-ABLabel:_$!<School>!$_\r\nTEL;type=CELL;type=VOICE:+39 333 1234567\r\nADR;type=HOME:;;Via Roma 1;Torino;TO;10121;Italia\r\nNOTE:Likes tea\\nand very long li\r\n nes that are folded\r\nPHOTO;ENCODING=b;TYPE=JPEG:/9j/4AAQSkZJRgABAQ\r\n AAAQABAAD=\r\nEND:VCARD\r\n",
+    "people": [
+      {
+        "name": "Marta Bianchi",
+        "nickname": "Marti",
+        "about": "Chemist, Acme, Inc., Research",
+        "remember": "Likes tea\nand very long lines that are folded",
+        "ways": [
+          {
+            "kind": "email",
+            "label": "School",
+            "value": "marta@example.org"
+          },
+          {
+            "kind": "phone",
+            "label": "mobile",
+            "value": "+39 333 1234567"
+          },
+          {
+            "kind": "address",
+            "label": "home",
+            "value": "Via Roma 1, 10121 Torino, TO, Italia"
+          }
+        ],
+        "dates": []
+      }
+    ]
+  },
+  {
+    "name": "versions 2.1 and 4.0",
+    "vcard": "BEGIN:VCARD\nVERSION:2.1\nN;CHARSET=UTF-8;ENCODING=QUOTED-PRINTABLE:P=C3=A9rez;Jos=\n=C3=A9;;;\nTEL;HOME:12345678\nEND:VCARD\nBEGIN:VCARD\nVERSION:4.0\nFN:Ada\nTEL;VALUE=uri;TYPE=\"voice,work\":tel:+44-20-5550-100\nEND:VCARD",
+    "people": [
+      {
+        "name": "José Pérez",
+        "nickname": "",
+        "about": "",
+        "remember": "",
+        "ways": [
+          {
+            "kind": "phone",
+            "label": "home",
+            "value": "12345678"
+          }
+        ],
+        "dates": []
+      },
+      {
+        "name": "Ada",
+        "nickname": "",
+        "about": "",
+        "remember": "",
+        "ways": [
+          {
+            "kind": "phone",
+            "label": "work",
+            "value": "+44-20-5550-100"
+          }
+        ],
+        "dates": []
+      }
+    ]
+  },
+  {
+    "name": "a card without a name takes its company or address; groups and empty cards are left out",
+    "vcard": "BEGIN:VCARD\nFN:\nORG:Acme;\nEND:VCARD\nBEGIN:VCARD\nEMAIL:someone@example.org\nEND:VCARD\nBEGIN:VCARD\nFN:Family\nX-ADDRESSBOOKSERVER-KIND:group\nEND:VCARD\nBEGIN:VCARD\nEND:VCARD",
+    "people": [
+      {
+        "name": "Acme",
+        "nickname": "",
+        "about": "",
+        "remember": "",
+        "ways": [],
+        "dates": []
+      },
+      {
+        "name": "someone@example.org",
+        "nickname": "",
+        "about": "",
+        "remember": "",
+        "ways": [
+          {
+            "kind": "email",
+            "label": "",
+            "value": "someone@example.org"
+          }
+        ],
+        "dates": []
+      }
+    ]
+  },
+  {
+    "name": "another kind of file holds nobody",
+    "vcard": "name,phone\nMarta,1",
+    "people": []
+  },
+  {
+    "name": "a trailing backslash, an empty address and a link",
+    "vcard": "BEGIN:VCARD\nFN:Bo\\\nADR:;;;;;;\nitem2.URL:https://bo.example\nitem2.X-ABLABEL:Blog\nEND:VCARD",
+    "people": [
+      {
+        "name": "Bo\\",
+        "nickname": "",
+        "about": "",
+        "remember": "",
+        "ways": [
+          {
+            "kind": "link",
+            "label": "Blog",
+            "value": "https://bo.example"
+          }
+        ],
+        "dates": []
+      }
+    ]
+  },
+  {
+    "name": "a name longer than a person may have is cut",
+    "vcard": "BEGIN:VCARD\nFN:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nEND:VCARD",
+    "people": [
+      {
+        "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "nickname": "",
+        "about": "",
+        "remember": "",
+        "ways": [],
+        "dates": []
+      }
+    ]
+  },
+  {
+    "name": "birthdays: with a year, without one, Apple's way, and one that is no day",
+    "vcard": "BEGIN:VCARD\nFN:A\nBDAY:1986-01-05\nEND:VCARD\nBEGIN:VCARD\nFN:B\nBDAY;VALUE=date:19860105\nEND:VCARD\nBEGIN:VCARD\nFN:C\nBDAY:--0229\nEND:VCARD\nBEGIN:VCARD\nFN:D\nBDAY:--02-29\nEND:VCARD\nBEGIN:VCARD\nFN:E\nBDAY;X-APPLE-OMIT-YEAR=1604;VALUE=date:1604-01-05\nEND:VCARD\nBEGIN:VCARD\nFN:F\nBDAY:1986-01-05T00:00:00Z\nEND:VCARD\nBEGIN:VCARD\nFN:G\nBDAY;VALUE=text:circa 1800\nEND:VCARD\nBEGIN:VCARD\nFN:H\nBDAY:1986-02-30\nEND:VCARD",
+    "people": [
+      {
+        "name": "A",
+        "nickname": "",
+        "about": "",
+        "remember": "",
+        "ways": [],
+        "dates": [
+          {
+            "kind": "birthday",
+            "label": "",
+            "date": "1986-01-05"
+          }
+        ]
+      },
+      {
+        "name": "B",
+        "nickname": "",
+        "about": "",
+        "remember": "",
+        "ways": [],
+        "dates": [
+          {
+            "kind": "birthday",
+            "label": "",
+            "date": "1986-01-05"
+          }
+        ]
+      },
+      {
+        "name": "C",
+        "nickname": "",
+        "about": "",
+        "remember": "",
+        "ways": [],
+        "dates": [
+          {
+            "kind": "birthday",
+            "label": "",
+            "date": "--02-29"
+          }
+        ]
+      },
+      {
+        "name": "D",
+        "nickname": "",
+        "about": "",
+        "remember": "",
+        "ways": [],
+        "dates": [
+          {
+            "kind": "birthday",
+            "label": "",
+            "date": "--02-29"
+          }
+        ]
+      },
+      {
+        "name": "E",
+        "nickname": "",
+        "about": "",
+        "remember": "",
+        "ways": [],
+        "dates": [
+          {
+            "kind": "birthday",
+            "label": "",
+            "date": "--01-05"
+          }
+        ]
+      },
+      {
+        "name": "F",
+        "nickname": "",
+        "about": "",
+        "remember": "",
+        "ways": [],
+        "dates": [
+          {
+            "kind": "birthday",
+            "label": "",
+            "date": "1986-01-05"
+          }
+        ]
+      },
+      {
+        "name": "G",
+        "nickname": "",
+        "about": "",
+        "remember": "",
+        "ways": [],
+        "dates": []
+      },
+      {
+        "name": "H",
+        "nickname": "",
+        "about": "",
+        "remember": "",
+        "ways": [],
+        "dates": []
+      }
+    ]
+  },
+  {
+    "name": "a company too long for a name, a phone written as tel: twice",
+    "vcard": "BEGIN:VCARD\r\nVERSION:3.0\r\nORG:Cooperativa Sociale Esempio di Servizi per la Persona;Ufficio Tecnico Regionale del Piemonte\r\nTEL:tel: tel:+39 011 1234\r\nEND:VCARD\r\n",
+    "people": [
+      {
+        "name": "Cooperativa Sociale Esempio di Servizi per la Persona, Ufficio Tecnico Regionale",
+        "nickname": "",
+        "about": "Cooperativa Sociale Esempio di Servizi per la Persona, Ufficio Tecnico Regionale del Piemonte",
+        "remember": "",
+        "ways": [
+          {
+            "kind": "phone",
+            "label": "",
+            "value": "+39 011 1234"
+          }
+        ],
+        "dates": []
+      }
+    ]
+  }
+]

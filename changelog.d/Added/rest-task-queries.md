@@ -1,1 +1,0 @@
-- **Preview task filters over REST.** Clients can evaluate a query without saving a list, request tasks by workspace and read their availability. Tokens limited to workspaces can also read the results of their saved lists.

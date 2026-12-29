@@ -30,7 +30,7 @@ Home Assistant OS and Supervised installations run add-ons (Home Assistant now c
 
 ## On a release
 
-Nothing to do by hand. The **Follow OpenTodo** workflow runs every morning (and on **Run workflow**): when GitHub's latest OpenTodo release (never a release candidate) is newer than `OPENTODO_VERSION` in the `Dockerfile`, it runs `scripts/bump.sh <version>` on a branch (`OPENTODO_VERSION`, `version`, a changelog entry), builds and publishes the images from it, then moves `main` there and tags `v<version>`. Home Assistant offers the update once it refreshes the store, and never before the image exists.
+Nothing to do by hand. The release's **Package managers** workflow starts the add-on repository's **Follow OpenTodo** workflow (job `homeassistant`, a `repository_dispatch` with the packages App's token, limited to that repository), which also runs every hour in case it was not started, and on **Run workflow**: when GitHub's latest OpenTodo release (never a release candidate) is newer than `OPENTODO_VERSION` in the `Dockerfile`, it runs `scripts/bump.sh <version>` on a branch (`OPENTODO_VERSION`, `version`, a changelog entry), builds and publishes the images from it, then moves `main` there and tags `v<version>`. Home Assistant offers the update once it refreshes the store, and never before the image exists.
 
 Then bring the same change back here, because `make check` requires the latest release from `CHANGELOG.md`: run `deploy/homeassistant/upstream/scripts/bump.sh <version>` in this repository (it writes the same lines as the workflow). When preparing a release, running it here first is fine too: the workflow's bump will match.
 

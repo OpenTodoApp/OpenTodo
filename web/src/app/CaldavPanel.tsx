@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Button, IconButton, Dialog, DialogFooter, Menu, RadioGroup, StatusIndicator, toneForHue, useCopy } from '../ui'
+import { Button, Dialog, DialogFooter, Menu, RadioGroup, StatusIndicator, toneForHue } from '../ui'
 import { Badge } from '../ui'
 import { Field, Input } from '../ui'
 import { Icon } from '../ui'
@@ -9,6 +9,7 @@ import { ListRow } from '../ui'
 import { Notice } from '../ui'
 import { SettingRow, SettingsSection } from '../ui'
 import { Switch } from '../ui'
+import { CopyValue } from './CopyValue'
 import { SecretReveal } from './TokensSection'
 import { api } from '../lib/api'
 import { errorText } from '../lib/errorText'
@@ -60,17 +61,6 @@ export interface CaldavViewProps {
 
 const day = (ms: number) => formatInstant(ms, 'date')
 
-function CopyValue({ value, label }: { value: string; label: string }) {
-  const { copy, copied } = useCopy()
-  return (
-    <span className="flex min-w-0 items-center gap-2">
-      <code className="min-w-0 break-all rounded-chip bg-sunken px-1.5 py-0.5 font-mono text-meta text-default">{value}</code>
-      <IconButton icon={copied ? 'check' : 'copy'} label={t('Copy {label}', { label })} size="sm"
-        onClick={() => void copy(value)} />
-    </span>
-  )
-}
-
 function ListsDialog({ password, busy, error, onSave, onClose }: { password: AppPassword; busy: boolean; error: string | null; onSave: (s: SyncScope) => void; onClose: () => void }) {
   const [scope, setScope] = useState(password.scope ?? allScope())
   return (
@@ -102,7 +92,7 @@ export function CaldavView(p: CaldavViewProps) {
         <SettingRow label={rowCopy('caldav', 'server', { variant: 'owner' }).label} scope={p.isOwner ? 'server' : undefined}
           description={p.isOwner || !on ? rowCopy('caldav', 'server', { variant: p.isOwner ? 'owner' : 'member' }).description : undefined}
           status={<span className="flex items-center gap-2"><StatusIndicator tone={toneForHue(on ? 'green' : 'slate')}>{on ? t('On') : t('Off')}</StatusIndicator>{!p.isOwner && <span>{on ? t('CalDAV is on for this server.') : t('CalDAV is off.')}</span>}</span>}
-          control={p.isOwner && <Switch checked={on} disabled={p.busy} onChange={p.onToggle} label={t('Allow calendar apps to sync with this server')} hideLabel />} />
+          control={p.isOwner && <Switch checked={on} disabled={p.busy} onChange={p.onToggle} label={t('Allow calendar and contacts apps to sync with this server')} hideLabel />} />
       )}
       {p.setting?.encryption && (
         <Notice tone="warning">
@@ -147,10 +137,10 @@ export function CaldavView(p: CaldavViewProps) {
           {live.map((x) => (
             <ListRow key={x.id} leading={<Icon name="key-round" size="md" />} label={x.name}
               meta={[x.lastUsedAt ? t('Created {day} · used {used}', { day: day(x.createdAt), used: day(x.lastUsedAt) }) : t('Created {day} · never used', { day: day(x.createdAt) }),
-                x.events ? t('Events') : '', scopeSummary(x.scope, places)].filter(Boolean).join(' · ')}
+                x.events ? t('Events') : '', x.contacts ? t('Contacts') : scopeSummary(x.scope, places)].filter(Boolean).join(' · ')}
               menu={(
                 <Menu label={t('Actions for {name}', { name: x.name })} trigger={<Icon name="ellipsis" />} kind="menu" triggerClassName="ui-btn ui-btn--ghost ui-btn--sm ui-btn--icon">
-                  <MenuItem label={t('Lists')} icon="list" disabled={p.busy} onSelect={() => p.onEditLists?.(x.id)} />
+                  {!x.contacts && <MenuItem label={t('Lists')} icon="list" disabled={p.busy} onSelect={() => p.onEditLists?.(x.id)} />}
                   <MenuItem label={t('Revoke')} icon="trash-2" danger disabled={p.busy} onSelect={() => p.onRevoke(x.id)} />
                 </Menu>
               )} />

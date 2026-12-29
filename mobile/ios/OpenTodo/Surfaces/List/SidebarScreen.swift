@@ -69,6 +69,11 @@ final class SidebarSurface: ObservableObject {
         channel?.intent(ListSurface.task, args: args) { _ in }
     }
 
+    /// A tap on the sync line: the page syncs now, as the web footer's Retry (native-sidebar-sync).
+    func syncNow() {
+        channel?.intent(ListSurface.sync) { _ in }
+    }
+
     func open(_ route: String) {
         opening(route)
         guard let args = try? ContractRaw(encoding: ShellNavigate(route: route)) else { return }
@@ -116,7 +121,8 @@ import SwiftUI
 
 /// The sidebar (native-tablet-ios D2): the add button, the destinations, then the groups (More,
 /// Favourites, Projects, Labels, Views) with their folds, and the menu's entries at the end. As a
-/// `rail` only the destinations show, as their first letter. Every word comes from the view.
+/// `rail` only the destinations show, as their first letter. Every word comes from the view; each
+/// entry's icon is the web sidebar's (a Lucide name), drawn as the SF Symbol that stands for it.
 struct SidebarScreen: View {
     @ObservedObject var surface: SidebarSurface
     let rail: Bool
@@ -138,6 +144,7 @@ struct SidebarScreen: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text(addLabel))
+            .padding(.bottom, rail ? 0 : 8)
             if let v = surface.view {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 1) {
@@ -157,11 +164,56 @@ struct SidebarScreen: View {
                 }
             }
             Spacer(minLength: 0)
+            if !rail, let status = surface.view?.status { syncLine(status) }
         }
-        .padding(.horizontal, rail ? 8 : 12)
-        .padding(.vertical, 8)
+        .padding(.horizontal, rail ? 8 : 16)
+        .padding(.top, rail ? 8 : 16)
+        .padding(.bottom, 8)
         .frame(maxHeight: .infinity, alignment: .top)
         .background(kit.color("canvas").ignoresSafeArea())
+        // Its edge over the page, as the web drawer's: a hairline and a soft shadow.
+        .overlay(alignment: .trailing) { Rectangle().fill(kit.color("border")).frame(width: 1).ignoresSafeArea() }
+        .compositingGroup()
+        .shadow(color: .black.opacity(kit.dark ? 0.4 : 0.08), radius: 16, x: 4, y: 0)
+    }
+
+    /// The image for a web sidebar icon (a Lucide name, `sidebarDestinations.tsx` and `sidebarView.ts`):
+    /// the rail's own drawing for Inbox, Today and Upcoming (a `Frame` asset), else an SF Symbol; nil
+    /// for a name not known here, which then shows no icon.
+    static func symbol(_ icon: String?) -> String? {
+        guard let icon else { return nil }
+        return symbols[icon]
+    }
+
+    static let symbols: [String: String] = [
+        "inbox": "FrameInbox", "calendar-check": "FrameToday", "calendar-days": "FrameUpcoming",
+        "calendar-range": "calendar", "coffee": "cup.and.saucer", "rows-3": "list.bullet.rectangle",
+        "clock": "clock", "hash": "number", "tag": "tag", "filter": "line.3.horizontal.decrease",
+        "folder": "folder", "settings": "gearshape", "circle-check-big": "checkmark.circle",
+        "clipboard-check": "checklist", "chart-column": "chart.bar", "newspaper": "newspaper",
+        "map-pin": "mappin.and.ellipse", "locate-fixed": "location.circle", "zap": "bolt", "trash-2": "trash", "message-circle": "message",
+        "sliders-horizontal": "slider.horizontal.3", "hourglass": "hourglass", "archive": "archivebox",
+        "user-check": "person.crop.circle.badge.checkmark", "notebook-pen": "note.text", "leaf": "leaf",
+        "layers": "square.3.layers.3d", "circle": "circle",
+    ]
+
+    /// The sync line (native-sidebar-sync), as the web sidebar's above its footer: a shaped icon and
+    /// words say the severity, never the colour alone; a tap syncs now.
+    private func syncLine(_ status: ShellSidebarStatus) -> some View {
+        let error = status.severity == .error
+        return Button { surface.syncNow() } label: {
+            HStack(spacing: 6) {
+                Image(systemName: error ? "exclamationmark.circle" : "hourglass")
+                    .font(.system(size: 13)).foregroundColor(kit.color(error ? "danger" : "warning"))
+                Text(status.text).kitFont(Tokens.TypeScale.meta).foregroundColor(kit.color(error ? "danger" : "muted")).lineLimit(1)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 8)
+            .frame(maxWidth: .infinity, minHeight: Tokens.Size.hitTarget, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(status.a11y)
     }
 
     private func header(_ title: String, foldable: Bool, folded: Bool, toggle: @escaping () -> Void) -> some View {
@@ -183,8 +235,20 @@ struct SidebarScreen: View {
         let indent = CGFloat(12 * (e.depth ?? 0))
         let folds = e.folded != nil
         let folded = surface.folded(e.id, view: e.folded)
-        return HStack(spacing: 8) {
-            if let hue = ListLook.hue(e.hue) { Circle().fill(hue).frame(width: 8, height: 8) }
+        let tint = kit.color(selected ? "accentText" : "muted")
+        return HStack(spacing: 10) {
+            if let hue = ListLook.hue(e.hue) {
+                Circle().fill(hue).frame(width: 8, height: 8).frame(width: 20)
+            } else if !rail, let symbol = Self.symbol(e.icon) {
+                Group {
+                    if symbol.hasPrefix("Frame") {
+                        Image(symbol).renderingMode(.template).resizable().frame(width: 18, height: 18)
+                    } else {
+                        Image(systemName: symbol).font(.system(size: 15))
+                    }
+                }
+                .foregroundColor(tint).frame(width: 20).accessibilityHidden(true)
+            }
             if rail {
                 Text(String(e.title.prefix(1))).kitFont(Tokens.TypeScale.body).foregroundColor(kit.color(selected ? "textStrong" : "text"))
                     .frame(width: 24, alignment: .leading)

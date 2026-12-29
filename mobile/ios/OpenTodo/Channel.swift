@@ -37,8 +37,11 @@ final class SurfaceChannel {
 
     private let newId: () -> String
     private var send: ((String) -> Void)?
-    private var queued: [String] = []
+    /// Messages waiting for the page, with the id of a query's or an intent's answer.
+    private var queued: [(answer: String?, json: String)] = []
     private var pending: [String: (Answer) -> Void] = [:]
+    /// Queries and intents the page has, whose answers have not come yet.
+    private var asked: Set<String> = []
     private var subs: [String: Sub] = [:]
     private var order: [String] = []
     private var listeners: [String: [(ContractRaw?) -> Void]] = [:]
@@ -59,11 +62,21 @@ final class SurfaceChannel {
         send = to
         let waiting = queued
         queued = []
-        waiting.forEach(to)
+        for m in waiting {
+            if let id = m.answer { asked.insert(id) }
+            to(m.json)
+        }
     }
 
-    /// The page went away (a new document); messages wait for the next one.
-    func disconnect() { send = nil }
+    /// The page went away (a new document, or its process ended); messages wait for the next one.
+    /// What the old page was asked will never be answered: each ends as failed, so a pull to
+    /// refresh stops spinning and a row hidden for its intent comes back, instead of waiting forever.
+    func disconnect() {
+        send = nil
+        let unanswered = asked
+        asked = []
+        for id in unanswered { pending.removeValue(forKey: id)?(.failed(nil, "page gone")) }
+    }
 
     /// A one-off read of view `name`.
     func query(_ name: String, args: ContractRaw? = nil, done: @escaping (Answer) -> Void) {
@@ -143,6 +156,7 @@ final class SurfaceChannel {
 
     private func answer(_ m: ShellChannelMessage) {
         if let done = pending.removeValue(forKey: m.id) {
+            asked.remove(m.id)
             done(m.error.map { .failed($0.code, $0.message) } ?? .data(m.data))
             return
         }
@@ -171,10 +185,21 @@ final class SurfaceChannel {
         let encoder = JSONEncoder()
         encoder.outputFormatting = .sortedKeys
         guard let data = try? encoder.encode(m), let json = String(data: data, encoding: .utf8) else { return drop("invalid") }
-        guard data.count <= Self.maxMessage else { return drop("size") }
-        if let send { return send(json) }
-        if queued.count >= Self.maxQueued { queued.removeFirst(); drop("queue") }
-        queued.append(json)
+        let answer = m.kind == .query || m.kind == .intent ? m.id : nil
+        guard data.count <= Self.maxMessage else {
+            if let answer { pending.removeValue(forKey: answer)?(.failed(nil, "too large")) }
+            return drop("size")
+        }
+        if let send {
+            if let answer { asked.insert(answer) }
+            return send(json)
+        }
+        if queued.count >= Self.maxQueued {
+            // The oldest message goes; a query or an intent among them is told so.
+            if let gone = queued.removeFirst().answer { pending.removeValue(forKey: gone)?(.failed(nil, "queue full")) }
+            drop("queue")
+        }
+        queued.append((answer, json))
     }
 
     private func drop(_ reason: String) {

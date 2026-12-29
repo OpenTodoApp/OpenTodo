@@ -6,11 +6,11 @@
 // every device converges by last-writer-wins.
 import { bulkLabel, planComplete, planLabels, planMove, planPriority, planReopen, planTrash, readTicked, repeatingStays, staysScheduled, staysScheduledLabel, toProposed, unschedulePatch } from './bulk'
 import { db, type AssistantUndo } from './db'
-import { formatDate, logicalToday } from './dates'
+import { describeDue, formatDate, logicalToday } from './dates'
 import { planSkip, seriesRule } from './recurring'
 import { duePatch, refusedSeries, seriesDateRefusal, withNotMoved } from './seriesDates'
 import { lineageRows } from './lineageRows'
-import { editRedirected, getDeviceId, keepsSubtasksNow, liveSubtree, parkTask, pastScopeActive, planProject, planRecurrence, planReminders, planTask, planTaskEdit, planTaskParent, setRecurrence, trackingStops, updateTask, withStartTime, type Change } from './ops'
+import { editRedirected, getDeviceId, keepsSubtasksNow, liveSubtree, parkTask, planParentsCompleted, pastScopeActive, planProject, planRecurrence, planReminders, planTask, planTaskEdit, planTaskParent, setRecurrence, trackingStops, updateTask, withStartTime, type Change } from './ops'
 import type { ReminderPhrase } from './nlp'
 import { assignableIn, currentUserId, memberName, membershipMap } from './sharing'
 import type { FilterContext } from './filter'
@@ -38,6 +38,7 @@ import { keepWorkspaceFor, Partition, readWorkspaceState, workspaceIdFor } from 
 import { resettable } from './moduleState'
 import type { NextChoice } from './method/rules'
 import { shortAddresses } from './shortAddress'
+import { taskPeople, waitingOn, WAITING_NAME_MAX } from './people'
 
 export interface UndoableResult {
   /** The undo entry (null when nothing changed). */
@@ -95,7 +96,18 @@ export async function chooseNextActionUndoable(choice: NextChoice, label: string
 }
 
 /** Complete (subtree, or a series rolling forward) or reopen one task. */
-export async function completeUndoable(id: string, completed: boolean, opts: { now?: number; today?: string } = {}): Promise<UndoableResult & { completed?: boolean }> {
+/**
+ * The completion toast of a repeating task that moved on (start-view-key-next-date D3): the label
+ * with the series' new due in a row's words; undefined when the batch moved no series.
+ */
+function nextDateToast(task: Task, changes: readonly Change[], label: string, today: string): string | undefined {
+  if (!seriesRule(task)) return undefined
+  const due = changes.find((c) => c.entity === 'task' && c.entityId === task.id && c.patch.due)?.patch.due as Due | undefined
+  const when = due ? describeDue(due, today)?.label : undefined
+  return when ? t('{done}. Next: {when}', { done: label, when }) : undefined
+}
+
+export async function completeUndoable(id: string, completed: boolean, opts: { now?: number; today?: string } = {}): Promise<UndoableResult & { completed?: boolean; toast?: string }> {
   // A plain task needs only its subtree; a series plans its roll over every task
   // (its occurrence records). Reading all 10,000 tasks of a large account for every
   // tick queued the next writes behind it (list-rendering-at-scale).
@@ -119,9 +131,11 @@ export async function completeUndoable(id: string, completed: boolean, opts: { n
   }
   const changes = completed ? planComplete([task], all, now, opts.today ?? logicalToday(), await membershipMap(), await keepsSubtasksNow()) : planReopen([task])
   // Completing ends the person's running entry on the task in the same step (time-tracking "Complete stops tracking").
-  if (completed && !task.completed_at) changes.push(...await trackingStops(id, now))
+  if (completed && !task.completed_at) changes.push(...await planParentsCompleted(changes, now), ...await trackingStops(id, now))
   const result = await apply(changes, tickLabel(task, completed))
-  return { ...result, completed: completed && !task.completed_at && !!result.entry }
+  const done = completed && !task.completed_at && !!result.entry
+  const toast = done ? nextDateToast(task, changes, result.label, opts.today ?? logicalToday()) : undefined
+  return { ...result, completed: done, ...(toast ? { toast } : {}) }
 }
 
 /** Whether two field values are the same: an object (a due, a location) compared with its keys in one order. */
@@ -150,18 +164,18 @@ async function reachesPast(task: Task, patch: Record<string, unknown>): Promise<
  * splits the series and has no Undo) and an Also past ones edit that writes past records (which
  * records its own step) go through updateTask as before.
  */
-async function seriesEditUndoable(id: string, patch: Partial<Task>, label: string): Promise<UndoableResult> {
+async function seriesEditUndoable(id: string, patch: Partial<Task>, label: string, also: Change[] = []): Promise<UndoableResult> {
   const none = { entry: null, label: '' }
   const task = await db.tasks.get(id)
   const planned = task && !editRedirected(id) ? await planTaskEdit(id, patch) : null
   if (!task || !planned || await reachesPast(task, planned[0].patch)) {
     await updateTask(id, patch)
-    return none
+    return also.length ? apply(also, label) : none
   }
   const changed = changedFields(task, patch)
-  if (!Object.keys(changed).length) return none
+  if (!Object.keys(changed).length) return also.length ? apply(also, label) : none
   const changes = await planTaskEdit(id, changed)
-  return changes ? apply(changes, label) : none
+  return changes ? apply([...changes, ...also], label) : none
 }
 
 /**
@@ -184,18 +198,19 @@ export async function recurrenceUndoable(id: string, input: string | null, opts:
  * One task's fields that updateTask writes as they are (no date, start or project rules), as
  * one step of undo history (OpenSpec change undo-estimate). Planned from the one row; a field
  * already at that value is left out and nothing at all records nothing. A repeating task's edit
- * carries to its series as one step (seriesEditUndoable).
+ * carries to its series as one step (seriesEditUndoable). `also` holds other entities' changes of
+ * the same step (a person's link, people D2).
  */
-async function plainEditUndoable(id: string, patch: Partial<Task>, label: string): Promise<UndoableResult> {
+export async function plainEditUndoable(id: string, patch: Partial<Task>, label: string, also: Change[] = []): Promise<UndoableResult> {
   const task = await db.tasks.get(id)
   if (!task) {
     await updateTask(id, patch)
     return { entry: null, label: '' }
   }
-  if (task.recurrence) return seriesEditUndoable(id, patch, label)
+  if (task.recurrence) return seriesEditUndoable(id, patch, label, also)
   const changed = changedFields(task, patch)
-  if (!Object.keys(changed).length) return { entry: null, label: '' }
-  return apply([{ entity: 'task', entityId: id, patch: changed }], label)
+  const own: Change[] = Object.keys(changed).length ? [{ entity: 'task', entityId: id, patch: changed }] : []
+  return own.length || also.length ? apply([...own, ...also], label) : { entry: null, label: '' }
 }
 
 /** Set or with null clear one task's location, as one step of undo history (OpenSpec change undo-panel-extras). */
@@ -351,7 +366,49 @@ export function deadlineUndoable(id: string, deadline: string | null): Promise<U
  * change undo-assignee). The step is named with the member's name, or "you" for the person.
  */
 export async function assigneeUndoable(id: string, assignee: string | null): Promise<UndoableResult> {
-  return plainEditUndoable(id, { assignee_id: assignee }, await assigneeLabel(assignee, await membershipMap()))
+  return plainEditUndoable(id, { assignee_id: assignee, ...NOT_WAITING }, await assigneeLabel(assignee, await membershipMap()))
+}
+
+/** Writing a task's people ends waiting on someone outside the app (people-outside-the-app D2); unchanged fields are dropped. */
+export const NOT_WAITING = { waiting_on: '', waiting_since: null } as const
+
+/**
+ * Wait on someone outside the app (OpenSpec change people-outside-the-app, design D2):
+ * the name, today as the day it started, and no members, in one step of undo history;
+ * null stops waiting. The name is trimmed and cut to WAITING_NAME_MAX characters. A saved
+ * person picked for it brings their link, in the same step (`also`, people D2).
+ */
+export async function waitingOnUndoable(id: string, name: string | null, today = logicalToday(), also: Change[] = []): Promise<UndoableResult> {
+  const shown = (name ?? '').trim().slice(0, WAITING_NAME_MAX)
+  if (!shown) return plainEditUndoable(id, NOT_WAITING, t('Not waiting on anyone'))
+  const task = await db.tasks.get(id)
+  const same = task && waitingOn(task)?.toLocaleLowerCase() === shown.toLocaleLowerCase()
+  return plainEditUndoable(id, { assignee_id: null, co_assignees: [], waiting_on: shown, waiting_since: same ? task.waiting_since ?? today : today }, t('Waiting on {name}', { name: shown }), also)
+}
+
+/**
+ * Set a task's people (OpenSpec change multiple-assignees): the first is the assignee,
+ * the rest the co-assignees, both written in one step of undo history, named with
+ * everyone's names ("you" for the person).
+ */
+export async function peopleUndoable(id: string, people: readonly string[]): Promise<UndoableResult> {
+  const memberships = await membershipMap()
+  const me = await currentUserId()
+  const label = people.length < 2 ? await assigneeLabel(people[0] ?? null, memberships)
+    : t('Assigned to {name}', { name: people.map((p) => (p === me ? t('You') : memberName(p, memberships) ?? t('Former member'))).join(', ') })
+  return plainEditUndoable(id, { assignee_id: people[0] ?? null, co_assignees: people.slice(1), ...NOT_WAITING }, label)
+}
+
+/**
+ * Add a person to a task's people, or take them off when they are one (multiple-assignees,
+ * A · Checks); null clears everyone. Reads the stored row, so quick picks build on each other.
+ */
+export async function togglePersonUndoable(id: string, person: string | null): Promise<UndoableResult | null> {
+  const task = await db.tasks.get(id)
+  if (!task) return null
+  const now = taskPeople(task)
+  const next = person === null ? [] : now.includes(person) ? now.filter((x) => x !== person) : [...now, person]
+  return next.join() === now.join() ? null : peopleUndoable(id, next)
 }
 
 async function assigneeLabel(assignee: string | null, memberships: Map<string, Membership>): Promise<string> {

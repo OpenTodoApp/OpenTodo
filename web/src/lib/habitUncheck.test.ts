@@ -2,7 +2,7 @@
 // (OpenSpec change habits-complete, tasks 1.1 to 1.3), on the data layer.
 import { beforeEach, describe, expect, it } from 'vitest'
 import { db, useDatabase } from './db'
-import { checkIn, createHabit, habitReminderId, makeHabit, planRemind, remindTimeOf, setPastDay, skipToday, uncheckToday } from './habitActions'
+import { changeAmount, checkIn, createHabit, habitReminderId, makeHabit, planRemind, remindTimeOf, setPastDay, skipToday, uncheckToday } from './habitActions'
 import { dayProgress } from './habitDay'
 import { habitRowsOf, threadDays } from './habits'
 import { occurrenceId } from './ids'
@@ -70,6 +70,71 @@ describe('taking back today (task 1.1)', () => {
     const water = await habit('Water', 'every day', TODAY, { habit_amount: 1 })
     await checkIn(water, false, { now: NOW, today: TODAY })
     expect(await uncheckToday(water, NOW + 1, TODAY)).toBeNull()
+  })
+})
+
+describe('clearing today from the day menu (#3912)', () => {
+  it('a habit completed as a task (the calendar) is due today again, an amount habit too', async () => {
+    for (const extra of [{}, { habit_amount: 5 }]) {
+      const id = await habit('Water', 'every day', TODAY, extra)
+      await completeTask(id, { now: NOW, today: TODAY })
+      expect((await row(id)).due?.date).toBe('2026-11-26')
+      await setPastDay(id, TODAY, 'clear', NOW + 1, TODAY)
+      expect((await row(id)).due?.date).toBe(TODAY)
+      expect(threadDays(await row(id), await lineageRows(id), TODAY).at(-1)?.state).toBe('pending')
+    }
+  })
+
+  it('keeps a series where it is when a later day was recorded since', async () => {
+    const id = await habit('Read', 'every day', TODAY)
+    await checkIn(id, false, { now: NOW, today: TODAY })
+    await completeTask(id, { now: NOW + 1, today: TODAY })
+    await setPastDay(id, TODAY, 'clear', NOW + 2, TODAY)
+    expect((await row(id)).due?.date).toBe('2026-11-27')
+  })
+})
+
+describe('taking an amount below the goal (habit-targets, Fixing a mistake)', () => {
+  const water = async (goal: number) => {
+    const id = await createTask({ title: 'Water', due: { date: TODAY, time: '07:00' }, recurrence: 'every day' })
+    await updateTask(id, { habit: true, habit_amount: goal })
+    return id
+  }
+
+  it.each([['Subtract', { add: -1 }], ['Set amount', { exact: 1 }]])('%s makes today due and partial again, and Undo checks it back in', async (_, how) => {
+    const id = await water(2)
+    await changeAmount(id, { exact: 2 }, { now: NOW, today: TODAY })
+    expect((await row(id)).due).toEqual({ date: '2026-11-26', time: '07:00' })
+    const r = await changeAmount(id, how, { now: NOW + 1, today: TODAY })
+    expect((await row(id)).due).toEqual({ date: TODAY, time: '07:00' })
+    expect((await db.tasks.get(occurrenceId(id, TODAY)))?.deleted_at).toBeTruthy()
+    await undoBatch(r!.entry.id)
+    expect((await row(id)).due).toEqual({ date: '2026-11-26', time: '07:00' })
+    expect((await db.tasks.get(occurrenceId(id, TODAY)))?.deleted_at).toBeFalsy()
+  })
+
+  it('reaching the goal again checks today in again', async () => {
+    const id = await water(1)
+    await changeAmount(id, { add: 1 }, { now: NOW, today: TODAY })
+    await changeAmount(id, { add: -1 }, { now: NOW + 1, today: TODAY })
+    await changeAmount(id, { add: 1 }, { now: NOW + 2, today: TODAY })
+    expect((await row(id)).due?.date).toBe('2026-11-26')
+    const record = await db.tasks.get(occurrenceId(id, TODAY))
+    expect(record?.completed_at).toBeTruthy()
+    expect(record?.deleted_at).toBeFalsy()
+  })
+
+  it('moves nothing when a later day was recorded since, or for a past day', async () => {
+    const early = await water(1)
+    await changeAmount(early, { add: 1 }, { now: NOW, today: TODAY })
+    await completeTask(early, { now: NOW + 1, today: TODAY }) // tomorrow, early
+    await changeAmount(early, { add: -1 }, { now: NOW + 2, today: TODAY })
+    expect((await row(early)).due?.date).toBe('2026-11-27')
+    const past = await water(1)
+    await changeAmount(past, { add: 1 }, { now: NOW, today: TODAY })
+    await changeAmount(past, { add: -1 }, { now: NOW + 86400000, today: '2026-11-26', date: TODAY })
+    expect((await row(past)).due?.date).toBe('2026-11-26')
+    expect((await db.tasks.get(occurrenceId(past, TODAY)))?.deleted_at).toBeTruthy()
   })
 })
 

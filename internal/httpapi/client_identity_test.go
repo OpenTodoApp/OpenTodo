@@ -346,3 +346,26 @@ func TestWrongHostIsLoggedOnce(t *testing.T) {
 		t.Fatalf("%d warnings for made-up hosts, want %d: %s", n, maxWrongHosts-1, buf.String())
 	}
 }
+
+// TestSignOutAtTheOldAddress: after a domain move (OPENTODO_BASE_URL names the
+// new host), a page still open at the old address signs out (#3924), while
+// another site still cannot sign it out.
+func TestSignOutAtTheOldAddress(t *testing.T) {
+	moved, _ := url.Parse("https://todo.new.example")
+	e := newEnvWith(t, false, func(s *Server) { s.cfg.BaseURL = moved })
+	registerOwner(e)
+	if resp, _ := e.do("GET", "/api/v1/me", nil); resp.StatusCode != 200 {
+		t.Fatalf("signed in = %d", resp.StatusCode)
+	}
+	resp, out := e.do("POST", "/api/v1/auth/logout", nil, "Origin", evilOrigin)
+	if resp.StatusCode != http.StatusForbidden {
+		t.Fatalf("sign-out from another site = %d %v, want 403", resp.StatusCode, out)
+	}
+	resp, out = e.do("POST", "/api/v1/auth/logout", nil, "Origin", e.srv.URL)
+	if resp.StatusCode != http.StatusNoContent {
+		t.Fatalf("sign-out at the old address = %d %v, want 204", resp.StatusCode, out)
+	}
+	if resp, _ := e.do("GET", "/api/v1/me", nil); resp.StatusCode != http.StatusUnauthorized {
+		t.Fatalf("after signing out = %d, want 401", resp.StatusCode)
+	}
+}

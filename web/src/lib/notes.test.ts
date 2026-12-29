@@ -6,7 +6,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { db, useDatabase } from './db'
 import { DocTooLargeError, MAX_DOC_CHARS } from './docfields'
-import { applyOps, createTask, foldNote, getDeviceId, mutate, resetDeviceId, updateTask } from './ops'
+import { applyOps, createTask, foldNote, getDeviceId, mutate, reconcileHeldNotes, resetDeviceId, updateTask, type HeldNotes } from './ops'
 import { activeBody, decodeDoc, encodeDoc, foldText, newDoc, projectDoc, toModel, updateBody, type RNode } from './richtext'
 import type { Op, Task } from './types'
 import { wins } from './hlc'
@@ -239,6 +239,36 @@ describe('rich-text notes: data layer', () => {
       expect(item.content?.[0].attrs.checked).toBe(false)
     }
     expect(projectDoc(server.field(id, 'notes_doc') as string)).toBe('- [ ] call the plumber')
+  })
+
+  it('a new device pulling in pages keeps a newer REST description from a later page (#3762)', async () => {
+    const a = device('a')
+    const b = device('b')
+    const id = await sharedNote(a, b, 'Old note.')
+    // Written just after every edit of the note, before the new device's first sync.
+    server.rest(id, 'description', 'Written by the assistant', Math.max(...server.log.map((o) => o.ts)) + 1)
+    // The first copy's pages: the document (its older projection left out, as
+    // latest_docs does), then the REST write on a later page.
+    const firstPage = server.log.filter((o) => !(o.entityId === id && o.field === 'description'))
+    const lastPage = server.log.filter((o) => o.entityId === id && o.field === 'description' && o.device === 'server')
+    const c = device('c')
+    await on(c, async () => {
+      const held: HeldNotes = new Map()
+      await applyOps(firstPage, { holdNotes: held })
+      // Nothing is published while pages are still to come.
+      expect(await db.outbox.count()).toBe(0)
+      await applyOps(lastPage, { holdNotes: held })
+      await reconcileHeldNotes(held)
+      const out = await db.outbox.toArray()
+      for (const o of out.filter((x) => x.field === 'description')) expect(o.value).toBe('Written by the assistant')
+      const t = (await db.tasks.get(id)) as Task
+      expect(t.description).toBe('Written by the assistant')
+      expect(projectDoc(t.notes_doc ?? '')).toBe('Written by the assistant')
+    })
+    c.cursor = server.log.length
+    await settle([a, b, c])
+    expect(server.field(id, 'description')).toBe('Written by the assistant')
+    for (const d of [a, b, c]) expect((await read(d, id)).description).toBe('Written by the assistant')
   })
 
   it('a merge after a REST write keeps the REST text', async () => {

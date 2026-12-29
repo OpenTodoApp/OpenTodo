@@ -3,7 +3,7 @@ title: Project notes
 summary: "The note at the top of a project: what it is for, who can edit it, Shift+P, folding long notes, and how the API and history see it."
 audience: user
 section: Guides
-specs: [project-notes, project-organization, rich-text-editing]
+specs: [project-notes, project-organization, rich-text-editing, notes-page]
 screens: []
 order: 18
 ---
@@ -20,6 +20,12 @@ Every project can have a note at the top: the goal, the links you keep looking u
 - To finish, press <kbd>Esc</kbd> or select **Done**. The note is saved on this device as you type, offline too, and is sent to your other devices when you pause for a few seconds or leave it.
 
 A note with headings and check items is shown with those headings and boxes at rest; ticking a box happens in the editor.
+
+## The project's other notes
+
+Notes in the project from [Notes](notes.md) are listed under its tasks, newest first, in the phone apps too. **Make task** in a note's **⋯** menu makes a task of it; the note stays. **New note** in the group adds one. With more than five, **Show all** opens Notes on the project. Shelved notes are left out.
+
+Notes narrowed to a project shows its open tasks: select the count to go to the project.
 
 ## Who can edit it
 

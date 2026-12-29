@@ -146,12 +146,14 @@ data class ShellWidgetInboxRow(
     }
 }
 
-/** A row of the Project widget. */
+/** A row of the Project widget. `project`: the task's project name, on a saved view's rows only (widget-view-project, #3586). */
 data class ShellWidgetProjectRow(
     val id: String,
     val title: String? = null,
+    val project: String? = null,
     val due: String? = null,
     val time: String? = null,
+    val overdue: Boolean? = null,
     val priority: Long,
     val deadline: String? = null,
     val subtasks: ShellWidgetSubtasks? = null,
@@ -159,8 +161,10 @@ data class ShellWidgetProjectRow(
     fun toJson(): JSONObject = JSONObject().apply {
         put("id", id)
         title?.let { put("title", it) }
+        project?.let { put("project", it) }
         due?.let { put("due", it) }
         time?.let { put("time", it) }
+        overdue?.let { put("overdue", it) }
         put("priority", priority)
         deadline?.let { put("deadline", it) }
         subtasks?.let { put("subtasks", it.toJson()) }
@@ -171,8 +175,10 @@ data class ShellWidgetProjectRow(
         fun fromJson(o: JSONObject): ShellWidgetProjectRow = ShellWidgetProjectRow(
             id = ContractJson.str(ContractJson.need(o, "id", "ShellWidgetProjectRow.id"), "ShellWidgetProjectRow.id", 0, 200),
             title = o.opt("title")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetProjectRow.title", 0, Int.MAX_VALUE) },
+            project = o.opt("project")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetProjectRow.project", 0, Int.MAX_VALUE) },
             due = o.opt("due")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetProjectRow.due", 0, Int.MAX_VALUE) },
             time = o.opt("time")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetProjectRow.time", 0, Int.MAX_VALUE) },
+            overdue = o.opt("overdue")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellWidgetProjectRow.overdue") },
             priority = ContractJson.long(ContractJson.need(o, "priority", "ShellWidgetProjectRow.priority"), "ShellWidgetProjectRow.priority"),
             deadline = o.opt("deadline")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetProjectRow.deadline", 0, Int.MAX_VALUE) },
             subtasks = o.opt("subtasks")?.takeIf { it != JSONObject.NULL }?.let { ShellWidgetSubtasks.fromJson(ContractJson.obj(it, "ShellWidgetProjectRow.subtasks")) },
@@ -250,11 +256,15 @@ data class ShellWidgetCalendar(
     val weekStart: Long,
     val dayView: Boolean,
     val days: Map<String, Long>? = null,
+    val items: Map<String, List<ShellWidgetCalendarItem>>? = null,
+    val done: Map<String, Long>? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("weekStart", weekStart)
         put("dayView", dayView)
         days?.let { put("days", org.json.JSONObject().also { o -> it.forEach { (k, x) -> o.put(k, x) } }) }
+        items?.let { put("items", org.json.JSONObject().also { o -> it.forEach { (k, x) -> o.put(k, org.json.JSONArray().also { a -> x.forEach { a.put(it.toJson()) } }) } }) }
+        done?.let { put("done", org.json.JSONObject().also { o -> it.forEach { (k, x) -> o.put(k, x) } }) }
     }
 
     companion object {
@@ -263,9 +273,38 @@ data class ShellWidgetCalendar(
             weekStart = ContractJson.long(ContractJson.need(o, "weekStart", "ShellWidgetCalendar.weekStart"), "ShellWidgetCalendar.weekStart"),
             dayView = ContractJson.bool(ContractJson.need(o, "dayView", "ShellWidgetCalendar.dayView"), "ShellWidgetCalendar.dayView"),
             days = o.opt("days")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.map(it, "ShellWidgetCalendar.days") { v, a -> ContractJson.long(v, a) } },
+            items = o.opt("items")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.map(it, "ShellWidgetCalendar.items") { v, a -> ContractJson.list(v, a, 3) { v, a -> ShellWidgetCalendarItem.fromJson(ContractJson.obj(v, a)) } } },
+            done = o.opt("done")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.map(it, "ShellWidgetCalendar.done") { v, a -> ContractJson.long(v, a) } },
         )
 
         fun parse(json: String): ShellWidgetCalendar = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellWidgetCalendar"))
+    }
+}
+
+/** One task in a Calendar widget day (calendar-widget-titles): its id (a tap opens it), its title, its project's colour as `#RRGGBB` when the project has one, and `done` when it was completed that day. */
+data class ShellWidgetCalendarItem(
+    val id: String,
+    val title: String,
+    val color: String? = null,
+    val done: Boolean? = null,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("id", id)
+        put("title", title)
+        color?.let { put("color", it) }
+        done?.let { put("done", it) }
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellWidgetCalendarItem = ShellWidgetCalendarItem(
+            id = ContractJson.str(ContractJson.need(o, "id", "ShellWidgetCalendarItem.id"), "ShellWidgetCalendarItem.id", 0, 100),
+            title = ContractJson.str(ContractJson.need(o, "title", "ShellWidgetCalendarItem.title"), "ShellWidgetCalendarItem.title", 0, 200),
+            color = o.opt("color")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellWidgetCalendarItem.color", 0, Int.MAX_VALUE, Regex("^#[0-9A-Fa-f]{6}\$")) },
+            done = o.opt("done")?.let { if (ContractJson.same(it, true)) true else null },
+        )
+
+        fun parse(json: String): ShellWidgetCalendarItem = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellWidgetCalendarItem"))
     }
 }
 
@@ -314,6 +353,57 @@ data class ShellWidgetProject(
         )
 
         fun parse(json: String): ShellWidgetProject = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellWidgetProject"))
+    }
+}
+
+/** One workspace's built-in list, in web order, with the full count even when rows are limited. */
+data class ShellWidgetSlice(
+    val count: Long,
+    val tasks: List<ShellWidgetProjectRow>,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("count", count)
+        put("tasks", org.json.JSONArray().also { a -> tasks.forEach { a.put(it.toJson()) } })
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellWidgetSlice = ShellWidgetSlice(
+            count = ContractJson.long(ContractJson.need(o, "count", "ShellWidgetSlice.count"), "ShellWidgetSlice.count"),
+            tasks = ContractJson.list(ContractJson.need(o, "tasks", "ShellWidgetSlice.tasks"), "ShellWidgetSlice.tasks", 20) { v, a -> ShellWidgetProjectRow.fromJson(ContractJson.obj(v, a)) },
+        )
+
+        fun parse(json: String): ShellWidgetSlice = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellWidgetSlice"))
+    }
+}
+
+/** Today and Inbox for an Android Project widget. Hidden means excluded from All workspaces. Omitted while locked. */
+data class ShellWorkspaceLists(
+    val id: String,
+    val name: String,
+    val hidden: Boolean? = null,
+    val today: ShellWidgetSlice,
+    val inbox: ShellWidgetSlice,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("id", id)
+        put("name", name)
+        hidden?.let { put("hidden", it) }
+        put("today", today.toJson())
+        put("inbox", inbox.toJson())
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellWorkspaceLists = ShellWorkspaceLists(
+            id = ContractJson.str(ContractJson.need(o, "id", "ShellWorkspaceLists.id"), "ShellWorkspaceLists.id", 0, 200),
+            name = ContractJson.str(ContractJson.need(o, "name", "ShellWorkspaceLists.name"), "ShellWorkspaceLists.name", 0, Int.MAX_VALUE),
+            hidden = o.opt("hidden")?.let { if (ContractJson.same(it, true)) true else null },
+            today = ShellWidgetSlice.fromJson(ContractJson.obj(ContractJson.need(o, "today", "ShellWorkspaceLists.today"), "ShellWorkspaceLists.today")),
+            inbox = ShellWidgetSlice.fromJson(ContractJson.obj(ContractJson.need(o, "inbox", "ShellWorkspaceLists.inbox"), "ShellWorkspaceLists.inbox")),
+        )
+
+        fun parse(json: String): ShellWorkspaceLists = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellWorkspaceLists"))
     }
 }
 
@@ -366,6 +456,7 @@ data class ShellWidgetData(
     val inbox: ShellWidgetInbox? = null,
     val projects: List<ShellWidgetProject>? = null,
     val views: List<ShellWidgetProject>? = null,
+    val workspaceLists: List<ShellWorkspaceLists>? = null,
     val deadlineDates: Boolean? = null,
     val badge: ShellWidgetBadge? = null,
 ) {
@@ -384,6 +475,7 @@ data class ShellWidgetData(
         inbox?.let { put("inbox", it.toJson()) }
         projects?.let { put("projects", org.json.JSONArray().also { a -> it.forEach { a.put(it.toJson()) } }) }
         views?.let { put("views", org.json.JSONArray().also { a -> it.forEach { a.put(it.toJson()) } }) }
+        workspaceLists?.let { put("workspaceLists", org.json.JSONArray().also { a -> it.forEach { a.put(it.toJson()) } }) }
         deadlineDates?.let { put("deadlineDates", it) }
         badge?.let { put("badge", it.toJson()) }
     }
@@ -405,6 +497,7 @@ data class ShellWidgetData(
             inbox = o.opt("inbox")?.takeIf { it != JSONObject.NULL }?.let { ShellWidgetInbox.fromJson(ContractJson.obj(it, "ShellWidgetData.inbox")) },
             projects = o.opt("projects")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellWidgetData.projects", 50) { v, a -> ShellWidgetProject.fromJson(ContractJson.obj(v, a)) } },
             views = o.opt("views")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellWidgetData.views", 50) { v, a -> ShellWidgetProject.fromJson(ContractJson.obj(v, a)) } },
+            workspaceLists = o.opt("workspaceLists")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellWidgetData.workspaceLists", 50) { v, a -> ShellWorkspaceLists.fromJson(ContractJson.obj(v, a)) } },
             deadlineDates = o.opt("deadlineDates")?.let { if (ContractJson.same(it, true)) true else null },
             badge = o.opt("badge")?.takeIf { it != JSONObject.NULL }?.let { ShellWidgetBadge.fromJson(ContractJson.obj(it, "ShellWidgetData.badge")) },
         )

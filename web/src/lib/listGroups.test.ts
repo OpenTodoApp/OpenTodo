@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { currentDateTime } from './dates'
 import { isDeferred } from './views'
 import { buildProjectTree } from './projects'
-import { BLOCKED_OPEN_KEY, DONE_OPEN_KEY, inlineOpenKey, subProjectsFoldedKey, type SubProjectList, WAITING_OPEN_KEY, EARLIER_KEY, EARLIER_OPEN_KEY, earlierCollapsed, boardColumns, completedBySection, flatRow, latestOccurrences, patchCompletedBySection, withCompletedInPlace, keepGroups, laterOpenKey, listGroups, patchViewTasks, sectionBuckets, sectionOfRows, siblingPositions, splitLater, tasksForView, type GroupInput, type ListGroup } from './listGroups'
+import { BLOCKED_OPEN_KEY, DONE_OPEN_KEY, hideEmptySections, inlineOpenKey, subProjectsFoldedKey, type SubProjectList, WAITING_OPEN_KEY, EARLIER_KEY, EARLIER_OPEN_KEY, earlierCollapsed, boardColumns, completedBySection, flatRow, latestOccurrences, patchCompletedBySection, withCompletedInPlace, keepGroups, laterOpenKey, listGroups, patchViewTasks, sectionBuckets, sectionOfRows, siblingPositions, splitLater, tasksForView, type GroupInput, type ListGroup } from './listGroups'
 import { defaultListDisplay, listDisplayOf, type ListDisplay } from './listDisplay'
 import { setPriorityNames } from './priority'
 import { buildTaskTree } from './subtasks'
@@ -46,9 +46,11 @@ describe('tasksForView', () => {
   it('Completed is newest first and leaves out skipped habit occurrences; Assigned needs a user', () => {
     const older = task({ title: 'Older', completed_at: 1 })
     const newer = task({ title: 'Newer', completed_at: 2 })
-    const skipped = task({ title: 'Skipped', completed_at: 3, skipped: true })
+    const skipped = task({ title: 'Skipped', completed_at: 3, skipped: true, series_id: 'habit' })
+    // A task closed as Won't do is listed (wont-do D1); a skipped occurrence record is not.
+    const wontDo = task({ title: "Won't do", completed_at: 4, skipped: true })
     const mine = task({ title: 'Mine', assignee_id: 'u1' })
-    expect(tasksForView({ view: 'completed' }, [older, skipped, newer], [], TODAY).map((t) => t.title)).toEqual(['Newer', 'Older'])
+    expect(tasksForView({ view: 'completed' }, [older, skipped, newer, wontDo], [], TODAY).map((t) => t.title)).toEqual(["Won't do", 'Newer', 'Older'])
     expect(tasksForView({ view: 'assigned' }, [mine], [], TODAY, 'u1').map((t) => t.title)).toEqual(['Mine'])
     expect(tasksForView({ view: 'assigned' }, [mine], [], TODAY)).toEqual([])
   })
@@ -73,7 +75,7 @@ describe('tasksForView', () => {
   it('a task reassigned to someone else leaves the personal views at once, and comes back when it is given back', () => {
     const shared = project('p', 1)
     const mine = task({ title: 'Mine', project_id: 'p', assignee_id: 'me', due: { date: TODAY } })
-    const ctx = { parentOf: () => undefined, hasChildren: () => false }
+    const ctx = { parentOf: () => undefined, hasChildren: () => false, taskOf: () => undefined, blocked: () => false, blocksAParent: () => false }
     for (const view of ['today', 'anytime'] as const) {
       const row = view === 'anytime' ? { ...mine, due: null } : mine
       const away = { ...row, assignee_id: 'other' }
@@ -83,6 +85,43 @@ describe('tasksForView', () => {
       expect(gone, view).toEqual([])
       expect(patchViewTasks(gone!, [{ id: row.id, before: away, after: row }], { view }, [shared], TODAY, ctx, 'me')?.map((t) => t.title), view).toEqual(['Mine'])
     }
+  })
+
+  // anytime-follows-dated-parent: a subtask is out of Anytime while a task above it is planned or blocked.
+  it('Anytime leaves out the subtasks of a parent that is planned in any way or blocked', () => {
+    const blocker = task({ title: 'Blocker', due: { date: TODAY } })
+    const parents = {
+      someday: task({ title: 'Someday', start: 'someday' }),
+      deferred: task({ title: 'Deferred', start: '2026-10-20' }),
+      ahead: task({ title: 'Ahead', sector: '2026-11' }),
+      current: task({ title: 'Current', sector: '2026-10' }),
+      started: task({ title: 'Started', start: TODAY }),
+      due: task({ title: 'Due', due: { date: '2026-10-20' } }),
+      deadline: task({ title: 'Deadline', deadline: '2026-10-31' }),
+      blocked: task({ title: 'Blocked', blocked_by: [blocker.id] }),
+      free: task({ title: 'Free' }),
+    }
+    const subs = Object.values(parents).map((p) => task({ title: `${p.title} sub`, parent_id: p.id }))
+    const grand = task({ title: 'Grand sub', parent_id: subs[0].id })
+    const titles = tasksForView({ view: 'anytime' }, [blocker, ...Object.values(parents), ...subs, grand], [], TODAY).map((t) => t.title).sort()
+    expect(titles).toEqual(['Blocked', 'Free', 'Free sub'])
+  })
+
+  it('Anytime follows a parent change in full, and a blocker of a parent too', () => {
+    const blocker = task({ title: 'Blocker', due: { date: TODAY } })
+    const parent = task({ title: 'Parent', blocked_by: [blocker.id] })
+    const sub = task({ title: 'Sub', parent_id: parent.id })
+    const leaf = task({ title: 'Leaf' })
+    const all = [blocker, parent, sub, leaf]
+    const byId = new Map(all.map((t) => [t.id, t]))
+    const ctx = { parentOf: () => undefined, hasChildren: (id: string) => id === parent.id, taskOf: (id: string) => byId.get(id),
+      blocked: (id: string) => id === parent.id, blocksAParent: (id: string) => id === blocker.id }
+    const before = tasksForView({ view: 'anytime' }, all, [], TODAY)
+    expect(before.map((t) => t.title).sort()).toEqual(['Leaf', 'Parent'])
+    expect(patchViewTasks(before, [{ id: parent.id, before: parent, after: { ...parent, start: 'someday' } }], { view: 'anytime' }, [], TODAY, ctx)).toBeNull()
+    expect(patchViewTasks(before, [{ id: blocker.id, before: blocker, after: { ...blocker, completed_at: 1 } }], { view: 'anytime' }, [], TODAY, ctx)).toBeNull()
+    const moved = { ...leaf, parent_id: parent.id }
+    expect(patchViewTasks(before, [{ id: leaf.id, before: leaf, after: moved }], { view: 'anytime' }, [], TODAY, ctx)?.map((t) => t.title)).toEqual(['Parent'])
   })
 
   // Issue 1979 (others-tasks-toggle D2): Show tasks assigned to others.
@@ -107,7 +146,7 @@ describe('tasksForView', () => {
     const shared = project('p', 1)
     const mine = task({ title: 'Mine', project_id: 'p', assignee_id: 'me', due: { date: TODAY } })
     const away = { ...mine, assignee_id: 'other' }
-    const ctx = { parentOf: () => undefined, hasChildren: () => false }
+    const ctx = { parentOf: () => undefined, hasChildren: () => false, taskOf: () => undefined, blocked: () => false, blocksAParent: () => false }
     const before = tasksForView({ view: 'today' }, [mine], [shared], TODAY, 'me', false, true)
     expect(patchViewTasks(before, [{ id: mine.id, before: mine, after: away }], { view: 'today' }, [shared], TODAY, ctx, 'me', false, true)?.map((t) => t.title)).toEqual(['Mine'])
   })
@@ -533,7 +572,7 @@ describe('row positions and section counts', () => {
   it('completedBySection buckets completed tasks of the project, not skipped occurrences', () => {
     const s1 = section('s1', 'p', 1)
     const done = task({ project_id: 'p', section_id: 's1', completed_at: 1 })
-    const skipped = task({ project_id: 'p', section_id: 's1', completed_at: 1, skipped: true })
+    const skipped = task({ project_id: 'p', section_id: 's1', completed_at: 1, skipped: true, series_id: 'series' })
     const elsewhere = task({ project_id: 'q', completed_at: 1 })
     const m = completedBySection([done, skipped, elsewhere], 'p', new Map([[s1.id, s1]]))
     expect([...m.keys()]).toEqual(['s1'])
@@ -1162,5 +1201,29 @@ describe('sub-projects in the list', () => {
     const display = { groupBy: 'none', sortBy: 'title', sortDir: 'desc', rowLayout: 'line' } as ListDisplay
     expect(titles(groups(['garden'], { display })[1])).toEqual(['Weed', 'Mow', 'Edge'])
     expect(titles(groups(['garden'], {}, { tasks: new Map([['garden', [weed]]]) })[1])).toEqual(['Weed'])
+  })
+})
+
+describe('hideEmptySections (hide-empty-sections)', () => {
+  const sec = (id: string, created = 1, archived = false) => ({ id, name: id, project_id: 'p', position: 1, created_at: created, ...(archived ? { archived_at: 5 } : {}) } as unknown as Section)
+  const tk = (id: string) => ({ id, title: id, project_id: 'p', parent_id: null, completed_at: null } as unknown as Task)
+  const g = (s: Section | null, rows: Task[] = [], count = rows.length): ListGroup => ({ key: `section:${s?.id ?? ''}`, heading: s?.name ?? null, section: s, count, rows: rows.map((x) => flatRow(x)) })
+  const opts = { projectId: 'p', open: false, done: new Map<string, Task[]>(), keep: () => false }
+  it('hides sections with nothing in them and adds one line after the last section', () => {
+    const out = hideEmptySections([g(sec('Fruit'), [tk('a')]), g(sec('Bakery')), g(sec('Dairy'), [tk('b')]), g(sec('Frozen'))], opts)
+    expect(out.map((x) => [x.key, !!x.hiddenEmpty])).toEqual([['section:Fruit', false], ['section:Bakery', true], ['section:Dairy', false], ['section:Frozen', true], ['empty-sections', false]])
+    expect(out[4]).toMatchObject({ heading: '2 empty sections', folded: true, openKey: 'project:p:empty-sections:open' })
+  })
+  it('keeps a collapsed section with tasks, one with a Later, one with completed tasks, an archived one and a kept one', () => {
+    const later: ListGroup = { key: 'later:Later', heading: 'Later', laterOf: 'Later', count: 1, folded: true, rows: [] }
+    const groups = [g(sec('Closed'), [], 3), g(sec('Later')), later, g(sec('Done')), g(sec('Old', 1, true)), g(sec('New', 9))]
+    const out = hideEmptySections(groups, { ...opts, done: new Map([['Done', [tk('d')]]]), keep: (s) => s.created_at >= 9 })
+    expect(out).toBe(groups)
+  })
+  it('open: every section stays, and the line can fold them away', () => {
+    const groups = [g(sec('Fruit'), [tk('a')]), g(sec('Bakery'))]
+    const out = hideEmptySections(groups, { ...opts, open: true })
+    expect(out.filter((x) => x.hiddenEmpty)).toEqual([])
+    expect(out.at(-1)).toMatchObject({ key: 'empty-sections', folded: false })
   })
 })

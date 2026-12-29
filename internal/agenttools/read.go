@@ -521,7 +521,7 @@ func (r *Registry) queryTasks(snap *snapshot, q taskQuery) (map[string]any, erro
 				continue
 			}
 		case "anytime":
-			if !inbox.Anytime(plannedOf(t)) {
+			if !inbox.Anytime(plannedOf(t)) || snap.heldBack(t) {
 				continue
 			}
 		}
@@ -744,10 +744,10 @@ func (r *Registry) getTask(ctx context.Context, c Caller, a args) (map[string]an
 // ---- today_summary ----
 
 // assignedToSomeoneElse is the personal views' rule (personal-views-assignee),
-// the same as the web app's: a task with an assignee other than the user.
+// the same as the web app's: a task assigned only to people other than the
+// user (multiple-assignees: a co-assignee counts as assigned).
 func assignedToSomeoneElse(t opsync.Entity, userID string) bool {
-	aid := str(t, "assignee_id")
-	return aid != "" && aid != userID
+	return opsync.AssignedToOthersOnly(t, userID)
 }
 
 type projectCount struct {
@@ -789,6 +789,10 @@ func (r *Registry) todaySummary(ctx context.Context, userID string, a args) (map
 			continue
 		}
 		date, _ := localDue(d, loc)
+		// An avoidance habit's due date is its first-day anchor, never a task to do or late.
+		if habits.IsAvoid(t) {
+			continue
+		}
 		// A habit is never late (#2948, #3482): a day not kept is missed, and the
 		// habit is today's. A target habit is today's while its period's target is open.
 		if date < today && isTargetHabit(t) {
@@ -876,6 +880,18 @@ func (r *Registry) todaySummary(ctx context.Context, userID string, a args) (map
 		out["truncated"] = true
 	}
 	return out, nil
+}
+
+// heldBack reports a task whose parent, or an open task above it, is planned
+// or blocked (anytime-follows-dated-parent): such a subtask is not in Anytime.
+func (snap *snapshot) heldBack(t opsync.Entity) bool {
+	return inbox.HeldBack(str(t, "parent_id"), func(id string) (inbox.Above, bool) {
+		a := snap.task(id)
+		if a == nil {
+			return inbox.Above{}, false
+		}
+		return inbox.Above{Planned: plannedOf(a), ParentID: str(a, "parent_id"), Blocked: snap.blockedNow(a)}, true
+	})
 }
 
 // plannedOf is the part of a task the Someday and Anytime rules read.

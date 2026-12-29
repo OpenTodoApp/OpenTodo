@@ -1,7 +1,7 @@
 # instance-branding Specification
 
 ## Purpose
-Lets the owner of a server give the instance its own name and logo, so that the tab, the installed app, the sign-in and invitation screens and the sidebar carry the family's, club's or company's mark, while the sign-in screen still says it is powered by OpenTodo and an unbranded instance stays exactly as shipped.
+Lets the owner of a server give the instance its own name and logo, so that the tab, the installed app, the sign-in and invitation screens carry the family's, club's or company's mark, while the sign-in screen still says it is powered by OpenTodo and an unbranded instance stays exactly as shipped.
 
 ## Requirements
 
@@ -40,10 +40,10 @@ On a branded instance, the server and the app SHALL name the instance everywhere
 - The served page SHALL carry the name as its title and the logo as favicon and touch icon.
 - The web app manifest SHALL carry the name (and a short name of at most 12 characters) and the logo as its icons.
 - `GET /api/v1/auth/status` SHALL carry `branding: {name, logoVersion}` for every visitor.
-- The app SHALL show the logo in place of the brand mark and the name in place of the wordmark "OpenTodo" on the sign-in, invitation, reset and email screens, the share-capture screen and the sidebar's brand line.
+- The app SHALL show the logo in place of the brand mark and the name in place of the wordmark "OpenTodo" on the sign-in, invitation, reset and email screens and the share-capture screen.
 - The app SHALL name the instance in the tab title.
 
-The sidebar's header SHALL show the current workspace, not the instance. An unbranded instance SHALL be served and rendered exactly as before, apart from the sidebar, where the app's mark and name are in the brand line. The app SHALL remember the branding on the device so the first paint and offline use show it.
+The sidebar's header SHALL show the current workspace, not the instance. An unbranded instance SHALL be served and rendered exactly as before, with neither the instance's nor the app's name in the sidebar. The app SHALL remember the branding on the device so the first paint and offline use show it.
 
 #### Scenario: Branded page and manifest
 - **WHEN** a visitor loads `/` on an instance named "Acme Tasks" with a logo at version 2
@@ -51,11 +51,11 @@ The sidebar's header SHALL show the current workspace, not the instance. An unbr
 
 #### Scenario: Name only
 - **WHEN** the owner set a name and no logo
-- **THEN** the title and the sidebar's brand line show the name, and the app's own icons and mark stay
+- **THEN** the title and the sign-in screen show the name, and the app's own icons and mark stay
 
 #### Scenario: Unbranded
 - **WHEN** no name and no logo are set
-- **THEN** the page, the manifest and every screen other than the sidebar are unchanged, the sidebar's brand line shows the app's mark and "OpenTodo", and `auth/status` carries an empty name and `logoVersion` 0
+- **THEN** the page, the manifest and every screen are unchanged, and `auth/status` carries an empty name and `logoVersion` 0
 
 #### Scenario: Tab title
 - **WHEN** the user opens Today on an instance named "Acme Tasks"

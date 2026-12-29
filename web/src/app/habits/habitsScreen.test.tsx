@@ -80,7 +80,8 @@ describe('the Habits screen', () => {
   })
 
   it('the control that opens the other ways to check in shows by touch, and on hover or focus with a mouse (touch-open-and-controls)', async () => {
-    const read = await habit('Read', 'every day', '2026-11-11')
+    // Read in another part, so Walk is alone in its part and has no Move up or down either (habit-own-order).
+    const read = await habit('Read', 'every day', '2026-11-11', { day_part: 'morning' })
     const walk = await habit('Walk', 'every day', '2026-11-11')
     await completeTask(walk, { today: '2026-11-11' })
     const r = await render(<HabitsScreen />)
@@ -108,7 +109,8 @@ describe('the Habits screen', () => {
     await waitFor(() => document.querySelector<HTMLElement>(`[data-habit-row="${walk}"] [data-day="2026-11-11"]`)?.dataset.state === 'tiny', 'the half-filled day')
     // A kept habit's button is a pressed toggle (habits-complete D4).
     expect(document.querySelector(`[data-habit-row="${read}"] [data-check-in]`)!.getAttribute('aria-pressed')).toBe('true')
-    expect(fetch).not.toHaveBeenCalled()
+    // Checking in is local; the only thing the screen reads is the list of habit partners.
+    expect(vi.mocked(fetch).mock.calls.map(([path, init]) => [init?.method, path]).filter(([, path]) => path !== '/api/v1/habit-partners')).toEqual([])
     await r.unmount()
   })
 
@@ -335,7 +337,7 @@ describe('Habits off (task 3.2)', () => {
     await r.unmount()
     // The task page's repeat section has no habit section while off.
     const page = await render(<RecurrenceField task={(await db.tasks.get(read))!} />)
-    await waitFor(() => !!document.querySelector('[aria-label="Repeat rule"]'), 'the repeat field')
+    await waitFor(() => !!document.querySelector('[data-repeat-sentence]'), 'the repeat field')
     await waitFor(() => !document.querySelector('[data-habit]'), 'no habit section')
     await page.unmount()
     await completeTask(read, { today: '2026-11-11' })

@@ -7,7 +7,7 @@
 // time, priority or duration cue, so "buy two apples" stays as it is.
 import type { ProjectRef } from '../../nlp/attributes'
 import { findLabel, type LabelRef } from '../../nlp/quickadd'
-import { activeLanguages, normalize, VOCABULARIES, type Vocabulary } from '../../nlp/vocab'
+import { activeLanguages, normalize, VOCABULARIES, vocabularyLanguages, type Vocabulary } from '../../nlp/vocab'
 import { de } from './de'
 import { en } from './en'
 import { es } from './es'
@@ -15,12 +15,13 @@ import { fr } from './fr'
 import { it } from './it'
 import { pt } from './pt'
 import { tr } from './tr'
+import { uk } from './uk'
 import type { SpokenTable } from './types'
 
 export type { SpokenTable } from './types'
 
 /** Every spoken table, keyed like the parser's vocabularies. */
-export const SPOKEN_TABLES: Record<string, SpokenTable> = { en, de, fr, it, es, pt, tr }
+export const SPOKEN_TABLES: Record<string, SpokenTable> = { en, de, fr, it, es, pt, tr, uk }
 
 export interface SpokenContext {
   /** Existing projects, for "project <name>" and multi-word "hashtag <name>". */
@@ -75,7 +76,7 @@ interface Match {
 export function normalizeSpoken(text: string, languages: readonly string[], ctx: SpokenContext = {}): string {
   const tokens = text.trim().replace(/[.!?]+$/, '').split(/\s+/).filter(Boolean)
   const words = tokens.map(bare)
-  const langs = activeLanguages(languages).filter((c) => c in SPOKEN_TABLES).map(lang)
+  const langs = vocabularyLanguages(languages).filter((c) => c in SPOKEN_TABLES).map(lang)
   const projects = (ctx.projects ?? []).filter((p) => !p.archived && !p.deleted_at)
   const labels = ctx.labels ?? []
 

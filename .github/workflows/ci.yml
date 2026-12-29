@@ -5,8 +5,9 @@ on:
     branches: [main, master]
     tags: ["v*"]
   # A pull request runs the fast tier (ci-pr-fast-tier, ci-pr-shorter-chain): the checks, web,
-  # server, image and the small packages; the browser, workbench, accessibility, phone, binary
-  # and site bundle jobs wait for the queue.
+  # server, image and the small packages, and the visual comparison when it changes the
+  # interface (ci-pr-visual); the browser, accessibility, phone, binary and site bundle jobs
+  # wait for the queue.
   pull_request:
     types: [opened, synchronize, reopened]
   # The merge queue: the whole path tier, the heavy jobs included, on the
@@ -48,7 +49,8 @@ jobs:
   # and the docs website. The merge queue runs the whole path tier for what it changes;
   # a pull request, draft or not, and a push to main run it without the browser,
   # workbench, accessibility and phone jobs, which the queue runs before anything lands;
-  # a pull request also skips the binary and site bundle jobs (ci-pr-shorter-chain).
+  # a pull request that changes `ui` paths does run the visual comparison (ci-pr-visual),
+  # and skips the binary and site bundle jobs (ci-pr-shorter-chain).
   # Release tags, the nightly schedule and a run by hand run every job and every matrix
   # leg (`full`, every output true). The interface audit runs nightly (ux-audit.yml).
   changes:
@@ -128,9 +130,10 @@ jobs:
           echo "full=false" >> "$GITHUB_OUTPUT"
           git diff --name-only "$BASE"...HEAD > changed.txt
           cat changed.txt
-          # The fast tier: the checks, web, server, image and the small packages. The
-          # browser, workbench, accessibility and phone jobs run in the merge queue.
-          ./scripts/ci-changes.sh < changed.txt | sed -E 's/^(ui|layout|a11y|mobile|ios)=true$/\1=false/' >> "$GITHUB_OUTPUT"
+          # The fast tier: the checks, web, server, image and the small packages, and the
+          # visual comparison when `ui` paths changed (ci-pr-visual). The browser,
+          # accessibility and phone jobs run in the merge queue.
+          ./scripts/ci-changes.sh < changed.txt | sed -E 's/^(layout|a11y|mobile|ios)=true$/\1=false/' >> "$GITHUB_OUTPUT"
 
   # The web app is built in its own job (ci-speed): the server, layout and binary
   # jobs need only web-dist, so they start while the unit tests still run. On a pull
@@ -601,7 +604,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     needs: [changes, ui-storybook]
-    if: needs.changes.outputs.ui == 'true'
+    # Not on pull requests, which run the visual comparison only (ci-pr-visual).
+    if: github.event_name != 'pull_request' && needs.changes.outputs.ui == 'true'
     # Split in two like the visual comparison (ci-speed); every part must pass.
     strategy:
       fail-fast: false
@@ -724,10 +728,14 @@ jobs:
   # hand), where `cli` builds both architectures; a pull request never runs it. Before uploading,
   # the amd64 .deb is installed on the runner and the amd64 .rpm in Fedora, and each must run
   # `ot version --json` and load its bash completion.
+  #
+  # The server's .deb and .rpm (OpenSpec change server-packages) come from the same job. Each is
+  # installed under a running systemd, upgraded from the latest release, removed and installed
+  # again (scripts/release/server-package-test.sh): the .deb on the runner, the .rpm in AlmaLinux.
   linux-packages:
-    name: Linux packages (ot)
+    name: Linux packages (ot, server)
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     needs: [changes, cli]
     if: ${{ !cancelled() && !failure() && github.event_name != 'pull_request' && needs.changes.outputs.code == 'true' && needs.changes.outputs.full == 'true' }}
     steps:
@@ -766,6 +774,52 @@ jobs:
             dist/opentodo-cli_*.deb
             dist/opentodo-cli-*.rpm
             dist/opentodo-cli_*.apk
+      - name: Build the server's packages
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          mkdir -p server
+          cp artifacts/bin-linux-amd64/opentodo-linux-amd64 artifacts/bin-linux-arm64/opentodo-linux-arm64 server/
+          case "$REF" in refs/tags/v*) version="${REF#refs/tags/v}" ;; *) version=0.0.0-dev ;; esac
+          scripts/release/server-packages.sh "$version" server
+      # What an upgrade starts from: the packages of the latest final release, never the one being
+      # built (a release made in the GitHub UI exists before its assets). 1.31.0 and earlier have no
+      # server packages, so its own binary goes into this commit's packaging.
+      - name: The version before, to upgrade from
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh release list -R "$GITHUB_REPOSITORY" --exclude-drafts --exclude-pre-releases --json tagName \
+            --jq 'map(select(.tagName != env.GITHUB_REF_NAME))[0].tagName')
+          gh release download "$tag" -R "$GITHUB_REPOSITORY" -D before -p SHA256SUMS -p opentodo-linux-amd64 \
+            -p 'opentodo_*_amd64.deb' -p 'opentodo-[0-9]*.x86_64.rpm'
+          (cd before && sha256sum -c --ignore-missing SHA256SUMS)
+          if ! ls before/opentodo_*_amd64.deb before/opentodo-[0-9]*.x86_64.rpm; then
+            ARCHES=amd64 scripts/release/server-packages.sh "$tag" before
+          fi
+      - name: Install, upgrade and remove the server's .rpm in AlmaLinux
+        run: |
+          docker build -t systemd - <<'EOF'
+          FROM almalinux:9@sha256:02df05719ef287ebd0df0a1eedb9172a00bd70703aed7b25660e426b8e0d6047
+          RUN dnf install -y -q systemd procps-ng
+          CMD ["/sbin/init"]
+          EOF
+          docker run -d --name rpm --privileged --cgroupns=private --tmpfs /run --tmpfs /tmp -v "$PWD:/src:ro" -w /src systemd
+          # "degraded" is a running system with a failed unit, normal in a container.
+          for _ in $(seq 60); do
+            case "$(docker exec rpm systemctl is-system-running 2>/dev/null || true)" in running | degraded) break ;; esac
+            sleep 1
+          done
+          docker exec rpm sh -c 'scripts/release/server-package-test.sh before/opentodo-[0-9]*.x86_64.rpm server/opentodo-[0-9]*.x86_64.rpm'
+          docker rm -f rpm
+      - name: Install, upgrade and remove the server's .deb here
+        run: sudo scripts/release/server-package-test.sh before/opentodo_*_amd64.deb server/opentodo_*_amd64.deb
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: opentodo-linux-packages
+          path: |
+            server/opentodo_*.deb
+            server/opentodo-*.rpm
 
   extension:
     name: Browser extension (test, package)
@@ -838,7 +892,7 @@ jobs:
   # checked by scripts/android-store-check.sh on every run.
   # Tags also prove the build reproducible (play-production D5): a second build in a
   # fresh checkout, compared with the first by scripts/android-repro.sh. The JDK is
-  # pinned to the exact Temurin release named in mobile/README.md (D4).
+  # pinned to the exact release named in mobile/README.md (D4).
   android:
     name: Android app (test, lint, build)
     runs-on: ubuntu-latest
@@ -849,8 +903,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
-          distribution: temurin
-          java-version: 21.0.13+9
+          # Microsoft's build, its signature checked: Eclipse Temurin's pipeline was broken into on 2026-12-24.
+          distribution: microsoft
+          java-version: 21.0.13+1 # 21.0.13.1
+          verify-signature: true
       - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
         with:
           packages: "platforms;android-37.1 build-tools;36.0.0"
@@ -979,8 +1035,10 @@ jobs:
         run: scripts/release/check-tag-origin.sh
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
-          distribution: temurin
-          java-version: 21.0.13+9
+          # Microsoft's build, its signature checked: Eclipse Temurin's pipeline was broken into on 2026-12-24.
+          distribution: microsoft
+          java-version: 21.0.13+1 # 21.0.13.1
+          verify-signature: true
       - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
         with:
           packages: "platforms;android-37.1 build-tools;36.0.0"
@@ -1444,8 +1502,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
-          distribution: temurin
-          java-version: 21.0.13+9
+          # Microsoft's build, its signature checked: Eclipse Temurin's pipeline was broken into on 2026-12-24.
+          distribution: microsoft
+          java-version: 21.0.13+1 # 21.0.13.1
+          verify-signature: true
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           package-manager-cache: false
@@ -1488,6 +1548,53 @@ jobs:
             rm -f "$RUNNER_TEMP/upload.jks"
           fi
           node scripts/release/play-upload.mjs "$GITHUB_REF_NAME" "$upload"
+
+  # The browser extension (OpenTodo Capture) in the stores: after the release of a final tag, the
+  # Firefox package goes to addons.mozilla.org (listed, Firefox desktop only) and the Chrome package
+  # to the Chrome Web Store, each only when the extension's version is newer than what the store has
+  # or reviews (scripts/release/extension-stores.mjs). The extension versions on its own, so most
+  # releases send nothing. The secrets live in the `release` environment; without them, with a
+  # review still pending or when a store refuses, the job warns and succeeds: the release never
+  # depends on it.
+  extension-stores:
+    name: Browser extension (stores)
+    # !cancelled() && !failure(): a skipped job upstream (the app builds skip on tags) must not
+    # skip publishing; plain success() is false when any job in the needs chain was skipped (1.4.0).
+    if: ${{ !cancelled() && !failure() && startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: [release]
+    environment: release
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          package-manager-cache: false
+          node-version: 24
+      # The zips the published release carries, checked against its SHA256SUMS: the stores get
+      # exactly what the release attests, or nothing (the script warns about a missing package).
+      - name: The extension zips of the published release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p dist
+          cd dist
+          if gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --pattern 'opentodo-browser-extension-*.zip' --pattern SHA256SUMS; then
+            grep -E '  opentodo-browser-extension-(chrome|firefox)\.zip$' SHA256SUMS | sha256sum -c - || { echo "::warning::the extension zips do not match the release's SHA256SUMS: nothing is sent to the stores"; rm -f opentodo-browser-extension-*.zip; }
+          else
+            echo "::warning::the release has no extension zips: nothing is sent to the stores"
+          fi
+      - name: Send the extension to addons.mozilla.org and the Chrome Web Store
+        env:
+          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+          CHROME_WEBSTORE_SERVICE_ACCOUNT_JSON: ${{ secrets.CHROME_WEBSTORE_SERVICE_ACCOUNT_JSON }}
+          CHROME_WEBSTORE_PUBLISHER_ID: ${{ secrets.CHROME_WEBSTORE_PUBLISHER_ID }}
+        run: node scripts/release/extension-stores.mjs "$GITHUB_REF_NAME" dist
 
   # TestFlight (OpenSpec change ios-distribution D5, D9): after the release, the iPhone app of a
   # final tag is archived, signed through the App Store Connect API and uploaded to TestFlight by

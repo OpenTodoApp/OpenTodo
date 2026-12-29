@@ -164,6 +164,7 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
                 <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
             </intent-filter>
         </receiver>
 
@@ -189,6 +190,7 @@
             android:taskAffinity=""
             android:theme="@android:style/Theme.NoDisplay" />
         <!-- android-widget-menu: floating overflow menu for list widgets (Refresh, Configure, Open). -->
+        <receiver android:name=".WidgetMenuLauncher" android:exported="false" />
         <activity
             android:name=".WidgetMenuActivity"
             android:excludeFromRecents="true"

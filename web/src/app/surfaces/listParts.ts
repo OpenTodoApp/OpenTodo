@@ -2,11 +2,12 @@
 // D1): a row as the phone row draws it, the hold menu's actions with their `task` intents ready,
 // a group as a section with its fold, and the words no part carries. The `today` and `list`
 // views both build from these, so a row reads the same in every native list.
+import { plannedMinutes } from '../../lib/timeBlocks'
 import type { ShellListSection, ShellListWords, ShellRowAction, ShellRowFact, ShellRowView, ShellTaskIntent } from '../../generated/bridge'
 import { dateOfPick } from '../../lib/bulk'
 import type { ResolvedDateTime } from '../../lib/dates'
 import { t } from '../../lib/i18n'
-import type { ListGroup, ListRow } from '../../lib/listGroups'
+import { EMPTY_SECTIONS, type ListGroup, type ListRow } from '../../lib/listGroups'
 import { priorityName } from '../../lib/priority'
 import type { Progress } from '../../lib/subtasks'
 import type { Label, Project, RowProperty, Task } from '../../lib/types'
@@ -40,6 +41,8 @@ export interface RowInput {
   hidden?: readonly RowProperty[]
   /** The account shows deadlines as dates (deadline-dates). */
   deadlineDates?: boolean
+  /** The account shows task titles in full (full-task-titles): rows carry `fullTitle`. */
+  fullTitles?: boolean
   /** The rows carry no write (a project the person only views): open is their one action. */
   readOnly?: boolean
   /** The row names its project (not in a project's own list, a label's or the Inbox, as the phone list). */
@@ -62,23 +65,26 @@ export interface RowDetails {
   layout: RowLayout
   /** The assignee's name as the web row says it ("You", a member's name), or null when the row shows none. */
   assignee: (task: Task) => string | null
+  /** Whom of People the task is with, "Marta" or "Marta +1" (task-shows-its-people D3); absent while People is off. */
+  people?: (task: Task) => string | null
 }
 
 /** The facts the web row shows and the phone row does not (native-row-details D1), each under Show on rows, in the web row's order. */
-export function detailFacts(task: Task, input: RowInput, assignee: string | null): (ShellRowFact & { label?: string })[] {
+export function detailFacts(task: Task, input: RowInput, assignee: string | null, people: string | null = null): (ShellRowFact & { label?: string })[] {
   const hides = (p: RowProperty) => !!input.hidden?.includes(p)
   const done = !!task.completed_at
   const out: (ShellRowFact & { label?: string })[] = []
   const start = task.start ?? null
   const startText = done || !start || hides('start') || !input.dateTime ? null : startWords(start, task.start_time ?? null, spanOf(task), input.dateTime)
   if (startText) out.push({ kind: 'start', text: startText })
-  if (task.estimate_minutes && !hides('estimate')) {
-    const minutes = formatMinutes(task.estimate_minutes)
+  if (plannedMinutes(task) && !hides('estimate')) {
+    const minutes = formatMinutes(plannedMinutes(task)!)
     out.push({ kind: 'estimate', text: minutes, label: t('Estimate {minutes}', { minutes }) })
   }
   const energy = hides('energy') ? null : energyOf(task)
   if (energy) out.push({ kind: 'energy', text: energyName(energy), label: energyChipLabel(energy) })
   if (assignee && !hides('assignee')) out.push({ kind: 'assignee', text: assignee })
+  if (people && !hides('assignee')) out.push({ kind: 'people', text: people, label: t('With {names}', { names: people }) })
   const origin = hides('origin') ? null : rowOrigin(originOf(task))
   if (origin) out.push({ kind: 'origin', text: originText(origin) })
   return out
@@ -186,15 +192,15 @@ export function rowView(r: ListRow, input: RowInput, reorderable = false): Shell
   }))
   // A shell that lists `row-details` gets the rest of Show on rows after the phone row's facts, and the layout (native-row-details D1, D2).
   const details = input.details
-  const extra = details ? detailFacts(task, input, details.assignee(task)) : []
+  const extra = details ? detailFacts(task, input, details.assignee(task), details.people?.(task) ?? null) : []
   const detailed = details?.layout === 'detailed'
   const notes = detailed ? rowNotes(task, input.hidden) : undefined
   const priority = task.priority >= 1 && task.priority <= 4 ? task.priority : 4
   const title = shownTitle(task)
-  const a11y = [title, ...facts.map((f) => f.label ?? f.text), ...extra.map((f) => f.label ?? f.text), priority < 4 ? priorityName(priority) : '', task.completed_at ? t('Completed') : ''].filter(Boolean).join(', ')
+  const a11y = [title, ...facts.map((f) => f.label ?? f.text), ...extra.map((f) => f.label ?? f.text), priority < 4 ? priorityName(priority) : '', task.completed_at ? (task.skipped ? t("Won't do") : t('Completed')) : ''].filter(Boolean).join(', ')
   return {
-    id: task.id, title, done: !!task.completed_at, priority, facts: [...shellFacts, ...extra.map(({ kind, text }) => ({ kind, text }))], actions: input.readOnly ? [] : rowActions(task, { today: input.today, reorderable: reorderable && !r.contextual, ...(input.route !== undefined ? { route: input.route } : {}) }),
-    ...(detailed ? { detailed: true } : {}), ...(notes ? { notes } : {}),
+    id: task.id, title, done: !!task.completed_at, ...(task.completed_at && task.skipped ? { wontDo: true } : {}), priority, facts: [...shellFacts, ...extra.map(({ kind, text }) => ({ kind, text }))], actions: input.readOnly ? [] : rowActions(task, { today: input.today, reorderable: reorderable && !r.contextual, ...(input.route !== undefined ? { route: input.route } : {}) }),
+    ...(detailed ? { detailed: true } : {}), ...(input.fullTitles ? { fullTitle: true } : {}), ...(notes ? { notes } : {}),
     route: routePath({ view: 'task', id: task.id }), a11y,
     ...(r.depth ? { depth: r.depth } : {}), ...(r.contextual ? { contextual: true } : {}),
     ...(input.folds && r.hasChildren ? { fold: { open: !r.collapsed, collapse: t('Collapse subtasks'), expand: t('Expand subtasks') } } : {}),
@@ -227,7 +233,8 @@ export function sectionOf(g: ListGroup, input: SectionInput): ShellListSection {
   return {
     id: g.key, rows, reorderable,
     ...(!input.readOnly && input.across?.(g) ? { across: true } : {}),
-    ...(title ? { title, count, a11y: headingA11y(title, count) } : {}),
+    // The "n empty sections" line (hide-empty-sections) names its own number: no count beside it.
+    ...(title ? (g.key === EMPTY_SECTIONS ? { title, a11y: title } : { title, count, a11y: headingA11y(title, count) }) : {}),
     ...(g.rows.length > SECTION_PAGE ? { more: g.rows.length - SECTION_PAGE } : {}),
     ...(fold.collapsed ? { folded: true } : {}),
     ...(earlier && !input.readOnly ? { tone: 'danger' as const, actionsLabel: t('Reschedule'), actions: earlierActions(g.rows.filter((r) => !r.contextual).map((r) => r.task.id), input.today) } : {}),

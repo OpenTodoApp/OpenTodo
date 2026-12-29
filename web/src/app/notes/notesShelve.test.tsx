@@ -52,20 +52,20 @@ describe('the shelf rule', () => {
 })
 
 describe('Shelve', () => {
-  it('e shelves the focused note out of the List; a search finds it marked Shelved', async () => {
+  it('e shelves the focused note off the wall; a search finds it marked Shelved', async () => {
     const id = await createNote({ title: 'Trip to Lyon' })
     await createNote({ title: 'Groceries' })
     navigate({ view: 'notes' })
     const { container } = await render(<NotesPage />)
     await flush()
     await waitFor(() => rows(container).length === 2, 'two rows')
-    const row = rows(container).find((b) => b.textContent?.includes('Trip to Lyon'))!
+    const row = rows(container).find((b) => b.closest('li')!.textContent?.includes('Trip to Lyon'))!
     row.focus()
     await key(row, 'e')
     await waitFor(async () => !!(await db.notes.get(id))?.shelved_at, 'shelved')
     await waitFor(() => rows(container).length === 1, 'one row left')
     await type(container.querySelector<HTMLInputElement>('input[type="search"], [data-note-search] input, input')!, 'Lyon')
-    await waitFor(() => !!container.querySelector('[data-note-shelved]'), 'the Shelved word')
+    await waitFor(() => container.querySelector('[data-note-state]')?.textContent === 'Shelved', 'the Shelved word')
   })
 
   it('shelves several in one batch, and Undo brings them all back', async () => {

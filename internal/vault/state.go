@@ -21,8 +21,21 @@ const StateDir = ".opentodo"
 const stateFile = "state.json"
 
 // StateVersion is the state file format: 2 adds the linked TaskNotes folder
-// (OpenSpec change vault-tasknotes). A version-1 file reads as "nothing linked".
-const StateVersion = 2
+// (OpenSpec change vault-tasknotes), and a version-1 file reads as "nothing
+// linked"; 3 adds the vault's format (vault-silverbullet). Only a vault in a
+// format other than Obsidian's is written as 3, so an older ot or the Obsidian
+// plugin refuses it rather than read its lines as Obsidian lines and lose
+// their ids; an Obsidian vault stays 2. 4 is a SilverBullet space
+// (vault-silverbullet-tagged): an ot that reads 3 would read every checkbox of
+// the space as a task, so it must refuse it.
+const StateVersion = 4
+
+// obsidianStateVersion is the version an Obsidian vault's state is written as,
+// sbStateVersion a SilverBullet vault folder's.
+const (
+	obsidianStateVersion = 2
+	sbStateVersion       = 3
+)
 
 // State is what the vault remembers between syncs (design D6): its device, the
 // cursor and log generation, its clock, the last-synced value of every field it
@@ -54,6 +67,13 @@ type State struct {
 	Printed map[string]string `json:"printed"`
 	// Extra holds the text a task's line carries that the vault does not map.
 	Extra map[string]string `json:"extra,omitempty"`
+	// Format is how the vault writes its files, chosen when it was created:
+	// "" (Obsidian) or "silverbullet" (vault-silverbullet).
+	Format Format `json:"format,omitempty"`
+	// Marks holds a task line's bullet and custom checkbox state when they are
+	// not the default (`*`, `DOING`), as "<bullet>|<state>", so a line printed
+	// again from the app keeps them. SilverBullet format only.
+	Marks map[string]string `json:"marks,omitempty"`
 	// Initialized is false until the first sync wrote the files.
 	Initialized bool `json:"initialized"`
 	// TaskNotes is the linked TaskNotes folder, nil when none is linked.
@@ -86,6 +106,10 @@ type State struct {
 	Whole   bool              `json:"whole,omitempty"`
 	Folders map[string]string `json:"folders,omitempty"`
 	Exclude []string          `json:"exclude,omitempty"`
+	// Tag is a SilverBullet space's tag, lower case without `#`
+	// (vault-silverbullet-tagged): in a whole vault in the SilverBullet format
+	// only lines carrying it are tasks.
+	Tag string `json:"tag,omitempty"`
 	// Gone lists the tasks a whole vault trashed because their line was
 	// gone: a line that comes back with one of these ids restores it.
 	Gone map[string]bool `json:"gone,omitempty"`
@@ -158,6 +182,7 @@ func (st *State) takeOver() {
 	st.Files = map[string]FileState{}
 	st.Printed = map[string]string{}
 	st.Extra = map[string]string{}
+	st.Marks = nil
 	st.Initialized = false
 	st.Owner, st.LeaseUntil = nil, 0
 	st.NotesSeeded, st.NoteFiles, st.Viewing = false, nil, nil
@@ -282,6 +307,9 @@ func LoadState(dir string) (*State, error) {
 	if st.Extra == nil {
 		st.Extra = map[string]string{}
 	}
+	if _, err := ParseFormat(st.Format.String()); err != nil {
+		return nil, fmt.Errorf("%w (%v): update ot on this machine", ErrNewerState, err)
+	}
 	return &st, nil
 }
 
@@ -291,8 +319,15 @@ func (st *State) Save(dir string) error {
 	if err := os.MkdirAll(sd, 0o700); err != nil {
 		return err
 	}
-	_ = os.Chmod(sd, 0o700)
-	st.Version = StateVersion
+	_ = os.Chmod(sd, 0o700) // #nosec G302 -- a directory, owner only: it needs the x bit
+	switch {
+	case st.Format == FormatObsidian:
+		st.Version = obsidianStateVersion
+	case st.Whole:
+		st.Version = StateVersion
+	default:
+		st.Version = sbStateVersion
+	}
 	raw, err := json.Marshal(st)
 	if err != nil {
 		return err

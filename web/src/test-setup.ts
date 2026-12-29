@@ -80,3 +80,10 @@ function report(): void {
 afterEach(teardown)
 afterEach(report)
 afterAll(report)
+
+// Quick-add vocabularies other than English load with their language (lazy-quick-add-vocabularies):
+// tests read every language synchronously, so they start loaded, in the bundled order.
+{
+  const { loadVocabularies, VOCABULARY_LANGUAGES } = await import('./lib/nlp/vocab')
+  for (const code of VOCABULARY_LANGUAGES) await loadVocabularies([code])
+}

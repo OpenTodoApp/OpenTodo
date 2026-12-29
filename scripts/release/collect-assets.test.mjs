@@ -37,6 +37,11 @@ const shipped = [
   'opentodo-cli-linux-packages/opentodo-cli-0.20.0-1.aarch64.rpm',
   'opentodo-cli-linux-packages/opentodo-cli_0.20.0-r1_x86_64.apk',
   'opentodo-cli-linux-packages/opentodo-cli_0.20.0-r1_aarch64.apk',
+  // The Linux packages of the server (server-packages D2).
+  'opentodo-linux-packages/opentodo_0.20.0-1_amd64.deb',
+  'opentodo-linux-packages/opentodo_0.20.0-1_arm64.deb',
+  'opentodo-linux-packages/opentodo-0.20.0-1.x86_64.rpm',
+  'opentodo-linux-packages/opentodo-0.20.0-1.aarch64.rpm',
 ]
 // What else the run's artifacts hold, some of it named like a release file.
 const stray = [
@@ -91,13 +96,20 @@ test('a release without every binary fails', () => {
 })
 
 test('a release without every Linux package fails', () => {
-  const dir = tree(shipped.filter((f) => !f.endsWith('.aarch64.rpm')))
-  try {
-    const r = spawnSync('sh', [script, path.join(dir, 'artifacts'), path.join(dir, 'release')], { encoding: 'utf8' })
-    assert.notEqual(r.status, 0)
-    assert.match(r.stderr, /missing Linux package opentodo-cli-\*\.aarch64\.rpm/)
-  } finally {
-    rmSync(dir, { recursive: true, force: true })
+  // One at a time: the client's package never stands in for the server's, nor the other way.
+  for (const [gone, message] of [
+    ['opentodo-cli-0.20.0-1.aarch64.rpm', 'missing Linux package opentodo-cli-*.aarch64.rpm\n'],
+    ['opentodo-0.20.0-1.aarch64.rpm', 'missing Linux package opentodo-[0-9]*.aarch64.rpm\n'],
+    ['opentodo_0.20.0-1_amd64.deb', 'missing Linux package opentodo_*_amd64.deb\n'],
+  ]) {
+    const dir = tree(shipped.filter((f) => !f.endsWith(`/${gone}`)))
+    try {
+      const r = spawnSync('sh', [script, path.join(dir, 'artifacts'), path.join(dir, 'release')], { encoding: 'utf8' })
+      assert.notEqual(r.status, 0)
+      assert.equal(r.stderr, message)
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
   }
 })
 
@@ -109,6 +121,8 @@ test('a candidate\'s packages, spelled the way each format writes a pre-release,
     const got = readdirSync(path.join(dir, 'release'))
     assert.ok(got.includes('opentodo-cli_0.20.0~rc.1-1_amd64.deb'))
     assert.ok(got.includes('opentodo-cli-0.20.0~rc.1-1.aarch64.rpm'))
+    assert.ok(got.includes('opentodo_0.20.0~rc.1-1_amd64.deb'))
+    assert.ok(got.includes('opentodo-0.20.0~rc.1-1.aarch64.rpm'))
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
