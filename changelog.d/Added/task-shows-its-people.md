@@ -1,0 +1,1 @@
+- **A task shows whom of People it is with.** A task linked to someone in People, for example one added with + on their page, names them on its row and on a With line in the open task, which opens their page and links someone else. Before, only the person's page showed the link.

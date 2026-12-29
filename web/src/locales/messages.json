@@ -8038,7 +8038,8 @@
     "web/src/app/people/ImportPeople.tsx",
     "web/src/app/people/MergePeople.tsx",
     "web/src/app/people/PeopleScreen.tsx",
-    "web/src/app/people/PersonTies.tsx"
+    "web/src/app/people/PersonTies.tsx",
+    "web/src/app/task-detail/WithLine.tsx"
   ],
   "Find tasks": [
     "web/src/lib/rules/sentence.ts"
@@ -10989,6 +10990,9 @@
   ],
   "Link created {time}": [
     "web/src/app/desk/FormShareDialog.tsx"
+  ],
+  "Link someone": [
+    "web/src/app/task-detail/WithLine.tsx"
   ],
   "Link to": [
     "web/src/app/EditorChrome.tsx"
@@ -15198,7 +15202,7 @@
     "web/src/app/views/useDisplayKeys.ts"
   ],
   "Order changed": [
-    "web/src/lib/habitOrder.ts",
+    "web/src/lib/habitOrderMove.ts",
     "web/src/lib/undoActions.ts",
     "web/src/lib/viewOrderMove.ts"
   ],
@@ -15668,7 +15672,8 @@
     "web/src/app/WorkspaceActivity.tsx",
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/people/MergePeople.tsx",
-    "web/src/app/people/PersonTies.tsx"
+    "web/src/app/people/PersonTies.tsx",
+    "web/src/app/task-detail/WithLine.tsx"
   ],
   "Person added to a project": [
     "web/src/app/auditFormat.ts"
@@ -25347,6 +25352,10 @@
   "Windows PC": [
     "web/src/app/SecurityPanel.tsx"
   ],
+  "With": [
+    "web/src/app/surfaces/taskSheetView.ts",
+    "web/src/app/task-detail/WithLine.tsx"
+  ],
   "With encryption, events are titled “Encrypted item”; calendar renames are not applied.": [
     "web/src/lib/settingsCopy.ts"
   ],
@@ -25358,6 +25367,10 @@
   ],
   "With subtasks {duration}": [
     "web/src/app/task-detail/TimeTab.tsx"
+  ],
+  "With {names}": [
+    "web/src/app/people/TaskPeople.tsx",
+    "web/src/app/surfaces/listParts.ts"
   ],
   "With {name}": [
     "web/src/app/habits/partners/PartnerPage.tsx",
