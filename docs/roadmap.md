@@ -71,6 +71,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `people-orbit` | Everyone around you, people by place, ties and details of your own | Shipped in 1.32 |
 | `people-in-notes` | Link a note to someone with `[[`, and see the notes about them on their page | Shipped in 1.32 |
 | `people-import` | Bring in an export of OpenTodo People, with circles, ties, dates and open tasks | Shipped in 1.32 |
+| `people-one-design` | What matters about a person comes first, and People looks like one place | Shipped in 1.32 |
 | `people-briefing` | Today's meetings with people you keep, and what is good to know before each | Shipped in 1.32 |
 | `people-merge` | Find the same person saved twice and make them one | Shipped in 1.32 |
 | `people-on-phone` | People in the phone's contacts, both ways (CardDAV) | Shipped in 1.32 |
