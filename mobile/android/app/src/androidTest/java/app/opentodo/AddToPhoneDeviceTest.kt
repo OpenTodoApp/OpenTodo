@@ -1,9 +1,9 @@
 package app.opentodo
 
 import android.accessibilityservice.AccessibilityServiceInfo
+import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.os.SystemClock
-import android.util.Log
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -57,6 +57,12 @@ class AddToPhoneDeviceTest {
     }
 
     @Test fun theWidgetIsAddedOnlyWhenThePersonAccepts() {
+        // The system learns of a new app's widgets from a broadcast. This test runs seconds after the
+        // install, and until then the system refuses to ask.
+        waitUntil("the widget known to the system", 60_000) {
+            AppWidgetManager.getInstance(context).getInstalledProvidersForPackage(context.packageName, null)
+                .any { it.provider.className == QuickAddWidget::class.java.name }
+        }
         assertTrue("the launcher can ask", AddToPhone.canPinWidget(context))
         assertFalse("refused", ask(AddToPhone.Place.WIDGET, "cancel"))
         assertTrue("accepted", ask(AddToPhone.Place.WIDGET, "add to home", "add automatically"))
@@ -73,27 +79,17 @@ class AddToPhoneDeviceTest {
     /**
      * Asks from the app in front, presses the button of the system's question whose text starts
      * with one of [starts] (none: no question is expected) and returns what the page is told.
-     *
-     * These tests run first, while the emulator is still busy starting: the launcher may then show
-     * no question, or a change of configuration may open the app's screen again. The page hears
-     * "not added", and the person presses again; so does this, and says what it saw if none comes.
      */
     private fun ask(place: AddToPhone.Place, vararg starts: String): Boolean {
-        val missed = mutableListOf<String>()
-        repeat(3) {
-            waitUntil("the app in front") { focused() }
-            val told = AtomicReference<Boolean>()
-            val done = CountDownLatch(1)
-            val from = SystemClock.elapsedRealtime()
-            scenario.onActivity { AddToPhone.ask(it, place) { added -> told.set(added); done.countDown() } }
-            if (starts.isEmpty() || pressed(starts, done)) {
-                assertTrue("an answer for $place", done.await(30, TimeUnit.SECONDS))
-                return told.get()
-            }
-            missed += "told ${told.get()} after ${SystemClock.elapsedRealtime() - from} ms, on screen ${texts()}"
-            Log.w("AddToPhoneDeviceTest", "no question for $place: ${missed.last()}")
+        waitUntil("the app in front") { focused() }
+        val told = AtomicReference<Boolean>()
+        val done = CountDownLatch(1)
+        scenario.onActivity { AddToPhone.ask(it, place) { added -> told.set(added); done.countDown() } }
+        if (starts.isNotEmpty() && !pressed(starts, done)) {
+            throw AssertionError("no question for $place with a button ${starts.toList()}: told ${told.get()}, on screen ${texts()}")
         }
-        throw AssertionError("no question for $place with a button ${starts.toList()}: $missed")
+        assertTrue("an answer for $place", done.await(30, TimeUnit.SECONDS))
+        return told.get()
     }
 
     /** False when the page got its answer, or the time passed, without the button on screen. */
