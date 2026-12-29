@@ -36,8 +36,7 @@
     "backgroundDone": "background",
     "playCompletionSound": "completion-sound",
     "painted": "first-paint",
-    "openBatterySettings": "battery-settings",
-    "addToPhone": "add-tile"
+    "openBatterySettings": "battery-settings"
   },
   "expect": {
     "visible": {
