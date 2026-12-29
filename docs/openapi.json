@@ -19062,6 +19062,59 @@
         "x-opentodo-policy": "signed-in"
       }
     },
+    "/api/v1/import/jobs/{id}/reminders": {
+      "post": {
+        "description": "give the tasks the job created your default reminder, where they never had a reminder → `{tasks}` (how many got one); idempotent",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
+        "operationId": "postImportJobsByIdReminders",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "tasks": 1
+                },
+                "schema": {
+                  "properties": {
+                    "tasks": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "tasks"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Create a import job reminder",
+        "tags": [
+          "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "signed-in"
+      }
+    },
     "/api/v1/import/jobs/{id}/undo": {
       "post": {
         "description": "tombstone everything the job created → `{job}` (status `undone`); idempotent",

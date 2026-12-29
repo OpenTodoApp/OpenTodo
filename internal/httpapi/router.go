@@ -210,6 +210,7 @@ func (s *Server) registerDataRoutes(mux *routes) {
 	mux.handle("GET /api/v1/import/jobs/{id}", signedIn, s.handleImportJob)
 	mux.handle("GET /api/v1/import/jobs/{id}/items", signedIn, s.handleImportItems)
 	mux.handle("POST /api/v1/import/jobs/{id}/undo", signedIn.DemoDenied(), s.handleImportUndo)
+	mux.handle("POST /api/v1/import/jobs/{id}/reminders", signedIn.DemoDenied(), s.handleImportReminders)
 	// A saved view's tasks, evaluated on the server (rest-view-tasks).
 	mux.handle("GET /api/v1/views/{id}/tasks", signedIn.Workspaces(), s.handleViewTasks)
 	mux.handle("POST /api/v1/tasks/query", signedIn.Workspaces(), s.handleTaskQuery)

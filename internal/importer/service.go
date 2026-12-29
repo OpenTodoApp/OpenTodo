@@ -13,9 +13,11 @@ import (
 	"time"
 
 	"github.com/OpenTodoApp/opentodo/internal/blobs"
+	"github.com/OpenTodoApp/opentodo/internal/defaultreminder"
 	"github.com/OpenTodoApp/opentodo/internal/ids"
 	"github.com/OpenTodoApp/opentodo/internal/store"
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
+	"github.com/OpenTodoApp/opentodo/internal/zoned"
 )
 
 // Job statuses.
@@ -737,4 +739,94 @@ func (s *Service) Items(ctx context.Context, uid, id string) ([]Item, error) {
 		err = row.Scan(&it.SourceID, &it.Entity, &it.EntityID, &it.Action)
 		return it, err
 	}, `SELECT source_id, entity, entity_id, action FROM import_items WHERE job_id = ? ORDER BY rowid`, id)
+}
+
+// AddDefaultReminders gives the tasks one of the user's imports created the
+// person's default reminder, where they have none and never had one
+// (import-default-reminders D3), through the op log, in the time zone the
+// import used. A firing time already past is added dismissed, so nothing is
+// notified. It returns how many tasks got one; running it again adds none.
+func (s *Service) AddDefaultReminders(ctx context.Context, uid, id string) (int, error) {
+	job, err := s.Job(ctx, uid, id)
+	if err != nil {
+		return 0, err
+	}
+	if job.Status != StatusDone && job.Status != StatusFailed {
+		return 0, nil
+	}
+	if err := s.acquire(uid, id); err != nil {
+		return 0, err
+	}
+	defer s.release(uid)
+	taskIDs := map[string]bool{}
+	rows, err := s.db.QueryContext(ctx, `SELECT entity_id FROM import_items WHERE job_id = ? AND entity = ? AND action = 'created'`, id, KindTask)
+	if err != nil {
+		return 0, err
+	}
+	for rows.Next() {
+		var eid string
+		if err := rows.Scan(&eid); err != nil {
+			rows.Close()
+			return 0, err
+		}
+		taskIDs[eid] = true
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return 0, err
+	}
+	prefsRow, err := s.sync.Get(ctx, uid, KindUserPrefs, "me")
+	if err != nil {
+		return 0, err
+	}
+	prefs := defaultreminder.ReadPrefs(prefsRow)
+	if len(taskIDs) == 0 || !prefs.Set() {
+		return 0, nil
+	}
+	tasks, err := s.sync.List(ctx, uid, KindTask, true)
+	if err != nil {
+		return 0, err
+	}
+	reminders, err := s.sync.List(ctx, uid, KindReminder, true)
+	if err != nil {
+		return 0, err
+	}
+	loc, err := zoned.Load(job.Options.TimeZone)
+	if err != nil {
+		loc = time.UTC
+	}
+	plan := PlanDefaultReminders(uid, taskIDs, entityRows(tasks), entityRows(reminders), prefs, loc, s.now().UnixMilli())
+	written := map[string]bool{}
+	for start := 0; start < len(plan.Changes); start += opsync.MaxOpsPerRequest {
+		end := min(start+opsync.MaxOpsPerRequest, len(plan.Changes))
+		ts := s.opTS()
+		ops := make([]opsync.Op, 0, end-start)
+		for _, c := range plan.Changes[start:end] {
+			ops = append(ops, opsync.Op{ID: s.newID(), Entity: KindReminder, EntityID: c.ReminderID, Field: c.Field, Value: c.Value, TS: ts, Device: Device})
+			written[c.ReminderID] = true
+		}
+		res, err := s.sync.Apply(ctx, uid, ops)
+		if err != nil {
+			return 0, err
+		}
+		if res.Applied > 0 {
+			s.sync.NotifyApplied(res, Device)
+		}
+	}
+	// Undoing the import removes them with its tasks.
+	for rid := range written {
+		if _, err := s.db.ExecContext(ctx, `INSERT OR IGNORE INTO import_items(job_id,source_id,entity,entity_id,action) VALUES(?,?,?,?,?)`,
+			id, "", KindReminder, rid, "created"); err != nil {
+			return 0, err
+		}
+	}
+	return plan.Tasks, nil
+}
+
+func entityRows(list []opsync.Entity) []map[string]json.RawMessage {
+	out := make([]map[string]json.RawMessage, len(list))
+	for i, e := range list {
+		out[i] = e
+	}
+	return out
 }

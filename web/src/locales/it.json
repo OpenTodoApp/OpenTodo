@@ -8836,5 +8836,9 @@
   "Counts from the deadline of “{title}”.": "Conta dal termine di “{title}”.",
   "Counts from the due date of “{title}”.": "Conta dalla data di scadenza di “{title}”.",
   "Go to Goals (while Goals is on)": "Vai a Traguardi (con Traguardi attivo)",
-  "Go to People (while People is on)": "Vai a Persone (con Persone attivo)"
+  "Go to People (while People is on)": "Vai a Persone (con Persone attivo)",
+  "Add reminders": "Aggiungi promemoria",
+  "Add your default reminder to this import?": "Aggiungere il tuo promemoria predefinito a questa importazione?",
+  "Its open tasks with a date and no reminder get one. Reminders whose time has passed send no notification.": "Le sue attività aperte con una data e senza promemoria ne ricevono uno. I promemoria la cui ora è passata non inviano notifiche.",
+  "{n, plural, =0 {Every task already has its reminders.} one {# task got your default reminder.} other {# tasks got your default reminder.}}": "{n, plural, =0 {Ogni attività ha già i suoi promemoria.} one {# attività ha ricevuto il tuo promemoria predefinito.} other {# attività hanno ricevuto il tuo promemoria predefinito.}}"
 }
