@@ -73,7 +73,7 @@ A person's form holds their **Birthday**, other days that matter and **Gift idea
 
 ## Circles, and whom to hear from
 
-⋯ → **New circle** in People makes a circle, such as Family or Old friends, with a colour and a rhythm: how often you want to hear from the people in it, from every week to every year, or **No rhythm**. Choose a person's circles on their page; someone in several goes by the shortest rhythm. **Circles**, beside **Everyone**, shows your people by circle.
+⋯ → **New circle** in People makes a circle, such as Family or Old friends, with a colour and a rhythm: how often you want to hear from the people in it, from every week to every year, or **No rhythm**. Choose a person's circles on their page; someone in several goes by the shortest rhythm. **Circles**, beside **Everyone**, shows your people by circle; **Move up** and **Move down** in a circle's ⋯ menu change their order. People opens on the view you last chose.
 
 **In touch today** on a person's page says you spoke, wrote or met; change the day in their form. OpenTodo never works it out from your calendar or messages.
 
