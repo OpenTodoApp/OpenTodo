@@ -96,6 +96,10 @@
    { "file": "web/src/app/menus/objectMenu.tsx", "item": "down" },
    { "file": "web/src/app/menus/projectMenu.tsx", "item": "move" }
   ] },
+  { "id": "habit-row", "what": "A habit's row on the Habits week board: reorder within its part of the day.", "alternatives": [
+   { "file": "web/src/app/menus/objectMenu.tsx", "item": "up" },
+   { "file": "web/src/app/menus/objectMenu.tsx", "item": "down" }
+  ] },
   { "id": "label", "what": "A label's handle in the sidebar and on Labels: reorder.", "alternatives": [
    { "file": "web/src/app/menus/objectMenu.tsx", "item": "up" },
    { "file": "web/src/app/menus/objectMenu.tsx", "item": "down" }
