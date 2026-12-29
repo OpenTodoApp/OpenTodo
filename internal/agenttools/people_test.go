@@ -330,3 +330,16 @@ func TestPeopleToolsMerge(t *testing.T) {
 		t.Fatalf("notes = %+v", from)
 	}
 }
+
+// person-pictures D5: a person's photo and cover never reach an AI app.
+func TestPeopleToolsLeavePicturesOut(t *testing.T) {
+	f := newFixture(t)
+	c := withPeople(agent("u1"))
+	f.put("u1", "person", "p", map[string]any{"name": "Marta", "photo": "data:image/jpeg;base64,/9j/4AAQ", "cover": "data:image/webp;base64,UklGRg=="})
+	for tool, a := range map[string]map[string]any{"list_people": nil, "get_person": {"id": "p"}} {
+		out, err := json.Marshal(f.mustCall(c, tool, a))
+		if err != nil || strings.Contains(string(out), "data:image") || strings.Contains(string(out), "photo") || strings.Contains(string(out), "cover") {
+			t.Errorf("%s = %s (%v)", tool, out, err)
+		}
+	}
+}

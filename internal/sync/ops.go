@@ -793,6 +793,10 @@ var Schema = map[string]map[string]Field{
 		"completed": {Kind: kString, Default: `""`},
 		// Keep completed tasks in place in the list: "on" or "off"; "" reads as off.
 		"completed_in_place": {Kind: kString, Default: `""`},
+		// Empty sections of the project's List (OpenSpec change hide-empty-sections):
+		// "hidden" hides the sections with nothing shown in them; "" or an unknown
+		// value reads as shown. Personal like the row, also on a shared project.
+		"empty_sections": {Kind: kString, Default: `""`},
 		// Notify me of changes (OpenSpec change shared-list-alerts, design D1):
 		// the server tells this user when someone else changes the tasks of this
 		// shared project. Personal like the row; missing reads as off.
@@ -1350,7 +1354,11 @@ var Schema = map[string]map[string]Field{
 		"details": {Kind: kPersonDetails, Default: `[]`, Content: true},
 		// The card as a contacts app sent it, so that what OpenTodo has no place for goes
 		// back to it: {name, uid, lines}, "" for none (OpenSpec change people-on-phone, D3).
-		"card":       {Kind: kString, Default: `""`, Content: true},
+		"card": {Kind: kString, Default: `""`, Content: true},
+		// A photo of their face and the picture on top of their page, shrunk on the
+		// device: "" for none (OpenSpec change person-pictures, design D1).
+		"photo":      {Kind: kPersonPicture, Default: `""`, Content: true},
+		"cover":      {Kind: kPersonPicture, Default: `""`, Content: true},
 		"position":   {Kind: kNumber, Default: `0`},
 		"created_at": {Kind: kNumber, Default: `0`},
 		"deleted_at": {Kind: kNullableNumber, Default: `null`},

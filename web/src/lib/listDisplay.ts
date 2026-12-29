@@ -39,6 +39,8 @@ export interface ListDisplay {
   subProjects?: boolean
   /** Tasks without a date first under a date order or grouping (GitHub issue #3264); absent where not offered. */
   undatedFirst?: boolean
+  /** A project's List grouped by section (hide-empty-sections): its empty sections are hidden; absent where not offered. */
+  hideEmptySections?: boolean
 }
 
 /** Today's tiles on a phone (phone-today-tiles-option D1): a device meta key, true while they are hidden. */
@@ -85,13 +87,15 @@ interface DisplayKind {
   subs?: true
   /** Offers No date first or last under More options (GitHub issue #3264): the pages whose undated tasks are listed. */
   undated?: true
+  /** Offers Empty sections (hide-empty-sections): a project's List. */
+  empty?: true
   /** Custom-field orders are offered (not in the Inbox, whose tasks have no project). */
   fields: boolean
 }
 
 /** What each page offers and shows by default (list-display-options D2, builtin-view-options D2). */
 export const DISPLAY_KINDS: Record<DisplayScope['kind'], DisplayKind> = {
-  project: { groups: PROJECT_GROUP_OPTIONS, sorts: LIST_SORT_OPTIONS, groupBy: 'section', sortBy: 'position', inPlace: true, subs: true, undated: true, fields: true },
+  project: { groups: PROJECT_GROUP_OPTIONS, sorts: LIST_SORT_OPTIONS, groupBy: 'section', sortBy: 'position', inPlace: true, subs: true, undated: true, empty: true, fields: true },
   label: { groups: LABEL_GROUP_OPTIONS, sorts: LIST_SORT_OPTIONS, groupBy: 'project', sortBy: 'position', undated: true, fields: true },
   today: { groups: ['day', 'project', 'deadline', 'priority', 'label', 'assignee', 'none'], sorts: DAY_SORT_OPTIONS, groupBy: 'day', sortBy: 'due', nest: true, fields: true },
   // Upcoming is its days: no Group by.
@@ -131,13 +135,14 @@ function fieldsOf(kind: DisplayScope['kind']): Partial<Record<keyof ListDisplay,
     ...(DISPLAY_KINDS[kind].inPlace ? { completedInPlace: 'completed_in_place' } : {}),
     ...(DISPLAY_KINDS[kind].subs ? { subProjects: 'sub_projects' } : {}),
     ...(DISPLAY_KINDS[kind].undated ? { undatedFirst: `${pre}undated` } : {}),
+    ...(DISPLAY_KINDS[kind].empty ? { hideEmptySections: 'empty_sections' } : {}),
   }
 }
 
 /** The defaults: what the page showed before it had options. */
 export function defaultListDisplay(kind: DisplayScope['kind'], rowLayout: RowLayout = 'line'): ListDisplay {
   const k = DISPLAY_KINDS[kind]
-  return { groupBy: k.groupBy, sortBy: k.sortBy, sortDir: 'asc', rowLayout, hidden: [], showCompleted: true, ...(k.inPlace ? { completedInPlace: false } : {}), ...(k.nest ? { subtasks: false } : {}), ...(k.later ? { laterInFull: false } : {}), ...(k.subs ? { subProjects: false } : {}), ...(k.undated ? { undatedFirst: false } : {}) }
+  return { groupBy: k.groupBy, sortBy: k.sortBy, sortDir: 'asc', rowLayout, hidden: [], showCompleted: true, ...(k.inPlace ? { completedInPlace: false } : {}), ...(k.nest ? { subtasks: false } : {}), ...(k.later ? { laterInFull: false } : {}), ...(k.subs ? { subProjects: false } : {}), ...(k.undated ? { undatedFirst: false } : {}), ...(k.empty ? { hideEmptySections: false } : {}) }
 }
 
 function pick<T extends string>(value: unknown, allowed: readonly T[], fallback: T): T {
@@ -172,6 +177,8 @@ export function listDisplayOf(kind: DisplayScope['kind'], row: object | null | u
     ...(k.subs ? { subProjects: !!(f.subProjects && r[f.subProjects] === true) } : {}),
     // Only the exact value puts undated tasks first (#3264).
     ...(k.undated ? { undatedFirst: !!(f.undatedFirst && r[f.undatedFirst] === 'first') } : {}),
+    // Only the exact value hides them; empty or unknown reads as Show (hide-empty-sections).
+    ...(k.empty ? { hideEmptySections: !!(f.hideEmptySections && r[f.hideEmptySections] === 'hidden') } : {}),
   }
 }
 
@@ -194,6 +201,7 @@ function stored(key: keyof ListDisplay, value: ListDisplay[keyof ListDisplay]): 
   if (key === 'showCompleted') return value ? 'shown' : 'hidden'
   if (key === 'completedInPlace') return value ? 'on' : 'off'
   if (key === 'undatedFirst') return value ? 'first' : ''
+  if (key === 'hideEmptySections') return value ? 'hidden' : 'shown'
   return key === 'subtasks' ? (value ? 'nested' : '') : String(value)
 }
 

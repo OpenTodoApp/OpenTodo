@@ -3,7 +3,7 @@ title: Sort a list into aisles
 summary: Let new items of a reusable list go to aisle sections such as Produce or Dairy and eggs, and reuse items from the API, the command line and AI assistants.
 audience: user
 section: Guides
-specs: [reusable-lists]
+specs: [reusable-lists, list-display-options]
 screens: []
 order: 20
 ---
@@ -25,6 +25,10 @@ A new item then goes to the aisle section its name suggests. "Greek yoghurt" goe
 - Adding inside a section, from its own **+**, always puts the item there.
 
 Items added through the API, the CLI or an AI assistant are not sorted into aisles; they can name a section themselves.
+
+## Hide empty aisles
+
+Most aisles are empty on a given day. In **Display options**, set **Empty sections** to **Hide**: only the sections with something in them stay, and one line at the end says how many are hidden, with **Show**. A section comes back as soon as something is in it, one you just added stays until you leave the list, and while you drag an item every section is there to drop on. It works in any project's list; the board always shows every column.
 
 ## From the API, the command line and AI assistants
 

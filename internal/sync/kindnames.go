@@ -63,6 +63,7 @@ var kindNames = map[kind]string{
 	kPersonDates:     "person_dates",
 	kPersonDetails:   "person_details",
 	kCircleRule:      "circle_rule",
+	kPersonPicture:   "person_picture",
 }
 
 // SchemaKinds is Schema as entity → field → kind name.
