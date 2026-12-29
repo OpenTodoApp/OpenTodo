@@ -59,7 +59,7 @@ vi.mock('./api', () => ({
 import { OP_CONTENT_FIELDS } from '../generated/opSchema'
 import { encryptValue, isEnvelope, ITERATION_LIMITS } from './crypto'
 import { db, getMeta, setMeta, tableOf, useDatabase } from './db'
-import { currentKey, disableEncryption, enableEncryption, loadEncryptionState } from './e2ee'
+import { currentKey, disableEncryption, enableEncryption, loadEncryptionState, UNDECRYPTABLE } from './e2ee'
 import { CONTENT_PREFIXES } from './e2eeEnvelope'
 import { catchUpEncryption, MIGRATION_ORDER, startMigration } from './e2eeSync'
 import { mutate, resetDeviceId } from './ops'
@@ -296,6 +296,65 @@ describe('catch-up for accounts that turned encryption on with the older job', (
     expect(await getMeta('e2ee.migration', null)).toBeNull()
     await syncNow()
     expect(plaintextOnServer()).toEqual([])
+  })
+
+  it('opens a field an older app stored sealed because it did not know it, once and only with the key', async () => {
+    await on('A')
+    await enableEncryption(PASS, FAST)
+    await seed()
+    const { lock, unlock } = await import('./e2ee')
+    const key = (await currentKey())!
+    const died = await encryptValue(key, 'person', 'pe1', 'died_on', '2021-05-03')
+    const older = async (id: string, value: string) => {
+      const row = (await db.people.get(id))!
+      await db.people.put({ ...row, died_on: value })
+      await setMeta('e2ee.fields', ((await getMeta<string[]>('e2ee.fields', []))).filter((f) => f !== 'person.died_on'))
+    }
+    await older('pe1', died)
+    await older('pe2', died) // sealed for another person: it cannot be opened
+    await lock()
+    await syncNow()
+    expect((await db.people.get('pe1'))?.died_on).toBe(died)
+    await unlock(PASS, 'passphrase')
+    await syncNow()
+    expect(await db.people.get('pe1')).toMatchObject({ died_on: '2021-05-03', _e2ee: { wire: { died_on: 'c' } } })
+    expect(await db.people.get('pe2')).toMatchObject({ died_on: UNDECRYPTABLE, _e2ee: { wire: { died_on: 'x' }, raw: { died_on: died } } })
+    expect(await db.outbox.count()).toBe(0)
+    expect(await getMeta('e2ee.fields', [])).toContain('person.died_on')
+  })
+
+  it('converts on the server a new field an older app left in the wrong form, both ways', async () => {
+    await on('A')
+    await enableEncryption(PASS, FAST)
+    await seed()
+    await syncNow()
+    const forget = async () => setMeta('e2ee.fields', (await getMeta<string[]>('e2ee.fields', [])).filter((f) => f !== 'person.died_on'))
+    // Written readable by a client of the API, and stored by an app that knew no such field.
+    const row = (await db.people.get('pe1'))!
+    const ts = Date.now() + 5
+    server.log.push({ id: 'api-died', entity: 'person', entityId: 'pe1', field: 'died_on', value: '2021-05-03', ts, device: 'api', seq: ++server.seq })
+    await db.people.put({ ...row, died_on: '2021-05-03', _clock: { ...row._clock, died_on: { ts, device: 'api' } } })
+    await setMeta('cursor', server.seq)
+    await forget()
+    await syncNow()
+    await syncNow()
+    expect(isEnvelope(current('person', 'pe1', 'died_on'))).toBe(true)
+    // An app that turned encryption off left the field sealed.
+    const sealed = current('person', 'pe1', 'died_on') as string
+    await disableEncryption()
+    await syncNow()
+    const later = (await db.people.get('pe1'))!
+    const at = Date.now() + 10
+    const again = await encryptValue((await currentKey())!, 'person', 'pe1', 'died_on', '2021-05-03')
+    expect(again).not.toBe(sealed)
+    server.log.push({ id: 'old-died', entity: 'person', entityId: 'pe1', field: 'died_on', value: again, ts: at, device: 'old', seq: ++server.seq })
+    await db.people.put({ ...later, died_on: again, _e2ee: undefined, _clock: { ...later._clock, died_on: { ts: at, device: 'old' } } })
+    await setMeta('cursor', server.seq)
+    await forget()
+    await syncNow()
+    await syncNow()
+    expect(current('person', 'pe1', 'died_on')).toBe('2021-05-03')
+    expect((await db.people.get('pe1'))?.died_on).toBe('2021-05-03')
   })
 
   it('does nothing on an account that never encrypted', async () => {

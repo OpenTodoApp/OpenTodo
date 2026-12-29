@@ -296,6 +296,57 @@ async function heldBy(sealed: Op[], batch: Op[], rows: Map<string, EntityRow | u
   return [...held]
 }
 
+/** The content fields this device could open when it last looked (openNewContent). */
+const K_FIELDS = 'e2ee.fields'
+
+/**
+ * Opens what an older app stored sealed because it did not know the field was content
+ * (a kind that gained a content field, as `person.died_on`): the value arrived before the
+ * update and never comes again. Runs once per change of the list, and waits for the key.
+ */
+export async function openNewContent(): Promise<void> {
+  const known = new Set(await getMeta<string[]>(K_FIELDS, []))
+  const all = MIGRATION_ORDER.flatMap((e) => (CONTENT_FIELDS[e] ?? []).map((f) => `${e}.${f}`))
+  if (all.every((f) => known.has(f))) return
+  const key = await currentKey()
+  if (!key && (await isEnabled())) return
+  for (const entity of key ? MIGRATION_ORDER : []) {
+    const fields = (CONTENT_FIELDS[entity] ?? []).filter((f) => !known.has(`${entity}.${f}`))
+    if (!fields.length) continue
+    const table = tableOf(entity)
+    const sealed = (row: EntityRow, f: string) => isEnvelope(readField(row, f)) && !row._e2ee?.raw?.[f]
+    const found = await table.filter((row) => fields.some((f) => sealed(row, f))).toArray()
+    for (const row of found) {
+      for (const f of fields.filter((x) => sealed(row, x))) {
+        const raw = readField(row, f) as string
+        let value: unknown = UNDECRYPTABLE
+        try {
+          value = contentFromString(entity, f, await decryptValue(key!, entity, row.id, f, raw, row._clock?.[f]?.ts ?? 0))
+        } catch {
+          // Shown as a value this key cannot open, with its envelope kept, as when it arrives.
+        }
+        const failed = value === UNDECRYPTABLE
+        await db.transaction('rw', table, async () => {
+          const now = await table.get(row.id)
+          if (!now || readField(now, f) !== raw) return
+          const { v2, ...rest } = now._e2ee ?? {}
+          const e2ee: RowEncryption = {
+            ...rest, wire: { ...rest.wire, [f]: failed ? 'x' : 'c' }, ...(failed ? { raw: { ...rest.raw, [f]: raw } } : {}),
+            ...(v2 || isV2(raw) ? { v2: { ...v2, ...(isV2(raw) ? { [f]: true } : {}) } } : {}),
+          }
+          await table.put({ ...now, [f]: value, _e2ee: e2ee } as EntityRow)
+        })
+      }
+    }
+  }
+  // The older app's job knew the fields no better: it runs once more, so that the server's
+  // copy is in the account's form too (catchUpEncryption).
+  await db.transaction('rw', db.meta, async () => {
+    if (key) await db.meta.delete(K_COVERED)
+    await db.meta.put({ key: K_FIELDS, value: all })
+  })
+}
+
 /**
  * Hold the projects an incoming batch showed sealed (personal-stays-sealed D2),
  * before the batch's scopes are stored.
