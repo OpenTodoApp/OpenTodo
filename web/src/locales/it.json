@@ -8587,6 +8587,7 @@
   "With subtasks {duration}": "Con le sottoattività {duration}",
   "All issues": "Tutte le issue",
   "All issues in these repositories": "Tutte le issue di questi repository",
+  "All issues in these projects": "Tutte le issue di questi progetti",
   "Your names for the levels in this workspace. Only you see them.": "I tuoi nomi per i livelli in questo workspace. Li vedi solo tu.",
   "Show covers on cards": "Mostra le copertine sulle schede",
   "Use {name} as cover": "Usa {name} come copertina",

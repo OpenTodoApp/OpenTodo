@@ -8583,6 +8583,7 @@
   "With subtasks {duration}": "Med deluppgifter {duration}",
   "All issues": "Alla ärenden",
   "All issues in these repositories": "Alla ärenden i de här repona",
+  "All issues in these projects": "Alla ärenden i de här projekten",
   "Your names for the levels in this workspace. Only you see them.": "Dina namn på nivåerna i den här arbetsytan. Bara du ser dem.",
   "Show covers on cards": "Visa omslag på kort",
   "Use {name} as cover": "Använd {name} som omslag",

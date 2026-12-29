@@ -8587,6 +8587,7 @@
   "With subtasks {duration}": "Avec les sous-tâches {duration}",
   "All issues": "Tous les tickets",
   "All issues in these repositories": "Tous les tickets de ces dépôts",
+  "All issues in these projects": "Tous les tickets de ces projets",
   "Your names for the levels in this workspace. Only you see them.": "Vos noms pour les niveaux dans cet espace de travail. Vous seul les voyez.",
   "Show covers on cards": "Afficher les couvertures sur les cartes",
   "Use {name} as cover": "Utiliser {name} comme couverture",

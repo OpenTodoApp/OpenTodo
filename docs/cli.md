@@ -231,6 +231,17 @@ ot edit bins --no-rotate                             # stop taking turns
 
 `--natural` uses the same grammar as the web app, pinned by shared test cases, with two differences because `ot` cannot read your preferences: weeks start on Monday (`next week`), and numeric dates such as `3/11` follow the first language (day first in German, month first in English) rather than your date-format setting.
 
+### Add from anywhere on a Mac
+
+A Shortcut can open a one-line box from any app with a key, the way quick entry works in other task apps, and hand the line to `ot add --natural`:
+
+1. Install `ot` with Homebrew and run `ot login` once in Terminal.
+2. In the Shortcuts app, make a shortcut with two actions: **Ask for Input** (Text), then **Run Shell Script** with **Pass Input** set to **as arguments** and the script `/opt/homebrew/bin/ot add --natural "$1"` (`/usr/local/bin/ot` on an Intel Mac; `which ot` shows the path).
+3. Allow scripts once in **Shortcuts → Settings → Advanced → Allow Running Scripts**.
+4. In the shortcut's details, **Add Keyboard Shortcut**, for example **⌃⌥Space**.
+
+Press the keys in any app, type `Call the dentist Friday 10am #home`, and press Return: the task lands as it would from the app's quick add. Escape closes the box without adding anything. The task is in your account the moment the command returns; without a connection the command fails and nothing is kept.
+
 ### Complete, reopen, delete
 
 ```bash
