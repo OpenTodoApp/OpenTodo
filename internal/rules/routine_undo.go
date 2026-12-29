@@ -160,15 +160,16 @@ func appendOnce(list []string, s string) []string {
 }
 
 // NotUndoableEncrypted names, in an undo's not_undoable list, encrypted text
-// that cannot go back: the value before the run is a v2 ciphertext sealed for
-// its own time, which devices refuse as an older version when it is written
-// again (OpenSpec change e2ee-rollback, design D3). A device writes it again by
-// an ordinary edit.
+// that cannot go back: the value before the run is a ciphertext, which devices
+// refuse as an older version when it is written again as a new op (a v2 one is
+// sealed for its own time; a v1 one is refused over a value held as v2 from the
+// writer release; OpenSpec change e2ee-rollback, design D3). A device writes it
+// again by an ordinary edit.
 const NotUndoableEncrypted = "encrypted text"
 
 // undoEntity plans one entity's undo; restored is false when everything it
 // wrote changed since (kept), sealed is true when a field was left out because
-// its earlier value is a v2 ciphertext.
+// its earlier value is a ciphertext.
 func (e *Engine) undoEntity(ctx context.Context, ruleID, key string, wr written, nowMs, ts int64, device string) (ops []opsync.Op, restored, sealed bool, err error) {
 	mine := func(f string) string { return opID(ruleID, key, wr.ID, f) }
 	op := func(f string, v json.RawMessage) opsync.Op {
@@ -210,7 +211,7 @@ func (e *Engine) undoEntity(ctx context.Context, ruleID, key string, wr written,
 			prev = p.value
 		}
 		back := op(f, prev)
-		if opsync.IsV2Op(back) {
+		if opsync.IsEnvelopeOp(back) {
 			sealed = true
 			continue
 		}

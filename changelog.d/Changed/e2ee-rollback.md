@@ -1,0 +1,1 @@
+- **Undoing a routine run leaves encrypted text as it is.** On an end-to-end encrypted account, text a routine changed is listed under what could not be undone, older encryption included: putting back an earlier ciphertext would look to your devices like a server replaying an old version. Edit the text on a device to change it back.
