@@ -14447,6 +14447,9 @@
   "On the Habits screen: log the tiny version of the focused habit": [
     "web/src/lib/shortcuts.ts"
   ],
+  "On the Habits screen: move the focused habit one place up / down within its part of the day": [
+    "web/src/lib/shortcuts.ts"
+  ],
   "On the Habits screen: open the focused habit's page": [
     "web/src/lib/shortcuts.ts"
   ],
@@ -15141,6 +15144,7 @@
     "web/src/app/views/useDisplayKeys.ts"
   ],
   "Order changed": [
+    "web/src/lib/habitOrder.ts",
     "web/src/lib/undoActions.ts",
     "web/src/lib/viewOrderMove.ts"
   ],

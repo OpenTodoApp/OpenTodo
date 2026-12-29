@@ -3397,6 +3397,7 @@
   "On macOS, check System Settings → Notifications → your browser (allow notifications, banners or alerts), and Focus.": "在 macOS 上，请检查“系统设置 → 通知 → 你的浏览器”（允许通知、横幅或提醒）以及“专注模式”。",
   "On the Habits screen: check in the focused habit": "在习惯页面：为当前聚焦的习惯打卡",
   "On the Habits screen: log the tiny version of the focused habit": "在习惯页面：记录当前聚焦习惯的迷你版本",
+  "On the Habits screen: move the focused habit one place up / down within its part of the day": "在“习惯”页面：将选中的习惯在其时段内上移 / 下移一位",
   "On the Habits screen: open the focused habit's page": "在习惯页面：打开当前聚焦习惯的页面",
   "On the Notes page: focus the search field, which finds notes by every word": "在“笔记”页面：聚焦搜索框（可按任意词查找笔记）",
   "On the Notes page: start a new note": "在“笔记”页面：新建笔记",
