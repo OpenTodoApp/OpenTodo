@@ -11,7 +11,7 @@ import { ensureFeedBaselines } from './feed'
 import { CLOCK_OFFSET_META, hlcObserveServerTime, hlcOffset } from './hlc'
 import { restampSkewed, splitClockSkew } from './clockSkew'
 import { applyOps, getDeviceId, onLocalMutation, readField, reconcileHeldNotes, type HeldNotes } from './ops'
-import { fillInheritedReminders, followSharedDueChanges } from './reminders'
+import { fillInheritedReminders, followDeviceZone, followSharedDueChanges } from './reminders'
 import { refreshNotifications } from './notifications'
 import { dropUnconfirmed, forgetRejected, storeMemberships, type RejectedNotice } from './sharing'
 import { storeWorkspacesFromSync } from './workspaces'
@@ -497,6 +497,9 @@ async function exchange(alive: () => void, signal: AbortSignal): Promise<void> {
       alive()
       // Offset reminders with nothing to count from yet may now count from a task above (subtask-reminders-follow-parent D4).
       if (!res.hasMore) await fillInheritedReminders()
+      alive()
+      // A travelling device: floating reminders follow its new zone (reminders-follow-zone).
+      if (!res.hasMore) await followDeviceZone()
       alive()
       // Series standing on an exception move on; empty records on an encrypted
       // account get their series' content (series-exceptions M5, D12).

@@ -48,7 +48,8 @@ import { PanelHost, preloadTaskDetail } from './PanelHost'
 import { useRoomFold } from './useRoomFold'
 import { useTabletUi } from './tablet'
 import { preloadHabitPage, preloadTaskPage, TaskPage } from './TaskPage'
-import { logicalToday, watchViewerZone } from '../lib/dates'
+import { logicalToday, onViewerZoneChange, watchViewerZone } from '../lib/dates'
+import { followDeviceZone } from '../lib/reminders'
 import { getTask, useReusableProject, useUserPrefsRow } from '../lib/localData'
 import { ActionToasts } from './ActionToasts'
 import { showActionToast } from './bulk/toastStore'
@@ -352,9 +353,8 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
     if (!rejected) return
     showActionToast(t('{rejected}. The server\'s values are shown again.', { rejected: describeRejected(rejected) }))
   }, [rejected])
-  // A travelling device: re-read the time zone whenever the app becomes visible
-  // (absolute-datetimes), so zoned dues re-render in the new zone.
-  useEffect(() => watchViewerZone(), [])
+  // A travelling device: re-read the time zone whenever the app becomes visible (absolute-datetimes), so zoned dues re-render in the new zone and floating reminders follow it (reminders-follow-zone).
+  useEffect(() => { const off = onViewerZoneChange(() => void followDeviceZone().catch(() => undefined)); const stop = watchViewerZone(); return () => { off(); stop() } }, [])
   // Offline doubles converge: one running time entry (time-tracking D2), one item per title in a reusable list (reusable-lists D4).
   useRunningRepair(); useDuplicateCollapse(); const launching = useRef(false) // the root shown while the start view resolves
   // Start view (per device, OpenSpec `custom-views`): applied once per launch, and only
