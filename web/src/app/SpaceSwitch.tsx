@@ -41,7 +41,7 @@ export function chooseSpace(space: Space, shown: Space): void {
 }
 
 /** The position digit at an option's bottom end corner, over its edge, so the switch keeps its size. */
-export const CORNER_DIGIT = 'pointer-events-none absolute -bottom-2 end-0 px-1! py-0! text-[10px]! leading-3.5'
+export const CORNER_DIGIT = 'pointer-events-none absolute -bottom-2 end-0 px-1! py-0! leading-3.5'
 
 export function SpaceSwitch({ space, collapsed }: { space: Space; collapsed: boolean }) {
   const spaces = useSpaces()

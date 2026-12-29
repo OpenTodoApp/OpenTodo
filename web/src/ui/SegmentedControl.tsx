@@ -85,7 +85,7 @@ export function SegmentedControl<T extends string>({ options, value, onChange, l
                   ${on ? 'min-w-0 grow px-2.5 bg-surface text-strong shadow-1 forced-colors:border forced-colors:border-[Highlight]' : 'min-w-11 shrink-0 grow-0 px-0 text-muted pointer-fine:hover:text-default'}`}>
                 {o.icon && <Icon name={o.icon} />}
                 {on && fits.shown && <span className="min-w-0 truncate" aria-hidden data-segment-label>{o.label}</span>}
-                {o.hint && <Kbd k={o.hint} only hint className="pointer-events-none absolute -bottom-2 end-0 px-1! py-0! text-[10px]! leading-3.5" data-segment-hint />}
+                {o.hint && <Kbd k={o.hint} only hint className="pointer-events-none absolute -bottom-2 end-0 px-1! py-0! leading-3.5" data-segment-hint />}
                 {on && <span ref={fits.measure} className="invisible absolute whitespace-nowrap" aria-hidden>{o.label}</span>}
               </button>
             </Tooltip>
