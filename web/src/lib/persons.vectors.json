@@ -1551,7 +1551,9 @@
     "private": true,
     "every": 14,
     "died_on": "2021-05-03",
-    "card": "{\"name\":\"b.vcf\",\"uid\":\"u-b\",\"lines\":[\"ORG:Rossi & Co <x>\",\"item1.URL:https://a.example/\",\"item1.X-ABLABEL:blog\",\"TITLE:Cook\"]}"
+    "card": "{\"name\":\"b.vcf\",\"uid\":\"u-b\",\"lines\":[\"ORG:Rossi & Co <x>\",\"item1.URL:https://a.example/\",\"item1.X-ABLABEL:blog\",\"TITLE:Cook\"]}",
+    "photo": "data:image/jpeg;base64,/9j/4AAQ",
+    "cover": "data:image/webp;base64,UklGRg=="
    },
    "out": {
     "nickname": "Marti",
@@ -1594,7 +1596,9 @@
     "every": 14,
     "archived": false,
     "died_on": "2021-05-03",
-    "card": "{\"name\":\"\",\"uid\":\"\",\"lines\":[\"ORG:Rossi & Co <x>\",\"mitem1.URL:https://a.example/\",\"mitem1.X-ABLABEL:blog\",\"TITLE:Cook\"]}"
+    "card": "{\"name\":\"\",\"uid\":\"\",\"lines\":[\"ORG:Rossi & Co <x>\",\"mitem1.URL:https://a.example/\",\"mitem1.X-ABLABEL:blog\",\"TITLE:Cook\"]}",
+    "photo": "data:image/jpeg;base64,/9j/4AAQ",
+    "cover": "data:image/webp;base64,UklGRg=="
    }
   },
   {
@@ -1637,7 +1641,8 @@
      "y"
     ],
     "every": 0,
-    "card": "{\"name\":\"a.vcf\",\"uid\":\"u-a\",\"lines\":[\"ORG:Rossi & Co <x>\",\"item1.ADR;TYPE=HOME:;;Via Roma 1;Torino;;;\",\"item1.X-ABLABEL:casa\"]}"
+    "card": "{\"name\":\"a.vcf\",\"uid\":\"u-a\",\"lines\":[\"ORG:Rossi & Co <x>\",\"item1.ADR;TYPE=HOME:;;Via Roma 1;Torino;;;\",\"item1.X-ABLABEL:casa\"]}",
+    "photo": "data:image/webp;base64,UklGRg=="
    },
    "other": {
     "id": "b",
@@ -1684,7 +1689,8 @@
      "w"
     ],
     "every": 30,
-    "card": "{\"name\":\"b.vcf\",\"uid\":\"u-b\",\"lines\":[\"ORG:Rossi & Co <x>\",\"item1.URL:https://a.example/\",\"item1.X-ABLABEL:blog\",\"TITLE:Cook\"]}"
+    "card": "{\"name\":\"b.vcf\",\"uid\":\"u-b\",\"lines\":[\"ORG:Rossi & Co <x>\",\"item1.URL:https://a.example/\",\"item1.X-ABLABEL:blog\",\"TITLE:Cook\"]}",
+    "photo": "data:image/jpeg;base64,/9j/4AAQ"
    },
    "out": {
     "nickname": "Marti",
@@ -1739,7 +1745,9 @@
     "every": 0,
     "archived": false,
     "died_on": "",
-    "card": "{\"name\":\"a.vcf\",\"uid\":\"u-a\",\"lines\":[\"ORG:Rossi & Co <x>\",\"item1.ADR;TYPE=HOME:;;Via Roma 1;Torino;;;\",\"item1.X-ABLABEL:casa\",\"mitem1.URL:https://a.example/\",\"mitem1.X-ABLABEL:blog\",\"TITLE:Cook\"]}"
+    "card": "{\"name\":\"a.vcf\",\"uid\":\"u-a\",\"lines\":[\"ORG:Rossi & Co <x>\",\"item1.ADR;TYPE=HOME:;;Via Roma 1;Torino;;;\",\"item1.X-ABLABEL:casa\",\"mitem1.URL:https://a.example/\",\"mitem1.X-ABLABEL:blog\",\"TITLE:Cook\"]}",
+    "photo": "data:image/webp;base64,UklGRg==",
+    "cover": ""
    }
   },
   {
@@ -1796,7 +1804,9 @@
     "every": null,
     "archived": false,
     "died_on": "",
-    "card": ""
+    "card": "",
+    "photo": "",
+    "cover": ""
    }
   },
   {

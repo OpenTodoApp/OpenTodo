@@ -114,6 +114,8 @@ export interface ListGroup {
   daySlot?: DaySlot
   /** One line under an open folded group's heading (today-closed-list: the Waiting hint). */
   hint?: string
+  /** A project's empty section while Empty sections is Hide (hide-empty-sections): left out of the list, shown while a task is dragged. */
+  hiddenEmpty?: true
   /**
    * Today's folded Waiting for a slot group (today-waiting-time-sensitive D2): the waiting
    * tasks with a time today, soonest first, listed under the heading while it is folded.
@@ -941,6 +943,44 @@ function archivedSections(p: GroupInput, order: ((a: Task, b: Task) => number) |
       rows: closed.has(g.key) ? [] : flattenTree(sortedRoots(roots, order), isCollapsed).map(toRow),
     })
   }
+  return out
+}
+
+/** The key of a project's "n empty sections" line (hide-empty-sections). */
+export const EMPTY_SECTIONS = 'empty-sections'
+/** In the per-device collapse set while a project's hidden empty sections are shown again. */
+export const emptySectionsOpenKey = (projectId: string) => `project:${projectId}:empty-sections:open`
+
+const hiddenCopy = new WeakMap<ListGroup, ListGroup>()
+
+/**
+ * A project's List with Empty sections set to Hide (hide-empty-sections): a section with
+ * nothing listed in it (no open task, no Later, no completed task under its header) and not
+ * kept by `keep` (one added during this visit) is marked hidden, and one "n empty sections"
+ * line follows the last section; it folds them away (closed) or shows them (open, on this
+ * device under `emptySectionsOpenKey`). Nothing changes when no section is empty.
+ */
+export function hideEmptySections(groups: ListGroup[], o: { projectId: string; open: boolean; done: ReadonlyMap<string, readonly Task[]>; keep: (section: Section) => boolean }): ListGroup[] {
+  const withLater = new Set(groups.flatMap((g) => (g.laterOf !== undefined && (g.count || g.rows.length) ? [g.laterOf] : [])))
+  const empty = (g: ListGroup) => !!g.section && !g.section.archived_at && g.laterOf === undefined && !g.count && !g.rows.length
+    && !withLater.has(g.section.id) && !o.done.get(g.section.id)?.length && !o.keep(g.section)
+  let hidden = 0
+  let last = -1
+  const out = groups.map((g, i) => {
+    if (g.laterOf !== undefined || (g.section !== undefined && !g.section?.archived_at)) last = i
+    if (!empty(g)) return g
+    hidden++
+    if (o.open) return g
+    let copy = hiddenCopy.get(g)
+    if (!copy) hiddenCopy.set(g, (copy = { ...g, hiddenEmpty: true }))
+    return copy
+  })
+  if (!hidden) return groups
+  const line: ListGroup = {
+    key: EMPTY_SECTIONS, heading: t('{n, plural, one {# empty section} other {# empty sections}}', { n: hidden }),
+    folded: !o.open, openKey: emptySectionsOpenKey(o.projectId), rows: [],
+  }
+  out.splice(last + 1, 0, line)
   return out
 }
 

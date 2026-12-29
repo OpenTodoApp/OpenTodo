@@ -6917,6 +6917,9 @@
   "Empty group: add a condition to it.": [
     "web/src/app/filter/FilterBuilder.tsx"
   ],
+  "Empty sections": [
+    "web/src/app/views/DisplayOptionsBody.tsx"
+  ],
   "Empty the note of a task or a project": [
     "web/src/lib/rules/sentence.ts"
   ],
@@ -8058,7 +8061,8 @@
     "web/src/app/people/ImportPeople.tsx",
     "web/src/app/people/MergePeople.tsx",
     "web/src/app/people/PeopleScreen.tsx",
-    "web/src/app/people/PersonTies.tsx"
+    "web/src/app/people/PersonTies.tsx",
+    "web/src/app/task-detail/WithLine.tsx"
   ],
   "Find tasks": [
     "web/src/lib/rules/sentence.ts"
@@ -8817,8 +8821,23 @@
   "Go to the Trash": [
     "web/src/lib/shortcuts.ts"
   ],
+  "Go to the fifth space of the sidebar’s switch": [
+    "web/src/lib/shortcuts.ts"
+  ],
   "Go to the first project whose name starts with {arg}": [
     "web/src/app/vim/commands.ts"
+  ],
+  "Go to the first space of the sidebar’s switch": [
+    "web/src/lib/shortcuts.ts"
+  ],
+  "Go to the fourth space of the sidebar’s switch": [
+    "web/src/lib/shortcuts.ts"
+  ],
+  "Go to the second space of the sidebar’s switch": [
+    "web/src/lib/shortcuts.ts"
+  ],
+  "Go to the third space of the sidebar’s switch": [
+    "web/src/lib/shortcuts.ts"
   ],
   "Go to the weekly Review": [
     "web/src/lib/shortcuts.ts"
@@ -9216,6 +9235,7 @@
     "web/src/app/FirstDay.tsx",
     "web/src/app/InviteLinksSection.tsx",
     "web/src/app/Sections.tsx",
+    "web/src/app/task-list/ListGroups.tsx",
     "web/src/app/views/DisplayOptionsBody.tsx"
   ],
   "Hide all in this series": [
@@ -11011,6 +11031,9 @@
   ],
   "Link created {time}": [
     "web/src/app/desk/FormShareDialog.tsx"
+  ],
+  "Link someone": [
+    "web/src/app/task-detail/WithLine.tsx"
   ],
   "Link to": [
     "web/src/app/EditorChrome.tsx"
@@ -15703,7 +15726,8 @@
     "web/src/app/WorkspaceActivity.tsx",
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/people/MergePeople.tsx",
-    "web/src/app/people/PersonTies.tsx"
+    "web/src/app/people/PersonTies.tsx",
+    "web/src/app/task-detail/WithLine.tsx"
   ],
   "Person added to a project": [
     "web/src/app/auditFormat.ts"
@@ -19106,6 +19130,7 @@
     "web/src/app/task-detail/Subtasks.tsx",
     "web/src/app/task-detail/TaskTimeline.tsx",
     "web/src/app/task-list/ListChrome.tsx",
+    "web/src/app/task-list/ListGroups.tsx",
     "web/src/app/task-list/announceAdded.ts",
     "web/src/app/views/DisplayOptionsBody.tsx"
   ],
@@ -19901,6 +19926,21 @@
   ],
   "Space": [
     "web/src/app/SpaceSwitch.tsx"
+  ],
+  "Space 1": [
+    "web/src/lib/shortcuts.ts"
+  ],
+  "Space 2": [
+    "web/src/lib/shortcuts.ts"
+  ],
+  "Space 3": [
+    "web/src/lib/shortcuts.ts"
+  ],
+  "Space 4": [
+    "web/src/lib/shortcuts.ts"
+  ],
+  "Space 5": [
+    "web/src/lib/shortcuts.ts"
   ],
   "Space starts and pauses, Enter completes, {b} takes a break, {n} is the next task, Esc goes back.": [
     "web/src/app/focus/FocusView.tsx"
@@ -25390,6 +25430,10 @@
   "Windows PC": [
     "web/src/app/SecurityPanel.tsx"
   ],
+  "With": [
+    "web/src/app/surfaces/taskSheetView.ts",
+    "web/src/app/task-detail/WithLine.tsx"
+  ],
   "With encryption, events are titled “Encrypted item”; calendar renames are not applied.": [
     "web/src/lib/settingsCopy.ts"
   ],
@@ -25401,6 +25445,10 @@
   ],
   "With subtasks {duration}": [
     "web/src/app/task-detail/TimeTab.tsx"
+  ],
+  "With {names}": [
+    "web/src/app/people/TaskPeople.tsx",
+    "web/src/app/surfaces/listParts.ts"
   ],
   "With {name}": [
     "web/src/app/habits/partners/PartnerPage.tsx",
@@ -29262,6 +29310,9 @@
   ],
   "{n, plural, one {# earlier version deleted.} other {# earlier versions deleted.}}": [
     "web/src/app/EncryptionPanel.tsx"
+  ],
+  "{n, plural, one {# empty section} other {# empty sections}}": [
+    "web/src/lib/listGroups.ts"
   ],
   "{n, plural, one {# event} other {# events}}": [
     "web/src/app/auditFormat.ts",

@@ -12,7 +12,7 @@ import { durationPredicate, loadDurationFilter, saveDurationFilter, type Duratio
 import { UPCOMING_FILTER_KEY, useQueryFilter } from '../calendar/queryFilter'
 import { INBOX_FILTER_KEY, projectFilterKey, TODAY_FILTER_KEY } from '../../lib/deviceFilters'
 import { habitStatsMap, patchHabitStats, type HabitStats } from '../../lib/habits'
-import { assigneeColumns, boardColumns, boardPeople, orderColumns, requestColumns, type SectionBucket, completedBySection, completedRows, completedInOrder, completedForView, completedNewestFirst, patchCompletedForView, withCompletedInPlace, completedOpenKey, keepGroups, listGroups, patchCompletedBySection, patchTreeParts, patchViewTasks, siblingPositions, tasksForView, treeParts, type ListGroup, type ListScope, type TreeParts, viewPatchContext } from '../../lib/listGroups'
+import { assigneeColumns, boardColumns, boardPeople, orderColumns, requestColumns, type SectionBucket, completedBySection, completedRows, completedInOrder, completedForView, completedNewestFirst, patchCompletedForView, withCompletedInPlace, completedOpenKey, emptySectionsOpenKey, hideEmptySections, keepGroups, listGroups, patchCompletedBySection, patchTreeParts, patchViewTasks, siblingPositions, tasksForView, treeParts, type ListGroup, type ListScope, type TreeParts, viewPatchContext } from '../../lib/listGroups'
 import { buildProjectTree, type ProjectNode } from '../../lib/projects'
 import { useAllLabels, useCollapsedSections, useListColumnsPref, useLiveProjects, useMemberships, useProjectPrefsRow, useProjectSectionRows, useProjectCompleted, useProjectViewMode } from '../../lib/liveData'
 import { listDisplayOf, DISPLAY_KINDS, type DisplayScope, type ListDisplay } from '../../lib/listDisplay'
@@ -194,17 +194,31 @@ function withoutSubProjects(d: ListDisplay | undefined): ListDisplay | undefined
 
 /** The same display object while its options are the same, so the groups are not worked out again. */
 function useStableDisplay(d: ListDisplay | undefined): ListDisplay | undefined {
-  const { groupBy, sortBy, sortDir, rowLayout, subtasks, laterInFull, showCompleted, completedInPlace, hidden, subProjects, undatedFirst } = d ?? {}
+  const { groupBy, sortBy, sortDir, rowLayout, subtasks, laterInFull, showCompleted, completedInPlace, hidden, subProjects, undatedFirst, hideEmptySections } = d ?? {}
   // Show on rows (#2263) compared by value: a new array with the same properties keeps the object.
   const hiddenKey = hidden?.join() ?? null
   return useMemo(() => (groupBy && sortBy && sortDir && rowLayout
     ? { groupBy, sortBy, sortDir, rowLayout, ...(subtasks !== undefined ? { subtasks } : {}), ...(laterInFull !== undefined ? { laterInFull } : {}), ...(showCompleted !== undefined ? { showCompleted } : {}), ...(completedInPlace !== undefined ? { completedInPlace } : {}),
-      ...(subProjects !== undefined ? { subProjects } : {}), ...(undatedFirst !== undefined ? { undatedFirst } : {}),
+      ...(subProjects !== undefined ? { subProjects } : {}), ...(undatedFirst !== undefined ? { undatedFirst } : {}), ...(hideEmptySections !== undefined ? { hideEmptySections } : {}),
       ...(hiddenKey !== null ? { hidden: hiddenKey ? (hiddenKey.split(',') as RowProperty[]) : [] } : {}) }
-    : undefined), [groupBy, sortBy, sortDir, rowLayout, subtasks, laterInFull, showCompleted, completedInPlace, subProjects, undatedFirst, hiddenKey])
+    : undefined), [groupBy, sortBy, sortDir, rowLayout, subtasks, laterInFull, showCompleted, completedInPlace, subProjects, undatedFirst, hideEmptySections, hiddenKey])
 }
 
 const NO_HABITS: Map<string, HabitStats> = new Map()
+
+/**
+ * A project's groups with its empty sections hidden while Empty sections is Hide and the list is
+ * grouped by section (hide-empty-sections); `projectId` null where it does not apply. A section
+ * created since the person opened the list stays shown, so it does not vanish as it is made.
+ */
+function useEmptySections(groups: ListGroup[], projectId: string | null, display: ListDisplay | undefined, collapsed: ReadonlySet<string>, done: ReadonlyMap<string, readonly Task[]>): ListGroup[] {
+  const [entered, setEntered] = useState(() => ({ id: projectId, at: Date.now() }))
+  useEffect(() => { if (entered.id !== projectId) setEntered({ id: projectId, at: Date.now() }) }, [entered.id, projectId])
+  const on = !!projectId && !!display?.hideEmptySections && display.groupBy === 'section'
+  const open = !!projectId && collapsed.has(emptySectionsOpenKey(projectId))
+  const at = entered.at
+  return useMemo(() => (on && projectId ? hideEmptySections(groups, { projectId, open, done, keep: (s) => s.created_at >= at }) : groups), [on, projectId, groups, open, done, at])
+}
 
 /** Whether a row shows its date words: not under a heading that already names its day. */
 function dateShownOf(rows: readonly ListGroup['rows'][number][], timeColumn: boolean) {
@@ -261,7 +275,9 @@ function useOfferedDisplay(all: ListDisplay | undefined, subProjects: boolean, p
   return useMemo(() => {
     const display = subProjects ? all : withoutSubProjects(all)
     if (!display || !projectId) return display
-    const { showCompleted: _shown, completedInPlace: _place, ...rest } = display
+    const { showCompleted: _shown, completedInPlace: _place, hideEmptySections: hideEmpty, ...others } = display
+    // Empty sections: a List grouped by section, a reusable list's too (hide-empty-sections); never the board.
+    const rest = !board && hideEmpty !== undefined && display.groupBy === 'section' ? { ...others, hideEmptySections: hideEmpty } : others
     return reusable || !completed ? rest : { ...rest, showCompleted: board ? completed.board : completed.list, completedInPlace: completed.inPlace }
   }, [all, subProjects, projectId, reusable, completed, board])
 }
@@ -484,8 +500,8 @@ export function useListModel(route: ListRoute, userId?: string) {
     upcomingToday, todayDisplay, todayContextFilter, subProjectList: sub.list, slotStart,
     // eslint-disable-next-line react-hooks/exhaustive-deps -- zone: a zone change re-groups zoned dues (absolute-datetimes)
   }))), [dt.resolved, fieldPlacement, tree, subProjects, tasks, laterTasks, projectId, layout.timeline, route.view, today, zone, collapsed, held, taskMap, projects, projectMap, score, board, columns, buckets, liveSections, collapsedSections, logbook, display, labels, directory, manualOrder, dayParts, closedList, doneToday, focus, picked, upcomingToday, todayDisplay, todayContextFilter, sub.list, slotStart])
-  // Upcoming's projected occurrences (series-occurrences D4): off by default, per device; never rows.
-  const projectedGroups = useUpcomingGroups(route.view === 'upcoming', groups, { allTasks, projects, today, zone, duration: filterKey ? duration : null, queryTest, resolved: dt.resolved })
+  // Upcoming's projected occurrences (series-occurrences D4): off by default, per device; never rows. A project's empty sections hidden (hide-empty-sections).
+  const projectedGroups = useUpcomingGroups(route.view === 'upcoming', useEmptySections(groups, route.view === 'project' && !board && !layout.timeline ? projectId : null, display, collapsed, showCompleted ? NO_DONE : doneBySection), { allTasks, projects, today, zone, duration: filterKey ? duration : null, queryTest, resolved: dt.resolved })
   const rows = useMemo(() => groups.flatMap((g) => g.rows), [groups])
   // Context and Done today are visible without becoming members of the open list.
   // An open sub-project's rows are not the project's own (subproject-inline).

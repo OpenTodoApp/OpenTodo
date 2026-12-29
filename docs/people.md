@@ -47,6 +47,8 @@ A person's page lists your open tasks with them, from every workspace:
 
 A task that already waits on a typed name appears on the page of the one person with that name or nickname. When two people share it, it appears on neither until you choose one.
 
+A task linked to someone shows them wherever it is listed: their face and name beside its date, or the first name and **+1** for more. The open task has a **With** line: choose a name to open their page, or **+** to link someone else or take someone off. Only you see these links, also in a shared project.
+
 ## The same person twice
 
 When two people may be the same, because of their name, an email address or a number, People asks above the list. **Compare** shows them side by side: choose the **Name to keep**, then **Merge**. Everything else of both stays, with the tasks, ties and links in notes; another name or town goes under **To remember**. **Two different people** is remembered, and nobody is ever merged without you. ⋯ → **Merge with…** on someone's page merges two that were not suggested. Undo brings both back.

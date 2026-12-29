@@ -10,6 +10,7 @@ import { roleOf } from '../../lib/sharing'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
 import { useToday, useViewerZone } from '../useViews'
 import { taskSheetView } from './taskSheetView'
+import { usePersons } from '../people/usePeopleModel'
 
 export interface TaskSheetSub {
   id: string
@@ -30,6 +31,7 @@ export default function TaskSheetHost({ feed }: { feed: TaskSheetFeed }): null {
   const { resolved } = useDateTimeFormat()
   const zone = useViewerZone()
   const today = useToday()
+  const persons = usePersons()
   const enc = useEncryption()
   const locked = enc.enabled && !enc.unlocked
   useEffect(() => {
@@ -41,11 +43,11 @@ export default function TaskSheetHost({ feed }: { feed: TaskSheetFeed }): null {
         const task = live.find((x) => x.id === sub.id)
         if (!task || task.deleted_at) { sub.fail('not-found', 'no such task'); continue }
         const project = task.project_id ? projects.find((p) => p.id === task.project_id && !p.deleted_at) : undefined
-        sub.emit(taskSheetView(task, { today, zone, dateTime: resolved, project, readOnly: roleOf(task.project_id, members) === 'viewer' }))
+        sub.emit(taskSheetView(task, { today, zone, dateTime: resolved, project, readOnly: roleOf(task.project_id, members) === 'viewer', people: persons?.with(task).map((p) => p.name) }))
       }
     }
     feed.added = send
     send()
-  }, [feed, live, projects, members, resolved, zone, today, locked])
+  }, [feed, live, projects, members, resolved, zone, today, locked, persons])
   return null
 }

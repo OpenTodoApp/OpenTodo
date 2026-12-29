@@ -4,7 +4,6 @@
 - [x] 1.2 `scripts/shot.mjs` and `make shots` over `layout-screens.mjs`, with `screen:overlay`, paths, `WIDTHS`, `THEMES`, `FULL`, `LIST`; verified by `make shots SCREENS=today,inbox:task-detail` writing 8 PNGs
 - [x] 1.3 `.claude/skills/ui/SKILL.md` and `.claude/agents/ui-reviewer.md`; the bar in `AGENTS.md`; the loop in `AGENTS.md` and `docs/contributing/tests-and-checks.md`; verified by `make docs-check`
 - [x] 1.4 `UX-AUDIT.md` and `UX-EXPLORATION.md` moved into `openspec/changes/archive/2026-10-16-ux-overhaul/`; `layout-report-a/b/c` removed and `/layout-report*/`, `/preview/`, `/shots/` ignored; verified by `make repo-check`
-- [ ] 1.5 `.claude/settings.json` allows `make build`, `make preview`, `make shots *`, `make storybook`, `make ui-check` (a maintainer's edit); verified by an agent session running the loop without prompts
 
 ## 2. One harness
 
@@ -17,29 +16,17 @@
 
 ## 3. One seed
 
-- [ ] 3.1 One JSON fixture for the realistic account, read by `scripts/ux-audit/seed.mjs` and `internal/demo/seed.go` (D4); verified by `go test ./internal/demo` and `make layout-check ENGINES=chromium`
   - Not started: `internal/demo/seed.go` is a different account (the website's "Home renovation" and "Q4 launch" data, written as ops from tables) from the audit seed (long names and edge cases written through REST). One fixture means choosing one account and porting the Go demo to read it, which changes the public demo and every docs image; it needs its own decision and pull request.
-- [ ] 3.2 The inline seed of `scripts/screenshots.mjs` and the one-off setups in the e2e flows replaced by the fixture where it covers them; verified by `make e2e`
   - Not started: the seed of `screenshots.mjs` is the website's marketing account (the same data as `internal/demo/seed.go`), not the audit's stress fixture; switching it to `ux-audit/seed.mjs` would change every website screenshot, which this change keeps out of scope. It waits for 3.1. The e2e flows' setups each make the one state their flow checks, which the audit account does not have.
 
 ## 4. One shot script
 
-- [ ] 4.1 `scripts/shot.mjs` gains `--set pr|docs|site|store` (D5); `screens.mjs`, `docs-screenshots.mjs`, `screenshots.mjs` deleted; `make screens`, `make docs-screenshots` and `make site-bundle` call it; verified by `make docs-screenshots` producing unchanged images (`same-image.mjs`)
   - Not started: `docs-screenshots.mjs` and `screens.mjs` photograph the Go demo sandbox (`OPENTODO_DEMO=true`) plus a plain server, and `screenshots.mjs` its own seed; `shot.mjs` runs over the preview's audit account. As sets of `shot.mjs` their images would change, so the `same-image.mjs` condition cannot hold before 3.1 gives them one account.
-
-## 5. One rulebook
-
-- [ ] 5.1 `docs/interface-guide.md` "On a phone" rewritten around `web/src/phone`; 44 px touch targets everywhere; verified by `make docs-check`
-- [ ] 5.2 `CONTRIBUTING.md` "Code style", `packages.md` "Design" and `openspec/config.yaml` link to the guide and `budget.json` instead of restating them; verified by `make docs-check` and `make openspec-validate`
-- [ ] 5.3 The "when line" idea of the archived exploration (`exploration.md` 3.2 E) recorded in `ROADMAP.md` or dropped; verified by `make docs`
-
-## 6. Phone UI under the gates
-
-- [ ] 6.1 Token lint and the ESLint design rules cover `web/src/phone` with a shrinking allow-list; verified by `cd web && npm test -- src/ui/tokens` and `npm run lint`
-- [ ] 6.2 `PhoneRow`, `PhoneHeader`, `TodayGlance` use `ListRow`/`Checkbox`, `PageHeader`, `ProgressRing`; the allow-list reaches zero; verified by `make ui-check` and `make shots` before/after at 390 px
-- [ ] 6.3 Close the last tasks of `phone-ui-trial`, `phone-all-screens`, `phone-ui-default`, `phone-ui-only` and archive them so `phone-ui` is the full spec; verified by `make openspec-validate`
 
 ## 7. Check
 
 - [x] 7.1 The changelog fragment `changelog.d/Changed/ui-workbench.md` is written; verified by `make repo-check`
-- [ ] 7.2 `make check` passes after each group
+
+## Split
+
+The maintainer chose on 2026-12-29 (Factory OT-1543) to close this change with what works and keep the rest as small changes: one realistic data fixture and one screenshot script with the docs links (old 1.5, 3.1, 3.2, 4.1, 5.2, 5.3), and the phone screens on the shared building blocks under the token lint (old 5.1, 6.1 to 6.3, with the requirement "Phone screens under the token lint").

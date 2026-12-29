@@ -193,6 +193,12 @@ export const SHORTCUTS: Shortcut[] = [
   // Goals and People (space-switch-keys D1): every space of the sidebar's switch has a key; `g g` is vim's first task and `g p` Process Inbox. Off, they do nothing.
   { id: 'go.goals', keys: ['g Shift+G'], label: 'Goals', description: 'Go to Goals (while Goals is on)', section: 'go', scope: 'global' },
   { id: 'go.people', keys: ['g Shift+O'], label: 'People', description: 'Go to People (while People is on)', section: 'go', scope: 'global' },
+  // The space switch by position (space-switch-digits D1): `g 1` is the first space that is on, `g 5` the fifth; a position with no space does nothing.
+  { id: 'go.space1', keys: ['g 1'], label: 'Space 1', description: 'Go to the first space of the sidebar’s switch', section: 'go', scope: 'global' },
+  { id: 'go.space2', keys: ['g 2'], label: 'Space 2', description: 'Go to the second space of the sidebar’s switch', section: 'go', scope: 'global' },
+  { id: 'go.space3', keys: ['g 3'], label: 'Space 3', description: 'Go to the third space of the sidebar’s switch', section: 'go', scope: 'global' },
+  { id: 'go.space4', keys: ['g 4'], label: 'Space 4', description: 'Go to the fourth space of the sidebar’s switch', section: 'go', scope: 'global' },
+  { id: 'go.space5', keys: ['g 5'], label: 'Space 5', description: 'Go to the fifth space of the sidebar’s switch', section: 'go', scope: 'global' },
   { id: 'go.focus', keys: ['g Shift+F'], label: 'Focus', description: 'Go to Focus: one task, a timer, a break when you need one', section: 'go', scope: 'global' },
   // Daily notes (daily-notes D5): `j` for journal; it does nothing while Daily notes is off.
   { id: 'go.dailyNote', keys: ['g j'], label: 'Today\'s note', description: 'Open today\'s note (while Daily notes is on)', section: 'go', scope: 'global' },
@@ -580,7 +586,7 @@ const SPOTLIGHT_GROUPS: Record<string, SpotlightGroup> = {
   'go.completed': 'views', 'go.labels': 'views', 'go.projects': 'views', 'go.filter': 'views', 'go.views': 'views', 'go.start': 'views', 'go.trash': 'views', 'go.feed': 'views',
   'go.day': 'calendar', 'go.week': 'calendar', 'go.month': 'calendar', 'go.quarter': 'calendar', 'go.plan': 'calendar',
   'go.triage': 'method', 'go.review': 'method', 'go.waiting': 'method',
-  'go.close': 'method', 'go.focus': 'method', 'go.stats': 'method', 'go.notes': 'views', 'go.habits': 'method', 'go.goals': 'method', 'go.people': 'views', 'go.dailyNote': 'views', 'go.resurface': 'views',
+  'go.close': 'method', 'go.focus': 'method', 'go.stats': 'method', 'go.notes': 'views', 'go.habits': 'method', 'go.goals': 'method', 'go.people': 'views', 'go.space1': 'views', 'go.space2': 'views', 'go.space3': 'views', 'go.space4': 'views', 'go.space5': 'views', 'go.dailyNote': 'views', 'go.resurface': 'views',
 }
 export function spotlightGroup(id: string): SpotlightGroup {
   if (id.startsWith('arrange.group-')) return 'group'
