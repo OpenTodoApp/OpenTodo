@@ -12,6 +12,7 @@ import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { selectionHaptic, useTouchPress } from './touchPress'
 import { inlineKey } from '../lib/direction'
 import { Icon, type IconName } from './Icon'
+import { Kbd } from './Kbd'
 import { Tooltip } from './Tooltip'
 
 export interface SegmentOption<T extends string> {
@@ -25,6 +26,8 @@ export interface SegmentOption<T extends string> {
   name?: string
   /** With `labels="selected"`: the keys that choose it, named in its tooltip (space-switch-keys D1). */
   shortcut?: string
+  /** With `labels="selected"`: a short key drawn in the option's corner while shortcut hints are on (space-switch-digits D2). */
+  hint?: string
 }
 
 export interface SegmentedControlProps<T extends string> {
@@ -77,11 +80,12 @@ export function SegmentedControl<T extends string>({ options, value, onChange, l
             <Tooltip key={o.id} label={o.label} shortcut={o.shortcut}>
               <button ref={(el) => { refs.current[o.id] = el }} type="button" role="radio" aria-checked={on} aria-label={o.label} tabIndex={on || (none && i === 0) ? 0 : -1} disabled={disabled}
                 data-segment={o.id} onPointerDown={press.down} onClick={() => { const touch = press.byTouch(); if (on) return; if (touch) selectionHaptic(); onChange(o.id) }}
-                className={`touch-target flex min-h-6 items-center justify-center gap-1.5 rounded-chip py-0.5 text-meta font-medium outline-none
+                className={`touch-target relative flex min-h-6 items-center justify-center gap-1.5 rounded-chip py-0.5 text-meta font-medium outline-none
                   transition-[flex-grow,background-color,color,box-shadow] duration-(--duration-ui) focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed
                   ${on ? 'min-w-0 grow px-2.5 bg-surface text-strong shadow-1 forced-colors:border forced-colors:border-[Highlight]' : 'min-w-11 shrink-0 grow-0 px-0 text-muted pointer-fine:hover:text-default'}`}>
                 {o.icon && <Icon name={o.icon} />}
                 {on && fits.shown && <span className="min-w-0 truncate" aria-hidden data-segment-label>{o.label}</span>}
+                {o.hint && <Kbd k={o.hint} only hint className="pointer-events-none absolute -bottom-2 end-0 px-1! py-0! leading-3.5" data-segment-hint />}
                 {on && <span ref={fits.measure} className="invisible absolute whitespace-nowrap" aria-hidden>{o.label}</span>}
               </button>
             </Tooltip>

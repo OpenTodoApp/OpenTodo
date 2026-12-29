@@ -8814,8 +8814,23 @@
   "Go to the Trash": [
     "web/src/lib/shortcuts.ts"
   ],
+  "Go to the fifth space of the sidebar’s switch": [
+    "web/src/lib/shortcuts.ts"
+  ],
   "Go to the first project whose name starts with {arg}": [
     "web/src/app/vim/commands.ts"
+  ],
+  "Go to the first space of the sidebar’s switch": [
+    "web/src/lib/shortcuts.ts"
+  ],
+  "Go to the fourth space of the sidebar’s switch": [
+    "web/src/lib/shortcuts.ts"
+  ],
+  "Go to the second space of the sidebar’s switch": [
+    "web/src/lib/shortcuts.ts"
+  ],
+  "Go to the third space of the sidebar’s switch": [
+    "web/src/lib/shortcuts.ts"
   ],
   "Go to the weekly Review": [
     "web/src/lib/shortcuts.ts"
@@ -19893,6 +19908,21 @@
   ],
   "Space": [
     "web/src/app/SpaceSwitch.tsx"
+  ],
+  "Space 1": [
+    "web/src/lib/shortcuts.ts"
+  ],
+  "Space 2": [
+    "web/src/lib/shortcuts.ts"
+  ],
+  "Space 3": [
+    "web/src/lib/shortcuts.ts"
+  ],
+  "Space 4": [
+    "web/src/lib/shortcuts.ts"
+  ],
+  "Space 5": [
+    "web/src/lib/shortcuts.ts"
   ],
   "Space starts and pauses, Enter completes, {b} takes a break, {n} is the next task, Esc goes back.": [
     "web/src/app/focus/FocusView.tsx"
