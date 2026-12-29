@@ -7461,6 +7461,7 @@
   "{count} more overlapping items": "{count} عناصر متداخلة أخرى",
   "{count} open tasks": "{count} مهام مفتوحة",
   "{count} passkeys": "{count} مفاتيح مرور",
+  "{count} people match “{name}”": "{count} أشخاص يطابقون «{name}»",
   "{count} projects match “{name}”": "{count} مشاريع تطابق «{name}»",
   "{count} reminder(s)": "{count} تذكير",
   "{count} selected": "حُدّد {count}",

@@ -7957,6 +7957,7 @@
   "{count} more overlapping items": "{count} elements més que se solapen",
   "{count} open tasks": "{count} tasques obertes",
   "{count} passkeys": "{count} claus d’accés",
+  "{count} people match “{name}”": "{count} persones coincideixen amb «{name}»",
   "{count} projects match “{name}”": "{count} projectes coincideixen amb «{name}»",
   "{count} reminder(s)": "{count} recordatori(s)",
   "{count} selected": "{count} seleccionades",

@@ -6849,6 +6849,7 @@
   "{count} more overlapping items": "另外 {count} 个重叠项",
   "{count} open tasks": "{count} 项未完成任务",
   "{count} passkeys": "{count} 个通行密钥",
+  "{count} people match “{name}”": "{count} 个联系人匹配“{name}”",
   "{count} projects match “{name}”": "{count} 个项目匹配“{name}”",
   "{count} reminder(s)": "{count} 个提醒",
   "{count} selected": "已选择 {count} 项",

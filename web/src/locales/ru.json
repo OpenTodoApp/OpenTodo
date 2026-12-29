@@ -7323,6 +7323,7 @@
   "{count} more overlapping items": "Ещё пересекающихся элементов: {count}",
   "{count} open tasks": "Открытых задач: {count}",
   "{count} passkeys": "Ключей доступа: {count}",
+  "{count} people match “{name}”": "Людей, подходящих под «{name}»: {count}",
   "{count} projects match “{name}”": "Проектов, подходящих под «{name}»: {count}",
   "{count} reminder(s)": "Напоминаний: {count}",
   "{count} selected": "Выбрано: {count}",
