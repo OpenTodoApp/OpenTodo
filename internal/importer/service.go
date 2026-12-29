@@ -758,22 +758,16 @@ func (s *Service) AddDefaultReminders(ctx context.Context, uid, id string) (int,
 		return 0, err
 	}
 	defer s.release(uid)
-	taskIDs := map[string]bool{}
-	rows, err := s.db.QueryContext(ctx, `SELECT entity_id FROM import_items WHERE job_id = ? AND entity = ? AND action = 'created'`, id, KindTask)
+	created, err := store.AppendRows(ctx, s.db, []string{}, func(row store.Scanner) (eid string, err error) {
+		err = row.Scan(&eid)
+		return eid, err
+	}, `SELECT entity_id FROM import_items WHERE job_id = ? AND entity = ? AND action = 'created'`, id, KindTask)
 	if err != nil {
 		return 0, err
 	}
-	for rows.Next() {
-		var eid string
-		if err := rows.Scan(&eid); err != nil {
-			rows.Close()
-			return 0, err
-		}
+	taskIDs := map[string]bool{}
+	for _, eid := range created {
 		taskIDs[eid] = true
-	}
-	rows.Close()
-	if err := rows.Err(); err != nil {
-		return 0, err
 	}
 	prefsRow, err := s.sync.Get(ctx, uid, KindUserPrefs, "me")
 	if err != nil {
