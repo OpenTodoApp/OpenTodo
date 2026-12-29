@@ -6,6 +6,8 @@
 // (a swipe, a menu, a tick), the phone row does not have there either.
 import { useCallback, useContext, useState } from 'react'
 import { useDeadlineDates } from '../../lib/deadlineDates'
+import { useAccountRowLayout } from '../../lib/rowLayout'
+import { notesPreview } from '../../lib/notesPreview'
 import { usePendingDone } from '../../lib/pendingDone'
 import { useDateTimeFormat } from '../../app/DateTimePrefsProvider'
 import { dragFeedback } from '../../app/listDrop'
@@ -21,7 +23,7 @@ import { openTaskFromList } from '../transition'
 import { TaskDateSheet } from './TaskDateSheet'
 
 export function PhoneTaskRow({ task, selected = false, contextual, depth = 0, project, showProject = true, progress, labels, omitLabel, hidden, workspace, implied, hasChildren, collapsed, readOnly = false, swipe = false, selectMode = false, ticked = false, dragging = false, held = false,
-  dropIndicator, dropDepth, dropNote, dropKey, inline, treeItem, motion, logbook = false, onToggle, onTick, onToggleCollapse, onPointerDown, onRowMenu, onContextMenu, onEditTitle }: TaskRowProps) {
+  dropIndicator, dropDepth, dropNote, dropKey, inline, treeItem, motion, logbook = false, layout, onToggle, onTick, onToggleCollapse, onPointerDown, onRowMenu, onContextMenu, onEditTitle }: TaskRowProps) {
   const today = useToday()
   const zone = useViewerZone()
   const dateTime = useDateTimeFormat().resolved
@@ -34,7 +36,11 @@ export function PhoneTaskRow({ task, selected = false, contextual, depth = 0, pr
   // The tick shows with the tap, before the write has come back through the list, as the desktop row's does
   // (a completion draws only its own row; found by the phone profile of the time benchmark).
   const checked = usePendingDone(task) || departing
-  const row = { ...rowOf(task, implied, { today, zone, dateTime, project: showProject ? project : undefined, progress, labels, omitLabel, hidden, workspace, deadlineDates, waitingOnThem: useContext(WaitingOnThem) }), done: checked }
+  // A Detailed list shows the notes' start under the title, as the desktop and native rows do (#3523).
+  const accountLayout = useAccountRowLayout()
+  const detailed = (layout ?? accountLayout) === 'detailed'
+  const notes = detailed && !hidden?.includes('notes') && !task._e2ee?.raw?.description ? notesPreview(task.description) : ''
+  const row = { ...rowOf(task, implied, { today, zone, dateTime, project: showProject ? project : undefined, progress, labels, omitLabel, hidden, workspace, deadlineDates, waitingOnThem: useContext(WaitingOnThem) }), done: checked, ...(notes ? { notes } : {}) }
   const feedback = dragFeedback(prefersReducedMotion())
   const drag = departing ? undefined : onPointerDown
   return (
