@@ -54,7 +54,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `drag-edge-scroll` | Dragging a task or a project on a phone scrolls the list at its edge | Shipped in 1.7 |
 | `formatting-row-pressed` | The formatting row shows which formatting is on | Shipped in 1.7 |
 | `task-completion-sound` | An optional short sound when a task is completed | Shipped in 1.6 |
-| `transitions-push-only` | The slide only when opening a task or Settings and going back; switching lists changes the page at once | In progress (2 of 3) |
+| `transitions-push-only` | The slide only when opening a task or Settings and going back; switching lists changes the page at once | Shipped in 1.18 |
 | `first-copy-skeleton` | A new device keeps the skeleton until its first copy arrives, instead of an empty list | Shipped in 1.7 |
 | `precache-device-language` | A first install downloads the device's language only, not all of them | Shipped in 1.7 |
 | `perf-relative-budgets` | Server time budgets relative to the speed of the machine that runs the benchmark | Shipped in 1.7 |
@@ -370,7 +370,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `phone-fab-scroll-room` | The calendar's Day and Week reach the tab bar; no empty room under pages without the add button | Shipped in 1.6 |
 | `phone-ui-trial` | A trial of screens made only for a phone, behind a switch on the device: Today and the task page, a date sheet, and a place and rules for the phone screens that follow | In progress (20 of 23) |
 | `phone-lists` | Every task list in the phone screens, with all a list does: its menu, selection, reordering, subtasks and each list's own parts | In progress (15 of 19) |
-| `phone-all-screens` | The phone header and the phone task row on every screen of the app, so the phone screens are one interface | In progress (10 of 11) |
+| `phone-all-screens` | The phone header and the phone task row on every screen of the app, so the phone screens are one interface | Shipped in 1.11 |
 | `phone-ui-default` | The phone screens are what a phone shows by default; the switch stays as the way back on a device | Shipped in 1.11 |
 | `phone-ui-only` | The phone screens are the only thing a screen narrower than 768 px shows: the "New phone screens" switch and the earlier phone layout are removed | Shipped in 1.29 |
 | `shell-push` | Reminders by push to the Android app through UnifiedPush, with no Google service and no new server feature; the iPhone stays on its background refresh | Shipped in 1.5 |

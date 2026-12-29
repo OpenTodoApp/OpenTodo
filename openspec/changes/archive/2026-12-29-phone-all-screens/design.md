@@ -72,6 +72,8 @@ Below 768 px the shell's content already sits on the canvas colour, and pages ke
 | saved view | 79.4 ms | 79.0 ms | 300 ms |
 | JS heap after the session | 50.3 MB | 44.6 MB | 150 MB |
 
+The desktop profile with the row's seam, from the Performance workflow on the branch that carries it (run 45721879602), medians of five: open the project 88 ms (budget 400), complete a task 56 ms (100), cursor move 25 ms (50), saved view 41 ms (100), search keystroke 26 ms (100). The nightly on main runs both profiles and met every budget (run 52289525870, 2026-12-28).
+
 The first run with the switch on failed: completing a task took 1410 ms, because the phone row showed its tick only after the write had come back through the 2,000-row list. It now shows the tick with the tap (`usePendingDone`, as the desktop row), and marks the keyboard's cursor row (`aria-current`), which the cursor measure reads. The desktop profile was not run again here; the row's seam adds one context read to a row's render.
 
 On CI the same measure with the switch off (the earlier layout) read 192 to 416 ms in four runs of this branch, over its 200 ms budget in three, where the nightly on `main` read 88 to 128 ms. It was looked into before anything merged, and is not this change's doing as far as could be measured:
