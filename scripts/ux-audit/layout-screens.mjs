@@ -739,6 +739,18 @@ export const OVERLAYS = {
     if (!(await d.isVisible())) return null
     return { overlay: d, kind: 'dialog' }
   },
+  // The confirmation of a device sign-in (device-sign-in D7): a device asks for a code, and
+  // the link it would show as a QR code opens here. With 'device-code' the link has no code.
+  async 'device-sign-in'(p) {
+    const res = await p.request.post(new URL('/api/v1/device/sign-in', p.url()).href, { data: { device: 'Kitchen', scope: 'full' } })
+    if (!res.ok()) return null
+    await p.goto(new URL(`/device?code=${(await res.json()).user_code}`, p.url()).href)
+    return { overlay: p.getByTestId('device-sign-in'), kind: 'dialog' }
+  },
+  async 'device-code'(p) {
+    await p.goto(new URL('/device', p.url()).href)
+    return { overlay: p.getByTestId('device-code-entry'), kind: 'dialog' }
+  },
   // Contextual help over the share dialog (user-documentation 4.2): the panel opens on
   // top, and closing it leaves the dialog with the typed email in place.
   async 'help-panel'(p) {
