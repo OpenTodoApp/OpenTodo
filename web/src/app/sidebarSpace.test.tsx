@@ -14,6 +14,8 @@ import { storeWorkspaces } from '../lib/workspaces'
 import { click, render, waitFor } from '../ui/test-utils'
 import { resetPanel } from './panel'
 import { Sidebar } from './Sidebar'
+import { SPACE_KEYS } from './SpaceSwitch'
+import { shortcut } from '../lib/shortcuts'
 import { resetSidebarLayout } from './sidebarLayout'
 
 const user = { id: 'u1', email: 'a@example.com', name: 'Ada', role: 'owner', created_at: 0 } as unknown as User
@@ -36,6 +38,10 @@ describe('spaceOfView (D3)', () => {
     expect(spaceOfView('notes')).toBe('notes')
     for (const v of ['inbox', 'today', 'project', 'task', 'label', 'view', 'day', 'loop', 'focus', 'review', 'anytime']) expect(spaceOfView(v)).toBe('tasks')
     for (const v of ['settings', 'help', 'import', 'theme-editor', 'ask', 'trash']) expect(spaceOfView(v)).toBeNull()
+  })
+
+  it('every space has a registry key that opens its home (space-switch-keys D1)', () => {
+    expect(Object.values(SPACE_KEYS).map((id) => shortcut(id).keys[0])).toEqual(['g Shift+V', 'g e', 'g Shift+H', 'g Shift+G', 'g Shift+O'])
   })
 
   it('spaceOfView maps habits to Habits', () => {

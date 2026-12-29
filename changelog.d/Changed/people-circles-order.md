@@ -1,1 +1,0 @@
-- **People: circles in your own order.** Move a circle up or down from its menu, People opens on the view you last chose, and names are centred under the faces in Circles (#3935, #3934).

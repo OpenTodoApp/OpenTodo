@@ -2,6 +2,11 @@
  "schema": 1,
  "entries": [
   {
+   "version": "1.33.0",
+   "date": "2026-12-29",
+   "body": "People now syncs with your phone's contacts, fills circles by itself, reminds you before a birthday and remembers what you lent. Settings show what each choice does, and Today and Tasks have their own pages. Download a backup from the browser, start on the calendar, and pick a background picture. One List widget on the iPhone, Ring on time on Android, and many fixes."
+  },
+  {
    "version": "1.32.0",
    "date": "2026-12-28",
    "body": "Turn on People to keep the people in your life beside your tasks, and wait on someone who doesn't use the app. Close a task with Won't do, turn an email into a task from Outlook, and choose which fields a task always shows. Notes open on Sheets, the iPhone has a quick sheet for a task, and the server now comes as a package too. Many fixes for the phone apps, imports and sync."

@@ -1,1 +1,0 @@
-- **Open tasks and habits faster on Android.** Tapping a widget or reminder reuses the running app and keeps the widget’s list one Back away.

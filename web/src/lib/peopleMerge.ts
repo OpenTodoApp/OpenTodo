@@ -13,7 +13,7 @@ const SHARED = 4
 const MAX_PAIRS = 500
 
 /** The words of a name without case, accents and punctuation. */
-const wordsOf = (name: string): string[] => name.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean)
+export const wordsOf = (name: string): string[] => name.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean)
 
 /** A phone's last nine digits, so that a number with and without its prefix is one; '' for what is too short. */
 function phoneKey(value: string): string {
@@ -34,7 +34,7 @@ function nearly(a: string, b: string): boolean {
 }
 
 /** Whether two names may be one person's when they also share a number. */
-const alike = (a: string[], b: string[]): boolean => a[0] === b[0] || a.every((w) => b.includes(w)) || b.every((w) => a.includes(w))
+export const alike = (a: string[], b: string[]): boolean => a[0] === b[0] || a.every((w) => b.includes(w)) || b.every((w) => a.includes(w))
 
 /** Whether this device reads the person whole: what it cannot read it neither compares nor merges. */
 export const readable = (p: Person): boolean => !Object.keys(p._e2ee?.raw ?? {}).length

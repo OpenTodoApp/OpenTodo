@@ -1,1 +1,0 @@
-- **Sync now on a calendar connection no longer says the server was unreachable while it is still syncing.** The app now waits as long as a sync may take, up to three minutes, instead of 30 seconds ([#3871](https://github.com/OpenTodoApp/OpenTodo/issues/3871)).

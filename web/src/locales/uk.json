@@ -4241,6 +4241,14 @@
   "Pending": "Очікує",
   "Pending invite links": "Активні запрошення",
   "People": "Люди",
+  "Everyone is already in People, and nothing changed.": "Усі вже в розділі «Люди», нічого не змінилося.",
+  "What changed": "Що змінилося",
+  "Everyone else": "Усі інші",
+  "{label}, instead of {value}": "{label}, замість {value}",
+  "Add as another person": "Додати як іншу людину",
+  "Add {n} and update {m}": "Додати {n} й оновити {m}",
+  "{n, plural, one {# person updated} other {# people updated}}": "{n, plural, one {Оновлено # людину} few {Оновлено # людини} many {Оновлено # людей} other {Оновлено # людини}}",
+  "{n, plural, one {Update # person} other {Update # people}}": "{n, plural, one {Оновити # людину} few {Оновити # людини} many {Оновити # людей} other {Оновити # людини}}",
   "By conditions": "За умовами",
   "By hand": "Вручну",
   "Also in": "Також у",
@@ -8826,5 +8834,7 @@
   "Not scheduled: neither this task nor a task above it has a deadline.": "Не заплановано: ні це завдання, ні завдання над ним не має кінцевого терміну.",
   "Not scheduled: neither this task nor a task above it has a due date.": "Не заплановано: ні це завдання, ні завдання над ним не має терміну виконання.",
   "Counts from the deadline of “{title}”.": "Відлічується від кінцевого терміну «{title}».",
-  "Counts from the due date of “{title}”.": "Відлічується від терміну виконання «{title}»."
+  "Counts from the due date of “{title}”.": "Відлічується від терміну виконання «{title}».",
+  "Go to Goals (while Goals is on)": "Перейти до цілей (коли цілі ввімкнено)",
+  "Go to People (while People is on)": "Перейти до людей (коли «Люди» ввімкнено)"
 }

@@ -193,7 +193,7 @@ function ownPageCommands(ctx: PaletteContext): Command[] {
       { id: 'go:habits', label: t('Go to Habits'), icon: 'leaf' as const, shortcut: keysOf('go.habits'), keywords: 'habits streak routine daily tracker', run: () => navigate({ view: 'habits' }) },
       { id: 'habit:new', label: t('New habit'), icon: 'leaf' as const, keywords: 'habit create start tracker daily', run: () => openHabitForm() },
     ] : []),
-    ...(ctx.people ? [{ id: 'go:people', label: t('Go to People'), icon: 'users' as const, keywords: 'people person contacts friends family birthdays', run: () => navigate({ view: 'people' }) }] : []),
+    ...(ctx.people ? [{ id: 'go:people', label: t('Go to People'), icon: 'users' as const, shortcut: keysOf('go.people'), keywords: 'people person contacts friends family birthdays', run: () => navigate({ view: 'people' }) }] : []),
   ]
 }
 

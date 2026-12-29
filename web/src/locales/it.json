@@ -3616,6 +3616,14 @@
   "Pending": "In sospeso",
   "Pending invite links": "Link di invito in sospeso",
   "People": "Persone",
+  "Everyone is already in People, and nothing changed.": "Sono già tutti in Persone e non è cambiato nulla.",
+  "What changed": "Cosa è cambiato",
+  "Everyone else": "Tutti gli altri",
+  "{label}, instead of {value}": "{label}, al posto di {value}",
+  "Add as another person": "Aggiungi come altra persona",
+  "Add {n} and update {m}": "Aggiungi {n} e aggiorna {m}",
+  "{n, plural, one {# person updated} other {# people updated}}": "{n, plural, one {# persona aggiornata} other {# persone aggiornate}}",
+  "{n, plural, one {Update # person} other {Update # people}}": "{n, plural, one {Aggiorna # persona} other {Aggiorna # persone}}",
   "By conditions": "Per condizioni",
   "By hand": "A mano",
   "Also in": "Anche in",
@@ -8826,5 +8834,7 @@
   "Not scheduled: neither this task nor a task above it has a deadline.": "Non pianificato: né questa attività né una sopra di essa ha un termine.",
   "Not scheduled: neither this task nor a task above it has a due date.": "Non pianificato: né questa attività né una sopra di essa ha una data di scadenza.",
   "Counts from the deadline of “{title}”.": "Conta dal termine di “{title}”.",
-  "Counts from the due date of “{title}”.": "Conta dalla data di scadenza di “{title}”."
+  "Counts from the due date of “{title}”.": "Conta dalla data di scadenza di “{title}”.",
+  "Go to Goals (while Goals is on)": "Vai a Traguardi (con Traguardi attivo)",
+  "Go to People (while People is on)": "Vai a Persone (con Persone attivo)"
 }

@@ -3618,6 +3618,14 @@
   "Pending": "En attente",
   "Pending invite links": "Liens d’invitation en attente",
   "People": "Personnes",
+  "Everyone is already in People, and nothing changed.": "Tout le monde est déjà dans Personnes, et rien n’a changé.",
+  "What changed": "Ce qui a changé",
+  "Everyone else": "Toutes les autres personnes",
+  "{label}, instead of {value}": "{label}, au lieu de {value}",
+  "Add as another person": "Ajouter comme une autre personne",
+  "Add {n} and update {m}": "Ajouter {n} et mettre à jour {m}",
+  "{n, plural, one {# person updated} other {# people updated}}": "{n, plural, one {# personne mise à jour} other {# personnes mises à jour}}",
+  "{n, plural, one {Update # person} other {Update # people}}": "{n, plural, one {Mettre à jour # personne} other {Mettre à jour # personnes}}",
   "By conditions": "Par conditions",
   "By hand": "À la main",
   "Also in": "Aussi dans",
@@ -8826,5 +8834,7 @@
   "Not scheduled: neither this task nor a task above it has a deadline.": "Non planifiée : ni cette tâche ni une tâche au-dessus n’a de date limite.",
   "Not scheduled: neither this task nor a task above it has a due date.": "Non planifiée : ni cette tâche ni une tâche au-dessus n’a de date d’échéance.",
   "Counts from the deadline of “{title}”.": "Compte à partir de la date limite de « {title} ».",
-  "Counts from the due date of “{title}”.": "Compte à partir de la date d’échéance de « {title} »."
+  "Counts from the due date of “{title}”.": "Compte à partir de la date d’échéance de « {title} ».",
+  "Go to Goals (while Goals is on)": "Aller aux Buts (quand Buts est activé)",
+  "Go to People (while People is on)": "Aller aux Personnes (quand Personnes est activé)"
 }

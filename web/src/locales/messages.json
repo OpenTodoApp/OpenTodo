@@ -895,6 +895,7 @@
     "web/src/app/ImportScreen.tsx"
   ],
   "About": [
+    "web/src/app/people/ImportPeople.tsx",
     "web/src/app/people/MergePeople.tsx",
     "web/src/app/people/PersonForm.tsx",
     "web/src/app/people/PersonPage.tsx",
@@ -1331,6 +1332,9 @@
   "Add as": [
     "web/src/app/ShareCapture.tsx"
   ],
+  "Add as another person": [
+    "web/src/app/people/ImportPeople.tsx"
+  ],
   "Add by email": [
     "web/src/app/WorkspaceMembers.tsx"
   ],
@@ -1568,6 +1572,9 @@
   ],
   "Add {input}": [
     "web/src/app/routines/StepCard.tsx"
+  ],
+  "Add {n} and update {m}": [
+    "web/src/app/people/ImportPeople.tsx"
   ],
   "Add {step}": [
     "web/src/app/habits/HabitPage.tsx",
@@ -3057,6 +3064,7 @@
   "Birthday": [
     "web/src/app/people/CircleForm.tsx",
     "web/src/app/people/DateLine.tsx",
+    "web/src/app/people/ImportPeople.tsx",
     "web/src/app/people/PersonForm.tsx",
     "web/src/app/people/words.ts"
   ],
@@ -7439,6 +7447,9 @@
     "web/src/app/WorkspaceActivity.tsx",
     "web/src/app/people/PeopleScreen.tsx"
   ],
+  "Everyone else": [
+    "web/src/app/people/ImportPeople.tsx"
+  ],
   "Everyone in the project takes turns.": [
     "web/src/app/task-detail/RotationEditor.tsx"
   ],
@@ -7453,6 +7464,9 @@
   ],
   "Everyone in {workspace} is on this project": [
     "web/src/app/ShareDirectory.tsx"
+  ],
+  "Everyone is already in People, and nothing changed.": [
+    "web/src/app/people/ImportPeople.tsx"
   ],
   "Everyone on the task sees “Comment deleted” in its place. Replies stay.": [
     "web/src/app/task-detail/CommentsTab.tsx"
@@ -8604,6 +8618,9 @@
   "Go to Focus: {text}": [
     "web/src/app/TrackingIndicator.tsx"
   ],
+  "Go to Goals (while Goals is on)": [
+    "web/src/lib/shortcuts.ts"
+  ],
   "Go to Habits": [
     "web/src/app/palette/registry.ts"
   ],
@@ -8635,6 +8652,9 @@
   ],
   "Go to People": [
     "web/src/app/palette/registry.ts"
+  ],
+  "Go to People (while People is on)": [
+    "web/src/lib/shortcuts.ts"
   ],
   "Go to Projects": [
     "web/src/app/palette/registry.ts"
@@ -8759,7 +8779,8 @@
     "web/src/app/SpaceSwitch.tsx",
     "web/src/app/goals/GoalTrackers.tsx",
     "web/src/app/goals/GoalsScreen.tsx",
-    "web/src/lib/settingsCopy.ts"
+    "web/src/lib/settingsCopy.ts",
+    "web/src/lib/shortcuts.ts"
   ],
   "Goals is off": [
     "web/src/app/goals/GoalsScreen.tsx"
@@ -12314,6 +12335,7 @@
     "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/locations/PlacesView.tsx",
     "web/src/app/people/CircleForm.tsx",
+    "web/src/app/people/ImportPeople.tsx",
     "web/src/app/people/PersonForm.tsx",
     "web/src/app/profile/ProfileSection.tsx",
     "web/src/app/routines/RoutineEditor.tsx",
@@ -12765,6 +12787,7 @@
     "web/src/lib/method/vocabulary.json"
   ],
   "Nickname": [
+    "web/src/app/people/ImportPeople.tsx",
     "web/src/app/people/MergePeople.tsx",
     "web/src/app/people/PersonForm.tsx"
   ],
@@ -15523,7 +15546,8 @@
     "web/src/app/people/PeopleScreen.tsx",
     "web/src/app/people/PersonPage.tsx",
     "web/src/app/settingsSections.ts",
-    "web/src/lib/settingsCopy.ts"
+    "web/src/lib/settingsCopy.ts",
+    "web/src/lib/shortcuts.ts"
   ],
   "People can connect GitHub, Jira, Linear and more; the server polls them.": [
     "web/src/lib/settingsCopy.ts"
@@ -23255,6 +23279,7 @@
     "web/src/page/TaskPageScreen.tsx"
   ],
   "To remember": [
+    "web/src/app/people/ImportPeople.tsx",
     "web/src/app/people/PersonForm.tsx",
     "web/src/app/people/PersonPage.tsx"
   ],
@@ -25007,6 +25032,9 @@
   ],
   "What AI may do": [
     "web/src/app/AiAccessLine.tsx"
+  ],
+  "What changed": [
+    "web/src/app/people/ImportPeople.tsx"
   ],
   "What changed in each version, in English.": [
     "web/src/lib/settingsCopy.ts"
@@ -28858,6 +28886,9 @@
   "{label} removed from {notes}": [
     "web/src/lib/noteBulk.ts"
   ],
+  "{label}, instead of {value}": [
+    "web/src/app/people/ImportPeople.tsx"
+  ],
   "{label}: {kinds}": [
     "web/src/app/KindsMenu.tsx"
   ],
@@ -29244,6 +29275,9 @@
   ],
   "{n, plural, one {# person added} other {# people added}}": [
     "web/src/lib/peopleFile.ts",
+    "web/src/lib/personActions.ts"
+  ],
+  "{n, plural, one {# person updated} other {# people updated}}": [
     "web/src/lib/personActions.ts"
   ],
   "{n, plural, one {# person uses their own provider and key.} other {# people use their own provider and key.}}": [
@@ -29666,6 +29700,9 @@
   ],
   "{n, plural, one {They go to the Trash with their sub-projects and # open task. You can restore them from the Trash.} other {They go to the Trash with their sub-projects and # open tasks. You can restore them from the Trash.}}": [
     "web/src/app/projectBulk.tsx"
+  ],
+  "{n, plural, one {Update # person} other {Update # people}}": [
+    "web/src/app/people/ImportPeople.tsx"
   ],
   "{n, plural, one {Values on # task are kept but hidden.} other {Values on # tasks are kept but hidden.}}": [
     "web/src/app/FieldsDialog.tsx"

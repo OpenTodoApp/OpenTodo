@@ -489,6 +489,7 @@ ot people circle "Berlin, too long" --lives-in Berlin --quiet 90 [--in Friends] 
 ot people uncircle Family [--yes]                             # the people stay
 ot people contacts --address contacts.icloud.com --user A       # who is in your address book; asks for an app password
 ot people contacts lovelace --address S --user A --add          # add who matches (--add --all: everybody not there yet)
+ot people contacts lovelace --address S --user A --update       # take over what changed for who is already there (--update --all: everybody but who is known by name alone)
 ```
 
 A person is an id, id prefix or the exact name; a task an id, id prefix or title. `--phone` and `--email` can repeat and replace the ones of that kind; so do `--date`, `--circle` and `--detail`, and an empty value takes them away. A day without the year is `MM-DD`. A circle with a condition fills itself and has no rhythm; an empty value takes a condition away, and without any the circle holds the people you put in it again. `--waiting` makes the task wait on them and removes its assignees. Every command needs a full token: a `read` or `agent` token exits 5, reading included. `--json` prints the [`person`, `person_detail`, `person_tasks`, `person_ties`, `circle`, `people_same` and `people_due`](#machine-readable-help-ot-schema) objects. On an encrypted account names are decrypted after `ot encryption unlock`, while what a tie is shows only in the app; add, change and merge people, and choose whom a task waits on, in the app.

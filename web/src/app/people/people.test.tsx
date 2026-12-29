@@ -9,8 +9,10 @@ import { db, useDatabase } from '../../lib/db'
 import { mutate, resetDeviceId } from '../../lib/ops'
 import { archivePerson, addTaskWith, createPerson, tiePeople } from '../../lib/personActions'
 import { setPeopleOn } from '../../lib/peoplePrefs'
+import { waysOf } from '../../lib/persons'
 import { setCurrentUserId } from '../../lib/sharing'
 import type { CalendarConnection, CalendarEvent } from '../../lib/types'
+import { undoBatch } from '../../lib/undo'
 import { click, render, type, waitFor } from '../../ui/test-utils'
 import EventPeople from '../calendar/EventPeople'
 import { ImportPeople } from './ImportPeople'
@@ -223,12 +225,58 @@ describe('People', () => {
     await waitFor(() => boxes().length === 3, 'the contacts')
     expect(read).toHaveBeenLastCalledWith({ connection_id: 'c1' })
     expect(boxes().some((b) => b.checked)).toBe(false)
-    expect(document.querySelector('[data-people-found] li')!.textContent).toContain('Already in People')
-    await click(boxes()[1])
+    expect([...document.querySelectorAll('[data-people-found] li')].at(-1)!.textContent).toContain('Already in People')
+    expect(boxes().map((b) => b.disabled)).toEqual([false, false, true])
+    await click(boxes()[0])
     await click(document.querySelector<HTMLElement>('[data-people-import]')!)
     await waitFor(async () => (await db.people.count()) === 2, 'Ada')
     expect((await db.people.toArray()).find((p) => p.id !== marco.id)?.name).toBe('Ada')
     await r.unmount()
+  })
+
+  // people-update D3
+  it('shows what changed for who is already here, and takes over only what is chosen, as one undo', async () => {
+    await setPeopleOn(true)
+    vi.spyOn(api.calendarSyncSwitch, 'get').mockResolvedValue({ enabled: true, google: false, max_connections: 3 })
+    vi.spyOn(api, 'listCalendarConnections').mockResolvedValue({ connections: [{ id: 'c1', name: 'iCloud', provider: 'caldav' }] as CalendarConnection[] })
+    const contact = (name: string, value: string, about = '') => ({ name, nickname: '', about, remember: '', ways: [{ kind: 'phone' as const, label: 'mobile', value }] })
+    const marta = await createPerson({ ...contact('Marta Ferri', '+39 333 555 0142'), remember: 'Tea' })
+    vi.spyOn(api, 'readContacts').mockResolvedValue({ contacts: [contact('Ada', '+44 20 5550 1234'), contact('Marta Ferri', '+39 340 777 0199', 'Potter')] })
+    const r = await render(<ImportPeople people={await db.people.toArray()} onClose={() => {}} />)
+    await waitFor(() => !!document.querySelector('[data-import-from] button')?.textContent?.includes('iCloud'), 'the account')
+    await click(document.querySelector<HTMLElement>('[data-import-from] button')!)
+    const boxes = () => [...document.querySelectorAll<HTMLInputElement>('[data-people-changed] fieldset input')]
+    await waitFor(() => boxes().length === 2, 'what changed')
+    const button = () => document.querySelector<HTMLButtonElement>('[data-people-import]')!
+    expect(document.querySelector('[data-people-changed]')!.textContent).toContain('mobile, instead of +39 333 555 0142')
+    expect(document.querySelectorAll('[data-people-found] li')).toHaveLength(1)
+    expect(button().disabled).toBe(true)
+    await click(boxes()[0])
+    expect(boxes().map((b) => b.checked)).toEqual([true, false])
+    expect(button().textContent).toBe('Update 1 person')
+    await click(document.querySelector<HTMLElement>('[data-people-found] input')!)
+    expect(button().textContent).toBe('Add 1 and update 1')
+    await click(button())
+    await waitFor(async () => (await db.people.count()) === 2, 'Ada')
+    const is = async () => { const p = (await db.people.get(marta.id))!; return [waysOf(p).map((w) => w.value).join(), p.about ?? '', p.remember] }
+    expect(await is()).toEqual(['+39 340 777 0199', '', 'Tea'])
+    const steps = await db.assistantUndo.toArray()
+    await undoBatch(steps.find((x) => x.label === '1 person added · 1 person updated')!.id)
+    expect(await is()).toEqual(['+39 333 555 0142', '', 'Tea'])
+    await r.unmount()
+    // Somebody else of her name is added, and she stays as she is.
+    const again = await render(<ImportPeople people={await db.people.toArray()} onClose={() => {}} />)
+    await waitFor(() => !!document.querySelector('[data-import-from] button')?.textContent?.includes('iCloud'), 'the account again')
+    await click(document.querySelector<HTMLElement>('[data-import-from] button')!)
+    await waitFor(() => !!document.querySelector('[data-people-apart]'), 'the same changes')
+    await click(boxes()[0])
+    await click(document.querySelector<HTMLElement>('[data-people-apart]')!)
+    expect(document.querySelector('[data-people-changed]')).toBeNull()
+    expect(button().textContent).toBe('Add 1 person')
+    await click(button())
+    await waitFor(async () => (await db.people.toArray()).filter((p) => p.name === 'Marta Ferri').length === 2, 'the other Marta')
+    expect(await is()).toEqual(['+39 333 555 0142', '', 'Tea'])
+    await again.unmount()
   })
 
   // people-import D3
@@ -256,8 +304,8 @@ describe('People', () => {
     const again = await render(<ImportPeople people={await db.people.toArray()} onClose={() => {}} />)
     await pick(export_)
     await waitFor(() => boxes().length === 2, 'the same people')
-    expect(boxes().map((b) => b.checked)).toEqual([false, true])
-    expect(document.querySelector('[data-people-found] li')!.textContent).toContain('Already in People')
+    expect(boxes().map((b) => b.checked)).toEqual([true, false])
+    expect([...document.querySelectorAll('[data-people-found] li')].at(-1)!.textContent).toContain('Already in People')
     await click(document.querySelector<HTMLElement>('[data-people-import]')!)
     await waitFor(async () => (await db.people.count()) === 2, 'Bo')
     await again.unmount()

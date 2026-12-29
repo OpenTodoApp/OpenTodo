@@ -3883,6 +3883,14 @@
   "Pending": "معلّق",
   "Pending invite links": "روابط الدعوة المعلّقة",
   "People": "الأشخاص",
+  "Everyone is already in People, and nothing changed.": "الجميع موجودون بالفعل في الأشخاص ولم يتغيّر شيء.",
+  "What changed": "ما الذي تغيّر",
+  "Everyone else": "الجميع غيرهم",
+  "{label}, instead of {value}": "{label}، بدلًا من {value}",
+  "Add as another person": "إضافة كشخص آخر",
+  "Add {n} and update {m}": "إضافة {n} وتحديث {m}",
+  "{n, plural, one {# person updated} other {# people updated}}": "{n, plural, zero {لم يُحدَّث أحد} one {تم تحديث شخص واحد} two {تم تحديث شخصين} few {تم تحديث # أشخاص} many {تم تحديث # شخصًا} other {تم تحديث # شخص}}",
+  "{n, plural, one {Update # person} other {Update # people}}": "{n, plural, zero {تحديث} one {تحديث شخص واحد} two {تحديث شخصين} few {تحديث # أشخاص} many {تحديث # شخصًا} other {تحديث # شخص}}",
   "By conditions": "حسب الشروط",
   "By hand": "يدويًا",
   "Also in": "أيضًا في",
@@ -8826,5 +8834,7 @@
   "Not scheduled: neither this task nor a task above it has a deadline.": "غير مجدولة: لا لهذه المهمة ولا لمهمة فوقها موعد نهائي.",
   "Not scheduled: neither this task nor a task above it has a due date.": "غير مجدولة: لا لهذه المهمة ولا لمهمة فوقها تاريخ استحقاق.",
   "Counts from the deadline of “{title}”.": "يُحسب من الموعد النهائي لـ «{title}».",
-  "Counts from the due date of “{title}”.": "يُحسب من تاريخ استحقاق «{title}»."
+  "Counts from the due date of “{title}”.": "يُحسب من تاريخ استحقاق «{title}».",
+  "Go to Goals (while Goals is on)": "الانتقال إلى الغايات (حين تكون الغايات مفعّلة)",
+  "Go to People (while People is on)": "الانتقال إلى الأشخاص (حين يكون الأشخاص مفعّلًا)"
 }
