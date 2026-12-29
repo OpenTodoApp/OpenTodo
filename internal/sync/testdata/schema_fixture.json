@@ -181,6 +181,7 @@
       "archived",
       "card",
       "circle_ids",
+      "cover",
       "created_at",
       "dates",
       "deleted_at",
@@ -194,6 +195,7 @@
       "merged_ids",
       "name",
       "nickname",
+      "photo",
       "pinned",
       "position",
       "private",
@@ -636,6 +638,7 @@
     "person": [
       "about",
       "card",
+      "cover",
       "dates",
       "details",
       "died_on",
@@ -643,6 +646,7 @@
       "lives_in",
       "name",
       "nickname",
+      "photo",
       "remember",
       "timezone",
       "ways"
