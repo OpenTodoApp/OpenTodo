@@ -8,7 +8,7 @@ import { dayProgress } from '../../lib/habitDay'
 import { t } from '../../lib/i18n'
 import { useLiveTasks } from '../../lib/liveTasks'
 import { useProjects, useUserPrefsRow } from '../../lib/localData'
-import { compareHabitsIn, habitPart, habitRank, HABIT_PARTS, moveHabit, type HabitPart } from '../../lib/habitOrder'
+import { compareHabitsIn, habitPart, habitRank, HABIT_PARTS, type HabitPart } from '../../lib/habitOrder'
 import { act } from '../actionError'
 import { showUndoToast } from '../bulk/toastStore'
 import type { Task } from '../../lib/types'
@@ -50,7 +50,8 @@ export function useHabitsModel(day: string, today: string) {
     }
   }, [tasks, stored])
   const move: HabitMove = (part, id, to) => {
-    const p = moveHabit(stored, part, id, to, model.known).then((r) => { if (r?.entry) showUndoToast(r.label, r.entry.id) })
+    // The move loads on first use, so the sidebar's first load stays light (bundle budget).
+    const p = import('../../lib/habitOrderMove').then((m) => m.moveHabit(stored, part, id, to, model.known)).then((r) => { if (r?.entry) showUndoToast(r.label, r.entry.id) })
     act(p)
     return p.catch(() => undefined)
   }

@@ -1,6 +1,7 @@
 // A person's own order of habits within a part of the day (OpenSpec change habit-own-order, D2).
 import { describe, expect, it } from 'vitest'
-import { compareHabits, compareHabitsIn, habitRank, planHabitOrder } from './habitOrder'
+import { compareHabits, compareHabitsIn, habitRank } from './habitOrder'
+import { planHabitOrder } from './habitOrderMove'
 import type { Task } from './types'
 
 const h = (id: string, time?: string, extra: Partial<Task> = {}) =>
