@@ -76,7 +76,7 @@ func cmdMCP(a *App, ctx context.Context, g *globalFlags, args []string) error {
 		case "stale":
 			return authErr("the stored account key is out of date (the passphrase or key changed); run `ot encryption unlock` again")
 		}
-		dec = &decrypter{c: c, key: key, version: kf.KeyVersion}
+		dec = &decrypter{c: c, key: key, version: kf.KeyVersion, stamp: newStamper(key)}
 		c.mcpDecrypt = true
 		fmt.Fprintln(a.Stderr, PlaintextNotice)
 	}
@@ -112,6 +112,20 @@ func cmdMCP(a *App, ctx context.Context, g *globalFlags, args []string) error {
 			}
 		}
 		response, status, err := c.mcp(ctx, message)
+		if err == nil && dec != nil && method == "tools/call" {
+			// A write refused because its stamp would not win is sealed again
+			// with a later stamp and sent once more (e2ee-rollback D3).
+			if cur, ok := mcpStaleCurrentTs(response); ok {
+				again, found, serr := dec.stamp.reseal(message, cur)
+				if serr != nil {
+					return serr
+				}
+				if found {
+					response, status, err = c.mcp(ctx, again)
+				}
+			}
+			dec.stamp.forget()
+		}
 		if err == nil && dec != nil && status != http.StatusAccepted && len(bytes.TrimSpace(response)) > 0 {
 			response = dec.after(ctx, response, method, tool)
 		}

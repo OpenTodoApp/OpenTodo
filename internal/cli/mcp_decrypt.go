@@ -67,7 +67,10 @@ type decrypter struct {
 	key []byte
 	// version is the key version the stored key belongs to.
 	version int
-	rows    map[string]map[string]map[string]json.RawMessage // entity → id → row
+	// stamp seals the write calls' content values (stamp.go); a call refused
+	// with stale_ciphertext is sealed again and sent once more (cmd_mcp.go).
+	stamp *stamper
+	rows  map[string]map[string]map[string]json.RawMessage // entity → id → row
 }
 
 // before prepares one client message: a tools/call or resources/read first
@@ -225,7 +228,7 @@ func (d *decrypter) encryptCall(params map[string]any) error {
 			if !ok {
 				continue
 			}
-			v, err := crypt.Seal(d.key, spec.entity, id, f, s)
+			v, err := d.stamp.seal(spec.entity, id, f, s)
 			if err != nil {
 				return err
 			}
