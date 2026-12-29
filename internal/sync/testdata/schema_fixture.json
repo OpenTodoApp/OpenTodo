@@ -251,6 +251,7 @@
       "card_notes",
       "completed",
       "completed_in_place",
+      "empty_sections",
       "feed_seen_at",
       "group_by",
       "hidden_props",

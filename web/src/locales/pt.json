@@ -8836,5 +8836,7 @@
   "Counts from the deadline of “{title}”.": "Conta a partir do prazo de “{title}”.",
   "Counts from the due date of “{title}”.": "Conta a partir da data de vencimento de “{title}”.",
   "Go to Goals (while Goals is on)": "Ir para Metas (com Metas ativo)",
-  "Go to People (while People is on)": "Ir para Pessoas (com Pessoas ativo)"
+  "Go to People (while People is on)": "Ir para Pessoas (com Pessoas ativo)",
+  "Empty sections": "Seções vazias",
+  "{n, plural, one {# empty section} other {# empty sections}}": "{n, plural, one {# seção vazia} other {# seções vazias}}"
 }

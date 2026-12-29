@@ -8836,5 +8836,7 @@
   "Counts from the deadline of “{title}”.": "Compte à partir de la date limite de « {title} ».",
   "Counts from the due date of “{title}”.": "Compte à partir de la date d’échéance de « {title} ».",
   "Go to Goals (while Goals is on)": "Aller aux Buts (quand Buts est activé)",
-  "Go to People (while People is on)": "Aller aux Personnes (quand Personnes est activé)"
+  "Go to People (while People is on)": "Aller aux Personnes (quand Personnes est activé)",
+  "Empty sections": "Sections vides",
+  "{n, plural, one {# empty section} other {# empty sections}}": "{n, plural, one {# section vide} other {# sections vides}}"
 }

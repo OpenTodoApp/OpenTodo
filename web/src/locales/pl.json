@@ -8836,5 +8836,7 @@
   "Counts from the deadline of “{title}”.": "Liczone od terminu zadania „{title}”.",
   "Counts from the due date of “{title}”.": "Liczone od daty wykonania zadania „{title}”.",
   "Go to Goals (while Goals is on)": "Przejdź do Zamierzeń (gdy Zamierzenia są włączone)",
-  "Go to People (while People is on)": "Przejdź do Osób (gdy Osoby są włączone)"
+  "Go to People (while People is on)": "Przejdź do Osób (gdy Osoby są włączone)",
+  "Empty sections": "Puste sekcje",
+  "{n, plural, one {# empty section} other {# empty sections}}": "{n, plural, one {# pusta sekcja} few {# puste sekcje} many {# pustych sekcji} other {# pustej sekcji}}"
 }

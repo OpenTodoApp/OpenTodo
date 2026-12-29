@@ -8836,5 +8836,7 @@
   "Counts from the deadline of “{title}”.": "Počítá se od lhůty úkolu „{title}“.",
   "Counts from the due date of “{title}”.": "Počítá se od termínu úkolu „{title}“.",
   "Go to Goals (while Goals is on)": "Přejít na Záměry (když jsou Záměry zapnuté)",
-  "Go to People (while People is on)": "Přejít na Lidi (když jsou Lidé zapnutí)"
+  "Go to People (while People is on)": "Přejít na Lidi (když jsou Lidé zapnutí)",
+  "Empty sections": "Prázdné sekce",
+  "{n, plural, one {# empty section} other {# empty sections}}": "{n, plural, one {# prázdná sekce} few {# prázdné sekce} many {# prázdné sekce} other {# prázdných sekcí}}"
 }

@@ -8836,5 +8836,7 @@
   "Counts from the deadline of “{title}”.": "“{title}” görevinin son teslim tarihinden sayılır.",
   "Counts from the due date of “{title}”.": "“{title}” görevinin bitiş tarihinden sayılır.",
   "Go to Goals (while Goals is on)": "Amaçlar’a git (Amaçlar açıkken)",
-  "Go to People (while People is on)": "Kişiler’e git (Kişiler açıkken)"
+  "Go to People (while People is on)": "Kişiler’e git (Kişiler açıkken)",
+  "Empty sections": "Boş bölümler",
+  "{n, plural, one {# empty section} other {# empty sections}}": "{n, plural, one {# boş bölüm} other {# boş bölüm}}"
 }
