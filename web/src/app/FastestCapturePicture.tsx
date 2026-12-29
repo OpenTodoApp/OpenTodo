@@ -67,7 +67,7 @@ function HomeScreen() {
 function LockScreen({ siri }: { siri?: boolean }) {
   return (
     <Phone>
-      <p className="mt-2 text-center text-[44px] font-semibold leading-none text-strong">9:41</p>
+      <p className="mt-2 text-center text-display font-semibold text-strong">9:41</p>
       {siri
         ? (
           <div className="mt-5 flex flex-col gap-2 text-meta">
