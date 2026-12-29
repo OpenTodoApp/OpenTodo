@@ -267,6 +267,9 @@ func daySuffix(n int) string {
 // of the month instead.
 func ordinalIntervalAt(tokens []token, k int, v *Vocab, ctx *dateCtx) int {
 	t := tok(tokens, k)
+	if t == nil || t.quoted {
+		return 0
+	}
 	count := dayOrdinal(t)
 	if count < 2 || strings.HasSuffix(t.text, ",") || strings.HasSuffix(t.text, ";") || !anyUnitAt(tokens, k+1, v) {
 		return 0
