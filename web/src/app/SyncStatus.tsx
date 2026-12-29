@@ -88,16 +88,13 @@ export type ShownStatus = Pick<ReturnType<typeof useSyncStatus>, 'state' | 'pend
 
 const SyncDetails = lazy(() => import('./SyncDetails'))
 
-/** Pure rendering of SyncStatus, for the workbench. @internal */
-export function SyncStatusView({ status: s, now, demo = false, compact = false }: { status: ShownStatus; now: number; demo?: boolean; compact?: boolean }) {
-  const dt = useDateTimeFormat()
-  const anchor = useRef<HTMLButtonElement>(null)
-  const [open, setOpen] = useState(false)
+/** The line a sync that needs attention shows: its severity, words and detail; null while healthy. */
+export interface SyncLine { severity: Exclude<SyncSeverity, 'healthy'>; text: string; detail: string | null; name: string }
+
+/** The words of the sync line, for the web footer and the native sidebar (native-sidebar-sync). */
+export function syncLine(s: ShownStatus, now: number, demo: boolean, dt: ReturnType<typeof useDateTimeFormat>): SyncLine | null {
   const stale = syncStale(s.state, s.lastSyncedAt, now)
   const severity = syncSeverity(s.state, stale, demo)
-  if (open && (severity === 'healthy' || s.state === 'restricted')) {
-    setOpen(false)
-  }
   if (severity === 'healthy') return null
   const since = s.lastSyncedAt
     ? t('Not synced since {time}', { time: dt.formatInstant(s.lastSyncedAt, now - s.lastSyncedAt > 20 * 3_600_000 ? 'datetime' : 'time') })
@@ -121,6 +118,29 @@ export function SyncStatusView({ status: s, now, demo = false, compact = false }
     : s.state === 'restricted' ? t('The server owner requires two-factor authentication for your account. Click to set it up; your changes upload afterwards.')
     : s.error ?? (stale ? null : s.lastSyncedAt ? t('Last synced {time}', { time: dt.formatInstant(s.lastSyncedAt, now - s.lastSyncedAt > 20 * 3_600_000 ? 'datetime' : 'time') }) : since)
   const name = detail ? `${text}. ${detail}` : text
+  return { severity, text, detail, name }
+}
+
+/** The sync line as shown now, for the native sidebar's view (native-sidebar-sync). */
+export function useSyncLine(): SyncLine | null {
+  const status = useShownStatus()
+  const demo = !!useDemo()
+  const now = useMinute()
+  const dt = useDateTimeFormat()
+  return syncLine(status, now, demo, dt)
+}
+
+/** Pure rendering of SyncStatus, for the workbench. @internal */
+export function SyncStatusView({ status: s, now, demo = false, compact = false }: { status: ShownStatus; now: number; demo?: boolean; compact?: boolean }) {
+  const dt = useDateTimeFormat()
+  const anchor = useRef<HTMLButtonElement>(null)
+  const [open, setOpen] = useState(false)
+  const line = syncLine(s, now, demo, dt)
+  if (open && (!line || s.state === 'restricted')) {
+    setOpen(false)
+  }
+  if (!line) return null
+  const { severity, text, detail, name } = line
   // A sync error with the server's sentence: announced once, and a tap opens the details popover with Copy and Retry.
   const failed = s.state === 'error' && !!s.error
   const look = LOOK[severity]

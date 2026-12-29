@@ -32,7 +32,7 @@ const CARLO = { id: 2, name: 'Carlo', circles: [3], rhythm: 14, notes: [{ kind: 
 const ROSA = { id: 3, name: 'Rosa', circles: [1], rhythm: 7, diedOn: '2021', dates: [BIRTHDAY], ties: [{ person: 1, kind: 'grandchild' }] }
 const file = (...people: unknown[]) => JSON.stringify({ app: 'OpenTodo People', version: '0.1.0', circles: CIRCLES, fields: FIELDS, cards: { 1: 'uid-marta', 2: 'uid-carlo' }, people, moments: [{ id: 1, text: 'Lunch' }] })
 const read = (...people: unknown[]): PeopleFile => readPeopleFile(file(...people), 'u1', TODAY)!
-const bring = (f: PeopleFile, chosen: readonly FilePerson[] = f.people) => importPeopleFile(f, chosen, (n) => `Every ${n} days`)
+const bring = (f: PeopleFile, chosen: readonly FilePerson[] = f.people) => importPeopleFile(f, chosen)
 const named = async (name: string) => (await db.people.toArray()).find((p) => p.name === name && !p.deleted_at)!
 
 let n = 0
@@ -98,7 +98,8 @@ describe('bringing them in (people-import D2)', () => {
     const [marta, carlo, rosa] = await Promise.all(['Marta Ferri', 'Carlo', 'Rosa'].map(named))
     const circles = new Map((await db.circles.toArray()).map((c) => [c.id, c]))
     expect(marta.circle_ids!.map((id) => [circles.get(id)!.name, circles.get(id)!.every, circles.get(id)!.color])).toEqual([['Family', 7, '#ef4444'], ['Friends', 60, '#14b8a6']])
-    expect(carlo.circle_ids!.map((id) => [circles.get(id)!.name, circles.get(id)!.every])).toEqual([['Choir', 0], ['Every 14 days', 14]])
+    expect(carlo.circle_ids!.map((id) => [circles.get(id)!.name, circles.get(id)!.every])).toEqual([['Choir', 0]])
+    expect([marta.every, carlo.every]).toEqual([null, 14])
     expect((await db.personTies.toArray()).map((x) => [x.person_id, x.other_id, x.kind])).toEqual(expect.arrayContaining([[marta.id, carlo.id, 'partner'], [marta.id, rosa.id, 'grandparent']]))
     expect(await db.personTies.count()).toBe(2)
     const tasks = new Map((await db.tasks.toArray()).map((x) => [x.id, x]))

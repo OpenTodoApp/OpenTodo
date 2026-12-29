@@ -2,7 +2,7 @@
 // with them in the centre, who they are in a Details panel beside it. Where there is
 // no room for both, Open and Details switch.
 import { useMemo, useState, type ReactNode } from 'react'
-import { agoWords, inDaysWords } from '../../lib/ago'
+import { inDaysWords } from '../../lib/ago'
 import { formatTime } from '../../lib/calendar'
 import { setInCircle } from '../../lib/circleActions'
 import { composing } from '../../lib/composeKey'
@@ -10,13 +10,13 @@ import { formatDateHeading, localDueOf, zoneCity } from '../../lib/dates'
 import { t } from '../../lib/i18n'
 import { useVisibleCalendarEvents } from '../../lib/liveData'
 import { safeHref } from '../../lib/markdown'
-import { addTaskWith, canWait, deletePerson, heardFrom, hidePersonFromAi, notNow, pinPerson, setPersonRole } from '../../lib/personActions'
+import { addTaskWith, canWait, deletePerson, hidePersonFromAi, pinPerson, setPersonRole } from '../../lib/personActions'
 import { useMemberships } from '../../lib/localData'
 import { timeIn } from '../../lib/peoplePlaces'
 import { detailsOf, openCount, PERSON_ROLES, waysOf, type OpenWith, type PersonRole } from '../../lib/persons'
 import { readable as isReadable } from '../../lib/peopleMerge'
 import { nextMeetings } from '../../lib/personMeetings'
-import { everyOf, heardDays, inCircle, nextDates, SOON_DAYS } from '../../lib/touch'
+import { inCircle, nextDates, SOON_DAYS } from '../../lib/touch'
 import type { CalendarEvent, CalendarSubscription, Circle, Person, PersonWay, Task } from '../../lib/types'
 import type { UndoableResult } from '../../lib/undoActions'
 import { Badge, Button, DESKTOP_HEADER_QUERY, Icon, IconButton, Input, LinkButton, Menu, MenuItem, MenuSeparator, PageBody, PageHeader, SegmentedControl, type ActionItem, useMediaQuery } from '../../ui'
@@ -30,13 +30,14 @@ import { useNowMinutes } from '../calendar/useNowMinutes'
 import { navigate } from '../router'
 import { useToday, useViewerZone } from '../useViews'
 import { CircleForm } from './CircleForm'
+import { InTouch } from './InTouch'
 import { MergeWith } from './MergePeople'
 import { PersonFace, personHue } from './PersonFace'
 import { PersonForm } from './PersonForm'
 import { PersonTies } from './PersonTies'
 import { WaitingOnThem } from '../../lib/waitingOnThem'
 import { usePersons } from './usePeopleModel'
-import { dateLabel, dayWords, everyWords, openTasksWords, ROLE_LABEL, WAY_LABEL, yearsWords } from './words'
+import { dateLabel, dayWords, openTasksWords, ROLE_LABEL, WAY_LABEL, yearsWords } from './words'
 
 const NOTHING: OpenWith = { waiting: [], talk: [], about: [] }
 
@@ -127,25 +128,6 @@ function useNextMeetings(person: Person) {
 
 const HEADING = 'text-meta font-semibold text-muted'
 
-/** How long it has been and how often it should be; one tap says it was today. */
-function InTouch({ person, circles, due }: { person: Person; circles: readonly Circle[]; due: boolean }) {
-  const days = heardDays(person, useToday())
-  const every = everyOf(person, circles)
-  const said = [days !== null && agoWords(days), every > 0 && everyWords(every)].filter(Boolean)
-  return (
-    <section data-person-touch>
-      <h2 className={`pb-2 ${HEADING}`}>{t('In touch')}</h2>
-      {said.length > 0 && <p className="pb-2 text-body text-default">{said[0]}{said.length > 1 && <span className="text-muted"> · {said[1]}</span>}</p>}
-      {days !== 0 && (
-        <div className="flex flex-wrap gap-2">
-          <Button size="sm" icon="check" onClick={() => run(heardFrom(person))} data-person-heard>{t('In touch today')}</Button>
-          {due && <Button size="sm" variant="ghost" onClick={() => run(notNow(person))} data-person-not-now>{t('Not now')}</Button>}
-        </div>
-      )}
-    </section>
-  )
-}
-
 /** The circles they are in; the + takes them in and out, and makes a new one with them in it. */
 function InCircles({ person, people, circles }: { person: Person; people: readonly Person[]; circles: readonly Circle[] }) {
   const [adding, setAdding] = useState(false)
@@ -204,9 +186,9 @@ function LivesIn({ person }: { person: Person }) {
   return <Fact label={person.lives_in ? t('Lives in') : t('Time zone')}>{person.lives_in || zoneCity(person.timezone!)}{time && <span className="text-muted"> · {time}</span>}</Fact>
 }
 
-interface CircleProps { people: readonly Person[]; circles: readonly Circle[]; due: boolean }
+interface CircleProps { people: readonly Person[]; circles: readonly Circle[] }
 
-function Details({ person, people, circles, due, onEdit }: CircleProps & { person: Person; onEdit?: () => void }) {
+function Details({ person, people, circles, onEdit }: CircleProps & { person: Person; onEdit?: () => void }) {
   const ways = waysOf(person)
   const { meetings, subMap, zone } = useNextMeetings(person)
   const own = detailsOf(person)
@@ -215,7 +197,7 @@ function Details({ person, people, circles, due, onEdit }: CircleProps & { perso
   const bare = !facts && !person.remember && !person.gifts && !person.dates?.length
   return (
     <div className="space-y-6">
-      <InTouch person={person} circles={circles} due={due} />
+      <InTouch person={person} circles={circles} heading={HEADING} />
       <InCircles person={person} people={people} circles={circles} />
       <PersonTies person={person} people={people} />
       {meetings.length > 0 && (

@@ -6,8 +6,6 @@ import type { Circle, Person, PersonDate } from './types'
 
 /** How many people Today says it is time to hear from. */
 export const MAX_DUE = 3
-/** How long "Not now" lasts. */
-export const QUIET_DAYS = 7
 /** How far ahead a day counts as coming up. */
 export const SOON_DAYS = 30
 
@@ -33,11 +31,18 @@ export const liveCircles = (rows: readonly Circle[]): Circle[] =>
 
 export const inCircle = (p: Pick<Person, 'circle_ids'>, circle: Pick<Circle, 'id'>): boolean => !!p.circle_ids?.includes(circle.id)
 
-/** How often to hear from a person, in days: the shortest rhythm of their circles, 0 for none. */
-export function everyOf(p: Pick<Person, 'circle_ids'>, circles: readonly Circle[]): number {
+/** The shortest rhythm of a person's circles, in days, 0 for none. */
+export function circlesEvery(p: Pick<Person, 'circle_ids'>, circles: readonly Circle[]): number {
   const all = circles.filter((c) => (c.every ?? 0) >= 1 && inCircle(p, c)).map((c) => c.every!)
   return all.length ? Math.min(...all) : 0
 }
+
+/** How often to hear from a person, in days: their own rhythm, else that of their circles; 0 for none. */
+export const everyOf = (p: Pick<Person, 'circle_ids' | 'every'>, circles: readonly Circle[]): number =>
+  p.every == null ? circlesEvery(p, circles) : Math.max(0, p.every)
+
+/** Until when nothing says it is time to hear from them, null when that is over. */
+export const pausedUntil = (p: Pick<Person, 'quiet_until'>, today: string): string | null => (p.quiet_until && p.quiet_until > today ? p.quiet_until : null)
 
 /** How many days ago the user heard from a person, null when they never said so. */
 export const heardDays = (p: Pick<Person, 'heard_on'>, today: string): number | null =>
@@ -62,7 +67,7 @@ export function hearFrom(people: readonly Person[], circles: readonly Circle[], 
   const out: Due[] = []
   for (const person of people) {
     const every = everyOf(person, circles)
-    if (!every || (person.quiet_until ?? '') > today) continue
+    if (!every || pausedUntil(person, today)) continue
     const since = daysSince(person, today)
     if (since.days >= every) out.push({ person, ...since, every })
   }

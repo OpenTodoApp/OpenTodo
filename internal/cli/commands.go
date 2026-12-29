@@ -391,9 +391,12 @@ var cmdSpecs = []cmdSpec{
 	{Name: "people untie", Summary: "take the tie between two people away", Args: []argSpec{{Name: "ref", Required: true}, {Name: "other", Required: true}}, Writes: true, DryRun: true, Output: ref("person_ties")},
 	{Name: "people same", Summary: "list the pairs of people who may be the same person", Output: ref("people_same")},
 	{Name: "people merge", Summary: "make the second person part of the first, with their tasks, ties and links in notes", Args: []argSpec{{Name: "ref", Required: true}, {Name: "other", Required: true}}, Flags: []flagSpec{yesFlag}, Writes: true, Destructive: true, DryRun: true, Output: ref("person")},
-	{Name: "people due", Summary: "list the people it is time to hear from, the longest over the rhythm of their circles first, and the birthdays and other dates of the next 30 days", Output: ref("people_due")},
+	{Name: "people due", Summary: "list the people it is time to hear from, the longest over their rhythm first, and the birthdays and other dates of the next 30 days", Output: ref("people_due")},
 	{Name: "people heard", Summary: "note that you heard from a person, today unless --on", Args: []argSpec{{Name: "ref", Required: true, Repeatable: true}},
 		Flags: []flagSpec{{Name: "on", Type: "string", Description: "the day: YYYY-MM-DD, today, yesterday or a weekday"}}, Writes: true, DryRun: true, Output: ref("person")},
+	{Name: "people pause", Summary: "do not say it is time to hear from a person before a day, a week from now unless --until", Args: []argSpec{{Name: "ref", Required: true, Repeatable: true}},
+		Flags: []flagSpec{{Name: "until", Type: "string", Description: "the day it is said again: YYYY-MM-DD, or a number of days, week, month or year from today"}}, Writes: true, DryRun: true, Output: ref("person")},
+	{Name: "people resume", Summary: "end a person's pause", Args: []argSpec{{Name: "ref", Required: true, Repeatable: true}}, Writes: true, DryRun: true, Output: ref("person")},
 	{Name: "people circles", Summary: "list the circles your people are in, each with how often to hear from them", Output: arrayOf("circle")},
 	{Name: "people circle", Summary: "make a circle and print its id, or change the one with that name", Args: []argSpec{{Name: "name", Required: true, Repeatable: true}},
 		Flags: []flagSpec{

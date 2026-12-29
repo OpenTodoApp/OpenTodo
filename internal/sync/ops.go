@@ -1326,6 +1326,9 @@ var Schema = map[string]map[string]Field{
 		// here, and those the user said are somebody else (OpenSpec change people-merge, D3).
 		"merged_ids":   {Kind: kIDList, Default: `[]`},
 		"distinct_ids": {Kind: kIDList, Default: `[]`},
+		// How often to hear from them in days, whatever their circles say: 0 for never,
+		// null for as their circles (OpenSpec change people-rhythm, D1).
+		"every": {Kind: kNullableNumber, Default: `null`},
 		// The day the user last heard from them, and until when not to say it is time to.
 		"heard_on":    {Kind: kDate, Default: `null`},
 		"quiet_until": {Kind: kDate, Default: `null`},

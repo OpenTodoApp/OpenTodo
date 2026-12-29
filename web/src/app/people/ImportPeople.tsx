@@ -13,7 +13,6 @@ import { decode, readVcards, VCARD_MAX_BYTES, VCARD_MAX_CARDS } from '../../lib/
 import { Button, Checkbox, Dialog, DialogFooter, ErrorText, Input } from '../../ui'
 import { act } from '../actionError'
 import { showUndoToast } from '../bulk/toastStore'
-import { everyWords } from './words'
 import { AddressBookForm, useAddressBooks, useReadContacts } from './AddressBooks'
 
 export function ImportPeople({ people, onClose }: { people: readonly Person[]; onClose: () => void }) {
@@ -85,7 +84,7 @@ export function ImportPeople({ people, onClose }: { people: readonly Person[]; o
     act((async () => {
       try {
         const picked = found.filter((_, i) => chosen.has(i))
-        const r = moving ? await importPeopleFile(moving, picked as FilePerson[], everyWords) : await importPeople(picked)
+        const r = moving ? await importPeopleFile(moving, picked as FilePerson[]) : await importPeople(picked)
         onClose()
         if (r.entry) showUndoToast(r.label, r.entry.id)
       } finally { setBusy(false) }

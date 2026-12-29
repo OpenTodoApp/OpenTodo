@@ -17,6 +17,7 @@
     "merged_ids": {"type": "array", "items": {"type": "string"}, "description": "the people merged into this one; a link to one of them leads here"},
     "distinct_ids": {"type": "array", "items": {"type": "string"}, "description": "people you said are somebody else, though they look the same"},
     "heard_on": {"type": ["string", "null"], "description": "the day you last heard from them, YYYY-MM-DD"},
+    "every": {"type": ["number", "null"], "description": "how often to hear from them in days, whatever their circles say: 0 for never, null for as their circles"},
     "quiet_until": {"type": ["string", "null"], "description": "until when they are not said to be due, YYYY-MM-DD"},
     "lives_in": {"type": "string", "description": "the town they live in"},
     "timezone": {"type": "string", "description": "their IANA time zone, or empty"},

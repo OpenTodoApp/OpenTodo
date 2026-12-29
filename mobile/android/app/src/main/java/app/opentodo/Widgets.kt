@@ -124,6 +124,22 @@ object WidgetStore {
     fun pending(context: Context): Set<String> =
         WidgetPending.active(WidgetPending.parse(Prefs(context).widgetPending), System.currentTimeMillis())
 
+    /** Quick add from a widget's +, opened on the widget's own list so its date or project is set (#3644). */
+    fun addPath(list: String): String = ADD_LIST_PATH + java.net.URLEncoder.encode(list, "UTF-8")
+
+    /** The route of the list a widget's + names (`/?add=&list=today` is `/today`), for the native sheet; null for any other address. */
+    fun addRoute(path: String): String? {
+        if (!path.startsWith(ADD_LIST_PATH)) return null
+        val list = java.net.URLDecoder.decode(path.removePrefix(ADD_LIST_PATH), "UTF-8")
+        return when {
+            list == "today" || list == "upcoming" || list == "inbox" -> "/$list"
+            list.startsWith("project:") && list.length > "project:".length -> WidgetAction.projectPath(list.removePrefix("project:"))
+            else -> null
+        }
+    }
+
+    private const val ADD_LIST_PATH = ReminderSchedule.QUICK_ADD_PATH + "&list="
+
     fun open(context: Context, path: String, code: Int): PendingIntent =
         PendingIntent.getActivity(context, code, openIntent(context, path), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
@@ -154,7 +170,7 @@ class TodayWidget : AppWidgetProvider() {
                 val v = RemoteViews(context.packageName, R.layout.widget_today)
                 WidgetTheme.applyListContainer(v, prefs.widgetLook(id), R.id.widget_title, ring = true)
                 v.setOnClickPendingIntent(R.id.header, WidgetStore.open(context, "/today", 100))
-                v.setOnClickPendingIntent(R.id.add, WidgetStore.open(context, ReminderSchedule.QUICK_ADD_PATH, 200))
+                v.setOnClickPendingIntent(R.id.add, WidgetStore.open(context, WidgetStore.addPath("today"), 200))
                 v.setOnClickPendingIntent(R.id.more, WidgetMenuActivity.pending(context, id, context.getString(R.string.widget_today), "/today"))
                 val open = model?.visibleCount(pending)
                 val updated = model?.let { context.getString(R.string.widget_updated, DateFormat.getTimeFormat(context).format(it.updatedAt)) } ?: ""
@@ -272,7 +288,7 @@ class UpcomingWidget : AppWidgetProvider() {
                 val v = RemoteViews(context.packageName, R.layout.widget_upcoming)
                 WidgetTheme.applyListContainer(v, prefs.widgetLook(id), R.id.widget_title)
                 v.setOnClickPendingIntent(R.id.header, WidgetStore.open(context, "/upcoming", 110))
-                v.setOnClickPendingIntent(R.id.add, WidgetStore.open(context, ReminderSchedule.QUICK_ADD_PATH, 200))
+                v.setOnClickPendingIntent(R.id.add, WidgetStore.open(context, WidgetStore.addPath("upcoming"), 200))
                 v.setOnClickPendingIntent(R.id.more, WidgetMenuActivity.pending(context, id, context.getString(R.string.widget_upcoming), "/upcoming"))
                 v.setTextViewText(R.id.count, model?.upcoming?.let { model.upcomingCount(pending).toString() } ?: "")
                 v.setTextViewText(R.id.updated, model?.let { context.getString(R.string.widget_updated, DateFormat.getTimeFormat(context).format(it.updatedAt)) } ?: "")
@@ -365,7 +381,7 @@ class InboxWidget : AppWidgetProvider() {
                 val v = RemoteViews(context.packageName, R.layout.widget_inbox)
                 WidgetTheme.applyListContainer(v, prefs.widgetLook(id), R.id.widget_title)
                 v.setOnClickPendingIntent(R.id.header, WidgetStore.open(context, "/inbox", 160))
-                v.setOnClickPendingIntent(R.id.add, WidgetStore.open(context, ReminderSchedule.QUICK_ADD_PATH, 200))
+                v.setOnClickPendingIntent(R.id.add, WidgetStore.open(context, WidgetStore.addPath("inbox"), 200))
                 v.setOnClickPendingIntent(R.id.more, WidgetMenuActivity.pending(context, id, context.getString(R.string.widget_inbox), "/inbox"))
                 v.setTextViewText(R.id.count, model?.inbox?.let { model.inboxCount(pending).toString() } ?: "")
                 v.setTextViewText(R.id.updated, model?.let { context.getString(R.string.widget_updated, DateFormat.getTimeFormat(context).format(it.updatedAt)) } ?: "")
@@ -479,7 +495,7 @@ class ProjectWidget : AppWidgetProvider() {
                 v.setTextViewText(R.id.pick, title)
                 v.setContentDescription(R.id.pick, context.getString(R.string.widget_project_pick_label, title))
                 v.setOnClickPendingIntent(R.id.pick, ProjectPickActivity.pending(context, id))
-                v.setOnClickPendingIntent(R.id.add, WidgetStore.open(context, ReminderSchedule.QUICK_ADD_PATH, 200))
+                v.setOnClickPendingIntent(R.id.add, WidgetStore.open(context, project?.takeUnless { it.id.startsWith(WidgetModel.VIEW_PREFIX) }?.let { WidgetStore.addPath("project:" + it.id) } ?: ReminderSchedule.QUICK_ADD_PATH, 200))
                 val projectPath = project?.let { WidgetAction.projectPath(it.id) } ?: "/today"
                 v.setOnClickPendingIntent(R.id.more, WidgetMenuActivity.pending(context, id, title, projectPath))
                 v.setTextViewText(R.id.count, count?.toString() ?: "")

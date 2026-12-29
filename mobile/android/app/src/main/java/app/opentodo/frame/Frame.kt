@@ -63,6 +63,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     private var loaded = false
     /** An Add task from outside the app (the launcher shortcut, the tile) waiting for the web app (#3596). */
     private var addPending = false
+    /** The list a widget's + named (#3644), where the sheet opens instead of the screen on top. */
+    private var addRoute: String? = null
     /** The web app sent its first `chrome`; the cold start's placeholder chrome is not it (#3643). */
     private var chromeSeen = false
     private val stack = NavStack<Bitmap>(PICTURES)
@@ -544,10 +546,11 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
      * cold start the sheet waits for the web app to be ready; a web app without the native sheet
      * then opens its own.
      */
-    fun addFromOutside(cold: Boolean): Boolean {
+    fun addFromOutside(cold: Boolean, route: String? = null): Boolean {
         if (!prefs.nativeScreens) return false
         if (!cold && !(loaded && hosted && channel() != null)) return false
         addPending = true
+        addRoute = route
         if (!cold) addFromOutsideNow()
         return true
     }
@@ -559,7 +562,9 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         val decision = addOutside(hosted, chromeSeen, chrome.addTask)
         if (decision == AddOutside.WAIT) return
         addPending = false
-        if (decision == AddOutside.NATIVE) openQuickAdd(stack.top?.route ?: "/") else intent("open-quick-add")
+        val route = addRoute
+        addRoute = null
+        if (decision == AddOutside.NATIVE) openQuickAdd(route ?: stack.top?.route ?: "/") else intent("open-quick-add")
     }
 
     private fun openQuickAdd(route: String, section: String? = null) {
