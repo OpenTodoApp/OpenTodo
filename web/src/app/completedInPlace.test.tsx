@@ -7,7 +7,8 @@ import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../lib/db'
 import { createProject, createTask, resetDeviceId, setTaskCompleted } from '../lib/ops'
-import { createSection, loadCompletedInPlace, saveCompletedInPlace, saveShowCompleted } from '../lib/sections'
+import { createSection } from '../lib/sections'
+import { setListDisplay } from '../lib/listDisplay'
 import { click, mockFetch, noPublicLinks, render, waitFor } from '../ui/test-utils'
 import { TaskListView } from './TaskListView'
 
@@ -38,8 +39,7 @@ async function billing() {
 describe('completed tasks in place', () => {
   it('is off by default: Show completed tasks keeps its Completed group', async () => {
     const { pid } = await billing()
-    await saveShowCompleted(pid, true)
-    expect(await loadCompletedInPlace(pid)).toBe(false)
+    await setListDisplay({ kind: 'project', id: pid }, { showCompleted: true })
     const r = await render(<TaskListView route={{ view: 'project', id: pid }} />)
     await waitFor(() => group(r.container) !== null, 'the Completed group')
     expect(titles(r.container)).toEqual(['02/2026'])
@@ -48,8 +48,8 @@ describe('completed tasks in place', () => {
 
   it('keeps completed subtasks under their completed parent, by position, struck through, with no Completed group', async () => {
     const { pid, parent } = await billing()
-    await saveShowCompleted(pid, true)
-    await saveCompletedInPlace(pid, true)
+    await setListDisplay({ kind: 'project', id: pid }, { showCompleted: true })
+    await setListDisplay({ kind: 'project', id: pid }, { completedInPlace: true })
     const r = await render(<TaskListView route={{ view: 'project', id: pid }} />)
     await waitFor(() => rows(r.container).length === 6, 'every task')
     expect(group(r.container)).toBeNull()
@@ -63,7 +63,7 @@ describe('completed tasks in place', () => {
 
   it('does nothing while Show completed tasks is off', async () => {
     const { pid } = await billing()
-    await saveCompletedInPlace(pid, true)
+    await setListDisplay({ kind: 'project', id: pid }, { showCompleted: false, completedInPlace: true })
     const r = await render(<TaskListView route={{ view: 'project', id: pid }} />)
     await waitFor(() => r.container.textContent!.includes('02/2026'))
     expect(titles(r.container)).toEqual(['02/2026'])
@@ -77,8 +77,8 @@ describe('completed tasks in place', () => {
     const weed = await createTask({ title: 'Weed', project_id: pid, section_id: garden })
     await createTask({ title: 'Paint', project_id: pid })
     await setTaskCompleted(weed, true)
-    await saveShowCompleted(pid, true)
-    await saveCompletedInPlace(pid, true)
+    await setListDisplay({ kind: 'project', id: pid }, { showCompleted: true })
+    await setListDisplay({ kind: 'project', id: pid }, { completedInPlace: true })
     const r = await render(<TaskListView route={{ view: 'project', id: pid }} />)
     await waitFor(() => rows(r.container).length === 3, 'every task')
     const section = [...r.container.querySelectorAll<HTMLElement>('[data-group-header]')].find((h) => h.textContent?.includes('Garden'))!
@@ -94,8 +94,8 @@ describe('completed tasks in place', () => {
     await createTask({ title: 'Mow', project_id: garden })
     const weed = await createTask({ title: 'Weed', project_id: garden })
     await setTaskCompleted(weed, true)
-    await saveShowCompleted(home, true)
-    await saveCompletedInPlace(home, true)
+    await setListDisplay({ kind: 'project', id: home }, { showCompleted: true })
+    await setListDisplay({ kind: 'project', id: home }, { completedInPlace: true })
     const r = await render(<TaskListView route={{ view: 'project', id: home }} />)
     const toggle = () => document.querySelector<HTMLElement>(`[data-sub-project-row="${garden}"] [data-sub-project-toggle]`)
     await waitFor(() => !!toggle(), 'the Garden arrow')

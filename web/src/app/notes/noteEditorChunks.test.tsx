@@ -9,7 +9,7 @@ import { createNote } from '../../lib/noteOps'
 import { resetDeviceId } from '../../lib/ops'
 import { setCurrentUserId } from '../../lib/sharing'
 import { render, waitFor } from '../../ui/test-utils'
-import { NotePanel } from './NoteEditor'
+import { NotePage } from './NoteEditor'
 import { loadNoteFormChunks } from './noteEditorChunks'
 
 let run = 0
@@ -25,12 +25,12 @@ describe('the note form chunks', () => {
   // once the chunk is in; switching to the kept one would remount it and drop the caret.
   it('a note opened before the chunks are in keeps its editor when it draws again later', async () => {
     const id = await createNote({ title: 'Packing list', description: 'Passport' })
-    const r = await render(<NotePanel id={id} />)
+    const r = await render(<NotePage id={id} />)
     const editor = () => document.querySelector(`[data-note-form="${id}"] .notes-host:not([aria-busy]) [contenteditable]`)
     await waitFor(() => !!editor(), 'the editor')
     const first = editor()
     // The form draws again (here: its parent does), now that the chunk is loaded.
-    await r.rerender(<NotePanel id={id} />)
+    await r.rerender(<NotePage id={id} />)
     await waitFor(() => !!editor(), 'the editor after drawing again')
     expect(editor()).toBe(first)
     await r.unmount()
@@ -42,7 +42,7 @@ describe('the note form chunks', () => {
     let fallback = false
     const seen = new MutationObserver(() => { if (document.querySelector('.notes-host[aria-busy="true"]')) fallback = true })
     seen.observe(document.body, { childList: true, subtree: true })
-    const r = await render(<NotePanel id={id} />)
+    const r = await render(<NotePage id={id} />)
     await waitFor(() => !!document.querySelector(`[data-note-form="${id}"] .notes-host:not([aria-busy])`), 'the editor')
     seen.disconnect()
     expect(fallback).toBe(false)

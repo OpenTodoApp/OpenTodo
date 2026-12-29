@@ -201,7 +201,7 @@ func TestToolSurfaceIsClosed(t *testing.T) {
 		}
 	}
 	sort.Strings(names)
-	want := "add_comment,add_reminders,append_to_note,archive_projects,complete_tasks,create_label,create_note,create_project,create_routine,create_sections,create_tasks,find_free_time,get_habit,get_note,get_routine,get_routine_run,get_task,list_calendar_events,list_frames,list_habits,list_icons,list_notes,list_objectives,list_projects,list_routine_runs,list_routines,list_slots,list_tasks,list_time_entries,list_workspaces,log_habit,log_time,move_tasks,note_to_task,remove_reminders,reopen_tasks,reorder_sections,run_routine,schedule_tasks,search_notes,search_tasks,set_favourite,set_routine_enabled,set_today_focus,start_timer,stop_timer,today_summary,trash_note,trash_routine,trash_tasks,update_calendar_event,update_labels,update_note,update_project,update_reminders,update_routine,update_sections,update_tasks,update_time_entries"
+	want := "add_comment,add_reminders,append_to_note,archive_projects,complete_tasks,create_label,create_note,create_project,create_routine,create_sections,create_tasks,create_view,find_free_time,get_habit,get_note,get_routine,get_routine_run,get_task,list_activity,list_calendar_events,list_frames,list_habits,list_icons,list_note_comments,list_notes,list_objectives,list_projects,list_routine_runs,list_routines,list_sections,list_slots,list_tasks,list_time_entries,list_views,list_workspaces,log_habit,log_time,move_tasks,note_to_task,remove_reminders,reopen_tasks,reorder_sections,reply_to_note_thread,resolve_note_threads,run_routine,schedule_tasks,search_notes,search_tasks,set_favourite,set_routine_enabled,set_today_focus,start_timer,stop_timer,today_summary,trash_note,trash_routine,trash_tasks,undo_write,update_calendar_event,update_labels,update_note,update_project,update_reminders,update_routine,update_sections,update_tasks,update_time_entries,update_view"
 	if got := strings.Join(names, ","); got != want {
 		t.Fatalf("tools = %s", got)
 	}
@@ -209,7 +209,7 @@ func TestToolSurfaceIsClosed(t *testing.T) {
 
 // TestToolsListByPermission pins tools/list for each permission state with
 // golden files (design D3, D7): read token, full token, agent with switches
-// off, agent with both switches on, and agent of an encrypted account.
+// off, agent with every switch on (people too, so every tool there is), and agent of an encrypted account.
 func TestToolsListByPermission(t *testing.T) {
 	r := New(nil, Options{})
 	enc := agent("u")
@@ -222,7 +222,7 @@ func TestToolsListByPermission(t *testing.T) {
 	full.Scope = "full"
 	read := agent("u")
 	read.Scope = "read"
-	cases := map[string]Caller{"read_token": read, "full_token": full, "agent_owner_off": ownerOff, "agent_user_off": userOff, "agent_on": agent("u"), "agent_encrypted": enc}
+	cases := map[string]Caller{"read_token": read, "full_token": full, "agent_owner_off": ownerOff, "agent_user_off": userOff, "agent_on": withPeople(agent("u")), "agent_encrypted": enc}
 	for name, c := range cases {
 		got, _ := json.MarshalIndent(map[string]any{"tools": r.Definitions(c)}, "", "  ")
 		path := filepath.Join("testdata", "tools_"+name+".golden.json")

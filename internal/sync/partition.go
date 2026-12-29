@@ -27,6 +27,29 @@ type Partition struct {
 	Known    map[string]bool
 	Projects map[string]PartitionProject
 	Tasks    map[string]PartitionTask
+	// Notes places the comments on a note's passages (agent-note-comments):
+	// a note follows its project, else its own workspace. Filled by the
+	// server's reach only; nil elsewhere.
+	Notes map[string]PartitionNote
+}
+
+// PartitionNote is what the partition needs of a standalone note.
+type PartitionNote struct {
+	WorkspaceID string
+	ProjectID   string
+}
+
+// Note returns the workspace of a standalone note, "" for a note the
+// partition does not hold, so what is on it is in no reach.
+func (p *Partition) Note(id string) string {
+	n, ok := p.Notes[id]
+	if !ok {
+		return ""
+	}
+	if n.ProjectID != "" {
+		return p.Project(n.ProjectID)
+	}
+	return p.known(n.WorkspaceID)
 }
 
 // maxDepth bounds parent chains so a cycle cannot loop.
@@ -81,3 +104,21 @@ func (p *Partition) Task(id string) string {
 
 // Own returns the workspace of a label or a view: its own value.
 func (p *Partition) Own(workspaceID string) string { return p.known(workspaceID) }
+
+// NewPartition places the supplied projects and tasks in the caller's workspaces.
+func NewPartition(ws []Workspace, projects, tasks []Entity) *Partition {
+	p := &Partition{Known: map[string]bool{}, Projects: map[string]PartitionProject{}, Tasks: map[string]PartitionTask{}}
+	for _, w := range ws {
+		p.Known[w.ID] = true
+		if w.Default {
+			p.Default = w.ID
+		}
+	}
+	for _, e := range projects {
+		p.Projects[e.String("id")] = PartitionProject{WorkspaceID: e.String("workspace_id"), ParentID: e.String("parent_id")}
+	}
+	for _, e := range tasks {
+		p.Tasks[e.String("id")] = PartitionTask{WorkspaceID: e.String("workspace_id"), ProjectID: e.String("project_id"), ParentID: e.String("parent_id")}
+	}
+	return p
+}

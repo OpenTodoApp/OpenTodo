@@ -30,6 +30,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,11 +43,15 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import app.opentodo.kit.Kit
 import app.opentodo.kit.KitTheme
+import app.opentodo.kit.KitTextButton
 import app.opentodo.kit.ProvideKit
 import app.opentodo.kit.Sheet
 import app.opentodo.kit.ThemeStore
@@ -54,12 +59,18 @@ import app.opentodo.kit.Tokens
 
 /**
  * The Project widget's picker (android-project-widget D3, android-widget-theme): lets the user
- * pick the widget's project and appearance theme (System / Light / Dark) using OpenTodo's native
+ * pick a list, its workspaces and its appearance theme (System / Light / Dark) using OpenTodo's native
  * kit [Sheet] over the home screen. Exported, as a configuration activity must be; acts only for a
  * widget id that belongs to this app's [ProjectWidget].
  */
 class ProjectPickActivity : ComponentActivity() {
     private var widgetId = AppWidgetManager.INVALID_APPWIDGET_ID
+    private var changed = false
+
+    override fun onDestroy() {
+        super.onDestroy()
+        if (changed) WidgetStore.redrawAfterSheet(this)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -75,8 +86,20 @@ class ProjectPickActivity : ComponentActivity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         val prefs = Prefs(this)
         val model = WidgetModel.parse(prefs.widget)
-        val projects = model?.pickable().orEmpty()
+        val workspaces = model?.workspaceLists.orEmpty()
+        val builtIns = if (workspaces.isEmpty()) emptyMap() else mapOf(
+            WidgetModel.TODAY to getString(R.string.widget_today),
+            WidgetModel.INBOX to getString(R.string.widget_inbox),
+        )
+        val projects = builtIns.toList() + model?.pickable().orEmpty().map { it.id to it.name.orEmpty() }
         val chosen = prefs.widgetProject(widgetId)
+        fun save(id: String, scope: Set<String>? = null) {
+            changed = true
+            prefs.setWidgetProject(widgetId, id, scope)
+            ProjectWidget.draw(this, manager, intArrayOf(widgetId))
+            setResult(RESULT_OK, result())
+            finish()
+        }
         val kitTheme = KitTheme(object : ThemeStore {
             override fun load() = prefs.theme
             override fun save(json: String) { prefs.theme = json }
@@ -91,11 +114,16 @@ class ProjectPickActivity : ComponentActivity() {
             ComposeView(this).apply {
                 setContent {
                     var selectedTheme by remember { mutableStateOf(prefs.widgetTheme(widgetId)) }
+                    var source by rememberSaveable { mutableStateOf<String?>(null) }
+                    var scope by rememberSaveable { mutableStateOf<List<String>?>(null) }
+                    val editing = source
+                    val choices: List<Pair<String?, String>> = if (editing == null) projects else
+                        listOf(null to getString(R.string.widget_all_workspaces)) + workspaces.map { it.id to it.name }
                     ProvideKit(kitTheme) {
                         val kit = Kit.current
                         val accent = kit.color("accent")
                         Sheet(
-                            onDismiss = { finish() },
+                            onDismiss = { if (editing != null) source = null else finish() },
                             header = {
                                 Row(
                                     Modifier
@@ -104,10 +132,13 @@ class ProjectPickActivity : ComponentActivity() {
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     BasicText(
-                                        text = stringResource(R.string.widget_project_pick),
+                                        text = builtIns[editing] ?: stringResource(R.string.widget_project_pick),
                                         modifier = Modifier.weight(1f),
                                         style = kit.text(Tokens.Type.TITLE, "textStrong"),
                                     )
+                                    if (editing != null && scope?.isEmpty() != true) {
+                                        KitTextButton(stringResource(android.R.string.ok), { save(editing, scope?.toSet()) })
+                                    }
                                 }
                             },
                         ) {
@@ -119,10 +150,11 @@ class ProjectPickActivity : ComponentActivity() {
                                     .padding(horizontal = 16.dp)
                                     .padding(bottom = 18.dp),
                             ) {
-                                WidgetThemeSelector(
+                                if (editing == null) WidgetThemeSelector(
                                     selected = selectedTheme,
                                     onSelect = { next ->
                                         selectedTheme = next
+                                        changed = true
                                         prefs.setWidgetTheme(widgetId, next)
                                         if (chosen != null || projects.isEmpty()) {
                                             ProjectWidget.draw(this@ProjectPickActivity, manager, intArrayOf(widgetId))
@@ -165,39 +197,61 @@ class ProjectPickActivity : ComponentActivity() {
                                             .background(kit.color("raised"))
                                             .border(1.dp, kit.color("borderSoft"), cardShape),
                                     ) {
-                                        projects.forEachIndexed { idx, project ->
-                                            if (idx > 0) {
+                                        choices.forEachIndexed { idx, (id, label) ->
+                                            // Saved views follow the projects under their own heading (widget-saved-view).
+                                            val view = editing == null && id?.startsWith(WidgetModel.VIEW_PREFIX) == true
+                                            if (view && (idx == 0 || choices[idx - 1].first?.startsWith(WidgetModel.VIEW_PREFIX) != true)) {
+                                                if (idx > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(kit.color("borderSoft")))
+                                                BasicText(
+                                                    text = stringResource(R.string.widget_project_views),
+                                                    modifier = Modifier.padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 4.dp).semantics { heading() },
+                                                    style = kit.text(Tokens.Type.META, "muted"),
+                                                )
+                                            } else if (idx > 0) {
                                                 Box(Modifier.fillMaxWidth().height(1.dp).background(kit.color("borderSoft")))
                                             }
-                                            val selected = project.id == chosen
+                                            val checked = when {
+                                                editing == null -> id == chosen
+                                                id == null -> scope == null
+                                                else -> id in scope.orEmpty()
+                                            }
                                             Row(
                                                 Modifier
                                                     .fillMaxWidth()
                                                     .heightIn(min = Tokens.Size.PHONE_ROW.dp)
-                                                    .background(if (selected) kit.color("selectedRow") else Color.Transparent)
+                                                    .semantics { selected = checked }
+                                                    .background(if (checked) kit.color("selectedRow") else Color.Transparent)
                                                     .clickable(
                                                         remember { MutableInteractionSource() },
                                                         kit.ripple,
                                                         role = Role.Button,
                                                         onClick = {
-                                                            prefs.setWidgetProject(widgetId, project.id)
-                                                            prefs.setWidgetTheme(widgetId, selectedTheme)
-                                                            ProjectWidget.draw(this@ProjectPickActivity, manager, intArrayOf(widgetId))
-                                                            setResult(RESULT_OK, result())
-                                                            finish()
+                                                            when {
+                                                                editing != null -> scope = when {
+                                                                    id == null -> null
+                                                                    checked -> scope.orEmpty() - id
+                                                                    else -> scope.orEmpty() + id
+                                                                }
+                                                                id != null && id in builtIns -> {
+                                                                    scope = if (chosen == id) prefs.widgetWorkspaces(widgetId)
+                                                                        ?.filter { key -> workspaces.any { it.id == key } } else null
+                                                                    source = id
+                                                                }
+                                                                id != null -> save(id)
+                                                            }
                                                         },
                                                     )
                                                     .padding(horizontal = 14.dp, vertical = 12.dp),
                                                 verticalAlignment = Alignment.CenterVertically,
                                             ) {
                                                 BasicText(
-                                                    text = project.name ?: "",
+                                                    text = label,
                                                     modifier = Modifier.weight(1f),
                                                     style = kit.text(Tokens.Type.PROSE, "textStrong"),
                                                     maxLines = 1,
                                                     overflow = TextOverflow.Ellipsis,
                                                 )
-                                                if (selected) {
+                                                if (checked) {
                                                     Spacer(Modifier.width(12.dp))
                                                     Canvas(Modifier.size(18.dp)) {
                                                         val p = Path().apply {

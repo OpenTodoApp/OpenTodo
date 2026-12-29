@@ -5,7 +5,7 @@ import { setCurrentUserId } from '../../lib/sharing'
 import { USER_PREFS_ID } from '../../lib/userPrefs'
 import { DailyNotesView } from '../DailyNotesSettings'
 import { HEX, TODAY, project, withClock, withSeed } from '../stories/fixtures'
-import { DailyNotePanel, DraftBody } from './DailyNote'
+import { DailyNotePage, DraftBody } from './DailyNote'
 
 const meta: Meta = { title: 'Screens/Daily notes' }
 export default meta
@@ -25,10 +25,10 @@ export const Draft: StoryObj = {
   render: () => <div className="max-w-xl"><h2 className="user-text px-1 py-1 text-h3 font-semibold text-strong">{draft.title}</h2><DraftBody day={TODAY} draft={draft} /></div>,
 }
 
-export const Panel: StoryObj = {
+export const Page: StoryObj = {
   ...withSeed(async () => {
     await setCurrentUserId('u-ada')
     await mutate('user_prefs', USER_PREFS_ID, { daily_notes: true })
   }),
-  render: () => <div className="h-[560px] max-w-2xl"><DailyNotePanel day={TODAY} /></div>,
+  render: () => <div className="h-[560px] max-w-2xl"><DailyNotePage day={TODAY} /></div>,
 }

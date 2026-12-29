@@ -15,10 +15,9 @@ import { Button, IconButton, PageBody, PageHeader, Popover } from '../../ui'
 import { lazy } from '../../lib/lazy'
 import { act } from '../actionError'
 import { Markdown } from '../Markdown'
-import { PanelFrame } from '../PanelFrame'
 import { navigate } from '../router'
 import { useShortcutScope } from '../shortcuts'
-import { NoteActions, NoteForm, typeOnOpen, useNoteEditable } from './NoteEditor'
+import { NoteActions, NoteForm, NoteSheetPage, typeOnOpen, useNoteEditable } from './NoteEditor'
 
 const toList = () => navigate({ view: 'notes' })
 const goDay = (day: string) => navigate({ view: 'notes', day }, { replace: true })
@@ -66,7 +65,7 @@ function useDaily(day: string) {
   const prefs = useUserPrefsRow()
   const notes = useNoteRows()
   const id = me ? dailyNoteId(me, day) : null
-  const note = useNoteRow(id)
+  const note = useNoteRow(id, true) // One note per day for the account, whichever workspace it was written in (#3190).
   const template = dailyTemplateOf(prefs, notes)
   const key = JSON.stringify(template)
   const { data: draft } = useLoaded<DailyDraft | null>(() => dailyDraft(day, template), [day, key], { initial: null }) // eslint-disable-line react-hooks/exhaustive-deps -- the template by its content
@@ -75,10 +74,18 @@ function useDaily(day: string) {
 }
 
 /**
- * The draft: the filled template, ready to type; nothing is written until the first change (D3).
+ * The draft: the filled template, ready to type; nothing is written until the
+ * draft is opened for editing (D3): a tap or the first key. Focus alone (Tab)
+ * writes nothing.
  * `onCreating` says while the note is being written: the draft stays until its
  * document is built, so the note's editor opens once, with every key typed
  * meanwhile (GitHub issue #3021).
+ *
+ * The tap matters as much as the key: a plain div with only a key handler is
+ * not a text field, so nothing focuses it — on touch devices no keyboard opens
+ * and no key ever arrives, and the day looks uneditable. Opening on
+ * a tap too hands it to the real editor, which is a contentEditable
+ * the keyboard attaches to (the same reason an existing note edits fine).
  */
 export function DraftBody({ day, draft, onCreating }: { day: string; draft: DailyDraft; onCreating?: (busy: boolean) => void }) {
   const prefs = useUserPrefsRow()
@@ -114,9 +121,13 @@ export function DraftBody({ day, draft, onCreating }: { day: string; draft: Dail
     e.preventDefault()
     start(e.clipboardData.getData('text/plain'))
   }
+  // A tap opens the note even before a key lands: on touch there may
+  // never be a keydown to start from. Keys typed while it is written still
+  // accumulate in `typed` and are applied by typeOnOpen above.
+  const onOpen = () => start('')
   return (
     <div className="notes-host" data-daily-draft={day}>
-      <div className="notes-editor" role="textbox" aria-multiline="true" aria-label={t('Notes')} aria-busy={creating.busy || undefined} tabIndex={0} onKeyDown={onKeyDown} onPaste={onPaste}>
+      <div className="notes-editor" role="textbox" aria-multiline="true" aria-label={t('Notes')} aria-busy={creating.busy || undefined} tabIndex={0} onKeyDown={onKeyDown} onPaste={onPaste} onPointerDown={onOpen}>
         {draft.description ? <Markdown source={draft.description} /> : <p className="text-faint">{t('Add notes…')}</p>}
       </div>
     </div>
@@ -130,8 +141,8 @@ function DailyContent({ day }: { day: string }) {
   if (note && !(creating && draft)) return <NoteForm note={note} readOnly={!editable} />
   if (loading || !draft) return null
   return (
-    <div className="space-y-4" data-daily-day={day}>
-      <h2 className="user-text text-h1 text-strong">{draft.title}</h2>
+    <div className="note-form" data-daily-day={day}>
+      <h2 className="note-title user-text">{draft.title}</h2>
       <DraftBody day={day} draft={draft} onCreating={setCreating} />
     </div>
   )
@@ -143,27 +154,13 @@ function DailyActions({ day }: { day: string }) {
   return <><DayNav day={day} />{note && <NoteActions note={note} editable={editable} />}</>
 }
 
-/** The daily note in the docked panel on a computer. */
-export function DailyNotePanel({ day }: { day: string }) {
-  useDayKeys(day)
-  return (
-    <PanelFrame title={dailyTitle(day)} testId="daily-note" onClose={toList} actions={<DailyActions day={day} />}>
-      <div data-outline-room>
-        <div className="note-column px-2 pt-2 pb-12 lg:px-4" data-note-column data-daily-note={day}>
-          <DailyContent day={day} />
-        </div>
-      </div>
-    </PanelFrame>
-  )
-}
-
-/** The daily note as a page on a phone. */
+/** The daily note as a page, at every width (notes-atlas D1). */
 export function DailyNotePage({ day }: { day: string }) {
   useDayKeys(day)
   return (
-    <PageBody width="form" data-daily-note={day}>
+    <PageBody width="wide" className="note-page-body" data-daily-note={day}>
       <PageHeader title={dailyTitle(day)} titleInBody back={{ label: t('Notes'), onClick: toList }} menu={<DailyActions day={day} />} />
-      <DailyContent day={day} />
+      <NoteSheetPage><DailyContent day={day} /></NoteSheetPage>
     </PageBody>
   )
 }

@@ -162,6 +162,17 @@ describe('the quick-add view and intent', () => {
     expect(refused.error?.code).toBe('invalid')
   })
 
+  it('reads a spoken line as speech and leaves a typed one as it is (capture-everywhere D2)', async () => {
+    asShell()
+    await open()
+    await add({ line: { text: 'remind me to rotate tires priority two', route: '/today', spoken: true } })
+    const tires = (await db.tasks.toArray()).find((t) => t.title === 'rotate tires')!
+    expect(tires.priority).toBe(2)
+
+    await add({ line: { text: 'remind me to breathe', route: '/today' } })
+    expect((await db.tasks.toArray()).some((t) => t.title === 'remind me to breathe')).toBe(true)
+  })
+
   it('adds pasted lines as one batch with one Undo', async () => {
     asShell()
     await open()

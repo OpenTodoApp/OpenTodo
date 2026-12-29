@@ -8,8 +8,11 @@
 // has its add line, each open subtask has a handle that moves it (subtask-panel-order).
 // An open subtask shows its do date and its labels after its title, in the list row's
 // words and tones (subtask-row-facts, GitHub issue #2791).
+// The heading also says what the subtasks at every depth are estimated at and what is
+// left of it, when any of them has an estimate (subtask-estimate-total).
 import { type FormEvent, useMemo, useRef, useState } from 'react'
 import { createSubtask } from '../../lib/ops'
+import { useLineTokens } from '../quickadd/lineTokens'
 import type { Task } from '../../lib/types'
 import { t } from '../../lib/i18n'
 import { Icon, LabelChips, MoveHandle, ProgressRing, ReadAs, Switch, ToneText } from '../../ui'
@@ -17,7 +20,8 @@ import { describeDue, localDueOf, logicalToday } from '../../lib/dates'
 import { useLabels } from '../../lib/localData'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
 import { ladderTone } from '../rowTone'
-import { progressMap } from '../../lib/subtasks'
+import { progressMap, subtaskEstimate } from '../../lib/subtasks'
+import { formatMinutes } from '../../lib/duration'
 import { taskFlowOf } from '../../lib/flow'
 import { useFlowView } from '../../lib/useFlow'
 import { useLiveTasks } from '../../lib/liveTasks'
@@ -57,6 +61,8 @@ export function Subtasks({ task, items, progress, readOnly, boxed = false, add =
   const flowView = useFlowView(all, useToday())
   // A subtask with subtasks of its own shows their progress, as a row in a list does (#2940).
   const nested = useMemo(() => progressMap(all ?? []), [all])
+  // What the subtasks at every depth are estimated at, and what is left (GitHub issue 3787).
+  const estimate = useMemo(() => subtaskEstimate(task.id, all ?? []), [all, task.id])
   const labels = useLabels()
   const labelMap = useMemo(() => new Map(labels.map((l) => [l.id, l])), [labels])
   const dt = useDateTimeFormat()
@@ -64,6 +70,16 @@ export function Subtasks({ task, items, progress, readOnly, boxed = false, add =
   // Two open subtasks or more can change places, where the task itself can still be worked on.
   const order = useSubtaskOrder(task, items)
   const movable = add && !readOnly && !task.completed_at && items.filter((c) => !c.completed_at).length > 1
+  // Completed subtasks fold into one line under the open ones (#3805), so a long checklist keeps its open
+  // items together. One ticked here stays in view until the task is shown again; nothing is stored.
+  const [showDone, setShowDone] = useState(false)
+  const [kept, setKept] = useState<ReadonlySet<string>>(() => new Set())
+  const folded = showDone ? 0 : items.filter((c) => c.completed_at && !kept.has(c.id)).length
+  const doneCount = items.filter((c) => c.completed_at).length
+  const toggle = (c: Task) => {
+    if (!c.completed_at) setKept((k) => new Set(k).add(c.id))
+    onToggle(c)
+  }
   const setInOrder = async (on: boolean) => {
     const r = await flowUndoable('task', task.id, on ? 'sequential' : '', on ? t('Subtasks one at a time') : t('Subtasks in any order'))
     if (r.entry) showUndoToast(r.label, r.entry.id)
@@ -77,6 +93,13 @@ export function Subtasks({ task, items, progress, readOnly, boxed = false, add =
             {t('Subtasks')}
             {items.length > 0 && <span className="font-normal tabular-nums text-faint" data-subtask-count>{t('{done} of {total}', progress)}</span>}
           </h3>
+          {items.length > 0 && estimate && (
+            <span className="min-w-0 truncate tabular-nums text-faint" data-subtask-estimate>
+              {estimate.left > 0 && estimate.left < estimate.total
+                ? t('{left} left of {total}', { left: formatMinutes(estimate.left), total: formatMinutes(estimate.total) })
+                : t('{total} estimated', { total: formatMinutes(estimate.total) })}
+            </span>
+          )}
           {flow && (
             <span className="ms-auto" data-subtask-flow>
               <Switch checked={inOrder} onChange={(on) => { void setInOrder(on) }} label={t('One at a time')} disabled={readOnly} />
@@ -98,12 +121,12 @@ export function Subtasks({ task, items, progress, readOnly, boxed = false, add =
           const due = c.completed_at ? null : describeDue(c.due, today, undefined, dt.resolved)
           const chips = c.completed_at ? [] : (c.labels ?? []).flatMap((id) => labelMap.get(id) ?? [])
           return (
-          <li key={c.id} ref={(el) => { order.rows.current[i] = el }} data-subtask-row={c.id} className={`${row}${order.dragging === c.id ? ' bg-sunken dark:bg-raised' : ''}`}>
+          <li key={c.id} ref={(el) => { order.rows.current[i] = el }} data-subtask-row={c.id} hidden={!showDone && !!c.completed_at && !kept.has(c.id)} className={`${row}${order.dragging === c.id ? ' bg-sunken dark:bg-raised' : ''}`}>
             <button
               type="button"
               aria-label={c.completed_at ? t('Reopen {title}', { title: c.title }) : t('Complete {title}', { title: c.title })}
               aria-pressed={!!c.completed_at}
-              onClick={() => onToggle(c)}
+              onClick={() => toggle(c)}
               disabled={readOnly}
               className="touch-target inline-flex size-5 shrink-0 items-center justify-center rounded-full"
             >
@@ -134,6 +157,15 @@ export function Subtasks({ task, items, progress, readOnly, boxed = false, add =
           )
         })}
       </ul>
+      {(folded > 0 || (showDone && doneCount > 0)) && (
+        <p className={`flex min-h-8 items-center gap-2 text-meta text-muted ${boxed ? 'px-3' : 'px-1'}`} data-subtasks-done>
+          {folded > 0 && <span className="tabular-nums">{t('{n} completed', { n: folded })}</span>}
+          <button type="button" onClick={() => { setShowDone(!showDone); setKept(new Set()) }} aria-expanded={showDone}
+            className="rounded-chip text-default underline decoration-(--ot-line-strong) underline-offset-3 hover:decoration-current">
+            {showDone ? t('Hide completed') : t('Show')}
+          </button>
+        </p>
+      )}
       <span role="status" aria-live="polite" className="sr-only">{order.announce}</span>
       {!readOnly && add && <div className={boxed ? 'border-t border-soft px-2' : undefined}><AddSubtask parent={task} /></div>}
     </section>
@@ -144,12 +176,14 @@ export function Subtasks({ task, items, progress, readOnly, boxed = false, add =
 export function AddSubtask({ parent }: { parent: Task }) {
   const [value, setValue] = useState('')
   const ref = useRef<HTMLTextAreaElement>(null)
+  // Read as quick add reads a line, in the parent's project (subtask-line-tokens).
+  const tokens = useLineTokens({ field: ref, value, onValue: setValue, projectId: parent.project_id, projectFixed: t('A subtask stays in its parent’s project') })
   async function submit(e: FormEvent) {
     e.preventDefault()
-    const title = value.trim()
-    if (!title) return
+    const input = await tokens.take()
+    if (!input) return
     setValue('')
-    await createSubtask(parent.id, title)
+    await createSubtask(parent.id, input)
     ref.current?.focus()
   }
   // A pasted list (paste-to-tasks D7): one subtask per line, unparsed, in one batch with one Undo.
@@ -161,7 +195,7 @@ export function AddSubtask({ parent }: { parent: Task }) {
       showBulkToast(added.label, added.undoId)
       ref.current?.focus()
     },
-    onPasteAsLine: (text) => { setValue(text); ref.current?.focus() },
+    onPasteAsLine: (text) => { tokens.change(text); ref.current?.focus() },
   })
   return (
     // The plus keeps to the field's first line when the title wraps: its box is one line of
@@ -169,16 +203,21 @@ export function AddSubtask({ parent }: { parent: Task }) {
     // its padding keeps one line in the middle, as the one-line input had it).
     <form onSubmit={(e) => void submit(e)} className="flex min-h-8 items-start gap-2 px-1 py-0.5 pointer-coarse:min-h-11 pointer-coarse:py-0" data-add-subtask>
       <span className="flex h-7 w-5 shrink-0 items-center justify-center text-faint pointer-coarse:h-11"><Icon name="plus" size="xs" /></span>
-      <LineField
-        ref={ref}
-        className="rounded-chip bg-transparent py-1 text-body text-default placeholder:text-faint focus:outline-none focus-visible:ring-2 focus-visible:ring-focus/30 pointer-coarse:py-3"
-        placeholder={t('Add a subtask')}
-        aria-label={t('Add subtask')}
-        value={value}
-        onValue={setValue}
-        onPaste={paste.onPaste}
-        onKeyDown={(e) => { if (e.key === 'Escape') e.currentTarget.blur() }}
-      />
+      <span className="relative min-w-0 flex-1">
+        <LineField
+          ref={ref}
+          className="rounded-chip bg-transparent py-1 text-body text-default placeholder:text-faint focus:outline-none focus-visible:ring-2 focus-visible:ring-focus/30 pointer-coarse:py-3"
+          placeholder={t('Add a subtask')}
+          aria-label={t('Add subtask')}
+          value={value}
+          onValue={tokens.change}
+          {...tokens.field}
+          onPaste={paste.onPaste}
+          onKeyDown={(e) => { if (tokens.keys(e)) return; if (e.key === 'Escape') e.currentTarget.blur() }}
+        />
+        {tokens.list}
+        {tokens.preview}
+      </span>
       {paste.offer}
     </form>
   )

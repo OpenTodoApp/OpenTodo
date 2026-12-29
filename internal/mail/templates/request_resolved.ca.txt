@@ -1,0 +1,7 @@
+Sol·licitud resolta: {{.Title}}
+
+L’equip de {{.Origin}} ha marcat com a resolta la teva sol·licitud «{{.Title}}». Si hi falta alguna cosa, respon a la seva pàgina en un termini de 14 dies i es tornarà a obrir:
+
+{{.Link}}
+
+L’enllaç no caduca.

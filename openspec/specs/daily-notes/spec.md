@@ -32,7 +32,7 @@ A daily note SHALL be a standalone note with an additive field `day` (`YYYY-MM-D
 - **THEN** the note comes back from the Trash with the new text, and there is still one note for that day
 
 ### Requirement: Opening a daily note
-While Daily notes is on, `g j`, "Open today's note" in the command palette, a Today's note row under All notes in the Notes sidebar and an icon button in Today's header SHALL open the note of today, where today is the user's date after the day start. A day without a note SHALL open as a draft showing the filled template; the note SHALL be written only at the first change the user makes (typing, pasting, ticking, formatting), and a draft left unchanged SHALL write nothing. In a daily note, ‹ and › in its header, and `[` and `]` while no text field has focus, SHALL open the previous and next day. It SHALL all work offline.
+While Daily notes is on, `g j`, "Open today's note" in the command palette, a Today's note row under All notes in the Notes sidebar and an icon button in Today's header SHALL open the note of today, where today is the user's date after the day start. A day without a note SHALL open as a draft showing the filled template; the note SHALL be written only at the first change the user makes (typing, pasting, ticking, formatting), and a draft left unchanged SHALL write nothing. In a daily note, ‹ and › in its header, and `[` and `]` while no text field has focus, SHALL open the previous and next day. The note of a day SHALL be the same in every workspace: it SHALL open, and take typing, from whichever workspace is current, wherever it was written. It SHALL all work offline.
 
 #### Scenario: Browse without writing
 - **WHEN** the user presses `g j`, then `[` three times, then closes the note without typing
@@ -49,6 +49,10 @@ While Daily notes is on, `g j`, "Open today's note" in the command palette, a To
 #### Scenario: Setting off
 - **WHEN** Daily notes is off
 - **THEN** `g j` does nothing, the palette offers no "Open today's note", and neither the Notes sidebar nor Today shows the entry
+
+#### Scenario: Another workspace
+- **WHEN** today's note was written in the workspace Home and the user switches to Work and presses `g j`
+- **THEN** today's note opens with its text and takes typing, rather than a draft that drops the keys
 
 ### Requirement: Daily note through REST
 `PUT /api/v1/daily-notes/{day}` SHALL answer the authenticated user's daily note of `day` (`YYYY-MM-DD`) with the shape and `body_version` of `GET /api/v1/notes/{id}`: 200 when the note exists, 200 after restoring it when it is in the Trash, and 201 after creating it when the day has none, with the name-based id, the title, the filled template, the labels and the project that a device or the routine step would write for that day. It SHALL write through the op log, so a note created by the route and one created offline by a device for the same day converge into one note. It SHALL require a session or a full token; a `read` or `agent` token SHALL be refused 403 `insufficient_scope`, a value that is not a calendar date 400 `invalid_input`, and on an end-to-end encrypted account a day without a note 409 `encryption_enabled`, each writing nothing.

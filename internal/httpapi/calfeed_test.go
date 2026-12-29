@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/OpenTodoApp/opentodo/internal/config"
 )
@@ -20,6 +21,14 @@ func feedsOn(t *testing.T, e *env) {
 	t.Helper()
 	resp, out := e.do("PUT", "/api/v1/settings/calendar-feeds", map[string]any{"enabled": true})
 	e.mustStatus(resp, 200, out)
+}
+
+// calendarDay pins the calendar fetcher's clock to the day before icsBody's
+// week, so the fixtures (October 2026) stay inside the kept window
+// (calfeed.StoreWindow: two months back) whatever day the tests run.
+func calendarDay(e *env) {
+	day := time.Date(2026, 10, 18, 12, 0, 0, 0, time.UTC)
+	e.server.calWorker.Fetcher.SetClock(func() time.Time { return day })
 }
 
 func TestCalendarFeedsSwitch(t *testing.T) {
@@ -53,6 +62,7 @@ func TestCalendarFeedsSwitch(t *testing.T) {
 func TestCalendarFeedsSubscriptionsAndEvents(t *testing.T) {
 	e := ownerEnv(t)
 	feedsOn(t, e)
+	calendarDay(e)
 	src := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { fmt.Fprint(w, icsBody) }))
 	defer src.Close()
 	// A local address is a private target until the owner allows them.

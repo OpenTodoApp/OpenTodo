@@ -229,13 +229,13 @@ Each user SHALL have a `haptics` preference, `on` or `off`, defaulting to `on`, 
 - **THEN** it ignores the field and keeps syncing as before
 
 ### Requirement: Task opening preference
-Each user SHALL have a preference for how a task opens from a list, `page` (the default), `panel` or `dialog`, stored as the additive field `task_open` of the user's preferences. It SHALL be written as an operation on the user's personal data like mode and theme, so it applies on every device of that user and never on another user's. It SHALL be editable offline and take effect at once on the editing device, and concurrent edits SHALL converge by last-writer-wins. A client SHALL treat an empty or unknown value as `page` and keep the stored value unchanged. `panel` opens tasks in the side panel of `web-app` "Task details in a side panel", on screens at least 1024 px wide only, and `dialog` opens them in the centred dialog of `web-app` "Task details in a dialog", on screens at least 1024 px wide only; on a narrower screen the preference has no effect.
+Each user SHALL have a preference for how a task opens from a list, `panel` (the default), `page` or `dialog`, stored as the additive field `task_open` of the user's preferences. It SHALL be written as an operation on the user's personal data like mode and theme, so it applies on every device of that user and never on another user's. It SHALL be editable offline and take effect at once on the editing device, and concurrent edits SHALL converge by last-writer-wins. A client SHALL treat an empty value as `panel` and an unknown value as `page`, and keep the stored value unchanged. `panel` opens tasks in the side panel of `web-app` "Task details in a side panel", on screens at least 1024 px wide only, and `dialog` opens them in the centred dialog of `web-app` "Task details in a dialog", on screens at least 1024 px wide only; on a narrower screen the preference has no effect.
 
-Settings → Appearance → Task details SHALL offer it as "Open tasks" with the choices "As a page", "In a side panel" and "In a dialog", saying that the panel and the dialog need a window at least 1024 px wide and that the choice applies on all the user's devices. Searching settings for "side panel" or "open tasks" SHALL find the row.
+Settings → Appearance → Task details SHALL offer it as "Open tasks" with the choices "In a side panel", "As a page" and "In a dialog", saying that the panel and the dialog need a window at least 1024 px wide and that the choice applies on all the user's devices. Searching settings for "side panel" or "open tasks" SHALL find the row.
 
 #### Scenario: New account
 - **WHEN** a user who never changed the preference opens a task in Today on a 1280 px wide screen
-- **THEN** the task opens as its page, exactly as before this change
+- **THEN** the task opens in the side panel beside Today, and on a 390 px phone it opens as its page
 
 #### Scenario: Choose the side panel on two devices
 - **WHEN** the user picks "In a side panel" on a desktop and the user's laptop syncs later
@@ -310,7 +310,7 @@ The sidebar SHALL list the primary destinations that are shown in this order:
 - destinations missing from it follow in the default order;
 - ids a client does not know, and ids of places that are no longer destinations, are ignored and kept.
 
-The order is an additive field of the user's preferences row, separate from the promotion list: written offline through the outbox, converging by last-writer-wins on the whole order, and included in the export. It SHALL apply in every "How you work" mode. On a phone the tab bar lists Inbox, Today and Upcoming in this order, then Search, which is not a destination and stays last; the bar does not gain further destinations. The drawer lists the remaining primary destinations in the stored order and does not repeat the three the bar holds. The bar reads the stored order from the local preferences row, so it is right offline and follows a reorder from another device after sync.
+The order is an additive field of the user's preferences row, separate from the promotion list: written offline through the outbox, converging by last-writer-wins on the whole order, and included in the export. It SHALL apply in every "How you work" mode. Unless the person chose the tab bar's places ("Tab bar places"), on a phone the tab bar lists Inbox, Today and Upcoming in this order, then Projects. The drawer lists the primary destinations in the stored order and does not repeat those the bar holds. The bar reads the stored order from the local preferences row, so it is right offline and follows a reorder from another device after sync.
 
 #### Scenario: Move Today first
 - **WHEN** the user moves Today above Inbox with Move up in Settings → Appearance
@@ -318,7 +318,7 @@ The order is an additive field of the user's preferences row, separate from the 
 
 #### Scenario: Phone tab bar follows the order
 - **WHEN** the user moved Today above Inbox and opens the app on a 390 px phone
-- **THEN** the tab bar shows Today, Inbox, Upcoming and Search, and the drawer lists Anytime, Calendar and Views without repeating those three
+- **THEN** the tab bar shows Today, Inbox, Upcoming and Projects, and the drawer lists Anytime, Calendar and Views without repeating those three
 
 #### Scenario: Keyboard
 - **WHEN** focus is on the Calendar row of the list and the user presses Alt+↑ twice
@@ -385,7 +385,7 @@ A device SHALL remember the derived values of the custom accent with the rest of
 ### Requirement: Full task titles preference
 Each user SHALL have a full task titles preference, off by default, stored as the additive field `full_titles` of the user's preferences (`"on"`, else off). It SHALL be written as an operation on the user's personal data like the density, so it is editable offline, applies at once on the editing device, reaches the user's other devices with sync and converges by last-writer-wins. A client SHALL treat an empty or unknown value as off and keep the stored value unchanged.
 
-While it is on, every task title in list rows (in both row layouts), on board cards and in Today SHALL be shown in full, wrapped onto as many lines as it takes, at every width, instead of ending with an ellipsis after two lines; the phone row's end cell SHALL stay on the title's first line, as it does with the preference off. The calendar's compact rows and other one-line mentions of a task keep their shapes. A long list SHALL keep its scroll height close to the real one with the taller rows, so End and the scroll bar reach the last task.
+While it is on, every task title in list rows (in both row layouts), on board cards and in Today, the app's native lists included, SHALL be shown in full, wrapped onto as many lines as it takes, at every width, instead of ending with an ellipsis after two lines; the phone row's end cell SHALL stay on the title's first line, as it does with the preference off. The calendar's compact rows and other one-line mentions of a task keep their shapes. A long list SHALL keep its scroll height close to the real one with the taller rows, so End and the scroll bar reach the last task.
 
 Settings → Appearance SHALL offer it as the switch "Show full task titles" after the task rows choice, announced with its state to assistive technology. Searching settings for "full task titles", "truncate" or "wrap" SHALL find it.
 
@@ -416,6 +416,10 @@ Settings → Appearance SHALL offer it as the switch "Show full task titles" aft
 #### Scenario: Older device
 - **WHEN** a device with an app version before this preference receives the field
 - **THEN** it ignores the field and keeps syncing as before
+
+#### Scenario: Native screens
+- **WHEN** the preference is on and the iPhone or Android app draws Today, Upcoming, the Inbox or a project with its native screens
+- **THEN** each row shows the whole title, wrapped, as the web row does, and an app version older than this change keeps two lines
 
 ### Requirement: Text size per device
 Settings → Appearance SHALL offer **Text size** with Default, Large, Larger and Largest. It SHALL scale all of the app's type, and the spacing sized with it, by setting the root font size (Large 112.5 %, Larger 125 %, Largest 150 %), so rows, sheets, the editor and the calendar reflow and wrap rather than being zoomed. Default SHALL be the device's own text size: in the iPhone app the Dynamic Type size, in the Android app the system font scale, each clamped to 85–200 %, and in a browser the browser's text size. The choice SHALL be kept on this device only, never synced, exported or cleared at sign-out, applied before the first frame is drawn, and kept separate from the theme's list text size. It SHALL work offline and write no op, so there is nothing to converge. On a touch screen fields SHALL stay at least 16 px and grow with the text size. At Largest at 360 px task rows, sheets and the tab bar SHALL keep their controls inside the viewport without overlap. At every text size and in every language, a tab's name too long for its tab SHALL wrap at a space to at most two lines without making the tab bar taller, and a word that does not fit SHALL end in an ellipsis inside the tab; a name SHALL NOT run into its neighbours.
@@ -449,7 +453,7 @@ Settings → Appearance SHALL offer **Text size** with Default, Large, Larger an
 - **THEN** "Boîte de réception" wraps to two lines inside the Inbox tab, a word too long for the tab ends in an ellipsis, and the tab bar is as tall as in English, where every name shows whole on one line
 
 ### Requirement: Background picture per device
-Settings → Appearance SHALL offer a Background picture row. The person SHALL be able to choose a picture file, change it and remove it, and with a picture kept choose Off, Veil or Header; without one the mode SHALL be Off. The picture SHALL be redrawn on the device as a JPEG of at most 1600 px on its longest side, kept in device storage, and SHALL NOT be synced, uploaded, exported or requested from any server. A file that is not a raster picture, an SVG, or a file over 15 MB SHALL be refused with a message and change nothing; a picture device storage refuses SHALL leave the kept one as it was. The picture's strength SHALL be fixed.
+Settings → Appearance SHALL offer a Background picture row. The person SHALL be able to choose a picture file or one of the pictures that come with OpenTodo, change it and remove it, and with a picture kept choose Off, Veil or Header; without one the mode SHALL be Off. The picture SHALL be redrawn on the device as a JPEG of at most 1600 px on its longest side, kept in device storage, and SHALL NOT be synced, uploaded or exported; a picture that comes with OpenTodo SHALL be fetched only from the person's own server, and no picture SHALL be requested from anywhere else. A file that is not a raster picture, an SVG, or a file over 15 MB SHALL be refused with a message and change nothing; a picture device storage refuses SHALL leave the kept one as it was. The picture's strength SHALL be fixed.
 
 #### Scenario: Choosing the first picture
 - **WHEN** the person chooses a JPEG in the Background picture row with no picture kept
@@ -470,3 +474,132 @@ Settings → Appearance SHALL offer a Background picture row. The person SHALL b
 #### Scenario: Removing the picture
 - **WHEN** the person removes the picture
 - **THEN** it is deleted from the device and the mode is Off
+
+#### Scenario: Choosing a picture that comes with OpenTodo
+- **WHEN** the person taps the Dunes tile with no picture kept
+- **THEN** the picture is fetched from their server, redrawn and kept on the device, its tile is marked, and the mode is Header
+
+#### Scenario: A picture that cannot be fetched
+- **WHEN** the person taps a tile while the server cannot be reached
+- **THEN** the row says the picture could not be loaded, and the kept picture and the mode stay as they were
+
+#### Scenario: Back to one's own
+- **WHEN** a picture that comes with OpenTodo is kept and the person chooses a file of their own
+- **THEN** the file replaces it and the tile for one's own picture is marked
+
+### Requirement: Tab bar places
+Each user SHALL be able to choose the four places of the phone's tab bar, in order, in Settings → Appearance → Layout under **Tab bar**, shown on a phone, on a touch tablet and in the native frame. Each of the four rows SHALL offer Inbox, Today, Upcoming, Anytime, Calendar, Projects, Notes and Habits (each of the last three only while its feature is on in the current workspace), the person's saved views and their open projects; choosing a place another row holds SHALL swap the two. Each row SHALL have Move up and Move down, and **Reset** SHALL return to the default once the bar differs from it. The tab bar, the touch tablet's rail and the native frames SHALL show the chosen places in that order.
+
+The choice is an additive field of the user's preferences row: written offline through the outbox, converging by last-writer-wins on the whole list, and included in the export. Without a stored choice the bar SHALL be the default of "Phone navigation". On read, a stored place that is unknown, repeated, a saved view or project that no longer exists or is archived, or a feature that is off SHALL be shown as the first default place the bar does not hold, and the stored value SHALL stay unchanged. The bar reads the choice from the local preferences row, so it is right offline and follows a change from another device after sync.
+
+#### Scenario: Calendar instead of Upcoming
+- **WHEN** the person chooses Calendar in the third row of Tab bar on a phone
+- **THEN** the tab bar shows Inbox, Today, Calendar and Projects at once on this phone, and on their other phones after sync
+
+#### Scenario: Swap two places
+- **WHEN** the bar is Inbox, Today, Upcoming, Projects and the person chooses Projects in the first row
+- **THEN** the bar is Projects, Today, Upcoming, Inbox
+
+#### Scenario: Move a place
+- **WHEN** the person uses Move up on the Today row
+- **THEN** Today and Inbox change places in the list and in the bar
+
+#### Scenario: A deleted view
+- **WHEN** the saved view in the bar's fourth place is deleted on another device and the change syncs
+- **THEN** the fourth tab becomes Projects, and when the view is restored from the Trash it comes back
+
+#### Scenario: Calendar turned off
+- **WHEN** Calendar is in the bar and the workspace turns the calendar feature off
+- **THEN** the bar shows the first default place it does not hold instead, and the stored choice is unchanged
+
+#### Scenario: Reset
+- **WHEN** the person taps Reset under Tab bar
+- **THEN** the stored choice is cleared and the bar follows the destination order again
+
+#### Scenario: Not on a desktop
+- **WHEN** Settings → Appearance → Layout is open with a mouse at 1280 px
+- **THEN** there is no Tab bar section
+
+#### Scenario: Older client
+- **WHEN** a client that predates this change syncs a stored choice
+- **THEN** it shows its own bar and keeps the field unchanged
+
+### Requirement: Task fields preference
+Each user SHALL be able to lay out the fields of a task in Settings → Appearance → Layout → Task details under **Fields**: Do, Time sector, Start, Deadline, Reminder, Repeat, Priority, Estimate, Energy, Assignee, Blocked by, Location, Labels, Project, Section and Parent task, in the person's order, each **Always**, **If set** or **Hidden**. Each row SHALL have a drag handle that Alt+↑ and Alt+↓ move, announcing the new position, and Move up and Move down in its menu; **Reset** SHALL return to the default once the layout differs from it. Every field SHALL be listed whatever features the current workspace has on. The default SHALL be Do, Reminder and Project Always and every other field If set, in the order above. The side panel, the task page and the phone's task page SHALL follow the layout (see `web-app` "Task facts: what is set, and Add", "Task panel facets" and `phone-ui` "What a task could have, in one Add row").
+
+The layout is an additive field of the user's preferences row, a setting and never content: written offline through the outbox, converging by last-writer-wins on the whole layout, and included in the export. Without a stored layout every surface SHALL show what it shows by default. On read, a stored field that is unknown or repeated SHALL be ignored and kept, and a field the stored layout lacks SHALL follow the listed ones in the default order with its default mode. The surfaces read the layout from the local preferences row, so it is right offline and follows a change from another device after sync.
+
+#### Scenario: Always show the dates
+- **WHEN** the person sets Start, Do, Deadline and Labels to Always, Reminder and Project to If set, and moves the four to the top of Fields
+- **THEN** every task they may change shows those four in that order, each in a quiet tone with its action while empty ("Set a start"), at once on this device and on their other devices after sync
+
+#### Scenario: Hide a field
+- **WHEN** the person sets Energy to Hidden
+- **THEN** Add no longer offers Energy on any task, and a task that has an energy level still shows it
+
+#### Scenario: Move a field
+- **WHEN** focus is on the Deadline row's handle and the person presses Alt+↑
+- **THEN** Deadline moves one place up, the new position is announced, and the tasks show it in that place
+
+#### Scenario: Reset
+- **WHEN** the person chooses Reset under Fields
+- **THEN** the stored layout is cleared and every surface shows its default again
+
+#### Scenario: Offline
+- **WHEN** the person changes Fields while offline
+- **THEN** the task surfaces follow it at once, and the change syncs when the device is back online
+
+#### Scenario: Older client
+- **WHEN** a client that predates this change syncs a stored layout
+- **THEN** it shows its own layout and keeps the field unchanged
+
+### Requirement: API clients read the favourites
+`GET /api/v1/me` SHALL carry `favourites`, the account's stored favourites as a list of `kind:id` entries in the user's order, each entry once, and an empty list when there are none. Entries of an unknown kind or whose item is missing, archived or deleted SHALL be included as stored, so the client decides what it can show. The field is read-only here; the preference is written through sync like every preference. A token limited to chosen workspaces SHALL NOT receive the field, since an entry can name an item outside them.
+
+#### Scenario: Pinned items
+- **WHEN** the user pinned a project and then a label on any device and a REST client calls `GET /api/v1/me`
+- **THEN** the answer carries `favourites` with the project's entry followed by the label's
+
+#### Scenario: Nothing pinned
+- **WHEN** the account has no favourites
+- **THEN** the answer carries an empty `favourites` list
+
+#### Scenario: Limited token
+- **WHEN** a token limited to one workspace calls `GET /api/v1/me`
+- **THEN** the answer has no `favourites` field
+
+### Requirement: Priority circles preference
+
+Settings → Appearance SHALL offer a personal **Priority circles** preference with **Filled** and **Outline only**. The same choice SHALL apply to open-task completion circles in desktop and phone task lists, including cards, and task details. **Filled** SHALL use a stronger fill for P1 and a lighter fill for P2. **Outline only** SHALL leave both centres empty. Both modes SHALL retain the blue P3 outline, neutral P4 outline and the completed check style. The preference SHALL apply offline and converge by last-writer-wins on the account's devices.
+
+#### Scenario: An existing account
+
+- **WHEN** the stored preference is absent or unrecognised
+- **THEN** Filled is selected and P1 and P2 use their respective fills
+
+#### Scenario: Select Outline only
+
+- **WHEN** the user chooses Outline only
+- **THEN** desktop and phone lists and the task details reflect it without changing task priorities or completion state
+
+#### Scenario: Switch offline
+
+- **WHEN** the user changes the setting offline and reloads the app
+- **THEN** the selected value remains in effect and syncs with the other devices after reconnecting
+
+#### Scenario: Conflicting changes
+
+- **WHEN** two devices change the preference independently
+- **THEN** the latest operation by the account's normal ordering wins on both
+
+### Requirement: Task completion sound preference
+
+Settings → Appearance → Theme and density SHALL offer a keyboard-accessible **Task completion sound** switch beside **Haptic feedback** when both controls are available. Sound SHALL be off for new and existing accounts unless explicitly enabled. The switch SHALL be independent of haptics and Focus alerts. An explicit on/off preference SHALL take effect locally while offline and sync to the user's other devices with last-writer-wins. Missing or unknown values SHALL read as off without a corrective write.
+
+#### Scenario: First use
+- **WHEN** the user opens Appearance with no saved value on a device that supports completion sound
+- **THEN** the sound switch is off and toggling it does not change Haptic feedback or any Focus option
+
+#### Scenario: Opt in offline
+- **WHEN** the user enables the sound offline and the devices later sync
+- **THEN** the active device uses the preference immediately and the latest explicit preference wins on the user's other devices

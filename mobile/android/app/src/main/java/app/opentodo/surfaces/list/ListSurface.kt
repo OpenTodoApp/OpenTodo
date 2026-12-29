@@ -201,17 +201,18 @@ class ListSurface(
     /**
      * A drag left row [id] at its place in [ids] (its section's rows, in the new order): the
      * `reorder` intent with the rows now above and below it, as the web list's drop writes it.
+     * [across]: the row came from another section (native-list-move), which may hold nothing else.
      */
-    fun reorder(section: String, ids: List<String>, id: String) {
+    fun reorder(section: String, ids: List<String>, id: String, across: Boolean = false) {
         val ch = channel ?: return
         val i = ids.indexOf(id)
         val above = ids.getOrNull(i - 1)
         val below = ids.getOrNull(i + 1)
-        if (i < 0 || (above == null && below == null)) return
+        if (i < 0 || (above == null && below == null && !across)) return
         order = order + (section to ids)
         orderAnswered = false
         revision++
-        val task = ShellTaskIntent(action = "reorder", ids = listOf(id), section = section, before = above, after = below)
+        val task = ShellTaskIntent(action = "reorder", ids = listOf(id), section = section, route = route, before = above, after = below)
         ch.intent(TASK, task.toJson()) { a ->
             if (a is SurfaceChannel.Answer.Failed) {
                 order = order - section

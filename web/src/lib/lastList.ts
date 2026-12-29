@@ -46,7 +46,12 @@ export async function rememberList(route: { view: string; id?: unknown }): Promi
 export async function lastList(): Promise<LastList | null> {
   const saved = await getMeta<unknown>(LAST_LIST_KEY, null)
   const list = saved && typeof saved === 'object' ? listOf(saved as { view: string; id?: unknown }) : null
-  if (!list || !('id' in list)) return list
+  return list && openableList(list)
+}
+
+/** `list` when it can open now: its entity is live and in the current workspace (also a project start view). */
+export async function openableList(list: LastList): Promise<LastList | null> {
+  if (!('id' in list)) return list
   const row = list.view === 'project' ? await db.projects.get(list.id) : list.view === 'label' ? await db.labels.get(list.id) : await db.views.get(list.id)
   if (!row || row.deleted_at || ('archived' in row && row.archived)) return null
   const [home, ws] = await Promise.all([workspaceOfEntity(list.view, list.id), currentWorkspaceId()])

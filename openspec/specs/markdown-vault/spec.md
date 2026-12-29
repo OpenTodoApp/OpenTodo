@@ -222,7 +222,7 @@ The vault SHALL keep, per task and project it has written, the last-synced value
 - **THEN** the first sync holds the file and trashes nothing, and the later sync trashes the task
 
 ### Requirement: Watch mode
-`ot vault watch` SHALL run `sync` once, then keep the folder in sync until stopped: it SHALL open the server's live update stream for its device and sync within two seconds of a wake-up, and SHALL check the files' modification times every two seconds and sync when one changed, waiting until a changed file has been stable for one second. It SHALL fall back to a 30-second poll while the stream is down, SHALL not exit on a failed sync but print the error and retry with backoff, and SHALL exit cleanly on an interrupt with the state file consistent.
+`ot vault watch` SHALL run `sync` once, then keep the folder in sync until stopped: it SHALL open the server's live update stream for its device and sync within two seconds of a wake-up, and SHALL check the files' modification times every two seconds and sync when one changed, waiting until a changed file has not been saved for the quiet time: one second, ten seconds in a SilverBullet vault, or the duration given with `--quiet` (0s to 10m). It SHALL fall back to a 30-second poll while the stream is down, SHALL not exit on a failed sync but print the error and retry with backoff, and SHALL exit cleanly on an interrupt with the state file consistent.
 
 Every sync (`sync` and each cycle of `watch`) SHALL read a project file or a task note again right before it writes or removes it, and SHALL leave the file as it is when its content differs from what the sync read, reporting it as skipped. Such a file SHALL count as changed for the next sync, which SHALL merge it against the values it was printed from, so a save made while a sync ran reaches the app and the app's changes made meanwhile reach the file, with neither reverted. A line or a note the sync turned into a task SHALL still get its id written into the saved file, so its task is not created twice. Offline, the check is the same: it reads only the folder. Convergence is unchanged: the save becomes ordinary ops on the next sync.
 
@@ -249,6 +249,10 @@ Every sync (`sync` and each cycle of `watch`) SHALL read a project file or a tas
 #### Scenario: Removed file saved meanwhile
 - **WHEN** a project is archived in the app and its file is saved after the sync read it
 - **THEN** the file is not removed, and the next sync renames it to a conflict file holding the save
+
+#### Scenario: Quiet time for an editor that autosaves
+- **WHEN** `ot vault watch --quiet 10s` runs and the person types a new line in `Home.md` in an editor that saves every second
+- **THEN** the vault reads `Home.md` only once it has not been saved for ten seconds, and the line becomes one task with its whole title
 
 ### Requirement: Encrypted accounts in the vault
 For an account with end-to-end encryption the vault SHALL read every content value as ciphertext from the operation log and decrypt it on the user's machine with the key stored by `ot encryption unlock`, SHALL encrypt every content value it pushes so the server receives only ciphertext, and SHALL write plaintext only into the vault folder. Without a stored key, or with a key whose version differs from the account's, `ot vault sync` and `watch` SHALL refuse before any request with error code `encryption_enabled`, exit 5 and name `ot encryption unlock`. A value that does not decrypt for its entity and field SHALL be written as the encrypted placeholder and never pushed back. `ot vault init` SHALL print once that the folder holds the account's content in plaintext.
@@ -604,3 +608,116 @@ The vault state file SHALL record which installation syncs the folder (`owner`: 
 #### Scenario: Older state file
 - **WHEN** `ot vault sync` runs on a folder whose state was written before this change
 - **THEN** the sync runs, and the state now names this installation as the owner
+
+### Requirement: Whole Obsidian vault
+`ot vault init --whole <dir>` SHALL make a folder that already holds notes a whole vault: its folders SHALL be projects and its task lines SHALL stay in the notes where they are written. A folder SHALL match a live project of the same name, case ignored, under the parent folder's project, else the sync SHALL create one; a folder without task lines SHALL make no project; a note at the top SHALL hold Inbox tasks. A line with `[project:: <path or name>]` SHALL belong to that project. A sync SHALL change only task lines: a new line SHALL get its `🆔` appended and a line whose task changed in the app SHALL be written again from the app, keeping its indentation and line end; every other byte of every note SHALL stay as it was, and the sync SHALL NOT add front matter or create, move, rename or remove a note. Only a line's own fields SHALL sync for an existing task: the text under it, its heading and its nesting SHALL stay the note's. A task moved to another project in the app SHALL keep its line, which SHALL get `[project:: …]`. Open tasks without a line SHALL be added to `OpenTodo.md` in their project's folder, or at the top of the vault. Hidden folders, the templates folders, Obsidian's excluded files, code blocks and quotes SHALL NOT be read, and with the Tasks plugin's global filter tag only lines carrying it SHALL be tasks. Each note SHALL be copied to `.opentodo/backup/` before its first change. A line SHALL be written again only when its task changed in the app since the last sync, so text the app cannot represent stays until then. A note gone from the vault SHALL count as its lines removed, and a line that comes back with the id of a task trashed that way SHALL restore it. A task trashed or purged in the app that was live at the last sync SHALL lose its line, with the line's end and nothing else of the note; a line edited in the note since the last sync SHALL be kept in `.opentodo/conflicts/<note>`. Lines of tasks trashed before, or trashed by the vault for a removed line, SHALL stay. A task restored from the Trash in the app SHALL be added to `OpenTodo.md`. Only a note emptied entirely SHALL be held as being saved; a note that got shorter SHALL be read on that sync. Notes not read (excluded, over the limits, not plain UTF-8) SHALL keep their lines' tasks as they are, and a read-only run SHALL leave changed notes to the next sync. A sync that would trash more than 20 tasks, or take out more than 20 lines of tasks trashed in the app, SHALL stop before sending or writing anything, with exit code 2 and `vault_trash`, until it is run with `--allow-trash`, and SHALL say how many tasks and how many lines. Edits made offline SHALL be sent at the next sync and SHALL converge per field like every vault edit.
+
+#### Scenario: Lines stay where they are
+- **WHEN** a whole vault's first sync reads `Work/Acme/Meeting.md` holding prose and `- [ ] Send the offer`
+- **THEN** the project Acme is created under the existing Work project, the line ends with `🆔 <id>`, and every other byte of the note is unchanged
+
+#### Scenario: Changed in the app
+- **WHEN** a task's title changes in the app and the task is moved to Home
+- **THEN** only its line is written again, with the new title and `[project:: Home]`, and it stays in its note
+
+#### Scenario: Templates are not tasks
+- **WHEN** the vault's templates folder holds `- [ ] Review the day`
+- **THEN** no task is created for it and the template is not changed
+
+#### Scenario: A note comes back
+- **WHEN** a note with two open task lines is deleted and a sync runs, then the note is restored
+- **THEN** the first sync trashes the two tasks and the next one restores them, and no line is added anywhere
+
+#### Scenario: Many lines gone
+- **WHEN** a note that held 25 task lines is emptied
+- **THEN** the sync exits with code 2 and `vault_trash`, nothing is sent or written, and `ot vault sync --allow-trash` trashes the 25 tasks
+
+#### Scenario: Trashed in the app
+- **WHEN** a task with a line in `Work/Plan.md` is trashed in the app and the vault syncs
+- **THEN** its line is gone from the note, every other byte of the note is unchanged, and no conflict is written
+
+#### Scenario: Trashed in the app while the line was edited
+- **WHEN** a task is trashed in the app while its line was ticked in the note, and the vault syncs
+- **THEN** the line is gone from the note, the ticked line is in `.opentodo/conflicts/Work/Plan.md`, and the task stays in the Trash
+
+#### Scenario: Restored in the app
+- **WHEN** that task is restored from the Trash
+- **THEN** the next sync adds its line to `Work/OpenTodo.md`
+
+#### Scenario: A line deleted in a note without a final line break
+- **WHEN** a task line is deleted from a note whose last line has no line break
+- **THEN** the next sync trashes the task
+
+### Requirement: SilverBullet format
+`ot vault init --format silverbullet <dir>` SHALL make a vault whose files follow SilverBullet's conventions; `--format obsidian` and no flag SHALL keep the Obsidian format of "Task lines" and "Project files and folders", and a vault's format SHALL never change after it is made. In the SilverBullet format:
+- A task SHALL be a `-` or `*` list line with a checkbox followed by text; the bullet SHALL be kept as written. `[x]` and `[X]` SHALL be completed; any other state without `:` (`[DOING]`) SHALL be an open task whose state stays on the line while the task is open, and a task completed in the app SHALL be written `[x]`. A checkbox with nothing after it SHALL NOT be a task yet.
+- Fields SHALL be SilverBullet attributes, written `[name: value]` with strings in double quotes, numbers and booleans bare, and read with one colon or two, quoted or not: `due`, `time`, `tz`, `start`, `someday`, `deadline`, `estimate`, `evening`, `daypart`, `span`, `energy`, `sector`, `priority` (1 to 3), `repeat`, `blocked` (ids separated by commas), `created`, `completed` (the completion date), the read-only `origin`, `location`, `tracked` and `field:<name>`, and `ot` for the task id, written last. Values SHALL mean and be checked as the Obsidian fields of the same meaning, with the same reports for values that do not parse, naming the attribute. `#tags` SHALL be labels. Other attributes, empty values, a priority that is not a number from 1 to 4, `[[links]]` and Obsidian's emoji SHALL be kept on the line as written and never synced.
+- A project with live sub-projects SHALL keep its file `<name>.md`, its sub-projects SHALL be in the folder `<name>/` beside it, and a file in a folder SHALL belong to the project of the file beside that folder; `<name>/<name>.md` SHALL be a sub-project named like its parent. The folder `Library/` at the top SHALL never be read, and a top-level project with sub-projects named Library SHALL get the folder `Library 2/`.
+- A note's checklist line SHALL be written `+ [ ]` so it is never read as a subtask.
+- A whole vault (`--whole`) and a TaskNotes folder SHALL be refused, with exit code 2 and nothing changed.
+- The vault's state SHALL be written as format version 3, which earlier versions of `ot` and the Obsidian plugin refuse; an Obsidian vault's state SHALL stay version 2.
+
+The vault syncs from its local files and state, so these rules apply on its next sync wherever it runs, offline included, and its ops converge with every device as any other vault edit does: the format changes only how lines are written, never which ops are sent.
+
+#### Scenario: Line written in the SilverBullet format
+- **WHEN** a SilverBullet vault prints a task "Submit statistics" with the label Work, do-on 2026-12-21 and priority 1
+- **THEN** its line is `- [ ] Submit statistics #work [due: "2026-12-21"] [priority: 1] [ot: "<id>"]`
+
+#### Scenario: Attribute typed in SilverBullet
+- **WHEN** the user changes that line's `[due: "2026-12-21"]` to `[due: 2026-12-22]` and syncs
+- **THEN** the task's do-on date is 2026-12-22 on every device and the line is written back with the date quoted
+
+#### Scenario: Custom state kept
+- **WHEN** the user changes `- [ ]` to `* [DOING]` on a task line and syncs, and later the task is renamed in the app
+- **THEN** the task stays open, and the line written with the new title still starts with `* [DOING]`
+
+#### Scenario: Completed in the app
+- **WHEN** a task whose line is `* [DOING] …` is completed on a phone
+- **THEN** the line becomes `* [x] …` with `[completed: "<date>"]`
+
+#### Scenario: Line being typed
+- **WHEN** SilverBullet saves `Work.md` while it ends with `* [ ]`
+- **THEN** no task is created for that line and the line is left as it is
+
+#### Scenario: Page keeps its place
+- **WHEN** a sub-project Launch is added to Work in the app
+- **THEN** Work's file stays `Work.md` and Launch's file is `Work/Launch.md`
+
+#### Scenario: New page in a folder
+- **WHEN** the user creates `Work/Hiring.md` with a task line and syncs
+- **THEN** a project Hiring exists under Work, holding the task
+
+#### Scenario: Library left alone
+- **WHEN** the vault folder holds `Library/Config.md` with a task line
+- **THEN** no project or task is created from it and the file is not changed
+
+#### Scenario: Older reader refused
+- **WHEN** an `ot` from before this change, or the Obsidian plugin, opens a SilverBullet vault
+- **THEN** it refuses the folder as written by a newer version and changes nothing
+
+#### Scenario: Whole vault refused
+- **WHEN** the user runs `ot vault init ~/space --whole --format silverbullet`
+- **THEN** the command exits with code 2, says a whole vault works with the Obsidian format only, and creates no state
+
+### Requirement: Won't do in files
+A line `- [-]` (the Obsidian Tasks "cancelled" checkbox) SHALL be a task line in the Obsidian format, in project files and in a whole vault. It SHALL read as a task closed as won't do (`completed_at` set and `skipped` true), closed at 12:00 local on its `❌` date when present and at the sync time otherwise; `❌ <date>` SHALL be a field of the line, no longer kept as text. A won't-do task SHALL be written `- [-] … ❌ <date>`. Changing a line between `[ ]`, `[x]` and `[-]` SHALL reopen, complete or close the task as won't do. On a recurring line, `[-]` SHALL skip the current occurrence: the series moves to its next occurrence and the skipped occurrence is recorded as skipped, not done. The SilverBullet format SHALL keep writing `[x]` for a won't-do task and SHALL not change its mark. The Go engine and the Obsidian plugin's engine SHALL read and write these lines identically, pinned by the shared line vectors. Like every vault change, the result syncs as ordinary operations and converges by last-writer-wins; a device offline meanwhile receives it on its next sync.
+
+#### Scenario: Cancel a line in Obsidian
+- **WHEN** the user changes `- [ ] Call Anna 🆔 <id>` to `- [-] Call Anna ❌ 2026-12-27 🆔 <id>` and syncs
+- **THEN** the task is closed as won't do at 12:00 local on 2026-12-27, and the app shows it faint among completed tasks
+
+#### Scenario: Won't do in the app
+- **WHEN** the user marks a task Won't do in the app on 2026-12-27 and the vault syncs
+- **THEN** its line reads `- [-] … ❌ 2026-12-27 🆔 <id>`
+
+#### Scenario: Cancel a recurring line
+- **WHEN** a line with `🔁 every week` and `📅 2026-12-28` is changed to `- [-]` and synced
+- **THEN** the line reads `- [ ]` with `📅 2027-01-04`, and no done occurrence is added
+
+#### Scenario: Existing cancelled lines
+- **WHEN** a project file already holds `- [-] Old idea ❌ 2026-03-01` from before this change and syncs
+- **THEN** a task "Old idea" is created closed as won't do, and no open task appears
+
+#### Scenario: SilverBullet
+- **WHEN** a won't-do task is written in the SilverBullet format
+- **THEN** its line reads `* [x]` and a later sync leaves the task won't do

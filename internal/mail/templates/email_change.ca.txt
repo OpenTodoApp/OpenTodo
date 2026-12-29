@@ -1,0 +1,9 @@
+Confirma la teva nova adreça d’OpenTodo
+
+Aquest és un missatge de confirmació de correu d’OpenTodo.
+
+Algú ha demanat fer servir {{.Email}} com a correu d’inici de sessió d’un compte a {{.Origin}}. Per confirmar-ho, obre aquest enllaç amb la sessió iniciada en aquest compte:
+
+{{.Link}}
+
+L’enllaç caduca d’aquí a {{.Expiry}}. Si no ho has demanat tu, pots ignorar aquest missatge: no canviarà res.

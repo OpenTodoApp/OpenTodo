@@ -57,11 +57,15 @@ A project SHALL be stalled for a user when it has at least one open live task, n
 - **THEN** it is not stalled
 
 ### Requirement: Waiting view
-The app SHALL offer a Waiting view at `/waiting`, a built-in view on the Views page (`custom-views` "Built-in views"), pinnable to the Favourites group, reachable from the command palette and `g` then `Shift+W`, and choosable as a start view. It SHALL NOT be a sidebar or More destination of its own. It SHALL list every live open task that the user can see and that is blocked by an open task or assigned to someone other than the user. Tasks SHALL be grouped by assignee name, then "Blocked by another task". Each row SHALL show its project and, for blocked tasks, the first open blocker. The view SHALL work offline and reflect remote changes live.
+The app SHALL offer a Waiting view at `/waiting`, a built-in view on the Views page (`custom-views` "Built-in views"), pinnable to the Favourites group, reachable from the command palette and `g` then `Shift+W`, and choosable as a start view. It SHALL NOT be a sidebar or More destination of its own. It SHALL list every live open task that the user can see and that is blocked by an open task, assigned to someone other than the user, or waiting on someone outside the app with no assignee (task-assignment "Waiting on someone outside the app"). Tasks SHALL be grouped by assignee name or by the outside person's name (one group per name whatever its case), the groups sorted by name, then "Blocked by another task". A task waiting on someone outside the app SHALL NOT be actionable. Each row SHALL show its project and, for blocked tasks, the first open blocker. The view SHALL work offline and reflect remote changes live.
 
 #### Scenario: Delegated in triage
 - **WHEN** the user delegates "Fix the tap" to Ana from inbox triage
 - **THEN** "Fix the tap" is listed in Waiting under Ana
+
+#### Scenario: Waiting on someone outside the app
+- **WHEN** "Boiler quote" waits on Marco and "Get the drill back" on marco
+- **THEN** both are listed in Waiting under one group Marco, and neither is a next action
 
 #### Scenario: Blocker done
 - **WHEN** a task's only blocker is completed on another device and the change syncs
@@ -93,16 +97,16 @@ A project in maintenance (project-organization "Maintenance status") SHALL never
 - **WHEN** "Garden" is in maintenance and has the actionable task "Water roses"
 - **THEN** Anytime with First task per project lists "Water roses" under its context as before
 
-### Requirement: Projects that need no next action are not flagged
-A project whose "Needs a next action" setting is off (project-organization "Needs a next action setting") SHALL never be stalled and never be listed as without a next action: not in the weekly review's project walk and summary, not in the Monthly look, not in the count on Anytime's next actions, and not in the weekly email digest. Its tasks SHALL stay actionable under the usual rules and appear among Anytime's next actions, and its health SHALL be unchanged. These SHALL be derived on the device and on the server from synced rows, with no write, and the web app and the server SHALL agree, checked by cases in the shared next-action vectors. A change of the setting on another device SHALL take effect here once it syncs, with no write on this device.
+### Requirement: Projects that need no next action have none
+A project whose "Needs a next action" setting is off (project-organization "Needs a next action setting") SHALL never be stalled and never be listed as without a next action: not in the weekly review's project walk and summary, not in the Monthly look, not in the count on Anytime's next actions, and not in the weekly email digest. It SHALL have no next action: Anytime with First task per project SHALL leave it out and its card in the weekly review SHALL have no Next action line. Its tasks SHALL stay actionable under the usual rules and appear everywhere else as before, and its health SHALL be unchanged. These SHALL be derived on the device and on the server from synced rows, with no write, and the web app and the server SHALL agree, checked by cases in the shared next-action vectors. A change of the setting on another device SHALL take effect here once it syncs, with no write on this device.
 
 #### Scenario: A family list
 - **WHEN** "Family" has the setting off, only Someday tasks, and its oldest open task is two months old with nothing completed since
 - **THEN** it is neither stalled nor without a next action in the review, on Anytime or in the digest
 
-#### Scenario: Its next action is still listed
+#### Scenario: No next action is picked
 - **WHEN** "Family" has the setting off and the actionable task "Book the photographer"
-- **THEN** Anytime with First task per project lists "Book the photographer" under its context as before
+- **THEN** Anytime with First task per project does not list it, its review card shows no Next action line, and Anytime in full still lists "Book the photographer"
 
 #### Scenario: Turned back on elsewhere
 - **WHEN** another device turns "Needs a next action" back on for "Family", which syncs

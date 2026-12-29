@@ -43,8 +43,15 @@ enum BackgroundRefresh {
                 }
                 let run = HiddenRun.shared(for: origin)
                 refresh.expirationHandler = { Task { @MainActor in run.stop() } }
-                // Ticks on the Today widget go with the hourly run (ios-widget-complete D3).
-                let ok = await run.start(budget: budget, path: run.busy ? nil : WidgetPublication.takeCompletePath())
+                // Ticks on the Today widget go with the hourly run (ios-widget-complete D3), and
+                // without them a notification action still waiting (ios-notification-actions-background D3).
+                let ticks = run.busy ? nil : WidgetPublication.takeCompletePath()
+                if !run.busy, ticks == nil, let action = NotificationActions.take() {
+                    let stored = await run.store(budget: budget, path: action.path)
+                    NotificationActions.settle(action, stored: stored)
+                    return refresh.setTaskCompleted(success: stored)
+                }
+                let ok = await run.start(budget: budget, path: ticks)
                 refresh.setTaskCompleted(success: ok)
             }
         }
@@ -65,11 +72,19 @@ enum WidgetCompletions {
     /// Takes the queue and runs it, unless a run is going: that one is never replaced, and
     /// the ticks queued meanwhile follow it. Called when the app becomes active.
     static func apply() {
+        Task { @MainActor in await applyNow() }
+    }
+
+    /// The queue in a hidden run now, under extra time: leaving the app at once must not cut the
+    /// run short, and a widget's tick (widget-tick-now D2) waits for it so iOS keeps the app
+    /// running. When iOS ends the extra time the run stops (what it stored goes out with the next sync).
+    static func applyNow() async {
         guard let origin = Prefs.shared.serverOrigin.flatMap(URL.init(string:)) else { return }
         let run = HiddenRun.shared(for: origin)
+        // A run already going (the hourly refresh, Siri) is never replaced: the ticks follow it.
+        let end = Date().addingTimeInterval(BackgroundRefresh.budget)
+        while run.busy && Date() < end { try? await Task.sleep(nanoseconds: 300_000_000) }
         guard !run.busy, let path = WidgetPublication.takeCompletePath() else { return }
-        // Leaving the app at once must not cut the run short; when iOS ends the extra time,
-        // the run stops (what it stored goes out with the next sync).
         let background = BackgroundTask()
         background.id = UIApplication.shared.beginBackgroundTask(withName: "widget-complete") {
             // UIKit calls the expiration handler on the main thread.
@@ -78,11 +93,10 @@ enum WidgetCompletions {
                 background.end()
             }
         }
-        Task { @MainActor in
-            _ = await run.start(budget: BackgroundRefresh.budget, path: path)
-            background.end()
-            apply()
-        }
+        _ = await run.start(budget: BackgroundRefresh.budget, path: path)
+        background.end()
+        // Ticks queued while this run went: the next one takes them.
+        apply()
     }
 
     /// The extra time asked for, ended once.
@@ -132,6 +146,22 @@ final class HiddenRun: NSObject, WKNavigationDelegate, WKUIDelegate {
     /// A run is going; a new one would be refused.
     var busy: Bool { finish != nil }
 
+    /// The last run's web app said `backgroundDone` (ios-notification-actions-background D4).
+    private(set) var heard = false
+    /// ...and said its action was not stored (`failed`, #2183).
+    private(set) var failed = false
+    /// The last run's action is stored: its web app said so. A run not heard (its limit, a page that
+    /// did not load, a web app that never says it) may not have stored it.
+    var stored: Bool { heard && !failed }
+
+    /// A run at an action's address (`/?reminder=…`), true only when its web app said it stored
+    /// the action; false too when a run is going, which is never replaced.
+    func store(budget: TimeInterval, path: String) async -> Bool {
+        guard !busy else { return false }
+        _ = await start(budget: budget, path: path)
+        return stored
+    }
+
     /// The app's address for a `path` of it (`/?complete=…`, ios-widget-complete D3), the start page without one.
     nonisolated static func address(origin: URL, path: String?) -> URL {
         path.flatMap { URL(string: $0, relativeTo: origin)?.absoluteURL } ?? origin
@@ -148,6 +178,8 @@ final class HiddenRun: NSObject, WKNavigationDelegate, WKUIDelegate {
         run = token
         started = Date()
         committed = false
+        heard = false
+        failed = false
         return await withCheckedContinuation { continuation in
             finish = { ok in
                 guard let finish = self.finish else { return }
@@ -170,7 +202,7 @@ final class HiddenRun: NSObject, WKNavigationDelegate, WKUIDelegate {
         config.websiteDataStore = .default()
         config.limitsNavigationsToAppBoundDomains = AppBoundDomains.limitsNavigation(to: origin)
         // Weak: the web view holds the bridge, the bridge its host, and the run the web view.
-        let host = BridgeHost(interactive: false, backgroundDone: { [weak self] in self?.done() })
+        let host = BridgeHost(interactive: false, backgroundDone: { [weak self] failed in self?.done(failed: failed) })
         Bridge(origin: origin, actions: host)
             .install(into: config.userContentController, app: Version.app, capabilities: Bridge.backgroundCapabilities)
         // No screen: the background run refuses the page's requests for the position (as
@@ -189,8 +221,10 @@ final class HiddenRun: NSObject, WKNavigationDelegate, WKUIDelegate {
 
     /// The web app synced and handed over what follows from it (`backgroundDone`,
     /// shell-reminders-on D4): the run ends now, not at its limit.
-    func done() {
-        guard committed else { return }
+    func done(failed: Bool = false) {
+        guard committed, busy else { return }
+        heard = true
+        self.failed = failed
         finish?(true)
     }
 

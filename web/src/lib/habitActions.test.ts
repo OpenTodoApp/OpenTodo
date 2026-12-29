@@ -8,7 +8,7 @@ import { checkIn, createHabit, graduate, makeHabit, planGraduate, planMakeHabit,
 import { planPastDay } from './habitLog'
 import { checkStateOf } from '../app/habits/HabitRow'
 import { targetThread } from './habitTargets'
-import { habitsChoice, habitsEnabled, habitStats, isGraduated, keptDays, monthGrid } from './habits'
+import { editableDay, habitDays, habitsChoice, habitsEnabled, habitStats, isGraduated, keptDays, monthGrid } from './habits'
 import { occurrenceId } from './ids'
 import { lineageRows } from './lineageRows'
 import { occurrencesInRange } from './occurrences'
@@ -17,6 +17,7 @@ import { planCompletion } from './recurring'
 import { parseRule } from './recurrence'
 import { withoutArchived, todayList } from './dayLists'
 import { undoBatch } from './undo'
+import { completeUndoable } from './undoActions'
 import type { Op, Task } from './types'
 
 let n = 0
@@ -305,6 +306,64 @@ describe('a target habit whose series stands past today (#2648)', () => {
   })
 })
 
+describe('the days of an overdue habit', () => {
+  const TODAY = '2026-12-23' // a Wednesday
+  const day = async (id: string, date: string) => habitDays((await db.tasks.get(id))!, await lineageRows(id), date, date, TODAY)[0]!
+  const due = async (id: string) => (await db.tasks.get(id))!.due?.date
+
+  it('can be set from the overdue occurrence to yesterday, not today or later', async () => {
+    const id = await habit('Stretch', 'every day', '2026-12-21')
+    expect((await day(id, '2026-12-21')).state).toBe('pending')
+    expect((await day(id, '2026-12-22')).state).toBe('upcoming')
+    expect(editableDay(await day(id, '2026-12-21'), TODAY)).toBe(true)
+    expect(editableDay(await day(id, '2026-12-22'), TODAY)).toBe(true)
+    expect(editableDay(await day(id, TODAY), TODAY)).toBe(false)
+    expect(editableDay(await day(id, '2026-12-24'), TODAY)).toBe(false)
+  })
+
+  it('a day after the overdue occurrence is recorded without moving the habit', async () => {
+    const id = await habit('Stretch', 'every day', '2026-12-21')
+    expect(await setPastDay(id, '2026-12-22', 'done', 1, TODAY)).not.toBeNull()
+    expect((await day(id, '2026-12-22')).state).toBe('done')
+    expect(await due(id)).toBe('2026-12-21')
+  })
+
+  it('the overdue occurrence moves the habit to its next open day, never past today', async () => {
+    const id = await habit('Stretch', 'every day', '2026-12-21')
+    const r = await setPastDay(id, '2026-12-21', 'done', 1, TODAY)
+    expect((await day(id, '2026-12-21')).state).toBe('done')
+    expect(await due(id)).toBe('2026-12-22')
+    await setPastDay(id, '2026-12-22', 'tiny', 2, TODAY)
+    expect((await day(id, '2026-12-22')).state).toBe('tiny')
+    expect(await due(id)).toBe(TODAY)
+    expect(checkStateOf((await db.tasks.get(id))!, await lineageRows(id), TODAY)).toBe('due')
+    expect(habitStats((await db.tasks.get(id))!, await lineageRows(id), TODAY)?.current).toBe(2)
+    // One Undo takes back the first change alone.
+    await undoBatch(r!.entry!.id)
+    const gone = await db.tasks.get(occurrenceId(id, '2026-12-21'))
+    expect(!gone || !!gone.deleted_at).toBe(true)
+  })
+
+  it('days filled in out of order leave the habit due today', async () => {
+    const id = await habit('Stretch', 'every day', '2026-12-21')
+    await setPastDay(id, '2026-12-22', 'done', 1, TODAY)
+    await setPastDay(id, '2026-12-21', 'skipped', 2, TODAY)
+    expect((await day(id, '2026-12-21')).state).toBe('skipped')
+    expect((await day(id, '2026-12-22')).state).toBe('done')
+    expect(await due(id)).toBe(TODAY)
+  })
+
+  it('a habit on some weekdays moves to its next scheduled day', async () => {
+    const id = await habit('Run', 'every monday, wednesday, friday', '2026-12-21')
+    expect(editableDay(await day(id, '2026-12-22'), TODAY)).toBe(false) // Tuesday is not a Run day
+    await setPastDay(id, '2026-12-21', 'done', 1, TODAY)
+    expect(await due(id)).toBe(TODAY)
+    const tue = await habit('Swim', 'every tuesday, thursday', '2026-12-15')
+    await setPastDay(tue, '2026-12-15', 'done', 1, TODAY)
+    expect(await due(tue)).toBe('2026-12-17')
+  })
+})
+
 describe('checking in an overdue habit (#2798)', () => {
   const TODAY = '2026-10-14' // a Wednesday
 
@@ -338,6 +397,28 @@ describe('checking in an overdue habit (#2798)', () => {
     expect((await db.tasks.get(occurrenceId(id, '2026-10-12')))?.completed_at).not.toBeNull()
     expect(await db.tasks.get(occurrenceId(id, TODAY))).toBeUndefined()
     expect((await db.tasks.get(id))!.due?.date).toBe('2026-10-19')
+  })
+})
+
+describe('completing an overdue habit as a task (#3564)', () => {
+  const TODAY = '2026-12-24' // a Thursday
+
+  it('records today, not the day it fell behind on, with one Undo', async () => {
+    const id = await habit('Stretch', 'every day', '2026-12-22')
+    const r = await completeUndoable(id, true, { today: TODAY })
+    expect((await db.tasks.get(occurrenceId(id, TODAY)))?.completed_at).not.toBeNull()
+    expect(await db.tasks.get(occurrenceId(id, '2026-12-22'))).toBeUndefined()
+    expect((await db.tasks.get(id))!.due?.date).toBe('2026-12-25')
+    await undoBatch(r.entry!.id)
+    const gone = await db.tasks.get(occurrenceId(id, TODAY))
+    expect(!gone || !!gone.deleted_at).toBe(true)
+    expect((await db.tasks.get(id))!.due?.date).toBe('2026-12-22')
+  })
+
+  it('a plain repeating task still completes its late occurrence', async () => {
+    const id = await createTask({ title: 'Water plants', due: { date: '2026-12-22' }, recurrence: 'every day' })
+    await completeUndoable(id, true, { today: TODAY })
+    expect((await db.tasks.get(occurrenceId(id, '2026-12-22')))?.completed_at).not.toBeNull()
   })
 })
 

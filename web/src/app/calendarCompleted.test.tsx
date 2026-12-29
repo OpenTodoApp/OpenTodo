@@ -2,6 +2,7 @@
 import 'fake-indexeddb/auto'
 import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { setTaskOpen } from '../lib/userPrefs'
 import { CALENDAR_COMPLETED_META_KEY, GRID_PREFS_META_KEY } from '../lib/calendar'
 import { db, getMeta, setMeta } from '../lib/db'
 import { setCalendarShowCompleted } from '../lib/localData'
@@ -136,7 +137,7 @@ describe.each(['month', 'plan'] as const)('%s completed-task permissions', (mode
   })
 })
 
-// The Week's heads carry no capacity (rows-one-system D7).
+// Day and Month; the Week head shares the Day view's line.
 it.each(['day', 'month'] as const)('%s keeps counted meetings in capacity while showing or hiding completed work', async (mode) => {
   await db.calendarSubscriptions.put({ id: 'work', name: 'Work', color: '#2563eb', enabled: true, lastSuccessAt: Date.now() })
   await db.calendarEvents.put({
@@ -308,3 +309,6 @@ it.each(['day', 'week'] as const)('%s preserves Slots checklists, capacity and c
   expect(r.container.querySelector('[data-slot-count]')?.textContent).toBe('1 of 2 done')
   await r.unmount()
 })
+
+// These tests open tasks as pages: the side panel became the default with calm-precise-desktop (D6).
+beforeEach(async () => { await setTaskOpen('page'); await db.outbox.clear() })

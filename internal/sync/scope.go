@@ -202,6 +202,8 @@ type resolver struct {
 	batchSeries map[string]bool
 	// batchRule marks the tasks this batch gives a rule (split_check.go).
 	batchRule map[string]bool
+	// batchCreated marks the tasks whose created_at this batch writes (created_by_check.go).
+	batchCreated map[string]bool
 	// batchReminder holds the batch's winning kind, fire_at, offset_minutes
 	// and radius_m ops per reminder (reminder_check.go).
 	batchReminder map[string]map[string]Op
@@ -234,6 +236,7 @@ func newResolver(ctx context.Context, tx querier, acc *access, ops []Op) *resolv
 		r.noteTally(op)
 		r.noteSeries(op)
 		r.noteRule(op)
+		r.noteCreation(op)
 		r.noteReminder(op)
 		if op.Entity == "task" {
 			r.batchTasks[op.EntityID] = true
@@ -431,6 +434,11 @@ func (r *resolver) resolve(op Op) (scope, reason string, err error) {
 			return "", reason, err
 		}
 	}
+	if op.Entity == "task" && op.Field == "created_by" {
+		if reason, err := r.checkCreatedBy(op, scope); err != nil || reason != "" {
+			return "", reason, err
+		}
+	}
 	if op.Entity == "task" && op.Field == "assignee_id" {
 		if assignee := StringOf(op.Value); assignee != "" {
 			ok, err := r.canBeAssigned(scope, assignee)
@@ -442,8 +450,9 @@ func (r *resolver) resolve(op Op) (scope, reason string, err error) {
 			}
 		}
 	}
-	if op.Entity == "task" && op.Field == "rotation" {
-		// Every person who takes turns must be assignable (chore-rotation D1).
+	if op.Entity == "task" && (op.Field == "rotation" || op.Field == "co_assignees") {
+		// Every person who takes turns, and every co-assignee, must be assignable
+		// (chore-rotation D1, multiple-assignees D1).
 		for _, id := range idList(op.Value) {
 			ok, err := r.canBeAssigned(scope, id)
 			if err != nil {

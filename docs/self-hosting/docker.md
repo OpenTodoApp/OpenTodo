@@ -17,11 +17,11 @@ cp .env.example .env        # optional
 docker compose up -d
 ```
 
-Open <http://localhost:8080>. The first visitor creates the owner account. On a server reachable from the internet, finish setup right after starting it, or set `OPENTODO_SETUP_CODE=required`. Until the owner exists, the log repeats at every start that the first person to open the server becomes its owner. On a fresh install you may also see, once, `a request came from a trusted proxy address without X-Forwarded-For`: Docker's port publishing hands the connection over from its bridge address. With no reverse proxy in front, it is harmless; behind one, make the proxy add `X-Forwarded-For` ([Behind a reverse proxy](#behind-a-reverse-proxy)).
+Open <http://localhost:8080> and create the owner account. The setup screen asks for the one-time setup code the server printed in its log ([The setup code](#the-setup-code)). On a fresh install you may also see, once, `a request came from a trusted proxy address without X-Forwarded-For`: Docker's port publishing hands the connection over from its bridge address. With no reverse proxy in front, it is harmless; behind one, make the proxy add `X-Forwarded-For` ([Behind a reverse proxy](#behind-a-reverse-proxy)).
 
 ### The setup code
 
-The setup code is off by default. Set `OPENTODO_SETUP_CODE=required` (in `.env`, or `-e OPENTODO_SETUP_CODE=required`) to turn it on: then, while no owner exists, the setup screen asks for a **setup code** when it is opened from another machine or through a reverse proxy, so nobody can claim a fresh server before you do. Your local network is not exempt: behind Docker's port publishing, a NAT or a rootless container, a visitor from the internet can look like a local address. Only a browser on the server itself, connecting directly, needs no code. The server generates the code when it starts without an owner and prints it once in its log:
+While no owner exists, the setup screen asks for a **setup code** when it is opened from another machine or through a reverse proxy, so nobody can claim a fresh server before you do. It is on by default; `OPENTODO_SETUP_CODE=off` turns it off, and the first person to open the server then becomes its owner, which the log repeats at every start until the owner exists. Your local network is not exempt: behind Docker's port publishing, a NAT or a rootless container, a visitor from the internet can look like a local address. Only a browser on the server itself, connecting directly, needs no code. The server generates the code when it starts without an owner and prints it once in its log:
 
 ```bash
 docker compose logs opentodo    # or, without Compose: docker logs opentodo
@@ -33,10 +33,10 @@ level=WARN msg="No owner account exists yet. To create it from another machine, 
 
 Type it into the **Setup code** field (case and dashes do not matter). It works once: as soon as the owner exists it is discarded, and a restart without an owner prints a new one. Attempts count against the registration rate limit. On a platform without a terminal, open the container's logs in its panel.
 
-**Opened under a domain name before `OPENTODO_BASE_URL` is set.** Even with the code off, the setup screen asks for a setup code when the page's address is a domain name, such as `todo.example.com`, and the server has no `OPENTODO_BASE_URL`. Without the base URL, the server cannot tell its own name from another site's name that someone pointed at your server (DNS rebinding), which would let a web page you visit create the owner account through your browser. An IP address (`http://192.168.1.20:8080`), `localhost`, a name without a dot (`http://nas:8080`) and names under `.local`, `.lan`, `.home`, `.home.arpa`, `.internal`, `.corp`, `.localhost` or `.test` need no code. In this case the start-up warning about the first visitor carries the code:
+**Opened under a domain name before `OPENTODO_BASE_URL` is set.** Even with `OPENTODO_SETUP_CODE=off`, the setup screen asks for a setup code when the page's address is a domain name, such as `todo.example.com`, and the server has no `OPENTODO_BASE_URL`. Without the base URL, the server cannot tell its own name from another site's name that someone pointed at your server (DNS rebinding), which would let a web page you visit create the owner account through your browser. An IP address (`http://192.168.1.20:8080`), `localhost`, a name without a dot (`http://nas:8080`) and names under `.local`, `.lan`, `.home`, `.home.arpa`, `.internal`, `.corp`, `.localhost` or `.test` need no code. In this case the start-up warning about the first visitor carries the code:
 
 ```text
-level=WARN msg="No owner account exists yet: the first person to open this server becomes its owner. Finish setup now, or set OPENTODO_SETUP_CODE=required to require the code printed in this log. Opened under a domain name while OPENTODO_BASE_URL is not set, setup asks for this setup code: ABCD-EFGH-IJKL-MNOP (…)" setup_code=ABCD-EFGH-IJKL-MNOP
+level=WARN msg="No owner account exists yet and OPENTODO_SETUP_CODE=off: the first person to open this server becomes its owner. Finish setup now, or remove OPENTODO_SETUP_CODE=off to require the code printed in this log. Opened under a domain name while OPENTODO_BASE_URL is not set, setup asks for this setup code: ABCD-EFGH-IJKL-MNOP (…)" setup_code=ABCD-EFGH-IJKL-MNOP
 ```
 
 Enter that code, open the server by its IP address once, or set `OPENTODO_BASE_URL` to the address people use and restart; with a base URL, the server only accepts browser requests addressed to that name and asks for no code.
@@ -48,7 +48,7 @@ To add more people, keep sign-up closed and create single-use invitation links i
 - Data lives in the named volume `opentodo-data`, mounted at `/data`.
 - Change the host port with `OPENTODO_PORT` in `.env`, and the host address it is published on with `OPENTODO_BIND` (default `0.0.0.0`, every interface, so other devices on your network reach it). Behind a reverse proxy on the same machine, `OPENTODO_BIND=127.0.0.1` is the safer choice: only the proxy reaches the server. That `.env` value is not passed into the container, so the process keeps listening on 8080 and the mapping stays `host:8080`. To move the process, set `OPENTODO_PORT` in the container's own environment and publish that container port (`-p 7610:7610 -e OPENTODO_PORT=7610`). An invalid port stops startup with a message naming the variable. The health check probes the port the process is using.
 - Every variable in the [configuration reference](configuration.md) can be set in `.env`; the compose file passes them to the container. With `docker run`, pass them with `-e`.
-- The compose file pulls `ghcr.io/opentodoapp/opentodo:stable`, which every release moves. To stay on one release line use `:1.24` (its fixes only), to pin one version `:1.24.0`; `:latest` follows the main branch and carries unreleased changes; it reports its version as `dev+<commit>`, the commit it was built from. The running version is shown in **Settings → About**, at `/healthz` to a request with an API token, and in the startup log line `opentodo listening`; the server does not tell it to visitors who are not signed in.
+- The compose file pulls `ghcr.io/opentodoapp/opentodo:stable`, which every release moves. To stay on one release line use `:1.33` (its fixes only), to pin one version `:1.33.0`; `:latest` follows the main branch and carries unreleased changes; it reports its version as `dev+<commit>`, the commit it was built from. The running version is shown in **Settings → About**, at `/healthz` to a request with an API token, and in the startup log line `opentodo listening`; the server does not tell it to visitors who are not signed in.
 - To build locally instead of pulling: replace `image: ghcr.io/opentodoapp/opentodo:stable` with `build: .`.
 
 ## Plain `docker run`
@@ -100,7 +100,7 @@ The [command line](../cli.md) and other clients signed in with an API token keep
 
 ### Behind a login wall (Pangolin, Authelia, Authentik, Cloudflare Access, oauth2-proxy)
 
-OpenTodo has its own sign-in (password, passkeys, two-factor, [single sign-on](sso.md)), so a login wall in front of it is optional. If you keep one, browsers and the installed web app pass it like any other site, and the [Android app](../android-app.md#behind-a-login-page-pangolin-authelia-and-others) signs in to it inside the app. Give the wall a long session, or let it bypass the paths the app fetches without a page (`/healthz`, `/api/*`, the service worker and manifest files); the Android guide lists them. Calendar apps, AI assistants and calendar feeds can't pass a login page at all: bypass `/dav/`, `/.well-known/caldav`, `/mcp` and `/feeds/*` if you use them.
+OpenTodo has its own sign-in (password, passkeys, two-factor, [single sign-on](sso.md)), so a login wall in front of it is optional. If you keep one, browsers and the installed web app pass it like any other site, and the [Android app](../android-app.md#behind-a-login-page-pangolin-authelia-and-others) signs in to it inside the app. Give the wall a long session, or let it bypass the paths the app fetches without a page (`/healthz`, `/api/*`, the service worker and manifest files); the Android guide lists them. Calendar apps, AI assistants and calendar feeds can't pass a login page at all: bypass `/dav/`, `/.well-known/caldav`, `/.well-known/carddav`, `/mcp` and `/feeds/*` if you use them.
 
 ### Proxies that answer `/healthz` themselves (Pomerium, Cloud Run)
 
@@ -280,7 +280,7 @@ A container shares the host's kernel, so kernel flaws reachable from the network
 
 ## Updating
 
-`docker compose pull && docker compose up -d` replaces the container; the new version applies migrations at startup. Orchestrators that start the new container before stopping the old one (Coolify, Docker Swarm, Kubernetes with a shared volume on one node) work too: several server processes may use the data directory at once, and the background jobs (reminder push, webhooks, backups, email polling, Trash cleanup) run in only one of them and move to the newer one when the old one exits. Maintenance commands (`restore`, `mfa-reset`, `reset-owner-password` without a running server) still need every server stopped.
+`docker compose pull && docker compose up -d` replaces the container; the new version applies migrations at startup, after [copying the database](../backups.md#the-copy-before-an-upgrade) in the data directory. Orchestrators that start the new container before stopping the old one (Coolify, Docker Swarm, Kubernetes with a shared volume on one node) work too: several server processes may use the data directory at once, and the background jobs (reminder push, webhooks, backups, email polling, Trash cleanup) run in only one of them and move to the newer one when the old one exits. Maintenance commands (`restore`, `mfa-reset`, `reset-owner-password` without a running server) still need every server stopped.
 
 Any version from 0.1.0 on upgrades directly to the latest one, with no version in between, and from 1.0 on nothing you rely on breaks within a major version. The image tags follow semantic versioning: `1.2.3` is one release, `1.2` its latest patch, `1` (from 1.0 on) the latest 1.x and `stable` the latest release. See [Stability and compatibility](../stability.md).
 
@@ -315,12 +315,14 @@ docker buildx imagetools inspect ghcr.io/opentodoapp/opentodo:<version> --format
 docker buildx imagetools inspect ghcr.io/opentodoapp/opentodo:<version> --format '{{ json .Provenance }}'
 ```
 
-Every file on a GitHub release (server and `ot` binaries, the extension and agent skill zips, the site bundle) has a build provenance attestation. Verify a download with the GitHub CLI, and compare it with `SHA256SUMS`:
+Every download on a GitHub release (server and `ot` binaries, the extension and agent skill zips, the site bundle) has a build provenance attestation. Verify a download with the GitHub CLI, and compare it with `SHA256SUMS`:
 
 ```bash
 gh attestation verify opentodo-linux-amd64 --repo OpenTodoApp/OpenTodo
 sha256sum --check --ignore-missing SHA256SUMS
 ```
+
+Releases after 1.28.0 also carry the attestation itself, `opentodo-v<version>.intoto.jsonl`, so a download can be verified without asking GitHub for it: add `--bundle opentodo-v<version>.intoto.jsonl` to the command.
 
 Before an image is published, CI starts it the way Coolify does (health check, owner setup, closed sign-up, data surviving a recreate) and scans it for known vulnerabilities; a critical one with a fixed version stops the release.
 

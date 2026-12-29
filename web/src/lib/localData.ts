@@ -29,9 +29,11 @@ import { REVIEW_ID } from './review'
 import { USER_PREFS_ID } from './userPrefs'
 import { ownIn, Partition, projectsIn, readWorkspaceState, tasksIn, type WorkspaceState } from './workspaces'
 import { pinnedNoteIds } from './favourites'
+import { outsideNames } from './people'
 import { dropKept } from './subtasks'
+import { dbReader, hasOwnDate, readSource, type OffsetKind } from './reminderSource'
 import type {
-  AppNotification, Attachment, CalendarConnection, Goal, GoalLink, GoalMetricEntry, CalendarSubscription, WorkspaceGroup, WorkspaceMember, IssueConnection, Comment, FieldDef, HabitTally, Label, Membership, Note, Project, ProjectPrefs, Reminder, Resurface, Review, Section, Task, UserPrefs, View,
+  AppNotification, Attachment, CalendarConnection, Goal, GoalLink, GoalMetricEntry, Person, PersonLink, PersonTie, Circle, CalendarSubscription, WorkspaceGroup, WorkspaceMember, IssueConnection, Comment, FieldDef, HabitTally, Label, Membership, Note, Project, ProjectPrefs, Reminder, Resurface, Review, Section, Task, UserPrefs, View,
 } from './types'
 
 export type { AttachmentBlob }
@@ -171,6 +173,15 @@ export function useArchivedIds(): ReadonlySet<string> {
 export function useProjectsLoaded(): Project[] | undefined {
   const all = projectRows.use()
   return all ? liveOf(all) : undefined
+}
+
+/**
+ * Whether a project is a reusable list (reusable-lists), from the shared project rows; false
+ * for null. A native frame's + opens the web sheet there, the one that suggests ticked items (#3602).
+ */
+export function useReusableProject(id: string | null): boolean {
+  const all = projectRows.use()
+  return !!id && !!all?.some((p) => p.id === id && p.reusable === true)
 }
 
 /** Every project row, deleted ones too, in position order: only for the Trash, history and statistics. */
@@ -382,6 +393,50 @@ export function useTask(id: string | null | undefined): Task | null | undefined 
   return id && read?.id === id ? read.task : undefined
 }
 
+/**
+ * The task whose date an offset reminder of the task counts from
+ * (subtask-reminders-follow-parent): the task itself, the nearest task above with that
+ * date, or null; undefined while loading.
+ */
+export function useReminderSource(task: Task, kind: OffsetKind): Task | null | undefined {
+  const own = hasOwnDate(task, kind)
+  const read = useLiveQuery(async () => (own || !task.parent_id ? null : { id: task.id, source: await readSource(task, kind, dbReader) }),
+    [task.id, task.parent_id, own, kind])
+  if (own) return task
+  if (!task.parent_id) return null
+  return read?.id === task.id ? read.source : undefined
+}
+
+/**
+ * The names of people outside the app already used on tasks, most used first
+ * (people-outside-the-app D2): what the assignee picker suggests. Read while the
+ * picker is open, so the scan happens only then.
+ */
+export function useOutsideNames(): string[] {
+  return useLiveQuery(() => db.tasks.filter((tk) => !!tk.waiting_on && !tk.deleted_at).toArray().then(outsideNames), [], NO_OUTSIDE_NAMES)
+}
+const NO_OUTSIDE_NAMES: string[] = []
+
+/** Every person row on the device, deleted ones too (OpenSpec change people); undefined until read, or while `on` is false. */
+export function usePersonRows(on = true): Person[] | undefined {
+  return useLiveQuery(async () => (on ? db.people.toArray() : undefined), [on])
+}
+
+/** Every link between a person and a task, deleted ones too; undefined until read, or while `on` is false. */
+export function usePersonLinkRows(on = true): PersonLink[] | undefined {
+  return useLiveQuery(async () => (on ? db.personLinks.toArray() : undefined), [on])
+}
+
+/** Every tie between two people on the device, deleted ones too (OpenSpec change people-orbit); undefined until read, or while `on` is false. */
+export function usePersonTieRows(on = true): PersonTie[] | undefined {
+  return useLiveQuery(async () => (on ? db.personTies.toArray() : undefined), [on])
+}
+
+/** Every circle on the device, deleted ones too (OpenSpec change people-in-touch); undefined until read, or while `on` is false. */
+export function useCircleRows(on = true): Circle[] | undefined {
+  return useLiveQuery(async () => (on ? db.circles.toArray() : undefined), [on])
+}
+
 /** The live (not deleted) subtasks of a task, in position order. */
 export function useSubtasks(parentId: string): Task[] {
   return useLiveQuery(() => db.tasks.where('parent_id').equals(parentId).filter((tk) => !tk.deleted_at).sortBy('position'), [parentId], NO_TASK_ROWS)
@@ -425,6 +480,25 @@ export function useDeletedTasks(): Task[] {
 /** Every task row, deleted ones too (statistics decide themselves what counts). */
 export function useAllTaskRows(): Task[] {
   return useLiveQuery(() => db.tasks.toArray(), [], NO_TASK_ROWS)
+}
+
+/**
+ * Statistics' task rows, deleted ones too: those of the current workspace, or of the
+ * shown workspaces in All workspaces (workspaces "The current workspace on a device",
+ * #3209); `outside` holds the ids of the other workspaces' tasks, whose time entries
+ * do not count either.
+ */
+export interface WorkspaceTaskRows { tasks: Task[]; outside: ReadonlySet<string> }
+const NO_WORKSPACE_ROWS: WorkspaceTaskRows = { tasks: NO_TASK_ROWS, outside: new Set() }
+
+export function useWorkspaceTaskRows(): WorkspaceTaskRows {
+  return useLiveQuery(async () => {
+    const [state, projects, tasks] = await Promise.all([readWorkspaceState(), db.projects.toArray(), db.tasks.toArray()])
+    const here = tasksIn(state, projects, tasks)
+    if (here.length === tasks.length) return { tasks: here, outside: new Set<string>() }
+    const kept = new Set(here.map((x) => x.id))
+    return { tasks: here, outside: new Set(tasks.filter((x) => !kept.has(x.id)).map((x) => x.id)) }
+  }, [], NO_WORKSPACE_ROWS)
 }
 
 /** Whether any live task exists; undefined while loading. Stops at the first one. */

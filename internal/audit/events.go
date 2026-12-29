@@ -43,6 +43,10 @@ const (
 	CalendarFeedCreatedName Name = "calendar_feed.created"
 	CalendarFeedRotatedName Name = "calendar_feed.rotated"
 	CalendarFeedRevokedName Name = "calendar_feed.revoked"
+	// A routine's address (routine-webhook-trigger D5); never the secret.
+	RoutineHookCreatedName Name = "routine_hook.created"
+	RoutineHookRotatedName Name = "routine_hook.rotated"
+	RoutineHookRemovedName Name = "routine_hook.removed"
 	// Email capture inbox address (OpenSpec `email-to-task`).
 	EmailInboxCreatedName Name = "email_inbox.created"
 	EmailInboxRotatedName Name = "email_inbox.rotated"
@@ -66,6 +70,8 @@ const (
 	// deleted from OpenTodo (calendar-event-edits D4), never its title.
 	CalendarEventChangedName      Name = "calendar_event.changed"
 	CalendarConnectionDeletedName Name = "calendar_connection.deleted"
+	// ContactsReadName: an address book was read for import (people-address-book D2).
+	ContactsReadName Name = "contacts.read"
 	// OAuth clients for the MCP endpoint (mcp-oauth): the client id and scope
 	// only, never its secret, a code or a refresh token.
 	MCPOAuthClientCreatedName Name = "mcp_oauth.client_created"
@@ -185,10 +191,11 @@ var Names = []Name{
 	TokenCreatedName, TokenRevokedName,
 	AppPasswordCreatedName, AppPasswordRevokedName,
 	CalendarFeedCreatedName, CalendarFeedRotatedName, CalendarFeedRevokedName,
+	RoutineHookCreatedName, RoutineHookRotatedName, RoutineHookRemovedName,
 	EmailInboxCreatedName, EmailInboxRotatedName, EmailInboxUpdatedName,
 	IssueConnectionCreatedName, IssueConnectionUpdatedName, IssueConnectionDeletedName,
 	AgentConnectionCreatedName, AgentConnectionUpdatedName, AgentConnectionDeletedName, AgentDelegationClosedName,
-	CalendarConnectionCreatedName, CalendarConnectionUpdatedName, CalendarConnectionDeletedName, CalendarEventChangedName,
+	CalendarConnectionCreatedName, CalendarConnectionUpdatedName, CalendarConnectionDeletedName, CalendarEventChangedName, ContactsReadName,
 	MCPOAuthClientCreatedName, MCPOAuthClientDeletedName, MCPOAuthGrantedName, MCPOAuthRevokedName, MCPOAuthRefreshReusedName, MCPOAuthDisconnectedName,
 	NotificationChannelCreatedName, NotificationChannelUpdatedName, NotificationChannelDeletedName,
 	InvitationCreatedName, InvitationAcceptedName, InvitationRevokedName,
@@ -229,10 +236,11 @@ var PersonalNames = []Name{
 	TokenCreatedName, TokenRevokedName,
 	AppPasswordCreatedName, AppPasswordRevokedName,
 	CalendarFeedCreatedName, CalendarFeedRotatedName, CalendarFeedRevokedName,
+	RoutineHookCreatedName, RoutineHookRotatedName, RoutineHookRemovedName,
 	EmailInboxCreatedName, EmailInboxRotatedName, EmailInboxUpdatedName,
 	IssueConnectionCreatedName, IssueConnectionUpdatedName, IssueConnectionDeletedName,
 	AgentConnectionCreatedName, AgentConnectionUpdatedName, AgentConnectionDeletedName, AgentDelegationClosedName,
-	CalendarConnectionCreatedName, CalendarConnectionUpdatedName, CalendarConnectionDeletedName, CalendarEventChangedName,
+	CalendarConnectionCreatedName, CalendarConnectionUpdatedName, CalendarConnectionDeletedName, CalendarEventChangedName, ContactsReadName,
 	NotificationChannelCreatedName, NotificationChannelUpdatedName, NotificationChannelDeletedName,
 	MCPOAuthDisconnectedName,
 	IdentityLinkedName, IdentityUnlinkedName,
@@ -293,7 +301,7 @@ var allowedDetailKeys = map[string]bool{
 	"setting":           true, // settings key, e.g. audit.retention_days
 	"from":              true, // previous value of a setting or role
 	"to":                true, // new value of a setting or role
-	"provider":          true, // identity provider name, or github | gitlab for an issue connection
+	"provider":          true, // identity provider name, or an issue connection's provider (github, gitlab, jira…)
 	"connection_id":     true, // id of an issue or calendar connection (never its host, username or secret)
 	"delegation_id":     true, // id of an A2A delegation (its message id; never the task text)
 	"state":             true, // end state of an A2A delegation, or a reason code
@@ -483,6 +491,18 @@ func CalendarFeedRevoked(userID string) Event {
 	return ev(CalendarFeedRevokedName, Success, userID, "")
 }
 
+// RoutineHookCreated, RoutineHookRotated and RoutineHookRemoved record a
+// change of a routine's address, naming the routine and never the secret.
+func RoutineHookCreated(userID, ruleID string) Event {
+	return ev(RoutineHookCreatedName, Success, userID, ruleID)
+}
+func RoutineHookRotated(userID, ruleID string) Event {
+	return ev(RoutineHookRotatedName, Success, userID, ruleID)
+}
+func RoutineHookRemoved(userID, ruleID string) Event {
+	return ev(RoutineHookRemovedName, Success, userID, ruleID)
+}
+
 // AppPasswordRevoked records a revoked CalDAV app password.
 func AppPasswordRevoked(userID, id, name string) Event {
 	return ev(AppPasswordRevokedName, Success, userID, "", "app_password_id", id, "app_password_name", name)
@@ -575,6 +595,12 @@ func CalendarEventChanged(userID, connID, provider, action, tokenID string) Even
 		return ev(CalendarEventChangedName, Success, userID, "", "connection_id", connID, "provider", provider, "event_action", action, "token_id", tokenID)
 	}
 	return ev(CalendarEventChangedName, Success, userID, "", "connection_id", connID, "provider", provider, "event_action", action)
+}
+
+// ContactsRead records an address book read for import: how many contacts and
+// the connection, "" for typed credentials; never a name or an address.
+func ContactsRead(userID, connID string, contacts int) Event {
+	return ev(ContactsReadName, Success, userID, "", "connection_id", connID, "count", strconv.Itoa(contacts))
 }
 
 // CalendarConnectionDeleted records a deleted calendar connection (its secret removed).

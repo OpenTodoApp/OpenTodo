@@ -2,7 +2,7 @@
 // Declare a field in internal/sync/ops.go, then run
 // UPDATE_OP_SCHEMA=1 go test ./internal/sync -run TestGeneratedOpSchema
 import type {
-  Attachment, Comment, CustomTheme, Due, Entity, FieldDef, Form, FormAccent, FormField, FormPresets, Frame, Geo, Goal, GoalLink, GoalMetricEntry, HabitTally, Label, MemoryItem, Note, Objective, OnDropRule, Origin, Place, Priority, Project, ProjectPrefs, Reminder, ReminderKind, Requester, Resurface, Review, RoutineStep, Rule, RuleActions, RuleCondition, RuleTrigger, Section, Slot, SplitFrom, Task, TaskLocation, ThemeDocument, TimeEntry, UserPrefs, View,
+  Attachment, Circle, Comment, CustomTheme, Due, Entity, FieldDef, Form, FormAccent, FormField, FormPresets, Frame, Geo, Goal, GoalLink, GoalMetricEntry, HabitTally, Label, MemoryItem, Note, Objective, OnDropRule, Origin, Person, PersonDate, PersonDetail, PersonLink, PersonTie, PersonWay, Place, Priority, Project, ProjectPrefs, Reminder, ReminderKind, Requester, Resurface, Review, RoutineStep, Rule, RuleActions, RuleCondition, RuleTrigger, Section, Slot, SplitFrom, Task, TaskLocation, ThemeDocument, TimeBlock, TimeEntry, UserPrefs, View,
 } from '../lib/types'
 
 /**
@@ -102,6 +102,13 @@ export interface TaskFields {
   /** Duration estimate in minutes (OpenSpec change nlp-quick-add); additive. */
   estimate_minutes?: number | null
   /**
+   * The task's time blocks besides the one at its due time and estimate
+   * (OpenSpec change task-time-blocks, design D1): [{date, time, minutes}],
+   * one whole-list register. Clients keep the latest block as the due (D2);
+   * readers draw the due block and every entry. Not content; additive.
+   */
+  time_blocks?: TimeBlock[]
+  /**
    * The day the task must be finished by, separate from the planned due
    * date (OpenSpec change deadlines); additive.
    */
@@ -167,6 +174,15 @@ export interface TaskFields {
    */
   blocked_by?: string[]
   /**
+   * The calendar event the task follows (OpenSpec change event-linked-tasks,
+   * design D1, D2): the event's opaque link id served with each cached event,
+   * and the event's start as wall time ("YYYY-MM-DD" or "YYYY-MM-DDTHH:MM")
+   * when the task's dates were last aligned with it. The server moves the
+   * task when the event moves (internal/eventlink). Not content; additive.
+   */
+  event_link?: string | null
+  event_at?: string | null
+  /**
    * The members an @mention in the notes names (OpenSpec change
    * editor-everywhere, design D7): written with notes_doc, filtered to
    * current members of the task's shared project at receipt, plaintext.
@@ -205,6 +221,22 @@ export interface TaskFields {
    */
   assignee_id?: string | null
   /**
+   * The other people assigned besides assignee_id (OpenSpec change
+   * multiple-assignees, design D1): plaintext member ids written as one whole
+   * list, checked against membership at receipt like the assignee. The task's
+   * people are the union; an older client that knows only assignee_id leaves it.
+   */
+  co_assignees?: string[]
+  /**
+   * Someone outside the app the task waits on (OpenSpec change
+   * people-outside-the-app, design D1): a name the user typed, "" for none.
+   * User-written text, so content (encrypted with the title); never a member,
+   * never contacted. waiting_since is the day it was set, for "waiting 3d";
+   * a date, not content. Both additive.
+   */
+  waiting_on?: string
+  waiting_since?: string | null
+  /**
    * Section of the task's project or null (OpenSpec change board-view);
    * additive. A reference to a deleted, foreign or unknown section is a
    * display rule on clients ("No section"), never rejected on the sync path.
@@ -228,6 +260,12 @@ export interface TaskFields {
   habit?: boolean
   skipped?: boolean
   /**
+   * Avoidance habits (habit-avoidance D1): habit_mode is "" (build, default)
+   * or "avoid"; slipped marks an occurrence record logged as a slip. Not content; additive.
+   */
+  habit_mode?: string
+  slipped?: boolean
+  /**
    * The habit's tiny version and anchor (OpenSpec change habits-home,
    * design D5): the two-minute version that still counts ("One page") and
    * the moment it follows ("After dinner"). User-written text, so content;
@@ -249,6 +287,13 @@ export interface TaskFields {
    * colours; additive.
    */
   habit_color?: string
+  /**
+   * The task's cover on a board with covers on (OpenSpec change board-covers,
+   * design D2): "" for its first image attachment, an attachment id, or
+   * "none". An id that names no image of the task reads as "". Not user
+   * text, so not content; additive.
+   */
+  cover?: string
   /**
    * habit-targets D1: check-ins a period needs (0 none, at most 31) and
    * the period ("", "week", "month"). Not content.
@@ -284,6 +329,13 @@ export interface TaskFields {
    * completed_at; ApplyStrict fills it in for server-side completions.
    */
   completed_by?: string | null
+  /**
+   * Account id of whoever created the task, or null when unknown (OpenSpec
+   * change task-created-by, design D1); additive. Written in the creating
+   * batch (devices, ApplyStrict's StampCreatedBy) and never changed after
+   * (checkCreatedBy). Records and split pieces copy their series' value.
+   */
+  created_by?: string | null
   /**
    * Where the task came from (OpenSpec change task-origin): one whole-value
    * register like due, so concurrent origins never mix; additive.
@@ -372,9 +424,10 @@ export interface SectionFields {
  * field: a custom field definition of one project (OpenSpec change
  * custom-fields, design D1). Like a section it lives in its project's sharing
  * scope and project_id never changes after creation; type is fixed too (the
- * REST API refuses a change). type is text|number|date|choice|link|checkbox,
+ * REST API refuses a change). type is text|number|date|choice|choices|link|checkbox,
  * carried as a string so a later type is additive; options holds a choice
- * field's options, one per line. Values live on the task as `fields.<id>`.
+ * or multiple choice field's options, one per line. Values live on the task
+ * as `fields.<id>`; a multiple choice value is its chosen options, one per line.
  * A row written before a field existed lacks it, so every field is optional here; the entity type may require it.
  */
 export interface FieldDefFields {
@@ -512,6 +565,12 @@ export interface LabelFields {
   name?: string
   color?: string
   position?: number
+  /**
+   * A name from the icon catalogue, or null for the colour dot (OpenSpec
+   * change label-icons, design D1). Not user text, so not content. Sync
+   * checks the kind only; REST and the agent tools check iconset.Valid.
+   */
+  icon?: string | null
   created_at?: number
   deleted_at?: number | null
   /** Workspace of the label, null for the default (OpenSpec change workspaces). */
@@ -528,6 +587,16 @@ export interface LabelFields {
   /** The label page's row layout (row-layouts D1); "" follows the account's. */
   row_layout?: string
   hidden_props?: string[]
+  /**
+   * Where tasks without a value go under a date order (GitHub issue #3264): "first",
+   * or "" and anything else for last. An enumeration as a string, like sort_dir.
+   */
+  undated?: string
+  /**
+   * Completed tasks at the end of the label's page (completed-everywhere
+   * D1): "shown" or "hidden"; "" or an unknown value reads as shown.
+   */
+  completed?: string
   /**
    * The label page's own manual order (OpenSpec change view-manual-order,
    * design D1, D2): the ids of the tasks placed by hand, in order; tasks
@@ -564,6 +633,11 @@ export interface ViewFields {
   layout?: string
   show_completed?: boolean
   hidden_props?: string[]
+  /**
+   * Where tasks without a value go under a date order (GitHub issue #3264):
+   * "first", or "" for last.
+   */
+  undated?: string
   /**
    * The view's row layout (row-layouts D1): "line" or "detailed"; "" follows
    * the account's choice (user_prefs.row_layout).
@@ -953,6 +1027,11 @@ export interface ProjectPrefsFields {
   row_layout?: string
   hidden_props?: string[]
   /**
+   * Where tasks without a value go under a date order (GitHub issue #3264): "first",
+   * or "" and anything else for last. An enumeration as a string, like sort_dir.
+   */
+  undated?: string
+  /**
    * How often this user reviews the project in the weekly review's walk
    * (OpenSpec change project-review-cadence, design D2): "week", "2weeks",
    * "month", "quarter" or "paused"; empty, missing or unknown reads as week.
@@ -966,11 +1045,31 @@ export interface ProjectPrefsFields {
    */
   card_notes?: boolean
   /**
+   * The project board's picture covers (OpenSpec change board-covers, design
+   * D1): "Show covers on cards" in the board's page menu. Personal like
+   * card_notes, also on a shared project; missing reads as off.
+   */
+  card_covers?: boolean
+  /**
    * Include sub-projects (OpenSpec change project-include-subprojects,
    * GitHub issue #3102): the project's List also shows the open tasks of
    * every sub-project at any depth. Personal like the row; missing reads as off.
    */
   sub_projects?: boolean
+  /**
+   * Completed tasks of the project's page (OpenSpec change
+   * completed-everywhere, design D1): "shown" or "hidden"; "" or an unknown
+   * value reads as shown in the list and hidden on the board.
+   */
+  completed?: string
+  /** Keep completed tasks in place in the list: "on" or "off"; "" reads as off. */
+  completed_in_place?: string
+  /**
+   * Notify me of changes (OpenSpec change shared-list-alerts, design D1):
+   * the server tells this user when someone else changes the tasks of this
+   * shared project. Personal like the row; missing reads as off.
+   */
+  notify_changes?: boolean
 }
 
 /**
@@ -978,7 +1077,7 @@ export interface ProjectPrefsFields {
  * `date-time-preferences`, design D1). Clients write a single row with the
  * entityId "me"; like every entity without a project it resolves to the
  * author's personal scope, so each user's "me" row stays separate. Values are
- * enumerations carried as strings (date_format: system|day-month|month-day|iso,
+ * enumerations carried as strings (date_format: system|day-month|day-month-dots|month-day|iso,
  * time_format: system|12h|24h, week_start: system|mon|sun|sat); clients read
  * an unknown value as "system", so new values stay additive.
  * A row written before a field existed lacks it, so every field is optional here; the entity type may require it.
@@ -1037,6 +1136,12 @@ export interface UserPrefsFields {
    * Clients ignore entries of an unknown kind or whose item is missing.
    */
   favourites?: string
+  /**
+   * The person's other apps of the family (OpenSpec change your-apps, design
+   * D2): "" or a JSON array of {app, url, by, off} (apps.go, lib/apps.ts), a
+   * setting and never content. Clients keep the entries they do not know.
+   */
+  apps?: string
   /**
    * The first-run card (ux-overhaul, first-run): "done" once the account has
    * finished or skipped it, so a second device does not show it again after sync.
@@ -1124,6 +1229,11 @@ export interface UserPrefsFields {
    */
   complete_subtasks?: string
   /**
+   * complete_parent "auto" completes a parent with its last open subtask
+   * (complete-parent-with-last-subtask); anything else offers it.
+   */
+  complete_parent?: string
+  /**
    * The day pages' briefing (OpenSpec change briefing-links, design D4):
    * "hidden" hides it on Today and Upcoming; clients read an empty or
    * unknown value as shown.
@@ -1141,6 +1251,26 @@ export interface UserPrefsFields {
    * read an empty or unknown value as the server's default and keep it.
    */
   row_click?: string
+  /**
+   * With tasks opening in the side panel, whether a double-click or Enter
+   * on the task the panel shows opens its page (GitHub issue #3311): ""
+   * opens it, "never" keeps the task in the panel; clients read an
+   * unknown value as "" and keep it.
+   */
+  panel_page?: string
+  /**
+   * A saved view whose open tasks Today also lists, as a group under the
+   * focus (GitHub issue #3273, OpenSpec change today-also-shows): a view
+   * id, "" for none; clients read an unknown or deleted view as none.
+   */
+  today_view?: string
+  /**
+   * A task due today with a start time later today waits for it before
+   * Today lists it (GitHub issue #3195, OpenSpec change
+   * start-time-due-today): "on"; "" (the default) lists it all day.
+   * Clients read an unknown value as "".
+   */
+  start_time_hold?: string
   /**
    * The account's task row layout (OpenSpec change row-layouts, design
    * D1): "line" or "detailed", the layout of every list without its own
@@ -1199,6 +1329,24 @@ export interface UserPrefsFields {
    */
   sidebar_order?: string
   /**
+   * The phone tab bar's four places (OpenSpec change tab-bar-places, design
+   * D2): a comma-separated list of inbox, today, upcoming, anytime,
+   * calendar, projects, notes, habits, view:<id> or project:<id>. Empty is
+   * the default bar; clients show an unknown or unavailable entry as the
+   * first default place the bar lacks, and keep the stored value.
+   */
+  tab_bar?: string
+  /**
+   * The fields of a task and how they show (OpenSpec change task-fields,
+   * design D1): a comma-separated list of do, sector, start, deadline,
+   * reminder, repeat, priority, estimate, energy, assignee, blocked-by,
+   * location, labels, project, section and parent in the person's order,
+   * each prefixed "+" (always shown), "-" (hidden from Add) or nothing (shown
+   * once set). Empty is the default layout; clients ignore and keep ids they
+   * do not know. Settings, never content: not encrypted.
+   */
+  task_fields?: string
+  /**
    * Countdown presets (OpenSpec change focus-everywhere, design D5): a
    * comma-separated list of up to four whole minutes (5-180) shown as
    * chips in the Countdown dialog; clients read an empty or unreadable
@@ -1253,6 +1401,17 @@ export interface UserPrefsFields {
    * companion and first and as hidden in lists.
    */
   today_done?: string
+  /**
+   * Completed tasks at the end of the other built-in lists and of every
+   * place's page (OpenSpec change completed-everywhere, design D1): "shown"
+   * or "hidden"; "" or an unknown value reads as shown. Never content.
+   */
+  inbox_done?: string
+  upcoming_done?: string
+  anytime_done?: string
+  someday_done?: string
+  assigned_done?: string
+  place_done?: string
   /**
    * Today's focus style (OpenSpec change bento-daily-check, design D4):
    * "bento" makes the focus a Large, a Medium and a Small slot; empty or
@@ -1319,6 +1478,12 @@ export interface UserPrefsFields {
    * and trackers; "" or any unknown value means off (unknown preserved).
    */
   goals?: string
+  /**
+   * People (OpenSpec change people, design D1): "on" shows the People space
+   * and offers saved people in the assignee picker; "" or any unknown value
+   * means off (unknown preserved).
+   */
+  people?: string
   /**
    * Full task titles (OpenSpec change full-task-titles, design D1): "on"
    * shows every task title in list rows, on board cards and in Today in
@@ -1402,6 +1567,18 @@ export interface UserPrefsFields {
   inbox_sort_dir?: string
   inbox_row_layout?: string
   inbox_hidden_props?: string[]
+  /** The Inbox's undated tasks under a date order, as a project's undated. */
+  inbox_undated?: string
+  /**
+   * Anytime's Nest subtasks (OpenSpec change nest-subtasks-more-views): "nested"
+   * lists a subtask under its parent in the same project group; anything else
+   * reads as flat. Settings, never content.
+   */
+  anytime_subtasks?: string
+  /** Someday's Nest subtasks: "nested" or flat, as anytime_subtasks. */
+  someday_subtasks?: string
+  /** Assigned to me's Nest subtasks: "nested" or flat, as anytime_subtasks. */
+  assigned_subtasks?: string
   /**
    * The person's names for the four priority levels (OpenSpec change
    * priority-names, design D1): one field per level so two devices
@@ -1442,6 +1619,26 @@ export interface UserPrefsFields {
    * array of ids, "" for none. Malformed reads as none. Not content.
    */
   all_workspaces_hidden?: string
+  /**
+   * Priority names per workspace (OpenSpec change
+   * priority-names-per-workspace, design D1): a JSON object from workspace
+   * id to the four names ["p1","p2","p3","p4"]; "" in a slot inherits
+   * priority_name_<n>, "" for none. Clients read a malformed value as none,
+   * keep the ids they do not know and drop all-empty entries. User-written
+   * text (e2ee.ContentFields).
+   */
+  workspace_priority_names?: string
+  /**
+   * The person's look per workspace (OpenSpec change workspace-look, design
+   * D2): workspace_themes is a JSON object from workspace id to
+   * {"light","dark"} theme choices (values as theme_light/theme_dark), a
+   * side left out following Appearance; not content, like the theme
+   * choices. workspace_titles maps a workspace id to the browser tab
+   * title; not content either, like the workspace names it stands for, which
+   * the server holds in plain text. "" or malformed reads as none.
+   */
+  workspace_themes?: string
+  workspace_titles?: string
   /**
    * The away period (OpenSpec change away-periods, design D3): "" or
    * "YYYY-MM-DD..YYYY-MM-DD", inclusive, followed by " quiet" when
@@ -1560,6 +1757,122 @@ export interface GoalMetricEntryFields {
 }
 
 /**
+ * person: someone in the user's life (OpenSpec change people, design D1), who
+ * has no account here and is never contacted. Personal scope, unique id on
+ * the server.
+ * A row written before a field existed lacks it, so every field is optional here; the entity type may require it.
+ */
+export interface PersonFields {
+  /** One line of 1 to 80 characters (ciphertext for an encrypted account). */
+  name?: string
+  nickname?: string
+  /** How to reach them: [{kind, label, value}], one whole value. */
+  ways?: PersonWay[] | string
+  about?: string
+  remember?: string
+  pinned?: boolean
+  /** Out of the lists, with everything kept (OpenSpec change people-archive, D1). */
+  archived?: boolean
+  /** "" while they live, else the day or year they died, or "yes" when it is not known. */
+  died_on?: string
+  /** Kept out of anything but the user's own devices (people D4). */
+  private?: boolean
+  /**
+   * Days that come round every year: [{kind, label, date}], one whole value
+   * (OpenSpec change people-in-touch, design D1).
+   */
+  dates?: PersonDate[] | string
+  gifts?: string
+  /** The circles they are in; an id without a live circle is ignored. */
+  circle_ids?: string[]
+  /**
+   * The people merged into this one, so that a link to one of them still leads
+   * here, and those the user said are somebody else (OpenSpec change people-merge, D3).
+   */
+  merged_ids?: string[]
+  distinct_ids?: string[]
+  /**
+   * How often to hear from them in days, whatever their circles say: 0 for never,
+   * null for as their circles (OpenSpec change people-rhythm, D1).
+   */
+  every?: number | null
+  /** The day the user last heard from them, and until when not to say it is time to. */
+  heard_on?: string | null
+  quiet_until?: string | null
+  /** The town they live in and their IANA time zone, "" for none (OpenSpec change people-orbit, D1). */
+  lives_in?: string
+  timezone?: string
+  /** The user's own lines about them: [{label, value}], one whole value. */
+  details?: PersonDetail[] | string
+  /**
+   * The card as a contacts app sent it, so that what OpenTodo has no place for goes
+   * back to it: {name, uid, lines}, "" for none (OpenSpec change people-on-phone, D3).
+   */
+  card?: string
+  position?: number
+  created_at?: number
+  deleted_at?: number | null
+}
+
+/**
+ * circle: a group of people, with how often to hear from them (OpenSpec change
+ * people-in-touch, design D1). Personal like a person, with ids unique on the server.
+ * A row written before a field existed lacks it, so every field is optional here; the entity type may require it.
+ */
+export interface CircleFields {
+  /** One line of 1 to 80 characters (ciphertext for an encrypted account). */
+  name?: string
+  color?: string
+  /** The rhythm in days, 0 for none. */
+  every?: number
+  /**
+   * Who is in it by themselves, as a JSON object of conditions that must all hold
+   * (OpenSpec change people-smart, design D1); "" for a circle filled by hand.
+   */
+  rule?: string
+  position?: number
+  created_at?: number
+  deleted_at?: number | null
+}
+
+/**
+ * person_link: joins a person and a task (people D1). Personal, so members of
+ * the task's project never see it; its id is derived from the pair.
+ * A row written before a field existed lacks it, so every field is optional here; the entity type may require it.
+ */
+export interface PersonLinkFields {
+  person_id?: string
+  task_id?: string
+  /**
+   * "waiting", "talk", "about", "lent" or "borrowed", or "day" for the yearly task of one of their
+   * days (people-day-reminders D1); clients ignore any other value and keep it.
+   */
+  role?: string
+  /**
+   * The name the task waited on when a "waiting" link was made: the link
+   * counts only while the task still waits on that name (people D2). On a
+   * "day" link the label of the day, empty for the birthday.
+   */
+  name?: string
+  created_at?: number
+  deleted_at?: number | null
+}
+
+/**
+ * person_tie: what other_id is to person_id, such as their sister (people-orbit
+ * D1). Personal; its id is derived from the pair, so two people have one tie.
+ * A row written before a field existed lacks it, so every field is optional here; the entity type may require it.
+ */
+export interface PersonTieFields {
+  person_id?: string
+  other_id?: string
+  /** A word of persons.TieKinds or the user's own. */
+  kind?: string
+  created_at?: number
+  deleted_at?: number | null
+}
+
+/**
  * memory: one fact the user told the in-app assistant to remember (OpenSpec
  * change assistant-memory, design D1), such as "Does not work on Fridays".
  * Personal like an objective, with ids unique on the server; sent with every
@@ -1655,7 +1968,7 @@ export const OP_DEFAULTS = {
     name: '', color: '#64748b', position: 0, archived: false, parent_id: null, created_at: 0, deleted_at: null, icon: null, description: '', notes_doc: '', workspace_id: null, flow_mode: '', status: '', reusable: false, aisles: false, no_next_action: false, billable: false, desk: false,
   } satisfies Omit<Project, 'id' | '_clock'>,
   task: {
-    title: '', description: '', project_id: null, parent_id: null, priority: 4, due: null, labels: [], position: 0, created_at: 0, completed_at: null, deleted_at: null, estimate_minutes: null, deadline: null, start: null, evening: false, start_time: null, span: false, day_part: null, energy: '', sector: '', flow_mode: '', blocked_by: [], note_mentions: [], rotation: [], recurrence: null, series_id: null, occurrence_date: null, split_from: null, assignee_id: null, section_id: null, ical_extra: null, notes_doc: '', habit: false, skipped: false, habit_tiny: '', habit_anchor: '', habit_graduated_at: null, habit_color: '', habit_target: 0, habit_period: '', habit_amount: 0, habit_step: 1, habit_unit: '', habit_ask: false, tiny: false, reopen_subtasks: false, completed_by: null, origin: null, location: null, sample: false, workspace_id: null, billable: false, billing_text: '', request_status: '', requester: null, fields: {}, appends: {},
+    title: '', description: '', project_id: null, parent_id: null, priority: 4, due: null, labels: [], position: 0, created_at: 0, completed_at: null, deleted_at: null, estimate_minutes: null, time_blocks: [], deadline: null, start: null, evening: false, start_time: null, span: false, day_part: null, energy: '', sector: '', flow_mode: '', blocked_by: [], event_link: null, event_at: null, note_mentions: [], rotation: [], recurrence: null, series_id: null, occurrence_date: null, split_from: null, assignee_id: null, co_assignees: [], waiting_on: '', waiting_since: null, section_id: null, ical_extra: null, notes_doc: '', habit: false, skipped: false, habit_mode: '', slipped: false, habit_tiny: '', habit_anchor: '', habit_graduated_at: null, habit_color: '', cover: '', habit_target: 0, habit_period: '', habit_amount: 0, habit_step: 1, habit_unit: '', habit_ask: false, tiny: false, reopen_subtasks: false, completed_by: null, created_by: null, origin: null, location: null, sample: false, workspace_id: null, billable: false, billing_text: '', request_status: '', requester: null, fields: {}, appends: {},
   } satisfies Omit<Task, 'id' | '_clock'>,
   section: {
     name: '', project_id: '', position: 0, created_at: 0, deleted_at: null, color: null, icon: null, flow_mode: '', aisle: null, archived_at: null,
@@ -1670,10 +1983,10 @@ export const OP_DEFAULTS = {
     title: '', notes_doc: '', description: '', project_id: null, labels: [], position: 0, created_at: 0, deleted_at: null, workspace_id: null, template: false, shelved_at: null, day: '', appends: {},
   } satisfies Omit<Note, 'id' | '_clock'>,
   label: {
-    name: '', color: '#64748b', position: 0, created_at: 0, deleted_at: null, workspace_id: null, group_by: '', sort_by: '', sort_dir: '', row_layout: '', hidden_props: [], manual_order: [],
+    name: '', color: '#64748b', position: 0, icon: null, created_at: 0, deleted_at: null, workspace_id: null, group_by: '', sort_by: '', sort_dir: '', row_layout: '', hidden_props: [], undated: '', completed: '', manual_order: [],
   } satisfies Omit<Label, 'id' | '_clock'>,
   view: {
-    name: '', query: '', kind: 'list', group_by: 'project', sort_by: 'due', sort_dir: 'asc', pinned: false, position: 0, color: '#64748b', panels: [], on_drop: null, layout: 'list', show_completed: false, hidden_props: [], row_layout: '', card_notes: false, subtasks: '', created_at: 0, deleted_at: null, workspace_id: null, icon: null, manual_order: [],
+    name: '', query: '', kind: 'list', group_by: 'project', sort_by: 'due', sort_dir: 'asc', pinned: false, position: 0, color: '#64748b', panels: [], on_drop: null, layout: 'list', show_completed: false, hidden_props: [], undated: '', row_layout: '', card_notes: false, subtasks: '', created_at: 0, deleted_at: null, workspace_id: null, icon: null, manual_order: [],
   } satisfies Omit<View, 'id' | '_clock'>,
   reminder: {
     task_id: '', kind: 'relative', offset_minutes: null, fire_at: null, delivered_at: null, dismissed_at: null, created_at: 0, deleted_at: null, radius_m: null, urgent: false, repeat_minutes: null,
@@ -1706,10 +2019,10 @@ export const OP_DEFAULTS = {
     name: '', address: '', geo: null, managed_by: '', position: 0, created_at: 0, deleted_at: null,
   } satisfies Omit<Place, 'id' | '_clock'>,
   project_prefs: {
-    feed_seen_at: 0, reviewed_at: 0, group_by: '', sort_by: '', sort_dir: '', row_layout: '', hidden_props: [], review_every: '', card_notes: false, sub_projects: false,
+    feed_seen_at: 0, reviewed_at: 0, group_by: '', sort_by: '', sort_dir: '', row_layout: '', hidden_props: [], undated: '', review_every: '', card_notes: false, card_covers: false, sub_projects: false, completed: '', completed_in_place: '', notify_changes: false,
   } satisfies Omit<ProjectPrefs, 'id' | '_clock'>,
   user_prefs: {
-    date_format: 'system', time_format: 'system', week_start: 'system', day_start: '', theme_mode: 'system', theme_accent: 'emerald', theme_accent_custom: '', theme_light: '', theme_dark: '', sidebar_destinations: '', density: '', row_detail: '', favourites: '', first_run: '', welcome: '', method_mode: '', time_sectors: '', start_checklist: '', tips: '', language: 'system', focus_mode: '', focus_auto_start: '', focus_sound: '', focus_work_minutes: 0, focus_short_break_minutes: 0, focus_long_break_minutes: 0, focus_long_break_every: 0, focus_break_after_minutes: 0, maps: '', haptics: '', completion_sound: '', reminder_sound: '', complete_subtasks: '', briefing: '', task_open: '', row_click: '', row_layout: '', today_events: '', today_assignees: '', upcoming_events: '', add_position: '', reminder_default_timed: '', reminder_default_dated: '', sidebar_counts: '', sidebar_order: '', focus_presets: '', focus_noise: '', focus_alert: '', focus_flow_ratio: 0, focus_run: '', day_parts: '', today_limit: 0, today_done: '', focus_style: '', energy: '', bento_order: '', formatting_toggle: '', routines_seen_at: 0, routines_hide_successes: '', upcoming_today: '', objectives: '', habits: '', goals: '', full_titles: '', priority_circle_style: '', deadline_dates: '', today_group_by: '', today_sort_by: '', today_manual_order: [], today_sort_dir: '', today_row_layout: '', today_hidden_props: [], today_subtasks: '', upcoming_sort_by: '', upcoming_sort_dir: '', upcoming_row_layout: '', upcoming_hidden_props: [], upcoming_subtasks: '', upcoming_later: '', inbox_group_by: '', inbox_sort_by: '', inbox_sort_dir: '', inbox_row_layout: '', inbox_hidden_props: [], priority_name_1: '', priority_name_2: '', priority_name_3: '', priority_name_4: '', notes_per_day: 5, daily_notes: false, daily_notes_project: '', daily_notes_template: '', app_link_schemes: '', calendars_hidden: '', all_workspaces_hidden: '', away: '', quick_filters: '', quick_queries: '', billing: '', billing_snippets: '', unlinked_mentions: '',
+    date_format: 'system', time_format: 'system', week_start: 'system', day_start: '', theme_mode: 'system', theme_accent: 'emerald', theme_accent_custom: '', theme_light: '', theme_dark: '', sidebar_destinations: '', density: '', row_detail: '', favourites: '', apps: '', first_run: '', welcome: '', method_mode: '', time_sectors: '', start_checklist: '', tips: '', language: 'system', focus_mode: '', focus_auto_start: '', focus_sound: '', focus_work_minutes: 0, focus_short_break_minutes: 0, focus_long_break_minutes: 0, focus_long_break_every: 0, focus_break_after_minutes: 0, maps: '', haptics: '', completion_sound: '', reminder_sound: '', complete_subtasks: '', complete_parent: '', briefing: '', task_open: '', row_click: '', panel_page: '', today_view: '', start_time_hold: '', row_layout: '', today_events: '', today_assignees: '', upcoming_events: '', add_position: '', reminder_default_timed: '', reminder_default_dated: '', sidebar_counts: '', sidebar_order: '', tab_bar: '', task_fields: '', focus_presets: '', focus_noise: '', focus_alert: '', focus_flow_ratio: 0, focus_run: '', day_parts: '', today_limit: 0, today_done: '', inbox_done: '', upcoming_done: '', anytime_done: '', someday_done: '', assigned_done: '', place_done: '', focus_style: '', energy: '', bento_order: '', formatting_toggle: '', routines_seen_at: 0, routines_hide_successes: '', upcoming_today: '', objectives: '', habits: '', goals: '', people: '', full_titles: '', priority_circle_style: '', deadline_dates: '', today_group_by: '', today_sort_by: '', today_manual_order: [], today_sort_dir: '', today_row_layout: '', today_hidden_props: [], today_subtasks: '', upcoming_sort_by: '', upcoming_sort_dir: '', upcoming_row_layout: '', upcoming_hidden_props: [], upcoming_subtasks: '', upcoming_later: '', inbox_group_by: '', inbox_sort_by: '', inbox_sort_dir: '', inbox_row_layout: '', inbox_hidden_props: [], inbox_undated: '', anytime_subtasks: '', someday_subtasks: '', assigned_subtasks: '', priority_name_1: '', priority_name_2: '', priority_name_3: '', priority_name_4: '', notes_per_day: 5, daily_notes: false, daily_notes_project: '', daily_notes_template: '', app_link_schemes: '', calendars_hidden: '', all_workspaces_hidden: '', workspace_priority_names: '', workspace_themes: '', workspace_titles: '', away: '', quick_filters: '', quick_queries: '', billing: '', billing_snippets: '', unlinked_mentions: '',
   } satisfies Omit<UserPrefs, 'id' | '_clock'>,
   objective: {
     title: '', period: '', position: 0, done_at: 0, created_at: 0, deleted_at: null,
@@ -1723,6 +2036,18 @@ export const OP_DEFAULTS = {
   goal_metric_entry: {
     goal_id: '', date: null, value: 0, note: '', position: 0, created_at: 0, deleted_at: null,
   } satisfies Omit<GoalMetricEntry, 'id' | '_clock'>,
+  person: {
+    name: '', nickname: '', ways: [], about: '', remember: '', pinned: false, archived: false, died_on: '', private: false, dates: [], gifts: '', circle_ids: [], merged_ids: [], distinct_ids: [], every: null, heard_on: null, quiet_until: null, lives_in: '', timezone: '', details: [], card: '', position: 0, created_at: 0, deleted_at: null,
+  } satisfies Omit<Person, 'id' | '_clock'>,
+  circle: {
+    name: '', color: '', every: 0, rule: '', position: 0, created_at: 0, deleted_at: null,
+  } satisfies Omit<Circle, 'id' | '_clock'>,
+  person_link: {
+    person_id: '', task_id: '', role: '', name: '', created_at: 0, deleted_at: null,
+  } satisfies Omit<PersonLink, 'id' | '_clock'>,
+  person_tie: {
+    person_id: '', other_id: '', kind: '', created_at: 0, deleted_at: null,
+  } satisfies Omit<PersonTie, 'id' | '_clock'>,
   memory: {
     text: '', position: 0, created_at: 0, deleted_at: null,
   } satisfies Omit<MemoryItem, 'id' | '_clock'>,
@@ -1737,7 +2062,7 @@ export const OP_DEFAULTS = {
 /** User-written fields a device encrypts for an account with end-to-end encryption (e2ee D2). */
 export const OP_CONTENT_FIELDS: Partial<Record<Entity, readonly string[]>> = {
   project: ['name', 'description', 'notes_doc'],
-  task: ['title', 'description', 'ical_extra', 'notes_doc', 'habit_tiny', 'habit_anchor', 'habit_unit', 'origin', 'location', 'billing_text', 'requester'],
+  task: ['title', 'description', 'waiting_on', 'ical_extra', 'notes_doc', 'habit_tiny', 'habit_anchor', 'habit_unit', 'origin', 'location', 'billing_text', 'requester'],
   section: ['name'],
   field: ['name', 'options', 'default_value'],
   form: ['name', 'fields', 'confirmation', 'brand', 'intro'],
@@ -1751,10 +2076,14 @@ export const OP_CONTENT_FIELDS: Partial<Record<Entity, readonly string[]>> = {
   frame: ['title'],
   slot: ['title'],
   place: ['name', 'address', 'geo'],
-  user_prefs: ['priority_name_1', 'priority_name_2', 'priority_name_3', 'priority_name_4', 'app_link_schemes', 'quick_queries', 'billing_snippets'],
+  user_prefs: ['priority_name_1', 'priority_name_2', 'priority_name_3', 'priority_name_4', 'app_link_schemes', 'workspace_priority_names', 'quick_queries', 'billing_snippets'],
   objective: ['title'],
   goal: ['title', 'metric_unit'],
   goal_metric_entry: ['note'],
+  person: ['name', 'nickname', 'ways', 'about', 'remember', 'died_on', 'dates', 'gifts', 'lives_in', 'timezone', 'details', 'card'],
+  circle: ['name', 'rule'],
+  person_link: ['name'],
+  person_tie: ['kind'],
   memory: ['text'],
   review: ['tomorrow_note'],
 }

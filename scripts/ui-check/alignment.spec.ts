@@ -113,19 +113,18 @@ test('slots line up when values are missing, on the title\'s first baseline', as
 const ONE_LINE = ['every-metadata', 'project-icons', 'time-column', 'with-origins', 'imported-origins', 'labels', 'labels-and-project', 'read-only', 'chips', 'slot-grid']
 for (const [scale, tolerance] of [[1, 0.5], [2, 0.25], [3, 0.25]] as const) {
   for (const wide of [true, false]) {
-    test(`every element of a row's first line is centred on it, ${wide ? 'in the property column' : 'on a narrower row'}, at ${scale}x`, async ({ browser }) => {
-      const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: scale })
-      const page = await context.newPage()
-      await watchStory(page)
-      const off: string[] = []
-      // SlotGrid's list is wide enough for the property column: it has no narrower row.
-      for (const story of ONE_LINE.filter((s) => wide || s !== 'slot-grid')) {
+    // SlotGrid's list is wide enough for the property column: it has no narrower row.
+    for (const story of ONE_LINE.filter((s) => wide || s !== 'slot-grid')) {
+      test(`${story}: every element of a row's first line is centred on it, ${wide ? 'in the property column' : 'on a narrower row'}, at ${scale}x`, async ({ browser }) => {
+        const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: scale })
+        const page = await context.newPage()
+        await watchStory(page)
         await page.goto(storyPath(`screens-task-row--${story}`, 'theme:light'))
         await page.locator('li[data-task-id]').first().waitFor()
         // The stories' lists are 42 rem wide, so a row is just under the property column's 40 rem.
         if (wide) await page.addStyleTag({ content: 'ul { max-width: none !important; }' })
         await waitForStory(page)
-        off.push(...await page.evaluate(async ({ story, wide, tolerance }) => {
+        const off = await page.evaluate(async ({ story, wide, tolerance }) => {
           const CAP = 0.727 // the cap height of the app's font, OpenTodo Inter, in em
           const R = (e: Element) => e.getBoundingClientRect()
           const frame = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
@@ -173,10 +172,10 @@ for (const [scale, tolerance] of [[1, 0.5], [2, 0.25], [3, 0.25]] as const) {
             }
           }
           return out
-        }, { story, wide, tolerance }))
-      }
-      await context.close()
-      expect(off).toEqual([])
-    })
+        }, { story, wide, tolerance })
+        await context.close()
+        expect(off).toEqual([])
+      })
+    }
   }
 }

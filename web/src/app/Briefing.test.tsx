@@ -99,6 +99,6 @@ describe('briefing wording', () => {
   it('in Italian the same facts read in Italian; the task titles stay as written', async () => {
     await applyLanguagePreference('it', ['en-US'])
     expect(text(THREE).textContent).toBe('Oggi contano tre cose. Renew the passport è in ritardo di 2 giorni, venerdì è già al completo e Mia ha risposto su Boiler.')
-    expect(text({ mode: 'today', open: 5, planned: 540, facts: [{ kind: 'overfull', planned: 540, dayLength: 480 }] }).textContent).toBe('Oggi conta una cosa. Oggi hai 9h di lavoro, più della tua giornata di 8h.')
+    expect(text({ mode: 'today', open: 5, planned: 540, facts: [{ kind: 'overfull', planned: 540, dayLength: 480 }] }).textContent).toBe('Oggi conta una cosa. Oggi hai 9 h di lavoro, più della tua giornata di 8 h.')
   })
 })

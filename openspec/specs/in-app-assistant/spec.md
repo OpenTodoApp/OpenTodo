@@ -826,11 +826,11 @@ For an encrypted account using the on-device assistant, the composer SHALL offer
 - **WHEN** the device's model server refuses the image part
 - **THEN** the answer says the model on this device does not read photos and the message's text can be sent without them
 
-### Requirement: Ramble from the command palette
-Where the assistant is available to the user, the command palette SHALL offer "Ramble into tasks", which SHALL open the assistant (the page's composer when the Assistant page is open, otherwise the panel, a full-screen sheet on a phone) with the `capture` skill chosen and, when voice capture is on for the device, the microphone listening. It SHALL have no default keyboard shortcut and SHALL add no sidebar destination. Where the assistant is not available, the entry SHALL NOT be listed.
+### Requirement: Talk it into tasks from the command palette
+Where the assistant is available to the user, the command palette SHALL offer "Talk it into tasks", found also by the search word "ramble", which SHALL open the assistant (the page's composer when the Assistant page is open, otherwise the panel, a full-screen sheet on a phone) with the `capture` skill chosen and, when voice capture is on for the device, the microphone listening. It SHALL have no default keyboard shortcut and SHALL add no sidebar destination. Where the assistant is not available, the entry SHALL NOT be listed.
 
 #### Scenario: Ramble from the palette
-- **WHEN** a user with the assistant and voice capture on opens the command palette and chooses "Ramble into tasks"
+- **WHEN** a user with the assistant and voice capture on opens the command palette and chooses "Talk it into tasks"
 - **THEN** the panel opens with "Turn this into tasks" chosen and the microphone listening
 
 #### Scenario: Voice capture off
@@ -839,7 +839,11 @@ Where the assistant is available to the user, the command palette SHALL offer "R
 
 #### Scenario: No assistant
 - **WHEN** the assistant is off on the server
-- **THEN** the palette lists no "Ramble into tasks"
+- **THEN** the palette lists no "Talk it into tasks"
+
+#### Scenario: The old word still finds it
+- **WHEN** a user with the assistant types "ramble" in the command palette
+- **THEN** "Talk it into tasks" is listed
 
 ### Requirement: Assistant consent covers routines
 The consent disclosure, for the server's assistant and for the on-device assistant, SHALL say that routines with AI steps send their inputs to the provider on schedule or on events, while the user may not be present, and which fields may be sent. Accepting it SHALL record consent for routines with the disclosure's version through `PUT /api/v1/me/assistant`; without it AI steps SHALL be unavailable with reason `ai_no_consent`, while the user's other assistant use keeps its existing consent. Routine AI calls SHALL use the assistant's provider and key rules, model response checks and prompt-injection defences, SHALL offer the model no tools, and SHALL be recorded in the user's usage tagged `routine` and counted toward the monthly allowance.
@@ -1014,3 +1018,18 @@ When a provider refuses a Chat Completions request that carries a token limit wi
 #### Scenario: On the device
 - **WHEN** an encrypted account's device set up with a compatible endpoint runs a turn and the endpoint answers the same 400
 - **THEN** the device sends the request again with `max_completion_tokens` and the turn is answered
+
+### Requirement: Gateways that refuse usage reporting
+When a provider refuses a Chat Completions request with HTTP 400 and an error whose `param` is `stream_options` or starts with `stream_options`, the server and the on-device assistant SHALL send the same request once more without `stream_options`, and SHALL keep that form for the rest of the turn or connection test; the answer then carries no token counts. Like the `max_tokens` and `reasoning_effort` retries, it happens at most once per turn, in any order with them, and does not use up a retry of a rate-limited or failed request. When a refused request is reported, its message SHALL name the parameter the provider's error names, as `(parameter <name>)`, only when the name is 1 to 64 letters, digits, `_`, `.`, `[` or `]`; the provider's own message SHALL never be shown. **Test connection** SHALL show the HTTP status beside the error's code. It needs no setting and reads no data, so it has no offline or convergence behaviour of its own.
+
+#### Scenario: A gateway that refuses stream_options
+- **WHEN** the owner tests a compatible endpoint that answers 400 `{"error":{"type":"invalid_request_error","param":"stream_options"}}` to a request with `stream_options`
+- **THEN** the second request carries no `stream_options`, and **Test connection** passes
+
+#### Scenario: Another refused parameter
+- **WHEN** an endpoint answers 400 `{"error":{"message":"…","param":"tool_choice"}}` to every request
+- **THEN** **Test connection** shows "the provider refused the request (parameter tool_choice) (provider_error, HTTP 400)", without the provider's message
+
+#### Scenario: On the device
+- **WHEN** an encrypted account's device set up with a compatible endpoint runs a turn and the endpoint refuses `stream_options`
+- **THEN** the device sends the request again without it and the turn is answered

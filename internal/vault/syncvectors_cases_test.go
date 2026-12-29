@@ -146,6 +146,23 @@ var vxCases = []vxDef{
 			r.sync(vxOpts{name: "ticked"})
 			r.sync(vxOpts{name: "idle"})
 		}},
+	{name: "wont-do", desc: "a [-] line closes its task as won't do on its ❌ date; [-] on a recurring line skips the occurrence; won't do in the app is written [-] with ❌; [x] makes it done, [ ] reopens it (OpenSpec change wont-do)",
+		run: func(r *vxRec) {
+			home(r)
+			r.task("t-bins", "Bins", "", map[string]any{"due": map[string]any{"date": "2026-11-02"}, "recurrence": "every week"})
+			r.sync(vxOpts{name: "init", init: true, device: "vault:vectors"})
+			r.replace("Home.md", "- [ ] Water the plants", "- [-] Water the plants ❌ 2026-11-01")
+			r.replace("Home.md", "- [ ] Call the plumber", "- [-] Call the plumber")
+			r.replace("Inbox.md", "- [ ] Bins", "- [-] Bins")
+			r.write("Home.md", r.read("Home.md")+"- [-] Old idea ❌ 2026-03-01\n")
+			r.sync(vxOpts{name: "cancelled in the file"})
+			r.put("task", "t-rent", map[string]any{"completed_at": int64(1793610000000), "skipped": true})
+			r.sync(vxOpts{name: "won't do in the app"})
+			r.replace("Home.md", "- [-] Water the plants ❌ 2026-11-01", "- [x] Water the plants ✅ 2026-11-01")
+			r.replace("Home.md", "- [-] Call the plumber", "- [ ] Call the plumber")
+			r.sync(vxOpts{name: "done and reopened"})
+			r.sync(vxOpts{name: "idle"})
+		}},
 	{name: "recurrence-edits", desc: "a 🔁 rule written in the file is canonicalised; 'when done' reads as after completion; a rule that does not parse is reported",
 		run: func(r *vxRec) {
 			home(r)
@@ -446,5 +463,14 @@ var vxCases = []vxDef{
 			r.put("task", "t-call", map[string]any{"title": "Call the electrician"})
 			r.write("Home.md", r.read("Home.md")+"- [ ] Created ➕ 2026-10-30\n")
 			r.sync(vxOpts{name: "edits"})
+		}},
+	{name: "line-breaks", desc: "a line break in a task's title is a space in the file, and reading the file back changes nothing",
+		run: func(r *vxRec) {
+			home(r)
+			r.put("task", "t-rent", map[string]any{"title": "Pay rent\n\n- [ ] not a task"})
+			r.sync(vxOpts{name: "init", init: true, device: "vault:vectors"})
+			r.replace("Home.md", "- [ ] Water the plants", "- [x] Water the plants")
+			r.sync(vxOpts{name: "file changed"})
+			r.sync(vxOpts{name: "idle"})
 		}},
 }

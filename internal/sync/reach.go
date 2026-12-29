@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"maps"
+	"slices"
 	stdsync "sync"
 )
 
@@ -22,6 +23,7 @@ type reach struct {
 	order []string
 	mu    stdsync.Mutex
 	part  *Partition
+	apps  bool // may also write user_prefs.apps (WithAppsWrite)
 }
 
 // stale drops the placement after a write, so the request's later reads place
@@ -42,6 +44,16 @@ func WithReach(ctx context.Context, workspaces []string) context.Context {
 		}
 	}
 	return context.WithValue(ctx, reachKey{}, r)
+}
+
+// WithAppsWrite lets the writes of ctx, under a reach, also set the person's
+// list of apps (OpenSpec change your-apps, design D3) and no other preference.
+// Only the routes of an app's own entry use it: they build the op themselves.
+func WithAppsWrite(ctx context.Context) context.Context {
+	if r := reachOf(ctx); r != nil {
+		return context.WithValue(ctx, reachKey{}, &reach{in: r.in, order: r.order, apps: true})
+	}
+	return ctx
 }
 
 // Reached reports whether ctx is limited to workspaces.
@@ -82,30 +94,26 @@ func (s *Service) partition(ctx context.Context, r *reach, userID string) (*Part
 // deleted projects and tasks included.
 func (s *Service) buildPartition(ctx context.Context, userID string) (*Partition, error) {
 	base := context.WithoutCancel(context.WithValue(ctx, reachKey{}, nil))
-	p := &Partition{Known: map[string]bool{}, Projects: map[string]PartitionProject{}, Tasks: map[string]PartitionTask{}}
 	ws, err := s.workspacesAll(base, userID)
 	if err != nil {
 		return nil, err
-	}
-	for _, w := range ws {
-		p.Known[w.ID] = true
-		if w.Default {
-			p.Default = w.ID
-		}
 	}
 	projects, err := s.listEntitiesAll(base, userID, "project", true, nil, nil)
 	if err != nil {
 		return nil, err
 	}
-	for _, e := range projects {
-		p.Projects[e.String("id")] = PartitionProject{WorkspaceID: e.String("workspace_id"), ParentID: e.String("parent_id")}
-	}
 	tasks, err := s.listEntitiesAll(base, userID, "task", true, nil, nil)
 	if err != nil {
 		return nil, err
 	}
-	for _, e := range tasks {
-		p.Tasks[e.String("id")] = PartitionTask{WorkspaceID: e.String("workspace_id"), ProjectID: e.String("project_id"), ParentID: e.String("parent_id")}
+	notes, err := s.listEntitiesAll(base, userID, "note", true, nil, nil)
+	if err != nil {
+		return nil, err
+	}
+	p := NewPartition(ws, projects, tasks)
+	p.Notes = make(map[string]PartitionNote, len(notes))
+	for _, e := range notes {
+		p.Notes[e.String("id")] = PartitionNote{WorkspaceID: e.String("workspace_id"), ProjectID: e.String("project_id")}
 	}
 	return p, nil
 }
@@ -142,7 +150,13 @@ func workspaceOf(p *Partition, entity string, e Entity) string {
 		return p.Own(e.String("workspace_id"))
 	case "label", "view":
 		return p.Own(e.String("workspace_id"))
-	case "reminder", "comment", "attachment", "time_entry":
+	case "comment":
+		// A comment on a note's passage is where its note is (agent-note-comments).
+		if nid := e.String("note_id"); nid != "" {
+			return p.Note(nid)
+		}
+		return p.Task(e.String("task_id"))
+	case "reminder", "attachment", "time_entry":
 		return p.Task(e.String("task_id"))
 	case "habit_tally":
 		return p.Task(e.String("series_id"))
@@ -184,6 +198,39 @@ func (s *Service) filterReach(ctx context.Context, userID, entity string, list [
 	return out, nil
 }
 
+// LimitTaskReferences removes links to tasks outside a REST caller's reach.
+// A personal task can depend on a task in another personal workspace. Only
+// edit the response rows, never the stored dependencies.
+func (s *Service) LimitTaskReferences(ctx context.Context, userID string, rows []Entity) error {
+	r := reachOf(ctx)
+	if r == nil || len(rows) == 0 {
+		return nil
+	}
+	p, err := s.partition(ctx, r, userID)
+	if err != nil {
+		return err
+	}
+	hidden := func(id string) bool {
+		_, known := p.Tasks[id]
+		return !known || !r.in[p.Task(id)]
+	}
+	for _, row := range rows {
+		for _, key := range []string{"parent_id", "series_id"} {
+			if id := row.String(key); id != "" && hidden(id) {
+				delete(row, key)
+			}
+		}
+		if raw := row["blocked_by"]; !IsNull(raw) {
+			var ids []string
+			if err := json.Unmarshal(raw, &ids); err != nil {
+				return err
+			}
+			row["blocked_by"] = JSONOf(slices.DeleteFunc(ids, hidden))
+		}
+	}
+	return nil
+}
+
 // reachIDs are the ids of one kind ctx may read, deleted ones too.
 func (s *Service) reachIDs(ctx context.Context, userID, entity string) (map[string]bool, error) {
 	list, err := s.listEntities(ctx, userID, entity, true, nil, nil)
@@ -221,6 +268,9 @@ func (s *Service) checkReach(ctx context.Context, userID string, ops []Op) error
 	first := map[key]Op{}
 	var order []key
 	for _, op := range ops {
+		if r.apps && op.Entity == "user_prefs" && op.Field == "apps" {
+			continue
+		}
 		if reachReadable[op.Entity] {
 			return &RejectedError{Op: op, Reason: ReasonReachLimit}
 		}
@@ -243,9 +293,14 @@ func (s *Service) checkReach(ctx context.Context, userID string, ops []Op) error
 	}
 	// Place the batch's projects and tasks as it leaves them, then every entity.
 	part := *p
-	part.Projects, part.Tasks = maps.Clone(p.Projects), maps.Clone(p.Tasks)
+	part.Projects, part.Tasks, part.Notes = maps.Clone(p.Projects), maps.Clone(p.Tasks), maps.Clone(p.Notes)
+	if part.Notes == nil {
+		part.Notes = map[string]PartitionNote{}
+	}
 	for k, e := range after {
 		switch k.entity {
+		case "note":
+			part.Notes[k.id] = PartitionNote{WorkspaceID: e.String("workspace_id"), ProjectID: e.String("project_id")}
 		case "project":
 			part.Projects[k.id] = PartitionProject{WorkspaceID: e.String("workspace_id"), ParentID: e.String("parent_id")}
 		case "task":

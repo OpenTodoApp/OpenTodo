@@ -29,13 +29,36 @@ export interface TaskTrail {
   depth: number
 }
 
-let trail: TaskTrail | null = null
 /** A return in progress: the task to select and the scroll to restore once `from` shows. */
 let returning: { from: string; id: string; scroll: number } | null = null
 const listeners = new Set<() => void>()
 const emit = () => listeners.forEach((fn) => fn())
 
 const TASK_PATH = /^\/task\//
+
+/**
+ * What a task page's history entry carries: the trail's depth, how many task pages were pushed
+ * over its first, and where Back goes, which outlives a reload (iOS drops the page of an app
+ * left in the background). The list's order is not kept: a reloaded page shows no place in it.
+ */
+interface PageEntry { taskTrail?: number; taskStep?: number; taskFrom?: Pick<TaskTrail, 'from' | 'label' | 'scroll' | 'list'> }
+
+const entryState = (): PageEntry => (typeof history === 'undefined' ? null : history.state as PageEntry | null) ?? {}
+
+/** The trail of the task page this document was reloaded on, from its history entry. */
+export function trailFromEntry(): TaskTrail | null {
+  const { taskTrail: depth, taskFrom } = entryState()
+  return depth && taskFrom && TASK_PATH.test(location.pathname) ? { ...taskFrom, ids: [], depth } : null
+}
+
+/** Stamps the current entry: `step` task pages above the trail's first. */
+function stampEntry(t: TaskTrail, step: number): void {
+  const { from, label, scroll, list } = t
+  const entry: PageEntry = { ...entryState(), taskTrail: t.depth, taskStep: step, taskFrom: { from, label, scroll, list } }
+  history.replaceState(entry, '')
+}
+
+let trail: TaskTrail | null = trailFromEntry()
 /** The task page shown last, for a return by the system's Back. */
 let shownTask = ''
 
@@ -71,9 +94,6 @@ export function currentAddress(): string {
   return typeof location === 'undefined' ? '/' : `${location.pathname}${location.search}`
 }
 
-/** What a task page's history entry carries: the trail's depth, and how many task pages were pushed over its first. */
-interface PageEntry { taskTrail?: number; taskStep?: number }
-
 /**
  * Open a task as a page. From a list: remember the list and push the page. From the
  * task page, keeping the trail: the next or previous task (`step`) replaces the page,
@@ -86,12 +106,11 @@ export function openTaskPage(id: string, origin?: { from: string; label?: string
   const here = currentAddress()
   if (TASK_PATH.test(here)) {
     if (origin) trail = { from: origin.from, label: origin.label ?? '', ids: [], scroll: 0, list: true, depth: 0 }
-    const was = (history.state ?? {}) as PageEntry
+    const was = entryState()
     navigate({ view: 'task', id }, { replace: step })
     // Stamp the new entry with how far it sits above the trail's first page, for Esc.
-    const depth = trail?.depth ?? 0
-    if (depth > 0 && was.taskTrail === depth && currentAddress() !== here && location.pathname === `/task/${id}`) {
-      history.replaceState({ ...(history.state ?? {}), taskTrail: depth, taskStep: (was.taskStep ?? 0) + (step ? 0 : 1) }, '')
+    if (trail && trail.depth > 0 && was.taskTrail === trail.depth && currentAddress() !== here && location.pathname === `/task/${id}`) {
+      stampEntry(trail, (was.taskStep ?? 0) + (step ? 0 : 1))
     }
     emit()
     return
@@ -106,7 +125,7 @@ export function openTaskPage(id: string, origin?: { from: string; label?: string
     navigate({ view: 'task', id })
     trail.depth = typeof history === 'undefined' ? 0 : history.length
     // Only once the page's entry is the current one (a navigation can wait for an overlay's Back to land).
-    if (trail.depth > 0 && TASK_PATH.test(location.pathname)) history.replaceState({ ...(history.state ?? {}), taskTrail: trail.depth }, '')
+    if (trail.depth > 0 && TASK_PATH.test(location.pathname)) stampEntry(trail, 0)
   }
   emit()
 }
@@ -148,10 +167,10 @@ export function leaveTaskPage(id: string, fallback: () => void): void {
   // We are on a stamped entry, or the page was pushed over the list and only replaced since: the list's own
   // entry is behind it, past the task pages pushed over the first (a subtask, the parent) and any overlay's
   // released markers above them.
-  const entry = typeof history === 'undefined' ? null : (history.state as PageEntry | null)
-  const stamped = entry?.taskTrail === t.depth
+  const entry = entryState()
+  const stamped = entry.taskTrail === t.depth
   const onPage = typeof history !== 'undefined' && t.depth > 0 && (stamped || history.length === t.depth)
-  if (onPage) history.go(-1 - (stamped ? entry?.taskStep ?? 0 : 0))
+  if (onPage) history.go(-1 - (stamped ? entry.taskStep ?? 0 : 0))
   else navigate(parseRoute(t.from))
 }
 

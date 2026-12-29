@@ -17,7 +17,7 @@ The calendar shows dated tasks by day, week, [month](months-and-year.md), [quart
 
 ## Open the calendar
 
-Choose **Calendar** in the sidebar, then **Day**, **Week**, **Month**, **Quarter** or **Plan** in its header (on a phone, tap the view's name), or press <kbd>g</kbd> <kbd>d</kbd>, <kbd>g</kbd> <kbd>w</kbd>, <kbd>g</kbd> <kbd>m</kbd>, <kbd>g</kbd> <kbd>q</kbd> or <kbd>g</kbd> <kbd>Shift+C</kbd>. Each device remembers the last one.
+Choose **Calendar** in the sidebar, then **Day**, **Week** or **Month** in its header, or **Quarter** or **Plan** in **More actions**, or press <kbd>g</kbd> <kbd>d</kbd>, <kbd>g</kbd> <kbd>w</kbd>, <kbd>g</kbd> <kbd>m</kbd>, <kbd>g</kbd> <kbd>q</kbd> or <kbd>g</kbd> <kbd>Shift+C</kbd>. Each device remembers the last one.
 
 - Tasks with a date **and** a time are blocks in their project's colour, as tall as the estimate.
 - A timed task without an estimate gets a 30-minute block with a dashed edge.
@@ -44,7 +44,7 @@ See also [Add and colour](calendar-add-and-colour.md) and [Filter the calendar](
 - With no task selected, the arrows move between days. <kbd>q</kbd> adds a task due on the day you're on.
 - <kbd>[</kbd> and <kbd>]</kbd> go to the previous and next month, and <kbd>t</kbd> comes back to today.
 
-Switching views keeps the date you're looking at. The day you choose is filled in. On a phone, tasks are bars in their [colour](calendar-add-and-colour.md#colour-by-project-label-or-priority), and the day you tap is listed under the month. Tasks in projects you only view can't be moved.
+Switching views keeps the date. The chosen day is filled in. On a phone, days show up to three dots in their tasks' [colour](calendar-add-and-colour.md#colour-by-project-label-or-priority), events as rings; the day you tap is listed under the month. Tasks in projects you only view can't be moved.
 
 ## Plan the next two weeks
 

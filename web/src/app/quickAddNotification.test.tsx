@@ -93,6 +93,12 @@ describe('a reply in a background run', () => {
     expect(await applyNotificationAdd('Bread', 'not-an-id')).not.toBe('not-an-id')
   })
 
+  it('keeps a reminder typed in the line', async () => {
+    expect(await applyNotificationAdd('Buy milk tomorrow at 10 remind me 30 minutes before')).not.toBeNull()
+    expect((await live())[0]).toMatchObject({ title: 'Buy milk' })
+    expect((await db.reminders.toArray()).map((r) => r.offset_minutes)).toEqual([-30])
+  })
+
   it('goes to a typed project', async () => {
     const { createProject } = await import('../lib/ops')
     const home = await createProject({ name: 'Home' })

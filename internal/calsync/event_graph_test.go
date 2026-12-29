@@ -1,12 +1,14 @@
 package calsync
 
 import (
+	"encoding/json"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/OpenTodoApp/opentodo/internal/calfeed"
 	"github.com/OpenTodoApp/opentodo/internal/calsync/graphtest"
+	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 	"github.com/OpenTodoApp/opentodo/internal/zoned"
 )
 
@@ -186,4 +188,20 @@ func TestGraphPointZones(t *testing.T) {
 		return
 	}
 	t.Skip("every zone tried has a Windows id")
+}
+
+// people-in-meetings D1: Graph's guests and organiser, once People is on.
+func TestGraphGuests(t *testing.T) {
+	f := newGraphFix(t)
+	if _, err := f.sync.Apply(f.ctx, "alice", []opsync.Op{{ID: "people", Entity: "user_prefs", EntityID: "me", Field: "people", Value: json.RawMessage(`"on"`), TS: 1, Device: "d"}}); err != nil {
+		t.Fatal(err)
+	}
+	f.add(graphtest.Event{Subject: "Meeting", Attendees: []string{"Bob@example.org"}, Organizer: "ines@example.org"})
+	rows := []calfeed.EventRow{f.row("Meeting")}
+	if err := f.w.Feeds.AddGuests(f.ctx, calfeed.Reader{UserID: "alice"}, rows); err != nil {
+		t.Fatal(err)
+	}
+	if got := rows[0].Guests; len(got) != 2 || got[0].Email != "ines@example.org" || got[1].Email != "bob@example.org" {
+		t.Fatalf("guests = %+v", got)
+	}
 }

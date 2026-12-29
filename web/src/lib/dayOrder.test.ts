@@ -67,7 +67,8 @@ describe('Manual order of the day', () => {
     const groups = listGroups(input({ tasks: [late2, late1, b], display: shown({ sortBy: 'position' }), manualOrder: new Map([[late1.id, 0]]) }))
     expect(groups[0]).toMatchObject({ key: 'earlier' })
     expect(titles(groups[0])).toEqual(['Late 8', 'Late 9'])
-    expect(groups[0].daySlot).toBeUndefined()
+    // Earlier takes drags into the day (#3487) but stays out of the day order.
+    expect(groups[0].daySlot).toEqual({ late: TODAY })
     expect(dayOrderRows(groups).map((r) => r.task.title)).toEqual(['B'])
   })
 

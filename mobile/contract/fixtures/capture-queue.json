@@ -1,0 +1,15 @@
+{
+  "description": "Lines added with Siri or a Shortcut (apple-shortcuts): a shell that lists the capability answers readCaptures with queue, every line that waits, oldest first, at most limits.entries of at most limits.text characters. The web app makes each a task with the same id and hands the ids to ackCaptures as ack; the shell then keeps left. forgetCaptures, at sign-out, empties the queue. An id the shell does not know changes nothing.",
+  "capability": "capture",
+  "method": "readCaptures",
+  "limits": {
+    "entries": 50,
+    "text": 500
+  },
+  "queue": "[{\"id\":\"3f2b8c1e-5d4a-4e6f-9a7b-1c2d3e4f5a6b\",\"text\":\"Remind me to call the dentist Friday at 10\",\"createdAt\":1792659600000,\"source\":\"siri\"},{\"id\":\"0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d\",\"text\":\"Überweisung «Miete» ☎ 50% & more?\",\"createdAt\":1792663200000,\"source\":\"shortcut\"},{\"id\":\"c0ffee00-1234-4abc-8def-0123456789ab\",\"text\":\"Buy milk\",\"createdAt\":1792666800000,\"source\":\"siri\"}]",
+  "ack": "[\"3f2b8c1e-5d4a-4e6f-9a7b-1c2d3e4f5a6b\",\"0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d\"]",
+  "left": [
+    "c0ffee00-1234-4abc-8def-0123456789ab"
+  ],
+  "forgotten": 1
+}

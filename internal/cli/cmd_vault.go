@@ -39,6 +39,10 @@ var (
 	watchStable   = time.Second
 	watchFallback = 30 * time.Second
 	watchMaxWait  = time.Minute
+	// watchQuietSB is how long a SilverBullet vault's files must hold still
+	// before watch reads them: SilverBullet saves while the person types
+	// (vault-silverbullet).
+	watchQuietSB = 10 * time.Second
 )
 
 func cmdVault(a *App, ctx context.Context, g *globalFlags, args []string) error {
@@ -174,9 +178,12 @@ func vaultErr(dir string, err error) error {
 	var he *vault.HTTPError
 	var se *vault.SettingsError
 	var oe *vault.OwnedError
+	var te *vault.TrashError
 	switch {
 	case err == nil:
 		return nil
+	case errors.As(err, &te):
+		return &exitError{code: ExitUsage, jsonCode: "vault_trash", msg: te.Error() + ". Run `ot vault sync --allow-trash " + dir + "` to go ahead"}
 	case errors.As(err, &oe):
 		return &exitError{code: ExitUsage, jsonCode: "vault_owned", msg: oe.Error() + ". Nothing was sent. Run `ot vault sync --take-over " + dir + "` to sync it on this machine instead"}
 	case errors.As(err, &le):
@@ -210,11 +217,20 @@ func vaultErr(dir string, err error) error {
 func vaultInit(a *App, ctx context.Context, g *globalFlags, args []string) error {
 	set := a.flagSet("vault init", g)
 	adopt := set.Bool("adopt", false, "make the Markdown files already in the folder projects")
+	whole := set.Bool("whole", false, "sync a whole Obsidian vault: its folders become projects, task lines stay in their notes and only task lines change")
+	formatName := set.String("format", "obsidian", "how the files are written: obsidian or silverbullet")
 	dir, err := a.vaultParse(g, set, "vault init", args, true)
 	if err != nil {
 		return a.helpOr("vault", err)
 	}
-	switch err := vault.CheckInit(dir, *adopt); {
+	format, err := vault.ParseFormat(*formatName)
+	if err != nil {
+		return usageErr("%v", err)
+	}
+	if *whole && format != vault.FormatObsidian {
+		return usageErr("%v; nothing was changed", vault.ErrWholeFormat)
+	}
+	switch err := vault.CheckInit(dir, *adopt || *whole); {
 	case errors.Is(err, vault.ErrAlreadyVault):
 		return usageErr("%s is already a vault (it holds %s); nothing was changed", dir, vault.StateDir)
 	case errors.Is(err, vault.ErrHasNotes):
@@ -233,8 +249,11 @@ func vaultInit(a *App, ctx context.Context, g *globalFlags, args []string) error
 		}
 	}
 	s.opts.State = vault.NewState(s.target.Profile, s.target.URL)
-	// A new vault writes the standalone notes too (OpenSpec change vault-notes).
-	s.opts.State.Notes = true
+	// A new vault writes the standalone notes too (OpenSpec change vault-notes);
+	// a whole vault leaves the notes to the person (obsidian-whole-vault).
+	s.opts.State.Notes = !*whole
+	s.opts.State.Whole = *whole
+	s.opts.State.Format = format
 	s.opts.Owner = a.vaultOwner()
 	rep, err := vault.Sync(ctx, s.opts)
 	if err != nil {
@@ -246,7 +265,7 @@ func vaultInit(a *App, ctx context.Context, g *globalFlags, args []string) error
 	if s.locked && !g.json {
 		fmt.Fprintln(a.Stderr, VaultPlaintextNotice)
 	}
-	if !g.json && vault.HasTaskNotes(dir) {
+	if !g.json && format == vault.FormatObsidian && vault.HasTaskNotes(dir) {
 		fmt.Fprintln(a.Stderr, TaskNotesHint)
 	}
 	if g.json {
@@ -258,14 +277,18 @@ func vaultInit(a *App, ctx context.Context, g *globalFlags, args []string) error
 		if rep.Notes != nil {
 			notes = rep.Notes.Notes
 		}
-		fmt.Fprintf(a.Stdout, "%s is a vault: %d projects, %d tasks and %d notes written.\n", dir, rep.Projects, rep.Tasks, notes)
+		if *whole {
+			fmt.Fprintf(a.Stdout, "%s is a whole vault: %d folders are projects and %d tasks have a line.\n", dir, rep.Projects, rep.Tasks)
+		} else {
+			fmt.Fprintf(a.Stdout, "%s is a vault: %d projects, %d tasks and %d notes written.\n", dir, rep.Projects, rep.Tasks, notes)
+		}
 	}
 	return nil
 }
 
 // syncVault runs one sync of an existing vault with its profile. A folder
 // another installation owns is refused before any request unless takeOver.
-func (a *App) syncVault(ctx context.Context, g *globalFlags, dir string, takeOver bool, settled func() bool) (*vault.Report, *vaultSession, error) {
+func (a *App) syncVault(ctx context.Context, g *globalFlags, dir string, takeOver bool, settled func() bool, allowTrash ...bool) (*vault.Report, *vaultSession, error) {
 	st, err := vault.LoadState(dir)
 	if err != nil {
 		return nil, nil, vaultErr(dir, err)
@@ -285,6 +308,7 @@ func (a *App) syncVault(ctx context.Context, g *globalFlags, dir string, takeOve
 		return nil, nil, usageErr("%s is a vault of %s, not %s; use --profile to pick its profile", dir, st.Server, s.target.URL)
 	}
 	s.opts.Owner, s.opts.TakeOver, s.opts.Settled = owner, takeOver, settled
+	s.opts.AllowTrash = len(allowTrash) > 0 && allowTrash[0]
 	rep, err := vault.Sync(ctx, s.opts)
 	return rep, s, vaultErr(dir, err)
 }
@@ -292,11 +316,12 @@ func (a *App) syncVault(ctx context.Context, g *globalFlags, dir string, takeOve
 func vaultSync(a *App, ctx context.Context, g *globalFlags, args []string) error {
 	set := a.flagSet("vault sync", g)
 	takeOver := set.Bool("take-over", false, takeOverHelp)
+	allowTrash := set.Bool("allow-trash", false, "in a whole vault, trash or take out more than 20 tasks' lines in one sync")
 	dir, err := a.vaultParse(g, set, "vault sync", args, false)
 	if err != nil {
 		return a.helpOr("vault", err)
 	}
-	rep, _, err := a.syncVault(ctx, g, dir, *takeOver, nil)
+	rep, _, err := a.syncVault(ctx, g, dir, *takeOver, nil, *allowTrash)
 	if err != nil {
 		return err
 	}
@@ -403,9 +428,13 @@ func sameSnapshot(a, b map[string]string) bool {
 func vaultWatch(a *App, ctx context.Context, g *globalFlags, args []string) error {
 	set := a.flagSet("vault watch", g)
 	takeOver := set.Bool("take-over", false, takeOverHelp)
+	quiet := set.Duration("quiet", 0, "read a changed file only once it has not been saved for this long (default 1s, 10s in a SilverBullet vault)")
 	dir, err := a.vaultParse(g, set, "vault watch", args, false)
 	if err != nil {
 		return a.helpOr("vault", err)
+	}
+	if *quiet < 0 || *quiet > 10*time.Minute {
+		return usageErr("--quiet takes a duration from 0s to 10m")
 	}
 	ctx, stop := signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)
 	defer stop()
@@ -439,15 +468,21 @@ func vaultWatch(a *App, ctx context.Context, g *globalFlags, args []string) erro
 			}
 		}
 	}()
-	return a.watchLoop(ctx, g, dir, *takeOver, wake, streamUp)
+	if *quiet == 0 {
+		*quiet = watchStable
+		if st.Format == vault.FormatSilverBullet {
+			*quiet = watchQuietSB
+		}
+	}
+	return a.watchLoop(ctx, g, dir, *takeOver, *quiet, wake, streamUp)
 }
 
 // watchLoop syncs once, then on a wake from the live channel, on a changed
-// file stable for watchStable, and every watchFallback while the channel is
+// file stable for quiet, and every watchFallback while the channel is
 // down; a failed sync is printed and retried with a growing wait. takeOver
 // applies to the first sync; a folder another installation owns (or takes
 // over while this runs) stops the loop with vault_owned.
-func (a *App) watchLoop(ctx context.Context, g *globalFlags, dir string, takeOver bool, wake <-chan struct{}, streamUp <-chan bool) error {
+func (a *App) watchLoop(ctx context.Context, g *globalFlags, dir string, takeOver bool, quiet time.Duration, wake <-chan struct{}, streamUp <-chan bool) error {
 	up := false
 	fail := 0
 	var owned error
@@ -489,12 +524,12 @@ func (a *App) watchLoop(ctx context.Context, g *globalFlags, dir string, takeOve
 		}
 	}
 	// Editors save in steps (an empty file first, then its text): settled
-	// waits watchStable and reports whether the files held still meanwhile.
+	// waits quiet and reports whether the files held still meanwhile.
 	settled := func(cur map[string]string) bool {
 		select {
 		case <-ctx.Done():
 			return false
-		case <-time.After(watchStable):
+		case <-time.After(quiet):
 		}
 		return sameSnapshot(cur, snapshot(dir))
 	}
@@ -573,6 +608,9 @@ func vaultTaskNotes(a *App, ctx context.Context, g *globalFlags, args []string) 
 	if err != nil {
 		return vaultErr(*vdir, err)
 	}
+	if st.Whole {
+		return usageErr("%s is a whole vault, which syncs task lines in place; TaskNotes folders sync with a vault made by `ot vault init`. Nothing was changed", *vdir)
+	}
 	if !*off {
 		if fi, err := os.Stat(pos[0]); err != nil || !fi.IsDir() {
 			return usageErr("%s is not a folder; nothing was changed", pos[0])
@@ -619,6 +657,8 @@ func vaultTaskNotes(a *App, ctx context.Context, g *globalFlags, args []string) 
 	switch {
 	case errors.Is(err, vault.ErrNotFolder):
 		return usageErr("%s is not a folder; nothing was changed", pos[0])
+	case errors.Is(err, vault.ErrTaskNotesFormat):
+		return usageErr("%v; nothing was changed", err)
 	case errors.Is(err, vault.ErrIsVault):
 		return usageErr("%s is the vault folder itself; link the folder TaskNotes keeps its task notes in", pos[0])
 	case errors.Is(err, vault.ErrInsideVault):
@@ -650,6 +690,9 @@ func vaultNotes(a *App, _ context.Context, g *globalFlags, args []string) error 
 		return a.helpOr("vault", usageErr("usage: ot vault notes on|off [--vault <dir>]"))
 	}
 	on := pos[0] == "on"
+	if st, err := vault.LoadState(*vdir); err == nil && st.Whole && on {
+		return usageErr("%s is a whole vault: your notes are already its files. Nothing was changed", *vdir)
+	}
 	if g.dryRun {
 		if _, err := vault.LoadState(*vdir); err != nil {
 			return vaultErr(*vdir, err)

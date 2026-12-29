@@ -9,6 +9,10 @@ import SwiftUI
 struct ListScreen: View {
     @ObservedObject var surface: ListSurface
     var bottom: CGFloat = 0
+    /// The header has the menu button when the view offers one (not on a tablet: the rail has it).
+    var drawer = true
+    /// Search beside the menu on the tab bar's three lists (app-shell "Phone navigation", #3793); the frame gives it on a phone only.
+    var search: (() -> Void)?
     @Environment(\.kit) private var kit
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var titleShown = true
@@ -18,9 +22,14 @@ struct ListScreen: View {
     @State private var picked: String?
     @State private var stripGone = false
 
+    /// The lists whose header has Search: the three lists of the tab bar, as the web phone's bar.
+    static let headerSearch: Set<ShellTab?> = [.inbox, .today, .upcoming]
+
     var body: some View {
         let view = surface.view
-        let blocks = ListModel.blocks(surface.items)
+        // The sections a row is dragged into from another (native-list-move).
+        let across = Set(view?.sections.filter { $0.across == true && $0.reorderable }.map(\.id) ?? [])
+        let blocks = ListModel.blocks(surface.items, across: across)
         ScrollViewReader { proxy in
             List {
                 PageTitle(title: view?.title ?? "", lead: view?.subtitle, mark: ListLook.hue(view?.mark))
@@ -43,6 +52,12 @@ struct ListScreen: View {
                         }
                         ForEach(rows) { item in row(item) }
                             .onMove(perform: reorderable ? { (from: IndexSet, to: Int) in drop(section: section, ids: block.rowIds, from: from, to: to) } : nil)
+                    case .span(let items):
+                        // Headings and rows of the sections a row moves across: only the rows lift.
+                        ForEach(items) { item in
+                            if case .row = item { row(item) } else { part(item, view: view, blocks: blocks, proxy: proxy).moveDisabled(true) }
+                        }
+                        .onMove { from, to in carry(items, from: from, to: to) }
                     }
                 }
                 // Room under the last row for the tab bar and the toast.
@@ -57,15 +72,17 @@ struct ListScreen: View {
             .animation(reduceMotion ? nil : .timingCurve(Tokens.Ease.calm.x1, Tokens.Ease.calm.y1, Tokens.Ease.calm.x2, Tokens.Ease.calm.y2,
                                                          duration: Double(Tokens.Duration.emphasis) / 1000),
                        value: blocks.map(\.id) + blocks.flatMap(\.rowIds))
-            .safeAreaInset(edge: .top, spacing: 0) {
-                VStack(spacing: 0) {
-                    header(view)
-                    if stripGone, let days = view?.strip, !days.isEmpty {
-                        WeekStrip(days: days, picked: picked, nothing: view?.words.nothing, pinned: true) { d in pick(d, proxy: proxy) }
-                            .padding(.horizontal, Tokens.Space.pageGutter)
-                    }
+            // The pinned week strip lies over the list, as on Android: as part of the top inset it
+            // changed the list's geometry, which brought the strip row back and unpinned it, so
+            // the list fought the finger near the top (#3939).
+            .overlay(alignment: .top) {
+                if stripGone, let days = view?.strip, !days.isEmpty {
+                    WeekStrip(days: days, picked: picked, nothing: view?.words.nothing, pinned: true) { d in pick(d, proxy: proxy) }
+                        .padding(.horizontal, Tokens.Space.pageGutter)
+                        .background(kit.color("canvas"))
                 }
             }
+            .safeAreaInset(edge: .top, spacing: 0) { header(view) }
         }
         .background(alignment: .top) {
             ZStack(alignment: .top) {
@@ -102,8 +119,12 @@ struct ListScreen: View {
 
     private func header(_ view: ShellListView?) -> some View {
         PageHeader(title: view?.title ?? "", shown: barShown, leading: {
-            if let drawer = view?.words.drawer {
+            if self.drawer, let drawer = view?.words.drawer {
                 HeaderButton(icon: "line.3.horizontal", label: drawer) { surface.drawer() }
+            }
+            if let search, Self.headerSearch.contains(FrameUi.tabOf(surface.route ?? "/today")) {
+                HeaderButton(icon: "magnifyingglass", label: String(localized: "Search"), action: search)
+                    .accessibilityIdentifier("list-header-search")
             }
         }, trailing: {
             // The header's own action before its menu: the Inbox's Process.
@@ -185,7 +206,8 @@ struct ListScreen: View {
     }
 
     /// A row on its group's card: swipe right completes, left schedules, a hold shows its menu (and
-    /// a move after the hold drags it in a reorderable section), a tap opens the task.
+    /// a move after the hold drags it in a reorderable section), a tap opens the task's quick
+    /// sheet on a phone (native-task-sheet), else its page.
     @ViewBuilder
     private func row(_ item: ListItem) -> some View {
         if case .row(let r, let section, _, let first, let last, let open) = item {
@@ -198,7 +220,7 @@ struct ListScreen: View {
                     let id = ask == .complete ? "complete" : "reopen"
                     if let a = r.actions.first(where: { $0.id == id }) ?? complete { surface.act(a, section: section) }
                 },
-                onOpen: { surface.open(r.route) },
+                onOpen: { surface.openRow(r) },
                 onAction: { id in if let a = r.actions.first(where: { $0.id == id }) { surface.act(a, section: section) } },
                 trailing: open.map { o in
                     AnyView(FoldButton(open: o, label: r.fold.map { o ? $0.collapse : $0.expand } ?? "") { surface.foldRow(r) })
@@ -222,7 +244,8 @@ struct ListScreen: View {
             }
             .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                 if let schedule {
-                    Button { surface.act(schedule, section: section) } label: { Label(schedule.label, systemImage: "calendar") }
+                    // The quick sheet on a phone (native-task-sheet D3), else the web date picker.
+                    Button { if !surface.quickSheet(r) { surface.act(schedule, section: section) } } label: { Label(schedule.label, systemImage: "calendar") }
                         .tint(kit.color("accent"))
                 }
             }
@@ -247,6 +270,21 @@ struct ListScreen: View {
             surface.toggle(section.id, folded: section.folded == true, open: false)
         }
         withAnimation(reduceMotion ? nil : .default) { proxy.scrollTo("head:\(id)", anchor: .top) }
+    }
+
+    /// A drag left a row in a run of sections (native-list-move): in its own section the new order,
+    /// in another the section with its new neighbours goes to the web app; above the first heading
+    /// the row goes back.
+    private func carry(_ items: [ListItem], from: IndexSet, to: Int) {
+        guard let at = from.first, case .row(let r, let section, _, _, _, _)? = items.indices.contains(at) ? items[at] : nil else { return }
+        // `to` counts the places before the row moved; once it is out, one fewer below it.
+        guard let landed = ListModel.landed(items, from: at, to: to > at ? to - 1 : to) else { return }
+        if landed.section == section {
+            let own = items.compactMap { x -> String? in if case .row(let o, let s, _, _, _, _) = x, s == section { return o.id } else { return nil } }
+            guard landed.ids != own else { return }
+        }
+        playHaptic("tick")
+        surface.reorder(section: landed.section, ids: landed.ids, id: r.id, across: landed.section != section)
     }
 
     /// A drag left a row in its section's run: the new order goes to the web app.

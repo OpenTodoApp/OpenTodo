@@ -33,11 +33,13 @@ Encrypted, in your personal data (Inbox, your own projects, labels, saved views)
 | review | `tomorrow_note` (the line for tomorrow you leave when you [close the day](method/rhythms.md#close-the-day)) |
 | objective | `title` (a quarterly or weekly [objective](objectives.md)) |
 | memory | `text` (a fact the [assistant remembers](assistant-memory.md)) |
-| preferences | `priority_name_1` to `priority_name_4` (your [names for the priority levels](priorities.md); a task's priority itself stays a plaintext number) |
+| preferences | `priority_name_1` to `priority_name_4` and `workspace_priority_names` (your [names for the priority levels](priorities.md), also per workspace; a task's priority itself stays a plaintext number) |
 | note | `title`, `description` and `notes_doc` of a [standalone note](notes.md), and text appended to a note or a task (`appends.<id>`) |
 | routine | `name` of a [routine](routines.md) of your own (a routine of a shared project stays plaintext) |
 | calendar frame | `title` of a [frame](frames.md) |
 | slot | `title` of a [slot](slots.md) |
+| person | `name`, `nickname`, `ways`, `about`, `remember`, `died_on`, `dates`, `gifts`, `lives_in`, `timezone` and `details` of a [person you keep](people.md) |
+| circle, tie, link to a task | a circle's `name` and `rule` (who is in it by themselves), a tie's `kind` (what one person is to another) and the `name` a link holds |
 | saved location | `name`, `address` and `geo` (the coordinates, one ciphertext string) of a [saved location](locations-and-places.md) |
 
 When a view sorts by a custom field, its plaintext sort setting carries only `field:<definition-id>`. The device resolves that id to the decrypted field name and matches definitions locally; the field name remains encrypted and never enters the operation log.
@@ -167,7 +169,7 @@ The server cannot decrypt. Each feature that needs content degrades explicitly:
 | Subscribed calendars | Events fetched from other calendars are stored on the server unencrypted, like any data the server fetches for the account. The settings panel says so. |
 | MCP (assistants) | Encrypted titles, descriptions, project, label, section and custom field names and text values of custom fields read as "Encrypted item" with `"encrypted": true`; `search_tasks` never matches them. Dates, priorities and structure are still reported. A task's origin is left out (`origin: null`). Text arguments of write tools accept only ciphertext envelopes and plain text is refused with `encryption_enabled`; scheduling, completing, moving, priorities, labels, colours, icons and order still work. On your own computer, [`ot mcp --decrypt`](mcp.md#encrypted-accounts-on-your-computer) decrypts and encrypts for an assistant (see below). For a cloud connector, a device you opt in can [answer for it](mcp.md#cloud-connectors-through-your-device): the key stays on that device, but the text the connector asks for passes through the server's memory, never stored, logged or audited, capped at 5,000 values an hour by the device. |
 | In-app assistant | The server never runs it for an encrypted account. When the owner allows it, it runs [on your device](assistant-encrypted.md): the device reads its own decrypted tasks and calls the provider you set up there with your own key; the server sees no content and no key. |
-| Issue connections | Refused: creating or enabling a GitHub or GitLab connection answers 409 `encryption_enabled`, because every poll would write issue titles and bodies into the history in plaintext. Turning encryption on stops the account's connections (`encrypted_account`) and the encryption screen names them; tasks already created stay and are re-written as ciphertext like the rest. See [Issue import](issue-import.md). |
+| Issue connections | Refused: creating or enabling an issue connection answers 409 `encryption_enabled`, because every poll would write issue titles and bodies into the history in plaintext. Turning encryption on stops the account's connections (`encrypted_account`) and the encryption screen names them; tasks already created stay and are re-written as ciphertext like the rest. See [Issue import](issue-import.md). |
 | Email to task | Creates plaintext Inbox tasks (the mail crossed mail servers in the clear anyway); encrypted on sight; purge removes the plaintext operations. |
 | Webhooks | Payloads carry the stored value: ciphertext for encrypted fields. |
 | Reminder pushes | An encrypted title is never put in the push payload, even for devices that opted in to content; the notification shows the content-free text. |

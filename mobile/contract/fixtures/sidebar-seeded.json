@@ -36,6 +36,7 @@
       }
     ],
     "selected": "/today",
-    "locked": false
+    "locked": false,
+    "status": null
   }
 }

@@ -40,13 +40,19 @@ var (
 	ErrDisabled    = errors.New("maps_disabled")
 	ErrUnavailable = errors.New("maps_unavailable")
 	ErrNotFound    = errors.New("not_found")
+	// ErrRefused is an upstream 401 or 403: the search service refused the key.
+	ErrRefused = fmt.Errorf("%w: refused", ErrUnavailable)
 )
 
-// Settings is the owner's stored choice. Empty URLs mean the defaults.
+// Settings is the owner's stored choice. Empty URLs mean the defaults; an
+// empty Geocoder is Photon.
 type Settings struct {
 	Enabled     bool   `json:"enabled"`
 	TilesURL    string `json:"tiles_url"`
 	GeocoderURL string `json:"geocoder_url"`
+	// Geocoder is the address search service: GeocoderPhoton or GeocoderGeoapify
+	// (address-search-key). Geoapify's key is kept in the secrets file, never here.
+	Geocoder string `json:"geocoder,omitempty"`
 }
 
 // Effective is what applies right now, with the fields an OPENTODO_MAPS*
@@ -55,6 +61,10 @@ type Effective struct {
 	Enabled     bool   `json:"enabled"`
 	TilesURL    string `json:"tiles_url"`
 	GeocoderURL string `json:"geocoder_url"`
+	// Geocoder is the search service in use: Geoapify only while its key is stored.
+	Geocoder string `json:"geocoder"`
+	// GeocoderKeySet says whether a Geoapify key is stored; the key never leaves the server.
+	GeocoderKeySet bool `json:"geocoder_key_set"`
 	// Locked names the fields set by a variable: enabled, tiles_url, geocoder_url.
 	Locked []string `json:"locked"`
 	// Demo is true on a demo instance, where maps default to off.
@@ -64,6 +74,7 @@ type Effective struct {
 // Service is the proxy.
 type Service struct {
 	store  *settings.Store
+	keys   *settings.SecretsFile
 	env    config.MapsConfig
 	demo   bool
 	client *http.Client
@@ -85,9 +96,10 @@ type upstream struct {
 	sprite string // sprite base URL; the suffix (@2x).json|.png is appended
 }
 
-// New wires the proxy. client must time out and not follow redirects blindly.
-func New(store *settings.Store, env config.MapsConfig, demo bool, client *http.Client, cache *Cache, version string) *Service {
-	return &Service{store: store, env: env, demo: demo, client: client, cache: cache, now: time.Now,
+// New wires the proxy. client must time out and not follow redirects blindly;
+// keys holds the address search key (nil: none can be stored).
+func New(store *settings.Store, keys *settings.SecretsFile, env config.MapsConfig, demo bool, client *http.Client, cache *Cache, version string) *Service {
+	return &Service{store: store, keys: keys, env: env, demo: demo, client: client, cache: cache, now: time.Now,
 		ua: "OpenTodo/" + version + " (+https://open-todo.app)"}
 }
 
@@ -116,6 +128,15 @@ func (s *Service) Effective(ctx context.Context) (Effective, error) {
 	if e.GeocoderURL == "" {
 		e.GeocoderURL = DefaultGeocoderURL
 	}
+	e.Geocoder = GeocoderPhoton
+	if key, err := s.geoapifyKey(); err != nil {
+		return Effective{}, err
+	} else if key != "" {
+		e.GeocoderKeySet = true
+		if st.Geocoder == GeocoderGeoapify {
+			e.Geocoder = GeocoderGeoapify
+		}
+	}
 	return e, nil
 }
 
@@ -125,6 +146,13 @@ func (s *Service) Save(ctx context.Context, st Settings) error {
 		if u != "" && !config.ValidProviderURL(u) {
 			return fmt.Errorf("%w: provider addresses must be http or https URLs", ErrInvalid)
 		}
+	}
+	switch st.Geocoder {
+	case "", GeocoderPhoton:
+		st.Geocoder = ""
+	case GeocoderGeoapify:
+	default:
+		return fmt.Errorf("%w: geocoder must be photon or geoapify", ErrInvalid)
 	}
 	if err := s.store.Set(ctx, SettingKey, st); err != nil {
 		return err
@@ -159,11 +187,18 @@ func (s *Service) fetch(ctx context.Context, u string) ([]byte, string, time.Dur
 	req.Header.Set("Accept", "*/*")
 	res, err := s.client.Do(req)
 	if err != nil {
+		// The URL may carry an API key: name only the cause.
+		if ue, ok := errors.AsType[*url.Error](err); ok {
+			err = ue.Err
+		}
 		return nil, "", 0, fmt.Errorf("%w: %v", ErrUnavailable, err)
 	}
 	defer res.Body.Close()
 	if res.StatusCode == http.StatusNotFound || res.StatusCode == http.StatusNoContent {
 		return nil, "", 0, ErrNotFound
+	}
+	if res.StatusCode == http.StatusUnauthorized || res.StatusCode == http.StatusForbidden {
+		return nil, "", 0, fmt.Errorf("%w: upstream status %d", ErrRefused, res.StatusCode)
 	}
 	if res.StatusCode != http.StatusOK {
 		return nil, "", 0, fmt.Errorf("%w: upstream status %d", ErrUnavailable, res.StatusCode)

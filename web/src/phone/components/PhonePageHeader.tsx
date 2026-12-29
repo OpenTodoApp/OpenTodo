@@ -25,7 +25,7 @@ export function scrollParent(el: HTMLElement): HTMLElement | null {
   return null
 }
 
-export function PhonePageHeader({ title, meta, subtitle, leading, actions, barActions = false, overflow, menu, help, briefing, children, back, titleInBody = false, onMenu }: PageHeaderProps & {
+export function PhonePageHeader({ title, meta, subtitle, leading, actions, barActions = false, barAction, overflow, menu, help, briefing, children, back, titleInBody = false, onMenu }: PageHeaderProps & {
   /** Opens the drawer. */
   onMenu: () => void
 }) {
@@ -63,7 +63,7 @@ export function PhonePageHeader({ title, meta, subtitle, leading, actions, barAc
               <IconButton icon="menu" label={t('Open menu')} onClick={onMenu} className="touch-target" />
               {search && <IconButton icon="search" label={t('Search')} onClick={openPhoneSearch} aria-haspopup="dialog" className="touch-target" data-bar-search />}
             </>}
-        trailing={<PageActions actions={barActions ? actions : undefined} overflow={overflow} menu={menu} help={help} helpInMenu />} />
+        trailing={<PageActions actions={barActions ? actions : barAction} overflow={overflow} menu={menu} help={help} helpInMenu />} />
       <div className={titleInBody ? 'sr-only' : 'px-1 pb-4 pt-1'} data-phone-head data-day-head={view === 'today' || view === 'upcoming' || undefined}>
         <div ref={head} className="flex min-w-0 items-center gap-2">
           {leading}

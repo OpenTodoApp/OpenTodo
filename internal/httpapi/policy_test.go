@@ -552,11 +552,14 @@ func TestRolePolicyBeforeCredentials(t *testing.T) {
 // sync service with the request's reach.
 func TestWorkspaceReachRoutes(t *testing.T) {
 	want := []string{
+		"DELETE /api/v1/apps/self",
 		"DELETE /api/v1/calendar-feeds/subscriptions/{id}",
 		"DELETE /api/v1/{collection}/{id}",
+		"GET /api/v1/apps",
 		"GET /api/v1/calendar-feeds/events",
 		"GET /api/v1/calendar-feeds/subscriptions",
 		"GET /api/v1/me",
+		"GET /api/v1/views/{id}/tasks",
 		"GET /api/v1/workspaces",
 		"GET /api/v1/{collection}",
 		"GET /api/v1/{collection}/{id}",
@@ -564,7 +567,9 @@ func TestWorkspaceReachRoutes(t *testing.T) {
 		"PATCH /api/v1/{collection}/{id}",
 		"POST /api/v1/calendar-feeds/subscriptions",
 		"POST /api/v1/calendar-feeds/subscriptions/{id}/refresh",
+		"POST /api/v1/tasks/query",
 		"POST /api/v1/{collection}",
+		"PUT /api/v1/apps/self",
 	}
 	var got []string
 	for _, e := range routeTableOf(t, false) {

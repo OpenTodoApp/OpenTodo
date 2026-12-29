@@ -3,9 +3,10 @@
 // names the page, a navigation moves focus to the page heading unless something
 // else owns focus, and the skip link jumps to the heading.
 import { afterEach, describe, expect, it } from 'vitest'
-import { act, useEffect, useRef } from 'react'
+import { act, type ReactNode, useEffect, useRef } from 'react'
 import { click, render, waitFor } from '../ui/test-utils'
-import { pageTitle, SkipLink, usePageFocus } from './pageFocus'
+import { pageTitle, setWorkspaceTabTitle, SkipLink, usePageFocus } from './pageFocus'
+import { ViewsCrumb } from './views/ViewsCrumb'
 
 afterEach(() => {
   delete (navigator as { userActivation?: unknown }).userActivation
@@ -18,7 +19,7 @@ function SelfFocusing() {
   return <button ref={ref} type="button" data-own>Row</button>
 }
 
-function Harness({ page, heading = page, self = false, path }: { page: string; heading?: string; self?: boolean; path?: string[] }) {
+function Harness({ page, heading = page, self = false, path }: { page: string; heading?: ReactNode; self?: boolean; path?: string[] }) {
   const frame = useRef<HTMLElement>(null)
   const content = useRef<HTMLDivElement>(null)
   usePageFocus(page, frame, content)
@@ -50,6 +51,11 @@ describe('page focus and title', () => {
     expect(pageTitle('Today')).toBe('Today – OpenTodo')
     expect(pageTitle('  ')).toBe('OpenTodo')
     expect(pageTitle(null)).toBe('OpenTodo')
+    // A workspace's own tab title takes the app's place (workspace-look D4).
+    setWorkspaceTabTitle('Work')
+    expect(pageTitle('Today')).toBe('Today – Work')
+    setWorkspaceTabTitle('')
+    expect(pageTitle('Today')).toBe('Today – OpenTodo')
   })
 
   it('names the page in the tab title, also when the heading text arrives later', async () => {
@@ -63,6 +69,12 @@ describe('page focus and title', () => {
   it('a sub-project path heading names the project, not the names run together (#2455)', async () => {
     const r = await render(<Harness page="project" path={['myproject', 'sub project 1']} />)
     await waitFor(() => document.title === 'sub project 1 – OpenTodo', 'title from the current step')
+    await r.unmount()
+  })
+
+  it('a view under Views names the view, not "Views" run into it (#3247)', async () => {
+    const r = await render(<Harness page="view" heading={<ViewsCrumb name="upcoming" />} />)
+    await waitFor(() => document.title === 'upcoming – OpenTodo', 'title from the view name')
     await r.unmount()
   })
 

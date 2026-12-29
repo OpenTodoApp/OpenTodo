@@ -30,6 +30,7 @@ describe('ruleWords (repeat-rule-words)', () => {
       ['every 2nd tuesday', 'Every month on the second Tuesday'],
       ['every last sunday of march', 'Every year on the last Sunday of March'],
       ['every 6 months on the last weekday', 'Every 6 months on the last weekday'],
+      ['every 6 months on the last day', 'Every 6 months on the last day'],
       ['every 3 months on the 2nd tuesday', 'Every 3 months on the second Tuesday'],
       ['every 3 days after completion', 'Every 3 days after completion'],
       ['every week for 10 times', 'Every week, 10 times'],
@@ -51,7 +52,7 @@ describe('ruleWords (repeat-rule-words)', () => {
   it('reads in the interface language, with the ordinal agreeing with the weekday', async () => {
     const cases: Record<string, [string, string][]> = {
       nl: [['every 3 days after completion', 'Om de 3 dagen na voltooiing'], ['every friday', 'Elke week op vrijdag']],
-      de: [['every 2 weeks on saturday', 'Alle 2 Wochen am Samstag'], ['every 2nd tuesday', 'Jeden Monat am zweiten Dienstag'], ['every 6 months on the last weekday', 'Alle 6 Monate am letzten Werktag']],
+      de: [['every 2 weeks on saturday', 'Alle 2 Wochen am Samstag'], ['every 2nd tuesday', 'Jeden Monat am zweiten Dienstag'], ['every 6 months on the last weekday', 'Alle 6 Monate am letzten Werktag'], ['every 6 months on the last day', 'Alle 6 Monate am letzten Tag']],
       it: [['every 3 months on the last sunday', 'Ogni 3 mesi l’ultima domenica'], ['every last sunday', 'Ogni mese l’ultima domenica'], ['every 1st monday', 'Ogni mese il primo lunedì'], ['every mon, wed', 'Ogni settimana di lunedì e mercoledì']],
       pt: [['every 2nd friday', 'Todo mês na segunda sexta-feira'], ['every last saturday', 'Todo mês no último sábado']],
       pl: [['every 5 days', 'Co 5 dni'], ['every 2 weeks', 'Co 2 tygodnie'], ['every 3rd wednesday', 'Co miesiąc w trzecią środę'], ['every week for 5 times', 'Co tydzień, 5 razy']],

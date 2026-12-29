@@ -20,18 +20,20 @@ const MARK_HIGH = '⏫'
 const MARK_MEDIUM = '🔼'
 const MARK_LOW = '🔽'
 const MARK_LOWEST = '⏬'
+/** The Obsidian Tasks "cancelled" date (wont-do D5): a field when a date follows it, text otherwise. */
+const MARK_CANCEL = '❌'
 const VARIATION_SEL = '️'
 
 const VALUE_MARKERS = [MARK_DUE, MARK_START, MARK_DONE, MARK_CREATED, MARK_RECUR, MARK_ID, MARK_BLOCKED]
 const PRIORITY_MARKERS: [string, number][] = [[MARK_HIGHEST, 1], [MARK_HIGH, 2], [MARK_MEDIUM, 3], [MARK_LOW, 4], [MARK_LOWEST, 4]]
-/** Obsidian Tasks fields the vault does not map: kept as text after the title. */
-const UNKNOWN_MARKERS = ['⏳', '❌', '🏁', '⏰']
+/** Obsidian Tasks fields the vault does not map: kept as text after the title (`❌` without a date too). */
+const UNKNOWN_MARKERS = ['⏳', MARK_CANCEL, '🏁', '⏰']
 const PRIORITY_MARKER: Record<number, string> = { 1: MARK_HIGHEST, 2: MARK_HIGH, 3: MARK_MEDIUM }
 
 const INLINE_FIELDS = new Set(['time', 'tz', 'deadline', 'estimate', 'someday', 'evening', 'span', 'daypart', 'energy', 'sector'])
 const READ_ONLY_FIELDS = new Set(['origin', 'location', 'tracked'])
 
-const TASK_LINE = /^([ \t]*)- \[([ xX])\](?:[ \t]+(.*))?$/su
+const TASK_LINE = /^([ \t]*)- \[([ xX-])\](?:[ \t]+(.*))?$/su
 const DATE = /^\d{4}-\d{2}-\d{2}/
 const ID = /^[A-Za-z0-9_-]+/
 const BLOCKED = /^[A-Za-z0-9_-]+(?:[ \t]*,[ \t]*[A-Za-z0-9_-]+)*/
@@ -44,6 +46,8 @@ const DIGIT = /^\p{Nd}$/u
 export interface Line {
   indent: string
   done: boolean
+  /** The Obsidian Tasks "cancelled" box, `- [-]` (wont-do D5): closed as won't do; a cancelled line is done. */
+  cancelled: boolean
   title: string
   /** Text the vault does not understand, kept after the title. */
   trailing: string
@@ -51,6 +55,8 @@ export interface Line {
   /** A date, or "someday" from [someday:: true]. */
   start: string
   doneDate: string
+  /** The `❌` date as written: the closing date of a cancelled line. */
+  cancelDate: string
   created: string
   recur: string
   /** 0: no marker (4). */
@@ -74,11 +80,11 @@ export interface Line {
   has: Record<string, boolean>
 }
 
-/** The parts of a task line (`- [ ] …` at any indent), or null for any other line. */
-export function taskLineParts(s: string): { indent: string; done: boolean; content: string } | null {
+/** The parts of a task line (`- [ ] …` at any indent), or null for any other line; `[-]` is done and cancelled. */
+export function taskLineParts(s: string): { indent: string; done: boolean; cancelled: boolean; content: string } | null {
   const m = TASK_LINE.exec(s)
   if (!m || s.includes('\n')) return null
-  return { indent: m[1], done: m[2] !== ' ', content: m[3] ?? '' }
+  return { indent: m[1], done: m[2] !== ' ', cancelled: m[2] === '-', content: m[3] ?? '' }
 }
 
 interface Token {
@@ -113,7 +119,7 @@ const skipSpace = (s: string) => s.replace(/^[ \t]+/, '')
 const isSpace = (ch: string | undefined) => ch !== undefined && SPACE.test(ch)
 
 /** Not digits only, so `#42` in "PR #42" stays text, as in Obsidian. */
-function isTag(name: string): boolean {
+export function isTag(name: string): boolean {
   for (const ch of name) if (!DIGIT.test(ch)) return true
   return false
 }
@@ -148,7 +154,16 @@ function fieldAt(s: string): [Token, number] | null {
   const [p, pn] = atPriority(s)
   if (p > 0) return [{ kind: 'priority', text: s.slice(0, pn), value: String(p) }, pn]
   const [u, un] = atMarker(s, UNKNOWN_MARKERS)
-  if (u) return [{ kind: 'unknown', text: s.slice(0, un), value: '' }, un]
+  if (u) {
+    // `❌ <date>` is the cancelled date (wont-do D5); `❌` alone stays text.
+    if (u === MARK_CANCEL) {
+      const rest = s.slice(un)
+      const sp = rest.length - skipSpace(rest).length
+      const v = DATE.exec(rest.slice(sp))?.[0] ?? ''
+      if (v) return [{ kind: 'cancel', text: s.slice(0, un + sp + v.length), value: v }, un + sp + v.length]
+    }
+    return [{ kind: 'unknown', text: s.slice(0, un), value: '' }, un]
+  }
   if (s.startsWith('[[')) {
     const end = s.indexOf(']]')
     if (end >= 0 && !s.slice(2, end).includes('[[')) return [{ kind: 'unknown', text: s.slice(0, end + 2), value: '' }, end + 2]
@@ -237,9 +252,9 @@ function tokenize(s: string): Token[] {
 const trimSpace = (s: string) => s.replace(/^\s+|\s+$/gu, '')
 
 /** Parses the content of a task line (after `- [ ] `). */
-export function parseLine(indent: string, done: boolean, content: string): Line {
+export function parseLine(indent: string, done: boolean, content: string, cancelled = false): Line {
   const l: Line = {
-    indent, done, title: '', trailing: '', due: '', start: '', doneDate: '', created: '', recur: '', priority: 0, id: '', blocked: [], tags: [],
+    indent, done, cancelled, title: '', trailing: '', due: '', start: '', doneDate: '', cancelDate: '', created: '', recur: '', priority: 0, id: '', blocked: [], tags: [],
     time: '', tz: '', deadline: '', estimate: '', evening: false, span: '', dayPart: '', energy: '', sector: '', readOnly: {}, has: {},
   }
   const title: string[] = []
@@ -264,6 +279,7 @@ export function parseLine(indent: string, done: boolean, content: string): Line 
       case 'due': l.due = tok.value; break
       case 'start': l.start = tok.value; break
       case 'done': l.doneDate = tok.value; break
+      case 'cancel': l.cancelDate = tok.value; break
       case 'created': l.created = tok.value; break
       case 'recur': l.recur = tok.value; break
       case 'id': l.id = tok.value; break
@@ -305,7 +321,7 @@ export function parseLine(indent: string, done: boolean, content: string): Line 
 /** Parses a whole line, or null when it is not a task line. */
 export function parseTaskLine(s: string): Line | null {
   const p = taskLineParts(s)
-  return p ? parseLine(p.indent, p.done, p.content) : null
+  return p ? parseLine(p.indent, p.done, p.content, p.cancelled) : null
 }
 
 function escapeFields(title: string, keepUnknown: boolean): string {
@@ -365,10 +381,11 @@ export function printLine(l: Line): string {
   if (l.blocked.length) parts.push(`${MARK_BLOCKED} ${l.blocked.join(',')}`)
   if (l.created) parts.push(`${MARK_CREATED} ${l.created}`)
   if (l.done && l.doneDate) parts.push(`${MARK_DONE} ${l.doneDate}`)
+  if (l.cancelDate) parts.push(`${MARK_CANCEL} ${l.cancelDate}`)
   const keys = Object.keys(l.readOnly).sort((a, b) => readOnlyRank(a) - readOnlyRank(b) || (a < b ? -1 : a > b ? 1 : 0))
   for (const k of keys) parts.push(`[${k}:: ${l.readOnly[k].replace(FIELD_VALUE, (c) => (c === '\r' || c === '\n' ? ' ' : ''))}]`)
   if (l.id) parts.push(`${MARK_ID} ${l.id}`)
-  return l.indent + (l.done ? '- [x] ' : '- [ ] ') + parts.join(' ')
+  return l.indent + (l.cancelled ? '- [-] ' : l.done ? '- [x] ' : '- [ ] ') + parts.join(' ')
 }
 
 // ---- LineFields (internal/vault/task.go) ----
@@ -430,13 +447,19 @@ const prio = (p: number) => String(p < 1 || p > 4 ? 4 : p)
  * strings keyed by field, and the problems of values that did not parse (those
  * fields are left out).
  */
+/** The date a closed line was closed on as written: its ❌ date when cancelled, its ✅ date otherwise. */
+export const closingDate = (l: Pick<Line, 'cancelled' | 'cancelDate' | 'doneDate'>): string => l.cancelled ? l.cancelDate : l.doneDate
+
 export function lineFields(l: Line): { fields: Record<string, string>; problems: string[] } {
   const p: Record<string, string> = { title: l.title, done: String(l.done), evening: String(l.evening), priority: prio(l.priority) }
   const problems: string[] = []
   const bad = (s: string) => problems.push(s)
-  if (l.done && l.doneDate !== '') {
-    if (validDate(l.doneDate)) p.donedate = l.doneDate
-    else bad(`✅ ${l.doneDate} is not a date`)
+  // A cancelled line is closed as won't do on its ❌ date (wont-do D5).
+  p.cancelled = String(l.done && l.cancelled)
+  const closing = closingDate(l)
+  if (l.done && closing !== '') {
+    if (validDate(closing)) p.donedate = closing
+    else bad(l.cancelled ? `${MARK_CANCEL} ${closing} is not a date` : `✅ ${closing} is not a date`)
   }
   if (l.due === '' && (l.time !== '' || l.tz !== '')) bad('a time needs a 📅 date')
   else if (l.due !== '' && !validDate(l.due)) bad(`📅 ${l.due} is not a date`)

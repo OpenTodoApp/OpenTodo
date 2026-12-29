@@ -90,14 +90,19 @@ type chatConv struct {
 	// OpenAI, and elsewhere once the provider refused max_tokens (Azure
 	// OpenAI's reasoning models, issue #2087).
 	completionTokens bool
+	// noUsage leaves stream_options out once the provider refused it (#3768):
+	// the answer then carries no token counts.
+	noUsage bool
 }
 
 func (c *chatConv) body() ([]byte, error) {
 	b := map[string]any{
-		"model":          c.p.Model,
-		"messages":       c.messages,
-		"stream":         true,
-		"stream_options": map[string]any{"include_usage": true},
+		"model":    c.p.Model,
+		"messages": c.messages,
+		"stream":   true,
+	}
+	if !c.noUsage {
+		b["stream_options"] = map[string]any{"include_usage": true}
 	}
 	if len(c.tools) > 0 {
 		b["tools"] = c.tools
@@ -413,12 +418,16 @@ func (c *chatConv) post(ctx context.Context, body []byte) (*http.Response, error
 //     OpenAI's on Azure's v1 endpoint, take the limit only as
 //     max_completion_tokens (issue #2087). Another code, such as
 //     invalid_value for a limit that is too large, is not asked again.
+//   - stream_options: gateways that refuse it (issue #3768) are asked again
+//     without it, and the answer has no token counts.
 func (c *chatConv) askAgain(r refusal) bool {
 	switch {
 	case r.param == "reasoning_effort" && !c.effortNone && len(c.tools) > 0:
 		c.effortNone = true
 	case r.param == "max_tokens" && r.code == "unsupported_parameter" && !c.completionTokens && c.maxTokens > 0:
 		c.completionTokens = true
+	case strings.HasPrefix(r.param, "stream_options") && !c.noUsage:
+		c.noUsage = true
 	default:
 		return false
 	}

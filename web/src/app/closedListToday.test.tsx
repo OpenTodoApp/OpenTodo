@@ -227,13 +227,13 @@ describe('Done today (3.1, 3.4)', () => {
     expect(row('Paid the bill')!.closest('[data-group="done"]')).toBeNull()
   })
 
-  it('a Simple-lists user sees no Done today and no closed-list item in Today\'s menu', async () => {
+  it('a Simple-lists user sees Done today and no closed-list item in Today\'s menu', async () => {
     const id = await createTask({ title: 'Done thing', due: { date: TODAY } })
     await setTaskCompleted(id, true)
     await createTask({ title: 'Open thing', due: { date: TODAY } })
     await openToday()
     await waitFor(() => !!row('Open thing'))
-    expect(group('done')).toBeNull()
+    expect(group('done')).not.toBeNull()
     await click(document.querySelector<HTMLButtonElement>('[data-page-header] button[aria-label="More actions"]')!)
     await waitFor(() => !!document.querySelector('[data-briefing-toggle]'))
     expect(document.querySelector('[data-today-limit-item]')).toBeNull()

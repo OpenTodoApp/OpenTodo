@@ -42,6 +42,8 @@ type Deps struct {
 	// AuthBlocked reports an address over the failed sign-in limit (10 a
 	// minute); AuthFailed counts one failure.
 	AuthBlocked, AuthFailed func(ip string) bool
+	// SeriesToday is "today" for completing a user's recurring tasks (#3501).
+	SeriesToday func(ctx context.Context, uid string) string
 	// TZLocation is a user's time zone for reminders.
 	TZLocation func(ctx context.Context, uid string) *time.Location
 	// ReminderOps are the reminder ops that follow a task write, as for REST.
@@ -81,6 +83,9 @@ func (s *Server) Register(mux httpx.Router) {
 	mux.Handle("/dav", httpx.Public("CalDAV clients authenticate with an app password in the handler").DemoDenied(), s.handleDAV)
 	mux.Handle("/.well-known/caldav", httpx.Public("CalDAV discovery; the handler authenticates with an app password").DemoDenied(), s.handleDAV)
 	mux.Handle("/.well-known/caldav/", httpx.Public("CalDAV discovery; the handler authenticates with an app password").DemoDenied(), s.handleDAV)
+	// The address book of a contacts password (people-on-phone).
+	mux.Handle("/.well-known/carddav", httpx.Public("CardDAV discovery; the handler redirects to /dav/").DemoDenied(), s.handleDAV)
+	mux.Handle("/.well-known/carddav/", httpx.Public("CardDAV discovery; the handler redirects to /dav/").DemoDenied(), s.handleDAV)
 	// Discovery from the host root (issue #249): Apple's clients probe the root
 	// and /principals/ with WebDAV methods when the well-known address does not
 	// lead them; without CalDAV these answer as the web app did (405, 404).
@@ -100,6 +105,14 @@ func (s *Server) applyAs(ctx context.Context, uid, device string, ops []opsync.O
 }
 
 func (s *Server) publicOrigin(r *http.Request) string { return s.PublicOrigin(r) }
+
+// seriesToday is the user's today for their series, or the server's local date without SeriesToday.
+func (s *Server) seriesToday(ctx context.Context, uid string) string {
+	if s.SeriesToday == nil {
+		return localToday(s.now())
+	}
+	return s.SeriesToday(ctx, uid)
+}
 
 func (s *Server) tzLocation(ctx context.Context, uid string) *time.Location {
 	return s.TZLocation(ctx, uid)

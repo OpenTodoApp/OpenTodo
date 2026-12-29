@@ -5,14 +5,12 @@
 // row once (when it locks a direction), not on every pixel.
 import { type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTask } from '../../lib/localData'
-import { addDaysISO, formatDate, formatTime, logicalToday, quickChoices } from '../../lib/dates'
-import { addTaskToSlot, liveSlots, slotName, useSlots } from '../../lib/slots'
-import { runSlot } from '../calendar/slotActions'
+import { addDaysISO, logicalToday, quickChoices } from '../../lib/dates'
 import { t } from '../../lib/i18n'
 import type { Task } from '../../lib/types'
 import { Dialog, Icon } from '../../ui'
 import { act } from '../actionError'
-import { calendarEditWithUndo, parkWithUndo } from '../undoable'
+import { calendarEditWithUndo, moveLateOccurrenceWithUndo, parkWithUndo } from '../undoable'
 import { DateField } from '../datetime/DateField'
 import { prefersReducedMotion, tick } from '../motion'
 import { beginSwipe, revealed, SWIPE, type SwipeDir } from '../rowSwipe'
@@ -21,6 +19,7 @@ import { createStore } from '../../lib/store'
 import { readString, writeString } from '../../lib/deviceStorage'
 import { inlineDelta } from '../../lib/direction'
 import { ScheduleSheetDrawContext } from './rowDraw'
+import { useSlotChoices, type ScheduleChoice } from './slotChoices'
 
 const EDGE = 'data-swipe-edge'
 
@@ -139,32 +138,15 @@ export function RowScheduleHost() {
   return draw ? draw(task, close) : <RowScheduleSheet task={task} onClose={close} />
 }
 
-export type ScheduleChoice = { id: string; label: string; apply: () => Promise<void> }
 type Choice = ScheduleChoice
-
-/**
- * The slots a Schedule sheet offers (calendar-slots D10): today's and those of the task's day
- * that do not hold it yet, at most four, earliest first ("Add to Admin 16:00").
- */
-export function useSlotChoices(task: Task): ScheduleChoice[] {
-  const today = logicalToday()
-  const slots = useSlots()
-  return liveSlots(slots)
-    .filter((s) => (s.date === today || s.date === task.due?.date) && !s.task_ids?.includes(task.id))
-    .sort((a, b) => (a.date! + a.start < b.date! + b.start ? -1 : 1))
-    .slice(0, 4)
-    .map((s) => ({
-      id: `slot:${s.id}`,
-      label: s.date === today ? t('Add to {slot} {time}', { slot: slotName(s), time: formatTime(s.start) }) : t('Add to {slot} {time}, {day}', { slot: slotName(s), time: formatTime(s.start), day: formatDate(s.date!, 'compact') }),
-      apply: () => runSlot(addTaskToSlot(s.id, task.id)).then(() => undefined),
-    }))
-}
 
 /**
  * The day a choice sets: the task keeps its time, a parked task comes back. One step of undo
  * history with the Undo toast, as a drop on a calendar day (undo-row-schedule).
  */
 async function schedule(task: Task, date: string): Promise<void> {
+  // An overdue series on calendar dates: only the late occurrence moves (#3650).
+  if (task.start !== 'someday' && await moveLateOccurrenceWithUndo(task, task.due ? { ...task.due, date } : { date }, logicalToday())) return
   const patch: Partial<Task> = { due: task.due ? { ...task.due, date } : { date } }
   if (task.start === 'someday') patch.start = null
   await calendarEditWithUndo(task.id, patch)

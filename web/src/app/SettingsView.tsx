@@ -14,6 +14,7 @@ import { useShortcutScope } from './shortcuts'
 import { keysOf } from '../lib/shortcuts'
 import { followLink } from './settingsLinks'
 import { SettingsOverview } from './SettingsOverview'
+import { TrySomethingNew } from './TrySomethingNew'
 import { SettingsHome } from './SettingsHome'
 import { SectionDemoNote, SettingsPageContent } from './settingsPages'
 import { useServerVersion } from '../lib/serverVersion'
@@ -25,7 +26,7 @@ export { followLink }
 
 /** Each page's Help screen (documentation "Help links name the same screens"); the guide's `screens` resolve them. */
 const PAGE_HELP_SCREENS: Record<SettingsSectionId, string> = {
-  account: 'settings/account', workspaces: 'settings/workspaces', appearance: 'settings/appearance', general: 'settings/general', features: 'settings/features',
+  account: 'settings/account', today: 'settings/today', workspaces: 'settings/workspaces', appearance: 'settings/appearance', general: 'settings/general', features: 'settings/features',
   notifications: 'settings/notifications', capture: 'settings/capture', about: 'settings/about', ai: 'settings/assistant', integrations: 'settings/integrations', data: 'settings/data',
   people: 'settings/people', server: 'settings/server',
 }
@@ -160,7 +161,7 @@ export function SettingsView({ user, onLogout, section, page: pageId, anchor }: 
           <PageHeader title={t('Settings')} titleRef={headingRef} titleTabIndex={-1} help="settings" sticky={false} />
         </div>
         <div className="lg:-mt-page-gap lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
-          <aside ref={paneRef} className="hidden border-e border-soft lg:sticky lg:top-0 lg:block lg:max-h-[calc(100dvh-4.5rem)] lg:min-h-[calc(100dvh-4.5rem)] lg:self-start lg:overflow-y-auto lg:ps-page-gutter lg:pe-3 lg:py-3" aria-label={t('Settings')} data-settings-pane>
+          <aside ref={paneRef} className="hidden border-e border-soft lg:sticky lg:top-0 lg:block lg:max-h-[calc(100dvh-4.5rem)] lg:min-h-[calc(100dvh-4.5rem)] lg:self-start lg:overflow-y-auto lg:ps-page-gutter lg:pe-3 lg:py-3 ui-scroller" aria-label={t('Settings')} data-settings-pane>
             <SettingsList user={user} compact
               query={searchQuery} onQueryChange={onSearchChange} hits={rankedHits}
               activeIndex={activeIndex} onActiveIndexChange={setActiveIndex} onOpenResult={openRanked}
@@ -201,7 +202,8 @@ export function SettingsView({ user, onLogout, section, page: pageId, anchor }: 
   const back = sub
     ? { label: shown.label, href: routePath(toSection), onClick: () => navigate(toSection) }
     : { label: t('Settings'), href: routePath({ view: 'settings' }), onClick: () => navigate({ view: 'settings' }), hideFrom: 'lg' as const }
-  const wide = shown.id === 'workspaces'
+  // settings-see-and-try D3: a page with a preview beside its rows needs the wide column too.
+  const wide = shown.id === 'workspaces' || (!sub && !!sole && PREVIEW_PAGES.has(`${shown.id}/${sole.id}`))
   return (
     <div ref={pageRef} className="outline-none" data-settings-section={shown.id} data-settings-page={sub?.id}>
       <div className="px-page-gutter">
@@ -210,7 +212,7 @@ export function SettingsView({ user, onLogout, section, page: pageId, anchor }: 
       </div>
       <div className="lg:-mt-page-gap lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
         {twoColumn && (
-          <aside ref={paneRef} className="hidden border-e border-soft lg:sticky lg:top-0 lg:block lg:max-h-[calc(100dvh-4.5rem)] lg:min-h-[calc(100dvh-4.5rem)] lg:self-start lg:overflow-y-auto lg:ps-page-gutter lg:pe-4 lg:py-5" aria-label={t('Settings')} data-settings-pane>
+          <aside ref={paneRef} className="hidden border-e border-soft lg:sticky lg:top-0 lg:block lg:max-h-[calc(100dvh-4.5rem)] lg:min-h-[calc(100dvh-4.5rem)] lg:self-start lg:overflow-y-auto lg:ps-page-gutter lg:pe-4 lg:py-5 ui-scroller" aria-label={t('Settings')} data-settings-pane>
             <SettingsList user={user} current={shown.id} page={sub?.id} inPage={!!sub} compact
               query={searchQuery} onQueryChange={onSearchChange} hits={rankedHits}
               activeIndex={activeIndex} onActiveIndexChange={setActiveIndex} onOpenResult={openRanked}
@@ -225,7 +227,7 @@ export function SettingsView({ user, onLogout, section, page: pageId, anchor }: 
           ) : (
             <SettingsPageProvider key={`${shown.id}/${sub?.id ?? ''}`} title={title}>
               <SettingsPageHead title={title} showTitle={twoColumn} scope={scopeOf(shown, sub ?? sole)}
-                lead={sub ? (PAGE_LEADS[`${shown.id}/${sub.id}`] ? t(PAGE_LEADS[`${shown.id}/${sub.id}`]) : undefined) : PAGE_LEADS[shown.id] ? t(PAGE_LEADS[shown.id]) : shown.description(user)} />
+                lead={!sub && sole && PREVIEW_PAGES.has(`${shown.id}/${sole.id}`) ? '' : sub ? (PAGE_LEADS[`${shown.id}/${sub.id}`] ? t(PAGE_LEADS[`${shown.id}/${sub.id}`]) : undefined) : PAGE_LEADS[shown.id] ? t(PAGE_LEADS[shown.id]) : shown.description(user)} />
               <SettingsPendingGate key={`${shown.id}/${sub?.id ?? ''}`}>
                 {hasOverview && !sub
                   ? <SettingsOverviewPage section={shown} user={user} />
@@ -238,6 +240,12 @@ export function SettingsView({ user, onLogout, section, page: pageId, anchor }: 
     </div>
   )
 }
+
+/**
+ * Pages that show what their choices do beside them (settings-see-and-try D3, D4): the
+ * preview says what the page is for, so it has no lead line, and it takes the wide column.
+ */
+const PREVIEW_PAGES: ReadonlySet<string> = new Set(['appearance/theme', 'today/day', 'notifications/reminders'])
 
 /**
  * The lead line of a sub-page whose sections all keep their headings (OpenSpec
@@ -254,7 +262,6 @@ const PAGE_LEADS: Readonly<Record<string, string>> = {
   'ai/routines': msg('Routines that use an AI step, and what the assistant keeps about you to answer better.'),
   'ai/agents': msg('An AI with its own account: it works in the projects you choose and takes the tasks you assign it.'),
   'account/security': msg('Your password, second factor and passkeys, and where you are signed in.'),
-  'general/start': msg('Where the app opens, the briefing, and how Today fills up.'),
   // Two sections (Default reminders and Sound, reminder-sound D1), so the page leads with its own line.
   'notifications/reminders': msg('The reminder a task gets with its date, and whether reminders make a sound.'),
   'notifications/push': msg('Reminders on this device and how notifications reach it.'),
@@ -291,8 +298,8 @@ function SettingsPageHead({ title, showTitle, lead, scope }: { title: string; sh
       )}
       {scope && (
         <p className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-soft bg-surface px-2.5 py-0.5 text-meta text-muted" data-settings-scope={scope}>
-          <Icon name={scope === 'server' ? 'users' : 'monitor'} size="xs" />
-          {scope === 'server' ? t('Applies to everyone on this server') : t('This device only')}
+          <Icon name={scope === 'server' ? 'users' : scope === 'device' ? 'monitor' : 'user-round'} size="xs" />
+          {scope === 'server' ? t('Applies to everyone on this server') : scope === 'device' ? t('This device only') : t('On all your devices')}
         </p>
       )}
     </div>
@@ -397,6 +404,8 @@ export function SettingsList({
           </section>
         ))}
       </nav>
+      {/* settings-see-and-try D7: on the phone's list, the features that are off, after the sections. */}
+      {!compact && <TrySomethingNew />}
       {/* About is set apart from the sections, at the list's end (settings-regroup D1). */}
       {compact ? (
         <a href={routePath({ view: 'settings', section: 'about' })} data-settings-link="about" aria-current={current === 'about' ? (inPage ? 'true' : 'page') : undefined}

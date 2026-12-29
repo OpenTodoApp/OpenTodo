@@ -62,6 +62,9 @@ const (
 	ReasonInvalid         = "invalid_response"
 	ReasonRateLimited     = "rate_limited"
 	ReasonNoCalendars     = "no_calendars"
+	// Reading contacts (people-address-book D3).
+	ReasonNoAddressBook   = "no_address_book"
+	ReasonTooManyContacts = "too_many_contacts"
 	ReasonSecretMissing   = "secret_missing"
 	ReasonGoogleMissing   = "google_not_configured"
 	// Microsoft (outlook-calendar-sync D4, D9).

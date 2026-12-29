@@ -5,7 +5,8 @@
 import { addDaysISO, daysBetweenISO, hhmmOfMinutes, localDueOf } from './dates'
 import { archivedIds, listed } from './dayLists'
 import { formatMinutes, MAX_ESTIMATE_MINUTES } from './duration'
-import type { CalendarEvent, CalendarWhen, Due, Project, Task } from './types'
+import type { CalendarEvent, CalendarWhen, Due, Project, Task, TimeBlock } from './types'
+import { allBlocks } from './timeBlocks'
 import { spanClip, spanOf } from './span'
 
 export const SLOT_MINUTES = 15
@@ -233,7 +234,10 @@ export function allDayEvents(events: readonly CalendarEvent[], date: string): Ca
     .sort((a, b) => (a.start.date < b.start.date ? -1 : a.start.date > b.start.date ? 1 : a.summary.localeCompare(b.summary)))
 }
 
-/** Live tasks due in [from, to], or spans covering a day of it, optionally including completed work; archived projects stay excluded. */
+/**
+ * Live tasks due in [from, to], or spans covering a day of it, optionally including completed work; archived projects stay excluded.
+ * A skipped occurrence shows only with completed work, marked Skipped rather than struck through (#3489), so Reopen can bring it back.
+ */
 export function calendarTasks(tasks: readonly Task[], projects: readonly Pick<Project, 'id' | 'archived'>[], from: string, to: string, showCompleted = false): Task[] {
   const archived = archivedIds(projects)
   // A span is on screen when any of its days is (multi-day-tasks D3).
@@ -301,11 +305,14 @@ export interface DayLoad {
  * projected occurrences (series-occurrences D5): their estimates join the tasks', named
  * apart, and one without an estimate joins the unestimated count.
  */
-export function dayLoad(tasks: readonly Pick<Task, 'due' | 'estimate_minutes' | 'completed_at' | 'deleted_at'>[], date: string, dayLength: number, eventMinutes = 0, slots: { extra: number; covered: number } = NO_SLOT_LOAD, projected: readonly { estimate_minutes: number | null }[] = []): DayLoad {
+export function dayLoad(tasks: readonly (Pick<Task, 'due' | 'estimate_minutes' | 'completed_at' | 'deleted_at'> & { time_blocks?: TimeBlock[] })[], date: string, dayLength: number, eventMinutes = 0, slots: { extra: number; covered: number } = NO_SLOT_LOAD, projected: readonly { estimate_minutes: number | null }[] = []): DayLoad {
   let taskMinutes = slots.extra
   let unestimated = -slots.covered
   for (const t of tasks) {
-    if (t.completed_at || t.deleted_at || t.due?.date !== date) continue
+    if (t.completed_at || t.deleted_at) continue
+    // A task's other time blocks count on their own days (task-time-blocks).
+    if (t.time_blocks?.length) for (const b of allBlocks(t)) if (b.index >= 0 && b.date === date) taskMinutes += b.minutes
+    if (t.due?.date !== date) continue
     if (t.estimate_minutes) taskMinutes += t.estimate_minutes
     else unestimated++
   }

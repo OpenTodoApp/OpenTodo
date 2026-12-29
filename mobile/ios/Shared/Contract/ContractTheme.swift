@@ -54,8 +54,10 @@ public struct ShellTheme: Codable, Equatable, Sendable, ContractValidating {
     public var typeface: ShellTypeface
     public var listSize: Int?
     public var titleWeight: Int?
+    /// The text size this device picked in Settings → Appearance (1.125, 1.25 or 1.5), which overrides the system's Dynamic Type or font scale. Absent when the device follows the system's size.
+    public var textScale: Double?
 
-    public init(id: String, light: ShellRoles, dark: ShellRoles, side: ShellThemeSide? = nil, radius: ShellRadius, density: ShellDensity, typeface: ShellTypeface, listSize: Int? = nil, titleWeight: Int? = nil) {
+    public init(id: String, light: ShellRoles, dark: ShellRoles, side: ShellThemeSide? = nil, radius: ShellRadius, density: ShellDensity, typeface: ShellTypeface, listSize: Int? = nil, titleWeight: Int? = nil, textScale: Double? = nil) {
         self.id = id
         self.light = light
         self.dark = dark
@@ -65,6 +67,7 @@ public struct ShellTheme: Codable, Equatable, Sendable, ContractValidating {
         self.typeface = typeface
         self.listSize = listSize
         self.titleWeight = titleWeight
+        self.textScale = textScale
     }
 
     enum CodingKeys: String, CodingKey {
@@ -77,6 +80,7 @@ public struct ShellTheme: Codable, Equatable, Sendable, ContractValidating {
         case typeface
         case listSize
         case titleWeight
+        case textScale
     }
 
     public init(from decoder: Decoder) throws {
@@ -90,6 +94,7 @@ public struct ShellTheme: Codable, Equatable, Sendable, ContractValidating {
         typeface = try values.decode(ShellTypeface.self, forKey: .typeface)
         listSize = try values.decodeIfPresent(Int.self, forKey: .listSize)
         titleWeight = try values.decodeIfPresent(Int.self, forKey: .titleWeight)
+        textScale = try values.decodeIfPresent(Double.self, forKey: .textScale)
     }
 
     /// The limits Codable does not check: lengths, patterns, item counts and constants.

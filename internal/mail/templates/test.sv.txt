@@ -1,0 +1,5 @@
+Testmeddelande från OpenTodo
+
+Det här är ett testmeddelande från OpenTodo-servern på {{.Origin}}.
+
+Utgående e-post fungerar: lösenordsåterställningar, bekräftelser av registreringar och inbjudningar kan nu skickas via e-post. Du behöver inte göra något.

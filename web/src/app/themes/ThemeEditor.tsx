@@ -36,7 +36,7 @@ export function ThemeEditorPage({ id }: { id: string }) {
   if (state.status === 'missing' || !state.doc) {
     return (
       <PageBody width="form" className="flex flex-col items-start gap-3" data-theme-editor-missing>
-        <PageHeader title={t('Theme not found')} sticky={false} back={{ label: t('Appearance'), href: '/settings/appearance/theme', onClick: backToAppearance }} />
+        <PageHeader title={t('Theme not found')} sticky={false} back={{ label: t('Appearance'), href: '/settings/appearance', onClick: backToAppearance }} />
         <p className="text-body text-muted">{t('This theme was deleted, or it has not reached this device yet.')}</p>
         <Button variant="secondary" icon="arrow-left" onClick={backToAppearance}>{t('Back to Appearance')}</Button>
       </PageBody>
@@ -113,7 +113,7 @@ export function ThemeEditor({ id, state, actions }: { id: string; state: ThemeEd
   return (
     <PageBody width="full" className="flex min-h-full flex-col" data-theme-editor={id} data-theme-dirty={dirty || undefined}>
       <PageHeader testId="theme-editor-header" sticky
-        back={{ label: t('Appearance'), href: '/settings/appearance/theme', onClick: back }}
+        back={{ label: t('Appearance'), href: '/settings/appearance', onClick: back }}
         title={<Input aria-label={t('Theme name')} value={doc.name} maxLength={60} className="w-full min-w-0 font-semibold" data-theme-name
           onChange={(e) => actions.change({ ...doc, name: e.target.value }, 'name')} />}
         actions={<>

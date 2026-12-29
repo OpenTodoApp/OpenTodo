@@ -55,6 +55,7 @@ const FORMAT_LABELS = translatedMap<ImportFormat>({
   'vikunja-export': msg('Vikunja (export ZIP)'),
   'tududi-db': msg('Tududi (database)'),
   'super-productivity-json': msg('Super Productivity (backup JSON)'),
+  'omnifocus-backup': msg('OmniFocus (backup)'),
   'omnifocus-csv': msg('OmniFocus (CSV)'),
   'notion-csv': msg('Notion (Markdown and CSV export)'),
   ics: msg('iCalendar tasks (.ics)'),
@@ -239,7 +240,7 @@ export function ImportView(p: ImportViewProps) {
 
       <section className="space-y-3">
         <label className="block text-body font-medium" htmlFor="import-file">{t('File')}</label>
-        <input id="import-file" type="file" accept=".json,.csv,.txt,.zip,.xlsx,.sqlite,.sqlite3,.ics,.md,.markdown,.enex,application/json,text/csv,text/calendar,application/zip,application/x-zip-compressed,application/vnd.sqlite3,application/x-sqlite3,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" disabled={disabled}
+        <input id="import-file" type="file" accept=".json,.csv,.txt,.zip,.xml,.xlsx,.sqlite,.sqlite3,.ics,.md,.markdown,.enex,application/json,text/csv,text/calendar,application/zip,application/x-zip-compressed,application/vnd.sqlite3,application/x-sqlite3,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" disabled={disabled}
           className="block w-full text-body file:me-3 file:rounded-control file:border-0 file:bg-sunken file:px-3 file:py-1.5 file:text-body"
           onChange={(e) => p.onPickFile(e.target.files?.[0] ?? null)} />
 

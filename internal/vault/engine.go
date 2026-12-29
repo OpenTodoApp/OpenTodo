@@ -14,6 +14,7 @@ import (
 	"sort"
 	"strings"
 	"time"
+	"unicode/utf8"
 )
 
 // Limits of a vault (design D12), checked before any write or push.
@@ -61,6 +62,8 @@ type Options struct {
 	// than the read) makes it false: the run pushes and writes nothing and the
 	// next one reads the whole save.
 	Settled func() bool
+	// AllowTrash lets a whole-vault sync trash more than MaxTrash tasks.
+	AllowTrash bool
 }
 
 // Event is one line of the sync's output.
@@ -150,12 +153,22 @@ type engine struct {
 	// tsAt stamps single ops ("entity:id:field") with a timestamp of their own
 	// instead of the entity's: a note's body write (vault-notes D3).
 	tsAt map[string]int64
+	// whole is the whole-vault mode's reading of Obsidian's settings, and
+	// wholePlaced the note each task line was found in this run (whole.go).
+	whole       wholeConfig
+	wholePlaced map[string]string
+	// kept are a whole vault's notes on disk that are not read (excluded,
+	// too big, not UTF-8): their lines stay where they were. appChanged are
+	// the tasks changed in the app since the last sync, before this run's
+	// edits (whole.go patchNote).
+	kept, appChanged map[string]bool
 }
 
 // newView is a view of s with the run's crypter, zone and Notes/ reservation.
 func (e *engine) newView(s Store, shared map[string]bool) *view {
 	v := newView(s, e.o.Crypter, e.o.Loc, shared)
 	v.notesDir = e.st.notesFence() != ""
+	v.format, v.marks = e.st.Format, e.st.Marks
 	return v
 }
 
@@ -207,6 +220,9 @@ func Sync(ctx context.Context, o Options) (*Report, error) {
 		bodies: map[string]map[string]map[string]any{}, fresh: map[string]bool{}, retouch: map[string]bool{},
 		raced: map[string]bool{}, racedTasks: map[string]bool{}, freshLines: map[string]map[string]string{}, tsAt: map[string]int64{}}
 	e.clk = clock{st: st, now: o.Now}
+	if st.Whole {
+		e.whole = loadWholeConfig(o.Dir, st.Exclude)
+	}
 	if err := e.loadNotes(); err != nil {
 		return nil, err
 	}
@@ -222,15 +238,15 @@ func Sync(ctx context.Context, o Options) (*Report, error) {
 	if err := e.pull(ctx); err != nil {
 		return nil, err
 	}
+	if st.Whole {
+		e.appChanged = e.changedInApp()
+	}
 	if err := e.checkNoteLimits(); err != nil {
 		return nil, err
 	}
 	e.matchNotes()
 	if !o.ReadOnly {
-		if err := e.merge(); err != nil {
-			return nil, err
-		}
-		if err := e.mergeStandalone(); err != nil {
+		if err := e.mergeAll(); err != nil {
 			return nil, err
 		}
 	}
@@ -246,17 +262,17 @@ func Sync(ctx context.Context, o Options) (*Report, error) {
 	if o.DryRun {
 		e.rep.Planned = e.ops
 		e.app = trial
-		if err := e.planNotes(true); err != nil {
+		if err := e.planAll(true); err != nil {
 			return nil, err
 		}
-		if err := e.planStandalone(true); err != nil {
-			return nil, err
-		}
-		if err := e.plan(true); err != nil {
-			return nil, err
+		if te := e.trashBrake(trial); te != nil {
+			e.rep.warn("%s; it stops until you allow it", strings.TrimSuffix(te.Error(), "; nothing was changed"))
 		}
 		e.rep.Cursor = e.startCursor
 		return e.rep, nil
+	}
+	if te := e.trashBrake(trial); te != nil {
+		return nil, te
 	}
 	if !o.ReadOnly && len(e.ops) > 0 {
 		if testHookBeforePush != nil {
@@ -286,13 +302,7 @@ func Sync(ctx context.Context, o Options) (*Report, error) {
 		e.app.Apply(op)
 	}
 	e.staleNotes()
-	if err := e.planNotes(false); err != nil {
-		return nil, err
-	}
-	if err := e.planStandalone(false); err != nil {
-		return nil, err
-	}
-	if err := e.plan(false); err != nil {
+	if err := e.planAll(false); err != nil {
 		return nil, err
 	}
 	e.saveBase()
@@ -309,6 +319,37 @@ func Sync(ctx context.Context, o Options) (*Report, error) {
 	}
 	e.rep.Cursor = st.Cursor
 	return e.rep, nil
+}
+
+// mergeAll turns the changed files into edits of the app.
+func (e *engine) mergeAll() error {
+	if e.st.Whole {
+		return e.mergeWhole()
+	}
+	if err := e.merge(); err != nil {
+		return err
+	}
+	return e.mergeStandalone()
+}
+
+// planAll writes the notes, the standalone notes and the vault's files.
+func (e *engine) planAll(dry bool) error {
+	if err := e.planNotes(dry); err != nil {
+		return err
+	}
+	if err := e.planStandalone(dry); err != nil {
+		return err
+	}
+	return e.planFiles(dry)
+}
+
+// planFiles writes the vault's files: the project files, or in a whole
+// vault the notes' changed task lines.
+func (e *engine) planFiles(dry bool) error {
+	if e.st.Whole {
+		return e.planWhole(dry)
+	}
+	return e.plan(dry)
 }
 
 // countTasks counts the tasks the vault prints: open tasks of live projects
@@ -389,9 +430,18 @@ func (e *engine) scan() error {
 	if e.tn != nil {
 		fence = e.tn.fence
 	}
-	disk, err := scanFiles(e.o.Dir, fence, e.st.notesFence())
+	disk, err := scanFiles(e.o.Dir, fence, e.st.notesFence(), e.st.Format.fence())
 	if err != nil {
 		return err
+	}
+	e.kept = map[string]bool{}
+	if e.st.Whole {
+		for p := range disk {
+			if e.whole.excluded(p) {
+				delete(disk, p)
+				e.kept[p] = true
+			}
+		}
 	}
 	e.disk = disk
 	e.pending = map[string]bool{}
@@ -416,14 +466,34 @@ func (e *engine) scan() error {
 		if fs, ok := e.st.Files[p]; ok && fs.Hash == hashOf(b) {
 			continue
 		}
+		if e.st.Whole && len(b) > MaxFileBytes {
+			// A big note in a whole vault is left alone, not a stop.
+			e.rep.warn("%s is larger than 1 MB; its task lines are not synced", p)
+			delete(e.disk, p)
+			e.kept[p] = true
+			continue
+		}
+		if e.st.Whole && (!utf8.Valid(b) || bytes.Contains(b, []byte("\uFFFD"))) {
+			// Rewriting it could change bytes that are not text.
+			e.rep.warn("%s is not plain UTF-8 text; its task lines are not synced", p)
+			delete(e.disk, p)
+			e.kept[p] = true
+			continue
+		}
 		if len(b) > MaxFileBytes {
 			return &LimitError{Msg: fmt.Sprintf("%s is larger than 1 MB, the limit for a vault file", p)}
 		}
 		lines := 0
 		for l := range strings.SplitSeq(string(b), "\n") {
-			if _, _, _, ok := isTaskLine(l); ok {
+			if e.st.Format.isTask(l) {
 				lines++
 			}
+		}
+		if lines > MaxFileLines && e.st.Whole {
+			e.rep.warn("%s holds %d task lines, more than %d; its task lines are not synced", p, lines, MaxFileLines)
+			delete(e.disk, p)
+			e.kept[p] = true
+			continue
 		}
 		if lines > MaxFileLines {
 			return &LimitError{Msg: fmt.Sprintf("%s holds %d task lines; the limit for a vault file is %d", p, lines, MaxFileLines)}
@@ -479,7 +549,10 @@ func (e *engine) halfSaved() []string {
 		if !ok || fs.Hash == empty || (fs.Hash != "" && fs.Hash == hashOf(b)) {
 			continue
 		}
-		if len(b) != 0 && !cutShort(b, fs) {
+		// A whole vault holds only emptied notes: it keeps no prefixes of
+		// the person's notes, and a note without a last line end that got
+		// shorter would otherwise wait out the hold.
+		if len(b) != 0 && (e.st.Whole || !cutShort(b, fs)) {
 			continue
 		}
 		// An empty file is held unless every task it lost is in another file
@@ -530,14 +603,13 @@ func (e *engine) lostLines(p string, cur []byte) (missing int, elsewhere bool) {
 		if at != p {
 			continue
 		}
-		mark := []byte(markID + " " + id)
-		if bytes.Contains(cur, mark) {
+		if e.st.Format.holdsID(cur, id) {
 			continue
 		}
 		missing++
 		found := false
 		for q, b := range e.disk {
-			if q != p && bytes.Contains(b, mark) {
+			if q != p && e.st.Format.holdsID(b, id) {
 				found = true
 				break
 			}
@@ -702,7 +774,7 @@ func ReadStatus(dir string) (*Status, error) {
 			fence = filepath.ToSlash(rel)
 		}
 	}
-	disk, err := scanFiles(dir, fence, st.notesFence())
+	disk, err := scanFiles(dir, fence, st.notesFence(), st.Format.fence())
 	if err != nil {
 		return nil, err
 	}

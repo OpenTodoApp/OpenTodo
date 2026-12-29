@@ -25,7 +25,7 @@ export function exportVocab() {
   return Object.fromEntries(Object.entries(VOCABULARIES).map(([code, v]) => {
     const out: Record<string, unknown> = {}
     for (const [k, x] of Object.entries(v)) {
-      if (k === 'dayWords' || k === 'timeWords' || k === 'everyOne' || k === 'ordinals' || k === 'ordinalsBeforeWeekday') {
+      if (k === 'dayWords' || k === 'timeWords' || k === 'everyOne' || k === 'ordinals' || k === 'ordinalsBeforeWeekday' || k === 'countWords') {
         out[k] = Object.fromEntries(Object.entries(x as Record<string, unknown>).map(([p, val]) => [normalize(p), val]))
       } else out[k] = fold(x)
     }
@@ -34,9 +34,9 @@ export function exportVocab() {
 }
 
 describe('quick-add vocabulary shared with the Go port', () => {
-  it('has no Chinese vocabulary, so a zh preference still parses with English', () => {
+  it('has no Chinese vocabulary: Chinese reads through the segmenter as English words (#3288), so the Go port reads English', () => {
     expect(VOCABULARIES).not.toHaveProperty('zh')
-    expect(activeLanguages(['zh', 'zh-CN'])).toEqual(['en'])
+    expect(activeLanguages(['zh', 'zh-CN'])).toEqual(['zh', 'en'])
   })
 
   it('every bundled language has a native name, even without an interface catalog', () => {
@@ -45,6 +45,8 @@ describe('quick-add vocabulary shared with the Go port', () => {
     }
     expect(languageName('nl')).toBe('Nederlands')
     expect(languageName('lv')).toBe('Latviešu')
+    expect(languageName('uk')).toBe('Українська')
+    expect(activeLanguages(['uk-UA', 'uk', 'en-US'])).toEqual(['uk', 'en'])
     expect(SHIPPED.map((l) => l.code)).not.toContain('lv')
     expect(activeLanguages(['lv-LV', 'lv', 'en-US'])).toEqual(['lv', 'en'])
   })

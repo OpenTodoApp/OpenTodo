@@ -70,7 +70,7 @@ export function OutlineColumn({ ref, items, current, onGo, onEscape, menuOpen, o
       <ol className="note-outline__list">
         {listed.map((e, i) => (
           <li key={i}>
-            <button type="button" data-outline-item aria-current={i === current ? 'location' : undefined} onClick={() => onGo(i)}
+            <button type="button" data-outline-item aria-current={i === current ? 'location' : undefined} data-level={e.level} onClick={() => onGo(i)}
               className={`note-outline__item ${INDENT[e.level]} ${i === current ? 'font-medium text-accent' : e.level === 1 ? 'text-default' : 'text-muted'}`}>
               <span className="truncate">{label(e)}</span>
             </button>

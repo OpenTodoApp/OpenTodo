@@ -9,8 +9,8 @@ import type { ProposedChange } from './assistantTypes'
 import { addDaysISO, logicalToday, weekStartOf } from './dates'
 import { db, tableOf } from './db'
 import { memberSet } from './rotation'
-import { getDeviceId, keepsSubtasksNow, planCompletePlain, planProjectChange, planReopenSubtasks, type Change } from './ops'
-import { planCompletion, seriesRule, skipsInstead } from './recurring'
+import { getDeviceId, keepsSubtasksNow, planCompletePlain, planParentsCompleted, planProjectChange, planReopenSubtasks, type Change } from './ops'
+import { planCompletion, planSkip, seriesRule, skipsInstead } from './recurring'
 import { refusedSeries, withNotMoved } from './seriesDates'
 import { assignableIn, canEditTask, currentUserId, membershipMap, scopeOf } from './sharing'
 import { descendants } from './tree'
@@ -51,9 +51,26 @@ export function planComplete(tasks: readonly Task[], all: Task[], now: number, t
   return mergeChanges(out)
 }
 
+/**
+ * Close the open tasks as "Won't do" (OpenSpec change wont-do, D1, D2): completed and
+ * skipped, with their open subtasks unless the user keeps them open. A recurring task
+ * skips its current occurrence instead, as Skip does; a series at its end closes.
+ */
+export function planWontDo(tasks: readonly Task[], all: Task[], now: number, today: string, keep = false): Change[] {
+  const out: Change[] = []
+  for (const task of tasks) {
+    if (task.completed_at) continue
+    const rule = seriesRule(task)
+    const skip = rule ? planSkip(task, rule, now, today, all) : null
+    if (skip) { out.push(...skip); continue }
+    out.push(...planCompletePlain(task.id, all, now, keep).map((c) => ({ ...c, patch: { ...c.patch, skipped: true } })))
+  }
+  return mergeChanges(out)
+}
+
 export function planReopen(tasks: readonly Task[]): Change[] {
-  // Reopening a request writes open in the same batch (desk-forms D2).
-  return tasks.filter((task) => task.completed_at).map((tk) => ({ entity: 'task', entityId: tk.id, patch: isRequest(tk) ? { completed_at: null, request_status: 'open' } : { completed_at: null } }))
+  // Reopening a request writes open in the same batch (desk-forms D2); a skipped occurrence comes back open.
+  return tasks.filter((task) => task.completed_at).map((tk) => ({ entity: 'task', entityId: tk.id, patch: { completed_at: null, ...(isRequest(tk) ? { request_status: 'open' } : {}), ...(tk.skipped ? { skipped: false } : {}) } }))
 }
 
 export function planPriority(tasks: readonly Task[], p: Priority): Change[] {
@@ -223,7 +240,7 @@ export async function toProposed(changes: Change[], memberships?: Map<string, Me
     const project = (c.entity === 'task' ? (c.patch.project_id ?? row?.project_id ?? null) : null) as string | null
     const shared = !!memberships && !!project && memberships.has(project)
     const base = row ? Object.fromEntries(Object.keys(c.patch).map((f) => [f, row[f] ?? null])) : undefined
-    out.push({ entity: c.entity, entityId: c.entityId, patch: c.patch, ...(base ? { base } : { create: true }), ...(shared ? { shared } : {}) })
+    out.push({ entity: c.entity, entityId: c.entityId, patch: c.patch, ...(base ? { base } : { create: true }), ...(shared ? { shared } : {}), ...(c.copyOf ? { copyOf: c.copyOf } : {}) })
   }
   return out
 }
@@ -237,6 +254,7 @@ export async function readTicked(ids: readonly string[]): Promise<{ tasks: Task[
 
 export type BulkAction =
   | { kind: 'complete' }
+  | { kind: 'wont-do' }
   | { kind: 'priority'; priority: Priority }
   | { kind: 'due'; pick: DuePick }
   | { kind: 'label'; labelId: string; add: boolean }
@@ -248,6 +266,7 @@ export function bulkLabel(a: BulkAction | { kind: 'reopen' }, n: number): string
   switch (a.kind) {
     case 'complete': return t('{n, plural, one {# task completed} other {# tasks completed}}', { n })
     case 'reopen': return t('{n, plural, one {# task reopened} other {# tasks reopened}}', { n })
+    case 'wont-do': return t("{n, plural, one {# task marked Won't do} other {# tasks marked Won't do}}", { n })
     case 'priority': return isNoPriority(a.priority)
       ? t('{n, plural, one {Priority removed from # task} other {Priority removed from # tasks}}', { n })
       : t('{n, plural, one {{p} set on # task} other {{p} set on # tasks}}', { n, p: priorityName(a.priority) })
@@ -257,7 +276,7 @@ export function bulkLabel(a: BulkAction | { kind: 'reopen' }, n: number): string
   }
 }
 
-export interface BulkResult { undoId: string | null; label: string; count: number }
+export interface BulkResult { undoId: string | null; label: string; count: number; skippedOnly?: boolean }
 
 /**
  * Plan an action on the ticked tasks and apply it as one undoable batch. Works
@@ -270,11 +289,19 @@ export async function applyBulk(ids: readonly string[], action: BulkAction, opts
   const { tasks, all } = await readTicked(ids)
   let changes: Change[]
   let label: string
+  let skippedOnly = false
   switch (action.kind) {
     case 'complete': {
       const reopen = allCompleted(tasks)
       changes = planComplete(tasks, all, now, today, await membershipMap(), await keepsSubtasksNow())
+      // Parents whose last subtasks these were, when the account completes them too (#3731).
+      if (!reopen) changes = mergeChanges([...changes, ...await planParentsCompleted(changes, now)])
       label = bulkLabel(reopen ? { kind: 'reopen' } : action, reopen ? tasks.length : tasks.filter((task) => !task.completed_at).length)
+      break
+    }
+    case 'wont-do': {
+      changes = planWontDo(tasks, all, now, today, await keepsSubtasksNow())
+      label = bulkLabel(action, tasks.filter((task) => !task.completed_at).length)
       break
     }
     // Counted from what changes: a toast never names a change it did not make, and a change always has Undo (state-fixes).
@@ -287,12 +314,20 @@ export async function applyBulk(ids: readonly string[], action: BulkAction, opts
       break
     }
     case 'label': changes = planLabels(tasks, action.labelId, action.add); label = bulkLabel(action, changes.length); break
-    case 'trash': changes = planTrash(tasks, all, now); label = bulkLabel(action, tasks.length); break
+    case 'trash': {
+      changes = planTrash(tasks, all, now)
+      // Deleting an open occurrence skips it (series-exceptions D3): the toast says so, never "moved to the Trash" (#3489).
+      skippedOnly = changes.length > 0 && changes.every((c) => c.patch.skipped === true)
+      label = skippedOnly
+        ? t('{n, plural, one {# occurrence skipped} other {# occurrences skipped}}', { n: changes.length })
+        : bulkLabel(action, tasks.length)
+      break
+    }
   }
   // Nothing to write (the ticked tasks already had that priority, label or date): say so, with no Undo to offer.
   if (changes.length === 0 && (action.kind === 'priority' || action.kind === 'label' || !label)) label = t('Nothing to change')
   const entry = await applyBatch(await toProposed(changes), { source: 'bulk', label })
-  const result = { undoId: entry?.id ?? null, label, count: tasks.length }
+  const result = { undoId: entry?.id ?? null, label, count: tasks.length, ...(skippedOnly ? { skippedOnly } : {}) }
   return action.kind === 'complete' && entry && !allCompleted(tasks) ? { ...result, completed: true } : result
 }
 

@@ -157,7 +157,7 @@ The API SHALL expose list, add, change-role, remove and transfer routes under `/
 - **THEN** the editor gets 403 `forbidden`, the admin gets 403 `forbidden`, and no grant exists
 
 ### Requirement: Sharing in the client
-The client SHALL mark shared projects in the sidebar, show the member list and roles from the project header, offer a share dialog to the owner and admins, and render the project read-only for viewers, all from the locally cached membership so it behaves the same offline. The share dialog SHALL list open invitations under "Waiting for an answer" with Cancel, and SHALL say after an add that became an invitation that the person gets an invitation to accept if they have an account. An invitation SHALL show in the notification list with Accept and Decline while it is unread, and in Settings → Account → Invitations while it is open. Every sharing action SHALL be reachable with the keyboard.
+The client SHALL mark shared projects in the sidebar, show the member list and roles from the project header, offer a share dialog to the owner and admins, and render the project read-only for viewers, all from the locally cached membership so it behaves the same offline. The share dialog SHALL list open invitations under "Waiting for an answer" with Cancel, and SHALL say after an add that became an invitation that the person gets an invitation to accept if they have an account. An invitation SHALL show in the notification list with Accept and Decline while it is unread, and in Settings → Account → Invitations while it is open. Every sharing action SHALL be reachable with the keyboard. After the user moves a project under a shared project, by a drag in the sidebar or with Move to, the move's toast SHALL offer "Share with them" when the parent has people the moved project lacks and the user may share the moved project: it SHALL add each of them with their role on the parent (the parent's owner as an admin), limited to the roles the user may grant, through the member route, so it needs a connection and converges like any membership change; nothing SHALL be shared without that choice (GitHub issue #3433).
 
 #### Scenario: Viewer opens a shared project offline
 - **WHEN** a viewer opens the app without a network and navigates to the shared project
@@ -174,6 +174,10 @@ The client SHALL mark shared projects in the sidebar, show the member list and r
 #### Scenario: Accept from the notifications
 - **WHEN** the invitee opens the notification list and chooses Accept on the invitation
 - **THEN** the project appears in their sidebar after the sync that follows, and the notification is read without Accept and Decline
+
+#### Scenario: Moved into a shared project
+- **WHEN** the owner of "Garden" drags it into "Family", which is shared with Ana as an editor, and chooses Share with them in the toast
+- **THEN** "Garden" is shared with Ana as an editor, and without the choice it stays private
 
 ### Requirement: Project invite link creation
 The project's owner or an admin SHALL create a single-use link through `POST /api/v1/projects/{id}/invites` with role `viewer` or `editor` (`admin` only for the owner), an optional email and an expiry of 1–720 hours (default 168). The secret SHALL be returned once and stored only as a hash. With `"send": true`, an email and outgoing email configured, the server SHALL also mail the link to that address. Links are server-side data, never ops: they never sync and need a connection.
@@ -459,3 +463,72 @@ A shared project's routines (`routines` "Routines of a shared project") SHALL fo
 #### Scenario: Viewer cannot turn it on
 - **WHEN** a viewer's device submits `enabled: true` for a routine of the project
 - **THEN** the operation is rejected and the routine stays off for every member
+
+### Requirement: Role names as labels are capitalised
+Where a role stands alone as a label (an option of a role select, a role chip or badge, the count beside a shared project's name) it SHALL be shown capitalised from the message catalog ("Editor", "Viewer", "Admin"), in the interface language; inside a sentence it SHALL stay lowercase ("Revoke the editor link").
+
+#### Scenario: The Share dialog
+- **WHEN** the owner opens a project's Share dialog
+- **THEN** the role select offers "Editor" and "Viewer", each member's role chip reads "Editor" or "Viewer", and in German they read "Bearbeiter" and "Betrachter"
+
+### Requirement: Sharing a project with its sub-projects
+Adding a member or granting a group on a project SHALL optionally include its sub-projects, and removing a member or a group grant SHALL optionally include them too. The sub-projects included SHALL be the live projects below the project at any depth that the actor can see (their own, and the shared projects they are a member of) and on which the actor may make the same change under the role rules. A sub-project another account keeps private SHALL never be changed, counted or named to the actor. An unshared sub-project the actor owns SHALL be shared as part of the change. The project and every included sub-project SHALL change in one transaction, each authorized as if the change were made on it alone. An included add SHALL never lower a role a person already holds on a sub-project. An included remove SHALL remove only that person's direct grant or that group's grant, never the owner, and access through another group SHALL stay. Each sub-project SHALL remain a separately shared project afterwards. A sub-project created or moved under the project later SHALL stay private until shared. The routes `POST /api/v1/projects/{id}/members`, `POST /api/v1/projects/{id}/grants`, `DELETE /api/v1/projects/{id}/members/{userId}` and `DELETE /api/v1/projects/{id}/grants/{groupId}` SHALL take `subprojects` (a boolean in the body, or a query parameter on the deletes) and SHALL answer, beside their usual result, the sub-projects that changed and those skipped with a reason (`forbidden`, `already_member`, `not_in_workspace`, `project_id_conflict`, `encrypted`, `owner_must_transfer` or `limit`); a removal that includes sub-projects SHALL answer 200 with only them instead of 204. One change SHALL reach at most 200 sub-projects, in walk order, and report the rest as skipped with `limit`. A refused sub-project SHALL stay exactly as it was. The walk SHALL follow a sub-project only when its owner can see its parent, and the server SHALL refuse a project `parent_id` op that names a project its author cannot see. An invitation created by such an add SHALL record the sub-projects included when it is made, and on acceptance SHALL apply the change only to those still under the project, with the inviter's rights at that moment. Each role change on a sub-project SHALL be recorded in the audit log with that project's id. Sharing changes membership, never data, so it needs a connection, writes no operation, and every device of every affected person converges on its next sync, as with any membership change.
+
+#### Scenario: Share a project and its sub-projects
+- **WHEN** Alice owns "Home" with the sub-projects "x" and "y" (and "y / z" under y), and adds Bob as `editor` to Home with sub-projects included
+- **THEN** Bob is an editor of Home, x, y and y / z, his devices receive all four on their next sync, under the same tree, and the answer lists x, y and y / z as changed
+
+#### Scenario: Without the option
+- **WHEN** Alice adds Bob to Home without `subprojects`
+- **THEN** only Home is shared with Bob, as before
+
+#### Scenario: Another member's private sub-project
+- **WHEN** Carol, an editor of Home, has put her own unshared project "Carol's list" under Home, and Alice adds Bob to Home with sub-projects included
+- **THEN** "Carol's list" stays private to Carol and the answer does not name it
+
+#### Scenario: Not allowed on a sub-project
+- **WHEN** Dan is an admin of Home but only a viewer of its sub-project "x", and adds Bob as `editor` to Home with sub-projects included
+- **THEN** Bob is added to Home and to the other sub-projects, x is reported as skipped with `forbidden`, and Bob gets nothing on x
+
+#### Scenario: Never lowers a role
+- **WHEN** Bob is already an admin of "x" and Alice adds him to Home as `viewer` with sub-projects included
+- **THEN** Bob stays an admin of x and becomes a viewer of Home and of its other sub-projects
+
+#### Scenario: Remove from the tree
+- **WHEN** Alice removes Bob from Home with sub-projects included, and Bob is also an editor of "y" through the group "Adults"
+- **THEN** Bob's direct grants on Home, x, y and y / z are gone, he keeps y through Adults, and his devices purge Home, x and y / z on their next sync
+
+#### Scenario: A sub-project added later
+- **WHEN** after sharing Home and its sub-projects with Bob, Alice creates the sub-project "w" under Home
+- **THEN** w is private to Alice until she shares it
+
+#### Scenario: An invitation reaches the sub-projects listed when it was made
+- **WHEN** Alice adds Bob, a stranger, to Home with sub-projects included, which makes an invitation, then creates the sub-project "w" under Home, then Bob accepts
+- **THEN** Bob is a member of Home, x, y and y / z, and w stays private to Alice
+
+#### Scenario: A project cannot be put under one its author cannot see
+- **WHEN** Bob, an admin of Alice's project "x", sets x's parent to Alice's private project "Diary", or to a shared project he is not a member of
+- **THEN** the op is refused with `forbidden`, x keeps its parent, and Alice sharing Diary with its sub-projects does not reach x
+
+#### Scenario: More than 200 sub-projects
+- **WHEN** Alice shares Home, which has 202 sub-projects, with its sub-projects included
+- **THEN** the first 200 in walk order are shared, and the last two are reported as skipped with `limit` and stay as they were
+
+#### Scenario: Anonymous or non-member request
+- **WHEN** a request without credentials posts `subprojects: true` to the members route, and an authenticated non-member of Home does the same
+- **THEN** the first gets 401 `unauthorized`, the second 404 `not_found`, and no project changes
+
+#### Scenario: Editor tries to share the tree
+- **WHEN** an editor of Home posts to its members route with `subprojects: true`
+- **THEN** the response is 403 `forbidden` and no grant is written on Home or on any sub-project
+
+### Requirement: Including sub-projects in the share dialog
+When the project has sub-projects the actor may share, the share dialog SHALL offer "Include sub-projects (N)" beside adding a person or a group, on by default, with N counted from the device's local data by the rule above. When the project has such sub-projects, the Remove confirmation SHALL offer "Also remove from sub-projects (N)". After the change the dialog SHALL say how many sub-projects were reached, SHALL name them, and SHALL name any that were skipped. Without such sub-projects the dialog SHALL look as it does without this option. Both checkboxes SHALL be reachable with the keyboard, and like every sharing action they SHALL be disabled offline.
+
+#### Scenario: Project without sub-projects
+- **WHEN** the owner opens the share dialog of a project with no sub-projects
+- **THEN** the dialog shows no sub-project checkbox
+
+#### Scenario: Keyboard
+- **WHEN** the owner of "Home", which has two sub-projects, tabs through the add row of the share dialog
+- **THEN** focus reaches "Include sub-projects (2)", Space toggles it, and Enter on Add shares Home with or without x and y accordingly

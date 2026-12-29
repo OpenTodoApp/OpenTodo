@@ -18,6 +18,5 @@ var (
 	decodeDue      = zoned.DecodeDue
 	dueInstantMs   = zoned.DueInstantMs
 	relativeFireAt = zoned.RelativeFireAt
-	deadlineFireAt = zoned.DeadlineFireAt
 	localToday     = zoned.LocalToday
 )

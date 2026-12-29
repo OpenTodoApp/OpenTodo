@@ -583,16 +583,40 @@ func TestDryRunSendsNoWrites(t *testing.T) {
 	h.seedFrame()
 	h.seedSlot()
 	h.put("note", "meet0001", map[string]any{"title": "Meeting", "description": "- agenda", "labels": []string{}, "project_id": nil, "deleted_at": nil})
+	h.put("label", "lbl00001", map[string]any{"name": "errands", "deleted_at": nil})
 	h.put("objective", "obj00001", map[string]any{"title": "Ship", "period": "2026-Q4", "position": 1, "done_at": 0})
 	h.put("task", "habi0001", map[string]any{"title": "Stretch", "recurrence": "every day", "habit": true, "due": map[string]any{"date": "2030-01-07"}, "labels": []string{}, "project_id": nil, "completed_at": nil, "deleted_at": nil})
+	h.put("person", "pers0001", map[string]any{"name": "Marco", "deleted_at": nil})
+	h.put("person", "pers0002", map[string]any{"name": "Ines", "deleted_at": nil})
+	h.put("circle", "circ0001", map[string]any{"name": "Family", "every": 7, "position": 1, "deleted_at": nil})
 	cfgBefore, _ := os.ReadFile(h.configPath)
 	schemas := loadSchemas(t)
 	cases := [][]string{
+		{"people", "add", "Dry person", "--phone", "123"},
+		{"people", "edit", "Marco", "--about", "Plumber"},
+		{"people", "link", "Marco", "plum", "--talk"},
+		{"people", "unlink", "Marco", "plum"},
+		{"people", "delete", "Marco"},
+		{"people", "edit", "Marco", "--birthday", "01-05", "--circle", "Family"},
+		{"people", "tie", "Marco", "Ines", "sibling"},
+		{"people", "untie", "Marco", "Ines"},
+		{"people", "merge", "Marco", "Ines"},
+		{"people", "heard", "Marco", "--on", "yesterday"},
+		{"people", "pause", "Marco", "--until", "month"},
+		{"people", "resume", "Marco"},
+		{"people", "archive", "Marco"},
+		{"people", "remind", "Marco", "--before", "3"},
+		{"people", "circle", "Work", "--every", "month"},
+		{"people", "uncircle", "Family"},
 		{"add", "Dry task", "--project", "Home", "--label", "brand-new-label", "--due", "tomorrow", "--idempotency-key", "dry-1"},
 		{"edit", "plum", "--title", "Renamed", "--label", "another-new-label"},
 		{"done", "rent", "plum"},
 		{"reopen", "done0001"},
 		{"rm", "book"},
+		{"label", "add", "Dry label"},
+		{"section", "add", "Dry section", "--project", "Home"},
+		{"label", "rename", "errands", "chores"},
+		{"label", "rm", "errands"},
 		{"project", "add", "Dry project"},
 		{"project", "rename", "Home", "Elsewhere"},
 		{"project", "edit", "Home", "--reusable", "--aisles"},
@@ -631,6 +655,8 @@ func TestDryRunSendsNoWrites(t *testing.T) {
 		{"notes", "add", "Dry note", "--body", "- item"},
 		{"notes", "edit", "Meeting", "--body", "replaced"},
 		{"notes", "append", "Meeting", "- decided"},
+		{"notes", "pin", "Meeting"},
+		{"notes", "unpin", "Meeting"},
 		{"notes", "rm", "Meeting"},
 		{"notes", "to-task", "Meeting"},
 		{"task", "note", "plum", "--set", "x"},
@@ -666,7 +692,8 @@ func TestDryRunSendsNoWrites(t *testing.T) {
 		// The vault plans its own sync ops (vault_report.planned), covered by
 		// TestVaultDryRun.
 		// Calendar event edits need a connected calendar: TestCalendarCommands.
-		if sp.Writes && !covered[sp.Name] && !strings.HasPrefix(sp.Name, "vault ") && !strings.HasPrefix(sp.Name, "calendar event ") {
+		// Contacts need an address book: TestPeopleContacts.
+		if sp.Writes && sp.Name != "people contacts" && !covered[sp.Name] && !strings.HasPrefix(sp.Name, "vault ") && !strings.HasPrefix(sp.Name, "calendar event ") {
 			t.Errorf("write command %q not covered by the dry-run test", sp.Name)
 		}
 	}
@@ -674,8 +701,8 @@ func TestDryRunSendsNoWrites(t *testing.T) {
 	if h.task("rent0001")["completed_at"] != nil || h.task("book0001") == nil || h.task("plum0001")["title"] != "Call the plumber" {
 		t.Fatal("a dry run changed tasks")
 	}
-	if n := len(h.apiJSON("GET", "/api/v1/labels", nil)["labels"].([]any)); n != 0 {
-		t.Fatalf("a dry run created %d labels", n)
+	if ls := h.apiJSON("GET", "/api/v1/labels", nil)["labels"].([]any); len(ls) != 1 || ls[0].(map[string]any)["name"] != "errands" {
+		t.Fatalf("a dry run changed the labels: %v", ls)
 	}
 	if cfg, _ := os.ReadFile(h.configPath); string(cfg) != string(cfgBefore) {
 		t.Fatal("a dry run changed the config file")
@@ -1051,4 +1078,27 @@ func TestSkillMentionsOnlyExistingCommands(t *testing.T) {
 
 func contains(list []string, s string) bool {
 	return slices.Contains(list, s)
+}
+
+// TestAgentAddDone (GitHub issue 3648): an agent token may not create a task
+// already completed, so `ot add --done` creates it open and completes it, and
+// the dry run plans both requests.
+func TestAgentAddDone(t *testing.T) {
+	h := newHarness(t)
+	h.seedViews()
+	h.enableAgentWrites()
+	_, secret := h.apiToken2("agent")
+	h.setToken(secret)
+	out := h.mustRun("add", "--done", "--dry-run", "--json", "Logged by the agent")
+	if !strings.Contains(out, `"PATCH"`) || strings.Count(out, "completed_at") != 1 {
+		t.Fatalf("dry run: %s", out)
+	}
+	var created map[string]any
+	_ = json.Unmarshal([]byte(h.mustRun("add", "--done", "--json", "Logged by the agent")), &created)
+	if created["completed_at"] == nil {
+		t.Fatalf("printed = %v", created)
+	}
+	if task := h.task(created["id"].(string)); task["completed_at"] == nil {
+		t.Fatalf("stored = %v", task)
+	}
 }

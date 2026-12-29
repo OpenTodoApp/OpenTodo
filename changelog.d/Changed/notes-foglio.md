@@ -1,1 +1,0 @@
-- **Notes look like a sheet of paper.** The list shows two lines of each note under its title, an open note has a large title with its project and labels as chips under it, several notes stay open as tabs, and on a phone a note page shows its title once.

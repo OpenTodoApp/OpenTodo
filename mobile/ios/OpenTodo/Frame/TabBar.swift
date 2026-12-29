@@ -15,6 +15,35 @@ final class FrameUi: ObservableObject {
     @Published var current: ShellTab?
     /// The bar ends with Projects (calm-mobile D2): false only for a web app whose `chrome` does not say so.
     @Published var projects = true
+    /// Where the bar or the rail is drawn: the system's side for bars on an iPhone Duo (duo-side-bar).
+    @Published var side: FrameSide = .bottom
+    /// The person's places (tab-bar-places D6): nil while the web app sends none, then `tabs` and Projects.
+    @Published var bar: [ShellBarItem]?
+    /// The id of the place whose screen is open, from `navigated.barItem`.
+    @Published var barItem: String?
+
+    /// What the bar draws: the person's places, else the built-in tabs (see `order`).
+    var entries: [FrameEntry] {
+        if let bar, !bar.isEmpty {
+            return bar.map { b in
+                let tab = ShellTab(rawValue: b.id).flatMap { $0 == .search ? nil : $0 }
+                return FrameEntry(id: b.id, tab: tab, icon: FrameTabBar.icon(b.icon, tab: tab), name: b.name, active: b.id == barItem)
+            }
+        }
+        return FrameUi.order(tabs, projects: projects).map {
+            FrameEntry(id: $0.rawValue, tab: $0, icon: FrameTabBar.icon($0), name: nil, active: $0 == current)
+        }
+    }
+
+    /// The count a place shows: open tasks of the Inbox and Today, none on the place that is open.
+    func count(of e: FrameEntry) -> Int {
+        guard !e.active else { return 0 }
+        switch e.tab {
+        case .inbox: return inbox
+        case .today: return today
+        default: return 0
+        }
+    }
 
     static let defaultTabs: [ShellTab] = [.inbox, .today, .upcoming]
 
@@ -52,11 +81,57 @@ final class FrameUi: ObservableObject {
     }
 }
 
+/// One place of the bar: a built-in tab (its own intent, label and holds) or a place the web app
+/// names, opened with the `item` intent.
+struct FrameEntry: Identifiable, Equatable {
+    let id: String
+    let tab: ShellTab?
+    let icon: String
+    let name: String?
+    let active: Bool
+
+    var label: String { tab.map(FrameTabBar.label) ?? name ?? "" }
+
+    /// The place's spoken name: its label, and its open tasks when it has some.
+    func spokenName(count: Int) -> String {
+        guard count > 0 else { return label }
+        let tasks = count == 1 ? String(localized: "1 task") : String(localized: "\(count) tasks")
+        return "\(label), \(tasks)"
+    }
+}
+
+/// The edge the system keeps for an app's bars (`UITraitCollection.verticalBarEdge`, iOS 27.1):
+/// none on most devices and poses, leading or trailing on an iPhone Duo's outer display and on
+/// its inner display held sideways.
+enum FrameSystemEdge: Equatable {
+    case none, leading, trailing
+}
+
+/// Where the frame draws its bar (duo-side-bar, as Apple's iPhone Duo guidance): on the edge the
+/// system names when it names one; else the phone's bar at the bottom and the tablet's rail on
+/// the left, except on an iPhone's inner display held upright (a phone idiom with the tablet
+/// layout, taller than wide), where the rail lies along the bottom as horizontal bars stay there.
+enum FrameSide: Equatable {
+    case bottom, left, right
+
+    static func of(edge: FrameSystemEdge, rtl: Bool, tablet: Bool, phone: Bool, portrait: Bool) -> FrameSide {
+        switch edge {
+        case .leading: return rtl ? .right : .left
+        case .trailing: return rtl ? .left : .right
+        case .none: return tablet ? (phone && portrait ? .bottom : .left) : .bottom
+        }
+    }
+
+    var vertical: Bool { self != .bottom }
+}
+
 /// The bar's measures, shared with the frame: a 56 pt tab with 4 pt padding each side, 8 pt above
 /// the home indicator. The page keeps `room` plus the bottom safe area free (`frame.insetBottom`).
 enum FrameBar {
     static let room: CGFloat = 72
     static let gap: CGFloat = 2
+    /// The strip the bar takes on the side of an iPhone Duo's outer display, besides its safe area.
+    static let strip: CGFloat = 80
 }
 
 /// The native tab bar (app-shell "Phone navigation", as `web/src/app/TabBar.tsx` and the Android
@@ -69,21 +144,26 @@ struct FrameTabBar: View {
     let onTap: (ShellTab) -> Void
     let onHold: (ShellTab) -> Void
     let onAdd: () -> Void
+    /// A place that is not a built-in tab (tab-bar-places): the `item` intent.
+    var onItem: (String) -> Void = { _ in }
 
     @Environment(\.kit) private var kit
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        let minimised = ui.minimised && !reduceMotion
-        let tabs = FrameUi.order(ui.tabs, projects: ui.projects)
-        HStack(alignment: .bottom, spacing: 8) {
-            HStack(spacing: FrameBar.gap) {
-                ForEach(tabs, id: \.self) { tab in
-                    FrameTab(tab: tab, active: tab == ui.current,
-                             count: FrameUi.count(of: tab, current: ui.current, inbox: ui.inbox, today: ui.today),
-                             minimised: minimised,
-                             onTap: { onTap(tab) },
-                             onHold: tab == .inbox || tab == .today ? { onHold(tab) } : nil)
+        // In the side strip (duo-side-bar) the bar stands upright at the strip's foot and never minimises.
+        let vertical = ui.side.vertical
+        let minimised = ui.minimised && !reduceMotion && !vertical
+        let entries = ui.entries
+        let outer = vertical ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(alignment: .bottom, spacing: 8))
+        let inner = vertical ? AnyLayout(VStackLayout(spacing: FrameBar.gap)) : AnyLayout(HStackLayout(spacing: FrameBar.gap))
+        outer {
+            inner {
+                ForEach(entries) { e in
+                    let tab = e.tab
+                    FrameTab(entry: e, count: ui.count(of: e), minimised: minimised, vertical: vertical,
+                             onTap: { if let tab { onTap(tab) } else { onItem(e.id) } },
+                             onHold: tab == .inbox || tab == .today ? { onHold(tab!) } : nil)
                 }
             }
             .padding(4)
@@ -98,7 +178,7 @@ struct FrameTabBar: View {
                 FrameAddButton(onAdd: onAdd)
             }
         }
-        .padding(.horizontal, 12)
+        .padding(.horizontal, vertical ? 0 : 12)
         .padding(.bottom, 8)
         .animation(reduceMotion ? nil : .easeOut(duration: Double(Tokens.Duration.ui) / 1000), value: minimised)
     }
@@ -125,6 +205,23 @@ struct FrameTabBar: View {
         }
     }
 
+    /// A place's icon (tab-bar-places D5): a built-in tab's own, else the one the web app names.
+    static func icon(_ icon: ShellBarIcon?, tab: ShellTab?) -> String {
+        if let tab { return self.icon(tab) }
+        switch icon {
+        case .inbox: return "FrameInbox"
+        case .today: return "FrameToday"
+        case .upcoming: return "FrameUpcoming"
+        case .anytime: return "FrameAnytime"
+        case .calendar: return "FrameCalendar"
+        case .projects: return "FrameProjects"
+        case .notes: return "FrameNotes"
+        case .habits: return "FrameHabits"
+        case .project: return "FrameProject"
+        case .view, .none: return "FrameView"
+        }
+    }
+
     /// A tab's spoken name: its label, and its open tasks when it has some.
     static func spokenName(_ tab: ShellTab, count: Int) -> String {
         let label = label(tab)
@@ -135,17 +232,18 @@ struct FrameTabBar: View {
 }
 
 private struct FrameTab: View {
-    let tab: ShellTab
-    let active: Bool
+    let entry: FrameEntry
     let count: Int
     let minimised: Bool
+    var vertical = false
     let onTap: () -> Void
     let onHold: (() -> Void)?
 
     @Environment(\.kit) private var kit
 
     var body: some View {
-        Image(FrameTabBar.icon(tab))
+        let active = entry.active
+        Image(entry.icon)
             .renderingMode(.template)
             .resizable()
             .frame(width: 22, height: 22)
@@ -154,7 +252,7 @@ private struct FrameTab: View {
             .overlay(alignment: .topTrailing) {
                 if count > 0 { Circle().fill(kit.color("accent")).frame(width: 6, height: 6).offset(x: 4, y: -2) }
             }
-            .frame(maxWidth: .infinity, minHeight: minimised ? 40 : 56, maxHeight: minimised ? 40 : 56)
+            .frame(maxWidth: vertical ? 56 : .infinity, minHeight: minimised ? 40 : 56, maxHeight: minimised ? 40 : 56)
             .background(active ? Capsule().fill(kit.color("raised")).shadow(color: .black.opacity(kit.dark ? 0.3 : 0.1), radius: 2, y: 1) : nil)
             .contentShape(Capsule())
             .onTapGesture(perform: onTap)
@@ -164,10 +262,10 @@ private struct FrameTab: View {
                 onHold()
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text(FrameTabBar.spokenName(tab, count: count)))
+            .accessibilityLabel(Text(entry.spokenName(count: count)))
             .accessibilityAddTraits(active ? [.isButton, .isSelected] : .isButton)
             .accessibilityAction { onTap() }
-            .accessibilityIdentifier("frame-tab-\(tab.rawValue)")
+            .accessibilityIdentifier("frame-tab-\(entry.id)")
     }
 }
 
@@ -211,27 +309,32 @@ struct FrameTabletRail: View {
     let onMenu: () -> Void
     let onTap: (ShellTab) -> Void
     let onAdd: () -> Void
+    var onItem: (String) -> Void = { _ in }
 
     @Environment(\.kit) private var kit
 
     var body: some View {
-        VStack(spacing: 4) {
+        // Along the bottom on an iPhone's inner display held upright (duo-side-bar), else upright.
+        let across = ui.side == .bottom
+        let stack = across ? AnyLayout(HStackLayout(spacing: 4)) : AnyLayout(VStackLayout(spacing: 4))
+        stack {
             RailButton(icon: "FrameMenu", name: String(localized: "Open menu"), id: "frame-rail-menu", tint: kit.color("muted"), action: onMenu)
             if ui.projects {
                 RailButton(icon: "FrameSearch", name: String(localized: "Search"), id: "frame-rail-search", tint: kit.color("muted")) { onTap(.search) }
             }
-            Divider().frame(width: 24).padding(.vertical, 2)
-            ForEach(FrameUi.order(ui.tabs, projects: ui.projects), id: \.self) { tab in
-                let active = tab == ui.current
-                let count = FrameUi.count(of: tab, current: ui.current, inbox: ui.inbox, today: ui.today)
-                RailButton(icon: FrameTabBar.icon(tab), name: FrameTabBar.spokenName(tab, count: count), id: "frame-rail-\(tab.rawValue)",
-                           tint: kit.color(active ? "accent" : "muted"), tab: true, active: active, dot: count > 0) { onTap(tab) }
+            RailRule(across: across)
+            ForEach(ui.entries) { e in
+                let count = ui.count(of: e)
+                RailButton(icon: e.icon, name: e.spokenName(count: count), id: "frame-rail-\(e.id)",
+                           tint: kit.color(e.active ? "accent" : "muted"), tab: true, active: e.active, dot: count > 0) {
+                    if let tab = e.tab { onTap(tab) } else { onItem(e.id) }
+                }
             }
-            Divider().frame(width: 24).padding(.vertical, 2)
+            RailRule(across: across)
             RailButton(icon: "FrameAdd", name: String(localized: "Add task"), id: "frame-rail-add", tint: kit.color("onAccent"), fill: kit.color("accent"), action: onAdd)
         }
         .padding(6)
-        .frame(width: FrameRail.width)
+        .frame(width: across ? nil : FrameRail.width, height: across ? FrameRail.width : nil)
         .background(Capsule().fill(kit.color(kit.dark ? "raised" : "surface").opacity(0.9)))
         .overlay(Capsule().strokeBorder(kit.color("borderSoft"), lineWidth: 1))
         .clipShape(Capsule())
@@ -239,6 +342,19 @@ struct FrameTabletRail: View {
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text("Primary destinations"))
         .accessibilityIdentifier("frame-rail")
+    }
+}
+
+/// The rule between the rail's groups: across an upright rail, upright across a lying one.
+private struct RailRule: View {
+    let across: Bool
+
+    var body: some View {
+        if across {
+            Divider().frame(height: 24).padding(.horizontal, 2)
+        } else {
+            Divider().frame(width: 24).padding(.vertical, 2)
+        }
     }
 }
 

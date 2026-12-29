@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { ENTRIES, brandUrls, createSlugger, entryOf, entryTree, indexTree, metaDescription, navOrder, parseFrontMatter, renderPage, resolveLink, sanitizeHtml, validateFrontMatter } from './lib.mjs'
+import { ENTRIES, brandUrls, createSlugger, entryOf, entryTree, headingsOf, indexTree, metaDescription, navOrder, parseFrontMatter, renderPage, resolveLink, sanitizeHtml, validateFrontMatter } from './lib.mjs'
 import { keysHtml, loadShortcuts, shortcutsMarkdown, splitContext, START, END } from './shortcuts.mjs'
 import { QUICK_ADD_SYNTAX, SHORTCUTS, SHORTCUT_SECTIONS } from '../../src/lib/shortcuts.ts'
 import { normalize, prepare, search, snippet, stem } from './search-core.mjs'
@@ -226,5 +226,11 @@ describe('brand URLs', () => {
       expect(html.split(brand.favicon)).toHaveLength(4)
       expect(html.match(/\/assets\/[a-z-]+\.(?:svg|png)[^"]*/g).every((u) => u === brand.favicon || u === brand.touchIcon)).toBe(true)
     }
+  })
+})
+
+describe('heading text', () => {
+  it('decodes an escaped entity once', () => {
+    expect(headingsOf('# Write &amp;lt; for a bracket\n')[0].text).toBe('Write &lt; for a bracket')
   })
 })

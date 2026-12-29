@@ -18,6 +18,7 @@ const loaded = () => [
   'https://todo.example.com/assets/index-a1.js',
   'https://todo.example.com/assets/lang-de-DBpiZ4My.js',
   'https://todo.example.com/assets/lang-de-DBpiZ4My.js',
+  'https://todo.example.com/assets/lang-zh-TW-Cx5dmup1.js',
   'https://todo.example.com/assets/de-Bpy5dmup.js',
   'https://todo.example.com/api/v1/sync',
 ]
@@ -29,7 +30,7 @@ describe('storeCataloguesOnceControlled', () => {
     storeCataloguesOnceControlled(sw, loaded, async (u) => void got.push(u), 'https://todo.example.com')
     expect(got).toEqual([])
     sw.fire()
-    expect(got).toEqual(['https://todo.example.com/assets/lang-de-DBpiZ4My.js'])
+    expect(got).toEqual(['https://todo.example.com/assets/lang-de-DBpiZ4My.js', 'https://todo.example.com/assets/lang-zh-TW-Cx5dmup1.js'])
   })
 
   it('does nothing when the page started controlled, or without service workers', () => {

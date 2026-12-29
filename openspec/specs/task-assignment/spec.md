@@ -290,3 +290,76 @@ The menu of Today, Upcoming, Anytime and Someday SHALL offer a checkable item "S
 #### Scenario: Assistant summary
 - **WHEN** an assistant calls `today_summary` while a task assigned to Sam is overdue
 - **THEN** that task is neither in `overdue` nor in `counts.overdue`, and its project's open count still includes it
+
+### Requirement: Several assignees
+A task SHALL have an optional `co_assignees`, a list of at most 19 distinct account ids, empty by default, written and synced as one whole-list operation that is applied locally first, works offline and converges by last-writer-wins. The server SHALL refuse at receipt, with reason `not_a_member`, a list that names a non-member, leaving the previous value on every device. A client that knows only the assignee SHALL NOT remove co-assignees.
+
+#### Scenario: Concurrent edits
+- **WHEN** Ada sets the people Ben and Cleo offline while Dan, offline, sets the assignee to Dan, and both sync
+- **THEN** every device shows the same people: Dan as assignee and the co-assignees written with the greater timestamp
+
+#### Scenario: Old client
+- **WHEN** a client that knows only the assignee changes it on a task with two co-assignees
+- **THEN** the co-assignees are unchanged on every device
+
+#### Scenario: Non-member
+- **WHEN** a device submits co-assignees naming an account that is not a member of the project
+- **THEN** the operation is rejected with reason `not_a_member` and the task keeps its previous people everywhere
+
+#### Scenario: A co-assignee leaves
+- **WHEN** Cleo, co-assignee of "Paint the hallway" with Ben, leaves the project
+- **THEN** a server-authored change removes her from the task's people and Ben stays assigned
+
+### Requirement: Any of the people counts
+The task's people SHALL be its assignee and its co-assignees, each counted once. Wherever this capability asks whether a task is assigned to a person (personal views and what derives from them, Assigned to me, Waiting, `assigned:` terms, assignment notifications), any of the task's people SHALL count, derived from local rows so it is right offline.
+
+#### Scenario: Two people offline
+- **WHEN** Ada, offline, assigns "Paint the hallway" to Ben and Cleo
+- **THEN** it leaves her Today at once, and after sync it is listed in Ben's and Cleo's Today and Assigned to me, and each of them is notified once
+
+### Requirement: Waiting on someone outside the app
+A task SHALL have an optional `waiting_on`, a name of at most 80 characters typed by the user, empty by default, and `waiting_since`, the local day it was set. Both SHALL be written as ordinary operations that apply locally first, work offline and converge by last-writer-wins. `waiting_on` SHALL be content, encrypted like the title for an account with end-to-end encryption. The name SHALL never be treated as an account and OpenTodo SHALL never contact the person.
+
+#### Scenario: Offline and convergent
+- **WHEN** Ada, offline, sets "Boiler quote" to wait on Marco while her other device, offline, sets it to wait on Bank, and both sync
+- **THEN** every device shows the name written with the greater timestamp
+
+#### Scenario: Encrypted account
+- **WHEN** an account with end-to-end encryption sets a task to wait on Marco
+- **THEN** the server stores the name encrypted, and a device without the key shows no name
+
+### Requirement: Outside people in the assignee picker
+The assignee picker SHALL list, under "Not in the app", the names already used on the user's tasks, each once whatever its case, most used first, and SHALL offer to add a typed name. A task with a rotation SHALL offer no outside names. In a project where the user is the only member, the Add menu SHALL offer "Waiting on someone".
+
+#### Scenario: Personal task
+- **WHEN** Ada picks "Waiting on someone" from the Add menu of a task in her own project and types Luca
+- **THEN** the task waits on Luca
+
+### Requirement: Waiting and assignees exclude each other
+Picking an outside person SHALL set `waiting_on`, set `waiting_since` to today unless the same name was already set, and clear the assignee and co-assignees, in one step of undo history. Any write of the task's people SHALL clear `waiting_on` and `waiting_since` in the same step.
+
+#### Scenario: Pick a name used before
+- **WHEN** Ada opens Assignee on "Boiler quote", assigned to Ben, and picks Marco under "Not in the app"
+- **THEN** the task waits on Marco since today, has no assignee, and Undo restores Ben
+
+#### Scenario: Back to a member
+- **WHEN** Ada picks Ben on a task waiting on Marco
+- **THEN** the task is assigned to Ben and waits on nobody
+
+### Requirement: Waiting on someone in rows and the panel
+A task waiting on someone outside the app, with no assignee, SHALL show the name and how long it has waited ("Marco · 3d", "Marco · today") where rows show the assignee, on desktop, phone and native rows, read to screen readers as "Waiting on Marco for 3 days"; Show on rows' Assignee SHALL hide it, and a completed task SHALL not show it on phone rows. The task panel's Who line SHALL read "waiting on Marco · 3d".
+
+#### Scenario: Native row
+- **WHEN** a task waits on Marco since three days ago and appears in a native list
+- **THEN** its row's facts include "Marco · 3d" after the deadline
+
+### Requirement: Saved people in the assignee picker
+While People is on, the assignee picker SHALL list the user's saved people under "Not in the app", together with the names already used on tasks, each name once whatever its case. Picking a saved person SHALL set `waiting_on` and `waiting_since` as picking a name does and link the person to the task as `waiting`, in one step of undo history, offline too. The link SHALL count only while the task waits on the name it was made with. A typed name that is not a saved person SHALL still be accepted. Concurrent picks converge by last-writer-wins on `waiting_on`.
+
+#### Scenario: Picking a saved person
+- **WHEN** Ada picks Marco, a saved person, for "Boiler quote"
+- **THEN** the row reads "Marco · today", the task is under Waiting on, on Marco's page, and one Undo takes both back
+
+#### Scenario: The wait ends on an older client
+- **WHEN** a client that does not know people clears `waiting_on` on that task
+- **THEN** the task leaves Waiting on, on Marco's page

@@ -1,6 +1,6 @@
 import { Button, ErrorText, Tooltip } from '../ui'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { describeEvent, fetchActivity, guestActorLabel, isPending, KIND_FILTERS, mergeOlder, usePendingOpIds, useProjectActivity } from '../lib/activity'
+import { activityLine, describeCommentOn, describeEvent, fetchActivity, guestActorLabel, isOwnEvent, isPending, KIND_FILTERS, mergeOlder, usePendingOpIds, useProjectActivity } from '../lib/activity'
 import { isNetworkError } from '../lib/api'
 import { useAllProjects, useProjectTaskRows, useMembershipMap } from '../lib/localData'
 import { markSeen } from '../lib/feed'
@@ -109,18 +109,18 @@ function ActivityList({ project }: { project: Project }) {
       <ol className="space-y-1" aria-label={t('Activity')}>
         {shown.map((e) => {
           const title = e.taskId ? titles.get(e.taskId) || e.taskTitle || t('a task') : null
+          const link = title && e.entity !== 'project' ? (
+            <button type="button" className="text-muted underline decoration-dotted" onClick={() => e.taskId && openTask.request(e.taskId)}>
+              {title}
+            </button>
+          ) : null
           return (
             <li key={e.id} className="flex items-baseline gap-2 text-meta text-muted" data-event={e.kind} data-actor={e.actor}>
               <span className="min-w-0 flex-1">
-                <strong className="font-medium text-muted">{guestActorLabel(e) ?? name(e.actor)}</strong>{' '}
-                {describeEvent(e, name, projectName, undefined, (id) => merged.has(id))}
-                {title && e.entity !== 'project' && (
-                  <> {e.entity === 'comment' ? t('on', { context: 'comment' }) : '·'}{' '}
-                    <button type="button" className="text-muted underline decoration-dotted" onClick={() => e.taskId && openTask.request(e.taskId)}>
-                      {title}
-                    </button>
-                  </>
-                )}
+                {activityLine(isOwnEvent(e.actor, e, me), guestActorLabel(e) ?? name(e.actor),
+                  link && e.entity === 'comment' ? describeCommentOn(e, link) : describeEvent(e, name, projectName, undefined, (id) => merged.has(id), (id) => id === me),
+                  (s) => <strong className="font-medium text-muted">{s}</strong>)}
+                {link && e.entity !== 'comment' && <> · {link}</>}
                 {isPending(e, pending) && <Tooltip label={t('Not yet synced')}><span className="ms-1 rounded-chip italic text-warning" tabIndex={0}>{t('(pending)')}</span></Tooltip>}
               </span>
               <time className="shrink-0 text-faint" dateTime={new Date(e.ts).toISOString()}>{dt.formatInstant(e.ts, 'datetime')}</time>

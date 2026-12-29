@@ -89,7 +89,7 @@ Dragging a slot or moving it with the arrow keys SHALL write its date and start,
 - **THEN** the task is due that day at 14:00 as its own block and the slot no longer lists it
 
 ### Requirement: Slots in capacity and lists
-A slot SHALL count toward its day's capacity in Day, Week, Month and Plan once, with the greater of its length and the sum of its open shown tasks' estimates, and its tasks SHALL not be counted again; when the estimates exceed the length the slot SHALL read "overfull" in the warning tone ("50m in 45m"). In lists, a task shown in a slot SHALL show the slot's start in the row's time column with the stack icon and the slot's name in its tooltip, adding no row property. Re-planning the day SHALL treat a slot's interval as occupied and SHALL not move it.
+A slot SHALL count toward its day's capacity in Day, Week, Month and Plan once, with the greater of its length and the sum of its open shown tasks' estimates, and its tasks SHALL not be counted again; when the estimates exceed the length the slot SHALL read "overfull" in the warning tone ("50m in 45m"). In lists, a task shown in a slot SHALL show the slot's start in the row's time column with the stack icon and the slot's name in its tooltip, adding no row property. When Today or Upcoming is ordered by Due date, ascending or descending, a task shown in a slot without a due time of its own SHALL sort as if it were due at the slot's start; with day parts on, it SHALL keep the part its own fields give it and sort by the slot's start within that part. Manual order SHALL keep the tasks it has placed and order the others the same way. The order SHALL write nothing to the task, so it works offline and every device that holds the same slots and tasks lists them the same. Re-planning the day SHALL treat a slot's interval as occupied and SHALL not move it.
 
 #### Scenario: Slot counted once
 - **WHEN** a 45-minute slot holds tasks estimated at 25 minutes in total and the day has a 1-hour task block
@@ -102,6 +102,14 @@ A slot SHALL count toward its day's capacity in Day, Week, Month and Plan once, 
 #### Scenario: Today in calendar order
 - **WHEN** a task is in today's 16:00 slot
 - **THEN** its row in Today shows 16:00 with the stack icon in the time column, and its tooltip names the slot
+
+#### Scenario: Upcoming orders slots by their start
+- **WHEN** tomorrow has a 13:30 slot holding two tasks created first, an 08:00 slot holding two tasks created later and a task due at 10:45, and Upcoming is ordered by Due date ascending
+- **THEN** tomorrow lists the 08:00 slot's tasks, then the 10:45 task, then the 13:30 slot's tasks, and descending reverses the three times
+
+#### Scenario: The task is unchanged
+- **WHEN** a slotted task is listed at its slot's start
+- **THEN** the task still has no due time, and taking it out of the slot puts it back among the day's untimed tasks
 
 ### Requirement: Create slots
 The Day and Week overflow menu and the command palette SHALL offer New slot (the focused day, the next free quarter hour, 30 minutes). When the grid offers an empty-slot menu (OpenSpec change `calendar-clarity`) it SHALL include New slot here…, and a frame's popover (OpenSpec change `calendar-frames`) SHALL include Make a slot here, creating a slot over that occurrence with the frame's title and colour. No slot control SHALL appear in Today, lists or the sidebar before a slot exists.
@@ -132,3 +140,14 @@ The server SHALL offer `GET /api/v1/slots` with a date range, `POST /api/v1/slot
 #### Scenario: Put tasks from the CLI
 - **WHEN** the user runs `ot slots put <slot> <task1> <task2>`
 - **THEN** both tasks are added to the slot and dated to its day as one batch, and the web app shows them in the slot after its next sync
+
+### Requirement: Slots in the desktop When editor
+The Do on segment of the When editor SHALL list, under its calendar, the slots of today and of the task's Do on day that don't already hold the task, sorted by date and start time, at most four, each labelled with the slot's name and start time and, when it is not today, its day. Choosing one SHALL add the task to that slot as a drop on the slot does, with the same Undo and the same refusals. The list SHALL not show when there is no such slot or the user may not edit the task.
+
+#### Scenario: Add to a slot from the task panel
+- **WHEN** today has an "Admin" slot at 14:00 and the user opens When → Do on for "Reply to Marco" on a laptop
+- **THEN** "Add to Admin 14:00" shows under the calendar, and choosing it puts the task in the slot's checklist, due today without a time
+
+#### Scenario: No slots
+- **WHEN** neither today nor the task's day has a slot
+- **THEN** Do on shows no slot list

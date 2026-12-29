@@ -32,6 +32,7 @@ func TestDisclosureFieldsAreTranslatable(t *testing.T) {
 func TestDisclosureCoversEveryReadTool(t *testing.T) {
 	covers := map[string]string{
 		"list_projects": "workspace, project, section and label names, and project descriptions",
+		"list_sections": "workspace, project, section and label names, and project descriptions",
 		"list_tasks":    "task titles and descriptions", "get_task": "custom fields, task locations and the links tasks came from",
 		"search_tasks": "task titles and descriptions", "today_summary": "task titles and descriptions", "list_slots": "task titles and descriptions",
 		"list_icons": "", "list_notes": "notes", "search_notes": "notes", "get_note": "notes",
@@ -46,6 +47,12 @@ func TestDisclosureCoversEveryReadTool(t *testing.T) {
 		"list_objectives": "",
 		// Not offered in the app either (calendar-event-edits D8): the disclosure does not name event titles.
 		"list_calendar_events": "",
+		// What changed (mcp-activity-changes): task titles, the values edits set, who made them.
+		"list_activity": "task titles and descriptions",
+		// Not offered in the app (mcp-views D3).
+		"list_views": "",
+		// Not offered in the app (agent-note-comments).
+		"list_note_comments": "",
 	}
 	reg := agenttools.New(nil, agenttools.Options{})
 	reads := 0

@@ -249,6 +249,18 @@ test('CodeQL (Go and TypeScript) and a pinned gosec run on every pull request an
   assert.match(read('web/.npmrc'), /^min-release-age=\d+$/m, 'npm installs only releases older than a few days')
 })
 
+test('every npm lockfile resolves from the public registry, and every npm package pins it', () => {
+  // A lockfile written behind a private proxy (a work .npmrc) names that host: CI cannot
+  // fetch from it, and it leaks the host into a public repository.
+  const locks = execFileSync('git', ['ls-files', '*package-lock.json'], { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean)
+  assert.ok(locks.length > 0)
+  for (const lock of locks) {
+    const others = [...read(lock).matchAll(/"resolved": "(https?:\/\/[^/"]+)\//g)].map((m) => m[1]).filter((h) => h !== 'https://registry.npmjs.org')
+    assert.deepEqual([...new Set(others)], [], `${lock} resolves packages from another registry`)
+    assert.match(read(path.join(path.dirname(lock), '.npmrc')), /^registry=https:\/\/registry\.npmjs\.org\/$/m, `${path.dirname(lock)}/.npmrc pins the public registry`)
+  }
+})
+
 test('every workflow has a concurrency group and every job a timeout', () => {
   for (const f of workflowFiles()) {
     const text = read(f)
@@ -320,8 +332,9 @@ test('Playwright jobs run in the pinned image at one version', () => {
 
 // CI capacity (ci-pr-fast-tier): the merge queue and a push to main run the path tier for
 // what they change; release tags, the nightly schedule and a run by hand run every job and
-// matrix leg; a pull request skips the browser, workbench, accessibility, phone, binary and
-// site bundle jobs, which the merge queue runs before the change lands.
+// matrix leg; a pull request skips the browser, accessibility, phone, binary and site bundle
+// jobs, which the merge queue runs before the change lands, and runs the visual comparison
+// when it changes the interface (ci-pr-visual).
 test('the full matrix runs on tags, nightly and by hand; pull requests run the fast tier', () => {
   const ci = read('.github/workflows/ci.yml')
   assert.match(ci, /^ {2}schedule:\n {4}- cron: "[^"]+"$/m, 'a nightly full run')
@@ -332,7 +345,11 @@ test('the full matrix runs on tags, nightly and by hand; pull requests run the f
   assert.match(jobs.changes, /full: \$\{\{ steps\.filter\.outputs\.full \}\}/)
   assert.match(jobs.changes, /git diff --name-only "\$BEFORE" HEAD > changed\.txt\n\s+cat changed\.txt\n\s+\.\/scripts\/ci-changes\.sh < changed\.txt \| sed -E 's\/\^\(ui\|layout\|a11y\|mobile\|ios\)=true\$\/\\1=false\/' >> "\$GITHUB_OUTPUT"/, 'a push to main is compared with the commit before and skips the heavy jobs the queue ran (ci-pr-fast-tier)')
   assert.match(jobs.changes, /git diff --name-only "\$QUEUE_BASE" HEAD > changed\.txt\n\s+cat changed\.txt\n\s+\.\/scripts\/ci-changes\.sh < changed\.txt >> "\$GITHUB_OUTPUT"/, 'the merge queue runs the whole path tier')
-  assert.match(jobs.changes, /git diff --name-only "\$BASE"\.\.\.HEAD > changed\.txt\n\s+cat changed\.txt\n(\s+#.*\n)*\s+\.\/scripts\/ci-changes\.sh < changed\.txt \| sed -E 's\/\^\(ui\|layout\|a11y\|mobile\|ios\)=true\$\/\\1=false\/' >> "\$GITHUB_OUTPUT"\n\n/, 'every pull request turns the heavy jobs off, with no condition around it')
+  assert.match(jobs.changes, /git diff --name-only "\$BASE"\.\.\.HEAD > changed\.txt\n\s+cat changed\.txt\n(\s+#.*\n)*\s+\.\/scripts\/ci-changes\.sh < changed\.txt \| sed -E 's\/\^\(layout\|a11y\|mobile\|ios\)=true\$\/\\1=false\/' >> "\$GITHUB_OUTPUT"\n\n/, 'every pull request turns the heavy jobs off but the visual comparison, with no condition around it')
+  // ci-pr-visual: a pull request that changes `ui` paths compares the screenshots; the workbench's accessibility waits for the queue.
+  for (const id of ['ui-storybook', 'ui-visual']) assert.match(jobs[id], /^ {4}if: needs\.changes\.outputs\.ui == 'true'$/m, `${id} runs on every event that changes the interface, pull requests included`)
+  assert.match(jobs['ui-a11y'], /^ {4}if: github\.event_name != 'pull_request' && needs\.changes\.outputs\.ui == 'true'$/m, 'ui-a11y runs in the merge queue, not on pull requests')
+  for (const id of ['ui-storybook', 'ui-visual']) assert.ok(needsOf(jobs.result).includes(id), `CI result, the required check, must need ${id}`)
   assert.doesNotMatch(jobs.changes, /DRAFT/, 'a draft is no longer a tier of its own')
   for (const id of ['layout', 'cli']) assert.match(jobs[id], /fromJSON\(needs\.changes\.outputs\.full != 'true' && /, `${id} runs its full matrix only when full`)
   assert.doesNotMatch(ci, /fromJSON\(github\.event_name == 'pull_request'/, 'no matrix keys off the event alone')
@@ -348,13 +365,15 @@ test('the image, stable tag and release are published only after every gate', ()
   // obsidian-plugin publishes the Obsidian plugin's release repository after the release (obsidian-plugin D1).
   // ios-testflight uploads the iPhone app to TestFlight after the release (ios-distribution D5).
   // packages publishes ot to the package managers after the release (ot-package-managers D4).
-  const publishing = ['docker', 'release', 'claude-plugin', 'play', 'obsidian-plugin', 'ios-testflight', 'packages']
+  // extension-stores sends the browser extension to addons.mozilla.org and the Chrome Web Store after the release.
+  const publishing = ['docker', 'release', 'claude-plugin', 'play', 'obsidian-plugin', 'ios-testflight', 'packages', 'extension-stores']
   for (const p of publishing) assert.ok(jobs[p], `ci.yml has a ${p} job`)
   assert.deepEqual(needsOf(jobs['claude-plugin']), ['release'], 'the plugin is published only after the release')
   assert.deepEqual(needsOf(jobs.play), ['release'], 'the Play upload runs only after the release')
   assert.deepEqual(needsOf(jobs['obsidian-plugin']), ['release'], 'the Obsidian plugin is published only after the release')
   assert.deepEqual(needsOf(jobs['ios-testflight']), ['release'], 'the TestFlight upload runs only after the release')
   assert.deepEqual(needsOf(jobs.packages), ['release'], 'the package managers are published only after the release')
+  assert.deepEqual(needsOf(jobs['extension-stores']), ['release'], 'the extension goes to the stores only after the release')
   assert.match(jobs['ios-testflight'], /^ {4}secrets: inherit$/m, 'the called TestFlight workflow gets the release secrets')
   const gates = Object.keys(jobs).filter((j) => !publishing.includes(j))
   for (const g of gates) {
@@ -400,8 +419,9 @@ test('published artefacts are signed and attested, with OIDC only where needed',
     const top = text.slice(0, text.indexOf('\njobs:'))
     assert.doesNotMatch(top, /id-token|attestations/, `${f}: OIDC and attestation permissions belong on the jobs that need them`)
     for (const [id, block] of Object.entries(jobsOf(text))) {
-      // actions/deploy-pages proves the run to Pages with OIDC (design-guide D5).
-      const allowed = (f.endsWith('ci.yml') && ['docker', 'release'].includes(id)) || (f.endsWith('storybook-pages.yml') && id === 'deploy')
+      // actions/deploy-pages proves the run to Pages with OIDC (design-guide D5); the
+      // Scorecard action signs the results it publishes for the OpenSSF badge.
+      const allowed = (f.endsWith('ci.yml') && ['docker', 'release'].includes(id)) || (f.endsWith('storybook-pages.yml') && id === 'deploy') || (f.endsWith('scorecard.yml') && id === 'analysis')
       if (/id-token: write/.test(block)) assert.ok(allowed, `${f}: ${id} must not ask for id-token`)
     }
   }
@@ -484,7 +504,7 @@ test('browser end-to-end checks run in CI and the race detector nightly', () => 
   assert.match(alert, /^ {6}actions: read$/m, 'the nightly alert reads the run\'s jobs')
   assert.match(alert, /RUN_ATTEMPT: \$\{\{ github\.run_attempt \}\}/)
   const retry = read('.github/workflows/nightly-retry.yml')
-  assert.match(retry, /^ {2}workflow_run:\n {4}workflows: \[Nightly\]\n {4}types: \[completed\]$/m)
+  assert.match(retry, /^ {2}workflow_run:(?: # zizmor: ignore\[dangerous-triggers\] .*)?\n {4}workflows: \[Nightly\]\n {4}types: \[completed\]$/m)
   assert.match(retry, /github\.event\.workflow_run\.run_attempt == 1/, 'a second attempt is never retried')
   assert.match(retry, /^ {6}actions: write$/m)
   assert.match(retry, /scripts\/nightly-retry\.sh check "\$RUN_ID" 1; then\n\s+scripts\/nightly-retry\.sh rerun "\$RUN_ID"/, 'only a run without a real failure is re-run')
@@ -611,8 +631,9 @@ function androidToolchainProblems({ wrapper, rootGradle, appGradle, ci, readme }
   if (!agp) problems.push('build.gradle.kts: the Android Gradle Plugin has no exact version')
   const tools = appGradle.match(/^\s*buildToolsVersion = "(\d+\.\d+\.\d+)"$/m)?.[1]
   if (!tools) problems.push('app/build.gradle.kts: no buildToolsVersion')
-  const javas = [...ci.matchAll(/^\s+java-version: (\S+)$/gm)].map((m) => m[1])
+  const javas = [...ci.matchAll(/^\s+java-version: (\S+)(?: #.*)?$/gm)].map((m) => m[1])
   if (javas.length === 0 || javas.some((j) => !/^21\.\d+\.\d+\+\d+$/.test(j))) problems.push(`CI: setup-java must pin an exact JDK 21 (found ${javas.join(', ') || 'none'})`)
+  if ([...ci.matchAll(/^\s+verify-signature: true$/gm)].length !== javas.length) problems.push('CI: setup-java must check the signature of the JDK (verify-signature: true)')
   if (new Set(javas).size > 1) problems.push(`CI: one JDK everywhere (found ${[...new Set(javas)].join(', ')})`)
   if (tools && !ci.includes(`build-tools;${tools}`)) problems.push(`CI: the SDK step installs another build-tools than ${tools}`)
   for (const [what, v] of [['Gradle', gradle], ['the Android Gradle Plugin', agp], ['build tools', tools], ['the JDK', javas[0]]]) {
@@ -637,6 +658,7 @@ test('a Gradle wrapper without its checksum is refused', () => {
   const t = androidToolchain()
   const wrapper = t.wrapper.replace(/^distributionSha256Sum=.*\n/m, '')
   assert.deepEqual(androidToolchainProblems({ ...t, wrapper }), ['gradle-wrapper.properties: no distributionSha256Sum'])
+  assert.match(androidToolchainProblems({ ...t, ci: t.ci.replace(/verify-signature: true/, 'verify-signature: false') }).join('\n'), /check the signature/)
   assert.match(androidToolchainProblems({ ...t, ci: t.ci.replace(/java-version: 21\.\S+/, 'java-version: 21') }).join('\n'), /exact JDK 21/)
 })
 
@@ -757,6 +779,19 @@ test('the Play upload runs only for final tags, after the release, with its secr
   }
 })
 
+test('the extension goes to the stores only for final tags, after the release, with its secrets in the release environment', () => {
+  const job = jobsOf(read('.github/workflows/ci.yml'))['extension-stores']
+  assert.match(job, /^ {4}if: \$\{\{ !cancelled\(\) && !failure\(\) && startsWith\(github\.ref, 'refs\/tags\/v'\) && !contains\(github\.ref_name, '-'\) \}\}$/m, 'final tags only')
+  assert.match(job, /^ {4}environment: release$/m)
+  assert.match(job, /^ {6}contents: read$/m)
+  assert.match(job, /node scripts\/release\/extension-stores\.mjs "\$GITHUB_REF_NAME" dist/)
+  for (const f of workflowFiles()) {
+    for (const [id, block] of Object.entries(jobsOf(read(f)))) {
+      if (/secrets\.(AMO_|CHROME_WEBSTORE_)/.test(block)) assert.ok(f.endsWith('ci.yml') && id === 'extension-stores', `${f}: only the extension-stores job reads the store secrets`)
+    }
+  }
+})
+
 // The package managers of `ot` (OpenSpec change ot-package-managers D4, D7): final tags only,
 // after the release, every publish job in the release environment reading only its own
 // secrets, and the check run after publishing even when a publish job failed or was skipped.
@@ -775,6 +810,7 @@ test('the package managers are published for final tags after the release, each 
     homebrew: ['PACKAGES_APP_ID', 'PACKAGES_APP_KEY'],
     scoop: ['PACKAGES_APP_ID', 'PACKAGES_APP_KEY'],
     'linux-repo': ['PACKAGES_APP_ID', 'PACKAGES_APP_KEY', 'PACKAGES_SIGNING_KEY', 'PACKAGES_SIGNING_PASSPHRASE'],
+    'server-repo': ['PACKAGES_R2_ACCOUNT_ID', 'PACKAGES_R2_ACCESS_KEY_ID', 'PACKAGES_R2_SECRET_ACCESS_KEY', 'PACKAGES_SIGNING_KEY', 'PACKAGES_SIGNING_PASSPHRASE'],
     aur: ['AUR_SSH_KEY'],
     winget: ['WINGET_TOKEN'],
     chocolatey: ['CHOCOLATEY_API_KEY'],
@@ -786,15 +822,33 @@ test('the package managers are published for final tags after the release, each 
     assert.match(job, /^ {4}if: needs\.release\.outputs\.publish == 'true'$/m, `${id} publishes only when asked`)
     assert.match(job, /^ {4}environment: release$/m, `${id} runs in the release environment`)
     assert.match(job, /::warning::[^\n]* skipped: /, `${id} warns and succeeds without its secrets`)
-    const used = [...new Set([...job.matchAll(/secrets\.([A-Z_]+)/g)].map((m) => m[1]))].sort()
+    assert.match(job, /^ {6}configured: \$\{\{ steps\.secrets\.outputs\.configured \}\}$/m, `${id} tells the check whether it had its secrets`)
+    const used = [...new Set([...job.matchAll(/secrets\.([A-Z0-9_]+)/g)].map((m) => m[1]))].sort()
     assert.deepEqual(used, [...secrets].sort(), `${id} reads only its own secrets`)
   }
+  // The Home Assistant add-on: the release starts its repository's Follow OpenTodo workflow,
+  // which builds the add-on's image before offering it; a missing App only warns.
+  const ha = jobs.homeassistant
+  assert.ok(ha, 'packages.yml has a homeassistant job')
+  assert.deepEqual(needsOf(ha), ['release'], 'the add-on is started only after the release')
+  assert.match(ha, /^ {4}if: needs\.release\.outputs\.publish == 'true'$/m, 'the add-on is started only when asked')
+  assert.match(ha, /^ {4}environment: release$/m)
+  assert.deepEqual([...new Set([...ha.matchAll(/secrets\.([A-Z0-9_]+)/g)].map((m) => m[1]))].sort(), ['PACKAGES_APP_ID', 'PACKAGES_APP_KEY'])
+  assert.match(ha, /^ {10}repositories: opentodo-homeassistant-addons$/m, 'the token reaches the add-on repository only')
+  assert.match(ha, /^ {10}permission-contents: write$/m, 'the token gets Contents write, which the dispatch needs')
+  assert.doesNotMatch(ha, /permission-(?!contents)/, 'the token asks for no other permission')
+  assert.match(ha, /::warning::Home Assistant add-on skipped: /, 'without the App the job warns and succeeds')
+  assert.match(ha, /^ {8}continue-on-error: true$/m, 'a token the App cannot mint never fails the release')
+  assert.match(ha, /\[ -n "\$GH_TOKEN" \] && gh api/, 'no token, no dispatch')
   assert.match(jobs.aur, /SHA256:RFzBCUItH9LZS0cKB5UE6ceAYhBD5C8GeOBip8Z11\+4/, "the AUR host key is checked against its published fingerprint")
-  assert.match(jobs['linux-repo'], /sha256sum -c -/, 'the Linux repository takes only files that match SHA256SUMS')
+  for (const id of ['linux-repo', 'server-repo']) assert.match(jobs[id], /sha256sum -c -/, `${id} takes only files that match SHA256SUMS`)
   assert.deepEqual(needsOf(jobs.check), ['release', ...Object.keys(secretsOf)], 'the check runs after every publish job')
   assert.match(jobs.check, /^ {4}if: \$\{\{ !cancelled\(\) && needs\.release\.result == 'success' \}\}$/m, 'a failed publish job does not skip the check')
   assert.doesNotMatch(jobs.check, /secrets\./, 'the check reads no secret')
   assert.doesNotMatch(jobs.check, /environment:/, 'the check runs outside the release environment')
+  // A check that waited for an approval would hold every later run of the workflow in its queue.
+  assert.doesNotMatch(jobs.release, /environment:|secrets\./, 'the release job waits for no approval')
+  assert.match(jobs.check, /vars\.PACKAGE_CHANNELS/, 'without a publish, the check takes the channels from PACKAGE_CHANNELS')
   for (const f of workflowFiles()) {
     if (f.endsWith('packages.yml')) continue
     assert.doesNotMatch(read(f), /secrets\.(PACKAGES_|AUR_SSH_KEY|WINGET_TOKEN|CHOCOLATEY_API_KEY)/, `${f}: only packages.yml reads the package manager secrets`)
@@ -814,7 +868,21 @@ test('the TestFlight upload runs for final tags after the release and by hand, w
   const job = jobsOf(flow)['ios-testflight']
   assert.match(job, /^ {4}environment: release$/m)
   assert.match(job, /::warning::APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID or ASC_KEY_P8 is not set in the release environment: no TestFlight upload/)
-  assert.match(job, /node scripts\/release\/appstore\.mjs register\n[\s\S]*ios-testflight\.sh archive /, 'the bundle IDs are registered before the archive')
+  assert.match(job, /node scripts\/release\/appstore\.mjs register\n[\s\S]*ios-testflight\.sh adhoc /, 'the bundle IDs are registered before the archive is signed')
+  // The archive is built before the approval, without the environment or a secret, and only
+  // signed after it: the approval never waits on the scarce xcode-27 runner.
+  const build = jobsOf(flow)['ios-build']
+  assert.ok(build, 'ios-testflight.yml has an ios-build job')
+  assert.match(build, /^ {4}runs-on: xcode-27\b/m, 'the archive needs the iOS 27 SDK')
+  assert.doesNotMatch(build, /^ {4}environment:/m, 'the build waits on no approval')
+  assert.doesNotMatch(build, /secrets\./, 'the build reads no secret')
+  assert.match(build, /ref: refs\/tags\/\$\{\{ inputs\.ref \}\}/, 'the build checks out the tag only')
+  assert.match(build, /ios-testflight\.sh build /)
+  assert.match(build, /^ {6}sha256: \$\{\{ steps\.pack\.outputs\.sha256 \}\}$/m)
+  assert.match(job, /^ {4}needs: ios-build$/m)
+  assert.doesNotMatch(job, /ios-testflight\.sh (build|archive) /, 'the signing job never builds code')
+  assert.match(job, /EXPECTED: \$\{\{ needs\.ios-build\.outputs\.sha256 \}\}[\s\S]*?"\$sum" != "\$EXPECTED"[\s\S]*?exit 1/, 'the signing job takes only the archive ios-build packed')
+  assert.ok(job.indexOf('SHA-256') < job.indexOf('ios-testflight.sh adhoc'), 'the hash is checked before anything is signed')
   assert.match(job, /^ {8}id: upload$/m, 'the upload step has an id the cleanup reads')
   assert.match(job, /if: always\(\) && steps\.secrets\.outputs\.ready == 'true'\n[\s\S]*?UPLOADED: \$\{\{ steps\.upload\.outcome == 'success' \}\}\n[\s\S]*?if \[ "\$UPLOADED" != "true" \][^\n]*appstore\.mjs cleanup/, 'the keychain always goes; the certificate is revoked only when nothing was uploaded (ITMS-90035)')
   // App Store review (D10): a final tag's build only, after Apple processed it, never a release candidate; a hand run is a dry run unless chosen.
@@ -825,7 +893,9 @@ test('the TestFlight upload runs for final tags after the release and by hand, w
   assert.match(tools, /^ {10}path: release-tools$/m, 'the workflow copy sits beside the tag, never over it')
   assert.match(job, /node release-tools\/scripts\/release\/appstore\.mjs "\$@"/, "submit runs the workflow commit's appstore.mjs")
   assert.match(job, /set -- submit "\$VERSION" "\$BUILD" --changelog CHANGELOG\.md/, "What's New is the tag's own CHANGELOG.md")
-  assert.equal((job.match(/release-tools\//g) ?? []).length, 1, 'every other step runs the tag')
+  assert.equal((job.match(/release-tools\/scripts\/release\/appstore\.mjs/g) ?? []).length, 1, "only the submission runs the workflow commit's appstore.mjs")
+  assert.doesNotMatch(job, /(^|[\s'"])scripts\/release\/ios-testflight\.sh/m, "the Xcode steps run the workflow commit's ios-testflight.sh")
+  assert.match(job, /^ {6}OPENTODO_ROOT: \$\{\{ github\.workspace \}\}$/m, "on the tag's checkout")
   assert.match(job, /^ {8}if: steps\.secrets\.outputs\.ready == 'true' && !contains\(inputs\.ref, '-rc\.'\) && \(inputs\.app_store == 'submit' \|\| inputs\.app_store == 'dry-run' \|\| inputs\.app_store == 'submit-only'\)$/m, 'a release candidate is never submitted')
   assert.match(flow, /^ {6}app_store:\n {8}description:[^\n]*\n {8}type: choice\n {8}options: \[dry-run, submit, skip, submit-only\]\n {8}default: dry-run$/m, 'a run by hand is a dry run unless submit is chosen')
   assert.match(job, /id: upload\n {8}if: steps\.secrets\.outputs\.ready == 'true' && inputs\.app_store != 'submit-only'$/m, 'submit-only uploads nothing')
@@ -1307,4 +1377,171 @@ test('no two importable web modules differ only in letter case', () => {
   }
   const clashes = [...byKey.values()].filter((fs) => new Set(fs.map((f) => f.replace(/\.(m?[jt]sx?)$/, ''))).size > 1)
   assert.deepEqual(clashes, [], `rename one of each pair: ${clashes.map((c) => c.join(' and ')).join('; ')}`)
+})
+
+// Release trust (security hardening, 2026-12): what a workflow may hold is listed here,
+// so a change that adds a secret, an environment, a write permission or a risky trigger
+// shows up as an edit to this file and gets the review that the most sensitive paths get.
+const workflowTrust = {
+  'ci.yml': {
+    secrets: ['AMO_JWT_ISSUER', 'AMO_JWT_SECRET', 'ANDROID_KEYSTORE_BASE64', 'ANDROID_KEYSTORE_PASSWORD', 'ANDROID_KEY_ALIAS', 'ANDROID_KEY_PASSWORD', 'CHROME_WEBSTORE_PUBLISHER_ID', 'CHROME_WEBSTORE_SERVICE_ACCOUNT_JSON', 'CLAUDE_PLUGIN_DEPLOY_KEY', 'GITHUB_TOKEN', 'OBSIDIAN_DEPLOY_KEY', 'PLAY_SERVICE_ACCOUNT_JSON', 'PLAY_UPLOAD_KEYSTORE_BASE64', 'PLAY_UPLOAD_KEYSTORE_PASSWORD', 'PLAY_UPLOAD_KEY_ALIAS', 'PLAY_UPLOAD_KEY_PASSWORD', 'WEB_SIGNING_KEY'],
+    write: ['docker:id-token', 'docker:packages', 'release:attestations', 'release:contents', 'release:id-token'],
+    environments: ['release', 'signing', 'web-signing'],
+    // ios-testflight and packages: the called workflows read their own secrets, listed below.
+    inherit: 2,
+  },
+  'helm.yml': { secrets: ['GITHUB_TOKEN'], write: ['publish:packages'] },
+  'ios-register-ids.yml': { secrets: ['APPLE_TEAM_ID', 'ASC_ISSUER_ID', 'ASC_KEY_ID', 'ASC_KEY_P8'], environments: ['release'] },
+  'ios-testflight.yml': { secrets: ['APPLE_TEAM_ID', 'ASC_ISSUER_ID', 'ASC_KEY_ID', 'ASC_KEY_P8'], environments: ['release'] },
+  'nightly-retry.yml': { secrets: ['GITHUB_TOKEN'], write: ['retry:actions'] },
+  'nightly.yml': { secrets: ['GITHUB_TOKEN'], write: ['alert:issues'] },
+  'packages.yml': { secrets: ['AUR_SSH_KEY', 'CHOCOLATEY_API_KEY', 'PACKAGES_APP_ID', 'PACKAGES_APP_KEY', 'PACKAGES_R2_ACCESS_KEY_ID', 'PACKAGES_R2_ACCOUNT_ID', 'PACKAGES_R2_SECRET_ACCESS_KEY', 'PACKAGES_SIGNING_KEY', 'PACKAGES_SIGNING_PASSPHRASE', 'WINGET_TOKEN'], environments: ['release'] },
+  'post-reply.yml': { secrets: ['BOT_PRIVATE_KEY'] },
+  'promote-stable.yml': { secrets: ['GITHUB_TOKEN'], write: ['promote:packages'], environments: ['promote'] },
+  'scorecard.yml': { write: ['analysis:id-token', 'analysis:security-events'] },
+  'security.yml': { write: ['codeql:security-events', 'gosec:security-events', 'govulncheck:security-events'] },
+  'storybook-pages.yml': { write: ['deploy:id-token', 'deploy:pages'], environments: ['github-pages'] },
+  'ui-baselines.yml': { write: ['fold:actions', 'fold:contents', 'fold:pull-requests', 'regenerate:contents'] },
+}
+
+test('workflows hold only the listed secrets, environments and write permissions', () => {
+  for (const f of workflowFiles()) {
+    const name = path.basename(f)
+    const text = read(f)
+    const want = workflowTrust[name] ?? {}
+    const secrets = [...new Set([...text.matchAll(/(?<![\w.])secrets\.([A-Za-z0-9_]+)/g)].map((m) => m[1]))].sort()
+    assert.deepEqual(secrets, [...(want.secrets ?? [])].sort(), `${f}: secrets differ from workflowTrust`)
+    assert.doesNotMatch(text, /secrets\[/, `${f}: name each secret, never secrets[...]`)
+    assert.doesNotMatch(text, /toJSON\(\s*secrets\s*\)/, `${f}: never pass all secrets`)
+    assert.doesNotMatch(text, /^\s*permissions:[ \t]*\{(?!\s*\})/m, `${f}: write permissions as a block, not flow style`)
+    assert.doesNotMatch(text, /^\s+environment:[ \t]*\$\{\{/m, `${f}: name the environment, never an expression`)
+    assert.doesNotMatch(text, /^\s+environment:[ \t]*\n\s+name:[ \t]*\$\{\{/m, `${f}: name the environment, never an expression`)
+    const environments = [...new Set([...text.matchAll(/^\s+environment:[ \t]*(\S.*)$/gm)].map((m) => m[1].trim()))]
+      .map((e) => (e === '' ? null : e)).filter(Boolean)
+    const named = [...text.matchAll(/^\s+environment:[ \t]*\n\s+name:[ \t]*(\S+)/gm)].map((m) => m[1])
+    const envs = [...new Set([...environments, ...named])].sort()
+    assert.deepEqual(envs, [...(want.environments ?? [])].sort(), `${f}: environments differ from workflowTrust`)
+    const top = text.slice(0, text.indexOf('\njobs:'))
+    const write = [...top.matchAll(/^ {2}([a-z-]+): write(?:\s+#.*)?$/gm)].map((m) => `*:${m[1]}`)
+    for (const [id, block] of Object.entries(jobsOf(text))) for (const m of block.matchAll(/^ {6}([a-z-]+): write(?:\s+#.*)?$/gm)) write.push(`${id}:${m[1]}`)
+    assert.deepEqual(write.sort(), [...(want.write ?? [])].sort(), `${f}: write permissions differ from workflowTrust`)
+    for (const m of text.matchAll(/^( *)([a-z-]+):[ \t]*write\b/gm)) assert.ok([2, 6].includes(m[1].length) || m[2].startsWith('permission-'), `${f}: ${m[2]}: write sits where the trust list cannot see it`)
+    const inherit = (text.match(/^\s+secrets: inherit$/gm) ?? []).length
+    assert.equal(inherit, want.inherit ?? 0, `${f}: secrets: inherit differs from workflowTrust`)
+    assert.doesNotMatch(text, /permissions:\s*write-all/, `${f}: no write-all`)
+  }
+})
+
+test('no workflow runs on pull_request_target, and workflow_run only for the nightly retry', () => {
+  for (const f of workflowFiles()) {
+    const text = read(f)
+    assert.doesNotMatch(text, /^\s+pull_request_target:/m, `${f}: pull_request_target runs untrusted code with secrets`)
+    if (/^\s+workflow_run:/m.test(text)) {
+      assert.equal(path.basename(f), 'nightly-retry.yml', `${f}: workflow_run is allowed only for the nightly retry`)
+      assert.match(text, /workflow_run\.head_repository\.full_name == github\.repository/, `${f}: check the run came from this repository`)
+    }
+  }
+})
+
+test('the signing jobs refuse a tag that is not on main', () => {
+  const jobs = jobsOf(read('.github/workflows/ci.yml'))
+  for (const id of ['web-sign', 'android-sign']) {
+    const steps = jobs[id].split(/\n\s+- /)
+    const checkout = steps.findIndex((st) => st.startsWith('uses: actions/checkout@'))
+    assert.ok(checkout > 0, `${id}: checks out the code`)
+    assert.match(steps[checkout + 1] ?? '', /^name: The tag is on main\n\s+run: scripts\/release\/check-tag-origin\.sh/, `${id}: check the tag right after the checkout, before any key is read`)
+  }
+})
+
+test('release builds use no cache another run wrote, and the signed web build runs no install scripts', () => {
+  const ci = read('.github/workflows/ci.yml')
+  for (const f of workflowFiles()) {
+    const text = read(f)
+    for (const s of text.split(/\n\s*- uses: actions\/setup-node@/).slice(1)) {
+      const step = s.split(/\n\s*- /)[0]
+      assert.match(step, /package-manager-cache: false/, `${f}: setup-node must not turn on caching by itself`)
+      const cache = step.match(/^\s+cache: (.*)$/m)
+      if (cache) assert.match(cache[1], /^\$\{\{ !startsWith\(github\.ref, 'refs\/tags\/'\) && '\w+' \|\| '' \}\}/, `${f}: npm cache off on tags`)
+    }
+    if (!f.endsWith('ci.yml')) continue
+    for (const s of text.split(/\n\s*- uses: actions\/setup-go@/).slice(1)) {
+      assert.match(s.split(/\n\s*- /)[0], /cache: \$\{\{ !startsWith\(github\.ref, 'refs\/tags\/'\) \}\}/, `${f}: Go cache off on tags`)
+    }
+    for (const s of text.split(/\n\s*- uses: gradle\/actions\/setup-gradle@/).slice(1)) {
+      assert.match(s.split(/\n\s*- /)[0], /cache-disabled: \$\{\{ startsWith\(github\.ref, 'refs\/tags\/'\) \}\}/, `${f}: Gradle cache off on tags`)
+    }
+  }
+  assert.match(jobsOf(ci).docker, /no-cache: \$\{\{ startsWith\(github\.ref, 'refs\/tags\/'\) \}\}/, 'the release image builds without a cache')
+  assert.match(jobsOf(ci)['web-build'], /npm ci --no-audit --no-fund --ignore-scripts/, 'web-build installs without scripts')
+  assert.match(read('Dockerfile'), /^RUN npm ci --no-audit --no-fund --ignore-scripts$/m, 'the image installs without scripts')
+})
+
+test('signed web app refusal, once on, stays on', (t) => {
+  const base = process.env.MIGRATIONS_BASE || 'origin/main'
+  const file = 'internal/websign/release-keys.json'
+  let before
+  try {
+    before = JSON.parse(git('show', `${base}:${file}`))
+  } catch {
+    t.skip(`${base} is not available (shallow clone)`)
+    return
+  }
+  const now = JSON.parse(read(file))
+  if (before.refuse === true) assert.equal(now.refuse, true, `${file}: refuse went back to false`)
+})
+
+// Packages shipped in an npm lockfile (not dev tools): an AGPL-3.0-compatible licence and
+// no install script beyond the two that build tools need.
+const compatibleLicences = new Set(['MIT', 'ISC', 'Apache-2.0', 'BSD-2-Clause', 'BSD-3-Clause', '0BSD', 'BlueOak-1.0.0', 'MPL-2.0', 'Unlicense', 'CC0-1.0', 'GPL-3.0-or-later', 'AGPL-3.0-only', 'AGPL-3.0-or-later', 'LGPL-3.0-or-later', 'Zlib'])
+// The lockfile records no licence for these; the package's own licence file says MIT.
+const licenceFromFile = { 'node_modules/khroma': 'MIT' }
+const installScriptsAllowed = new Set(['node_modules/esbuild', 'node_modules/fsevents'])
+
+test('npm packages have a compatible licence and no new install script', () => {
+  const locks = execFileSync('git', ['ls-files', '*package-lock.json'], { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean)
+  for (const lock of locks) {
+    for (const [key, p] of Object.entries(JSON.parse(read(lock)).packages ?? {})) {
+      if (!key) continue
+      if (p.hasInstallScript) assert.ok(installScriptsAllowed.has(key), `${lock}: ${key} runs an install script`)
+      if (p.dev) continue
+      const licence = p.license ?? licenceFromFile[key]
+      assert.ok(licence, `${lock}: ${key} names no licence`)
+      const options = String(licence).replace(/[()]/g, '').split(/\s+OR\s+/)
+      assert.ok(options.some((l) => compatibleLicences.has(l.trim())), `${lock}: ${key} is ${licence}, not on the AGPL-3.0-compatible list`)
+    }
+  }
+})
+
+test('CI fails on a high workflow finding and on a known vulnerability in a shipped npm package', () => {
+  const checks = jobsOf(read('.github/workflows/ci.yml')).checks
+  assert.match(checks, /run: make workflow-lint/)
+  assert.match(checks, /\n\s+make deps-audit\n/)
+  assert.match(checks, /git diff --quiet "\$BASE" HEAD -- web\/package-lock\.json/, 'a pull request checks when its lockfile changed')
+  const make = read('Makefile')
+  assert.match(make, /^ZIZMOR_VERSION := \d+\.\d+\.\d+$/m, 'zizmor runs at one exact version')
+  assert.match(make, /zizmor==\$\(ZIZMOR_VERSION\) --offline --min-severity high \.github\//)
+  assert.match(make, /npm audit --omit=dev --audit-level=high/)
+})
+
+test('no workflow repeats a key in one mapping', () => {
+  // GitHub refuses such a workflow, and neither zizmor nor the other checks notice.
+  for (const f of workflowFiles()) {
+    const stack = []
+    read(f).split('\n').forEach((line, i) => {
+      if (/^\s*(#|$)/.test(line)) return
+      const m = line.match(/^(\s*)(- )?([A-Za-z0-9_.-]+):(\s|$)/)
+      const indent = line.length - line.trimStart().length
+      while (stack.length && stack.at(-1).indent > indent) stack.pop()
+      if (/^\s*- /.test(line)) {
+        while (stack.length && stack.at(-1).indent >= indent) stack.pop()
+        stack.push({ indent: indent + 2, keys: new Set() })
+      }
+      if (!m) return
+      const at = indent + (m[2] ? 2 : 0)
+      let top = stack.at(-1)
+      if (!top || top.indent < at) { top = { indent: at, keys: new Set() }; stack.push(top) }
+      assert.ok(!top.keys.has(m[3]), `${f}:${i + 1}: ${m[3]} is already defined in this mapping`)
+      top.keys.add(m[3])
+    })
+  }
 })

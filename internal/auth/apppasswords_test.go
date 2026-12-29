@@ -3,8 +3,11 @@ package auth
 import (
 	"context"
 	"errors"
+	"regexp"
 	"strings"
 	"testing"
+
+	"github.com/OpenTodoApp/opentodo/internal/syncscope"
 )
 
 func TestAppPasswordLifecycle(t *testing.T) {
@@ -67,5 +70,59 @@ func TestAppPasswordIsNotAnAPIToken(t *testing.T) {
 	}
 	if _, _, err := s.UserByAppPassword(ctx, owner.Email, token); !errors.Is(err, ErrNotFound) {
 		t.Fatal("API token works as an app password")
+	}
+}
+
+func TestContactsPassword(t *testing.T) {
+	ctx := context.Background()
+	s, _ := newService(t, false)
+	owner := mustOwner(t, s)
+	p, secret, err := s.CreateContactsPassword(ctx, owner.ID, " Pixel ")
+	if err != nil || !p.Contacts || p.Name != "Pixel" {
+		t.Fatalf("created %+v %v", p, err)
+	}
+	if !regexp.MustCompile(`^otap_([a-km-np-z2-9]{5}-){3}[a-km-np-z2-9]{5}$`).MatchString(secret) {
+		t.Fatalf("secret %q", secret)
+	}
+	_, got, err := s.AppPasswordUser(ctx, owner.Email, secret)
+	if err != nil || !got.Contacts || got.Events {
+		t.Fatalf("lookup %+v %v", got, err)
+	}
+	// A binary that knows no contacts passwords reads only the scope: no list is in it.
+	if got.Scope.IsAll() || got.Scope.Includes(syncscope.Place{Workspace: "w", Projects: []string{"p"}}) || got.Scope.Includes(syncscope.Place{Workspace: ""}) {
+		t.Fatalf("scope %+v", got.Scope)
+	}
+	if _, err := s.SetAppPasswordScope(ctx, owner.ID, p.ID, syncscope.Everything()); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("a contacts password got lists: %v", err)
+	}
+	_, calendar, err := s.CreateAppPassword(ctx, owner.ID, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, got, err = s.AppPasswordUser(ctx, owner.Email, calendar); err != nil || got.Contacts {
+		t.Fatalf("a calendar password reaches contacts: %+v %v", got, err)
+	}
+	if list, err := s.ListAppPasswords(ctx, owner.ID); err != nil || len(list) != 2 || list[0].Contacts == list[1].Contacts {
+		t.Fatalf("list %+v %v", list, err)
+	}
+	var stored string
+	if err := s.db.QueryRowContext(ctx, `SELECT scope FROM app_password_scopes WHERE app_password_id = ?`, p.ID).Scan(&stored); err != nil || syncscope.Parse(stored).IsAll() {
+		t.Fatalf("stored scope %q %v", stored, err)
+	}
+	// It ends as any other: on its own, and with everything else.
+	if err := s.RevokeAppPassword(ctx, owner.ID, p.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := s.AppPasswordUser(ctx, owner.Email, secret); err == nil {
+		t.Fatal("a revoked contacts password works")
+	}
+	if _, secret, err = s.CreateContactsPassword(ctx, owner.ID, ""); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.SignOutEverywhere(ctx, owner.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := s.AppPasswordUser(ctx, owner.Email, secret); err == nil {
+		t.Fatal("a contacts password outlived signing out everywhere")
 	}
 }

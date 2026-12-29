@@ -2,7 +2,7 @@
 // apps, the calendar feeds and the calendar sync, one page with a segmented control in
 // place of three sub-pages. Each part keeps its own panel and its own demo rules.
 import { useState } from 'react'
-import { SegmentedControl } from '../ui'
+import { SegmentedControl, useMediaQuery } from '../ui'
 import { t } from '../lib/i18n'
 import { CaldavPanel } from './CaldavPanel'
 import { CalendarFeedsPanel } from './CalendarFeedsPanel'
@@ -22,9 +22,12 @@ function initialPart(): CalendarPart {
 
 export function CalendarsSettings({ isOwner, email }: { isOwner: boolean; email: string }) {
   const [part, setPart] = useState<CalendarPart>(initialPart)
+  // On a phone the three fill the row, each as wide as its own name, so a long one is never cut.
+  const phone = !useMediaQuery('(min-width: 40rem)')
   return (
     <div className="space-y-6">
       <SegmentedControl<CalendarPart>
+        fill={phone}
         label={t('Calendars')}
         value={part}
         onChange={setPart}

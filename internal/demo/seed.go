@@ -84,20 +84,20 @@ var tasks = []taskSpec{
 	{key: "paint", title: "Pick paint colours", priority: 3, due: "1", project: "home", section: "Planning"},
 	{key: "hallway", title: "Measure the hallway", due: "1 08:30", estimate: 15, project: "home", section: "Planning"},
 	{key: "taps", title: "Order new taps", priority: 2, project: "home", section: "Planning", labels: []string{"errand"}},
-	{title: "Call the plumber about the leak", priority: 2, due: "-1 09:30", project: "home", section: "Waiting", labels: []string{"call", "waiting"}},
+	{key: "plumber", title: "Call the plumber about the leak", priority: 2, due: "-1 09:30", project: "home", section: "Waiting", labels: []string{"call", "waiting"}},
 	{title: "Electrician sign-off", due: "5", project: "home", section: "Waiting", labels: []string{"waiting"}},
-	{title: "Remove old wallpaper", project: "home", section: "In progress", doneAgo: 48 * h},
+	{key: "wallpaper", title: "Remove old wallpaper", project: "home", section: "In progress", doneAgo: 48 * h},
 	{title: "Kitchen site visit (Brightwood)", due: "2 10:00", estimate: 60, project: "home", section: "Planning"},
 	{title: "Call Northside (duplicate)", project: "home", deletedAgo: 30 * time.Minute},
 
 	// Work
-	{title: "Review pull request #42", priority: 2, due: "0 11:00", estimate: 45, project: "work", labels: []string{"deep"}, desc: "Focus on the sync edge cases."},
-	{title: "Write release notes for v1.0", priority: 3, due: "0 14:00", estimate: 90, project: "work", labels: []string{"deep"}},
-	{title: "1:1 with Chen", due: "0 16:00", estimate: 30, project: "work", recur: "every week"},
+	{key: "pr42", title: "Review pull request #42", priority: 2, due: "0 11:00", estimate: 45, project: "work", labels: []string{"deep"}, desc: "Focus on the sync edge cases."},
+	{key: "relnotes", title: "Write release notes for v1.0", priority: 3, due: "0 14:00", estimate: 90, project: "work", labels: []string{"deep"}},
+	{key: "chen", title: "1:1 with Chen", due: "0 16:00", estimate: 30, project: "work", recur: "every week"},
 	{title: "Submit expense report", project: "work", doneAgo: 2 * h},
 	{title: "Plan the team offsite", priority: 2, due: "2 09:00", estimate: 120, project: "work"},
 	{title: "Draft the conference talk", priority: 1, due: "1 13:00", estimate: 120, project: "work", labels: []string{"deep"}},
-	{title: "Prepare demo for the board", priority: 2, due: "-1 14:00", estimate: 90, project: "work", doneAgo: 3 * h},
+	{key: "board", title: "Prepare demo for the board", priority: 2, due: "-1 14:00", estimate: 90, project: "work", doneAgo: 3 * h},
 
 	// Q4 launch board (a sub-project of Work)
 	{title: "Pricing page copy", project: "launch", section: "Backlog", priority: 3},
@@ -364,7 +364,7 @@ func (b *seeder) run(me, sam string) error {
 			return err
 		}
 	}
-	return nil
+	return b.everyday(me)
 }
 
 // orNilID is orNil for an id that is already resolved.

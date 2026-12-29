@@ -31,13 +31,10 @@ func (snap *snapshot) rotationPatch(p string, v json.RawMessage, t opsync.Entity
 		return argErr(fmt.Sprintf("%srotation: at most %d different account ids", p, opsync.MaxRotation))
 	}
 	if len(list) > 0 {
-		recur := t["recurrence"]
-		if r, ok := patch["recurrence"]; ok {
-			recur = r
-		}
+		t = merge(t, patch)
 		pid := t.String("project_id")
 		members := snap.members[pid]
-		if opsync.StringOf(recur) == "" || t.String("parent_id") != "" || len(members) < 2 {
+		if t.String("recurrence") == "" || t.String("parent_id") != "" || len(members) < 2 {
 			return argErr(p + "rotation: only a top-level recurring task in a project shared with at least one other member takes turns")
 		}
 		for _, id := range list {
@@ -54,7 +51,7 @@ func (snap *snapshot) rotationPatch(p string, v json.RawMessage, t opsync.Entity
 // untrusted text, the people's names.
 func (snap *snapshot) rotationView(t opsync.Entity, out *taskOut) {
 	ids := stringList(t, "rotation")
-	if len(ids) == 0 || t.String("recurrence") == "" {
+	if len(ids) == 0 || out.Recurrence == nil || out.ParentID != nil {
 		return
 	}
 	out.Rotation = ids

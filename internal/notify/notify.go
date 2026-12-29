@@ -407,3 +407,94 @@ func (m Multi) TaskCompleted(ctx context.Context, e Completed) {
 
 // TaskCompleted implements CompletedSink.
 func (Nop) TaskCompleted(context.Context, Completed) {}
+
+// ReminderSettled is emitted once per reminder that was snoozed or dismissed in
+// a committed batch after a push for it went out (GitHub issue #3427): the
+// notification it left on the user's other devices is stale. UserID owns the
+// reminder (its personal scope).
+type ReminderSettled struct {
+	UserID string `json:"userId"`
+	TaskID string `json:"taskId"`
+	At     int64  `json:"at"`
+}
+
+// ReminderSettledSink is implemented by sinks that withdraw a settled
+// reminder's notification; separate from Sink so existing sinks keep compiling.
+type ReminderSettledSink interface {
+	ReminderSettled(ctx context.Context, e ReminderSettled)
+}
+
+// ReminderSettled fans the event out to every sink that implements ReminderSettledSink.
+func (m Multi) ReminderSettled(ctx context.Context, e ReminderSettled) {
+	fan(m, func(s ReminderSettledSink) { s.ReminderSettled(ctx, e) })
+}
+
+// ReminderSettled implements ReminderSettledSink.
+func (Nop) ReminderSettled(context.Context, ReminderSettled) {}
+
+// KindListChanged: someone else changed the tasks of a shared project the
+// recipient follows with "Notify me of changes" (OpenSpec change
+// shared-list-alerts, design D3).
+const KindListChanged = "list_changed"
+
+// ListChanged is emitted once per recipient and project in a committed batch
+// that changed the project's tasks. TaskIDs are the distinct tasks the batch
+// changed there, in batch order. The bell keeps one unread entry per project
+// (InApp merges into it: ActorNames and Count are the merged values); a sink
+// that sends gathers events itself (design D4, D5).
+type ListChanged struct {
+	RecipientID string   `json:"-"`
+	ProjectID   string   `json:"projectId"`
+	ProjectName string   `json:"projectName"`
+	ActorID     string   `json:"actorId"`
+	ActorName   string   `json:"actorName"`
+	TaskIDs     []string `json:"taskIds"`
+	// TaskTitles are the titles of the first TaskIDs, at most MaxListTitles,
+	// as people see them (e2ee.Display): for a push that may carry them. The
+	// bell does not store them; devices show their own.
+	TaskTitles []string `json:"-"`
+	At         int64    `json:"at"` // Unix ms, server time of the batch
+}
+
+// MaxListTitles bounds the task titles a ListChanged carries.
+const MaxListTitles = 5
+
+// ListSink is implemented by sinks that handle shared list changes; like
+// MentionSink it is separate from Sink so existing sinks keep compiling.
+type ListSink interface {
+	ListChanged(ctx context.Context, e ListChanged)
+}
+
+// ListChanged fans the event out to every sink that implements ListSink.
+func (m Multi) ListChanged(ctx context.Context, e ListChanged) {
+	fan(m, func(s ListSink) { s.ListChanged(ctx, e) })
+}
+
+// ListChanged implements ListSink.
+func (Nop) ListChanged(context.Context, ListChanged) {}
+
+// Habit partners (OpenSpec change habit-partners): an invitation to be a
+// partner, a cheer (or wave, or sealed note left or opened), and a thank you.
+const (
+	KindHabitInvitation = "habit_invitation"
+	KindHabitCheer      = "habit_cheer"
+	KindHabitThanks     = "habit_thanks"
+)
+
+// HabitPartnerEvent is what a habit partner notification carries. Cheer is the
+// kind of message ("cheer", "wave", "sealed"); a sealed note's text never
+// travels before it opens. HabitID is the recipient's own habit, empty for one
+// who only watches.
+type HabitPartnerEvent struct {
+	Kind          string `json:"-"`
+	RecipientID   string `json:"-"`
+	PartnershipID string `json:"partnershipId"`
+	ActorID       string `json:"actorId"`
+	ActorName     string `json:"actorName"`
+	HabitID       string `json:"habitId,omitempty"`
+	HabitTitle    string `json:"habitTitle"`
+	Mode          string `json:"mode,omitempty"`
+	Cheer         string `json:"cheer,omitempty"`
+	Text          string `json:"text,omitempty"`
+	At            int64  `json:"at"`
+}

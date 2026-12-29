@@ -9,6 +9,10 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         Reminders.shared.registerCategory()
         Notifications.shared.start()
         BackgroundRefresh.register()
+        // The Control Center button and Siri's Open quick add (apple-shortcuts D5).
+        OpenQuickAddIntent.open = { ShortcutRoute.quickAdd(AppModel.shared) }
+        // A tick on an iPhone widget runs here, in the background, and reaches the server at once (widget-tick-now D1).
+        if #available(iOS 17.0, *) { CompleteTaskIntent.apply = { await WidgetCompletions.applyNow() } }
         // The Apple Watch companion (watch-companion-ios D1): the phone is its only way in.
         WatchSessionHost.shared.activate()
         // The Today widget's ticks wait for the app (ios-widget-complete D3). A scene-based
@@ -16,6 +20,8 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         _ = NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in
             MainActor.assumeIsolated {
                 WidgetCompletions.apply()
+                // Notification actions a background run did not store (ios-notification-actions-background D3).
+                NotificationActions.apply()
                 // The day may have turned, or notifications been allowed in iOS Settings (ios-app-icon-badge D2).
                 Reminders.showBadge()
             }

@@ -1,21 +1,24 @@
 // Every local mutation becomes field-level ops that are applied to IndexedDB
 // immediately (optimistic, offline-safe) and queued for the server.
+import { blocksLeftAtCompletion } from './timeBlocks'
 import { OP_DEFAULTS } from '../generated/opSchema'
 import { db, entityTables, getMeta, localEpoch, setMeta, tableOf, type EntityRow, type OutboxOp } from './db'
 import { dueToInstant, hhmmOf, logicalToday, todayISO } from './dates'
 import { resolveReminder, type ReminderPhrase } from './nlp/reminders'
 import { CLOCK_OFFSET_META, HLC_META, hlcLast, hlcNow, hlcReceive, hlcSeed, hlcSeedOffset, wins } from './hlc'
 import { compatibleRule, firstOccurrence, parseRule } from './recurrence'
-import { deadlineFireAt, relativeFireAt } from './reminderTime'
+import { relativeFireAt } from './reminderTime'
+import { followerFirings, hasOwnDate, type Root, type TaskReader } from './reminderSource'
 import { defaultReminderChanges } from './defaultReminder'
+import { withPersonLinks } from './personLinks'
 import { withSectorClears } from './sectorWrites'
 import { planCompletion, seriesRule, skipsInstead } from './recurring'
 import { assignableIn, currentUserId, membershipMap, roleOf, scopeOf } from './sharing'
 import { memberSet } from './rotation'
 import { descendants, isDescendant } from './tree'
-import { keepsOpenSubtasks } from './subtasks'
+import { completesParentWithLast, keepsOpenSubtasks } from './subtasks'
 import { GAP } from './ordering'
-import { ENTITIES, type Clock, type Attachment, type Comment, type Entity, type FieldDef, type Form, type Goal, type GoalLink, type GoalMetricEntry, type Label, type Op, type Origin, type Place, type Project, type Rule, type Frame, type CustomTheme, type MemoryItem, type Objective, type Note, type Slot, type TaskLocation, type ProjectPrefs, type Reminder, type Resurface, type Review, type Section, type Task, type TimeEntry, type HabitTally, type UserPrefs, type View } from './types'
+import { ENTITIES, type Clock, type Attachment, type Comment, type Entity, type FieldDef, type Form, type Goal, type GoalLink, type GoalMetricEntry, type Person, type PersonLink, type PersonTie, type Circle, type Label, type Op, type Origin, type Place, type Project, type Rule, type Frame, type CustomTheme, type MemoryItem, type Objective, type Note, type Slot, type TaskLocation, type ProjectPrefs, type Reminder, type Resurface, type Review, type Section, type Task, type TimeEntry, type HabitTally, type UserPrefs, type View } from './types'
 import { recordActivity, type RecordInput } from './activity'
 import { isRequest } from './requests'
 import { DOC_FIELDS, DocTooLargeError, isDocField, loadRichText, MAX_DOC_CHARS, MAX_DOC_CHARS_ENCRYPTED, MAX_TEXT_VALUE, NOTE_ENTITIES, fitsTextValue, textValueBytes, type RichText } from './docfields'
@@ -108,6 +111,14 @@ export const GOAL_DEFAULTS: Omit<Goal, 'id' | '_clock'> = OP_DEFAULTS.goal
 export const GOAL_LINK_DEFAULTS: Omit<GoalLink, 'id' | '_clock'> = OP_DEFAULTS.goal_link
 /** A goal metric entry (goals D1): no value until its ops arrive. */
 export const GOAL_METRIC_ENTRY_DEFAULTS: Omit<GoalMetricEntry, 'id' | '_clock'> = OP_DEFAULTS.goal_metric_entry
+/** A person (people D1): no name, so never listed, until their ops arrive. */
+export const PERSON_DEFAULTS: Omit<Person, 'id' | '_clock'> = OP_DEFAULTS.person
+/** A person's link to a task (people D1): links nothing until its ops arrive. */
+export const PERSON_LINK_DEFAULTS: Omit<PersonLink, 'id' | '_clock'> = OP_DEFAULTS.person_link
+/** A tie between two people (people-orbit D1): no kind, so never shown, until its ops arrive. */
+export const PERSON_TIE_DEFAULTS: Omit<PersonTie, 'id' | '_clock'> = OP_DEFAULTS.person_tie
+/** A circle of people (people-in-touch D1): no name, so never listed, until its ops arrive. */
+export const CIRCLE_DEFAULTS: Omit<Circle, 'id' | '_clock'> = OP_DEFAULTS.circle
 /** A resurface row (notes-resurface D1): never decided on. */
 export const RESURFACE_DEFAULTS: Omit<Resurface, 'id' | '_clock'> = OP_DEFAULTS.resurface
 /** A request form (desk-forms D3): no fields until its ops arrive. */
@@ -117,7 +128,7 @@ export const DEFAULTS: Record<Entity, Record<string, unknown>> = {
   project: PROJECT_DEFAULTS, task: TASK_DEFAULTS, label: LABEL_DEFAULTS, view: VIEW_DEFAULTS, reminder: REMINDER_DEFAULTS, section: SECTION_DEFAULTS,
   comment: COMMENT_DEFAULTS, project_prefs: PROJECT_PREFS_DEFAULTS, user_prefs: USER_PREFS_DEFAULTS, attachment: ATTACHMENT_DEFAULTS, field: FIELD_DEFAULTS,
   review: REVIEW_DEFAULTS, time_entry: TIME_ENTRY_DEFAULTS, place: PLACE_DEFAULTS, rule: RULE_DEFAULTS, frame: FRAME_DEFAULTS, slot: SLOT_DEFAULTS, note: NOTE_DEFAULTS, theme: THEME_DEFAULTS, objective: OBJECTIVE_DEFAULTS, memory: MEMORY_DEFAULTS, habit_tally: HABIT_TALLY_DEFAULTS, form: FORM_DEFAULTS,
-  goal: GOAL_DEFAULTS, goal_link: GOAL_LINK_DEFAULTS, goal_metric_entry: GOAL_METRIC_ENTRY_DEFAULTS, resurface: RESURFACE_DEFAULTS,
+  goal: GOAL_DEFAULTS, goal_link: GOAL_LINK_DEFAULTS, goal_metric_entry: GOAL_METRIC_ENTRY_DEFAULTS, resurface: RESURFACE_DEFAULTS, person: PERSON_DEFAULTS, person_link: PERSON_LINK_DEFAULTS, circle: CIRCLE_DEFAULTS, person_tie: PERSON_TIE_DEFAULTS,
 }
 
 /**
@@ -136,7 +147,11 @@ const SERVER_REWRITTEN = new Set(['comment.mentions', 'task.note_mentions'])
  * author (`op.actor`, else `opts.actor` for local edits) and old value.
  */
 export async function applyOps(
-  ops: Op[], opts: { actor?: string; local?: boolean; wire?: Map<string, { kind: 'p' | 'c' | 'x'; raw?: string; v2?: boolean }> } = {},
+  ops: Op[], opts: {
+    actor?: string; local?: boolean; wire?: Map<string, { kind: 'p' | 'c' | 'x'; raw?: string; v2?: boolean }>
+    /** Notes to reconcile later (a page of a long pull, #3762): see HeldNotes. */
+    holdNotes?: HeldNotes
+  } = {},
 ): Promise<void> {
   if (ops.length === 0) return
   // The clock's receive rule (hlcReceive): a later local edit, including an
@@ -230,16 +245,20 @@ export async function applyOps(
         else writes.set(entity, [row as EntityRow])
       }
       if (rt && NOTE_ENTITIES.has(entity) && (merged !== undefined || list.some((o) => appendId(o.field)))) {
-        const fits = projectionFits(entity)
-        let patch: Record<string, unknown> | null = merged !== undefined ? reconcileNote(rt, row as unknown as Task, merged, fits) : null
-        // Rule 5 (notes-overview D13): fold pending appends at the end of the
-        // document and keep one copy of each, in the same republished pair.
-        const folded = rt.foldAppends(rt, row as AppendRow, (patch?.notes_doc as string | undefined) ?? merged, docCap(), fits)
-        if (folded) patch = { ...patch, ...folded }
-        if (patch) {
-          // The republished pair must beat the values it extends or folds in.
-          hlcSeed(Math.max(docTs, clock.description?.ts ?? 0))
-          republish.push({ entity, entityId, patch })
+        if (opts.holdNotes) {
+          // A page of a long pull (#3762): a newer plain-text `description` can be on a
+          // later page, so the note is reconciled once the pull has every page.
+          const key = `${entity}:${entityId}`
+          const held = opts.holdNotes.get(key)
+          const union = held?.merged !== undefined && merged !== undefined ? rt.mergeDocs(held.merged, merged) : merged ?? held?.merged
+          opts.holdNotes.set(key, { entity, entityId, merged: union, docTs: Math.max(held?.docTs ?? 0, docTs) })
+        } else {
+          const patch = notePatch(rt, entity, row, merged)
+          if (patch) {
+            // The republished pair must beat the values it extends or folds in.
+            hlcSeed(Math.max(docTs, clock.description?.ts ?? 0))
+            republish.push({ entity, entityId, patch })
+          }
         }
       }
     }
@@ -262,6 +281,47 @@ export async function applyOps(
   // Stored, so a reload (and the service worker) keeps stamping after them.
   if (!opts.local && hlcLast() > (await getMeta<number>(HLC_META, 0))) await setMeta(HLC_META, hlcLast())
   // Merge-and-republish (design D1): only when the merge grew the winning value.
+  if (republish.length) await republishNotes(republish)
+}
+
+/**
+ * The notes a long pull received, by `entity:id`, reconciled after its last page
+ * (#3762). A pull applies one page at a time; a note reconciled on its page could
+ * publish an older text as new before the page with a newer plain-text
+ * `description` (a REST or assistant write) arrives, and so replace it everywhere.
+ * `merged` is the union of the documents the pages brought.
+ */
+export type HeldNotes = Map<string, { entity: Entity; entityId: string; merged?: string; docTs: number }>
+
+/** The pair to republish for a note row after a received batch (design D1, notes-overview D13), or null. */
+function notePatch(rt: RichText, entity: Entity, row: Record<string, unknown>, merged: string | undefined): Record<string, unknown> | null {
+  const fits = projectionFits(entity)
+  let patch: Record<string, unknown> | null = merged !== undefined ? reconcileNote(rt, row as unknown as Task, merged, fits) : null
+  // Rule 5 (notes-overview D13): fold pending appends at the end of the
+  // document and keep one copy of each, in the same republished pair.
+  const folded = rt.foldAppends(rt, row as AppendRow, (patch?.notes_doc as string | undefined) ?? merged, docCap(), fits)
+  if (folded) patch = { ...patch, ...folded }
+  return patch
+}
+
+/**
+ * Reconciles the notes a long pull held (HeldNotes) against their stored rows,
+ * now that every page is applied, and publishes what the rules call for.
+ */
+export async function reconcileHeldNotes(held: HeldNotes): Promise<void> {
+  if (held.size === 0) return
+  const entries = [...held.values()]
+  held.clear()
+  const rt = await loadRichText()
+  const republish: Change[] = []
+  for (const h of entries) {
+    const row = (await tableOf(h.entity).get(h.entityId)) as Record<string, unknown> | undefined
+    if (!row) continue
+    const patch = notePatch(rt, h.entity, row, h.merged)
+    if (!patch) continue
+    hlcSeed(Math.max(h.docTs, (row._clock as Clock | undefined)?.description?.ts ?? 0))
+    republish.push({ entity: h.entity, entityId: h.entityId, patch })
+  }
   if (republish.length) await republishNotes(republish)
 }
 
@@ -357,6 +417,8 @@ export interface Change {
   entity: Entity
   entityId: string
   patch: Record<string, unknown>
+  /** The task this one is a copy of (copyTasks): the people linked to it come along (personLinks.ts). Never sent. */
+  copyOf?: string
 }
 
 /** Where a batch comes from: the user's own edit, or an in-app assistant proposal they confirmed. */
@@ -400,6 +462,24 @@ export function withCompletedBy(changes: Change[], actor: string): Change[] {
     if (!done && 'created_at' in c.patch) return c
     return { ...c, patch: { ...c.patch, completed_by: done ? actor || null : null } }
   })
+}
+
+/**
+ * Who created a task (OpenSpec change task-created-by, design D3): a task patch that
+ * writes `created_at` without `created_by`, for a task this device does not hold yet,
+ * gets the signed-in account (null when unknown) in the same batch. A patch that
+ * names it keeps it: an occurrence record or a split piece carries its series' value
+ * (`recordFields`), a copy into another project the original's. Rewriting an existing
+ * task's `created_at` adds nothing: the field never changes after creation.
+ */
+export async function withCreatedBy(changes: Change[], actor: string): Promise<Change[]> {
+  if (!changes.some((c) => c.entity === 'task' && 'created_at' in c.patch && !('created_by' in c.patch))) return changes
+  const out: Change[] = []
+  for (const c of changes) {
+    if (c.entity !== 'task' || !('created_at' in c.patch) || 'created_by' in c.patch || (await db.tasks.get(c.entityId))) out.push(c)
+    else out.push({ ...c, patch: { ...c.patch, created_by: actor || null } })
+  }
+  return out
 }
 
 /** The op field prefix of a task's custom field values (custom-fields D2). */
@@ -493,6 +573,7 @@ export async function mutateMany(changes: Change[], opts: MutateOptions = {}): P
   const device = await deviceFor(opts)
   // Dating a task that holds a time sector clears it in the same batch (time-sectors D2).
   if (!opts.restore) changes = await withSectorClears(changes)
+  changes = await withPersonLinks(changes)
   // A task that gets a due date gets the person's default reminder (default-reminders D3).
   if (!opts.restore) changes = [...changes, ...(await defaultReminderChanges(changes))]
   changes = [...changes, ...(await reminderFollowUps(changes))]
@@ -508,6 +589,7 @@ export async function mutateMany(changes: Change[], opts: MutateOptions = {}): P
     // The author of local edits, read inside the transaction (activity log).
     const actor = ((await db.meta.get('userId'))?.value as string | undefined) ?? ''
     changes = withCompletedBy(changes, actor)
+    changes = await withCreatedBy(changes, actor)
     const ops: Op[] = []
     for (const { entity, entityId, patch } of changes) {
       for (const [field, value] of Object.entries(patch)) {
@@ -675,29 +757,57 @@ export async function foldNote(entityOrTaskId: string, id?: string): Promise<boo
  * firing times from the same edit. `fire_at` is always written, even when unchanged,
  * for that reason; a firing that moved also clears delivered/dismissed state.
  * Deadline reminders (OpenSpec change `deadlines`, design D5) follow `deadline`
- * the same way and ignore `due`.
+ * the same way and ignore `due`. A subtask without the date of its own counts from
+ * the nearest task above with it (subtask-reminders-follow-parent), so a change to a
+ * task's date moves the reminders of the subtasks below it that have none, and a
+ * subtask moved under another parent follows its new one.
  */
 async function reminderFollowUps(changes: Change[]): Promise<Change[]> {
-  const out: Change[] = []
+  const overlay = new Map<string, Record<string, unknown>>()
+  for (const c of changes) if (c.entity === 'task') overlay.set(c.entityId, { ...overlay.get(c.entityId), ...c.patch })
+  const touched = changes.filter((c) => c.entity === 'task' && ('due' in c.patch || 'deadline' in c.patch || 'parent_id' in c.patch))
+  if (!touched.length) return []
+  const reader: TaskReader = {
+    task: async (id) => {
+      const row = await db.tasks.get(id)
+      const p = overlay.get(id)
+      if (!row && !p) return undefined
+      return { ...(row ?? { id, parent_id: null, due: null, deadline: null }), ...p, id } as Task
+    },
+    children: async (id) => {
+      const out = new Map<string, Task>()
+      for (const row of await db.tasks.where('parent_id').equals(id).toArray()) {
+        const t = { ...row, ...overlay.get(row.id) } as Task
+        if (t.parent_id === id && !t.deleted_at) out.set(t.id, t)
+      }
+      for (const [oid, p] of overlay) {
+        if (p.parent_id !== id || out.has(oid)) continue
+        const t = await reader.task(oid)
+        if (t && !t.deleted_at) out.set(oid, t)
+      }
+      return [...out.values()]
+    },
+  }
+  const roots: Root[] = []
+  for (const { entityId, patch } of touched) {
+    const task = await reader.task(entityId)
+    for (const kind of ['relative', 'deadline'] as const) {
+      // Its own date changed, or it moved under another parent while it has none.
+      if ((kind === 'relative' ? 'due' : 'deadline') in patch || ('parent_id' in patch && task && !hasOwnDate(task, kind))) roots.push({ id: entityId, kind })
+    }
+  }
   // A reminder whose firing time the batch already writes (a default reminder
   // switching kind, default-reminders D5) keeps that value.
   const written = new Set(changes.filter((c) => c.entity === 'reminder' && 'fire_at' in c.patch).map((c) => c.entityId))
-  for (const { entity, entityId, patch } of changes) {
-    if (entity !== 'task' || !('due' in patch || 'deadline' in patch)) continue
-    const reminders = await db.reminders.where('task_id').equals(entityId).toArray()
-    for (const r of reminders) {
-      if (r.deleted_at || written.has(r.id)) continue
-      let fireAt: number | null
-      if (r.kind === 'relative' && 'due' in patch) fireAt = relativeFireAt((patch.due ?? null) as Task['due'], r.offset_minutes)
-      else if (r.kind === 'deadline' && 'deadline' in patch) fireAt = deadlineFireAt((patch.deadline ?? null) as string | null, r.offset_minutes)
-      else continue
-      const p: Record<string, unknown> = { fire_at: fireAt }
-      if (fireAt !== r.fire_at) {
-        if (r.delivered_at !== null) p.delivered_at = null
-        if (r.dismissed_at !== null) p.dismissed_at = null
-      }
-      out.push({ entity: 'reminder', entityId: r.id, patch: p })
+  const out: Change[] = []
+  for (const { reminder: r, fireAt } of await followerFirings(roots, reader)) {
+    if (written.has(r.id)) continue
+    const p: Record<string, unknown> = { fire_at: fireAt }
+    if (fireAt !== r.fire_at) {
+      if (r.delivered_at !== null) p.delivered_at = null
+      if (r.dismissed_at !== null) p.dismissed_at = null
     }
+    out.push({ entity: 'reminder', entityId: r.id, patch: p })
   }
   return out
 }
@@ -851,6 +961,9 @@ export type NewTaskInput = {
    * task, 'bottom' (the default) appended. Subtasks always append.
    */
   placement?: Placement
+  /** The calendar event the task follows and the event's start (event-linked-tasks D2); only sent when set. */
+  event_link?: string | null
+  event_at?: string | null
 }
 
 /** Where a new task lands in its manual list (add-position). */
@@ -889,6 +1002,7 @@ export async function planTask(input: NewTaskInput, position?: number, id = uuid
   // Only captured, mailed or imported tasks carry the field (task-origin).
   if (input.origin) extra.origin = input.origin
   if (input.location) extra.location = input.location
+  if (input.event_link && input.event_at) Object.assign(extra, { event_link: input.event_link, event_at: input.event_at })
   // A task without a project or parent lands in the current workspace's Inbox (workspaces).
   if (!input.project_id && !input.parent_id) Object.assign(extra, await workspaceFields())
   // The fields' default values where the task lands (field-defaults D1); fields.ts imports this module.
@@ -1022,11 +1136,14 @@ function remember(position: number): number {
   return position
 }
 
-/** A new subtask lives in its parent's project, with default priority and no due date. */
-export async function createSubtask(parentId: string, title: string): Promise<string> {
+/**
+ * A new subtask lives in its parent's project, with default priority and no due date
+ * unless its line set them (subtask-line-tokens D4): a title, or what the line understood.
+ */
+export async function createSubtask(parentId: string, input: string | NewTaskInput): Promise<string> {
   const parent = await db.tasks.get(parentId)
   if (!parent || parent.deleted_at) throw new Error(LOCAL_ERRORS.parentTaskNotFound)
-  return createTask({ title, project_id: parent.project_id, parent_id: parentId })
+  return createTask({ ...(typeof input === 'string' ? { title: input } : input), project_id: parent.project_id, parent_id: parentId })
 }
 
 /** Every non-deleted task; the tree helpers take the whole set so cycles are handled. */
@@ -1069,7 +1186,7 @@ export async function planTaskParent(id: string, parentId: string | null): Promi
  * different project, and changing a task's project clears its section (board-view).
  */
 // blocked_by stays behind: blockers live in one sharing scope (task-dependencies D5).
-const COPY_FIELDS = ['title', 'description', 'notes_doc', 'priority', 'due', 'labels', 'estimate_minutes', 'deadline', 'start', 'evening', 'span', 'day_part', 'energy', 'sector', 'recurrence', 'series_id', 'assignee_id', 'completed_at', 'completed_by', 'position', 'created_at', 'origin'] as const
+const COPY_FIELDS = ['title', 'description', 'notes_doc', 'priority', 'due', 'labels', 'estimate_minutes', 'deadline', 'start', 'evening', 'span', 'day_part', 'energy', 'sector', 'recurrence', 'series_id', 'assignee_id', 'co_assignees', 'completed_at', 'completed_by', 'position', 'created_at', 'created_by', 'origin'] as const
 
 /**
  * Copy tasks into `projectId` under new ids, keeping parent links between copied
@@ -1104,12 +1221,17 @@ function copyTasks(
     // The copy keeps who completed it (completed-date-filters D5); unknown stays null.
     if (patch.completed_at === null || patch.completed_at === undefined) delete patch.completed_by
     else patch.completed_by = patch.completed_by ?? null
+    // And who created it (task-created-by D4); unknown stays null, never the mover.
+    patch.created_by = patch.created_by ?? null
     if (typeof patch.assignee_id !== 'string') delete patch.assignee_id
     else if (!assignable.has(patch.assignee_id)) patch.assignee_id = null
+    // The co-assignees who can be assigned in the new project stay (multiple-assignees).
+    if (Array.isArray(patch.co_assignees)) patch.co_assignees = (patch.co_assignees as string[]).filter((id) => assignable.has(id))
+    else delete patch.co_assignees
     patch.project_id = projectId
     patch.parent_id = (tk.parent_id && ids.get(tk.parent_id)) ?? null
     patch.deleted_at = null
-    changes.push({ entity: 'task', entityId: ids.get(tk.id) as string, patch })
+    changes.push({ entity: 'task', entityId: ids.get(tk.id) as string, patch, copyOf: tk.id })
   }
   return { changes, ids }
 }
@@ -1318,14 +1440,62 @@ export async function setTaskCompleted(id: string, completed: boolean): Promise<
     // Reopening an occurrence record leaves series_id, so it becomes a standalone
     // open task; reopening an ended series keeps its rule (design D6).
     // Reopening a request writes open in the same batch (desk-forms D2).
-    await mutate('task', id, { completed_at: null, ...(isRequest(await db.tasks.get(id)) ? { request_status: 'open' } : {}) })
+    // A skipped occurrence comes back open, no longer skipped.
+    const task = await db.tasks.get(id)
+    await mutate('task', id, { completed_at: null, ...(isRequest(task) ? { request_status: 'open' } : {}), ...(task?.skipped ? { skipped: false } : {}) })
     return
+  }
+  // An overdue habit's completion is its check-in for today (#3564), as in completeUndoable.
+  const task = await db.tasks.get(id)
+  if (task?.habit && !task.completed_at) {
+    const { isOverdueToday, planOverdueCheckIn } = await import('./habitActions')
+    const now = Date.now()
+    const today = logicalToday()
+    const overdue = isOverdueToday(task, today) ? planOverdueCheckIn(task, await lineageRows(id), false, now, today) : null
+    if (overdue) return void await mutateMany([...overdue, ...await trackingStops(id, now)])
   }
   await completeTask(id)
 }
 
 async function completePlain(id: string, now: number, stops: Change[]): Promise<void> {
-  await mutateMany([...planCompletePlain(id, await liveSubtree(id), now, await keepsSubtasksNow()), ...stops])
+  const changes = planCompletePlain(id, await liveSubtree(id), now, await keepsSubtasksNow())
+  await mutateMany([...changes, ...await planParentsCompleted(changes, now), ...stops])
+}
+
+/**
+ * The parents a batch of completions finishes when the account completes a parent with its last
+ * subtask (user_prefs.complete_parent "auto", #3731), to write in the same batch so one Undo
+ * reopens them all; empty otherwise. A parent is completed when it is live, open, neither
+ * repeating nor a habit, and every live subtask of it is completed once the batch is written;
+ * then its own parent is looked at the same way. Only tasks that were open count as completed by
+ * the batch, so a repeating subtask's new occurrence record never finishes its parent.
+ */
+export async function planParentsCompleted(changes: readonly Change[], now: number): Promise<Change[]> {
+  const completing = new Set(changes.filter((c) => c.entity === 'task' && c.patch.completed_at).map((c) => c.entityId))
+  if (!completing.size || !completesParentWithLast(await db.userPrefs.get('me'))) return []
+  const out: Change[] = []
+  const done = (task: Task) => !!task.completed_at || completing.has(task.id)
+  let level: string[] = []
+  for (const id of completing) {
+    const task = await db.tasks.get(id)
+    if (task && !task.completed_at && !task.deleted_at) level.push(id)
+  }
+  while (level.length) {
+    const next: string[] = []
+    for (const id of level) {
+      const pid = (await db.tasks.get(id))?.parent_id
+      const parent = pid ? await db.tasks.get(pid) : undefined
+      if (!parent || parent.deleted_at || done(parent) || seriesRule(parent) || parent.habit) continue
+      const siblings = await db.tasks.where('parent_id').equals(parent.id).toArray()
+      if (!siblings.filter((x) => !x.deleted_at).every(done)) continue
+      completing.add(parent.id)
+      // Its subtasks are all done: only the parent is written.
+      out.push(...planCompletePlain(parent.id, [parent], now, true))
+      next.push(parent.id)
+    }
+    level = next
+  }
+  return out
 }
 
 /** Whether this account keeps open subtasks when a parent is completed (keep-open-subtasks D1): user_prefs.complete_subtasks "keep". */
@@ -1370,8 +1540,11 @@ export async function trackingStops(taskId: string, now: number): Promise<Change
  */
 export function planCompletePlain(id: string, all: Task[], now: number, keep = false): Change[] {
   // Completing a request writes resolved in the same batch (desk-forms D2).
-  const resolved = isRequest(all.find((x) => x.id === id)) ? { request_status: 'resolved' } : {}
-  const changes: Change[] = [{ entity: 'task', entityId: id, patch: { completed_at: now, ...resolved } }]
+  const own = all.find((x) => x.id === id)
+  const resolved = isRequest(own) ? { request_status: 'resolved' } : {}
+  // Blocks not yet started go with the completion; started ones stay as the record (task-time-blocks D5).
+  const left = own ? blocksLeftAtCompletion(own, now) : null
+  const changes: Change[] = [{ entity: 'task', entityId: id, patch: { completed_at: now, ...resolved, ...(left ? { time_blocks: left } : {}) } }]
   if (keep) return changes
   for (const d of descendants(id, all)) {
     const task = all.find((x) => x.id === d)

@@ -3,6 +3,7 @@
 // alone. State (on/off, working/failing, configured) uses it; a category (a role, a
 // token scope) keeps a Badge.
 import type { ReactNode } from 'react'
+import { Icon, type IconName } from './Icon'
 
 export type StatusTone = 'ok' | 'warn' | 'danger' | 'busy' | 'off'
 
@@ -19,13 +20,16 @@ export interface StatusIndicatorProps {
   tone: StatusTone
   /** The word (or short phrase) that states the status; it is what assistive technology reads. */
   children: ReactNode
+  /** A 12 px icon between the dot and the word, kept on the word's line when it truncates. */
+  icon?: IconName
   className?: string
 }
 
-export function StatusIndicator({ tone, children, className }: StatusIndicatorProps) {
+export function StatusIndicator({ tone, children, icon, className }: StatusIndicatorProps) {
   return (
     <span data-status={tone} className={`inline-flex max-w-full items-center gap-1.5 text-meta text-muted${className ? ` ${className}` : ''}`}>
       <span aria-hidden="true" className={`h-1.5 w-1.5 shrink-0 rounded-full ${DOT[tone]}`} />
+      {icon && <Icon name={icon} size="xs" />}
       <span className="truncate">{children}</span>
     </span>
   )

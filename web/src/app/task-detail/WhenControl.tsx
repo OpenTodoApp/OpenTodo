@@ -21,7 +21,7 @@ import { TimeField } from '../datetime/TimeField'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
 import { RecurrenceField, ReopenSubtasks } from '../RecurrenceField'
 import { RemindersField } from '../RemindersField'
-import { deadlineWithUndo, doOnWithUndo, parkWithUndo, setDueWithUndo } from '../undoable'
+import { deadlineWithUndo, doOnWithUndo, parkWithUndo, setDueWithUndo, unparkWithUndo } from '../undoable'
 import { calendarEditUndoable, recurrenceUndoable } from '../../lib/undoActions'
 import { ZoneControl } from './ZoneControl'
 import { useViewerZone } from '../useViews'
@@ -34,6 +34,7 @@ import { formatSpan, multiDayOnPatch, spanOf } from '../../lib/span'
 import { useTimeSectors } from '../../lib/sectorPrefs'
 import { SectorChoice } from './SectorChoice'
 import { inlineKey } from '../../lib/direction'
+import { useSlotChoices } from '../task-list/slotChoices'
 // The habit section loads with the first habit (habits-home): none of it is on the first load.
 const HabitSection = lazy(() => import('../habits/HabitSection').then((m) => ({ default: m.HabitSection })))
 
@@ -213,8 +214,32 @@ function DoOn({ task, readOnly }: { task: Task; readOnly: boolean }) {
     <div className="space-y-3">
       <DatePicker compact label={t('Due date')} value={view?.date ?? null} choices={quickChoices('due')} emptyText={t('tomorrow 3pm, next fri')}
         onChange={setDate} onChangeTimed={(date, time) => act(doOnWithUndo(task.id, { date, time }, zone))} />
+      {!readOnly && <SlotChoices task={task} />}
       <TimeOfDay task={task} readOnly={readOnly} zone={zone} viewer={viewer} />
     </div>
+  )
+}
+
+/**
+ * The day's slots under the calendar (schedule-slots-desktop D1, GitHub issue #3171), as the
+ * phone's Schedule sheet offers them: today's and the task's day's that do not hold it yet, at most four.
+ */
+function SlotChoices({ task }: { task: Task }) {
+  const choices = useSlotChoices(task)
+  if (choices.length === 0) return null
+  return (
+    <ul className="border-t border-default pt-2" aria-label={t('Slots')} data-when-slots>
+      {choices.map((c) => (
+        <li key={c.id}>
+          <button type="button" data-slot-choice={c.id}
+            className="flex min-h-9 w-full items-center gap-2 rounded-control px-2 text-start text-body text-default hover:bg-sunken dark:hover:bg-raised"
+            onClick={() => act(c.apply())}>
+            <Icon name="calendar-clock" size="sm" className="text-muted" />
+            <span className="min-w-0 truncate">{c.label}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
   )
 }
 
@@ -320,7 +345,7 @@ export function WhenControl({ task, readOnly = false, focus = 'due', segment, on
         <DatePicker label={t('Start date')} value={task.start && task.start !== 'someday' ? task.start : null} choices={quickChoices('start')}
           chosen={task.start === 'someday' ? 'someday' : undefined} emptyText={t('No start date')}
           validate={(iso) => (local && iso > local.date ? t('The start must be on or before the due date.') : null)}
-          onChoice={(c) => { if (c.date === 'someday') act(parkWithUndo(task.id)) }}
+          onChoice={(c) => { if (c.date === 'someday') act(task.start === 'someday' ? unparkWithUndo(task.id) : parkWithUndo(task.id)) }}
           onChange={(start) => act(calendarEditUndoable(task.id, { start: start ?? null }))} />
         {/* The time the start day begins at (start-time D3): only beside a start date. */}
         {task.start && task.start !== 'someday' && (

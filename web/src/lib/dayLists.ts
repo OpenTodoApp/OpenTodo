@@ -7,6 +7,7 @@ import { dayPartOf, partOfTime, placedPart } from './dayParts'
 import { compareByPosition, compareDueThenPriority } from './ordering'
 import type { Project, Task } from './types'
 import { inToday, inUpcoming, overdueInToday, upcomingDate } from './views'
+import { assignedToOthersOnly } from './people'
 
 /** The ids of the archived projects, whose tasks the cross-project views leave out. */
 export function archivedIds(projects: readonly Pick<Project, 'id' | 'archived'>[]): ReadonlySet<string> {
@@ -33,8 +34,8 @@ export function withoutArchived(tasks: readonly Task[], projects: readonly Pick<
  * assigned to someone else (personal-views-assignee): it is theirs to do, and it stays
  * in its project, Waiting and the Filter view. `me` is the viewer; without one nothing is left out.
  */
-export function assignedToSomeoneElse(task: Pick<Task, 'assignee_id'>, me: string | null | undefined): boolean {
-  return !!me && !!task.assignee_id && task.assignee_id !== me
+export function assignedToSomeoneElse(task: Pick<Task, 'assignee_id' | 'co_assignees'>, me: string | null | undefined): boolean {
+  return !!me && assignedToOthersOnly(task, me)
 }
 
 /** Today: open tasks due today or earlier (or deadline / start reached), by due then priority, without tasks assigned to someone other than `me`. */
@@ -173,4 +174,11 @@ export function completedOn(tasks: readonly Task[], today: string): Task[] {
   return tasks
     .filter((t) => t.completed_at !== null && !t.deleted_at && !t.skipped && logicalDay(t.completed_at, currentDayStart()) === today)
     .sort((a, b) => (b.completed_at ?? 0) - (a.completed_at ?? 0))
+}
+
+/** Today's list with the saved view's tasks (today-also-shows): those first, as on the page, each once. */
+export function withPicked(list: Task[], picked: readonly Task[] = []): Task[] {
+  if (!picked.length) return list
+  const ids = new Set(picked.map((x) => x.id))
+  return [...picked, ...list.filter((x) => !ids.has(x.id))]
 }

@@ -17,6 +17,7 @@ import { dayPartOf } from '../dayParts'
 import { energyOf } from '../energy'
 import { requestStatusOf, type RequestStatus } from '../requests'
 import { isCarried, isSector, resolvePhrase } from '../sectors'
+import { hasPeople, isAssignedTo, taskPeople } from '../people'
 
 export interface FilterContext {
   /** The viewer's local calendar date, YYYY-MM-DD. */
@@ -230,9 +231,16 @@ function fieldPred(def: FieldDef, n: Extract<Node, { kind: 'field' }>, today: st
       }
     }
     default: {
-      if (n.op !== '=') throw new FilterSyntaxError(t('{type, select, link {Link} choice {Choice} other {Text}} fields support "=" only, at position {pos}', { type: def.type, pos: at + 1 }), at, ['"="'])
+      if (n.op !== '=') throw new FilterSyntaxError(t('{type, select, link {Link} choice {Choice} other {Text}} fields support "=" only, at position {pos}', { type: def.type === 'choices' ? 'choice' : def.type, pos: at + 1 }), at, ['"="'])
       // A bare word that reads as a date (`client = today`) still compares as its text.
       const want = fieldValueText(n.value).toLocaleLowerCase()
+      // A multiple choice matches when one of its options is the value (multiple-choice-fields).
+      if (def.type === 'choices') {
+        return (task) => {
+          const v = value(task)
+          return typeof v === 'string' && v.split('\n').some((o) => o.toLocaleLowerCase() === want)
+        }
+      }
       return (task) => {
         const v = value(task)
         return typeof v === 'string' && v.toLocaleLowerCase() === want
@@ -247,7 +255,7 @@ function assignedTo(name: string, ctx: FilterContext, warn: (message: string) =>
   if (name.toLocaleLowerCase() === 'me') {
     const me = ctx.me
     if (!me) return NEVER
-    return (task) => task.assignee_id === me
+    return (task) => isAssignedTo(task, me)
   }
   const key = nameKey(name)
   const ids = (ctx.members ?? []).filter((m) => nameKey(m.name) === key || nameKey(m.email) === key).map((m) => m.userId)
@@ -256,7 +264,7 @@ function assignedTo(name: string, ctx: FilterContext, warn: (message: string) =>
     return NEVER
   }
   const set = new Set(ids)
-  return (task) => task.assignee_id !== null && set.has(task.assignee_id)
+  return (task) => taskPeople(task).some((id) => set.has(id))
 }
 
 export function compile(ast: Node, given: FilterContext): CompiledFilter {
@@ -479,13 +487,13 @@ export function compile(ast: Node, given: FilterContext): CompiledFilter {
           case 'recurring': return (task) => !!task.recurrence
           case 'origin': return (task) => originOf(task) !== null
           case 'no origin': return (task) => originOf(task) === null
-          case 'energy': return (task) => energyOf(task) !== null
-          case 'no energy': return (task) => energyOf(task) === null
+          case 'energy': case 'no energy': { const want = n.keyword === 'energy'; return (task) => (energyOf(task) !== null) === want }
           case 'sector': case 'no sector': { const want = n.keyword === 'sector'; return (task) => isSector(task.sector) === want }
           case 'carried': return (task) => isCarried(task.sector ?? '', today, weekStart)
-          case 'assigned': case 'unassigned': { const want = n.keyword === 'assigned'; return (task) => !!task.assignee_id === want }
+          case 'assigned': case 'unassigned': { const want = n.keyword === 'assigned'; return (task) => hasPeople(task) === want }
           case 'billable': return billableIn(ctx.projects)
           case 'request': return requestIs(null)
+          case 'area': return areaIn(ctx.projects)
           // A note of only whitespace is no note (notes-overview D5).
           case 'notes': case 'no notes': { const want = n.keyword === 'notes'; return (task) => ((task.description ?? '').trim() !== '') === want }
           // At least one minute of live tracked time (time-tracking D9).
@@ -530,6 +538,12 @@ export function runFilter(source: string, tasks: readonly Task[], ctx: FilterCon
     if (typeof err.offset !== 'number') throw e
     return { ok: false, error: err.message, offset: err.offset, position: err.offset + 1 }
   }
+}
+
+/** In a project whose flow is Area, OpenTodo's single action list; a sub-project keeps its own flow (project-flow "Areas"). */
+function areaIn(projects: readonly Project[]): (task: Task) => boolean {
+  const areas = new Set(projects.filter((p) => p.flow_mode === 'area').map((p) => p.id))
+  return (task) => task.project_id !== null && areas.has(task.project_id)
 }
 
 /** Billable by the task's own flag or its project's (billable-tasks D2, D8). */

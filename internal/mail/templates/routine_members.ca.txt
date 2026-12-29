@@ -1,0 +1,14 @@
+{{.Subject}}
+
+{{.Text}}
+
+--
+Aquest missatge l’ha enviat la rutina «{{.Routine}}» d’un projecte del qual ets membre a OpenTodo a {{.Origin}}.
+
+Mira aquesta execució:
+
+{{.Link}}
+
+Reps aquest missatge perquè la rutina té un pas «Envia un correu als membres del projecte» i ets membre amb l’adreça verificada {{.Email}}. Per no rebre més correus d’aquesta rutina, obre:
+
+{{.Stop}}

@@ -7,6 +7,7 @@
 // one-time catch-up for accounts that turned encryption on with the older job.
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { KeyRecord } from './crypto'
+import { openValue } from './e2eeEnvelope'
 import type { Entity, Op } from './types'
 
 type Stored = Op & { seq: number }
@@ -58,9 +59,10 @@ vi.mock('./api', () => ({
 import { OP_CONTENT_FIELDS } from '../generated/opSchema'
 import { encryptValue, isEnvelope, ITERATION_LIMITS } from './crypto'
 import { db, getMeta, setMeta, tableOf, useDatabase } from './db'
-import { currentKey, disableEncryption, enableEncryption, loadEncryptionState } from './e2ee'
+import { currentKey, disableEncryption, enableEncryption, loadEncryptionState, UNDECRYPTABLE } from './e2ee'
 import { CONTENT_PREFIXES } from './e2eeEnvelope'
 import { catchUpEncryption, MIGRATION_ORDER, startMigration } from './e2eeSync'
+import { hlcLast, hlcReceive } from './hlc'
 import { mutate, resetDeviceId } from './ops'
 import { syncNow } from './sync'
 import { ENTITIES } from './types'
@@ -100,6 +102,14 @@ const SECRET: { entity: Entity; id: string; field: string; text: string; row: Re
   // The names of the priority levels (priority-names D7).
   { entity: 'user_prefs', id: 'me', field: 'priority_name_1', text: 'Hide from Dad', row: { priority_name_1: 'Hide from Dad' } },
   { entity: 'objective', id: 'ob1', field: 'title', text: 'Leave the job', row: { title: 'Leave the job', period: '2026-Q4', position: 1, done_at: 0, created_at: 1, deleted_at: null } },
+  // Contact details are a list, sealed as one JSON string (people D1).
+  { entity: 'person', id: 'pe1', field: 'remember', text: 'Owes me money', row: { name: 'Marta', remember: 'Owes me money', ways: [{ kind: 'phone', label: 'home', value: '+49 30 5550 142' }], position: 1, created_at: 1, deleted_at: null } },
+  { entity: 'person_link', id: 'pel1', field: 'name', text: 'Marta B.', row: { person_id: 'pe1', task_id: 't1', role: 'waiting', name: 'Marta B.', created_at: 1, deleted_at: null } },
+  { entity: 'person', id: 'pe2', field: 'gifts', text: 'The ring she liked', row: { name: 'Ada', gifts: 'The ring she liked', dates: [{ kind: 'birthday', label: '', date: '1986-01-05' }], position: 1, created_at: 1, deleted_at: null } },
+  { entity: 'person', id: 'pe3', field: 'lives_in', text: 'A cabin in Tromso', row: { name: 'Ada', lives_in: 'A cabin in Tromso', timezone: 'Europe/Oslo', details: [{ label: 'Coffee', value: 'Black' }], position: 1, created_at: 1, deleted_at: null } },
+  { entity: 'person_tie', id: 'ti1', field: 'kind', text: 'secret admirer', row: { person_id: 'pe2', other_id: 'pe3', kind: 'secret admirer', created_at: 1, deleted_at: null } },
+  { entity: 'circle', id: 'ci1', field: 'name', text: 'People I owe money', row: { name: 'People I owe money', every: 30, position: 1, created_at: 1, deleted_at: null } },
+  { entity: 'circle', id: 'ci2', field: 'rule', text: '{"place":"The safe house"}', row: { name: 'Hiding', rule: '{"place":"The safe house"}', every: 0, position: 2, created_at: 1, deleted_at: null } },
   // A desk's request form (desk-forms); desks are refused on encrypted accounts, but a form that reaches one is sealed.
   { entity: 'form', id: 'fm1', field: 'name', text: 'Debt advice intake', row: { name: 'Debt advice intake', project_id: 'p-desk', fields: [], position: 1, created_at: 1, deleted_at: null } },
 ]
@@ -154,6 +164,13 @@ describe('the re-write job covers every content kind', () => {
     expect(current('objective', 'ob1', 'period')).toBe('2026-Q4')
     expect((await db.places.get('pl1'))!.geo).toEqual({ lat: 52.1, lon: 4.3 })
     expect((await tableOf('time_entry').get('te1'))!.note).toBe('Therapy session')
+    expect((await db.people.get('pe1'))!.ways).toEqual([{ kind: 'phone', label: 'home', value: '+49 30 5550 142' }])
+    // Written while encryption is on, and read back from the server's envelope.
+    await mutate('person', 'pe1', { ways: [{ kind: 'email', label: '', value: 'marta@example.org' }] })
+    await syncNow()
+    const sealed = current('person', 'pe1', 'ways')
+    expect(isEnvelope(sealed)).toBe(true)
+    expect(await openValue((await currentKey())!, 'person', 'pe1', 'ways', sealed)).toEqual([{ kind: 'email', label: '', value: 'marta@example.org' }])
   })
 
   it('turning encryption off writes every kind back as plaintext', async () => {
@@ -261,7 +278,9 @@ describe('catch-up for accounts that turned encryption on with the older job', (
     // The older app encrypted the shared note's title: the other members could not read it.
     const key = (await currentKey())!
     const sealed = await encryptValue(key, 'note', 'ns', 'title', 'Team note')
-    server.log.push({ id: 'old-ns', entity: 'note', entityId: 'ns', field: 'title', value: sealed, ts: Date.now() + 1, device: 'old', seq: ++server.seq })
+    // Stamped after this device's clock, which a burst of ops can carry past Date.now():
+    // otherwise the local title wins last-writer-wins and the sealed one never lands.
+    server.log.push({ id: 'old-ns', entity: 'note', entityId: 'ns', field: 'title', value: sealed, ts: Math.max(Date.now(), hlcLast()) + 1, device: 'old', seq: ++server.seq })
     await syncNow()
     expect(isEnvelope(current('note', 'ns', 'title'))).toBe(true)
     await setMeta('e2ee.covered', ['project', 'label', 'section', 'view', 'field', 'task', 'comment', 'attachment', 'objective'])
@@ -281,6 +300,71 @@ describe('catch-up for accounts that turned encryption on with the older job', (
     expect(await getMeta('e2ee.migration', null)).toBeNull()
     await syncNow()
     expect(plaintextOnServer()).toEqual([])
+  })
+
+  it('opens a field an older app stored sealed because it did not know it, once and only with the key', async () => {
+    await on('A')
+    await enableEncryption(PASS, FAST)
+    await seed()
+    const { lock, unlock } = await import('./e2ee')
+    const key = (await currentKey())!
+    const died = await encryptValue(key, 'person', 'pe1', 'died_on', '2021-05-03')
+    // Locked first: a sync the seed scheduled may run at any moment, and with the key it opens them.
+    await syncNow()
+    await lock()
+    const older = async (id: string, value: string) => {
+      const row = (await db.people.get(id))!
+      await db.people.put({ ...row, died_on: value })
+      await setMeta('e2ee.fields', ((await getMeta<string[]>('e2ee.fields', []))).filter((f) => f !== 'person.died_on'))
+    }
+    await older('pe1', died)
+    await older('pe2', died) // sealed for another person: it cannot be opened
+    await syncNow()
+    expect((await db.people.get('pe1'))?.died_on).toBe(died)
+    await unlock(PASS, 'passphrase')
+    await syncNow()
+    expect(await db.people.get('pe1')).toMatchObject({ died_on: '2021-05-03', _e2ee: { wire: { died_on: 'c' } } })
+    expect(await db.people.get('pe2')).toMatchObject({ died_on: UNDECRYPTABLE, _e2ee: { wire: { died_on: 'x' }, raw: { died_on: died } } })
+    expect(await db.outbox.count()).toBe(0)
+    expect(await getMeta('e2ee.fields', [])).toContain('person.died_on')
+  })
+
+  it('converts on the server a new field an older app left in the wrong form, both ways', async () => {
+    await on('A')
+    await enableEncryption(PASS, FAST)
+    await seed()
+    await syncNow()
+    const forget = async () => setMeta('e2ee.fields', (await getMeta<string[]>('e2ee.fields', [])).filter((f) => f !== 'person.died_on'))
+    // Written readable by a client of the API, and stored by an app that knew no such field.
+    const row = (await db.people.get('pe1'))!
+    const ts = Date.now() + 5
+    server.log.push({ id: 'api-died', entity: 'person', entityId: 'pe1', field: 'died_on', value: '2021-05-03', ts, device: 'api', seq: ++server.seq })
+    await db.people.put({ ...row, died_on: '2021-05-03', _clock: { ...row._clock, died_on: { ts, device: 'api' } } })
+    // The pull that stored it moved this device's clock past it (hlcReceive): without
+    // that, a fast run stamps the conversion before it and loses last-writer-wins.
+    hlcReceive(ts)
+    await setMeta('cursor', server.seq)
+    await forget()
+    await syncNow()
+    await syncNow()
+    expect(isEnvelope(current('person', 'pe1', 'died_on'))).toBe(true)
+    // An app that turned encryption off left the field sealed.
+    const sealed = current('person', 'pe1', 'died_on') as string
+    await disableEncryption()
+    await syncNow()
+    const later = (await db.people.get('pe1'))!
+    const at = Date.now() + 10
+    const again = await encryptValue((await currentKey())!, 'person', 'pe1', 'died_on', '2021-05-03')
+    expect(again).not.toBe(sealed)
+    server.log.push({ id: 'old-died', entity: 'person', entityId: 'pe1', field: 'died_on', value: again, ts: at, device: 'old', seq: ++server.seq })
+    await db.people.put({ ...later, died_on: again, _e2ee: undefined, _clock: { ...later._clock, died_on: { ts: at, device: 'old' } } })
+    hlcReceive(at)
+    await setMeta('cursor', server.seq)
+    await forget()
+    await syncNow()
+    await syncNow()
+    expect(current('person', 'pe1', 'died_on')).toBe('2021-05-03')
+    expect((await db.people.get('pe1'))?.died_on).toBe('2021-05-03')
   })
 
   it('does nothing on an account that never encrypted', async () => {

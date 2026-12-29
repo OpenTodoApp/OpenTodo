@@ -3,7 +3,7 @@ title: Delegate tasks to an A2A agent
 summary: Let an agent account hand assigned tasks to a remote agent over the A2A protocol, read its replies in the task and stop it when needed.
 audience: admin
 section: Integrations
-specs: []
+specs: [a2a-dispatch]
 screens: []
 order: 41
 ---

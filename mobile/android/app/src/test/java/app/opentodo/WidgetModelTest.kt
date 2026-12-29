@@ -374,6 +374,39 @@ class WidgetModelTest {
     private fun project(id: String, vararg rows: String, count: Int = rows.size, name: String = "Project $id") =
         """{"id":"$id","name":"$name","count":$count,"tasks":[${rows.joinToString(",")}]}"""
 
+    @Test
+    fun projectWidgetScopesAreIndependentAndNeverFallBackToAnotherWorkspace() {
+        val json = withProjects(project("garden", pRow("a"))).removeSuffix("}") + """,
+          "workspaceLists":[
+            {"id":"h","name":"Home","today":{"count":4,"tasks":[${pRow("call", ""","due":"2026-10-21","overdue":true""")}]},"inbox":{"count":1,"tasks":[${pRow("letter")}]}},
+            {"id":"w","name":"Work","hidden":true,"today":{"count":1,"tasks":[${pRow("water", ""","due":"2026-10-25"""")}]},"inbox":{"count":0,"tasks":[]}}
+          ]}"""
+        val m = WidgetModel.parse(json)!!
+        val today = m.project(WidgetModel.TODAY, setOf("w", "h"))!!
+        assertEquals(listOf("call", "water"), today.rows.map { it.id })
+        assertTrue(today.rows[0].overdue)
+        assertFalse(today.rows[1].overdue)
+        assertEquals(5, today.count)
+        assertEquals(3, today.more)
+        assertEquals(4, m.projectCount(today, setOf("water")))
+        val pending = mapOf("water" to 10L, "letter" to 11L)
+        assertEquals(pending, WidgetPending.prune(pending, m, 12L))
+        assertTrue(WidgetPending.prune(pending, WidgetModel.parse(withProjects()), 12L).isEmpty())
+        assertEquals("2026-10-25", m.row("water", null)?.due)
+        assertEquals(listOf("call"), m.project(WidgetModel.TODAY)!!.rows.map { it.id })
+        assertEquals(listOf("letter"), m.project(WidgetModel.INBOX, setOf("h"))!!.rows.map { it.id })
+        assertEquals(0, m.project(WidgetModel.INBOX, setOf("w"))!!.count)
+        assertNull(m.project(WidgetModel.INBOX, setOf("gone")))
+        assertNull(m.project(WidgetModel.TODAY, emptySet()))
+        assertEquals("garden", m.project("garden")?.id)
+        assertEquals("/today", WidgetAction.projectPath(WidgetModel.TODAY))
+        assertEquals("/inbox", WidgetAction.projectPath(WidgetModel.INBOX))
+        val locked = WidgetModel.parse(json.replace("false", "true"))!!
+        assertTrue(locked.workspaceLists.isEmpty())
+        assertNull(locked.row("water", null))
+        assertNull(WidgetModel.parse(withProjects())?.project(WidgetModel.TODAY))
+    }
+
     /** android-project-widget D1: each project with its name, count and rows in the published order, due date and time kept. */
     @Test fun projectsInTheirOrder() {
         val m = WidgetModel.parse(withProjects(
@@ -402,6 +435,26 @@ class WidgetModelTest {
         assertEquals(1, ProjectPick.checked(m.pickable(), "work"))
         assertEquals(-1, ProjectPick.checked(m.pickable(), null))
         assertEquals(-1, ProjectPick.checked(m.pickable(), "archived"))
+    }
+
+    /** widget-saved-view: saved views follow the projects in the picker, by a prefixed id that opens /views/<id>. */
+    @Test fun savedViewsFollowTheProjects() {
+        val json = withProjects(project("garden", pRow("a"))).removeSuffix("}") + ""","views":[${project("v1", pRow("b"), name = "Picked today")}]}"""
+        val m = WidgetModel.parse(json)!!
+        assertEquals(listOf("garden", "view:v1"), m.pickable().map { it.id })
+        assertEquals("Picked today", m.project("view:v1")?.name)
+        assertEquals("b", m.row("b", null)?.id)
+        assertEquals("/views/v1", WidgetAction.projectPath("view:v1"))
+        assertEquals("/project/garden", WidgetAction.projectPath("garden"))
+    }
+
+    /** widget-view-project (#3586): a saved view's row names its project, shown on the row's detail line. */
+    @Test fun savedViewRowsNameTheirProject() {
+        val json = withProjects(project("garden", pRow("a"))).removeSuffix("}") + ""","views":[${project("v1", pRow("b", ""","project":"Home""""), pRow("c"))}]}"""
+        val m = WidgetModel.parse(json)!!
+        assertEquals("Home", m.row("b", null)?.project)
+        assertNull(m.row("c", null)?.project)
+        assertNull(m.row("a", null)?.project)
     }
 
     /** An older web app publishes no projects; bad entries are left out and the lists capped. */
@@ -446,6 +499,9 @@ class WidgetModelTest {
     /** A row tap's fill-in, read by WidgetActionActivity: open a task (or Today), or complete one. */
     @Test fun rowTapsRoute() {
         assertEquals(WidgetAction.Open("/?task=t%2F1"), WidgetAction.route(WidgetAction.KIND_OPEN, "t/1"))
+        // task-back-returns D2: the task opens over the widget's own list.
+        assertEquals(WidgetAction.Open("/today?task=a"), WidgetAction.route(WidgetAction.KIND_OPEN, "a", list = "/today"))
+        assertEquals(WidgetAction.Open("/project/p%2F1?task=a"), WidgetAction.route(WidgetAction.KIND_OPEN, "a", list = WidgetAction.projectPath("p/1")))
         assertEquals(WidgetAction.Open("/today"), WidgetAction.route(WidgetAction.KIND_OPEN, null))
         assertEquals(WidgetAction.Complete("a"), WidgetAction.route(WidgetAction.KIND_COMPLETE, "a"))
         // android-upcoming-calendar-widgets D3: an Upcoming tick carries its day; a malformed day is dropped.

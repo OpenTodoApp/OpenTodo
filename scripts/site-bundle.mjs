@@ -93,7 +93,7 @@ export function routineTemplateFile(root = repoRoot, opts = {}) {
 /** The shipped interface languages, read from web/src/locales/index.ts (English first). */
 function shippedLanguages(root) {
   const text = readFileSync(join(root, 'web/src/locales/index.ts'), 'utf8')
-  return ['en', ...[...text.matchAll(/\{ code: '([a-z]{2,3})'/g)].map((m) => m[1]).filter((c) => c !== 'en')]
+  return ['en', ...[...text.matchAll(/\{ code: '([a-z]{2,3}(?:-[A-Za-z]+)?)'/g)].map((m) => m[1]).filter((c) => c !== 'en')]
 }
 
 /**

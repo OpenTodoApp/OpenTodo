@@ -428,3 +428,61 @@ The app SHALL make a task's origin chip a link, and open it from any command, on
 #### Scenario: Shell without Obsidian links
 - **WHEN** the web app runs in a native shell whose `capabilities` do not list `obsidian-links` and the user opens an `obsidian` origin's chip menu
 - **THEN** the chip has no link and the menu offers "Copy link", which copies the Obsidian link
+
+### Requirement: Who created a task
+A task SHALL record in `created_by` the account id of whoever created it, or null when unknown. The write that creates a task SHALL set it in the same batch; server writes on a user's behalf SHALL set it to that user. It SHALL never change after creation: a write that would change a stored value, or give one to a task that exists without it, SHALL be refused, except in the batch that copies a task into another sharing scope, which SHALL keep the original's value. An occurrence record and a split series SHALL carry their series' value, not the writer's. It SHALL be an ordinary, unencrypted task field: written offline, synced, converged by last-writer-wins, exported, and returned by the REST API and the assistant tools.
+
+#### Scenario: Created on a device
+- **WHEN** a signed-in user adds a task while offline and the device later syncs
+- **THEN** the task has `created_by` set to that user's id on every device and in `GET /api/v1/tasks/{id}`
+
+#### Scenario: Another member edits it
+- **WHEN** Ben edits the title of a task Ana created in a shared project
+- **THEN** `created_by` is still Ana's id
+
+#### Scenario: A later write is refused
+- **WHEN** a device sends a `created_by` op naming another account for an existing task
+- **THEN** the server refuses it with reason `created_by_set` and the device gets the stored value back
+
+#### Scenario: Recurring occurrence
+- **WHEN** Ben completes a chore with `every day` that Ana created
+- **THEN** the occurrence record carries `created_by` Ana and `completed_by` Ben
+
+#### Scenario: Existing tasks
+- **WHEN** a task was created before the field existed
+- **THEN** its `created_by` is null and no later write can set it, except a copy into another sharing scope, which keeps null
+
+#### Scenario: Concurrent creations converge
+- **WHEN** two devices write the same occurrence record offline and both sync
+- **THEN** every device shows the same `created_by`
+
+### Requirement: Won't do
+An open task SHALL be closable as "Won't do" from the task's menu, the list row menu and the bulk actions, next to Complete. Closing a task without a recurrence rule as won't do SHALL set its completion time and mark it skipped, and SHALL close its open subtasks the same way unless the user keeps open subtasks on completion; closing a recurring task as won't do SHALL skip its current occurrence as Skip does, and a series whose end condition is reached closes as won't do. A won't-do task SHALL leave open views like a completed task, SHALL be listed among completed tasks drawn faint without a strike, with a dash in its circle and "Won't do" in its accessible name, and SHALL not count as done in Done today, statistics, the briefing, the digest or a habit's history. Reopening it SHALL clear both its completion time and the mark. The action SHALL be one local batch with Undo, so it works offline; it uses the existing `completed_at` and `skipped` fields, so concurrent changes converge by last-writer-wins per field, and a task closed as won't do on one device and completed on another ends closed in the state written last. The assistant's `complete_tasks` tool SHALL take `wont_do: true` to do the same.
+
+#### Scenario: Won't do from the row menu
+- **WHEN** the user opens the row menu of the open task "Repaint the fence" and picks Won't do
+- **THEN** the task leaves the list, a toast "1 task marked Won't do" offers Undo, and in Completed it is faint, not struck through, with a dash in its circle
+
+#### Scenario: Not counted as done
+- **WHEN** the user marks one task Won't do and completes another today
+- **THEN** Done today and the day's statistics count one task
+
+#### Scenario: Subtasks
+- **WHEN** a task with two open subtasks is marked Won't do
+- **THEN** all three are closed and marked skipped in one batch, and Undo reopens all three
+
+#### Scenario: Recurring task
+- **WHEN** the user marks a task with `every week` due 2026-12-28 Won't do
+- **THEN** it stays open, due 2027-01-04, as after Skip
+
+#### Scenario: Reopen
+- **WHEN** the user reopens a won't-do task
+- **THEN** its completion time and the skipped mark are cleared and it returns to its list
+
+#### Scenario: Two devices
+- **WHEN** device A marks a task Won't do and device B completes it, both offline, and both sync
+- **THEN** both devices show the task closed, in the state of the later write
+
+#### Scenario: Assistant
+- **WHEN** an agent calls `complete_tasks` with `ids: ["t1"]` and `wont_do: true`
+- **THEN** t1 is closed with `skipped` true and the result's status for t1 is `wont_do`

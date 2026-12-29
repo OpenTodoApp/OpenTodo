@@ -316,7 +316,7 @@ func (s *Server) handlePublicTick(w http.ResponseWriter, r *http.Request) {
 	var ops []opsync.Op
 	if *in.Completed {
 		// A repeating task rolls forward, as when the API completes it.
-		recordID, record, ok, err := s.recurringCompletion(ctx, l.CreatedBy, in.TaskID, body, task, localToday(now))
+		recordID, record, ok, err := s.recurringCompletion(ctx, l.CreatedBy, in.TaskID, body, task, s.seriesToday(ctx, l.CreatedBy))
 		if err != nil {
 			s.internal(w, err)
 			return

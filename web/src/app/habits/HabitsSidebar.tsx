@@ -6,7 +6,7 @@
 // and a check-in from another device shows after sync.
 import { useState } from 'react'
 import { dayStateOf } from '../../lib/habitDay'
-import type { HabitOptions } from '../../lib/habits'
+import { shownState, type HabitOptions } from '../../lib/habits'
 import { t } from '../../lib/i18n'
 import type { Task } from '../../lib/types'
 import { type HueName, SidebarGroup, SidebarItem } from '../../ui'
@@ -19,7 +19,7 @@ export type TodayMark = 'done' | 'due' | null
 
 /** Today's mark (D5): done or the tiny version, due and not yet kept, or nothing when today has no occurrence. */
 export function todayMarkOf(series: Task, rows: readonly Task[], today: string, opts?: HabitOptions): TodayMark {
-  const s = dayStateOf(series, rows, today, today, opts)
+  const s = shownState({ date: today, state: dayStateOf(series, rows, today, today, opts) }, today)
   return s === 'done' || s === 'tiny' ? 'done' : s === 'pending' || s === 'partial' ? 'due' : null
 }
 

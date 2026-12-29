@@ -10,7 +10,7 @@ import { todaySlots } from './closedListPrefs'
 import { blockedMap, liveBlocked } from './dependencies'
 import { availability } from './flow'
 import { habitStatsMap, patchHabitStats } from './habits'
-import { completedBySection, laterOpenKey, listGroups, patchCompletedBySection, patchTreeParts, patchViewTasks, splitLater, sectionBuckets, tasksForView, treeParts, type GroupInput, type ListScope, type TreeParts } from './listGroups'
+import { completedBySection, laterOpenKey, listGroups, patchCompletedBySection, patchTreeParts, patchViewTasks, splitLater, sectionBuckets, tasksForView, treeParts, viewPatchContext, type GroupInput, type ListScope, type TreeParts } from './listGroups'
 import { flattenTree } from './tree'
 import { openCountsByProject, openTasksOf, taskIndexOf } from './liveTasks'
 import { currentDateTime, currentDayStart, logicalDay } from './dates'
@@ -167,7 +167,7 @@ function run(seed: number, steps: number) {
   const views = SCOPES.map((scope) => new Derived<Task[], []>(
     (tasks) => tasksForView(scope, tasks, projects, TODAY, 'me'),
     (prev, changes, tasks) => {
-      const out = patchViewTasks(prev, changes, scope, projects, TODAY, { parentOf: (id) => taskIndexOf(tasks).get(id), hasChildren: (id) => liveProgress(tasks).has(id) }, 'me')
+      const out = patchViewTasks(prev, changes, scope, projects, TODAY, viewPatchContext(tasks), 'me')
       if (out) used.views++
       return out
     },

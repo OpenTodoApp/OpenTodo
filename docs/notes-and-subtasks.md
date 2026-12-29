@@ -19,7 +19,7 @@ The notes field formats as you type: `- ` starts a bullet list, `[ ] ` a checkli
 
 ## Break a task into subtasks
 
-Big tasks are easier as a few small steps. To add one:
+To add a subtask:
 
 - open the task and type in **Add subtask**,
 - choose **Add subtask** in its menu,
@@ -28,11 +28,13 @@ Big tasks are easier as a few small steps. To add one:
 
 Subtasks appear indented under their parent, which shows a ring and its progress (**1/3**). You can nest subtasks; each level counts its own.
 
-To add several at once, paste a list (up to 100 lines) into the empty **Add subtask** line and confirm **Add 3 subtasks**. Markers such as `-` and `1.` are removed as in [quick add](quick-add.md#paste-a-list), but dates and projects are not read. One **Undo** removes them all.
+These lines understand [quick add](quick-add.md); a subtask keeps its parent's project.
 
-To turn an existing task into a subtask, select it and press <kbd>Tab</kbd>: it moves under the task above it. <kbd>Shift</kbd>+<kbd>Tab</kbd> moves it back out. You can also pick a **Parent task** in the panel. Use <kbd>←</kbd> and <kbd>→</kbd> to fold and unfold a parent's subtasks.
+To add several at once, paste a list (up to 100 lines) into the empty **Add subtask** line and confirm **Add 3 subtasks**. Markers such as `-` and `1.` are removed as in [quick add](quick-add.md#paste-a-list); the lines are not read for dates. One **Undo** removes them all.
 
-Completing a parent completes its open subtasks too ([or keeps them](keep-open-subtasks.md)). When you tick off the last open subtask, OpenTodo asks whether to complete the parent as well; press <kbd>Enter</kbd> for yes.
+To turn an existing task into a subtask, select it and press <kbd>Tab</kbd>: it moves under the task above it. <kbd>Shift</kbd>+<kbd>Tab</kbd> moves it back out. Or pick a **Parent task** in the panel. <kbd>←</kbd> and <kbd>→</kbd> fold and unfold subtasks.
+
+Completing a parent completes its open subtasks too ([or keeps them](keep-open-subtasks.md)). Ticking the last open subtask asks whether to complete the parent too (<kbd>Enter</kbd> for yes). Completed subtasks fold into **3 completed**; **Show** lists them.
 
 In a terminal: [`ot` subtasks](cli.md#subtasks).
 

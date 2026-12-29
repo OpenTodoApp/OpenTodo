@@ -212,7 +212,7 @@ const ROW_COMMANDS: readonly { id: string; icon: IconName; label: () => string }
  * Escape returns to the editor with its selection; a command run from the row
  * puts focus back in the editor.
  */
-export function EditorToolbar({ id, view, env, visible, onMenu, coarse: forced, always = false }: {
+export function EditorToolbar({ id, view, env, visible, onMenu, coarse: forced, always = false, insert, onLeave }: {
   /** The row's id, named by the Formatting toggle's aria-controls. */
   id?: string
   view: EditorView | null; env: CommandEnv; visible: boolean; onMenu: (open: boolean) => void
@@ -220,8 +220,15 @@ export function EditorToolbar({ id, view, env, visible, onMenu, coarse: forced, 
   coarse?: boolean
   /** Shown on request whatever the pointer and focus (the Formatting toggle, rich-comments D3, notes-toolbar-desktop D3). */
   always?: boolean
+  /** A note page's Insert button at the row's start (notes-atlas D4: one toolbar; notes-sheets D6), given its tab index. */
+  insert?: (tabIndex: number) => ReactNode
+  /** Focus left the row for anything but the editor. */
+  onLeave?: () => void
 }) {
   const coarse = useMediaQuery('(pointer: coarse)') || !!forced
+  // A phone's note page has Insert in the row: Bullet list moves to More so the row fits (notes-atlas D4, reflow).
+  const narrow = useMediaQuery('(max-width: 639px)') && !!insert
+  const ROW = narrow ? ROW_COMMANDS.filter((c) => c.id !== 'bullet') : ROW_COMMANDS
   const commands = useMemo(() => editorCommands(), [])
   // The control holding the row's one Tab stop: the last one focused.
   const [current, setCurrent] = useState(0)
@@ -242,7 +249,7 @@ export function EditorToolbar({ id, view, env, visible, onMenu, coarse: forced, 
     const after = type && caretAfterMark(view.state, type)
     if (after) view.dispatch(after)
   }
-  const more = commands.filter((c) => !ROW_COMMANDS.some((r) => r.id === c.id) && (c.available ? c.available(view, env) : true))
+  const more = commands.filter((c) => !ROW.some((r) => r.id === c.id) && (c.available ? c.available(view, env) : true))
   const items = () => Array.from(row.current?.querySelectorAll<HTMLElement>('[data-toolbar-item]') ?? [])
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     // Keys from the More menu's panel (a portal) bubble here through React: they are not the row's.
@@ -269,17 +276,20 @@ export function EditorToolbar({ id, view, env, visible, onMenu, coarse: forced, 
     setCurrent(next)
     list[next].focus()
   }
-  const tab = (i: number) => (i === Math.min(current, ROW_COMMANDS.length) ? 0 : -1)
+  const first = insert ? 1 : 0
+  const tab = (i: number) => (i === Math.min(current, ROW.length + first) ? 0 : -1)
   return (
     // Buttons keep the editor's focus and selection: a press never moves focus.
     <div ref={row} id={id} role="toolbar" aria-label={t('Formatting')} className="editor-toolbar" data-editor-toolbar
       onMouseDown={(e) => e.preventDefault()} onKeyDown={onKeyDown}
-      onFocus={(e) => { const i = items().indexOf(e.target as HTMLElement); if (i >= 0) setCurrent(i) }}>
-      {ROW_COMMANDS.map((c, i) => (
-        <IconButton key={c.id} icon={c.icon} size="sm" label={c.label()} tabIndex={tab(i)} data-toolbar-item="" aria-pressed={pressed.has(c.id)} onClick={() => run(c.id)} />
+      onFocus={(e) => { const i = items().indexOf(e.target as HTMLElement); if (i >= 0) setCurrent(i) }}
+      onBlur={(e) => { const to = e.relatedTarget as Node | null; if (onLeave && to && !e.currentTarget.contains(to) && !view.dom.contains(to)) onLeave() }}>
+      {insert?.(tab(0))}
+      {ROW.map((c, i) => (
+        <IconButton key={c.id} icon={c.icon} size="sm" label={c.label()} tabIndex={tab(first + i)} data-toolbar-item="" aria-pressed={pressed.has(c.id)} onClick={() => run(c.id)} />
       ))}
       <Menu label={t('More formatting')} kind="menu" align="end" onOpenChange={onMenu} trigger={<Icon name="ellipsis" size="sm" />} triggerClassName="ui-btn ui-btn--icon ui-btn--ghost ui-btn--sm"
-        triggerProps={{ tabIndex: tab(ROW_COMMANDS.length), 'data-toolbar-item': '', 'data-toolbar-more': '' }}>
+        triggerProps={{ tabIndex: tab(first + ROW.length), 'data-toolbar-item': '', 'data-toolbar-more': '' }}>
         {more.map((c) => <MenuItem key={c.id} label={c.label} icon={c.icon} onSelect={() => {
           c.run(view, env)
           // The menu gives focus back to its button as it closes; the editor takes it after that.

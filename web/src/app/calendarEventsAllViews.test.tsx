@@ -94,12 +94,12 @@ describe('Week on a phone', () => {
     await setShowEvents(false)
     const r = await render(<CalendarView mode="week" />)
     // On a phone the toggle is an item of the bar's menu (phone-calendar-chrome), not in the page.
-    await waitFor(() => r.container.querySelector('[data-agenda-day="2026-11-18"]') !== null)
+    await waitFor(() => r.container.querySelector('[data-week-agenda]') !== null)
     expect(r.container.querySelector('[data-calendars-menu]')).toBeNull()
     // eslint-disable-next-line test-hygiene/no-fixed-wait -- it proves that nothing appears, and no event marks "nothing"
     await flush(30)
     expect(r.container.querySelector('[data-agenda-event]')).toBeNull()
-    expect(r.container.querySelector('[data-agenda-day="2026-11-18"] [data-agenda-empty]')).not.toBeNull()
+    expect(r.container.querySelector('[data-agenda-empty~="2026-11-18"]')).not.toBeNull()
     await r.unmount()
   })
 })

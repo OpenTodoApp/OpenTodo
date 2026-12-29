@@ -1,6 +1,7 @@
 package issues
 
 import (
+	"bytes"
 	"context"
 	"fmt"
 	"io"
@@ -28,7 +29,7 @@ func NewHTTPClient(allowPrivate func(context.Context) bool) *http.Client {
 	return ob.NewClient(&ob.Dialer{AllowPrivate: allowPrivate}, Timeout)
 }
 
-// api performs GET requests against one provider API base with the token.
+// api performs requests against one provider API base with the token.
 type api struct {
 	client  *http.Client
 	base    string
@@ -46,16 +47,33 @@ type response struct {
 
 // get requests base+path?query, conditional on etag when set.
 func (a *api) get(ctx context.Context, path string, query url.Values, etag string) (*response, error) {
+	return a.do(ctx, http.MethodGet, path, query, nil, etag)
+}
+
+// post sends a JSON body to base+path?query. Providers whose read API is a
+// POST (Linear's GraphQL, Azure DevOps' WIQL) use it; it never changes data.
+func (a *api) post(ctx context.Context, path string, query url.Values, body []byte) (*response, error) {
+	return a.do(ctx, http.MethodPost, path, query, body, "")
+}
+
+func (a *api) do(ctx context.Context, method, path string, query url.Values, payload []byte, etag string) (*response, error) {
 	target := a.base + path
 	if len(query) > 0 {
 		target += "?" + query.Encode()
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, target, nil)
+	var rd io.Reader
+	if payload != nil {
+		rd = bytes.NewReader(payload)
+	}
+	req, err := http.NewRequestWithContext(ctx, method, target, rd)
 	if err != nil {
 		return nil, &Error{ReasonConnection}
 	}
 	req.Header.Set("User-Agent", "OpenTodo/"+a.version)
 	a.auth(req.Header)
+	if payload != nil {
+		req.Header.Set("Content-Type", "application/json")
+	}
 	if etag != "" {
 		req.Header.Set("If-None-Match", etag)
 	}
@@ -122,11 +140,75 @@ func parseTime(s string) int64 {
 	if s == "" {
 		return 0
 	}
-	t, err := time.Parse(time.RFC3339, s)
-	if err != nil {
+	for _, layout := range []string{time.RFC3339, "2006-01-02T15:04:05.999999999-0700", "2006-01-02T15:04:05-0700"} {
+		if t, err := time.Parse(layout, s); err == nil {
+			return t.UnixMilli()
+		}
+	}
+	return 0
+}
+
+// parseMillis reads a time given as Unix milliseconds in a string (ClickUp).
+func parseMillis(s string) int64 {
+	v, err := strconv.ParseInt(strings.TrimSpace(s), 10, 64)
+	if err != nil || v <= 0 {
 		return 0
 	}
-	return t.UnixMilli()
+	return v
+}
+
+// hostName is the host part of a connection's host.
+func hostName(host string) string {
+	if u, err := url.Parse(host); err == nil {
+		return strings.ToLower(u.Hostname())
+	}
+	return ""
+}
+
+// cursors remembers the opaque token of each page of a cursor-paginated
+// listing, so a numbered page can be asked for (design D4). A page whose token
+// is not known yet is reached by walking from the nearest known one.
+type cursors struct{ tokens map[string]map[int]string }
+
+func newCursors() *cursors { return &cursors{tokens: map[string]map[int]string{}} }
+
+// fetchFn reads one page from a token and returns the next page's token, or
+// "" on the last page.
+type fetchFn func(token string) (next string, err error)
+
+// page reads page n of the listing named key. Pages before n that must be
+// walked are read and dropped; only page n's result is kept by fetch.
+func (c *cursors) page(key string, n int, walk, fetch fetchFn) (more bool, err error) {
+	m := c.tokens[key]
+	if m == nil || n <= 1 {
+		m = map[int]string{1: ""}
+		c.tokens[key] = m
+	}
+	n = max(n, 1)
+	start := n
+	for ; start > 1; start-- {
+		if _, ok := m[start]; ok {
+			break
+		}
+	}
+	for p := start; p < n; p++ {
+		next, err := walk(m[p])
+		if err != nil {
+			return false, err
+		}
+		if next == "" {
+			return false, nil
+		}
+		m[p+1] = next
+	}
+	next, err := fetch(m[n])
+	if err != nil {
+		return false, err
+	}
+	if next != "" {
+		m[n+1] = next
+	}
+	return next != "", nil
 }
 
 // hasNext reports whether a page has a successor: a Link rel="next", GitLab's
@@ -143,21 +225,31 @@ func hasNext(h http.Header, n int) bool {
 
 // NewProvider builds the provider client of a connection.
 func NewProvider(client *http.Client, provider, host, token, version string) (Provider, error) {
-	a := &api{client: client, base: APIBase(provider, host), version: version, now: time.Now}
+	a := &api{client: client, base: APIBase(provider, host), version: version, now: time.Now, auth: authFor(provider, token)}
+	host = strings.TrimRight(host, "/")
 	switch provider {
 	case GitHub:
-		a.auth = func(h http.Header) {
-			h.Set("Accept", "application/vnd.github+json")
-			h.Set("Authorization", "Bearer "+token)
-			h.Set("X-GitHub-Api-Version", "2022-11-28")
-		}
 		return &githubClient{api: a}, nil
 	case GitLab:
-		a.auth = func(h http.Header) {
-			h.Set("Accept", "application/json")
-			h.Set("PRIVATE-TOKEN", token)
-		}
 		return &gitlabClient{api: a}, nil
+	case Gitea:
+		return &giteaClient{api: a}, nil
+	case Jira:
+		return &jiraClient{api: a, host: host, cloud: strings.HasSuffix(hostName(host), ".atlassian.net"), cursors: newCursors()}, nil
+	case Linear:
+		return &linearClient{api: a, cursors: newCursors()}, nil
+	case Trello:
+		return &trelloClient{api: a}, nil
+	case Redmine:
+		return &redmineClient{api: a, host: host}, nil
+	case OpenProject:
+		return &openProjectClient{api: a, host: host}, nil
+	case Deck:
+		return &deckClient{api: a, host: host}, nil
+	case AzureDevOps:
+		return &azureClient{api: a, host: host}, nil
+	case ClickUp:
+		return &clickUpClient{api: a, cursors: newCursors()}, nil
 	}
 	return nil, fmt.Errorf("issues: unknown provider %q", provider)
 }

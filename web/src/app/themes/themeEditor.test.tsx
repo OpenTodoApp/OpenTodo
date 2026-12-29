@@ -60,7 +60,7 @@ describe('the editor page', () => {
     await ready()
     expect(q<HTMLInputElement>('[data-theme-name]')!.value).toBe('Morning')
     await click(q('[data-testid="theme-editor-header"] [data-page-back]')!)
-    expect(location.pathname).toBe('/settings/appearance/theme')
+    expect(location.pathname).toBe('/settings/appearance')
     await r.unmount()
   })
 
@@ -177,7 +177,7 @@ describe('the editor page', () => {
     await click(q('[data-testid="theme-editor-header"] [data-page-back]')!)
     await waitFor(() => !!q('[data-theme-discard]'), 'the leave prompt')
     await click(q('[data-theme-discard]')!)
-    expect(location.pathname).toBe('/settings/appearance/theme')
+    expect(location.pathname).toBe('/settings/appearance')
     expect(readDraft('th-e')).toBeNull()
     await r.unmount()
   })

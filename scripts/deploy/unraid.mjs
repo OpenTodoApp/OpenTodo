@@ -77,7 +77,7 @@ export function checkTemplate(text, ctx, root = ROOT) {
   if (f.get('Icon') !== RAW + ctx.facts.icon) errors.push(`<Icon> must be ${RAW + ctx.facts.icon}`)
   else if (!existsSync(join(root, ctx.facts.icon))) errors.push(`the icon ${ctx.facts.icon} does not exist`)
   if (f.get('WebUI') !== `http://[IP]:[PORT:${ctx.facts.port}]/`) errors.push(`<WebUI> must be http://[IP]:[PORT:${ctx.facts.port}]/`)
-  if (f.get('Category') && !/^([A-Z][A-Za-z]*:([A-Z][A-Za-z]*)? ?)+$/.test(f.get('Category'))) errors.push('<Category> must be CA categories such as "Productivity: Tools:"')
+  if (f.get('Category') && !/^(?:[A-Z][A-Za-z]*:(?:[A-Z][A-Za-z]*(?![A-Za-z:]))? ?)+$/.test(f.get('Category'))) errors.push('<Category> must be CA categories such as "Productivity: Tools:"')
 
   const variables = new Map()
   let port = null

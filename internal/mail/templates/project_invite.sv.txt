@@ -1,0 +1,9 @@
+{{.Inviter}} har bjudit in dig till ett delat projekt
+
+Det här är en inbjudan till ett delat projekt i OpenTodo.
+
+{{.Inviter}} har bjudit in {{.Email}} att gå med i ett projekt som {{.Role}} på OpenTodo-servern på {{.Origin}}. Öppna den här länken för att gå med:
+
+{{.Link}}
+
+Länken går ut om {{.Expiry}}. Om du inte känner {{.Inviter}} kan du bortse från det här meddelandet.

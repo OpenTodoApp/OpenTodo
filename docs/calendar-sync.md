@@ -4,7 +4,7 @@ summary: "Two-way sync with your own calendar: dated tasks become events in iClo
 audience: user
 section: Integrations
 specs: [calendar-sync, calendar-feeds, calendar-event-edits, end-to-end-encryption]
-screens: [settings/calendar-sync, calendar-sync/denied#access-blocked-or-app-not-verified, calendar-sync/authorization_failed#fix-a-failed-google-connection, calendar-sync/redirect_uri_mismatch#error-400-redirect_uri_mismatch, calendar-sync/base_url_mismatch#wrong-address-behind-a-proxy, calendar-sync/google_client_refused#google-refused-the-client, calendar-sync/scope_not_granted#calendar-permission-not-ticked, calendar-sync/caldav_api_disabled#the-caldav-api-is-not-enabled]
+screens: [settings/calendar-sync, calendar-sync/denied#access-blocked-or-app-not-verified, calendar-sync/authorization_failed#fix-a-failed-google-connection, calendar-sync/redirect_uri_mismatch#error-400-redirect_uri_mismatch, calendar-sync/base_url_mismatch#wrong-address-behind-a-proxy, calendar-sync/google_client_refused#google-refused-the-client-error-401-invalid_client, calendar-sync/scope_not_granted#calendar-permission-not-ticked, calendar-sync/caldav_api_disabled#the-caldav-api-is-not-enabled]
 order: 33
 ---
 # Calendar sync
@@ -107,6 +107,10 @@ Google shows this on its own page when the address OpenTodo sends it back to is 
 
 Behind a reverse proxy, OpenTodo cannot always tell the address people open it at, and would send Google an internal or `http://` address. The panel then refuses to start and says that Google would return to another address. Set `OPENTODO_BASE_URL` to the address people open OpenTodo at (for example `https://todo.example.com`) and restart the server; the redirect address in the panel follows it. Register that address with Google as in step 7, and open OpenTodo at it when you connect.
 
+#### A server only on your own network or Tailscale
+
+Google never contacts your server: it only sends your browser back to it, and OpenTodo then calls Google itself. So the server need not be reachable from the internet, but Google accepts only a redirect address with `https` and a public domain name: not an IP address, not `http`, and not a name like `todo.local` or `nas.home`. With Tailscale, turn on HTTPS for your tailnet and open OpenTodo at its name, such as `https://nas.your-tailnet.ts.net`. Set `OPENTODO_BASE_URL` to that address, restart, and register the redirect address the panel then shows (step 7). Connect from a device on the tailnet.
+
 #### Access blocked or app not verified
 
 - **"Access blocked: … has not completed the Google verification process"** (Error 403: access_denied): the app is in Testing and your Google address is not one of its test users. The server owner adds it under **Google Auth Platform → Audience → Test users** (step 5), or publishes the app (step 6).
@@ -121,9 +125,9 @@ Google's consent page lets you untick each permission. Without the calendar perm
 
 Google accepted the sign-in but its CalDAV service refused OpenTodo: the CalDAV API is not enabled in the server owner's project, or it was enabled in another project than the client's. The server owner enables it (step 2) in the same project as the OAuth client; after a few minutes, connect again.
 
-#### Google refused the client
+#### Google refused the client (Error 401: invalid_client)
 
-Google did not accept the client ID or secret: they were mistyped, the secret was replaced, or the client was deleted. The server owner pastes the current client ID and a valid secret into **Google client** (steps 8 and 9).
+Google did not accept the client ID or secret: they were mistyped, the secret was replaced, or the client was deleted. For an unknown client ID, Google shows its own page: "The OAuth client was not found". The client ID ends in `.apps.googleusercontent.com`; OpenTodo refuses any other value. The server owner pastes the current client ID and a valid secret into **Google client** (steps 8 and 9).
 
 #### Access ends after 7 days
 

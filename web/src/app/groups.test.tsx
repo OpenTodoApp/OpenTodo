@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../lib/db'
 import { completeTask, createProject, createTask, resetDeviceId } from '../lib/ops'
 import { createLabel } from '../lib/labels'
+import { setListDisplay } from '../lib/listDisplay'
 import { createSection } from '../lib/sections'
 import { click, render, mockFetch, noPublicLinks, spokenText, visibleText, waitFor } from '../ui/test-utils'
 import { resetCollapsedGroups } from './collapsedGroups'
@@ -65,7 +66,7 @@ describe('generated groups', () => {
     await again.unmount()
   })
 
-  it('Earlier is quiet (page-rhythm D5): one group bar, the dates in the danger tone, nothing else red', async () => {
+  it('Earlier is quiet (calm-precise-desktop D2): one group line, the dates in the danger tone, nothing else red', async () => {
     await createTask({ title: 'Late', due: { date: '2026-10-10' } })
     await createTask({ title: 'Later still', due: { date: '2026-10-11' } })
     await createTask({ title: 'Older', due: { date: '2026-10-12' } })
@@ -74,15 +75,15 @@ describe('generated groups', () => {
     await waitFor(() => r.container.textContent!.includes('Now'))
     const earlier = headers(r.container).find((h) => h.textContent?.includes('Earlier'))!
     const label = earlier.querySelector('[data-group-label]')!
-    expect(label.className).toContain('text-default')
+    expect(label.className).toContain('text-muted')
     expect(label.className).not.toContain('uppercase')
-    expect(earlier.className).toContain('bg-raised')
+    expect(earlier.className).toContain('border-b')
+    expect(earlier.className).not.toContain('bg-raised')
     // The DOM keeps the word's case for assistive technology.
     expect(label.textContent).toBe('Earlier')
-    // The count is a quiet pill apart from the label (list-alignment D2): a neutral surface and a muted figure, never red.
+    // The count is a plain faint figure apart from the label (calm-precise-desktop D2), never red.
     const count = earlier.querySelector('[data-group-count]')!
-    expect(count.className).toContain('bg-selected')
-    expect(count.className).toContain('text-muted')
+    expect(count.className).toContain('text-faint')
     expect(count.className).not.toMatch(/danger|warning/)
     expect(earlier.querySelector('[class*="text-danger"]')).toBeNull()
     const section = r.container.querySelector('[data-group="earlier"]')!
@@ -121,6 +122,8 @@ describe('sections', () => {
     await createTask({ title: 'Quotes', project_id: home, section_id: backlog })
     const old = await createTask({ title: 'Old', project_id: home, section_id: done })
     await completeTask(old)
+    // The section offers them only while the project hides its Completed group (completed-everywhere D2).
+    await setListDisplay({ kind: 'project', id: home }, { showCompleted: false })
 
     const r = await render(<TaskListView route={{ view: 'project', id: home }} />)
     await waitFor(() => r.container.textContent!.includes('Quotes') && headers(r.container).length >= 2)

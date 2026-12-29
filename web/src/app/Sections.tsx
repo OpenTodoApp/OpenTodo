@@ -8,7 +8,7 @@ import { useMembershipMap, useProjects } from '../lib/localData'
 import { scopeOf } from '../lib/sharing'
 import { appearanceItem, moveItems, objectMenu, renameItem } from './menus/objectMenu'
 import { useRowMenuShortcut } from './menus/useRowMenuShortcut'
-import { type FormEvent, type KeyboardEvent, type MouseEventHandler, useRef, useState } from 'react'
+import { type FormEvent, type KeyboardEvent, type MouseEventHandler, useEffect, useRef, useState } from 'react'
 import { preferredPlacement } from '../lib/userPrefs'
 import { selectTask } from './signals'
 import { setPanelTaskId } from './panel'
@@ -24,6 +24,7 @@ import { act } from './actionError'
 import { addManyToList, createUnlessReused } from './reuseAdd'
 import { isReusable } from '../lib/reusable'
 import { composing } from '../lib/composeKey'
+import { takeSectionRequest, useSectionRequest } from '../lib/surfaceRequests'
 
 /** A project a section can move to (move-section-to-project), with its parents' names. */
 export interface SectionTarget { id: string; name: string; path: string[] }
@@ -160,6 +161,13 @@ export function SectionHeader({ section, name: heading, count, layout, editable,
     archive: section.project_id ? (on) => withUndoToast(archiveSectionUndoable(section.id, on)) : undefined,
     moveTo: { targets: sectionTargets(section.project_id, projects, memberships), pick: (x) => withUndoToast(sectionToProjectUndoable(section.id, x.id, x.name)) },
   }) : [])]
+  // A native list's section menu (native-list-menus D2): this heading's menu, over the list.
+  const asked = useSectionRequest()
+  useEffect(() => {
+    if (asked?.what !== 'menu' || !section || asked.section !== section.id || groups.length === 0) return
+    takeSectionRequest()
+    setMenuOpen(true)
+  }, [asked, section, groups.length])
   const confirm = useConfirm()
   const onRowKey = useRowMenuShortcut({
     openMenu: () => setMenuOpen(true),
@@ -270,6 +278,13 @@ export function SectionQuickAdd({ project, sectionId, sectionName, projects, lab
 export function AddSection({ projectId, layout }: { projectId: string; layout: 'list' | 'board' }) {
   const [open, setOpen] = useState(false)
   const [name, setName] = useState('')
+  // A native project's Add a section (native-list-menus D2): the name field, over the list.
+  const asked = useSectionRequest()
+  useEffect(() => {
+    if (asked?.what !== 'add' || asked.section !== projectId) return
+    takeSectionRequest()
+    setOpen(true)
+  }, [asked, projectId])
   async function submit(e: FormEvent) {
     e.preventDefault()
     if (!name.trim()) return

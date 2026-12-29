@@ -45,6 +45,7 @@ For context you may also read the resources `opentodo://views/today`, `opentodo:
    - `deadline`: the day it must be finished by, separate from `due`.
    - `start`: the day it should show up; `start: "someday"` parks it in Someday (the due date stays).
    - `evening: true`: This Evening of its day.
+   - Set `parent_id` to a task ID in the same project to make a subtask. For an existing task, use `update_tasks` to change the parent or pass `parent_id: null` to move it back to the top level.
    - `blocked_by`: ids of tasks it waits for.
    - `location`, `estimate_minutes`, `labels`, `priority` (1 is highest, 4 the default).
    - `assignee`: who does it in a shared project, a member's name, email or account id, or `me`; `null` unassigns. Someone outside the project is refused.
@@ -65,6 +66,10 @@ The server offers ready-made workflows as MCP prompts: `triage-inbox` (give ever
 `create_project`, `update_project` (rename, colour, icon from `list_icons`, parent, position, workspace), `create_label`, `update_labels` (rename, recolour, reorder), `create_sections`, `update_sections`, `reorder_sections` and `set_favourite` arrange the user's structure. `archive_projects` archives a finished project with its sub-projects (or brings one back); ask first. `add_comment` adds a comment to a task. Change structure only when asked: people find their way by where things are.
 
 **Project notes.** `update_project` with `append_description` adds a block (say, today's call notes under a date heading) to the end of a project's note without touching what is there: prefer it. `description` replaces the whole note; use it only when the user asks for a rewrite.
+
+## People
+
+`list_people`, `get_person`, `create_person`, `update_person`, `link_task_to_person`, `tie_people` and `merge_people` exist only when the user lets AI apps see the people they keep. When they are missing, or answer `people_not_allowed`, say that **Let AI apps see my people** in Settings is off; do not work around it. These are other people's details: use them for what was asked, and do not repeat a phone number, an address or a private note unless the user wants it. "What do I need to talk to Marco about?" is `get_person`; the `waiting` group holds what the user waits on them for, `talk` what to bring up, `about` the rest. "Who should I call?" is `list_people` with `to_hear_from`; when the user says they spoke to someone, `update_person` with `heard_on`. "Remind me of her every month" is `every_days`, "not before March" is `quiet_until`; both only change what the user sees in Today, nobody is contacted. `dates`, `details` and `circle_ids` replace the whole list, so read the person first.
 
 ## Reminders and time
 

@@ -69,10 +69,10 @@ func TestSetupCode(t *testing.T) {
 	}
 }
 
-// TestSetupCodeOffByDefault (auth-hardening D6): without OPENTODO_SETUP_CODE no
-// code is generated and a first registration from anywhere needs none; a
+// TestSetupCodeOff (auth-hardening D6): with the code off
+// (OPENTODO_SETUP_CODE=off) no code is generated and a first registration from anywhere needs none; a
 // setup token is still required when set, whatever the code setting says.
-func TestSetupCodeOffByDefault(t *testing.T) {
+func TestSetupCodeOff(t *testing.T) {
 	db, err := storetest.OpenDir(t.TempDir())
 	if err != nil {
 		t.Fatal(err)

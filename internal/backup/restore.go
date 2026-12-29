@@ -69,11 +69,20 @@ func Restore(o RestoreOptions) (RestoreResult, error) {
 		return res, err
 	}
 
+	name := filepath.Base(o.Archive)
+	created, isCopy := safetyCopyTime(name)
 	f, err := os.Open(o.Archive)
 	if err != nil {
 		return res, fmt.Errorf("open archive: %w", err)
 	}
 	defer f.Close()
+	if isCopy {
+		// A copy the server made of its own database (upgrade-safety): the way
+		// back to the version before an upgrade. It has no manifest.
+		if err := ensureFreeSpace(o.DataDir, fileSize(o.Archive)+fileSize(store.DBPath(o.DataDir))); err != nil {
+			return res, err
+		}
+	}
 	tmpDir := filepath.Join(o.DataDir, "tmp")
 	if err := os.MkdirAll(tmpDir, 0o700); err != nil {
 		return res, err
@@ -83,7 +92,12 @@ func Restore(o RestoreOptions) (RestoreResult, error) {
 		return res, err
 	}
 	defer os.RemoveAll(dir)
-	st, err := Stage(dir, f, o.Passphrase, filepath.Base(o.Archive))
+	var st Staged
+	if isCopy {
+		st, err = stageCopy(dir, o.Archive, name, created)
+	} else {
+		st, err = Stage(dir, f, o.Passphrase, name)
+	}
 	if err != nil {
 		return res, err
 	}

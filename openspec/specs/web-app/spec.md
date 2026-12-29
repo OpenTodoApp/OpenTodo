@@ -379,7 +379,7 @@ CI SHALL open every screen and every overlay at 360, 390 and 768 px wide, in lig
 - **THEN** the layout job fails for WebKit
 
 ### Requirement: Task panel layout
-The task page SHALL show, top to bottom: a compact header with the breadcrumb (the list the task was opened from as a link back to it, the task's project, its parent tasks as Subtask path requires, and the task), the task's place in the list it was opened from ("4 / 12") with the next and previous task, a menu holding Delete, Copy link, Attach and the less frequent actions, and Close; then the content column with the task's checkbox and editable title, the notes (never clamped), the project's custom fields, the subtasks as one bordered block with their count and progress, the attachments list only when there are attachments, and the tabbed area with Comments, Activity, History and Time, the comment composer pinned to the bottom; and the facts column, which also holds Attach in its Add menu, beside the content from 1024 px and running the column's full height, above the notes below that. The docked panel of a page that keeps a split SHALL keep the earlier panel layout: the sticky header with the subtask path as its first line when the task has a parent, then the checkbox, the title, the menu (with Expand) and Close, the facet lines with Add, the custom fields, the subtasks, the attachments, the notes in full and the tabs.
+The task page SHALL show, top to bottom: a compact header with the breadcrumb (the list the task was opened from as a link back to it, the task's project, its parent tasks as Subtask path requires, and the task), the task's place in the list it was opened from ("4 / 12") with the next and previous task, a menu holding Delete, Copy link, Attach, Version history, Time entries (while time tracking is on) and the less frequent actions, and Close; then the content column with the task's checkbox and editable title, the notes (never clamped), the project's custom fields, the subtasks as one bordered block with their count and progress, the attachments list only when there are attachments, and the task's timeline (see "Task timeline"), the comment composer pinned to the bottom; and the facts column, which also holds Attach in its Add menu, beside the content from 1024 px and running the column's full height, above the notes below that. The docked panel of a page that keeps a split SHALL keep the earlier panel layout: the sticky header with the subtask path as its first line when the task has a parent, then the checkbox, the title, the menu (with Expand) and Close, the facet lines with Add, the custom fields, the subtasks, the attachments, the notes in full and the timeline, with a hairline under the facet lines. While the docked panel's body is at least 48 rem wide its facet lines with Add SHALL stand in a column at its trailing side, apart by a hairline, taking two fifths of the body and at least 16 rem, and the custom fields, the subtasks, the attachments and the notes SHALL take the rest beside them; the timeline follows under both.
 
 #### Scenario: Delete from the header menu
 - **WHEN** the user opens the header menu on the task page and chooses Delete
@@ -407,11 +407,19 @@ The task page SHALL show, top to bottom: a compact header with the breadcrumb (t
 
 #### Scenario: Properties first in the panel
 - **WHEN** the user opens, in the docked panel, a task with a forty-line note, two subtasks and an attachment
-- **THEN** the panel body shows, top to bottom, the facet lines, the subtasks, the attachments, the whole note and the tabs, and the facet lines are at the same height as for a task without notes
+- **THEN** the panel body shows, top to bottom, the facet lines, the subtasks, the attachments, the whole note and the timeline, and the facet lines are at the same height as for a task without notes
 
 #### Scenario: Facts above the notes on a narrow task page
 - **WHEN** the user opens a task as a page at 768 px wide
 - **THEN** the facts card is shown between the title and the notes
+
+#### Scenario: A docked task at its usual width
+- **WHEN** the user opens "Get three quotes for the kitchen" (today 10:00, reminder 09:45, Home renovation, 1 h) from Today on a 1900 px screen with the side panel at its default width
+- **THEN** the panel shows the facet lines (the project, "Today 10:00", the estimate) ending with Add, each on one line, then a hairline, then the subtasks and the notes at the panel's full width
+
+#### Scenario: A docked task with its facts beside it
+- **WHEN** the user opens "Get three quotes for the kitchen" on a 1900 px screen with the side panel widened with its handle to 1000 px
+- **THEN** the panel shows the subtasks and the notes on its left, and on its right a column of about 380 px holding the facet lines ending with Add
 
 ### Requirement: Subtask path
 The header of a subtask, on the task page and in the docked panel, SHALL show the path from its project through every parent to the task. Each part except the task itself SHALL open that part. The path SHALL be a navigation region named "Task path", and the task SHALL be its current item. A task with one parent SHALL show that parent as its own crumb. A task with more than one parent SHALL keep the project, the nearest parent and the task on one line and put every parent between them in one menu anchored to that line, including below 640 px, where the menu SHALL NOT become a sheet. The chain SHALL stop at a missing or deleted parent and SHALL still show a completed parent. Pressing `u` SHALL open the nearest parent from the task page, and from the docked panel while focus is inside it, and SHALL do nothing to the path while a text field has focus. A task with no parent SHALL keep the header it has without this path.
@@ -436,35 +444,12 @@ The header of a subtask, on the task page and in the docked panel, SHALL show th
 - **WHEN** the same subtask is open in the docked panel
 - **THEN** the path is the first line of the panel, and `u` while focus is inside the panel opens the nearest parent
 
-### Requirement: Task panel tabs
-The tabbed area SHALL offer Comments (with the comment count), Activity, History and Time (with the tracked total when there is one) as tabs reachable with the keyboard (arrow keys between tabs, Tab into the content). The tab row SHALL fit the width of the panel or the content column without scrolling:
-- When the labels with their counts do not fit, every tab SHALL show its icon followed by its count (the tracked total for Time), keeping the selected tab's word beside its icon when that still fits.
-- Each tab's full name and value SHALL stay in its accessible name and its tooltip.
-
-Comments SHALL be the default tab; the last chosen tab SHALL be remembered on the device only. The task's created and completed times SHALL be the first entries of Activity. The Time tab SHALL hold the task's time entries as the time-tracking capability defines them.
-
-#### Scenario: Remembered tab
-- **WHEN** the user opens the Activity tab, closes the panel and opens another task
-- **THEN** the Activity tab is shown for that task on this device
-
-#### Scenario: Activity starts with the lifecycle
-- **WHEN** the user opens the Activity tab of a completed task
-- **THEN** its created time and its completed time are the first entries
-
-#### Scenario: Time tab by keyboard
-- **WHEN** the panel is open on a task with 35 minutes tracked and the user moves to the tabs and presses the right arrow until the Time tab, named "Time · 35m"
-- **THEN** the Time tab shows the entries, Tab reaches Start tracking first, and Enter starts an entry whose row appears at the top with a ticking duration
-
-#### Scenario: A narrow panel
-- **WHEN** the docked panel is at its narrowest, 22 rem, on a task with 4 comments and 1 h 20 min tracked
-- **THEN** the four tabs fit on one row without scrolling, read as their icons with "4" and "1h 20m", the selected tab keeps its word, and a screen reader hears "Comments, 4" and "Time, 1 h 20 min"
-
 ### Requirement: Task panel comment composer
-The comment composer SHALL be pinned to the bottom of the task page's content column (of the panel when docked) while Comments is shown, resting as a single line that expands to the full composer (the rich-text editor, attach, the submit key hint and the round Send control of the shared composer frame, see `comments` "Composer behaviour") when focused, when it holds a draft or a reply target, or when `Shift+C` is pressed; `Shift+C` SHALL switch to Comments and focus the composer. The editor's own keys SHALL apply only while the composer has focus and SHALL never fire a page shortcut.
+The comment composer SHALL be pinned to the bottom of the task page's content column (of the panel when docked), under the task's timeline, resting as a single line that expands to the full composer (the rich-text editor, attach, the submit key hint and the round Send control of the shared composer frame, see `comments` "Composer behaviour") when focused, when it holds a draft or a reply target, or when `Shift+C` is pressed; `Shift+C` SHALL close the task's Version history or Time entries when one is open, scroll the timeline to its end and focus the composer. The editor's own keys SHALL apply only while the composer has focus and SHALL never fire a page shortcut.
 
 #### Scenario: Shortcut to the composer
-- **WHEN** the History tab is open and the user presses `Shift+C` outside a text field
-- **THEN** the Comments tab is shown, the composer is expanded with the editor and has focus
+- **WHEN** the task's Version history is open and the user presses `Shift+C` outside a text field
+- **THEN** Version history closes, the timeline shows its newest entries, and the composer is expanded with the editor and has focus
 
 #### Scenario: Composer without scrolling
 - **WHEN** a task with thirty comments is opened
@@ -479,7 +464,7 @@ The comment composer SHALL be pinned to the bottom of the task page's content co
 - **THEN** the character is typed into the comment and the task is neither completed nor reprioritised
 
 ### Requirement: Task panel in viewer mode
-For a viewer of a shared project every property row SHALL render as read-only text without an editor, the header SHALL omit Complete and Delete, and the Comments tab SHALL remain writable because viewers may comment.
+For a viewer of a shared project every property row SHALL render as read-only text without an editor, the header SHALL omit Complete and Delete, and the timeline's comment composer SHALL remain writable because viewers may comment.
 
 #### Scenario: Viewer opens a task
 - **WHEN** a viewer opens a task in a shared project
@@ -499,7 +484,7 @@ The app SHALL offer an Ask screen, reachable from the sidebar and with the keybo
 ### Requirement: Completed logbook
 The Completed view SHALL list completed tasks newest first, grouped by the logical day of completion ("Today", "Yesterday", then weekday and date, with the year outside the current year), each group with its count in the group bar's pill, as in every list. It SHALL render the newest 100 and offer a keyboard-reachable "Show more" that renders the next 100, with no fixed cap. It SHALL be computed from local data, work offline and follow synced completions and reopenings.
 
-Its display options SHALL offer Group by Day (the default) or Project, and the projects it is narrowed to, chosen with the Combobox with the Inbox among them; with none chosen it SHALL list every completion. Grouped by project, each project SHALL be one group, and the tasks without a project one group headed "No project" (a completed task is not in the Inbox, OpenSpec `project-organization` "Move to the Inbox"), in the order of its newest completion, with its rows newest first. A search field, opened from a Search button in the page header beside the display options, with nothing between the header and the first group, SHALL narrow the listed completions to those with every word of the search in the title or the notes, ignoring case and accents. Narrowing and search SHALL apply before the paging. The options SHALL be kept on the device, never synced; the search SHALL not be kept when the view is left. In this view a completed row SHALL show its check and a muted title without a strikethrough; other lists SHALL keep the strikethrough.
+Its display options SHALL offer Group by Day (the default), Day, then project, Week, Month, Project or None; an Order of Newest (the default) or Oldest first, which applies in every grouping; Show on rows with the same properties as every list, which the rows SHALL follow as they do on other lists; and the projects it is narrowed to, chosen with the Combobox with the Inbox among them; with none chosen it SHALL list every completion. Grouped by project, each project SHALL be one group, and the tasks without a project one group headed "No project" (a completed task is not in the Inbox, OpenSpec `project-organization` "Move to the Inbox"), in the order of its first completion in the chosen order, with its rows in that order. Grouped by week, each week SHALL start on the person's first day of the week and be headed "This week", "Last week", then "Week of" its first day; grouped by month, "This month", "Last month", then the month, with the year outside the current year; both by the logical day of completion. Grouped by None, the listed completions SHALL be one group without a heading. Grouped by Day, then project, each day SHALL be headed as by Day and hold one block per project (tasks without a project as "No project"), in the order of its first completion that day, each block headed by the project and drawn with the project’s colour on its inline-start edge; a native list, with one heading level, SHALL name the day in its first block’s heading. When the completions come from two or more projects, a row of chips, one per project and "No project", SHALL sit above the first group: each turns its project off or on as a toggle button, writing the same narrowing as the project list of the display options, every project on being no narrowing. A search field, opened from a Search button in the page header beside the display options, with only the project chips between the header and the first group, SHALL narrow the listed completions to those with every word of the search in the title or the notes, ignoring case and accents. Narrowing and search SHALL apply before the paging. The options SHALL be kept on the device, never synced; the search SHALL not be kept when the view is left. In this view a completed row SHALL show its check and a muted title without a strikethrough; other lists SHALL keep the strikethrough.
 
 #### Scenario: Grouped by day
 - **WHEN** the user completed two tasks today, one yesterday and one on Monday 2026-10-12, and today is Friday 2026-10-16
@@ -536,6 +521,26 @@ Its display options SHALL offer Group by Day (the default) or Project, and the p
 #### Scenario: Kept on the device
 - **WHEN** the user chooses Group by Project on one device and opens Completed on another
 - **THEN** the other device shows its own choice, by day unless chosen there, and the first keeps Project after a reload, offline included
+
+#### Scenario: A monthly review
+- **WHEN** the user completed tasks on 2 and 14 October and on 30 September, today is 16 October 2026, and the user groups Completed by Month with Order Oldest
+- **THEN** Completed shows "Last month" with the 30 September task, then "This month" with the 2 October task before the 14 October one
+
+#### Scenario: Grouped by week
+- **WHEN** the user's week starts on Monday, today is Friday 16 October 2026, and tasks were completed on Monday 12 October and on Sunday 11 October
+- **THEN** grouped by Week, Completed shows "This week" with the first and "Last week" with the second
+
+#### Scenario: Show on rows
+- **WHEN** the user turns Project off in Completed's Show on rows
+- **THEN** no completed row shows its project, the display button is marked, and other lists keep their own Show on rows
+
+#### Scenario: Day, then project
+- **WHEN** Completed is grouped by Day, then project, and today Ada completed two Work tasks and one Upkeep task
+- **THEN** "Today" heads a Work block with a blue edge and its two tasks, then an Upkeep block with a green edge
+
+#### Scenario: Turn a project off from its chip
+- **WHEN** Ada taps the Work chip above the list
+- **THEN** the Work tasks leave the list, the chip reads as not pressed, and the display options' project list shows the others chosen
 
 ### Requirement: Screens read local data through the data layer
 
@@ -646,11 +651,19 @@ After sign-in the client SHALL ask the browser to keep its storage persistent, s
 - **THEN** the app requests it once, and works the same whatever the answer
 
 ### Requirement: Task panel facets
-The panel SHALL group the task's properties into four facet lines, each with a leading icon and parts separated by a middle dot: Where (project › section, the parent task, the origin, except an import's origin without a link), When (do on, repeat, deadline, start, evening, reminders, zone), How (priority, estimate, labels) and Who (assignee, blocked by, blocks). Where, When and How SHALL always be shown; Who SHALL be shown when any of its parts has a value. A part SHALL read with the words the list row uses for the same fact. An import's origin without a link ("Imported from Todoist") SHALL NOT be a part of the Where line: it SHALL be shown as one quiet line at the foot of the panel's properties, after the notes, while an origin with a link keeps its part in Where.
+The panel SHALL group the task's properties into up to five facet lines, each with a leading icon and parts separated by a middle dot: Where (project › section, the parent task, the origin, except an import's origin without a link), When (do on, repeat, deadline, start, evening, reminders, zone), How (priority, estimate, and the tracked time while time tracking is on and the task has tracked time or a running entry), Labels (the label chips) and Who (assignee, blocked by, blocks). Where, When and How SHALL always be shown; Labels SHALL be shown when the task has a label, and Who when any of its parts has a value. The tracked part SHALL read like the row chip ("35m tracked", ticking while an entry runs) and SHALL open the task's Time entries. A part SHALL read with the words the list row uses for the same fact. With a stored task fields layout (see `appearance-preferences` "Task fields preference"), every Always field that applies SHALL be a part while the person may change the task, the faint placeholder of an unset part where it has no value, the parts of each line SHALL follow the person's order, and the lines SHALL follow the order of their first field. An import's origin without a link ("Imported from Todoist") SHALL NOT be a part of the Where line: it SHALL be shown as one quiet line at the foot of the panel's properties, after the notes, while an origin with a link keeps its part in Where.
 
 #### Scenario: Full task reads as four lines
-- **WHEN** the user opens a task due tomorrow at 09:00 that repeats every 3 months, has a deadline in 9 days, a start two days ago, two reminders, priority 2, a 2 h estimate, three labels, is assigned to the user and waits for "Collect the numbers", in "Website launch › Doing"
-- **THEN** the panel shows exactly four facet lines: "Website launch › Doing"; "Tomorrow 09:00 · every 3 months · deadline Sun 25 Oct, 9 days · since Wed 14 Oct · 2 reminders"; "P2 · 2 h" followed by the three label chips; "You · waits for Collect the numbers"
+- **WHEN** the user opens a task due tomorrow at 09:00 that repeats every 3 months, has a deadline in 9 days, a start two days ago, two reminders, priority 2, a 2 h estimate, no label and no tracked time, is assigned to the user and waits for "Collect the numbers", in "Website launch › Doing"
+- **THEN** the panel shows exactly four facet lines: "Website launch › Doing"; "Tomorrow 09:00 · every 3 months · deadline Sun 25 Oct, 9 days · since Wed 14 Oct · 2 reminders"; "P2 · 2 h"; "You · waits for Collect the numbers"
+
+#### Scenario: Labels on their own line
+- **WHEN** the user opens a task with no priority, a 30 min estimate and the label "errand"
+- **THEN** the How line reads "Priority · 30m" with "Priority" in the faint tone, and the next line holds the "errand" chip alone
+
+#### Scenario: Tracked time on the How line
+- **WHEN** the user opens a task with priority 2, a 2 h estimate and 35 minutes tracked, and activates "35m tracked"
+- **THEN** the How line reads "P2 · 2 h · 35m tracked", and the task's Time entries open with the entries and the total
 
 #### Scenario: Facet without values is hidden
 - **WHEN** a task has no assignee, no blockers and nothing waits for it
@@ -675,6 +688,10 @@ The panel SHALL group the task's properties into four facet lines, each with a l
 #### Scenario: Import origin with a link stays
 - **WHEN** the user opens a task imported from Trello, whose origin links to the card
 - **THEN** "Imported from Trello" is a part of the Where line that opens the card
+
+#### Scenario: Layout in the panel
+- **WHEN** the person's layout has Start, Do, Deadline and Labels Always, in that order, every other field If set, and they open a task due today in "Casa › Documenti" with priority 2
+- **THEN** the lines read, in order, When "Start · Today · Deadline" with Start and Deadline faint, Labels with its faint placeholder, How "P2", Where "Casa › Documenti" (the other fields keep the default order, Priority before Project)
 
 ### Requirement: Facet editors are popovers
 Activating a part SHALL open its editor as a popover anchored to the part from 640 px and as a bottom sheet below, with the facet's name and icon as its title and a footer offering Clear (when the part has a value) and Close. The panel's content SHALL not move while a popover is open. Close, Escape or a committed single-value edit SHALL close the popover and return focus to the part; Clear SHALL remove the value and close it.
@@ -703,7 +720,7 @@ The When popover SHALL offer the segments Do on, Start, Deadline, Repeat and Rem
 - **THEN** the panel opens with the When popover on its Deadline segment and the date field focused
 
 ### Requirement: Add menu grouped by facet
-The Add control SHALL list the properties that have no value under the headings Where, When, How and Who, each with its shortcut, omitting a heading with nothing under it. Picking an entry SHALL add the part to its facet line with its editor open and focused; closing the editor without a value SHALL remove the part again and focus the Add control.
+The Add control SHALL list the properties that have no value under the headings Where, When, How and Who, each with its shortcut, omitting a heading with nothing under it and leaving out a field the person's layout hides, and SHALL end with **Customise fields…**, which opens Settings → Appearance → Layout at Fields. Picking an entry SHALL add the part to its facet line with its editor open and focused; closing the editor without a value SHALL remove the part again and focus the Add control.
 
 #### Scenario: Add an estimate
 - **WHEN** the user opens Add, picks Estimate under How, types `1h30` and presses Enter
@@ -712,6 +729,10 @@ The Add control SHALL list the properties that have no value under the headings 
 #### Scenario: Cancel leaves no trace
 - **WHEN** the user picks Deadline from Add and presses Escape without a date
 - **THEN** the When line is unchanged and focus is on the Add control
+
+#### Scenario: Hidden field
+- **WHEN** the person's layout hides Estimate and they open Add on a task without an estimate
+- **THEN** Estimate is not offered, and the menu ends with Customise fields…
 
 ### Requirement: Facet keyboard operation
 Each part SHALL be in the tab order; Enter or Space SHALL open its editor; `1` to `4` SHALL keep setting the priority while focus is in the panel outside a text field. Viewers' parts SHALL not be focusable as controls.
@@ -797,21 +818,6 @@ Each choice SHALL be one batch of field operations with Undo, applied at once of
 #### Scenario: No date yet
 - **WHEN** the task has no do date
 - **THEN** the time of day row is shown disabled, and picking a date in the calendar enables it without moving the segment's content
-
-### Requirement: Conversation tabs stay reachable
-The tab bar of Comments, Activity, History and Time SHALL stay pinned under the panel header once the user has scrolled down to it, so the tabs are reachable without scrolling back up. Switching tabs SHALL keep the tab bar at the same position on screen, show the new tab's content from its start under the bar, and SHALL NOT make the panel jump, even when the new tab is shorter than the old one. The panel SHALL remain one scroll region.
-
-#### Scenario: Switch while reading a long thread
-- **WHEN** the user has scrolled the panel to the 10th of 14 comments and chooses Activity
-- **THEN** the tab bar is still under the header at the same position, the Activity entries start right under it, and nothing else in the panel moves
-
-#### Scenario: Short tab does not pull the page
-- **WHEN** the user switches from Comments with 14 comments to Activity with 3 entries
-- **THEN** the tab bar does not move on screen and the space below the entries is empty panel, not a jump
-
-#### Scenario: Tabs pinned
-- **WHEN** the user scrolls the panel past the subtasks into the comments
-- **THEN** the tab bar stays visible directly under the sticky header
 
 ### Requirement: Keyboard navigation to Focus
 Outside text fields, `g` then `Shift+F` SHALL open the Focus screen (OpenSpec change `focus-mode`), like the other `g` navigation keys, and the `?` cheat sheet SHALL list it under "Go to a view". On the Focus screen itself Space, Enter, Esc, `b` and `n` SHALL be the view's own keys and SHALL not run any list or panel shortcut.
@@ -1018,7 +1024,7 @@ The day page's menu on Today and Upcoming SHALL offer to hide the briefing and, 
 - **THEN** Today and Upcoming show their title and date without the sentence, the day pages' menu offers "Show briefing", and after sync the user's other devices hide it as well
 
 ### Requirement: Task page
-A task opened from a list SHALL remember that list: its address, its name, its tasks in display order and its scroll position. The page SHALL show the task's place in that list as "n / m" with controls for the next and previous task, and `j` and `k` SHALL open the next and previous task in place, so Escape still returns in one step. Opening any other task from the page (a subtask, the parent, a related task) SHALL add a history entry, so the browser's Back or the back gesture returns to the task it was opened from; Escape and Close SHALL still return to the list in one step, without leaving an extra entry. Escape (outside a text field and outside an overlay), Close and the phone's Back SHALL return to that list with the task selected and the list scrolled where it was. A task opened from outside a list (a reminder, a notification, the command palette) SHALL return to the task's own list (its project, or the Inbox); a task opened from its address alone (a reload, a link) SHALL show no place in a list and SHALL return to the task's own list with the task selected. Addresses of the form `?task=<id>` SHALL keep working and open the task's page over the page in the address.
+A task opened from a list SHALL remember that list: its address, its name, its tasks in display order and its scroll position. The page SHALL show the task's place in that list as "n / m" with controls for the next and previous task, and `j` and `k` SHALL open the next and previous task in place, so Escape still returns in one step. Opening any other task from the page (a subtask, the parent, a related task) SHALL add a history entry, so the browser's Back or the back gesture returns to the task it was opened from; Escape and Close SHALL still return to the list in one step, without leaving an extra entry. Escape (outside a text field and outside an overlay), Close and the phone's Back SHALL return to that list with the task selected and the list scrolled where it was. A task opened from outside a list (a reminder, a notification, the command palette) SHALL return to the task's own list (its project, or the Inbox); a task opened from its address alone (a link) SHALL show no place in a list and SHALL return to the task's own list with the task selected. A reloaded task page SHALL show no place in a list and SHALL still return to the list the task was opened from. A task opened from a list a native shell draws SHALL return to that list in the same way. Addresses of the form `?task=<id>` SHALL keep working and open the task's page over the page in the address.
 
 #### Scenario: Step through a list
 - **WHEN** the user opens the second of three tasks in a project and presses `j`
@@ -1040,6 +1046,14 @@ A task opened from a list SHALL remember that list: its address, its name, its t
 - **WHEN** the user opens `/upcoming?task=<id>`
 - **THEN** the task's page opens, and Escape returns to Upcoming
 
+#### Scenario: Opened from a native list
+- **WHEN** the user opens a task of the project "Home" from the app's native Today and taps Back
+- **THEN** Today shows, not the project
+
+#### Scenario: Reloaded in the background
+- **WHEN** the user opens a task from Today, the phone reloads the page while the app is in the background, and the user taps Back
+- **THEN** Today shows
+
 ### Requirement: A timed due with an estimate reads as its block
 Where the task page, the task panel's facet line and the phone's facts card show a task's due (the Do row), a due with a time and an estimate SHALL read as the block the calendar draws: the day, the start time and the end time ("Today 12:00–13:30"), in the user's time format, followed by the zone's city when the time is fixed to a zone. The end SHALL stay on the due's day (23:59 at the latest), as on the calendar. A due with a time and no estimate SHALL read as the day and the time only; a due without a time, as the day only. The Start row stays the date from which the task is available and is not the block's start.
 
@@ -1056,7 +1070,7 @@ Where the task page, the task panel's facet line and the phone's facts card show
 - **THEN** the Do row reads "Tomorrow 15:00–16:00 New York"
 
 ### Requirement: Task details in a side panel
-For a user who chose the side panel (`appearance-preferences` "Task opening preference"), the following lists SHALL keep a side panel in the shell's panel slot from 1024 px of screen width: Inbox, Today, Upcoming, Anytime, Someday, Completed, Assigned to me, Next, Waiting, projects (list, board and timeline), labels, places, the Filter view and saved views. The panel SHALL show the docked task as "Task panel layout" describes it: the checkbox, the title, the menu with Expand, Close, the notes, the facets, the custom fields, the subtasks, the attachments and the Comments, Activity, History and Time tabs.
+For a user who chose the side panel (`appearance-preferences` "Task opening preference"), the following lists SHALL keep a side panel in the shell's panel slot from 1024 px of screen width: Inbox, Today, Upcoming, Anytime, Someday, Completed, Assigned to me, Next, Waiting, projects (list, board and timeline), labels, places, the Filter view and saved views. The panel SHALL show the docked task as "Task panel layout" describes it: the checkbox, the title, the menu with Expand, Close, the notes, the facets, the custom fields, the subtasks, the attachments and the timeline with its composer ("Task timeline").
 
 The panel SHALL be either open or closed. Its state SHALL be kept on the device across lists and reloads, and it SHALL be open the first time.
 
@@ -1066,7 +1080,7 @@ While the panel is open:
 - Focus SHALL stay on the list when the panel follows the cursor, after a key and after a click on a row alike; the panel takes focus only when the user moves into it.
 - Following the cursor SHALL cost the list what moving the cursor costs without the panel: one render of the list and of the two rows whose selection changed per move, at any list size.
 - Enter on the row whose task is shown SHALL open the task page.
-- With no task shown the panel SHALL read "No task selected" and "Select a task to see its details here." (the Inbox keeps its own sentence, `inbox-triage` "Inbox list and detail"), with the same Close and resize handle. A list with no rows SHALL show no empty pane.
+- With no task shown the panel SHALL read "No task selected" and "Select a task to see its details here." (the Inbox keeps its own sentence, `inbox-triage` "Inbox list and detail"), with the same Close and resize handle. A list with no rows SHALL show no empty pane. For a user who never chose how tasks open (the empty preference, which reads as the side panel), the panel SHALL take no room while it shows no task: the list keeps the whole width, and the panel appears beside it when a task is shown.
 
 The panel SHALL never close by itself. Escape on the list and a click on the empty part of the list clear the cursor and leave the panel as it is. Completing the shown task and ticking rows leave it too. Going to another list leaves the panel open, showing "No task selected" until a task is chosen there. A task that is deleted leaves the empty pane in its place. Only the panel's Close button, or Escape while focus is inside the panel, SHALL close it.
 
@@ -1084,7 +1098,7 @@ The calendar's Day, Week, Month and Plan, in Calendar and in a project's Calenda
 
 #### Scenario: Click shows the task beside a project
 - **WHEN** a user with the side panel opens a project on a 1440 px wide screen and clicks the title of "Order the tiles"
-- **THEN** "Order the tiles" is selected and shows in the panel beside the list with its notes, subtasks and Comments tab, the title is not edited in place, and no page opens
+- **THEN** "Order the tiles" is selected and shows in the panel beside the list with its notes, subtasks and its timeline ending at the composer, the title is not edited in place, and no page opens
 
 #### Scenario: A second click edits beside the panel
 - **WHEN** the panel shows "Order the tiles", its row is selected, and the user clicks its title again
@@ -1111,7 +1125,7 @@ The calendar's Day, Week, Month and Plan, in Calendar and in a project's Calenda
 - **THEN** the title becomes editable inline and the panel stays closed
 
 #### Scenario: Escape inside the panel
-- **WHEN** focus is in the panel's Comments tab and the user presses Escape outside a text field
+- **WHEN** focus is in the panel's timeline and the user presses Escape outside a text field
 - **THEN** the panel closes, focus returns to the list, and moving the cursor opens nothing
 
 #### Scenario: Another list
@@ -1157,6 +1171,10 @@ The calendar's Day, Week, Month and Plan, in Calendar and in a project's Calenda
 #### Scenario: Following a large list
 - **WHEN** the panel is open beside a project of 2,000 tasks and the user presses `j` three times
 - **THEN** each press shows the next task in the panel, draws the list once and re-renders two rows
+
+#### Scenario: The default panel waits for a task
+- **WHEN** a user who never chose how tasks open views Today at 1500 px with nothing selected, then clicks a task's row
+- **THEN** the list takes the whole width with no "No task selected" pane, and after the click the task shows in the panel beside the list
 
 ### Requirement: The panel slot stays in place while it fills
 When the open panel shows "No task selected" and a task is chosen, the panel SHALL stay on screen at its width at every moment until the task shows, so the list beside it never widens and narrows again. Showing that task SHALL NOT replay the panel's slide-in, which belongs to opening from closed. This holds after going to another list, on a first selection, and while the task is still being read from the device. It changes no data, so it needs no network.
@@ -1269,7 +1287,7 @@ This is presentation only and the same offline.
 The Subtasks section of the task panel and the task page SHALL be a heading followed by a checklist:
 - The heading SHALL carry the section's weight: "Subtasks" at the label size in medium weight, the count "2 of 5" and the progress bar.
 - Each subtask SHALL be a quiet checklist row: a 16 px checkbox and the title in the default tone at the body size, with no border, no background and no icon of its own.
-- A completed subtask SHALL read in the faint tone with its strike.
+- A completed subtask SHALL read in the faint tone with its strike. Completed subtasks SHALL fold into one line after the checklist, "2 completed" and Show, so the open ones stay together (GitHub issue #3805); Show lists them in their places and the line then reads Hide completed. A subtask ticked while the section is shown SHALL stay in view until the task is shown again. The count in the heading SHALL stay as it is. Nothing of this is stored or synced. In an expanded row the same applies.
 - The row's actions SHALL appear on hover or focus within it, always on a coarse pointer.
 - The add field SHALL be the last row, reading "Add a subtask" in the faint tone until focused.
 
@@ -1277,11 +1295,15 @@ Ticking and editing write through the usual task operations, offline included, c
 
 #### Scenario: Heading and items
 - **WHEN** a task has five subtasks, two done
-- **THEN** the section shows "Subtasks", "2 of 5" and the progress bar in its heading, then five checklist rows without borders, the two done ones in the faint tone with their strike
+- **THEN** the section shows "Subtasks", "2 of 5" and the progress bar in its heading, then the three open ones as checklist rows without borders and the line "2 completed" with Show, which shows the two done ones in the faint tone with their strike
 
 #### Scenario: Tick offline
 - **WHEN** the device is offline and the user ticks a subtask in the panel
 - **THEN** the row is shown done at once, the heading reads "3 of 5", and the change syncs on reconnect
+
+#### Scenario: A subtask ticked stays in view
+- **WHEN** a task has five subtasks, two done and folded, and the user ticks a third
+- **THEN** the third stays in its place, done, and the line still reads "2 completed" until the task is shown again
 
 ### Requirement: Compact estimate editor
 The estimate editor SHALL be one field and one row of four presets:
@@ -1428,11 +1450,15 @@ When the shell sends the scroll-to-top event, the page SHALL scroll its frontmos
 - **THEN** the panel scrolls to its top and the list keeps its place
 
 ### Requirement: Page changes move with a direction
-When a person opens a deeper page, the new page SHALL slide in from the end edge; going back SHALL slide it out the same way; switching between top-level destinations SHALL cross-fade. The sidebar, bottom bar and header chrome SHALL stay in place. From 1024 px wide, a change between the Settings home, a Settings section and a Settings sub-page SHALL apply at once, without sliding, because the Settings navigation pane stays on screen beside them; opening Settings from elsewhere and leaving it SHALL still slide, and below 1024 px, where each Settings level is its own page, every level SHALL slide as a deeper page. With reduced motion, the no-motion display setting, a focused text field, a hidden tab or a change made from the keyboard, the page SHALL change at once, so keys typed straight after a shortcut reach the new page. Navigation SHALL never wait for an animation to finish before it accepts the next input. It changes no data, so offline behaviour and convergence are unaffected.
+When a person opens a task's page, Settings, or a section or page of Settings, the new page SHALL slide in from the end edge; going back from one SHALL slide it out the same way. A change between two list views (the Inbox, Today, Upcoming, a project, a label, a place, a saved view, the Notes pages, Rules) SHALL change the page at once, without a transition, so the new list is never shown later for an animation. The sidebar, bottom bar and header chrome SHALL stay in place. From 1024 px wide, a change between the Settings home, a Settings section and a Settings sub-page SHALL apply at once, without sliding, because the Settings navigation pane stays on screen beside them; opening Settings from elsewhere and leaving it SHALL still slide, and below 1024 px, where each Settings level is its own page, every level SHALL slide as a pushed page. With reduced motion, the no-motion display setting, a focused text field, a hidden tab or a change made from the keyboard, the page SHALL change at once, so keys typed straight after a shortcut reach the new page. Navigation SHALL never wait for an animation to finish before it accepts the next input. It changes no data, so offline behaviour and convergence are unaffected.
 
 #### Scenario: Into a task and back
 - **WHEN** a person on a phone opens a task page from the Inbox and then goes back
 - **THEN** the task page slides in from the end edge and slides out the same way, and the bottom bar does not move
+
+#### Scenario: Between list views
+- **WHEN** a person taps a saved view, then a project, then goes back through the history to the saved view
+- **THEN** each list replaces the last at once, with no transition
 
 #### Scenario: Reduced motion
 - **WHEN** the system asks for reduced motion
@@ -1518,7 +1544,7 @@ The app SHALL choose its panes from the width it is given, not from the device t
 - **THEN** the task stays open as an overlay panel and the list keeps its place
 
 ### Requirement: Task facts: what is set, and Add
-The task page SHALL show the properties the task has in a facts column of labelled rows, in up to four groups set apart by space and without headings, each row naming its property, in this order on every width: schedule (Do, Time sector, Start, Deadline, Reminder, Repeat), details (Priority, Estimate, Energy, Assignee, Blocked by, Blocks, Location), labels, and project (project, section, parent task, origin). A row SHALL read in the list row's words, and a value too long for its row SHALL end with an ellipsis. The project row SHALL show the task's project, or Inbox for a task in the Inbox; a task outside the Inbox without a project has none (`inbox-means-unplaced`), so Project is then offered in Add. The parent task SHALL be its row and the breadcrumb, not also a line under the title. A property without a value SHALL NOT be a row: the column SHALL end with one Add menu offering, grouped the same way, every property the task has no value for and that applies, then the attach choices (files, a link) while the task may be changed (Energy only with Energy levels on, Location only with Locations on, Time sector only with time sectors on, Assignee only when the account can assign, Section only when the project has sections; never Blocks or the origin, which follow from other tasks and the task's source). Picking a property in Add SHALL show its row, in a quiet tone with the action that sets it ("Set a deadline"), with its editor open; when that editor closes without a value the row SHALL leave again and focus SHALL return to Add. Activating a row SHALL open the same editor the facet part opens (see "Facet editors are popovers"), anchored to the row, and write the same operation. The list keys that open an editor (`d`, `Shift+N`, `b`, `e`) SHALL open the task page with that row shown and its editor open. For a viewer every row SHALL be text, and there SHALL be no Add menu. Below 768 px the phone task page SHALL show the facts (see `phone-ui` "What a task could have, in one Add row").
+The task page SHALL show the properties the task has in a facts column of labelled rows, in up to four groups set apart by space and without headings, each row naming its property, in this order on every width: schedule (Do, Time sector, Start, Deadline, Reminder, Repeat), details (Priority, Estimate, Energy, Assignee, Blocked by, Blocks, Location), labels, and project (project, section, parent task, origin). A row SHALL read in the list row's words, and a value too long for its row SHALL end with an ellipsis. The project row SHALL show the task's project, or Inbox for a task in the Inbox; a task outside the Inbox without a project has none (`inbox-means-unplaced`), so Project is then offered in Add. The parent task SHALL be its row and the breadcrumb, not also a line under the title. A property without a value SHALL NOT be a row: the column SHALL end with one Add menu offering, grouped the same way, every property the task has no value for and that applies, then the attach choices (files, a link) while the task may be changed (Energy only with Energy levels on, Location only with Locations on, Time sector only with time sectors on, Assignee only when the account can assign, Section only when the project has sections; never Blocks or the origin, which follow from other tasks and the task's source). Picking a property in Add SHALL show its row, in a quiet tone with the action that sets it ("Set a deadline"), with its editor open; when that editor closes without a value the row SHALL leave again and focus SHALL return to Add. Activating a row SHALL open the same editor the facet part opens (see "Facet editors are popovers"), anchored to the row, and write the same operation. The list keys that open an editor (`d`, `Shift+N`, `b`, `e`) SHALL open the task page with that row shown and its editor open. With a stored task fields layout (see `appearance-preferences` "Task fields preference"), the facts SHALL read as one group in the person's order instead of four, every Always field that applies SHALL be a row while the person may change the task, in its quiet tone with its action while unset, and a Hidden field SHALL NOT be offered in Add while a value it has still shows; the list keys still reveal a Hidden field. Add SHALL end with **Customise fields…**, which opens Settings → Appearance → Layout at Fields. For a viewer every row SHALL be text, and there SHALL be no Add menu. Below 768 px the phone task page SHALL show the facts (see `phone-ui` "What a task could have, in one Add row").
 
 #### Scenario: A task with one date
 - **WHEN** a repeating task due on 28 December, with no other property than its project, is opened on a 1280 px screen
@@ -1543,6 +1569,14 @@ The task page SHALL show the properties the task has in a facts column of labell
 #### Scenario: Viewer
 - **WHEN** a viewer of a shared project opens one of its tasks
 - **THEN** the facts read as text, no row opens an editor, no unset fact is listed and there is no Add menu
+
+#### Scenario: Fields always shown
+- **WHEN** the person's layout has Start, Do, Deadline and Labels Always, in that order, every other field If set, and they open a task due today with a project on a 1280 px screen
+- **THEN** the column reads Start (Set a start), Do (Today), Deadline (Set a deadline), Labels (Add labels), then the project, in one group, and Add does not offer Start, Deadline or Labels
+
+#### Scenario: Customise from Add
+- **WHEN** the person opens Add on a task page and chooses Customise fields…
+- **THEN** Settings → Appearance → Layout opens with the Fields card in view
 
 ### Requirement: Stepping through a subtask's siblings
 A subtask's task page that is not part of the list it was opened from SHALL show its place among its parent's subtasks ("1 / 3") and step to the previous and next of them with the up and down arrows and with k and j, in the order the parent lists them, each step replacing the page so Back returns to the parent. The arrow at either end SHALL be disabled. A subtask the list holds SHALL keep stepping through the list, and a subtask without siblings SHALL show no arrows.
@@ -1629,3 +1663,101 @@ The actions menu of one task's row (right-click, the row's More actions and the 
 #### Scenario: Several tasks or a viewer
 - **WHEN** three rows are ticked and the user right-clicks one of them, or a viewer of a shared project opens a row's menu
 - **THEN** neither Deadline… nor Blocked by… is offered
+
+### Requirement: The side panel follows the cursor after its paint
+
+While the side panel shows the cursor's task, a cursor move SHALL be painted before the panel shows the new task, and a cursor that has moved on before then SHALL NOT show the tasks it passed in the panel. While the key that moves the cursor is held down (it repeats), the panel SHALL NOT follow; once the key is let go, it SHALL show the task the cursor stopped on.
+
+#### Scenario: Holding j
+
+- **WHEN** someone holds j in a list beside the side panel and lets go on the tenth task
+- **THEN** each move is painted at once, the panel does not change while the key is held, and it shows the tenth task once j is let go
+
+#### Scenario: One press
+
+- **WHEN** someone presses j once beside the side panel
+- **THEN** the moved cursor is painted first and the panel shows its task right after
+
+### Requirement: Task timeline
+The task page, the docked panel and the phone's task page SHALL show one timeline under the task's content, oldest first and ending at the composer: comment threads in full, and the task's changes as grouped runs (`activity-log` "Grouped activity runs") in time order, starting with its creation. A comment SHALL appear once, as its thread. It reads local data, so it works offline with unsent changes marked pending.
+
+#### Scenario: Comments among changes
+- **WHEN** a task was created on Monday, Bob commented on Tuesday, the user changed its date on Wednesday and Ada replied on Thursday
+- **THEN** the timeline reads: created Monday; Bob's thread with Ada's reply; the date change on Wednesday; and the composer under it
+
+#### Scenario: A burst of changes
+- **WHEN** the user renamed the task and changed its due date and priority within two minutes
+- **THEN** the timeline shows one run "You renamed the task and changed the due date and priority" that expands to three events
+
+#### Scenario: Offline
+- **WHEN** the device is offline and the user changes the priority and comments
+- **THEN** both appear at the end of the timeline at once, marked as pending until they are sent
+
+#### Scenario: Older entries
+- **WHEN** the device holds only recent changes of a long-lived task and is online
+- **THEN** "Show older" at the top of the timeline loads earlier changes from the server above the first entry, without moving the entry in view
+
+### Requirement: Timeline filter
+The timeline SHALL have a filter of two options, All and Comments, under its heading "Activity", with the comment count on Comments; All SHALL be the default and the choice SHALL be remembered on the device only. Comments SHALL show the threads alone. The heading and the filter SHALL stay pinned under the panel header once scrolled to, and changing the filter SHALL NOT move them or make the panel jump; the panel SHALL remain one scroll region.
+
+#### Scenario: Comments only
+- **WHEN** the user chooses Comments on a task with 4 comments and 20 changes
+- **THEN** the timeline lists the four threads with the composer under them, and another task opened on this device also shows Comments
+
+#### Scenario: Pinned while reading
+- **WHEN** the user has scrolled the panel to the 10th of 14 comments and chooses All
+- **THEN** the heading and filter stay under the header at the same position, and the entries around the 10th comment stay in view
+
+#### Scenario: By keyboard
+- **WHEN** the user tabs to the filter and presses the right arrow
+- **THEN** Comments is chosen and announced as "Comments, 4 comments, selected"
+
+### Requirement: Version history and Time entries from the task
+The task's header menu SHALL offer Version history and, while time tracking is on, Time entries. Each SHALL open in a dialog over the task (a bottom sheet on a phone) and return focus to where it was opened on close. Version history SHALL hold the task's versions and restore actions (`trash-and-history` "Revision history"); Time entries SHALL hold its entries, total, Start or Stop and manual entries (`time-tracking` "Time tab and manual entries").
+
+#### Scenario: Restore from Version history
+- **WHEN** the user opens the task's menu, chooses Version history and restores yesterday's title
+- **THEN** the title is restored, the dialog closes with the title shown, and the change appears at the end of the timeline
+
+#### Scenario: Time entries without tracked time
+- **WHEN** a task has no tracked time and the user chooses Time entries from its menu, enters `45m` and saves
+- **THEN** one entry of 45 minutes is added, and the How line reads "45m tracked"
+
+#### Scenario: Time tracking off
+- **WHEN** the workspace has time tracking off
+- **THEN** the task's menu has no Time entries item and the How line no tracked part
+
+#### Scenario: Escape
+- **WHEN** Time entries is open from the How line and the user presses Escape
+- **THEN** the dialog closes and focus is back on "35m tracked"
+
+### Requirement: Scheduling from the Inbox keeps the task in sight
+When the user schedules an Inbox task (OpenSpec `project-organization`, "Inbox is the default container") while the Inbox is on screen, from its detail pane, a row's keys or a bulk action, the client SHALL keep the task's row in the Inbox list, dimmed and marked with where it went, until the user leaves the Inbox, reloads, or the task changes from another device. The detail pane SHALL keep showing it, so the user can still give it a project, labels or a deadline. A held row SHALL not be an Inbox task: the Inbox counts, the header's "to sort" meta, Process the Inbox and its queue SHALL ignore it, and the Inbox zero state SHALL appear only once neither an Inbox task nor a held row is listed. Undo of the scheduling SHALL end the hold and make the row an ordinary Inbox row again. The toast for that scheduling SHALL name where the task went ("Moved to Friday", "Moved to Today", "Moved to Someday", for several tasks "3 tasks moved to Friday") with a control that opens that view and with Undo. The hold is interface state of the device and SHALL never be synced or written; the scheduling itself SHALL be the same operation as anywhere else, applied locally first, working offline and converging per field by last-writer-wins.
+
+#### Scenario: Scheduled from the detail pane
+- **WHEN** the Inbox shows "Renew passport" and the user sets its do-on date to Friday in the detail pane
+- **THEN** the row stays in place, dimmed with the chip "Friday", the pane still shows the task, the header reads one fewer to sort, and a toast reads "Moved to Friday" with Open and Undo
+
+#### Scenario: Process it further before leaving
+- **WHEN** the user then picks the project Home for that held task
+- **THEN** the task is in Home due Friday, its row leaves the Inbox, and a toast reads "Moved to Home"
+
+#### Scenario: Leaving ends the hold
+- **WHEN** the user opens Today and comes back to the Inbox
+- **THEN** "Renew passport" is not listed in the Inbox; Upcoming lists it on Friday
+
+#### Scenario: Undo
+- **WHEN** the user activates Undo on "Moved to Friday"
+- **THEN** the task has no do-on date, its row is an ordinary Inbox row again and the header counts it
+
+#### Scenario: Last task scheduled
+- **WHEN** the Inbox holds one task and the user schedules it for today
+- **THEN** the row stays held, the sidebar count reads zero, and the Inbox zero state appears when the user leaves the Inbox and comes back
+
+#### Scenario: Changed on another device
+- **WHEN** a row is held and another device changes that task, and the change syncs
+- **THEN** the hold ends and the Inbox lists the task only if its synced fields make it an Inbox task
+
+#### Scenario: Offline
+- **WHEN** the device is offline and the user schedules two Inbox tasks
+- **THEN** both rows are held and the toasts name their destinations at once, and both changes upload on the next successful sync

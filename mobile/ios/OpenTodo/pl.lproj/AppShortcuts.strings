@@ -10,3 +10,5 @@
 "Complete a task in ${applicationName}" = "Ukończ zadanie w ${applicationName}";
 "Reschedule a task in ${applicationName}" = "Przełóż zadanie w ${applicationName}";
 "Find tasks in ${applicationName}" = "Znajdź zadania w ${applicationName}";
+"Add a task in ${applicationName}" = "Dodaj zadanie w ${applicationName}";
+"Add a task to ${applicationName}" = "Dodaj zadanie do ${applicationName}";

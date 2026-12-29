@@ -5,7 +5,7 @@
 import 'fake-indexeddb/auto'
 import { act } from 'react'
 import type { EditorView } from 'prosemirror-view'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, onTestFinished } from 'vitest'
 import { db } from '../../lib/db'
 import { mutate } from '../../lib/ops'
 import { createNote } from '../../lib/noteOps'
@@ -13,7 +13,7 @@ import { activeBody, decodeDoc, encodeDoc, newDoc, toModel, updateBody, type RNo
 import { click, flush, key, render } from '../../ui/test-utils'
 import { noteViewOf } from '../NotesEditor'
 import NotesEditor from '../NotesEditor'
-import { NotePanel } from '../notes/NoteEditor'
+import { NotePage } from '../notes/NoteEditor'
 import { open, setupTaskDetailTests, waitFor } from '../task-detail/taskDetail.testkit'
 
 setupTaskDetailTests()
@@ -38,6 +38,11 @@ const trip = [h(1, 'Flights'), p('Tuesday at 9'), h(2, 'Hotels'), p('Two nights'
 // The room around a docked note is 64 rem wide; layout is not computed in the test DOM.
 const clientWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientWidth')!
 function wideRoom() {
+  // A wide note page with its margin hidden (notes-atlas D3): the note draws its own outline.
+  localStorage.setItem('opentodo.note.details', '0')
+  const media = window.matchMedia
+  window.matchMedia = ((q: string) => ({ ...media?.(q), matches: /min-width/.test(q), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false, onchange: null })) as typeof window.matchMedia
+  onTestFinished(() => { window.matchMedia = media })
   Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get(this: HTMLElement) { return this.hasAttribute('data-outline-room') ? 1024 : 0 } })
 }
 afterEach(() => Object.defineProperty(HTMLElement.prototype, 'clientWidth', clientWidth))
@@ -47,7 +52,7 @@ describe('the outline', () => {
     wideRoom()
     const id = await createNote({ title: 'Trip' })
     await mutate('note', id, { notes_doc: docOf(trip) })
-    const { container, unmount } = await render(<NotePanel id={id} />)
+    const { container, unmount } = await render(<NotePage id={id} />)
     const v = await viewOf(document)
     await waitFor(() => !!document.querySelector('[data-note-outline="column"]'), 'the outline column')
     expect(document.querySelector('[data-outline-open]')).toBeNull()
@@ -81,7 +86,7 @@ describe('the outline', () => {
     wideRoom()
     const id = await createNote({ title: 'Short' })
     await mutate('note', id, { notes_doc: docOf([h(1, 'One'), p('a'), h(2, 'Two')]) })
-    const { unmount } = await render(<NotePanel id={id} />)
+    const { unmount } = await render(<NotePage id={id} />)
     await viewOf(document)
     await flush()
     expect(document.querySelector('[data-note-outline]')).toBeNull()
@@ -151,7 +156,7 @@ describe('the outline from the keyboard', () => {
     wideRoom()
     const id = await createNote({ title: 'Trip' })
     await mutate('note', id, { notes_doc: docOf(trip) })
-    const { unmount } = await render(<NotePanel id={id} />)
+    const { unmount } = await render(<NotePage id={id} />)
     const v = await viewOf(document)
     await waitFor(() => items().length === 3, 'the column')
     await act(async () => v.focus())

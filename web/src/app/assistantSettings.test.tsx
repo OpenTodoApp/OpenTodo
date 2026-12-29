@@ -148,10 +148,10 @@ describe('UserAssistantSettings suggest-after-add row (assistant-suggest-after-a
     onWithdraw: noop, onOwnKey: noop, onAutoApply: noop, onClear: noop,
   })
 
-  it('shows the Suggest after adding row with its description, and the switch reflects the value', async () => {
+  it('shows the Suggest after adding row, its line only in search (settings-see-and-try D4), and the switch reflects the value', async () => {
     const off = await render(<UserAssistantSettings part="device" {...props(false, noop)} />)
     expect(off.container.textContent).toContain('Suggest after adding')
-    expect(off.container.textContent).toContain('This device: after an add, the assistant proposes a title, project, subtasks. You review.')
+    expect(off.container.textContent).not.toContain('This device: after an add')
     expect(off.container.querySelector('[role="switch"][aria-checked="false"]')).toBeTruthy()
     await off.unmount()
     const on = await render(<UserAssistantSettings part="device" {...props(true, noop)} />)

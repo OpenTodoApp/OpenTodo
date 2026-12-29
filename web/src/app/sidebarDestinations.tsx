@@ -17,6 +17,7 @@ import { ROUTE_FEATURES } from './screens'
 import { COMBINED_VIEWS } from './combinedViews'
 import { taskDrop } from './taskDrop'
 import { openTasksLabel } from './useSidebarCounts'
+import { useTabBarPlaces } from './tabBarPlaces'
 
 /** The `g` key of each destination, from the registry's `go.*` rows. */
 const GO_KEYS: Record<string, string> = Object.fromEntries(SHORTCUTS.filter((s) => s.id.startsWith('go.')).map((s) => [s.id.slice(3), s.keys[0]]))
@@ -40,6 +41,8 @@ export function useDestinations({ route, collapsed, drawer, hints, prefsRow, tod
 }) {
   const review = useReviewRow()
   const assistant = useAssistantStatus()
+  // The places the phone tab bar holds (tab-bar-places D4): the drawer leaves them out.
+  const barPlaces = useTabBarPlaces()
   // Promoted destinations (appearance preferences, synced): read with the rest of the row.
   const appearance = useMemo(() => readAppearance(prefsRow), [prefsRow])
   // A `tip` on a destination (the Review entry's rhythm text, weekly-review "Rhythm markers") is its tooltip.
@@ -72,9 +75,9 @@ export function useDestinations({ route, collapsed, drawer, hints, prefsRow, tod
   const more = moreEntries.map((m) => ({ ...m, node: item(m.route, m.label, m.icon, undefined, m.badge, m.tip) }))
   const primaryExtra = all ? [] : more.filter((m) => m.id !== 'ask' && promoted.includes(m.id as Promotable))
   const rest = all ? [] : more.filter((m) => !primaryExtra.includes(m))
-  // The phone drawer lists only what the tab bar lacks (phone-v2 D7): Anytime, Calendar and Views.
+  // The phone drawer lists only what the tab bar lacks (phone-v2 D7, tab-bar-places D4): by default Anytime, Calendar and Views.
   const primary = orderedPrimary([...primaryDestinations(calendarMode, counts).filter((d) => routeOn(d.route, on) && (!all || COMBINED_VIEWS.has(d.route.view))).map((d) => ({ id: d.id, node: item(d.route, d.label, d.icon, d.count), view: d.route.view, route: d.route, label: d.label, icon: d.icon, count: d.count })),
-    ...primaryExtra.map((m) => ({ id: m.id, node: m.node, view: m.route.view, route: m.route, label: m.label, icon: m.icon }))], prefsRow?.sidebar_order ?? '', drawer)
+    ...primaryExtra.map((m) => ({ id: m.id, node: m.node, view: m.route.view, route: m.route, label: m.label, icon: m.icon }))], prefsRow?.sidebar_order ?? '', drawer ? new Set(barPlaces.map((p) => p.id)) : null)
   return { item, primary, rest }
 }
 
@@ -88,7 +91,7 @@ function UnreadBadge({ n, label }: { n: number; label: string }) {
 }
 
 // Each More destination once, as data: an item in the inline group, or a menu item.
-export type MoreEntry = { id: Promotable | 'ask' | 'review' | 'stats' | 'places' | 'rules' | 'features'; route: Route; label: string; icon: IconName; badge?: ReactNode; note?: string; tip?: string }
+export type MoreEntry = { id: Promotable | 'ask' | 'review' | 'stats' | 'places' | 'nearby' | 'rules' | 'features'; route: Route; label: string; icon: IconName; badge?: ReactNode; note?: string; tip?: string }
 
 /** Whether a destination's route is on in the current workspace (workspace-feature-switches D4). */
 const routeOn = (r: Route, on: (id: FeatureId | null | undefined) => boolean) => on(ROUTE_FEATURES[r.view])
@@ -109,6 +112,8 @@ export function moreEntriesOf(o: { shared: boolean; reviewDot: ReactNode; review
     ...(o.shared ? [{ id: 'feed' as const, route: { view: 'feed' } as Route, label: t('Updates'), icon: 'newspaper' as IconName, badge: o.unreadBadge, note: o.unreadTotal > 0 ? `${formatUnread(o.unreadTotal)} ${t('unread updates')}` : undefined }] : []),
     // Saved locations (task-locations "Locations page"): in More in every mode, never primary.
     { id: 'places', route: { view: 'places' }, label: t('Locations'), icon: 'map-pin' },
+    // Nearby (nearby-tasks D4): right after Locations, never primary; it can go in the phone's tab bar.
+    { id: 'nearby', route: { view: 'nearby' }, label: t('Nearby', { context: 'tasks' }), icon: 'locate-fixed' },
     // Automation rules (automation-rules "Rules page"): after Locations in every mode.
     { id: 'rules', route: { view: 'rules' }, label: t('Routines'), icon: 'zap' },
     { id: 'trash', route: { view: 'trash' }, label: t('Trash'), icon: 'trash-2' },
@@ -149,19 +154,17 @@ type PrimaryRow = { id: string; node: ReactNode; view: Route['view']; route: Rou
 
 /**
  * The primary destinations as drawn (sidebar-polish D3): the fixed six and the promoted
- * ones follow the user's order; the phone drawer then leaves out what the tab bar holds.
+ * ones follow the user's order; the phone drawer then leaves out the places the tab bar holds.
  */
-function orderedPrimary(rows: PrimaryRow[], order: string, drawer: boolean): PrimaryRow[] {
+function orderedPrimary(rows: PrimaryRow[], order: string, bar: ReadonlySet<string> | null): PrimaryRow[] {
   const byId = new Map(rows.map((d) => [d.id, d]))
   const ordered = orderDestinations(rows.map((d) => d.id as DestinationId), order).map((id) => byId.get(id)!)
-  return ordered.filter((d) => !(drawer && TAB_BAR_VIEWS.has(d.view)))
+  return ordered.filter((d) => !bar?.has(d.id))
 }
 
 /** The pages under Views (fewer-destinations D2, D3): the overview, New view and the built-in views mark Views current. */
 const VIEWS_PAGES = new Set<Route['view']>(['views', 'filter', 'waiting', 'someday', 'assigned'])
 
-/** The destinations the phone tab bar already holds; the drawer leaves them out (phone-v2 D7). */
-const TAB_BAR_VIEWS = new Set<Route['view']>(['inbox', 'today', 'upcoming'])
 
 /**
  * The primary destinations (app-shell "Sidebar structure", fewer-destinations D7), in

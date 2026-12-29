@@ -1,1 +1,0 @@
-- **Habits keeps the + on a phone, and the Projects tiles stay put.** The round add button on Habits starts a new habit, and Notes, Habits and Calendar now sit at the top of Projects, in the same place whatever the number of projects (#3237, #3238).

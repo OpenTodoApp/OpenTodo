@@ -38,13 +38,17 @@ async function noteHere(id: string): Promise<Note | null> {
   return tasksIn(state, projects, [note])[0] ?? null
 }
 
-/** One note, live; undefined while loading, null when it does not exist. */
-export function useNoteRow(id: string | null | undefined): Note | null | undefined {
+/**
+ * One note, live; undefined while loading, null when it does not exist.
+ * `anyWorkspace` finds it in every workspace: the daily note is one per day for the
+ * account, so it opens from whichever workspace is current (GitHub issue #3190).
+ */
+export function useNoteRow(id: string | null | undefined, anyWorkspace = false): Note | null | undefined {
   const rows = noteRows.use()
   const row = id && rows ? rows.find((n) => n.id === id) : undefined
   // A loaded snapshot without the note asks the database, so a note just created is not taken for one deleted.
   const miss = !!id && !!rows && !row
-  const checked = useLiveQuery(async () => (miss && id ? { id, note: await noteHere(id) } : null), [id, miss])
+  const checked = useLiveQuery(async () => (miss && id ? { id, note: anyWorkspace ? (await db.notes.get(id)) ?? null : await noteHere(id) } : null), [id, miss, anyWorkspace])
   if (!id) return null
   if (!rows) return undefined
   if (row) return row

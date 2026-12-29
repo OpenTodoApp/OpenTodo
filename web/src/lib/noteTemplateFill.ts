@@ -8,7 +8,8 @@
 export interface FillContext {
   date: string
   time: string
-  order: 'DM' | 'MD' | 'YMD'
+  /** D.M: day-month with dots whatever the language (date format day-month-dots, #3733). */
+  order: 'DM' | 'D.M' | 'MD' | 'YMD'
   hour12: boolean
   lang: string
 }
@@ -26,6 +27,7 @@ const WEEKDAYS: Record<string, string[]> = {
   zh: ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'],
   ja: ['日曜日', '月曜日', '火曜日', '水曜日', '木曜日', '金曜日', '土曜日'],
   ar: ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'],
+  ca: ['diumenge', 'dilluns', 'dimarts', 'dimecres', 'dijous', 'divendres', 'dissabte'],
   cs: ['neděle', 'pondělí', 'úterý', 'středa', 'čtvrtek', 'pátek', 'sobota'],
   pl: ['niedziela', 'poniedziałek', 'wtorek', 'środa', 'czwartek', 'piątek', 'sobota'],
   ru: ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'],
@@ -38,8 +40,8 @@ const DM_SEPARATOR: Record<string, string> = { de: '.', cs: '.', pl: '.', ru: '.
 export function formatPlaceholderDate(day: string, order: FillContext['order'], lang = 'en'): string {
   if (day.length !== 10) return day
   const [y, m, d] = [day.slice(0, 4), day.slice(5, 7), day.slice(8, 10)]
-  const sep = DM_SEPARATOR[lang] ?? '/'
-  return order === 'DM' ? `${d}${sep}${m}${sep}${y}` : order === 'MD' ? `${m}/${d}/${y}` : day
+  const sep = order === 'D.M' ? '.' : DM_SEPARATOR[lang] ?? '/'
+  return order === 'DM' || order === 'D.M' ? `${d}${sep}${m}${sep}${y}` : order === 'MD' ? `${m}/${d}/${y}` : day
 }
 
 export function formatPlaceholderTime(hhmm: string, hour12: boolean): string {
@@ -67,6 +69,7 @@ export function fillTemplate(title: string, text: string, c: FillContext): { tit
 /** The date order of a date_format preference ("system" follows the language), as templatelib.Order: routines fill with it. */
 export function placeholderOrder(dateFormat: string | undefined, lang: string): FillContext['order'] {
   if (dateFormat === 'day-month') return 'DM'
+  if (dateFormat === 'day-month-dots') return 'D.M'
   if (dateFormat === 'month-day') return 'MD'
   if (dateFormat === 'iso') return 'YMD'
   return lang === 'en' ? 'MD' : lang === 'zh' || lang === 'ja' ? 'YMD' : 'DM'

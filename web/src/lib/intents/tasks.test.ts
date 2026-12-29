@@ -11,18 +11,27 @@ import type { Task } from '../types'
 import { USER_PREFS_ID } from '../userPrefs'
 import { runTaskIntent, runUndo, type IntentContext } from './tasks'
 
+const asked = vi.hoisted(() => ({ page: vi.fn(), section: vi.fn() }))
+vi.mock('../surfaceRequests', () => ({ requestPageMenu: asked.page, requestSection: asked.section }))
+
 const TODAY = '2026-10-30'
 let n = 0
 const sheets: unknown[][] = []
 const ctx = (order: readonly Task[] = []): IntentContext => ({
   tasks: () => all,
   dayOrder: () => order,
+  reorder: async (...a) => { reorders.push(a); return a[0] === '/inbox' ? { entry: null, label: 'Moved' } : null },
+  step: async (...a) => { steps.push(a); return a[2] === -1 ? { entry: null, label: 'Order changed' } : null },
+  rowMenu: (id) => void menus.push(id),
   openSheet: (...a) => void sheets.push(a),
   fold: (...a) => { folds.push(a); return a[1] !== 'gone' },
   foldRow: (...a) => void rowFolds.push(a),
   layout: (...a) => { layouts.push(a); return a[1] !== 'gone' },
 })
 const rowFolds: unknown[][] = []
+const reorders: unknown[][] = []
+const steps: unknown[][] = []
+const menus: string[] = []
 const layouts: unknown[][] = []
 const folds: unknown[][] = []
 let all: Task[] = []
@@ -37,6 +46,9 @@ beforeEach(async () => {
   sheets.length = 0
   folds.length = 0
   rowFolds.length = 0
+  reorders.length = 0
+  steps.length = 0
+  menus.length = 0
   layouts.length = 0
 })
 afterEach(() => {
@@ -102,6 +114,20 @@ describe('the task intent', () => {
     expect((await task(live)).completed_at).toBeFalsy()
   })
 
+  it('renames one task from the quick sheet, and the answer undoes it (native-task-sheet D2)', async () => {
+    const id = await createTask({ title: 'Call Ada', due: { date: TODAY } })
+    await refresh()
+    const r = await runTaskIntent({ action: 'rename', ids: [id], title: '  Call Ada at 5  ' }, ctx())
+    expect(r).toMatchObject({ status: 'applied', undo: expect.any(String) })
+    expect((await task(id)).title).toBe('Call Ada at 5')
+    expect(await runUndo({ token: (r as { undo: string }).undo })).toEqual({ status: 'applied' })
+    expect((await task(id)).title).toBe('Call Ada')
+    expect(await runTaskIntent({ action: 'rename', ids: [id], title: '   ' }, ctx())).toMatchObject({ error: 'invalid' })
+    const other = await createTask({ title: 'Other' })
+    await refresh()
+    expect(await runTaskIntent({ action: 'rename', ids: [id, other], title: 'Both' }, ctx())).toMatchObject({ error: 'invalid' })
+  })
+
   it('answers queued while offline, the write waiting in the outbox', async () => {
     const id = await createTask({ title: 'Offline', due: { date: TODAY } })
     await refresh()
@@ -124,6 +150,39 @@ describe('the task intent', () => {
     expect(await runTaskIntent({ action: 'sheet', ids: [a], sheet: 'date' }, ctx())).toEqual({ status: 'applied' })
     expect(await runTaskIntent({ action: 'sheet', ids: [], sheet: 'select', view: 'today' }, ctx())).toEqual({ status: 'applied' })
     expect(sheets).toEqual([['date', [a], undefined], ['select', [], 'today']])
+  })
+
+  it('reorders a list\u2019s row through the list its route names (native-list-reorder)', async () => {
+    const a = await createTask({ title: 'A' })
+    const b = await createTask({ title: 'B' })
+    await refresh()
+    expect(await runTaskIntent({ action: 'reorder', ids: [b], section: '', route: '/inbox', after: a }, ctx())).toEqual({ status: 'applied', message: 'Moved' })
+    expect(await runTaskIntent({ action: 'reorder', ids: [b], section: '', route: '/label/x', before: a }, ctx())).toMatchObject({ error: 'invalid' })
+    expect(await runTaskIntent({ action: 'reorder', ids: [b], route: '/inbox' }, ctx())).toMatchObject({ error: 'invalid' })
+    expect(reorders).toEqual([['/inbox', b, undefined, a, ''], ['/label/x', b, a, undefined, '']])
+  })
+
+  it('moves a row into another group of a list or of Today (native-list-move)', async () => {
+    const a = await createTask({ title: 'A' })
+    await refresh()
+    // Alone in a section of the Inbox: the section is the drop.
+    await runTaskIntent({ action: 'reorder', ids: [a], section: 'later', route: '/inbox' }, ctx())
+    expect(reorders).toEqual([['/inbox', a, undefined, undefined, 'later']])
+    const moves: unknown[][] = []
+    const today = { ...ctx(), todayMove: async (...m: unknown[]) => { moves.push(m); return m[1] === 'evening' ? { entry: null, label: 'Moved to Evening' } : m[1] === 'gone' ? null : undefined } }
+    expect(await runTaskIntent({ action: 'reorder', ids: [a], section: 'evening' }, today)).toEqual({ status: 'applied', message: 'Moved to Evening' })
+    expect(await runTaskIntent({ action: 'reorder', ids: [a], section: 'gone' }, today)).toMatchObject({ error: 'invalid' })
+    expect(moves).toEqual([[a, 'evening', undefined, undefined], [a, 'gone', undefined, undefined]])
+  })
+
+  it('steps a row and opens its web menu (native-row-menu)', async () => {
+    const a = await createTask({ title: 'A', due: { date: TODAY } })
+    await refresh()
+    expect(await runTaskIntent({ action: 'move-up', ids: [a], route: '/upcoming' }, ctx())).toEqual({ status: 'applied', message: 'Order changed' })
+    expect(await runTaskIntent({ action: 'move-down', ids: [a] }, ctx())).toMatchObject({ error: 'invalid' })
+    expect(steps).toEqual([['/upcoming', a, -1], [undefined, a, 1]])
+    expect(await runTaskIntent({ action: 'row-menu', ids: [a] }, ctx())).toEqual({ status: 'applied' })
+    expect(menus).toEqual([a])
   })
 
   it('folds a list section through the list, and opens the project picker', async () => {
@@ -158,5 +217,14 @@ describe('the task intent', () => {
     expect(prefs).toMatchObject({ today_events: 'shown', upcoming_events: 'hidden' })
     expect(await runTaskIntent({ action: 'events', ids: [], view: 'inbox', open: true }, ctx())).toMatchObject({ error: 'invalid' })
     expect(await runTaskIntent({ action: 'events', ids: [], view: 'today' }, ctx())).toMatchObject({ error: 'invalid' })
+  })
+
+  it('asks the web list for its menu, a section\'s menu or a new section (native-list-menus)', async () => {
+    expect(await runTaskIntent({ action: 'menu', ids: [] }, ctx())).toEqual({ status: 'applied' })
+    expect(asked.page).toHaveBeenCalledTimes(1)
+    expect(await runTaskIntent({ action: 'section-menu', ids: [], section: 's1' }, ctx())).toEqual({ status: 'applied' })
+    expect(await runTaskIntent({ action: 'add-section', ids: [], section: 'p1' }, ctx())).toEqual({ status: 'applied' })
+    expect(asked.section.mock.calls).toEqual([['s1', 'menu'], ['p1', 'add']])
+    expect(await runTaskIntent({ action: 'section-menu', ids: [] }, ctx())).toMatchObject({ error: 'invalid' })
   })
 })

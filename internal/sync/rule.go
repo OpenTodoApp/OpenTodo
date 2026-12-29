@@ -19,13 +19,13 @@ var RuleKeys = []string{"add_labels", "remove_labels", "priority", "due", "start
 
 // Rule is the decoded shape of a view's on_drop value.
 type Rule struct {
-	AddLabels    []string     `json:"add_labels,omitempty"`
-	RemoveLabels []string     `json:"remove_labels,omitempty"`
-	Priority     *int         `json:"priority,omitempty"`
-	Due          *string      `json:"due,omitempty"`
-	Start        *string      `json:"start,omitempty"`
-	Section      *RuleSection `json:"section,omitempty"`
-	State        *string      `json:"state,omitempty"`
+	AddLabels    []string        `json:"add_labels,omitempty"`
+	RemoveLabels []string        `json:"remove_labels,omitempty"`
+	Priority     *int            `json:"priority,omitempty"`
+	Due          json.RawMessage `json:"due,omitempty"`
+	Start        *string         `json:"start,omitempty"`
+	Section      *RuleSection    `json:"section,omitempty"`
+	State        *string         `json:"state,omitempty"`
 }
 
 // RuleSection moves a dropped task into a project and one of its sections (or none).
@@ -72,12 +72,42 @@ func ParseRule(raw json.RawMessage) (Rule, error) {
 	for name, v := range map[string]struct {
 		val     *string
 		allowed []string
-	}{"due": {r.Due, ruleDue}, "start": {r.Start, ruleStart}, "state": {r.State, ruleState}} {
+	}{"start": {r.Start, ruleStart}, "state": {r.State, ruleState}} {
 		if v.val != nil && !slices.Contains(v.allowed, *v.val) {
 			return r, fmt.Errorf("%s must be one of %v", name, v.allowed)
 		}
 	}
+	if r.Due != nil {
+		if err := checkRuleDue(r.Due); err != nil {
+			return r, err
+		}
+	}
 	return r, nil
+}
+
+// MaxRuleDueDays caps a due rule's {in_days} (a board column such as "Rest of the
+// week" sets the day after tomorrow: OpenSpec change date-board).
+const MaxRuleDueDays = 365
+
+// checkRuleDue accepts one of ruleDue or {"in_days": 0…MaxRuleDueDays}.
+func checkRuleDue(raw json.RawMessage) error {
+	bad := fmt.Errorf("due must be one of %v or {\"in_days\": 0 to %d}", ruleDue, MaxRuleDueDays)
+	var word string
+	if json.Unmarshal(raw, &word) == nil {
+		if !slices.Contains(ruleDue, word) {
+			return bad
+		}
+		return nil
+	}
+	var members map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &members); err != nil || len(members) != 1 {
+		return bad
+	}
+	var n int
+	if err := json.Unmarshal(members["in_days"], &n); err != nil || n < 0 || n > MaxRuleDueDays {
+		return bad
+	}
+	return nil
 }
 
 func checkRuleLabels(name string, l []string) error {

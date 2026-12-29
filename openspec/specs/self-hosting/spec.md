@@ -710,7 +710,7 @@ CI SHALL run the tests of the built web app (the precache and deny list of the s
 - **THEN** they fail instead of being skipped
 
 ### Requirement: Tiered CI
-CI SHALL run in tiers. The path tier SHALL run the repository checks and, when a change touches code, the web, server and image checks and one server binary; the browser layout and end-to-end checks in one engine at every width when it changes the web app, the server or their scripts; the workbench accessibility and visual checks and the accessibility gate on real screens when it changes the web app's sources or the workbench; the Android, iOS, extension and skill jobs only when their own files change; and a change to the docs alone SHALL run the repository checks and the docs website check, and outside pull requests the site bundle. A change to the CI workflow or its path filter SHALL turn on every job of the path tier (on a pull request or a push to the default branch, every job of their fast tier; the queue runs the rest). The merge queue SHALL run the whole path tier for what the queued change adds, and its result SHALL be the check that lets a change reach the default branch. A pull request, draft or not, SHALL run the path tier without the browser layout and end-to-end, workbench, real-screen accessibility, Android, iOS, binary and site bundle jobs, which the merge queue runs before the change lands. A push to the default branch SHALL run the path tier for what it changed since the commit before, without the browser layout and end-to-end, workbench, real-screen accessibility, Android and iOS jobs, which the merge queue ran on the same tree; the image, its publishing and the CI result SHALL still run on it. A release tag, the nightly run and a run by hand without a base SHALL run every job and every engine, width, language and platform, and a release SHALL publish only after all of them succeeded; a job skipped by a tier SHALL never be the reason a pull request or a queued change fails.
+CI SHALL run in tiers. The path tier SHALL run the repository checks and, when a change touches code, the web, server and image checks and one server binary; the browser layout and end-to-end checks in one engine at every width when it changes the web app, the server or their scripts; the workbench accessibility and visual checks and the accessibility gate on real screens when it changes the web app's sources or the workbench; the Android, iOS, extension and skill jobs only when their own files change; and a change to the docs alone SHALL run the repository checks and the docs website check, and outside pull requests the site bundle. A change to the CI workflow or its path filter SHALL turn on every job of the path tier (on a pull request or a push to the default branch, every job of their fast tier; the queue runs the rest). The merge queue SHALL run the whole path tier for what the queued change adds, and its result SHALL be the check that lets a change reach the default branch. A pull request, draft or not, SHALL run the path tier without the browser layout and end-to-end, workbench accessibility, real-screen accessibility, Android, iOS, binary and site bundle jobs, which the merge queue runs before the change lands; a pull request that changes the web app's sources or the workbench SHALL run the workbench visual check, and SHALL fail when a story differs from its baseline. A push to the default branch SHALL run the path tier for what it changed since the commit before, without the browser layout and end-to-end, workbench, real-screen accessibility, Android and iOS jobs, which the merge queue ran on the same tree; the image, its publishing and the CI result SHALL still run on it. A release tag, the nightly run and a run by hand without a base SHALL run every job and every engine, width, language and platform, and a release SHALL publish only after all of them succeeded; a job skipped by a tier SHALL never be the reason a pull request or a queued change fails.
 
 #### Scenario: A server-only pull request
 - **WHEN** a pull request changes only `internal/sync`
@@ -720,9 +720,13 @@ CI SHALL run in tiers. The path tier SHALL run the repository checks and, when a
 - **WHEN** that pull request enters the merge queue
 - **THEN** the queue's run also runs the single Chromium layout and end-to-end job and the linux/amd64 binary, and the change reaches the default branch only if every job of that run passed
 
+#### Scenario: A pull request changes how a story looks
+- **WHEN** a pull request changes `web/src` so that a workbench screenshot differs, and does not carry the new baseline
+- **THEN** the visual check on the pull request fails, its CI result fails, and the failed run carries the report with the new screenshots
+
 #### Scenario: A failure only the queue finds
-- **WHEN** a pull request changes `web/src` so that a workbench screenshot differs, and enters the merge queue
-- **THEN** the queue's visual check fails, the change does not reach the default branch, and the failed run carries the report with the new screenshots
+- **WHEN** a pull request changes `web/src` so that a workbench story has a serious accessibility violation, and enters the merge queue
+- **THEN** the queue's workbench accessibility check fails and the change does not reach the default branch
 
 #### Scenario: The push after a queue merge
 - **WHEN** a change that touches `web/src` lands on the default branch through the merge queue
@@ -825,3 +829,125 @@ On a pull request, the web app SHALL be built inside the server job, the only jo
 #### Scenario: The queue shares one build
 - **WHEN** that pull request enters the merge queue
 - **THEN** the web build job runs once, and the server, layout, accessibility and binary jobs use its output
+
+### Requirement: Release trust gates
+CI SHALL analyse the workflows statically on every pull request and fail on a high finding. The jobs that read signing keys SHALL first check that the tag's commit is on `main` and stop otherwise. On release tags, builds SHALL use no dependency or image cache, and the shipped web app SHALL be installed without package install scripts. The repository checks SHALL list, per workflow, the secrets, environments and write permissions it may hold and fail on any difference, SHALL refuse `pull_request_target`, and SHALL fail when the signed web app's `refuse` switch goes from `true` back to `false`. CI SHALL fail on a known high or critical vulnerability in a shipped npm package, on a shipped npm package whose licence is not on the AGPL-3.0-compatible list, and on a new package with an install script.
+
+#### Scenario: Tag on an unmerged commit
+- **WHEN** a `v*` tag points at a commit that is not on `main`
+- **THEN** `web-sign` and `android-sign` fail before reading a key, and nothing is published
+
+#### Scenario: A workflow gains a secret
+- **WHEN** a pull request adds `secrets.NEW_TOKEN` to a workflow without adding it to the trust list
+- **THEN** the repository checks fail and name the workflow
+
+#### Scenario: Release without caches
+- **WHEN** the tag `v1.28.0` is pushed
+- **THEN** every setup step and the image build run without a cache written by another run
+
+#### Scenario: Vulnerable shipped package
+- **WHEN** a pull request adds a runtime npm package with a known high vulnerability
+- **THEN** the `checks` job fails
+
+### Requirement: Copy before an upgrade
+When a numbered migration is pending on an existing database, the server SHALL first write a consistent copy of it in the data directory, named `opentodo.db.pre-upgrade-<schema>-<timestamp>` and readable only by the server's user, and SHALL migrate only once the copy is complete. When the copy cannot be made, it SHALL change nothing and stop with a message naming the cause. It SHALL keep the newest copy of at most two schema versions, one of them the version being upgraded. `OPENTODO_UPGRADE_COPY=off` SHALL migrate without a copy. Devices are not affected: they work offline during the upgrade and sync afterwards from where they were.
+
+#### Scenario: Upgrade with a migration
+- **WHEN** a version with a pending migration starts on an older database
+- **THEN** a copy with the older schema and all its data exists beside the upgraded database
+
+#### Scenario: Nothing to migrate
+- **WHEN** the server starts on a new database, or on one that is already at its schema
+- **THEN** no copy is made
+
+#### Scenario: Not enough space
+- **WHEN** the disk cannot hold the copy
+- **THEN** the server exits non-zero naming the space needed, no migration ran, and the previous version still starts
+
+#### Scenario: Upgrade that keeps failing
+- **WHEN** a migration fails after others were applied and the server is restarted again and again
+- **THEN** the copy made before the first of them is still there
+
+#### Scenario: Two processes at once
+- **WHEN** two processes of the new version start on the same data directory
+- **THEN** one copies and migrates while the other waits, and both serve
+
+### Requirement: A newer database is refused
+The server and its maintenance commands SHALL refuse to open a database whose schema is newer than they know, without changing it, with a message naming both schemas and, when a usable upgrade copy exists, the command that restores it. A process already serving when a newer version migrates the database SHALL keep serving (requirement "Rolling updates").
+
+#### Scenario: Going back without restoring
+- **WHEN** an older version starts on a database a newer version upgraded
+- **THEN** it exits non-zero and its message contains `opentodo restore` with the path of the copy
+
+### Requirement: Server packages
+Every release SHALL attach the server as a `.deb` and an `.rpm` package named `opentodo`, for amd64 and arm64, holding that release's own binary, and a release missing one SHALL fail before it is published. A final release SHALL also publish the server to the project's Homebrew tap as `opentodo`, checked against the release's `SHA256SUMS`; a release candidate SHALL NOT.
+
+A Linux package SHALL install a systemd service that runs as its own unprivileged user, can write only to `/var/lib/opentodo`, and listens on the loopback address until the administrator sets another. Its settings file SHALL be readable by root only and SHALL survive upgrades unchanged. Upgrading SHALL restart the service only if it was meant to run. Removing or purging a package SHALL stop the service and SHALL NOT delete the data. Devices that are offline during an upgrade SHALL sync afterwards from where they were, as with any restart.
+
+Before a release publishes the packages, a check SHALL install, upgrade from the latest release, remove and reinstall both formats under a running systemd.
+
+#### Scenario: Install on Debian
+- **WHEN** an administrator installs the `.deb` on a machine that never had OpenTodo
+- **THEN** the service runs as the user `opentodo`, starts at boot, and answers on `127.0.0.1:8080` and on no other address
+
+#### Scenario: Install on Fedora
+- **WHEN** an administrator installs the `.rpm`
+- **THEN** the service is installed and not started, and the installer prints the command that starts it
+
+#### Scenario: Upgrade
+- **WHEN** a newer package is installed while the service runs with changed settings
+- **THEN** the new version runs with the same settings and the owner signs in to the same data
+
+#### Scenario: Upgrade of a stopped service
+- **WHEN** a newer package is installed while the service is stopped
+- **THEN** the service stays stopped
+
+#### Scenario: Removal
+- **WHEN** the package is removed and installed again
+- **THEN** the data was never deleted and the owner can sign in
+
+#### Scenario: Homebrew
+- **WHEN** a person runs `brew install opentodoapp/tap/opentodo` and `brew services start opentodo`
+- **THEN** the server answers on `127.0.0.1:8080` and keeps its data in Homebrew's `var/opentodo`
+
+#### Scenario: A release without a package
+- **WHEN** the arm64 `.rpm` of the server is missing from a release run's artifacts
+- **THEN** the release fails, naming the package, and nothing is published
+
+### Requirement: The setup token can come from a file
+
+The server SHALL accept the setup token from the file named by `OPENTODO_SETUP_TOKEN_FILE`, read when the first account is
+created, and SHALL refuse to start when both `OPENTODO_SETUP_TOKEN` and `OPENTODO_SETUP_TOKEN_FILE` are set. This touches no
+synced data, so it has no offline or convergence behaviour.
+
+#### Scenario: Written after start
+- **WHEN** OpenTodo starts with `OPENTODO_SETUP_TOKEN_FILE` pointing to a file that does not exist yet, and a companion writes a
+  token there a minute later
+- **THEN** the first account can be created only with that token
+
+#### Scenario: Wrong token
+- **WHEN** a first registration carries a token that is not the file's
+- **THEN** the server answers with `setup_token_invalid` and creates nothing
+
+#### Scenario: No file
+- **WHEN** the file is missing or empty
+- **THEN** the first account is guarded as when no token is configured
+
+#### Scenario: Both set
+- **WHEN** both settings are set
+- **THEN** the server does not start and says to set only one
+
+### Requirement: Helm chart Gateway API route
+The Helm chart SHALL offer an optional Gateway API `HTTPRoute` (`gateway.networking.k8s.io/v1`), off by default, that attaches to the Gateways named in `httpRoute.parentRefs` and sends every path of `httpRoute.hostnames` (none by default: every hostname of the Gateway's listener) to the OpenTodo Service. It SHALL need Gateway API v1.0 or later. It SHALL be usable instead of or beside the Ingress, and enabling it SHALL leave the Ingress and every other rendered manifest unchanged. Enabled without a parent Gateway, the chart SHALL refuse to render and name `httpRoute.parentRefs`. The chart SHALL NOT derive `OPENTODO_BASE_URL` from the route, since TLS ends at the Gateway. The route changes no data, so offline behaviour and convergence are unaffected.
+
+#### Scenario: Default install
+- **WHEN** the chart is installed with its default values
+- **THEN** it renders no `HTTPRoute`, and the same manifests as before the option existed
+
+#### Scenario: Route through a Gateway
+- **WHEN** the chart is installed with `httpRoute.enabled=true`, a parent Gateway `my-gateway` and the hostname `todo.example.com`
+- **THEN** an `HTTPRoute` attached to `my-gateway` sends `todo.example.com/` and every path below it to the Service on port 8080
+
+#### Scenario: No Gateway named
+- **WHEN** `httpRoute.enabled=true` is set without `httpRoute.parentRefs`
+- **THEN** `helm install` and `helm template` fail with a message naming `httpRoute.parentRefs`

@@ -4,10 +4,11 @@
 // highlighted) under it; then where the note lives and its labels. A note with attachments
 // shows a paperclip and their number after its title (GitHub issue 1477); a standalone note's
 // menu holds Pin, Turn into task and Delete (no swipe actions), and a long press opens it.
-import type { ReactNode } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import type { SnippetSegment } from '../../lib/noteSearch'
 import type { NoteEntry } from '../../lib/noteList'
 import { firstLineOf } from '../../lib/noteCapture'
+import { withoutDrawn } from '../../lib/notePreview'
 import { stripMarkdown } from '../../lib/noteSearch'
 import type { Label, Project } from '../../lib/types'
 import { Icon, LabelChips, Menu, MenuGroup, MenuItem, type IconName } from '../../ui'
@@ -44,13 +45,33 @@ export interface NoteRowProps {
   tick?: { ticked: boolean; shown: boolean; onTick: (range: boolean) => void }
 }
 
+/**
+ * A right-click on a note row opens its menu at the pointer, as a task row's does
+ * (action-menus "Right-click opens the row's menu"; issue 3965): the row holds the point,
+ * and its NoteMenu places the panel there instead of at the row's More button.
+ */
+const NoteMenuPoint = createContext<{ anchor: RefObject<HTMLElement | null>; at: boolean; clear: () => void } | null>(null)
+
 /** The start of a note's text as plain text, enough for two lines; `skipFirst` drops the line the title came from. */
 export function previewOf(text: string, skipFirst = false): string {
-  let s = text.slice(0, 600)
+  let s = withoutDrawn(text.slice(0, 1200)).slice(0, 600) // formulas and diagrams only read drawn (notes-atlas D5)
   if (skipFirst) s = s.replace(/^[^\n]*\n?/, '')
   // A callout's marker (note-callouts) is not text.
   s = s.replace(/^(\s*>\s*)\[![A-Za-z]+\][+-]?/gm, '$1')
   return stripMarkdown(s).replace(/\s+/g, ' ').trim().slice(0, 240)
+}
+
+/** The paperclip of a note with files, and how many (a row of the List, a sheet). */
+export function NoteFileCount({ entry }: { entry: Pick<NoteEntry, 'source' | 'id'> }) {
+  const noteFiles = useNoteAttachmentCount(entry.source === 'note' ? entry.id : '')
+  const taskFiles = useAttachmentCount(entry.source === 'task' ? entry.id : '')
+  const files = entry.source === 'note' ? noteFiles : entry.source === 'task' ? taskFiles : 0
+  if (files === 0) return null
+  return (
+    <span className="flex shrink-0 items-center gap-0.5 self-center text-meta text-faint" data-note-attachments={files}>
+      <Icon name="paperclip" size="xs" label={t('{n, plural, one {# attachment} other {# attachments}}', { n: files })} /><span aria-hidden>{files}</span>
+    </span>
+  )
 }
 
 export function NoteRow({ entry, snippet, project, labels, updated, updatedTitle, current, cursor, onOpen, menu, tick }: NoteRowProps) {
@@ -58,20 +79,33 @@ export function NoteRow({ entry, snippet, project, labels, updated, updatedTitle
   const title = entry.title.trim() || (entry.source === 'note' ? firstLineOf(entry.text) || t('Untitled note') : t('Untitled'))
   // Where the note lives: its project (a task's, or the project of a project note); a task without one is in the Inbox.
   const place = project ? project.name : entry.source === 'task' ? t('Inbox') : ''
-  const noteFiles = useNoteAttachmentCount(entry.source === 'note' ? entry.id : '')
-  const taskFiles = useAttachmentCount(entry.source === 'task' ? entry.id : '')
-  const files = entry.source === 'note' ? noteFiles : entry.source === 'task' ? taskFiles : 0
   // Two lines of the text as plain text (notes-foglio D1); a note named by its first line starts after it.
   const preview = previewOf(entry.text, !entry.title.trim() && entry.source === 'note')
+  const [point, setPoint] = useState<{ x: number; y: number } | null>(null)
+  const pointRef = useRef<HTMLSpanElement>(null)
+  const rowRef = useRef<HTMLLIElement>(null)
+  const opened = useRef(false)
+  // The menu closed from the point: the focus goes back to the row's open button, as for a task row.
+  useEffect(() => {
+    if (point) { opened.current = true; return }
+    if (!opened.current) return
+    opened.current = false
+    const active = document.activeElement
+    if (active && active !== document.body) return
+    rowRef.current?.querySelector<HTMLElement>('[data-note-open]')?.focus({ preventScroll: true })
+  }, [point])
   return (
-    <li className={`group relative flex min-h-12 items-start gap-1 rounded-control @container/note md:min-h-(--size-row) ${tick?.ticked ? 'bg-accent-soft' : current ? 'bg-selected-row' : cursor ? 'bg-sunken dark:bg-raised' : 'hover:bg-sunken dark:hover:bg-raised'}`}
+    <li ref={rowRef} className={`group relative flex min-h-12 items-start gap-1 rounded-control @container/note md:min-h-(--size-row) ${tick?.ticked ? 'bg-accent-soft' : current ? 'bg-selected-row' : cursor ? 'bg-sunken dark:bg-raised' : 'hover:bg-sunken dark:hover:bg-raised'}`}
       data-note-key={entry.key} data-note-source={entry.source} data-cursor={cursor || undefined} data-ticked={tick?.ticked || undefined}
       // A long press (a right click on a computer) opens the row's menu (notes-home D6).
       onContextMenu={menu ? (e) => {
         const trigger = e.currentTarget.querySelector<HTMLButtonElement>('[data-note-menu]')
         if (!trigger || (e.target as Element).closest('[data-note-menu]')) return
         e.preventDefault()
-        trigger.click()
+        // A touch long press keeps the menu where it is (a sheet on a phone); a mouse puts it at the pointer.
+        if ((e.nativeEvent as PointerEvent).pointerType !== 'touch') setPoint({ x: e.clientX, y: e.clientY })
+        // The point's anchor renders first, so the menu opens there.
+        requestAnimationFrame(() => trigger.click())
       } : undefined}>
       <button type="button" data-note-open aria-current={current || undefined} aria-pressed={tick?.shown ? tick.ticked : undefined}
         onClick={(e) => {
@@ -90,9 +124,7 @@ export function NoteRow({ entry, snippet, project, labels, updated, updatedTitle
           {entry.template && <span className="shrink-0 text-meta text-faint" data-note-template>{t('Template')}</span>}
           {entry.shelved && <span className="shrink-0 text-meta text-faint" data-note-shelved>{t('Shelved')}</span>}
           {entry.marker && <span className="shrink-0 text-meta text-faint" data-note-marker={entry.marker}>{entry.marker === 'completed' ? t('Completed') : t('Archived')}</span>}
-          {files > 0 && <span className="flex shrink-0 items-center gap-0.5 self-center text-meta text-faint" data-note-attachments={files}>
-            <Icon name="paperclip" size="xs" label={t('{n, plural, one {# attachment} other {# attachments}}', { n: files })} /><span aria-hidden>{files}</span>
-          </span>}
+          <NoteFileCount entry={entry} />
           <time className="shrink-0 text-meta whitespace-nowrap text-faint tabular-nums" aria-label={updatedTitle}
             dateTime={entry.updated ? new Date(entry.updated).toISOString() : undefined}>{updated}</time>
         </span>
@@ -110,7 +142,11 @@ export function NoteRow({ entry, snippet, project, labels, updated, updatedTitle
       </button>
       {/* Revealed on hover or focus with a mouse, always shown on touch (.hover-reveal). */}
       {/* The slot is kept on rows without a menu too, so every row's time lines up. */}
-      {menu ? <div className="hover-reveal flex w-11 shrink-0 justify-end pe-1">{menu}</div> : <div aria-hidden className="w-11 shrink-0" />}
+      {menu ? <div className="hover-reveal flex w-11 shrink-0 justify-end pe-1">
+        <NoteMenuPoint.Provider value={{ anchor: pointRef, at: !!point, clear: () => setPoint(null) }}>{menu}</NoteMenuPoint.Provider>
+      </div> : <div aria-hidden className="w-11 shrink-0" />}
+      {/* physical: the pointer's place on the screen */}
+      {point && <span ref={pointRef} aria-hidden data-note-menu-point style={{ position: 'fixed', left: point.x, top: point.y, width: 0, height: 0 }} />}
     </li>
   )
 }
@@ -149,8 +185,10 @@ export function NoteMenu({ onAttach, pinned, onPin, shelved, onShelve, shelveKey
   pinKey?: string
   label?: string
 }) {
+  const point = useContext(NoteMenuPoint)
   return (
-    <Menu kind="menu" label={label} trigger={<Icon name="ellipsis" size="md" />} triggerClassName="ui-btn ui-btn--ghost ui-btn--sm touch-target px-2 py-1.5" width="sm:w-56"
+    <Menu kind="menu" label={label} trigger={<Icon name="ellipsis" size="md" />}
+      anchor={point?.at ? point.anchor : undefined} align={point?.at ? 'start' : 'end'} onOpenChange={(v) => { if (!v) point?.clear() }} triggerClassName="ui-btn ui-btn--ghost ui-btn--sm touch-target px-2 py-1.5" width="sm:w-56"
       triggerProps={{ 'data-note-menu': '' }}>
       <MenuItem label={pinned ? t('Unpin') : t('Pin')} icon={pinned ? 'pin-off' : 'pin'} shortcut={pinKey} onSelect={onPin} data-note-pin={pinned ? 'unpin' : 'pin'} />
       {onAttach && <MenuItem label={t('Attach files…')} icon="paperclip" description={t('Or paste or drop files on the note')} onSelect={() => onAttach('files')} data-note-attach />}

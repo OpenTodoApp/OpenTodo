@@ -1,0 +1,9 @@
+{{.Inviter}} t’ha convidat a un espai de treball
+
+Aquesta és una invitació a un espai de treball compartit a OpenTodo.
+
+{{.Inviter}} ha convidat {{.Email}} a unir-se a un espai de treball com a {{.Role}} al servidor OpenTodo de {{.Origin}}. Els membres d’un espai de treball poden compartir projectes entre ells. Per unir-t’hi, obre aquest enllaç:
+
+{{.Link}}
+
+L’enllaç caduca d’aquí a {{.Expiry}}. Si no coneixes {{.Inviter}}, pots ignorar aquest missatge.

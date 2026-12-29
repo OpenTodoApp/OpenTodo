@@ -33,13 +33,16 @@ enum ListLook {
     /// The row as the kit draws it, from the view's row.
     static func rowModel(_ row: ShellRowView) -> RowModel {
         RowModel(
-            id: row.id, title: row.title, priority: row.priority, done: row.done,
+            id: row.id, title: row.title, priority: row.priority, done: row.done, wontDo: row.wontDo == true,
             facts: row.facts.map { RowFact(id: $0.kind, text: $0.text, tone: $0.tone?.rawValue, mark: nil) },
             accessibleName: row.a11y,
             checkLabel: row.actions.first { $0.id == (row.done ? "reopen" : "complete") }?.label
                 ?? row.actions.first { $0.id == "complete" }?.label ?? "",
             actions: row.actions.map { RowAction(id: $0.id, label: $0.label) },
-            readOnly: row.contextual == true
+            readOnly: row.contextual == true,
+            detailed: row.detailed == true,
+            fullTitle: row.fullTitle == true,
+            notes: row.notes
         )
     }
 
@@ -349,6 +352,10 @@ struct GroupHeading: View {
             if let onAdd, let add = section.add {
                 HeaderButton(icon: "plus", label: add, action: onAdd)
             }
+            // The section's own menu, the web heading's over the list (native-list-menus D2).
+            if let menu = section.menu {
+                HeaderButton(icon: "ellipsis", label: menu.label) { onAction(menu) }
+            }
         }
         .padding(.top, 16).padding(.bottom, 2)
     }
@@ -498,11 +505,14 @@ struct WeekStrip: View {
         let content = VStack(spacing: 4) {
             Text(d.label.uppercased()).kitFont(Tokens.TypeScale.hint, weight: 600).foregroundColor(kit.color(on ? "accent" : "muted")).lineLimit(1)
             Text(d.day).kitFont(Tokens.TypeScale.title, tabular: true).foregroundColor(kit.color(on ? "onAccent" : has ? "textStrong" : "faint")).lineLimit(1)
-                .frame(width: 36, height: 36)
-                .background(Circle().fill(on ? kit.color("accent") : Color.clear))
+                // A circle that grows into a capsule for a longer day name, such as "21日" (#3940).
+                .fixedSize()
+                .padding(.horizontal, 4)
+                .frame(minWidth: 36, minHeight: 36)
+                .background(Capsule().fill(on ? kit.color("accent") : Color.clear))
             Circle().fill(has ? kit.color("accent") : Color.clear).frame(width: 4, height: 4)
         }
-        .frame(width: 44)
+        .frame(minWidth: 44)
         .frame(minHeight: Tokens.Size.hitTarget)
         .padding(.vertical, 2)
         .contentShape(Rectangle())

@@ -5,6 +5,7 @@
 import 'fake-indexeddb/auto'
 import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { setTaskOpen } from '../lib/userPrefs'
 import { db } from '../lib/db'
 import { undoBatch } from '../lib/undo'
 import { createProject, createTask, resetDeviceId } from '../lib/ops'
@@ -97,15 +98,19 @@ describe('month grid', () => {
     await r.unmount()
   })
 
-  it('fills rows in the project hue and dims the ones of days before today (surfaces-v2)', async () => {
+  it('draws rows as quiet lines with a mark in the project hue and dims the ones of days before today (calm-calendar)', async () => {
     const old = await createTask({ title: 'Old', due: { date: '2026-11-10' } })
     const soon = await createTask({ title: 'Soon', due: { date: '2026-11-20' } })
     const r = await render(<MonthView />)
     await waitFor(() => r.container.querySelector(`[data-month-task="${soon}"]`) !== null)
-    expect(r.container.querySelector(`[data-month-task="${old}"]`)!.className).toContain('ui-block--past')
+    expect(r.container.querySelector(`[data-month-task="${old}"]`)!.className).toContain('ui-month-line--past')
     const row = r.container.querySelector(`[data-month-task="${soon}"]`)!
-    expect(row.className).toContain('ui-block')
-    expect(row.className).not.toContain('ui-block--past')
+    expect(row.className).toContain('ui-month-line')
+    expect(row.className).not.toContain('ui-block')
+    expect(row.className).not.toContain('ui-month-line--past')
+    expect(row.querySelector('.ui-block-dot')).not.toBeNull()
+    // Today's number is an accent-filled circle.
+    expect(cell(r.container, '2026-11-18').querySelector('[aria-hidden] > span')!.className).toContain('bg-accent')
     await r.unmount()
   })
 
@@ -245,7 +250,7 @@ describe('several months (year-view)', () => {
       await waitFor(() => cell(r.container, '2026-11-20').querySelector('[data-month-mark]') !== null, 'the marks')
       const day = cell(r.container, '2026-11-20')
       expect([...day.querySelectorAll('[data-month-mark]')].map((m) => m.getAttribute('data-hue'))).toEqual(['blue', 'blue', 'green'])
-      expect(day.querySelector('[data-month-marks-more]')!.textContent).toBe('+1')
+      expect(day.querySelector('[data-month-dots]')!.children).toHaveLength(3)
       expect(day.querySelector('.sr-only')!.textContent).toContain('4 tasks')
       // Today (the 18th), chosen, is an accent circle; tapping the 20th gives it the ink circle.
       expect(cell(r.container, '2026-11-18').querySelector('[data-month-number="chosen"]')!.className).toContain('bg-accent')
@@ -283,3 +288,6 @@ describe('several months (year-view)', () => {
     }
   })
 })
+
+// These tests open tasks as pages: the side panel became the default with calm-precise-desktop (D6).
+beforeEach(async () => { await setTaskOpen('page') })

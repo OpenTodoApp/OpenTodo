@@ -1,6 +1,6 @@
 ---
 title: Search and commands
-summary: One box on Ctrl+K finds any task, project, label, view or setting, runs any command by name, and understands filter queries.
+summary: One box on Ctrl+K finds any task, project, person, label, view or setting, runs any command by name, and understands filter queries.
 audience: user
 section: Guides
 specs: [command-palette]
@@ -26,6 +26,7 @@ With nothing typed, the box lists what you can do right now (for the selected ta
 ## What it finds
 
 - **Tasks**, by title and by the text of their notes. Open tasks come first; completed ones are marked. Deleted tasks never show up. Picking a task opens its project with the task's panel open.
+- **People** you keep, by name, nickname, how to reach them, their town and the line about them, while [People](people.md) is on. What to remember and gift ideas are never searched.
 - **Projects** (archived ones come last, marked), **labels**, **saved views and dashboards**, and the **Settings** sections you can see.
 
 Matching ignores case and accents and finds words by their start or by letters in order: `cafe` finds *Café*, `rp` finds *Renew passport*. Exact matches come first; among equal matches, what you picked often on this device comes first. At most 50 results are listed; keep typing to narrow them down.

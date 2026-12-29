@@ -21,6 +21,14 @@ class TaskRowTest {
     }
 
     @Test
+    fun aDetailedRowShowsEveryFactFourToALine() {
+        val facts = (1..6).map { RowFact("f$it", "fact $it") }
+        assertEquals(listOf(listOf("f1", "f2", "f3", "f4")), RowLook.factLines(row.copy(facts = facts)).map { l -> l.map { it.id } })
+        assertEquals(listOf(listOf("f1", "f2", "f3", "f4"), listOf("f5", "f6")), RowLook.factLines(row.copy(facts = facts, detailed = true)).map { l -> l.map { it.id } })
+        assertEquals(0, RowLook.factLines(row.copy(detailed = true)).size)
+    }
+
+    @Test
     fun aDoneTitleIsFaintAndTonesColourTheirFacts() {
         assertEquals("textStrong", RowLook.titleRole(row))
         assertEquals("faint", RowLook.titleRole(row.copy(done = true)))

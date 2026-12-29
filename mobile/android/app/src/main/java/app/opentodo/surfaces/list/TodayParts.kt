@@ -1,6 +1,11 @@
 package app.opentodo.surfaces.list
 
 import androidx.compose.foundation.Canvas
+import app.opentodo.R
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -214,6 +219,21 @@ internal fun Chevron(color: Color, modifier: Modifier) {
     }
 }
 
+/** The header's Search on a phone's tab screen (app-shell "Phone navigation", #3793): the web app opens its search, as the rail's Search does. */
+@Composable
+internal fun SearchButton(label: String, onClick: () -> Unit) {
+    val kit = Kit.current
+    Box(
+        Modifier.size(Tokens.Size.HIT_TARGET.dp).clip(RoundedCornerShape(Tokens.Radius.CONTROL.dp))
+            .clickable(remember { MutableInteractionSource() }, kit.ripple, role = Role.Button, onClick = onClick)
+            .testTag("list-header-search")
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        Image(painterResource(R.drawable.ic_frame_search), null, Modifier.size(20.dp), colorFilter = ColorFilter.tint(kit.color("muted")))
+    }
+}
+
 /** The ☰ of the web header (`menu`): three lines. */
 @Composable
 internal fun DrawerButton(label: String, onClick: () -> Unit) {
@@ -238,7 +258,7 @@ internal fun DrawerButton(label: String, onClick: () -> Unit) {
  * actions on the right, several of them as one button that opens them (Earlier's "Reschedule ▾").
  */
 @Composable
-internal fun GroupHeading(section: ShellListSection, open: Boolean, modifier: Modifier, onToggle: () -> Unit, onAction: () -> Unit, onMenu: () -> Unit, onAdd: (() -> Unit)? = null) {
+internal fun GroupHeading(section: ShellListSection, open: Boolean, modifier: Modifier, onToggle: () -> Unit, onAction: () -> Unit, onMenu: () -> Unit, onAdd: (() -> Unit)? = null, onSectionMenu: (() -> Unit)? = null) {
     val kit = Kit.current
     val actions = section.actions.orEmpty()
     Row(
@@ -280,6 +300,14 @@ internal fun GroupHeading(section: ShellListSection, open: Boolean, modifier: Mo
                 .semantics { contentDescription = section.add ?: "" },
             contentAlignment = Alignment.Center,
         ) { GlyphIcon(Glyph.PLUS, kit.color("muted"), Modifier.size(18.dp)) }
+        // The section's own menu, the web heading's over the list (native-list-menus D2).
+        val menu = section.menu
+        if (onSectionMenu != null && menu != null) Box(
+            Modifier.size(Tokens.Size.HIT_TARGET.dp).clip(CircleShape)
+                .clickable(remember { MutableInteractionSource() }, kit.ripple, role = Role.Button, onClick = onSectionMenu)
+                .semantics { contentDescription = menu.label },
+            contentAlignment = Alignment.Center,
+        ) { GlyphIcon(Glyph.MORE, kit.color("muted"), Modifier.size(18.dp)) }
     }
 }
 

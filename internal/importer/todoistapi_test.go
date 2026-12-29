@@ -9,6 +9,8 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"github.com/OpenTodoApp/opentodo/internal/origin"
 )
 
 // FetchTodoist asks the sync endpoint once with the token and the resources the
@@ -50,6 +52,17 @@ func TestFetchTodoist(t *testing.T) {
 	task := rowBySource(t, p, "item:i1")
 	if task.Priority != 1 || task.Recurrence != "every monday" || task.Description != "**Comments**\n\nDraft by Friday" {
 		t.Fatalf("task = %+v", task)
+	}
+	if o := task.Origin; o == nil || o.Kind != origin.KindImport || o.Provider != "todoist" || o.ID != "i1" {
+		t.Fatalf("origin = %+v, want import/todoist/i1 (#3294)", o)
+	}
+	// A plain json-items file (no sync_token) is not Todoist's and gets no origin.
+	plain, err := (itemsProfile{}).Read(strings.NewReader(`{"projects":[],"items":[{"id":"i2","content":"x"}]}`), Options{TimeZone: "UTC"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if o := rowBySource(t, plain, "item:i2").Origin; o != nil {
+		t.Fatalf("plain json-items origin = %+v", o)
 	}
 	if _, err := FetchTodoist(ctx, srv.Client(), "bad", 1<<20); !errors.Is(err, ErrTodoistToken) {
 		t.Fatalf("bad token = %v", err)

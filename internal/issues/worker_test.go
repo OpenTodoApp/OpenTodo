@@ -405,8 +405,8 @@ func TestTenantLimitEndsRun(t *testing.T) {
 		list = append(list, issue(fmt.Sprintf("acme/web#%d", i), "I", at(1, 0)+int64(i)*1000))
 	}
 	h.fake.set(list...)
-	// Enough for the first page of 100 tasks (6 ops each), not the second.
-	q := &quota{left: 600}
+	// Enough for the first page of 100 tasks (7 ops each, created_by included), not the second.
+	q := &quota{left: 700}
 	h.sync.SetQuota(q)
 	_, err := h.poll(c)
 	var pe *PollError

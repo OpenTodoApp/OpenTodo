@@ -3,9 +3,11 @@
 // last-writer-wins like tasks. Relative reminders are kept in step with their
 // task's due time, and deadline reminders with its deadline, by mutateMany (see
 // reminderFollowUps in ops.ts).
-import { db } from './db'
+import { db, getMeta, setMeta } from './db'
+import { isKnownZone, isZoned, viewerZone } from './dates'
 import { mutate, mutateMany, type Change } from './ops'
-import { deadlineFireAt, relativeFireAt, snoozeUntil, type SnoozeChoice } from './reminderTime'
+import { isDelivered, isDismissed, snoozeUntil, type SnoozeChoice } from './reminderTime'
+import { dbReader, followerFirings, readSource, sourceFireAt, type Root } from './reminderSource'
 import type { Op, Reminder, Task } from './types'
 import { uuid } from './ids'
 import { LOCAL_ERRORS } from './localErrors'
@@ -34,7 +36,7 @@ export function checkRepeat(m: number | null | undefined): number | null {
 }
 
 /** The kind-dependent fields of a reminder: a location kind never has a time or offset, other kinds no radius. */
-function shapeOf(input: ReminderInput, task: Pick<Task, 'due' | 'deadline'> | undefined): Pick<Reminder, 'kind' | 'offset_minutes' | 'fire_at' | 'radius_m'> {
+async function shapeOf(input: ReminderInput, task: Task | undefined): Promise<Pick<Reminder, 'kind' | 'offset_minutes' | 'fire_at' | 'radius_m'>> {
   if ('radius_m' in input) {
     checkRadius(input.radius_m)
     return { kind: input.kind, offset_minutes: null, fire_at: null, radius_m: input.radius_m }
@@ -44,20 +46,17 @@ function shapeOf(input: ReminderInput, task: Pick<Task, 'due' | 'deadline'> | un
     return { kind: 'absolute', offset_minutes: null, fire_at: input.fire_at, radius_m: null }
   }
   if (!Number.isInteger(input.offset_minutes)) throw new Error(LOCAL_ERRORS.offsetNotWhole)
-  return { kind: input.kind, offset_minutes: input.offset_minutes, fire_at: offsetFireAt(input.kind, task, input.offset_minutes), radius_m: null }
+  // From the due time (relative) or the deadline day (deadline), the task's own or the nearest above (subtask-reminders-follow-parent).
+  const source = task ? await readSource(task, input.kind, dbReader) : null
+  return { kind: input.kind, offset_minutes: input.offset_minutes, fire_at: sourceFireAt(input.kind, source, input.offset_minutes), radius_m: null }
 }
 
-/** Firing time of an offset reminder: from the due time (relative) or the deadline day (deadline). */
-function offsetFireAt(kind: 'relative' | 'deadline', task: Pick<Task, 'due' | 'deadline'> | undefined, offset: number): number | null {
-  return kind === 'deadline' ? deadlineFireAt(task?.deadline ?? null, offset) : relativeFireAt(task?.due ?? null, offset)
-}
-
-/** Add a reminder to a task; returns its id. A relative reminder on an undated task has no firing time yet. */
+/** Add a reminder to a task; returns its id. A relative reminder with no date to count from has no firing time yet. */
 export async function addReminder(taskId: string, input: ReminderInput, now = Date.now()): Promise<string> {
   const task = await db.tasks.get(taskId)
   if (!task || task.deleted_at) throw new Error(LOCAL_ERRORS.taskNotFound)
   const id = uuid()
-  const { radius_m, ...shape } = shapeOf(input, task)
+  const { radius_m, ...shape } = await shapeOf(input, task)
   const repeat = 'repeat_minutes' in input ? checkRepeat(input.repeat_minutes) : null
   await mutate('reminder', id, {
     task_id: taskId,
@@ -81,7 +80,7 @@ export async function updateReminder(id: string, input: ReminderInput): Promise<
   const r = await db.reminders.get(id)
   if (!r || r.deleted_at) throw new Error('reminder not found')
   const task = await db.tasks.get(r.task_id)
-  const shape = shapeOf(input, task)
+  const shape = await shapeOf(input, task)
   const patch: Partial<Reminder> = { kind: shape.kind, offset_minutes: shape.offset_minutes, fire_at: shape.fire_at }
   if (shape.radius_m != null || r.radius_m != null) patch.radius_m = shape.radius_m
   // Another interval leaves the firing and its delivery state alone (repeating-reminders).
@@ -138,28 +137,118 @@ export function sortReminders(list: Reminder[]): Reminder[] {
  * in their creator's personal scope, so when another member moves the due date of
  * a task in a shared project, that member's device cannot rewrite our relative
  * reminders. After pulling, this device recomputes them itself for every shared
- * task whose due arrived in `ops`. Personal tasks are left alone: there the device
- * that changed the due wrote the reminders in the same batch. Deadline reminders
- * follow an arriving deadline the same way (OpenSpec change `deadlines`).
+ * task whose due arrived in `ops`, and for the subtasks below it that count from it
+ * (subtask-reminders-follow-parent); a shared task moved under another parent too.
+ * Personal tasks are left alone: there the device that changed the due wrote the
+ * reminders in the same batch. Deadline reminders follow an arriving deadline the
+ * same way (OpenSpec change `deadlines`).
  */
 export async function followSharedDueChanges(ops: Op[]): Promise<number> {
-  const taskIds = new Set(ops.filter((o) => o.entity === 'task' && (o.field === 'due' || o.field === 'deadline')).map((o) => o.entityId))
-  if (taskIds.size === 0) return 0
-  const changes: Change[] = []
+  const fields = new Map<string, Set<string>>()
+  for (const o of ops) {
+    if (o.entity !== 'task' || (o.field !== 'due' && o.field !== 'deadline' && o.field !== 'parent_id')) continue
+    fields.set(o.entityId, (fields.get(o.entityId) ?? new Set()).add(o.field))
+  }
+  if (fields.size === 0) return 0
   // Read in bulk (performance-10k): a first sync's page dates hundreds of tasks.
-  const tasks = (await db.tasks.bulkGet([...taskIds])).filter((t): t is Task => !!t && !!t.project_id && !t.deleted_at)
+  const tasks = (await db.tasks.bulkGet([...fields.keys()])).filter((t): t is Task => !!t && !!t.project_id && !t.deleted_at)
   const projects = [...new Set(tasks.map((t) => t.project_id as string))]
   const shared = new Set((await db.memberships.bulkGet(projects)).filter((m) => !!m).map((m) => m.projectId))
-  const sharedTasks = new Map(tasks.filter((t) => shared.has(t.project_id as string)).map((t) => [t.id, t]))
-  if (sharedTasks.size === 0) return 0
-  const reminders = await db.reminders.where('task_id').anyOf([...sharedTasks.keys()]).toArray()
-  for (const r of reminders) {
-    const task = sharedTasks.get(r.task_id)
-    if (!task || r.deleted_at || (r.kind !== 'relative' && r.kind !== 'deadline')) continue
-    const fireAt = offsetFireAt(r.kind, task, r.offset_minutes ?? 0)
+  const roots: Root[] = []
+  for (const t of tasks) {
+    if (!shared.has(t.project_id as string)) continue
+    const f = fields.get(t.id)!
+    if (f.has('due') || f.has('parent_id')) roots.push({ id: t.id, kind: 'relative' })
+    if (f.has('deadline') || f.has('parent_id')) roots.push({ id: t.id, kind: 'deadline' })
+  }
+  if (roots.length === 0) return 0
+  const changes: Change[] = []
+  for (const { reminder: r, fireAt } of await followerFirings(roots, dbReader)) {
     if (fireAt === r.fire_at) continue
     changes.push({ entity: 'reminder', entityId: r.id, patch: { fire_at: fireAt, delivered_at: null, dismissed_at: null } })
   }
   if (changes.length) await mutateMany(changes)
   return changes.length
+}
+
+/**
+ * Offset reminders saved before subtasks counted from their parent's date had no
+ * firing time (subtask-reminders-follow-parent D4): this device gives each one the time
+ * it counts to now. One whose time has already passed is written dismissed, so it stays
+ * silent instead of firing late in a burst. Idempotent: a reminder with a firing time
+ * is left alone, so it runs after every completed pull.
+ */
+export async function fillInheritedReminders(now = Date.now()): Promise<number> {
+  const unset = (await db.reminders.filter((r) => r.fire_at === null && !r.deleted_at && (r.kind === 'relative' || r.kind === 'deadline')).toArray())
+  if (!unset.length) return 0
+  const changes: Change[] = []
+  const tasks = await db.tasks.bulkGet([...new Set(unset.map((r) => r.task_id))])
+  const byId = new Map(tasks.filter((t): t is Task => !!t && !t.deleted_at).map((t) => [t.id, t]))
+  for (const r of unset) {
+    const task = byId.get(r.task_id)
+    if (!task || task.completed_at) continue
+    const kind = r.kind as 'relative' | 'deadline'
+    const fireAt = sourceFireAt(kind, await readSource(task, kind, dbReader), r.offset_minutes)
+    if (fireAt === null) continue
+    changes.push({ entity: 'reminder', entityId: r.id, patch: fireAt <= now ? { fire_at: fireAt, dismissed_at: now } : { fire_at: fireAt } })
+  }
+  if (changes.length) await mutateMany(changes)
+  return changes.length
+}
+
+/** The zone this device last computed floating reminders in (reminders-follow-zone D2). */
+export const REMINDER_ZONE_KEY = 'reminder_zone'
+
+/**
+ * A floating due or deadline means the same wall-clock time wherever the person is
+ * (reminders-follow-zone): when this device's time zone changes from `from` to `to`,
+ * every pending offset reminder counting from a floating date moves to that wall time
+ * in `to`. Only a reminder still holding the firing computed in `from` moves, so one
+ * snoozed, or moved by a device elsewhere, keeps its time; a zoned due (an instant) and
+ * an absolute reminder never move. Ordinary ops, so the move syncs and the server's
+ * push and the other devices' schedules follow.
+ */
+export async function followZoneChange(from: string, to: string, now = Date.now()): Promise<number> {
+  if (from === to || !isKnownZone(from) || !isKnownZone(to)) return 0
+  const pending = await db.reminders.filter((r) => !r.deleted_at && (r.kind === 'relative' || r.kind === 'deadline') && r.fire_at !== null && r.fire_at > now && !isDelivered(r) && !isDismissed(r)).toArray()
+  if (!pending.length) return 0
+  const tasks = await db.tasks.bulkGet([...new Set(pending.map((r) => r.task_id))])
+  const byId = new Map(tasks.filter((t): t is Task => !!t && !t.deleted_at && !t.completed_at).map((t) => [t.id, t]))
+  const changes: Change[] = []
+  for (const r of pending) {
+    const task = byId.get(r.task_id)
+    if (!task) continue
+    const kind = r.kind as 'relative' | 'deadline'
+    const source = await readSource(task, kind, dbReader)
+    // A zoned due is an instant: its reminders already fire at the right moment everywhere.
+    if (!source || (kind === 'relative' && source.due && isZoned(source.due))) continue
+    if (sourceFireAt(kind, source, r.offset_minutes, from) !== r.fire_at) continue
+    const next = sourceFireAt(kind, source, r.offset_minutes, to)
+    if (next === null || next === r.fire_at) continue
+    changes.push({ entity: 'reminder', entityId: r.id, patch: { fire_at: next } })
+  }
+  if (changes.length) await mutateMany(changes)
+  return changes.length
+}
+
+/** The run in progress, which clears itself when done. */
+const following: { run: Promise<number> | null } = { run: null }
+
+/**
+ * Compares this device's zone with the one it last computed reminders in and, when
+ * they differ, moves the floating reminders (followZoneChange). Runs after every
+ * completed pull and when the app sees the zone change; one run at a time. A device's
+ * first run only records its zone.
+ */
+export function followDeviceZone(now = Date.now()): Promise<number> {
+  if (following.run) return following.run
+  following.run = (async () => {
+    const to = viewerZone()
+    const from = await getMeta<string | null>(REMINDER_ZONE_KEY, null)
+    if (from === to) return 0
+    const moved = from ? await followZoneChange(from, to, now) : 0
+    await setMeta(REMINDER_ZONE_KEY, to)
+    return moved
+  })().finally(() => { following.run = null })
+  return following.run
 }

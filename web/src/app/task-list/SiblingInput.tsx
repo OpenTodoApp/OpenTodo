@@ -5,9 +5,9 @@
 import { createTaskAfter } from '../../lib/createAfter'
 import { t } from '../../lib/i18n'
 import type { Task } from '../../lib/types'
-import { AddLine } from './TaskListRow'
+import { AddLine } from './AddLine'
 
 export default function SiblingInput({ anchor, after, depth, timeColumn, onAdded, onClose }: { anchor: Task; after: string; depth: number; timeColumn?: boolean; onAdded: (anchor: string, id: string) => void; onClose: () => void }) {
-  return <AddLine depth={depth} timeColumn={timeColumn} onClose={onClose} label={t('Add task below')} add={async (title) => onAdded(anchor.id, await createTaskAfter(anchor, after, title))}
+  return <AddLine depth={depth} timeColumn={timeColumn} onClose={onClose} label={t('Add task below')} projectId={anchor.project_id} projectFixed={t('Stays in the project of the task above')} add={async (input) => onAdded(anchor.id, await createTaskAfter(anchor, after, input))}
     placeholder={anchor.title ? t('Add a task below {title}…', { title: anchor.title }) : t('Add a task below this one…')} />
 }

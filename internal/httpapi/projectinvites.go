@@ -315,7 +315,7 @@ func redactPath(p string) string {
 	}
 	parts := strings.Split(p, "/")
 	for i, part := range parts {
-		if strings.HasPrefix(part, auth.ProjectInviteSecretPrefix) || strings.HasPrefix(part, auth.WorkspaceInviteSecretPrefix) || strings.HasPrefix(part, "oti_") || strings.HasPrefix(part, "otv_") || strings.HasPrefix(part, "otr_") || strings.HasPrefix(part, auth.PublicLinkSecretPrefix) || strings.HasPrefix(part, rules.StopLinkPrefix) ||
+		if strings.HasPrefix(part, auth.ProjectInviteSecretPrefix) || strings.HasPrefix(part, auth.WorkspaceInviteSecretPrefix) || strings.HasPrefix(part, "oti_") || strings.HasPrefix(part, "otv_") || strings.HasPrefix(part, "otr_") || strings.HasPrefix(part, auth.PublicLinkSecretPrefix) || strings.HasPrefix(part, rules.StopLinkPrefix) || strings.HasPrefix(part, rules.HookPrefix) ||
 			strings.HasPrefix(part, auth.FormLinkSecretPrefix) || strings.HasPrefix(part, auth.FormPendingSecretPrefix) || strings.HasPrefix(part, calfeed.FeedPrefix) {
 			parts[i] = "[redacted]"
 		}

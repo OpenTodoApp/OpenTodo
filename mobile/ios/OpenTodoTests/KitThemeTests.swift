@@ -64,6 +64,22 @@ final class KitThemeTests: XCTestCase {
         XCTAssertEqual(t.radius.card, 4)
         XCTAssertEqual(t.density, .compact)
         XCTAssertEqual(t.typeface, .serif)
+        XCTAssertEqual(t.textScale, 1.5)
+        XCTAssertEqual(KitValues(theme: t, systemDark: false).typeSize, .xxxLarge)
+    }
+
+    func testWithoutATextSizeDynamicTypeStays() throws {
+        let t = KitTheme(store: Memory())
+        XCTAssertNil(t.textScale)
+        t.receive(try event("theme-default.json"))
+        XCTAssertNil(t.textScale)
+        XCTAssertNil(KitValues(theme: t, systemDark: false).typeSize)
+    }
+
+    func testEachTextSizeHasItsNearestDynamicTypeSize() {
+        XCTAssertEqual(KitValues.typeSize(1.125), .xLarge)
+        XCTAssertEqual(KitValues.typeSize(1.25), .xxLarge)
+        XCTAssertEqual(KitValues.typeSize(1.5), .xxxLarge)
     }
 
     func testTheLastThemeIsKeptAndARepeatChangesNothing() throws {
@@ -109,5 +125,30 @@ final class KitThemeTests: XCTestCase {
         XCTAssertNil(KitTheme.rgba("#04785"))
         XCTAssertNil(KitTheme.rgba("#zzzzzz"))
         XCTAssertNil(KitTheme.rgba("#+12345"))
+    }
+
+    // glow-and-widget-colours D2: the widgets wear the account's theme, the same cases as the Android app's `WidgetLookTest`.
+
+    func testOpenTodosOwnThemeLeavesTheWidgetsTheirOwnLook() throws {
+        let t = KitTheme(store: Memory())
+        XCTAssertNil(t.widgetColours)
+        t.receive(try event("theme-default.json"))
+        XCTAssertNil(t.widgetColours)
+    }
+
+    func testAThemeOfItsOwnColoursTheWidgetsOnBothSides() throws {
+        let t = KitTheme(store: Memory())
+        let raw = try event("theme-palette.json")
+        t.receive(raw)
+        let c = try XCTUnwrap(t.widgetColours)
+        XCTAssertEqual(c.light.surface, try XCTUnwrap(role(raw, "light", "surface")) >> 8)
+        XCTAssertEqual(c.dark.accent, try XCTUnwrap(role(raw, "dark", "accent")) >> 8)
+        XCTAssertEqual(WidgetColours.parse(WidgetColours.encode(c)), c)
+    }
+
+    func testOneSideOfItsOwnIsEnoughForTheWidgets() throws {
+        let t = KitTheme(store: Memory())
+        t.receive(try event("theme-user.json"))
+        XCTAssertNotNil(t.widgetColours)
     }
 }

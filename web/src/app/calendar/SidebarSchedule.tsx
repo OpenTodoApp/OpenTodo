@@ -7,7 +7,7 @@
 import { useMemo, useState } from 'react'
 import { blockFor, calendarTasks, formatTime as toHHMM } from '../../lib/calendar'
 import { CALENDAR_COLOR_BY_KEY } from '../../lib/colorBy'
-import { formatTime as formatWallTime, viewedTask } from '../../lib/dates'
+import { currentDateTime, formatTime as formatWallTime, viewedTask } from '../../lib/dates'
 import { t } from '../../lib/i18n'
 import { useLiveProjects } from '../../lib/liveData'
 import { NO_TASKS } from '../../lib/liveTasks'
@@ -98,7 +98,8 @@ function ScheduleRow({ item, now, hue, subName, zone, cal }: {
   cal: ReturnType<typeof useTodayCalendar>
 }) {
   const current = item.start <= now
-  const when = <span className="w-11 shrink-0 tabular-nums text-faint">{time(item.start)}</span>
+  // A 12-hour time ("10:00 PM", "10:00 p. m.") needs a wider column; it never wraps (#3351).
+  const when = <span data-schedule-time className={`${currentDateTime().hour12 ? 'w-[4.5rem]' : 'w-11'} shrink-0 whitespace-nowrap tabular-nums text-faint`}>{time(item.start)}</span>
   const mark = current ? t('Now') : undefined
   if (item.kind === 'event') {
     const ev = item.event

@@ -109,6 +109,10 @@ func (s *Server) handleDAV(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "CalDAV is not available for accounts with end-to-end encryption", http.StatusForbidden)
 		return
 	}
+	if ap.Contacts {
+		s.handleContacts(w, r, u, ap)
+		return
+	}
 	w.Header().Set("DAV", s.davHeader(r.Context()))
 	p, ok := parseDavPath(r.URL.Path, u.ID)
 	if !ok {
@@ -198,7 +202,7 @@ func (s *Server) handleDAVRoot(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if r.Method == http.MethodOptions {
-		w.Header().Set("DAV", davCompliance)
+		w.Header().Set("DAV", davCompliance+", addressbook")
 		w.Header().Set("Allow", "OPTIONS, PROPFIND")
 		w.WriteHeader(http.StatusOK)
 		return
@@ -398,6 +402,8 @@ func (v *davView) encode(t opsync.Entity) ([]byte, string) {
 	if !isNullish(t["completed_at"]) {
 		c := int64(numberOf(t["completed_at"]))
 		ct.CompletedAt = &c
+		// Won't do (wont-do D6): served as STATUS:CANCELLED.
+		ct.Skipped = string(t["skipped"]) == "true" && idOf(t["series_id"]) == ""
 	}
 	var labels []string
 	_ = json.Unmarshal(t["labels"], &labels)
@@ -609,7 +615,7 @@ func resourcePropsOf(v *davView, t opsync.Entity, body []byte, etag string) map[
 }
 
 // allpropSkip lists properties left out of <allprop/> (expensive or large).
-var allpropSkip = map[caldav.PropName]bool{pCalendarData: true}
+var allpropSkip = map[caldav.PropName]bool{pCalendarData: true, pAddressData: true}
 
 // respond adds one resource to m with the requested properties.
 func respond(m *caldav.Multistatus, href string, props map[caldav.PropName]propFunc, names []caldav.PropName, all bool) {
@@ -820,6 +826,9 @@ func (d *davRequest) multiget(v *davView, body *caldav.Node, names []caldav.Prop
 		d.fail(err)
 		return
 	}
+	// Each task is answered once however often it is asked for: a small body
+	// must not make a large answer.
+	answered := map[string]bool{}
 	for _, h := range body.Children {
 		if !h.Is(caldav.NSDAV, "href") {
 			continue
@@ -833,7 +842,12 @@ func (d *davRequest) multiget(v *davView, body *caldav.Node, names []caldav.Prop
 			m.Status(raw, http.StatusNotFound)
 			continue
 		}
-		respond(m, resourceHref(uid, cal, v.resourceName(idOf(t["id"]))), d.resourceProps(v, t), names, all)
+		id := idOf(t["id"])
+		if answered[id] {
+			continue
+		}
+		answered[id] = true
+		respond(m, resourceHref(uid, cal, v.resourceName(id)), d.resourceProps(v, t), names, all)
 	}
 	d.multistatus(m)
 }

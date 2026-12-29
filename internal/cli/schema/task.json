@@ -27,6 +27,7 @@
     "completed_at": {"type": ["number", "null"]},
     "reused": {"type": "string", "enum": ["reopened", "open", "unavailable"], "description": "only on ot add in a reusable list: the item was reopened, was already open, or the server could not match an encrypted title"},
     "completed_by": {"type": ["string", "null"], "description": "account id of whoever completed the task, when known"},
+    "created_by": {"type": ["string", "null"], "description": "account id of whoever created the task, when known"},
     "deleted_at": {"type": ["number", "null"]},
     "estimate_minutes": {"type": ["integer", "null"]},
     "recurrence": {"type": ["string", "null"]},

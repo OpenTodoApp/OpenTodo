@@ -1,1 +1,0 @@
-- **Journal.** Read your daily notes one after the other, with a month that marks the days you wrote; pick any day from a daily note's calendar button, and link to a day by typing `[[tomorrow` or `[[friday`.

@@ -81,10 +81,10 @@ test('the tier and the maintainers are read from index.ts and the guide', () => 
   try {
     mkdirSync(join(root, 'web/src/locales'), { recursive: true })
     mkdirSync(join(root, 'docs'))
-    writeFileSync(join(root, 'web/src/locales/index.ts'), "[\n  { code: 'en', name: 'English' },\n  { code: 'pl', name: 'Polski', community: true },\n]")
-    writeFileSync(join(root, 'docs/translating.md'), '## Maintainers\n\n| Language | Code | Tier | Reviewer |\n| --- | --- | --- | --- |\n| Polski | `pl` | community | someone |\n<!-- | Svenska | `sv` | community | your GitHub name | -->\n\n## Next\n\n| a | `xx` |\n')
-    assert.deepEqual(communityCodes(root), ['pl'])
-    assert.deepEqual(maintainedInGuide(root), ['pl'])
+    writeFileSync(join(root, 'web/src/locales/index.ts'), "[\n  { code: 'en', name: 'English' },\n  { code: 'pl', name: 'Polski', community: true },\n  { code: 'zh-TW', name: '繁體中文（台灣）', community: true },\n]")
+    writeFileSync(join(root, 'docs/translating.md'), '## Maintainers\n\n| Language | Code | Tier | Reviewer |\n| --- | --- | --- | --- |\n| Polski | `pl` | community | someone |\n| 繁體中文（台灣） | `zh-TW` | community | someone |\n<!-- | Svenska | `sv` | community | your GitHub name | -->\n\n## Next\n\n| a | `xx` |\n')
+    assert.deepEqual(communityCodes(root), ['pl', 'zh-TW'])
+    assert.deepEqual(maintainedInGuide(root), ['pl', 'zh-TW'])
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
@@ -134,6 +134,6 @@ test('a copied translation is named the same whatever the catalogs’ order, and
 test('the shipped catalogs hold no translation copied from another language', async () => {
   const { readdirSync, readFileSync } = await import('node:fs')
   const dir = new URL('../web/src/locales/', import.meta.url)
-  const catalogs = Object.fromEntries(readdirSync(dir).filter((f) => /^[a-z]{2,3}\.json$/.test(f)).sort().map((f) => [f.slice(0, -5), JSON.parse(readFileSync(new URL(f, dir), 'utf8'))]))
+  const catalogs = Object.fromEntries(readdirSync(dir).filter((f) => /^[a-z]{2,3}(?:-[A-Za-z]+)?\.json$/.test(f)).sort().map((f) => [f.slice(0, -5), JSON.parse(readFileSync(new URL(f, dir), 'utf8'))]))
   assert.deepEqual(copiedProblems(catalogs), [])
 })

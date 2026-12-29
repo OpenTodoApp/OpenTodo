@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { ReactNode } from 'react'
-import { LabelsView } from './LabelsView'
+import { LabelsView } from './LabelsPage'
 import { seedInbox, withSeed } from './stories/fixtures'
 
 // Core screen: the Labels page (OpenSpec change ux-audit-three-widths task 5.1; weekly

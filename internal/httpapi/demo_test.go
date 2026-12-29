@@ -569,6 +569,7 @@ func TestDemoRestrictedRoutes(t *testing.T) {
 		{"POST", "/mcp"},
 		{"PROPFIND", "/dav/"},
 		{"GET", "/.well-known/caldav"},
+		{"GET", "/.well-known/carddav"},
 		{"POST", "/api/v1/backups/run"},
 		{"PUT", "/api/v1/backups/settings"},
 		// Web restore (backup-restore-web 4.6): every route.
@@ -605,6 +606,7 @@ func TestDemoRestrictedRoutes(t *testing.T) {
 		{"PATCH", "/api/v1/calendar-sync/connections/x/events/y"},
 		{"DELETE", "/api/v1/calendar-sync/connections/x/events/y?rev=r"},
 		{"POST", "/api/v1/calendar-sync/connections/x/events/y/undo"},
+		{"POST", "/api/v1/people/contacts"},
 		// Issue connections (issue-import 4.3): every method, before authentication.
 		{"POST", "/api/v1/issues/connections"},
 		{"GET", "/api/v1/issues/connections"},

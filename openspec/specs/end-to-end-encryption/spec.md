@@ -65,7 +65,7 @@ For an encrypted account the device SHALL encrypt the user-written text of its p
 
 #### Scenario: Time entry note in the personal scope
 - **WHEN** an encrypted account logs 30 minutes on an Inbox task with the note "call with the client"
-- **THEN** the `note` operation carries ciphertext while `started_at` and `ended_at` are plaintext, so the server's CSV and the MCP tool show the minutes and "[encrypted]" for the note, and another unlocked device shows the note in the Time tab
+- **THEN** the `note` operation carries ciphertext while `started_at` and `ended_at` are plaintext, so the server's CSV and the MCP tool show the minutes and "[encrypted]" for the note, and another unlocked device shows the note in the task's Time entries
 
 ### Requirement: Encrypted custom fields
 For an encrypted account the device SHALL also encrypt, in its personal scope, custom field names and choice options and every string value of a custom field (text, link, date and choice), like other user-written text (OpenSpec `custom-fields`). Number and checkbox values SHALL stay plaintext, like `priority`.
@@ -524,3 +524,14 @@ Offline, the list is kept with the device's other local data and edits are seale
 #### Scenario: Re-sending keeps held projects sealed
 - **WHEN** the device re-sends its local fields after a server restore, whatever memberships it then holds
 - **THEN** every content value of "Home" in the re-send is a ciphertext envelope
+
+### Requirement: Encrypted priority names per workspace
+For an encrypted account the device SHALL encrypt the per-workspace priority names of its preferences like the general names. A locked device SHALL show the default names until it is unlocked.
+
+#### Scenario: Ciphertext
+- **WHEN** an encrypted account names level 1 "Paid" in Orders
+- **THEN** the `workspace_priority_names` operation carries a ciphertext string
+
+#### Scenario: Locked
+- **WHEN** an encrypted account's device is locked
+- **THEN** priorities read "Priority 1" to "Priority 3" and "No priority" in every workspace

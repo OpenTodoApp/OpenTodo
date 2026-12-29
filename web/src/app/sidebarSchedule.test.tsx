@@ -92,6 +92,19 @@ describe('the schedule', () => {
     await r.unmount()
   })
 
+  it('keeps a 12-hour time on one line, in a wider column (#3351)', async () => {
+    localStorage.setItem('ot.sidebar.group.schedule', '1')
+    setDateTime({ date_format: 'day-month', time_format: '12h', week_start: 'mon' }, { order: 'DM', hour12: false, weekStart: 1 })
+    await createTask({ title: 'Write', due: { date: '2026-10-22', time: '22:00' }, estimate_minutes: 60 })
+    const r = await render(<SidebarSchedule />)
+    await waitFor(() => rows().length === 1, 'one row ahead')
+    const time = document.querySelector('[data-schedule-time]')!
+    expect(time.className).toContain('whitespace-nowrap')
+    expect(time.className).toContain('w-[4.5rem]')
+    expect(time.className).not.toContain('w-11')
+    await r.unmount()
+  })
+
   it('opens a task in the side panel, an event in its details, and the calendar from the link', async () => {
     localStorage.setItem('ot.sidebar.group.schedule', '1')
     await db.calendarSubscriptions.put(work)

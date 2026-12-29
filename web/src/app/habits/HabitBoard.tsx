@@ -4,7 +4,7 @@
 // the day. Today's mark checks in as the check button does; an earlier day's mark sets
 // or clears that day; every write is the one the rows and the habit's page make.
 import { useMemo, type KeyboardEvent } from 'react'
-import { editableDay, habitGoal, habitStats, threadDays, type DayCell, type HabitOptions } from '../../lib/habits'
+import { editableDay, habitGoal, habitStats, isAvoidHabit, shownState, threadDays, type DayCell, type HabitOptions } from '../../lib/habits'
 import { noteDatesOf } from '../../lib/habitNotes'
 import { t } from '../../lib/i18n'
 import type { Task } from '../../lib/types'
@@ -14,8 +14,7 @@ import { act } from '../actionError'
 import { openSetAmount } from './amountStore'
 import { CheckInNote } from './CheckInNote'
 import { DayMark } from './DayMark'
-import { openHabitForm } from './habitFormStore'
-import { checkInItems, checkStateOf, onCheck, openHabit, type CheckState } from './HabitRow'
+import { habitActionItems, checkStateOf, onCheck, openHabit, type CheckState } from './HabitRow'
 import { measureText, threadDayLabel } from './habitText'
 import { checkInWithUndo, pickDay } from './habitUndo'
 import { GROUP_TITLE, type HabitGroup } from './useHabitsModel'
@@ -44,23 +43,28 @@ function Header({ days, today }: { days: readonly string[]; today: string }) {
 function Day({ series, cell, today, check, goal, unit, note }: { series: Task; cell: DayCell; today: string; check: CheckState; goal: number; unit?: string; note: boolean }) {
   const isToday = cell.date === today
   const later = isToday && check === 'later'
-  const name = threadDayLabel(cell.date, cell.state, note, goal && cell.amount ? { amount: cell.amount, goal, unit } : undefined)
+  // An overdue habit's today reads due and checks in; its open earlier days read missed (overdue-habit-past-days).
+  const state = shownState(cell, today)
+  const name = threadDayLabel(cell.date, state, note, goal && cell.amount ? { amount: cell.amount, goal, unit } : undefined)
   const kept = cell.state === 'done' || cell.state === 'tiny'
-  const active = isToday || editableDay(cell, today)
-  if (!active || ((cell.state === 'blank' || cell.state === 'upcoming') && !later)) {
+  // Today checks in unless the habit does not repeat today; an earlier day can be set when it is over and scheduled.
+  const active = isToday ? !((state === 'blank' || state === 'upcoming') && !later) : editableDay(cell, today)
+  if (!active) {
     return <span role="img" aria-label={name} data-board-cell={cell.date} data-state={cell.state} className="flex justify-center"><span className="h-1.5 w-1.5 rounded-full bg-(--border-color-strong)" /></span>
   }
   const share = goal > 0 ? Math.min(1, (cell.amount ?? 0) / goal) : undefined
+  const avoid = isAvoidHabit(series)
   const tap = () => {
-    if (isToday) return act(onCheck(series, check))
+    if (isToday) return act(onCheck(series, check, today))
     if (goal > 0) return openSetAmount(series.id, cell.date)
+    if (avoid) return act(pickDay(series.id, cell.date, cell.state === 'slipped' ? 'clear' : 'slipped'))
     act(pickDay(series.id, cell.date, kept ? 'clear' : 'done'))
   }
   return (
     <button type="button" onClick={tap} aria-label={name} aria-pressed={goal > 0 ? undefined : kept} tabIndex={isToday ? 0 : -1}
-      data-board-cell={cell.date} data-state={cell.state} data-check-in={isToday ? series.id : undefined} data-kept={kept || undefined}
+      data-board-cell={cell.date} data-state={state} data-check-in={isToday ? series.id : undefined} data-kept={kept || undefined}
       className="touch-target relative flex h-9 w-9 @[44rem]:h-11 @[44rem]:w-11 items-center justify-center rounded-full hover:bg-sunken focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus dark:hover:bg-raised">
-      <DayMark state={later ? 'pending' : cell.state} later={later} share={share} size="lg" />
+      <DayMark state={later ? 'pending' : state} later={later} share={share} size="lg" />
       {note && <span aria-hidden className="absolute bottom-1 h-1 w-1 rounded-full bg-accent" data-note-mark={cell.date} />}
     </button>
   )
@@ -75,19 +79,16 @@ function BoardRow({ series, rows, today, opts, hue }: { series: Task; rows: read
   const goal = habitGoal(series)
   const facts = [series.habit_anchor, measureText(stats, series.habit_unit)].filter(Boolean).join(' · ')
   const streak = stats?.current ?? 0
-  const items = [
-    ...checkInItems(series, check, today),
-    { kind: 'action' as const, id: 'open', label: t('Open'), icon: 'panel-right' as const, onSelect: () => openHabit(series.id) },
-    { kind: 'action' as const, id: 'edit', label: t('Edit…'), icon: 'pencil' as const, onSelect: () => openHabitForm({ taskId: series.id }) },
-  ]
+  const items = habitActionItems(series, check, today)
   // Space checks in (Shift for the tiny version) and Enter opens the habit, as on the rows (habits-home D9).
   const onKey = (e: KeyboardEvent<HTMLLIElement>) => {
     if (e.target !== e.currentTarget) return
     if (e.key === 'Enter') { e.preventDefault(); openHabit(series.id); return }
     if (e.key !== ' ') return
     e.preventDefault()
+    if (isAvoidHabit(series)) { act(onCheck(series, check, today)); return }
     if (check === 'kept' && e.shiftKey) return
-    act(check === 'kept' || !e.shiftKey ? onCheck(series, check) : checkInWithUndo(series.id, true))
+    act(check === 'kept' || !e.shiftKey ? onCheck(series, check, today) : checkInWithUndo(series.id, true))
   }
   return (
     <li tabIndex={0} onKeyDown={onKey} data-hue={hue} data-habit-row={series.id} data-board-row={series.id}

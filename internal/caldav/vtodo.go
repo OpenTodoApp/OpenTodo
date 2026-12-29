@@ -67,9 +67,12 @@ type Task struct {
 	DependsOn   []string
 	CreatedAt   int64
 	CompletedAt *int64
-	Recurrence  string // canonical rule or ""
-	Extra       string // ical_extra: unmapped content lines, unfolded, CRLF separated
-	Modified    int64  // greatest field timestamp: LAST-MODIFIED and DTSTAMP
+	// Skipped marks a completed task closed as won't do (OpenSpec change
+	// wont-do, D6): served as STATUS:CANCELLED.
+	Skipped    bool
+	Recurrence string // canonical rule or ""
+	Extra      string // ical_extra: unmapped content lines, unfolded, CRLF separated
+	Modified   int64  // greatest field timestamp: LAST-MODIFIED and DTSTAMP
 	// EstimateMinutes is served as ESTIMATED-DURATION when positive, and
 	// Reminders as VALARMs (OpenSpec change caldav-interop).
 	EstimateMinutes int
@@ -153,9 +156,12 @@ type Inbound struct {
 	// Energy comes from X-OPENTODO-ENERGY (task-energy): a known level, else
 	// nil. EnergySent is true when the property was there at all, so a VTODO
 	// without it can clear a served energy while an unknown value leaves it.
-	Energy      *string
-	EnergySent  bool
-	Completed   bool
+	Energy     *string
+	EnergySent bool
+	Completed  bool
+	// Cancelled is STATUS:CANCELLED (wont-do D6): Completed too, closed as
+	// won't do.
+	Cancelled   bool
 	CompletedAt *int64 // the COMPLETED time when the client sent one
 	Categories  []string
 	ParentUID   string
@@ -207,15 +213,15 @@ func AppToICalPriority(p int) int {
 	return 0
 }
 
-// ICalToAppPriority is the inbound table: 1–3→1, 4–6→2, 7–9→3, 0 or anything
-// else→4.
+// ICalToAppPriority is the inbound table, RFC 5545's high, medium and low:
+// 1–4→1, 5→2, 6–9→3, 0 or anything else→4.
 func ICalToAppPriority(p int) int {
 	switch {
-	case p >= 1 && p <= 3:
+	case p >= 1 && p <= 4:
 		return 1
-	case p >= 4 && p <= 6:
+	case p == 5:
 		return 2
-	case p >= 7 && p <= 9:
+	case p >= 6 && p <= 9:
 		return 3
 	}
 	return 4
@@ -410,12 +416,18 @@ func Encode(t Task) []byte {
 		add("PRIORITY", strconv.Itoa(p))
 	}
 	completed := t.CompletedAt != nil
-	if completed {
+	switch {
+	case completed && t.Skipped:
+		// Won't do (wont-do D6): cancelled, with the time it was closed.
+		add("STATUS", "CANCELLED")
+		add("COMPLETED", utcStamp(*t.CompletedAt))
+		extra = dropTopLevel(extra, "STATUS", "COMPLETED", "PERCENT-COMPLETE")
+	case completed:
 		add("STATUS", "COMPLETED")
 		add("COMPLETED", utcStamp(*t.CompletedAt))
 		add("PERCENT-COMPLETE", "100")
 		extra = dropTopLevel(extra, "STATUS", "COMPLETED", "PERCENT-COMPLETE")
-	} else if !hasTopLevel(extra, "STATUS") {
+	case !hasTopLevel(extra, "STATUS"):
 		add("STATUS", "NEEDS-ACTION")
 	}
 	if len(t.Categories) > 0 {

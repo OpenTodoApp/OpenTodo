@@ -155,9 +155,9 @@ func TestFeedPagesMatchWholeHistory(t *testing.T) {
 				open := func(upTo int64) (*opsync.FeedReader, error) {
 					return se.alice.sync.FeedReader(ctx, c.uid, c.project, upTo)
 				}
-				f := feedFilter{actor: c.actor, kinds: map[string]bool{}, from: math.MinInt64, to: math.MaxInt64}
+				f := feedFilter{Actor: c.actor, Kinds: map[string]bool{}, From: math.MinInt64, To: math.MaxInt64}
 				if c.kind != "" {
-					f.kinds[c.kind] = true
+					f.Kinds[c.kind] = true
 				}
 				got, gotNext, _, err := feedPage(ctx, open, f, cursor, limit)
 				if err != nil {

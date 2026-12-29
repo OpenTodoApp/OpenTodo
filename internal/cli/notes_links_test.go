@@ -77,3 +77,62 @@ func TestNotesLinksEncrypted(t *testing.T) {
 		t.Fatalf("unlocked linked_from = %+v", v.LinkedFrom)
 	}
 }
+
+// people-in-notes: a note's links to people, and the notes about someone.
+func TestNotesLinksToPeople(t *testing.T) {
+	h := newHarness(t)
+	h.loginAdmin()
+	ada := strings.TrimSpace(h.mustRun("people", "add", "Ada Rossi"))
+	h.put("note", "lunch001", map[string]any{"title": "Lunch in May", "description": "With [Ada](?person=" + ada + ") and [Bo](?person=gone)", "labels": []string{}, "project_id": nil, "deleted_at": nil})
+
+	v := linksOf(t, h.mustRun("notes", "links", "Lunch", "--json"))
+	if len(v.Links) != 2 || v.Links[0] != (noteLinkOut{"person", ada, "Ada Rossi", true}) || v.Links[1] != (noteLinkOut{"person", "gone", "Bo", false}) {
+		t.Fatalf("links = %+v", v.Links)
+	}
+	out := h.mustRun("people", "notes", "Ada", "Rossi", "--json")
+	var notes personNotesOut
+	if err := json.Unmarshal([]byte(out), &notes); err != nil || notes.ID != ada || len(notes.LinkedFrom) != 1 || notes.LinkedFrom[0] != (noteLinkedFrom{"note", "lunch001", "Lunch in May"}) {
+		t.Fatalf("people notes = %s, %v", out, err)
+	}
+	mustMatch(t, loadSchemas(t), "people notes", out, specOutput(t, "people notes"))
+	if got := h.mustRun("people", "notes", "Ada Rossi"); !strings.Contains(got, "Lunch in May") {
+		t.Fatalf("table = %q", got)
+	}
+	h.mustRun("people", "add", "Bo")
+	if got := h.mustRun("people", "notes", "Bo"); got != "No notes link to Bo.\n" {
+		t.Fatalf("nobody's notes = %q", got)
+	}
+	if code, _, _ := h.run("people", "notes"); code != ExitUsage {
+		t.Fatalf("without a name: exit %d", code)
+	}
+
+	// A token that may not read people still reads the note's links.
+	agent := h.apiJSON("POST", "/api/v1/tokens", map[string]any{"name": "agent", "scope": "read"})["secret"].(string)
+	h.setToken(agent)
+	if v := linksOf(t, h.mustRun("notes", "links", "Lunch", "--json")); len(v.Links) != 2 || v.Links[0] != (noteLinkOut{"person", ada, "Ada", false}) {
+		t.Fatalf("links for a read token = %+v", v.Links)
+	}
+	if code, _, _ := h.run("people", "notes", "Ada Rossi"); code != ExitNotPermitted {
+		t.Fatalf("people notes with a read token: exit %d", code)
+	}
+}
+
+func TestPeopleNotesEncrypted(t *testing.T) {
+	h := newHarness(t)
+	h.loginAdmin()
+	dek := seqBytes(0x40, 32)
+	h.encrypted(1, dek)
+	s := func(entity, id, field, pt string) string { return h.seal(dek, entity, id, field, pt) }
+	h.put("person", "ada00001", map[string]any{"name": s("person", "ada00001", "name", "Ada Rossi")})
+	h.put("note", "lunch001", map[string]any{"title": s("note", "lunch001", "title", "Lunch"), "description": s("note", "lunch001", "description", "[Ada](?person=ada00001)"), "labels": []string{}, "project_id": nil, "deleted_at": nil})
+	if code, out, _ := h.run("people", "notes", "ada00001", "--json"); code != ExitNotPermitted || !strings.Contains(out, `"code":"encryption_enabled"`) {
+		t.Fatalf("locked: %d %s", code, out)
+	}
+	h.mustRun("encryption", "unlock", "--passphrase-file", h.passphraseFile())
+	if got := h.mustRun("people", "notes", "Ada Rossi"); !strings.Contains(got, "Lunch") {
+		t.Fatalf("unlocked = %q", got)
+	}
+	if v := linksOf(t, h.mustRun("notes", "links", "Lunch", "--json")); len(v.Links) != 1 || v.Links[0] != (noteLinkOut{"person", "ada00001", "Ada Rossi", true}) {
+		t.Fatalf("links = %+v", v.Links)
+	}
+}

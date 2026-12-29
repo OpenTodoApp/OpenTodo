@@ -22,9 +22,10 @@ The **Project** menu at the top right of a project lets you:
 - **Rename** it,
 - choose its colour and icon with **Appearance…** (**No icon** keeps the dot),
 - **Pin to sidebar**, which adds it to **Favourites** (see below),
-- **Move to…** another project, or back to the top level; <kbd>m</kbd> opens the menu straight at this step.
+- **Move to…** another project, or back to the top level (<kbd>m</kbd>),
 - choose a **Flow…** ([flows](project-flows.md)), **Review every…** or **Put in maintenance** ([intervals](review-intervals.md)),
 - make it a [reusable list](reusable-lists.md) with **Reusable list…**,
+- **Collapse all subtasks** and **Expand all subtasks**,
 - **Archive…** it: it and its sub-projects leave the sidebar, every task kept,
 - **Delete project…**, which moves it to the Trash.
 
@@ -54,7 +55,7 @@ Sub-projects work like folders: "Work" can hold "Q4 launch", whose page links ba
 
 **Duplicate…** in a project's menu makes a copy with the same sections, sub-projects and open tasks. Choose a parent and, optionally, a **Start on** day to shift every due date so the earliest lands on it. Completed tasks, comments, reminders and assignees aren't copied. You can duplicate any project you see; the copy is yours.
 
-To duplicate one task with its open subtasks, select it and press <kbd>Shift</kbd>+<kbd>D</kbd>, or choose **Duplicate** in its row's or panel's **⋯** menu. The copy appears below it, selected. To reuse a project later, save it as a [template](import-export.md#templates).
+To duplicate one task with its open subtasks, select it and press <kbd>Shift</kbd>+<kbd>D</kbd>, or choose **Duplicate** in its row's or panel's **⋯** menu. The copy, links included, appears below it, selected. To reuse a project, save it as a [template](import-export.md#templates).
 
 ## When a project is done
 

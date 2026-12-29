@@ -192,6 +192,18 @@ function leadingMonthDayAt(tokens: readonly Token[], i: number, v: Vocabulary, c
   return ofm ? { n: j + md.n + ofm - i, day: md.day } : null
 }
 
+/**
+ * A leading ordinal with a recurring "of every month" tail ("last friday of every month",
+ * "le dernier jour de chaque mois"): the pattern "every" would take. "of the month" is one date.
+ */
+function leadingOrdinalAt(tokens: readonly Token[], i: number, v: Vocabulary, ctx: DateContext): { n: number; pattern: string } | null {
+  let j = i + monthDayOnAt(tokens, i, v)
+  j += phraseAt(tokens, j, v.ordinalArticles, `${v.code}:ordart`)
+  const p = patternAt(tokens, j, v, ctx)
+  const ofm = p?.monthly ? phraseAt(tokens, j + p.n, recurringOfMonthList(v), `${v.code}:recofmonth`) : 0
+  return p && ofm ? { n: j + p.n + ofm - i, pattern: p.pattern } : null
+}
+
 /** An ordinal at i: a day number with a suffix ("2nd", "15.", "3º", "15e", "15-го", "15'inde") or an ordinal word. */
 function ordinalAt(tokens: readonly Token[], i: number, v: Vocabulary): { n: number; value: number } | null {
   const t = tokens[i]
@@ -211,20 +223,22 @@ function patternAt(tokens: readonly Token[], k: number, v: Vocabulary, ctx: Date
   const number = token && !token.quoted
     ? (v.dottedIntervalCounts && anyUnitAt(tokens, k + 1, v) ? token.norm.replace(/\.$/, '') : token.norm)
     : ''
-  const count = /^\d{1,3}$/.test(number) ? Number(number) : 0
-  const unit = recUnitAt(tokens, k + (count ? 1 : 0), v)
+  const spelled = v.countWords && lookupAt(tokens, k, v.countWords, `${v.code}:count`)
+  const count = /^\d{1,3}$/.test(number) ? Number(number) : spelled?.value || 0
+  const skip = count ? (spelled?.n ?? 1) : 0
+  const unit = recUnitAt(tokens, k + skip, v)
   if (unit) {
     if (!count && unit.unit === 'day' && v.cardinalMonthDays) {
       const md = monthDayNumberAt(tokens, k + unit.n, v, ctx, true)
       if (md && monthDayEndsAt(tokens, k + unit.n + md.n, v, ctx)) return { n: unit.n + md.n, pattern: dayPattern(md.day), monthly: true }
     }
-    const n = (count ? 1 : 0) + unit.n
+    const n = skip + unit.n
     const pattern = count && count !== 1 ? `${count} ${unit.unit}s` : unit.unit
     const on = unit.unit === 'week' ? weeksOnAt(tokens, k + n, v) : null
     if (on) return { n: n + on.n, pattern: `${pattern} on ${on.days}`, monthly: false }
     return { n, pattern, monthly: false }
   }
-  if (count && anyUnitAt(tokens, k + 1, v)) return null // "every 3 hours": not expressible
+  if (count && anyUnitAt(tokens, k + skip, v)) return null // "every 3 hours": not expressible
   // ordinal weekday: "2nd monday", "2e lundis", "segunda segunda-feira" (quick-add-nth-weekday D3)
   const nth = weekdayOrdinalAt(tokens, k, v, (w) => weekdayPluralAt(tokens, w, v) >= 0)
   if (nth) {
@@ -434,6 +448,8 @@ function ruleAt(tokens: readonly Token[], i: number, ctx: DateContext): Recurren
     if (other) consider(other.pattern, i + other.n)
     const lead = leadingMonthDayAt(tokens, i, v, ctx)
     if (lead) consider(dayPattern(lead.day), i + lead.n)
+    const ordinal = leadingOrdinalAt(tokens, i, v, ctx)
+    if (ordinal) consider(ordinal.pattern, i + ordinal.n)
     const one = lookupAt(tokens, i, v.everyOne, `${v.code}:every1`)
     if (one) {
       const tail = one.value === 'month' ? monthDayTailAt(tokens, i + one.n, v, ctx) : null

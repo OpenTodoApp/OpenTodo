@@ -9,7 +9,7 @@ import { firstLineOf } from '../../lib/noteCapture'
 import { Icon } from '../../ui'
 import { navigate } from '../router'
 
-export function NoteTabs({ current }: { current: string }) {
+export function NoteTabs({ current, hideAlone = false }: { current: string; /** The note page (notes-atlas D1): no row for the open note alone, its title is right below. */ hideAlone?: boolean }) {
   const ids = useSyncExternalStore(subscribeNoteTabs, noteTabs, noteTabs)
   const notes = useNoteRows()
   useEffect(() => openNoteTab(current), [current])
@@ -38,6 +38,7 @@ export function NoteTabs({ current }: { current: string }) {
     const next = shown[(at + dir + shown.length) % shown.length]
     open(next)
   }
+  if (hideAlone && shown.length < 2) return null
   return (
     <div role="tablist" aria-label={t('Open notes')} className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto" data-note-tabs>
       {shown.map((id, i) => {

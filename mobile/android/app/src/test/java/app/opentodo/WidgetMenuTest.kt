@@ -23,6 +23,14 @@ class WidgetMenuTest {
         assertEquals("/today", WidgetMenu.safePath(null, "/today"))
     }
 
+    @Test fun missingBoundsKeepTheMenuAccessibleAtTheUpperRight() {
+        assertEquals(760 to 64, WidgetMenu.popoverOrigin(
+            anchorLeft = 0, anchorTop = 0, anchorRight = 0, anchorBottom = 0,
+            menuWidth = 300, menuHeight = 240, screenWidth = 1080, screenHeight = 1920,
+            margin = 20, topInset = 44, bottomInset = 40, gap = 8,
+        ))
+    }
+
     @Test fun popoverAnchorsRightAlignedBelowButtonAndFlipsAboveNearBottom() {
         // Button at top-right of widget (x: 920..1000, y: 200..280) on 1080x2400 screen
         val (x1, y1) = WidgetMenu.popoverOrigin(

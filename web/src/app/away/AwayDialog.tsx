@@ -8,12 +8,13 @@ import type { AwaySeriesRow } from '../../lib/awayPlan'
 import { addDaysISO, formatDueLong } from '../../lib/dates'
 import { t } from '../../lib/i18n'
 import { useAction } from '../../lib/useAction'
-import { useLabels, useProjects } from '../../lib/localData'
+import { useLabels, useProjects, useWorkspaceState } from '../../lib/localData'
+import { workspaceLabel } from '../../lib/workspaces'
 import { Button, Combobox, Dialog, DialogFooter, Field, Input, LabelChip, SegmentedControl, Switch } from '../../ui'
 import { showUndoToast } from '../bulk/toastStore'
 import { useToday, useViewerZone } from '../useViews'
 
-type Pick = { id: string; name: string; color: string; kind: 'project' | 'label' }
+type Pick = { id: string; name: string; color: string; kind: 'project' | 'label' | 'workspace' }
 
 const actions = () => import('../../lib/awayActions')
 
@@ -39,10 +40,14 @@ export default function AwayDialog({ onDone }: { onDone: () => void }) {
   const { busy, act } = useAction()
   const projects = useProjects()
   const labels = useLabels()
+  // With more than one workspace, a whole one can be chosen too (away-workspace, GitHub issue #3206).
+  const workspaces = useWorkspaceState().list
+  const withWorkspaces = workspaces.length > 1
   const source = useMemo<Pick[]>(() => [
+    ...(withWorkspaces ? workspaces.map((w) => ({ id: `workspace:${w.id}`, name: workspaceLabel(w.name, w.default), color: w.color, kind: 'workspace' as const })) : []),
     ...projects.filter((p) => !p.deleted_at).map((p) => ({ id: `project:${p.id}`, name: p.name, color: p.color, kind: 'project' as const })),
     ...labels.filter((l) => !l.deleted_at).map((l) => ({ id: `label:${l.id}`, name: l.name, color: l.color, kind: 'label' as const })),
-  ], [projects, labels])
+  ], [projects, labels, workspaces, withWorkspaces])
   const error = rangeError(from, to)
   const input = useMemo<AwayInput>(() => ({
     from, to, quiet,
@@ -50,6 +55,7 @@ export default function AwayDialog({ onDone }: { onDone: () => void }) {
       all: false,
       projects: picked.filter((k) => k.startsWith('project:')).map((k) => k.slice(8)),
       labels: picked.filter((k) => k.startsWith('label:')).map((k) => k.slice(6)),
+      workspaces: picked.filter((k) => k.startsWith('workspace:')).map((k) => k.slice(10)),
     },
   }), [from, to, quiet, only, picked])
 
@@ -92,8 +98,9 @@ export default function AwayDialog({ onDone }: { onDone: () => void }) {
         </div>
         {only === 'only' && (
           <div className="space-y-2">
-            <Combobox label={t('Projects and labels')} placeholder={t('Search projects and labels')} source={source} multiple selected={picked}
-              getKey={(s) => s.id} getLabel={(s) => s.name} getSecondary={(s) => (s.kind === 'project' ? t('Project') : t('Label'))}
+            <Combobox label={withWorkspaces ? t('Workspaces, projects and labels') : t('Projects and labels')}
+              placeholder={withWorkspaces ? t('Search workspaces, projects and labels') : t('Search projects and labels')} source={source} multiple selected={picked}
+              getKey={(s) => s.id} getLabel={(s) => s.name} getSecondary={(s) => (s.kind === 'project' ? t('Project') : s.kind === 'label' ? t('Label') : t('Workspace'))}
               rankContext="away:scope" onPick={toggle} />
             {chosen.length > 0 && (
               <div className="flex flex-wrap gap-1" data-away-chosen>

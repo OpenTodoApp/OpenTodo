@@ -7,6 +7,7 @@ import (
 	"hash/fnv"
 	"maps"
 	"path"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -44,14 +45,32 @@ type view struct {
 	// notesDir reserves the root folder Notes/ for standalone notes
 	// (vault-notes D1): a top-level project with sub-projects gets "Notes 2".
 	notesDir bool
+	// format is how the vault's files are written (vault-silverbullet), and
+	// marks each task line's bullet and custom state (State.Marks).
+	format Format
+	marks  map[string]string
 }
 
 func newView(s Store, c Crypter, loc *time.Location, shared map[string]bool) *view {
 	return &view{s: s, c: c, loc: loc, undecryptable: map[string]bool{}, shared: shared}
 }
 
-// text reads a content string, decrypting a ciphertext value.
+// lineBreaksRe matches what becomes one space in a title or a name.
+var lineBreaksRe = regexp.MustCompile(`[\r\n]+`)
+
+// text reads a content string, decrypting a ciphertext value. A title or a
+// name is one line: a line break in it (a member of a shared project can set
+// any text) would write lines of its own into the person's files.
 func (v *view) text(entity, id, field string) string {
+	text := v.open(entity, id, field)
+	if field == "title" || field == "name" {
+		return lineBreaksRe.ReplaceAllLiteralString(text, " ")
+	}
+	return text
+}
+
+// open is a content string as it is stored, decrypted.
+func (v *view) open(entity, id, field string) string {
 	raw := v.s.Get(entity, id).Str(field)
 	if !e2ee.IsCiphertext(raw) {
 		return raw
@@ -123,8 +142,11 @@ func SafeName(name string) string {
 
 // Layout places every live project in a file (design D3): `<name>.md`, and a
 // project with live sub-projects as the folder note `<name>/<name>.md` with
-// its children inside. Names clash case-insensitively inside one folder and get
-// a numeric suffix in (position, id) order. The Inbox is `Inbox.md`.
+// its children inside. In the SilverBullet format the file stays `<name>.md`
+// and its children are in the folder `<name>/` beside it, so the page keeps
+// its name when sub-projects come and go (vault-silverbullet). Names clash
+// case-insensitively inside one folder and get a numeric suffix in (position,
+// id) order. The Inbox is `Inbox.md`.
 func (v *view) Layout() map[string]string {
 	out := map[string]string{"": InboxFile}
 	children := map[string][]string{}
@@ -143,17 +165,25 @@ func (v *view) Layout() map[string]string {
 			base := SafeName(v.text("project", id, "name"))
 			name := base
 			reserved := func(name string) bool {
-				return v.notesDir && dir == "" && len(children[id]) > 0 && strings.EqualFold(name, NotesDir)
+				if dir != "" || len(children[id]) == 0 {
+					return false
+				}
+				return v.notesDir && strings.EqualFold(name, NotesDir) || v.format.sb() && strings.EqualFold(name, LibraryDir)
 			}
 			for n := 2; taken[strings.ToLower(name)] || reserved(name); n++ {
 				name = base + " " + strconv.Itoa(n)
 			}
 			taken[strings.ToLower(name)] = true
-			if len(children[id]) > 0 {
+			switch {
+			case len(children[id]) > 0 && v.format.sb():
+				sub := path.Join(dir, name)
+				out[id] = path.Join(dir, name+".md")
+				place(id, sub, map[string]bool{})
+			case len(children[id]) > 0:
 				sub := path.Join(dir, name)
 				out[id] = path.Join(sub, name+".md")
 				place(id, sub, map[string]bool{strings.ToLower(name): true})
-			} else {
+			default:
 				out[id] = path.Join(dir, name+".md")
 			}
 		}
@@ -230,9 +260,18 @@ func ruleFromFile(text string) (string, error) {
 func (v *view) line(id string, labels map[string]string, extra string) Line {
 	r := v.s.Get("task", id)
 	l := Line{ID: id, Title: v.text("task", id, "title"), Trailing: extra, ReadOnly: map[string]string{}, Has: map[string]bool{}}
+	if v.format.sb() {
+		l.Bullet, l.State, _ = strings.Cut(v.marks[id], "|")
+	}
 	if r.Set("completed_at") {
 		l.Done = true
-		l.DoneDate = v.localDate(r.Num("completed_at"))
+		// Won't do is written `- [-] … ❌ <date>` (wont-do D5); the SilverBullet
+		// format has no such box and keeps `[x]`.
+		if r.Bool("skipped") && r.Str("series_id") == "" && !v.format.sb() {
+			l.Cancelled, l.CancelDate = true, v.localDate(r.Num("completed_at"))
+		} else {
+			l.DoneDate = v.localDate(r.Num("completed_at"))
+		}
 	}
 	if d := r.DueOf(); d != nil {
 		l.Due = d.Date

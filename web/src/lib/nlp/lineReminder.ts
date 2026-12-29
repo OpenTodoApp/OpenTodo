@@ -7,7 +7,7 @@
 import { duePhrase } from './lineDue'
 import { parse, type ParseContext } from './parse'
 import { describeOffset, type ReminderPhrase } from './reminders'
-import { activeLanguages, VOCABULARIES } from './vocab'
+import { VOCABULARIES, vocabularyLanguages } from './vocab'
 import type { Vocabulary } from './vocab'
 
 type Context = Omit<ParseContext, 'dismissed'>
@@ -63,7 +63,7 @@ function findPhrase(r: ReminderPhrase, ctx: Context): string | null {
     const p = parse(`x ${phrase}`, { ...ctx, dismissed: [] })
     return p.title === 'x' && p.reminders.length === 1 && sameReminder(p.reminders[0], r)
   }
-  for (const code of activeLanguages(ctx.languages)) {
+  for (const code of vocabularyLanguages(ctx.languages)) {
     const v = VOCABULARIES[code]
     for (const body of bodies(r, v, ctx)) {
       for (const word of v.remindWords) {
@@ -77,7 +77,7 @@ function findPhrase(r: ReminderPhrase, ctx: Context): string | null {
 
 /** The reminder word that starts a phrase typed by hand (Custom…), in the line's first language. */
 export function reminderWord(ctx: Context): string {
-  return VOCABULARIES[activeLanguages(ctx.languages)[0]].remindWords[0]
+  return VOCABULARIES[vocabularyLanguages(ctx.languages)[0]].remindWords[0]
 }
 
 /**

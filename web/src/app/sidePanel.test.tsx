@@ -60,7 +60,7 @@ const row = (title: string) => [...document.querySelectorAll<HTMLElement>('li[da
 const here = () => document.activeElement ?? document.body
 
 async function list(route: ListRoute, panel = true) {
-  if (panel) await setTaskOpen('panel')
+  await setTaskOpen(panel ? 'panel' : 'page')
   const project = route.view === 'project' ? route.id : null
   const due = route.view === 'today' ? { due: { date: logicalToday() } } : {}
   const a = await createTask({ title: 'Order the tiles', project_id: project, ...due })
@@ -72,14 +72,15 @@ async function list(route: ListRoute, panel = true) {
 }
 
 describe('the preference', () => {
-  it('reads empty and unknown values as the page', () => {
-    expect(readTaskOpen(null)).toBe('page')
-    expect(readTaskOpen({ task_open: '' })).toBe('page')
+  it('reads empty as the side panel and unknown values as the page (calm-precise-desktop D6)', () => {
+    expect(readTaskOpen(null)).toBe('panel')
+    expect(readTaskOpen({ task_open: '' })).toBe('panel')
     expect(readTaskOpen({ task_open: 'sideways' })).toBe('page')
     expect(readTaskOpen({ task_open: 'panel' })).toBe('panel')
+    expect(readTaskOpen({ task_open: 'page' })).toBe('page')
   })
 
-  it('keeps the page by default: Enter opens the task page and nothing docks', async () => {
+  it('"As a page" keeps the page: Enter opens the task page and nothing docks', async () => {
     const { r } = await list({ view: 'today' }, false)
     expect(emptyPane()).toBeNull()
     await key(document.body, 'j')
@@ -91,6 +92,21 @@ describe('the preference', () => {
 })
 
 describe('the side panel', () => {
+  it('by default takes no room until a task is chosen, then docks it (calm-panel-room)', async () => {
+    viewport(1500)
+    const a = await createTask({ title: 'Order the tiles', due: { date: logicalToday() } })
+    await createTask({ title: 'Call the plumber', due: { date: logicalToday() } })
+    const r = await render(<><TaskListView route={{ view: 'today' }} /><PanelHost user={{ id: 'me' }} /></>)
+    await waitFor(() => document.querySelectorAll('li[data-task-id]').length === 2, 'two rows')
+    await flush()
+    expect((await db.userPrefs.get('me'))?.task_open ?? '').toBe('')
+    expect(emptyPane()).toBeNull()
+    expect(docked()).toBeNull()
+    await click(row('Order the tiles').querySelector<HTMLElement>('[data-row-open]')!)
+    await waitFor(() => docked() === a, 'the chosen task beside the list')
+    await r.unmount()
+  })
+
   it('shows "No task selected", then follows the cursor', async () => {
     const { a, b, r } = await list({ view: 'today' })
     // The choice is an ordinary op on the user's prefs row, so it syncs (D1).
@@ -159,6 +175,8 @@ describe('the side panel', () => {
     const body = document.querySelector<HTMLElement>('[data-detail-variant="panel"] [data-panel-body]')!
     expect(body.className).toMatch(/\boverflow-y-auto\b/)
     expect(body.className).toMatch(/\brelative\b/)
+    // The same thin scrollbar as the sidebar and the page (consistent-scrollbars).
+    expect(body.classList.contains('ui-scroller')).toBe(true)
     await r.unmount()
   })
 

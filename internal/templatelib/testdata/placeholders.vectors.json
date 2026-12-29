@@ -4,6 +4,9 @@
     {"name": "a meeting note, day-month", "title": "Meeting {{date}}", "text": "## Attendees\n\n## Notes\n\n## Actions\n- [ ] ",
       "context": {"date": "2026-11-12", "time": "09:05", "order": "DM", "hour12": false, "lang": "en"},
       "want_title": "Meeting 12/11/2026", "want_text": "## Attendees\n\n## Notes\n\n## Actions\n- [ ] "},
+    {"name": "day-month with dots whatever the language (#3733)", "title": "Meeting {{date}}", "text": "",
+      "context": {"date": "2026-11-12", "time": "09:05", "order": "D.M", "hour12": false, "lang": "en"},
+      "want_title": "Meeting 12.11.2026", "want_text": ""},
     {"name": "month-day, 12-hour clock, the weekday and the title in the text", "title": "{{weekday}} log", "text": "# {{title}}\nStarted at {{time}} on {{date}}.",
       "context": {"date": "2026-11-13", "time": "13:30", "order": "MD", "hour12": true, "lang": "en"},
       "want_title": "Friday log", "want_text": "# Friday log\nStarted at 1:30 PM on 11/13/2026."},
@@ -28,6 +31,9 @@
     {"name": "Czech, month-day keeps the slash", "title": "{{weekday}} {{date}}", "text": "",
       "context": {"date": "2026-11-16", "time": "10:00", "order": "MD", "hour12": false, "lang": "cs"},
       "want_title": "pondělí 11/16/2026", "want_text": ""},
+    {"name": "Catalan", "title": "{{weekday}} {{date}}", "text": "",
+      "context": {"date": "2026-11-16", "time": "10:00", "order": "DM", "hour12": false, "lang": "ca"},
+      "want_title": "dilluns 16/11/2026", "want_text": ""},
     {"name": "Chinese", "title": "{{weekday}}", "text": "{{title}}",
       "context": {"date": "2026-11-14", "time": "10:00", "order": "YMD", "hour12": false, "lang": "zh"},
       "want_title": "星期六", "want_text": "星期六"},
@@ -42,7 +48,7 @@
       "want_title": "Standup 16/11/2026", "want_text": ""}
   ],
   "order": [
-    {"date_format": "day-month", "lang": "en", "order": "DM"}, {"date_format": "month-day", "lang": "it", "order": "MD"},
+    {"date_format": "day-month", "lang": "en", "order": "DM"}, {"date_format": "day-month-dots", "lang": "en", "order": "D.M"}, {"date_format": "month-day", "lang": "it", "order": "MD"},
     {"date_format": "iso", "lang": "en", "order": "YMD"}, {"date_format": "system", "lang": "en", "order": "MD"},
     {"date_format": "system", "lang": "zh", "order": "YMD"}, {"date_format": "system", "lang": "ja", "order": "YMD"}, {"date_format": "system", "lang": "ar", "order": "DM"}, {"date_format": "system", "lang": "fr", "order": "DM"}
   ]

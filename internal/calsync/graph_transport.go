@@ -164,7 +164,7 @@ func (t *graphTransport) fetch(ctx context.Context, _ string, ids []string) (map
 // their occurrences.
 func (t *graphTransport) window(ctx context.Context, cal string, win calfeed.Window) ([]remote, error) {
 	next := calendarPath(cal) + "/calendarView?" + query(url.Values{"startDateTime": {graphStamp(win.From)}, "endDateTime": {graphStamp(win.To)},
-		"$top": {"250"}, "$expand": {expandProperty}})
+		"$top": {"250"}, "$select": {viewSelect}, "$expand": {expandProperty}})
 	var out []remote
 	for page := 0; next != ""; page++ {
 		if page >= maxGraphPages {

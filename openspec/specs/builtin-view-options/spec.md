@@ -8,10 +8,10 @@ Lets a person change how Today, Upcoming and the Inbox are laid out (row layout,
 ### Requirement: Display options on Today, Upcoming and the Inbox
 Today, Upcoming and the Inbox SHALL offer the display panel of saved views (OpenSpec `custom-views` "Display panel") from a display button among the header's actions, and below 768 px in the phone bar's slot that project and label pages use. The panel SHALL show only these parts:
 - **Today:** Rows (One line, Detailed); Group by: Time of day (default), Project, Deadline, Priority, Label or None; Order by: Due date (default), Priority, Created, Deadline, Title, Manual order or a sortable Number or Date custom field; the direction under More options (ascending by default); Completed tasks: Hide or Show (see "Completed tasks on Today"); Nest subtasks (off by default).
-- **Upcoming:** Rows; Later days: Summarised (default) or In full (see "Calm Upcoming"); Order by with the same choices as Today, Manual order included; the direction; Nest subtasks. No Group by.
-- **Inbox:** Rows; Group by: Section (default; the Inbox's own sections, read as None while it has none), None, Due date, Deadline, Priority or Label; Order by: Manual order (default), Priority, Due date, Created, Deadline or Title; the direction. No Nest subtasks, because the Inbox always shows subtasks under their parent.
+- **Upcoming:** Rows; Later days: Summarised (default) or In full (see "Calm Upcoming"); Order by with the same choices as Today, Manual order included; the direction; Completed tasks: Hide or Show (default); Nest subtasks. No Group by.
+- **Inbox:** Rows; Group by: Section (default; the Inbox's own sections, read as None while it has none), None, Due date, Deadline, Priority or Label; Order by: Manual order (default), Priority, Due date, Created, Deadline or Title; the direction; Completed tasks: Hide or Show (default). No Nest subtasks, because the Inbox always shows subtasks under their parent.
 
-Each of the three SHALL offer **Show on rows**, as a project page does (GitHub issue #2263), kept in its own synced preference. None of the three SHALL offer Layout, and Upcoming and the Inbox SHALL not offer Completed tasks. Today SHALL offer Manual order under every grouping, and Upcoming SHALL offer it too (see "Manual order of the day"). A stored order this build does not know SHALL read as the view's default. A choice SHALL apply at once. Rows SHALL show the account's row layout until the view has its own choice. Custom-field orders SHALL be matched and sorted as on a label page (OpenSpec `list-display-options` "Display options on project and label pages").
+Each of the three SHALL offer **Show on rows**, as a project page does (GitHub issue #2263), kept in its own synced preference. None of the three SHALL offer Layout. Completed tasks SHALL decide whether the list ends with its completed tasks (OpenSpec `task-list-presentation` "Completed tasks at the end of every list"). Today SHALL offer Manual order under every grouping, and Upcoming SHALL offer it too (see "Manual order of the day"). A stored order this build does not know SHALL read as the view's default. A choice SHALL apply at once. Rows SHALL show the account's row layout until the view has its own choice. Custom-field orders SHALL be matched and sorted as on a label page (OpenSpec `list-display-options` "Display options on project and label pages").
 
 #### Scenario: Today's choices
 - **WHEN** the user opens Display options on Today
@@ -19,25 +19,25 @@ Each of the three SHALL offer **Show on rows**, as a project page does (GitHub i
 
 #### Scenario: Upcoming has no grouping
 - **WHEN** the user opens Display options on Upcoming
-- **THEN** the panel shows Rows, Later days with Summarised chosen, Order by with Manual order among its choices, More options and Nest subtasks, and no Group by or Completed tasks
+- **THEN** the panel shows Rows, Later days with Summarised chosen, Order by with Manual order among its choices, More options, Completed tasks with Show chosen and Nest subtasks, and no Group by
 
 #### Scenario: Inbox's choices
 - **WHEN** the user opens Display options on the Inbox
-- **THEN** Group by offers Section, None, Due date, Deadline, Priority and Label with Section chosen, Order by offers Manual order first, and no Nest subtasks switch is shown
+- **THEN** Group by offers Section, None, Due date, Deadline, Priority and Label with Section chosen, Order by offers Manual order first, Completed tasks has Show chosen, and no Nest subtasks switch is shown
 
 #### Scenario: Phone
 - **WHEN** the user opens Today on a 375 px screen
 - **THEN** the display button is in the bar's slots, and the panel opens as a bottom sheet
 
 ### Requirement: Defaults are each view as before
-With every option at its default, Today, Upcoming and the Inbox SHALL list the same tasks, in the same groups, in the same order, with the same rows as before this change. Opening a view or its panel SHALL write nothing.
+With every option at its default, Today, Upcoming and the Inbox SHALL list the same open tasks, in the same groups, in the same order, with the same rows as before these options existed, and SHALL end with their completed tasks in one folded group (OpenSpec `task-list-presentation` "Completed tasks at the end of every list"; Done today on Today). Opening a view or its panel SHALL write nothing.
 
 #### Scenario: Existing account after the upgrade
 - **WHEN** a user who had the app before this change opens Today, Upcoming and the Inbox
-- **THEN** each shows the same groups, order and rows as before, and no operation is written
+- **THEN** each shows the same open tasks in the same groups, order and rows as before, with a folded group of completed tasks at the end, and no operation is written
 
 ### Requirement: What each view keeps
-Display options SHALL change how a view lays out its tasks and never which tasks it lists, except Today's Completed tasks, which shows or hides the Done today group. Each view's task count, its sidebar count, the icon badge and the day page's briefing SHALL be unchanged by them. The Today and Upcoming duration filter, Upcoming's query filter, leaving out tasks assigned to someone else, Show calendar events and Start with Today SHALL work as before under any option.
+Display options SHALL change how a view lays out its tasks and never which tasks it lists, except Completed tasks, which shows or hides the group of completed tasks at the end and changes no count. Each view's task count, its sidebar count, the icon badge and the day page's briefing SHALL be unchanged by them. The Today and Upcoming duration filter, Upcoming's query filter, leaving out tasks assigned to someone else, Show calendar events and Start with Today SHALL work as before under any option.
 
 In Today, the chosen grouping SHALL lay out only the day's own tasks, which Time of day shows under Today, Morning, Afternoon and This Evening. **Earlier** SHALL stay the first group with its actions. **Blocked**, **Waiting for a slot** and **Done today** SHALL stay at the end, in that order, folded as before. The chosen order SHALL apply within Earlier, within each chosen group and within Blocked. Waiting for a slot SHALL keep its fill order, and Done today SHALL stay newest first. Grouping by Project, Deadline, Priority or Label SHALL use the headings and order of a saved view's grouping, listing each task once (a task with several labels under the first of them in label order). Under Group by Deadline, the group of passed deadlines SHALL be headed "Deadline passed" (OpenSpec `task-list-presentation` "Words for tasks that are late"). Under Group by Project, rows SHALL leave out the project their heading names. Under any grouping other than Time of day, a task's part of the day SHALL show on its row. Time of day's headings SHALL take day-part drops. Today under Project grouping SHALL take project drops as specified in OpenSpec manual-ordering. Manual order SHALL apply to the day's own groups under every grouping, and to the Today portion of Upcoming when Today is under Manual order. While it is selected, Earlier and Blocked SHALL use Today's default order.
 
@@ -133,7 +133,7 @@ A contextual row SHALL show its own future date information when present, have a
 - **THEN** the one ordinary task row replaces the contextual row and the count follows normal Today membership, with the date change and result following the existing sync behavior
 
 ### Requirement: Reset
-On Today, Upcoming and the Inbox, while any option differs from that view's default, the panel SHALL end with **Reset**, which puts every option of that view back to its default at once. The Reset button SHALL not be shown while the view is at its defaults. After Reset, focus SHALL move to the panel's first control. Reset SHALL change only the view it is used on. Reset on Today SHALL clear its saved manual order and its stored Completed tasks choice, which then reads as the mode's default. Because that default follows the mode, Reset SHALL be offered on Today while Completed tasks reads differently from the mode's default (as while a manual order is saved), and SHALL not be offered for a stored choice that equals the default, such as Done today shown in a method mode.
+On Today, Upcoming and the Inbox, while any option differs from that view's default, the panel SHALL end with **Reset**, which puts every option of that view back to its default at once. The Reset button SHALL not be shown while the view is at its defaults. After Reset, focus SHALL move to the panel's first control. Reset SHALL change only the view it is used on. Reset on Today SHALL clear its saved manual order and its stored Completed tasks choice, and on Upcoming and the Inbox the stored Completed tasks choice, which then reads as shown. Reset SHALL be offered while completed tasks are hidden (on Today also while a manual order is saved), and SHALL not be offered for a stored choice that equals the default.
 
 #### Scenario: Back to the default
 - **WHEN** Today is grouped by project, ordered by title and nests subtasks, and the user chooses Reset
@@ -144,11 +144,11 @@ On Today, Upcoming and the Inbox, while any option differs from that view's defa
 - **THEN** the Inbox stays ordered by priority
 
 #### Scenario: Completed tasks back to the mode's default
-- **WHEN** a user in "Simple lists" chose Completed tasks: Show on Today and chooses Reset
-- **THEN** Done today is hidden again, the stored choice is empty, and Reset is no longer shown
+- **WHEN** a user chose Completed tasks: Hide on Today and chooses Reset
+- **THEN** Done today is shown again, the stored choice is empty, and Reset is no longer shown
 
 #### Scenario: A stored choice equal to the default
-- **WHEN** a user in "Full Open Loops method" once switched Done today off and on again, so the stored choice reads Show, and opens Display options on Today with every other option at its default
+- **WHEN** a user once hid Done today and showed it again, so the stored choice reads Show, and opens Display options on Today with every other option at its default
 - **THEN** the panel shows Completed tasks: Show and no Reset
 
 ### Requirement: Built-in view options are stored per view and synced
@@ -250,7 +250,7 @@ A drop at a line between the rows of another group SHALL write that group's valu
 - in Today grouped by Time of day, in another part, the part (`day_part` and `evening`), keeping any due time;
 - in Today grouped by Project, as OpenSpec manual-ordering "Project-group drops in Today".
 
-Under Deadline, Priority, Label or None, a drop SHALL stay within the task's group, so a drop never changes a deadline. A task with a due time SHALL not be dropped into the group of tasks with no part, since its time places it. Earlier, Blocked, Waiting for a slot, Done today and, with Start with Today on, Upcoming's Today groups SHALL take no drop line. A date or part changed any other way SHALL keep the task's place in the list. A move SHALL drop completed and deleted ids from the list. Each move SHALL be applied locally first, work offline and converge by last-writer-wins on the whole list, as a saved view's manual order does; a date or part in the same batch converges per field. Reset of Today's display options SHALL clear the list. Viewers of a shared project SHALL be able to order their own day, because the list is theirs, and SHALL not change a date or part by a drop.
+Under Deadline, Priority, Label or None, a drop SHALL stay within the task's group, so a drop never changes a deadline. A task with a due time SHALL not be dropped into the group of tasks with no part, since its time places it. Blocked, Waiting for a slot and Done today SHALL take no drop line, and Earlier SHALL take none either; a task dragged from Today's Earlier to a line of the day's own groups SHALL be planned for today as a drop on today's day group plans it (its date, keeping its time and zone; a task listed by a passed deadline keeps the deadline), with that group's part, in the same batch with one Undo (GitHub issue #3487). A drop on the heading of Today, Morning, Afternoon or This Evening SHALL write that part, with day parts on or off, and SHALL also plan a task from Earlier for today; a series whose today is already taken by one of its records SHALL be refused there as on a day. With Start with Today on, Upcoming's Today groups (Today, Morning, Afternoon, This Evening, and the groups of another grouping chosen for Today except Project) SHALL be part of the day order: under Upcoming's Manual order they SHALL list their tasks in the day order, and a line there SHALL write today's date for a task from another day and, in Today, Morning, Afternoon or This Evening, that group's part (GitHub issue #3429). A date or part changed any other way SHALL keep the task's place in the list. A move SHALL drop completed and deleted ids from the list. Each move SHALL be applied locally first, work offline and converge by last-writer-wins on the whole list, as a saved view's manual order does; a date or part in the same batch converges per field. Reset of Today's display options SHALL clear the list. Viewers of a shared project SHALL be able to order their own day, because the list is theirs, and SHALL not change a date or part by a drop.
 
 #### Scenario: Rearranging tomorrow
 - **WHEN** Upcoming is ordered by Manual order and the user drags "Call the bank" above "Gym" on Thursday
@@ -280,12 +280,28 @@ Under Deadline, Priority, Label or None, a drop SHALL stay within the task's gro
 - **WHEN** Upcoming is ordered by Manual order and a client from before this change opens Upcoming
 - **THEN** it shows Upcoming in Due date order and writes nothing
 
+#### Scenario: Rearranging today in Upcoming
+- **WHEN** Start with Today is on, Upcoming is ordered by Manual order and the user drags "Gym" above "Call the bank" in Upcoming's Today group
+- **THEN** a drop line shows, Upcoming's Today lists "Gym" first, its date is unchanged, and Today under Manual order lists them in that order too
+
+#### Scenario: From tomorrow into today in Upcoming
+- **WHEN** Start with Today is on and the user drags "Call Ada" from Tomorrow to the line between two tasks of Upcoming's This Evening
+- **THEN** "Call Ada" is due today in the evening and listed between them, and one Undo puts back its date, its part and its place
+
+#### Scenario: A late task into the morning
+- **WHEN** "Call the bank" was due yesterday, Today is grouped by Time of day, and the user drags it to the line under the first task of Morning
+- **THEN** it is due today, set to Morning, listed there, and one Undo puts back its date, its part and the order
+
+#### Scenario: A late task onto Today's heading
+- **WHEN** day parts are off, "Call the bank" was due two days ago, and the user drops it on the Today heading
+- **THEN** it is due today, and the toast says "Scheduled for today" with Undo
+
 ### Requirement: Completed tasks on Today
-Today's Completed tasks SHALL be the Done today preference of OpenSpec `today-closed-list`: Show SHALL end Today with the Done today group, Hide SHALL remove it, and the panel SHALL read Show or Hide as that preference reads, the mode's default included. Choosing SHALL write the preference as one synced operation, locally first, offline included; concurrent choices SHALL converge per field (last writer wins). The group SHALL list every task the user can see that was completed during the logical today, whatever its date, newest first, without deleted tasks and skipped occurrences; a recurring task SHALL be listed by its completed occurrence, never by the series' next occurrence. Completed tasks SHALL never count in Today's sidebar count, the icon badge, the Today limit, Select all or Close the day's carry-over.
+Today's Completed tasks SHALL be the Done today preference of OpenSpec `today-closed-list`: Show SHALL end Today with the Done today group, Hide SHALL remove it, and the panel SHALL read Show or Hide as that preference reads, Show until chosen, in every mode. Choosing SHALL write the preference as one synced operation, locally first, offline included; concurrent choices SHALL converge per field (last writer wins). The group SHALL list every task the user can see that was completed during the logical today, whatever its date, newest first, without deleted tasks and skipped occurrences; a recurring task SHALL be listed by its completed occurrence, never by the series' next occurrence. Completed tasks SHALL never count in Today's sidebar count, the icon badge, the Today limit, Select all or Close the day's carry-over.
 
 #### Scenario: Show in Simple lists
-- **WHEN** a user in "Simple lists" who completed a task today chooses Completed tasks: Show on Today
-- **THEN** Today ends with "Done today · 1", folded, and the choice reaches the user's other devices after sync
+- **WHEN** a user in "Simple lists" who never chose anything completes a task today, then chooses Completed tasks: Hide on Today
+- **THEN** Today first ends with "Done today · 1", folded, then shows no such group, and the choice reaches the user's other devices after sync
 
 #### Scenario: Any date
 - **WHEN** today the user completed an overdue task, a task due today, an undated task and a task due next week, and one task yesterday
@@ -340,3 +356,98 @@ Today's Group by SHALL offer **Assignee** after Label when at least one other pe
 #### Scenario: Today by assignee
 - **WHEN** Today holds a task due yesterday, one due today assigned to the user and one due today without an assignee, and the user chooses Group by Assignee
 - **THEN** Today shows Earlier with the late task, then "You" with the user's task, then "Unassigned" with the other
+
+### Requirement: Today also shows a saved view
+
+Today’s Display options SHALL offer **Also show**, with **Nothing** and every saved list view, stored for the account in `user_prefs.today_view`. With a view chosen, Today SHALL list the view’s open tasks in the view’s own order, in a group named after the view right under Today’s focus; a focus task SHALL stay in the focus, and a task the view lists SHALL leave Today’s other groups. A deleted view or a dashboard SHALL read as none. Upcoming’s Today portion SHALL leave the group out. The Today widget SHALL list the view’s tasks first and count them, the briefing SHALL count them as Today’s open tasks, and Close the day SHALL count them as planned, a task Today does not list by date staying as it is on What moves unless a decision is chosen for it.
+
+#### Scenario: Picks without a date
+
+- **WHEN** someone chooses the view “Picked today” (`@today`) under Also show and has an undated task labelled today
+- **THEN** Today shows a “Picked today” group under the focus with that task, and the dated groups below
+
+#### Scenario: Nothing
+
+- **WHEN** Also show is Nothing
+- **THEN** Today lists only the focus and its dated groups, as before
+
+#### Scenario: The day counts the view
+
+- **WHEN** Also show lists an undated task and Today lists one task due today
+- **THEN** the Today widget and the briefing count two open tasks, and Close the day keeps the undated one unless moved
+
+### Requirement: Completed tasks on Anytime, Someday, Assigned to me and places
+Anytime, Someday, Assigned to me and the page of a place SHALL offer Completed tasks (Hide or Show, Show by default) in their Display options, deciding whether the list ends with its completed tasks (OpenSpec `task-list-presentation` "Completed tasks at the end of every list"). Their grouping and order SHALL stay fixed, and the panel SHALL offer neither. A place's panel SHALL offer nothing else, and one choice SHALL hold for every place. Each choice SHALL be stored in the user's personal preferences as one operation, written locally first, SHALL work offline and SHALL converge by the last writer (greater timestamp) after sync. While completed tasks are hidden the panel SHALL offer Reset.
+
+#### Scenario: Hide them on Anytime
+- **WHEN** the user chooses Completed tasks: Hide on Anytime, offline
+- **THEN** the Completed group leaves Anytime at once, Someday still ends with its own, and after sync the user's phone shows Anytime without it
+
+#### Scenario: One choice for places
+- **WHEN** the user hides completed tasks on the place "Office" and opens the place "Garden centre"
+- **THEN** neither shows a Completed group, and both panels read Hide
+
+#### Scenario: Two devices
+- **WHEN** the laptop hides completed tasks on Someday while the phone, later and also offline, shows them, and both sync
+- **THEN** every device shows them
+
+### Requirement: Display options on Anytime, Someday and Assigned to me
+Anytime, Someday and Assigned to me SHALL offer the Display options panel of saved views (OpenSpec `custom-views` "Display panel") from a display button among the header's actions, and below 768 px in the phone bar's slot that project and label pages use, or as the Display options item of the phone menu. The panel SHALL offer only **Nest subtasks** (off by default) and, while Nest subtasks is on, **Reset**. It SHALL NOT offer Layout, Rows, Group by, Order by, More options, Completed tasks, Later days, Include sub-projects or Show on rows. A choice SHALL apply at once. Reset SHALL put Nest subtasks back to off and move focus to the panel's first control. The view's grouping by project and its fixed order SHALL stay unchanged by any option.
+
+#### Scenario: Anytime's choices
+- **WHEN** the user opens Display options on Anytime
+- **THEN** the panel shows Nest subtasks off, no Group by, Order by, Rows, Show on rows or More options, and no Reset
+
+#### Scenario: Toggle and Reset
+- **WHEN** the user turns Nest subtasks on for Someday, then chooses Reset
+- **THEN** the rows are flat again, the stored choice is empty, Reset disappears and focus is on the Nest subtasks switch
+
+#### Scenario: Fixed grouping and order
+- **WHEN** Nest subtasks is on in Assigned to me
+- **THEN** tasks stay grouped by project in their due-date and priority order, with no Group by or Order by control
+
+#### Scenario: Phone
+- **WHEN** the user opens Anytime on a 375 px screen
+- **THEN** Display options is in the bar's slot and its menu item opens the panel as a bottom sheet
+
+### Requirement: Nest subtasks in Anytime, Someday and Assigned to me
+With Nest subtasks on, Anytime, Someday and Assigned to me SHALL list a subtask under its parent when both are listed in the same project group, indented one level per depth, with the collapse toggle, the per-device collapsed state and the Left and Right keys of a project's tree, and announced with its level as in a project. The view's order SHALL apply to the group's top-level rows, and subtasks SHALL keep their manual order under their parent. A subtask whose parent is not listed in that group SHALL stay a row of its own with the breadcrumb naming its parent, and the parent SHALL not be added to the view. With nesting off, the views SHALL list subtasks flat as before, each naming its parent. The option SHALL change only how the rows are laid out and SHALL leave each view's task count, sidebar count, icon badge and membership unchanged.
+
+#### Scenario: Parent and child in one project group
+- **WHEN** Nest subtasks is on in Anytime and "Plan trip" and its subtask "Book flights" are both listed in "Home"
+- **THEN** Anytime lists "Plan trip", then "Book flights" indented one level, and its group count is unchanged
+
+#### Scenario: Parent not listed
+- **WHEN** Nest subtasks is on in Someday and only the parked subtask "Book flights" is listed, while its parent "Plan trip" is not parked
+- **THEN** Someday lists "Book flights" once as its own row with the breadcrumb "Plan trip" and does not list "Plan trip"
+
+#### Scenario: View order and child order
+- **WHEN** Nest subtasks is on in Assigned to me and two parents are listed by due date then priority, each with subtasks in manual order
+- **THEN** the top-level rows follow the view's order and each parent lists its subtasks in their manual order
+
+#### Scenario: Collapse on this device
+- **WHEN** the user selects a parent with subtasks in Assigned to me with Nest subtasks on and presses Left
+- **THEN** its subtasks are hidden on this device and the parent row says it is folded
+
+#### Scenario: Off by default
+- **WHEN** the user has never turned Nest subtasks on and opens Anytime, Someday or Assigned to me
+- **THEN** every task is a flat row and a subtask with a listed parent is a separate row naming it
+
+### Requirement: Options of Anytime, Someday and Assigned to me are stored per view and synced
+Each view's Nest subtasks choice SHALL be stored in the user's personal preferences, separately for Anytime, Someday and Assigned to me, in the additive `user_prefs` fields `anytime_subtasks`, `someday_subtasks` and `assigned_subtasks` (`"nested"` or empty), as one operation per changed field written locally first. They SHALL work offline, follow the user to their own devices after sync, survive a restart and never reach other members of a shared project. Concurrent changes SHALL converge per field (last writer wins), so changing two views on two devices preserves both. A missing, empty, unknown or out-of-place stored value SHALL read as off and SHALL not be rewritten. A client that does not know these options SHALL show the views flat as before and keep the stored values. The values are settings, not content: they SHALL not be encrypted and SHALL be included in the export and restored by its import.
+
+#### Scenario: Offline and synced
+- **WHEN** the user turns on Nest subtasks on Anytime on the laptop while offline, then reconnects and opens Anytime on the phone
+- **THEN** the laptop nests subtasks at once and the phone shows them nested after sync
+
+#### Scenario: Two devices, two views
+- **WHEN** the laptop turns on Nest subtasks on Anytime offline while the phone turns it on for Assigned to me offline, and both sync
+- **THEN** every device nests subtasks on both views
+
+#### Scenario: Value from a newer client
+- **WHEN** a newer client stores an unknown value in `someday_subtasks`
+- **THEN** this version shows Someday flat and leaves the stored value unchanged
+
+#### Scenario: Not a project member's business
+- **WHEN** Ana turns on Nest subtasks on Assigned to me and Ben shares a project with her
+- **THEN** Ben's Assigned to me is unchanged

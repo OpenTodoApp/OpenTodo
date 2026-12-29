@@ -42,6 +42,7 @@ const NotesSidebar = lazy(() => import('./notes/NotesSidebar').then((m) => ({ de
 /** The Habits space's groups (habits-space D5), loaded when the space is first shown. */
 const HabitsSidebar = lazy(() => import('./habits/HabitsSidebar').then((m) => ({ default: m.HabitsSidebar })))
 const GoalsSidebar = lazy(() => import('./goals/GoalsSidebar').then((m) => ({ default: m.GoalsSidebar })))
+const PeopleSidebar = lazy(() => import('./people/PeopleSidebar'))
 /** Back and Forward (installed-app-history D1): their own chunk, loaded in the installed app only. */
 const HistoryButtons = lazy(() => import('./HistoryButtons').then((m) => ({ default: m.HistoryButtons })))
 /** Keeps the two buttons' room while their chunk loads, so the header row does not shift. */
@@ -162,6 +163,10 @@ export function Sidebar({ route, user, onSearch, onAddTask, onShortcuts, onFeedb
           <nav className="space-y-0.5" aria-label={t('Goals')} data-sidebar-primary>
             {item({ view: 'goals' }, t('Goals'), 'flag')}
           </nav>
+        ) : space === 'people' ? (
+          <nav className="space-y-0.5" aria-label={t('People')} data-sidebar-primary>
+            {item({ view: 'people' }, t('All people'), 'users')}
+          </nav>
         ) : <nav className="space-y-0.5" aria-label={t('Primary')} data-sidebar-primary>
           {primary.map((d) => <Fragment key={d.id}>{d.node}</Fragment>)}
           {moreAsMenu && rest.length > 0 && (
@@ -172,7 +177,8 @@ export function Sidebar({ route, user, onSearch, onAddTask, onShortcuts, onFeedb
       </div>
       {all ? null : space === 'notes' ? <Suspense fallback={null}><NotesSidebar route={route} collapsed={collapsed} /></Suspense>
         : space === 'habits' ? <Suspense fallback={null}><HabitsSidebar route={route} collapsed={collapsed} /></Suspense>
-        : space === 'goals' ? <Suspense fallback={null}><GoalsSidebar route={route} collapsed={collapsed} /></Suspense> : <>
+        : space === 'goals' ? <Suspense fallback={null}><GoalsSidebar route={route} collapsed={collapsed} /></Suspense>
+        : space === 'people' ? <Suspense fallback={null}><PeopleSidebar route={route} collapsed={collapsed} /></Suspense> : <>
       {finding && !collapsed && (
         <div className="pt-3" data-sidebar-find>
           <input ref={findInput} className="ui-input py-1.5 text-body" type="search" placeholder={t('Find a project, label or view…')} aria-label={t('Find in the sidebar')}
@@ -211,7 +217,7 @@ export function Sidebar({ route, user, onSearch, onAddTask, onShortcuts, onFeedb
             <div key={v.id} data-menu-row className={`group flex items-center${countsAll ? ' ui-swap-row' : ''}`}>
               <SidebarItem data-view-id={v.id} active={active} collapsed={collapsed} onClick={() => navigateFromSidebar({ view: 'view', id: v.id })} label={v.name}
                 data-find-active={isActiveMatch('view', v.id) || undefined} className={isActiveMatch('view', v.id) ? 'ring-2 ring-focus' : undefined}
-                leading={<span data-hue={v.color ? hueFor(v.color) : undefined} className={v.color ? 'text-hue-solid' : undefined}><ViewMark view={v} /></span>}
+                leading={<span data-hue={v.color ? hueFor(v.color) : undefined} className={`flex shrink-0 items-center${v.color ? ' text-hue-solid' : ''}`}><ViewMark view={v} /></span>}
                 count={!isDashboard(v) && c && c.ok ? c.count : undefined} countMode={countsAll ? 'swap' : 'hidden'} countLabel={openTasksLabel(c && c.ok ? c.count : undefined)}
                 badge={!isDashboard(v) && c && !c.ok ? <span className="text-meta text-danger"><ReadAs label={c.error}>!</ReadAs></span> : undefined} />
               {!collapsed && <ViewMenu view={v} className={countsAll ? 'ui-swap-menu' : 'hover-reveal'} />}

@@ -70,7 +70,7 @@ export const Empty: StoryObj = {
   render: () => <div className="-m-4 bg-canvas"><HabitsScreen /></div>,
 }
 
-/** Today with Habits on: cards above the tasks, each as wide as it needs, a long title on two lines, a habit kept today filled and tinted, the tiny version half filled, an amount by its share; stacked on a phone, the rest in "+N" (today-habits-cards, #2682). */
+/** Today with Habits on: one-line pills above the tasks, each as wide as its title, wrapping; a habit kept today filled and tinted, the tiny version half filled, an amount by its share (today-habits-pills). */
 export const TodayStrip: StoryObj = {
   ...withSeed(async () => {
     await seedHabits()

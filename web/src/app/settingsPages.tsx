@@ -5,7 +5,7 @@
 import { type ReactNode, Suspense } from 'react'
 import { lazy } from '../lib/lazy'
 import type { User } from '../lib/types'
-import { LearnMore, Notice } from '../ui'
+import { LearnMore, Notice, SettingsSection as SettingsCard } from '../ui'
 import { useDemo } from '../lib/demo'
 import { useHosted } from '../lib/hosted'
 import { t } from '../lib/i18n'
@@ -16,10 +16,13 @@ import { DateTimeSection } from './DateTimeSettings'
 import { AssistantsPanel } from './AssistantsPanel'
 import { AgentAccountsPage } from './AgentAccountsSection'
 import { AppearanceSection, SidebarSection, TaskDetailsSection } from './AppearanceSection'
+import { TabBarSection } from './TabBarSettings'
+import { AppearancePreview, SettingsWithPreview } from './AppearancePreview'
+import { SettingsDetailRow } from './SettingsDetailRow'
 import { BackupsPanel } from './BackupsPanel'
 import { AddPositionSection, QuickAddSettingsSection } from './QuickAddSettings'
 import { QuickAddNotificationSection } from './QuickAddNotificationSettings'
-import { DefaultRemindersSection, ReminderSoundSection } from './DefaultRemindersSettings'
+import { DefaultRemindersSection, ReminderCardsSection, RemindersPreview, ReminderSoundSection } from './DefaultRemindersSettings'
 import { RoutineRunsSection } from './routines/RoutineRunsSection'
 import { VoiceSettingsSection } from './VoiceSettings'
 import { CalendarSettingsSection } from './CalendarSettings'
@@ -44,13 +47,14 @@ import { CalendarsSettings } from './CalendarsSettings'
 import { IssuesPanel } from './IssuesPanel'
 import { ConfigWarningsNotice } from './ConfigWarnings'
 import { EmailInboxPanel } from './EmailInboxPanel'
-import { BriefingSection, DayPartsSection, FocusSection, KeyboardSection, LanguageSection, StartViewSection } from './PreferencesPanels'
+import { FocusSection, KeyboardSection, LanguageSection } from './PreferencesPanels'
+import { TodaySettingsPage } from './TodaySettings'
 import { PrioritiesSection } from './PrioritiesSettings'
 import { TasksSection } from './TasksSettings'
+import { YourAppsSection } from './YourAppsSettings'
 import { AppLinksSection } from './AppLinksSettings'
 import { DailyNotesSection, ResurfaceSection } from './DailyNotesSettings'
 // Daily notes (daily-notes): loaded when the page opens.
-import { ClosedListSection } from './ClosedListSettings'
 import { AutoArchiveSection } from './ProjectsSettings'
 import { CaptureSection } from './CaptureSettings'
 import { AttachmentSettingsPanel } from './AttachmentSettingsPanel'
@@ -82,7 +86,16 @@ interface PageProps { user: User; demo: boolean; hosted: boolean; onLogout: () =
 
 /** The cards of each sub-page, by `<section>/<page>`. */
 const PAGES: Record<string, (p: PageProps) => ReactNode> = {
-  'account/profile': ({ user }) => <><Anchor id="profile"><ProfileSection user={user} /></Anchor><Anchor id="how-you-work"><HowYouWorkSection /></Anchor></>,
+  'account/profile': ({ user }) => (
+    <>
+      <Anchor id="profile"><ProfileSection user={user} /></Anchor><Anchor id="how-you-work"><HowYouWorkSection /></Anchor>
+      <SettingsCard title={t('More')} id="account-more">
+        <SettingsDetailRow section="account" page="security" label={t('Security')} />
+        <SettingsDetailRow section="account" page="language" label={t('Language and region')} />
+        <SettingsDetailRow section="account" page="invitations" label={t('Invitations')} />
+      </SettingsCard>
+    </>
+  ),
   'account/security': ({ user, demo, onLogout }) => (
     <>
       <Anchor id="security">
@@ -103,30 +116,69 @@ const PAGES: Record<string, (p: PageProps) => ReactNode> = {
     </>
   ),
   'account/invitations': ({ demo }) => <Anchor id="invitations"><DemoDisabled on={demo}><InvitationsPanel /></DemoDisabled></Anchor>,
-  'general/start': () => <><StartViewSection /><BriefingSection /><DayPartsSection /><ClosedListSection /></>,
-  'general/keyboard': () => <KeyboardSection />,
+  'today/day': () => <TodaySettingsPage />,
   'features/focus': () => <FocusSection />,
-  'general/priorities': () => <PrioritiesSection />,
-  'general/tasks': () => <TasksSection />,
+  'general/tasks': () => <><PrioritiesSection /><TasksSection /><KeyboardSection /></>,
   'features/notes': () => <><DailyNotesSection /><ResurfaceSection /></>,
   'features/maps': () => <MapsUserSection />,
-  'features/all': () => <FeaturesSettings />,
+  'features/all': ({ user }) => <FeaturesSettings isOwner={user.role === 'owner'} />,
   // Settings → Language and region (settings-calm D2): the language, the formats and the calendar grid on one page.
   'account/language': () => <><LanguageSection /><DateTimeSection /><CalendarSettingsSection /></>,
   // The phone UI's switch sits with how the app looks; it shows only on a phone (phone-ui-trial D3).
-  'appearance/theme': ({ user }) => <AppearanceSection author={user.name || user.email} />,
-  'appearance/layout': () => <><SidebarSection /><TaskDetailsSection /></>,
+  // settings-see-and-try D1, D3: the choices beside a preview; the sidebar and task details open as a detail view.
+  'appearance/theme': ({ user }) => (
+    <SettingsWithPreview preview={<AppearancePreview />}>
+      <AppearanceSection author={user.name || user.email} />
+      <SettingsCard title={t('Layout')} id="appearance-layout">
+        <SettingsDetailRow section="appearance" page="layout" anchor="sidebar-counts" label={t('Sidebar')} />
+        <SettingsDetailRow section="appearance" page="layout" anchor="task-open" label={t('Task details')} />
+      </SettingsCard>
+    </SettingsWithPreview>
+  ),
+  'appearance/layout': () => <><SidebarSection /><TabBarSection /><TaskDetailsSection /></>,
   // Default reminders touch no server feature, so they stay usable on the demo (default-reminders D8).
-  'notifications/reminders': () => <><DefaultRemindersSection /><ReminderSoundSection /></>,
+  // settings-see-and-try D1, D3: the defaults beside what they would ring; how reminders reach you opens as detail views.
+  'notifications/reminders': () => (
+    <SettingsWithPreview preview={<RemindersPreview />}>
+      <DefaultRemindersSection />
+      <ReminderSoundSection />
+      <ReminderCardsSection />
+      <SettingsCard title={t('How they reach you')} id="reminders-reach">
+        <SettingsDetailRow section="notifications" page="push" label={t('Push notifications')} />
+        <SettingsDetailRow section="notifications" page="channels" label={t('Delivery channels')} />
+        <SettingsDetailRow section="notifications" page="digest" label={t('Weekly digest')} />
+      </SettingsCard>
+    </SettingsWithPreview>
+  ),
   'notifications/push': ({ demo }) => <><DemoDisabled on={demo}><NotificationsSettings /></DemoDisabled><Suspense fallback={null}><LocationRemindersSection /></Suspense><AppBadgeSection /><RoutineRunsSection /></>,
   'notifications/channels': ({ user, demo }) => <DemoDisabled on={demo}><NotificationChannelsCard isOwner={user.role === 'owner'} /></DemoDisabled>,
   'notifications/digest': ({ demo }) => <DemoDisabled on={demo}><DigestCard /></DemoDisabled>,
   // The Android app's quick-add notification (android-quick-add-notification): only where the shell offers it.
-  'capture/quick-add': () => <><QuickAddSettingsSection /><AddPositionSection /><QuickAddNotificationSection /></>,
+  'capture/quick-add': () => (
+    <>
+      <QuickAddSettingsSection /><AddPositionSection /><QuickAddNotificationSection />
+      <SettingsCard title={t('Other ways in')} id="capture-other">
+        <SettingsDetailRow section="capture" page="voice" label={t('Voice capture')} />
+        <SettingsDetailRow section="capture" page="browser" label={t('Bookmarklet and extension')} />
+        <SettingsDetailRow section="capture" page="email" label={t('Email to task')} />
+      </SettingsCard>
+    </>
+  ),
   'capture/voice': () => <VoiceSettingsSection />,
   'capture/browser': () => <CaptureSection />,
   'capture/email': ({ demo }) => <DemoDisabled on={demo}><EmailInboxPanel /></DemoDisabled>,
-  'integrations/calendars': ({ user, demo }) => <DemoDisabled on={demo}><CalendarsSettings isOwner={user.role === 'owner'} email={user.email} /></DemoDisabled>,
+  'integrations/calendars': ({ user, demo }) => (
+    <>
+      <DemoDisabled on={demo}><CalendarsSettings isOwner={user.role === 'owner'} email={user.email} /></DemoDisabled>
+      <SettingsCard title={t('More')} id="integrations-more">
+        <SettingsDetailRow section="integrations" page="issues" label={t('Issues')} />
+        <SettingsDetailRow section="integrations" page="webhooks" label={t('Webhooks')} />
+        <SettingsDetailRow section="integrations" page="your-apps" label={t('Your apps')} />
+        <SettingsDetailRow section="integrations" page="app-links" label={t('Links to other apps')} />
+        <SettingsDetailRow section="integrations" page="tokens" label={t('API tokens')} />
+      </SettingsCard>
+    </>
+  ),
   'integrations/issues': ({ user, demo }) => <DemoDisabled on={demo}><IssuesPanel isOwner={user.role === 'owner'} /></DemoDisabled>,
   'integrations/webhooks': ({ user, demo, hosted }) => <DemoDisabled on={demo}><WebhooksPanel isOwner={user.role === 'owner' && !hosted} /></DemoDisabled>,
   'integrations/tokens': ({ user, demo, hosted }) => <DemoDisabled on={demo}><TokensSection isOwner={user.role === 'owner' && !hosted} /></DemoDisabled>,
@@ -137,6 +189,7 @@ const PAGES: Record<string, (p: PageProps) => ReactNode> = {
   'ai/routines': ({ user, demo, hosted }) => (
     <DemoDisabled on={demo}><Suspense fallback={null}><AssistantSettingsSection isOwner={user.role === 'owner' && !hosted} part="routines" /></Suspense></DemoDisabled>
   ),
+  'integrations/your-apps': () => <YourAppsSection />,
   'integrations/app-links': () => <AppLinksSection />,
   'ai/apps': ({ user, demo, hosted }) => <DemoDisabled on={demo}><AssistantsPanel isOwner={user.role === 'owner' && !hosted} /></DemoDisabled>,
   'ai/agents': ({ user, demo, hosted }) => <DemoDisabled on={demo}><AgentAccountsPage isOwner={user.role === 'owner' && !hosted} /></DemoDisabled>,
@@ -144,7 +197,7 @@ const PAGES: Record<string, (p: PageProps) => ReactNode> = {
   'people/access-policies': ({ demo }) => <Anchor id="access-policies"><DemoDisabled on={demo}><MfaPolicyPanel /><ProjectInvitePolicyPanel /></DemoDisabled></Anchor>,
   'people/sso': ({ demo }) => <DemoDisabled on={demo}><SsoPanel /></DemoDisabled>,
   // Backups, then the database file and notes compaction (op-log-compaction D7).
-  'server/backups': ({ user, demo }) => <DemoDisabled on={demo}><BackupsPanel /><Suspense fallback={null}><DatabaseStoragePanel isOwner={user.role === 'owner'} /></Suspense></DemoDisabled>,
+  'server/backups': ({ user, demo }) => <DemoDisabled on={demo}><BackupsPanel /><ServerArchivePanel card="backup-download" /><Suspense fallback={null}><DatabaseStoragePanel isOwner={user.role === 'owner'} /></Suspense></DemoDisabled>,
   'server/download': () => <ServerArchivePanel />,
   'server/attachments': () => <AttachmentSettingsPanel />,
   // Outgoing email (outgoing-email change): the owner's SMTP settings; a demo instance never builds the mailer.

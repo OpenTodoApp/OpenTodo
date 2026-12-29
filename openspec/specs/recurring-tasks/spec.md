@@ -99,7 +99,7 @@ For a rule without `after completion`, the next occurrence SHALL be the first da
 - **THEN** its due date becomes Saturday 2026-12-19, not 2026-12-12
 
 ### Requirement: Completion-relative rules
-For a rule with `after completion`, the next occurrence SHALL be computed from the local calendar date on which the task was completed, not from the previous due date, and the due time SHALL be preserved.
+For a rule with `after completion`, the next occurrence SHALL be computed from the local calendar date on which the task was completed, not from the previous due date, and the due time SHALL be preserved. That date SHALL stand even when a record already holds it, so completing the task again on the same day SHALL give the same due date each time; the exception jump of "Exceptions come from the records" applies to calendar rules. Every device and the server SHALL compute the same date offline from the rule and the completion day, so concurrent completions converge.
 
 #### Scenario: Every 3 days after completion
 - **WHEN** a task with `every 3 days after completion` due Monday is completed on Wednesday
@@ -108,6 +108,10 @@ For a rule with `after completion`, the next occurrence SHALL be computed from t
 #### Scenario: Completed early
 - **WHEN** the same task is completed on the Sunday before its Monday due date
 - **THEN** its due date becomes the following Wednesday
+
+#### Scenario: Completed again the same day
+- **WHEN** a task with `every 3 days after completion` due Monday is completed on Monday, and then completed again several times that same Monday
+- **THEN** its due date is Thursday after every completion, never a later date
 
 ### Requirement: End conditions
 A rule MAY end on a date (`until YYYY-MM-DD`) or after a number of completed occurrences (`for N times`). When the computed next occurrence is after the end date, or the number of completed occurrences of the series has reached N, completing the task SHALL complete it like a non-recurring task. Skipped occurrences SHALL not count towards N. The count SHALL be derived from the completed occurrence records so that it converges without a separate counter. An open occurrence record SHALL use up one of the remaining occurrences while it is open, so the current occurrence and the projections never exceed `N` minus the done and open records; completing an open record leaves that total unchanged. Every occurrence, records included, SHALL be on or before the `until` date.
@@ -432,7 +436,7 @@ The detail panel of a recurring series, of a projection and of an occurrence rec
 - **THEN** no scope control is shown
 
 ### Requirement: Occurrences through the API and CLI
-`POST /api/v1/tasks/{id}/occurrences/{date}/complete`, `POST /api/v1/tasks/{id}/occurrences/{date}/skip` and `PATCH /api/v1/tasks/{id}/occurrences/{date}` SHALL complete, skip, or move and edit one occurrence as the app does, through the op log, and answer the record. They SHALL require a signed-in session or a token allowed to write tasks, and refuse read and agent tokens. They SHALL answer 400 `not_an_occurrence` for a date the series does not produce and has no record for, a date before the current occurrence, or a completion-relative series; 400 `not_recurring` for a task without a rule; 403 for a viewer; 404 for a task the caller cannot see. The occurrence list SHALL report records as `open`, `done` or `skipped` with their id. `ot task occurrence <id> <date> complete|skip|edit` SHALL do the same from the CLI.
+`POST /api/v1/tasks/{id}/occurrences/{date}/complete`, `POST /api/v1/tasks/{id}/occurrences/{date}/skip` and `PATCH /api/v1/tasks/{id}/occurrences/{date}` SHALL complete, skip, or move and edit one occurrence as the app does, through the op log, and answer the record. They SHALL require a signed-in session or a token allowed to write tasks, and refuse read and agent tokens. They SHALL answer 400 `not_an_occurrence` for a date the series does not produce and has no record for, a date before the current occurrence, or a completion-relative series; 400 `not_recurring` for a task without a rule; 403 for a viewer; 404 for a task the caller cannot see. The occurrence list SHALL report records as `open`, `done` or `skipped` with their id. `ot task occurrence <id> <date> complete|skip|edit` SHALL do the same from the CLI. Today, from which a late series moves on and before which an occurrence is refused, SHALL be the user's logical today in the zone their devices last reported, as the app counts it, for these routes, the occurrence list, a split, a REST, CalDAV, public-page or assistant completion of a series; without a reported zone it SHALL be the server's local date (GitHub issue #3501).
 
 #### Scenario: Skip from a script
 - **WHEN** a script with a full token posts to `/api/v1/tasks/<report>/occurrences/2026-10-19/skip`
@@ -445,6 +449,10 @@ The detail panel of a recurring series, of a projection and of an occurrence rec
 #### Scenario: Not an occurrence
 - **WHEN** a script completes 2026-10-20, a Tuesday, of a series with `every monday`
 - **THEN** the answer is 400 `not_an_occurrence` and nothing is written
+
+#### Scenario: Today is the user's
+- **WHEN** a device of a user at UTC−5 has synced, and at 21:30 their time on 22 December (the 23rd in UTC on the server) a script skips the occurrence of 21 December of a daily task
+- **THEN** the series is due 22 December, the user's today, not 24 December
 
 ### Requirement: Split a series from an occurrence
 For a series with a calendar rule, an editor SHALL be able to change it from an occurrence after the current one onward ("This and following"). The first such change SHALL write, in one batch offered with one Undo: the series' rule with its end replaced by `until` the day before that occurrence date; a new series, the piece, whose id is derived from the series id and that date, carrying the series' fields with the change applied, the additive `split_from` value `{series, date}`, the habit flag, the series' end condition, and a due date on the first occurrence of its rule from that date that is not an exception; copies of the series' relative reminders with derived ids; and the change on the series' open occurrence records dated on or after that date that still hold the previous value. Occurrences before that date, and done or skipped records on or after it, SHALL be unchanged. The split SHALL work offline; two devices splitting the same series at the same date SHALL converge on one piece whose fields follow per-field last-writer-wins. "This and following" SHALL NOT be offered on the current occurrence (an All-occurrences edit does the same there) nor for a completion-relative rule.
@@ -704,3 +712,52 @@ A task SHALL have the additive field `reopen_subtasks` (a boolean, false by defa
 #### Scenario: Without the option
 - **WHEN** the same review does not reopen its subtasks and is completed
 - **THEN** the subtasks stay completed, as before
+
+### Requirement: The last day every N months
+The rule grammar SHALL also read `every N months on [the] last day`, stored as `every N months on the last day`; with N = 1, or as `every month on the last day`, it SHALL be stored as the monthly rule (`every last day`). The rule SHALL repeat on the last day of every Nth month counted from the month of the current due date, also when catching up, so a February occurrence does not move the later ones off the month's end; a task without a due date SHALL get the nearest last day of a month. Another ordinal with `day` (`on the 1st day`) SHALL be refused: a numbered day is `every 15th`. It SHALL be a calendar pattern, never completion-relative, and SHALL take `until` and `for N times`. CalDAV SHALL serve it as `FREQ=MONTHLY;INTERVAL=N;BYMONTHDAY=-1` and read that back as the same rule. The rule SHALL be shown in the interface language like the other rules, and the Go and TypeScript calculators SHALL agree on shared vectors.
+
+#### Scenario: Every 6 months on the last day
+- **WHEN** a task due 28 February 2027 has `every 6 months on the last day` and is completed on time
+- **THEN** it is next due 31 August 2027, not 28 August
+
+#### Scenario: Catching up keeps the months
+- **WHEN** a task with `every 6 months on the last day` due 30 June 2026 is completed on 10 February 2027
+- **THEN** it is next due 30 June 2027
+
+#### Scenario: Monthly spelled with an interval
+- **WHEN** the user enters `every month on the last day`
+- **THEN** the stored rule is `every last day`
+
+#### Scenario: Read in the interface language
+- **WHEN** the rule `every 6 months on the last day` is shown in German
+- **THEN** it reads "Alle 6 Monate am letzten Tag"
+
+### Requirement: The next date after completing
+When the person completes one repeating task (from a list, the panel, the calendar, a key or a native list screen) and its series moves on to a next occurrence, the completion toast SHALL read "“{title}” completed. Next: {when}", where {when} is the series' new due date in a row's words as of today (Tomorrow, a weekday within the week, otherwise a short date), with its time when it has one. The toast SHALL keep its Undo and any action it offers. The undo history and the feedback after Undo SHALL keep "“{title}” completed". Completing several tasks at once SHALL keep its count, and a series that ends with this completion SHALL show the plain completion toast. The date comes from the completion's own batch, so it shows offline; the completion converges as before.
+
+#### Scenario: Weekly task
+- **WHEN** today is Monday 2026-12-28 and the user completes "Bins out", repeating every Monday and due today
+- **THEN** the toast reads "“Bins out” completed. Next: 4 Jan" with Undo
+
+#### Scenario: Daily task with a time
+- **WHEN** the user completes "Stretch", repeating every day at 08:00
+- **THEN** the toast reads "“Stretch” completed. Next: Tomorrow 08:00"
+
+#### Scenario: Undo keeps the plain name
+- **WHEN** the user completes "Bins out" and then opens the command palette
+- **THEN** it offers "Undo: “Bins out” completed"
+
+#### Scenario: Last occurrence
+- **WHEN** the user completes the last occurrence of a series that ends after 3 times
+- **THEN** the toast reads "“{title}” completed" and names no next date
+
+### Requirement: Scheduling a late occurrence
+A new day picked in a Schedule sheet (the phone's date sheet, opened by a row's swipe, its menu's Schedule… or the task page's Do row, and the Schedule sheet of wider screens) for an open series that repeats on calendar dates and is due before today SHALL move only that occurrence, as "This occurrence only" does, in one step of undo history: the series SHALL keep its dates and stand on its next occurrence. A series that repeats after completion, a series that is not overdue, and Someday SHALL be written as before.
+
+#### Scenario: A missed yearly task
+- **WHEN** a task due 21 December 2026 repeats every year and, on 26 December, the user picks Today in its Schedule sheet
+- **THEN** that occurrence is due 26 December, and the series' next date stays 21 December 2027
+
+#### Scenario: Repeating after completion
+- **WHEN** an overdue task repeats every 3 days after completion and the user picks Today
+- **THEN** the task is due today as before

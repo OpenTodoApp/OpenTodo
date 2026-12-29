@@ -238,7 +238,7 @@ func (s *Set) AttachmentUsage(ctx context.Context, uid string) (int64, error) {
 // openMaps builds the map proxy (OpenSpec `task-locations`).
 func (s *Set) openMaps() {
 	client := ob.NewClient(&ob.Dialer{AllowPrivateHost: s.mapsPrivateHost}, 10*time.Second, ob.FollowRedirects(3))
-	s.Maps = maps.New(s.Settings, s.Cfg.Maps, s.Cfg.Demo, client,
+	s.Maps = maps.New(s.Settings, settings.NewSecretsFile(s.Cfg.DataDir, "maps"), s.Cfg.Maps, s.Cfg.Demo, client,
 		maps.NewCache(filepath.Join(s.Cfg.DataDir, "cache", "maps"), maps.DefaultCacheBytes), s.Version)
 }
 

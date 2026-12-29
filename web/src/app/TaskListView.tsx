@@ -4,13 +4,14 @@
 // and phone-lists D1), shared with the phone list; this file draws the header, the add
 // row, the rows (TaskRow) and the bodies for the list, the board and the timeline.
 import { TodayStrip } from './habits/TodayStrip'
+import { TodayPeopleSlot } from './people/TodayPeopleSlot'
 import { GoalTrackerStrip } from './goals/GoalTrackers'
 import { CloseDayRow } from './CloseDayRow'
 import { Suspense, useRef, type CSSProperties } from 'react'
-import { preloadable } from '../lib/lazy'
+import { lazy, preloadable } from '../lib/lazy'
 import { ProjectCalendarLayout } from './task-list/listExtras'
 import { t } from '../lib/i18n'
-import { completedOpenKey, flatRow, subProjectLead } from '../lib/listGroups'
+import { flatRow, subProjectLead } from '../lib/listGroups'
 import { canEditTasks, roleOf } from '../lib/sharing'
 import { LOGBOOK_PAGE } from '../lib/logbook'
 import { setCompletedDisplay } from '../lib/completedDisplay'
@@ -40,6 +41,8 @@ import { TodayAgenda } from './calendar/TodayAgenda'
 import { UpcomingEventsNote } from './calendar/UpcomingAgenda'
 import { RoutinesInboxSlot } from './routines/InboxSlot'
 import { isReusable } from '../lib/reusable'
+// The project's notes under its tasks (project-notes-together D2): a chunk of its own, with the notes table.
+const ProjectNotesGroup = lazy(() => import('./ProjectNotesGroup'))
 
 
 
@@ -50,7 +53,8 @@ import { isReusable } from '../lib/reusable'
  */
 function useListFrame(layoutPage: boolean, full: boolean, fieldColumns: boolean) {
   const width = full ? 'full' as const : fieldColumns || layoutPage ? 'wide' as const : 'list' as const
-  return { width, kind: frameKind(width, layoutPage ? 'layout' : 'standalone') }
+  // A list of rows reads in a 64 rem column on a very wide surface (wide-screen-list D1); a board, a timeline and Columns keep the surface.
+  return { width, kind: frameKind(width, layoutPage ? 'layout' : 'standalone'), read: !full && !fieldColumns }
 }
 
 /** Today's Earlier group header actions (page-rhythm D6). */
@@ -65,6 +69,7 @@ const NO_DONE: Map<string, Task[]> = new Map()
 const TimelineView = preloadable(() => import('./TimelineView').then((m) => ({ default: m.TimelineView })))
 // A project's board layout loads with it too (fetched ahead by the shell once idle).
 const BoardView = preloadable(() => import('./BoardView').then((m) => ({ default: m.BoardView })))
+const CompletedProjectChips = preloadable(() => import('./completed/CompletedProjectChips'))
 export const preloadLayouts = () => Promise.all([TimelineView.preload(), BoardView.preload()])
 
 export function TaskListView({ route, userId, userRole }: { route: ListRoute; userId?: string; userRole?: AccountRole }) {
@@ -74,7 +79,7 @@ export function TaskListView({ route, userId, userRole }: { route: ListRoute; us
     upcomingCal, selectedId, setSelectedId, currentColumn, setCurrentColumn, revealed, setRevealed, collapsedGroups, summarised,
     selection, ticked, contextIds, inline, renderInline, ui, actions, actionsFrom, selectMode, setSelectMode, addingTo, expandedId, rowMenu,
     quickAddRef, listRoot, toggleViewMode, chooseViewMode, toggleSection, dayOrderIds, ownOrder, manual, drag, onAdd, onAddAndOpen, onAddMany,
-    setPrompt, acceptPrompt, rowActions, edgeOf, boardGroups, queryFilter, cardNotes, own, hiddenDone, showCompleted,
+    setPrompt, acceptPrompt, rowActions, edgeOf, boardGroups, queryFilter, cardNotes, cardCovers, own, hiddenDone, showCompleted,
     displayControl, completedNarrowed, currentProject, currentLabel, currentPlace, phone, room, phoneActions, meta, methodSubtitle, title, agenda, ready, briefing,
   } = s
   const quickAddRow = useRef<HTMLDivElement>(null)
@@ -83,7 +88,7 @@ export function TaskListView({ route, userId, userRole }: { route: ListRoute; us
     view: route.view, labelId: route.view === 'label' ? route.id : undefined, withSubProjectsOf: m.withSubProjects ? projectId ?? undefined : undefined, userId, projectMap: m.projectMap, labelMap: m.labelMap, memberMap: m.memberMap, selectedId, progress: m.progress, blocked: m.blocked, flow: m.flow,
     habits: m.habits, isReadOnly, board, manual, ownOrder: !!ownOrder, dayOrderIds, treeView: m.treeView || m.nested, dropAt: drag.dropAt, draggingId: drag.draggingId, ticked: selection.ticked,
     showCheckbox: selectMode || (fine && selection.ticked.size > 0), selectMode, fieldColumns: m.fieldColumns, projectFieldDefs: m.projectFieldDefs, siblingPos: m.siblingPos,
-    timeColumn: m.timeColumn, slotsOff: m.slotsOff, rowLayout: m.display?.rowLayout, hidden: m.display?.hidden, actions: rowActions, ...useAddLines(rows, ui), edgeOf, cardNotes,
+    timeColumn: m.timeColumn, slotsOff: m.slotsOff, rowLayout: m.display?.rowLayout, hidden: m.rowHidden, actions: rowActions, ...useAddLines(rows, ui), edgeOf, cardNotes, cardCovers,
     inlineId: inline?.id ?? null, renderInline, expandedId, swipe: useListSwipe(listRoot, !fine && selection.ticked.size === 0 && !selectMode && !board, rows.length),
     swipeEditTitle: !timeline,
     editInPlace: !board && !timeline,
@@ -105,8 +110,9 @@ export function TaskListView({ route, userId, userRole }: { route: ListRoute; us
   if (headerProject && projectCalendar) return <ProjectCalendarLayout project={headerProject} userId={userId} onCycle={toggleViewMode} onChoose={chooseViewMode} />
 
   return (
-    <ListReorderContext.Provider value={s.listReorder}><UrgencyContext.Provider value={m.urgency}><div ref={room} className="min-w-0 px-page-gutter pb-6">
+    <ListReorderContext.Provider value={s.listReorder}><UrgencyContext.Provider value={m.urgency}><div ref={room} className="min-w-0 px-page-gutter pb-6" data-list-room>
         <div className={PAGE_FRAME} data-page-body={frame.width} data-page-frame={frame.kind} data-page-gutter="outside" data-list-page
+          data-page-read={frame.read ? '' : undefined}
           data-page-project={route.view === 'project' ? '' : undefined}>
           {headerProject ? (
             <ProjectHeader project={headerProject} userId={userId} actions={pageActions} subtitle={board ? currentColumn : undefined} extraGroups={boardGroups} print={!board && !timeline}
@@ -124,7 +130,7 @@ export function TaskListView({ route, userId, userRole }: { route: ListRoute; us
               )}
             </div>
           )}
-          {agenda.toggle && <TodayAgenda cal={agenda.cal} today={today} zone={m.zone} />}{m.todayHabits && <TodayStrip tasks={m.allTasks} projects={m.projects} today={today} />}{route.view === 'today' && <GoalTrackerStrip today={today} scope="today" />}
+          {agenda.toggle && <TodayAgenda cal={agenda.cal} today={today} zone={m.zone} />}{m.todayHabits && <TodayStrip tasks={m.allTasks} projects={m.projects} today={today} />}{route.view === 'today' && <><GoalTrackerStrip today={today} scope="today" /><TodayPeopleSlot today={today} /></>}
 
           <SelectionBar ids={ticked} onClear={selection.clear} menuOpen={actions.forTicked}
             onMenuOpenChange={actions.onOpenChange} startPicker={actions.picker} onDone={selectMode ? () => setSelectMode(false) : undefined} />
@@ -152,20 +158,24 @@ export function TaskListView({ route, userId, userRole }: { route: ListRoute; us
               onSelect={setSelectedId} onOpen={(id) => { setSelectedId(id); setOpenId(id) }} byId={taskMap} hue={hueFor(currentProject.color)}
               add={m.sectionsEditable ? { project: currentProject, projects: m.projects, labels: m.labels } : undefined} /></Suspense>
           ) : (
+            <>{route.view === 'completed' && <Suspense fallback={null}><CompletedProjectChips tasks={m.allTasks} projects={m.projects} value={m.completedDisplay} /></Suspense>}
             <GroupedList groups={groups} view={route.view} project={currentProject} fieldColumns={m.fieldColumns} projectFieldDefs={m.projectFieldDefs} siblingPos={(m.treeView || m.nested) && !board ? m.siblingPos : undefined} reveal={selectedId} todayDropTarget={ownOrder?.todayDrop?.canEdit} activeTodayDrop={drag.dropGroup}
               contextualDrag={!!drag.draggingId && contextIds.has(drag.draggingId)}
               editable={m.sectionsEditable} canEdit={(id) => canEditTasks(roleOf(id, m.memberMap))} renderRow={renderRow} addingTo={addingTo} setAddingTo={ui.setAddingTo} onToggleSection={toggleSection}
               doneBySection={m.showCompleted ? NO_DONE : m.doneBySection} revealed={revealed}
-              completed={m.showCompleted && projectId ? { tasks: m.completedTasks, rows: m.completedTree, open: m.completedOpen, onToggle: () => m.toggleCollapsed(completedOpenKey(projectId)) } : undefined} toggleCollapsed={m.toggleCollapsed} collapsedGroups={collapsedGroups} projects={m.projects} labels={m.labels}
+              completed={m.showCompleted ? { tasks: m.completedTasks, rows: m.completedTree, open: m.completedOpen, onToggle: () => m.toggleCollapsed(m.completedKey) } : undefined} toggleCollapsed={m.toggleCollapsed} collapsedGroups={collapsedGroups} projects={m.projects} labels={m.labels}
               earlierActions={route.view === 'today' || m.upcomingToday ? earlierActions : undefined}
               eventsFor={upcomingCal.eventsFor} summarised={summarised}
-              onReveal={(key) => setRevealed((s) => { const n = new Set(s); if (n.has(key)) n.delete(key); else n.add(key); return n })} />
+              onReveal={(key) => setRevealed((s) => { const n = new Set(s); if (n.has(key)) n.delete(key); else n.add(key); return n })} /></>
           )}
           {upcomingCal.hasEvents && <UpcomingEventsNote status={upcomingCal.status} fetchedAt={upcomingCal.fetchedAt} />}
           {own.length > 0 && hiddenDone > 0 && showCompleted && !board && !timeline && <HiddenNote count={hiddenDone} onShow={showCompleted} />}
+          {/* Every habit kept: the strip waits under Done today, above Close the day (habits-kept-below). */}
+          {m.todayHabits && <TodayStrip tasks={m.allTasks} projects={m.projects} today={today} place="end" />}
           {route.view === 'today' && <CloseDayRow />}{route.view === 'inbox' && <RoutinesInboxSlot />}
           {m.logbook && <LogbookMore total={m.logbook.total} limit={m.logbookLimit} onMore={() => m.setLogbookLimit((n) => n + LOGBOOK_PAGE)} />}
           {route.view === 'project' && !board && !timeline && m.projectEditable && <div className="mb-4"><AddSection projectId={route.id} layout="list" /></div>}
+          {route.view === 'project' && currentProject && !board && !timeline && <Suspense fallback={null}><ProjectNotesGroup project={currentProject} /></Suspense>}
           {route.view === 'inbox' && <div className="mb-4"><AddSection projectId={INBOX_HOME} layout="list" /></div>}
         </div>
       {ui.prompt && <CompleteParentPrompt parent={ui.prompt} onAccept={acceptPrompt} onDismiss={() => setPrompt(null)} />}

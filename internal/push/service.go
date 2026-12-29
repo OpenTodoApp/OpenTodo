@@ -94,6 +94,10 @@ type Service struct {
 	senders   chan struct{}
 	cooldowns statusCooldowns
 	inflight  sync.WaitGroup // the background sends, waited for in tests
+	// lists gathers shared list changes for listDelay before one push
+	// (shared-list-alerts D5); tests shorten listDelay.
+	lists     listWindows
+	listDelay time.Duration
 }
 
 // DueReminder is a firing as the scheduler hands it to other consumers. Title
@@ -135,8 +139,8 @@ func (s *Service) awayQuiet(ctx context.Context, uid string, now time.Time) (boo
 // New wires a Service. Keys are created on first need, not here.
 func New(db *sql.DB, syncSvc *opsync.Service, dataDir string, o Options) *Service {
 	s := &Service{db: db, sync: syncSvc, dataDir: dataDir, subject: o.Subject, client: o.Client, allowHTTP: o.AllowHTTP, now: o.Now, log: o.Log,
-		userBudget: UserSendBudget, senders: make(chan struct{}, notifySenders)}
-	if s.subject == "" {
+		userBudget: UserSendBudget, senders: make(chan struct{}, notifySenders), listDelay: listWindow}
+	if s.subject == "" || !publicSubject(s.subject) {
 		s.subject = DefaultSubject
 	}
 	if s.client == nil {
@@ -550,7 +554,8 @@ func (s *Service) eligible(ctx context.Context, d *dueReminder, quiet map[string
 	return true, false, nil
 }
 
-// keptTask reports whether t is a kept subtask, reading its ancestors.
+// keptTask reports whether t is a kept subtask, or under a task in the Trash,
+// reading its ancestors.
 func (s *Service) keptTask(ctx context.Context, uid string, t opsync.Entity) (bool, error) {
 	self := kept.Of(t)
 	if self.Completed || self.Deleted || self.ParentID == "" {
@@ -574,6 +579,13 @@ func (s *Service) keptTask(ctx context.Context, uid string, t opsync.Entity) (bo
 			break
 		}
 		id = row.ParentID
+	}
+	// Under a task in the Trash it is hidden as well, so it waits like a task in
+	// the Trash (subtask-reminders-follow-parent D5); a restore lets it fire.
+	for _, row := range chain {
+		if row.Deleted {
+			return true, nil
+		}
 	}
 	return kept.Is(self, func(id string) (kept.Task, bool) { x, ok := chain[id]; return x, ok }), nil
 }

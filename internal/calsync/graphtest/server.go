@@ -45,6 +45,7 @@ type Event struct {
 	Type         string
 	NotOrganizer bool
 	Attendees    []string
+	Organizer    string
 }
 
 // Calendar is one calendar of the account.
@@ -477,6 +478,9 @@ func (s *Server) render(e *Event, r *http.Request, expand bool) map[string]any {
 		attendees = append(attendees, map[string]any{"emailAddress": map[string]string{"address": a}})
 	}
 	out["attendees"] = attendees
+	if e.Organizer != "" {
+		out["organizer"] = map[string]any{"emailAddress": map[string]string{"address": e.Organizer}}
+	}
 	return out
 }
 
@@ -485,6 +489,25 @@ func (s *Server) RedirectNext(method string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.redirect = method
+}
+
+// selected keeps only the properties a $select names, as Graph does; the id,
+// the ETag and expanded properties always stay.
+func selected(out map[string]any, r *http.Request) map[string]any {
+	sel := r.URL.Query().Get("$select")
+	if sel == "" {
+		return out
+	}
+	keep := map[string]bool{"id": true, "@odata.etag": true, "singleValueExtendedProperties": true}
+	for p := range strings.SplitSeq(sel, ",") {
+		keep[strings.TrimSpace(p)] = true
+	}
+	for k := range out {
+		if !keep[k] {
+			delete(out, k)
+		}
+	}
+	return out
 }
 
 func (s *Server) expands(r *http.Request) bool {
@@ -532,7 +555,7 @@ func (s *Server) view(w http.ResponseWriter, r *http.Request) {
 	items := []map[string]any{}
 	for _, e := range s.sorted(cal) {
 		if s.inWindow(e, from, to) {
-			items = append(items, s.render(e, r, s.expands(r)))
+			items = append(items, selected(s.render(e, r, s.expands(r)), r))
 		}
 	}
 	s.page(w, r, items, "")

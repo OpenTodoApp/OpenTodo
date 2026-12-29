@@ -36,9 +36,12 @@ type Service struct {
 	// client performs outbound requests, only ever to the configured destination.
 	client *http.Client
 
-	runMu   sync.Mutex // held for the duration of a run
-	stateMu sync.Mutex
-	running *Run // the run in progress, if any
+	runMu sync.Mutex // held for the duration of a run
+	// exportMu is held while a download streams (export.go): one at a time,
+	// so repeated downloads cannot pile up snapshots in the data directory.
+	exportMu sync.Mutex
+	stateMu  sync.Mutex
+	running  *Run // the run in progress, if any
 	// onWake is the tenant's jobs signal for the "backup" job (SetWake).
 	onWake func()
 

@@ -11,6 +11,7 @@ import { addReminder } from '../lib/reminders'
 import { fromLocalParts, snoozeUntilStart } from '../lib/reminderTime'
 import { click, render, waitFor } from '../ui/test-utils'
 import { COMPACT_REMINDER_QUERY, ReminderToasts } from './ReminderToasts'
+import { setReminderCardsShown } from '../lib/reminderCardsPref'
 
 const originalMatchMedia = window.matchMedia
 let n = 0
@@ -64,6 +65,19 @@ describe('the reminder card', () => {
     await waitFor(() => document.activeElement === button(cards()[0], 'Snooze'), 'focus on the next card')
     await click(button(cards()[0], 'Dismiss')!)
     await waitFor(() => cards().length === 0, 'no card left')
+    await r.unmount()
+  })
+
+  // reminders-in-app-switch (#3261): the device's switch off, no card; on again, the card is back.
+  it('shows no card while Reminders in the app is off on this device', async () => {
+    media(false)
+    await twoDue()
+    const r = await render(<ReminderToasts />)
+    await waitFor(() => cards().length === 2, 'the cards')
+    await setReminderCardsShown(false)
+    await waitFor(() => cards().length === 0, 'no card while off')
+    await setReminderCardsShown(true)
+    await waitFor(() => cards().length === 2, 'the cards back')
     await r.unmount()
   })
 

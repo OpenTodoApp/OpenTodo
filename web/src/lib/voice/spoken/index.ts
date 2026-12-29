@@ -7,7 +7,7 @@
 // time, priority or duration cue, so "buy two apples" stays as it is.
 import type { ProjectRef } from '../../nlp/attributes'
 import { findLabel, type LabelRef } from '../../nlp/quickadd'
-import { activeLanguages, normalize, VOCABULARIES, type Vocabulary } from '../../nlp/vocab'
+import { activeLanguages, normalize, VOCABULARIES, vocabularyLanguages, type Vocabulary } from '../../nlp/vocab'
 import { de } from './de'
 import { en } from './en'
 import { es } from './es'
@@ -15,12 +15,13 @@ import { fr } from './fr'
 import { it } from './it'
 import { pt } from './pt'
 import { tr } from './tr'
+import { uk } from './uk'
 import type { SpokenTable } from './types'
 
 export type { SpokenTable } from './types'
 
 /** Every spoken table, keyed like the parser's vocabularies. */
-export const SPOKEN_TABLES: Record<string, SpokenTable> = { en, de, fr, it, es, pt, tr }
+export const SPOKEN_TABLES: Record<string, SpokenTable> = { en, de, fr, it, es, pt, tr, uk }
 
 export interface SpokenContext {
   /** Existing projects, for "project <name>" and multi-word "hashtag <name>". */
@@ -75,7 +76,7 @@ interface Match {
 export function normalizeSpoken(text: string, languages: readonly string[], ctx: SpokenContext = {}): string {
   const tokens = text.trim().replace(/[.!?]+$/, '').split(/\s+/).filter(Boolean)
   const words = tokens.map(bare)
-  const langs = activeLanguages(languages).filter((c) => c in SPOKEN_TABLES).map(lang)
+  const langs = vocabularyLanguages(languages).filter((c) => c in SPOKEN_TABLES).map(lang)
   const projects = (ctx.projects ?? []).filter((p) => !p.archived && !p.deleted_at)
   const labels = ctx.labels ?? []
 
@@ -231,4 +232,30 @@ export function normalizeSpoken(text: string, languages: readonly string[], ctx:
     }
   }
   return out.join(' ')
+}
+
+/**
+ * Drop a request phrase ("remind me to", "ricordami di") from the start of a line
+ * dictated to an assistant (OpenSpec change capture-everywhere, D2). The longest
+ * phrase over the active languages wins; nothing is dropped when no words follow.
+ */
+export function stripRequest(text: string, languages: readonly string[]): string {
+  const tokens = text.trim().split(/\s+/).filter(Boolean)
+  const words = tokens.map(bare)
+  let best = 0
+  for (const code of activeLanguages(languages).filter((c) => c in SPOKEN_TABLES)) {
+    for (const p of SPOKEN_TABLES[code].leading) {
+      const want = p.split(' ').map(bare)
+      if (!want.every((w, i) => words[i] === w)) continue
+      // The whole line is a request phrase ("remind me to"): nothing to add, keep it as said.
+      if (want.length === words.length) return text.trim()
+      if (want.length > best && want.length < words.length) best = want.length
+    }
+  }
+  return best ? tokens.slice(best).join(' ') : text.trim()
+}
+
+/** A line a shell marks as spoken (Siri, the watch): request phrase dropped, then the spoken forms. */
+export function normalizeSpokenLine(text: string, languages: readonly string[], ctx: SpokenContext = {}): string {
+  return normalizeSpoken(stripRequest(text, languages), languages, ctx)
 }

@@ -86,7 +86,7 @@ The endpoint SHALL support discovery (`/.well-known/caldav`, current-user-princi
 - **THEN** the Inbox calendars are named "Eingang" and "Work · Eingang", project calendars keep their names, and a `PROPPATCH` of the Inbox's display name is still refused with 403
 
 ### Requirement: Property mapping
-Each task SHALL be one VTODO resource, by default `<task-id>.ics` with UID equal to the task id; a client-chosen resource name or a UID that is not a usable task id SHALL be kept. The mapping SHALL be: SUMMARY↔title, DESCRIPTION↔description, DUE and DTSTART↔due and deadline (see "Deadline mapping" and "Inbound date shapes"), ESTIMATED-DURATION↔estimate_minutes (see "Estimate mapping"), VALARM↔reminders (see "Alarms as reminders"), PRIORITY↔priority (1→1, 2→5, 3→9, 4→0; inbound 1–3→1, 4–6→2, 7–9→3, 0→4), STATUS/COMPLETED↔completed_at, CATEGORIES↔labels by name, RELATED-TO (parent)↔parent_id, CREATED↔created_at.
+Each task SHALL be one VTODO resource, by default `<task-id>.ics` with UID equal to the task id; a client-chosen resource name or a UID that is not a usable task id SHALL be kept. The mapping SHALL be: SUMMARY↔title, DESCRIPTION↔description, DUE and DTSTART↔due and deadline (see "Deadline mapping" and "Inbound date shapes"), ESTIMATED-DURATION↔estimate_minutes (see "Estimate mapping"), VALARM↔reminders (see "Alarms as reminders"), PRIORITY↔priority (1→1, 2→5, 3→9, 4→0; inbound 1–4→1, 5→2, 6–9→3, 0→4), STATUS/COMPLETED↔completed_at, CATEGORIES↔labels by name, RELATED-TO (parent)↔parent_id, CREATED↔created_at.
 
 #### Scenario: Due date with time
 - **WHEN** a task due `2026-10-11` at `09:30` and without a deadline is fetched
@@ -95,6 +95,10 @@ Each task SHALL be one VTODO resource, by default `<task-id>.ics` with UID equal
 #### Scenario: Priority round trip
 - **WHEN** a client sets PRIORITY 5 on a task
 - **THEN** the task has priority 2 in the app and is served back with PRIORITY 5
+
+#### Scenario: Priority between the named values
+- **WHEN** a client sets PRIORITY 4 on one task and PRIORITY 6 on another
+- **THEN** the first has priority 1 in the app and the second priority 3, the high and low of RFC 5545
 
 #### Scenario: Estimate and reminder in the mapping
 - **WHEN** a task with a 45-minute estimate and a "30 minutes before" reminder is fetched
@@ -772,3 +776,37 @@ When the content of a subscribed calendar changes (a task in it is added, change
 #### Scenario: Many changes at once
 - **WHEN** 200 tasks of a subscribed calendar change in one import
 - **THEN** the subscription gets one message, not 200
+
+### Requirement: Cancelled tasks
+A task closed as won't do (`completed_at` set and `skipped` true) SHALL be served with `STATUS:CANCELLED` and its `COMPLETED` time, and without `PERCENT-COMPLETE`. A VTODO or VEVENT sent with `STATUS:CANCELLED` SHALL close the task as won't do (at its `COMPLETED` time when sent, else now); one sent with `STATUS:COMPLETED` SHALL close it as done, clearing the mark; one sent open SHALL reopen it and clear the mark. On a recurring task, `STATUS:CANCELLED` on the series SHALL skip its current occurrence, recording it as skipped. The write becomes ordinary operations, so it converges like any CalDAV write and reaches offline devices on their next sync; it needs the same app password and refuses the same malformed objects as any CalDAV write.
+
+#### Scenario: Served as cancelled
+- **WHEN** a client fetches a task marked Won't do in the app
+- **THEN** its VTODO carries `STATUS:CANCELLED`
+
+#### Scenario: Cancelled by a client
+- **WHEN** a client sends an open task back with `STATUS:CANCELLED`
+- **THEN** the task is closed as won't do and the app shows it faint among completed tasks
+
+#### Scenario: From cancelled to completed
+- **WHEN** a client sends a won't-do task back with `STATUS:COMPLETED`
+- **THEN** the task stays closed and is no longer marked skipped
+
+#### Scenario: Without a password
+- **WHEN** a client sends `STATUS:CANCELLED` without valid credentials
+- **THEN** the server answers 401 and nothing changes
+
+### Requirement: App passwords for contacts
+`POST /api/v1/app-passwords` with `"contacts": true` SHALL create an app password that reaches the user's people as an address book and no calendar; with a scope or `events` it SHALL be refused with 400 `invalid_input`. Every other app password SHALL reach no person. The kind SHALL be fixed for the password's life, and its lists SHALL not be changeable.
+
+#### Scenario: Each its own half
+- **WHEN** a contacts password requests a calendar, or a calendar password a person
+- **THEN** the response is 404
+
+#### Scenario: An older server
+- **WHEN** a binary from before contacts passwords reads one
+- **THEN** it shows no list to it
+
+#### Scenario: Without a session
+- **WHEN** a contacts password is created without credentials
+- **THEN** the response is a 401 `unauthorized` error

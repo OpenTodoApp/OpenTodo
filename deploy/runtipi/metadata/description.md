@@ -4,7 +4,7 @@ A to-do app that runs on your own server. Plan your day, keep projects in order,
 
 ## First start
 
-Open OpenTodo after installing it. The first person to open it creates the owner account; there is no default password. After that, sign-up is closed and the owner invites people (turn on **Open sign-up** in the app settings to let anyone create an account).
+Open OpenTodo after installing it. The first person to open it creates the owner account, with the one-time setup code printed in the app's log; there is no default password. After that, sign-up is closed and the owner invites people (turn on **Open sign-up** in the app settings to let anyone create an account).
 
 ## Settings
 

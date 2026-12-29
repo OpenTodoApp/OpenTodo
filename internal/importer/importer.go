@@ -86,6 +86,14 @@ const (
 	// KindMemory is a fact the assistant remembers (OpenSpec change
 	// assistant-memory, D1), restored verbatim from an own export with its id.
 	KindMemory = "memory"
+	// KindPerson and KindPersonLink are the people the user keeps and their links
+	// to tasks (OpenSpec change people, D1), restored verbatim from an own export.
+	KindPerson     = "person"
+	KindPersonLink = "person_link"
+	// KindCircle is a circle they are in (people-in-touch D1).
+	KindCircle = "circle"
+	// KindPersonTie is what one of them is to another (people-orbit D1).
+	KindPersonTie = "person_tie"
 	// KindComment is a comment on a task (OpenSpec change todoist-notes-comments):
 	// only the Todoist CSV profile creates one, from a note row.
 	KindComment = "comment"
@@ -327,7 +335,7 @@ type Profile interface {
 // named app's JSON shape by its structural signature (more-importers D2), then the
 // generic JSON shapes, then the named CSV exports and generic CSV.
 var Profiles = []Profile{opentodoProfile{}, tududiProfile{}, thingsDBProfile{},
-	vikunjaProfile{}, superProductivityProfile{}, googleTasksProfile{}, trelloProfile{}, msTodoProfile{}, appleRemindersProfile{}, anydoProfile{}, icsProfile{}, enexProfile{},
+	vikunjaProfile{}, superProductivityProfile{}, googleTasksProfile{}, trelloProfile{}, msTodoProfile{}, appleRemindersProfile{}, anydoProfile{}, icsProfile{}, enexProfile{}, omnifocusBackupProfile{},
 	itemsProfile{}, listsProfile{}, genericProfile{},
 	todoistProfile{}, tickTickProfile{}, tickTickHabitsProfile{}, linearProfile{}, omnifocusProfile{}, asanaProfile{}, csvProfile{}, notionProfile{}, markdownProfile{}}
 
@@ -357,6 +365,12 @@ func ProfileNames() []string {
 	return out
 }
 
+// omnifocusSiblings maps each OmniFocus format to itself and the other.
+var omnifocusSiblings = map[string][2]Profile{
+	omnifocusFormat:       {omnifocusProfile{}, omnifocusBackupProfile{}},
+	omnifocusBackupFormat: {omnifocusBackupProfile{}, omnifocusProfile{}},
+}
+
 // ErrUnsupportedFormat is returned when no profile accepts a file.
 var ErrUnsupportedFormat = errors.New("unsupported format")
 
@@ -378,6 +392,11 @@ func (e *OptionError) Error() string { return e.Msg }
 func Detect(data []byte, override string) (Profile, error) {
 	if override != "" {
 		override = formatProfile(override)
+		// OmniFocus's two files are siblings (omnifocus-backup-import D7): the
+		// one chosen reads the other when the file is the other.
+		if sib, ok := omnifocusSiblings[override]; ok && !sib[0].Detect(data) && sib[1].Detect(data) {
+			return sib[1], nil
+		}
 		for _, p := range Profiles {
 			if p.Name() == override {
 				return p, nil

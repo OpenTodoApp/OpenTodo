@@ -1,1 +1,0 @@
-- **Formulas and diagrams in notes.** A code block in `math` (LaTeX) or `mermaid` is drawn as a formula or a diagram, under its source while you write and in its place where the note is read. Type `/` and choose Formula or Diagram. Drawing happens on the device and works offline.

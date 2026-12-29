@@ -27,12 +27,12 @@ export const SURFACES = ['web', 'notifications', 'extension', 'android', 'ios', 
 const read = (root, rel) => readFileSync(join(root, rel), 'utf8')
 const json = (root, rel) => JSON.parse(read(root, rel))
 const has = (root, rel) => existsSync(join(root, rel))
-const CODE = /^[a-z]{2,3}$/
+const CODE = /^[a-z]{2,3}(?:-[A-Za-z]+)?$/
 
 /** SHIPPED in web/src/locales/index.ts: every listed code and whether it is a community language. */
 export function shippedLanguages(root = repo) {
   if (!has(root, 'web/src/locales/index.ts')) return []
-  return [...read(root, 'web/src/locales/index.ts').matchAll(/\{ code: '([a-z]{2,3})', name: '([^']*)'[^}]*\}/g)]
+  return [...read(root, 'web/src/locales/index.ts').matchAll(/\{ code: '([a-z]{2,3}(?:-[A-Za-z]+)?)', name: '([^']*)'[^}]*\}/g)]
     .map((m) => ({ code: m[1], name: m[2], community: m[0].includes('community: true') }))
 }
 

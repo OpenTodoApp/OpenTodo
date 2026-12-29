@@ -1,1 +1,0 @@
-- **Callouts, printing and downloading notes.** A quote that starts with `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` or `[!CAUTION]` is drawn as a coloured box; type `/` and choose Callout, Tip or Warning. An open note's menu prints the note alone or downloads it as Markdown.

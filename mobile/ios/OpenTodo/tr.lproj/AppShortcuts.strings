@@ -10,3 +10,5 @@
 "Complete a task in ${applicationName}" = "${applicationName} uygulamasında bir görevi tamamla";
 "Reschedule a task in ${applicationName}" = "${applicationName} uygulamasında bir görevi ertele";
 "Find tasks in ${applicationName}" = "${applicationName} uygulamasında görev bul";
+"Add a task in ${applicationName}" = "${applicationName} uygulamasında görev ekle";
+"Add a task to ${applicationName}" = "${applicationName} uygulamasına görev ekle";

@@ -7,7 +7,7 @@ import { openTaskDialog } from '../task-detail/taskDialogs'
 import { openHabitForm } from '../habits/habitFormStore'
 import { logicalToday } from '../../lib/dates'
 import { createLabel } from '../../lib/labels'
-import { createProject, detachOccurrence, unparkTask } from '../../lib/ops'
+import { createProject, detachOccurrence } from '../../lib/ops'
 import { reorderLabel, updateLabel } from '../../lib/labels'
 import { renameSection, reorderSection } from '../../lib/sections'
 import { syncNow } from '../../lib/sync'
@@ -22,6 +22,7 @@ import type { ListState } from '../listActions'
 import { startFocusOn } from '../focus/startFocus'
 import { projectMenuGroups, type MoveTarget } from '../ProjectHeader'
 import { navigate, type Route } from '../router'
+import { openStartView } from '../startView'
 import { sectionMenuGroups } from '../Sections'
 import { projectFlowPicker } from '../menus/flowMenu'
 import { reviewEveryPicker, setMaintenance, setNoNextAction } from '../menus/reviewMenu'
@@ -38,7 +39,7 @@ import { ALL_WORKSPACES } from '../../lib/workspaces'
 import { viewMenuGroups } from '../ViewsView'
 import type { Entry, Step } from './entries'
 import { runBulk } from '../bulk/BulkActions'
-import { deleteWithUndo, moveWithUndo, parkWithUndo, withUndoToast } from '../undoable'
+import { deleteWithUndo, moveWithUndo, parkWithUndo, unparkWithUndo, withUndoToast } from '../undoable'
 import { keysOf } from '../../lib/shortcuts'
 import { runGroupDue } from '../task-list/EarlierActions'
 import { hueName } from '../../lib/colourNames'
@@ -99,6 +100,8 @@ export interface PaletteContext {
   timeSectors?: boolean
   /** Habits is on (habits-home D2): Go to Habits, New habit and Make it a habit are offered. */
   habits?: boolean
+  /** People is on: Go to People is offered. */
+  people?: boolean
   /** Daily notes is on (daily-notes D5): Open today's note is offered. */
   dailyNotes?: boolean
   /** The selected task's slot command on Today with a limit (today-closed-list D3). */
@@ -125,6 +128,9 @@ interface Command {
   run: () => unknown
 }
 
+/** Go to start view (start-view-key-next-date D2): opened as a launch and the Tasks space open it. */
+const goStart = (): Command => ({ id: 'go:start', label: t('Go to start view'), icon: 'house', shortcut: keysOf('go.start'), keywords: 'start home launch default view', run: () => openStartView() })
+
 // The "Go to" commands; their shortcut column is the registry's `go.*` rows (keyboard-shortcuts "Registry drives the guide and the palette").
 type RouteCommand = { label: string; route: Route; icon: IconName; shortcut?: string; keywords?: string }
 const ROUTES: RouteCommand[] = translatedList<RouteCommand, 'label'>([
@@ -148,6 +154,7 @@ const ROUTES: RouteCommand[] = translatedList<RouteCommand, 'label'>([
   { label: msg('Go to Trash'), route: { view: 'trash' }, icon: 'trash-2', shortcut: keysOf('go.trash') },
   // Saved locations (task-locations D7): a command without a default key.
   { label: msg('Go to Locations'), route: { view: 'places' }, icon: 'map-pin', keywords: 'places map addresses' },
+  { label: msg('Go to Nearby'), route: { view: 'nearby' }, icon: 'locate-fixed', keywords: 'near here around position errands distance' },
   { label: msg('Go to Routines'), route: { view: 'rules' }, icon: 'zap', keywords: 'rules automations automation triggers' },
   { label: msg('New routine'), route: { view: 'rules', create: true }, icon: 'zap', keywords: 'rule automation create' },
   { label: msg('Go to Updates'), route: { view: 'feed' }, icon: 'newspaper', shortcut: keysOf('go.feed'), keywords: 'activity feed changes' },
@@ -177,6 +184,17 @@ export const COMMAND_FEATURES: Readonly<Record<string, FeatureId>> = {
   'task:focus': 'focus',
   'routine:run': 'routines', 'routine:describe': 'routines', 'routine:describe-setup': 'routines', 'note:run-routine': 'routines',
   'task:location': 'locations',
+}
+
+/** Habits and People, each while it is on. */
+function ownPageCommands(ctx: PaletteContext): Command[] {
+  return [
+    ...(ctx.habits ? [
+      { id: 'go:habits', label: t('Go to Habits'), icon: 'leaf' as const, shortcut: keysOf('go.habits'), keywords: 'habits streak routine daily tracker', run: () => navigate({ view: 'habits' }) },
+      { id: 'habit:new', label: t('New habit'), icon: 'leaf' as const, keywords: 'habit create start tracker daily', run: () => openHabitForm() },
+    ] : []),
+    ...(ctx.people ? [{ id: 'go:people', label: t('Go to People'), icon: 'users' as const, shortcut: keysOf('go.people'), keywords: 'people person contacts friends family birthdays', run: () => navigate({ view: 'people' }) }] : []),
+  ]
 }
 
 /** New note from anywhere (capture-to-note D2), and today's daily note where daily notes are on. */
@@ -331,7 +349,7 @@ export function commands(ctx: PaletteContext): Command[] {
         { id: 'task:location', label: t('Set the location of {title}', { title }), icon: 'map-pin', keywords: 'place address map where', run: () => { locationFocus.request(tk.id); list.open(tk.id) } },
         { id: 'task:defer', label: t('Defer {title}', { title }), icon: 'calendar-days', shortcut: keysOf('list.defer'), keywords: 'start later', run: () => { deferFocus.request(tk.id); list.open(tk.id) } },
         tk.start === 'someday'
-          ? { id: 'task:unpark', label: t('Bring back {title} from Someday', { title }), icon: 'archive', shortcut: keysOf('list.park'), run: () => unparkTask(tk.id) }
+          ? { id: 'task:unpark', label: t('Bring back {title} from Someday', { title }), icon: 'archive', shortcut: keysOf('list.park'), run: () => unparkWithUndo(tk.id) }
           : { id: 'task:park', label: t('Park {title} in Someday', { title }), icon: 'archive', shortcut: keysOf('list.park'), run: () => parkWithUndo(tk.id) },
         { id: 'task:evening', label: tk.evening ? t('Remove {title} from This Evening', { title }) : t('Mark {title} for This Evening', { title }), icon: 'moon', shortcut: keysOf('list.evening'), run: () => eveningUndoable(tk.id, !tk.evening) },
         // Day parts (day-parts D4): the parts the task is not in, while the account uses them.
@@ -500,21 +518,18 @@ export function commands(ctx: PaletteContext): Command[] {
     { id: 'app:shortcuts', label: t('Keyboard shortcuts'), icon: 'list', shortcut: keysOf('global.help'), run: () => ctx.showShortcuts() },
     { id: 'app:sidebar-find', label: t('Find in the sidebar'), icon: 'search', shortcut: keysOf('go.find'), keywords: t('project label view'), run: () => sidebarFind.request('open') },
     { id: 'app:vim', label: ctx.vimEnabled ? t('Turn off Vim keybindings') : t('Turn on Vim keybindings'), icon: 'settings', run: () => setVimEnabled(!ctx.vimEnabled) },
-    ...noteCommands(ctx),
-    ...(ctx.habits ? [
-      { id: 'go:habits', label: t('Go to Habits'), icon: 'leaf' as const, shortcut: keysOf('go.habits'), keywords: 'habits streak routine daily tracker', run: () => navigate({ view: 'habits' }) },
-      { id: 'habit:new', label: t('New habit'), icon: 'leaf' as const, keywords: 'habit create start tracker daily', run: () => openHabitForm() },
-    ] : []),
+    goStart(), ...noteCommands(ctx),
+    ...ownPageCommands(ctx),
     // Today's closed list (today-closed-list D5, D6): no default keys.
     { id: 'today:log-win', label: t('Log a win'), icon: 'party-popper', keywords: 'done today completed logged win record unplanned',
       // After the box has closed, so the bar opens again in Add with "Log as done" on.
       run: () => { setTimeout(() => logWinRequest.request('palette'), 0) } },
     { id: 'today:limit', label: t('Limit Today…'), icon: 'list-checks', keywords: 'today limit slots closed list wip cap',
-      run: () => navigate({ view: 'settings', section: 'general', page: 'start', anchor: 'today-limit' }) },
+      run: () => navigate({ view: 'settings', section: 'today', anchor: 'today-limit' }) },
   )
-  // Ramble into tasks (voice-ramble D1): the assistant with the capture skill and the microphone; no default key.
+  // Talk it into tasks (voice-ramble D1, talk-it-into-tasks): the assistant with the capture skill and the microphone; no default key.
   if (assistantStatus()?.available) {
-    out.push({ id: 'assistant:ramble', label: t('Ramble into tasks'), icon: 'mic', keywords: 'voice speak dictate brain dump photo whiteboard notes capture assistant',
+    out.push({ id: 'assistant:ramble', label: t('Talk it into tasks'), icon: 'mic', keywords: 'voice speak talk ramble dictate brain dump photo whiteboard notes capture assistant',
       run: () => openAssistantWith({ skill: 'capture', listen: true }) })
   }
   // Describe it (routines-describe-it D1): offered when the person can make an assistant turn; otherwise a

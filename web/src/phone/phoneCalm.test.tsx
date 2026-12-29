@@ -74,9 +74,10 @@ describe('Today (D3, D6)', () => {
     const done = await createTask({ title: 'Call Anna', due: { date: today } })
     await createTask({ title: 'Write the notes', due: { date: today } })
     await setTaskCompleted(done, true)
+    await setDoneTodayShown(false)
     navigate({ view: 'today' })
     let r = await shell()
-    // Without the Done today group (a setting, off by default) the card is not a button.
+    // Without the Done today group (hidden in Display options) the card is not a button.
     await found(() => document.querySelector('div[data-glance="done"]'), 'the card')
     expect(document.querySelector('button[data-glance="done"]')).toBeNull()
     await r.unmount()

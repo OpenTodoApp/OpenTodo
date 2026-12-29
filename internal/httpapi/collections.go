@@ -10,6 +10,8 @@ import (
 	"strings"
 
 	"github.com/OpenTodoApp/opentodo/internal/agenttools"
+	"github.com/OpenTodoApp/opentodo/internal/auth"
+	"github.com/OpenTodoApp/opentodo/internal/iconset"
 	"github.com/OpenTodoApp/opentodo/internal/ids"
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 )
@@ -19,16 +21,34 @@ import (
 
 var serverDevice = opsync.ServerDevice
 
-func collection(r *http.Request) (string, bool) {
+// peopleData are the collections about the people a user keeps.
+var peopleData = map[string]bool{"person": true, "circle": true}
+
+// collection is the entity a collection route names, or false with the refusal
+// answered. People are other people's data (OpenSpec change people, D4): a read
+// or agent token, which AI tools hold, does not reach them.
+func collection(w http.ResponseWriter, r *http.Request) (string, bool) {
 	e, ok := opsync.Plural[r.PathValue("collection")]
-	return e, ok
+	if !ok {
+		writeError(w, http.StatusNotFound, "not_found", "unknown collection")
+		return "", false
+	}
+	if peopleData[e] && !auth.FullAccess(tokenFrom(r.Context()).Scope) && sessionFrom(r.Context()) == nil {
+		writeError(w, http.StatusForbidden, "insufficient_scope", "people need a signed-in session or a full-access API token")
+		return "", false
+	}
+	return e, true
 }
 
 func (s *Server) handleList(w http.ResponseWriter, r *http.Request) {
-	entity, ok := collection(r)
+	entity, ok := collection(w, r)
 	if !ok {
-		writeError(w, http.StatusNotFound, "not_found", "unknown collection")
 		return
+	}
+	if entity == "task" && r.URL.Query().Has("workspace_id") {
+		if r, ok = s.taskWorkspace(w, r); !ok {
+			return
+		}
 	}
 	after, before, msg := completionRange(r, entity)
 	if msg != "" {
@@ -76,13 +96,20 @@ func (s *Server) handleList(w http.ResponseWriter, r *http.Request) {
 		s.internal(w, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{r.PathValue("collection"): list})
+	result := map[string]any{r.PathValue("collection"): list}
+	if entity == "task" && r.URL.Query().Get("include_state") == "true" {
+		filtered := match != nil || after != 0 || before != 0
+		if err := s.addTaskState(r.Context(), result, list, filtered); err != nil {
+			s.internal(w, err)
+			return
+		}
+	}
+	writeJSON(w, http.StatusOK, result)
 }
 
 func (s *Server) handleGet(w http.ResponseWriter, r *http.Request) {
-	entity, ok := collection(r)
+	entity, ok := collection(w, r)
 	if !ok {
-		writeError(w, http.StatusNotFound, "not_found", "unknown collection")
 		return
 	}
 	e, err := s.sync.Get(r.Context(), userFrom(r.Context()).ID, entity, r.PathValue("id"))
@@ -102,9 +129,8 @@ func (s *Server) handleGet(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleCreate(w http.ResponseWriter, r *http.Request) {
-	entity, ok := collection(r)
+	entity, ok := collection(w, r)
 	if !ok {
-		writeError(w, http.StatusNotFound, "not_found", "unknown collection")
 		return
 	}
 	withDefault, ok := defaultReminderFlag(w, r, entity)
@@ -158,7 +184,7 @@ func (s *Server) handleCreate(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	if !valuesOK(w, entity, body) || (entity == "objective" && !s.objectiveWriteOK(r.Context(), w, uid, id, body, nil)) || (entity == "goal" && !goalWriteOK(w, body, nil)) || !s.deskOK(r.Context(), w, uid, entity, body) {
+	if !valuesOK(w, entity, body) || (peopleData[entity] && !personNamed(w, entity, body)) || !createdByOK(w, entity, uid, body, nil) || (entity == "objective" && !s.objectiveWriteOK(r.Context(), w, uid, id, body, nil)) || (entity == "goal" && !goalWriteOK(w, body, nil)) || !s.deskOK(r.Context(), w, uid, entity, body) {
 		return
 	}
 	if entity == "task" {
@@ -290,6 +316,15 @@ func (s *Server) checkReferences(ctx context.Context, uid, entity string, body m
 				return "label.name must not be empty", nil
 			}
 		}
+		if raw, has := body["icon"]; has && string(raw) != "null" {
+			var name string
+			if json.Unmarshal(raw, &name) != nil || !iconset.Valid(name) {
+				return fmt.Sprintf("label.icon must be a name from the icon catalogue or null, got %s", raw), nil
+			}
+		}
+	}
+	if entity == "person" {
+		return s.checkPerson(ctx, uid, body)
 	}
 	if entity == "task" {
 		if raw, has := body["labels"]; has {
@@ -435,9 +470,8 @@ func (s *Server) chainReaches(ctx context.Context, uid, entity, startID string, 
 }
 
 func (s *Server) handlePatch(w http.ResponseWriter, r *http.Request) {
-	entity, ok := collection(r)
+	entity, ok := collection(w, r)
 	if !ok {
-		writeError(w, http.StatusNotFound, "not_found", "unknown collection")
 		return
 	}
 	withDefault, ok := defaultReminderFlag(w, r, entity)
@@ -464,7 +498,7 @@ func (s *Server) handlePatch(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotFound, "not_found", "not found")
 		return
 	}
-	if !valuesOK(w, entity, body) || (entity == "task" && !s.rotationOK(r.Context(), w, body, existing)) || !s.deskOK(r.Context(), w, userFrom(r.Context()).ID, entity, body) {
+	if !valuesOK(w, entity, body) || !createdByOK(w, entity, userFrom(r.Context()).ID, body, existing) || (entity == "task" && !s.rotationOK(r.Context(), w, body, existing)) || !s.deskOK(r.Context(), w, userFrom(r.Context()).ID, entity, body) {
 		return
 	}
 	if entity == "objective" && !s.objectiveWriteOK(r.Context(), w, userFrom(r.Context()).ID, r.PathValue("id"), body, existing) {
@@ -549,7 +583,7 @@ func (s *Server) handlePatch(w http.ResponseWriter, r *http.Request) {
 		canonicalizeRecurrence(body, existing)
 		pairDayPart(body)
 		// Completing a recurring task records the occurrence and moves the series.
-		recordID, record, ok, err := s.recurringCompletion(r.Context(), userFrom(r.Context()).ID, r.PathValue("id"), body, existing, localToday(s.now()))
+		recordID, record, ok, err := s.recurringCompletion(r.Context(), userFrom(r.Context()).ID, r.PathValue("id"), body, existing, s.seriesToday(r.Context(), userFrom(r.Context()).ID))
 		if err != nil {
 			s.internal(w, err)
 			return
@@ -577,9 +611,8 @@ func (s *Server) handlePatch(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleDelete(w http.ResponseWriter, r *http.Request) {
-	entity, ok := collection(r)
+	entity, ok := collection(w, r)
 	if !ok {
-		writeError(w, http.StatusNotFound, "not_found", "unknown collection")
 		return
 	}
 	existing, err := s.sync.Get(r.Context(), userFrom(r.Context()).ID, entity, r.PathValue("id"))
@@ -636,6 +669,8 @@ var collectionRefusals = refusals{
 		"task.occurrence_date: only an occurrence record (a task with series_id) has one, and it never changes once set"),
 	opsync.ReasonInvalidSplit: refuse(http.StatusBadRequest, "invalid_input",
 		"task.split_from: only a recurring task names the series it continues, in the same project sharing, and it never changes once set"),
+	opsync.ReasonCreatedBySet: refuse(http.StatusBadRequest, "invalid_input",
+		"task.created_by is set by the server when the task is created and never changes"),
 	opsync.ReasonNotAMember: notAMember,
 	otherRefusal: func(w http.ResponseWriter, rej *opsync.RejectedError) {
 		writeError(w, http.StatusForbidden, "forbidden", "your role on this project does not allow changing "+rej.Op.Entity+"."+rej.Op.Field)

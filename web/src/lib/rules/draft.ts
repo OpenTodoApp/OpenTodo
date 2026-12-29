@@ -59,7 +59,9 @@ export function storedOf(d: RoutineDraft): { actions: RuleActions | null; steps:
   const [only] = d.steps
   const set = only?.in?.set
   if (d.steps.length === 1 && only.kind === 'change_tasks' && only.in?.tasks && 'ref' in only.in.tasks && only.in.tasks.ref === 'trigger'
-    && set && 'literal' in set && Object.keys(only.in).length === 2 && d.trigger.kind !== 'manual') {
+    && set && 'literal' in set && Object.keys(only.in).length === 2 && d.trigger.kind !== 'manual'
+    // Energy and the Trash are a step's own (ruleval.ParseStepActions), not a rule action (#3562).
+    && !(set.literal && typeof set.literal === 'object' && ('trash' in set.literal || 'energy' in set.literal))) {
     return { actions: set.literal as RuleActions, steps: null }
   }
   return { actions: null, steps: d.steps }

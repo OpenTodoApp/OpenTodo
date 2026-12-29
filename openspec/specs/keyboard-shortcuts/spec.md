@@ -379,3 +379,33 @@ A screen SHALL NOT print a sentence, footer or badge whose purpose is to teach k
 #### Scenario: Notes keep their key
 - **WHEN** the user presses `Shift+Q` on the Notes page
 - **THEN** a new note from a template starts, as before
+
+### Requirement: Date and project keys in a task list
+In a task list or board, `t` SHALL open the date dialog of the actions menu ("Date for N tasks") and `Shift+M` SHALL open the actions menu at Move to project, each for the ticked tasks, else for the selected task. The writes SHALL be the menu's own ops with Undo, applied offline at once and converging like any date or project change. Scopes that bind `t` (timeline, calendar views) SHALL keep it.
+
+#### Scenario: Date for the selected task
+- **WHEN** a task is selected in a list, nothing is ticked, and the user presses `t`, types `fri` and presses Enter
+- **THEN** the task is due next Friday, and Undo puts the old date back
+
+#### Scenario: Move the ticked tasks
+- **WHEN** three tasks are ticked and the user presses `Shift+M`
+- **THEN** the actions menu for the three tasks opens at Move to project, and picking a project moves all three
+
+#### Scenario: The timeline keeps its key
+- **WHEN** a project shows as a timeline and the user presses `t`
+- **THEN** the timeline goes back to today and no date dialog opens
+
+### Requirement: Go to the start view
+The shortcut registry SHALL register `g` then `Shift+V` (`go.start`, global scope, Go section) opening this device's start view, resolved as a launch resolves it and as choosing the Tasks space opens it: a built-in screen, a saved view, a project, a display, the last list used under Last used, Today under All workspaces when the start view is not one it combines, and the Inbox when the start view was deleted. The command palette SHALL offer "Go to start view" with the same keys. The registry's conflict check SHALL cover the key, and the `?` sheet and the keyboard guide SHALL list it. The start view is device state, so the key works offline and nothing is sent or converged.
+
+#### Scenario: Back to a saved view
+- **WHEN** the start view is the saved view "Soon" and the user, in a project, presses `g` then `Shift+V`
+- **THEN** the saved view "Soon" opens with the Tasks space in the sidebar
+
+#### Scenario: Built-in start view
+- **WHEN** the start view is Today and the user, in Settings, presses `g` then `Shift+V`
+- **THEN** Today opens
+
+#### Scenario: From the palette
+- **WHEN** the user types "start view" in the command palette
+- **THEN** "Go to start view" is offered with the keys `g` `Shift+V`

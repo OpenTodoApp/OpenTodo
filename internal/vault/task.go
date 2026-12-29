@@ -19,7 +19,7 @@ import (
 
 // taskFields are the projections the merge compares, each a string so that
 // "changed" is plain inequality (design D6).
-var taskFields = []string{"title", "done", "donedate", "due", "start", "deadline", "estimate", "evening", "span", "daypart", "energy", "sector", "priority", "recur", "labels", "blocked", "note", "parent", "section", "project"}
+var taskFields = []string{"title", "done", "cancelled", "donedate", "due", "start", "deadline", "estimate", "evening", "span", "daypart", "energy", "sector", "priority", "recur", "labels", "blocked", "note", "parent", "section", "project"}
 
 var clockRe = regexp.MustCompile(`^([01]\d|2[0-3]):[0-5]\d$`)
 
@@ -95,6 +95,8 @@ func (e *engine) proj(v *view, id string) map[string]string {
 	if r.Set("completed_at") {
 		p["donedate"] = v.localDate(r.Num("completed_at"))
 	}
+	// Won't do as its line shows it (wont-do D5): never in the SilverBullet format.
+	p["cancelled"] = boolStr(r.Set("completed_at") && r.Bool("skipped") && r.Str("series_id") == "" && !v.format.sb())
 	if m := int(r.Num("estimate_minutes")); m > 0 {
 		p["estimate"] = strconv.Itoa(m)
 	}
@@ -127,7 +129,7 @@ func (e *engine) fileProj(m *mergeRun, pl place, baseP map[string]string) map[st
 	l := pl.node.Line
 	id := l.ID
 	bad := func(format string, args ...any) {
-		e.rep.warn("%s: %q: %s", pl.path, l.Title, fmt.Sprintf(format, args...))
+		e.rep.warn("%s: %q: %s", pl.path, l.Title, e.st.Format.names(fmt.Sprintf(format, args...)))
 	}
 	p, problems := LineFields(l)
 	for _, msg := range problems {
@@ -152,6 +154,16 @@ func (e *engine) fileProj(m *mergeRun, pl place, baseP map[string]string) map[st
 	}
 	if m.av.undecryptable["task:"+id+":description"] {
 		delete(p, "note")
+	}
+	if e.st.Whole {
+		// A whole vault syncs a line's own fields: the text under it stays
+		// the note's, and its nesting counts only when the line is new.
+		delete(p, "note")
+		delete(p, "section")
+		if baseP != nil {
+			delete(p, "parent")
+		}
+		return p
 	}
 	if baseP != nil {
 		// A line at the top whose parent is not in this file stays a subtask;
@@ -230,6 +242,14 @@ func (e *engine) mergeTask(m *mergeRun, pl place) error {
 	} else {
 		delete(e.st.Extra, id)
 	}
+	if l := pl.node.Line; l.Bullet != "" || l.State != "" {
+		if e.st.Marks == nil {
+			e.st.Marks = map[string]string{}
+		}
+		e.st.Marks[id] = l.Bullet + "|" + l.State
+	} else {
+		delete(e.st.Marks, id)
+	}
 	if e.fresh["task:"+id] {
 		e.createTask(m, pl)
 		return nil
@@ -241,7 +261,14 @@ func (e *engine) mergeTask(m *mergeRun, pl place) error {
 		baseP = e.proj(m.bv, id)
 	}
 	fileP := e.fileProj(m, pl, baseP)
-	if !a.Live() {
+	restored := !a.Live() && a != nil && e.st.Whole && e.st.Gone[id]
+	if restored {
+		// The line the whole vault trashed the task for is back.
+		e.body("task", id)["deleted_at"] = nil
+		delete(e.st.Gone, id)
+		e.rep.event("restored", pl.path, id, "restored %q: its line is back in %s", m.av.text("task", id, "title"), pl.path)
+	}
+	if !a.Live() && !restored {
 		for f, v := range fileP {
 			if e.takeOver || b.Live() && v != baseP[f] {
 				e.conflict(pl.path, pl.node.Raw, "trashed in the app")
@@ -275,9 +302,14 @@ func (e *engine) mergeTask(m *mergeRun, pl place) error {
 		e.setField(m, body, f, pl, fileP)
 	}
 	title := m.av.text("task", id, "title")
+	rolled := e.recurring(m, id, body)
 	switch {
-	case e.recurring(m, id, body):
+	case rolled && fileP["cancelled"] == "true":
+		e.rep.event("completed", pl.path, id, "skipped %q; the next one is on the line", title)
+	case rolled:
 		e.rep.event("completed", pl.path, id, "completed %q; the next one is on the line", title)
+	case fileP["cancelled"] == "true" && appP["cancelled"] != "true":
+		e.rep.event("completed", pl.path, id, "closed %q as won't do", title)
 	case fileP["done"] == "true" && appP["done"] == "false":
 		e.rep.event("completed", pl.path, id, "completed %q", title)
 	case fileP["done"] == "false" && appP["done"] == "true":
@@ -306,10 +338,10 @@ func (e *engine) readOnlyEdits(m *mergeRun, pl place) {
 	}
 }
 
-// doneAt is the completion time of a ticked line: 12:00 local on its ✅ date,
-// else now.
+// doneAt is the completion time of a ticked line: 12:00 local on its ✅ date
+// (its ❌ date when cancelled), else now.
 func (e *engine) doneAt(l Line) int64 {
-	if t, err := time.ParseInLocation("2006-01-02", l.DoneDate, e.o.Loc); err == nil {
+	if t, err := time.ParseInLocation("2006-01-02", closingDate(l), e.o.Loc); err == nil {
 		return t.Add(12 * time.Hour).UnixMilli()
 	}
 	return e.nowMS()
@@ -326,6 +358,15 @@ func (e *engine) setField(m *mergeRun, b map[string]any, f string, pl place, fil
 			b["completed_at"], b["completed_by"] = e.doneAt(l), nullable(e.o.UserID)
 		} else {
 			b["completed_at"], b["completed_by"] = nil, nil
+		}
+		// Won't do is completed and skipped (wont-do D5): the box says which,
+		// and reopening clears the mark, as in the app.
+		if l.Cancelled || e.app.Get("task", pl.node.Line.ID).Bool("skipped") {
+			b["skipped"] = l.Done && l.Cancelled
+		}
+	case "cancelled":
+		if l.Done {
+			b["skipped"] = l.Cancelled
 		}
 	case "donedate":
 		if l.Done {
@@ -442,7 +483,7 @@ func (e *engine) createTask(m *mergeRun, pl place) {
 	b["estimate_minutes"], b["deadline"], b["start"], b["evening"], b["blocked_by"], b["recurrence"] = nil, nil, nil, false, []string{}, nil
 	for _, f := range taskFields {
 		// A new line without a part writes no day_part (its default).
-		if v, ok := fileP[f]; ok && f != "donedate" && !((f == "daypart" || f == "energy" || f == "sector") && v == "") && !(f == "span" && v == "false") {
+		if v, ok := fileP[f]; ok && f != "donedate" && !((f == "daypart" || f == "energy" || f == "sector") && v == "") && !((f == "span" || f == "cancelled") && v == "false") {
 			e.setField(m, b, f, pl, fileP)
 		}
 	}
@@ -501,7 +542,11 @@ func (e *engine) recurring(m *mergeRun, id string, b map[string]any) bool {
 		rec["due"] = Due{Date: date}
 	}
 	rec["created_at"], rec["completed_at"], rec["deleted_at"], rec["recurrence"], rec["series_id"] = at, at, nil, nil, id
-	rec["occurrence_date"], rec["skipped"] = date, false
+	// A cancelled line skips the occurrence (wont-do D5): its record says so,
+	// as a skip from CalDAV or the server does, and never counts as done.
+	skip := b["skipped"] == true
+	delete(b, "skipped")
+	rec["occurrence_date"], rec["skipped"] = date, skip
 	// Content is copied as text and sealed for the record's own id.
 	rec["title"] = m.av.text("task", id, "title")
 	if s, ok := b["title"]; ok {
@@ -590,6 +635,15 @@ func (e *engine) seriesBudget(id, except string) (int, map[string]bool) {
 	return taken, dates
 }
 
+// closingDate is the date a closed line was closed on as written: its ❌
+// date when cancelled, its ✅ date otherwise.
+func closingDate(l Line) string {
+	if l.Cancelled {
+		return l.CancelDate
+	}
+	return l.DoneDate
+}
+
 // occurrenceID is internal/sync.OccurrenceID.
 func occurrenceID(seriesID, date string) string {
 	return ids.NameID("occurrence", seriesID+":"+date)
@@ -605,11 +659,15 @@ func LineFields(l Line) (map[string]string, []string) {
 	p := map[string]string{"title": l.Title, "done": boolStr(l.Done), "evening": boolStr(l.Evening), "priority": prio(l.Priority)}
 	var problems []string
 	bad := func(format string, args ...any) { problems = append(problems, fmt.Sprintf(format, args...)) }
-	if l.Done && l.DoneDate != "" {
-		if validDate(l.DoneDate) {
-			p["donedate"] = l.DoneDate
+	// A cancelled line is closed as won't do on its ❌ date (wont-do D5).
+	p["cancelled"] = boolStr(l.Done && l.Cancelled)
+	if date := closingDate(l); l.Done && date != "" {
+		if validDate(date) {
+			p["donedate"] = date
+		} else if l.Cancelled {
+			bad("%s %s is not a date", markCancel, date)
 		} else {
-			bad("✅ %s is not a date", l.DoneDate)
+			bad("✅ %s is not a date", date)
 		}
 	}
 	switch {

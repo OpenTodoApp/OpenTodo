@@ -35,7 +35,7 @@ func (s *Server) registerMCPRoutes(mux *routes) {
 	}
 	s.agentTools = agenttools.New(s.sync, agenttools.Options{
 		Audit: s.audit, Log: s.log, Exclusions: s.agentExclusions, Limits: agentLimits,
-		LocalToday: func() string { return localToday(s.now()) },
+		LocalToday: func() string { return localToday(s.now()) }, UserToday: s.seriesToday,
 		// Reminders an assistant adds are read in the zone REST uses (agent-tools-complete D2).
 		UserZone: s.tzLocation,
 		Now:      s.now,
@@ -57,6 +57,10 @@ func (s *Server) registerMCPRoutes(mux *routes) {
 	}
 	// Calendar event tools (calendar-event-edits D8): the PATCH route's own path.
 	s.agentTools.SetEventEditor(calendarEventEditor{s})
+	// Addresses an assistant writes get their point on the map (agent-locations).
+	if s.maps != nil && s.mapRoutes != nil {
+		s.agentTools.SetGeocoder(&agentGeocoder{maps: s.maps, allow: s.mapRoutes.Allow, log: s.log, now: s.now})
+	}
 	s.mcp = mcp.New(s.sync, mcp.Options{Version: s.version, Log: s.log, Tools: s.agentTools, IssuesResource: s.issuesResource})
 	// Every method reaches the handler so a disabled endpoint is 404 for all of
 	// them and an enabled one can answer 405 for anything but POST.
@@ -196,10 +200,11 @@ func (s *Server) agentCaller(ctx context.Context, u *auth.User, tok auth.TokenIn
 	} else if !errors.Is(err, auth.ErrNotFound) {
 		return c, err
 	}
-	var err error
-	if c.UserAllowsWrites, err = s.agentAccess.AllowsWrites(ctx, switchUserID); err != nil {
+	grants, err := s.agentAccess.Grants(ctx, switchUserID)
+	if err != nil {
 		return c, err
 	}
+	c.UserAllowsWrites, c.UserAllowsPeople = grants.Writes, grants.People && s.agentTools.PeopleOn(ctx, switchUserID)
 	if c.Encrypted, err = s.keys().Enabled(ctx, switchUserID); err != nil {
 		return c, err
 	}
@@ -260,18 +265,18 @@ func (s *Server) handlePutMCPSettings(w http.ResponseWriter, r *http.Request) {
 
 // ---- the user's agent access switch ----
 
-func (s *Server) agentAccessStatus(r *http.Request, allow bool) map[string]any {
-	return map[string]any{"allow_writes": allow, "owner_allows_writes": s.mcpSettings.WritesEnabled(r.Context()),
+func (s *Server) agentAccessStatus(r *http.Request, g agenttools.Grants) map[string]any {
+	return map[string]any{"allow_writes": g.Writes, "allow_people": g.People, "owner_allows_writes": s.mcpSettings.WritesEnabled(r.Context()),
 		"mcp_enabled": s.mcpSettings.Enabled(r.Context())}
 }
 
 func (s *Server) handleGetAgentAccess(w http.ResponseWriter, r *http.Request) {
-	allow, err := s.agentAccess.AllowsWrites(r.Context(), userFrom(r.Context()).ID)
+	grants, err := s.agentAccess.Grants(r.Context(), userFrom(r.Context()).ID)
 	if err != nil {
 		s.internal(w, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, s.agentAccessStatus(r, allow))
+	writeJSON(w, http.StatusOK, s.agentAccessStatus(r, grants))
 }
 
 func (s *Server) handlePutAgentAccess(w http.ResponseWriter, r *http.Request) {
@@ -280,15 +285,23 @@ func (s *Server) handlePutAgentAccess(w http.ResponseWriter, r *http.Request) {
 		badBody(w, err)
 		return
 	}
-	var allow bool
-	v, ok := in["allow_writes"]
-	if !ok || json.Unmarshal(v, &allow) != nil || len(in) != 1 {
-		writeError(w, http.StatusBadRequest, "invalid_input", "allow_writes: must be true or false")
+	given := map[string]*bool{}
+	for k, v := range in {
+		var on *bool
+		if (k != "allow_writes" && k != "allow_people") || json.Unmarshal(v, &on) != nil || on == nil {
+			writeError(w, http.StatusBadRequest, "invalid_input", "allow_writes and allow_people: must be true or false")
+			return
+		}
+		given[k] = on
+	}
+	if len(given) == 0 {
+		writeError(w, http.StatusBadRequest, "invalid_input", "allow_writes or allow_people: is required")
 		return
 	}
-	if err := s.agentAccess.Set(r.Context(), userFrom(r.Context()).ID, allow, s.audit); err != nil {
+	grants, err := s.agentAccess.Set(r.Context(), userFrom(r.Context()).ID, given["allow_writes"], given["allow_people"], s.audit)
+	if err != nil {
 		s.internal(w, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, s.agentAccessStatus(r, allow))
+	writeJSON(w, http.StatusOK, s.agentAccessStatus(r, grants))
 }

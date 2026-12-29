@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"slices"
 	"time"
 
 	"github.com/OpenTodoApp/opentodo/internal/digest"
@@ -37,6 +38,7 @@ type awayInput struct {
 	To             string   `json:"to"`
 	Projects       []string `json:"projects,omitempty"`
 	Labels         []string `json:"labels,omitempty"`
+	Workspaces     []string `json:"workspaces,omitempty"`
 	PauseReminders *bool    `json:"pauseReminders,omitempty"`
 }
 
@@ -83,6 +85,19 @@ func (s *Server) setAway(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
+	if len(in.Workspaces) > 0 {
+		ws, err := s.sync.Workspaces(ctx, uid)
+		if err != nil {
+			s.internal(w, err)
+			return
+		}
+		for _, id := range in.Workspaces {
+			if !slices.ContainsFunc(ws, func(x opsync.Workspace) bool { return x.ID == id }) {
+				writeError(w, http.StatusNotFound, "not_found", "workspace not found")
+				return
+			}
+		}
+	}
 	away := opsync.Away{From: in.From, To: in.To, Quiet: in.PauseReminders == nil || *in.PauseReminders}
 	plan, ok := s.planAway(w, r, uid, in)
 	if !ok {
@@ -110,7 +125,15 @@ func (s *Server) planAway(w http.ResponseWriter, r *http.Request, uid string, in
 		s.internal(w, err)
 		return opsync.AwayPlan{}, false
 	}
-	scope := opsync.AwayScope{All: len(in.Projects) == 0 && len(in.Labels) == 0, Projects: in.Projects, Labels: in.Labels, Me: uid, Shared: map[string]bool{}}
+	scope := opsync.AwayScope{All: len(in.Projects) == 0 && len(in.Labels) == 0 && len(in.Workspaces) == 0, Projects: in.Projects, Labels: in.Labels, Workspaces: in.Workspaces, Me: uid, Shared: map[string]bool{}}
+	if len(in.Workspaces) > 0 {
+		place, err := s.awayPlace(ctx, uid)
+		if err != nil {
+			s.internal(w, err)
+			return opsync.AwayPlan{}, false
+		}
+		scope.Place = place
+	}
 	editable := map[string]bool{}
 	for _, row := range tasks {
 		pid := idOf(row["project_id"])
@@ -132,7 +155,7 @@ func (s *Server) planAway(w http.ResponseWriter, r *http.Request, uid string, in
 	}
 	plan, err := opsync.PlanAway(tasks, scope, in.From, in.To, canEdit, s.now().UnixMilli(), today, maxAwayOps)
 	if errors.Is(err, opsync.ErrAwayTooLarge) {
-		writeError(w, http.StatusBadRequest, "too_large", fmt.Sprintf("the period would make more than %d changes; choose projects or labels, or a shorter period", maxAwayOps))
+		writeError(w, http.StatusBadRequest, "too_large", fmt.Sprintf("the period would make more than %d changes; choose projects, labels or a workspace, or a shorter period", maxAwayOps))
 		return opsync.AwayPlan{}, false
 	}
 	if err != nil {
@@ -140,6 +163,22 @@ func (s *Server) planAway(w http.ResponseWriter, r *http.Request, uid string, in
 		return opsync.AwayPlan{}, false
 	}
 	return plan, true
+}
+
+// seriesToday is "today" for a series that a REST, CalDAV or assistant write
+// completes, skips, splits or projects (#3501): the user's logical today in the
+// zone their devices last reported, as the app counts it, or the server's local
+// date when no device ever reported one (a server run with TZ keeps its answer).
+func (s *Server) seriesToday(ctx context.Context, uid string) string {
+	if _, ok := s.reportedZone(ctx, uid); !ok {
+		return localToday(s.now())
+	}
+	day, err := s.userToday(ctx, uid)
+	if err != nil {
+		s.log.Warn("user today", "err", err)
+		return localToday(s.now())
+	}
+	return day
 }
 
 // userToday is the user's logical today in their own zone (the one reminders
@@ -192,4 +231,32 @@ func (s *Server) endAway(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// awayPlace gives a series' workspace for a scope that names workspaces: its
+// project's, else its own value (away-workspace, #3206).
+func (s *Server) awayPlace(ctx context.Context, uid string) (func(opsync.Entity) string, error) {
+	workspaces, err := s.sync.Workspaces(ctx, uid)
+	if err != nil {
+		return nil, err
+	}
+	projects, err := s.sync.List(ctx, uid, "project", true)
+	if err != nil {
+		return nil, err
+	}
+	part := &opsync.Partition{Known: map[string]bool{}, Projects: map[string]opsync.PartitionProject{}, Tasks: map[string]opsync.PartitionTask{}}
+	for _, w := range workspaces {
+		part.Known[w.ID] = true
+		if w.Default {
+			part.Default = w.ID
+		}
+	}
+	for _, p := range projects {
+		part.Projects[idOf(p["id"])] = opsync.PartitionProject{WorkspaceID: idOf(p["workspace_id"]), ParentID: idOf(p["parent_id"])}
+	}
+	return func(row opsync.Entity) string {
+		id := idOf(row["id"])
+		part.Tasks[id] = opsync.PartitionTask{WorkspaceID: idOf(row["workspace_id"]), ProjectID: idOf(row["project_id"])}
+		return part.Task(id)
+	}, nil
 }

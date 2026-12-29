@@ -17,8 +17,8 @@ const partsOf = (tag: string) => tag.toLowerCase().split(/[-_]/).filter(Boolean)
 
 /**
  * Simplified Chinese, by script and region (simplified-chinese D2). Traditional
- * tags and unknown regions are not simplified, so a later Traditional catalog
- * does not inherit people who were shown the wrong script.
+ * tags and unknown regions are not simplified, so a Traditional catalog does not
+ * inherit people who were shown the wrong script.
  */
 export function isSimplifiedChineseTag(tag: string): boolean {
   const parts = partsOf(tag)
@@ -27,6 +27,19 @@ export function isSimplifiedChineseTag(tag: string): boolean {
   if (parts[1] === 'tw' || parts[1] === 'hk' || parts[1] === 'mo') return false
   if (parts.includes('hans') || parts.length === 1) return true
   return parts[1] === 'cn' || parts[1] === 'sg'
+}
+
+/**
+ * Traditional Chinese, by script and region: an explicit Hant tag, or Taiwan,
+ * Hong Kong or Macau. An explicit Hans tag is never Traditional, whatever its
+ * region; unknown regions stay undecided rather than guessing a script.
+ */
+export function isTraditionalChineseTag(tag: string): boolean {
+  const parts = partsOf(tag)
+  if (parts[0] !== 'zh') return false
+  if (parts.includes('hans')) return false
+  const region = parts[1]?.length === 4 ? parts[2] : parts[1]
+  return parts.includes('hant') || region === 'tw' || region === 'hk' || region === 'mo'
 }
 
 /** A code that is actually shipped, or null. Keeps `zh` typable before it is listed. */
@@ -38,8 +51,10 @@ function shippedCode(code: string): LanguageCode | null {
 export function resolveLanguage(pref: string | null | undefined, browser: readonly string[] = browserLanguages()): LanguageCode {
   if (pref && pref !== 'system' && isShipped(pref)) return pref
   const zh = shippedCode('zh')
+  const zhTW = shippedCode('zh-TW')
   for (const tag of browser) {
     if (primary(tag) === 'zh') {
+      if (zhTW && isTraditionalChineseTag(tag)) return zhTW
       if (zh && isSimplifiedChineseTag(tag)) return zh
       continue
     }
@@ -74,6 +89,11 @@ function localeOf(pref: string | null | undefined, browser: readonly string[]): 
     const zh = shippedCode(pref)
     if (!zh) return usable(browser[0]) ?? 'en'
     return usable(browser.find((tag) => isSimplifiedChineseTag(tag))) ?? zh
+  }
+  if (pref === 'zh-TW') {
+    const zhTW = shippedCode(pref)
+    if (!zhTW) return usable(browser[0]) ?? 'en'
+    return usable(browser.find((tag) => isTraditionalChineseTag(tag))) ?? zhTW
   }
   if (!pref || pref === 'system' || !isShipped(pref)) return usable(browser[0]) ?? 'en'
   return usable(browser.find((tag) => primary(tag) === pref)) ?? pref

@@ -17,7 +17,8 @@
     "quick-add-notification",
     "surfaces",
     "frame",
-    "root-back"
+    "root-back",
+    "battery-settings"
   ],
   "backgroundOnly": [
     "background"
@@ -25,6 +26,7 @@
   "both": [
     "reminders",
     "widgets",
+    "workspace-lists",
     "push"
   ],
   "methods": {
@@ -32,7 +34,8 @@
     "allowUrgentAlarms": "urgent-alarms",
     "backgroundDone": "background",
     "playCompletionSound": "completion-sound",
-    "painted": "first-paint"
+    "painted": "first-paint",
+    "openBatterySettings": "battery-settings"
   },
   "expect": {
     "visible": {

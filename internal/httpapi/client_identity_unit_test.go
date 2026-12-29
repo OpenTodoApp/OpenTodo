@@ -99,10 +99,22 @@ func TestNoSetupCodeWithToken(t *testing.T) {
 // withSetupCode is OPENTODO_SETUP_CODE=required (auth-hardening D6).
 func withSetupCode(s *Server) { s.auth.SetSetupCodeRequired(true) }
 
-// TestSetupCodeOffByDefault (auth-hardening D6): without OPENTODO_SETUP_CODE
-// no code is printed, the status asks for none, a first registration from a
+// TestSetupCodePrintedAtAnyLogLevel (setup-code-by-default): with
+// OPENTODO_LOG_LEVEL=error the code still reaches the log, or only a browser on
+// the server itself could create the owner.
+func TestSetupCodePrintedAtAnyLogLevel(t *testing.T) {
+	var buf bytes.Buffer
+	quiet := &slog.HandlerOptions{Level: slog.LevelError}
+	newEnvWith(t, false, withSetupCode, func(s *Server) { s.log = slog.New(slog.NewTextHandler(&buf, quiet)) })
+	if !regexp.MustCompile(`setup_code=[A-Z2-7]{4}-[A-Z2-7]{4}-[A-Z2-7]{4}-[A-Z2-7]{4}`).MatchString(buf.String()) {
+		t.Fatalf("log: %s", buf.String())
+	}
+}
+
+// TestSetupCodeTurnedOff (auth-hardening D6, setup-code-by-default): with
+// OPENTODO_SETUP_CODE=off no code is printed, the status asks for none, a first registration from a
 // public address needs nothing, and the log says once who becomes the owner.
-func TestSetupCodeOffByDefault(t *testing.T) {
+func TestSetupCodeTurnedOff(t *testing.T) {
 	var buf bytes.Buffer
 	e := newEnvWith(t, false, func(s *Server) { s.log = slog.New(slog.NewTextHandler(&buf, nil)) })
 	if strings.Contains(buf.String(), "setup code on the setup screen") || strings.Count(buf.String(), "the first person to open this server becomes its owner") != 1 {

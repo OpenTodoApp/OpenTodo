@@ -61,9 +61,16 @@ object Gestures {
         /** The bar is frosted and shows the title once the large title has scrolled away. */
         fun barShown(scrolled: Float, largeTitleBottom: Float): Boolean = scrolled >= largeTitleBottom
 
-        /** The accent light behind the title: two washes, the accent at 22 % and info at 14 %, 352 dp tall. */
+        /** The accent light behind the title: two washes, the accent at 20 % and info at 12 %, 352 dp tall. */
         const val GLOW_HEIGHT = 352f
-        const val GLOW_ACCENT = 0.22f
-        const val GLOW_INFO = 0.14f
+        const val GLOW_ACCENT = 0.20f
+        const val GLOW_INFO = 0.12f
+
+        /**
+         * Where the light shows, as fractions of its height (glow-and-widget-colours D1): nothing under the
+         * status bar, rising to full by the title, full to the middle, gone at the bottom. So its top edge
+         * is the canvas and no line shows where the status bar ends.
+         */
+        val GLOW_MASK = floatArrayOf(0.10f, 0.33f, 0.60f, 1f)
     }
 }

@@ -181,7 +181,10 @@ describe('Check-ins on the habit\'s page', () => {
     await setPastDay(run, '2026-10-26', 'done', Date.now(), '2026-11-11')
     await updateTask(occurrenceId(run, '2026-10-26'), { description: 'Training for the 10k in March' })
     const r = await render(<HabitPage id={run} />)
-    await waitFor(() => !!document.querySelector('[data-check-ins]'), 'Check-ins')
+    await waitFor(() => !!document.querySelector('[data-check-ins]'), 'Check-ins with a note')
+    expect(document.querySelector('[data-check-ins]')!.getAttribute('aria-label')).toBe('Check-ins with a note')
+    expect(document.querySelector('[data-check-ins] [data-group-label]')!.textContent).toBe('Check-ins with a note')
+    expect(document.querySelector('[data-check-ins] [data-group-count] .sr-only')!.textContent).toBe('12 check-ins with a note')
     const entries = [...document.querySelectorAll<HTMLElement>('[data-check-in-entry]')].map((e) => e.dataset.checkInEntry)
     expect(entries).toEqual([...days].reverse().map((d) => `2026-10-${d}`))
     // The habit's own note comes first on the page.

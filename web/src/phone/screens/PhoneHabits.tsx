@@ -8,7 +8,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { addDaysISO } from '../../lib/dates'
 import { dayProgress, dayStateOf } from '../../lib/habitDay'
-import { editableDay, habitGoal, habitStats, habitTarget, threadDays, type DayState, type HabitOptions } from '../../lib/habits'
+import { editableDay, habitGoal, habitStats, habitTarget, isAvoidHabit, shownState, threadDays, type DayState, type HabitOptions } from '../../lib/habits'
 import { useHabitsEnabled } from '../../lib/habitPrefs'
 import { noteDatesOf } from '../../lib/habitNotes'
 import { targetThread } from '../../lib/habitTargets'
@@ -16,17 +16,24 @@ import { t } from '../../lib/i18n'
 import type { Task } from '../../lib/types'
 import { Button, EmptyState, ListGroupHeader, PageBody, PageHeader, type HueName } from '../../ui'
 import { act } from '../../app/actionError'
-import { ActionMenu, AmountHost, DayMark, CheckInNote, DayNoteHost, DayStrip, GraduatedGroup, GROUP_TITLE, HabitPage, HabitsOff, STARTERS, TargetBar, Thread, checkInItems, checkStateOf, measureText, onCheck, openDayNote, openHabit, openHabitForm, openSetAmount, pickDay, progressText, useHabitsModel, type ActionItem, type CheckState } from '../../app/habits/shared'
+import { ActionMenu, AmountHost, CheeringSection, DayMark, CheckInNote, DayNoteHost, DayStrip, GraduatedGroup, GROUP_TITLE, HabitPage, HabitsOff, InvitationsSection, PartnerPage, STARTERS, TargetBar, Thread, TogetherSection, checkInItems, checkStateOf, measureText, onCheck, openDayNote, openHabit, openHabitForm, openSetAmount, pickDay, progressText, togetherIds, useHabitsModel, usePartners, type ActionItem, type CheckState } from '../../app/habits/shared'
 import { holdForRow } from '../../app/task-list/rowHold'
 import { useToday } from '../../app/useViews'
 
 /** A past day's choices (habits-home D6): its state, Clear and Note, as the thread's day menu offers them. */
 function pastItems(series: Task, date: string, state: DayState): ActionItem[] {
-  const pick = (c: 'done' | 'tiny' | 'skipped' | 'clear') => act(pickDay(series.id, date, c))
-  const check = (id: 'done' | 'tiny' | 'skipped', label: string): ActionItem => ({ kind: 'check', id, label, checked: state === id, onSelect: () => pick(id) })
+  const pick = (c: 'done' | 'tiny' | 'skipped' | 'slipped' | 'clear') => act(pickDay(series.id, date, c))
+  const check = (id: 'done' | 'tiny' | 'skipped' | 'slipped', label: string): ActionItem => ({ kind: 'check', id, label, checked: state === id, onSelect: () => pick(id) })
+  if (isAvoidHabit(series)) {
+    return [
+      check('slipped', t('Slipped')), check('skipped', t('Skipped')),
+      ...(state === 'slipped' || state === 'skipped' ? [{ kind: 'action' as const, id: 'clear', label: t('Clear'), icon: 'x' as const, onSelect: () => pick('clear') }] : []),
+      { kind: 'action', id: 'note', label: t('Note…'), icon: 'pencil', onSelect: () => openDayNote(series.id, date) },
+    ]
+  }
   return [
     check('done', t('Done')), check('tiny', t('Tiny version')), check('skipped', t('Skipped')),
-    ...(state !== 'missed' && state !== 'rest' ? [{ kind: 'action' as const, id: 'clear', label: t('Clear'), icon: 'x' as const, onSelect: () => pick('clear') }] : []),
+    ...(state !== 'missed' && state !== 'rest' && state !== 'pending' && state !== 'upcoming' ? [{ kind: 'action' as const, id: 'clear', label: t('Clear', { context: 'value' }), icon: 'x' as const, onSelect: () => pick('clear') }] : []),
     ...(habitGoal(series) > 0 ? [{ kind: 'action' as const, id: 'set', label: t('Set amount…'), icon: 'pencil' as const, onSelect: () => openSetAmount(series.id, date) }] : []),
     { kind: 'action', id: 'note', label: t('Note…'), icon: 'pencil', onSelect: () => openDayNote(series.id, date) },
   ]
@@ -40,7 +47,9 @@ function PhoneHabitRow({ series, rows, day, today, opts, hue }: { series: Task; 
   const days = useMemo(() => threadDays(series, rows, today, opts), [series, rows, today, opts])
   const stats = useMemo(() => habitStats(series, rows, today, opts), [series, rows, today, opts])
   const check: CheckState = checkStateOf(series, rows, today, opts)
-  const state = past ? dayStateOf(series, rows, day, today, opts) : days.at(-1)?.state ?? 'blank'
+  // As the day reads (overdue-habit-past-days): an overdue habit's open day reads missed, its today due.
+  const raw = past ? dayStateOf(series, rows, day, today, opts) : days.at(-1)?.state ?? 'blank'
+  const state = shownState({ date: day, state: raw }, today)
   const goal = habitGoal(series)
   const amount = past ? days.find((d) => d.date === day)?.amount : stats?.amount
   const share = goal > 0 ? Math.min(1, (amount ?? 0) / goal) : undefined
@@ -48,9 +57,11 @@ function PhoneHabitRow({ series, rows, day, today, opts, hue }: { series: Task; 
   const bar = habitTarget(series) ? targetThread(series, rows, today, opts) : null
   const notes = useMemo(() => noteDatesOf(series, rows), [series, rows])
   // Today: check in or take back, as the desktop button does (D3). An earlier day: kept is cleared, anything else is done; an amount opens Set amount.
+  const avoid = isAvoidHabit(series)
   const tap = () => {
-    if (!past) return act(onCheck(series, check))
+    if (!past) return act(onCheck(series, check, today))
     if (goal > 0) return openSetAmount(series.id, day)
+    if (avoid) return act(pickDay(series.id, day, state === 'slipped' ? 'clear' : 'slipped'))
     act(pickDay(series.id, day, kept ? 'clear' : 'done'))
   }
   const items: ActionItem[] = [
@@ -65,7 +76,7 @@ function PhoneHabitRow({ series, rows, day, today, opts, hue }: { series: Task; 
       onPointerDown={(e) => holdForRow(e, undefined, () => setMenu(true))}>
       <div className="flex min-w-0 items-center">
       <button type="button" onClick={tap} data-check-in={series.id} data-kept={kept || undefined} data-later={!past && check === 'later' || undefined}
-        aria-label={t('Check in {title}', { title })} aria-pressed={goal > 0 ? undefined : kept}
+        aria-label={avoid ? (kept ? t('Log slip for {title}', { title }) : t('Clear slip for {title}', { title })) : t('Check in {title}', { title })} aria-pressed={goal > 0 ? undefined : kept}
         className="press-selected flex h-14 w-12 shrink-0 items-center justify-center rounded-full bg-clip-content px-2 py-3 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-focus">
         <DayMark state={state} later={!past && check === 'later'} share={share} />
       </button>
@@ -87,7 +98,7 @@ function PhoneHabitRow({ series, rows, day, today, opts, hue }: { series: Task; 
   )
 }
 
-export function PhoneHabits({ id }: { id?: string }) {
+export function PhoneHabits({ id, partner }: { id?: string; partner?: string }) {
   const on = useHabitsEnabled()
   const today = useToday()
   const [chosen, setChosen] = useState(today)
@@ -97,19 +108,23 @@ export function PhoneHabits({ id }: { id?: string }) {
   const model = useHabitsModel(day, today)
   const strip = useMemo(() => Array.from({ length: 7 }, (_, i) => addDaysISO(today, i - 6)), [today])
   const progress = useMemo(() => new Map(strip.map((d) => [d, dayProgress(model.open, model.rowsOf, d, today, model.opts)])), [strip, model.open, model.rowsOf, today, model.opts])
+  const views = usePartners() ?? []
+  if (partner) return <PartnerPage key={partner} id={partner} />
   if (!on) return model.loaded ? <HabitsOff /> : null
   if (id) return <HabitPage key={id} id={id} />
   const past = day !== today
+  // The cards of habits done together show today; an earlier day lists them as rows (habit-partners).
+  const together = togetherIds(views, model.open)
   // An earlier day lists the habits with that day in their history (D2).
   const groups = past
     ? model.groups.map((g) => ({ ...g, items: g.items.filter((x) => editableDay({ date: day, state: dayStateOf(x, model.rowsOf(x), day, today, model.opts) }, today)) })).filter((g) => g.items.length > 0)
-    : model.groups
+    : model.groups.map((g) => ({ ...g, items: g.items.filter((x) => !together.has(x.id)) })).filter((g) => g.items.length > 0)
   return (
     <PageBody width="form" data-habits-page data-phone-habits>
       {/* The round add button starts a habit here (phone-steady-places D1): the header has no add of its own. */}
       <PageHeader title={t('Habits')} help="habits" meta={progressText(model.progress, !past)} barActions />
       {model.count > 0 && <DayStrip days={strip} chosen={day} today={today} progressOf={(d) => progress.get(d) ?? { kept: 0, due: 0 }} onChoose={setChosen} />}
-      {model.count === 0 && model.graduated.length === 0 && (
+      {model.count === 0 && model.graduated.length === 0 && views.length === 0 && (
         <EmptyState title={t('Start with something small')}
           control={(
             <div className="flex flex-wrap justify-center gap-2" data-habit-starters>
@@ -117,6 +132,8 @@ export function PhoneHabits({ id }: { id?: string }) {
             </div>
           )} />
       )}
+      {!past && <InvitationsSection views={views} />}
+      {!past && <TogetherSection views={views} together={together} rowsOf={model.rowsOf} hue={model.hue} today={today} opts={model.opts} />}
       {groups.map(({ g, items }) => (
         <section key={g} aria-label={GROUP_TITLE[g]()} data-habit-group={g} className="mb-2">
           <ListGroupHeader title={GROUP_TITLE[g]()} />
@@ -127,6 +144,7 @@ export function PhoneHabits({ id }: { id?: string }) {
           </ul>
         </section>
       ))}
+      {!past && <CheeringSection views={views} />}
       {!past && <GraduatedGroup habits={model.graduated} rowsOf={model.rowsOf} hue={model.hue} />}
       <DayNoteHost />
       <AmountHost />

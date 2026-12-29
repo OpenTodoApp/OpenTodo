@@ -92,10 +92,10 @@ func (x *exampleRecorder) stableString(s string) string {
 
 // call sends one request, records it under op (the method and the
 // description's path) and returns the raw answer for the next steps.
-func (x *exampleRecorder) call(op, path string, body any, want int) map[string]any {
+func (x *exampleRecorder) call(op, path string, body any, want int, headers ...string) map[string]any {
 	x.t.Helper()
 	method, _, _ := strings.Cut(op, " ")
-	resp, out := x.e.do(method, path, body)
+	resp, out := x.e.do(method, path, body, headers...)
 	x.e.mustStatus(resp, want, out)
 	if _, dup := x.out[op]; dup {
 		x.t.Fatalf("%s recorded twice", op)
@@ -214,11 +214,38 @@ func recordMore(x *exampleRecorder, note string) {
 	resp, view := x.e.do("POST", "/api/v1/views", map[string]any{"name": "Urgent", "query": "p1"})
 	x.e.mustStatus(resp, 201, view)
 	x.call("GET /api/v1/views/{id}/tasks", "/api/v1/views/"+view["id"].(string)+"/tasks", nil, 200)
+	x.call("PUT /api/v1/notes/{id}/pin", "/api/v1/notes/"+note+"/pin", nil, 200)
+	x.call("DELETE /api/v1/notes/{id}/pin", "/api/v1/notes/"+note+"/pin", nil, 200)
 	x.call("POST /api/v1/notes/{id}/to-task", "/api/v1/notes/"+note+"/to-task", nil, 201)
 	x.call("PUT /api/v1/daily-notes/{day}", "/api/v1/daily-notes/2026-11-17", nil, 201)
 	habit := x.create(map[string]any{"title": "Stretch", "habit": true, "recurrence": "every day", "due": map[string]any{"date": "2026-11-17"}})
 	x.call("GET /api/v1/habits", "/api/v1/habits", nil, 200)
 	x.call("GET /api/v1/habits/{id}", "/api/v1/habits/"+habit, nil, 200)
+	// A person and the tasks open with them (people).
+	resp, marco := x.e.do("POST", "/api/v1/people", map[string]any{"name": "Marco"})
+	x.e.mustStatus(resp, 201, marco)
+	quote, with := x.create(map[string]any{"title": "Boiler quote"}), "/api/v1/people/"+marco["id"].(string)+"/tasks"
+	x.call("PUT /api/v1/people/{id}/tasks/{task}", with+"/"+quote, map[string]any{"group": "waiting"}, 200)
+	x.call("GET /api/v1/people/{id}/tasks", with, nil, 200)
+	x.call("DELETE /api/v1/people/{id}/tasks/{task}", with+"/"+quote, nil, 200)
+	resp, ines := x.e.do("POST", "/api/v1/people", map[string]any{"name": "Ines"})
+	x.e.mustStatus(resp, 201, ines)
+	ties := "/api/v1/people/" + marco["id"].(string) + "/ties"
+	x.call("PUT /api/v1/people/{id}/ties/{other}", ties+"/"+ines["id"].(string), map[string]any{"kind": "sibling"}, 200)
+	x.call("GET /api/v1/people/{id}/ties", ties, nil, 200)
+	x.call("DELETE /api/v1/people/{id}/ties/{other}", ties+"/"+ines["id"].(string), nil, 200)
+	days := "/api/v1/people/" + ines["id"].(string)
+	resp, born := x.e.do("PATCH", days, map[string]any{"dates": []any{map[string]any{"kind": "birthday", "label": "", "date": "1986-01-05"}}})
+	x.e.mustStatus(resp, 200, born)
+	x.call("PUT /api/v1/people/{id}/reminders", days+"/reminders", map[string]any{"label": "", "days_before": 7}, 200)
+	x.call("GET /api/v1/people/{id}/reminders", days+"/reminders", nil, 200)
+	x.call("DELETE /api/v1/people/{id}/reminders", days+"/reminders?label=", nil, 200)
+	resp, twin := x.e.do("POST", "/api/v1/people", map[string]any{"name": "Marco"})
+	x.e.mustStatus(resp, 201, twin)
+	x.call("GET /api/v1/people/same", "/api/v1/people/same", nil, 200)
+	x.call("POST /api/v1/people/{id}/merge", "/api/v1/people/"+marco["id"].(string)+"/merge", map[string]any{"other": twin["id"]}, 200)
+	resp, circle := x.e.do("POST", "/api/v1/circles", map[string]any{"name": "Close friends", "color": "#f97316", "every": 30})
+	x.e.mustStatus(resp, 201, circle)
 	series := x.create(map[string]any{"title": "Water the plants", "recurrence": "every week", "due": map[string]any{"date": "2026-11-20"}})
 	occ := "/api/v1/tasks/" + series + "/occurrences/"
 	x.call("PATCH /api/v1/tasks/{id}/occurrences/{date}", occ+"2026-11-27", map[string]any{"title": "Water the plants and the herbs"}, 200)
@@ -229,10 +256,16 @@ func recordMore(x *exampleRecorder, note string) {
 	// An away period (away-periods): its skips and the stored period, then ended.
 	x.call("POST /api/v1/away", "/api/v1/away", map[string]any{"from": "2026-12-21", "to": "2026-12-27"}, 200)
 	x.call("DELETE /api/v1/away", "/api/v1/away", nil, 204)
+	// An app of the family adds itself with its token (your-apps).
+	_, app := x.e.newAppToken("full")
+	x.call("PUT /api/v1/apps/self", "/api/v1/apps/self", map[string]any{"app": "read", "url": "https://read.example.com"}, 200, bearer(app)...)
+	x.call("GET /api/v1/apps", "/api/v1/apps", nil, 200)
+	x.call("DELETE /api/v1/apps/self", "/api/v1/apps/self", nil, 204, bearer(app)...)
 	// A connected AI app (connected-apps-list).
 	x.e.enableMCP(true)
 	x.e.connectOAuth(x.e.createOAuthClient("Gemini", "agent"))
 	x.call("GET /api/v1/me/oauth-grants", "/api/v1/me/oauth-grants", nil, 200)
+	x.call("POST /api/v1/tasks/query", "/api/v1/tasks/query", map[string]any{"query": "available"}, 200)
 }
 
 // create makes a task without recording the call and returns its id.

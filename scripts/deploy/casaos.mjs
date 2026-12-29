@@ -120,7 +120,7 @@ export function checkTemplate(text, ctx) {
     website: f.project, repo: f.repository, support: f.support, docs: f.docs,
   }
   for (const [k, v] of Object.entries(want)) if (x[k] !== v) errors.push(`x-casaos.${k} must be ${v}`)
-  if (!/^[a-z0-9]+(?:[._-][a-z0-9]+)*(?:\.[a-z0-9]+(?:[._-][a-z0-9]+)*)+$/.test(String(x.id ?? ''))) errors.push('x-casaos.id must be reverse-domain')
+  if (!/^(?=[^.]*\.)[a-z0-9]+(?:[._-][a-z0-9]+)*$/.test(String(x.id ?? ''))) errors.push('x-casaos.id must be reverse-domain')
   if (x.category && !CATEGORIES.includes(x.category)) errors.push(`x-casaos.category must be one of ${CATEGORIES.join(', ')}`)
   if (typeof x.port_map !== 'string') errors.push('x-casaos.port_map must be a quoted string')
   else if (x.port_map !== published) errors.push('x-casaos.port_map must equal the published port')

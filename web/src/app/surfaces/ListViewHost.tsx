@@ -3,7 +3,7 @@
 // model and hands every new one to the subscribers. Its own chunk, as TodayViewHost.
 import { useEffect } from 'react'
 import type { ShellListView } from '../../generated/bridge'
-import { useListView } from './useListView'
+import { useListView, type LiveList } from './useListView'
 
 export interface ListFeed {
   emits: Set<(view: ShellListView) => void>
@@ -11,11 +11,15 @@ export interface ListFeed {
   last: ShellListView | null
   /** The list's fold, for the `fold` intent (design D3); false while the list is not mounted. */
   fold: (section: string, open: boolean) => boolean
+  /** A drag's drop in the list (native-list-reorder); null while the list is not mounted. */
+  reorder: LiveList['reorder']
+  /** A row's Move up or Move down (native-row-menu). */
+  step: LiveList['step']
 }
 
 export default function ListViewHost({ route, feed }: { route: string; feed: ListFeed }): null {
-  const { view, fold } = useListView(route)
-  useEffect(() => { feed.fold = fold }, [feed, fold])
+  const { view, fold, reorder, step } = useListView(route)
+  useEffect(() => { feed.fold = fold; feed.reorder = reorder; feed.step = step }, [feed, fold, reorder, step])
   useEffect(() => {
     if (!view) return
     feed.last = view

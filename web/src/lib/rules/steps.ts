@@ -172,6 +172,8 @@ export function triggerOutput(trigger: { kind: string; on?: string } | string, h
   if (isNoteTrigger(trigger)) return 'note'
   const kind = typeof trigger === 'string' ? trigger : trigger.kind
   if (kind === 'schedule') return hasCondition ? 'tasks' : 'date'
+  // A webhook's trigger is the day of the call (routine-webhook-trigger D1).
+  if (kind === 'webhook') return 'date'
   return 'task'
 }
 

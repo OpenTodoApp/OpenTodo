@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/url"
+	"os"
 	"strconv"
 	"strings"
 	"testing"
@@ -413,11 +414,16 @@ func TestSetupTokenValidation(t *testing.T) {
 	}
 }
 
-// TestSetupCodeSetting (auth-hardening D6): OPENTODO_SETUP_CODE is off when
-// unset, empty or "off", on with "required" (any case), and anything else
-// stops startup with a message naming the variable.
+// TestSetupCodeSetting (auth-hardening D6, setup-code-by-default): the setup
+// code is on when OPENTODO_SETUP_CODE is unset, empty or "required" (any case),
+// off with "off", and anything else stops startup with a message naming the variable.
 func TestSetupCodeSetting(t *testing.T) {
-	for in, want := range map[string]bool{"": false, "off": false, " OFF ": false, "required": true, "Required\n": true} {
+	t.Setenv("OPENTODO_SETUP_CODE", "")
+	os.Unsetenv("OPENTODO_SETUP_CODE")
+	if c, err := Load(); err != nil || !c.SetupCodeRequired {
+		t.Fatalf("unset: required %v, err %v", c.SetupCodeRequired, err)
+	}
+	for in, want := range map[string]bool{"": true, "off": false, " OFF ": false, "required": true, "Required\n": true} {
 		t.Setenv("OPENTODO_SETUP_CODE", in)
 		c, err := Load()
 		if err != nil || c.SetupCodeRequired != want {
@@ -445,5 +451,21 @@ func TestLogLevel(t *testing.T) {
 	t.Setenv("OPENTODO_LOG_LEVEL", "verbose")
 	if _, err := Load(); err == nil {
 		t.Fatal("unknown level accepted")
+	}
+}
+
+// OPENTODO_UPGRADE_COPY (upgrade-safety): the copy is on unless it says off,
+// and a typo stops the server instead of quietly choosing.
+func TestUpgradeCopySetting(t *testing.T) {
+	for in, off := range map[string]bool{"": false, "on": false, "ON": false, "off": true, " Off ": true} {
+		t.Setenv("OPENTODO_UPGRADE_COPY", in)
+		c, err := Load()
+		if err != nil || c.NoUpgradeCopy != off {
+			t.Errorf("%q: NoUpgradeCopy = %v, %v", in, c.NoUpgradeCopy, err)
+		}
+	}
+	t.Setenv("OPENTODO_UPGRADE_COPY", "no")
+	if _, err := Load(); err == nil || !strings.Contains(err.Error(), "OPENTODO_UPGRADE_COPY") {
+		t.Errorf("a typo was accepted: %v", err)
 	}
 }

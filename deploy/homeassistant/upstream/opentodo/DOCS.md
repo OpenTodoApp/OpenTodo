@@ -6,7 +6,7 @@ OpenTodo is an open-source, local-first task manager. This add-on runs the OpenT
 
 1. Install the add-on and start it. Leave the options as they are for now.
 2. Click **Open Web UI**. It opens OpenTodo on port 8080 of your Home Assistant machine, for example `http://homeassistant.local:8080`.
-3. The first person to open it creates the owner account, so do it right away. After that, sign-up is closed and the owner invites people from **Settings → People**. Opened from outside your local network, the setup screen asks for a one-time setup code, printed on the add-on's **Log** tab.
+3. The first person to open it creates the owner account, so do it right away. After that, sign-up is closed and the owner invites people from **Settings → People**. The setup screen asks for a one-time setup code, printed on the add-on's **Log** tab.
 
 OpenTodo opens in its own browser tab, not in the Home Assistant sidebar: it has its own accounts and works as an app on your devices, which a page inside Home Assistant cannot do (see "Why not in the sidebar" below).
 
@@ -52,7 +52,7 @@ OpenTodo also has its own backups (**Settings → Server**: scheduled snapshots,
 
 ## Updates
 
-Each add-on version runs one OpenTodo release; the version is the same, such as `0.12.0`. When OpenTodo publishes a release, the add-on gets the same version within a day and Home Assistant offers the update. Database changes run on start and cannot be undone, so let Home Assistant take a backup when it updates (the default). Release candidates are never offered.
+Each add-on version runs one OpenTodo release; the version is the same, such as `0.12.0`. When OpenTodo publishes a release, the add-on gets the same version once its image is built, usually within the hour, and Home Assistant offers the update. Database changes run on start and cannot be undone, so let Home Assistant take a backup when it updates (the default). Release candidates are never offered.
 
 ## Forgot the owner password
 

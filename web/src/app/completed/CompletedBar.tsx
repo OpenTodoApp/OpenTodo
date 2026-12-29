@@ -4,7 +4,7 @@
 // loads with the first open of the button; everything applies at once, on this device.
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { lazy } from '../../lib/lazy'
-import type { CompletedDisplay } from '../../lib/completedDisplay'
+import { isDefault, type CompletedDisplay } from '../../lib/completedDisplay'
 import { t } from '../../lib/i18n'
 import { IconButton, Input, Popover } from '../../ui'
 import { composing } from '../../lib/composeKey'
@@ -33,12 +33,12 @@ export function CompletedSearch({ value, onChange }: { value: string; onChange: 
   )
 }
 
-/** The header's display button: Group by and the projects shown. */
+/** The header's display button: Group by, order, Show on rows and the projects shown. */
 export function CompletedOptions({ value }: { value: CompletedDisplay }) {
   const [open, setOpen] = useState(false)
   const anchor = useRef<HTMLButtonElement>(null)
   useEffect(() => { void loadBody() }, [])
-  const narrowed = value.projects.length > 0 || value.groupBy !== 'day'
+  const narrowed = !isDefault(value)
   return (
     <>
       <IconButton ref={anchor} icon="sliders-horizontal" size="sm" label={t('Display options')} aria-haspopup="dialog" aria-expanded={open}

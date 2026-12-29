@@ -269,6 +269,10 @@
     "message": "Save the server address first.",
     "description": "A token was given before a server address."
   },
+  "tokenEmpty": {
+    "message": "Paste a token first.",
+    "description": "Check and save token was pressed with the token field empty."
+  },
   "tokenHttp": {
     "message": "Tokens travel only over https. Use an https address (or localhost); the capture screen keeps working.",
     "description": "A token for a plain http address."
@@ -276,5 +280,13 @@
   "tokenAccess": {
     "message": "Quick save needs access to your server’s address; the browser did not grant it.",
     "description": "The browser did not grant access to the server address."
+  },
+  "sidebarTitle": {
+    "message": "OpenTodo",
+    "description": "Title of the extension's panel in Firefox's sidebar."
+  },
+  "sidebarNoServer": {
+    "message": "Set your server’s address to see your lists here.",
+    "description": "Firefox sidebar text before a server address is set."
   }
 }

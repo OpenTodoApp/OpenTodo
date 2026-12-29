@@ -10,7 +10,7 @@ import { unparkTask } from '../../lib/ops'
 import type { Task } from '../../lib/types'
 import { t } from '../../lib/i18n'
 import { act } from '../actionError'
-import { deadlineWithUndo, setDueWithUndo } from '../undoable'
+import { deadlineWithUndo, setDueWithUndo, unparkWithUndo } from '../undoable'
 import { FacetEditor } from './FacetEditor'
 import { setSectorWithUndo } from './SectorChoice'
 import { useSectorSegment, WhenControl, WhenSegmentPicker } from './WhenControl'
@@ -28,7 +28,8 @@ export default function WhenEditor({ task, readOnly, anchor, segment, onSegment,
 }) {
   const sector = useSectorSegment(task)
   const clear: Partial<Record<WhenSegmentId, () => void>> = {
-    due: task.due ? () => act(setDueWithUndo(task.id, null)) : undefined,
+    // A parked task has no date: Clear on Do on takes it out of Someday (#3606).
+    due: task.due ? () => act(setDueWithUndo(task.id, null)) : task.start === 'someday' ? () => act(unparkWithUndo(task.id)) : undefined,
     start: task.start ? () => void unparkTask(task.id) : undefined,
     deadline: task.deadline ? () => act(deadlineWithUndo(task.id, null)) : undefined,
     repeat: task.recurrence ? () => act(recurrenceUndoable(task.id, null)) : undefined,

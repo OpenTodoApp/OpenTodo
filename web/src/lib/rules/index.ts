@@ -62,6 +62,7 @@ export function knownRule(rule: unknown): OnDropRule | null {
   if (ids(r.remove_labels).length) out.remove_labels = ids(r.remove_labels)
   if (isPriority(r.priority)) out.priority = r.priority
   if (oneOf(r.due, RULE_DUE)) out.due = r.due
+  else if (inDays(r.due)) out.due = { in_days: r.due.in_days }
   if (oneOf(r.start, RULE_START)) out.start = r.start
   if (oneOf(r.state, RULE_STATE)) out.state = r.state
   const sec = r.section as Record<string, unknown> | null | undefined
@@ -148,6 +149,7 @@ export function ruleParts(rule: OnDropRule | null | undefined, names: RuleNames)
   else if (r.due === 'tomorrow') parts.push(t('due tomorrow'))
   else if (r.due === 'next-week') parts.push(t('due next week'))
   else if (r.due === 'clear') parts.push(t('no date'))
+  else if (r.due) parts.push(t('{n, plural, one {due in # day} other {due in # days}}', { n: r.due.in_days }))
   if (r.start === 'someday') parts.push(t('moves to Someday'))
   else if (r.start === 'clear') parts.push(t('start cleared'))
   if (r.section) {

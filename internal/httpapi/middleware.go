@@ -136,7 +136,7 @@ func (s *Server) authenticateScoped(r *http.Request) (*auth.User, *auth.Session,
 
 // isWriteRequest reports whether a request may change state: every method but
 // GET, HEAD and OPTIONS, and the sync route whatever its method (mcp-server D2).
-// The quick-add parse POST changes nothing (extension-v2 D1).
+// Quick-add parsing and task queries use POST but only read.
 func isWriteRequest(r *http.Request) bool {
 	if isReadOnlyPost(r) {
 		return false
@@ -183,6 +183,15 @@ func (s *Server) crossSiteDeclared(r *http.Request) bool {
 	}
 	site := r.Header.Get("Sec-Fetch-Site")
 	return site != "" && site != "same-origin"
+}
+
+// originIsRequestHost: the request's Origin is the very address it was sent to,
+// so the page made it to its own site. Only signing out trusts it while
+// OPENTODO_BASE_URL names another host (#3924): a page under a rebound name
+// carries that name's cookies, so the most it can end is a session of its own.
+func originIsRequestHost(r *http.Request) bool {
+	origin, host := r.Header.Get("Origin"), requestHost(r)
+	return origin != "" && host != "" && (strings.EqualFold(origin, "http://"+host) || strings.EqualFold(origin, "https://"+host))
 }
 
 // originAllowed defends cookie-authenticated writes against cross-site requests.

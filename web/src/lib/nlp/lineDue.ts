@@ -7,7 +7,7 @@
 import type { Due } from '../types'
 import { parse, type ParseContext } from './parse'
 import type { Span } from './tokenize'
-import { activeLanguages, VOCABULARIES } from './vocab'
+import { VOCABULARIES, vocabularyLanguages } from './vocab'
 
 // Languages that write weekday and month abbreviations with a capital.
 const CAPITALISED = new Set(['en', 'de'])
@@ -18,7 +18,7 @@ function dayOffset(iso: string, today: string): number {
 
 /** The worded forms of a date in the line's first language, preferred first. */
 function wordedDates(iso: string, ctx: Omit<ParseContext, 'dismissed'>): string[] {
-  const code = activeLanguages(ctx.languages)[0]
+  const code = vocabularyLanguages(ctx.languages)[0]
   const v = VOCABULARIES[code]
   const cap = (s: string) => (CAPITALISED.has(code) ? s.charAt(0).toUpperCase() + s.slice(1) : s)
   const [y, m, d] = iso.split('-').map(Number)

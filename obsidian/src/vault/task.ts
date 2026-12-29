@@ -7,13 +7,13 @@ import { followingOccurrence, parseRule, type Rule } from '../../../web/src/lib/
 import { goTrim, noteText, trimNewlines, type Node } from './doc'
 import type { Body, Engine } from './engine'
 import { byteOrder, goQuote, short, sortedKeys } from './gojson'
-import { lineFields, type Line } from './line'
+import { closingDate, lineFields, type Line } from './line'
 import * as S from './store'
 import { storedPart, validEnergy, type View } from './view'
 import { localDate, midnight } from './zone'
 
 /** The projections the merge compares (design D6). */
-export const TASK_FIELDS = ['title', 'done', 'donedate', 'due', 'start', 'deadline', 'estimate', 'evening', 'span', 'daypart', 'energy', 'sector', 'priority', 'recur', 'labels', 'blocked', 'note', 'parent', 'section', 'project']
+export const TASK_FIELDS = ['title', 'done', 'cancelled', 'donedate', 'due', 'start', 'deadline', 'estimate', 'evening', 'span', 'daypart', 'energy', 'sector', 'priority', 'recur', 'labels', 'blocked', 'note', 'parent', 'section', 'project']
 
 /** Where a task line sits in a parsed file. */
 export interface Place {
@@ -64,6 +64,8 @@ export function proj(v: View, id: string): Proj {
     ['parent', S.str(r, 'parent_id')], ['section', S.str(r, 'section_id')], ['project', S.str(r, 'project_id')],
   ])
   if (S.isSet(r, 'completed_at')) p.set('donedate', v.localDate(S.num(r, 'completed_at')))
+  // Won't do as its line shows it (wont-do D5).
+  p.set('cancelled', String(S.isSet(r, 'completed_at') && S.bool(r, 'skipped') && S.str(r, 'series_id') === ''))
   const m = Math.trunc(S.num(r, 'estimate_minutes'))
   if (m > 0) p.set('estimate', String(m))
   p.set('labels', sortStrings(S.strs(r, 'labels').filter((l) => S.live(S.get(v.s, 'label', l)))).join(','))
@@ -108,6 +110,14 @@ function fileProj(e: Engine, m: MergeRun, pl: Place, baseP: Proj | null): Proj {
   if (blocked !== null) p.set('blocked', blocked)
   if (m.av.undecryptable.has(`task:${id}:title`)) p.delete('title')
   if (m.av.undecryptable.has(`task:${id}:description`)) p.delete('note')
+  if (e.st.whole) {
+    // A whole vault syncs a line's own fields: the text under it stays the
+    // note's, and its nesting counts only when the line is new (task.go).
+    p.delete('note')
+    p.delete('section')
+    if (baseP) p.delete('parent')
+    return p
+  }
   if (baseP) {
     const bp = baseP.get('parent') ?? ''
     if (pl.parent === '' && bp !== '' && (m.placed.get(bp)?.path ?? '') !== pl.path) p.set('parent', bp)
@@ -183,7 +193,14 @@ export function mergeTask(e: Engine, m: MergeRun, pl: Place): void {
   const appP = proj(m.av, id)
   const baseP = b !== undefined ? proj(m.bv, id) : appP
   const fileP = fileProj(e, m, pl, baseP)
-  if (!S.live(a)) {
+  const restored = !S.live(a) && a !== undefined && e.st.whole === true && e.st.gone?.[id] === true
+  if (restored) {
+    // The line the whole vault trashed the task for is back (task.go mergeTask).
+    e.body('task', id).set('deleted_at', null)
+    delete e.st.gone![id]
+    e.event('restored', pl.path, id, `restored ${goQuote(m.av.text('task', id, 'title'))}: its line is back in ${pl.path}`)
+  }
+  if (!S.live(a) && !restored) {
     for (const [f, v] of fileP) {
       if (e.takeOver || (S.live(b) && v !== baseP.get(f))) {
         e.conflict(pl.path, pl.node.raw, 'trashed in the app')
@@ -209,7 +226,10 @@ export function mergeTask(e: Engine, m: MergeRun, pl: Place): void {
   const body = e.body('task', id)
   for (const f of changed) setField(e, m, body, f, pl, fileP)
   const title = goQuote(m.av.text('task', id, 'title'))
-  if (recurring(e, m, id, body)) e.event('completed', pl.path, id, `completed ${title}; the next one is on the line`)
+  const rolled = recurring(e, m, id, body)
+  if (rolled && fileP.get('cancelled') === 'true') e.event('completed', pl.path, id, `skipped ${title}; the next one is on the line`)
+  else if (rolled) e.event('completed', pl.path, id, `completed ${title}; the next one is on the line`)
+  else if (fileP.get('cancelled') === 'true' && appP.get('cancelled') !== 'true') e.event('completed', pl.path, id, `closed ${title} as won't do`)
   else if (fileP.get('done') === 'true' && appP.get('done') === 'false') e.event('completed', pl.path, id, `completed ${title}`)
   else if (fileP.get('done') === 'false' && appP.get('done') === 'true') e.event('reopened', pl.path, id, `reopened ${title}`)
   else e.event('updated', pl.path, id, `updated ${title} (${changed.join(', ')})`)
@@ -232,9 +252,9 @@ function noonOf(e: Engine, date: string): number | null {
   return t === null ? null : t + 12 * 3600 * 1000
 }
 
-/** The completion time of a ticked line: 12:00 local on its ✅ date, else now. */
+/** The completion time of a ticked line: 12:00 local on its ✅ date (its ❌ date when cancelled), else now. */
 function doneAt(e: Engine, l: Line): number {
-  return noonOf(e, l.doneDate) ?? e.nowMS()
+  return noonOf(e, closingDate(l)) ?? e.nowMS()
 }
 
 const atoi = (s: string): number | null => (/^[+-]?\d+$/.test(s) ? Number(s) : null)
@@ -253,6 +273,11 @@ function setField(e: Engine, m: MergeRun, b: Body, f: string, pl: Place, fileP: 
         b.set('completed_at', null)
         b.set('completed_by', null)
       }
+      // Won't do is completed and skipped (wont-do D5): the box says which, and reopening clears the mark.
+      if (l.cancelled || S.bool(S.get(e.app, 'task', l.id), 'skipped')) b.set('skipped', l.done && l.cancelled)
+      break
+    case 'cancelled':
+      if (l.done) b.set('skipped', l.cancelled)
       break
     case 'donedate':
       if (l.done) b.set('completed_at', doneAt(e, l))
@@ -347,7 +372,7 @@ function createTask(e: Engine, m: MergeRun, pl: Place): void {
   for (const [k, v] of defaults) b.set(k, v)
   for (const f of TASK_FIELDS) {
     const v = fileP.get(f)
-    if (v !== undefined && f !== 'donedate' && !((f === 'daypart' || f === 'energy' || f === 'sector') && v === '') && !(f === 'span' && v === 'false')) setField(e, m, b, f, pl, fileP)
+    if (v !== undefined && f !== 'donedate' && !((f === 'daypart' || f === 'energy' || f === 'sector') && v === '') && !((f === 'span' || f === 'cancelled') && v === 'false')) setField(e, m, b, f, pl, fileP)
   }
   e.rep.created++
   e.event('created', pl.path, id, `created ${goQuote(l.title)} in ${pl.path}`)
@@ -412,7 +437,9 @@ function recurring(e: Engine, m: MergeRun, id: string, b: Body): boolean {
   rec.set('recurrence', null)
   rec.set('series_id', id)
   rec.set('occurrence_date', date)
-  rec.set('skipped', false)
+  // A cancelled line skips the occurrence (wont-do D5): its record says so and never counts as done.
+  rec.set('skipped', b.get('skipped') === true)
+  b.delete('skipped')
   rec.set('title', b.has('title') ? b.get('title') : m.av.text('task', id, 'title'))
   rec.set('description', b.has('description') ? b.get('description') : m.av.text('task', id, 'description'))
   for (const f of ['project_id', 'parent_id', 'priority', 'labels', 'position', 'estimate_minutes']) if (merged.has(f)) rec.set(f, merged.get(f))

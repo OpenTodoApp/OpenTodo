@@ -1,7 +1,7 @@
-// sync-indicator-attention (#2132): nothing while sync is healthy (the brand line keeps its
-// place), a warning for what recovers on its own, an error for what needs the person, each
+// sync-indicator-attention (#2132): nothing while sync is healthy (no
+// line at all), a warning for what recovers on its own, an error for what needs the person, each
 // with words, a shaped icon and an accessible name, never the colour alone. A sync error's
-// detail is announced once and shown in full in a toast on click (audit fix 3).
+// label is announced once and its details open in a popover.
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, useSyncExternalStore } from 'react'
@@ -16,6 +16,7 @@ let status = {
   rejected: null,
 }
 let listeners: (() => void)[] = []
+let syncRetries = 0
 vi.mock('../lib/sync', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../lib/sync')>()
   return {
@@ -25,7 +26,7 @@ vi.mock('../lib/sync', async (importOriginal) => {
       () => status,
       () => status,
     ),
-    requestSync: () => {},
+    requestSync: () => { syncRetries += 1 },
   }
 })
 const { SyncStatus, SyncStatusView, syncSeverity, syncStale, STALE_SYNC_MS } = await import('./SyncStatus')
@@ -41,10 +42,10 @@ beforeEach(() => {
   hideBulkToast()
   hideActionToast()
   listeners = []
+  syncRetries = 0
   status = { state: 'idle', pending: 0, lastSyncedAt: null, error: null, live: false, rejected: null }
 })
 
-const BRAND = <span data-testid="brand">OpenTodo 1.0</span>
 const button = () => document.querySelector<HTMLElement>('[data-sync-status]')
 const attention = () => document.querySelector<HTMLElement>('[data-sync-attention]')?.dataset.syncAttention ?? null
 
@@ -54,7 +55,7 @@ describe('SyncStatus while sync is healthy', () => {
   const set = (patch: Partial<typeof status>) => act(() => setState(patch))
 
   it('shows nothing but its fallback while synced, syncing, re-syncing or uploading, however long changes wait online', async () => {
-    const r = await render(<SyncStatus fallback={BRAND} />)
+    const r = await render(<SyncStatus />)
     for (const patch of [
       { state: 'idle', pending: 0 }, { state: 'syncing', pending: 0 }, { state: 'reseeding', pending: 0 },
       { state: 'syncing', pending: 3 }, { state: 'idle', pending: 3 },
@@ -62,7 +63,7 @@ describe('SyncStatus while sync is healthy', () => {
       set({ ...patch, lastSyncedAt: Date.now() })
       act(() => { vi.advanceTimersByTime(60_000) })
       expect(button()).toBeNull()
-      expect(document.querySelector('[data-testid="brand"]')).not.toBeNull()
+      expect(document.querySelector('[data-sync-attention]')).toBeNull()
       expect(document.querySelector('[role="alert"]')).toBeNull()
     }
     await r.unmount()
@@ -91,10 +92,10 @@ describe('SyncStatus severity', () => {
   })
 
   it('offline is a warning: the hourglass and the words take the fallback\'s place, named with the last sync', async () => {
-    const r = await render(<SyncStatus fallback={BRAND} />)
+    const r = await render(<SyncStatus />)
     setState({ state: 'offline', pending: 2, lastSyncedAt: Date.now() - 60_000 })
     await waitFor(() => button() !== null, 'the warning')
-    expect(document.querySelector('[data-testid="brand"]')).toBeNull()
+    expect(document.querySelector('[data-sync-attention]')).not.toBeNull()
     expect(attention()).toBe('warning')
     expect(button()!.textContent).toBe('Offline · 2 pending')
     expect(button()!.querySelector('svg.text-warning')).toBeTruthy()
@@ -111,7 +112,7 @@ describe('SyncStatus severity', () => {
     [{ state: 'error', error: 'A change could not be accepted and stays on this device.' }, 'Sync error'],
   ] as const) {
     it(`"${words}" is an error: the alert icon in the danger tone, with its words and detail in the name`, async () => {
-      const r = await render(<SyncStatus fallback={BRAND} />)
+      const r = await render(<SyncStatus />)
       setState(patch)
       await waitFor(() => button() !== null, words)
       expect(attention()).toBe('error')
@@ -125,7 +126,7 @@ describe('SyncStatus severity', () => {
   }
 
   it('in the icon rail shows the icon alone, its words and detail in the name and the tooltip\'s place', async () => {
-    const r = await render(<SyncStatus compact fallback={BRAND} />)
+    const r = await render(<SyncStatus compact />)
     setState({ state: 'offline', pending: 0 })
     await waitFor(() => button() !== null, 'the warning')
     expect(button()!.textContent).toBe('')
@@ -134,7 +135,7 @@ describe('SyncStatus severity', () => {
     await r.unmount()
   })
 
-  it('takes the brand line\'s one-line slot, so nothing moves when it appears', async () => {
+  it('is one line of 24 px with a full touch target', async () => {
     const r = await render(<SyncStatus />)
     setState({ state: 'offline' })
     await waitFor(() => button() !== null, 'the warning')
@@ -175,7 +176,7 @@ describe('SyncStatusView', () => {
   })
 
   it('a reseed that has not synced for 15 minutes reads as stale', async () => {
-    const r = await render(<SyncStatusView status={{ ...shown, state: 'reseeding', lastSyncedAt: now - 3_600_000 }} now={now} fallback={BRAND} />)
+    const r = await render(<SyncStatusView status={{ ...shown, state: 'reseeding', lastSyncedAt: now - 3_600_000 }} now={now} />)
     expect(attention()).toBe('warning')
     expect(button()!.textContent).toMatch(/^Not synced since/)
     await r.unmount()
@@ -201,12 +202,33 @@ describe('SyncStatus in error state', () => {
   })
 
   for (const compact of [false, true]) {
-    it(`a click shows the detail in full in a toast${compact ? ' (icon rail)' : ''}`, async () => {
-      const r = await render(<><SyncStatus compact={compact} /><Toast /></>)
-      setState({ state: 'error', error: message })
+    it(`sync details offer Copy and Retry and close on recovery${compact ? ' (icon rail)' : ''}`, async () => {
+      const writeText = vi.fn(async () => {})
+      Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+      const r = await render(<SyncStatus compact={compact} />)
+      setState({ state: 'error', error: message, pending: 2 })
       await waitFor(() => button() !== null, 'the error')
-      button()!.click()
-      await waitFor(() => [...document.querySelectorAll('[role="status"]')].some((n) => n.textContent === message), 'the toast with the full sentence')
+      act(() => { button()!.click() })
+      await waitFor(() => document.querySelector('[data-sync-popover]') !== null, 'the details popover')
+      expect(document.querySelector('[data-sync-popover-detail]')!.textContent).toBe(message)
+      expect([...document.querySelectorAll('[data-sync-popover] button')].map((b) => b.textContent)).toEqual(['Copy', 'Retry'])
+      expect(document.querySelector('[data-sync-popover-diagnostics]')!.textContent).toContain('Pending changes: 2')
+
+      act(() => { document.querySelector<HTMLButtonElement>('[data-sync-copy]')!.click() })
+      await waitFor(() => document.querySelector('[data-sync-copy]')!.textContent === 'Copied', 'copied feedback')
+      expect(writeText).toHaveBeenCalledWith(expect.stringContaining('Pending changes: 2'))
+      expect(writeText.mock.calls.flat()).not.toContainEqual(expect.stringContaining(message))
+
+      act(() => { document.querySelector<HTMLButtonElement>('[data-sync-retry]')!.click() })
+      expect(syncRetries).toBe(1)
+
+      act(() => setState({ state: 'syncing', error: null }))
+      expect(document.querySelector('[data-sync-popover-detail]')!.textContent).toBe(message)
+      act(() => setState({ state: 'idle', pending: 0, lastSyncedAt: Date.now() }))
+      await waitFor(() => document.querySelector('[data-sync-popover]') === null, 'popover closed on recovery')
+      act(() => setState({ state: 'error', error: message }))
+      expect(button()!.getAttribute('aria-expanded')).toBeNull()
+      expect(document.querySelector('[data-sync-popover]')).toBeNull()
       await r.unmount()
     })
   }
@@ -216,11 +238,11 @@ describe('SyncStatus in error state', () => {
     showBulkToast('Moved 1 task to the Trash', 'undo-1')
     setState({ state: 'error', error: message })
     await waitFor(() => document.querySelector('[role="alert"]') !== null, 'the error')
-    button()!.click()
-    // The detail waits behind the offer (ToastActionHost) instead of replacing it.
+    act(() => { button()!.click() })
+    await waitFor(() => document.querySelector('[data-sync-popover]') !== null, 'the details popover')
     expect(bulkToast()?.undoId).toBe('undo-1')
+    expect(document.querySelector('[data-sync-popover-detail]')!.textContent).toBe(message)
     hideBulkToast()
-    await waitFor(() => [...document.querySelectorAll('[role="status"]')].some((n) => n.textContent === message), 'the detail once the offer is gone')
     await r.unmount()
   })
 })
@@ -237,7 +259,7 @@ describe('SyncStatus while a sync retries a state that needs attention', () => {
     [{ state: 'limited', error: 'Storage limit reached', pending: 2 }, 'Server limit · 2 waiting', 'error'],
   ] as const) {
     it(`keeps "${words}" beside a pulsing icon through each retry`, async () => {
-      const r = await render(<SyncStatus fallback={BRAND} />)
+      const r = await render(<SyncStatus />)
       set(settled)
       expect(button()!.textContent).toBe(words)
       for (let retry = 0; retry < 3; retry++) {
@@ -264,7 +286,7 @@ describe('SyncStatus while a sync retries a state that needs attention', () => {
   })
 
   it('a retry that succeeds gives the slot back to the fallback', async () => {
-    const r = await render(<SyncStatus fallback={BRAND} />)
+    const r = await render(<SyncStatus />)
     set({ state: 'offline', pending: 2 })
     set({ state: 'syncing' })
     expect(button()).not.toBeNull()
@@ -273,7 +295,7 @@ describe('SyncStatus while a sync retries a state that needs attention', () => {
     // The next routine sync starts from synced, so it stays hidden.
     set({ state: 'syncing' })
     expect(button()).toBeNull()
-    expect(document.querySelector('[data-testid="brand"]')).not.toBeNull()
+    expect(document.querySelector('[data-sync-attention]')).toBeNull()
     await r.unmount()
   })
 })
@@ -297,7 +319,7 @@ describe('SyncStatus when the sync went quiet', () => {
 
   it('an hour without a sync while online turns into a named warning, pending changes or not', async () => {
     setState({ state: 'idle', error: null, pending: 3, lastSyncedAt: Date.now() - 3_600_000 })
-    const r = await render(<SyncStatus fallback={BRAND} />)
+    const r = await render(<SyncStatus />)
     await waitFor(() => button() !== null, 'the stale warning')
     expect(attention()).toBe('warning')
     expect(button()!.textContent).toMatch(/^Not synced since/)

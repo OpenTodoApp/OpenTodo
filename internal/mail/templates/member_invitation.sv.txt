@@ -1,0 +1,9 @@
+{{.Inviter}} vill dela ett projekt eller en arbetsyta med dig
+
+{{.Inviter}} har bett om att få lägga till ditt konto {{.Email}} som {{.Role}} på OpenTodo-servern på {{.Origin}}. Ingenting delas med dig förrän du har svarat.
+
+Logga in och öppna den här länken för att acceptera eller avböja:
+
+{{.Link}}
+
+Inbjudan går ut om {{.Expiry}}. Om du inte känner {{.Inviter}} kan du avböja den eller låta den gå ut.

@@ -7,6 +7,8 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { addDaysISO, daysBetweenISO } from './dates'
 import { db } from './db'
 import { nameId, uuid } from './ids'
+import { linkChange } from './linkAttachment'
+import { currentUserId } from './sharing'
 import { mutateMany, type Change } from './ops'
 import { compareByPosition, planMove } from './ordering'
 import { descendants } from './tree'
@@ -201,6 +203,8 @@ export interface Plan {
   taskIds: string[]
   /** Top-level task ids of a task tree, in order. */
   rootTaskIds: string[]
+  /** Each copied task's new id by its source key (the source task's id for treeFromTask). */
+  keys: Map<string, string>
 }
 
 const PALETTE = ['#ef4444', '#f97316', '#eab308', '#22c55e', '#14b8a6', '#3b82f6', '#8b5cf6', '#ec4899']
@@ -216,7 +220,8 @@ export function planTree(tree: TemplateTree, opts: PlanOptions): Plan {
   const days = shiftDays(referenceDay(tree), opts.startDay)
   const now = Date.now()
   const changes: Change[] = []
-  const plan: Plan = { changes, projectIds: [], taskIds: [], rootTaskIds: [] }
+  const keyToId = new Map<string, string>()
+  const plan: Plan = { changes, projectIds: [], taskIds: [], rootTaskIds: [], keys: keyToId }
   let seq = 0
   const nextPos = () => ++seq
 
@@ -240,7 +245,6 @@ export function planTree(tree: TemplateTree, opts: PlanOptions): Plan {
   // method set-up template brings its contexts).
   for (const l of tree.labels) if (l.name.trim()) labelId(l.name)
 
-  const keyToId = new Map<string, string>()
   const pending: { id: string; blockers: string[] }[] = []
   const addTask = (item: TTask, place: { project_id: string | null; section_id: string | null; parent_id: string | null }, position: number) => {
     const id = uuid()
@@ -493,6 +497,15 @@ export async function duplicateTask(id: string, opts: { startDay?: string | null
     const copy = plan.changes.find((c) => c.entity === 'task' && c.entityId === m.id)
     if (copy) copy.patch.position = m.position
     else plan.changes.push({ entity: 'task', entityId: m.id, patch: { position: m.position } })
+  }
+  // The links attached to the task and its copied subtasks come along (#3929); files do not, their bytes stay with the original.
+  const links = (await db.attachments.where('task_id').anyOf([...plan.keys.keys()]).toArray())
+    .filter((a) => !a.deleted_at && !a.comment_id && !a.size && !!a.url)
+    .sort((a, b) => a.created_at - b.created_at)
+  const author = links.length ? await currentUserId() : null
+  if (author) {
+    const now = Date.now()
+    links.forEach((a, i) => plan.changes.push(linkChange(uuid(), { task_id: plan.keys.get(a.task_id)! }, { href: a.url!, name: a.name }, author, { name: a.name, now: now + i })))
   }
   await mutateMany(plan.changes)
   return copyId

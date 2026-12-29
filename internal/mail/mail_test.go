@@ -236,12 +236,12 @@ func TestLangFrom(t *testing.T) {
 		"fr;q=0.3, pt-BR;q=0.9": "pt", "es;q=0, en": "en", "EN-gb": "en",
 		"zh-CN": "zh", "zh-Hans": "zh", "zh": "zh", "zh-SG": "zh",
 		"zh-TW": "en", "zh-HK": "en", "zh-Hant": "en", "zh-TW, zh-CN;q=0.8": "zh",
-		"tr": "tr", "tr-TR": "tr",
+		"tr": "tr", "tr-TR": "tr", "uk": "uk", "uk-UA": "uk",
 		// Regions, scripts and variants of a shipped language.
 		"fr-CA": "fr", "pt-PT": "pt", "es-419": "es", "de-CH-1996": "de", "ja, de-AT;q=0.2": "de",
 		"zh-MO": "en", "zh-Hant-CN": "en", "zh-Hans-TW": "zh", "zh-Latn": "en", "zh-yue": "en",
 		// Only the same language counts: Catalan, Galician and Afrikaans are not Spanish or Dutch.
-		"ca": "en", "ca, es;q=0.5": "es", "gl": "en", "af": "en",
+		"ca": "ca", "eu": "en", "eu, es;q=0.5": "es", "gl": "en", "af": "en",
 		// Wildcards and unknown tags match nothing; the next preference does.
 		"*": "en", "*, de": "de", "de;q=0, *": "en", "fr, *;q=0.5": "fr", "xx": "en", "x-klingon, de": "de",
 		// Equal q values keep header order; a q above 1 is still the first choice.
@@ -545,6 +545,10 @@ func TestDigestWordsForLateTasks(t *testing.T) {
 		"en": "Still open from earlier", "de": "Noch offen von früher", "fr": "Encore ouvertes d'avant",
 		"es": "Siguen abiertas de antes", "it": "Ancora aperte da prima", "pt": "Ainda abertas de antes",
 		"zh": "更早仍未完成", "nl": "Nog open van eerder", "tr": "Önceden açık kalanlar", "pl": "Nadal otwarte z wcześniej",
+		"ca": "Encara obertes d’abans",
+		"ru": "Ещё открыто с прошлых недель",
+		"sv": "Fortfarande öppna sedan tidigare",
+		"uk": "Все ще відкрито з давнішого",
 	}
 	// The old headings, matched as whole lines where the word also names a measurement.
 	old := map[string]*regexp.Regexp{
@@ -553,6 +557,10 @@ func TestDigestWordsForLateTasks(t *testing.T) {
 		"zh": regexp.MustCompile(`逾期`), "nl": regexp.MustCompile(`(?i)achterstallig|verlopen|(?m)^Te laat$`),
 		"tr": regexp.MustCompile(`(?i)gecikmi|vadesi geçmiş`),
 		"pl": regexp.MustCompile(`(?i)zaległ|przetermin`),
+		"ca": regexp.MustCompile(`(?i)vençud|(?m)^Endarrerides$`),
+		"ru": regexp.MustCompile(`(?i)просроч`),
+		"sv": regexp.MustCompile(`(?i)försen|förfall`),
+		"uk": regexp.MustCompile(`(?m)^Прострочені$`),
 	}
 	for _, lang := range Languages {
 		m := Message{Kind: KindDigest, To: "ana@example.com", Lang: lang, Origin: "https://todo.example.com",
@@ -773,6 +781,18 @@ func TestRequestMessages(t *testing.T) {
 		subj, body, _ = Render(Message{Kind: KindRequestReceived, To: "mara@example.ch", Lang: lang, Vars: vars}, "https://todo.example.com")
 		if strings.Contains(subj, "Printer") || subj == "" || !strings.Contains(body, link) {
 			t.Fatalf("%s received = %q %q", lang, subj, body)
+		}
+	}
+}
+
+// Every Ukrainian month has a date label, with no fallback to English.
+func TestFormatDayUkrainian(t *testing.T) {
+	for i, month := range []string{"січ.", "лют.", "бер.", "квіт.", "трав.", "черв.", "лип.", "серп.", "вер.", "жовт.", "лист.", "груд."} {
+		day := time.Date(2026, time.Month(i+1), 21, 0, 0, 0, 0, time.UTC)
+		weekday := []string{"нд", "пн", "вт", "ср", "чт", "пт", "сб"}[day.Weekday()]
+		want := weekday + " 21 " + month
+		if got := FormatDay(day.Format(time.DateOnly), "uk"); got != want {
+			t.Errorf("FormatDay(%s, uk) = %q, want %q", day.Format(time.DateOnly), got, want)
 		}
 	}
 }

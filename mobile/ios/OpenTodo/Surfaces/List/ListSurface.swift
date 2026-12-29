@@ -54,6 +54,9 @@ final class ListSurface: ObservableObject {
     @Published var openRoute: String?
     /// Whether a task opened now takes the place of the one in the pane (`navigate` `replace`).
     var replacing: () -> Bool = { false }
+    /// A task row's quick sheet (native-task-sheet D3): true when the frame opened it, so the
+    /// row's page does not open too; nil or false on a tablet and with a web app without it.
+    var sheetWanted: ((ShellRowView) -> Bool)?
 
     let overlay: ListOverlay
     private var channel: SurfaceChannel?
@@ -176,12 +179,13 @@ final class ListSurface: ObservableObject {
 
     /// A drag left row `id` at its place in `ids` (its section's rows, in the new order): the
     /// `reorder` intent with the rows now above and below it, as the web list's drop writes it.
-    func reorder(section: String, ids: [String], id: String) {
+    /// `across`: the row came from another section (native-list-move), which may hold nothing else.
+    func reorder(section: String, ids: [String], id: String, across: Bool = false) {
         guard let ch = channel, let i = ids.firstIndex(of: id) else { return }
         let above = i > 0 ? ids[i - 1] : nil
         let below = i + 1 < ids.count ? ids[i + 1] : nil
-        if above == nil && below == nil { return }
-        let task = ShellTaskIntent(action: "reorder", ids: [id], section: section, before: above, after: below)
+        if above == nil && below == nil && !across { return }
+        let task = ShellTaskIntent(action: "reorder", ids: [id], section: section, route: route, before: above, after: below)
         guard let args = try? ContractRaw(encoding: task) else { return }
         order[section] = ids
         orderAnswered = false
@@ -215,6 +219,18 @@ final class ListSurface: ObservableObject {
         leaving()
         guard let args = try? ContractRaw(encoding: ShellNavigate(route: route, replace: replacing() ? true : nil)) else { return }
         channel?.intent(Self.navigate, args: args) { _ in }
+    }
+
+    /// A tap on a task row: its quick sheet on a phone, else its page.
+    func openRow(_ r: ShellRowView) {
+        if quickSheet(r) { return }
+        open(r.route)
+    }
+
+    /// Opens row `r`'s quick sheet if the frame has one for it now.
+    func quickSheet(_ r: ShellRowView) -> Bool {
+        guard r.route.hasPrefix("/task/"), let wanted = sheetWanted else { return false }
+        return wanted(r)
     }
 
     /// The header's menu button: the web app opens its menu of places, as the frame's edge swipe does.

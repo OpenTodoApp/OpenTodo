@@ -65,6 +65,7 @@ export function displayPatch(patch: Partial<ViewDisplay>): ViewPatch {
   if (patch.rowLayout !== undefined) out.row_layout = patch.rowLayout
   if (patch.cardNotes !== undefined) out.card_notes = patch.cardNotes
   if (patch.subtasks !== undefined) out.subtasks = patch.subtasks ? 'nested' : ''
+  if (patch.undatedFirst !== undefined) out.undated = patch.undatedFirst ? 'first' : ''
   return out
 }
 
@@ -104,7 +105,7 @@ export function SavedViewView({ view, data }: { view: View; data: ViewData }) {
   const account = useAccountRowLayout()
   // Colour by on boards (calendar-clarity): the device's one choice for every board.
   const boardColor = useColorBy(BOARD_COLOR_BY_KEY)
-  const display: ViewDisplay = { layout: shown.layout, groupBy: opts.groupBy, sortBy: opts.sortBy, sortDir: opts.sortDir, showCompleted: shown.showCompleted, hidden: shown.hidden, rowLayout: rowLayoutOf(view.row_layout, account), cardNotes: shown.cardNotes,
+  const display: ViewDisplay = { layout: shown.layout, groupBy: opts.groupBy, sortBy: opts.sortBy, sortDir: opts.sortDir, showCompleted: shown.showCompleted, hidden: shown.hidden, rowLayout: rowLayoutOf(view.row_layout, account), cardNotes: shown.cardNotes, undatedFirst: shown.undatedFirst,
     ...(shown.layout === 'list' ? { subtasks: shown.nested } : {}) }
   const result = useMemo(() => runView(view, ctx), [view, ctx])
   // The view's rows are on screen (performance-10k D4): once per view opened.

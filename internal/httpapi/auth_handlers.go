@@ -4,6 +4,7 @@ import (
 	"errors"
 	"net/http"
 
+	"github.com/OpenTodoApp/opentodo/internal/agenttools"
 	"github.com/OpenTodoApp/opentodo/internal/audit"
 	"github.com/OpenTodoApp/opentodo/internal/auth"
 	"github.com/OpenTodoApp/opentodo/internal/config"
@@ -341,7 +342,10 @@ func (s *Server) handleLogout(w http.ResponseWriter, r *http.Request) {
 	// SameSite=Lax still sends the cookie) must not end the session or clear
 	// the cookie. A request naming neither header comes from a non-browser
 	// client such as `ot logout` and keeps working (public route matrix).
-	if s.crossSiteDeclared(r) {
+	// A page signing out at its own address is not cross-site, even when
+	// OPENTODO_BASE_URL now names another host (#3924): after a domain move,
+	// apps still open at the old address must be able to sign out.
+	if s.crossSiteDeclared(r) && !originIsRequestHost(r) {
 		writeError(w, http.StatusForbidden, "bad_origin", "cross-site request rejected")
 		return
 	}
@@ -419,9 +423,15 @@ func (s *Server) handleMe(w http.ResponseWriter, r *http.Request) {
 	// synced preferences shows times as the app does: "12h", "24h", or
 	// "system" (follow the device's language), also when it was never set.
 	out["time_format"] = "system"
+	// The Favourites (me-favourites), the stored kind:id entries in order, so a
+	// client without the synced preferences lists what the user pinned.
+	out["favourites"] = []string{}
 	if prefs, err := s.sync.Get(r.Context(), u.ID, "user_prefs", "me"); err == nil {
 		if f := idOf(prefs["time_format"]); f == "12h" || f == "24h" {
 			out["time_format"] = f
+		}
+		if f := agenttools.FavouriteEntries(idOf(prefs["favourites"])); len(f) > 0 {
+			out["favourites"] = f
 		}
 		out["day_parts"] = idOf(prefs["day_parts"]) == "on"
 		// And Energy levels (task-energy D3), for the CLI's `~deep` tokens.
@@ -555,6 +565,7 @@ func (s *Server) handleDeleteToken(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.endGrantOfToken(r.Context(), userID, grant, lookup)
+	s.dropAppOfToken(r.Context(), userID, id)
 	w.WriteHeader(http.StatusNoContent)
 }
 

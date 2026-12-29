@@ -6,6 +6,532 @@ All notable changes to OpenTodo are documented here. The format follows [Keep a 
 
 Changes since the last release are in [changelog.d/](changelog.d/README.md), one file per change; `make release-prepare` moves them here when a release is cut.
 
+## [1.33.0] - 2026-12-29
+
+**People grows up, and Settings show what they do.** People now syncs with your phone's contacts, fills circles by itself, reminds you before a birthday, remembers what you lent and borrowed, merges duplicates, exports vCards and imports from Monica, and each person can have their own rhythm. Settings were redrawn: each page shows a sample of what a choice changes, and Today and Tasks have pages of their own. You can download a backup from the browser, start on the calendar, pick from sixteen background pictures, read a project's notes on its page and fold completed subtasks. The iPhone gets one List widget for the list you choose and reminder actions that no longer open the app; Android gets Ring on time. Reminders now follow you to another time zone, with fixes for both phone apps, Quick Add, the weekly review and translations.
+
+**Upgrade notes.** One database migration (app passwords for contacts apps), applied on start, and no new mandatory settings. Upgrade the server before your devices: new synced fields for People (archived, died on, merged, own rhythm, contact cards, circle conditions) are kept by older apps but only shown by 1.33.
+
+### Security
+
+- **A calendar or contacts app can no longer fill the server's memory.** Someone with an app password could ask for the same task or card thousands of times in one request, and the server wrote it out each time. It now answers each one once.
+
+### Added
+
+- **AI assistants answer comments on notes.** An assistant you allow to make changes can read the comment threads on a shared note's passages with `list_note_comments`, reply with `reply_to_note_thread` and resolve them with `resolve_note_threads`, so you can comment "this is too formal" and have it rework the text. Agent accounts may reply and resolve too. Comment webhooks for notes now carry the note as `data.note` and follow its project filter ([#3833](https://github.com/OpenTodoApp/OpenTodo/issues/3833)).
+- **Ring on time on Android.** For phones that hold reminders back even with every permission allowed, **Settings → Notifications → Ring on time** sets each reminder as an alarm so it fires on time.
+- **Pictures for the background.** Settings → Appearance → Background picture now offers sixteen pictures that come with OpenTodo, made for it: tap one and it is your background. Choosing a picture of your own stays, and a workspace's own look offers the same pictures. The background stays off until you choose one.
+- **Download a backup from the browser.** Settings → Server → Backups has a Download a backup card: the owner saves the whole server as one archive, the same file a scheduled backup writes, to restore here or on another server. It is encrypted with the backup passphrase when there is one, asks for a recent sign-in, and is recorded in the audit log.
+- **The calendar can be your start view.** Settings → Tasks → Start view now lists Day, Week, Month, Quarter and Plan.
+- **The Obsidian plugin in Catalan.** With Català as the app's language, the OpenTodo plugin for Obsidian speaks Catalan too.
+- **Danish grocery aisles.** Reusable shopping lists that sort into aisles now recognize Danish grocery names, such as rugbrød and sødmælk.
+- **Quick Add understands Danish.** Choose Dansk in Settings → Capture → Quick add to type dates, times, repeats, reminders and deadlines in Danish without changing the app language.
+- **Fold a whole project at once.** A project's menu has **Collapse all subtasks** and **Expand all subtasks**.
+- **Agent skills for filing issues.** `report-bug` and `suggest-feature` (`.claude/skills/`) walk an agent through a bug report or a feature request: search for an existing issue and check its current state, ask for the template's required fields, keep to what the person asked for, and show the draft before posting.
+- **API clients can read your favourites.** `GET /api/v1/me` carries `favourites`, your stored favourites in order, so a companion app can show what you pinned.
+- **The sidebar on iPad and Android tablets says when your changes are not syncing.** With Native screens on, the sidebar shows the same line as the web app's while the sync needs attention, such as "Offline · 2 pending" or "Sync error"; a tap syncs now (#3622).
+- **Archive a person, or note that they died.** An archived person leaves the lists, Orbit, Today and the pickers with everything kept, and comes back with one tap. The birthday of someone who has died no longer comes up. Also in `ot people archive`, `ot people edit --died`, the API and for AI apps.
+- **Know what matters before you meet.** Today shows your meetings with people you keep. Open one to read what to remember, a birthday coming up with your gift ideas, when you were last in touch, what is open between you and your newest notes about them. **Take notes** starts the note for the next time. In the terminal: `ot people meetings`.
+- **Be reminded before a birthday.** Beside each date on a person's page you can choose a reminder: on the day, a day, a week or two weeks before. It is a task that repeats every year, so it reaches all your devices, also with encryption on. Also as `ot people remind`, in the API and for AI apps.
+- **Move from OpenTodo People.** Import contacts also reads the app's JSON export: people come with their circles, ties, dates, gift ideas and details, and what was open with them becomes tasks. Ties know ten more words, such as cousin, grandparent and mentor.
+- **People in your notes.** Type `[[` and a name to link a note to someone in People: the link follows their name and opens their page, and their page lists the notes about them. `ot people notes` and the AI tools list them too.
+- **Remember what you lent and borrowed.** ⋯ → **Lent or borrowed…** on someone's page keeps a book, a drill or twenty euros, with the day it should be back. It is a task, so it reminds you and is done once it is back. In the terminal: `ot people link … --lent` or `--borrowed`.
+- **Merge duplicate people.** People says when two may be the same, shows them side by side and makes them one, with their tasks, ties and links in notes. Also in `ot people merge`, the API and for AI apps.
+- **Move from Monica with everything.** People ⋯ → **Import contacts** → **Monica or OpenTodo People (.json)…** reads the JSON export of Monica 4 and of the newer Monica: notes, dates, ties, tags, gift ideas, reminders, open tasks and money owed, not only names and phone numbers. The file is read on your device.
+- **Import contacts again to update your people.** When a number or a surname changed in Google, iCloud or another address book, ⋯ → **Import contacts** now shows what changed for everyone already in People, and you choose what to take over. Someone whose number or surname changed is no longer added a second time. In a terminal: `ot people contacts --update`.
+- **People in your phone's contacts.** ⋯ → **Sync with phone** in People connects an iPhone, an Android phone (with DAVx⁵) or another CardDAV app, and a change on one side reaches the other. Notes and gift ideas stay in OpenTodo, and deleting a contact on the phone only archives the person.
+- **A rhythm for one person, and a pause.** On someone's page, choose how often to hear from them whatever their circles say, and pause them until tomorrow, for a week, for a month or until a date. Also in `ot people edit --every`, `ot people pause`, the API and for AI apps.
+- **Find a person with Ctrl+K.** Search lists the people you keep by name, nickname, number, email or town, and opens their page.
+- **Circles that fill themselves.** Choose **By conditions** in a circle's form and say what its people have in common, such as friends who live in Berlin and whom you have not been in touch with for three months. The circle keeps up with every change, offline too. In the terminal: `ot people circle … --lives-in Berlin --quiet 90`.
+- **Export contacts from People.** One person or everyone, as a vCard file that phones, iCloud, Google and Outlook open. Notes, gift ideas and details stay out of it. Also as `ot people export`.
+- **A project's notes in the iPhone and Android apps.** The project's notes show after its tasks on the native project screen too; a tap opens the note.
+- **A project's notes on its page.** The notes you put in a project are listed under its tasks, with **Make task** in each one's menu, and Notes narrowed to a project links to its open tasks.
+- **Russian translations for the template library.** The ten project templates, five note templates and twelve routine starters are now in Russian, like the rest of the interface.
+- **Hours per day in Week.** Each day in Week shows its planned hours against the day length, red when over, as the Day view does. In the grid they appear where the column is wide enough.
+- **One List widget on the iPhone, for the list you choose.** The Project widget becomes **List**: pick Today, Upcoming, the Inbox, a project or a saved view in **Edit Widget**, in the small, medium or large size or on the Lock Screen. Upcoming lists each task under its day, and **+** adds a task to that list (due today from Today, tomorrow from Upcoming, in the project from a project). A Project widget already on your Home Screen keeps its project. iOS 17 and later ([#3745](https://github.com/OpenTodoApp/OpenTodo/issues/3745)).
+
+### Changed
+
+- **Places an AI assistant adds show on the map.** When an assistant (over MCP, an agent account or the in-app assistant) gives a task a street address without coordinates, OpenTodo looks it up with its own address search and adds the point, so the task appears on the Locations map, in Nearby and in location reminders. A name of one of your saved locations links it. A name alone, an address found only in another postcode, or maps turned off keep the location as written. A place the assistant sets also becomes one of your saved locations (or links the one already at that address), as **Save for reuse** does.
+- **Android: a widget's + adds to its own list.** The Today widget's + opens quick add with today's date, a Project widget's in its project ([#3644](https://github.com/OpenTodoApp/OpenTodo/issues/3644)).
+- **Subtasks follow a planned parent out of Anytime.** An undated subtask leaves Anytime while a task above it has a do-on date, deadline, start or time sector, and is found under that task in Today, Upcoming or its project. Nothing is written to the subtask, and a subtask with its own date keeps it.
+- **The public demo shows every feature with something in it.** A new sandbox also has notes, three habits with a streak running, a routine, tracked time and People with three sample people, and the Routines page says that routines do not run on the demo instead of "Offline".
+- **Duplicating a task keeps its links.** The copy and its subtasks get the links of the tasks they copy; uploaded files stay with the original (#3929).
+- **The browser extension is one press away.** Settings → Capture links to it in the Chrome Web Store (also for Edge, Brave and other Chromium browsers) and in Firefox Add-ons.
+- **The browser extension reaches addons.mozilla.org and the Chrome Web Store with the release.** When a release carries a new version of OpenTodo Capture, it is sent to both stores for review, so the stores no longer lag behind the extension attached to the release.
+- **"No project" where you look for it in the filter builder.** The Project, Section and Label conditions start with *No project*, *No section* and *No labels*, and the date conditions start with *No due date*, *No deadline* and *No start date*; they write the same query as the State list (#3913).
+- **Completed subtasks fold away.** A task lists its open subtasks together and folds the completed ones into one line, "3 completed · Show".
+- **The Home Assistant add-on updates with the release.** A release now starts the add-on's update as soon as it is published, so Home Assistant offers it shortly after, instead of at the add-on's scheduled check, which GitHub often ran hours late.
+- **Done, Snooze and Dismiss on an iPhone reminder no longer open the app.** The app does them in the background, as on Android; on the Lock Screen iOS asks for Face ID or the passcode first. An action the phone could not do right away is kept and done at the next background refresh or when you open the app.
+- **The blocks button beside the bell tells you about new features.** It now counts your own switches that start off too, such as People and Goals, and a feature a new version adds comes first in its sheet, under New. If you hid the button, it comes back once for each new feature, and only for that one.
+- A project with **Needs a next action** off no longer shows a next action: Anytime's **First task per project** leaves it out, and its weekly review card has no Next action line (#3838).
+- **People: circles in your own order.** Move a circle up or down from its menu, People opens on the view you last chose, and names are centred under the faces in Circles (#3935, #3934).
+- **People reads as one place.** A person's page starts with when you were last in touch, what to remember and the days that come up; on a phone a line under the name says the short of it. Orbit spreads people around you, and the same amber marks who you have not heard from for longer than you wanted.
+- The planning list shows each task's project, and its parent task, under the title, so two tasks with the same name can be told apart (#3890).
+- **Choose workspaces in the Android Project widget.** Pick Today or Inbox for one or more workspaces, independently of the app. Saved views with workspace filters now find their tasks in the Project widget on Android and iPhone.
+- **Quick add reads a dotted time after a date.** `Task today 17.00` is due today at 17:00, as `today 17:00` already was ([#3870](https://github.com/OpenTodoApp/OpenTodo/issues/3870)).
+- **Settings show what they do.** Appearance is one page: a few sample tasks beside the choices (on top on a phone) change as you pick a theme, density or task rows, each row is one line, and the page says once that it follows you to every device, with **This device** on the rows that stay on one. The sidebar and task details open from its end. Notifications opens on your default reminders beside the notifications they would ring, with push, delivery channels and the weekly digest one tap away. The Settings home has **Try something new**: features your workspace has off, each with one line and **Turn on**. Old links to Appearance's pages still open it. On the server's Defaults, the map style and address search are choices with **Test**, which saves your own address or key and tries it at once, above a sample map that shows the style in effect and the place a test search found. **Settings → Today** is new: the start view, the briefing, day parts, the Today limit and the daily focus on one page, beside a sample Today. Tasks is one page: priorities, completing tasks and the keyboard. Capture opens on quick add, with voice, the browser and email one tap away. Account opens on your profile, with security, language and region, and invitations one tap away. Integrations opens on calendars, with issues, webhooks, your apps, links to other apps and API tokens one tap away. Settings rows and cards no longer carry an explaining line under them, except on Features and About, and where a line says what a choice costs or where your data goes. Settings search still finds them by those words.
+
+### Fixed
+
+- **Found addresses credit OpenStreetMap.** Address search results now show "© OpenStreetMap contributors" whichever search service answers, as OpenStreetMap's licence asks; with Geoapify, "Powered by Geoapify" follows it.
+- **Android widget menus open and close in place.** Tap **⋯** to open the menu below the button, or above it when space is tight. The home screen stays undimmed and the menu no longer slides away after Refresh.
+- **Android: the row you drag is as tall as the row itself.** It could show as a large grey block with its text out of sight ([#3843](https://github.com/OpenTodoApp/OpenTodo/issues/3843)).
+- **Open tasks and habits faster on Android.** After you sign in, the app can show local data while it checks your session. Tapping a widget or reminder goes straight to the requested task or habit and skips the picture of your previous list.
+- **Open tasks and habits faster on Android.** Tapping a widget or reminder reuses the running app and keeps the widget’s list one Back away.
+- **Android: a swiped row always slides back.** Letting go of a swipe short of its action, or closing the schedule sheet a swipe opened, could leave the row half open (#3920).
+- **Android: a completed task's reminder notification goes away without UnifiedPush too.** It stayed until you swiped it away, even when you ticked the task in the app. Now it closes when you complete the task on the phone, and at the app's next refresh when you complete it elsewhere. Needs the updated Android app.
+- **A section's Appearance popup fits its colours and icons.** The colour dots overlapped and the icon grid scrolled sideways because the popup kept the menu's narrow width; the Appearance step now opens wider, while the menu itself stays as it was.
+- **Sync now on a calendar connection no longer says the server was unreachable while it is still syncing.** The app now waits as long as a sync may take, up to three minutes, instead of 30 seconds ([#3871](https://github.com/OpenTodoApp/OpenTodo/issues/3871)).
+- **A new day's draft opens on a tap.** Tapping the empty daily-note draft now creates the note and opens its editor; before, only a typed key did, so on touch devices the day looked uneditable.
+- **The task open beside the list shows its row actions on hover.** Edit, Schedule, Priority and More appear on its row as on every other row, so a mouse needs no trip to the panel.
+- **Browser extension 0.8.1: clearer token messages.** On the settings page, "Check and save token" with no token pasted now says so instead of doing nothing, and "Save the server address first." goes away once the address is saved.
+- **Completed repeating tasks free their place in today’s focus.** You can add another task in Three tasks or Bento after completing a repeating task, without being told the focus is still full.
+- **French: the deadline is always "date limite".** "Échéance" now only means the due date, so "Sans échéance" and "Sans date limite" no longer look like the same filter (#3914).
+- **Chinese: "Group by" no longer offers an option that reads "Group".** The Section option now reads 按分组 (按區段 in Traditional Chinese) ([#3861](https://github.com/OpenTodoApp/OpenTodo/issues/3861)).
+- **The space switch in the sidebar is easier to hit.** The icons of the spaces you're not in are wider ([#3834](https://github.com/OpenTodoApp/OpenTodo/issues/3834)).
+- **The sidebar's space switch names its keys and no longer cuts a name.** Hovering Tasks, Notes, Habits, Goals or People shows the key that opens it; Goals and People get their own, `g` then `Shift+G` and `g` then `Shift+O`. With five spaces in a narrow sidebar the selected one shows its icon instead of a name cut to one letter.
+- **Clearing today on a habit brings it back to today.** After completing a habit elsewhere, such as from the calendar, clearing today in its day menu hid it until tomorrow; it is now due today again (#3912).
+- **A guide takes you back where you were.** Opened from Settings, a help page now goes back to that Settings page, and from any other page back to it, instead of to the first page of Help.
+- **Sharing to OpenTodo on iPhone and iPad works again with Native screens.** A link shared from Safari or another app opened OpenTodo but showed no capture screen, so nothing was added (#3864). The capture screen now shows, as on Android.
+- **A hardware keyboard types into Search and the other fields on iPad again.** With Native screens on, the iPad app still took every key typed in a field of the page, such as Search or a task's title, so a Bluetooth or Magic Keyboard typed nothing there (#3623).
+- **iPhone: Upcoming scrolls back to the top in one go.** The pinned week strip now lies over the list instead of changing its top inset, which made the list bounce back near the top (#3939).
+- **Text size reaches the native screens in the iPhone and Android apps.** Large, Larger and Largest in Settings → Appearance now also grow the native lists, their header, the sidebar and quick add, which followed only the phone's own text size.
+- **Choosing a next action shows the whole task title.** The list of a project's open tasks cut long titles to one line with no way to read them, and on a computer nothing said how to open it; the empty field now lists the tasks as it gets focus, and each title wraps in full.
+- **A repeating task's "This occurrence" page no longer scrolls sideways on a phone.** The hidden Copy note button sat past the page's edge and widened it; it now stays inside the note's corner until the keyboard reaches it.
+- With People on, a new name typed under a task's **Assignee → Not in the app** is added to People too, with the task under Waiting on (#3911).
+- **Phone: Detailed rows show the notes.** In the web app and the Android app with native screens off, a Detailed list now shows the start of each task's notes under its title, as the desktop and native rows do (#3523).
+- **One-line previews no longer show Markdown signs.** A task in the command palette, a mention in the bell, ntfy and Telegram, and a project's note on top of a list in the phone apps read as plain text.
+- **The Priority tooltip reads "1 / 2 / 3 / 4" again.** It spelled the keys as a sequence ("1 then / then 2…") and broke "then" into one letter per line.
+- **Quick add reads a time written with spaces.** With French active, `Dentiste demain à 14 h 30` is due at 14:30, like `14h30`; it was due at 14:00 with "h 30" left in the title. Spanish, Portuguese and Catalan read it too.
+- **"Last Friday of every month" repeats.** Quick add made one task for the next last Friday and dropped the repeat without a word. It now reads `last friday of every month`, `2nd monday of each month` and `last day of every month` as monthly repeats, in the other languages too (`le dernier vendredi de chaque mois`). `last friday of the month` is still one date.
+- **Reminders follow you to another time zone.** A reminder for a task due at 09:00 rings at 09:00 where you are, not at the moment it had in the zone where it was set. Tasks fixed to a time zone, absolute and snoozed reminders keep their moment ([#3706](https://github.com/OpenTodoApp/OpenTodo/issues/3706)).
+- **The weekly review no longer cuts the start off a project's note.** "2027 budget agreed" read as "budget agreed" and "Xmas party" as "mas party", and links showed their Markdown.
+- **Durations follow the interface language.** Estimates and totals read "15 мин" and "1 ч 30 мин" in Russian instead of "15m" and "1h 30m"; the estimate field still accepts the same shorthand (45m, 1h30).
+- **Settings rows have room when highlighted.** On the Settings home a highlighted row now has space around its icon and arrow and rounded corners, and over a background picture it is a light tint instead of a solid block.
+- After a server moves to a new domain, an app or tab still open at the old address can sign out instead of getting "cross-site request rejected" (#3924).
+- **A subtask's reminder counts from its parent's date.** A relative or deadline reminder on a subtask without that date of its own counts from the nearest task above that has one, moves when that date moves, and the task panel says which task it counts from. Reminders saved before without a firing time get one; one whose time has passed stays silent. A reminder no longer fires under a task in the Trash.
+- On a phone's Today, the **Done today** tile counts the same tasks as the Done today group: habits kept today stay on the Habits card instead of adding to both (#3891).
+- **Today no longer says nothing is due while habits are still to keep.** On Android, an otherwise empty Today showed "Nothing due today." above the Habits card; the empty line now waits until every habit is kept.
+- **One line under Done today.** With Done today folded, Today showed two lines one under the other above Close the day; now there is one.
+- **Links in notes open in Vivaldi.** A click on a link in a note's text did nothing there but put the cursor in it, and Ctrl or Cmd and a click did not open it either, because Vivaldi's "Allow Text Selection in Links" changes the link as it is pressed. The press is now taken before that, in every browser (#3711).
+- **Phone apps: the week strip shows two-digit days whole in Chinese and Japanese.** "21日" no longer reads "2…": the day's circle grows into a capsule where the name needs it (#3940).
+
+## [1.32.0] - 2026-12-28
+
+**People, Won't do, and an email to a task from Outlook.** Turn on People to keep the people in your life beside your tasks, with their birthdays and whom to hear from, wait on someone who doesn't use the app, and see who is in a meeting. Close a task with Won't do, turn an email into a task with the Outlook add-in, and choose which fields a task always shows. Notes open on Sheets, the iPhone has a quick sheet for a task, and the server comes as a `.deb`, an `.rpm` or with Homebrew. Fixes for the iPhone and Android apps (Search back at the top of the lists, taps after a reload, widget ticks, reminders across time zones), imports from Todoist, TickTick and OmniFocus, and sync.
+
+**Upgrade notes.** One database migration (the guests of calendar events), applied on start, and no new mandatory settings. Before the migration the server now copies its database into the data directory, so an upgrade needs free space for one more copy; `OPENTODO_UPGRADE_COPY=off` turns the copy off. Upgrade the server before your devices: new synced fields (waiting on someone, People, task fields, complete parent) are kept by older apps but only shown by 1.32.
+
+### Added
+
+- **Complete the parent with its last subtask.** Turn on **Complete parent after subtasks** in Settings → Tasks and finishing the last open subtask completes its parent too, in one step that one Undo takes back. Off by default ([#3731](https://github.com/OpenTodoApp/OpenTodo/issues/3731)).
+- **A day-month date format with dots.** Settings → Date and time offers Day-month as `27.12.2026` in any interface language, so changing the language no longer changes how dates are written.
+- **`area` in filters.** `area` lists the tasks of your areas, OmniFocus's single action lists, and `!area` the tasks of every other project, so a saved view can show single actions apart from projects ([#3729](https://github.com/OpenTodoApp/OpenTodo/issues/3729)).
+- **A quick sheet for a task on iPhone.** With Native screens on, tapping a task (or swiping it left) opens a sheet over the list at once: rename it, set Today, Tomorrow, Next week or No date in one tap, change its project or priority, or open its details ([#3746](https://github.com/OpenTodoApp/OpenTodo/issues/3746)).
+- **Pin notes from scripts and assistants.** `PUT` and `DELETE /api/v1/notes/{id}/pin`, `ot notes pin` and `ot notes unpin`; notes say whether they are pinned in the API, the CLI and MCP, and `list_notes` and `ot notes list --pinned` can show only those.
+- **Import an OmniFocus backup.** Compress an OmniFocus backup (File → Export → Backup Document) and import the ZIP: folders become parent projects, and repeats, every tag and the order of your actions come with it, which the CSV leaves out.
+- **Outlook add-in.** Turn an email into a task from Outlook on the web, Windows, Mac and phones: **Add to OpenTodo** on an open message opens the capture screen with the subject, the sender and a link back to the message (the **Outlook** chip). Your server offers the add-in itself in **Settings → Capture → Bookmarklet and extension**; add the file in Outlook once. Tick **Add the email text** to keep the message's text too; it is off until you turn it on, and each device remembers it. ([guide](docs/outlook.md), [#3719](https://github.com/OpenTodoApp/OpenTodo/issues/3719))
+- **People: the people in your life beside your tasks.** Turn it on in Settings → Features to keep the people you know, with how to reach them and what to remember, and see on one page what you are waiting on, what to talk about and what to do for each. Saved people appear when you choose who a task waits on, a task's menu links it to a person, and a contacts file (`.vcf`) imports only the people you choose. `ot people` and the API reach them too, and AI apps only after you turn on “Let AI apps see my people”. They sync to your own devices only, work offline and are encrypted under end-to-end encryption.
+- **Birthdays, gift ideas and circles in People.** Keep the days that matter to someone and what to give them, and put people in circles such as Family with how often you want to hear from them. Today shows whose day it is and up to three people you have not heard from in a while; one tap says you were in touch. Birthdays come along when you import contacts. `ot people due`, `heard` and `circles`, the API and the AI tools know them too.
+- **Orbit, places and ties in People.** See everyone you want to hear from around you, further out the longer it has been; see people by town with the time it is there; say what people are to each other; and keep lines of your own about them, such as a shoe size. The API, `ot people tie` and `untie` and the AI tools know them too.
+- **Contacts from iCloud and other address books.** Import contacts in People reads an address book (iCloud, Fastmail, Nextcloud, any CardDAV server), from a calendar account you have connected or with an app password, and you choose who comes across. Your server keeps neither the contacts nor the password, and never changes the address book. `ot people contacts` does the same.
+- **The people in a meeting.** With People on, a calendar event's details show the saved people who are in it, by guest list or by a name in the title, each with the open tasks between you, and a person's page lists the next meetings with them. `ot people show` lists them too. The guests of your events are kept only while People is on and shown to you alone.
+- **Wait on someone who doesn't use the app.** Type a name in a task's assignee picker, or choose **Waiting on someone** in a personal project: the row reads "Marco · 3d" and the task is in Waiting under that name. The name is encrypted like the title.
+- **Quick add reads "project Home" and "label urgent".** At the end of a line, the words `project` and `label` (or `tag`, and their equivalents in the other languages) followed by an existing name work like `#` and `@`, so lines from dictation apps such as Wispr Flow land in the right place ([#3730](https://github.com/OpenTodoApp/OpenTodo/issues/3730)).
+- **OpenTodo without Docker, as a package.** Every release now has the server as a `.deb` and an `.rpm`, for amd64 and arm64: installing one sets up a service with its own user and its data in `/var/lib/opentodo`. On a Mac, `brew install opentodoapp/tap/opentodo`. The server listens on that machine only until you say otherwise, an upgrade restarts it, and removing the package keeps your data. [Linux packages and Homebrew](https://open-todo.app/docs/self-hosting/linux-packages/)
+- **Every single sign-on setting can come from the environment.** New accounts, scopes, provider sign-out, profile pictures and accepting a missing email confirmation each have an `OPENTODO_OIDC_*` variable that locks its field in Settings while it is set, and the client secret can be read from a file with `OPENTODO_OIDC_CLIENT_SECRET_FILE`. Nothing changes if you set none. [Configuration through the environment](https://open-todo.app/docs/self-hosting/sso/#configuration-through-the-environment)
+- **What the subtasks are estimated at.** A task's **Subtasks** heading adds up the estimates of its subtasks at every depth and says what is left, like `3h left of 3h 45m`. The task's own estimate stays as you set it ([#3787](https://github.com/OpenTodoApp/OpenTodo/issues/3787)).
+- **Choose which fields a task always shows.** Settings → Appearance → Layout → Task details → Fields lists every field of a task: set each to Always, If set or Hidden, and drag them into your order. Always fields show on every task even when empty, so a start date or a deadline is one click away; Hidden ones leave Add. The side panel, the task page and the phone (the iPhone and Android apps too) follow it, on all your devices. **Customise fields…** at the end of Add opens it. Nothing changes until you choose ([#3727](https://github.com/OpenTodoApp/opentodo/issues/3727)).
+- **The server copies its database before an upgrade changes it.** The copy stays in the data directory, and `opentodo restore` takes it back if you need the previous version. The docs already promised a backup at this point, but none was made. An upgrade now needs free space for one more copy of the database: without it the new version does not start, and says so before changing anything. `OPENTODO_UPGRADE_COPY=off` turns the copy off. [The copy before an upgrade](https://open-todo.app/docs/backups/#the-copy-before-an-upgrade)
+- **An older version no longer starts on a database a newer one upgraded.** It used to run on data it did not know. It now stops and names the copy to restore.
+- **Won't do.** A task you decide not to do can be closed with **Won't do** in its **⋯** menu or the selection bar. It goes among the completed tasks, drawn faint with a dash, and doesn't count as done; **Reopen** brings it back. On a repeating task it skips the current occurrence. In the Markdown vault and the Obsidian plugin it is a `- [-]` line with Tasks' `❌` date, so existing `- [-]` lines now come in as Won't do tasks instead of staying text. CalDAV `STATUS:CANCELLED` reads and writes it, and the assistant's `complete_tasks` takes `wont_do`.
+- **Your other apps are one click away.** With OpenTodo Family or OpenTodo Read, their icons are at the foot of the sidebar. The addresses are in Settings → Integrations → Your apps, where removing one has Undo, and an app can add its own through `PUT /api/v1/apps/self`.
+
+### Changed
+
+- **Notes have a new look.** The Notes page opens on the Sheets, a wall of small pages that show each note's picture, title and start, with your projects above them, and today and your pinned notes first. The List, the Stream and the Graph are in the switch at the top, or press `v`. An open note is one calm page: a large title, wider pictures, the writing tools at the foot, an outline that appears when you point at it, and Details (links, versions, info) when you ask for it.
+- **The sidebar ends with your account.** The line under it with the name and version is gone; the version is in Settings → About.
+- **The task side panel shows the facts above the notes again.** The project, dates, priority, labels and assignee no longer squeeze into a narrow column beside the notes; widen the panel past about 770 px to have them in a column on the right, now two fifths of the panel.
+
+### Fixed
+
+- **Compatible endpoints that refuse usage reporting work with the assistant.** A gateway that refuses `stream_options`, such as OpenCode's, is asked again without it. When a provider refuses a request, Test connection now shows the HTTP status and the parameter it named.
+- Compaction of a large notes history returns freed space to the disk about three times faster: a vacuum step that costs little now takes up to 512 pages instead of 128 (#3660).
+- **A double-click opens a task in the dialog.** With Open tasks set to In a dialog, a double-click on a task in a list or on a board now opens it in the dialog, as a click does, instead of its page.
+- **Dialogs have their rounded edge and shadow again.** On a computer a dialog had square corners and no border, and in the dark it ran into the page behind it.
+- **The lists use the whole outer display of an iPhone Duo again.** With the bar on the side, the rows were squeezed into the left half of the screen, because the room beside the status bar was kept twice.
+- **Signing in on a new device no longer brings back older task notes.** When notes were changed through the API or by an assistant, a new device's first sync could publish the older text again, on every device. The newer text now stays; anything already lost is still in the task's Version history.
+- **German: Resurface is now called "Wiedervorlage".** It read "Wiedersehen", which sounds like a farewell.
+- Calendar sync refuses a Google client ID that Google never issued, when it is saved and before Connect Google opens Google, and links to the fix, instead of Google's "Error 401: invalid_client" page (#3795).
+- The calendar sync guide says how to connect Google to a server only on your own network or Tailscale.
+- **Subtract on an amount habit makes it due today again.** Taking today's amount below the goal, with Subtract or Set amount, removed the check-in but left the habit due on its next day, so it was gone from Today and today read as missed.
+- **A partner's habit row fits a phone with large text.** The Wave button goes under the habit's name instead of past the screen's edge.
+- **Weekly habits follow your week everywhere.** A habit with a weekly target (say, once a week) now starts its week on your own first day of the week in Today, so with a week that starts on Sunday it comes back on Sunday instead of Monday. Once its week or month is met, it also leaves the widgets, the Apple Watch and display mode until the next one, as it already left Today. Display mode no longer shows habits under Earlier with an old date.
+- **iPhone reminders set for a moment keep it when you change time zone.** A reminder scheduled before travelling fired at the same clock time in the new zone, hours early or late, until the app was opened again.
+- **The iPhone app no longer stays frozen when you come back to it.** When iOS had ended the app's page in the background and the page's reload was lost too, the last list stayed on screen and no tap did anything until you closed the app. The app now opens the page again as you come back, and a tap on the tab bar meanwhile takes effect once the page is there ([#3746](https://github.com/OpenTodoApp/OpenTodo/issues/3746)).
+- Menu icons line up with their text at the larger text sizes (#3770).
+- **Show full task titles works in the iPhone and Android apps.** Since the apps draw Today and the lists themselves, their rows cut every title after two lines whatever the setting said. They now show the whole title while **Settings → Appearance → Show full task titles** is on ([#3773](https://github.com/OpenTodoApp/OpenTodo/issues/3773)).
+- **Search is back at the top of Inbox, Today and Upcoming in the iPhone and Android apps.** Since the apps draw these lists themselves, only Projects had Search, and from the others it took two taps through the menu. It now sits beside the menu button again, as on the web ([#3793](https://github.com/OpenTodoApp/OpenTodo/issues/3793)).
+- **Taps on native screens no longer get lost when the phone reloads the app's page.** When iOS ended the page in the background, a tap or a tick made right after coming back went to the old page and did nothing, a ticked task could come back, and a pull to refresh could keep spinning. Taps now wait for the reloaded page, and what the old page never answered ends at once.
+- **A tap at launch no longer waits for the whole app to load.** The picture of the last screen shown while the iPhone app starts took every tap for up to 6 seconds; once the screen under it has drawn, a tap now shows it.
+- **What another device wrote with a newer version arrives after you update.** A device still on an older version skipped things it did not know yet, such as people or goals, and never got them, not even after its own update. It now fetches them; the first sync after this update takes a little longer.
+- **Comments on a note show their formatting.** Bold text, links and lists in a comment on a passage of a shared note are shown as they are in task comments, instead of as the characters typed.
+- The title of an open note shows a focus ring again when the keyboard reaches it.
+- **Numbered lists in notes keep clear of the field's edge.** A list of ten or more items no longer pushes its numbers against the border while you write.
+- **Typing right after a pick in a multi-choice picker is kept.** In pickers that stay open (assignees, labels), the search box could empty itself a moment after a pick and drop what you had started typing.
+- The guide says how to reach a section heading from the keyboard: Tab to it, then press . for its menu (#3784).
+- **Every list has the same width.** On a wide window, a short list (Upcoming, a label with few tasks) could stay narrower than Today and leave blank space on the right. Lists now keep one width, and a 1080p window always fills it.
+- **Sync recovers when the browser wrongly reports no network.** The Android app could stay on Offline with changes waiting, although the phone was connected, until it was force stopped. Sync now asks the server instead of trusting that report.
+- **TickTick checklists import as they were.** The description of a checklist task stays its description, each item becomes its own subtask, and the items of a completed task arrive completed. If you already imported a backup, undo that import and import the file again.
+- **More Todoist dates come through an import.** Yearly tasks on a fixed day ("every August 1", "every year on 1 September") keep their next date and repeat every year; "every 2 Fridays", "every 1st day", a date with the year first ("2027 Jan 1") and a rule "ending Dec 29 2026" are understood too.
+- **A tick on an iPhone widget reaches your other devices at once.** Ticking a task's circle (or **Done**) on the Today, Today list, Inbox or Project widget only took effect the next time you opened the app or iOS let it refresh, which can be hours for an app you rarely open, and the task sometimes came back on the widget. The app now records it within seconds in the background, without opening, and the widget catches up with your other devices at the same time. iOS 17 and later ([#3745](https://github.com/OpenTodoApp/OpenTodo/issues/3745)).
+
+## [1.31.0] - 2026-12-27
+
+**Do a habit with someone, several people on one task, and things nearby.** Invite someone on your server to cheer you on or to do a habit with you, put more than one person on a task, see the open tasks around you in Nearby, end a quick-add line with `now`, and find what you ticked off at the end of every list. Also new: habits to avoid, tasks that follow a calendar event, several time blocks for one task, your own tab bar on the phone, a calmer calendar, covers on board cards, routines another app can start, Ukrainian, and alerts when someone changes a shared project.
+
+**Upgrade notes.** Three database migrations (habit partners and their cheers, calendar event series, routine hooks), applied on start, and no new server settings. Upgrade the server before your devices: new synced fields (several assignees, time blocks, a task's link to a calendar event, habits to avoid, board covers, per-workspace priority names and looks, the phone's tab bar, a shared project's "Notify me of changes") are refused by an older server, and apps older than 1.31 keep showing the first assignee and the default tab bar. The iPhone Calendar widget needs the 1.31 iPhone app.
+
+1.30.0 and 1.30.1 were tagged but never published; their changes are all here.
+
+### Added
+
+- **Do a habit with someone, or let them cheer you on.** **Invite a partner** on a habit’s page shares it with a person on your server. Either they see your days and send emoji, words or a wave, or you both do it, each with your own habit: two rings join when both are done. Sealed notes open after more kept days, and nobody is ever told about a missed one. See [Habit partners](docs/habit-partners.md).
+- **Choose what the phone's tab bar shows.** **Settings → Appearance → Layout → Tab bar** picks its four places and their order: Calendar, Notes, Habits, a saved view or a project can sit beside Inbox and Today. The iPhone and Android apps draw the same bar, and the drawer lists the rest.
+- **Task names in the Calendar widget, and the Calendar widget on the iPhone.** Each day of the month lists its first tasks on their project's colour, then "+N" for the rest; choose **Show completed** in the widget's settings to list the ones you completed too. On the iPhone it comes in medium (two weeks) and large (the month) sizes. On Android every widget also gets a **Background** setting that lets the wallpaper show through.
+- **Notify me of changes in a shared project.** Turn it on in a shared project's menu to hear when someone else adds, edits, completes or deletes a task there, or comments on one: one entry in the bell per project, such as "Anna changed 3 tasks in Groceries", and one push to your devices a couple of minutes after the first change. Off until you turn it on, and only for you.
+- **Back to your start view with <kbd>g</kbd> then <kbd>Shift</kbd>+<kbd>V</kbd>.** The screen your device opens on launch, a saved view included, is one key sequence away from anywhere; the command palette has **Go to start view** too.
+- **The next date when you complete a repeating task.** The confirmation says when it comes back: “Bins out” completed. Next: 4 Jan.
+- **Picture covers on board cards.** Turn on **Show covers on cards** in a board's **⋯** menu and each card shows its task's attached picture above the title. The first picture is used unless you pick another in the task's attachments. Off by default and personal to each member.
+- **Sections in the command line.** `ot section list --project Work` and `ot section add "Testing" --project Work` list and add a project's sections, and `--section` on `ot add` and `ot edit` puts a task in one (`--section none` takes it out).
+- **Tasks that follow a calendar event.** Open an event in the calendar and add a task from it: "Prepare the slides" is linked to the meeting and moves by itself when the meeting moves to another day or time. In the task, choose Same day or Day before, or Unlink it. Works with subscribed and connected calendars, not with calendars only on a phone.
+- **OpenTodo in Firefox's sidebar.** With the browser extension 0.8.0, open OpenTodo from Firefox's sidebar and your lists stay beside the page you are reading. Reminder cards now fit the narrowest sidebar.
+- **A first-install guide.** [Your first install](docs/self-hosting/first-install.md) explains, for people who have never run a server, where OpenTodo can run, how a phone reaches it and https at home with Tailscale; the Synology page adds Tailscale (by Dylan Duan).
+- **Habits to avoid.** Set a habit to **Avoid**: a day you don't log counts as clean, the streak grows after each clean day, and a slip is logged on purpose, with Undo and a note. Also through the API, MCP and `ot`.
+- **Import every issue of chosen repositories.** A GitHub, GitLab or Gitea/Forgejo connection can now take all issues in its listed repositories, not only those assigned to you, under **Which issues**.
+- **AI assistants can ask what changed.** The new MCP tool `list_activity` lists what changed in your tasks and projects since a moment ("since yesterday"), by you or others, without reading every task (#3561).
+- **AI assistants can undo their own changes.** Every change an assistant makes over MCP now has a `write_id`, and the new `undo_write` tool previews and then takes that whole call back, leaving alone anything changed since (#3506).
+- **AI assistants can make saved views.** Over MCP an assistant lists your views and creates or changes a list view from a query ("a view with my urgent work tasks"); the in-app assistant can propose a new view for you to review (#3283).
+- **Several people on one task.** In a shared project, check more than one person under **Assignee**: the row reads "Ben +1", the task panel names everyone, and the task shows in each person's Today and Assigned to me. One tick completes it for everyone. Apps and clients that know only one assignee keep working and see the first person; the API, the CLI's JSON and the MCP tools carry the others as `co_assignees`.
+- **Multiple choice fields.** A custom field can now hold more than one of its options, such as Anna and Luca in a field "For": pick **Multiple choice** as its type in **Fields…**. A filter `for = Anna` finds every task that holds Anna. ([#3502](https://github.com/OpenTodoApp/opentodo/issues/3502))
+- **Nearby: what you can do around you.** A new list in More shows the open tasks whose location is within 500 m, 2 km or 5 km of you, nearest first and grouped by place, for errands without a date. Your position stays on the device. On a phone you can put it in the tab bar.
+- **A sent line in Obsidian shows a short "OpenTodo" link.** Reading view and Live Preview draw the `[opentodo:: …]` field as one word that opens the task, instead of the full address; the note's text stays the same.
+- **Open in maps** can open Google Maps, Apple Maps, OpenStreetMap or a link of your own, chosen per device in Settings → Features → Maps (#3553).
+- **`now` in quick add.** End a line with `now` (`Call Anna now`) and the task is due today at this minute, from any list, the Inbox included. Elsewhere in the line the word stays in the title. Works in every bundled language (`adesso`, `jetzt`, `maintenant`…), in the app and through the API, MCP and `ot`.
+- **Quantities in reusable lists.** Write "Cream 6 dl", "Eggs 12" or "2x Milk": the item matches "Cream 3 dl" or "Milk" already on the list instead of becoming a second one, and takes the new quantity. A ticked item added again without one comes back with its name alone.
+- **Routines can start when another app calls them.** The new trigger "When an app calls its address" gives a routine a private web address: a phone shortcut, Home Assistant or n8n posts to it and the routine runs, so a habit can be ticked when your health app sees the day's steps, without a full API token in the other app. The address is made in the trigger's details in the routine editor.
+- **A task's time with its subtasks.** Time entries show **With subtasks** under the total when subtasks have tracked time: the task's own time plus theirs, at every depth.
+- **One task, several time blocks.** Plan long work like "Proofread the manuscript" as three 3-hour blocks in the week: hold Alt (Option) while dragging a block in Day or Week, or choose Add › Time block in the task panel. Each block says "2 of 3" and counts on its own day; the panel lists the blocks with their total, and completing the task removes the blocks that have not started.
+- - **Ukrainian.** Українська is a community interface language, with notifications, the phone apps, the browser extension, the Obsidian plugin and emails translated, reviewed by a native speaker (@kryvets).
+- - **Quick add in Ukrainian.** Dates, repeats, reminders and spoken words in Ukrainian are understood, and Ukrainian quick add can be chosen apart from the interface language.
+- **`ot vault` for SilverBullet.** `ot vault init --format silverbullet` writes tasks as SilverBullet attributes (`[due: "2026-12-21"]`, the id as `[ot: "…"]`) that you can query, keeps `*` bullets and states such as `[DOING]`, and keeps a project's page beside its sub-projects' folder. `ot vault watch --quiet` waits longer after a save, 10 seconds by default in a SilverBullet vault. Obsidian vaults are unchanged.
+- **Your own look in each workspace.** Settings → Workspaces → a workspace → General → **Your look in …** sets a light and a dark theme, a background picture and the browser tab title ("Today – Work") for that workspace only, for you alone. Everything starts as Same as Appearance. (#3478)
+
+### Changed
+
+- **Every list ends with the tasks you ticked off.** Inbox, Upcoming, Anytime, Someday, Assigned to me, projects, labels and places now have a folded **Completed** group at the end, so an item ticked by mistake, or needed again next week, is one click away. Today shows **Done today** in every mode. Hide it per list with **Completed tasks** in **Display options**; the choice follows you to your other devices. In a project it replaces **Show completed tasks** and **Keep completed tasks in place** in the Project menu; a project where you turned completed tasks off by hand keeps them hidden on that device.
+- **A calmer calendar.** The switch holds Day, Week and Month; Quarter and Plan are in the More actions menu, with the same shortcuts. Month cells show each task as a quiet line with a coloured dot and today's date in a filled circle. Repeating tasks show their coming dates as quiet dashed outlines in Day and Week, and no longer fill the Month. On a phone, the row under the title is Previous, Day/Week/Month and Next, with Today in the top bar, and days in a row with nothing planned fold into one line in the Week; tap it to add a task. The phone's Month shows each day's tasks as up to three dots, and its events as rings.
+- **Android reminders follow changes made elsewhere.** The Android app refreshes its reminders about ten minutes before each one and right after one rings, so a reminder moved or completed on another device no longer rings late or by mistake. When Android holds the app back in the background, Settings → Notifications says so and offers **Allow** to set its battery use to Unrestricted.
+- **Subtasks follow their parent in Anytime.** While a task is in Someday, starts later, is planned for a time sector that hasn't begun or waits for another task, its subtasks wait out of Anytime too, and come back by themselves. Their own dates don't change. The assistant tools and `ot list --anytime` list the same.
+- **Clearer words in Swedish.** Someday is now *Senare*, Unscheduled *Ej schemalagd*, Estimate *Tidsuppskattning* and Desk *Servicedesk*, and a project in maintenance is *på sparlåga*.
+- **`ot done --completed-at`** records a task done on an earlier day, or corrects when a completed task was done. An agent token is told it cannot change a completion time, instead of the change being dropped (#3646).
+- **`ot list --project` with `--completed` or `--all`.** A project's completed tasks no longer need a date range (#3649).
+- **The app starts with less to download.** Quick add's date words for each language other than English now load only for the languages you use, about 11 KB less on first load.
+- **Holding j or k beside the side panel moves the cursor at the keyboard's pace.** The panel waits until you let go, then shows the task you stopped on.
+- **Priority names per workspace.** A workspace can give the four levels its own names, such as Paid and Deposit in an Orders workspace, while the others keep yours: Settings → Workspaces → a workspace → General → Priorities. An empty field keeps the general name, and All workspaces uses the general names. ([#3476](https://github.com/OpenTodoApp/OpenTodo/issues/3476))
+- Android: a Project widget showing a saved view names each task's project under its title (#3586).
+
+### Fixed
+
+- **"After completion" tasks keep the same due date when completed again the same day.** Completing an `every 3 days after completion` task a few times in one day pushed its due date further ahead each time instead of leaving it three days from that day.
+- **The Android app shows every push you chose, not only reminders.** Assignments, completed or reopened tasks, mentions, tasks ready to start, task page replies, routine notices and changes to a shared project now appear on the phone, each kind switchable in Settings → Notifications under "Deliver instantly through UnifiedPush", in their own Android category "Activity from others".
+- **A calendar app's high and low priorities arrive as high and low.** `PRIORITY` 4 over CalDAV or in an `.ics` file is now priority 1 and 6 is priority 3, as the iCalendar standard defines them; both used to become priority 2.
+- **Quick add above the keyboard on an iPad mini.** Under 768 px wide, with native screens off, the add button opens quick add as a bottom sheet over the keyboard, not a panel under it (#3537).
+- **Change workspace on a tablet with native screens.** The native sidebar lists your other workspaces, and All workspaces, under the current one (#3537).
+- **Icons in the Android tablet's sidebar**, as on the web and the iPad.
+- **iPad pages reach the screen's edge under the rail**, as the native lists do.
+- **The next-action field lists every open task.** ↓ in the empty field, or focusing it on a touch screen, no longer stops at 8.
+- **Turning on whole-vault sync in the Obsidian plugin works.** Confirming **Sync the whole vault** went back to the folder picker without a message and synced nothing, because Obsidian does not keep the empty folder name the plugin stored (#3595).
+- **The time field of quick add follows your Time format.** With 24-hour set, its date picker could still show a 12-hour clock, the browser's own.
+- **Quick add reads counts written as words.** "dans deux semaines", "in two weeks" and "alle zwei Wochen" work as their digits do (#3625).
+- **Clear takes a task out of Someday.** The date sheet and Do on offer it, and Someday picked again brings the task back too (#3606).
+- **Android: Add task from the app icon or the quick settings tile opens the native sheet** with the keyboard up, where native screens are on (#3596).
+- **A reusable list suggests its ticked items again on Android and iOS** with native screens on (#3602).
+- **Moving the cursor beside the side panel is quick again.** The panel shows the task once the move is drawn (#3629).
+- **The guides name Shift+K for Skip.**
+- **Screen readers read a phone week's empty days as shown**, then with each date they cover.
+- **Dragging a task in the Android app's lists.** The list now scrolls when the dragged task reaches its top or bottom edge, a line shows where the task will land, a section's heading (folded or not) takes the task, and dragging a task into another section of a project sorted by priority keeps the sort instead of switching to manual order (#3492).
+- **`ot add --done` works with an agent token.** The CLI creates the task, then completes it, since an agent token may not create a completed task (#3648).
+- **Habits to avoid stay out of the widgets** (Today, Upcoming, Calendar, Project and Inbox).
+- **A week away no longer resets the streak of a habit with a weekly or monthly target.** A week or month that Away skipped, and whose target wasn't met, now neither breaks nor extends the streak.
+- **Rescheduling a late repeating task moves only this time.** Picking a new day in the Schedule sheet for an overdue task that repeats on calendar dates no longer moves next year's date too (#3650).
+- **Keyboard shortcuts work in open menus.** F2 renames, Alt+Up and Alt+Down move items, Shift+Space logs a habit's tiny version, and other displayed shortcuts activate their menu actions. Enter and Space still activate the focused item.
+- **Android: a widget's "+" opens the native sheet** where native screens are on, also from a cold start, instead of the web composer over the Inbox (#3643).
+
+## [1.29.0] - 2026-12-25
+
+**Capture from anywhere, and a calmer list on a computer.** Add a task with Siri, from an Add task button on the iPhone's Home Screen, Lock Screen and Control Center, from Android's quick settings or with a double tap on the Apple Watch, and tick today's tasks off a new iPhone Today list widget. On a computer each task is one line, tasks open beside the list, and reminders and search no longer get in the way. Catalan, Russian and Swedish now cover every surface.
+
+**Upgrade notes.** No database migration, no new synced fields and no new server settings. On a computer, tasks now open in the side panel; choose "As a page" in Settings → Appearance to keep the previous behaviour. The Siri, widget and Control Center additions need the 1.29 iPhone app.
+
+### Security
+
+- **`ot vault` sends its token only to your server.** If the server's address answered with a redirect, the sync followed it and could pass the token and your changes on. Now it stops and says so, like every other `ot` command. If your sync stops after the update, sign in again with the server's final address.
+- **Diagrams in notes cannot load anything from outside, however their style is written.** The filter on a diagram's style missed addresses written with CSS escapes or left open at the end. The app's content policy already blocked them.
+- **Each release carries its build provenance as a file.** `opentodo-v<version>.intoto.jsonl` sits next to the downloads, so `gh attestation verify --bundle` checks them without fetching the attestation from GitHub ([Verifying the image and downloads](docs/self-hosting/docker.md#verifying-the-image-and-downloads)).
+- **A task never writes more than its own line into your vault.** A line break in a task's title or a project's name, which anyone in a shared project could set, added lines of their choosing to your Markdown files and Obsidian notes, and the next sync could take them for new tasks. It is now a space, in `ot vault` and in the Obsidian plugin.
+- **The Android app is built with a Java whose signature is checked.** Eclipse Temurin's build and download systems were broken into on 24 December 2026 and its downloads are offline, so the app's builds now use Microsoft's build of OpenJDK 21.0.13 and stop when its signature does not match. No released app was built after the break-in. Nothing to do.
+
+### Added
+
+- **Add a task with Siri.** On iPhone and iPad, say "Add a task in OpenTodo" and then the task, "call the dentist Friday at ten": it is saved without opening the app or unlocking the phone, also offline. It works from the Shortcuts app and the Action Button too. Update both the app and the server.
+- **An Add task button on the iPhone's Home Screen, Lock Screen and in Control Center.** Each opens quick add; the Control Center button needs iOS 18.
+- **Capture by voice reads like quick add.** A task you dictate on the Apple Watch understands "priority two", "hashtag home" and spoken times, and drops "remind me to" at the start. The subject of a mail you write to your Email to task address is read as a quick-add line: `Rotate tires Monday p2` arrives due Monday with priority 2 (replies and forwards keep their subject as the title).
+- **Add task from the quick settings on Android.** A new **Add task** tile for the phone's quick settings opens quick add from any app.
+- **Double tap on the Apple Watch adds a task.** On watchOS 11 and later, a double tap in the Add view starts dictation without touching the screen.
+- **Turn a note into tasks.** On an open note, a voice note included, the command palette's **Turn this into tasks** asks the assistant for the tasks in it, shown for review first.
+- **Catalan everywhere.** Català is now a maintained language: emails and the weekly digest, notification-channel messages, the browser extension and the Android and iOS apps (widgets and Siri phrases included) speak Catalan too.
+- **`t` dates and `Shift+M` moves the selected task.** In a list or board, `t` opens the date dialog (type `fri` or pick a day) and `Shift+M` opens Move to project, for the selected task or every ticked one, as Todoist's `T` and `V` do. The calendar and timeline keep `t` for today.
+- **Preview task filters over REST.** Clients can evaluate a query without saving a list, request tasks by workspace and read their availability. Tokens limited to workspaces can also read the results of their saved lists.
+- **Russian translation of the other surfaces: notifications, browser extension, Android and iPhone apps, emails and the weekly digest, notification channels and the Obsidian plugin.** The Russian catalog is now complete on every surface.
+- **Swedish beyond the web app.** Email, push notifications, channel messages, the browser extension and the Android and iPhone apps are in Swedish too, and quick add reads Swedish dates, repeats and reminders: `imorgon kl 15`, `varje fredag`, `den 25 varje månad`, `påminn mig 30 min innan`.
+- **A Today list widget on iPhone.** Beside the Today widget with its ring, a new **Today list** widget lists today's and overdue tasks in the small, medium and large sizes, with a circle to tick each one off right on the widget (iOS 17 and later).
+
+### Changed
+
+- **A calmer list on a computer.** From 768 px Today and Upcoming have the same compact header as every other page, with the briefing as one quiet line under it; each task is one line, its time at the end of the row so every title starts after its checkbox; group headers lose their grey bar.
+- **Tasks open beside the list by default.** On a computer a task now opens in the side panel unless you chose "As a page" in Settings → Appearance; until you pick a task the list keeps the whole width, and a wide panel keeps the task's facts in a column on its right.
+- **Reminders no longer cover the list on a computer.** From 768 px with a mouse or trackpad a reminder is one line at the foot of the page with Done (D) and 1 hour (H); the other snoozes are in its menu.
+- **Search is a field in the sidebar on a computer.** From 768 px with a mouse or trackpad the sidebar shows a Search field with its shortcut under the workspace, instead of a small magnifier.
+- **The tab bar goes on the side on iPhone Duo.** With Native screens on, the iOS app follows Apple's guidance for iPhone Duo: the tabs and Add stand on the right edge of the outer display and of the inner display held sideways (the left edge in split view on the left), and lie along the bottom of the inner display held upright.
+- **The home-screen widgets wear your theme, and the light at the top of a phone list no longer meets the status bar in a line.** With a theme of your own, the Android (12 and later) and iPhone widgets take its colours on the light and the dark side; with OpenTodo's own theme they look as before. The soft light behind Inbox, Today and Upcoming now rises from the background under the status bar.
+- **A heading in a note comes off with a second tap.** Choosing Heading 1, 2 or 3 again on a heading of that level makes the line normal text, and the formatting row's More menu and the `/` menu offer **Normal text** on a heading or a code block, so a phone gets out of a heading without a keyboard.
+- **Installing the app explains `http://` addresses.** A new page, Install and offline on an http address, says why the browser offers no install and no offline use on a plain `http://` address at home, and how to give the server an `https://` one.
+- **The iPhone build no longer waits for the release approval.** The TestFlight workflow builds the app first, without any secret, and only signs and uploads it once the release is approved, so an approval is no longer lost when no Mac with the newest Xcode is free. Nothing changes for people running a server.
+- **The add lines show what they understand as you type.** "Add subtask", the list's add-subtask line and now "Add task below" tint dates, priority, repeats and the rest as quick add does, with a chip each you can dismiss to keep the words as text, and the `@`, `&`, `~` and `!` suggestions. New labels, reminders, links, time spent and assignees are read too. A `#name` stays in the title with a note that a subtask stays in its parent's project (#3529).
+- **Today's habits are one-line pills.** On a wide screen each habit is a small ring and its whole name, without a border, wrapping onto more lines instead of folding into "+N"; hover a pill for its measure. The phone keeps its one Habits row.
+- **Upcoming names the year of dates in later years.** A day heading outside this year reads, for example, "Wednesday 3 Feb 2027".
+- **Assistants can search tasks without their notes.** `search_tasks` takes `include_descriptions: false` to leave the descriptions out of the results.
+
+### Fixed
+
+- **Typing with a hardware keyboard in the iPad's quick add works again.** With Native screens on, the iPad app passed every key to the page behind, so a Bluetooth or Magic Keyboard typed nothing into the add dialog (#3623).
+- **The iPad's sidebar and lists look as they should.** The sidebar has its icons back, wider margins and an edge over the page; a list's colour reaches the screen's edge under the rail instead of stopping beside it, and the list's header no longer repeats the rail's menu button; the add dialog has more room and a shadow (#3622, #3623).
+- **The page and the side panel scroll with the same thin scrollbar as the sidebar.** They showed the browser's wide default scrollbar next to the sidebar's thin one.
+- **A reminder typed in Android's quick-add notification is kept.** "Buy milk tomorrow at 10 remind me 30 minutes before" saved the task without its reminder.
+- **Connecting Codex or another app on your computer finishes.** After you pressed Allow, the browser stayed in OpenTodo and the app waited until it timed out; the browser now returns to the app (#3514).
+- **A whole Obsidian vault now mirrors deletions both ways.** A task deleted in OpenTodo loses its line in the note on the next sync, and a line you edited meanwhile is kept in `.opentodo/conflicts/`; before, the line stayed and its later edits were ignored. A task line deleted from a note that does not end with a line break, as most Obsidian notes, now trashes its task on the next sync instead of five minutes later. Taking out more than 20 lines at once stops the sync until you allow it, as trashing does (#3533).
+- **You can fill in the days an overdue habit missed.** A habit not checked in since Monday stood on Monday until you checked it in today, so neither Monday nor Tuesday could be set in its month, the week board or the phone's day strip. Each of those days can now be set to done, the tiny version or skipped. Setting Monday moves the habit on, so it is no longer late. On the week board, today's mark of an overdue habit checks it in. The API, the terminal and AI assistants log these days the same way.
+- **The task panel's header lines up.** The checkbox, the title, Focus, the task menu and Close now sit on one line in the middle of the header, with the same margin on both sides and icons of one size. Before, the buttons sat below the title and the header had more room above than below.
+- **Ticking an overdue habit in a list counts it for today.** Completing a late habit from its row, the task panel or `x` recorded the day it fell behind on and left today missed; it now checks in today, as the habit's own button does.
+- **Choosing a past day's ticked state again unticks it.** On a habit's page, picking Done on a day already done cleared nothing and said "Day changed"; it now clears the day.
+- **Routines can move tasks to the Trash from the editor.** The Change tasks step offers Move to the Trash, as the guide says.
+- **A subtask dropped just below a completed one stays there.** It could jump above it when the subtasks were added together.
+- **Sharing into the Android app with Native screens on opens the capture screen again.** The app showed the Inbox and took no touch until it was closed.
+- **Web push reaches Safari on a server with a private name.** On an address such as `https://todo.internal`, Apple refused every push; the server now sends the project's address as its contact there.
+- **Open in maps works on iPhone and iPad.** It opens Apple Maps; before, nothing happened.
+- TickTick habit import reads targets written "every week 3 days" and leaves a "null" quote out of the description (#3574).
+- Android: the Project widget's title and a widget's header follow a pick in the widget's sheet on more home screens (#3304).
+- **Quick add takes back a token you picked nothing for.** Project, Priority or Label left a bare `#`, `p` or `@` in the line, and in the title, when you closed the list without a choice.
+
+## [1.28.0] - 2026-12-23
+
+**Your whole Obsidian vault, in sync.** The Obsidian plugin and `ot vault` can now sync every task of a vault: folders become projects, `- [ ]` lines stay where they are, and only task lines ever change, after a preview and a backup. A new server also asks for its setup code by default, and formulas and diagrams pass one more filter before they are shown.
+
+**Upgrade notes.** No database migration. A new server, one with no owner yet, now asks for the setup code it prints in its log (`docker compose logs opentodo`) when the owner account is created from another machine; set `OPENTODO_SETUP_CODE=off` for the old behaviour. Servers that already have an owner are not affected. Whole-vault sync needs the 1.28 Obsidian plugin or `ot`.
+
+### Added
+
+- **Sync the tasks of your whole Obsidian vault.** Pick "The whole vault" in the Obsidian plugin's Folder sync, or run `ot vault init --whole`: your folders become projects, every `- [ ]` line in your notes becomes a task and stays where it is, and only task lines ever change. A preview comes first, each note is backed up before its first change, and a sync that would trash more than 20 tasks waits for your yes.
+
+### Changed
+
+- **OpenTodo Family has its name in two words.** Settings and the guides now call the companion app for the people you live with OpenTodo Family, as its own site does.
+- **A new server asks for its setup code by default.** Creating the owner account from another machine now needs the one-time code the server prints in its log (`docker compose logs opentodo`), so nobody can claim a fresh server before you. Servers that already have an owner are not affected; `OPENTODO_SETUP_CODE=off` brings back the previous behaviour.
+
+### Fixed
+
+- **Short Re-plan ghost blocks keep their title visible.** On 15- and 30-minute proposals in narrow columns, a slightly longer title wrapped onto a clipped second line; it now truncates on one line beside the time.
+
+### Security
+
+- **Formulas and diagrams pass one more filter before they are shown.** What KaTeX and Mermaid draw is checked again against a short list of allowed markup; nothing changes in how they look.
+- **Stricter checks around releases.** A release is now built only from a commit on `main`, with no cached build inputs and no package install scripts for the web app; CI also analyses its own workflows and fails on a known vulnerability in the web app's packages. Nothing changes for people running a server.
+
+## [1.27.0] - 2026-12-23
+
+**Issues from nine more services, labels with icons, and the triage round.** Issue import now reads Jira, Linear, Trello, Gitea and Forgejo, Redmine, OpenProject, Nextcloud Deck, Azure DevOps and ClickUp. Labels can have an icon, tasks copy as text, and the Columns layout adds a subtotal per section. Late tasks drag into Today, Back on a task returns to where you opened it, a missed habit is no longer late, and the Russian catalog has been reviewed.
+
+**Upgrade notes.** No database migration. Upgrade the server before your devices: a label's icon is a new synced field that an older server refuses. No new server settings.
+
+### Added
+
+- **Issue import reads nine more services.** Besides GitHub and GitLab, Settings → Integrations → Issues now connects Jira (Cloud and Data Center), Linear, Trello, Gitea and Forgejo (Codeberg too), Redmine, OpenProject, Nextcloud Deck, Azure DevOps and ClickUp. What is assigned to you becomes tasks that complete when it is done there. Still read-only: nothing is written back.
+- **Labels can have an icon.** Choose one in a label's **Appearance…**: it shows in the sidebar, on the label's page and on its chips. Labels without an icon look as before.
+- **Copy tasks as text.** A task's right-click menu, also for several selected tasks, has Copy as text: the titles as a list with their open subtasks indented, ready to paste into an email or a chat (#3472).
+- **A subtotal per section in the Columns layout.** With two or more sections holding tasks, each section ends with a Subtotal row under its Number columns, so one Amount field shows what each client or category adds up to; the Total stays at the bottom (#3498).
+- **MCP: list_projects pages past 200 and a new list_sections tool.** An account with more than 200 projects can now reach the rest with `limit` and `cursor` (`next_cursor` in the result), and `list_sections(project_id)` lists one project's sections without needing the project in the first page of `list_projects`.
+- **Organise existing tasks into subtasks over MCP.** An assistant can set, change or clear a task’s parent with `update_tasks`, keeping its ID, project and section.
+
+### Changed
+
+- **"More actions…" in the phone apps' hold menu says it opens more.** The item that leads to Move to section, Day part and the rest of a task's menu now ends with an ellipsis, like other items that open a further step (#3492).
+- **Shorter task menus, and Someday undone in one click.** Picking Someday again brings a parked task back, and its right-click menu offers Bring back from Someday. A task's "…" menu no longer offers Start tracking or Focus on this task while those features are off, and Assign is left out for someone who shares no project (#3503).
+
+### Fixed
+
+- **Late tasks can be dragged into today.** In Today, dropping a task from Earlier on the Today heading did nothing, and dropping it under Morning or Afternoon gave it the part but left it late. It is now planned for today, with the part, in one step you can undo (#3487).
+- **Back on a task returns to where you opened it.** In the iPhone and Android apps, a task opened from Today went back to its project, and one opened from a widget went back to the Inbox. Both now go back to the list you came from, also after the phone reloaded the page in the background.
+- **Deleting a moved occurrence from the calendar no longer looks like completing it.** Move to Trash on one occurrence of a repeating task skips it, as it always did, but with completed tasks shown the calendar drew it struck through like a done task. A skipped occurrence now reads Skipped, the toast says the occurrence was skipped, and Reopen brings a skip made by mistake back as an open task on its date (#3489).
+- **A habit you missed yesterday is no longer "late".** Today's briefing, the widgets and the AI assistants counted an unfinished habit from an earlier day as a late task, and the briefing's link then selected nothing, because Today shows habits in their own card. A missed day now only reads as missed in the habit's history.
+- **The phone's add sheet in Today and Upcoming shows the day the task goes on.** It showed Today as a dashed suggestion like Tomorrow and said only "Add a task…", though the task was added for today. The day is now a date chip from the start, the box says "Add a task for today…" (or "for tomorrow…") as on a wide screen, and the chip's × adds that task without a date. The sheet's set and dashed chips are now the same height on a touch screen.
+- **Completing or skipping a late repeating task from a script or assistant counts today in your time zone.** The REST API, CalDAV and the assistant tools used the server's date, so in the evening a server in UTC moved a late daily task one day too far. They now use the zone your devices report, as reminders do (#3501).
+- **Russian catalog reviewed: 221 fixes to wording, grammar and terms.** Routines, views and the energy levels now use one word each, and the remaining English strings are translated.
+- **Processing the Inbox on a phone, the Undo message no longer covers the next task's buttons.** It is now placed from where the decision bar really is, so the Android app's bottom bar cannot push it over them (#3486).
+
+## [1.26.0] - 2026-12-22
+
+**Today, quick add and the side panel, your way, and Catalan and Danish.** Today can also list a saved view, can wait for a task's start time, and moves habits under Done today once they are all kept. Quick add can keep dates in titles and subtasks read quick-add syntax; a double-click can keep a task in the side panel. Completed groups each day by project, a new Week ahead board sorts by due date, Number columns get totals, and the Project widget comes to the iPhone and takes saved views on Android. Snoozed reminders close on your other devices, local MCP apps such as Codex connect with OAuth, and OpenTodo speaks Catalan and Danish.
+
+**Upgrade notes.** No database migration. Upgrade the server before your devices: new synced settings (Today's Also show and Wait for start times, the side panel's double-click, Nest subtasks in Anytime, Someday and Assigned to me) are refused by an older server. No new server settings; Wait for start times and Keep dates in titles are off by default.
+
+### Added
+
+- **Today also shows a saved view.** Pick one under Today's **Display options → Also show**: its tasks, dated or not, get their own group under your focus, and the Today widget, the briefing and Close the day count them. ([#3273](https://github.com/OpenTodoApp/OpenTodo/issues/3273))
+- **Wait for start times.** In Today's **Display options**, a task due today whose start time is later today can wait for it before Today lists it. Off by default; an overdue task always shows. ([#3195](https://github.com/OpenTodoApp/OpenTodo/issues/3195))
+- **Keep dates in titles.** Settings → Capture → Quick add → Keep dates in titles: "22 December Fix the car" stays the whole title and is still due on 22 December. Off by default, set per device. ([#3432](https://github.com/OpenTodoApp/OpenTodo/issues/3432))
+- **Double-click stays in the side panel.** With tasks opening in the side panel, Settings → Appearance → Task details → Double-click opens the page can be switched off: a double-click, and Enter on the task the panel shows, then keep the task in the panel. ([#3311](https://github.com/OpenTodoApp/OpenTodo/issues/3311))
+- **Completed by day, then project.** Group by **Day, then project** splits each day of Completed into project blocks with the project's colour on their edge, and chips above the list turn a project off and on. ([#3303](https://github.com/OpenTodoApp/OpenTodo/issues/3303))
+- **Week ahead board.** New board offers **Week ahead**: Today (with overdue tasks), Tomorrow, Rest of the week and Later, by due date. Dragging a card moves its day and keeps its time, and each column is a filter you can edit. ([#3334](https://github.com/OpenTodoApp/OpenTodo/issues/3334))
+- **Project widget on iPhone.** On iOS 17 and later, the new Project widget shows the open tasks of a project or a saved view, with the same circles as Today. ([#3272](https://github.com/OpenTodoApp/OpenTodo/issues/3272))
+- **Saved views in the Android Project widget.** The widget's picker lists your saved views under **Views**, after the projects, so a widget can show your own list. ([#3272](https://github.com/OpenTodoApp/OpenTodo/issues/3272))
+- **Snoozed reminders close everywhere.** Snoozing or dismissing a reminder on one device now closes its notification on your other devices, as completing the task already did. ([#3427](https://github.com/OpenTodoApp/OpenTodo/issues/3427))
+- **OpenTodo in Catalan.** Català joins the community translations (Settings → Language and region → Language): the whole web app, push notifications, and quick add that understands Catalan dates, times, repeats, reminders and deadlines such as `demà a les 15:30`, `dimarts que ve`, `cada dilluns i dijous` or `recorda-m’ho 30 minuts abans`. Emails, the extension and the native apps stay in English for now.
+- **Danish (Dansk) as a community translation.** Pick it in **Settings → Account → Language and region → Language**; a community translation is listed last and text it does not have yet is shown in English. To review the catalog or become its maintainer, see [Translating OpenTodo](docs/translating.md#maintainers).
+- **A habit card in Today has a menu.** Right-click it for check-in options, Open and Edit, just as on the Habits screen.
+- **Habits show their total kept days.** A habit's page now has a **Total** tile counting every day it was kept, and its note list is named **Check-ins with a note** so it is not mistaken for every check-in.
+- **Nest subtasks in Anytime, Someday and Assigned to me.** Their Display options offer Nest subtasks (off by default), listing a matching subtask under its parent in the same project group and keeping a subtask whose parent is not listed as its own row naming the parent. The choice syncs per view.
+- **Totals for Number fields in the Columns layout.** A Total row under the Number columns sums the open tasks shown, leaving out completed tasks and values that do not match the type; it is hidden when no task has a value.
+- **Choose whether rows show priority details.** Turn off Priority details under Display options → Show on rows to hide the extra marks in both One line and Detailed. The circle still shows priority and screen readers still announce it.
+- **Share a moved project like its new parent.** Moving a project into a shared project now offers **Share with them**, which gives it the same people with the same roles. Nothing is shared without that click. ([#3433](https://github.com/OpenTodoApp/OpenTodo/issues/3433))
+- **Local MCP clients such as Codex can connect with OAuth.** Dynamic registration now accepts RFC 8252 loopback redirects (`http://127.0.0.1` and `http://[::1]` on any port), creates a public client with PKCE and no secret, and names it **Local app on this computer** on the consent screen; non-loopback `http` addresses are refused. Run `codex mcp add opentodo --url https://<your-server>/mcp` then `codex mcp login opentodo`, and press **Allow** when OpenTodo asks to connect the local app. See [OAuth clients](docs/mcp-oauth.md).
+- **MCP: create_tasks returns its new task ids in a top-level `ids` array.** The ids were already in `results[].id`; the array and the tool description now make that easy to find.
+
+### Changed
+
+- **Subtasks read quick-add syntax.** A subtask typed in Add subtask, or with `a` in a list, gets its date, time, priority, labels and repeat like quick add: "Book hotel tomorrow p1" is due tomorrow with priority 1. It stays in its parent's project, so a `#name` stays in the title. Pasted lists and Make subtask keep each line as typed. ([#3326](https://github.com/OpenTodoApp/OpenTodo/issues/3326))
+- **Habits move under Done today once they are all kept.** When every habit of the day is checked in, Today shows Habits at the end of the list, above Close the day, instead of at the top; taking a check-in back brings it up again. On the web, on phones and in the iOS and Android apps.
+- **The toast after ticking a task names it.** Completing one task says “Pay rent” completed instead of Task completed, and reopening one says “Pay rent” reopened, so you can tell which task it was after the row has gone, for example after the complete key or a swipe. A long title is cut so the rest of the message stays in sight. Undo and the undo history use the same name; completing several tasks at once still counts them.
+- **Leaving a workspace names your own projects.** The Leave dialog now lists the projects you own in that workspace: they stay yours and show in your default workspace. ([#3428](https://github.com/OpenTodoApp/OpenTodo/issues/3428))
+
+### Fixed
+
+- **Sections in the Inbox are kept.** Adding one showed "changes were not accepted" and the section went away: the server refused a section without a project.
+- **A double-click in a task's Schedule picker no longer opens the task.** Clicking the picker's month arrows quickly, or double-clicking its date field, opened the task's details from the Inbox and other lists.
+- **Today's tasks at the top of Upcoming can be rearranged by hand.** With Start with Today on and Upcoming in Manual order, you can drag (or move with Alt+Up and Alt+Down) the tasks under Today, Morning, Afternoon and This Evening, as on Tomorrow and later days; a task dragged in from another day becomes due today. On the web and in the iOS and Android apps.
+- **Android quick add starts empty after each add.** On some keyboards the title just sent came back with the next key typed, so a second task began with the first one's words.
+- **A request form's link opens the form, not the sign-in screen.** In a browser that had opened OpenTodo before, the app's offline worker answered /f/ links with the app, which asked to sign in until a forced reload.
+- **Linking a single sign-on account from an older session asks you to confirm it's you again.** The Security page now shows why linking stopped, opens the password or code prompt and starts the provider link again; confirming with the provider there returns to the page and resumes linking instead of dropping the action.
+- **A frame can be edited when a block covers its title.** Right-click, or long-press, inside a frame on the Day or Week grid: the menu now has "Edit frame …". A task or event at the frame's start hid the only way to open it.
+- **The Android guide says how to keep reminders on phones that stop swiped-away apps.** Xiaomi, Redmi, POCO, Huawei, Honor and some other phones stop an app's alarms and pushes when it is swiped away; [The Android app](docs/android-app.md#when-the-app-is-closed) lists the switch that keeps them on each.
+- **Phone rows write a repeat rule in your language.** A repeating task's row on the phone screens showed the rule as stored, in English ("every tuesday"); it now reads as in the task's details ("jede Woche am Dienstag" in German).
+- **A habit's days are dated as the rest of the app dates them.** The month grid, the thread, the week board and the day's menu built "20 December" by hand, so German read "20 Dezember, erledigt" and US English "20 December" too; they now follow the language and the date format in Settings ("20. Dezember", "Sonntag, 20. Dezember", "December 20").
+- **Your avatar shows your initials next to "You".** In a task's activity and comments, the time log, the history and the assignee and rotation pickers, your own avatar showed the first letter of "You" ("D" for "Du" in German) instead of your initials, as the sidebar shows them.
+- **The sidebar schedule keeps a 12-hour time on one line.** With the 12-hour time format, "AM" and "PM" wrapped onto a line of their own.
+- **The lock beside "encrypted" on the Backups page stays on the text's line.** The icon sat on a line of its own above the words in the encryption badge and status.
+
+## [1.25.2] - 2026-12-21
+
+**The phone apps' lists work as they did before the native screens.** With the native screens, which became the default in 1.24, the iPhone and Android lists lost a few things the web lists had: they are back. Drag a task to reorder it in Upcoming, the Inbox, projects and labels, or to another day, part of the day or section; hold a task for every action; see a row's details and Detailed rows; open a list's and a section's menus. Close the day hides itself when Reviews is off, the Apple Watch's add button shows its plus again, and Traditional Chinese (Taiwan) joins the languages as a community translation.
+
+**Upgrade notes.** No database migration, no new settings. The apps' fixes need both the new app and a 1.25.2 server; either one alone keeps working as before.
+
+### Added
+
+- **Traditional Chinese (Taiwan) joins the interface languages as a community translation.** Settings → Language and region → Language lists 繁體中文（台灣）; a browser set to `zh-TW`, `zh-HK`, `zh-MO` or `zh-Hant` is offered it automatically. The web catalog is complete and reviewed by a native speaker after listing; emails, channel messages, the extension and the native apps stay English for now.
+
+### Fixed
+
+- **Drag to reorder works again in the apps' Upcoming, Inbox, projects and labels.** Since the native screens became the default, only Today took a drag (#3356).
+- **In the apps a task can be dragged to another day, part of the day, project group or section again.** Since the native screens became the default, a drag only reordered a task within its own group (#3363, #3369, #3370, #3371, #3410). A task's menu in a project or the Inbox now has **Make subtask of** and **Move out of**, for a touch screen with no sideways drag (#3373).
+- **Holding a task in the apps' lists shows every action again.** Today, Tomorrow, Move up and Move down are in the menu, and **More actions…** opens the full menu (Edit, Add subtask, Deadline, Labels, Assign, Duplicate and the rest), as before the native screens (#3366, #3362).
+- **Native rows show their details again.** With Native screens on, task rows on iPhone and Android show the start, the estimate, the energy, the assignee and where the task came from, as Show on rows sets them, and Detailed rows show the first two lines of the notes and every detail, as on the web.
+- **The apps' lists have their menus back.** More options in the header's menu opens the list's whole menu (a project's, a label's, the Inbox's, Today's and Upcoming's), sections have their menu again and a project offers Add a section. Since the native screens became the default, these were only in the web lists (#3364, #3365, #3368).
+- **Close the day is hidden when Reviews is off.** Today no longer ends with a Close the day link that opens "Reviews is off in this workspace", on the web and on the native Today, and yesterday's line from Close the day is hidden too until Reviews is on again.
+- **The add button on Apple Watch shows its plus again.** On watchOS 26 it was an empty green circle.
+
+## [1.25.1] - 2026-12-20
+
+**Notes, redesigned, and a round of fixes for the phone apps.** Notes open on a home with today's note, tasks from your notes and pinned notes; a note is a page of its own with an Insert bar and a margin for its outline, connections and versions, and it can hold callouts, formulas, diagrams and other notes. A journal reads your daily notes one after the other. Quick add reads Simplified Chinese, the Apple Watch gets a clearer Today complication and an Add task one, address search fills a location's coordinates, Desk turns on from Settings and a project can be the start view. On Android 15 and later quick add no longer grows by the keyboard's height, the iPhone app fills an iPhone Duo's inner screen, and the iPad app no longer freezes after you sign in.
+
+**Upgrade notes.** No database migration. Upgrade the server before your devices: new synced fields (who created a task, where tasks without a date go) are refused by an older server. No new settings are required; address search through Geoapify is optional, in Settings → Server → Maps.
+
+1.25.0 was tagged but its run failed before anything was published; its changes are all here.
+
+### Added
+
+- **Journal.** Read your daily notes one after the other, with a month that marks the days you wrote; pick any day from a daily note's calendar button, and link to a day by typing `[[tomorrow` or `[[friday`.
+- **Show a note inside another.** Type `![[` (or `/` and Embed note…) to show another note, or one of its sections, in place. It stays up to date with the original and is stored as a link, `![Title#Heading](?note=…)`.
+- **Callouts, printing and downloading notes.** A quote that starts with `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` or `[!CAUTION]` is drawn as a coloured box; type `/` and choose Callout, Tip or Warning. An open note's menu prints the note alone or downloads it as Markdown.
+- **Formulas and diagrams in notes.** A code block in `math` (LaTeX) or `mermaid` is drawn as a formula or a diagram, under its source while you write and in its place where the note is read. Type `/` and choose Formula or Diagram. Drawing happens on the device and works offline.
+- **Versions of a note.** The Versions button beside an open note lists the times its text changed, shows what changed since each one line by line, and restores an earlier version as a new edit.
+- **Insert bar and Details.** An open note names what it can hold in an Insert bar (headings, checklists, callouts, formulas, diagrams, tables, other notes, images, recordings), More lists every block, and Details gathers its outline, connections, versions and word count. The journal's month sits in the sidebar's Notes space.
+- Quick add reads Simplified Chinese written without spaces: `明天下午3点开会`, `下周五`, `每周一三五`, `周五前` and more; the reader loads only when Chinese is among your languages (#3288).
+- **Turn on Desk in Settings.** The server owner now turns service desks on and off with the Desk switch in Settings → Features, under Work, instead of through the API.
+- **A project as the start view.** Settings → Tasks → Start view now lists your projects, so the app can open straight on the one you use most (#3226).
+- **Address search that fills the coordinates.** In **Locations → New location** (and when editing one), the Address field now looks the address up as you type; picking a result fills the address, the coordinates and an empty name, so location reminders work. Results near you come first, here and in a task's location editor. The server owner can switch address search to **Geoapify** with their own API key in **Settings → Server → Maps** for better house-number results.
+- **Away for a whole workspace.** Under **Only**, Away now lists your workspaces too: choosing Work covers its projects and its tasks without a project. The API takes `workspaces` and the CLI `--workspace` (#3206).
+- **Add a task to a slot from the task panel.** On a laptop or tablet, **When → Do on** lists today's slots (and those of the task's day) under the calendar, such as *Add to Admin 14:00*, as the phone's Schedule sheet already did.
+- **More display options in Completed.** Group by Week, Month or None besides Day and Project, list oldest first, and choose what rows show with **Show on rows**, as on every list (#3248).
+- **Turn off reminder cards on one device.** Settings → Notifications → Reminders → Reminders in the app hides the card in the corner on that device; push notifications still arrive (#3261).
+- Display options → More options → **No date** puts tasks without a date at the top of a project, label, Inbox or saved view, the *No date* group too (#3264).
+- The Calendar's planning list can be resized from its left edge, like a docked task, and keeps its width on the device (#3234).
+- **Repeat every few months on the last day.** `every 6 months on the last day` keeps a task on the month's last day, in every shipped language and over CalDAV (#3219).
+- **Tasks record who created them.** A new task carries `created_by`, the account that added it, in the API, the export and the assistant tools, so an app on the API can tell who added an item to a shared list. Tasks created before this read null.
+- **`ot label` lists, adds, renames and deletes labels.** Clean up the labels an import created without opening the app; names, ids and id prefixes all work.
+- **Cloudron install guide.** [Running on Cloudron](docs/self-hosting/cloudron.md) links the Cloudron App Store package, its source and documentation, and the Cloudron forum for problems with the package.
+
+### Changed
+
+- **Notes, redesigned.** The Notes page opens on a home with today's note, tasks from your notes and pinned notes as cards; a note opens as its own page with one toolbar (Insert at its end) and a margin with its outline, connections, versions and info; the sidebar lists projects that hold notes; Stream entries are cards.
+- **Notes look like a sheet of paper.** The list shows two lines of each note under its title, an open note has a large title with its project and labels as chips under it, several notes stay open as tabs, and on a phone a note page shows its title once.
+- **Apple Watch: a clearer Today complication and a new Add task one.** In a round slot, Today now shows one number: the minutes to your next task within the hour, or how many tasks are left today, in a ring, instead of a small clock face. The new Add task complication opens a new task to say by voice, with its day and time.
+- **Lists on very wide screens.** On a window wider than about 1600 px, a list's rows keep to a readable column from the left edge, so a task's date and project stay close to its title. Boards, timelines and Columns still use the whole width.
+- **Planning from a project keeps its sections.** **Plan from a list** shows a project's tasks under its section headings, in the project's order, with subtasks indented under their parent; a saved view keeps its groups.
+- **Inspect a sync error from the sidebar.** Tap the status to read the full message, retry sync or copy a diagnostic report that omits server response text. The details close automatically when sync recovers.
+- **A reusable list's card on the phone's Projects tab shows its open tasks.** As an area's card does, it no longer shows "done of total" and a progress bar for a list that is restocked rather than finished.
+- **"Ramble into tasks" is now "Talk it into tasks".** The command palette entry that turns a spoken brain dump into tasks has a name of its own; typing "ramble" still finds it.
+- **The app starts a little lighter.** The Labels, Views and Ask pages now load when first opened, which takes about 2.5 KB off the first load.
+- **No AUR package for now.** Publishing `ot` to the AUR is paused until OpenTodo has an AUR maintainer account (the AUR is not taking new ones). On Arch Linux, install the Linux binary from the release assets.
+
+### Fixed
+
+- **The Android app's quick add and lists keep their place around the keyboard.** From Android 15, the quick-add sheet grew by the keyboard's height and a list's header slid down after typing or a few taps; both now stay where they belong.
+- **The iPad app no longer freezes after you sign in.** Since 1.24.0 turned Native screens on, a window 600 pt or wider laid itself out again and again while it waited for the sidebar, so the app showed the Inbox and took no touch.
+- **The iPhone app fills an iPhone Duo's inner screen.** It was built with the iOS 26 SDK, so iOS showed it letterboxed at iPhone size; it is now built with Xcode 27 and gets the tablet layout when unfolded.
+- **Search and Statistics stay in the workspace you are in.** Ctrl+K listed tasks from every workspace and Statistics counted them all; now both follow the current workspace, and All workspaces covers every one (#3209).
+- **Outlook calendars with many repeating meetings sync again.** A Microsoft 365 or Outlook.com calendar stopped with "The calendar server sent more than 4 MB at once" when its repeating meetings carried long invitation texts, because every occurrence repeated that text in the listing. Calendar sync now lists events without their text, which it never used, so a page of 250 events stays well under the limit (#3251).
+- **Quick add opens with the keyboard on a tablet or an unfolded phone.** From 600 dp the sheet is a dialog, and it asked for the keyboard before its window had the focus, so the + of a widget left it shut (#3217).
+- **The Today widget's ring is whole again on Android.** Its bottom edge was cut off, as on a Galaxy Fold (#3224).
+- **The Android Project widget lists tasks in the project's order.** It followed position only, whatever order the project's Display options chose (#3230).
+- **Habits keeps the + on a phone, and the Projects tiles stay put.** The round add button on Habits starts a new habit, and Notes, Habits and Calendar now sit at the top of Projects, in the same place whatever the number of projects (#3237, #3238).
+- **Show notes as → List works on a phone.** Choosing List from the menu left the Stream on screen.
+- **Today's note opens and takes typing in every workspace.** In a workspace other than the one it was written in, it showed an empty draft that lost the keys typed (#3190).
+- **German activity lines are whole sentences.** The activity log read "Du erstellte die Aufgabe", "Du hat 25 Min. erfasst" or "Du erledigt"; it now reads "Du hast die Aufgabe erstellt" and "Anna hat die Aufgabe erledigt". Each line is one message with the person in it, so every language can conjugate for "you" and for others.
+- **Adding tasks with Add task below keeps a long list where it was.** After each entry it jumped to the bottom of the list, on a computer and on a phone (#3200).
+- **A web link from a calendar app shows on the task** ([#3306](https://github.com/OpenTodoApp/OpenTodo/issues/3306)). A page shared into a reminders app and synced over CalDAV arrives in the task's URL field; OpenTodo kept it hidden. It now becomes the task's origin: the row shows the site at its end and opens it, and so does the task page.
+- **Clear reads by what it clears.** The filter bar, the selection bar and the date and value pickers each have their own key, so German can say Zurücksetzen, Auswahl aufheben or Entfernen (#3213).
+- **A habit or repeating task done today leaves Today's focus.** It used to stay with its next date, and ticking it there rolled it a further cycle ahead (#3192).
+- **German: clearer wording in several places.** The sidebar setting no longer says "Ziele" (the name of Objectives), the completion sound and its description are translated, and a few labels read more naturally, with German quotation marks.
+- **Checklist boxes align with their text.** Each checkbox is centred on the first line of its item, including when the text wraps.
+- **The Projects tab returns to the project you last had open.** Switching to Today and back no longer loses the sub-project you were in; tapping Projects from a project still opens the full list.
+- **A saved view's icon lines up with its name in the sidebar.** In Favourites and Views it sat a little above the text.
+- **Code with `\|` in a table cell keeps the table intact.** A note or comment whose table held code such as `grep a\|b` split that cell in two when it was saved.
+- **Tasks imported with a Todoist API token keep Todoist as their origin.** They show "Imported from Todoist" like tasks from a Todoist backup; before, the token import left the origin empty.
+- **Upcoming lists a task with a start date under its do-on date also when it is in a project.** It used to show only in the project's folded Later group (#3208).
+- **A saved view's browser tab names the view.** The tab read "Viewsupcoming" instead of the view's name (#3247).
+
 ## [1.24.0] - 2026-12-18
 
 **Widgets, native screens by default, and service desks with your own look.** The iPhone's Today widget becomes a ring that closes as you complete tasks, with a dial on the Lock Screen and the Apple Watch, and the Android and iOS apps now draw their main screens natively by default. A desk's request form can carry your logo, name, introduction and colour, and a new guide explains service desks. You can also put a picture of your own behind the app, add a reminder by touch in quick add, snooze until a time you pick, archive sections, move them between projects, see sub-projects' tasks in one list and import habits from TickTick. Settings has fewer sections, and the app downloads less before its first screen.
@@ -2858,7 +3384,16 @@ Other known limitations: CalDAV does not translate alarms into reminders (alarms
 | `0023_e2ee.sql` | `encryption_keys` (the wrapped key record) |
 | `0024_caldav_orphans.sql` | nothing new: removes `caldav_resources` rows of tasks that were already purged |
 
-[Unreleased]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.24.0...HEAD
+[Unreleased]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.33.0...HEAD
+[1.33.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.32.0...v1.33.0
+[1.32.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.31.0...v1.32.0
+[1.31.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.29.0...v1.31.0
+[1.29.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.28.0...v1.29.0
+[1.28.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.27.0...v1.28.0
+[1.27.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.26.0...v1.27.0
+[1.26.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.25.2...v1.26.0
+[1.25.2]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.25.1...v1.25.2
+[1.25.1]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.24.0...v1.25.1
 [1.24.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.23.1...v1.24.0
 [1.23.1]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.22.2...v1.23.1
 [1.22.2]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.22.1...v1.22.2

@@ -36,6 +36,11 @@ export function QuickAddSettingsSection() {
       <SettingRow label={rowCopy('quick-add', 'parse').label} description={
         <>{t.rich(SETTINGS_COPY['quick-add'].rows.parse.description, { project: <code>#project</code>, label: <code>@label</code>, p1: <code>p1</code>, p4: <code>p4</code>, estimate: <code>+30m</code> })}</>
       } control={<Switch checked={s.enabled} onChange={(on) => update({ ...s, enabled: on })} label={t('Parse natural language in quick add')} hideLabel />} />
+      {/* #3432: the due date's words stay in the title. */}
+      {s.enabled && (
+        <SettingRow id="quick-add-keep-dates" {...rowCopy('quick-add', 'keepDates')}
+          control={<Switch checked={!!s.keepDates} onChange={(on) => update({ ...s, keepDates: on })} label={rowCopy('quick-add', 'keepDates').label} hideLabel />} />
+      )}
       <fieldset disabled={!s.enabled} className="space-y-2 py-3 disabled:opacity-50">
         <legend className="text-body font-medium text-default">{t('Languages for dates and times')}</legend>
         <p className="text-meta text-muted">{t('English is always on.')}</p>

@@ -44,16 +44,18 @@ export function PanelHost({ user }: { user?: Pick<User, 'id'> }) {
   const empty = useSplitEmptyPane()
   const kind = useSplitKind()
   // "Open tasks: In a dialog" (task-dialog D1): panel.ts opens tasks in the dialog while it is chosen.
-  const dialogChosen = readTaskOpen(useUserPrefsRow()) === 'dialog'
+  const prefs = useUserPrefsRow()
+  const dialogChosen = readTaskOpen(prefs) === 'dialog'
   useEffect(() => { setTaskDialogChosen(dialogChosen) }, [dialogChosen])
   const inDialog = usePanelInDialog()
   const wide = useMediaQuery(SPLIT_QUERY)
-  // The Inbox's split shows "No task selected" only with room for it (task-list-width D4);
-  // the side panel, which the user opened and closes, keeps its empty pane from 64 rem.
+  // The Inbox's split shows "No task selected" only with room for it (task-list-width D4).
+  // The side panel someone chose keeps its empty pane; the default one (task_open never set)
+  // takes no room until a task is chosen, so the list keeps the whole width (calm-panel-room).
   const roomy = useMediaQuery(SPLIT_EMPTY_QUERY)
   // A touch tablet has no docked pane: a task floats over the list (calm-mobile).
   const tablet = useTabletUi()
-  const emptyShown = !!empty && wide && !tablet && (kind === 'panel' || roomy)
+  const emptyShown = !!empty && wide && !tablet && (kind === 'panel' ? prefs?.task_open === 'panel' : roomy)
 
   // While the next task reads from the database the panel keeps the one it shows, so
   // switching tasks never empties the slot for a frame and the list beside it never

@@ -15,8 +15,12 @@ import nl from '../locales/nl.json'
 import pl from '../locales/pl.json'
 import pt from '../locales/pt.json'
 import trLocale from '../locales/tr.json'
+import ru from '../locales/ru.json'
 
-const catalogs = { en, de, fr, es, it, pt, nl, tr: trLocale, pl }
+import uk from '../locales/uk.json'
+import ca from '../locales/ca.json'
+
+const catalogs = { en, de, fr, es, it, pt, nl, tr: trLocale, pl, ru, uk, ca }
 
 /** The plugin's languages, derived from the catalogues it imports (English first). */
 export type Language = keyof typeof catalogs

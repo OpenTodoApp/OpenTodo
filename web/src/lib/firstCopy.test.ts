@@ -19,7 +19,7 @@ vi.mock('./api', async (orig) => ({
 
 import { getMeta, setMeta, useDatabase } from './db'
 import { resetDeviceId } from './ops'
-import { FIRST_COPY_META, syncNow } from './sync'
+import { FIRST_COPY_META, syncNow, UNKNOWN_KINDS_META } from './sync'
 
 let n = 0
 beforeEach(() => {
@@ -60,6 +60,7 @@ describe('first copy of the account', () => {
   })
 
   it('does not ask on a device that already holds the account', async () => {
+    await setMeta(UNKNOWN_KINDS_META, {})
     await setMeta('cursor', 500)
     syncCalls.mockImplementationOnce(page(600, false))
     await syncNow()

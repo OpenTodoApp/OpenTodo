@@ -60,6 +60,21 @@ describe('suggesting ticked items in a reusable list', () => {
     await r.unmount()
   })
 
+  it('lists a ticked item by its name and keeps the typed quantity on the pick (reusable-quantities)', async () => {
+    const { pid, milk } = await groceries()
+    await mutate('task', milk, { title: 'Milk 3 l' })
+    const { r, quick } = await open(pid)
+    await type(quick, 'milk 2 l')
+    await waitFor(() => options(r.container).length === 2, 'suggestions by name')
+    expect(options(r.container)).toEqual(['Oat milk', 'Milk'])
+    await key(quick, 'ArrowDown')
+    await key(quick, 'ArrowDown')
+    await key(quick, 'Enter')
+    await waitFor(async () => (await db.tasks.get(milk))!.completed_at === null, 'Milk reopened')
+    expect((await db.tasks.get(milk))!.title).toBe('Milk 2 l')
+    await r.unmount()
+  })
+
   it('Enter without choosing adds what was typed; ArrowDown then Enter reopens the item', async () => {
     const { pid, oat } = await groceries()
     const { r, quick } = await open(pid)

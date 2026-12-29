@@ -723,7 +723,7 @@ Task results of the read tools, the write tools, the agent REST responses and th
 - **THEN** the result carries `location: null`, `encrypted: true` and the deadline in plain text
 
 ### Requirement: Open Loops views and the blocked filter
-`list_tasks` SHALL accept the views `someday` (open tasks parked in Someday) and `anytime` (open tasks neither scheduled nor parked, as the app's Anytime view lists them), and a boolean `blocked` filter (`true`: only blocked tasks, `false`: only unblocked ones) combinable with every other filter and view; `resources/list` SHALL expose `opentodo://views/someday` and `opentodo://views/anytime` built from the same reads. The membership rules SHALL be those of the app's views, pinned by the shared vectors the app and the server already share, and the results SHALL reflect only what devices have synced.
+`list_tasks` SHALL accept the views `someday` (open tasks parked in Someday) and `anytime` (open tasks neither scheduled nor parked, as the app's Anytime view lists them), and a boolean `blocked` filter (`true`: only blocked tasks, `false`: only unblocked ones) combinable with every other filter and view; `resources/list` SHALL expose `opentodo://views/someday` and `opentodo://views/anytime` built from the same reads. The membership rules SHALL be those of the app's views, pinned by the shared vectors the app and the server already share, including that a subtask is not in `anytime` while a task above it is planned or blocked (`subtasks` "Subtasks follow their parent in Anytime"), and the results SHALL reflect only what devices have synced.
 
 #### Scenario: Waiting list
 - **WHEN** an assistant calls `list_tasks` with `blocked: true` and `project_id` of "Launch"
@@ -736,6 +736,14 @@ Task results of the read tools, the write tools, the agent REST responses and th
 #### Scenario: Invalid view
 - **WHEN** `list_tasks` is called with `view: "later"`
 - **THEN** the response is a JSON-RPC `-32602` error naming the allowed views
+
+#### Scenario: Subtask of a parked parent
+- **WHEN** an assistant calls `list_tasks` with `view: "anytime"` and the undated task "Buy strings" is a subtask of "Learn the cello", parked in Someday
+- **THEN** the result does not list "Buy strings", and `get_task` on it still shows no start of its own
+
+#### Scenario: Subtask of a dated parent
+- **WHEN** an assistant calls `list_tasks` with `view: "anytime"` and the undated task "Find the receipts" is a subtask of "Tax return", due tomorrow
+- **THEN** the result does not list "Find the receipts", and `get_task` on it still shows no due date of its own
 
 ### Requirement: Location on encrypted accounts
 For an end-to-end encrypted account the `location` argument of `create_tasks` and `update_tasks` SHALL be a content argument: offered as ciphertext only, accepted as a well-formed ciphertext envelope stored unchanged, and refused as plaintext with the tool error `encryption_enabled`, exactly as titles are. `deadline`, `start`, `evening` and `blocked_by` SHALL be accepted in plain form for every account and converge with offline device edits by last-writer-wins.
@@ -911,7 +919,7 @@ Each entry in `list_time_entries` results SHALL carry `focus: {mode, session, pl
 
 #### Scenario: Log a Pomodoro worked beside the person
 - **WHEN** an allowed assistant calls `log_time` with a 25 minute entry on "Write the report" from 09:00 to 09:25
-- **THEN** the task's Time tab shows the entry on every device after sync, labelled as added by the AI assistant
+- **THEN** the task's Time entries show the entry on every device after sync, labelled as added by the AI assistant
 
 #### Scenario: The person's timer is running
 - **WHEN** the person runs a Focus session on task A and an assistant calls `start_timer` for task B without `stop_running`
@@ -1030,12 +1038,17 @@ The server SHALL serve `GET /.well-known/oauth-protected-resource` and `GET /.we
 
 ### Requirement: Authorization-server metadata
 
-The server SHALL serve `GET /.well-known/oauth-authorization-server` with `issuer`, `authorization_endpoint`, `token_endpoint`, `registration_endpoint`, `revocation_endpoint`, `response_types_supported` containing `code`, `grant_types_supported` containing `authorization_code` and `refresh_token`, `code_challenge_methods_supported` `["S256"]` and `scopes_supported`. It SHALL be anonymous and SHALL answer 404 while MCP is off.
+The server SHALL serve `GET /.well-known/oauth-authorization-server` with `issuer`, `authorization_endpoint`, `token_endpoint`, `registration_endpoint`, `revocation_endpoint`, `response_types_supported` containing `code`, `grant_types_supported` containing `authorization_code` and `refresh_token`, `code_challenge_methods_supported` `["S256"]`, `scopes_supported` and `token_endpoint_auth_methods_supported` containing `client_secret_post`, `client_secret_basic` and `none`. It SHALL be anonymous and SHALL answer 404 while MCP is off.
 
 #### Scenario: The metadata names the flow
 
 - **WHEN** a client reads the authorization-server document
 - **THEN** the authorize, token, registration and revocation endpoints are absolute addresses under the server's origin
+
+#### Scenario: Public clients are advertised
+
+- **WHEN** a client reads the authorization-server document on a server with MCP enabled
+- **THEN** `token_endpoint_auth_methods_supported` contains `none` beside `client_secret_post` and `client_secret_basic`
 
 ### Requirement: Owner-managed clients
 
@@ -1071,9 +1084,11 @@ The owner SHALL create clients through `GET`, `POST` and `DELETE /api/v1/setting
 - **WHEN** the owner creates a client with `redirect_uris` `["http://assistant.example/cb"]` or `["https://*.example/cb"]`
 - **THEN** the response is 400 `invalid_redirect_uri` and no client is created
 
-### Requirement: Dynamic registration only for known connector platforms
+### Requirement: Dynamic registration for connector platforms and loopback redirects
 
-`POST /oauth/register` SHALL implement RFC 7591 only for redirect addresses of the known AI connector platforms, all of one platform: Google's `oauth-redirect`, `oauth-redirect-sandbox` and `oauth-redirect-test` `.googleusercontent.com` under `/r/` and `/a/`; ChatGPT's `https://chatgpt.com/connector_platform_oauth_redirect` and `https://chatgpt.com/connector/oauth/` followed by one segment; Claude's `https://claude.ai/api/mcp/auth_callback` and `https://claude.com/api/mcp/auth_callback`. It SHALL store that platform's redirect addresses, SHALL issue a confidential client with scope `read`, and SHALL refuse every other address, and a mix of platforms, with 400 `invalid_redirect_uri`. Registration SHALL be limited to five a minute per client address, SHALL remove dynamic clients nobody authorized within a day, and SHALL refuse with 503 while 200 dynamic clients remain. As RFC 7591 section 2 requires, it SHALL ignore client metadata it does not use (`grant_types`, `response_types`, `token_endpoint_auth_method` and any other), never refuse it.
+`POST /oauth/register` SHALL implement RFC 7591 for redirect addresses of one known AI connector platform or for RFC 8252 §7.3 loopback redirects. The known connector platforms are: Google's `oauth-redirect`, `oauth-redirect-sandbox` and `oauth-redirect-test` `.googleusercontent.com` under `/r/` and `/a/`; ChatGPT's `https://chatgpt.com/connector_platform_oauth_redirect` and `https://chatgpt.com/connector/oauth/` followed by one segment; Claude's `https://claude.ai/api/mcp/auth_callback` and `https://claude.com/api/mcp/auth_callback`. A platform registration SHALL store that platform's redirect addresses, SHALL issue a confidential client with scope `read`, and SHALL refuse every other address, and a mix of platforms, with 400 `invalid_redirect_uri`.
+
+A loopback registration SHALL contain only loopback addresses, at most ten: `http://127.0.0.1` or `http://[::1]` with any port and optional path and query, without user information, fragment, wildcard, backslash, white space or control characters and at most 2,000 characters each. It SHALL store the requested addresses and SHALL issue a public client with scope `read`, no secret, `client_secret` omitted from the answer and `token_endpoint_auth_method` `none`. It SHALL refuse `http://localhost`, every other host and scheme including `https` loopback, every non-loopback `http` address, malformed ports, and a mix of loopback with platform or custom addresses with 400 `invalid_redirect_uri`. Registration SHALL be limited to five a minute per client address, SHALL remove dynamic clients nobody authorized within a day, and SHALL refuse with 503 while 200 dynamic clients remain. As RFC 7591 section 2 requires, it SHALL ignore client metadata it does not use (`grant_types`, `response_types`, `token_endpoint_auth_method` and any other), never refuse it.
 
 #### Scenario: A foreign redirect is refused
 
@@ -1104,6 +1119,21 @@ The owner SHALL create clients through `GET`, `POST` and `DELETE /api/v1/setting
 
 - **WHEN** Claude registers its redirect address with `grant_types`, `response_types` and `token_endpoint_auth_method`
 - **THEN** the response is 201 with a client, as without them
+
+#### Scenario: A local app registers on a loopback redirect
+
+- **WHEN** an anonymous caller registers `http://127.0.0.1:8123/callback` or `http://[::1]:8123/callback`
+- **THEN** the response is 201 with a client id, `token_endpoint_auth_method` `none`, no `client_secret` and scope `read`, and the client can complete the authorization with the same path on another port and no secret
+
+#### Scenario: Non-loopback http is refused
+
+- **WHEN** an anonymous caller registers `http://localhost:8123/callback`, `http://192.168.2.10:8123/callback`, `http://example.com/callback` or `https://127.0.0.1:8123/callback`
+- **THEN** the response is 400 `invalid_redirect_uri` and no client is created
+
+#### Scenario: Loopback cannot be mixed with another address
+
+- **WHEN** an anonymous caller registers `http://127.0.0.1:8123/callback` together with `https://claude.ai/api/mcp/auth_callback` or `https://assistant.example/cb`
+- **THEN** the response is 400 `invalid_redirect_uri` and no client is created
 
 ### Requirement: Secrets are stored hashed
 
@@ -1149,7 +1179,7 @@ The consent screen SHALL name the client, the scope it would receive and the hos
 
 ### Requirement: Authorize validates and redirects
 
-The authorize step and the consent calls SHALL validate the client, the registered `redirect_uri`, `response_type=code` and `code_challenge_method=S256`, answering 400 without a `Location` when the client or address is wrong. A registered address SHALL match only itself, except a known platform's prefix, which SHALL match that prefix followed by exactly one segment that is not empty, `.` or `..` and holds no `/`, `\`, `?`, `#`, `%`, white space or control character. The code's scope SHALL be the client's own: the request neither widens nor narrows it.
+The authorize step and the consent calls SHALL validate the client, the registered `redirect_uri`, `response_type=code` and `code_challenge_method=S256`, answering 400 without a `Location` when the client or address is wrong. A registered address SHALL match only itself, except a known platform's prefix, which SHALL match that prefix followed by exactly one segment that is not empty, `.` or `..` and holds no `/`, `\`, `?`, `#`, `%`, white space or control character, and except a stored loopback redirect, which SHALL match the same `127.0.0.1` or `[::1]` host literal, path and query on any port and nothing else. The code's scope SHALL be the client's own: the request neither widens nor narrows it.
 
 #### Scenario: An agent client stays writable
 
@@ -1166,6 +1196,16 @@ The authorize step and the consent calls SHALL validate the client, the register
 - **WHEN** a client registered `https://assistant.example/cb/` and the request names `https://assistant.example/cb/other`
 - **THEN** the response is 400 and carries no `Location` header
 
+#### Scenario: A loopback app uses another port
+
+- **WHEN** a client registered `http://127.0.0.1:8123/callback` and the authorize request names `http://127.0.0.1:9321/callback`
+- **THEN** the request is accepted with its `redirect_uri`
+
+#### Scenario: A loopback look-alike is refused
+
+- **WHEN** a client registered `http://127.0.0.1:8123/callback` and the request names `http://localhost:9321/callback`, `https://127.0.0.1:9321/callback`, `http://[::1]:9321/callback`, `http://127.0.0.1:9321/other` or `http://127.0.0.1:9321/callback?x=1`
+- **THEN** the response is 400 and carries no `Location` header
+
 ### Requirement: Codes are single use
 
 A code SHALL be stored as a hash with a 60-second expiry, SHALL be deleted in the same statement that reads it, and SHALL be bound to the client, the person, the redirect address and the PKCE challenge.
@@ -1177,11 +1217,26 @@ A code SHALL be stored as a hash with a 60-second expiry, SHALL be deleted in th
 
 ### Requirement: Code exchange enforces PKCE
 
-`POST /oauth/token` SHALL accept `authorization_code` with `code_verifier`, authenticating the client with `client_secret_post` or `client_secret_basic`, SHALL verify the S256 challenge and the registered redirect address, and SHALL mint an OpenTodo API token of the granted scope.
+`POST /oauth/token` SHALL accept `authorization_code` with `code_verifier`; it SHALL authenticate a confidential client with `client_secret_post` or `client_secret_basic` and a public loopback client by `client_id` alone without a secret, SHALL verify the S256 challenge and the exact registered redirect address, and SHALL mint an OpenTodo API token of the granted scope. A confidential client without its secret or with a wrong secret SHALL be refused with 401 `invalid_client`.
 
 #### Scenario: PKCE is enforced
 
 - **WHEN** the token request sends a verifier that does not match the challenge
+- **THEN** the response is 400 `invalid_grant` and no token is minted
+
+#### Scenario: A public loopback client exchanges without a secret
+
+- **WHEN** a loopback client sends its authorization code, `redirect_uri` and `code_verifier` with `client_id` alone
+- **THEN** the response is 200 with an access token, a refresh token and scope `read`
+
+#### Scenario: A confidential client still needs its secret
+
+- **WHEN** a platform or owner-created client sends its authorization code, `redirect_uri`, `client_id` and `code_verifier` without `client_secret`
+- **THEN** the response is 401 `invalid_client` and no token is minted
+
+#### Scenario: A code is bound to the redirect address used
+
+- **WHEN** a public loopback client exchanges a code issued for `http://127.0.0.1:9321/callback` naming `http://127.0.0.1:9322/callback`
 - **THEN** the response is 400 `invalid_grant` and no token is minted
 
 ### Requirement: Refresh token rotation and reuse detection
@@ -1230,7 +1285,7 @@ A code SHALL be stored as a hash with a 60-second expiry, SHALL be deleted in th
 
 ### Requirement: Revocation
 
-`POST /oauth/revoke` SHALL authenticate the client as the token endpoint does, SHALL accept that client's refresh token or the access token one of its grants holds, revoke the grant and its access token, and answer 200 for any other token without changing it, including another client's tokens and ordinary API tokens. Deleting a client SHALL cut off every grant issued for it in one transaction.
+`POST /oauth/revoke` SHALL authenticate the client as the token endpoint does (a confidential client with its secret, a public loopback client by `client_id` alone), SHALL accept that client's refresh token or the access token one of its grants holds, revoke the grant and its access token, and answer 200 for any other token without changing it, including another client's tokens and ordinary API tokens. Deleting a client SHALL cut off every grant issued for it in one transaction.
 
 #### Scenario: Revoking a grant
 
@@ -1241,6 +1296,11 @@ A code SHALL be stored as a hash with a 60-second expiry, SHALL be deleted in th
 
 - **WHEN** a caller posts a token to `/oauth/revoke` without the client's id and secret
 - **THEN** the response is 401 `invalid_client` and nothing is revoked
+
+#### Scenario: A public loopback client revokes by client id
+
+- **WHEN** a loopback client posts its refresh token to `/oauth/revoke` with `client_id` alone
+- **THEN** the response is 200 and that refresh token is refused afterwards
 
 #### Scenario: Revoke leaves other tokens alone
 
@@ -1572,9 +1632,9 @@ When write tools are allowed, `tools/list` SHALL add `set_today_focus`, which ta
 - **WHEN** a `read` token, or an `agent` token whose user switched writes off, calls `set_today_focus`
 - **THEN** it is not listed and the call is refused like any write tool
 
-### Requirement: A self-registered client is named after its platform
+### Requirement: A self-registered client is named after its platform or as a local app
 
-A client created by anonymous dynamic registration SHALL be shown to people under the name of the connector platform its registered redirect addresses belong to (Gemini, ChatGPT, Claude), or the host of its first address when they belong to no single platform, and never under the name the registrant chose. This name SHALL be the client's `name` in `GET /api/v1/me/mcp-consent`, the `clientName` in `GET /api/v1/me/oauth-grants` and the client part of its access tokens' name (`MCP: <name>`). The consent answer SHALL carry the chosen name separately as `claimedName` when it differs, and the consent screen SHALL show it only quoted in its secondary line. A client an owner created in Settings SHALL keep the name the owner gave it, with an empty `claimedName`. Both endpoints keep their existing authentication: a browser session for the consent, a signed-in session or full token for the grants list.
+A client created by anonymous dynamic registration SHALL be shown to people under the name of the connector platform its registered redirect addresses belong to (Gemini, ChatGPT, Claude), under `Local app on this computer` when every registered address is an RFC 8252 loopback redirect, or under the host of its first address when they belong to no single platform, and never under the name the registrant chose. This name SHALL be the client's `name` in `GET /api/v1/me/mcp-consent`, the `clientName` in `GET /api/v1/me/oauth-grants` and the client part of its access tokens' name (`MCP: <name>`). The consent answer SHALL carry the chosen name separately as `claimedName` when it differs, and the consent screen SHALL show it only quoted in its secondary line. A client an owner created in Settings SHALL keep the name the owner gave it, with an empty `claimedName`. Both endpoints keep their existing authentication: a browser session for the consent, a signed-in session or full token for the grants list.
 
 #### Scenario: A registrant cannot name itself on the consent screen
 
@@ -1586,6 +1646,11 @@ A client created by anonymous dynamic registration SHALL be shown to people unde
 - **WHEN** the person allows that client and it exchanges the code
 - **THEN** Connected apps lists it as "Gemini" and the access token is named `MCP: Gemini`, and neither carries the claimed name
 
+#### Scenario: A loopback client is a local app on this computer
+
+- **WHEN** a client registers `http://127.0.0.1:8123/callback` with `client_name` "Gemini", and a signed-in person opens its authorize link
+- **THEN** the consent screen asks "Connect Local app on this computer to your account?" and shows "Gemini" only quoted as the name the app registered itself with, and after Allow Connected apps and the token name say `Local app on this computer`
+
 #### Scenario: An owner's client keeps its name
 
 - **WHEN** an owner creates a client named "Team assistant" in Settings and a person opens its authorize link
@@ -1595,3 +1660,162 @@ A client created by anonymous dynamic registration SHALL be shown to people unde
 
 - **WHEN** the consent request names a redirect the client did not register
 - **THEN** `GET /api/v1/me/mcp-consent` answers 400 and names no client
+
+### Requirement: Change a task's parent through MCP
+
+Each `update_tasks` item SHALL accept a non-empty task ID as `parent_id` to set or replace the parent, or `null` to detach. Omission SHALL preserve the parent. Project and section SHALL stay unchanged. Offline devices SHALL converge at next sync by last writer wins on the parent field.
+
+#### Scenario: Reject an unavailable parent
+- **WHEN** a parent is missing, deleted or inaccessible
+- **THEN** the whole call fails with `not_found` and nothing changes
+
+#### Scenario: Reject invalid parents
+- **WHEN** a parent value is invalid, points outside the project or creates a cycle
+- **THEN** the whole call fails with `-32602` and nothing changes
+
+#### Scenario: Nest an existing task
+- **WHEN** an assistant sets the parent of “Book hotel” to “Plan trip” in the same project
+- **THEN** the original task appears under “Plan trip” with its section unchanged
+
+#### Scenario: Reverse the relationship
+- **WHEN** one call puts “Plan trip” under “Book hotel” and clears the parent of “Book hotel”
+- **THEN** “Book hotel” is top level and “Plan trip” is its subtask, regardless of item order
+
+#### Scenario: Reject a cycle across edits
+- **WHEN** a single call makes two tasks each other's parent
+- **THEN** the call fails with invalid arguments and neither task changes
+
+### Requirement: Search without descriptions
+`search_tasks` SHALL accept an optional boolean `include_descriptions`, true by default. With false it SHALL still match the query against descriptions but SHALL leave every match's `description` out, as `list_tasks` does. Any other value SHALL be refused as invalid input. The tool keeps its authentication and reach.
+
+#### Scenario: Titles only
+- **WHEN** an assistant calls `search_tasks` with `{"query": "passport", "include_descriptions": false}` and a task's note mentions a passport
+- **THEN** that task is in the results without a `description`
+
+#### Scenario: Wrong type
+- **WHEN** an assistant calls `search_tasks` with `"include_descriptions": "no"`
+- **THEN** the call fails as invalid input and nothing is returned
+
+### Requirement: Recent changes tool
+
+The MCP server SHALL offer every token the read tool `list_activity`, which returns the activity events of the user's tasks and projects (the events of the workspace activity log, derived the same way) newest first, across every workspace the user belongs to or the one named by `workspace`. It SHALL accept `since` and `until` (an RFC 3339 time, or a day `YYYY-MM-DD` in `timezone`, `until` reaching to the end of that day), `project_id` (`inbox` for the Inbox), `kinds` (feed categories, any of them), `by` (`anyone`, `me`, `others`), `limit` (at most 200) and `cursor`. Each event SHALL carry its id, time, kind, category, entity, task and project ids, author id and whether the author is the user; the task title, project name, author name and each changed field with its old and new value SHALL be inside `untrusted_text`, with ciphertext read as the encryption placeholder and strings longer than 500 characters cut. Comment bodies, standalone notes, opaque document fields and time-entry notes SHALL NOT be returned. Events of projects kept away from assistants SHALL never be returned, and a `project_id` naming one SHALL be a not-found tool error. Only scopes the user belongs to SHALL be read, whatever the filters. The tool SHALL write nothing; a device's offline changes appear once it has synced, and events converge with the op log as the activity routes' do. A token limited to workspaces SHALL get `token_restricted`.
+
+#### Scenario: What changed since yesterday
+- **WHEN** an assistant calls `list_activity` with `since` set to yesterday's date and the user renamed "Write report" to "Write the report" today
+- **THEN** the result lists an `edited` event for that task with the change of `title` from "Write report" to "Write the report" inside `untrusted_text`, and no event older than yesterday
+
+#### Scenario: A kept-away project
+- **WHEN** a task was created in a project kept away from assistants
+- **THEN** no event of that task or project is listed, and `project_id` naming that project is a not-found tool error
+
+#### Scenario: Another account's data
+- **WHEN** another account changes its own tasks
+- **THEN** none of those events is listed for the user
+
+#### Scenario: Paging
+- **WHEN** there are more events than `limit`
+- **THEN** the result has a `next_cursor`, and the next call with it returns the following events with no overlap
+
+#### Scenario: Invalid arguments
+- **WHEN** `since` is "yesterday", `kinds` holds "finished", `until` is before `since` or `cursor` was not returned by the tool
+- **THEN** the call is refused naming the argument and nothing is read
+
+#### Scenario: Encrypted values
+- **WHEN** an encrypted account's task is created
+- **THEN** its title in the event reads as the encryption placeholder, never as ciphertext
+
+### Requirement: Saved views through MCP
+
+The MCP server SHALL offer the read tool `list_views`, returning the user's live saved views in sidebar order with each view's id, kind, workspace, options and, inside `untrusted_text`, its name and query, optionally limited to one `workspace`. Behind the write permission gate it SHALL offer `create_view`, which saves a list view from a required `name` and `query` and optional `workspace_id`, `pinned`, `group_by`, `sort_by`, `sort_dir`, `layout`, `show_completed`, `color` and `icon`, with the defaults a REST create writes, and `update_view`, which changes those fields of one list view. Option values SHALL be checked against the same sets as the views API, the query SHALL parse with the filter grammar (ciphertext from an encrypted account's machine is stored as given), and a dashboard SHALL be refused by `update_view`. No tool SHALL create dashboards, set on-drop rules or delete a view. Writes SHALL go through the op log as the user with device `agent:<token-id>`, count against the write limits and be audited like every write tool; devices converge at their next sync by last writer wins per field. A token limited to workspaces SHALL get `token_restricted`. The in-app assistant SHALL be able to propose `create_view`, showing the view's name and query for review, and SHALL NOT offer `list_views` or `update_view`.
+
+#### Scenario: An assistant makes a view
+- **WHEN** an agent token with both switches on calls `create_view` with name "Urgent work", query `p1 & @work` and `pinned: true`
+- **THEN** a pinned list view "Urgent work" with that query exists, grouped by project and sorted by due date, and devices show it after their next sync
+
+#### Scenario: A query that does not parse
+- **WHEN** `create_view` gets the query `p1 & ((`
+- **THEN** the call is refused with `-32602` naming the query and nothing is written
+
+#### Scenario: Change a view
+- **WHEN** `update_view` sets a new query and `pinned: false` on that view
+- **THEN** the view has the new query and leaves the sidebar, and calling it again with the same values changes nothing
+
+#### Scenario: Out of reach
+- **WHEN** `update_view` names a dashboard or another account's view, or `create_view` carries an `on_drop` rule or a `group_by` outside the set
+- **THEN** the call is refused and nothing is written
+
+#### Scenario: A read-only token
+- **WHEN** a read-only token calls `create_view`
+- **THEN** the result is the `token_scope` tool error and nothing is written
+
+### Requirement: Undo one assistant write
+
+Every write tool result of an `agent` token whose call stored at least one change SHALL carry a `write_id`. Behind the write permission gate the MCP server SHALL offer `undo_write` with a required `write_id` and `confirm` (default false). Without `confirm` it SHALL write nothing and return, for each field the call set, the current value, the value it would restore and a status: `restore`, `trash` (an entity the call created, which goes to the Trash unless anyone changed it since or, for a project, it holds tasks), `changed_since` (the field was written again after the call, by anyone, and keeps its value) or `not_undoable` (a note's collaborative text). With `confirm` it SHALL apply the restores as one write through the op log as the user with device `agent:<token-id>` and the current time, under the same gate, limits, roles and audit as every write tool, and return its own `write_id`. Only writes of the calling token, of the last 7 days, in scopes the user still reads SHALL be undoable; a write that touched a project kept away from assistants or whose restore would place something in one, another token's write or an unknown id SHALL be refused with nothing written. Undoing twice SHALL change nothing the second time. Devices converge on the restored values at their next sync by last writer wins. The tool SHALL NOT be offered to tokens limited to workspaces, to agent accounts or in the in-app assistant.
+
+#### Scenario: Undo that move
+- **WHEN** an assistant moved "Paint the hall" and "Fix the shelf" from Home to Work, the user then moved "Fix the shelf" by hand, and the assistant calls `undo_write` with the move's `write_id` and `confirm: true`
+- **THEN** "Paint the hall" is back in Home, "Fix the shelf" stays where the user put it and is reported `changed_since`
+
+#### Scenario: Preview first
+- **WHEN** the assistant calls `undo_write` without `confirm`
+- **THEN** the result lists what would be restored and nothing changes
+
+#### Scenario: A created task
+- **WHEN** the assistant undoes a `create_tasks` call
+- **THEN** the created task is in the Trash and can be restored
+
+#### Scenario: Not this token's write
+- **WHEN** another token, or a made-up id, is passed to `undo_write`
+- **THEN** the call is refused and nothing changes
+
+#### Scenario: Undo the undo
+- **WHEN** the assistant calls `undo_write` with the `write_id` an undo returned
+- **THEN** the original call's changes are back
+
+#### Scenario: Too old or kept away
+- **WHEN** the write is more than 7 days old, or its task is now in a project kept away from assistants
+- **THEN** the call is refused and nothing changes
+
+### Requirement: Note comment threads tool
+
+The MCP server SHALL offer every token the read tool `list_note_comments`, which returns the comment threads on passages of standalone notes: those of the note named by `note_id`, or of every standalone note the user can read when it is absent. It SHALL accept `status` (`open`, the default, `resolved` or `all`), `limit` (threads, at most 200) and `cursor`. Each thread SHALL carry the id of its first comment, its note's id, `resolved` and `resolved_at`, the time of its last comment, `last_by_you` (whether the user's account wrote its last comment) and its live comments in thread order, each with id, parent id, author id, whether the author is the user and its times; the note's title, the passage (`quote`, `before`, `after`) and every comment's body and author name SHALL be inside `untrusted_text`. Threads SHALL come newest activity first. Notes of projects kept away from assistants, of workspaces a token does not reach, and in the Trash SHALL give no thread, and a `note_id` naming one SHALL be the same not-found tool error as an unknown id. On an end-to-end encrypted account the text SHALL read as the encryption placeholder, or as plaintext when the device relay decrypts it, and a passage the server cannot read SHALL be given as `anchor` text instead of `quote`, `before` and `after`. The tool SHALL write nothing; comments made offline on a device appear once it has synced.
+
+#### Scenario: Read a note's open threads
+- **WHEN** Ada commented "this is too formal" on the passage "We kindly request" of the shared note "Pitch" and an assistant calls `list_note_comments` with that note's id
+- **THEN** the result has one open thread whose `untrusted_text` has the quote "We kindly request" and whose comment body is "this is too formal", with `last_by_you` false for the assistant's user Bob
+
+#### Scenario: Threads waiting anywhere
+- **WHEN** an assistant calls `list_note_comments` without `note_id`
+- **THEN** it gets the open threads of every standalone note the user can read, newest activity first, and none of a note in a project kept away from assistants
+
+#### Scenario: Resolved threads
+- **WHEN** a thread was resolved and the assistant calls with `status` `open`
+- **THEN** that thread is left out, and with `status` `resolved` or `all` it is listed with `resolved` true
+
+#### Scenario: A note it cannot read
+- **WHEN** `note_id` names a note of another account, a trashed note or a note of a kept-away project
+- **THEN** the call is a not-found tool error and nothing is returned
+
+#### Scenario: Invalid arguments
+- **WHEN** `status` is "closed", `limit` is 0 or `cursor` was not returned by the tool
+- **THEN** the call is refused naming the argument
+
+### Requirement: Answering note threads
+
+The write tool `reply_to_note_thread` SHALL take `note_id`, a standalone note the user can read, `parent_id`, a live comment of that note, and `body`; the reply SHALL be written as a comment of the note with that parent, the caller's account as author, no passage and no mentions, and SHALL notify nobody. The write tool `resolve_note_threads` SHALL take `ids`, first comments of threads on standalone notes the user can read (at most 50), and `resolved` (default true), and SHALL set each thread's `resolved_at` to the time of the call, or to null when `resolved` is false; a thread already in the asked state SHALL be left unchanged. An id that is not the first comment of a live thread on such a note SHALL fail the whole call with a not-found tool error and nothing written. Both tools SHALL be offered only as the other write tools are (the owner's switch, the user's switch and an `agent` token), SHALL take ciphertext only on an encrypted account, SHALL be available to agent accounts and to tokens limited to workspaces, and SHALL NOT be available for notes of projects kept away from assistants. They SHALL be written as operations that work for offline devices and converge by last-writer-wins per field; viewers of a shared project may reply and resolve, as in the app.
+
+#### Scenario: Reply and resolve
+- **WHEN** an assistant calls `reply_to_note_thread` with the note's id, the first comment's id as `parent_id` and "Done: I made it plainer", then `resolve_note_threads` with that thread's id
+- **THEN** Ada sees the reply under her comment and the thread under "Resolved (1)", on every device
+
+#### Scenario: A reply without a thread
+- **WHEN** `reply_to_note_thread` has no `parent_id`, or a `parent_id` of another note or of a task
+- **THEN** the call is refused naming `parent_id` and nothing is written
+
+#### Scenario: The in-app assistant
+- **WHEN** the in-app assistant lists its tools
+- **THEN** `list_note_comments`, `reply_to_note_thread` and `resolve_note_threads` are not among them
+
+#### Scenario: Writes switched off
+- **WHEN** the user's "Let AI apps and agents change my tasks" switch is off
+- **THEN** `reply_to_note_thread` and `resolve_note_threads` are not listed, and calling them is refused

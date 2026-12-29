@@ -2,8 +2,7 @@
 // where it stands, in one place. Outline (its headings; a pick scrolls to one),
 // Connections (what it links to and what links to it), Versions (from the server's
 // history; a pick opens the versions dialog there) and Info (words, tasks, dates).
-// A column beside the note on a wide computer panel, over the note's end on a narrow one,
-// a sheet on a phone. Lazy chunk, loaded when Details is first shown.
+// Opened from the note's header, at every width (notes-sheets D5). Lazy chunk, loaded when Details is first shown.
 import { Suspense, useMemo, useState, type ReactNode } from 'react'
 import { lazy } from '../../lib/lazy'
 import { t } from '../../lib/i18n'
@@ -12,7 +11,7 @@ import { projectName, useLinkIndex, type Reference } from '../../lib/noteLinks'
 import { noteText, updatedOf } from '../../lib/noteList'
 import { tasksFromNote } from '../../lib/noteOrigins'
 import type { Note } from '../../lib/types'
-import { Dialog, SegmentedControl, Skeleton } from '../../ui'
+import { DESKTOP_HEADER_QUERY, Dialog, SegmentedControl, Skeleton, useMediaQuery } from '../../ui'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
 import { ReferenceRow } from '../LinkedReferences'
 import { useNoteVersions, useVersionAuthor } from './NoteVersionsDialog'
@@ -20,7 +19,6 @@ import { useNoteVersions, useVersionAuthor } from './NoteVersionsDialog'
 const NoteVersionsDialog = lazy(() => import('./NoteVersionsDialog'))
 
 type Tab = 'outline' | 'links' | 'versions' | 'info'
-export type DetailsPlace = 'column' | 'over' | 'sheet'
 
 /** The headings of the note's Markdown, levels 1 to 3, outside code fences. */
 export function headingsOf(markdown: string): { level: 1 | 2 | 3; text: string }[] {
@@ -154,27 +152,10 @@ function Body({ note, editable }: { note: Note; editable: boolean }) {
   )
 }
 
-export default function NoteDetails({ note, editable, place, onClose }: { note: Note; editable: boolean; place: DetailsPlace; onClose: () => void }) {
-  if (place === 'column') {
-    return (
-      <aside aria-label={t('Details')} className="note-details" data-details-place="column">
-        <Body note={note} editable={editable} />
-      </aside>
-    )
-  }
-  if (place === 'over') {
-    // Over the note's end, without a scrim: the note stays in reach; Escape closes it.
-    return (
-      <div className="note-details-over">
-        <aside aria-label={t('Details')} className="note-details" data-details-place="over"
-          onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); onClose() } }}>
-          <Body note={note} editable={editable} />
-        </aside>
-      </div>
-    )
-  }
+export default function NoteDetails({ note, editable, onClose }: { note: Note; editable: boolean; onClose: () => void }) {
+  const wide = useMediaQuery(DESKTOP_HEADER_QUERY)
   return (
-    <Dialog title={t('Details')} placement="sheet" onClose={onClose} testId="note-details">
+    <Dialog title={t('Details')} placement={wide ? 'side' : 'sheet'} onClose={onClose} testId="note-details">
       <Body note={note} editable={editable} />
     </Dialog>
   )

@@ -350,6 +350,15 @@ func (st *runState) assigneeMembers() ([]filter.Member, error) {
 			FROM project_members m JOIN users u ON u.id = m.user_id
 			WHERE m.project_id = ?`
 		args = []any{st.w.project}
+	} else if opsync.Reached(st.ctx) {
+		// This direct membership lookup must respect the same reach as
+		// Sync.List. Otherwise an assigned: warning discloses hidden members.
+		ids, err := json.Marshal(slices.Collect(maps.Keys(st.projects)))
+		if err != nil {
+			return nil, err
+		}
+		q += " AND m.project_id IN (SELECT value FROM json_each(?))"
+		args = append(args, string(ids))
 	}
 	return store.AppendRows(st.ctx, st.e.db, nil, func(row store.Scanner) (m filter.Member, err error) {
 		err = row.Scan(&m.UserID, &m.Name, &m.Email)

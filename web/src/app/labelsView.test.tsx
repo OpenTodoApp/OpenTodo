@@ -7,9 +7,10 @@ import { db } from '../lib/db'
 import { addLabel, createLabel } from '../lib/labels'
 import { createTask, resetDeviceId } from '../lib/ops'
 import type { Label } from '../lib/types'
-import { click, flush, key, render, spokenText, visibleText, waitFor } from '../ui/test-utils'
-import { LabelsView, duplicatePair, labelDropAt, labelMenuGroups } from './LabelsView'
-import { ActionMenu } from '../ui'
+import { click, flush, key, render, type, spokenText, visibleText, waitFor } from '../ui/test-utils'
+import { duplicatePair, labelDropAt, labelMenuGroups } from './LabelsView'
+import { LabelsView } from './LabelsPage'
+import { ActionMenu, loadCatalogue } from '../ui'
 
 beforeEach(async () => { await db.delete(); await db.open(); resetDeviceId() })
 
@@ -178,6 +179,22 @@ describe('label appearance (menus-one-order)', () => {
     const ops = await labelOps()
     expect(ops).toHaveLength(1)
     expect(ops[0]).toMatchObject({ field: 'color', value: '#14b8a6' })
+    await r.unmount()
+  })
+
+  it('picking an icon queues one op on the label and the row shows it (label-icons)', async () => {
+    await loadCatalogue()
+    const [errand] = await seed(['errand'])
+    const r = await openAppearance(errand)
+    await waitFor(() => document.querySelector('[data-icon-option="rocket"]') !== null, 'the icon picker')
+    const input = document.querySelector<HTMLInputElement>('[data-icon-picker] input[role="combobox"]')!
+    await type(input, 'rocket')
+    await waitFor(() => !!document.querySelector('[data-icon-option="rocket"][data-active]'), 'rocket active')
+    await key(input, 'Enter')
+    await waitFor(async () => (await db.labels.get(errand))?.icon === 'rocket', 'the icon written')
+    const ops = await labelOps()
+    expect(ops).toHaveLength(1)
+    expect(ops[0]).toMatchObject({ field: 'icon', value: 'rocket' })
     await r.unmount()
   })
 

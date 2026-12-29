@@ -12,11 +12,13 @@ card: shortcuts
 
 <picture><source srcset="images/shortcuts-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/shortcuts-light.webp" alt="The Keyboard shortcuts dialog open over the Today view."></picture>
 
-Shortcuts don't fire while you're typing in a field. Press <kbd>Esc</kbd> to leave the field first.
+Press <kbd>Esc</kbd> to leave a text field before using shortcuts.
 
 The typed character takes precedence. On non-Latin layouts, letter shortcuts can use their physical US key positions. On French AZERTY, use the top-row <kbd>1</kbd>–<kbd>4</kbd> positions without Shift to set priority.
 
-A key does one thing at a time: the shortcuts of where you are (the task panel, a board, the calendar, a list) win over the ones that work everywhere, so <kbd>1</kbd> sets the priority of the open task while the panel has focus and of the selected row otherwise. Every action's key is in its tooltip and menu item, and printed in the app with **Settings → Tasks → Keyboard → Show shortcut hints**. Touch-only phones and tablets show keys once a keyboard or mouse is used.
+Shortcuts for the focused panel or view take precedence over global shortcuts. Keys appear in tooltips, menus and with **Settings → Tasks → Keyboard → Show shortcut hints**. Touch-only devices show them once a keyboard or mouse is used.
+
+In an open menu, displayed shortcuts activate items directly. Up and Down move focus, Enter and Space select, and Escape closes. Unmatched letters move focus by name. With **Single-key shortcuts** off, type-ahead remains available.
 
 ## See them in the app
 
@@ -85,6 +87,7 @@ On a Mac, use <kbd>⌘</kbd> where this page says <kbd>Ctrl</kbd>, and <kbd>Opti
 | <kbd>g</kbd> then <kbd>Shift+P</kbd> | Go to All projects: every project with its health, find a project, archived projects |
 | <kbd>g</kbd> then <kbd>f</kbd> | Open New view: build a query, then save it as a view |
 | <kbd>g</kbd> then <kbd>v</kbd> | Go to Views: built-in views, saved views and dashboards |
+| <kbd>g</kbd> then <kbd>Shift+V</kbd> | Go to your start view: the screen this device opens on launch |
 | <kbd>g</kbd> then <kbd>d</kbd> | Go to the Calendar as Day (the sidebar opens it as last used) |
 | <kbd>g</kbd> then <kbd>w</kbd> | Go to the Calendar as Week |
 | <kbd>g</kbd> then <kbd>m</kbd> | Go to the Calendar as Month |
@@ -102,6 +105,8 @@ On a Mac, use <kbd>⌘</kbd> where this page says <kbd>Ctrl</kbd>, and <kbd>Opti
 | <kbd>g</kbd> then <kbd>Shift+W</kbd> | Go to Waiting: what is assigned to someone else or blocked |
 | <kbd>g</kbd> then <kbd>Shift+D</kbd> | Close the day: how it went, carry over what is left, a line for tomorrow |
 | <kbd>g</kbd> then <kbd>Shift+H</kbd> | Go to Habits: your habits, their last seven days and a check button, and the sidebar shows your habits (while Habits is on) |
+| <kbd>g</kbd> then <kbd>Shift+G</kbd> | Go to Goals (while Goals is on) |
+| <kbd>g</kbd> then <kbd>Shift+O</kbd> | Go to People (while People is on) |
 | <kbd>g</kbd> then <kbd>Shift+F</kbd> | Go to Focus: one task, a timer, a break when you need one |
 | <kbd>g</kbd> then <kbd>j</kbd> | Open today's note (while Daily notes is on) |
 | <kbd>g</kbd> then <kbd>e</kbd> | Go to Notes: every note with search, and the sidebar shows your notes |
@@ -149,6 +154,8 @@ On a Mac, use <kbd>⌘</kbd> where this page says <kbd>Ctrl</kbd>, and <kbd>Opti
 | <kbd>Shift+↑</kbd> | Extend the ticked range up |
 | <kbd>Ctrl+A</kbd> / <kbd>⌘+A</kbd> | Once something is ticked: tick every task in the list |
 | <kbd>.</kbd> | Actions for the ticked tasks (or the selected one): complete, priority, labels, date, move, assign, Trash |
+| <kbd>t</kbd> | Give the selected task, or the ticked tasks, a date (type fri, 3/11 or pick a day; Enter) |
+| <kbd>Shift+M</kbd> | Move the selected task, or the ticked tasks, to a project (type to find, Enter) |
 | <kbd>Shift+N</kbd> | Defer the selected task: type its start date, Enter |
 | <kbd>Shift+E</kbd> | Toggle This Evening on the selected task |
 | <kbd>s</kbd> | Schedule the selected task: Day view in placement mode |

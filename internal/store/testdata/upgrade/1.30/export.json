@@ -1,0 +1,321 @@
+{
+  "attachments": [
+    {
+      "author_id": "a6441f7d-0c54-4972-a26b-ef98cb194b8d",
+      "comment_id": null,
+      "created_at": 1798295223379,
+      "deleted_at": null,
+      "encrypted": false,
+      "id": "bc456d98-305a-41e6-93b9-223181e4d8e9",
+      "mime": "text/plain",
+      "name": "notes.txt",
+      "sha256": "65bd291e71718822959a61fbd34349420e84e0bb586ed2a551bf9142a229e928",
+      "size": 46,
+      "task_id": "175e27a2-8945-40c1-8c4b-128eaf242d1b",
+      "uploaded_at": 1798295223379,
+      "url": null
+    }
+  ],
+  "comments": [
+    {
+      "author_id": "a6441f7d-0c54-4972-a26b-ef98cb194b8d",
+      "body": "Use the **sharp** shears.",
+      "created_at": 1798295223367,
+      "deleted_at": null,
+      "edited_at": null,
+      "id": "208a83cd-0ee6-4ed1-a048-e8b259581687",
+      "mentions": [],
+      "my_reactions": [],
+      "parent_id": null,
+      "reactions": {
+        "check": [],
+        "eyes": [],
+        "heart": [],
+        "party": [],
+        "question": [],
+        "thumbs_up": []
+      },
+      "task_id": "175e27a2-8945-40c1-8c4b-128eaf242d1b"
+    },
+    {
+      "author_id": "a6441f7d-0c54-4972-a26b-ef98cb194b8d",
+      "body": "Train or car?",
+      "created_at": 1798295223373,
+      "deleted_at": null,
+      "edited_at": null,
+      "id": "2ecdc250-b59d-4b1b-b29a-1ab5aca265fa",
+      "mentions": [],
+      "my_reactions": [],
+      "parent_id": null,
+      "reactions": {
+        "check": [],
+        "eyes": [],
+        "heart": [],
+        "party": [],
+        "question": [],
+        "thumbs_up": []
+      },
+      "task_id": "affa966f-5664-4af5-9f4e-5335e7f73b0d"
+    }
+  ],
+  "encryption": null,
+  "exportedAt": "2026-12-26T14:27:03Z",
+  "fields": [],
+  "format": "opentodo-export",
+  "forms": [],
+  "frames": [],
+  "goal_links": [],
+  "goal_metric_entries": [],
+  "goals": [],
+  "habit_tallies": [],
+  "labels": [
+    {
+      "color": "#16a34a",
+      "created_at": 1798295223307,
+      "id": "97524a00-f8fa-45a5-9c1e-2e58c45b305d",
+      "name": "Home",
+      "position": 1798295223307
+    },
+    {
+      "color": "#2563eb",
+      "created_at": 1798295223310,
+      "id": "9e0b7a29-3545-4d50-90c3-77ddb531442e",
+      "name": "Work",
+      "position": 1798295223310
+    }
+  ],
+  "memory": [],
+  "notes": [],
+  "objectives": [],
+  "places": [],
+  "project_prefs": [],
+  "projects": [
+    {
+      "aisles": false,
+      "color": "#65a30d",
+      "created_at": 1798295223313,
+      "flow_mode": "",
+      "id": "f66fecd8-38e3-43eb-b401-8b715b58017f",
+      "name": "Garden",
+      "no_next_action": false,
+      "position": 1798295223313,
+      "reusable": false,
+      "status": "active"
+    },
+    {
+      "aisles": false,
+      "color": "#9333ea",
+      "created_at": 1798295223316,
+      "flow_mode": "",
+      "id": "b16296bf-4ed8-4610-bd88-03292c6b2f6d",
+      "name": "Shared plans",
+      "no_next_action": false,
+      "owner_id": "a6441f7d-0c54-4972-a26b-ef98cb194b8d",
+      "position": 1798295223316,
+      "reusable": false,
+      "role": "owner",
+      "status": "active"
+    }
+  ],
+  "reminders": [
+    {
+      "created_at": 1798295223352,
+      "deleted_at": null,
+      "delivered_at": null,
+      "dismissed_at": null,
+      "fire_at": 1795255200000,
+      "id": "37c8e853-a30e-4fbb-87ae-41c1fa7e78e4",
+      "kind": "relative",
+      "offset_minutes": 30,
+      "task_id": "8a629147-d31a-47f8-a917-0bb853f34f05"
+    }
+  ],
+  "resurface": [],
+  "review": [],
+  "rules": [],
+  "sections": [
+    {
+      "aisle": null,
+      "color": null,
+      "created_at": 1798295223319,
+      "flow_mode": "",
+      "icon": null,
+      "id": "80453a1f-7f2e-427a-b04f-e0370743c395",
+      "name": "To do",
+      "position": 1798295223319,
+      "project_id": "f66fecd8-38e3-43eb-b401-8b715b58017f"
+    },
+    {
+      "aisle": null,
+      "color": null,
+      "created_at": 1798295223322,
+      "flow_mode": "",
+      "icon": null,
+      "id": "35b24752-ffb9-4116-8e07-6a9932ac14f3",
+      "name": "Doing",
+      "position": 1798295223322,
+      "project_id": "f66fecd8-38e3-43eb-b401-8b715b58017f"
+    }
+  ],
+  "slots": [],
+  "tasks": [
+    {
+      "appends": [],
+      "created_at": 1798295223326,
+      "created_by": "a6441f7d-0c54-4972-a26b-ef98cb194b8d",
+      "description": "Before the frost.\n\n- gloves\n- shears",
+      "due": {
+        "date": "2026-11-20"
+      },
+      "energy": null,
+      "fields": {},
+      "id": "175e27a2-8945-40c1-8c4b-128eaf242d1b",
+      "labels": [
+        "97524a00-f8fa-45a5-9c1e-2e58c45b305d"
+      ],
+      "origin": null,
+      "position": 1798295223326,
+      "priority": 1,
+      "project_id": "f66fecd8-38e3-43eb-b401-8b715b58017f",
+      "rotation": [],
+      "section_id": "80453a1f-7f2e-427a-b04f-e0370743c395",
+      "sector": null,
+      "title": "Prune the roses"
+    },
+    {
+      "appends": [],
+      "created_at": 1798295223330,
+      "created_by": "a6441f7d-0c54-4972-a26b-ef98cb194b8d",
+      "due": {
+        "date": "2026-11-21",
+        "time": "09:30"
+      },
+      "energy": null,
+      "fields": {},
+      "id": "8a629147-d31a-47f8-a917-0bb853f34f05",
+      "labels": [
+        "97524a00-f8fa-45a5-9c1e-2e58c45b305d",
+        "9e0b7a29-3545-4d50-90c3-77ddb531442e"
+      ],
+      "origin": null,
+      "position": 1798295223330,
+      "priority": 2,
+      "project_id": "f66fecd8-38e3-43eb-b401-8b715b58017f",
+      "rotation": [],
+      "section_id": "35b24752-ffb9-4116-8e07-6a9932ac14f3",
+      "sector": null,
+      "title": "Water the raised beds"
+    },
+    {
+      "appends": [],
+      "created_at": 1798295223333,
+      "created_by": "a6441f7d-0c54-4972-a26b-ef98cb194b8d",
+      "energy": null,
+      "fields": {},
+      "id": "b9cd32ca-168a-4178-9163-be703b49918b",
+      "origin": null,
+      "parent_id": "175e27a2-8945-40c1-8c4b-128eaf242d1b",
+      "position": 1798295223333,
+      "priority": 4,
+      "project_id": "f66fecd8-38e3-43eb-b401-8b715b58017f",
+      "rotation": [],
+      "sector": null,
+      "title": "Buy gloves"
+    },
+    {
+      "appends": [],
+      "created_at": 1798295223336,
+      "created_by": "a6441f7d-0c54-4972-a26b-ef98cb194b8d",
+      "due": {
+        "date": "2026-11-10"
+      },
+      "energy": null,
+      "fields": {},
+      "id": "ba360109-86d2-470f-8a97-439f61e78247",
+      "origin": null,
+      "position": 1798295223336,
+      "priority": 3,
+      "recurrence": "every day",
+      "rotation": [],
+      "sector": null,
+      "title": "Check the greenhouse"
+    },
+    {
+      "appends": [],
+      "completed_at": 1762000000000,
+      "completed_by": "a6441f7d-0c54-4972-a26b-ef98cb194b8d",
+      "created_at": 1798295223339,
+      "created_by": "a6441f7d-0c54-4972-a26b-ef98cb194b8d",
+      "energy": null,
+      "fields": {},
+      "id": "76477433-2974-4e55-883d-137d2acc4ecb",
+      "origin": null,
+      "position": 1798295223339,
+      "priority": 4,
+      "rotation": [],
+      "sector": null,
+      "title": "Order seeds"
+    },
+    {
+      "appends": [],
+      "created_at": 1798295223342,
+      "created_by": "a6441f7d-0c54-4972-a26b-ef98cb194b8d",
+      "deleted_at": 1798295223351,
+      "energy": null,
+      "fields": {},
+      "id": "6b63e661-9456-45f5-8221-acd7f1285e6e",
+      "origin": null,
+      "position": 1798295223342,
+      "priority": 4,
+      "rotation": [],
+      "sector": null,
+      "title": "Old idea"
+    },
+    {
+      "appends": [],
+      "created_at": 1798295223344,
+      "created_by": "a6441f7d-0c54-4972-a26b-ef98cb194b8d",
+      "due": {
+        "date": "2026-12-01"
+      },
+      "energy": null,
+      "fields": {},
+      "id": "affa966f-5664-4af5-9f4e-5335e7f73b0d",
+      "origin": null,
+      "position": 1798295223344,
+      "priority": 2,
+      "project_id": "b16296bf-4ed8-4610-bd88-03292c6b2f6d",
+      "rotation": [],
+      "sector": null,
+      "title": "Plan the trip"
+    }
+  ],
+  "themes": [],
+  "time_entries": [
+    {
+      "created_at": 1798295223385,
+      "deleted_at": null,
+      "device_id": "server:479d8410",
+      "ended_at": 1762001800000,
+      "id": "e72702d3-8e3c-4a2d-900e-639ad33e11c2",
+      "note": "",
+      "started_at": 1762000000000,
+      "task_id": "8a629147-d31a-47f8-a917-0bb853f34f05",
+      "user_id": "a6441f7d-0c54-4972-a26b-ef98cb194b8d"
+    }
+  ],
+  "userId": "a6441f7d-0c54-4972-a26b-ef98cb194b8d",
+  "user_prefs": [],
+  "version": 1,
+  "views": [],
+  "workspaces": [
+    {
+      "color": "",
+      "default": true,
+      "icon": "",
+      "id": "f2430203-d875-897e-a0ef-4b761eef788f",
+      "name": "Personal",
+      "role": "owner"
+    }
+  ]
+}

@@ -159,3 +159,35 @@ describe('undo store (4.1)', () => {
     expect((await db.tasks.get(copy.id))!.deleted_at).not.toBeNull()
   })
 })
+
+// OpenSpec change wont-do, task 1.1.
+describe("won't do (wont-do)", () => {
+  it('closes the task and its open subtasks as skipped in one batch, and Undo reopens them', async () => {
+    const parent = await createTask({ title: 'Repaint the fence' })
+    const a = await createSubtask(parent, 'Buy paint')
+    const b = await createSubtask(parent, 'Sand it')
+    await db.outbox.clear()
+    const r = await applyBulk([parent], { kind: 'wont-do' })
+    expect(r.label).toBe("1 task marked Won't do")
+    for (const id of [parent, a, b]) expect(await db.tasks.get(id)).toMatchObject({ skipped: true })
+    for (const id of [parent, a, b]) expect((await db.tasks.get(id))!.completed_at).not.toBeNull()
+    expect((await outboxStamps()).size).toBe(1)
+    await undoBatch(r.undoId!)
+    for (const id of [parent, a, b]) expect(await db.tasks.get(id)).toMatchObject({ completed_at: null, skipped: false })
+  })
+
+  it('skips the current occurrence of a recurring task instead of closing it', async () => {
+    const series = await createTask({ title: 'Weekly', due: { date: '2026-12-28' }, recurrence: 'every monday' })
+    await applyBulk([series], { kind: 'wont-do' }, { today: '2026-12-28' })
+    expect(await db.tasks.get(series)).toMatchObject({ completed_at: null, due: { date: '2027-01-04' } })
+    expect(await db.tasks.get(occurrenceId(series, '2026-12-28'))).toBeUndefined()
+  })
+
+  it('reopen clears the mark', async () => {
+    const id = await createTask({ title: 'Call Anna' })
+    await applyBulk([id], { kind: 'wont-do' })
+    const r = await applyBulk([id], { kind: 'complete' })
+    expect(r.label).toBe('1 task reopened')
+    expect(await db.tasks.get(id)).toMatchObject({ completed_at: null, skipped: false })
+  })
+})

@@ -35,22 +35,12 @@ func (s *Server) handleFeed(w http.ResponseWriter, r *http.Request) {
 	}
 	project := q.Get("project")
 	open := func(upTo int64) (*opsync.FeedReader, error) { return s.sync.FeedReader(ctx, uid, project, upTo) }
-	f := feedFilter{actor: q.Get("actor"), kinds: kinds, from: math.MinInt64, to: math.MaxInt64}
+	f := feedFilter{Actor: q.Get("actor"), Kinds: kinds, From: math.MinInt64, To: math.MaxInt64}
 	s.writeFeedPage(w, r, uid, open, f, limit)
 }
 
-// feedFilter is what a feed page keeps: events by actor (when set), of a
-// category in kinds (when not empty), from..to inclusive.
-type feedFilter struct {
-	actor    string
-	kinds    map[string]bool
-	from, to int64
-}
-
-func (f feedFilter) keeps(e activity.Event) bool {
-	return (f.actor == "" || e.Actor == f.actor) && (len(f.kinds) == 0 || f.kinds[activity.FeedKindOf(e.Kind)]) &&
-		e.TS >= f.from && e.TS <= f.to
-}
+// feedFilter is what a feed page keeps (opsync.FeedFilter).
+type feedFilter = opsync.FeedFilter
 
 // feedKinds parses a comma-separated list of feed categories (empty: all),
 // answering 400 for an unknown one.
@@ -112,59 +102,7 @@ func (s *Server) writeFeedPage(w http.ResponseWriter, r *http.Request, uid strin
 	writeJSON(w, http.StatusOK, resp)
 }
 
-// feedPage computes one page of a feed (server-query-costs): it reads the
-// reader's entities newest first, a few more each round, until the events
-// known for certain (those at or after the reader's bound) fill the page and
-// show whether another follows. The result is the page that deriving every
-// project's whole history would give.
+// feedPage computes one page of a feed (opsync.FeedPage).
 func feedPage(ctx context.Context, open func(upTo int64) (*opsync.FeedReader, error), f feedFilter, cursor string, limit int) ([]activity.Event, string, map[string]string, error) {
-	upTo, curTS, curID := f.to, int64(0), ""
-	if cursor != "" {
-		var err error
-		if curTS, curID, err = activity.ParseCursor(cursor); err != nil {
-			return nil, "", nil, err
-		}
-		// An event at or before the cursor starts at an op at or before it.
-		upTo = min(upTo, curTS)
-	}
-	reader, err := open(upTo)
-	if err != nil {
-		return nil, "", nil, err
-	}
-	projectOf := map[string]string{}
-	var events []activity.Event
-	for n := limit + 1; ; n *= 2 {
-		byProject, bound, done, err := reader.Next(ctx, n)
-		if err != nil {
-			return nil, "", nil, err
-		}
-		for pid, ops := range byProject {
-			for _, e := range activity.Derive(toActivityOps(ops), nil) {
-				if !f.keeps(e) {
-					continue
-				}
-				projectOf[e.ID] = pid
-				events = append(events, e)
-			}
-		}
-		// Every entity left has its latest op before bound: none before from
-		// can add an event.
-		if done || bound < f.from {
-			break
-		}
-		known := 0
-		for _, e := range events {
-			if e.TS >= bound && (cursor == "" || activity.Before(e, curTS, curID)) {
-				known++
-			}
-		}
-		// More than a page of certain events after the cursor: the page and
-		// whether another follows are all among them (they sort first).
-		if known > limit {
-			break
-		}
-	}
-	activity.Newest(events)
-	page, next, err := activity.Page(events, cursor, limit)
-	return page, next, projectOf, err
+	return opsync.FeedPage(ctx, open, f, cursor, limit)
 }

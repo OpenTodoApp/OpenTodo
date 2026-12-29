@@ -115,14 +115,33 @@ class Prefs(context: Context) {
     /** The project a Project widget shows (android-project-widget D2): this home screen's choice, never synced; null removes it. */
     fun widgetProject(widgetId: Int): String? = p.getString("widgetProject:$widgetId", null)
 
-    fun setWidgetProject(widgetId: Int, projectId: String?) =
-        p.edit().apply { if (projectId == null) remove("widgetProject:$widgetId") else putString("widgetProject:$widgetId", projectId) }.apply()
+    /** Null follows All workspaces. Store explicit ids under the same prefix so sign-out clears both. */
+    fun widgetWorkspaces(widgetId: Int): Set<String>? = p.getStringSet("widgetProject:workspaces:$widgetId", null)
+
+    fun setWidgetProject(widgetId: Int, projectId: String?, workspaces: Set<String>? = null) =
+        p.edit().putString("widgetProject:$widgetId", projectId)
+            .putStringSet("widgetProject:workspaces:$widgetId", workspaces).apply()
 
     /** Every Project widget's choice (WidgetStore.clear: signing out). */
     fun clearWidgetProjects() = p.edit().apply { p.all.keys.filter { it.startsWith("widgetProject:") }.forEach { remove(it) } }.apply()
 
     /** Per-widget theme override (android-widget-theme): system (default), light, or dark. */
     fun widgetTheme(widgetId: Int): WidgetTheme = WidgetTheme.parse(p.getString("widgetTheme:$widgetId", null))
+
+    /** A widget's side and the account's theme colours it wears (glow-and-widget-colours D2). */
+    fun widgetLook(widgetId: Int): WidgetLook = WidgetLook(widgetTheme(widgetId), WidgetTheme.appColours(theme), widgetOpacity(widgetId))
+
+    /** calendar-widget-titles D4: how solid a widget's background is, in percent (100: as it always was). */
+    fun widgetOpacity(widgetId: Int): Int = p.getInt("widgetOpacity:$widgetId", 100).coerceIn(0, 100)
+
+    fun setWidgetOpacity(widgetId: Int, percent: Int) =
+        p.edit().apply { if (percent >= 100) remove("widgetOpacity:$widgetId") else putInt("widgetOpacity:$widgetId", percent.coerceIn(0, 100)) }.apply()
+
+    /** calendar-widget-titles D3: whether a Calendar widget lists the tasks completed on each day. */
+    fun calendarCompleted(widgetId: Int): Boolean = p.getBoolean("calendarCompleted:$widgetId", false)
+
+    fun setCalendarCompleted(widgetId: Int, on: Boolean) =
+        p.edit().apply { if (!on) remove("calendarCompleted:$widgetId") else putBoolean("calendarCompleted:$widgetId", true) }.apply()
 
     fun setWidgetTheme(widgetId: Int, theme: WidgetTheme) =
         p.edit().apply {

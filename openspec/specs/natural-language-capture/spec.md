@@ -652,6 +652,20 @@ Numeric dates SHALL be read in the order of the user's date format (OpenSpec `da
 ### Requirement: Quick add tools on a phone
 The phone's quick-add sheet SHALL show, under the line, a row of neutral chips for the attributes the line sets, each with a control that keeps its words as text, followed by a dashed placeholder chip for the project and for the label when the line sets none; and a tool row with buttons for a date, a priority, a label, an estimate and a project, then a Notes tool, and a send button. A tool button or a placeholder chip SHALL start that attribute's token at the end of the line (`#` for a project, `@` for a label, `p` for a priority, `+` for an estimate), keeping the keyboard up and the field focused, and opening the suggestions for `#` and `@`. The date tool SHALL instead open a date picker as a bottom sheet above the keyboard, with the field keeping focus; choosing a day, and optionally a time or no time, SHALL write the date into the line as words the parser reads back as exactly that date ("tomorrow 17:00", "Fri 28 Nov"; the ISO date only where no worded form reads back), so the date chip and the saved task come from parsing exactly as a typed date does, and SHALL replace the line's existing due date rather than add a second; clearing the picker SHALL remove that date from the line. The Notes tool SHALL open the notes field of "A wrapping line and notes in quick add" and move the caret into it with the keyboard up, and SHALL show as pressed while that field is open. The send button SHALL add the task exactly as Enter does. After a task, or a confirmed pasted list, is added from the sheet, the sheet SHALL stay open with its field empty and focused, so the next task can be typed at once, and a polite status SHALL announce that the task was added; the sheet SHALL close only when the user closes it (a tap outside, a drag down, Escape or the system Back). The sheet SHALL add tasks offline through the same local operation as every quick add.
 
+In a list that gives a new task a day (Today its today, Upcoming its tomorrow), the sheet SHALL show that day from the start as a set date chip, worded as the chip of that day typed in the line, with a control that removes it, and its field's hint SHALL be the list's own hint from 768 px ("Add a task for today…", "Add a task for tomorrow…"). A due date or a start the line sets SHALL take the chip's place. Removing the chip, or Clear in the date picker while the chip shows, SHALL add the next task without the list's day and SHALL bring back the hint "Add a task…" and the one-tap dates; the chip SHALL return once that task is added or the sheet is opened again. The set chips and the dashed chips SHALL share one height, 44 px on a touch screen, and differ only in fill and border, so the row does not move when a chip changes kind.
+
+#### Scenario: Today's day in the sheet
+- **WHEN** the user opens the sheet in Today and sends `Call Anna`
+- **THEN** before sending, the field read "Add a task for today…" and a set date chip read today, with no dashed Today, Tomorrow and Next week chips; the task is due today
+
+#### Scenario: Remove the list's day
+- **WHEN** the user opens the sheet in Today, removes the date chip and sends `Call Anna`
+- **THEN** "Call Anna" is added with no due date, the dashed date chips showed after the removal, and the sheet shows today's chip again for the next task
+
+#### Scenario: A typed date replaces the list's day
+- **WHEN** the user opens the sheet in Today and types `Call Anna tomorrow`
+- **THEN** the chip row shows one date chip, reading tomorrow
+
 #### Scenario: Start a project from the tool row
 - **WHEN** the user has typed `Buy primer` in the phone's sheet and taps the project tool
 - **THEN** the line reads `Buy primer #`, the field keeps focus with the keyboard up, and the project suggestions are open
@@ -1275,3 +1289,262 @@ Every quick add with a tool row (the phone's sheet, a list's quick add line and 
 #### Scenario: No offset without a due
 - **WHEN** the line reads `Call the plumber` and the user opens the reminder choices
 - **THEN** only Tomorrow 09:00 and Custom… are offered
+
+### Requirement: Catalan capture
+The parser SHALL bundle Catalan. It SHALL activate Catalan when the interface language is Catalan, for a browser preference such as ca-ES, or for a device quick-add override containing ca, retain English, and offer the native name Català in quick-add settings. Parsing SHALL work offline and store resolved task values through the existing operation and convergence rules.
+
+#### Scenario: Catalan date and time
+- **WHEN** today is 2026-10-09, Catalan is active and the line is Trucar al dentista demà a les 15:30
+- **THEN** the title is Trucar al dentista and the due date is 2026-10-10 at 15:30
+
+#### Scenario: Elided month only next to a day
+- **WHEN** Catalan is active and the line is Viatge 3 d’octubre a les 9
+- **THEN** the title is Viatge and the task is due on the next 3 October at 09:00
+- **AND** the line Pagar factures d’octubre keeps its whole text as the title with no due date
+
+#### Scenario: Repeats and reminders
+- **WHEN** Catalan is active and the line is Gimnàs cada dilluns i dijous, or Trucar demà recorda-m’ho 30 minuts abans
+- **THEN** the first repeats every Monday and Thursday, and the second is due tomorrow with a reminder 30 minutes before
+
+#### Scenario: Someday in Catalan
+- **WHEN** Catalan is active and the line is Aprendre a navegar més endavant
+- **THEN** the title is Aprendre a navegar and the task is parked in Someday
+
+#### Scenario: Parity
+- **WHEN** the shared Catalan vectors are parsed by TypeScript and Go with the same reference date and languages
+- **THEN** both produce identical titles, dates, recurrence rules, reminders and deadlines
+
+### Requirement: Simplified Chinese without spaces
+Quick add SHALL read Simplified Chinese when `zh` is among the active languages, without spaces between words: relative days (今天, 明天, 后天, 大后天), weekdays with 下/这/本, month-day dates with an optional year, times with 上午/下午/晚上/中午 and 点/半/分, "N units later" (N天后), next week and next month, repeats (每天, 每周X, 每个工作日, 每N周, 每月N号, 每年), a date followed by 前 as the deadline, 截止 before a date, 今晚 as this evening, 有空的时候 as someday, with Chinese numerals and full-width digits. The recognised words SHALL leave the title without leaving a space between Chinese characters. A bare hour from 1 to 6 without a part of the day SHALL be in the afternoon; 一点 alone, past-week phrases (上周X), 昨天 and a passed 这周X SHALL stay text. The reader SHALL be downloaded only when `zh` is active and SHALL add nothing to the first load. Server-side quick add (API, email, CLI) MAY keep reading English for `zh`.
+
+#### Scenario: Meeting tomorrow afternoon
+- **WHEN** Chinese is active and the user types `明天下午3点开会`
+- **THEN** the task is titled 开会 and is due tomorrow at 15:00, with one due chip over 明天下午3点
+
+#### Scenario: Repeating run
+- **WHEN** the user types `每周一三五跑步`
+- **THEN** the task 跑步 repeats every Monday, Wednesday and Friday
+
+#### Scenario: Deadline
+- **WHEN** the user types `周五前交方案`
+- **THEN** the task 交方案 has Friday as its deadline and no due date
+
+#### Scenario: Ordinary words
+- **WHEN** the user types `早一点出门`
+- **THEN** nothing is recognised and the title stays 早一点出门
+
+#### Scenario: Not for others
+- **WHEN** Chinese is not among the active languages
+- **THEN** the reader is never downloaded and `明天买牛奶` stays text
+
+### Requirement: Keep dates in titles
+Settings → Capture → Quick add SHALL offer "Keep dates in titles", off by default, stored on the device with the other quick-add settings and never synced, shown while parsing is on. With it on, a line read with quick-add syntax on that device (quick add, the native quick add, Search's Add as a task, Make tasks, the Android notification's reply, a typed subtask) SHALL keep the words of its recognised due date in the title, as typed, and SHALL still set the due date; every other recognised attribute SHALL leave the title as before (GitHub issue #3432). It changes only how the line is read, so it needs no connection and nothing to converge.
+
+#### Scenario: Date kept
+- **WHEN** the setting is on and the user adds "22 December Fix the car p1"
+- **THEN** the task "22 December Fix the car" is due on 22 December with priority 1
+
+#### Scenario: Off by default
+- **WHEN** the setting was never changed and the user adds "22 December Fix the car"
+- **THEN** the task "Fix the car" is due on 22 December
+
+### Requirement: Counts written as words
+
+Wherever quick add reads a count (after "in", in a recurrence phrase, in a reminder phrase), it SHALL also read the numbers two to twelve written as words in the active languages that define them, as the same count. A count word that no unit follows SHALL stay in the title. The web parser and the server's parser SHALL read the same words.
+
+#### Scenario: French in two weeks
+
+- **WHEN** someone with French active types "Appeler le notaire dans deux semaines" on 25 December 2026
+- **THEN** the task is titled "Appeler le notaire" and due 8 January 2027
+
+#### Scenario: A count word without a unit
+
+- **WHEN** someone types "Buy two apples"
+- **THEN** the title is "Buy two apples" and the task has no date
+
+### Requirement: Vocabularies load with their language
+The web app's first load SHALL carry only the English quick-add vocabulary. Every other vocabulary SHALL be loaded on demand, once, when its language is among the active quick-add languages, starting when the app shell opens and whenever the quick-add languages are resolved. While a vocabulary is still loading, a line SHALL be read with the vocabularies already loaded, English always; the language SHALL read from the next line on. Settings SHALL list and keep every language with a vocabulary whether or not it is loaded, and a language's numeric date order SHALL not wait for its vocabulary. The vocabularies SHALL stay available offline once the app is installed.
+
+#### Scenario: Only the languages in use are downloaded
+- **WHEN** a person's quick-add languages are Italian and English
+- **THEN** the Italian vocabulary is downloaded after the shell opens and no other language's vocabulary is
+
+#### Scenario: Ready by the first line
+- **WHEN** the interface language is German and the person opens quick add after the app has loaded
+- **THEN** `Zahnarzt morgen um 15 Uhr` is due tomorrow at 15:00
+
+#### Scenario: English while loading
+- **WHEN** the German vocabulary has not loaded yet and a line is read
+- **THEN** English phrases in the line are recognised and nothing fails
+
+### Requirement: Now at the end of a line
+The parser SHALL read a now word (English `now` or `right now`, or its bundled equivalent in each active language) as the current minute on the current calendar day when it is the last word of the title: after it the line SHALL hold only other recognised attributes (a project, labels, a priority, an estimate, a link, an assignee) or nothing. A now word followed by a title word, quoted text or a phrase left as text SHALL stay in the title. The due date SHALL be the calendar day of now, which is the logical today, or the day after it while the wall clock is before the day start; "A time already past today means tomorrow" SHALL NOT move it, and a dialog for one day SHALL NOT move it to that day. A line that also names a date, a time or a recurrence SHALL keep the now word as text. Without a reference time (a caller that passes none) the word SHALL stay in the title. Parsing stays pure and offline: now comes from the device, and the result is the usual floating `{date, time}` due, written and converged like any created task.
+
+#### Scenario: Now at the end
+- **WHEN** it is 16:05 on 2026-10-09 and the user enters `Call Anna now`
+- **THEN** the title is `Call Anna` and the task is due `{date: "2026-10-09", time: "16:05"}`, shown in Today
+
+#### Scenario: Typed in the Inbox
+- **WHEN** the user enters `Call Anna now` in the Inbox at 16:05 on 2026-10-09
+- **THEN** the task stays in the Inbox and is due today at 16:05, so Today lists it too
+
+#### Scenario: Attributes after it
+- **WHEN** it is 16:05 on 2026-10-09 and the user enters `Call Anna now #Work p1`
+- **THEN** the title is `Call Anna`, in project Work with priority 1, due `{date: "2026-10-09", time: "16:05"}`
+
+#### Scenario: Not at the end
+- **WHEN** the user enters `Now playing` or `Call now about the bill`
+- **THEN** the title keeps every word and the task has no due date
+
+#### Scenario: With another date or time
+- **WHEN** the user enters `Call Anna tomorrow now` or `Call Anna at 5pm now`
+- **THEN** the task is due tomorrow, or at 17:00, and `now` stays in the title
+
+#### Scenario: Before the day start
+- **WHEN** the day start is 04:00 and it is 01:00 on Saturday 2026-10-10, so the logical today is Friday 2026-10-09, and the user enters `Take pills now`
+- **THEN** the task is due `{date: "2026-10-10", time: "01:00"}`
+
+#### Scenario: Another language
+- **WHEN** it is 16:05 on 2026-10-09, Italian is active and the user enters `Chiamare Anna adesso`
+- **THEN** the title is `Chiamare Anna` and the task is due `{date: "2026-10-09", time: "16:05"}`
+
+### Requirement: Spoken projects and labels at the end of a line
+The parser SHALL read a project word (English `project`, or its bundled equivalent in each active language) followed by the full name of an existing, non-archived, non-deleted project as that project, as `#name` would, and a label word (English `label` or `tag`, or a bundled equivalent) followed by the full name of an existing, non-deleted label of the account as that label. The name SHALL be compared ignoring case, accents, spaces, dashes, underscores and closing punctuation, SHALL be up to six words with the longest name that fits first, and SHALL never be a prefix. Like a now word, the phrase SHALL count only after the last title word: after it the line SHALL hold only other recognised attributes, dates and times, or nothing; a phrase followed by a title word or quoted text, a name that fits no project or label, and every phrase on a line read without the account's labels (for a label) SHALL stay in the title. A `#name` on the line SHALL win over a spoken project, and a spoken label already typed as `@name` SHALL not be added twice. Its words SHALL leave the title and show the project's or label's chip, which can be dismissed like any other. Parsing stays pure and offline, and the web and server parsers SHALL agree, checked by the shared vectors.
+
+#### Scenario: Dictated line
+- **WHEN** a project "Home" and a label "urgent" exist and the user dictates `Buy milk, project home. label urgent`
+- **THEN** the task is titled `Buy milk,` in project Home with the label "urgent"
+
+#### Scenario: A name of several words
+- **WHEN** a project "Move house" exists and the user enters `Pack boxes project move house`
+- **THEN** the title is `Pack boxes` and the task is in "Move house"
+
+#### Scenario: Ordinary titles stay text
+- **WHEN** the user enters `Write the project Home plan` or `Print the label for the box`
+- **THEN** the title keeps every word and no project or label is set
+
+#### Scenario: Unknown or partial names stay text
+- **WHEN** no project is named "Garden" and the user enters `Call Anna project Garden`, or `Read project Hom` while "Home" exists
+- **THEN** the title keeps every word and the task goes to the context's default project
+
+#### Scenario: Another language
+- **WHEN** Italian is active and the user enters `Comprare il latte progetto Home etichetta urgent`
+- **THEN** the title is `Comprare il latte`, in project Home with the label "urgent"
+
+#### Scenario: Dates and now after it
+- **WHEN** it is 16:05 on 2026-10-09 and the user enters `Call the bank project Home tomorrow`, or `Call Anna now project Home`
+- **THEN** the first is due 2026-10-10 and the second today at 16:05, both in project Home with their words out of the title
+
+### Requirement: Dotted time after a date
+A dotted time `H.MM` (hours 0 to 23, minutes 00 to 59) directly after a date phrase SHALL set the due time, as `H:MM` does, without an "at" word. Elsewhere a dotted number SHALL keep today's rule: it is a time only after an "at" word or with an hour word, and otherwise stays in the title. The TypeScript parser and the Go port SHALL agree on shared vectors.
+
+#### Scenario: After a date
+- **WHEN** it is 10:00 on 2026-10-09 and the user enters `Task XYZ today 17.00`
+- **THEN** the title is `Task XYZ` and the task is due `{date: "2026-10-09", time: "17:00"}`
+
+#### Scenario: After tomorrow
+- **WHEN** the user enters `Call mum tomorrow 9.30` on 2026-10-09
+- **THEN** the title is `Call mum` and the task is due `{date: "2026-10-10", time: "09:30"}`
+
+#### Scenario: A dotted number elsewhere
+- **WHEN** the user enters `Buy 2.50 milk` or `Read chapter 4.20 tomorrow`
+- **THEN** `2.50` and `4.20` stay in the title, and the second task is due tomorrow without a time
+
+### Requirement: A calendar in quick add on the web
+While recognition is on, quick add on the web SHALL offer the date picker of "Quick add tools on a phone": in the quick-add palette, editing the **When** row (a click, or Tab on the highlighted row) SHALL open it under the rows; in quick add in a list, a calendar button beside the field SHALL open it under the line. The picker SHALL offer quick dates, a month calendar, times and Clear, SHALL write a picked day (and time) into the line as words the parser reads back as exactly that date, replacing the line's existing due date and any other words of the When field (`someday`, `this week`, `evening`), and SHALL remove that date on Clear, exactly as on the phone. Escape SHALL close the open picker before anything else, keeping the field focused and the quick add open. A click in the picker SHALL keep the focus in the field; its controls SHALL be reachable with the keyboard. Typing a date SHALL keep working as before. The picker writes only the line, so it has no offline or convergence behaviour of its own.
+
+#### Scenario: Pick from the palette
+- **WHEN** the user types `Call the plumber` in the quick-add palette, clicks the When row and picks tomorrow
+- **THEN** the line reads `Call the plumber tomorrow`, the When row shows tomorrow and the field keeps focus
+
+#### Scenario: Pick from a list
+- **WHEN** the user types `Call the plumber` in a list's quick add, opens the calendar beside the field and picks a day three days on
+- **THEN** the line ends with that day's words and adding saves the task due that day
+
+#### Scenario: Someday replaced by a day
+- **WHEN** the palette's line reads `Call the plumber someday` and the user picks tomorrow from the When row
+- **THEN** the line reads `Call the plumber tomorrow` and the task is saved with the title `Call the plumber`
+
+#### Scenario: Escape closes the picker first
+- **WHEN** the picker is open in the palette and the user presses Escape
+- **THEN** the picker closes, the field keeps focus and the palette stays open
+
+#### Scenario: Recognition off
+- **WHEN** recognition is off in the quick-add settings
+- **THEN** no calendar button is shown and the When row does not open a picker
+
+### Requirement: A started token nothing is picked for
+When a field control of quick add (a field button beside a list's field, a row of the command bar's Add mode, a tool or placeholder chip of the phone's sheet) has started a token at the end of the line, and the line still ends with exactly that bare token, the token SHALL be removed again, leaving the line as it was before the control was used, when the user presses Escape, the field loses focus, another field control is used, or the task is added; the added task SHALL NOT carry the bare token in its title. Escape that removes the token SHALL keep the field focused and the surface around it open. Once anything is typed or picked after the token, or when the user typed the bare token themselves, it SHALL stay. Only the line changes, so the requirement has no offline or convergence behaviour of its own.
+
+#### Scenario: Escape after Project
+- **WHEN** the user types `Buy primer` in a list's quick add, clicks Project and presses Escape
+- **THEN** the line reads `Buy primer`, the project suggestions are closed and the field keeps focus
+
+#### Scenario: Another field
+- **WHEN** the user types `Buy primer`, clicks Project and then Priority
+- **THEN** the line reads `Buy primer p` and the priority levels are listed
+
+#### Scenario: Leaving the field
+- **WHEN** the user types `Buy primer`, clicks Priority and then clicks elsewhere on the page
+- **THEN** the line reads `Buy primer`
+
+#### Scenario: Adding without a pick
+- **WHEN** the user types `Buy primer`, clicks Label and presses the add button without picking a label
+- **THEN** the task "Buy primer" is added with no label
+
+#### Scenario: A token typed by hand
+- **WHEN** the user types `Buy primer #` and presses Escape
+- **THEN** the line still reads `Buy primer #`
+
+### Requirement: Latvian capture without interface translation
+The parser SHALL bundle Latvian independently of interface catalogs. It SHALL activate Latvian for a browser preference such as lv-LV or a device quick-add override containing lv, retain English, and offer the native name Latviešu in quick-add settings without offering Latvian as an interface language. Parsing SHALL work offline and store resolved task values through the existing operation and convergence rules.
+
+#### Scenario: Latvian browser with English interface
+- **WHEN** the interface is English, browser preferences include lv-LV, and the line is Zvanīt rīt plkst. 15:30
+- **THEN** the title is Zvanīt and the due date is tomorrow at 15:30, without a network request
+
+#### Scenario: Explicit device override
+- **WHEN** the browser prefers English and the quick-add override is lv
+- **THEN** Latvian and English are active and Latvian numeric dates use day-month unless date preferences override it
+
+#### Scenario: Latvian is inactive
+- **WHEN** only English is active and the line is Zvanīt rīt
+- **THEN** the line remains the title with no parsed due date
+
+#### Scenario: Repeat and reminder parity
+- **WHEN** the shared Latvian vectors are parsed by TypeScript and Go with the same reference date and languages
+- **THEN** both produce identical dates, canonical English recurrence rules, reminders and deadlines
+
+#### Scenario: Names and dates stay literal when quoted
+- **WHEN** the line is Izlasīt "Rīt"
+- **THEN** the title is Izlasīt Rīt and no due date is set
+
+#### Scenario: Dotted intervals with a weekday
+- **WHEN** today is 2026-12-02 and the line is Uzinstalēt atjauninājumu klāsterī katru 2. nedēļu pirmdienā
+- **THEN** the title is Uzinstalēt atjauninājumu klāsterī, the first date is 2026-12-07, and the task repeats every two weeks on Mondays
+- **AND** missing diacritics in nedeļu produce the same result
+
+#### Scenario: An explicit start date retains the recurrence weekday
+- **WHEN** today is 2026-12-02 and the line is Pārbaudīt klāsteri rīt katru 2. nedēļu pirmdienā
+- **THEN** the due date is 2026-12-03 and the stored rule is every 2 weeks on monday
+
+#### Scenario: Every-other weeks retain their weekdays
+- **WHEN** today is 2026-12-02 and the line is Darīt rīt katru otro nedēļu pirmdienā un piektdienā
+- **THEN** the title is Darīt, the due date is 2026-12-03, and the stored rule is every 2 weeks on monday, friday
+
+#### Scenario: A deadline prefix before a timed date
+- **WHEN** the line is Darīt līdz pirmdienai plkst. 15:30
+- **THEN** the title is Darīt and Monday at 15:30 is the due date and time, with no deadline
+
+#### Scenario: Someday in Latvian
+- **WHEN** the line is Iemācīties burāt kaut kad with Latvian active
+- **THEN** the title is Iemācīties burāt and the task is parked in Someday
+- **AND** if the line also contains rīt, the task is due tomorrow and kaut kad stays in the title instead
+
+#### Scenario: Monthly ordinal dates stay monthly
+- **WHEN** the Latvian line ends with katru 2. or katru 2. pirmdienu mēnesī
+- **THEN** the rules remain every 2nd and every 2nd monday respectively, not two-day or two-week intervals
+
+#### Scenario: Existing offline creation and sync
+- **WHEN** a Latvian line is parsed offline and the user saves it
+- **THEN** the existing task writer stores resolved fields locally through ops and syncs those fields on reconnect, without parsing the original line again

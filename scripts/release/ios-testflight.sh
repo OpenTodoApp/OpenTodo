@@ -4,7 +4,9 @@
 #
 #   ios-testflight.sh xcode                                    select the newest stable Xcode
 #   ios-testflight.sh archive <archive> <version> <build> [team]
-#                                                              archive unsigned, then sign ad hoc
+#                                                              build, then adhoc (both below)
+#   ios-testflight.sh build <archive> <version> <build>        archive unsigned (needs the iOS 27 SDK)
+#   ios-testflight.sh adhoc <archive> <version> <build> [team] set the build number, sign ad hoc
 #   ios-testflight.sh csr <dir>                                a new private key and its CSR
 #   ios-testflight.sh keychain <dir>                           this run's keychain and profiles
 #   ios-testflight.sh export <archive> <dir> <out>             sign for the App Store, write and check the .ipa
@@ -19,7 +21,9 @@
 # checked long before a release needs it.
 set -euo pipefail
 
-root=$(cd "$(dirname "$0")/../.." && pwd)
+# OPENTODO_ROOT: the checkout to build and sign, when this script is the workflow's own copy
+# (TestFlight runs use it for an older tag too).
+root=${OPENTODO_ROOT:-$(cd "$(dirname "$0")/../.." && pwd)}
 ios="$root/mobile/ios"
 openssl=/usr/bin/openssl # LibreSSL: its .p12 files are the ones `security import` reads
 keychain_name=opentodo-testflight.keychain-db
@@ -108,15 +112,40 @@ xcode)
   xcodebuild -version
   ;;
 
-archive)
-  archive=$1 version=$2 build=$3 team=${4:-XXXXXXXXXX}
+build)
+  # Unsigned and without the team, so it needs no secret: in TestFlight runs it is the job before the
+  # `release` approval, and the signing job takes its archive (.github/workflows/ios-testflight.yml).
+  archive=$1 version=$2 build=$3
   xcodebuild archive -quiet -project "$ios/OpenTodo.xcodeproj" -scheme OpenTodo -configuration Release \
     -destination 'generic/platform=iOS' -archivePath "$archive" -derivedDataPath "$ios/build/archive" \
     CODE_SIGNING_ALLOWED=NO OPENTODO_VERSION="$version" CURRENT_PROJECT_VERSION="$build"
   app="$archive/Products/Applications/OpenTodo.app"
   [ -d "$app" ] || die "no app in $archive"
+  [ -d "$app/Watch/OpenTodoWatch.app" ] || die "the app holds no Watch/OpenTodoWatch.app"
+  # ios-urgent-alarms D7: AlarmKit exists from iOS 26 only; linked strongly, the app would not
+  # start on the older iOS versions the deployment target allows.
+  strong=$(otool -l "$app/OpenTodo" | awk '$1 == "cmd" { cmd = $2 } $1 == "name" && cmd == "LC_LOAD_DYLIB" { print $2 }' | grep '/AlarmKit.framework/' || true)
+  [ -z "$strong" ] || die "the app links $strong strongly; it must be weak-linked to start before iOS 26"
+  if otool -l "$app/OpenTodo" | grep -q '/AlarmKit.framework/'; then echo "AlarmKit is weak-linked"; fi
+  echo "built $app: version $version build $build, unsigned"
+  ;;
+
+adhoc)
+  # The build number is only known once App Store Connect has been asked for the next free one, so
+  # it is written into every bundle here, before anything is signed (the same number in the app,
+  # its extensions and the watch app, as App Store Connect requires).
+  archive=$1 version=$2 build=$3 team=${4:-XXXXXXXXXX}
+  app="$archive/Products/Applications/OpenTodo.app"
+  [ -d "$app" ] || die "no app in $archive"
   tmp=$(mktemp -d)
   trap 'rm -rf "$tmp"' EXIT
+  while IFS= read -r b; do
+    /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $build" "$b/Info.plist"
+  done < <(bundles "$app")
+  /usr/libexec/PlistBuddy -c "Set :ApplicationProperties:CFBundleVersion $build" "$archive/Info.plist"
+  for d in "$archive"/dSYMs/*.dSYM/Contents/Info.plist; do
+    [ -f "$d" ] && /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $build" "$d"
+  done
   # What Xcode adds when it signs: the application identifier and the team.
   sign() { # <bundle> <entitlements>
     local id e
@@ -133,19 +162,21 @@ archive)
     sign "$b" "$ios/$name/$name.entitlements"
   done < <(bundles "$app")
   codesign --verify --deep --strict "$app"
-  [ -d "$app/Watch/OpenTodoWatch.app" ] || die "the app holds no Watch/OpenTodoWatch.app"
   while IFS= read -r b; do
     codesign -d --entitlements - --xml "$b" 2>/dev/null | grep -q 'group.app.open-todo' || die "$(basename "$b") lost the App Group entitlement"
   done < <(bundles "$app")
   short=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Info.plist")
-  bundle=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$app/Info.plist")
-  [ "$short" = "$version" ] && [ "$bundle" = "$build" ] || die "the app carries $short ($bundle), expected $version ($build)"
-  # ios-urgent-alarms D7: AlarmKit exists from iOS 26 only; linked strongly, the app would not
-  # start on the older iOS versions the deployment target allows.
-  strong=$(otool -l "$app/OpenTodo" | awk '$1 == "cmd" { cmd = $2 } $1 == "name" && cmd == "LC_LOAD_DYLIB" { print $2 }' | grep '/AlarmKit.framework/' || true)
-  [ -z "$strong" ] || die "the app links $strong strongly; it must be weak-linked to start before iOS 26"
-  if otool -l "$app/OpenTodo" | grep -q '/AlarmKit.framework/'; then echo "AlarmKit is weak-linked"; fi
-  echo "archived $app: version $short build $bundle, signed ad hoc with its entitlements"
+  [ "$short" = "$version" ] || die "the app carries version $short, expected $version"
+  while IFS= read -r b; do
+    bundle=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$b/Info.plist")
+    [ "$bundle" = "$build" ] || die "$(basename "$b") carries build $bundle, expected $build"
+  done < <(bundles "$app")
+  echo "signed $app ad hoc with its entitlements: version $version build $build"
+  ;;
+
+archive)
+  "$0" build "$1" "$2" "$3"
+  "$0" adhoc "$@"
   ;;
 
 csr)
@@ -227,7 +258,7 @@ cleanup)
   ;;
 
 *)
-  echo "usage: $0 xcode|archive|csr|keychain|export|upload|cleanup …" >&2
+  echo "usage: $0 xcode|archive|build|adhoc|csr|keychain|export|upload|cleanup …" >&2
   exit 2
   ;;
 esac

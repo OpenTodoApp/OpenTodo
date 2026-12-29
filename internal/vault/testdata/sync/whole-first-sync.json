@@ -1,0 +1,3584 @@
+{
+  "name": "whole-first-sync",
+  "description": "a whole vault: folders become projects (an existing one of the same name is used), lines get an id and keep every other byte, code and quotes are left alone, the app's tasks go to OpenTodo.md; a second sync changes nothing",
+  "loc": "UTC",
+  "user": "user-1",
+  "steps": [
+    {
+      "name": "init",
+      "now": 1793610060000,
+      "init": true,
+      "files": {
+        "Ideas.md": "- [ ] Learn the cello\n",
+        "Journal/2026-11-02.md": "---\ntags: [daily]\n---\n# Monday\n\nSlept badly. Things to do:\n\n- [ ] Call the bank 📅 2026-11-03\n- [ ] Buy *milk*   \n* a plain bullet\n\t- [ ] Pack the bag\n\n```\n- [ ] not a task, it is code\n```\n\u003e - [ ] not a task, it is quoted\n",
+        "Reading.md": "Just prose, no tasks.\n",
+        "Work/Acme/Meeting.md": "Notes from the call.\r\n\r\n- [ ] Send the offer ⏫ #sales\r\n  - [ ] Ask legal\r\n- [x] Book the room ✅ 2026-11-01\r\n"
+      },
+      "server": [
+        {
+          "id": "app-p-work-archived-1793606400001",
+          "entity": "project",
+          "entityId": "p-work",
+          "field": "archived",
+          "value": false,
+          "ts": 1793606400001,
+          "device": "app"
+        },
+        {
+          "id": "app-p-work-color-1793606400001",
+          "entity": "project",
+          "entityId": "p-work",
+          "field": "color",
+          "value": "#22c55e",
+          "ts": 1793606400001,
+          "device": "app"
+        },
+        {
+          "id": "app-p-work-created_at-1793606400001",
+          "entity": "project",
+          "entityId": "p-work",
+          "field": "created_at",
+          "value": 1793602800000,
+          "ts": 1793606400001,
+          "device": "app"
+        },
+        {
+          "id": "app-p-work-deleted_at-1793606400001",
+          "entity": "project",
+          "entityId": "p-work",
+          "field": "deleted_at",
+          "value": null,
+          "ts": 1793606400001,
+          "device": "app"
+        },
+        {
+          "id": "app-p-work-name-1793606400001",
+          "entity": "project",
+          "entityId": "p-work",
+          "field": "name",
+          "value": "Work",
+          "ts": 1793606400001,
+          "device": "app"
+        },
+        {
+          "id": "app-p-work-parent_id-1793606400001",
+          "entity": "project",
+          "entityId": "p-work",
+          "field": "parent_id",
+          "value": null,
+          "ts": 1793606400001,
+          "device": "app"
+        },
+        {
+          "id": "app-p-work-position-1793606400001",
+          "entity": "project",
+          "entityId": "p-work",
+          "field": "position",
+          "value": 1000,
+          "ts": 1793606400001,
+          "device": "app"
+        },
+        {
+          "id": "app-t-report-completed_at-1793606400002",
+          "entity": "task",
+          "entityId": "t-report",
+          "field": "completed_at",
+          "value": null,
+          "ts": 1793606400002,
+          "device": "app"
+        },
+        {
+          "id": "app-t-report-created_at-1793606400002",
+          "entity": "task",
+          "entityId": "t-report",
+          "field": "created_at",
+          "value": 1793602800000,
+          "ts": 1793606400002,
+          "device": "app"
+        },
+        {
+          "id": "app-t-report-deleted_at-1793606400002",
+          "entity": "task",
+          "entityId": "t-report",
+          "field": "deleted_at",
+          "value": null,
+          "ts": 1793606400002,
+          "device": "app"
+        },
+        {
+          "id": "app-t-report-labels-1793606400002",
+          "entity": "task",
+          "entityId": "t-report",
+          "field": "labels",
+          "value": [],
+          "ts": 1793606400002,
+          "device": "app"
+        },
+        {
+          "id": "app-t-report-position-1793606400002",
+          "entity": "task",
+          "entityId": "t-report",
+          "field": "position",
+          "value": 1000,
+          "ts": 1793606400002,
+          "device": "app"
+        },
+        {
+          "id": "app-t-report-priority-1793606400002",
+          "entity": "task",
+          "entityId": "t-report",
+          "field": "priority",
+          "value": 4,
+          "ts": 1793606400002,
+          "device": "app"
+        },
+        {
+          "id": "app-t-report-project_id-1793606400002",
+          "entity": "task",
+          "entityId": "t-report",
+          "field": "project_id",
+          "value": "p-work",
+          "ts": 1793606400002,
+          "device": "app"
+        },
+        {
+          "id": "app-t-report-title-1793606400002",
+          "entity": "task",
+          "entityId": "t-report",
+          "field": "title",
+          "value": "Write the report",
+          "ts": 1793606400002,
+          "device": "app"
+        },
+        {
+          "id": "app-t-stamps-completed_at-1793606400003",
+          "entity": "task",
+          "entityId": "t-stamps",
+          "field": "completed_at",
+          "value": null,
+          "ts": 1793606400003,
+          "device": "app"
+        },
+        {
+          "id": "app-t-stamps-created_at-1793606400003",
+          "entity": "task",
+          "entityId": "t-stamps",
+          "field": "created_at",
+          "value": 1793602800000,
+          "ts": 1793606400003,
+          "device": "app"
+        },
+        {
+          "id": "app-t-stamps-deleted_at-1793606400003",
+          "entity": "task",
+          "entityId": "t-stamps",
+          "field": "deleted_at",
+          "value": null,
+          "ts": 1793606400003,
+          "device": "app"
+        },
+        {
+          "id": "app-t-stamps-labels-1793606400003",
+          "entity": "task",
+          "entityId": "t-stamps",
+          "field": "labels",
+          "value": [],
+          "ts": 1793606400003,
+          "device": "app"
+        },
+        {
+          "id": "app-t-stamps-position-1793606400003",
+          "entity": "task",
+          "entityId": "t-stamps",
+          "field": "position",
+          "value": 1000,
+          "ts": 1793606400003,
+          "device": "app"
+        },
+        {
+          "id": "app-t-stamps-priority-1793606400003",
+          "entity": "task",
+          "entityId": "t-stamps",
+          "field": "priority",
+          "value": 4,
+          "ts": 1793606400003,
+          "device": "app"
+        },
+        {
+          "id": "app-t-stamps-project_id-1793606400003",
+          "entity": "task",
+          "entityId": "t-stamps",
+          "field": "project_id",
+          "value": null,
+          "ts": 1793606400003,
+          "device": "app"
+        },
+        {
+          "id": "app-t-stamps-title-1793606400003",
+          "entity": "task",
+          "entityId": "t-stamps",
+          "field": "title",
+          "value": "Buy stamps",
+          "ts": 1793606400003,
+          "device": "app"
+        }
+      ],
+      "device": "vault:vectors",
+      "whole": true,
+      "want": {
+        "pushed": [
+          {
+            "id": "v-ee2fa2cff08f1f2d655971ef60d6f6deb95c381d",
+            "entity": "project",
+            "entityId": "879a8d02-dfed-8e3c-8f38-63400bfbf624",
+            "field": "archived",
+            "value": false,
+            "ts": 1793610060000,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-2f6766aa7ed37556160f9ef48fe562541c5c2517",
+            "entity": "project",
+            "entityId": "879a8d02-dfed-8e3c-8f38-63400bfbf624",
+            "field": "color",
+            "value": "#ef4444",
+            "ts": 1793610060000,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-d571b23075129226ed76828b50474ad28524e6a2",
+            "entity": "project",
+            "entityId": "879a8d02-dfed-8e3c-8f38-63400bfbf624",
+            "field": "created_at",
+            "value": 1793610060000,
+            "ts": 1793610060000,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-9a6492f9b345f090ae504a0145a5d99d9ea5d930",
+            "entity": "project",
+            "entityId": "879a8d02-dfed-8e3c-8f38-63400bfbf624",
+            "field": "deleted_at",
+            "value": null,
+            "ts": 1793610060000,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-af49db721a15edf1de4a41810dfbd82881b9f684",
+            "entity": "project",
+            "entityId": "879a8d02-dfed-8e3c-8f38-63400bfbf624",
+            "field": "icon",
+            "value": null,
+            "ts": 1793610060000,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-b12ba282b57f7d0acfc1984405dee95efb6fb59f",
+            "entity": "project",
+            "entityId": "879a8d02-dfed-8e3c-8f38-63400bfbf624",
+            "field": "name",
+            "value": "Journal",
+            "ts": 1793610060000,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-11e5c85f560ff123f618b0dc5c253a3fd0771d4a",
+            "entity": "project",
+            "entityId": "879a8d02-dfed-8e3c-8f38-63400bfbf624",
+            "field": "parent_id",
+            "value": null,
+            "ts": 1793610060000,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-6f37e04dca33e46ba3c09f13aae164fe9eaa6930",
+            "entity": "project",
+            "entityId": "879a8d02-dfed-8e3c-8f38-63400bfbf624",
+            "field": "position",
+            "value": 2000,
+            "ts": 1793610060000,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-bc6708c7dad800f32c6c5a5329af3855934ad794",
+            "entity": "project",
+            "entityId": "0d36595f-c4aa-812a-ad90-d416b7b01bf9",
+            "field": "archived",
+            "value": false,
+            "ts": 1793610060001,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-05e492a1b63d3363c23d386919795a77df57332a",
+            "entity": "project",
+            "entityId": "0d36595f-c4aa-812a-ad90-d416b7b01bf9",
+            "field": "color",
+            "value": "#ec4899",
+            "ts": 1793610060001,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-c15a60fa1a56ba876cef76b186f80fb3823e8b19",
+            "entity": "project",
+            "entityId": "0d36595f-c4aa-812a-ad90-d416b7b01bf9",
+            "field": "created_at",
+            "value": 1793610060000,
+            "ts": 1793610060001,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-b528cd25dadf932d06dcced60985a3995b8d37dd",
+            "entity": "project",
+            "entityId": "0d36595f-c4aa-812a-ad90-d416b7b01bf9",
+            "field": "deleted_at",
+            "value": null,
+            "ts": 1793610060001,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-8e1fddddb90e9d2cd37f5f1a407c48562b5223ca",
+            "entity": "project",
+            "entityId": "0d36595f-c4aa-812a-ad90-d416b7b01bf9",
+            "field": "icon",
+            "value": null,
+            "ts": 1793610060001,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-d5019327cfd1b5259fc196842ca1d470199dc240",
+            "entity": "project",
+            "entityId": "0d36595f-c4aa-812a-ad90-d416b7b01bf9",
+            "field": "name",
+            "value": "Acme",
+            "ts": 1793610060001,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-2e88903798669bb7b0aa23110c8c13f1fc0085ed",
+            "entity": "project",
+            "entityId": "0d36595f-c4aa-812a-ad90-d416b7b01bf9",
+            "field": "parent_id",
+            "value": "p-work",
+            "ts": 1793610060001,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-72191c250368f1585b285656d376ee6ecb3b1ca2",
+            "entity": "project",
+            "entityId": "0d36595f-c4aa-812a-ad90-d416b7b01bf9",
+            "field": "position",
+            "value": 0,
+            "ts": 1793610060001,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-ff71cef118f17f0909b09f3b71a1c23e60352823",
+            "entity": "task",
+            "entityId": "3215c33f-f8e7-839a-8b6b-f69462f46636",
+            "field": "blocked_by",
+            "value": [],
+            "ts": 1793610060002,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-befbdcb31c6917f78f2d44cc65f93f9029ad641a",
+            "entity": "task",
+            "entityId": "3215c33f-f8e7-839a-8b6b-f69462f46636",
+            "field": "completed_at",
+            "value": null,
+            "ts": 1793610060002,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-9711f830fea644b2fe4de917290d63acbc0485d3",
+            "entity": "task",
+            "entityId": "3215c33f-f8e7-839a-8b6b-f69462f46636",
+            "field": "completed_by",
+            "value": null,
+            "ts": 1793610060002,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-d6cf8f92888229a36d53e577d450fa979e46e939",
+            "entity": "task",
+            "entityId": "3215c33f-f8e7-839a-8b6b-f69462f46636",
+            "field": "created_at",
+            "value": 1793610060000,
+            "ts": 1793610060002,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-8954e45711df0528715d0c98fea9a846c5f65412",
+            "entity": "task",
+            "entityId": "3215c33f-f8e7-839a-8b6b-f69462f46636",
+            "field": "deadline",
+            "value": null,
+            "ts": 1793610060002,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-fb564e7999d52a310f379be099845a85cbce6d3b",
+            "entity": "task",
+            "entityId": "3215c33f-f8e7-839a-8b6b-f69462f46636",
+            "field": "deleted_at",
+            "value": null,
+            "ts": 1793610060002,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-5b91631cf152f9f0a481c98d4b62686d9cb0416e",
+            "entity": "task",
+            "entityId": "3215c33f-f8e7-839a-8b6b-f69462f46636",
+            "field": "description",
+            "value": "",
+            "ts": 1793610060002,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-792d0af9afc48d9d8bb8f67071d21e1333ee31f6",
+            "entity": "task",
+            "entityId": "3215c33f-f8e7-839a-8b6b-f69462f46636",
+            "field": "due",
+            "value": null,
+            "ts": 1793610060002,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-8805b13048eec562883d43d4eb34883b658078bf",
+            "entity": "task",
+            "entityId": "3215c33f-f8e7-839a-8b6b-f69462f46636",
+            "field": "estimate_minutes",
+            "value": null,
+            "ts": 1793610060002,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-893015aa6e7bbcb3bf922d7b7aa67666f0732452",
+            "entity": "task",
+            "entityId": "3215c33f-f8e7-839a-8b6b-f69462f46636",
+            "field": "evening",
+            "value": false,
+            "ts": 1793610060002,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-11e0ffee2fbee15b098aab2aa00f777b754cdb8b",
+            "entity": "task",
+            "entityId": "3215c33f-f8e7-839a-8b6b-f69462f46636",
+            "field": "labels",
+            "value": [
+              "415002d4-c732-8314-b2a6-babf8cd19a1f"
+            ],
+            "ts": 1793610060002,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-bb2bbbd609b46b3ec1ea1c3622f7db31a67e6276",
+            "entity": "task",
+            "entityId": "3215c33f-f8e7-839a-8b6b-f69462f46636",
+            "field": "parent_id",
+            "value": null,
+            "ts": 1793610060002,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-f298d4ffc79dc4c81ad93b494aa51e39639078e8",
+            "entity": "task",
+            "entityId": "3215c33f-f8e7-839a-8b6b-f69462f46636",
+            "field": "priority",
+            "value": 2,
+            "ts": 1793610060002,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-d254eea2daa3a3cb4f4e629d78ea5c25af25e657",
+            "entity": "task",
+            "entityId": "3215c33f-f8e7-839a-8b6b-f69462f46636",
+            "field": "project_id",
+            "value": "0d36595f-c4aa-812a-ad90-d416b7b01bf9",
+            "ts": 1793610060002,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-b7e8ffa318951b3c48f78b7b7a248bf368d787d5",
+            "entity": "task",
+            "entityId": "3215c33f-f8e7-839a-8b6b-f69462f46636",
+            "field": "recurrence",
+            "value": null,
+            "ts": 1793610060002,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-67ab4cd270ddec6c8cdc7ecf975937748d0d9c13",
+            "entity": "task",
+            "entityId": "3215c33f-f8e7-839a-8b6b-f69462f46636",
+            "field": "section_id",
+            "value": null,
+            "ts": 1793610060002,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-651eb34b9bcc6b348d3edafe83f861a26cbdfc3b",
+            "entity": "task",
+            "entityId": "3215c33f-f8e7-839a-8b6b-f69462f46636",
+            "field": "start",
+            "value": null,
+            "ts": 1793610060002,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-cc159e6e959179859dbac853ee4e2cd726fbf806",
+            "entity": "task",
+            "entityId": "3215c33f-f8e7-839a-8b6b-f69462f46636",
+            "field": "title",
+            "value": "Send the offer",
+            "ts": 1793610060002,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-cb0c01d6bde9a8fd33987685774b31feb62cb969",
+            "entity": "label",
+            "entityId": "415002d4-c732-8314-b2a6-babf8cd19a1f",
+            "field": "color",
+            "value": "#64748b",
+            "ts": 1793610060003,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-c5cb5a79734f807c9d055562e93c125a4d81ce72",
+            "entity": "label",
+            "entityId": "415002d4-c732-8314-b2a6-babf8cd19a1f",
+            "field": "created_at",
+            "value": 1793610060000,
+            "ts": 1793610060003,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-0f86fd7abe1b3d1a70416f948ddbaf950d46a724",
+            "entity": "label",
+            "entityId": "415002d4-c732-8314-b2a6-babf8cd19a1f",
+            "field": "deleted_at",
+            "value": null,
+            "ts": 1793610060003,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-c2696f1944c60e7c93ba08a9f68a29ae8acaf0aa",
+            "entity": "label",
+            "entityId": "415002d4-c732-8314-b2a6-babf8cd19a1f",
+            "field": "name",
+            "value": "sales",
+            "ts": 1793610060003,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-ca2e245be40efb376c0f4e9970d545347b9191bb",
+            "entity": "label",
+            "entityId": "415002d4-c732-8314-b2a6-babf8cd19a1f",
+            "field": "position",
+            "value": 0,
+            "ts": 1793610060003,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-fb54856ef41dda1197e65d0112a0de59c5eec5ea",
+            "entity": "task",
+            "entityId": "377eed4e-b8b6-8032-ba6a-f8567aff1dce",
+            "field": "blocked_by",
+            "value": [],
+            "ts": 1793610060004,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-28963af1987d133a84c71cad6311b97631509b08",
+            "entity": "task",
+            "entityId": "377eed4e-b8b6-8032-ba6a-f8567aff1dce",
+            "field": "completed_at",
+            "value": null,
+            "ts": 1793610060004,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-00e7fdf552f6e66202e13ad7262ff774bc570838",
+            "entity": "task",
+            "entityId": "377eed4e-b8b6-8032-ba6a-f8567aff1dce",
+            "field": "completed_by",
+            "value": null,
+            "ts": 1793610060004,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-91eaef97ff77276de12d6f76e3e94b852b5439c2",
+            "entity": "task",
+            "entityId": "377eed4e-b8b6-8032-ba6a-f8567aff1dce",
+            "field": "created_at",
+            "value": 1793610060000,
+            "ts": 1793610060004,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-0d74e97c4eb58230a395eb92e4bbe03e0536f80f",
+            "entity": "task",
+            "entityId": "377eed4e-b8b6-8032-ba6a-f8567aff1dce",
+            "field": "deadline",
+            "value": null,
+            "ts": 1793610060004,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-000cf3eadbca767ffe08e87491322847703d0707",
+            "entity": "task",
+            "entityId": "377eed4e-b8b6-8032-ba6a-f8567aff1dce",
+            "field": "deleted_at",
+            "value": null,
+            "ts": 1793610060004,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-5a7ca9e8bff175d6aa093fc29968b52f2416faf0",
+            "entity": "task",
+            "entityId": "377eed4e-b8b6-8032-ba6a-f8567aff1dce",
+            "field": "description",
+            "value": "",
+            "ts": 1793610060004,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-d1556d02bad0d152a90511eee75af12763315d21",
+            "entity": "task",
+            "entityId": "377eed4e-b8b6-8032-ba6a-f8567aff1dce",
+            "field": "due",
+            "value": null,
+            "ts": 1793610060004,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-4e1378b98314604e430b97a3f9fe09fb05d04238",
+            "entity": "task",
+            "entityId": "377eed4e-b8b6-8032-ba6a-f8567aff1dce",
+            "field": "estimate_minutes",
+            "value": null,
+            "ts": 1793610060004,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-ab31a95d432551085faed3c57ccc9d89b132846d",
+            "entity": "task",
+            "entityId": "377eed4e-b8b6-8032-ba6a-f8567aff1dce",
+            "field": "evening",
+            "value": false,
+            "ts": 1793610060004,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-dacd22f197fa86883c6ba9c2308c264010197864",
+            "entity": "task",
+            "entityId": "377eed4e-b8b6-8032-ba6a-f8567aff1dce",
+            "field": "labels",
+            "value": [],
+            "ts": 1793610060004,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-ce5c7fa3d9d044d0e29833f5157dbc08f040f693",
+            "entity": "task",
+            "entityId": "377eed4e-b8b6-8032-ba6a-f8567aff1dce",
+            "field": "parent_id",
+            "value": null,
+            "ts": 1793610060004,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-b1c48e608e3f1e5693a9baf0e45081350b318ba7",
+            "entity": "task",
+            "entityId": "377eed4e-b8b6-8032-ba6a-f8567aff1dce",
+            "field": "priority",
+            "value": 4,
+            "ts": 1793610060004,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-fbaab5778ef72aae8ffd53f5f413649d07340ea9",
+            "entity": "task",
+            "entityId": "377eed4e-b8b6-8032-ba6a-f8567aff1dce",
+            "field": "project_id",
+            "value": "879a8d02-dfed-8e3c-8f38-63400bfbf624",
+            "ts": 1793610060004,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-b0af10a40cdd7565686b8c74d80c8bc17f8bad14",
+            "entity": "task",
+            "entityId": "377eed4e-b8b6-8032-ba6a-f8567aff1dce",
+            "field": "recurrence",
+            "value": null,
+            "ts": 1793610060004,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-690469accd97847057626746ab5ca58446c6d6c1",
+            "entity": "task",
+            "entityId": "377eed4e-b8b6-8032-ba6a-f8567aff1dce",
+            "field": "section_id",
+            "value": null,
+            "ts": 1793610060004,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-e1d38e5d866ab743ca5053681eb1be2121044cdf",
+            "entity": "task",
+            "entityId": "377eed4e-b8b6-8032-ba6a-f8567aff1dce",
+            "field": "start",
+            "value": null,
+            "ts": 1793610060004,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-84a8c1febeb6c1d56ab73d29f0dbb8c63a2048e6",
+            "entity": "task",
+            "entityId": "377eed4e-b8b6-8032-ba6a-f8567aff1dce",
+            "field": "title",
+            "value": "Buy *milk*",
+            "ts": 1793610060004,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-767788c752e040b2de2a34862f5788b06b5486c0",
+            "entity": "task",
+            "entityId": "498a455e-5261-813d-a07f-e47e94c6c9ba",
+            "field": "blocked_by",
+            "value": [],
+            "ts": 1793610060005,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-35280d64fcc14ad007f78f65233bcfda85436968",
+            "entity": "task",
+            "entityId": "498a455e-5261-813d-a07f-e47e94c6c9ba",
+            "field": "completed_at",
+            "value": 1793534400000,
+            "ts": 1793610060005,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-b0dc2c1a3a85c4f62938794739ea7ff1654009f3",
+            "entity": "task",
+            "entityId": "498a455e-5261-813d-a07f-e47e94c6c9ba",
+            "field": "completed_by",
+            "value": "user-1",
+            "ts": 1793610060005,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-da80e56b991aed84bd97c670e88df7b487f132d7",
+            "entity": "task",
+            "entityId": "498a455e-5261-813d-a07f-e47e94c6c9ba",
+            "field": "created_at",
+            "value": 1793610060000,
+            "ts": 1793610060005,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-045ab047d5171a857f2906a266825ccb67a1b3bd",
+            "entity": "task",
+            "entityId": "498a455e-5261-813d-a07f-e47e94c6c9ba",
+            "field": "deadline",
+            "value": null,
+            "ts": 1793610060005,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-1534fea2110a4691dd55b78d3b3fe4a63a72d3ff",
+            "entity": "task",
+            "entityId": "498a455e-5261-813d-a07f-e47e94c6c9ba",
+            "field": "deleted_at",
+            "value": null,
+            "ts": 1793610060005,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-c61508ad7c77ba897595bb41437009bc220b2f30",
+            "entity": "task",
+            "entityId": "498a455e-5261-813d-a07f-e47e94c6c9ba",
+            "field": "description",
+            "value": "",
+            "ts": 1793610060005,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-5efb1863beecf128be902ecf7793160860fbea96",
+            "entity": "task",
+            "entityId": "498a455e-5261-813d-a07f-e47e94c6c9ba",
+            "field": "due",
+            "value": null,
+            "ts": 1793610060005,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-06ec1da56b4e2e4280b983c8dba859cbf2005948",
+            "entity": "task",
+            "entityId": "498a455e-5261-813d-a07f-e47e94c6c9ba",
+            "field": "estimate_minutes",
+            "value": null,
+            "ts": 1793610060005,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-b9f0877d80e514ad038f38eef7dff336f6163c82",
+            "entity": "task",
+            "entityId": "498a455e-5261-813d-a07f-e47e94c6c9ba",
+            "field": "evening",
+            "value": false,
+            "ts": 1793610060005,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-3349495d891f84fafba22d420a4cc297195a8a4a",
+            "entity": "task",
+            "entityId": "498a455e-5261-813d-a07f-e47e94c6c9ba",
+            "field": "labels",
+            "value": [],
+            "ts": 1793610060005,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-daa91fde8f3663759c5359efbd2528a082697dc6",
+            "entity": "task",
+            "entityId": "498a455e-5261-813d-a07f-e47e94c6c9ba",
+            "field": "parent_id",
+            "value": null,
+            "ts": 1793610060005,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-0a007aa756e4989db6818adb352b004c41cacf46",
+            "entity": "task",
+            "entityId": "498a455e-5261-813d-a07f-e47e94c6c9ba",
+            "field": "priority",
+            "value": 4,
+            "ts": 1793610060005,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-1ee5769d2678b3cea476508739c71c0611af56f7",
+            "entity": "task",
+            "entityId": "498a455e-5261-813d-a07f-e47e94c6c9ba",
+            "field": "project_id",
+            "value": "0d36595f-c4aa-812a-ad90-d416b7b01bf9",
+            "ts": 1793610060005,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-79bf4004aac1d28194b8cb91db6c3425a01ed4eb",
+            "entity": "task",
+            "entityId": "498a455e-5261-813d-a07f-e47e94c6c9ba",
+            "field": "recurrence",
+            "value": null,
+            "ts": 1793610060005,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-a195a631e0fe10529191033f8afcba0833e73b4c",
+            "entity": "task",
+            "entityId": "498a455e-5261-813d-a07f-e47e94c6c9ba",
+            "field": "section_id",
+            "value": null,
+            "ts": 1793610060005,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-79c887f3c352f71cede2b1929f04669a62d65c20",
+            "entity": "task",
+            "entityId": "498a455e-5261-813d-a07f-e47e94c6c9ba",
+            "field": "start",
+            "value": null,
+            "ts": 1793610060005,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-bbe75e2f0d1d45724a84fed085489292e519d970",
+            "entity": "task",
+            "entityId": "498a455e-5261-813d-a07f-e47e94c6c9ba",
+            "field": "title",
+            "value": "Book the room",
+            "ts": 1793610060005,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-fbc27c29da5028d3c2a7c3f8e7f5138f871102c0",
+            "entity": "task",
+            "entityId": "546af444-bf20-8a08-9a73-8cbcf2471aa0",
+            "field": "blocked_by",
+            "value": [],
+            "ts": 1793610060006,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-144bf4422710cd095142c3514faa0c085c48ae83",
+            "entity": "task",
+            "entityId": "546af444-bf20-8a08-9a73-8cbcf2471aa0",
+            "field": "completed_at",
+            "value": null,
+            "ts": 1793610060006,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-89ab4d984d86aeb57403a2c00c38605a8a7b55d1",
+            "entity": "task",
+            "entityId": "546af444-bf20-8a08-9a73-8cbcf2471aa0",
+            "field": "completed_by",
+            "value": null,
+            "ts": 1793610060006,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-3ec91389643002a835198dad7fbe5bb800a80f4a",
+            "entity": "task",
+            "entityId": "546af444-bf20-8a08-9a73-8cbcf2471aa0",
+            "field": "created_at",
+            "value": 1793610060000,
+            "ts": 1793610060006,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-168cf55ac1fddb75fe8bdfbf53b600775b67c127",
+            "entity": "task",
+            "entityId": "546af444-bf20-8a08-9a73-8cbcf2471aa0",
+            "field": "deadline",
+            "value": null,
+            "ts": 1793610060006,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-f1a33b62f698f40c99679bddb84e1372d98ef7a8",
+            "entity": "task",
+            "entityId": "546af444-bf20-8a08-9a73-8cbcf2471aa0",
+            "field": "deleted_at",
+            "value": null,
+            "ts": 1793610060006,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-8462bcb31575d2da73b346d563c2a71c90611bb9",
+            "entity": "task",
+            "entityId": "546af444-bf20-8a08-9a73-8cbcf2471aa0",
+            "field": "description",
+            "value": "",
+            "ts": 1793610060006,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-bf7a16fd89316388de5fdb1f09f07bbf2177ca0a",
+            "entity": "task",
+            "entityId": "546af444-bf20-8a08-9a73-8cbcf2471aa0",
+            "field": "due",
+            "value": null,
+            "ts": 1793610060006,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-6a726841d7b04fb4f04e6d3711928226e2e6a637",
+            "entity": "task",
+            "entityId": "546af444-bf20-8a08-9a73-8cbcf2471aa0",
+            "field": "estimate_minutes",
+            "value": null,
+            "ts": 1793610060006,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-ac86548d37257d3dfc4179e44503970cfdf14b07",
+            "entity": "task",
+            "entityId": "546af444-bf20-8a08-9a73-8cbcf2471aa0",
+            "field": "evening",
+            "value": false,
+            "ts": 1793610060006,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-d7cd962541dd9b6af6585acb923497e2892e40f1",
+            "entity": "task",
+            "entityId": "546af444-bf20-8a08-9a73-8cbcf2471aa0",
+            "field": "labels",
+            "value": [],
+            "ts": 1793610060006,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-9b6051c473ccc0c1422e131367be8884ef4c682b",
+            "entity": "task",
+            "entityId": "546af444-bf20-8a08-9a73-8cbcf2471aa0",
+            "field": "parent_id",
+            "value": null,
+            "ts": 1793610060006,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-31ba8982307db5df0248883acb0d50ea30b6188f",
+            "entity": "task",
+            "entityId": "546af444-bf20-8a08-9a73-8cbcf2471aa0",
+            "field": "priority",
+            "value": 4,
+            "ts": 1793610060006,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-af7ae79ffb96e5184a3b1045dd578c7fbb79b9b5",
+            "entity": "task",
+            "entityId": "546af444-bf20-8a08-9a73-8cbcf2471aa0",
+            "field": "project_id",
+            "value": null,
+            "ts": 1793610060006,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-c7c9328d6ca86376b6fbb660085e0cf14660717e",
+            "entity": "task",
+            "entityId": "546af444-bf20-8a08-9a73-8cbcf2471aa0",
+            "field": "recurrence",
+            "value": null,
+            "ts": 1793610060006,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-c24fe7a1525394791385710bb8e37fe1b49369fc",
+            "entity": "task",
+            "entityId": "546af444-bf20-8a08-9a73-8cbcf2471aa0",
+            "field": "section_id",
+            "value": null,
+            "ts": 1793610060006,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-effc7954d1297aeb712c2beef2e1c5062b50d894",
+            "entity": "task",
+            "entityId": "546af444-bf20-8a08-9a73-8cbcf2471aa0",
+            "field": "start",
+            "value": null,
+            "ts": 1793610060006,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-267507e281eb14194f0d02a88b749d867fba58d7",
+            "entity": "task",
+            "entityId": "546af444-bf20-8a08-9a73-8cbcf2471aa0",
+            "field": "title",
+            "value": "Learn the cello",
+            "ts": 1793610060006,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-7cd5c197f3d86a16187e06df97cf87c4db6c2cac",
+            "entity": "task",
+            "entityId": "5a7e91bf-3ef6-866d-af5a-60985de41e91",
+            "field": "blocked_by",
+            "value": [],
+            "ts": 1793610060007,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-e4c46b942120d2effee008367e393003d17f8666",
+            "entity": "task",
+            "entityId": "5a7e91bf-3ef6-866d-af5a-60985de41e91",
+            "field": "completed_at",
+            "value": null,
+            "ts": 1793610060007,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-bd66fa563279748e863ca43453205d76dc500562",
+            "entity": "task",
+            "entityId": "5a7e91bf-3ef6-866d-af5a-60985de41e91",
+            "field": "completed_by",
+            "value": null,
+            "ts": 1793610060007,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-4c5c731ba47aac960fe6ca841133e76455290b5e",
+            "entity": "task",
+            "entityId": "5a7e91bf-3ef6-866d-af5a-60985de41e91",
+            "field": "created_at",
+            "value": 1793610060000,
+            "ts": 1793610060007,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-16c39908641e06966b68eb5ba90aefc3093f1ead",
+            "entity": "task",
+            "entityId": "5a7e91bf-3ef6-866d-af5a-60985de41e91",
+            "field": "deadline",
+            "value": null,
+            "ts": 1793610060007,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-c43efe310e72130a914d23d4507b7faad00f0a0c",
+            "entity": "task",
+            "entityId": "5a7e91bf-3ef6-866d-af5a-60985de41e91",
+            "field": "deleted_at",
+            "value": null,
+            "ts": 1793610060007,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-7a086189888f0973b9b3b6e0d33526018fddc8bd",
+            "entity": "task",
+            "entityId": "5a7e91bf-3ef6-866d-af5a-60985de41e91",
+            "field": "description",
+            "value": "",
+            "ts": 1793610060007,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-61f5f58a20bbba18029446423272a91f42ce0131",
+            "entity": "task",
+            "entityId": "5a7e91bf-3ef6-866d-af5a-60985de41e91",
+            "field": "due",
+            "value": null,
+            "ts": 1793610060007,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-d072b3127ea8566ce142446e95721189d52c8dcf",
+            "entity": "task",
+            "entityId": "5a7e91bf-3ef6-866d-af5a-60985de41e91",
+            "field": "estimate_minutes",
+            "value": null,
+            "ts": 1793610060007,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-339b63c42e6a4e3c51fb8869c29da1d34650947e",
+            "entity": "task",
+            "entityId": "5a7e91bf-3ef6-866d-af5a-60985de41e91",
+            "field": "evening",
+            "value": false,
+            "ts": 1793610060007,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-2ded06b26d73728bb1544c20330a676f345a03f8",
+            "entity": "task",
+            "entityId": "5a7e91bf-3ef6-866d-af5a-60985de41e91",
+            "field": "labels",
+            "value": [],
+            "ts": 1793610060007,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-791f5bce3146566c78f7348ef9cd9efa58bd7fb2",
+            "entity": "task",
+            "entityId": "5a7e91bf-3ef6-866d-af5a-60985de41e91",
+            "field": "parent_id",
+            "value": "3215c33f-f8e7-839a-8b6b-f69462f46636",
+            "ts": 1793610060007,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-91d84499ac717074c228b9f7418e3fe5f8a3a3a7",
+            "entity": "task",
+            "entityId": "5a7e91bf-3ef6-866d-af5a-60985de41e91",
+            "field": "priority",
+            "value": 4,
+            "ts": 1793610060007,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-aab300f36bb367ed95f9ab36e55e1e31589cd67d",
+            "entity": "task",
+            "entityId": "5a7e91bf-3ef6-866d-af5a-60985de41e91",
+            "field": "project_id",
+            "value": "0d36595f-c4aa-812a-ad90-d416b7b01bf9",
+            "ts": 1793610060007,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-bbd15b8d3a4bdb8121c5374e009e38d6310e387e",
+            "entity": "task",
+            "entityId": "5a7e91bf-3ef6-866d-af5a-60985de41e91",
+            "field": "recurrence",
+            "value": null,
+            "ts": 1793610060007,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-2def8954bb56792766316c365f368abf9df3dc76",
+            "entity": "task",
+            "entityId": "5a7e91bf-3ef6-866d-af5a-60985de41e91",
+            "field": "section_id",
+            "value": null,
+            "ts": 1793610060007,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-3627484f113c47c7b6dab47896d3420581d3c56e",
+            "entity": "task",
+            "entityId": "5a7e91bf-3ef6-866d-af5a-60985de41e91",
+            "field": "start",
+            "value": null,
+            "ts": 1793610060007,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-ab00287700d13263311b6f5c7622d81f91cfa671",
+            "entity": "task",
+            "entityId": "5a7e91bf-3ef6-866d-af5a-60985de41e91",
+            "field": "title",
+            "value": "Ask legal",
+            "ts": 1793610060007,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-f83b2270b24e27ddd129caf50b3a030868e402d7",
+            "entity": "task",
+            "entityId": "62cc52c7-dbcf-8ed3-9eaf-56d54d7e4ca8",
+            "field": "blocked_by",
+            "value": [],
+            "ts": 1793610060008,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-f8225398a57d304f16492f3b4680d9748f1bafd9",
+            "entity": "task",
+            "entityId": "62cc52c7-dbcf-8ed3-9eaf-56d54d7e4ca8",
+            "field": "completed_at",
+            "value": null,
+            "ts": 1793610060008,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-017b7be713e379a6a03c9191ac12971393bb8ee6",
+            "entity": "task",
+            "entityId": "62cc52c7-dbcf-8ed3-9eaf-56d54d7e4ca8",
+            "field": "completed_by",
+            "value": null,
+            "ts": 1793610060008,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-5c5590ad4120315fbb79983bd6d4e94e3ce9cf6c",
+            "entity": "task",
+            "entityId": "62cc52c7-dbcf-8ed3-9eaf-56d54d7e4ca8",
+            "field": "created_at",
+            "value": 1793610060000,
+            "ts": 1793610060008,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-5f80a618c33dda03be72244c80d8b0c48f05b951",
+            "entity": "task",
+            "entityId": "62cc52c7-dbcf-8ed3-9eaf-56d54d7e4ca8",
+            "field": "deadline",
+            "value": null,
+            "ts": 1793610060008,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-a7239bc8fe1063968066820ccd433d83c3980378",
+            "entity": "task",
+            "entityId": "62cc52c7-dbcf-8ed3-9eaf-56d54d7e4ca8",
+            "field": "deleted_at",
+            "value": null,
+            "ts": 1793610060008,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-5889bdd21abe61a25bc9091d05e3f1f3419b560e",
+            "entity": "task",
+            "entityId": "62cc52c7-dbcf-8ed3-9eaf-56d54d7e4ca8",
+            "field": "description",
+            "value": "",
+            "ts": 1793610060008,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-505718d37775cb8f66293c71595d32a95beb5bef",
+            "entity": "task",
+            "entityId": "62cc52c7-dbcf-8ed3-9eaf-56d54d7e4ca8",
+            "field": "due",
+            "value": {
+              "date": "2026-11-03"
+            },
+            "ts": 1793610060008,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-231516cca22d624120edaee00332e9cbcff71b7c",
+            "entity": "task",
+            "entityId": "62cc52c7-dbcf-8ed3-9eaf-56d54d7e4ca8",
+            "field": "estimate_minutes",
+            "value": null,
+            "ts": 1793610060008,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-c300e65bc9344a237be173d37cc5535570a45eae",
+            "entity": "task",
+            "entityId": "62cc52c7-dbcf-8ed3-9eaf-56d54d7e4ca8",
+            "field": "evening",
+            "value": false,
+            "ts": 1793610060008,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-3566a80f6ea0e3f1ec537a1a10843d6903652e71",
+            "entity": "task",
+            "entityId": "62cc52c7-dbcf-8ed3-9eaf-56d54d7e4ca8",
+            "field": "labels",
+            "value": [],
+            "ts": 1793610060008,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-113dedc78d7d4fe1fbba173ccde1b0b0e79d5037",
+            "entity": "task",
+            "entityId": "62cc52c7-dbcf-8ed3-9eaf-56d54d7e4ca8",
+            "field": "parent_id",
+            "value": null,
+            "ts": 1793610060008,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-c90839855de7f8545f4595ced3fa14be0f806272",
+            "entity": "task",
+            "entityId": "62cc52c7-dbcf-8ed3-9eaf-56d54d7e4ca8",
+            "field": "priority",
+            "value": 4,
+            "ts": 1793610060008,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-90de7a41b0f751f9f26da7f2b923cf9fe8aebc57",
+            "entity": "task",
+            "entityId": "62cc52c7-dbcf-8ed3-9eaf-56d54d7e4ca8",
+            "field": "project_id",
+            "value": "879a8d02-dfed-8e3c-8f38-63400bfbf624",
+            "ts": 1793610060008,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-2197ddfdd98363c957387e9b2aeede0016161735",
+            "entity": "task",
+            "entityId": "62cc52c7-dbcf-8ed3-9eaf-56d54d7e4ca8",
+            "field": "recurrence",
+            "value": null,
+            "ts": 1793610060008,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-47d9a216e2cf1109743e0539819cf640499797aa",
+            "entity": "task",
+            "entityId": "62cc52c7-dbcf-8ed3-9eaf-56d54d7e4ca8",
+            "field": "section_id",
+            "value": null,
+            "ts": 1793610060008,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-0a2b39cdf8612e0af42a651c1076cf7739f9d1b9",
+            "entity": "task",
+            "entityId": "62cc52c7-dbcf-8ed3-9eaf-56d54d7e4ca8",
+            "field": "start",
+            "value": null,
+            "ts": 1793610060008,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-7de8d0b652b299c14ead00240aa61dd11ca24e73",
+            "entity": "task",
+            "entityId": "62cc52c7-dbcf-8ed3-9eaf-56d54d7e4ca8",
+            "field": "title",
+            "value": "Call the bank",
+            "ts": 1793610060008,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-bb4c721fdc418b80253d5aace6e51b3fcc1184de",
+            "entity": "task",
+            "entityId": "abfc3ed0-2f5d-882d-99f5-2ebdb1ed702f",
+            "field": "blocked_by",
+            "value": [],
+            "ts": 1793610060009,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-ca554d9aa0c6486f7b90063098414614f09b135b",
+            "entity": "task",
+            "entityId": "abfc3ed0-2f5d-882d-99f5-2ebdb1ed702f",
+            "field": "completed_at",
+            "value": null,
+            "ts": 1793610060009,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-71d7ed10cc35260fa344cd8176d257c4af6a9df7",
+            "entity": "task",
+            "entityId": "abfc3ed0-2f5d-882d-99f5-2ebdb1ed702f",
+            "field": "completed_by",
+            "value": null,
+            "ts": 1793610060009,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-d4bf306aecbb8f0ed66531e906e6d7ee0165e833",
+            "entity": "task",
+            "entityId": "abfc3ed0-2f5d-882d-99f5-2ebdb1ed702f",
+            "field": "created_at",
+            "value": 1793610060000,
+            "ts": 1793610060009,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-aa6fd895e7898b3c044d6c36b59390bf69df4f17",
+            "entity": "task",
+            "entityId": "abfc3ed0-2f5d-882d-99f5-2ebdb1ed702f",
+            "field": "deadline",
+            "value": null,
+            "ts": 1793610060009,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-6fb1436b54dbe019b6fe43f3997c93125c7dcfc0",
+            "entity": "task",
+            "entityId": "abfc3ed0-2f5d-882d-99f5-2ebdb1ed702f",
+            "field": "deleted_at",
+            "value": null,
+            "ts": 1793610060009,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-99f6c6cbd128e5a45b4109616c26f2e76ccd1e5f",
+            "entity": "task",
+            "entityId": "abfc3ed0-2f5d-882d-99f5-2ebdb1ed702f",
+            "field": "description",
+            "value": "",
+            "ts": 1793610060009,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-be71fb84c6e73e3e99a5c5a3bb3b5c3e8a11cfbc",
+            "entity": "task",
+            "entityId": "abfc3ed0-2f5d-882d-99f5-2ebdb1ed702f",
+            "field": "due",
+            "value": null,
+            "ts": 1793610060009,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-c8e6109859e8bab87cce90e8db18f2cc93eda43d",
+            "entity": "task",
+            "entityId": "abfc3ed0-2f5d-882d-99f5-2ebdb1ed702f",
+            "field": "estimate_minutes",
+            "value": null,
+            "ts": 1793610060009,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-9de7cc30eb1024e65bd2b30fedf214e3eda3eca4",
+            "entity": "task",
+            "entityId": "abfc3ed0-2f5d-882d-99f5-2ebdb1ed702f",
+            "field": "evening",
+            "value": false,
+            "ts": 1793610060009,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-20f8d85e6e8bf9c53fa9e2c28bae9c553b054534",
+            "entity": "task",
+            "entityId": "abfc3ed0-2f5d-882d-99f5-2ebdb1ed702f",
+            "field": "labels",
+            "value": [],
+            "ts": 1793610060009,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-a568824f1866e093890b6f25dcd4e33d156c572b",
+            "entity": "task",
+            "entityId": "abfc3ed0-2f5d-882d-99f5-2ebdb1ed702f",
+            "field": "parent_id",
+            "value": null,
+            "ts": 1793610060009,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-bed9a9d98767f66288f14dba01516f17ac7665db",
+            "entity": "task",
+            "entityId": "abfc3ed0-2f5d-882d-99f5-2ebdb1ed702f",
+            "field": "priority",
+            "value": 4,
+            "ts": 1793610060009,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-1cc73e475cb65906a43d8d09356723e20a54abc9",
+            "entity": "task",
+            "entityId": "abfc3ed0-2f5d-882d-99f5-2ebdb1ed702f",
+            "field": "project_id",
+            "value": "879a8d02-dfed-8e3c-8f38-63400bfbf624",
+            "ts": 1793610060009,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-41d1a3ea5321ed08f82be744dcce97012a3c03d0",
+            "entity": "task",
+            "entityId": "abfc3ed0-2f5d-882d-99f5-2ebdb1ed702f",
+            "field": "recurrence",
+            "value": null,
+            "ts": 1793610060009,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-76c81c7c8954f38a16bb0eaf3f4f037f4e98d257",
+            "entity": "task",
+            "entityId": "abfc3ed0-2f5d-882d-99f5-2ebdb1ed702f",
+            "field": "section_id",
+            "value": null,
+            "ts": 1793610060009,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-b0dba533c69ff40cef492d3f3babb80740f0b2f6",
+            "entity": "task",
+            "entityId": "abfc3ed0-2f5d-882d-99f5-2ebdb1ed702f",
+            "field": "start",
+            "value": null,
+            "ts": 1793610060009,
+            "device": "vault:vectors"
+          },
+          {
+            "id": "v-b3939b420eaf915e066a9e8769c6e0532bfa5b23",
+            "entity": "task",
+            "entityId": "abfc3ed0-2f5d-882d-99f5-2ebdb1ed702f",
+            "field": "title",
+            "value": "Pack the bag",
+            "ts": 1793610060009,
+            "device": "vault:vectors"
+          }
+        ],
+        "files": {
+          "Ideas.md": "- [ ] Learn the cello 🆔 546af444-bf20-8a08-9a73-8cbcf2471aa0\n",
+          "Journal/2026-11-02.md": "---\ntags: [daily]\n---\n# Monday\n\nSlept badly. Things to do:\n\n- [ ] Call the bank 📅 2026-11-03 🆔 62cc52c7-dbcf-8ed3-9eaf-56d54d7e4ca8\n- [ ] Buy *milk* 🆔 377eed4e-b8b6-8032-ba6a-f8567aff1dce\n* a plain bullet\n\t- [ ] Pack the bag 🆔 abfc3ed0-2f5d-882d-99f5-2ebdb1ed702f\n\n```\n- [ ] not a task, it is code\n```\n\u003e - [ ] not a task, it is quoted\n",
+          "OpenTodo.md": "- [ ] Buy stamps 🆔 t-stamps\n",
+          "Reading.md": "Just prose, no tasks.\n",
+          "Work/Acme/Meeting.md": "Notes from the call.\r\n\r\n- [ ] Send the offer ⏫ #sales 🆔 3215c33f-f8e7-839a-8b6b-f69462f46636\r\n  - [ ] Ask legal 🆔 5a7e91bf-3ef6-866d-af5a-60985de41e91\r\n- [x] Book the room ✅ 2026-11-01 🆔 498a455e-5261-813d-a07f-e47e94c6c9ba\r\n",
+          "Work/OpenTodo.md": "- [ ] Write the report 🆔 t-report\n"
+        },
+        "report": {
+          "written": 5,
+          "created": 7,
+          "updated": 0,
+          "trashed": 0,
+          "conflicts": 0,
+          "warnings": [],
+          "cursor": 170,
+          "events": [
+            {
+              "kind": "project",
+              "file": "Journal",
+              "text": "created project \"Journal\" for the folder Journal"
+            },
+            {
+              "kind": "project",
+              "file": "Work/Acme",
+              "text": "created project \"Acme\" for the folder Work/Acme"
+            },
+            {
+              "kind": "label",
+              "text": "created label \"sales\""
+            },
+            {
+              "kind": "created",
+              "file": "Work/Acme/Meeting.md",
+              "task": "3215c33f-f8e7-839a-8b6b-f69462f46636",
+              "text": "created \"Send the offer\" in Work/Acme/Meeting.md"
+            },
+            {
+              "kind": "created",
+              "file": "Journal/2026-11-02.md",
+              "task": "377eed4e-b8b6-8032-ba6a-f8567aff1dce",
+              "text": "created \"Buy *milk*\" in Journal/2026-11-02.md"
+            },
+            {
+              "kind": "created",
+              "file": "Work/Acme/Meeting.md",
+              "task": "498a455e-5261-813d-a07f-e47e94c6c9ba",
+              "text": "created \"Book the room\" in Work/Acme/Meeting.md"
+            },
+            {
+              "kind": "created",
+              "file": "Ideas.md",
+              "task": "546af444-bf20-8a08-9a73-8cbcf2471aa0",
+              "text": "created \"Learn the cello\" in Ideas.md"
+            },
+            {
+              "kind": "created",
+              "file": "Work/Acme/Meeting.md",
+              "task": "5a7e91bf-3ef6-866d-af5a-60985de41e91",
+              "text": "created \"Ask legal\" in Work/Acme/Meeting.md"
+            },
+            {
+              "kind": "created",
+              "file": "Journal/2026-11-02.md",
+              "task": "62cc52c7-dbcf-8ed3-9eaf-56d54d7e4ca8",
+              "text": "created \"Call the bank\" in Journal/2026-11-02.md"
+            },
+            {
+              "kind": "created",
+              "file": "Journal/2026-11-02.md",
+              "task": "abfc3ed0-2f5d-882d-99f5-2ebdb1ed702f",
+              "text": "created \"Pack the bag\" in Journal/2026-11-02.md"
+            },
+            {
+              "kind": "added",
+              "file": "OpenTodo.md",
+              "text": "added 1 task from the app to OpenTodo.md"
+            },
+            {
+              "kind": "added",
+              "file": "Work/OpenTodo.md",
+              "text": "added 1 task from the app to Work/OpenTodo.md"
+            },
+            {
+              "kind": "written",
+              "file": "Ideas.md",
+              "text": "wrote Ideas.md"
+            },
+            {
+              "kind": "written",
+              "file": "Journal/2026-11-02.md",
+              "text": "wrote Journal/2026-11-02.md"
+            },
+            {
+              "kind": "written",
+              "file": "Work/Acme/Meeting.md",
+              "text": "wrote Work/Acme/Meeting.md"
+            }
+          ],
+          "projects": 3,
+          "tasks": 9
+        },
+        "state": {
+          "version": 2,
+          "device": "vault:vectors",
+          "profile": "default",
+          "server": "https://todo.example.com",
+          "cursor": 170,
+          "clock": 1793610060009,
+          "offset": 0,
+          "store": {
+            "label": {
+              "415002d4-c732-8314-b2a6-babf8cd19a1f": {
+                "color": {
+                  "v": "#64748b",
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793610060000,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "name": {
+                  "v": "sales",
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "position": {
+                  "v": 0,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                }
+              }
+            },
+            "project": {
+              "0d36595f-c4aa-812a-ad90-d416b7b01bf9": {
+                "archived": {
+                  "v": false,
+                  "t": 1793610060001,
+                  "d": "vault:vectors"
+                },
+                "color": {
+                  "v": "#ec4899",
+                  "t": 1793610060001,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793610060000,
+                  "t": 1793610060001,
+                  "d": "vault:vectors"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793610060001,
+                  "d": "vault:vectors"
+                },
+                "icon": {
+                  "v": null,
+                  "t": 1793610060001,
+                  "d": "vault:vectors"
+                },
+                "name": {
+                  "v": "Acme",
+                  "t": 1793610060001,
+                  "d": "vault:vectors"
+                },
+                "parent_id": {
+                  "v": "p-work",
+                  "t": 1793610060001,
+                  "d": "vault:vectors"
+                },
+                "position": {
+                  "v": 0,
+                  "t": 1793610060001,
+                  "d": "vault:vectors"
+                }
+              },
+              "879a8d02-dfed-8e3c-8f38-63400bfbf624": {
+                "archived": {
+                  "v": false,
+                  "t": 1793610060000,
+                  "d": "vault:vectors"
+                },
+                "color": {
+                  "v": "#ef4444",
+                  "t": 1793610060000,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793610060000,
+                  "t": 1793610060000,
+                  "d": "vault:vectors"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793610060000,
+                  "d": "vault:vectors"
+                },
+                "icon": {
+                  "v": null,
+                  "t": 1793610060000,
+                  "d": "vault:vectors"
+                },
+                "name": {
+                  "v": "Journal",
+                  "t": 1793610060000,
+                  "d": "vault:vectors"
+                },
+                "parent_id": {
+                  "v": null,
+                  "t": 1793610060000,
+                  "d": "vault:vectors"
+                },
+                "position": {
+                  "v": 2000,
+                  "t": 1793610060000,
+                  "d": "vault:vectors"
+                }
+              },
+              "p-work": {
+                "archived": {
+                  "v": false,
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "color": {
+                  "v": "#22c55e",
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "created_at": {
+                  "v": 1793602800000,
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "name": {
+                  "v": "Work",
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "parent_id": {
+                  "v": null,
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "position": {
+                  "v": 1000,
+                  "t": 1793606400001,
+                  "d": "app"
+                }
+              }
+            },
+            "task": {
+              "3215c33f-f8e7-839a-8b6b-f69462f46636": {
+                "blocked_by": {
+                  "v": [],
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "completed_at": {
+                  "v": null,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "completed_by": {
+                  "v": null,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793610060000,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "deadline": {
+                  "v": null,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "description": {
+                  "v": "",
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "due": {
+                  "v": null,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "estimate_minutes": {
+                  "v": null,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "evening": {
+                  "v": false,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "labels": {
+                  "v": [
+                    "415002d4-c732-8314-b2a6-babf8cd19a1f"
+                  ],
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "parent_id": {
+                  "v": null,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "priority": {
+                  "v": 2,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "project_id": {
+                  "v": "0d36595f-c4aa-812a-ad90-d416b7b01bf9",
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "recurrence": {
+                  "v": null,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "section_id": {
+                  "v": null,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "start": {
+                  "v": null,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "title": {
+                  "v": "Send the offer",
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                }
+              },
+              "377eed4e-b8b6-8032-ba6a-f8567aff1dce": {
+                "blocked_by": {
+                  "v": [],
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "completed_at": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "completed_by": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793610060000,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "deadline": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "description": {
+                  "v": "",
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "due": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "estimate_minutes": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "evening": {
+                  "v": false,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "parent_id": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "project_id": {
+                  "v": "879a8d02-dfed-8e3c-8f38-63400bfbf624",
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "recurrence": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "section_id": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "start": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "title": {
+                  "v": "Buy *milk*",
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                }
+              },
+              "498a455e-5261-813d-a07f-e47e94c6c9ba": {
+                "blocked_by": {
+                  "v": [],
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "completed_at": {
+                  "v": 1793534400000,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "completed_by": {
+                  "v": "user-1",
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793610060000,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "deadline": {
+                  "v": null,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "description": {
+                  "v": "",
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "due": {
+                  "v": null,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "estimate_minutes": {
+                  "v": null,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "evening": {
+                  "v": false,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "parent_id": {
+                  "v": null,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "project_id": {
+                  "v": "0d36595f-c4aa-812a-ad90-d416b7b01bf9",
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "recurrence": {
+                  "v": null,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "section_id": {
+                  "v": null,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "start": {
+                  "v": null,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "title": {
+                  "v": "Book the room",
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                }
+              },
+              "546af444-bf20-8a08-9a73-8cbcf2471aa0": {
+                "blocked_by": {
+                  "v": [],
+                  "t": 1793610060006,
+                  "d": "vault:vectors"
+                },
+                "completed_at": {
+                  "v": null,
+                  "t": 1793610060006,
+                  "d": "vault:vectors"
+                },
+                "completed_by": {
+                  "v": null,
+                  "t": 1793610060006,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793610060000,
+                  "t": 1793610060006,
+                  "d": "vault:vectors"
+                },
+                "deadline": {
+                  "v": null,
+                  "t": 1793610060006,
+                  "d": "vault:vectors"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793610060006,
+                  "d": "vault:vectors"
+                },
+                "description": {
+                  "v": "",
+                  "t": 1793610060006,
+                  "d": "vault:vectors"
+                },
+                "due": {
+                  "v": null,
+                  "t": 1793610060006,
+                  "d": "vault:vectors"
+                },
+                "estimate_minutes": {
+                  "v": null,
+                  "t": 1793610060006,
+                  "d": "vault:vectors"
+                },
+                "evening": {
+                  "v": false,
+                  "t": 1793610060006,
+                  "d": "vault:vectors"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793610060006,
+                  "d": "vault:vectors"
+                },
+                "parent_id": {
+                  "v": null,
+                  "t": 1793610060006,
+                  "d": "vault:vectors"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793610060006,
+                  "d": "vault:vectors"
+                },
+                "project_id": {
+                  "v": null,
+                  "t": 1793610060006,
+                  "d": "vault:vectors"
+                },
+                "recurrence": {
+                  "v": null,
+                  "t": 1793610060006,
+                  "d": "vault:vectors"
+                },
+                "section_id": {
+                  "v": null,
+                  "t": 1793610060006,
+                  "d": "vault:vectors"
+                },
+                "start": {
+                  "v": null,
+                  "t": 1793610060006,
+                  "d": "vault:vectors"
+                },
+                "title": {
+                  "v": "Learn the cello",
+                  "t": 1793610060006,
+                  "d": "vault:vectors"
+                }
+              },
+              "5a7e91bf-3ef6-866d-af5a-60985de41e91": {
+                "blocked_by": {
+                  "v": [],
+                  "t": 1793610060007,
+                  "d": "vault:vectors"
+                },
+                "completed_at": {
+                  "v": null,
+                  "t": 1793610060007,
+                  "d": "vault:vectors"
+                },
+                "completed_by": {
+                  "v": null,
+                  "t": 1793610060007,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793610060000,
+                  "t": 1793610060007,
+                  "d": "vault:vectors"
+                },
+                "deadline": {
+                  "v": null,
+                  "t": 1793610060007,
+                  "d": "vault:vectors"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793610060007,
+                  "d": "vault:vectors"
+                },
+                "description": {
+                  "v": "",
+                  "t": 1793610060007,
+                  "d": "vault:vectors"
+                },
+                "due": {
+                  "v": null,
+                  "t": 1793610060007,
+                  "d": "vault:vectors"
+                },
+                "estimate_minutes": {
+                  "v": null,
+                  "t": 1793610060007,
+                  "d": "vault:vectors"
+                },
+                "evening": {
+                  "v": false,
+                  "t": 1793610060007,
+                  "d": "vault:vectors"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793610060007,
+                  "d": "vault:vectors"
+                },
+                "parent_id": {
+                  "v": "3215c33f-f8e7-839a-8b6b-f69462f46636",
+                  "t": 1793610060007,
+                  "d": "vault:vectors"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793610060007,
+                  "d": "vault:vectors"
+                },
+                "project_id": {
+                  "v": "0d36595f-c4aa-812a-ad90-d416b7b01bf9",
+                  "t": 1793610060007,
+                  "d": "vault:vectors"
+                },
+                "recurrence": {
+                  "v": null,
+                  "t": 1793610060007,
+                  "d": "vault:vectors"
+                },
+                "section_id": {
+                  "v": null,
+                  "t": 1793610060007,
+                  "d": "vault:vectors"
+                },
+                "start": {
+                  "v": null,
+                  "t": 1793610060007,
+                  "d": "vault:vectors"
+                },
+                "title": {
+                  "v": "Ask legal",
+                  "t": 1793610060007,
+                  "d": "vault:vectors"
+                }
+              },
+              "62cc52c7-dbcf-8ed3-9eaf-56d54d7e4ca8": {
+                "blocked_by": {
+                  "v": [],
+                  "t": 1793610060008,
+                  "d": "vault:vectors"
+                },
+                "completed_at": {
+                  "v": null,
+                  "t": 1793610060008,
+                  "d": "vault:vectors"
+                },
+                "completed_by": {
+                  "v": null,
+                  "t": 1793610060008,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793610060000,
+                  "t": 1793610060008,
+                  "d": "vault:vectors"
+                },
+                "deadline": {
+                  "v": null,
+                  "t": 1793610060008,
+                  "d": "vault:vectors"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793610060008,
+                  "d": "vault:vectors"
+                },
+                "description": {
+                  "v": "",
+                  "t": 1793610060008,
+                  "d": "vault:vectors"
+                },
+                "due": {
+                  "v": {
+                    "date": "2026-11-03"
+                  },
+                  "t": 1793610060008,
+                  "d": "vault:vectors"
+                },
+                "estimate_minutes": {
+                  "v": null,
+                  "t": 1793610060008,
+                  "d": "vault:vectors"
+                },
+                "evening": {
+                  "v": false,
+                  "t": 1793610060008,
+                  "d": "vault:vectors"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793610060008,
+                  "d": "vault:vectors"
+                },
+                "parent_id": {
+                  "v": null,
+                  "t": 1793610060008,
+                  "d": "vault:vectors"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793610060008,
+                  "d": "vault:vectors"
+                },
+                "project_id": {
+                  "v": "879a8d02-dfed-8e3c-8f38-63400bfbf624",
+                  "t": 1793610060008,
+                  "d": "vault:vectors"
+                },
+                "recurrence": {
+                  "v": null,
+                  "t": 1793610060008,
+                  "d": "vault:vectors"
+                },
+                "section_id": {
+                  "v": null,
+                  "t": 1793610060008,
+                  "d": "vault:vectors"
+                },
+                "start": {
+                  "v": null,
+                  "t": 1793610060008,
+                  "d": "vault:vectors"
+                },
+                "title": {
+                  "v": "Call the bank",
+                  "t": 1793610060008,
+                  "d": "vault:vectors"
+                }
+              },
+              "abfc3ed0-2f5d-882d-99f5-2ebdb1ed702f": {
+                "blocked_by": {
+                  "v": [],
+                  "t": 1793610060009,
+                  "d": "vault:vectors"
+                },
+                "completed_at": {
+                  "v": null,
+                  "t": 1793610060009,
+                  "d": "vault:vectors"
+                },
+                "completed_by": {
+                  "v": null,
+                  "t": 1793610060009,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793610060000,
+                  "t": 1793610060009,
+                  "d": "vault:vectors"
+                },
+                "deadline": {
+                  "v": null,
+                  "t": 1793610060009,
+                  "d": "vault:vectors"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793610060009,
+                  "d": "vault:vectors"
+                },
+                "description": {
+                  "v": "",
+                  "t": 1793610060009,
+                  "d": "vault:vectors"
+                },
+                "due": {
+                  "v": null,
+                  "t": 1793610060009,
+                  "d": "vault:vectors"
+                },
+                "estimate_minutes": {
+                  "v": null,
+                  "t": 1793610060009,
+                  "d": "vault:vectors"
+                },
+                "evening": {
+                  "v": false,
+                  "t": 1793610060009,
+                  "d": "vault:vectors"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793610060009,
+                  "d": "vault:vectors"
+                },
+                "parent_id": {
+                  "v": null,
+                  "t": 1793610060009,
+                  "d": "vault:vectors"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793610060009,
+                  "d": "vault:vectors"
+                },
+                "project_id": {
+                  "v": "879a8d02-dfed-8e3c-8f38-63400bfbf624",
+                  "t": 1793610060009,
+                  "d": "vault:vectors"
+                },
+                "recurrence": {
+                  "v": null,
+                  "t": 1793610060009,
+                  "d": "vault:vectors"
+                },
+                "section_id": {
+                  "v": null,
+                  "t": 1793610060009,
+                  "d": "vault:vectors"
+                },
+                "start": {
+                  "v": null,
+                  "t": 1793610060009,
+                  "d": "vault:vectors"
+                },
+                "title": {
+                  "v": "Pack the bag",
+                  "t": 1793610060009,
+                  "d": "vault:vectors"
+                }
+              },
+              "t-report": {
+                "completed_at": {
+                  "v": null,
+                  "t": 1793606400002,
+                  "d": "app"
+                },
+                "created_at": {
+                  "v": 1793602800000,
+                  "t": 1793606400002,
+                  "d": "app"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793606400002,
+                  "d": "app"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793606400002,
+                  "d": "app"
+                },
+                "position": {
+                  "v": 1000,
+                  "t": 1793606400002,
+                  "d": "app"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793606400002,
+                  "d": "app"
+                },
+                "project_id": {
+                  "v": "p-work",
+                  "t": 1793606400002,
+                  "d": "app"
+                },
+                "title": {
+                  "v": "Write the report",
+                  "t": 1793606400002,
+                  "d": "app"
+                }
+              },
+              "t-stamps": {
+                "completed_at": {
+                  "v": null,
+                  "t": 1793606400003,
+                  "d": "app"
+                },
+                "created_at": {
+                  "v": 1793602800000,
+                  "t": 1793606400003,
+                  "d": "app"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793606400003,
+                  "d": "app"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793606400003,
+                  "d": "app"
+                },
+                "position": {
+                  "v": 1000,
+                  "t": 1793606400003,
+                  "d": "app"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793606400003,
+                  "d": "app"
+                },
+                "project_id": {
+                  "v": null,
+                  "t": 1793606400003,
+                  "d": "app"
+                },
+                "title": {
+                  "v": "Buy stamps",
+                  "t": 1793606400003,
+                  "d": "app"
+                }
+              }
+            }
+          },
+          "files": {
+            "Ideas.md": {
+              "project": "",
+              "hash": "3aca4c12a8318607323ccb09f84bd2d8002dfa1e718fb81693f40323e27a0903",
+              "size": 64
+            },
+            "Journal/2026-11-02.md": {
+              "project": "879a8d02-dfed-8e3c-8f38-63400bfbf624",
+              "hash": "c485aa8c00af671a297e5e0f6f0d5f7cfd99099d3512457c142c3c8d274e86cb",
+              "size": 347
+            },
+            "OpenTodo.md": {
+              "project": "",
+              "hash": "7e8212a79d40cd472d537f839bc6fbb4d9da656980446285c255e90ac0b087fe",
+              "size": 31
+            },
+            "Reading.md": {
+              "project": "",
+              "hash": "d3fe51bec430906f6600116eeb1d73aa68e7191da1019b8c127e34c7da4bfd63",
+              "size": 22
+            },
+            "Work/Acme/Meeting.md": {
+              "project": "0d36595f-c4aa-812a-ad90-d416b7b01bf9",
+              "hash": "4c694e201a38900fee356ce5072366f2fe06f1485b248e745406d89e9fd3fc50",
+              "size": 238
+            },
+            "Work/OpenTodo.md": {
+              "project": "p-work",
+              "hash": "5e46cd4b17e5c1bdb4b34066465b93ca962b3e3874e68425899aebc42bfd7f05",
+              "size": 37
+            }
+          },
+          "printed": {
+            "3215c33f-f8e7-839a-8b6b-f69462f46636": "Work/Acme/Meeting.md",
+            "377eed4e-b8b6-8032-ba6a-f8567aff1dce": "Journal/2026-11-02.md",
+            "498a455e-5261-813d-a07f-e47e94c6c9ba": "Work/Acme/Meeting.md",
+            "546af444-bf20-8a08-9a73-8cbcf2471aa0": "Ideas.md",
+            "5a7e91bf-3ef6-866d-af5a-60985de41e91": "Work/Acme/Meeting.md",
+            "62cc52c7-dbcf-8ed3-9eaf-56d54d7e4ca8": "Journal/2026-11-02.md",
+            "abfc3ed0-2f5d-882d-99f5-2ebdb1ed702f": "Journal/2026-11-02.md",
+            "t-report": "Work/OpenTodo.md",
+            "t-stamps": "OpenTodo.md"
+          },
+          "initialized": true,
+          "whole": true,
+          "folders": {
+            "Journal": "879a8d02-dfed-8e3c-8f38-63400bfbf624",
+            "Work": "p-work",
+            "Work/Acme": "0d36595f-c4aa-812a-ad90-d416b7b01bf9"
+          }
+        }
+      }
+    },
+    {
+      "name": "idle",
+      "now": 1793610120000,
+      "want": {
+        "pushed": [],
+        "files": {
+          "Ideas.md": "- [ ] Learn the cello 🆔 546af444-bf20-8a08-9a73-8cbcf2471aa0\n",
+          "Journal/2026-11-02.md": "---\ntags: [daily]\n---\n# Monday\n\nSlept badly. Things to do:\n\n- [ ] Call the bank 📅 2026-11-03 🆔 62cc52c7-dbcf-8ed3-9eaf-56d54d7e4ca8\n- [ ] Buy *milk* 🆔 377eed4e-b8b6-8032-ba6a-f8567aff1dce\n* a plain bullet\n\t- [ ] Pack the bag 🆔 abfc3ed0-2f5d-882d-99f5-2ebdb1ed702f\n\n```\n- [ ] not a task, it is code\n```\n\u003e - [ ] not a task, it is quoted\n",
+          "OpenTodo.md": "- [ ] Buy stamps 🆔 t-stamps\n",
+          "Reading.md": "Just prose, no tasks.\n",
+          "Work/Acme/Meeting.md": "Notes from the call.\r\n\r\n- [ ] Send the offer ⏫ #sales 🆔 3215c33f-f8e7-839a-8b6b-f69462f46636\r\n  - [ ] Ask legal 🆔 5a7e91bf-3ef6-866d-af5a-60985de41e91\r\n- [x] Book the room ✅ 2026-11-01 🆔 498a455e-5261-813d-a07f-e47e94c6c9ba\r\n",
+          "Work/OpenTodo.md": "- [ ] Write the report 🆔 t-report\n"
+        },
+        "report": {
+          "written": 0,
+          "created": 0,
+          "updated": 0,
+          "trashed": 0,
+          "conflicts": 0,
+          "warnings": [],
+          "cursor": 170,
+          "events": [],
+          "projects": 3,
+          "tasks": 9
+        },
+        "state": {
+          "version": 2,
+          "device": "vault:vectors",
+          "profile": "default",
+          "server": "https://todo.example.com",
+          "cursor": 170,
+          "clock": 1793610060009,
+          "offset": 0,
+          "store": {
+            "label": {
+              "415002d4-c732-8314-b2a6-babf8cd19a1f": {
+                "color": {
+                  "v": "#64748b",
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793610060000,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "name": {
+                  "v": "sales",
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                },
+                "position": {
+                  "v": 0,
+                  "t": 1793610060003,
+                  "d": "vault:vectors"
+                }
+              }
+            },
+            "project": {
+              "0d36595f-c4aa-812a-ad90-d416b7b01bf9": {
+                "archived": {
+                  "v": false,
+                  "t": 1793610060001,
+                  "d": "vault:vectors"
+                },
+                "color": {
+                  "v": "#ec4899",
+                  "t": 1793610060001,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793610060000,
+                  "t": 1793610060001,
+                  "d": "vault:vectors"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793610060001,
+                  "d": "vault:vectors"
+                },
+                "icon": {
+                  "v": null,
+                  "t": 1793610060001,
+                  "d": "vault:vectors"
+                },
+                "name": {
+                  "v": "Acme",
+                  "t": 1793610060001,
+                  "d": "vault:vectors"
+                },
+                "parent_id": {
+                  "v": "p-work",
+                  "t": 1793610060001,
+                  "d": "vault:vectors"
+                },
+                "position": {
+                  "v": 0,
+                  "t": 1793610060001,
+                  "d": "vault:vectors"
+                }
+              },
+              "879a8d02-dfed-8e3c-8f38-63400bfbf624": {
+                "archived": {
+                  "v": false,
+                  "t": 1793610060000,
+                  "d": "vault:vectors"
+                },
+                "color": {
+                  "v": "#ef4444",
+                  "t": 1793610060000,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793610060000,
+                  "t": 1793610060000,
+                  "d": "vault:vectors"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793610060000,
+                  "d": "vault:vectors"
+                },
+                "icon": {
+                  "v": null,
+                  "t": 1793610060000,
+                  "d": "vault:vectors"
+                },
+                "name": {
+                  "v": "Journal",
+                  "t": 1793610060000,
+                  "d": "vault:vectors"
+                },
+                "parent_id": {
+                  "v": null,
+                  "t": 1793610060000,
+                  "d": "vault:vectors"
+                },
+                "position": {
+                  "v": 2000,
+                  "t": 1793610060000,
+                  "d": "vault:vectors"
+                }
+              },
+              "p-work": {
+                "archived": {
+                  "v": false,
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "color": {
+                  "v": "#22c55e",
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "created_at": {
+                  "v": 1793602800000,
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "name": {
+                  "v": "Work",
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "parent_id": {
+                  "v": null,
+                  "t": 1793606400001,
+                  "d": "app"
+                },
+                "position": {
+                  "v": 1000,
+                  "t": 1793606400001,
+                  "d": "app"
+                }
+              }
+            },
+            "task": {
+              "3215c33f-f8e7-839a-8b6b-f69462f46636": {
+                "blocked_by": {
+                  "v": [],
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "completed_at": {
+                  "v": null,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "completed_by": {
+                  "v": null,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793610060000,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "deadline": {
+                  "v": null,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "description": {
+                  "v": "",
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "due": {
+                  "v": null,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "estimate_minutes": {
+                  "v": null,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "evening": {
+                  "v": false,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "labels": {
+                  "v": [
+                    "415002d4-c732-8314-b2a6-babf8cd19a1f"
+                  ],
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "parent_id": {
+                  "v": null,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "priority": {
+                  "v": 2,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "project_id": {
+                  "v": "0d36595f-c4aa-812a-ad90-d416b7b01bf9",
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "recurrence": {
+                  "v": null,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "section_id": {
+                  "v": null,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "start": {
+                  "v": null,
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                },
+                "title": {
+                  "v": "Send the offer",
+                  "t": 1793610060002,
+                  "d": "vault:vectors"
+                }
+              },
+              "377eed4e-b8b6-8032-ba6a-f8567aff1dce": {
+                "blocked_by": {
+                  "v": [],
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "completed_at": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "completed_by": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793610060000,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "deadline": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "description": {
+                  "v": "",
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "due": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "estimate_minutes": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "evening": {
+                  "v": false,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "parent_id": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "project_id": {
+                  "v": "879a8d02-dfed-8e3c-8f38-63400bfbf624",
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "recurrence": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "section_id": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "start": {
+                  "v": null,
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                },
+                "title": {
+                  "v": "Buy *milk*",
+                  "t": 1793610060004,
+                  "d": "vault:vectors"
+                }
+              },
+              "498a455e-5261-813d-a07f-e47e94c6c9ba": {
+                "blocked_by": {
+                  "v": [],
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "completed_at": {
+                  "v": 1793534400000,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "completed_by": {
+                  "v": "user-1",
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793610060000,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "deadline": {
+                  "v": null,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "description": {
+                  "v": "",
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "due": {
+                  "v": null,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "estimate_minutes": {
+                  "v": null,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "evening": {
+                  "v": false,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "parent_id": {
+                  "v": null,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "project_id": {
+                  "v": "0d36595f-c4aa-812a-ad90-d416b7b01bf9",
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "recurrence": {
+                  "v": null,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "section_id": {
+                  "v": null,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "start": {
+                  "v": null,
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                },
+                "title": {
+                  "v": "Book the room",
+                  "t": 1793610060005,
+                  "d": "vault:vectors"
+                }
+              },
+              "546af444-bf20-8a08-9a73-8cbcf2471aa0": {
+                "blocked_by": {
+                  "v": [],
+                  "t": 1793610060006,
+                  "d": "vault:vectors"
+                },
+                "completed_at": {
+                  "v": null,
+                  "t": 1793610060006,
+                  "d": "vault:vectors"
+                },
+                "completed_by": {
+                  "v": null,
+                  "t": 1793610060006,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793610060000,
+                  "t": 1793610060006,
+                  "d": "vault:vectors"
+                },
+                "deadline": {
+                  "v": null,
+                  "t": 1793610060006,
+                  "d": "vault:vectors"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793610060006,
+                  "d": "vault:vectors"
+                },
+                "description": {
+                  "v": "",
+                  "t": 1793610060006,
+                  "d": "vault:vectors"
+                },
+                "due": {
+                  "v": null,
+                  "t": 1793610060006,
+                  "d": "vault:vectors"
+                },
+                "estimate_minutes": {
+                  "v": null,
+                  "t": 1793610060006,
+                  "d": "vault:vectors"
+                },
+                "evening": {
+                  "v": false,
+                  "t": 1793610060006,
+                  "d": "vault:vectors"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793610060006,
+                  "d": "vault:vectors"
+                },
+                "parent_id": {
+                  "v": null,
+                  "t": 1793610060006,
+                  "d": "vault:vectors"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793610060006,
+                  "d": "vault:vectors"
+                },
+                "project_id": {
+                  "v": null,
+                  "t": 1793610060006,
+                  "d": "vault:vectors"
+                },
+                "recurrence": {
+                  "v": null,
+                  "t": 1793610060006,
+                  "d": "vault:vectors"
+                },
+                "section_id": {
+                  "v": null,
+                  "t": 1793610060006,
+                  "d": "vault:vectors"
+                },
+                "start": {
+                  "v": null,
+                  "t": 1793610060006,
+                  "d": "vault:vectors"
+                },
+                "title": {
+                  "v": "Learn the cello",
+                  "t": 1793610060006,
+                  "d": "vault:vectors"
+                }
+              },
+              "5a7e91bf-3ef6-866d-af5a-60985de41e91": {
+                "blocked_by": {
+                  "v": [],
+                  "t": 1793610060007,
+                  "d": "vault:vectors"
+                },
+                "completed_at": {
+                  "v": null,
+                  "t": 1793610060007,
+                  "d": "vault:vectors"
+                },
+                "completed_by": {
+                  "v": null,
+                  "t": 1793610060007,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793610060000,
+                  "t": 1793610060007,
+                  "d": "vault:vectors"
+                },
+                "deadline": {
+                  "v": null,
+                  "t": 1793610060007,
+                  "d": "vault:vectors"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793610060007,
+                  "d": "vault:vectors"
+                },
+                "description": {
+                  "v": "",
+                  "t": 1793610060007,
+                  "d": "vault:vectors"
+                },
+                "due": {
+                  "v": null,
+                  "t": 1793610060007,
+                  "d": "vault:vectors"
+                },
+                "estimate_minutes": {
+                  "v": null,
+                  "t": 1793610060007,
+                  "d": "vault:vectors"
+                },
+                "evening": {
+                  "v": false,
+                  "t": 1793610060007,
+                  "d": "vault:vectors"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793610060007,
+                  "d": "vault:vectors"
+                },
+                "parent_id": {
+                  "v": "3215c33f-f8e7-839a-8b6b-f69462f46636",
+                  "t": 1793610060007,
+                  "d": "vault:vectors"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793610060007,
+                  "d": "vault:vectors"
+                },
+                "project_id": {
+                  "v": "0d36595f-c4aa-812a-ad90-d416b7b01bf9",
+                  "t": 1793610060007,
+                  "d": "vault:vectors"
+                },
+                "recurrence": {
+                  "v": null,
+                  "t": 1793610060007,
+                  "d": "vault:vectors"
+                },
+                "section_id": {
+                  "v": null,
+                  "t": 1793610060007,
+                  "d": "vault:vectors"
+                },
+                "start": {
+                  "v": null,
+                  "t": 1793610060007,
+                  "d": "vault:vectors"
+                },
+                "title": {
+                  "v": "Ask legal",
+                  "t": 1793610060007,
+                  "d": "vault:vectors"
+                }
+              },
+              "62cc52c7-dbcf-8ed3-9eaf-56d54d7e4ca8": {
+                "blocked_by": {
+                  "v": [],
+                  "t": 1793610060008,
+                  "d": "vault:vectors"
+                },
+                "completed_at": {
+                  "v": null,
+                  "t": 1793610060008,
+                  "d": "vault:vectors"
+                },
+                "completed_by": {
+                  "v": null,
+                  "t": 1793610060008,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793610060000,
+                  "t": 1793610060008,
+                  "d": "vault:vectors"
+                },
+                "deadline": {
+                  "v": null,
+                  "t": 1793610060008,
+                  "d": "vault:vectors"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793610060008,
+                  "d": "vault:vectors"
+                },
+                "description": {
+                  "v": "",
+                  "t": 1793610060008,
+                  "d": "vault:vectors"
+                },
+                "due": {
+                  "v": {
+                    "date": "2026-11-03"
+                  },
+                  "t": 1793610060008,
+                  "d": "vault:vectors"
+                },
+                "estimate_minutes": {
+                  "v": null,
+                  "t": 1793610060008,
+                  "d": "vault:vectors"
+                },
+                "evening": {
+                  "v": false,
+                  "t": 1793610060008,
+                  "d": "vault:vectors"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793610060008,
+                  "d": "vault:vectors"
+                },
+                "parent_id": {
+                  "v": null,
+                  "t": 1793610060008,
+                  "d": "vault:vectors"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793610060008,
+                  "d": "vault:vectors"
+                },
+                "project_id": {
+                  "v": "879a8d02-dfed-8e3c-8f38-63400bfbf624",
+                  "t": 1793610060008,
+                  "d": "vault:vectors"
+                },
+                "recurrence": {
+                  "v": null,
+                  "t": 1793610060008,
+                  "d": "vault:vectors"
+                },
+                "section_id": {
+                  "v": null,
+                  "t": 1793610060008,
+                  "d": "vault:vectors"
+                },
+                "start": {
+                  "v": null,
+                  "t": 1793610060008,
+                  "d": "vault:vectors"
+                },
+                "title": {
+                  "v": "Call the bank",
+                  "t": 1793610060008,
+                  "d": "vault:vectors"
+                }
+              },
+              "abfc3ed0-2f5d-882d-99f5-2ebdb1ed702f": {
+                "blocked_by": {
+                  "v": [],
+                  "t": 1793610060009,
+                  "d": "vault:vectors"
+                },
+                "completed_at": {
+                  "v": null,
+                  "t": 1793610060009,
+                  "d": "vault:vectors"
+                },
+                "completed_by": {
+                  "v": null,
+                  "t": 1793610060009,
+                  "d": "vault:vectors"
+                },
+                "created_at": {
+                  "v": 1793610060000,
+                  "t": 1793610060009,
+                  "d": "vault:vectors"
+                },
+                "deadline": {
+                  "v": null,
+                  "t": 1793610060009,
+                  "d": "vault:vectors"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793610060009,
+                  "d": "vault:vectors"
+                },
+                "description": {
+                  "v": "",
+                  "t": 1793610060009,
+                  "d": "vault:vectors"
+                },
+                "due": {
+                  "v": null,
+                  "t": 1793610060009,
+                  "d": "vault:vectors"
+                },
+                "estimate_minutes": {
+                  "v": null,
+                  "t": 1793610060009,
+                  "d": "vault:vectors"
+                },
+                "evening": {
+                  "v": false,
+                  "t": 1793610060009,
+                  "d": "vault:vectors"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793610060009,
+                  "d": "vault:vectors"
+                },
+                "parent_id": {
+                  "v": null,
+                  "t": 1793610060009,
+                  "d": "vault:vectors"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793610060009,
+                  "d": "vault:vectors"
+                },
+                "project_id": {
+                  "v": "879a8d02-dfed-8e3c-8f38-63400bfbf624",
+                  "t": 1793610060009,
+                  "d": "vault:vectors"
+                },
+                "recurrence": {
+                  "v": null,
+                  "t": 1793610060009,
+                  "d": "vault:vectors"
+                },
+                "section_id": {
+                  "v": null,
+                  "t": 1793610060009,
+                  "d": "vault:vectors"
+                },
+                "start": {
+                  "v": null,
+                  "t": 1793610060009,
+                  "d": "vault:vectors"
+                },
+                "title": {
+                  "v": "Pack the bag",
+                  "t": 1793610060009,
+                  "d": "vault:vectors"
+                }
+              },
+              "t-report": {
+                "completed_at": {
+                  "v": null,
+                  "t": 1793606400002,
+                  "d": "app"
+                },
+                "created_at": {
+                  "v": 1793602800000,
+                  "t": 1793606400002,
+                  "d": "app"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793606400002,
+                  "d": "app"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793606400002,
+                  "d": "app"
+                },
+                "position": {
+                  "v": 1000,
+                  "t": 1793606400002,
+                  "d": "app"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793606400002,
+                  "d": "app"
+                },
+                "project_id": {
+                  "v": "p-work",
+                  "t": 1793606400002,
+                  "d": "app"
+                },
+                "title": {
+                  "v": "Write the report",
+                  "t": 1793606400002,
+                  "d": "app"
+                }
+              },
+              "t-stamps": {
+                "completed_at": {
+                  "v": null,
+                  "t": 1793606400003,
+                  "d": "app"
+                },
+                "created_at": {
+                  "v": 1793602800000,
+                  "t": 1793606400003,
+                  "d": "app"
+                },
+                "deleted_at": {
+                  "v": null,
+                  "t": 1793606400003,
+                  "d": "app"
+                },
+                "labels": {
+                  "v": [],
+                  "t": 1793606400003,
+                  "d": "app"
+                },
+                "position": {
+                  "v": 1000,
+                  "t": 1793606400003,
+                  "d": "app"
+                },
+                "priority": {
+                  "v": 4,
+                  "t": 1793606400003,
+                  "d": "app"
+                },
+                "project_id": {
+                  "v": null,
+                  "t": 1793606400003,
+                  "d": "app"
+                },
+                "title": {
+                  "v": "Buy stamps",
+                  "t": 1793606400003,
+                  "d": "app"
+                }
+              }
+            }
+          },
+          "files": {
+            "Ideas.md": {
+              "project": "",
+              "hash": "3aca4c12a8318607323ccb09f84bd2d8002dfa1e718fb81693f40323e27a0903",
+              "size": 64
+            },
+            "Journal/2026-11-02.md": {
+              "project": "879a8d02-dfed-8e3c-8f38-63400bfbf624",
+              "hash": "c485aa8c00af671a297e5e0f6f0d5f7cfd99099d3512457c142c3c8d274e86cb",
+              "size": 347
+            },
+            "OpenTodo.md": {
+              "project": "",
+              "hash": "7e8212a79d40cd472d537f839bc6fbb4d9da656980446285c255e90ac0b087fe",
+              "size": 31
+            },
+            "Reading.md": {
+              "project": "",
+              "hash": "d3fe51bec430906f6600116eeb1d73aa68e7191da1019b8c127e34c7da4bfd63",
+              "size": 22
+            },
+            "Work/Acme/Meeting.md": {
+              "project": "0d36595f-c4aa-812a-ad90-d416b7b01bf9",
+              "hash": "4c694e201a38900fee356ce5072366f2fe06f1485b248e745406d89e9fd3fc50",
+              "size": 238
+            },
+            "Work/OpenTodo.md": {
+              "project": "p-work",
+              "hash": "5e46cd4b17e5c1bdb4b34066465b93ca962b3e3874e68425899aebc42bfd7f05",
+              "size": 37
+            }
+          },
+          "printed": {
+            "3215c33f-f8e7-839a-8b6b-f69462f46636": "Work/Acme/Meeting.md",
+            "377eed4e-b8b6-8032-ba6a-f8567aff1dce": "Journal/2026-11-02.md",
+            "498a455e-5261-813d-a07f-e47e94c6c9ba": "Work/Acme/Meeting.md",
+            "546af444-bf20-8a08-9a73-8cbcf2471aa0": "Ideas.md",
+            "5a7e91bf-3ef6-866d-af5a-60985de41e91": "Work/Acme/Meeting.md",
+            "62cc52c7-dbcf-8ed3-9eaf-56d54d7e4ca8": "Journal/2026-11-02.md",
+            "abfc3ed0-2f5d-882d-99f5-2ebdb1ed702f": "Journal/2026-11-02.md",
+            "t-report": "Work/OpenTodo.md",
+            "t-stamps": "OpenTodo.md"
+          },
+          "initialized": true,
+          "whole": true,
+          "folders": {
+            "Journal": "879a8d02-dfed-8e3c-8f38-63400bfbf624",
+            "Work": "p-work",
+            "Work/Acme": "0d36595f-c4aa-812a-ad90-d416b7b01bf9"
+          }
+        }
+      }
+    }
+  ]
+}

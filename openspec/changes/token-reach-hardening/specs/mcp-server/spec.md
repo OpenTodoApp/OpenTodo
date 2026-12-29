@@ -23,16 +23,21 @@ The server SHALL serve `GET /.well-known/oauth-protected-resource` and `GET /.we
 
 ### Requirement: Authorization-server metadata
 
-The server SHALL serve `GET /.well-known/oauth-authorization-server` with `issuer`, `authorization_endpoint`, `token_endpoint`, `registration_endpoint`, `revocation_endpoint`, `response_types_supported` containing `code`, `grant_types_supported` containing `authorization_code` and `refresh_token`, `code_challenge_methods_supported` `["S256"]` and `scopes_supported` `["agent","read"]`. It SHALL be anonymous and SHALL answer 404 while MCP is off.
+The server SHALL serve `GET /.well-known/oauth-authorization-server` with `issuer`, `authorization_endpoint`, `token_endpoint`, `registration_endpoint`, `revocation_endpoint`, `response_types_supported` containing `code`, `grant_types_supported` containing `authorization_code` and `refresh_token`, `code_challenge_methods_supported` `["S256"]`, `scopes_supported` `["agent","read"]` and `token_endpoint_auth_methods_supported` containing `client_secret_post`, `client_secret_basic` and `none`. It SHALL be anonymous and SHALL answer 404 while MCP is off.
 
 #### Scenario: The metadata names the flow
 
 - **WHEN** a client reads the authorization-server document
 - **THEN** the authorize, token, registration and revocation endpoints are absolute addresses under the server's origin
 
+#### Scenario: Public clients are advertised
+
+- **WHEN** a client reads the authorization-server document on a server with MCP enabled
+- **THEN** `token_endpoint_auth_methods_supported` contains `none` beside `client_secret_post` and `client_secret_basic`
+
 ### Requirement: Authorize validates and redirects
 
-The authorize step and the consent calls SHALL validate the client, the registered `redirect_uri`, `response_type=code` and `code_challenge_method=S256`, answering 400 without a `Location` when the client or address is wrong. A registered address SHALL match only itself, except a known platform's prefix, which SHALL match it followed by one non-empty segment other than `.` and `..` holding no `/`, `\`, `?`, `#`, `%`, white space or control character. The code's scope follows "Granted scope".
+The authorize step and the consent calls SHALL validate the client, the registered `redirect_uri`, `response_type=code` and `code_challenge_method=S256`, answering 400 without a `Location` when the client or address is wrong. A registered address SHALL match only itself, except a known platform's prefix, which SHALL match that prefix followed by exactly one segment that is not empty, `.` or `..` and holds no `/`, `\`, `?`, `#`, `%`, white space or control character, and except a stored loopback redirect, which SHALL match the same `127.0.0.1` or `[::1]` host literal, path and query on any port and nothing else. The code's scope follows "Granted scope".
 
 #### Scenario: An agent client stays writable
 
@@ -47,6 +52,16 @@ The authorize step and the consent calls SHALL validate the client, the register
 #### Scenario: A stored address ending in a slash is not a prefix
 
 - **WHEN** a client registered `https://assistant.example/cb/` and the request names `https://assistant.example/cb/other`
+- **THEN** the response is 400 and carries no `Location` header
+
+#### Scenario: A loopback app uses another port
+
+- **WHEN** a client registered `http://127.0.0.1:8123/callback` and the authorize request names `http://127.0.0.1:9321/callback`
+- **THEN** the request is accepted with its `redirect_uri`
+
+#### Scenario: A loopback look-alike is refused
+
+- **WHEN** a client registered `http://127.0.0.1:8123/callback` and the request names `http://localhost:9321/callback`, `https://127.0.0.1:9321/callback`, `http://[::1]:9321/callback`, `http://127.0.0.1:9321/other` or `http://127.0.0.1:9321/callback?x=1`
 - **THEN** the response is 400 and carries no `Location` header
 
 ## ADDED Requirements

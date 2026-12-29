@@ -37,19 +37,25 @@ const GROUP_NAME: Record<Exclude<DecisionGroup, 'walk'>, () => string> = { when:
 const TARGET = 'flex min-h-12! min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-control text-hint press-selected focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-focus disabled:text-faint'
 
 /**
- * While the bar is pinned, a toast shows above it: the lift the selection bar uses,
- * less the add button's room, which this screen does not need (phone-triage D3).
+ * While the bar is pinned, a toast shows above it (phone-triage D3): the lift the
+ * selection bar uses, measured from where the bar's top really is, so a tab bar or the
+ * app's own chrome under it never leaves the toast over the next card's decisions (#3486).
  */
 export function useToastAbove(bar: { current: HTMLElement | null }, on: boolean): void {
   useLayoutEffect(() => {
     const el = bar.current
     if (!on || !el) return
     const root = document.documentElement.style
-    const publish = () => root.setProperty('--selection-lift', `max(0px, calc(${el.getBoundingClientRect().height}px - 4.75rem))`)
+    const publish = () => {
+      const above = Math.max(0, window.innerHeight - el.getBoundingClientRect().top)
+      // The region's bottom adds the toast lift, the safe area and the keyboard: the lift is what is left to clear the bar, plus a gap.
+      root.setProperty('--selection-lift', `max(0px, calc(${above}px + 0.5rem - var(--toast-lift, 0px) - max(1rem, var(--safe-bottom, 0px)) - var(--vv-bottom, 0px)))`)
+    }
     publish()
     const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(publish) : null
     observer?.observe(el)
-    return () => { observer?.disconnect(); root.removeProperty('--selection-lift') }
+    window.addEventListener('resize', publish)
+    return () => { observer?.disconnect(); window.removeEventListener('resize', publish); root.removeProperty('--selection-lift') }
   }, [bar, on])
 }
 

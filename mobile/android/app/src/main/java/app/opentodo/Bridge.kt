@@ -43,6 +43,8 @@ class Bridge(
          * urgent reminder still lacks (exact alarms, then full-screen notifications), each once.
          */
         fun allowUrgentAlarms() {}
+        /** android-reminders-on-time: the app's own system page, where the user lets it run unrestricted. */
+        fun openBatterySettings() {}
         /** The microphone for dictation. The default refuses, so a host without a screen never grants it. */
         fun requestMicrophone(done: (Boolean) -> Unit) { done(false) }
         fun biometricStore(key: ByteArray, done: (Boolean) -> Unit)
@@ -95,7 +97,8 @@ class Bridge(
     })
 
     init {
-        channel?.on("theme") { theme.receive(it) }
+        // glow-and-widget-colours D2: the widgets wear the theme, so a new one redraws them.
+        channel?.on("theme") { if (theme.receive(it)) WidgetStore.redraw(context) }
     }
 
     fun capabilities(): List<String> = capabilities(BuildConfig.PLAY_BUILD)
@@ -143,6 +146,8 @@ class Bridge(
         val answer = { value: Any? -> if (id > 0) main.post { reply.postMessage(JSONObject().put("id", id).put("result", value ?: JSONObject.NULL).toString()) } }
         when (msg.optString("method")) {
             "scheduleReminders" -> scheduleReminders(args.optString(0, "[]"), answer)
+            // android-withdraw-without-push: from either run, with every hand-over of the schedule.
+            "withdrawReminders" -> Notifier.withdraw(context, args.optString(0, "[]"))
             "scheduleGeofences" -> scheduleGeofences(args.optString(0, ""), answer)
             "testNotification" -> answer(Notifier.test(context))
             "publishWidget" -> WidgetStore.publish(context, args.optString(0, ""))
@@ -178,6 +183,9 @@ class Bridge(
             // Without a screen there is no page to open, and the visible app has no run to end.
             "openAlarmSettings" -> if (host != null) main.post { host.openAlarmSettings() }
             "allowUrgentAlarms" -> if (host != null) main.post { host.allowUrgentAlarms() }
+            // android-reminders-on-time: whether Android holds the app back in the background; only the visible app opens the page.
+            "batteryRestricted" -> answer(batteryRestricted(context))
+            "openBatterySettings" -> if (host != null) main.post { host.openBatterySettings() }
             // android-quick-add-notification D4: an optional JSON of what the run saved, `{"added": [ids]}`.
             "backgroundDone" -> if (host == null) backgroundDone?.invoke(args.optString(0, "").ifEmpty { null })
             // shell-reveal-on-paint D2: only the visible app has a launch screen to end.
@@ -243,7 +251,7 @@ class Bridge(
          * what needs a screen only in the visible app, `background` only in the hidden run.
          */
         fun capabilityList(play: Boolean, hasScreen: Boolean, background: Boolean, sdkInt: Int, biometric: Boolean, surfaces: Boolean = true, appLock: Boolean = false): List<String> {
-            val caps = mutableListOf("reminders", "widgets")
+            val caps = mutableListOf("reminders", "widgets", "workspace-lists", "withdraw-reminders")
             if (!play) caps += "geofences"
             // shell-push D5: also a background run, which reads pushState to notice a new endpoint.
             caps += "push"
@@ -252,6 +260,14 @@ class Bridge(
             if (surfaces && hasScreen) caps += "surfaces"
             // native-chrome-android: the native frame, over the same channel.
             if (surfaces && hasScreen) caps += "frame"
+            // native-list-reorder: the native lists send the list's route with a drag's `reorder`.
+            if (surfaces && hasScreen) caps += "list-reorder"
+            // native-list-move: a drag carries a row into another section the view marks `across`.
+            if (surfaces && hasScreen) caps += "list-move"
+            // native-row-details: the native rows draw Detailed rows, their notes and every fact.
+            if (surfaces && hasScreen) caps += "row-details"
+            // android-reminders-on-time: the notice and its Allow live in the visible app's Settings.
+            if (hasScreen) caps += "battery-settings"
             // android-urgent-alarms D4: the same rule; before Android 12 there is nothing to allow.
             if (alarmSettings(hasScreen, sdkInt)) caps += listOf("alarm-settings", "urgent-alarms")
             if (hasScreen && biometric) caps += "biometric"
@@ -275,6 +291,10 @@ class Bridge(
 
         /** `alarm-settings`: a screen to open the page from, and Android 12+ (before it exact alarms need no permission). */
         fun alarmSettings(hasScreen: Boolean, sdkInt: Int): Boolean = hasScreen && sdkInt >= Build.VERSION_CODES.S
+
+        /** Whether Android restricts the app in the background: not exempt from battery optimisation (android-reminders-on-time). */
+        fun batteryRestricted(context: Context): Boolean =
+            context.getSystemService(android.os.PowerManager::class.java)?.isIgnoringBatteryOptimizations(context.packageName) == false
 
         /** What scheduleReminders answers: `denied` without notifications, `exact-denied` when the alarms are inexact. */
         fun reminderAnswer(notifications: Boolean, exact: Boolean): String =
@@ -328,6 +348,7 @@ class Bridge(
                 capabilities: Object.freeze(${JSONArray(caps)}),
                 textScale: ${textScaleLiteral(textScale)},${if ("surfaces" in caps) "\n                schema: ${Contract.VERSION}," else ""}
                 scheduleReminders: function (json) { return call('scheduleReminders', [String(json)]) },
+                withdrawReminders: function (json) { send('withdrawReminders', [String(json)]) },
                 scheduleGeofences: function (json) { return call('scheduleGeofences', [String(json)]) },
                 testNotification: function () { return call('testNotification', []) },
                 publishWidget: function (json) { send('publishWidget', [String(json)]) },
@@ -344,6 +365,8 @@ class Bridge(
                 haptic: function (kind) { send('haptic', [String(kind)]) },
                 playCompletionSound: function () { send('playCompletionSound', []) },
                 openAlarmSettings: function () { send('openAlarmSettings', []) },
+                batteryRestricted: function () { return call('batteryRestricted', []) },
+                openBatterySettings: function () { send('openBatterySettings', []) },
                 allowUrgentAlarms: function () { send('allowUrgentAlarms', []) },
                 backgroundDone: function (json) { send('backgroundDone', json == null ? [] : [String(json)]) },
                 painted: function () { send('painted', []) },

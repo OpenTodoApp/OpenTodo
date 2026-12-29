@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import * as Y from 'yjs'
 import {
   activeBody, DEFAULT_BODY, decodeDoc, encodeDoc, foldText, insertModel, mergeDocs, newDoc, parseMarkdown, projectDoc,
-  renderMarkdown, toModel, updateBody, type RNode,
+  renderMarkdown, toModel, updateBody, type RNode, type Run,
 } from './richtext'
 import { EditorState, TextSelection } from 'prosemirror-state'
 import { insertBlocks, modelToPm, pmToModel, schema } from './richtextEditor'
@@ -127,6 +127,19 @@ describe('Markdown subset (design D1): parse then render is byte-identical', () 
   it('text that looks like a new block is escaped', () => {
     const md = renderMarkdown([p('> not a quote\n| not | a table |\n```')])
     expect(parseMarkdown(md)).toEqual([p('> not a quote\n| not | a table |\n```')])
+  })
+
+  it('a backslash before a pipe in a table cell stays in its cell, in code and in text', () => {
+    const run = (text: string, code = false): Run => ({ text, marks: code ? { code: {} } : {} })
+    const table: RNode = { type: 'table', attrs: {}, content: [
+      row(cell('A', true), cell('B', true), cell('C', true)),
+      { type: 'table_row', attrs: {}, content: [
+        { type: 'table_cell', attrs: { align: null }, runs: [run('grep a\\|b', true)] },
+        { type: 'table_cell', attrs: { align: null }, runs: [run('a\\\\|b', true)] },
+        { type: 'table_cell', attrs: { align: null }, runs: [run('a\\|b \\')] },
+      ] },
+    ] }
+    expect(parseMarkdown(renderMarkdown([table]))).toEqual([table])
   })
 
   it('a table wider than 10 columns stays text', () => {
