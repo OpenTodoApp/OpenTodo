@@ -44,11 +44,15 @@ Below 768 px, Upcoming in the phone UI SHALL show the next seven days, from tomo
 - **THEN** the day is marked, "Nothing planned" shows under the strip and the list does not move
 
 ### Requirement: The look of the phone lists
-Below 768 px every phone list SHALL draw a soft light of the accent behind its title that fades before the first rows, and its bar at the top SHALL be clear until the title has scrolled away and then frosted with its hairline. A card of phone rows, a tile and the task page's cards and the date sheet's groups SHALL have the phone card radius (16 px). The light SHALL NOT print. Presentation only.
+Below 768 px every phone list SHALL draw a soft light of the accent behind its title that rises from the canvas under the status bar and fades before the first rows, so no edge shows where the status bar ends, and its bar at the top SHALL be clear until the title has scrolled away and then frosted with its hairline. The native lists of the phone apps SHALL draw the light the same way. A card of phone rows, a tile and the task page's cards and the date sheet's groups SHALL have the phone card radius (16 px). The light SHALL NOT print. Presentation only.
 
 #### Scenario: The title in the light
 - **WHEN** Today is open at the top on a phone, in the light or the dark theme
 - **THEN** a wash of the accent shows behind the title and is gone before the first group, and the bar at the top has no hairline
+
+#### Scenario: No line under the status bar
+- **WHEN** Inbox, Today or Upcoming is open at the top on a phone with a status bar, with OpenTodo's theme or one of the user's own
+- **THEN** the colour right under the status bar is the canvas, and the light grows from it behind the title
 
 #### Scenario: Scrolled away
 - **WHEN** the user scrolls Today until its title has left the screen
@@ -238,3 +242,66 @@ On a phone the Habits page SHALL keep the round add button beside the tab bar, a
 #### Scenario: Add from Habits
 - **WHEN** the person opens Habits on a phone and taps the round add button
 - **THEN** the New habit form opens, and the page header shows no **+**
+
+### Requirement: The phone screens are the default on a phone
+Below 768 px the phone screens of this capability SHALL be shown on every device without anyone opening Settings: in the Android and iPhone apps, in a phone's browser and in the installed web app. A device that had turned the phone screens on while they were a trial SHALL keep them, and a device that had never chosen SHALL show them. From 768 px every screen is as it is without this capability.
+
+What is shown changes what is drawn, not what is stored: no task, project or setting of the account is read or written differently, so nothing here depends on the network, and nothing is written as an operation.
+
+#### Scenario: A phone that never chose
+- **WHEN** a person opens the app on a 390 px phone after the update and had never turned the trial on
+- **THEN** Today is the phone list
+
+#### Scenario: A phone that had them on
+- **WHEN** a person who had turned the phone screens on during the trial opens the app after the update
+- **THEN** the phone screens are still shown
+
+#### Scenario: A wide window
+- **WHEN** the app is opened in a window 768 px wide or wider
+- **THEN** every screen is the desktop screen
+
+### Requirement: The phone screens have no switch
+Settings SHALL NOT offer a switch for the phone screens, at any width, and the app SHALL NOT have a second layout for a window narrower than 768 px: such a window shows the phone screens of this capability, and nothing a person can set changes that.
+
+A device on which an earlier version stored a choice for the switch "New phone screens" SHALL show the phone screens below 768 px whatever that choice was, and the app SHALL remove the stored choice from the device when it opens. The stored choice was never synced, sent to the server or written as an operation, so removing it writes no operation, needs no network, and leaves the person's other devices as they are.
+
+From 768 px every screen SHALL be what it was before this requirement.
+
+#### Scenario: A phone that had turned them off
+- **WHEN** a person who had turned "New phone screens" off on a 390 px phone opens the app after the update
+- **THEN** Today is the phone list, and the stored choice is gone from the device
+
+#### Scenario: Settings
+- **WHEN** a person opens Settings, then Appearance, at 390 px and at 1280 px
+- **THEN** neither shows a switch for the phone screens
+
+#### Scenario: Offline
+- **WHEN** that phone opens the app after the update without a network
+- **THEN** it shows the phone screens, and no operation is waiting to be sent because of it
+
+#### Scenario: A wide window
+- **WHEN** the app is opened in a window 1280 px wide before and after the update
+- **THEN** Today, a project, the board, the calendar and Settings look the same
+
+### Requirement: One date sheet for scheduling on a phone
+Below 768 px, every way of scheduling one task SHALL open the phone date sheet: the task page's Do row, a swipe to the left on a row, and "Schedule…" in a row's menu, whether the menu was opened by a touch hold or by the row's More button. There SHALL be no list of choices with "Pick a day…" on a phone; every day of the month shown SHALL be one tap away in the sheet. Opened from a row (the swipe or the menu), the sheet SHALL also offer Someday and, under the month, the slots of today and of the task's day that do not hold the task yet, at most four; a picked day SHALL keep the task's time of day, take a parked task out of Someday, and be one step of undo history named "Rescheduled" with the Undo toast, as the earlier Schedule sheet's choices were. Choosing a slot SHALL add the task to it as before. Every choice is a local operation: it SHALL work offline and converge on every device like the same choice made anywhere else. From 768 px nothing changes.
+
+#### Scenario: Schedule from a row's menu
+- **WHEN** the person holds a row on a 390 px phone and chooses "Schedule…"
+- **THEN** the date sheet opens with the quick choices, the month and Someday, and no "Pick a day…"
+
+#### Scenario: A specific day in one tap
+- **WHEN** the sheet is open from the menu and the person taps the 24th of the month shown
+- **THEN** the sheet closes, the task is due on the 24th with its time kept, and the Undo toast reads "Rescheduled"
+
+#### Scenario: A parked task
+- **WHEN** the person schedules a task parked in Someday for tomorrow from a row
+- **THEN** the task is due tomorrow and no longer in Someday, and one Undo parks it again without a date
+
+#### Scenario: A slot today
+- **WHEN** today has a slot "Admin" at 16:00 and the person opens the sheet from a row of another day's task
+- **THEN** the sheet offers "Add to Admin 16:00" under the month, and choosing it adds the task to the slot
+
+#### Scenario: A tablet
+- **WHEN** the person chooses "Schedule…" in a row's menu at 1024 px with touch
+- **THEN** the Schedule sheet with its list of choices opens, as before

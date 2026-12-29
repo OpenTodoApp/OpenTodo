@@ -155,7 +155,7 @@ Moving ticked tasks to a project or section and assigning them SHALL first show 
 - **THEN** nothing is written and the selection is kept
 
 ### Requirement: Undo a bulk action in one step
-After a bulk action a toast SHALL name it ("12 tasks completed") with an Undo control for ten seconds; trashing a batch SHALL hold the offer for fifteen seconds and offer a "Show Trash" control as its second. The control, or `Ctrl`/`⌘`+`Z` outside a text field while the toast shows, SHALL restore the previous values as one new batch, offline-capable and convergent. Trashing more than twenty ticked tasks SHALL first ask the shared confirmation dialog naming the count; smaller sets SHALL trash at once. A field changed again since the action SHALL be skipped and the task named. Undo state SHALL be device-local (the last 20 batches), never synced or exported, and cleared at sign-out.
+After a bulk action a toast SHALL name it ("12 tasks completed"), counting the tasks it changed, with an Undo control for ten seconds; an action that changes nothing (every ticked task already had that priority, label or date) SHALL say "Nothing to change" with no Undo, never name a change it did not make; trashing a batch SHALL hold the offer for fifteen seconds and offer a "Show Trash" control as its second. The control, or `Ctrl`/`⌘`+`Z` outside a text field while the toast shows, SHALL restore the previous values as one new batch, offline-capable and convergent. Trashing more than twenty ticked tasks SHALL first ask the shared confirmation dialog naming the count; smaller sets SHALL trash at once. A field changed again since the action SHALL be skipped and the task named. Undo state SHALL be device-local (the last 20 batches), never synced or exported, and cleared at sign-out.
 
 #### Scenario: Undo a cross-scope move
 - **WHEN** the user moved two personal tasks into a shared project and activates Undo
@@ -180,6 +180,14 @@ After a bulk action a toast SHALL name it ("12 tasks completed") with an Undo co
 #### Scenario: The Trash offer holds longer
 - **WHEN** the user trashes a batch of tasks
 - **THEN** the offer holds Undo for fifteen seconds (instead of ten) with "Show Trash" as its second control, and activating it opens the Trash view
+
+#### Scenario: A priority already set
+- **WHEN** two ticked tasks already have no priority and the user removes the priority
+- **THEN** the toast says "Nothing to change", has no Undo, and nothing is written
+
+#### Scenario: A priority changed
+- **WHEN** the user sets priority 2 on two ticked tasks that had none
+- **THEN** the toast says "Priority 2 set on 2 tasks · Undo", and Undo puts both back in one step
 
 ### Requirement: Discoverability
 The `?` overlay and the keyboard guide SHALL list the selection keys and `.`, and the tasks guide SHALL explain selecting several tasks and undoing a bulk action.
