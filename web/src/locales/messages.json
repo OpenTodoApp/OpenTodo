@@ -1823,8 +1823,11 @@
   "All issues": [
     "web/src/app/IssuesPanel.tsx"
   ],
+  "All issues in these projects": [
+    "web/src/app/issueProviders.ts"
+  ],
   "All issues in these repositories": [
-    "web/src/app/IssueEditor.tsx"
+    "web/src/app/issueProviders.ts"
   ],
   "All its tasks together, as one step": [
     "web/src/app/menus/flowMenu.ts"

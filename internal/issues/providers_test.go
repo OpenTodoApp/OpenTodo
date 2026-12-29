@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"strings"
 	"testing"
 	"time"
@@ -312,9 +313,24 @@ func TestRedmineAndOpenProject(t *testing.T) {
 	if acc, err := rm.Account(context.Background()); err != nil || acc.Login != "ada" || !acc.CanReadIssues {
 		t.Fatalf("account %+v %v", acc, err)
 	}
-	pg, err := rm.List(context.Background(), Request{Repo: "web", All: true, Since: time.Date(2026, 11, 1, 0, 0, 0, 0, time.UTC).UnixMilli()})
+	pg, err := rm.List(context.Background(), Request{Repo: "web", All: true, Login: "ada", Since: time.Date(2026, 11, 1, 0, 0, 0, 0, time.UTC).UnixMilli()})
 	if err != nil || keys(pg) != "#7:open,#8:closed" || !pg.More || !strings.HasSuffix(pg.Issues[0].URL, "/issues/7") {
 		t.Fatalf("page %+v %v", pg, err)
+	}
+
+	// The all scope (#3969): a listed project's issues, whoever they are assigned to.
+	var everyone string
+	rmAll := newProvider(t, Redmine, "rk", route(t, map[string]func(http.ResponseWriter, *http.Request){
+		"GET /issues.json": func(w http.ResponseWriter, r *http.Request) {
+			everyone = r.URL.RawQuery
+			jsonOK(w, map[string]any{"total_count": 1, "issues": []map[string]any{{"id": 9, "subject": "Nobody's", "updated_on": "2026-12-01T10:00:00Z", "status": map[string]any{}}}})
+		},
+	}))
+	if pg, err := rmAll.List(context.Background(), Request{Repo: "web"}); err != nil || keys(pg) != "#9:open" || pg.More {
+		t.Fatalf("all page %+v %v", pg, err)
+	}
+	if q, _ := url.ParseQuery(everyone); q.Has("assigned_to_id") || q.Get("project_id") != "web" || q.Get("status_id") != "open" {
+		t.Fatalf("all query %s", everyone)
 	}
 
 	op := newProvider(t, OpenProject, "opk", route(t, map[string]func(http.ResponseWriter, *http.Request){

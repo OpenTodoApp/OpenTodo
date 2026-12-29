@@ -75,10 +75,17 @@ func TestIntervalAndFilterBounds(t *testing.T) {
 			t.Errorf("%+v: %v", c.f, err)
 		}
 	}
-	// Every issue of a repository (#3613): GitHub, GitLab and Gitea only.
+	// Every issue of a repository (#3613): GitHub, GitLab, Gitea and Redmine only.
 	all := Filter{Scope: ScopeAll, Repositories: []string{"acme/web"}}.Normalize()
 	if err := all.Validate(GitHub); err != nil {
 		t.Fatalf("all on GitHub = %v", err)
+	}
+	// Every issue of a Redmine project (#3969).
+	if err := (Filter{Scope: ScopeAll, Repositories: []string{"my-project"}}).Validate(Redmine); err != nil {
+		t.Fatalf("all on Redmine = %v", err)
+	}
+	if err := (Filter{Scope: ScopeAll, Repositories: []string{"my-project"}}).Validate(OpenProject); !errors.As(err, &fe) || fe.Field != "scope" {
+		t.Fatalf("all on OpenProject = %v", err)
 	}
 	if err := (Filter{Scope: ScopeAll, Repositories: []string{"WEB"}}).Validate(Jira); !errors.As(err, &fe) || fe.Field != "scope" {
 		t.Fatalf("all on Jira = %v", err)

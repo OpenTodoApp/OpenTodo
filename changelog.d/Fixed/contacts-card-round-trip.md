@@ -1,0 +1,1 @@
+- **Contacts kept in step with a phone no longer change on their own.** A note with damaged characters was added again at each sync, a phone number written as `tel:` after a stray character was dropped, and a company too long for a name was moved into About one sync late.

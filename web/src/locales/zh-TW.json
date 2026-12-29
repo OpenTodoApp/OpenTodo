@@ -8586,6 +8586,7 @@
   "With subtasks {duration}": "含子任務 {duration}",
   "All issues": "所有議題",
   "All issues in these repositories": "這些儲存庫中的所有議題",
+  "All issues in these projects": "這些專案中的所有議題",
   "Your names for the levels in this workspace. Only you see them.": "你在此工作區中為各級別取的名稱。只有你看得到。",
   "Show covers on cards": "在卡片上顯示封面",
   "Use {name} as cover": "將 {name} 設為封面",
