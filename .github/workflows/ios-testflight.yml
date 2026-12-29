@@ -2,8 +2,9 @@ name: iOS TestFlight
 
 # The iPhone app to TestFlight (OpenSpec change ios-distribution D5, D9). ci.yml calls this after
 # the GitHub release of every final tag (v1.2.0, never v1.2.0-rc.1); Actions → iOS TestFlight →
-# Run workflow uploads a release tag by hand. Only a tag is ever checked out: the job holds the
-# App Store Connect key, so it never runs a branch's or a commit's code.
+# Run workflow uploads a release tag by hand. The app is only ever built from a tag; the release
+# scripts also run from this workflow's own commit (see "Release scripts of this workflow's commit").
+# The job holds the App Store Connect key, so the `release` environment's approval is the gate.
 #
 # A final tag's build then goes to App Store review (D10): once Apple has processed it,
 # scripts/release/appstore.mjs submit makes the App Store version, sets What's New from
