@@ -8836,5 +8836,15 @@
   "Counts from the deadline of “{title}”.": "「{title}」の締め切りから数えます。",
   "Counts from the due date of “{title}”.": "「{title}」の予定日から数えます。",
   "Go to Goals (while Goals is on)": "ゴールへ移動（ゴールがオンのとき）",
-  "Go to People (while People is on)": "メンバーへ移動（メンバーがオンのとき）"
+  "Go to People (while People is on)": "メンバーへ移動（メンバーがオンのとき）",
+  "Space 1": "スペース 1",
+  "Go to the first space of the sidebar’s switch": "サイドバーの切り替えの 1 番目のスペースへ移動",
+  "Space 2": "スペース 2",
+  "Go to the second space of the sidebar’s switch": "サイドバーの切り替えの 2 番目のスペースへ移動",
+  "Space 3": "スペース 3",
+  "Go to the third space of the sidebar’s switch": "サイドバーの切り替えの 3 番目のスペースへ移動",
+  "Space 4": "スペース 4",
+  "Go to the fourth space of the sidebar’s switch": "サイドバーの切り替えの 4 番目のスペースへ移動",
+  "Space 5": "スペース 5",
+  "Go to the fifth space of the sidebar’s switch": "サイドバーの切り替えの 5 番目のスペースへ移動"
 }

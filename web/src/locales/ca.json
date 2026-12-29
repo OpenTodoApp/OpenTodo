@@ -8836,5 +8836,15 @@
   "Counts from the deadline of “{title}”.": "Compta des de la data de venciment de «{title}».",
   "Counts from the due date of “{title}”.": "Compta des de la data prevista de «{title}».",
   "Go to Goals (while Goals is on)": "Ves a Objectius (mentre Objectius està activat)",
-  "Go to People (while People is on)": "Ves a Persones (mentre Persones està activat)"
+  "Go to People (while People is on)": "Ves a Persones (mentre Persones està activat)",
+  "Space 1": "Espai 1",
+  "Go to the first space of the sidebar’s switch": "Ves a l’espai 1 del selector de la barra lateral",
+  "Space 2": "Espai 2",
+  "Go to the second space of the sidebar’s switch": "Ves a l’espai 2 del selector de la barra lateral",
+  "Space 3": "Espai 3",
+  "Go to the third space of the sidebar’s switch": "Ves a l’espai 3 del selector de la barra lateral",
+  "Space 4": "Espai 4",
+  "Go to the fourth space of the sidebar’s switch": "Ves a l’espai 4 del selector de la barra lateral",
+  "Space 5": "Espai 5",
+  "Go to the fifth space of the sidebar’s switch": "Ves a l’espai 5 del selector de la barra lateral"
 }

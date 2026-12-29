@@ -8836,5 +8836,15 @@
   "Counts from the deadline of “{title}”.": "Отсчитывается от крайнего срока «{title}».",
   "Counts from the due date of “{title}”.": "Отсчитывается от даты выполнения «{title}».",
   "Go to Goals (while Goals is on)": "Перейти в «Цели» (если цели включены)",
-  "Go to People (while People is on)": "Перейти в «Люди» (если «Люди» включены)"
+  "Go to People (while People is on)": "Перейти в «Люди» (если «Люди» включены)",
+  "Space 1": "Раздел 1",
+  "Go to the first space of the sidebar’s switch": "Перейти в раздел 1 переключателя боковой панели",
+  "Space 2": "Раздел 2",
+  "Go to the second space of the sidebar’s switch": "Перейти в раздел 2 переключателя боковой панели",
+  "Space 3": "Раздел 3",
+  "Go to the third space of the sidebar’s switch": "Перейти в раздел 3 переключателя боковой панели",
+  "Space 4": "Раздел 4",
+  "Go to the fourth space of the sidebar’s switch": "Перейти в раздел 4 переключателя боковой панели",
+  "Space 5": "Раздел 5",
+  "Go to the fifth space of the sidebar’s switch": "Перейти в раздел 5 переключателя боковой панели"
 }

@@ -1,0 +1,1 @@
+- **`g` then 1 to 5 opens a space.** The sidebar's spaces (Tasks, Notes, Habits, Goals, People) open with `g` then their position in the switch; with "Show shortcut hints" on, each icon shows its number.

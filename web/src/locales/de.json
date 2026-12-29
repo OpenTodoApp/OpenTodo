@@ -8836,5 +8836,15 @@
   "Counts from the deadline of “{title}”.": "Zählt ab der Frist von „{title}“.",
   "Counts from the due date of “{title}”.": "Zählt ab dem Fälligkeitsdatum von „{title}“.",
   "Go to Goals (while Goals is on)": "Zu Vorhaben (wenn Vorhaben an ist)",
-  "Go to People (while People is on)": "Zu Personen (wenn Personen an ist)"
+  "Go to People (while People is on)": "Zu Personen (wenn Personen an ist)",
+  "Space 1": "Bereich 1",
+  "Go to the first space of the sidebar’s switch": "Zum Bereich 1 im Umschalter der Seitenleiste",
+  "Space 2": "Bereich 2",
+  "Go to the second space of the sidebar’s switch": "Zum Bereich 2 im Umschalter der Seitenleiste",
+  "Space 3": "Bereich 3",
+  "Go to the third space of the sidebar’s switch": "Zum Bereich 3 im Umschalter der Seitenleiste",
+  "Space 4": "Bereich 4",
+  "Go to the fourth space of the sidebar’s switch": "Zum Bereich 4 im Umschalter der Seitenleiste",
+  "Space 5": "Bereich 5",
+  "Go to the fifth space of the sidebar’s switch": "Zum Bereich 5 im Umschalter der Seitenleiste"
 }

@@ -8836,5 +8836,15 @@
   "Counts from the deadline of “{title}”.": "Počítá se od lhůty úkolu „{title}“.",
   "Counts from the due date of “{title}”.": "Počítá se od termínu úkolu „{title}“.",
   "Go to Goals (while Goals is on)": "Přejít na Záměry (když jsou Záměry zapnuté)",
-  "Go to People (while People is on)": "Přejít na Lidi (když jsou Lidé zapnutí)"
+  "Go to People (while People is on)": "Přejít na Lidi (když jsou Lidé zapnutí)",
+  "Space 1": "Prostor 1",
+  "Go to the first space of the sidebar’s switch": "Přejít na prostor 1 v přepínači postranního panelu",
+  "Space 2": "Prostor 2",
+  "Go to the second space of the sidebar’s switch": "Přejít na prostor 2 v přepínači postranního panelu",
+  "Space 3": "Prostor 3",
+  "Go to the third space of the sidebar’s switch": "Přejít na prostor 3 v přepínači postranního panelu",
+  "Space 4": "Prostor 4",
+  "Go to the fourth space of the sidebar’s switch": "Přejít na prostor 4 v přepínači postranního panelu",
+  "Space 5": "Prostor 5",
+  "Go to the fifth space of the sidebar’s switch": "Přejít na prostor 5 v přepínači postranního panelu"
 }

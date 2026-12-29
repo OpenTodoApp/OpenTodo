@@ -8836,5 +8836,15 @@
   "Counts from the deadline of “{title}”.": "從「{title}」的截止日期起算。",
   "Counts from the due date of “{title}”.": "從「{title}」的到期日起算。",
   "Go to Goals (while Goals is on)": "前往目標（啟用目標功能時）",
-  "Go to People (while People is on)": "前往人員（啟用人員功能時）"
+  "Go to People (while People is on)": "前往人員（啟用人員功能時）",
+  "Space 1": "空間 1",
+  "Go to the first space of the sidebar’s switch": "前往側邊欄切換器的第 1 個空間",
+  "Space 2": "空間 2",
+  "Go to the second space of the sidebar’s switch": "前往側邊欄切換器的第 2 個空間",
+  "Space 3": "空間 3",
+  "Go to the third space of the sidebar’s switch": "前往側邊欄切換器的第 3 個空間",
+  "Space 4": "空間 4",
+  "Go to the fourth space of the sidebar’s switch": "前往側邊欄切換器的第 4 個空間",
+  "Space 5": "空間 5",
+  "Go to the fifth space of the sidebar’s switch": "前往側邊欄切換器的第 5 個空間"
 }

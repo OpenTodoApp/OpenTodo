@@ -8836,5 +8836,15 @@
   "Counts from the deadline of “{title}”.": "Räknas från deadlinen för ”{title}”.",
   "Counts from the due date of “{title}”.": "Räknas från det planerade datumet för ”{title}”.",
   "Go to Goals (while Goals is on)": "Gå till Mål (medan Mål är på)",
-  "Go to People (while People is on)": "Gå till Personer (medan Personer är på)"
+  "Go to People (while People is on)": "Gå till Personer (medan Personer är på)",
+  "Space 1": "Utrymme 1",
+  "Go to the first space of the sidebar’s switch": "Gå till utrymme 1 i sidofältets växlare",
+  "Space 2": "Utrymme 2",
+  "Go to the second space of the sidebar’s switch": "Gå till utrymme 2 i sidofältets växlare",
+  "Space 3": "Utrymme 3",
+  "Go to the third space of the sidebar’s switch": "Gå till utrymme 3 i sidofältets växlare",
+  "Space 4": "Utrymme 4",
+  "Go to the fourth space of the sidebar’s switch": "Gå till utrymme 4 i sidofältets växlare",
+  "Space 5": "Utrymme 5",
+  "Go to the fifth space of the sidebar’s switch": "Gå till utrymme 5 i sidofältets växlare"
 }

@@ -8836,5 +8836,15 @@
   "Counts from the deadline of “{title}”.": "Liczone od terminu zadania „{title}”.",
   "Counts from the due date of “{title}”.": "Liczone od daty wykonania zadania „{title}”.",
   "Go to Goals (while Goals is on)": "Przejdź do Zamierzeń (gdy Zamierzenia są włączone)",
-  "Go to People (while People is on)": "Przejdź do Osób (gdy Osoby są włączone)"
+  "Go to People (while People is on)": "Przejdź do Osób (gdy Osoby są włączone)",
+  "Space 1": "Przestrzeń 1",
+  "Go to the first space of the sidebar’s switch": "Przejdź do przestrzeni 1 w przełączniku paska bocznego",
+  "Space 2": "Przestrzeń 2",
+  "Go to the second space of the sidebar’s switch": "Przejdź do przestrzeni 2 w przełączniku paska bocznego",
+  "Space 3": "Przestrzeń 3",
+  "Go to the third space of the sidebar’s switch": "Przejdź do przestrzeni 3 w przełączniku paska bocznego",
+  "Space 4": "Przestrzeń 4",
+  "Go to the fourth space of the sidebar’s switch": "Przejdź do przestrzeni 4 w przełączniku paska bocznego",
+  "Space 5": "Przestrzeń 5",
+  "Go to the fifth space of the sidebar’s switch": "Przejdź do przestrzeni 5 w przełączniku paska bocznego"
 }

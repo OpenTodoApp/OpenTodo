@@ -8836,5 +8836,15 @@
   "Counts from the deadline of “{title}”.": "Conta a partir do prazo de “{title}”.",
   "Counts from the due date of “{title}”.": "Conta a partir da data de vencimento de “{title}”.",
   "Go to Goals (while Goals is on)": "Ir para Metas (com Metas ativo)",
-  "Go to People (while People is on)": "Ir para Pessoas (com Pessoas ativo)"
+  "Go to People (while People is on)": "Ir para Pessoas (com Pessoas ativo)",
+  "Space 1": "Espaço 1",
+  "Go to the first space of the sidebar’s switch": "Ir para o espaço 1 do seletor da barra lateral",
+  "Space 2": "Espaço 2",
+  "Go to the second space of the sidebar’s switch": "Ir para o espaço 2 do seletor da barra lateral",
+  "Space 3": "Espaço 3",
+  "Go to the third space of the sidebar’s switch": "Ir para o espaço 3 do seletor da barra lateral",
+  "Space 4": "Espaço 4",
+  "Go to the fourth space of the sidebar’s switch": "Ir para o espaço 4 do seletor da barra lateral",
+  "Space 5": "Espaço 5",
+  "Go to the fifth space of the sidebar’s switch": "Ir para o espaço 5 do seletor da barra lateral"
 }
