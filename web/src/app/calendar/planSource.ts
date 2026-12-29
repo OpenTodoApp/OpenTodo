@@ -3,6 +3,7 @@
 // a label or a saved view. The choice is a per-device key ("label:<id>", "view:<id>"),
 // remembered like the project choice was; a source that is gone reads as the Inbox.
 import { localDueOf } from '../../lib/dates'
+import { projectPath } from '../../lib/projects'
 import { t } from '../../lib/i18n'
 import { inboxTasks } from '../../lib/inbox'
 import { compareDueThenPriority } from '../../lib/ordering'
@@ -149,4 +150,18 @@ export function planSourceGroups(source: PlanSource, d: PlanSourceData & { tasks
     ...sections.map((x) => ({ key: x.id, heading: x.name, rows: walk(roots.filter((task) => sectionOf(task) === x.id)) })),
   ]
   return groups.filter((g) => g.rows.length > 0)
+}
+
+/**
+ * Where a task to plan comes from, under its title (#3890): its project, unless the list
+ * is that one project, then its parent task when the parent is not just above it.
+ * "Homelab › Set up OIDC"; undefined when there is nothing to add.
+ */
+export function planContext(task: Task, d: { projects: ReadonlyMap<string, Project>; tasks: ReadonlyMap<string, Task>; source: PlanSource; nested?: boolean }): string | undefined {
+  const parts: string[] = []
+  const project = task.project_id && d.source.key !== `project:${task.project_id}` ? d.projects.get(task.project_id) : undefined
+  if (project) parts.push(projectPath(project, d.projects) ?? project.name)
+  const parent = task.parent_id && !d.nested ? d.tasks.get(task.parent_id) : undefined
+  if (parent) parts.push(parent.title || t('Untitled'))
+  return parts.length ? parts.join(' › ') : undefined
 }

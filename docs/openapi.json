@@ -87,6 +87,10 @@
           },
           "position": {
             "type": "number"
+          },
+          "rule": {
+            "description": "Who is in it by themselves, as a JSON object of conditions that must all hold (OpenSpec change people-smart, design D1); \"\" for a circle filled by hand.",
+            "type": "string"
           }
         },
         "required": [
@@ -12016,7 +12020,8 @@
                       "every": 1,
                       "id": "00000000-0000-4000-8000-000000000001",
                       "name": "Ada",
-                      "position": 1
+                      "position": 1,
+                      "rule": "example"
                     }
                   ]
                 },
@@ -12062,7 +12067,8 @@
                 "deleted_at": 1794906000000,
                 "every": 1,
                 "name": "Ada",
-                "position": 1
+                "position": 1,
+                "rule": "example"
               },
               "schema": {
                 "properties": {
@@ -12086,6 +12092,9 @@
                   },
                   "position": {
                     "type": "number"
+                  },
+                  "rule": {
+                    "type": "string"
                   }
                 },
                 "type": "object"
@@ -12105,7 +12114,8 @@
                   "every": 1,
                   "id": "00000000-0000-4000-8000-000000000001",
                   "name": "Ada",
-                  "position": 1
+                  "position": 1,
+                  "rule": "example"
                 },
                 "schema": {
                   "$ref": "#/components/schemas/Circle"
@@ -12181,7 +12191,8 @@
                   "every": 1,
                   "id": "00000000-0000-4000-8000-000000000001",
                   "name": "Ada",
-                  "position": 1
+                  "position": 1,
+                  "rule": "example"
                 },
                 "schema": {
                   "$ref": "#/components/schemas/Circle"
@@ -12224,7 +12235,8 @@
                 "deleted_at": 1794906000000,
                 "every": 1,
                 "name": "Ada",
-                "position": 1
+                "position": 1,
+                "rule": "example"
               },
               "schema": {
                 "properties": {
@@ -12248,6 +12260,9 @@
                   },
                   "position": {
                     "type": "number"
+                  },
+                  "rule": {
+                    "type": "string"
                   }
                 },
                 "type": "object"
@@ -12267,7 +12282,8 @@
                   "every": 1,
                   "id": "00000000-0000-4000-8000-000000000001",
                   "name": "Ada",
-                  "position": 1
+                  "position": 1,
+                  "rule": "example"
                 },
                 "schema": {
                   "$ref": "#/components/schemas/Circle"

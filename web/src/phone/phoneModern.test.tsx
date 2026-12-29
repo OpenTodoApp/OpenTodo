@@ -31,6 +31,13 @@ describe('Today at a glance', () => {
     expect(g.next?.id).toBe('soon')
   })
 
+  it('leaves a habit kept today to the Habits card, as the Done today group does (#3891)', () => {
+    const water = task('water', { habit: true, due: null })
+    const kept = task('water-today', { series_id: 'water', completed_at: at('08:00') })
+    const g = glanceOf([], [water, kept, task('mail', { completed_at: at('09:00') })], 0, TODAY, at('10:30'))
+    expect([g.done, g.total]).toEqual([1, 1])
+  })
+
   it('falls back to the first task of the day without a time once every time has passed', () => {
     const g = glanceOf([task('past', { due: { date: TODAY, time: '09:00' } }), task('untimed')], [], 0, TODAY, at('20:00'))
     expect(g.next?.id).toBe('untimed')
