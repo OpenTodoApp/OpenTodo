@@ -10,7 +10,7 @@
 import { type ReactNode, useId, useMemo } from 'react'
 import { useDateTimeFormat } from '../../app/DateTimePrefsProvider'
 import { formatMinutes } from '../../lib/duration'
-import { dayOf } from '../../lib/feed'
+import { completedOn } from '../../lib/dayLists'
 import { t } from '../../lib/i18n'
 import { useMinuteNow } from '../../lib/timeEntries'
 import type { Task } from '../../lib/types'
@@ -19,9 +19,13 @@ import { openTaskFromList } from '../transition'
 
 const hhmm = (ms: number) => { const d = new Date(ms); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` }
 
-/** The tasks completed today, a skipped occurrence not counted. */
+/**
+ * The tasks completed today, as the Done today group lists them: a skipped occurrence and
+ * a habit's day (counted on the Habits card) not counted (#3891).
+ */
 export function doneToday(all: readonly Task[], today: string): number {
-  return all.filter((x) => x.completed_at && !x.skipped && dayOf(x.completed_at) === today).length
+  const habits = new Set(all.filter((x) => x.habit).map((x) => x.id))
+  return completedOn(all, today).filter((x) => !(x.series_id && habits.has(x.series_id))).length
 }
 
 /** What the tiles show: from the tasks Today lists, every task (for those completed today) and the earlier count. */
