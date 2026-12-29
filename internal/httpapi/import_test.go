@@ -94,7 +94,7 @@ func TestImportRoutesRequireAuth(t *testing.T) {
 	e.register("o@example.com")
 	anon := &env{t: t, srv: e.srv, client: &http.Client{}}
 	csv := []byte("title\nA\n")
-	for _, path := range []string{"/api/v1/import/preview", "/api/v1/import", "/api/v1/import/jobs/x/undo"} {
+	for _, path := range []string{"/api/v1/import/preview", "/api/v1/import", "/api/v1/import/jobs/x/undo", "/api/v1/import/jobs/x/reminders"} {
 		resp, out := anon.upload(path, "a.csv", csv, nil)
 		anon.mustStatus(resp, 401, out)
 		if errCode(out) != "unauthorized" {
@@ -219,6 +219,12 @@ func TestUndoForeignJob404(t *testing.T) {
 	other.mustStatus(resp, 404, out)
 	if errCode(out) != "not_found" {
 		t.Fatalf("foreign undo: %v", out)
+	}
+	// Nor can another account add reminders to it (import-default-reminders).
+	resp, out = other.do("POST", "/api/v1/import/jobs/"+id+"/reminders", nil)
+	other.mustStatus(resp, 404, out)
+	if errCode(out) != "not_found" {
+		t.Fatalf("foreign reminders: %v", out)
 	}
 	resp, out = other.do("GET", "/api/v1/import/jobs/"+id, nil)
 	other.mustStatus(resp, 404, out)
@@ -586,4 +592,29 @@ func TestImportLinearOverHTTP(t *testing.T) {
 	if assigned != 3 {
 		t.Fatalf("issues assigned to the importer: %d, want 3", assigned)
 	}
+}
+
+// TestImportRemindersRoute (import-default-reminders D3): an earlier import's
+// dated tasks get the default reminder set after it, once.
+func TestImportRemindersRoute(t *testing.T) {
+	e := newEnv(t, false)
+	e.register("a@example.com")
+	job := e.importAndWait("a.csv", []byte("title,due\nDentist,2030-03-04\n"), nil)
+	id := job["id"].(string)
+	resp, out := e.do("POST", "/api/v1/sync", map[string]any{"device": "d1", "ops": []map[string]any{
+		{"id": "pref-1", "entity": "user_prefs", "entityId": "me", "field": "reminder_default_dated", "value": "0", "ts": 1, "device": "d1"},
+	}})
+	e.mustStatus(resp, 200, out)
+	resp, out = e.do("POST", "/api/v1/import/jobs/"+id+"/reminders", nil)
+	e.mustStatus(resp, 200, out)
+	if out["tasks"] != float64(1) {
+		t.Fatalf("reminders: %v", out)
+	}
+	resp, out = e.do("POST", "/api/v1/import/jobs/"+id+"/reminders", nil)
+	e.mustStatus(resp, 200, out)
+	if out["tasks"] != float64(0) {
+		t.Fatalf("second run: %v", out)
+	}
+	resp, out = e.do("POST", "/api/v1/import/jobs/unknown/reminders", nil)
+	e.mustStatus(resp, 404, out)
 }
