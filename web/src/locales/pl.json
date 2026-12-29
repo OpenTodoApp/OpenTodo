@@ -8930,5 +8930,13 @@
   "Leave out": "Wyklucz",
   "Leave out {name}": "Wyklucz {name}",
   "workspace access": "dostęp do obszaru roboczego",
-  "{agent} works in all your projects in {workspace}": "{agent} pracuje we wszystkich twoich projektach w {workspace}"
+  "{agent} works in all your projects in {workspace}": "{agent} pracuje we wszystkich twoich projektach w {workspace}",
+  "Another day": "Inny dzień",
+  "Another day…": "Inny dzień…",
+  "Longest silence": "Najdłuższa cisza",
+  "Next date": "Najbliższa data",
+  "Order by: {name}": "Sortuj według: {name}",
+  "Pause {name}": "Wstrzymaj: {name}",
+  "Pause…": "Wstrzymaj…",
+  "Swipe right after being in touch. Hold for more.": "Po kontakcie przesuń w prawo. Przytrzymaj, aby zobaczyć więcej."
 }

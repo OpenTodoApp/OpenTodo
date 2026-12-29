@@ -1,9 +1,6 @@
-// The row side of swipe actions (OpenSpec change phone-v2, design D3, D4): the hook
-// that moves a touch row with the finger, its revealed edge, the Schedule sheet,
-// and the one-time cue.
-// Moves are applied to the row's children directly, so a gesture re-renders the
-// row once (when it locks a direction), not on every pixel.
-import { type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
+// The swipe actions of a task's row (OpenSpec change phone-v2, design D3, D4): what each
+// side does, the Schedule sheet, and the one-time cue. swipeRow.tsx moves the row.
+import { type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject, useCallback, useContext, useState } from 'react'
 import { useTask } from '../../lib/localData'
 import { addDaysISO, logicalToday, quickChoices } from '../../lib/dates'
 import { t } from '../../lib/i18n'
@@ -12,31 +9,11 @@ import { Dialog, Icon } from '../../ui'
 import { act } from '../actionError'
 import { calendarEditWithUndo, moveLateOccurrenceWithUndo, parkWithUndo } from '../undoable'
 import { DateField } from '../datetime/DateField'
-import { prefersReducedMotion, tick } from '../motion'
-import { beginSwipe, revealed, SWIPE, type SwipeDir } from '../rowSwipe'
-import { showBulkToast } from '../bulk/toastStore'
+import { tick } from '../motion'
+import { SwipeEdge, SwipeWord, useCue, useSwipe } from '../swipeRow'
 import { createStore } from '../../lib/store'
-import { readString, writeString } from '../../lib/deviceStorage'
-import { inlineDelta } from '../../lib/direction'
 import { ScheduleSheetDrawContext } from './rowDraw'
 import { useSlotChoices, type ScheduleChoice } from './slotChoices'
-
-const EDGE = 'data-swipe-edge'
-
-/** Every child of the row but the edge: what the finger moves. */
-const movable = (row: HTMLElement) => [...row.children].filter((c): c is HTMLElement => c instanceof HTMLElement && !c.hasAttribute(EDGE))
-
-function place(row: HTMLElement, offset: number, animate: boolean) {
-  const ease = animate ? `transform ${SWIPE.returnMs}ms var(--ease-calm)` : ''
-  for (const c of movable(row)) { c.style.transition = ease; c.style.transform = offset ? `translateX(${inlineDelta(offset, row)}px)` : '' }
-  const edge = row.querySelector<HTMLElement>(`[${EDGE}]`)
-  if (edge) {
-    edge.style.transition = animate ? `width ${SWIPE.returnMs}ms var(--ease-calm)` : ''
-    edge.style.width = `${Math.abs(offset)}px`
-    edge.toggleAttribute('data-revealed', revealed(offset))
-    edge.toggleAttribute('data-full-swipe', offset <= -SWIPE.commit)
-  }
-}
 
 export interface RowSwipe {
   /** Compose into the row's onPointerDown (before the drag's). */
@@ -62,63 +39,25 @@ export function useRowSwipe({ task, enabled, onComplete, onEditTitle, onSchedule
   force?: number
   rowEl?: RefObject<HTMLElement | null>
 }): RowSwipe {
-  const [dir, setDir] = useState<SwipeDir | null>(force ? (force > 0 ? 'right' : 'left') : null)
-  useLayoutEffect(() => {
-    const el = rowEl?.current
-    if (!force || !el) return
-    el.style.overflow = 'hidden'
-    place(el, force, false)
-  }, [force, rowEl, dir])
+  const left = useCallback(() => { if (onSchedule) onSchedule(); else openRowSchedule(task.id) }, [onSchedule, task.id])
   const canEdit = enabled && !!onEditTitle
-  // A long press that ticked the row turns swipes off mid-gesture; the lock reads the latest value.
-  const live = useRef(enabled)
-  live.current = enabled
-  // Whether the row is at the distance where letting go acts: reaching it ticks (phone-ease D8).
-  const armed = useRef(false)
-  const onPointerDown = useCallback((e: ReactPointerEvent<HTMLElement>) => {
-    if (!enabled) return
-    const el = e.currentTarget
-    beginSwipe(e, {
-      titleOnLeft: canEdit,
-      canStart: () => live.current,
-      onLock: (d) => { el.style.overflow = 'hidden'; setDir(d) },
-      onMove: (offset) => {
-        const at = Math.abs(offset) >= SWIPE.commit
-        if (at && !armed.current) tick()
-        armed.current = at
-        place(el, offset, false)
-      },
-      onEnd: (fire) => {
-        armed.current = false
-        const reduced = prefersReducedMotion()
-        place(el, 0, !reduced && !fire)
-        const done = () => { el.style.overflow = ''; for (const c of movable(el)) { c.style.transition = ''; c.style.transform = '' }; setDir(null) }
-        if (fire || reduced) done()
-        else setTimeout(done, SWIPE.returnMs)
-        if (fire === 'right') onComplete()
-        if (fire === 'left') { if (onSchedule) onSchedule(); else openRowSchedule(task.id) }
-        if (fire === 'edit-title' && live.current) onEditTitle?.()
-      },
-    })
-  }, [canEdit, enabled, onComplete, onEditTitle, onSchedule, task.id])
+  const { onPointerDown, dir } = useSwipe({ enabled, onRight: onComplete, onLeft: left, onEditTitle, force, rowEl })
   const doneTask = !!task.completed_at
   const editOnLeft = dir === 'left' && canEdit
-  const edgeTone = dir === 'right' ? 'inset-s-0 bg-success-soft text-on-success-soft'
-    : editOnLeft ? 'inset-e-0 bg-info-soft text-on-info-soft data-[full-swipe]:bg-accent-soft data-[full-swipe]:text-on-accent-soft'
-      : 'inset-e-0 bg-accent-soft text-on-accent-soft'
+  const edgeTone = dir === 'right' ? 'bg-success-soft text-on-success-soft'
+    : editOnLeft ? 'bg-info-soft text-on-info-soft data-[full-swipe]:bg-accent-soft data-[full-swipe]:text-on-accent-soft'
+      : 'bg-accent-soft text-on-accent-soft'
   const fullOnly = editOnLeft ? 'hidden group-data-[full-swipe]/edge:block' : undefined
   const layers = dir && (
-    <span aria-hidden="true" {...{ [EDGE]: dir }}
-      // The icon over its word, so both fit from the reveal distance (64 px) on.
-      className={`group/edge pointer-events-none absolute inset-y-0 flex w-0 flex-col items-center justify-center gap-0.5 overflow-hidden px-1 text-hint font-medium ${edgeTone}`}>
+    <SwipeEdge dir={dir} tone={edgeTone}>
       {editOnLeft && <Icon name="pencil" size="sm" className="group-data-[full-swipe]/edge:hidden" />}
       <Icon name={dir === 'right' ? (doneTask ? 'rotate-ccw' : 'check') : 'calendar-days'} size="sm"
         className={fullOnly} />
-      <span className="whitespace-nowrap opacity-0 transition-opacity duration-(--duration-ui) group-data-revealed/edge:opacity-100">
+      <SwipeWord>
         {editOnLeft && <span className="group-data-[full-swipe]/edge:hidden">{t('Edit')}</span>}
         <span className={fullOnly}>{dir === 'right' ? (doneTask ? t('Reopen') : t('Complete')) : t('Schedule')}</span>
-      </span>
-    </span>
+      </SwipeWord>
+    </SwipeEdge>
   )
   return { onPointerDown, layers }
 }
@@ -198,34 +137,9 @@ export function useListSwipe(root: React.RefObject<HTMLElement | null>, on: bool
   return on
 }
 
-/**
- * The one-time cue (design D4): on the first touch list with a swipeable row, the
- * first row peeks 40 px right and back over 400 ms, then a toast names the gesture
- * and its menu twin. Once per device; under reduced motion only the toast.
- */
-export function useSwipeCue(root: React.RefObject<HTMLElement | null>, enabled: boolean, rowCount: number): void {
-  const shown = useRef(false)
-  useEffect(() => {
-    if (!enabled || rowCount === 0 || shown.current) return
-    if (readString(CUE_KEY) === '1') return // private mode: show it
-    // The rows may land a frame after the count (large lists render in steps): look a few times.
-    let tries = 0
-    let timer: ReturnType<typeof setTimeout> | undefined
-    const look = () => {
-      const first = root.current?.querySelector<HTMLElement>('[data-swipeable]')
-      if (!first) { if (++tries < 10) timer = setTimeout(look, 50); return }
-      shown.current = true
-      writeString(CUE_KEY, '1')
-      if (!prefersReducedMotion()) {
-        const peek = inlineDelta(40, first)
-        for (const c of movable(first)) c.animate?.([{ transform: 'translateX(0)' }, { transform: `translateX(${peek}px)` }, { transform: 'translateX(0)' }], { duration: 400, easing: 'ease-in-out' })
-      }
-      showBulkToast(t('Swipe right to complete, left to schedule. Also in a task\'s menu.'), null)
-    }
-    look()
-    return () => clearTimeout(timer)
-  }, [root, enabled, rowCount])
-}
+/** The one-time cue on the first touch list with a swipeable task. */
+export const useSwipeCue = (root: RefObject<HTMLElement | null>, enabled: boolean, rowCount: number): void =>
+  useCue(root, enabled, rowCount, CUE_KEY, t('Swipe right to complete, left to schedule. Also in a task\'s menu.'))
 
 /**
  * A long press selects on touch (phone-v2 D8): the row is ticked, every checkbox and

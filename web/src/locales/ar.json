@@ -8930,5 +8930,13 @@
   "Leave out": "استبعاد",
   "Leave out {name}": "استبعاد {name}",
   "workspace access": "وصول مساحة العمل",
-  "{agent} works in all your projects in {workspace}": "{agent} يعمل في كل مشاريعك في {workspace}"
+  "{agent} works in all your projects in {workspace}": "{agent} يعمل في كل مشاريعك في {workspace}",
+  "Another day": "يوم آخر",
+  "Another day…": "يوم آخر…",
+  "Longest silence": "الأطول انقطاعًا",
+  "Next date": "أقرب موعد",
+  "Order by: {name}": "الترتيب حسب: {name}",
+  "Pause {name}": "إيقاف {name} مؤقتًا",
+  "Pause…": "إيقاف مؤقت…",
+  "Swipe right after being in touch. Hold for more.": "اسحب يمينًا بعد أن تتواصلا. اضغط مطولًا للمزيد."
 }

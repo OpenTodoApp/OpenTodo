@@ -8930,5 +8930,13 @@
   "Leave out": "Uteslut",
   "Leave out {name}": "Uteslut {name}",
   "workspace access": "åtkomst till arbetsytan",
-  "{agent} works in all your projects in {workspace}": "{agent} arbetar i alla dina projekt i {workspace}"
+  "{agent} works in all your projects in {workspace}": "{agent} arbetar i alla dina projekt i {workspace}",
+  "Another day": "En annan dag",
+  "Another day…": "En annan dag…",
+  "Longest silence": "Längst tystnad",
+  "Next date": "Nästa datum",
+  "Order by: {name}": "Sortera efter: {name}",
+  "Pause {name}": "Pausa {name}",
+  "Pause…": "Pausa…",
+  "Swipe right after being in touch. Hold for more.": "Svep åt höger när ni har hörts. Håll in för mer."
 }

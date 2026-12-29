@@ -8930,5 +8930,13 @@
   "Leave out": "Виключити",
   "Leave out {name}": "Виключити {name}",
   "workspace access": "доступ до робочого простору",
-  "{agent} works in all your projects in {workspace}": "{agent} працює в усіх ваших проєктах у {workspace}"
+  "{agent} works in all your projects in {workspace}": "{agent} працює в усіх ваших проєктах у {workspace}",
+  "Another day": "Інший день",
+  "Another day…": "Інший день…",
+  "Longest silence": "Найдовше без зв’язку",
+  "Next date": "Найближча дата",
+  "Order by: {name}": "Сортування: {name}",
+  "Pause {name}": "Призупинити: {name}",
+  "Pause…": "Призупинити…",
+  "Swipe right after being in touch. Hold for more.": "Проведіть вправо після спілкування. Утримуйте, щоб побачити більше."
 }

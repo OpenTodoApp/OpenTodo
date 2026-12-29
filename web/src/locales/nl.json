@@ -8930,5 +8930,13 @@
   "Leave out": "Uitsluiten",
   "Leave out {name}": "{name} uitsluiten",
   "workspace access": "toegang tot de werkruimte",
-  "{agent} works in all your projects in {workspace}": "{agent} werkt in al je projecten in {workspace}"
+  "{agent} works in all your projects in {workspace}": "{agent} werkt in al je projecten in {workspace}",
+  "Another day": "Een andere dag",
+  "Another day…": "Een andere dag…",
+  "Longest silence": "Langste stilte",
+  "Next date": "Volgende datum",
+  "Order by: {name}": "Sorteren op: {name}",
+  "Pause {name}": "{name} pauzeren",
+  "Pause…": "Pauzeren…",
+  "Swipe right after being in touch. Hold for more.": "Veeg naar rechts na contact. Houd ingedrukt voor meer."
 }
