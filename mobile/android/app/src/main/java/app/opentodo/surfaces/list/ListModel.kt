@@ -233,8 +233,12 @@ object ListModel {
     }
 
     /** The ticked rows of [items], in the order the list shows them. */
-    fun tickedInOrder(items: List<ListItem>, ticked: Set<String>): List<String> =
-        items.mapNotNull { (it as? ListItem.Row)?.row?.id?.takeIf { id -> id in ticked } }.distinct()
+    fun tickedInOrder(items: List<ListItem>, ticked: Set<String>, view: ShellListView? = null): List<String> {
+        val shown = items.mapNotNull { (it as? ListItem.Row)?.row?.id?.takeIf { id -> id in ticked } }.distinct()
+        // Ticked rows a folded section keeps out of sight (dragged onto its heading) still count.
+        val folded = view?.sections.orEmpty().flatMap { s -> s.rows.map { it.id } }.filter { it in ticked && it !in shown }.distinct()
+        return shown + folded
+    }
 
     /** The first and last index of the items a row at [from] moves among: its section's, or the run of [across] sections around it. */
     private fun run(items: List<ListItem>, from: Int, across: Set<String>): Pair<Int, Int> {

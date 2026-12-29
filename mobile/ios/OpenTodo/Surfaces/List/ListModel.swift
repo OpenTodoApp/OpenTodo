@@ -235,12 +235,15 @@ enum ListModel {
     }
 
     /// The ticked rows of `items`, in the order the list shows them.
-    static func tickedInOrder(_ items: [ListItem], _ ticked: Set<String>) -> [String] {
+    static func tickedInOrder(_ items: [ListItem], _ ticked: Set<String>, view: ShellListView? = nil) -> [String] {
         var seen = Set<String>()
-        return items.compactMap { x -> String? in
+        let shown = items.compactMap { x -> String? in
             guard case .row(let r, _, _, _, _, _) = x, ticked.contains(r.id), seen.insert(r.id).inserted else { return nil }
             return r.id
         }
+        // Ticked rows a folded section keeps out of sight (dragged onto its heading) still count.
+        let folded = (view?.sections ?? []).flatMap { $0.rows.map(\.id) }.filter { ticked.contains($0) && seen.insert($0).inserted }
+        return shown + folded
     }
 
     /// The order of `ids` after the row `id` moved `steps` places (down when positive), clamped to

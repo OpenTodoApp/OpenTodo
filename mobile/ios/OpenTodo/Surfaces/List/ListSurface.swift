@@ -194,7 +194,7 @@ final class ListSurface: ObservableObject {
     }
 
     /// The ticked rows in the order the list shows them.
-    var tickedIds: [String] { ListModel.tickedInOrder(items, ticked ?? []) }
+    var tickedIds: [String] { ListModel.tickedInOrder(items, ticked ?? [], view: view) }
 
     /// The header's words for the ticked rows ("3 selected").
     var selectTitle: String {

@@ -225,7 +225,7 @@ class ListSurface(
     }
 
     /** The ticked rows in the order [items] shows them. */
-    fun tickedIds(items: List<ListItem>): List<String> = ListModel.tickedInOrder(items, ticked.orEmpty())
+    fun tickedIds(items: List<ListItem>): List<String> = ListModel.tickedInOrder(items, ticked.orEmpty(), view)
 
     /** The header's words for the ticked rows ("3 selected"). */
     val selectTitle: String get() = view?.select?.title.orEmpty().replace("{count}", (ticked?.size ?: 0).toString())
