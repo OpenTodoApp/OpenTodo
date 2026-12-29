@@ -1,6 +1,7 @@
 package sync
 
 import (
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -24,6 +25,15 @@ const (
 	MaxPersonDates    = 20
 	MaxPersonDetails  = 30
 	MaxPersonPlace    = 120
+	// MaxPersonPicture is the longest photo or cover in bytes, as a data URL or
+	// its ciphertext (person-pictures D1): any op value's limit, which the device
+	// keeps under by shrinking the picture.
+	MaxPersonPicture = MaxValueBytes - 2
+	// MaxPersonCard bounds, in bytes, what a contacts app keeps in a person: below
+	// what a write may hold, with room for its encryption.
+	MaxPersonCard = 32_000
+	// MaxCircleRule bounds a circle's rule, in bytes.
+	MaxCircleRule = 2_000
 )
 
 // PersonWayKinds are the ways to reach a person.
@@ -82,6 +92,24 @@ func checkPersonName(raw json.RawMessage) error {
 	}
 	if !e2ee.IsCiphertext(v) && !oneLine(v, MaxPersonName) {
 		return fmt.Errorf("must be one line of 1 to %d characters", MaxPersonName)
+	}
+	return nil
+}
+
+// checkCircleRule accepts "", a JSON object of at most MaxCircleRule bytes or
+// ciphertext. What the conditions are is the readers' matter, so that a newer app
+// may add one.
+func checkCircleRule(raw json.RawMessage) error {
+	var v string
+	if err := json.Unmarshal(raw, &v); err != nil || IsNull(raw) {
+		return errors.New("must be a string")
+	}
+	if v == "" || e2ee.IsCiphertext(v) {
+		return nil
+	}
+	var rule map[string]json.RawMessage
+	if len(v) > MaxCircleRule || json.Unmarshal([]byte(v), &rule) != nil || rule == nil {
+		return fmt.Errorf("must be empty or a JSON object of at most %d bytes", MaxCircleRule)
 	}
 	return nil
 }
@@ -161,4 +189,32 @@ func checkPersonDetails(raw json.RawMessage) error {
 		}
 	}
 	return nil
+}
+
+// checkPersonPicture accepts "", a JPEG or WebP data URL in base64 or ciphertext,
+// of at most MaxPersonPicture bytes (person-pictures D1). Nothing else may be
+// drawn from a person's picture: no SVG, no remote address.
+func checkPersonPicture(raw json.RawMessage) error {
+	var v string
+	if err := json.Unmarshal(raw, &v); err != nil || IsNull(raw) {
+		return errors.New("must be a string")
+	}
+	if v == "" {
+		return nil
+	}
+	if len(v) > MaxPersonPicture {
+		return fmt.Errorf("must be at most %d bytes", MaxPersonPicture)
+	}
+	if e2ee.IsCiphertext(v) {
+		return nil
+	}
+	for _, prefix := range []string{"data:image/jpeg;base64,", "data:image/webp;base64,"} {
+		if data, ok := strings.CutPrefix(v, prefix); ok {
+			// DecodeString skips line breaks; a picture has none, as the app reads it.
+			if _, err := base64.StdEncoding.DecodeString(data); err == nil && data != "" && !strings.ContainsAny(data, "\r\n") {
+				return nil
+			}
+		}
+	}
+	return errors.New("must be empty, a JPEG or WebP data URL, or ciphertext")
 }

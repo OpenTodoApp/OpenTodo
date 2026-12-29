@@ -676,3 +676,27 @@ App grants SHALL be listed with the user's sessions, showing "OpenTodo app", the
 #### Scenario: Sign out everywhere
 - **WHEN** the user chooses Sign out everywhere on the web
 - **THEN** the app's grant is revoked with the other sessions
+
+### Requirement: Signing out at an old address
+`POST /api/v1/auth/logout` with a session cookie SHALL be accepted when its `Origin` is the request's own host (over http or https), even when `OPENTODO_BASE_URL` names another host, so an app still open at a server's former address can sign out after a domain move. An `Origin` of any other site, and `Sec-Fetch-Site` other than `same-origin` without an `Origin`, SHALL still be refused with 403 `bad_origin`. Every other cookie write SHALL keep "Cross-site request protection" unchanged.
+
+#### Scenario: A domain move
+- **WHEN** the base URL became `https://todo.new.example` and the app still open at the old address signs out
+- **THEN** the session ends and the cookie is cleared
+
+#### Scenario: Another site
+- **WHEN** a page on another site sends the sign-out with the session cookie
+- **THEN** it is refused with 403 `bad_origin` and the session stays
+
+### Requirement: A code to connect an app
+
+Settings SHALL show this server's address as text and as a QR code, for an app or a companion to connect to. It carries no
+secret, and it is shown only to a signed-in member. It touches no synced data, so it has no offline or convergence behaviour.
+
+#### Scenario: Scanned
+- **WHEN** Ari opens Settings → Sessions → Connect an app and scans the code with OpenTodo Family
+- **THEN** OpenTodo Family has the server's address and asks Ari to sign in
+
+#### Scenario: Signed out
+- **WHEN** someone who is not signed in opens the settings address
+- **THEN** they see the sign-in screen and no address code

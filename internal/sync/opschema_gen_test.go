@@ -39,14 +39,14 @@ const (
 var tsEntity = map[string]string{
 	"project": "Project", "task": "Task", "label": "Label", "view": "View", "reminder": "Reminder", "section": "Section",
 	"comment": "Comment", "project_prefs": "ProjectPrefs", "user_prefs": "UserPrefs", "attachment": "Attachment",
-	"field": "FieldDef", "review": "Review", "time_entry": "TimeEntry", "place": "Place", "rule": "Rule", "frame": "Frame", "slot": "Slot", "note": "Note", "theme": "CustomTheme", "objective": "Objective", "memory": "MemoryItem", "habit_tally": "HabitTally", "form": "Form", "goal": "Goal", "goal_link": "GoalLink", "goal_metric_entry": "GoalMetricEntry", "person": "Person", "person_link": "PersonLink", "circle": "Circle", "person_tie": "PersonTie", "resurface": "Resurface",
+	"field": "FieldDef", "review": "Review", "time_entry": "TimeEntry", "place": "Place", "rule": "Rule", "frame": "Frame", "slot": "Slot", "note": "Note", "theme": "CustomTheme", "objective": "Objective", "memory": "MemoryItem", "habit_tally": "HabitTally", "form": "Form", "goal": "Goal", "goal_link": "GoalLink", "goal_metric_entry": "GoalMetricEntry", "person": "Person", "person_link": "PersonLink", "circle": "Circle", "person_tie": "PersonTie", "person_touch": "PersonTouch", "resurface": "Resurface",
 }
 
 // tsKind is the web type of a field of each kind. A hand-written entity type
 // may narrow it (a literal union, a required field).
 func tsKind(k kind) string {
 	switch k {
-	case kString, kID, kDoc, kClock, kWeekdays, kEnergy, kSector, kObjectiveTitle, kObjectivePeriod, kMemoryText, kPersonName:
+	case kString, kID, kDoc, kClock, kWeekdays, kEnergy, kSector, kObjectiveTitle, kObjectivePeriod, kMemoryText, kPersonName, kCircleRule, kPersonPicture:
 		return "string"
 	case kNullableString, kRecurrence, kNullableText, kDate, kStart, kDayPart, kNullableClock, kEventAt:
 		return "string | null"

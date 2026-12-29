@@ -86,7 +86,7 @@ export function listView(input: ListInput): ShellListView {
   const mark = hueHex(input.mark)
   const base = { view: 'list', title: input.title, ...(input.subtitle ? { subtitle: input.subtitle } : {}), words: listWords(), ...(hue ? { hue } : {}), ...(mark ? { mark } : {}), native: true }
   if (input.locked) return { ...base, menu: [], tiles: [], cards: [], sections: [], locked: true }
-  const sections = input.groups.slice(0, SECTIONS_MAX).map((g) => sectionOf(g, input))
+  const sections = input.groups.filter((g) => !g.hiddenEmpty).slice(0, SECTIONS_MAX).map((g) => sectionOf(g, input))
   const done = input.completed && completedSection(input.completed, input)
   if (done && sections.length < SECTIONS_MAX) sections.push(done)
   const cards: ShellListCard[] = []

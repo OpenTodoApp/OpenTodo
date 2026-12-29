@@ -10,7 +10,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { shellGeofences } from './geofences'
-import { ackCaptures, allowUrgentAlarms, announcePainted, appLock, backgroundDone, forgetShellData, onRootBack, openAlarmSettings, ROOT_BACK_EVENT, setSystemBars, shellHaptic, shellVisible, takeOverPull, readCaptures, type OpenTodoShell, type ShellCapability, type ShellCapture, type ShellGeofencePayload, type ShellHaptic } from './shell'
+import { ackCaptures, addToPhone, allowUrgentAlarms, announcePainted, appLock, backgroundDone, forgetShellData, onRootBack, openAlarmSettings, ROOT_BACK_EVENT, setSystemBars, shellHaptic, shellVisible, takeOverPull, readCaptures, type OpenTodoShell, type ShellCapability, type ShellCapture, type ShellGeofencePayload, type ShellHaptic, type ShellPlace } from './shell'
 import { fileChunks } from './saveFile'
 import { shellUrlAction } from './shellActions'
 import { parsePushState, parsePushSubscription, pushState, pushSubscribe, pushUnsubscribe } from './shellPush'
@@ -494,9 +494,9 @@ function haptics() {
  * has a screen" from `links`, so no background run may list anything of visibleOnly.
  */
 function capabilities() {
-  const visibleOnly = ['share', 'links', 'obsidian-links', 'app-links', 'system-bars', 'microphone', 'files', 'haptics', 'completion-sound', 'alarm-settings', 'urgent-alarms', 'first-paint', 'focus', 'quick-add-notification', 'surfaces', 'frame', 'root-back', 'battery-settings']
+  const visibleOnly = ['share', 'links', 'obsidian-links', 'app-links', 'system-bars', 'microphone', 'files', 'haptics', 'completion-sound', 'alarm-settings', 'urgent-alarms', 'first-paint', 'focus', 'quick-add-notification', 'surfaces', 'frame', 'root-back', 'battery-settings', 'add-tile']
   const backgroundOnly = ['background']
-  const both = ['reminders', 'widgets', 'push']
+  const both = ['reminders', 'widgets', 'workspace-lists', 'push']
   const called: string[] = []
   const bridge = (caps: string[]): OpenTodoShell => ({ bridge: 1, platform: 'android', app: '1.6.0', capabilities: caps, openAlarmSettings: () => void called.push('openAlarmSettings'), allowUrgentAlarms: () => void called.push('allowUrgentAlarms'), backgroundDone: () => void called.push('backgroundDone') })
   // Each method is called only where its capability is listed.
@@ -506,7 +506,7 @@ function capabilities() {
   const background = { shellVisible: shellVisible(), openAlarmSettings: openAlarmSettings(), allowUrgentAlarms: allowUrgentAlarms(), backgroundDone: backgroundDone() }
   delete window.opentodoShell
   return {
-    description: 'Capabilities by kind of run (shell-reminders-on): visibleOnly is listed only by the app a person sees (biometric, app-lock and geofences depend on the device and the store build and are not listed here), backgroundOnly only by a background run, both by either. methods names the capability each new method needs; expect is what the web app does in each run.',
+    description: 'Capabilities by kind of run (shell-reminders-on): visibleOnly is listed only by the app a person sees (biometric, app-lock, add-widget and geofences depend on the device and the store build and are not listed here), backgroundOnly only by a background run, both by either. methods names the capability each new method needs; expect is what the web app does in each run.',
     visibleOnly, backgroundOnly, both,
     methods: { openAlarmSettings: 'alarm-settings', allowUrgentAlarms: 'urgent-alarms', backgroundDone: 'background', playCompletionSound: 'completion-sound', painted: 'first-paint', openBatterySettings: 'battery-settings' },
     expect: { visible, background, called },
@@ -606,6 +606,26 @@ function quickAdd() {
     answers: ['on', 'off', 'denied'],
     replies,
     done: done.map((json) => { const r = json ? (JSON.parse(json) as { added: string[]; failed?: boolean }) : null; return { json: json ?? null, added: r?.added ?? [], failed: r?.failed ?? false } }),
+  }
+}
+
+/** fastest-capture D3: the places the web app asks for, captured from the real calls, and the answers it reads. */
+async function addToPhoneCalls() {
+  const calls: string[] = []
+  const shellOf = (capabilities: string[], answer: string): OpenTodoShell => ({ bridge: 1, platform: 'android', app: '1.34.0', capabilities, addToPhone: (place: string) => { calls.push(place); return answer } })
+  window.opentodoShell = shellOf(['add-tile', 'add-widget'], 'added')
+  const added = [await addToPhone('tile'), await addToPhone('widget')]
+  window.opentodoShell = shellOf([], 'added')
+  // A shell that does not list the capability is never called.
+  const unlisted = await addToPhone('tile')
+  delete window.opentodoShell
+  if (!added.every(Boolean) || unlisted) throw new Error('addToPhone reads "added" only from a shell that lists the place')
+  return {
+    description: 'Add to the phone (fastest-capture D3): the visible Android app lists add-tile from Android 13 and add-widget where the launcher can ask. The web app calls the method with one of calls when the person presses Add; the shell asks the system and answers one of answers. An unknown place is answered not-added.',
+    capabilities: { tile: 'add-tile', widget: 'add-widget' } satisfies Record<ShellPlace, ShellCapability>,
+    method: 'addToPhone' as const,
+    calls,
+    answers: ['added', 'not-added'],
   }
 }
 
@@ -778,7 +798,7 @@ function sidebarFixtures(): Record<string, unknown> {
   const project = (id: string, name: string, color: string, parent: string | null = null, position = 0): Project =>
     ({ id, name, color, position, archived: false, parent_id: parent, created_at: 1, deleted_at: null }) as Project
   const projects = [project('home', 'Zuhause', 'blue', null, 0), project('garden', 'Garden', 'green', 'home', 0), project('work', 'Work', 'orange', null, 1), project('trip', 'Lisbon trip', 'violet', null, 2)]
-  const input = (locked: boolean): SidebarInput => ({
+  const input = (locked: boolean, sync?: SidebarInput['sync']): SidebarInput => ({
     primary: [
       { id: 'inbox', route: { view: 'inbox' }, label: 'Inbox', icon: 'inbox', count: 3 },
       { id: 'today', route: { view: 'today' }, label: 'Today', icon: 'calendar-check', count: 2 },
@@ -796,19 +816,22 @@ function sidebarFixtures(): Record<string, unknown> {
     open: { more: false, projects: true, labels: true, filters: true },
     route: '/today',
     locked,
+    sync,
   })
-  const view = (description: string, locked: boolean) => {
-    const v = sidebarView(input(locked))
+  const view = (description: string, locked: boolean, sync?: SidebarInput['sync']) => {
+    const v = sidebarView(input(locked, sync))
     return {
       description: `The sidebar view (native-tablet-android D2): ${description}`,
       view: 'sidebar',
       data: JSON.stringify(v),
-      expect: { destinations: v.destinations.map((d) => d.title), groups: v.groups.map((g) => ({ id: g.id, entries: g.entries.length, folded: g.folded ?? false })), selected: v.selected ?? null, locked: v.locked ?? false },
+      expect: { destinations: v.destinations.map((d) => d.title), groups: v.groups.map((g) => ({ id: g.id, entries: g.entries.length, folded: g.folded ?? false })), selected: v.selected ?? null, locked: v.locked ?? false, status: v.status ?? null },
     }
   }
   return {
     'sidebar-seeded.json': view('the places with their counts, More folded, a favourite, a project with a sub-project, labels and a filter; Today selected.', false),
     'sidebar-locked.json': view('a locked encrypted account: the places and their counts only.', true),
+    'sidebar-offline.json': view('the seeded places while the device is offline with changes waiting: the sync line (native-sidebar-sync).', false,
+      { severity: 'warning', text: 'Offline · 2 pending', name: 'Offline · 2 pending. Last synced 09:41' }),
   }
 }
 
@@ -943,7 +966,7 @@ function channelFixtures(): Record<string, unknown> {
  * native-kit D2: the `theme` event for OpenTodo's own themes (the stylesheet's roles, which the
  * shells' generated table also holds), Solarized on both sides (a palette whose colours the
  * derivation adapted to pass their contrast pairs), and a user's theme with its own shape and
- * type on the dark side, forced dark, in compact rows. `expect` names a few roles a shell checks.
+ * type on the dark side, forced dark, in compact rows, at the Largest text size. `expect` names a few roles a shell checks.
  */
 function themeFixtures(): Record<string, unknown> {
   const byte = (x: number) => Math.round(x * 255).toString(16).padStart(2, '0')
@@ -963,15 +986,15 @@ function themeFixtures(): Record<string, unknown> {
     description: `The theme event (native-kit D2): ${description}`,
     event: 'theme',
     data: JSON.stringify(t),
-    expect: { side: t.side ?? null, density: t.density, typeface: t.typeface, listSize: t.listSize ?? null, titleWeight: t.titleWeight ?? null, radius: t.radius, roles: Object.keys(t.light).length, light: pick(t.light), dark: pick(t.dark) },
+    expect: { side: t.side ?? null, density: t.density, typeface: t.typeface, listSize: t.listSize ?? null, titleWeight: t.titleWeight ?? null, textScale: t.textScale ?? null, radius: t.radius, roles: Object.keys(t.light).length, light: pick(t.light), dark: pick(t.dark) },
   })
   return {
     'theme-default.json': event("OpenTodo Light and Dark, emerald, comfortable rows, the system's side: the roles equal the shells' generated FallbackRoles.",
       nativeTheme({ themes: {}, mode: 'system', density: 'comfortable', shown: 'light', probe: stylesheet })),
     'theme-palette.json': event('Solarized Light and Dark, with the colours the derivation adapted to pass their pairs.',
       nativeTheme({ themes: { light: applied(doc('solarized-light')), dark: applied(doc('solarized-dark')) }, mode: 'system', density: 'comfortable', shown: 'dark', probe: stylesheet })),
-    'theme-user.json': event("a user's dark theme with its own radius, a serif face, 15 px lists and bolder titles, forced dark in compact rows; the light side is OpenTodo's.",
-      nativeTheme({ themes: { dark: applied(user) }, mode: 'dark', density: 'compact', shown: 'dark', probe: stylesheet })),
+    'theme-user.json': event("a user's dark theme with its own radius, a serif face, 15 px lists and bolder titles, forced dark in compact rows, on a device whose text size is Largest; the light side is OpenTodo's.",
+      nativeTheme({ themes: { dark: applied(user) }, mode: 'dark', density: 'compact', shown: 'dark', probe: stylesheet, textScale: 1.5 })),
   }
 }
 
@@ -1034,7 +1057,7 @@ afterEach(() => {
 
 describe('Android bridge fixtures', () => {
   it('are current (mobile/contract/fixtures)', async () => {
-    const want: Record<string, string> = { 'app-lock.json': text(await appLockCalls()), 'actions.json': text(actions()), 'external-links.json': text(externalLinks()), 'app-links.json': text(appLinks()), 'system-bars.json': text(systemBars()), 'save-file.json': text(saveFileCalls()), 'haptics.json': text(haptics()), 'capabilities.json': text(capabilities()), 'pull.json': text(pull()), 'painted.json': text(painted()), 'push-bridge.json': text(pushBridge()), 'scroll-top.json': text(scrollTop()), 'root-back.json': text(rootBack()), 'quick-add-notification.json': text(quickAdd()), 'capture-queue.json': text(await captureQueue()) }
+    const want: Record<string, string> = { 'app-lock.json': text(await appLockCalls()), 'actions.json': text(actions()), 'external-links.json': text(externalLinks()), 'app-links.json': text(appLinks()), 'system-bars.json': text(systemBars()), 'save-file.json': text(saveFileCalls()), 'haptics.json': text(haptics()), 'capabilities.json': text(capabilities()), 'pull.json': text(pull()), 'painted.json': text(painted()), 'push-bridge.json': text(pushBridge()), 'scroll-top.json': text(scrollTop()), 'root-back.json': text(rootBack()), 'quick-add-notification.json': text(quickAdd()), 'capture-queue.json': text(await captureQueue()), 'add-to-phone.json': text(await addToPhoneCalls()) }
     for (const [name, f] of Object.entries({ ...fixtures(), ...focusFixtures(), ...countsFixtures(), ...todayFixtures(), ...listFixtures(), ...quickAddFixtures(), ...taskSheetFixtures(), ...sidebarFixtures(), ...findFixtures(), ...channelFixtures(), ...themeFixtures() })) want[name] = text(f)
     if (update) {
       mkdirSync(dir, { recursive: true })

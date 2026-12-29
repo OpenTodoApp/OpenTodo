@@ -27,10 +27,11 @@ var ContentFields = map[string][]string{
 	"objective":         {"title"},
 	"goal":              {"title", "metric_unit"},
 	"goal_metric_entry": {"note"},
-	"person":            {"name", "nickname", "ways", "about", "remember", "dates", "gifts", "lives_in", "timezone", "details"},
-	"circle":            {"name"},
+	"person":            {"name", "nickname", "ways", "about", "remember", "died_on", "dates", "gifts", "lives_in", "timezone", "details", "card", "photo", "cover"},
+	"circle":            {"name", "rule"},
 	"person_link":       {"name"},
 	"person_tie":        {"kind"},
+	"person_touch":      {"how", "what"},
 	"memory":            {"text"},
 	"review":            {"tomorrow_note"},
 }

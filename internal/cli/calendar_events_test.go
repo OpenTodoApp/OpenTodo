@@ -132,3 +132,29 @@ func TestCalendarCompletion(t *testing.T) {
 		t.Fatalf("flags = %v", flags)
 	}
 }
+
+// people-briefing: ot people meetings has what is good to know before a day's meetings.
+func TestPeopleBriefing(t *testing.T) {
+	h, _, _ := calendarHarness(t)
+	day := fixedNow.AddDate(0, 0, 2).Format("2006-01-02")
+	h.mustRun("people", "add", "Standup", "--remember", "Allergic to nuts", "--gifts", "Tea", "--birthday", fixedNow.AddDate(-40, 0, 9).Format("2006-01-02"))
+	h.mustRun("add", "Which tiles")
+	h.mustRun("people", "link", "Standup", "Which tiles", "--talk")
+	out := h.mustRun("people", "meetings", "--on", day)
+	for _, want := range []string{"09:00-09:30", "Standup", "Allergic to nuts", "in 7 days", "gift ideas: Tea", "To talk about", "Which tiles"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("no %q in %s", want, out)
+		}
+	}
+	var list []meetingOut
+	if err := json.Unmarshal([]byte(h.mustRun("people", "meetings", "--on", day, "--json")), &list); err != nil || len(list) != 1 || len(list[0].People) != 1 || !strings.Contains(string(list[0].People[0].Open), "Which tiles") {
+		t.Fatalf("--json = %+v %v", list, err)
+	}
+	if out := h.mustRun("people", "meetings"); !strings.Contains(out, "No meeting") {
+		t.Fatalf("today = %s", out)
+	}
+	h.mustRun("people", "archive", "Standup")
+	if out := h.mustRun("people", "meetings", "--on", day); !strings.Contains(out, "No meeting") {
+		t.Fatalf("archived = %s", out)
+	}
+}

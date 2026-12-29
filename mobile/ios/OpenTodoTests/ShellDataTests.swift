@@ -1132,8 +1132,8 @@ final class BridgeTests: XCTestCase {
         let fixture = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
         let visibleOnly = Set(try XCTUnwrap(fixture["visibleOnly"] as? [String]))
         let backgroundOnly = Set(try XCTUnwrap(fixture["backgroundOnly"] as? [String]))
-        // Without `push` (shell-push): reminders through UnifiedPush are the Android app's only.
-        let both = Set(try XCTUnwrap(fixture["both"] as? [String])).subtracting(["push"])
+        // UnifiedPush and the Project widget’s workspace picker are Android-only.
+        let both = Set(try XCTUnwrap(fixture["both"] as? [String])).subtracting(["push", "workspace-lists"])
         let methods = try XCTUnwrap(fixture["methods"] as? [String: String])
         XCTAssertEqual(methods["backgroundDone"], "background")
         XCTAssertEqual(methods["playCompletionSound"], "completion-sound")
@@ -1167,7 +1167,7 @@ final class BridgeTests: XCTestCase {
 
         let origin = try XCTUnwrap(URL(string: "https://todo.example.com"))
         let script = Bridge.script(origin: origin, app: "1.2.3", capabilities: Bridge.backgroundCapabilities)
-        XCTAssertTrue(script.contains("backgroundDone: function () { call('backgroundDone', []) }"))
+        XCTAssertTrue(script.contains("backgroundDone: function (json) { call('backgroundDone', json == null ? [] : [String(json)]) }"))
         XCTAssertFalse(script.contains("openAlarmSettings"))
     }
 
@@ -1176,13 +1176,25 @@ final class BridgeTests: XCTestCase {
     func testBackgroundDoneReachesOnlyTheBackgroundRun() {
         final class Count { var ended = 0 }
         let count = Count()
-        BridgeHost(interactive: false, backgroundDone: { count.ended += 1 }).bridgedBackgroundDone()
+        BridgeHost(interactive: false, backgroundDone: { _ in count.ended += 1 }).bridgedBackgroundDone("")
         XCTAssertEqual(count.ended, 1)
-        BridgeHost(interactive: true, backgroundDone: { count.ended += 1 }).bridgedBackgroundDone()
+        BridgeHost(interactive: true, backgroundDone: { _ in count.ended += 1 }).bridgedBackgroundDone("")
         XCTAssertEqual(count.ended, 1)
-        BridgeHost(interactive: true).bridgedBackgroundDone()
-        BridgeHost(interactive: false).bridgedBackgroundDone()
+        BridgeHost(interactive: true).bridgedBackgroundDone("")
+        BridgeHost(interactive: false).bridgedBackgroundDone("")
         XCTAssertEqual(count.ended, 1)
+    }
+
+    /// #2183, ios-notification-actions-background D4: the run hears whether its action was stored.
+    func testBackgroundDoneCarriesFailed() {
+        final class Said { var failed: [Bool] = [] }
+        let said = Said()
+        let host = BridgeHost(interactive: false, backgroundDone: { said.failed.append($0) })
+        host.bridgedBackgroundDone("")
+        host.bridgedBackgroundDone("{\"added\":[],\"failed\":true}")
+        host.bridgedBackgroundDone("{\"added\":[\"t1\"]}")
+        host.bridgedBackgroundDone("not json")
+        XCTAssertEqual(said.failed, [false, true, false, false])
     }
 
     /// A run without a screen sends no test notification, which would ask for the permission.
@@ -1559,17 +1571,18 @@ final class AppModelTests: XCTestCase {
     }
 
     func testReminderActionsBuildTheFixturesAddresses() throws {
-        let all = try XCTUnwrap(try actionsFixture()["reminderActions"] as? [[String: Any]])
-        // A case with `at` (the occurrence's time) is Android's: iOS's Done carries no `at` yet (#2367).
-        let cases = all.filter { $0["at"] == nil }
-        XCTAssertFalse(cases.isEmpty)
+        let cases = try XCTUnwrap(try actionsFixture()["reminderActions"] as? [[String: Any]])
+        // Done carries the firing shown, `at`, as on Android (ios-notification-actions-background D2).
+        XCTAssertTrue(cases.contains { $0["at"] != nil })
         XCTAssertEqual(Set(cases.filter { $0["id"] as? String == "abc" }.compactMap { $0["action"] as? String }), Set(Notifications.actions))
         let model = AppModel()
         for c in cases {
             let id = try XCTUnwrap(c["id"] as? String)
             let path = try XCTUnwrap(c["path"] as? String)
-            model.show(reminder: id, action: c["action"] as? String)
+            let at = (c["at"] as? NSNumber)?.int64Value
+            model.show(reminder: id, action: c["action"] as? String, at: at)
             let built = try XCTUnwrap(model.pendingPath)
+            XCTAssertEqual(AppModel.reminderPath(id: id, action: c["action"] as? String, at: at), built)
             // Android writes a space as "+", this shell as "%20": the same query for the web app,
             // and the same address for every id without a space.
             XCTAssertEqual(query(built), query(path), id)
@@ -2073,5 +2086,61 @@ final class FocusActivityTests: XCTestCase {
         let script = Bridge.script(origin: origin, app: "1.0.0", capabilities: ["focus"])
         XCTAssertTrue(script.contains("publishFocus: function (json) { call('publishFocus', [String(json)]) }"))
         XCTAssertFalse(Bridge.backgroundCapabilities.contains("focus"))
+    }
+}
+
+/// ios-notification-actions-background D3: an action stays until a run stored it.
+@MainActor
+final class NotificationActionsTests: XCTestCase {
+    override func setUp() async throws {
+        try await super.setUp()
+        NotificationActions.clear()
+    }
+
+    override func tearDown() async throws {
+        NotificationActions.clear()
+        try await super.tearDown()
+    }
+
+    func testAStoredActionLeaves() {
+        NotificationActions.add("/?reminder=r1&action=done&at=1")
+        NotificationActions.add("/?reminder=r1&action=done&at=1")
+        XCTAssertEqual(NotificationActions.load().count, 1)
+        let taken = NotificationActions.take()!
+        XCTAssertEqual(taken.path, "/?reminder=r1&action=done&at=1")
+        XCTAssertTrue(NotificationActions.load().isEmpty)
+        NotificationActions.settle(taken, stored: true)
+        XCTAssertTrue(NotificationActions.load().isEmpty)
+    }
+
+    func testAnActionNotStoredComesBackCounted() {
+        NotificationActions.add("/?reminder=r1&action=snooze")
+        NotificationActions.add("/?reminder=r2&action=dismiss")
+        let first = NotificationActions.take()!
+        NotificationActions.settle(first, stored: false)
+        XCTAssertEqual(NotificationActions.load().map(\.path), ["/?reminder=r1&action=snooze", "/?reminder=r2&action=dismiss"])
+        XCTAssertEqual(NotificationActions.load().first?.runs, 1)
+    }
+
+    func testAfterFiveRunsTheAppOnScreenTakesIt() {
+        NotificationActions.add("/?reminder=r1&action=done")
+        for _ in 0..<NotificationActions.attempts {
+            XCTAssertNil(NotificationActions.takeForApp())
+            NotificationActions.settle(NotificationActions.take()!, stored: false)
+        }
+        XCTAssertNil(NotificationActions.take())
+        XCTAssertEqual(NotificationActions.takeForApp(), "/?reminder=r1&action=done")
+        XCTAssertTrue(NotificationActions.load().isEmpty)
+    }
+
+    func testTheQueueIsBounded() {
+        for i in 0..<(NotificationActions.maxQueued + 5) { NotificationActions.add("/?reminder=r\(i)&action=dismiss") }
+        XCTAssertEqual(NotificationActions.load().count, NotificationActions.maxQueued)
+    }
+
+    func testTheReminderAddressCarriesTheFiring() {
+        XCTAssertEqual(AppModel.reminderPath(id: "abc", action: "done", at: 1_800_000_000_000), "/?reminder=abc&action=done&at=1800000000000")
+        XCTAssertEqual(AppModel.reminderPath(id: "abc", action: "snooze", at: nil), "/?reminder=abc&action=snooze")
+        XCTAssertNil(AppModel.reminderPath(id: "", action: "done", at: 1))
     }
 }

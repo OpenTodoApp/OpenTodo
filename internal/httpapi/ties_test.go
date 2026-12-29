@@ -37,7 +37,7 @@ func TestPersonTies(t *testing.T) {
 			t.Errorf("%s: %d %v", name, resp.StatusCode, out)
 		}
 	}
-	for _, body := range []map[string]any{{"lives_in": fmt.Sprintf("%0121d", 0)}, {"timezone": "Lisbon"}, {"timezone": "Local"}, {"details": []any{map[string]any{"label": "", "value": "42"}}}} {
+	for _, body := range []map[string]any{{"lives_in": fmt.Sprintf("%0121d", 0)}, {"timezone": "Lisbon"}, {"timezone": "Local"}, {"card": fmt.Sprintf("%032001d", 0)}, {"details": []any{map[string]any{"label": "", "value": "42"}}}} {
 		if resp, out := e.do("PATCH", "/api/v1/people/"+mum, body); resp.StatusCode != 400 || errCode(out) != "invalid_input" {
 			t.Errorf("%v: %d %v", body, resp.StatusCode, out)
 		}
@@ -57,6 +57,9 @@ func TestPersonTies(t *testing.T) {
 		e.mustStatus(resp, 200, out)
 		if rows, _ := out["person_ties"].([]any); (len(rows) == 1) != (scope == "full") {
 			t.Errorf("%s export: %v", scope, rows)
+		}
+		if _, has := out["person_touches"]; has != (scope == "full") {
+			t.Errorf("%s export has the days in touch: %v", scope, has)
 		}
 	}
 	ben, _ := e.member("ben@example.com", "203.0.113.9")

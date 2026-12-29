@@ -7,7 +7,7 @@ import type { ShellListSection, ShellListWords, ShellRowAction, ShellRowFact, Sh
 import { dateOfPick } from '../../lib/bulk'
 import type { ResolvedDateTime } from '../../lib/dates'
 import { t } from '../../lib/i18n'
-import type { ListGroup, ListRow } from '../../lib/listGroups'
+import { EMPTY_SECTIONS, type ListGroup, type ListRow } from '../../lib/listGroups'
 import { priorityName } from '../../lib/priority'
 import type { Progress } from '../../lib/subtasks'
 import type { Label, Project, RowProperty, Task } from '../../lib/types'
@@ -65,10 +65,12 @@ export interface RowDetails {
   layout: RowLayout
   /** The assignee's name as the web row says it ("You", a member's name), or null when the row shows none. */
   assignee: (task: Task) => string | null
+  /** Whom of People the task is with, "Marta" or "Marta +1" (task-shows-its-people D3); absent while People is off. */
+  people?: (task: Task) => string | null
 }
 
 /** The facts the web row shows and the phone row does not (native-row-details D1), each under Show on rows, in the web row's order. */
-export function detailFacts(task: Task, input: RowInput, assignee: string | null): (ShellRowFact & { label?: string })[] {
+export function detailFacts(task: Task, input: RowInput, assignee: string | null, people: string | null = null): (ShellRowFact & { label?: string })[] {
   const hides = (p: RowProperty) => !!input.hidden?.includes(p)
   const done = !!task.completed_at
   const out: (ShellRowFact & { label?: string })[] = []
@@ -82,6 +84,7 @@ export function detailFacts(task: Task, input: RowInput, assignee: string | null
   const energy = hides('energy') ? null : energyOf(task)
   if (energy) out.push({ kind: 'energy', text: energyName(energy), label: energyChipLabel(energy) })
   if (assignee && !hides('assignee')) out.push({ kind: 'assignee', text: assignee })
+  if (people && !hides('assignee')) out.push({ kind: 'people', text: people, label: t('With {names}', { names: people }) })
   const origin = hides('origin') ? null : rowOrigin(originOf(task))
   if (origin) out.push({ kind: 'origin', text: originText(origin) })
   return out
@@ -189,7 +192,7 @@ export function rowView(r: ListRow, input: RowInput, reorderable = false): Shell
   }))
   // A shell that lists `row-details` gets the rest of Show on rows after the phone row's facts, and the layout (native-row-details D1, D2).
   const details = input.details
-  const extra = details ? detailFacts(task, input, details.assignee(task)) : []
+  const extra = details ? detailFacts(task, input, details.assignee(task), details.people?.(task) ?? null) : []
   const detailed = details?.layout === 'detailed'
   const notes = detailed ? rowNotes(task, input.hidden) : undefined
   const priority = task.priority >= 1 && task.priority <= 4 ? task.priority : 4
@@ -230,7 +233,8 @@ export function sectionOf(g: ListGroup, input: SectionInput): ShellListSection {
   return {
     id: g.key, rows, reorderable,
     ...(!input.readOnly && input.across?.(g) ? { across: true } : {}),
-    ...(title ? { title, count, a11y: headingA11y(title, count) } : {}),
+    // The "n empty sections" line (hide-empty-sections) names its own number: no count beside it.
+    ...(title ? (g.key === EMPTY_SECTIONS ? { title, a11y: title } : { title, count, a11y: headingA11y(title, count) }) : {}),
     ...(g.rows.length > SECTION_PAGE ? { more: g.rows.length - SECTION_PAGE } : {}),
     ...(fold.collapsed ? { folded: true } : {}),
     ...(earlier && !input.readOnly ? { tone: 'danger' as const, actionsLabel: t('Reschedule'), actions: earlierActions(g.rows.filter((r) => !r.contextual).map((r) => r.task.id), input.today) } : {}),

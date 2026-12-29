@@ -96,8 +96,9 @@ export async function checkReminders(now = Date.now()): Promise<DueReminder[]> {
   const ids = [...new Set(reminders.map((r) => r.task_id))]
   const tasks = new Map<string, Task>()
   for (const t of await db.tasks.bulkGet(ids)) if (t) tasks.set(t.id, t)
-  // A kept subtask's reminder waits until its parent is reopened (keep-open-subtasks D3).
-  for (const id of await keptAmong(tasks.values())) tasks.delete(id)
+  // A kept subtask's reminder waits until its parent is reopened (keep-open-subtasks D3), and one
+  // under a task in the Trash until that task is restored (subtask-reminders-follow-parent D5).
+  for (const id of await keptAmong(tasks.values(), true)) tasks.delete(id)
   const projects = new Map<string, ProjectLink>()
   if ([...tasks.values()].some((t) => t.project_id)) {
     for (const p of await db.projects.toArray()) projects.set(p.id, p)

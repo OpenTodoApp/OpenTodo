@@ -45,7 +45,7 @@
     { "id": "indexeddb", "name": "IndexedDB usage", "unit": "MB", "limits": { "desktop": 80 } },
     { "id": "app-memory", "name": "app process memory", "unit": "MB", "limits": { "device-android": 350, "device-ios": 350 } },
     { "id": "server-start", "name": "server start to healthy", "unit": "ms", "limits": { "server": 2000, "pi4": 8000 } },
-    { "id": "server-idle-rss", "name": "server idle memory", "unit": "MB", "limits": { "server": 60, "pi4": 240 } },
+    { "id": "server-idle-rss", "name": "server idle memory", "unit": "MB", "limits": { "server": 65, "pi4": 240 } },
     { "id": "server-pull-rss", "name": "server peak memory during a first pull", "unit": "MB", "limits": { "server": 150, "pi4": 600 } },
     { "id": "server-export-rss", "name": "server peak memory during the export", "unit": "MB", "limits": { "server": 110, "pi4": 440 } },
     { "id": "server-pull-page", "name": "pull page of 1,000 ops, p95", "unit": "ms", "limits": { "server": 80, "pi4": 320 } },

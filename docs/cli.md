@@ -231,6 +231,17 @@ ot edit bins --no-rotate                             # stop taking turns
 
 `--natural` uses the same grammar as the web app, pinned by shared test cases, with two differences because `ot` cannot read your preferences: weeks start on Monday (`next week`), and numeric dates such as `3/11` follow the first language (day first in German, month first in English) rather than your date-format setting.
 
+### Add from anywhere on a Mac
+
+A Shortcut can open a one-line box from any app with a key, the way quick entry works in other task apps, and hand the line to `ot add --natural`:
+
+1. Install `ot` with Homebrew and run `ot login` once in Terminal.
+2. In the Shortcuts app, make a shortcut with two actions: **Ask for Input** (Text), then **Run Shell Script** with **Pass Input** set to **as arguments** and the script `/opt/homebrew/bin/ot add --natural "$1"` (`/usr/local/bin/ot` on an Intel Mac; `which ot` shows the path).
+3. Allow scripts once in **Shortcuts → Settings → Advanced → Allow Running Scripts**.
+4. In the shortcut's details, **Add Keyboard Shortcut**, for example **⌃⌥Space**.
+
+Press the keys in any app, type `Call the dentist Friday 10am #home`, and press Return: the task lands as it would from the app's quick add. Escape closes the box without adding anything. The task is in your account the moment the command returns; without a connection the command fails and nothing is kept.
+
 ### Complete, reopen, delete
 
 ```bash
@@ -461,26 +472,38 @@ The [people you keep](people.md) and the open tasks with each:
 
 ```bash
 ot people                                                     # id, name, phone, email
-ot people show "Marco Bianchi"                                # how to reach them, what you keep, the next meetings, the open tasks in three groups
+ot people show "Marco Bianchi"                                # how to reach them, what you keep, the next meetings, the open tasks by group
 ot people add "Marco Bianchi" --phone "+49 30 5550 142" --about "Plumber" [--email A] [--remember text] [--nickname N] [--pin] [--birthday 1986-01-05] [--date "Wedding=06-20"] [--gifts text] [--circle Family]
 ot people edit 7f3a --email marco@example.com                # only what you give changes
 ot people notes "Marco Bianchi"                               # the notes that link to him, newest change first
-ot people link "Marco Bianchi" 9c1e --waiting                 # or --talk; without either, something about them
+ot people link "Marco Bianchi" 9c1e --waiting                 # or --talk, --lent, --borrowed; without one, something about them
 ot people unlink "Marco Bianchi" 9c1e
 ot people delete 7f3a [--yes]                                 # the tasks stay
 ot people edit 7f3a --lives-in Lisbon --timezone Europe/Lisbon --detail "Shoe size=39"
 ot people tie "Marco Bianchi" Ines sibling                    # Ines is his sibling; shows on both
 ot people untie "Marco Bianchi" Ines
+ot people same                                                # pairs who may be the same person
+ot people merge "Marta Ferri" 7f3a [--yes]                     # the second becomes part of the first
+ot people meetings [--on tomorrow]                            # who you meet that day, and what is good to know before
 ot people due                                                 # whom it is time to hear from, and the days of the next month
 ot people heard "Marco Bianchi" [--on yesterday]              # you were in touch
+ot people edit "Marco Bianchi" --every month                   # a rhythm of his own; none for never, circles for as his circles
+ot people pause "Marco Bianchi" [--until 2027-03-01]          # not due before then; also a number of days, week, month or year (default a week)
+ot people resume "Marco Bianchi"
+ot people archive "Marco Bianchi" [--undo]                    # out of the lists, with everything kept; ot people --archived lists them
+ot people edit 7f3a --died 2021-05-03                         # or 2021, or yes when you do not know the day
+ot people export [-o people.vcf]                              # vCards for an address book; with a name, only that person
+ot people remind "Marco Bianchi" [--before 7] [--day Wedding]  # a yearly task that reminds you of his birthday, or another day; --off takes it away
 ot people circles                                             # your circles, their rhythm and who is in them
 ot people circle Family --every week [--color #c2410c]        # make or change one; --name renames it
+ot people circle "Berlin, too long" --lives-in Berlin --quiet 90 [--in Friends] [--open any] [--birthday 30]   # fills itself with who meets all of it
 ot people uncircle Family [--yes]                             # the people stay
 ot people contacts --address contacts.icloud.com --user A       # who is in your address book; asks for an app password
 ot people contacts lovelace --address S --user A --add          # add who matches (--add --all: everybody not there yet)
+ot people contacts lovelace --address S --user A --update       # take over what changed for who is already there (--update --all: everybody but who is known by name alone)
 ```
 
-A person is an id, id prefix or the exact name; a task an id, id prefix or title. `--phone` and `--email` can repeat and replace the ones of that kind; so do `--date`, `--circle` and `--detail`, and an empty value takes them away. A day without the year is `MM-DD`. `--waiting` makes the task wait on them and removes its assignees. Every command needs a full token: a `read` or `agent` token exits 5, reading included. `--json` prints the [`person`, `person_detail`, `person_tasks`, `person_ties`, `circle` and `people_due`](#machine-readable-help-ot-schema) objects. On an encrypted account names are decrypted after `ot encryption unlock`, while what a tie is shows only in the app; add and change people, and choose whom a task waits on, in the app.
+A person is an id, id prefix or the exact name; a task an id, id prefix or title. `--phone` and `--email` can repeat and replace the ones of that kind; so do `--date`, `--circle` and `--detail`, and an empty value takes them away. A day without the year is `MM-DD`. A circle with a condition fills itself and has no rhythm; an empty value takes a condition away, and without any the circle holds the people you put in it again. `--waiting` makes the task wait on them and removes its assignees. Every command needs a full token: a `read` or `agent` token exits 5, reading included. `--json` prints the [`person`, `person_detail`, `person_tasks`, `person_ties`, `circle`, `people_same` and `people_due`](#machine-readable-help-ot-schema) objects. On an encrypted account names are decrypted after `ot encryption unlock`, while what a tie is shows only in the app; add, change and merge people, and choose whom a task waits on, in the app.
 
 ## Objectives
 
@@ -591,6 +614,7 @@ The note tools work through the bridge too: `create_note`, `update_note` and `ap
 ot vault init ~/Notes/Tasks [--adopt]
 ot vault init ~/Notes --whole        # a whole Obsidian vault: folders are projects
 ot vault init ~/space/Tasks --format silverbullet   # SilverBullet attributes and pages
+ot vault init ~/space --whole --format silverbullet [--tag ot]   # tagged lines on any page
 ot vault sync [<dir>] [--dry-run] [--read-only] [--take-over] [--allow-trash] [--json]
 ot vault status [<dir>] [--json]
 ot vault watch [<dir>] [--take-over] [--quiet <duration>]
@@ -599,7 +623,7 @@ ot vault notes on|off [--vault <dir>]
 
 A whole vault changes only task lines in your notes. A sync that would trash more than 20 tasks at once, or take out more than 20 lines of tasks deleted in the app, stops with `vault_trash`, exit 2, and changes nothing; `--allow-trash` runs it. See [Markdown vault](vault.md#a-whole-obsidian-vault).
 
-`--format silverbullet` writes SilverBullet attributes (`[due: "2026-12-21"]`, the id as `[ot: "…"]`) and keeps a project's page beside its sub-projects' folder; it can't be combined with `--whole`. `watch --quiet` reads a changed file only once it has not been saved for that long (1s, 10s in a SilverBullet vault). See [Markdown vault](vault.md#in-silverbullet).
+`--format silverbullet` writes SilverBullet attributes (`[due: "2026-12-21"]`, the id as `[ot: "…"]`) and keeps a project's page beside its sub-projects' folder. With `--whole` it makes a SilverBullet space a vault whose lines tagged `#ot` (or the `--tag` you name) are tasks, on any page; nothing else of a page changes. `watch --quiet` reads a changed file only once it has not been saved for that long (1s, 10s in a SilverBullet vault). See [Markdown vault](vault.md#in-silverbullet) and [Tagged lines on any page](vault.md#tagged-lines-on-any-page).
 
 `ot vault notes` works offline and only changes the folder's state: `on` (the default for a new vault) writes every note on the next sync, `off` stops syncing `Notes/` and leaves its files. See [Markdown vault](vault.md#notes).
 

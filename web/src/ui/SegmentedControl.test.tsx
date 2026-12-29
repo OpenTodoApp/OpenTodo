@@ -3,6 +3,7 @@
 // change habits-space D1): every option stays named, the radio group and its arrows unchanged.
 import { describe, expect, it } from 'vitest'
 import { useState } from 'react'
+import { act } from 'react'
 import { click, key, render } from './test-utils'
 import { SegmentedControl } from './SegmentedControl'
 
@@ -45,5 +46,14 @@ describe('SegmentedControl labels="selected"', () => {
     await key(group, 'End')
     expect(radios()[2].getAttribute('aria-checked')).toBe('true')
     expect(shownLabels()).toEqual(['Habits'])
+  })
+
+  it('names an option\'s keys in its tooltip (space-switch-keys D1)', async () => {
+    await render(<SegmentedControl label="Space" value="tasks" onChange={() => {}} labels="selected"
+      options={[{ ...options[0], shortcut: 'g Shift+V' }, { ...options[1], shortcut: 'g e' }]} />)
+    await act(async () => { radios()[1].dispatchEvent(new FocusEvent('focusin', { bubbles: true })) })
+    const tip = document.querySelector('[role="tooltip"]')
+    expect(tip?.textContent).toContain('Notes')
+    expect(tip?.querySelector('[data-key-sequence]')?.textContent).toMatch(/G.*E/)
   })
 })

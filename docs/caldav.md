@@ -47,6 +47,10 @@ Moving or resizing an event moves the task (its date, time, start and estimate),
 
 Accounts with two-factor authentication or in SSO-only mode use app passwords like everyone else: creating one requires a recent sign-in (the same step-up check as API tokens). Failed sign-ins are limited to 10 a minute per address; after that the endpoint answers 429 for a minute.
 
+### Contacts
+
+People in the phone's contacts use the same address and switch with a password of their own: [Sync with your phone](people.md#sync-with-your-phone).
+
 ## Client setup
 
 The server address is `https://<your server>/dav/` (Settings shows it with a copy button). The user name is your account email.

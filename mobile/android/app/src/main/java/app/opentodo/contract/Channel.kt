@@ -1126,6 +1126,7 @@ data class ShellSidebarView(
     val selected: String? = null,
     val menu: List<ShellSidebarEntry>,
     val locked: Boolean? = null,
+    val status: ShellSidebarStatus? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("destinations", org.json.JSONArray().also { a -> destinations.forEach { a.put(it.toJson()) } })
@@ -1133,6 +1134,7 @@ data class ShellSidebarView(
         selected?.let { put("selected", it) }
         put("menu", org.json.JSONArray().also { a -> menu.forEach { a.put(it.toJson()) } })
         locked?.let { put("locked", it) }
+        status?.let { put("status", it.toJson()) }
     }
 
     companion object {
@@ -1143,9 +1145,49 @@ data class ShellSidebarView(
             selected = o.opt("selected")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellSidebarView.selected", 0, 2000) },
             menu = ContractJson.list(ContractJson.need(o, "menu", "ShellSidebarView.menu"), "ShellSidebarView.menu", 8) { v, a -> ShellSidebarEntry.fromJson(ContractJson.obj(v, a)) },
             locked = o.opt("locked")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellSidebarView.locked") },
+            status = o.opt("status")?.takeIf { it != JSONObject.NULL }?.let { ShellSidebarStatus.fromJson(ContractJson.obj(it, "ShellSidebarView.status")) },
         )
 
         fun parse(json: String): ShellSidebarView = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellSidebarView"))
+    }
+}
+
+/** The native sidebar's sync line (native-sidebar-sync): how much it needs the person, its words ("Offline · 2 pending", "Sync error"), and the sentence a screen reader reads (the words and the detail). A tap asks the page to sync now. */
+data class ShellSidebarStatus(
+    val severity: ShellSyncSeverity,
+    val text: String,
+    val a11y: String,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("severity", severity.wire)
+        put("text", text)
+        put("a11y", a11y)
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellSidebarStatus = ShellSidebarStatus(
+            severity = ShellSyncSeverity.parse(ContractJson.need(o, "severity", "ShellSidebarStatus.severity"), "ShellSidebarStatus.severity"),
+            text = ContractJson.str(ContractJson.need(o, "text", "ShellSidebarStatus.text"), "ShellSidebarStatus.text", 1, 200),
+            a11y = ContractJson.str(ContractJson.need(o, "a11y", "ShellSidebarStatus.a11y"), "ShellSidebarStatus.a11y", 1, 1000),
+        )
+
+        fun parse(json: String): ShellSidebarStatus = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellSidebarStatus"))
+    }
+}
+
+/** How much a sync status needs the person: a warning goes away on its own (offline, a stale sync), an error waits for them (sign in, unlock, a refused change). */
+enum class ShellSyncSeverity(val wire: String) {
+    WARNING("warning"),
+    ERROR("error"),
+    ;
+
+    companion object {
+        /** The case for [wire], or null for a value this build does not know. */
+        fun fromWire(wire: String): ShellSyncSeverity? = entries.firstOrNull { it.wire == wire }
+
+        internal fun parse(v: Any?, at: String): ShellSyncSeverity =
+            ContractJson.str(v, at).let { fromWire(it) ?: throw ContractException("$at: unknown value $it") }
     }
 }
 

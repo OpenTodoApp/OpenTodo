@@ -185,6 +185,15 @@ func (s *Server) crossSiteDeclared(r *http.Request) bool {
 	return site != "" && site != "same-origin"
 }
 
+// originIsRequestHost: the request's Origin is the very address it was sent to,
+// so the page made it to its own site. Only signing out trusts it while
+// OPENTODO_BASE_URL names another host (#3924): a page under a rebound name
+// carries that name's cookies, so the most it can end is a session of its own.
+func originIsRequestHost(r *http.Request) bool {
+	origin, host := r.Header.Get("Origin"), requestHost(r)
+	return origin != "" && host != "" && (strings.EqualFold(origin, "http://"+host) || strings.EqualFold(origin, "https://"+host))
+}
+
 // originAllowed defends cookie-authenticated writes against cross-site requests.
 // Browsers send Origin on every cross-site request and on same-site POSTs; a request
 // without it comes from a non-browser client or a same-origin GET-like navigation.

@@ -18,7 +18,7 @@ const MaxTieKind = 40
 
 // TieKinds are the words the app translates; any other is the user's own.
 var TieKinds = []string{
-	"partner", "spouse", "ex", "parent", "child", "sibling", "grandparent", "grandchild", "auntuncle", "niecenephew", "cousin", "relative",
+	"partner", "spouse", "ex", "parent", "child", "sibling", "grandparent", "grandchild", "stepparent", "stepchild", "godparent", "godchild", "auntuncle", "niecenephew", "cousin", "relative",
 	"friend", "neighbour", "housemate", "colleague", "manager", "report", "mentor", "mentee", "introducer", "introduced",
 }
 
@@ -26,6 +26,8 @@ var TieKinds = []string{
 var turned = map[string]string{
 	"parent": "child", "child": "parent",
 	"grandparent": "grandchild", "grandchild": "grandparent",
+	"stepparent": "stepchild", "stepchild": "stepparent",
+	"godparent": "godchild", "godchild": "godparent",
 	"auntuncle": "niecenephew", "niecenephew": "auntuncle",
 	"manager": "report", "report": "manager",
 	"mentor": "mentee", "mentee": "mentor",

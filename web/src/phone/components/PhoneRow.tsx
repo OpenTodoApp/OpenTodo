@@ -32,6 +32,8 @@ export interface PhoneRowModel {
   /** 1 is the highest, 4 none. */
   priority: 1 | 2 | 3 | 4
   facts?: PhoneRowFact[]
+  /** The plain-text start of the notes, on a Detailed row (#3523). */
+  notes?: string
 }
 
 /** The row shows at most this many facts (the interface budget counts the check and the title too). */
@@ -120,6 +122,11 @@ export function PhoneRow({ row, readOnly = false, swipe, onToggle, onOpen, depth
         <button type="button" onClick={() => (tickable ? onTick?.(row.id) : selecting ? undefined : onOpen(row.id))} data-phone-open data-row-open aria-description={row.fullTitle}
           className="press-selected flex min-h-(--phone-row)! min-w-0 flex-1 flex-col justify-center py-2 pe-4 text-start focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus">
           <span data-row-title className={`line-clamp-2 break-words text-prose ${row.done ? (strike && !row.wontDo ? 'text-faint line-through' : row.wontDo ? 'text-faint' : 'text-muted') : dim ? 'text-muted' : 'text-strong'}`}>{row.title}</span>
+          {row.notes && (
+            <span className="user-text mt-0.5 line-clamp-2 break-words text-meta text-muted" data-phone-notes>
+              <span className="sr-only">{t('Notes:')} </span>{row.notes}
+            </span>
+          )}
           {facts.length > 0 && (
             <span className="mt-0.5 flex min-w-0 items-center gap-x-2 text-meta text-muted" data-phone-facts>
               {facts.map((f) => (

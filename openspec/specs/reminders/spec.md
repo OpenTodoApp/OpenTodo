@@ -21,7 +21,7 @@ A reminder SHALL belong to exactly one task and SHALL carry a kind (relative, ab
 - **THEN** the write is rejected as an invalid operation and nothing changes
 
 ### Requirement: Relative reminders follow the due time
-A relative reminder SHALL fire at the task's due time plus its offset (negative offsets mean before). For a task with a due date but no time, the due time SHALL be taken as 09:00 in the local time zone of the device that computes it. The device that changes a task's due date or time SHALL recompute the firing time of every relative reminder of that task in the same batch of operations, so the task and its reminders move together.
+A relative reminder SHALL fire at the task's due time plus its offset (negative offsets mean before). A task without a due date of its own SHALL count from the due date of the nearest task above it that has one (its parent, or higher up, whether that task is open or completed); a due date of its own SHALL always win. For a task with a due date but no time, the due time SHALL be taken as 09:00 in the local time zone of the device that computes it. The device or server that changes a task's due date or time SHALL recompute, in the same batch of operations, the firing time of every relative reminder of that task and of every subtask below it that counts from it, so the tasks and their reminders move together; moving a task under another parent SHALL recompute the reminders of that task, when it has no due date of its own, and of the subtasks below it that count from it. A reminder that had no date to count from SHALL show that it is not scheduled because neither the task nor a task above it has a due date, and the task panel SHALL name the task above whose date a reminder counts from. The date a reminder counts from SHALL be derived from synced rows, so a device computes it offline, and the firing times written with the date converge with it by last-writer-wins.
 
 #### Scenario: Due date moved
 - **WHEN** a task due tomorrow at 10:00 with a "30 minutes before" reminder is rescheduled to Friday at 15:00
@@ -34,6 +34,38 @@ A relative reminder SHALL fire at the task's due time plus its offset (negative 
 #### Scenario: Two devices reschedule offline
 - **WHEN** two devices move the same task to different dates offline and both sync
 - **THEN** the due date and the reminder firing time on every device both come from the device whose edit won, never a mix of the two
+
+#### Scenario: Subtask without a date counts from its parent
+- **WHEN** "Service the boiler" is due on 1 December at 10:00 and its undated subtask "Book the engineer" gets a "30 days before" reminder
+- **THEN** the reminder fires on 1 November at 10:00, and the panel says it counts from the due date of "Service the boiler"
+
+#### Scenario: Parent moved
+- **WHEN** "Service the boiler" is moved to 5 January at 10:00, on a device or through the API
+- **THEN** the subtask's reminder fires on 6 December at 10:00 on every device, written in the same batch as the parent's due date
+
+#### Scenario: Subtask with its own date
+- **WHEN** "Book the engineer" gets its own due date of 20 November
+- **THEN** its reminder counts from 20 November, and moving the parent no longer moves it
+
+#### Scenario: Repeating parent completed
+- **WHEN** a monthly parent due on 10 April is completed and rolls forward to 10 May, and its undated subtask has a "1 day before" reminder
+- **THEN** the subtask's reminder fires on 9 May
+
+#### Scenario: Moved under another parent
+- **WHEN** the undated subtask is moved under a task due on 1 March
+- **THEN** its reminder counts from 1 March
+
+#### Scenario: Nothing above has a date
+- **WHEN** the parent's due date is cleared and no task above has one
+- **THEN** the reminder is kept without a firing time, and the panel says it is not scheduled because neither the task nor a task above it has a due date
+
+#### Scenario: Reminders saved before the change
+- **WHEN** a device syncs holding a relative reminder on an undated subtask saved without a firing time, under a parent with a due date
+- **THEN** the device writes the firing time it counts to; when that time has already passed the reminder is written dismissed, so nothing fires late
+
+#### Scenario: Another member moves a shared parent
+- **WHEN** another member moves the due date of a parent in a shared project and this device syncs
+- **THEN** this device recomputes its own reminders on the parent's undated subtasks
 
 ### Requirement: Absolute reminders
 An absolute reminder SHALL fire at a moment chosen by the user, independent of the task's due date, and SHALL be displayed in the viewer's local time zone. Changing the task's due date SHALL not move an absolute reminder.
@@ -184,7 +216,7 @@ Settings SHALL offer, per device, enabling and disabling push notifications, the
 - **THEN** the explanation names the iPhone's Settings, not Android's
 
 ### Requirement: Reminders in the Trash and archived projects
-A reminder SHALL not be delivered, in the app, by push, through a notification channel or by a native shell's device-scheduled notifications, while its task is deleted or while the task's project or any ancestor project is deleted or archived. Suppression SHALL not record delivery or dismissal, so after a restore or unarchiving a reminder fires at its time, and one whose time passed meanwhile is delivered once on the next check. Devices SHALL apply the rule from local data offline; it converges because it derives from synced deletion times and archived flags. The web app and the server SHALL apply the same rule, pinned by shared vectors.
+A reminder SHALL not be delivered, in the app, by push, through a notification channel or by a native shell's device-scheduled notifications, while its task, or a task above it, is deleted or while the task's project or any ancestor project is deleted or archived. Suppression SHALL not record delivery or dismissal, so after a restore or unarchiving a reminder fires at its time, and one whose time passed meanwhile is delivered once on the next check. Devices SHALL apply the rule from local data offline; it converges because it derives from synced deletion times and archived flags. The web app and the server SHALL apply the same rule, pinned by shared vectors.
 
 #### Scenario: Task in a trashed project
 - **WHEN** a reminder falls due on a task whose project is in the Trash
@@ -213,6 +245,14 @@ A reminder SHALL not be delivered, in the app, by push, through a notification c
 #### Scenario: Unarchived after the firing time
 - **WHEN** the project is unarchived after a reminder's firing time passed while it was archived
 - **THEN** the reminder is delivered once on the next check and not again, and a reminder whose time is still ahead fires on time
+
+#### Scenario: Subtask under a task in the Trash
+- **WHEN** a reminder falls due on an open subtask whose parent was moved to the Trash on its own
+- **THEN** it is not delivered and not marked delivered, and it is delivered once after the parent is restored
+
+#### Scenario: Subtask under a completed parent
+- **WHEN** a reminder that counts from its parent's due date falls due while the parent is completed
+- **THEN** it is not delivered until the parent is reopened (`subtasks` kept subtasks)
 
 ### Requirement: Test notifications confirm arrival
 A test push SHALL be shown as a system notification even while the app is in front, SHALL not replace an earlier test notification, SHALL carry no task content, and SHALL be reported back to any open window of the app on that device. Settings SHALL say "received" only after that report and, if none arrives within a short wait, SHALL say the push was accepted but not seen on this device, with likely causes.
@@ -307,7 +347,7 @@ The reminder field SHALL show and accept reminder dates and times in the user's 
 - **THEN** the reminder toast shows the time on a 24-hour clock
 
 ### Requirement: Deadline reminders
-A reminder of kind `deadline` SHALL fire at 09:00, in the local time zone of the device that computes it, on the task's deadline plus its offset in minutes (negative means before). It SHALL have no firing time while the task has no deadline and SHALL NOT move when the due date changes. The device that changes the deadline SHALL recompute the firing time of every live deadline reminder of that task in the same batch, so both converge from one edit.
+A reminder of kind `deadline` SHALL fire at 09:00, in the local time zone of the device that computes it, on the task's deadline plus its offset in minutes (negative means before). A task without a deadline of its own SHALL count from the deadline of the nearest task above it that has one, as relative reminders do with the due date. It SHALL have no firing time while the task has no deadline and SHALL NOT move when the due date changes. The device or server that changes the deadline SHALL recompute the firing time of every live deadline reminder of that task, and of the subtasks below it that count from it, in the same batch, so all converge from one edit.
 
 #### Scenario: Add a deadline reminder
 - **WHEN** a task has the deadline 2026-11-06 and the user adds a reminder "1 day before the deadline"
@@ -328,6 +368,10 @@ A reminder of kind `deadline` SHALL fire at 09:00, in the local time zone of the
 #### Scenario: Older client leaves it alone
 - **WHEN** a device running a client that predates this kind receives a deadline reminder and reschedules the task's due date
 - **THEN** it stores and forwards the reminder untouched and recomputes only the relative reminders it knows, so the deadline reminder keeps its firing time
+
+#### Scenario: Subtask counts from the parent's deadline
+- **WHEN** a task has the deadline 2027-06-30 and its subtask without a deadline gets a reminder "1 day before the deadline"
+- **THEN** the reminder fires on 2027-06-29 at 09:00, and on 2027-07-30 once the parent's deadline moves to 2027-07-31
 
 ### Requirement: Reminders created with their task
 A reminder MAY be written in the same operation set as the task it belongs to, for example from a quick-add line or `ot add`. A relative reminder in that set SHALL carry the firing time computed from the task's due date in the same set (09:00 for a date-only due), and an absolute reminder SHALL carry the moment chosen. The set SHALL be applied locally as one transaction, queued as one upload, and SHALL converge like any reminder written later.
@@ -470,7 +514,7 @@ When a write changes a task's due between a date only and a date with a time, an
 - **THEN** the reminder keeps its offset of 2 hours before
 
 ### Requirement: Default reminders through the API, the CLI and agents
-`POST /api/v1/tasks` and `PATCH /api/v1/tasks/{id}` SHALL accept the optional query parameter `default_reminder` (`true` or `false`, default `false`); with `true` the server SHALL apply the person's defaults to that write with the same rule as the app, adding the reminder in the same batch with a firing time computed in the person's time zone. The routes keep their policies: they need a signed-in session or a token, and `read` tokens are refused. `ot add` and `ot edit` SHALL send `default_reminder=true` unless `--no-default-reminder` or `--remind` is given, and the browser extension SHALL send it. The MCP and agent write tools that create or schedule tasks SHALL apply the rule for the calling person, and so SHALL these routes when called with an `agent` token, since such writes run through the agent write tools. CalDAV writes, calendar sync, issue import, the importer, the Markdown vault, automation rules and email capture SHALL NOT apply it. The same rule SHALL be implemented in the server and the web app and pinned by shared test vectors.
+`POST /api/v1/tasks` and `PATCH /api/v1/tasks/{id}` SHALL accept the optional query parameter `default_reminder` (`true` or `false`, default `false`); with `true` the server SHALL apply the person's defaults to that write with the same rule as the app, adding the reminder in the same batch with a firing time computed in the person's time zone. The routes keep their policies: they need a signed-in session or a token, and `read` tokens are refused. `ot add` and `ot edit` SHALL send `default_reminder=true` unless `--no-default-reminder` or `--remind` is given, and the browser extension SHALL send it. The MCP and agent write tools that create or schedule tasks SHALL apply the rule for the calling person, and so SHALL these routes when called with an `agent` token, since such writes run through the agent write tools. The importer SHALL apply it to tasks it creates from another app's file (data-import "Default reminders on imported tasks"). CalDAV writes, calendar sync, issue import, the Markdown vault, automation rules and email capture SHALL NOT apply it. The same rule SHALL be implemented in the server and the web app and pinned by shared test vectors.
 
 #### Scenario: CLI add with a due date
 - **WHEN** "Tasks with a time" is "10 minutes before" and the user runs `ot add "Dentist" --due tomorrow --time 09:00`
@@ -496,6 +540,10 @@ When a write changes a task's due between a date only and a date with a time, an
 - **WHEN** a CalDAV client PUTs a new task with a due date and no alarm while a default is set
 - **THEN** the task is created without a reminder
 
+#### Scenario: Imported dated task
+- **WHEN** "Tasks with a date" is "On the day" and a dated task is imported from a Todoist export
+- **THEN** the task gets the default reminder
+
 ### Requirement: Reminders of a single occurrence
 When an occurrence of a recurring task is written as an open record (moved, edited or detached alone, OpenSpec `recurring-tasks`), the same batch SHALL copy each relative reminder of the series onto the record, with an id derived from the record id and the series reminder's id, and a firing time computed from the record's own due. Absolute and deadline reminders SHALL NOT be copied. The series' reminders SHALL keep following the series. Because the ids are derived, devices that materialise the same occurrence offline SHALL converge on one copy of each reminder.
 
@@ -512,7 +560,7 @@ When an occurrence of a recurring task is written as an open record (moved, edit
 - **THEN** the occurrence gets no copy of it
 
 ### Requirement: Done from a reminder notification
-A system notification of a reminder SHALL offer **Done** first, then **Snooze 10 min** and **Dismiss**, in the Android app and in web push; where the browser shows fewer buttons, the first ones SHALL stay. **Done** SHALL complete the reminder's task through the app's own completion: a repeating task SHALL record the occurrence and move to its next one rather than end, and completing SHALL disarm the task's reminders. The service worker SHALL never write the completion itself: with a window of the app open it SHALL hand the action to exactly one window, and with none it SHALL open the app at the address the Android app uses for Done, which completes the task. The Android app SHALL apply it in the background without opening. The completion SHALL be ordinary operations, queued while offline and uploaded on the next sync, encrypted at upload on an encrypted account, and converging like any completion. The button SHALL read the same in every shipped language as the Android app's Done.
+A system notification of a reminder SHALL offer **Done** first, then **Snooze 10 min** and **Dismiss**, in the Android app and in web push; where the browser shows fewer buttons, the first ones SHALL stay. **Done** SHALL complete the reminder's task through the app's own completion, except as below: a repeating task SHALL record the occurrence and move to its next one rather than end, and completing SHALL disarm the task's reminders. The service worker SHALL never write the completion itself: with a window of the app open it SHALL hand the action to exactly one window, and with none it SHALL open the app at the address the Android app uses for Done, which completes the task. The Android app SHALL apply it in the background without opening. The completion SHALL be ordinary operations, queued while offline and uploaded on the next sync, encrypted at upload on an encrypted account, and converging like any completion. **Done** SHALL apply once the first sync of the app it opened has ended, at most 30 seconds later and 10 seconds when sync never starts; offline, or when sync cannot run, at once. On a repeating task whose relative or deadline reminder fires more than an hour from now, both as computed on the device and as stored, **Done** SHALL write nothing: that occurrence was completed elsewhere. The button SHALL read the same in every shipped language as the Android app's Done.
 
 #### Scenario: Done on a repeating task
 - **WHEN** a daily task's reminder fires and the user taps **Done** on the notification
@@ -537,6 +585,14 @@ A system notification of a reminder SHALL offer **Done** first, then **Snooze 10
 #### Scenario: Two buttons only
 - **WHEN** the browser shows at most two notification buttons
 - **THEN** the notification shows **Done** and **Snooze 10 min**
+
+#### Scenario: Done on a notification for an occurrence already completed elsewhere writes nothing
+- **WHEN** today's occurrence of a daily task was completed on another device and the user taps **Done** on today's notification on the phone
+- **THEN** the phone writes nothing after it syncs, and the task stays on tomorrow
+
+#### Scenario: Done from a notification waits for the first sync, up to 30 s; offline it applies at once
+- **WHEN** the user taps **Done** on a notification and the app it opens is behind the server
+- **THEN** Done applies once the first sync has ended, at most 30 seconds later (10 when sync never starts), to the occurrence the server is on; with no network it applies at once
 
 ### Requirement: Compact in-app reminder on touch
 On a device whose pointer is coarse, and in a window narrower than 640 px, the in-app notification of "In-app delivery" SHALL be one compact card: the task's name on one line, which opens the task; the reminder's time on one line; and one row with two actions, "Snooze" and "Dismiss", each at least 44 px high and wide on touch. "Snooze" SHALL open the snooze choices of "Snooze and dismiss" (10 minutes, 1 hour, tomorrow at 09:00, Until…) as a menu, a bottom sheet below 640 px, reachable by tap and by keyboard (Enter opens it, the arrow keys move, Enter chooses); Escape in the menu SHALL close the menu only, and Escape on the card SHALL dismiss the reminder. When several reminders are due, the card SHALL show the one that fired first and the number of the others, and the next SHALL take its place when the first is answered. The card SHALL be announced as before (an alert named "Reminder" and the task's name) and SHALL sit in the toast stack of `app-shell` "Notices are toasts", clear of the tab bar and the floating add button like every toast. After an answer, focus that was in the card SHALL move to the next card, or, when none is left, back to the element that had it before the reminder took it. With a fine pointer on a window of 640 px or more the card SHALL keep its snooze buttons (the three presets and Until…) and Dismiss, one card per due reminder up to four. This is presentation only: the answers are the reminder operations of "Snooze and dismiss", written locally, queued offline and converging by last-writer-wins.
@@ -660,7 +716,7 @@ A device with push enabled MAY opt in, per device, to two further pushes, both o
 - **THEN** the response is 400 with code `bad_request` and the stored subscription is unchanged
 
 ### Requirement: Urgent reminders
-A time reminder (relative, absolute or deadline) MAY be marked urgent. The flag SHALL be a field of the reminder, `false` unless set, written as a field-level operation applied locally first, so it can be set offline and converges by per-field last-writer-wins like every reminder field. The reminder's menu in the task panel SHALL offer **Urgent** as a checkable item, and an urgent reminder SHALL show an alarm clock instead of a bell. Marking a reminder urgent or not SHALL NOT move its firing time or clear its delivered or dismissed state. In the browser, by push and in the Android app an urgent reminder SHALL fire as an ordinary reminder; the iPhone app rings it as an alarm where it can (`native-shells` "Urgent reminders ring as alarms on iPhone"). Location reminders SHALL NOT offer the flag.
+A time reminder (relative, absolute or deadline) MAY be marked urgent. The flag SHALL be a field of the reminder, `false` unless set, written as a field-level operation applied locally first, so it can be set offline and converges by per-field last-writer-wins like every reminder field. The reminder's menu in the task panel SHALL offer **Urgent** as a checkable item, and an urgent reminder SHALL show an alarm clock instead of a bell. Marking a reminder urgent or not SHALL NOT move its firing time or clear its delivered or dismissed state. In the browser, also when it arrives by push, an urgent reminder SHALL fire as an ordinary reminder; the iPhone and Android apps ring it as an alarm where they can (`native-shells` "Urgent reminders ring as alarms on iPhone" and "Urgent reminders ring as alarms on Android"). Location reminders SHALL NOT offer the flag.
 
 #### Scenario: Mark a reminder urgent offline
 - **WHEN** the device is offline and the user picks **Urgent** in a reminder's menu
@@ -671,7 +727,7 @@ A time reminder (relative, absolute or deadline) MAY be marked urgent. The flag 
 - **THEN** every device shows the reminder urgent with B's new firing time
 
 #### Scenario: Elsewhere it is an ordinary reminder
-- **WHEN** an urgent reminder fires in the browser or the Android app
+- **WHEN** an urgent reminder fires in the browser
 - **THEN** it shows the same notification as any other reminder
 
 #### Scenario: Invalid value

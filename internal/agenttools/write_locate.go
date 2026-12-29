@@ -3,13 +3,16 @@ package agenttools
 import (
 	"context"
 	"encoding/json"
+	"math"
 	"regexp"
 	"slices"
 	"strings"
 	"time"
 
+	"github.com/OpenTodoApp/opentodo/internal/ids"
 	"github.com/OpenTodoApp/opentodo/internal/location"
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
+	"github.com/OpenTodoApp/opentodo/internal/textutil"
 )
 
 // Locations an assistant writes (OpenSpec change agent-locations): a location
@@ -145,7 +148,7 @@ func (r *Registry) locateAll(ctx context.Context, c Caller, snap *snapshot, pend
 
 // SameWrittenLocation reports whether a stored location is what planning the
 // written one again without lookups gives, or that plus a point found for its
-// address. The replay check of a keyed create compares with it, so a retry
+// address and the saved location it was linked to. The replay check of a keyed create compares with it, so a retry
 // matches whatever the search answered the first time.
 func SameWrittenLocation(planned, stored json.RawMessage) bool {
 	if opsync.SameJSON(planned, stored) {
@@ -155,7 +158,10 @@ func SameWrittenLocation(planned, stored json.RawMessage) bool {
 	if json.Unmarshal(planned, &p) != nil || json.Unmarshal(stored, &s) != nil {
 		return false
 	}
-	if p.Lat != nil || s.Lat == nil || p.Address != s.Address || (p.PlaceID == "" && s.PlaceID != "") {
+	switch {
+	case p.Address != s.Address, p.PlaceID != "" && p.PlaceID != s.PlaceID:
+		return false
+	case p.Lat != nil && (s.Lat == nil || *p.Lat != *s.Lat || *p.Lon != *s.Lon):
 		return false
 	}
 	return p.Name == s.Name || p.Name == ""
@@ -209,11 +215,11 @@ func sameNumbers(written, found string) bool {
 	return true
 }
 
-// withLocations searches the planned task locations that have an address and
+// locatedPlan searches the planned task locations that have an address and
 // no point, once the whole call was checked, and tells the assistant which
 // got a point on the map (by item, in the order of out), so it can say where
 // it put the task or correct it with lat and lon.
-func (r *Registry) withLocations(ctx context.Context, c Caller, snap *snapshot, cs ChangeSet, out []map[string]any, res map[string]any) map[string]any {
+func (r *Registry) locatedPlan(ctx context.Context, c Caller, snap *snapshot, cs ChangeSet, out []map[string]any, res map[string]any) Plan {
 	item := map[string]int{}
 	for i, o := range out {
 		if id, ok := o["id"].(string); ok {
@@ -229,5 +235,116 @@ func (r *Registry) withLocations(ctx context.Context, c Caller, snap *snapshot, 
 	if located := r.locateAll(ctx, c, snap, pending); len(located) > 0 {
 		res["locations"] = located
 	}
-	return res
+	// Count stays the tasks': a saved location comes with its task.
+	n := len(cs)
+	return Plan{Result: res, Changes: snap.savePlaces(ctx, c, cs), Count: n}
+}
+
+// samePlaceMeters is how close two points are to be one place written two ways
+// ("Henschelstr. 17" and "Henschelstraße 17").
+const samePlaceMeters = 50
+
+// placeText is a place as the planning compares it.
+type placeText struct {
+	id, name, address string
+	geo               *location.Geo
+}
+
+// savePlaces makes every task location the call writes one of the user's
+// saved locations, as the app's "Save for reuse" does (agent-locations D6): a
+// saved location with the same address, or a point within 50 m, is linked;
+// otherwise one is created and linked, once per place in the call. A location
+// without a name or an address, an encrypted account and a token limited to
+// workspaces (places belong to no workspace) keep the location as written.
+func (snap *snapshot) savePlaces(ctx context.Context, c Caller, cs ChangeSet) ChangeSet {
+	if c.Encrypted || c.Scope == ScopeRoutine || opsync.Reached(ctx) || lookupsOff(ctx) {
+		return cs
+	}
+	var known []placeText
+	for id, pl := range snap.places {
+		if pl.Number("deleted_at") != 0 {
+			continue
+		}
+		p := placeText{id: id, name: plainOrEmpty(pl, "name"), address: plainOrEmpty(pl, "address")}
+		if g, err := location.DecodeGeo(pl["geo"]); err == nil {
+			p.geo = &g
+		}
+		known = append(known, p)
+	}
+	slices.SortFunc(known, func(a, b placeText) int { return strings.Compare(a.id, b.id) })
+	now := stamp()
+	for k, n := 0, len(cs); k < n; k++ {
+		ch := cs[k]
+		var l location.Location
+		if ch.Entity != "task" || json.Unmarshal(ch.Patch["location"], &l) != nil || l.PlaceID != "" {
+			continue
+		}
+		name := strings.TrimSpace(l.Name)
+		if name == "" {
+			name, _, _ = strings.Cut(l.Address, ",")
+			name = strings.TrimSpace(name)
+		}
+		if name == "" {
+			continue
+		}
+		var geo *location.Geo
+		if l.Lat != nil {
+			geo = &location.Geo{Lat: *l.Lat, Lon: *l.Lon}
+		}
+		id := matchPlace(known, name, l.Address, geo)
+		if id == "" {
+			id = ids.New()
+			if ch.opSeed != "" {
+				id = ids.NameID("agent-place", ch.opSeed+":"+ch.EntityID)
+			}
+			patch := map[string]json.RawMessage{"name": raw(textutil.TruncateRunes(name, location.MaxName, "")), "address": raw(l.Address),
+				"geo": raw(geo), "position": raw(now + int64(k)), "created_at": raw(now), "deleted_at": nullRaw}
+			if checkPatch("", "place", id, patch) != nil {
+				continue
+			}
+			cs = append(cs, Change{Entity: "place", EntityID: id, Create: true, Patch: patch, opSeed: ch.opSeed})
+			known = append(known, placeText{id: id, name: name, address: l.Address, geo: geo})
+		}
+		l.PlaceID = id
+		ch.Patch["location"] = raw(l)
+	}
+	return cs
+}
+
+// matchPlace names the known place this one is: the same address; or, when
+// no address is written, the same name; or the nearest point within
+// samePlaceMeters that has the same name or the same house numbers, so a
+// neighbour is never taken for it. "" when none.
+func matchPlace(known []placeText, name, address string, geo *location.Geo) string {
+	best, bestM := "", float64(samePlaceMeters)
+	for _, p := range known {
+		switch {
+		case address != "" && foldText(address) == foldText(p.address):
+			return p.id
+		case address == "" && foldText(name) == foldText(p.name):
+			return p.id
+		case geo != nil && p.geo != nil && (foldText(name) == foldText(p.name) || sameHouse(address, p.address)):
+			if m := metersApart(*geo, *p.geo); m <= bestM {
+				best, bestM = p.id, m
+			}
+		}
+	}
+	return best
+}
+
+// sameHouse reports two addresses with the same numbers (house number,
+// postcode), at least one of them.
+func sameHouse(a, b string) bool {
+	na, nb := number.FindAllString(a, -1), number.FindAllString(b, -1)
+	slices.Sort(na)
+	slices.Sort(nb)
+	return len(na) > 0 && slices.Equal(na, nb)
+}
+
+// metersApart is the distance between two close points (equirectangular).
+func metersApart(a, b location.Geo) float64 {
+	const r = 6371000.0
+	x := (b.Lon - a.Lon) * math.Pi / 180 * math.Cos((a.Lat+b.Lat)/2*math.Pi/180)
+	y := (b.Lat - a.Lat) * math.Pi / 180
+	return r * math.Hypot(x, y)
 }

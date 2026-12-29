@@ -243,8 +243,8 @@ function uploadAttachmentContent(id: string, blob: Blob, onProgress?: (fraction:
 
 /**
  * The whole server as one backup archive (OpenSpec `multi-tenant-host`: a hosted
- * owner takes their data away). A stale session is confirmed first, as for any
- * sensitive request.
+ * owner takes their data away; `backups`: a self-hosted owner downloads a
+ * backup). A stale session is confirmed first, as for any sensitive request.
  */
 async function downloadServerArchive(retried = false): Promise<{ blob: Blob; filename: string }> {
   const res = await fetchWithTimeout('/api/v1/export/archive', { credentials: 'same-origin', timeoutMs: timeouts.transfer })
@@ -257,7 +257,10 @@ async function downloadServerArchive(retried = false): Promise<{ blob: Blob; fil
     }
   }
   const name = /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') ?? '')?.[1] ?? 'opentodo-archive.tar.gz'
-  return { blob: await res.blob(), filename: name }
+  const blob = await res.blob()
+  // An archive is never empty: an answer without a body is no backup, so nothing is saved.
+  if (blob.size === 0) throw new NetworkError()
+  return { blob, filename: name }
 }
 
 /**
@@ -502,6 +505,8 @@ export const api = {
   listAppPasswords: () => request<{ appPasswords: AppPassword[] }>('GET', '/api/v1/app-passwords'),
   createAppPassword: (name: string, scope?: SyncScope, events = false) =>
     request<{ appPassword: AppPassword; secret: string }>('POST', '/api/v1/app-passwords', { name, ...(scope ? { scope } : {}), ...(events ? { events: true } : {}) }),
+  /** An app password that reaches People as an address book and nothing else (people-on-phone). */
+  createContactsPassword: (name: string) => request<{ appPassword: AppPassword; secret: string }>('POST', '/api/v1/app-passwords', { name, contacts: true }),
   setAppPasswordScope: (id: string, scope: SyncScope) =>
     request<{ appPassword: AppPassword }>('PATCH', `/api/v1/app-passwords/${encodeURIComponent(id)}`, { scope }),
   revokeAppPassword: (id: string) => request<void>('DELETE', `/api/v1/app-passwords/${encodeURIComponent(id)}`),
@@ -669,7 +674,8 @@ export const api = {
   deleteCalendarConnection: (id: string) => request<void>('DELETE', `/api/v1/calendar-sync/connections/${encodeURIComponent(id)}`),
   readContacts: (from: AddressBook) => request<{ contacts: PersonInput[] }>('POST', '/api/v1/people/contacts', from),
   syncCalendarConnection: (id: string) =>
-    request<{ ok: boolean; reason?: string; run?: CalendarSyncRun; connection: CalendarConnection }>('POST', `/api/v1/calendar-sync/connections/${encodeURIComponent(id)}/sync`),
+    // A sync reads the calendars and writes a cycle (up to 2 min, calsync.CycleTimeout): more than a request's 30 s (#3871).
+    request<{ ok: boolean; reason?: string; run?: CalendarSyncRun; connection: CalendarConnection }>('POST', `/api/v1/calendar-sync/connections/${encodeURIComponent(id)}/sync`, undefined, false, { timeoutMs: 3 * 60_000 }),
   startGoogleCalendar: (connectionId?: string) =>
     request<{ url: string }>('POST', '/api/v1/calendar-sync/google/start', connectionId ? { connection_id: connectionId } : {}),
   getMicrosoftClient: () => request<MicrosoftClientSetting>('GET', '/api/v1/settings/calendar-sync/microsoft'),
@@ -683,6 +689,8 @@ export const api = {
     request<{ results: MapResult[]; attribution?: MapAttribution }>('GET', `/api/v1/maps/search?q=${encodeURIComponent(q)}&lang=${encodeURIComponent(lang)}&limit=5${near ? `&near=${near.lat.toFixed(2)},${near.lon.toFixed(2)}` : ''}`),
   mapReverse: (lat: number, lon: number, lang: string) =>
     request<{ result: MapResult | null }>('GET', `/api/v1/maps/reverse?lat=${lat}&lon=${lon}&lang=${encodeURIComponent(lang)}`),
+  /** The map style the app loads (task-locations), fetched once to try the owner's provider (settings-see-and-try D6). */
+  mapStyle: () => request<unknown>('GET', '/api/v1/maps/style'),
   getMapsSetting: () => request<MapsSetting>('GET', '/api/v1/settings/maps'),
   putMapsSetting: (s: { enabled: boolean; tiles_url?: string; geocoder_url?: string; geocoder?: 'photon' | 'geoapify'; geocoder_key?: string }) => request<MapsSetting>('PUT', '/api/v1/settings/maps', s),
   /** Automation rules (automation-rules): the server's state, run log and switches; the rules themselves sync. */
@@ -781,6 +789,8 @@ export const api = {
   listImportJobs: () => request<{ jobs: ImportJob[] }>('GET', '/api/v1/import/jobs'),
   getImportJob: (id: string) => request<{ job: ImportJob }>('GET', `/api/v1/import/jobs/${encodeURIComponent(id)}`),
   undoImport: (id: string) => request<{ job: ImportJob }>('POST', `/api/v1/import/jobs/${encodeURIComponent(id)}/undo`),
+  /** Gives the tasks a past import created the default reminder (import-default-reminders D3). */
+  addImportReminders: (id: string) => request<{ tasks: number }>('POST', `/api/v1/import/jobs/${encodeURIComponent(id)}/reminders`),
   /** What a job wrote, ids and kinds only (encrypted-reimport D3): the device writes the file's content to them. */
   importJobItems: (id: string) => request<{ items: ImportItem[] }>('GET', `/api/v1/import/jobs/${encodeURIComponent(id)}/items`),
 

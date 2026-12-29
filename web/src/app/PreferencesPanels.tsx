@@ -6,7 +6,7 @@ import { dayPartsOn, setDayParts } from '../lib/dayParts'
 import { briefingHidden, readLanguage, setBriefingShown, setUserPref } from '../lib/userPrefs'
 import type { LanguagePref } from '../lib/types'
 import { SHIPPED, isCommunity, nativeName, panelOrder, type ShippedLanguage } from '../locales'
-import { Notice, Kbd } from '../ui'
+import { Notice } from '../ui'
 import { useLanguageStatus, type LanguageStatus } from './LanguageProvider'
 import { Select } from '../ui'
 import { SettingRow, SettingsSection } from '../ui'
@@ -20,7 +20,7 @@ import { setShortcutHints, useShortcutHints } from '../lib/shortcutHints'
 import { setSingleKeys, useSingleKeys } from '../lib/singleKeys'
 import { msg, resolveLanguage, t, translatedMap } from '../lib/i18n'
 import { act } from './actionError'
-import { cardCopy, noticeCopy, rowCopy, SETTINGS_COPY } from '../lib/settingsCopy'
+import { cardCopy, noticeCopy, rowCopy } from '../lib/settingsCopy'
 
 // Settings → General → Focus (focus-mode) lives beside its screen; listed here with the other General cards.
 export { FocusSection } from './focus/FocusSettings'
@@ -64,18 +64,26 @@ export function LanguageView({ value, system, status = 'ready', onChange, langua
   )
 }
 
-export function StartViewSection() {
+export function StartViewSection({ bare }: { bare?: boolean } = {}) {
   const views = useViews()
   const projects = useProjects()
   const startView = useStartView()
   const calendar = useFeature('calendar')
-  return <StartViewView views={views} projects={projects} calendar={calendar} startView={startView} onChange={(v) => act(setStartView(v))} />
+  const onChange = (v: StartView) => act(setStartView(v))
+  return bare ? <StartViewRow bare views={views} projects={projects} calendar={calendar} startView={startView} onChange={onChange} /> : <StartViewView views={views} projects={projects} calendar={calendar} startView={startView} onChange={onChange} />
 }
 
 const CALENDAR_LABEL = translatedMap<CalendarStartView>({ day: msg('Day'), week: msg('Week'), month: msg('Month'), quarter: msg('Quarter'), plan: msg('Plan') })
 
 /** Presentational part of the start view setting, rendered without effects for tests and stories. */
-export function StartViewView({ views, projects = [], calendar = false, startView, onChange }: { views: View[]; projects?: Project[]; calendar?: boolean; startView: StartView; onChange: (v: StartView) => void }) {
+export function StartViewView(props: StartViewProps) {
+  return <SettingsSection {...cardCopy('start-view')}><StartViewRow {...props} /></SettingsSection>
+}
+
+type StartViewProps = { views: View[]; projects?: Project[]; calendar?: boolean; startView: StartView; onChange: (v: StartView) => void }
+
+/** The start view row; `bare` on the Today page (settings-see-and-try D4): its label only, tagged This device. */
+export function StartViewRow({ views, projects = [], calendar = false, startView, onChange, bare }: StartViewProps & { bare?: boolean }) {
   // The workspace's open projects as the sidebar nests them (start-view-project, GitHub issue #3226).
   const projectNodes = flattenTree(buildProjectTree(projects).roots)
   // A deleted saved view or project, or a value a later version wrote, shows as the Inbox it opens (start-view-all-projects D2).
@@ -83,8 +91,7 @@ export function StartViewView({ views, projects = [], calendar = false, startVie
   // A display pinned from the display itself (a project, a saved view, other options) is listed while it is the start view.
   const pinnedDisplay = startView.startsWith('display:') && !DISPLAY_START_VIEWS.some((d) => d.value === startView) ? startView : null
   return (
-    <SettingsSection {...cardCopy('start-view')}>
-      <SettingRow {...rowCopy('start-view', 'open')} htmlFor="start-view-select" control={
+    <SettingRow {...(bare ? { label: rowCopy('start-view', 'open').label, scope: 'device' as const } : rowCopy('start-view', 'open'))} id="start-view" htmlFor="start-view-select" control={
         <Select id="start-view-select" className="sm:w-56" aria-label={t('Start view on this device')} value={startIsKnown ? startView : 'inbox'}
           onChange={(e) => onChange(e.target.value as StartView)}>
           {/* First, outside the groups: the list this device showed last (start-view-last-used). */}
@@ -123,38 +130,35 @@ export function StartViewView({ views, projects = [], calendar = false, startVie
           </optgroup>
         </Select>
       } />
-    </SettingsSection>
   )
 }
 
 /** Settings → General → Briefing (precision-polish-2): the synced user_prefs.briefing, as in the day pages' menu. */
-export function BriefingSection() {
+export function BriefingSection({ bare }: { bare?: boolean } = {}) {
   const row = useUserPrefsRow()
-  return <BriefingView shown={!briefingHidden(row)} onChange={(on) => act(setBriefingShown(on))} />
+  return <BriefingView bare={bare} shown={!briefingHidden(row)} onChange={(on) => act(setBriefingShown(on))} />
 }
 
-export function BriefingView({ shown, onChange }: { shown: boolean; onChange: (on: boolean) => void }) {
-  return (
-    <SettingsSection {...cardCopy('briefing')}>
+export function BriefingView({ shown, onChange, bare }: { shown: boolean; onChange: (on: boolean) => void; bare?: boolean }) {
+  const row = (
       <SettingRow {...rowCopy('briefing', 'show')} id="briefing-show" htmlFor="briefing-show-switch"
         control={<span data-briefing-switch><Switch id="briefing-show-switch" checked={shown} onChange={onChange} label={t('Show the briefing')} hideLabel /></span>} />
-    </SettingsSection>
   )
+  return bare ? row : <SettingsSection {...cardCopy('briefing')}>{row}</SettingsSection>
 }
 
 /** Settings → General → Today (day-parts D4): the synced user_prefs.day_parts, as in Today's menu. */
-export function DayPartsSection() {
+export function DayPartsSection({ bare }: { bare?: boolean } = {}) {
   const row = useUserPrefsRow()
-  return <DayPartsView on={dayPartsOn(row)} onChange={(on) => act(setDayParts(on))} />
+  return <DayPartsView bare={bare} on={dayPartsOn(row)} onChange={(on) => act(setDayParts(on))} />
 }
 
-export function DayPartsView({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }) {
-  return (
-    <SettingsSection {...cardCopy('day-parts')}>
-      <SettingRow {...rowCopy('day-parts', 'group')} id="day-parts" htmlFor="day-parts-switch"
+export function DayPartsView({ on, onChange, bare }: { on: boolean; onChange: (on: boolean) => void; bare?: boolean }) {
+  const row = (
+      <SettingRow {...(bare ? { label: rowCopy('day-parts', 'group').label } : rowCopy('day-parts', 'group'))} id="day-parts" htmlFor="day-parts-switch"
         control={<span data-day-parts-switch><Switch id="day-parts-switch" checked={on} onChange={onChange} label={t('Group Today by part of the day')} hideLabel /></span>} />
-    </SettingsSection>
   )
+  return bare ? row : <SettingsSection {...cardCopy('day-parts')}>{row}</SettingsSection>
 }
 
 /**
@@ -174,13 +178,11 @@ export function KeyboardView({ vim, onVim, hints = false, onHints = () => {}, si
 }) {
   return (
     <SettingsSection {...cardCopy('keyboard')}>
-      <SettingRow {...rowCopy('keyboard', 'hints')} id="shortcut-hints"
+      <SettingRow {...rowCopy('keyboard', 'hints')} scope="device" id="shortcut-hints"
         control={<span data-hints-switch><Switch checked={hints} onChange={onHints} label={t('Show shortcut hints (this device)')} hideLabel /></span>} />
-      <SettingRow {...rowCopy('keyboard', 'singleKeys')} id="single-keys"
+      <SettingRow {...rowCopy('keyboard', 'singleKeys')} scope="device" id="single-keys"
         control={<span data-single-keys-switch><Switch checked={singleKeys} onChange={onSingleKeys} label={t('Single-key shortcuts (this device)')} hideLabel /></span>} />
-      <SettingRow label={rowCopy('keyboard', 'vim').label} description={
-        <>{t.rich(SETTINGS_COPY.keyboard.rows.vim.description, { kbd: <Kbd hint k="gg" />, kbd2: <Kbd hint k="dd" />, kbd3: <Kbd hint k=":" /> })}</>
-      } control={<span data-vim-switch><Switch checked={vim} onChange={onVim} label={t('Vim keybindings (this device)')} hideLabel /></span>} />
+      <SettingRow label={rowCopy('keyboard', 'vim').label} scope="device" control={<span data-vim-switch><Switch checked={vim} onChange={onVim} label={t('Vim keybindings (this device)')} hideLabel /></span>} />
     </SettingsSection>
   )
 }

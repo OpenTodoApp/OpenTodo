@@ -163,7 +163,8 @@
       "list-move",
       "row-details",
       "capture",
-      "battery-settings"
+      "battery-settings",
+      "workspace-lists"
     ]
   },
   "ShellCapture": {
@@ -927,7 +928,8 @@
       "title": "string",
       "due": "string",
       "urgent": "const true",
-      "silent": "const true"
+      "silent": "const true",
+      "onTime": "const true"
     },
     "required": [
       "fireAt",
@@ -1071,18 +1073,37 @@
       "title"
     ]
   },
+  "ShellSidebarStatus": {
+    "fields": {
+      "severity": "ShellSyncSeverity",
+      "text": "string",
+      "a11y": "string"
+    },
+    "required": [
+      "a11y",
+      "severity",
+      "text"
+    ]
+  },
   "ShellSidebarView": {
     "fields": {
       "destinations": "ShellSidebarEntry[]",
       "groups": "ShellSidebarGroup[]",
       "selected": "string",
       "menu": "ShellSidebarEntry[]",
-      "locked": "boolean"
+      "locked": "boolean",
+      "status": "ShellSidebarStatus"
     },
     "required": [
       "destinations",
       "groups",
       "menu"
+    ]
+  },
+  "ShellSyncSeverity": {
+    "enum": [
+      "warning",
+      "error"
     ]
   },
   "ShellSystemBars": {
@@ -1205,7 +1226,8 @@
       "density": "ShellDensity",
       "typeface": "ShellTypeface",
       "listSize": "integer",
-      "titleWeight": "integer"
+      "titleWeight": "integer",
+      "textScale": "number"
     },
     "required": [
       "dark",
@@ -1302,6 +1324,7 @@
       "inbox": "ShellWidgetInbox",
       "projects": "ShellWidgetProject[]",
       "views": "ShellWidgetProject[]",
+      "workspaceLists": "ShellWorkspaceLists[]",
       "deadlineDates": "const true",
       "badge": "ShellWidgetBadge"
     },
@@ -1366,6 +1389,7 @@
       "project": "string",
       "due": "string",
       "time": "string",
+      "overdue": "boolean",
       "priority": "integer",
       "deadline": "string",
       "subtasks": "ShellWidgetSubtasks"
@@ -1373,6 +1397,16 @@
     "required": [
       "id",
       "priority"
+    ]
+  },
+  "ShellWidgetSlice": {
+    "fields": {
+      "count": "integer",
+      "tasks": "ShellWidgetProjectRow[]"
+    },
+    "required": [
+      "count",
+      "tasks"
     ]
   },
   "ShellWidgetSubtasks": {
@@ -1431,6 +1465,21 @@
       "date",
       "id",
       "priority"
+    ]
+  },
+  "ShellWorkspaceLists": {
+    "fields": {
+      "id": "string",
+      "name": "string",
+      "hidden": "const true",
+      "today": "ShellWidgetSlice",
+      "inbox": "ShellWidgetSlice"
+    },
+    "required": [
+      "id",
+      "inbox",
+      "name",
+      "today"
     ]
   }
 }

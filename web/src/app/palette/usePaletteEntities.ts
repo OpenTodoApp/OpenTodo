@@ -2,7 +2,8 @@
 // rows, shared by the bar and by PaletteWarmer, which prepares their search text
 // before the bar first opens (list-rendering-at-scale D6).
 import { useMemo } from 'react'
-import { useWorkspaceState } from '../../lib/localData'
+import { usePersonRows, useWorkspaceState } from '../../lib/localData'
+import { usePeopleEnabled } from '../../lib/peoplePrefs'
 import type { Label, Project, Task, User, View } from '../../lib/types'
 import { Partition, type WorkspaceState } from '../../lib/workspaces'
 import { prepareCached } from '../../ui'
@@ -25,13 +26,14 @@ export function elsewhereOf(state: WorkspaceState, everyProject: readonly Projec
 
 export function usePaletteEntities(user: User | null, today: string, projects: Project[], labels: Label[], views: View[], tasks: Task[]): Entry[] {
   const workspaceState = useWorkspaceState()
+  const people = usePersonRows(usePeopleEnabled())
   // The current workspace's tasks and projects only, every shown workspace's in All workspaces,
   // where each result names its workspace (workspace-search-scope, GitHub issue #3209).
   const elsewhere = useMemo(() => (workspaceState.all ? elsewhereOf(workspaceState, projects, tasks) : undefined), [workspaceState, projects, tasks])
   // The entities do not follow the text typed (ctx does): built once per data change,
   // so the combobox folds their text once (performance-10k).
-  return useMemo(() => buildEntries({ tasks, projects, labels, views, user, today, elsewhere }),
-    [tasks, projects, labels, views, user, today, elsewhere])
+  return useMemo(() => buildEntries({ tasks, projects, labels, views, people, user, today, elsewhere }),
+    [tasks, projects, labels, views, people, user, today, elsewhere])
 }
 
 /** Folds an entry's text as the bar's combobox does (label; secondary text and keywords), into the shared cache. */

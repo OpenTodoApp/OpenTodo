@@ -5,9 +5,11 @@
 import { describeDue } from '../../lib/dates'
 import { inboxParents, isInboxTask, type InboxParentOf } from '../../lib/inbox'
 import { UNDECRYPTABLE } from '../../lib/e2ee'
+import { stripMarkdown } from '../../lib/noteSearch'
 import { originText } from '../../lib/originText'
+import { livePeople, waysOf } from '../../lib/persons'
 import { originOf } from '../../lib/taskOrigin'
-import type { Label, Project, Task, User, View } from '../../lib/types'
+import type { Label, Person, Project, Task, User, View } from '../../lib/types'
 import { navigate } from '../router'
 import { SETTINGS_SECTIONS, visibleSections } from '../settingsSections'
 import { openSetting, visibleEntries } from '../settingsIndex'
@@ -20,6 +22,8 @@ export interface IndexSource {
   projects: readonly Project[]
   labels: readonly Label[]
   views: readonly View[]
+  /** The saved people's rows; none while People is off (people-search D1). */
+  people?: readonly Person[]
   user: User | null
   today?: string
   /** The name of another workspace an entry belongs to, shown as its marker (workspaces "Palette crosses workspaces"); undefined for the current one. */
@@ -47,16 +51,31 @@ export function makeTaskEntry(projects: readonly Project[], today?: string, else
     const project = tk.project_id ? byId.get(tk.project_id)?.name ?? t('Project') : isInboxTask(tk, parentOf) ? t('Inbox') : t('No project')
     const due = describeDue(tk.due, today)?.label
     const origin = originOf(tk)
+    const written = undecryptable ? '' : tk.description.replace(/\s+/g, ' ').trim().slice(0, 2000)
+    const shown = undecryptable ? '' : stripMarkdown(tk.description.slice(0, 4000)).slice(0, 2000)
     return {
       kind: 'task', key: `task:${tk.id}`,
       // Undecryptable rows are indexed by what the app shows, never by ciphertext.
       label: undecryptable ? t(UNDECRYPTABLE) : tk.title || t('Untitled'),
       // An import's id is the importer's key, never shown (GitHub issue 945): it reads as its app.
-      secondary: [project, due, origin && (origin.kind === 'import' ? originText(origin) : origin.id), origin?.title, undecryptable ? '' : tk.description.replace(/\s+/g, ' ').slice(0, 2000)].filter(Boolean).join(' · '),
+      secondary: [project, due, origin && (origin.kind === 'import' ? originText(origin) : origin.id), origin?.title, shown].filter(Boolean).join(' · '),
+      // The notes as written, never shown: a link's address is still found.
+      keywords: written === shown ? undefined : written,
       marker: [ws, tk.completed_at ? 'completed' : undefined].filter(Boolean).join(' · ') || undefined,
       run: () => openTaskInList(tk),
     }
   }
+}
+
+/** A person's entry: found by how to reach them and their town too, never by what to remember (people-search D1, D3). */
+function personEntry(p: Person): Entry {
+  // `raw` is there, empty, on every synced row: only the fields in it are ciphertext.
+  const raw = p._e2ee?.raw ?? {}
+  const label = raw.name ? t(UNDECRYPTABLE) : p.name
+  const entry: Entry = { kind: 'person', key: `person:${p.id}`, label, face: { id: p.id, name: label }, run: () => navigate({ view: 'people', id: p.id }) }
+  if (raw.name) return entry
+  const said = [!raw.nickname && p.nickname, !raw.about && p.about?.replace(/\s+/g, ' ')].filter(Boolean).join(' · ')
+  return { ...entry, secondary: said || undefined, keywords: [!raw.lives_in && p.lives_in, ...waysOf(p).map((w) => w.value)].filter(Boolean).join(' ') }
 }
 
 /** Entries in kind order (tasks, projects, labels, views, settings); open before completed, live before archived. */
@@ -78,6 +97,7 @@ export function buildEntries(src: IndexSource): Entry[] {
     ...tasks.filter((item) => item.completed_at).map(taskEntry),
     ...projects.filter((p) => !p.archived).map(projectEntry),
     ...projects.filter((p) => p.archived).map(projectEntry),
+    ...livePeople(src.people ?? []).map(personEntry),
     ...src.labels.filter((l) => !l.deleted_at).map((l): Entry => ({ kind: 'label', key: `label:${l.id}`, label: `@${l.name}`, run: () => navigate({ view: 'label', id: l.id }) })),
     ...src.views.filter((v) => !v.deleted_at).map((v): Entry => ({
       kind: 'view', key: `view:${v.id}`, label: v.name, secondary: v.kind === 'dashboard' ? t('Dashboard') : t('Saved view'),

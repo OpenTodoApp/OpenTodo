@@ -1245,8 +1245,11 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
 .notes-corner { @apply absolute end-0 top-0 z-raised flex items-center; }
 /* A viewer's Copy note control (copy-code-block D4): present for the keyboard and
    screen readers, out of sight — the corner has no room for another visible button.
-   It takes no room of its own, so a note without a code block reserves no corner. */
-.note-copy-action { @apply absolute size-px overflow-hidden opacity-0; }
+   It takes no room of its own, so a note without a code block reserves no corner.
+   Pinned inside the corner's end and truly 1 px (#3832): unpinned, its static place
+   put the button's own 32 px past the edge and a phone page scrolled sideways; the
+   frame in the selector lets 1 px win over the button size and the touch minimum. */
+.notes-frame .note-copy-action { @apply absolute end-0 top-0 size-px min-h-0 min-w-0 overflow-hidden opacity-0; }
 .note-copy-action:focus-visible { @apply relative size-8 overflow-visible opacity-100; }
 .notes-frame[data-corner] .notes-editor > :first-child:not(.md-code),
 .notes-frame[data-corner] .editor-toolbar,
@@ -1489,6 +1492,30 @@ html:root[data-contrast="high"] .ui-block--projected:not(:focus-visible) { backg
   color: var(--ot-muted);
 }
 .ui-block-dot { @apply inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-hue-solid; }
+/* A task block of Day and Week (calm-calendar D2, D3): the soft fill without a leading edge,
+   led by its completion circle in the solid hue; without an estimate, a dashed outline. */
+.ui-block--task { border-inline-start: 0; padding-inline-start: 0.375rem; }
+.ui-block--task.ui-block--dashed { outline: 1px dashed var(--hue-solid); outline-offset: -1px; }
+.ui-block-check-room { width: 0.875rem; }
+.ui-block-check-indent { padding-inline-start: calc(0.875rem + 0.25rem); }
+.ui-block-check {
+  /* A 24 px target (WCAG 2.5.8) that draws a 14 px circle in its middle. */
+  width: 1.5rem; height: 1.5rem; margin-inline-start: 1px; border-radius: 9999px; background: transparent;
+}
+.ui-block-check::before {
+  content: ""; position: absolute; inset: 5px; border-radius: 9999px;
+  border: 1.5px solid var(--hue-solid); background: transparent;
+}
+@media (hover: hover) { .ui-block-check:hover::before { background: color-mix(in oklab, var(--hue-solid) 25%, transparent); } }
+.ui-block-check:focus-visible { outline: 2px solid var(--ot-focus); outline-offset: -3px; }
+.ui-block-check--done::before { background: var(--hue-solid); }
+.ui-block-check--past::before { border-color: color-mix(in oklab, var(--hue-solid) 60%, var(--ot-surface)); }
+.ui-block-check--done.ui-block-check--past::before { background: color-mix(in oklab, var(--hue-solid) 60%, var(--ot-surface)); }
+/* An event of Day and Week (calm-calendar, Events drawn in Day and Week): the surface with a
+   1 px outline in its calendar's colour and no circle, told from a task by its shape. */
+.ui-block--outline { background: var(--ot-surface); border: 1px solid var(--hue-solid); border-radius: var(--radius-control); color: var(--ot-text-strong); }
+/* Saturday and Sunday in Day and Week: a faint tint under the hour lines (calm-calendar D2). */
+.ui-weekend { background-color: color-mix(in oklab, var(--ot-text) 3.5%, transparent); }
 /* A Month cell's row (calm-calendar, Cell contents): one quiet line with no fill, a round
    mark in the hue (a square one for an event), the time faint; days before today faint. */
 .ui-month-line { border-radius: var(--radius-chip); color: var(--ot-text-strong); }
@@ -2423,7 +2450,7 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
   .ot-learn-more { min-height: 0; min-width: 0; }
   /* And time-grid blocks on the calendar (issue #2669): their height encodes duration and their width
      encodes overlap lanes; clamping them to 44 px makes a 15–45 minute block look nearly an hour tall. */
-  [data-drop-day] > :is([data-block], [data-event], [data-projected]) { min-height: 0; min-width: 0; }
+  [data-drop-day] > :is([data-block], [data-event], [data-projected], [data-block-check]) { min-height: 0; min-width: 0; }
   /* A hold on a group's or a board column's name is the start of a drag or nothing: not a text selection with Android's Copy and Share bar. */
   [data-group-label], [data-timeline-group], [data-timeline-name] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   :where(input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="range"], [type="color"]), textarea) { min-height: 44px; }
@@ -2708,6 +2735,9 @@ html:root[data-contrast="high"] .quick-add-tint { background-color: transparent;
 :is(pre, code, kbd, .ui-kbd):dir(rtl) { direction: ltr; unicode-bidi: isolate; }
 /* A run of figures (a time range such as 08:00–10:00, a count) keeps its order inside right-to-left text. */
 span.tabular-nums:dir(rtl) { direction: ltr; unicode-bidi: isolate; }
+/* Except a day's load, whose units are words in the interface language ("3 س و45 د / 8 س"): it reads in the
+   line's direction, its own figures already kept in order by the words around them. */
+span[data-capacity].tabular-nums:dir(rtl) { direction: rtl; }
 
 /* A dark map without a second style (locations-map D6): the canvas is inverted with its
    hues kept, so land is dark, labels light, water blue and parks green. Roads lose part of
@@ -2799,6 +2829,8 @@ html[data-bg-picture="veil"] [data-app-shell] [data-phone-screen] { background-c
   /* The sidebar's sticky group headers take the column's colour: clear like it. */
   html[data-bg-picture="veil"] [data-app-shell] > aside[data-sidebar] [class*="bg-(--sidebar-bg"] { background-color: transparent; }
 }
+/* Settings rows highlight over the picture with a tint, not the solid hover colour (settings-see-and-try). */
+html[data-bg-picture="veil"] :is([data-settings-home], [data-settings-list]) { --ot-hover: color-mix(in oklab, var(--ot-text-strong) 8%, transparent); }
 html[data-bg-picture="header"] [data-page-head="day"],
 html[data-bg-picture="header"] [data-phone-head][data-day-head] {
   position: relative;

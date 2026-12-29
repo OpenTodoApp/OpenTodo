@@ -247,7 +247,8 @@ func ErrorBody(prefix, element string) []byte {
 }
 
 // RequestedProps lists the properties a PROPFIND or REPORT asks for. allprop
-// is true for <allprop/> or an empty PROPFIND body; names is nil then.
+// is true for <allprop/> or an empty PROPFIND body; names is nil then. A
+// property named again is listed once: a small body must not make a large answer.
 func RequestedProps(root *Node) (names []PropName, allprop bool) {
 	if root == nil {
 		return nil, true
@@ -262,8 +263,12 @@ func RequestedProps(root *Node) (names []PropName, allprop bool) {
 	if p == nil {
 		return nil, true
 	}
+	seen := make(map[PropName]bool, len(p.Children))
 	for _, c := range p.Children {
-		names = append(names, PropName{c.Space, c.Local})
+		if n := (PropName{c.Space, c.Local}); !seen[n] {
+			seen[n] = true
+			names = append(names, n)
+		}
 	}
 	return names, false
 }

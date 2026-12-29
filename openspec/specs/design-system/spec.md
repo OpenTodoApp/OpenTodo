@@ -238,7 +238,7 @@ Decorative icons SHALL be hidden from assistive technology. A control whose only
 - **THEN** it is announced with a name such as "Label actions", not as an unlabelled button or a symbol
 
 ### Requirement: Buttons
-The client SHALL offer buttons in four emphasis levels (primary, secondary, ghost, danger), in three sizes, and as icon-only buttons. Every button SHALL show visible hover, focus-visible, pressed and disabled states. A button performing a pending action SHALL show a busy state, announce it, and ignore repeated activation until the action settles.
+The client SHALL offer buttons in four emphasis levels (primary, secondary, ghost, danger), in three sizes, and as icon-only buttons. Every button SHALL show visible hover, focus-visible, pressed and disabled states; a disabled primary button SHALL lose the accent fill (a neutral fill with muted text), so it reads as disabled in the light and the dark theme alike. A button performing a pending action SHALL show a busy state, announce it, and ignore repeated activation until the action settles.
 
 #### Scenario: Busy button ignores double activation
 - **WHEN** a user presses "Save" twice quickly while the save is in progress
@@ -247,6 +247,10 @@ The client SHALL offer buttons in four emphasis levels (primary, secondary, ghos
 #### Scenario: Focus is visible
 - **WHEN** a keyboard user tabs onto any button
 - **THEN** a focus ring in the accent colour is visible, with at least 3:1 contrast against the surface
+
+#### Scenario: Disabled primary in the dark theme
+- **WHEN** the Share dialog's email field is empty in the dark theme
+- **THEN** its Share button has a neutral fill and muted text, not the accent, as it has in the light theme
 
 ### Requirement: Form controls
 Text inputs, text areas, selects, number inputs, checkboxes, radio groups and switches SHALL share one visual style, each with a visible label, an optional description, and an error state. The description and error are announced with the field. A binary setting that takes effect immediately SHALL be presented as a switch with switch semantics; a choice that is submitted with a form SHALL be a checkbox; one choice among two to six options that each need a word of explanation SHALL be a radio group. The switch SHALL be a 32 × 18 px track with the accent when on, with a hit area of at least 44 px on touch screens. A select SHALL draw its own chevron in the muted text colour instead of the platform's arrow. Screens SHALL NOT use a raw radio input or a number field without the shared style.
@@ -616,11 +620,19 @@ Secondary text in screens SHALL be the metadata size only. Every time, count, du
 - **THEN** its digits render with proportional spacing like the rest of the sentence
 
 ### Requirement: One focus style
-Every interactive control in screens SHALL show the token focus ring on keyboard focus and nothing else; a control SHALL not draw its own border or colour change for focus. The accessibility gate SHALL include a focus-visibility check on the core-screen stories.
+Every interactive control in screens SHALL show the token focus ring on keyboard focus and nothing else; a control SHALL not draw its own border or colour change for focus. An element without a ring of its own (a row's open button, a tab panel) SHALL draw the token ring too, never the browser's default outline; a field and a frame around a field (the composer) SHALL show the field's focus border and soft ring. A tab panel and a scroll region SHALL draw the ring inside their edge. What a tap focused SHALL show no ring. The accessibility gate SHALL include a focus-visibility check on the core-screen stories.
 
 #### Scenario: Priority chip focus
 - **WHEN** a keyboard user focuses a priority option
 - **THEN** the token focus ring is shown and the option's border does not change
+
+#### Scenario: A task row opened from the keyboard
+- **WHEN** a keyboard user opens a task from the Inbox and focus returns to its row
+- **THEN** the row shows the token focus ring, not a black or white browser outline
+
+#### Scenario: The assistant's composer
+- **WHEN** the assistant opens with its composer focused, in the light or the dark theme
+- **THEN** the composer's frame shows the field's focus border and soft ring, not a thick near-black or white box
 
 ### Requirement: High-contrast and no-motion presentation
 The tokens SHALL offer a high-contrast override (`data-contrast="high"` on the document root) in which surfaces are pure white or pure black, text reaches at least 7:1 on every surface it is allowed on, soft tints are replaced by outlines, and non-text UI reaches at least 3:1; and a no-motion attribute (`data-motion="none"`) that sets every transition and animation duration to zero. Both SHALL combine with any theme mode, accent and theme and SHALL be covered by the contrast check. Under the high-contrast override no theme's colours SHALL apply, whatever theme is chosen.
@@ -1135,7 +1147,7 @@ Every layout decision a script makes from the viewport width (phone or desktop h
 A tab row SHALL scroll only sideways, and only when it is wider than its space, keeping the selected tab in view. It SHALL never scroll vertically nor show a vertical scrollbar, at any width, zoom or text size. The selected tab's underline SHALL be shown at its full thickness on the row's baseline. This holds for every tab row built from the shared tabs, wherever it is used.
 
 #### Scenario: No vertical scrollbar on a tab row
-- **WHEN** the task panel is open on a desktop browser with the Comments, Activity, History and Time tabs, and its tab row fits in the panel
+- **WHEN** a tab row of four tabs is shown on a desktop browser and fits its space
 - **THEN** the tab row shows no scrollbar, cannot be scrolled vertically by wheel or touch, and the selected tab's underline is drawn at its full thickness on the row's baseline
 
 #### Scenario: A narrow tab row still scrolls sideways
@@ -1510,3 +1522,93 @@ The workbench built from `main` SHALL be published as a static site, so the guid
 #### Scenario: A guide edit reaches the site
 - **WHEN** a pull request that changes `docs/design-patterns.md` merges into `main`
 - **THEN** the published workbench shows the new text once the publish workflow has run
+
+### Requirement: Layout names the start and end of the line
+Layout in the web app SHALL be written with logical directions (start and end, inline) so one layout serves both directions: margins, padding, insets, text alignment, borders and corner radii. The design-system check SHALL fail on a physical left or right utility in the web app's screens, primitives and helpers, except a direction-neutral centring (`left-1/2` with its translate) and a box placed by screen coordinates whose line carries a `physical:` comment with the reason.
+
+#### Scenario: A physical margin
+- **WHEN** a change adds `className="ml-2"` to a screen
+- **THEN** `make ui-lint` fails, naming the file, the line and the logical twin `ms-2`
+
+#### Scenario: Pointer-placed box
+- **WHEN** a drag ghost is placed with `fixed left-0 top-0` and a transform from the pointer, with `// physical: follows the pointer` above the line
+- **THEN** the check passes
+
+### Requirement: Right-to-left stories
+The design workbench SHALL render a story right to left when its parameters ask for it or its language is written right to left, and left to right otherwise, never carrying one story's direction into the next. It SHALL include right-to-left stories of the core screens (the shell with a list, a task page, Today, a project with the docked panel, Week, the sidebar, a Settings page, a phone's Today and the row swipes), checked by the accessibility and visual gates like every story.
+
+#### Scenario: Back to left to right
+- **WHEN** the workbench shows a right-to-left story, then a left-to-right one
+- **THEN** the second story's document `dir` is `ltr`
+
+### Requirement: Focus on open never lands on a destructive control
+An overlay (a dialog, a sheet, a popover) that opens without a field asking for focus SHALL focus its first control that is neither its Close button nor destructive (a danger button such as Clear), else the overlay itself. One a tap opened SHALL rest on the overlay itself, so no choice is marked before a finger picks one.
+
+#### Scenario: The phone's date sheet
+- **WHEN** the task page's Do row opens the date sheet on a phone for a task that has a date
+- **THEN** focus is on the first choice (Today) when a key opened it and on the sheet itself when a tap did, never on Clear
+
+### Requirement: Toasts stack
+Toasts shown at once on the same side SHALL stack in one column, 8 px apart, the one shown last nearest the screen's edge and the earlier ones pushed away from it; two toasts SHALL never overlap.
+
+#### Scenario: An Undo over a reminder
+- **WHEN** a reminder toast is showing and a bulk action shows its Undo toast
+- **THEN** the Undo toast sits at the bottom corner and the reminder moves up above it, both whole
+
+### Requirement: A fact is never only in a control's tooltip
+A tooltip does not open on a tap on a control. Whatever the tooltip of a control (a button, a link, a menu trigger), or of an element inside one, says beyond the control's name and its keyboard shortcut SHALL also be readable with a coarse pointer: inside what the control opens (a dialog, a popover, a menu or its sheet), or as text beside or under the control. The tooltip SHALL stay for a mouse and for keyboard focus, and the same words SHALL be used in both places. Showing the fact SHALL NOT add a tap target smaller than 44 px beside the control, and SHALL NOT change the height of a list row. This is presentation only: it reads the rows the screen already reads, writes no data, and behaves the same offline.
+
+In particular:
+- A label marked **duplicate** SHALL say what that means and what to do under **Merge into** in the label's menu.
+- The details of a calendar event that can be deleted but not changed SHALL say why it cannot be changed.
+- The menu of a projected occurrence of a series with more occurrences in the range than the view draws SHALL be headed by the note that says so, and the occurrence's accessible name SHALL include it.
+- Without a fine pointer, the repeat editor SHALL say under **Skip** and **This occurrence only** what each does.
+- The menu of an origin chip that is not a link SHALL be titled with the origin page's title when it has one.
+- A reaction listed in a comment's reaction menu SHALL name who chose it.
+
+#### Scenario: A duplicate label in the drawer
+- **WHEN** two labels are named "Errand" and the user opens the menu of one of them in the phone's drawer
+- **THEN** **Merge into** shows "Another label has this name. Merge them from the menu or the banner on the labels page." under its name
+
+#### Scenario: An event of a calendar that only allows deleting
+- **WHEN** the user taps an event that can be deleted but not changed
+- **THEN** its details show "This calendar is read-only" above **Delete**
+
+#### Scenario: A daily task in a long range
+- **WHEN** a daily task has more than 31 occurrences in the range the view shows and the user long-presses one of them on a phone
+- **THEN** the menu is headed "Showing the next 31 occurrences"
+
+#### Scenario: Skip on a phone
+- **WHEN** the user opens the repeat editor of a repeating task on a phone
+- **THEN** a line under the buttons reads "⤼ Skip · Move to the next occurrence without completing", and a second one says what **This occurrence only** does
+
+#### Scenario: Skip with a mouse
+- **WHEN** the user rests the pointer on **Skip** on a computer
+- **THEN** the tooltip says what it does with its shortcut, and no line is drawn under the buttons
+
+#### Scenario: Who reacted
+- **WHEN** Ana and the user chose the heart on a comment and the user opens the comment's **More actions** on a phone
+- **THEN** **Heart** is ticked and shows "Ana, You" under its name
+
+#### Scenario: Offline
+- **WHEN** the device is offline
+- **THEN** each of these shows the same words, from local data
+
+### Requirement: Preview with realistic data
+The repository SHALL offer one command that builds the app, starts it on a fresh data directory filled with the same account the screen checks use, prints the address and the sign-in, and keeps running until stopped, and one command that photographs any screen or overlay named in the layout check's screen list, or any path, at the requested widths and themes. Both SHALL need nothing but the Go and Node toolchains and Playwright with Chromium, and SHALL contact no outside host.
+
+#### Scenario: Seeing the app
+- **WHEN** a contributor runs `make preview`
+- **THEN** the app answers on `http://127.0.0.1:8090` and signing in as the printed account shows projects, tasks in every state, comments and views
+
+#### Scenario: Photographing a screen with its overlay
+- **WHEN** a contributor runs `make shots SCREENS=inbox:task-detail` while the preview runs
+- **THEN** four images of the Inbox with the task panel open are written, at 1280 and 390 px in light and dark
+
+#### Scenario: Unknown screen
+- **WHEN** a contributor asks for a screen name the layout check does not have
+- **THEN** the command fails naming the screen and how to list the names
+
+#### Scenario: No preview running
+- **WHEN** a contributor runs `make shots` without a preview
+- **THEN** the command fails saying to start `make preview` first

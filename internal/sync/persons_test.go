@@ -88,3 +88,33 @@ func TestPersonIsPersonalAndConverges(t *testing.T) {
 		t.Fatalf("link = %v, %v", e, err)
 	}
 }
+
+func TestCircleRuleValidation(t *testing.T) {
+	for value, ok := range map[string]bool{
+		`""`: true, `"{}"`: true, `"{\"place\":\"Berlin\",\"new\":1}"`: true, `"enc:v1:` + strings.Repeat("A", 2*MaxCircleRule) + `"`: true,
+		`null`: false, `{}`: false, `"Berlin"`: false, `"null"`: false, `"[]"`: false, `"{\"place\":\"` + strings.Repeat("x", MaxCircleRule) + `\"}"`: false,
+	} {
+		if err := Validate(op("x", "circle", "c1", "rule", value, 100, "A")); (err == nil) != ok {
+			t.Errorf("rule=%.40s: %v", value, err)
+		}
+	}
+}
+
+// person-pictures 2.1: a photo or cover is "", a JPEG or WebP data URL or ciphertext, within the limit.
+func TestPersonPictureValidation(t *testing.T) {
+	big := strings.Repeat("A", MaxPersonPicture)
+	fits := strings.Repeat("A", (MaxPersonPicture-len("data:image/webp;base64,"))/4*4) // whole base64 quads
+	for value, ok := range map[string]bool{
+		`""`: true, `"data:image/jpeg;base64,/9j/4AAQ"`: true, `"data:image/webp;base64,UklGRg=="`: true, `"enc:v1:AAAA"`: true,
+		`null`: false, `"data:image/svg+xml;base64,PHN2Zz4="`: false, `"data:image/png;base64,iVBORw=="`: false,
+		`"https://example.org/face.jpg"`: false, `"data:image/jpeg;base64,not base64!"`: false, `"data:image/jpeg;base64,"`: false,
+		`"data:image/webp;base64,` + fits + `"`: true, `"enc:v1:` + fits + `"`: true, `"data:image/jpeg;base64,/9j/\n4AAQ"`: false,
+		`"data:image/jpeg;base64,` + big + `"`: false, `"enc:v1:` + big + `"`: false,
+	} {
+		for _, field := range []string{"photo", "cover"} {
+			if err := Validate(op("x", "person", "p1", field, value, 100, "A")); (err == nil) != ok {
+				t.Errorf("%s=%.50s: %v", field, value, err)
+			}
+		}
+	}
+}

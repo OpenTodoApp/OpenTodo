@@ -746,7 +746,13 @@ export async function decryptChanges<T extends { field: string; from: unknown; t
   })))
 }
 
-type ActivityLike = { entity: 'task' | 'project' | 'comment' | 'time_entry'; entityId: string; taskId?: string; taskTitle?: string; changes: { field: string; from: unknown; to: unknown }[] }
+type ActivityLike = { entity: 'task' | 'project' | 'comment' | 'time_entry'; entityId: string; taskId?: string; taskTitle?: string; taskTitleThen?: string; changes: { field: string; from: unknown; to: unknown }[] }
+
+/** A title at the time as shown (activity-title-then D6): one that does not decrypt is unknown, so the view falls back. */
+async function titleThenShown(taskId: string, v: string): Promise<string | undefined> {
+  const shown = await displayValue('task', taskId, 'title', v)
+  return typeof shown === 'string' && shown !== '' && shown !== UNDECRYPTABLE ? shown : undefined
+}
 
 /** Decrypt the values and resolved task titles of a page of server activity events. */
 export async function decryptActivityPage<P extends { events: ActivityLike[] }>(page: P): Promise<P> {
@@ -754,6 +760,7 @@ export async function decryptActivityPage<P extends { events: ActivityLike[] }>(
     ...e,
     changes: await decryptChanges(e.entity, e.entityId, e.changes),
     ...(e.taskTitle !== undefined && e.taskId ? { taskTitle: (await displayValue('task', e.taskId, 'title', e.taskTitle)) as string } : {}),
+    ...(e.taskTitleThen !== undefined && e.taskId ? { taskTitleThen: await titleThenShown(e.taskId, e.taskTitleThen) } : {}),
   })))
   return { ...page, events }
 }

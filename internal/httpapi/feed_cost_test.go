@@ -221,6 +221,12 @@ func TestFeedFirstPageCostDoesNotGrowWithHistory(t *testing.T) {
 	if evs := out["events"].([]any); len(evs) != 20 || out["more"] != true {
 		t.Fatalf("first page = %d events more %v", len(evs), out["more"])
 	}
+	// The titles at the time (activity-title-then) are read for the page's tasks only.
+	for _, x := range out["events"].([]any) {
+		if ev := x.(map[string]any); ev["taskId"] != nil && (ev["taskTitleThen"] == nil || ev["taskTitleThen"] != ev["taskTitle"]) {
+			t.Fatalf("event without its title at the time: %v", ev)
+		}
+	}
 	allocated := after.TotalAlloc - before.TotalAlloc
 	t.Logf("first feed page over %d tasks: %v, %d KiB allocated", tasks, took, allocated/1024)
 	// The opaque documents alone are 2000 x 4 KB = 8 MB.

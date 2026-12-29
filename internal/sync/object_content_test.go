@@ -13,7 +13,7 @@ import (
 // plain text. A new kind of content is a string kind below or is listed there.
 func TestObjectContentIsSealed(t *testing.T) {
 	strs := map[kind]bool{kString: true, kNullableString: true, kNullableText: true, kDoc: true, kObjectiveTitle: true,
-		kFormBrand: true, kFormIntro: true, kPersonName: true, kMemoryText: true}
+		kFormBrand: true, kFormIntro: true, kPersonName: true, kCircleRule: true, kMemoryText: true, kPersonPicture: true}
 	src, err := os.ReadFile("../../web/src/lib/e2eeEnvelope.ts")
 	if err != nil {
 		t.Fatal(err)

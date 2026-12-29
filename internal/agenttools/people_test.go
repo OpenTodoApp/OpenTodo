@@ -157,6 +157,25 @@ func TestPlanPersonLinkEncrypted(t *testing.T) {
 	}
 }
 
+// people-smart D4: a circle that fills itself comes with who the assistant may
+// see in it, and is not there when that is nobody.
+func TestSmartCirclesForAssistant(t *testing.T) {
+	f := newFixture(t)
+	c := withPeople(agent("u1"))
+	f.put("u1", "circle", "berlin", map[string]any{"name": "In Berlin", "rule": `{"place":"Berlin"}`})
+	f.put("u1", "circle", "oslo", map[string]any{"name": "Oslo secret", "rule": `{"place":"Oslo"}`})
+	f.put("u1", "person", "mum", map[string]any{"name": "Mum", "lives_in": "berlin", "circle_ids": []string{"oslo"}})
+	f.put("u1", "person", "hidden", map[string]any{"name": "Marta", "private": true, "lives_in": "Berlin"})
+	f.put("u1", "person", "north", map[string]any{"name": "Nils", "private": true, "lives_in": "Oslo"})
+	raw, _ := json.Marshal(f.mustCall(c, "list_people", nil))
+	if got := string(raw); !strings.Contains(got, `"person_ids":["mum"]`) || !strings.Contains(got, `"rule":{"place":"Berlin"}`) || strings.Contains(got, "ecret") || strings.Contains(got, "hidden") {
+		t.Fatalf("circles = %s", got)
+	}
+	if _, err := f.call(c, "update_person", map[string]any{"id": "mum", "circle_ids": []string{"berlin"}}); err == nil {
+		t.Error("somebody was put in a circle that fills itself")
+	}
+}
+
 // people-in-touch D3: the assistant reads and writes the days, circles and gift
 // ideas of the people it may see, and a circle of hidden people is not there.
 func TestPeopleToolsTouch(t *testing.T) {
@@ -170,7 +189,7 @@ func TestPeopleToolsTouch(t *testing.T) {
 	f.put("u1", "person", "tom", map[string]any{"name": "Tom"})
 	out := f.mustCall(c, "list_people", map[string]any{"to_hear_from": true})
 	raw, _ := json.Marshal(out)
-	if got := out["people"].([]personOut); len(got) != 1 || got[0].ID != "mum" || !got[0].Due || got[0].Untrusted.Dates[0].Years != 70 || got[0].Untrusted.Dates[0].Days != 8 {
+	if got := out["people"].([]personOut); len(got) != 1 || got[0].ID != "mum" || !got[0].Due || got[0].Untrusted.Dates[0].Years != 70 || *got[0].Untrusted.Dates[0].Days != 8 {
 		t.Fatalf("due = %s", raw)
 	}
 	if strings.Contains(string(raw), "ecret") || !strings.Contains(string(raw), "Family") {
@@ -190,7 +209,7 @@ func TestPeopleToolsTouch(t *testing.T) {
 			}
 		}
 	}
-	for field, bad := range map[string]any{"heard_on": "2027-01-01", "dates": []any{map[string]any{"kind": "other", "date": "--01-05"}}, "circle_ids": "family"} {
+	for field, bad := range map[string]any{"heard_on": "2027-01-01", "dates": []any{map[string]any{"kind": "other", "date": "--01-05"}}, "circle_ids": "family", "every_days": 1.5, "quiet_until": "soon"} {
 		if _, err := f.call(c, "update_person", map[string]any{"id": "tom", field: bad}); !isArgErr(err) {
 			t.Errorf("%s = %v", field, err)
 		}
@@ -199,6 +218,44 @@ func TestPeopleToolsTouch(t *testing.T) {
 	got := f.mustCall(c, "get_person", map[string]any{"id": "tom"})["person"].(personOut)
 	if got.Due || *got.HeardOn != "2026-10-11" || got.Circles[0] != "family" || got.Untrusted.Gifts != "A ticket" || got.Untrusted.Dates[0].Next != "2027-06-10" {
 		t.Fatalf("tom = %+v", got)
+	}
+	if got.Every != 7 {
+		t.Fatalf("as their circles = %v", got.Every)
+	}
+	// people-rhythm: a rhythm of their own, and a pause.
+	f.mustCall(c, "update_person", map[string]any{"id": "mum", "every_days": 5, "quiet_until": "2026-12-01"})
+	mum := f.mustCall(c, "get_person", map[string]any{"id": "mum"})["person"].(personOut)
+	if mum.Due || mum.Every != 5 || mum.Quiet != "2026-12-01" {
+		t.Fatalf("paused = %+v", mum)
+	}
+	f.mustCall(c, "update_person", map[string]any{"id": "mum", "quiet_until": nil, "every_days": nil})
+	if mum = f.mustCall(c, "get_person", map[string]any{"id": "mum"})["person"].(personOut); !mum.Due || mum.Every != 7 || mum.Quiet != "" {
+		t.Fatalf("no longer paused = %+v", mum)
+	}
+	// people-day-reminders: one yearly task per day, whose reminder a second call moves.
+	for _, days := range []int{7, 1} {
+		f.mustCall(c, "update_person", map[string]any{"id": "tom", "remind": map[string]any{"label": "Wedding", "days_before": days}})
+	}
+	made := f.mustCall(c, "list_tasks", map[string]any{"query": "Wedding"})
+	if b, _ := json.Marshal(made); strings.Count(string(b), "Tom: Wedding") != 1 || !strings.Contains(string(b), "2027-06-10") {
+		t.Fatalf("tasks = %s", b)
+	}
+	if _, err := f.call(c, "update_person", map[string]any{"id": "tom", "remind": map[string]any{"days_before": 7}}); !isArgErr(err) {
+		t.Errorf("reminded of no birthday: %v", err)
+	}
+	// people-archive: who has died keeps the days, which no longer come round; who is archived is in no list.
+	f.mustCall(c, "update_person", map[string]any{"id": "mum", "died_on": "2021"})
+	if mum = f.mustCall(c, "get_person", map[string]any{"id": "mum"})["person"].(personOut); mum.Due || mum.Untrusted.Died != "2021" || mum.Untrusted.Dates[0].Days != nil || mum.Untrusted.Dates[0].Date != "1956-10-20" {
+		t.Fatalf("dead = %+v", mum)
+	}
+	f.mustCall(c, "update_person", map[string]any{"id": "mum", "archived": true})
+	for archived, want := range map[bool]string{true: "mum", false: "tom"} {
+		if got := f.mustCall(c, "list_people", map[string]any{"archived": archived})["people"].([]personOut); len(got) != 1 || got[0].ID != want {
+			t.Errorf("archived %v = %+v", archived, got)
+		}
+	}
+	if _, err := f.call(c, "update_person", map[string]any{"id": "mum", "died_on": "once"}); !isArgErr(err) {
+		t.Errorf("died once = %v", err)
 	}
 	f.mustCall(c, "update_person", map[string]any{"id": "tom", "heard_on": nil})
 	if got := f.mustCall(c, "get_person", map[string]any{"id": "tom"})["person"].(personOut); got.HeardOn != nil {
@@ -240,5 +297,49 @@ func TestPeopleToolsTies(t *testing.T) {
 	f.mustCall(c, "tie_people", map[string]any{"person_id": "tom", "other_id": "marta", "kind": ""})
 	if got := f.mustCall(c, "get_person", map[string]any{"id": "marta"})["person"].(personOut); len(got.Untrusted.Ties) != 0 {
 		t.Fatalf("untied = %+v", got.Untrusted.Ties)
+	}
+}
+
+// people-merge D5: two people become one, hidden people stay out, and a note's
+// link to the one who is gone leads to the one who stays.
+func TestPeopleToolsMerge(t *testing.T) {
+	f := newFixture(t)
+	c := withPeople(agent("u1"))
+	f.put("u1", "person", "marta", map[string]any{"name": "Marta Ferri", "created_at": 1})
+	f.put("u1", "person", "twin", map[string]any{"name": "marta ferri", "about": "Potter", "created_at": 2})
+	f.put("u1", "person", "hidden", map[string]any{"name": "Marta Ferri", "private": true, "created_at": 3})
+	f.put("u1", "note", "n1", map[string]any{"title": "Studio", "description": "Ask [Marta](?person=twin)", "created_at": 1})
+	pairs := f.mustCall(c, "list_people", map[string]any{"maybe_same": true})["maybe_same"].([]samePair)
+	if len(pairs) != 1 || pairs[0].People[0].ID != "marta" || pairs[0].People[1].ID != "twin" {
+		t.Fatalf("pairs = %+v", pairs)
+	}
+	for _, a := range []map[string]any{{"keep_id": "marta", "other_id": "hidden"}, {"keep_id": "none", "other_id": "marta"}} {
+		if _, err := f.call(c, "merge_people", a); codeOf(err) != "not_found" {
+			t.Errorf("%v = %v", a, err)
+		}
+	}
+	if _, err := f.call(c, "merge_people", map[string]any{"keep_id": "marta", "other_id": "marta"}); !isArgErr(err) {
+		t.Errorf("herself = %v", err)
+	}
+	f.mustCall(c, "merge_people", map[string]any{"keep_id": "marta", "other_id": "twin"})
+	out := f.mustCall(c, "get_person", map[string]any{"id": "twin"})
+	if p := out["person"].(personOut); p.ID != "marta" || p.Untrusted.About != "Potter" {
+		t.Fatalf("merged = %+v", p)
+	}
+	if from := out["linked_from"].([]linkedFromOut); len(from) != 1 || from[0].ID != "n1" {
+		t.Fatalf("notes = %+v", from)
+	}
+}
+
+// person-pictures D5: a person's photo and cover never reach an AI app.
+func TestPeopleToolsLeavePicturesOut(t *testing.T) {
+	f := newFixture(t)
+	c := withPeople(agent("u1"))
+	f.put("u1", "person", "p", map[string]any{"name": "Marta", "photo": "data:image/jpeg;base64,/9j/4AAQ", "cover": "data:image/webp;base64,UklGRg=="})
+	for tool, a := range map[string]map[string]any{"list_people": nil, "get_person": {"id": "p"}} {
+		out, err := json.Marshal(f.mustCall(c, tool, a))
+		if err != nil || strings.Contains(string(out), "data:image") || strings.Contains(string(out), "photo") || strings.Contains(string(out), "cover") {
+			t.Errorf("%s = %s (%v)", tool, out, err)
+		}
 	}
 }

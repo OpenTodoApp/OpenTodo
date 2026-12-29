@@ -1,5 +1,5 @@
 {
-  "about": "Shared vectors for the Open Loops rules (OpenSpec change open-loops-method, design D3): web/src/lib/method/rules.ts and internal/digest WithoutNextAction both evaluate this file. Change them together. Projects carry flow_mode (OpenSpec change project-flow-modes): areas are never without a next action, and a sequential project offers one step at a time. Projects carry status (OpenSpec change project-review-cadence): a project in maintenance is never stalled or without a next action, its next action is still listed, and an unknown status reads as active. Projects carry no_next_action (OpenSpec change loop-next-structure): a project that needs no next action is never stalled or without a next action, its next action is still listed, and false reads as unset.",
+  "about": "Shared vectors for the Open Loops rules (OpenSpec change open-loops-method, design D3): web/src/lib/method/rules.ts and internal/digest WithoutNextAction both evaluate this file. Change them together. Projects carry flow_mode (OpenSpec change project-flow-modes): areas are never without a next action, and a sequential project offers one step at a time. Projects carry status (OpenSpec change project-review-cadence): a project in maintenance is never stalled or without a next action, its next action is still listed, and an unknown status reads as active. Projects carry no_next_action (OpenSpec change loop-next-structure): a project that needs no next action is never stalled or without a next action and has no next action listed (#3838), and false reads as unset.",
   "me": "me",
   "today": "2026-10-18",
   "now": 1792324800000,
@@ -615,7 +615,7 @@
       "roses": "ro1",
       "shed": null,
       "family": null,
-      "cards": "ca1",
+      "cards": null,
       "notes": null
     },
     "stalled": [

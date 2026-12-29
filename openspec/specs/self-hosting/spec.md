@@ -914,6 +914,44 @@ Before a release publishes the packages, a check SHALL install, upgrade from the
 - **WHEN** the arm64 `.rpm` of the server is missing from a release run's artifacts
 - **THEN** the release fails, naming the package, and nothing is published
 
+### Requirement: The setup token can come from a file
+
+The server SHALL accept the setup token from the file named by `OPENTODO_SETUP_TOKEN_FILE`, read when the first account is
+created, and SHALL refuse to start when both `OPENTODO_SETUP_TOKEN` and `OPENTODO_SETUP_TOKEN_FILE` are set. This touches no
+synced data, so it has no offline or convergence behaviour.
+
+#### Scenario: Written after start
+- **WHEN** OpenTodo starts with `OPENTODO_SETUP_TOKEN_FILE` pointing to a file that does not exist yet, and a companion writes a
+  token there a minute later
+- **THEN** the first account can be created only with that token
+
+#### Scenario: Wrong token
+- **WHEN** a first registration carries a token that is not the file's
+- **THEN** the server answers with `setup_token_invalid` and creates nothing
+
+#### Scenario: No file
+- **WHEN** the file is missing or empty
+- **THEN** the first account is guarded as when no token is configured
+
+#### Scenario: Both set
+- **WHEN** both settings are set
+- **THEN** the server does not start and says to set only one
+
+### Requirement: Helm chart Gateway API route
+The Helm chart SHALL offer an optional Gateway API `HTTPRoute` (`gateway.networking.k8s.io/v1`), off by default, that attaches to the Gateways named in `httpRoute.parentRefs` and sends every path of `httpRoute.hostnames` (none by default: every hostname of the Gateway's listener) to the OpenTodo Service. It SHALL need Gateway API v1.0 or later. It SHALL be usable instead of or beside the Ingress, and enabling it SHALL leave the Ingress and every other rendered manifest unchanged. Enabled without a parent Gateway, the chart SHALL refuse to render and name `httpRoute.parentRefs`. The chart SHALL NOT derive `OPENTODO_BASE_URL` from the route, since TLS ends at the Gateway. The route changes no data, so offline behaviour and convergence are unaffected.
+
+#### Scenario: Default install
+- **WHEN** the chart is installed with its default values
+- **THEN** it renders no `HTTPRoute`, and the same manifests as before the option existed
+
+#### Scenario: Route through a Gateway
+- **WHEN** the chart is installed with `httpRoute.enabled=true`, a parent Gateway `my-gateway` and the hostname `todo.example.com`
+- **THEN** an `HTTPRoute` attached to `my-gateway` sends `todo.example.com/` and every path below it to the Service on port 8080
+
+#### Scenario: No Gateway named
+- **WHEN** `httpRoute.enabled=true` is set without `httpRoute.parentRefs`
+- **THEN** `helm install` and `helm template` fail with a message naming `httpRoute.parentRefs`
+
 ### Requirement: Helm chart route labels
 The Helm chart SHALL add the labels in `httpRoute.labels` (none by default) to its Gateway API `HTTPRoute`, beside the chart's own labels. Without them, the rendered manifests SHALL be the same as before the option existed. The labels change no data, so offline behaviour and convergence are unaffected.
 

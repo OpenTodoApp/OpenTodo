@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/OpenTodoApp/opentodo/internal/e2ee"
 	"github.com/OpenTodoApp/opentodo/internal/persons"
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 )
@@ -20,7 +21,7 @@ import (
 // the open tasks with each, through /api/v1/people. They need a full-access
 // token: `read` and `agent` tokens never reach people here.
 
-const peopleUsage = "ot people\not people show <id|name>\not people add <name> [--phone N] [--email A] [--about text] [--remember text] [--birthday D] [--date \"What=D\"] [--gifts text] [--circle C] [--lives-in town] [--timezone Z] [--detail \"What=text\"] [--pin]\not people edit <id|name> [--name N] [--phone N] [--email A] [--about text] [--remember text] [--birthday D] [--date \"What=D\"] [--gifts text] [--circle C] [--lives-in town] [--timezone Z] [--detail \"What=text\"] [--pin|--unpin]\not people notes <id|name>\not people link <id|name> <task> [--waiting|--talk]\not people unlink <id|name> <task>\not people tie <id|name> <id|name> <what the second is to the first>\not people untie <id|name> <id|name>\not people delete <id|name> [--yes]\not people due\not people heard <id|name> [--on day]\not people circles\not people circle <name> [--every N|week|month|year|none] [--color #rrggbb] [--name N]\not people uncircle <name> [--yes]\not people contacts [text] --address A --user U [--add]"
+const peopleUsage = "ot people [--archived]\not people show <id|name>\not people add <name> [--phone N] [--email A] [--about text] [--remember text] [--birthday D] [--date \"What=D\"] [--gifts text] [--circle C] [--every N|week|month|year|none|circles] [--lives-in town] [--timezone Z] [--detail \"What=text\"] [--pin]\not people edit <id|name> [--name N] [--phone N] [--email A] [--about text] [--remember text] [--birthday D] [--date \"What=D\"] [--gifts text] [--circle C] [--every N|week|month|year|none|circles] [--lives-in town] [--timezone Z] [--detail \"What=text\"] [--died YYYY-MM-DD|YYYY|yes] [--pin|--unpin]\not people notes <id|name>\not people link <id|name> <task> [--waiting|--talk|--lent|--borrowed]\not people unlink <id|name> <task>\not people tie <id|name> <id|name> <what the second is to the first>\not people untie <id|name> <id|name>\not people same\not people merge <id|name> <id|name> [--yes]\not people archive <id|name> [--undo]\not people export [id|name] [-o people.vcf]\not people remind <id|name> [--day name] [--before days|--off]\not people delete <id|name> [--yes]\not people meetings [--on day]\not people due\not people heard <id|name> [--on day]\not people pause <id|name> [--until YYYY-MM-DD|N|week|month|year]\not people resume <id|name>\not people circles\not people circle <name> [--every N|week|month|year|none] [--color #rrggbb] [--name N]\not people uncircle <name> [--yes]\not people contacts [text] --address A --user U [--add] [--update]"
 
 var personFlags = []flagSpec{
 	{Name: "nickname", Type: "string", Description: "another name you call them by"},
@@ -32,9 +33,11 @@ var personFlags = []flagSpec{
 	{Name: "date", Type: "string_list", Description: "another day of the year, \"What it is=YYYY-MM-DD\" or MM-DD (repeatable; replaces the ones they have; empty for none)"},
 	{Name: "gifts", Type: "string", Description: "gift ideas"},
 	{Name: "circle", Type: "string_list", Description: "a circle they are in, by name (repeatable; replaces the ones they have; empty for none)"},
+	{Name: "every", Type: "string", Description: "how often to hear from them, whatever their circles say: a number of days, week, month, year or none; circles to go by their circles"},
 	{Name: "lives-in", Type: "string", Description: "the town they live in"},
 	{Name: "timezone", Type: "string", Description: "their time zone, such as Europe/Lisbon"},
 	{Name: "detail", Type: "string_list", Description: "a line of your own, \"Shoe size=42\" (repeatable; replaces the ones they have; empty for none)"},
+	{Name: "died", Type: "string", Description: "the day or year they died, or yes when you do not know it; empty for none"},
 	{Name: "pin", Type: "bool", Description: "keep them at the top of People"},
 	{Name: "unpin", Type: "bool", Description: "stop keeping them at the top"},
 }
@@ -56,10 +59,13 @@ type personRow struct {
 	Dates    json.RawMessage `json:"dates"`
 	Gifts    string          `json:"gifts"`
 	Pinned   bool            `json:"pinned"`
+	Archived bool            `json:"archived"`
 	LivesIn  string          `json:"lives_in"`
 	Timezone string          `json:"timezone"`
 	Details  json.RawMessage `json:"details"`
-	Raw      json.RawMessage `json:"-"`
+	// MergedIDs are the people merged into them: a note may still link to one.
+	MergedIDs []string        `json:"merged_ids"`
+	Raw       json.RawMessage `json:"-"`
 }
 
 func (p personRow) ways() []personWay {
@@ -87,14 +93,28 @@ func cmdPeople(a *App, ctx context.Context, g *globalFlags, args []string) error
 		return peopleLink(a, ctx, g, args[1:], "link")
 	case "unlink":
 		return peopleLink(a, ctx, g, args[1:], "unlink")
+	case "same":
+		return peopleSame(a, ctx, g, args[1:])
+	case "merge":
+		return peopleMerge(a, ctx, g, args[1:])
 	case "tie", "untie":
 		return peopleTie(a, ctx, g, args[1:], args[0])
+	case "archive":
+		return peopleArchive(a, ctx, g, args[1:])
+	case "export":
+		return peopleExport(a, ctx, g, args[1:])
 	case "delete", "rm":
 		return peopleDelete(a, ctx, g, args[1:])
+	case "remind":
+		return peopleRemind(a, ctx, g, args[1:])
+	case "meetings":
+		return peopleMeetings(a, ctx, g, args[1:])
 	case "due":
 		return peopleDue(a, ctx, g, args[1:])
 	case "heard":
 		return peopleHeard(a, ctx, g, args[1:])
+	case "pause", "resume":
+		return peoplePause(a, ctx, g, args[1:], args[0])
 	case "circles":
 		return peopleCircles(a, ctx, g, args[1:])
 	case "circle":
@@ -104,7 +124,7 @@ func cmdPeople(a *App, ctx context.Context, g *globalFlags, args []string) error
 	case "contacts":
 		return peopleContacts(a, ctx, g, args[1:])
 	}
-	return usageErr("unknown people command %q (expected list, show, add, edit, notes, link, unlink, tie, untie, delete, due, heard, circles, circle, uncircle or contacts)", args[0])
+	return usageErr("unknown people command %q (expected list, show, add, edit, notes, link, unlink, tie, untie, same, merge, archive, export, remind, delete, meetings, due, heard, pause, resume, circles, circle, uncircle or contacts)", args[0])
 }
 
 func (s *noteSession) people(ctx context.Context) ([]personRow, error) {
@@ -131,7 +151,7 @@ func (s *noteSession) personFrom(raw json.RawMessage) personRow {
 	var m map[string]any
 	if s.encrypted && json.Unmarshal(raw, &m) == nil {
 		id, _ := m["id"].(string)
-		for _, field := range []string{"name", "nickname", "about", "remember", "ways", "dates", "gifts", "lives_in", "timezone", "details"} {
+		for _, field := range e2ee.ContentFields["person"] {
 			v, ok := m[field].(string)
 			if !ok {
 				continue
@@ -169,12 +189,13 @@ func (s *noteSession) resolvePerson(ctx context.Context, ref string) (*personRow
 
 func peopleList(a *App, ctx context.Context, g *globalFlags, args []string) error {
 	fs := a.flagSet("people list", g)
+	archived := fs.Bool("archived", false, "the archived people instead")
 	pos, err := a.parse(g, fs, "people list", args)
 	if err != nil {
 		return a.helpOr("people", err)
 	}
 	if len(pos) != 0 {
-		return usageErr("usage: ot people")
+		return usageErr("usage: ot people [--archived]")
 	}
 	s, err := a.notesConnect(ctx, g)
 	if err != nil {
@@ -184,6 +205,7 @@ func peopleList(a *App, ctx context.Context, g *globalFlags, args []string) erro
 	if err != nil {
 		return err
 	}
+	rows = slices.DeleteFunc(rows, func(p personRow) bool { return p.Archived != *archived })
 	if g.json {
 		out := make([]json.RawMessage, len(rows))
 		for i, r := range rows {
@@ -219,7 +241,15 @@ type personTasks struct {
 	} `json:"open_tasks"`
 }
 
-var personGroups = []struct{ key, label string }{{"waiting", "Waiting on them"}, {"talk", "To talk about"}, {"about", "About them"}}
+// personGroupFlags are the groups `ot people link` can name; without one a task is about them.
+var personGroupFlags = []flagSpec{
+	{Name: "waiting", Type: "bool", Description: "the task waits on them (removes its assignees)"},
+	{Name: "talk", Type: "bool", Description: "something to talk about with them"},
+	{Name: "lent", Type: "bool", Description: "something of yours they have; completing the task says it is back"},
+	{Name: "borrowed", Type: "bool", Description: "something of theirs you have"},
+}
+
+var personGroups = []struct{ key, label string }{{"waiting", "Waiting on them"}, {"talk", "To talk about"}, {"about", "About them"}, {"lent", "Lent to them"}, {"borrowed", "Borrowed from them"}}
 
 // printPersonTasks prints the groups that hold a task; on an encrypted account
 // titles are decrypted where this machine can.
@@ -266,11 +296,7 @@ func (s *noteSession) meetings(ctx context.Context, id string, now time.Time) ([
 	if err != nil {
 		return nil, err
 	}
-	all := make([]opsync.Entity, len(rows))
-	for i, r := range rows {
-		_ = json.Unmarshal(r.Raw, &all[i])
-	}
-	book, out := persons.New(all, nil), []eventRow{}
+	book, out := bookOf(rows), []eventRow{}
 	for _, e := range page.Events {
 		if len(out) == maxMeetings {
 			break
@@ -281,6 +307,14 @@ func (s *noteSession) meetings(ctx context.Context, id string, now time.Time) ([
 		out = append(out, e)
 	}
 	return out, nil
+}
+
+func bookOf(rows []personRow) *persons.Book {
+	all := make([]opsync.Entity, len(rows))
+	for i, r := range rows {
+		_ = json.Unmarshal(r.Raw, &all[i])
+	}
+	return persons.New(all, nil)
 }
 
 func peopleShow(a *App, ctx context.Context, g *globalFlags, args []string) error {
@@ -404,6 +438,17 @@ func peopleSave(a *App, ctx context.Context, g *globalFlags, args []string, verb
 			body[strings.ReplaceAll(f.Name, "-", "_")] = strings.TrimSpace(*v)
 		}
 	})
+	if died, given := body["died"].(string); given {
+		delete(body, "died")
+		if body["died_on"] = strings.ToLower(died); !persons.DiedOK(strings.ToLower(died)) {
+			return usageErr("invalid --died %q: use YYYY-MM-DD, a year, or yes when you do not know it", died)
+		}
+	}
+	if every, given := body["every"].(string); given {
+		if body["every"], err = ownRhythm(every); err != nil {
+			return err
+		}
+	}
 	var birthday *string
 	if _, given := body["birthday"]; given {
 		delete(body, "birthday")
@@ -496,18 +541,25 @@ func replaceWays(ways []personWay, kind string, values []string) []personWay {
 
 func peopleLink(a *App, ctx context.Context, g *globalFlags, args []string, verb string) error {
 	fs := a.flagSet("people "+verb, g)
-	waiting, talk := new(bool), new(bool)
+	var in [4]bool
 	if verb == "link" {
-		fs.BoolVar(waiting, "waiting", false, "the task waits on them (removes its assignees)")
-		fs.BoolVar(talk, "talk", false, "something to talk about with them")
+		for i, f := range personGroupFlags {
+			fs.BoolVar(&in[i], f.Name, false, f.Description)
+		}
 	}
 	pos, err := a.parse(g, fs, "people "+verb, args)
 	if err != nil {
 		return a.helpOr("people", err)
 	}
-	if len(pos) != 2 || *waiting && *talk {
+	group, groups := "about", 0
+	for i, on := range in {
+		if on {
+			group, groups = personGroupFlags[i].Name, groups+1
+		}
+	}
+	if len(pos) != 2 || groups > 1 {
 		if verb == "link" {
-			return usageErr("usage: ot people link <id|name> <task> [--waiting|--talk]")
+			return usageErr("usage: ot people link <id|name> <task> [--waiting|--talk|--lent|--borrowed]")
 		}
 		return usageErr("usage: ot people unlink <id|name> <task>")
 	}
@@ -529,13 +581,6 @@ func peopleLink(a *App, ctx context.Context, g *globalFlags, args []string, verb
 	}
 	method, body := http.MethodDelete, any(nil)
 	if verb == "link" {
-		group := "about"
-		switch {
-		case *waiting:
-			group = "waiting"
-		case *talk:
-			group = "talk"
-		}
 		method, body = http.MethodPut, map[string]any{"group": group}
 	}
 	a.target(pos[1], t.ID, t.Title, verb+"ed")

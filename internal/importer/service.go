@@ -13,9 +13,11 @@ import (
 	"time"
 
 	"github.com/OpenTodoApp/opentodo/internal/blobs"
+	"github.com/OpenTodoApp/opentodo/internal/defaultreminder"
 	"github.com/OpenTodoApp/opentodo/internal/ids"
 	"github.com/OpenTodoApp/opentodo/internal/store"
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
+	"github.com/OpenTodoApp/opentodo/internal/zoned"
 )
 
 // Job statuses.
@@ -225,7 +227,7 @@ func (s *Service) prepare(ctx context.Context, uid string, data []byte, opts Opt
 func (s *Service) loadState(ctx context.Context, uid, profile string) (*State, error) {
 	st := &State{Remembered: map[string][]string{}, UserID: uid}
 	for kind, dst := range map[string]*[]opsync.Entity{KindProject: &st.Projects, KindLabel: &st.Labels, KindTask: &st.Tasks,
-		KindSection: &st.Sections, KindReminder: &st.Reminders, KindView: &st.Views, KindRule: &st.Rules, KindUserPrefs: &st.UserPrefs, KindAttachment: &st.Attachments, KindTimeEntry: &st.TimeEntries, KindPlace: &st.Places, KindField: &st.Fields, KindReview: &st.Review, KindProjectPrefs: &st.ProjectPrefs, KindNote: &st.Notes, KindTheme: &st.Themes, KindObjective: &st.Objectives, KindMemory: &st.Memory, KindPerson: &st.People, KindPersonLink: &st.PersonLinks, KindCircle: &st.Circles, KindPersonTie: &st.PersonTies} {
+		KindSection: &st.Sections, KindReminder: &st.Reminders, KindView: &st.Views, KindRule: &st.Rules, KindUserPrefs: &st.UserPrefs, KindAttachment: &st.Attachments, KindTimeEntry: &st.TimeEntries, KindPlace: &st.Places, KindField: &st.Fields, KindReview: &st.Review, KindProjectPrefs: &st.ProjectPrefs, KindNote: &st.Notes, KindTheme: &st.Themes, KindObjective: &st.Objectives, KindMemory: &st.Memory, KindPerson: &st.People, KindPersonLink: &st.PersonLinks, KindCircle: &st.Circles, KindPersonTie: &st.PersonTies, KindPersonTouch: &st.PersonTouches} {
 		list, err := s.sync.List(ctx, uid, kind, true)
 		if err != nil {
 			return nil, err
@@ -630,7 +632,7 @@ func (s *Service) Undo(ctx context.Context, uid, id string) (*Job, error) {
 	if err != nil {
 		return nil, err
 	}
-	undoKinds := []string{KindHabitTally, KindComment, KindAttachment, KindTimeEntry, KindReminder, KindTask, KindNote, KindField, KindSection, KindProject, KindLabel, KindView, KindRule, KindPlace, KindTheme, KindObjective, KindMemory, KindPersonLink, KindPersonTie, KindCircle, KindPerson}
+	undoKinds := []string{KindHabitTally, KindComment, KindAttachment, KindTimeEntry, KindReminder, KindTask, KindNote, KindField, KindSection, KindProject, KindLabel, KindView, KindRule, KindPlace, KindTheme, KindObjective, KindMemory, KindPersonLink, KindPersonTie, KindPersonTouch, KindCircle, KindPerson}
 	created := map[string]map[string]bool{}
 	for _, k := range undoKinds {
 		created[k] = map[string]bool{}
@@ -737,4 +739,88 @@ func (s *Service) Items(ctx context.Context, uid, id string) ([]Item, error) {
 		err = row.Scan(&it.SourceID, &it.Entity, &it.EntityID, &it.Action)
 		return it, err
 	}, `SELECT source_id, entity, entity_id, action FROM import_items WHERE job_id = ? ORDER BY rowid`, id)
+}
+
+// AddDefaultReminders gives the tasks one of the user's imports created the
+// person's default reminder, where they have none and never had one
+// (import-default-reminders D3), through the op log, in the time zone the
+// import used. A firing time already past is added dismissed, so nothing is
+// notified. It returns how many tasks got one; running it again adds none.
+func (s *Service) AddDefaultReminders(ctx context.Context, uid, id string) (int, error) {
+	job, err := s.Job(ctx, uid, id)
+	if err != nil {
+		return 0, err
+	}
+	if job.Status != StatusDone && job.Status != StatusFailed {
+		return 0, nil
+	}
+	if err := s.acquire(uid, id); err != nil {
+		return 0, err
+	}
+	defer s.release(uid)
+	created, err := store.AppendRows(ctx, s.db, []string{}, func(row store.Scanner) (eid string, err error) {
+		err = row.Scan(&eid)
+		return eid, err
+	}, `SELECT entity_id FROM import_items WHERE job_id = ? AND entity = ? AND action = 'created'`, id, KindTask)
+	if err != nil {
+		return 0, err
+	}
+	taskIDs := map[string]bool{}
+	for _, eid := range created {
+		taskIDs[eid] = true
+	}
+	prefsRow, err := s.sync.Get(ctx, uid, KindUserPrefs, "me")
+	if err != nil {
+		return 0, err
+	}
+	prefs := defaultreminder.ReadPrefs(prefsRow)
+	if len(taskIDs) == 0 || !prefs.Set() {
+		return 0, nil
+	}
+	tasks, err := s.sync.List(ctx, uid, KindTask, true)
+	if err != nil {
+		return 0, err
+	}
+	reminders, err := s.sync.List(ctx, uid, KindReminder, true)
+	if err != nil {
+		return 0, err
+	}
+	loc, err := zoned.Load(job.Options.TimeZone)
+	if err != nil {
+		loc = time.UTC
+	}
+	plan := PlanDefaultReminders(uid, taskIDs, entityRows(tasks), entityRows(reminders), prefs, loc, s.now().UnixMilli())
+	written := map[string]bool{}
+	for start := 0; start < len(plan.Changes); start += opsync.MaxOpsPerRequest {
+		end := min(start+opsync.MaxOpsPerRequest, len(plan.Changes))
+		ts := s.opTS()
+		ops := make([]opsync.Op, 0, end-start)
+		for _, c := range plan.Changes[start:end] {
+			ops = append(ops, opsync.Op{ID: s.newID(), Entity: KindReminder, EntityID: c.ReminderID, Field: c.Field, Value: c.Value, TS: ts, Device: Device})
+			written[c.ReminderID] = true
+		}
+		res, err := s.sync.ApplyStrict(ctx, uid, ops)
+		if err != nil {
+			return 0, err
+		}
+		if res.Applied > 0 {
+			s.sync.NotifyApplied(res, Device)
+		}
+	}
+	// Undoing the import removes them with its tasks.
+	for rid := range written {
+		if _, err := s.db.ExecContext(ctx, `INSERT OR IGNORE INTO import_items(job_id,source_id,entity,entity_id,action) VALUES(?,?,?,?,?)`,
+			id, "", KindReminder, rid, "created"); err != nil {
+			return 0, err
+		}
+	}
+	return plan.Tasks, nil
+}
+
+func entityRows(list []opsync.Entity) []map[string]json.RawMessage {
+	out := make([]map[string]json.RawMessage, len(list))
+	for i, e := range list {
+		out[i] = e
+	}
+	return out
 }

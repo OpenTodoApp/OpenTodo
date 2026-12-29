@@ -552,3 +552,54 @@ The layout is an additive field of the user's preferences row, a setting and nev
 #### Scenario: Older client
 - **WHEN** a client that predates this change syncs a stored layout
 - **THEN** it shows its own layout and keeps the field unchanged
+
+### Requirement: API clients read the favourites
+`GET /api/v1/me` SHALL carry `favourites`, the account's stored favourites as a list of `kind:id` entries in the user's order, each entry once, and an empty list when there are none. Entries of an unknown kind or whose item is missing, archived or deleted SHALL be included as stored, so the client decides what it can show. The field is read-only here; the preference is written through sync like every preference. A token limited to chosen workspaces SHALL NOT receive the field, since an entry can name an item outside them.
+
+#### Scenario: Pinned items
+- **WHEN** the user pinned a project and then a label on any device and a REST client calls `GET /api/v1/me`
+- **THEN** the answer carries `favourites` with the project's entry followed by the label's
+
+#### Scenario: Nothing pinned
+- **WHEN** the account has no favourites
+- **THEN** the answer carries an empty `favourites` list
+
+#### Scenario: Limited token
+- **WHEN** a token limited to one workspace calls `GET /api/v1/me`
+- **THEN** the answer has no `favourites` field
+
+### Requirement: Priority circles preference
+
+Settings → Appearance SHALL offer a personal **Priority circles** preference with **Filled** and **Outline only**. The same choice SHALL apply to open-task completion circles in desktop and phone task lists, including cards, and task details. **Filled** SHALL use a stronger fill for P1 and a lighter fill for P2. **Outline only** SHALL leave both centres empty. Both modes SHALL retain the blue P3 outline, neutral P4 outline and the completed check style. The preference SHALL apply offline and converge by last-writer-wins on the account's devices.
+
+#### Scenario: An existing account
+
+- **WHEN** the stored preference is absent or unrecognised
+- **THEN** Filled is selected and P1 and P2 use their respective fills
+
+#### Scenario: Select Outline only
+
+- **WHEN** the user chooses Outline only
+- **THEN** desktop and phone lists and the task details reflect it without changing task priorities or completion state
+
+#### Scenario: Switch offline
+
+- **WHEN** the user changes the setting offline and reloads the app
+- **THEN** the selected value remains in effect and syncs with the other devices after reconnecting
+
+#### Scenario: Conflicting changes
+
+- **WHEN** two devices change the preference independently
+- **THEN** the latest operation by the account's normal ordering wins on both
+
+### Requirement: Task completion sound preference
+
+Settings → Appearance → Theme and density SHALL offer a keyboard-accessible **Task completion sound** switch beside **Haptic feedback** when both controls are available. Sound SHALL be off for new and existing accounts unless explicitly enabled. The switch SHALL be independent of haptics and Focus alerts. An explicit on/off preference SHALL take effect locally while offline and sync to the user's other devices with last-writer-wins. Missing or unknown values SHALL read as off without a corrective write.
+
+#### Scenario: First use
+- **WHEN** the user opens Appearance with no saved value on a device that supports completion sound
+- **THEN** the sound switch is off and toggling it does not change Haptic feedback or any Focus option
+
+#### Scenario: Opt in offline
+- **WHEN** the user enables the sound offline and the devices later sync
+- **THEN** the active device uses the preference immediately and the latest explicit preference wins on the user's other devices

@@ -1434,3 +1434,144 @@ The parser SHALL read a project word (English `project`, or its bundled equivale
 #### Scenario: Dates and now after it
 - **WHEN** it is 16:05 on 2026-10-09 and the user enters `Call the bank project Home tomorrow`, or `Call Anna now project Home`
 - **THEN** the first is due 2026-10-10 and the second today at 16:05, both in project Home with their words out of the title
+
+### Requirement: Dotted time after a date
+A dotted time `H.MM` (hours 0 to 23, minutes 00 to 59) directly after a date phrase SHALL set the due time, as `H:MM` does, without an "at" word. Elsewhere a dotted number SHALL keep today's rule: it is a time only after an "at" word or with an hour word, and otherwise stays in the title. The TypeScript parser and the Go port SHALL agree on shared vectors.
+
+#### Scenario: After a date
+- **WHEN** it is 10:00 on 2026-10-09 and the user enters `Task XYZ today 17.00`
+- **THEN** the title is `Task XYZ` and the task is due `{date: "2026-10-09", time: "17:00"}`
+
+#### Scenario: After tomorrow
+- **WHEN** the user enters `Call mum tomorrow 9.30` on 2026-10-09
+- **THEN** the title is `Call mum` and the task is due `{date: "2026-10-10", time: "09:30"}`
+
+#### Scenario: A dotted number elsewhere
+- **WHEN** the user enters `Buy 2.50 milk` or `Read chapter 4.20 tomorrow`
+- **THEN** `2.50` and `4.20` stay in the title, and the second task is due tomorrow without a time
+
+### Requirement: Danish natural-language capture
+Quick Add SHALL offer Danish independently of the interface language and retain English as an active fallback. When Danish is active, both web and Go SHALL read Danish date, time, recurrence, reminder and deadline phrases locally.
+
+#### Scenario: Danish date and half-hour
+- **WHEN** today is 2026-10-09 and a user types `Ring i morgen kl. halv 4` with Danish active
+- **THEN** the title is `Ring` and the task is due on 2026-10-10 at 03:30
+
+#### Scenario: Dotted times and recurrence intervals
+- **WHEN** a user types `Mød i morgen kl. 9.30 om aftenen` with Danish active
+- **THEN** the title is `Mød` and the task is due tomorrow at 21:30
+- **WHEN** a user types `Gør rent hver 2. uge` with Danish active
+- **THEN** the title is `Gør rent` and the recurrence is `every 2 weeks`
+
+#### Scenario: Danish recurrence and reminder
+- **WHEN** a user types `Ring hver fredag kl. 15 mind mig 30 minutter før` with Danish active
+- **THEN** the title is `Ring`, the recurrence is `every friday`, and a reminder is set 30 minutes before the due time
+
+#### Scenario: Danish deadline
+- **WHEN** today is 2026-10-09 and a user types `Send rapport senest 12. november` with Danish active
+- **THEN** the title is `Send rapport`, the deadline is 2026-11-12, and there is no due date
+
+#### Scenario: Plain title and English fallback
+- **WHEN** a user types `Se klippet Halv 4 igen` with Danish active
+- **THEN** the title stays as typed and no date is set
+- **WHEN** the user types `Ring tomorrow` with Danish active
+- **THEN** the title is `Ring` and its due date is tomorrow
+
+### Requirement: A calendar in quick add on the web
+While recognition is on, quick add on the web SHALL offer the date picker of "Quick add tools on a phone": in the quick-add palette, editing the **When** row (a click, or Tab on the highlighted row) SHALL open it under the rows; in quick add in a list, a calendar button beside the field SHALL open it under the line. The picker SHALL offer quick dates, a month calendar, times and Clear, SHALL write a picked day (and time) into the line as words the parser reads back as exactly that date, replacing the line's existing due date and any other words of the When field (`someday`, `this week`, `evening`), and SHALL remove that date on Clear, exactly as on the phone. Escape SHALL close the open picker before anything else, keeping the field focused and the quick add open. A click in the picker SHALL keep the focus in the field; its controls SHALL be reachable with the keyboard. Typing a date SHALL keep working as before. The picker writes only the line, so it has no offline or convergence behaviour of its own.
+
+#### Scenario: Pick from the palette
+- **WHEN** the user types `Call the plumber` in the quick-add palette, clicks the When row and picks tomorrow
+- **THEN** the line reads `Call the plumber tomorrow`, the When row shows tomorrow and the field keeps focus
+
+#### Scenario: Pick from a list
+- **WHEN** the user types `Call the plumber` in a list's quick add, opens the calendar beside the field and picks a day three days on
+- **THEN** the line ends with that day's words and adding saves the task due that day
+
+#### Scenario: Someday replaced by a day
+- **WHEN** the palette's line reads `Call the plumber someday` and the user picks tomorrow from the When row
+- **THEN** the line reads `Call the plumber tomorrow` and the task is saved with the title `Call the plumber`
+
+#### Scenario: Escape closes the picker first
+- **WHEN** the picker is open in the palette and the user presses Escape
+- **THEN** the picker closes, the field keeps focus and the palette stays open
+
+#### Scenario: Recognition off
+- **WHEN** recognition is off in the quick-add settings
+- **THEN** no calendar button is shown and the When row does not open a picker
+
+### Requirement: A started token nothing is picked for
+When a field control of quick add (a field button beside a list's field, a row of the command bar's Add mode, a tool or placeholder chip of the phone's sheet) has started a token at the end of the line, and the line still ends with exactly that bare token, the token SHALL be removed again, leaving the line as it was before the control was used, when the user presses Escape, the field loses focus, another field control is used, or the task is added; the added task SHALL NOT carry the bare token in its title. Escape that removes the token SHALL keep the field focused and the surface around it open. Once anything is typed or picked after the token, or when the user typed the bare token themselves, it SHALL stay. Only the line changes, so the requirement has no offline or convergence behaviour of its own.
+
+#### Scenario: Escape after Project
+- **WHEN** the user types `Buy primer` in a list's quick add, clicks Project and presses Escape
+- **THEN** the line reads `Buy primer`, the project suggestions are closed and the field keeps focus
+
+#### Scenario: Another field
+- **WHEN** the user types `Buy primer`, clicks Project and then Priority
+- **THEN** the line reads `Buy primer p` and the priority levels are listed
+
+#### Scenario: Leaving the field
+- **WHEN** the user types `Buy primer`, clicks Priority and then clicks elsewhere on the page
+- **THEN** the line reads `Buy primer`
+
+#### Scenario: Adding without a pick
+- **WHEN** the user types `Buy primer`, clicks Label and presses the add button without picking a label
+- **THEN** the task "Buy primer" is added with no label
+
+#### Scenario: A token typed by hand
+- **WHEN** the user types `Buy primer #` and presses Escape
+- **THEN** the line still reads `Buy primer #`
+
+### Requirement: Latvian capture without interface translation
+The parser SHALL bundle Latvian independently of interface catalogs. It SHALL activate Latvian for a browser preference such as lv-LV or a device quick-add override containing lv, retain English, and offer the native name Latviešu in quick-add settings without offering Latvian as an interface language. Parsing SHALL work offline and store resolved task values through the existing operation and convergence rules.
+
+#### Scenario: Latvian browser with English interface
+- **WHEN** the interface is English, browser preferences include lv-LV, and the line is Zvanīt rīt plkst. 15:30
+- **THEN** the title is Zvanīt and the due date is tomorrow at 15:30, without a network request
+
+#### Scenario: Explicit device override
+- **WHEN** the browser prefers English and the quick-add override is lv
+- **THEN** Latvian and English are active and Latvian numeric dates use day-month unless date preferences override it
+
+#### Scenario: Latvian is inactive
+- **WHEN** only English is active and the line is Zvanīt rīt
+- **THEN** the line remains the title with no parsed due date
+
+#### Scenario: Repeat and reminder parity
+- **WHEN** the shared Latvian vectors are parsed by TypeScript and Go with the same reference date and languages
+- **THEN** both produce identical dates, canonical English recurrence rules, reminders and deadlines
+
+#### Scenario: Names and dates stay literal when quoted
+- **WHEN** the line is Izlasīt "Rīt"
+- **THEN** the title is Izlasīt Rīt and no due date is set
+
+#### Scenario: Dotted intervals with a weekday
+- **WHEN** today is 2026-12-02 and the line is Uzinstalēt atjauninājumu klāsterī katru 2. nedēļu pirmdienā
+- **THEN** the title is Uzinstalēt atjauninājumu klāsterī, the first date is 2026-12-07, and the task repeats every two weeks on Mondays
+- **AND** missing diacritics in nedeļu produce the same result
+
+#### Scenario: An explicit start date retains the recurrence weekday
+- **WHEN** today is 2026-12-02 and the line is Pārbaudīt klāsteri rīt katru 2. nedēļu pirmdienā
+- **THEN** the due date is 2026-12-03 and the stored rule is every 2 weeks on monday
+
+#### Scenario: Every-other weeks retain their weekdays
+- **WHEN** today is 2026-12-02 and the line is Darīt rīt katru otro nedēļu pirmdienā un piektdienā
+- **THEN** the title is Darīt, the due date is 2026-12-03, and the stored rule is every 2 weeks on monday, friday
+
+#### Scenario: A deadline prefix before a timed date
+- **WHEN** the line is Darīt līdz pirmdienai plkst. 15:30
+- **THEN** the title is Darīt and Monday at 15:30 is the due date and time, with no deadline
+
+#### Scenario: Someday in Latvian
+- **WHEN** the line is Iemācīties burāt kaut kad with Latvian active
+- **THEN** the title is Iemācīties burāt and the task is parked in Someday
+- **AND** if the line also contains rīt, the task is due tomorrow and kaut kad stays in the title instead
+
+#### Scenario: Monthly ordinal dates stay monthly
+- **WHEN** the Latvian line ends with katru 2. or katru 2. pirmdienu mēnesī
+- **THEN** the rules remain every 2nd and every 2nd monday respectively, not two-day or two-week intervals
+
+#### Scenario: Existing offline creation and sync
+- **WHEN** a Latvian line is parsed offline and the user saves it
+- **THEN** the existing task writer stores resolved fields locally through ops and syncs those fields on reconnect, without parsing the original line again

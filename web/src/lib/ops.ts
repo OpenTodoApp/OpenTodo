@@ -7,7 +7,8 @@ import { dueToInstant, hhmmOf, logicalToday, todayISO } from './dates'
 import { resolveReminder, type ReminderPhrase } from './nlp/reminders'
 import { CLOCK_OFFSET_META, HLC_META, hlcLast, hlcNow, hlcReceive, hlcSeed, hlcSeedOffset, wins } from './hlc'
 import { compatibleRule, firstOccurrence, parseRule } from './recurrence'
-import { deadlineFireAt, relativeFireAt } from './reminderTime'
+import { relativeFireAt } from './reminderTime'
+import { followerFirings, hasOwnDate, type Root, type TaskReader } from './reminderSource'
 import { defaultReminderChanges } from './defaultReminder'
 import { withPersonLinks } from './personLinks'
 import { withSectorClears } from './sectorWrites'
@@ -17,7 +18,7 @@ import { memberSet } from './rotation'
 import { descendants, isDescendant } from './tree'
 import { completesParentWithLast, keepsOpenSubtasks } from './subtasks'
 import { GAP } from './ordering'
-import { ENTITIES, type Clock, type Attachment, type Comment, type Entity, type FieldDef, type Form, type Goal, type GoalLink, type GoalMetricEntry, type Person, type PersonLink, type PersonTie, type Circle, type Label, type Op, type Origin, type Place, type Project, type Rule, type Frame, type CustomTheme, type MemoryItem, type Objective, type Note, type Slot, type TaskLocation, type ProjectPrefs, type Reminder, type Resurface, type Review, type Section, type Task, type TimeEntry, type HabitTally, type UserPrefs, type View } from './types'
+import { ENTITIES, type Clock, type Attachment, type Comment, type Entity, type FieldDef, type Form, type Goal, type GoalLink, type GoalMetricEntry, type Person, type PersonLink, type PersonTie, type PersonTouch, type Circle, type Label, type Op, type Origin, type Place, type Project, type Rule, type Frame, type CustomTheme, type MemoryItem, type Objective, type Note, type Slot, type TaskLocation, type ProjectPrefs, type Reminder, type Resurface, type Review, type Section, type Task, type TimeEntry, type HabitTally, type UserPrefs, type View } from './types'
 import { recordActivity, type RecordInput } from './activity'
 import { isRequest } from './requests'
 import { DOC_FIELDS, DocTooLargeError, isDocField, loadRichText, MAX_DOC_CHARS, MAX_DOC_CHARS_ENCRYPTED, MAX_TEXT_VALUE, NOTE_ENTITIES, fitsTextValue, textValueBytes, type RichText } from './docfields'
@@ -116,6 +117,7 @@ export const PERSON_DEFAULTS: Omit<Person, 'id' | '_clock'> = OP_DEFAULTS.person
 export const PERSON_LINK_DEFAULTS: Omit<PersonLink, 'id' | '_clock'> = OP_DEFAULTS.person_link
 /** A tie between two people (people-orbit D1): no kind, so never shown, until its ops arrive. */
 export const PERSON_TIE_DEFAULTS: Omit<PersonTie, 'id' | '_clock'> = OP_DEFAULTS.person_tie
+export const PERSON_TOUCH_DEFAULTS: Omit<PersonTouch, 'id' | '_clock'> = OP_DEFAULTS.person_touch
 /** A circle of people (people-in-touch D1): no name, so never listed, until its ops arrive. */
 export const CIRCLE_DEFAULTS: Omit<Circle, 'id' | '_clock'> = OP_DEFAULTS.circle
 /** A resurface row (notes-resurface D1): never decided on. */
@@ -127,7 +129,7 @@ export const DEFAULTS: Record<Entity, Record<string, unknown>> = {
   project: PROJECT_DEFAULTS, task: TASK_DEFAULTS, label: LABEL_DEFAULTS, view: VIEW_DEFAULTS, reminder: REMINDER_DEFAULTS, section: SECTION_DEFAULTS,
   comment: COMMENT_DEFAULTS, project_prefs: PROJECT_PREFS_DEFAULTS, user_prefs: USER_PREFS_DEFAULTS, attachment: ATTACHMENT_DEFAULTS, field: FIELD_DEFAULTS,
   review: REVIEW_DEFAULTS, time_entry: TIME_ENTRY_DEFAULTS, place: PLACE_DEFAULTS, rule: RULE_DEFAULTS, frame: FRAME_DEFAULTS, slot: SLOT_DEFAULTS, note: NOTE_DEFAULTS, theme: THEME_DEFAULTS, objective: OBJECTIVE_DEFAULTS, memory: MEMORY_DEFAULTS, habit_tally: HABIT_TALLY_DEFAULTS, form: FORM_DEFAULTS,
-  goal: GOAL_DEFAULTS, goal_link: GOAL_LINK_DEFAULTS, goal_metric_entry: GOAL_METRIC_ENTRY_DEFAULTS, resurface: RESURFACE_DEFAULTS, person: PERSON_DEFAULTS, person_link: PERSON_LINK_DEFAULTS, circle: CIRCLE_DEFAULTS, person_tie: PERSON_TIE_DEFAULTS,
+  goal: GOAL_DEFAULTS, goal_link: GOAL_LINK_DEFAULTS, goal_metric_entry: GOAL_METRIC_ENTRY_DEFAULTS, resurface: RESURFACE_DEFAULTS, person: PERSON_DEFAULTS, person_link: PERSON_LINK_DEFAULTS, circle: CIRCLE_DEFAULTS, person_tie: PERSON_TIE_DEFAULTS, person_touch: PERSON_TOUCH_DEFAULTS,
 }
 
 /**
@@ -756,29 +758,57 @@ export async function foldNote(entityOrTaskId: string, id?: string): Promise<boo
  * firing times from the same edit. `fire_at` is always written, even when unchanged,
  * for that reason; a firing that moved also clears delivered/dismissed state.
  * Deadline reminders (OpenSpec change `deadlines`, design D5) follow `deadline`
- * the same way and ignore `due`.
+ * the same way and ignore `due`. A subtask without the date of its own counts from
+ * the nearest task above with it (subtask-reminders-follow-parent), so a change to a
+ * task's date moves the reminders of the subtasks below it that have none, and a
+ * subtask moved under another parent follows its new one.
  */
 async function reminderFollowUps(changes: Change[]): Promise<Change[]> {
-  const out: Change[] = []
+  const overlay = new Map<string, Record<string, unknown>>()
+  for (const c of changes) if (c.entity === 'task') overlay.set(c.entityId, { ...overlay.get(c.entityId), ...c.patch })
+  const touched = changes.filter((c) => c.entity === 'task' && ('due' in c.patch || 'deadline' in c.patch || 'parent_id' in c.patch))
+  if (!touched.length) return []
+  const reader: TaskReader = {
+    task: async (id) => {
+      const row = await db.tasks.get(id)
+      const p = overlay.get(id)
+      if (!row && !p) return undefined
+      return { ...(row ?? { id, parent_id: null, due: null, deadline: null }), ...p, id } as Task
+    },
+    children: async (id) => {
+      const out = new Map<string, Task>()
+      for (const row of await db.tasks.where('parent_id').equals(id).toArray()) {
+        const t = { ...row, ...overlay.get(row.id) } as Task
+        if (t.parent_id === id && !t.deleted_at) out.set(t.id, t)
+      }
+      for (const [oid, p] of overlay) {
+        if (p.parent_id !== id || out.has(oid)) continue
+        const t = await reader.task(oid)
+        if (t && !t.deleted_at) out.set(oid, t)
+      }
+      return [...out.values()]
+    },
+  }
+  const roots: Root[] = []
+  for (const { entityId, patch } of touched) {
+    const task = await reader.task(entityId)
+    for (const kind of ['relative', 'deadline'] as const) {
+      // Its own date changed, or it moved under another parent while it has none.
+      if ((kind === 'relative' ? 'due' : 'deadline') in patch || ('parent_id' in patch && task && !hasOwnDate(task, kind))) roots.push({ id: entityId, kind })
+    }
+  }
   // A reminder whose firing time the batch already writes (a default reminder
   // switching kind, default-reminders D5) keeps that value.
   const written = new Set(changes.filter((c) => c.entity === 'reminder' && 'fire_at' in c.patch).map((c) => c.entityId))
-  for (const { entity, entityId, patch } of changes) {
-    if (entity !== 'task' || !('due' in patch || 'deadline' in patch)) continue
-    const reminders = await db.reminders.where('task_id').equals(entityId).toArray()
-    for (const r of reminders) {
-      if (r.deleted_at || written.has(r.id)) continue
-      let fireAt: number | null
-      if (r.kind === 'relative' && 'due' in patch) fireAt = relativeFireAt((patch.due ?? null) as Task['due'], r.offset_minutes)
-      else if (r.kind === 'deadline' && 'deadline' in patch) fireAt = deadlineFireAt((patch.deadline ?? null) as string | null, r.offset_minutes)
-      else continue
-      const p: Record<string, unknown> = { fire_at: fireAt }
-      if (fireAt !== r.fire_at) {
-        if (r.delivered_at !== null) p.delivered_at = null
-        if (r.dismissed_at !== null) p.dismissed_at = null
-      }
-      out.push({ entity: 'reminder', entityId: r.id, patch: p })
+  const out: Change[] = []
+  for (const { reminder: r, fireAt } of await followerFirings(roots, reader)) {
+    if (written.has(r.id)) continue
+    const p: Record<string, unknown> = { fire_at: fireAt }
+    if (fireAt !== r.fire_at) {
+      if (r.delivered_at !== null) p.delivered_at = null
+      if (r.dismissed_at !== null) p.dismissed_at = null
     }
+    out.push({ entity: 'reminder', entityId: r.id, patch: p })
   }
   return out
 }

@@ -44,11 +44,15 @@ Below 768 px, Upcoming in the phone UI SHALL show the next seven days, from tomo
 - **THEN** the day is marked, "Nothing planned" shows under the strip and the list does not move
 
 ### Requirement: The look of the phone lists
-Below 768 px every phone list SHALL draw a soft light of the accent behind its title that fades before the first rows, and its bar at the top SHALL be clear until the title has scrolled away and then frosted with its hairline. A card of phone rows, a tile and the task page's cards and the date sheet's groups SHALL have the phone card radius (16 px). The light SHALL NOT print. Presentation only.
+Below 768 px every phone list SHALL draw a soft light of the accent behind its title that rises from the canvas under the status bar and fades before the first rows, so no edge shows where the status bar ends, and its bar at the top SHALL be clear until the title has scrolled away and then frosted with its hairline. The native lists of the phone apps SHALL draw the light the same way. A card of phone rows, a tile and the task page's cards and the date sheet's groups SHALL have the phone card radius (16 px). The light SHALL NOT print. Presentation only.
 
 #### Scenario: The title in the light
 - **WHEN** Today is open at the top on a phone, in the light or the dark theme
 - **THEN** a wash of the accent shows behind the title and is gone before the first group, and the bar at the top has no hairline
+
+#### Scenario: No line under the status bar
+- **WHEN** Inbox, Today or Upcoming is open at the top on a phone with a status bar, with OpenTodo's theme or one of the user's own
+- **THEN** the colour right under the status bar is the canvas, and the light grows from it behind the title
 
 #### Scenario: Scrolled away
 - **WHEN** the user scrolls Today until its title has left the screen
@@ -74,7 +78,7 @@ On a phone Today's header SHALL show the menu button and one menu, with the list
 - **THEN** its row says "Yesterday 09:30" in the danger tone
 
 ### Requirement: A quieter Today and Upcoming on a phone
-On a phone Today SHALL show the Up next card only while it lists two open tasks or more. When Today's briefing says the day is done or clear, Today SHALL NOT also show its empty state. Upcoming's briefing SHALL show its lead and what stands out. It SHALL NOT add that every day still has room, nor what tomorrow starts with, which the week strip and the first day's group show.
+On a phone Today SHALL show the Up next card only while it lists two open tasks or more. When Today's briefing says the day is done or clear, Today SHALL NOT also show its empty state. While habits are still to keep, Today SHALL NOT say nothing is due today. Upcoming's briefing SHALL show its lead and what stands out. It SHALL NOT add that every day still has room, nor what tomorrow starts with, which the week strip and the first day's group show.
 
 #### Scenario: One task left today
 - **WHEN** Today lists one open task and Today opens on a phone
@@ -83,6 +87,10 @@ On a phone Today SHALL show the Up next card only while it lists two open tasks 
 #### Scenario: The day is done
 - **WHEN** the last task of today is completed on a phone
 - **THEN** the briefing says the day is done and what tomorrow starts with, and no "Nothing due today" shows under it
+
+#### Scenario: Only habits are due
+- **WHEN** Today lists no open task and two habits are still to keep
+- **THEN** the Habits card shows and no "Nothing due today" shows
 
 #### Scenario: Upcoming with nothing standing out
 - **WHEN** 20 tasks fall in the next seven days, no day is full, and Upcoming opens on a phone
@@ -234,3 +242,202 @@ On a phone the Habits page SHALL keep the round add button beside the tab bar, a
 #### Scenario: Add from Habits
 - **WHEN** the person opens Habits on a phone and taps the round add button
 - **THEN** the New habit form opens, and the page header shows no **+**
+
+### Requirement: The day closes
+Below 768 px the Done today ring SHALL move to a new value rather than jump, except under reduced motion. When the last open task of Today is completed while Today is on screen, the phone SHALL play the success haptic once, as well as the completion's own feedback; the briefing already says the day is done.
+
+#### Scenario: The last task of the day
+- **WHEN** Today on a phone lists one open task, three were completed today, and the person completes the open one
+- **THEN** the row leaves as every completed row does, the ring fills, and the success haptic plays once
+
+#### Scenario: A day that never had tasks
+- **WHEN** Today is opened on a phone with no task for today and none completed today
+- **THEN** no haptic plays
+
+### Requirement: The task grows into its page
+When a task's page opens from a phone list with screen transitions on, the tapped row's title SHALL move into the page's title while the page slides in, and Back SHALL move the page's title back into the row. With reduced motion, Display mode or no view transitions, the screens SHALL change as they do without this.
+
+#### Scenario: Open and back
+- **WHEN** the person taps a task in Today on a phone with motion on, then taps Back
+- **THEN** the title travels from the row to the page and back, and only one element is named for the shared title in each capture
+
+### Requirement: A hold shows the task
+On a phone the actions sheet for one task SHALL be headed by that task as its row shows it (the check's priority ring, the title and the facts), not by a count, and the sheet's accessible name SHALL be the task's title. Several tasks keep the count.
+
+#### Scenario: Hold a row
+- **WHEN** the person holds "Call the plumber" in Today on a phone and lets go
+- **THEN** the actions sheet opens headed by "Call the plumber" with its date and project, and its actions are the ones the sheet offered before
+
+### Requirement: Drop on a day
+While a task is dragged in Upcoming on a phone, each day of the week strip SHALL take it as a drop, as that day's group in the list does: the task moves to that day with Undo, its time kept. A day without tasks SHALL take a drop although it cannot be tapped.
+
+#### Scenario: Drag to Thursday
+- **WHEN** the person drags a task due tomorrow onto Thursday in the week strip
+- **THEN** the task is due on Thursday with its time unchanged and a toast offers Undo
+
+### Requirement: Dates in one tap
+Quick add's sheet on a phone SHALL show Today, Tomorrow and Next week, the quick dates of the date picker, as dashed chips while the line has no date; a tap SHALL set that date in the line as the date picker does, and the chips SHALL go once the line has a date.
+
+#### Scenario: Tomorrow in one tap
+- **WHEN** the person types "Call Anna" in quick add on a phone and taps Tomorrow
+- **THEN** the line carries tomorrow's date as a chip and the date chips go
+
+### Requirement: Empty lists on a phone
+An empty list on a phone SHALL show its illustration, words and actions centred in the free height between the header and the tab bar, the illustration larger than on the desktop.
+
+#### Scenario: Empty Inbox
+- **WHEN** the Inbox is empty on a 390×844 phone
+- **THEN** its illustration and words sit in the middle of the space under the header, above the tab bar
+
+### Requirement: The header follows the screen
+On a project's screen the light at the top SHALL take the project's colour. On Today, once its large title has scrolled away and the bar shows the title, the bar SHALL show the day's progress next to its title as a small ring and the count done of the day's tasks.
+
+#### Scenario: A green project
+- **WHEN** a project coloured green is opened on a phone
+- **THEN** the light behind its title is green
+
+#### Scenario: Progress stays in sight
+- **WHEN** Today has 3 of 10 done and the person scrolls until the title moves into the bar
+- **THEN** the bar shows "Today" with a ring and 3/10
+
+### Requirement: Today's cards
+Below 768 px Today at a glance SHALL lay its cards out in two columns rather than three equal tiles: Up next as a card across the full width with its time large, how long until it and its title on up to two lines; under it Done today and Late side by side, each named above its figure, and either across the full width when the other is not shown. A card's name SHALL wrap rather than be cut, and no figure SHALL be cut at 360 px.
+
+#### Scenario: A day with everything
+- **WHEN** Today has a next task at 11:00, 8 of 14 done and 3 late at 09:58 on a 390 px phone
+- **THEN** the Up next card spans the width with 11:00, "in 1h 2m" and the title, and Done today (a ring and 8/14) and Late (3) share the row under it
+
+#### Scenario: Nothing late
+- **WHEN** no task is late
+- **THEN** Done today spans the row and says how many are left
+
+### Requirement: The phone screens are the default on a phone
+Below 768 px the phone screens of this capability SHALL be shown on every device without anyone opening Settings: in the Android and iPhone apps, in a phone's browser and in the installed web app. A device that had turned the phone screens on while they were a trial SHALL keep them, and a device that had never chosen SHALL show them. From 768 px every screen is as it is without this capability.
+
+What is shown changes what is drawn, not what is stored: no task, project or setting of the account is read or written differently, so nothing here depends on the network, and nothing is written as an operation.
+
+#### Scenario: A phone that never chose
+- **WHEN** a person opens the app on a 390 px phone after the update and had never turned the trial on
+- **THEN** Today is the phone list
+
+#### Scenario: A phone that had them on
+- **WHEN** a person who had turned the phone screens on during the trial opens the app after the update
+- **THEN** the phone screens are still shown
+
+#### Scenario: A wide window
+- **WHEN** the app is opened in a window 768 px wide or wider
+- **THEN** every screen is the desktop screen
+
+### Requirement: The phone screens have no switch
+Settings SHALL NOT offer a switch for the phone screens, at any width, and the app SHALL NOT have a second layout for a window narrower than 768 px: such a window shows the phone screens of this capability, and nothing a person can set changes that.
+
+A device on which an earlier version stored a choice for the switch "New phone screens" SHALL show the phone screens below 768 px whatever that choice was, and the app SHALL remove the stored choice from the device when it opens. The stored choice was never synced, sent to the server or written as an operation, so removing it writes no operation, needs no network, and leaves the person's other devices as they are.
+
+From 768 px every screen SHALL be what it was before this requirement.
+
+#### Scenario: A phone that had turned them off
+- **WHEN** a person who had turned "New phone screens" off on a 390 px phone opens the app after the update
+- **THEN** Today is the phone list, and the stored choice is gone from the device
+
+#### Scenario: Settings
+- **WHEN** a person opens Settings, then Appearance, at 390 px and at 1280 px
+- **THEN** neither shows a switch for the phone screens
+
+#### Scenario: Offline
+- **WHEN** that phone opens the app after the update without a network
+- **THEN** it shows the phone screens, and no operation is waiting to be sent because of it
+
+#### Scenario: A wide window
+- **WHEN** the app is opened in a window 1280 px wide before and after the update
+- **THEN** Today, a project, the board, the calendar and Settings look the same
+
+### Requirement: One date sheet for scheduling on a phone
+Below 768 px, every way of scheduling one task SHALL open the phone date sheet: the task page's Do row, a swipe to the left on a row, and "Schedule…" in a row's menu, whether the menu was opened by a touch hold or by the row's More button. There SHALL be no list of choices with "Pick a day…" on a phone; every day of the month shown SHALL be one tap away in the sheet. Opened from a row (the swipe or the menu), the sheet SHALL also offer Someday and, under the month, the slots of today and of the task's day that do not hold the task yet, at most four; a picked day SHALL keep the task's time of day, take a parked task out of Someday, and be one step of undo history named "Rescheduled" with the Undo toast, as the earlier Schedule sheet's choices were. Choosing a slot SHALL add the task to it as before. Every choice is a local operation: it SHALL work offline and converge on every device like the same choice made anywhere else. From 768 px nothing changes.
+
+#### Scenario: Schedule from a row's menu
+- **WHEN** the person holds a row on a 390 px phone and chooses "Schedule…"
+- **THEN** the date sheet opens with the quick choices, the month and Someday, and no "Pick a day…"
+
+#### Scenario: A specific day in one tap
+- **WHEN** the sheet is open from the menu and the person taps the 24th of the month shown
+- **THEN** the sheet closes, the task is due on the 24th with its time kept, and the Undo toast reads "Rescheduled"
+
+#### Scenario: A parked task
+- **WHEN** the person schedules a task parked in Someday for tomorrow from a row
+- **THEN** the task is due tomorrow and no longer in Someday, and one Undo parks it again without a date
+
+#### Scenario: A slot today
+- **WHEN** today has a slot "Admin" at 16:00 and the person opens the sheet from a row of another day's task
+- **THEN** the sheet offers "Add to Admin 16:00" under the month, and choosing it adds the task to the slot
+
+#### Scenario: A tablet
+- **WHEN** the person chooses "Schedule…" in a row's menu at 1024 px with touch
+- **THEN** the Schedule sheet with its list of choices opens, as before
+
+### Requirement: Every screen has the phone header
+Below 768 px, every screen inside the app's shell that has a page header SHALL show it as the phone header: a bar with the button that opens the drawer, or Back on a page that has a way back, then the page's own controls and its menu; under the bar the page's title large with its lead line; and the title in the bar once the large one has scrolled away. The shell's own phone bar SHALL NOT be shown on such a screen. Every action of the page's header and menu SHALL be offered, Help included. A header inside a page (a section's own) SHALL stay as it is.
+
+This widens the first requirement of this capability: below 768 px a screen other than a task list or the task page is no longer unchanged. Its content, and everything it does, SHALL stay the page's own. Nothing here writes data.
+
+#### Scenario: A screen that is not a list
+- **WHEN** at 390 px a person opens Labels
+- **THEN** the bar has the menu button and the page's controls, the title "Labels" is large under it, and the shell's own bar is not shown
+
+#### Scenario: The same actions
+- **WHEN** the person opens the menu of the calendar's week in the phone header
+- **THEN** it offers every item of the week's menu, Help included
+
+#### Scenario: A nested page
+- **WHEN** the person opens Settings, then Appearance
+- **THEN** the bar starts with Back, and Back returns to Settings
+
+#### Scenario: The title follows the scroll
+- **WHEN** the person scrolls Statistics until its large title is out of sight
+- **THEN** the bar shows "Statistics"
+
+#### Scenario: A wide window
+- **WHEN** the window is 768 px or wider
+- **THEN** every screen has the header it has without this capability
+
+### Requirement: Every task row is the phone row
+Below 768 px, every screen that lists tasks with the app's task row SHALL draw each as the phone task row of this capability: the check, the title on up to two lines, one line of facts. A tap SHALL open the task page; the check SHALL complete or reopen the task through the same write as the screen's row from 768 px; and where the screen's rows take a swipe, a hold menu or a tick, the phone row SHALL take the same. A task the person may not edit SHALL have its check off.
+
+Every change made from such a row SHALL be written as the same operations as from 768 px, SHALL work offline, and SHALL converge with changes from other devices as that action does.
+
+#### Scenario: A saved view
+- **WHEN** at 390 px a person opens a saved view with three tasks
+- **THEN** the three tasks are phone rows, in the view's order, and a tap on one opens its task page
+
+#### Scenario: Completing in Next
+- **WHEN** the person taps the check of a task in Next
+- **THEN** the task is completed, Undo is offered, and another device shows it completed after sync
+
+#### Scenario: Offline
+- **WHEN** the phone is offline and the person completes a task in a filter's results
+- **THEN** the row shows it completed at once, and the completion reaches the server when the phone is back online
+
+### Requirement: One canvas for every screen
+Below 768 px, every screen inside the shell SHALL sit on the phone UI's background with the same gutter at its sides as the task lists, and a list's group headings SHALL be drawn without their filled bar. No screen SHALL scroll sideways, and every control SHALL keep a target of at least 44 px.
+
+#### Scenario: Moving between screens
+- **WHEN** the person goes from Today to Labels to the calendar's week
+- **THEN** the bar, the title's place and size, the background and the side gutter are the same on all three
+
+#### Scenario: Nothing sideways
+- **WHEN** each screen of the app is opened at 360 px
+- **THEN** none scrolls sideways and none has a control smaller than 44 px
+
+### Requirement: Empty days on the phone's Week
+Below 640 px, in the Week drawn as a list of days, days in a row that have nothing to show (no task, projection, event or deadline under the Calendar's current choices) SHALL be one quiet line: the first and last day's short names and dates joined by a dash, or one day's full name and date when it stands alone, then "Nothing planned" in the faint tone. A day with something to show SHALL keep its heading and its rows in one card, today's heading in the accent with "Today" beside it. Activating an empty line SHALL open quick add with its first day as the date. The line SHALL be announced with every date it covers. It is drawn from local rows only and works offline; two devices holding the same rows draw the same lines.
+
+#### Scenario: Two empty days
+- **WHEN** a 390 px phone shows the week of 21 December, and the 21st and 22nd have nothing while the 23rd has a task
+- **THEN** the list starts with one line "Mon 21 – Tue 22 · Nothing planned", then the heading "Wednesday 23" with its task
+
+#### Scenario: Add on an empty day
+- **WHEN** the user taps the line "Thursday 24 · Nothing planned"
+- **THEN** quick add opens with the 24th as the date
+
+#### Scenario: A day fills up
+- **WHEN** a task is added to the 22nd on another device and the phone syncs
+- **THEN** the line becomes "Monday 21 · Nothing planned" followed by the heading "Tuesday 22" and its task

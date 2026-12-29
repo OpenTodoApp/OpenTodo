@@ -28,7 +28,7 @@ The system SHALL store personal `person` entities with a name of 1 to 80 charact
 - **THEN** the server stores the name, ways, about and remember fields as ciphertext
 
 ### Requirement: Links between people and tasks
-The system SHALL store personal `person_link` entities joining a person and a task as `waiting`, `talk` or `about`, at most one per pair. Links SHALL be made and removed offline, converge by last-writer-wins, and SHALL never be visible to other members of the task's project.
+The system SHALL store personal `person_link` entities joining a person and a task as `waiting`, `talk`, `about`, `lent` or `borrowed`, at most one per pair. Links SHALL be made and removed offline, converge by last-writer-wins, and SHALL never be visible to other members of the task's project.
 
 #### Scenario: The same link on two devices
 - **WHEN** two offline devices of one user link the same person and task, and both sync
@@ -39,7 +39,7 @@ The system SHALL store personal `person_link` entities joining a person and a ta
 - **THEN** Ben's devices receive neither the person nor the link
 
 ### Requirement: What is open with a person
-A person's page SHALL list the user's open tasks with them in three groups: **Waiting on** (tasks waiting on them), **To talk about** and **To do**. A group without tasks SHALL not show rows. A task that waits on a name without a link SHALL count for the one person with that name or nickname, ignoring case, and for nobody when several match. A task SHALL be linked to a person, moved to another group and taken off a person from its menu, each in one step of undo history. The page SHALL work offline and reflect remote changes live.
+A person's page SHALL list the user's open tasks with them in groups: **Waiting on** (tasks waiting on them), **To talk about** and **To do**, then **Lent** and **Borrowed** while they hold a task. A group without tasks SHALL not show rows. A task that waits on a name without a link SHALL count for the one person with that name or nickname, ignoring case, and for nobody when several match. A task SHALL be linked to a person, moved to another group and taken off a person from its menu, each in one step of undo history. The page SHALL work offline and reflect remote changes live.
 
 #### Scenario: A name typed before the person was saved
 - **WHEN** "Boiler quote" waits on "marco" and the user saves a person named Marco
@@ -54,7 +54,7 @@ A person's page SHALL list the user's open tasks with them in three groups: **Wa
 - **THEN** the task is completed everywhere, and Undo reopens it
 
 ### Requirement: Import from a vCard file
-The People space SHALL import a vCard file of at most 50 MB and 5,000 cards, read on the device, by showing the people found and importing only those the user chose. A card whose name and an email or phone match a saved person SHALL be marked as already there and be left out of choosing everybody. Import SHALL work offline and SHALL be undone as one step.
+The People space SHALL import a vCard file of at most 50 MB and 5,000 cards, read on the device, by showing the people found and importing only those the user chose. A card of a saved person SHALL be marked as already there, or show what changed (see "Importing contacts again"), and be left out of choosing everybody to add. Import SHALL work offline and SHALL be undone as one step.
 
 #### Scenario: Choosing who comes across
 - **WHEN** a user opens a file of 300 cards and chooses 4
@@ -67,7 +67,7 @@ The People space SHALL import a vCard file of at most 50 MB and 5,000 cards, rea
 ### Requirement: People API
 The server SHALL offer `GET` and `POST /api/v1/people`, and `GET`, `PATCH` and `DELETE /api/v1/people/{id}`, for the signed-in user's own people, writing through the op log. A `read` or `agent` token SHALL be refused with 403 `insufficient_scope`, and its export SHALL hold no people. A token limited to workspaces SHALL not reach them.
 
-`GET /api/v1/people/{id}/tasks` SHALL return the open tasks with a person in the three groups, and `PUT` and `DELETE /api/v1/people/{id}/tasks/{task}` SHALL put a task in one group or take it off the person, with the rules the app uses and under the same tokens. The `ot people` commands SHALL use these routes.
+`GET /api/v1/people/{id}/tasks` SHALL return the open tasks with a person in the groups, and `PUT` and `DELETE /api/v1/people/{id}/tasks/{task}` SHALL put a task in one group or take it off the person, with the rules the app uses and under the same tokens. The `ot people` commands SHALL use these routes.
 
 #### Scenario: A task put in a group over the API
 - **WHEN** a session puts a task under `waiting` for Marco, then under `talk`
@@ -117,7 +117,7 @@ The MCP server SHALL offer `list_people`, `get_person`, `create_person`, `update
 - **THEN** the task keeps showing that name in `waiting_on`, as for a typed name, and no tool ties it to a person
 
 ### Requirement: People in a calendar event
-While People is on, the details of a calendar event SHALL list the saved people who are in it, each with their name as a link to their page and their open tasks, in the order of their page, at most three and then how many more. A person is in an event when a guest has one of their email addresses, whatever its case; else when a guest has their name or nickname, whatever its case; and, for an event without guests only, when their name or nickname stands in the title as whole words with the same case. What fits two people SHALL match neither. The match SHALL happen on the device, so it works offline and on an encrypted account.
+While People is on, the details of a calendar event SHALL list the saved people who are in it, each with their name as a link to their page, what is good to know before meeting them, and their open tasks, in the order of their page, at most three and then how many more. A person is in an event when a guest has one of their email addresses, whatever its case; else when a guest has their name or nickname, whatever its case; and, for an event without guests only, when their name or nickname stands in the title as whole words with the same case. What fits two people SHALL match neither. The match SHALL happen on the device, so it works offline and on an encrypted account.
 
 #### Scenario: A guest by address
 - **WHEN** an event has the guest `Marco.B@Example.org` and the saved Marco Bianchi has the email `marco.b@example.org`
@@ -160,6 +160,29 @@ A person's page SHALL list in Details up to three next events they are in, from 
 #### Scenario: Hidden from AI apps
 - **WHEN** Marco is hidden from AI apps
 - **THEN** no event names him in `people`
+
+### Requirement: Importing contacts again
+When contacts from a file or an address book are of people already saved, the import SHALL show what each contact has that the saved person has not or has otherwise, and SHALL change only what the user chose, with nothing chosen at the start and one undo for the whole import. It SHALL recognise a person by name with a number or email address in common, by name alone when one person and one contact have it, and by a number or email address in common when the names fit. It SHALL never remove what the contact lacks, nor touch notes already written. Somebody recognised by name alone SHALL still be addable as another person.
+
+#### Scenario: A changed number
+- **WHEN** Marta Ferri's only mobile number changed in Google and the user imports the file again
+- **THEN** the import shows the new number and the one it takes the place of, and choosing it changes her number, not her notes, tasks or circles
+
+#### Scenario: A changed surname
+- **WHEN** a contact has Marta's number and the name Marta Bianchi
+- **THEN** the import offers the new name for Marta Ferri, and nobody is added
+
+#### Scenario: Typed here
+- **WHEN** a saved person has an email address their contact lacks
+- **THEN** the import does not mention it, and it stays
+
+#### Scenario: A family's landline
+- **WHEN** Luca Bianchi's contact has the number saved for Anna Bianchi
+- **THEN** Luca is somebody new
+
+#### Scenario: Another person of the same name
+- **WHEN** a contact has the name of a saved person and nothing else in common
+- **THEN** the user can take over the changes or add them as another person
 
 ### Requirement: Import from an address book
 While calendar sync is enabled on the server, the People space SHALL import from a CardDAV address book: one of an account the user connected in calendar sync, or one given by address, username and app password. It SHALL show the people found and save only those the user chose, with the choice, marking and undo of a file import. The server SHALL keep neither the contacts nor a password given for it, and SHALL never write to an address book. At most 5,000 contacts are read; a larger address book is refused.
@@ -218,7 +241,7 @@ The system SHALL store personal `circle` entities with a name of 1 to 80 charact
 - **THEN** its people stay in People, and none has its rhythm
 
 ### Requirement: Time to hear from someone
-The system SHALL store the day the user last heard from a person, set to today with one action that can be undone. A person SHALL be due when the shortest rhythm of their circles has passed since that day, or since they were added when there is none. "Not now" SHALL keep a person from being due for seven days. The rule SHALL give the same people on every device, in the API's tools and in the terminal.
+The system SHALL store the day the user last heard from a person, set to today with one action that can be undone. A person SHALL have the shortest rhythm of their circles, unless the user gives them a rhythm of their own, which wins whether shorter or longer, or says never. A person SHALL be due when their rhythm has passed since that day, or since they were added when there is none. The user SHALL be able to pause a person until tomorrow, for a week, for a month or until a day they choose, and to end the pause; a paused person SHALL not be due before that day, and their page SHALL say until when. A rhythm and a pause SHALL each be one step of Undo. The rule SHALL give the same people on every device, in the API's tools and in the terminal.
 
 #### Scenario: A week has passed
 - **WHEN** Mum is in a weekly circle and was last heard from seven days ago
@@ -229,11 +252,23 @@ The system SHALL store the day the user last heard from a person, set to today w
 - **THEN** they are not due for seven days
 
 #### Scenario: No rhythm
-- **WHEN** none of a person's circles has a rhythm
+- **WHEN** a person has no rhythm of their own and none of their circles has one
 - **THEN** they are never due
 
+#### Scenario: A rhythm of their own
+- **WHEN** Tom is in Family, every week, and the user sets him to every month
+- **THEN** he is due after 30 days, and the rest of Family after seven
+
+#### Scenario: Never
+- **WHEN** the user chooses No rhythm for somebody in a weekly circle
+- **THEN** they are never due and not in Orbit
+
+#### Scenario: Paused until a date
+- **WHEN** the user pauses Mum until 1 March
+- **THEN** neither Today, the terminal nor an allowed app names her as due before 1 March
+
 ### Requirement: People in Today
-While People is on, Today SHALL show the people who have a date today, and up to three people who are due, the longest over their rhythm first. A due person's action SHALL mark them as heard from today and take them out of Today. Without anybody Today SHALL be as it was. OpenTodo SHALL send no notification about people.
+While People is on, Today SHALL show the people who have a date today, and up to three people who are due, the longest over their rhythm first. A due person with open tasks under To talk about SHALL show the first of them instead of how long it has been, and how many more there are. A due person's action SHALL mark them as heard from today and take them out of Today. Without anybody Today SHALL be as it was. OpenTodo SHALL send no notification about people but the reminders of dates the user set.
 
 #### Scenario: A birthday
 - **WHEN** Marta was born on 28 December 1985 and today is 28 December 2026
@@ -247,8 +282,12 @@ While People is on, Today SHALL show the people who have a date today, and up to
 - **WHEN** the user turns People off
 - **THEN** Today shows nobody
 
+#### Scenario: Something to talk about
+- **WHEN** Marta is due and "Ask how the move went" and one more task are open under To talk about
+- **THEN** Today shows Marta with "Ask how the move went" and +1 instead of how long it has been, and once that task is done, the next one
+
 ### Requirement: Circles API
-The server SHALL offer `GET` and `POST /api/v1/circles`, and `GET`, `PATCH` and `DELETE /api/v1/circles/{id}`, under the token rules of the People API, writing through the op log. Creating one without a name SHALL answer 400 `invalid_input`, and so SHALL putting a person in a circle the user does not have. The `ot people` commands SHALL list, make, change and delete circles, set a person's dates, gift ideas and circles, mark somebody as heard from, and list who is due and which dates come next.
+The server SHALL offer `GET` and `POST /api/v1/circles`, and `GET`, `PATCH` and `DELETE /api/v1/circles/{id}`, under the token rules of the People API, writing through the op log. Creating one without a name SHALL answer 400 `invalid_input`, and so SHALL putting a person in a circle the user does not have or giving them a rhythm that is not a whole number of days from 0 to 3650. The `ot people` commands SHALL list, make, change and delete circles, set a person's dates, gift ideas and circles, mark somebody as heard from, set or take away a rhythm of their own, pause them and end the pause, and list who is due and which dates come next.
 
 #### Scenario: Not signed in
 - **WHEN** a request without a session or token asks for `/api/v1/circles`
@@ -263,7 +302,7 @@ The server SHALL offer `GET` and `POST /api/v1/circles`, and `GET`, `PATCH` and 
 - **THEN** the server answers 400 `invalid_input` and stores nothing
 
 ### Requirement: Being in touch for AI apps
-Under the rules of the people tools, `get_person` SHALL return a person's dates, gift ideas, circles and the day last heard from, `list_people` SHALL list on request only those who are due, and `create_person` and `update_person` SHALL write the same fields. Names, dates and gift ideas SHALL be untrusted text. A circle with nobody an AI app may see in it, an empty one included, SHALL be in no answer, and naming it SHALL read as `not_found`.
+Under the rules of the people tools, `get_person` SHALL return a person's dates, gift ideas, circles, the day last heard from, how often to hear from them and any pause, `list_people` SHALL list on request only those who are due, and `create_person` and `update_person` SHALL write the same fields. Names, dates and gift ideas SHALL be untrusted text. A circle with nobody an AI app may see in it, an empty one included, SHALL be in no answer, and naming it SHALL read as `not_found`.
 
 #### Scenario: Who should I call
 - **WHEN** an allowed app lists the people who are due
@@ -274,7 +313,7 @@ Under the rules of the people tools, `get_person` SHALL return a person's dates,
 - **THEN** no answer names the circle
 
 ### Requirement: Orbit
-People SHALL show on request everyone who has a rhythm around the user, on the ring of how often they want to hear from them, further out the longer it has been once that time has passed, and never as far as the next ring. The same people SHALL be in the same places each time. The picture SHALL be limited to one circle on request, SHALL open a person from their face by pointer and keyboard, and SHALL have the same people as a list, the longest over their rhythm first. It SHALL show no score and call nobody late.
+People SHALL show on request everyone who has a rhythm around the user, on the ring of how often they want to hear from them, further out the longer it has been once that time has passed, and never as far as the next ring. The people of a ring SHALL be spread evenly around it, each ring turned against the one inside it, and the same people SHALL be in the same places each time. The picture SHALL be limited to one circle on request, SHALL open a person from their face by pointer and keyboard, and SHALL have the same people as a list, the longest over their rhythm first. It SHALL show no score and call nobody late.
 
 #### Scenario: Two rhythms
 - **WHEN** Mum is in a weekly circle and Lena in a yearly one
@@ -287,6 +326,10 @@ People SHALL show on request everyone who has a rhythm around the user, on the r
 #### Scenario: A full ring
 - **WHEN** 300 people share one rhythm
 - **THEN** no face covers another and the list has everyone
+
+#### Scenario: A few people
+- **WHEN** two people are on each of the two inner rings
+- **THEN** they stand on more than one side of the user
 
 ### Requirement: Places
 A person SHALL have a place where they live, of at most 120 characters, and optionally a time zone; both are content. People SHALL be shown by place on request, the places with most people first, and with the time it is there when a time zone is known; those with no place SHALL come last. No request SHALL leave the device for it.
@@ -329,7 +372,7 @@ Under the token rules of the People API, `/api/v1/people` SHALL read and write t
 - **THEN** the answer names neither him nor the tie
 
 ### Requirement: Import from OpenTodo People
-**Import contacts** SHALL read the JSON file the standalone OpenTodo People exports, of at most 50 MB and 5,000 people, on the device, show who is in it with everybody not yet in People chosen, and say that the diary and photos are not brought when the file has any. Importing SHALL store, for each person chosen: name, nickname, ways, about, what to remember, dates, gift ideas, place, time zone, own details, pinned, hidden from AI apps, the day last in touch and the day before which not to ask; the circles they are in, made with their rhythm and colour when none has that name; the ties to others chosen or already here; and what is open with them as tasks in the matching group, a task already on the device being linked instead of made again. A person archived or who has died SHALL be in no circle, and the days of one who has died SHALL be kept as details. A person with a remark marked private SHALL be hidden from AI apps, and such a remark that is still open SHALL be kept under what to remember instead of becoming a task. The whole import SHALL be one step of Undo. A person imported from the same file before and still kept SHALL be marked **Already in People** and not changed; when that is everybody, the dialog SHALL say so. Values that are of another type, unknown or over a limit SHALL be left out or cut and SHALL never stop the import; a file that is not such an export SHALL be refused with a sentence. Nothing SHALL be sent anywhere but as the user's own changes.
+**Import contacts** SHALL read the JSON file the standalone OpenTodo People exports, of at most 50 MB and 5,000 people, on the device, show who is in it with everybody not yet in People chosen, and say that the diary and photos are not brought when the file has any. Importing SHALL store, for each person chosen: name, nickname, ways, about, what to remember, dates, gift ideas, place, time zone, own details, pinned, hidden from AI apps, the day last in touch and the day before which not to ask; the circles they are in, made with their rhythm and colour when none has that name; a rhythm of their own that is shorter than those of their circles; the ties to others chosen or already here; and what is open with them as tasks in the matching group, a task already on the device being linked instead of made again. A person archived there SHALL be archived here, and one who has died SHALL keep the day they died. A person with a remark marked private SHALL be hidden from AI apps, and such a remark that is still open SHALL be kept under what to remember instead of becoming a task. The whole import SHALL be one step of Undo. A person imported from the same file before and still kept SHALL be marked **Already in People** and not changed; when that is everybody, the dialog SHALL say so. Values that are of another type, unknown or over a limit SHALL be left out or cut and SHALL never stop the import; a file that is not such an export SHALL be refused with a sentence. Nothing SHALL be sent anywhere but as the user's own changes.
 
 #### Scenario: Move everything
 - **WHEN** the user imports a file with Marta, in "Close friends" every 30 days, tied to Tom as her partner, with "The jazz festival" to bring up
@@ -345,7 +388,7 @@ Under the token rules of the People API, `/api/v1/people` SHALL read and write t
 
 #### Scenario: Somebody who has died
 - **WHEN** the file holds a person who has died, with a birthday and a circle
-- **THEN** they are in People with the birthday as a detail and in no circle, and neither Today nor Orbit names them
+- **THEN** they are in People with the birthday, the circle and when they died, and neither Today nor Orbit names them
 
 #### Scenario: Private remark
 - **WHEN** a person in the file has one remark marked private
@@ -356,8 +399,281 @@ Under the token rules of the People API, `/api/v1/people` SHALL read and write t
 - **THEN** the dialog says so and nothing is stored
 
 ### Requirement: More kinds of tie
-Beside the kinds of **Ties**, `spouse`, `ex`, `cousin` and `housemate` SHALL be known words that read the same from both sides, and `grandparent` and `grandchild`, `auntuncle` and `niecenephew`, `mentor` and `mentee` SHALL turn over, in the app, the API, the CLI and the people tools, each translated in the app's languages.
+Beside the kinds of **Ties**, `spouse`, `ex`, `cousin` and `housemate` SHALL be known words that read the same from both sides, and `grandparent` and `grandchild`, `stepparent` and `stepchild`, `godparent` and `godchild`, `auntuncle` and `niecenephew`, `mentor` and `mentee` SHALL turn over, in the app, the API, the CLI and the people tools, each translated in the app's languages.
 
 #### Scenario: Grandmother
 - **WHEN** the user says that Ada is Leo's grandparent
 - **THEN** Ada's page shows Leo as her grandchild
+
+### Requirement: The same person twice
+People SHALL say when two saved people may be the same one: the same name whatever its case, accents and order, a nickname that is the other's name, a shared email address, a shared number with names that fit, or a surname one letter apart. It SHALL show the two side by side and SHALL merge them only when the user says so. When the user says they are different people, no device SHALL ask again. A person the device cannot read whole SHALL be neither suggested nor merged.
+
+#### Scenario: The same number
+- **WHEN** Marta Ferri has the number +39 333 555 0142 and Marta F. has 333 555 0142
+- **THEN** People asks whether they are the same person
+
+#### Scenario: A family's landline
+- **WHEN** Anna Bianchi and Luca Bianchi have the same number
+- **THEN** nothing is asked
+
+#### Scenario: Two different people
+- **WHEN** the user says two people named Dario Neri are different
+- **THEN** none of the user's devices asks again
+
+### Requirement: Merging two people
+Merging SHALL keep the person the user chose with their name and id, and give them everything kept about the other, their tasks by group and their ties, losing nothing of either; it SHALL be one step of undo history. Links to the other in notes SHALL lead to the person kept, whose page SHALL list those notes. When the two together pass a person's limits, nothing SHALL be merged and the user SHALL be told.
+
+#### Scenario: Tasks and ties
+- **WHEN** Marta F., on whom two tasks wait and who is tied to her mother, is merged into Marta Ferri
+- **THEN** the two tasks and the tie are on Marta Ferri's page and Marta F. is gone
+
+#### Scenario: Undone
+- **WHEN** the user undoes a merge
+- **THEN** both people are back with their own tasks, ties and details
+
+#### Scenario: A link in a note
+- **WHEN** a note links to Marta F. and she is merged into Marta Ferri
+- **THEN** the link reads Marta Ferri and opens her page
+
+### Requirement: Merging outside the app
+`GET /api/v1/people/same` SHALL return the pairs that may be one person and `POST /api/v1/people/{id}/merge` SHALL merge another person into one, with the rules of the app, for a session or a `full` token, and `ot people same` and `ot people merge` SHALL use them. An assistant allowed to see people SHALL get the same as `maybe_same` of `list_people` and `merge_people`, without anybody hidden from AI apps. An account with end-to-end encryption SHALL get 409 `encryption_enabled`.
+
+#### Scenario: Merged over the API
+- **WHEN** a session merges one Marco Bianchi into another
+- **THEN** the answer is the person kept, with what was known about both
+
+#### Scenario: A hidden person
+- **WHEN** an assistant asks to merge somebody with a person hidden from AI apps
+- **THEN** it is told `not_found` and nothing changes
+
+### Requirement: Archived people
+The user SHALL be able to archive a person and bring them back, each one step of Undo. An archived person SHALL keep everything, and SHALL be in none of the lists, Orbit, Today, the pickers and the suggested duplicates. People SHALL list the archived apart on request and find them in a search, and wherever they are already named the name SHALL still lead to their page.
+
+#### Scenario: An old colleague
+- **WHEN** the user archives Lena, who is pinned and in Work
+- **THEN** neither the sidebar, Everyone, Circles nor Orbit shows her, and she is under Archived
+
+#### Scenario: Back again
+- **WHEN** the user unarchives Lena
+- **THEN** she is pinned and in Work as before
+
+### Requirement: People who have died
+A person SHALL be able to hold when they died: a day, a year, or only that they did, encrypted under end-to-end encryption. From then on none of their days SHALL come round and they SHALL never be due, in the app, the API's tools and the terminal. They SHALL stay in People, with their days on their page.
+
+#### Scenario: A birthday
+- **WHEN** the user notes that Grandpa died in 2021 and his birthday is today
+- **THEN** Today does not name him, and his page shows the birthday and that he died in 2021
+
+#### Scenario: A day still to come
+- **WHEN** the user types a day after today
+- **THEN** it cannot be saved
+
+### Requirement: Archived and dead outside the app
+The API SHALL store `archived` and `died_on` and SHALL answer 400 `invalid_input` for a `died_on` that is no day, year, `yes` or empty text. `ot people` SHALL list who is not archived, and the archived on request, archive a person, bring them back, and set when somebody died. For an allowed AI app `list_people` SHALL do the same, and a day of somebody away SHALL carry no next time.
+
+#### Scenario: An assistant asks for birthdays
+- **WHEN** an allowed app lists people and Grandpa has died
+- **THEN** he is there with when he died and without a birthday coming up
+
+### Requirement: Export as vCards
+The user SHALL be able to save one person, or everybody not archived, as a vCard file made on the device, also offline and under end-to-end encryption, and `ot people export` SHALL write the same. A card SHALL hold the name, the nickname, the ways to reach them with their labels, and the birthday of somebody who has not died. It SHALL hold nothing else the user keeps about them, and no text SHALL be able to add a property to a card.
+
+#### Scenario: Back again
+- **WHEN** the user exports Marta and imports the file into another account
+- **THEN** Marta is there with the same name, nickname, ways and birthday
+
+#### Scenario: Passing somebody on
+- **WHEN** the user exports Marta, about whom they noted a gift idea and something to remember
+- **THEN** the file has neither
+
+### Requirement: Reminders of dates
+For each date of a person the user SHALL be able to choose a reminder on the day or some days before; there SHALL be none until they do. Choosing one SHALL create a task due on the next time of that day, repeating every year, with that reminder and a link to the person, as one step of Undo, also offline and under end-to-end encryption. Choosing another SHALL move the reminder of the same task, and choosing none SHALL move the task to the Trash. A reminder whose moment has passed SHALL wait for the next year.
+
+#### Scenario: Time for a gift
+- **WHEN** the user chooses a week before for Marta's birthday on 20 January
+- **THEN** a task "Marta's birthday" is due on 20 January every year and its reminder comes on 13 January
+
+#### Scenario: Too late this year
+- **WHEN** the birthday is in three days and the user chooses a week before
+- **THEN** nothing rings now, and after the task is done the reminder comes a week before the next one
+
+### Requirement: Date reminders follow the person
+In the app, a changed date SHALL move its task, and a date taken away, or a person archived, deleted or noted as having died, SHALL move the task to the Trash, in the same step of Undo. Merging two people SHALL keep the reminders of both.
+
+#### Scenario: A corrected birthday
+- **WHEN** the user corrects Marta's birthday from 20 January to 3 February
+- **THEN** the task is due on 3 February and its reminder comes as many days before as it did
+
+### Requirement: Date reminders outside the app
+The API and `ot people remind` SHALL list, set and take off the reminders of a person's dates, and an allowed AI app SHALL be able to set one. A day the person does not have, and a number of days outside 0 to 60, SHALL be refused, and an encrypted account SHALL be answered 409 `encryption_enabled`.
+
+#### Scenario: From the terminal
+- **WHEN** the user runs `ot people remind "Marta Ferri" --before 7`
+- **THEN** the app shows a week before beside Marta's birthday
+
+### Requirement: People as an address book
+While the owner allows calendar and contacts apps, the server SHALL serve a user's people who are not archived as one CardDAV address book to an app password made for contacts, and SHALL take changes from it as ops. A card SHALL hold the name, the nickname, the ways to reach them and the birthday of somebody who has not died, and SHALL hold nothing the user keeps about them otherwise. What an app wrote that OpenTodo has no place for SHALL be served back unchanged, except pictures. A stale write SHALL be refused with 412. The address book SHALL be refused to accounts with end-to-end encryption.
+
+#### Scenario: A number changed on the phone
+- **WHEN** the user changes Marta's number in the phone's contacts
+- **THEN** her page in OpenTodo shows the new number, and her gift ideas and notes are as before
+
+#### Scenario: A name changed here
+- **WHEN** the user renames Marta in OpenTodo and the phone syncs
+- **THEN** the phone shows the new name, and the social profile added on the phone is still there
+
+#### Scenario: Deleted on the phone
+- **WHEN** the user deletes Marta in the phone's contacts
+- **THEN** she is archived in OpenTodo with everything kept, and unarchiving her brings her back to the phone
+
+#### Scenario: Notes stay here
+- **WHEN** the phone reads Marta, about whom the user noted a gift idea
+- **THEN** the card does not have it
+
+#### Scenario: Without a password
+- **WHEN** the address book is requested without credentials or with an API token
+- **THEN** the response is 401
+
+#### Scenario: A group
+- **WHEN** an app writes a group, or anything but one contact with a name
+- **THEN** the response is 403 and nothing is written
+
+### Requirement: Sync with phone
+**Sync with phone** in the menu of People SHALL make an app password for contacts with one choice (iPhone, Android, another app), show the server, the user name and the password once with where to enter them, and list the connected ones with a way to disconnect each. For the owner it SHALL turn on the server's switch for calendar and contacts apps, having said so; a member SHALL be told to ask the owner.
+
+#### Scenario: One tap
+- **WHEN** the owner chooses iPhone while the switch is off
+- **THEN** the switch is on, and the dialog shows the server, the user name and the password
+
+#### Scenario: Encrypted account
+- **WHEN** a user with end-to-end encryption opens Sync with phone
+- **THEN** it says that it is not available and makes no password
+
+### Requirement: What is good to know before a meeting
+For each person in an event, its details SHALL show, each only when there is one: what to remember about them; the next of their dates within 30 days, with the gift ideas; how long ago the user was in touch; and the two newest notes that link to them. All of it SHALL come from the device, offline and on an encrypted account.
+
+#### Scenario: Lunch with Marta
+- **WHEN** Marta has something to remember, a birthday in 9 days, gift ideas and a note that links to her, and the user opens "Lunch with Marta"
+- **THEN** the details show all four with her open tasks
+
+#### Scenario: Only a name
+- **WHEN** nothing but a name is kept for somebody
+- **THEN** the details show only the name
+
+### Requirement: Today's meetings with people
+While People is on, Today SHALL show up to three of today's timed events with a saved person who is not archived and has not died, until each ends, the soonest first, with their faces; one SHALL open what is good to know. While Today shows the day's events, their rows SHALL carry the faces instead. An event hidden from Today SHALL not show.
+
+#### Scenario: A lunch at one
+- **WHEN** today's calendar has "Lunch with Marta" at 13:00
+- **THEN** Today shows it with her face above the tasks until it ends
+
+#### Scenario: All day
+- **WHEN** an all-day event is called "Marta away"
+- **THEN** Today shows no meeting
+
+### Requirement: After a meeting
+Once an event of today has begun, its details SHALL offer to note that the user was in touch with each person, unless that is noted already, with Undo. OpenTodo SHALL never note it by itself. While Notes is on, the details SHALL offer a new note named after the event and its day that links to each person in it.
+
+#### Scenario: They met
+- **WHEN** lunch began an hour ago and the user marks Marta as in touch
+- **THEN** her page says today, and the offer is gone
+
+#### Scenario: Notes for the next time
+- **WHEN** the user takes notes in "Lunch with Marta" and opens another event with her a month later
+- **THEN** its details list that note
+
+### Requirement: Meetings in the terminal
+`ot people meetings` SHALL list the timed events of a day, today unless `--on`, that have not ended and have a saved person in them, each person with when the user was in touch, the dates of the next 30 days with gift ideas, what to remember and the open tasks; `--json` SHALL give the events, people and tasks as other commands do.
+
+#### Scenario: Tomorrow
+- **WHEN** the user runs `ot people meetings --on tomorrow` and tomorrow has "Lunch with Marta"
+- **THEN** it prints the lunch, what to remember about Marta and the tasks open with her
+
+### Requirement: A person at a glance
+A person's details SHALL start with being in touch, what to remember about them and their dates, before how to reach them, circles and ties. Where the details are not beside the open tasks, a line under the name SHALL say how long ago the user was in touch and a date within 30 days, or else the first line of what they are about, and the page SHALL open on the details when no task is open with them.
+
+#### Scenario: On a phone
+- **WHEN** Marta was heard from five weeks ago and has her birthday in nine days
+- **THEN** the line under her name says both
+
+#### Scenario: Nothing open
+- **WHEN** the user opens the dentist on a phone and no task is open with them
+- **THEN** the page shows the details
+
+### Requirement: Circles in the user's order
+The Circles view SHALL list circles in the user's own order. Each circle's menu SHALL offer Move up and Move down (not at the first or last place), each one step of undo history, written as the circle's `position` offline and converging by last-writer-wins. Under each face the person's name and how long it has been SHALL be centred. The People page SHALL open on the view (Everyone, Circles, Orbit or Places) last chosen on that device, with no setting.
+
+#### Scenario: Family first
+- **WHEN** the circles read Work, Friends, Family and the user chooses Move up on Family twice
+- **THEN** they read Family, Work, Friends on every device of the user, and Undo moves Family back one place
+
+#### Scenario: Back on Circles
+- **WHEN** the user chose Circles, closed the app and opens People again on the same device
+- **THEN** People shows Circles
+
+### Requirement: Lent and borrowed
+A person's page SHALL add something the user lent them or borrowed from them, with what it is and, if known, the day it should be back. It SHALL become a task due that day, whose title says what it is, whom it concerns and which way it goes back, linked as `lent` or `borrowed`, in one step of undo history and offline. Completing the task SHALL take it off the page.
+
+#### Scenario: A drill lent until Friday
+- **WHEN** the user adds "Bosch drill" as lent to Marta, back by Friday
+- **THEN** Marta's page lists it under Lent, as "Bosch drill", and on Friday Today shows "Bosch drill, back from Marta"
+
+#### Scenario: It is back
+- **WHEN** the user completes that task
+- **THEN** Lent is no longer on her page, and Undo brings it back
+
+#### Scenario: A device with an older version
+- **WHEN** a device that does not know `lent` syncs the link
+- **THEN** it shows the task everywhere but on the person's page and keeps the link
+
+### Requirement: Import from Monica
+**Import contacts** SHALL read the JSON export of Monica 4 and of the Monica after it, of at most 250 MB and 5,000 people, on the device, through the same choice as the export of OpenTodo People, recognising which file it is. It SHALL store, for each person chosen: name, nickname, ways, about, notes and gifts given or received as what to remember, gift ideas, birthday, yearly reminders as dates, the city they live in, and as details how you met, gender, food, pets, other accounts and any other field; tags, groups and categories as circles; how often to stay in touch as a rhythm of their own; ties; whether they are a favourite, archived or have died; and as the last day in touch the latest of what Monica recorded, never a day to come. Open tasks, and reminders with another rhythm or a day to come, SHALL become tasks under **To do** with their day and repetition, topics to bring up tasks under **To talk about**, and money that is not settled tasks under **Lent** or **Borrowed**. The contact that is the user SHALL be left out. When the file holds a journal, activities, calls, conversations, life events, photos or documents, the dialog SHALL say that they are not brought, and it SHALL name the people whose texts are longer than fits. Undo, a second import and values that cannot be read SHALL behave as for the export of OpenTodo People.
+
+#### Scenario: Move from Monica
+- **WHEN** the user imports an export of Monica 4 in which Marta owes them 20 EUR, is Elio's stepmother and has the tag "Choir"
+- **THEN** "20.00 EUR" is under Lent on her page, Elio is her stepchild and she his stepparent, and she is in the circle Choir
+
+#### Scenario: A reminder every two months
+- **WHEN** the file holds a reminder "Call her" every two months since November
+- **THEN** a task "Call her" repeats every two months, due on its next day from today
+
+#### Scenario: Calls and activities
+- **WHEN** the file holds a call on 2 December 2026 and an activity in November
+- **THEN** the person was last in touch on 2 December 2026, and the dialog said that calls and activities are not brought
+
+### Requirement: Circles that fill themselves
+A circle SHALL hold the people put in it or, when it has conditions, exactly the people who meet all of them: being in a circle whose people were chosen, living in a place (ignoring case, accents and repeated spaces), not having been in touch for a number of days, having something open with them, of any kind or of one, and having a birthday within a number of days. Archived people and people who have died SHALL not be in one. Who is in it SHALL be worked out on the device, offline and with end-to-end encryption too, and follow every change without the circle being touched. The conditions SHALL be content, encrypted as the name is. Such a circle SHALL have no rhythm, and nobody SHALL be put in it or taken out by hand. A condition the client does not know SHALL leave the circle empty.
+
+#### Scenario: It keeps itself
+- **WHEN** a circle holds who lives in Berlin and was not in touch for 90 days, and the user marks Lena, who is in it, as in touch today
+- **THEN** Lena leaves the circle at once, on every device
+
+#### Scenario: Chosen again
+- **WHEN** a circle with Tom in it is made to fill itself and later to be chosen again
+- **THEN** Tom is in it
+
+#### Scenario: Without a condition
+- **WHEN** the user chooses By conditions and no condition
+- **THEN** the circle cannot be saved
+
+### Requirement: Circles that fill themselves outside the app
+The API SHALL keep a circle's conditions as `rule`, refusing with 400 `invalid_input` what is neither empty nor a JSON object of at most 2,000 bytes. `ot people circle` SHALL set and take away each condition, and `ot people circles` SHALL list the people who meet them. `list_people` SHALL name such a circle with its conditions as untrusted text and the ids of the people in it an AI app may see, and leave it out when there is none; naming it in `circle_ids` SHALL read as `not_found`.
+
+#### Scenario: In the terminal
+- **WHEN** the user runs `ot people circle "In Berlin" --lives-in Berlin` and then `ot people circles`
+- **THEN** In Berlin lists everybody who lives in Berlin
+
+#### Scenario: Only a hidden person meets it
+- **WHEN** the only person who meets a circle's conditions is hidden from AI apps
+- **THEN** no answer names the circle
+
+### Requirement: A new name from the assignee field
+While People is on, a name the user adds under a task's Assignee → Not in the app SHALL also be saved as a person with that name, and the task SHALL wait on that person (a `waiting` link), written together in one step of undo history and offline. While People is off, the task SHALL wait on the typed name only, as before.
+
+#### Scenario: Somebody new
+- **WHEN** People is on and the user types "Giulia" under Assignee and adds her
+- **THEN** Giulia is in People with the task under Waiting on, and one Undo takes both the person and the wait back
+
+#### Scenario: People off
+- **WHEN** People is off and the user adds "Giulia" under Assignee
+- **THEN** the task waits on "Giulia" and nobody is added to People

@@ -1154,6 +1154,10 @@ export const DEFS: Record<string, Node> = {
       },
       "locked": {
         "type": "boolean"
+      },
+      "status": {
+        "$ref": "#/$defs/ShellSidebarStatus",
+        "x-since": 3
       }
     },
     "required": [
@@ -1163,6 +1167,39 @@ export const DEFS: Record<string, Node> = {
     ],
     "additionalProperties": false,
     "x-since": 1
+  },
+  "ShellSidebarStatus": {
+    "type": "object",
+    "properties": {
+      "severity": {
+        "$ref": "#/$defs/ShellSyncSeverity"
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "a11y": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1000
+      }
+    },
+    "required": [
+      "severity",
+      "text",
+      "a11y"
+    ],
+    "additionalProperties": false,
+    "x-since": 3
+  },
+  "ShellSyncSeverity": {
+    "type": "string",
+    "enum": [
+      "warning",
+      "error"
+    ],
+    "x-since": 3
   },
   "ShellFindQuery": {
     "type": "object",
@@ -2087,6 +2124,9 @@ export const DEFS: Record<string, Node> = {
       },
       "silent": {
         "const": true
+      },
+      "onTime": {
+        "const": true
       }
     },
     "required": [
@@ -2166,7 +2206,10 @@ export const DEFS: Record<string, Node> = {
       "list-move",
       "row-details",
       "capture",
-      "battery-settings"
+      "battery-settings",
+      "workspace-lists",
+      "add-tile",
+      "add-widget"
     ],
     "x-since": 0
   },
@@ -2232,6 +2275,22 @@ export const DEFS: Record<string, Node> = {
       "denied"
     ],
     "x-since": 0
+  },
+  "ShellPlace": {
+    "type": "string",
+    "enum": [
+      "tile",
+      "widget"
+    ],
+    "x-since": 5
+  },
+  "ShellPlaced": {
+    "type": "string",
+    "enum": [
+      "added",
+      "not-added"
+    ],
+    "x-since": 5
   },
   "ShellCaptureSource": {
     "type": "string",
@@ -2376,6 +2435,9 @@ export const DEFS: Record<string, Node> = {
       },
       "titleWeight": {
         "type": "integer"
+      },
+      "textScale": {
+        "type": "number"
       }
     },
     "required": [
@@ -2545,6 +2607,10 @@ export const DEFS: Record<string, Node> = {
       },
       "time": {
         "type": "string"
+      },
+      "overdue": {
+        "type": "boolean",
+        "x-since": 4
       },
       "priority": {
         "type": "integer"
@@ -2738,6 +2804,56 @@ export const DEFS: Record<string, Node> = {
     "additionalProperties": false,
     "x-since": 0
   },
+  "ShellWidgetSlice": {
+    "type": "object",
+    "properties": {
+      "count": {
+        "type": "integer"
+      },
+      "tasks": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellWidgetProjectRow"
+        },
+        "maxItems": 20
+      }
+    },
+    "required": [
+      "count",
+      "tasks"
+    ],
+    "additionalProperties": false,
+    "x-since": 4
+  },
+  "ShellWorkspaceLists": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "name": {
+        "type": "string"
+      },
+      "hidden": {
+        "const": true
+      },
+      "today": {
+        "$ref": "#/$defs/ShellWidgetSlice"
+      },
+      "inbox": {
+        "$ref": "#/$defs/ShellWidgetSlice"
+      }
+    },
+    "required": [
+      "id",
+      "name",
+      "today",
+      "inbox"
+    ],
+    "additionalProperties": false,
+    "x-since": 4
+  },
   "ShellWidgetBadge": {
     "type": "object",
     "properties": {
@@ -2824,6 +2940,14 @@ export const DEFS: Record<string, Node> = {
         },
         "maxItems": 50
       },
+      "workspaceLists": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellWorkspaceLists"
+        },
+        "maxItems": 50,
+        "x-since": 4
+      },
       "deadlineDates": {
         "const": true
       },
@@ -2851,6 +2975,7 @@ export const METHODS: Record<string, string> = {
   "withdrawReminders": "ShellReminderWithdrawals",
   "setSystemBars": "ShellSystemBars",
   "quickAddNotification": "ShellQuickAddRequest",
+  "addToPhone": "ShellPlace",
   "ackCaptures": "ShellCaptureIds",
   "publishWidget": "ShellWidgetData"
 }

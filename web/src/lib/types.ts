@@ -1,12 +1,12 @@
 // Shared data types. Field names mirror the server op schema exactly
 // (internal/sync/ops.go); never rename a field without a migration plan.
 
-import type { AttachmentFields, CommentFields, FieldDefFields, FormFields, FrameFields, CustomThemeFields, GoalFields, GoalLinkFields, GoalMetricEntryFields, PersonFields, PersonLinkFields, PersonTieFields, CircleFields, HabitTallyFields, ObjectiveFields, MemoryItemFields, LabelFields, NoteFields, PlaceFields, ProjectFields, ProjectPrefsFields, ReminderFields, ResurfaceFields, ReviewFields, RuleFields, SectionFields, SlotFields, TaskFields, TimeEntryFields, UserPrefsFields, ViewFields } from '../generated/opSchema'
+import type { AttachmentFields, CommentFields, FieldDefFields, FormFields, FrameFields, CustomThemeFields, GoalFields, GoalLinkFields, GoalMetricEntryFields, PersonFields, PersonLinkFields, PersonTieFields, PersonTouchFields, CircleFields, HabitTallyFields, ObjectiveFields, MemoryItemFields, LabelFields, NoteFields, PlaceFields, ProjectFields, ProjectPrefsFields, ReminderFields, ResurfaceFields, ReviewFields, RuleFields, SectionFields, SlotFields, TaskFields, TimeEntryFields, UserPrefsFields, ViewFields } from '../generated/opSchema'
 import type { LanguageCode } from '../locales'
 import type { ThemeDocument } from './theme/format'
 
-export type Entity = 'project' | 'task' | 'label' | 'view' | 'reminder' | 'section' | 'comment' | 'project_prefs' | 'user_prefs' | 'attachment' | 'field' | 'review' | 'time_entry' | 'place' | 'rule' | 'frame' | 'slot' | 'note' | 'theme' | 'objective' | 'memory' | 'habit_tally' | 'form' | 'goal' | 'goal_link' | 'goal_metric_entry' | 'resurface' | 'person' | 'person_link' | 'circle' | 'person_tie'
-export const ENTITIES: readonly Entity[] = ['project', 'task', 'label', 'view', 'reminder', 'section', 'comment', 'project_prefs', 'user_prefs', 'attachment', 'field', 'review', 'time_entry', 'place', 'rule', 'frame', 'slot', 'note', 'theme', 'objective', 'memory', 'habit_tally', 'form', 'goal', 'goal_link', 'goal_metric_entry', 'resurface', 'person', 'person_link', 'circle', 'person_tie']
+export type Entity = 'project' | 'task' | 'label' | 'view' | 'reminder' | 'section' | 'comment' | 'project_prefs' | 'user_prefs' | 'attachment' | 'field' | 'review' | 'time_entry' | 'place' | 'rule' | 'frame' | 'slot' | 'note' | 'theme' | 'objective' | 'memory' | 'habit_tally' | 'form' | 'goal' | 'goal_link' | 'goal_metric_entry' | 'resurface' | 'person' | 'person_link' | 'circle' | 'person_tie' | 'person_touch'
+export const ENTITIES: readonly Entity[] = ['project', 'task', 'label', 'view', 'reminder', 'section', 'comment', 'project_prefs', 'user_prefs', 'attachment', 'field', 'review', 'time_entry', 'place', 'rule', 'frame', 'slot', 'note', 'theme', 'objective', 'memory', 'habit_tally', 'form', 'goal', 'goal_link', 'goal_metric_entry', 'resurface', 'person', 'person_link', 'circle', 'person_tie', 'person_touch']
 
 export interface Op {
   id: string
@@ -493,6 +493,13 @@ export interface PersonDetail {
 
 /** What `other_id` is to `person_id` (OpenSpec change people-orbit, D1). */
 export interface PersonTie extends PersonTieFields {
+  id: string
+  _clock: Clock
+  _e2ee?: RowEncryption
+}
+
+/** A day the user was in touch with a person (OpenSpec change people-history, D1). */
+export interface PersonTouch extends PersonTouchFields {
   id: string
   _clock: Clock
   _e2ee?: RowEncryption
@@ -1384,7 +1391,10 @@ export interface ActivityEvent {
   device?: string
   /** Server pages only: display names resolved by the server. */
   actorName?: string
+  /** The task's current title. */
   taskTitle?: string
+  /** The task's title at the event's time (activity-title-then): from the server, or worked out on the device; absent when unknown. */
+  taskTitleThen?: string
   /** Feed (activity-feed): the shared project the event belongs to; set by the feed route and the local feed. */
   projectId?: string
   projectName?: string
@@ -1766,6 +1776,8 @@ export interface CalendarConnection {
   /** "Edit events in OpenTodo" and "Let assistants edit events"; absent from older servers: off. */
   edit_events?: boolean
   assistant_edits?: boolean
+  /** "Write tasks into: None": only shows calendars, never writes to the account (calsync-read-only); absent from older servers: false. */
+  read_only?: boolean
 }
 
 /** The owner's Google client for calendar sync; never the secret. */
@@ -1804,6 +1816,8 @@ export interface CalendarConnectionPatch {
   /** "Edit events in OpenTodo" and "Let assistants edit events" (calendar-event-edits D12). */
   edit_events?: boolean
   assistant_edits?: boolean
+  /** true writes tasks into no calendar; a target ends it (calsync-read-only). */
+  read_only?: boolean
 }
 
 /**
@@ -2189,6 +2203,8 @@ export interface AppPassword {
   scope?: SyncScope
   /** Shows the calendars as events instead of to-dos (caldav-events); absent means to-dos. */
   events?: boolean
+  /** Reaches the user's people as an address book, and no calendar (people-on-phone). */
+  contacts?: boolean
 }
 
 export interface WebhookDelivery {

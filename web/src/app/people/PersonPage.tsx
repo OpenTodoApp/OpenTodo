@@ -5,18 +5,22 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { agoWords, inDaysWords } from '../../lib/ago'
 import { formatTime } from '../../lib/calendar'
 import { setInCircle } from '../../lib/circleActions'
+import { DAYS_BEFORE, daysBefore, setDayReminder, useDayReminders } from '../../lib/dayReminders'
 import { composing } from '../../lib/composeKey'
 import { formatDateHeading, localDueOf, zoneCity } from '../../lib/dates'
 import { t } from '../../lib/i18n'
 import { useVisibleCalendarEvents } from '../../lib/liveData'
 import { safeHref } from '../../lib/markdown'
-import { addTaskWith, canWait, deletePerson, heardFrom, hidePersonFromAi, notNow, pinPerson, setPersonRole } from '../../lib/personActions'
+import { addTaskWith, archivePerson, canWait, deletePerson, hidePersonFromAi, pinPerson, setPersonRole } from '../../lib/personActions'
 import { useMemberships } from '../../lib/localData'
 import { timeIn } from '../../lib/peoplePlaces'
-import { detailsOf, openCount, PERSON_ROLES, waysOf, type OpenWith, type PersonRole } from '../../lib/persons'
+import { detailsOf, nothingOpen, openCount, PERSON_ROLES, shortLoanTitle, waysOf, type OpenWith, type PersonRole } from '../../lib/persons'
+import { readable as isReadable } from '../../lib/peopleMerge'
 import { nextMeetings } from '../../lib/personMeetings'
-import { everyOf, heardDays, inCircle, nextDates, SOON_DAYS } from '../../lib/touch'
-import type { CalendarEvent, CalendarSubscription, Circle, Person, PersonWay, Task } from '../../lib/types'
+import { isSmart, type Around } from '../../lib/smartCircles'
+import { comingDates, heardDays, inCircle, isAway, nextDates, SOON_DAYS } from '../../lib/touch'
+import { saveContacts } from '../../lib/vcardWrite'
+import type { CalendarEvent, CalendarSubscription, Person, PersonDate, PersonWay, Task } from '../../lib/types'
 import type { UndoableResult } from '../../lib/undoActions'
 import { Badge, Button, DESKTOP_HEADER_QUERY, Icon, IconButton, Input, LinkButton, Menu, MenuItem, MenuSeparator, PageBody, PageHeader, SegmentedControl, type ActionItem, useMediaQuery } from '../../ui'
 import { act } from '../actionError'
@@ -26,17 +30,23 @@ import { showUndoToast } from '../bulk/toastStore'
 import { TaskGroups, type TaskGroup } from '../method/TaskGroups'
 import { eventTimeText, useEventDetails } from '../CalendarEvents'
 import { useNowMinutes } from '../calendar/useNowMinutes'
+import { SPLIT_QUERY } from '../panel'
 import { navigate } from '../router'
 import { useToday, useViewerZone } from '../useViews'
 import { CircleForm } from './CircleForm'
+import { Away, InTouch } from './InTouch'
+import { LoanForm, type LoanRole } from './LoanForm'
+import { MergeWith } from './MergePeople'
+import { isPictureURL } from '../../lib/personPictureUrl'
 import { PersonFace, personHue } from './PersonFace'
-import { PersonForm } from './PersonForm'
+import { openPersonEdit, PersonForm } from './PersonForm'
 import { PersonTies } from './PersonTies'
 import { WaitingOnThem } from '../../lib/waitingOnThem'
 import { usePersons } from './usePeopleModel'
-import { dateLabel, dayWords, everyWords, openTasksWords, ROLE_LABEL, yearsWords } from './words'
+import { ExceptThem } from './TaskPeople'
+import { beforeWords, dateLabel, dayWords, openTasksWords, ROLE_LABEL, WAY_LABEL, yearsWords } from './words'
 
-const NOTHING: OpenWith = { waiting: [], talk: [], about: [] }
+const NOTHING = nothingOpen()
 
 const run = (p: Promise<UndoableResult>) => act(p.then((r) => { if (r.entry) showUndoToast(r.label, r.entry.id) }))
 
@@ -61,8 +71,6 @@ function wayHref(w: PersonWay): string | null {
   return w.kind === 'link' ? safeHref(/^[a-z][a-z\d+.-]*:/i.test(w.value) ? w.value : `https://${w.value}`) : null
 }
 
-const KIND_LABEL: Record<PersonWay['kind'], () => string> = { phone: () => t('Phone'), email: () => t('Email'), address: () => t('Address'), link: () => t('Link') }
-
 /** On a phone the details are cards of rows, as a task's facts are; beside the tasks they are plain. */
 const CARD = '@max-3xl:overflow-hidden @max-3xl:rounded-phone-card @max-3xl:bg-surface @max-3xl:shadow-1 @max-3xl:dark:bg-raised'
 const NOTE = `user-text whitespace-pre-line text-body text-default ${CARD} @max-3xl:px-4 @max-3xl:py-3`
@@ -71,7 +79,7 @@ const NOTE = `user-text whitespace-pre-line text-body text-default ${CARD} @max-
 function Way({ way }: { way: PersonWay }) {
   const href = wayHref(way)
   const inner = <>
-    <span className="block text-meta text-muted first-letter:uppercase">{way.label || (KIND_LABEL[way.kind] ?? KIND_LABEL.link)()}</span>
+    <span className="block text-meta text-muted first-letter:uppercase">{way.label || (WAY_LABEL[way.kind] ?? WAY_LABEL.link)()}</span>
     <span className={`user-text block whitespace-pre-line text-body ${href ? 'text-accent group-hover:underline' : 'text-default'}`}>{way.value}</span>
   </>
   const row = 'group block min-w-0 py-1.5 @max-3xl:min-h-12 @max-3xl:px-4 @max-3xl:py-2'
@@ -80,14 +88,25 @@ function Way({ way }: { way: PersonWay }) {
     : <div className={row}>{inner}</div>
 }
 
-/** Who this is: a band in the person's own colour, their face over it, their name, and one tap to call or write. */
+/** On a phone, where the details are a tap away: how long it has been and the day that comes up, else who they are. */
+function InShort({ person }: { person: Person }) {
+  const today = useToday()
+  const heard = heardDays(person, today)
+  const day = comingDates(person, today).find((d) => d.in <= SOON_DAYS)
+  const words = [heard !== null && agoWords(heard), day && `${dateLabel(day)} ${inDaysWords(day.in)}`].filter(Boolean).join(' · ') || person.about?.split('\n')[0]
+  return words && !isAway(person) ? <p className="user-text truncate px-1 pt-1 text-body text-muted @3xl:hidden" data-person-short>{words}</p> : null
+}
+
+/** Who this is: their top picture or a band in their own colour, their face over it, their name, and one tap to call or write. */
 function Face({ person }: { person: Person }) {
   const ways = waysOf(person)
   const reach = (['phone', 'email'] as const).flatMap((kind) => ways.find((w) => w.kind === kind && wayHref(w)) ?? [])
   return (
     <section className="mb-6" data-hue={personHue(person.id)} aria-label={person.name}>
-      <div className="h-20 rounded-card bg-hue-solid/30" />
-      <div className="-mt-9 flex flex-wrap items-end gap-x-2 gap-y-3 px-1 @lg:flex-nowrap @lg:gap-x-4 @lg:px-4">
+      {isPictureURL(person.cover)
+        ? <img src={person.cover} alt="" draggable={false} className="aspect-[3/1] max-h-48 w-full rounded-card object-cover max-md:mt-2" data-person-cover />
+        : <div className="h-14 rounded-card bg-hue-solid/30 max-md:mt-2 @lg:h-20" />}
+      <div className="-mt-7 flex flex-wrap items-end gap-x-2 gap-y-3 px-1 @lg:-mt-9 @lg:flex-nowrap @lg:gap-x-4 @lg:ps-4 @lg:pe-0">
         <PersonFace person={person} size="hero" className="ring-4 ring-canvas md:ring-(--ot-surface)" />
         <p aria-hidden="true" className="user-text order-last w-full min-w-0 text-display text-strong @lg:order-none @lg:w-auto @lg:flex-1">{person.name}{person.nickname && <span className="ps-2 text-h2 font-normal text-muted">{person.nickname}</span>}</p>
         {reach.map((w, i) => (
@@ -96,6 +115,7 @@ function Face({ person }: { person: Person }) {
           </LinkButton>
         ))}
       </div>
+      <InShort person={person} />
     </section>
   )
 }
@@ -127,28 +147,10 @@ function useNextMeetings(person: Person) {
 
 const HEADING = 'text-meta font-semibold text-muted'
 
-/** How long it has been and how often it should be; one tap says it was today. */
-function InTouch({ person, circles, due }: { person: Person; circles: readonly Circle[]; due: boolean }) {
-  const days = heardDays(person, useToday())
-  const every = everyOf(person, circles)
-  const said = [days !== null && agoWords(days), every > 0 && everyWords(every)].filter(Boolean)
-  return (
-    <section data-person-touch>
-      <h2 className={`pb-2 ${HEADING}`}>{t('In touch')}</h2>
-      {said.length > 0 && <p className="pb-2 text-body text-default">{said[0]}{said.length > 1 && <span className="text-muted"> · {said[1]}</span>}</p>}
-      {days !== 0 && (
-        <div className="flex flex-wrap gap-2">
-          <Button size="sm" icon="check" onClick={() => run(heardFrom(person))} data-person-heard>{t('In touch today')}</Button>
-          {due && <Button size="sm" variant="ghost" onClick={() => run(notNow(person))} data-person-not-now>{t('Not now')}</Button>}
-        </div>
-      )}
-    </section>
-  )
-}
-
 /** The circles they are in; the + takes them in and out, and makes a new one with them in it. */
-function InCircles({ person, people, circles }: { person: Person; people: readonly Person[]; circles: readonly Circle[] }) {
+function InCircles({ person, people, around }: { person: Person; people: readonly Person[]; around: Around }) {
   const [adding, setAdding] = useState(false)
+  const circles = around.circles.filter((c) => !isSmart(c))
   const mine = circles.filter((c) => inCircle(person, c))
   return (
     <section data-person-circles>
@@ -161,13 +163,26 @@ function InCircles({ person, people, circles }: { person: Person; people: readon
         </Menu>
       </div>
       {mine.length > 0 && <ul className="flex flex-wrap gap-1.5 pt-1">{mine.map((c) => <li key={c.id} className="min-w-0"><Badge color={c.color}>{c.name}</Badge></li>)}</ul>}
-      {adding && <CircleForm circle={null} count={circles.length} people={people} first={person.id} onClose={() => setAdding(false)} />}
+      {adding && <CircleForm circle={null} around={around} people={people} first={person.id} onClose={() => setAdding(false)} />}
     </section>
   )
 }
 
+/** How long before the day a reminder comes; the task it makes is like any other (people-day-reminders D2). */
+function RemindOf({ person, date, days }: { person: Person; date: PersonDate; days?: number }) {
+  const on = days !== undefined
+  const what = t('Reminder: {title}', { title: dateLabel(date) })
+  return (
+    <Menu kind="menu" align="end" label={on ? `${what}, ${beforeWords(days)}` : what} title={what} triggerProps={{ 'data-day-reminder': on ? String(days) : 'off' }}
+      triggerClassName={`ui-btn ui-btn--ghost ui-btn--sm shrink-0 font-normal ${on ? 'text-default' : 'ui-btn--icon text-faint'}`} trigger={<>{on && beforeWords(days)}<Icon name="alarm-clock" /></>}>
+      {[...new Set([...DAYS_BEFORE, ...(on ? [days] : [])])].sort((a, b) => a - b).map((n) => <MenuItem key={n} radio checked={days === n} label={beforeWords(n)} onSelect={() => run(setDayReminder(person, date, n))} />)}
+      <MenuItem radio checked={!on} label={t('No reminder')} onSelect={() => { if (on) run(setDayReminder(person, date, null)) }} />
+    </Menu>
+  )
+}
+
 /** The days that matter to them, the next one first. */
-function Dates({ person }: { person: Person }) {
+function Dates({ person, reminders }: { person: Person; reminders: ReturnType<typeof useDayReminders> }) {
   const dates = nextDates(person, useToday())
   if (!dates.length) return null
   return (
@@ -176,10 +191,13 @@ function Dates({ person }: { person: Person }) {
       <ul className={`${CARD} @max-3xl:divide-y @max-3xl:divide-soft`}>
         {dates.map((d) => (
           <li key={`${d.label}:${d.date}`} className="py-1.5 @max-3xl:min-h-12 @max-3xl:px-4 @max-3xl:py-2">
-            <span className="user-text block text-body text-default">{dateLabel(d)}</span>
+            <div className="flex items-center gap-2">
+              <span className="user-text min-w-0 flex-1 text-body text-default">{dateLabel(d)}</span>
+              {!isAway(person) && isReadable(person) && reminders && <RemindOf person={person} date={{ kind: d.kind, label: d.label, date: d.date }} days={daysBefore(reminders, d)} />}
+            </div>
             <span className="block text-meta text-muted">
               {dayWords(d.date)}
-              {d.in <= SOON_DAYS && <span className="text-accent"> · {[inDaysWords(d.in), yearsWords(d)].filter(Boolean).join(', ')}</span>}
+              {d.in <= SOON_DAYS && !isAway(person) && <span className="text-accent"> · {[inDaysWords(d.in), yearsWords(d)].filter(Boolean).join(', ')}</span>}
             </span>
           </li>
         ))}
@@ -204,9 +222,9 @@ function LivesIn({ person }: { person: Person }) {
   return <Fact label={person.lives_in ? t('Lives in') : t('Time zone')}>{person.lives_in || zoneCity(person.timezone!)}{time && <span className="text-muted"> · {time}</span>}</Fact>
 }
 
-interface CircleProps { people: readonly Person[]; circles: readonly Circle[]; due: boolean }
+interface CircleProps { people: readonly Person[]; around: Around }
 
-function Details({ person, people, circles, due, onEdit }: CircleProps & { person: Person; onEdit?: () => void }) {
+function Details({ person, people, around, reminders, onEdit }: CircleProps & { person: Person; reminders: ReturnType<typeof useDayReminders>; onEdit?: () => void }) {
   const ways = waysOf(person)
   const { meetings, subMap, zone } = useNextMeetings(person)
   const own = detailsOf(person)
@@ -215,13 +233,24 @@ function Details({ person, people, circles, due, onEdit }: CircleProps & { perso
   const bare = !facts && !person.remember && !person.gifts && !person.dates?.length
   return (
     <div className="space-y-6">
-      <InTouch person={person} circles={circles} due={due} />
-      <InCircles person={person} people={people} circles={circles} />
-      <PersonTies person={person} people={people} />
+      {!isAway(person) && <InTouch person={person} circles={around.circles} heading={HEADING} />}
+      {person.remember && (
+        <section>
+          <h2 className={`pb-2 ${HEADING}`}>{t('To remember')}</h2>
+          <p className={NOTE}>{person.remember}</p>
+        </section>
+      )}
       {meetings.length > 0 && (
         <section>
           <h2 className={`pb-2 ${HEADING}`}>{t('Next meetings')}</h2>
           <ul className={`${CARD} @max-3xl:divide-y @max-3xl:divide-soft`}>{meetings.map((ev) => <li key={ev.id}><Meeting ev={ev} sub={subMap.get(ev.subscriptionId)} zone={zone} /></li>)}</ul>
+        </section>
+      )}
+      <Dates person={person} reminders={reminders} />
+      {person.gifts && (
+        <section>
+          <h2 className={`pb-2 ${HEADING}`}>{t('Gift ideas')}</h2>
+          <p className={NOTE}>{person.gifts}</p>
         </section>
       )}
       {facts && (
@@ -237,40 +266,35 @@ function Details({ person, people, circles, due, onEdit }: CircleProps & { perso
           )}
         </section>
       )}
-      <Dates person={person} />
-      {person.gifts && (
-        <section>
-          <h2 className={`pb-2 ${HEADING}`}>{t('Gift ideas')}</h2>
-          <p className={NOTE}>{person.gifts}</p>
-        </section>
-      )}
-      {person.remember && (
-        <section>
-          <h2 className={`pb-2 ${HEADING}`}>{t('To remember')}</h2>
-          <p className={NOTE}>{person.remember}</p>
-        </section>
-      )}
+      <InCircles person={person} people={people} around={around} />
+      <PersonTies person={person} people={people} />
       {bare && onEdit && <Button variant="ghost" size="sm" icon="plus" onClick={onEdit}>{t('Add details')}</Button>}
     </div>
   )
 }
 
 export function PersonPage({ person, open = NOTHING, tasks, ...touch }: CircleProps & { person: Person; open?: OpenWith; tasks: readonly Task[] }) {
-  const [side, setSide] = useState<'open' | 'details'>('open')
+  const [side, setSide] = useState<'open' | 'details'>(openCount(open) ? 'open' : 'details')
   const [adding, setAdding] = useState<PersonRole | null>(null)
+  const [loan, setLoan] = useState<LoanRole | 'either' | null>(null)
   const [editing, setEditing] = useState(false)
+  const [merging, setMerging] = useState(false)
+  const split = useMediaQuery(SPLIT_QUERY)
   const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
 
-  const groups = PERSON_ROLES.map((role): TaskGroup => ({
+  const short = useMemo(() => shortLoanTitle(person.name), [person.name])
+  // Lent and Borrowed stand there while something is (people-loans D2).
+  const isLoan = (role: PersonRole): role is LoanRole => role === 'lent' || role === 'borrowed'
+  const groups = PERSON_ROLES.filter((role) => !isLoan(role) || open[role].length).map((role): TaskGroup => ({
     key: role, heading: ROLE_LABEL[role](), tasks: open[role],
-    actions: <IconButton icon="plus" size="sm" label={t('Add to {group}', { group: ROLE_LABEL[role]() })} onClick={() => setAdding(role)} />,
+    actions: <IconButton icon="plus" size="sm" label={t('Add to {group}', { group: ROLE_LABEL[role]() })} onClick={() => (isLoan(role) ? setLoan(role) : setAdding(role))} />,
     after: adding === role && <AddLine label={t('Add to {group}', { group: ROLE_LABEL[role]() })} onAdd={(title) => act(addTaskWith(person, role, title))} onClose={() => setAdding(null)} />,
   }))
 
   const shared = useMemberships()
   const memberships = useMemo(() => new Map(shared.map((m) => [m.projectId, m])), [shared])
   // What this device cannot read cannot be changed here either.
-  const readable = !Object.keys(person._e2ee?.raw ?? {}).length
+  const readable = isReadable(person)
 
   // A task's own menu moves it to another group, or takes it off the person (D3).
   const menu = useMemo<ListReorder>(() => ({
@@ -289,30 +313,49 @@ export function PersonPage({ person, open = NOTHING, tasks, ...touch }: CirclePr
     },
   }), [open, person, memberships])
 
+  // With who has died, nothing open is left to ask for: what is kept about them is the page (people-archive D3).
+  const kept = !!person.died_on && !openCount(open)
+  const reminders = useDayReminders(person.id)
+  // The tasks of their days are beside the dates already.
+  const dayTasks = useMemo(() => new Set([...(reminders?.values() ?? [])].map((r) => r.taskId)), [reminders])
+  // Beside the page where the side panel docks (person-edit-panel D3); below that the full-screen sheet it was.
+  const edit = () => (split ? openPersonEdit(person, touch.people) : setEditing(true))
+  const details = <Details person={person} {...touch} reminders={reminders} onEdit={readable ? edit : undefined} />
+
   return (
     <PageBody width="wide" className="@container" data-person-page={person.id}>
       {/* The name is in the page, under the face; the bar takes it on a phone once it has scrolled away. */}
       <PageHeader title={desktop ? <span className="sr-only">{person.name}</span> : person.name} titleInBody barActions help="people"
         back={{ label: t('People'), onClick: () => navigate({ view: 'people' }) }}
-        actions={readable && <Button size="sm" variant="secondary" onClick={() => setEditing(true)} data-person-edit>{t('Edit')}</Button>}
+        actions={readable && <Button size="sm" variant="secondary" onClick={edit} data-person-edit>{t('Edit')}</Button>}
         overflow={<>
+          <MenuItem icon="arrow-left-right" label={t('Lent or borrowed…')} onSelect={() => setLoan('either')} />
+          <MenuSeparator />
           <MenuItem icon={person.pinned ? 'pin-off' : 'pin'} label={person.pinned ? t('Unpin') : t('Pin')} onSelect={() => run(pinPerson(person, !person.pinned))} />
           <MenuItem icon={person.private ? 'eye' : 'eye-off'} label={person.private ? t('Show to AI apps') : t('Hide from AI apps')} onSelect={() => run(hidePersonFromAi(person, !person.private))} />
+          {readable && touch.people.length > 1 && <MenuItem icon="merge" label={t('Merge with…')} onSelect={() => setMerging(true)} />}
+          {readable && <MenuItem icon="download" label={t('Export contact')} onSelect={() => void saveContacts([person])} />}
+          <MenuItem icon={person.archived ? 'rotate-ccw' : 'archive'} label={person.archived ? t('Unarchive') : t('Archive')} onSelect={() => run(archivePerson(person, !person.archived))} />
           <MenuItem icon="trash-2" danger label={t('Delete')} onSelect={() => { navigate({ view: 'people' }); run(deletePerson(person)) }} />
         </>} />
       <Face person={person} />
+      <Away person={person} />
+      {kept ? <div className="max-w-xl space-y-6 @lg:px-4">{details}<LinkedRefs kind="person" id={person.id} hide={dayTasks} /></div> : <>
       <SegmentedControl label={t('Show')} value={side} onChange={setSide} className="mb-3 w-full @3xl:hidden" options={[{ id: 'open', label: t('Open'), count: openCount(open) || undefined, name: openTasksWords(openCount(open)) }, { id: 'details', label: t('Details') }]} />
       <div className="flex gap-6">
         <div className={`min-w-0 flex-1 @3xl:block ${side === 'open' ? '' : 'hidden'}`}>
-          <ListReorderContext.Provider value={menu}><WaitingOnThem value>
+          <ListReorderContext.Provider value={menu}><WaitingOnThem value={short}><ExceptThem id={person.id}>
             <TaskGroups label={t('Open with {name}', { name: person.name })} groups={groups} tasks={tasks} countLabel={openTasksWords} />
-          </WaitingOnThem></ListReorderContext.Provider>
-          <LinkedRefs kind="person" id={person.id} />
+          </ExceptThem></WaitingOnThem></ListReorderContext.Provider>
+          <LinkedRefs kind="person" id={person.id} hide={dayTasks} />
         </div>
         <aside aria-label={t('Details')} className={`w-full @3xl:block @3xl:w-72 @3xl:shrink-0 @3xl:border-s @3xl:border-soft @3xl:ps-6 ${side === 'details' ? '' : 'hidden'}`}>
-          <Details person={person} {...touch} onEdit={readable ? () => setEditing(true) : undefined} />
+          {details}
         </aside>
       </div>
+      </>}
+      {merging && <MergeWith person={person} people={touch.people} open={touch.around.open} onClose={() => setMerging(false)} onDone={(keep) => { setMerging(false); navigate({ view: 'people', id: keep.id }, { replace: true }) }} />}
+      {loan && <LoanForm person={person} way={loan} onClose={() => setLoan(null)} />}
       {editing && <PersonForm person={person} people={touch.people} onClose={() => setEditing(false)} />}
     </PageBody>
   )

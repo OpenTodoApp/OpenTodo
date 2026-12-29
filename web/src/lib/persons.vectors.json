@@ -66,14 +66,84 @@
      ],
      "about": [
       "plan"
-     ]
+     ],
+     "lent": [],
+     "borrowed": []
     },
     "ines": {
      "waiting": [],
      "talk": [
       "plan"
      ],
-     "about": []
+     "about": [],
+     "lent": [],
+     "borrowed": []
+    }
+   }
+  },
+  {
+   "name": "what somebody has of yours and what you have of theirs",
+   "people": [
+    {
+     "id": "marco",
+     "name": "Marco Bianchi"
+    }
+   ],
+   "links": [
+    {
+     "id": "marco:drill",
+     "person_id": "marco",
+     "task_id": "drill",
+     "role": "lent"
+    },
+    {
+     "id": "marco:book",
+     "person_id": "marco",
+     "task_id": "book",
+     "role": "borrowed"
+    },
+    {
+     "id": "marco:back",
+     "person_id": "marco",
+     "task_id": "back",
+     "role": "lent"
+    },
+    {
+     "id": "marco:asked",
+     "person_id": "marco",
+     "task_id": "asked",
+     "role": "lent"
+    }
+   ],
+   "tasks": [
+    {
+     "id": "drill"
+    },
+    {
+     "id": "book"
+    },
+    {
+     "id": "back",
+     "completed_at": 1
+    },
+    {
+     "id": "asked",
+     "waiting_on": "Marco Bianchi"
+    }
+   ],
+   "open": {
+    "marco": {
+     "waiting": [
+      "asked"
+     ],
+     "talk": [],
+     "about": [],
+     "lent": [
+      "drill"
+     ],
+     "borrowed": [
+      "book"
+     ]
     }
    }
   },
@@ -187,7 +257,9 @@
       "quote"
      ],
      "talk": [],
-     "about": []
+     "about": [],
+     "lent": [],
+     "borrowed": []
     }
    }
   },
@@ -253,7 +325,9 @@
       "a"
      ],
      "talk": [],
-     "about": []
+     "about": [],
+     "lent": [],
+     "borrowed": []
     }
    }
   },
@@ -300,7 +374,9 @@
       "q"
      ],
      "talk": [],
-     "about": []
+     "about": [],
+     "lent": [],
+     "borrowed": []
     }
    }
   },
@@ -333,7 +409,9 @@
       "q"
      ],
      "talk": [],
-     "about": []
+     "about": [],
+     "lent": [],
+     "borrowed": []
     }
    }
   }
@@ -790,6 +868,90 @@
      }
     ],
     "due": []
+   },
+   {
+    "name": "a rhythm of their own wins over their circles, 0 is never and null is none of their own",
+    "people": [
+     {
+      "id": "a",
+      "circle_ids": [
+       "family"
+      ],
+      "every": 60,
+      "heard_on": "2026-10-19"
+     },
+     {
+      "id": "b",
+      "circle_ids": [
+       "family"
+      ],
+      "every": 0,
+      "heard_on": "2020-01-01"
+     },
+     {
+      "id": "c",
+      "every": 14,
+      "heard_on": "2026-11-30"
+     },
+     {
+      "id": "d",
+      "circle_ids": [
+       "family"
+      ],
+      "every": null,
+      "heard_on": "2026-12-21"
+     }
+    ],
+    "due": [
+     [
+      "c",
+      28,
+      14
+     ],
+     [
+      "a",
+      70,
+      60
+     ],
+     [
+      "d",
+      7,
+      7
+     ]
+    ]
+   },
+   {
+    "name": "nobody archived or dead",
+    "people": [
+     {
+      "id": "a",
+      "circle_ids": [
+       "family"
+      ],
+      "heard_on": "2020-01-01",
+      "archived": true
+     },
+     {
+      "id": "b",
+      "every": 7,
+      "heard_on": "2020-01-01",
+      "died_on": "2021"
+     },
+     {
+      "id": "c",
+      "every": 7,
+      "heard_on": "2020-01-01",
+      "archived": false,
+      "died_on": ""
+     }
+    ],
+    "due": [
+     [
+      "c",
+      2553,
+      7
+     ]
+    ]
    }
   ],
   "dates": [
@@ -1090,5 +1252,1004 @@
     ]
    ]
   }
+ },
+ "same": {
+  "people": [
+   {
+    "id": "a1",
+    "name": "Anna Bianchi",
+    "created_at": 5,
+    "ways": [
+     {
+      "kind": "phone",
+      "label": "",
+      "value": "+39 02 5550 0100"
+     }
+    ]
+   },
+   {
+    "id": "a2",
+    "name": "Bianchi, Anna",
+    "created_at": 3
+   },
+   {
+    "id": "d1",
+    "name": "Dario Neri",
+    "created_at": 1,
+    "distinct_ids": [
+     "d2"
+    ]
+   },
+   {
+    "id": "d2",
+    "name": "Dario Neri",
+    "created_at": 2
+   },
+   {
+    "id": "g1",
+    "name": "Gone Twin",
+    "created_at": 1
+   },
+   {
+    "id": "g2",
+    "name": "Gone Twin",
+    "created_at": 2,
+    "deleted_at": 9
+   },
+   {
+    "id": "i1",
+    "name": "Inês Duarte",
+    "created_at": 1
+   },
+   {
+    "id": "i2",
+    "name": "Ines Duarte",
+    "created_at": 2
+   },
+   {
+    "id": "l1",
+    "name": "Luca Bianchi",
+    "created_at": 1,
+    "ways": [
+     {
+      "kind": "phone",
+      "label": "",
+      "value": "02 5550 0100"
+     }
+    ]
+   },
+   {
+    "id": "m1",
+    "name": "Marta Ferri",
+    "created_at": 1,
+    "ways": [
+     {
+      "kind": "phone",
+      "label": "",
+      "value": "+39 333 555 0142"
+     }
+    ]
+   },
+   {
+    "id": "m2",
+    "name": "Marta F.",
+    "created_at": 2,
+    "ways": [
+     {
+      "kind": "phone",
+      "label": "",
+      "value": "333-555-0142"
+     }
+    ]
+   },
+   {
+    "id": "m3",
+    "name": "Marta Rossi",
+    "created_at": 3
+   },
+   {
+    "id": "o1",
+    "name": "Omar Haddad",
+    "created_at": 1
+   },
+   {
+    "id": "o2",
+    "name": "Omar Hadad",
+    "created_at": 2
+   },
+   {
+    "id": "p1",
+    "name": "Paolo Verdi",
+    "created_at": 1,
+    "nickname": "Pablo"
+   },
+   {
+    "id": "p2",
+    "name": "Pablo",
+    "created_at": 2
+   },
+   {
+    "id": "r1",
+    "name": "Rosa",
+    "created_at": 1,
+    "ways": [
+     {
+      "kind": "email",
+      "label": "",
+      "value": "Rosa@example.com"
+     }
+    ]
+   },
+   {
+    "id": "r2",
+    "name": "R. Greco",
+    "created_at": 2,
+    "ways": [
+     {
+      "kind": "email",
+      "label": "",
+      "value": "rosa@example.com"
+     }
+    ]
+   },
+   {
+    "id": "z0",
+    "name": "Zeno",
+    "created_at": 0,
+    "ways": [
+     {
+      "kind": "email",
+      "label": "",
+      "value": "info@example.com"
+     }
+    ]
+   },
+   {
+    "id": "z1",
+    "name": "Yara",
+    "created_at": 1,
+    "ways": [
+     {
+      "kind": "email",
+      "label": "",
+      "value": "info@example.com"
+     }
+    ]
+   },
+   {
+    "id": "z2",
+    "name": "Xenia",
+    "created_at": 2,
+    "ways": [
+     {
+      "kind": "email",
+      "label": "",
+      "value": "info@example.com"
+     }
+    ]
+   },
+   {
+    "id": "z3",
+    "name": "Walter",
+    "created_at": 3,
+    "ways": [
+     {
+      "kind": "email",
+      "label": "",
+      "value": "info@example.com"
+     }
+    ]
+   },
+   {
+    "id": "z4",
+    "name": "Vera",
+    "created_at": 4,
+    "ways": [
+     {
+      "kind": "email",
+      "label": "",
+      "value": "info@example.com"
+     }
+    ]
+   },
+   {
+    "id": "s1",
+    "name": "Mario Rossi",
+    "created_at": 1
+   },
+   {
+    "id": "s2",
+    "name": "Maria Rossi",
+    "created_at": 2
+   },
+   {
+    "id": "e1",
+    "name": "🙂",
+    "created_at": 1
+   },
+   {
+    "id": "e2",
+    "name": "🙂🙂",
+    "created_at": 2
+   },
+   {
+    "id": "away",
+    "name": "Anna Bianchi",
+    "archived": true
+   }
+  ],
+  "pairs": [
+   [
+    "a2",
+    "a1"
+   ],
+   [
+    "i1",
+    "i2"
+   ],
+   [
+    "m1",
+    "m2"
+   ],
+   [
+    "o1",
+    "o2"
+   ],
+   [
+    "p1",
+    "p2"
+   ],
+   [
+    "r1",
+    "r2"
+   ]
+  ]
+ },
+ "merge": [
+  {
+   "name": "an empty one takes everything",
+   "keep": {
+    "id": "a",
+    "name": "Marta Ferri",
+    "archived": true
+   },
+   "other": {
+    "id": "b",
+    "name": "marta ferri",
+    "nickname": "Marti",
+    "ways": [
+     {
+      "kind": "email",
+      "label": "Work",
+      "value": "m@example.com"
+     }
+    ],
+    "about": "Potter",
+    "remember": "Nuts",
+    "gifts": "A record",
+    "dates": [
+     {
+      "kind": "birthday",
+      "label": "",
+      "date": "1986-01-05"
+     }
+    ],
+    "details": [
+     {
+      "label": "Shoe size",
+      "value": "38"
+     }
+    ],
+    "lives_in": "Lisbon",
+    "timezone": "Europe/Lisbon",
+    "circle_ids": [
+     "c"
+    ],
+    "heard_on": "2026-12-01",
+    "quiet_until": "2027-01-01",
+    "pinned": true,
+    "private": true,
+    "every": 14,
+    "died_on": "2021-05-03",
+    "card": "{\"name\":\"b.vcf\",\"uid\":\"u-b\",\"lines\":[\"ORG:Rossi & Co <x>\",\"item1.URL:https://a.example/\",\"item1.X-ABLABEL:blog\",\"TITLE:Cook\"]}",
+    "photo": "data:image/jpeg;base64,/9j/4AAQ",
+    "cover": "data:image/webp;base64,UklGRg=="
+   },
+   "out": {
+    "nickname": "Marti",
+    "ways": [
+     {
+      "kind": "email",
+      "label": "Work",
+      "value": "m@example.com"
+     }
+    ],
+    "about": "Potter",
+    "remember": "Nuts",
+    "gifts": "A record",
+    "dates": [
+     {
+      "kind": "birthday",
+      "label": "",
+      "date": "1986-01-05"
+     }
+    ],
+    "details": [
+     {
+      "label": "Shoe size",
+      "value": "38"
+     }
+    ],
+    "lives_in": "Lisbon",
+    "timezone": "Europe/Lisbon",
+    "circle_ids": [
+     "c"
+    ],
+    "heard_on": "2026-12-01",
+    "quiet_until": "2027-01-01",
+    "pinned": true,
+    "private": true,
+    "merged_ids": [
+     "b"
+    ],
+    "distinct_ids": [],
+    "every": 14,
+    "archived": false,
+    "died_on": "2021-05-03",
+    "card": "{\"name\":\"\",\"uid\":\"\",\"lines\":[\"ORG:Rossi & Co <x>\",\"mitem1.URL:https://a.example/\",\"mitem1.X-ABLABEL:blog\",\"TITLE:Cook\"]}",
+    "photo": "data:image/jpeg;base64,/9j/4AAQ",
+    "cover": "data:image/webp;base64,UklGRg=="
+   }
+  },
+  {
+   "name": "what is on both stays once, what differs is remembered",
+   "keep": {
+    "id": "a",
+    "name": "Marta Ferri",
+    "nickname": "Marti",
+    "ways": [
+     {
+      "kind": "phone",
+      "label": "Mobile",
+      "value": "+39 333 555 0142"
+     }
+    ],
+    "about": "Potter",
+    "dates": [
+     {
+      "kind": "birthday",
+      "label": "",
+      "date": "--01-05"
+     },
+     {
+      "kind": "other",
+      "label": "Wedding",
+      "date": "2010-06-12"
+     }
+    ],
+    "lives_in": "Lisbon",
+    "circle_ids": [
+     "c",
+     "d"
+    ],
+    "heard_on": "2026-12-05",
+    "merged_ids": [
+     "x"
+    ],
+    "distinct_ids": [
+     "b",
+     "y"
+    ],
+    "every": 0,
+    "card": "{\"name\":\"a.vcf\",\"uid\":\"u-a\",\"lines\":[\"ORG:Rossi & Co <x>\",\"item1.ADR;TYPE=HOME:;;Via Roma 1;Torino;;;\",\"item1.X-ABLABEL:casa\"]}",
+    "photo": "data:image/webp;base64,UklGRg=="
+   },
+   "other": {
+    "id": "b",
+    "name": "Marta F.",
+    "nickname": "Emme",
+    "ways": [
+     {
+      "kind": "phone",
+      "label": "",
+      "value": "333 555 0142"
+     },
+     {
+      "kind": "email",
+      "label": "",
+      "value": "m@example.com"
+     }
+    ],
+    "about": "Potter",
+    "remember": "Vegetarian",
+    "dates": [
+     {
+      "kind": "birthday",
+      "label": "",
+      "date": "1986-01-05"
+     },
+     {
+      "kind": "other",
+      "label": "wedding",
+      "date": "2010-06-12"
+     }
+    ],
+    "lives_in": "Porto",
+    "timezone": "Europe/Lisbon",
+    "circle_ids": [
+     "d",
+     "e"
+    ],
+    "heard_on": "2026-11-05",
+    "merged_ids": [
+     "z"
+    ],
+    "distinct_ids": [
+     "a",
+     "w"
+    ],
+    "every": 30,
+    "card": "{\"name\":\"b.vcf\",\"uid\":\"u-b\",\"lines\":[\"ORG:Rossi & Co <x>\",\"item1.URL:https://a.example/\",\"item1.X-ABLABEL:blog\",\"TITLE:Cook\"]}",
+    "photo": "data:image/jpeg;base64,/9j/4AAQ"
+   },
+   "out": {
+    "nickname": "Marti",
+    "ways": [
+     {
+      "kind": "phone",
+      "label": "Mobile",
+      "value": "+39 333 555 0142"
+     },
+     {
+      "kind": "email",
+      "label": "",
+      "value": "m@example.com"
+     }
+    ],
+    "about": "Potter",
+    "remember": "Vegetarian\n\nMarta F. · Emme · Porto",
+    "gifts": "",
+    "dates": [
+     {
+      "kind": "birthday",
+      "label": "",
+      "date": "1986-01-05"
+     },
+     {
+      "kind": "other",
+      "label": "Wedding",
+      "date": "2010-06-12"
+     }
+    ],
+    "details": [],
+    "lives_in": "Lisbon",
+    "timezone": "",
+    "circle_ids": [
+     "c",
+     "d",
+     "e"
+    ],
+    "heard_on": "2026-12-05",
+    "quiet_until": null,
+    "pinned": false,
+    "private": false,
+    "merged_ids": [
+     "x",
+     "b",
+     "z"
+    ],
+    "distinct_ids": [
+     "y",
+     "w"
+    ],
+    "every": 0,
+    "archived": false,
+    "died_on": "",
+    "card": "{\"name\":\"a.vcf\",\"uid\":\"u-a\",\"lines\":[\"ORG:Rossi & Co <x>\",\"item1.ADR;TYPE=HOME:;;Via Roma 1;Torino;;;\",\"item1.X-ABLABEL:casa\",\"mitem1.URL:https://a.example/\",\"mitem1.X-ABLABEL:blog\",\"TITLE:Cook\"]}",
+    "photo": "data:image/webp;base64,UklGRg==",
+    "cover": ""
+   }
+  },
+  {
+   "name": "another name becomes the nickname, another birthday a line",
+   "keep": {
+    "id": "a",
+    "name": "Omar Haddad",
+    "dates": [
+     {
+      "kind": "birthday",
+      "label": "",
+      "date": "1990-03-04"
+     }
+    ],
+    "about": "Chef"
+   },
+   "other": {
+    "id": "b",
+    "name": "Omar H.",
+    "dates": [
+     {
+      "kind": "birthday",
+      "label": "",
+      "date": "1990-04-03"
+     }
+    ],
+    "about": "Climbs"
+   },
+   "out": {
+    "nickname": "Omar H.",
+    "ways": [],
+    "about": "Chef\n\nClimbs",
+    "remember": "1990-04-03",
+    "gifts": "",
+    "dates": [
+     {
+      "kind": "birthday",
+      "label": "",
+      "date": "1990-03-04"
+     }
+    ],
+    "details": [],
+    "lives_in": "",
+    "timezone": "",
+    "circle_ids": [],
+    "heard_on": null,
+    "quiet_until": null,
+    "pinned": false,
+    "private": false,
+    "merged_ids": [
+     "b"
+    ],
+    "distinct_ids": [],
+    "every": null,
+    "archived": false,
+    "died_on": "",
+    "card": "",
+    "photo": "",
+    "cover": ""
+   }
+  },
+  {
+   "name": "too many ways",
+   "keep": {
+    "id": "a",
+    "name": "A",
+    "ways": [
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://a.example/0"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://a.example/1"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://a.example/2"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://a.example/3"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://a.example/4"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://a.example/5"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://a.example/6"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://a.example/7"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://a.example/8"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://a.example/9"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://a.example/10"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://a.example/11"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://a.example/12"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://a.example/13"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://a.example/14"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://a.example/15"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://a.example/16"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://a.example/17"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://a.example/18"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://a.example/19"
+     }
+    ]
+   },
+   "other": {
+    "id": "b",
+    "name": "A",
+    "ways": [
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://b.example/0"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://b.example/1"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://b.example/2"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://b.example/3"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://b.example/4"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://b.example/5"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://b.example/6"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://b.example/7"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://b.example/8"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://b.example/9"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://b.example/10"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://b.example/11"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://b.example/12"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://b.example/13"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://b.example/14"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://b.example/15"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://b.example/16"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://b.example/17"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://b.example/18"
+     },
+     {
+      "kind": "link",
+      "label": "",
+      "value": "https://b.example/19"
+     }
+    ]
+   },
+   "out": null
+  }
+ ],
+ "smart": {
+  "today": "2026-12-28",
+  "circles": [
+   {
+    "id": "friends",
+    "name": "Friends",
+    "every": 30
+   },
+   {
+    "id": "gone",
+    "name": "Gone",
+    "deleted_at": 1
+   },
+   {
+    "id": "auto",
+    "name": "Auto",
+    "rule": "{\"place\":\"Berlin\"}"
+   }
+  ],
+  "people": [
+   {
+    "id": "lena",
+    "lives_in": "  berlin ",
+    "circle_ids": [
+     "friends"
+    ],
+    "heard_on": "2026-03-01",
+    "dates": [
+     {
+      "kind": "birthday",
+      "label": "",
+      "date": "1986-01-05"
+     }
+    ]
+   },
+   {
+    "id": "tom",
+    "lives_in": "Berlin",
+    "circle_ids": [
+     "friends",
+     "auto"
+    ],
+    "heard_on": "2026-12-20"
+   },
+   {
+    "id": "jose",
+    "lives_in": "São  Paulo",
+    "circle_ids": [
+     "gone"
+    ],
+    "heard_on": "2026-09-29",
+    "dates": [
+     {
+      "kind": "other",
+      "label": "Wedding",
+      "date": "--12-30"
+     }
+    ]
+   },
+   {
+    "id": "new",
+    "lives_in": "Berlin",
+    "created_at": 1798416000000
+   },
+   {
+    "id": "away",
+    "lives_in": "Berlin",
+    "heard_on": "2020-01-01",
+    "archived": true,
+    "dates": [
+     {
+      "kind": "birthday",
+      "label": "",
+      "date": "1986-01-05"
+     }
+    ]
+   },
+   {
+    "id": "dead",
+    "lives_in": "Berlin",
+    "heard_on": "2020-01-01",
+    "died_on": "2021"
+   }
+  ],
+  "open": {
+   "tom": "lent",
+   "jose": "waiting",
+   "away": "talk"
+  },
+  "cases": [
+   {
+    "name": "a place, whatever the case and the spaces",
+    "rule": {
+     "place": "BERLIN"
+    },
+    "in": [
+     "lena",
+     "tom",
+     "new"
+    ]
+   },
+   {
+    "name": "a place without its accents",
+    "rule": {
+     "place": "Sao Paulo"
+    },
+    "in": [
+     "jose"
+    ]
+   },
+   {
+    "name": "not in touch, since they were added when never heard from",
+    "rule": {
+     "quiet": 90
+    },
+    "in": [
+     "lena",
+     "jose"
+    ]
+   },
+   {
+    "name": "all conditions together",
+    "rule": {
+     "place": "Berlin",
+     "quiet": 90,
+     "circle": "friends"
+    },
+    "in": [
+     "lena"
+    ]
+   },
+   {
+    "name": "the people of a circle",
+    "rule": {
+     "circle": "friends"
+    },
+    "in": [
+     "lena",
+     "tom"
+    ]
+   },
+   {
+    "name": "a circle that is deleted holds nobody",
+    "rule": {
+     "circle": "gone"
+    },
+    "in": []
+   },
+   {
+    "name": "a circle that fills itself is no condition",
+    "rule": {
+     "circle": "auto"
+    },
+    "in": []
+   },
+   {
+    "name": "something of mine",
+    "rule": {
+     "open": "lent"
+    },
+    "in": [
+     "tom"
+    ]
+   },
+   {
+    "name": "anything open",
+    "rule": {
+     "open": "any"
+    },
+    "in": [
+     "tom",
+     "jose"
+    ]
+   },
+   {
+    "name": "a birthday, not another day",
+    "rule": {
+     "birthday": 8
+    },
+    "in": [
+     "lena"
+    ]
+   },
+   {
+    "name": "a birthday a day too far",
+    "rule": {
+     "birthday": 7
+    },
+    "in": []
+   },
+   {
+    "name": "a condition of a later version",
+    "rule": {
+     "place": "Berlin",
+     "star": "leo"
+    },
+    "in": []
+   },
+   {
+    "name": "a key in another case",
+    "rule": {
+     "Place": "Berlin"
+    },
+    "in": []
+   },
+   {
+    "name": "a value that is none",
+    "rule": {
+     "quiet": 0
+    },
+    "in": []
+   },
+   {
+    "name": "an unknown group",
+    "rule": {
+     "open": "stolen"
+    },
+    "in": []
+   },
+   {
+    "name": "no condition",
+    "rule": {},
+    "in": []
+   }
+  ]
  }
 }

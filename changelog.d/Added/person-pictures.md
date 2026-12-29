@@ -1,0 +1,1 @@
+- **A photo and a picture on top for each person.** Edit someone in People to give them a photo, shown wherever their face is, and a picture across the top of their page. Pictures are made small on your device, stay on your own devices, are encrypted with end-to-end encryption and are never given to AI apps.

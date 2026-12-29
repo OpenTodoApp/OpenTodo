@@ -793,6 +793,10 @@ var Schema = map[string]map[string]Field{
 		"completed": {Kind: kString, Default: `""`},
 		// Keep completed tasks in place in the list: "on" or "off"; "" reads as off.
 		"completed_in_place": {Kind: kString, Default: `""`},
+		// Empty sections of the project's List (OpenSpec change hide-empty-sections):
+		// "hidden" hides the sections with nothing shown in them; "" or an unknown
+		// value reads as shown. Personal like the row, also on a shared project.
+		"empty_sections": {Kind: kString, Default: `""`},
 		// Notify me of changes (OpenSpec change shared-list-alerts, design D1):
 		// the server tells this user when someone else changes the tasks of this
 		// shared project. Personal like the row; missing reads as off.
@@ -1119,6 +1123,9 @@ var Schema = map[string]map[string]Field{
 		// Task IDs placed by hand in the day order Today and Upcoming share
 		// (day-manual-order), in personal order; whole-list last-writer-wins.
 		"today_manual_order": {Kind: kOrderList, Default: `[]`},
+		// Habit IDs placed by hand within their part of the day on the Habits
+		// screen (habit-own-order D1), in personal order; whole-list last-writer-wins.
+		"habits_manual_order": {Kind: kOrderList, Default: `[]`},
 		// Today's order direction: "asc" or "desc"; empty or unknown reads as "asc".
 		"today_sort_dir": {Kind: kString, Default: `""`},
 		// Today's row layout (row-layouts): "line" or "detailed"; empty or
@@ -1314,6 +1321,10 @@ var Schema = map[string]map[string]Field{
 		"about":    {Kind: kString, Default: `""`, Content: true},
 		"remember": {Kind: kString, Default: `""`, Content: true},
 		"pinned":   {Kind: kBool, Default: `false`},
+		// Out of the lists, with everything kept (OpenSpec change people-archive, D1).
+		"archived": {Kind: kBool, Default: `false`},
+		// "" while they live, else the day or year they died, or "yes" when it is not known.
+		"died_on": {Kind: kString, Default: `""`, Content: true},
 		// Kept out of anything but the user's own devices (people D4).
 		"private": {Kind: kBool, Default: `false`},
 		// Days that come round every year: [{kind, label, date}], one whole value
@@ -1322,6 +1333,13 @@ var Schema = map[string]map[string]Field{
 		"gifts": {Kind: kString, Default: `""`, Content: true},
 		// The circles they are in; an id without a live circle is ignored.
 		"circle_ids": {Kind: kIDList, Default: `[]`},
+		// The people merged into this one, so that a link to one of them still leads
+		// here, and those the user said are somebody else (OpenSpec change people-merge, D3).
+		"merged_ids":   {Kind: kIDList, Default: `[]`},
+		"distinct_ids": {Kind: kIDList, Default: `[]`},
+		// How often to hear from them in days, whatever their circles say: 0 for never,
+		// null for as their circles (OpenSpec change people-rhythm, D1).
+		"every": {Kind: kNullableNumber, Default: `null`},
 		// The day the user last heard from them, and until when not to say it is time to.
 		"heard_on":    {Kind: kDate, Default: `null`},
 		"quiet_until": {Kind: kDate, Default: `null`},
@@ -1329,7 +1347,14 @@ var Schema = map[string]map[string]Field{
 		"lives_in": {Kind: kString, Default: `""`, Content: true},
 		"timezone": {Kind: kString, Default: `""`, Content: true},
 		// The user's own lines about them: [{label, value}], one whole value.
-		"details":    {Kind: kPersonDetails, Default: `[]`, Content: true},
+		"details": {Kind: kPersonDetails, Default: `[]`, Content: true},
+		// The card as a contacts app sent it, so that what OpenTodo has no place for goes
+		// back to it: {name, uid, lines}, "" for none (OpenSpec change people-on-phone, D3).
+		"card": {Kind: kString, Default: `""`, Content: true},
+		// A photo of their face and the picture on top of their page, shrunk on the
+		// device: "" for none (OpenSpec change person-pictures, design D1).
+		"photo":      {Kind: kPersonPicture, Default: `""`, Content: true},
+		"cover":      {Kind: kPersonPicture, Default: `""`, Content: true},
 		"position":   {Kind: kNumber, Default: `0`},
 		"created_at": {Kind: kNumber, Default: `0`},
 		"deleted_at": {Kind: kNullableNumber, Default: `null`},
@@ -1341,7 +1366,10 @@ var Schema = map[string]map[string]Field{
 		"name":  {Kind: kPersonName, Default: `""`, Content: true},
 		"color": {Kind: kString, Default: `""`},
 		// The rhythm in days, 0 for none.
-		"every":      {Kind: kNumber, Default: `0`},
+		"every": {Kind: kNumber, Default: `0`},
+		// Who is in it by themselves, as a JSON object of conditions that must all hold
+		// (OpenSpec change people-smart, design D1); "" for a circle filled by hand.
+		"rule":       {Kind: kCircleRule, Default: `""`, Content: true},
 		"position":   {Kind: kNumber, Default: `0`},
 		"created_at": {Kind: kNumber, Default: `0`},
 		"deleted_at": {Kind: kNullableNumber, Default: `null`},
@@ -1351,10 +1379,12 @@ var Schema = map[string]map[string]Field{
 	"person_link": {
 		"person_id": {Kind: kString, Default: `""`},
 		"task_id":   {Kind: kString, Default: `""`},
-		// "waiting", "talk" or "about"; clients ignore any other value and keep it.
+		// "waiting", "talk", "about", "lent" or "borrowed", or "day" for the yearly task of one of their
+		// days (people-day-reminders D1); clients ignore any other value and keep it.
 		"role": {Kind: kString, Default: `""`},
 		// The name the task waited on when a "waiting" link was made: the link
-		// counts only while the task still waits on that name (people D2).
+		// counts only while the task still waits on that name (people D2). On a
+		// "day" link the label of the day, empty for the birthday.
 		"name":       {Kind: kString, Default: `""`, Content: true},
 		"created_at": {Kind: kNumber, Default: `0`},
 		"deleted_at": {Kind: kNullableNumber, Default: `null`},
@@ -1366,6 +1396,20 @@ var Schema = map[string]map[string]Field{
 		"other_id":  {Kind: kString, Default: `""`},
 		// A word of persons.TieKinds or the user's own.
 		"kind":       {Kind: kString, Default: `""`, Content: true},
+		"created_at": {Kind: kNumber, Default: `0`},
+		"deleted_at": {Kind: kNullableNumber, Default: `null`},
+	},
+	// person_touch: a day the user was in touch with a person and, when they say so, how
+	// and what about (OpenSpec change people-history, design D1). Personal. The one of a
+	// calendar meeting has an id derived from the person and the event, so two devices
+	// make the same row, and one that is deleted is not offered again.
+	"person_touch": {
+		"person_id": {Kind: kString, Default: `""`},
+		"on":        {Kind: kDate, Default: `null`},
+		// "met", "call" or "message"; "" or any other value says nothing.
+		"how": {Kind: kString, Default: `""`, Content: true},
+		// One short line.
+		"what":       {Kind: kString, Default: `""`, Content: true},
 		"created_at": {Kind: kNumber, Default: `0`},
 		"deleted_at": {Kind: kNullableNumber, Default: `null`},
 	},

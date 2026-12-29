@@ -58,9 +58,11 @@ export interface PanelValue {
   subProjects?: boolean
   /** Tasks without a date first (GitHub issue #3264), under More options; absent where not offered. */
   undatedFirst?: boolean
+  /** Empty sections: Hide (true) or Show, a project's List grouped by section (hide-empty-sections); absent where not offered. */
+  hideEmptySections?: boolean
 }
 
-export const GROUP_LABEL = translatedMap<ListGroupBy>({ project: msg('Project'), due: msg('Due date'), deadline: msg('Deadline'), priority: msg('Priority'), label: msg('Label'), assignee: msg('Assignee'), workspace: msg('Workspace'), none: msg('None'), section: msg('Section'), day: msg('Time of day') })
+export const GROUP_LABEL = translatedMap<ListGroupBy>({ project: msg('Project'), due: msg('Due date'), deadline: msg('Deadline'), priority: msg('Priority'), label: msg('Label'), assignee: msg('Assignee'), workspace: msg('Workspace'), none: msg('None'), section: () => t('Section', { context: 'group' }), day: msg('Time of day') })
 export const SORT_LABEL = translatedMap<SortBy>({ due: msg('Due date'), priority: msg('Priority'), position: msg('Manual order'), created: msg('Created'), deadline: msg('Deadline'), title: msg('Title'), urgency: msg('Urgency') })
 
 /**

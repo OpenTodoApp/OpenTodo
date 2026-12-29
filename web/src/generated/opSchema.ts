@@ -2,7 +2,7 @@
 // Declare a field in internal/sync/ops.go, then run
 // UPDATE_OP_SCHEMA=1 go test ./internal/sync -run TestGeneratedOpSchema
 import type {
-  Attachment, Circle, Comment, CustomTheme, Due, Entity, FieldDef, Form, FormAccent, FormField, FormPresets, Frame, Geo, Goal, GoalLink, GoalMetricEntry, HabitTally, Label, MemoryItem, Note, Objective, OnDropRule, Origin, Person, PersonDate, PersonDetail, PersonLink, PersonTie, PersonWay, Place, Priority, Project, ProjectPrefs, Reminder, ReminderKind, Requester, Resurface, Review, RoutineStep, Rule, RuleActions, RuleCondition, RuleTrigger, Section, Slot, SplitFrom, Task, TaskLocation, ThemeDocument, TimeBlock, TimeEntry, UserPrefs, View,
+  Attachment, Circle, Comment, CustomTheme, Due, Entity, FieldDef, Form, FormAccent, FormField, FormPresets, Frame, Geo, Goal, GoalLink, GoalMetricEntry, HabitTally, Label, MemoryItem, Note, Objective, OnDropRule, Origin, Person, PersonDate, PersonDetail, PersonLink, PersonTie, PersonTouch, PersonWay, Place, Priority, Project, ProjectPrefs, Reminder, ReminderKind, Requester, Resurface, Review, RoutineStep, Rule, RuleActions, RuleCondition, RuleTrigger, Section, Slot, SplitFrom, Task, TaskLocation, ThemeDocument, TimeBlock, TimeEntry, UserPrefs, View,
 } from '../lib/types'
 
 /**
@@ -1065,6 +1065,12 @@ export interface ProjectPrefsFields {
   /** Keep completed tasks in place in the list: "on" or "off"; "" reads as off. */
   completed_in_place?: string
   /**
+   * Empty sections of the project's List (OpenSpec change hide-empty-sections):
+   * "hidden" hides the sections with nothing shown in them; "" or an unknown
+   * value reads as shown. Personal like the row, also on a shared project.
+   */
+  empty_sections?: string
+  /**
    * Notify me of changes (OpenSpec change shared-list-alerts, design D1):
    * the server tells this user when someone else changes the tasks of this
    * shared project. Personal like the row; missing reads as off.
@@ -1519,6 +1525,11 @@ export interface UserPrefsFields {
    * (day-manual-order), in personal order; whole-list last-writer-wins.
    */
   today_manual_order?: string[]
+  /**
+   * Habit IDs placed by hand within their part of the day on the Habits
+   * screen (habit-own-order D1), in personal order; whole-list last-writer-wins.
+   */
+  habits_manual_order?: string[]
   /** Today's order direction: "asc" or "desc"; empty or unknown reads as "asc". */
   today_sort_dir?: string
   /**
@@ -1771,6 +1782,10 @@ export interface PersonFields {
   about?: string
   remember?: string
   pinned?: boolean
+  /** Out of the lists, with everything kept (OpenSpec change people-archive, D1). */
+  archived?: boolean
+  /** "" while they live, else the day or year they died, or "yes" when it is not known. */
+  died_on?: string
   /** Kept out of anything but the user's own devices (people D4). */
   private?: boolean
   /**
@@ -1781,6 +1796,17 @@ export interface PersonFields {
   gifts?: string
   /** The circles they are in; an id without a live circle is ignored. */
   circle_ids?: string[]
+  /**
+   * The people merged into this one, so that a link to one of them still leads
+   * here, and those the user said are somebody else (OpenSpec change people-merge, D3).
+   */
+  merged_ids?: string[]
+  distinct_ids?: string[]
+  /**
+   * How often to hear from them in days, whatever their circles say: 0 for never,
+   * null for as their circles (OpenSpec change people-rhythm, D1).
+   */
+  every?: number | null
   /** The day the user last heard from them, and until when not to say it is time to. */
   heard_on?: string | null
   quiet_until?: string | null
@@ -1789,6 +1815,17 @@ export interface PersonFields {
   timezone?: string
   /** The user's own lines about them: [{label, value}], one whole value. */
   details?: PersonDetail[] | string
+  /**
+   * The card as a contacts app sent it, so that what OpenTodo has no place for goes
+   * back to it: {name, uid, lines}, "" for none (OpenSpec change people-on-phone, D3).
+   */
+  card?: string
+  /**
+   * A photo of their face and the picture on top of their page, shrunk on the
+   * device: "" for none (OpenSpec change person-pictures, design D1).
+   */
+  photo?: string
+  cover?: string
   position?: number
   created_at?: number
   deleted_at?: number | null
@@ -1805,6 +1842,11 @@ export interface CircleFields {
   color?: string
   /** The rhythm in days, 0 for none. */
   every?: number
+  /**
+   * Who is in it by themselves, as a JSON object of conditions that must all hold
+   * (OpenSpec change people-smart, design D1); "" for a circle filled by hand.
+   */
+  rule?: string
   position?: number
   created_at?: number
   deleted_at?: number | null
@@ -1818,11 +1860,15 @@ export interface CircleFields {
 export interface PersonLinkFields {
   person_id?: string
   task_id?: string
-  /** "waiting", "talk" or "about"; clients ignore any other value and keep it. */
+  /**
+   * "waiting", "talk", "about", "lent" or "borrowed", or "day" for the yearly task of one of their
+   * days (people-day-reminders D1); clients ignore any other value and keep it.
+   */
   role?: string
   /**
    * The name the task waited on when a "waiting" link was made: the link
-   * counts only while the task still waits on that name (people D2).
+   * counts only while the task still waits on that name (people D2). On a
+   * "day" link the label of the day, empty for the birthday.
    */
   name?: string
   created_at?: number
@@ -1839,6 +1885,24 @@ export interface PersonTieFields {
   other_id?: string
   /** A word of persons.TieKinds or the user's own. */
   kind?: string
+  created_at?: number
+  deleted_at?: number | null
+}
+
+/**
+ * person_touch: a day the user was in touch with a person and, when they say so, how
+ * and what about (OpenSpec change people-history, design D1). Personal. The one of a
+ * calendar meeting has an id derived from the person and the event, so two devices
+ * make the same row, and one that is deleted is not offered again.
+ * A row written before a field existed lacks it, so every field is optional here; the entity type may require it.
+ */
+export interface PersonTouchFields {
+  person_id?: string
+  on?: string | null
+  /** "met", "call" or "message"; "" or any other value says nothing. */
+  how?: string
+  /** One short line. */
+  what?: string
   created_at?: number
   deleted_at?: number | null
 }
@@ -1990,10 +2054,10 @@ export const OP_DEFAULTS = {
     name: '', address: '', geo: null, managed_by: '', position: 0, created_at: 0, deleted_at: null,
   } satisfies Omit<Place, 'id' | '_clock'>,
   project_prefs: {
-    feed_seen_at: 0, reviewed_at: 0, group_by: '', sort_by: '', sort_dir: '', row_layout: '', hidden_props: [], undated: '', review_every: '', card_notes: false, card_covers: false, sub_projects: false, completed: '', completed_in_place: '', notify_changes: false,
+    feed_seen_at: 0, reviewed_at: 0, group_by: '', sort_by: '', sort_dir: '', row_layout: '', hidden_props: [], undated: '', review_every: '', card_notes: false, card_covers: false, sub_projects: false, completed: '', completed_in_place: '', empty_sections: '', notify_changes: false,
   } satisfies Omit<ProjectPrefs, 'id' | '_clock'>,
   user_prefs: {
-    date_format: 'system', time_format: 'system', week_start: 'system', day_start: '', theme_mode: 'system', theme_accent: 'emerald', theme_accent_custom: '', theme_light: '', theme_dark: '', sidebar_destinations: '', density: '', row_detail: '', favourites: '', apps: '', first_run: '', welcome: '', method_mode: '', time_sectors: '', start_checklist: '', tips: '', language: 'system', focus_mode: '', focus_auto_start: '', focus_sound: '', focus_work_minutes: 0, focus_short_break_minutes: 0, focus_long_break_minutes: 0, focus_long_break_every: 0, focus_break_after_minutes: 0, maps: '', haptics: '', completion_sound: '', reminder_sound: '', complete_subtasks: '', complete_parent: '', briefing: '', task_open: '', row_click: '', panel_page: '', today_view: '', start_time_hold: '', row_layout: '', today_events: '', today_assignees: '', upcoming_events: '', add_position: '', reminder_default_timed: '', reminder_default_dated: '', sidebar_counts: '', sidebar_order: '', tab_bar: '', task_fields: '', focus_presets: '', focus_noise: '', focus_alert: '', focus_flow_ratio: 0, focus_run: '', day_parts: '', today_limit: 0, today_done: '', inbox_done: '', upcoming_done: '', anytime_done: '', someday_done: '', assigned_done: '', place_done: '', focus_style: '', energy: '', bento_order: '', formatting_toggle: '', routines_seen_at: 0, routines_hide_successes: '', upcoming_today: '', objectives: '', habits: '', goals: '', people: '', full_titles: '', priority_circle_style: '', deadline_dates: '', today_group_by: '', today_sort_by: '', today_manual_order: [], today_sort_dir: '', today_row_layout: '', today_hidden_props: [], today_subtasks: '', upcoming_sort_by: '', upcoming_sort_dir: '', upcoming_row_layout: '', upcoming_hidden_props: [], upcoming_subtasks: '', upcoming_later: '', inbox_group_by: '', inbox_sort_by: '', inbox_sort_dir: '', inbox_row_layout: '', inbox_hidden_props: [], inbox_undated: '', anytime_subtasks: '', someday_subtasks: '', assigned_subtasks: '', priority_name_1: '', priority_name_2: '', priority_name_3: '', priority_name_4: '', notes_per_day: 5, daily_notes: false, daily_notes_project: '', daily_notes_template: '', app_link_schemes: '', calendars_hidden: '', all_workspaces_hidden: '', workspace_priority_names: '', workspace_themes: '', workspace_titles: '', away: '', quick_filters: '', quick_queries: '', billing: '', billing_snippets: '', unlinked_mentions: '',
+    date_format: 'system', time_format: 'system', week_start: 'system', day_start: '', theme_mode: 'system', theme_accent: 'emerald', theme_accent_custom: '', theme_light: '', theme_dark: '', sidebar_destinations: '', density: '', row_detail: '', favourites: '', apps: '', first_run: '', welcome: '', method_mode: '', time_sectors: '', start_checklist: '', tips: '', language: 'system', focus_mode: '', focus_auto_start: '', focus_sound: '', focus_work_minutes: 0, focus_short_break_minutes: 0, focus_long_break_minutes: 0, focus_long_break_every: 0, focus_break_after_minutes: 0, maps: '', haptics: '', completion_sound: '', reminder_sound: '', complete_subtasks: '', complete_parent: '', briefing: '', task_open: '', row_click: '', panel_page: '', today_view: '', start_time_hold: '', row_layout: '', today_events: '', today_assignees: '', upcoming_events: '', add_position: '', reminder_default_timed: '', reminder_default_dated: '', sidebar_counts: '', sidebar_order: '', tab_bar: '', task_fields: '', focus_presets: '', focus_noise: '', focus_alert: '', focus_flow_ratio: 0, focus_run: '', day_parts: '', today_limit: 0, today_done: '', inbox_done: '', upcoming_done: '', anytime_done: '', someday_done: '', assigned_done: '', place_done: '', focus_style: '', energy: '', bento_order: '', formatting_toggle: '', routines_seen_at: 0, routines_hide_successes: '', upcoming_today: '', objectives: '', habits: '', goals: '', people: '', full_titles: '', priority_circle_style: '', deadline_dates: '', today_group_by: '', today_sort_by: '', today_manual_order: [], habits_manual_order: [], today_sort_dir: '', today_row_layout: '', today_hidden_props: [], today_subtasks: '', upcoming_sort_by: '', upcoming_sort_dir: '', upcoming_row_layout: '', upcoming_hidden_props: [], upcoming_subtasks: '', upcoming_later: '', inbox_group_by: '', inbox_sort_by: '', inbox_sort_dir: '', inbox_row_layout: '', inbox_hidden_props: [], inbox_undated: '', anytime_subtasks: '', someday_subtasks: '', assigned_subtasks: '', priority_name_1: '', priority_name_2: '', priority_name_3: '', priority_name_4: '', notes_per_day: 5, daily_notes: false, daily_notes_project: '', daily_notes_template: '', app_link_schemes: '', calendars_hidden: '', all_workspaces_hidden: '', workspace_priority_names: '', workspace_themes: '', workspace_titles: '', away: '', quick_filters: '', quick_queries: '', billing: '', billing_snippets: '', unlinked_mentions: '',
   } satisfies Omit<UserPrefs, 'id' | '_clock'>,
   objective: {
     title: '', period: '', position: 0, done_at: 0, created_at: 0, deleted_at: null,
@@ -2008,10 +2072,10 @@ export const OP_DEFAULTS = {
     goal_id: '', date: null, value: 0, note: '', position: 0, created_at: 0, deleted_at: null,
   } satisfies Omit<GoalMetricEntry, 'id' | '_clock'>,
   person: {
-    name: '', nickname: '', ways: [], about: '', remember: '', pinned: false, private: false, dates: [], gifts: '', circle_ids: [], heard_on: null, quiet_until: null, lives_in: '', timezone: '', details: [], position: 0, created_at: 0, deleted_at: null,
+    name: '', nickname: '', ways: [], about: '', remember: '', pinned: false, archived: false, died_on: '', private: false, dates: [], gifts: '', circle_ids: [], merged_ids: [], distinct_ids: [], every: null, heard_on: null, quiet_until: null, lives_in: '', timezone: '', details: [], card: '', photo: '', cover: '', position: 0, created_at: 0, deleted_at: null,
   } satisfies Omit<Person, 'id' | '_clock'>,
   circle: {
-    name: '', color: '', every: 0, position: 0, created_at: 0, deleted_at: null,
+    name: '', color: '', every: 0, rule: '', position: 0, created_at: 0, deleted_at: null,
   } satisfies Omit<Circle, 'id' | '_clock'>,
   person_link: {
     person_id: '', task_id: '', role: '', name: '', created_at: 0, deleted_at: null,
@@ -2019,6 +2083,9 @@ export const OP_DEFAULTS = {
   person_tie: {
     person_id: '', other_id: '', kind: '', created_at: 0, deleted_at: null,
   } satisfies Omit<PersonTie, 'id' | '_clock'>,
+  person_touch: {
+    person_id: '', on: null, how: '', what: '', created_at: 0, deleted_at: null,
+  } satisfies Omit<PersonTouch, 'id' | '_clock'>,
   memory: {
     text: '', position: 0, created_at: 0, deleted_at: null,
   } satisfies Omit<MemoryItem, 'id' | '_clock'>,
@@ -2051,10 +2118,11 @@ export const OP_CONTENT_FIELDS: Partial<Record<Entity, readonly string[]>> = {
   objective: ['title'],
   goal: ['title', 'metric_unit'],
   goal_metric_entry: ['note'],
-  person: ['name', 'nickname', 'ways', 'about', 'remember', 'dates', 'gifts', 'lives_in', 'timezone', 'details'],
-  circle: ['name'],
+  person: ['name', 'nickname', 'ways', 'about', 'remember', 'died_on', 'dates', 'gifts', 'lives_in', 'timezone', 'details', 'card', 'photo', 'cover'],
+  circle: ['name', 'rule'],
   person_link: ['name'],
   person_tie: ['kind'],
+  person_touch: ['how', 'what'],
   memory: ['text'],
   review: ['tomorrow_note'],
 }

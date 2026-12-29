@@ -18,6 +18,8 @@ OpenTodo speaks **English**, **Deutsch**, **Français**, **Español**, **Italian
 - The app switches at once, without a reload.
 - A **community translation** is listed after the others. Once you pick one, the setting says so; text it does not have yet is in English. Email availability depends on the respective language's email catalog.
 
+Typed Quick add also reads Danish dates, times, repeats, reminders and deadlines. To select Danish manually with any interface language, open **Settings → Capture → Quick add**, uncheck **Follow browser languages** and select **Dansk**.
+
 ## What changes
 
 - Every menu, button, message and notice of the app.

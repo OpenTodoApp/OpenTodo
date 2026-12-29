@@ -23,7 +23,8 @@
       "deleted_at",
       "every",
       "name",
-      "position"
+      "position",
+      "rule"
     ],
     "comment": [
       "anchor",
@@ -177,16 +178,24 @@
     ],
     "person": [
       "about",
+      "archived",
+      "card",
       "circle_ids",
+      "cover",
       "created_at",
       "dates",
       "deleted_at",
       "details",
+      "died_on",
+      "distinct_ids",
+      "every",
       "gifts",
       "heard_on",
       "lives_in",
+      "merged_ids",
       "name",
       "nickname",
+      "photo",
       "pinned",
       "position",
       "private",
@@ -209,6 +218,14 @@
       "kind",
       "other_id",
       "person_id"
+    ],
+    "person_touch": [
+      "created_at",
+      "deleted_at",
+      "how",
+      "on",
+      "person_id",
+      "what"
     ],
     "place": [
       "address",
@@ -244,6 +261,7 @@
       "card_notes",
       "completed",
       "completed_in_place",
+      "empty_sections",
       "feed_seen_at",
       "group_by",
       "hidden_props",
@@ -458,6 +476,7 @@
       "full_titles",
       "goals",
       "habits",
+      "habits_manual_order",
       "haptics",
       "inbox_done",
       "inbox_group_by",
@@ -580,7 +599,8 @@
       "url"
     ],
     "circle": [
-      "name"
+      "name",
+      "rule"
     ],
     "comment": [
       "anchor",
@@ -625,12 +645,16 @@
     ],
     "person": [
       "about",
+      "card",
+      "cover",
       "dates",
       "details",
+      "died_on",
       "gifts",
       "lives_in",
       "name",
       "nickname",
+      "photo",
       "remember",
       "timezone",
       "ways"
@@ -640,6 +664,10 @@
     ],
     "person_tie": [
       "kind"
+    ],
+    "person_touch": [
+      "how",
+      "what"
     ],
     "place": [
       "address",

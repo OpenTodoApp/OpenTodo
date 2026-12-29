@@ -14,6 +14,7 @@ import { t } from '../../lib/i18n'
 import { useCachedEventsWindow, useVisibleCalendarEvents } from '../../lib/liveData'
 import { useUserPrefsRow } from '../../lib/localData'
 import { useOnline } from '../../lib/online'
+import { usePeopleEnabled } from '../../lib/peoplePrefs'
 import type { CalendarEvent, CalendarSubscription } from '../../lib/types'
 import { todayEventsShown } from '../../lib/userPrefs'
 import { hiddenCount, isHidden, useHiddenEvents } from '../../lib/hiddenEvents'
@@ -52,6 +53,8 @@ export interface TodayCalendar {
 
 /** Hide this one, or the series, in Today's event popover (today-hide-event), loaded when the popover opens. */
 const HideEventActions = lazy(() => import('./HideEventActions'))
+/** The faces of the saved people in an event (people-briefing D2), loaded while People is on. */
+const EventFaces = lazy(() => import('../people/EventFaces'))
 
 /**
  * Today's events of enabled subscriptions. While `active` (Today is open) it asks for a fresh
@@ -134,6 +137,7 @@ export function AgendaEvents({ allDay, timed, subMap, zone, hide }: {
   hide?: string
 }) {
   const now = useNowMinutes()
+  const faces = usePeopleEnabled() && !!hide
   return (
     <>
       {allDay.length > 0 && (
@@ -168,6 +172,7 @@ export function AgendaEvents({ allDay, timed, subMap, zone, hide }: {
                   <span className="shrink-0 whitespace-nowrap tabular-nums">{formatWallTime(toHHMM(b.start))}–{formatWallTime(toHHMM(b.end))}</span>
                   <span className="min-w-0 truncate font-medium">{ev.summary || t('Busy')}</span>
                   {ev.location && <span className="min-w-0 flex-1 truncate text-hint">{ev.location}</span>}
+                  {faces && <Suspense fallback={null}><EventFaces ev={ev} /></Suspense>}
                 </AgendaEvent>
               </li>
             )

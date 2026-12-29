@@ -830,5 +830,15 @@
       ],
       "events": []
     }
+  ],
+  "titles": [
+    {"name": "three renames", "ops": [{"value": "Title 1", "ts": 1000, "device": "da"}, {"value": "Title 2", "ts": 10000, "device": "da"}, {"value": "Title 3", "ts": 20000, "device": "da"}], "events": [{"entity": "task", "ts": 1000, "changes": [{"field": "created_at", "from": null, "to": 1000}, {"field": "title", "from": null, "to": "Title 1"}]}, {"entity": "task", "ts": 10000, "changes": [{"field": "title", "from": "Title 1", "to": "Title 2"}]}, {"entity": "task", "ts": 20000, "changes": [{"field": "title", "from": "Title 2", "to": "Title 3"}]}], "want": ["Title 1", "Title 2", "Title 3"]},
+    {"name": "a comment and a time entry keep the title of their time", "ops": [{"value": "Title 1", "ts": 1000, "device": "da"}, {"value": "Title 2", "ts": 10000, "device": "da"}, {"value": "Title 3", "ts": 20000, "device": "da"}], "events": [{"entity": "comment", "ts": 15000, "changes": []}, {"entity": "time_entry", "ts": 25000, "changes": []}, {"entity": "task", "ts": 12000, "changes": [{"field": "due", "from": null, "to": {"date": "2026-12-30"}}]}], "want": ["Title 2", "Title 3", "Title 2"]},
+    {"name": "a rename folded into a later event", "ops": [{"value": "Title 1", "ts": 1000, "device": "da"}, {"value": "Title 2", "ts": 12000, "device": "da"}], "events": [{"entity": "task", "ts": 10000, "changes": [{"field": "completed_at", "from": null, "to": 10000}, {"field": "title", "from": "Title 1", "to": "Title 2"}]}, {"entity": "task", "ts": 10000, "changes": [{"field": "completed_at", "from": null, "to": 10000}]}], "want": ["Title 2", "Title 1"]},
+    {"name": "equal timestamps ordered by device", "ops": [{"value": "From db", "ts": 5000, "device": "db"}, {"value": "From da", "ts": 5000, "device": "da"}], "events": [{"entity": "comment", "ts": 6000, "changes": []}, {"entity": "comment", "ts": 5000, "changes": []}], "want": ["From db", "From db"]},
+    {"name": "trimmed history with a known old value", "ops": [{"value": "Title 3", "ts": 20000, "device": "da", "from": "Title 2"}], "events": [{"entity": "comment", "ts": 15000, "changes": []}, {"entity": "comment", "ts": 25000, "changes": []}], "want": ["Title 2", "Title 3"]},
+    {"name": "a losing op with no old value", "ops": [{"value": "Title 3", "ts": 20000, "device": "da"}], "events": [{"entity": "comment", "ts": 15000, "changes": []}], "want": [null]},
+    {"name": "an empty title", "ops": [{"value": "", "ts": 1000, "device": "da"}], "events": [{"entity": "comment", "ts": 2000, "changes": []}, {"entity": "task", "ts": 3000, "changes": [{"field": "title", "from": "x", "to": ""}]}], "want": [null, null]},
+    {"name": "no history", "ops": [], "events": [{"entity": "comment", "ts": 2000, "changes": []}, {"entity": "project", "ts": 2000, "changes": []}], "want": [null, null]}
   ]
 }

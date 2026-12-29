@@ -1,10 +1,10 @@
 ---
 title: "Settings: How you work"
-summary: The Tasks, Features, Notifications and Capture sections of Settings, and Language and region, with the start view, date formats, keyboard, quick add, voice and email to task.
+summary: The Today, Tasks, Features, Notifications and Capture sections of Settings, and Language and region, with the start view, date formats, keyboard, quick add, voice and email to task.
 audience: user
 section: Guides
 specs: [date-time-preferences]
-screens: [settings/general#tasks, settings/preferences#tasks, settings/date-time#date-and-time, settings/email#capture]
+screens: [settings/today#today, settings/general#tasks, settings/preferences#tasks, settings/date-time#date-and-time, settings/email#capture]
 order: 142
 ---
 
@@ -12,11 +12,17 @@ order: 142
 
 <picture><source srcset="images/settings-notifications-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/settings-notifications-light.webp" alt="Settings, Notifications section with the options Enable notifications on this device and Include task titles."></picture>
 
-The **How you work** group of [Settings](settings.md) is about how the app behaves. Settings marked "this device" belong to the device you're on; the others follow your account.
+The **Your day** and **Extras** groups of [Settings](settings.md) are about how the app behaves. Settings marked "this device" belong to the device you're on; the others follow your account.
+
+## Today
+
+Beside a sample Today:
+
+- **Open on launch** (this device), including a [display](display-mode.md); see [Views](views.md#choose-where-the-app-opens). **Show the briefing** under Today's title.
+- [Day parts](day-parts.md), the [Today limit](today-limit.md) and **Daily focus** ([Bento](method/rhythms.md#bento)).
 
 ## Tasks
 
-- **Start view and briefing**: the view this device opens on, including **Display: Today** and **Display: Upcoming** for a wall panel. See [Views](views.md#choose-where-the-app-opens) and [Display mode](display-mode.md). **Show the briefing**: the sentence under Today's title.
 - **Keyboard** (this device) · **Show shortcut hints**, **Single-key shortcuts** (turn off for voice input) and **Vim keybindings**. See [Keyboard shortcuts](keyboard.md#vim-keybindings). **Show details** still [expands a row](expand-a-row.md).
 - **Click a task to** (Appearance → Task details): **Select, then edit the title**, **Open details** (opens, never edits) or the owner's default.
 - **Priorities**: [your names](priorities.md) for each level.
@@ -53,7 +59,8 @@ The **Sample** shows which day is today, a due date, a date, a due time, a comme
 
 ## Capture
 
-- **Quick add**: turn natural-language parsing on or off, and pick the languages it understands. Dates like `12/11` follow your date format. See [Quick add syntax](quick-add.md#languages).
-- **Voice capture**: dictate tasks into quick add. Off until you turn it on, and the app explains first what your browser does with the audio. See [Quick add syntax](quick-add.md#voice).
-- **Bookmarklet and extension**: the **Add to OpenTodo** bookmarklet, to save the page you're reading as a task. See [Capturing pages](capture.md).
+- **Fastest on this device**: add tasks from outside OpenTodo on [Android](android-app.md), [iPhone](ios-app.md) or a computer.
+- **Quick add**: turn natural-language parsing on or off, and pick its languages. Dates like `12/11` follow your date format. See [Quick add syntax](quick-add.md#languages).
+- **Voice capture**: dictate tasks into quick add. Off until you turn it on. See [Quick add syntax](quick-add.md#voice).
+- **Bookmarklet and extension**: the **Add to OpenTodo** bookmarklet, to save a page as a task. See [Capturing pages](capture.md).
 - **Email to task**: your own secret address; an email sent there becomes an Inbox task, with the subject as its title, the text as its description and the attachment names listed, up to an hourly limit. Anyone who knows the address can add tasks, so keep it private: **New address** replaces it, and the old one stops working at once. See [Email to task](email.md).

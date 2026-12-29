@@ -12,7 +12,7 @@
 // placeholders and plural categories: a missing Italian entry fails the catalog check
 // only, a 140-character German entry fails this lint only.
 import { describe, expect, it } from 'vitest'
-import { copyEntries, SETTINGS_COPY } from './settingsCopy'
+import { cardCopy, copyEntries, lineShown, rowCopy, SETTINGS_COPY, SHOWN_CARDS, SHOWN_LINES, type SettingsCopyId } from './settingsCopy'
 
 export const MAX_LABEL_WORDS = 4
 export const MAX_LINE = 90
@@ -150,5 +150,53 @@ describe('settings copy in the catalogs', () => {
   it('names the language, the entry and its length when a translation is too long', () => {
     const text = SETTINGS_COPY.webhooks.description
     expect(catalogProblems([{ where: 'webhooks', kind: 'description', text }], { de: { [text]: 'ü'.repeat(140) } })).toEqual(['de: webhooks: 140 of 120 characters'])
+  })
+})
+
+// settings-see-and-try D4: a line shows on the page only on Features, About, when it
+// changes with state, or where it is named below; every name points at a real line.
+describe('lines on the page (settings-see-and-try D4)', () => {
+  type Entry = { description?: unknown; rows?: Record<string, { description?: unknown }> }
+  const table = SETTINGS_COPY as unknown as Record<string, Entry>
+  it('names only lines the table has', () => {
+    for (const id of SHOWN_CARDS) expect(table[id], id).toBeDefined()
+    for (const key of SHOWN_LINES) {
+      const [id, row] = key.split('.')
+      const text = row ? table[id]?.rows?.[row]?.description : table[id]?.description
+      expect(text, key).toBeDefined()
+    }
+  })
+  it('keeps a quiet line for search but not on the page', () => {
+    expect(rowCopy('keyboard', 'hints').description).toBeUndefined()
+    expect(rowCopy('features', 'habits').description).toBeTruthy()
+    expect(rowCopy('session', 'device').description).toBeTruthy()
+    expect(cardCopy('keyboard').quiet).toBe(true)
+    expect(cardCopy('password').quiet).toBeUndefined()
+    expect(SETTINGS_COPY.keyboard.rows.hints.description).toBeTruthy()
+    const id: SettingsCopyId = 'e2ee'
+    expect(cardCopy(id).description).toBeTruthy()
+  })
+})
+
+// settings-see-and-try D4: a panel that writes a row's line in place, with rich text,
+// reads it from the table; such a line must be one that shows (lineShown), or it would
+// slip past the rule that rowCopy keeps. A card's line goes through SettingsSection,
+// which hides a quiet card's line itself.
+describe('lines written in place (settings-see-and-try D4)', () => {
+  const sources = import.meta.glob<string>('../app/**/*.tsx', { query: '?raw', import: 'default', eager: true })
+  it('reads only lines that show', () => {
+    const out: string[] = []
+    for (const [path, src] of Object.entries(sources)) {
+      if (path.includes('.test.') || path.includes('.stories.')) continue
+      for (const m of src.matchAll(/SETTINGS_COPY(?:\.([\w]+)|\['([\w-]+)'\])(?:\.rows(?:\.([\w]+)|\['([\w-]+)'\]))?\.description/g)) {
+        const id = m[1] ?? m[2]
+        const row = m[3] ?? m[4]
+        if (!row) continue
+        const table = SETTINGS_COPY as unknown as Record<string, { description?: unknown; rows?: Record<string, { description?: unknown }> }>
+        const text = row ? table[id]?.rows?.[row]?.description : table[id]?.description
+        if (!lineShown(id, row, text as never)) out.push(`${path}: ${id}${row ? '.' + row : ''}`)
+      }
+    }
+    expect(out).toEqual([])
   })
 })
