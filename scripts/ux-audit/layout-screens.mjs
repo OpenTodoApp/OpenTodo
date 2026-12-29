@@ -143,7 +143,7 @@ export function screens(ids, base) {
       ['general', 'Tasks'], ['features', 'Features'], ['account/language', 'Language and region'], ['notifications', 'Notifications'], ['capture', 'Capture'],
       ['ai', 'AI'], ['integrations', 'Integrations'], ['data', 'Data'],
       ['people', 'People'], ['server', 'Server'],
-      ['account/profile', 'Profile', START_GUIDE_OVERLAYS], ['account/security', 'Security'], ['appearance/layout', 'Layout'], ['features/focus', 'Focus timer'],
+      ['account/profile', /^(Profile|Account)$/, START_GUIDE_OVERLAYS], ['account/security', 'Security'], ['appearance/layout', 'Layout'], ['features/focus', 'Focus timer'],
       ['capture/voice', 'Voice capture', ['voice-consent']],
       ['integrations/webhooks', 'Webhooks'], ['integrations/tokens', 'API tokens'], ['ai/apps', 'AI apps'], ['ai/agents', 'Agent accounts'], ['ai/assistant', 'Assistant'],
       ['people/users', 'Users and invitations', ['delete-user']], ['server/backups', 'Backups'], ['server/audit', 'Audit log'], ['server/branding', 'Branding'],
