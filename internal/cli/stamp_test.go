@@ -93,24 +93,3 @@ func TestMCPDecryptRetriesStale(t *testing.T) {
 		t.Fatalf("title %q", stored)
 	}
 }
-
-// A currentTs far ahead of this machine's clock is not followed: the server
-// would refuse the stamp as clock_skew, and an honest one never sends it.
-func TestResealIgnoresFarFutureCurrentTs(t *testing.T) {
-	prev := sealV2
-	sealV2 = true
-	t.Cleanup(func() { sealV2 = prev })
-	s := newStamper(seqBytes(0x40, 32))
-	v, err := s.seal("task", "t1", "title", "Plant peppers")
-	if err != nil {
-		t.Fatal(err)
-	}
-	msg := []byte(`{"title":"` + v + `"}`)
-	if _, found, err := s.reseal(msg, time.Now().Add(time.Hour).UnixMilli()); err != nil || found {
-		t.Fatalf("resealed for a currentTs an hour ahead: %v %v", found, err)
-	}
-	again, found, err := s.reseal(msg, time.Now().UnixMilli())
-	if err != nil || !found || strings.Contains(string(again), v) {
-		t.Fatalf("reseal: %v %v %s", found, err, again)
-	}
-}

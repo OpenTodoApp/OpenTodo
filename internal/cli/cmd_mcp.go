@@ -112,19 +112,8 @@ func cmdMCP(a *App, ctx context.Context, g *globalFlags, args []string) error {
 			}
 		}
 		response, status, err := c.mcp(ctx, message)
-		if err == nil && dec != nil && method == "tools/call" {
-			// A write refused because its stamp would not win is sealed again
-			// with a later stamp and sent once more (e2ee-rollback D3).
-			if cur, ok := mcpStaleCurrentTs(response); ok {
-				again, found, serr := dec.stamp.reseal(message, cur)
-				if serr != nil {
-					return serr
-				}
-				if found {
-					response, status, err = c.mcp(ctx, again)
-				}
-			}
-			dec.stamp.forget()
+		if dec != nil && method == "tools/call" {
+			response, status, err = dec.retryStale(ctx, c, message, response, status, err)
 		}
 		if err == nil && dec != nil && status != http.StatusAccepted && len(bytes.TrimSpace(response)) > 0 {
 			response = dec.after(ctx, response, method, tool)

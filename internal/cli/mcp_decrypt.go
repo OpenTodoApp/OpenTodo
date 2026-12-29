@@ -531,3 +531,26 @@ func (d *decrypter) openLocation(ctx context.Context, obj, u map[string]any, id 
 		u["location"] = map[string]any{"name": l.Name, "address": l.Address}
 	}
 }
+
+// retryStale sends a tools/call once more when the server refused it because
+// a value's stamp would not win (stale_ciphertext, e2ee-rollback D3), with
+// every value this call sealed sealed again after currentTs. What the stamper
+// remembers of the call is dropped afterwards, whatever the answer.
+func (d *decrypter) retryStale(ctx context.Context, c *client, message, response []byte, status int, err error) ([]byte, int, error) {
+	defer d.stamp.forget()
+	if err != nil {
+		return response, status, err
+	}
+	cur, ok := mcpStaleCurrentTs(response)
+	if !ok {
+		return response, status, err
+	}
+	again, found, serr := d.stamp.reseal(message, cur)
+	if serr != nil {
+		return nil, 0, serr
+	}
+	if !found {
+		return response, status, err
+	}
+	return c.mcp(ctx, again)
+}

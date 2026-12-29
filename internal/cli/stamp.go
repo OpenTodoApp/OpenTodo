@@ -33,10 +33,6 @@ type stamper struct {
 	sealed map[string]sealedValue // envelope → its plaintext and binding
 }
 
-// maxAheadMs is the server's sync.MaxFutureSkewMs: how far ahead of its
-// clock a stamp may be.
-const maxAheadMs = 5 * 60 * 1000
-
 type sealedValue struct{ entity, id, field, plaintext string }
 
 func newStamper(key []byte) *stamper {
@@ -70,12 +66,9 @@ func (s *stamper) sealAt(stamp int64, entity, id, field, plaintext string) (stri
 // false when msg holds none of them: the refusal is not about a value ot sealed.
 // Envelopes are base64url after their prefix, so they appear in JSON unescaped.
 func (s *stamper) reseal(msg []byte, currentTs int64) ([]byte, bool, error) {
+	// A currentTs too far ahead of the server's clock gets the retry refused
+	// as clock_skew by the server, which owns that limit (sync.MaxFutureSkewMs).
 	stamp := max(stampNow(), currentTs+1)
-	if stamp > time.Now().UnixMilli()+maxAheadMs {
-		// The server would refuse it as clock_skew: a currentTs this far ahead
-		// is not one an honest server keeps, so ot does not follow it.
-		return msg, false, nil
-	}
 	s.mu.Lock()
 	found := map[string]sealedValue{}
 	for env, sv := range s.sealed {
