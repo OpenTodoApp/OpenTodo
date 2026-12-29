@@ -6,7 +6,7 @@ A focused mode that walks the Inbox one task at a time with single-key decisions
 ## Requirements
 
 ### Requirement: Entering and leaving the triage mode
-The client SHALL offer a triage mode for the Inbox, entered with `g` then `p` from anywhere, with `P` on the Inbox, with the Inbox header's primary action "Process" (showing its key `P`), and with the Vim command `triage`. While the Inbox has open Inbox tasks its header meta SHALL say how many are left to sort ("4 to sort"). The mode SHALL show one open Inbox task at a time: its title, its notes read-only, and its due date, labels and reminders if any. Escape SHALL return to the Inbox with the current task selected. When the Inbox has no Inbox task the mode SHALL show the Inbox zero state: the Inbox zero illustration (OpenSpec `design-system`, "Illustrations") above the text "Inbox zero: every task has a place." and the way back. The Process control, the header's count and the mode SHALL count Inbox tasks as OpenSpec `project-organization` defines them.
+The client SHALL offer a triage mode for the Inbox, entered with `g` then `p` from anywhere, with `P` on the Inbox, with the Inbox header's primary action "Process" (showing its key `P`), and with the Vim command `triage`. While the Inbox has open Inbox tasks its header meta SHALL say how many are left to sort ("4 to sort"). The mode SHALL show one open Inbox task at a time: its title, its notes read-only, and its due date, labels and reminders if any. Escape SHALL return to the Inbox with the current task selected. When the Inbox has no Inbox task the mode SHALL show the Inbox zero state: the Inbox zero illustration (OpenSpec `design-system`, "Illustrations") above the text "Inbox zero: every task has a place." and the way back. The header's count SHALL be the Inbox's one number, the one the sidebar, the tab bar and the daily check show: its Inbox tasks as OpenSpec `project-organization` defines them, subtasks included; the Process control SHALL carry no count of its own, and the mode's progress counts its queue.
 
 #### Scenario: Enter with the chord
 - **WHEN** focus is not in a text field and the user presses `g` then `p`
@@ -23,6 +23,10 @@ The client SHALL offer a triage mode for the Inbox, entered with `g` then `p` fr
 #### Scenario: Empty Inbox
 - **WHEN** the mode is opened with no open task in the Inbox
 - **THEN** it shows the Inbox zero illustration and text with a control that returns to the Inbox, and no decision key does anything
+
+#### Scenario: One number for the Inbox
+- **WHEN** the Inbox holds three tasks, one of them with two subtasks
+- **THEN** the sidebar shows 5, the header says "5 to sort", the daily check says "5 to process in the Inbox", and the phone's Process button says "Process" with no number
 
 ### Requirement: Queue and progress
 The queue SHALL be the top-level Inbox tasks (OpenSpec `project-organization`, "Inbox is the default container") in the Inbox's manual order when the mode opens. Tasks that become Inbox tasks meanwhile SHALL join its end. A task that stops being one because of a change from another device, or an edit made outside the mode, SHALL leave it; a task the user decided on in this session (scheduled, moved, delegated, completed, trashed or skipped) SHALL keep its place in the count, so the progress does not jump. The mode SHALL show "n of N", N being the queue length and n the position; a decision or skip advances, `k` returns to the previous task, and after the last task the empty state is shown.
@@ -248,3 +252,45 @@ In the Process mode's Move picker on a wide screen, typing a name no project has
 #### Scenario: Create from Process
 - **WHEN** the user presses `m` on a task, types "Garden" and chooses "Create “Garden”"
 - **THEN** the project "Garden" exists with the task in it, Undo is offered, and the next Inbox task is shown
+
+### Requirement: Decisions in groups from 768 px
+From 768 px the triage's decisions SHALL be four groups in this order: When (Today, Schedule, Someday), Where (Move, Labels, Delegate), Done (Complete, Trash), then Back, Skip and Open last. Groups SHALL be separated by a gap wider than the one between their buttons, wrap whole, and be toolbar groups named When, Where and Done. Keys, names, Today's primary style and every write stay as they are, offline too.
+
+#### Scenario: The row at 1280 px
+- **WHEN** the triage shows a task at 1280 px
+- **THEN** the decisions read Today, Schedule, Someday | Move, Labels, Delegate | Complete, Trash, then Back, Skip and Open last, on the next line when they do not fit after Trash, each with its key
+
+#### Scenario: Wrapping at 768 px
+- **WHEN** the triage shows a task at 768 px in German
+- **THEN** the row wraps between groups, never inside one, and nothing scrolls sideways
+
+#### Scenario: Screen reader
+- **WHEN** a screen reader user tabs from the card to Move
+- **THEN** Move is announced in the group "Where", with its key `m`
+
+#### Scenario: Keys unchanged
+- **WHEN** the user presses `y` on a task
+- **THEN** it moves to Someday and the next task is shown, exactly as before this change
+
+#### Scenario: A phone
+- **WHEN** the triage is shown at 390 px
+- **THEN** the decisions are the phone's bar, unchanged by this requirement
+
+### Requirement: The card shows open subtasks
+The triage card SHALL list the task's open subtasks under its notes, read-only, in their order: up to five titles, then "and N more" when there are more. A task without open subtasks SHALL show nothing for them. The list SHALL read local data, so it is the same offline and follows subtasks added on another device after sync.
+
+#### Scenario: Two open subtasks
+- **WHEN** the triage shows "Paint the fence" with the open subtasks "Buy primer" and "Sand the boards"
+- **THEN** the card lists both under the notes, and neither has a checkbox or can be edited there
+
+#### Scenario: Many subtasks
+- **WHEN** the task has eight open subtasks and two done ones
+- **THEN** the card lists the first five open ones and "and 3 more"
+
+#### Scenario: No subtasks
+- **WHEN** the task has no open subtask
+- **THEN** the card shows its title, notes, date, labels and reminders as before, with no empty list
+
+#### Scenario: Added elsewhere
+- **WHEN** a subtask is added to the shown task on another device
+- **THEN** it appears in the card after sync, without the triage moving on
