@@ -1,1 +1,0 @@
-- **People in your notes.** Type `[[` and a name to link a note to someone in People: the link follows their name and opens their page, and their page lists the notes about them. `ot people notes` and the AI tools list them too.

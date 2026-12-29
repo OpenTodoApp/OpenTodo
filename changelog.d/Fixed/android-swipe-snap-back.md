@@ -1,1 +1,0 @@
-- **Android: a swiped row always slides back.** Letting go of a swipe short of its action, or closing the schedule sheet a swipe opened, could leave the row half open (#3920).

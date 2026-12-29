@@ -1,1 +1,0 @@
-- **API clients can read your favourites.** `GET /api/v1/me` carries `favourites`, your stored favourites in order, so a companion app can show what you pinned.

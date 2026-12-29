@@ -1,1 +1,0 @@
-- **French: the deadline is always "date limite".** "Échéance" now only means the due date, so "Sans échéance" and "Sans date limite" no longer look like the same filter (#3914).

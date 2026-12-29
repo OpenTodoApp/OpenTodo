@@ -1,1 +1,0 @@
-- **The Obsidian plugin in Catalan.** With Català as the app's language, the OpenTodo plugin for Obsidian speaks Catalan too.
