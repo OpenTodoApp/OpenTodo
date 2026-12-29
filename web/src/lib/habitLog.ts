@@ -34,7 +34,9 @@ export function planPastDay(series: Task, tasks: readonly Task[], date: string, 
  * overdue habit still stands on (overdue-habit-past-days). There Done, Tiny and
  * Skipped act on that occurrence as on its own day: the record is written and the
  * series moves to its next scheduled day without a record, so it never passes today
- * unrecorded. A target or amount habit, and Clear, keep planPastDay.
+ * unrecorded. A target or amount habit, and Clear, keep planPastDay; clearing today's
+ * record also brings back a series that moved past today, as taking back a check-in
+ * does, so the habit is due today again wherever it was completed from (#3912).
  */
 export function planSetDay(series: Task, tasks: readonly Task[], date: string, choice: DayChoice, now: number, today: string): Change[] | null {
   const due = series.due?.date
@@ -44,7 +46,9 @@ export function planSetDay(series: Task, tasks: readonly Task[], date: string, c
     if (plan?.end) return [{ entity: 'task', entityId: series.id, patch: { completed_at: now } }]
     if (plan) return plan.changes
   }
-  return planPastDay(series, tasks, date, choice, now, today)
+  const changes = planPastDay(series, tasks, date, choice, now, today)
+  if (changes && choice === 'clear' && date === today && !isAvoidHabit(series)) return [...changes, ...planBackToToday(series, tasks, today)]
+  return changes
 }
 
 /** Why a log cannot be planned (the server's codes). */

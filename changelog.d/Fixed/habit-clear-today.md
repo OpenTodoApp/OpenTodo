@@ -1,0 +1,1 @@
+- **Clearing today on a habit brings it back to today.** After completing a habit elsewhere, such as from the calendar, clearing today in its day menu hid it until tomorrow; it is now due today again (#3912).
