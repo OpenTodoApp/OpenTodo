@@ -54,7 +54,7 @@ In Today and other lists, a task in a slot shows the slot's start with the stack
 
 - Slots sync to your own devices only and work offline; people you share a project with only see the task's date.
 - With [end-to-end encryption](e2ee.md), the title is encrypted.
-- Slots are in your [export](import-export.md). The [REST API](api.md#calendar-slots), the [command line](cli.md#calendar-slots) (`ot slots`) and [MCP assistants](mcp.md) can read them; assistants cannot change them.
+- Slots are in your [export](import-export.md). The [REST API](api.md#calendar-slots), the [command line](cli.md#calendar-slots) (`ot slots`) and [MCP assistants](mcp.md) can read them; MCP assistants can also change them when you allow it.
 - Calendar apps see the tasks as ordinary date-only tasks.
 
 Slots don't repeat yet; a frame with **Make a slot here** covers a daily habit.
