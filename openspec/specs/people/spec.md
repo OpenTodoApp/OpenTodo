@@ -268,7 +268,7 @@ The system SHALL store the day the user last heard from a person, set to today w
 - **THEN** neither Today, the terminal nor an allowed app names her as due before 1 March
 
 ### Requirement: People in Today
-While People is on, Today SHALL show the people who have a date today, and up to three people who are due, the longest over their rhythm first. A due person's action SHALL mark them as heard from today and take them out of Today. Without anybody Today SHALL be as it was. OpenTodo SHALL send no notification about people but the reminders of dates the user set.
+While People is on, Today SHALL show the people who have a date today, and up to three people who are due, the longest over their rhythm first. A due person with open tasks under To talk about SHALL show the first of them instead of how long it has been, and how many more there are. A due person's action SHALL mark them as heard from today and take them out of Today. Without anybody Today SHALL be as it was. OpenTodo SHALL send no notification about people but the reminders of dates the user set.
 
 #### Scenario: A birthday
 - **WHEN** Marta was born on 28 December 1985 and today is 28 December 2026
@@ -281,6 +281,10 @@ While People is on, Today SHALL show the people who have a date today, and up to
 #### Scenario: People off
 - **WHEN** the user turns People off
 - **THEN** Today shows nobody
+
+#### Scenario: Something to talk about
+- **WHEN** Marta is due and "Ask how the move went" and one more task are open under To talk about
+- **THEN** Today shows Marta with "Ask how the move went" and +1 instead of how long it has been, and once that task is done, the next one
 
 ### Requirement: Circles API
 The server SHALL offer `GET` and `POST /api/v1/circles`, and `GET`, `PATCH` and `DELETE /api/v1/circles/{id}`, under the token rules of the People API, writing through the op log. Creating one without a name SHALL answer 400 `invalid_input`, and so SHALL putting a person in a circle the user does not have or giving them a rhythm that is not a whole number of days from 0 to 3650. The `ot people` commands SHALL list, make, change and delete circles, set a person's dates, gift ideas and circles, mark somebody as heard from, set or take away a rhythm of their own, pause them and end the pause, and list who is due and which dates come next.

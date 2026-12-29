@@ -96,7 +96,8 @@
   ],
   "+{n}": [
     "web/src/app/calendar/DayMarks.tsx",
-    "web/src/app/connections/ConnectionsGraph.tsx"
+    "web/src/app/connections/ConnectionsGraph.tsx",
+    "web/src/app/people/TodayPeople.tsx"
   ],
   "+{n} min": [
     "web/src/app/focus/FocusView.tsx"
@@ -1457,6 +1458,9 @@
   "Add reminder": [
     "web/src/app/RemindersField.tsx"
   ],
+  "Add reminders": [
+    "web/src/app/ImportScreen.tsx"
+  ],
   "Add row above": [
     "web/src/app/editorCommands.ts"
   ],
@@ -1566,6 +1570,9 @@
   ],
   "Add webhook": [
     "web/src/app/WebhooksPanel.tsx"
+  ],
+  "Add your default reminder to this import?": [
+    "web/src/app/ImportScreen.tsx"
   ],
   "Add your own OpenAI or Gemini key to transcribe with it.": [
     "web/src/lib/i18n/errors.ts"
@@ -1817,8 +1824,11 @@
   "All issues": [
     "web/src/app/IssuesPanel.tsx"
   ],
+  "All issues in these projects": [
+    "web/src/app/issueProviders.ts"
+  ],
   "All issues in these repositories": [
-    "web/src/app/IssueEditor.tsx"
+    "web/src/app/issueProviders.ts"
   ],
   "All its tasks together, as one step": [
     "web/src/app/menus/flowMenu.ts"
@@ -10220,6 +10230,9 @@
   ],
   "Its link stops working. Requests it created stay.": [
     "web/src/app/desk/DeskDialog.tsx"
+  ],
+  "Its open tasks with a date and no reminder get one. Reminders whose time has passed send no notification.": [
+    "web/src/app/ImportScreen.tsx"
   ],
   "Its tasks one at a time, in list order": [
     "web/src/app/menus/flowMenu.ts"
@@ -28979,6 +28992,9 @@
   ],
   "{n, plural, =0 {Add people} one {Add # person} other {Add # people}}": [
     "web/src/app/people/ImportPeople.tsx"
+  ],
+  "{n, plural, =0 {Every task already has its reminders.} one {# task got your default reminder.} other {# tasks got your default reminder.}}": [
+    "web/src/app/ImportScreen.tsx"
   ],
   "{n, plural, =0 {Nothing is planned for the next seven days.} one {One task in the next seven days.} other {# tasks in the next seven days.}}": [
     "web/src/app/Briefing.tsx"

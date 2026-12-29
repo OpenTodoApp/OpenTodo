@@ -370,8 +370,8 @@ Below 768 px the shell SHALL show a bottom tab bar with four places: the ones th
 - **THEN** the rows pass under the tab bar, which keeps 8 px between itself and the bottom safe area and 12 px from each side, and the add button sits at the bar's end on the same baseline
 
 #### Scenario: Counts on the tabs
-- **WHEN** the Inbox has 5 open tasks and Today 3 on a phone
-- **THEN** the Inbox tab shows 5 and the Today tab 3 on their icons, and their accessible names include the counts
+- **WHEN** the Inbox has 5 open tasks and Today 3 on a phone, and Upcoming is open
+- **THEN** the Inbox and Today tabs each show one accent dot on their icons, never a filled count, and their accessible names include the counts ("Inbox, 5 tasks")
 
 #### Scenario: Hold Today
 - **WHEN** the person holds the Today tab for half a second at 10:00 while "Send the invoice" is the first open task due today at a time after 10:00
@@ -523,7 +523,7 @@ State in the sidebar SHALL be marked with one language: a small dot in the accen
 - **THEN** the filter row keeps its error mark with the message in its accessible name, and the sidebar's end shows the alert icon in the danger colour with "Sync error" beside it
 
 ### Requirement: Notification bell marker
-The notification bell in the sidebar footer SHALL be shown only once the device's notification cache holds at least one notification, read or unread; before that, and while the cache is being read, the footer SHALL have no bell, and once shown it SHALL stay. The bell SHALL show a dot in the accent colour for one unread notification, a small count in the accent colour above one, and nothing with none; its accessible name SHALL state the number ("Notifications, 2 unread"). The mark is read from the local notification cache, so it is correct offline and changes with every sync; nothing is written for it.
+The notification bell in the sidebar footer SHALL be shown only once the device's notification cache holds at least one notification, read or unread; before that, and while the cache is being read, the footer SHALL have no bell, and once shown it SHALL stay (bell-when-needed). The bell SHALL show one dot in the accent colour while any notification is unread, never a filled count, and nothing with none; its accessible name SHALL state the number ("Notifications, 2 unread"). The mark is read from the local notification cache, so it is correct offline and changes with every sync; nothing is written for it.
 
 #### Scenario: One notification
 - **WHEN** one unread notification arrives on sync
@@ -531,7 +531,7 @@ The notification bell in the sidebar footer SHALL be shown only once the device'
 
 #### Scenario: Several notifications
 - **WHEN** a third unread notification arrives
-- **THEN** the bell shows "3" in a small accent count, never in red, and reading the first one from the list changes it to "2"
+- **THEN** the bell still shows one accent dot and no number, never red, its accessible name is "Notifications, 3 unread", and reading the first one changes the name to "Notifications, 2 unread"
 
 #### Scenario: Nothing has reached the device
 - **WHEN** a person who works alone opens the app on an account that never received a notification
@@ -741,7 +741,7 @@ Below 768 px the shell SHALL hide the floating add button while Settings is open
 ### Requirement: Screens off the start path load on demand
 The shell SHALL keep the Inbox, Today, Upcoming and a project's list on its first screen, and SHALL load the Calendar (Day and Week), Settings, Import and a project's Calendar layout from their own chunks when their route or layout is first shown. Those screens' components and their static imports SHALL NOT be part of the entry chunk or the first load's static imports. While a chunk is fetched the content column SHALL show the shared row skeleton as one accessible status, with the sidebar, page bar and keyboard shortcuts still usable. No screen SHALL require a chunk preloaded while the app is idle, on speculation, or by an earlier visit to a different screen.
 
-The service worker SHALL precache every emitted chunk, so a route whose chunk was precached opens offline with its local data after the first visit. A chunk that is missing after an upgrade SHALL leave the shell usable without losing the route's address.
+The service worker SHALL precache every emitted chunk except the interface catalogs of languages the device has not used (localization "Catalogs load on demand and work offline"), so a route whose chunk was precached opens offline with its local data after the first visit. A chunk that is missing after an upgrade SHALL leave the shell usable without losing the route's address.
 
 #### Scenario: First visit to the calendar
 - **WHEN** a user whose start screen is the Inbox opens Day or Week for the first time
@@ -1548,3 +1548,14 @@ Every space of the sidebar's space switch SHALL have a key that opens its home: 
 #### Scenario: Key of a space that is off
 - **WHEN** Goals is off and the user presses `g` then `Shift+G`
 - **THEN** nothing opens
+
+### Requirement: Goals sidebar space
+While `user_prefs.goals` is `on`, the sidebar's space switch SHALL include a **Goals** space (independent of whether Habits is on), reachable from the space switch, the command palette and a non-conflicting `g` shortcut. Selecting it SHALL show **Goals** and the user's open goals in the sidebar. While `user_prefs.goals` is off, the Goals space SHALL NOT appear.
+
+#### Scenario: Goals space shown independently of Habits
+- **WHEN** Goals is on and Habits is off
+- **THEN** the sidebar space switch shows Goals (without Habits) and opens the Goals screen and active goals list
+
+#### Scenario: Goals space hidden when off
+- **WHEN** Goals is off
+- **THEN** the sidebar space switch does not include Goals

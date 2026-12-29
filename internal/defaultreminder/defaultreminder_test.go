@@ -120,10 +120,11 @@ func TestVectors(t *testing.T) {
 }
 
 // TestWritersThatNeverApplyIt (design D6): CalDAV, calendar sync, issue import,
-// the importer, the Markdown vault, automation rules, calendar feeds and email
-// capture write what their source says, so none of them reaches the rule.
+// the Markdown vault, automation rules, calendar feeds and email capture write
+// what their source says, so none of them reaches the rule. The importer applies
+// it to tasks from other apps (import-default-reminders D1).
 func TestWritersThatNeverApplyIt(t *testing.T) {
-	for _, dir := range []string{"../httpapi/davroutes", "../calsync", "../issues", "../importer", "../vault", "../rules", "../calfeed", "../email"} {
+	for _, dir := range []string{"../httpapi/davroutes", "../calsync", "../issues", "../vault", "../rules", "../calfeed", "../email"} {
 		files, err := filepath.Glob(filepath.Join(dir, "*.go"))
 		if err != nil || len(files) == 0 {
 			t.Fatalf("%s: %v", dir, err)
