@@ -19,7 +19,7 @@ import { notesPreview } from '../../lib/notesPreview'
 import { inMaintenance } from '../../lib/reviewCadence'
 import { projectLine } from '../projectLine'
 import { t } from '../../lib/i18n'
-import { dayOrderRows, dayOrderSiblings, subProjectLead, type ListGroup } from '../../lib/listGroups'
+import { dayOrderRows, dayOrderSiblings, EMPTY_SECTIONS, subProjectLead, type ListGroup } from '../../lib/listGroups'
 import type { UndoableResult } from '../../lib/undoActions'
 import type { ReorderList } from '../../lib/listReorder'
 import { has } from '../../lib/shell'
@@ -103,7 +103,7 @@ export function useListView(path: string): LiveList {
     if (list === 'upcoming') return !!g.daySlot
     if (list === 'label') return true
     if (list === 'project' && !m.projectEditable) return false
-    return !g.subProject && g.laterOf === undefined && g.key !== COMPLETED_SECTION
+    return !g.subProject && g.laterOf === undefined && g.key !== COMPLETED_SECTION && g.key !== EMPTY_SECTIONS
   }, [list, m.projectEditable])
   // The sections a row is dragged into from another (native-list-move), as the web list's drop: Upcoming's days and
   // parts of a day, the Inbox's and a project's own sections; a label's groups keep their rows.
