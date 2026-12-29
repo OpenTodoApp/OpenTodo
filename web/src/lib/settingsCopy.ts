@@ -1215,8 +1215,29 @@ export function pickText(text: CopyText | undefined, variant: string | undefined
 
 const entry = (id: SettingsCopyId): CardCopyEntry => SETTINGS_COPY[id]
 
+/**
+ * Which lines still show on the page (settings-see-and-try D4): a row's line on Features,
+ * the About page's, a line that changes with state, the few that say what a choice costs
+ * or where data goes, and a card's line where it leads a page the card is alone on.
+ * Every other line stays in the table for the settings search (its matches and the line
+ * under each result) but not on the page: the label, a choice's own words and the page's
+ * scope say it.
+ */
+export const SHOWN_CARDS: ReadonlySet<string> = new Set(['features', 'about', 'about-news', 'about-support'])
+export const SHOWN_LINES: ReadonlySet<string> = new Set([
+  'profile.picture', 'session.device', 'session.everywhere', 'password', 'location-reminders',
+  'workspace-danger.transfer', 'workspace-danger.delete', 'workspace-danger.leave',
+  'e2ee', 'email-inbox.address', 'backup-download.archive', 'server-archive.archive', 'outgoing-email.server',
+  // A rule the label cannot carry.
+  'date-time.dayStart',
+])
+export function lineShown(id: string, row?: string, text?: CopyText): boolean {
+  if (SHOWN_CARDS.has(id) || (text !== undefined && typeof text !== 'string')) return true
+  return SHOWN_LINES.has(row ? `${id}.${row}` : id)
+}
+
 /** A card's heading, line, Learn more and heading id, translated, to spread into SettingsSection. */
-export function cardCopy(id: SettingsCopyId, opts: CopyOptions = {}): { title: string; icon?: string; description?: string; learnMore?: string; headingId: string } {
+export function cardCopy(id: SettingsCopyId, opts: CopyOptions = {}): { title: string; icon?: string; description?: string; learnMore?: string; quiet?: true; headingId: string } {
   const e: CardCopyEntry = entry(id)
   const description = pickText(e.description, opts.variant, id)
   return {
@@ -1224,6 +1245,8 @@ export function cardCopy(id: SettingsCopyId, opts: CopyOptions = {}): { title: s
     ...(e.icon ? { icon: e.icon } : {}),
     ...(description !== undefined ? { description: t(description, opts.values) } : {}),
     ...(e.learnMore ? { learnMore: e.learnMore } : {}),
+    // The line still leads a page the card is alone on; under the card's own heading it goes.
+    ...(lineShown(id, undefined, e.description) ? {} : { quiet: true }),
     headingId: `${id}-heading`,
   }
 }
@@ -1239,7 +1262,7 @@ export function cardIcon(anchor: string): string | undefined {
 export function rowCopy<I extends SettingsCopyId>(id: I, row: RowsOf<I>, opts: CopyOptions = {}): { label: string; description?: string } {
   const r = entry(id).rows?.[row]
   if (!r) throw new Error(`settings copy ${id}: no row ${row}`)
-  const description = pickText(r.description, opts.variant, `${id}.${row}`)
+  const description = lineShown(id, row, r.description) ? pickText(r.description, opts.variant, `${id}.${row}`) : undefined
   return { label: t(r.label), ...(description !== undefined ? { description: t(description, opts.values) } : {}) }
 }
 

@@ -10,7 +10,7 @@
 - [x] 1.1 `PageHeader` scope chip and the `This device` row tag; verified by the Settings stories and a unit test of the chip's text per scope.
 - [x] 1.2 Previews built from the app's components: Appearance (`AppearancePreview`, `SettingsWithPreview`), Reminders (`RemindersPreview`), Today (`TodayPreview`) and Maps (`MapsPreview`: the app's own map, above the map choices because Defaults holds other panels too); stories with baselines at 1280 and 390, light and dark.
 - [x] 1.3 Choice cards with Try it (`RadioGroup` card look + field + result line); unit tests for success, failure and "Put back" (`places.test.tsx`).
-- [ ] 1.4 Copy: descriptions removed outside Features, renamed rows, sample lines for Try something new, in every locale; `npm run i18n-check` and the copy lint pass, with the new "no description outside Features" check.
+- [ ] 1.4 Copy: descriptions removed outside Features, renamed rows, sample lines for Try something new, in every locale; `npm run i18n-check` and the copy lint pass, with the new "no description outside Features" check. Lines done: `lineShown` in `settingsCopy.ts` keeps a line on the page only on Features and About, when it changes with state, or where it says what a choice costs or where data goes (`SHOWN_LINES`, checked by the copy lint); the rest stay in the table for search, and a card's line still leads a page it is alone on. Lines written in place (`description=` with its own text) and renamed rows are left.
 
 ## 2. Pages, one PR each, with before/after shots at 1280 and 390 px, light and dark
 
