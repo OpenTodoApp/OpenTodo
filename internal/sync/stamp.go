@@ -40,16 +40,17 @@ func v2Stamp(op Op) (stamp int64, v2, ok bool) {
 	return stamp, true, ok
 }
 
-// IsEnvelopeOp reports whether op carries a ciphertext envelope of a content
-// field, of any version. Server-side writers that put back an earlier value
+// IsEnvelopeOp reports whether op carries ciphertext of a content field, of
+// any version, malformed included. Server-side writers that put back an earlier value
 // (routine undo) leave these out: a v2 value is sealed for its own time, and
 // from the writer release devices refuse a v1 value over one they hold as v2.
 func IsEnvelopeOp(op Op) bool {
-	if !bytes.HasPrefix(op.Value, []byte(`"`+e2ee.Prefix)) || !e2ee.IsContentField(op.Entity, op.Field) {
+	if !e2ee.IsContentField(op.Entity, op.Field) {
 		return false
 	}
+	// Unmarshalled, not compared as bytes: a stored value may be escaped.
 	var s string
-	return json.Unmarshal(op.Value, &s) == nil && e2ee.IsEnvelope(s)
+	return json.Unmarshal(op.Value, &s) == nil && e2ee.IsCiphertext(s)
 }
 
 // IsV2Op reports whether op carries a v2 envelope of a content field.

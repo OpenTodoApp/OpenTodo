@@ -26,7 +26,7 @@ var serverWriters = map[string]string{
 	"internal/eventlink/eventlink.go":   "tasks that move with their event: due dates only, no content field",
 	"internal/httpapi/sync_handlers.go": "sync push: devices' ops; a v2 value whose stamp is not its op's timestamp is refused (stamp_mismatch, task 2.1)",
 	"internal/httpapi/applyrest.go":     "REST writes: values are the caller's, client-sealed envelopes keep their stamp (D3)",
-	"internal/importer/service.go":      "imports: a v2 value is kept at its stamp only when it wins (WithStampTimestamps, task 2.4)",
+	"internal/importer/service.go":      "imports: a v2 value is kept at its stamp only when it wins (WithStampTimestamps, task 2.4); a v1 value written over an own export (overwrite) is the user restoring their export, refused with every v1 write from the writer release (task 5.2)",
 	"internal/issues/run.go":            "issue trackers: plaintext from the tracker",
 	"internal/perfseed/notes.go":        "performance fixtures: plaintext, test servers only",
 	"internal/perfseed/perfseed.go":     "performance fixtures: plaintext, test servers only",
@@ -36,7 +36,14 @@ var serverWriters = map[string]string{
 	"internal/rules/worker.go":          "rules: actions set no content field (rules.Plan)",
 }
 
-var applyCall = regexp.MustCompile(`\.(ApplyStrict|[sS]ync\.Apply|svc\.Apply)\(`)
+var applyCall = regexp.MustCompile(`\.(Apply|ApplyStrict)\b`)
+
+// otherApply are files whose Apply is not the op log's.
+var otherApply = map[string]string{
+	"internal/agenttools/rest.go": "Registry.Apply, which writes through agenttools/apply.go",
+	"internal/vault/engine.go":    "the vault's local store",
+	"internal/vault/exchange.go":  "the vault's local store",
+}
 
 func TestNoServerPathReplaysEnvelope(t *testing.T) {
 	root, err := filepath.Abs("../..")
@@ -54,7 +61,7 @@ func TestNoServerPathReplaysEnvelope(t *testing.T) {
 			}
 			rel, _ := filepath.Rel(root, path)
 			rel = filepath.ToSlash(rel)
-			if strings.HasPrefix(rel, "internal/sync/") {
+			if strings.HasPrefix(rel, "internal/sync/") || otherApply[rel] != "" {
 				return nil // the op log itself
 			}
 			b, err := os.ReadFile(path)

@@ -41,7 +41,7 @@ Owner decisions of 2026-11-25 in design.md. Sections 1 to 3 and 6.1 to 6.3 are t
 ## 5. Migration and compatibility (writer release)
 
 - [ ] 5.1 Catch-up `format: 2` re-seals values held as `v1`, resumable and idempotent; then `v1` is refused over any held value; verify `npm test -- e2eeMigration e2eeRollback` in web/ ("re-seals v1 once", "a second device writes nothing", "v1 refused after the re-seal")
-- [ ] 5.2 Server refuses `v1` writes for encrypted accounts (409 `ciphertext_outdated`), `MinClientVersion` and `CLIENT_VERSION` 2; verify `go test ./internal/httpapi -run TestCiphertextOutdated` and `go test ./internal/sync -run TestV1RefusedForEncryptedAccount`
+- [ ] 5.2 Server refuses `v1` writes for encrypted accounts (409 `ciphertext_outdated`), imports that overwrite with an own export's `v1` values included, `MinClientVersion` and `CLIENT_VERSION` 2; verify `go test ./internal/httpapi -run TestCiphertextOutdated` and `go test ./internal/sync -run TestV1RefusedForEncryptedAccount`
 - [ ] 5.3 Op volume of the re-seal on 500 tasks within the existing budget; verify `npm test -- e2eeMigration.perf` in web/
 
 ## 6. Docs and checks

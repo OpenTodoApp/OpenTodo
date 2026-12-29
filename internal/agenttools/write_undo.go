@@ -198,6 +198,13 @@ func (r *Registry) planUndoWrite(ctx context.Context, c Caller, a args, overlay 
 					fields = append(fields, f)
 					continue
 				}
+				if opsync.IsEnvelopeOp(opsync.Op{Entity: k.entity, Field: o.Field, Value: prev}) {
+					// An earlier ciphertext written again as a new op is what
+					// devices refuse as an older version (e2ee-rollback D3).
+					f.Status = "not_undoable"
+					fields = append(fields, f)
+					continue
+				}
 				f.Status = "restore"
 				f.Untrusted.Restore = shownValue(prev)
 				patch[o.Field] = prev
