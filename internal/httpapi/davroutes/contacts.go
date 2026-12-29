@@ -300,15 +300,19 @@ func (d *contactsRequest) report() {
 		for _, c := range d.people {
 			byFile[c.file] = c
 		}
+		answered := map[*contact]bool{} // each card once, as in the calendars' multiget
 		for _, h := range body.Children {
 			if !h.Is(caldav.NSDAV, "href") {
 				continue
 			}
 			href := strings.TrimSpace(h.Text)
-			if c := byFile[d.fileOf(href)]; c != nil {
-				d.respond(m, c, names, all)
-			} else {
+			c := byFile[d.fileOf(href)]
+			switch {
+			case c == nil:
 				m.Status(href, http.StatusNotFound)
+			case !answered[c]:
+				answered[c] = true
+				d.respond(m, c, names, all)
 			}
 		}
 	case body.Is(nsCardDAV, "addressbook-query"):
