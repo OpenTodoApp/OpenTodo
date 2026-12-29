@@ -789,6 +789,8 @@ export const api = {
   listImportJobs: () => request<{ jobs: ImportJob[] }>('GET', '/api/v1/import/jobs'),
   getImportJob: (id: string) => request<{ job: ImportJob }>('GET', `/api/v1/import/jobs/${encodeURIComponent(id)}`),
   undoImport: (id: string) => request<{ job: ImportJob }>('POST', `/api/v1/import/jobs/${encodeURIComponent(id)}/undo`),
+  /** Gives the tasks a past import created the default reminder (import-default-reminders D3). */
+  addImportReminders: (id: string) => request<{ tasks: number }>('POST', `/api/v1/import/jobs/${encodeURIComponent(id)}/reminders`),
   /** What a job wrote, ids and kinds only (encrypted-reimport D3): the device writes the file's content to them. */
   importJobItems: (id: string) => request<{ items: ImportItem[] }>('GET', `/api/v1/import/jobs/${encodeURIComponent(id)}/items`),
 

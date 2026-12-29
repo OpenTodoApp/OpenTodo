@@ -4,6 +4,7 @@ import (
 	"errors"
 	"io/fs"
 	"log/slog"
+	"runtime/debug"
 
 	"github.com/OpenTodoApp/opentodo/internal/websign"
 )
@@ -12,7 +13,10 @@ import (
 // file list (OpenSpec change signed-web-app, task 2.3): who signed it, its
 // version, whether refusal is on, and a warning when the embedded files don't
 // match the list. A build without a list (the web app not built) logs nothing.
+// The check decodes every compressed file of the app once; what it allocated is
+// handed back to the system at once rather than kept for the server's idle life.
 func LogSignature(log *slog.Logger) {
+	defer func() { go debug.FreeOSMemory() }() // off the way to serving
 	sub, err := fs.Sub(dist, "dist")
 	if err != nil {
 		return

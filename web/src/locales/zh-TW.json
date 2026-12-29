@@ -8586,6 +8586,7 @@
   "With subtasks {duration}": "含子任務 {duration}",
   "All issues": "所有議題",
   "All issues in these repositories": "這些儲存庫中的所有議題",
+  "All issues in these projects": "這些專案中的所有議題",
   "Your names for the levels in this workspace. Only you see them.": "你在此工作區中為各級別取的名稱。只有你看得到。",
   "Show covers on cards": "在卡片上顯示封面",
   "Use {name} as cover": "將 {name} 設為封面",
@@ -8838,5 +8839,9 @@
   "Go to Goals (while Goals is on)": "前往目標（啟用目標功能時）",
   "Go to People (while People is on)": "前往人員（啟用人員功能時）",
   "Show decrypted task titles": "顯示解密後的任務標題",
-  "When on, reminders name the task. The lock screen can show it.": "開啟時，提醒會顯示任務標題。鎖定畫面上也可能顯示。"
+  "When on, reminders name the task. The lock screen can show it.": "開啟時，提醒會顯示任務標題。鎖定畫面上也可能顯示。",
+  "Add reminders": "新增提醒",
+  "Add your default reminder to this import?": "為這次匯入新增你的預設提醒？",
+  "Its open tasks with a date and no reminder get one. Reminders whose time has passed send no notification.": "其中有日期但沒有提醒的未完成任務會得到一個提醒。時間已過的提醒不會傳送通知。",
+  "{n, plural, =0 {Every task already has its reminders.} one {# task got your default reminder.} other {# tasks got your default reminder.}}": "{n, plural, =0 {每個任務都已有提醒。} other {# 個任務獲得了你的預設提醒。}}"
 }

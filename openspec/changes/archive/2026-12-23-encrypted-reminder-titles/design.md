@@ -9,7 +9,7 @@ See proposal.md for the motivation. What shapes the approach:
 - The phone's private storage already holds decrypted titles of an unlocked encrypted account: the widgets' lists. What this change adds is showing them in a notification.
 - The encryption state the app keeps in memory says "not encrypted" until it is loaded at start. The stored flag is right from the first read.
 - The server puts no title in a push for an encrypted account, whatever the device's subscription asks for (`internal/push` `deliverable`).
-- Two unarchived changes, `push-due-date` and `ios-shell`, carry the whole requirement "Reminders scheduled on the device" with the old rule. `focus-live-activity` and `location-reminders` state the rule in requirements of their own.
+- Two unarchived changes, `push-due-date` and `ios-shell`, carry the whole requirement "Reminders scheduled on the device" with the old rule. The unarchived `location-reminders` and the Focus requirements in `focus-mode` and `native-shells` state it too.
 
 ## Goals / Non-Goals
 
@@ -91,7 +91,7 @@ Settings → Notifications → Push notifications keeps its number of rows: an a
 ## Risks / Trade-offs
 
 - [Names are visible on a locked phone, and to a watch or an app allowed to read notifications] → Off until turned on, per phone, and the row says it, on the page too (`SHOWN_LINES` in `lib/settingsCopy.ts`: it says what the choice costs). Android and iOS have their own setting to hide notification content on the lock screen. The docs name both.
-- [Archiving `push-due-date` or `ios-shell` later would put the old rule back, because each carries the whole requirement] → This change updates the sentence and the scenario in both, and in `focus-live-activity` and `location-reminders`.
+- [Archiving `push-due-date` or `ios-shell` later would put the old rule back, because each carries the whole requirement] → This change updates the sentence and the scenario in both, and in `location-reminders`.
 - [An Android app from before this change, with UnifiedPush on, still shows "Reminder" for a pushed reminder] → Only the pushed path; the phone's own schedule is right as soon as the server is updated. Said in the changelog.
 - [A reminder set elsewhere minutes before it is due has no title on the phone] → It reads "Reminder", as today. The docs say so.
 - [The Android half needs the Android SDK to build] → The decision is a pure function with a JVM unit test; `make android` or CI's Android jobs run it, and that task stays open until one of them passed.

@@ -1,0 +1,1 @@
+- **Add a task from any app on a Mac.** The command-line guide shows a Shortcut that opens a one-line box with a key and adds the task as quick add would read it.

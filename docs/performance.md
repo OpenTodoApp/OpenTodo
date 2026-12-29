@@ -122,7 +122,7 @@ The settings:
 | Metric | Unit | Server | Raspberry Pi 4 |
 | --- | --- | --- | --- |
 | `server-start` Start to healthy | ms | 2,000 | 8,000 |
-| `server-idle-rss` Memory when idle | MB | 60 | 240 |
+| `server-idle-rss` Memory when idle | MB | 65 | 240 |
 | `server-pull-rss` Peak memory during one device's first sync | MB | 150 | 600 |
 | `server-export-rss` Peak memory during the JSON export | MB | 110 | 440 |
 | `server-pull-page` A sync page of 1,000 operations (95th percentile) | ms | 80 | 320 |
@@ -134,6 +134,8 @@ The settings:
 | `server-db-size` The database file | MB | 150 | 150 |
 
 **The server's time limits are relative to the runner.** Each run also times a fixed reference workload, SQLite reads and JSON of 2,000 rows, with the same driver as the server (`internal/perf/reference_test.go`). A server limit in ms or s is multiplied by that run's reference time over its baseline (`reference` in `budgets.json`), so a runner twice as slow is allowed twice the time. The absolute limit × 1.5 holds on any runner. Memory and sizes stay absolute. `server-list-project` is 170 ms: its floor is SQLite's cost per row, and the same code read 95 to 161 ms on different runners ([#1656](https://github.com/OpenTodoApp/OpenTodo/issues/1656)).
+
+`server-idle-rss` is 65 MB: at start the server checks every file of the embedded web app against its signed list, which reads the whole app, about 9 MB, so the figure grows with the app. Five runs of one night spread over 1 MB, and the last nights read 57 to 61 MB, too close to the old 60 MB ([#3975](https://github.com/OpenTodoApp/OpenTodo/issues/3975)). The memory the check allocates while decoding is handed back to the system when it ends.
 
 ### With a year of note history
 

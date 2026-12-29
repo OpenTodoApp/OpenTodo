@@ -34,6 +34,7 @@ None.
 ### Modified Capabilities
 
 - `native-shells`: what a shell is handed for a notification on an encrypted account, and where a pushed reminder without a title takes it from.
+- `focus-mode`: the session handed to a shell carries the title on an encrypted account while that switch is on.
 - `reminders`: the notification settings of an encrypted account have their own titles switch, off by default.
 
 ## Impact

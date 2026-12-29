@@ -32,38 +32,38 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `ios-shell` | The iPhone and iPad app: first-run server screen, reminders on the phone without a push service, the share sheet, a Today widget, Face ID unlock | In progress (25 of 34) |
 | `ios-distribution` | The iPhone app in TestFlight and the App Store | In progress (16 of 29) |
 | `ios-push-relay` | Reminders on time in the iPhone app through a push relay run by the project: content-free wake-ups, off until the owner and the user turn it on | In progress (9 of 29) |
-| `apple-shortcuts` | Siri, Shortcuts, the Action Button and iOS widgets | In progress (15 of 22) |
-| `focus-live-activity` | Focus as a Live Activity and in the Dynamic Island | In progress (18 of 21) |
+| `apple-shortcuts` | Siri, Shortcuts, the Action Button and iOS widgets | In progress (15 of 18) |
+| `focus-live-activity` | Focus as a Live Activity and in the Dynamic Island | Shipped in 1.17 |
 | `location-reminders` | Reminders when you arrive at or leave a place. Shipped on Android; iOS follows | In progress (16 of 18) |
 | `mobile-native-feel` | The phone apps made to feel native: the plan and the order, one change per step | Shipped in 1.17 |
-| `tablet-shells` | iPad and Android tablets: hardware keyboard shortcuts, a trackpad pointer, split view and resizable windows | In progress (5 of 6) |
-| `app-sso-system-browser` | Single sign-on in the apps through the system browser, for providers that refuse an embedded web view | In progress (13 of 15) |
-| `android-home-network-notice` | The Android app says when the server address only works at home | In progress (2 of 3) |
-| `android-reveal-on-paint` | The Android app shows the web app at its first drawn frame, as the iPhone app does | In progress (3 of 4) |
-| `android-unicode-address` | A server address typed in Unicode works in the Android app; both apps share one set of address cases | In progress (3 of 4) |
-| `android-urgent-alarms` | Urgent reminders ring as full-screen alarms in the Android app; built, the device run is open | In progress (10 of 11) |
-| `android-quick-add-notification` | A quick-add notification in the Android app: add a task from the notification shade in any app | In progress (7 of 8) |
-| `ios-microphone-origin` | The iPhone app grants the microphone to the configured server only, without a second prompt | In progress (4 of 5) |
-| `ios-quick-look` | An attached image or PDF opens in Quick Look in the iPhone app, without saving it first | In progress (4 of 5) |
+| `tablet-shells` | iPad and Android tablets: hardware keyboard shortcuts, a trackpad pointer, split view and resizable windows | Shipped in 1.20 |
+| `app-sso-system-browser` | Single sign-on in the apps through the system browser, for providers that refuse an embedded web view | Shipped in 1.9 |
+| `android-home-network-notice` | The Android app says when the server address only works at home | Shipped in 1.9 |
+| `android-reveal-on-paint` | The Android app shows the web app at its first drawn frame, as the iPhone app does | Shipped in 1.13 |
+| `android-unicode-address` | A server address typed in Unicode works in the Android app; both apps share one set of address cases | Shipped in 1.7 |
+| `android-urgent-alarms` | Urgent reminders ring as full-screen alarms in the Android app; built, the device run is open | Shipped in 1.9 |
+| `android-quick-add-notification` | A quick-add notification in the Android app: add a task from the notification shade in any app | Shipped in 1.9 |
+| `ios-microphone-origin` | The iPhone app grants the microphone to the configured server only, without a second prompt | Shipped in 1.7 |
+| `ios-quick-look` | An attached image or PDF opens in Quick Look in the iPhone app, without saving it first | Shipped in 1.7 |
 | `ios-web-location` | "Use my location" in a task's location editor works in the iPhone app | In progress (5 of 6) |
 | `home-assistant-zones` | Home Assistant's zones as saved locations, kept in step by Home Assistant; built, the integration's side follows | In progress (6 of 8) |
 | `address-search-key` | A new location's address is looked up as you type and fills its coordinates; results near you first; address search through Geoapify with the owner's own API key | In progress (8 of 9) |
 | `click-selects-title` | One click rule in every list: a first click selects the row (and shows it beside the list), a second click edits its title, `a` adds a subtask after a click; the device setting went, and the account's "Click a task to" (`click-default`) keeps Open details | Shipped in 1.18 |
 | `day-manual-order` | Arrange a day by hand in Today (any grouping) and Upcoming, one order for both; a day's tasks by part of the day under Due date | Shipped in 1.8 |
-| `new-project-top-level` | New project in the sidebar starts at the top level, whatever project is on screen | In progress (2 of 3) |
-| `drag-edge-scroll` | Dragging a task or a project on a phone scrolls the list at its edge | In progress (3 of 4) |
-| `formatting-row-pressed` | The formatting row shows which formatting is on | In progress (3 of 4) |
-| `task-completion-sound` | An optional short sound when a task is completed | In progress (4 of 5) |
-| `transitions-push-only` | The slide only when opening a task or Settings and going back; switching lists changes the page at once | In progress (2 of 3) |
-| `first-copy-skeleton` | A new device keeps the skeleton until its first copy arrives, instead of an empty list | In progress (3 of 4) |
-| `precache-device-language` | A first install downloads the device's language only, not all of them | In progress (6 of 7) |
+| `new-project-top-level` | New project in the sidebar starts at the top level, whatever project is on screen | Shipped in 1.7 |
+| `drag-edge-scroll` | Dragging a task or a project on a phone scrolls the list at its edge | Shipped in 1.7 |
+| `formatting-row-pressed` | The formatting row shows which formatting is on | Shipped in 1.7 |
+| `task-completion-sound` | An optional short sound when a task is completed | Shipped in 1.6 |
+| `transitions-push-only` | The slide only when opening a task or Settings and going back; switching lists changes the page at once | Shipped in 1.18 |
+| `first-copy-skeleton` | A new device keeps the skeleton until its first copy arrives, instead of an empty list | Shipped in 1.7 |
+| `precache-device-language` | A first install downloads the device's language only, not all of them | Shipped in 1.7 |
 | `perf-relative-budgets` | Server time budgets relative to the speed of the machine that runs the benchmark | Shipped in 1.7 |
 | `perf-relative-browser-budgets` | Desktop and phone time budgets relative to the speed of the machine that runs the benchmark | Shipped in 1.23 |
 | `statistics-time-entries` | Statistics lists the period's own time entries, each opening its task's Time tab; a Today period; Today's tracked total links to it | Shipped in 1.13 |
 | `statistics-inspect` | Statistics uses the width of a large screen, shows its tiles and panels as cards with a shape each, and lists the tasks behind any tile or chart mark; time by label and the previous period on each bar | Shipped in 1.13 |
-| `agent-accounts` | Human-owned, non-interactive agent accounts that authenticate with `agent`-scoped tokens, join shared projects as assignable members, and stay within a task-and-comment capability ceiling | In progress (7 of 8) |
+| `agent-accounts` | Human-owned, non-interactive agent accounts that authenticate with `agent`-scoped tokens, join shared projects as assignable members, and stay within a task-and-comment capability ceiling | Shipped in 1.20 |
 | `ai-settings-clarity` | Settings → AI starts from what you want to do: an overview of the assistant, AI apps and agent accounts, "What AI may do" wherever access is given, a guided New agent, and plain names | Shipped in 1.18 |
-| `a2a-dispatch` | Outbound A2A v1.0 delegation of tasks assigned to an agent account, with status polling, results written back as comments, human follow-up replies, and cancellation | In progress (19 of 20) |
+| `a2a-dispatch` | Outbound A2A v1.0 delegation of tasks assigned to an agent account, with status polling, results written back as comments, human follow-up replies, and cancellation | Shipped in 1.18 |
 | `people` | The people you keep, beside your tasks: a private page for each with what you wait for, what to talk about and what to do; off by default | Shipped in 0.1 |
 | `people-in-meetings` | The saved people in a calendar event with what is open with each, and the next meetings on their page | Shipped in 1.32 |
 | `people-address-book` | Import contacts from iCloud, Fastmail, Nextcloud and any CardDAV address book, choosing who comes across; nothing is kept | Shipped in 1.32 |
@@ -154,9 +154,9 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `quick-add-links` | A link typed or pasted into quick add becomes a link attachment, with a chip like a date's | Shipped in 1.7 |
 | `row-link` | A task's first link opens from the end of its row, without opening the task | Shipped in 1.17 |
 | `caldav-web-url` | A web link in a CalDAV task's URL field becomes its origin, shown and opened from the row | Shipped in 1.25 |
-| `completed-in-place` | A project list can keep its shown completed tasks in place: under their parent, in their section, by position | In progress (5 of 7) |
+| `completed-in-place` | A project list can keep its shown completed tasks in place: under their parent, in their section, by position | Shipped in 1.31 |
 | `completed-everywhere` | Every list ends with its completed tasks in a folded group, hidden or shown per list in Display options, synced | Shipped in 1.31 |
-| `detailed-row-notes` | Detailed rows show the first two lines of a task's notes; Notes joins Show on rows | In progress (3 of 5) |
+| `detailed-row-notes` | Detailed rows show the first two lines of a task's notes; Notes joins Show on rows | Shipped in 1.18 |
 | `quick-add-assignee` | `&name` in quick add assigns the task to a member of its shared project, with suggestions and a chip; `ot add --natural` too | Shipped in 1.16 |
 | `away-periods` | Away: mark a period, also after the fact, that skips the repeating occurrences in it in one Undo, keeps streaks and pauses reminders | Shipped in 1.6 |
 | `workspace-activity` | A workspace Activity page for retrospectives: every project, a date range, several kinds at once, tracked time, filters remembered on the device | Shipped in 1.6 |
@@ -200,7 +200,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `more-languages` | Dutch, quick add in Dutch, and a kit for community languages | Shipped in 1.5 |
 | `simplified-chinese` | Simplified Chinese (简体中文) | Shipped in 0.23 |
 | `japanese` | Japanese (日本語) as a community language, reviewed by a native speaker | In progress (8 of 9) |
-| `arabic-rtl` | Arabic (العربية) as a community language, and the app laid out right to left | In progress (16 of 17) |
+| `arabic-rtl` | Arabic (العربية) as a community language, and the app laid out right to left | Shipped in 1.9 |
 | `catalan` | Catalan (Català) as a community language, with quick add in Catalan | Shipped in 1.22 |
 | `catalan-everywhere` | Catalan on every surface (emails, channels, extension, Android, iOS), as a maintained language | In progress (7 of 8) |
 | `priority-names` | Rename the four priorities | Shipped in 1.4 |
@@ -314,7 +314,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `task-group-separators` | Wide One line and Detailed lists show a faint separator between top-level task groups | Shipped in 1.6 |
 | `p3-completion-outline` | Open P3 tasks use an empty blue completion circle | Shipped in 1.7 |
 | `priority-row-details` | Choose whether One line and Detailed rows show priority details while keeping the priority circle and accessible announcement | Shipped in 1.25 |
-| `settings-calm` | Settings has fewer, calmer pages: Layout, Language and region on one page, Calendars with tabs, Server Defaults, one theme list at a time, one `Invite someone` action, and heavy settings behind a toggle or a `Configure…` dialog | In progress (5 of 22) |
+| `settings-calm` | Settings has fewer, calmer pages: Layout, Language and region on one page, Calendars with tabs, Server Defaults, one theme list at a time, one `Invite someone` action, and heavy settings behind a toggle or a `Configure…` dialog | In progress (7 of 22) |
 | `close-the-day-wizard` | Close the day takes the weekly review's stepper and step card, an Undo on every step and after the close, ticks on What got done that reopen, and a compact row menu | Shipped in 1.13 |
 | `date-dialog-calendar` | "Date for N tasks" shows the month calendar under its field at once, on the tasks' shared upcoming date | Shipped in 1.13 |
 | `quick-filters` | A list's Filter button opens a compact menu: quick filters on one line, Custom… for a query in place (also in the Inbox and Today), and your own choice and order of quick filters | Shipped in 1.13 |
@@ -322,8 +322,8 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `inbox-row-polish` | A row's actions show on hover or Tab into them, never over the title as the cursor moves; keyboard focus marks the row, not the title; a web address in a title reads short | Shipped in 1.18 |
 | `sidebar-room` | Add task becomes a + after Search in the sidebar's header, the rail keeps Search at the top, and with a mouse a project row's count, menu and shared mark lay over the end of its name instead of taking its room (labels, views and favourites to follow) | Shipped in 1.18 |
 | `settings-rethink` | Settings search generated from every copy row with ranked full-width results and palette integration, a Features page for the feature switches, and a Settings home on wide screens | Shipped in 1.18 |
-| `task-panel-timeline` | A task's comments and changes as one timeline, oldest first, ending at the composer, with an All and Comments filter; Version history and Time entries as dialogs from the task's menu; labels on their own facet line and the tracked time on How | In progress (19 of 20) |
-| `triage-decision-groups` | Process the Inbox groups its decisions from 768 px by when, where and done, with Back, Skip and Open at the row's end, and the card lists the task's open subtasks | In progress (8 of 9) |
+| `task-panel-timeline` | A task's comments and changes as one timeline, oldest first, ending at the composer, with an All and Comments filter; Version history and Time entries as dialogs from the task's menu; labels on their own facet line and the tracked time on How | Shipped in 1.32 |
+| `triage-decision-groups` | Process the Inbox groups its decisions from 768 px by when, where and done, with Back, Skip and Open at the row's end, and the card lists the task's open subtasks | Shipped in 1.18 |
 
 ## Habits area
 
@@ -370,9 +370,9 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `phone-fab-scroll-room` | The calendar's Day and Week reach the tab bar; no empty room under pages without the add button | Shipped in 1.6 |
 | `phone-ui-trial` | A trial of screens made only for a phone, behind a switch on the device: Today and the task page, a date sheet, and a place and rules for the phone screens that follow | In progress (20 of 23) |
 | `phone-lists` | Every task list in the phone screens, with all a list does: its menu, selection, reordering, subtasks and each list's own parts | In progress (15 of 19) |
-| `phone-all-screens` | The phone header and the phone task row on every screen of the app, so the phone screens are one interface | In progress (10 of 11) |
-| `phone-ui-default` | The phone screens are what a phone shows by default; the switch stays as the way back on a device | In progress (7 of 8) |
-| `phone-ui-only` | The phone screens are the only thing a screen narrower than 768 px shows: the "New phone screens" switch and the earlier phone layout are removed | In progress (11 of 12) |
+| `phone-all-screens` | The phone header and the phone task row on every screen of the app, so the phone screens are one interface | Shipped in 1.11 |
+| `phone-ui-default` | The phone screens are what a phone shows by default; the switch stays as the way back on a device | Shipped in 1.11 |
+| `phone-ui-only` | The phone screens are the only thing a screen narrower than 768 px shows: the "New phone screens" switch and the earlier phone layout are removed | Shipped in 1.29 |
 | `shell-push` | Reminders by push to the Android app through UnifiedPush, with no Google service and no new server feature; the iPhone stays on its background refresh | Shipped in 1.5 |
 
 ## Native surfaces
@@ -387,21 +387,21 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `native-lists-android` | Inbox, Upcoming, projects in List layout and labels as native lists on Android, with the week strip, folds and Move to project (Settings → Native screens) | Shipped in 1.18 |
 | `native-lists-polish` | The native lists on Android gain the Inbox's Process, subtask folding, a project's dot and progress, a section's +, Display options and layouts in the menu, and one tab-label size; the quick-add sheet tints each kind and shows dashed Project and Label chips (Settings → Native screens) | Shipped in 1.18 |
 | `native-quick-add` | The add button opens a native quick-add sheet on Android with the web app's parser: tinted words, chips, dates, tools, Undo, pasted lines and More options (Settings → Native screens). iOS: `native-quick-add-ios` | Shipped in 1.18 |
-| `tablet-shells` | iPad and Android tablets: keyboard shortcuts, a trackpad pointer, split view and resizable windows | In progress (5 of 6) |
+| `tablet-shells` | iPad and Android tablets: keyboard shortcuts, a trackpad pointer, split view and resizable windows | Shipped in 1.20 |
 | `native-tablet-android` | A sidebar, list and detail on Android tablets and open foldables, with the keyboard (Settings → Native screens) | Shipped in 1.20 |
-| `native-chrome-ios` | The iPhone app's native tab bar, add button, navigation and back swipe around the web pages, and a quick start from the last list (Settings → Native screens) | In progress (7 of 8) |
-| `native-today-ios` | Today as a native list on iPhone, inside the native frame: swipes, holds, drag, Undo and an instant start (Settings → Native screens) | In progress (7 of 8) |
-| `native-lists-ios` | Inbox, Upcoming, projects in List layout and labels as native lists on iPhone, with Process, folds, a project's dot and the menu's layouts (Settings → Native screens) | In progress (5 of 6) |
-| `native-quick-add-ios` | The native quick-add sheet on iPhone, and a section's "+" | In progress (5 of 6) |
+| `native-chrome-ios` | The iPhone app's native tab bar, add button, navigation and back swipe around the web pages, and a quick start from the last list (Settings → Native screens) | Shipped in 1.18 |
+| `native-today-ios` | Today as a native list on iPhone, inside the native frame: swipes, holds, drag, Undo and an instant start (Settings → Native screens) | Shipped in 1.20 |
+| `native-lists-ios` | Inbox, Upcoming, projects in List layout and labels as native lists on iPhone, with Process, folds, a project's dot and the menu's layouts (Settings → Native screens) | Shipped in 1.20 |
+| `native-quick-add-ios` | The native quick-add sheet on iPhone, and a section's "+" | Shipped in 1.20 |
 | `native-tablet-ios` | The same native set on iPad | In progress (3 of 9) |
 | `watch-companion-ios` | An Apple Watch app with complications | In progress (4 of 7) |
-| `focus-live-activity` | Focus on the lock screen and the Dynamic Island | In progress (18 of 21) |
-| `native-list-reorder` | Drag to reorder in the native Upcoming, Inbox, projects and labels, written as the web list's drop | In progress (5 of 7) |
-| `native-row-menu` | A native row's hold menu: Today, Tomorrow, Move up/down and More actions… with the web row's menu | In progress (4 of 6) |
-| `native-list-move` | Drag a task to another day, part of the day, project group or section in the native lists, written as the web list's drop | In progress (7 of 9) |
-| `native-list-menus` | More options opens the web list's whole menu over a native list; Today's Display options; a section's menu and Add a section | In progress (6 of 8) |
+| `focus-live-activity` | Focus on the lock screen and the Dynamic Island | Shipped in 1.17 |
+| `native-list-reorder` | Drag to reorder in the native Upcoming, Inbox, projects and labels, written as the web list's drop | Shipped in 1.25 |
+| `native-row-menu` | A native row's hold menu: Today, Tomorrow, Move up/down and More actions… with the web row's menu | Shipped in 1.25 |
+| `native-list-move` | Drag a task to another day, part of the day, project group or section in the native lists, written as the web list's drop | Shipped in 1.25 |
+| `native-list-menus` | More options opens the web list's whole menu over a native list; Today's Display options; a section's menu and Add a section | Shipped in 1.25 |
 | `native-default` | Native screens on by default in the Android and iOS apps; the switch stays as the way back | Shipped in 1.24 |
-| `native-row-details` | Native rows follow Show on rows (start, estimate, energy, assignee, origin) and the row layout: Detailed rows show every fact and the start of the notes | In progress (5 of 7) |
-| `app-intents-engine` | Siri and Shortcuts that complete, reschedule and search through the engine | In progress (4 of 5) |
+| `native-row-details` | Native rows follow Show on rows (start, estimate, energy, assignee, origin) and the row layout: Detailed rows show every fact and the start of the notes | Shipped in 1.25 |
+| `app-intents-engine` | Siri and Shortcuts that complete, reschedule and search through the engine | Shipped in 1.22 |
 
 <!-- roadmap:end -->

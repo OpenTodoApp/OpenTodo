@@ -2,9 +2,11 @@
 
 ## MODIFIED Requirements
 
-### Requirement: Dynamic registration only for known connector platforms
+### Requirement: Dynamic registration for connector platforms and loopback redirects
 
-`POST /oauth/register` SHALL implement RFC 7591 only for redirect addresses of one known connector platform: Google's `oauth-redirect`, `-sandbox` and `-test` `.googleusercontent.com` under `/r/` and `/a/`; ChatGPT's `connector_platform_oauth_redirect` and `connector/oauth/` plus one segment on `chatgpt.com`; Claude's `/api/mcp/auth_callback` on `claude.ai` and `claude.com`. It SHALL issue a confidential `read` client with that platform's addresses; anything else is 400 `invalid_redirect_uri`. As RFC 7591 section 2 requires, it SHALL ignore client metadata it does not use (`grant_types`, `response_types`, `token_endpoint_auth_method` and any other), never refuse it.
+`POST /oauth/register` SHALL implement RFC 7591 for redirect addresses of one known AI connector platform or for RFC 8252 §7.3 loopback redirects. The known connector platforms are: Google's `oauth-redirect`, `oauth-redirect-sandbox` and `oauth-redirect-test` `.googleusercontent.com` under `/r/` and `/a/`; ChatGPT's `https://chatgpt.com/connector_platform_oauth_redirect` and `https://chatgpt.com/connector/oauth/` followed by one segment; Claude's `https://claude.ai/api/mcp/auth_callback` and `https://claude.com/api/mcp/auth_callback`. A platform registration SHALL store that platform's redirect addresses, SHALL issue a confidential client with scope `read`, and SHALL refuse every other address, and a mix of platforms, with 400 `invalid_redirect_uri`.
+
+A loopback registration SHALL contain only loopback addresses, at most ten: `http://127.0.0.1` or `http://[::1]` with any port and optional path and query, without user information, fragment, wildcard, backslash, white space or control characters and at most 2,000 characters each. It SHALL store the requested addresses and SHALL issue a public client with scope `read`, no secret, `client_secret` omitted from the answer and `token_endpoint_auth_method` `none`. It SHALL refuse `http://localhost`, every other host and scheme including `https` loopback, every non-loopback `http` address, malformed ports, and a mix of loopback with platform or custom addresses with 400 `invalid_redirect_uri`. As RFC 7591 section 2 requires, it SHALL ignore client metadata it does not use (`grant_types`, `response_types`, `token_endpoint_auth_method` and any other), never refuse it.
 
 #### Scenario: A foreign redirect is refused
 
@@ -35,6 +37,21 @@
 
 - **WHEN** Claude registers its redirect address with `grant_types`, `response_types` and `token_endpoint_auth_method`
 - **THEN** the response is 201 with a client, as without them
+
+#### Scenario: A local app registers on a loopback redirect
+
+- **WHEN** an anonymous caller registers `http://127.0.0.1:8123/callback` or `http://[::1]:8123/callback`
+- **THEN** the response is 201 with a client id, `token_endpoint_auth_method` `none`, no `client_secret` and scope `read`, and the client can complete the authorization with the same path on another port and no secret
+
+#### Scenario: Non-loopback http is refused
+
+- **WHEN** an anonymous caller registers `http://localhost:8123/callback`, `http://192.168.2.10:8123/callback`, `http://example.com/callback` or `https://127.0.0.1:8123/callback`
+- **THEN** the response is 400 `invalid_redirect_uri` and no client is created
+
+#### Scenario: Loopback cannot be mixed with another address
+
+- **WHEN** an anonymous caller registers `http://127.0.0.1:8123/callback` together with `https://claude.ai/api/mcp/auth_callback` or `https://assistant.example/cb`
+- **THEN** the response is 400 `invalid_redirect_uri` and no client is created
 
 #### Scenario: Mixed platforms are refused
 
