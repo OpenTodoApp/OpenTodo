@@ -19,6 +19,8 @@ export interface TaskSheetInput {
   project?: Project
   /** The task's project is shared with this account read-only. */
   readOnly?: boolean
+  /** The names of whom of People the task is with (task-shows-its-people D3); none while People is off. */
+  people?: readonly string[]
 }
 
 /** The sheet for `task`. */
@@ -64,5 +66,7 @@ function rowsOf(task: Task, input: TaskSheetInput, editable: boolean): ShellTask
       })),
     } : {}),
   }
-  return [project, priority]
+  // Whom of People it is with, as words (task-shows-its-people D3); linking is on the task page and in the row's menu.
+  const people = input.people?.length ? [{ id: 'people', label: t('With'), value: input.people.join(', ') }] : []
+  return [project, priority, ...people]
 }

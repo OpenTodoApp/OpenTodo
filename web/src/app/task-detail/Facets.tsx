@@ -23,6 +23,7 @@ import { ComboboxPanel, ErrorText, Icon, type IconName, Menu, MenuGroup, MenuIte
 import { AssigneeEditor } from './AssigneeEditor'
 import { RotationLine } from './RotationLine'
 import { EventLine } from './EventLine'
+import { WithLine } from './WithLine'
 import { addNextBlock, TimeBlocksLine } from './TimeBlocksLine'
 import { hasTimeBlocks } from '../../lib/timeBlocks'
 import { canAddBlock } from '../../lib/timeBlockEdits'
@@ -210,6 +211,7 @@ export function Facets(props: PropertiesProps) {
     <section ref={m.section} aria-label={t('Properties')} className="space-y-0.5" data-facets>
       {placed.map((l) => l.node)}
       <RotationLine task={task} userId={userId} />
+      <WithLine task={task} readOnly={readOnly} />
       <TimeBlocksLine task={task} readOnly={readOnly} />
       <LocationPreview shown={shownLocation} />
       {!readOnly && <AddMenu task={task} userId={userId} m={m} layout={layout} />}
