@@ -8906,5 +8906,12 @@
   "{n, plural, one {# time} other {# times}}": "{n, plural, one {# раз} few {# раза} many {# раз} other {# раза}}",
   "{often} {when}, {end}": "{often} {when}, {end}",
   "{often}, {end}": "{often}, {end}",
-  "{ordinal, select, first {First} second {Second} third {Third} fourth {Fourth} other {Last}}": "{ordinal, select, first {Первый} second {Второй} third {Третий} fourth {Четвёртый} other {Последний}}"
+  "{ordinal, select, first {First} second {Second} third {Third} fourth {Fourth} other {Last}}": "{ordinal, select, first {Первый} second {Второй} third {Третий} fourth {Четвёртый} other {Последний}}",
+  "Agent access to all projects changed": "Доступ агента ко всем проектам изменён",
+  "Agent left out of a project changed": "Исключение агента из проекта изменено",
+  "All your projects in {workspace}": "Все ваши проекты в {workspace}",
+  "Leave out": "Исключить",
+  "Leave out {name}": "Исключить {name}",
+  "workspace access": "доступ к рабочему пространству",
+  "{agent} works in all your projects in {workspace}": "{agent} работает во всех ваших проектах в {workspace}"
 }

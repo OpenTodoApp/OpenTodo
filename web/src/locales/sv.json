@@ -8906,5 +8906,12 @@
   "{n, plural, one {# time} other {# times}}": "{n, plural, one {# gång} other {# gånger}}",
   "{often} {when}, {end}": "{often} {when}, {end}",
   "{often}, {end}": "{often}, {end}",
-  "{ordinal, select, first {First} second {Second} third {Third} fourth {Fourth} other {Last}}": "{ordinal, select, first {Första} second {Andra} third {Tredje} fourth {Fjärde} other {Sista}}"
+  "{ordinal, select, first {First} second {Second} third {Third} fourth {Fourth} other {Last}}": "{ordinal, select, first {Första} second {Andra} third {Tredje} fourth {Fjärde} other {Sista}}",
+  "Agent access to all projects changed": "Agentens åtkomst till alla projekt ändrad",
+  "Agent left out of a project changed": "Uteslutning av en agent från ett projekt ändrad",
+  "All your projects in {workspace}": "Alla dina projekt i {workspace}",
+  "Leave out": "Uteslut",
+  "Leave out {name}": "Uteslut {name}",
+  "workspace access": "åtkomst till arbetsytan",
+  "{agent} works in all your projects in {workspace}": "{agent} arbetar i alla dina projekt i {workspace}"
 }

@@ -8906,5 +8906,12 @@
   "{n, plural, one {# time} other {# times}}": "{n, plural, one {# keer} other {# keer}}",
   "{often} {when}, {end}": "{often} {when}, {end}",
   "{often}, {end}": "{often}, {end}",
-  "{ordinal, select, first {First} second {Second} third {Third} fourth {Fourth} other {Last}}": "{ordinal, select, first {Eerste} second {Tweede} third {Derde} fourth {Vierde} other {Laatste}}"
+  "{ordinal, select, first {First} second {Second} third {Third} fourth {Fourth} other {Last}}": "{ordinal, select, first {Eerste} second {Tweede} third {Derde} fourth {Vierde} other {Laatste}}",
+  "Agent access to all projects changed": "Toegang van agent tot alle projecten gewijzigd",
+  "Agent left out of a project changed": "Uitsluiting van een agent uit een project gewijzigd",
+  "All your projects in {workspace}": "Al je projecten in {workspace}",
+  "Leave out": "Uitsluiten",
+  "Leave out {name}": "{name} uitsluiten",
+  "workspace access": "toegang tot de werkruimte",
+  "{agent} works in all your projects in {workspace}": "{agent} werkt in al je projecten in {workspace}"
 }

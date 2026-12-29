@@ -8906,5 +8906,12 @@
   "{n, plural, one {# time} other {# times}}": "{n, plural, other {# 次}}",
   "{often} {when}, {end}": "{often}{when}，{end}",
   "{often}, {end}": "{often}，{end}",
-  "{ordinal, select, first {First} second {Second} third {Third} fourth {Fourth} other {Last}}": "{ordinal, select, first {第一個} second {第二個} third {第三個} fourth {第四個} other {最後一個}}"
+  "{ordinal, select, first {First} second {Second} third {Third} fourth {Fourth} other {Last}}": "{ordinal, select, first {第一個} second {第二個} third {第三個} fourth {第四個} other {最後一個}}",
+  "Agent access to all projects changed": "已變更代理對所有專案的存取權",
+  "Agent left out of a project changed": "已變更代理在專案中的排除",
+  "All your projects in {workspace}": "{workspace} 中的所有專案",
+  "Leave out": "排除",
+  "Leave out {name}": "排除 {name}",
+  "workspace access": "工作區存取",
+  "{agent} works in all your projects in {workspace}": "{agent} 在 {workspace} 中的所有專案裡工作"
 }

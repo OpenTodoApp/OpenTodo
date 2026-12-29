@@ -2599,6 +2599,13 @@ export interface AgentAccount {
   disabledAt?: number
 }
 
+/** An agent account's access to all your projects of one workspace (agent-project-access). */
+export interface AgentWorkspaceAccess {
+  workspaceId: string
+  allProjects: boolean
+  leftOut: string[]
+}
+
 /** An agent account's A2A connection as the API shows it: whether a credential is set, never the credential. */
 export interface A2AConnection {
   connected: boolean
