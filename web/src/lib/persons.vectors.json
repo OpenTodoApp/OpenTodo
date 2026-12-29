@@ -2251,5 +2251,242 @@
     "in": []
    }
   ]
+ },
+ "history": {
+  "rows": [
+   {
+    "id": "r1",
+    "person_id": "a",
+    "on": "2026-12-01",
+    "how": "met",
+    "what": "Lunch",
+    "created_at": 1
+   },
+   {
+    "id": "r2",
+    "person_id": "a",
+    "on": "2026-12-12",
+    "how": "call",
+    "what": "The move is on",
+    "created_at": 5
+   },
+   {
+    "id": "r3",
+    "person_id": "a",
+    "on": "2026-12-12",
+    "how": "",
+    "what": "",
+    "created_at": 9
+   },
+   {
+    "id": "r4",
+    "person_id": "a",
+    "on": "2026-12-20",
+    "how": "met",
+    "what": "Deleted",
+    "created_at": 3,
+    "deleted_at": 7
+   },
+   {
+    "id": "r5",
+    "person_id": "b",
+    "on": "2026-12-25",
+    "how": "met",
+    "what": "Somebody else",
+    "created_at": 3
+   },
+   {
+    "id": "r6",
+    "person_id": "a",
+    "on": null,
+    "how": "",
+    "what": "",
+    "created_at": 0
+   }
+  ],
+  "cases": [
+   {
+    "name": "newest first, the later written first on one day",
+    "heard_on": "2026-12-12",
+    "lines": [
+     [
+      "r3",
+      "2026-12-12"
+     ],
+     [
+      "r2",
+      "2026-12-12"
+     ],
+     [
+      "r1",
+      "2026-12-01"
+     ]
+    ]
+   },
+   {
+    "name": "the last day in touch without a row is a line too",
+    "heard_on": "2026-12-24",
+    "lines": [
+     [
+      "",
+      "2026-12-24"
+     ],
+     [
+      "r3",
+      "2026-12-12"
+     ],
+     [
+      "r2",
+      "2026-12-12"
+     ],
+     [
+      "r1",
+      "2026-12-01"
+     ]
+    ]
+   }
+  ],
+  "plans": [
+   {
+    "name": "a newer line moves the last day, and keeps the one that had no row",
+    "heard_on": "2026-12-24",
+    "line": {
+     "id": "n",
+     "on": "2026-12-28",
+     "how": "met",
+     "what": " Dinner "
+    },
+    "heard": "2026-12-28",
+    "lines": [
+     [
+      "2026-12-28",
+      "met",
+      "Dinner"
+     ],
+     [
+      "2026-12-24",
+      "",
+      ""
+     ],
+     [
+      "2026-12-12",
+      "",
+      ""
+     ],
+     [
+      "2026-12-12",
+      "call",
+      "The move is on"
+     ],
+     [
+      "2026-12-01",
+      "met",
+      "Lunch"
+     ]
+    ]
+   },
+   {
+    "name": "an older line leaves the last day",
+    "heard_on": "2026-12-12",
+    "line": {
+     "id": "n",
+     "on": "2026-11-03",
+     "how": "",
+     "what": "Postcard"
+    },
+    "heard": "2026-12-12",
+    "lines": [
+     [
+      "2026-12-12",
+      "",
+      ""
+     ],
+     [
+      "2026-12-12",
+      "call",
+      "The move is on"
+     ],
+     [
+      "2026-12-01",
+      "met",
+      "Lunch"
+     ],
+     [
+      "2026-11-03",
+      "",
+      "Postcard"
+     ]
+    ]
+   },
+   {
+    "name": "a line is changed in place",
+    "heard_on": "2026-12-12",
+    "line": {
+     "id": "r1",
+     "on": "2026-12-02",
+     "how": "met",
+     "what": "Lunch in Porto"
+    },
+    "heard": "2026-12-12",
+    "lines": [
+     [
+      "2026-12-12",
+      "",
+      ""
+     ],
+     [
+      "2026-12-12",
+      "call",
+      "The move is on"
+     ],
+     [
+      "2026-12-02",
+      "met",
+      "Lunch in Porto"
+     ]
+    ]
+   },
+   {
+    "name": "one of two on the last day is taken away",
+    "heard_on": "2026-12-12",
+    "remove": "r3",
+    "heard": "2026-12-12",
+    "lines": [
+     [
+      "2026-12-12",
+      "call",
+      "The move is on"
+     ],
+     [
+      "2026-12-01",
+      "met",
+      "Lunch"
+     ]
+    ]
+   },
+   {
+    "name": "without a row, taking it away goes back to the one before",
+    "heard_on": "2026-12-24",
+    "remove": "",
+    "heard": "2026-12-12",
+    "lines": [
+     [
+      "2026-12-12",
+      "",
+      ""
+     ],
+     [
+      "2026-12-12",
+      "call",
+      "The move is on"
+     ],
+     [
+      "2026-12-01",
+      "met",
+      "Lunch"
+     ]
+    ]
+   }
+  ]
  }
 }

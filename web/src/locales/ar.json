@@ -8773,7 +8773,6 @@
   "In touch today": "تواصلنا اليوم",
   "In touch with {name}": "تم التواصل مع {name}",
   "In touch with {name} today": "تواصلت مع {name} اليوم",
-  "Last in touch": "آخر تواصل",
   "New circle": "دائرة جديدة",
   "No circles yet.": "لا دوائر بعد.",
   "No rhythm": "بلا معدّل",
@@ -8906,5 +8905,12 @@
   "{n, plural, one {# time} other {# times}}": "{n, plural, one {مرة واحدة} two {مرتين} few {# مرات} other {# مرة}}",
   "{often} {when}, {end}": "{often} {when}، {end}",
   "{often}, {end}": "{often}، {end}",
-  "{ordinal, select, first {First} second {Second} third {Third} fourth {Fourth} other {Last}}": "{ordinal, select, first {الأول} second {الثاني} third {الثالث} fourth {الرابع} other {الأخير}}"
+  "{ordinal, select, first {First} second {Second} third {Third} fourth {Fourth} other {Last}}": "{ordinal, select, first {الأول} second {الثاني} third {الثالث} fourth {الرابع} other {الأخير}}",
+  "Did you meet?": "هل التقيتم؟",
+  "In person": "وجهًا لوجه",
+  "Message": "رسالة",
+  "Not noted": "لم يُدوَّن",
+  "Phone call": "مكالمة هاتفية",
+  "Pick today or a day before.": "اختر اليوم أو يومًا سابقًا.",
+  "What about": "عمّ كان الحديث"
 }

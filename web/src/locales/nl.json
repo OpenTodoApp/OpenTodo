@@ -8773,7 +8773,6 @@
   "In touch today": "Vandaag contact gehad",
   "In touch with {name}": "Contact gehad met {name}",
   "In touch with {name} today": "Vandaag contact gehad met {name}",
-  "Last in touch": "Laatste contact",
   "New circle": "Nieuwe kring",
   "No circles yet.": "Nog geen kringen.",
   "No rhythm": "Geen ritme",
@@ -8906,5 +8905,12 @@
   "{n, plural, one {# time} other {# times}}": "{n, plural, one {# keer} other {# keer}}",
   "{often} {when}, {end}": "{often} {when}, {end}",
   "{often}, {end}": "{often}, {end}",
-  "{ordinal, select, first {First} second {Second} third {Third} fourth {Fourth} other {Last}}": "{ordinal, select, first {Eerste} second {Tweede} third {Derde} fourth {Vierde} other {Laatste}}"
+  "{ordinal, select, first {First} second {Second} third {Third} fourth {Fourth} other {Last}}": "{ordinal, select, first {Eerste} second {Tweede} third {Derde} fourth {Vierde} other {Laatste}}",
+  "Did you meet?": "Hebben jullie elkaar gezien?",
+  "In person": "In persoon",
+  "Message": "Bericht",
+  "Not noted": "Niet genoteerd",
+  "Phone call": "Telefoongesprek",
+  "Pick today or a day before.": "Kies vandaag of een eerdere dag.",
+  "What about": "Waarover"
 }

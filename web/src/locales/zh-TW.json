@@ -8773,7 +8773,6 @@
   "In touch today": "今天聯絡過",
   "In touch with {name}": "已聯絡 {name}",
   "In touch with {name} today": "今天聯絡過 {name}",
-  "Last in touch": "上次聯絡",
   "New circle": "新圈子",
   "No circles yet.": "還沒有圈子。",
   "No rhythm": "無頻率",
@@ -8906,5 +8905,12 @@
   "{n, plural, one {# time} other {# times}}": "{n, plural, other {# 次}}",
   "{often} {when}, {end}": "{often}{when}，{end}",
   "{often}, {end}": "{often}，{end}",
-  "{ordinal, select, first {First} second {Second} third {Third} fourth {Fourth} other {Last}}": "{ordinal, select, first {第一個} second {第二個} third {第三個} fourth {第四個} other {最後一個}}"
+  "{ordinal, select, first {First} second {Second} third {Third} fourth {Fourth} other {Last}}": "{ordinal, select, first {第一個} second {第二個} third {第三個} fourth {第四個} other {最後一個}}",
+  "Did you meet?": "你們見面了嗎？",
+  "In person": "當面",
+  "Message": "訊息",
+  "Not noted": "未記錄",
+  "Phone call": "電話",
+  "Pick today or a day before.": "請選擇今天或之前的日期。",
+  "What about": "聊了什麼"
 }

@@ -472,7 +472,7 @@ The [people you keep](people.md) and the open tasks with each:
 
 ```bash
 ot people                                                     # id, name, phone, email
-ot people show "Marco Bianchi"                                # how to reach them, what you keep, the next meetings, the open tasks by group
+ot people show "Marco Bianchi"                                # how to reach them, what you keep, the next meetings, the days in touch, the open tasks by group
 ot people add "Marco Bianchi" --phone "+49 30 5550 142" --about "Plumber" [--email A] [--remember text] [--nickname N] [--pin] [--birthday 1986-01-05] [--date "Wedding=06-20"] [--gifts text] [--circle Family]
 ot people edit 7f3a --email marco@example.com                # only what you give changes
 ot people notes "Marco Bianchi"                               # the notes that link to him, newest change first
@@ -486,7 +486,7 @@ ot people same                                                # pairs who may be
 ot people merge "Marta Ferri" 7f3a [--yes]                     # the second becomes part of the first
 ot people meetings [--on tomorrow]                            # who you meet that day, and what is good to know before
 ot people due                                                 # whom it is time to hear from, and the days of the next month
-ot people heard "Marco Bianchi" [--on yesterday]              # you were in touch
+ot people heard "Marco Bianchi" [--on yesterday] [--how call] [--about "The boiler"]   # you were in touch; how is met, call or message
 ot people edit "Marco Bianchi" --every month                   # a rhythm of his own; none for never, circles for as his circles
 ot people pause "Marco Bianchi" [--until 2027-03-01]          # not due before then; also a number of days, week, month or year (default a week)
 ot people resume "Marco Bianchi"
@@ -503,7 +503,7 @@ ot people contacts lovelace --address S --user A --add          # add who matche
 ot people contacts lovelace --address S --user A --update       # take over what changed for who is already there (--update --all: everybody but who is known by name alone)
 ```
 
-A person is an id, id prefix or the exact name; a task an id, id prefix or title. `--phone` and `--email` can repeat and replace the ones of that kind; so do `--date`, `--circle` and `--detail`, and an empty value takes them away. A day without the year is `MM-DD`. A circle with a condition fills itself and has no rhythm; an empty value takes a condition away, and without any the circle holds the people you put in it again. `--waiting` makes the task wait on them and removes its assignees. Every command needs a full token: a `read` or `agent` token exits 5, reading included. `--json` prints the [`person`, `person_detail`, `person_tasks`, `person_ties`, `circle`, `people_same` and `people_due`](#machine-readable-help-ot-schema) objects. On an encrypted account names are decrypted after `ot encryption unlock`, while what a tie is shows only in the app; add, change and merge people, and choose whom a task waits on, in the app.
+A person is an id, id prefix or the exact name; a task an id, id prefix or title. `--phone` and `--email` can repeat and replace the ones of that kind; so do `--date`, `--circle` and `--detail`, and an empty value takes them away. A day without the year is `MM-DD`. A circle with a condition fills itself and has no rhythm; an empty value takes a condition away, and without any the circle holds the people you put in it again. `--waiting` makes the task wait on them and removes its assignees. Every command needs a full token: a `read` or `agent` token exits 5, reading included. `--json` prints the [`person`, `person_detail`, `person_tasks`, `person_ties`, `circle`, `people_same` and `people_due`](#machine-readable-help-ot-schema) objects. On an encrypted account names are decrypted after `ot encryption unlock`, while what a tie is, and how and what about you were in touch, show only in the app; add, change and merge people, and choose whom a task waits on, in the app.
 
 ## Objectives
 

@@ -1109,6 +1109,7 @@
     "web/src/app/palette/CommandPalette.tsx",
     "web/src/app/palette/modes.ts",
     "web/src/app/people/LoanForm.tsx",
+    "web/src/app/people/PersonHistory.tsx",
     "web/src/app/quickadd/FieldRows.tsx",
     "web/src/app/task-detail/AddFactMenu.tsx",
     "web/src/app/task-detail/AttachmentsRow.tsx",
@@ -1550,6 +1551,7 @@
     "web/src/app/ShareCapture.tsx"
   ],
   "Add to {group}": [
+    "web/src/app/people/PersonHistory.tsx",
     "web/src/app/people/PersonPage.tsx"
   ],
   "Add to {name}": [
@@ -3524,6 +3526,7 @@
     "web/src/app/noteCommentsView.tsx",
     "web/src/app/notes/TranscribeDialog.tsx",
     "web/src/app/people/CircleForm.tsx",
+    "web/src/app/people/LineForm.tsx",
     "web/src/app/people/LoanForm.tsx",
     "web/src/app/people/PersonForm.tsx",
     "web/src/app/people/PersonTies.tsx",
@@ -5513,6 +5516,7 @@
     "web/src/app/calendar/occurrenceMenu.tsx",
     "web/src/app/completed/CompletedOptionsBody.tsx",
     "web/src/app/people/DateLine.tsx",
+    "web/src/app/people/LineForm.tsx",
     "web/src/app/review/StatsView.tsx",
     "web/src/app/task-detail/CompletedAtField.tsx",
     "web/src/app/task-detail/RepeatSentence.tsx",
@@ -5762,6 +5766,7 @@
     "web/src/app/habits/HabitPage.tsx",
     "web/src/app/notes/NoteRow.tsx",
     "web/src/app/people/Circles.tsx",
+    "web/src/app/people/LineForm.tsx",
     "web/src/app/people/PersonPage.tsx",
     "web/src/app/task-detail/CommentsTab.tsx",
     "web/src/app/task-detail/TaskActionsMenu.tsx",
@@ -6135,6 +6140,9 @@
   ],
   "Dictation through a speech service you run; members choose it in Capture.": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Did you meet?": [
+    "web/src/app/people/TodayPeople.tsx"
   ],
   "Died": [
     "web/src/app/people/DateLine.tsx",
@@ -9321,6 +9329,8 @@
     "web/src/app/assistant/AssistantPage.tsx",
     "web/src/app/assistant/AssistantPanel.tsx",
     "web/src/app/menus/useProjectMenu.tsx",
+    "web/src/app/people/PersonHistory.tsx",
+    "web/src/app/people/PersonPage.tsx",
     "web/src/app/routines/RoutineEditor.tsx",
     "web/src/app/routines/RoutinesView.tsx"
   ],
@@ -9377,6 +9387,7 @@
     "web/src/app/themes/tokenNames.ts"
   ],
   "How": [
+    "web/src/app/people/LineForm.tsx",
     "web/src/app/task-detail/Facets.tsx",
     "web/src/app/task-list/RowDetails.tsx"
   ],
@@ -9808,6 +9819,9 @@
   "In no circle": [
     "web/src/app/people/Circles.tsx"
   ],
+  "In person": [
+    "web/src/app/people/words.ts"
+  ],
   "In quick add: add the task and open it": [
     "web/src/lib/shortcuts.ts"
   ],
@@ -9919,6 +9933,8 @@
   "In touch": [
     "web/src/app/calendar/EventPeople.tsx",
     "web/src/app/people/InTouch.tsx",
+    "web/src/app/people/LineForm.tsx",
+    "web/src/app/people/PersonHistory.tsx",
     "web/src/app/people/TodayPeople.tsx"
   ],
   "In touch today": [
@@ -9926,6 +9942,7 @@
     "web/src/app/people/InTouch.tsx"
   ],
   "In touch with {name}": [
+    "web/src/app/people/LineForm.tsx",
     "web/src/lib/personActions.ts"
   ],
   "In touch with {name} today": [
@@ -10696,9 +10713,6 @@
   ],
   "Last error: {error}": [
     "web/src/app/NotificationChannels.tsx"
-  ],
-  "Last in touch": [
-    "web/src/app/people/PersonForm.tsx"
   ],
   "Last look {instant}": [
     "web/src/app/review/MonthlyLook.tsx"
@@ -11834,6 +11848,9 @@
   "Merge…": [
     "web/src/app/LabelsPage.tsx"
   ],
+  "Message": [
+    "web/src/app/people/words.ts"
+  ],
   "Message to the assistant": [
     "web/src/app/assistant/AssistantComposer.tsx"
   ],
@@ -12889,6 +12906,7 @@
     "web/src/app/people/words.ts"
   ],
   "No": [
+    "web/src/app/people/TodayPeople.tsx",
     "web/src/app/task-detail/HistoryTab.tsx",
     "web/src/lib/fields.ts",
     "web/src/lib/monicaFile.ts",
@@ -13717,6 +13735,9 @@
   ],
   "Not matching": [
     "web/src/app/DashboardView.tsx"
+  ],
+  "Not noted": [
+    "web/src/lib/personActions.ts"
   ],
   "Not now": [
     "web/src/app/ArchivePrompt.tsx",
@@ -15652,6 +15673,7 @@
     "web/src/app/UsersPanel.tsx",
     "web/src/app/palette/entries.ts",
     "web/src/app/people/CircleForm.tsx",
+    "web/src/app/people/LineForm.tsx",
     "web/src/app/people/PeopleScreen.tsx",
     "web/src/app/people/PersonPage.tsx",
     "web/src/app/settingsSections.ts",
@@ -15747,6 +15769,9 @@
     "web/src/app/people/PersonForm.tsx",
     "web/src/app/people/words.ts"
   ],
+  "Phone call": [
+    "web/src/app/people/words.ts"
+  ],
   "Photo {n}": [
     "web/src/app/assistant/ComposerCapture.tsx"
   ],
@@ -15803,6 +15828,9 @@
   ],
   "Pick three samples": [
     "web/src/app/themes/previewData.ts"
+  ],
+  "Pick today or a day before.": [
+    "web/src/app/people/LineForm.tsx"
   ],
   "Pick which More destinations sit next to Inbox, Today, Upcoming and Calendar.": [
     "web/src/lib/settingsCopy.ts"
@@ -18129,6 +18157,7 @@
     "web/src/app/locations/PlacesView.tsx",
     "web/src/app/notes/NotesStream.tsx",
     "web/src/app/people/CircleForm.tsx",
+    "web/src/app/people/LineForm.tsx",
     "web/src/app/people/PersonForm.tsx",
     "web/src/app/people/PersonTies.tsx",
     "web/src/app/profile/ProfileSection.tsx",
@@ -19149,6 +19178,7 @@
   "Show all ({n})": [
     "web/src/app/ActivityPanel.tsx",
     "web/src/app/ProjectNotesGroup.tsx",
+    "web/src/app/people/PersonHistory.tsx",
     "web/src/app/surfaces/projectNotes.ts",
     "web/src/app/task-detail/CompletionHistory.tsx"
   ],
@@ -19233,6 +19263,7 @@
     "web/src/app/calendar/DayColumn.tsx",
     "web/src/app/calendar/MonthWeek.tsx",
     "web/src/app/notes/NotesStream.tsx",
+    "web/src/app/people/PersonHistory.tsx",
     "web/src/app/routines/wordPicker.tsx",
     "web/src/app/task-list/RowDetails.tsx"
   ],
@@ -25207,6 +25238,9 @@
   "What AI may do": [
     "web/src/app/AiAccessLine.tsx"
   ],
+  "What about": [
+    "web/src/app/people/LineForm.tsx"
+  ],
   "What changed": [
     "web/src/app/people/ImportPeople.tsx"
   ],
@@ -25688,6 +25722,7 @@
     "web/src/app/task-detail/RepeatSentence.tsx"
   ],
   "Yes": [
+    "web/src/app/people/TodayPeople.tsx",
     "web/src/lib/fields.ts",
     "web/src/lib/monicaFile.ts",
     "web/src/lib/peopleFile.ts"
@@ -25700,6 +25735,7 @@
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/notes/NoteSearchField.tsx",
     "web/src/app/notes/NotesStream.tsx",
+    "web/src/app/people/TodayPeople.tsx",
     "web/src/app/review/StatsView.tsx",
     "web/src/lib/logbook.ts",
     "web/src/phone/rowModel.tsx"

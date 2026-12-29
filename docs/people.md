@@ -24,7 +24,7 @@ Open **People** from the sidebar's space switch and choose **New person**. A nam
 
 ## What is open with someone
 
-<picture><source srcset="images/people-person-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/people-person-light.webp" alt="Marco Rossi's page: Waiting on, To talk about and To do, and beside them when you were last in touch, his circle, his ties to Giulia and Lena, Lisbon with the time there, and his birthday in nine days."></picture>
+<picture><source srcset="images/people-person-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/people-person-light.webp" alt="Marco Rossi's page: Waiting on, To talk about, To do and History, and beside them when you were last in touch, his circle, his ties to Giulia and Lena, Lisbon with the time there, and his birthday in nine days."></picture>
 
 A person's page lists your open tasks with them, from every workspace:
 
@@ -79,9 +79,13 @@ A person's form holds their **Birthday**, other days that matter and **Gift idea
 
 A circle can also fill itself: choose **By conditions** and set what its people have in common, and it holds everyone who meets all of it, now and whenever something changes. **Also in**, **Lives in**, **Not in touch for**, **Tasks with them** and **Birthday** together make, for example, friends in Berlin you have not heard from in three months. The circle says its conditions under its name. It has no rhythm, and leaves out who is archived or has died. **By hand** brings back the people you had put in it, or starts with who is in it now.
 
-**In touch today** on a person's page says you spoke, wrote or met; change the day in their form. OpenTodo never works it out from your calendar or messages.
+**In touch today** on a person's page says you spoke, wrote or met. OpenTodo never works it out from your calendar or messages.
 
 The rhythm beside **In touch** on their page is a menu: give one person a rhythm of their own, longer or shorter than their circles', or **No rhythm** to be never reminded of them; **Same as circles** goes back. **Pause** says for how long not to bring them up: until tomorrow, for a week, for a month or until a date. **Resume** ends it.
+
+## History
+
+**History** on a person's page lists the days you were in touch, the newest first. **In touch today** adds a day by itself; **+** beside **History** adds one with how it was (in person, a phone call or a message), what about and the day, all but the day optional. Choose a line to change or delete it. When you were last in touch is always the newest day.
 
 ## Orbit
 
@@ -110,6 +114,7 @@ Above its tasks, Today shows whose birthday or other day it is, and up to three 
 When a calendar of yours has a meeting today with somebody you keep, Today shows it above the tasks with their face. Choose it to read what is good to know: what to remember about them, a birthday or other day in the next 30 days with your gift ideas, when you were last in touch, the tasks open between you and the newest notes that link to them. With today's events shown in Today, the faces are on the events instead.
 
 - Once the meeting has begun, **Today** beside **In touch** says you met. OpenTodo never does that by itself.
+- Once it is over, Today asks **Did you meet?** until the end of the next day. **Yes** notes it under **History** as a meeting in person, named after the event; choose its name to change the words or who was there first; **No** notes nothing and does not ask again. **Hide from Today** in the event's menu stops the question for a meeting that repeats.
 - **Take notes** starts a note named after the meeting with a link to each person, so it is there the next time you meet.
 
 It works offline and with encryption on, because your device puts it together. In the terminal it is `ot people meetings`.
@@ -173,11 +178,11 @@ Contacts apps can't read an account with [end-to-end encryption](e2ee.md). Sync 
 
 ## Who can see them
 
-People are yours alone: they sync to your devices and never to other members, not even for a task in a shared project. With [end-to-end encryption](e2ee.md) on, names, contact details, notes, dates, when they died, gift ideas, places, details, what a tie is and the names of circles are encrypted; who is tied to whom, the day you were last in touch, who is archived and every rhythm are not. AI apps see them only when you say so, below. The guests of your calendar's events are kept on your server with the events, as readable as their titles, only while People is on, and shown to you alone, not to people you [share a calendar](shared-calendars.md) with. Your [export](import-export.md) holds your people, and importing it brings them back.
+People are yours alone: they sync to your devices and never to other members, not even for a task in a shared project. With [end-to-end encryption](e2ee.md) on, names, contact details, notes, dates, when they died, gift ideas, places, details, what a tie is, how and what about you were in touch and the names of circles are encrypted; who is tied to whom, the days you were in touch, who is archived and every rhythm are not. AI apps see them only when you say so, below. The guests of your calendar's events are kept on your server with the events, as readable as their titles, only while People is on, and shown to you alone, not to people you [share a calendar](shared-calendars.md) with. Your [export](import-export.md) holds your people, and importing it brings them back.
 
 ## Let AI apps see them
 
-AI apps you connect see nobody until you turn on **Settings → AI → AI apps → Let AI apps see my people**. An app may then read your people, their circles, dates, gift ideas, places, ties and details, the tasks open with each and the notes that link to them, and with a token that can make changes also add, change and merge people and link tasks to them. An app that lists your calendar's events is told which saved people are in them, never who else is. **Hide from AI apps** in a person's ⋯ menu keeps that person out of every answer about people, a circle, filled by you or by itself, shows only with somebody else in it, and a tie with them shows nowhere; a task that waits on them, or a note you wrote about them, still shows the name, as it does for one you type. The [in-app assistant](assistant.md) and [agent accounts](mcp.md#agent-accounts) never see them, and with end-to-end encryption neither does an app. The tools are in [AI assistants (MCP)](mcp.md#people).
+AI apps you connect see nobody until you turn on **Settings → AI → AI apps → Let AI apps see my people**. An app may then read your people, their circles, dates, gift ideas, places, ties, details and history, the tasks open with each and the notes that link to them, and with a token that can make changes also add, change and merge people, note a day in touch and link tasks to them. An app that lists your calendar's events is told which saved people are in them, never who else is. **Hide from AI apps** in a person's ⋯ menu keeps that person out of every answer about people, a circle, filled by you or by itself, shows only with somebody else in it, and a tie with them shows nowhere; a task that waits on them, or a note you wrote about them, still shows the name, as it does for one you type. The [in-app assistant](assistant.md) and [agent accounts](mcp.md#agent-accounts) never see them, and with end-to-end encryption neither does an app. The tools are in [AI assistants (MCP)](mcp.md#people).
 
 ## From the terminal and the API
 

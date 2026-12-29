@@ -25028,11 +25028,11 @@
                 "example": {
                   "grants": [
                     {
-                      "clientId": "00000000-0000-4000-8000-000000000025",
+                      "clientId": "00000000-0000-4000-8000-000000000026",
                       "clientName": "Gemini",
-                      "createdAt": 1794906000283,
-                      "id": "00000000-0000-4000-8000-000000000026",
-                      "lastUsedAt": 1794906000286,
+                      "createdAt": 1794906000298,
+                      "id": "00000000-0000-4000-8000-000000000027",
+                      "lastUsedAt": 1794906000301,
                       "scope": "agent",
                       "workspaces": []
                     }
@@ -34434,7 +34434,7 @@
                     {
                       "people": [
                         {
-                          "id": "00000000-0000-4000-8000-000000000017",
+                          "id": "00000000-0000-4000-8000-000000000018",
                           "name": "Marco"
                         }
                       ]
@@ -34787,6 +34787,331 @@
         "x-opentodo-policy": "signed-in"
       }
     },
+    "/api/v1/people/{id}/history": {
+      "get": {
+        "description": "Refuses read and agent tokens.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#people"
+        },
+        "operationId": "getPeopleByIdHistory",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "history": [
+                    {
+                      "how": "call",
+                      "id": "00000000-0000-4000-8000-000000000016",
+                      "on": "2026-11-10",
+                      "what": "The boiler"
+                    }
+                  ],
+                  "server_time": "2026-11-17T09:00:00Z"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Get people history",
+        "tags": [
+          "People"
+        ],
+        "x-opentodo-policy": "signed-in.full-tokens"
+      },
+      "post": {
+        "description": "Refuses read and agent tokens.",
+        "operationId": "postPeopleByIdHistory",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "how": "call",
+                "on": "2026-11-10",
+                "what": "The boiler"
+              },
+              "schema": {
+                "properties": {
+                  "how": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "on": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "what": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "how": "call",
+                  "id": "00000000-0000-4000-8000-000000000016",
+                  "on": "2026-11-10",
+                  "what": "The boiler"
+                },
+                "schema": {
+                  "properties": {
+                    "how": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "on": {
+                      "type": "string"
+                    },
+                    "what": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "how",
+                    "id",
+                    "on",
+                    "what"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "People history",
+        "tags": [
+          "People"
+        ],
+        "x-opentodo-policy": "signed-in.full-tokens"
+      }
+    },
+    "/api/v1/people/{id}/history/{line}": {
+      "delete": {
+        "description": "Refuses read and agent tokens.",
+        "operationId": "deletePeopleByIdHistoryByLine",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "line",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "how": "met",
+                  "id": "00000000-0000-4000-8000-000000000016",
+                  "on": "2026-11-10",
+                  "what": "The boiler"
+                },
+                "schema": {
+                  "properties": {
+                    "how": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "on": {
+                      "type": "string"
+                    },
+                    "what": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "how",
+                    "id",
+                    "on",
+                    "what"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Delete a people history",
+        "tags": [
+          "People"
+        ],
+        "x-opentodo-policy": "signed-in.full-tokens"
+      },
+      "patch": {
+        "description": "Refuses read and agent tokens.",
+        "operationId": "patchPeopleByIdHistoryByLine",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "line",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "how": "met"
+              },
+              "schema": {
+                "properties": {
+                  "how": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "on": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "what": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "how": "met",
+                  "id": "00000000-0000-4000-8000-000000000016",
+                  "on": "2026-11-10",
+                  "what": "The boiler"
+                },
+                "schema": {
+                  "properties": {
+                    "how": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "on": {
+                      "type": "string"
+                    },
+                    "what": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "how",
+                    "id",
+                    "on",
+                    "what"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Update a people history",
+        "tags": [
+          "People"
+        ],
+        "x-opentodo-policy": "signed-in.full-tokens"
+      }
+    },
     "/api/v1/people/{id}/merge": {
       "post": {
         "description": "`{other}`: makes `other` part of the person, with their tasks, ties and links in notes → the person; 400 when the two hold more than one person can, 409 `encryption_enabled`\n\nRefuses read and agent tokens.",
@@ -34808,7 +35133,7 @@
           "content": {
             "application/json": {
               "example": {
-                "other": "00000000-0000-4000-8000-000000000018"
+                "other": "00000000-0000-4000-8000-000000000019"
               },
               "schema": {
                 "properties": {
@@ -34843,10 +35168,10 @@
                   "every": null,
                   "gifts": "",
                   "heard_on": null,
-                  "id": "00000000-0000-4000-8000-000000000017",
+                  "id": "00000000-0000-4000-8000-000000000018",
                   "lives_in": "",
                   "merged_ids": [
-                    "00000000-0000-4000-8000-000000000018"
+                    "00000000-0000-4000-8000-000000000019"
                   ],
                   "name": "Marco",
                   "nickname": "",
@@ -34943,7 +35268,7 @@
                     {
                       "days_before": 7,
                       "label": "",
-                      "task_id": "00000000-0000-4000-8000-000000000016"
+                      "task_id": "00000000-0000-4000-8000-000000000017"
                     }
                   ]
                 }
@@ -35017,7 +35342,7 @@
                     {
                       "days_before": 7,
                       "label": "",
-                      "task_id": "00000000-0000-4000-8000-000000000016"
+                      "task_id": "00000000-0000-4000-8000-000000000017"
                     }
                   ]
                 }
@@ -54117,7 +54442,7 @@
                   "body_version": "0",
                   "co_assignees": [],
                   "completed_at": null,
-                  "created_at": 1794906000231,
+                  "created_at": 1794906000246,
                   "created_by": "00000000-0000-4000-8000-000000000001",
                   "deleted_at": null,
                   "due": {
@@ -54125,16 +54450,16 @@
                   },
                   "energy": null,
                   "fields": {},
-                  "id": "00000000-0000-4000-8000-000000000019",
+                  "id": "00000000-0000-4000-8000-000000000020",
                   "occurrence_date": "2026-11-27",
                   "origin": null,
-                  "position": 1794906000227,
+                  "position": 1794906000242,
                   "priority": 4,
                   "project_id": null,
                   "recurrence": null,
                   "rotation": [],
                   "sector": null,
-                  "series_id": "00000000-0000-4000-8000-000000000020",
+                  "series_id": "00000000-0000-4000-8000-000000000021",
                   "skipped": false,
                   "title": "Water the plants and the herbs"
                 }
@@ -54189,9 +54514,9 @@
                   "appends": [],
                   "body_version": "0",
                   "co_assignees": [],
-                  "completed_at": 1794906000241,
+                  "completed_at": 1794906000256,
                   "completed_by": "00000000-0000-4000-8000-000000000001",
-                  "created_at": 1794906000241,
+                  "created_at": 1794906000256,
                   "created_by": "00000000-0000-4000-8000-000000000001",
                   "deleted_at": null,
                   "due": {
@@ -54199,16 +54524,16 @@
                   },
                   "energy": null,
                   "fields": {},
-                  "id": "00000000-0000-4000-8000-000000000022",
+                  "id": "00000000-0000-4000-8000-000000000023",
                   "occurrence_date": "2026-11-20",
                   "origin": null,
-                  "position": 1794906000227,
+                  "position": 1794906000242,
                   "priority": 4,
                   "project_id": null,
                   "recurrence": null,
                   "rotation": [],
                   "sector": null,
-                  "series_id": "00000000-0000-4000-8000-000000000020",
+                  "series_id": "00000000-0000-4000-8000-000000000021",
                   "skipped": false,
                   "title": "Water the plants"
                 }
@@ -54263,9 +54588,9 @@
                   "appends": [],
                   "body_version": "0",
                   "co_assignees": [],
-                  "completed_at": 1794906000236,
+                  "completed_at": 1794906000251,
                   "completed_by": "00000000-0000-4000-8000-000000000001",
-                  "created_at": 1794906000236,
+                  "created_at": 1794906000251,
                   "created_by": "00000000-0000-4000-8000-000000000001",
                   "deleted_at": null,
                   "due": {
@@ -54273,16 +54598,16 @@
                   },
                   "energy": null,
                   "fields": {},
-                  "id": "00000000-0000-4000-8000-000000000021",
+                  "id": "00000000-0000-4000-8000-000000000022",
                   "occurrence_date": "2026-12-04",
                   "origin": null,
-                  "position": 1794906000227,
+                  "position": 1794906000242,
                   "priority": 4,
                   "project_id": null,
                   "recurrence": null,
                   "rotation": [],
                   "sector": null,
-                  "series_id": "00000000-0000-4000-8000-000000000020",
+                  "series_id": "00000000-0000-4000-8000-000000000021",
                   "skipped": true,
                   "title": "Water the plants"
                 }
@@ -54985,7 +55310,7 @@
                   "body_version": "0",
                   "co_assignees": [],
                   "completed_at": null,
-                  "created_at": 1794906000250,
+                  "created_at": 1794906000265,
                   "created_by": "00000000-0000-4000-8000-000000000001",
                   "deleted_at": null,
                   "due": {
@@ -54994,9 +55319,9 @@
                   },
                   "energy": null,
                   "fields": {},
-                  "id": "00000000-0000-4000-8000-000000000023",
+                  "id": "00000000-0000-4000-8000-000000000024",
                   "origin": null,
-                  "position": 1794906000246,
+                  "position": 1794906000261,
                   "priority": 4,
                   "project_id": null,
                   "recurrence": "every weekday",
@@ -55006,7 +55331,7 @@
                   "skipped": false,
                   "split_from": {
                     "date": "2026-11-25",
-                    "series": "00000000-0000-4000-8000-000000000024"
+                    "series": "00000000-0000-4000-8000-000000000025"
                   },
                   "title": "Study with Ada"
                 }
@@ -63016,7 +63341,7 @@
       "name": "Notification channels"
     },
     {
-      "description": "A person is someone you keep in [People](https://open-todo.app/docs/people/) (OpenSpec change `people`). They have no account here and OpenTodo never contacts them. A person has `name` (one line of 1 to 80 characters, required on create), `nickname`, `ways` (at most 30 `{kind, label, value}`: `kind` is `phone`, `email`, `address` or `link`, `value` 1 to 500 characters), `about`, `remember`, `dates` (at most 20 `{kind, label, date}`: `kind` is `birthday` or `other`, which needs a `label`; `date` is `YYYY-MM-DD`, or `--MM-DD` without the year), `gifts`, `circle_ids`, `heard_on` (the day you were last in touch), `every` (days between two times you want to hear from them, a whole number up to 3650: 0 for never, null for the shortest rhythm of their circles), `quiet_until` (paused: not shown in Today before that day), `lives_in` (at most 120 characters), `timezone` (an IANA name or empty), `details` (at most 30 `{label, value}`), `merged_ids` (who was merged into them), `distinct_ids` (who is somebody else, though they look the same), `archived` (out of the lists), `photo` and `cover` (their photo and the picture on top of their page: empty, or a JPEG or WebP data URL in base64 of at most 64 KiB, which the app makes small; never given to an AI app), `died_on` (`YYYY-MM-DD`, `YYYY`, `yes` when it is not known, or empty while they live; their days then stop coming round and they are never due), `pinned`, `private`, `position`, `created_at` and `deleted_at`. A circle groups them (OpenSpec change `people-in-touch`): `name` (1 to 80 characters), `color`, `every` (the days between two times you want to hear from the people in it, 0 for no rhythm), `rule` (empty, or the conditions of a circle that fills itself, see below), `position`, `created_at` and `deleted_at`. Both are personal: another account's id answers 404. Anything invalid is 400 `invalid_input` naming the field. `DELETE` is a tombstone. `read` and `agent` tokens, which AI tools hold, get 403 `insufficient_scope` on every people and circles route and an export without either; a token limited to workspaces sees none. On an [end-to-end encrypted](https://open-todo.app/docs/e2ee/) account the name, nickname, ways, about, remember, died_on, dates, gifts, lives_in, timezone, details, photo, cover, a circle's name and rule and a tie's kind are ciphertext.",
+      "description": "A person is someone you keep in [People](https://open-todo.app/docs/people/) (OpenSpec change `people`). They have no account here and OpenTodo never contacts them. A person has `name` (one line of 1 to 80 characters, required on create), `nickname`, `ways` (at most 30 `{kind, label, value}`: `kind` is `phone`, `email`, `address` or `link`, `value` 1 to 500 characters), `about`, `remember`, `dates` (at most 20 `{kind, label, date}`: `kind` is `birthday` or `other`, which needs a `label`; `date` is `YYYY-MM-DD`, or `--MM-DD` without the year), `gifts`, `circle_ids`, `heard_on` (the day you were last in touch), `every` (days between two times you want to hear from them, a whole number up to 3650: 0 for never, null for the shortest rhythm of their circles), `quiet_until` (paused: not shown in Today before that day), `lives_in` (at most 120 characters), `timezone` (an IANA name or empty), `details` (at most 30 `{label, value}`), `merged_ids` (who was merged into them), `distinct_ids` (who is somebody else, though they look the same), `archived` (out of the lists), `photo` and `cover` (their photo and the picture on top of their page: empty, or a JPEG or WebP data URL in base64 of at most 64 KiB, which the app makes small; never given to an AI app), `died_on` (`YYYY-MM-DD`, `YYYY`, `yes` when it is not known, or empty while they live; their days then stop coming round and they are never due), `pinned`, `private`, `position`, `created_at` and `deleted_at`. A circle groups them (OpenSpec change `people-in-touch`): `name` (1 to 80 characters), `color`, `every` (the days between two times you want to hear from the people in it, 0 for no rhythm), `rule` (empty, or the conditions of a circle that fills itself, see below), `position`, `created_at` and `deleted_at`. Both are personal: another account's id answers 404. Anything invalid is 400 `invalid_input` naming the field. `DELETE` is a tombstone. `read` and `agent` tokens, which AI tools hold, get 403 `insufficient_scope` on every people and circles route and an export without either; a token limited to workspaces sees none. On an [end-to-end encrypted](https://open-todo.app/docs/e2ee/) account the name, nickname, ways, about, remember, died_on, dates, gifts, lives_in, timezone, details, photo, cover, a circle's name and rule, a tie's kind and the `how` and `what` of a day in touch are ciphertext.",
       "externalDocs": {
         "url": "https://open-todo.app/docs/api/#people"
       },

@@ -18,6 +18,16 @@ export const ROLE_LABEL: Record<PersonRole, () => string> = {
 
 export const WAY_LABEL: Record<PersonWay['kind'], () => string> = { phone: () => t('Phone'), email: () => t('Email'), address: () => t('Address'), link: () => t('Link') }
 
+/** How the user was in touch; empty for a word the app does not know. */
+export function howWords(how: string): string {
+  switch (how) {
+    case 'met': return t('In person')
+    case 'call': return t('Phone call')
+    case 'message': return t('Message')
+  }
+  return ''
+}
+
 export const openTasksWords = (n: number): string => t('{n, plural, one {# open task} other {# open tasks}}', { n })
 
 /** The rhythms a circle can have, in days; 0 is none. */

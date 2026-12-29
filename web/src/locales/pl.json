@@ -8773,7 +8773,6 @@
   "In touch today": "Kontakt dzisiaj",
   "In touch with {name}": "Kontakt: {name}",
   "In touch with {name} today": "Kontakt dzisiaj: {name}",
-  "Last in touch": "Ostatni kontakt",
   "New circle": "Nowy krąg",
   "No circles yet.": "Nie ma jeszcze żadnych kręgów.",
   "No rhythm": "Bez rytmu",
@@ -8906,5 +8905,12 @@
   "{n, plural, one {# time} other {# times}}": "{n, plural, one {# raz} few {# razy} many {# razy} other {# raza}}",
   "{often} {when}, {end}": "{often} {when}, {end}",
   "{often}, {end}": "{often}, {end}",
-  "{ordinal, select, first {First} second {Second} third {Third} fourth {Fourth} other {Last}}": "{ordinal, select, first {Pierwszy} second {Drugi} third {Trzeci} fourth {Czwarty} other {Ostatni}}"
+  "{ordinal, select, first {First} second {Second} third {Third} fourth {Fourth} other {Last}}": "{ordinal, select, first {Pierwszy} second {Drugi} third {Trzeci} fourth {Czwarty} other {Ostatni}}",
+  "Did you meet?": "Udało się spotkać?",
+  "In person": "Osobiście",
+  "Message": "Wiadomość",
+  "Not noted": "Nie zapisano",
+  "Phone call": "Rozmowa telefoniczna",
+  "Pick today or a day before.": "Wybierz dziś lub wcześniejszy dzień.",
+  "What about": "O czym"
 }

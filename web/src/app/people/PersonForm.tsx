@@ -52,7 +52,6 @@ export function PersonForm({ person: now, people = [], onClose, inPanel = false 
   const [dates, setDates] = useState<PersonDate[]>(() => (person ? datesOf(person) : []))
   const [gifts, setGifts] = useState(person?.gifts ?? '')
   const [died, setDied] = useState(person?.died_on ?? '')
-  const [heard, setHeard] = useState(person?.heard_on ?? '')
   const [place, setPlace] = useState(person?.lives_in ?? '')
   const [zone, setZone] = useState(person?.timezone ?? '')
   const [details, setDetails] = useState<PersonDetail[]>(() => (person ? detailsOf(person) : []))
@@ -63,11 +62,11 @@ export function PersonForm({ person: now, people = [], onClose, inPanel = false 
   const addDate = (kind: PersonDate['kind']) => setDates([...dates, { kind, label: '', date: '' }])
   const change = (i: number, patch: Partial<PersonWay>) => setWays(ways.map((w, j) => (j === i ? { ...w, ...patch } : w)))
 
-  const ready = !!name.trim() && dates.every(dateReady) && details.every((d) => !d.value.trim() || !!d.label.trim()) && heard <= logicalToday() && (!died || (readDied(died) && (died === 'yes' || died <= logicalToday())))
+  const ready = !!name.trim() && dates.every(dateReady) && details.every((d) => !d.value.trim() || !!d.label.trim()) && (!died || (readDied(died) && (died === 'yes' || died <= logicalToday())))
   const submit = (e: FormEvent) => {
     e.preventDefault()
     if (!ready) return
-    const input = { name, nickname, ways, about, remember, dates, gifts, lives_in: place, timezone: zone, details, died_on: died, ...(person && { heard_on: heard }) }
+    const input = { name, nickname, ways, about, remember, dates, gifts, lives_in: place, timezone: zone, details, died_on: died }
     act((async () => {
       const made = person ? null : await createPerson(input)
       const r = made ? made.result : await updatePerson(person!, input)
@@ -141,7 +140,6 @@ export function PersonForm({ person: now, people = [], onClose, inPanel = false 
           )}
         </fieldset>
         {(!died || !!person?.gifts) && <Field label={t('Gift ideas')}><Textarea value={gifts} rows={2} maxLength={MAX_TEXT} onChange={(e) => setGifts(e.target.value)} /></Field>}
-        {person && (!died || !!person.heard_on) && <Field label={t('Last in touch')}><Input type="date" value={heard} max={logicalToday()} onChange={(e) => setHeard(e.target.value)} className="w-40" data-person-heard-on /></Field>}
         {inPanel ? (
           // The panel's body scrolls with py-3: the buttons stay on its bottom edge, over what scrolls under them.
           <div className="sticky -bottom-3 z-raised -mx-4 -mb-3 flex justify-end gap-2 border-t border-default bg-surface px-4 py-2">{buttons}</div>

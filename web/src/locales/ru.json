@@ -8773,7 +8773,6 @@
   "In touch today": "Сегодня на связи",
   "In touch with {name}": "На связи: {name}",
   "In touch with {name} today": "Сегодня на связи: {name}",
-  "Last in touch": "Последний раз на связи",
   "New circle": "Новый круг",
   "No circles yet.": "Кругов пока нет.",
   "No rhythm": "Без ритма",
@@ -8906,5 +8905,12 @@
   "{n, plural, one {# time} other {# times}}": "{n, plural, one {# раз} few {# раза} many {# раз} other {# раза}}",
   "{often} {when}, {end}": "{often} {when}, {end}",
   "{often}, {end}": "{often}, {end}",
-  "{ordinal, select, first {First} second {Second} third {Third} fourth {Fourth} other {Last}}": "{ordinal, select, first {Первый} second {Второй} third {Третий} fourth {Четвёртый} other {Последний}}"
+  "{ordinal, select, first {First} second {Second} third {Third} fourth {Fourth} other {Last}}": "{ordinal, select, first {Первый} second {Второй} third {Третий} fourth {Четвёртый} other {Последний}}",
+  "Did you meet?": "Вы встретились?",
+  "In person": "Лично",
+  "Message": "Сообщение",
+  "Not noted": "Не записано",
+  "Phone call": "Телефонный звонок",
+  "Pick today or a day before.": "Выберите сегодня или более ранний день.",
+  "What about": "О чём"
 }

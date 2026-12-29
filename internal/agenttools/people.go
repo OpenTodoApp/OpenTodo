@@ -24,7 +24,7 @@ const DeniedPeople = "people_not_allowed"
 
 // peopleTools need Caller.SeesPeople, beside the write gate for the writes.
 var peopleTools = map[string]bool{
-	"list_people": true, "get_person": true, "create_person": true, "update_person": true, "link_task_to_person": true, "tie_people": true, "merge_people": true,
+	"list_people": true, "get_person": true, "create_person": true, "update_person": true, "link_task_to_person": true, "tie_people": true, "merge_people": true, "note_in_touch": true,
 }
 
 // SeesPeople reports whether the people tools are offered to this caller.
@@ -72,7 +72,7 @@ func personProps(extra map[string]any) map[string]any {
 		"lives_in": map[string]any{"type": "string", "maxLength": opsync.MaxPersonPlace, "description": "The town they live in, such as Lisbon, Portugal; empty clears it."},
 		"timezone": map[string]any{"type": "string", "maxLength": 64, "description": "Their IANA time zone, such as Europe/Lisbon; empty clears it."},
 		"details":  map[string]any{"type": "array", "maxItems": opsync.MaxPersonDetails, "items": detail, "description": "The user's own lines about them, such as shoe size; replaces the whole list."},
-		"heard_on": map[string]any{"type": []string{"string", "null"}, "description": "The day the user last heard from them, YYYY-MM-DD, not in the future."},
+		"heard_on": map[string]any{"type": []string{"string", "null"}, "description": "The day the user last heard from them, YYYY-MM-DD, not in the future. To say they were in touch, use note_in_touch instead: it keeps the days before."},
 		"every_days": map[string]any{"type": []string{"integer", "null"}, "minimum": 0, "maximum": persons.MaxEvery,
 			"description": "How often the user wants to hear from them, in days, whatever their circles say: 0 for never, null to go by the shortest rhythm of their circles."},
 		"quiet_until": map[string]any{"type": []string{"string", "null"}, "description": "A pause: nothing says it is time to hear from them before this day, YYYY-MM-DD; null ends it."},
@@ -113,7 +113,7 @@ func init() {
 	})
 	register(tool{
 		def: readDef("get_person", "Get a person",
-			"Get one person: how to reach them, what they are about, what to remember, where they live, the user's own details about them, what other people are to them, their circles, the day last heard from, how often to hear from them (every_days, 0 for no rhythm) and any pause (quiet_until), the days that matter (the next one first) and gift ideas, and the open tasks with them in three groups: waiting (the user waits on them), talk (to bring up when they next speak) and about (everything else). linked_from are the notes that link to them; a note links to a person with [name](?person=<id>)."+personNote,
+			"Get one person: how to reach them, what they are about, what to remember, where they live, the user's own details about them, what other people are to them, their circles, the day last heard from, history with the newest days in touch (how and what about, when the user said so), how often to hear from them (every_days, 0 for no rhythm) and any pause (quiet_until), the days that matter (the next one first) and gift ideas, and the open tasks with them in three groups: waiting (the user waits on them), talk (to bring up when they next speak) and about (everything else). linked_from are the notes that link to them; a note links to a person with [name](?person=<id>)."+personNote,
 			object([]string{"id"}, map[string]any{"id": personIDProp, "timezone": timezoneProp})),
 		readC: (*Registry).getPerson,
 	})
@@ -142,6 +142,16 @@ func init() {
 			}), false, true, []string{"kind"}, false)
 	}, plan: (*Registry).planTiePeople})
 	register(tool{def: func(Caller) Definition {
+		return writeDef("note_in_touch", "Note a day in touch",
+			"Note that the user was in touch with a person: the day, how, and in one line what about. It joins the person's history, and the newest day is when they were last in touch. Only what the user said; nothing is worked out from a calendar or a message."+personNote,
+			object([]string{"person_id"}, map[string]any{
+				"person_id": personIDProp,
+				"on":        map[string]any{"type": "string", "description": "The day, YYYY-MM-DD, not in the future; today when left out."},
+				"how":       howProp,
+				"what":      map[string]any{"type": "string", "maxLength": persons.MaxWhat, "description": "What it was about, in one line."},
+			}), false, true, []string{"what"}, false)
+	}, plan: (*Registry).planNoteInTouch})
+	register(tool{def: func(Caller) Definition {
 		return writeDef("merge_people", "Merge two people",
 			"Make two kept people who are the same one: keep_id keeps their name and takes what is kept about other_id, their tasks, ties and links in notes; other_id is gone. Only when the user says they are the same person."+personNote,
 			object([]string{"keep_id", "other_id"}, map[string]any{"keep_id": personIDProp, "other_id": personIDProp}), true, false, nil, false)
@@ -160,6 +170,7 @@ type personText struct {
 	LivesIn  string            `json:"lives_in,omitempty"`
 	Details  []json.RawMessage `json:"details,omitempty"`
 	Ties     []tieOut          `json:"ties,omitempty"`
+	History  []persons.Line    `json:"history,omitempty"`
 }
 
 // tieOut is what another person is to this one.
@@ -352,7 +363,7 @@ func undoShown(c Caller, b *persons.Book, entity string, cur opsync.Entity) bool
 			return false
 		}
 		id = cur.String("person_id")
-	case "person_link":
+	case "person_link", "person_touch":
 		id = cur.String("person_id")
 	case "person":
 	default:
@@ -462,6 +473,9 @@ func (r *Registry) getPerson(ctx context.Context, c Caller, a args) (map[string]
 	}
 	row := personRow(p, open, t, true)
 	row.Untrusted.Ties = tiesOut(b.Ties(ties, id), false)
+	if row.Untrusted.History, err = r.history(ctx, userID, p); err != nil {
+		return nil, err
+	}
 	out["person"], out["circles"] = row, t.out()
 	if _, out["linked_from"], err = r.noteLinks(ctx, c, notelinks.KindPerson, append([]string{id}, stringList(p, "merged_ids")...)...); err != nil {
 		return nil, err

@@ -8773,7 +8773,6 @@
   "In touch today": "I kontakt i dag",
   "In touch with {name}": "I kontakt med {name}",
   "In touch with {name} today": "I kontakt med {name} i dag",
-  "Last in touch": "Senast i kontakt",
   "New circle": "Ny krets",
   "No circles yet.": "Inga kretsar än.",
   "No rhythm": "Ingen rytm",
@@ -8906,5 +8905,12 @@
   "{n, plural, one {# time} other {# times}}": "{n, plural, one {# gång} other {# gånger}}",
   "{often} {when}, {end}": "{often} {when}, {end}",
   "{often}, {end}": "{often}, {end}",
-  "{ordinal, select, first {First} second {Second} third {Third} fourth {Fourth} other {Last}}": "{ordinal, select, first {Första} second {Andra} third {Tredje} fourth {Fjärde} other {Sista}}"
+  "{ordinal, select, first {First} second {Second} third {Third} fourth {Fourth} other {Last}}": "{ordinal, select, first {Första} second {Andra} third {Tredje} fourth {Fjärde} other {Sista}}",
+  "Did you meet?": "Träffades ni?",
+  "In person": "Personligen",
+  "Message": "Meddelande",
+  "Not noted": "Inte antecknat",
+  "Phone call": "Telefonsamtal",
+  "Pick today or a day before.": "Välj i dag eller en tidigare dag.",
+  "What about": "Om vad"
 }

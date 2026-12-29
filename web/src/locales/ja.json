@@ -8773,7 +8773,6 @@
   "In touch today": "今日連絡した",
   "In touch with {name}": "{name}さんと連絡しました",
   "In touch with {name} today": "今日{name}さんと連絡した",
-  "Last in touch": "最後の連絡",
   "New circle": "新しいサークル",
   "No circles yet.": "まだサークルはありません。",
   "No rhythm": "間隔なし",
@@ -8906,5 +8905,12 @@
   "{n, plural, one {# time} other {# times}}": "{n, plural, other {#回}}",
   "{often} {when}, {end}": "{often}、{when}、{end}",
   "{often}, {end}": "{often}、{end}",
-  "{ordinal, select, first {First} second {Second} third {Third} fourth {Fourth} other {Last}}": "{ordinal, select, first {第1} second {第2} third {第3} fourth {第4} other {最終}}"
+  "{ordinal, select, first {First} second {Second} third {Third} fourth {Fourth} other {Last}}": "{ordinal, select, first {第1} second {第2} third {第3} fourth {第4} other {最終}}",
+  "Did you meet?": "会いましたか？",
+  "In person": "対面",
+  "Message": "メッセージ",
+  "Not noted": "記録しませんでした",
+  "Phone call": "電話",
+  "Pick today or a day before.": "今日またはそれ以前の日を選んでください。",
+  "What about": "話したこと"
 }

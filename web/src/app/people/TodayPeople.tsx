@@ -12,14 +12,15 @@ import { t } from '../../lib/i18n'
 import { isHidden, useHiddenEvents } from '../../lib/hiddenEvents'
 import { useVisibleCalendarEvents } from '../../lib/liveData'
 import { NO_TASKS, useTasksOfEveryWorkspace } from '../../lib/liveTasks'
-import { useUserPrefsRow } from '../../lib/localData'
-import { heardFrom } from '../../lib/personActions'
-import { meetingsToday } from '../../lib/personMeetings'
+import { usePersonTouchRows, useUserPrefsRow } from '../../lib/localData'
+import { heardFrom, metIn, notMetIn } from '../../lib/personActions'
+import { meetingsOver, meetingsToday } from '../../lib/personMeetings'
 import type { Persons } from '../../lib/persons'
 import { todayEventsShown } from '../../lib/userPrefs'
 import { comingDates, MAX_DUE, type NextDate } from '../../lib/touch'
 import type { CalendarEvent, Person } from '../../lib/types'
-import { Icon, IconButton, Popover, Tooltip, type IconName } from '../../ui'
+import type { UndoableResult } from '../../lib/undoActions'
+import { Button, Icon, IconButton, Popover, Tooltip, type IconName } from '../../ui'
 import { act } from '../actionError'
 import { showUndoToast } from '../bulk/toastStore'
 import { eventTimeText } from '../CalendarEvents'
@@ -29,6 +30,7 @@ import { navigate } from '../router'
 import { useViewerZone } from '../useViews'
 import { Faces } from './EventFaces'
 import { PersonFace } from './PersonFace'
+import { LineForm } from './LineForm'
 import { usePersons, useTouch } from './usePeopleModel'
 import { dateLabel, yearsWords } from './words'
 
@@ -76,6 +78,54 @@ function Meetings({ persons, today }: { persons: Persons; today: string }) {
   )
 }
 
+const run = (p: Promise<UndoableResult>) => act(p.then((r) => { if (r.entry) showUndoToast(r.label, r.entry.id) }))
+
+/** A meeting that is over: Yes notes it, its name opens the line to write in, No asks no more. */
+function Over({ ev, day, time, people, today }: ReturnType<typeof meetingsOver>[number] & { today: string }) {
+  const [writing, setWriting] = useState(false)
+  const title = ev.summary || t('Busy')
+  const line = { on: day, how: 'met', what: ev.summary }
+  return (
+    <li data-today-over={ev.id} className={`${PILL} pe-1 max-md:py-1.5 max-md:pe-2`}>
+      <button type="button" aria-haspopup="dialog" onClick={() => setWriting(true)} className={`${HIT} gap-2 max-md:gap-3`}>
+        <Faces people={people} />
+        <span className="flex min-w-0 flex-1 items-baseline gap-2">
+          <span className="user-text min-w-0 truncate max-md:line-clamp-2 max-md:flex-1 max-md:whitespace-normal">{title}</span>
+          <span className="shrink-0 text-meta text-muted max-md:hidden">{day === today ? formatWallTime(time) : t('Yesterday')}</span>
+        </span>
+      </button>
+      <span className="relative z-1 flex">
+        <Button size="sm" variant="ghost" aria-label={`${t('Yes')}, ${title}`} onClick={() => run(metIn(ev, people, line))} className="rounded-full" data-today-met>{t('Yes')}</Button>
+        <Button size="sm" variant="ghost" aria-label={`${t('No')}, ${title}`} onClick={() => run(notMetIn(ev, people))} className="rounded-full" data-today-not-met>{t('No')}</Button>
+      </span>
+      {writing && <LineForm people={people} line={line} onSave={(next, chosen) => run(metIn(ev, chosen, next))} onClose={() => setWriting(false)} />}
+    </li>
+  )
+}
+
+/** The meetings with somebody you keep that are over, until you say whether you met (people-history D3). */
+function useMeetingsOver(persons: Persons, today: string) {
+  const { events } = useVisibleCalendarEvents()
+  const hidden = useHiddenEvents()
+  const touches = usePersonTouchRows()
+  const zone = useViewerZone()
+  const now = `${today}T${formatTime(useNowMinutes())}`
+  return useMemo(() => (touches ? meetingsOver(persons, events.filter((ev) => !isHidden(hidden, ev)), touches, now, zone) : []), [persons, events, hidden, touches, now, zone])
+}
+
+/** Asks about them; who is asked about here is not in In touch below as well. */
+function OverAndTouch({ persons, today }: { persons: Persons; today: string }) {
+  const over = useMeetingsOver(persons, today)
+  const asked = useMemo(() => new Set(over.flatMap((o) => o.people.map((p) => p.id))), [over])
+  return <>
+    {over.length > 0 && <section aria-label={t('Did you meet?')} className="mb-4 px-2 max-md:mb-3 max-md:px-0" data-today-meetings-over>
+      <h2 className={HEADING}>{t('Did you meet?')}</h2>
+      <ul className={LIST}>{over.map((o) => <Over key={o.ev.id} {...o} today={today} />)}</ul>
+    </section>}
+    <Touch persons={persons} today={today} asked={asked} />
+  </>
+}
+
 /** The first thing to talk about with someone, and how many more there are. */
 type Topic = { title: string; more: number; ago: string }
 
@@ -107,13 +157,13 @@ const dayWords = (d: NextDate) => (d.kind === 'birthday' ? yearsWords(d) || date
 
 export default function TodayPeople({ today }: { today: string }) {
   const persons = usePersons()
-  return persons ? <><Meetings persons={persons} today={today} /><Touch persons={persons} today={today} /></> : null
+  return persons ? <><Meetings persons={persons} today={today} /><OverAndTouch persons={persons} today={today} /></> : null
 }
 
-function Touch({ persons, today }: { persons: Persons; today: string }) {
+function Touch({ persons, today, asked }: { persons: Persons; today: string; asked: ReadonlySet<string> }) {
   const touch = useTouch(persons, today)
   const tasks = useTasksOfEveryWorkspace() ?? NO_TASKS
-  const due = useMemo(() => touch?.due.slice(0, MAX_DUE) ?? [], [touch])
+  const due = useMemo(() => touch?.due.filter((d) => !asked.has(d.person.id)).slice(0, MAX_DUE) ?? [], [touch, asked])
   const open = useMemo(() => persons.open(due.length ? tasks : NO_TASKS), [persons, due, tasks])
   if (!touch) return null
   const days = persons.people.flatMap((person) => comingDates(person, today).filter((d) => d.in === 0).map((d) => ({ person, d })))
@@ -128,7 +178,7 @@ function Touch({ persons, today }: { persons: Persons; today: string }) {
       <ul className={LIST}>
       {days.map(({ person, d }) => <Pill key={`${person.id}:${d.label}`} person={person} icon="gift" say={dayWords(d)} />)}
       {due.map(({ person, days, heard }) => (
-        <Pill key={person.id} person={person} say={heard ? agoWords(days) : ''} topic={topic(person.id, heard ? agoWords(days) : '')} onHeard={() => act(heardFrom(person).then((r) => { if (r.entry) showUndoToast(r.label, r.entry.id) }))} />
+        <Pill key={person.id} person={person} say={heard ? agoWords(days) : ''} topic={topic(person.id, heard ? agoWords(days) : '')} onHeard={() => run(heardFrom(person))} />
       ))}
       </ul>
     </section>
