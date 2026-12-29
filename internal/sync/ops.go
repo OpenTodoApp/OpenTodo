@@ -793,6 +793,10 @@ var Schema = map[string]map[string]Field{
 		"completed": {Kind: kString, Default: `""`},
 		// Keep completed tasks in place in the list: "on" or "off"; "" reads as off.
 		"completed_in_place": {Kind: kString, Default: `""`},
+		// Empty sections of the project's List (OpenSpec change hide-empty-sections):
+		// "hidden" hides the sections with nothing shown in them; "" or an unknown
+		// value reads as shown. Personal like the row, also on a shared project.
+		"empty_sections": {Kind: kString, Default: `""`},
 		// Notify me of changes (OpenSpec change shared-list-alerts, design D1):
 		// the server tells this user when someone else changes the tasks of this
 		// shared project. Personal like the row; missing reads as off.
