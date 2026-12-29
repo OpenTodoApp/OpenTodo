@@ -62,7 +62,7 @@ import { db, getMeta, setMeta, tableOf, useDatabase } from './db'
 import { currentKey, disableEncryption, enableEncryption, loadEncryptionState, UNDECRYPTABLE } from './e2ee'
 import { CONTENT_PREFIXES } from './e2eeEnvelope'
 import { catchUpEncryption, MIGRATION_ORDER, startMigration } from './e2eeSync'
-import { hlcReceive } from './hlc'
+import { hlcLast, hlcReceive } from './hlc'
 import { mutate, resetDeviceId } from './ops'
 import { syncNow } from './sync'
 import { ENTITIES } from './types'
@@ -278,7 +278,9 @@ describe('catch-up for accounts that turned encryption on with the older job', (
     // The older app encrypted the shared note's title: the other members could not read it.
     const key = (await currentKey())!
     const sealed = await encryptValue(key, 'note', 'ns', 'title', 'Team note')
-    server.log.push({ id: 'old-ns', entity: 'note', entityId: 'ns', field: 'title', value: sealed, ts: Date.now() + 1, device: 'old', seq: ++server.seq })
+    // Stamped after this device's clock, which a burst of ops can carry past Date.now():
+    // otherwise the local title wins last-writer-wins and the sealed one never lands.
+    server.log.push({ id: 'old-ns', entity: 'note', entityId: 'ns', field: 'title', value: sealed, ts: Math.max(Date.now(), hlcLast()) + 1, device: 'old', seq: ++server.seq })
     await syncNow()
     expect(isEnvelope(current('note', 'ns', 'title'))).toBe(true)
     await setMeta('e2ee.covered', ['project', 'label', 'section', 'view', 'field', 'task', 'comment', 'attachment', 'objective'])

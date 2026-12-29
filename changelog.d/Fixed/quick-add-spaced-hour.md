@@ -1,1 +1,0 @@
-- **Quick add reads a time written with spaces.** With French active, `Dentiste demain à 14 h 30` is due at 14:30, like `14h30`; it was due at 14:00 with "h 30" left in the title. Spanish, Portuguese and Catalan read it too.

@@ -1,1 +1,0 @@
-- **Archive a person, or note that they died.** An archived person leaves the lists, Orbit, Today and the pickers with everything kept, and comes back with one tap. The birthday of someone who has died no longer comes up. Also in `ot people archive`, `ot people edit --died`, the API and for AI apps.

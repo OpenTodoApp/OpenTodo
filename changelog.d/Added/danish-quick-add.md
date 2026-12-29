@@ -1,1 +1,0 @@
-- **Quick Add understands Danish.** Choose Dansk in Settings → Capture → Quick add to type dates, times, repeats, reminders and deadlines in Danish without changing the app language.

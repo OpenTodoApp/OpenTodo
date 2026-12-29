@@ -1,1 +1,0 @@
-- **Today no longer says nothing is due while habits are still to keep.** On Android, an otherwise empty Today showed "Nothing due today." above the Habits card; the empty line now waits until every habit is kept.

@@ -1,1 +1,0 @@
-- **Android: the row you drag is as tall as the row itself.** It could show as a large grey block with its text out of sight ([#3843](https://github.com/OpenTodoApp/OpenTodo/issues/3843)).
