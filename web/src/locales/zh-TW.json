@@ -7958,6 +7958,7 @@
   "{count} more overlapping items": "另有 {count} 個重疊項目",
   "{count} open tasks": "{count} 個未完成任務",
   "{count} passkeys": "{count} 組通行金鑰",
+  "{count} people match “{name}”": "{count} 位聯絡人符合「{name}」",
   "{count} projects match “{name}”": "{count} 個專案符合「{name}」",
   "{count} reminder(s)": "{count} 個提醒",
   "{count} selected": "已選取 {count} 項",

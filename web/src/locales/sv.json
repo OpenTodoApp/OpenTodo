@@ -7869,6 +7869,7 @@
   "{count} more overlapping items": "{count} fler överlappande objekt",
   "{count} open tasks": "{count} öppna uppgifter",
   "{count} passkeys": "{count} passkeys",
+  "{count} people match “{name}”": "{count} personer matchar ”{name}”",
   "{count} projects match “{name}”": "{count} projekt matchar ”{name}”",
   "{count} reminder(s)": "{count} påminnelse(r)",
   "{count} selected": "{count} markerade",

@@ -48,6 +48,7 @@ A person's page lists your open tasks with them, from every workspace:
 - In a task, choose the person under **Assignee → Not in the app**: the task waits on them. A new name typed there is added to People too.
 - In a task's menu, **Person…** puts it under **To do** on their page; choosing them again takes it off.
 - On their page, a task's menu moves it to another group or removes it from them.
+- In quick add, `&marta` links the new task to Marta, also in the Inbox. In a shared project a member with that name comes first and is assigned instead ([quick add](quick-add.md)).
 
 A task that already waits on a typed name appears on the page of the one person with that name or nickname. When two people share it, it appears on neither until you choose one.
 

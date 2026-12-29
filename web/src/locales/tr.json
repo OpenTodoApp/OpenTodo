@@ -7329,6 +7329,7 @@
   "{count} more overlapping items": "{count} çakışan öğe daha",
   "{count} open tasks": "{count} açık görev",
   "{count} passkeys": "{count} geçiş anahtarı",
+  "{count} people match “{name}”": "{count} kişi “{name}” ile eşleşiyor",
   "{count} projects match “{name}”": "{count} proje “{name}” ile eşleşiyor",
   "{count} reminder(s)": "{count} hatırlatıcı",
   "{count} selected": "{count} seçildi",

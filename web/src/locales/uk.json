@@ -8109,6 +8109,7 @@
   "{count} more overlapping items": "{count} більше перекриття елементи",
   "{count} open tasks": "{count} відкриті завдання",
   "{count} passkeys": "{count} ключі доступу",
+  "{count} people match “{name}”": "{count} людей відповідають «{name}»",
   "{count} projects match “{name}”": "{count} проєкти відповідають «{name}»",
   "{count} reminder(s)": "{count} нагадування(я)",
   "{count} selected": "{count} обрано",

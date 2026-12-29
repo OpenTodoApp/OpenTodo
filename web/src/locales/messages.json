@@ -15660,6 +15660,7 @@
     "web/src/app/ProjectsTable.tsx",
     "web/src/app/Sidebar.tsx",
     "web/src/app/SpaceSwitch.tsx",
+    "web/src/app/TokenSuggest.tsx",
     "web/src/app/UsersPanel.tsx",
     "web/src/app/palette/entries.ts",
     "web/src/app/people/CircleForm.tsx",
@@ -15725,6 +15726,7 @@
   ],
   "Person": [
     "web/src/app/FeedView.tsx",
+    "web/src/app/ParseChips.tsx",
     "web/src/app/ProjectActivity.tsx",
     "web/src/app/ShareDirectory.tsx",
     "web/src/app/WorkspaceActivity.tsx",
@@ -25460,6 +25462,7 @@
     "web/src/app/task-detail/TimeTab.tsx"
   ],
   "With {names}": [
+    "web/src/app/ParseChips.tsx",
     "web/src/app/people/TaskPeople.tsx",
     "web/src/app/surfaces/listParts.ts"
   ],
@@ -28863,6 +28866,9 @@
   ],
   "{count} passkeys": [
     "web/src/app/SecurityPanel.tsx"
+  ],
+  "{count} people match “{name}”": [
+    "web/src/app/ParseChips.tsx"
   ],
   "{count} projects match “{name}”": [
     "web/src/app/ParseChips.tsx"

@@ -6716,6 +6716,7 @@
   "{count} more overlapping items": "{count} weitere überlappende Einträge",
   "{count} open tasks": "{count} offene Aufgaben",
   "{count} passkeys": "{count} Passkeys",
+  "{count} people match “{name}”": "{count} Personen passen zu „{name}“",
   "{count} projects match “{name}”": "{count} Projekte passen zu „{name}“",
   "{count} reminder(s)": "{count} Erinnerung(en)",
   "{count} selected": "{count} ausgewählt",
