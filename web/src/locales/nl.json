@@ -2774,7 +2774,6 @@
   "Make {name} the default?": "{name} standaard maken?",
   "Make {name} the owner of “{project}”? You become an admin.": "{name} de eigenaar van “{project}” maken? Jij wordt beheerder.",
   "Make {name} the owner?": "{name} de eigenaar maken?",
-  "Manage": "Beheren",
   "Manage the custom fields of the current project: add, rename, reorder, delete": "De eigen velden van het huidige project beheren: toevoegen, hernoemen, herschikken, verwijderen",
   "Manage workspaces": "Werkruimtes beheren",
   "Manage…": "Beheren…",

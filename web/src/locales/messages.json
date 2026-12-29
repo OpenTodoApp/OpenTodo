@@ -1739,7 +1739,6 @@
     "web/src/app/UrgencyChip.tsx"
   ],
   "Agent": [
-    "web/src/app/AgentAccountsSection.tsx",
     "web/src/app/AssigneePicker.tsx"
   ],
   "Agent account created": [
@@ -4171,7 +4170,6 @@
     "web/src/app/SsoPanel.tsx"
   ],
   "Close": [
-    "web/src/app/AgentAccountsSection.tsx",
     "web/src/app/AppSignIn.tsx",
     "web/src/app/BackupsPanel.tsx",
     "web/src/app/CompleteLinkConfirm.tsx",
@@ -11490,9 +11488,6 @@
     "web/src/app/ShareDialog.tsx"
   ],
   "Making its token…": [
-    "web/src/app/AgentAccountsSection.tsx"
-  ],
-  "Manage": [
     "web/src/app/AgentAccountsSection.tsx"
   ],
   "Manage features": [

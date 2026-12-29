@@ -2867,7 +2867,6 @@
   "Make {name} the default?": "{name} varsayılan yapılsın mı?",
   "Make {name} the owner of “{project}”? You become an admin.": "{name} kişisi “{project}” projesinin sahibi yapılsın mı? Siz yönetici olursunuz.",
   "Make {name} the owner?": "{name} sahip yapılsın mı?",
-  "Manage": "Yönet",
   "Manage the custom fields of the current project: add, rename, reorder, delete": "Mevcut projenin özel alanlarını yönetin: ekle, yeniden adlandır, sırala, sil",
   "Manage workspaces": "Çalışma alanlarını yönet",
   "Manage…": "Yönet…",

@@ -2941,7 +2941,6 @@
   "Make {name} the default?": "Nastavit {name} jako výchozí?",
   "Make {name} the owner of “{project}”? You become an admin.": "Udělat {name} vlastníkem „{project}“? Ty se staneš správcem.",
   "Make {name} the owner?": "Udělat {name} vlastníkem?",
-  "Manage": "Spravovat",
   "Manage the custom fields of the current project: add, rename, reorder, delete": "Spravuj vlastní pole aktuálního projektu: přidat, přejmenovat, přeuspořádat, smazat",
   "Manage workspaces": "Spravovat pracovní prostory",
   "Manage…": "Spravovat…",

@@ -3078,7 +3078,6 @@
   "Make {name} the owner of “{project}”? You become an admin.": "將 {name} 設為「{project}」的擁有者？你將成為管理員。",
   "Make {name} the owner?": "將 {name} 設為擁有者？",
   "Making its token…": "正在建立權杖…",
-  "Manage": "管理",
   "Manage features": "管理功能",
   "Manage the custom fields of the current project: add, rename, reorder, delete": "管理目前專案的自訂欄位：新增、重新命名、排序、刪除",
   "Manage workspaces": "管理工作區",

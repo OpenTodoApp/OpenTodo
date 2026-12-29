@@ -3035,7 +3035,6 @@
   "Make {name} the owner of “{project}”? You become an admin.": "Göra {name} till ägare av ”{project}”? Du blir admin.",
   "Make {name} the owner?": "Göra {name} till ägare?",
   "Making its token…": "Skapar dess token…",
-  "Manage": "Hantera",
   "Manage features": "Hantera funktioner",
   "Manage the custom fields of the current project: add, rename, reorder, delete": "Hantera de anpassade fälten i det aktuella projektet: lägg till, byt namn, ändra ordning, ta bort",
   "Manage workspaces": "Hantera arbetsytor",

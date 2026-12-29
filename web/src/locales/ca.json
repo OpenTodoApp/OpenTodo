@@ -3077,7 +3077,6 @@
   "Make {name} the owner of “{project}”? You become an admin.": "Vols fer que {name} sigui propietari de «{project}»? Tu passaràs a ser administrador.",
   "Make {name} the owner?": "Vols fer que {name} sigui propietari?",
   "Making its token…": "S’està creant el token…",
-  "Manage": "Gestiona",
   "Manage features": "Gestiona les funcions",
   "Manage the custom fields of the current project: add, rename, reorder, delete": "Gestiona els camps personalitzats del projecte actual: afegeix, canvia el nom, reordena, suprimeix",
   "Manage workspaces": "Gestiona els espais de treball",
