@@ -4,12 +4,13 @@ import { formatShort, formatTime } from '../../lib/dates'
 import { clockOf, frameSourceRequest, frameTarget } from '../../lib/frames'
 import { t } from '../../lib/i18n'
 import { useLabels } from '../../lib/localData'
+import type { Task } from '../../lib/types'
 import { Button, ComboboxPanel, EmptyState, hueFor, Icon, Kbd, Popover, useMediaQuery, type IconName } from '../../ui'
 import { applyPanelWidth, closePanel, openPanel, panelOccupant, panelPage, PLAN_PANEL_WIDTH, SPLIT_QUERY, usePanelOccupantKey, watchPanelTaskId } from '../panel'
 import { PanelFrame } from '../PanelFrame'
 import { PanelResizeHandle } from '../sidePanel'
 import { useViewData } from '../useViews'
-import { planSourceGroups, planSources, planSourceTasks, readTray, resolveSource, saveTray, SECTORS_SOURCE, type PlanSource, type PlanSourceKind } from './planSource'
+import { planContext, planSourceGroups, planSources, planSourceTasks, readTray, resolveSource, saveTray, SECTORS_SOURCE, type PlanSource, type PlanSourceKind } from './planSource'
 import { useTimeSectors } from '../../lib/sectorPrefs'
 import { PlanGroups, PlanRow, SectorGroups } from './SectorGroups'
 import { readString, writeString } from '../../lib/deviceStorage'
@@ -157,6 +158,12 @@ export function PlanPanel() {
   const list = useMemo(() => planSourceTasks(chosen, { projects, labels, views, tasks, today: ctx.today, ctx }), [chosen, projects, labels, views, tasks, ctx])
   // A project keeps its sections and order, a saved view its grouping (plan-list-sections D1).
   const groups = useMemo(() => planSourceGroups(chosen, { projects, labels, views, tasks, today: ctx.today, ctx, sections: ctx.sections }), [chosen, projects, labels, views, tasks, ctx])
+  // Where each task comes from, under its title (#3890).
+  const contextOf = useMemo(() => {
+    const byProject = new Map(projects.map((p) => [p.id, p]))
+    const byTask = new Map(tasks.map((x) => [x.id, x]))
+    return (task: Task, nested = false) => planContext(task, { projects: byProject, tasks: byTask, source: chosen, nested })
+  }, [projects, tasks, chosen])
   const group: Record<PlanSourceKind, string> = { list: t('Lists'), project: t('Projects'), label: t('Labels'), view: t('Saved views') }
   // Plan from this frame (calendar-frames D4): the frame's source when it exists, the
   // current one otherwise; the frame's occurrence is the placement target while open.
@@ -213,12 +220,12 @@ export function PlanPanel() {
         </p>
       )}
       {chosen.key === SECTORS_SOURCE ? <SectorGroups tasks={tasks} projects={projects} sections={ctx.sections ?? []} today={ctx.today} actions={current} /> : groups ? (
-        <PlanGroups groups={groups} actions={current} />
+        <PlanGroups groups={groups} actions={current} contextOf={contextOf} />
       ) : (
         <ul className="space-y-0.5" aria-label={t('Tasks to plan')}>
           {/* The empty-state pattern with the sentence the panel needs (ux-audit-three-widths F2, F13). */}
           {list.length === 0 && <li><EmptyState compact title={t('Every task of these days is placed.')} /></li>}
-          {list.map((task) => <li key={task.id}><PlanRow task={task} actions={current} /></li>)}
+          {list.map((task) => <li key={task.id}><PlanRow task={task} actions={current} context={contextOf(task)} /></li>)}
         </ul>
       )}
     </PanelFrame>
