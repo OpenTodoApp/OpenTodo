@@ -1,1 +1,0 @@
-- **A project's notes on its page.** The notes you put in a project are listed under its tasks, with **Make task** in each one's menu, and Notes narrowed to a project links to its open tasks.

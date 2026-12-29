@@ -1,1 +1,0 @@
-- **A repeating task's "This occurrence" page no longer scrolls sideways on a phone.** The hidden Copy note button sat past the page's edge and widened it; it now stays inside the note's corner until the keyboard reaches it.

@@ -1,1 +1,0 @@
-- **One-line previews no longer show Markdown signs.** A task in the command palette, a mention in the bell, ntfy and Telegram, and a project's note on top of a list in the phone apps read as plain text.

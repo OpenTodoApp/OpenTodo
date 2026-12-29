@@ -1,1 +1,0 @@
-- **Completed repeating tasks free their place in today’s focus.** You can add another task in Three tasks or Bento after completing a repeating task, without being told the focus is still full.

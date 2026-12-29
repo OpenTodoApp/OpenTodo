@@ -1,1 +1,0 @@
-- **People reads as one place.** A person's page starts with when you were last in touch, what to remember and the days that come up; on a phone a line under the name says the short of it. Orbit spreads people around you, and the same amber marks who you have not heard from for longer than you wanted.

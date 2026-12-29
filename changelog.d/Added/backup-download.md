@@ -1,1 +1,0 @@
-- **Download a backup from the browser.** Settings → Server → Backups has a Download a backup card: the owner saves the whole server as one archive, the same file a scheduled backup writes, to restore here or on another server. It is encrypted with the backup passphrase when there is one, asks for a recent sign-in, and is recorded in the audit log.
