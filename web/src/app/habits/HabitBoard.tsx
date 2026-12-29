@@ -110,7 +110,7 @@ function BoardRow({ series, rows, today, opts, hue, group, place, drop, onDrag }
     act(check === 'kept' || !e.shiftKey ? onCheck(series, check, today) : checkInWithUndo(series.id, true))
   }
   return (
-    <li tabIndex={0} onKeyDown={onKey} data-hue={hue} data-habit-row={series.id} data-board-row={series.id}
+    <li tabIndex={0} onKeyDown={onKey} data-hue={hue} data-habit-row={series.id} data-board-row={series.id} data-drag-id="habit-row"
       data-drop-target={onDrag ? `habit:${group}:${series.id}` : undefined} onPointerDown={onDrag ? (e) => onDrag(e, series) : undefined}
       className="group relative rounded-control focus-visible:outline-2 focus-visible:outline-focus">
       {drop?.id === series.id && <span aria-hidden="true" data-habit-drop={drop.zone} className={`pointer-events-none absolute inset-x-1 h-0.5 rounded-control bg-accent ${drop.zone === 'before' ? '-top-px' : '-bottom-px'}`} />}
