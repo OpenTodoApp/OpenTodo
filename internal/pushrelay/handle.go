@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"strings"
 	"time"
 
@@ -115,12 +116,15 @@ func ParseKeyring(data []byte) (*Keyring, error) {
 	if err := dec.Decode(&rows); err != nil {
 		return nil, fmt.Errorf("pushrelay: sealing keys file: %w", err)
 	}
+	if _, err := dec.Token(); !errors.Is(err, io.EOF) {
+		return nil, errors.New("pushrelay: sealing keys file: more than one JSON value")
+	}
 	keys := make([]SealKey, 0, len(rows))
 	for i, r := range rows {
 		if r.ID == nil || *r.ID < 0 || *r.ID > 255 {
 			return nil, fmt.Errorf("pushrelay: sealing key %d: id must be 0 to 255", i)
 		}
-		b, err := base64.RawURLEncoding.DecodeString(strings.TrimRight(r.Key, "="))
+		b, err := decodeB64(strings.TrimRight(r.Key, "="))
 		if err != nil || len(b) != chacha20poly1305.KeySize {
 			return nil, fmt.Errorf("pushrelay: sealing key %d: key must be base64url of 32 bytes", *r.ID)
 		}
@@ -152,6 +156,15 @@ func (k *Keyring) Seal(d Device) (string, error) {
 	return handlePrefix + base64.RawURLEncoding.EncodeToString(out), nil
 }
 
+// decodeB64 reads unpadded base64url in its one canonical spelling:
+// encoding/base64 alone skips line breaks and stray trailing bits.
+func decodeB64(s string) ([]byte, error) {
+	if strings.ContainsAny(s, "\r\n") {
+		return nil, errors.New("line break in base64url")
+	}
+	return base64.RawURLEncoding.Strict().DecodeString(s)
+}
+
 // Open reads a handle. It does not check expiry: the caller does, after the
 // signature, so an expired handle is told apart only by its own key's holder.
 func (k *Keyring) Open(h string) (Device, error) {
@@ -159,7 +172,7 @@ func (k *Keyring) Open(h string) (Device, error) {
 	if !ok || len(h) > maxHandleLen {
 		return Device{}, ErrHandle
 	}
-	raw, err := base64.RawURLEncoding.DecodeString(rest)
+	raw, err := decodeB64(rest)
 	if err != nil || len(raw) < 1+chacha20poly1305.NonceSizeX {
 		return Device{}, ErrHandle
 	}

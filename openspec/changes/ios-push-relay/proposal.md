@@ -30,7 +30,7 @@ The owner decided on 2026-11-24 (in chat, after the discussion on #1377): **a re
 - **Privacy, stated in the docs.**
   - The relay sees the server's address, an opaque handle, a kind and a time.
   - Apple sees the device token, the time and an empty payload.
-  - The relay logs no address, token or handle. It keeps hourly counters only, in memory.
+  - The relay logs no address, token or handle. It keeps daily counters only, in memory.
 - **The threat model** gains a profile for a malicious or compromised relay, a profile for a relay abuser, and a component entry for the relay.
 - **Release.** The relay is released as its own signed container image (`ghcr.io/opentodoapp/opentodo-push-relay`) from the same tags as the app. The project deploys it at an address the owner chooses.
 
