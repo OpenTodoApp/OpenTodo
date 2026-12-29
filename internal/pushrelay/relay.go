@@ -2,8 +2,8 @@ package pushrelay
 
 import (
 	"bytes"
+	"context"
 	"crypto/rand"
-	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -11,10 +11,12 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
@@ -26,6 +28,9 @@ type Options struct {
 	// ClientIP is the caller's address for the per-address limits; the
 	// connection's remote address when nil.
 	ClientIP func(*http.Request) string
+	// Development also accepts tokens of Apple's development environment. Off,
+	// they are refused: a production key cannot push to them.
+	Development bool
 	// Log receives error classes only, never request data (discarded when nil).
 	Log *slog.Logger
 }
@@ -40,16 +45,21 @@ type Relay struct {
 	// Separate LRUs (design D6): address counters are created for any request,
 	// even garbage, so they live apart and can never evict a device's counters,
 	// which are only created after a valid signature, and are never evicted:
-	// while the device LRU is full, a device without counters is refused until
-	// the UTC day ends (takeNoEvict).
-	addrLim, devLim, instLim *limiter
-	stats                    *Stats
-	mux                      *http.ServeMux
+	// while the device LRU is full, a device without counters is refused.
+	// deadLim remembers tokens Apple refused, so that they reach Apple once an
+	// hour and hold no device counter.
+	addrLim, devLim, deadLim, instLim *limiter
+	development                       bool
+	apple                             appleHealth
+	delivered                         atomic.Bool // Apple took a push since the start
+	stats                             *Stats
+	mux                               *http.ServeMux
 }
 
 // New builds a relay.
 func New(o Options) *Relay {
-	r := &Relay{keys: o.Keys, apns: o.APNs, now: o.Now, ip: o.ClientIP, log: o.Log, addrLim: newLimiter(LRUKeys), devLim: newLimiter(LRUKeys), instLim: newLimiter(1), stats: &Stats{}}
+	r := &Relay{keys: o.Keys, apns: o.APNs, now: o.Now, ip: o.ClientIP, log: o.Log, addrLim: newLimiter(LRUKeys), devLim: newKeepLimiter(LRUKeys), deadLim: newLimiter(LRUKeys), instLim: newLimiter(1),
+		development: o.Development, stats: &Stats{}}
 	if r.now == nil {
 		r.now = time.Now
 	}
@@ -75,7 +85,7 @@ func RemoteIP(r *http.Request) string {
 	return host
 }
 
-// Stats are the relay's hourly counters.
+// Stats are the relay's daily counters.
 func (r *Relay) Stats() *Stats { return r.stats }
 
 // ServeHTTP answers the three routes, 404 and 405 for anything else, and
@@ -119,23 +129,80 @@ func (r *Relay) refuse(w http.ResponseWriter, limit string, retryAfter int64) {
 	writeErr(w, http.StatusTooManyRequests, CodeLimit)
 }
 
-// readStrict decodes exactly one JSON object of at most MaxBody bytes with no
-// unknown field.
-func readStrict(w http.ResponseWriter, req *http.Request, v any) bool {
+// readStrict decodes exactly one JSON object of at most MaxBody bytes whose
+// fields are fields, spelled exactly so and each at most once: encoding/json
+// alone ignores case and keeps the last of two.
+func readStrict(w http.ResponseWriter, req *http.Request, v any, fields ...string) bool {
 	body, err := io.ReadAll(http.MaxBytesReader(w, req.Body, MaxBody))
 	if err != nil {
 		return false
 	}
 	dec := json.NewDecoder(bytes.NewReader(body))
-	dec.DisallowUnknownFields()
-	if dec.Decode(v) != nil {
+	if t, err := dec.Token(); err != nil || t != json.Delim('{') {
 		return false
 	}
-	_, err = dec.Token()
-	return errors.Is(err, io.EOF)
+	seen := map[string]bool{}
+	for dec.More() {
+		t, err := dec.Token()
+		name, ok := t.(string)
+		if err != nil || !ok || seen[name] || !slices.Contains(fields, name) {
+			return false
+		}
+		seen[name] = true
+		var value json.RawMessage
+		if dec.Decode(&value) != nil {
+			return false
+		}
+	}
+	if _, err := dec.Token(); err != nil { // the closing brace
+		return false
+	}
+	if _, err := dec.Token(); !errors.Is(err, io.EOF) {
+		return false
+	}
+	return json.Unmarshal(body, v) == nil
+}
+
+// appleHealth follows whether Apple takes the relay's pushes at all.
+type appleHealth struct {
+	mu     sync.Mutex
+	failed int // pushes in a row that failed for a reason of the relay's or Apple's own
+	last   time.Time
+}
+
+const (
+	unhealthyAfter = 5
+	// unhealthyFor: without a new failure, old ones say nothing about now.
+	unhealthyFor = 15 * time.Minute
+)
+
+// note records one push and reports whether the relay just became unhealthy.
+func (h *appleHealth) note(now time.Time, ok bool) bool {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if ok {
+		h.failed = 0
+		return false
+	}
+	if now.Sub(h.last) > unhealthyFor {
+		h.failed = 0
+	}
+	h.failed++
+	h.last = now
+	return h.failed == unhealthyAfter
+}
+
+func (h *appleHealth) ok(now time.Time) bool {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	return h.failed < unhealthyAfter || now.Sub(h.last) > unhealthyFor
 }
 
 func (r *Relay) handleHealth(w http.ResponseWriter, _ *http.Request) {
+	if !r.apple.ok(r.now()) {
+		writeErr(w, http.StatusBadGateway, CodeAPNs)
+		return
+	}
 	writeJSON(w, http.StatusOK, map[string]int{"protocol": Protocol})
 }
 
@@ -146,26 +213,25 @@ type registerIn struct {
 }
 
 func (r *Relay) handleRegister(w http.ResponseWriter, req *http.Request) {
-	now := r.now()
-	if name, after := r.addrLim.take(now, "ra", addressKey(r.ip(req)), registerAddrWindows); name != "" {
+	if _, name, after := r.addrLim.take(r.now(), addressSlots("ra", r.ip(req), registerAddrWindows)...); name != "" {
 		r.refuse(w, name, after)
 		return
 	}
 	var in registerIn
-	if !readStrict(w, req, &in) || in.Token == nil || in.Environment == nil || in.WakeKey == nil {
+	if !readStrict(w, req, &in, "token", "environment", "wakeKey") || in.Token == nil || in.Environment == nil || in.WakeKey == nil {
 		r.stats.Add("register.invalid")
 		writeErr(w, http.StatusBadRequest, CodeInvalid)
 		return
 	}
 	tok, tokErr := decodeToken(*in.Token)
 	env, envOK := ParseEnvironment(*in.Environment)
-	key, keyErr := base64.RawURLEncoding.DecodeString(*in.WakeKey)
-	if tokErr != nil || !envOK || keyErr != nil || len(key) != WakeKeySize {
+	key, keyErr := decodeB64(*in.WakeKey)
+	if tokErr != nil || !envOK || (env == Development && !r.development) || keyErr != nil || len(key) != WakeKeySize {
 		r.stats.Add("register.invalid")
 		writeErr(w, http.StatusBadRequest, CodeInvalid)
 		return
 	}
-	d := Device{Token: tok, Env: env, WakeKey: key, IssuedAt: time.Unix(now.Unix(), 0)}
+	d := Device{Token: tok, Env: env, WakeKey: key, IssuedAt: time.Unix(r.now().Unix(), 0)}
 	h, err := r.keys.Seal(d)
 	if err != nil {
 		r.log.Error("relay error", "class", "seal")
@@ -193,22 +259,25 @@ type wakeIn struct {
 
 func (r *Relay) handleWake(w http.ResponseWriter, req *http.Request) {
 	now := r.now()
-	if name, after := r.addrLim.take(now, "wa", addressKey(r.ip(req)), wakeAddrWindows); name != "" {
+	if _, name, after := r.addrLim.take(now, addressSlots("wa", r.ip(req), wakeAddrWindows)...); name != "" {
 		r.refuse(w, name, after)
 		return
 	}
 	var in wakeIn
-	if !readStrict(w, req, &in) || in.Handle == nil || in.Kind == nil || in.TS == nil || in.Sig == nil ||
+	if !readStrict(w, req, &in, "handle", "kind", "ts", "sig") || in.Handle == nil || in.Kind == nil || in.TS == nil || in.Sig == nil ||
 		(*in.Kind != KindRefresh && *in.Kind != KindDue) {
 		r.stats.Add("wake.invalid")
 		writeErr(w, http.StatusBadRequest, CodeInvalid)
 		return
 	}
 	kind := *in.Kind
-	// A forged handle, an unknown key, a wrong signature and a stale time are
-	// one answer: the relay is no oracle (design D4).
+	// Again: the body may have taken its time, and the limits count now.
+	now = r.now()
+	// A forged handle, an unknown key, a wrong signature, a stale time, an
+	// issue time ahead of the clock and an environment that is off are one
+	// answer: the relay is no oracle (design D4).
 	d, err := r.keys.Open(*in.Handle)
-	if err != nil || !verifyWake(d, kind, *in.TS, *in.Handle, *in.Sig, now) {
+	if err != nil || !verifyWake(d, kind, *in.TS, *in.Handle, *in.Sig, now) || d.IssuedAt.Sub(now) > SignatureWindow || (d.Env == Development && !r.development) {
 		r.stats.Add("wake." + kind + ".signature")
 		writeErr(w, http.StatusUnauthorized, CodeSignature)
 		return
@@ -218,8 +287,10 @@ func (r *Relay) handleWake(w http.ResponseWriter, req *http.Request) {
 		writeErr(w, http.StatusGone, CodeExpired)
 		return
 	}
-	if name, after := r.instLim.take(now, "instance", nil, instanceWindows); name != "" {
-		r.refuse(w, name, after)
+	dead := slot{"x" + d.Env.String(), d.Token, deadWindows}
+	if r.deadLim.full(now, dead) {
+		r.stats.Add("wake." + kind + ".gone")
+		writeErr(w, http.StatusGone, CodeGone)
 		return
 	}
 	ws := refreshWindows
@@ -227,20 +298,51 @@ func (r *Relay) handleWake(w http.ResponseWriter, req *http.Request) {
 		ws = dueWindows
 	}
 	// Keyed by the token, not the handle: the caps follow the phone across
-	// registrations by anyone (design D6).
-	if name, after := r.devLim.takeNoEvict(now, "d"+kind, d.Token, ws); name != "" {
+	// registrations by anyone (design D6). Before the instance's limit, which
+	// counts only pushes that go to Apple: a capped phone must not use it up.
+	dev, name, after := r.devLim.take(now, slot{"d" + kind, d.Token, ws})
+	if name != "" {
 		r.refuse(w, name, after)
 		return
 	}
-	switch out, reason := r.apns.Send(req.Context(), d, kind); out {
+	if _, name, after := r.instLim.take(now, slot{"instance", nil, instanceWindows}); name != "" {
+		dev.giveBack()
+		r.refuse(w, name, after)
+		return
+	}
+	// Without the caller's cancellation: hanging up must not reset a push that
+	// is on its way. Send has its own timeout.
+	out, reason := r.apns.Send(context.WithoutCancel(req.Context()), d, kind)
+	if out == Dead && reason == reasonTopic && !r.delivered.Load() {
+		// Every phone looks like this when the relay's topic is wrong: do not
+		// make the servers forget them before the topic has worked once.
+		out = Transient
+	}
+	// A refused token shows that Apple takes the relay's key, and a throttled
+	// one says nothing about it.
+	if reason != reasonThrottled && r.apple.note(r.now(), out == Delivered || out == Dead) {
+		r.log.Error("relay error", "class", "apns refuses or is unreachable")
+	}
+	switch out {
 	case Delivered:
+		r.delivered.Store(true)
 		r.stats.Add("wake." + kind + ".sent")
 		w.WriteHeader(http.StatusAccepted)
 	case Dead:
+		// Only tokens Apple knows hold device counters, so invented ones cannot
+		// fill them.
+		dev.giveBack()
+		_, _, _ = r.deadLim.take(r.now(), dead)
 		r.stats.Add("wake." + kind + ".gone")
 		r.stats.Add("apns." + reason)
 		writeErr(w, http.StatusGone, CodeGone)
 	default:
+		// Certainly not delivered: the retry must not find the phone's cap used
+		// up. A push Apple may have, or that it refused because the phone gets
+		// too many, stays counted.
+		if out == Transient && reason != reasonThrottled {
+			dev.giveBack()
+		}
 		r.stats.Add("wake." + kind + ".failed")
 		r.stats.Add("apns." + reason)
 		writeErr(w, http.StatusBadGateway, CodeAPNs)
