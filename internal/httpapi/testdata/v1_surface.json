@@ -5941,6 +5941,17 @@
         "200"
       ]
     },
+    "GET /api/v1/agents/{id}/workspaces/{workspaceId}/access": {
+      "policy": "signed-in.full-tokens",
+      "response": {
+        "allProjects": "boolean",
+        "leftOut": "array",
+        "workspaceId": "string"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
     "GET /api/v1/app-passwords": {
       "policy": "signed-in",
       "response": {
@@ -15018,6 +15029,17 @@
         "200"
       ]
     },
+    "PUT /api/v1/agents/{id}/workspaces/{workspaceId}/access": {
+      "policy": "signed-in.full-tokens",
+      "response": {
+        "allProjects": "boolean",
+        "leftOut": "array",
+        "workspaceId": "string"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
     "PUT /api/v1/apps/self": {
       "policy": "signed-in",
       "request": {
@@ -15328,6 +15350,15 @@
       "response": {
         "inherited_from": "any",
         "kept_away": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
+    "PUT /api/v1/projects/{id}/agents/{agentId}/left-out": {
+      "policy": "signed-in.full-tokens",
+      "response": {
+        "leftOut": "boolean"
       },
       "statuses": [
         "200"

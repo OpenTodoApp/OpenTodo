@@ -41,6 +41,13 @@ func (s *Server) registerMCPRoutes(mux *routes) {
 		Now:      s.now,
 		// find_free_time counts the calendar's events (assistant-time-blocks D1).
 		Events: s.freeTimeEvents,
+		// A project an AI app creates or moves reaches agents with workspace
+		// access (agent-project-access).
+		Applied: func(ctx context.Context, uid string, ops []opsync.Op) {
+			if touchesProjects(ops) {
+				s.reconcileAgentAccess(ctx, uid)
+			}
+		},
 		// Relative reminders follow a new due date (deadline reminders a new
 		// deadline), as for a REST write, and a task that gets a due date gets
 		// the person's default reminder (default-reminders D6).

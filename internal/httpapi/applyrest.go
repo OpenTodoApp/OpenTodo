@@ -19,6 +19,9 @@ func (s *Server) applyAs(ctx context.Context, uid, device string, ops []opsync.O
 	res, err := s.sync.ApplyStrict(ctx, uid, ops)
 	if err == nil && res.Applied > 0 {
 		s.sync.NotifyApplied(res, device)
+		if touchesProjects(ops) {
+			s.reconcileAgentAccess(ctx, uid)
+		}
 	}
 	return res, err
 }
