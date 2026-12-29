@@ -26,9 +26,9 @@ const (
 	MaxPersonDetails  = 30
 	MaxPersonPlace    = 120
 	// MaxPersonPicture is the longest photo or cover in bytes, as a data URL or
-	// its ciphertext (person-pictures D1): the device shrinks a picture well
-	// under it, so a sync request of the 2 MB a client sends holds a dozen.
-	MaxPersonPicture = 192 << 10
+	// its ciphertext (person-pictures D1): any op value's limit, which the device
+	// keeps under by shrinking the picture.
+	MaxPersonPicture = MaxValueBytes - 2
 	// MaxPersonCard bounds, in bytes, what a contacts app keeps in a person: below
 	// what a write may hold, with room for its encryption.
 	MaxPersonCard = 32_000
@@ -210,7 +210,8 @@ func checkPersonPicture(raw json.RawMessage) error {
 	}
 	for _, prefix := range []string{"data:image/jpeg;base64,", "data:image/webp;base64,"} {
 		if data, ok := strings.CutPrefix(v, prefix); ok {
-			if _, err := base64.StdEncoding.DecodeString(data); err == nil && data != "" {
+			// DecodeString skips line breaks; a picture has none, as the app reads it.
+			if _, err := base64.StdEncoding.DecodeString(data); err == nil && data != "" && !strings.ContainsAny(data, "\r\n") {
 				return nil
 			}
 		}
