@@ -13422,6 +13422,9 @@
                   "person_ties": [
                     {}
                   ],
+                  "person_touches": [
+                    {}
+                  ],
                   "places": [
                     {}
                   ],
@@ -13553,6 +13556,12 @@
                       },
                       "type": "array"
                     },
+                    "person_touches": {
+                      "items": {
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
                     "places": {
                       "items": {
                         "type": "object"
@@ -13621,6 +13630,7 @@
                     "people",
                     "person_links",
                     "person_ties",
+                    "person_touches",
                     "places",
                     "project_prefs",
                     "resurface",
