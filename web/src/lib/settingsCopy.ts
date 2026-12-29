@@ -1228,8 +1228,13 @@ export const SHOWN_LINES: ReadonlySet<string> = new Set([
   'profile.picture', 'session.device', 'session.everywhere', 'password', 'location-reminders',
   'workspace-danger.transfer', 'workspace-danger.delete', 'workspace-danger.leave',
   'e2ee', 'email-inbox.address', 'backup-download.archive', 'server-archive.archive', 'outgoing-email.server',
+  'assistants.relay', 'assistants.relayConfirmReads', 'e2ee.routines',
   // A rule the label cannot carry.
-  'date-time.dayStart',
+  'date-time.dayStart', 'branding.name', 'branding.logo',
+  // How to use it: the syntax, the drag, the shortcut.
+  'quick-add.parse', 'capture.bookmarklet', 'data.import',
+  // A value: the domain passkeys are tied to.
+  'security.count',
 ])
 export function lineShown(id: string, row?: string, text?: CopyText): boolean {
   if (SHOWN_CARDS.has(id) || (text !== undefined && typeof text !== 'string')) return true

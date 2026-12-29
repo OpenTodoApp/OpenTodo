@@ -3077,7 +3077,6 @@
   "Make {name} the owner of “{project}”? You become an admin.": "Vols fer que {name} sigui propietari de «{project}»? Tu passaràs a ser administrador.",
   "Make {name} the owner?": "Vols fer que {name} sigui propietari?",
   "Making its token…": "S’està creant el token…",
-  "Manage": "Gestiona",
   "Manage features": "Gestiona les funcions",
   "Manage the custom fields of the current project: add, rename, reorder, delete": "Gestiona els camps personalitzats del projecte actual: afegeix, canvia el nom, reordena, suprimeix",
   "Manage workspaces": "Gestiona els espais de treball",
@@ -3847,6 +3846,7 @@
   "On pace": "Al ritme",
   "On the Habits screen: check in the focused habit": "A la pantalla Hàbits: registra l’hàbit amb el focus",
   "On the Habits screen: log the tiny version of the focused habit": "A la pantalla Hàbits: registra la versió mínima de l’hàbit amb el focus",
+  "On the Habits screen: move the focused habit one place up / down within its part of the day": "A la pantalla Hàbits: mou l’hàbit enfocat un lloc amunt / avall dins la seva part del dia",
   "On the Habits screen: open the focused habit's page": "A la pantalla Hàbits: obre la pàgina de l’hàbit amb el focus",
   "On the Notes page: focus the search field, which finds notes by every word": "A la pàgina Notes: ves al camp de cerca, que troba notes per qualsevol paraula",
   "On the Notes page: make a task from the focused note, which stays": "A la pàgina Notes: crea una tasca a partir de la nota amb el focus, que es manté",
@@ -8843,5 +8843,7 @@
   "Add reminders": "Afegeix recordatoris",
   "Add your default reminder to this import?": "Vols afegir el teu recordatori per defecte a aquesta importació?",
   "Its open tasks with a date and no reminder get one. Reminders whose time has passed send no notification.": "Les seves tasques obertes amb data i sense recordatori en reben un. Els recordatoris amb l’hora ja passada no envien cap notificació.",
-  "{n, plural, =0 {Every task already has its reminders.} one {# task got your default reminder.} other {# tasks got your default reminder.}}": "{n, plural, =0 {Cada tasca ja té els seus recordatoris.} one {# tasca ha rebut el teu recordatori per defecte.} other {# tasques han rebut el teu recordatori per defecte.}}"
+  "{n, plural, =0 {Every task already has its reminders.} one {# task got your default reminder.} other {# tasks got your default reminder.}}": "{n, plural, =0 {Cada tasca ja té els seus recordatoris.} one {# tasca ha rebut el teu recordatori per defecte.} other {# tasques han rebut el teu recordatori per defecte.}}",
+  "Nothing is written to this account, so a read-only app password is enough.": "No s’escriu res en aquest compte, així que n’hi ha prou amb una contrasenya d’aplicació només de lectura.",
+  "Only shows calendars · {n, plural, one {# calendar shown} other {# calendars shown}}": "Només mostra calendaris · {n, plural, one {# calendari visible} other {# calendaris visibles}}"
 }

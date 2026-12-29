@@ -2748,7 +2748,6 @@
   "Make {name} the default?": "Tornar {name} o tema predefinido?",
   "Make {name} the owner of “{project}”? You become an admin.": "Tornar {name} proprietário de “{project}”? Você passa a ser admin.",
   "Make {name} the owner?": "Tornar {name} proprietário?",
-  "Manage": "Gerir",
   "Manage the custom fields of the current project: add, rename, reorder, delete": "Gerenciar os campos personalizados do projeto atual: adicionar, renomear, reordenar, excluir",
   "Manage workspaces": "Gerir espaços de trabalho",
   "Manage…": "Gerir…",
@@ -3366,6 +3365,7 @@
   "On macOS, check System Settings → Notifications → your browser (allow notifications, banners or alerts), and Focus.": "No macOS, verifique Ajustes do Sistema → Notificações → seu navegador (permitir notificações, faixas ou alertas) e Foco.",
   "On the Habits screen: check in the focused habit": "No ecrã Hábitos: marcar o hábito em foco",
   "On the Habits screen: log the tiny version of the focused habit": "No ecrã Hábitos: registar a versão mínima do hábito em foco",
+  "On the Habits screen: move the focused habit one place up / down within its part of the day": "No ecrã Hábitos: mover o hábito em foco um lugar para cima / para baixo dentro da sua parte do dia",
   "On the Habits screen: open the focused habit's page": "No ecrã Hábitos: abrir a página do hábito em foco",
   "On the Notes page: focus the search field, which finds notes by every word": "Na página Notas: ir para o campo de pesquisa, que encontra notas por cada palavra",
   "On the Notes page: start a new note": "Na página Notas: começar uma nota nova",
@@ -8843,5 +8843,7 @@
   "Add reminders": "Adicionar lembretes",
   "Add your default reminder to this import?": "Adicionar o seu lembrete padrão a esta importação?",
   "Its open tasks with a date and no reminder get one. Reminders whose time has passed send no notification.": "As suas tarefas abertas com data e sem lembrete recebem um. Lembretes cuja hora já passou não enviam notificação.",
-  "{n, plural, =0 {Every task already has its reminders.} one {# task got your default reminder.} other {# tasks got your default reminder.}}": "{n, plural, =0 {Todas as tarefas já têm os seus lembretes.} one {# tarefa recebeu o seu lembrete padrão.} other {# tarefas receberam o seu lembrete padrão.}}"
+  "{n, plural, =0 {Every task already has its reminders.} one {# task got your default reminder.} other {# tasks got your default reminder.}}": "{n, plural, =0 {Todas as tarefas já têm os seus lembretes.} one {# tarefa recebeu o seu lembrete padrão.} other {# tarefas receberam o seu lembrete padrão.}}",
+  "Nothing is written to this account, so a read-only app password is enough.": "Nada é escrito nesta conta, por isso basta uma palavra-passe de aplicação só de leitura.",
+  "Only shows calendars · {n, plural, one {# calendar shown} other {# calendars shown}}": "Só mostra calendários · {n, plural, one {# calendário mostrado} other {# calendários mostrados}}"
 }

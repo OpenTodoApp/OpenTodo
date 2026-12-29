@@ -3144,7 +3144,6 @@
   "Make {name} the owner of “{project}”? You become an admin.": "Зробити {name} власником «{project}»? Ви стаєте адміністратором.",
   "Make {name} the owner?": "Зробити {name} власником?",
   "Making its token…": "Створення токена…",
-  "Manage": "Керування",
   "Manage features": "Керування функціями",
   "Manage the custom fields of the current project: add, rename, reorder, delete": "Керування користувацькими полями поточного проєкту: додавання, перейменування, зміна порядку, видалення",
   "Manage workspaces": "Керувати просторами",
@@ -3924,6 +3923,7 @@
   "On pace": "У темпі",
   "On the Habits screen: check in the focused habit": "На екрані «Звички»: перевірте сфокусовану звичку",
   "On the Habits screen: log the tiny version of the focused habit": "На екрані «Звички»: зареєструйте зменшену версію сфокусованої звички",
+  "On the Habits screen: move the focused habit one place up / down within its part of the day": "На екрані «Звички»: перемістити вибрану звичку на одне місце вгору / вниз у її частині дня",
   "On the Habits screen: open the focused habit's page": "На екрані «Звички»: відкрийте сторінку сфокусованої звички",
   "On the Notes page: focus the search field, which finds notes by every word": "На сторінці «Нотатки»: перемістіть фокус на поле пошуку, яке знаходить нотатки за кожним словом",
   "On the Notes page: make a task from the focused note, which stays": "На сторінці «Нотатки»: створіть завдання з сфокусованої нотатки, яке залишається",
@@ -8843,5 +8843,7 @@
   "Add reminders": "Додати нагадування",
   "Add your default reminder to this import?": "Додати нагадування за замовчуванням до цього імпорту?",
   "Its open tasks with a date and no reminder get one. Reminders whose time has passed send no notification.": "Його відкриті завдання з датою і без нагадування отримають його. Нагадування, час яких минув, не надсилають сповіщень.",
-  "{n, plural, =0 {Every task already has its reminders.} one {# task got your default reminder.} other {# tasks got your default reminder.}}": "{n, plural, =0 {Кожне завдання вже має нагадування.} one {# завдання отримало нагадування за замовчуванням.} few {# завдання отримали нагадування за замовчуванням.} many {# завдань отримали нагадування за замовчуванням.} other {# завдання отримали нагадування за замовчуванням.}}"
+  "{n, plural, =0 {Every task already has its reminders.} one {# task got your default reminder.} other {# tasks got your default reminder.}}": "{n, plural, =0 {Кожне завдання вже має нагадування.} one {# завдання отримало нагадування за замовчуванням.} few {# завдання отримали нагадування за замовчуванням.} many {# завдань отримали нагадування за замовчуванням.} other {# завдання отримали нагадування за замовчуванням.}}",
+  "Nothing is written to this account, so a read-only app password is enough.": "До цього облікового запису нічого не записується, тож достатньо пароля застосунку лише для читання.",
+  "Only shows calendars · {n, plural, one {# calendar shown} other {# calendars shown}}": "Лише показує календарі · {n, plural, one {показаний # календар} few {показано # календаря} many {показано # календарів} other {показано # календаря}}"
 }

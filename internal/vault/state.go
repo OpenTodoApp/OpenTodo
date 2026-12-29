@@ -25,11 +25,17 @@ const stateFile = "state.json"
 // linked"; 3 adds the vault's format (vault-silverbullet). Only a vault in a
 // format other than Obsidian's is written as 3, so an older ot or the Obsidian
 // plugin refuses it rather than read its lines as Obsidian lines and lose
-// their ids; an Obsidian vault stays 2.
-const StateVersion = 3
+// their ids; an Obsidian vault stays 2. 4 is a SilverBullet space
+// (vault-silverbullet-tagged): an ot that reads 3 would read every checkbox of
+// the space as a task, so it must refuse it.
+const StateVersion = 4
 
-// obsidianStateVersion is the version an Obsidian vault's state is written as.
-const obsidianStateVersion = 2
+// obsidianStateVersion is the version an Obsidian vault's state is written as,
+// sbStateVersion a SilverBullet vault folder's.
+const (
+	obsidianStateVersion = 2
+	sbStateVersion       = 3
+)
 
 // State is what the vault remembers between syncs (design D6): its device, the
 // cursor and log generation, its clock, the last-synced value of every field it
@@ -100,6 +106,10 @@ type State struct {
 	Whole   bool              `json:"whole,omitempty"`
 	Folders map[string]string `json:"folders,omitempty"`
 	Exclude []string          `json:"exclude,omitempty"`
+	// Tag is a SilverBullet space's tag, lower case without `#`
+	// (vault-silverbullet-tagged): in a whole vault in the SilverBullet format
+	// only lines carrying it are tasks.
+	Tag string `json:"tag,omitempty"`
 	// Gone lists the tasks a whole vault trashed because their line was
 	// gone: a line that comes back with one of these ids restores it.
 	Gone map[string]bool `json:"gone,omitempty"`
@@ -310,9 +320,13 @@ func (st *State) Save(dir string) error {
 		return err
 	}
 	_ = os.Chmod(sd, 0o700) // #nosec G302 -- a directory, owner only: it needs the x bit
-	st.Version = StateVersion
-	if st.Format == FormatObsidian {
+	switch {
+	case st.Format == FormatObsidian:
 		st.Version = obsidianStateVersion
+	case st.Whole:
+		st.Version = StateVersion
+	default:
+		st.Version = sbStateVersion
 	}
 	raw, err := json.Marshal(st)
 	if err != nil {

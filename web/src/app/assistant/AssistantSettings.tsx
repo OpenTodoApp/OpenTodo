@@ -263,8 +263,10 @@ export function OwnerAssistantSummary({ saved, connected, onConfigure }: OwnerSu
           </span>
         )}
         control={<Button size="sm" icon="settings" disabled={!connected} onClick={onConfigure}>{t('Configure')}</Button>} />
-      <SettingRow {...rowCopy('assistant-settings', 'providers')}
-        status={allowed.length === 0 ? t('None yet.') : (
+      {/* The limits as a short list, not four rows (settings-see-and-try 3.4): the page stays near one screen. */}
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 py-3 text-meta" data-assistant-facts>
+        <dt className="text-muted">{rowCopy('assistant-settings', 'providers').label}</dt>
+        <dd className="min-w-0">{allowed.length === 0 ? t('None yet.') : (
           <span className="flex flex-wrap gap-1.5">
             {allowed.map((n) => (
               <Badge key={n} hue={saved.providers[n]?.key_set || n === 'compatible' ? 'blue' : 'orange'}>
@@ -272,19 +274,21 @@ export function OwnerAssistantSummary({ saved, connected, onConfigure }: OwnerSu
               </Badge>
             ))}
           </span>
-        )} />
-      <SettingRow {...rowCopy('assistant-settings', 'cap')} status={cap ? t('{n, plural, one {# token} other {# tokens}}', { n: cap }) : t('Unlimited')} />
-      <SettingRow {...rowCopy('assistant-settings', 'memberKeys')}
-        status={saved.allow_member_keys
+        )}</dd>
+        <dt className="text-muted">{rowCopy('assistant-settings', 'cap').label}</dt>
+        <dd className="min-w-0">{cap ? t('{n, plural, one {# token} other {# tokens}}', { n: cap }) : t('Unlimited')}</dd>
+        <dt className="text-muted">{rowCopy('assistant-settings', 'memberKeys').label}</dt>
+        <dd className="min-w-0">{saved.allow_member_keys
           ? [
             saved.cap_member_keys ? t('Allowed, counted toward the limit') : t('Allowed'),
             typeof saved.own_key_members === 'number' ? t('{n, plural, one {# person uses their own} other {# people use their own}}', { n: saved.own_key_members }) : '',
           ].filter(Boolean).join(' · ') + '.'
-          : t('Not allowed.')} />
-      <SettingRow {...rowCopy('assistant-settings', 'device')}
-        status={saved.device?.enabled && saved.device.providers.length
+          : t('Not allowed.')}</dd>
+        <dt className="text-muted">{rowCopy('assistant-settings', 'device').label}</dt>
+        <dd className="min-w-0">{saved.device?.enabled && saved.device.providers.length
           ? t('On their own device: {providers}.', { providers: saved.device.providers.map((n) => SHORT[n]).join(', ') })
-          : t('Off: the assistant is not available to encrypted accounts.')} />
+          : t('Off: the assistant is not available to encrypted accounts.')}</dd>
+      </dl>
     </div>
   )
 }
@@ -422,7 +426,8 @@ export function OwnProviderForm(p: UserViewProps & { status: AssistantStatus }) 
         </div>
       )}
       {problem && <Notice tone="danger">{problem}</Notice>}
-      <div className="flex flex-wrap items-center gap-2">
+      {/* Save appears once there is something to save (settings-see-and-try 3.4). */}
+      {(dirty || d.mode === 'own') && <div className="flex flex-wrap items-center gap-2">
         <Button size="sm" variant={dirty ? 'primary' : 'secondary'} disabled={off || !dirty} busy={p.busy} onClick={() => void save()}>
           {d.mode === 'server' ? t('Use the server’s assistant') : t('Save my provider')}
         </Button>
@@ -430,7 +435,7 @@ export function OwnProviderForm(p: UserViewProps & { status: AssistantStatus }) 
           <Button size="sm" disabled={off || !d.model.trim()} busy={p.ownTest === 'running'} onClick={() => { setTestedSig(ownSig); p.onTestOwn?.(ownTestDraft) }}>{t('Test connection')}</Button>
         )}
         {d.mode === 'own' && p.onTestOwn && !d.model.trim() && !off && <span className="text-meta text-muted" data-test-needs-model>{t('Enter a model id to test')}</span>}
-      </div>
+      </div>}
       {d.mode === 'own' && (testedSig === null || testedSig === ownSig) && (
         <TestResult test={p.ownTest && p.ownTest !== 'running' && p.ownTest.ok && dirty ? { ...p.ownTest, message: t(SAVE_TO_USE) } : p.ownTest} />
       )}

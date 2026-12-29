@@ -1306,6 +1306,7 @@
         "flags": {
           "adopt": "bool",
           "format": "string",
+          "tag": "string",
           "whole": "bool"
         },
         "output": {
@@ -3406,6 +3407,7 @@
         "full_titles": "string",
         "goals": "string",
         "habits": "string",
+        "habits_manual_order": "order_list",
         "haptics": "string",
         "id": "string",
         "inbox_done": "string",
@@ -3603,6 +3605,21 @@
       },
       "kind": "write"
     },
+    "create_frame": {
+      "arguments": {
+        "client_request_id": "string?",
+        "color": "string?",
+        "end": "string?",
+        "from_date": "string|null?",
+        "id": "string?",
+        "source": "string|null?",
+        "start": "string?",
+        "title": "string",
+        "until_date": "string|null?",
+        "weekdays": "array"
+      },
+      "kind": "write"
+    },
     "create_label": {
       "arguments": {
         "client_request_id": "string?",
@@ -3621,6 +3638,16 @@
         "label_ids": "array?",
         "project_id": "string?",
         "title": "string?"
+      },
+      "kind": "write"
+    },
+    "create_objective": {
+      "arguments": {
+        "client_request_id": "string?",
+        "id": "string?",
+        "period": "string",
+        "position": "number?",
+        "title": "string"
       },
       "kind": "write"
     },
@@ -3692,6 +3719,19 @@
         "items[].name": "string",
         "items[].position": "number?",
         "project_id": "string"
+      },
+      "kind": "write"
+    },
+    "create_slot": {
+      "arguments": {
+        "client_request_id": "string?",
+        "color": "string?",
+        "date": "string",
+        "id": "string?",
+        "minutes": "integer?",
+        "start": "string?",
+        "task_ids": "array?",
+        "title": "string?"
       },
       "kind": "write"
     },
@@ -4343,15 +4383,33 @@
         "waiting_time_sensitive": "array"
       }
     },
+    "trash_frame": {
+      "arguments": {
+        "id": "string"
+      },
+      "kind": "write"
+    },
     "trash_note": {
       "arguments": {
         "ids": "array"
       },
       "kind": "write"
     },
+    "trash_objective": {
+      "arguments": {
+        "id": "string"
+      },
+      "kind": "write"
+    },
     "trash_routine": {
       "arguments": {
         "routine": "string"
+      },
+      "kind": "write"
+    },
+    "trash_slot": {
+      "arguments": {
+        "id": "string"
       },
       "kind": "write"
     },
@@ -4386,6 +4444,20 @@
       },
       "kind": "write"
     },
+    "update_frame": {
+      "arguments": {
+        "color": "string?",
+        "end": "string?",
+        "from_date": "string|null?",
+        "id": "string",
+        "source": "string|null?",
+        "start": "string?",
+        "title": "string?",
+        "until_date": "string|null?",
+        "weekdays": "array?"
+      },
+      "kind": "write"
+    },
     "update_labels": {
       "arguments": {
         "updates": "array",
@@ -4404,6 +4476,16 @@
         "id": "string",
         "label_ids": "array?",
         "project_id": "string|null?",
+        "title": "string?"
+      },
+      "kind": "write"
+    },
+    "update_objective": {
+      "arguments": {
+        "done": "boolean?",
+        "id": "string",
+        "period": "string?",
+        "position": "number?",
         "title": "string?"
       },
       "kind": "write"
@@ -4495,6 +4577,18 @@
         "updates[].id": "string",
         "updates[].name": "string?",
         "updates[].position": "number?"
+      },
+      "kind": "write"
+    },
+    "update_slot": {
+      "arguments": {
+        "color": "string?",
+        "date": "string?",
+        "id": "string",
+        "minutes": "integer?",
+        "start": "string?",
+        "task_ids": "array?",
+        "title": "string?"
       },
       "kind": "write"
     },
@@ -5040,6 +5134,7 @@
       "full_titles": "string",
       "goals": "string",
       "habits": "string",
+      "habits_manual_order": "order_list",
       "haptics": "string",
       "inbox_done": "string",
       "inbox_group_by": "string",
@@ -6296,6 +6391,7 @@
         "connections[].project_calendars": "object",
         "connections[].provider": "string",
         "connections[].read": "array",
+        "connections[].read_only": "boolean",
         "connections[].scope": "object",
         "connections[].scope.inboxes": "array",
         "connections[].scope.mode": "string",
@@ -9657,6 +9753,7 @@
         "password": "string|null?",
         "project_calendars": "object|null?",
         "read": "array?",
+        "read_only": "boolean|null?",
         "scope": "object|null?",
         "scope.inboxes": "array",
         "scope.mode": "string",
@@ -9703,6 +9800,7 @@
         "connection.project_calendars": "object",
         "connection.provider": "string",
         "connection.read": "array",
+        "connection.read_only": "boolean",
         "connection.scope": "object",
         "connection.scope.inboxes": "array",
         "connection.scope.mode": "string",
@@ -11351,6 +11449,7 @@
         "connection.project_calendars": "object",
         "connection.provider": "string",
         "connection.read": "array",
+        "connection.read_only": "boolean",
         "connection.scope": "object",
         "connection.scope.inboxes": "array",
         "connection.scope.mode": "string",
@@ -11445,6 +11544,7 @@
         "connection.project_calendars": "object",
         "connection.provider": "string",
         "connection.read": "array",
+        "connection.read_only": "boolean",
         "connection.scope": "object",
         "connection.scope.inboxes": "array",
         "connection.scope.mode": "string",
