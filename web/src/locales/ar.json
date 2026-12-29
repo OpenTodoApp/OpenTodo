@@ -1113,6 +1113,7 @@
   "Colour by": "التلوين حسب",
   "Colour {name}": "لون {name}",
   "Colours": "الألوان",
+  "Own colours": "ألوان خاصة",
   "Column menu for {title}": "قائمة العمود {title}",
   "Column {n} of {count}: {name}": "العمود {n} من {count}: {name}",
   "Columns": "الأعمدة",
@@ -8914,5 +8915,12 @@
   "{n, plural, one {# time} other {# times}}": "{n, plural, one {مرة واحدة} two {مرتين} few {# مرات} other {# مرة}}",
   "{often} {when}, {end}": "{often} {when}، {end}",
   "{often}, {end}": "{often}، {end}",
-  "{ordinal, select, first {First} second {Second} third {Third} fourth {Fourth} other {Last}}": "{ordinal, select, first {الأول} second {الثاني} third {الثالث} fourth {الرابع} other {الأخير}}"
+  "{ordinal, select, first {First} second {Second} third {Third} fourth {Fourth} other {Last}}": "{ordinal, select, first {الأول} second {الثاني} third {الثالث} fourth {الرابع} other {الأخير}}",
+  "Agent access to all projects changed": "تم تغيير وصول الوكيل إلى كل المشاريع",
+  "Agent left out of a project changed": "تم تغيير استبعاد وكيل من مشروع",
+  "All your projects in {workspace}": "كل مشاريعك في {workspace}",
+  "Leave out": "استبعاد",
+  "Leave out {name}": "استبعاد {name}",
+  "workspace access": "وصول مساحة العمل",
+  "{agent} works in all your projects in {workspace}": "{agent} يعمل في كل مشاريعك في {workspace}"
 }

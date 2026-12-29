@@ -1096,6 +1096,7 @@
   "Colour of {name}": "Barva {name}",
   "Colour {name}": "Barva {name}",
   "Colours": "Barvy",
+  "Own colours": "Vlastní barvy",
   "Column menu for {title}": "Nabídka sloupce pro {title}",
   "Column {n} of {count}: {name}": "Sloupec {n} z {count}: {name}",
   "Columns": "Sloupce",
@@ -8914,5 +8915,12 @@
   "{n, plural, one {# time} other {# times}}": "{n, plural, one {#krát} few {#krát} many {#krát} other {#krát}}",
   "{often} {when}, {end}": "{often} {when}, {end}",
   "{often}, {end}": "{often}, {end}",
-  "{ordinal, select, first {First} second {Second} third {Third} fourth {Fourth} other {Last}}": "{ordinal, select, first {První} second {Druhý} third {Třetí} fourth {Čtvrtý} other {Poslední}}"
+  "{ordinal, select, first {First} second {Second} third {Third} fourth {Fourth} other {Last}}": "{ordinal, select, first {První} second {Druhý} third {Třetí} fourth {Čtvrtý} other {Poslední}}",
+  "Agent access to all projects changed": "Přístup agenta ke všem projektům změněn",
+  "Agent left out of a project changed": "Vynechání agenta z projektu změněno",
+  "All your projects in {workspace}": "Všechny vaše projekty v {workspace}",
+  "Leave out": "Vynechat",
+  "Leave out {name}": "Vynechat {name}",
+  "workspace access": "přístup k pracovnímu prostoru",
+  "{agent} works in all your projects in {workspace}": "{agent} pracuje ve všech vašich projektech v {workspace}"
 }

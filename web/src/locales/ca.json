@@ -1156,6 +1156,7 @@
   "Colour of {name}": "Color de {name}",
   "Colour {name}": "Color {name}",
   "Colours": "Colors",
+  "Own colours": "Colors propis",
   "Column menu for {title}": "Menú de la columna {title}",
   "Column {n} of {count}: {name}": "Columna {n} de {count}: {name}",
   "Columns": "Columnes",
@@ -8914,5 +8915,12 @@
   "{n, plural, one {# time} other {# times}}": "{n, plural, one {# vegada} other {# vegades}}",
   "{often} {when}, {end}": "{often} {when}, {end}",
   "{often}, {end}": "{often}, {end}",
-  "{ordinal, select, first {First} second {Second} third {Third} fourth {Fourth} other {Last}}": "{ordinal, select, first {Primer} second {Segon} third {Tercer} fourth {Quart} other {Darrer}}"
+  "{ordinal, select, first {First} second {Second} third {Third} fourth {Fourth} other {Last}}": "{ordinal, select, first {Primer} second {Segon} third {Tercer} fourth {Quart} other {Darrer}}",
+  "Agent access to all projects changed": "Accés de l'agent a tots els projectes canviat",
+  "Agent left out of a project changed": "Exclusió d'un agent d'un projecte canviada",
+  "All your projects in {workspace}": "Tots els teus projectes a {workspace}",
+  "Leave out": "Deixa fora",
+  "Leave out {name}": "Deixa fora {name}",
+  "workspace access": "accés a l'espai de treball",
+  "{agent} works in all your projects in {workspace}": "{agent} treballa a tots els teus projectes a {workspace}"
 }

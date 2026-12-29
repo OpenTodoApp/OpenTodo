@@ -1156,6 +1156,7 @@
   "Colour of {name}": "Farve på {name}",
   "Colour {name}": "Farve {name}",
   "Colours": "Farver",
+  "Own colours": "Egne farver",
   "Column menu for {title}": "Kolonnemenu for {title}",
   "Column {n} of {count}: {name}": "Kolonne {n} af {count}: {name}",
   "Columns": "Kolonner",
@@ -8914,5 +8915,12 @@
   "{n, plural, one {# time} other {# times}}": "{n, plural, one {# gang} other {# gange}}",
   "{often} {when}, {end}": "{often} {when}, {end}",
   "{often}, {end}": "{often}, {end}",
-  "{ordinal, select, first {First} second {Second} third {Third} fourth {Fourth} other {Last}}": "{ordinal, select, first {Første} second {Anden} third {Tredje} fourth {Fjerde} other {Sidste}}"
+  "{ordinal, select, first {First} second {Second} third {Third} fourth {Fourth} other {Last}}": "{ordinal, select, first {Første} second {Anden} third {Tredje} fourth {Fjerde} other {Sidste}}",
+  "Agent access to all projects changed": "Agentens adgang til alle projekter ændret",
+  "Agent left out of a project changed": "Udeladelse af en agent fra et projekt ændret",
+  "All your projects in {workspace}": "Alle dine projekter i {workspace}",
+  "Leave out": "Udelad",
+  "Leave out {name}": "Udelad {name}",
+  "workspace access": "adgang til arbejdsområdet",
+  "{agent} works in all your projects in {workspace}": "{agent} arbejder i alle dine projekter i {workspace}"
 }

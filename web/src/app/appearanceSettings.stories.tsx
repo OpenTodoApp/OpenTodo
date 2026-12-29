@@ -13,8 +13,9 @@ import type { IconName } from '../ui'
 function Panel({ initial }: { initial: Appearance }) {
   const [v, setV] = useState(initial)
   const [size, setSize] = useState<TextSize>('default')
+  const [own, setOwn] = useState(false)
   const values = v.custom ? deriveAccent(v.custom) : null
-  return <AppearanceView value={v} onMode={(mode) => setV({ ...v, mode })} onAccent={(accent) => setV({ ...v, accent })}
+  return <AppearanceView value={v} ownColours={{ on: own, onChange: setOwn }} onMode={(mode) => setV({ ...v, mode })} onAccent={(accent) => setV({ ...v, accent })}
     custom={{ values, onPick: (hex) => setV({ ...v, accent: 'custom', custom: hex }) }} textSize={{ value: size, onChange: setSize }} />
 }
 

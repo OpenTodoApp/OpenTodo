@@ -17,6 +17,7 @@ import { type DragEvent, type KeyboardEvent, type ReactNode, Suspense, useRef, u
 import { lazy } from '../lib/lazy'
 import { useFeatures } from '../lib/features'
 import { cachedCustom, customAccentStyle, type CustomAccentValues, deriveCustom, DENSITIES, type Density, destinationOrder, destinationsIn, type DestinationId, FIXED_DESTINATIONS, moveDestination, PROMOTABLE, type Promotable, readAppearance, readSidebarCounts, setAppearance, setCustomAccent, setPromoted, setSidebarCounts, SIDEBAR_COUNTS, type SidebarCounts, THEME_MODES, type Appearance } from '../lib/appearance'
+import { setDeviceColours, useDeviceColours, withDeviceColours } from '../lib/deviceColours'
 import { useUserPrefsRow } from '../lib/localData'
 import type { ThemeModePref, UserPrefs } from '../lib/types'
 import { Badge, Button, ErrorText, Icon, IconButton, LazyAccentPicker, Popover, Select, SettingRow, SettingsSection, Skeleton, Switch, ActionMenu } from '../ui'
@@ -66,6 +67,8 @@ export const PROMOTABLE_LABEL = translatedMap<Promotable>({
 
 export interface AppearanceViewProps {
   value: Appearance
+  /** This device's own mode, theme and accent instead of the account's (own-colours-per-device). */
+  ownColours?: { on: boolean; onChange: (on: boolean) => void }
   onMode: (m: ThemeModePref) => void
   /** A built-in theme, or `custom` to use the stored custom colour again. */
   onAccent: (a: ThemeAccent) => void
@@ -165,7 +168,7 @@ function Segmented<T extends string>({ label, items, labels, value, onChange, te
   )
 }
 
-export function AppearanceView({ value, onMode, onAccent, custom, onDensity, rows, priorityCircles, titles, deadlineDates, haptics, completionSound, zoom, nativeScreens, textSize, themes }: AppearanceViewProps) {
+export function AppearanceView({ value, ownColours, onMode, onAccent, custom, onDensity, rows, priorityCircles, titles, deadlineDates, haptics, completionSound, zoom, nativeScreens, textSize, themes }: AppearanceViewProps) {
   const tileRefs = useRef<(HTMLButtonElement | null)[]>([])
   const [picking, setPicking] = useState(false)
   const customRef = useRef<HTMLButtonElement | null>(null)
@@ -178,6 +181,10 @@ export function AppearanceView({ value, onMode, onAccent, custom, onDensity, row
   return (
     <>
     <SettingsSection title={t('Colours')} id="appearance-colours">
+      {ownColours && (
+        <SettingRow id="appearance-own-colours" label={rowCopy('appearance', 'ownColours').label} scope="device" htmlFor="appearance-own-colours-switch"
+          control={<Switch id="appearance-own-colours-switch" checked={ownColours.on} onChange={ownColours.onChange} label={t('Own colours')} hideLabel />} />
+      )}
       <SettingRow id="appearance-mode" label={rowCopy('appearance', 'mode').label}
         control={<span data-appearance-mode><Segmented label={t('Mode')} items={THEME_MODES} labels={MODE_LABEL} value={value.mode} onChange={onMode} testId="appearance-mode" /></span>} />
       {themes && <Suspense fallback={<Skeleton count={2} />}><ThemeSettings {...themes} /></Suspense>}
@@ -394,7 +401,9 @@ function useCustomValues(hex: string | undefined): CustomAccentValues | null {
 
 /** The panel with its data: the synced row, written through ops. */
 export function AppearanceSection({ author = '' }: { author?: string }) {
-  const row = usePrefsRow()
+  const account = usePrefsRow()
+  const own = useDeviceColours()
+  const row = withDeviceColours<Partial<UserPrefs>>(account ?? {}, own)
   const value = readAppearance(row)
   const allowZoom = useAllowZoom()
   const frame = useFrameState()
@@ -405,7 +414,7 @@ export function AppearanceSection({ author = '' }: { author?: string }) {
   const inst = useInstanceThemes()
   const choices = readThemeChoices(row, knownThemes(catalogue), null, inst)
   const themes: ThemeSettingsProps = { mode: value.mode, choices, catalogue, accentFromTheme: choices[effectiveSide(value.mode)].status === 'theme', author }
-  return <AppearanceView value={value} onMode={(m) => act(setAppearance('theme_mode', m))} onAccent={(a) => act(setAppearance('theme_accent', a))}
+  return <AppearanceView value={value} ownColours={{ on: !!own, onChange: (on) => setDeviceColours(on, account) }} onMode={(m) => act(setAppearance('theme_mode', m))} onAccent={(a) => act(setAppearance('theme_accent', a))}
     custom={{ values, onPick: (hex) => act(setCustomAccent(hex)) }} themes={themes}
     onDensity={(d) => act(setAppearance('density', d))}
     rows={{ value: accountRowLayout(row), onChange: (r) => act(setAccountRowLayout(r)) }}

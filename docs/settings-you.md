@@ -36,9 +36,10 @@ One page: your profile (initials, name, email and role) and [how you work](#how-
 
 Sample tasks preview your choices. Settings follow your account offline too, except those marked **This device**. **Sidebar** and **Task details** open **Layout**.
 
+- **Own colours**: [for this device only](themes.md#one-device).
 - **Mode** follows your device by default (**System**). Choose **Light** or **Dark** to fix it.
 - **Theme** sets [colours](themes.md) separately for light and dark.
-- **Accent**: the colour of buttons, links and selected items: **Emerald** (the default) to **Graphite**, or [**Custom**](custom-accent.md). The arrow keys move between the tiles; on a phone they are one scrollable row.
+- **Accent**: the colour of buttons, links and selected items: **Emerald** (the default) to **Graphite**, or [**Custom**](custom-accent.md). On a phone the tiles are one scrollable row.
 - **Density**: **Comfortable** (the default) or **Compact**, which makes task rows, group headers and the sidebar tighter. On a touch screen every target stays full size in both.
 - **Task rows and priority circles**: [row appearance](row-layouts.md).
 - **Text size**: on this device only.

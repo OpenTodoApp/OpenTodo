@@ -2979,6 +2979,156 @@
         "x-opentodo-policy": "signed-in.full-tokens"
       }
     },
+    "/api/v1/agents/{id}/workspaces/{workspaceId}/access": {
+      "get": {
+        "description": "`{workspaceId, allProjects, leftOut: [projectId]}`: whether the owned agent account works in all your projects of that workspace (off by default), and the projects of that workspace it is left out of; an agent you do not own, or a workspace you are not in → 404 `not_found`\n\nRefuses read and agent tokens.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#your-account-and-credentials"
+        },
+        "operationId": "getAgentsByIdWorkspacesByWorkspaceIdAccess",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "allProjects": false,
+                  "leftOut": [
+                    "example"
+                  ],
+                  "workspaceId": "00000000-0000-4000-8000-000000000001"
+                },
+                "schema": {
+                  "properties": {
+                    "allProjects": {
+                      "type": "boolean"
+                    },
+                    "leftOut": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "workspaceId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "allProjects",
+                    "leftOut",
+                    "workspaceId"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Get agent workspace access",
+        "tags": [
+          "Your account and credentials"
+        ],
+        "x-opentodo-policy": "signed-in.full-tokens"
+      },
+      "put": {
+        "description": "`{allProjects: bool, leftOut?: [projectId]}` → 200 as GET. On, the agent becomes a member (`editor`, listed with `via: [{id: \"workspace-access\"}]`) of every live project of the workspace you own or administer, now and later, except projects kept away from AI assistants, left-out projects, and archived projects you have not shared; a project you have not shared yet is shared, and the agent joins a created workspace's directory. Off removes only those memberships: projects you added it to by hand stay. `leftOut` replaces the left-out list and names only your projects of that workspace, else 400 `invalid_input`; audited as `agent.workspace_access` and `agent.left_out`; demo → 403 `demo_restricted`\n\nRefuses read and agent tokens.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#your-account-and-credentials"
+        },
+        "operationId": "putAgentsByIdWorkspacesByWorkspaceIdAccess",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "workspaceId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "allProjects": false,
+                  "leftOut": [
+                    "example"
+                  ],
+                  "workspaceId": "00000000-0000-4000-8000-000000000001"
+                },
+                "schema": {
+                  "properties": {
+                    "allProjects": {
+                      "type": "boolean"
+                    },
+                    "leftOut": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "workspaceId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "allProjects",
+                    "leftOut",
+                    "workspaceId"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Update agent workspace access",
+        "tags": [
+          "Your account and credentials"
+        ],
+        "x-opentodo-policy": "signed-in.full-tokens"
+      }
+    },
     "/api/v1/app-passwords": {
       "get": {
         "description": "`{appPasswords:[…]}`, see [CalDAV and app passwords](https://open-todo.app/docs/api/#caldav-and-app-passwords)",
@@ -36506,6 +36656,67 @@
         "summary": "Update project agent access",
         "tags": [
           "Keeping a project away from assistants"
+        ],
+        "x-opentodo-policy": "signed-in.full-tokens"
+      }
+    },
+    "/api/v1/projects/{id}/agents/{agentId}/left-out": {
+      "put": {
+        "description": "`{leftOut: bool}` → `{leftOut}`: leaves an agent that works in the project through workspace access out of it, or lets it back in. The project's owner and admins may, and so may the agent's owner (another member → 403 `forbidden`); an agent that does not reach the project that way → 404 `not_found`; audited as `agent.left_out`; demo → 403 `demo_restricted`\n\nRefuses read and agent tokens.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#your-account-and-credentials"
+        },
+        "operationId": "putProjectsByIdAgentsByAgentIdLeftOut",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "agentId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "leftOut": false
+                },
+                "schema": {
+                  "properties": {
+                    "leftOut": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "leftOut"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Update project agent left out",
+        "tags": [
+          "Your account and credentials"
         ],
         "x-opentodo-policy": "signed-in.full-tokens"
       }

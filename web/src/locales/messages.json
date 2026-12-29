@@ -1759,6 +1759,9 @@
   "Agent": [
     "web/src/app/AssigneePicker.tsx"
   ],
+  "Agent access to all projects changed": [
+    "web/src/app/auditFormat.ts"
+  ],
   "Agent account created": [
     "web/src/app/auditFormat.ts"
   ],
@@ -1783,6 +1786,9 @@
   ],
   "Agent card address": [
     "web/src/app/AgentAccountsSection.tsx"
+  ],
+  "Agent left out of a project changed": [
+    "web/src/app/auditFormat.ts"
   ],
   "Agent name": [
     "web/src/app/AgentAccountsSection.tsx"
@@ -1910,6 +1916,9 @@
     "web/src/app/WorkspaceControl.tsx",
     "web/src/app/surfaces/sidebarView.ts",
     "web/src/lib/features.ts"
+  ],
+  "All your projects in {workspace}": [
+    "web/src/app/AgentAccountsSection.tsx"
   ],
   "All-day events on {date}": [
     "web/src/app/calendar/DayColumn.tsx"
@@ -10871,6 +10880,12 @@
   "Leave it empty to remove the link.": [
     "web/src/app/LinkDialog.tsx"
   ],
+  "Leave out": [
+    "web/src/app/ShareDialog.tsx"
+  ],
+  "Leave out {name}": [
+    "web/src/app/ShareDialog.tsx"
+  ],
   "Leave the shared page without saving it as a task": [
     "web/src/lib/shortcuts.ts"
   ],
@@ -15423,6 +15438,10 @@
   ],
   "Overwrite changed fields": [
     "web/src/app/ImportScreen.tsx"
+  ],
+  "Own colours": [
+    "web/src/app/AppearanceSection.tsx",
+    "web/src/lib/settingsCopy.ts"
   ],
   "Owner": [
     "web/src/app/ShareDialog.tsx",
@@ -28732,6 +28751,9 @@
   "without {labels}": [
     "web/src/lib/rules/summary.ts"
   ],
+  "workspace access": [
+    "web/src/app/ShareDialog.tsx"
+  ],
   "workspace, project, section and label names, and project descriptions": [
     "web/src/lib/assistantDisclosure.ts"
   ],
@@ -28788,6 +28810,9 @@
   ],
   "{added} new, {reused} already yours": [
     "web/src/app/templates/TemplateLibrary.tsx"
+  ],
+  "{agent} works in all your projects in {workspace}": [
+    "web/src/app/AgentAccountsSection.tsx"
   ],
   "{agent} works in {project}": [
     "web/src/app/AgentAccountsSection.tsx"

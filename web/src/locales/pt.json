@@ -1147,6 +1147,7 @@
   "Colour by": "Colorir por",
   "Colour {name}": "Cor de {name}",
   "Colours": "Cores",
+  "Own colours": "Cores próprias",
   "Column menu for {title}": "Menu da coluna {title}",
   "Column {n} of {count}: {name}": "Coluna {n} de {count}: {name}",
   "Columns": "Colunas",
@@ -8914,5 +8915,12 @@
   "{n, plural, one {# time} other {# times}}": "{n, plural, one {# vez} other {# vezes}}",
   "{often} {when}, {end}": "{often} {when}, {end}",
   "{often}, {end}": "{often}, {end}",
-  "{ordinal, select, first {First} second {Second} third {Third} fourth {Fourth} other {Last}}": "{ordinal, select, first {Primeiro} second {Segundo} third {Terceiro} fourth {Quarto} other {Último}}"
+  "{ordinal, select, first {First} second {Second} third {Third} fourth {Fourth} other {Last}}": "{ordinal, select, first {Primeiro} second {Segundo} third {Terceiro} fourth {Quarto} other {Último}}",
+  "Agent access to all projects changed": "Acesso do agente a todos os projetos alterado",
+  "Agent left out of a project changed": "Exclusão de um agente de um projeto alterada",
+  "All your projects in {workspace}": "Todos os seus projetos em {workspace}",
+  "Leave out": "Deixar de fora",
+  "Leave out {name}": "Deixar {name} de fora",
+  "workspace access": "acesso ao espaço de trabalho",
+  "{agent} works in all your projects in {workspace}": "{agent} trabalha em todos os seus projetos em {workspace}"
 }
