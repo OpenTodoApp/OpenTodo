@@ -2,7 +2,6 @@
 
 - [x] 1.1 `ReminderSchedule.withdrawn`, tested against the shared fixture `reminders-withdraw.json` (`BridgeFixtureTest`)
 - [x] 1.2 `Notifier.withdraw` for the hand-over, the bridge method and the capability in both runs (`ReminderTest`, on an emulator)
-
 - [x] 1.3 A sync every 15 minutes while a reminder shows, without UnifiedPush, and an expedited refresh (D6): `ReminderSchedule.shownCheckAt` (`ReminderScheduleTest`), `Scheduler.checkShown` (`ReminderTest`)
 
 ## 2. Web app
