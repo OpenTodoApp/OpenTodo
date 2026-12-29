@@ -677,6 +677,17 @@
           "(type)": "ref:person"
         }
       },
+      "people export": {
+        "args": {
+          "ref": "optional"
+        },
+        "flags": {
+          "out": "string"
+        },
+        "output": {
+          "(type)": "any"
+        }
+      },
       "people heard": {
         "args": {
           "ref": "required"

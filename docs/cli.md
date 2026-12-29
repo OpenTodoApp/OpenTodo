@@ -480,6 +480,7 @@ ot people pause "Marco Bianchi" [--until 2027-03-01]          # not due before t
 ot people resume "Marco Bianchi"
 ot people archive "Marco Bianchi" [--undo]                    # out of the lists, with everything kept; ot people --archived lists them
 ot people edit 7f3a --died 2021-05-03                         # or 2021, or yes when you do not know the day
+ot people export [-o people.vcf]                              # vCards for an address book; with a name, only that person
 ot people circles                                             # your circles, their rhythm and who is in them
 ot people circle Family --every week [--color #c2410c]        # make or change one; --name renames it
 ot people uncircle Family [--yes]                             # the people stay

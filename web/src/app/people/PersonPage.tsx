@@ -17,6 +17,7 @@ import { detailsOf, openCount, PERSON_ROLES, waysOf, type OpenWith, type PersonR
 import { readable as isReadable } from '../../lib/peopleMerge'
 import { nextMeetings } from '../../lib/personMeetings'
 import { inCircle, isAway, nextDates, SOON_DAYS } from '../../lib/touch'
+import { saveContacts } from '../../lib/vcardWrite'
 import type { CalendarEvent, CalendarSubscription, Circle, Person, PersonWay, Task } from '../../lib/types'
 import type { UndoableResult } from '../../lib/undoActions'
 import { Badge, Button, DESKTOP_HEADER_QUERY, Icon, IconButton, Input, LinkButton, Menu, MenuItem, MenuSeparator, PageBody, PageHeader, SegmentedControl, type ActionItem, useMediaQuery } from '../../ui'
@@ -286,6 +287,7 @@ export function PersonPage({ person, open = NOTHING, tasks, ...touch }: CirclePr
           <MenuItem icon={person.pinned ? 'pin-off' : 'pin'} label={person.pinned ? t('Unpin') : t('Pin')} onSelect={() => run(pinPerson(person, !person.pinned))} />
           <MenuItem icon={person.private ? 'eye' : 'eye-off'} label={person.private ? t('Show to AI apps') : t('Hide from AI apps')} onSelect={() => run(hidePersonFromAi(person, !person.private))} />
           {readable && touch.people.length > 1 && <MenuItem icon="merge" label={t('Merge with…')} onSelect={() => setMerging(true)} />}
+          {readable && <MenuItem icon="download" label={t('Export contact')} onSelect={() => void saveContacts([person])} />}
           <MenuItem icon={person.archived ? 'rotate-ccw' : 'archive'} label={person.archived ? t('Unarchive') : t('Archive')} onSelect={() => run(archivePerson(person, !person.archived))} />
           <MenuItem icon="trash-2" danger label={t('Delete')} onSelect={() => { navigate({ view: 'people' }); run(deletePerson(person)) }} />
         </>} />

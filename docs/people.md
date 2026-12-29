@@ -1,6 +1,6 @@
 ---
 title: People
-summary: "The people in your life beside your tasks: what is open with each, birthdays, whom to hear from, an orbit, places and ties, who is in a meeting, and import from an address book or a file."
+summary: "The people in your life beside your tasks: what is open with each, birthdays, whom to hear from, an orbit, places and ties, who is in a meeting, and import from and export to an address book."
 audience: user
 section: Reference
 specs: [people]
@@ -117,6 +117,10 @@ Your server fetches the contacts for your device and keeps neither them nor the 
 - **Google**: on contacts.google.com choose Export, then vCard. Google and Outlook contacts come in as a file only.
 
 **From OpenTodo People**: in that app, open Settings → Your data and download **Everything** (JSON), then choose **OpenTodo People (.json)…** here. Everyone who is not here yet is chosen, with their circles, ties, dates and gift ideas. What was open with them becomes tasks, and the fields you made become details. Whoever was archived or has died stays so. The diary and photos are not brought over, nor is anything already done. Someone with a private note is hidden from AI apps, and the note stays under To remember. Importing the same file again adds only who is missing.
+
+## Export contacts
+
+⋯ → **Export contacts** saves everyone who is not archived as one vCard file (`.vcf`), and ⋯ → **Export contact** on someone's page saves only them. Phones, iCloud, Google and Outlook open it. A card holds the name, the nickname, how to reach them and their birthday. What you keep to yourself, such as notes, gift ideas and details, stays out, so you can pass a card on.
 
 ## Who can see them
 

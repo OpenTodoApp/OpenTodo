@@ -3656,6 +3656,8 @@
   "Pending": "保留中",
   "Pending invite links": "保留中の招待リンク",
   "People": "メンバー",
+  "Export contact": "この連絡先をエクスポート",
+  "Export contacts": "連絡先をエクスポート",
   "Died {day}": "{day}に亡くなりました",
   "{name} archived": "{name} をアーカイブしました",
   "{name} back in People": "{name} を一覧に戻しました",

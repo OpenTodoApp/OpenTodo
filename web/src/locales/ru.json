@@ -3916,6 +3916,8 @@
   "Pending": "Ожидает",
   "Pending invite links": "Ожидающие ссылки-приглашения",
   "People": "Люди",
+  "Export contact": "Экспортировать контакт",
+  "Export contacts": "Экспортировать контакты",
   "Died {day}": "Дата смерти: {day}",
   "{name} archived": "В архиве: {name}",
   "{name} back in People": "{name} снова в списке людей",

@@ -7566,6 +7566,12 @@
     "web/src/app/themes/YourThemes.tsx",
     "web/src/lib/settingsCopy.ts"
   ],
+  "Export contact": [
+    "web/src/app/people/PersonPage.tsx"
+  ],
+  "Export contacts": [
+    "web/src/app/people/PeopleScreen.tsx"
+  ],
   "Export from {app}": [
     "web/src/app/import/SwitchFromPicker.tsx"
   ],
