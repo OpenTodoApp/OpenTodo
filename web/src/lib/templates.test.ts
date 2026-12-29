@@ -1,6 +1,7 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { db, useDatabase } from './db'
+import { db, setMeta, useDatabase } from './db'
+import { queueLink } from './attachments'
 import { setBlockedBy } from './dependencies'
 import { createLabel } from './labels'
 import { applyOps, createProject, createSubtask, createTask, resetDeviceId, setTaskCompleted, updateTask } from './ops'
@@ -102,6 +103,22 @@ describe('duplicate (1.4)', () => {
     expect(top.map((t) => t.id)).toEqual([first, copy, second])
     expect((await db.tasks.get(copy))?.due).toEqual({ date: '2026-10-20' })
     expect((await db.tasks.toArray()).filter((t) => t.parent_id === copy).map((t) => t.title).sort()).toEqual(['a', 'b', 'c'])
+  })
+
+  it('brings the links of the task and its subtasks, not files (#3929)', async () => {
+    await setMeta('userId', 'u1')
+    const p = await createProject({ name: 'Admin' })
+    const task = await createTask({ title: 'Month end', project_id: p })
+    const sub = await createSubtask(task, 'Invoices')
+    await queueLink(task, 'https://example.com/sheet', 'Sheet')
+    await queueLink(sub, 'https://example.com/folder')
+    const gone = await queueLink(sub, 'https://example.com/old')
+    await db.attachments.update(gone, { deleted_at: 1 })
+    const copy = await duplicateTask(task)
+    const copySub = (await db.tasks.toArray()).find((t) => t.parent_id === copy)!
+    const links = async (id: string) => (await db.attachments.toArray()).filter((a) => a.task_id === id && !a.deleted_at).map((a) => [a.url, a.name])
+    expect(await links(copy)).toEqual([['https://example.com/sheet', 'Sheet']])
+    expect(await links(copySub.id)).toEqual([['https://example.com/folder', 'example.com']])
   })
 
   it('keeps blockers inside the copied tree and drops the rest', async () => {

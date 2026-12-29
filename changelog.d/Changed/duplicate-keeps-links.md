@@ -1,0 +1,1 @@
+- **Duplicating a task keeps its links.** The copy and its subtasks get the links of the tasks they copy; uploaded files stay with the original (#3929).
