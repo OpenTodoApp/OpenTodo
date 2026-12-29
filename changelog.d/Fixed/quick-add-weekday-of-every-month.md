@@ -1,1 +1,0 @@
-- **"Last Friday of every month" repeats.** Quick add made one task for the next last Friday and dropped the repeat without a word. It now reads `last friday of every month`, `2nd monday of each month` and `last day of every month` as monthly repeats, in the other languages too (`le dernier vendredi de chaque mois`). `last friday of the month` is still one date.

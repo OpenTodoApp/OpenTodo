@@ -746,7 +746,7 @@ const shots = [
     await go(p, demoBase, '/notes', () => p.locator('[data-note-key], [data-empty-state]').first().waitFor())
     p.resurfaceNote = await p.evaluate(async () => (await (await fetch('/api/v1/notes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: 'Kitchen ideas', description: 'Open shelves instead of top cupboards, so the window gets the whole wall.\n\n- Oak for the shelves, to match the table\n- Ask the fitters about a socket under the window\n- Paint sample: warm white' }) })).json()).id)
     await p.clock.install({ time: Date.now() + 86_400_000 })
-    await go(p, demoBase, '/notes/resurface', () => p.locator(`[data-resurface-card="${p.resurfaceNote}"]`).waitFor())
+    await go(p, demoBase, '/notes/resurface', () => p.locator(`[data-resurface-card]`).first().waitFor())
     await p.mouse.move(900, 700)
   }, async after(p) {
     if (p.resurfaceNote) await p.evaluate((nid) => fetch(`/api/v1/notes/${nid}`, { method: 'DELETE' }), p.resurfaceNote).catch(() => {})
