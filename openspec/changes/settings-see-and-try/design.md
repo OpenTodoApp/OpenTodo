@@ -20,7 +20,7 @@ Goals: a person finds a setting in one step from the list, sees what a choice do
 
 ### D1. Thirteen pages, no third level; heavy things are detail views
 
-The list holds 13 pages in five groups (You; Your day; Extras; Connected; This server). Within a page, settings sit in titled groups. A list of records or a set-up flow (webhooks, API tokens, app passwords, calendar apps, issue sources, backups, audit log, users, single sign-on, outgoing email, sidebar destinations, task fields, your themes, the Focus timer, Notes and Maps settings of Features) is one row with its state and a chevron that opens a detail view at `/settings/<page>/<detail>`, not listed in the pane. This keeps every current address that holds a list or a flow, and removes the overviews whose only job was to list sub-pages.
+The list holds 13 pages in five groups (You; Your day; Extras; Together and connected, the name it already has in every language; This server). Within a page, settings sit in titled groups. A list of records or a set-up flow (webhooks, API tokens, app passwords, calendar apps, issue sources, backups, audit log, users, single sign-on, outgoing email, sidebar destinations, task fields, your themes, the Focus timer, Notes and Maps settings of Features) is one row with its state and a chevron that opens a detail view at `/settings/<page>/<detail>`, not listed in the pane. This keeps every current address that holds a list or a flow, and removes the overviews whose only job was to list sub-pages.
 
 *Alternative rejected:* keeping sub-pages and only trimming rows (the audit's main pain was the three levels).
 

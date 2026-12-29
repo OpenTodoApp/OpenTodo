@@ -24,7 +24,7 @@ import { refreshEvents } from './calendarFeeds'
 import { ENTITIES, type Clock, type Op, type RowEncryption, type SyncResponse, type SyncState } from './types'
 import { isEnabled, loadEncryptionState, refreshFromServer, syncBlocked } from './e2ee'
 import { HELD_RETRY_MS, heldCount, holdOps, limitMessage, UNKNOWN_FIELD_REASON, requeueHeld, splitRejected } from './limits'
-import { catchUpEncryption, decryptIncoming, holdSealedIncoming, LockedError, markSent, normalizeOnSight, prepareOutgoing, reconcileMode, runMigration } from './e2eeSync'
+import { catchUpEncryption, decryptIncoming, holdSealedIncoming, LockedError, markSent, normalizeOnSight, openNewContent, prepareOutgoing, reconcileMode, runMigration } from './e2eeSync'
 import { t } from './i18n'
 import { uuid } from './ids'
 import { onTestTeardown } from './testTeardown'
@@ -100,6 +100,7 @@ let activeExchangeProgress: { at: number } | null = null
 let debounce: ReturnType<typeof setTimeout> | null = null
 let timer: ReturnType<typeof setInterval> | null = null
 let started = false
+let awaitingAccount = false
 /** True until notifications were fetched once in this session (task-assignment). */
 let needNotifications = true
 /** When ops held back by a server limit were last offered again (multi-tenant-host). */
@@ -219,7 +220,18 @@ export function pushPendingNotes(): void {
   if (noteQuiet || noteMaxWait) fireNotePush()
 }
 
+/**
+ * The app can show a local copy before it knows which account the server will
+ * use. Hold manual pulls as well as scheduled requests. Once allowed, startSync
+ * already exchanges the entire outbox. A standalone client can still sync once.
+ */
+export function holdSyncForAccount(): () => void {
+  awaitingAccount = true
+  return () => { awaitingAccount = false }
+}
+
 export function requestSync(delay = 250): void {
+  if (awaitingAccount) return
   // Another tab runs the sync loop: ask it (one tab syncs).
   if (started && !leader && channel) {
     post({ type: 'sync' })
@@ -230,6 +242,7 @@ export function requestSync(delay = 250): void {
 }
 
 export function syncNow(): Promise<void> {
+  if (awaitingAccount) return Promise.resolve()
   if (started && !leader && channel) return syncViaLeader()
   if (running) {
     again = true
@@ -373,6 +386,7 @@ async function exchange(alive: () => void, signal: AbortSignal): Promise<void> {
     // request that first carries it. Ops queued meanwhile go in the next plan.
     let planned: number[][] = []
     await rewindForNewKinds()
+    await openNewContent()
     alive()
     for (;;) {
       const cursor = await getMeta<number>('cursor', 0)
@@ -964,6 +978,7 @@ export function stopSync(): void {
  * status, refusal notice and held-ops retry, as after a fresh import.
  */
 resettable('sync', () => {
+  awaitingAccount = false
   if (started) stopSync()
   lastHeldRetry = 0
   heldReason = null

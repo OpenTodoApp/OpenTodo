@@ -132,7 +132,7 @@ struct TintField: UIViewRepresentable {
         return CGSize(width: width, height: max(line, min(fits, cap)))
     }
 
-    /// The prose step in the theme's face, scaled with Dynamic Type.
+    /// The prose step in the theme's face, scaled with Dynamic Type or the app's own text size.
     static func font(_ kit: KitValues, _ size: DynamicTypeSize) -> UIFont {
         let step = Tokens.TypeScale.prose
         let base: UIFont
@@ -142,6 +142,7 @@ struct TintField: UIViewRepresentable {
         case .mono: base = .monospacedSystemFont(ofSize: step.size, weight: .regular)
         case .system: base = .systemFont(ofSize: step.size)
         }
+        if let scale = kit.textScale { return base.withSize(step.size * scale) }
         let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(size))
         return UIFontMetrics(forTextStyle: .body).scaledFont(for: base, compatibleWith: traits)
     }

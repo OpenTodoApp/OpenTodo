@@ -1,6 +1,6 @@
 ---
 title: People
-summary: "The people in your life beside your tasks: what is open with each, birthdays, whom to hear from, an orbit, places and ties, who is in a meeting, and import from an address book or a file."
+summary: "The people in your life beside your tasks: what is open with each, birthdays, whom to hear from, an orbit, places and ties, who is in a meeting, and import from and export to an address book."
 audience: user
 section: Reference
 specs: [people]
@@ -46,6 +46,18 @@ A task that already waits on a typed name appears on the page of the one person 
 
 When two people may be the same, because of their name, an email address or a number, People asks above the list. **Compare** shows them side by side: choose the **Name to keep**, then **Merge**. Everything else of both stays, with the tasks, ties and links in notes; another name or town goes under **To remember**. **Two different people** is remembered, and nobody is ever merged without you. ⋯ → **Merge with…** on someone's page merges two that were not suggested. Undo brings both back.
 
+## People you no longer see
+
+⋯ → **Archive** on someone's page takes them out of the lists, Orbit, Today and the pickers, with everything you kept. **Archived**, at the end of **Everyone**, holds them; a search finds them too, and **Unarchive** on their page brings them back.
+
+When somebody has died, choose **Died** under **Dates** in their form and give the day, only the year, or neither. They stay in People, but their birthday no longer comes up and nothing asks you to be in touch.
+
+### Be reminded before a birthday
+
+The alarm clock beside a date on someone's page reminds you of it: on the day, a day, a week or two weeks before. There is no reminder until you choose one. OpenTodo makes a task, such as *Marta Ferri's birthday*, that repeats every year with that reminder, so it reaches you wherever your [reminders](reminders.md) do, also with end-to-end encryption on. Move the first one to a list of your own, and the next ones go there too.
+
+The task follows the person: change the date and it moves; take the date away, archive the person or note that they died, and it goes to the Trash.
+
 ## In your notes
 
 Type `[[` and a name in a note of your own to link to someone: `[[ada` offers Ada Rossi, and the link opens her page and follows her name. In a shared project's notes nobody is offered. With People off, or once you delete her, the link reads as plain muted text. Under your open tasks with someone, their page lists the **Notes** that link to them, and under **Unlinked mentions** those that only name them; **Link** links the name, except in a shared project's note. More in [Link notes, tasks and projects](note-links.md).
@@ -56,15 +68,17 @@ A person's form holds their **Birthday**, other days that matter and **Gift idea
 
 ## Circles, and whom to hear from
 
-⋯ → **New circle** in People makes a circle, such as Family or Old friends, with a colour and a rhythm: how often you want to hear from the people in it, from every week to every year, or **No rhythm**. Choose a person's circles in their form; someone in several goes by the shortest rhythm. **Circles**, beside **Everyone**, shows your people by circle.
+⋯ → **New circle** in People makes a circle, such as Family or Old friends, with a colour and a rhythm: how often you want to hear from the people in it, from every week to every year, or **No rhythm**. Choose a person's circles on their page; someone in several goes by the shortest rhythm. **Circles**, beside **Everyone**, shows your people by circle.
 
 **In touch today** on a person's page says you spoke, wrote or met; change the day in their form. OpenTodo never works it out from your calendar or messages.
+
+The rhythm beside **In touch** on their page is a menu: give one person a rhythm of their own, longer or shorter than their circles', or **No rhythm** to be never reminded of them; **Same as circles** goes back. **Pause** says for how long not to bring them up: until tomorrow, for a week, for a month or until a date. **Resume** ends it.
 
 ## Orbit
 
 <picture><source srcset="images/people-orbit-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/people-orbit-light.webp" alt="Orbit: ten people on rings around you, family closest, close friends further out and old friends on the outer ring, with lines for the ties between them."></picture>
 
-**Orbit** shows everyone in a circle with a rhythm around you. The ring is how often you want to hear from them; someone you have not heard from for longer moves out from it, never as far as the next ring. Choose a face to open the person. The lines are ties, on a wide screen. Beside the picture the same people are listed, the longest over their rhythm first, and a menu limits both to one circle. When a ring is too full, the list still has everyone.
+**Orbit** shows everyone with a rhythm around you. The ring is how often you want to hear from them; someone you have not heard from for longer moves out from it, never as far as the next ring. Choose a face to open the person. The lines are ties, on a wide screen. Beside the picture the same people are listed, the longest over their rhythm first, and a menu limits both to one circle. When a ring is too full, the list still has everyone.
 
 ## Places
 
@@ -80,11 +94,20 @@ A person's form holds where they **live** and their **time zone**, which is fill
 
 <picture><source srcset="images/people-today-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/people-today-light.webp" alt="Today: In touch above the tasks, with Ana Lima's birthday and three people you have not heard from for longer than their rhythm, each with a check."></picture>
 
-Above its tasks, Today shows whose birthday or other day it is, and up to three people you have not heard from for longer than their rhythm. Choose a name to open the person, or its check when you have been in touch. **Not now** on their page hides them for a week. Someone new is counted from the day you added them, and nothing is ever sent, to them or to you.
+Above its tasks, Today shows whose birthday or other day it is, and up to three people you have not heard from for longer than their rhythm. Choose a name to open the person, or its check when you have been in touch. **Pause** on their page hides them for as long as you like. Someone new is counted from the day you added them, and nothing is ever sent, to them or to you.
+
+## Before you meet
+
+When a calendar of yours has a meeting today with somebody you keep, Today shows it above the tasks with their face. Choose it to read what is good to know: what to remember about them, a birthday or other day in the next 30 days with your gift ideas, when you were last in touch, the tasks open between you and the newest notes that link to them. With today's events shown in Today, the faces are on the events instead.
+
+- Once the meeting has begun, **Today** beside **In touch** says you met. OpenTodo never does that by itself.
+- **Take notes** starts a note named after the meeting with a link to each person, so it is there the next time you meet.
+
+It works offline and with encryption on, because your device puts it together. In the terminal it is `ot people meetings`.
 
 ## In your calendar
 
-With your calendars in OpenTodo ([calendar sync](calendar-sync.md) or a [subscribed calendar](calendar-feeds.md)), open an event to see the saved people in it, each with the open tasks between you. Their page lists the next meetings with them under **Details**.
+With your calendars in OpenTodo ([calendar sync](calendar-sync.md) or a [subscribed calendar](calendar-feeds.md)), open an event to see the saved people in it, each with the same. Their page lists the next meetings with them under **Details**.
 
 - **An event with guests** shows a person whose email address, or else name or nickname, is among them.
 - **An event without guests** shows a person whose name or nickname is in the title, written the same way: "Lunch with Marco".
@@ -108,11 +131,29 @@ Your server fetches the contacts for your device and keeps neither them nor the 
 - **iCloud**: on icloud.com open Contacts, select the contacts, then Export vCard.
 - **Google**: on contacts.google.com choose Export, then vCard. Google and Outlook contacts come in as a file only.
 
-**From OpenTodo People**: in that app, open Settings → Your data and download **Everything** (JSON), then choose **OpenTodo People (.json)…** here. Everyone who is not here yet is chosen, with their circles, ties, dates and gift ideas. What was open with them becomes tasks, and the fields you made become details. The diary and photos are not brought over, nor is anything already done. Someone with a private note is hidden from AI apps, and the note stays under To remember. Importing the same file again adds only who is missing.
+**From OpenTodo People**: in that app, open Settings → Your data and download **Everything** (JSON), then choose **OpenTodo People (.json)…** here. Everyone who is not here yet is chosen, with their circles, ties, dates and gift ideas. What was open with them becomes tasks, and the fields you made become details. Whoever was archived or has died stays so. The diary and photos are not brought over, nor is anything already done. Someone with a private note is hidden from AI apps, and the note stays under To remember. Importing the same file again adds only who is missing.
+
+## Export contacts
+
+⋯ → **Export contacts** saves everyone who is not archived as one vCard file (`.vcf`), and ⋯ → **Export contact** on someone's page saves only them. Phones, iCloud, Google and Outlook open it. A card holds the name, the nickname, how to reach them and their birthday. What you keep to yourself, such as notes, gift ideas and details, stays out, so you can pass a card on.
+
+## Sync with your phone
+
+⋯ → **Sync with phone** puts your people in the phone's own contacts and keeps both in step: a number you change on the phone changes here, and somebody you add there is here too.
+
+1. Choose **iPhone**, **Android** or **Another app**. The first time, on your own server, this also lets calendar and contacts apps sync with it; members ask the owner to do so.
+2. On an iPhone open **Settings → Apps → Contacts → Contacts Accounts → Add Account → Other → Add CardDAV Account**. On Android install [DAVx⁵](https://www.davx5.com/) and choose **Login with URL and user name**. Other apps that speak CardDAV, such as Contacts on a Mac or Thunderbird, take the same three values.
+3. Enter the server, user name and password shown. The password reaches your people and nothing else, and is shown once; **Disconnect** in the same place stops one phone.
+
+The phone gets the name, nickname, how to reach them and their birthday. What you keep to yourself, such as notes, gift ideas and details, stays here, where no other app on the phone can read it. What the phone knows and People does not, such as a social profile, stays on the contact; pictures do not. A note you write on the phone is added to **To remember**.
+
+**Deleting a contact on the phone archives the person here**, so nothing you wrote is lost. Archived people are not on the phone.
+
+Contacts apps can't read an account with [end-to-end encryption](e2ee.md). Sync with a real iPhone or Android phone has not been verified yet; it has with [vdirsyncer](https://vdirsyncer.pimutils.org/).
 
 ## Who can see them
 
-People are yours alone: they sync to your devices and never to other members, not even for a task in a shared project. With [end-to-end encryption](e2ee.md) on, names, contact details, notes, dates, gift ideas, places, details, what a tie is and the names of circles are encrypted; who is tied to whom, the day you were last in touch and a circle's rhythm are not. AI apps see them only when you say so, below. The guests of your calendar's events are kept on your server with the events, as readable as their titles, only while People is on, and shown to you alone, not to people you [share a calendar](shared-calendars.md) with. Your [export](import-export.md) holds your people, and importing it brings them back.
+People are yours alone: they sync to your devices and never to other members, not even for a task in a shared project. With [end-to-end encryption](e2ee.md) on, names, contact details, notes, dates, when they died, gift ideas, places, details, what a tie is and the names of circles are encrypted; who is tied to whom, the day you were last in touch, who is archived and every rhythm are not. AI apps see them only when you say so, below. The guests of your calendar's events are kept on your server with the events, as readable as their titles, only while People is on, and shown to you alone, not to people you [share a calendar](shared-calendars.md) with. Your [export](import-export.md) holds your people, and importing it brings them back.
 
 ## Let AI apps see them
 
@@ -120,4 +161,4 @@ AI apps you connect see nobody until you turn on **Settings → AI → AI apps �
 
 ## From the terminal and the API
 
-[`ot people`](cli.md#people) lists, adds and changes people, links tasks to them, ties them to each other, finds and merges duplicates, keeps circles, says whom to hear from, lists the notes about someone and brings in contacts from an address book; the [HTTP API](api.md#people) does the same with a full-access token.
+[`ot people`](cli.md#people) lists, adds and changes people, links tasks to them, ties them to each other, finds and merges duplicates, keeps circles, sets a rhythm, pauses or archives someone, says whom to hear from, lists the notes about someone and brings in contacts from an address book; the [HTTP API](api.md#people) does the same with a full-access token.

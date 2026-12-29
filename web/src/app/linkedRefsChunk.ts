@@ -8,7 +8,7 @@ import type { ComponentType } from 'react'
 import { resettable } from '../lib/moduleState'
 import type { LinkKind } from '../lib/noteLinkGrammar'
 
-export type LinkedReferencesProps = { kind: LinkKind; id: string; folded?: boolean }
+export type LinkedReferencesProps = { kind: LinkKind; id: string; folded?: boolean; /** Items the page already shows elsewhere, left out. */ hide?: ReadonlySet<string> }
 
 let loaded: ComponentType<LinkedReferencesProps> | null = null
 let loading: Promise<ComponentType<LinkedReferencesProps>> | null = null

@@ -22,6 +22,12 @@ The agent REST routes plan a keyed create twice (replay check, then the write). 
 
 The in-app assistant plans its proposals, so an address is looked up when it is proposed, before the person applies it; the guide says so.
 
+## D6. Saved for reuse
+
+After the searches, `savePlaces` gives every planned task location without `place_id` one: a live saved location with the same address (case and spacing aside); without an address, the same name; or the nearest point within 50 m that has the same name or the same house numbers, so a neighbour is never taken for it; else a new `place` (name as written, or the address's first line; the address; the point or none; position and created_at now), created once per place in the call (and in a turn or batch: the snapshot overlay carries planned places) and planned in the same change set, so the task and its place are written together and `undo_write` trashes the place with the task, unless a task outside that write links it by then. The call's `changed` count and limits count the tasks only. Routines (automations, not assistants) do not save places. A keyed create derives the place id from its request id, and the replay check, planning without lookups, accepts the linked `place_id`. Places are personal and belong to no workspace, so a token limited to workspaces does not create them, and an encrypted account writes no plaintext place. In the in-app assistant the place shows in the proposal as "New saved location: …".
+
+The cost is that one-off places (a parcel shop for one return) fill Saved locations. The maintainer asked for every place; the list's menu deletes one, and the linked tasks keep their address.
+
 ## Data model
 
 None: the location value `{name, address, lat, lon, place_id}` already exists.

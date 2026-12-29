@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -176,6 +178,23 @@ func TestPeopleTouch(t *testing.T) {
 	if got := h.mustRun("people", "due"); !strings.Contains(got, "Time to hear from\n  "+shortID(id)+"  Mum") {
 		t.Fatalf("due = %q", got)
 	}
+	h.mustRun("people", "pause", "Mum", "--until", "month")
+	if got := h.mustRun("people", "due"); strings.Contains(got, "Mum") {
+		t.Fatalf("paused, still due: %q", got)
+	}
+	h.mustRun("people", "resume", "Mum")
+	h.mustRun("people", "edit", id, "--every", "none")
+	if got := h.mustRun("people", "due"); strings.Contains(got, "Time to hear from") {
+		t.Fatalf("never, still due: %q", got)
+	}
+	h.mustRun("people", "edit", id, "--every", "year")
+	if got := h.mustRun("people", "due"); !strings.Contains(got, "every year") {
+		t.Fatalf("own rhythm = %q", got)
+	}
+	h.mustRun("people", "edit", id, "--every", "circles")
+	if got := h.mustRun("people", "due"); !strings.Contains(got, "every 10 days") {
+		t.Fatalf("back to the circle = %q", got)
+	}
 	h.mustRun("people", "heard", "Mum")
 	var due struct {
 		Hear []any `json:"to_hear_from"`
@@ -183,11 +202,24 @@ func TestPeopleTouch(t *testing.T) {
 	if err := json.Unmarshal([]byte(h.mustRun("people", "due", "--json")), &due); err != nil || due.Hear == nil || len(due.Hear) != 0 {
 		t.Fatalf("due after heard = %+v, %v", due, err)
 	}
-	for _, args := range [][]string{{"people", "circle"}, {"people", "circle", "Home"}, {"people", "circle", "New", "--name", "X"}, {"people", "circle", "New", "--every", "often"}, {"people", "edit", id, "--birthday", "soon"}, {"people", "edit", id, "--date", "01-05"}, {"people", "edit", id, "--circle", "Nobody"}, {"people", "heard", "Mum", "--on", "2099-01-01"}} {
+	for _, args := range [][]string{{"people", "circle"}, {"people", "circle", "Home"}, {"people", "circle", "New", "--name", "X"}, {"people", "circle", "New", "--every", "often"}, {"people", "edit", id, "--birthday", "soon"}, {"people", "edit", id, "--date", "01-05"}, {"people", "edit", id, "--circle", "Nobody"}, {"people", "heard", "Mum", "--on", "2099-01-01"}, {"people", "pause", "Mum", "--until", "2020-01-01"}, {"people", "pause", "Mum", "--until", "0"}, {"people", "edit", id, "--every", "often"}, {"people", "edit", id, "--died", "once"}} {
 		if code, _, _ := h.run(args...); code != ExitUsage {
 			t.Errorf("%v: exit %d", args, code)
 		}
 	}
+	h.mustRun("people", "heard", "Mum", "--on", "2020-01-01")
+	h.mustRun("people", "edit", id, "--died", "2021-05-03")
+	if got := h.mustRun("people", "due"); strings.Contains(got, "Mum") {
+		t.Fatalf("dead, still due: %q", got)
+	}
+	if got := h.mustRun("people", "show", "Mum"); !strings.Contains(got, "died: 2021-05-03") || !strings.Contains(got, "Birthday  --02-29") {
+		t.Fatalf("show = %q", got)
+	}
+	h.mustRun("people", "archive", "Mum")
+	if got, away := h.mustRun("people"), h.mustRun("people", "--archived"); strings.Contains(got, "Mum") || !strings.Contains(away, "Mum") {
+		t.Fatalf("archived: %q, %q", got, away)
+	}
+	h.mustRun("people", "archive", "Mum", "--undo")
 	h.mustRun("people", "uncircle", "Home", "--yes")
 	if got := h.mustRun("people", "circles"); strings.Contains(got, "Home") {
 		t.Fatalf("after uncircle = %q", got)
@@ -244,5 +276,37 @@ func TestPeopleMerge(t *testing.T) {
 	}
 	if got := h.mustRun("people", "same"); got != "" {
 		t.Fatalf("after = %q", got)
+	}
+}
+
+// people-vcard: one person or everybody not archived, as vCards.
+func TestPeopleExport(t *testing.T) {
+	h := newHarness(t)
+	h.loginAdmin()
+	h.mustRun("people", "add", "Marta Ferri", "--email", "marta@example.org", "--remember", "owes me 20")
+	h.mustRun("people", "add", "Lena")
+	h.mustRun("people", "archive", "Lena")
+	if got := h.mustRun("people", "export"); !strings.Contains(got, "EMAIL:marta@example.org\r\n") || strings.Contains(got, "Lena") || strings.Contains(got, "owes") {
+		t.Fatalf("everybody = %q", got)
+	}
+	file := filepath.Join(t.TempDir(), "lena.vcf")
+	h.mustRun("people", "export", "Lena", "-o", file)
+	if got, err := os.ReadFile(file); err != nil || !strings.Contains(string(got), "FN:Lena\r\n") || strings.Contains(string(got), "Marta") {
+		t.Fatalf("Lena = %q, %v", got, err)
+	}
+}
+
+// people-day-reminders: set, moved and taken off.
+func TestPeopleRemind(t *testing.T) {
+	h := newHarness(t)
+	h.loginAdmin()
+	h.mustRun("people", "add", "Marta Ferri", "--birthday", "01-05")
+	if got := h.mustRun("people", "remind", "Marta", "Ferri"); !strings.Contains(got, "Birthday, 7 days before") {
+		t.Fatalf("set = %q", got)
+	}
+	out := h.mustRun("people", "remind", "Marta Ferri", "--before", "0", "--json")
+	mustMatch(t, loadSchemas(t), "people remind", out, specOutput(t, "people remind"))
+	if got := h.mustRun("people", "remind", "Marta Ferri", "--off"); !strings.Contains(got, "No reminders") {
+		t.Fatalf("off = %q", got)
 	}
 }

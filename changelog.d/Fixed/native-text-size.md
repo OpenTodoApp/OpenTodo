@@ -1,0 +1,1 @@
+- **Text size reaches the native screens in the iPhone and Android apps.** Large, Larger and Largest in Settings → Appearance now also grow the native lists, their header, the sidebar and quick add, which followed only the phone's own text size.

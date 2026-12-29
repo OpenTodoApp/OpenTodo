@@ -109,7 +109,7 @@ func (b *Book) MaybeSame() [][2]opsync.Entity {
 	}
 	for i, p := range b.People {
 		id, name := p.String("id"), nameWords(plain(p, "name"))
-		if len(name) == 0 {
+		if len(name) == 0 || p.Bool("archived") {
 			continue
 		}
 		names[id], at[id] = name, i
@@ -268,8 +268,8 @@ func Merged(keep, other opsync.Entity) (map[string]json.RawMessage, error) {
 	return map[string]json.RawMessage{
 		"nickname": raw(nickname), "ways": raw(ways), "about": raw(about), "remember": raw(remember), "gifts": raw(gifts), "dates": raw(dates), "details": raw(details),
 		"lives_in": raw(town), "timezone": raw(zone), "circle_ids": raw(circles), "heard_on": raw(later(keep, other, "heard_on")), "quiet_until": raw(later(keep, other, "quiet_until")),
-		"pinned": raw(keep.Bool("pinned") || other.Bool("pinned")), "private": raw(keep.Bool("private") || other.Bool("private")),
-		"merged_ids": raw(merged), "distinct_ids": raw(apart[max(0, len(apart)-opsync.MaxBlockedBy):]),
+		"pinned": raw(keep.Bool("pinned") || other.Bool("pinned")), "archived": raw(keep.Bool("archived") && other.Bool("archived")), "died_on": raw(cmp.Or(s(keep, "died_on"), s(other, "died_on"))), "card": raw(mergeCards(keep, other)), "private": raw(keep.Bool("private") || other.Bool("private")),
+		"every": either(keep, other, "every"), "merged_ids": raw(merged), "distinct_ids": raw(apart[max(0, len(apart)-opsync.MaxBlockedBy):]),
 	}, nil
 }
 
@@ -279,6 +279,16 @@ func later(a, b opsync.Entity, field string) any {
 		return day
 	}
 	return nil
+}
+
+// either is what a holds in a field, else what b does.
+func either(a, b opsync.Entity, field string) json.RawMessage {
+	for _, p := range []opsync.Entity{a, b} {
+		if !opsync.IsNull(p[field]) {
+			return p[field]
+		}
+	}
+	return raw(nil)
 }
 
 // PlanMerge makes other part of keep: what is kept about them, their tasks and
@@ -313,6 +323,9 @@ func (b *Book) PlanMerge(tasks, ties []opsync.Entity, keep, other string, now in
 		}
 		for _, l := range b.links[id] {
 			if l.person == other {
+				if Role(l.role) == Day {
+					link(id, Day, l.name)
+				}
 				out = append(out, Write{"person_link", l.id, gone})
 			}
 		}

@@ -85,10 +85,16 @@ export const SETTINGS_COPY = {
     },
     rows: {
       guide: { label: msg('Setup'), description: msg('Welcome, how you work, a start and your features.') },
-      // Today's focus style and Bento order (bento-daily-check D4): synced user_prefs, as in the Daily check's menu.
+      features: { label: msg('Features'), description: msg('Turn optional features such as Habits, Time sectors and Billing on or off.') },
+    },
+  },
+  // Today's focus style and Bento order (bento-daily-check D4): synced user_prefs, as in the Daily check's menu; on the Today page since settings-see-and-try.
+  'daily-focus': {
+    title: msg('Today’s focus'),
+    icon: 'star',
+    rows: {
       focus: { label: msg('Daily focus'), description: msg('Three tasks of any size, or a Bento: one Large, one Medium and one Small.') },
       order: { label: msg('Order'), description: msg('Frog does the Large task first; Summit warms up with the Medium one.') },
-      features: { label: msg('Features'), description: msg('Turn optional features such as Habits, Time sectors and Billing on or off.') },
     },
   },
   features: {
@@ -653,7 +659,7 @@ export const SETTINGS_COPY = {
     rows: {
       server: {
         label: msg('On this server'),
-        description: { owner: msg('Let calendar apps sync with this server.'), member: msg('Ask the server owner to turn it on.') },
+        description: { owner: msg('Let calendar and contacts apps sync with this server.'), member: msg('Ask the server owner to turn it on.') },
       },
       address: { label: msg('Server address') },
       user: { label: msg('User name'), description: msg('Sign in with an app password, never your account password.') },
@@ -782,7 +788,7 @@ export const SETTINGS_COPY = {
   },
   // keep-open-subtasks D1: what completing a parent does to its open subtasks.
   tasks: {
-    title: msg('Tasks'),
+    title: msg('Completing tasks'),
     icon: 'list-checks',
     learnMore: 'settings/tasks',
     rows: {

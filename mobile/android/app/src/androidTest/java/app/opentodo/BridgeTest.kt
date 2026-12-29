@@ -338,6 +338,42 @@ class BridgeTest {
         }
     }
 
+    /** A widget and a reminder reuse the ready page, including its task history. */
+    @Test fun linksOpenInTheReadyPage() {
+        val (scenario, web) = open()
+        web.js(
+            """(function () {
+              var p = window.opentodoShellChannel;
+              window.__routes = [];
+              p.onmessage = function (e) {
+                var m = JSON.parse(e.data);
+                if (m.name === 'frame') window.__ready = true;
+                if (m.kind !== 'intent') return;
+                if (m.name === 'back') history.back();
+                else if (m.name === 'navigate') {
+                  window.__routes.push(m.args.route);
+                  history.pushState(null, '', m.args.route);
+                } else return;
+                p.postMessage(JSON.stringify({ v: 2, id: m.id, kind: 'answer', data: { status: 'applied' } }));
+              };
+              p.postMessage(JSON.stringify({ v: 2, id: 'e1', kind: 'event', name: 'ready' }));
+            })()""".trimIndent(),
+        )
+        web.waitForJs("window.__ready", "true")
+        scenario.onActivity { WidgetStore.open(it, "/habits/reading", 1).send() }
+        web.waitForJs("location.pathname", "\"/habits/reading\"")
+        assertEquals("\"/habits/reading\"", web.js("window.__routes && window.__routes.join(',')"))
+        scenario.onActivity {
+            it.startActivity(WidgetAction.fillOpen("one", "/today").setClass(it, WidgetActionActivity::class.java))
+        }
+        web.waitForJs("location.pathname", "\"/task/one\"")
+        pressBack()
+        web.waitForJs("location.pathname", "\"/today\"")
+        scenario.onActivity { Notifier.open(it, ReminderSchedule.taskPath("two"), 2).send() }
+        web.waitForJs("location.pathname", "\"/task/two\"")
+        assertEquals("\"/habits/reading,/today,/task/one,/,/task/two\"", web.js("window.__routes.join(',')"))
+    }
+
     @Test fun backGoesBackInTheWebView() {
         val (_, web) = open()
         InstrumentationRegistry.getInstrumentation().runOnMainSync { web.loadUrl(server.origin + "/b") }

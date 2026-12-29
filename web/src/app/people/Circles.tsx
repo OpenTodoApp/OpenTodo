@@ -22,8 +22,8 @@ function Faces({ people, today, due }: { people: readonly Person[]; today: strin
             <button type="button" onClick={() => navigate({ view: 'people', id: p.id })} data-circle-person={p.id}
               className="flex w-24 flex-col items-start gap-1.5 rounded-card p-2 text-start hover:bg-hue-soft focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus sm:w-28">
               <PersonFace person={p} size="xl" className="ring-4 ring-canvas" />
-              <span className="mt-1 w-full truncate text-body text-strong">{p.name}</span>
-              {days !== null && <span className={`text-meta ${due.has(p.id) ? 'font-semibold text-strong' : 'text-default'}`}>{agoWords(days)}</span>}
+              <span className="user-text mt-1 line-clamp-2 w-full text-body text-strong">{p.name}</span>
+              {days !== null && <span className={`text-meta ${due.has(p.id) ? 'text-warning' : 'text-muted'}`}>{agoWords(days)}</span>}
             </button>
           </li>
         )
@@ -44,7 +44,7 @@ export function Circles({ people, circles, today, due, onEdit }: {
         return (
           <section key={c.id} data-hue={hueFor(c.color)} data-circle={c.id} aria-label={c.name} className="rounded-card bg-hue-soft p-4">
             <header className="flex items-center gap-2">
-              <h2 className="user-text min-w-0 truncate text-h2 text-strong">{c.name}</h2>
+              <h2 className="user-text min-w-0 truncate text-h3 text-strong">{c.name}</h2>
               {!!c.every && <span className="shrink-0 text-meta text-hue">{everyWords(c.every)}</span>}
               <Menu kind="menu" align="end" label={t('Actions for {name}', { name: c.name })} trigger={<Icon name="ellipsis" />} triggerClassName="ui-btn ui-btn--ghost ui-btn--sm ui-btn--icon ms-auto">
                 <MenuItem icon="pencil" label={t('Edit')} onSelect={() => onEdit(c)} />

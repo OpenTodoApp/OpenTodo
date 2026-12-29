@@ -15,6 +15,7 @@ import { PlacesView } from './PlacesView'
 
 let n = 0
 let requests: { method: string; path: string; body?: unknown }[] = []
+let failSearch = false
 const settings = { enabled: true, tiles_url: 'https://tiles.example/style.json', geocoder_url: 'https://photon.example', geocoder: 'photon', geocoder_key_set: false, locked: [] as string[], defaults: { tiles_url: 'https://tiles.example/style.json', geocoder_url: 'https://photon.example' } }
 
 beforeEach(() => {
@@ -25,6 +26,9 @@ beforeEach(() => {
   settings.locked = []
   settings.geocoder = 'photon'
   settings.geocoder_key_set = false
+  settings.tiles_url = settings.defaults.tiles_url
+  settings.geocoder_url = settings.defaults.geocoder_url
+  failSearch = false
   mockFetch((method, path, init) => {
     requests.push({ method, path, body: init?.body ? JSON.parse(String(init.body)) : undefined })
     if (path === '/api/v1/settings/maps') {
@@ -35,6 +39,7 @@ beforeEach(() => {
       }
       return settings
     }
+    if (path.startsWith('/api/v1/maps/search') && failSearch) throw new Error('The address search did not answer.')
     if (path.startsWith('/api/v1/maps/search')) return { results: [{ name: 'Via Roma 10', address: 'Via Roma 10, 10121 Torino, Italia', lat: 45.068, lon: 7.682 }], attribution: { name: 'Geoapify', url: 'https://www.geoapify.com/' } }
     if (path === '/api/v1/me') return { user: { id: 'u1' }, mfa: {}, maps: settings.enabled }
     if (path.endsWith('/public-links') || path.endsWith('/pages')) return { links: [], pages: [] }
@@ -177,32 +182,43 @@ describe('Settings → Server → Maps', () => {
     expect(card.textContent).toContain('Set by OPENTODO_MAPS')
     expect(card.textContent).toContain('Set by OPENTODO_MAPS_TILES_URL')
     expect([...card.querySelectorAll('input')].every((i) => i.disabled)).toBe(true)
-    expect([...card.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent?.includes('Save providers'))!.disabled).toBe(true)
     await r.unmount()
   })
 
-  // address-search-key: Geoapify with the owner's key; the key is sent once and never shown.
-  it('switches address search to Geoapify with a key, and removes the key', async () => {
+  // address-search-key + settings-see-and-try D6: Geoapify with the owner's key, saved and tried by Test; the key is never shown.
+  it('switches address search to Geoapify with a key, tries it, and removes the key', async () => {
     const r = await render(<MapsServerPanel />)
-    await waitFor(() => !!document.querySelector('[data-geocoder-choice]'), 'the choice')
-    const save = () => [...document.querySelectorAll<HTMLButtonElement>('[data-maps-server] button')].find((b) => b.textContent?.includes('Save providers'))!
-    await act(async () => {
-      const select = document.querySelector<HTMLSelectElement>('[data-geocoder-choice]')!
-      select.value = 'geoapify'
-      select.dispatchEvent(new Event('change', { bubbles: true }))
-    })
-    await waitFor(() => !!document.querySelector('[data-geocoder-key]'), 'the key field')
-    expect(save().disabled).toBe(true)
-    await type(document.querySelector<HTMLInputElement>('[data-geocoder-key]')!, 'abc123')
-    await click(save())
+    await waitFor(() => !!document.querySelector('[data-maps-search="geoapify"]'), 'the choice')
+    expect(requests.some((q) => q.method === 'PUT')).toBe(false)
+    await click(document.querySelector<HTMLInputElement>('input[data-maps-search="geoapify"]')!)
+    await waitFor(() => !!document.querySelector('[data-maps-field="maps-geocoder-key"]'), 'the key field')
+    const test = () => document.querySelector<HTMLButtonElement>('[data-maps-try="maps-geocoder-key"]')!
+    expect(test().disabled).toBe(true)
+    await type(document.querySelector<HTMLInputElement>('[data-maps-field="maps-geocoder-key"]')!, 'abc123')
+    await click(test())
     await waitFor(() => requests.some((q) => q.method === 'PUT'), 'the save')
     expect(requests.find((q) => q.method === 'PUT')!.body).toMatchObject({ enabled: true, geocoder: 'geoapify', geocoder_key: 'abc123' })
+    await waitFor(() => !!document.querySelector('[data-maps-tried]'), 'the result line')
+    expect(requests.some((q) => q.path.startsWith('/api/v1/maps/search'))).toBe(true)
     await waitFor(() => !!document.body.textContent?.includes('A key is saved'), 'the saved key')
-    expect(document.querySelector<HTMLInputElement>('[data-geocoder-key]')!.value).toBe('')
+    expect(document.querySelector<HTMLInputElement>('[data-maps-field="maps-geocoder-key"]')!.value).toBe('')
     const remove = [...document.querySelectorAll<HTMLButtonElement>('[data-maps-server] button')].find((b) => b.textContent?.includes('Remove the key'))!
     await click(remove)
     await waitFor(() => requests.filter((q) => q.method === 'PUT').length === 2, 'the removal')
     expect(requests.filter((q) => q.method === 'PUT')[1].body).toEqual({ enabled: true, geocoder: 'photon', geocoder_key: '' })
+    await r.unmount()
+  })
+
+  it('choosing the free search saves at once; a failed Test offers to put it back', async () => {
+    settings.geocoder_url = 'https://photon.mine.example'
+    failSearch = true
+    const r = await render(<MapsServerPanel />)
+    await waitFor(() => !!document.querySelector('[data-maps-field="maps-geocoder"]'), 'the own server field')
+    await click(document.querySelector<HTMLButtonElement>('[data-maps-try="maps-geocoder"]')!)
+    await waitFor(() => document.querySelector('[data-maps-tried]')?.getAttribute('data-maps-tried') === 'failed', 'the failure')
+    await click([...document.querySelectorAll<HTMLButtonElement>('[data-maps-tried] button')].find((b) => b.textContent?.includes('Put back Photon'))!)
+    await waitFor(() => requests.filter((q) => q.method === 'PUT').length === 2, 'the put back')
+    expect(requests.filter((q) => q.method === 'PUT')[1].body).toEqual({ enabled: true, geocoder: 'photon', geocoder_url: '' })
     await r.unmount()
   })
 })

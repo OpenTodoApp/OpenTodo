@@ -6,7 +6,7 @@ import { agoWords } from '../../lib/ago'
 import { t } from '../../lib/i18n'
 import { usePersonTieRows } from '../../lib/localData'
 import { around, orbit, RINGS, type Star } from '../../lib/orbit'
-import { inCircle } from '../../lib/touch'
+import { inCircle, pausedUntil } from '../../lib/touch'
 import type { Circle, Person } from '../../lib/types'
 import { DESKTOP_HEADER_QUERY, EmptyState, Select, Tooltip, useMediaQuery } from '../../ui'
 import { navigate } from '../router'
@@ -90,7 +90,7 @@ export function Orbit({ people, circles, circle, today, onNewCircle }: { people:
         </div>
         <section>
           <h2 className="pb-1 text-meta font-semibold text-muted">{t('Furthest away')}</h2>
-          <ul className="-mx-2" data-orbit-list>{all.map((a) => <li key={a.person.id} className="row-offscreen"><PersonRow person={a.person} under={[a.heard && agoWords(a.days), everyWords(a.every)].filter(Boolean).join(' · ')} /></li>)}</ul>
+          <ul className="-mx-2" data-orbit-list>{all.map((a) => <li key={a.person.id} className="row-offscreen"><PersonRow person={a.person} due={a.away >= 1 && !pausedUntil(a.person, today)} under={[a.heard && agoWords(a.days), everyWords(a.every)].filter(Boolean).join(' · ')} /></li>)}</ul>
         </section>
       </div>
     </div>

@@ -575,7 +575,9 @@
           "circle": "string_list",
           "date": "string_list",
           "detail": "string_list",
+          "died": "string",
           "email": "string_list",
+          "every": "string",
           "gifts": "string",
           "lives-in": "string",
           "nickname": "string",
@@ -584,6 +586,17 @@
           "remember": "string",
           "timezone": "string",
           "unpin": "bool"
+        },
+        "output": {
+          "(type)": "ref:person"
+        }
+      },
+      "people archive": {
+        "args": {
+          "ref": "required"
+        },
+        "flags": {
+          "undo": "bool"
         },
         "output": {
           "(type)": "ref:person"
@@ -647,7 +660,9 @@
           "circle": "string_list",
           "date": "string_list",
           "detail": "string_list",
+          "died": "string",
           "email": "string_list",
+          "every": "string",
           "gifts": "string",
           "lives-in": "string",
           "name": "string",
@@ -660,6 +675,17 @@
         },
         "output": {
           "(type)": "ref:person"
+        }
+      },
+      "people export": {
+        "args": {
+          "ref": "optional"
+        },
+        "flags": {
+          "out": "string"
+        },
+        "output": {
+          "(type)": "any"
         }
       },
       "people heard": {
@@ -687,6 +713,17 @@
         }
       },
       "people list": {
+        "flags": {
+          "archived": "bool"
+        },
+        "output": {
+          "(type)": "array"
+        }
+      },
+      "people meetings": {
+        "flags": {
+          "on": "string"
+        },
         "output": {
           "(type)": "array"
         }
@@ -709,6 +746,38 @@
         },
         "output": {
           "(type)": "ref:person_notes"
+        }
+      },
+      "people pause": {
+        "args": {
+          "ref": "required"
+        },
+        "flags": {
+          "until": "string"
+        },
+        "output": {
+          "(type)": "ref:person"
+        }
+      },
+      "people remind": {
+        "args": {
+          "ref": "required"
+        },
+        "flags": {
+          "before": "int",
+          "day": "string",
+          "off": "bool"
+        },
+        "output": {
+          "(type)": "ref:person_reminders"
+        }
+      },
+      "people resume": {
+        "args": {
+          "ref": "required"
+        },
+        "output": {
+          "(type)": "ref:person"
         }
       },
       "people same": {
@@ -1725,6 +1794,7 @@
       "person": {
         "(type)": "object",
         "about": "string",
+        "archived": "boolean",
         "circle_ids": "array",
         "created_at": "number",
         "dates": "array|string",
@@ -1735,7 +1805,9 @@
         "details": "array|string",
         "details[].label": "string",
         "details[].value": "string",
+        "died_on": "string",
         "distinct_ids": "array",
+        "every": "number|null",
         "gifts": "string",
         "heard_on": "string|null",
         "id": "string",
@@ -1764,6 +1836,13 @@
         "person": "object",
         "ties": "array"
       },
+      "person_meeting": {
+        "(type)": "object",
+        "event": "object",
+        "people": "array",
+        "people[].open_tasks": "object",
+        "people[].person": "object"
+      },
       "person_notes": {
         "(type)": "object",
         "id": "string",
@@ -1772,6 +1851,13 @@
         "linked_from[].kind": "any",
         "linked_from[].title": "string",
         "name": "string"
+      },
+      "person_reminders": {
+        "(type)": "object",
+        "reminders": "array",
+        "reminders[].days_before": "integer",
+        "reminders[].label": "string",
+        "reminders[].task_id": "string"
       },
       "person_tasks": {
         "(type)": "object",
@@ -3027,12 +3113,16 @@
       },
       "people": {
         "about": "string",
+        "archived": "bool",
+        "card": "string",
         "circle_ids": "id_list",
         "created_at": "number",
         "dates": "person_dates",
         "deleted_at": "nullable_number",
         "details": "person_details",
+        "died_on": "string",
         "distinct_ids": "id_list",
+        "every": "nullable_number",
         "gifts": "string",
         "heard_on": "date",
         "id": "string",
@@ -3523,6 +3613,7 @@
     "create_person": {
       "arguments": {
         "about": "string?",
+        "archived": "boolean?",
         "circle_ids": "array?",
         "client_request_id": "string?",
         "dates": "array?",
@@ -3532,12 +3623,15 @@
         "details": "array?",
         "details[].label": "string",
         "details[].value": "string",
+        "died_on": "string?",
+        "every_days": "integer|null?",
         "gifts": "string?",
         "heard_on": "string|null?",
         "lives_in": "string?",
         "name": "string",
         "nickname": "string?",
         "pinned": "boolean?",
+        "quiet_until": "string|null?",
         "remember": "string?",
         "timezone": "string?",
         "ways": "array?",
@@ -3868,6 +3962,7 @@
     },
     "list_people": {
       "arguments": {
+        "archived": "boolean?",
         "maybe_same": "boolean?",
         "query": "string?",
         "to_hear_from": "boolean?"
@@ -4302,6 +4397,7 @@
     "update_person": {
       "arguments": {
         "about": "string?",
+        "archived": "boolean?",
         "circle_ids": "array?",
         "dates": "array?",
         "dates[].date": "string",
@@ -4310,6 +4406,8 @@
         "details": "array?",
         "details[].label": "string",
         "details[].value": "string",
+        "died_on": "string?",
+        "every_days": "integer|null?",
         "gifts": "string?",
         "heard_on": "string|null?",
         "id": "string",
@@ -4317,7 +4415,11 @@
         "name": "string?",
         "nickname": "string?",
         "pinned": "boolean?",
+        "quiet_until": "string|null?",
         "remember": "string?",
+        "remind": "object?",
+        "remind.days_before": "integer",
+        "remind.label": "string?",
         "timezone": "string?",
         "ways": "array?",
         "ways[].kind": "string",
@@ -4635,12 +4737,16 @@
     },
     "person": {
       "about": "string",
+      "archived": "bool",
+      "card": "string",
       "circle_ids": "id_list",
       "created_at": "number",
       "dates": "person_dates",
       "deleted_at": "nullable_number",
       "details": "person_details",
+      "died_on": "string",
       "distinct_ids": "id_list",
+      "every": "nullable_number",
       "gifts": "string",
       "heard_on": "date",
       "lives_in": "string",
@@ -5283,6 +5389,12 @@
     "DELETE /api/v1/people/{id}": {
       "policy": "signed-in"
     },
+    "DELETE /api/v1/people/{id}/reminders": {
+      "policy": "signed-in.full-tokens",
+      "statuses": [
+        "200"
+      ]
+    },
     "DELETE /api/v1/people/{id}/tasks/{task}": {
       "policy": "signed-in.full-tokens",
       "statuses": [
@@ -5717,6 +5829,7 @@
       "policy": "signed-in",
       "response": {
         "appPasswords": "array",
+        "appPasswords[].contacts": "boolean",
         "appPasswords[].createdAt": "number",
         "appPasswords[].events": "boolean",
         "appPasswords[].id": "string",
@@ -7634,12 +7747,16 @@
       "response": {
         "people": "array",
         "people[].about": "string",
+        "people[].archived": "bool",
+        "people[].card": "string",
         "people[].circle_ids": "id_list",
         "people[].created_at": "number",
         "people[].dates": "person_dates",
         "people[].deleted_at": "nullable_number",
         "people[].details": "person_details",
+        "people[].died_on": "string",
         "people[].distinct_ids": "id_list",
+        "people[].every": "nullable_number",
         "people[].gifts": "string",
         "people[].heard_on": "date",
         "people[].id": "string",
@@ -7666,12 +7783,16 @@
       "policy": "signed-in",
       "response": {
         "about": "string",
+        "archived": "bool",
+        "card": "string",
         "circle_ids": "id_list",
         "created_at": "number",
         "dates": "person_dates",
         "deleted_at": "nullable_number",
         "details": "person_details",
+        "died_on": "string",
         "distinct_ids": "id_list",
+        "every": "nullable_number",
         "gifts": "string",
         "heard_on": "date",
         "id": "string",
@@ -7687,6 +7808,12 @@
         "timezone": "string",
         "ways": "person_ways"
       }
+    },
+    "GET /api/v1/people/{id}/reminders": {
+      "policy": "signed-in.full-tokens",
+      "statuses": [
+        "200"
+      ]
     },
     "GET /api/v1/people/{id}/tasks": {
       "policy": "signed-in.full-tokens",
@@ -9422,6 +9549,7 @@
       },
       "response": {
         "appPassword": "object|null",
+        "appPassword.contacts": "boolean",
         "appPassword.createdAt": "number",
         "appPassword.events": "boolean",
         "appPassword.id": "string",
@@ -10037,12 +10165,16 @@
       "policy": "signed-in",
       "request": {
         "about": "string?",
+        "archived": "bool?",
+        "card": "string?",
         "circle_ids": "id_list?",
         "created_at": "number?",
         "dates": "person_dates?",
         "deleted_at": "nullable_number?",
         "details": "person_details?",
+        "died_on": "string?",
         "distinct_ids": "id_list?",
+        "every": "nullable_number?",
         "gifts": "string?",
         "heard_on": "date?",
         "lives_in": "string?",
@@ -10059,12 +10191,16 @@
       },
       "response": {
         "about": "string",
+        "archived": "bool",
+        "card": "string",
         "circle_ids": "id_list",
         "created_at": "number",
         "dates": "person_dates",
         "deleted_at": "nullable_number",
         "details": "person_details",
+        "died_on": "string",
         "distinct_ids": "id_list",
+        "every": "nullable_number",
         "gifts": "string",
         "heard_on": "date",
         "id": "string",
@@ -10681,6 +10817,7 @@
     "POST /api/v1/app-passwords": {
       "policy": "signed-in.credential.recent",
       "request": {
+        "contacts": "boolean",
         "events": "boolean",
         "name": "string",
         "scope": "object|null?",
@@ -10691,6 +10828,7 @@
       },
       "response": {
         "appPassword": "object|null",
+        "appPassword.contacts": "boolean",
         "appPassword.createdAt": "number",
         "appPassword.events": "boolean",
         "appPassword.id": "string",
@@ -12928,12 +13066,16 @@
       "policy": "signed-in",
       "request": {
         "about": "string?",
+        "archived": "bool?",
+        "card": "string?",
         "circle_ids": "id_list?",
         "created_at": "number?",
         "dates": "person_dates?",
         "deleted_at": "nullable_number?",
         "details": "person_details?",
+        "died_on": "string?",
         "distinct_ids": "id_list?",
+        "every": "nullable_number?",
         "gifts": "string?",
         "heard_on": "date?",
         "lives_in": "string?",
@@ -12950,12 +13092,16 @@
       },
       "response": {
         "about": "string",
+        "archived": "bool",
+        "card": "string",
         "circle_ids": "id_list",
         "created_at": "number",
         "dates": "person_dates",
         "deleted_at": "nullable_number",
         "details": "person_details",
+        "died_on": "string",
         "distinct_ids": "id_list",
+        "every": "nullable_number",
         "gifts": "string",
         "heard_on": "date",
         "id": "string",
@@ -14975,6 +15121,16 @@
         "clients[].name": "string",
         "clients[].state": "object",
         "clients[].user_id": "string"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
+    "PUT /api/v1/people/{id}/reminders": {
+      "policy": "signed-in.full-tokens",
+      "request": {
+        "days_before": "number|null?",
+        "label": "string"
       },
       "statuses": [
         "200"

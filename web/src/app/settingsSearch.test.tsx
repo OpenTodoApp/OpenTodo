@@ -117,7 +117,7 @@ describe('search field', () => {
     await type(r.container.querySelector<HTMLInputElement>('input[aria-label="Search settings"]')!, 'vim')
     await waitFor(() => !!r.container.querySelector('[data-settings-result="general:keyboard-heading"]'), 'the vim result')
     await click(r.container.querySelector('[data-settings-result="general:keyboard-heading"]')!)
-    expect(location.pathname).toBe('/settings/general/keyboard')
+    expect(location.pathname).toBe('/settings/general')
     expect(takeSettingsFocus()).toBe('keyboard-heading')
     await r.unmount()
   })

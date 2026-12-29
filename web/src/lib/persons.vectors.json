@@ -790,6 +790,90 @@
      }
     ],
     "due": []
+   },
+   {
+    "name": "a rhythm of their own wins over their circles, 0 is never and null is none of their own",
+    "people": [
+     {
+      "id": "a",
+      "circle_ids": [
+       "family"
+      ],
+      "every": 60,
+      "heard_on": "2026-10-19"
+     },
+     {
+      "id": "b",
+      "circle_ids": [
+       "family"
+      ],
+      "every": 0,
+      "heard_on": "2020-01-01"
+     },
+     {
+      "id": "c",
+      "every": 14,
+      "heard_on": "2026-11-30"
+     },
+     {
+      "id": "d",
+      "circle_ids": [
+       "family"
+      ],
+      "every": null,
+      "heard_on": "2026-12-21"
+     }
+    ],
+    "due": [
+     [
+      "c",
+      28,
+      14
+     ],
+     [
+      "a",
+      70,
+      60
+     ],
+     [
+      "d",
+      7,
+      7
+     ]
+    ]
+   },
+   {
+    "name": "nobody archived or dead",
+    "people": [
+     {
+      "id": "a",
+      "circle_ids": [
+       "family"
+      ],
+      "heard_on": "2020-01-01",
+      "archived": true
+     },
+     {
+      "id": "b",
+      "every": 7,
+      "heard_on": "2020-01-01",
+      "died_on": "2021"
+     },
+     {
+      "id": "c",
+      "every": 7,
+      "heard_on": "2020-01-01",
+      "archived": false,
+      "died_on": ""
+     }
+    ],
+    "due": [
+     [
+      "c",
+      2553,
+      7
+     ]
+    ]
    }
   ],
   "dates": [
@@ -1309,6 +1393,11 @@
     "id": "e2",
     "name": "🙂🙂",
     "created_at": 2
+   },
+   {
+    "id": "away",
+    "name": "Anna Bianchi",
+    "archived": true
    }
   ],
   "pairs": [
@@ -1343,7 +1432,8 @@
    "name": "an empty one takes everything",
    "keep": {
     "id": "a",
-    "name": "Marta Ferri"
+    "name": "Marta Ferri",
+    "archived": true
    },
    "other": {
     "id": "b",
@@ -1380,7 +1470,10 @@
     "heard_on": "2026-12-01",
     "quiet_until": "2027-01-01",
     "pinned": true,
-    "private": true
+    "private": true,
+    "every": 14,
+    "died_on": "2021-05-03",
+    "card": "{\"name\":\"b.vcf\",\"uid\":\"u-b\",\"lines\":[\"ORG:Rossi & Co <x>\",\"item1.URL:https://a.example/\",\"item1.X-ABLABEL:blog\",\"TITLE:Cook\"]}"
    },
    "out": {
     "nickname": "Marti",
@@ -1419,7 +1512,11 @@
     "merged_ids": [
      "b"
     ],
-    "distinct_ids": []
+    "distinct_ids": [],
+    "every": 14,
+    "archived": false,
+    "died_on": "2021-05-03",
+    "card": "{\"name\":\"\",\"uid\":\"\",\"lines\":[\"ORG:Rossi & Co <x>\",\"mitem1.URL:https://a.example/\",\"mitem1.X-ABLABEL:blog\",\"TITLE:Cook\"]}"
    }
   },
   {
@@ -1460,7 +1557,9 @@
     "distinct_ids": [
      "b",
      "y"
-    ]
+    ],
+    "every": 0,
+    "card": "{\"name\":\"a.vcf\",\"uid\":\"u-a\",\"lines\":[\"ORG:Rossi & Co <x>\",\"item1.ADR;TYPE=HOME:;;Via Roma 1;Torino;;;\",\"item1.X-ABLABEL:casa\"]}"
    },
    "other": {
     "id": "b",
@@ -1505,7 +1604,9 @@
     "distinct_ids": [
      "a",
      "w"
-    ]
+    ],
+    "every": 30,
+    "card": "{\"name\":\"b.vcf\",\"uid\":\"u-b\",\"lines\":[\"ORG:Rossi & Co <x>\",\"item1.URL:https://a.example/\",\"item1.X-ABLABEL:blog\",\"TITLE:Cook\"]}"
    },
    "out": {
     "nickname": "Marti",
@@ -1556,7 +1657,11 @@
     "distinct_ids": [
      "y",
      "w"
-    ]
+    ],
+    "every": 0,
+    "archived": false,
+    "died_on": "",
+    "card": "{\"name\":\"a.vcf\",\"uid\":\"u-a\",\"lines\":[\"ORG:Rossi & Co <x>\",\"item1.ADR;TYPE=HOME:;;Via Roma 1;Torino;;;\",\"item1.X-ABLABEL:casa\",\"mitem1.URL:https://a.example/\",\"mitem1.X-ABLABEL:blog\",\"TITLE:Cook\"]}"
    }
   },
   {
@@ -1609,7 +1714,11 @@
     "merged_ids": [
      "b"
     ],
-    "distinct_ids": []
+    "distinct_ids": [],
+    "every": null,
+    "archived": false,
+    "died_on": "",
+    "card": ""
    }
   },
   {

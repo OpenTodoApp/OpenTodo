@@ -170,7 +170,7 @@ func TestPeopleToolsTouch(t *testing.T) {
 	f.put("u1", "person", "tom", map[string]any{"name": "Tom"})
 	out := f.mustCall(c, "list_people", map[string]any{"to_hear_from": true})
 	raw, _ := json.Marshal(out)
-	if got := out["people"].([]personOut); len(got) != 1 || got[0].ID != "mum" || !got[0].Due || got[0].Untrusted.Dates[0].Years != 70 || got[0].Untrusted.Dates[0].Days != 8 {
+	if got := out["people"].([]personOut); len(got) != 1 || got[0].ID != "mum" || !got[0].Due || got[0].Untrusted.Dates[0].Years != 70 || *got[0].Untrusted.Dates[0].Days != 8 {
 		t.Fatalf("due = %s", raw)
 	}
 	if strings.Contains(string(raw), "ecret") || !strings.Contains(string(raw), "Family") {
@@ -190,7 +190,7 @@ func TestPeopleToolsTouch(t *testing.T) {
 			}
 		}
 	}
-	for field, bad := range map[string]any{"heard_on": "2027-01-01", "dates": []any{map[string]any{"kind": "other", "date": "--01-05"}}, "circle_ids": "family"} {
+	for field, bad := range map[string]any{"heard_on": "2027-01-01", "dates": []any{map[string]any{"kind": "other", "date": "--01-05"}}, "circle_ids": "family", "every_days": 1.5, "quiet_until": "soon"} {
 		if _, err := f.call(c, "update_person", map[string]any{"id": "tom", field: bad}); !isArgErr(err) {
 			t.Errorf("%s = %v", field, err)
 		}
@@ -199,6 +199,44 @@ func TestPeopleToolsTouch(t *testing.T) {
 	got := f.mustCall(c, "get_person", map[string]any{"id": "tom"})["person"].(personOut)
 	if got.Due || *got.HeardOn != "2026-10-11" || got.Circles[0] != "family" || got.Untrusted.Gifts != "A ticket" || got.Untrusted.Dates[0].Next != "2027-06-10" {
 		t.Fatalf("tom = %+v", got)
+	}
+	if got.Every != 7 {
+		t.Fatalf("as their circles = %v", got.Every)
+	}
+	// people-rhythm: a rhythm of their own, and a pause.
+	f.mustCall(c, "update_person", map[string]any{"id": "mum", "every_days": 5, "quiet_until": "2026-12-01"})
+	mum := f.mustCall(c, "get_person", map[string]any{"id": "mum"})["person"].(personOut)
+	if mum.Due || mum.Every != 5 || mum.Quiet != "2026-12-01" {
+		t.Fatalf("paused = %+v", mum)
+	}
+	f.mustCall(c, "update_person", map[string]any{"id": "mum", "quiet_until": nil, "every_days": nil})
+	if mum = f.mustCall(c, "get_person", map[string]any{"id": "mum"})["person"].(personOut); !mum.Due || mum.Every != 7 || mum.Quiet != "" {
+		t.Fatalf("no longer paused = %+v", mum)
+	}
+	// people-day-reminders: one yearly task per day, whose reminder a second call moves.
+	for _, days := range []int{7, 1} {
+		f.mustCall(c, "update_person", map[string]any{"id": "tom", "remind": map[string]any{"label": "Wedding", "days_before": days}})
+	}
+	made := f.mustCall(c, "list_tasks", map[string]any{"query": "Wedding"})
+	if b, _ := json.Marshal(made); strings.Count(string(b), "Tom: Wedding") != 1 || !strings.Contains(string(b), "2027-06-10") {
+		t.Fatalf("tasks = %s", b)
+	}
+	if _, err := f.call(c, "update_person", map[string]any{"id": "tom", "remind": map[string]any{"days_before": 7}}); !isArgErr(err) {
+		t.Errorf("reminded of no birthday: %v", err)
+	}
+	// people-archive: who has died keeps the days, which no longer come round; who is archived is in no list.
+	f.mustCall(c, "update_person", map[string]any{"id": "mum", "died_on": "2021"})
+	if mum = f.mustCall(c, "get_person", map[string]any{"id": "mum"})["person"].(personOut); mum.Due || mum.Untrusted.Died != "2021" || mum.Untrusted.Dates[0].Days != nil || mum.Untrusted.Dates[0].Date != "1956-10-20" {
+		t.Fatalf("dead = %+v", mum)
+	}
+	f.mustCall(c, "update_person", map[string]any{"id": "mum", "archived": true})
+	for archived, want := range map[bool]string{true: "mum", false: "tom"} {
+		if got := f.mustCall(c, "list_people", map[string]any{"archived": archived})["people"].([]personOut); len(got) != 1 || got[0].ID != want {
+			t.Errorf("archived %v = %+v", archived, got)
+		}
+	}
+	if _, err := f.call(c, "update_person", map[string]any{"id": "mum", "died_on": "once"}); !isArgErr(err) {
+		t.Errorf("died once = %v", err)
 	}
 	f.mustCall(c, "update_person", map[string]any{"id": "tom", "heard_on": nil})
 	if got := f.mustCall(c, "get_person", map[string]any{"id": "tom"})["person"].(personOut); got.HeardOn != nil {

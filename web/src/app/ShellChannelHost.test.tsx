@@ -5,6 +5,7 @@
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { applyAppearance, readAppearance } from '../lib/appearance'
+import { setTextSize } from '../lib/textSize'
 import { db, setMeta } from '../lib/db'
 import { publishEncryption } from '../lib/e2ee'
 import { applyOps, completeTask, createTask, resetDeviceId } from '../lib/ops'
@@ -53,6 +54,21 @@ afterEach(() => {
 })
 
 describe('the channel host', () => {
+  it('reports a native pull as queued while the local account is unconfirmed', async () => {
+    asShell()
+    const r = await render(<ShellChannelGate />)
+    try {
+      await waitFor(() => events().includes('ready'), 'ready')
+      fromShell({ id: 'pull', kind: 'intent', name: 'sync' })
+      const answer = () => sent.find((m) => m.id === 'pull' && m.kind === 'answer')
+      await waitFor(() => answer() !== undefined, 'sync answered')
+      expect(answer()?.data).toEqual({ status: 'queued' })
+      expect(vi.mocked(fetch).mock.calls.some(([url]) => String(url).endsWith('/api/v1/sync'))).toBe(false)
+    } finally {
+      await r.unmount()
+    }
+  })
+
   it('loads nothing outside a shell with surfaces and a schema', async () => {
     for (const [caps, schema] of [[['widgets'], 1], [['surfaces'], null]] as const) {
       asShell([...caps], schema)
@@ -171,6 +187,20 @@ describe('the channel host', () => {
     applyAppearance({ ...readAppearance(null), density: 'compact', mode: 'dark' })
     expect(themes()).toHaveLength(2)
     applyAppearance(readAppearance(null))
+    await r.unmount()
+  })
+
+  it("sends this device's text size with the theme, so the native screens follow it, and drops it at Default", async () => {
+    applyAppearance(readAppearance(null))
+    asShell()
+    const r = await render(<ShellChannelGate />)
+    await waitFor(() => events().includes('theme'), 'the theme')
+    const themes = () => sent.filter((m) => m.name === 'theme').map((m) => m.data as unknown as ShellTheme)
+    expect(themes()[0]).not.toHaveProperty('textScale')
+    await act(async () => { setTextSize('largest') })
+    expect(themes().at(-1)).toMatchObject({ textScale: 1.5 })
+    await act(async () => { setTextSize('default') })
+    expect(themes().at(-1)).not.toHaveProperty('textScale')
     await r.unmount()
   })
 

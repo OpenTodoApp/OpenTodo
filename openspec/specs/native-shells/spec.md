@@ -925,7 +925,7 @@ A shell that draws a native frame SHALL list the capability `frame` and SHALL te
 - **THEN** the shell gets no places and keeps drawing Inbox, Today, Upcoming and Projects, which work as before
 
 ### Requirement: The shell keeps the last screen for a quick start
-A shell with the native frame SHALL keep an image of the last root screen and the last tab counts on the device, and SHALL draw them on a cold start until the web app reports that its page has drawn. For an encrypted account, the shell SHALL NOT keep or show such an image while the account is locked, and SHALL delete it on sign-out, server change and lock. The image never leaves the device and is never synced.
+A shell with the native frame SHALL keep an image of the last root screen and the last tab counts on the device, and SHALL draw them on an ordinary cold start until the web app reports that its page has drawn. On Android a direct launch into a task or habit SHALL start that destination without first restoring an unrelated list. For an encrypted account, the shell SHALL NOT keep or show such an image while the account is locked, and SHALL delete it on sign-out, server change and lock. The image never leaves the device and is never synced.
 
 #### Scenario: Cold start
 - **WHEN** the person opens the app after it was closed, with Native screens on
@@ -934,6 +934,26 @@ A shell with the native frame SHALL keep an image of the last root screen and th
 #### Scenario: Locked account
 - **WHEN** the app starts with the encrypted account locked
 - **THEN** no image of the last screen is shown, and the unlock screen appears
+
+#### Scenario: Direct launch on Android
+- **WHEN** someone taps a widget detail or a reminder with the app closed and the last list saved
+- **THEN** Android starts opening the requested detail without first drawing the previous list
+
+### Requirement: Opening a habit from an Android task link
+
+For a visible Android phone opening a task link, once local account and unlock checks permit access, the web app SHALL prepare the appropriate detail screen from the local task. A habit series shown as a habit SHALL open without waiting for the ordinary task editor. The existing route, permissions and feature settings still decide which page is shown. This SHALL work offline with cached code, make no data writes and leave convergence unchanged.
+
+#### Scenario: A task link names a habit series
+- **WHEN** a widget or reminder opens a task link to a cached habit series with Habits on
+- **THEN** the phone prepares the habit page while opening the local copy, without loading the task editor first
+
+#### Scenario: A regular task or an occurrence
+- **WHEN** a task link opens a regular task or one occurrence record
+- **THEN** the phone prepares the task editor and does not wait for a habit page
+
+#### Scenario: The account is locked
+- **WHEN** the local account is locked, restricted or owned by another user
+- **THEN** preparing the phone screen does not read the linked task or reveal its contents
 
 ### Requirement: Today view and task intents over the bridge
 Over bridge version 2 the web app SHALL provide a `today` view that lists exactly what the phone Today lists, each row with the facts (the phone row's details, each with its tone), priority, actions and accessible name the phone row has, the tiles, the cards and the menu, computed from the device's local data. It SHALL accept the task intents complete, reopen, reschedule (one task or a group, to the phone's choices or a date), clear the date, set priority, delete, reorder within a section where the phone allows it, open a web sheet over the surface (the date sheet, selection) and undo, and SHALL apply each through the same operations as the phone's action, with its undo entry and message. A task that no longer exists SHALL be refused with `not-found`. While an encrypted account is locked, the view SHALL carry its title only (the `counts` view carries the counts) and intents SHALL be refused with `locked`. Offline, intents are stored as operations and synced with the next sync, converging through the op log.
@@ -1103,6 +1123,8 @@ The Android shell SHALL offer an app lock, a setting of the phone that is off by
 ### Requirement: Withdrawn reminders close on Android
 When the Android shell receives a withdrawal through UnifiedPush (OpenSpec `reminders`, a completed task withdraws its reminder notifications), it SHALL close every reminder notification it shows for the task or series the withdrawal names, time and location reminders alike, including an urgent reminder's alarm and its alarm screen, and SHALL show nothing. Other notifications SHALL stay. When it closed one, the shell SHALL refresh in the background so its schedule and widgets follow the completion.
 
+A phone without UnifiedPush SHALL follow too: the Android shell SHALL list `withdraw-reminders`, in the visible app and in a background run, and SHALL close each time reminder's notification the web app names as completed ("Withdrawn reminders close on the iPhone") whose reminder fired at or before that completion, with its alarm. A reminder that fired after the completion, such as a repeating task's next occurrence, SHALL stay. Offline, a completion made on the phone closes its notification at once and one made elsewhere closes it once the phone has synced; handing the same completions again closes nothing more.
+
 #### Scenario: Completed on the computer
 - **WHEN** a reminder for "Call the dentist" shows on the phone and the user completes the task on a computer
 - **THEN** the phone's notification closes without a sound, and its Done can no longer complete the task again
@@ -1114,6 +1136,18 @@ When the Android shell receives a withdrawal through UnifiedPush (OpenSpec `remi
 #### Scenario: Nothing showing
 - **WHEN** the phone that completed the task receives the withdrawal and shows no notification for it
 - **THEN** nothing happens and no background run starts
+
+#### Scenario: Completed in the app without UnifiedPush
+- **WHEN** a reminder for "Call the dentist" shows on a phone without UnifiedPush and the user completes the task in the app, online or offline
+- **THEN** the notification closes
+
+#### Scenario: Completed elsewhere without UnifiedPush
+- **WHEN** the same task is completed on a computer while the phone's app is closed
+- **THEN** the notification closes at the phone's next background refresh, or when the app is opened
+
+#### Scenario: The next occurrence without UnifiedPush
+- **WHEN** yesterday's occurrence of a daily task was completed and today's reminder shows
+- **THEN** today's notification stays
 
 ### Requirement: Viewing images and PDFs on Android
 In the Android shell, a file the web app saves whose type is an image other than SVG, or a PDF, SHALL open in the app on the phone that views that type instead of the save dialog. That app SHALL get read access to a copy of that one file in the app's cache and to nothing else, and nothing SHALL be written to Downloads or another shared folder. The shell SHALL delete the copy when the app is in front again, before it shows another file, and at app start. When no app on the phone views the type, the save dialog SHALL open as before. A file the server sends as `application/octet-stream`, and a file the user chose to Download, SHALL get the save dialog. For a file the web app holds on the device, it SHALL hand Download to a shell as `application/octet-stream`.
@@ -1234,7 +1268,7 @@ The web app SHALL hand a shell that lists `withdraw-reminders` the reminders of 
 - **THEN** the alarm stops once the app has synced the completion
 
 #### Scenario: A shell without the capability
-- **WHEN** the web app runs in the Android app or a browser
+- **WHEN** the web app runs in a browser or in an app version that does not list the capability
 - **THEN** it hands over no withdrawals
 
 ### Requirement: The Today widget's ring
@@ -1269,7 +1303,7 @@ The iPhone app SHALL offer Lock Screen widgets that draw today as a dial: a circ
 
 ### Requirement: Saved views in the Project widget
 
-The web app SHALL publish the saved list views, not dashboards, in the sidebar’s order, each with its open tasks in the view’s own order and the same rows as a project, and only ids and counts while an encrypted account is locked. The Android Project widget’s picker SHALL list them under a **Views** heading after the projects, the iPhone Project widget’s settings SHALL list them after the projects, and a widget showing a view SHALL open `/views/<id>`. Each of a view's rows SHALL carry the name of the task's project, none without one, and the Android Project widget SHALL show it on the row's detail line and say it, as the Today widget does.
+The web app SHALL publish the saved list views, not dashboards, in the sidebar’s order, each with its open tasks in the view’s own order and the same rows as a project, and only ids and counts while an encrypted account is locked. The Android Project widget’s picker SHALL list them under a **Views** heading after the projects, the iPhone Project widget’s settings SHALL list them after the projects, and a widget showing a view SHALL open `/views/<id>`. Each of a view's rows SHALL carry the name of the task's project, none without one, and the Android Project widget SHALL show it on the row's detail line and say it, as the Today widget does. The publisher SHALL resolve workspace names and inherited task workspaces for the saved view filter, including a view chosen to appear on Today.
 
 #### Scenario: Picking a saved view
 
@@ -1285,6 +1319,47 @@ The web app SHALL publish the saved list views, not dashboards, in the sidebar�
 
 - **WHEN** a Project widget on Android shows a saved view with "Buy paint" in Home and "Call the bank" in no project
 - **THEN** "Buy paint" shows "Home" under its title and "Call the bank" shows no project
+
+#### Scenario: A workspace filter matches inherited and direct membership
+
+- **WHEN** a saved list names Home and Work and a matching task belongs to Work through its project or parent
+- **THEN** the Project widget includes it even when the app is in another workspace, and excludes tasks in other workspaces
+
+### Requirement: Workspace choices for Today and Inbox in the Android Project widget
+
+When the web app supplies workspace lists, the Android Project widget SHALL offer Today and Inbox alongside its project and saved view choices. Each instance SHALL keep its own choice of one or more workspace ids or All workspaces. The latter SHALL follow the workspaces included in All workspaces. The web app SHALL decide membership by the same rules as its built-in lists. Within each workspace rows SHALL follow the published order. A task SHALL open and complete through the existing widget actions. Missing choices SHALL NOT expand to other workspaces. Locked publications SHALL contain no workspace names or task rows. Signing out SHALL forget the choices.
+
+#### Scenario: Returning to another widget after completing a task
+
+- **WHEN** a completion hides a task shared by two Project widgets and the launcher reconnects the second one
+- **THEN** the second widget's rows and count reflect the same pending completion, including after an older publication still lists the task in its workspace
+- **AND** a locked publication leaves neither widget showing a cached row
+
+#### Scenario: Loading and showing dates
+
+- **WHEN** a scoped Today list has open tasks
+- **THEN** the widget does not claim it is empty while rows load
+- **AND** only a task marked overdue by the web engine gets the overdue date and announcement
+
+#### Scenario: Two widgets stay independent
+
+- **WHEN** a Today widget selects Home and Work, an Inbox widget selects Home, and the app switches to School
+- **THEN** Today keeps the Home and Work tasks for today and Inbox keeps only unplaced Home tasks, excluding scheduled tasks and children of a placed task
+
+#### Scenario: The counted workspaces change
+
+- **WHEN** a Project widget shows Today for All workspaces and Work is excluded from All workspaces
+- **THEN** the next publication removes Work from that widget without changing a widget explicitly set to Work
+
+#### Scenario: A choice disappears
+
+- **WHEN** the only workspace a widget selected disappears or its account is locked
+- **THEN** the widget shows no rows from any workspace
+
+#### Scenario: Older installations
+
+- **WHEN** a publication has no workspace lists
+- **THEN** the existing Project widget still offers its projects and saved views and keeps the configured choice
 
 ### Requirement: Project widget on the iPhone
 
@@ -1310,6 +1385,29 @@ A tap on a task in a home-screen or lock-screen widget SHALL open the task's pag
 #### Scenario: From a Project widget showing a saved view
 - **WHEN** the person taps a task in a Project widget that shows the view "Calls" and then Back
 - **THEN** the app shows the view "Calls"
+
+### Requirement: Android opens a detail in the running app
+When the configured server's unlocked page is ready, Android SHALL open an ordinary habit or task from a widget or reminder in that page without reloading it. A task link naming a list SHALL retain that list as its Back destination. A cold launch or a page without navigation support SHALL still open the original link. Commands and sign-in SHALL keep their existing handling. Opening a link works with the same local copy offline and creates no operation or change to convergence.
+
+#### Scenario: Another habit
+- **WHEN** a person opens a habit widget link with a ready app in the background
+- **THEN** the requested habit opens without restarting the web app
+
+#### Scenario: Back from a task
+- **WHEN** the person opens a Today widget task from a different page and goes Back
+- **THEN** Today appears
+
+#### Scenario: A page cannot handle the tap
+- **WHEN** the app has no ready page for the configured server or the page does not support navigation
+- **THEN** the original launch URL opens through the normal loading path
+
+#### Scenario: A later tap wins
+- **WHEN** a second link arrives before a response to the first
+- **THEN** a late answer from the first cannot replace the second destination
+
+#### Scenario: Protected and command links
+- **WHEN** a link carries an action or the app is locked or signed out
+- **THEN** the link gets no shortcut around authorization, unlocking or sign-in
 
 ### Requirement: A widget's header after its sheet closes
 
@@ -1365,6 +1463,22 @@ On a tablet the native frame SHALL draw a web page under its side rail to the wi
 
 - **WHEN** native screens are on and a project's board shows on a 1024 pt wide iPad
 - **THEN** the page's background reaches the window's leading edge under the rail, and the board starts beside the rail
+
+### Requirement: A widget's "+" adds to its own list
+
+On Android, the "+" of the Today, Upcoming, Inbox and Project widgets SHALL open quick add on that widget's list, as the iPhone's List widget does: due today from Today, the list's default from Upcoming and Inbox, in the chosen project from a Project widget. With native screens on the native sheet SHALL open on that list; with them off the web app's sheet SHALL. A Project widget showing a saved view and the Quick add widget SHALL open quick add as before.
+
+#### Scenario: Today widget
+- **WHEN** someone taps "+" on the Today widget
+- **THEN** quick add opens with today as the date
+
+#### Scenario: Project widget
+- **WHEN** someone taps "+" on a Project widget showing Home
+- **THEN** quick add opens with Home as the project
+
+#### Scenario: Quick add widget
+- **WHEN** someone taps the Quick add widget
+- **THEN** quick add opens on the screen on top, as before
 
 ### Requirement: Ring on time on Android
 Settings → Notifications in the Android app SHALL offer **Ring on time**, off by default and stored on the device only, for phones that hold back ordinary reminders even with exact alarms, battery use and background activity allowed (GitHub issue #3661: ColorOS fires the alarm clock of an urgent reminder to the millisecond and drops the exact alarm of an ordinary one). While it is on, the web app SHALL mark every reminder it hands over that is not urgent with `onTime`, an additive field of the bridge contract's `ShellReminder`, and the Android app SHALL arm such a reminder as an alarm clock when exact alarms are allowed, as it arms an urgent one, and otherwise as before. The notification SHALL stay an ordinary reminder's: its channel, its sound or its silence, its actions; only an urgent reminder rings as an alarm. Android then shows the next reminder as the phone's next alarm, which the setting's description says. The iPhone app SHALL NOT offer the setting, and a shell that does not know the field ignores it. Turning the setting on or off SHALL hand the schedule over again at once.

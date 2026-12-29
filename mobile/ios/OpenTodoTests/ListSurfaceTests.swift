@@ -397,6 +397,21 @@ final class ListSurfaceTests: XCTestCase {
         XCTAssertEqual((sent().last?["args"] as? [String: Any])?["route"] as? String, "/project/work")
     }
 
+    /// native-sidebar-sync: the sync line comes with the view while the sync needs attention; a tap syncs now.
+    func testTheSidebarShowsTheSyncLineAndATapSyncs() throws {
+        let (ch, sent) = channel()
+        let s = SidebarSurface()
+        s.attach(ch)
+        s.received(try raw("sidebar-seeded.json"))
+        XCTAssertNil(s.view?.status)
+        s.received(try raw("sidebar-offline.json"))
+        let status = try XCTUnwrap(s.view?.status)
+        XCTAssertEqual(status.severity, .warning)
+        XCTAssertEqual(status.text, "Offline · 2 pending")
+        s.syncNow()
+        XCTAssertEqual(sent().last?["name"] as? String, "sync")
+    }
+
     func testALockedSidebarHasItsPlacesOnly() throws {
         let s = SidebarSurface()
         s.received(try raw("sidebar-locked.json"))

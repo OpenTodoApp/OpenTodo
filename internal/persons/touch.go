@@ -17,8 +17,10 @@ import (
 const (
 	// MaxDue is how many people Today says it is time to hear from.
 	MaxDue = 3
-	// QuietDays is how long "not now" lasts.
-	QuietDays = 7
+	// MaxEvery is the longest rhythm, in days.
+	MaxEvery = 3650
+	// PauseDays is how long a pause lasts when no day is given.
+	PauseDays = 7
 	// SoonDays is how far ahead a date counts as coming up.
 	SoonDays = 30
 )
@@ -49,10 +51,27 @@ func CircleIDs(p opsync.Entity) []string {
 	return ids
 }
 
-// Every is how often to hear from a person, in days: the shortest rhythm of
-// their circles, 0 for none.
+// Away reports whether a person is archived or has died: nothing asks to hear
+// from them and their days do not come round (people-archive D2).
+func Away(p opsync.Entity) bool { return p.Bool("archived") || p.String("died_on") != "" }
+
+// DiedOK reports whether a value says when somebody died: "" while they live, a
+// day, a year, or "yes" when it is not known.
+func DiedOK(on string) bool {
+	if on == "" || on == "yes" {
+		return true
+	}
+	if len(on) == len("2021") {
+		on += "-01-01"
+	}
+	year, _, _, ok := opsync.PersonDate{Date: on}.Day()
+	return ok && year > 0
+}
+
+// Every is how often to hear from a person, in days: their own rhythm, else the
+// shortest of their circles; 0 for none, and for who is away.
 func Every(p opsync.Entity, circles []opsync.Entity) float64 {
-	return shortest(p, rhythms(circles))
+	return rhythm(p, rhythms(circles))
 }
 
 // rhythms are the days between two times by circle, without those that have none.
@@ -66,7 +85,24 @@ func rhythms(circles []opsync.Entity) map[string]float64 {
 	return out
 }
 
-func shortest(p opsync.Entity, rhythms map[string]float64) float64 {
+// EveryOK reports whether days can be a rhythm: whole, 0 for never.
+func EveryOK(days float64) bool {
+	return days == math.Trunc(days) && days >= 0 && days <= MaxEvery
+}
+
+// OwnRhythm is a person's own days between two times, whatever their circles
+// say; ok is false when they go by their circles.
+func OwnRhythm(p opsync.Entity) (days float64, ok bool) {
+	return max(0, p.Number("every")), !opsync.IsNull(p["every"])
+}
+
+func rhythm(p opsync.Entity, rhythms map[string]float64) float64 {
+	if Away(p) {
+		return 0
+	}
+	if own, ok := OwnRhythm(p); ok {
+		return own
+	}
 	var out float64
 	for _, id := range CircleIDs(p) {
 		if every := rhythms[id]; every > 0 && (out == 0 || every < out) {
@@ -108,7 +144,7 @@ func HearFrom(people, circles []opsync.Entity, today string, zone *time.Location
 	var out []Due
 	every := rhythms(circles)
 	for _, p := range people {
-		every := shortest(p, every)
+		every := rhythm(p, every)
 		if every == 0 || p.String("quiet_until") > today {
 			continue
 		}
@@ -127,6 +163,13 @@ func HearFrom(people, circles []opsync.Entity, today string, zone *time.Location
 	return out
 }
 
+// Ways are how to reach a person, none for ciphertext.
+func Ways(p opsync.Entity) []opsync.PersonWay {
+	var out []opsync.PersonWay
+	_ = json.Unmarshal(p["ways"], &out)
+	return out
+}
+
 // Dates are the days kept for a person, none for ciphertext.
 func Dates(p opsync.Entity) []opsync.PersonDate {
 	var out []opsync.PersonDate
@@ -142,6 +185,14 @@ type Next struct {
 	In int
 	// Years is how many it makes, 0 when the year is not known.
 	Years int
+}
+
+// Coming are the days of a person's that come round, none for who is away.
+func Coming(p opsync.Entity, today string) []Next {
+	if Away(p) {
+		return nil
+	}
+	return NextDates(p, today)
 }
 
 // NextDates lists a person's days by which comes next.

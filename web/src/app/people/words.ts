@@ -20,6 +20,9 @@ export const openTasksWords = (n: number): string => t('{n, plural, one {# open 
 /** The rhythms a circle can have, in days; 0 is none. */
 export const RHYTHMS: readonly number[] = [0, 7, 14, 30, 90, 180, 365]
 
+/** Those, with one more a rhythm may already have. */
+export const rhythmsWith = (days: number): readonly number[] => (RHYTHMS.includes(days) ? RHYTHMS : [...RHYTHMS, days].sort((a, b) => a - b))
+
 /** "Every month"; any other number of days, as the terminal may set, in days. */
 export function everyWords(days: number): string {
   switch (days) {
@@ -32,6 +35,17 @@ export function everyWords(days: number): string {
     case 365: return t('Every year')
   }
   return t('Every {n, plural, one {# day} other {# days}}', { n: days })
+}
+
+/** How long before a day its reminder comes. */
+export function beforeWords(days: number): string {
+  switch (days) {
+    case 0: return t('On the day')
+    case 1: return t('1 day before')
+    case 7: return t('1 week before')
+    case 14: return t('2 weeks before')
+  }
+  return t('{n, plural, one {# day before} other {# days before}}', { n: days })
 }
 
 export const RING_LABEL: Record<RingId, () => string> = {
@@ -71,6 +85,9 @@ export function tieWords(kind: string, name: string): string {
 }
 
 export const dateLabel = (d: PersonDate): string => (d.kind === 'birthday' ? t('Birthday') : d.label)
+
+/** "Died 3 May 2021", "Died 2021", or only "Died" when the day is not known; empty while they live. */
+export const diedWords = (on: string | undefined): string => (!on ? '' : on === 'yes' ? t('Died') : t('Died {day}', { day: dayWords(on) }))
 
 /** What a day makes when it comes: "turns 41" for a birthday, "3 years" for another one; empty without a year. */
 export const yearsWords = (d: NextDate): string =>

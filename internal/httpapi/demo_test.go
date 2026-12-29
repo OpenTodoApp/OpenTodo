@@ -569,6 +569,7 @@ func TestDemoRestrictedRoutes(t *testing.T) {
 		{"POST", "/mcp"},
 		{"PROPFIND", "/dav/"},
 		{"GET", "/.well-known/caldav"},
+		{"GET", "/.well-known/carddav"},
 		{"POST", "/api/v1/backups/run"},
 		{"PUT", "/api/v1/backups/settings"},
 		// Web restore (backup-restore-web 4.6): every route.

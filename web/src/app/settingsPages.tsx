@@ -47,14 +47,14 @@ import { CalendarsSettings } from './CalendarsSettings'
 import { IssuesPanel } from './IssuesPanel'
 import { ConfigWarningsNotice } from './ConfigWarnings'
 import { EmailInboxPanel } from './EmailInboxPanel'
-import { BriefingSection, DayPartsSection, FocusSection, KeyboardSection, LanguageSection, StartViewSection } from './PreferencesPanels'
+import { FocusSection, KeyboardSection, LanguageSection } from './PreferencesPanels'
+import { TodaySettingsPage } from './TodaySettings'
 import { PrioritiesSection } from './PrioritiesSettings'
 import { TasksSection } from './TasksSettings'
 import { YourAppsSection } from './YourAppsSettings'
 import { AppLinksSection } from './AppLinksSettings'
 import { DailyNotesSection, ResurfaceSection } from './DailyNotesSettings'
 // Daily notes (daily-notes): loaded when the page opens.
-import { ClosedListSection } from './ClosedListSettings'
 import { AutoArchiveSection } from './ProjectsSettings'
 import { CaptureSection } from './CaptureSettings'
 import { AttachmentSettingsPanel } from './AttachmentSettingsPanel'
@@ -107,11 +107,9 @@ const PAGES: Record<string, (p: PageProps) => ReactNode> = {
     </>
   ),
   'account/invitations': ({ demo }) => <Anchor id="invitations"><DemoDisabled on={demo}><InvitationsPanel /></DemoDisabled></Anchor>,
-  'general/start': () => <><StartViewSection /><BriefingSection /><DayPartsSection /><ClosedListSection /></>,
-  'general/keyboard': () => <KeyboardSection />,
+  'today/day': () => <TodaySettingsPage />,
   'features/focus': () => <FocusSection />,
-  'general/priorities': () => <PrioritiesSection />,
-  'general/tasks': () => <TasksSection />,
+  'general/tasks': () => <><PrioritiesSection /><TasksSection /><KeyboardSection /></>,
   'features/notes': () => <><DailyNotesSection /><ResurfaceSection /></>,
   'features/maps': () => <MapsUserSection />,
   'features/all': ({ user }) => <FeaturesSettings isOwner={user.role === 'owner'} />,
@@ -147,7 +145,16 @@ const PAGES: Record<string, (p: PageProps) => ReactNode> = {
   'notifications/channels': ({ user, demo }) => <DemoDisabled on={demo}><NotificationChannelsCard isOwner={user.role === 'owner'} /></DemoDisabled>,
   'notifications/digest': ({ demo }) => <DemoDisabled on={demo}><DigestCard /></DemoDisabled>,
   // The Android app's quick-add notification (android-quick-add-notification): only where the shell offers it.
-  'capture/quick-add': () => <><QuickAddSettingsSection /><AddPositionSection /><QuickAddNotificationSection /></>,
+  'capture/quick-add': () => (
+    <>
+      <QuickAddSettingsSection /><AddPositionSection /><QuickAddNotificationSection />
+      <SettingsCard title={t('Other ways in')} id="capture-other">
+        <SettingsDetailRow section="capture" page="voice" label={t('Voice capture')} />
+        <SettingsDetailRow section="capture" page="browser" label={t('Bookmarklet and extension')} />
+        <SettingsDetailRow section="capture" page="email" label={t('Email to task')} />
+      </SettingsCard>
+    </>
+  ),
   'capture/voice': () => <VoiceSettingsSection />,
   'capture/browser': () => <CaptureSection />,
   'capture/email': ({ demo }) => <DemoDisabled on={demo}><EmailInboxPanel /></DemoDisabled>,

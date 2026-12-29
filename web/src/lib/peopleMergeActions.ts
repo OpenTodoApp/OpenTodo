@@ -23,7 +23,7 @@ async function moveLinks(keep: Person, other: Person, now: number): Promise<Chan
   const gone = live.filter((l) => l.person_id === other.id)
   return [
     ...[...theirs].map(([task, name]) => linkChange(keep.id, task, 'waiting', name, now)),
-    ...gone.filter((l) => l.role !== 'waiting' && !theirs.has(l.task_id!) && !has.has(l.task_id!)).map((l) => linkChange(keep.id, l.task_id!, l.role, '', l.created_at ?? now)),
+    ...gone.filter((l) => l.role !== 'waiting' && !theirs.has(l.task_id!) && !has.has(l.task_id!)).map((l) => linkChange(keep.id, l.task_id!, l.role, l.name, l.created_at ?? now)),
     ...gone.map((l): Change => ({ entity: 'person_link', entityId: l.id, patch: { deleted_at: now } })),
   ]
 }

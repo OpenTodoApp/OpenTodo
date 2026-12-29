@@ -6,11 +6,11 @@ import { nameId } from './ids'
 import type { Change } from './ops'
 import type { PersonLink } from './types'
 
-/** The change that puts a task in a person's group; only a waiting link keeps the name. */
+/** The change that puts a task in a person's group; a waiting link keeps the name, a day link which day (people-day-reminders D1). */
 export function linkChange(personId: string, taskId: string, role: PersonLink['role'], name = '', now = Date.now()): Change {
   return {
     entity: 'person_link', entityId: nameId('person-link', `${personId}:${taskId}`),
-    patch: { person_id: personId, task_id: taskId, role, name: role === 'waiting' ? name : '', created_at: now, deleted_at: null },
+    patch: { person_id: personId, task_id: taskId, role, name: role === 'waiting' || role === 'day' ? name : '', created_at: now, deleted_at: null },
   }
 }
 

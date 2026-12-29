@@ -473,8 +473,16 @@ ot people tie "Marco Bianchi" Ines sibling                    # Ines is his sibl
 ot people untie "Marco Bianchi" Ines
 ot people same                                                # pairs who may be the same person
 ot people merge "Marta Ferri" 7f3a [--yes]                     # the second becomes part of the first
+ot people meetings [--on tomorrow]                            # who you meet that day, and what is good to know before
 ot people due                                                 # whom it is time to hear from, and the days of the next month
 ot people heard "Marco Bianchi" [--on yesterday]              # you were in touch
+ot people edit "Marco Bianchi" --every month                   # a rhythm of his own; none for never, circles for as his circles
+ot people pause "Marco Bianchi" [--until 2027-03-01]          # not due before then; also a number of days, week, month or year (default a week)
+ot people resume "Marco Bianchi"
+ot people archive "Marco Bianchi" [--undo]                    # out of the lists, with everything kept; ot people --archived lists them
+ot people edit 7f3a --died 2021-05-03                         # or 2021, or yes when you do not know the day
+ot people export [-o people.vcf]                              # vCards for an address book; with a name, only that person
+ot people remind "Marco Bianchi" [--before 7] [--day Wedding]  # a yearly task that reminds you of his birthday, or another day; --off takes it away
 ot people circles                                             # your circles, their rhythm and who is in them
 ot people circle Family --every week [--color #c2410c]        # make or change one; --name renames it
 ot people uncircle Family [--yes]                             # the people stay

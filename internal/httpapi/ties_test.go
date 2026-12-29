@@ -37,7 +37,7 @@ func TestPersonTies(t *testing.T) {
 			t.Errorf("%s: %d %v", name, resp.StatusCode, out)
 		}
 	}
-	for _, body := range []map[string]any{{"lives_in": fmt.Sprintf("%0121d", 0)}, {"timezone": "Lisbon"}, {"timezone": "Local"}, {"details": []any{map[string]any{"label": "", "value": "42"}}}} {
+	for _, body := range []map[string]any{{"lives_in": fmt.Sprintf("%0121d", 0)}, {"timezone": "Lisbon"}, {"timezone": "Local"}, {"card": fmt.Sprintf("%032001d", 0)}, {"details": []any{map[string]any{"label": "", "value": "42"}}}} {
 		if resp, out := e.do("PATCH", "/api/v1/people/"+mum, body); resp.StatusCode != 400 || errCode(out) != "invalid_input" {
 			t.Errorf("%v: %d %v", body, resp.StatusCode, out)
 		}

@@ -31,10 +31,20 @@ describe('legacy settings address', () => {
   it('replaces /settings/preferences with /settings/general without adding a history entry', async () => {
     const { r, replace, push } = await open('/settings/preferences')
     // From 1024 px a section opens on its first sub-page, and the address follows (settings-calm D1).
-    expect(r.container.querySelector('h1')?.textContent).toBe('Start view and briefing')
-    expect(replace).toHaveBeenCalledWith(null, '', '/settings/general/start')
+    expect(r.container.querySelector('h1')?.textContent).toBe('Tasks')
+    expect(replace).toHaveBeenCalledWith(null, '', '/settings/general')
     expect(push).not.toHaveBeenCalled()
-    expect(location.pathname).toBe('/settings/general/start')
+    expect(location.pathname).toBe('/settings/general')
+    await r.unmount()
+  })
+
+  // settings-see-and-try: the start view, briefing, day parts and Today limit are the Today page.
+  it('opens /settings/general/start as the Today page, at /settings/today', async () => {
+    const { r, replace, push } = await open('/settings/general/start')
+    expect(r.container.querySelector('h1')?.textContent).toBe('Today')
+    expect(r.container.querySelector('#today-limit')).toBeTruthy()
+    expect(replace).toHaveBeenCalledWith(null, '', '/settings/today')
+    expect(push).not.toHaveBeenCalled()
     await r.unmount()
   })
 

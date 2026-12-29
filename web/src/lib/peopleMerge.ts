@@ -6,7 +6,7 @@ import { datesOf } from './touch'
 import type { Person, PersonDate, PersonDetail, PersonWay } from './types'
 
 /** Limits of a merged person, those of one saved by hand (personActions.ts, internal/sync/persons.go). */
-const MOST = { ways: 30, dates: 20, details: 30, text: 10_000, ids: 50 }
+const MOST = { ways: 30, dates: 20, details: 30, text: 10_000, ids: 50, card: 32_000 }
 /** An address or number on more people than this is a shared one. */
 const SHARED = 4
 /** How many pairs are looked for: a list of one name repeated would otherwise be every person with every other. */
@@ -41,7 +41,7 @@ export const readable = (p: Person): boolean => !Object.keys(p._e2ee?.raw ?? {})
 
 /** The pairs that may be one person, by name; the one saved first comes first in a pair (D1). */
 export function maybeSame(rows: readonly Person[]): [Person, Person][] {
-  const people = livePeople(rows).filter(readable)
+  const people = livePeople(rows).filter((p) => !p.archived && readable(p))
   const names = new Map(people.map((p) => [p.id, wordsOf(p.name)]))
   const at = new Map(people.map((p, i) => [p.id, i]))
   const groups = new Map<string, Person[]>()
@@ -97,6 +97,27 @@ function mergeDates(a: readonly PersonDate[], b: readonly PersonDate[]): { dates
   return { dates: born ? [born, ...rest] : rest, other: lost ? theirs.date : '' }
 }
 
+interface Card { name: string; uid: string; lines: string[] }
+function cardOf(text: string): Card {
+  try {
+    const c = JSON.parse(text) as Partial<Card>
+    return { name: String(c.name ?? ''), uid: String(c.uid ?? ''), lines: Array.isArray(c.lines) ? c.lines.map(String) : [] }
+  } catch {
+    return { name: '', uid: '', lines: [] }
+  }
+}
+
+/** The kept person's contacts card with the lines of both that fit; the other's groups get a letter, so no label moves (card.go). */
+function mergeCards(keep = '', other = ''): string {
+  const from = cardOf(other).lines
+  if (!from.length) return keep
+  const { name, uid, lines } = cardOf(keep)
+  const all = unique([...lines, ...from.map((l) => (/^[^.:;]+\./.test(l) ? `m${l}` : l))], String)
+  const text = () => JSON.stringify({ name, uid, lines: all })
+  while (all.length && new TextEncoder().encode(text()).length > MOST.card) all.pop()
+  return text()
+}
+
 export interface MergedPerson {
   nickname: string
   ways: PersonWay[]
@@ -110,7 +131,11 @@ export interface MergedPerson {
   circle_ids: string[]
   heard_on: string | null
   quiet_until: string | null
+  every: number | null
   pinned: boolean
+  archived: boolean
+  died_on: string
+  card: string
   private: boolean
   merged_ids: string[]
   distinct_ids: string[]
@@ -136,8 +161,8 @@ export function mergedPerson(keep: Person, other: Person): MergedPerson | null {
     details: unique([...detailsOf(keep), ...detailsOf(other)], (d) => `${d.label}\n${d.value}`.toLowerCase()),
     timezone: keep.timezone || (same(lives_in, other.lives_in ?? '') ? other.timezone ?? '' : ''),
     circle_ids: unique([...(keep.circle_ids ?? []), ...(other.circle_ids ?? [])], String),
-    heard_on: later(keep.heard_on, other.heard_on), quiet_until: later(keep.quiet_until, other.quiet_until),
-    pinned: !!(keep.pinned || other.pinned), private: !!(keep.private || other.private),
+    heard_on: later(keep.heard_on, other.heard_on), quiet_until: later(keep.quiet_until, other.quiet_until), every: keep.every ?? other.every ?? null,
+    pinned: !!(keep.pinned || other.pinned), archived: !!(keep.archived && other.archived), died_on: keep.died_on || other.died_on || '', card: mergeCards(keep.card, other.card), private: !!(keep.private || other.private),
     merged_ids: unique([...(keep.merged_ids ?? []), other.id, ...(other.merged_ids ?? [])], String),
     distinct_ids: unique([...(keep.distinct_ids ?? []), ...(other.distinct_ids ?? [])], String).filter((id) => id !== keep.id && id !== other.id).slice(-MOST.ids),
   }

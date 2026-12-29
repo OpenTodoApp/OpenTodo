@@ -73,20 +73,31 @@ func personProps(extra map[string]any) map[string]any {
 		"timezone": map[string]any{"type": "string", "maxLength": 64, "description": "Their IANA time zone, such as Europe/Lisbon; empty clears it."},
 		"details":  map[string]any{"type": "array", "maxItems": opsync.MaxPersonDetails, "items": detail, "description": "The user's own lines about them, such as shoe size; replaces the whole list."},
 		"heard_on": map[string]any{"type": []string{"string", "null"}, "description": "The day the user last heard from them, YYYY-MM-DD, not in the future."},
-		"pinned":   map[string]any{"type": "boolean", "description": "At the top of People."},
+		"every_days": map[string]any{"type": []string{"integer", "null"}, "minimum": 0, "maximum": persons.MaxEvery,
+			"description": "How often the user wants to hear from them, in days, whatever their circles say: 0 for never, null to go by the shortest rhythm of their circles."},
+		"quiet_until": map[string]any{"type": []string{"string", "null"}, "description": "A pause: nothing says it is time to hear from them before this day, YYYY-MM-DD; null ends it."},
+		"archived":    map[string]any{"type": "boolean", "description": "Out of the lists, with everything kept; false brings them back."},
+		"died_on":     map[string]any{"type": "string", "maxLength": 10, "description": "The day (YYYY-MM-DD) or year they died, yes when it is not known, empty while they live. Their days then stop coming round. Only when the user says so."},
+		"pinned":      map[string]any{"type": "boolean", "description": "At the top of People."},
 	}
 	maps.Copy(out, extra)
 	return out
 }
 
+// remindProp sets a reminder of one of their days.
+var remindProp = object([]string{"days_before"}, map[string]any{
+	"label":       map[string]any{"type": "string", "maxLength": opsync.MaxPersonWayLabel, "description": "The label of the day; left out for the birthday."},
+	"days_before": map[string]any{"type": "integer", "minimum": 0, "maximum": persons.MaxDaysBefore, "description": "How many days before the day the reminder comes; 0 on the day."},
+})
+
 const maxPersonText = 10_000
 
 var personIDProp = map[string]any{"type": "string", "description": "Person id (see list_people)."}
 
-var personContent = []string{"name", "nickname", "ways", "about", "remember", "dates", "gifts", "lives_in", "timezone", "details"}
+var personContent = []string{"name", "nickname", "ways", "about", "remember", "dates", "gifts", "lives_in", "timezone", "details", "died_on"}
 
 // personPlain are the fields a call may write that are not the user's own words.
-var personPlain = []string{"pinned", "circle_ids", "heard_on"}
+var personPlain = []string{"pinned", "circle_ids", "heard_on", "every_days", "quiet_until", "archived"}
 
 func init() {
 	register(tool{
@@ -94,14 +105,15 @@ func init() {
 			"List the people the user keeps, by name, with how many open tasks they wait on each for, want to talk about with them and have to do about them; and the circles they are in, each with its rhythm in days (0 for none)."+personNote,
 			object(nil, map[string]any{
 				"query":        map[string]any{"type": "string", "maxLength": 200, "description": "Only people whose name or nickname holds these words, whatever their case."},
-				"to_hear_from": map[string]any{"type": "boolean", "description": "Only the people it is time to hear from, the longest over the rhythm of their circles first."},
+				"to_hear_from": map[string]any{"type": "boolean", "description": "Only the people it is time to hear from, the longest over their rhythm first."},
+				"archived":     map[string]any{"type": "boolean", "description": "Only the archived people, who are in no other list."},
 				"maybe_same":   map[string]any{"type": "boolean", "description": "Also give maybe_same: the pairs of saved people who may be one and the same."},
 			})),
 		read: (*Registry).listPeople,
 	})
 	register(tool{
 		def: readDef("get_person", "Get a person",
-			"Get one person: how to reach them, what they are about, what to remember, where they live, the user's own details about them, what other people are to them, their circles, the day last heard from, the days that matter (the next one first) and gift ideas, and the open tasks with them in three groups: waiting (the user waits on them), talk (to bring up when they next speak) and about (everything else). linked_from are the notes that link to them; a note links to a person with [name](?person=<id>)."+personNote,
+			"Get one person: how to reach them, what they are about, what to remember, where they live, the user's own details about them, what other people are to them, their circles, the day last heard from, how often to hear from them (every_days, 0 for no rhythm) and any pause (quiet_until), the days that matter (the next one first) and gift ideas, and the open tasks with them in three groups: waiting (the user waits on them), talk (to bring up when they next speak) and about (everything else). linked_from are the notes that link to them; a note links to a person with [name](?person=<id>)."+personNote,
 			object([]string{"id"}, map[string]any{"id": personIDProp, "timezone": timezoneProp})),
 		readC: (*Registry).getPerson,
 	})
@@ -111,7 +123,7 @@ func init() {
 	}, plan: (*Registry).planCreatePerson})
 	register(tool{def: func(Caller) Definition {
 		return writeDef("update_person", "Update a person", "Change what is kept about a person; what is not given stays."+personNote,
-			object([]string{"id"}, personProps(map[string]any{"id": personIDProp})), false, true, personContent, false)
+			object([]string{"id"}, personProps(map[string]any{"id": personIDProp, "remind": remindProp})), false, true, append([]string{"remind"}, personContent...), false)
 	}, plan: (*Registry).planUpdatePerson})
 	register(tool{def: func(Caller) Definition {
 		return writeDef("link_task_to_person", "Link a task to a person",
@@ -143,6 +155,7 @@ type personText struct {
 	About    string            `json:"about,omitempty"`
 	Remember string            `json:"remember,omitempty"`
 	Dates    []personDay       `json:"dates,omitempty"`
+	Died     string            `json:"died_on,omitempty"`
 	Gifts    string            `json:"gifts,omitempty"`
 	LivesIn  string            `json:"lives_in,omitempty"`
 	Details  []json.RawMessage `json:"details,omitempty"`
@@ -169,8 +182,9 @@ func tiesOut(ties []persons.Tie, hidden bool) []tieOut {
 // personDay is a day of a person's with the next time it comes round.
 type personDay struct {
 	opsync.PersonDate
-	Next  string `json:"next"`
-	Days  int    `json:"in_days"`
+	// Next and Days are left out when the day no longer comes round.
+	Next  string `json:"next,omitempty"`
+	Days  *int   `json:"in_days,omitempty"`
 	Years int    `json:"years,omitempty"`
 }
 
@@ -185,9 +199,12 @@ type personOut struct {
 	ID        string         `json:"id"`
 	Untrusted personText     `json:"untrusted_text"`
 	Pinned    bool           `json:"pinned"`
+	Archived  bool           `json:"archived,omitempty"`
 	Open      map[string]int `json:"open_tasks"`
 	Circles   []string       `json:"circle_ids"`
 	HeardOn   *string        `json:"heard_on"`
+	Every     float64        `json:"every_days"`
+	Quiet     string         `json:"quiet_until,omitempty"`
 	Due       bool           `json:"to_hear_from"`
 	Timezone  string         `json:"timezone,omitempty"`
 }
@@ -239,8 +256,8 @@ func (t touch) out() []circleOut {
 }
 
 func personRow(p opsync.Entity, open persons.Open, t touch, whole bool) personOut {
-	out := personOut{ID: p.String("id"), Pinned: p.Bool("pinned"), Open: map[string]int{},
-		Untrusted: personText{Name: p.String("name"), Nickname: p.String("nickname")}}
+	out := personOut{ID: p.String("id"), Pinned: p.Bool("pinned"), Archived: p.Bool("archived"), Open: map[string]int{},
+		Untrusted: personText{Name: p.String("name"), Nickname: p.String("nickname"), Died: p.String("died_on")}}
 	for _, role := range persons.Roles {
 		out.Open[string(role)] = len(open[role])
 	}
@@ -254,10 +271,17 @@ func personRow(p opsync.Entity, open persons.Open, t touch, whole bool) personOu
 	if on := p.String("heard_on"); on != "" {
 		out.HeardOn = &on
 	}
+	out.Every = persons.Every(p, t.circles)
+	if until := p.String("quiet_until"); until > t.today {
+		out.Quiet = until
+	}
 	out.Due = slices.ContainsFunc(t.due, func(d persons.Due) bool { return d.Person.String("id") == out.ID })
 	for _, n := range persons.NextDates(p, t.today) {
-		if whole || n.In <= persons.SoonDays {
-			out.Untrusted.Dates = append(out.Untrusted.Dates, personDay{n.PersonDate, n.On, n.In, n.Years})
+		switch {
+		case !persons.Away(p) && (whole || n.In <= persons.SoonDays):
+			out.Untrusted.Dates = append(out.Untrusted.Dates, personDay{n.PersonDate, n.On, &n.In, n.Years})
+		case whole:
+			out.Untrusted.Dates = append(out.Untrusted.Dates, personDay{PersonDate: n.PersonDate})
 		}
 	}
 	if whole {
@@ -332,6 +356,10 @@ func (r *Registry) listPeople(ctx context.Context, userID string, a args) (map[s
 	if err != nil {
 		return nil, err
 	}
+	archived, err := a.boolean("archived")
+	if err != nil {
+		return nil, err
+	}
 	same, err := a.boolean("maybe_same")
 	if err != nil {
 		return nil, err
@@ -359,7 +387,7 @@ func (r *Registry) listPeople(ctx context.Context, userID string, a args) (map[s
 	q := strings.ToLower(strings.TrimSpace(query))
 	out := []personOut{}
 	for _, p := range people {
-		if p.Bool("private") || !strings.Contains(strings.ToLower(p.String("name")+"\n"+p.String("nickname")), q) {
+		if p.Bool("private") || p.Bool("archived") != archived || !strings.Contains(strings.ToLower(p.String("name")+"\n"+p.String("nickname")), q) {
 			continue
 		}
 		out = append(out, personRow(p, open[p.String("id")], t, false))
@@ -494,6 +522,32 @@ func (a args) personPatch(today string) (map[string]json.RawMessage, error) {
 			patch["heard_on"] = nullRaw
 		}
 	}
+	if v, has := a["archived"]; has {
+		patch["archived"] = v
+	}
+	if v, has := a["died_on"]; has {
+		var on string
+		if json.Unmarshal(v, &on) != nil || !persons.DiedOK(on) {
+			return nil, argErr("died_on: must be a day as YYYY-MM-DD, a year, yes, or empty")
+		}
+		patch["died_on"] = v
+	}
+	if v, has := a["every_days"]; has {
+		var days *float64
+		if json.Unmarshal(v, &days) != nil || days != nil && !persons.EveryOK(*days) {
+			return nil, argErr("every_days: must be a whole number of days from 0, or null")
+		}
+		patch["every"] = v
+	}
+	if v, has := a["quiet_until"]; has {
+		until, err := a.date("quiet_until")
+		if err != nil {
+			return nil, err
+		}
+		if patch["quiet_until"] = v; until == "" {
+			patch["quiet_until"] = nullRaw
+		}
+	}
 	return patch, checkPatch("", "person", "person", patch)
 }
 
@@ -565,7 +619,7 @@ func (r *Registry) planCreatePerson(ctx context.Context, c Caller, a args, _ Cha
 }
 
 func (r *Registry) planUpdatePerson(ctx context.Context, c Caller, a args, _ ChangeSet) (Plan, error) {
-	if err := a.only("", slices.Concat([]string{"id"}, personPlain, personContent)...); err != nil {
+	if err := a.only("", slices.Concat([]string{"id", "remind"}, personPlain, personContent)...); err != nil {
 		return Plan{}, err
 	}
 	id, err := a.str("id")
@@ -576,7 +630,11 @@ func (r *Registry) planUpdatePerson(ctx context.Context, c Caller, a args, _ Cha
 	if err != nil {
 		return Plan{}, err
 	}
-	if len(patch) == 0 {
+	label, days, remind, err := a.remindArg()
+	if err != nil {
+		return Plan{}, err
+	}
+	if len(patch) == 0 && !remind {
 		return Plan{}, argErr("nothing to change: give at least one field of the person")
 	}
 	b, err := r.book(ctx, c.UserID)
@@ -595,11 +653,24 @@ func (r *Registry) planUpdatePerson(ctx context.Context, c Caller, a args, _ Cha
 			delete(patch, f)
 		}
 	}
-	if len(patch) == 0 {
+	var cs ChangeSet
+	if len(patch) > 0 {
+		cs = ChangeSet{{Entity: "person", EntityID: id, Patch: patch, Base: base(p, patch)}}
+	}
+	if remind {
+		// As they are after this call: a birthday and its reminder may come together.
+		after := maps.Clone(p)
+		maps.Copy(after, patch)
+		more, err := r.planDay(ctx, c, b, after, label, days)
+		if err != nil {
+			return Plan{}, err
+		}
+		cs = append(cs, more...)
+	}
+	if len(cs) == 0 {
 		return Plan{Result: result("update_person", []map[string]any{{"id": id, "status": "unchanged"}}, 0)}, nil
 	}
-	return Plan{Result: result("update_person", []map[string]any{{"id": id, "status": "updated"}}, 1), Count: 1,
-		Changes: ChangeSet{{Entity: "person", EntityID: id, Patch: patch, Base: base(p, patch)}}}, nil
+	return Plan{Result: result("update_person", []map[string]any{{"id": id, "status": "updated"}}, 1), Count: 1, Changes: cs}, nil
 }
 
 func (r *Registry) planLinkPerson(ctx context.Context, c Caller, a args, _ ChangeSet) (Plan, error) {

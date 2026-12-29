@@ -24,6 +24,10 @@ const (
 	About   Role = "about"
 )
 
+// Day links the yearly task of one of a person's days (people-day-reminders D1);
+// it is in no group.
+const Day Role = "day"
+
 // Roles lists the groups in order.
 var Roles = []Role{Waiting, Talk, About}
 

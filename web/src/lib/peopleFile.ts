@@ -11,7 +11,7 @@ import { cleanPerson, MAX_DETAILS, MAX_TEXT, MAX_WAY_VALUE, tieChange, type Pers
 import { linkChange } from './personLinks'
 import { personKey, type PersonRole } from './persons'
 import { WAITING_NAME_MAX } from './people'
-import { liveCircles, readDay } from './touch'
+import { liveCircles, readDay, readDied } from './touch'
 import type { PersonDate, PersonDetail, PersonWay } from './types'
 import type { ProposedChange } from './assistantTypes'
 import { applyBatch } from './undo'
@@ -31,9 +31,10 @@ export interface FilePerson extends PersonInput {
   /** The id they get here, the same for the same file on every device (D2). */
   id: string
   pinned: boolean
+  archived: boolean
   private: boolean
   quiet_until: string | null
-  /** The names of their circles, and a rhythm of their own in days that these do not cover. */
+  /** The names of their circles, and a rhythm of their own in days that is shorter than theirs, 0 for none. */
   circles: string[]
   every: number
   /** Who is what to them, by id. */
@@ -96,13 +97,12 @@ function remarks(p: Raw) {
 }
 
 /** What the file says in fields of its own or the user's, as details; one too long for a detail is left to remember. */
-function facts(p: Raw, fields: ReadonlyMap<string, Raw>, died: string): { details: PersonDetail[]; long: string[] } {
+function facts(p: Raw, fields: ReadonlyMap<string, Raw>): { details: PersonDetail[]; long: string[] } {
   const own = isRaw(p.fields) ? Object.entries(p.fields) : []
   const all: [string, string][] = [
     [t('Pronouns'), line(p.pronouns)],
     [t('Interests'), Array.isArray(p.interests) ? p.interests.map(line).filter(Boolean).join(', ') : ''],
     [t('How you met'), [text(p.howMet), line(p.metOn)].filter(Boolean).join(', ')],
-    [t('Died'), died === 'yes' ? t('Yes') : died],
     ...own.map(([id, v]): [string, string] => {
       const f = fields.get(id)
       const value = text(v)
@@ -143,24 +143,21 @@ export function readPeopleFile(json: string, me: string, today = logicalToday())
   const ids = new Map(rows.map((p) => [p.id, nameId('people-import', `${me}:${text(cards[String(p.id)]) || `${String(p.id)}:${line(p.name)}`}`)]))
   const people = rows.map((p): FilePerson => {
     const died = line(p.diedOn)
-    const quiet = died !== '' || p.archived === true
     const dates = list(p.dates).flatMap(dateOf)
     const said = remarks(p)
-    const fact = facts(p, fields, died)
-    // The days of someone who has died are kept, but never come round (D1).
-    if (died) for (const when of dates) fact.details.push({ label: when.label || t('Birthday'), value: when.date.replace(/^--/, '') })
-    const mine = quiet || !Array.isArray(p.circles) ? [] : [...new Set(p.circles.flatMap((id) => circleName.get(id) ?? []))]
+    const fact = facts(p, fields)
+    const mine = !Array.isArray(p.circles) ? [] : [...new Set(p.circles.flatMap((id) => circleName.get(id) ?? []))]
     const least = Math.min(...mine.map((name) => circles.get(personKey(name))!.every).filter(Boolean))
-    const own = quiet ? 0 : days(p.rhythm)
+    const own = days(p.rhythm)
     const last = day(p.last)
     const ways = list(p.ways).filter((w) => WAYS.has(w.kind)).map((w) => ({ kind: w.kind as PersonWay['kind'], label: line(w.label), value: text(w.value) }))
     return {
       id: ids.get(p.id)!, name: cut(line(p.name), NAME_MAX), nickname: cut(line(p.nickname), NAME_MAX), ways,
       about: cut(lines([line(p.role), line(p.work)].filter(Boolean).join(', '), text(p.about)), MAX_TEXT),
       remember: cut(lines(...said.remember, ...fact.long), MAX_TEXT), gifts: cut(lines(...said.gifts), MAX_TEXT),
-      dates: died ? [] : dates, heard_on: last && last <= today ? last : null,
+      dates, died_on: died && !readDied(died) ? 'yes' : died, heard_on: last && last <= today ? last : null,
       lives_in: line(p.place), timezone: text(p.timezone) && isKnownZone(text(p.timezone)) ? text(p.timezone) : '', details: fact.details,
-      pinned: p.starred === true, private: p.private === true || said.private, quiet_until: day(p.restUntil),
+      pinned: p.starred === true, archived: p.archived === true, private: p.private === true || said.private, quiet_until: day(p.restUntil),
       circles: mine, every: own && !(least <= own) ? own : 0,
       ties: list(p.ties).flatMap((x) => { const other = ids.get(x.person); return other && line(x.kind) ? [{ other, kind: line(x.kind) }] : [] }),
       open: said.open,
@@ -171,9 +168,9 @@ export function readPeopleFile(json: string, me: string, today = logicalToday())
 
 /**
  * Adds the people chosen from the file with their circles, ties and open tasks, as one
- * step (D1, D2). `rhythmName` names the circle of somebody with a rhythm of their own.
+ * step (D1, D2).
  */
-export async function importPeopleFile(file: PeopleFile, picked: readonly FilePerson[], rhythmName: (days: number) => string): Promise<UndoableResult> {
+export async function importPeopleFile(file: PeopleFile, picked: readonly FilePerson[]): Promise<UndoableResult> {
   const now = Date.now()
   const changes: ProposedChange[] = []
   const circleIds = new Map(liveCircles(await db.circles.toArray()).map((c) => [personKey(c.name), c.id]))
@@ -194,8 +191,7 @@ export async function importPeopleFile(file: PeopleFile, picked: readonly FilePe
   for (const p of await db.people.toArray()) if (!p.deleted_at) here.add(p.id)
   for (const [i, p] of chosen.entries()) {
     const circle_ids = p.circles.map((name) => { const c = file.circles.get(personKey(name))!; return circle(c.name, c.every, c.color) })
-    if (p.every) circle_ids.push(circle(rhythmName(p.every), p.every, SLATE.hex))
-    const all: Record<string, unknown> = { ...cleanPerson(p), pinned: p.pinned, private: p.private, quiet_until: p.quiet_until, circle_ids }
+    const all: Record<string, unknown> = { ...cleanPerson(p), pinned: p.pinned, archived: p.archived, private: p.private, quiet_until: p.quiet_until, every: p.every || null, circle_ids }
     // Only what is filled in, so a book is few changes; over a deleted row everything, or what it held would come back.
     const patch = was.has(p.id) ? { ...all, deleted_at: null } : Object.fromEntries(Object.entries(all).filter(([, v]) => (Array.isArray(v) ? v.length : v)))
     changes.push({ entity: 'person', entityId: p.id, patch: { ...patch, position: now + i, created_at: now }, create: true })

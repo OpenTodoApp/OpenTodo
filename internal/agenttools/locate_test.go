@@ -155,7 +155,7 @@ func TestAssistantLocationNameWithOtherAddress(t *testing.T) {
 	f.put("u1", "place", "gym", map[string]any{"name": "Gym", "address": "Via Roma 1, 10121 Torino", "geo": map[string]any{"lat": 45.07, "lon": 7.68}})
 	// The written address wins over a saved location of the same name.
 	id, _ := createWithLocation(f, agent("u1"), map[string]any{"name": "Gym", "address": "Via Po 3, 10124 Torino"})
-	if l := taskLocation(t, f, id); l["place_id"] != nil || l["address"] != "Via Po 3, 10124 Torino" || l["lat"] != 45.06 {
+	if l := taskLocation(t, f, id); l["place_id"] == "gym" || l["address"] != "Via Po 3, 10124 Torino" || l["lat"] != 45.06 {
 		t.Fatalf("location = %v", l)
 	}
 }
@@ -202,5 +202,129 @@ func TestSameWrittenLocation(t *testing.T) {
 		if got := SameWrittenLocation(written, c.stored); got != c.want {
 			t.Errorf("SameWrittenLocation(%s) = %v", c.stored, got)
 		}
+	}
+}
+
+func places(t *testing.T, f *fixture) map[string]map[string]any {
+	t.Helper()
+	rows, err := f.sync.List(context.Background(), "u1", "place", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	out := map[string]map[string]any{}
+	for _, r := range rows {
+		m := map[string]any{}
+		for k, v := range r {
+			var x any
+			_ = json.Unmarshal(v, &x)
+			m[k] = x
+		}
+		out[r.String("id")] = m
+	}
+	return out
+}
+
+func TestAssistantLocationBecomesSavedLocation(t *testing.T) {
+	f := newFixture(t)
+	g := &fakeGeocoder{ok: true, point: GeoPoint{Address: "Musterstraße 5, 80331 München", Lat: 48.137, Lon: 11.575}}
+	f.reg.SetGeocoder(g)
+	out := f.mustCall(agent("u1"), "create_tasks", map[string]any{"items": []any{
+		map[string]any{"title": "Party", "location": map[string]any{"name": "Example Hall", "address": "Musterstr. 5, 80331 München"}},
+		map[string]any{"title": "Gift", "location": map[string]any{"name": "Example Hall", "address": "Musterstr. 5, 80331 München"}},
+	}})
+	ids := out["ids"].([]string)
+	ps := places(t, f)
+	if len(ps) != 1 {
+		t.Fatalf("places = %v", ps)
+	}
+	var pid string
+	for id, p := range ps {
+		pid = id
+		if p["name"] != "Example Hall" || p["address"] != "Musterstr. 5, 80331 München" || p["geo"].(map[string]any)["lat"] != 48.137 {
+			t.Fatalf("place = %v", p)
+		}
+	}
+	for _, id := range ids {
+		if l := taskLocation(t, f, id); l["place_id"] != pid || l["lat"] != 48.137 {
+			t.Fatalf("task %s location = %v", id, l)
+		}
+	}
+	// Written another way, at the same spot: the same saved location.
+	g.point = GeoPoint{Address: "Musterstraße 5, 80331 München", Lat: 48.13702, Lon: 11.57501}
+	id, _ := createWithLocation(f, agent("u1"), map[string]any{"name": "The hall", "address": "Musterstraße 5, 80331 München"})
+	if l := taskLocation(t, f, id); l["place_id"] != pid || len(places(t, f)) != 1 {
+		t.Fatalf("location = %v, places = %v", l, places(t, f))
+	}
+}
+
+func TestAssistantLocationNotSaved(t *testing.T) {
+	f := newFixture(t)
+	// Coordinates alone have no name to save under.
+	id, _ := createWithLocation(f, agent("u1"), map[string]any{"lat": 45.0, "lon": 7.6})
+	if l := taskLocation(t, f, id); l["place_id"] != nil || len(places(t, f)) != 0 {
+		t.Fatalf("location = %v", l)
+	}
+	// A name alone becomes a saved location without a point, as "Save for reuse" does.
+	id, _ = createWithLocation(f, agent("u1"), map[string]any{"name": "Grandma's"})
+	if l := taskLocation(t, f, id); l["place_id"] == nil || len(places(t, f)) != 1 {
+		t.Fatalf("location = %v", l)
+	}
+}
+
+func TestAssistantLocationNeighbourIsNotTheSamePlace(t *testing.T) {
+	f := newFixture(t)
+	f.put("u1", "place", "office", map[string]any{"name": "Office", "address": "Via Roma 1, 10121 Torino", "geo": map[string]any{"lat": 45.07, "lon": 7.68}})
+	// 20 m away, another house number: a place of its own.
+	id, _ := createWithLocation(f, agent("u1"), map[string]any{"name": "Pharmacy", "address": "Via Roma 3, 10121 Torino", "lat": 45.07018, "lon": 7.68})
+	if l := taskLocation(t, f, id); l["place_id"] == "office" || l["place_id"] == nil || len(places(t, f)) != 2 {
+		t.Fatalf("location = %v", l)
+	}
+}
+
+func TestAssistantLocationPlacesAcrossCalls(t *testing.T) {
+	f := newFixture(t)
+	item := func(title string) json.RawMessage {
+		b, _ := json.Marshal(map[string]any{"items": []any{map[string]any{"title": title, "location": map[string]any{"name": "Hall", "address": "Via Po 3, 10124 Torino"}}}})
+		return b
+	}
+	if _, err := f.reg.CallAll(context.Background(), agent("u1"), []ToolCall{{Name: "create_tasks", Args: item("A")}, {Name: "create_tasks", Args: item("B")}}); err != nil {
+		t.Fatal(err)
+	}
+	if ps := places(t, f); len(ps) != 1 {
+		t.Fatalf("places = %v", ps)
+	}
+}
+
+func TestAssistantLocationRoutineSavesNothing(t *testing.T) {
+	f := newFixture(t)
+	c := agent("u1")
+	c.Scope = ScopeRoutine
+	raw, _ := json.Marshal(map[string]any{"items": []any{map[string]any{"title": "Errand", "location": map[string]any{"name": "Hall", "address": "Via Po 3, 10124 Torino"}}}})
+	plans, err := f.reg.PlanAll(context.Background(), c, []ToolCall{{Name: "create_tasks", Args: raw}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, ch := range plans[0].Changes {
+		if ch.Entity == "place" {
+			t.Fatal("a routine saved a location")
+		}
+	}
+}
+
+func TestAssistantLocationCountAndUndo(t *testing.T) {
+	f := newFixture(t)
+	out := f.mustCall(agent("u1"), "create_tasks", map[string]any{"items": []any{map[string]any{"title": "Party", "location": map[string]any{"name": "Hall", "address": "Via Po 3, 10124 Torino"}}}})
+	if out["changed"] != 1 {
+		t.Fatalf("changed = %v", out["changed"])
+	}
+	var pid string
+	for id := range places(t, f) {
+		pid = id
+	}
+	// The user links another task to the saved location: undoing the write keeps it.
+	f.task("u1", "mine", "Mine", map[string]any{"location": map[string]any{"name": "Hall", "place_id": pid}})
+	f.mustCall(agent("u1"), "undo_write", map[string]any{"write_id": out["write_id"], "confirm": true})
+	if p := places(t, f)[pid]; p == nil || p["deleted_at"] != nil {
+		t.Fatalf("place = %v", p)
 	}
 }

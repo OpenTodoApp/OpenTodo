@@ -37,6 +37,8 @@ export interface DateFieldProps {
    * the current value, so a dialog can close on it.
    */
   inlineCalendar?: boolean
+  /** The first day the calendar offers: it opens there without a value, and earlier days are dimmed. */
+  min?: string
 }
 
 /** The browser's languages for relative words, as quick add reads them. */
@@ -45,7 +47,7 @@ export function inputLanguages(): string[] {
   return resolveLanguages(loadQuickAddSettings(), browser)
 }
 
-export function DateField({ value, onChange, label, hideLabel, disabled, className, inputClassName = 'min-w-0 flex-1', autoFocus, validate, inlineCalendar = false }: DateFieldProps) {
+export function DateField({ value, onChange, label, hideLabel, disabled, className, inputClassName = 'min-w-0 flex-1', autoFocus, validate, inlineCalendar = false, min }: DateFieldProps) {
   const { resolved } = useDateTimeFormat()
   const shown = value ? formatDate(value, 'numeric', resolved) : ''
   const [draft, setDraft] = useState(shown)
@@ -113,16 +115,16 @@ export function DateField({ value, onChange, label, hideLabel, disabled, classNa
       <Field label={label} hideLabel={hideLabel} error={error}>
         <div className="flex items-center gap-1">
           <Input className={inputClassName} value={draft} disabled={disabled} autoComplete="off" spellCheck={false} {...focusProps}
-            placeholder={formatDate(logicalToday(), 'numeric', resolved)} aria-keyshortcuts="Alt+ArrowDown"
+            placeholder={formatDate(min ?? logicalToday(), 'numeric', resolved)} aria-keyshortcuts="Alt+ArrowDown"
             onChange={(e) => setDraft(e.target.value)} onBlur={inlineCalendar ? undefined : commit} onKeyDown={onKey} />
           {!inlineCalendar && <IconButton ref={button} icon="calendar-days" label={t('Open calendar')} disabled={disabled}
             aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen((o) => !o)} />}
         </div>
       </Field>
       {inlineCalendar
-        ? <div ref={calendar} className="mt-3" data-inline-calendar onMouseDown={(e) => e.preventDefault()}><CalendarGrid value={value} prefs={resolved} onPick={pick} compact /></div>
+        ? <div ref={calendar} className="mt-3" data-inline-calendar onMouseDown={(e) => e.preventDefault()}><CalendarGrid value={value} prefs={resolved} onPick={pick} min={min} compact /></div>
         : <Popover open={open} onClose={() => setOpen(false)} anchor={button} label={t('Choose a date')} width="sm:w-72" className="p-3">
-          <CalendarGrid value={value} prefs={resolved} onPick={(iso) => { setOpen(false); pick(iso) }} />
+          <CalendarGrid value={value} prefs={resolved} onPick={(iso) => { setOpen(false); pick(iso) }} min={min} />
         </Popover>}
     </div>
   )
@@ -132,7 +134,7 @@ const firstOfMonth = (iso: string) => `${iso.slice(0, 7)}-01`
 const fullDate = (iso: string) => formatDateParts(iso, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 
 /** The month grid: six weeks starting on the preferred first day, one focusable day at a time. */
-export function CalendarGrid({ value, prefs, onPick, today = logicalToday(), compact = false, marked, noted }: {
+export function CalendarGrid({ value, prefs, onPick, today = logicalToday(), compact = false, marked, noted, min = '' }: {
   value: string | null
   prefs: ResolvedDateTime
   onPick: (iso: string) => void
@@ -143,8 +145,10 @@ export function CalendarGrid({ value, prefs, onPick, today = logicalToday(), com
   marked?: { date: string; label: string }
   /** Days that hold something, each with a dot and named in its label, such as the days with a daily note (note-journal D2). */
   noted?: { days: ReadonlySet<string>; label: string }
+  /** The first day offered. */
+  min?: string
 }) {
-  const [cursor, setCursor] = useState(value ?? today)
+  const [cursor, setCursor] = useState(value ?? (min || today))
   const grid = useRef<HTMLTableElement>(null)
   const headingId = useId()
   const month = firstOfMonth(cursor)
@@ -217,13 +221,13 @@ export function CalendarGrid({ value, prefs, onPick, today = logicalToday(), com
                   <td key={d} role="gridcell" aria-selected={selected} className="p-0.5 pointer-coarse:p-0">
                     <button type="button" data-date={d} tabIndex={d === cursor ? 0 : -1} data-autofocus={d === cursor ? '' : undefined}
                       aria-label={isMarked ? `${fullDate(d)}, ${marked.label}` : isNoted ? `${fullDate(d)}, ${noted?.label}` : fullDate(d)} aria-current={isToday ? 'date' : undefined}
-                      data-marked={isMarked || undefined}
+                      data-marked={isMarked || undefined} aria-disabled={d < min || undefined}
                       onClick={() => onPick(d)}
                       className={[
                         `touch-target relative flex ${compact ? 'h-7 text-meta' : 'h-9'} w-full items-center justify-center rounded-control tabular-nums transition duration-(--duration-ui)`,
                         'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus',
-                        selected ? 'bg-accent font-semibold text-on-accent' : outside ? 'text-faint hover:bg-sunken' : 'text-default hover:bg-sunken',
-                        isToday && !selected ? 'font-semibold text-accent ring-1 ring-inset ring-accent' : '',
+                        selected ? 'bg-accent font-semibold text-on-accent' : d < min ? 'cursor-not-allowed text-faint' : outside && !min ? 'text-faint hover:bg-sunken' : 'text-default hover:bg-sunken',
+                        isToday && !selected ? d < min ? 'ring-1 ring-inset ring-default' : 'font-semibold text-accent ring-1 ring-inset ring-accent' : '',
                       ].join(' ')}>
                       {Number(d.slice(8))}
                       {isMarked && <span aria-hidden="true" className={`absolute bottom-0.5 left-1/2 size-1 -translate-x-1/2 rounded-full ${selected ? 'bg-on-accent' : 'bg-warning'}`} />}

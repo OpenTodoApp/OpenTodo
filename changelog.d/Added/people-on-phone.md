@@ -1,0 +1,1 @@
+- **People in your phone's contacts.** ⋯ → **Sync with phone** in People connects an iPhone, an Android phone (with DAVx⁵) or another CardDAV app, and a change on one side reaches the other. Notes and gift ideas stay in OpenTodo, and deleting a contact on the phone only archives the person.

@@ -27,13 +27,14 @@ import { findTasks } from './surfaces/findQuery'
 import { switchWorkspace, workspaceOfSwitchPath } from './workspaceNav'
 import { useOverlayDepth } from '../ui'
 import { logWinRequest } from './signals'
-import { syncNow } from '../lib/sync'
+import { syncNow, syncStarted } from '../lib/sync'
 import { LIST_READY } from '../lib/perfMarks'
 import { useProjects, useUserPrefsRow } from '../lib/localData'
 import { shell } from '../lib/shell'
 import { openShellChannel, resetShellChannel, type ShellChannel } from '../lib/shellChannel'
 import { shellTitlesEnabled } from '../lib/shellPublish'
 import { nativeTheme, probeRoles } from '../lib/theme/nativeRoles'
+import { TEXT_SCALE, useTextSize } from '../lib/textSize'
 import { frameActions, setFrameOut, setFrameState } from './nativeFrame'
 import { routeDepth } from './pageTransition'
 import { navigate, parseRoute, routePath, routeStep, useRoute, type Route } from './router'
@@ -300,7 +301,11 @@ export default function ShellChannelHost() {
     ch.intent('task', (args) => import('../lib/intents/tasks').then((m) => m.runTaskIntent(args as unknown as ShellTaskIntent, ctx)))
     ch.intent('undo', (args) => import('../lib/intents/tasks').then((m) => m.runUndo(args as unknown as ShellUndo)))
     // A native list's pull (native-today-android): the sync the web list's pull runs; the answer once it ends.
-    ch.intent('sync', async () => { await syncNow(); return { status: navigator.onLine === false ? 'queued' : 'applied' } })
+    ch.intent('sync', async () => {
+      if (!syncStarted()) return { status: 'queued' }
+      await syncNow()
+      return { status: navigator.onLine === false ? 'queued' : 'applied' }
+    })
     // A key command of the shell (the iPad's shortcut overlay, tablet-shells D1): the page's own shortcut by its registry id.
     ch.intent('shortcut', async (args) => runShortcut((args as unknown as ShellShortcut).id) ? { status: 'applied' as const } : { error: 'not-found' as const, message: 'no such shortcut here' })
     const s = latest.current
@@ -331,7 +336,9 @@ export default function ShellChannelHost() {
     if (channel && loaded) channel.event('ready')
   }, [channel, loaded])
 
-  // The theme after `ready`, then on every appearance the app applies, when anything in it changed.
+  // The theme after `ready`, then on every appearance the app applies and every text size this
+  // device picks, when anything in it changed. Default leaves the native screens on the system's size.
+  const textSize = useTextSize()
   useEffect(() => {
     if (!channel || !loaded) return
     let sent = ''
@@ -339,14 +346,15 @@ export default function ShellChannelHost() {
       const now = appearanceNow()
       if (!now) return
       const { mode, density } = now.appearance
-      const theme = nativeTheme({ themes: now.themes, mode, density: density ?? 'comfortable', shown: effectiveSide(mode), probe: (side) => probeRoles(side) })
+      const textScale = textSize === 'default' ? undefined : TEXT_SCALE[textSize]
+      const theme = nativeTheme({ themes: now.themes, mode, density: density ?? 'comfortable', shown: effectiveSide(mode), probe: (side) => probeRoles(side), textScale })
       if (theme.id === sent) return
       sent = theme.id
       channel.event('theme', theme)
     }
     send()
     return onAppearanceApplied(send)
-  }, [channel, loaded])
+  }, [channel, loaded, textSize])
 
   const wasLocked = useRef(locked)
   useEffect(() => {
