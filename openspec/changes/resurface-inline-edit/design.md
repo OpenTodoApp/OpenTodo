@@ -1,0 +1,14 @@
+## Decisions
+
+- The user chose editing directly in the existing card over a modal or navigation to Notes. This is the existing ProjectNote in-place edit pattern: rendered content becomes the same rich-text editor. Click or tap outside the editor or press Escape to dismiss editing; there is no separate Close button. No new screen or pattern.
+- Share the standalone note title field and rich-text editor; load the latter only on activation. Keep project/label metadata and decisions where they are. Open note is an accessible external-link icon at the end of the title row, available in both modes. Viewers retain the read-only card.
+- Freeze the queue before editing (as before its first decision) because a new content clock can remove a previously due note. Derive the mounted review step's count from the queue. Do not write a decision on edit or change the persisted scheduling rule.
+- Suspend decision actions and swipes while editing, restore focus on Escape or a tap on empty space, and keep review navigation keys inactive while the editor is open. Use the existing Enter and Escape behaviors.
+
+- The maintainer chose a viewport-bounded note body rather than a footer lost below the note. The workbench proposal is `Proposals/Resurface inline edit`, A. In both queues keep the title, decisions and review footer outside one body scroller, including while editing. Fit short notes naturally; on very short viewports let the page itself scroll rather than competing for a tiny body scroll region.
+
+- Focusing the title or body must not reflow note text. Use the compact review typography and the same insets in both modes; put editing tools in the reserved title-row space rather than consuming text width. Show Markdown syntax via the source control rather than inserting layout-changing markers into the compact body. Keep the selected passage in view when entering editing. The note title, prose, age and decisions share the card’s inline-start gutter; the focus outlines sit in one consistent inset outside that text edge. Hidden editor controls and empty status elements must not contribute vertical spacing; only visible toolbar or status content adds a gap, so short notes and the review footer do not move on activation.
+
+## Impact
+
+No model, server, API, op schema or dependency changes. The existing rich-text editor stays lazy. On upstream main (7e7648647), a build using the existing local dependency installation measured 613.6 KiB gzip, compared with 613.5 KiB for main using the same dependencies. Both exceed the 611 KiB gate in that environment; the budget is unchanged and the locked-dependency build remains for CI. The screen adds no chrome row, header action or sidebar destination, and at most one body scroll region and no task facts; the existing page/card and registered shortcuts remain within the interface budget (2 chrome rows, 7 task facts, 6 destinations, 3 scrollers).

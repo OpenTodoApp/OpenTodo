@@ -5,10 +5,11 @@
 // steps use the ordinary task rows, so the list keys work inside them; the Projects
 // step is the project walk, which owns its keys while it is shown. "Finish review"
 // writes the synced `review` row; the menu opens the Daily check and the Monthly look.
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { lazy } from '../../lib/lazy'
 import { Button, Card, DESKTOP_HEADER_QUERY, Dialog, Icon, MenuItem, Notice, PageBody, PageHeader, Skeleton, type IconName, Kbd, useMediaQuery } from '../../ui'
 import { useNotesDue } from '../notes/ResurfaceDot'
+import type { ResurfaceQueueState } from '../notes/ResurfaceView'
 import { useAllLabels, useAllProjects, useProjectPrefsLoaded, useReviewEvery, useReviewRow, useReviewedAt } from '../../lib/localData'
 import { formatInstant } from '../../lib/dates'
 import { createTask } from '../../lib/ops'
@@ -63,7 +64,9 @@ export function ReviewView({ step: routeStep }: { userId?: string; step?: string
   // The walk's queue is fixed when it opens, so it waits for the stamps and intervals (project-review-cadence).
   const prefsLoaded = useProjectPrefsLoaded()
   const review = useReviewRow()
-  const notesDue = useNotesDue()
+  const due = useNotesDue()
+  const [notesState, setNotesState] = useState<ResurfaceQueueState | null>(null)
+  const notesDue = notesState?.remaining ?? due
   const phone = !useMediaQuery(DESKTOP_HEADER_QUERY)
   const [now, setNow] = useState(() => Date.now())
   const steps = useMemo(() => {
@@ -77,6 +80,10 @@ export function ReviewView({ step: routeStep }: { userId?: string; step?: string
   // The screen opens on the first step that is not done (weekly-review "Review screen"),
   // and keeps following it while rows are still arriving (a first sync), until the user picks a step.
   const chosen = useRef(!!initial)
+  const onNotesState = useCallback((state: ResurfaceQueueState | null) => {
+    if (state?.editing) chosen.current = true
+    setNotesState(state)
+  }, [])
   useEffect(() => { if (steps && !chosen.current) setStep(firstUnfinished(steps.done)) }, [steps])
   // A link to another step (/review/projects) while the review is open opens that step.
   useEffect(() => {
@@ -145,7 +152,7 @@ export function ReviewView({ step: routeStep }: { userId?: string; step?: string
   useShortcutScope('view', {
     'review.prev-step': () => { if (!prev) return false; go(prev) },
     'review.next-step': () => { if (!next) return false; go(next) },
-  }, { view: 'review', paused: !step || !!addTo || !!pickerFor })
+  }, { view: 'review', paused: !step || !!addTo || !!pickerFor || !!notesState?.editing })
 
   const add = async ({ labels: typed, ...rest }: QuickAddInput) => {
     if (!addTo) return
@@ -162,7 +169,7 @@ export function ReviewView({ step: routeStep }: { userId?: string; step?: string
   }
 
   return (
-    <PageBody width="list">
+    <PageBody width="list" data-review-notes={step === 'notes' || undefined}>
       {/* Finish review is the last step's action, not the page's first control (header-diet). */}
       <PageHeader title={t('Weekly review')} meta={methodMeta} help="review"
         overflow={<>
@@ -187,7 +194,7 @@ export function ReviewView({ step: routeStep }: { userId?: string; step?: string
             ) : step === 'sweep' ? (
               <MindSweep projects={projects} labels={labels} />
             ) : step === 'notes' ? (
-              <Suspense fallback={null}><WeekInNotes /><ResurfaceQueue phone={phone} all embedded /></Suspense>
+              <Suspense fallback={null}><WeekInNotes /><ResurfaceQueue phone={phone} all embedded onState={onNotesState} /></Suspense>
             ) : taskRows.length > 0 && (
               <ul className="-mx-2" data-testid={`review-${step}`}>
                 {taskRows.map(row)}

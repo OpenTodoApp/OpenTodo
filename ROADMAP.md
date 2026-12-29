@@ -285,6 +285,7 @@ Notes that link to each other, a calm home for them, and a picture of what is co
 | [`notes-shelve`](openspec/changes/archive/2026-12-12-notes-shelve/) | Shelve: a note leaves the lists and stays in search; the `shelved` chip, `e` | |
 | [`live-task-lines`](openspec/changes/archive/2026-12-12-live-task-lines/) | Task lines: a line that is only a task link shows the circle and ticks the task | |
 | [`notes-resurface`](openspec/changes/archive/2026-12-12-notes-resurface/) | Resurface: a few older notes a day to keep, make a task of or shelve; the review's Notes step | |
+| [`resurface-inline-edit`](openspec/changes/resurface-inline-edit/) | Edit a note in place in Weekly review and Resurface, keeping the queue and its decisions | |
 | [`capture-to-note`](openspec/changes/archive/2026-12-12-capture-to-note/) | Capture anywhere: New note over any screen, shares saved as notes, dictation in the note composer | |
 | [`notes-assistant`](openspec/changes/archive/2026-12-12-notes-assistant/) | Notes in the assistant's sources, Propose labels and Shorten/Rephrase/Extend on the open note, Nearby notes | |
 | [`notes-statistics`](openspec/changes/archive/2026-12-12-notes-statistics/) | A year of notes: a heatmap of notes written in Statistics | |

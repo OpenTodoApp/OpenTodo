@@ -5,20 +5,18 @@
 // as a page on a phone. A viewer of a shared project gets it read-only, without
 // conversions. The title saves on the note editor's cadence (notes-save-cadence):
 // a timed save pushed later, leaving the field pushes at once.
-import { Suspense, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { Suspense, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { lazy } from '../../lib/lazy'
 import { useLabels, useMembershipMap, useProjects, useUserPrefsRow } from '../../lib/localData'
 import { createLabel } from '../../lib/labels'
 import { useNoteRow } from '../../lib/noteRows'
 import { setNoteProject, toggleNoteLabel } from '../../lib/noteOps'
 import { mutate } from '../../lib/ops'
-import { canEditTasks, roleOf, useMe } from '../../lib/sharing'
+import { roleOf, useMe } from '../../lib/sharing'
 import { noteParent } from '../../lib/attachments'
 import { requestAttach } from '../task-detail/attachRequest'
-import { pushPendingNotes } from '../../lib/sync'
 import type { Label, Note } from '../../lib/types'
 import { resettable } from '../../lib/moduleState'
-import { useResetOnChange } from '../../lib/useResetOnChange'
 import { Button, ComboboxPanel, DESKTOP_HEADER_QUERY, hueFor, Icon, IconButton, LabelChip, PageBody, PageHeader, Popover, Tooltip, useMediaQuery } from '../../ui'
 import { t } from '../../lib/i18n'
 import { act } from '../actionError'
@@ -43,7 +41,7 @@ import { useRules } from '../../lib/rules/store'
 import { useOnline } from '../../lib/online'
 import { knownNotePage, subscribeTaskPages, taskPagesVersion } from '../../lib/taskPages'
 import { attachmentsRowChunk, notesEditorChunk } from './noteEditorChunks'
-import { composing } from '../../lib/composeKey'
+import { NoteTitleInput, useNoteEditable } from './NoteTitleInput'
 
 // The editor and a standalone note's files (note-attachments D5) load with chunks of their
 // own; once in, the form renders them without suspending (noteEditorChunks.ts, issue 1580).
@@ -84,58 +82,6 @@ function takePendingInput(id: string): string | undefined {
   const { text } = pendingInput
   pendingInput = null
   return text
-}
-
-/** Debounce of the title's timed save, as the note editor's (NotesEditor SAVE_MS). */
-const TITLE_SAVE_MS = 400
-
-/** Whether the signed-in account may change this note (not a viewer of its shared project). */
-export function useNoteEditable(note: Pick<Note, 'project_id'> | null | undefined): boolean {
-  const memberships = useMembershipMap()
-  return !!note && canEditTasks(roleOf(note.project_id, memberships))
-}
-
-function TitleInput({ note, readOnly, autoFocus }: { note: Note; readOnly: boolean; autoFocus: boolean }) {
-  const [value, setValue] = useState(note.title)
-  const focused = useRef(false)
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const dirty = useRef(false)
-  // Another device's title arrives while the field is not being edited. The
-  // title this field saved comes back trimmed: keep the typed text, or a space
-  // typed before the pause would vanish and the next word stick to the last (#2429).
-  useResetOnChange([note.id, note.title], () => {
-    if (note.title === value.trim()) return
-    if (!focused.current || !dirty.current) setValue(note.title)
-  })
-  const save = (push: 'now' | 'deferred') => {
-    if (timer.current) clearTimeout(timer.current)
-    timer.current = null
-    if (!dirty.current) return void (push === 'now' && pushPendingNotes())
-    dirty.current = false
-    act(mutate('note', note.id, { title: value.trim() }, { push }))
-  }
-  const saveRef = useRef(save)
-  saveRef.current = save
-  useEffect(() => () => saveRef.current('now'), [note.id])
-  if (readOnly) return <h2 className="note-title user-text" data-note-title-field>{note.title.trim() || t('Untitled note')}</h2>
-  return (
-    // A textarea one line tall that grows with the title, so a long title wraps instead of scrolling (notes-foglio D2).
-    <textarea rows={1} className="note-title user-text block w-full min-w-0 resize-none overflow-hidden bg-transparent [field-sizing:content] placeholder:text-faint"
-      aria-label={t('Title')} placeholder={t('Untitled note')} value={value} maxLength={500} autoFocus={autoFocus} data-note-title-field
-      onFocus={() => { focused.current = true }}
-      onChange={(e) => {
-        setValue(e.target.value.replace(/[\r\n]+/g, ' '))
-        dirty.current = true
-        if (timer.current) clearTimeout(timer.current)
-        timer.current = setTimeout(() => saveRef.current('deferred'), TITLE_SAVE_MS)
-      }}
-      onKeyDown={(e) => {
-        if (composing(e)) return
-        // Enter moves on to the note, as a title does.
-        if (e.key === 'Enter') { e.preventDefault(); (e.currentTarget.closest('[data-note-form]')?.querySelector('.notes-editor') as HTMLElement | null)?.focus() }
-      }}
-      onBlur={() => { focused.current = false; save('now') }} />
-  )
 }
 
 /** The note's labels as chips over the title, then Label to add one (notes-foglio D2, notes-sheets D5). */
@@ -212,7 +158,7 @@ export function NoteForm({ note, readOnly }: { note: Note; readOnly: boolean }) 
                 onChange={(id) => act(setNoteProject(note.id, id).then((next) => { if (next !== note.id) navigate({ view: 'notes', id: next }, { replace: true }) }))} /></span>}
           <LabelsField note={note} readOnly={readOnly} labels={labels} />
         </div>
-        <TitleInput note={note} readOnly={readOnly} autoFocus={focus === 'title'} />
+        <NoteTitleInput note={note} readOnly={readOnly} autoFocus={focus === 'title'} />
       </div>
       {/* The rendered body sits in a frame of its own while the editor loads, so its text takes the same room the
           editor's frame gives the corner; a code block's Copy button stays at the block's own corner. */}

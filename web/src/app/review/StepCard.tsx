@@ -56,7 +56,7 @@ export function StepCard({ step, position, title, titleRef, titleId = 'review-st
         {/* From 640 px the stepper above names the step, so the title is spoken and takes focus but is not drawn; below it, where the stepper shows numbers only, it is a line at the body size, never a second heading size (header-diet). */}
         <h2 id={titleId} ref={titleRef} tabIndex={-1} className="px-4 pt-4 text-body font-semibold text-strong outline-none sm:sr-only">{title}</h2>
         <p className="sr-only" data-review-position>{position}</p>
-        <div className="px-4 pb-4 pt-4 sm:px-6 sm:pb-6">{children}</div>
+        <div className="px-4 pb-4 pt-4 sm:px-6 sm:pb-6" data-review-step-body>{children}</div>
         {navInside && nav}
       </Card>
       {!navInside && nav}

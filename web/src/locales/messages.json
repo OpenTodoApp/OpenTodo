@@ -14835,7 +14835,8 @@
     "web/src/phone/components/PhonePageHeader.tsx"
   ],
   "Open note": [
-    "web/src/app/assistant/blocks/NoteBlock.tsx"
+    "web/src/app/assistant/blocks/NoteBlock.tsx",
+    "web/src/app/notes/ResurfaceView.tsx"
   ],
   "Open notes": [
     "web/src/app/notes/NoteTabs.tsx"
@@ -23227,7 +23228,7 @@
     "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/goals/GoalForm.tsx",
     "web/src/app/habits/HabitForm.tsx",
-    "web/src/app/notes/NoteEditor.tsx",
+    "web/src/app/notes/NoteTitleInput.tsx",
     "web/src/app/notes/NotesPage.tsx",
     "web/src/app/surfaces/taskSheetView.ts",
     "web/src/app/task-detail/TaskHead.tsx",
@@ -24315,6 +24316,7 @@
     "web/src/app/notes/NoteSearchField.tsx",
     "web/src/app/notes/NoteSheet.tsx",
     "web/src/app/notes/NoteTabs.tsx",
+    "web/src/app/notes/NoteTitleInput.tsx",
     "web/src/app/notes/NotesHome.tsx",
     "web/src/app/notes/NotesSidebar.tsx",
     "web/src/app/notes/NotesStream.tsx",

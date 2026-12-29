@@ -10,7 +10,7 @@ import { setDateTime } from '../../lib/dates'
 import { createProject, createTask, resetDeviceId, REVIEW_DEFAULTS, setTaskCompleted } from '../../lib/ops'
 import { closeDay } from '../../lib/review'
 import type { User } from '../../lib/types'
-import { flush, key, render, type, waitFor } from '../../ui/test-utils'
+import { click, flush, key, render, type, waitFor } from '../../ui/test-utils'
 import { resetPanel } from '../panel'
 import { navigate } from '../router'
 import { Shell } from '../Shell'
@@ -47,6 +47,68 @@ const stepTitle = () => document.querySelector<HTMLElement>('#review-step-title'
 const currentStep = () => document.querySelector('[data-progress-step][aria-current="step"]')?.getAttribute('data-progress-step')
 
 describe('Weekly review', () => {
+  it('edits a due note without leaving Notes or dropping it from the review count', async () => {
+    for (const [id, days] of [['a', 1], ['b', 10]] as const) {
+      const ts = NOW.getTime() - days * 86_400_000
+      await db.notes.put({ id, title: `Note ${id}`, description: id === 'a' ? Array.from({ length: 40 }, (_, i) => `Paragraph ${i + 1}`).join('\n\n') : 'Short note', project_id: null, labels: [], position: 0, created_at: ts, deleted_at: null,
+        _clock: { title: { ts, device: 'd' }, description: { ts, device: 'd' } } } as never)
+    }
+    navigate({ view: 'review', step: 'notes' })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => !!document.querySelector('[data-resurface-card="a"]'))
+    const scroller = document.querySelector<HTMLElement>('[data-resurface-body-scroll]')!
+    expect(scroller.textContent).toContain('Paragraph 40')
+    expect(scroller.querySelector('.resurface-preview')).not.toBeNull()
+    const tools = document.querySelector('[data-resurface-tools]')!
+    expect(scroller.tabIndex).toBe(0)
+    expect(document.querySelector('[data-review-notes]')).not.toBeNull()
+    for (const selector of ['[data-resurface-title-row]', '[data-decision="keep"]', '[data-decision="task"]', '[data-decision="shelve"]', '[data-review-nav]']) {
+      expect(scroller.contains(document.querySelector(selector))).toBe(false)
+    }
+    scroller.scrollTop = 120
+    await click(document.querySelector('[data-resurface-open]')!)
+    await waitFor(() => !!scroller.querySelector('.notes-editor'))
+    expect(document.querySelector('[data-resurface-body-scroll]')).toBe(scroller)
+    expect(scroller.scrollTop).toBe(120)
+    expect(document.querySelector('[data-resurface-tools]')).toBe(tools)
+    expect(scroller.querySelector('.notes-corner')).toBeNull()
+    const title = document.querySelector<HTMLTextAreaElement>('[data-note-title-field]')!
+    await type(title, 'Updated note')
+    await waitFor(async () => (await db.notes.get('a'))?.title === 'Updated note')
+    await key(title, ']')
+    expect(currentStep()).toBe('notes')
+    expect(location.pathname).toBe('/review/notes')
+    expect(document.querySelector('[data-progress-step="notes"]')!.textContent).toContain('2 left')
+    expect(document.querySelector('[data-resurface-card="a"]')).not.toBeNull()
+    await act(async () => {
+      for (const event of ['pointerdown', 'pointerup']) {
+        document.body.dispatchEvent(new PointerEvent(event, { bubbles: true, pointerType: 'mouse', pointerId: 1, isPrimary: true, button: 0 }))
+      }
+    })
+    await waitFor(() => document.querySelector('[data-resurface-open]')?.textContent === 'Updated note')
+    expect(document.querySelector('[data-progress-step="notes"]')!.textContent).toContain('2 left')
+    expect(document.querySelector('[data-resurface-body-scroll]')).toBe(scroller)
+    await click(document.querySelector('[data-decision="keep"]')!)
+    await waitFor(() => !!document.querySelector('[data-resurface-card="b"]'))
+    await waitFor(() => document.querySelector('[data-progress-step="notes"]')!.textContent!.includes('1 left'))
+    const nextScroller = document.querySelector<HTMLElement>('[data-resurface-body-scroll]')!
+    expect(nextScroller).not.toBe(scroller)
+    expect(nextScroller.scrollTop).toBe(0)
+    expect(nextScroller.textContent).toContain('Short note')
+    await click(nextScroller.querySelector('[data-resurface-text]')!)
+    await waitFor(() => !!nextScroller.querySelector('.notes-editor'))
+    // Sibling margins include hidden picker/error nodes and leave a trailing
+    // gap; flex gap only separates visible children of the inline editor.
+    const frame = nextScroller.querySelector('.notes-frame')!
+    expect(frame.classList.contains('flex')).toBe(true)
+    expect(frame.classList.contains('flex-col')).toBe(true)
+    expect(frame.classList.contains('gap-1')).toBe(true)
+    expect(frame.classList.contains('space-y-1')).toBe(false)
+    expect(currentStep()).toBe('notes')
+    expect(location.pathname).toBe('/review/notes')
+    await r.unmount()
+  })
+
   it('keyboard path: g r, ] to Projects, q adds a next action and r marks the project reviewed', async () => {
     await createTask({ title: 'Unsorted idea' })
     const garage = await createProject({ name: 'Garage' })

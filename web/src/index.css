@@ -1102,6 +1102,60 @@ button.note-chip { @apply hover:bg-hover focus-visible:outline-2 focus-visible:o
 .note-form .notes-editor .md-code > pre { font-size: 0.875rem; line-height: 1.375rem; }
 .note-form .notes-editor table { font-size: 0.9375rem; line-height: 1.5rem; }
 .note-form .notes-editor :is(h1, h2, h3, pre, code) { hyphens: manual; }
+/* One text gutter for age, title, body and decisions. The title and visible
+   body scroller extend into the gutter by the same amount as their padding;
+   focus rings surround the text without pushing it in or changing its measure. */
+[data-resurface-card] {
+  --resurface-field-inset: 0.5rem;
+  outline-offset: var(--resurface-field-inset);
+}
+[data-resurface-card] .notes-host { margin-inline: 0; }
+[data-resurface-card] .resurface-preview { white-space: pre-wrap; }
+[data-resurface-card] :is(.notes-host .notes-editor, .resurface-preview) {
+  border-width: 0;
+  padding: 0.25rem 0;
+  min-height: 2rem;
+  max-inline-size: none;
+  font-size: var(--text-prose);
+  line-height: var(--text-prose--line-height);
+  hyphens: manual;
+  font-variant-ligatures: none;
+}
+[data-resurface-card] :is(.notes-editor, .resurface-preview) > * {
+  margin-block-start: 0;
+  margin-block-end: 0.5rem;
+}
+[data-resurface-card] :is(.notes-editor, .resurface-preview) > :last-child { margin-block-end: 0; }
+[data-resurface-card] .notes-editor > :is(h1, h2, h3, h4, h5, h6) { margin-block-start: 0; }
+[data-resurface-card] .notes-editor h1 { @apply text-h2 font-semibold; }
+[data-resurface-card] .notes-editor h2 { @apply text-h3 font-semibold; letter-spacing: normal; }
+[data-resurface-card] .notes-editor :is(h3, h4, h5, h6) { @apply text-body font-semibold; letter-spacing: normal; }
+[data-resurface-card] .resurface-preview :is(h2, h3, h4) { text-wrap: balance; }
+[data-resurface-card] .resurface-preview p { text-wrap: pretty; }
+/* Source view still exposes all Markdown syntax; inline markers would change
+   the text's starting position and wrapping each time the editor gains focus. */
+[data-resurface-card] .notes-editor.ProseMirror-focused .md-marker { display: none; }
+[data-resurface-tools] .ui-reveal { opacity: 1; }
+/* Outline the visible field, not a long editor whose border scrolls out of view. */
+[data-resurface-body-scroll] {
+  margin-inline: calc(-1 * var(--resurface-field-inset));
+  padding-inline: var(--resurface-field-inset);
+  padding-block: 0.125rem;
+}
+[data-resurface-body-scroll]:has(.notes-editor:focus) {
+  @apply rounded-control bg-surface ring-2 ring-focus/30 dark:bg-raised;
+  outline: 1px solid var(--ot-border-input);
+}
+[data-resurface-card] .notes-editor:focus {
+  @apply border-transparent bg-transparent ring-0;
+}
+[data-resurface-text] { min-height: 2rem; }
+[data-resurface-title-text] { margin-inline-start: calc(-1 * var(--resurface-field-inset)); }
+[data-resurface-title-row] :is([data-resurface-open], [data-note-title-field]) {
+  padding-inline: var(--resurface-field-inset);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 .notes-editor pre code { @apply bg-transparent p-0; font-size: inherit; }
 .notes-editor .tableWrapper { @apply max-w-full overflow-x-auto; }
 .notes-editor table, .md-table { @apply border-collapse text-meta; }
@@ -1809,6 +1863,39 @@ li[data-task-id][data-touch-hold] { background-color: color-mix(in oklab, var(--
 @media screen and (width < 48rem) {
   #content[data-add-room] > .page-fill { height: calc(100% + var(--add-room)); margin-bottom: calc(-1 * var(--add-room)); }
   #content[data-add-room] .add-room-end { padding-bottom: var(--add-room); }
+}
+/* Resurface inline edit: fit the queue to the shell's available content height, not
+   a fixed note height. Only the body can shrink; title, decisions and review
+   navigation keep their natural size. Short notes leave the card compact. Below
+   this height (landscape, zoom, keyboard) let the ordinary page scroll instead. */
+@media (min-height: 35rem) {
+  :is([data-review-notes], [data-resurface]) {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  [data-review-notes] > :not([data-review-step]),
+  [data-review-step="notes"] > :not([data-review-step-body]),
+  [data-review-step="notes"] > [data-review-step-body] > :not([data-resurface-card]),
+  [data-resurface] > :not([data-resurface-card], [aria-hidden]) {
+    flex-shrink: 0;
+  }
+  [data-review-notes] > [data-review-step="notes"],
+  [data-review-step="notes"] > [data-review-step-body],
+  [data-resurface-card],
+  [data-resurface-content],
+  [data-resurface-form] {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  [data-resurface-meta], [data-resurface-title-row] { flex-shrink: 0; }
+  [data-resurface-body-scroll] {
+    min-height: 3rem;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-gutter: stable;
+  }
 }
 /* While the selection bar floats over the bottom (no-layout-jump), the content keeps room
    under its last row for it; adding room at the end never moves a row. The bar marks the
