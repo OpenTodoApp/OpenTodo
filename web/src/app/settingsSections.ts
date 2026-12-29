@@ -87,14 +87,15 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = translatedList<Sett
     id: 'account', label: msg('Account'), group: 'you', icon: 'user-check',
     description: () => t('Profile, security and sessions, language and region, and invitations'),
     pages: pages([
+      // settings-see-and-try D1: the profile is the page; security, language and invitations open from it as detail views.
       page({ id: 'profile', label: msg('Profile'), icon: 'user-round', help: 'settings/account', anchors: ['profile', 'how-you-work'] }),
       // Security holds the sign-in settings, end-to-end encryption, the sessions and the recent activity (settings-calm D2).
       page({ id: 'security', label: msg('Security'), icon: 'shield-check', help: 'settings/security', anchors: ['security', 'session', 'sessions', 'encryption', 'activity'],
-        demo: [msg('password and two-factor authentication'), msg('passkeys'), msg('linked accounts'), msg('end-to-end encryption')] }),
+        demo: [msg('password and two-factor authentication'), msg('passkeys'), msg('linked accounts'), msg('end-to-end encryption')], detail: true }),
       // The language, the date and time formats and the calendar grid (settings-calm D2), a page of Account since settings-regroup.
-      page({ id: 'language', label: msg('Language and region'), icon: 'languages', help: 'settings/language' }),
+      page({ id: 'language', label: msg('Language and region'), icon: 'languages', help: 'settings/language', detail: true }),
       // Invitations to join a project or workspace (member-add-consent).
-      page({ id: 'invitations', label: msg('Invitations'), icon: 'mail', help: 'settings/invitations', anchors: ['invitations'] }),
+      page({ id: 'invitations', label: msg('Invitations'), icon: 'mail', help: 'settings/invitations', anchors: ['invitations'], detail: true }),
     ]),
   },
   {
@@ -181,16 +182,17 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = translatedList<Sett
     id: 'integrations', label: msg('Integrations'), group: 'together', icon: 'link',
     description: () => t('Calendar apps (CalDAV), calendar feeds and sync, issues, webhooks, links to other apps and API tokens'),
     pages: pages([
+      // settings-see-and-try D1: calendars are the page; issues, webhooks, your apps, links and tokens open from it as detail views.
       // CalDAV apps, feeds and sync in one page with tabs (settings-calm D2).
       page({ id: 'calendars', label: msg('Calendars'), icon: 'calendar-sync', help: 'settings/caldav',
         demo: [msg('calendar apps (CalDAV)'), msg('calendar feeds'), msg('calendar sync')] }),
-      page({ id: 'issues', label: msg('Issues'), icon: 'git-pull-request', help: 'settings/issues' }),
-      page({ id: 'webhooks', label: msg('Webhooks'), icon: 'webhook', help: 'settings/webhooks', demo: [msg('webhooks')] }),
+      page({ id: 'issues', label: msg('Issues'), icon: 'git-pull-request', help: 'settings/issues', detail: true }),
+      page({ id: 'webhooks', label: msg('Webhooks'), icon: 'webhook', help: 'settings/webhooks', demo: [msg('webhooks')], detail: true }),
       // The other apps of the family, whose icons are at the foot of the sidebar (your-apps).
-      page({ id: 'your-apps', label: msg('Your apps'), icon: 'blocks', help: 'settings/your-apps' }),
-      page({ id: 'app-links', label: msg('Links to other apps'), icon: 'external-link', help: 'settings/app-links' }),
+      page({ id: 'your-apps', label: msg('Your apps'), icon: 'blocks', help: 'settings/your-apps', detail: true }),
+      page({ id: 'app-links', label: msg('Links to other apps'), icon: 'external-link', help: 'settings/app-links', detail: true }),
       // Keys for scripts, the command line and AI apps (account-access "API tokens in Settings").
-      page({ id: 'tokens', label: msg('API tokens'), icon: 'key', help: 'settings/tokens', demo: [msg('API tokens')] }),
+      page({ id: 'tokens', label: msg('API tokens'), icon: 'key', help: 'settings/tokens', demo: [msg('API tokens')], detail: true }),
     ]),
   },
   { id: 'data', label: msg('Data'), group: 'together', icon: 'download', description: () => t('Export, import, sync status and archived projects') },
