@@ -3,9 +3,10 @@
 import { t } from '../../lib/i18n'
 import { formatDate, formatDateParts } from '../../lib/dates'
 import type { RingId } from '../../lib/orbit'
+import type { CircleRule } from '../../lib/smartCircles'
 import type { PersonRole } from '../../lib/persons'
 import { readDay, type NextDate } from '../../lib/touch'
-import type { PersonDate, PersonWay } from '../../lib/types'
+import type { Circle, PersonDate, PersonWay } from '../../lib/types'
 
 export const ROLE_LABEL: Record<PersonRole, () => string> = {
   waiting: () => t('Waiting on'),
@@ -38,6 +39,22 @@ export function everyWords(days: number): string {
   }
   return t('Every {n, plural, one {# day} other {# days}}', { n: days })
 }
+
+/** How long, in whole months or years where it is: "3 months", "10 days". */
+export function longWords(days: number): string {
+  if (days % 365 === 0) return t('{n, plural, one {# year} other {# years}}', { n: days / 365 })
+  if (days % 30 === 0) return t('{n, plural, one {# month} other {# months}}', { n: days / 30 })
+  return t('{n, plural, one {# day} other {# days}}', { n: days })
+}
+
+/** The conditions of a circle in a line: "Berlin · Not in touch: 3 months". */
+export const ruleWords = (rule: CircleRule | null, circles: readonly Circle[]): string => (!rule ? '' : [
+  rule.circle && circles.find((c) => c.id === rule.circle)?.name,
+  rule.place,
+  rule.quiet && t('Not in touch: {time}', { time: longWords(rule.quiet) }),
+  rule.open && (rule.open === 'any' ? t('Something open') : ROLE_LABEL[rule.open]()),
+  rule.birthday !== undefined && t('Birthday'),
+].filter(Boolean).join(' · '))
 
 /** How long before a day its reminder comes. */
 export function beforeWords(days: number): string {

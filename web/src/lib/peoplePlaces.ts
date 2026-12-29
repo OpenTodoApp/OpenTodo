@@ -4,7 +4,8 @@ import { formatTime, instantToLocalDue, isKnownZone, viewerZone, zoneCity } from
 import type { Person } from './types'
 import { allZones } from './zones'
 
-const placeKey = (s: string): string => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/\s+/g, ' ').trim().toLocaleLowerCase()
+/** A place as it is compared: without case, accents or double spaces. */
+export const placeKey = (s: string): string => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/\s+/g, ' ').trim().toLocaleLowerCase()
 
 export interface PeoplePlace {
   key: string

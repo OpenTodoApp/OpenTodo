@@ -1,5 +1,6 @@
 // What a person writes about their circles (OpenSpec change people-in-touch, design D1):
 // who is in one is stored on the person, so saving a circle is one step of undo history.
+import { OP_DEFAULTS } from '../generated/opSchema'
 import { db } from './db'
 import { t } from './i18n'
 import { uuid } from './ids'
@@ -17,6 +18,8 @@ export interface CircleInput {
   /** The rhythm in days, 0 for none. */
   every: number
   members: ReadonlySet<string>
+  /** Its conditions when it fills itself, else empty; who was chosen before stays so. */
+  rule?: string
 }
 
 /** The change that puts a person in a circle or takes them out; circles since deleted go with it. */
@@ -32,11 +35,11 @@ export async function saveCircle(circle: Circle | null, input: CircleInput, peop
   const now = Date.now()
   const id = circle?.id ?? uuid()
   const name = input.name.trim()
-  const next = { name, color: input.color, every: input.every }
+  const next = { name, color: input.color, every: input.rule ? 0 : input.every, rule: input.rule ?? '' }
   const patch: Record<string, unknown> = circle
-    ? Object.fromEntries(Object.entries(next).filter(([k, v]) => v !== circle[k as keyof typeof next]))
+    ? Object.fromEntries(Object.entries(next).filter(([k, v]) => v !== (circle[k as keyof typeof next] ?? OP_DEFAULTS.circle[k as keyof typeof next])))
     : { ...next, position: now, created_at: now }
-  const moved = await Promise.all(people.filter((p) => input.members.has(p.id) !== inCircle(p, { id })).map((p) => membership(p, id, input.members.has(p.id))))
+  const moved = await Promise.all((input.rule ? [] : people).filter((p) => input.members.has(p.id) !== inCircle(p, { id })).map((p) => membership(p, id, input.members.has(p.id))))
   const changes: Change[] = [...(Object.keys(patch).length ? [{ entity: 'circle' as const, entityId: id, patch }] : []), ...moved]
   if (!changes.length) return { entry: null, label: '' }
   return apply(changes, circle ? t('{name} updated', { name }) : t('{name} added', { name }))

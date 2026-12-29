@@ -887,6 +887,7 @@
   ],
   "API tokens": [
     "web/src/app/AgentAccountsSection.tsx",
+    "web/src/app/settingsPages.tsx",
     "web/src/app/settingsSections.ts",
     "web/src/lib/settingsCopy.ts"
   ],
@@ -1995,6 +1996,9 @@
   "Also here: {names}": [
     "web/src/app/notePresenceView.tsx"
   ],
+  "Also in": [
+    "web/src/app/people/CircleForm.tsx"
+  ],
   "Also past ones": [
     "web/src/app/task-detail/OccurrenceScope.tsx"
   ],
@@ -2207,6 +2211,7 @@
   ],
   "Any": [
     "web/src/app/AuditPanel.tsx",
+    "web/src/app/people/CircleForm.tsx",
     "web/src/app/rules/RuleFields.tsx"
   ],
   "Any of these": [
@@ -3050,6 +3055,7 @@
     "web/src/app/WorkspaceInvites.tsx"
   ],
   "Birthday": [
+    "web/src/app/people/CircleForm.tsx",
     "web/src/app/people/DateLine.tsx",
     "web/src/app/people/PersonForm.tsx",
     "web/src/app/people/words.ts"
@@ -3256,6 +3262,12 @@
   ],
   "Buy me a coffee": [
     "web/src/app/WelcomeNote.tsx"
+  ],
+  "By conditions": [
+    "web/src/app/people/CircleForm.tsx"
+  ],
+  "By hand": [
+    "web/src/app/people/CircleForm.tsx"
   ],
   "By its trigger": [
     "web/src/app/routines/RunHistory.tsx"
@@ -10019,6 +10031,7 @@
   "Invitations": [
     "web/src/app/MembersPanel.tsx",
     "web/src/app/UsersPanel.tsx",
+    "web/src/app/settingsPages.tsx",
     "web/src/app/settingsSections.ts",
     "web/src/lib/settingsCopy.ts"
   ],
@@ -10082,6 +10095,7 @@
   ],
   "Issues": [
     "web/src/app/IssueEditor.tsx",
+    "web/src/app/settingsPages.tsx",
     "web/src/app/settingsSections.ts",
     "web/src/lib/settingsCopy.ts"
   ],
@@ -10513,6 +10527,7 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "Language and region": [
+    "web/src/app/settingsPages.tsx",
     "web/src/app/settingsSections.ts"
   ],
   "Languages for dates and times": [
@@ -10961,6 +10976,7 @@
     "web/src/lib/attachments.ts"
   ],
   "Links to other apps": [
+    "web/src/app/settingsPages.tsx",
     "web/src/app/settingsSections.ts",
     "web/src/lib/settingsCopy.ts"
   ],
@@ -11026,6 +11042,7 @@
     "web/src/app/DataSettings.tsx"
   ],
   "Lives in": [
+    "web/src/app/people/CircleForm.tsx",
     "web/src/app/people/MergePeople.tsx",
     "web/src/app/people/PersonForm.tsx",
     "web/src/app/people/PersonPage.tsx"
@@ -11471,7 +11488,8 @@
     "web/src/lib/shortcuts.ts"
   ],
   "Map": [
-    "web/src/app/assistant/ChangeSetReview.tsx"
+    "web/src/app/assistant/ChangeSetReview.tsx",
+    "web/src/app/locations/MapsSettings.tsx"
   ],
   "Map of your locations": [
     "web/src/app/locations/PlacesView.tsx"
@@ -11856,6 +11874,7 @@
     "web/src/app/review/charts.tsx",
     "web/src/app/routines/RoutinesView.tsx",
     "web/src/app/routines/wordPicker.tsx",
+    "web/src/app/settingsPages.tsx",
     "web/src/app/sidebarDestinations.tsx",
     "web/src/app/surfaces/sidebarView.ts"
   ],
@@ -12724,7 +12743,8 @@
     "web/src/lib/sectorNames.ts"
   ],
   "Next {n} days": [
-    "web/src/app/PlanView.tsx"
+    "web/src/app/PlanView.tsx",
+    "web/src/app/people/CircleForm.tsx"
   ],
   "Next, Android asks for your location: allow it, then choose Allow all the time.": [
     "web/src/app/LocationRemindersSettings.tsx"
@@ -13387,6 +13407,7 @@
   ],
   "Nobody matches.": [
     "web/src/app/TriageView.tsx",
+    "web/src/app/people/CircleForm.tsx",
     "web/src/app/people/ImportPeople.tsx",
     "web/src/app/people/MergePeople.tsx",
     "web/src/app/people/PeopleScreen.tsx",
@@ -13569,6 +13590,12 @@
   ],
   "Not in the app": [
     "web/src/app/AssigneePicker.tsx"
+  ],
+  "Not in touch for": [
+    "web/src/app/people/CircleForm.tsx"
+  ],
+  "Not in touch: {time}": [
+    "web/src/app/people/words.ts"
   ],
   "Not matching": [
     "web/src/app/DashboardView.tsx"
@@ -13795,7 +13822,8 @@
     "web/src/app/notes/NotesPage.tsx"
   ],
   "Notes:": [
-    "web/src/app/CardNotes.tsx"
+    "web/src/app/CardNotes.tsx",
+    "web/src/phone/components/PhoneRow.tsx"
   ],
   "Note…": [
     "web/src/app/habits/DayMenu.tsx",
@@ -18364,6 +18392,7 @@
   ],
   "Security": [
     "web/src/app/OutgoingEmailPanel.tsx",
+    "web/src/app/settingsPages.tsx",
     "web/src/app/settingsSections.ts"
   ],
   "See all runs": [
@@ -19672,6 +19701,10 @@
     "web/src/app/FeedbackDialog.tsx",
     "web/src/app/SidebarFooter.tsx"
   ],
+  "Something open": [
+    "web/src/app/people/CircleForm.tsx",
+    "web/src/app/people/words.ts"
+  ],
   "Something the assistant should remember": [
     "web/src/app/assistant/MemorySettings.tsx"
   ],
@@ -20642,6 +20675,9 @@
   ],
   "Tasks with only a date become all-day events.": [
     "web/src/app/CalendarSyncDialogs.tsx"
+  ],
+  "Tasks with them": [
+    "web/src/app/people/CircleForm.tsx"
   ],
   "Tasks without a project go to": [
     "web/src/app/ImportScreen.tsx"
@@ -24875,6 +24911,7 @@
   ],
   "Webhooks": [
     "web/src/app/routines/wordPicker.tsx",
+    "web/src/app/settingsPages.tsx",
     "web/src/app/settingsSections.ts",
     "web/src/lib/settingsCopy.ts"
   ],
@@ -25696,6 +25733,7 @@
   "Your apps": [
     "web/src/app/YourApps.tsx",
     "web/src/app/people/PhoneContacts.tsx",
+    "web/src/app/settingsPages.tsx",
     "web/src/app/settingsSections.ts",
     "web/src/lib/settingsCopy.ts"
   ],
@@ -29002,6 +29040,7 @@
     "web/src/app/assistant/blocks/HabitBlock.tsx",
     "web/src/app/habits/HabitPage.tsx",
     "web/src/app/habits/HabitsOverview.tsx",
+    "web/src/app/people/words.ts",
     "web/src/app/review/StatsView.tsx",
     "web/src/lib/facets.ts"
   ],
@@ -29088,6 +29127,9 @@
   ],
   "{n, plural, one {# month ago} other {# months ago}}": [
     "web/src/app/filter/conditionText.ts"
+  ],
+  "{n, plural, one {# month} other {# months}}": [
+    "web/src/app/people/words.ts"
   ],
   "{n, plural, one {# more deadline} other {# more deadlines}}": [
     "web/src/app/assistant/blocks/DeadlinesBlock.tsx"
@@ -29210,7 +29252,8 @@
     "web/src/app/assistant/AssistantSettings.tsx"
   ],
   "{n, plural, one {# person} other {# people}}": [
-    "web/src/app/ShareDirectory.tsx"
+    "web/src/app/ShareDirectory.tsx",
+    "web/src/app/people/CircleForm.tsx"
   ],
   "{n, plural, one {# photo (not kept)} other {# photos (not kept)}}": [
     "web/src/app/assistant/AssistantPanelBody.tsx"

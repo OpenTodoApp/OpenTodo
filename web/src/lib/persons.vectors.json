@@ -2015,5 +2015,231 @@
    },
    "out": null
   }
- ]
+ ],
+ "smart": {
+  "today": "2026-12-28",
+  "circles": [
+   {
+    "id": "friends",
+    "name": "Friends",
+    "every": 30
+   },
+   {
+    "id": "gone",
+    "name": "Gone",
+    "deleted_at": 1
+   },
+   {
+    "id": "auto",
+    "name": "Auto",
+    "rule": "{\"place\":\"Berlin\"}"
+   }
+  ],
+  "people": [
+   {
+    "id": "lena",
+    "lives_in": "  berlin ",
+    "circle_ids": [
+     "friends"
+    ],
+    "heard_on": "2026-03-01",
+    "dates": [
+     {
+      "kind": "birthday",
+      "label": "",
+      "date": "1986-01-05"
+     }
+    ]
+   },
+   {
+    "id": "tom",
+    "lives_in": "Berlin",
+    "circle_ids": [
+     "friends",
+     "auto"
+    ],
+    "heard_on": "2026-12-20"
+   },
+   {
+    "id": "jose",
+    "lives_in": "São  Paulo",
+    "circle_ids": [
+     "gone"
+    ],
+    "heard_on": "2026-09-29",
+    "dates": [
+     {
+      "kind": "other",
+      "label": "Wedding",
+      "date": "--12-30"
+     }
+    ]
+   },
+   {
+    "id": "new",
+    "lives_in": "Berlin",
+    "created_at": 1798416000000
+   },
+   {
+    "id": "away",
+    "lives_in": "Berlin",
+    "heard_on": "2020-01-01",
+    "archived": true,
+    "dates": [
+     {
+      "kind": "birthday",
+      "label": "",
+      "date": "1986-01-05"
+     }
+    ]
+   },
+   {
+    "id": "dead",
+    "lives_in": "Berlin",
+    "heard_on": "2020-01-01",
+    "died_on": "2021"
+   }
+  ],
+  "open": {
+   "tom": "lent",
+   "jose": "waiting",
+   "away": "talk"
+  },
+  "cases": [
+   {
+    "name": "a place, whatever the case and the spaces",
+    "rule": {
+     "place": "BERLIN"
+    },
+    "in": [
+     "lena",
+     "tom",
+     "new"
+    ]
+   },
+   {
+    "name": "a place without its accents",
+    "rule": {
+     "place": "Sao Paulo"
+    },
+    "in": [
+     "jose"
+    ]
+   },
+   {
+    "name": "not in touch, since they were added when never heard from",
+    "rule": {
+     "quiet": 90
+    },
+    "in": [
+     "lena",
+     "jose"
+    ]
+   },
+   {
+    "name": "all conditions together",
+    "rule": {
+     "place": "Berlin",
+     "quiet": 90,
+     "circle": "friends"
+    },
+    "in": [
+     "lena"
+    ]
+   },
+   {
+    "name": "the people of a circle",
+    "rule": {
+     "circle": "friends"
+    },
+    "in": [
+     "lena",
+     "tom"
+    ]
+   },
+   {
+    "name": "a circle that is deleted holds nobody",
+    "rule": {
+     "circle": "gone"
+    },
+    "in": []
+   },
+   {
+    "name": "a circle that fills itself is no condition",
+    "rule": {
+     "circle": "auto"
+    },
+    "in": []
+   },
+   {
+    "name": "something of mine",
+    "rule": {
+     "open": "lent"
+    },
+    "in": [
+     "tom"
+    ]
+   },
+   {
+    "name": "anything open",
+    "rule": {
+     "open": "any"
+    },
+    "in": [
+     "tom",
+     "jose"
+    ]
+   },
+   {
+    "name": "a birthday, not another day",
+    "rule": {
+     "birthday": 8
+    },
+    "in": [
+     "lena"
+    ]
+   },
+   {
+    "name": "a birthday a day too far",
+    "rule": {
+     "birthday": 7
+    },
+    "in": []
+   },
+   {
+    "name": "a condition of a later version",
+    "rule": {
+     "place": "Berlin",
+     "star": "leo"
+    },
+    "in": []
+   },
+   {
+    "name": "a key in another case",
+    "rule": {
+     "Place": "Berlin"
+    },
+    "in": []
+   },
+   {
+    "name": "a value that is none",
+    "rule": {
+     "quiet": 0
+    },
+    "in": []
+   },
+   {
+    "name": "an unknown group",
+    "rule": {
+     "open": "stolen"
+    },
+    "in": []
+   },
+   {
+    "name": "no condition",
+    "rule": {},
+    "in": []
+   }
+  ]
+ }
 }

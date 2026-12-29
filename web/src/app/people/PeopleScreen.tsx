@@ -80,9 +80,10 @@ export default function PeopleScreen({ id }: { id?: string }) {
 
   if (!on) return <PeopleOff />
   if (!model.loaded || !touch) return null
+  const around = { circles: touch.circles, open: model.open, today }
   if (id) {
     const person = personOf(model.everybody, id)
-    if (person) return <PersonPage key={person.id} person={person} open={model.open.get(person.id)} everyone={model.open} tasks={model.tasks} people={model.everybody} circles={touch.circles} />
+    if (person) return <PersonPage key={person.id} person={person} open={model.open.get(person.id)} tasks={model.tasks} people={model.everybody} around={around} />
     return (
       <PageBody width="form" data-person-missing>
         <PageHeader title={t('People')} />
@@ -155,12 +156,12 @@ export default function PeopleScreen({ id }: { id?: string }) {
         </div>
       )}
       {model.people.length > 0 && view === 'circles' ? (
-        <Circles people={model.people} circles={touch.circles} today={today} due={due} onEdit={(circle) => setCircleForm({ circle })} />
+        <Circles people={model.people} around={around} due={due} onEdit={(circle) => setCircleForm({ circle })} />
       ) : model.people.length > 0 && view === 'orbit' ? (
         <Orbit people={model.people} circles={touch.circles} circle={circle} today={today} onNewCircle={() => setCircleForm({ circle: null })} />
       ) : model.people.length > 0 && view === 'places' ? <Places people={model.people} /> : everyone}
       {adding && <PersonForm people={model.people} onClose={() => setPersonForm(false)} />}
-      {circleForm && <CircleForm circle={circleForm.circle} count={touch.circles.length} people={model.people} onClose={() => setCircleForm(null)} />}
+      {circleForm && <CircleForm circle={circleForm.circle} around={around} people={model.people} onClose={() => setCircleForm(null)} />}
       {importing && <ImportPeople people={model.everybody} onClose={() => setImporting(false)} />}
       {onPhone && <PhoneContacts onClose={() => setOnPhone(false)} />}
     </PageBody>

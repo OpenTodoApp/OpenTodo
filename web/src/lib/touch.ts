@@ -29,7 +29,8 @@ export function readDay(date: string): { year: number | null; month: number; day
 export const liveCircles = (rows: readonly Circle[]): Circle[] =>
   rows.filter((c) => !c.deleted_at && !!c.name).sort((a, b) => (a.position ?? 0) - (b.position ?? 0) || (a.id < b.id ? -1 : 1))
 
-export const inCircle = (p: Pick<Person, 'circle_ids'>, circle: Pick<Circle, 'id'>): boolean => !!p.circle_ids?.includes(circle.id)
+/** Whether a person was put in a circle; nobody is put in one that fills itself (smartCircles.ts). */
+export const inCircle = (p: Pick<Person, 'circle_ids'>, circle: Pick<Circle, 'id' | 'rule'>): boolean => !circle.rule && !!p.circle_ids?.includes(circle.id)
 
 /** The shortest rhythm of a person's circles, in days, 0 for none. */
 export function circlesEvery(p: Pick<Person, 'circle_ids'>, circles: readonly Circle[]): number {

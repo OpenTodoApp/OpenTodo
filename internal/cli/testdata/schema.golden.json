@@ -1968,7 +1968,7 @@
     },
     {
       "name": "people circle",
-      "summary": "make a circle and print its id, or change the one with that name",
+      "summary": "make a circle and print its id, or change the one with that name; with a condition it fills itself",
       "args": [
         {
           "name": "name",
@@ -1991,6 +1991,31 @@
           "name": "name",
           "type": "string",
           "description": "the new name of a circle you have"
+        },
+        {
+          "name": "in",
+          "type": "string",
+          "description": "fills itself: with people of this circle"
+        },
+        {
+          "name": "lives-in",
+          "type": "string",
+          "description": "fills itself: who lives there"
+        },
+        {
+          "name": "quiet",
+          "type": "string",
+          "description": "fills itself: who you were not in touch with for a number of days, week, month or year"
+        },
+        {
+          "name": "open",
+          "type": "string",
+          "description": "fills itself: with whom something is open: any, waiting, talk, about, lent or borrowed"
+        },
+        {
+          "name": "birthday",
+          "type": "string",
+          "description": "fills itself: whose birthday is within so many days"
         }
       ],
       "writes": true,
@@ -2003,7 +2028,7 @@
     },
     {
       "name": "people circles",
-      "summary": "list the circles your people are in, each with how often to hear from them",
+      "summary": "list the circles your people are in, each with how often to hear from them or how it fills itself, and who is in it",
       "args": [],
       "flags": [],
       "writes": false,
