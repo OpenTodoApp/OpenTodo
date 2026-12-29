@@ -773,7 +773,7 @@ While the user's Day parts preference (OpenSpec `day-parts`) is on, the parser S
 - **THEN** the phrases are respectively not read and read, whatever the preference
 
 ### Requirement: Energy tokens
-While the Energy levels switch (OpenSpec `task-energy`) is on, the quick-add line SHALL recognise `~deep`, `~medium` and `~low`, and the prefixes `~d`, `~m` and `~l`, ignoring case, in every interface language, as the task's energy. A recognised token SHALL be removed from the title and shown as a dismissable chip; the last energy token on the line SHALL win. `~` followed by anything else SHALL stay in the title. Typing `~` SHALL suggest the three values. While the switch is off the token SHALL not be parsed or suggested. Parsing SHALL be deterministic and offline, and the web and server parsers SHALL agree through the shared vectors.
+While the Energy levels switch (OpenSpec `task-energy`) is on, the quick-add line SHALL recognise `~deep`, `~medium` and `~low`, and any start of them, `~minimal` and any start of it that is not a start of Medium (`~mi`), and the person's own name for that level or a start of it (OpenSpec `task-energy` "A level of one's own"), read without its spaces and accents, ignoring case, in every interface language, as the task's energy. Deep, Medium and Low SHALL win over the own name. A recognised token SHALL be removed from the title and shown as a dismissable chip; the last energy token on the line SHALL win. `~` followed by anything else SHALL stay in the title. Typing `~` SHALL suggest the three values, and the own level by its name while it has one. While the switch is off the token SHALL not be parsed or suggested. Parsing SHALL be deterministic and offline, and the web and server parsers SHALL agree through the shared vectors.
 
 #### Scenario: Token in a full line
 - **WHEN** the switch is on and the user enters `Draft the strategy #Work ~deep +2h`
@@ -794,6 +794,18 @@ While the Energy levels switch (OpenSpec `task-energy`) is on, the quick-add lin
 #### Scenario: Same in the CLI
 - **WHEN** the line `Sort receipts ~low` is parsed by the CLI's quick add
 - **THEN** the result equals the web parser's, as pinned by the shared vectors
+
+#### Scenario: The own name
+- **WHEN** the switch is on, the level below Low is named "Sick day" and the user enters `Drink water ~sick`
+- **THEN** the task is titled `Drink water` with energy `minimal`, and the preview shows the name
+
+#### Scenario: A name like a fixed level
+- **WHEN** the level is named "Lowest" and the user enters `Tidy up ~low`
+- **THEN** the task's energy is Low, and the suggestion for "Lowest" inserts `~minimal`
+
+#### Scenario: Name the server cannot read
+- **WHEN** an end-to-end encrypted account sends `Drink water ~sick` to the server's quick add
+- **THEN** `~sick` stays in the title, and `~minimal` sets the energy
 
 ### Requirement: Bare month names
 A month name alone (without a day) SHALL be a date only while the line has no complete date phrase after it: a later relative day word, weekday, relative period, month and day, numeric date or `tonight`/`this morning` phrase SHALL replace it, and the month word SHALL then stay in the title. A second month name alone SHALL not replace the first. A month name alone directly after `from`, `since`, `of`, `for` or a bundled equivalent (`seit`, `von`, `vom`, `ab`, `für`; `depuis`, `de`, `du`, `des`; `da`, `dal`, `di`, `del`; `desde`, `de`, `del`; `desde`, `de`, `do`) SHALL stay text and set no date. The TypeScript parser and the Go port SHALL agree on shared vectors.

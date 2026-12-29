@@ -308,7 +308,7 @@ type task struct {
 	Span bool `json:"span"`
 	// DayPart is "morning", "afternoon" or null (day-parts); Evening stays the flag.
 	DayPart *string `json:"day_part"`
-	// Energy is "deep", "medium", "low", or "" or absent for none (task-energy).
+	// Energy is "deep", "medium", "low", "minimal", or "" or absent for none (task-energy).
 	Energy string `json:"energy,omitempty"`
 	// Sector is the time sector, "" or absent for none (time-sectors).
 	Sector      string          `json:"sector,omitempty"`

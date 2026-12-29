@@ -112,16 +112,17 @@ export function matchPriority(token: string): Priority | null {
 }
 
 /**
- * `~deep`, `~medium`, `~low` or any shorter prefix (`~d`, `~me`), any case, a
- * trailing comma dropped → the energy (task-energy D4); null otherwise, so `~6`
- * stays text.
+ * `~deep`, `~medium`, `~low`, `~minimal` or any shorter prefix (`~d`, `~me`), any case, a
+ * trailing comma dropped → the energy (task-energy D4), then the person's own name for
+ * minimal, folded like a project's (own-energy-level D3); null otherwise, so `~6` stays text.
  */
-export function matchEnergy(token: string): 'deep' | 'medium' | 'low' | null {
-  const m = /^~([a-z]+)$/i.exec(token.replace(/[,;]+$/, ''))
-  if (!m) return null
-  const w = m[1].toLowerCase()
-  for (const e of ['deep', 'medium', 'low'] as const) if (e.startsWith(w)) return e
-  return null
+export function matchEnergy(token: string, own = ''): 'deep' | 'medium' | 'low' | 'minimal' | null {
+  const text = token.replace(/[,;]+$/, '').slice(1)
+  if (token[0] !== '~' || !text) return null
+  const w = text.toLowerCase()
+  for (const e of ['deep', 'medium', 'low', 'minimal'] as const) if (e.startsWith(w)) return e
+  const folded = foldName(text)
+  return folded && foldName(own).startsWith(folded) ? 'minimal' : null
 }
 
 const SPENT_PART = '(\\d+(?:[.,]\\d+)?h(?:\\d{1,2}(?:m|min)?)?|\\d+(?:m|min|mins|minutes))'

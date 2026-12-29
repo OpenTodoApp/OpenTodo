@@ -111,6 +111,7 @@ export const SETTINGS_COPY = {
       // People (OpenSpec change people): synced user_prefs.people, off by default; off never deletes a person.
       people: { label: msg('People'), description: msg('The people in your life, and what is open with each of them.') },
       energy: { label: msg('Energy levels'), description: msg('Mark tasks Deep, Medium or Low and filter by the energy they need.') },
+      ownEnergy: { label: msg('One more level'), description: msg('Below Low, for days when only the bare minimum counts. Give it a name.') },
       billing: { label: msg('Billing'), description: msg('Mark tasks billable and write the text for the invoice.') },
       snippets: { label: msg('Billing snippets'), description: msg('Lines to reuse in billing texts, one per line.') },
       unlinked: { label: msg('Unlinked mentions'), description: msg('Notes that name a task, note or project without linking it, below Linked references.') },

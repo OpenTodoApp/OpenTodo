@@ -929,7 +929,7 @@ export type NewTaskInput = {
   /** Morning or Afternoon (day-parts); only sent when set. Evening is `evening`. */
   day_part?: 'morning' | 'afternoon' | null
   /** Deep, Medium or Low (task-energy); only sent when set. */
-  energy?: 'deep' | 'medium' | 'low' | null
+  energy?: 'deep' | 'medium' | 'low' | 'minimal' | null
   /** A time sector such as "2026-W45" (time-sectors); only sent when set. */
   sector?: string | null
   /** A recurrence rule (any spelling the grammar accepts; stored canonical). Throws when invalid. */

@@ -76,6 +76,7 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
       people: 'people',
       energy: 'energy-levels',
       billing: 'billing',
+      ownEnergy: 'own-energy',
       snippets: 'billing-snippets',
       unlinked: 'unlinked-mentions',
       formatting: 'formatting-button',

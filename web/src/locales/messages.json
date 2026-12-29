@@ -96,7 +96,8 @@
   ],
   "+{n}": [
     "web/src/app/calendar/DayMarks.tsx",
-    "web/src/app/connections/ConnectionsGraph.tsx"
+    "web/src/app/connections/ConnectionsGraph.tsx",
+    "web/src/app/people/TodayPeople.tsx"
   ],
   "+{n} min": [
     "web/src/app/focus/FocusView.tsx"
@@ -3027,6 +3028,9 @@
     "web/src/app/goals/GoalPage.tsx",
     "web/src/app/goals/GoalTrackers.tsx",
     "web/src/app/goals/GoalsScreen.tsx"
+  ],
+  "Below Low, for days when only the bare minimum counts. Give it a name.": [
+    "web/src/lib/settingsCopy.ts"
   ],
   "Bento": [
     "web/src/app/TodayPreview.tsx",
@@ -7021,7 +7025,8 @@
     "web/src/lib/undoActions.ts"
   ],
   "Energy is {level}": [
-    "web/src/app/filter/conditionText.ts"
+    "web/src/app/filter/conditionText.ts",
+    "web/src/lib/energy.ts"
   ],
   "Energy levels": [
     "web/src/lib/settingsCopy.ts"
@@ -7029,7 +7034,7 @@
   "Energy levels are turned off": [
     "web/src/lib/rules/catalogue.ts"
   ],
-  "Energy must be deep, medium or low at position {pos}": [
+  "Energy must be deep, medium, low or minimal at position {pos}": [
     "web/src/lib/filter/parse.ts"
   ],
   "Energy set to {level}": [
@@ -11810,6 +11815,13 @@
   "Mind sweep": [
     "web/src/lib/review.ts"
   ],
+  "Minimal": [
+    "web/src/app/routines/words.tsx",
+    "web/src/lib/energy.ts"
+  ],
+  "Minimal energy": [
+    "web/src/lib/energy.ts"
+  ],
   "Minimum on hard days (tiny version)": [
     "web/src/app/habits/HabitForm.tsx"
   ],
@@ -13458,6 +13470,7 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "None": [
+    "web/src/app/CalendarSyncDialogs.tsx",
     "web/src/app/DefaultRemindersSettings.tsx",
     "web/src/app/ProjectPickerField.tsx",
     "web/src/app/completed/CompletedOptionsBody.tsx",
@@ -14564,6 +14577,9 @@
     "web/src/app/LinkCard.tsx",
     "web/src/app/ProjectInviteScreen.tsx",
     "web/src/page/RoutineEmailStopScreen.tsx"
+  ],
+  "One more level": [
+    "web/src/lib/settingsCopy.ts"
   ],
   "One next step|method": [
     "web/src/lib/method/vocabulary.json"
@@ -21216,7 +21232,7 @@
   "The endpoint answers “not found” until turned on.": [
     "web/src/lib/settingsCopy.ts"
   ],
-  "The energy must be deep, medium or low.": [
+  "The energy must be deep, medium, low or minimal.": [
     "web/src/lib/i18n/errors.ts"
   ],
   "The event changed in your calendar; your edit was not applied.": [

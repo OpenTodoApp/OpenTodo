@@ -1262,7 +1262,7 @@
             ]
           },
           "energy": {
-            "description": "The energy the task asks for (OpenSpec change task-energy, design D1): \"\" (none), \"deep\", \"medium\" or \"low\". Chosen from a menu, never written text, so not content (D2); additive.",
+            "description": "The energy the task asks for (OpenSpec change task-energy, design D1): \"\" (none), \"deep\", \"medium\", \"low\" or \"minimal\". Chosen from a menu, never written text, so not content (D2); additive.",
             "type": [
               "string",
               "null"

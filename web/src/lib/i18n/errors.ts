@@ -111,7 +111,7 @@ export const ERROR_MESSAGES: Record<string, string> = {
   internal: msg('Something went wrong on the server. Try again.'),
   invalid_credentials: msg('The email or password is not correct.'),
   invalid_aisle: msg('This aisle is not one of the standard aisles.'),
-  invalid_energy: msg('The energy must be deep, medium or low.'),
+  invalid_energy: msg('The energy must be deep, medium, low or minimal.'),
   invalid_file: msg('The file could not be read: {detail}'),
   invalid_input: msg('The server did not accept this: {detail}'),
   invalid_op: msg('The server refused a change: {detail}'),

@@ -25,7 +25,7 @@ export interface QuickAddInput {
   /** Morning or Afternoon (day-parts D5). */
   day_part?: 'morning' | 'afternoon'
   /** Deep, Medium or Low from a `~` token (task-energy D4). */
-  energy?: 'deep' | 'medium' | 'low'
+  energy?: 'deep' | 'medium' | 'low' | 'minimal'
   /** The time sector from a sector phrase (time-sectors D8). */
   sector?: string
   /** The canonical rule (quick-add-recurrence). */

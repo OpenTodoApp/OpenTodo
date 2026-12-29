@@ -29,6 +29,7 @@ import { workspaceApi } from '../lib/workspaceApi'
 import { LearnMore, SettingRow, SettingsSection, Switch, type IconName } from '../ui'
 import { act } from './actionError'
 import { BillingSnippetsRow } from './method/BillingSnippetsRow'
+import { OwnEnergyRow } from './method/OwnEnergyRow'
 import { navigate } from './router'
 import { manages } from './workspaceRoles'
 
@@ -168,6 +169,7 @@ export function FeaturesSettings({ isOwner = false }: { isOwner?: boolean }) {
         {W('focus')}
         {W('tracking')}
         <FeatureRow feature="energy" checked={energyLevelsOn(prefs)} onChange={(v) => act(setEnergyLevels(v))} />
+        {energyLevelsOn(prefs) && <OwnEnergyRow prefs={prefs} />}
         <FeatureRow feature="billing" checked={billingOn(prefs)} onChange={(v) => act(setBilling(v))} />
         {billingOn(prefs) && <BillingSnippetsRow stored={prefs?.billing_snippets ?? ''} />}
         {W('locations')}

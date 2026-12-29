@@ -219,10 +219,10 @@ func csvRow(line int, rec []string, get func(string) string, unsupported map[int
 	// The energy (task-energy D7): a level, case ignored; anything else is
 	// reported and left out.
 	if v := get("energy"); v != "" {
-		if e := strings.ToLower(v); e == "deep" || e == "medium" || e == "low" {
+		if e := strings.ToLower(v); e == "deep" || e == "medium" || e == "low" || e == "minimal" {
 			row.Energy = e
 		} else {
-			row.warn("energy %q dropped (expected deep, medium or low)", v)
+			row.warn("energy %q dropped (expected deep, medium, low or minimal)", v)
 		}
 	}
 	if v := get("reminder"); v != "" {
