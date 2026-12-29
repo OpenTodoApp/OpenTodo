@@ -41,7 +41,7 @@ Sample tasks preview your choices. Settings follow your account offline too, exc
 - **Density**: **Comfortable** (the default) or **Compact**, which makes task rows, group headers and the sidebar tighter. On a touch screen every target stays full size in both.
 - **Task rows and priority circles**: [row appearance](row-layouts.md).
 - **Text size**: on this device only.
-- **Swipe left** and **Swipe right** take up to three actions. Swipe partway to choose, fully for the first. **Delete** needs a tap. **Off** removes an action.
+- **Swipe left** and **Swipe right** take up to three actions: swipe partway to choose, fully for the first. **Delete** needs a tap.
 - **Show full task titles**: long titles wrap instead of ending with **…**.
 - **Haptic feedback**: a tick on completion, drags, switches and failures. On by default where supported.
 - **Task completion sound**: one short cue per completion action, off by default. Phone apps respect Silent mode.
