@@ -1706,18 +1706,11 @@ html:root[data-contrast="high"] li[data-task-id]:has([data-row-open]:focus-visib
 li[data-task-id].row-selected:has([data-row-open]:focus-visible:not([data-tap])):not(:has(li [data-row-open]:focus-visible))::before { inset-inline-start: 3px; }
 @media screen and (min-width: 768px) {
   [data-task-group-separator] > [data-leading-slot]::after {
+    content: '';
     position: absolute;
     inset: 0 0.5rem auto;
     border-top: 1px solid var(--ot-border-soft);
     pointer-events: none;
-  }
-  [data-task-group-separator][data-row-layout="detailed"] > [data-leading-slot]::after {
-    content: '';
-  }
-  @container row (width >= 40rem) {
-    [data-task-group-separator] > [data-leading-slot]::after {
-      content: '';
-    }
   }
 }
 /* The "Add a subtask" line under a parent's last visible subtask (quick-subtask-add,
