@@ -228,8 +228,14 @@ func (c wholeConfig) maskNote(text string) string {
 	lines := splitLines(text)
 	keep := c.taskLines(lines)
 	for i, l := range lines {
-		if c.format.isTask(strings.TrimSuffix(l, "\r")) && !keep[i] {
+		if h, _, ok := c.format.taskHead(strings.TrimSuffix(l, "\r")); ok && !keep[i] {
 			lines[i] = ""
+			if c.space() {
+				// A plain item in its place, so a tagged line under an
+				// untagged one is not read as a subtask of the tagged line
+				// above them.
+				lines[i] = h.indent + "- ."
+			}
 		}
 	}
 	return strings.Join(lines, "\n")
@@ -429,7 +435,7 @@ func (e *engine) mergeWhole() error {
 				if pid, found := m.av.projectByPath(val); found {
 					over[n] = pid
 				} else {
-					e.rep.warn("%s: %q: [project:: %s] names no project; the line stays in its folder's project", p, n.Line.Title, val)
+					e.rep.warn("%s: %q: %s names no project; the line stays in its folder's project", p, n.Line.Title, e.whole.projectField(val))
 				}
 			}
 		})
@@ -458,6 +464,12 @@ func (e *engine) mergeWhole() error {
 		if pid, ok := over[pl.node]; ok {
 			pl.project = pid
 			m.placed[id] = pl
+		} else if r := e.app.Get("task", id); e.whole.space() && !e.fresh["task:"+id] && r.Live() {
+			// A space has no folder projects: a line that names no project
+			// keeps its task where it is (a line copied from a vault folder
+			// does not move its task to the Inbox).
+			pl.project = r.Str("project_id")
+			m.placed[id] = pl
 		}
 	}
 	for _, id := range sortedKeys(m.placed) {
@@ -478,20 +490,22 @@ func (e *engine) mergeWhole() error {
 
 // pageOrigin makes the page a task line was written on the origin of the task
 // it made in a SilverBullet space: an import from SilverBullet whose id and
-// title are the page's name. An encrypted account gets it sealed, like the
-// other clients write it.
+// title are the page's name.
 func (e *engine) pageOrigin(id, p string) {
+	b := e.body("task", id)
 	page := strings.TrimSuffix(p, ".md")
 	o := map[string]string{"kind": "import", "provider": "silverbullet", "id": page, "title": page}
 	if utf8.RuneCountInString(page) > 500 {
 		return
 	}
-	if e.o.Crypter != nil {
+	if e.sealing("task", id, "origin", b) {
+		// Sealed as its JSON text, as the other clients write it; a shared
+		// project's values are not encrypted and go as the object.
 		raw, _ := json.Marshal(o)
-		e.body("task", id)["origin"] = string(raw)
+		b["origin"] = string(raw)
 		return
 	}
-	e.body("task", id)["origin"] = o
+	b["origin"] = o
 }
 
 // wholeFolderOf is the folder a project's tasks made in the app go to: the

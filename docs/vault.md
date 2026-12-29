@@ -138,7 +138,8 @@ Talked to Anna about the launch.
 ```
 
 - **Only tagged lines:** `Buy milk` stays yours: untagged checkboxes, prose, headings, code and quotes are never read or changed. A tagged line gets its `[ot: "…"]` and syncs both ways, dates and completion included.
-- **Project:** a tagged line's task goes to the Inbox, or to the project its `[project: "Work"]` names. Folders are not projects. Moving the task in the app adds `[project: "…"]` to its line.
+- **Project:** a new tagged line's task goes to the Inbox, or to the project its `[project: "Work"]` names; a line that names none leaves its task where it is. Folders are not projects. Moving the task in the app adds `[project: "…"]` to its line.
+- **Templates** (pages tagged `meta/template`) are never read, so pages made from them don't copy a task.
 - **Origin:** the task shows the page it came from, "Imported from SilverBullet".
 - **Tasks made in the app** don't go into your pages: they appear in your vault folder (`~/space/Tasks` above), which the space leaves to its own sync. A captured task appears there too.
 - **Taking a line out:** deleting a tagged line, or its tag, moves the task to the Trash; a task deleted in the app loses its line, and nothing else of the page. Each page is copied to `.opentodo/backup/` before its first change, and a sync that would trash more than 20 tasks stops until `ot vault sync --allow-trash`.

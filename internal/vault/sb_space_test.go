@@ -278,3 +278,48 @@ func TestValidTag(t *testing.T) {
 		}
 	}
 }
+
+// TestSilverBulletSpaceReview covers what an independent review found: a
+// tagged line under an untagged one is not a subtask of the tagged line above,
+// a line copied from a vault folder keeps its task's project, templates are
+// not read, and a shared project's origin goes as an object on an encrypted
+// account.
+func TestSilverBulletSpaceReview(t *testing.T) {
+	var log []Op
+	log = append(log, project("p-work", "Work")...)
+	log = append(log, task("t1", "Thing", "p-work", nil)...)
+	f := &fake{log: log}
+	dir := t.TempDir()
+	write(t, dir, "Nest.md", "- [ ] First #ot\n- [ ] Untagged parent\n  - [ ] Tagged child #ot\n")
+	write(t, dir, "Copied.md", "- [ ] Thing #ot [ot: \"t1\"]\n")
+	tmpl := "---\ntags: meta/template\n---\n- [ ] Review the week #ot\n"
+	write(t, dir, "Templates/Weekly.md", tmpl)
+	if _, err := runFake(t, dir, f, sbSpaceState("ot")); err != nil {
+		t.Fatal(err)
+	}
+	child := sbIDOf(t, read(t, dir, "Nest.md"), "Tagged child")
+	if p := fieldsSent(f, child)["parent_id"]; p != "null" {
+		t.Errorf("tagged child nested under %s", p)
+	}
+	if p, ok := fieldsSent(f, "t1")["project_id"]; ok {
+		t.Errorf("copied line moved its task to %s", p)
+	}
+	if got := read(t, dir, "Templates/Weekly.md"); got != tmpl {
+		t.Errorf("template changed:\n%s", got)
+	}
+
+	shared := &fake{log: project("p-shared", "Shared"), shared: []string{"p-shared"}}
+	sdir := t.TempDir()
+	write(t, sdir, "Day.md", "- [ ] Team thing #ot [project: \"Shared\"]\n- [ ] Mine #ot\n")
+	if _, err := runFakeC(t, sdir, shared, sbSpaceState("ot")); err != nil {
+		t.Fatal(err)
+	}
+	page := read(t, sdir, "Day.md")
+	team, mine := sbIDOf(t, page, "Team thing"), sbIDOf(t, page, "Mine")
+	if o := fieldsSent(shared, team)["origin"]; !strings.HasPrefix(o, "{") {
+		t.Errorf("shared origin sent as %s", o)
+	}
+	if o := fieldsSent(shared, mine)["origin"]; !strings.HasPrefix(o, `"enc:v1:`) {
+		t.Errorf("own origin sent as %s", o)
+	}
+}

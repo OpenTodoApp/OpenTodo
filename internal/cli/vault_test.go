@@ -411,6 +411,9 @@ func TestVaultInitSilverBullet(t *testing.T) {
 	if got := readFile(t, filepath.Join(space, "Journal", "Monday.md")); !strings.HasPrefix(got, "# Monday\n\n- [ ] Buy milk\n- [ ] Call Anna #ot [ot: \"") {
 		t.Fatalf("Monday.md:\n%s", got)
 	}
+	if code, _, errb := h.run("vault", "tasknotes", t.TempDir(), "--vault", space); code != ExitUsage || !strings.Contains(errb, "whole vault") {
+		t.Fatalf("tasknotes on a space: %d %q", code, errb)
+	}
 	dir := filepath.Join(t.TempDir(), "Tasks")
 	h.mustRun("vault", "init", dir, "--format", "silverbullet")
 	if got := readFile(t, filepath.Join(dir, "Work.md")); !strings.Contains(got, `- [ ] Submit statistics [priority: 1] [ot: "stat0001"]`) {

@@ -443,6 +443,22 @@ func (e *engine) inOtherVault(p string, seen map[string]bool) bool {
 	return false
 }
 
+// templatePage reports a SilverBullet template, a page tagged meta/template
+// (in its front matter or as #meta/template): a space never reads it, so the
+// pages made from it do not copy a task's id.
+func templatePage(b []byte) bool {
+	if bytes.Contains(b, []byte("#meta/template")) {
+		return true
+	}
+	text := strings.ReplaceAll(string(b), "\r\n", "\n")
+	if rest, ok := strings.CutPrefix(text, "---\n"); ok {
+		if fm, _, ok := strings.Cut(rest, "\n---"); ok && strings.Contains(fm, "meta/template") {
+			return true
+		}
+	}
+	return false
+}
+
 // scan reads the folder, finds the files changed since the last write and
 // checks the file limits.
 func (e *engine) scan() error {
@@ -458,7 +474,7 @@ func (e *engine) scan() error {
 	if e.st.Whole {
 		inVault := map[string]bool{}
 		for p := range disk {
-			if e.whole.excluded(p) || e.whole.space() && e.inOtherVault(p, inVault) {
+			if e.whole.excluded(p) || e.whole.space() && (e.inOtherVault(p, inVault) || templatePage(disk[p])) {
 				delete(disk, p)
 				e.kept[p] = true
 			}

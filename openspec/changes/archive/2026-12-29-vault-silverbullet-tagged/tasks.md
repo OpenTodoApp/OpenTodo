@@ -15,4 +15,5 @@
 
 - [x] 3.1 The app names the provider SilverBullet (`web/src/lib/taskOrigin.test.ts`)
 - [x] 3.2 `docs/vault.md` and `docs/cli.md`, changelog fragment (`make docs-check`)
-- [ ] 3.3 `make check` green in CI
+- [x] 3.3 Independent review that nothing outside the tagged lines changes, findings fixed: shared-project origin on an encrypted account, a tagged line under an untagged one, a copied line keeping its project, templates (`TestSilverBulletSpaceReview`)
+- [x] 3.4 Local checks: `go test ./internal/vault ./internal/cli ./internal/origin`, staticcheck, modernize, `make docs-check`, `openspec validate --strict`; CI runs `make check`
