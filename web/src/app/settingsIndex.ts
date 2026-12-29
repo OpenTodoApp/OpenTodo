@@ -54,17 +54,17 @@ const owner = (u: User) => u.role === 'owner'
 export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null>> = {
   // Account
   profile: { section: 'account', page: 'profile', keywords: 'avatar photo picture rename name email address' },
-  'your-day': { section: 'account', page: 'profile', keywords: 'daily focus bento frog summit features start guide setup welcome' },
+  'your-day': { section: 'account', page: 'profile', keywords: 'features start guide setup welcome' },
   'how-you-work': {
     section: 'account', page: 'profile',
-    keywords: 'open loops gtd method mode loop home simple lists companion hints daily focus bento frog summit',
+    keywords: 'open loops gtd method mode loop home simple lists companion hints',
     rowAnchors: {
       guide: 'start-guide',
-      focus: 'daily-focus',
-      order: 'bento-order',
       features: 'how-you-work-features',
     },
   },
+  // settings-see-and-try: the Today page holds the start view, the briefing, day parts, the Today limit and the daily focus.
+  'daily-focus': { section: 'today', anchor: 'daily-focus', keywords: 'bento frog summit three tasks', rowAnchors: { focus: 'daily-focus', order: 'bento-order' } },
   features: {
     section: 'features', page: 'all',
     keywords: 'features switches toggles optional',
@@ -133,10 +133,10 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
   'tab-bar': { section: 'appearance', page: 'layout', keywords: 'tab bar bottom bar navigation phone calendar view' },
   'task-details': { section: 'appearance', page: 'layout', keywords: 'task details fields inspector always hidden order', rowAnchors: { fields: 'task-fields' } },
   // General
-  'start-view': { section: 'general', page: 'start', keywords: 'launch open on' },
-  briefing: { section: 'general', page: 'start', keywords: 'briefing summary sentence today upcoming hide' },
-  'day-parts': { section: 'general', page: 'start', keywords: 'morning afternoon evening' },
-  'today-limit': { section: 'general', page: 'start', keywords: 'closed list limit' },
+  'start-view': { section: 'today', anchor: 'start-view', keywords: 'launch open on' },
+  briefing: { section: 'today', anchor: 'briefing-show', keywords: 'briefing summary sentence today upcoming hide' },
+  'day-parts': { section: 'today', anchor: 'day-parts', keywords: 'morning afternoon evening' },
+  'today-limit': { section: 'today', anchor: 'today-limit', keywords: 'closed list limit', rowAnchors: { limit: 'today-limit', done: 'today-done' } },
   keyboard: {
     section: 'general', page: 'keyboard',
     keywords: 'keyboard shortcuts kbd badges vim hjkl',
