@@ -1,6 +1,7 @@
 // What a person writes about the people they keep (OpenSpec change people, design
 // D1 to D3): each action is one step of undo history, written locally first, so it
 // works offline. Loaded with the People screens or the first pick of a saved person.
+import { isPictureURL } from './personPictureUrl'
 import { followDays } from './dayReminders'
 import { db } from './db'
 import { t } from './i18n'
@@ -42,6 +43,9 @@ export interface PersonInput {
   details?: PersonDetail[]
   /** "" while they live (people-archive D1). */
   died_on?: string
+  /** Their photo and top picture, "" for none (person-pictures D1). */
+  photo?: string
+  cover?: string
 }
 
 const cut = (s: string, max: number) => [...s.trim()].slice(0, max).join('').trim()
@@ -88,6 +92,8 @@ export const cleanPerson = (input: PersonInput) => ({
   ...(input.details && { details: cleanDetails(input.details) }),
   ...(input.died_on !== undefined && { died_on: readDied(input.died_on) ? input.died_on : '' }),
   ...(input.heard_on !== undefined && { heard_on: input.heard_on || null }),
+  ...(input.photo !== undefined && { photo: isPictureURL(input.photo) ? input.photo : '' }),
+  ...(input.cover !== undefined && { cover: isPictureURL(input.cover) ? input.cover : '' }),
 })
 
 /** The change that creates a person: only what is filled in, so an address book is few ops. */
@@ -105,7 +111,7 @@ export async function createPerson(input: PersonInput): Promise<{ id: string; re
 async function editPerson(person: Person, input: PersonInput): Promise<Change[]> {
   const next: Record<string, unknown> = cleanPerson(input)
   // Ways this device cannot read are none in the form: they are compared as they were shown, never erased.
-  const row: Record<string, unknown> = { ...person, ways: waysOf(person), dates: datesOf(person), gifts: person.gifts ?? '', heard_on: person.heard_on ?? null, lives_in: person.lives_in ?? '', timezone: person.timezone ?? '', details: detailsOf(person), died_on: person.died_on ?? '' }
+  const row: Record<string, unknown> = { ...person, ways: waysOf(person), dates: datesOf(person), gifts: person.gifts ?? '', heard_on: person.heard_on ?? null, lives_in: person.lives_in ?? '', timezone: person.timezone ?? '', details: detailsOf(person), died_on: person.died_on ?? '', photo: person.photo ?? '', cover: person.cover ?? '' }
   const patch = Object.fromEntries(Object.entries(next).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(row[k])))
   if (!Object.keys(patch).length) return []
   return [{ entity: 'person', entityId: person.id, patch }, ...await followDays(person, patch)]

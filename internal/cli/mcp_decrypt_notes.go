@@ -10,7 +10,6 @@ import (
 	"time"
 
 	"github.com/OpenTodoApp/opentodo/internal/e2ee"
-	"github.com/OpenTodoApp/opentodo/internal/e2ee/crypt"
 	"github.com/OpenTodoApp/opentodo/internal/ids"
 	"github.com/OpenTodoApp/opentodo/internal/notesearch"
 )
@@ -44,7 +43,7 @@ func (d *decrypter) encryptAppend(args map[string]any) error {
 		aid = ids.New()
 		args["append_id"] = aid
 	}
-	sealed, err := crypt.Seal(d.key, entity, id, "appends."+aid, text)
+	sealed, err := d.stamp.seal(entity, id, "appends."+aid, text)
 	if err != nil {
 		return err
 	}

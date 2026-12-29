@@ -25,6 +25,7 @@ import { useFollowing, useOccurrenceView } from '../../app/task-detail/occurrenc
 import { RotationLine } from '../../app/task-detail/RotationLine'
 import { EventLine } from '../../app/task-detail/EventLine'
 import { TimeBlocksLine } from '../../app/task-detail/TimeBlocksLine'
+import { WithLine } from '../../app/task-detail/WithLine'
 import { Subtasks } from '../../app/task-detail/Subtasks'
 import { TaskActionsMenu } from '../../app/task-detail/TaskActionsMenu'
 import { ReadOnlyNote, TaskRelations } from '../../app/task-detail/TaskHead'
@@ -159,7 +160,7 @@ function Body({ m, task, viewer, readOnly, locked, root, facts: props, nav, onBa
             <TaskNotes task={task} readOnly={locked} outline="auto" />
           </div>
         )}
-        extra={<><EventLine task={task} readOnly={readOnly} className="px-1" /><RotationLine as="div" className="px-1" task={task} userId={userId} /><TimeBlocksLine task={task} readOnly={readOnly} className="px-1" /><LocationPreview shown={f.shownLocation} /></>}
+        extra={<><EventLine task={task} readOnly={readOnly} className="px-1" /><RotationLine as="div" className="px-1" task={task} userId={userId} /><TimeBlocksLine task={task} readOnly={readOnly} className="px-1" /><WithLine task={task} readOnly={locked} className="px-1" /><LocationPreview shown={f.shownLocation} /></>}
         rest={(
           <div className="min-w-0 space-y-4" data-task-rest>
             <FieldsGroup task={task} readOnly={locked} />

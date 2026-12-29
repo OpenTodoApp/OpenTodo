@@ -181,6 +181,7 @@
       "archived",
       "card",
       "circle_ids",
+      "cover",
       "created_at",
       "dates",
       "deleted_at",
@@ -194,6 +195,7 @@
       "merged_ids",
       "name",
       "nickname",
+      "photo",
       "pinned",
       "position",
       "private",
@@ -216,6 +218,14 @@
       "kind",
       "other_id",
       "person_id"
+    ],
+    "person_touch": [
+      "created_at",
+      "deleted_at",
+      "how",
+      "on",
+      "person_id",
+      "what"
     ],
     "place": [
       "address",
@@ -636,6 +646,7 @@
     "person": [
       "about",
       "card",
+      "cover",
       "dates",
       "details",
       "died_on",
@@ -643,6 +654,7 @@
       "lives_in",
       "name",
       "nickname",
+      "photo",
       "remember",
       "timezone",
       "ways"
@@ -652,6 +664,10 @@
     ],
     "person_tie": [
       "kind"
+    ],
+    "person_touch": [
+      "how",
+      "what"
     ],
     "place": [
       "address",

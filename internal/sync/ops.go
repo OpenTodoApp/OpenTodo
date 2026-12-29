@@ -1350,7 +1350,11 @@ var Schema = map[string]map[string]Field{
 		"details": {Kind: kPersonDetails, Default: `[]`, Content: true},
 		// The card as a contacts app sent it, so that what OpenTodo has no place for goes
 		// back to it: {name, uid, lines}, "" for none (OpenSpec change people-on-phone, D3).
-		"card":       {Kind: kString, Default: `""`, Content: true},
+		"card": {Kind: kString, Default: `""`, Content: true},
+		// A photo of their face and the picture on top of their page, shrunk on the
+		// device: "" for none (OpenSpec change person-pictures, design D1).
+		"photo":      {Kind: kPersonPicture, Default: `""`, Content: true},
+		"cover":      {Kind: kPersonPicture, Default: `""`, Content: true},
 		"position":   {Kind: kNumber, Default: `0`},
 		"created_at": {Kind: kNumber, Default: `0`},
 		"deleted_at": {Kind: kNullableNumber, Default: `null`},
@@ -1392,6 +1396,20 @@ var Schema = map[string]map[string]Field{
 		"other_id":  {Kind: kString, Default: `""`},
 		// A word of persons.TieKinds or the user's own.
 		"kind":       {Kind: kString, Default: `""`, Content: true},
+		"created_at": {Kind: kNumber, Default: `0`},
+		"deleted_at": {Kind: kNullableNumber, Default: `null`},
+	},
+	// person_touch: a day the user was in touch with a person and, when they say so, how
+	// and what about (OpenSpec change people-history, design D1). Personal. The one of a
+	// calendar meeting has an id derived from the person and the event, so two devices
+	// make the same row, and one that is deleted is not offered again.
+	"person_touch": {
+		"person_id": {Kind: kString, Default: `""`},
+		"on":        {Kind: kDate, Default: `null`},
+		// "met", "call" or "message"; "" or any other value says nothing.
+		"how": {Kind: kString, Default: `""`, Content: true},
+		// One short line.
+		"what":       {Kind: kString, Default: `""`, Content: true},
 		"created_at": {Kind: kNumber, Default: `0`},
 		"deleted_at": {Kind: kNullableNumber, Default: `null`},
 	},

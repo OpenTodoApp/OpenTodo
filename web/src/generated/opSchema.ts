@@ -2,7 +2,7 @@
 // Declare a field in internal/sync/ops.go, then run
 // UPDATE_OP_SCHEMA=1 go test ./internal/sync -run TestGeneratedOpSchema
 import type {
-  Attachment, Circle, Comment, CustomTheme, Due, Entity, FieldDef, Form, FormAccent, FormField, FormPresets, Frame, Geo, Goal, GoalLink, GoalMetricEntry, HabitTally, Label, MemoryItem, Note, Objective, OnDropRule, Origin, Person, PersonDate, PersonDetail, PersonLink, PersonTie, PersonWay, Place, Priority, Project, ProjectPrefs, Reminder, ReminderKind, Requester, Resurface, Review, RoutineStep, Rule, RuleActions, RuleCondition, RuleTrigger, Section, Slot, SplitFrom, Task, TaskLocation, ThemeDocument, TimeBlock, TimeEntry, UserPrefs, View,
+  Attachment, Circle, Comment, CustomTheme, Due, Entity, FieldDef, Form, FormAccent, FormField, FormPresets, Frame, Geo, Goal, GoalLink, GoalMetricEntry, HabitTally, Label, MemoryItem, Note, Objective, OnDropRule, Origin, Person, PersonDate, PersonDetail, PersonLink, PersonTie, PersonTouch, PersonWay, Place, Priority, Project, ProjectPrefs, Reminder, ReminderKind, Requester, Resurface, Review, RoutineStep, Rule, RuleActions, RuleCondition, RuleTrigger, Section, Slot, SplitFrom, Task, TaskLocation, ThemeDocument, TimeBlock, TimeEntry, UserPrefs, View,
 } from '../lib/types'
 
 /**
@@ -1820,6 +1820,12 @@ export interface PersonFields {
    * back to it: {name, uid, lines}, "" for none (OpenSpec change people-on-phone, D3).
    */
   card?: string
+  /**
+   * A photo of their face and the picture on top of their page, shrunk on the
+   * device: "" for none (OpenSpec change person-pictures, design D1).
+   */
+  photo?: string
+  cover?: string
   position?: number
   created_at?: number
   deleted_at?: number | null
@@ -1879,6 +1885,24 @@ export interface PersonTieFields {
   other_id?: string
   /** A word of persons.TieKinds or the user's own. */
   kind?: string
+  created_at?: number
+  deleted_at?: number | null
+}
+
+/**
+ * person_touch: a day the user was in touch with a person and, when they say so, how
+ * and what about (OpenSpec change people-history, design D1). Personal. The one of a
+ * calendar meeting has an id derived from the person and the event, so two devices
+ * make the same row, and one that is deleted is not offered again.
+ * A row written before a field existed lacks it, so every field is optional here; the entity type may require it.
+ */
+export interface PersonTouchFields {
+  person_id?: string
+  on?: string | null
+  /** "met", "call" or "message"; "" or any other value says nothing. */
+  how?: string
+  /** One short line. */
+  what?: string
   created_at?: number
   deleted_at?: number | null
 }
@@ -2048,7 +2072,7 @@ export const OP_DEFAULTS = {
     goal_id: '', date: null, value: 0, note: '', position: 0, created_at: 0, deleted_at: null,
   } satisfies Omit<GoalMetricEntry, 'id' | '_clock'>,
   person: {
-    name: '', nickname: '', ways: [], about: '', remember: '', pinned: false, archived: false, died_on: '', private: false, dates: [], gifts: '', circle_ids: [], merged_ids: [], distinct_ids: [], every: null, heard_on: null, quiet_until: null, lives_in: '', timezone: '', details: [], card: '', position: 0, created_at: 0, deleted_at: null,
+    name: '', nickname: '', ways: [], about: '', remember: '', pinned: false, archived: false, died_on: '', private: false, dates: [], gifts: '', circle_ids: [], merged_ids: [], distinct_ids: [], every: null, heard_on: null, quiet_until: null, lives_in: '', timezone: '', details: [], card: '', photo: '', cover: '', position: 0, created_at: 0, deleted_at: null,
   } satisfies Omit<Person, 'id' | '_clock'>,
   circle: {
     name: '', color: '', every: 0, rule: '', position: 0, created_at: 0, deleted_at: null,
@@ -2059,6 +2083,9 @@ export const OP_DEFAULTS = {
   person_tie: {
     person_id: '', other_id: '', kind: '', created_at: 0, deleted_at: null,
   } satisfies Omit<PersonTie, 'id' | '_clock'>,
+  person_touch: {
+    person_id: '', on: null, how: '', what: '', created_at: 0, deleted_at: null,
+  } satisfies Omit<PersonTouch, 'id' | '_clock'>,
   memory: {
     text: '', position: 0, created_at: 0, deleted_at: null,
   } satisfies Omit<MemoryItem, 'id' | '_clock'>,
@@ -2091,10 +2118,11 @@ export const OP_CONTENT_FIELDS: Partial<Record<Entity, readonly string[]>> = {
   objective: ['title'],
   goal: ['title', 'metric_unit'],
   goal_metric_entry: ['note'],
-  person: ['name', 'nickname', 'ways', 'about', 'remember', 'died_on', 'dates', 'gifts', 'lives_in', 'timezone', 'details', 'card'],
+  person: ['name', 'nickname', 'ways', 'about', 'remember', 'died_on', 'dates', 'gifts', 'lives_in', 'timezone', 'details', 'card', 'photo', 'cover'],
   circle: ['name', 'rule'],
   person_link: ['name'],
   person_tie: ['kind'],
+  person_touch: ['how', 'what'],
   memory: ['text'],
   review: ['tomorrow_note'],
 }
