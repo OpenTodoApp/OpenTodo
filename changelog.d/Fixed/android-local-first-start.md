@@ -1,0 +1,1 @@
+- **Open tasks and habits faster on Android.** After you sign in, the app can show local data while it checks your session. Tapping a widget or reminder goes straight to the requested task or habit and skips the picture of your previous list.

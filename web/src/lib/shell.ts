@@ -6,7 +6,7 @@
 // capabilities both sides know. The bridge comes from the platform port.
 import { resettable } from './moduleState'
 import { platform } from './platform'
-import type { ShellCapability, ShellCapture, ShellFocus, ShellGeofencePayload, ShellHaptic, ShellLocationPermission, ShellPermission, ShellQuickAddRequest, ShellQuickAddState, ShellReminder, ShellReminderWithdrawal, ShellSystemBars, ShellWidgetData } from '../generated/bridge'
+import type { ShellCapability, ShellCapture, ShellFocus, ShellGeofencePayload, ShellHaptic, ShellLocationPermission, ShellPermission, ShellQuickAddRequest, ShellQuickAddState, ShellReminder, ShellReminderWithdrawal, ShellSystemBars, ShellWidgetData, ShellWidgetSlice } from '../generated/bridge'
 
 // The payload types come from the bridge contract (mobile/contract/schema, bridge-contract D2).
 export type { ShellCapability, ShellCapture, ShellFocus, ShellGeofence, ShellGeofencePayload, ShellHaptic, ShellLocationPermission, ShellPermission, ShellPushError, ShellPushState, ShellPushSubscription, ShellQuickAddRequest, ShellQuickAddState, ShellReminder, ShellReminderWithdrawal, ShellSystemBars, ShellWidgetData } from '../generated/bridge'
@@ -262,10 +262,34 @@ export async function testNotification(): Promise<boolean | null> {
 }
 
 /** Publishes the widgets' Today list; false when the shell has no widgets. */
+/** WidgetStore's limit on one publication, in UTF-16 units as both sides measure it. */
+const WIDGET_LIMIT = 512 * 1024
+
+/**
+ * The publication within WidgetStore's limit. The workspace lists give up rows first, so
+ * the other widgets keep theirs; only if that is not enough does every list keep fewer
+ * rows. Counts and links always stay.
+ */
+export function widgetJson(data: ShellWidgetData, limit = WIDGET_LIMIT): string {
+  let json = JSON.stringify(data)
+  const lists = data.workspaceLists
+  if (!lists || json.length <= limit) return json
+  for (const rows of [10, 5, 2, 1, 0]) {
+    const cut = (slice: ShellWidgetSlice): ShellWidgetSlice => ({ count: slice.count, tasks: slice.tasks.slice(0, rows) })
+    json = JSON.stringify({ ...data, workspaceLists: lists.map((w) => ({ ...w, today: cut(w.today), inbox: cut(w.inbox) })) })
+    if (json.length <= limit) return json
+  }
+  for (const rows of [10, 5, 2, 1, 0]) {
+    json = JSON.stringify(data, (key, value: unknown) => key === 'tasks' && Array.isArray(value) ? value.slice(0, rows) : value)
+    if (json.length <= limit) return json
+  }
+  return json
+}
+
 export function publishWidget(data: ShellWidgetData): boolean {
   const s = shell()
   if (!s || !has('widgets') || !s.publishWidget) return false
-  s.publishWidget(JSON.stringify(data))
+  s.publishWidget(widgetJson(data))
   return true
 }
 

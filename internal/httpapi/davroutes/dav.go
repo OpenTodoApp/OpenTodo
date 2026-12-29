@@ -826,6 +826,9 @@ func (d *davRequest) multiget(v *davView, body *caldav.Node, names []caldav.Prop
 		d.fail(err)
 		return
 	}
+	// Each task is answered once however often it is asked for: a small body
+	// must not make a large answer.
+	answered := map[string]bool{}
 	for _, h := range body.Children {
 		if !h.Is(caldav.NSDAV, "href") {
 			continue
@@ -839,7 +842,12 @@ func (d *davRequest) multiget(v *davView, body *caldav.Node, names []caldav.Prop
 			m.Status(raw, http.StatusNotFound)
 			continue
 		}
-		respond(m, resourceHref(uid, cal, v.resourceName(idOf(t["id"]))), d.resourceProps(v, t), names, all)
+		id := idOf(t["id"])
+		if answered[id] {
+			continue
+		}
+		answered[id] = true
+		respond(m, resourceHref(uid, cal, v.resourceName(id)), d.resourceProps(v, t), names, all)
 	}
 	d.multistatus(m)
 }

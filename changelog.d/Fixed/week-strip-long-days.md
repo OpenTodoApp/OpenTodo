@@ -1,0 +1,1 @@
+- **Phone apps: the week strip shows two-digit days whole in Chinese and Japanese.** "21日" no longer reads "2…": the day's circle grows into a capsule where the name needs it (#3940).

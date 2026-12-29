@@ -1,0 +1,1 @@
+- **Android widget menus open and close in place.** Tap **⋯** to open the menu below the button, or above it when space is tight. The home screen stays undimmed and the menu no longer slides away after Refresh.

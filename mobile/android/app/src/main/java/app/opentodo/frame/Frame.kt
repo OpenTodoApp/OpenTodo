@@ -743,7 +743,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         layout()
     }
 
-    private fun closeDrawer() {
+    fun closeDrawer() {
+        if (!drawerOpen) return
         drawerOpen = false
         layout()
     }
