@@ -103,6 +103,7 @@ describe('OwnerAssistantSummary (settings-redesign)', () => {
     expect(html).toContain('Everyone uses Anthropic (Claude) (claude-opus-5-5).')
     expect(html).toContain('500,000 tokens')
     expect(html).toContain('Not allowed.')
+    expect(html).toMatch(/<dl[^>]*data-assistant-facts[^>]*>.*Providers allowed.*Monthly tokens per person.*Members’ own keys.*Encrypted accounts.*<\/dl>/)
     expect(html).toMatch(/<button[^>]*>.*Configure<\/button>/)
     expect(html).not.toContain('type="password"')
   })
@@ -210,6 +211,7 @@ describe('Which assistant you use', () => {
     expect(html).toContain('do not count toward the server’s monthly limit')
     expect(html).not.toContain('Test connection')
     expect(html).not.toContain('type="password"')
+    expect(html).not.toContain('Use the server’s assistant')
   })
   it('keeps a key stored for the server’s provider usable and removable', () => {
     const html = render({ ...serverStatus, server_own_key_set: true, own_key_set: true, own_key_in_use: true })

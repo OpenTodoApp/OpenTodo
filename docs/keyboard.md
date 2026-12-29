@@ -346,6 +346,7 @@ On a Mac, use <kbd>⌘</kbd> where this page says <kbd>Ctrl</kbd>, and <kbd>Opti
 | <kbd>Space</kbd> | Focused habit: on the Habits screen: check in the focused habit |
 | <kbd>Shift+Space</kbd> | Focused habit: on the Habits screen: log the tiny version of the focused habit |
 | <kbd>Enter</kbd> | Focused habit: on the Habits screen: open the focused habit's page |
+| <kbd>Alt+↑</kbd> / <kbd>Alt+↓</kbd> | Focused habit: on the Habits screen: move the focused habit one place up / down within its part of the day |
 
 ### Routine editor
 

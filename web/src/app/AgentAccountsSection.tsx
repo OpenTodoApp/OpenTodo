@@ -334,7 +334,7 @@ function AgentWorksIn({ agentId, connected }: { agentId: string; connected: bool
   const ids = useLoaded(async () => (await api.listAgentProjects(agentId)).projects.map((p) => p.id), [agentId], { initial: null as string[] | null, when: connected })
   if (!ids.data) return null
   const names = ids.data.map((id) => projects.find((p) => p.id === id)?.name).filter((n): n is string => !!n)
-  return <p className="truncate text-meta text-muted" data-agent-works-in>{names.length ? t('Works in {projects}', { projects: names.join(', ') }) : t('Works in no project')}</p>
+  return <span className="block truncate text-meta text-muted" data-agent-works-in>{names.length ? t('Works in {projects}', { projects: names.join(', ') }) : t('Works in no project')}</span>
 }
 
 function AgentsEmpty({ onNew, disabled }: { onNew: () => void; disabled: boolean }) {
@@ -488,30 +488,25 @@ export function AgentAccountsSection({ connected, isOwner }: { connected: boolea
           const isOpen = selectedId === a.id
           const initial = (a.name.trim()[0] || 'A').toUpperCase()
           return (
-            <div key={a.id} className="py-4" data-agent-row={a.id}>
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex min-w-0 items-center gap-3">
-                  <span
-                    aria-hidden="true"
-                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-meta font-semibold ${a.disabledAt ? 'bg-sunken text-faint' : 'bg-accent-soft text-on-accent-soft'}`}
-                  >
-                    {initial}
+            <div key={a.id} data-agent-row={a.id}>
+              {/* The row opens the agent (settings-ai 2.2): its name and state, and everything else in the drawer. */}
+              <button type="button" className="-mx-3 flex w-[calc(100%+1.5rem)] items-center gap-3 rounded-control px-3 py-3.5 text-start hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-60"
+                disabled={!connected || busy} onClick={() => onSelect(a.id)} aria-expanded={isOpen} data-agent-open={a.id}>
+                <span
+                  aria-hidden="true"
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-meta font-semibold ${a.disabledAt ? 'bg-sunken text-faint' : 'bg-accent-soft text-on-accent-soft'}`}
+                >
+                  {initial}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex flex-wrap items-center gap-2">
+                    <span className={`truncate text-body font-medium ${a.disabledAt ? 'text-muted' : 'text-strong'}`}>{a.name}</span>
+                    {a.disabledAt && <Badge hue="orange">{t('Disabled')}</Badge>}
                   </span>
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className={`truncate text-body font-medium ${a.disabledAt ? 'text-muted line-through' : 'text-strong'}`}>{a.name}</span>
-                      <Badge hue="slate">{t('Agent')}</Badge>
-                      {a.disabledAt && <Badge hue="orange">{t('Disabled')}</Badge>}
-                    </div>
-                    <AgentWorksIn key={refresh} agentId={a.id} connected={connected} />
-                  </div>
-                </div>
-                <div className="flex shrink-0 items-center gap-1.5">
-                  <Button variant={isOpen ? 'secondary' : 'ghost'} size="sm" className="whitespace-nowrap" disabled={!connected || busy} onClick={() => onSelect(a.id)}>
-                    {isOpen ? t('Close') : t('Manage')}
-                  </Button>
-                </div>
-              </div>
+                  <AgentWorksIn key={refresh} agentId={a.id} connected={connected} />
+                </span>
+                <Icon name="chevron-right" size="sm" className="shrink-0 text-faint rtl:rotate-180" />
+              </button>
 
               {isOpen && (
                 <Dialog title={a.name} onClose={() => onSelect(a.id)} size="lg" placement="side" testId={`agent-detail-${a.id}`}>
@@ -560,7 +555,7 @@ export function AgentAccountsSection({ connected, isOwner }: { connected: boolea
           )
         })
       )}
-      {agents.length > 0 && <SettingRow label={t('New agent')} control={newAgent} />}
+      {agents.length > 0 && <div className="py-3">{newAgent}</div>}
     </SettingsSection>
     {isOwner && agents.length > 0 && (
       <SettingsSection title={t('For everyone on this server')} testId="agents-server-section">

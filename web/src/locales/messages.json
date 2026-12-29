@@ -1740,7 +1740,6 @@
     "web/src/app/UrgencyChip.tsx"
   ],
   "Agent": [
-    "web/src/app/AgentAccountsSection.tsx",
     "web/src/app/AssigneePicker.tsx"
   ],
   "Agent account created": [
@@ -4172,7 +4171,6 @@
     "web/src/app/SsoPanel.tsx"
   ],
   "Close": [
-    "web/src/app/AgentAccountsSection.tsx",
     "web/src/app/AppSignIn.tsx",
     "web/src/app/BackupsPanel.tsx",
     "web/src/app/CompleteLinkConfirm.tsx",
@@ -11508,9 +11506,6 @@
   "Making its token…": [
     "web/src/app/AgentAccountsSection.tsx"
   ],
-  "Manage": [
-    "web/src/app/AgentAccountsSection.tsx"
-  ],
   "Manage features": [
     "web/src/app/goals/GoalsScreen.tsx",
     "web/src/app/method/HowYouWorkSection.tsx",
@@ -14479,6 +14474,9 @@
   "On the Habits screen: log the tiny version of the focused habit": [
     "web/src/lib/shortcuts.ts"
   ],
+  "On the Habits screen: move the focused habit one place up / down within its part of the day": [
+    "web/src/lib/shortcuts.ts"
+  ],
   "On the Habits screen: open the focused habit's page": [
     "web/src/lib/shortcuts.ts"
   ],
@@ -15176,6 +15174,7 @@
     "web/src/app/views/useDisplayKeys.ts"
   ],
   "Order changed": [
+    "web/src/lib/habitOrder.ts",
     "web/src/lib/undoActions.ts",
     "web/src/lib/viewOrderMove.ts"
   ],
