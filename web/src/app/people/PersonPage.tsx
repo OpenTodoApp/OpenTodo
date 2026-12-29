@@ -10,13 +10,14 @@ import { formatDateHeading, localDueOf, zoneCity } from '../../lib/dates'
 import { t } from '../../lib/i18n'
 import { useVisibleCalendarEvents } from '../../lib/liveData'
 import { safeHref } from '../../lib/markdown'
-import { addTaskWith, canWait, deletePerson, hidePersonFromAi, pinPerson, setPersonRole } from '../../lib/personActions'
+import { addTaskWith, archivePerson, canWait, deletePerson, hidePersonFromAi, pinPerson, setPersonRole } from '../../lib/personActions'
 import { useMemberships } from '../../lib/localData'
 import { timeIn } from '../../lib/peoplePlaces'
 import { detailsOf, openCount, PERSON_ROLES, waysOf, type OpenWith, type PersonRole } from '../../lib/persons'
 import { readable as isReadable } from '../../lib/peopleMerge'
 import { nextMeetings } from '../../lib/personMeetings'
-import { inCircle, nextDates, SOON_DAYS } from '../../lib/touch'
+import { inCircle, isAway, nextDates, SOON_DAYS } from '../../lib/touch'
+import { saveContacts } from '../../lib/vcardWrite'
 import type { CalendarEvent, CalendarSubscription, Circle, Person, PersonWay, Task } from '../../lib/types'
 import type { UndoableResult } from '../../lib/undoActions'
 import { Badge, Button, DESKTOP_HEADER_QUERY, Icon, IconButton, Input, LinkButton, Menu, MenuItem, MenuSeparator, PageBody, PageHeader, SegmentedControl, type ActionItem, useMediaQuery } from '../../ui'
@@ -30,7 +31,7 @@ import { useNowMinutes } from '../calendar/useNowMinutes'
 import { navigate } from '../router'
 import { useToday, useViewerZone } from '../useViews'
 import { CircleForm } from './CircleForm'
-import { InTouch } from './InTouch'
+import { Away, InTouch } from './InTouch'
 import { MergeWith } from './MergePeople'
 import { PersonFace, personHue } from './PersonFace'
 import { PersonForm } from './PersonForm'
@@ -161,7 +162,7 @@ function Dates({ person }: { person: Person }) {
             <span className="user-text block text-body text-default">{dateLabel(d)}</span>
             <span className="block text-meta text-muted">
               {dayWords(d.date)}
-              {d.in <= SOON_DAYS && <span className="text-accent"> · {[inDaysWords(d.in), yearsWords(d)].filter(Boolean).join(', ')}</span>}
+              {d.in <= SOON_DAYS && !isAway(person) && <span className="text-accent"> · {[inDaysWords(d.in), yearsWords(d)].filter(Boolean).join(', ')}</span>}
             </span>
           </li>
         ))}
@@ -197,7 +198,7 @@ function Details({ person, people, circles, onEdit }: CircleProps & { person: Pe
   const bare = !facts && !person.remember && !person.gifts && !person.dates?.length
   return (
     <div className="space-y-6">
-      <InTouch person={person} circles={circles} heading={HEADING} />
+      {!isAway(person) && <InTouch person={person} circles={circles} heading={HEADING} />}
       <InCircles person={person} people={people} circles={circles} />
       <PersonTies person={person} people={people} />
       {meetings.length > 0 && (
@@ -272,6 +273,10 @@ export function PersonPage({ person, open = NOTHING, tasks, ...touch }: CirclePr
     },
   }), [open, person, memberships])
 
+  // With who has died, nothing open is left to ask for: what is kept about them is the page (people-archive D3).
+  const kept = !!person.died_on && !openCount(open)
+  const details = <Details person={person} {...touch} onEdit={readable ? () => setEditing(true) : undefined} />
+
   return (
     <PageBody width="wide" className="@container" data-person-page={person.id}>
       {/* The name is in the page, under the face; the bar takes it on a phone once it has scrolled away. */}
@@ -282,9 +287,13 @@ export function PersonPage({ person, open = NOTHING, tasks, ...touch }: CirclePr
           <MenuItem icon={person.pinned ? 'pin-off' : 'pin'} label={person.pinned ? t('Unpin') : t('Pin')} onSelect={() => run(pinPerson(person, !person.pinned))} />
           <MenuItem icon={person.private ? 'eye' : 'eye-off'} label={person.private ? t('Show to AI apps') : t('Hide from AI apps')} onSelect={() => run(hidePersonFromAi(person, !person.private))} />
           {readable && touch.people.length > 1 && <MenuItem icon="merge" label={t('Merge with…')} onSelect={() => setMerging(true)} />}
+          {readable && <MenuItem icon="download" label={t('Export contact')} onSelect={() => void saveContacts([person])} />}
+          <MenuItem icon={person.archived ? 'rotate-ccw' : 'archive'} label={person.archived ? t('Unarchive') : t('Archive')} onSelect={() => run(archivePerson(person, !person.archived))} />
           <MenuItem icon="trash-2" danger label={t('Delete')} onSelect={() => { navigate({ view: 'people' }); run(deletePerson(person)) }} />
         </>} />
       <Face person={person} />
+      <Away person={person} />
+      {kept ? <div className="max-w-xl space-y-6 @lg:px-4">{details}<LinkedRefs kind="person" id={person.id} /></div> : <>
       <SegmentedControl label={t('Show')} value={side} onChange={setSide} className="mb-3 w-full @3xl:hidden" options={[{ id: 'open', label: t('Open'), count: openCount(open) || undefined, name: openTasksWords(openCount(open)) }, { id: 'details', label: t('Details') }]} />
       <div className="flex gap-6">
         <div className={`min-w-0 flex-1 @3xl:block ${side === 'open' ? '' : 'hidden'}`}>
@@ -294,9 +303,10 @@ export function PersonPage({ person, open = NOTHING, tasks, ...touch }: CirclePr
           <LinkedRefs kind="person" id={person.id} />
         </div>
         <aside aria-label={t('Details')} className={`w-full @3xl:block @3xl:w-72 @3xl:shrink-0 @3xl:border-s @3xl:border-soft @3xl:ps-6 ${side === 'details' ? '' : 'hidden'}`}>
-          <Details person={person} {...touch} onEdit={readable ? () => setEditing(true) : undefined} />
+          {details}
         </aside>
       </div>
+      </>}
       {merging && <MergeWith person={person} people={touch.people} open={touch.everyone} onClose={() => setMerging(false)} onDone={(keep) => { setMerging(false); navigate({ view: 'people', id: keep.id }, { replace: true }) }} />}
       {editing && <PersonForm person={person} people={touch.people} onClose={() => setEditing(false)} />}
     </PageBody>

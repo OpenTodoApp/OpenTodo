@@ -51,8 +51,25 @@ func CircleIDs(p opsync.Entity) []string {
 	return ids
 }
 
+// Away reports whether a person is archived or has died: nothing asks to hear
+// from them and their days do not come round (people-archive D2).
+func Away(p opsync.Entity) bool { return p.Bool("archived") || p.String("died_on") != "" }
+
+// DiedOK reports whether a value says when somebody died: "" while they live, a
+// day, a year, or "yes" when it is not known.
+func DiedOK(on string) bool {
+	if on == "" || on == "yes" {
+		return true
+	}
+	if len(on) == len("2021") {
+		on += "-01-01"
+	}
+	year, _, _, ok := opsync.PersonDate{Date: on}.Day()
+	return ok && year > 0
+}
+
 // Every is how often to hear from a person, in days: their own rhythm, else the
-// shortest of their circles; 0 for none.
+// shortest of their circles; 0 for none, and for who is away.
 func Every(p opsync.Entity, circles []opsync.Entity) float64 {
 	return rhythm(p, rhythms(circles))
 }
@@ -80,6 +97,9 @@ func OwnRhythm(p opsync.Entity) (days float64, ok bool) {
 }
 
 func rhythm(p opsync.Entity, rhythms map[string]float64) float64 {
+	if Away(p) {
+		return 0
+	}
 	if own, ok := OwnRhythm(p); ok {
 		return own
 	}
@@ -143,6 +163,13 @@ func HearFrom(people, circles []opsync.Entity, today string, zone *time.Location
 	return out
 }
 
+// Ways are how to reach a person, none for ciphertext.
+func Ways(p opsync.Entity) []opsync.PersonWay {
+	var out []opsync.PersonWay
+	_ = json.Unmarshal(p["ways"], &out)
+	return out
+}
+
 // Dates are the days kept for a person, none for ciphertext.
 func Dates(p opsync.Entity) []opsync.PersonDate {
 	var out []opsync.PersonDate
@@ -158,6 +185,14 @@ type Next struct {
 	In int
 	// Years is how many it makes, 0 when the year is not known.
 	Years int
+}
+
+// Coming are the days of a person's that come round, none for who is away.
+func Coming(p opsync.Entity, today string) []Next {
+	if Away(p) {
+		return nil
+	}
+	return NextDates(p, today)
 }
 
 // NextDates lists a person's days by which comes next.

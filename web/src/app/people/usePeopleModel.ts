@@ -4,7 +4,7 @@ import { useMemo } from 'react'
 import { usePeopleEnabled } from '../../lib/peoplePrefs'
 import { useCircleRows, usePersonLinkRows, usePersonRows } from '../../lib/localData'
 import { NO_TASKS, useTasksOfEveryWorkspace } from '../../lib/liveTasks'
-import { Persons, type OpenWith } from '../../lib/persons'
+import { currentPeople, Persons, type OpenWith } from '../../lib/persons'
 import { hearFrom, liveCircles, type Due } from '../../lib/touch'
 import type { Circle, Person, Task } from '../../lib/types'
 
@@ -29,6 +29,9 @@ export function useTouch(persons: Persons | undefined, today: string): { circles
 export interface PeopleModel {
   loaded: boolean
   persons?: Persons
+  /** Everybody, by name. */
+  everybody: readonly Person[]
+  /** Those not archived. */
   people: readonly Person[]
   open: Map<string, OpenWith>
   tasks: readonly Task[]
@@ -39,6 +42,6 @@ export function usePeopleModel(): PeopleModel {
   const every = useTasksOfEveryWorkspace()
   return useMemo(() => {
     const tasks = every ?? NO_TASKS
-    return { loaded: !!persons && !!every, persons, people: persons?.people ?? [], open: persons?.open(tasks) ?? new Map<string, OpenWith>(), tasks }
+    return { loaded: !!persons && !!every, persons, everybody: persons?.people ?? [], people: currentPeople(persons?.people ?? []), open: persons?.open(tasks) ?? new Map<string, OpenWith>(), tasks }
   }, [persons, every])
 }

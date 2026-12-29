@@ -65,6 +65,46 @@ func pauseEnd(word string, now time.Time) (string, error) {
 	return "", usageErr("invalid --until %q: use a day after today as YYYY-MM-DD, a number of days, week, month or year", word)
 }
 
+// peopleArchive takes a person out of the lists, or with --undo brings them back.
+func peopleArchive(a *App, ctx context.Context, g *globalFlags, args []string) error {
+	fs := a.flagSet("people archive", g)
+	undo := fs.Bool("undo", false, "bring an archived person back")
+	pos, err := a.parse(g, fs, "people archive", args)
+	if err != nil {
+		return a.helpOr("people", err)
+	}
+	if len(pos) == 0 {
+		return usageErr("usage: ot people archive <id|name> [--undo]")
+	}
+	said := "archived"
+	if *undo {
+		said = "back in People"
+	}
+	return a.patchPerson(ctx, g, strings.Join(pos, " "), map[string]any{"archived": !*undo}, said)
+}
+
+// patchPerson changes one person and says so.
+func (a *App) patchPerson(ctx context.Context, g *globalFlags, ref string, body map[string]any, said string) error {
+	s, err := a.notesConnect(ctx, g)
+	if err != nil {
+		return err
+	}
+	p, err := s.resolvePerson(ctx, ref)
+	if err != nil {
+		return err
+	}
+	a.target(ref, p.ID, p.Name, "edited")
+	raw, _, err := s.c.do(ctx, http.MethodPatch, "/people/"+url.PathEscape(p.ID), body, nil)
+	if err != nil || a.dryRun() {
+		return err
+	}
+	if g.json {
+		return a.printJSON(s.personFrom(raw).Raw)
+	}
+	fmt.Fprintf(a.Stdout, "%s  %s  %s\n", shortID(p.ID), p.Name, said)
+	return nil
+}
+
 // peoplePause keeps a person out of who is due until a day, or ends that.
 func peoplePause(a *App, ctx context.Context, g *globalFlags, args []string, verb string) error {
 	fs, until := a.flagSet("people "+verb, g), new(string)
@@ -86,25 +126,7 @@ func peoplePause(a *App, ctx context.Context, g *globalFlags, args []string, ver
 		}
 		body["quiet_until"], said = day, "paused until "+day
 	}
-	s, err := a.notesConnect(ctx, g)
-	if err != nil {
-		return err
-	}
-	ref := strings.Join(pos, " ")
-	p, err := s.resolvePerson(ctx, ref)
-	if err != nil {
-		return err
-	}
-	a.target(ref, p.ID, p.Name, "edited")
-	raw, _, err := s.c.do(ctx, http.MethodPatch, "/people/"+url.PathEscape(p.ID), body, nil)
-	if err != nil || a.dryRun() {
-		return err
-	}
-	if g.json {
-		return a.printJSON(s.personFrom(raw).Raw)
-	}
-	fmt.Fprintf(a.Stdout, "%s  %s  %s\n", shortID(p.ID), p.Name, said)
-	return nil
+	return a.patchPerson(ctx, g, strings.Join(pos, " "), body, said)
 }
 
 func rhythmWords(every float64) string {
@@ -221,11 +243,15 @@ func entityOf(p personRow) opsync.Entity {
 }
 
 // dateWords is one of a person's days as it is read: "Birthday  2027-01-05  in 8 days, 41".
-func dateWords(n persons.Next) string {
-	label, when := n.Label, fmt.Sprintf("in %d days", n.In)
-	if label == "" {
-		label = "Birthday"
+func dateName(n persons.Next) string {
+	if n.Label == "" {
+		return "Birthday"
 	}
+	return n.Label
+}
+
+func dateWords(n persons.Next) string {
+	when := fmt.Sprintf("in %d days", n.In)
 	switch n.In {
 	case 0:
 		when = "today"
@@ -235,7 +261,7 @@ func dateWords(n persons.Next) string {
 	if n.Years > 0 {
 		when += fmt.Sprintf(", %d years", n.Years)
 	}
-	return label + "  " + n.On + "  " + when
+	return dateName(n) + "  " + n.On + "  " + when
 }
 
 // touchLines are what `ot people show` says about circles, being in touch and days.
@@ -254,6 +280,14 @@ func (s *noteSession) touchLines(ctx context.Context, p personRow, today string)
 	if len(names) > 0 {
 		out = append(out, "circles: "+strings.Join(names, ", "))
 	}
+	if on := e.String("died_on"); on == "yes" {
+		out = append(out, "died")
+	} else if on != "" {
+		out = append(out, "died: "+on)
+	}
+	if p.Archived {
+		out = append(out, "archived")
+	}
 	touch := []string{}
 	if on := e.String("heard_on"); on != "" {
 		touch = append(touch, on)
@@ -268,6 +302,10 @@ func (s *noteSession) touchLines(ctx context.Context, p personRow, today string)
 		out = append(out, "heard from: "+strings.Join(touch, ", "))
 	}
 	for _, n := range persons.NextDates(e, today) {
+		if persons.Away(e) {
+			out = append(out, dateName(n)+"  "+n.Date)
+			continue
+		}
 		out = append(out, dateWords(n))
 	}
 	return out, nil
@@ -423,25 +461,7 @@ func peopleHeard(a *App, ctx context.Context, g *globalFlags, args []string) err
 	if day.After(a.Now()) {
 		return usageErr("invalid --on %q: that day has not come yet", *on)
 	}
-	s, err := a.notesConnect(ctx, g)
-	if err != nil {
-		return err
-	}
-	ref := strings.Join(pos, " ")
-	p, err := s.resolvePerson(ctx, ref)
-	if err != nil {
-		return err
-	}
-	a.target(ref, p.ID, p.Name, "edited")
-	raw, _, err := s.c.do(ctx, http.MethodPatch, "/people/"+url.PathEscape(p.ID), map[string]any{"heard_on": day.Format(time.DateOnly)}, nil)
-	if err != nil || a.dryRun() {
-		return err
-	}
-	if g.json {
-		return a.printJSON(s.personFrom(raw).Raw)
-	}
-	fmt.Fprintf(a.Stdout, "%s  %s  heard from on %s\n", shortID(p.ID), p.Name, day.Format(time.DateOnly))
-	return nil
+	return a.patchPerson(ctx, g, strings.Join(pos, " "), map[string]any{"heard_on": day.Format(time.DateOnly)}, "heard from on "+day.Format(time.DateOnly))
 }
 
 type dueRow struct {
@@ -503,7 +523,7 @@ func peopleDue(a *App, ctx context.Context, g *globalFlags, args []string) error
 	}
 	var soon []line
 	for i, p := range rows {
-		for _, n := range persons.NextDates(all[i], today) {
+		for _, n := range persons.Coming(all[i], today) {
 			if n.In <= persons.SoonDays {
 				soon = append(soon, line{n.In, dateRow{p.Raw, n.PersonDate, n.On, n.In, n.Years}, fmt.Sprintf("  %s  %s  %s", shortID(p.ID), p.Name, dateWords(n))})
 			}

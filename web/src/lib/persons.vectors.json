@@ -841,6 +841,39 @@
       7
      ]
     ]
+   },
+   {
+    "name": "nobody archived or dead",
+    "people": [
+     {
+      "id": "a",
+      "circle_ids": [
+       "family"
+      ],
+      "heard_on": "2020-01-01",
+      "archived": true
+     },
+     {
+      "id": "b",
+      "every": 7,
+      "heard_on": "2020-01-01",
+      "died_on": "2021"
+     },
+     {
+      "id": "c",
+      "every": 7,
+      "heard_on": "2020-01-01",
+      "archived": false,
+      "died_on": ""
+     }
+    ],
+    "due": [
+     [
+      "c",
+      2553,
+      7
+     ]
+    ]
    }
   ],
   "dates": [
@@ -1360,6 +1393,11 @@
     "id": "e2",
     "name": "🙂🙂",
     "created_at": 2
+   },
+   {
+    "id": "away",
+    "name": "Anna Bianchi",
+    "archived": true
    }
   ],
   "pairs": [
@@ -1394,7 +1432,8 @@
    "name": "an empty one takes everything",
    "keep": {
     "id": "a",
-    "name": "Marta Ferri"
+    "name": "Marta Ferri",
+    "archived": true
    },
    "other": {
     "id": "b",
@@ -1432,7 +1471,8 @@
     "quiet_until": "2027-01-01",
     "pinned": true,
     "private": true,
-    "every": 14
+    "every": 14,
+    "died_on": "2021-05-03"
    },
    "out": {
     "nickname": "Marti",
@@ -1472,7 +1512,9 @@
      "b"
     ],
     "distinct_ids": [],
-    "every": 14
+    "every": 14,
+    "archived": false,
+    "died_on": "2021-05-03"
    }
   },
   {
@@ -1612,7 +1654,9 @@
      "y",
      "w"
     ],
-    "every": 0
+    "every": 0,
+    "archived": false,
+    "died_on": ""
    }
   },
   {
@@ -1666,7 +1710,9 @@
      "b"
     ],
     "distinct_ids": [],
-    "every": null
+    "every": null,
+    "archived": false,
+    "died_on": ""
    }
   },
   {

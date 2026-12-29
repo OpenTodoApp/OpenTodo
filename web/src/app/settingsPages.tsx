@@ -108,10 +108,8 @@ const PAGES: Record<string, (p: PageProps) => ReactNode> = {
   ),
   'account/invitations': ({ demo }) => <Anchor id="invitations"><DemoDisabled on={demo}><InvitationsPanel /></DemoDisabled></Anchor>,
   'today/day': () => <TodaySettingsPage />,
-  'general/keyboard': () => <KeyboardSection />,
   'features/focus': () => <FocusSection />,
-  'general/priorities': () => <PrioritiesSection />,
-  'general/tasks': () => <TasksSection />,
+  'general/tasks': () => <><PrioritiesSection /><TasksSection /><KeyboardSection /></>,
   'features/notes': () => <><DailyNotesSection /><ResurfaceSection /></>,
   'features/maps': () => <MapsUserSection />,
   'features/all': ({ user }) => <FeaturesSettings isOwner={user.role === 'owner'} />,
@@ -147,7 +145,16 @@ const PAGES: Record<string, (p: PageProps) => ReactNode> = {
   'notifications/channels': ({ user, demo }) => <DemoDisabled on={demo}><NotificationChannelsCard isOwner={user.role === 'owner'} /></DemoDisabled>,
   'notifications/digest': ({ demo }) => <DemoDisabled on={demo}><DigestCard /></DemoDisabled>,
   // The Android app's quick-add notification (android-quick-add-notification): only where the shell offers it.
-  'capture/quick-add': () => <><QuickAddSettingsSection /><AddPositionSection /><QuickAddNotificationSection /></>,
+  'capture/quick-add': () => (
+    <>
+      <QuickAddSettingsSection /><AddPositionSection /><QuickAddNotificationSection />
+      <SettingsCard title={t('Other ways in')} id="capture-other">
+        <SettingsDetailRow section="capture" page="voice" label={t('Voice capture')} />
+        <SettingsDetailRow section="capture" page="browser" label={t('Bookmarklet and extension')} />
+        <SettingsDetailRow section="capture" page="email" label={t('Email to task')} />
+      </SettingsCard>
+    </>
+  ),
   'capture/voice': () => <VoiceSettingsSection />,
   'capture/browser': () => <CaptureSection />,
   'capture/email': ({ demo }) => <DemoDisabled on={demo}><EmailInboxPanel /></DemoDisabled>,

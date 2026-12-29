@@ -2372,6 +2372,7 @@
   "Archive": [
     "web/src/app/ArchivePrompt.tsx",
     "web/src/app/menus/projectMenu.tsx",
+    "web/src/app/people/PersonPage.tsx",
     "web/src/app/projectBulk.tsx",
     "web/src/app/review/ProjectWalk.tsx"
   ],
@@ -2418,6 +2419,8 @@
     "web/src/app/ProjectsView.tsx",
     "web/src/app/notes/NoteRow.tsx",
     "web/src/app/notes/NoteSheet.tsx",
+    "web/src/app/people/InTouch.tsx",
+    "web/src/app/people/PeopleScreen.tsx",
     "web/src/lib/rules/sentence.ts"
   ],
   "Archived projects": [
@@ -3033,8 +3036,7 @@
   "Birthday": [
     "web/src/app/people/DateLine.tsx",
     "web/src/app/people/PersonForm.tsx",
-    "web/src/app/people/words.ts",
-    "web/src/lib/peopleFile.ts"
+    "web/src/app/people/words.ts"
   ],
   "Blocked": [
     "web/src/app/NotificationsSettings.tsx",
@@ -3105,6 +3107,7 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "Bookmarklet and extension": [
+    "web/src/app/settingsPages.tsx",
     "web/src/app/settingsSections.ts"
   ],
   "Border": [
@@ -4527,7 +4530,7 @@
     "web/src/app/TriageView.tsx"
   ],
   "Completing tasks": [
-    "web/src/app/settingsSections.ts"
+    "web/src/lib/settingsCopy.ts"
   ],
   "Completing the task assigns it to the next person in this order.": [
     "web/src/app/task-detail/RotationEditor.tsx"
@@ -6043,7 +6046,12 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "Died": [
-    "web/src/lib/peopleFile.ts"
+    "web/src/app/people/DateLine.tsx",
+    "web/src/app/people/PersonForm.tsx",
+    "web/src/app/people/words.ts"
+  ],
+  "Died {day}": [
+    "web/src/app/people/words.ts"
   ],
   "Dinner is on me": [
     "web/src/app/habits/partners/PartnerMessages.tsx"
@@ -6759,6 +6767,7 @@
     "web/src/app/UsersPanel.tsx"
   ],
   "Email to task": [
+    "web/src/app/settingsPages.tsx",
     "web/src/app/settingsSections.ts",
     "web/src/lib/settingsCopy.ts"
   ],
@@ -7558,6 +7567,12 @@
     "web/src/app/themes/ThemeEditor.tsx",
     "web/src/app/themes/YourThemes.tsx",
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Export contact": [
+    "web/src/app/people/PersonPage.tsx"
+  ],
+  "Export contacts": [
+    "web/src/app/people/PeopleScreen.tsx"
   ],
   "Export from {app}": [
     "web/src/app/import/SwitchFromPicker.tsx"
@@ -10286,7 +10301,6 @@
     "web/src/app/TwoFactorPanel.tsx"
   ],
   "Keyboard": [
-    "web/src/app/settingsSections.ts",
     "web/src/lib/settingsCopy.ts"
   ],
   "Keyboard guide": [
@@ -15017,6 +15031,9 @@
   "Other tasks": [
     "web/src/app/focus/FocusPicker.tsx"
   ],
+  "Other ways in": [
+    "web/src/app/settingsPages.tsx"
+  ],
   "Otherwise": [
     "web/src/app/routines/StepCard.tsx"
   ],
@@ -15809,7 +15826,6 @@
     "web/src/app/notes/NoteRow.tsx"
   ],
   "Priorities": [
-    "web/src/app/settingsSections.ts",
     "web/src/app/themes/tokenNames.ts",
     "web/src/lib/settingsCopy.ts"
   ],
@@ -20424,8 +20440,7 @@
     "web/src/app/review/StatsView.tsx",
     "web/src/app/settingsSections.ts",
     "web/src/lib/listGroups.ts",
-    "web/src/lib/rules/sentence.ts",
-    "web/src/lib/settingsCopy.ts"
+    "web/src/lib/rules/sentence.ts"
   ],
   "Tasks (CSV)": [
     "web/src/app/DataSettings.tsx"
@@ -23694,7 +23709,9 @@
     "web/src/app/FieldsDialog.tsx"
   ],
   "Unarchive": [
-    "web/src/app/Sections.tsx"
+    "web/src/app/Sections.tsx",
+    "web/src/app/people/InTouch.tsx",
+    "web/src/app/people/PersonPage.tsx"
   ],
   "Unassign": [
     "web/src/app/rules/RuleFields.tsx"
@@ -24564,6 +24581,7 @@
     "web/src/lib/colourNames.ts"
   ],
   "Voice capture": [
+    "web/src/app/settingsPages.tsx",
     "web/src/app/settingsSections.ts",
     "web/src/lib/settingsCopy.ts"
   ],
@@ -29571,8 +29589,14 @@
   "{name} answered about <task>{title}</task>": [
     "web/src/app/Briefing.tsx"
   ],
+  "{name} archived": [
+    "web/src/lib/personActions.ts"
+  ],
   "{name} assigned you a task": [
     "web/src/push-sw.js"
+  ],
+  "{name} back in People": [
+    "web/src/lib/personActions.ts"
   ],
   "{name} can sign in again.": [
     "web/src/app/UsersPanel.tsx"

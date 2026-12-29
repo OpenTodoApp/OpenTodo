@@ -1918,6 +1918,11 @@
           "description": "a line of your own, \"Shoe size=42\" (repeatable; replaces the ones they have; empty for none)"
         },
         {
+          "name": "died",
+          "type": "string",
+          "description": "the day or year they died, or yes when you do not know it; empty for none"
+        },
+        {
           "name": "pin",
           "type": "bool",
           "description": "keep them at the top of People"
@@ -1926,6 +1931,31 @@
           "name": "unpin",
           "type": "bool",
           "description": "stop keeping them at the top"
+        }
+      ],
+      "writes": true,
+      "destructive": false,
+      "dry_run": true,
+      "idempotency_key": false,
+      "output_schema": {
+        "$ref": "#/schemas/person"
+      }
+    },
+    {
+      "name": "people archive",
+      "summary": "take a person out of the lists with everything kept, or bring them back with --undo",
+      "args": [
+        {
+          "name": "ref",
+          "required": true,
+          "repeatable": true
+        }
+      ],
+      "flags": [
+        {
+          "name": "undo",
+          "type": "bool",
+          "description": "bring an archived person back"
         }
       ],
       "writes": true,
@@ -2154,6 +2184,11 @@
           "description": "a line of your own, \"Shoe size=42\" (repeatable; replaces the ones they have; empty for none)"
         },
         {
+          "name": "died",
+          "type": "string",
+          "description": "the day or year they died, or yes when you do not know it; empty for none"
+        },
+        {
           "name": "pin",
           "type": "bool",
           "description": "keep them at the top of People"
@@ -2170,6 +2205,40 @@
       "idempotency_key": false,
       "output_schema": {
         "$ref": "#/schemas/person"
+      }
+    },
+    {
+      "name": "people export",
+      "summary": "write a person, or everybody not archived, as vCards for an address book: names, how to reach them and birthdays",
+      "args": [
+        {
+          "name": "ref",
+          "required": false,
+          "repeatable": true
+        }
+      ],
+      "flags": [
+        {
+          "name": "out",
+          "short": "o",
+          "type": "string",
+          "description": "write to this file instead of stdout"
+        }
+      ],
+      "writes": false,
+      "destructive": false,
+      "dry_run": false,
+      "idempotency_key": false,
+      "output_schema": {
+        "anyOf": [
+          {
+            "description": "the vCards (3.0)",
+            "type": "string"
+          },
+          {
+            "$ref": "#/schemas/export_file"
+          }
+        ]
       }
     },
     {
@@ -2239,7 +2308,13 @@
       ],
       "summary": "list the people you keep, by name",
       "args": [],
-      "flags": [],
+      "flags": [
+        {
+          "name": "archived",
+          "type": "bool",
+          "description": "the archived people instead"
+        }
+      ],
       "writes": false,
       "destructive": false,
       "dry_run": false,
@@ -4866,7 +4941,7 @@
     "export_file": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "title": "export_file",
-      "description": "ot export --out <file> --json, and ot time export -o <file> --json (with rows).",
+      "description": "ot export --out <file> --json, and ot time export or ot people export -o <file> --json (with rows).",
       "type": "object",
       "required": [
         "file",
@@ -4881,7 +4956,7 @@
         },
         "rows": {
           "type": "integer",
-          "description": "ot time export: the number of entries in the CSV"
+          "description": "ot time export: the number of entries in the CSV; ot people export: the number of people"
         },
         "exportedAt": {
           "type": "string"
@@ -6170,6 +6245,14 @@
         },
         "pinned": {
           "type": "boolean"
+        },
+        "archived": {
+          "type": "boolean",
+          "description": "out of the lists, with everything kept"
+        },
+        "died_on": {
+          "type": "string",
+          "description": "empty while they live, else the day or year they died, or yes when it is not known"
         },
         "private": {
           "type": "boolean",

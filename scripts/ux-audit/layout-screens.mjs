@@ -38,7 +38,7 @@ export async function openScreen(p, url) {
 const CROWDED = new Set(['appearance', 'server/branding'])
 // On desktop a section URL opens its first visible sub-page, so its heading is that page's title (settings-navigation).
 const FIRST_PAGE = {
-  account: 'Profile', general: 'Start view and briefing', features: 'All features', notifications: 'Reminders',
+  account: 'Profile', features: 'All features', notifications: 'Reminders',
   capture: 'Quick add', integrations: 'Calendars', people: 'Users and invitations', server: 'Backups',
 }
 const sectionTitle = (id, title) => (FIRST_PAGE[id] ? new RegExp(`^(${title}|${FIRST_PAGE[id]})$`) : title)

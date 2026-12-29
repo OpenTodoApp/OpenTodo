@@ -153,31 +153,25 @@ describe('below 1024 px', () => {
     await r.unmount()
   })
 
-  it('each level is its own page: an overview row opens the sub-page, whose back action returns to the overview and its row', async () => {
+  it('a detail row opens its detail view, whose back action returns to the page (settings-see-and-try D1)', async () => {
     // A tablet: the header renders its own row with the back action (below 768 px the shell's bar carries it).
     width = 800
     history.replaceState(null, '', '/settings/capture')
     window.dispatchEvent(new PopStateEvent('popstate'))
     const r = await render(<SettingsView user={member} onLogout={() => {}} section="capture" />)
-    await waitFor(() => r.container.querySelectorAll('a[data-settings-subpage]').length > 0, 'the Capture pages')
-    const rows = [...r.container.querySelectorAll<HTMLAnchorElement>('a[data-settings-subpage]')]
-    expect(rows.map((a) => a.getAttribute('data-settings-subpage'))).toEqual(['quick-add', 'voice', 'browser', 'email'])
-    expect(rows.every((a) => /min-h-11/.test(a.className))).toBe(true)
-    expect(r.container.querySelector('nav[aria-label="Capture"]')).toBeTruthy()
-    await click(rows[1])
+    await waitFor(() => r.container.querySelectorAll('a[data-settings-detail]').length > 0, 'the Capture page')
+    expect(r.container.querySelector('a[data-settings-subpage]')).toBeNull()
+    const rows = [...r.container.querySelectorAll<HTMLAnchorElement>('a[data-settings-detail]')]
+    expect(rows.map((a) => a.getAttribute('data-settings-detail'))).toEqual(['voice', 'browser', 'email'])
+    await click(rows[0])
     expect(location.pathname).toBe('/settings/capture/voice')
     await r.rerender(<SettingsView user={member} onLogout={() => {}} section="capture" page="voice" />)
-    await waitFor(() => r.container.querySelector('[data-settings-page]')?.getAttribute('data-settings-page') === 'voice' && !!r.container.querySelector('#voice-settings-heading'), 'the voice page')
-    expect(r.container.querySelector('[data-settings-page]')?.getAttribute('data-settings-page')).toBe('voice')
-    expect(r.container.querySelector('#voice-settings-heading')).toBeTruthy()
+    await waitFor(() => !!r.container.querySelector('#voice-settings-heading'), 'the voice page')
     expect(r.container.querySelector('#quick-add-heading')).toBeNull()
     const back = r.container.querySelector<HTMLAnchorElement>('[data-page-back]')!
     expect(back.getAttribute('href')).toBe('/settings/capture')
-    expect(back.className).not.toMatch(/lg:hidden/)
     await click(back)
     expect(location.pathname).toBe('/settings/capture')
-    await r.rerender(<SettingsView user={member} onLogout={() => {}} section="capture" />)
-    await waitFor(() => document.activeElement?.getAttribute('data-settings-subpage') === 'voice')
     await r.unmount()
   })
 

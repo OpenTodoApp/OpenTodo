@@ -5,9 +5,10 @@ import { t } from '../../lib/i18n'
 import { usePeopleEnabled } from '../../lib/peoplePrefs'
 import { inDaysWords } from '../../lib/ago'
 import { findPeople, openCount, personOf } from '../../lib/persons'
-import { nextDates } from '../../lib/touch'
+import { comingDates } from '../../lib/touch'
+import { saveContacts } from '../../lib/vcardWrite'
 import type { Circle, Person } from '../../lib/types'
-import { Button, DESKTOP_HEADER_QUERY, EmptyState, Input, MenuItem, PageBody, PageHeader, SegmentedControl, useMediaQuery } from '../../ui'
+import { Button, DESKTOP_HEADER_QUERY, EmptyState, Icon, Input, MenuItem, PageBody, PageHeader, SegmentedControl, useMediaQuery } from '../../ui'
 import { navigate } from '../router'
 import { useToday } from '../useViews'
 import { CircleForm } from './CircleForm'
@@ -22,7 +23,7 @@ import { Places } from './Places'
 import { setPersonForm, usePersonForm } from './personFormStore'
 import { setPeopleView, usePeopleView } from './peopleViewStore'
 import { usePeopleModel, useTouch } from './usePeopleModel'
-import { dateLabel, openTasksWords } from './words'
+import { dateLabel, diedWords, openTasksWords } from './words'
 
 /** From this many people on, the list can be searched. */
 const SEARCH_FROM = 9
@@ -44,9 +45,10 @@ function Open({ n }: { n: number }) {
   return n > 0 && <span className="shrink-0 text-meta tabular-nums text-muted">{openTasksWords(n)}</span>
 }
 
-/** The next day that matters to them, when it is close: "Birthday, in 8 days". */
-function Soon({ person, today }: { person: Person; today: string }) {
-  const next = nextDates(person, today)[0]
+/** The next day that matters to them, when it is close: "Birthday, in 8 days". A search says who is archived. */
+function Soon({ person, today, searching }: { person: Person; today: string; searching: boolean }) {
+  const next = comingDates(person, today)[0]
+  if (person.archived || person.died_on) return <span className="min-w-0 truncate text-meta text-muted">{[diedWords(person.died_on), searching && person.archived && t('Archived')].filter(Boolean).join(' · ')}</span>
   if (!next || next.in > NAMED_DAYS) return null
   return <span className="min-w-0 truncate text-meta text-muted" data-person-soon>{dateLabel(next)}, {inDaysWords(next.in)}</span>
 }
@@ -64,18 +66,21 @@ export default function PeopleScreen({ id }: { id?: string }) {
   const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
   const [query, setQuery] = useState('')
   const wanted = useDeferredValue(query)
+  const [showAway, setShowAway] = useState(false)
   const due = useMemo(() => new Set(touch?.due.map((d) => d.person.id)), [touch])
-  const shown = useMemo(() => findPeople(model.people, wanted), [model.people, wanted])
+  const shown = useMemo(() => findPeople(wanted.trim() ? model.everybody : model.people, wanted), [model, wanted])
 
   // While the faces of the pinned stand above, the list holds the others; a search looks among everybody.
   const pinned = wanted.trim() ? [] : model.people.filter((p) => p.pinned)
   const rest = pinned.length ? shown.filter((p) => !p.pinned) : shown
 
+  const archived = model.everybody.filter((p) => p.archived)
+
   if (!on) return <PeopleOff />
   if (!model.loaded || !touch) return null
   if (id) {
-    const person = personOf(model.people, id)
-    if (person) return <PersonPage key={person.id} person={person} open={model.open.get(person.id)} everyone={model.open} tasks={model.tasks} people={model.people} circles={touch.circles} />
+    const person = personOf(model.everybody, id)
+    if (person) return <PersonPage key={person.id} person={person} open={model.open.get(person.id)} everyone={model.open} tasks={model.tasks} people={model.everybody} circles={touch.circles} />
     return (
       <PageBody width="form" data-person-missing>
         <PageHeader title={t('People')} />
@@ -83,10 +88,20 @@ export default function PeopleScreen({ id }: { id?: string }) {
       </PageBody>
     )
   }
+  const row = (p: Person) => (
+    <li key={p.id} className="row-offscreen">
+      <button type="button" onClick={() => navigate({ view: 'people', id: p.id })} data-person-row={p.id}
+        className="flex min-h-12 w-full items-center gap-3 rounded-control px-2 text-start hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus">
+        <PersonFace person={p} size="md" />
+        <span className="flex min-w-0 flex-1 items-baseline gap-3"><span className="min-w-0 truncate text-body text-strong">{p.name}</span><Soon person={p} today={today} searching={!!wanted.trim()} /></span>
+        <Open n={openCount(model.open.get(p.id))} />
+      </button>
+    </li>
+  )
   const everyone = (
     <>
       <MaybeSame people={model.people} open={model.open} />
-      {model.people.length >= SEARCH_FROM && (
+      {model.everybody.length >= SEARCH_FROM && (
         <Input type="search" aria-label={t('Find people')} placeholder={t('Find people')} value={query} onChange={(e) => setQuery(e.target.value)} className="mb-4 max-w-sm" />
       )}
       {pinned.length > 0 && (
@@ -104,18 +119,16 @@ export default function PeopleScreen({ id }: { id?: string }) {
         </ul>
       )}
       <ul data-people-list className="-mx-2">
-        {rest.map((p) => (
-          <li key={p.id} className="row-offscreen">
-            <button type="button" onClick={() => navigate({ view: 'people', id: p.id })} data-person-row={p.id}
-              className="flex min-h-12 w-full items-center gap-3 rounded-control px-2 text-start hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus">
-              <PersonFace person={p} size="md" />
-              <span className="flex min-w-0 flex-1 items-baseline gap-3"><span className="min-w-0 truncate text-body text-strong">{p.name}</span><Soon person={p} today={today} /></span>
-              <Open n={openCount(model.open.get(p.id))} />
-            </button>
-          </li>
-        ))}
+        {rest.map(row)}
       </ul>
-      {model.people.length > 0 && shown.length === 0 && <EmptyState title={t('Nobody matches.')} />}
+      {archived.length > 0 && !wanted.trim() && (
+        <button type="button" aria-expanded={showAway} onClick={() => setShowAway(!showAway)} data-people-archived
+          className="-mx-2 mt-2 flex min-h-12 items-center gap-3 rounded-control px-2 text-start text-meta font-semibold text-muted hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus">
+          <span className="flex w-8 justify-center"><Icon name={showAway ? 'chevron-down' : 'chevron-right'} /></span>{t('Archived')} <span className="font-normal tabular-nums">{archived.length}</span>
+        </button>
+      )}
+      {showAway && !wanted.trim() && <ul className="-mx-2">{archived.map(row)}</ul>}
+      {model.everybody.length > 0 && shown.length === 0 && wanted.trim() && <EmptyState title={t('Nobody matches.')} />}
     </>
   )
   return (
@@ -125,6 +138,7 @@ export default function PeopleScreen({ id }: { id?: string }) {
         overflow={<>
           {model.people.length > 0 && <MenuItem icon="users" label={t('New circle')} onSelect={() => { setPeopleView('circles'); setCircleForm({ circle: null }) }} />}
           <MenuItem icon="upload" label={t('Import contacts')} onSelect={() => setImporting(true)} />
+          {model.people.length > 0 && <MenuItem icon="download" label={t('Export contacts')} onSelect={() => void saveContacts(model.people)} />}
         </>} />
       {model.people.length === 0 && (
         <EmptyState title={t('Nobody here yet.')} action={{ label: t('New person'), onClick: () => setPersonForm(true) }} secondary={{ label: t('Import contacts'), onClick: () => setImporting(true) }} />
@@ -143,7 +157,7 @@ export default function PeopleScreen({ id }: { id?: string }) {
       ) : model.people.length > 0 && view === 'places' ? <Places people={model.people} /> : everyone}
       {adding && <PersonForm people={model.people} onClose={() => setPersonForm(false)} />}
       {circleForm && <CircleForm circle={circleForm.circle} count={touch.circles.length} people={model.people} onClose={() => setCircleForm(null)} />}
-      {importing && <ImportPeople people={model.people} onClose={() => setImporting(false)} />}
+      {importing && <ImportPeople people={model.everybody} onClose={() => setImporting(false)} />}
     </PageBody>
   )
 }

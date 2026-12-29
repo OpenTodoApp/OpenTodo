@@ -72,6 +72,8 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `people-in-notes` | Link a note to someone with `[[`, and see the notes about them on their page | Shipped in 1.32 |
 | `people-import` | Bring in an export of OpenTodo People, with circles, ties, dates and open tasks | Shipped in 1.32 |
 | `people-merge` | Find the same person saved twice and make them one | Shipped in 1.32 |
+| `people-vcard` | Export people as vCards | Shipped in 1.32 |
+| `people-archive` | Archive a person, and note when somebody died | Shipped in 1.32 |
 | `people-rhythm` | How often to hear from one person, whatever their circles say, and a pause | Shipped in 1.32 |
 | `people-search` | Find a person from the command bar and open their page | Shipped in 1.32 |
 | `new-kinds-after-update` | A device that ran an older version fetches what it skipped once it is updated | Shipped in 1.32 |

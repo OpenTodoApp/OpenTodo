@@ -178,11 +178,11 @@ export function KeyboardView({ vim, onVim, hints = false, onHints = () => {}, si
 }) {
   return (
     <SettingsSection {...cardCopy('keyboard')}>
-      <SettingRow {...rowCopy('keyboard', 'hints')} id="shortcut-hints"
+      <SettingRow {...rowCopy('keyboard', 'hints')} scope="device" id="shortcut-hints"
         control={<span data-hints-switch><Switch checked={hints} onChange={onHints} label={t('Show shortcut hints (this device)')} hideLabel /></span>} />
-      <SettingRow {...rowCopy('keyboard', 'singleKeys')} id="single-keys"
+      <SettingRow {...rowCopy('keyboard', 'singleKeys')} scope="device" id="single-keys"
         control={<span data-single-keys-switch><Switch checked={singleKeys} onChange={onSingleKeys} label={t('Single-key shortcuts (this device)')} hideLabel /></span>} />
-      <SettingRow label={rowCopy('keyboard', 'vim').label} description={
+      <SettingRow label={rowCopy('keyboard', 'vim').label} scope="device" description={
         <>{t.rich(SETTINGS_COPY.keyboard.rows.vim.description, { kbd: <Kbd hint k="gg" />, kbd2: <Kbd hint k="dd" />, kbd3: <Kbd hint k=":" /> })}</>
       } control={<span data-vim-switch><Switch checked={vim} onChange={onVim} label={t('Vim keybindings (this device)')} hideLabel /></span>} />
     </SettingsSection>

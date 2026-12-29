@@ -7,6 +7,10 @@
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
+          "archived": {
+            "description": "Only the archived people, who are in no other list.",
+            "type": "boolean"
+          },
           "maybe_same": {
             "description": "Also give maybe_same: the pairs of saved people who may be one and the same.",
             "type": "boolean"
@@ -71,6 +75,10 @@
             "description": "Who they are, in a line or two.",
             "maxLength": 10000,
             "type": "string"
+          },
+          "archived": {
+            "description": "Out of the lists, with everything kept; false brings them back.",
+            "type": "boolean"
           },
           "circle_ids": {
             "description": "The circles they are in (see list_people); replaces the whole list.",
@@ -141,6 +149,11 @@
             },
             "maxItems": 30,
             "type": "array"
+          },
+          "died_on": {
+            "description": "The day (YYYY-MM-DD) or year they died, yes when it is not known, empty while they live. Their days then stop coming round. Only when the user says so.",
+            "maxLength": 10,
+            "type": "string"
           },
           "every_days": {
             "description": "How often the user wants to hear from them, in days, whatever their circles say: 0 for never, null to go by the shortest rhythm of their circles.",
@@ -260,6 +273,10 @@
             "maxLength": 10000,
             "type": "string"
           },
+          "archived": {
+            "description": "Out of the lists, with everything kept; false brings them back.",
+            "type": "boolean"
+          },
           "circle_ids": {
             "description": "The circles they are in (see list_people); replaces the whole list.",
             "items": {
@@ -324,6 +341,11 @@
             },
             "maxItems": 30,
             "type": "array"
+          },
+          "died_on": {
+            "description": "The day (YYYY-MM-DD) or year they died, yes when it is not known, empty while they live. Their days then stop coming round. Only when the user says so.",
+            "maxLength": 10,
+            "type": "string"
           },
           "every_days": {
             "description": "How often the user wants to hear from them, in days, whatever their circles say: 0 for never, null to go by the shortest rhythm of their circles.",
