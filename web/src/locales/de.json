@@ -8876,6 +8876,8 @@
   "Counts from the due date of “{title}”.": "Zählt ab dem Fälligkeitsdatum von „{title}“.",
   "Go to Goals (while Goals is on)": "Zu Vorhaben (wenn Vorhaben an ist)",
   "Go to People (while People is on)": "Zu Personen (wenn Personen an ist)",
+  "Empty sections": "Leere Abschnitte",
+  "{n, plural, one {# empty section} other {# empty sections}}": "{n, plural, one {# leerer Abschnitt} other {# leere Abschnitte}}",
   "Add reminders": "Erinnerungen hinzufügen",
   "Add your default reminder to this import?": "Deine Standard-Erinnerung zu diesem Import hinzufügen?",
   "Its open tasks with a date and no reminder get one. Reminders whose time has passed send no notification.": "Seine offenen Aufgaben mit Datum und ohne Erinnerung bekommen eine. Erinnerungen, deren Zeit vorbei ist, senden keine Benachrichtigung.",

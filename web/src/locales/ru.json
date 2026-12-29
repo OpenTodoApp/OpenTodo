@@ -8876,6 +8876,8 @@
   "Counts from the due date of “{title}”.": "Отсчитывается от даты выполнения «{title}».",
   "Go to Goals (while Goals is on)": "Перейти в «Цели» (если цели включены)",
   "Go to People (while People is on)": "Перейти в «Люди» (если «Люди» включены)",
+  "Empty sections": "Пустые разделы",
+  "{n, plural, one {# empty section} other {# empty sections}}": "{n, plural, one {# пустой раздел} few {# пустых раздела} many {# пустых разделов} other {# пустого раздела}}",
   "Add reminders": "Добавить напоминания",
   "Add your default reminder to this import?": "Добавить напоминание по умолчанию к этому импорту?",
   "Its open tasks with a date and no reminder get one. Reminders whose time has passed send no notification.": "Его открытые задачи с датой и без напоминания получат его. Напоминания, время которых прошло, не отправляют уведомлений.",

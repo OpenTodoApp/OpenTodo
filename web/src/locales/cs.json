@@ -8876,6 +8876,8 @@
   "Counts from the due date of “{title}”.": "Počítá se od termínu úkolu „{title}“.",
   "Go to Goals (while Goals is on)": "Přejít na Záměry (když jsou Záměry zapnuté)",
   "Go to People (while People is on)": "Přejít na Lidi (když jsou Lidé zapnutí)",
+  "Empty sections": "Prázdné sekce",
+  "{n, plural, one {# empty section} other {# empty sections}}": "{n, plural, one {# prázdná sekce} few {# prázdné sekce} many {# prázdné sekce} other {# prázdných sekcí}}",
   "Add reminders": "Přidat připomínky",
   "Add your default reminder to this import?": "Přidat k tomuto importu výchozí připomínku?",
   "Its open tasks with a date and no reminder get one. Reminders whose time has passed send no notification.": "Jeho otevřené úkoly s datem a bez připomínky ji dostanou. Připomínky, jejichž čas uplynul, neposílají oznámení.",

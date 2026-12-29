@@ -8876,6 +8876,8 @@
   "Counts from the due date of “{title}”.": "يُحسب من تاريخ استحقاق «{title}».",
   "Go to Goals (while Goals is on)": "الانتقال إلى الغايات (حين تكون الغايات مفعّلة)",
   "Go to People (while People is on)": "الانتقال إلى الأشخاص (حين يكون الأشخاص مفعّلًا)",
+  "Empty sections": "الأقسام الفارغة",
+  "{n, plural, one {# empty section} other {# empty sections}}": "{n, plural, one {قسم فارغ واحد} two {قسمان فارغان} few {# أقسام فارغة} other {# قسمًا فارغًا}}",
   "Add reminders": "إضافة تذكيرات",
   "Add your default reminder to this import?": "إضافة التذكير الافتراضي إلى هذا الاستيراد؟",
   "Its open tasks with a date and no reminder get one. Reminders whose time has passed send no notification.": "تحصل مهامه المفتوحة التي لها تاريخ ولا تذكير لها على تذكير. التذكيرات التي فات وقتها لا ترسل إشعارًا.",

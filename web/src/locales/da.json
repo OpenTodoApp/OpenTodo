@@ -8876,6 +8876,8 @@
   "Counts from the due date of “{title}”.": "Regnes fra forfaldsdatoen for “{title}”.",
   "Go to Goals (while Goals is on)": "Gå til Mål (mens Mål er på)",
   "Go to People (while People is on)": "Gå til Personer (mens Personer er på)",
+  "Empty sections": "Tomme sektioner",
+  "{n, plural, one {# empty section} other {# empty sections}}": "{n, plural, one {# tom sektion} other {# tomme sektioner}}",
   "Add reminders": "Tilføj påmindelser",
   "Add your default reminder to this import?": "Tilføje din standardpåmindelse til denne import?",
   "Its open tasks with a date and no reminder get one. Reminders whose time has passed send no notification.": "Dens åbne opgaver med en dato og uden påmindelse får en. Påmindelser, hvis tid er gået, sender ingen notifikation.",

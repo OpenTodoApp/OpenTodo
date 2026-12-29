@@ -8876,6 +8876,8 @@
   "Counts from the due date of “{title}”.": "“{title}” görevinin bitiş tarihinden sayılır.",
   "Go to Goals (while Goals is on)": "Amaçlar’a git (Amaçlar açıkken)",
   "Go to People (while People is on)": "Kişiler’e git (Kişiler açıkken)",
+  "Empty sections": "Boş bölümler",
+  "{n, plural, one {# empty section} other {# empty sections}}": "{n, plural, one {# boş bölüm} other {# boş bölüm}}",
   "Add reminders": "Hatırlatıcı ekle",
   "Add your default reminder to this import?": "Varsayılan hatırlatıcın bu içe aktarmaya eklensin mi?",
   "Its open tasks with a date and no reminder get one. Reminders whose time has passed send no notification.": "Tarihi olan ve hatırlatıcısı olmayan açık görevleri bir hatırlatıcı alır. Zamanı geçmiş hatırlatıcılar bildirim göndermez.",

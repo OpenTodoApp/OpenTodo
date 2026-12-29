@@ -6914,6 +6914,9 @@
   "Empty group: add a condition to it.": [
     "web/src/app/filter/FilterBuilder.tsx"
   ],
+  "Empty sections": [
+    "web/src/app/views/DisplayOptionsBody.tsx"
+  ],
   "Empty the note of a task or a project": [
     "web/src/lib/rules/sentence.ts"
   ],
@@ -9228,6 +9231,7 @@
     "web/src/app/FirstDay.tsx",
     "web/src/app/InviteLinksSection.tsx",
     "web/src/app/Sections.tsx",
+    "web/src/app/task-list/ListGroups.tsx",
     "web/src/app/views/DisplayOptionsBody.tsx"
   ],
   "Hide all in this series": [
@@ -19113,6 +19117,7 @@
     "web/src/app/task-detail/Subtasks.tsx",
     "web/src/app/task-detail/TaskTimeline.tsx",
     "web/src/app/task-list/ListChrome.tsx",
+    "web/src/app/task-list/ListGroups.tsx",
     "web/src/app/task-list/announceAdded.ts",
     "web/src/app/views/DisplayOptionsBody.tsx"
   ],
@@ -29284,6 +29289,9 @@
   ],
   "{n, plural, one {# earlier version deleted.} other {# earlier versions deleted.}}": [
     "web/src/app/EncryptionPanel.tsx"
+  ],
+  "{n, plural, one {# empty section} other {# empty sections}}": [
+    "web/src/lib/listGroups.ts"
   ],
   "{n, plural, one {# event} other {# events}}": [
     "web/src/app/auditFormat.ts",

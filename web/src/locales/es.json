@@ -8876,6 +8876,8 @@
   "Counts from the due date of “{title}”.": "Cuenta desde la fecha de vencimiento de «{title}».",
   "Go to Goals (while Goals is on)": "Ir a Metas (con Metas activado)",
   "Go to People (while People is on)": "Ir a Personas (con Personas activado)",
+  "Empty sections": "Secciones vacías",
+  "{n, plural, one {# empty section} other {# empty sections}}": "{n, plural, one {# sección vacía} other {# secciones vacías}}",
   "Add reminders": "Añadir recordatorios",
   "Add your default reminder to this import?": "¿Añadir tu recordatorio predeterminado a esta importación?",
   "Its open tasks with a date and no reminder get one. Reminders whose time has passed send no notification.": "Sus tareas abiertas con fecha y sin recordatorio reciben uno. Los recordatorios cuya hora ya pasó no envían notificación.",
