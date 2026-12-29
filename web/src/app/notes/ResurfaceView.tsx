@@ -10,6 +10,7 @@ import { t } from '../../lib/i18n'
 import { useAllLabels, useProjects, useResurfaceRows, useUserPrefsRow } from '../../lib/localData'
 import { noteText } from '../../lib/noteList'
 import { useNoteRowsLoaded } from '../../lib/noteRows'
+import { foldNote } from '../../lib/ops'
 import { dueNotes, notesPerDay, resurfaceable, todaysNotes, writtenAgo } from '../../lib/resurface'
 import { keysOf } from '../../lib/shortcuts'
 import type { Note } from '../../lib/types'
@@ -238,10 +239,25 @@ function ResurfaceCard({ note, cardRef, swipe, embedded, editField, initialView,
 /** The same rich-text field as the Notes page, without its surrounding chrome. */
 function ResurfaceBodyEditor({ note, field, onClose, reviewTools, initialView }: { note: Note; field: 'title' | 'body'; onClose: () => void; reviewTools: HTMLDivElement | null; initialView?: InitialNoteView }) {
   const [NotesEditor] = useState(() => notesEditorChunk.loaded() ?? LazyNotesEditor)
+  const needsFold = !note.notes_doc && !!note.description
+  const [foldFailed, setFoldFailed] = useState(false)
+  useEffect(() => {
+    if (!needsFold) return
+    // A legacy Markdown note needs its local document before the editor mounts.
+    // Keep the preview and its scroll position visible until the fold arrives.
+    let active = true
+    void foldNote('note', note.id).then((written) => {
+      if (active && !written) setFoldFailed(true)
+    }, (error) => {
+      if (active) { reportActionError(error); setFoldFailed(true) }
+    })
+    return () => { active = false }
+  }, [needsFold, note.id])
+  const preview = <div aria-busy="true"><Markdown source={noteText(note)} className="resurface-preview" taskId={noteParent(note.id)} /></div>
   return (
     <div className="mt-1">
-      <Suspense fallback={<div aria-busy="true"><Markdown source={noteText(note)} className="resurface-preview" taskId={noteParent(note.id)} /></div>}>
-        <NotesEditor note={{ ...note, entity: 'note' }} readOnly={false} autoFocus={field === 'body'} onEscape={onClose} outline="menu" reviewTools={reviewTools} initialView={initialView} />
+      <Suspense fallback={preview}>
+        {needsFold && !foldFailed ? preview : <NotesEditor note={{ ...note, entity: 'note' }} readOnly={false} autoFocus={field === 'body'} onEscape={onClose} outline="menu" reviewTools={reviewTools} initialView={initialView} />}
       </Suspense>
     </div>
   )

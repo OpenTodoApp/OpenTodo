@@ -1135,7 +1135,6 @@ button.note-chip { @apply hover:bg-hover focus-visible:outline-2 focus-visible:o
 /* Source view still exposes all Markdown syntax; inline markers would change
    the text's starting position and wrapping each time the editor gains focus. */
 [data-resurface-card] .notes-editor.ProseMirror-focused .md-marker { display: none; }
-[data-resurface-tools] .ui-reveal { opacity: 1; }
 /* Outline the visible field, not a long editor whose border scrolls out of view. */
 [data-resurface-body-scroll] {
   margin-inline: calc(-1 * var(--resurface-field-inset));
@@ -2337,6 +2336,7 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
   /* A note's Formatting toggle (notes-toolbar-desktop D2): with the note, and always while pressed. */
   .notes-frame:is(:hover, :focus-within) > .notes-corner > .ui-reveal, .ui-reveal[aria-pressed="true"] { opacity: 1; }
 }
+[data-resurface-tools] .ui-reveal { opacity: 1; }
 /* The row's end over the name (sidebar-room D4): with a mouse a project row's menu, hover
    count and shared mark take no width at rest, so the name has the whole row. On hover,
    focus, an open menu and the current row they show over the end of the name, on the

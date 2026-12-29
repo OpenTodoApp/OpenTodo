@@ -126,6 +126,18 @@ describe('Resurface', () => {
     await r.unmount()
   })
 
+  it('mounts the editor with the legacy note already folded, rather than showing an empty body', async () => {
+    await old('a', 'Kitchen ideas', 1)
+    const r = await render(<ResurfaceView />)
+    await waitFor(() => shown() === 'a')
+    expect((await db.notes.get('a'))?.notes_doc).toBeUndefined()
+    await click(document.querySelector('[data-resurface-text]')!)
+    await waitFor(() => !!document.querySelector('.notes-editor'))
+    expect(document.querySelector('.notes-editor')?.textContent).toContain('Kitchen ideas body')
+    expect((await db.notes.get('a'))?.notes_doc).toBeTruthy()
+    await r.unmount()
+  })
+
   it('opens with Enter, closes with Escape, and offers the full note explicitly', async () => {
     await old('a', 'Kitchen ideas', 1)
     const r = await render(<ResurfaceView />)
