@@ -10,7 +10,7 @@
 
 ## 3. Web
 
-- [x] 3.1 Picture shrinker in `web/src/lib/personPictures.ts` (square photo ≤ 320 px, cover ≤ 1200 × 400, under 96 KiB): unit test
+- [x] 3.1 Picture shrinker in `web/src/lib/personPictures.ts` (square photo ≤ 320 px, cover ≤ 1080 × 360, under 44 KiB): unit test
 - [x] 3.2 Photo and Top picture rows in `PersonForm` (Add/Change, Remove), written with the rest on Save: component test
 - [x] 3.3 The photo in `PersonFace`, the cover on the person's page: component test
 - [x] 3.4 Translations (`node scripts/i18n/extract.mjs --write`), docs `docs/people.md`, changelog fragment
