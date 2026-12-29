@@ -26,7 +26,7 @@ When a task that had no date gets one (you create it with a date, schedule it, d
 - **Not for habits, completed tasks or other people.** Habits get no default, so a daily habit doesn't remind you every day. On a shared project only the person who schedules a task gets their default; teammates who schedule a task you share don't add one for you.
 - **Changing a default doesn't touch existing reminders.** It applies to the next task that gets a date.
 
-The default also applies when an AI assistant schedules a task for you, and to `ot add` and `ot edit` (see [the CLI](cli.md#add-and-edit)) and the browser extension. Calendar apps connected over CalDAV, calendar sync, imports, automation rules and email capture write exactly what their source says and never add one.
+The default also applies when an AI assistant schedules a task for you, and to `ot add` and `ot edit` (see [the CLI](cli.md#add-and-edit)) and the browser extension. Tasks imported from another app get it too, with reminders whose time has passed added without a notification, and an earlier import can get it with **Add reminders** (see [Import](import.md#reminders)). Calendar apps connected over CalDAV, calendar sync, automation rules and email capture write exactly what their source says and never add one.
 
 ## Reminder sound
 

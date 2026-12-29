@@ -402,6 +402,30 @@ describe('In touch', () => {
     await r.unmount()
   })
 
+  // today-talk-topic: what to talk about instead of how long it has been
+  it('Today says what to talk about with someone it is time to hear from', async () => {
+    await setPeopleOn(true)
+    await mutate('circle', 'c1', { name: 'Friends', every: 7, position: 1 })
+    const marta = await say('Marta', { circle_ids: ['c1'], heard_on: addDaysISO(today, -90) })
+    const luca = await say('Luca', { circle_ids: ['c1'], heard_on: addDaysISO(today, -35) })
+    await addTaskWith((await db.people.get(marta))!, 'talk', 'Ask how the move went')
+    await addTaskWith((await db.people.get(marta))!, 'talk', 'The wedding photos')
+    await addTaskWith((await db.people.get(luca))!, 'about', 'Return his drill')
+    const move = (await db.tasks.toArray()).find((x) => x.title === 'Ask how the move went')!
+    const r = await render(<TodayPeople today={today} />)
+    const pill = (id: string) => r.container.querySelector<HTMLElement>(`[data-today-person="${id}"]`)
+    await waitFor(() => !!pill(marta)?.querySelector('[data-today-topic]'), 'her topic')
+    expect(pill(marta)!.querySelector('[data-today-topic]')!.textContent).toBe('Ask how the move went+1')
+    expect(pill(marta)!.textContent).not.toContain('months ago')
+    pill(marta)!.querySelector('button')!.focus()
+    await waitFor(() => !!document.querySelector('[role="tooltip"]')?.textContent?.includes('3 months ago'), 'how long it has been, on focus')
+    expect(pill(luca)!.querySelector('[data-today-topic]')).toBeNull()
+    expect(pill(luca)!.textContent).toContain('5 weeks ago')
+    await mutate('task', move.id, { completed_at: Date.now() })
+    await waitFor(() => pill(marta)?.querySelector('[data-today-topic]')?.textContent === 'The wedding photos', 'the next topic')
+    await r.unmount()
+  })
+
   it("a person's page says what is kept, and takes a rhythm of their own and a pause", async () => {
     await setPeopleOn(true)
     await mutate('circle', 'c1', { name: 'Family', every: 7, position: 1 })

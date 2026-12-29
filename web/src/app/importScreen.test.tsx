@@ -71,6 +71,14 @@ describe('ImportView', () => {
     expect(html.match(/>Undo<\/button>/g)).toHaveLength(1)
   })
 
+  it('offers Add reminders on finished jobs only while a default reminder is set (import-default-reminders D4)', () => {
+    const jobs = [job({ status: 'done' }), job({ id: 'j2', status: 'undone' }), job({ id: 'j3', status: 'running' }), job({ id: 'j4', status: 'done', totals: totals({ create: 0, skip: 4 }) })]
+    expect(render({ jobs })).not.toContain('Add reminders')
+    const html = render({ jobs, onAddReminders: noop, remindersAdded: { jobId: 'j1', tasks: 4 } })
+    expect(html.match(/>Add reminders<\/button>/g)).toHaveLength(1)
+    expect(html).toContain('4 tasks got your default reminder.')
+  })
+
   it('renders the preview table with outcomes, reasons and warnings', () => {
     const preview: ImportPreview = {
       format: 'csv', options: {}, truncated: false,
