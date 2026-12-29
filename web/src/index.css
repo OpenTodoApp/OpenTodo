@@ -1916,6 +1916,45 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
   [data-row-props="project"] { --slot-estimate: 0rem; --slot-assignee: 0rem; }
   [data-row-props="project"] > :is([data-row-cell="estimate"], [data-row-cell="assignee"]) { display: none; }
 }
+/* One line (row-and-add-field-on-one-line): everything on a row's first line is centred on the
+   title's line. The meta size's 18 px line puts one pixel of its leading above the glyphs and two
+   below, so an icon, dot, chip or avatar centred on it lands half a pixel low: those lines take
+   1.2 em, the font's own height, fixed so a fallback font (an emoji, CJK) cannot grow the line.
+   The marks and counts beside the title, the time and the origin are on the first line at every
+   width; from 40 rem the column's cells too. */
+.row-pad :is([data-row-head], [data-row-time], [data-row-trailing]) :is(span:has(> svg), .row-marks) { line-height: 1.2; }
+/* A time or deadline in the time column sits on the title's first baseline, as the column's
+   values do (centred in its 20 px box it lands a pixel above), its icon centred on the text. A
+   part-of-the-day icon alone, and a row being edited in place, keep the centred box. */
+.row-pad:has(> [data-row-open]):has(> [data-row-time] :is([data-time], [data-deadline])) > :is([data-row-time], [data-row-open]) { align-self: baseline; }
+.row-pad:has(> [data-row-open]) > [data-row-time]:has(:is([data-time], [data-deadline])) { height: auto; }
+[data-row-time] :is([data-time], [data-deadline]) { align-items: baseline; }
+[data-row-time] :is([data-time], [data-deadline]) > svg { align-self: center; }
+/* The origin is centred in the trailing slot's 20 px (h-5) below OriginChip's mt-0.5; with the
+   1.2 em line its text keeps the title's baseline with a 1 px margin. (Aligning the slot by
+   baseline does not work: the e-mail origin's tooltip wrapper has a 24 px line.) */
+.row-pad > [data-row-trailing] [data-origin] { margin-top: 1px; }
+/* The checkbox and a part-of-the-day icon alone in the time column are centred on the title's
+   20 px line, a quarter pixel above its cap-height centre, where the icons and chips sit a quarter
+   below. On a screen with two or three device pixels to a CSS pixel they move down one device
+   pixel; with one they stay, as a part of a pixel would blur them. */
+@media (min-resolution: 2dppx) { .row-pad > :is([data-row-controls], [data-row-time]:not(:has(:is([data-time], [data-deadline])))) { translate: 0 0.5px; } }
+@media (min-resolution: 3dppx) { .row-pad > :is([data-row-controls], [data-row-time]:not(:has(:is([data-time], [data-deadline])))) { translate: 0 calc(1px / 3); } }
+/* From 40 rem: a cell's text sets its baseline and its mark is centred on the text, taking no
+   height of its own (a mark's bottom edge, or an avatar initial's tiny baseline, would otherwise
+   set the cell's): the project's icon or dot, the workspace's mark, the assignee's avatar. The
+   assignee's baseline comes from a zero-width text, which takes back its cell's 4 px gap. The
+   label chip is 21 px from its padding. */
+@container row (width >= 40rem) {
+  [data-row-props] :is([data-row-cell], [data-row-cell] .text-meta) { line-height: 1.2; }
+  [data-row-props] [data-label-chip] { padding-block: 0.125rem; }
+  [data-row-props] :is([data-row-cell="project"], [data-project], [data-row-cell="assignee"]) { align-items: baseline; }
+  [data-row-props] [data-row-cell="project"] > :not(:last-child) { align-self: center; }
+  [data-row-props] [data-project][data-workspace] > :first-child { align-self: center; margin-block: -0.25rem; }
+  [data-row-props] [data-row-cell="assignee"]::after { content: '\200b'; margin-inline-start: -0.25rem; }
+  [data-row-props] [data-row-cell="assignee"] [data-assignee] { align-self: center; }
+  [data-row-props] [data-row-cell="assignee"] [data-assignee] > :first-child { margin-block: -0.25rem; }
+}
 /* The phone row (precision-phone D2, phone-row-titles, task-list-presentation "One row
    anatomy"): below 768 px a narrow list row is its title, at 14.5 px on up to two lines,
    and one cell at its end, the one the row marks `data-row-phone`: the date, else the
@@ -2375,6 +2414,10 @@ html:root[data-contrast="high"] .quick-add-tint { background-color: transparent;
    five lines, the notes to six, then the field scrolls; the copy scrolls with it. */
 .quick-add-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
 .quick-add-lead { display: flex; flex-shrink: 0; align-items: center; height: calc(1lh + 1rem + 2px); }
+/* The line's "+" is the plus icon, centred on the line like the rows' checkboxes and the
+   field's other icons. Its slot keeps the 13 px the "+" sign took (at every text size), so the
+   text starts where it did. */
+[data-quick-add-plus] { width: 0.8125rem; justify-content: center; }
 .quick-add-grid > * { grid-area: 1 / 1; }
 .quick-add-field, .quick-add-notes { resize: none; overflow-y: auto; scrollbar-width: none; }
 .quick-add-field::-webkit-scrollbar, .quick-add-notes::-webkit-scrollbar { display: none; }

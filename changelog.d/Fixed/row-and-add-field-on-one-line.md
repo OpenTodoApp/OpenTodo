@@ -1,0 +1,1 @@
+- **Everything on a task's line sits on it.** Icons, the project's dot or icon, label chips, the assignee's avatar, a time and the add field's "+" were up to 2 px off the title's line; they are now on it. A label chip on a one-line row is 1 px shorter.

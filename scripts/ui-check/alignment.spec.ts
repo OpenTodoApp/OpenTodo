@@ -102,3 +102,81 @@ test('slots line up when values are missing, on the title\'s first baseline', as
     if (r.marks !== null) expect(Math.abs(r.marks - r.title!)).toBeLessThanOrEqual(1.5)
   }
 })
+
+
+// One line (row-and-add-field-on-one-line): every element on a task row's first line is centred
+// on the title's line, in the property column (a row from 40 rem) and in a narrower row whose
+// facts take a second line. A text's cap-height centre, and the centre of an icon, a dot, a chip,
+// an avatar or the checkbox, stay within half a pixel of the title's cap-height centre, within a
+// quarter on a screen with two or three device pixels to a CSS pixel (there the checkbox moves
+// down a device pixel). A label with an emoji, drawn in a fallback font, keeps the row's height.
+const ONE_LINE = ['every-metadata', 'project-icons', 'time-column', 'with-origins', 'imported-origins', 'labels', 'labels-and-project', 'read-only', 'chips', 'slot-grid']
+for (const [scale, tolerance] of [[1, 0.5], [2, 0.25], [3, 0.25]] as const) {
+  for (const wide of [true, false]) {
+    test(`every element of a row's first line is centred on it, ${wide ? 'in the property column' : 'on a narrower row'}, at ${scale}x`, async ({ browser }) => {
+      const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: scale })
+      const page = await context.newPage()
+      await watchStory(page)
+      const off: string[] = []
+      // SlotGrid's list is wide enough for the property column: it has no narrower row.
+      for (const story of ONE_LINE.filter((s) => wide || s !== 'slot-grid')) {
+        await page.goto(storyPath(`screens-task-row--${story}`, 'theme:light'))
+        await page.locator('li[data-task-id]').first().waitFor()
+        // The stories' lists are 42 rem wide, so a row is just under the property column's 40 rem.
+        if (wide) await page.addStyleTag({ content: 'ul { max-width: none !important; }' })
+        await waitForStory(page)
+        off.push(...await page.evaluate(async ({ story, wide, tolerance }) => {
+          const CAP = 0.727 // the cap height of the app's font, OpenTodo Inter, in em
+          const R = (e: Element) => e.getBoundingClientRect()
+          const frame = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+          const baseline = (node: Node) => {
+            const probe = document.createElement('span')
+            probe.style.cssText = 'display:inline-block;width:0;height:0'
+            node.parentNode!.insertBefore(probe, node)
+            const y = R(probe).bottom
+            probe.remove()
+            return y
+          }
+          // Shown and not visually hidden (the assignee's name beside the avatar is read out only).
+          const shown = (e: Element) => R(e).width > 0 && e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && getComputedStyle(e).clipPath === 'none'
+          // The second line: the facts the column does not hold, and a narrower row's whole metadata line.
+          const secondLine = (e: Element) => !!e.closest(wide ? '[data-row-rest]' : '[data-row-meta]')
+          const rows = [...document.querySelectorAll('li[data-task-id]')].filter((row) =>
+            getComputedStyle(row).containerName === 'row' // not a board card
+            && (getComputedStyle(row.querySelector('[data-row-open]')!).display === 'grid') === wide)
+          const out: string[] = rows.length ? [] : [`${story}: no row to check`]
+          for (const row of rows) {
+            const title = row.querySelector('[data-row-open] [data-row-title]')!
+            const name = `${story} "${title.textContent!.slice(0, 24)}"`
+            const chip = row.querySelector('[data-row-props] [data-label-chip] .truncate')
+            if (story === 'labels-and-project' && wide && chip) {
+              const height = R(row).height
+              chip.textContent = `🏠 ${chip.textContent}`
+              await frame()
+              if (Math.abs(R(row).height - height) > 0.5) out.push(`${name}: an emoji label changes the row's height by ${(R(row).height - height).toFixed(2)} px`)
+            }
+            const walker = document.createTreeWalker(title, NodeFilter.SHOW_TEXT)
+            let first: Node | null
+            while ((first = walker.nextNode()) && !first.textContent!.trim());
+            const centre = baseline(first!) - parseFloat(getComputedStyle(first!.parentElement!).fontSize) * CAP / 2
+            const check = (what: string, y: number) => { if (Math.abs(y - centre) > tolerance) out.push(`${name}: ${what} ${(y - centre).toFixed(2)} px`) }
+            const texts = document.createTreeWalker(row, NodeFilter.SHOW_TEXT)
+            for (let n = texts.nextNode(); n; n = texts.nextNode()) {
+              const parent = n.parentElement!
+              if (!n.textContent!.trim() || title.contains(n) || parent.closest('svg, .sr-only') || secondLine(parent) || !shown(parent)) continue
+              check(`"${n.textContent!.trim().slice(0, 12)}"`, baseline(n) - parseFloat(getComputedStyle(parent).fontSize) * CAP / 2)
+            }
+            for (const e of row.querySelectorAll('svg, [data-check-mark], [data-label-chip], [data-row-cell="project"] > :not(:last-child), [data-assignee] > :first-child')) {
+              if (!shown(e) || secondLine(e) || e.closest('[data-row-expand], [data-row-grip]') || (e.tagName === 'svg' && (e.closest('[data-check-mark]') || e.parentElement!.closest('svg')))) continue
+              const b = R(e)
+              check(e.tagName === 'svg' ? `icon in ${e.parentElement!.getAttributeNames().find((a) => a.startsWith('data-')) ?? e.parentElement!.tagName}` : e.getAttributeNames().find((a) => a.startsWith('data-')) ?? e.tagName, b.top + b.height / 2)
+            }
+          }
+          return out
+        }, { story, wide, tolerance }))
+      }
+      await context.close()
+      expect(off).toEqual([])
+    })
+  }
+}

@@ -376,7 +376,7 @@ export const QuickAdd = forwardRef<HTMLTextAreaElement, {
   return (
     <form id={formId} onSubmit={submit} data-quick-add-layout={layout}>
       <div className={`relative flex items-start ${palette ? 'gap-2.5 border-b border-default px-4 py-2.5 sm:pe-11' : layout === 'sheet' ? 'gap-2 px-3 pb-2' : 'quick-add-surface gap-2'}`}>
-        {palette ? <span className={lead}><Icon name="plus" className="text-faint" /></span> : layout === 'line' && <span className={lead}><span className="text-h2 leading-none text-accent">+</span></span>}
+        {palette ? <span className={lead}><Icon name="plus" className="text-faint" /></span> : layout === 'line' && <span className={lead} data-quick-add-plus><Icon name="plus" className="text-accent" /></span>}
         {/* The recognised spans tinted behind the text (moments-and-onboarding D8, QuickAddTint). */}
         {/* The tints are the field's sizer (quick-add-notes D1): in one grid cell with the
             field, they wrap the same text and set the height, up to five lines. */}
