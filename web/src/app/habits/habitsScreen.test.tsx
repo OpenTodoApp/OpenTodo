@@ -337,7 +337,7 @@ describe('Habits off (task 3.2)', () => {
     await r.unmount()
     // The task page's repeat section has no habit section while off.
     const page = await render(<RecurrenceField task={(await db.tasks.get(read))!} />)
-    await waitFor(() => !!document.querySelector('[aria-label="Repeat rule"]'), 'the repeat field')
+    await waitFor(() => !!document.querySelector('[data-repeat-sentence]'), 'the repeat field')
     await waitFor(() => !document.querySelector('[data-habit]'), 'no habit section')
     await page.unmount()
     await completeTask(read, { today: '2026-11-11' })

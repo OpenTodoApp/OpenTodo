@@ -88,7 +88,7 @@ All nine are in the Shortcuts app, ready to use in your own shortcuts, and any o
 
 On the **Lock Screen**, Today draws your day as a dial: the tasks with a time are dots on a clock face, the next one larger, with the minutes left to it beside it or under it. Titles there are hidden while the phone is locked if you turned off **Lock Screen Widgets** under **Settings → Face ID & Passcode**.
 
-**Add task** is a button that opens quick add, for the Home Screen and the Lock Screen. On iOS 18 and later there is also an **Add task** button for Control Center, the corners of the Lock Screen and the Action Button.
+**Add task** is a button that opens quick add, for the Home Screen and the Lock Screen. On iOS 18 and later there is also an **Add task** button for Control Center, the corners of the Lock Screen and the Action Button. **Settings → Capture** in the app shows the steps to add them.
 
 **Inbox** lists the tasks in your [Inbox](process-the-inbox.md) in the current workspace the same way, with the same circles; tap outside a task to open the Inbox.
 

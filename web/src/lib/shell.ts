@@ -6,10 +6,10 @@
 // capabilities both sides know. The bridge comes from the platform port.
 import { resettable } from './moduleState'
 import { platform } from './platform'
-import type { ShellCapability, ShellCapture, ShellFocus, ShellGeofencePayload, ShellHaptic, ShellLocationPermission, ShellPermission, ShellQuickAddRequest, ShellQuickAddState, ShellReminder, ShellReminderWithdrawal, ShellSystemBars, ShellWidgetData, ShellWidgetSlice } from '../generated/bridge'
+import type { ShellCapability, ShellCapture, ShellFocus, ShellGeofencePayload, ShellHaptic, ShellLocationPermission, ShellPermission, ShellPlace, ShellQuickAddRequest, ShellQuickAddState, ShellReminder, ShellReminderWithdrawal, ShellSystemBars, ShellWidgetData, ShellWidgetSlice } from '../generated/bridge'
 
 // The payload types come from the bridge contract (mobile/contract/schema, bridge-contract D2).
-export type { ShellCapability, ShellCapture, ShellFocus, ShellGeofence, ShellGeofencePayload, ShellHaptic, ShellLocationPermission, ShellPermission, ShellPushError, ShellPushState, ShellPushSubscription, ShellQuickAddRequest, ShellQuickAddState, ShellReminder, ShellReminderWithdrawal, ShellSystemBars, ShellWidgetData } from '../generated/bridge'
+export type { ShellCapability, ShellCapture, ShellFocus, ShellGeofence, ShellGeofencePayload, ShellHaptic, ShellLocationPermission, ShellPermission, ShellPlace, ShellPushError, ShellPushState, ShellPushSubscription, ShellQuickAddRequest, ShellQuickAddState, ShellReminder, ShellReminderWithdrawal, ShellSystemBars, ShellWidgetData } from '../generated/bridge'
 
 /** What a widget row may carry besides its own fields: its deadline and subtask progress. */
 export type ShellWidgetDetails = Pick<import('../generated/bridge').ShellWidgetTodayRow, 'deadline' | 'subtasks'>
@@ -117,6 +117,11 @@ export interface OpenTodoShell {
    */
   quickAddNotification?(json: string): Promise<string> | string
   /**
+   * fastest-capture D3: asks the system to add a `ShellPlace`, the quick settings tile
+   * (`add-tile`) or the home screen widget (`add-widget`); answers a `ShellPlaced`.
+   */
+  addToPhone?(place: ShellPlace): Promise<string> | string
+  /**
    * android-app-lock D1: `on` turns this phone's app lock on (the shell asks for a
    * fingerprint or the screen lock first), `off` turns it off, nothing reads it.
    * Answers the state after it, `on` or `off`.
@@ -166,6 +171,13 @@ export async function quickAddNotification(req: ShellQuickAddRequest): Promise<S
   if (!s || !has('quick-add-notification') || !s.quickAddNotification) return null
   const out = await s.quickAddNotification(JSON.stringify(req))
   return out === 'on' || out === 'denied' ? out : 'off'
+}
+
+/** Asks the system to add the tile or the widget, in a shell that lists it; whether it was added. */
+export async function addToPhone(place: ShellPlace): Promise<boolean> {
+  const s = shell()
+  if (!s || !has(place === 'tile' ? 'add-tile' : 'add-widget') || !s.addToPhone) return false
+  return (await s.addToPhone(place)) === 'added'
 }
 
 /** What the shell is handed when no session runs (sign-out, lock, nothing stored). */

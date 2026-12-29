@@ -205,6 +205,9 @@ const (
 	kPersonDetails
 	// kCircleRule says who is in a circle by themselves (people-smart D1).
 	kCircleRule
+	// kPersonPicture is a person's photo or the picture on top of their page
+	// (person-pictures D1): "", a small JPEG or WebP data URL, or ciphertext.
+	kPersonPicture
 )
 
 // MaxObjectiveTitle is the longest objective title in characters (plan-objectives D2).
@@ -273,6 +276,7 @@ var kindChecks = map[kind]func(raw json.RawMessage) error{
 	kPersonDates:     checkPersonDates,
 	kPersonDetails:   checkPersonDetails,
 	kCircleRule:      checkCircleRule,
+	kPersonPicture:   checkPersonPicture,
 }
 
 // MinReminderRepeat and MaxReminderRepeat bound a repeating reminder's interval
