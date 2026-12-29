@@ -310,7 +310,9 @@ func (fp *foreignPlan) resolve(i int) {
 	res.Outcome = OutcomeCreate
 	tp.entityID = id
 	fp.taskChanges[i] = &change{entity: KindTask, id: id, fields: fields, created: true, sourceID: row.SourceID}
-	fp.reminderChanges[i] = append(pl.reminders(id, due, row.Reminders, res), pl.links(id, row.Links, res)...)
+	reminders := pl.reminders(id, due, row.Reminders, res)
+	reminders = append(reminders, pl.defaultReminder(id, fields, reminders)...)
+	fp.reminderChanges[i] = append(reminders, pl.links(id, row.Links, res)...)
 	fp.reminderChanges[i] = append(fp.reminderChanges[i], pl.timeEntries(id, row.TimeEntries, res)...)
 	fp.reminderChanges[i] = append(fp.reminderChanges[i], pl.fileAttachments(id, row.Files, res)...)
 	pl.commitComments(comments)
