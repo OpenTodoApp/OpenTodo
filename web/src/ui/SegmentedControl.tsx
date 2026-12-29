@@ -5,9 +5,10 @@
 // equal columns as wide as the longest label (a grid, not flex-1 items, which split
 // the room evenly and cut the longer label even with room to spare); they truncate
 // only when the row itself has no more room. With `labels="selected"` (habits-space D1)
-// every option has an icon: the unselected ones are squares named in their tooltip,
-// the selected one takes the rest of the row with its icon and name.
-import { useRef, type KeyboardEvent } from 'react'
+// every option has an icon: the unselected ones are 44 px wide (an easier target, #3834), named in their tooltip,
+// the selected one takes the rest of the row with its icon and name, or only its icon
+// when the name would be cut (five spaces in a narrow sidebar, space-switch-keys D2).
+import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { selectionHaptic, useTouchPress } from './touchPress'
 import { inlineKey } from '../lib/direction'
 import { Icon, type IconName } from './Icon'
@@ -22,6 +23,8 @@ export interface SegmentOption<T extends string> {
   count?: number
   /** The accessible name when it says more than the label ("Comments, 4 comments"). */
   name?: string
+  /** With `labels="selected"`: the keys that choose it, named in its tooltip (space-switch-keys D1). */
+  shortcut?: string
 }
 
 export interface SegmentedControlProps<T extends string> {
@@ -51,6 +54,7 @@ export interface SegmentedControlProps<T extends string> {
 export function SegmentedControl<T extends string>({ options, value, onChange, label, disabled = false, wrap = false, fill = false, labels = 'all', className = '', ...hooks }: SegmentedControlProps<T>) {
   const press = useTouchPress()
   const refs = useRef<Record<string, HTMLButtonElement | null>>({})
+  const fits = useSelectedLabelFits(labels === 'selected', value)
   // With no option chosen (a value outside the options), the first one takes Tab.
   const none = !options.some((o) => o.id === value)
   const move = (e: KeyboardEvent) => {
@@ -65,19 +69,20 @@ export function SegmentedControl<T extends string>({ options, value, onChange, l
   }
   if (labels === 'selected') {
     return (
-      <div {...hooks} role="radiogroup" aria-label={label} aria-disabled={disabled || undefined} onKeyDown={disabled ? undefined : move} data-labels="selected"
-        className={`flex max-w-full rounded-control border border-default bg-sunken p-0.5 ${className}`}>
+      <div {...hooks} ref={fits.group} role="radiogroup" aria-label={label} aria-disabled={disabled || undefined} onKeyDown={disabled ? undefined : move} data-labels="selected"
+        className={`relative flex max-w-full rounded-control border border-default bg-sunken p-0.5 ${className}`}>
         {options.map((o, i) => {
           const on = o.id === value
           return (
-            <Tooltip key={o.id} label={o.label}>
+            <Tooltip key={o.id} label={o.label} shortcut={o.shortcut}>
               <button ref={(el) => { refs.current[o.id] = el }} type="button" role="radio" aria-checked={on} aria-label={o.label} tabIndex={on || (none && i === 0) ? 0 : -1} disabled={disabled}
                 data-segment={o.id} onPointerDown={press.down} onClick={() => { const touch = press.byTouch(); if (on) return; if (touch) selectionHaptic(); onChange(o.id) }}
-                className={`touch-target flex min-h-6 min-w-7 items-center justify-center gap-1.5 rounded-chip py-0.5 text-meta font-medium outline-none
+                className={`touch-target flex min-h-6 items-center justify-center gap-1.5 rounded-chip py-0.5 text-meta font-medium outline-none
                   transition-[flex-grow,background-color,color,box-shadow] duration-(--duration-ui) focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed
-                  ${on ? 'min-w-0 grow px-2.5 bg-surface text-strong shadow-1 forced-colors:border forced-colors:border-[Highlight]' : 'shrink-0 grow-0 px-0 text-muted pointer-fine:hover:text-default'}`}>
+                  ${on ? 'min-w-0 grow px-2.5 bg-surface text-strong shadow-1 forced-colors:border forced-colors:border-[Highlight]' : 'min-w-11 shrink-0 grow-0 px-0 text-muted pointer-fine:hover:text-default'}`}>
                 {o.icon && <Icon name={o.icon} />}
-                {on && <span className="min-w-0 truncate" aria-hidden data-segment-label>{o.label}</span>}
+                {on && fits.shown && <span className="min-w-0 truncate" aria-hidden data-segment-label>{o.label}</span>}
+                {on && <span ref={fits.measure} className="invisible absolute whitespace-nowrap" aria-hidden>{o.label}</span>}
               </button>
             </Tooltip>
           )
@@ -103,4 +108,37 @@ export function SegmentedControl<T extends string>({ options, value, onChange, l
       })}
     </div>
   )
+}
+
+/** Room for the selected option's name: the row's width less the other options, its icon and padding. */
+const SELECTED_CHROME = 16 + 6 + 20
+
+/**
+ * Whether the selected option's name fits beside its icon without being cut
+ * (space-switch-keys D2): measured against a hidden copy of the name, again as the row
+ * resizes. Until there is a layout (tests, the first paint) the name is shown.
+ */
+function useSelectedLabelFits(active: boolean, value: string) {
+  const group = useRef<HTMLDivElement | null>(null)
+  const measure = useRef<HTMLSpanElement | null>(null)
+  const [shown, setShown] = useState(true)
+  useLayoutEffect(() => {
+    const row = group.current
+    if (!active || !row) return
+    const check = () => {
+      const name = measure.current?.offsetWidth ?? 0
+      const style = getComputedStyle(row)
+      const inner = row.clientWidth - parseFloat(style.paddingLeft || '0') - parseFloat(style.paddingRight || '0')
+      if (!name || !inner) { setShown(true); return }
+      let others = 0
+      for (const b of row.querySelectorAll<HTMLElement>('[role="radio"][aria-checked="false"]')) others += b.offsetWidth
+      setShown(inner - others >= name + SELECTED_CHROME)
+    }
+    check()
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(check)
+    ro.observe(row)
+    return () => ro.disconnect()
+  }, [active, value])
+  return { group, measure, shown }
 }

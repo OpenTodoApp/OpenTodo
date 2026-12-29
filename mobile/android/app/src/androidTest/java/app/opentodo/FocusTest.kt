@@ -97,6 +97,27 @@ class FocusTest {
         assertEquals(context.getString(R.string.focus_generic), end!!.notification.publicVersion.extras.getString(Notification.EXTRA_TITLE))
     }
 
+    /** encrypted-reminder-titles D6: locking takes a shown end away, and an end owed after the lock has no title. */
+    @Test fun lockingTheAccountLeavesNoTitleInTheEnd() {
+        fun lock(locked: Boolean) = WidgetStore.publish(context, "{\"updatedAt\":1,\"locked\":$locked,\"count\":0,\"tasks\":[]}")
+        fun endNow(): StatusBarNotification {
+            Prefs(context).focus = running(-1_000)
+            Focus.publish(context, """{"v":1,"state":"none"}""")
+            var end: StatusBarNotification? = null
+            waitUntil("the session-end notification", 10_000) { end = shown(Focus.END_ID); end != null }
+            return end!!
+        }
+        try {
+            lock(false)
+            assertEquals("Write the report", endNow().notification.extras.getCharSequence(Notification.EXTRA_TEXT).toString())
+            lock(true)
+            waitUntil("the session-end notification to close", 10_000) { shown(Focus.END_ID) == null }
+            assertNull(endNow().notification.extras.getCharSequence(Notification.EXTRA_TEXT))
+        } finally {
+            WidgetStore.clear(context)
+        }
+    }
+
     @Test fun pauseActsOnlyWithTheSessionsToken() {
         Focus.publish(context, running(25 * 60_000L))
         val token = Prefs(context).focusToken

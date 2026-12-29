@@ -178,6 +178,27 @@ class FrameTest {
         second.close()
     }
 
+    @Test fun aColdTaskLinkStartsWithoutRestoringTheLastList() {
+        val (first, web) = open()
+        web.navigated("/today", 0, "replace")
+        web.event("ready", "null")
+        Thread.sleep(1_000)
+        first.moveToState(Lifecycle.State.CREATED)
+        waitUntil("the list kept") { coldFile.exists() && Prefs(context).frameColdServer == server.origin }
+        first.close()
+
+        server.rootPage = FrameTestPage.WAITING
+        val link = app.opentodo.WidgetStore.openIntent(context, "/today?task=one")
+        val second = ActivityScenario.launch<MainActivity>(link)
+        server.waitForPath("/today?task=one")
+        waitUntil("the first frame") { var drawn: Boolean? = null; second.onActivity { drawn = it.webAtFirstFrame }; drawn != null }
+        second.onActivity {
+            assertEquals("the requested page starts before the first frame", true, it.webAtFirstFrame)
+            assertFalse(it.nativeFrame()!!.coldShowing)
+        }
+        second.close()
+    }
+
     /** native-lists-polish 3.1: the launch's picture never stays over a page that went to another screen (OnePlus 6). */
     @Test fun aColdStartPictureGoesWhenThePageMovesOn() {
         val (first, web) = open()

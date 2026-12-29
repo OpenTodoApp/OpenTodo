@@ -496,7 +496,7 @@ function haptics() {
 function capabilities() {
   const visibleOnly = ['share', 'links', 'obsidian-links', 'app-links', 'system-bars', 'microphone', 'files', 'haptics', 'completion-sound', 'alarm-settings', 'urgent-alarms', 'first-paint', 'focus', 'quick-add-notification', 'surfaces', 'frame', 'root-back', 'battery-settings']
   const backgroundOnly = ['background']
-  const both = ['reminders', 'widgets', 'push']
+  const both = ['reminders', 'widgets', 'workspace-lists', 'push']
   const called: string[] = []
   const bridge = (caps: string[]): OpenTodoShell => ({ bridge: 1, platform: 'android', app: '1.6.0', capabilities: caps, openAlarmSettings: () => void called.push('openAlarmSettings'), allowUrgentAlarms: () => void called.push('allowUrgentAlarms'), backgroundDone: () => void called.push('backgroundDone') })
   // Each method is called only where its capability is listed.

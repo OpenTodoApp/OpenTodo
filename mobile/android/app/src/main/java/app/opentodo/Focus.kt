@@ -73,6 +73,9 @@ object Focus {
         Prefs(context).focusToken = null
     }
 
+    /** The account was locked: a shown "Session done" can name its task (encrypted-reminder-titles D6). */
+    fun withdrawEnd(context: Context) = NotificationManagerCompat.from(context).cancel(END_ID)
+
     private fun newToken(): String = ByteArray(16).also { random.nextBytes(it) }.joinToString("") { "%02x".format(it) }
 
     /** What an `opentodo-open:` intent may load (FocusModel.authorize against the stored session). */
@@ -156,7 +159,8 @@ object Focus {
         val n = NotificationCompat.Builder(context, Notifier.CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(context.getString(if (model.phase == FocusModel.Phase.BREAK) R.string.focus_break_over else R.string.focus_done))
-            .apply { model.title?.let { setContentText(it) } }
+            // The end can be owed by the publication that follows a lock: then without the title.
+            .apply { model.title?.takeUnless { WidgetStore.locked(context) }?.let { setContentText(it) } }
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setPublicVersion(publicVersion(context, Notifier.CHANNEL, context.getString(R.string.focus_generic)))
             .setWhen(at).setShowWhen(true)

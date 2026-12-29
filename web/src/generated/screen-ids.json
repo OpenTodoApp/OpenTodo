@@ -70,6 +70,8 @@
   "settings/sso",
   "settings/start-view",
   "settings/tasks",
+  "settings/today",
+  "settings/today-limit",
   "settings/tokens",
   "settings/users",
   "settings/voice",

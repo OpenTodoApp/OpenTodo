@@ -34,6 +34,13 @@ describe('orbit (people-orbit D2)', () => {
     expect(Math.atan2(far.y - 500, far.x - 500)).toBeCloseTo(Math.atan2(near.y - 500, near.x - 500))
   })
 
+  it('spreads a few people around the user instead of on one side', () => {
+    const angles = stars([...crowd(2, 'week'), ...crowd(2, 'month').map((p) => ({ ...p, id: `m${p.id}` }))]).map((s) => Math.atan2(s.y - 500, s.x - 500)).sort((a, b) => a - b)
+    const widest = Math.max(...angles.map((a, i) => (i ? a - angles[i - 1] : a + 2 * Math.PI - angles[angles.length - 1])))
+    expect(angles).toHaveLength(4)
+    expect(widest).toBeLessThan(Math.PI)
+  })
+
   it.each([[1, room], [12, room], [300, room], [300, { face: 100, label: 160 }]])('covers no face with %i on every ring', (n, r) => {
     const people = ['week', 'month', 'season', 'year'].flatMap((id) => crowd(n, id).map((p) => ({ ...p, id: `${id}${p.id}` })))
     const all = stars(people, r)

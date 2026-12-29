@@ -1,0 +1,1 @@
+- **iPhone: Upcoming scrolls back to the top in one go.** The pinned week strip now lies over the list instead of changing its top inset, which made the list bounce back near the top (#3939).

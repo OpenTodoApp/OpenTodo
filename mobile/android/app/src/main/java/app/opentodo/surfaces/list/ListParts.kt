@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
@@ -88,7 +89,7 @@ internal fun WeekStrip(
                     val on = d.id == picked
                     val choosable = has || nothing != null
                     Column(
-                        Modifier.width(44.dp).clip(RoundedCornerShape(Tokens.Radius.CONTROL.dp))
+                        Modifier.widthIn(min = 44.dp).clip(RoundedCornerShape(Tokens.Radius.CONTROL.dp))
                             .let { if (choosable) it.clickable(remember { MutableInteractionSource() }, kit.ripple, role = Role.Button) { onDay(d) } else it }
                             .clearAndSetSemantics {
                                 contentDescription = d.a11y
@@ -102,8 +103,10 @@ internal fun WeekStrip(
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         BasicText(d.label.uppercase(), style = kit.text(Tokens.Type.HINT, if (on) "accent" else "muted").copy(fontWeight = FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Clip)
+                        // A circle that grows into a capsule for a longer day name, such as "21日" (#3940).
                         Box(
-                            Modifier.size(36.dp).clip(CircleShape).background(if (on) kit.color("accent") else Color.Transparent),
+                            Modifier.heightIn(min = 36.dp).widthIn(min = 36.dp).clip(CircleShape)
+                                .background(if (on) kit.color("accent") else Color.Transparent).padding(horizontal = 4.dp),
                             contentAlignment = Alignment.Center,
                         ) {
                             BasicText(d.day, style = kit.text(Tokens.Type.TITLE, if (on) "onAccent" else if (has) "textStrong" else "faint").copy(fontFeatureSettings = "tnum"), maxLines = 1)

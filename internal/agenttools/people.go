@@ -76,20 +76,28 @@ func personProps(extra map[string]any) map[string]any {
 		"every_days": map[string]any{"type": []string{"integer", "null"}, "minimum": 0, "maximum": persons.MaxEvery,
 			"description": "How often the user wants to hear from them, in days, whatever their circles say: 0 for never, null to go by the shortest rhythm of their circles."},
 		"quiet_until": map[string]any{"type": []string{"string", "null"}, "description": "A pause: nothing says it is time to hear from them before this day, YYYY-MM-DD; null ends it."},
+		"archived":    map[string]any{"type": "boolean", "description": "Out of the lists, with everything kept; false brings them back."},
+		"died_on":     map[string]any{"type": "string", "maxLength": 10, "description": "The day (YYYY-MM-DD) or year they died, yes when it is not known, empty while they live. Their days then stop coming round. Only when the user says so."},
 		"pinned":      map[string]any{"type": "boolean", "description": "At the top of People."},
 	}
 	maps.Copy(out, extra)
 	return out
 }
 
+// remindProp sets a reminder of one of their days.
+var remindProp = object([]string{"days_before"}, map[string]any{
+	"label":       map[string]any{"type": "string", "maxLength": opsync.MaxPersonWayLabel, "description": "The label of the day; left out for the birthday."},
+	"days_before": map[string]any{"type": "integer", "minimum": 0, "maximum": persons.MaxDaysBefore, "description": "How many days before the day the reminder comes; 0 on the day."},
+})
+
 const maxPersonText = 10_000
 
 var personIDProp = map[string]any{"type": "string", "description": "Person id (see list_people)."}
 
-var personContent = []string{"name", "nickname", "ways", "about", "remember", "dates", "gifts", "lives_in", "timezone", "details"}
+var personContent = []string{"name", "nickname", "ways", "about", "remember", "dates", "gifts", "lives_in", "timezone", "details", "died_on"}
 
 // personPlain are the fields a call may write that are not the user's own words.
-var personPlain = []string{"pinned", "circle_ids", "heard_on", "every_days", "quiet_until"}
+var personPlain = []string{"pinned", "circle_ids", "heard_on", "every_days", "quiet_until", "archived"}
 
 func init() {
 	register(tool{
@@ -98,6 +106,7 @@ func init() {
 			object(nil, map[string]any{
 				"query":        map[string]any{"type": "string", "maxLength": 200, "description": "Only people whose name or nickname holds these words, whatever their case."},
 				"to_hear_from": map[string]any{"type": "boolean", "description": "Only the people it is time to hear from, the longest over their rhythm first."},
+				"archived":     map[string]any{"type": "boolean", "description": "Only the archived people, who are in no other list."},
 				"maybe_same":   map[string]any{"type": "boolean", "description": "Also give maybe_same: the pairs of saved people who may be one and the same."},
 			})),
 		read: (*Registry).listPeople,
@@ -114,14 +123,14 @@ func init() {
 	}, plan: (*Registry).planCreatePerson})
 	register(tool{def: func(Caller) Definition {
 		return writeDef("update_person", "Update a person", "Change what is kept about a person; what is not given stays."+personNote,
-			object([]string{"id"}, personProps(map[string]any{"id": personIDProp})), false, true, personContent, false)
+			object([]string{"id"}, personProps(map[string]any{"id": personIDProp, "remind": remindProp})), false, true, append([]string{"remind"}, personContent...), false)
 	}, plan: (*Registry).planUpdatePerson})
 	register(tool{def: func(Caller) Definition {
 		return writeDef("link_task_to_person", "Link a task to a person",
-			"Put a task in a person's group, or take it off them. waiting makes the task wait on them, which also removes its assignees; talk and about leave the task as it is."+personNote,
+			"Put a task in a person's group, or take it off them. waiting makes the task wait on them, which also removes its assignees; the others leave the task as it is. lent is something of the user's they have, borrowed something of theirs; completing the task says it is back."+personNote,
 			object([]string{"task_id", "person_id", "group"}, map[string]any{
 				"task_id": map[string]any{"type": "string", "description": "Task id."}, "person_id": personIDProp,
-				"group": map[string]any{"type": "string", "enum": []string{"waiting", "talk", "about", "none"}, "description": "none takes the task off the person."},
+				"group": map[string]any{"type": "string", "enum": []string{"waiting", "talk", "about", "lent", "borrowed", "none"}, "description": "none takes the task off the person."},
 			}), false, true, nil, false)
 	}, plan: (*Registry).planLinkPerson})
 	register(tool{def: func(Caller) Definition {
@@ -146,6 +155,7 @@ type personText struct {
 	About    string            `json:"about,omitempty"`
 	Remember string            `json:"remember,omitempty"`
 	Dates    []personDay       `json:"dates,omitempty"`
+	Died     string            `json:"died_on,omitempty"`
 	Gifts    string            `json:"gifts,omitempty"`
 	LivesIn  string            `json:"lives_in,omitempty"`
 	Details  []json.RawMessage `json:"details,omitempty"`
@@ -172,8 +182,9 @@ func tiesOut(ties []persons.Tie, hidden bool) []tieOut {
 // personDay is a day of a person's with the next time it comes round.
 type personDay struct {
 	opsync.PersonDate
-	Next  string `json:"next"`
-	Days  int    `json:"in_days"`
+	// Next and Days are left out when the day no longer comes round.
+	Next  string `json:"next,omitempty"`
+	Days  *int   `json:"in_days,omitempty"`
 	Years int    `json:"years,omitempty"`
 }
 
@@ -182,12 +193,15 @@ type circleOut struct {
 	ID        string         `json:"id"`
 	Every     float64        `json:"every_days"`
 	Untrusted map[string]any `json:"untrusted_text"`
+	// PersonIDs are who a circle that fills itself holds now; nobody is put in one.
+	PersonIDs []string `json:"person_ids,omitempty"`
 }
 
 type personOut struct {
 	ID        string         `json:"id"`
 	Untrusted personText     `json:"untrusted_text"`
 	Pinned    bool           `json:"pinned"`
+	Archived  bool           `json:"archived,omitempty"`
 	Open      map[string]int `json:"open_tasks"`
 	Circles   []string       `json:"circle_ids"`
 	HeardOn   *string        `json:"heard_on"`
@@ -201,8 +215,11 @@ type personOut struct {
 // assistant may see, and who is due.
 type touch struct {
 	today   string
+	zone    *time.Location
 	circles []opsync.Entity
-	due     []persons.Due
+	// smart are the circles that fill themselves, whoever is in them.
+	smart []opsync.Entity
+	due   []persons.Due
 }
 
 func (r *Registry) touch(ctx context.Context, userID string, b *persons.Book) (touch, error) {
@@ -221,31 +238,53 @@ func (r *Registry) touch(ctx context.Context, userID string, b *persons.Book) (t
 	}
 	for _, c := range persons.Circles(rows) {
 		// An empty circle is left out too: hidden people may have been in it.
-		if seen[c.String("id")] {
+		if persons.Smart(c) {
+			t.smart = append(t.smart, c)
+		} else if seen[c.String("id")] {
 			t.circles = append(t.circles, c)
 		}
 	}
-	zone := time.UTC
+	t.zone = time.UTC
 	if r.userZone != nil {
 		if z := r.userZone(ctx, userID); z != nil {
-			zone = z
+			t.zone = z
 		}
 	}
-	t.due = persons.HearFrom(b.People, t.circles, t.today, zone)
+	t.due = persons.HearFrom(b.People, t.circles, t.today, t.zone)
 	return t, nil
 }
 
 func (t touch) out() []circleOut {
 	out := []circleOut{}
 	for _, c := range t.circles[:min(len(t.circles), MaxItems)] {
-		out = append(out, circleOut{c.String("id"), c.Number("every"), map[string]any{"name": c.String("name")}})
+		out = append(out, circleOut{ID: c.String("id"), Every: c.Number("every"), Untrusted: map[string]any{"name": c.String("name")}})
+	}
+	return out
+}
+
+// filled are the circles that fill themselves with somebody an assistant may
+// see, each with who that is; one with nobody else is not named.
+func (t touch) filled(people []opsync.Entity, open map[string]persons.Open) []circleOut {
+	around := persons.Around{Circles: t.circles, Today: t.today, Zone: t.zone, Open: func(id string) (persons.Open, error) { return open[id], nil }}
+	seen := slices.DeleteFunc(slices.Clone(people), func(p opsync.Entity) bool { return p.Bool("private") })
+	var out []circleOut
+	for _, c := range t.smart[:min(len(t.smart), MaxItems)] {
+		in, _ := around.Members(c, seen)
+		if len(in) == 0 {
+			continue
+		}
+		row := circleOut{ID: c.String("id"), Untrusted: map[string]any{"name": c.String("name"), "rule": json.RawMessage(c.String("rule"))}}
+		for _, p := range in[:min(len(in), MaxItems)] {
+			row.PersonIDs = append(row.PersonIDs, p.String("id"))
+		}
+		out = append(out, row)
 	}
 	return out
 }
 
 func personRow(p opsync.Entity, open persons.Open, t touch, whole bool) personOut {
-	out := personOut{ID: p.String("id"), Pinned: p.Bool("pinned"), Open: map[string]int{},
-		Untrusted: personText{Name: p.String("name"), Nickname: p.String("nickname")}}
+	out := personOut{ID: p.String("id"), Pinned: p.Bool("pinned"), Archived: p.Bool("archived"), Open: map[string]int{},
+		Untrusted: personText{Name: p.String("name"), Nickname: p.String("nickname"), Died: p.String("died_on")}}
 	for _, role := range persons.Roles {
 		out.Open[string(role)] = len(open[role])
 	}
@@ -265,8 +304,11 @@ func personRow(p opsync.Entity, open persons.Open, t touch, whole bool) personOu
 	}
 	out.Due = slices.ContainsFunc(t.due, func(d persons.Due) bool { return d.Person.String("id") == out.ID })
 	for _, n := range persons.NextDates(p, t.today) {
-		if whole || n.In <= persons.SoonDays {
-			out.Untrusted.Dates = append(out.Untrusted.Dates, personDay{n.PersonDate, n.On, n.In, n.Years})
+		switch {
+		case !persons.Away(p) && (whole || n.In <= persons.SoonDays):
+			out.Untrusted.Dates = append(out.Untrusted.Dates, personDay{n.PersonDate, n.On, &n.In, n.Years})
+		case whole:
+			out.Untrusted.Dates = append(out.Untrusted.Dates, personDay{PersonDate: n.PersonDate})
 		}
 	}
 	if whole {
@@ -341,6 +383,10 @@ func (r *Registry) listPeople(ctx context.Context, userID string, a args) (map[s
 	if err != nil {
 		return nil, err
 	}
+	archived, err := a.boolean("archived")
+	if err != nil {
+		return nil, err
+	}
 	same, err := a.boolean("maybe_same")
 	if err != nil {
 		return nil, err
@@ -368,7 +414,7 @@ func (r *Registry) listPeople(ctx context.Context, userID string, a args) (map[s
 	q := strings.ToLower(strings.TrimSpace(query))
 	out := []personOut{}
 	for _, p := range people {
-		if p.Bool("private") || !strings.Contains(strings.ToLower(p.String("name")+"\n"+p.String("nickname")), q) {
+		if p.Bool("private") || p.Bool("archived") != archived || !strings.Contains(strings.ToLower(p.String("name")+"\n"+p.String("nickname")), q) {
 			continue
 		}
 		out = append(out, personRow(p, open[p.String("id")], t, false))
@@ -377,7 +423,7 @@ func (r *Registry) listPeople(ctx context.Context, userID string, a args) (map[s
 	if total > MaxItems {
 		out = out[:MaxItems]
 	}
-	res := map[string]any{"people": out, "circles": t.out(), "total": total, "today": t.today, "server_time": r.serverTime()}
+	res := map[string]any{"people": out, "circles": append(t.out(), t.filled(b.People, open)...), "total": total, "today": t.today, "server_time": r.serverTime()}
 	if same {
 		res["maybe_same"] = maybeSame(b)
 	}
@@ -503,6 +549,16 @@ func (a args) personPatch(today string) (map[string]json.RawMessage, error) {
 			patch["heard_on"] = nullRaw
 		}
 	}
+	if v, has := a["archived"]; has {
+		patch["archived"] = v
+	}
+	if v, has := a["died_on"]; has {
+		var on string
+		if json.Unmarshal(v, &on) != nil || !persons.DiedOK(on) {
+			return nil, argErr("died_on: must be a day as YYYY-MM-DD, a year, yes, or empty")
+		}
+		patch["died_on"] = v
+	}
 	if v, has := a["every_days"]; has {
 		var days *float64
 		if json.Unmarshal(v, &days) != nil || days != nil && !persons.EveryOK(*days) {
@@ -590,7 +646,7 @@ func (r *Registry) planCreatePerson(ctx context.Context, c Caller, a args, _ Cha
 }
 
 func (r *Registry) planUpdatePerson(ctx context.Context, c Caller, a args, _ ChangeSet) (Plan, error) {
-	if err := a.only("", slices.Concat([]string{"id"}, personPlain, personContent)...); err != nil {
+	if err := a.only("", slices.Concat([]string{"id", "remind"}, personPlain, personContent)...); err != nil {
 		return Plan{}, err
 	}
 	id, err := a.str("id")
@@ -601,7 +657,11 @@ func (r *Registry) planUpdatePerson(ctx context.Context, c Caller, a args, _ Cha
 	if err != nil {
 		return Plan{}, err
 	}
-	if len(patch) == 0 {
+	label, days, remind, err := a.remindArg()
+	if err != nil {
+		return Plan{}, err
+	}
+	if len(patch) == 0 && !remind {
 		return Plan{}, argErr("nothing to change: give at least one field of the person")
 	}
 	b, err := r.book(ctx, c.UserID)
@@ -620,11 +680,24 @@ func (r *Registry) planUpdatePerson(ctx context.Context, c Caller, a args, _ Cha
 			delete(patch, f)
 		}
 	}
-	if len(patch) == 0 {
+	var cs ChangeSet
+	if len(patch) > 0 {
+		cs = ChangeSet{{Entity: "person", EntityID: id, Patch: patch, Base: base(p, patch)}}
+	}
+	if remind {
+		// As they are after this call: a birthday and its reminder may come together.
+		after := maps.Clone(p)
+		maps.Copy(after, patch)
+		more, err := r.planDay(ctx, c, b, after, label, days)
+		if err != nil {
+			return Plan{}, err
+		}
+		cs = append(cs, more...)
+	}
+	if len(cs) == 0 {
 		return Plan{Result: result("update_person", []map[string]any{{"id": id, "status": "unchanged"}}, 0)}, nil
 	}
-	return Plan{Result: result("update_person", []map[string]any{{"id": id, "status": "updated"}}, 1), Count: 1,
-		Changes: ChangeSet{{Entity: "person", EntityID: id, Patch: patch, Base: base(p, patch)}}}, nil
+	return Plan{Result: result("update_person", []map[string]any{{"id": id, "status": "updated"}}, 1), Count: 1, Changes: cs}, nil
 }
 
 func (r *Registry) planLinkPerson(ctx context.Context, c Caller, a args, _ ChangeSet) (Plan, error) {
@@ -657,11 +730,11 @@ func (r *Registry) planLinkPerson(ctx context.Context, c Caller, a args, _ Chang
 func (r *Registry) planLink(ctx context.Context, c Caller, b *persons.Book, taskID, person, group string) (Plan, error) {
 	role := persons.Role(group)
 	switch role {
-	case persons.Waiting, persons.Talk, persons.About:
+	case persons.Waiting, persons.Talk, persons.About, persons.Lent, persons.Borrowed:
 	case "none":
 		role = ""
 	default:
-		return Plan{}, argErr("group: must be waiting, talk, about or none")
+		return Plan{}, argErr("group: must be waiting, talk, about, lent, borrowed or none")
 	}
 	snap, err := r.load(ctx, c.UserID)
 	if err != nil {

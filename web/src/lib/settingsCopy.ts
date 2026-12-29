@@ -85,10 +85,16 @@ export const SETTINGS_COPY = {
     },
     rows: {
       guide: { label: msg('Setup'), description: msg('Welcome, how you work, a start and your features.') },
-      // Today's focus style and Bento order (bento-daily-check D4): synced user_prefs, as in the Daily check's menu.
+      features: { label: msg('Features'), description: msg('Turn optional features such as Habits, Time sectors and Billing on or off.') },
+    },
+  },
+  // Today's focus style and Bento order (bento-daily-check D4): synced user_prefs, as in the Daily check's menu; on the Today page since settings-see-and-try.
+  'daily-focus': {
+    title: msg('Today’s focus'),
+    icon: 'star',
+    rows: {
       focus: { label: msg('Daily focus'), description: msg('Three tasks of any size, or a Bento: one Large, one Medium and one Small.') },
       order: { label: msg('Order'), description: msg('Frog does the Large task first; Summit warms up with the Medium one.') },
-      features: { label: msg('Features'), description: msg('Turn optional features such as Habits, Time sectors and Billing on or off.') },
     },
   },
   features: {
@@ -655,7 +661,7 @@ export const SETTINGS_COPY = {
     rows: {
       server: {
         label: msg('On this server'),
-        description: { owner: msg('Let calendar apps sync with this server.'), member: msg('Ask the server owner to turn it on.') },
+        description: { owner: msg('Let calendar and contacts apps sync with this server.'), member: msg('Ask the server owner to turn it on.') },
       },
       address: { label: msg('Server address') },
       user: { label: msg('User name'), description: msg('Sign in with an app password, never your account password.') },
@@ -784,7 +790,7 @@ export const SETTINGS_COPY = {
   },
   // keep-open-subtasks D1: what completing a parent does to its open subtasks.
   tasks: {
-    title: msg('Tasks'),
+    title: msg('Completing tasks'),
     icon: 'list-checks',
     learnMore: 'settings/tasks',
     rows: {
@@ -1211,8 +1217,31 @@ export function pickText(text: CopyText | undefined, variant: string | undefined
 
 const entry = (id: SettingsCopyId): CardCopyEntry => SETTINGS_COPY[id]
 
+/**
+ * Which lines still show on the page (settings-see-and-try D4): a row's line on Features,
+ * the About page's, a line that changes with state, the few that say what a choice costs
+ * or where data goes, and a card's line where it leads a page the card is alone on.
+ * Every other line stays in the table for the settings search (its matches and the line
+ * under each result) but not on the page: the label, a choice's own words and the page's
+ * scope say it.
+ */
+export const SHOWN_CARDS: ReadonlySet<string> = new Set(['features', 'about', 'about-news', 'about-support'])
+export const SHOWN_LINES: ReadonlySet<string> = new Set([
+  'profile.picture', 'session.device', 'session.everywhere', 'password', 'location-reminders',
+  'workspace-danger.transfer', 'workspace-danger.delete', 'workspace-danger.leave',
+  'e2ee', 'email-inbox.address', 'backup-download.archive', 'server-archive.archive', 'outgoing-email.server',
+  // encrypted-reminder-titles: turning it on shows names an encrypted account keeps hidden.
+  'notifications.shellEncryptedTitles',
+  // A rule the label cannot carry.
+  'date-time.dayStart',
+])
+export function lineShown(id: string, row?: string, text?: CopyText): boolean {
+  if (SHOWN_CARDS.has(id) || (text !== undefined && typeof text !== 'string')) return true
+  return SHOWN_LINES.has(row ? `${id}.${row}` : id)
+}
+
 /** A card's heading, line, Learn more and heading id, translated, to spread into SettingsSection. */
-export function cardCopy(id: SettingsCopyId, opts: CopyOptions = {}): { title: string; icon?: string; description?: string; learnMore?: string; headingId: string } {
+export function cardCopy(id: SettingsCopyId, opts: CopyOptions = {}): { title: string; icon?: string; description?: string; learnMore?: string; quiet?: true; headingId: string } {
   const e: CardCopyEntry = entry(id)
   const description = pickText(e.description, opts.variant, id)
   return {
@@ -1220,6 +1249,8 @@ export function cardCopy(id: SettingsCopyId, opts: CopyOptions = {}): { title: s
     ...(e.icon ? { icon: e.icon } : {}),
     ...(description !== undefined ? { description: t(description, opts.values) } : {}),
     ...(e.learnMore ? { learnMore: e.learnMore } : {}),
+    // The line still leads a page the card is alone on; under the card's own heading it goes.
+    ...(lineShown(id, undefined, e.description) ? {} : { quiet: true }),
     headingId: `${id}-heading`,
   }
 }
@@ -1235,7 +1266,7 @@ export function cardIcon(anchor: string): string | undefined {
 export function rowCopy<I extends SettingsCopyId>(id: I, row: RowsOf<I>, opts: CopyOptions = {}): { label: string; description?: string } {
   const r = entry(id).rows?.[row]
   if (!r) throw new Error(`settings copy ${id}: no row ${row}`)
-  const description = pickText(r.description, opts.variant, `${id}.${row}`)
+  const description = lineShown(id, row, r.description) ? pickText(r.description, opts.variant, `${id}.${row}`) : undefined
   return { label: t(r.label), ...(description !== undefined ? { description: t(description, opts.values) } : {}) }
 }
 

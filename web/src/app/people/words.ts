@@ -1,16 +1,19 @@
-// The words of People (OpenSpec change people, design D3): the three groups and
+// The words of People (OpenSpec change people, design D3): the groups and
 // how much is open.
 import { t } from '../../lib/i18n'
 import { formatDate, formatDateParts } from '../../lib/dates'
 import type { RingId } from '../../lib/orbit'
+import type { CircleRule } from '../../lib/smartCircles'
 import type { PersonRole } from '../../lib/persons'
 import { readDay, type NextDate } from '../../lib/touch'
-import type { PersonDate, PersonWay } from '../../lib/types'
+import type { Circle, PersonDate, PersonWay } from '../../lib/types'
 
 export const ROLE_LABEL: Record<PersonRole, () => string> = {
   waiting: () => t('Waiting on'),
   talk: () => t('To talk about'),
   about: () => t('To do'),
+  lent: () => t('Lent'),
+  borrowed: () => t('Borrowed'),
 }
 
 export const WAY_LABEL: Record<PersonWay['kind'], () => string> = { phone: () => t('Phone'), email: () => t('Email'), address: () => t('Address'), link: () => t('Link') }
@@ -37,6 +40,33 @@ export function everyWords(days: number): string {
   return t('Every {n, plural, one {# day} other {# days}}', { n: days })
 }
 
+/** How long, in whole months or years where it is: "3 months", "10 days". */
+export function longWords(days: number): string {
+  if (days % 365 === 0) return t('{n, plural, one {# year} other {# years}}', { n: days / 365 })
+  if (days % 30 === 0) return t('{n, plural, one {# month} other {# months}}', { n: days / 30 })
+  return t('{n, plural, one {# day} other {# days}}', { n: days })
+}
+
+/** The conditions of a circle in a line: "Berlin · Not in touch: 3 months". */
+export const ruleWords = (rule: CircleRule | null, circles: readonly Circle[]): string => (!rule ? '' : [
+  rule.circle && circles.find((c) => c.id === rule.circle)?.name,
+  rule.place,
+  rule.quiet && t('Not in touch: {time}', { time: longWords(rule.quiet) }),
+  rule.open && (rule.open === 'any' ? t('Something open') : ROLE_LABEL[rule.open]()),
+  rule.birthday !== undefined && t('Birthday'),
+].filter(Boolean).join(' · '))
+
+/** How long before a day its reminder comes. */
+export function beforeWords(days: number): string {
+  switch (days) {
+    case 0: return t('On the day')
+    case 1: return t('1 day before')
+    case 7: return t('1 week before')
+    case 14: return t('2 weeks before')
+  }
+  return t('{n, plural, one {# day before} other {# days before}}', { n: days })
+}
+
 export const RING_LABEL: Record<RingId, () => string> = {
   weeks: () => t('Every week or two'),
   month: () => t('Every month'),
@@ -55,6 +85,10 @@ export function tieWords(kind: string, name: string): string {
     case 'sibling': return t('Sibling')
     case 'grandparent': return t('Grandparent')
     case 'grandchild': return t('Grandchild')
+    case 'stepparent': return t('Stepparent')
+    case 'stepchild': return t('Stepchild')
+    case 'godparent': return t('Godparent')
+    case 'godchild': return t('Godchild')
     case 'auntuncle': return t('Aunt or uncle')
     case 'niecenephew': return t('Niece or nephew')
     case 'cousin': return t('Cousin')
@@ -74,6 +108,9 @@ export function tieWords(kind: string, name: string): string {
 }
 
 export const dateLabel = (d: PersonDate): string => (d.kind === 'birthday' ? t('Birthday') : d.label)
+
+/** "Died 3 May 2021", "Died 2021", or only "Died" when the day is not known; empty while they live. */
+export const diedWords = (on: string | undefined): string => (!on ? '' : on === 'yes' ? t('Died') : t('Died {day}', { day: dayWords(on) }))
 
 /** What a day makes when it comes: "turns 41" for a birthday, "3 years" for another one; empty without a year. */
 export const yearsWords = (d: NextDate): string =>

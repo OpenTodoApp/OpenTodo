@@ -26,7 +26,7 @@ export { followLink }
 
 /** Each page's Help screen (documentation "Help links name the same screens"); the guide's `screens` resolve them. */
 const PAGE_HELP_SCREENS: Record<SettingsSectionId, string> = {
-  account: 'settings/account', workspaces: 'settings/workspaces', appearance: 'settings/appearance', general: 'settings/general', features: 'settings/features',
+  account: 'settings/account', today: 'settings/today', workspaces: 'settings/workspaces', appearance: 'settings/appearance', general: 'settings/general', features: 'settings/features',
   notifications: 'settings/notifications', capture: 'settings/capture', about: 'settings/about', ai: 'settings/assistant', integrations: 'settings/integrations', data: 'settings/data',
   people: 'settings/people', server: 'settings/server',
 }
@@ -245,7 +245,7 @@ export function SettingsView({ user, onLogout, section, page: pageId, anchor }: 
  * Pages that show what their choices do beside them (settings-see-and-try D3, D4): the
  * preview says what the page is for, so it has no lead line, and it takes the wide column.
  */
-const PREVIEW_PAGES: ReadonlySet<string> = new Set(['appearance/theme', 'notifications/reminders'])
+const PREVIEW_PAGES: ReadonlySet<string> = new Set(['appearance/theme', 'today/day', 'notifications/reminders'])
 
 /**
  * The lead line of a sub-page whose sections all keep their headings (OpenSpec
@@ -262,7 +262,6 @@ const PAGE_LEADS: Readonly<Record<string, string>> = {
   'ai/routines': msg('Routines that use an AI step, and what the assistant keeps about you to answer better.'),
   'ai/agents': msg('An AI with its own account: it works in the projects you choose and takes the tasks you assign it.'),
   'account/security': msg('Your password, second factor and passkeys, and where you are signed in.'),
-  'general/start': msg('Where the app opens, the briefing, and how Today fills up.'),
   // Two sections (Default reminders and Sound, reminder-sound D1), so the page leads with its own line.
   'notifications/reminders': msg('The reminder a task gets with its date, and whether reminders make a sound.'),
   'notifications/push': msg('Reminders on this device and how notifications reach it.'),

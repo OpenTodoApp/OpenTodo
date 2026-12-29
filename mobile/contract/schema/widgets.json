@@ -156,6 +156,11 @@
         "time": {
           "type": "string"
         },
+        "overdue": {
+          "description": "Use the same overdue date treatment as Today. Sent to workspace-lists.",
+          "type": "boolean",
+          "x-since": 4
+        },
         "priority": {
           "type": "integer"
         },
@@ -357,6 +362,31 @@
       "additionalProperties": false,
       "x-since": 0
     },
+    "ShellWidgetSlice": {
+      "description": "One workspace's built-in list, in web order, with the full count even when rows are limited.",
+      "type": "object",
+      "properties": {
+        "count": { "type": "integer" },
+        "tasks": { "type": "array", "items": { "$ref": "#/$defs/ShellWidgetProjectRow" }, "maxItems": 20 }
+      },
+      "required": ["count", "tasks"],
+      "additionalProperties": false,
+      "x-since": 4
+    },
+    "ShellWorkspaceLists": {
+      "description": "Today and Inbox for an Android Project widget. Hidden means excluded from All workspaces. Omitted while locked.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 200 },
+        "name": { "type": "string" },
+        "hidden": { "const": true },
+        "today": { "$ref": "#/$defs/ShellWidgetSlice" },
+        "inbox": { "$ref": "#/$defs/ShellWidgetSlice" }
+      },
+      "required": ["id", "name", "today", "inbox"],
+      "additionalProperties": false,
+      "x-since": 4
+    },
     "ShellWidgetBadge": {
       "description": "The app icon badge (ios-app-icon-badge D1): the count of each of the next 7 days for this device's Count setting; no counts clears the badge.",
       "type": "object",
@@ -448,6 +478,9 @@
             "$ref": "#/$defs/ShellWidgetProject"
           },
           "maxItems": 50
+        },
+        "workspaceLists": {
+          "type": "array", "items": { "$ref": "#/$defs/ShellWorkspaceLists" }, "maxItems": 50, "x-since": 4
         },
         "deadlineDates": {
           "const": true,

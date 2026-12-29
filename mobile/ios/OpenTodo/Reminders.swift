@@ -69,12 +69,13 @@ final class Reminders {
     }
 
     func registerCategory() {
-        // `.foreground`: a local notification cannot change a task by itself, so Done, Snooze
-        // and Dismiss open the shell where the web app performs them (ios-shell D3,
-        // shell-repairs D6). The identifiers are `Notifications.actions`.
-        let done = UNNotificationAction(identifier: "done", title: String(localized: "Done"), options: [.foreground])
-        let snooze = UNNotificationAction(identifier: "snooze", title: String(localized: "Snooze 10 min"), options: [.foreground])
-        let dismiss = UNNotificationAction(identifier: "dismiss", title: String(localized: "Dismiss"), options: [.foreground])
+        // Background actions (ios-notification-actions-background D1): the app hands each to a
+        // hidden run of the web app, which performs it, so nothing comes to the front. They need
+        // the phone unlocked: nobody changes tasks from a locked phone, and the run can read the
+        // web app's storage. The identifiers are `Notifications.actions`.
+        let done = UNNotificationAction(identifier: "done", title: String(localized: "Done"), options: [.authenticationRequired])
+        let snooze = UNNotificationAction(identifier: "snooze", title: String(localized: "Snooze 10 min"), options: [.authenticationRequired])
+        let dismiss = UNNotificationAction(identifier: "dismiss", title: String(localized: "Dismiss"), options: [.authenticationRequired])
         let category = UNNotificationCategory(identifier: Self.categoryIdentifier, actions: [done, snooze, dismiss], intentIdentifiers: [])
         UNUserNotificationCenter.current().setNotificationCategories([category])
     }
@@ -158,7 +159,8 @@ final class Reminders {
             content.body = reminder.due ?? ""
             content.sound = reminder.silent ? nil : .default
             content.categoryIdentifier = Self.categoryIdentifier
-            content.userInfo = ["reminder": reminder.id, "task": reminder.taskId]
+            // `at`: the firing shown, so a Done answers that occurrence only (#2183).
+            content.userInfo = ["reminder": reminder.id, "task": reminder.taskId, "at": Int64(reminder.fireAt)]
             let identifier = Self.identifierPrefix + reminder.id
             let fireDate = Date(timeIntervalSince1970: reminder.fireAt / 1000)
             let trigger: UNNotificationTrigger

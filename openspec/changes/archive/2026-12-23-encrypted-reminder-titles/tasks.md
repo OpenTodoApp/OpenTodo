@@ -25,6 +25,7 @@
 - [x] 4.2 Ciphertext counts as no title for reminders, location reminders and the Focus session (D6). Verified by vitest `src/lib/shellPublish.test.ts`, `src/lib/geofences.test.ts`, `src/lib/focus/shellPublish.test.ts` and `src/lib/reminderBody.test.ts`
 - [x] 4.3 A push takes a title and a due only from the schedule's reminder of the same task (D6). Verified by `UnifiedPushTest`
 - [x] 4.4 The regular and location reminders have a public version on Android (D6). Verified by `ReminderTest`
+- [x] 4.5 Locking also takes the Focus session's end away on Android, and one still owed then has no title (D6). Verified by `FocusTest` on an emulator
 
 ## 5. Check
 

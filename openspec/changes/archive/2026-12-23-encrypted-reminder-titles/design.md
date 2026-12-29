@@ -75,7 +75,7 @@ The screen and the rule are the web app's, shared by Android and iPhone. The iPh
 
 Added in review.
 
-- **Locking also removes the reminders already shown.** They now carry titles. Both apps already learn of the lock: the widgets' publication says `locked`. When it turns from readable to locked, Android cancels its reminder notifications and iOS removes the delivered ones. Only the change counts, so a generic reminder pushed to a locked phone stays. This needs no new bridge method and works with the web app of any server.
+- **Locking also removes the reminders already shown.** They now carry titles. Both apps already learn of the lock: the widgets' publication says `locked`. When it turns from readable to locked, Android cancels its reminder notifications and the Focus session's end, and iOS removes the delivered ones. An end that Android still owes when the lock ends the session is shown without the title. Only the change counts, so a generic reminder pushed to a locked phone stays. This needs no new bridge method and works with the web app of any server.
 - **Ciphertext counts as no title.** While a device decrypts after an unlock, a row can still hold `enc:…`. `decryptedText()` in `lib/crypto.ts` answers for the three publishers, and a habit's tiny version gives way to the due. The live queries hand the title over once it is decrypted.
 - **A push takes a title only from its own task.** `UnifiedPush.shown` compares the task ids, not only the reminder's.
 - **The regular and location reminders have a public version on Android**, "Reminder", as urgent ones have.
@@ -90,7 +90,7 @@ Settings → Notifications → Push notifications keeps its number of rows: an a
 
 ## Risks / Trade-offs
 
-- [Names are visible on a locked phone, and to a watch or an app allowed to read notifications] → Off until turned on, per phone, and the row says it. Android and iOS have their own setting to hide notification content on the lock screen. The docs name both.
+- [Names are visible on a locked phone, and to a watch or an app allowed to read notifications] → Off until turned on, per phone, and the row says it, on the page too (`SHOWN_LINES` in `lib/settingsCopy.ts`: it says what the choice costs). Android and iOS have their own setting to hide notification content on the lock screen. The docs name both.
 - [Archiving `push-due-date` or `ios-shell` later would put the old rule back, because each carries the whole requirement] → This change updates the sentence and the scenario in both, and in `focus-live-activity` and `location-reminders`.
 - [An Android app from before this change, with UnifiedPush on, still shows "Reminder" for a pushed reminder] → Only the pushed path; the phone's own schedule is right as soon as the server is updated. Said in the changelog.
 - [A reminder set elsewhere minutes before it is due has no title on the phone] → It reads "Reminder", as today. The docs say so.

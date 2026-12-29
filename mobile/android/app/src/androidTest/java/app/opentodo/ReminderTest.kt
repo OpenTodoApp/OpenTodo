@@ -7,6 +7,8 @@ import android.content.ComponentName
 import android.content.Intent
 import android.os.Build
 import android.service.notification.StatusBarNotification
+import android.webkit.WebView
+import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.rule.GrantPermissionRule
 import org.json.JSONArray
@@ -158,6 +160,24 @@ class ReminderTest {
         Scheduler.replace(context, schedule("r11", 60 * 60_000))
         assertTrue(Notifier.reminder(context, Scheduler.find(context, "r11")!!))
         assertEquals(Notifier.CHANNEL, waitForNotification("r11").notification.channelId)
+    }
+
+    /** android-withdraw-without-push: through the bridge, as the web app calls it once a task is completed. */
+    @Test fun aCompletedTasksNotificationGoesWithoutAPush() {
+        val fired = System.currentTimeMillis() - 60_000
+        for (id in listOf("done", "next", "other")) assertTrue(Notifier.show(context, id, "task-$id", "Water the plants", fired))
+        for (id in listOf("done", "next", "other")) waitForNotification(id)
+        lateinit var web: WebView
+        ActivityScenario.launch(MainActivity::class.java).onActivity { web = it.findViewById(R.id.web) }
+        server.waitForPath("/")
+        web.waitForJs("location.origin + location.pathname", "\"${server.origin}/\"")
+        web.waitForJs("window.opentodoShell.capabilities.indexOf('withdraw-reminders') >= 0", "true")
+        // "next" belongs to a repeating task whose earlier occurrence was completed before this one fired.
+        val list = JSONArray().put(JSONObject().put("id", "done").put("before", fired + 30_000)).put(JSONObject().put("id", "next").put("before", fired - 30_000))
+        web.js("window.opentodoShell.withdrawReminders(${JSONObject.quote(list.toString())}); 0")
+        waitUntil("the completed task's notification to go") { shown("done") == null }
+        assertTrue("the next occurrence's stays", shown("next") != null)
+        assertTrue("another task's stays", shown("other") != null)
     }
 
     @Test fun doneAppliesInTheBackgroundAtTheActionAddress() {

@@ -41,17 +41,17 @@ Your account and how the app looks for you: [Settings: You](settings-you.md).
 
 [Appearance](settings-you.md#appearance): **Colours**, **Lists** and **Feel** beside a preview, then **Layout** (the sidebar and **Task details**), all following your account.
 
-## How you work
+## Your day
 
 How the app behaves: [Settings: How you work](settings-app.md).
 
+### Today
+
+[Today](settings-app.md#today): the start view, the briefing, day parts, the Today limit and the daily focus, beside a sample Today.
+
 ### Tasks
 
-[Tasks](settings-app.md#tasks): **Start view and briefing**, **Priorities**, **Completing tasks** and **Keyboard**.
-
-### Features
-
-[Features](settings-features.md): the optional features, each with its switch and a link to its guide, then the settings of the **Focus timer**, **Notes** and **Maps**.
+[Tasks](settings-app.md#tasks): **Priorities**, **Completing tasks** and **Keyboard**.
 
 ### Notifications
 
@@ -60,6 +60,12 @@ How the app behaves: [Settings: How you work](settings-app.md).
 ### Capture
 
 [Capture](settings-app.md#capture): quick add parsing and its languages, voice capture, the bookmarklet and extension, and email to task.
+
+## Extras
+
+### Features
+
+[Features](settings-features.md): the optional features, each with its switch and a link to its guide, then the settings of the **Focus timer**, **Notes** and **Maps**.
 
 ## Together and connected
 

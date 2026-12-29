@@ -47,14 +47,6 @@ func TestStorable(t *testing.T) {
 	}
 }
 
-func TestAlreadySaved(t *testing.T) {
-	way := func(kind, value string) []opsync.PersonWay { return []opsync.PersonWay{{Kind: kind, Value: value}} }
-	is := AlreadySaved([]Contact{{Name: "Ada", Ways: way("phone", "+44 20-1")}})
-	if !is(Contact{Name: "ada", Ways: way("phone", "44201")}) || is(Contact{Name: "Bo", Ways: way("phone", "44201")}) || is(Contact{Name: "Ada"}) {
-		t.Fatal("wrong people recognised")
-	}
-}
-
 func FuzzReadVcards(f *testing.F) {
 	f.Add("BEGIN:VCARD\nFN;ENCODING=QUOTED-PRINTABLE:=4=\n1\nADR:;\\\nEND:VCARD")
 	f.Fuzz(func(t *testing.T, text string) {

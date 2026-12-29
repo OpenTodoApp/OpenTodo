@@ -88,3 +88,14 @@ func TestPersonIsPersonalAndConverges(t *testing.T) {
 		t.Fatalf("link = %v, %v", e, err)
 	}
 }
+
+func TestCircleRuleValidation(t *testing.T) {
+	for value, ok := range map[string]bool{
+		`""`: true, `"{}"`: true, `"{\"place\":\"Berlin\",\"new\":1}"`: true, `"enc:v1:` + strings.Repeat("A", 2*MaxCircleRule) + `"`: true,
+		`null`: false, `{}`: false, `"Berlin"`: false, `"null"`: false, `"[]"`: false, `"{\"place\":\"` + strings.Repeat("x", MaxCircleRule) + `\"}"`: false,
+	} {
+		if err := Validate(op("x", "circle", "c1", "rule", value, 100, "A")); (err == nil) != ok {
+			t.Errorf("rule=%.40s: %v", value, err)
+		}
+	}
+}

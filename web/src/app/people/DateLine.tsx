@@ -13,6 +13,38 @@ const two = (n: string) => n.padStart(2, '0')
 /** Whether a line can be saved: a day of the year, and what it is; an empty one is left out. */
 export const dateReady = (d: PersonDate): boolean => !d.date || (!!readDay(d.date) && (d.kind === 'birthday' || !!d.label.trim()))
 
+/** The day somebody died (people-archive D1): all of it, only the year, or nothing when it is not known. */
+export function DiedLine({ died, onChange }: { died: string; onChange: (next: string) => void }) {
+  const [at, setAt] = useState(() => {
+    const [year, month, day] = died === 'yes' ? [] : died.split('-')
+    return { day: day ? String(Number(day)) : '', month: month ? String(Number(month)) : '', year: year ?? '' }
+  })
+  const set = (patch: Partial<typeof at>) => {
+    const next = { ...at, ...patch }
+    setAt(next)
+    onChange(next.day || next.month ? `${next.year}-${two(next.month)}-${two(next.day)}` : next.year || 'yes')
+  }
+  const day = <Input key="day" aria-label={t('Day')} placeholder={t('Day')} inputMode="numeric" value={at.day} maxLength={2} onChange={(e) => set({ day: e.target.value.replace(/\D/g, '') })} className="w-16 shrink-0" />
+  const month = (
+    <Select key="month" aria-label={t('Month')} value={at.month} onChange={(e) => set({ month: e.target.value })} className="min-w-0 flex-1">
+      <option value="">{t('Month')}</option>
+      {Array.from({ length: 12 }, (_, i) => <option key={i} value={i + 1}>{monthName(`2000-${two(String(i + 1))}-01`)}</option>)}
+    </Select>
+  )
+  return (
+    <div role="group" aria-label={t('Died')} data-person-died-line>
+      <div className="flex items-center gap-2">
+        <span className="min-w-0 flex-1 text-body text-default">{t('Died')}</span>
+        <IconButton icon="x" size="sm" label={t('Remove {name}', { name: t('Died') })} onClick={() => onChange('')} />
+      </div>
+      <div className="mt-1.5 flex items-center gap-2 pe-10 max-md:pe-13">
+        {currentDateTime().order === 'DM' ? [day, month] : [month, day]}
+        <Input autoFocus={died === 'yes'} aria-label={t('Year')} placeholder={t('Year')} inputMode="numeric" value={at.year} maxLength={4} onChange={(e) => set({ year: e.target.value.replace(/\D/g, '') })} className="w-20 shrink-0" data-died-year />
+      </div>
+    </div>
+  )
+}
+
 export function DateLine({ date, onChange, onRemove }: { date: PersonDate; onChange: (next: PersonDate) => void; onRemove: () => void }) {
   const [at, setAt] = useState(() => {
     const d = readDay(date.date)

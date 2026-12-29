@@ -12,7 +12,7 @@
 // placeholders and plural categories: a missing Italian entry fails the catalog check
 // only, a 140-character German entry fails this lint only.
 import { describe, expect, it } from 'vitest'
-import { copyEntries, SETTINGS_COPY } from './settingsCopy'
+import { cardCopy, copyEntries, rowCopy, SETTINGS_COPY, SHOWN_CARDS, SHOWN_LINES, type SettingsCopyId } from './settingsCopy'
 
 export const MAX_LABEL_WORDS = 4
 export const MAX_LINE = 90
@@ -150,5 +150,30 @@ describe('settings copy in the catalogs', () => {
   it('names the language, the entry and its length when a translation is too long', () => {
     const text = SETTINGS_COPY.webhooks.description
     expect(catalogProblems([{ where: 'webhooks', kind: 'description', text }], { de: { [text]: 'ü'.repeat(140) } })).toEqual(['de: webhooks: 140 of 120 characters'])
+  })
+})
+
+// settings-see-and-try D4: a line shows on the page only on Features, About, when it
+// changes with state, or where it is named below; every name points at a real line.
+describe('lines on the page (settings-see-and-try D4)', () => {
+  type Entry = { description?: unknown; rows?: Record<string, { description?: unknown }> }
+  const table = SETTINGS_COPY as unknown as Record<string, Entry>
+  it('names only lines the table has', () => {
+    for (const id of SHOWN_CARDS) expect(table[id], id).toBeDefined()
+    for (const key of SHOWN_LINES) {
+      const [id, row] = key.split('.')
+      const text = row ? table[id]?.rows?.[row]?.description : table[id]?.description
+      expect(text, key).toBeDefined()
+    }
+  })
+  it('keeps a quiet line for search but not on the page', () => {
+    expect(rowCopy('keyboard', 'hints').description).toBeUndefined()
+    expect(rowCopy('features', 'habits').description).toBeTruthy()
+    expect(rowCopy('session', 'device').description).toBeTruthy()
+    expect(cardCopy('keyboard').quiet).toBe(true)
+    expect(cardCopy('password').quiet).toBeUndefined()
+    expect(SETTINGS_COPY.keyboard.rows.hints.description).toBeTruthy()
+    const id: SettingsCopyId = 'e2ee'
+    expect(cardCopy(id).description).toBeTruthy()
   })
 })

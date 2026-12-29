@@ -12,8 +12,9 @@ import { api, onEnrolmentRequired } from '../lib/api'
 import { consumeRestored, RESTORED_NOTICE } from '../lib/restore'
 import { requestPersistentStorage } from '../lib/db'
 import { adoptProfile, loadEncryptionState, useEncryption } from '../lib/e2ee'
-import { setCurrentUserId } from '../lib/sharing'
-import { onSignOutElsewhere, setSyncAccount, startSync, stopSync, useSyncStatus } from '../lib/sync'
+import { currentUserId, setCurrentUserId } from '../lib/sharing'
+import { has, shell, shellVisible } from '../lib/shell'
+import { holdSyncForAccount, onSignOutElsewhere, setSyncAccount, startSync, stopSync, useSyncStatus } from '../lib/sync'
 import { startRelay } from '../lib/relay'
 import { RelayConfirm } from './RelayConfirm'
 import { AppBadgeSync } from './AppBadgeSync'
@@ -26,9 +27,9 @@ import { setServerRowClick } from '../lib/rowClickPref'
 import { ACCOUNT_CHANGED_EVENT } from './accountChanged'
 import { ReauthHost } from './ReauthDialog'
 import { ENROLMENT_EVENT } from './SyncStatus'
-import { cacheMfa } from './mfaCache'
+import { cacheMfa, readCachedMfa } from './mfaCache'
 import { navigate, type Route, useRoute } from './router'
-import { Shell } from './Shell'
+import { preloadPhoneLink, Shell } from './Shell'
 import { PhoneFrameSkeleton } from './phoneFrame'
 import { DEMO_LIMIT_NOTICE, expireSandboxIfGone, sandboxErrorMessage, setDemo, startSandbox, useDemo } from '../lib/demo'
 import { setHosted } from '../lib/hosted'
@@ -67,9 +68,7 @@ const WorkspaceInviteScreen = lazy(() => import('./WorkspaceInviteScreen').then(
 const DisplayScreen = lazy(() => import('./display/DisplayScreen').then((m) => ({ default: m.DisplayScreen })))
 
 /**
- * How long the first status read may keep a device that holds an account on the
- * cold-start skeleton before the app opens its local copy (#2296). A healthy
- * connection answers well within it. Sync waits for the server's answer or a failure.
+ * The weak-connection fallback (#2296) for clients that wait before opening their local copy.
  */
 const START_WAIT_MS = 2_000
 
@@ -90,12 +89,13 @@ type Phase =
  * remembered so the restore reseed refuses to run under a mismatch. Together they
  * keep one account's data off another on a shared device (client-data-safety).
  */
-async function prepareAccount(id: string): Promise<void> {
+async function prepareAccount(id: string, current: () => boolean): Promise<void> {
   await clearIfDifferentAccount(id)
+  if (!current()) return
   // Stamp the owner right after the clear, before any sync, so data pulled for
   // this account is never left under a null marker (client-data-safety).
   await setCurrentUserId(id)
-  setSyncAccount(id)
+  if (current()) setSyncAccount(id)
 }
 
 /** Server unreachable: trust the last known account so the app still opens offline. */
@@ -104,17 +104,68 @@ async function offlinePhase(cached = localStorage.getItem('opentodo.user')): Pro
   return cached ? { kind: 'ready', user: JSON.parse(cached) as User } : { kind: 'offline-unknown' }
 }
 
+// Only a visible Android page opening local content. Action URLs, account links and hidden
+// runs must still wait for the usual startup checks.
+function androidStart(): boolean {
+  return shell()?.platform === 'android' && shellVisible() && !has('background') && !location.hash
+    && /^\/(?:inbox|today|upcoming|day\/\d{4}-\d{2}-\d{2}|(?:project|views|task)\/[\w-]+|habits(?:\/[\w-]+)?)?$/.test(location.pathname)
+    && (!location.search || /^\?task=[\w-]+$/.test(location.search))
+}
+
+/** A cached profile alone is insufficient on a shared device. Fail closed if local checks fail. */
+async function androidCopy(cached: string | null, loaded = false): Promise<Phase> {
+  if (!cached) return { kind: 'offline-unknown' }
+  const user = JSON.parse(cached) as User
+  if (typeof user?.id !== 'string' || !user.id || user.id !== await currentUserId()) return { kind: 'offline-unknown' }
+  if (localStorage.getItem('opentodo.user') !== cached) return { kind: 'offline-unknown' }
+  if (!loaded && !readCachedMfa()?.restricted) {
+    const enc = await loadEncryptionState()
+    if (localStorage.getItem('opentodo.user') !== cached) return { kind: 'offline-unknown' }
+    // Choosing the detail can read a task. Apply the same lock as the page first.
+    if (!readCachedMfa()?.restricted && (!enc.enabled || (enc.unlocked && !enc.recordMissing))) {
+      void preloadPhoneLink()?.catch(() => undefined)
+    }
+  }
+  return { kind: readCachedMfa()?.restricted ? 'restricted' : 'ready', user }
+}
+
 /**
- * A weak connection is no slower than none (#2296): after START_WAIT_MS without a status
- * answer, `open` gets the stored account as an unconfirmed ready phase, so the local copy
- * shows and sync waits, unless `stale()` says an answer or a later read came first. Each
- * status read takes a number, and only the latest may fall back. The request keeps its own
- * deadline: its answer is applied as usual, and a failure confirms the open copy, as offline.
+ * Race the first status read with the local copy. Android can verify its owner now.
+ * Elsewhere keep the weak-network wait (#2296). Only the latest unanswered read can
+ * open an unconfirmed copy, so sync and relay wait for the real answer or a failure.
  */
-function openAfterWait(cached: string, stale: () => boolean, open: (p: Phase) => void) {
-  return setTimeout(() => void offlinePhase(cached).then((p) => {
-    if (!stale() && p.kind === 'ready') open({ ...p, confirmed: false })
-  }), START_WAIT_MS)
+function readStatus(start: boolean, current: () => boolean, open: (p: Phase) => void) {
+  const android = androidStart()
+  const cached = start || android ? localStorage.getItem('opentodo.user') : null
+  let answered = false
+  const show = (p: Phase) => {
+    if (!answered && current() && p.kind === 'ready') open({ ...p, confirmed: false })
+  }
+  let local: Promise<Phase> | undefined
+  function readLocal(copy: Promise<Phase>) {
+    local = copy.catch((): Phase => ({ kind: 'offline-unknown' }))
+    void local.then(show)
+  }
+  let wait: ReturnType<typeof setTimeout> | undefined
+  if (start && cached !== null) {
+    if (android) readLocal(androidCopy(cached))
+    else wait = setTimeout(() => { if (current()) readLocal(offlinePhase(cached)) }, START_WAIT_MS)
+  }
+  const status = api.authStatus().finally(() => {
+    answered = true
+    clearTimeout(wait)
+    // Finish the local encryption read before adopting a server profile. A late local
+    // snapshot must never overwrite that profile, even if the server answers first.
+    return local
+  }).catch(async () => {
+    if (!current()) return null
+    // A logout, change of owner or new restriction during the wait also applies offline.
+    // Re-check the account before enabling sync without reloading the encryption state.
+    const offline = android ? await androidCopy(cached, (await local)?.kind === 'ready') : await (local ?? offlinePhase())
+    if (current()) open(offline)
+    return null
+  })
+  return { status, wait }
 }
 
 // Re-read the auth status whenever a window event fires — and, where a library
@@ -142,47 +193,42 @@ function ColdStart({ route }: { route: Route }) {
   )
 }
 
-export function App() {
+/** Local startup, server confirmation and later account refreshes share one sequence of reads. */
+function useAccount() {
   const [phase, setPhase] = useState<Phase>({ kind: 'loading' })
-  const route = useRoute()
-  const sync = useSyncStatus()
-  const enc = useEncryption()
-  const demo = useDemo()
   // Shown on the sign-in screen after a password reset (OpenSpec `user-management`).
   const [signInNotice, setSignInNotice] = useState<string | undefined>(undefined)
   // The demo sandbox of this browser was deleted (OpenSpec `demo-sandboxes`).
   const [demoExpired, setDemoExpired] = useState(false)
-  // A language change re-renders the whole tree from here (app-localization D3).
-  useLanguageVersion()
-  useTouchZoom() // keep the page viewport in step with this device's "Allow pinch zoom" setting (#1386)
-  useTextScale() // and its root font size with this device's text size and the system's (#1414)
-
-  const reads = useRef<{ latest: number; wait?: ReturnType<typeof setTimeout> }>({ latest: 0 }) // numbered status reads (openAfterWait)
+  const reads = useRef<{ latest: number; wait?: ReturnType<typeof setTimeout>; needsAnswer?: boolean }>({ latest: 0 })
   const refresh = useCallback(async (start = false) => {
-    const read = ++reads.current.latest
-    const current = () => reads.current.latest === read
-    let answered = false
-    let opened = false
-    const cached = start ? localStorage.getItem('opentodo.user') : null
-    const wait = cached === null ? undefined : openAfterWait(cached, () => answered || !current(), (p) => { opened = true; setPhase(p) })
-    reads.current.wait = wait ?? reads.current.wait
+    const id = ++reads.current.latest
+    const current = () => reads.current.latest === id
+    // A failed change of account can only be resolved by a real answer, even on Retry.
+    const request = reads.current.needsAnswer ? { status: api.authStatus(), wait: undefined } : readStatus(start, current, setPhase)
+    reads.current.wait = request.wait ?? reads.current.wait
     try {
-      // Answered or failed: either way the start fallback no longer applies.
-      const status = await api.authStatus().finally(() => { answered = true; clearTimeout(wait) })
+      const status = await request.status
+      if (!status || !current()) return
+      // A newer read during a change of account must not confirm the outgoing copy offline.
+      reads.current.needsAnswer = true
       setDemo(status.demo)
       setHosted(status.hosted)
       setBranding(status.branding)
       rememberServerVersion(status.version)
       setOutgoingEmail(status.outgoingEmail?.enabled)
       if (status.authenticated && status.user) {
-        await prepareAccount(status.user.id)
+        await prepareAccount(status.user.id, current)
+        if (!current()) return
         localStorage.setItem('opentodo.user', JSON.stringify(status.user))
         cacheMfa(status.mfa ?? null)
         // The key a later revocation proof is checked with (revoked-device-wipe D3).
         await rememberWipeKey(status).catch(() => undefined)
+        if (!current()) return
         // End-to-end encryption (OpenSpec e2ee): learn the account mode before the
         // first sync, so a new device unlocks before anything is pulled.
         await adoptProfile(status.encryption, status.minClientVersion).catch(() => undefined)
+        if (!current()) return
         void import('../lib/theme/instanceSync').then((m) => m.followInstanceThemes(status.themes?.version)) // theme-instance-default D3
         setServerRowClick(status.rowClick?.default) // click-default D2
         // Ask the browser not to evict the local copy (Safari drops unpersisted
@@ -192,21 +238,29 @@ export function App() {
       } else {
         // The session was revoked on purpose and the server proved it with this
         // device's key: the local copy goes (revoked-device-wipe D4).
-        if (await wipeIfRevoked(status, wipeRevokedDevice)) setSignInNotice(t(REVOKED_NOTICE))
+        const wiped = await wipeIfRevoked(status, wipeRevokedDevice)
+        if (!current()) return
+        if (wiped) setSignInNotice(t(REVOKED_NOTICE))
         const hadSession = localStorage.getItem('opentodo.user') !== null
         // A stored session that expired: the sign-in screen is fetched while the rest settles.
         if (hadSession) AuthScreen.preload().catch(() => undefined)
         localStorage.removeItem('opentodo.user')
         cacheMfa(null)
         // A demo sandbox that is gone takes its local copy with it (the sign-out path).
-        if (await expireSandboxIfGone(status, hadSession, clearDeviceData)) setDemoExpired(true)
+        const expired = await expireSandboxIfGone(status, hadSession, clearDeviceData)
+        if (!current()) return
+        if (expired) setDemoExpired(true)
         // The session ended because the server was restored from a backup in this tab.
         if (consumeRestored()) setSignInNotice(t(RESTORED_NOTICE))
         setPhase({ kind: 'anonymous', status })
       }
+      reads.current.needsAnswer = false
     } catch {
-      if (!opened) setPhase(await offlinePhase())
-      else if (current()) setPhase((p) => (p.kind === 'ready' ? { kind: 'ready', user: p.user } : p))
+      // Applying a real answer failed, e.g. clearing a different account. Keep sync stopped.
+      if (current()) {
+        reads.current.needsAnswer = true
+        setPhase({ kind: 'offline-unknown' })
+      }
     }
   }, [])
 
@@ -217,6 +271,21 @@ export function App() {
     const r = reads.current
     return () => { clearTimeout(r.wait); r.latest++ }
   }, [refresh])
+
+  return { phase, refresh, signInNotice, setSignInNotice, demoExpired, setDemoExpired }
+}
+
+export function App() {
+  const route = useRoute()
+  const sync = useSyncStatus()
+  const enc = useEncryption()
+  const demo = useDemo()
+  // A language change re-renders the whole tree from here (app-localization D3).
+  useLanguageVersion()
+  useTouchZoom() // keep the page viewport in step with this device's "Allow pinch zoom" setting (#1386)
+  useTextScale() // and its root font size with this device's text size and the system's (#1414)
+
+  const { phase, refresh, signInNotice, setSignInNotice, demoExpired, setDemoExpired } = useAccount()
 
   // A signed-out visit to a client's /oauth/authorize comes back here with the
   // address to return to (mcp-oauth D5).
@@ -242,8 +311,9 @@ export function App() {
   // a new exchange (client-sync-robustness).
   const syncWanted = phase.kind === 'ready' && phase.confirmed !== false && route.view !== 'invite' && route.view !== 'reset' && route.view !== 'verify' && route.view !== 'public'
   useEffect(() => {
-    if (syncWanted) startSync()
-    else stopSync()
+    if (syncWanted) return startSync()
+    stopSync()
+    return holdSyncForAccount()
   }, [syncWanted])
   // The device relay answers AI connectors from the syncing tab while this
   // device is opted in and unlocked (mcp-device-relay).

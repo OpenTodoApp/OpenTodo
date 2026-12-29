@@ -20,6 +20,8 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         _ = NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in
             MainActor.assumeIsolated {
                 WidgetCompletions.apply()
+                // Notification actions a background run did not store (ios-notification-actions-background D3).
+                NotificationActions.apply()
                 // The day may have turned, or notifications been allowed in iOS Settings (ios-app-icon-badge D2).
                 Reminders.showBadge()
             }

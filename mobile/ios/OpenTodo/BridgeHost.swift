@@ -9,10 +9,11 @@ import AVFAudio
 final class BridgeHost: BridgeActions {
     private let interactive: Bool
     private static let completionSound = CompletionSoundPlayback()
-    /// The background run's end (shell-reminders-on D4); the visible app has none.
-    private let backgroundDone: (@MainActor () -> Void)?
+    /// The background run's end (shell-reminders-on D4), with whether its action was not stored
+    /// (`failed`, #2183); the visible app has none.
+    private let backgroundDone: (@MainActor (_ failed: Bool) -> Void)?
 
-    init(interactive: Bool, backgroundDone: (@MainActor () -> Void)? = nil) {
+    init(interactive: Bool, backgroundDone: (@MainActor (_ failed: Bool) -> Void)? = nil) {
         self.interactive = interactive
         self.backgroundDone = backgroundDone
     }
@@ -34,9 +35,16 @@ final class BridgeHost: BridgeActions {
     }
 
     /// shell-reminders-on D4: the web app of a background run is done; the visible app ignores it.
-    func bridgedBackgroundDone() {
+    func bridgedBackgroundDone(_ json: String) {
         guard !interactive else { return }
-        backgroundDone?()
+        backgroundDone?(Self.runFailed(json))
+    }
+
+    /// The `failed` of a run's result; false for none, an older web app or malformed JSON (Android's `runFailed`).
+    nonisolated static func runFailed(_ json: String) -> Bool {
+        guard let data = json.data(using: .utf8),
+              let object = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return false }
+        return object["failed"] as? Bool ?? false
     }
 
     /// The widgets' data, and the app icon badge it carries (ios-app-icon-badge D2), also from a background run.

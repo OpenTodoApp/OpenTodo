@@ -32,7 +32,7 @@ Following a part changes nothing.
 
 ## Hide it
 
-Choose **Hide briefing** in the menu (<kbd>…</kbd>) of Today or Upcoming, or turn off **Show the briefing** in **Settings → Tasks → Start view and briefing**. The title and the date stay. The choice belongs to your account, so your other devices hide it too once they sync; **Show briefing** in the same menu, or the switch, brings it back. The Daily check always opens with the sentence.
+Choose **Hide briefing** in the menu (<kbd>…</kbd>) of Today or Upcoming, or turn off **Show the briefing** in **Settings → Today**. The title and the date stay. The choice belongs to your account, so your other devices hide it too once they sync; **Show briefing** in the same menu, or the switch, brings it back. The Daily check always opens with the sentence.
 
 ## When Today is empty
 
