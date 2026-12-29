@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "person_meeting",
+  "description": "A meeting with people you keep, which has not ended.",
+  "type": "object",
+  "required": ["event", "people"],
+  "properties": {
+    "event": {"type": "object", "description": "see calendar_event"},
+    "people": {"type": "array", "items": {"type": "object", "required": ["person", "open_tasks"], "properties": {
+      "person": {"type": "object", "description": "see person"},
+      "open_tasks": {"type": "object", "description": "the open tasks with them, by group: waiting, talk and about"}
+    }}}
+  }
+}

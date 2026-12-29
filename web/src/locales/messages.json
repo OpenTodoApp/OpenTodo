@@ -3226,6 +3226,7 @@
     "web/src/app/calendar/TodayAgenda.tsx",
     "web/src/app/calendar/eventActions.ts",
     "web/src/app/people/PersonPage.tsx",
+    "web/src/app/people/TodayPeople.tsx",
     "web/src/app/surfaces/useListView.ts",
     "web/src/app/surfaces/useTodayView.ts",
     "web/src/app/task-detail/EventLine.tsx",
@@ -7164,7 +7165,8 @@
   ],
   "Event": [
     "web/src/app/AuditPanel.tsx",
-    "web/src/app/CalendarEvents.tsx"
+    "web/src/app/CalendarEvents.tsx",
+    "web/src/app/calendar/EventPeople.tsx"
   ],
   "Event not found": [
     "web/src/app/task-detail/EventLine.tsx"
@@ -9771,16 +9773,19 @@
     "web/src/lib/shortcuts.ts"
   ],
   "In touch": [
+    "web/src/app/calendar/EventPeople.tsx",
     "web/src/app/people/InTouch.tsx",
     "web/src/app/people/TodayPeople.tsx"
   ],
   "In touch today": [
+    "web/src/app/calendar/EventPeople.tsx",
     "web/src/app/people/InTouch.tsx"
   ],
   "In touch with {name}": [
     "web/src/lib/personActions.ts"
   ],
   "In touch with {name} today": [
+    "web/src/app/calendar/EventPeople.tsx",
     "web/src/app/people/TodayPeople.tsx"
   ],
   "In {breadcrumb}": [
@@ -11523,6 +11528,9 @@
   ],
   "Medium|weight": [
     "web/src/app/themes/EditorSections.tsx"
+  ],
+  "Meeting today": [
+    "web/src/app/people/TodayPeople.tsx"
   ],
   "Member": [
     "web/src/lib/roleNames.ts"
@@ -13669,6 +13677,7 @@
     "web/src/app/Sidebar.tsx",
     "web/src/app/SpaceSwitch.tsx",
     "web/src/app/WebhooksPanel.tsx",
+    "web/src/app/calendar/EventPeople.tsx",
     "web/src/app/habits/HabitPage.tsx",
     "web/src/app/notes/DailyNote.tsx",
     "web/src/app/notes/Journal.tsx",
@@ -20334,6 +20343,9 @@
   "Take a slot for {title}": [
     "web/src/app/palette/registry.ts",
     "web/src/app/task-list/WaitingSoon.tsx"
+  ],
+  "Take notes": [
+    "web/src/app/calendar/EventPeople.tsx"
   ],
   "Take requests": [
     "web/src/app/desk/DeskDialog.tsx"

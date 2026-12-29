@@ -21,7 +21,7 @@ import (
 // the open tasks with each, through /api/v1/people. They need a full-access
 // token: `read` and `agent` tokens never reach people here.
 
-const peopleUsage = "ot people [--archived]\not people show <id|name>\not people add <name> [--phone N] [--email A] [--about text] [--remember text] [--birthday D] [--date \"What=D\"] [--gifts text] [--circle C] [--every N|week|month|year|none|circles] [--lives-in town] [--timezone Z] [--detail \"What=text\"] [--pin]\not people edit <id|name> [--name N] [--phone N] [--email A] [--about text] [--remember text] [--birthday D] [--date \"What=D\"] [--gifts text] [--circle C] [--every N|week|month|year|none|circles] [--lives-in town] [--timezone Z] [--detail \"What=text\"] [--died YYYY-MM-DD|YYYY|yes] [--pin|--unpin]\not people notes <id|name>\not people link <id|name> <task> [--waiting|--talk]\not people unlink <id|name> <task>\not people tie <id|name> <id|name> <what the second is to the first>\not people untie <id|name> <id|name>\not people same\not people merge <id|name> <id|name> [--yes]\not people archive <id|name> [--undo]\not people export [id|name] [-o people.vcf]\not people remind <id|name> [--day name] [--before days|--off]\not people delete <id|name> [--yes]\not people due\not people heard <id|name> [--on day]\not people pause <id|name> [--until YYYY-MM-DD|N|week|month|year]\not people resume <id|name>\not people circles\not people circle <name> [--every N|week|month|year|none] [--color #rrggbb] [--name N]\not people uncircle <name> [--yes]\not people contacts [text] --address A --user U [--add]"
+const peopleUsage = "ot people [--archived]\not people show <id|name>\not people add <name> [--phone N] [--email A] [--about text] [--remember text] [--birthday D] [--date \"What=D\"] [--gifts text] [--circle C] [--every N|week|month|year|none|circles] [--lives-in town] [--timezone Z] [--detail \"What=text\"] [--pin]\not people edit <id|name> [--name N] [--phone N] [--email A] [--about text] [--remember text] [--birthday D] [--date \"What=D\"] [--gifts text] [--circle C] [--every N|week|month|year|none|circles] [--lives-in town] [--timezone Z] [--detail \"What=text\"] [--died YYYY-MM-DD|YYYY|yes] [--pin|--unpin]\not people notes <id|name>\not people link <id|name> <task> [--waiting|--talk]\not people unlink <id|name> <task>\not people tie <id|name> <id|name> <what the second is to the first>\not people untie <id|name> <id|name>\not people same\not people merge <id|name> <id|name> [--yes]\not people archive <id|name> [--undo]\not people export [id|name] [-o people.vcf]\not people remind <id|name> [--day name] [--before days|--off]\not people delete <id|name> [--yes]\not people meetings [--on day]\not people due\not people heard <id|name> [--on day]\not people pause <id|name> [--until YYYY-MM-DD|N|week|month|year]\not people resume <id|name>\not people circles\not people circle <name> [--every N|week|month|year|none] [--color #rrggbb] [--name N]\not people uncircle <name> [--yes]\not people contacts [text] --address A --user U [--add]"
 
 var personFlags = []flagSpec{
 	{Name: "nickname", Type: "string", Description: "another name you call them by"},
@@ -107,6 +107,8 @@ func cmdPeople(a *App, ctx context.Context, g *globalFlags, args []string) error
 		return peopleDelete(a, ctx, g, args[1:])
 	case "remind":
 		return peopleRemind(a, ctx, g, args[1:])
+	case "meetings":
+		return peopleMeetings(a, ctx, g, args[1:])
 	case "due":
 		return peopleDue(a, ctx, g, args[1:])
 	case "heard":
@@ -122,7 +124,7 @@ func cmdPeople(a *App, ctx context.Context, g *globalFlags, args []string) error
 	case "contacts":
 		return peopleContacts(a, ctx, g, args[1:])
 	}
-	return usageErr("unknown people command %q (expected list, show, add, edit, notes, link, unlink, tie, untie, same, merge, archive, export, remind, delete, due, heard, pause, resume, circles, circle, uncircle or contacts)", args[0])
+	return usageErr("unknown people command %q (expected list, show, add, edit, notes, link, unlink, tie, untie, same, merge, archive, export, remind, delete, meetings, due, heard, pause, resume, circles, circle, uncircle or contacts)", args[0])
 }
 
 func (s *noteSession) people(ctx context.Context) ([]personRow, error) {
@@ -286,11 +288,7 @@ func (s *noteSession) meetings(ctx context.Context, id string, now time.Time) ([
 	if err != nil {
 		return nil, err
 	}
-	all := make([]opsync.Entity, len(rows))
-	for i, r := range rows {
-		_ = json.Unmarshal(r.Raw, &all[i])
-	}
-	book, out := persons.New(all, nil), []eventRow{}
+	book, out := bookOf(rows), []eventRow{}
 	for _, e := range page.Events {
 		if len(out) == maxMeetings {
 			break
@@ -301,6 +299,14 @@ func (s *noteSession) meetings(ctx context.Context, id string, now time.Time) ([
 		out = append(out, e)
 	}
 	return out, nil
+}
+
+func bookOf(rows []personRow) *persons.Book {
+	all := make([]opsync.Entity, len(rows))
+	for i, r := range rows {
+		_ = json.Unmarshal(r.Raw, &all[i])
+	}
+	return persons.New(all, nil)
 }
 
 func peopleShow(a *App, ctx context.Context, g *globalFlags, args []string) error {

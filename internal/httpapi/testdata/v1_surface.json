@@ -720,6 +720,14 @@
           "(type)": "array"
         }
       },
+      "people meetings": {
+        "flags": {
+          "on": "string"
+        },
+        "output": {
+          "(type)": "array"
+        }
+      },
       "people merge": {
         "args": {
           "other": "required",
@@ -1827,6 +1835,13 @@
         "open_tasks.waiting": "array",
         "person": "object",
         "ties": "array"
+      },
+      "person_meeting": {
+        "(type)": "object",
+        "event": "object",
+        "people": "array",
+        "people[].open_tasks": "object",
+        "people[].person": "object"
       },
       "person_notes": {
         "(type)": "object",

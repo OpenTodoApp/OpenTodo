@@ -3655,6 +3655,8 @@
   "Pending": "保留中",
   "Pending invite links": "保留中の招待リンク",
   "People": "メンバー",
+  "Meeting today": "今日会う人",
+  "Take notes": "メモを取る",
   "You’re offline. Connect a phone when you’re back online.": "オフラインです。オンラインに戻ったらスマートフォンを接続してください。",
   "Last used {day}": "最終使用：{day}",
   "Disconnect {name}": "{name}の接続を解除",
