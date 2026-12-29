@@ -189,7 +189,7 @@ A label page and a saved list view SHALL each keep their own manual order, store
 - **THEN** both devices show the phone's order and no task is listed twice or lost
 
 ### Requirement: Add a task below another
-In a project the user can edit and in the Inbox, the row menu of a task that can move SHALL offer Add task below. It SHALL open an inline line after the task and its visible subtasks, at the task's level, focused. Each title entered SHALL become a task in the same project, parent and section, placed right after the last task the line added (the first time, right after the task); the line SHALL then show under the new task and keep the focus. Escape, or leaving the line empty, SHALL close it. Each task SHALL be created and placed by local operations, so it works offline and converges like a quick add followed by a move. The item SHALL not be offered for a completed task, for a viewer of a shared project, on a board, or in a list without subtasks under their parents.
+In a project the user can edit and in the Inbox, the row menu of a task that can move SHALL offer Add task below. It SHALL open an inline line after the task and its visible subtasks, at the task's level, focused. The line SHALL read what is typed as the add-subtask line does (`subtasks` "Create subtasks"): attributes typed set the task's, and a `#name` stays in the title with a note that the task stays in the project of the task above. Each line entered SHALL become a task in the same project, parent and section, placed right after the last task the line added (the first time, right after the task); the line SHALL then show under the new task and keep the focus. Escape, or leaving the line empty, SHALL close it. Each task SHALL be created and placed by local operations, so it works offline and converges like a quick add followed by a move. The item SHALL not be offered for a completed task, for a viewer of a shared project, on a board, or in a list without subtasks under their parents.
 
 #### Scenario: Between a subtree and the next task
 - **WHEN** a project lists A with its subtask B and B's subtask C, then E, and the user chooses Add task below on A, types "Prepare", sends it, then types "Buy paint" and sends it
@@ -206,6 +206,10 @@ In a project the user can edit and in the Inbox, the row menu of a task that can
 #### Scenario: Not for a viewer
 - **WHEN** a viewer of a shared project opens a task's row menu
 - **THEN** Add task below and Add subtask are not offered
+
+#### Scenario: Attributes typed below
+- **WHEN** the user chooses Add task below on A and enters "Paint walls saturday p2"
+- **THEN** "Paint walls" is created right after A, due Saturday, with priority 2
 
 ### Requirement: Drag a task to another day in Upcoming
 In Upcoming, a task dragged with a mouse or pen, or on touch after the same press and hold as reordering, and released on another day's group SHALL move to that day as a drop on a day of the calendar does: its due date SHALL become that day and keep its time and time zone; a task that spans several days SHALL move whole, its start and due by the same number of days; a deadline SHALL never move, so a task listed by its deadline gets that day as its due date; a task listed by its start date (deferred, without a project or a due date) SHALL stay deferred to that day, and on today SHALL become due today; a repeating task SHALL change only its date. While the pointer is over a day, that day's group SHALL show the drop ring. Over a row of a day from Tomorrow on, a drop line SHALL show too, and the release SHALL also place the task at the line in the day order, in the same batch (see OpenSpec `builtin-view-options` "Manual order of the day"); over the day's heading, a closed summarised day or a day listed only for its calendar events, the task SHALL keep its place in the day order. A day listed only for its calendar events SHALL take the drop too. With Start with Today on, Today's day groups (Today, Morning, Afternoon, This Evening) SHALL take a drop for today; Earlier, Blocked and Waiting for a slot SHALL take none. When the dragged task is part of the bulk selection, every selected task SHALL move, each by these rules, without a line. The move SHALL be one batch of operations with a toast offering Undo ("Date changed", or how many tasks moved), applied locally first so it works offline, uploaded when the network returns and converging per field by last-writer-wins like any date edit. Dropping on the task's own day without a line, outside any day, on a task the user may not change, or pressing Escape SHALL change nothing.
@@ -348,3 +352,52 @@ A subtask dropped among its parent's subtasks SHALL be placed among all of them,
 #### Scenario: Below a completed subtask
 - **WHEN** One (completed), Two and Three were pasted as subtasks together and the person drags Three between One and Two
 - **THEN** the order is One, Three, Two
+
+### Requirement: Sort projects by name
+A project's menu SHALL offer "Sort sub-projects by name" when the project has two or more sub-projects and the user may move them (its owner or an admin), and the sidebar's Projects header menu SHALL offer "Sort by name" for the top-level projects. Each SHALL order the projects of that level once, A to Z in the app's language, with numbers compared by value and case ignored, by writing their positions in one operation batch with one Undo. The projects SHALL take the positions the level already holds, so a project the user may not move keeps its place and is not written. The order SHALL stay manual afterwards. The sort SHALL work offline, applied locally first, and converge under per-field last-writer-wins like any move.
+
+#### Scenario: Numbered sub-projects
+- **WHEN** "Clients" has the sub-projects "0010 Lee", "0002 Kim" and "0001 Ito" in that order and the user chooses "Sort sub-projects by name"
+- **THEN** they read "0001 Ito", "0002 Kim", "0010 Lee", the top-level projects keep their order, and Undo restores the previous order
+
+#### Scenario: Numbers by value
+- **WHEN** the top-level projects are "10 Lee", "beta" and "2 Kim" and the user chooses "Sort by name"
+- **THEN** they read "2 Kim", "10 Lee", "beta"
+
+#### Scenario: The order stays manual
+- **WHEN** the user creates a project after sorting
+- **THEN** it goes last, and Move up, Move down and drag still move projects
+
+#### Scenario: A project the user may not move
+- **WHEN** the top level holds a shared project the user only edits tasks in
+- **THEN** the sort leaves it in its place and queues no operation for it
+
+### Requirement: Project moves follow the shown projects
+Moving a project up or down, dragging it and sorting by name SHALL count only the projects of the current workspace as its neighbours. On the All projects page, Alt+Up and Alt+Down SHALL move the focused row among its siblings, and Alt+Shift+Up and Alt+Shift+Down to the top or bottom, keeping focus on it; while a column header sorts the table, rows SHALL not be movable.
+
+#### Scenario: Another workspace
+- **WHEN** the account has two workspaces and the user moves the first top-level project of the current one down
+- **THEN** it swaps with the next project shown, never with a project of the other workspace
+
+#### Scenario: Repeated keyboard moves on the All projects page
+- **WHEN** the user presses Alt+Down twice on the first row of "A", "B", "C"
+- **THEN** the rows read "B", "C", "A" and the moved row keeps focus
+
+#### Scenario: Sorted by a column
+- **WHEN** the table is sorted by Name and the user presses Alt+Down on a row
+- **THEN** nothing moves and no operation is queued
+
+### Requirement: A drag holds the page and scrolls at its edges
+While a touch hold on a row is armed or its drag is lifted, the page SHALL NOT scroll with the finger, on iOS as elsewhere; a touch that is not held SHALL scroll as before. While a drag is lifted and the pointer rests near the top or bottom edge of the list or the sidebar, that region SHALL scroll towards the edge, faster nearer it, until it reaches its end or the pointer leaves the edge, and the drop indicator SHALL follow the rows under the pointer. This applies to touch, mouse and pen. It changes no data, so offline behaviour and convergence are unaffected.
+
+#### Scenario: Hold and move on an iPhone
+- **WHEN** a person on an iPhone holds a task, then moves it down the list
+- **THEN** the task follows the finger and the list stays where it is
+
+#### Scenario: A place off screen
+- **WHEN** a person drags a task to the bottom edge of a long list and keeps the finger there
+- **THEN** the list scrolls until the place they want is under the finger, and dropping there places the task
+
+#### Scenario: A sidebar project
+- **WHEN** a person drags a sidebar project to the top edge of a scrolled sidebar
+- **THEN** the sidebar scrolls up and the project can be dropped above the projects that were hidden

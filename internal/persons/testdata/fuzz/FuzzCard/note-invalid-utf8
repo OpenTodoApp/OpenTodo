@@ -1,0 +1,2 @@
+go test fuzz v1
+string("BEGIN:VCARD\nFN:0\nNOTE:0\xff\xfe0\nEND:VCARD")

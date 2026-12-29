@@ -46,7 +46,7 @@ Derivation SHALL give the same result on the server and on a device holding the 
 - **THEN** it derives the same two events with the same ids
 
 ### Requirement: Per-task activity
-The task detail panel SHALL show the task's activity in its Activity tab in reverse chronological order, with comment events as compact one-line entries, built from the operations already in local storage so it is available offline, and extended with older history from the server when online and more exists.
+The task detail panel SHALL show the task's activity in its timeline (`web-app` "Task timeline") in time order, oldest first, among the comment threads, which take the place of comment events, built from the operations already in local storage so it is available offline, and extended with older history from the server when online and more exists.
 
 #### Scenario: Offline history
 - **WHEN** the user opens a task's detail panel without a network
@@ -58,7 +58,7 @@ The task detail panel SHALL show the task's activity in its Activity tab in reve
 
 #### Scenario: Comment events are compact
 - **WHEN** Bob commented on the task an hour ago
-- **THEN** the Activity tab shows one line "Bob commented" with its time, and choosing it opens the Comments tab at that comment
+- **THEN** the timeline shows Bob's comment once, as its thread at its time, and no separate "Bob commented" line
 
 ### Requirement: Per-project activity
 Each project SHALL have an activity view listing events across its tasks and the project itself, newest first, filterable by actor and by event kind. For shared projects it SHALL include every member's changes; for personal projects it SHALL cover the user's own devices and API writes.
@@ -98,7 +98,7 @@ Consecutive events by the same actor on the same task within ten minutes of each
 
 #### Scenario: Burst of edits
 - **WHEN** the user changed a task's title, due date and priority within two minutes
-- **THEN** the Activity tab shows one run "You renamed the task and changed the due date and priority" that expands to three events
+- **THEN** the timeline shows one run "You renamed the task and changed the due date and priority" that expands to three events
 
 #### Scenario: Different actors are not merged
 - **WHEN** Alice changes the due date and Bob changes the priority a minute later
