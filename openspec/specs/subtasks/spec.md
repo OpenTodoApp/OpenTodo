@@ -17,7 +17,7 @@ A task MAY reference a parent task through the existing `parent_id` field, to an
 - **THEN** the subtask is shown at the top level of its project until the parent arrives, then nests beneath it, with no operation written
 
 ### Requirement: Create subtasks
-The user SHALL be able to add a subtask from an "Add subtask" input in the parent's detail panel, by pressing `a` with a task selected in a list, by choosing Add subtask in the task's row menu in a project or the Inbox, from the "Add a subtask" line at the end of the parent's visible subtasks in a list that shows them ("Add-subtask line in lists"), and from a check-list line in the parent's notes with Make subtask (`rich-text-editing`). `a` SHALL open the add-subtask line under the selected writable row in the list layout of the Inbox, Today, Upcoming, Anytime, Someday, Completed, Assigned to me, projects, labels and places, whether selection came from a qualifying click, `j`/`k` or the arrow keys. This applies with either task-opening preference (`task-list-presentation` "A click selects the row, a second click edits its title"). `a` typed while a title or another field is being edited SHALL stay text in that field. A new subtask SHALL inherit the parent's project. A line typed in one of these fields SHALL be read with quick-add syntax while parsing is on for the device (`natural-language-capture`): its dates and times, priority, labels the account already has, repeat, estimate, energy and part of the day SHALL be set and their words left out of the title, while a `#name` SHALL not be read and SHALL stay in the title, so the subtask never leaves its parent's project (GitHub issue #3326). Without such words, or with parsing off, it SHALL default to priority 4 and no due date, and SHALL appear beneath its parent immediately, including offline. It synchronizes when the device reconnects and converges through the existing creation operation. One made from a checked line SHALL be created completed.
+The user SHALL be able to add a subtask from an "Add subtask" input in the parent's detail panel, by pressing `a` with a task selected in a list, by choosing Add subtask in the task's row menu in a project or the Inbox, from the "Add a subtask" line at the end of the parent's visible subtasks in a list that shows them ("Add-subtask line in lists"), and from a check-list line in the parent's notes with Make subtask (`rich-text-editing`). `a` SHALL open the add-subtask line under the selected writable row in the list layout of the Inbox, Today, Upcoming, Anytime, Someday, Completed, Assigned to me, projects, labels and places, whether selection came from a qualifying click, `j`/`k` or the arrow keys. This applies with either task-opening preference (`task-list-presentation` "A click selects the row, a second click edits its title"). `a` typed while a title or another field is being edited SHALL stay text in that field. A new subtask SHALL inherit the parent's project. Each of these lines, except Make subtask, SHALL read what is typed as quick add does while parsing is on for the device (`natural-language-capture`): its dates and times, deadline, start, priority, labels (a new name becomes a label), repeat, estimate, time spent, energy, part of the day, reminders, links and `&name` assignees SHALL be set and their words left out of the title. While the user types, each recognised span SHALL be tinted in the field with one dismissible chip per attribute under it, and a dismissed chip's words SHALL stay in the title. A `#name` SHALL not be read and SHALL stay in the title, so the subtask never leaves its parent's project (GitHub issue #3326), and a note under the line SHALL say that a subtask stays in its parent's project. Without such words, or with parsing off, it SHALL default to priority 4 and no due date, and SHALL appear beneath its parent immediately, including offline. It synchronizes when the device reconnects and converges through the existing creation operation. One made from a checked line SHALL be created completed.
 
 #### Scenario: Add from the detail panel
 - **WHEN** the user types "Book hotel" in the "Add subtask" input of "Plan trip" and presses Enter
@@ -51,6 +51,18 @@ The user SHALL be able to add a subtask from an "Add subtask" input in the paren
 - **WHEN** the user types "Book hotel tomorrow p1 #Work" in the "Add subtask" input of "Plan trip" and presses Enter
 - **THEN** the subtask "Book hotel #Work" is due tomorrow with priority 1, in the project of "Plan trip"
 
+#### Scenario: Attributes typed in the line
+- **WHEN** the user types "Book hotel friday p1 every month #Travel" in the "Add subtask" input of "Plan trip", with a project "Travel", and presses Enter
+- **THEN** a subtask "Book hotel #Travel" of "Plan trip" is created in the parent's project, due Friday, with priority 1 and the rule "every month", and before Enter "friday", "p1" and "every month" were tinted with a chip each, "#Travel" was not, and the note "A subtask stays in its parent's project" showed under the line
+
+#### Scenario: Kept as text
+- **WHEN** the user types "Call mum tomorrow" in the list's add-subtask line, dismisses the due chip and presses Enter
+- **THEN** the subtask is titled "Call mum tomorrow" and has no due date
+
+#### Scenario: Parsing off
+- **WHEN** parsing is off on the device and the user adds the subtask "Pack p2"
+- **THEN** it is titled "Pack p2" with priority 4 and no chip was shown
+
 ### Requirement: Nested display in lists
 Project and Inbox views SHALL render subtasks indented beneath their parent, ordered by position within each level, with a per-device collapse toggle in the row's leading slot on parents (Left collapses, Right expands on the selected row). Every list SHALL reserve the same leading slot, so checkboxes align across tree and flat views.
 
@@ -63,7 +75,7 @@ Project and Inbox views SHALL render subtasks indented beneath their parent, ord
 - **THEN** the checkboxes of top-level tasks sit at the same horizontal position in both
 
 ### Requirement: Flat display in cross-project and date views
-Views that span projects or filter by date SHALL list each matching task once, flat, with a breadcrumb naming its parent; a parent that does not itself match SHALL not be shown. Today and Upcoming with their Nest subtasks display option on (OpenSpec `builtin-view-options` "Nest subtasks in Today and Upcoming") SHALL instead list a subtask under its parent when both are listed in the same group, and keep the flat row with its breadcrumb otherwise. In Today only, the same option can also show undated and future-dated direct subtasks beneath a regular task in a day group, following the eligibility and action rules in that requirement.
+Views that span projects or filter by date SHALL list each matching task once, flat, with a breadcrumb naming its parent; a parent that does not itself match SHALL not be shown. Today and Upcoming with their Nest subtasks display option on, and Anytime, Someday and Assigned to me with theirs on (OpenSpec `builtin-view-options` "Nest subtasks in Today and Upcoming" and "Nest subtasks in Anytime, Someday and Assigned to me"), SHALL instead list a subtask under its parent when both are listed in the same group (for Anytime, Someday and Assigned to me, the same project group), and keep the flat row with its breadcrumb otherwise. In Today only, the same option can also show undated and future-dated direct subtasks beneath a regular task in a day group, following the eligibility and action rules in that requirement.
 
 #### Scenario: Flat in Today
 - **WHEN** only "Compare prices" is due today
@@ -77,6 +89,18 @@ Views that span projects or filter by date SHALL list each matching task once, f
 
 - **WHEN** Nest subtasks is on in Today and "Hotel" is a regular Today row while its direct subtask "Compare prices" has no date
 - **THEN** "Compare prices" renders as one contextual child and "Hotel" opens and collapses it with the existing tree controls
+
+#### Scenario: Nested in Anytime
+- **WHEN** Nest subtasks is on in Anytime and "Plan trip" and its subtask "Book flights" both have no date and are in "Home"
+- **THEN** Anytime lists "Plan trip" with "Book flights" indented under it
+
+#### Scenario: Parent not listed in Someday
+- **WHEN** Nest subtasks is on in Someday and only the parked subtask "Book flights" is listed while "Plan trip" is not parked
+- **THEN** Someday lists "Book flights" once at the top level with a breadcrumb naming "Plan trip" and does not list "Plan trip"
+
+#### Scenario: Nested in Assigned to me
+- **WHEN** Nest subtasks is on in Assigned to me and "Plan trip" and its subtask "Book flights" are both assigned to the user in "Home"
+- **THEN** Assigned to me lists "Plan trip" with "Book flights" indented under it
 
 ### Requirement: Parent progress
 A task with at least one non-deleted subtask SHALL show its progress as "completed/total" over its direct subtasks in list rows and in the detail panel, computed from local data so it is correct offline and updates live when a subtask changes on any device. A subtask's own subtasks SHALL count toward that subtask's progress, not its parent's; a deleted subtask SHALL count nowhere, and a completed parent SHALL keep showing the progress of its subtasks. In a list row and on a card the count SHALL be led by a small progress ring showing the share done, in the count's own colour, decorative, so assistive technology reads the count ("3 of 5 subtasks completed") and nothing more. The detail panel's Subtasks heading SHALL show the count, the bar and the share as a whole percentage ("60%", read "60% done"). When any live subtask at any depth has an estimate, the Subtasks heading SHALL also show what the subtasks at every depth are estimated at ("3h 45m estimated"), and, while some of that estimate is done and some is not, what is left of it ("3h left of 3h 45m"): completed subtasks count in the total and not in what is left, deleted ones count nowhere, and the task's own estimate is not in it. It SHALL change no estimate, total, statistic, filter or calendar, which keep using each task's own estimate. Progress and the subtasks' estimate are derived, never stored or synced, so they converge whenever the subtasks it counts converge.
