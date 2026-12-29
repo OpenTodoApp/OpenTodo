@@ -8586,6 +8586,7 @@
   "With subtasks {duration}": "مع المهام الفرعية {duration}",
   "All issues": "كل المشكلات",
   "All issues in these repositories": "كل المشكلات في هذه المستودعات",
+  "All issues in these projects": "كل المشكلات في هذه المشاريع",
   "Your names for the levels in this workspace. Only you see them.": "أسماؤك للمستويات في مساحة العمل هذه. أنت وحدك تراها.",
   "Show covers on cards": "عرض الأغلفة على البطاقات",
   "Use {name} as cover": "استخدام {name} غلافًا",
@@ -8838,5 +8839,9 @@
   "Go to Goals (while Goals is on)": "الانتقال إلى الغايات (حين تكون الغايات مفعّلة)",
   "Go to People (while People is on)": "الانتقال إلى الأشخاص (حين يكون الأشخاص مفعّلًا)",
   "Empty sections": "الأقسام الفارغة",
-  "{n, plural, one {# empty section} other {# empty sections}}": "{n, plural, one {قسم فارغ واحد} two {قسمان فارغان} few {# أقسام فارغة} other {# قسمًا فارغًا}}"
+  "{n, plural, one {# empty section} other {# empty sections}}": "{n, plural, one {قسم فارغ واحد} two {قسمان فارغان} few {# أقسام فارغة} other {# قسمًا فارغًا}}",
+  "Add reminders": "إضافة تذكيرات",
+  "Add your default reminder to this import?": "إضافة التذكير الافتراضي إلى هذا الاستيراد؟",
+  "Its open tasks with a date and no reminder get one. Reminders whose time has passed send no notification.": "تحصل مهامه المفتوحة التي لها تاريخ ولا تذكير لها على تذكير. التذكيرات التي فات وقتها لا ترسل إشعارًا.",
+  "{n, plural, =0 {Every task already has its reminders.} one {# task got your default reminder.} other {# tasks got your default reminder.}}": "{n, plural, =0 {كل مهمة لها تذكيراتها بالفعل.} zero {لم تحصل أي مهمة على التذكير الافتراضي.} one {حصلت مهمة واحدة على التذكير الافتراضي.} two {حصلت مهمتان على التذكير الافتراضي.} few {حصلت # مهام على التذكير الافتراضي.} many {حصلت # مهمة على التذكير الافتراضي.} other {حصلت # مهمة على التذكير الافتراضي.}}"
 }

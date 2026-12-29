@@ -8586,6 +8586,7 @@
   "With subtasks {duration}": "Com subtarefas {duration}",
   "All issues": "Todas as issues",
   "All issues in these repositories": "Todas as issues destes repositórios",
+  "All issues in these projects": "Todas as issues destes projetos",
   "Your names for the levels in this workspace. Only you see them.": "Os seus nomes para os níveis neste espaço de trabalho. Só você os vê.",
   "Show covers on cards": "Mostrar capas nos cartões",
   "Use {name} as cover": "Usar {name} como capa",
@@ -8838,5 +8839,9 @@
   "Go to Goals (while Goals is on)": "Ir para Metas (com Metas ativo)",
   "Go to People (while People is on)": "Ir para Pessoas (com Pessoas ativo)",
   "Empty sections": "Seções vazias",
-  "{n, plural, one {# empty section} other {# empty sections}}": "{n, plural, one {# seção vazia} other {# seções vazias}}"
+  "{n, plural, one {# empty section} other {# empty sections}}": "{n, plural, one {# seção vazia} other {# seções vazias}}",
+  "Add reminders": "Adicionar lembretes",
+  "Add your default reminder to this import?": "Adicionar o seu lembrete padrão a esta importação?",
+  "Its open tasks with a date and no reminder get one. Reminders whose time has passed send no notification.": "As suas tarefas abertas com data e sem lembrete recebem um. Lembretes cuja hora já passou não enviam notificação.",
+  "{n, plural, =0 {Every task already has its reminders.} one {# task got your default reminder.} other {# tasks got your default reminder.}}": "{n, plural, =0 {Todas as tarefas já têm os seus lembretes.} one {# tarefa recebeu o seu lembrete padrão.} other {# tarefas receberam o seu lembrete padrão.}}"
 }

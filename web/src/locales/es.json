@@ -8586,6 +8586,7 @@
   "With subtasks {duration}": "Con subtareas {duration}",
   "All issues": "Todas las incidencias",
   "All issues in these repositories": "Todas las incidencias de estos repositorios",
+  "All issues in these projects": "Todas las incidencias de estos proyectos",
   "Your names for the levels in this workspace. Only you see them.": "Tus nombres para los niveles en este espacio de trabajo. Solo tú los ves.",
   "Show covers on cards": "Mostrar portadas en las tarjetas",
   "Use {name} as cover": "Usar {name} como portada",
@@ -8838,5 +8839,9 @@
   "Go to Goals (while Goals is on)": "Ir a Metas (con Metas activado)",
   "Go to People (while People is on)": "Ir a Personas (con Personas activado)",
   "Empty sections": "Secciones vacías",
-  "{n, plural, one {# empty section} other {# empty sections}}": "{n, plural, one {# sección vacía} other {# secciones vacías}}"
+  "{n, plural, one {# empty section} other {# empty sections}}": "{n, plural, one {# sección vacía} other {# secciones vacías}}",
+  "Add reminders": "Añadir recordatorios",
+  "Add your default reminder to this import?": "¿Añadir tu recordatorio predeterminado a esta importación?",
+  "Its open tasks with a date and no reminder get one. Reminders whose time has passed send no notification.": "Sus tareas abiertas con fecha y sin recordatorio reciben uno. Los recordatorios cuya hora ya pasó no envían notificación.",
+  "{n, plural, =0 {Every task already has its reminders.} one {# task got your default reminder.} other {# tasks got your default reminder.}}": "{n, plural, =0 {Cada tarea ya tiene sus recordatorios.} one {# tarea recibió tu recordatorio predeterminado.} other {# tareas recibieron tu recordatorio predeterminado.}}"
 }

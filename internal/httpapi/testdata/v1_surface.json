@@ -11979,6 +11979,15 @@
         "202"
       ]
     },
+    "POST /api/v1/import/jobs/{id}/reminders": {
+      "policy": "signed-in",
+      "response": {
+        "tasks": "number"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
     "POST /api/v1/import/jobs/{id}/undo": {
       "policy": "signed-in",
       "response": {

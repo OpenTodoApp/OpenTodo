@@ -40,7 +40,7 @@ var (
 	// vcardFile matches the properties whose value is a file: they are skipped.
 	vcardFile      = regexp.MustCompile(`(?i)^(?:[\w-]+\.)?(?:PHOTO|LOGO|SOUND|KEY)[;:]`)
 	vcardPrintable = regexp.MustCompile(`(?i)^[^:]*;(?:ENCODING=)?QUOTED-PRINTABLE[;:]`)
-	vcardScheme    = regexp.MustCompile(`(?i)^(?:tel|mailto):`)
+	vcardScheme    = regexp.MustCompile(`(?i)^(?:(?:tel|mailto):\s*)+`)
 	vcardLabel     = regexp.MustCompile(`^_\$!<(.*)>!\$_$`)
 	vcardBreak     = strings.NewReplacer("\r\n", "\n", "\r", "\n")
 	vcardKinds     = map[string]string{"TEL": "phone", "EMAIL": "email", "URL": "link", "ADR": "address"}
@@ -211,7 +211,8 @@ func waysOf(card []vcardProp, labels map[string]string) []opsync.PersonWay {
 		if kind == "" {
 			continue
 		}
-		value := vcardScheme.ReplaceAllString(unescapeVcard(p.value), "")
+		// Cleaned as Storable cleans it first, so that what is written reads back the same.
+		value := vcardScheme.ReplaceAllString(oneLine(strings.Map(dropControl, unescapeVcard(p.value))), "")
 		if kind == "address" {
 			// Post box, extended, street, town, region, code, country: street first, then code and town.
 			a := append(splitVcard(p.value, ';'), make([]string, 7)...)
@@ -272,12 +273,14 @@ func contactOf(card []vcardProp) (Contact, bool) {
 	if name == "" {
 		return Contact{}, false
 	}
+	// Cut before it is compared: a company too long for a name is kept whole in about.
+	name = cutRunes(name, opsync.MaxPersonName)
 	about := []string{unescapeVcard(first("TITLE")), org}
 	if org == name {
 		about[1] = ""
 	}
 	return Contact{
-		Name: cutRunes(name, opsync.MaxPersonName), Nickname: cutRunes(strings.Join(filled(splitVcard(first("NICKNAME"), ',')), ", "), opsync.MaxPersonName),
+		Name: name, Nickname: cutRunes(strings.Join(filled(splitVcard(first("NICKNAME"), ',')), ", "), opsync.MaxPersonName),
 		Ways: ways, About: cutRunes(strings.Join(filled(about), ", "), maxContactText), Remember: cutRunes(unescapeVcard(first("NOTE")), maxContactText),
 		Dates: birthday(card),
 	}, true

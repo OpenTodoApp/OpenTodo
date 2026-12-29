@@ -8586,6 +8586,7 @@
   "With subtasks {duration}": "Z podzadaniami {duration}",
   "All issues": "Wszystkie zgłoszenia",
   "All issues in these repositories": "Wszystkie zgłoszenia w tych repozytoriach",
+  "All issues in these projects": "Wszystkie zgłoszenia w tych projektach",
   "Your names for the levels in this workspace. Only you see them.": "Twoje nazwy poziomów w tym obszarze roboczym. Widzisz je tylko Ty.",
   "Show covers on cards": "Pokaż okładki na kartach",
   "Use {name} as cover": "Użyj {name} jako okładki",
@@ -8838,5 +8839,9 @@
   "Go to Goals (while Goals is on)": "Przejdź do Zamierzeń (gdy Zamierzenia są włączone)",
   "Go to People (while People is on)": "Przejdź do Osób (gdy Osoby są włączone)",
   "Empty sections": "Puste sekcje",
-  "{n, plural, one {# empty section} other {# empty sections}}": "{n, plural, one {# pusta sekcja} few {# puste sekcje} many {# pustych sekcji} other {# pustej sekcji}}"
+  "{n, plural, one {# empty section} other {# empty sections}}": "{n, plural, one {# pusta sekcja} few {# puste sekcje} many {# pustych sekcji} other {# pustej sekcji}}",
+  "Add reminders": "Dodaj przypomnienia",
+  "Add your default reminder to this import?": "Dodać domyślne przypomnienie do tego importu?",
+  "Its open tasks with a date and no reminder get one. Reminders whose time has passed send no notification.": "Jego otwarte zadania z datą i bez przypomnienia dostaną je. Przypomnienia, których czas minął, nie wysyłają powiadomień.",
+  "{n, plural, =0 {Every task already has its reminders.} one {# task got your default reminder.} other {# tasks got your default reminder.}}": "{n, plural, =0 {Każde zadanie ma już swoje przypomnienia.} one {# zadanie dostało domyślne przypomnienie.} few {# zadania dostały domyślne przypomnienie.} many {# zadań dostało domyślne przypomnienie.} other {# zadania dostało domyślne przypomnienie.}}"
 }
