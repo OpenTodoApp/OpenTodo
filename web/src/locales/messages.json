@@ -24188,6 +24188,7 @@
     "web/src/app/calendar/SpanBand.tsx",
     "web/src/app/calendar/WeekAgenda.tsx",
     "web/src/app/calendar/addHere.tsx",
+    "web/src/app/calendar/planSource.ts",
     "web/src/app/calendar/projections.tsx",
     "web/src/app/calendar/tapPlace.tsx",
     "web/src/app/display/DisplayColumn.tsx",

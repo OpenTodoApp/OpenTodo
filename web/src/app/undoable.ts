@@ -134,6 +134,13 @@ export async function waitingOnWithUndo(id: string, name: string | null): Promis
   if (r.entry) showUndoToast(r.label, r.entry.id)
 }
 
+/** The task waits on somebody new, who is saved in People too (#3911); the code loads on use. */
+export async function waitOnNewPersonWithUndo(id: string, name: string): Promise<void> {
+  const { waitOnNewPerson } = await import('../lib/personActions')
+  const r = await waitOnNewPerson(id, name)
+  if (r.entry) showUndoToast(r.label, r.entry.id)
+}
+
 /** The task waits on a person the user keeps (OpenSpec change people): the name, and the link that says which one. */
 export async function waitingOnPersonWithUndo(id: string, person: Person): Promise<void> {
   await personRoleWithUndo(id, person, 'waiting')

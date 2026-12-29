@@ -114,7 +114,7 @@ export class MethodRules {
     return inMaintenance(this.working.find((p) => p.id === projectId))
   }
 
-  /** Needs no next action (loop-next-structure D2, method-views "Projects that need no next action are not flagged"): never stalled, never without a next action. */
+  /** Needs no next action (loop-next-structure D2, method-views "Projects that need no next action have none"): never stalled, never without a next action, and no next action listed. */
   needsNoNext(projectId: string): boolean {
     return !!this.working.find((p) => p.id === projectId)?.no_next_action
   }
@@ -127,8 +127,9 @@ export class MethodRules {
     return [...(this.openTop.get(projectId) ?? [])].sort((a, b) => sectionRank(a) - sectionRank(b) || compareByPosition(a, b))
   }
 
-  /** The project's next action: its first actionable task in list order, or null. */
+  /** The project's next action: its first actionable task in list order, or null; none in a project that needs none (#3838). */
   nextActionOf(projectId: string): Task | null {
+    if (this.needsNoNext(projectId)) return null
     return this.inListOrder(projectId).find((t) => this.actionable(t)) ?? null
   }
 

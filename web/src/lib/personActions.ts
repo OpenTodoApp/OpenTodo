@@ -156,6 +156,15 @@ async function waitingLinks(person: Person, taskId: string): Promise<Change[]> {
   return [...others.map((l): Change => ({ entity: 'person_link', entityId: l.id, patch: { deleted_at: Date.now() } })), mine]
 }
 
+/** The task waits on somebody new, saved in People at once (#3911): the person, their link and the name, as one step. */
+export async function waitOnNewPerson(taskId: string, name: string): Promise<UndoableResult> {
+  const task = await db.tasks.get(taskId)
+  const shown = name.trim().slice(0, WAITING_NAME_MAX)
+  if (!task || !shown || !canWait(task, await membershipMap())) return { entry: null, label: '' }
+  const person = newPerson({ name: shown, nickname: '', ways: [], about: '', remember: '' })
+  return waitingOnUndoable(taskId, shown, logicalToday(), [person, ...await waitingLinks({ id: person.entityId, name: shown } as Person, taskId)])
+}
+
 /** Whether a task can wait on somebody outside: not one that takes turns, nor one this person only views. */
 export const canWait = (task: Task, memberships: Map<string, Membership>): boolean => !task.rotation?.length && canEditTask(task, memberships)
 

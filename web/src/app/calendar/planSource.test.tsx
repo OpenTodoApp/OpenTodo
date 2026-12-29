@@ -12,7 +12,7 @@ import { click, render, type, waitFor } from '../../ui/test-utils'
 import { PanelHost } from '../PanelHost'
 import { openPanel, resetPanel } from '../panel'
 import { PLAN_PANEL, PlanPanel } from './PlanPanel'
-import { planSourceGroups, planSources, planSourceTasks, resolveSource, TRAY_KEY } from './planSource'
+import { planContext, planSourceGroups, planSources, planSourceTasks, resolveSource, TRAY_KEY, type PlanSource } from './planSource'
 
 beforeEach(async () => {
   vi.useFakeTimers({ toFake: ['Date'] })
@@ -35,6 +35,26 @@ const task = (p: Partial<Task>): Task => ({
   id: p.id ?? 't', title: 'T', description: '', project_id: null, parent_id: null, section_id: null, priority: 4, due: null, labels: [], position: 0,
   created_at: 0, updated_at: 0, completed_at: null, deleted_at: null, recurrence: null, estimate_minutes: null, assignee_id: null, _clock: {}, ...p,
 } as unknown as Task)
+
+describe('planContext (#3890)', () => {
+  const projects = new Map([['p1', { id: 'p1', name: 'Homelab', parent_id: null }], ['p2', { id: 'p2', name: 'Backups', parent_id: 'p1' }]] as unknown as [string, Project][])
+  const parent = task({ id: 'oidc', title: 'Set up OIDC', project_id: 'p1' })
+  const tasks = new Map([[parent.id, parent]])
+  const child = task({ id: 'c', title: 'OpenTodo', project_id: 'p1', parent_id: 'oidc' })
+  const inbox = { key: 'inbox', kind: 'list', label: 'Inbox' } as PlanSource
+
+  it('names the project and the parent task under the title', () => {
+    expect(planContext(child, { projects, tasks, source: inbox })).toBe('Homelab › Set up OIDC')
+    expect(planContext(task({ project_id: 'p2' }), { projects, tasks, source: inbox })).toBe('Homelab › Backups')
+    expect(planContext(task({}), { projects, tasks, source: inbox })).toBeUndefined()
+  })
+
+  it('leaves out the project the list already is, and a parent shown just above', () => {
+    const home = { key: 'project:p1', kind: 'project', label: 'Homelab' } as PlanSource
+    expect(planContext(child, { projects, tasks, source: home })).toBe('Set up OIDC')
+    expect(planContext(child, { projects, tasks, source: home, nested: true })).toBeUndefined()
+  })
+})
 
 describe('planSources and planSourceTasks', () => {
   const projects = [{ id: 'p1', name: 'Home', archived: false, deleted_at: null }, { id: 'p2', name: 'Old', archived: true, deleted_at: null }] as unknown as Project[]
@@ -75,7 +95,7 @@ describe('the picker in the planning list', () => {
     openPanel(PLAN_PANEL, () => <PlanPanel />)
     const r = await render(<PanelHost />)
     const frame = () => document.querySelector('[data-panel-frame="calendar-plan"]')!
-    const titles = () => [...frame().querySelectorAll('[data-tray-task]')].map((b) => b.textContent)
+    const titles = () => [...frame().querySelectorAll('[data-tray-task]')].map((b) => b.firstElementChild?.firstElementChild?.textContent)
     await waitFor(() => titles().join() === 'Renew passport')
 
     const pick = async (query: string, name: string) => {

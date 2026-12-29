@@ -342,7 +342,10 @@ func (s *Server) handleLogout(w http.ResponseWriter, r *http.Request) {
 	// SameSite=Lax still sends the cookie) must not end the session or clear
 	// the cookie. A request naming neither header comes from a non-browser
 	// client such as `ot logout` and keeps working (public route matrix).
-	if s.crossSiteDeclared(r) {
+	// A page signing out at its own address is not cross-site, even when
+	// OPENTODO_BASE_URL now names another host (#3924): after a domain move,
+	// apps still open at the old address must be able to sign out.
+	if s.crossSiteDeclared(r) && !originIsRequestHost(r) {
 		writeError(w, http.StatusForbidden, "bad_origin", "cross-site request rejected")
 		return
 	}

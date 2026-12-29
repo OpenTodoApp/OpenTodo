@@ -31,7 +31,7 @@ On a project's card, <kbd>q</kbd> adds the next step. To choose a task the proje
 
 ## Projects that never have a next step
 
-Some projects never have a next step: a family list, a reference project. Uncheck **Needs a next action** in the project's menu (or choose **Doesn’t need a next action** in the command palette) and the project is no longer listed as without a next action or stalled, in the weekly review, Anytime's count and the weekly email. Its tasks still show among the next actions and everywhere else, and its [health](../all-projects.md#health) is unchanged. Each change offers Undo; in a shared project the owner and admins can change it.
+Some projects never have a next step: a family list, a reference project. Uncheck **Needs a next action** in the project's menu (or choose **Doesn’t need a next action** in the command palette) and the project is no longer listed as without a next action or stalled, in the weekly review, Anytime's count and the weekly email. It has no next action either: **First task per project** in Anytime leaves it out, and its review card has no Next action line. Its tasks still show everywhere else, and its [health](../all-projects.md#health) is unchanged. Each change offers Undo; in a shared project the owner and admins can change it.
 
 ## Waiting
 
