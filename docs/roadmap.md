@@ -74,6 +74,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `people-loans` | What you lent to someone and borrowed from them, with the day it should be back | Shipped |
 | `people-monica` | Bring in everything from Monica, with notes, ties, reminders and money owed | Shipped |
 | `people-smart` | Circles that fill themselves, such as friends in Berlin you have not heard from in three months | Shipped |
+| `people-update` | Importing contacts again shows what changed for the people already here, and you choose what to take over | Shipped |
 | `people-one-design` | What matters about a person comes first, and People looks like one place | Shipped in 1.32 |
 | `people-briefing` | Today's meetings with people you keep, and what is good to know before each | Shipped in 1.32 |
 | `people-merge` | Find the same person saved twice and make them one | Shipped in 1.32 |

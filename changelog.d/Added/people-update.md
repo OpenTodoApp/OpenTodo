@@ -1,0 +1,1 @@
+- **Import contacts again to update your people.** When a number or a surname changed in Google, iCloud or another address book, ⋯ → **Import contacts** now shows what changed for everyone already in People, and you choose what to take over. Someone whose number or surname changed is no longer added a second time. In a terminal: `ot people contacts --update`.

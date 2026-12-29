@@ -124,19 +124,28 @@ After you turn People on, a calendar brings its guests with its next refresh, fo
 
 ## Import contacts
 
-⋯ → **Import contacts** shows who is in a file or an address book. Nobody is chosen at the start, and only the people you choose are saved. Someone already in People is marked. One Undo takes the whole import back. Birthdays come along; photos do not.
+⋯ → **Import contacts** shows who is in a file or an address book. Nobody is chosen at the start, and only the people you choose are saved. One Undo takes the whole import back. Birthdays come along; photos do not.
 
 **From an address book**, when the server's owner has [calendar sync](calendar-sync.md) on: iCloud, Fastmail, Nextcloud or any other CardDAV server, up to 5,000 contacts.
 
 - **The name of a calendar account** you have connected uses its app password, which must allow contacts too (Fastmail asks when you create one).
 - **Other address book…** asks for the server, your username and an app password. For iCloud: `contacts.icloud.com`, your Apple Account's email address, and an app-specific password from account.apple.com.
 
-Your server fetches the contacts for your device and keeps neither them nor the password. It never changes your address book, and later changes there do not reach People; import again to add who is new.
+Your server fetches the contacts for your device and keeps neither them nor the password. It never changes your address book, and later changes there reach People only when you [import again](#import-again-to-update).
 
 **From a file**: a vCard file (`.vcf`) of up to 50 MB and 5,000 contacts. It is read on your device, and the people you leave out never reach your server.
 
 - **iCloud**: on icloud.com open Contacts, select the contacts, then Export vCard.
 - **Google**: on contacts.google.com choose Export, then vCard. Google and Outlook contacts come in as a file only.
+
+### Import again to update
+
+When a number, an address or a surname changed in Google, iCloud or another address book, import the contacts again. People who are already here are not added twice. **What changed** lists what each contact says that is not here yet, such as a new number and the one it takes the place of. Choose what to take over, or nothing.
+
+- Someone is recognised by their name with a number or email address in common, by their name alone when nobody else has it, or by a number or email address when only the surname changed. If it is somebody else of the same name, click **Add as another person**.
+- What the contact lacks stays here: a number or a note you typed in People is never removed.
+
+### From OpenTodo People or Monica
 
 **From OpenTodo People**: in that app, open Settings → Your data and download **Everything** (JSON), then choose **Monica or OpenTodo People (.json)…** here. Everyone who is not here yet is chosen, with their circles, ties, dates and gift ideas. What was open with them becomes tasks, and the fields you made become details. Whoever was archived or has died stays so. The diary and photos are not brought over, nor is anything already done. Someone with a private note is hidden from AI apps, and the note stays under To remember. Importing the same file again adds only who is missing.
 

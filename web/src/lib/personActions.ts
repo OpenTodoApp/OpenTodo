@@ -101,22 +101,32 @@ export async function createPerson(input: PersonInput): Promise<{ id: string; re
   return { id: change.entityId, result: await apply([change], t('{name} added', { name: input.name.trim() })) }
 }
 
-/** Adds the people chosen from a file, as one step. */
-export async function importPeople(chosen: readonly PersonInput[]): Promise<UndoableResult> {
+/** The change to a saved person: only what differs, with the tasks of their days; none when nothing does. */
+async function editPerson(person: Person, input: PersonInput): Promise<Change[]> {
+  const next: Record<string, unknown> = cleanPerson(input)
+  // Ways this device cannot read are none in the form: they are compared as they were shown, never erased.
+  const row: Record<string, unknown> = { ...person, ways: waysOf(person), dates: datesOf(person), gifts: person.gifts ?? '', heard_on: person.heard_on ?? null, lives_in: person.lives_in ?? '', timezone: person.timezone ?? '', details: detailsOf(person), died_on: person.died_on ?? '' }
+  const patch = Object.fromEntries(Object.entries(next).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(row[k])))
+  if (!Object.keys(patch).length) return []
+  return [{ entity: 'person', entityId: person.id, patch }, ...await followDays(person, patch)]
+}
+
+/** Adds the people chosen from contacts and takes over what changed for those already here (people-update), as one step. */
+export async function importPeople(chosen: readonly PersonInput[], changed: readonly { person: Person; input: PersonInput }[] = []): Promise<UndoableResult> {
   const now = Date.now()
-  const label = t('{n, plural, one {# person added} other {# people added}}', { n: chosen.length })
-  const entry = await applyBatch(chosen.map((input) => ({ ...newPerson(input, now), create: true })), { source: 'bulk', label })
+  const edits = (await Promise.all(changed.map((c) => editPerson(c.person, c.input)))).flat()
+  const label = [
+    chosen.length > 0 && t('{n, plural, one {# person added} other {# people added}}', { n: chosen.length }),
+    changed.length > 0 && t('{n, plural, one {# person updated} other {# people updated}}', { n: changed.length }),
+  ].filter(Boolean).join(' · ')
+  const entry = await applyBatch([...chosen.map((input) => ({ ...newPerson(input, now), create: true })), ...edits], { source: 'bulk', label })
   return { entry, label }
 }
 
 /** Saves what changed; nothing changed records nothing. */
 export async function updatePerson(person: Person, input: PersonInput): Promise<UndoableResult> {
-  const next: Record<string, unknown> = cleanPerson(input)
-  // Ways this device cannot read are none in the form: they are compared as they were shown, never erased.
-  const row: Record<string, unknown> = { ...person, ways: waysOf(person), dates: datesOf(person), gifts: person.gifts ?? '', heard_on: person.heard_on ?? null, lives_in: person.lives_in ?? '', timezone: person.timezone ?? '', details: detailsOf(person), died_on: person.died_on ?? '' }
-  const patch = Object.fromEntries(Object.entries(next).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(row[k])))
-  if (!Object.keys(patch).length) return { entry: null, label: '' }
-  return apply([{ entity: 'person', entityId: person.id, patch }, ...await followDays(person, patch)], t('{name} updated', { name: input.name.trim() }))
+  const changes = await editPerson(person, input)
+  return changes.length ? apply(changes, t('{name} updated', { name: input.name.trim() })) : { entry: null, label: '' }
 }
 
 export const pinPerson = (person: Person, pinned: boolean): Promise<UndoableResult> =>

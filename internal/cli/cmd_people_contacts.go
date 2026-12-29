@@ -1,10 +1,12 @@
 package cli
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"net/url"
 	"strings"
 	"time"
 
@@ -14,15 +16,20 @@ import (
 // contactsTimeout is over what the server gives an address book (people-address-book D3).
 const contactsTimeout = 70 * time.Second
 
-// contactRow is a contact with whether they are among the saved people.
+// contactRow is a contact with whether they are among the saved people, and
+// what the contact says that the person there does not (people-update).
 type contactRow struct {
 	persons.Contact
 	Saved bool `json:"saved"`
+	// ByName says they are known by their name alone, so it may be another person.
+	ByName  bool             `json:"by_name"`
+	Changes []persons.Change `json:"changes"`
+	person  personRow
 }
 
 // matches tells whether a text is part of a name or a way to reach somebody.
 func (c contactRow) matches(text string) bool {
-	in := []string{c.Name, c.Nickname, c.About}
+	in := []string{c.Name, c.Nickname, c.About, c.person.Name}
 	for _, w := range c.Ways {
 		in = append(in, w.Value)
 	}
@@ -34,32 +41,77 @@ func (c contactRow) matches(text string) bool {
 	return false
 }
 
+// update is the edit that takes the changes over, from what the person is by
+// now to next: only the fields the changes are in.
+func (c contactRow) update(next persons.Contact) map[string]any {
+	body := map[string]any{}
+	for _, x := range c.Changes {
+		switch x.Field {
+		case "name":
+			body["name"] = next.Name
+		case "nickname":
+			body["nickname"] = next.Nickname
+		case "about":
+			body["about"] = next.About
+		case "remember":
+			body["remember"] = next.Remember
+		case "birthday":
+			body["dates"] = next.Dates
+		default:
+			body["ways"] = next.Ways
+		}
+	}
+	return body
+}
+
+// changed says the changes in a line: "mobile: +39 333…, was +39 340…".
+func (c contactRow) changed() string {
+	var out []string
+	for _, x := range c.Changes {
+		said := cmp.Or(x.Label, x.Field) + ": " + strings.Join(strings.Fields(x.To), " ")
+		if x.From != "" {
+			said += ", was " + strings.Join(strings.Fields(x.From), " ")
+		}
+		out = append(out, said)
+	}
+	return strings.Join(out, "; ")
+}
+
+// contact is a saved person as their card would say them.
+func (p personRow) contact() persons.Contact {
+	c := persons.Contact{Name: p.Name, Nickname: p.Nickname, About: p.About, Remember: p.Remember}
+	_ = json.Unmarshal(p.Ways, &c.Ways)
+	_ = json.Unmarshal(p.Dates, &c.Dates)
+	return c
+}
+
 // peopleContacts lists the contacts of an address book, or adds those that
-// match. The password goes to the server for this one read and is kept nowhere.
+// match, or takes over what changed for those already there. The password goes to the server for this one read and is kept nowhere.
 func peopleContacts(a *App, ctx context.Context, g *globalFlags, args []string) error {
 	fs := a.flagSet("people contacts", g)
 	address := fs.String("address", "", "the CardDAV address, a host name or your email address, such as contacts.icloud.com")
 	user := fs.String("user", "", "the username, for iCloud your Apple Account's email address")
 	add := fs.Bool("add", false, "add the contacts that match to People, without those already there")
-	all := fs.Bool("all", false, "with --add and no text: add everybody")
+	update := fs.Bool("update", false, "take over what changed for those already in People")
+	all := fs.Bool("all", false, "with --add or --update and no text: everybody")
 	pos, err := a.parse(g, fs, "people contacts", args)
 	if err != nil {
 		return a.helpOr("people", err)
 	}
-	text := strings.TrimSpace(strings.Join(pos, " "))
+	text, write := strings.TrimSpace(strings.Join(pos, " ")), *add || *update
 	switch {
 	case *address == "" || *user == "":
-		return usageErr("usage: ot people contacts [text] --address A --user U [--add]")
-	case *add && text == "" && !*all:
-		return usageErr("--add needs a text that says who, or --all for everybody")
-	case *all && (!*add || text != ""):
-		return usageErr("--all goes with --add and without a text")
+		return usageErr("usage: ot people contacts [text] --address A --user U [--add] [--update]")
+	case write && text == "" && !*all:
+		return usageErr("--add and --update need a text that says who, or --all for everybody")
+	case *all && (!write || text != ""):
+		return usageErr("--all goes with --add or --update and without a text")
 	}
 	s, err := a.notesConnect(ctx, g)
 	if err != nil {
 		return err
 	}
-	if *add && s.encrypted {
+	if write && s.encrypted {
 		return &exitError{code: ExitNotPermitted, jsonCode: "encryption_enabled", msg: "this account uses end-to-end encryption: import contacts in the app. Nothing was sent."}
 	}
 	password, err := a.ReadPassword("App password: ")
@@ -70,22 +122,40 @@ func peopleContacts(a *App, ctx context.Context, g *globalFlags, args []string) 
 	if err != nil {
 		return err
 	}
-	found := []contactRow{}
+	found, left := []contactRow{}, 0
 	for _, c := range rows {
-		if c.matches(text) && !(*add && c.Saved) {
+		if *all && *update && c.ByName && len(c.Changes) > 0 {
+			left++
+			continue
+		}
+		if c.matches(text) && (!write || *add && !c.Saved || *update && len(c.Changes) > 0) {
 			found = append(found, c)
 		}
 	}
-	if *add {
+	if write {
+		// Two contacts can be of one person: the second goes on from the first.
+		now := map[string]persons.Contact{}
 		for _, c := range found {
-			a.target(c.Name, "", c.Name, "added")
-			if _, _, err := s.c.do(ctx, http.MethodPost, "/people", c.Contact, nil); err != nil {
+			method, path, body, did := http.MethodPost, "/people", any(c.Contact), "added"
+			if c.Saved {
+				id := c.person.ID
+				if _, ok := now[id]; !ok {
+					now[id] = c.person.contact()
+				}
+				now[id] = now[id].With(c.Changes)
+				method, path, body, did = http.MethodPatch, "/people/"+url.PathEscape(id), c.update(now[id]), "updated"
+			}
+			a.target(c.Name, c.person.ID, c.Name, did)
+			if _, _, err := s.c.do(ctx, method, path, body, nil); err != nil {
 				return err
 			}
 		}
 		if a.dryRun() {
 			return nil
 		}
+	}
+	if left > 0 {
+		fmt.Fprintf(a.Stderr, "Left as they are: %d known by name alone. Give their name to update them.\n", left)
 	}
 	if g.json {
 		return a.printJSON(found)
@@ -103,8 +173,12 @@ func peopleContacts(a *App, ctx context.Context, g *globalFlags, args []string) 
 			}
 		}
 		switch {
-		case *add:
+		case write && !c.Saved:
 			note = "added"
+		case write:
+			note = "updated: " + c.changed()
+		case len(c.Changes) > 0:
+			note = "changed: " + c.changed()
 		case c.Saved:
 			note = "already in People"
 		}
@@ -134,14 +208,19 @@ func (s *noteSession) contacts(ctx context.Context, server, user, password strin
 	if err != nil {
 		return nil, err
 	}
-	have := make([]persons.Contact, len(people))
+	have, found := make([]persons.Contact, len(people)), make([]persons.Contact, len(out.Contacts))
 	for i, p := range people {
-		have[i].Name = p.Name
-		_ = json.Unmarshal(p.Ways, &have[i].Ways)
+		have[i] = p.contact()
 	}
-	saved := persons.AlreadySaved(have)
-	for i := range out.Contacts {
-		out.Contacts[i].Saved = saved(out.Contacts[i].Contact)
+	for i, c := range out.Contacts {
+		found[i] = c.Contact
+	}
+	for i, h := range persons.ContactsHere(have, found) {
+		out.Contacts[i].Changes = []persons.Change{}
+		if h.At >= 0 {
+			c := &out.Contacts[i]
+			c.Saved, c.ByName, c.Changes, c.person = true, h.ByName, h.Changes, people[h.At]
+		}
 	}
 	return out.Contacts, nil
 }

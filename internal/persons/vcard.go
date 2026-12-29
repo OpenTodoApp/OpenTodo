@@ -365,36 +365,3 @@ func dropControl(r rune) rune {
 	}
 	return r
 }
-
-// AlreadySaved tells whether somebody is among the saved people: the same name
-// with an email address or phone number they have (alreadySaved in persons.ts).
-func AlreadySaved(saved []Contact) func(Contact) bool {
-	keys := func(c Contact) []string {
-		var out []string
-		for _, w := range c.Ways {
-			v := ""
-			switch w.Kind {
-			case "email":
-				v = key(w.Value)
-			case "phone":
-				v = strings.Map(func(r rune) rune {
-					if r < '0' || r > '9' {
-						return -1
-					}
-					return r
-				}, w.Value)
-			}
-			if v != "" {
-				out = append(out, key(c.Name)+"\n"+v)
-			}
-		}
-		return out
-	}
-	have := map[string]bool{}
-	for _, c := range saved {
-		for _, k := range keys(c) {
-			have[k] = true
-		}
-	}
-	return func(c Contact) bool { return slices.ContainsFunc(keys(c), func(k string) bool { return have[k] }) }
-}
