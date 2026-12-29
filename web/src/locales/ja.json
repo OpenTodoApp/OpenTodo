@@ -8837,5 +8837,9 @@
   "Counts from the deadline of “{title}”.": "「{title}」の締め切りから数えます。",
   "Counts from the due date of “{title}”.": "「{title}」の予定日から数えます。",
   "Go to Goals (while Goals is on)": "ゴールへ移動（ゴールがオンのとき）",
-  "Go to People (while People is on)": "メンバーへ移動（メンバーがオンのとき）"
+  "Go to People (while People is on)": "メンバーへ移動（メンバーがオンのとき）",
+  "Add reminders": "リマインダーを追加",
+  "Add your default reminder to this import?": "このインポートにデフォルトのリマインダーを追加しますか？",
+  "Its open tasks with a date and no reminder get one. Reminders whose time has passed send no notification.": "日付があってリマインダーのない未完了のタスクに追加されます。時刻を過ぎたリマインダーは通知を送りません。",
+  "{n, plural, =0 {Every task already has its reminders.} one {# task got your default reminder.} other {# tasks got your default reminder.}}": "{n, plural, =0 {すべてのタスクにリマインダーがあります。} other {# 件のタスクにデフォルトのリマインダーを追加しました。}}"
 }
