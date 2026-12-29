@@ -2,7 +2,8 @@
 // up to three people it is time to hear from, as pills above the tasks, on a phone as rows of one
 // card like its Habits row. A name opens the person, its check says you were in touch today.
 // Above them, today's meetings with them (people-briefing D2, drawing A): one opens what is good
-// to know before it.
+// to know before it. A person it is time to hear from shows the first thing under "To talk about"
+// instead of how long it has been (today-talk-topic, drawing A).
 import { useMemo, useRef, useState } from 'react'
 import { agoWords } from '../../lib/ago'
 import { formatTime } from '../../lib/calendar'
@@ -10,6 +11,7 @@ import { formatTime as formatWallTime } from '../../lib/dates'
 import { t } from '../../lib/i18n'
 import { isHidden, useHiddenEvents } from '../../lib/hiddenEvents'
 import { useVisibleCalendarEvents } from '../../lib/liveData'
+import { NO_TASKS, useTasksOfEveryWorkspace } from '../../lib/liveTasks'
 import { useUserPrefsRow } from '../../lib/localData'
 import { heardFrom } from '../../lib/personActions'
 import { meetingsToday } from '../../lib/personMeetings'
@@ -17,7 +19,7 @@ import type { Persons } from '../../lib/persons'
 import { todayEventsShown } from '../../lib/userPrefs'
 import { comingDates, MAX_DUE, type NextDate } from '../../lib/touch'
 import type { CalendarEvent, Person } from '../../lib/types'
-import { Icon, IconButton, Popover } from '../../ui'
+import { Icon, IconButton, Popover, type IconName } from '../../ui'
 import { act } from '../actionError'
 import { showUndoToast } from '../bulk/toastStore'
 import { eventTimeText } from '../CalendarEvents'
@@ -74,15 +76,24 @@ function Meetings({ persons, today }: { persons: Persons; today: string }) {
   )
 }
 
-function Pill({ person, icon, say, onHeard }: { person: Person; icon?: boolean; say: string; onHeard?: () => void }) {
+/** The first thing to talk about with someone, and how many more there are. */
+type Topic = { title: string; more: number; ago: string }
+
+function Pill({ person, icon, say, topic, onHeard }: { person: Person; icon?: IconName; say: string; topic?: Topic; onHeard?: () => void }) {
   return (
     <li data-today-person={person.id} className={`${PILL} ${onHeard ? 'pe-1 max-md:pe-2' : 'pe-3 max-md:pe-4'}`}>
       <PersonFace person={person} size="sm" />
-      <button type="button" onClick={() => navigate({ view: 'people', id: person.id })}
+      <button type="button" onClick={() => navigate({ view: 'people', id: person.id })} title={topic?.ago || undefined}
         className={HIT}>
         <span className="flex min-w-0 flex-1 items-baseline gap-2">
-          <span className="min-w-0 truncate max-md:flex-1">{person.name}</span>
-          {(icon || say) && <span className="shrink-0 text-meta text-muted">{icon && <Icon name="gift" className="me-1 inline-block align-[-0.15em]" />}{say}</span>}
+          <span className={`min-w-0 truncate max-md:flex-1 ${topic ? 'max-w-[50%] max-md:max-w-none max-md:flex-none' : ''}`}>{person.name}</span>
+          {topic ? (
+            <span className="flex min-w-0 items-baseline gap-1.5 text-meta text-muted max-md:flex-1 max-md:justify-end" data-today-topic>
+              <Icon name="message-circle" size="sm" className="shrink-0 self-center" />
+              <span className="user-text min-w-0 truncate">{topic.title}</span>
+              {topic.more > 0 && <span className="shrink-0 text-faint">{t('+{n}', { n: topic.more })}</span>}
+            </span>
+          ) : (icon || say) && <span className="shrink-0 text-meta text-muted">{icon && <Icon name={icon} className="me-1 inline-block align-[-0.15em]" />}{say}</span>}
         </span>
       </button>
       {onHeard && <IconButton icon="check" size="sm" label={t('In touch with {name} today', { name: person.name })} onClick={onHeard} className="relative z-1 rounded-full" data-today-heard />}
@@ -99,17 +110,23 @@ export default function TodayPeople({ today }: { today: string }) {
 
 function Touch({ persons, today }: { persons: Persons; today: string }) {
   const touch = useTouch(persons, today)
+  const tasks = useTasksOfEveryWorkspace() ?? NO_TASKS
+  const due = useMemo(() => touch?.due.slice(0, MAX_DUE) ?? [], [touch])
+  const open = useMemo(() => persons.open(due.length ? tasks : NO_TASKS), [persons, due, tasks])
   if (!touch) return null
   const days = persons.people.flatMap((person) => comingDates(person, today).filter((d) => d.in === 0).map((d) => ({ person, d })))
-  const due = touch.due.slice(0, MAX_DUE)
   if (!days.length && !due.length) return null
+  const topic = (id: string, ago: string): Topic | undefined => {
+    const talk = open.get(id)?.talk ?? []
+    return talk.length ? { title: talk[0].title, more: talk.length - 1, ago } : undefined
+  }
   return (
     <section aria-label={t('In touch')} className="mb-4 px-2 max-md:mb-3 max-md:px-0" data-today-people>
       <h2 className={HEADING}>{t('In touch')}</h2>
       <ul className={LIST}>
-      {days.map(({ person, d }) => <Pill key={`${person.id}:${d.label}`} person={person} icon say={dayWords(d)} />)}
+      {days.map(({ person, d }) => <Pill key={`${person.id}:${d.label}`} person={person} icon="gift" say={dayWords(d)} />)}
       {due.map(({ person, days, heard }) => (
-        <Pill key={person.id} person={person} say={heard ? agoWords(days) : ''} onHeard={() => act(heardFrom(person).then((r) => { if (r.entry) showUndoToast(r.label, r.entry.id) }))} />
+        <Pill key={person.id} person={person} say={heard ? agoWords(days) : ''} topic={topic(person.id, heard ? agoWords(days) : '')} onHeard={() => act(heardFrom(person).then((r) => { if (r.entry) showUndoToast(r.label, r.entry.id) }))} />
       ))}
       </ul>
     </section>
