@@ -1,0 +1,1 @@
+- **A calendar or contacts app can no longer fill the server's memory.** Someone with an app password could ask for the same task or card thousands of times in one request, and the server wrote it out each time. It now answers each one once.

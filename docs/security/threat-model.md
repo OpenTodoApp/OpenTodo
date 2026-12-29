@@ -540,7 +540,8 @@ Each item of the [review scope](review-scope.md) has a section here: where the c
   - App passwords only, and `/api/v1` refuses them.
   - Writes go through `ApplyStrict` with device `caldav:<app-password-id>`, so sharing rules apply.
   - Refused for encrypted accounts.
-- **Tests:** `TestAppPasswordIsNotAnAPIToken`, `TestDavRejectsAccountPasswordAndTokens`, `TestDavRateLimit`, `TestCaldavRefusedForEncryptedAccount`, `FuzzParseXML`, `FuzzParseICal`.
+  - A report answers each task or card once, with each property once, however often the request repeats them, so a small request cannot make an answer that fills the server's memory.
+- **Tests:** `TestDavAnswersEachResourceOnce`, `TestAppPasswordIsNotAnAPIToken`, `TestDavRejectsAccountPasswordAndTokens`, `TestDavRateLimit`, `TestCaldavRefusedForEncryptedAccount`, `FuzzParseXML`, `FuzzParseICal`.
 
 ### MCP and the agent write gate
 
