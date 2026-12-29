@@ -2268,7 +2268,7 @@
     },
     {
       "name": "people link",
-      "summary": "put a task in a person's group: something about them, unless --waiting or --talk",
+      "summary": "put a task in a person's group: something about them, unless --waiting, --talk, --lent or --borrowed",
       "args": [
         {
           "name": "ref",
@@ -2291,6 +2291,16 @@
           "name": "talk",
           "type": "bool",
           "description": "something to talk about with them"
+        },
+        {
+          "name": "lent",
+          "type": "bool",
+          "description": "something of yours they have; completing the task says it is back"
+        },
+        {
+          "name": "borrowed",
+          "type": "bool",
+          "description": "something of theirs you have"
         }
       ],
       "writes": true,
@@ -2492,7 +2502,7 @@
     },
     {
       "name": "people show",
-      "summary": "print how to reach a person, what you keep about them and the open tasks with them, in three groups",
+      "summary": "print how to reach a person, what you keep about them and the open tasks with them, in groups",
       "args": [
         {
           "name": "ref",
@@ -6345,7 +6355,7 @@
         },
         "open_tasks": {
           "type": "object",
-          "description": "open tasks by group: waiting (longest first), talk and about",
+          "description": "open tasks by group: waiting (longest first), talk, about, lent (something of yours they have) and borrowed",
           "properties": {
             "waiting": {
               "type": "array",
@@ -6360,6 +6370,18 @@
               }
             },
             "about": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            },
+            "lent": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            },
+            "borrowed": {
               "type": "array",
               "items": {
                 "type": "object"
@@ -6412,7 +6434,7 @@
               },
               "open_tasks": {
                 "type": "object",
-                "description": "the open tasks with them, by group: waiting, talk and about"
+                "description": "the open tasks with them, by group: waiting, talk, about, lent and borrowed"
               }
             }
           }
@@ -6509,7 +6531,7 @@
       "properties": {
         "open_tasks": {
           "type": "object",
-          "description": "open tasks by group: waiting (longest first), talk and about",
+          "description": "open tasks by group: waiting (longest first), talk, about, lent (something of yours they have) and borrowed",
           "properties": {
             "waiting": {
               "type": "array",
@@ -6524,6 +6546,18 @@
               }
             },
             "about": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            },
+            "lent": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            },
+            "borrowed": {
               "type": "array",
               "items": {
                 "type": "object"

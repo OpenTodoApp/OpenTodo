@@ -127,10 +127,10 @@ func init() {
 	}, plan: (*Registry).planUpdatePerson})
 	register(tool{def: func(Caller) Definition {
 		return writeDef("link_task_to_person", "Link a task to a person",
-			"Put a task in a person's group, or take it off them. waiting makes the task wait on them, which also removes its assignees; talk and about leave the task as it is."+personNote,
+			"Put a task in a person's group, or take it off them. waiting makes the task wait on them, which also removes its assignees; the others leave the task as it is. lent is something of the user's they have, borrowed something of theirs; completing the task says it is back."+personNote,
 			object([]string{"task_id", "person_id", "group"}, map[string]any{
 				"task_id": map[string]any{"type": "string", "description": "Task id."}, "person_id": personIDProp,
-				"group": map[string]any{"type": "string", "enum": []string{"waiting", "talk", "about", "none"}, "description": "none takes the task off the person."},
+				"group": map[string]any{"type": "string", "enum": []string{"waiting", "talk", "about", "lent", "borrowed", "none"}, "description": "none takes the task off the person."},
 			}), false, true, nil, false)
 	}, plan: (*Registry).planLinkPerson})
 	register(tool{def: func(Caller) Definition {
@@ -703,11 +703,11 @@ func (r *Registry) planLinkPerson(ctx context.Context, c Caller, a args, _ Chang
 func (r *Registry) planLink(ctx context.Context, c Caller, b *persons.Book, taskID, person, group string) (Plan, error) {
 	role := persons.Role(group)
 	switch role {
-	case persons.Waiting, persons.Talk, persons.About:
+	case persons.Waiting, persons.Talk, persons.About, persons.Lent, persons.Borrowed:
 	case "none":
 		role = ""
 	default:
-		return Plan{}, argErr("group: must be waiting, talk, about or none")
+		return Plan{}, argErr("group: must be waiting, talk, about, lent, borrowed or none")
 	}
 	snap, err := r.load(ctx, c.UserID)
 	if err != nil {

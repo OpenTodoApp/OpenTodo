@@ -26,7 +26,7 @@ import { plannedMinutes } from '../lib/timeBlocks'
 import { isSample } from '../lib/sampleTasks'
 import { hueFor, Icon, LabelChips, ProgressRing, ReadAs, ToneText, Tooltip, TruncatedText, useOverflowing, type HueName, type IconName, type Tone } from '../ui'
 import { slotName, useSlotOf } from '../lib/slots'
-import { memo, type ReactNode, Suspense, use, useLayoutEffect, useMemo, useRef } from 'react'
+import { useContext, memo, type ReactNode, Suspense, use, useLayoutEffect, useMemo, useRef } from 'react'
 import { lazy } from '../lib/lazy'
 import { RowBlockContext } from './task-list/rowBlockContext'
 import { ProjectMark } from './ProjectMark'
@@ -74,6 +74,7 @@ import { sectorLabel } from '../lib/sectorNames'
 import { formatSpan, spanOf } from '../lib/span'
 import { usePendingDone } from '../lib/pendingDone'
 import { DOUBLE_CLICK_MS, type RowClickIntent } from './rowClick'
+import { WaitingOnThem } from '../lib/waitingOnThem'
 import { shortAddresses } from '../lib/shortAddress'
 import { startWords } from '../lib/startWords'
 
@@ -759,7 +760,12 @@ function RowTitle({ title, shown = title, tone, waiting, undecryptable, unencryp
 
 /** A web address in the title reads short in the row only (inbox-row-polish D3); an undecryptable title is shown as it is. */
 function useShortTitle(title: string, undecryptable: boolean) {
-  return useMemo(() => undecryptable ? { text: title, shortened: false } : shortAddresses(title), [title, undecryptable])
+  const theirs = useContext(WaitingOnThem)
+  return useMemo(() => {
+    if (undecryptable) return { text: title, shortened: false }
+    const mine = theirs?.(title) ?? title, short = shortAddresses(mine)
+    return mine === title ? short : { ...short, shortened: true }
+  }, [title, undecryptable, theirs])
 }
 
 /** The marks beside a list row's title in one run on its first baseline (sidebar-brand-and-row-grid D3): smaller than the title, 12 px icons. */

@@ -6,7 +6,7 @@
   "required": ["person", "open_tasks"],
   "properties": {
     "person": {"type": "object", "description": "see person"},
-    "open_tasks": {"type": "object", "description": "open tasks by group: waiting (longest first), talk and about", "properties": {"waiting": {"type": "array", "items": {"type": "object"}}, "talk": {"type": "array", "items": {"type": "object"}}, "about": {"type": "array", "items": {"type": "object"}}}},
+    "open_tasks": {"type": "object", "description": "open tasks by group: waiting (longest first), talk, about, lent (something of yours they have) and borrowed", "properties": {"waiting": {"type": "array", "items": {"type": "object"}}, "talk": {"type": "array", "items": {"type": "object"}}, "about": {"type": "array", "items": {"type": "object"}}, "lent": {"type": "array", "items": {"type": "object"}}, "borrowed": {"type": "array", "items": {"type": "object"}}}},
     "meetings": {"type": "array", "items": {"type": "object"}, "description": "up to three next events they are in within 30 days, the soonest first; see calendar_event"},
     "ties": {"type": "array", "items": {"type": "object"}, "description": "what other people are to them; see person_ties"}
   }

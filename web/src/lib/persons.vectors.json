@@ -66,14 +66,84 @@
      ],
      "about": [
       "plan"
-     ]
+     ],
+     "lent": [],
+     "borrowed": []
     },
     "ines": {
      "waiting": [],
      "talk": [
       "plan"
      ],
-     "about": []
+     "about": [],
+     "lent": [],
+     "borrowed": []
+    }
+   }
+  },
+  {
+   "name": "what somebody has of yours and what you have of theirs",
+   "people": [
+    {
+     "id": "marco",
+     "name": "Marco Bianchi"
+    }
+   ],
+   "links": [
+    {
+     "id": "marco:drill",
+     "person_id": "marco",
+     "task_id": "drill",
+     "role": "lent"
+    },
+    {
+     "id": "marco:book",
+     "person_id": "marco",
+     "task_id": "book",
+     "role": "borrowed"
+    },
+    {
+     "id": "marco:back",
+     "person_id": "marco",
+     "task_id": "back",
+     "role": "lent"
+    },
+    {
+     "id": "marco:asked",
+     "person_id": "marco",
+     "task_id": "asked",
+     "role": "lent"
+    }
+   ],
+   "tasks": [
+    {
+     "id": "drill"
+    },
+    {
+     "id": "book"
+    },
+    {
+     "id": "back",
+     "completed_at": 1
+    },
+    {
+     "id": "asked",
+     "waiting_on": "Marco Bianchi"
+    }
+   ],
+   "open": {
+    "marco": {
+     "waiting": [
+      "asked"
+     ],
+     "talk": [],
+     "about": [],
+     "lent": [
+      "drill"
+     ],
+     "borrowed": [
+      "book"
+     ]
     }
    }
   },
@@ -187,7 +257,9 @@
       "quote"
      ],
      "talk": [],
-     "about": []
+     "about": [],
+     "lent": [],
+     "borrowed": []
     }
    }
   },
@@ -253,7 +325,9 @@
       "a"
      ],
      "talk": [],
-     "about": []
+     "about": [],
+     "lent": [],
+     "borrowed": []
     }
    }
   },
@@ -300,7 +374,9 @@
       "q"
      ],
      "talk": [],
-     "about": []
+     "about": [],
+     "lent": [],
+     "borrowed": []
     }
    }
   },
@@ -333,7 +409,9 @@
       "q"
      ],
      "talk": [],
-     "about": []
+     "about": [],
+     "lent": [],
+     "borrowed": []
     }
    }
   }

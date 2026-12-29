@@ -1101,6 +1101,7 @@
     "web/src/app/objectives/ObjectiveCards.tsx",
     "web/src/app/palette/CommandPalette.tsx",
     "web/src/app/palette/modes.ts",
+    "web/src/app/people/LoanForm.tsx",
     "web/src/app/quickadd/FieldRows.tsx",
     "web/src/app/task-detail/AddFactMenu.tsx",
     "web/src/app/task-detail/AttachmentsRow.tsx",
@@ -2858,6 +2859,9 @@
     "web/src/ui/ActionMenu.tsx",
     "web/src/ui/overlay/Popover.tsx"
   ],
+  "Back by": [
+    "web/src/app/people/LoanForm.tsx"
+  ],
   "Back from Someday": [
     "web/src/lib/undoActions.ts"
   ],
@@ -3124,6 +3128,12 @@
   ],
   "Border": [
     "web/src/app/themes/tokenNames.ts"
+  ],
+  "Borrowed": [
+    "web/src/app/people/words.ts"
+  ],
+  "Borrowed from {name}": [
+    "web/src/app/people/LoanForm.tsx"
   ],
   "Both done today": [
     "web/src/app/habits/partners/PartnerSections.tsx"
@@ -3466,6 +3476,7 @@
     "web/src/app/noteCommentsView.tsx",
     "web/src/app/notes/TranscribeDialog.tsx",
     "web/src/app/people/CircleForm.tsx",
+    "web/src/app/people/LoanForm.tsx",
     "web/src/app/people/PersonForm.tsx",
     "web/src/app/people/PersonTies.tsx",
     "web/src/app/profile/ProfileSection.tsx",
@@ -10736,6 +10747,18 @@
   "Length in minutes": [
     "web/src/app/focus/FocusParts.tsx"
   ],
+  "Lent": [
+    "web/src/app/people/words.ts"
+  ],
+  "Lent or borrowed": [
+    "web/src/app/people/LoanForm.tsx"
+  ],
+  "Lent or borrowed…": [
+    "web/src/app/people/PersonPage.tsx"
+  ],
+  "Lent to {name}": [
+    "web/src/app/people/LoanForm.tsx"
+  ],
   "Let AI apps and agents change my tasks": [
     "web/src/app/AiAccessLine.tsx"
   ],
@@ -12808,6 +12831,7 @@
     "web/src/app/RuleEditor.tsx",
     "web/src/app/bulk/BulkActions.tsx",
     "web/src/app/calendar/planSource.ts",
+    "web/src/app/people/LoanForm.tsx",
     "web/src/app/quickadd/SheetBar.tsx",
     "web/src/app/rules/RuleFields.tsx",
     "web/src/app/surfaces/quickAddView.ts",
@@ -24899,6 +24923,9 @@
   "Welcome, how you work, a start and your features.": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "What": [
+    "web/src/app/people/LoanForm.tsx"
+  ],
   "What AI may do": [
     "web/src/app/AiAccessLine.tsx"
   ],
@@ -30360,6 +30387,12 @@
   ],
   "{what} ×{n}": [
     "web/src/app/ActivityPanel.tsx"
+  ],
+  "{what}, back from {name}": [
+    "web/src/lib/persons.ts"
+  ],
+  "{what}, back to {name}": [
+    "web/src/lib/persons.ts"
   ],
   "{when}: details": [
     "web/src/app/routines/StepCard.tsx"

@@ -8,7 +8,7 @@ import { planNewTasks, type Change } from './ops'
 import { taskPeople, WAITING_NAME_MAX } from './people'
 import { nameId, uuid } from './ids'
 import { linkChange } from './personLinks'
-import { detailsOf, personKey, Persons, waysOf, type PersonRole } from './persons'
+import { detailsOf, loanTitle, personKey, Persons, waysOf, type PersonRole } from './persons'
 import { canEditTask, membershipMap } from './sharing'
 import { tieKind } from './ties'
 import { datesOf, readDay, readDied } from './touch'
@@ -179,6 +179,12 @@ export async function addTaskWith(person: Person, role: PersonRole, title: strin
   const { ids, changes } = await planNewTasks([{ title }])
   if (role === 'waiting') Object.assign(changes[0].patch, { waiting_on: heldName(person), waiting_since: logicalToday() })
   return apply([...changes, linkChange(person.id, ids[0], role, heldName(person))], t('{n, plural, one {# task added} other {# tasks added}}', { n: 1 }))
+}
+
+/** Something lent to them or borrowed from them, as a task that says so wherever it shows: done once it is back (people-loans D1). */
+export async function addLoan(person: Person, role: 'lent' | 'borrowed', what: string, back: string | null): Promise<UndoableResult> {
+  const { ids, changes } = await planNewTasks([{ title: loanTitle(role, what, person.name), due: back ? { date: back } : null }])
+  return apply([...changes, linkChange(person.id, ids[0], role)], t('{n, plural, one {# task added} other {# tasks added}}', { n: 1 }))
 }
 
 /** The change that makes `other` the kind of `person`, or with "" takes the tie away: one row for the two of them. */

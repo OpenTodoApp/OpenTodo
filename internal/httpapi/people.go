@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"slices"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -106,8 +107,8 @@ func (s *Server) handleLinkPersonTask(w http.ResponseWriter, r *http.Request) {
 		badBody(w, err)
 		return
 	}
-	if in.Group != "waiting" && in.Group != "talk" && in.Group != "about" {
-		writeError(w, http.StatusBadRequest, "invalid_input", "group: must be waiting, talk or about")
+	if !slices.Contains(persons.Roles, persons.Role(in.Group)) {
+		writeError(w, http.StatusBadRequest, "invalid_input", "group: must be waiting, talk, about, lent or borrowed")
 		return
 	}
 	s.linkPersonTask(w, r, in.Group)

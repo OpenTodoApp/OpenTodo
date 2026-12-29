@@ -40,7 +40,9 @@ export function PhoneTaskRow({ task, selected = false, contextual, depth = 0, pr
   const accountLayout = useAccountRowLayout()
   const detailed = (layout ?? accountLayout) === 'detailed'
   const notes = detailed && !hidden?.includes('notes') && !task._e2ee?.raw?.description ? notesPreview(task.description) : ''
-  const row = { ...rowOf(task, implied, { today, zone, dateTime, project: showProject ? project : undefined, progress, labels, omitLabel, hidden, workspace, deadlineDates, waitingOnThem: useContext(WaitingOnThem) }), done: checked, ...(notes ? { notes } : {}) }
+  const theirs = useContext(WaitingOnThem)
+  const base = rowOf(task, implied, { today, zone, dateTime, project: showProject ? project : undefined, progress, labels, omitLabel, hidden, workspace, deadlineDates, waitingOnThem: !!theirs })
+  const row = { ...base, title: theirs && !task._e2ee?.raw?.title ? theirs(base.title) : base.title, done: checked, ...(notes ? { notes } : {}) }
   const feedback = dragFeedback(prefersReducedMotion())
   const drag = departing ? undefined : onPointerDown
   return (

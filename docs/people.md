@@ -31,8 +31,13 @@ A person's page lists your open tasks with them, from every workspace:
 - **Waiting on**: tasks you wait on them for, the longest wait first.
 - **To talk about**: what to bring up when you next speak.
 - **To do**: everything else that is about them.
+- **Lent** and **Borrowed**, while there is something: what they have of yours, and what you have of theirs.
 
 **+** beside a group adds a task there; it also goes to your Inbox. Completing it on the page completes it everywhere.
+
+## Lent and borrowed
+
+⋯ → **Lent or borrowed…** on someone's page keeps a book, a drill or twenty euros in mind: choose which way it went, say what it is and, if you know, when it should be **Back by**. It becomes a task such as *Bosch drill, back from Marta*, so it can have a [reminder](reminders.md), shows in Today on its day and before you meet them, and is done once it is back.
 
 ## Link a task
 
