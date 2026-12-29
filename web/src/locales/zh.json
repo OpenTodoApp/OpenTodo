@@ -2752,7 +2752,6 @@
   "Make {name} the default?": "将 {name} 设为默认？",
   "Make {name} the owner of “{project}”? You become an admin.": "将 {name} 设为“{project}”的所有者？你将成为管理员。",
   "Make {name} the owner?": "将 {name} 设为所有者？",
-  "Manage": "管理",
   "Manage the custom fields of the current project: add, rename, reorder, delete": "管理当前项目的自定义字段：添加、重命名、重新排序、删除",
   "Manage workspaces": "管理工作区",
   "Manage…": "管理…",

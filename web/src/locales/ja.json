@@ -2752,7 +2752,6 @@
   "Make {name} the default?": "{name} を既定にしますか？",
   "Make {name} the owner of “{project}”? You become an admin.": "{name} を「{project}」のオーナーにしますか？あなたは管理者になります。",
   "Make {name} the owner?": "{name} をオーナーにしますか？",
-  "Manage": "管理",
   "Manage the custom fields of the current project: add, rename, reorder, delete": "現在のプロジェクトのカスタムフィールドを管理：追加、名前変更、並べ替え、削除",
   "Manage workspaces": "ワークスペースを管理",
   "Manage…": "管理…",

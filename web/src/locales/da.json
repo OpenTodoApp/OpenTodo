@@ -3076,7 +3076,6 @@
   "Make {name} the owner of “{project}”? You become an admin.": "Gør {name} ejeren af “{project}”? Du bliver en admin.",
   "Make {name} the owner?": "Gør {name} ejeren?",
   "Making its token…": "Opretter dens token…",
-  "Manage": "Administrer",
   "Manage features": "Administrer funktioner",
   "Manage the custom fields of the current project: add, rename, reorder, delete": "Administrer de brugerdefinerede felter i det aktuelle projekt: Tilføj, omdøb, omorganiser, slet",
   "Manage workspaces": "Administrer arbejdsområder",

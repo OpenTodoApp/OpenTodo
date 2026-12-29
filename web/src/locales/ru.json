@@ -2863,7 +2863,6 @@
   "Make {name} the default?": "Сделать {name} вариантом по умолчанию?",
   "Make {name} the owner of “{project}”? You become an admin.": "Сделать {name} владельцем «{project}»? Вы станете администратором.",
   "Make {name} the owner?": "Сделать {name} владельцем?",
-  "Manage": "Управление",
   "Manage the custom fields of the current project: add, rename, reorder, delete": "Управление настраиваемыми полями текущего проекта: добавление, переименование, изменение порядка, удаление",
   "Manage workspaces": "Управление рабочими пространствами",
   "Manage…": "Управление…",

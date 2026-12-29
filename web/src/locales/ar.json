@@ -2881,7 +2881,6 @@
   "Make {name} the default?": "جعل {name} الافتراضي؟",
   "Make {name} the owner of “{project}”? You become an admin.": "جعل {name} مالك «{project}»؟ وتصبح أنت مسؤولًا.",
   "Make {name} the owner?": "جعل {name} المالك؟",
-  "Manage": "إدارة",
   "Manage the custom fields of the current project: add, rename, reorder, delete": "إدارة الحقول المخصصة للمشروع الحالي: إضافة، إعادة تسمية، إعادة ترتيب، حذف",
   "Manage workspaces": "إدارة مساحات العمل",
   "Manage…": "إدارة…",

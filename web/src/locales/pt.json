@@ -2748,7 +2748,6 @@
   "Make {name} the default?": "Tornar {name} o tema predefinido?",
   "Make {name} the owner of “{project}”? You become an admin.": "Tornar {name} proprietário de “{project}”? Você passa a ser admin.",
   "Make {name} the owner?": "Tornar {name} proprietário?",
-  "Manage": "Gerir",
   "Manage the custom fields of the current project: add, rename, reorder, delete": "Gerenciar os campos personalizados do projeto atual: adicionar, renomear, reordenar, excluir",
   "Manage workspaces": "Gerir espaços de trabalho",
   "Manage…": "Gerir…",

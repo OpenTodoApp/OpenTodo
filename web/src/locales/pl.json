@@ -2865,7 +2865,6 @@
   "Make {name} the default?": "Ustawić {name} jako domyślny?",
   "Make {name} the owner of “{project}”? You become an admin.": "Ustawić {name} jako właściciela „{project}”? Ty zostaniesz administratorem.",
   "Make {name} the owner?": "Ustawić {name} jako właściciela?",
-  "Manage": "Zarządzaj",
   "Manage the custom fields of the current project: add, rename, reorder, delete": "Zarządzaj polami własnymi bieżącego projektu: dodawaj, zmieniaj nazwy, kolejność, usuwaj",
   "Manage workspaces": "Zarządzaj obszarami roboczymi",
   "Manage…": "Zarządzaj…",

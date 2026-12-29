@@ -3143,7 +3143,6 @@
   "Make {name} the owner of “{project}”? You become an admin.": "Зробити {name} власником «{project}»? Ви стаєте адміністратором.",
   "Make {name} the owner?": "Зробити {name} власником?",
   "Making its token…": "Створення токена…",
-  "Manage": "Керування",
   "Manage features": "Керування функціями",
   "Manage the custom fields of the current project: add, rename, reorder, delete": "Керування користувацькими полями поточного проєкту: додавання, перейменування, зміна порядку, видалення",
   "Manage workspaces": "Керувати просторами",
