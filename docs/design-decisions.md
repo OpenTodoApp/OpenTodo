@@ -13,6 +13,7 @@ Each row is a design choice the maintainer made, newest first. Read this page be
 
 | Date | Decision | From |
 | --- | --- | --- |
+| 2026-12-29 | A person's photo and top picture are changed from two rows at the top of the form that edits them ("A"); the photo takes the initials' place wherever the face is drawn and the top picture replaces the coloured band. One photo blurred on top ("B") and camera buttons on the page ("C") were not chosen. | `person-pictures`, OT-1498 |
 | 2026-12-29 | Habits can be put in a person's own order within a part of the day (Move up/down in the menu, Alt+↑/↓, a drag on the board), personal and synced; habits never moved keep the time-then-title order. Stacks or named groups of habits were not chosen (Factory OT-1484). | `habit-own-order`, #3324 |
 | 2026-12-29 | Settings → Capture starts with the fastest ways to add a task on the device in hand, as rows under one picture that shows the way pointed at. Plain rows were rejected (the way is not seen) and so was one large way with the others behind a link (they stay hidden). | `fastest-capture`, #3960 |
 | 2026-12-29 | A smart list of people is a circle that fills itself, made in the form circles have and shown among them. A saved filter over Everyone with a column of lists was rejected. | `people-smart`, #3735 |

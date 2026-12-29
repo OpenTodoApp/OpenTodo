@@ -132,6 +132,14 @@ export class Persons {
   }
 
   /**
+   * Whom a typed `&name` may name (people-in-quick-add D1): everyone current and alive whose
+   * name this device can read, with the nickname when it can read that too.
+   */
+  refs(): { id: string; name: string; nickname?: string }[] {
+    return this.people.flatMap((p) => (p.archived || p.died_on || p._e2ee?.raw?.name ? [] : [{ id: p.id, name: p.name, ...(p.nickname && !p._e2ee?.raw?.nickname ? { nickname: p.nickname } : {}) }]))
+  }
+
+  /**
    * The people in a calendar event (people-in-meetings D3): a guest by address, else by name;
    * an event without guests by the names in its title. What fits two people fits nobody.
    */

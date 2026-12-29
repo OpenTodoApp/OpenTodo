@@ -215,6 +215,38 @@ function memberKeys(m: MemberRef): string[] {
   return keys.filter(Boolean)
 }
 
+/**
+ * Someone the user keeps in People (people-in-quick-add D1): an `&name` that names no
+ * member of the target project names one of them, and the new task is linked to them.
+ * The caller lists only people who are neither archived nor dead and whose name it can read.
+ */
+export interface PersonRef {
+  id: string
+  name: string
+  nickname?: string
+}
+
+/** The folded names a person answers to: the whole name, its first word and the nickname. */
+function personKeys(p: PersonRef): string[] {
+  const name = p.name.trim()
+  const space = name.indexOf(' ')
+  return [foldName(name), space >= 0 ? foldName(name.slice(0, space)) : '', foldName(p.nickname ?? '')].filter(Boolean)
+}
+
+/** What an `&name` token found in People: the person, or why it found none. */
+export type PersonMatch = { person: PersonRef } | { reason: 'none' } | { reason: 'ambiguous'; count: number }
+
+/** One person whose name, first name or nickname is the query, else the one whose keys start with it; null without a query or people. */
+export function matchPerson(q: string | null, people: readonly PersonRef[] = []): PersonMatch | null {
+  if (!q || !people.length) return null
+  const exact = people.filter((p) => personKeys(p).includes(q))
+  if (exact.length === 1) return { person: exact[0] }
+  const prefix = people.filter((p) => personKeys(p).some((k) => k.startsWith(q)))
+  if (!exact.length && prefix.length === 1) return { person: prefix[0] }
+  const count = exact.length || prefix.length
+  return count > 1 ? { reason: 'ambiguous', count } : { reason: 'none' }
+}
+
 /** What an `&name` token resolved to: the member, or why it named none (the preview says it). */
 export type MemberMatch = { member: MemberRef } | { reason: 'none' } | { reason: 'ambiguous'; count: number }
 
