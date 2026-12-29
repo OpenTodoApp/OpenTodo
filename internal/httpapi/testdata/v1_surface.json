@@ -5814,6 +5814,7 @@
       "policy": "signed-in",
       "response": {
         "appPasswords": "array",
+        "appPasswords[].contacts": "boolean",
         "appPasswords[].createdAt": "number",
         "appPasswords[].events": "boolean",
         "appPasswords[].id": "string",
@@ -9533,6 +9534,7 @@
       },
       "response": {
         "appPassword": "object|null",
+        "appPassword.contacts": "boolean",
         "appPassword.createdAt": "number",
         "appPassword.events": "boolean",
         "appPassword.id": "string",
@@ -10810,6 +10812,7 @@
       },
       "response": {
         "appPassword": "object|null",
+        "appPassword.contacts": "boolean",
         "appPassword.createdAt": "number",
         "appPassword.events": "boolean",
         "appPassword.id": "string",

@@ -2977,6 +2977,7 @@
                 "example": {
                   "appPasswords": [
                     {
+                      "contacts": false,
                       "createdAt": 1794906000000,
                       "events": false,
                       "id": "00000000-0000-4000-8000-000000000001",
@@ -3003,6 +3004,9 @@
                     "appPasswords": {
                       "items": {
                         "properties": {
+                          "contacts": {
+                            "type": "boolean"
+                          },
                           "createdAt": {
                             "type": "number"
                           },
@@ -3061,6 +3065,7 @@
                           }
                         },
                         "required": [
+                          "contacts",
                           "createdAt",
                           "events",
                           "id",
@@ -3181,6 +3186,7 @@
               "application/json": {
                 "example": {
                   "appPassword": {
+                    "contacts": false,
                     "createdAt": 1794906000000,
                     "events": false,
                     "id": "00000000-0000-4000-8000-000000000001",
@@ -3206,6 +3212,9 @@
                   "properties": {
                     "appPassword": {
                       "properties": {
+                        "contacts": {
+                          "type": "boolean"
+                        },
                         "createdAt": {
                           "type": "number"
                         },
@@ -3264,6 +3273,7 @@
                         }
                       },
                       "required": [
+                        "contacts",
                         "createdAt",
                         "events",
                         "id",
@@ -3422,6 +3432,7 @@
               "application/json": {
                 "example": {
                   "appPassword": {
+                    "contacts": false,
                     "createdAt": 1794906000000,
                     "events": false,
                     "id": "00000000-0000-4000-8000-000000000001",
@@ -3446,6 +3457,9 @@
                   "properties": {
                     "appPassword": {
                       "properties": {
+                        "contacts": {
+                          "type": "boolean"
+                        },
                         "createdAt": {
                           "type": "number"
                         },
@@ -3504,6 +3518,7 @@
                         }
                       },
                       "required": [
+                        "contacts",
                         "createdAt",
                         "events",
                         "id",
