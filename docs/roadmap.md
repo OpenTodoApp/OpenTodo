@@ -394,7 +394,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `native-lists-ios` | Inbox, Upcoming, projects in List layout and labels as native lists on iPhone, with Process, folds, a project's dot and the menu's layouts (Settings → Native screens) | In progress (5 of 6) |
 | `native-quick-add-ios` | The native quick-add sheet on iPhone, and a section's "+" | In progress (5 of 6) |
 | `native-tablet-ios` | The same native set on iPad | In progress (3 of 9) |
-| `watch-companion-ios` | An Apple Watch app with complications | In progress (4 of 7) |
+| `watch-companion-ios` | An Apple Watch app with complications | In progress (5 of 7) |
 | `focus-live-activity` | Focus on the lock screen and the Dynamic Island | In progress (18 of 21) |
 | `native-list-reorder` | Drag to reorder in the native Upcoming, Inbox, projects and labels, written as the web list's drop | In progress (5 of 7) |
 | `native-row-menu` | A native row's hold menu: Today, Tomorrow, Move up/down and More actions… with the web row's menu | In progress (4 of 6) |
