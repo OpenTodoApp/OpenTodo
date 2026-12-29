@@ -2748,7 +2748,6 @@
   "Make {name} the default?": "¿Hacer {name} el tema predeterminado?",
   "Make {name} the owner of “{project}”? You become an admin.": "¿Hacer a {name} propietario de «{project}»? Tú pasas a ser admin.",
   "Make {name} the owner?": "¿Hacer a {name} propietario?",
-  "Manage": "Gestionar",
   "Manage the custom fields of the current project: add, rename, reorder, delete": "Gestionar los campos personalizados del proyecto actual: añadir, renombrar, reordenar, eliminar",
   "Manage workspaces": "Gestionar espacios de trabajo",
   "Manage…": "Gestionar…",
@@ -3366,6 +3365,7 @@
   "On macOS, check System Settings → Notifications → your browser (allow notifications, banners or alerts), and Focus.": "En macOS, revisa Ajustes del Sistema → Notificaciones → tu navegador (permitir notificaciones, tiras o alertas), y Concentración.",
   "On the Habits screen: check in the focused habit": "En la pantalla Hábitos: marcar el hábito enfocado",
   "On the Habits screen: log the tiny version of the focused habit": "En la pantalla Hábitos: registrar la versión mínima del hábito enfocado",
+  "On the Habits screen: move the focused habit one place up / down within its part of the day": "En la pantalla Hábitos: mover el hábito enfocado un puesto arriba / abajo dentro de su parte del día",
   "On the Habits screen: open the focused habit's page": "En la pantalla Hábitos: abrir la página del hábito enfocado",
   "On the Notes page: focus the search field, which finds notes by every word": "En la página Notas: ir al campo de búsqueda, que encuentra notas por cada palabra",
   "On the Notes page: start a new note": "En la página Notas: empezar una nota nueva",
@@ -8843,5 +8843,7 @@
   "Add reminders": "Añadir recordatorios",
   "Add your default reminder to this import?": "¿Añadir tu recordatorio predeterminado a esta importación?",
   "Its open tasks with a date and no reminder get one. Reminders whose time has passed send no notification.": "Sus tareas abiertas con fecha y sin recordatorio reciben uno. Los recordatorios cuya hora ya pasó no envían notificación.",
-  "{n, plural, =0 {Every task already has its reminders.} one {# task got your default reminder.} other {# tasks got your default reminder.}}": "{n, plural, =0 {Cada tarea ya tiene sus recordatorios.} one {# tarea recibió tu recordatorio predeterminado.} other {# tareas recibieron tu recordatorio predeterminado.}}"
+  "{n, plural, =0 {Every task already has its reminders.} one {# task got your default reminder.} other {# tasks got your default reminder.}}": "{n, plural, =0 {Cada tarea ya tiene sus recordatorios.} one {# tarea recibió tu recordatorio predeterminado.} other {# tareas recibieron tu recordatorio predeterminado.}}",
+  "Nothing is written to this account, so a read-only app password is enough.": "No se escribe nada en esta cuenta, así que basta una contraseña de aplicación de solo lectura.",
+  "Only shows calendars · {n, plural, one {# calendar shown} other {# calendars shown}}": "Solo muestra calendarios · {n, plural, one {# calendario mostrado} other {# calendarios mostrados}}"
 }

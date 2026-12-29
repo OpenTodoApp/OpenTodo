@@ -10,14 +10,15 @@ order: 141
 
 # Settings: You
 
-<picture><source srcset="images/settings-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/settings-light.webp" alt="Settings with the Account section open: its pages Profile, Security and Invitations, each with its state."></picture>
+<picture><source srcset="images/settings-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/settings-light.webp" alt="Settings with the Account page open: the profile, how you work, and Security, Language and region and Invitations below."></picture>
 
 The **You** group of [Settings](settings.md) holds your account and how the app looks for you.
 
 ## Account
 
-- **Profile**: your initials, name, email and role, and [how you work](#how-you-work).
-- **Security**, one page with these cards:
+One page: your profile (initials, name, email and role) and [how you work](#how-you-work). **Security**, **Language and region** and **Invitations** open from it.
+
+- **Security** has these cards:
   - **Session**: **Sign out here** removes your tasks from this device; changes not yet sent are uploaded first, and the app asks you to confirm. **Sign out everywhere** signs out every device and revokes tokens, app passwords and connected AI apps.
   - **Password**: **Change password** opens the form. See [Account security](account-security.md#change-your-password).
   - **Two-factor authentication**: a code from your phone on top of your password. The badge shows whether it's on, and the card warns when only a few recovery codes remain. See [Two-factor authentication](two-factor.md).

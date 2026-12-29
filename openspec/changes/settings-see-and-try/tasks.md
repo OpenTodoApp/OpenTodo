@@ -25,7 +25,7 @@
 
 - [x] 3.1 `settingsSections.ts`: the five groups and 13 pages; the pane lists no detail views; breadcrumb for detail views. Five groups done (You, Your day, Extras, Together and connected, This server); the pages follow 2.5.
 - [x] 3.2 Legacy table and anchors for every old sub-page address; one test per row (`settingsLegacyTable.test.ts`).
-- [ ] 3.3 Search index regenerated; help screen ids kept; `docs/settings*.md` updated; `make docs` and `make docs-check`.
+- [x] 3.3 Search index regenerated; help screen ids kept; `docs/settings*.md` updated; `make docs` and `make docs-check`. (The index is built from the section table and the copy; the guides now name Account and Integrations as one page and Appearance without "Theme and density".)
 - [ ] 3.4 `node scripts/ux-audit/settings-heights.mjs`: no page over 1.5 screens. Measured 2026-12-29 on main + this branch: no touch control under 44 px; over 1.5 at 1280: Appearance 2.62 (its preview column), Features 2.13, AI › Assistant 1.61, Integrations 1.56; at 390 most one-page pages are 1.5–2 and Appearance 3.49. Left: AI › Assistant and Integrations at 1280, and a limit for one-page pages on a phone.
 
 ## 4. Release

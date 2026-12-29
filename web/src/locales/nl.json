@@ -2774,7 +2774,6 @@
   "Make {name} the default?": "{name} standaard maken?",
   "Make {name} the owner of “{project}”? You become an admin.": "{name} de eigenaar van “{project}” maken? Jij wordt beheerder.",
   "Make {name} the owner?": "{name} de eigenaar maken?",
-  "Manage": "Beheren",
   "Manage the custom fields of the current project: add, rename, reorder, delete": "De eigen velden van het huidige project beheren: toevoegen, hernoemen, herschikken, verwijderen",
   "Manage workspaces": "Werkruimtes beheren",
   "Manage…": "Beheren…",
@@ -3416,6 +3415,7 @@
   "On macOS, check System Settings → Notifications → your browser (allow notifications, banners or alerts), and Focus.": "Op macOS: controleer Systeeminstellingen → Meldingen → je browser (meldingen, banners of waarschuwingen toestaan) en Focus.",
   "On the Habits screen: check in the focused habit": "Op het scherm Gewoonten: de gewoonte met focus afvinken",
   "On the Habits screen: log the tiny version of the focused habit": "Op het scherm Gewoonten: de mini-versie van de gewoonte met focus noteren",
+  "On the Habits screen: move the focused habit one place up / down within its part of the day": "Op het scherm Gewoontes: de gefocuste gewoonte één plek omhoog / omlaag verplaatsen binnen haar deel van de dag",
   "On the Habits screen: open the focused habit's page": "Op het scherm Gewoonten: de pagina van de gewoonte met focus openen",
   "On the Notes page: focus the search field, which finds notes by every word": "Op de pagina Notities: spring naar het zoekveld, dat notities op elk woord vindt",
   "On the Notes page: start a new note": "Op de pagina Notities: begin een nieuwe notitie",
@@ -8843,5 +8843,7 @@
   "Add reminders": "Herinneringen toevoegen",
   "Add your default reminder to this import?": "Je standaardherinnering aan deze import toevoegen?",
   "Its open tasks with a date and no reminder get one. Reminders whose time has passed send no notification.": "De open taken met een datum en zonder herinnering krijgen er een. Herinneringen waarvan de tijd voorbij is, sturen geen melding.",
-  "{n, plural, =0 {Every task already has its reminders.} one {# task got your default reminder.} other {# tasks got your default reminder.}}": "{n, plural, =0 {Elke taak heeft al zijn herinneringen.} one {# taak kreeg je standaardherinnering.} other {# taken kregen je standaardherinnering.}}"
+  "{n, plural, =0 {Every task already has its reminders.} one {# task got your default reminder.} other {# tasks got your default reminder.}}": "{n, plural, =0 {Elke taak heeft al zijn herinneringen.} one {# taak kreeg je standaardherinnering.} other {# taken kregen je standaardherinnering.}}",
+  "Nothing is written to this account, so a read-only app password is enough.": "Er wordt niets naar dit account geschreven, dus een app-wachtwoord met alleen leesrechten is genoeg.",
+  "Only shows calendars · {n, plural, one {# calendar shown} other {# calendars shown}}": "Toont alleen agenda’s · {n, plural, one {# kalender getoond} other {# kalenders getoond}}"
 }

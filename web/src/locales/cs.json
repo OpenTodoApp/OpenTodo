@@ -2941,7 +2941,6 @@
   "Make {name} the default?": "Nastavit {name} jako výchozí?",
   "Make {name} the owner of “{project}”? You become an admin.": "Udělat {name} vlastníkem „{project}“? Ty se staneš správcem.",
   "Make {name} the owner?": "Udělat {name} vlastníkem?",
-  "Manage": "Spravovat",
   "Manage the custom fields of the current project: add, rename, reorder, delete": "Spravuj vlastní pole aktuálního projektu: přidat, přejmenovat, přeuspořádat, smazat",
   "Manage workspaces": "Spravovat pracovní prostory",
   "Manage…": "Spravovat…",
@@ -3688,6 +3687,7 @@
   "On macOS, check System Settings → Notifications → your browser (allow notifications, banners or alerts), and Focus.": "Na macOS zkontroluj Nastavení systému → Oznámení → tvůj prohlížeč (povol oznámení, bannery nebo upozornění), a Soustředění.",
   "On the Habits screen: check in the focused habit": "Na obrazovce Návyky: odškrtni zaměřený návyk",
   "On the Habits screen: log the tiny version of the focused habit": "Na obrazovce Návyky: zaznamenej malou verzi zaměřeného návyku",
+  "On the Habits screen: move the focused habit one place up / down within its part of the day": "Na obrazovce Návyky: posunout vybraný návyk o jedno místo nahoru / dolů v rámci jeho části dne",
   "On the Habits screen: open the focused habit's page": "Na obrazovce Návyky: otevři stránku zaměřeného návyku",
   "On the Notes page: focus the search field, which finds notes by every word": "Na stránce Poznámky: přesuň se do vyhledávacího pole, které hledá poznámky podle každého slova",
   "On the Notes page: make a task from the focused note, which stays": "Na stránce Poznámky: vytvořit úkol z vybrané poznámky, která zůstane",
@@ -8843,5 +8843,7 @@
   "Add reminders": "Přidat připomínky",
   "Add your default reminder to this import?": "Přidat k tomuto importu výchozí připomínku?",
   "Its open tasks with a date and no reminder get one. Reminders whose time has passed send no notification.": "Jeho otevřené úkoly s datem a bez připomínky ji dostanou. Připomínky, jejichž čas uplynul, neposílají oznámení.",
-  "{n, plural, =0 {Every task already has its reminders.} one {# task got your default reminder.} other {# tasks got your default reminder.}}": "{n, plural, =0 {Každý úkol už má své připomínky.} one {# úkol dostal výchozí připomínku.} few {# úkoly dostaly výchozí připomínku.} many {# úkolu dostalo výchozí připomínku.} other {# úkolů dostalo výchozí připomínku.}}"
+  "{n, plural, =0 {Every task already has its reminders.} one {# task got your default reminder.} other {# tasks got your default reminder.}}": "{n, plural, =0 {Každý úkol už má své připomínky.} one {# úkol dostal výchozí připomínku.} few {# úkoly dostaly výchozí připomínku.} many {# úkolu dostalo výchozí připomínku.} other {# úkolů dostalo výchozí připomínku.}}",
+  "Nothing is written to this account, so a read-only app password is enough.": "Do tohoto účtu se nic nezapisuje, takže stačí heslo aplikace jen pro čtení.",
+  "Only shows calendars · {n, plural, one {# calendar shown} other {# calendars shown}}": "Jen zobrazuje kalendáře · {n, plural, one {# zobrazený kalendář} few {# zobrazené kalendáře} many {# zobrazeného kalendáře} other {# zobrazených kalendářů}}"
 }

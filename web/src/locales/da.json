@@ -3076,7 +3076,6 @@
   "Make {name} the owner of “{project}”? You become an admin.": "Gør {name} ejeren af “{project}”? Du bliver en admin.",
   "Make {name} the owner?": "Gør {name} ejeren?",
   "Making its token…": "Opretter dens token…",
-  "Manage": "Administrer",
   "Manage features": "Administrer funktioner",
   "Manage the custom fields of the current project: add, rename, reorder, delete": "Administrer de brugerdefinerede felter i det aktuelle projekt: Tilføj, omdøb, omorganiser, slet",
   "Manage workspaces": "Administrer arbejdsområder",
@@ -3845,6 +3844,7 @@
   "On pace": "På farten",
   "On the Habits screen: check in the focused habit": "På skærmen Vaner: tjek den fokuserede vane",
   "On the Habits screen: log the tiny version of the focused habit": "På skærmen Vaner: log den lille version af den fokuserede vane",
+  "On the Habits screen: move the focused habit one place up / down within its part of the day": "På skærmen Vaner: flyt den markerede vane én plads op / ned inden for sin del af dagen",
   "On the Habits screen: open the focused habit's page": "På skærmen Vaner: Åbn siden med den fokuserede vane",
   "On the Notes page: focus the search field, which finds notes by every word": "På siden Noter: Fokusér søgefeltet, der finder noter efter hvert ord",
   "On the Notes page: make a task from the focused note, which stays": "På siden Noter: Lav en opgave ud fra den fokuserede note, som forbliver",
@@ -8843,5 +8843,7 @@
   "Add reminders": "Tilføj påmindelser",
   "Add your default reminder to this import?": "Tilføje din standardpåmindelse til denne import?",
   "Its open tasks with a date and no reminder get one. Reminders whose time has passed send no notification.": "Dens åbne opgaver med en dato og uden påmindelse får en. Påmindelser, hvis tid er gået, sender ingen notifikation.",
-  "{n, plural, =0 {Every task already has its reminders.} one {# task got your default reminder.} other {# tasks got your default reminder.}}": "{n, plural, =0 {Hver opgave har allerede sine påmindelser.} one {# opgave fik din standardpåmindelse.} other {# opgaver fik din standardpåmindelse.}}"
+  "{n, plural, =0 {Every task already has its reminders.} one {# task got your default reminder.} other {# tasks got your default reminder.}}": "{n, plural, =0 {Hver opgave har allerede sine påmindelser.} one {# opgave fik din standardpåmindelse.} other {# opgaver fik din standardpåmindelse.}}",
+  "Nothing is written to this account, so a read-only app password is enough.": "Der skrives intet til denne konto, så en app-adgangskode med kun læseadgang er nok.",
+  "Only shows calendars · {n, plural, one {# calendar shown} other {# calendars shown}}": "Viser kun kalendere · {n, plural, one {# kalender vist} other {# kalendere vist}}"
 }

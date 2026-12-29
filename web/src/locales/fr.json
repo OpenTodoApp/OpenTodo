@@ -2750,7 +2750,6 @@
   "Make {name} the default?": "Faire de {name} le thème par défaut ?",
   "Make {name} the owner of “{project}”? You become an admin.": "Nommer {name} propriétaire de « {project} » ? Tu deviens admin.",
   "Make {name} the owner?": "Nommer {name} propriétaire ?",
-  "Manage": "Gérer",
   "Manage the custom fields of the current project: add, rename, reorder, delete": "Gérer les champs personnalisés du projet actuel : ajouter, renommer, réordonner, supprimer",
   "Manage workspaces": "Gérer les espaces de travail",
   "Manage…": "Gérer…",
@@ -3368,6 +3367,7 @@
   "On macOS, check System Settings → Notifications → your browser (allow notifications, banners or alerts), and Focus.": "Sur macOS, vérifie Réglages Système → Notifications → ton navigateur (autoriser les notifications, bannières ou alertes), ainsi que Concentration.",
   "On the Habits screen: check in the focused habit": "Sur l’écran Habitudes : cocher l’habitude sélectionnée",
   "On the Habits screen: log the tiny version of the focused habit": "Sur l’écran Habitudes : noter la version mini de l’habitude sélectionnée",
+  "On the Habits screen: move the focused habit one place up / down within its part of the day": "Sur l’écran Habitudes : déplacer l’habitude sélectionnée d’une place vers le haut / le bas dans son moment de la journée",
   "On the Habits screen: open the focused habit's page": "Sur l’écran Habitudes : ouvrir la page de l’habitude sélectionnée",
   "On the Notes page: focus the search field, which finds notes by every word": "Sur la page Notes : aller au champ de recherche, qui trouve les notes par chaque mot",
   "On the Notes page: start a new note": "Sur la page Notes : commencer une nouvelle note",
@@ -8843,5 +8843,7 @@
   "Add reminders": "Ajouter des rappels",
   "Add your default reminder to this import?": "Ajouter votre rappel par défaut à cet import ?",
   "Its open tasks with a date and no reminder get one. Reminders whose time has passed send no notification.": "Ses tâches ouvertes avec une date et sans rappel en reçoivent un. Les rappels dont l’heure est passée n’envoient aucune notification.",
-  "{n, plural, =0 {Every task already has its reminders.} one {# task got your default reminder.} other {# tasks got your default reminder.}}": "{n, plural, =0 {Chaque tâche a déjà ses rappels.} one {# tâche a reçu votre rappel par défaut.} other {# tâches ont reçu votre rappel par défaut.}}"
+  "{n, plural, =0 {Every task already has its reminders.} one {# task got your default reminder.} other {# tasks got your default reminder.}}": "{n, plural, =0 {Chaque tâche a déjà ses rappels.} one {# tâche a reçu votre rappel par défaut.} other {# tâches ont reçu votre rappel par défaut.}}",
+  "Nothing is written to this account, so a read-only app password is enough.": "Rien n’est écrit dans ce compte : un mot de passe d’application en lecture seule suffit.",
+  "Only shows calendars · {n, plural, one {# calendar shown} other {# calendars shown}}": "Affiche seulement des calendriers · {n, plural, one {# calendrier affiché} other {# calendriers affichés}}"
 }
