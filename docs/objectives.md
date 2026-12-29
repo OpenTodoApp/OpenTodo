@@ -49,4 +49,4 @@ With [end-to-end encryption](e2ee.md) the title is encrypted on your device; the
 
 ## API, CLI and AI assistants
 
-The [API](api.md#objectives) has the `objectives` collection (a sixth open one is `409 too_many_objectives`), the [CLI](cli.md#objectives) has `ot objectives`, and [MCP](mcp.md) has the read-only `list_objectives` and `opentodo://objectives`. Objectives are personal: they sync to your own devices only, also in a shared workspace.
+The [API](api.md#objectives) has the `objectives` collection (a sixth open one is `409 too_many_objectives`), the [CLI](cli.md#objectives) has `ot objectives`, and [MCP](mcp.md) has `list_objectives` and `opentodo://objectives` to read them and, when you let assistants make changes, `create_objective`, `update_objective` and `trash_objective`, with the same limit of five. Objectives are personal: they sync to your own devices only, also in a shared workspace.

@@ -13,7 +13,8 @@ import (
 // ---- list_objectives (OpenSpec change plan-objectives, design D7) ----
 //
 // An objective is one short line the user pins to a quarter or an ISO week. An
-// assistant reads them for context; there is no write tool for objectives.
+// assistant reads them for context; MCP agents change them with
+// write_objectives.go (mcp-plan-writes).
 
 func init() {
 	register(tool{
