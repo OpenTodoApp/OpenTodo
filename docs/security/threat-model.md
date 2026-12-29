@@ -667,7 +667,9 @@ Each item of the [review scope](review-scope.md) has a section here: where the c
   - It stores nothing: what it needs to wake a device is sealed into a handle (XChaCha20-Poly1305) only the relay can open, valid for 30 days.
   - A wake needs a signature with the device's wake key; payloads carry no content and are built from the kind alone.
   - It sends only to Apple's push hosts.
-- **Tests:** `TestOnlyAPNsHosts`, `TestProtocolDoc` and the handle, limit and isolation tests in `internal/pushrelay`.
+  - A phone over its limit, an unreachable Apple or invented tokens do not use up what other phones need.
+- **Not defended.** Someone who knows a phone's APNs token can use up its alerts for the hour. The phone's own schedule still rings.
+- **Tests:** `TestOnlyAPNsHosts`, `TestProtocolDoc`, `TestCappedPhoneLeavesTheInstanceFree`, `TestInventedTokensDoNotFillTheCounters`, `TestFailedPushesAreNotCounted` and the handle, limit and isolation tests in `internal/pushrelay`.
 
 ### Audit log
 

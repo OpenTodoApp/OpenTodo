@@ -60,6 +60,7 @@ func allConstructors() []Event {
 		MemberInvitationCreated("u", "v", "i", "project", "p", "editor"), MemberInvitationAccepted("v", "u", "i", "workspace", "w", "member"),
 		MemberInvitationDeclined("v", "u", "i", "project", "p", "viewer"), MemberInvitationCancelled("u", "", "i", "project", "p", "editor"),
 		AgentCreated("u", "a"), AgentRenamed("u", "a"), AgentDisabled("u", "a"), AgentReactivated("u", "a"), AgentDeleted("u", "a"),
+		AgentWorkspaceAccess("u", "a", "w", "off", "on"), AgentLeftOut("u", "a", "p", "left_out"),
 		MFAEnrolled("u", "totp"),
 		MFADisabled("o", "u", "totp"),
 		MFAReset("o", "u"),

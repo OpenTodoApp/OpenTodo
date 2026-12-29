@@ -65,6 +65,9 @@ func (r *Registry) applyAt(ctx context.Context, c Caller, cs ChangeSet) (opsync.
 	}
 	if res.Applied > 0 {
 		r.sync.NotifyApplied(res, device)
+		if r.applied != nil {
+			r.applied(ctx, c.UserID, ops)
+		}
 	}
 	return res, ts, nil
 }

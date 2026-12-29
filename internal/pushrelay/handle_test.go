@@ -203,7 +203,7 @@ func TestLRUBound(t *testing.T) {
 	l := newLimiter(100)
 	now := time.Unix(1_800_000_000, 0)
 	for i := range 1000 {
-		l.take(now, "x", []byte{byte(i), byte(i >> 8)}, refreshWindows)
+		l.take(now, slot{"x", []byte{byte(i), byte(i >> 8)}, refreshWindows})
 	}
 	if n := l.len(); n != 100 {
 		t.Fatalf("%d keys held, want the bound 100", n)
@@ -211,15 +211,15 @@ func TestLRUBound(t *testing.T) {
 	// The most recent keys stay; their counts are kept.
 	recent := []byte{byte(999 % 256), byte(999 >> 8)}
 	for range RefreshPerDeviceHour - 1 {
-		if name, _ := l.take(now, "x", recent, refreshWindows); name != "" {
+		if _, name, _ := l.take(now, slot{"x", recent, refreshWindows}); name != "" {
 			t.Fatal("a recent key lost its count")
 		}
 	}
-	if name, after := l.take(now, "x", recent, refreshWindows); name != "device.refresh" || after < 1 || after > 3600 {
+	if _, name, after := l.take(now, slot{"x", recent, refreshWindows}); name != "device.refresh" || after < 1 || after > 3600 {
 		t.Fatalf("over the limit: %q after %d", name, after)
 	}
 	// A new UTC day forgets everything (the salt changed).
-	if name, _ := l.take(now.Add(24*time.Hour), "x", recent, refreshWindows); name != "" {
+	if _, name, _ := l.take(now.Add(24*time.Hour), slot{"x", recent, refreshWindows}); name != "" {
 		t.Fatal("yesterday's count carried over")
 	}
 	if n := l.len(); n != 1 {
@@ -232,16 +232,17 @@ func TestLRUBound(t *testing.T) {
 }
 
 func TestAddressKey(t *testing.T) {
+	key := func(addr string) []byte { return addressSlots("a", addr, nil)[0].value }
 	same := [][2]string{{"2001:db8:aa:bb00::1", "2001:db8:aa:bbff::2"}, {"::ffff:198.51.100.1", "198.51.100.1"}}
 	for _, p := range same {
-		if !bytes.Equal(addressKey(p[0]), addressKey(p[1])) {
+		if !bytes.Equal(key(p[0]), key(p[1])) {
 			t.Errorf("%s and %s grouped apart", p[0], p[1])
 		}
 	}
-	if bytes.Equal(addressKey("2001:db8:aa:bb00::1"), addressKey("2001:db8:aa:cc00::1")) {
+	if bytes.Equal(key("2001:db8:aa:bb00::1"), key("2001:db8:aa:cc00::1")) {
 		t.Error("two /56 grouped together")
 	}
-	if bytes.Equal(addressKey("198.51.100.1"), addressKey("198.51.100.2")) {
+	if bytes.Equal(key("198.51.100.1"), key("198.51.100.2")) {
 		t.Error("two IPv4 addresses grouped together")
 	}
 }

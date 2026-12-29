@@ -19,6 +19,9 @@ import { ShareDirectory } from './ShareDirectory'
 import { PendingInvitations } from './PendingInvitations'
 import { IncludeSubprojects, SubprojectsNote, useSubprojects, type TreeNote } from './ShareSubprojects'
 
+/** The via id of a membership that comes from an agent's workspace access (agent-project-access). */
+const WORKSPACE_ACCESS = 'workspace-access'
+
 const ROLE_HINT = translatedMap<ProjectRole>({
   owner: msg('Owner'),
   admin: msg('Admin: edits tasks and the project, manages viewers and editors'),
@@ -153,13 +156,17 @@ export function ShareDialog({ project, userId, cached, section, onPublicLinks, o
         <ul aria-label={t('Members')} className="space-y-1">
           {members.map((m) => {
             const self = m.userId === userId
-            const manage = !locked && !self && canManage(myRole, m.role)
+            // An agent here through its owner's workspace access (agent-project-access):
+            // a project's owner or admin leaves it out instead of removing it.
+            const inherited = !!m.via?.some((g) => g.id === WORKSPACE_ACCESS)
+            const manage = !locked && !self && !inherited && canManage(myRole, m.role)
+            const leaveOut = !locked && inherited && (myRole === 'owner' || myRole === 'admin')
             return (
               <li key={m.userId} className="flex items-center gap-2 rounded-control px-1 py-1 text-body">
                 {/* Each line keeps its full text when cut (ux-fixes-phone D2). */}
                 <span className="min-w-0 flex-1">
                   <TruncatedText className="block" text={self ? t('{name} (you)', { name: m.name || m.email }) : m.name || m.email} />
-                  <TruncatedText className="block text-meta text-faint" text={m.via?.length ? t('{email} · via {groups}', { email: m.email, groups: m.via.map((g) => g.name || groupName(g.id)).join(', ') }) : m.email} />
+                  <TruncatedText className="block text-meta text-faint" text={inherited ? t('workspace access') : m.via?.length ? t('{email} · via {groups}', { email: m.email, groups: m.via.map((g) => g.name || groupName(g.id)).join(', ') }) : m.email} />
                 </span>
                 {manage ? (
                   <select className="ui-input w-auto py-1 text-meta" aria-label={t('Role of {name}', { name: m.name || m.email })} value={m.role} disabled={busy}
@@ -173,7 +180,13 @@ export function ShareDialog({ project, userId, cached, section, onPublicLinks, o
                   <Button variant="ghost" size="sm" className="px-2 py-0.5 text-meta" disabled={busy} aria-label={t('Remove {name}', { name: m.name || m.email })}
                     onClick={() => remove(m.userId, m.name || m.email)}>{t('Remove')}</Button>
                 )}
-                {!locked && myRole === 'owner' && !self && (
+                {leaveOut && (
+                  <Button variant="ghost" size="sm" className="px-2 py-0.5 text-meta" disabled={busy} aria-label={t('Leave out {name}', { name: m.name || m.email })}
+                    data-leave-out-agent onClick={() => void run(async () => { await api.setAgentLeftOut(project.id, m.userId, true); return api.listMembers(project.id) })}>
+                    {t('Leave out')}
+                  </Button>
+                )}
+                {!locked && myRole === 'owner' && !self && !inherited && (
                   <Button variant="ghost" size="sm" className="px-2 py-0.5 text-meta" disabled={busy} aria-label={t('Make owner: {name}', { name: m.name || m.email })}
                     onClick={() => setAsking({ kind: 'transfer', userId: m.userId, name: m.name || m.email })}>
                     {t('Make owner')}

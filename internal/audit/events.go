@@ -180,6 +180,10 @@ const (
 	AgentDisabledName    Name = "agent.disabled"
 	AgentReactivatedName Name = "agent.reactivated"
 	AgentDeletedName     Name = "agent.deleted"
+	// Agent access to all projects of a workspace (agent-project-access): the
+	// owner's switch, and a project leaving an agent out. Ids only.
+	AgentWorkspaceAccessName Name = "agent.workspace_access"
+	AgentLeftOutName         Name = "agent.left_out"
 )
 
 // Names lists the whole catalogue in a stable order (used by the API docs, the
@@ -225,6 +229,7 @@ var Names = []Name{
 	WorkspaceInviteCreatedName, WorkspaceInviteAcceptedName, WorkspaceInviteRevokedName,
 	MemberInvitationCreatedName, MemberInvitationAcceptedName, MemberInvitationDeclinedName, MemberInvitationCancelledName,
 	AgentCreatedName, AgentRenamedName, AgentDisabledName, AgentReactivatedName, AgentDeletedName,
+	AgentWorkspaceAccessName, AgentLeftOutName,
 }
 
 // PersonalNames are the events a user sees about themselves in
@@ -714,6 +719,18 @@ func InvitationRevoked(ownerID, invitationID string) Event {
 // changing (agent-planning-fields): from and to are allowed or kept_away.
 func ProjectAgentAccess(actorID, projectID, from, to string) Event {
 	return ev(ProjectAgentAccessName, Success, actorID, "", "access_project_id", projectID, "from", from, "to", to)
+}
+
+// AgentWorkspaceAccess records an agent account's "Access all projects in this
+// workspace" switch changing (agent-project-access): from and to are on or off.
+func AgentWorkspaceAccess(ownerID, agentID, workspaceID, from, to string) Event {
+	return ev(AgentWorkspaceAccessName, Success, ownerID, agentID, "workspace", workspaceID, "from", from, "to", to)
+}
+
+// AgentLeftOut records a project leaving an agent out of workspace access, or
+// letting it back in (agent-project-access): to is left_out or allowed.
+func AgentLeftOut(actorID, agentID, projectID, to string) Event {
+	return ev(AgentLeftOutName, Success, actorID, agentID, "access_project_id", projectID, "to", to)
 }
 
 // ---- roles and settings ----
