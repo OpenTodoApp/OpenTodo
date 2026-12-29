@@ -344,6 +344,7 @@
           "type": "string"
         },
         "workspaceId": {
+          "x-since": 5,
           "type": "string",
           "maxLength": 200
         },
@@ -410,7 +411,7 @@
         "id"
       ],
       "additionalProperties": false,
-      "x-since": 4
+      "x-since": 5
     },
     "ShellWidgetLabel": {
       "description": "One label for Quick add presets (android-quick-add-presets D1). Locked: id only, no name.",
@@ -432,7 +433,7 @@
         "id"
       ],
       "additionalProperties": false,
-      "x-since": 4
+      "x-since": 5
     },
     "ShellWidgetBadge": {
       "description": "The app icon badge (ios-app-icon-badge D1): the count of each of the next 7 days for this device's Count setting; no counts clears the badge.",
@@ -530,6 +531,7 @@
           "type": "array", "items": { "$ref": "#/$defs/ShellWorkspaceLists" }, "maxItems": 50, "x-since": 4
         },
         "workspaces": {
+          "x-since": 5,
           "type": "array",
           "items": {
             "$ref": "#/$defs/ShellWidgetWorkspace"
@@ -537,6 +539,7 @@
           "maxItems": 50
         },
         "labels": {
+          "x-since": 5,
           "type": "array",
           "items": {
             "$ref": "#/$defs/ShellWidgetLabel"

@@ -1297,7 +1297,7 @@ export const DEFS: Record<string, Node> = {
       "path"
     ],
     "additionalProperties": false,
-    "x-since": 4
+    "x-since": 5
   },
   "ShellQuickAddPresetDraft": {
     "type": "object",
@@ -1315,7 +1315,7 @@ export const DEFS: Record<string, Node> = {
       "text"
     ],
     "additionalProperties": false,
-    "x-since": 4
+    "x-since": 5
   },
   "ShellQuickAddRange": {
     "type": "object",
@@ -2801,6 +2801,7 @@ export const DEFS: Record<string, Node> = {
         "type": "string"
       },
       "workspaceId": {
+        "x-since": 5,
         "type": "string",
         "maxLength": 200
       },
@@ -2891,7 +2892,7 @@ export const DEFS: Record<string, Node> = {
       "id"
     ],
     "additionalProperties": false,
-    "x-since": 4
+    "x-since": 5
   },
   "ShellWidgetLabel": {
     "type": "object",
@@ -2912,7 +2913,7 @@ export const DEFS: Record<string, Node> = {
       "id"
     ],
     "additionalProperties": false,
-    "x-since": 4
+    "x-since": 5
   },
   "ShellWidgetBadge": {
     "type": "object",
@@ -3009,6 +3010,7 @@ export const DEFS: Record<string, Node> = {
         "x-since": 4
       },
       "workspaces": {
+        "x-since": 5,
         "type": "array",
         "items": {
           "$ref": "#/$defs/ShellWidgetWorkspace"
@@ -3016,6 +3018,7 @@ export const DEFS: Record<string, Node> = {
         "maxItems": 50
       },
       "labels": {
+        "x-since": 5,
         "type": "array",
         "items": {
           "$ref": "#/$defs/ShellWidgetLabel"
@@ -3132,7 +3135,7 @@ export const CHANNEL: Record<'views' | 'intents' | 'events', Record<string, { si
       "data": "ShellIntentResult"
     },
     "quick-add-preset": {
-      "since": 4,
+      "since": 5,
       "args": "ShellQuickAddPresetRequest",
       "data": "ShellQuickAddPresetDraft"
     },

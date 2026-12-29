@@ -5,7 +5,7 @@ package app.opentodo.contract
 /** The version of this contract and the names on its version 2 channel (bridge-contract D4, D9). */
 object Contract {
     /** mobile/contract/VERSION: what the shell reports as `schema`. */
-    const val VERSION = 4
+    const val VERSION = 5
 
     val VIEWS: Set<String> = setOf("counts", "today", "list", "sidebar", "quick-add", "task-sheet", "find")
     val INTENTS: Set<String> = setOf("navigate", "back", "tab", "item", "open-drawer", "open-quick-add", "sync", "task", "undo", "quick-add-preset", "quick-add", "shortcut")

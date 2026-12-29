@@ -44,7 +44,7 @@ import { activeViews, compareTasks, isDashboard, neverLate, runView, type ViewCo
 import { spanClip, spanOf } from './span'
 import { blocksCount, urgency } from './urgency'
 import { deriveSets } from './taskSnapshot'
-import { Partition, readAllHidden, readWorkspaceState, type WorkspaceState } from './workspaces'
+import { Partition, readAllHidden, readWorkspaceState, sortWorkspaces, type WorkspaceState } from './workspaces'
 
 /** The device's "notifications through the app" switch (Settings → Notifications in a shell). */
 export const META_SHELL_NOTIFICATIONS = 'shell:notifications'

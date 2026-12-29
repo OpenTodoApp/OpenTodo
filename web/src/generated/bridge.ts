@@ -979,7 +979,7 @@ export interface BridgeMethods {
 }
 
 /** The version of this contract (mobile/contract/VERSION), which a shell reports as `schema`. */
-export const CONTRACT_VERSION = 4
+export const CONTRACT_VERSION = 5
 
 /** The views of the version 2 channel: the arguments of a query or subscription and the data of its answer and pushes. */
 export interface ChannelViews {
@@ -1073,8 +1073,8 @@ export const SINCE = {
   ShellFoundTask: 1,
   ShellFound: 1,
   ShellListRef: 1,
-  ShellQuickAddPresetRequest: 4,
-  ShellQuickAddPresetDraft: 4,
+  ShellQuickAddPresetRequest: 5,
+  ShellQuickAddPresetDraft: 5,
   ShellQuickAddRange: 1,
   ShellQuickAddLine: 1,
   ShellQuickAddSpan: 1,
@@ -1140,8 +1140,8 @@ export const SINCE = {
   ShellWidgetProject: 0,
   ShellWidgetSlice: 4,
   ShellWorkspaceLists: 4,
-  ShellWidgetWorkspace: 4,
-  ShellWidgetLabel: 4,
+  ShellWidgetWorkspace: 5,
+  ShellWidgetLabel: 5,
   ShellWidgetBadge: 0,
   ShellWidgetAction: 0,
   ShellWidgetData: 0,
