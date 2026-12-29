@@ -217,8 +217,9 @@ func vaultErr(dir string, err error) error {
 func vaultInit(a *App, ctx context.Context, g *globalFlags, args []string) error {
 	set := a.flagSet("vault init", g)
 	adopt := set.Bool("adopt", false, "make the Markdown files already in the folder projects")
-	whole := set.Bool("whole", false, "sync a whole Obsidian vault: its folders become projects, task lines stay in their notes and only task lines change")
+	whole := set.Bool("whole", false, "sync a whole Obsidian vault: its folders become projects, task lines stay in their notes and only task lines change; with --format silverbullet, the lines tagged #ot on any page of a SilverBullet space")
 	formatName := set.String("format", "obsidian", "how the files are written: obsidian or silverbullet")
+	tag := set.String("tag", "", "in a SilverBullet space (--whole --format silverbullet), the tag that makes a line a task (default ot)")
 	dir, err := a.vaultParse(g, set, "vault init", args, true)
 	if err != nil {
 		return a.helpOr("vault", err)
@@ -227,8 +228,15 @@ func vaultInit(a *App, ctx context.Context, g *globalFlags, args []string) error
 	if err != nil {
 		return usageErr("%v", err)
 	}
-	if *whole && format != vault.FormatObsidian {
-		return usageErr("%v; nothing was changed", vault.ErrWholeFormat)
+	space := *whole && format == vault.FormatSilverBullet
+	spaceTag := strings.ToLower(strings.TrimPrefix(strings.TrimSpace(*tag), "#"))
+	switch {
+	case *tag != "" && !space:
+		return usageErr("--tag works with --whole --format silverbullet only; nothing was changed")
+	case *tag != "" && !vault.ValidTag(spaceTag):
+		return usageErr("--tag %q is not a tag SilverBullet reads; nothing was changed", *tag)
+	case space && spaceTag == "":
+		spaceTag = vault.DefaultSpaceTag
 	}
 	switch err := vault.CheckInit(dir, *adopt || *whole); {
 	case errors.Is(err, vault.ErrAlreadyVault):
@@ -254,6 +262,9 @@ func vaultInit(a *App, ctx context.Context, g *globalFlags, args []string) error
 	s.opts.State.Notes = !*whole
 	s.opts.State.Whole = *whole
 	s.opts.State.Format = format
+	if space {
+		s.opts.State.Tag = spaceTag
+	}
 	s.opts.Owner = a.vaultOwner()
 	rep, err := vault.Sync(ctx, s.opts)
 	if err != nil {
@@ -277,7 +288,9 @@ func vaultInit(a *App, ctx context.Context, g *globalFlags, args []string) error
 		if rep.Notes != nil {
 			notes = rep.Notes.Notes
 		}
-		if *whole {
+		if space {
+			fmt.Fprintf(a.Stdout, "%s is a SilverBullet space: %d lines tagged #%s are tasks.\n", dir, rep.Tasks, spaceTag)
+		} else if *whole {
 			fmt.Fprintf(a.Stdout, "%s is a whole vault: %d folders are projects and %d tasks have a line.\n", dir, rep.Projects, rep.Tasks)
 		} else {
 			fmt.Fprintf(a.Stdout, "%s is a vault: %d projects, %d tasks and %d notes written.\n", dir, rep.Projects, rep.Tasks, notes)
