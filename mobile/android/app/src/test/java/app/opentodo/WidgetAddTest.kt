@@ -24,4 +24,10 @@ class WidgetAddTest {
         assertNull(WidgetStore.addRoute(WidgetStore.addPath("someday")))
         assertNull(WidgetStore.addRoute(WidgetStore.addPath("project:")))
     }
+
+    /** Any app can send the address. */
+    @Test fun anAddressThatDoesNotDecodeHasNoList() {
+        assertNull(WidgetStore.addRoute("/?add=&list=%zz"))
+        assertNull(WidgetStore.addRoute("/?add=&list=%"))
+    }
 }

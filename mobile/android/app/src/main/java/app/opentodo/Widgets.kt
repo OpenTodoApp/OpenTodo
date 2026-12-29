@@ -130,7 +130,8 @@ object WidgetStore {
     /** The route of the list a widget's + names (`/?add=&list=today` is `/today`), for the native sheet; null for any other address. */
     fun addRoute(path: String): String? {
         if (!path.startsWith(ADD_LIST_PATH)) return null
-        val list = java.net.URLDecoder.decode(path.removePrefix(ADD_LIST_PATH), "UTF-8")
+        // Any app can send this address: an escape that does not decode is refused, never thrown.
+        val list = try { java.net.URLDecoder.decode(path.removePrefix(ADD_LIST_PATH), "UTF-8") } catch (e: IllegalArgumentException) { return null }
         return when {
             list == "today" || list == "upcoming" || list == "inbox" -> "/$list"
             list.startsWith("project:") && list.length > "project:".length -> WidgetAction.projectPath(list.removePrefix("project:"))
