@@ -1,0 +1,1 @@
+- **Tasks from any SilverBullet page.** `ot vault init ~/space --whole --format silverbullet` turns every checkbox tagged `#ot` in your space, in a journal or the notes of a meeting, into a task that syncs both ways, with its page as its origin. Untagged lines and the rest of each page are never changed.

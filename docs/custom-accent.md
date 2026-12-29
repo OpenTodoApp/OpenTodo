@@ -15,7 +15,7 @@ Besides the eight themes, the accent (the colour of buttons, links, the focus ri
 
 ## Choose a colour
 
-1. Open **Settings → Appearance → Theme and density**.
+1. Open **Settings → Appearance**.
 2. Select **Custom**, the last tile after Graphite. A picker opens next to it; on a phone it is a sheet at the bottom of the screen.
 3. Pick one of the swatches, or type a hex code in **Hex colour**, such as `#1f6feb`, `1f6feb` or `#f60`, and press Enter (leaving the field applies it too). Anything else shows an error and changes nothing.
 4. Select **Done**, or press Escape.

@@ -74,6 +74,10 @@ const (
 	// ReasonWriteRefused: the calendar answered 403 or 405 to writing a task's
 	// event, as with a read-only app password (calsync-write-refused).
 	ReasonWriteRefused = "write_refused"
+	// ReasonReadOnly: a read-only connection's client was asked to send a
+	// request that changes the calendar; it is refused before it is sent
+	// (calsync-read-only). Only a bug can reach it.
+	ReasonReadOnly = "read_only"
 )
 
 // stops are the reasons that stop a connection until the user acts.
@@ -200,6 +204,9 @@ type Connection struct {
 	// edit events" (calendar-event-edits D12); both off by default.
 	EditEvents     bool `json:"edit_events"`
 	AssistantEdits bool `json:"assistant_edits"`
+	// ReadOnly writes tasks into no calendar: the connection only shows the
+	// account's calendars and never changes anything there (calsync-read-only).
+	ReadOnly bool `json:"read_only"`
 	// Addresses are the account's own calendar addresses (lower case, without
 	// "mailto:"), set by discovery and read for the organiser lock.
 	Addresses []string `json:"-"`
@@ -225,7 +232,7 @@ func (c *Connection) State() string {
 		return StateReconnect
 	case c.StoppedReason != "":
 		return StateStopped
-	case c.TargetURL == "":
+	case c.TargetURL == "" && !c.ReadOnly:
 		return StateChoose
 	case c.LastError != "":
 		return StateFailed
