@@ -4,6 +4,7 @@ import { db } from './db'
 import { t } from './i18n'
 import { uuid } from './ids'
 import type { Change } from './ops'
+import { planMove } from './ordering'
 import { inCircle } from './touch'
 import type { Circle, Person } from './types'
 import { apply, type UndoableResult } from './undoActions'
@@ -48,3 +49,18 @@ export const deleteCircle = (circle: Circle): Promise<UndoableResult> =>
 /** Puts a person in a circle or takes them out. */
 export const setInCircle = async (person: Person, circle: Circle, on: boolean): Promise<UndoableResult> =>
   apply([await membership(person, circle.id, on)], on ? t('{name} added to {circle}', { name: person.name, circle: circle.name }) : t('{name} removed from {circle}', { name: person.name, circle: circle.name }))
+
+/**
+ * Moves a circle one place up or down among the live circles (#3935), as one step of
+ * undo history; null at the end it moves towards.
+ */
+export async function moveCircle(circles: readonly Circle[], id: string, by: -1 | 1): Promise<UndoableResult | null> {
+  const list = circles.map((c) => ({ ...c, position: c.position ?? 0 }))
+  const at = list.findIndex((c) => c.id === id)
+  const other = list[at + by]
+  if (at < 0 || !other) return null
+  const moves = planMove(list, id, by < 0 ? { before: other.id } : { after: other.id })
+  if (!moves?.length) return null
+  const name = list[at].name
+  return apply(moves.map((m) => ({ entity: 'circle' as const, entityId: m.id, patch: { position: m.position } })), t('{name} updated', { name }))
+}

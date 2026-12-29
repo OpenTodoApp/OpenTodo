@@ -22,6 +22,8 @@ import TodayPeople from './TodayPeople'
 
 let n = 0
 beforeEach(async () => {
+  // The People view is kept on the device (#3935): each test starts on Everyone.
+  setPeopleView('all')
   useDatabase(`people-screen-${Date.now()}-${n++}`)
   resetDeviceId()
   await setCurrentUserId('u1')
