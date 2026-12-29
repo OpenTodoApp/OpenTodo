@@ -8,4 +8,4 @@
 ## 2. Docs and checks
 
 - [x] 2.1 Update the tool goldens, `docs/mcp.md`, `docs/frames.md`, `docs/slots.md`, `docs/objectives.md`, add the changelog fragment, run `go test ./...`, `make docs` and `make docs-check`.
-- [ ] 2.2 Open the pull request, run a security review of the diff, fix its findings and merge when CI is green.
+- [x] 2.2 Open the pull request, run a security review of the diff, fix its findings and merge when CI is green.
