@@ -68,9 +68,13 @@ class ListSurface(
 
     fun openMenu(m: ListMenu) { menu = m; menuChanged() }
 
-    /** Closes the open sheet; false when none was open (Back goes on as usual). */
+    /** Closes the open sheet, or else ends the selection; false when neither was open (Back goes on as usual). */
     fun closeMenu(): Boolean {
-        if (menu == null) return false
+        if (menu == null) {
+            if (ticked == null) return false
+            select(false)
+            return true
+        }
         menu = null
         menuChanged()
         return true
@@ -87,6 +91,10 @@ class ListSurface(
     var order by mutableStateOf(emptyMap<String, List<String>>())
         private set
     private var orderAnswered = false
+
+    /** The ticked rows while the list selects on the native screen (native-list-select); null: it does not. */
+    var ticked by mutableStateOf<Set<String>?>(null)
+        private set
 
     val overlay = Overlay(now)
     private var channel: SurfaceChannel? = null
@@ -151,6 +159,14 @@ class ListSurface(
             order = emptyMap()
             orderAnswered = false
         }
+        // The selection keeps the rows still listed; a view without it (a web app before it) ends it.
+        ticked?.let { t ->
+            ticked = if (v.select == null || v.locked) null else {
+                val listed = HashSet<String>()
+                for (s in v.sections) for (r in s.rows) listed += r.id
+                t.filterTo(HashSet()) { it in listed }
+            }
+        }
         view = v
         revision++
         changed()
@@ -171,17 +187,81 @@ class ListSurface(
 
     fun hides(id: String, section: String): Boolean = overlay.hides(id, section)
 
-    /** Sends [action]'s intent; [section] is where its row stands, for the overlay. */
-    fun act(action: ShellRowAction, section: String? = null) = send(action.task, section)
+    /**
+     * Sends [action]'s intent; [section] is where its row stands, for the overlay. The menu's Select
+     * selects on the native screen when the view carries the selection (native-list-select).
+     */
+    fun act(action: ShellRowAction, section: String? = null) {
+        if (action.id == SELECT && section == null && view?.select != null) return select(true)
+        send(action.task, section)
+    }
 
-    fun send(task: ShellTaskIntent, section: String? = null) {
+    fun send(task: ShellTaskIntent, section: String? = null): Unit = send(task, section?.let { s -> task.ids.map { it to s } }.orEmpty())
+
+    /** Sends [task]; [places] are its rows and the sections they stand in, which they leave at once when the intent takes them out. */
+    private fun send(task: ShellTaskIntent, places: List<Pair<String, String>>) {
         val ch = channel ?: return
         val token = "i${++serial}"
-        if (section != null && ListModel.leaves(task)) {
-            overlay.hide(task.ids, section, token)
+        if (places.isNotEmpty() && ListModel.leaves(task)) {
+            for ((id, section) in places) overlay.hide(listOf(id), section, token)
             revision++
         }
         ch.intent(TASK, task.toJson()) { a -> answered(token, a) }
+    }
+
+    /** Whether the list selects now (native-list-select). */
+    val selecting: Boolean get() = ticked != null
+
+    /** Starts ([on]) or ends the selection, with nothing ticked. */
+    fun select(on: Boolean) {
+        ticked = if (on) emptySet() else null
+        revision++
+    }
+
+    /** Ticks the row [id], or unticks it. */
+    fun tick(id: String) {
+        val t = ticked ?: return
+        ticked = if (id in t) t - id else t + id
+    }
+
+    /** The ticked rows in the order [items] shows them. */
+    fun tickedIds(items: List<ListItem>): List<String> = ListModel.tickedInOrder(items, ticked.orEmpty())
+
+    /** The header's words for the ticked rows ("3 selected"). */
+    val selectTitle: String get() = view?.select?.title.orEmpty().replace("{count}", (ticked?.size ?: 0).toString())
+
+    /**
+     * A button of the selection's bar: its intent with the ticked rows of [items]. Complete and Delete
+     * take the rows out at once, and the selection ends after any of them.
+     */
+    fun actOnTicked(action: ShellRowAction, items: List<ListItem>) {
+        val ids = tickedIds(items)
+        if (ids.isEmpty()) return
+        val at = HashMap<String, String>()
+        for (x in items) if (x is ListItem.Row && x.row.id !in at) at[x.row.id] = x.section
+        send(action.task.copy(ids = ids), ids.mapNotNull { id -> at[id]?.let { id to it } })
+        select(false)
+    }
+
+    /**
+     * Ticked rows dragged together landed (native-list-select): they show there at once, and the
+     * `reorder` intent names them all, their section and the unticked rows around them.
+     */
+    fun gather(g: Gathered, ids: List<String>) {
+        val ch = channel ?: return
+        order = order + (g.section to g.ids)
+        orderAnswered = false
+        revision++
+        val task = ShellTaskIntent(action = "reorder", ids = ids, section = g.section, route = route, before = g.above, after = g.below)
+        ch.intent(TASK, task.toJson()) { a ->
+            if (a is SurfaceChannel.Answer.Failed) {
+                order = order - g.section
+                revision++
+            } else {
+                orderAnswered = true
+                answered("g", a)
+            }
+        }
     }
 
     private fun answered(token: String, a: SurfaceChannel.Answer) {
@@ -295,5 +375,7 @@ class ListSurface(
         const val NAVIGATE = "navigate"
         const val SYNC = "sync"
         const val DRAWER = "open-drawer"
+        /** The id of the menu's Select (native-list-select). */
+        const val SELECT = "select"
     }
 }

@@ -73,6 +73,15 @@ enum ListBlock: Identifiable, Equatable {
     }
 }
 
+/// Where ticked rows dragged together landed (native-list-select): their section, the unticked rows
+/// now above and below them there, and the section's rows in their new order.
+struct Gathered: Equatable {
+    let section: String
+    let ids: [String]
+    let above: String?
+    let below: String?
+}
+
 enum ListModel {
     /// The blocks of `items`: the rows of a section together, everything else on its own.
     static func blocks(_ items: [ListItem], across: Set<String> = []) -> [ListBlock] {
@@ -191,6 +200,47 @@ enum ListModel {
             return i == at || (s == section && r.id != moved.id) ? r.id : nil
         }
         return (section, ids)
+    }
+
+    /// Where ticked rows carried together landed (native-list-select): `items` the run the drag
+    /// moved in (a section's rows, or a run of sections), the dragged row at `from` now at `to`
+    /// (its index once moved), `home` the run's section when it is one section's rows, `ticked`
+    /// every ticked row of the list in the order it shows them. The section the rows landed in
+    /// (the one of the nearest part above them), the unticked rows of that section now above and
+    /// below them, and that section's rows in their new order, the ticked ones gathered at the drop;
+    /// nil above the first heading.
+    static func gathered(_ items: [ListItem], from: Int, to: Int, home: String? = nil, ticked: [String]) -> Gathered? {
+        guard items.indices.contains(from), case .row(let moved, _, _, _, _, _) = items[from], ticked.contains(moved.id) else { return nil }
+        var next = items
+        let item = next.remove(at: from)
+        let at = min(max(to, 0), next.count)
+        next.insert(item, at: at)
+        guard let section = next[..<at].last(where: { $0.section != nil })?.section ?? home else { return nil }
+        let carried = Set(ticked)
+        var above: String?
+        var below: String?
+        var ids: [String] = []
+        for (i, x) in next.enumerated() {
+            if i == at {
+                ids += ticked
+                continue
+            }
+            guard case .row(let r, let s, _, _, _, _) = x, s == section else { continue }
+            if !carried.contains(r.id) {
+                ids.append(r.id)
+                if i < at { above = r.id } else if below == nil { below = r.id }
+            }
+        }
+        return Gathered(section: section, ids: ids, above: above, below: below)
+    }
+
+    /// The ticked rows of `items`, in the order the list shows them.
+    static func tickedInOrder(_ items: [ListItem], _ ticked: Set<String>) -> [String] {
+        var seen = Set<String>()
+        return items.compactMap { x -> String? in
+            guard case .row(let r, _, _, _, _, _) = x, ticked.contains(r.id), seen.insert(r.id).inserted else { return nil }
+            return r.id
+        }
     }
 
     /// The order of `ids` after the row `id` moved `steps` places (down when positive), clamped to

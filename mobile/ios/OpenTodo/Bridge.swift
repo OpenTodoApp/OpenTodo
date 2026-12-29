@@ -164,6 +164,7 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
     /// the visible app only. `frame` (native-chrome-ios D1): the native frame, on an iPhone with iOS 17.
     /// `list-reorder` (native-list-reorder): with the frame, a native list's drag sends the list's route with `reorder`;
     /// `list-move` (native-list-move): it carries a row into another section the view marks `across`.
+    /// `list-select` (native-list-select): the list selects on the native screen and carries ticked rows together.
     /// `row-details` (native-row-details): with the frame, the native rows draw Detailed rows, their notes and every fact.
     /// `withdraw-reminders` (ios-withdraw-reminders D6): a completed task's shown reminders go, in either run.
     /// `capture` (apple-shortcuts D3): the web app files the lines added with Siri, in either run.
@@ -174,7 +175,7 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
         if !share { caps.append("background") }
         if biometric { caps.append("biometric") }
         if share && surfaces { caps.append("surfaces") }
-        if share && surfaces && frame { caps += ["frame", "list-reorder", "list-move", "row-details"] }
+        if share && surfaces && frame { caps += ["frame", "list-reorder", "list-move", "list-select", "row-details"] }
         return caps
     }
 

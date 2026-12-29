@@ -103,6 +103,7 @@ export function useTodayView(now: number): LiveToday {
     habits: m.todayHabits && habits,
     habitsKept,
     closeDay: reviewsOn,
+    select: has('list-select'),
     ...(closed && review ? { closedAt: formatInstant(review.closed_at, 'time') } : {}),
     locked,
   })), [ready, locked, m, lead, events, groups, today, collapsedGroups, byProject, memberships, listed, late, now, briefing, habits, habitsKept, closed, review, reviewsOn, agenda.toggle, deadlineDates, fullTitles, details])

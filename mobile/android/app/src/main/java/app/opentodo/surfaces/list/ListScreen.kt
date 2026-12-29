@@ -134,13 +134,26 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier, 
     }
     // The sections a row is dragged into from another (native-list-move).
     val across = remember(view) { view?.sections.orEmpty().filter { it.across == true && it.reorderable }.map { it.id }.toSet() }
+    // While the list selects (native-list-select): the sections where ticked rows lift together.
+    val together = remember(view) { view?.sections.orEmpty().filter { it.together == true && it.reorderable }.map { it.id }.toSet() }
+    val selecting = surface.selecting
     // A row's drag (android-list-drag): followed by the list, dropped where its line shows.
     val drag = remember(surface) { ListDrag() }
     val dropAt by rememberUpdatedState { key: String ->
         val from = items.indexOfFirst { it.key == key }
         val moved = items.getOrNull(from) as? ListItem.Row
         val aim = if (moved != null) aimOf(list, items, key, drag.finger, across) else null
-        if (moved != null && aim != null) ListModel.dropped(items, from, aim, across)?.let { (section, next) ->
+        if (moved != null && aim != null && surface.selecting) {
+            // Ticked rows carried together: they gather where the row landed.
+            val ids = surface.tickedIds(items)
+            ListModel.gathered(items, from, aim, ids, across)?.let { g ->
+                val own = items.mapNotNull { (it as? ListItem.Row)?.takeIf { r -> r.section == g.section }?.row?.id }
+                if (g.ids != own) {
+                    haptic("tick")
+                    surface.gather(g, ids)
+                }
+            }
+        } else if (moved != null && aim != null) ListModel.dropped(items, from, aim, across)?.let { (section, next) ->
             haptic("tick")
             surface.reorder(section, next, moved.row.id, across = section != moved.section)
         }
@@ -163,7 +176,7 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier, 
     Box(modifier.fillMaxSize().background(kit.color("canvas"))) {
         PageGlow(Modifier.fillMaxWidth(), hue = hueColor(view?.hue))
         PullToSync(surface.syncing, surface::sync, view?.words?.syncing ?: "") {
-            LazyColumn(Modifier.fillMaxSize().followsDrag(drag) { dropAt(it) }, state = list, contentPadding = PaddingValues(top = 48.dp, bottom = bottom + 72.dp)) {
+            LazyColumn(Modifier.fillMaxSize().followsDrag(drag) { dropAt(it) }, state = list, contentPadding = PaddingValues(top = 48.dp, bottom = bottom + 72.dp + if (selecting) 56.dp else 0.dp)) {
                 item(key = "title") { PageTitle(view?.title ?: "", lead = view?.subtitle, mark = hueColor(view?.mark)) }
                 items(items, key = { it.key }, contentType = { it::class }) { item ->
                     val m = Modifier.animateItem().padding(horizontal = Tokens.Space.PAGE_GUTTER.dp)
@@ -184,7 +197,26 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier, 
                             onSectionMenu = item.section.menu?.let { a -> { surface.act(a) } },
                         )
                         is ListItem.Hint -> BasicText(item.text, m.padding(vertical = 4.dp), style = kit.text(Tokens.Type.META, "muted"))
-                        is ListItem.Row -> SwipeRow(
+                        is ListItem.Row -> if (selecting) {
+                            // A row while the list selects (native-list-select): its mark in place of the check, a tap
+                            // ticks it; a ticked row of a section that takes ticked rows lifts and carries the others.
+                            val on = surface.ticked?.contains(item.row.id) == true
+                            val lifts = on && item.section in together
+                            val indent = ((item.row.depth ?: 0L).coerceAtMost(4L).toInt() * 24).dp
+                            Box(m.fillMaxWidth().clip(rowShape(item.first, item.last))
+                                .graphicsLayer { alpha = if (drag.moving && drag.key == item.key) 0.3f else 1f }
+                                .background(if (on || drag.key == item.key) kit.color("selected") else cardColor())
+                                .padding(start = indent)) {
+                                TaskRow(
+                                    remember(item.row) { rowModel(item.row) }, onCheck = {}, onOpen = { surface.tick(item.row.id) },
+                                    onHold = if (lifts) ({
+                                        haptic("selection")
+                                        drag.arm(item.key, topOf(list, item.key), true, menu = {}, size = sizeOf(list, item.key))
+                                    }) else null,
+                                    ticked = on,
+                                )
+                            }
+                        } else SwipeRow(
                             item.row, m, rowShape(item.first, item.last), divider = !item.first,
                             onCheck = { ask ->
                                 haptic(if (ask == Check.Ask.COMPLETE) "success" else "tick")
@@ -216,7 +248,15 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier, 
                 picked, view?.words?.nothing, pinned = true, onDay = pickDay,
             )
         }
-        PageHeader(view?.title ?: "", barShown, Modifier.align(Alignment.TopCenter), leading = {
+        val select = view?.select
+        if (selecting && select != null) {
+            // The selection's header (native-list-select): how many are ticked, and Done.
+            PageHeader(surface.selectTitle, true, Modifier.align(Alignment.TopCenter), leading = {
+                Box(Modifier.size(Tokens.Size.HIT_TARGET.dp))
+            }, trailing = {
+                KitTextButton(select.done, { surface.select(false) })
+            })
+        } else PageHeader(view?.title ?: "", barShown, Modifier.align(Alignment.TopCenter), leading = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 view?.words?.drawer?.let { DrawerButton(it, surface::drawer) }
                 // Search beside the menu on the tab bar's lists (app-shell "Phone navigation", #3793); the frame passes it on a phone only.
@@ -227,11 +267,14 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier, 
             view?.primary?.let { b -> PrimaryButton(b.label) { surface.open(b.route) } }
             if (!view?.menu.isNullOrEmpty()) MenuButton(view!!.words.menu) { surface.openMenu(ListMenu.Header) }
         })
-        surface.toast?.let { t ->
-            UndoToast(
-                t.message, view?.words?.undo ?: "", onUndo = { surface.undo(t) }, onGone = { surface.toastGone(t) },
-                Modifier.align(Alignment.BottomCenter).padding(start = 16.dp, end = 16.dp, bottom = bottom + 12.dp).widthIn(max = 480.dp),
-            )
+        Column(
+            Modifier.align(Alignment.BottomCenter).padding(start = 16.dp, end = 16.dp, bottom = bottom + 12.dp).widthIn(max = 480.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            surface.toast?.let { t ->
+                UndoToast(t.message, view?.words?.undo ?: "", onUndo = { surface.undo(t) }, onGone = { surface.toastGone(t) })
+            }
+            if (selecting && select != null) SelectBar(select.actions, enabled = !surface.ticked.isNullOrEmpty()) { a -> surface.actOnTicked(a, items) }
         }
         when (val m = surface.menu) {
             is ListMenu.Row -> ActionSheet(m.row.title, m.row.actions, onDismiss = { surface.closeMenu() }) { a ->
@@ -247,6 +290,38 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier, 
                 surface.act(a)
             }
             null -> {}
+        }
+    }
+}
+
+/**
+ * The selection's bar (native-list-select): the view's buttons for the ticked rows, each its word, a
+ * destructive one in red, on a floating card over the tab bar. Off while nothing is ticked.
+ */
+@Composable
+private fun SelectBar(actions: List<ShellRowAction>, enabled: Boolean, onPick: (ShellRowAction) -> Unit) {
+    val kit = Kit.current
+    val shape = RoundedCornerShape(Tokens.Radius.CONTROL.dp)
+    Row(
+        Modifier.fillMaxWidth()
+            .graphicsLayer { alpha = if (enabled) 1f else 0.5f; shadowElevation = 8.dp.toPx(); this.shape = shape; clip = true }
+            .background(kit.color("surface"))
+            .border(1.dp, kit.color("border"), shape)
+            .padding(horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        for (a in actions) {
+            Box(
+                Modifier.weight(1f).heightIn(min = Tokens.Size.HIT_TARGET.dp)
+                    .clickable(remember(a.id) { MutableInteractionSource() }, kit.ripple, enabled = enabled, role = Role.Button) { onPick(a) },
+                contentAlignment = Alignment.Center,
+            ) {
+                BasicText(
+                    a.label,
+                    style = kit.text(Tokens.Type.META, if (a.destructive == true) "danger" else "accent").copy(fontWeight = FontWeight.Medium),
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 }

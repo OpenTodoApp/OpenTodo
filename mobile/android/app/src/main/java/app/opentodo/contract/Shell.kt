@@ -37,6 +37,7 @@ enum class ShellCapability(val wire: String) {
     WITHDRAW_REMINDERS("withdraw-reminders"),
     LIST_REORDER("list-reorder"),
     LIST_MOVE("list-move"),
+    LIST_SELECT("list-select"),
     ROW_DETAILS("row-details"),
     CAPTURE("capture"),
     BATTERY_SETTINGS("battery-settings"),

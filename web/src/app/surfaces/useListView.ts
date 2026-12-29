@@ -52,6 +52,8 @@ export interface LiveList {
   reorder: (id: string, above?: string, below?: string, section?: string) => Promise<UndoableResult | null>
   /** Move up (-1) or Move down (1) in the row's section (native-row-menu); null at the edge. */
   step: (id: string, step: -1 | 1) => Promise<UndoableResult | null>
+  /** Ticked rows dragged together (native-list-select), written as the web list's drag of ticked rows; null when it writes nothing. */
+  gather: (ids: readonly string[], above?: string, below?: string, section?: string) => Promise<UndoableResult | null>
 }
 
 const NATIVE: readonly string[] = ['inbox', 'upcoming', 'project', 'label'] satisfies NativeList[]
@@ -107,6 +109,10 @@ export function useListView(path: string): LiveList {
   // parts of a day, the Inbox's and a project's own sections; a label's groups keep their rows.
   const across = useCallback((g: ListGroup): boolean => has('list-move') && list !== 'label' && reorderable(g)
     && (list === 'upcoming' || g.section !== undefined), [list, reorderable])
+  // Where ticked rows are dragged together while the list selects (native-list-select), as the web list's drag of
+  // ticked tasks: the Inbox's and an editable project's own sections, and Upcoming's days (a drop on a day).
+  const together = useCallback((g: ListGroup): boolean => has('list-select') && list !== 'label' && reorderable(g)
+    && (list === 'upcoming' ? g.daySlot?.date !== undefined && !g.daySlot.late : g.section !== undefined), [list, reorderable])
   const foldCtx = useMemo(() => ({ view: route.view, collapsedGroups, summarised, sectioned }), [route.view, collapsedGroups, summarised, sectioned])
 
   const eventsFor = useMemo(() => {
@@ -152,6 +158,8 @@ export function useListView(path: string): LiveList {
       fold: foldCtx,
       reorderable,
       across,
+      together,
+      select: has('list-select'),
       earlierActions: !!m.upcomingToday,
       eventsFor,
       ...(upcoming && cal.toggle !== undefined ? { eventsShown: cal.toggle } : {}),
@@ -163,7 +171,7 @@ export function useListView(path: string): LiveList {
       ...(quiet ? { empty: filtered ? t('No task matches this filter.') : emptyTitle(list) } : {}),
       locked,
     })
-  }, [known, list, project, m, locked, path, inboxCount, groups, upcomingCal.hasEvents, foldCtx, eventsFor, routines, briefing, projectMeta, upcoming, cal.toggle, deadlineDates, fullTitles, reorderable, across, details, noteRows])
+  }, [known, list, project, m, locked, path, inboxCount, groups, upcomingCal.hasEvents, foldCtx, eventsFor, routines, briefing, projectMeta, upcoming, cal.toggle, deadlineDates, fullTitles, reorderable, across, together, details, noteRows])
 
   const fold = useCallback((section: string, open: boolean): boolean => {
     if (section === COMPLETED_SECTION && m.showCompleted) {
@@ -216,7 +224,18 @@ export function useListView(path: string): LiveList {
     return at ? (await import('../../lib/listReorder')).stepInList(at, id, by) : null
   }, [orderList])
 
-  return { view, fold, reorder, step }
+  const gather = useCallback(async (ids: readonly string[], above?: string, below?: string, section?: string) => {
+    if (!has('list-select')) return null
+    const { gatherInDay, gatherInPositions } = await import('../../lib/listReorder')
+    const into = section !== undefined ? groups.find((g) => g.key === section) : undefined
+    if (into && !together(into)) return null
+    if (list === 'upcoming') return gatherInDay(groups, { ids, section, above, below })
+    if (list === 'label' || (list === 'project' && !m.projectEditable)) return null
+    const place = into?.section !== undefined ? { id: into.section?.id ?? null } : undefined
+    return gatherInPositions((x) => m.taskMap.get(x), place, { ids, section, above, below }, m.listDisplay.onReorder)
+  }, [groups, list, m, together])
+
+  return { view, fold, reorder, step, gather }
 }
 
 /** The Inbox's routines since the last visit, as its slot shows them from the kept answer. */

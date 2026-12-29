@@ -1,0 +1,1 @@
+- **Select several tasks right on the phone apps' lists.** Choose Select in a list's menu, tick tasks, then complete them, move them to the Trash or open More actions for the rest. In the Inbox, a project and Upcoming, drag one ticked task and the others come along, to that place, section or day.
