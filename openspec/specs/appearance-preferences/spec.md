@@ -385,7 +385,7 @@ A device SHALL remember the derived values of the custom accent with the rest of
 ### Requirement: Full task titles preference
 Each user SHALL have a full task titles preference, off by default, stored as the additive field `full_titles` of the user's preferences (`"on"`, else off). It SHALL be written as an operation on the user's personal data like the density, so it is editable offline, applies at once on the editing device, reaches the user's other devices with sync and converges by last-writer-wins. A client SHALL treat an empty or unknown value as off and keep the stored value unchanged.
 
-While it is on, every task title in list rows (in both row layouts), on board cards and in Today SHALL be shown in full, wrapped onto as many lines as it takes, at every width, instead of ending with an ellipsis after two lines; the phone row's end cell SHALL stay on the title's first line, as it does with the preference off. The calendar's compact rows and other one-line mentions of a task keep their shapes. A long list SHALL keep its scroll height close to the real one with the taller rows, so End and the scroll bar reach the last task.
+While it is on, every task title in list rows (in both row layouts), on board cards and in Today, the app's native lists included, SHALL be shown in full, wrapped onto as many lines as it takes, at every width, instead of ending with an ellipsis after two lines; the phone row's end cell SHALL stay on the title's first line, as it does with the preference off. The calendar's compact rows and other one-line mentions of a task keep their shapes. A long list SHALL keep its scroll height close to the real one with the taller rows, so End and the scroll bar reach the last task.
 
 Settings → Appearance SHALL offer it as the switch "Show full task titles" after the task rows choice, announced with its state to assistive technology. Searching settings for "full task titles", "truncate" or "wrap" SHALL find it.
 
@@ -416,6 +416,10 @@ Settings → Appearance SHALL offer it as the switch "Show full task titles" aft
 #### Scenario: Older device
 - **WHEN** a device with an app version before this preference receives the field
 - **THEN** it ignores the field and keeps syncing as before
+
+#### Scenario: Native screens
+- **WHEN** the preference is on and the iPhone or Android app draws Today, Upcoming, the Inbox or a project with its native screens
+- **THEN** each row shows the whole title, wrapped, as the web row does, and an app version older than this change keeps two lines
 
 ### Requirement: Text size per device
 Settings → Appearance SHALL offer **Text size** with Default, Large, Larger and Largest. It SHALL scale all of the app's type, and the spacing sized with it, by setting the root font size (Large 112.5 %, Larger 125 %, Largest 150 %), so rows, sheets, the editor and the calendar reflow and wrap rather than being zoomed. Default SHALL be the device's own text size: in the iPhone app the Dynamic Type size, in the Android app the system font scale, each clamped to 85–200 %, and in a browser the browser's text size. The choice SHALL be kept on this device only, never synced, exported or cleared at sign-out, applied before the first frame is drawn, and kept separate from the theme's list text size. It SHALL work offline and write no op, so there is nothing to converge. On a touch screen fields SHALL stay at least 16 px and grow with the text size. At Largest at 360 px task rows, sheets and the tab bar SHALL keep their controls inside the viewport without overlap. At every text size and in every language, a tab's name too long for its tab SHALL wrap at a space to at most two lines without making the tab bar taller, and a word that does not fit SHALL end in an ellipsis inside the tab; a name SHALL NOT run into its neighbours.
@@ -449,7 +453,7 @@ Settings → Appearance SHALL offer **Text size** with Default, Large, Larger an
 - **THEN** "Boîte de réception" wraps to two lines inside the Inbox tab, a word too long for the tab ends in an ellipsis, and the tab bar is as tall as in English, where every name shows whole on one line
 
 ### Requirement: Background picture per device
-Settings → Appearance SHALL offer a Background picture row. The person SHALL be able to choose a picture file, change it and remove it, and with a picture kept choose Off, Veil or Header; without one the mode SHALL be Off. The picture SHALL be redrawn on the device as a JPEG of at most 1600 px on its longest side, kept in device storage, and SHALL NOT be synced, uploaded, exported or requested from any server. A file that is not a raster picture, an SVG, or a file over 15 MB SHALL be refused with a message and change nothing; a picture device storage refuses SHALL leave the kept one as it was. The picture's strength SHALL be fixed.
+Settings → Appearance SHALL offer a Background picture row. The person SHALL be able to choose a picture file or one of the pictures that come with OpenTodo, change it and remove it, and with a picture kept choose Off, Veil or Header; without one the mode SHALL be Off. The picture SHALL be redrawn on the device as a JPEG of at most 1600 px on its longest side, kept in device storage, and SHALL NOT be synced, uploaded or exported; a picture that comes with OpenTodo SHALL be fetched only from the person's own server, and no picture SHALL be requested from anywhere else. A file that is not a raster picture, an SVG, or a file over 15 MB SHALL be refused with a message and change nothing; a picture device storage refuses SHALL leave the kept one as it was. The picture's strength SHALL be fixed.
 
 #### Scenario: Choosing the first picture
 - **WHEN** the person chooses a JPEG in the Background picture row with no picture kept
@@ -470,6 +474,18 @@ Settings → Appearance SHALL offer a Background picture row. The person SHALL b
 #### Scenario: Removing the picture
 - **WHEN** the person removes the picture
 - **THEN** it is deleted from the device and the mode is Off
+
+#### Scenario: Choosing a picture that comes with OpenTodo
+- **WHEN** the person taps the Dunes tile with no picture kept
+- **THEN** the picture is fetched from their server, redrawn and kept on the device, its tile is marked, and the mode is Header
+
+#### Scenario: A picture that cannot be fetched
+- **WHEN** the person taps a tile while the server cannot be reached
+- **THEN** the row says the picture could not be loaded, and the kept picture and the mode stay as they were
+
+#### Scenario: Back to one's own
+- **WHEN** a picture that comes with OpenTodo is kept and the person chooses a file of their own
+- **THEN** the file replaces it and the tile for one's own picture is marked
 
 ### Requirement: Tab bar places
 Each user SHALL be able to choose the four places of the phone's tab bar, in order, in Settings → Appearance → Layout under **Tab bar**, shown on a phone, on a touch tablet and in the native frame. Each of the four rows SHALL offer Inbox, Today, Upcoming, Anytime, Calendar, Projects, Notes and Habits (each of the last three only while its feature is on in the current workspace), the person's saved views and their open projects; choosing a place another row holds SHALL swap the two. Each row SHALL have Move up and Move down, and **Reset** SHALL return to the default once the bar differs from it. The tab bar, the touch tablet's rail and the native frames SHALL show the chosen places in that order.
@@ -536,3 +552,18 @@ The layout is an additive field of the user's preferences row, a setting and nev
 #### Scenario: Older client
 - **WHEN** a client that predates this change syncs a stored layout
 - **THEN** it shows its own layout and keeps the field unchanged
+
+### Requirement: API clients read the favourites
+`GET /api/v1/me` SHALL carry `favourites`, the account's stored favourites as a list of `kind:id` entries in the user's order, each entry once, and an empty list when there are none. Entries of an unknown kind or whose item is missing, archived or deleted SHALL be included as stored, so the client decides what it can show. The field is read-only here; the preference is written through sync like every preference. A token limited to chosen workspaces SHALL NOT receive the field, since an entry can name an item outside them.
+
+#### Scenario: Pinned items
+- **WHEN** the user pinned a project and then a label on any device and a REST client calls `GET /api/v1/me`
+- **THEN** the answer carries `favourites` with the project's entry followed by the label's
+
+#### Scenario: Nothing pinned
+- **WHEN** the account has no favourites
+- **THEN** the answer carries an empty `favourites` list
+
+#### Scenario: Limited token
+- **WHEN** a token limited to one workspace calls `GET /api/v1/me`
+- **THEN** the answer has no `favourites` field

@@ -899,7 +899,6 @@ body {
 .quick-add-surface:has(:disabled) { @apply opacity-60; }
 html:root[data-contrast="high"] .quick-add-surface:not(:focus-within) { @apply border-default; }
 .surface-card { @apply rounded-card border border-default bg-surface; }
-.surface-overlay { @apply rounded-popover border border-strong bg-pop shadow-3; }
 /* The rows of a floating list (floating-surfaces D3): a menu item, a suggestion, a picker
    option. 32 px with a mouse, 44 px on touch, inside the surface's 4 px inset. */
 .pop-option { @apply flex min-h-8 items-center gap-2 rounded-control px-2 py-1.5 text-body pointer-coarse:min-h-11; }
@@ -1000,7 +999,8 @@ select.ui-input:not([multiple]):dir(rtl) { background-position: 0.625rem 50%, 0.
 .notes-editor li::marker { color: var(--ot-muted); }
 .notes-editor :is(p, li, h1, h2, h3, blockquote, td, th) { unicode-bidi: plaintext; }
 .notes-editor ul { @apply list-disc space-y-1 ps-5; }
-.notes-editor ol { @apply list-decimal space-y-1 ps-5; }
+/* Room for a two-digit marker ("10.") inside the field's border (#3714). */
+.notes-editor ol { @apply list-decimal space-y-1 ps-7; }
 .notes-editor li > * + * { @apply mt-1; }
 .notes-editor ul:has(> li.task-item):not(:has(> li:not(.task-item))) { @apply ps-0; }
 .notes-editor li.task-item { @apply relative list-none ps-6; }
@@ -1088,13 +1088,20 @@ button.note-chip { @apply hover:bg-hover focus-visible:outline-2 focus-visible:o
 /* notes-writing D7: a standalone note (its page, or docked beside the list) is read as a
    page: a larger body in a reading column, paragraphs 12 px apart, words hyphenated in
    the app's language. The task panel and the composer keep the compact text. */
-[data-note-form] .notes-editor { @apply space-y-3; font-size: 1rem; line-height: 1.625rem; max-inline-size: 42rem; hyphens: auto; }
-[data-note-form] .notes-editor h1 { font-size: 1.375rem; line-height: 1.875rem; font-weight: 650; letter-spacing: -0.015em; }
-[data-note-form] .notes-editor h2 { font-size: 1.1875rem; line-height: 1.75rem; }
-[data-note-form] .notes-editor h3 { font-size: 1.0625rem; line-height: 1.625rem; }
-[data-note-form] .notes-editor .md-code > pre { font-size: 0.875rem; line-height: 1.375rem; }
-[data-note-form] .notes-editor :is(h1, h2, h3, pre, code) { hyphens: manual; }
-@media (max-width: 639px) { [data-note-form] .notes-editor { font-size: 1.0625rem; } }
+.note-form .notes-editor { @apply space-y-4 border-transparent! bg-transparent! ring-0!; font-size: 1.0625rem; line-height: 1.75rem; hyphens: auto; }
+.note-form .notes-editor h1 { font-size: 1.625rem; line-height: 2rem; font-weight: 650; letter-spacing: -0.022em; }
+.note-form .notes-editor h2 { font-size: 1.375rem; line-height: 1.75rem; font-weight: 650; letter-spacing: -0.018em; }
+.note-form .notes-editor h3 { font-size: 1.125rem; line-height: 1.625rem; }
+.note-form .notes-editor > :is(h1, h2):not(:first-child) { margin-block-start: 2.25rem; }
+.note-form .notes-editor > :is(h1, h2, h3) + * { margin-block-start: 0.5rem; }
+/* What a note opens with, before its first heading, picture or line, leads it in (notes-sheets D5). */
+.note-form .notes-editor > p:first-child:has(+ :is(h1, h2, h3, hr, figure)) { @apply text-muted; font-size: 1.3125rem; line-height: 1.9rem; letter-spacing: -0.012em; }
+.note-form .notes-editor > figure.note-image { @apply my-6; }
+.note-form .notes-editor > figure.note-image img { @apply w-full rounded-popover!; }
+@media (width < 48rem) { .note-form .notes-editor > figure.note-image:not(:has([data-voice-player])) { margin-inline: calc(-1 * var(--spacing-page-gutter) - 1px); } .note-form .notes-editor > figure.note-image img { @apply rounded-none!; } }
+.note-form .notes-editor .md-code > pre { font-size: 0.875rem; line-height: 1.375rem; }
+.note-form .notes-editor table { font-size: 0.9375rem; line-height: 1.5rem; }
+.note-form .notes-editor :is(h1, h2, h3, pre, code) { hyphens: manual; }
 .notes-editor pre code { @apply bg-transparent p-0; font-size: inherit; }
 .notes-editor .tableWrapper { @apply max-w-full overflow-x-auto; }
 .notes-editor table, .md-table { @apply border-collapse text-meta; }
@@ -1157,7 +1164,7 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
 .note-thread[data-resolved] { @apply opacity-70; }
 .note-thread__quote { @apply block w-full truncate border-s-2 ps-2 text-start text-meta text-muted; border-color: var(--ot-hue-yellow-solid); }
 .note-thread__comment { @apply grid items-center gap-x-1.5; grid-template-columns: auto auto 1fr; }
-.note-thread__body { @apply col-span-3 whitespace-pre-wrap text-body; }
+.note-thread__body { @apply col-span-3 min-w-0 break-words text-body; }
 /* Linked references (note-links D5): a calm section at the end, rows without boxes. */
 /* On the shelf every row is shelved: the per-row word goes (notes-shelve D2). */
 [data-shelf] [data-note-shelved] { display: none; }
@@ -1166,6 +1173,8 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
 .linked-refs[data-folded] { @apply -mx-2 mt-0 mb-3; }
 /* Unlinked mentions (unlinked-mentions D4): right under Linked references, the same calm line. */
 .linked-refs + .linked-refs--mentions { @apply mt-1; }
+/* A person's notes are a group of their page (people-in-notes D4): its heading and room. */
+.linked-refs--group { @apply mt-0 mb-4; }
 .linked-refs__head { @apply flex items-center gap-1.5 px-2 text-meta font-medium text-muted; }
 .linked-refs__toggle { @apply -mx-0 min-h-8 rounded-control hover:bg-sunken hover:text-default dark:hover:bg-raised; }
 .linked-ref { @apply block min-w-0 space-y-0.5 rounded-control px-2 py-1.5 no-underline transition-colors duration-(--duration-ui) ease-calm hover:bg-sunken focus-visible:outline-2 focus-visible:outline-focus dark:hover:bg-raised; }
@@ -1214,17 +1223,9 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
 .notes-graph__empty { @apply pointer-events-none absolute inset-0 flex items-center justify-center px-6 text-center; }
 .notes-graph__zoom { @apply absolute inset-e-3 bottom-3 flex flex-col gap-0.5 rounded-control border border-default bg-surface p-0.5 shadow-2 max-md:bottom-[calc(var(--add-room,0px)+0.75rem)]; }
 .notes-graph__centre { @apply absolute bottom-3 inset-s-3 flex max-w-[calc(100%-5rem)] items-center gap-2 rounded-control border border-default bg-surface py-0.5 ps-2.5 pe-0.5 shadow-2 max-md:bottom-[calc(var(--add-room,0px)+0.75rem)]; }
-/* A note's Insert bar (notes-studio D2): the blocks by name over the text, clear of the
-   corner's buttons at its end; one line that never scrolls (what does not fit waits in More). */
-.notes-insert { @apply relative ms-auto inline-flex min-h-8 min-w-8 shrink-0 items-center justify-center gap-1.5 rounded-control border border-soft px-2.5 max-sm:px-0 text-meta font-medium text-default hover:bg-hover hover:text-strong focus-visible:outline-2 focus-visible:outline-focus; }
-/* A phone's note page keeps its one toolbar within the width (reflow, M18). */
-[data-note-page] .editor-toolbar { @apply max-sm:gap-0; }
+/* A note's Insert button (notes-sheets D6): the first control of the note's bar. */
+.notes-insert { @apply relative inline-flex min-h-8 min-w-8 shrink-0 items-center justify-center gap-1.5 rounded-control px-2.5 text-body font-medium text-default hover:bg-hover hover:text-strong focus-visible:outline-2 focus-visible:outline-focus; }
 .notes-insert__tile { @apply flex min-h-11 w-full items-center gap-2 rounded-card border border-soft px-3 text-start text-body text-strong hover:bg-hover focus-visible:outline-2 focus-visible:outline-focus; }
-/* A docked note's Details beside its text (notes-studio D3): sticky in the panel's scroller. */
-.note-details { @apply sticky top-0 max-h-[calc(100dvh-8rem)] w-72 shrink-0 overflow-y-auto border-s border-soft px-3 pt-3 pb-6; }
-/* On a narrow panel, over the note's end (the room is the note's height; the card sticks). */
-.note-details-over { @apply absolute inset-y-0 end-0 z-raised; }
-.note-details-over > .note-details { @apply w-80 rounded-s-card bg-surface shadow-2; }
 .editor-toolbar { @apply -mx-2 mb-1 flex items-center gap-1 overflow-x-auto px-2 py-1; }
 /* A note's formatting row stays in view while a long note scrolls (#2014, #3001): it sticks
    at the top of the panel's or page's scroller, just under the page's own sticky header
@@ -1244,8 +1245,11 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
 .notes-corner { @apply absolute end-0 top-0 z-raised flex items-center; }
 /* A viewer's Copy note control (copy-code-block D4): present for the keyboard and
    screen readers, out of sight — the corner has no room for another visible button.
-   It takes no room of its own, so a note without a code block reserves no corner. */
-.note-copy-action { @apply absolute size-px overflow-hidden opacity-0; }
+   It takes no room of its own, so a note without a code block reserves no corner.
+   Pinned inside the corner's end and truly 1 px (#3832): unpinned, its static place
+   put the button's own 32 px past the edge and a phone page scrolled sideways; the
+   frame in the selector lets 1 px win over the button size and the touch minimum. */
+.notes-frame .note-copy-action { @apply absolute end-0 top-0 size-px min-h-0 min-w-0 overflow-hidden opacity-0; }
 .note-copy-action:focus-visible { @apply relative size-8 overflow-visible opacity-100; }
 .notes-frame[data-corner] .notes-editor > :first-child:not(.md-code),
 .notes-frame[data-corner] .editor-toolbar,
@@ -1289,13 +1293,60 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
 .note-outline__item[aria-current="location"] { box-shadow: inset 2px 0 0 var(--ot-accent); }
 .note-outline__item[aria-current="location"]:dir(rtl) { box-shadow: inset -2px 0 0 var(--ot-accent); }
 .note-column { @apply mx-auto w-full max-w-[40rem]; }
-/* notes-atlas D1, D3: the note as a page; the text in a reading column, the margin beside it on a wide screen. */
-.note-page { @apply flex items-start gap-10; }
-.note-page__text { @apply mx-auto w-full min-w-0 max-w-[42rem] flex-1 pb-16; }
-.note-page__text:has(.notes-frame[data-outline="column"]) { max-width: 55.5rem; padding-inline-start: 13.5rem; }
-.note-margin { @apply sticky top-4 w-60 shrink-0 space-y-6 pt-2 text-body; max-height: calc(100dvh - 6rem); overflow-y: auto; }
-.note-margin__head { @apply text-meta font-semibold text-faint; }
-.note-margin__outline { @apply border-s-2 border-soft ps-3 text-muted; }
+/* The open note (notes-sheets D5): one sheet the height of the page, the text in a column of
+   42.5 rem in the middle. Where the room is wide enough its pictures are wider than the text
+   and the rail (Markdown, then the outline's marks) stands clear of both. */
+.note-page-body > [data-page-header] { @apply border-transparent!; }
+.note-page { @apply flex flex-1 flex-col; }
+.note-page__text { @apply mx-auto flex w-full max-w-[42.5rem] flex-1 flex-col; }
+.note-form { @apply flex flex-1 flex-col gap-4; padding-block-start: clamp(0.5rem, 5vh, 3rem); }
+.note-meta { @apply mb-1 flex flex-wrap items-center gap-1.5; }
+.note-meta > [data-note-project] { @apply -ms-2.5 max-w-full; }
+.note-meta [data-note-project].note-chip, .note-meta [data-note-project] .note-chip { @apply border-transparent; }
+.note-title { @apply rounded-control text-strong; font-size: 2.375rem; line-height: 1.12; padding-block: 0.05em 0.12em; font-weight: 700; letter-spacing: -0.035em; text-wrap: balance; overflow-wrap: anywhere; }
+/* The keyboard still sees where it is: the same soft ring as a task's title (WCAG 2.4.7). */
+.note-title:focus { @apply outline-none; }
+.note-title:focus-visible { @apply ring-2 ring-focus/30; }
+.note-form .linked-refs { @apply -mx-2 mt-8; }
+@media (min-width: 48rem) {
+  .note-page-body { @apply flex min-h-full flex-col; }
+  .note-page { container: note-page / inline-size; }
+  .note-title { font-size: 2.875rem; }
+}
+/* The bar (notes-sheets D6): at the foot of the page over the text, only as wide as its controls. */
+.note-bar { @apply pointer-events-none sticky bottom-4 z-raised mt-auto flex justify-center pt-8; }
+.note-bar:empty { @apply hidden; }
+.note-bar > .editor-toolbar { @apply pointer-events-auto m-0 max-w-full gap-0.5 rounded-popover border border-soft bg-pop p-1 shadow-3; }
+.note-bar .notes-insert { @apply text-strong; }
+.note-bar .notes-insert::after { @apply absolute inset-y-1.5 border-e border-soft; content: ""; inset-inline-end: -1px; }
+@media (width < 48rem) {
+  .note-bar { @apply fixed inset-x-2 z-bar pt-0; bottom: calc(max(var(--vv-bottom, 0px), var(--tab-bar-h, 0px)) + 0.5rem); }
+  .note-title { margin-block-end: 0.25rem; }
+}
+/* The outline beside an open note (notes-sheets D5): a mark for each heading; the names come
+   with the pointer or the keyboard, over whatever is beside them. */
+.note-page .note-outline { @apply z-raised w-10; inset-block-start: 3rem; inset-inline: auto -3.25rem; }
+.note-page .note-outline__list { @apply top-24 flex w-max flex-col rounded-card border-0 p-1; float: inline-end; max-width: 15rem; }
+.note-page .note-outline__item { @apply min-h-6 justify-end gap-2.5 rounded-control py-0.5 ps-2 pe-1; box-shadow: none; }
+.note-page .note-outline__item::after { @apply h-0.5 shrink-0 rounded-full; content: ""; inline-size: 1rem; background: var(--ot-line-strong); }
+.note-page .note-outline__item[data-level="2"]::after { inline-size: 0.75rem; }
+.note-page .note-outline__item[data-level="3"]::after { inline-size: 0.5rem; }
+.note-page .note-outline__item[aria-current="location"]::after { background: var(--ot-accent); }
+.note-page .note-outline__item > span { @apply opacity-0 transition-opacity duration-(--duration-ui); max-width: 0; }
+.note-page .note-outline__list:focus-within { @apply bg-pop shadow-2; }
+.note-page .note-outline__list:focus-within .note-outline__item > span { @apply opacity-100; max-width: 12rem; }
+@media (hover: hover) {
+  .note-page .note-outline__list:hover { @apply bg-pop shadow-2; }
+  .note-page .note-outline__list:hover .note-outline__item > span { @apply opacity-100; max-width: 12rem; }
+}
+@container note-page (min-width: 52rem) {
+  .notes-frame > .notes-corner { inset-inline-end: -3.25rem; }
+  .notes-frame[data-corner] { --notes-corner: 0px !important; }
+}
+@container note-page (min-width: 57rem) {
+  .notes-frame > .notes-corner, .note-outline { inset-inline-end: -7.25rem !important; }
+  .note-form .notes-editor > figure.note-image:not(:has([data-voice-player])) { margin-inline: -4.5rem; max-width: none; }
+}
 /* Stream (notes-atlas D5): each note a card with room around it; a day's heading sits apart.
    A drawn formula or code block is cut with the card, never scrolled inside it. */
 .stream-list { @apply flex flex-col gap-2.5; }
@@ -1303,19 +1354,78 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
 .stream-entry { @apply rounded-card border border-soft bg-surface px-4 py-3 transition-colors hover:border-default; }
 .stream-entry [data-stream-text] :is(pre, .katex-display, .md-drawing) { overflow: hidden; }
 .stream-entry [data-stream-text] svg { max-width: 100%; height: auto; }
-/* Notes home (notes-atlas D2): Today and From your notes side by side, pinned notes as cards. */
-.notes-home { @apply mb-8 space-y-8; }
-.notes-home__now { @apply grid gap-4; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
-.notes-home__now:empty { display: none; }
-.notes-home__title { @apply text-meta font-semibold text-faint; }
-.notes-home__today { @apply flex flex-col gap-3 rounded-card border border-soft bg-surface p-4; }
-.notes-home__tasks { @apply flex flex-col gap-2 rounded-card border border-soft bg-surface p-4; }
-.notes-home__add { @apply w-full rounded-control border border-default bg-canvas px-3 py-2 text-body text-default placeholder:text-faint; }
-.notes-home__add:focus-visible { @apply outline-none ring-2 ring-accent; }
-.notes-home__cards { @apply grid gap-4; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
-.notes-card { @apply flex h-full min-h-[9.5rem] w-full flex-col gap-2 rounded-card border border-soft bg-surface p-4 text-start transition-colors hover:border-default hover:bg-hover; }
-.notes-card:focus-visible { @apply outline-none ring-2 ring-accent; }
-.notes-card__chip { @apply inline-flex items-center gap-1 rounded-chip bg-sunken px-2 py-0.5 text-meta text-muted; }
+/* The Sheets (notes-sheets D2): the page lies on the canvas and each note is a small page
+   on it, in the shortest column. A sheet's rows are counted in 4 px (NoteSheet.tsx). */
+@media (width >= 768px) {
+  :root[data-notes-canvas] [data-app-frame] { @apply border-transparent! bg-canvas!; }
+  :root[data-notes-canvas] [data-page="notes"] > [data-page-header] { @apply border-transparent! bg-canvas!; }
+}
+.notes-wall { @apply grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14.75rem), 1fr)); grid-auto-rows: 4px; column-gap: 1rem; }
+.notes-wall > :is([data-note-new-row], [data-notes-group]) { grid-column: 1 / -1; margin-block-end: 1rem; }
+.note-sheet { @apply relative overflow-hidden rounded-popover bg-surface; box-shadow: 0 0 0 1px var(--ot-border-soft), 0 1px 2px var(--ot-shadow-near); transition: translate var(--duration-emphasis) var(--ease-calm), box-shadow var(--duration-emphasis) var(--ease-calm); }
+@media (hover: hover) { li > .note-sheet:has(> .note-sheet__open):hover { translate: 0 -3px; box-shadow: 0 0 0 1px var(--ot-line-strong), var(--shadow-3); } }
+[data-cursor] > .note-sheet, [data-ticked] > .note-sheet { box-shadow: 0 0 0 2px var(--ot-accent); }
+.note-sheet__open { @apply absolute inset-0 z-1 cursor-pointer rounded-popover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus; }
+.note-sheet__picture { @apply block w-full object-cover; aspect-ratio: 16 / 10; }
+.note-sheet__recording { @apply mx-[1.125rem] mt-[1.125rem] flex size-9 items-center justify-center rounded-full; background: var(--hue-soft, var(--ot-accent-soft)); color: var(--hue-text, var(--ot-accent-soft-text)); }
+.note-sheet__text { @apply px-[1.125rem] pt-4; }
+.note-sheet__title { @apply block text-start text-strong; font-size: 1.0625rem; line-height: 1.3; font-weight: 650; letter-spacing: -0.018em; text-wrap: balance; overflow-wrap: anywhere; }
+.note-sheet__snippet { @apply mt-2 text-body text-muted; }
+.note-sheet__mini { @apply mt-2 overflow-hidden text-body text-muted; max-height: 14rem; }
+.note-sheet__mini[data-cut] { mask-image: linear-gradient(to bottom, black calc(100% - 3rem), transparent); }
+.note-sheet__mini :is(h2, h3, h4) { @apply text-body font-semibold text-default; }
+.note-sheet__mini :is(p, li) { overflow-wrap: anywhere; }
+.note-sheet__mini :is(a, .note-ref) { @apply text-default no-underline; }
+.note-sheet__mini table { @apply w-full border-collapse text-body tabular-nums; }
+.note-sheet__mini :is(td, th) { @apply border-0! border-b! border-soft! px-0! py-1.5! text-default; }
+.note-sheet__mini tr:last-child td { @apply border-b-0!; }
+.note-sheet__mini thead th { @apply pt-0! text-meta font-medium text-muted!; }
+.note-sheet__mini td + td { @apply ps-3!; }
+.note-sheet__mini :is(pre, .katex-display, .md-drawing, [data-scroll-x]) { overflow: hidden; }
+.note-sheet__mini .md-code__bar { @apply hidden; }
+.note-sheet__mini .md-drawing { @apply px-0; }
+.note-sheet__mini .katex { font-size: 1.15em; }
+.note-sheet__mini input[type="checkbox"] { @apply mt-0.5 appearance-none border border-input bg-surface; border-radius: 999px; }
+.note-sheet__mini input[type="checkbox"]:checked { @apply border-accent bg-accent bg-center bg-no-repeat; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 7 10 16.5 5 12'/%3E%3C/svg%3E"); }
+.note-sheet__mini .md-callout { @apply text-body; }
+/* A note that opens with a quote sets it large, in its project's colour. */
+.note-sheet__mini[data-quote] .markdown > blockquote:first-child { @apply border-0! ps-0!; font-size: 1.375rem; line-height: 1.24; font-weight: 600; letter-spacing: -0.024em; color: var(--hue-text, var(--ot-text-strong))!important; text-wrap: balance; }
+.note-sheet__foot { @apply flex min-w-0 items-center gap-1.5 px-[1.125rem] pt-3.5 pb-3.5 text-meta text-muted; }
+.note-sheet__menu { @apply absolute z-2 rounded-control bg-surface; inset-block-end: 0.375rem; inset-inline-end: 0.625rem; }
+@media (hover: hover) { .note-sheet:is(:hover, :focus-within):has(> .note-sheet__menu) .note-sheet__when { visibility: hidden; } }
+/* On touch a hold opens the menu, as on a sidebar row: the button is there for the keyboard and screen readers only. */
+@media (hover: none) { .note-sheet__menu:not(:focus-within) { @apply pointer-events-none opacity-0; } }
+.note-sheet__tick { @apply pointer-events-none absolute flex size-5 items-center justify-center rounded-chip border border-strong bg-surface; inset-block-start: 0.75rem; inset-inline-end: 0.75rem; }
+/* The title makes room for the tick. */
+.note-sheet:has(> .note-sheet__tick) .note-sheet__title { padding-inline-end: 1.25rem; }
+.note-sheet__tick[data-on] { @apply border-accent bg-accent text-on-accent; }
+/* Today, on the accent; From your notes, a sheet of tasks. */
+.note-sheet--today { @apply flex flex-col gap-3 bg-accent p-[1.125rem] text-on-accent; box-shadow: none; }
+.note-sheet--today .note-sheet__title { @apply rounded-control text-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-accent; }
+.note-sheet__add { @apply w-full rounded-control border-0 px-3 py-2 text-body text-on-accent; background: transparent; box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ot-on-accent) 45%, transparent); }
+.note-sheet__add::placeholder { @apply text-on-accent; opacity: 1; }
+.note-sheet__add:focus-visible { outline: 2px solid var(--ot-on-accent); outline-offset: -2px; }
+.note-sheet--tasks { @apply space-y-2 p-[1.125rem]; }
+/* The projects over the wall (notes-sheets D3): one row that scrolls sideways, the search field after it. */
+.project-chips + [data-note-search-field] { @apply grow-0! basis-72!; }
+.project-chips { @apply flex min-w-0 flex-[1_1_0] gap-1 overflow-x-auto; scrollbar-width: none; }
+.project-chip { @apply inline-flex min-h-8 max-w-48 shrink-0 items-center gap-2 rounded-full px-3 text-body text-muted hover:bg-selected hover:text-default focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus pointer-coarse:relative pointer-coarse:min-h-9!; }
+@media (pointer: coarse) {
+  .project-chips { @apply py-1; }
+  .project-chip::after { @apply absolute inset-x-0 -inset-y-1; content: ""; }
+  .note-sheet--today > .note-sheet__title { @apply -my-2.5; }
+}
+.project-chip[aria-pressed="true"] { @apply font-medium text-surface; background: var(--ot-text-strong); }
+@media (width < 768px) {
+  .notes-wall { grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.25rem), 1fr)); column-gap: 0.625rem; }
+  .note-sheet__text, .note-sheet__foot { @apply px-3.5; }
+  .note-sheet__title { font-size: 1rem; }
+  /* A narrow sheet keeps its project's name whole: a state beside it (Template, Completed) sends the date to a second line. */
+  .note-sheet__foot:has([data-note-state]) { @apply flex-wrap; }
+  .note-sheet__mini[data-quote] .markdown > blockquote:first-child { font-size: 1.1875rem; }
+  .note-sheet__mini { max-height: 12rem; }
+  .note-sheet--today, .note-sheet--tasks { @apply p-3.5; }
+}
 .note-column:has(.notes-frame[data-outline="column"]) { max-width: 53.5rem; padding-inline-start: 13.5rem; }
 [data-task-notes-block]:has(.notes-frame[data-outline="column"]) { padding-inline-start: 13.5rem; }
 }
@@ -1568,11 +1678,15 @@ button.ui-column-add { @apply flex-row items-start justify-start px-3 py-2.5 hov
    left edge; its header still spans the surface. */
 .page-frame[data-page-body="form"] > :not([data-page-header]) { max-width: 42rem; }
 /* A list of rows on a very wide surface (wide-screen-list D1, GitHub issue #3260): past
-   100 rem of surface the page keeps to 64 rem from the same left edge, so a row's date
-   and project stay near its title; the space on the right stays empty. Below 100 rem,
-   laptops and 1080p screens, nothing changes. Board, timeline and Columns keep the surface. */
+   115 rem of surface the page keeps to 64 rem from the same left edge, so a row's date
+   and project stay near its title; the space on the right stays empty. Below 115 rem,
+   laptops and every 1080p window, nothing changes (steady-list-width D2, #3769: at 100 rem
+   a maximised 1080p window sat on the edge). Board, timeline and Columns keep the surface.
+   The scroller keeps the scrollbar's room whether the list overflows or not, so a short
+   list and a long one get the same width (steady-list-width D1). */
+[data-main-scroller]:has([data-list-room]) { scrollbar-gutter: stable; }
 [data-list-room] { container: list-room / inline-size; }
-@container list-room (width >= 100rem) {
+@container list-room (width >= 115rem) {
   .page-frame[data-page-read] { max-width: 64rem; }
 }
 /* The selected row (inline-task-editing D5, precision-rows D4): a 2 px leading accent
@@ -1930,9 +2044,8 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
   /* Reserve the slot while the code that fits the labels loads. */
   [data-row-label-fallback] { visibility: hidden; }
   /* The trailing row actions can overlap the slot when the later slots are empty. */
-  /* The row shown in the panel (state-fixes): its actions are in the panel, so the cluster stays out of
-     the title's way unless a key reached it or its menu is open. */
-  [data-in-panel] > [data-row-actions]:not(:focus-within, :has([aria-expanded="true"])) { opacity: 0; pointer-events: none; }
+  /* The row shown in the panel reveals its actions on hover like every other row (#3724): with a mouse
+     they are one click away, and the panel's are across the screen. */
   @media (hover: hover) {
     [data-task-id]:has([data-row-cell="labels"]:hover [data-tip]) > [data-row-actions]:not(:focus-within) {
       opacity: 0; pointer-events: none;
@@ -2070,6 +2183,9 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
     [data-row-layout="detailed"] [data-row-open] { display: flex; align-items: stretch; }
   }
 }
+
+/* A utility, not a plain class: dialogs take it from the sm breakpoint up (`sm:surface-overlay`). */
+@utility surface-overlay { @apply rounded-popover border border-strong bg-pop shadow-3; }
 
 /* A scroller (OpenSpec change sidebar-compact-desktop): a thin scrollbar in the border
    colour, a little stronger while the pointer is inside (the sidebar's also while the focus
@@ -2233,6 +2349,11 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
 @utility ps-safe { padding-inline-start: var(--safe-start); }
 @utility pe-safe { padding-inline-end: var(--safe-end); }
 @layer utilities {
+/* Close the day under a group that ends on its own bar's line (Done today or Blocked
+   folded, or with no rows): that line already divides, so the row drops its own instead
+   of drawing a second line with nothing between. A phone's group name and a tinted bar
+   have no line, so there the row keeps its. Here among the utilities to outweigh border-t. */
+[data-group]:not(:has([data-task-id])):has([data-group-bar]:not([data-hue])) + [data-close-day] { border-top-width: 0; padding-top: 0; }
 /* A row that swipes sideways keeps the vertical pan for the browser. Said plainly: the composed value
    Tailwind writes (three variables with empty fallbacks) computes to `auto` in Android's WebView 113,
    where the browser then took the sideways pan and every row swipe was cancelled (seen in the 1.10.1 app
@@ -2681,6 +2802,8 @@ html[data-bg-picture="veil"] [data-app-shell] [data-phone-screen] { background-c
   /* The sidebar's sticky group headers take the column's colour: clear like it. */
   html[data-bg-picture="veil"] [data-app-shell] > aside[data-sidebar] [class*="bg-(--sidebar-bg"] { background-color: transparent; }
 }
+/* Settings rows highlight over the picture with a tint, not the solid hover colour (settings-see-and-try). */
+html[data-bg-picture="veil"] :is([data-settings-home], [data-settings-list]) { --ot-hover: color-mix(in oklab, var(--ot-text-strong) 8%, transparent); }
 html[data-bg-picture="header"] [data-page-head="day"],
 html[data-bg-picture="header"] [data-phone-head][data-day-head] {
   position: relative;
@@ -2730,12 +2853,16 @@ html[data-bg-picture="header"] [data-phone-header]:not([data-titled]):has(+ [dat
   color: #fff;
 }
 
-/* The docked task's facts column (calm-precise-desktop D2, web-app "Task panel layout"): a
-   panel at least 30 rem wide puts the facts in a column on its right, on the canvas tone with
-   a hairline, and the title's notes, subtasks and the rest on the left. */
+/* The docked task's facts (calm-precise-desktop D2, side-panel-fields-first, web-app "Task panel
+   layout", GitHub issue #3765): the facet lines stand above the rest, closed by a hairline, until
+   the panel's body is 48 rem wide; from there they take a column on its right, two fifths of the
+   width and at least 16 rem, apart by a hairline, beside the notes, subtasks and the rest. */
 [data-detail-variant="panel"] [data-panel-body] { container: task-panel / inline-size; }
-@container task-panel (width >= 30rem) {
-  [data-panel-columns] { grid-template-columns: minmax(0, 1fr) 11rem; grid-template-rows: auto 1fr; column-gap: 1.25rem; row-gap: 0; }
+@container task-panel (width < 48rem) {
+  [data-panel-columns] > [data-panel-facts] { padding-block-end: 1rem; border-block-end: 1px solid var(--ot-border-soft); }
+}
+@container task-panel (width >= 48rem) {
+  [data-panel-columns] { grid-template-columns: minmax(0, 3fr) minmax(16rem, 2fr); grid-template-rows: auto 1fr; column-gap: 1.25rem; row-gap: 0; }
   [data-panel-columns] > [data-panel-relations] { grid-column: 1; grid-row: 1; margin-block-end: 1rem; }
   [data-panel-columns] > [data-panel-main] { grid-column: 1; grid-row: 2; }
   [data-panel-columns] > [data-panel-facts] { grid-column: 2; grid-row: 1 / 3; align-self: start; padding-inline-start: 1rem; border-inline-start: 1px solid var(--ot-border-soft); }

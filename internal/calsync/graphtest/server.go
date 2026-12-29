@@ -45,6 +45,7 @@ type Event struct {
 	Type         string
 	NotOrganizer bool
 	Attendees    []string
+	Organizer    string
 }
 
 // Calendar is one calendar of the account.
@@ -477,6 +478,9 @@ func (s *Server) render(e *Event, r *http.Request, expand bool) map[string]any {
 		attendees = append(attendees, map[string]any{"emailAddress": map[string]string{"address": a}})
 	}
 	out["attendees"] = attendees
+	if e.Organizer != "" {
+		out["organizer"] = map[string]any{"emailAddress": map[string]string{"address": e.Organizer}}
+	}
 	return out
 }
 

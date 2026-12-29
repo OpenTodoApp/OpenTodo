@@ -79,6 +79,11 @@ class SidebarSurface {
         channel?.intent(TASK, ShellTaskIntent(action = "fold", ids = emptyList(), section = id, open = !fold, route = ROUTE).toJson()) {}
     }
 
+    /** A tap on the sync line: the page syncs now, as the web footer's Retry (native-sidebar-sync). */
+    fun syncNow() {
+        channel?.intent(SYNC) {}
+    }
+
     fun open(route: String) {
         opening(route)
         channel?.intent(NAVIGATE, ShellNavigate(route = route).toJson()) {}
@@ -89,5 +94,6 @@ class SidebarSurface {
         const val ROUTE = "sidebar"
         const val TASK = "task"
         const val NAVIGATE = "navigate"
+        const val SYNC = "sync"
     }
 }

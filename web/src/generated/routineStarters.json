@@ -13,7 +13,8 @@
     "es",
     "fr",
     "it",
-    "pt"
+    "pt",
+    "ru"
    ],
    "text": {
     "title": {
@@ -22,7 +23,8 @@
      "es": "Diario de lo hecho",
      "fr": "Journal du fait",
      "it": "Diario del fatto",
-     "pt": "Diário do que fiz"
+     "pt": "Diário do que fiz",
+     "ru": "Журнал сделанного"
     },
     "summary": {
      "en": "When you complete a task, add a line with its title to the note of your journal project.",
@@ -30,7 +32,8 @@
      "es": "Cuando completas una tarea, añade una línea con su título a la nota de tu proyecto diario.",
      "fr": "Quand tu termines une tâche, ajoute une ligne avec son titre à la note de ton projet journal.",
      "it": "Quando completi un'attività, aggiunge una riga con il suo titolo alla nota del tuo progetto diario.",
-     "pt": "Quando concluis uma tarefa, acrescenta uma linha com o título à nota do teu projeto diário."
+     "pt": "Quando concluis uma tarefa, acrescenta uma linha com o título à nota do teu projeto diário.",
+     "ru": "Когда вы выполняете задачу, добавляйте строку с её названием в заметку проекта-журнала."
     },
     "description": {
      "en": "A list of what you finished is good for weekly reviews, stand-ups and bad days. Each time you complete a task, this routine adds \"Done:\" and the task's title to the note of a project you choose, so the note grows into a log of your work.\n\nAdd a condition on the When card to log only one project's tasks.",
@@ -38,7 +41,8 @@
      "es": "Una lista de lo que has terminado sirve para las revisiones semanales, las reuniones diarias y los días malos. Cada vez que completas una tarea, esta rutina añade \"Hecho:\" y el título de la tarea a la nota de un proyecto que eliges, y la nota se convierte en un registro de tu trabajo.\n\nAñade una condición en la tarjeta Cuándo para registrar solo las tareas de un proyecto.",
      "fr": "La liste de ce que tu as terminé est utile pour les revues de la semaine, les points du matin et les mauvais jours. Chaque fois que tu termines une tâche, cette routine ajoute « Fait : » et le titre de la tâche à la note d’un projet que tu choisis, et la note devient un registre de ton travail.\n\nAjoute une condition sur la carte Quand pour ne noter que les tâches d’un projet.",
      "it": "Una lista di quello che hai finito è utile per le revisioni settimanali, le riunioni del mattino e le giornate storte. Ogni volta che completi un'attività, questa routine aggiunge \"Fatto:\" e il titolo dell'attività alla nota di un progetto che scegli, così la nota diventa un registro del tuo lavoro.\n\nAggiungi una condizione nella scheda Quando per registrare solo le attività di un progetto.",
-     "pt": "Uma lista do que terminaste ajuda nas revisões semanais, nas reuniões diárias e nos dias maus. Sempre que concluis uma tarefa, esta rotina acrescenta \"Feito:\" e o título da tarefa à nota de um projeto que escolhes, e a nota torna-se um registo do teu trabalho.\n\nAcrescenta uma condição no cartão Quando para registar só as tarefas de um projeto."
+     "pt": "Uma lista do que terminaste ajuda nas revisões semanais, nas reuniões diárias e nos dias maus. Sempre que concluis uma tarefa, esta rotina acrescenta \"Feito:\" e o título da tarefa à nota de um projeto que escolhes, e a nota torna-se um registo do teu trabalho.\n\nAcrescenta uma condição no cartão Quando para registar só as tarefas de um projeto.",
+     "ru": "Список того, что вы закончили, пригодится для еженедельных обзоров, планёрок и плохих дней. Каждый раз, когда вы выполняете задачу, эта рутина добавляет «Сделано:» и название задачи в заметку выбранного проекта — так заметка превращается в журнал вашей работы.\n\nДобавьте условие на карточке «Когда», чтобы вести журнал только по задачам одного проекта."
     }
    },
    "ask": {
@@ -50,7 +54,8 @@
       "es": "Diario",
       "fr": "Journal",
       "it": "Diario",
-      "pt": "Diário"
+      "pt": "Diário",
+      "ru": "Журнал"
      }
     }
    },
@@ -84,7 +89,8 @@
      "es": "Hecho: {trigger}",
      "fr": "Fait : {trigger}",
      "it": "Fatto: {trigger}",
-     "pt": "Feito: {trigger}"
+     "pt": "Feito: {trigger}",
+     "ru": "Сделано: {trigger}"
     }
    }
   },
@@ -100,7 +106,8 @@
     "es",
     "fr",
     "it",
-    "pt"
+    "pt",
+    "ru"
    ],
    "text": {
     "title": {
@@ -109,7 +116,8 @@
      "es": "Arrastre nocturno",
      "fr": "Report du soir",
      "it": "Riporto serale",
-     "pt": "Transição da noite"
+     "pt": "Transição da noite",
+     "ru": "Вечерний перенос"
     },
     "summary": {
      "en": "Every evening at 21:00, move what is still due today to tomorrow, and tell you how many.",
@@ -117,7 +125,8 @@
      "es": "Cada noche a las 21:00, mueve a mañana lo que aún vence hoy, y te dice cuántas tareas.",
      "fr": "Chaque soir à 21:00, reporte à demain ce qui est encore prévu aujourd’hui, et te dit combien.",
      "it": "Ogni sera alle 21:00, sposta a domani quello che scade ancora oggi e ti dice quante attività sono.",
-     "pt": "Todas as noites às 21:00, move para amanhã o que ainda vence hoje e diz-te quantas tarefas."
+     "pt": "Todas as noites às 21:00, move para amanhã o que ainda vence hoje e diz-te quantas tarefas.",
+     "ru": "Каждый вечер в 21:00 переносить то, что ещё на сегодня, на завтра, и сообщать, сколько перенесено."
     },
     "description": {
      "en": "A day rarely goes to plan. Every evening at 21:00 this routine moves the tasks still due today to tomorrow, so the next morning starts from an honest list instead of a wall of overdue tasks.\n\nThe notification tells you how many moved. Change the time on the When card to match the end of your day.",
@@ -125,7 +134,8 @@
      "es": "Un día rara vez sale según el plan. Cada noche a las 21:00 esta rutina mueve a mañana las tareas que aún vencen hoy, para que la mañana siguiente empiece con una lista honesta en lugar de un muro de tareas atrasadas.\n\nLa notificación te dice cuántas se movieron. Cambia la hora en la tarjeta Cuándo para que coincida con el final de tu día.",
      "fr": "Une journée se passe rarement comme prévu. Chaque soir à 21:00, cette routine reporte à demain les tâches encore prévues aujourd’hui, pour que le matin commence par une liste honnête plutôt que par un mur de tâches en retard.\n\nLa notification te dit combien ont été reportées. Change l’heure sur la carte Quand pour l’accorder à la fin de ta journée.",
      "it": "Una giornata va raramente come previsto. Ogni sera alle 21:00 questa routine sposta a domani le attività che scadono ancora oggi, così la mattina dopo parte da una lista onesta invece che da un muro di attività scadute.\n\nLa notifica ti dice quante sono state spostate. Cambia l'orario nella scheda Quando per farlo coincidere con la fine della tua giornata.",
-     "pt": "Um dia raramente corre como planeado. Todas as noites às 21:00 esta rotina move para amanhã as tarefas que ainda vencem hoje, para que a manhã seguinte comece com uma lista honesta em vez de um muro de tarefas atrasadas.\n\nA notificação diz-te quantas foram movidas. Muda a hora no cartão Quando para coincidir com o fim do teu dia."
+     "pt": "Um dia raramente corre como planeado. Todas as noites às 21:00 esta rotina move para amanhã as tarefas que ainda vencem hoje, para que a manhã seguinte comece com uma lista honesta em vez de um muro de tarefas atrasadas.\n\nA notificação diz-te quantas foram movidas. Muda a hora no cartão Quando para coincidir com o fim do teu dia.",
+     "ru": "День редко идёт по плану. Каждый вечер в 21:00 эта рутина переносит задачи, у которых срок ещё сегодня, на завтра — чтобы следующее утро начиналось с честного списка, а не со стены просроченных задач.\n\nУведомление скажет, сколько перенесено. Поменяйте время на карточке «Когда» под конец своего дня."
     }
    },
    "ask": {},
@@ -188,7 +198,8 @@
      "es": "{b} tareas movidas a mañana",
      "fr": "{b} tâches reportées à demain",
      "it": "{b} attività spostate a domani",
-     "pt": "{b} tarefas movidas para amanhã"
+     "pt": "{b} tarefas movidas para amanhã",
+     "ru": "На завтра перенесено задач: {b}"
     }
    }
   },
@@ -204,7 +215,8 @@
     "es",
     "fr",
     "it",
-    "pt"
+    "pt",
+    "ru"
    ],
    "text": {
     "title": {
@@ -213,7 +225,8 @@
      "es": "Foco de la mañana",
      "fr": "Focus du matin",
      "it": "Focus del mattino",
-     "pt": "Foco da manhã"
+     "pt": "Foco da manhã",
+     "ru": "Утренний фокус"
     },
     "summary": {
      "en": "On weekday mornings, put the three most important tasks due today into today's focus.",
@@ -221,7 +234,8 @@
      "es": "Las mañanas de diario, pone en el foco de hoy las tres tareas más importantes que vencen hoy.",
      "fr": "Les matins de semaine, place dans le focus du jour les trois tâches les plus importantes prévues aujourd’hui.",
      "it": "Nei giorni feriali, mette nel focus di oggi le tre attività più importanti in scadenza oggi.",
-     "pt": "Nas manhãs de dias úteis, põe no foco de hoje as três tarefas mais importantes que vencem hoje."
+     "pt": "Nas manhãs de dias úteis, põe no foco de hoje as três tarefas mais importantes que vencem hoje.",
+     "ru": "По утрам в будни ставить три самые важные задачи со сроком на сегодня в фокус на сегодня."
     },
     "description": {
      "en": "Every weekday at 07:30 this routine finds the tasks due today, sorts them by priority and sets the first three as today's focus, so you start the day knowing what comes first.\n\nChange the number on the Pick card for a shorter or longer focus. Needs today's focus to be turned on.",
@@ -229,7 +243,8 @@
      "es": "Cada día laborable a las 7:30 esta rutina busca las tareas que vencen hoy, las ordena por prioridad y pone las tres primeras como foco de hoy, para empezar el día sabiendo qué va primero.\n\nCambia el número en la tarjeta Elegir para un foco más corto o más largo. Necesita el foco de hoy activado.",
      "fr": "Chaque matin de semaine à 7:30, cette routine trouve les tâches prévues aujourd’hui, les trie par priorité et place les trois premières dans le focus du jour, pour commencer en sachant ce qui passe en premier.\n\nChange le nombre sur la carte Choisir pour un focus plus court ou plus long. Le focus du jour doit être activé.",
      "it": "Ogni giorno feriale alle 7:30 questa routine trova le attività in scadenza oggi, le ordina per priorità e imposta le prime tre come focus di oggi, così inizi la giornata sapendo cosa viene prima.\n\nCambia il numero nella scheda Scegli per un focus più corto o più lungo. Serve il focus di oggi attivo.",
-     "pt": "Todos os dias úteis às 7:30 esta rotina encontra as tarefas que vencem hoje, ordena-as por prioridade e define as três primeiras como foco de hoje, para começares o dia a saber o que vem primeiro.\n\nMuda o número no cartão Escolher para um foco mais curto ou mais longo. Precisa do foco de hoje ligado."
+     "pt": "Todos os dias úteis às 7:30 esta rotina encontra as tarefas que vencem hoje, ordena-as por prioridade e define as três primeiras como foco de hoje, para começares o dia a saber o que vem primeiro.\n\nMuda o número no cartão Escolher para um foco mais curto ou mais longo. Precisa do foco de hoje ligado.",
+     "ru": "Каждый будний день в 07:30 эта рутина находит задачи со сроком на сегодня, сортирует их по приоритету и ставит первые три в фокус на сегодня — чтобы вы начинали день, зная, что важнее всего.\n\nПоменяйте число на карточке «Выбрать», чтобы фокус был короче или длиннее. Нужно, чтобы фокус на сегодня был включён."
     }
    },
    "ask": {},
@@ -307,7 +322,8 @@
     "es",
     "fr",
     "it",
-    "pt"
+    "pt",
+    "ru"
    ],
    "text": {
     "title": {
@@ -316,7 +332,8 @@
      "es": "De la nota a subtareas",
      "fr": "De la note aux sous-tâches",
      "it": "Dalla nota alle sotto-attività",
-     "pt": "Da nota a subtarefas"
+     "pt": "Da nota a subtarefas",
+     "ru": "Заметка — в подзадачи"
     },
     "summary": {
      "en": "Run it on a task to turn each line of its note into a subtask.",
@@ -324,7 +341,8 @@
      "es": "Ejecútala sobre una tarea para convertir cada línea de su nota en una subtarea.",
      "fr": "Lance-la sur une tâche pour transformer chaque ligne de sa note en sous-tâche.",
      "it": "Avviala su un'attività per trasformare ogni riga della sua nota in una sotto-attività.",
-     "pt": "Executa-a numa tarefa para transformar cada linha da sua nota numa subtarefa."
+     "pt": "Executa-a numa tarefa para transformar cada linha da sua nota numa subtarefa.",
+     "ru": "Запустите на задаче, чтобы каждая строка её заметки стала подзадачей."
     },
     "description": {
      "en": "Write the parts of a bigger task in its note, one per line, then run this routine on the task from the command palette or the task's menu. Each line becomes a subtask, in the task's project.\n\nList markers and checkboxes are removed from each line. The note stays as it is.",
@@ -332,7 +350,8 @@
      "es": "Escribe las partes de una tarea grande en su nota, una por línea, y ejecuta esta rutina sobre la tarea desde la paleta de comandos o el menú de la tarea. Cada línea se convierte en una subtarea, en el proyecto de la tarea.\n\nLas viñetas y las casillas se quitan de cada línea. La nota queda como está.",
      "fr": "Écris les étapes d’une grosse tâche dans sa note, une par ligne, puis lance cette routine sur la tâche depuis la palette de commandes ou le menu de la tâche. Chaque ligne devient une sous-tâche, dans le projet de la tâche.\n\nLes puces et les cases à cocher sont retirées de chaque ligne. La note reste telle quelle.",
      "it": "Scrivi le parti di un'attività più grande nella sua nota, una per riga, poi avvia questa routine sull'attività dalla palette dei comandi o dal menu dell'attività. Ogni riga diventa una sotto-attività, nel progetto dell'attività.\n\nI segni di elenco e le caselle vengono tolti da ogni riga. La nota resta com'è.",
-     "pt": "Escreve as partes de uma tarefa maior na sua nota, uma por linha, e executa esta rotina na tarefa a partir da paleta de comandos ou do menu da tarefa. Cada linha torna-se uma subtarefa, no projeto da tarefa.\n\nOs marcadores de lista e as caixas de seleção são retirados de cada linha. A nota fica como está."
+     "pt": "Escreve as partes de uma tarefa maior na sua nota, uma por linha, e executa esta rotina na tarefa a partir da paleta de comandos ou do menu da tarefa. Cada linha torna-se uma subtarefa, no projeto da tarefa.\n\nOs marcadores de lista e as caixas de seleção são retirados de cada linha. A nota fica como está.",
+     "ru": "Напишите части большой задачи в её заметке, по одной на строку, затем запустите эту рутину на задаче из командной строки или из меню задачи. Каждая строка станет подзадачей в проекте задачи.\n\nМаркеры списка и флажки с каждой строки убираются. Заметка остаётся как была."
     }
    },
    "ask": {},
@@ -385,7 +404,8 @@
     "es",
     "fr",
     "it",
-    "pt"
+    "pt",
+    "ru"
    ],
    "text": {
     "title": {
@@ -394,7 +414,8 @@
      "es": "Barrido de atrasadas del domingo",
      "fr": "Ménage du dimanche",
      "it": "Pulizia domenicale degli arretrati",
-     "pt": "Limpeza de atrasadas ao domingo"
+     "pt": "Limpeza de atrasadas ao domingo",
+     "ru": "Воскресная уборка просроченных"
     },
     "summary": {
      "en": "Every Sunday at 18:00, move your overdue tasks to Monday and tell you how many moved.",
@@ -402,7 +423,8 @@
      "es": "Cada domingo a las 18:00, mueve tus tareas atrasadas al lunes y te dice cuántas se movieron.",
      "fr": "Chaque dimanche à 18:00, déplace tes tâches en retard à lundi et te dit combien ont bougé.",
      "it": "Ogni domenica alle 18:00, sposta a lunedì le attività scadute e ti dice quante sono.",
-     "pt": "Todos os domingos às 18:00, move as tarefas atrasadas para segunda e diz-te quantas foram."
+     "pt": "Todos os domingos às 18:00, move as tarefas atrasadas para segunda e diz-te quantas foram.",
+     "ru": "Каждое воскресенье в 18:00 переносить просроченные задачи на понедельник и говорить, сколько перенесено."
     },
     "description": {
      "en": "Overdue tasks pile up and make every list look worse than it is. Every Sunday evening this routine gives each overdue task a fresh date, Monday, and sends you one notification with the count.\n\nOn Monday, go through them: do, reschedule or delete. If the same task moves every week, it may not belong on your list.",
@@ -410,7 +432,8 @@
      "es": "Las tareas atrasadas se acumulan y hacen que cada lista parezca peor de lo que es. Cada domingo por la tarde esta rutina da a cada tarea atrasada una fecha nueva, el lunes, y te envía una sola notificación con el número.\n\nEl lunes, revísalas: hazlas, reprográmalas o bórralas. Si la misma tarea se mueve cada semana, quizá no pertenezca a tu lista.",
      "fr": "Les tâches en retard s’accumulent et rendent chaque liste pire qu’elle ne l’est. Chaque dimanche soir, cette routine donne une nouvelle date à chaque tâche en retard, lundi, et t’envoie une seule notification avec le nombre.\n\nLundi, passe-les en revue : fais-les, replanifie-les ou supprime-les. Si la même tâche bouge chaque semaine, elle n’a peut-être pas sa place dans ta liste.",
      "it": "Le attività scadute si accumulano e fanno sembrare ogni lista peggiore di quanto sia. Ogni domenica sera questa routine dà a ogni attività scaduta una data nuova, lunedì, e ti manda una sola notifica con il conteggio.\n\nLunedì passale in rassegna: falle, riprogrammale o eliminale. Se la stessa attività si sposta ogni settimana, forse non appartiene alla tua lista.",
-     "pt": "As tarefas atrasadas acumulam-se e fazem qualquer lista parecer pior do que é. Todos os domingos ao fim do dia esta rotina dá a cada tarefa atrasada uma data nova, segunda-feira, e envia-te uma só notificação com o número.\n\nNa segunda, revê-as: faz, reagenda ou apaga. Se a mesma tarefa muda de data todas as semanas, talvez não pertença à tua lista."
+     "pt": "As tarefas atrasadas acumulam-se e fazem qualquer lista parecer pior do que é. Todos os domingos ao fim do dia esta rotina dá a cada tarefa atrasada uma data nova, segunda-feira, e envia-te uma só notificação com o número.\n\nNa segunda, revê-as: faz, reagenda ou apaga. Se a mesma tarefa muda de data todas as semanas, talvez não pertença à tua lista.",
+     "ru": "Просроченные задачи копятся и заставляют любой список выглядеть хуже, чем есть. Каждое воскресенье вечером эта рутина ставит каждой просроченной задаче новый срок — понедельник — и присылает одно уведомление с их числом.\n\nВ понедельник пройдитесь по ним: сделать, перенести или удалить. Если одна и та же задача переносится каждую неделю, возможно, ей не место в вашем списке."
     }
    },
    "ask": {},
@@ -467,7 +490,8 @@
      "es": "{b} tareas atrasadas movidas al lunes",
      "fr": "{b} tâches en retard déplacées à lundi",
      "it": "{b} attività scadute spostate a lunedì",
-     "pt": "{b} tarefas atrasadas movidas para segunda"
+     "pt": "{b} tarefas atrasadas movidas para segunda",
+     "ru": "На понедельник перенесено просроченных задач: {b}"
     }
    }
   },
@@ -483,7 +507,8 @@
     "es",
     "fr",
     "it",
-    "pt"
+    "pt",
+    "ru"
    ],
    "text": {
     "title": {
@@ -492,7 +517,8 @@
      "es": "La compra desde una nota",
      "fr": "Courses depuis une note",
      "it": "Spesa da una nota",
-     "pt": "Compras a partir de uma nota"
+     "pt": "Compras a partir de uma nota",
+     "ru": "Покупки из заметки"
     },
     "summary": {
      "en": "Every Friday at 17:00, turn the lines of your groceries note into tasks.",
@@ -500,7 +526,8 @@
      "es": "Cada viernes a las 17:00, convierte las líneas de tu nota de la compra en tareas.",
      "fr": "Chaque vendredi à 17:00, transforme les lignes de ta note de courses en tâches.",
      "it": "Ogni venerdì alle 17:00, trasforma le righe della tua nota della spesa in attività.",
-     "pt": "Todas as sextas às 17:00, transforma as linhas da tua nota de compras em tarefas."
+     "pt": "Todas as sextas às 17:00, transforma as linhas da tua nota de compras em tarefas.",
+     "ru": "Каждую пятницу в 17:00 превращать строки заметки со списком покупок в задачи."
     },
     "description": {
      "en": "Keep one project whose note lists what you need, one item per line. Every Friday at 17:00 this routine reads the note and creates one task per line in your errands project, ready for the weekend shop.\n\nList markers and checkboxes are removed from each line. Clear the note when you are back, or keep it as your standing list.",
@@ -508,7 +535,8 @@
      "es": "Ten un proyecto cuya nota lista lo que necesitas, un artículo por línea. Cada viernes a las 17:00 esta rutina lee la nota y crea una tarea por línea en tu proyecto de recados, lista para la compra del fin de semana.\n\nLas viñetas y las casillas se quitan de cada línea. Vacía la nota al volver, o guárdala como lista fija.",
      "fr": "Garde un projet dont la note liste ce qu’il te faut, un article par ligne. Chaque vendredi à 17:00, cette routine lit la note et crée une tâche par ligne dans ton projet de commissions, prête pour les courses du week-end.\n\nLes puces et les cases à cocher sont retirées de chaque ligne. Vide la note à ton retour, ou garde-la comme liste permanente.",
      "it": "Tieni un progetto la cui nota elenca quello che ti serve, una voce per riga. Ogni venerdì alle 17:00 questa routine legge la nota e crea un'attività per riga nel tuo progetto delle commissioni, pronta per la spesa del fine settimana.\n\nI segni di elenco e le caselle vengono tolti da ogni riga. Svuota la nota quando torni, oppure tienila come lista fissa.",
-     "pt": "Mantém um projeto cuja nota lista o que precisas, um item por linha. Todas as sextas às 17:00 esta rotina lê a nota e cria uma tarefa por linha no teu projeto de recados, pronta para as compras do fim de semana.\n\nOs marcadores de lista e as caixas de seleção são retirados de cada linha. Limpa a nota quando voltares, ou mantém-na como lista fixa."
+     "pt": "Mantém um projeto cuja nota lista o que precisas, um item por linha. Todas as sextas às 17:00 esta rotina lê a nota e cria uma tarefa por linha no teu projeto de recados, pronta para as compras do fim de semana.\n\nOs marcadores de lista e as caixas de seleção são retirados de cada linha. Limpa a nota quando voltares, ou mantém-na como lista fixa.",
+     "ru": "Заведите один проект, в заметке которого перечислено, что нужно, по одному пункту на строку. Каждую пятницу в 17:00 эта рутина читает заметку и создаёт по задаче на каждую строку в вашем проекте поручений — как раз к выходной закупке.\n\nМаркеры списка и флажки с каждой строки убираются. Очищайте заметку, когда вернётесь, или держите её как постоянный список."
     }
    },
    "ask": {
@@ -520,7 +548,8 @@
       "es": "Compra",
       "fr": "Courses",
       "it": "Spesa",
-      "pt": "Compras"
+      "pt": "Compras",
+      "ru": "Покупки"
      }
     },
     "into": {
@@ -531,7 +560,8 @@
       "es": "Recados",
       "fr": "Commissions",
       "it": "Commissioni",
-      "pt": "Recados"
+      "pt": "Recados",
+      "ru": "Поручения"
      }
     }
    },
@@ -596,7 +626,8 @@
     "es",
     "fr",
     "it",
-    "pt"
+    "pt",
+    "ru"
    ],
    "text": {
     "title": {
@@ -605,7 +636,8 @@
      "es": "Resumen del viernes por correo",
      "fr": "Bilan du vendredi par e-mail",
      "it": "Riepilogo del venerdì per email",
-     "pt": "Resumo de sexta por email"
+     "pt": "Resumo de sexta por email",
+     "ru": "Пятничная сводка письмом"
     },
     "summary": {
      "en": "Every Friday at 16:00, email yourself the list of tasks you completed this week.",
@@ -613,7 +645,8 @@
      "es": "Cada viernes a las 16:00, te envía por correo la lista de tareas que completaste esta semana.",
      "fr": "Chaque vendredi à 16:00, t’envoie par e-mail la liste des tâches terminées cette semaine.",
      "it": "Ogni venerdì alle 16:00, ti manda per email la lista delle attività completate questa settimana.",
-     "pt": "Todas as sextas às 16:00, envia-te por email a lista das tarefas que concluíste esta semana."
+     "pt": "Todas as sextas às 16:00, envia-te por email a lista das tarefas que concluíste esta semana.",
+     "ru": "Каждую пятницу в 16:00 присылать вам письмом список задач, выполненных за неделю."
     },
     "description": {
      "en": "Every Friday afternoon this routine finds the tasks you completed this week, counts them and emails you the list. It is a quiet record of the week, handy for a weekly review or a report.\n\nNeeds outgoing email on your server and a verified email address. Without them, use Notify me instead of Email me.",
@@ -621,7 +654,8 @@
      "es": "Cada viernes por la tarde esta rutina busca las tareas que completaste esta semana, las cuenta y te envía la lista por correo. Es un registro discreto de la semana, útil para una revisión o un informe.\n\nNecesita el correo saliente en tu servidor y una dirección de correo verificada. Sin ellos, usa Avisarme en lugar de Enviarme un correo.",
      "fr": "Chaque vendredi après-midi, cette routine trouve les tâches que tu as terminées cette semaine, les compte et t’envoie la liste par e-mail. Un registre discret de la semaine, pratique pour une revue ou un compte rendu.\n\nIl faut l’e-mail sortant sur ton serveur et une adresse e-mail vérifiée. Sinon, utilise Me notifier au lieu de M’envoyer un e-mail.",
      "it": "Ogni venerdì pomeriggio questa routine trova le attività che hai completato questa settimana, le conta e ti manda la lista per email. È un registro discreto della settimana, utile per una revisione o un resoconto.\n\nServono l'email in uscita sul tuo server e un indirizzo email verificato. Senza, usa Avvisami al posto di Inviami un’email.",
-     "pt": "Todas as sextas à tarde esta rotina encontra as tarefas que concluíste esta semana, conta-as e envia-te a lista por email. É um registo discreto da semana, útil para uma revisão ou um relatório.\n\nPrecisa do email de saída no teu servidor e de um endereço de email verificado. Sem eles, usa Notificar-me em vez de Enviar e-mail para mim."
+     "pt": "Todas as sextas à tarde esta rotina encontra as tarefas que concluíste esta semana, conta-as e envia-te a lista por email. É um registo discreto da semana, útil para uma revisão ou um relatório.\n\nPrecisa do email de saída no teu servidor e de um endereço de email verificado. Sem eles, usa Notificar-me em vez de Enviar e-mail para mim.",
+     "ru": "Каждую пятницу после обеда эта рутина находит задачи, выполненные за неделю, считает их и присылает вам список письмом. Тихая запись недели — пригодится для еженедельного обзора или отчёта.\n\nНужна исходящая почта на вашем сервере и подтверждённый адрес электронной почты. Без них используйте «Уведомить меня» вместо «Написать мне»."
     }
    },
    "ask": {},
@@ -680,7 +714,8 @@
      "es": "{b} tareas hechas esta semana:\n{a}",
      "fr": "{b} tâches terminées cette semaine :\n{a}",
      "it": "{b} attività fatte questa settimana:\n{a}",
-     "pt": "{b} tarefas feitas esta semana:\n{a}"
+     "pt": "{b} tarefas feitas esta semana:\n{a}",
+     "ru": "{b} задач выполнено за неделю:\n{a}"
     },
     "steps.3.in.subject": {
      "en": "Your week",
@@ -688,7 +723,8 @@
      "es": "Tu semana",
      "fr": "Ta semaine",
      "it": "La tua settimana",
-     "pt": "A tua semana"
+     "pt": "A tua semana",
+     "ru": "Ваша неделя"
     }
    }
   },
@@ -704,7 +740,8 @@
     "es",
     "fr",
     "it",
-    "pt"
+    "pt",
+    "ru"
    ],
    "text": {
     "title": {
@@ -713,7 +750,8 @@
      "es": "De las notas de reunión a tareas",
      "fr": "Des notes de réunion aux tâches",
      "it": "Dagli appunti della riunione alle attività",
-     "pt": "Das notas da reunião a tarefas"
+     "pt": "Das notas da reunião a tarefas",
+     "ru": "Заметки со встречи — в задачи"
     },
     "summary": {
      "en": "Run it on a meeting task to turn the open checkboxes of its note into tasks in its project.",
@@ -721,7 +759,8 @@
      "es": "Ejecútala sobre una tarea de reunión para convertir las casillas abiertas de su nota en tareas de su proyecto.",
      "fr": "Lance-la sur une tâche de réunion pour transformer les cases ouvertes de sa note en tâches de son projet.",
      "it": "Avviala su un'attività di riunione per trasformare le caselle aperte della nota in attività del suo progetto.",
-     "pt": "Executa-a numa tarefa de reunião para transformar as caixas abertas da nota em tarefas do seu projeto."
+     "pt": "Executa-a numa tarefa de reunião para transformar as caixas abertas da nota em tarefas do seu projeto.",
+     "ru": "Запустите на задаче-встрече, чтобы открытые флажки её заметки стали задачами в её проекте."
     },
     "description": {
      "en": "Take notes in a meeting task and write each action as a checkbox: `- [ ] send the agenda`. After the meeting, run this routine on the task from the command palette or the task's menu. Each open checkbox becomes a task in the meeting task's project; plain lines and ticked boxes are left out.\n\nA meeting task without a project sends the new tasks to the Inbox.",
@@ -729,7 +768,8 @@
      "es": "Toma notas en una tarea de reunión y escribe cada acción como casilla: `- [ ] enviar el orden del día`. Después de la reunión, ejecuta esta rutina sobre la tarea desde la paleta de comandos o el menú de la tarea. Cada casilla abierta se convierte en una tarea en el proyecto de la tarea de reunión; las líneas simples y las casillas marcadas se quedan fuera.\n\nUna tarea de reunión sin proyecto envía las tareas nuevas a la bandeja de entrada.",
      "fr": "Prends des notes dans une tâche de réunion et écris chaque action comme une case : `- [ ] envoyer l’ordre du jour`. Après la réunion, lance cette routine sur la tâche depuis la palette de commandes ou le menu de la tâche. Chaque case ouverte devient une tâche dans le projet de la tâche de réunion ; les lignes simples et les cases cochées sont ignorées.\n\nUne tâche de réunion sans projet envoie les nouvelles tâches dans la boîte de réception.",
      "it": "Prendi appunti in un'attività di riunione e scrivi ogni azione come casella: `- [ ] mandare l'ordine del giorno`. Dopo la riunione, avvia questa routine sull'attività dalla palette dei comandi o dal menu dell'attività. Ogni casella aperta diventa un'attività nel progetto dell'attività di riunione; le righe semplici e le caselle spuntate restano fuori.\n\nUn'attività di riunione senza progetto manda le nuove attività in In arrivo.",
-     "pt": "Toma notas numa tarefa de reunião e escreve cada ação como caixa de seleção: `- [ ] enviar a agenda`. Depois da reunião, executa esta rotina na tarefa a partir da paleta de comandos ou do menu da tarefa. Cada caixa aberta torna-se uma tarefa no projeto da tarefa de reunião; as linhas simples e as caixas marcadas ficam de fora.\n\nUma tarefa de reunião sem projeto envia as tarefas novas para a Entrada."
+     "pt": "Toma notas numa tarefa de reunião e escreve cada ação como caixa de seleção: `- [ ] enviar a agenda`. Depois da reunião, executa esta rotina na tarefa a partir da paleta de comandos ou do menu da tarefa. Cada caixa aberta torna-se uma tarefa no projeto da tarefa de reunião; as linhas simples e as caixas marcadas ficam de fora.\n\nUma tarefa de reunião sem projeto envia as tarefas novas para a Entrada.",
+     "ru": "Пишите заметки в задаче-встрече, а каждое действие оформляйте флажком: `- [ ] отправить повестку`. После встречи запустите эту рутину на задаче из командной строки или из меню задачи. Каждый открытый флажок становится задачей в проекте этой встречи; обычные строки и отмеченные флажки пропускаются.\n\nЕсли у задачи-встречи нет проекта, новые задачи попадут во Входящие."
     }
    },
    "ask": {},
@@ -789,24 +829,29 @@
    "author": "OpenTodo",
    "reviewed": "2026-11-13",
    "languages": [
-    "en"
+    "en",
+    "ru"
    ],
    "text": {
     "title": {
-     "en": "Monday meeting note"
+     "en": "Monday meeting note",
+     "ru": "Заметка к понедельничной встрече"
     },
     "summary": {
-     "en": "Every Monday at 09:00, a meeting note from the Meeting template, ready in your project."
+     "en": "Every Monday at 09:00, a meeting note from the Meeting template, ready in your project.",
+     "ru": "Каждый понедельник в 09:00 — заметка встречи из шаблона «Встреча», готовая в вашем проекте."
     },
     "description": {
-     "en": "Every Monday at 09:00 this routine starts a note from the built-in Meeting template in the project you choose, titled with the day's date and with headings for the attendees, the agenda, the notes and the actions.\n\nAdd steps after it to put the agenda in, or swap the template for one of your own."
+     "en": "Every Monday at 09:00 this routine starts a note from the built-in Meeting template in the project you choose, titled with the day's date and with headings for the attendees, the agenda, the notes and the actions.\n\nAdd steps after it to put the agenda in, or swap the template for one of your own.",
+     "ru": "Каждый понедельник в 09:00 эта рутина создаёт заметку из встроенного шаблона «Встреча» в выбранном вами проекте, с датой в заголовке и разделами для участников, повестки, заметок и действий.\n\nДобавьте после неё шаги, чтобы вписать повестку, или замените шаблон на свой."
     }
    },
    "ask": {
     "project": {
      "type": "project",
      "suggest": {
-      "en": "Work"
+      "en": "Work",
+      "ru": "Работа"
      }
     }
    },
@@ -849,7 +894,8 @@
     "es",
     "fr",
     "it",
-    "pt"
+    "pt",
+    "ru"
    ],
    "text": {
     "title": {
@@ -858,7 +904,8 @@
      "es": "Seguimiento de esperas",
      "fr": "Relance en attente",
      "it": "Sollecito in attesa",
-     "pt": "Seguimento de esperas"
+     "pt": "Seguimento de esperas",
+     "ru": "Напоминание об ожидании"
     },
     "summary": {
      "en": "When a task gets your waiting label, note the date and bring it back in three days.",
@@ -866,7 +913,8 @@
      "es": "Cuando una tarea recibe tu etiqueta de espera, anota la fecha y te la devuelve en tres días.",
      "fr": "Quand une tâche reçoit ton étiquette d’attente, note la date et la ramène dans trois jours.",
      "it": "Quando un'attività riceve l'etichetta di attesa, annota la data e te la ripropone tra tre giorni.",
-     "pt": "Quando uma tarefa recebe a tua etiqueta de espera, regista a data e trá-la de volta daqui a três dias."
+     "pt": "Quando uma tarefa recebe a tua etiqueta de espera, regista a data e trá-la de volta daqui a três dias.",
+     "ru": "Когда задаче ставится ваша метка ожидания, запомнить дату и вернуть задачу через три дня."
     },
     "description": {
      "en": "Waiting for someone is easy to forget. When you add your waiting label to a task, this routine comments \"Waiting since\" with today's date and makes the task due in three days, so it comes back to you to follow up.\n\nChange the number of days on the last card to suit how quickly people usually answer.",
@@ -874,7 +922,8 @@
      "es": "Esperar a alguien es fácil de olvidar. Cuando añades tu etiqueta de espera a una tarea, esta rutina comenta \"Esperando desde\" con la fecha de hoy y hace que la tarea venza en tres días, para que vuelva a ti y hagas el seguimiento.\n\nCambia el número de días en la última tarjeta según lo rápido que suela responder la gente.",
      "fr": "Attendre quelqu’un s’oublie facilement. Quand tu ajoutes ton étiquette d’attente à une tâche, cette routine commente « En attente depuis le » avec la date du jour et la rend due dans trois jours, pour qu’elle te revienne au moment de relancer.\n\nChange le nombre de jours sur la dernière carte selon la rapidité habituelle des réponses.",
      "it": "Aspettare qualcuno è facile da dimenticare. Quando aggiungi la tua etichetta di attesa a un'attività, questa routine commenta \"In attesa dal\" con la data di oggi e mette la scadenza tra tre giorni, così l'attività torna da te per il sollecito.\n\nCambia il numero di giorni nell'ultima scheda secondo i tempi di risposta abituali.",
-     "pt": "Esperar por alguém é fácil de esquecer. Quando acrescentas a tua etiqueta de espera a uma tarefa, esta rotina comenta \"À espera desde\" com a data de hoje e faz a tarefa vencer daqui a três dias, para voltar a ti na altura de insistir.\n\nMuda o número de dias no último cartão conforme a rapidez habitual das respostas."
+     "pt": "Esperar por alguém é fácil de esquecer. Quando acrescentas a tua etiqueta de espera a uma tarefa, esta rotina comenta \"À espera desde\" com a data de hoje e faz a tarefa vencer daqui a três dias, para voltar a ti na altura de insistir.\n\nMuda o número de dias no último cartão conforme a rapidez habitual das respostas.",
+     "ru": "Ожидание ответа легко забыть. Когда вы ставите задаче метку ожидания, эта рутина комментирует её «Ждём с» с сегодняшней датой и делает задачу со сроком через три дня — так она вернётся к вам для напоминания.\n\nПоменяйте число дней на последней карточке, чтобы подстроить под то, как быстро обычно отвечают."
     }
    },
    "ask": {
@@ -886,7 +935,8 @@
       "es": "en espera",
       "fr": "en attente",
       "it": "in attesa",
-      "pt": "em espera"
+      "pt": "em espera",
+      "ru": "ожидание"
      }
     }
    },
@@ -944,7 +994,8 @@
      "es": "Esperando desde {a}",
      "fr": "En attente depuis le {a}",
      "it": "In attesa dal {a}",
-     "pt": "À espera desde {a}"
+     "pt": "À espera desde {a}",
+     "ru": "Ждём с {a}"
     }
    }
   },
@@ -960,7 +1011,8 @@
     "es",
     "fr",
     "it",
-    "pt"
+    "pt",
+    "ru"
    ],
    "text": {
     "title": {
@@ -969,7 +1021,8 @@
      "es": "Bandeja de entrada por encima de 20",
      "fr": "Boîte de réception au-delà de 20",
      "it": "In arrivo oltre 20",
-     "pt": "Entrada acima de 20"
+     "pt": "Entrada acima de 20",
+     "ru": "Во Входящих больше 20"
     },
     "summary": {
      "en": "On weekday mornings, tell you when your Inbox holds more than 20 tasks.",
@@ -977,7 +1030,8 @@
      "es": "Las mañanas de diario, te avisa cuando tu bandeja de entrada tiene más de 20 tareas.",
      "fr": "Les matins de semaine, te prévient quand ta boîte de réception contient plus de 20 tâches.",
      "it": "Nelle mattine dei giorni feriali, ti avvisa quando In arrivo contiene più di 20 attività.",
-     "pt": "Nas manhãs de dias úteis, avisa-te quando a tua Entrada tem mais de 20 tarefas."
+     "pt": "Nas manhãs de dias úteis, avisa-te quando a tua Entrada tem mais de 20 tarefas.",
+     "ru": "По утрам в будни сообщать, когда во Входящих больше 20 задач."
     },
     "description": {
      "en": "An Inbox works when it is emptied often. Every weekday at 09:00 this routine counts the tasks without a project and notifies you when there are more than 20, so you know it is time to sort them.\n\nChange the number on the If card to the size that feels too big for you.",
@@ -985,7 +1039,8 @@
      "es": "Una bandeja de entrada funciona cuando se vacía a menudo. Cada día laborable a las 9:00 esta rutina cuenta las tareas sin proyecto y te avisa cuando hay más de 20, para que sepas que toca ordenarlas.\n\nCambia el número en la tarjeta Si al tamaño que te parezca demasiado.",
      "fr": "Une boîte de réception fonctionne quand on la vide souvent. Chaque matin de semaine à 9:00, cette routine compte les tâches sans projet et te prévient quand il y en a plus de 20, pour que tu saches qu’il est temps de les trier.\n\nChange le nombre sur la carte Si pour la taille qui te semble trop grande.",
      "it": "In arrivo funziona quando si svuota spesso. Ogni giorno feriale alle 9:00 questa routine conta le attività senza progetto e ti avvisa quando sono più di 20, così sai che è ora di smistarle.\n\nCambia il numero nella scheda Se con la dimensione che per te è troppa.",
-     "pt": "Uma Entrada funciona quando é esvaziada com frequência. Todos os dias úteis às 9:00 esta rotina conta as tarefas sem projeto e avisa-te quando são mais de 20, para saberes que é hora de as organizar.\n\nMuda o número no cartão Se para o tamanho que te parece demasiado."
+     "pt": "Uma Entrada funciona quando é esvaziada com frequência. Todos os dias úteis às 9:00 esta rotina conta as tarefas sem projeto e avisa-te quando são mais de 20, para saberes que é hora de as organizar.\n\nMuda o número no cartão Se para o tamanho que te parece demasiado.",
+     "ru": "Входящие работают, когда их часто разбирают. Каждый будний день в 09:00 эта рутина считает задачи без проекта и уведомляет вас, когда там больше 20 задач, — чтобы вы знали, что пора их разобрать.\n\nПоменяйте число на карточке «Если» на значение, которое кажется вам слишком большим."
     }
    },
    "ask": {},
@@ -1054,7 +1109,8 @@
      "es": "Tu bandeja de entrada tiene {b} tareas: toca ordenarla",
      "fr": "Ta boîte de réception contient {b} tâches : il est temps de la trier",
      "it": "In arrivo ci sono {b} attività: è ora di smistarle",
-     "pt": "A tua Entrada tem {b} tarefas: é hora de a organizar"
+     "pt": "A tua Entrada tem {b} tarefas: é hora de a organizar",
+     "ru": "Во Входящих задач: {b} — пора разобрать"
     }
    }
   },
@@ -1070,7 +1126,8 @@
     "es",
     "fr",
     "it",
-    "pt"
+    "pt",
+    "ru"
    ],
    "text": {
     "title": {
@@ -1079,7 +1136,8 @@
      "es": "Revisión mensual",
      "fr": "Revue mensuelle",
      "it": "Revisione mensile",
-     "pt": "Revisão mensal"
+     "pt": "Revisão mensal",
+     "ru": "Ежемесячный обзор"
     },
     "summary": {
      "en": "On the first of every month, create a review project from the Weekly review template.",
@@ -1087,7 +1145,8 @@
      "es": "El día 1 de cada mes, crea un proyecto de revisión a partir de la plantilla Revisión semanal.",
      "fr": "Le premier de chaque mois, crée un projet de revue à partir du modèle Revue hebdomadaire.",
      "it": "Il primo di ogni mese, crea un progetto di revisione dal modello Revisione settimanale.",
-     "pt": "No dia 1 de cada mês, cria um projeto de revisão a partir do modelo Revisão semanal."
+     "pt": "No dia 1 de cada mês, cria um projeto de revisão a partir do modelo Revisão semanal.",
+     "ru": "В первый день каждого месяца создавать проект обзора из шаблона «Еженедельный обзор»."
     },
     "description": {
      "en": "A review keeps a task list trustworthy. On the first day of each month at 09:00 this routine creates a project from the library's Weekly review template, with its sections and small tasks, starting that day.\n\nPrefer a weekly rhythm? Change the When card to a weekday.",
@@ -1095,7 +1154,8 @@
      "es": "Una revisión mantiene fiable una lista de tareas. El primer día de cada mes a las 9:00 esta rutina crea un proyecto a partir de la plantilla Revisión semanal de la biblioteca, con sus secciones y sus tareas pequeñas, empezando ese día.\n\n¿Prefieres un ritmo semanal? Cambia la tarjeta Cuándo a un día de la semana.",
      "fr": "Une revue garde une liste de tâches digne de confiance. Le premier jour de chaque mois à 9:00, cette routine crée un projet à partir du modèle Revue hebdomadaire de la bibliothèque, avec ses sections et ses petites tâches, à partir de ce jour.\n\nTu préfères un rythme hebdomadaire ? Règle la carte Quand sur un jour de la semaine.",
      "it": "Una revisione mantiene affidabile una lista di attività. Il primo giorno di ogni mese alle 9:00 questa routine crea un progetto dal modello Revisione settimanale della libreria, con le sue sezioni e le sue piccole attività, a partire da quel giorno.\n\nPreferisci un ritmo settimanale? Cambia la scheda Quando in un giorno della settimana.",
-     "pt": "Uma revisão mantém fiável uma lista de tarefas. No primeiro dia de cada mês às 9:00 esta rotina cria um projeto a partir do modelo Revisão semanal da biblioteca, com as suas secções e pequenas tarefas, a começar nesse dia.\n\nPreferes um ritmo semanal? Muda o cartão Quando para um dia da semana."
+     "pt": "Uma revisão mantém fiável uma lista de tarefas. No primeiro dia de cada mês às 9:00 esta rotina cria um projeto a partir do modelo Revisão semanal da biblioteca, com as suas secções e pequenas tarefas, a começar nesse dia.\n\nPreferes um ritmo semanal? Muda o cartão Quando para um dia da semana.",
+     "ru": "Обзор помогает доверять списку задач. В первый день каждого месяца в 09:00 эта рутина создаёт проект из библиотечного шаблона «Еженедельный обзор» с его разделами и небольшими задачами, начиная с этого дня.\n\nЛюбите недельный ритм? Поменяйте на карточке «Когда» день недели."
     }
    },
    "ask": {},

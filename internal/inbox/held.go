@@ -1,11 +1,9 @@
 package inbox
 
-import "github.com/OpenTodoApp/opentodo/internal/sector"
-
-// Subtasks follow their parent in Anytime (OpenSpec change
-// anytime-follows-parent): the rule of web/src/lib/heldBack.ts, ported so the
-// assistant tools and `ot` list what the app lists. Both read
-// web/src/lib/heldBack.vectors.json.
+// Subtasks follow their parent out of Anytime (OpenSpec changes
+// anytime-follows-parent, anytime-follows-dated-parent): the rule of
+// web/src/lib/heldBack.ts, ported so the assistant tools and `ot` list what
+// the app lists. Both read web/src/lib/heldBack.vectors.json.
 
 // Above is what the rule reads of a task above a subtask.
 type Above struct {
@@ -15,25 +13,15 @@ type Above struct {
 	Blocked bool
 }
 
-// SectorAhead reports a time sector whose period begins after today.
-func SectorAhead(s, today string) bool {
-	p, ok := sector.Parse(s)
-	if !ok {
-		return false
-	}
-	start, _ := p.Range()
-	return start.Format("2006-01-02") > today
+// HoldsBack reports a task out of Anytime by its own plan (a do-on date,
+// deadline, start or time sector) or blocked: its subtasks follow it out.
+func HoldsBack(a Above) bool {
+	return a.HasDue || a.HasDeadline || a.Start != "" || a.Sector != "" || a.Blocked
 }
 
-// Unavailable reports a task that cannot be done now: parked in Someday,
-// starting after today, in a time sector still ahead, or blocked.
-func Unavailable(a Above, today string) bool {
-	return a.Start == "someday" || (a.Start != "" && a.Start > today) || SectorAhead(a.Sector, today) || a.Blocked
-}
-
-// HeldBack reports a task whose parent, or an open task higher up, is not
-// available now. lookup reads a task by id; parentID is the task's own parent.
-func HeldBack(parentID, today string, lookup func(id string) (Above, bool)) bool {
+// HeldBack reports a task whose parent, or an open task higher up, is planned
+// or blocked. lookup reads a task by id; parentID is the task's own parent.
+func HeldBack(parentID string, lookup func(id string) (Above, bool)) bool {
 	seen := map[string]bool{}
 	for id := parentID; id != "" && !seen[id]; {
 		seen[id] = true
@@ -41,7 +29,7 @@ func HeldBack(parentID, today string, lookup func(id string) (Above, bool)) bool
 		if !ok {
 			return false
 		}
-		if !a.Completed && !a.Deleted && Unavailable(a, today) {
+		if !a.Completed && !a.Deleted && HoldsBack(a) {
 			return true
 		}
 		id = a.ParentID

@@ -1,0 +1,6 @@
+{
+  "description": "The task-sheet view (native-task-sheet D1): the same task in a project shared read-only: values, no picks, no actions.",
+  "view": "task-sheet",
+  "args": "{\"id\":\"t-dentist\"}",
+  "data": "{\"id\":\"t-dentist\",\"title\":\"Call the dentist\",\"done\":false,\"route\":\"/task/t-dentist\",\"when\":\"Tomorrow\",\"words\":{\"when\":\"When\",\"details\":\"Open details\",\"title\":\"Title\",\"done\":\"Done\"},\"readOnly\":true,\"picks\":[],\"rows\":[{\"id\":\"project\",\"label\":\"Project\",\"value\":\"Home\",\"color\":\"#64748b\"},{\"id\":\"priority\",\"label\":\"Priority\",\"value\":\"Priority 2\"}]}"
+}

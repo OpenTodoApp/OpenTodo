@@ -79,7 +79,7 @@ Views that span projects or filter by date SHALL list each matching task once, f
 - **THEN** "Compare prices" renders as one contextual child and "Hotel" opens and collapses it with the existing tree controls
 
 ### Requirement: Parent progress
-A task with at least one non-deleted subtask SHALL show its progress as "completed/total" over its direct subtasks in list rows and in the detail panel, computed from local data so it is correct offline and updates live when a subtask changes on any device. A subtask's own subtasks SHALL count toward that subtask's progress, not its parent's; a deleted subtask SHALL count nowhere, and a completed parent SHALL keep showing the progress of its subtasks. In a list row and on a card the count SHALL be led by a small progress ring showing the share done, in the count's own colour, decorative, so assistive technology reads the count ("3 of 5 subtasks completed") and nothing more. The detail panel's Subtasks heading SHALL show the count, the bar and the share as a whole percentage ("60%", read "60% done"). Progress is derived, never stored or synced, so it converges whenever the subtasks it counts converge.
+A task with at least one non-deleted subtask SHALL show its progress as "completed/total" over its direct subtasks in list rows and in the detail panel, computed from local data so it is correct offline and updates live when a subtask changes on any device. A subtask's own subtasks SHALL count toward that subtask's progress, not its parent's; a deleted subtask SHALL count nowhere, and a completed parent SHALL keep showing the progress of its subtasks. In a list row and on a card the count SHALL be led by a small progress ring showing the share done, in the count's own colour, decorative, so assistive technology reads the count ("3 of 5 subtasks completed") and nothing more. The detail panel's Subtasks heading SHALL show the count, the bar and the share as a whole percentage ("60%", read "60% done"). When any live subtask at any depth has an estimate, the Subtasks heading SHALL also show what the subtasks at every depth are estimated at ("3h 45m estimated"), and, while some of that estimate is done and some is not, what is left of it ("3h left of 3h 45m"): completed subtasks count in the total and not in what is left, deleted ones count nowhere, and the task's own estimate is not in it. It SHALL change no estimate, total, statistic, filter or calendar, which keep using each task's own estimate. Progress and the subtasks' estimate are derived, never stored or synced, so they converge whenever the subtasks it counts converge.
 
 #### Scenario: Progress indicator
 - **WHEN** "Plan trip" has five direct subtasks of which three are completed
@@ -100,6 +100,18 @@ A task with at least one non-deleted subtask SHALL show its progress as "complet
 #### Scenario: Offline
 - **WHEN** the device is offline and the user completes a subtask
 - **THEN** its parent's ring, count and percentage update at once
+
+#### Scenario: What the subtasks are estimated at
+- **WHEN** "Server deployment" is estimated at 30 minutes and its subtasks "Provision" (1 hour, with a subtask "Firewall" of 45 minutes) and "Deploy" (2 hours) are open
+- **THEN** its Subtasks heading reads "3h 45m estimated", and its own estimate still reads 30 minutes
+
+#### Scenario: What is left
+- **WHEN** "Firewall" is completed, on this device or on another after sync
+- **THEN** the heading reads "3h left of 3h 45m", offline as well
+
+#### Scenario: No estimate below
+- **WHEN** none of the subtasks of "Plan trip" has an estimate
+- **THEN** its Subtasks heading shows no estimate
 
 ### Requirement: Completing a parent
 Completing a parent SHALL also complete every open descendant, one completion operation per task, so the result converges on every device, unless the account chose to keep open subtasks: the synced preference `user_prefs.complete_subtasks` is empty by default (complete them) and `keep` completes only the parent; an unknown value reads as empty. Settings → General → Tasks SHALL offer the choice as one switch, "Complete subtasks with parent", on by default, with no helper text; the client SHALL NOT ask on each completion. The choice SHALL apply on every device after sync and offline as soon as it is made, and converge last-writer-wins. A bulk completion SHALL follow the same choice, and so SHALL every other completion the account makes: Close the day, a repeating task whose series ends, automation rules and routines, the agent tools (MCP, the REST agent routes and the in-app assistant on the device), `ot done` (whose `--subtasks=false` completes only the task), and a public link or task page (with its owner's choice). The REST collection route `PATCH /api/v1/tasks/{id}` SHALL keep completing only the task it names (API 1.x). Undo of a completion SHALL reopen every task that completion wrote. Reopening a parent SHALL reopen only the parent. Completing the last open subtask SHALL not complete the parent but SHALL offer a one-key action to complete it, unless the account chose to complete parents: the synced preference `user_prefs.complete_parent` is empty by default (offer) and `auto` completes the parent in the same batch as its last open subtask, so one Undo reopens both; an unknown value reads as empty. Settings → General → Tasks SHALL offer the choice as a second switch, "Complete parent after subtasks", off by default, with no helper text. With `auto`, a parent SHALL be completed when it is live and open, neither repeats nor is a habit, and every one of its live subtasks is completed once the batch is written (deleted subtasks do not count); the same rule SHALL then apply to its own parent. A subtask that repeats and rolls forward completes nothing above it. The choice SHALL apply on every device after sync and offline as soon as it is made, and converge last-writer-wins. It SHALL be followed by completions made in the apps (a list, the task panel, a key, a bulk completion, the phone apps and their widgets, which share the web engine) and by the agent tools' `complete_tasks` (MCP, the REST agent routes and `ot`, which go through them); the other server paths (automation rules and routines, CalDAV, public links and task pages) SHALL keep completing only what they name. Under concurrent edits, a subtask added to a parent that was completed on another device SHALL remain open and SHALL be kept ("Kept subtasks").
@@ -323,19 +335,31 @@ In the Subtasks list of a task, in the task panel, on the task page, on the phon
 - **THEN** its line shows neither the date nor the label
 
 ### Requirement: Subtasks follow their parent in Anytime
-An open subtask SHALL be left out of Anytime while its parent, or any open task above it, is not available now: parked in Someday, with a start date after the user's logical today, planned for a time sector whose period begins after today, or blocked by an open task. A parent planned for the current week, month or quarter, or for a carried sector, has begun and SHALL NOT hold its subtasks back; nor SHALL a parent's do-on date or deadline, nor a completed task above. The subtask's own fields SHALL NOT be changed: it SHALL return to Anytime by itself, with its own start, sector, dates and blockers, once the task above becomes available or loses the subtask. The parent itself SHALL be decided by its own fields as before, so an undated blocked parent stays in Anytime, dimmed. There SHALL be no setting for this. The rule SHALL be derived on the device from synced rows without any write, so it works offline and every device agrees once it has synced, and the agent tools and `ot` SHALL list Anytime by the same rule, checked by one shared set of test vectors.
+An open subtask SHALL be left out of Anytime while its parent, or any open task above it, is planned or blocked: it has a do-on date (past, today or ahead), a deadline, a start (Someday or any date, including one that has come) or a time sector of any period, or it is blocked by an open task. A completed task above SHALL NOT hold a subtask back. The subtask's own fields SHALL NOT be changed: a subtask with a date of its own SHALL be listed by that date as before, and an undated one SHALL return to Anytime by itself, with its own start, sector, dates and blockers, once no open task above it is planned or blocked, or it loses its parent. The parent itself SHALL be decided by its own fields as before, so an undated blocked parent stays in Anytime, dimmed. Today and Upcoming SHALL keep deciding per task, so the parent is listed on its day and no subtask is listed a second time for it. There SHALL be no setting for this. The rule SHALL be derived on the device from synced rows without any write, so it works offline and every device agrees once it has synced, and the agent tools and `ot` SHALL list Anytime by the same rule, checked by one shared set of test vectors.
 
 #### Scenario: Parent parked in Someday
 - **WHEN** "Learn the cello" with the undated subtask "Buy strings" is moved to Someday
 - **THEN** Anytime lists neither, and "Buy strings" still has no start of its own
 
+#### Scenario: Parent due tomorrow
+- **WHEN** "Service the boiler", due tomorrow and repeating monthly, has the undated subtasks "Bleed the radiators" and "Check the pressure"
+- **THEN** Anytime lists neither subtask, Upcoming lists "Service the boiler" tomorrow with its subtask progress, and neither subtask gets a due date
+
+#### Scenario: Parent with only a deadline
+- **WHEN** "Tax return" has a deadline next month, no do-on date, and the undated subtask "Find the receipts"
+- **THEN** Anytime lists neither, and "Find the receipts" is listed again once the deadline is cleared
+
+#### Scenario: Subtask with its own date
+- **WHEN** "Plan trip" is due Friday and its subtask "Renew passport" is due Monday
+- **THEN** Upcoming lists "Renew passport" on Monday and "Plan trip" on Friday, and Anytime lists neither
+
 #### Scenario: Parent planned for next month
 - **WHEN** "Paint the fence", with the undated subtask "Buy paint", is planned for Next month on 25 December
-- **THEN** Anytime does not list "Buy paint", and on 1 January it lists it again without any write
+- **THEN** Anytime does not list "Buy paint", nor on 1 January while the parent stays planned for that month, and "Buy paint" still has no sector of its own
 
 #### Scenario: Parent planned for this week
-- **WHEN** "Paint the fence" is planned for This week
-- **THEN** Anytime lists its undated subtask "Buy paint"
+- **WHEN** "Paint the fence" is planned for This week and has the undated subtask "Buy paint"
+- **THEN** Anytime does not list "Buy paint"
 
 #### Scenario: Blocked parent
 - **WHEN** the undated task "Launch" is blocked by the open task "Approve budget" and has the undated subtask "Write the post"
@@ -343,8 +367,23 @@ An open subtask SHALL be left out of Anytime while its parent, or any open task 
 
 #### Scenario: Grandparent deferred
 - **WHEN** a task's parent is undated and the parent's own parent starts next week
-- **THEN** Anytime lists neither the task nor its parent until that start comes
+- **THEN** Anytime lists neither the task nor its parent, before or after that start, until the start is cleared
+
+#### Scenario: Grandparent dated
+- **WHEN** a task's parent is undated and the parent's own parent is due next week
+- **THEN** Anytime lists neither the task nor its parent
 
 #### Scenario: Changed on another device
-- **WHEN** another device parks a parent in Someday and this device syncs while Anytime is open
+- **WHEN** another device gives a parent a due date and this device syncs while Anytime is open
 - **THEN** the parent's subtasks leave Anytime without a reload, and nothing is written by this device
+
+### Requirement: Collapse and expand all subtasks of a project
+A project's menu SHALL offer Collapse all subtasks and Expand all subtasks in the list layout while the project's list has a task with subtasks (GitHub issue #3707). Collapse all subtasks SHALL fold every such task, as folding each with ← would, and Expand all subtasks SHALL open them all. The fold SHALL stay on this device only, in the same per-device set as a fold by hand, written once for the whole project; it is neither synced nor an operation. A fold or an unfold of one task afterwards SHALL work as before.
+
+#### Scenario: Fold a long picking list
+- **WHEN** a project holds two tasks with subtasks and one without, and the user chooses Collapse all subtasks in its menu
+- **THEN** both parents show only their title and progress, and Expand all subtasks shows their subtasks again
+
+#### Scenario: Nothing to fold
+- **WHEN** no task of the project has subtasks
+- **THEN** the project's menu offers neither item

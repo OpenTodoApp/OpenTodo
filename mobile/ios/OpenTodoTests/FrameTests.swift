@@ -399,6 +399,46 @@ final class FrameControllerTests: XCTestCase {
         XCTAssertEqual((lastIntent?["args"] as? [String: Any])?["hold"] as? Bool, true)
     }
 
+    private func connect() {
+        channel.connect { [unowned self] json in sent.append(try! JSONSerialization.jsonObject(with: Data(json.utf8)) as! [String: Any]) }
+    }
+
+    private var tabs: [String?] {
+        sent.filter { $0["kind"] as? String == "intent" && $0["name"] as? String == "tab" }.map { ($0["args"] as? [String: Any])?["tab"] as? String }
+    }
+
+    /// #3746: iOS ended the page; the last tap on the bar goes to the new page once its chrome is up.
+    func testATapWhileThePageOpensAgainWaitsForItsChrome() {
+        settings.nativeScreens = true
+        page("ready")
+        channel.disconnect()
+        frame.tab(.upcoming, hold: false)
+        frame.tab(.inbox, hold: false)
+        frame.pageChanged()
+        connect()
+        page("ready")
+        XCTAssertEqual(tabs, [], "the page's chrome is not up yet")
+        page("chrome", #"{"shown":true,"minimised":false,"add":true}"#)
+        XCTAssertEqual(tabs, ["inbox"], "the last tap, once")
+        page("chrome", #"{"shown":true,"minimised":false,"add":true}"#)
+        XCTAssertEqual(tabs, ["inbox"])
+        frame.tab(.today, hold: false)
+        XCTAssertEqual(tabs, ["inbox", "today"], "with the chrome up a tap goes at once")
+    }
+
+    /// A lock or a sign-out while the page opens forgets the tap.
+    func testALockForgetsTheWaitingTap() {
+        settings.nativeScreens = true
+        page("ready")
+        channel.disconnect()
+        frame.tab(.inbox, hold: false)
+        frame.pageChanged()
+        connect()
+        page("locked")
+        page("chrome", #"{"shown":true,"minimised":false,"add":true}"#)
+        XCTAssertEqual(tabs, [])
+    }
+
     /// D4: the edge at a tab's root opens the page's menu; on a pushed screen it goes back.
     func testTheEdgeOpensTheMenuAtARootAndGoesBackAbove() {
         settings.nativeScreens = true
@@ -452,11 +492,18 @@ final class FrameControllerTests: XCTestCase {
         frame.coldTapped()
         XCTAssertTrue(frame.coldShowing)
         page("navigated", #"{"route":"/","canGoBack":false,"depth":0,"step":"replace","painted":true}"#)
-        let drawn = expectation(description: "drawn")
-        DispatchQueue.main.asyncAfter(deadline: .now() + FrameController.webDrawMax + 0.3) { drawn.fulfill() }
-        wait(for: [drawn], timeout: 3)
-        XCTAssertTrue(frame.coldShowing)
-        frame.coldTapped()
+        // The page counts as drawn two display frames later, or after `webDrawMax` at most, on a timer
+        // that a busy simulator can run late: tap until it lifts, and check it never lifts on its own.
+        let lifted = expectation(description: "lifted")
+        Task {
+            for _ in 0..<50 {
+                try? await Task.sleep(nanoseconds: 100_000_000)
+                XCTAssertTrue(frame.coldShowing)
+                frame.coldTapped()
+                if !frame.coldShowing { return lifted.fulfill() }
+            }
+        }
+        wait(for: [lifted], timeout: FrameController.webDrawMax + 6)
         XCTAssertFalse(frame.coldShowing)
     }
 
@@ -629,6 +676,67 @@ final class FrameControllerTests: XCTestCase {
         XCTAssertFalse(frame.coldShowing)
     }
 
+    /// #3864: a share opens the capture screen, which the web app draws without its shell and so
+    /// never says where it is. The list a launch draws from its kept view steps aside for it.
+    func testAShareAtLaunchUncoversTheCaptureScreen() throws {
+        settings.nativeScreens = true
+        let jpeg = try XCTUnwrap(UIGraphicsImageRenderer(size: CGSize(width: 4, height: 4)).image { ctx in
+            UIColor.red.setFill()
+            ctx.fill(CGRect(x: 0, y: 0, width: 4, height: 4))
+        }.jpegData(compressionQuality: 0.8))
+        store.server = "https://todo.example"
+        store.build = "1"
+        store.route = "/project/home"
+        store.counts = #"{"inbox":2,"today":3,"locked":false}"#
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try jpeg.write(to: dir.appendingPathComponent(ColdStart.file))
+        let kept = try fixture("list-project.json")
+        try Data(kept.utf8).write(to: dir.appendingPathComponent(ColdStart.viewFile))
+        channel.disconnect()
+        XCTAssertTrue(frame.coldStart())
+        XCTAssertEqual(frame.shownList, "/project/home")
+        // The capture screen commits: no `ready` or `navigated` will ever come from it.
+        frame.pageChanged()
+        frame.serverPage(false)
+        XCTAssertNil(frame.shownList)
+        XCTAssertFalse(frame.coldShowing)
+        XCTAssertFalse(frame.hosted)
+    }
+
+    /// #3864, with only the launch's picture kept: it goes at once, not after its deadline.
+    func testAShareAtLaunchLiftsThePicture() throws {
+        settings.nativeScreens = true
+        let jpeg = try XCTUnwrap(UIGraphicsImageRenderer(size: CGSize(width: 4, height: 4)).image { ctx in
+            UIColor.red.setFill()
+            ctx.fill(CGRect(x: 0, y: 0, width: 4, height: 4))
+        }.jpegData(compressionQuality: 0.8))
+        store.server = "https://todo.example"
+        store.build = "1"
+        store.route = "/"
+        store.counts = #"{"inbox":2,"today":1,"locked":false}"#
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try jpeg.write(to: dir.appendingPathComponent(ColdStart.file))
+        XCTAssertTrue(frame.coldStart())
+        XCTAssertTrue(frame.coldShowing)
+        frame.pageChanged()
+        frame.serverPage(false)
+        XCTAssertFalse(frame.coldShowing)
+        XCTAssertFalse(frame.hosted)
+    }
+
+    /// #3864 with the app open on a native list: the capture screen loads over it, and the list goes.
+    func testAShareWhileAListIsOpenUncoversTheCaptureScreen() throws {
+        settings.nativeScreens = true
+        page("ready")
+        page("navigated", #"{"route":"/project/home","canGoBack":false,"depth":0,"step":"replace","list":true}"#)
+        try answer(try XCTUnwrap(listSub("/project/home")), "list-project.json")
+        XCTAssertEqual(frame.shownList, "/project/home")
+        frame.pageChanged()
+        frame.serverPage(false)
+        XCTAssertNil(frame.shownList)
+        XCTAssertFalse(frame.hosted)
+    }
+
     // MARK: - The native quick add (native-quick-add-ios)
 
     private func intents(_ name: String) -> [[String: Any]] { sent.filter { $0["kind"] as? String == "intent" && $0["name"] as? String == name } }
@@ -725,22 +833,25 @@ final class FrameControllerTests: XCTestCase {
         XCTAssertFalse(frame.view.layer.needsLayout())
     }
 
-    /// #3623: a native field being typed in keeps a hardware keyboard's keys; the page's own field does not count.
-    func testANativeFieldKeepsTheKeyboard() {
+    /// #3623: a field being typed in keeps a hardware keyboard's keys, a native one or the page's
+    /// (its search); with nothing focused the frame passes keys on to the page's shortcuts.
+    func testAFieldBeingTypedInKeepsTheKeyboard() {
+        final class PageContent: UIView { override var canBecomeFirstResponder: Bool { true } }
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 1024, height: 768))
         let root = UIView(frame: window.bounds), page = UIView(frame: window.bounds)
-        let native = UITextField(), inPage = UITextField()
+        let native = UITextField(), content = PageContent()
         window.addSubview(root)
         root.addSubview(page)
         root.addSubview(native)
-        page.addSubview(inPage)
+        page.addSubview(content)
         window.makeKeyAndVisible()
+        XCTAssertFalse(FrameController.typing(in: root, page: page), "nothing focused")
         XCTAssertTrue(native.becomeFirstResponder())
-        XCTAssertTrue(FrameController.nativeTyping(in: root, page: page))
-        XCTAssertTrue(inPage.becomeFirstResponder())
-        XCTAssertFalse(FrameController.nativeTyping(in: root, page: page))
-        inPage.resignFirstResponder()
-        XCTAssertFalse(FrameController.nativeTyping(in: root, page: page))
+        XCTAssertTrue(FrameController.typing(in: root, page: page), "the quick-add line")
+        XCTAssertTrue(content.becomeFirstResponder())
+        XCTAssertTrue(FrameController.typing(in: root, page: page), "the page's own search")
+        content.resignFirstResponder()
+        XCTAssertFalse(FrameController.typing(in: root, page: page))
         window.isHidden = true
     }
 
@@ -750,6 +861,27 @@ final class FrameControllerTests: XCTestCase {
         frame.view.layoutIfNeeded()
         XCTAssertEqual(frame.view.list?.bounds.size, frame.view.bounds.size)
         XCTAssertEqual(frame.view.listInsets, .zero)
+    }
+
+    /// An iPhone Duo's outer display (status bar on the side): the side bar's strip and the safe area
+    /// under it are kept once over the list, which keeps clear of the safe area itself.
+    func testASideBarKeepsItsSafeAreaOnceOverTheList() {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 466, height: 678))
+        let root = UIViewController()
+        root.additionalSafeAreaInsets = UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 60)
+        window.rootViewController = root
+        window.makeKeyAndVisible()
+        frame.view.edgeOverride = .trailing
+        frame.view.frame = root.view.bounds
+        root.view.addSubview(frame.view)
+        frame.view.layoutIfNeeded()
+        XCTAssertEqual(frame.view.side, .right)
+        XCTAssertGreaterThanOrEqual(frame.view.safeAreaInsets.right, 60)
+        XCTAssertEqual(frame.view.listInsets.right, FrameBar.strip)
+        XCTAssertEqual(frame.view.listInsets.left, 0)
+        XCTAssertEqual(frame.view.page.bounds.width, 466 - FrameBar.strip - frame.view.safeAreaInsets.right)
+        frame.view.removeFromSuperview()
+        window.isHidden = true
     }
 
     /// #3622: on a tablet a web page is drawn under the rail to the window's edge, with the rail's room as its inset.

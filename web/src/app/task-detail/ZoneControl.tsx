@@ -5,7 +5,7 @@
 // change is one due edit and one step of undo history (calendarEditUndoable,
 // undo-start-zone); `z` toggles as before.
 import { useMemo, useRef, useState } from 'react'
-import { dueToInstant, fixDueToZone, isKnownZone, localDueOf, releaseDue, setDueZone, zoneCity } from '../../lib/dates'
+import { dueToInstant, fixDueToZone, localDueOf, releaseDue, setDueZone, zoneCity } from '../../lib/dates'
 import { calendarEditUndoable } from '../../lib/undoActions'
 import type { Due, Task } from '../../lib/types'
 import { Button, Popover } from '../../ui'
@@ -13,6 +13,7 @@ import { Tooltip } from '../../ui'
 import { ComboboxPanel } from '../../ui'
 import { Icon } from '../../ui'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
+import { allZones } from '../../lib/zones'
 import { useViewerZone } from '../useViews'
 import { useShortcutScope } from '../shortcuts'
 import { t } from '../../lib/i18n'
@@ -52,15 +53,6 @@ export function zoneChipText(due: Due | null | undefined): string {
   const offset = zoneOffset(due.tz, due.time ? dueToInstant(due, due.tz) : Date.now())
   const city = zoneCity(due.tz)
   return offset && offset !== city ? `${city} · ${offset}` : city
-}
-
-/** Every IANA zone the platform knows, else the viewer's zone plus the given ones. */
-export function allZones(viewer: string, inUse: readonly string[] = []): string[] {
-  const supported = (Intl as unknown as { supportedValuesOf?: (k: string) => string[] }).supportedValuesOf
-  let list: string[] = []
-  try { list = supported ? supported('timeZone') : [] } catch { list = [] }
-  if (!list.length) list = [viewer, ...inUse]
-  return [...new Set([viewer, ...list])].filter(isKnownZone)
 }
 
 interface ZoneItem { zone: string; city: string; secondary: string }

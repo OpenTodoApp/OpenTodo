@@ -19,6 +19,7 @@ const LOADERS: Record<string, () => Promise<Vocabulary>> = {
   lv: () => import('./lv').then((m) => m.lv),
   ca: () => import('./ca').then((m) => m.ca),
   sv: () => import('./sv').then((m) => m.sv),
+  da: () => import('./da').then((m) => m.da),
   uk: () => import('./uk').then((m) => m.uk),
 }
 

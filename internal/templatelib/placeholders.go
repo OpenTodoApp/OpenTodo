@@ -52,6 +52,8 @@ func Order(dateFormat, lang string) string {
 	switch dateFormat {
 	case "day-month":
 		return "DM"
+	case "day-month-dots":
+		return "D.M"
 	case "month-day":
 		return "MD"
 	case "iso":
@@ -100,7 +102,7 @@ var weekdays = map[string][7]string{
 var dmSeparator = map[string]string{"de": ".", "cs": ".", "pl": ".", "ru": ".", "tr": ".", "nl": "-"}
 
 // FormatDate writes a day in the order: 12/11/2026 (12.11.2026 in German),
-// 11/12/2026 or 2026-11-12.
+// 12.11.2026 (D.M, any language), 11/12/2026 or 2026-11-12.
 func FormatDate(day, order, lang string) string {
 	if len(day) != 10 {
 		return day
@@ -113,6 +115,8 @@ func FormatDate(day, order, lang string) string {
 			sep = "/"
 		}
 		return d + sep + m + sep + y
+	case "D.M":
+		return d + "." + m + "." + y
 	case "MD":
 		return m + "/" + d + "/" + y
 	}

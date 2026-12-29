@@ -31,7 +31,7 @@ func newFakeTokens(t *testing.T) *fakeTokens {
 		_ = r.ParseForm()
 		f.lastForm.Store(r.PostForm)
 		w.Header().Set("Content-Type", "application/json")
-		if r.PostForm.Get("client_id") != "cid" || r.PostForm.Get("client_secret") != "csecret" {
+		if r.PostForm.Get("client_id") != "123-cid.apps.googleusercontent.com" || r.PostForm.Get("client_secret") != "csecret" {
 			w.WriteHeader(http.StatusUnauthorized)
 			_ = json.NewEncoder(w).Encode(map[string]string{"error": "invalid_client"})
 			return
@@ -61,7 +61,7 @@ func newFakeTokens(t *testing.T) *fakeTokens {
 func TestGoogleTokenExchangeAndRefresh(t *testing.T) {
 	h := newHarness(t)
 	tokens := newFakeTokens(t)
-	h.w.Google.Env = config.GoogleConfig{ClientID: "cid", ClientSecret: "csecret"}
+	h.w.Google.Env = config.GoogleConfig{ClientID: "123-cid.apps.googleusercontent.com", ClientSecret: "csecret"}
 	h.w.Token.URL = tokens.URL
 	h.w.GoogleBase = h.srv.URL + "/dav/"
 	h.srv.Bearer = "access-1"

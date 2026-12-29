@@ -1,13 +1,16 @@
-# Follows OpenTodo's releases. Every day (or by hand) it compares the latest OpenTodo release
-# with the version in the Dockerfile. When there is a newer one it runs scripts/bump.sh on a
+# Follows OpenTodo's releases. When OpenTodo's release asks (its Package managers workflow sends
+# the opentodo-release dispatch), every hour in case it did not, and by hand, it compares the
+# latest OpenTodo release with the version in the Dockerfile. When there is a newer one it runs scripts/bump.sh on a
 # branch, builds and publishes the images from that branch, and only then moves main to it,
 # so Home Assistant never offers an update whose image is missing. Release candidates are
 # skipped (GitHub's "latest release" is never a pre-release).
 name: Follow OpenTodo
 
 on:
+  repository_dispatch:
+    types: [opentodo-release]
   schedule:
-    - cron: "17 5 * * *"
+    - cron: "17 * * * *"
   workflow_dispatch:
 
 permissions:

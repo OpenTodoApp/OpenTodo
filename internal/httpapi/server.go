@@ -61,6 +61,7 @@ type Server struct {
 	web     http.Handler
 	log     *slog.Logger
 	version string
+	appsMu  sync.Mutex    // one change of a person's list of apps at a time (apps.go)
 	openAPI openAPIServed // the API description, built on first request (openapi-description)
 	// openAPIAnonymous is the description without the server's version (hide-version-before-sign-in).
 	openAPIAnonymous openAPIServed

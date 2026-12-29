@@ -83,8 +83,8 @@ describe('the Calendar\'s filter', () => {
     expect(r.container.querySelector(`[data-deadline-marker-for="${ids.pitch}"]`)).toBeTruthy()
     expect(r.container.querySelector(`[data-deadline-marker-for="${ids.essay}"]`)).toBeNull()
 
-    // Capacity, in the Day view (rows-one-system D7): 30 + 30 + 60 + 60 minutes, the two Home blocks hidden.
-    expect(r.container.querySelector(`[data-day-header="${TUE}"] [data-capacity]`)).toBeNull()
+    // The Week head counts the day as the Day view does: 30 + 30 + 60 + 60 minutes, the two Home blocks hidden.
+    expect(r.container.querySelector(`[data-day-header="${TUE}"] [data-capacity]`)?.textContent).toBe('3h / 8h')
     await r.unmount()
     r = await render(<CalendarView mode="day" date={TUE} />)
     await waitFor(() => !!r.container.querySelector(`[data-day-header="${TUE}"] [data-capacity]`), 'the Day view\'s capacity')

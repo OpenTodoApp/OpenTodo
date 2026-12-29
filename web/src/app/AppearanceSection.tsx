@@ -18,7 +18,7 @@ import { useFeatures } from '../lib/features'
 import { cachedCustom, customAccentStyle, type CustomAccentValues, deriveCustom, DENSITIES, type Density, destinationOrder, destinationsIn, type DestinationId, FIXED_DESTINATIONS, moveDestination, PROMOTABLE, type Promotable, readAppearance, readSidebarCounts, setAppearance, setCustomAccent, setPromoted, setSidebarCounts, SIDEBAR_COUNTS, type SidebarCounts, THEME_MODES, type Appearance } from '../lib/appearance'
 import { useUserPrefsRow } from '../lib/localData'
 import type { ThemeModePref, UserPrefs } from '../lib/types'
-import { Button, ErrorText, Icon, IconButton, LazyAccentPicker, Popover, Select, SettingRow, SettingsSection, Skeleton, Switch, ActionMenu } from '../ui'
+import { Badge, Button, ErrorText, Icon, IconButton, LazyAccentPicker, Popover, Select, SettingRow, SettingsSection, Skeleton, Switch, ActionMenu } from '../ui'
 import { ACCENTS, CUSTOM_ACCENT, type ThemeAccent } from '../ui'
 import { t, msg, translatedMap } from '../lib/i18n'
 import { accentName } from '../lib/colourNames'
@@ -36,7 +36,8 @@ import { requestFrameSetting, useFrameState } from './nativeFrame'
 import { setTextSize, TEXT_SIZES, type TextSize, useTextSize } from '../lib/textSize'
 import { readTaskOpen, setTaskOpen, type TaskOpenPref } from '../lib/userPrefs'
 import { useLoaded } from '../lib/useLoaded'
-import { chooseBackgroundPicture } from '../lib/backgroundPictureFile'
+import { backgroundPreset, chooseBackgroundPicture, chooseBackgroundPreset } from '../lib/backgroundPictureFile'
+import { BackgroundGallery } from './BackgroundGallery'
 import { BACKGROUND_PICTURE_MODES, removeBackgroundPicture, setBackgroundPictureMode, useBackgroundPicture, useBackgroundPictureMode, type BackgroundPictureMode, type PictureError } from '../lib/backgroundPicture'
 import { panelOpensPage, readRowClick, ROW_CLICK_LABEL, ROW_CLICK_PREFS, setPanelOpensPage, setRowClick, useServerRowClick, type RowClickMode, type RowClickPref } from '../lib/rowClickPref'
 import { accountRowLayout, ROW_LAYOUTS, setAccountRowLayout, type RowLayout } from '../lib/rowLayout'
@@ -94,34 +95,40 @@ const BACKGROUND_LABEL = translatedMap<BackgroundPictureMode>({ off: msg('Off'),
 const PICTURE_ERROR = translatedMap<PictureError>({
   file: msg('Choose a JPEG, PNG or WebP picture under 15 MB.'),
   storage: msg("This device couldn't keep that picture. Try a smaller one."),
+  download: msg("Couldn't load that picture. Try again when you're online."),
 })
 
 /**
- * A background picture of your own, on this device (background-picture D1): Off, Veil
- * (blurred behind the whole app) or Header (behind a day page's title), once a picture is chosen.
+ * A background picture on this device (background-picture D1): one that comes with OpenTodo
+ * or one's own (background-presets D3), then Off, Veil (blurred behind the whole app) or
+ * Header (behind a day page's title).
  */
 function BackgroundPictureRow() {
   const mode = useBackgroundPictureMode()
   const picture = useBackgroundPicture()
-  const input = useRef<HTMLInputElement>(null)
+  const preset = picture ? backgroundPreset() : null
   const [error, setError] = useState<PictureError | null>(null)
-  const pick = async (file: File | undefined) => {
-    if (input.current) input.current.value = ''
-    if (file) setError(await chooseBackgroundPicture(file))
-  }
+  const copy = rowCopy('appearance', 'backgroundPicture')
   return (
-    <SettingRow id="appearance-background-picture" {...rowCopy('appearance', 'backgroundPicture')} control={
-      <div className="flex min-w-0 flex-col items-start gap-2 sm:items-end">
-        {picture && <Segmented label={t('Background picture')} items={BACKGROUND_PICTURE_MODES} labels={BACKGROUND_LABEL} value={mode} onChange={setBackgroundPictureMode} testId="appearance-background-picture" />}
-        <div className="flex flex-wrap gap-2">
-          <Button variant="secondary" size="sm" onClick={() => input.current?.click()}>{picture ? t('Change picture') : t('Choose picture')}</Button>
-          {picture && <Button variant="ghost" size="sm" onClick={() => { setError(null); removeBackgroundPicture() }}>{t('Remove picture')}</Button>}
-          <input ref={input} type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" className="sr-only" tabIndex={-1} aria-hidden="true"
-            data-testid="background-picture-file" onChange={(e) => void pick(e.target.files?.[0])} />
+    <div id="appearance-background-picture" tabIndex={-1} data-setting-row="appearance-background-picture"
+      className="space-y-3 py-4 outline-none focus-visible:rounded-control focus-visible:ring-2 focus-visible:ring-focus">
+      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-8">
+        <div className="min-w-0">
+          {/* settings-see-and-try D4, D5: the label only, and This device, as on the other rows that stay on one. */}
+          <p className="flex flex-wrap items-center gap-2 text-body font-medium text-strong">{copy.label}<Badge hue="slate" title={t('This device only')}>{t('This device')}</Badge></p>
         </div>
-        {error && <ErrorText role="alert">{PICTURE_ERROR[error]}</ErrorText>}
+        {picture && (
+          <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+            <Segmented label={t('Background picture')} items={BACKGROUND_PICTURE_MODES} labels={BACKGROUND_LABEL} value={mode} onChange={setBackgroundPictureMode} testId="appearance-background-picture" />
+            <Button variant="ghost" size="sm" onClick={() => { setError(null); removeBackgroundPicture() }}>{t('Remove picture')}</Button>
+          </div>
+        )}
       </div>
-    } />
+      <BackgroundGallery picture={picture} preset={preset} testId="background-picture"
+        onPreset={async (id) => setError(await chooseBackgroundPreset(id))}
+        onFile={async (file) => setError(await chooseBackgroundPicture(file))} />
+      {error && <ErrorText role="alert">{PICTURE_ERROR[error]}</ErrorText>}
+    </div>
   )
 }
 
@@ -166,9 +173,11 @@ export function AppearanceView({ value, onMode, onAccent, custom, onDensity, row
   const choose = (a: ThemeAccent) => { if (a !== CUSTOM_ACCENT || value.custom) onAccent(a) }
   const customOn = value.accent === CUSTOM_ACCENT
   const swatch = custom?.values && value.custom ? custom.values : null
+  // settings-see-and-try D1, D4: three groups, one line per row; a row that stays on this device says so.
   return (
-    <SettingsSection {...cardCopy('appearance')}>
-      <SettingRow id="appearance-mode" {...rowCopy('appearance', 'mode')}
+    <>
+    <SettingsSection title={t('Colours')} id="appearance-colours">
+      <SettingRow id="appearance-mode" label={rowCopy('appearance', 'mode').label}
         control={<span data-appearance-mode><Segmented label={t('Mode')} items={THEME_MODES} labels={MODE_LABEL} value={value.mode} onChange={onMode} testId="appearance-mode" /></span>} />
       {themes && <Suspense fallback={<Skeleton count={2} />}><ThemeSettings {...themes} /></Suspense>}
       <div className="py-3.5" id="appearance-theme" tabIndex={-1} data-setting-row="appearance-theme">
@@ -211,51 +220,58 @@ export function AppearanceView({ value, onMode, onAccent, custom, onDensity, row
           </Popover>
         )}
       </div>
+      <BackgroundPictureRow />
+    </SettingsSection>
+    <SettingsSection title={t('Lists')} id="appearance-lists">
       {textSize && (
-        <SettingRow id="appearance-text-size" {...rowCopy('appearance', 'textSize')} htmlFor="appearance-text-size-select" control={
+        <SettingRow id="appearance-text-size" label={rowCopy('appearance', 'textSize').label} scope="device" htmlFor="appearance-text-size-select" control={
           <Select id="appearance-text-size-select" className="sm:w-48" value={textSize.value} onChange={(e) => textSize.onChange(e.target.value as TextSize)}>
             {TEXT_SIZES.map((v) => <option key={v} value={v}>{TEXT_SIZE_LABEL[v]}</option>)}
           </Select>
         } />
       )}
-      <BackgroundPictureRow />
       {onDensity && (
-        <SettingRow id="appearance-density" {...rowCopy('appearance', 'density')}
+        <SettingRow id="appearance-density" label={rowCopy('appearance', 'density').label}
           control={<Segmented label={t('Density')} items={DENSITIES} labels={DENSITY_LABEL} value={value.density ?? 'comfortable'} onChange={onDensity} testId="appearance-density" />} />
       )}
       {rows && (
-        <SettingRow id="appearance-rows" {...rowCopy('appearance', 'rows')}
+        <SettingRow id="appearance-rows" label={rowCopy('appearance', 'rows').label}
           control={<Segmented label={t('Task rows')} items={ROW_LAYOUTS} labels={ROW_LAYOUT_LABEL} value={rows.value} onChange={rows.onChange} testId="appearance-rows" />} />
       )}
       {priorityCircles && (
-        <SettingRow id="appearance-priority-circles" {...rowCopy('appearance', 'priorityCircles')}
+        <SettingRow id="appearance-priority-circles" label={rowCopy('appearance', 'priorityCircles').label}
           control={<Segmented label={t('Priority circles')} items={PRIORITY_CIRCLE_STYLES} labels={PRIORITY_CIRCLE_LABEL} value={priorityCircles.value} onChange={priorityCircles.onChange} testId="appearance-priority-circles" />} />
       )}
       {titles && (
-        <SettingRow id="appearance-titles" {...rowCopy('appearance', 'titles')} htmlFor="appearance-titles-switch"
+        <SettingRow id="appearance-titles" label={rowCopy('appearance', 'titles').label} htmlFor="appearance-titles-switch"
           control={<Switch id="appearance-titles-switch" checked={titles.on} onChange={titles.onChange} label={t('Show full task titles')} hideLabel />} />
       )}
       {deadlineDates && (
-        <SettingRow id="appearance-deadline-dates" {...rowCopy('appearance', 'deadlineDates')} htmlFor="appearance-deadline-dates-switch"
+        <SettingRow id="appearance-deadline-dates" label={rowCopy('appearance', 'deadlineDates').label} htmlFor="appearance-deadline-dates-switch"
           control={<Switch id="appearance-deadline-dates-switch" checked={deadlineDates.on} onChange={deadlineDates.onChange} label={t('Show deadlines as dates')} hideLabel />} />
       )}
+    </SettingsSection>
+    {(haptics || completionSound || zoom || nativeScreens) && (
+    <SettingsSection title={t('Feel')} id="appearance-feel">
       {haptics && (
-        <SettingRow id="appearance-haptics" {...rowCopy('appearance', 'haptics')} htmlFor="appearance-haptics-switch"
+        <SettingRow id="appearance-haptics" label={rowCopy('appearance', 'haptics').label} scope="device" htmlFor="appearance-haptics-switch"
           control={<Switch id="appearance-haptics-switch" checked={haptics.on} onChange={haptics.onChange} label={t('Haptic feedback')} hideLabel />} />
       )}
       {completionSound && (
-        <SettingRow id="appearance-completion-sound" {...rowCopy('appearance', 'completionSound')} htmlFor="appearance-completion-sound-switch"
+        <SettingRow id="appearance-completion-sound" label={rowCopy('appearance', 'completionSound').label} htmlFor="appearance-completion-sound-switch"
           control={<Switch id="appearance-completion-sound-switch" checked={completionSound.on} onChange={completionSound.onChange} label={t('Task completion sound')} hideLabel />} />
       )}
       {zoom && (
-        <SettingRow id="appearance-zoom" {...rowCopy('appearance', 'zoom')} htmlFor="appearance-zoom-switch"
+        <SettingRow id="appearance-zoom" label={rowCopy('appearance', 'zoom').label} scope="device" htmlFor="appearance-zoom-switch"
           control={<Switch id="appearance-zoom-switch" checked={zoom.on} onChange={zoom.onChange} label={t('Allow pinch zoom')} hideLabel />} />
       )}
       {nativeScreens && (
-        <SettingRow id="appearance-native-screens" {...rowCopy('appearance', 'nativeScreens')} htmlFor="appearance-native-screens-switch"
+        <SettingRow id="appearance-native-screens" label={rowCopy('appearance', 'nativeScreens').label} scope="device" htmlFor="appearance-native-screens-switch"
           control={<Switch id="appearance-native-screens-switch" checked={nativeScreens.on} onChange={nativeScreens.onChange} label={t('Native screens')} hideLabel />} />
       )}
     </SettingsSection>
+    )}
+    </>
   )
 }
 

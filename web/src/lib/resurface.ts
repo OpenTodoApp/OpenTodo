@@ -1,10 +1,9 @@
 // Resurface (OpenSpec change notes-resurface): which notes come back today, and the
 // changes each decision writes. Pure over local rows (D2), so it works offline; the
 // decisions are one batch each with one Undo (D3).
+import { agoWords } from './ago'
 import type { ProposedChange } from './assistantTypes'
 import { addDaysISO, daysBetweenISO, logicalDay } from './dates'
-import { currentLocale } from './i18n/catalog'
-import { t } from './i18n'
 import { updatedOf } from './noteList'
 import type { Note, Resurface, UserPrefs } from './types'
 
@@ -94,12 +93,4 @@ export function rowChange(noteId: string, row: Resurface | undefined, patch: Par
 }
 
 /** "8 months ago", "yesterday": when the note was written, in the app's language. */
-export function writtenAgo(createdMs: number, today: string): string {
-  const days = daysBetweenISO(logicalDay(createdMs), today)
-  const rtf = new Intl.RelativeTimeFormat(currentLocale(), { numeric: 'auto' })
-  if (days < 1) return t('Today')
-  if (days < 14) return rtf.format(-days, 'day')
-  if (days < 60) return rtf.format(-Math.round(days / 7), 'week')
-  if (days < 365) return rtf.format(-Math.round(days / 30), 'month')
-  return rtf.format(-Math.round(days / 365), 'year')
-}
+export const writtenAgo = (createdMs: number, today: string): string => agoWords(daysBetweenISO(logicalDay(createdMs), today))

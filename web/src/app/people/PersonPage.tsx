@@ -1,0 +1,304 @@
+// A person's page (OpenSpec change people, design D3 and D6, layout B): what is open
+// with them in the centre, who they are in a Details panel beside it. Where there is
+// no room for both, Open and Details switch.
+import { useMemo, useState, type ReactNode } from 'react'
+import { inDaysWords } from '../../lib/ago'
+import { formatTime } from '../../lib/calendar'
+import { setInCircle } from '../../lib/circleActions'
+import { composing } from '../../lib/composeKey'
+import { formatDateHeading, localDueOf, zoneCity } from '../../lib/dates'
+import { t } from '../../lib/i18n'
+import { useVisibleCalendarEvents } from '../../lib/liveData'
+import { safeHref } from '../../lib/markdown'
+import { addTaskWith, canWait, deletePerson, hidePersonFromAi, pinPerson, setPersonRole } from '../../lib/personActions'
+import { useMemberships } from '../../lib/localData'
+import { timeIn } from '../../lib/peoplePlaces'
+import { detailsOf, openCount, PERSON_ROLES, waysOf, type OpenWith, type PersonRole } from '../../lib/persons'
+import { readable as isReadable } from '../../lib/peopleMerge'
+import { nextMeetings } from '../../lib/personMeetings'
+import { inCircle, nextDates, SOON_DAYS } from '../../lib/touch'
+import type { CalendarEvent, CalendarSubscription, Circle, Person, PersonWay, Task } from '../../lib/types'
+import type { UndoableResult } from '../../lib/undoActions'
+import { Badge, Button, DESKTOP_HEADER_QUERY, Icon, IconButton, Input, LinkButton, Menu, MenuItem, MenuSeparator, PageBody, PageHeader, SegmentedControl, type ActionItem, useMediaQuery } from '../../ui'
+import { act } from '../actionError'
+import { LinkedRefs } from '../Markdown'
+import { ListReorderContext, type ListReorder } from '../bulk/BulkActions'
+import { showUndoToast } from '../bulk/toastStore'
+import { TaskGroups, type TaskGroup } from '../method/TaskGroups'
+import { eventTimeText, useEventDetails } from '../CalendarEvents'
+import { useNowMinutes } from '../calendar/useNowMinutes'
+import { navigate } from '../router'
+import { useToday, useViewerZone } from '../useViews'
+import { CircleForm } from './CircleForm'
+import { InTouch } from './InTouch'
+import { MergeWith } from './MergePeople'
+import { PersonFace, personHue } from './PersonFace'
+import { PersonForm } from './PersonForm'
+import { PersonTies } from './PersonTies'
+import { WaitingOnThem } from '../../lib/waitingOnThem'
+import { usePersons } from './usePeopleModel'
+import { dateLabel, dayWords, openTasksWords, ROLE_LABEL, WAY_LABEL, yearsWords } from './words'
+
+const NOTHING: OpenWith = { waiting: [], talk: [], about: [] }
+
+const run = (p: Promise<UndoableResult>) => act(p.then((r) => { if (r.entry) showUndoToast(r.label, r.entry.id) }))
+
+/** The line a task is added on: Enter adds it and keeps the line for the next one. */
+function AddLine({ label, onAdd, onClose }: { label: string; onAdd: (title: string) => void; onClose: () => void }) {
+  const [title, setTitle] = useState('')
+  const add = () => { if (title.trim()) { onAdd(title.trim()); setTitle('') } }
+  return (
+    <Input autoFocus value={title} aria-label={label} placeholder={t('Task name')} onChange={(e) => setTitle(e.target.value)} className="my-1" data-person-add-line
+      onBlur={() => { add(); onClose() }}
+      onKeyDown={(e) => {
+        if (composing(e)) return
+        if (e.key === 'Enter') { e.preventDefault(); add() }
+        if (e.key === 'Escape') { e.stopPropagation(); setTitle(''); onClose() }
+      }} />
+  )
+}
+
+function wayHref(w: PersonWay): string | null {
+  if (w.kind === 'phone') return `tel:${w.value.replace(/[^\d+*#,;]/g, '')}`
+  if (w.kind === 'email') return safeHref(`mailto:${w.value}`)
+  return w.kind === 'link' ? safeHref(/^[a-z][a-z\d+.-]*:/i.test(w.value) ? w.value : `https://${w.value}`) : null
+}
+
+/** On a phone the details are cards of rows, as a task's facts are; beside the tasks they are plain. */
+const CARD = '@max-3xl:overflow-hidden @max-3xl:rounded-phone-card @max-3xl:bg-surface @max-3xl:shadow-1 @max-3xl:dark:bg-raised'
+const NOTE = `user-text whitespace-pre-line text-body text-default ${CARD} @max-3xl:px-4 @max-3xl:py-3`
+
+/** One way to reach them: the whole row calls, writes or opens. */
+function Way({ way }: { way: PersonWay }) {
+  const href = wayHref(way)
+  const inner = <>
+    <span className="block text-meta text-muted first-letter:uppercase">{way.label || (WAY_LABEL[way.kind] ?? WAY_LABEL.link)()}</span>
+    <span className={`user-text block whitespace-pre-line text-body ${href ? 'text-accent group-hover:underline' : 'text-default'}`}>{way.value}</span>
+  </>
+  const row = 'group block min-w-0 py-1.5 @max-3xl:min-h-12 @max-3xl:px-4 @max-3xl:py-2'
+  return href
+    ? <a href={href} className={`${row} rounded-control focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus`} {...(way.kind === 'link' ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{inner}</a>
+    : <div className={row}>{inner}</div>
+}
+
+/** Who this is: a band in the person's own colour, their face over it, their name, and one tap to call or write. */
+function Face({ person }: { person: Person }) {
+  const ways = waysOf(person)
+  const reach = (['phone', 'email'] as const).flatMap((kind) => ways.find((w) => w.kind === kind && wayHref(w)) ?? [])
+  return (
+    <section className="mb-6" data-hue={personHue(person.id)} aria-label={person.name}>
+      <div className="h-20 rounded-card bg-hue-solid/30" />
+      <div className="-mt-9 flex flex-wrap items-end gap-x-2 gap-y-3 px-1 @lg:flex-nowrap @lg:gap-x-4 @lg:px-4">
+        <PersonFace person={person} size="hero" className="ring-4 ring-canvas md:ring-(--ot-surface)" />
+        <p aria-hidden="true" className="user-text order-last w-full min-w-0 text-display text-strong @lg:order-none @lg:w-auto @lg:flex-1">{person.name}{person.nickname && <span className="ps-2 text-h2 font-normal text-muted">{person.nickname}</span>}</p>
+        {reach.map((w, i) => (
+          <LinkButton key={w.kind} href={wayHref(w)!} variant="secondary" size="sm" icon={w.kind === 'phone' ? 'phone' : 'mail'} className={i === 0 ? 'ms-auto' : ''}>
+            <span className="sr-only @lg:not-sr-only">{w.kind === 'phone' ? t('Call') : t('Email')}</span>
+          </LinkButton>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+/** A meeting with them: the row opens the event's details, as in a calendar. */
+function Meeting({ ev, sub, zone }: { ev: CalendarEvent; sub?: CalendarSubscription; zone?: string }) {
+  const details = useEventDetails(ev, sub, zone)
+  const day = localDueOf({ date: ev.start.date, time: ev.start.time, tz: ev.start.tz }, zone).date
+  return (
+    <>
+      <button {...details.trigger} data-person-meeting={ev.id}
+        className="block w-full min-w-0 rounded-control py-1.5 text-start hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus @max-3xl:min-h-12 @max-3xl:px-4 @max-3xl:py-2">
+        <span className="user-text block truncate text-body text-default">{ev.summary || t('Busy')}</span>
+        <span className="block text-meta text-muted">{formatDateHeading(day)}, {eventTimeText(ev, zone)}</span>
+      </button>
+      {details.popover}
+    </>
+  )
+}
+
+function useNextMeetings(person: Person) {
+  const persons = usePersons()
+  const { events, subMap } = useVisibleCalendarEvents()
+  const zone = useViewerZone()
+  const now = `${useToday()}T${formatTime(useNowMinutes())}`
+  const meetings = useMemo(() => (persons ? nextMeetings(persons, person, events, now, zone) : []), [persons, person, events, now, zone])
+  return { meetings, subMap, zone }
+}
+
+const HEADING = 'text-meta font-semibold text-muted'
+
+/** The circles they are in; the + takes them in and out, and makes a new one with them in it. */
+function InCircles({ person, people, circles }: { person: Person; people: readonly Person[]; circles: readonly Circle[] }) {
+  const [adding, setAdding] = useState(false)
+  const mine = circles.filter((c) => inCircle(person, c))
+  return (
+    <section data-person-circles>
+      <div className="flex items-center justify-between">
+        <h2 className={HEADING}>{t('Circles')}</h2>
+        <Menu kind="menu" align="end" label={t('Choose circles')} trigger={<Icon name="plus" />} triggerClassName="ui-btn ui-btn--ghost ui-btn--sm ui-btn--icon">
+          {circles.map((c) => <MenuItem key={c.id} label={c.name} checked={inCircle(person, c)} onSelect={() => run(setInCircle(person, c, !inCircle(person, c)))} />)}
+          {circles.length > 0 && <MenuSeparator />}
+          <MenuItem icon="plus" label={t('New circle')} onSelect={() => setAdding(true)} />
+        </Menu>
+      </div>
+      {mine.length > 0 && <ul className="flex flex-wrap gap-1.5 pt-1">{mine.map((c) => <li key={c.id} className="min-w-0"><Badge color={c.color}>{c.name}</Badge></li>)}</ul>}
+      {adding && <CircleForm circle={null} count={circles.length} people={people} first={person.id} onClose={() => setAdding(false)} />}
+    </section>
+  )
+}
+
+/** The days that matter to them, the next one first. */
+function Dates({ person }: { person: Person }) {
+  const dates = nextDates(person, useToday())
+  if (!dates.length) return null
+  return (
+    <section data-person-dates>
+      <h2 className={`pb-2 ${HEADING}`}>{t('Dates')}</h2>
+      <ul className={`${CARD} @max-3xl:divide-y @max-3xl:divide-soft`}>
+        {dates.map((d) => (
+          <li key={`${d.label}:${d.date}`} className="py-1.5 @max-3xl:min-h-12 @max-3xl:px-4 @max-3xl:py-2">
+            <span className="user-text block text-body text-default">{dateLabel(d)}</span>
+            <span className="block text-meta text-muted">
+              {dayWords(d.date)}
+              {d.in <= SOON_DAYS && <span className="text-accent"> · {[inDaysWords(d.in), yearsWords(d)].filter(Boolean).join(', ')}</span>}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+/** What is known in one line: its label over it, as a way to reach them has. */
+const Fact = ({ label, children }: { label: string; children: ReactNode }) => (
+  <li className="min-w-0 py-1.5 @max-3xl:min-h-12 @max-3xl:px-4 @max-3xl:py-2">
+    <span className="user-text block text-meta text-muted">{label}</span>
+    <span className="user-text block whitespace-pre-line text-body text-default">{children}</span>
+  </li>
+)
+
+/** Where they live, and what time it is there. */
+function LivesIn({ person }: { person: Person }) {
+  useNowMinutes()
+  const time = timeIn(person.timezone)
+  if (!person.lives_in && !time) return null
+  return <Fact label={person.lives_in ? t('Lives in') : t('Time zone')}>{person.lives_in || zoneCity(person.timezone!)}{time && <span className="text-muted"> · {time}</span>}</Fact>
+}
+
+interface CircleProps { people: readonly Person[]; circles: readonly Circle[] }
+
+function Details({ person, people, circles, onEdit }: CircleProps & { person: Person; onEdit?: () => void }) {
+  const ways = waysOf(person)
+  const { meetings, subMap, zone } = useNextMeetings(person)
+  const own = detailsOf(person)
+  const lines = !!(ways.length || own.length || person.lives_in || person.timezone)
+  const facts = lines || !!person.about
+  const bare = !facts && !person.remember && !person.gifts && !person.dates?.length
+  return (
+    <div className="space-y-6">
+      <InTouch person={person} circles={circles} heading={HEADING} />
+      <InCircles person={person} people={people} circles={circles} />
+      <PersonTies person={person} people={people} />
+      {meetings.length > 0 && (
+        <section>
+          <h2 className={`pb-2 ${HEADING}`}>{t('Next meetings')}</h2>
+          <ul className={`${CARD} @max-3xl:divide-y @max-3xl:divide-soft`}>{meetings.map((ev) => <li key={ev.id}><Meeting ev={ev} sub={subMap.get(ev.subscriptionId)} zone={zone} /></li>)}</ul>
+        </section>
+      )}
+      {facts && (
+        <section>
+          <h2 className={`pb-2 ${HEADING}`}>{t('About')}</h2>
+          {person.about && <p className={`${NOTE} mb-2 @max-3xl:mb-3`}>{person.about}</p>}
+          {lines && (
+            <ul className={`${CARD} @max-3xl:divide-y @max-3xl:divide-soft`} data-person-facts>
+              {ways.map((w, i) => <li key={i}><Way way={w} /></li>)}
+              <LivesIn person={person} />
+              {own.map((d, i) => <Fact key={i} label={d.label}>{d.value}</Fact>)}
+            </ul>
+          )}
+        </section>
+      )}
+      <Dates person={person} />
+      {person.gifts && (
+        <section>
+          <h2 className={`pb-2 ${HEADING}`}>{t('Gift ideas')}</h2>
+          <p className={NOTE}>{person.gifts}</p>
+        </section>
+      )}
+      {person.remember && (
+        <section>
+          <h2 className={`pb-2 ${HEADING}`}>{t('To remember')}</h2>
+          <p className={NOTE}>{person.remember}</p>
+        </section>
+      )}
+      {bare && onEdit && <Button variant="ghost" size="sm" icon="plus" onClick={onEdit}>{t('Add details')}</Button>}
+    </div>
+  )
+}
+
+export function PersonPage({ person, open = NOTHING, tasks, ...touch }: CircleProps & { person: Person; open?: OpenWith; tasks: readonly Task[]; everyone: ReadonlyMap<string, OpenWith> }) {
+  const [side, setSide] = useState<'open' | 'details'>('open')
+  const [adding, setAdding] = useState<PersonRole | null>(null)
+  const [editing, setEditing] = useState(false)
+  const [merging, setMerging] = useState(false)
+  const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
+
+  const groups = PERSON_ROLES.map((role): TaskGroup => ({
+    key: role, heading: ROLE_LABEL[role](), tasks: open[role],
+    actions: <IconButton icon="plus" size="sm" label={t('Add to {group}', { group: ROLE_LABEL[role]() })} onClick={() => setAdding(role)} />,
+    after: adding === role && <AddLine label={t('Add to {group}', { group: ROLE_LABEL[role]() })} onAdd={(title) => act(addTaskWith(person, role, title))} onClose={() => setAdding(null)} />,
+  }))
+
+  const shared = useMemberships()
+  const memberships = useMemo(() => new Map(shared.map((m) => [m.projectId, m])), [shared])
+  // What this device cannot read cannot be changed here either.
+  const readable = isReadable(person)
+
+  // A task's own menu moves it to another group, or takes it off the person (D3).
+  const menu = useMemo<ListReorder>(() => ({
+    move: () => {},
+    edges: async () => null,
+    contextActions: (task) => {
+      const now = PERSON_ROLES.find((role) => open[role].some((x) => x.id === task.id))
+      // Taking a task out of Waiting on writes on the task itself, as putting it there does.
+      if (!now || (now === 'waiting' && !canWait(task, memberships))) return []
+      return [
+        ...PERSON_ROLES.filter((role) => role !== now && (role !== 'waiting' || canWait(task, memberships))).map((role): ActionItem => ({
+          kind: 'action', id: `person-${role}`, icon: 'arrow-right', label: t('Move to {name}', { name: ROLE_LABEL[role]() }), onSelect: () => run(setPersonRole(task.id, person, role)),
+        })),
+        { kind: 'action', id: 'person-off', icon: 'x', label: t('Remove from {name}', { name: person.name }), onSelect: () => run(setPersonRole(task.id, person, null)) },
+      ]
+    },
+  }), [open, person, memberships])
+
+  return (
+    <PageBody width="wide" className="@container" data-person-page={person.id}>
+      {/* The name is in the page, under the face; the bar takes it on a phone once it has scrolled away. */}
+      <PageHeader title={desktop ? <span className="sr-only">{person.name}</span> : person.name} titleInBody barActions help="people"
+        back={{ label: t('People'), onClick: () => navigate({ view: 'people' }) }}
+        actions={readable && <Button size="sm" variant="secondary" onClick={() => setEditing(true)} data-person-edit>{t('Edit')}</Button>}
+        overflow={<>
+          <MenuItem icon={person.pinned ? 'pin-off' : 'pin'} label={person.pinned ? t('Unpin') : t('Pin')} onSelect={() => run(pinPerson(person, !person.pinned))} />
+          <MenuItem icon={person.private ? 'eye' : 'eye-off'} label={person.private ? t('Show to AI apps') : t('Hide from AI apps')} onSelect={() => run(hidePersonFromAi(person, !person.private))} />
+          {readable && touch.people.length > 1 && <MenuItem icon="merge" label={t('Merge with…')} onSelect={() => setMerging(true)} />}
+          <MenuItem icon="trash-2" danger label={t('Delete')} onSelect={() => { navigate({ view: 'people' }); run(deletePerson(person)) }} />
+        </>} />
+      <Face person={person} />
+      <SegmentedControl label={t('Show')} value={side} onChange={setSide} className="mb-3 w-full @3xl:hidden" options={[{ id: 'open', label: t('Open'), count: openCount(open) || undefined, name: openTasksWords(openCount(open)) }, { id: 'details', label: t('Details') }]} />
+      <div className="flex gap-6">
+        <div className={`min-w-0 flex-1 @3xl:block ${side === 'open' ? '' : 'hidden'}`}>
+          <ListReorderContext.Provider value={menu}><WaitingOnThem value>
+            <TaskGroups label={t('Open with {name}', { name: person.name })} groups={groups} tasks={tasks} countLabel={openTasksWords} />
+          </WaitingOnThem></ListReorderContext.Provider>
+          <LinkedRefs kind="person" id={person.id} />
+        </div>
+        <aside aria-label={t('Details')} className={`w-full @3xl:block @3xl:w-72 @3xl:shrink-0 @3xl:border-s @3xl:border-soft @3xl:ps-6 ${side === 'details' ? '' : 'hidden'}`}>
+          <Details person={person} {...touch} onEdit={readable ? () => setEditing(true) : undefined} />
+        </aside>
+      </div>
+      {merging && <MergeWith person={person} people={touch.people} open={touch.everyone} onClose={() => setMerging(false)} onDone={(keep) => { setMerging(false); navigate({ view: 'people', id: keep.id }, { replace: true }) }} />}
+      {editing && <PersonForm person={person} people={touch.people} onClose={() => setEditing(false)} />}
+    </PageBody>
+  )
+}

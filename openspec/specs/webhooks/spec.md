@@ -44,7 +44,7 @@ The server SHALL derive events from operations as they are applied, except those
 - **THEN** no `task.created` delivery is queued for those tasks
 
 ### Requirement: Comment events
-A comment SHALL produce `comment.created`, `comment.updated` or `comment.deleted` by the same precedence as other entities (created, then deleted, otherwise updated). The delivery SHALL include `data.comment` (the comment's current state) and `data.task` (the task's current state, shaped as in a task event). `changes` SHALL list the comment fields that changed, including `body` with `from` and `to` on an edit. `source` and `device` SHALL be the same as for other events. A project filter SHALL match when the comment's task is in that project. Delivery, signature, retries and the delivery log SHALL be as for other events.
+A comment SHALL produce `comment.created`, `comment.updated` or `comment.deleted` by the same precedence as other entities (created, then deleted, otherwise updated). The delivery SHALL include `data.comment` (the comment's current state) and `data.task` (the task's current state, shaped as in a task event). `changes` SHALL list the comment fields that changed, including `body` with `from` and `to` on an edit. `source` and `device` SHALL be the same as for other events. For a comment on a standalone note's passage, `data.note` (the note's `id`, `title`, `project_id`, `labels`, `workspace_id`, `created_at` and `deleted_at`, never its text or the editor document, which go only to note events) SHALL take the place of `data.task`, and `data.comment` SHALL carry `note_id`, `anchor` (the passage as JSON text) and `resolved_at`; resolving or reopening a thread SHALL be a `comment.updated` of its first comment with `resolved_at` in `changes`. A project filter SHALL match when the comment's task, or its note, is in that project. On an encrypted account the note's title, the body and the anchor SHALL be the stored ciphertext. Delivery, signature, retries and the delivery log SHALL be as for other events.
 
 #### Scenario: A comment is created
 - **WHEN** a comment is added to a task and a webhook subscribes to `comment.created`
@@ -65,6 +65,14 @@ A comment SHALL produce `comment.created`, `comment.updated` or `comment.deleted
 #### Scenario: A receiver recognizes its own agent write
 - **WHEN** a comment is written by a device whose id starts with `agent:`
 - **THEN** the delivery's `source` is `device` and its `device` is that id
+
+#### Scenario: A comment on a note's passage
+- **WHEN** Ada comments on a passage of the shared note "Pitch" in project P and a webhook limited to P subscribes to `comment.created`
+- **THEN** one delivery is queued whose `data.comment` has the note's id, the anchor and the body, whose `data.note` is the note "Pitch", and which has no `data.task`
+
+#### Scenario: A thread is resolved
+- **WHEN** Bob resolves that thread
+- **THEN** one `comment.updated` delivery is queued for its first comment with `changes.resolved_at` going from null to the time
 
 ### Requirement: Payload and signature
 Each delivery SHALL be an HTTPS or HTTP POST with a JSON body containing a unique delivery id, the event name, the event time, the entity's current state and the list of changed fields with their previous values when known, and SHALL carry headers for the event name, the delivery id, the webhook id, a timestamp and a signature `v1=<hex HMAC-SHA256 of "<timestamp>.<body>">` computed with the webhook's secret. The payload format SHALL be versioned and documented. A task's `origin` SHALL travel in the entity state and in `changes` like every other field, as the ciphertext string for an encrypted account.

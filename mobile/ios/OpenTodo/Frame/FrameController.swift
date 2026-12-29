@@ -111,8 +111,12 @@ final class FrameHostView: UIView {
     /// (left and right; the `frame` event tells the page, which lays out beside it).
     private(set) var pageInsets = UIEdgeInsets.zero
 
+    /// The tests' stand-in for the system's edge (no simulator below iOS 27.1 names one).
+    var edgeOverride: FrameSystemEdge?
+
     /// The edge the system keeps for bars, from iOS 27.1 (an iPhone Duo); none before.
     var systemEdge: FrameSystemEdge {
+        if let edgeOverride { return edgeOverride }
         if #available(iOS 27.1, *) {
             switch traitCollection.verticalBarEdge {
             case .leading: return .leading
@@ -165,7 +169,12 @@ final class FrameHostView: UIView {
             v.layer.cornerCurve = .continuous
             v.clipsToBounds = panel
         }
-        listInsets = UIEdgeInsets(top: 0, left: lead, bottom: band, right: trail)
+        // The list is drawn to the window's edges and keeps clear of the safe area itself: over it the
+        // side bar keeps only its strip, never the safe area under the strip a second time (the outer
+        // display's status bar is on the side, and its rows were squeezed into half the screen).
+        let barRoom = strip > 0 ? FrameBar.strip : 0
+        listInsets = UIEdgeInsets(top: 0, left: side == .left ? railRoom + barRoom : 0, bottom: band,
+                                  right: side == .right ? railRoom + barRoom : 0)
         if let list { place(list, bounds) }
         if let sheet { place(sheet, bounds) }
         scrim.isHidden = tablet == nil || !(drawerOpen || panel)
@@ -256,6 +265,8 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     /// How long the frame waits for the web view to have drawn.
     static let webDrawMax: TimeInterval = 1
     static let captureEvery: TimeInterval = 0.3
+    /// A tap older than this when the page is back is dropped: a late jump would surprise.
+    static let tapWait: TimeInterval = 10
     static let captureRetry: TimeInterval = 0.1
     /// Past this share of the width (or on a flick) the edge swipe goes back (D4).
     static let commitFraction: CGFloat = 0.5
@@ -278,6 +289,8 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     private var sheetHost: UIHostingController<AnyView>?
     /// The native quick-add sheet (native-quick-add-ios).
     let quickAdd: QuickAddSurface
+    /// The quick sheet of a task over a native list on a phone (native-task-sheet).
+    let taskSheet = TaskSheetSurface()
     /// The tablet's sidebar (native-tablet-ios D2).
     let sidebar = SidebarSurface()
     private let tabletUi = TabletUi()
@@ -321,6 +334,10 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     private var coldRoute: String?
     /// Whether a launch opens the screen on top, as the web app last said; nil when it did not say.
     private var topLaunch: Bool?
+    /// The page is new and its chrome, which answers the bar's taps, is not up yet.
+    private var chromeDue = false
+    /// The last tap on the bar while there was no page to take it, for the page's chrome.
+    private var waitingTap: (name: String, args: ContractRaw?, at: CFTimeInterval)?
     private var lastCapture: CFTimeInterval = 0
     private var animator: UIViewPropertyAnimator?
     /// A push waiting for its page to be drawn.
@@ -368,6 +385,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         self.layer = ListLayer()
         self.quickAdd = QuickAddSurface()
         super.init()
+        layer.onSearch = { [weak self] in self?.tab(.search, hold: false) }
         view.onTouchDown = { [weak self] in self?.capture(force: false) }
         view.onLayout = { [weak self] in self?.laidOut() }
         view.onPress = { [weak self] in self?.forward($0) ?? false }
@@ -397,8 +415,11 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         list.view.isHidden = true
         listHost = list
         view.list = list.view
-        let sheet = UIHostingController(rootView: AnyView(ProvideKit(model: kit) { [quickAdd] in
-            QuickAddSheet(surface: quickAdd)
+        let sheet = UIHostingController(rootView: AnyView(ProvideKit(model: kit) { [quickAdd, taskSheet] in
+            ZStack {
+                QuickAddSheet(surface: quickAdd)
+                TaskSheetView(surface: taskSheet)
+            }
         }))
         sheet.view.backgroundColor = .clear
         sheet.view.isHidden = true
@@ -414,7 +435,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         sidebar.attach(channel)
         sidebar.changed = { [weak self] in self?.update() }
         // A pick in the drawer closes it.
-        sidebar.opening = { [weak self] _ in self?.capture(force: true); self?.closeDrawer() }
+        sidebar.opening = { [weak self] _ in self?.waitingTap = nil; self?.capture(force: true); self?.closeDrawer() }
         let rail = UIHostingController(rootView: AnyView(ProvideKit(model: kit) { [ui] in
             FrameTabletRail(ui: ui, onMenu: { [weak self] in self?.openDrawer() }, onTap: { [weak self] in self?.tab($0, hold: false) }, onAdd: { [weak self] in self?.add() },
                             onItem: { [weak self] in self?.item($0) })
@@ -431,11 +452,9 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
             if self.view.drawerOpen { self.closeDrawer() } else { self.back() }
         }
         quickAdd.attach(channel)
-        quickAdd.changed = { [weak self] in
-            guard let self else { return }
-            self.sheetHost?.view.isHidden = !self.quickAdd.shown
-            self.showChrome()
-        }
+        quickAdd.changed = { [weak self] in self?.sheetChanged() }
+        taskSheet.attach(channel)
+        taskSheet.changed = { [weak self] in self?.sheetChanged() }
         quickAdd.fallback = { [weak self] in self?.intent("open-quick-add") }
         wire(today)
         listen()
@@ -461,7 +480,10 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
             self.chrome = c
             // A web app that says nothing of `projects` is from before calm-mobile: its bar ends with Search.
             self.ui.projects = c.projects == true
+            if self.layer.projects != self.ui.projects { self.layer.projects = self.ui.projects }
             self.showChrome()
+            self.chromeDue = false
+            self.sendWaitingTap()
         }
         channel.on("navigated") { [weak self] d in
             guard let self, let n = Self.read(d, ShellNavigated.self) else { return }
@@ -476,14 +498,22 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         for name in ["locked", "signed-out"] {
             channel.on(name) { [weak self] _ in
                 guard let self else { return }
+                self.waitingTap = nil
                 self.forgetPictures()
                 self.cold.forget()
                 self.endColdStart()
                 self.coldList = nil
                 self.quickAdd.forget()
+                self.taskSheet.close()
                 self.showToday()
             }
         }
+    }
+
+    /// A sheet opened or closed: its layer shows while one is open, and the bar hides under it.
+    private func sheetChanged() {
+        sheetHost?.view.isHidden = !(quickAdd.shown || taskSheet.shown)
+        showChrome()
     }
 
     /// A native list's callbacks into the frame.
@@ -495,7 +525,11 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
             // Every tenth view is kept too, so a crash does not lose the day.
             if s === self.layer.current && s.views % Self.keepEvery == 0 && self.listShown { self.keepToday() }
         }
-        s.leaving = { [weak self] in self?.capture(force: true) }
+        s.leaving = { [weak self] in
+            // The row opened is the later wish.
+            self?.waitingTap = nil
+            self?.capture(force: true)
+        }
         // In the detail pane a second task takes the first one's place (native-tablet-ios D3).
         s.replacing = { [weak self] in
             guard let self, self.detail, let top = self.stack.top else { return false }
@@ -505,6 +539,11 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         s.addWanted = { [weak self, weak s] section in
             guard let self, let s, self.channel.connected else { return }
             self.quickAdd.open(route: s.route ?? "/today", section: section)
+        }
+        // A task row's quick sheet, on a phone only: a tablet opens the task in its panel.
+        s.sheetWanted = { [weak self, weak s] r in
+            guard let self, let s, !self.tablet, self.channel.connected, !self.quickAdd.shown else { return false }
+            return self.taskSheet.open(id: r.id, route: r.route, send: { [weak s] in s?.send($0) }, open: { [weak s] in s?.open($0) })
         }
         // The list's own page (its note, its completed tasks in full) shows over it until the route changes.
         s.pageWanted = { [weak self, weak s] in
@@ -557,6 +596,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         settle()
         stack.clear()
         loaded = false
+        chromeDue = true
         lastFrame = nil
     }
 
@@ -564,6 +604,8 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     func serverPage(_ on: Bool) {
         guard onServerPage != on else { return }
         onServerPage = on
+        // A launch's native list waits for the page's shell; a page without one never sends it (#3527).
+        if !on { coldList = nil }
         update()
     }
 
@@ -587,7 +629,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
             _ = later(Double(Tokens.Duration.emphasis) / 1000) { [weak self] in self?.captureSoon() }
         }
         follow(now)
-        if now { quickAdd.warm() } else { quickAdd.close() }
+        if now { quickAdd.warm() } else { quickAdd.close(); taskSheet.close() }
         showChrome()
         showToday()
         sendFrame(force: changed || force)
@@ -613,11 +655,13 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         }
     }
 
-    /// A key a native view left, on a tablet: the web app's shortcuts get it as a browser's keydown,
-    /// so the registry stays the one list of shortcuts (D4). A native field being typed in (the quick-add line, a search) keeps its keys: a press the frame
-    /// took here would never reach the text system, and a hardware keyboard would type nothing.
+    /// A key no view took, on a tablet: the web app's shortcuts get it as a browser's keydown, so the
+    /// registry stays the one list of shortcuts (D4). A press the frame takes here never reaches the
+    /// text system, so a field being typed in keeps its keys (#3623): a native one (the quick-add
+    /// line), and any while the page has the keyboard (its search, a task's title), since the page
+    /// then gets its keys from WebKit itself.
     private func forward(_ press: UIPress) -> Bool {
-        guard tablet, channel.connected, !quickAdd.shown, !Self.nativeTyping(in: view, page: webView) else { return false }
+        guard tablet, channel.connected, !quickAdd.shown, !Self.typing(in: view, page: webView) else { return false }
         guard let key = press.key, let name = Self.keyName(key) else { return false }
         let m = key.modifierFlags
         let init_: [String: Any] = ["key": name, "bubbles": true, "cancelable": true,
@@ -628,11 +672,16 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         return true
     }
 
-    /// Whether the first responder is a native text field in `root` (not the page's own).
-    static func nativeTyping(in root: UIView, page: UIView) -> Bool {
-        if root === page { return false }
-        if root.isFirstResponder { return root is UIKeyInput }
-        return root.subviews.contains { nativeTyping(in: $0, page: page) }
+    /// Whether a field in `root` has the keyboard: a native text field, or the page (`page`) itself.
+    static func typing(in root: UIView, page: UIView) -> Bool {
+        guard let r = firstResponder(in: root) else { return false }
+        return r is UIKeyInput || r.isDescendant(of: page)
+    }
+
+    private static func firstResponder(in v: UIView) -> UIView? {
+        if v.isFirstResponder { return v }
+        for s in v.subviews { if let r = firstResponder(in: s) { return r } }
+        return nil
     }
 
     /// The browser's `key` for a hardware key, or nil for one the page has no use for.
@@ -732,7 +781,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     }
 
     private func showChrome() {
-        ui.shown = hosted && !tablet && chrome.shown && !quickAdd.shown
+        ui.shown = hosted && !tablet && chrome.shown && !quickAdd.shown && !taskSheet.shown
         ui.minimised = chrome.minimised
         ui.add = chrome.add
         host?.view.isHidden = !ui.shown
@@ -891,16 +940,17 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
 
     /// A tap or a hold on a tab: the web app's own tab does what it does (`tab`).
     func tab(_ t: ShellTab, hold: Bool) {
-        capture(force: true)
-        guard channel.connected, let args = try? ContractRaw(encoding: ShellTabPress(tab: t, hold: hold ? true : nil)) else { return }
-        channel.intent("tab", args: args) { _ in }
+        // Search focuses the page's field: the page takes the keyboard first, so a hardware keyboard
+        // types there even though the tap was on the rail, not in the page (#3623).
+        if t == .search && tablet { webView.becomeFirstResponder() }
+        guard let args = try? ContractRaw(encoding: ShellTabPress(tab: t, hold: hold ? true : nil)) else { return }
+        intent("tab", args: args)
     }
 
     /// A tap on a place that is not a built-in tab (tab-bar-places D6): the web app opens it (`item`).
     func item(_ id: String) {
-        capture(force: true)
-        guard channel.connected, let args = try? ContractRaw(encoding: ShellBarPress(id: id)) else { return }
-        channel.intent("item", args: args) { _ in }
+        guard let args = try? ContractRaw(encoding: ShellBarPress(id: id)) else { return }
+        intent("item", args: args)
     }
 
     /// The add button: the native sheet over the screen where it adds a task, else the web app's own (D4).
@@ -916,10 +966,22 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         quickAdd.open(route: "/")
     }
 
-    private func intent(_ name: String) {
+    /// Hands the page what the bar asked for. While the page opens again (iOS ended it in the
+    /// background) the last tap waits for its chrome: sent earlier, the page would refuse it (#3746).
+    private func intent(_ name: String, args: ContractRaw? = nil) {
         capture(force: true)
-        guard channel.connected else { return }
-        channel.intent(name) { _ in }
+        guard channel.connected, !chromeDue else {
+            waitingTap = (name, args, CACurrentMediaTime())
+            return
+        }
+        waitingTap = nil
+        channel.intent(name, args: args) { _ in }
+    }
+
+    private func sendWaitingTap() {
+        guard let tap = waitingTap else { return }
+        waitingTap = nil
+        if CACurrentMediaTime() - tap.at < Self.tapWait { channel.intent(tap.name, args: tap.args) { _ in } }
     }
 
     // MARK: - Moving between screens
@@ -1024,7 +1086,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     var canGoBack: Bool { hosted && stack.below != nil }
 
     func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
-        hosted && !tablet && !coldShown && !quickAdd.shown
+        hosted && !tablet && !coldShown && !quickAdd.shown && !taskSheet.shown
     }
 
     @objc private func edgePan(_ g: UIScreenEdgePanGestureRecognizer) {
@@ -1269,6 +1331,10 @@ final class ListLayer: ObservableObject {
     @Published var insets = EdgeInsets()
     /// The tablet layout: the rail has the menu, so the list's header leaves its own out.
     @Published var tablet = false
+    /// The web app's bar ends with Projects (calm-mobile D2); an older one's ends with Search.
+    @Published var projects = true
+    /// Search, from a phone list's header (#3793): the web app's own Search tab.
+    var onSearch: (() -> Void)?
 }
 
 /// The layer's content: the current list's screen, keyed by its surface, so each list keeps its own scroll.
@@ -1278,7 +1344,9 @@ struct ListLayerView: View {
 
     var body: some View {
         if let s = layer.current {
-            ListScreen(surface: s, bottom: bottom, drawer: !layer.tablet).id(ObjectIdentifier(s))
+            // Search beside the menu on a phone (#3793): a tablet's rail has it, and an older web app's bar.
+            ListScreen(surface: s, bottom: bottom, drawer: !layer.tablet,
+                       search: layer.tablet || !layer.projects ? nil : layer.onSearch).id(ObjectIdentifier(s))
                 .modifier(RoomForRail(insets: layer.insets))
         }
     }

@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/OpenTodoApp/opentodo/internal/audit"
+	"github.com/OpenTodoApp/opentodo/internal/auth"
 	"github.com/OpenTodoApp/opentodo/internal/calfeed"
 	"github.com/OpenTodoApp/opentodo/internal/calsync"
 	"github.com/OpenTodoApp/opentodo/internal/freetime"
@@ -332,6 +333,12 @@ func (s *Server) handleCalendarEvents(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		s.internal(w, err)
 		return
+	}
+	if auth.FullAccess(tokenFrom(r.Context()).Scope) {
+		if err := s.calWorker.Store.AddGuests(r.Context(), reader, events); err != nil {
+			s.internal(w, err)
+			return
+		}
 	}
 	subs, own := []calfeed.Subscription{}, 0
 	if feeds {

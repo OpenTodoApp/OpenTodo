@@ -229,7 +229,25 @@ describe('the quiet checklist', () => {
     const done = [...section(container).querySelectorAll('li')].filter((li) => li.querySelector('button[aria-pressed="true"]'))
     expect(done).toHaveLength(2)
     for (const li of done) expect(li.querySelectorAll('button')[1].className).toMatch(/text-faint line-through/)
+    // The done ones fold into one line under the open ones until Show (#3805).
+    for (const li of done) expect(li.hidden).toBe(true)
+    const line = section(container).querySelector<HTMLElement>('[data-subtasks-done]')!
+    expect(visibleText(line)).toContain('2 completed')
+    await click(line.querySelector('button')!)
+    await waitFor(() => done.every((li) => !li.hidden), 'the done ones shown')
+    expect(visibleText(section(container).querySelector('[data-subtasks-done]')!)).toBe('Hide completed')
     expect(section(container).querySelector<HTMLTextAreaElement>('textarea[aria-label="Add subtask"]')!.placeholder).toBe('Add a subtask')
+    await unmount()
+  })
+
+  it('a subtask ticked here stays in view; the folded line counts the others (#3805)', async () => {
+    const { container, unmount } = await open(await five())
+    await waitFor(() => section(container).textContent!.includes('2 of 5'))
+    await click(section(container).querySelector<HTMLButtonElement>('button[aria-label="Complete Prime"]')!)
+    await waitFor(() => section(container).textContent!.includes('3 of 5'))
+    const prime = section(container).querySelector<HTMLElement>('li:has(button[aria-label="Reopen Prime"])')!
+    expect(prime.hidden).toBe(false)
+    expect(visibleText(section(container).querySelector('[data-subtasks-done]')!)).toContain('2 completed')
     await unmount()
   })
 

@@ -1,3 +1,4 @@
+import type { PersonInput } from './personActions'
 import type { HabitMessage, HabitPartnerMode, HabitPartners } from './habitPartners'
 import { errorMessage } from './i18n/errors'
 import { t } from './i18n/catalog'
@@ -30,6 +31,9 @@ import type {
 import { createSignal } from './store'
 
 export { FileReadError } from './http'
+
+/** The address book to read: a connected account's, or one with an app password (people-address-book). */
+export type AddressBook = { connection_id: string } | { server_url: string; username: string; password: string }
 
 export class ApiError extends Error {
   /** The server's own message (English, a machine contract). */
@@ -65,7 +69,7 @@ export interface MapResult {
 }
 
 /** The owner's map switch and providers; `locked` names fields set by an OPENTODO_MAPS* variable. */
-/** The search service to credit beside its results (Geoapify's free plan asks for it). */
+/** The search service to credit beside its results, after OpenStreetMap (Geoapify's free plan asks for it). */
 export interface MapAttribution {
   name: string
   url: string
@@ -239,8 +243,8 @@ function uploadAttachmentContent(id: string, blob: Blob, onProgress?: (fraction:
 
 /**
  * The whole server as one backup archive (OpenSpec `multi-tenant-host`: a hosted
- * owner takes their data away). A stale session is confirmed first, as for any
- * sensitive request.
+ * owner takes their data away; `backups`: a self-hosted owner downloads a
+ * backup). A stale session is confirmed first, as for any sensitive request.
  */
 async function downloadServerArchive(retried = false): Promise<{ blob: Blob; filename: string }> {
   const res = await fetchWithTimeout('/api/v1/export/archive', { credentials: 'same-origin', timeoutMs: timeouts.transfer })
@@ -253,7 +257,10 @@ async function downloadServerArchive(retried = false): Promise<{ blob: Blob; fil
     }
   }
   const name = /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') ?? '')?.[1] ?? 'opentodo-archive.tar.gz'
-  return { blob: await res.blob(), filename: name }
+  const blob = await res.blob()
+  // An archive is never empty: an answer without a body is no backup, so nothing is saved.
+  if (blob.size === 0) throw new NetworkError()
+  return { blob, filename: name }
 }
 
 /**
@@ -452,6 +459,8 @@ export const api = {
   /** The user's own "Allow AI assistants to make changes" switch. */
   getAgentAccess: () => request<AgentAccess>('GET', '/api/v1/me/agent-access'),
   setAgentAccess: (allowWrites: boolean) => request<AgentAccess>('PUT', '/api/v1/me/agent-access', { allow_writes: allowWrites }),
+  /** The user's own "Let AI apps see my people" switch (people D8). */
+  setAgentPeople: (allowPeople: boolean) => request<AgentAccess>('PUT', '/api/v1/me/agent-access', { allow_people: allowPeople }),
   listAgents: () => request<{ agents: import('./types').AgentAccount[] }>('GET', '/api/v1/agents'),
   createAgent: (name: string) => request<import('./types').AgentAccount>('POST', '/api/v1/agents', { name }),
   renameAgent: (id: string, name: string) => request<import('./types').AgentAccount>('PATCH', `/api/v1/agents/${encodeURIComponent(id)}`, { name }),
@@ -661,6 +670,7 @@ export const api = {
   patchCalendarConnection: (id: string, body: CalendarConnectionPatch) =>
     request<{ connection: CalendarConnection }>('PATCH', `/api/v1/calendar-sync/connections/${encodeURIComponent(id)}`, body),
   deleteCalendarConnection: (id: string) => request<void>('DELETE', `/api/v1/calendar-sync/connections/${encodeURIComponent(id)}`),
+  readContacts: (from: AddressBook) => request<{ contacts: PersonInput[] }>('POST', '/api/v1/people/contacts', from),
   syncCalendarConnection: (id: string) =>
     request<{ ok: boolean; reason?: string; run?: CalendarSyncRun; connection: CalendarConnection }>('POST', `/api/v1/calendar-sync/connections/${encodeURIComponent(id)}/sync`),
   startGoogleCalendar: (connectionId?: string) =>
@@ -676,6 +686,8 @@ export const api = {
     request<{ results: MapResult[]; attribution?: MapAttribution }>('GET', `/api/v1/maps/search?q=${encodeURIComponent(q)}&lang=${encodeURIComponent(lang)}&limit=5${near ? `&near=${near.lat.toFixed(2)},${near.lon.toFixed(2)}` : ''}`),
   mapReverse: (lat: number, lon: number, lang: string) =>
     request<{ result: MapResult | null }>('GET', `/api/v1/maps/reverse?lat=${lat}&lon=${lon}&lang=${encodeURIComponent(lang)}`),
+  /** The map style the app loads (task-locations), fetched once to try the owner's provider (settings-see-and-try D6). */
+  mapStyle: () => request<unknown>('GET', '/api/v1/maps/style'),
   getMapsSetting: () => request<MapsSetting>('GET', '/api/v1/settings/maps'),
   putMapsSetting: (s: { enabled: boolean; tiles_url?: string; geocoder_url?: string; geocoder?: 'photon' | 'geoapify'; geocoder_key?: string }) => request<MapsSetting>('PUT', '/api/v1/settings/maps', s),
   /** Automation rules (automation-rules): the server's state, run log and switches; the rules themselves sync. */

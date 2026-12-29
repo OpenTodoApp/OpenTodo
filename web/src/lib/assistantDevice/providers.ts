@@ -109,8 +109,14 @@ export function statusError(status: number, body = '', provider = ''): ProviderE
   }
   if (status === 429) return new ProviderError('provider_rate_limited', 'the provider is rate limiting requests; try again in a moment', status, type)
   if (status >= 500) return new ProviderError('provider_error', 'the provider had a problem; try again in a moment', status, type)
-  return new ProviderError('provider_error', `the provider refused the request (HTTP ${status})`, status, type, refusedParam(status, body))
+  const refused = refusedParam(status, body)
+  // A refusal that names a parameter says which (#3768), never with the provider's message.
+  const param = PARAM_NAME.test(refused.param) ? ` (parameter ${refused.param})` : ''
+  return new ProviderError('provider_error', `the provider refused the request (HTTP ${status})${param}`, status, type, refused)
 }
+
+/** A refused parameter's name as it is repeated (paramName in Go). */
+const PARAM_NAME = /^[A-Za-z0-9_.[\]]{1,64}$/
 
 /** Up to MAX_ERROR_BODY bytes of an error answer, as text. */
 async function errorBody(res: Response): Promise<string> {
@@ -368,13 +374,15 @@ export function chatProvider(setup: DeviceSetup, f: Fetch = fetch): Provider {
       // model's default reasoning effort (#2045), or max_tokens (Azure OpenAI's reasoning models, #2087).
       let effortNone = false
       let completionTokens = setup.provider === 'openai'
+      // Left out once a gateway refused it (#3768); the answer then has no token counts.
+      let noUsage = false
       return {
         setTools(list) { tools = toolsOf(list) },
         async next(onText, signal) {
           const headers: Record<string, string> = {}
           if (setup.key) headers.authorization = `Bearer ${setup.key}`
           const send = () => {
-            const body: Record<string, unknown> = { model: setup.model, messages, stream: true, stream_options: { include_usage: true } }
+            const body: Record<string, unknown> = { model: setup.model, messages, stream: true, ...(noUsage ? {} : { stream_options: { include_usage: true } }) }
             if (tools.length) { body.tools = tools; body.tool_choice = 'auto' }
             if (effortNone) body.reasoning_effort = 'none'
             body[completionTokens ? 'max_completion_tokens' : 'max_tokens'] = req.maxTokens
@@ -385,6 +393,7 @@ export function chatProvider(setup: DeviceSetup, f: Fetch = fetch): Provider {
             if (param === 'reasoning_effort' && !effortNone && tools.length) effortNone = true
             // Only an unsupported max_tokens: invalid_value (a limit too large) is reported as is.
             else if (param === 'max_tokens' && code === 'unsupported_parameter' && !completionTokens && req.maxTokens) completionTokens = true
+            else if (param.startsWith('stream_options') && !noUsage) noUsage = true
             else throw err
             return send().catch(askAgain)
           }

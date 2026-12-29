@@ -8,6 +8,7 @@ import (
 	"github.com/OpenTodoApp/opentodo/internal/audit"
 	"github.com/OpenTodoApp/opentodo/internal/calfeed"
 	"github.com/OpenTodoApp/opentodo/internal/calsync"
+	"github.com/OpenTodoApp/opentodo/internal/persons"
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 )
 
@@ -23,9 +24,15 @@ func (e calendarEventEditor) Events(ctx context.Context, c agenttools.Caller, fr
 	if !feeds && !managed {
 		return out, nil
 	}
-	rows, err := e.s.calWorker.Store.EventsOf(ctx, calfeed.Reader{UserID: c.UserID, Workspaces: opsync.ReachWorkspaces(ctx)}, from, to, feeds, managed)
+	reader := calfeed.Reader{UserID: c.UserID, Workspaces: opsync.ReachWorkspaces(ctx)}
+	rows, err := e.s.calWorker.Store.EventsOf(ctx, reader, from, to, feeds, managed)
 	if err != nil {
 		return nil, err
+	}
+	if c.SeesPeople() { // the guests stay here: the tool names saved people only (people-in-meetings D5)
+		if err := e.s.calWorker.Store.AddGuests(ctx, reader, rows); err != nil {
+			return nil, err
+		}
 	}
 	if _, err := e.s.decorateManaged(ctx, c.UserID, rows, managed); err != nil {
 		return nil, err
@@ -53,6 +60,9 @@ func eventItem(r *calfeed.EventRow, assistants map[string]bool) agenttools.Event
 		Start:     agenttools.EventTime{Date: r.Start.Date, Time: r.Start.Time, TZ: r.Start.TZ},
 		End:       agenttools.EventTime{Date: r.End.Date, Time: r.End.Time, TZ: r.End.TZ},
 		Untrusted: agenttools.EventText{Summary: r.Summary, Location: r.Location}}
+	for _, g := range r.Guests {
+		it.Guests = append(it.Guests, persons.Guest(g))
+	}
 	if r.Ref != nil && r.Access != nil {
 		it.ConnectionID = r.Ref.ConnectionID
 		acc := agenttools.EventAccess{Update: r.Access.Update, Reason: r.Access.Reason}

@@ -102,6 +102,8 @@ export const SETTINGS_COPY = {
       objectives: { label: msg('Objectives'), description: msg('Pin up to five quarterly and weekly objectives in Plan and the weekly review.') },
       // Goals (OpenSpec change goals): synced user_prefs.goals, off by default; off hides the space and trackers, never a goal.
       goals: { label: msg('Goals'), description: msg('Dated targets with progress derived from habits, projects, labels or a metric.') },
+      // People (OpenSpec change people): synced user_prefs.people, off by default; off never deletes a person.
+      people: { label: msg('People'), description: msg('The people in your life, and what is open with each of them.') },
       energy: { label: msg('Energy levels'), description: msg('Mark tasks Deep, Medium or Low and filter by the energy they need.') },
       billing: { label: msg('Billing'), description: msg('Mark tasks billable and write the text for the invoice.') },
       snippets: { label: msg('Billing snippets'), description: msg('Lines to reuse in billing texts, one per line.') },
@@ -430,6 +432,8 @@ export const SETTINGS_COPY = {
       // A native shell's rows (native-shells): no push service, the app schedules reminders.
       shell: { label: msg('Notifications through the app'), description: msg('Reminders are scheduled on this phone and shown without a push service.') },
       shellTitles: { label: msg('Include task titles'), description: msg('Off: reminders read "Reminder" until you open the app. Never with encryption.') },
+      // android-reminders-alarm-clock (#3661): every reminder armed as an alarm clock, for phones that hold reminders back.
+      shellOnTime: { label: msg('Ring on time'), description: msg('For phones that hold reminders back. Android lists them as alarms.') },
       // shell-push: the Android app as a push subscriber through the user's UnifiedPush app.
       shellPush: { label: msg('Deliver instantly through UnifiedPush') },
     },
@@ -581,7 +585,7 @@ export const SETTINGS_COPY = {
     learnMore: 'settings/capture',
     rows: {
       bookmarklet: { label: msg('Bookmarklet'), description: msg('Drag <strong>Add to OpenTodo</strong> to your bookmarks bar, then click it on any page.') },
-      extension: { label: msg('Browser extension'), description: msg('For Chromium and Firefox, in the repository under {path}.') },
+      extension: { label: msg('Browser extension'), description: msg('For Firefox, and for Chrome, Edge, Brave and other Chromium browsers.') },
       outlook: { label: msg('Outlook'), description: msg("Make an email a task. Download this server's add-in, then add it in Outlook from a file.") },
       outlookHttp: { label: msg('Outlook'), description: msg('Outlook loads add-ins only from https. Open OpenTodo over https to download it.') },
       phone: { label: msg('On a phone'), description: msg("Install the app and use your phone's share menu.") },
@@ -728,6 +732,18 @@ export const SETTINGS_COPY = {
     learnMore: 'settings/priorities',
     notices: {
       tooLong: msg('At most {n} characters'),
+    },
+  },
+  // Settings → Integrations → Your apps (your-apps): the other apps of the family, synced user_prefs.
+  'your-apps': {
+    title: msg('Your apps'),
+    icon: 'blocks',
+    description: msg('Apps you connect to OpenTodo add themselves here.'),
+    learnMore: 'settings/your-apps',
+    notices: {
+      invalid: msg('Use a web address, like https://read.example.com'),
+      duplicate: msg('Already on the list'),
+      full: msg('At most {n} apps'),
     },
   },
   // Settings → Integrations → Links to other apps (app-links): the person's schemes, synced user_prefs.
@@ -1041,6 +1057,15 @@ export const SETTINGS_COPY = {
       encryption: { label: msg('Encryption') },
     },
     notices: { offline: msg('Offline: backups run on the server; the status below is the last one fetched.') },
+  },
+  // Download a backup (backups "Download a backup from the browser"): the archive of a self-hosted server.
+  'backup-download': {
+    title: msg('Download a backup'),
+    icon: 'download',
+    description: msg('The whole server as it is now, in one file you can restore here or on another server.'),
+    learnMore: 'settings/backups',
+    rows: { archive: { label: msg('Server archive'), description: msg('Every account, task, note, file and setting, with all sign-in data. Keep it private.') } },
+    notices: { offline: msg('You are offline. The download needs a connection to the server.') },
   },
   // Database storage (op-log-compaction D7): the database file and the notes compaction job.
   'database-storage': {

@@ -15,6 +15,7 @@ import { memberName, useMe } from '../lib/sharing'
 import { useMembershipMap } from '../lib/localData'
 import { Avatar, Button, ErrorText, IconButton, Textarea } from '../ui'
 import { RelativeTime } from './task-detail/RelativeTime'
+import { Markdown } from './Markdown'
 import { flatten, useNotePresence, useSharedProject } from './notePresenceView'
 import type { PresentClient } from '../lib/notePresence'
 
@@ -200,7 +201,7 @@ function ThreadView({ noteId, thread, active, onShow }: { noteId: string; thread
           <Avatar id={c.author_id} name={fullName(c.author_id)} size="xs" />
           <span className="text-meta font-medium">{name(c.author_id)}</span>
           <RelativeTime ts={c.created_at} className="text-meta text-faint" />
-          <p className="note-thread__body">{c.body}</p>
+          <Markdown source={c.body} className="note-thread__body user-text" />
         </div>
       ))}
       {replying

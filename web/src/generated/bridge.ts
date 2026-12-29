@@ -166,6 +166,8 @@ export interface ShellTaskIntent {
   view?: string
   /** `layout`: the layout to save (`board`, `timeline`, `calendar`) for the project `route` names. */
   layout?: string
+  /** `rename`: the task's new title (native-task-sheet D2). */
+  title?: string
 }
 
 /** The `undo` intent: the token an intent's answer gave. */
@@ -180,6 +182,8 @@ export interface ShellRowAction {
   icon?: string
   destructive?: boolean
   task: ShellTaskIntent
+  /** The pick that holds now, marked in a choice of picks (the task sheet's When, native-task-sheet D1). */
+  selected?: boolean
 }
 
 /** One of a row's facts, in the phone row's order (when, deadline, subtasks, repeat, project, labels; then start, estimate, energy, assignee and origin for a shell that lists `row-details`): its words, their tone, and a project's colour. */
@@ -203,6 +207,8 @@ export interface ShellRowView {
   fold?: ShellRowFold
   facts: ShellRowFact[]
   detailed?: boolean
+  /** The account shows task titles in full (full-task-titles): the title wraps onto as many lines as it takes. Absent: two lines and an ellipsis. */
+  fullTitle?: boolean
   notes?: string
   actions: ShellRowAction[]
   route: string
@@ -363,7 +369,19 @@ export interface ShellSidebarView {
   selected?: string
   menu: ShellSidebarEntry[]
   locked?: boolean
+  /** The sync status, as the web sidebar shows it above its footer (sync-indicator-attention), only while the sync needs attention. Absent: the sync is healthy. */
+  status?: ShellSidebarStatus
 }
+
+/** The native sidebar's sync line (native-sidebar-sync): how much it needs the person, its words ("Offline · 2 pending", "Sync error"), and the sentence a screen reader reads (the words and the detail). A tap asks the page to sync now. */
+export interface ShellSidebarStatus {
+  severity: ShellSyncSeverity
+  text: string
+  a11y: string
+}
+
+/** How much a sync status needs the person: a warning goes away on its own (offline, a stale sync), an error waits for them (sign in, unlock, a refused change). */
+export type ShellSyncSeverity = "warning" | "error"
 
 /** The `find` query (app-intents-engine D1): open tasks whose title holds `text`, in a project whose name holds `project`, due on `due`. Each part is optional; none finds nothing. */
 export interface ShellFindQuery {
@@ -505,6 +523,45 @@ export interface ShellFrameSetting {
   on: boolean
 }
 
+/** Which task the `task-sheet` view gives (native-task-sheet D1). */
+export interface ShellTaskRef {
+  id: string
+}
+
+/** A row of the task sheet: its words, its value, a project's colour, and either the action it opens or the choices it offers (Priority). */
+export interface ShellTaskSheetRow {
+  id: string
+  label: string
+  value: string
+  color?: string
+  action?: ShellRowAction
+  choices?: ShellRowAction[]
+}
+
+/** The task sheet's own words, in the person's language. */
+export interface ShellTaskSheetWords {
+  when: string
+  details: string
+  /** The title field's name, read out. */
+  title: string
+  /** The button that ends editing the title. */
+  done: string
+}
+
+/** The task sheet a native row opens on a phone (native-task-sheet D1): the title, When with its words and picks (the current one `selected`) and Choose… (the web date sheet), rows such as Project and Priority, and the task page's route for All details. `readOnly`: no picks, rows or renaming. */
+export interface ShellTaskSheet {
+  id: string
+  title: string
+  done: boolean
+  readOnly?: boolean
+  route: string
+  when: string
+  picks: ShellRowAction[]
+  choose?: ShellRowAction
+  rows: ShellTaskSheetRow[]
+  words: ShellTaskSheetWords
+}
+
 // files: Files made in the page and saved by the shell (shell-repairs D2).
 
 /** One chunk of a file: the shell appends the decoded chunks of one id and answers `more` until the last. */
@@ -617,6 +674,8 @@ export interface ShellReminder {
   urgent?: true
   /** Only while the account's Reminder sound is off, never on an urgent reminder: the shell shows the notification without a sound (reminder-sound D3). */
   silent?: true
+  /** Only while this Android device's Ring on time is on, never on an urgent reminder: the shell arms it as an alarm clock, which phones that hold back exact alarms still fire, and shows it as an ordinary reminder (android-reminders-alarm-clock, GitHub issue #3661). */
+  onTime?: true
 }
 
 /** The argument of `scheduleReminders`: every reminder of the next 7 days, sorted by `fireAt`; the shell arms the first 500. */
@@ -712,6 +771,8 @@ export interface ShellTheme {
   typeface: ShellTypeface
   listSize?: number
   titleWeight?: number
+  /** The text size this device picked in Settings → Appearance (1.125, 1.25 or 1.5), which overrides the system's Dynamic Type or font scale. Absent when the device follows the system's size. */
+  textScale?: number
 }
 
 /** The side the account forces; absent when the system's appearance decides. */
@@ -881,6 +942,7 @@ export interface ChannelViews {
   "list": { args: ShellListRef; data: ShellListView }
   "sidebar": { args: undefined; data: ShellSidebarView }
   "quick-add": { args: ShellQuickAddLine; data: ShellQuickAddPreview }
+  "task-sheet": { args: ShellTaskRef; data: ShellTaskSheet }
   "find": { args: ShellFindQuery; data: ShellFound }
 }
 
@@ -958,6 +1020,8 @@ export const SINCE = {
   ShellSidebarEntry: 1,
   ShellSidebarGroup: 1,
   ShellSidebarView: 1,
+  ShellSidebarStatus: 3,
+  ShellSyncSeverity: 3,
   ShellFindQuery: 1,
   ShellFoundTask: 1,
   ShellFound: 1,
@@ -976,6 +1040,10 @@ export const SINCE = {
   ShellQuickAdd: 1,
   ShellShortcut: 1,
   ShellFrameSetting: 1,
+  ShellTaskRef: 3,
+  ShellTaskSheetRow: 3,
+  ShellTaskSheetWords: 3,
+  ShellTaskSheet: 3,
   ShellFileChunk: 0,
   ShellFocusState: 0,
   ShellFocusMode: 0,

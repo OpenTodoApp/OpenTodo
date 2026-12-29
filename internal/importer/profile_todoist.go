@@ -236,7 +236,8 @@ func todoistTaskFields(row *Row, get func(string) string, ref time.Time, loc *ti
 		case err != nil:
 			row.warn("date %q not understood; imported without a due date", text)
 		case rule != "":
-			row.Recurrence = rule
+			// A yearly rule on a fixed day comes with its next date (#3738).
+			row.Recurrence, row.Due = rule, due
 		default:
 			row.Due = due
 		}

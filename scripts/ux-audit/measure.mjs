@@ -352,6 +352,8 @@ export function crowdedControls([rootSel, gap]) {
     for (const [line, y, lr] of lines) {
       if (line === el || line.contains(el) && (y === lr.top ? r.top - y >= gap : y - r.bottom >= gap)) continue
       if (el.contains(line)) continue
+      // A row that is itself the control (a whole-row link in a divided list, settings-see-and-try D3) meets its neighbour's divider by design.
+      if (line.parentElement === el.parentElement && line.parentElement) continue
       if (r.right <= lr.left || r.left >= lr.right) continue
       const away = r.bottom <= y ? y - r.bottom : r.top >= y ? r.top - y : -1
       if (away < gap) { out.push(`"${name(el)}" is ${away < 0 ? 'across' : `${Math.round(away)} px from`} a row divider (at least ${gap} px)`); break }

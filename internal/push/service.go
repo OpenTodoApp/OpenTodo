@@ -554,7 +554,8 @@ func (s *Service) eligible(ctx context.Context, d *dueReminder, quiet map[string
 	return true, false, nil
 }
 
-// keptTask reports whether t is a kept subtask, reading its ancestors.
+// keptTask reports whether t is a kept subtask, or under a task in the Trash,
+// reading its ancestors.
 func (s *Service) keptTask(ctx context.Context, uid string, t opsync.Entity) (bool, error) {
 	self := kept.Of(t)
 	if self.Completed || self.Deleted || self.ParentID == "" {
@@ -578,6 +579,13 @@ func (s *Service) keptTask(ctx context.Context, uid string, t opsync.Entity) (bo
 			break
 		}
 		id = row.ParentID
+	}
+	// Under a task in the Trash it is hidden as well, so it waits like a task in
+	// the Trash (subtask-reminders-follow-parent D5); a restore lets it fire.
+	for _, row := range chain {
+		if row.Deleted {
+			return true, nil
+		}
 	}
 	return kept.Is(self, func(id string) (kept.Task, bool) { x, ok := chain[id]; return x, ok }), nil
 }

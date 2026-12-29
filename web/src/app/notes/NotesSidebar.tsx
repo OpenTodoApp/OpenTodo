@@ -14,10 +14,7 @@ import { act } from '../actionError'
 import { NoteFavouriteMenu } from '../FavouritesGroup'
 import { navigate, type Route } from '../router'
 import { useFavourites } from '../useFavourites'
-import { openCollection } from './noteCollections'
-
-/** How many collections the space lists, the fullest first. */
-export const SIDEBAR_COLLECTIONS = 8
+import { noteCollections, openCollection } from './noteCollections'
 
 // A note without a title goes by its first line (notes-stream D6).
 const titleOf = (title: string | undefined, text?: string) => title?.trim() || firstLineOf(text ?? '') || t('Untitled note')
@@ -31,14 +28,7 @@ export function NotesSidebar({ route, collapsed }: { route: Route; collapsed: bo
     return favourites.filter((f): f is Extract<Favourite, { kind: 'note' }> => f.kind === 'note' && !shelved.has(f.id))
   }, [favourites, notes])
   const projects = useProjects()
-  const collections = useMemo(() => {
-    const count = new Map<string, number>()
-    for (const n of notes) if (!n.deleted_at && !n.shelved_at && n.project_id) count.set(n.project_id, (count.get(n.project_id) ?? 0) + 1)
-    return projects.filter((p) => !p.deleted_at && !p.archived && count.has(p.id))
-      .map((p) => ({ p, n: count.get(p.id) as number }))
-      .sort((a, b) => b.n - a.n || a.p.name.localeCompare(b.p.name))
-      .slice(0, SIDEBAR_COLLECTIONS)
-  }, [notes, projects])
+  const collections = useMemo(() => noteCollections(notes, projects), [notes, projects])
   const openId = route.view === 'notes' ? route.id : undefined
   // A moved row is drawn again in its new place: the keyboard focus stays on it.
   const refocus = useRef<string | null>(null)

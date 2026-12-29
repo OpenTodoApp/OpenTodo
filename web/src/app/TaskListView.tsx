@@ -4,10 +4,11 @@
 // and phone-lists D1), shared with the phone list; this file draws the header, the add
 // row, the rows (TaskRow) and the bodies for the list, the board and the timeline.
 import { TodayStrip } from './habits/TodayStrip'
+import { TodayPeopleSlot } from './people/TodayPeopleSlot'
 import { GoalTrackerStrip } from './goals/GoalTrackers'
 import { CloseDayRow } from './CloseDayRow'
 import { Suspense, useRef, type CSSProperties } from 'react'
-import { preloadable } from '../lib/lazy'
+import { lazy, preloadable } from '../lib/lazy'
 import { ProjectCalendarLayout } from './task-list/listExtras'
 import { t } from '../lib/i18n'
 import { flatRow, subProjectLead } from '../lib/listGroups'
@@ -40,6 +41,8 @@ import { TodayAgenda } from './calendar/TodayAgenda'
 import { UpcomingEventsNote } from './calendar/UpcomingAgenda'
 import { RoutinesInboxSlot } from './routines/InboxSlot'
 import { isReusable } from '../lib/reusable'
+// The project's notes under its tasks (project-notes-together D2): a chunk of its own, with the notes table.
+const ProjectNotesGroup = lazy(() => import('./ProjectNotesGroup'))
 
 
 
@@ -127,7 +130,7 @@ export function TaskListView({ route, userId, userRole }: { route: ListRoute; us
               )}
             </div>
           )}
-          {agenda.toggle && <TodayAgenda cal={agenda.cal} today={today} zone={m.zone} />}{m.todayHabits && <TodayStrip tasks={m.allTasks} projects={m.projects} today={today} />}{route.view === 'today' && <GoalTrackerStrip today={today} scope="today" />}
+          {agenda.toggle && <TodayAgenda cal={agenda.cal} today={today} zone={m.zone} />}{m.todayHabits && <TodayStrip tasks={m.allTasks} projects={m.projects} today={today} />}{route.view === 'today' && <><GoalTrackerStrip today={today} scope="today" /><TodayPeopleSlot today={today} /></>}
 
           <SelectionBar ids={ticked} onClear={selection.clear} menuOpen={actions.forTicked}
             onMenuOpenChange={actions.onOpenChange} startPicker={actions.picker} onDone={selectMode ? () => setSelectMode(false) : undefined} />
@@ -172,6 +175,7 @@ export function TaskListView({ route, userId, userRole }: { route: ListRoute; us
           {route.view === 'today' && <CloseDayRow />}{route.view === 'inbox' && <RoutinesInboxSlot />}
           {m.logbook && <LogbookMore total={m.logbook.total} limit={m.logbookLimit} onMore={() => m.setLogbookLimit((n) => n + LOGBOOK_PAGE)} />}
           {route.view === 'project' && !board && !timeline && m.projectEditable && <div className="mb-4"><AddSection projectId={route.id} layout="list" /></div>}
+          {route.view === 'project' && currentProject && !board && !timeline && <Suspense fallback={null}><ProjectNotesGroup project={currentProject} /></Suspense>}
           {route.view === 'inbox' && <div className="mb-4"><AddSection projectId={INBOX_HOME} layout="list" /></div>}
         </div>
       {ui.prompt && <CompleteParentPrompt parent={ui.prompt} onAccept={acceptPrompt} onDismiss={() => setPrompt(null)} />}

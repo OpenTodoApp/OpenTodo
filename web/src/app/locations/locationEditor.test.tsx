@@ -45,6 +45,9 @@ describe('LocationEditor', () => {
     expect(document.querySelector('[data-privacy-line]')!.textContent).toMatch(/map provider/)
     await type(field(), 'Piazza del Duomo Milano')
     await waitFor(() => [...document.querySelectorAll('[role="option"]')].some((o) => o.textContent?.includes('20122 Milano')), 'the address result')
+    // Photon asks for no credit of its own; OpenStreetMap's is always there (address-search-key).
+    expect(document.querySelector('[data-search-credit]')!.textContent).toBe('© OpenStreetMap contributors')
+    expect(document.querySelector<HTMLAnchorElement>('[data-search-credit] a')!.href).toBe('https://www.openstreetmap.org/copyright')
     const option = [...document.querySelectorAll('[role="option"]')].find((o) => o.textContent?.includes('20122 Milano'))!
     await click(option)
     await waitFor(async () => !!(await db.tasks.get(id))?.location, 'the location')

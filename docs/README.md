@@ -125,7 +125,7 @@ The same guides are published, with screenshots and search, at [open-todo.app/do
 | [Import formats](import.md) | Own export, CSV and other apps' JSON exports; duplicates and undo |
 | [End-to-end encryption](e2ee.md) | What is encrypted, the threat model, devices, recovery and limits |
 | [Accessibility](accessibility.md) | The conformance statement: WCAG 2.2 AA, how every screen is tested, the result per criterion and screen, and how to report a barrier |
-| [Feedback and support](feedback-and-support.md) | Where to report a problem or suggest an idea, where to talk to other people who use OpenTodo, how to star it on GitHub, and how to buy the maintainer a coffee. |
+| [Feedback and support](feedback-and-support.md) | Where to report a problem or suggest an idea, where to talk to other people who use OpenTodo, how to star it on GitHub, and where to support the project. |
 
 ## Self-hosting and operations
 
@@ -159,7 +159,7 @@ The same guides are published, with screenshots and search, at [open-todo.app/do
 | [Public demo instance](self-hosting/demo.md) | `OPENTODO_DEMO=true`: a private sandbox per visitor, limits, expiry and the nightly reset, what is switched off, Docker and Coolify |
 | [Outgoing email](self-hosting/outgoing-email.md) | Optional SMTP for password resets, verified sign-up and invitations; Settings or `OPENTODO_SMTP_*`, providers, troubleshooting |
 | [Speech to text](self-hosting/speech-to-text.md) | Dictation on your own network with Speaches or whisper.cpp; Settings or `OPENTODO_STT_*`, what passes through the server |
-| [Branding](self-hosting/branding.md) | Your own name and logo in the tab, the installed app's icon, the sign-in screen and the sidebar; what stays OpenTodo's |
+| [Branding](self-hosting/branding.md) | Your own name and logo in the tab, the installed app's icon, and the sign-in screen; what stays OpenTodo's |
 | [Single sign-on](self-hosting/sso.md) | Connecting an OpenID Connect provider, linking, SSO-only mode, break-glass |
 | [Host mode](self-hosting/host-mode.md) | For a hosted service: many tenants in one process by host name, limits, the operator interface |
 | [Backups](backups.md) | Scheduled backups to disk, S3 or WebDAV, encryption, restore, archive format |

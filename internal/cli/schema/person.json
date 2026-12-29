@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "person",
+  "description": "A person you keep, as the REST API returns them (OpenSpec people), decrypted when this machine holds the account key, \"[encrypted]\" when a text cannot be decrypted.",
+  "type": "object",
+  "required": ["id", "name"],
+  "properties": {
+    "id": {"type": "string"},
+    "name": {"type": "string", "description": "one line of 1 to 80 characters"},
+    "nickname": {"type": "string"},
+    "ways": {"type": ["array", "string"], "items": {"type": "object", "properties": {"kind": {"type": "string", "enum": ["phone", "email", "address", "link"]}, "label": {"type": "string"}, "value": {"type": "string"}}}, "description": "how to reach them"},
+    "about": {"type": "string"},
+    "remember": {"type": "string"},
+    "dates": {"type": ["array", "string"], "items": {"type": "object", "properties": {"kind": {"type": "string", "enum": ["birthday", "other"]}, "label": {"type": "string"}, "date": {"type": "string", "description": "YYYY-MM-DD, or --MM-DD without the year"}}}, "description": "days that come round every year"},
+    "gifts": {"type": "string", "description": "gift ideas"},
+    "circle_ids": {"type": "array", "items": {"type": "string"}, "description": "the circles they are in; see circle"},
+    "merged_ids": {"type": "array", "items": {"type": "string"}, "description": "the people merged into this one; a link to one of them leads here"},
+    "distinct_ids": {"type": "array", "items": {"type": "string"}, "description": "people you said are somebody else, though they look the same"},
+    "heard_on": {"type": ["string", "null"], "description": "the day you last heard from them, YYYY-MM-DD"},
+    "every": {"type": ["number", "null"], "description": "how often to hear from them in days, whatever their circles say: 0 for never, null for as their circles"},
+    "quiet_until": {"type": ["string", "null"], "description": "until when they are not said to be due, YYYY-MM-DD"},
+    "lives_in": {"type": "string", "description": "the town they live in"},
+    "timezone": {"type": "string", "description": "their IANA time zone, or empty"},
+    "details": {"type": ["array", "string"], "items": {"type": "object", "properties": {"label": {"type": "string"}, "value": {"type": "string"}}}, "description": "your own lines about them"},
+    "pinned": {"type": "boolean"},
+    "private": {"type": "boolean", "description": "never shown to an AI app"},
+    "position": {"type": "number"},
+    "created_at": {"type": "number"},
+    "deleted_at": {"type": ["number", "null"]}
+  }
+}

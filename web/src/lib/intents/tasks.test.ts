@@ -114,6 +114,20 @@ describe('the task intent', () => {
     expect((await task(live)).completed_at).toBeFalsy()
   })
 
+  it('renames one task from the quick sheet, and the answer undoes it (native-task-sheet D2)', async () => {
+    const id = await createTask({ title: 'Call Ada', due: { date: TODAY } })
+    await refresh()
+    const r = await runTaskIntent({ action: 'rename', ids: [id], title: '  Call Ada at 5  ' }, ctx())
+    expect(r).toMatchObject({ status: 'applied', undo: expect.any(String) })
+    expect((await task(id)).title).toBe('Call Ada at 5')
+    expect(await runUndo({ token: (r as { undo: string }).undo })).toEqual({ status: 'applied' })
+    expect((await task(id)).title).toBe('Call Ada')
+    expect(await runTaskIntent({ action: 'rename', ids: [id], title: '   ' }, ctx())).toMatchObject({ error: 'invalid' })
+    const other = await createTask({ title: 'Other' })
+    await refresh()
+    expect(await runTaskIntent({ action: 'rename', ids: [id, other], title: 'Both' }, ctx())).toMatchObject({ error: 'invalid' })
+  })
+
   it('answers queued while offline, the write waiting in the outbox', async () => {
     const id = await createTask({ title: 'Offline', due: { date: TODAY } })
     await refresh()

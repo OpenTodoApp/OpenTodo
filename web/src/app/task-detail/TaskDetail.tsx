@@ -169,8 +169,8 @@ function TaskDetailBody({ taskId, initial, userId, projects, labelMap, onClose, 
           with the body instead of hanging below the window and scrolling the whole page
           (GitHub issue 395). */}
       <div className="ui-scroller relative min-w-0 flex-1 overflow-y-auto" data-panel-body>
-        {/* A docked panel at least 30 rem wide keeps the facts in a column on its right (calm-precise-desktop D2,
-            web-app "Task panel layout"); narrower, they come first, above the rest (index.css, data-panel-columns). */}
+        {/* The facts come first, above the rest; a docked panel at least 48 rem wide keeps them in a column on its
+            right (side-panel-fields-first, web-app "Task panel layout"; index.css, data-panel-columns). */}
         <div className="grid min-w-0 gap-4 p-4" data-panel-columns={docked && !floating ? '' : undefined}>
           <div className="min-w-0 empty:hidden" data-panel-relations><TaskRelations m={m} onOpen={onOpen} readOnly={viewer} /></div>
           {/* The properties first and the notes in full after the attachments, so long notes

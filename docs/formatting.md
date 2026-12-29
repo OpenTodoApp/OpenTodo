@@ -41,4 +41,4 @@ In a task's notes, put the caret on a checklist line, or select several, and pre
 
 ## What other apps see
 
-Notes and comments are stored as Markdown text too, so the API, the command line, exports and email show them as `| pipe | tables |`, `> quotes`, fenced code, `![name](attachment:…)` for pictures and `@name` for mentions. A link to a note, task or project is `[Title](?note=<id>)` ([Link notes, tasks and projects](note-links.md)).
+Notes and comments are Markdown text too, so the API, the command line, exports and email show them as `| pipe | tables |`, `> quotes`, fenced code, `![name](attachment:…)` for pictures and `@name` for mentions. A link to a note, task, project or person is `[Title](?note=<id>)` ([Link notes, tasks and projects](note-links.md)).

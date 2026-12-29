@@ -109,7 +109,9 @@ export interface OwnerViewProps {
 function TestResult({ test }: { test: AssistantTestResult | 'running' | undefined | null }) {
   if (!test) return null
   if (test === 'running') return <Notice>{t('Testing…')}</Notice>
-  return <Notice tone={test.ok ? 'success' : 'danger'}>{test.ok ? test.message : `${test.message}${test.code ? ` (${test.code})` : ''}`}</Notice>
+  // The provider's HTTP status rides with the code (#3768): it tells a refused request from a bad key or model.
+  const detail = [test.code, test.status ? `HTTP ${test.status}` : ''].filter(Boolean).join(', ')
+  return <Notice tone={test.ok ? 'success' : 'danger'}>{test.ok ? test.message : `${test.message}${detail ? ` (${detail})` : ''}`}</Notice>
 }
 
 /** The owner's configuration, shown in the Configure dialog: providers, keys, models, base URL, network, caps. */

@@ -1,0 +1,87 @@
+// The words of People (OpenSpec change people, design D3): the three groups and
+// how much is open.
+import { t } from '../../lib/i18n'
+import { formatDate, formatDateParts } from '../../lib/dates'
+import type { RingId } from '../../lib/orbit'
+import type { PersonRole } from '../../lib/persons'
+import { readDay, type NextDate } from '../../lib/touch'
+import type { PersonDate, PersonWay } from '../../lib/types'
+
+export const ROLE_LABEL: Record<PersonRole, () => string> = {
+  waiting: () => t('Waiting on'),
+  talk: () => t('To talk about'),
+  about: () => t('To do'),
+}
+
+export const WAY_LABEL: Record<PersonWay['kind'], () => string> = { phone: () => t('Phone'), email: () => t('Email'), address: () => t('Address'), link: () => t('Link') }
+
+export const openTasksWords = (n: number): string => t('{n, plural, one {# open task} other {# open tasks}}', { n })
+
+/** The rhythms a circle can have, in days; 0 is none. */
+export const RHYTHMS: readonly number[] = [0, 7, 14, 30, 90, 180, 365]
+
+/** Those, with one more a rhythm may already have. */
+export const rhythmsWith = (days: number): readonly number[] => (RHYTHMS.includes(days) ? RHYTHMS : [...RHYTHMS, days].sort((a, b) => a - b))
+
+/** "Every month"; any other number of days, as the terminal may set, in days. */
+export function everyWords(days: number): string {
+  switch (days) {
+    case 0: return t('No rhythm')
+    case 7: return t('Every week')
+    case 14: return t('Every 2 weeks')
+    case 30: return t('Every month')
+    case 90: return t('Every 3 months')
+    case 180: return t('Every 6 months')
+    case 365: return t('Every year')
+  }
+  return t('Every {n, plural, one {# day} other {# days}}', { n: days })
+}
+
+export const RING_LABEL: Record<RingId, () => string> = {
+  weeks: () => t('Every week or two'),
+  month: () => t('Every month'),
+  months: () => t('Every few months'),
+  year: () => t('Now and then'),
+}
+
+/** What somebody is to `name`: the words the app knows, or the user's own. */
+export function tieWords(kind: string, name: string): string {
+  switch (kind) {
+    case 'partner': return t('Partner')
+    case 'spouse': return t('Spouse')
+    case 'ex': return t('Former partner')
+    case 'parent': return t('Parent')
+    case 'child': return t('Child')
+    case 'sibling': return t('Sibling')
+    case 'grandparent': return t('Grandparent')
+    case 'grandchild': return t('Grandchild')
+    case 'auntuncle': return t('Aunt or uncle')
+    case 'niecenephew': return t('Niece or nephew')
+    case 'cousin': return t('Cousin')
+    case 'relative': return t('Relative')
+    case 'friend': return t('Friend')
+    case 'neighbour': return t('Neighbour')
+    case 'housemate': return t('Housemate')
+    case 'colleague': return t('Colleague')
+    case 'manager': return t('Manager')
+    case 'report': return t('Reports to {name}', { name })
+    case 'mentor': return t('Mentor')
+    case 'mentee': return t('Mentee')
+    case 'introducer': return t('Introduced {name}', { name })
+    case 'introduced': return t('Met through {name}', { name })
+  }
+  return kind
+}
+
+export const dateLabel = (d: PersonDate): string => (d.kind === 'birthday' ? t('Birthday') : d.label)
+
+/** What a day makes when it comes: "turns 41" for a birthday, "3 years" for another one; empty without a year. */
+export const yearsWords = (d: NextDate): string =>
+  d.years < 1 ? '' : d.kind === 'birthday' ? t('turns {n}', { n: d.years }) : t('{n, plural, one {# year} other {# years}}', { n: d.years })
+
+/** The day as it was saved: "5 January 1986", "12 September". */
+export function dayWords(date: string): string {
+  const at = readDay(date)
+  if (!at) return date
+  return at.year === null ? formatDate(`2000${date.slice(1)}`, 'dayMonth') : formatDateParts(date, { day: 'numeric', month: 'long', year: 'numeric' })
+}

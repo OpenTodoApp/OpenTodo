@@ -268,6 +268,10 @@
     "message": "Najpierw zapisz adres serwera.",
     "description": "A token was given before a server address."
   },
+  "tokenEmpty": {
+    "message": "Najpierw wklej token.",
+    "description": "Check and save token was pressed with the token field empty."
+  },
   "tokenHttp": {
     "message": "Tokeny są przesyłane tylko przez https. Użyj adresu https (albo localhost); ekran przechwytywania nadal działa.",
     "description": "A token for a plain http address."

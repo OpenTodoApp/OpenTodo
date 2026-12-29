@@ -262,7 +262,7 @@ Without code:
 
 ## Support OpenTodo
 
-OpenTodo is free and always will be, with no paid tier to fund it. If it helps you, you can help keep it going:
+OpenTodo is free and always will be. If it helps you and you feel like saying thanks:
 
 <p>
   <a href="https://github.com/sponsors/pixari"><img alt="Sponsor on GitHub" src="https://img.shields.io/badge/GitHub%20Sponsors-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white"></a>
@@ -272,9 +272,9 @@ OpenTodo is free and always will be, with no paid tier to fund it. If it helps y
 - **[GitHub Sponsors](https://github.com/sponsors/pixari)** or **[Buy Me a Coffee](https://buymeacoffee.com/pixari)**: whichever you prefer. Buy Me a Coffee needs no GitHub account.
 - **Managed hosting:** [PikaPods](https://www.pikapods.com/apps/opentodo) passes a share to the project when you host through it, and [InstaPods](https://app.instapods.com/signup?r=opentodo) through the project's referral link.
 
-The [support page](https://open-todo.app/support/) says what it costs to run and where the money goes.
+More ways to help are on the [support page](https://open-todo.app/support/).
 
-Thank you to everyone who keeps OpenTodo going. Supporters who want to be listed appear here.
+Thank you to everyone who supports OpenTodo. Supporters who want to be listed appear here.
 
 <!-- names added with consent -->
 

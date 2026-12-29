@@ -153,6 +153,8 @@
 		F8C5D307B15836BA66169E1A /* FocusLive.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07117355CF4BF8E85D733469 /* FocusLive.swift */; };
 		F9304913D27047D51F991C6C /* OpenTodoWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AD7B10BFBCEEACA429B6C41 /* OpenTodoWatchApp.swift */; };
 		FE82561EF551D746BA34C723 /* QuickAddSurfaceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54171258681CF50F8C46A234 /* QuickAddSurfaceTests.swift */; };
+		625766CCF0B260A34707233E /* TaskSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1A9C66A9C6A16067C577F54 /* TaskSheet.swift */; };
+		BA1D70A1CE57E8C504DEACAD /* TaskSheetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC608D9FAA910835A288395B /* TaskSheetTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -380,6 +382,8 @@
 		F44BDB908FFA6D9D6BFDEFF7 /* OpenTodo.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = OpenTodo.entitlements; sourceTree = "<group>"; };
 		F4D84ED69955E20CCCF10F45 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		F85A10909FB7B3339F19E5DB /* StatusBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusBar.swift; sourceTree = "<group>"; };
+		B1A9C66A9C6A16067C577F54 /* TaskSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskSheet.swift; sourceTree = "<group>"; };
+		BC608D9FAA910835A288395B /* TaskSheetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskSheetTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -509,6 +513,7 @@
 				96DD4510CBE9BFE160B0EA9D /* ListModel.swift */,
 				57B107DD9B99CEDCFA24CABB /* ListScreen.swift */,
 				2CEAEFA30E7A2B489EC8A973 /* ListSurface.swift */,
+				B1A9C66A9C6A16067C577F54 /* TaskSheet.swift */,
 				86F0AF4C0DCD4DA7E8506A42 /* SidebarScreen.swift */,
 				97699F3B760A80AB1C9BAC76 /* TodayParts.swift */,
 			);
@@ -590,6 +595,7 @@
 				236FB9D7C55210450E11DF2E /* KitThemeTests.swift */,
 				55ADCA306C2312AC40B41447 /* ListScreenTests.swift */,
 				C3BC71F0EDC8549C92872D49 /* ListSurfaceTests.swift */,
+				BC608D9FAA910835A288395B /* TaskSheetTests.swift */,
 				4930DD0B38E41C4712A16636 /* QuickAddSheetTests.swift */,
 				54171258681CF50F8C46A234 /* QuickAddSurfaceTests.swift */,
 				96393A759F2B87B27D9E7E0A /* ShellDataTests.swift */,
@@ -1017,6 +1023,7 @@
 				33BD3AACBBAF6409DFE4A6F0 /* ListModel.swift in Sources */,
 				9D1EF08C719965283FD9CC80 /* ListScreen.swift in Sources */,
 				76C9E172C74ECC39DEA47F49 /* ListSurface.swift in Sources */,
+				625766CCF0B260A34707233E /* TaskSheet.swift in Sources */,
 				D9B763689DA9D093B7663736 /* NavStack.swift in Sources */,
 				A1D5DEAFEAAE605447031B36 /* Notifications.swift in Sources */,
 				12E06B7CA8F6B63FB7795774 /* OpenTodoApp.swift in Sources */,
@@ -1101,6 +1108,7 @@
 				058841945514CA463D9F95BF /* KitThemeTests.swift in Sources */,
 				8B082B6CA52769BF0A3D3FF5 /* ListScreenTests.swift in Sources */,
 				F33B511E96AE1369505C6D18 /* ListSurfaceTests.swift in Sources */,
+				BA1D70A1CE57E8C504DEACAD /* TaskSheetTests.swift in Sources */,
 				9A0E731C877A9B87907E1341 /* QuickAddSheetTests.swift in Sources */,
 				FE82561EF551D746BA34C723 /* QuickAddSurfaceTests.swift in Sources */,
 				405EE73A8C49116F83C05E74 /* ShellDataTests.swift in Sources */,

@@ -11,6 +11,8 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/OpenTodoApp/opentodo/internal/e2ee"
+	"github.com/OpenTodoApp/opentodo/internal/notesearch"
 	"github.com/OpenTodoApp/opentodo/internal/notify"
 )
 
@@ -427,8 +429,19 @@ func (s *Service) emitNoteMentions(ctx context.Context, author string, at int64,
 	}
 }
 
-// excerpt shortens s to at most n runes on one line.
+// excerptScan bounds what excerpt reads of a text: only its start can show, and
+// stripping a whole value of unclosed links takes a large part of a second.
+const excerptScan = 4 * 1024
+
+// excerpt is s as plain text on one line, at most n runes: Markdown signs are
+// removed before the cut, so no half link is left. Ciphertext is not Markdown.
 func excerpt(s string, n int) string {
+	if !e2ee.IsCiphertext(s) {
+		if len(s) > excerptScan {
+			s = strings.ToValidUTF8(s[:excerptScan], "")
+		}
+		s = notesearch.StripMarkdown(s)
+	}
 	s = strings.Join(strings.Fields(s), " ")
 	if utf8.RuneCountInString(s) <= n {
 		return s

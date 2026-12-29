@@ -10,7 +10,7 @@ import { setDateTime } from '../../lib/dates'
 import { publishEncryption } from '../../lib/e2ee'
 import { createLabel } from '../../lib/labels'
 import { setListDisplay } from '../../lib/listDisplay'
-import { createProject, createTask, resetDeviceId } from '../../lib/ops'
+import { createProject, createTask, resetDeviceId, updateProject } from '../../lib/ops'
 import { createSection, saveViewMode, setSectionCollapsed } from '../../lib/sections'
 import { mockFetch, noPublicLinks, render, waitFor } from '../../ui/test-utils'
 import type { ShellListView } from '../../generated/bridge'
@@ -209,6 +209,16 @@ describe('the list view', () => {
     expect(view.menu.at(-1)).toEqual({ id: 'more', label: 'More options', icon: 'ellipsis', task: { action: 'menu', ids: [] } })
     const later = view.sections.find((s) => s.title === 'Later')!
     expect(later.menu).toEqual({ id: 'section-menu', label: 'Section menu for Later', icon: 'ellipsis', task: { action: 'section-menu', ids: [], section: later.id.replace('section:', '') } })
+  })
+
+  it('sends the project note as plain text, from the first line with something to show', async () => {
+    const work = await createProject({ name: 'Work' }); step()
+    await updateProject(work, { description: '---\n\n**Goal:** see [Venue plan](https://example.org/p)\nmore' }); step()
+    await createTask({ title: 'Buy primer', project_id: work })
+    await render(<Probe path={`/project/${work}`} />).then((r) => mounted.push(r))
+    const note = () => live?.view?.cards?.find((c) => c.kind === 'note')
+    await waitFor(() => !!note(), 'the note card')
+    expect(note()!.title).toBe('Goal: see Venue plan')
   })
 
   it('sends no empty state for a project led by its sub-projects (#3180)', async () => {

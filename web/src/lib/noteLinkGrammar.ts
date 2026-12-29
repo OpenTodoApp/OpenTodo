@@ -1,10 +1,13 @@
 // The link grammar of notes (OpenSpec change note-links, design D1, D5): an
-// internal link is Markdown link text whose address is `?note=<id>`, `?task=<id>`
-// or `?project=<id>`. linksIn finds them in a projection, outside code spans and
-// fenced blocks. The same scanner in Go is internal/notelinks, pinned by the
+// internal link is Markdown link text whose address is `?note=<id>`, `?task=<id>`,
+// `?project=<id>` or `?person=<id>` (people-in-notes). linksIn finds them in a
+// projection, outside code spans and fenced blocks. The same scanner in Go is internal/notelinks, pinned by the
 // shared vectors internal/notelinks/testdata/links.vectors.json.
 
-export type LinkKind = 'note' | 'task' | 'project'
+/** What holds a note, so what a link can start from. */
+export type SourceKind = 'note' | 'task' | 'project'
+/** What a link can point to: a person is only ever a target (people-in-notes D1). */
+export type LinkKind = SourceKind | 'person'
 
 export interface NoteLink {
   kind: LinkKind
@@ -16,7 +19,7 @@ export interface NoteLink {
   end: number
 }
 
-const KINDS: readonly LinkKind[] = ['note', 'task', 'project']
+const KINDS: readonly LinkKind[] = ['note', 'task', 'project', 'person']
 const FENCE = /^ {0,3}(```+|~~~+)/
 const PUNCT = /[!-/:-@[-`{-~]/
 const ID = /[A-Za-z0-9_-]/

@@ -1,0 +1,9 @@
+People: the people in your life beside your tasks.
+Wait on someone who doesn't use the app.
+Won't do: close a task you decided not to do.
+Choose which fields a task always shows.
+Notes open on Sheets.
+Search is back at the top of Inbox, Today and Upcoming.
+Show full task titles works in the native lists.
+Sync recovers when the phone wrongly reports no network.
+Taps right after the app's page reloads are no longer lost.

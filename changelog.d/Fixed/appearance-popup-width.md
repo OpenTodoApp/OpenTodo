@@ -1,0 +1,1 @@
+- **A section's Appearance popup fits its colours and icons.** The colour dots overlapped and the icon grid scrolled sideways because the popup kept the menu's narrow width; the Appearance step now opens wider, while the menu itself stays as it was.

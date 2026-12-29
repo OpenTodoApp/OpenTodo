@@ -28,7 +28,11 @@ type Json = Data | undefined
  * differs from the last one sent.
  */
 /** A view's source: called per subscription with its emit and the subscribe's arguments (the `list` view's route); returns the stop. */
-export type ViewProvider = (emit: (data: Data) => void, args?: Data) => () => void
+/**
+ * A view's provider (D5): `emit` sends each value; `fail` answers that it has none to give (its
+ * task is gone, the account is locked), before the first value only, and ends the subscription.
+ */
+export type ViewProvider = (emit: (data: Data) => void, args?: Data, fail?: (code: ShellChannelErrorCode, message?: string) => void) => () => void
 
 /** An intent handler (D6): applies the intent, or answers why not. */
 export type IntentHandler = (args: Data | undefined) => Promise<ShellIntentResult | { error: ShellChannelErrorCode; message?: string }>
@@ -159,7 +163,14 @@ export function createShellChannel(o: ChannelOptions): ShellChannel {
     let stopped = false
     let stop: (() => void) | undefined
     sub.stop = () => { stopped = true; stop?.() }
-    stop = views.get(name)!(emit, args)
+    const failed = (code: ShellChannelErrorCode, message = '') => {
+      if (sub.answered) return
+      sub.answered = true
+      if (!once) subs.delete(id)
+      post(fail(id, code, message))
+      sub.stop()
+    }
+    stop = views.get(name)!(emit, args, failed)
     if (stopped) stop()
   }
 

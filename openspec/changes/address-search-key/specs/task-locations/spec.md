@@ -23,11 +23,11 @@ An address search, in the location form and in a task's location editor, SHALL s
 - **THEN** the response is 401 `unauthorized` and nothing reaches the search service
 
 ### Requirement: Address search with an API key
-The owner SHALL be able to choose the address search service in Settings → Server → Maps: Photon (free, the default) or Geoapify with the owner's API key. A new key SHALL be tried with one search and refused, not stored, when Geoapify rejects it; it SHALL be stored in the server's secrets file, never returned by any route or written to logs, backups or the audit log (which records only that it was set or removed), and removable. Geoapify SHALL answer searches and reverse searches only while a key is stored; otherwise Photon answers. While Geoapify answers, its results SHALL credit it ("Powered by Geoapify"). Only the owner SHALL change the choice or the key, and not on a demo instance.
+The owner SHALL be able to choose the address search service in Settings → Server → Maps: Photon (free, the default) or Geoapify with the owner's API key. A new key SHALL be tried with one search and refused, not stored, when Geoapify rejects it; it SHALL be stored in the server's secrets file, never returned by any route or written to logs, backups or the audit log (which records only that it was set or removed), and removable. Geoapify SHALL answer searches and reverse searches only while a key is stored; otherwise Photon answers. Found addresses SHALL credit OpenStreetMap ("© OpenStreetMap contributors", linking to its copyright page), whose data every search service here returns, whichever service answers; while Geoapify answers, they SHALL also credit it ("Powered by Geoapify"). Only the owner SHALL change the choice or the key, and not on a demo instance.
 
 #### Scenario: Owner adds a key
 - **WHEN** the owner chooses Geoapify, pastes a key Geoapify accepts and saves
-- **THEN** the card says a key is saved without showing it, and address searches by every user come from Geoapify with "Powered by Geoapify" under the results
+- **THEN** the card says a key is saved without showing it, and address searches by every user come from Geoapify with "© OpenStreetMap contributors · Powered by Geoapify" under the results
 
 #### Scenario: Wrong key
 - **WHEN** the owner saves a key Geoapify rejects
@@ -39,4 +39,4 @@ The owner SHALL be able to choose the address search service in Settings → Ser
 
 #### Scenario: Key removed
 - **WHEN** the owner chooses Remove the key
-- **THEN** the key is deleted and Photon answers the next search
+- **THEN** the key is deleted and Photon answers the next search, its results credited to OpenStreetMap only

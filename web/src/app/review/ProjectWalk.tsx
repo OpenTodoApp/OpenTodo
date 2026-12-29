@@ -8,6 +8,7 @@
 // once reviewed, so the queue never shifts under the user.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { t } from '../../lib/i18n'
+import { notesPreview } from '../../lib/notesPreview'
 import { archiveProject } from '../../lib/ops'
 import { freshlyReviewed, markProjectReviewed, pausedCount, reviewAgo, type WalkProject } from '../../lib/review'
 import { REVIEW_EVERY_NAMES } from '../../lib/reviewCadence'
@@ -20,8 +21,7 @@ import { isActivationTarget, useShortcutScope } from '../shortcuts'
 
 /** The first lines of a project's note, as plain text: its outcome. */
 export function outcomeOf(description: string | undefined | null): string {
-  const lines = (description ?? '').split('\n').map((l) => l.replace(/^[#>*\-\s\d.[\]x]+/i, '').replace(/[*_`~]/g, '').trim()).filter(Boolean)
-  const text = lines.slice(0, 2).join(' ')
+  const text = (description ?? '').split('\n').map(notesPreview).filter(Boolean).slice(0, 2).join(' ')
   return text.length > 160 ? `${text.slice(0, 157)}…` : text
 }
 

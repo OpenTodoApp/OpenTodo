@@ -139,6 +139,14 @@ class ListModelTest {
         assertEquals(listOf("card:note:Moving checklist", "head:section:", "row:call", "row:late", "head:section:s-later", "head:completed"), keys(ListModel.items(v)))
     }
 
+    /** A project's notes (project-notes-native D1): plain end cards after its tasks, each opening its route. */
+    @Test
+    fun aProjectsNotesComeAfterItsTasks() {
+        val v = view("list-project-notes.json")
+        assertEquals(listOf("head:section:", "row:plain", "card:project-note:Questions for the movers", "card:project-note:Paint ideas", "card:project-notes-all:Show all (7)"), keys(ListModel.items(v)))
+        assertEquals(listOf("/notes/n-movers", "/notes/n-paint", "/notes?project=home"), v.cards.map { it.route })
+    }
+
     @Test
     fun aProjectHasItsDotItsSectionsAddsItsLayoutsAndItsFolds() {
         val v = view("list-project.json")
@@ -168,6 +176,14 @@ class ListModelTest {
             assertEquals(if (w.isNull("notes")) null else w.getString("notes"), r.notes)
             assertEquals(w.getInt("facts"), RowLook.factLines(r).sumOf { it.size })
         }
+    }
+
+    @Test
+    fun showFullTaskTitlesLetsTheTitleWrap() {
+        val want = fixture("list-detailed.json").getJSONObject("expect").getJSONArray("fullTitle")
+        val rows = ListModel.items(view("list-detailed.json")).filterIsInstance<ListItem.Row>().map { rowModel(it.row) }
+        assertEquals((0 until want.length()).map { want.getString(it) }, rows.filter { it.fullTitle }.map { it.id })
+        assertEquals(false, ListModel.items(view("list-inbox.json")).filterIsInstance<ListItem.Row>().any { rowModel(it.row).fullTitle })
     }
 
     @Test

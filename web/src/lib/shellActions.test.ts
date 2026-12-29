@@ -331,6 +331,20 @@ describe('shell address actions', () => {
     expect(Date.now() - t0).toBeLessThan(900)
   })
 
+  // widget-list-choice D4: a widget's + names the list a new task goes to.
+  it('add names the list of the widget it came from', async () => {
+    expect(shellUrlAction('?add=&list=today')).toEqual({ kind: 'add', text: '', list: 'today' })
+    expect(shellUrlAction('?add=&list=project:p1')).toEqual({ kind: 'add', text: '', list: 'project:p1' })
+    expect(shellUrlAction('?add=&list=project:')).toEqual({ kind: 'add', text: '' })
+    expect(shellUrlAction('?add=&list=settings')).toEqual({ kind: 'add', text: '' })
+    history.replaceState(null, '', '/?add=&list=upcoming')
+    const lists: unknown[] = []
+    await handleShellUrl((list) => { lists.push(list); return true })
+    expect(lists).toEqual(['upcoming'])
+    expect(location.search).toBe('')
+    takeQuickAddDraft()
+  })
+
   it('add prefills quick add without creating a task, and leaves the address clean', async () => {
     history.replaceState(null, '', '/?add=Call%20the%20plumber%20tomorrow%209am')
     let opened = 0

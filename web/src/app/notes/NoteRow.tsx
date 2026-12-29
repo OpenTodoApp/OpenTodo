@@ -54,14 +54,24 @@ export function previewOf(text: string, skipFirst = false): string {
   return stripMarkdown(s).replace(/\s+/g, ' ').trim().slice(0, 240)
 }
 
+/** The paperclip of a note with files, and how many (a row of the List, a sheet). */
+export function NoteFileCount({ entry }: { entry: Pick<NoteEntry, 'source' | 'id'> }) {
+  const noteFiles = useNoteAttachmentCount(entry.source === 'note' ? entry.id : '')
+  const taskFiles = useAttachmentCount(entry.source === 'task' ? entry.id : '')
+  const files = entry.source === 'note' ? noteFiles : entry.source === 'task' ? taskFiles : 0
+  if (files === 0) return null
+  return (
+    <span className="flex shrink-0 items-center gap-0.5 self-center text-meta text-faint" data-note-attachments={files}>
+      <Icon name="paperclip" size="xs" label={t('{n, plural, one {# attachment} other {# attachments}}', { n: files })} /><span aria-hidden>{files}</span>
+    </span>
+  )
+}
+
 export function NoteRow({ entry, snippet, project, labels, updated, updatedTitle, current, cursor, onOpen, menu, tick }: NoteRowProps) {
   // A note without a title goes by its first line (notes-stream D6).
   const title = entry.title.trim() || (entry.source === 'note' ? firstLineOf(entry.text) || t('Untitled note') : t('Untitled'))
   // Where the note lives: its project (a task's, or the project of a project note); a task without one is in the Inbox.
   const place = project ? project.name : entry.source === 'task' ? t('Inbox') : ''
-  const noteFiles = useNoteAttachmentCount(entry.source === 'note' ? entry.id : '')
-  const taskFiles = useAttachmentCount(entry.source === 'task' ? entry.id : '')
-  const files = entry.source === 'note' ? noteFiles : entry.source === 'task' ? taskFiles : 0
   // Two lines of the text as plain text (notes-foglio D1); a note named by its first line starts after it.
   const preview = previewOf(entry.text, !entry.title.trim() && entry.source === 'note')
   return (
@@ -91,9 +101,7 @@ export function NoteRow({ entry, snippet, project, labels, updated, updatedTitle
           {entry.template && <span className="shrink-0 text-meta text-faint" data-note-template>{t('Template')}</span>}
           {entry.shelved && <span className="shrink-0 text-meta text-faint" data-note-shelved>{t('Shelved')}</span>}
           {entry.marker && <span className="shrink-0 text-meta text-faint" data-note-marker={entry.marker}>{entry.marker === 'completed' ? t('Completed') : t('Archived')}</span>}
-          {files > 0 && <span className="flex shrink-0 items-center gap-0.5 self-center text-meta text-faint" data-note-attachments={files}>
-            <Icon name="paperclip" size="xs" label={t('{n, plural, one {# attachment} other {# attachments}}', { n: files })} /><span aria-hidden>{files}</span>
-          </span>}
+          <NoteFileCount entry={entry} />
           <time className="shrink-0 text-meta whitespace-nowrap text-faint tabular-nums" aria-label={updatedTitle}
             dateTime={entry.updated ? new Date(entry.updated).toISOString() : undefined}>{updated}</time>
         </span>
