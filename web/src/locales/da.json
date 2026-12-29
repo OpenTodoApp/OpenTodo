@@ -8837,5 +8837,10 @@
   "Counts from the deadline of “{title}”.": "Regnes fra deadlinen for “{title}”.",
   "Counts from the due date of “{title}”.": "Regnes fra forfaldsdatoen for “{title}”.",
   "Go to Goals (while Goals is on)": "Gå til Mål (mens Mål er på)",
-  "Go to People (while People is on)": "Gå til Personer (mens Personer er på)"
+  "Go to People (while People is on)": "Gå til Personer (mens Personer er på)",
+  "Photo": "Foto",
+  "Top picture": "Billede øverst",
+  "Add {name}": "Tilføj {name}",
+  "Change {name}": "Skift {name}",
+  "This picture could not be used.": "Billedet kunne ikke bruges."
 }

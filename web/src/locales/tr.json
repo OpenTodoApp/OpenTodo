@@ -8837,5 +8837,10 @@
   "Counts from the deadline of “{title}”.": "“{title}” görevinin son teslim tarihinden sayılır.",
   "Counts from the due date of “{title}”.": "“{title}” görevinin bitiş tarihinden sayılır.",
   "Go to Goals (while Goals is on)": "Amaçlar’a git (Amaçlar açıkken)",
-  "Go to People (while People is on)": "Kişiler’e git (Kişiler açıkken)"
+  "Go to People (while People is on)": "Kişiler’e git (Kişiler açıkken)",
+  "Photo": "Fotoğraf",
+  "Top picture": "Üst görsel",
+  "Add {name}": "{name} ekle",
+  "Change {name}": "{name} değiştir",
+  "This picture could not be used.": "Bu görsel kullanılamadı."
 }

@@ -8837,5 +8837,10 @@
   "Counts from the deadline of “{title}”.": "Compta des de la data de venciment de «{title}».",
   "Counts from the due date of “{title}”.": "Compta des de la data prevista de «{title}».",
   "Go to Goals (while Goals is on)": "Ves a Objectius (mentre Objectius està activat)",
-  "Go to People (while People is on)": "Ves a Persones (mentre Persones està activat)"
+  "Go to People (while People is on)": "Ves a Persones (mentre Persones està activat)",
+  "Photo": "Foto",
+  "Top picture": "Imatge superior",
+  "Add {name}": "Afegeix {name}",
+  "Change {name}": "Canvia {name}",
+  "This picture could not be used.": "No s'ha pogut fer servir aquesta imatge."
 }

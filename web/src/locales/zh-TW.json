@@ -8837,5 +8837,10 @@
   "Counts from the deadline of “{title}”.": "從「{title}」的截止日期起算。",
   "Counts from the due date of “{title}”.": "從「{title}」的到期日起算。",
   "Go to Goals (while Goals is on)": "前往目標（啟用目標功能時）",
-  "Go to People (while People is on)": "前往人員（啟用人員功能時）"
+  "Go to People (while People is on)": "前往人員（啟用人員功能時）",
+  "Photo": "相片",
+  "Top picture": "頂部圖片",
+  "Add {name}": "新增{name}",
+  "Change {name}": "更換{name}",
+  "This picture could not be used.": "無法使用這張圖片。"
 }

@@ -8837,5 +8837,10 @@
   "Counts from the deadline of “{title}”.": "Отсчитывается от крайнего срока «{title}».",
   "Counts from the due date of “{title}”.": "Отсчитывается от даты выполнения «{title}».",
   "Go to Goals (while Goals is on)": "Перейти в «Цели» (если цели включены)",
-  "Go to People (while People is on)": "Перейти в «Люди» (если «Люди» включены)"
+  "Go to People (while People is on)": "Перейти в «Люди» (если «Люди» включены)",
+  "Photo": "Фото",
+  "Top picture": "Картинка сверху",
+  "Add {name}": "Добавить: {name}",
+  "Change {name}": "Изменить: {name}",
+  "This picture could not be used.": "Не удалось использовать это изображение."
 }

@@ -8837,5 +8837,10 @@
   "Counts from the deadline of “{title}”.": "Conta a partir do prazo de “{title}”.",
   "Counts from the due date of “{title}”.": "Conta a partir da data de vencimento de “{title}”.",
   "Go to Goals (while Goals is on)": "Ir para Metas (com Metas ativo)",
-  "Go to People (while People is on)": "Ir para Pessoas (com Pessoas ativo)"
+  "Go to People (while People is on)": "Ir para Pessoas (com Pessoas ativo)",
+  "Photo": "Foto",
+  "Top picture": "Imagem do topo",
+  "Add {name}": "Adicionar {name}",
+  "Change {name}": "Alterar {name}",
+  "This picture could not be used.": "Não foi possível usar esta imagem."
 }

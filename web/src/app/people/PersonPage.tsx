@@ -37,6 +37,7 @@ import { CircleForm } from './CircleForm'
 import { Away, InTouch } from './InTouch'
 import { LoanForm, type LoanRole } from './LoanForm'
 import { MergeWith } from './MergePeople'
+import { isPictureURL } from '../../lib/personPictures'
 import { PersonFace, personHue } from './PersonFace'
 import { openPersonEdit, PersonForm } from './PersonForm'
 import { PersonTies } from './PersonTies'
@@ -95,13 +96,15 @@ function InShort({ person }: { person: Person }) {
   return words && !isAway(person) ? <p className="user-text truncate px-1 pt-1 text-body text-muted @3xl:hidden" data-person-short>{words}</p> : null
 }
 
-/** Who this is: a band in the person's own colour, their face over it, their name, and one tap to call or write. */
+/** Who this is: their top picture or a band in their own colour, their face over it, their name, and one tap to call or write. */
 function Face({ person }: { person: Person }) {
   const ways = waysOf(person)
   const reach = (['phone', 'email'] as const).flatMap((kind) => ways.find((w) => w.kind === kind && wayHref(w)) ?? [])
   return (
     <section className="mb-6" data-hue={personHue(person.id)} aria-label={person.name}>
-      <div className="h-14 rounded-card bg-hue-solid/30 max-md:mt-2 @lg:h-20" />
+      {isPictureURL(person.cover)
+        ? <img src={person.cover} alt="" draggable={false} className="aspect-[3/1] max-h-48 w-full rounded-card object-cover max-md:mt-2" data-person-cover />
+        : <div className="h-14 rounded-card bg-hue-solid/30 max-md:mt-2 @lg:h-20" />}
       <div className="-mt-7 flex flex-wrap items-end gap-x-2 gap-y-3 px-1 @lg:-mt-9 @lg:flex-nowrap @lg:gap-x-4 @lg:ps-4 @lg:pe-0">
         <PersonFace person={person} size="hero" className="ring-4 ring-canvas md:ring-(--ot-surface)" />
         <p aria-hidden="true" className="user-text order-last w-full min-w-0 text-display text-strong @lg:order-none @lg:w-auto @lg:flex-1">{person.name}{person.nickname && <span className="ps-2 text-h2 font-normal text-muted">{person.nickname}</span>}</p>

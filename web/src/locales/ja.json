@@ -8837,5 +8837,10 @@
   "Counts from the deadline of “{title}”.": "「{title}」の締め切りから数えます。",
   "Counts from the due date of “{title}”.": "「{title}」の予定日から数えます。",
   "Go to Goals (while Goals is on)": "ゴールへ移動（ゴールがオンのとき）",
-  "Go to People (while People is on)": "メンバーへ移動（メンバーがオンのとき）"
+  "Go to People (while People is on)": "メンバーへ移動（メンバーがオンのとき）",
+  "Photo": "写真",
+  "Top picture": "上部の画像",
+  "Add {name}": "{name}を追加",
+  "Change {name}": "{name}を変更",
+  "This picture could not be used.": "この画像は使用できませんでした。"
 }

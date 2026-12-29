@@ -8837,5 +8837,10 @@
   "Counts from the deadline of “{title}”.": "Zählt ab der Frist von „{title}“.",
   "Counts from the due date of “{title}”.": "Zählt ab dem Fälligkeitsdatum von „{title}“.",
   "Go to Goals (while Goals is on)": "Zu Vorhaben (wenn Vorhaben an ist)",
-  "Go to People (while People is on)": "Zu Personen (wenn Personen an ist)"
+  "Go to People (while People is on)": "Zu Personen (wenn Personen an ist)",
+  "Photo": "Foto",
+  "Top picture": "Bild oben",
+  "Add {name}": "{name} hinzufügen",
+  "Change {name}": "{name} ändern",
+  "This picture could not be used.": "Dieses Bild konnte nicht verwendet werden."
 }
