@@ -21,8 +21,9 @@ Choose **Calendar** in the sidebar, then **Day**, **Week** or **Month** in its h
 
 - Tasks with a date **and** a time are blocks in their project's colour, as tall as the estimate.
 - A timed task without an estimate gets a 30-minute block with a dashed edge.
-- Tasks with a date but no time wait in the **Unscheduled** lane above their day. On a touch screen, more than three fold under a tappable count.
-- Past days are dimmed; a red line marks now.
+- Date-only tasks sit in the all-day row: three and **+N** on a computer, one line on a phone.
+- Click a block's circle to complete it.
+- Past days are dimmed; an accent line marks now.
 - **+N** shows more all-day events.
 - Tinted bands are [frames](frames.md); checklist blocks are [slots](slots.md).
 - A diamond marks a [deadline](deadlines-and-start-dates.md#deadlines).

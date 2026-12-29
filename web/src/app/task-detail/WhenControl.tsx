@@ -268,8 +268,9 @@ function RepeatPresets({ task, onOpen }: { task: Task; onOpen?: (id: string) => 
   const [custom, setCustom] = useState(false)
   useResetOnChange([task.id], () => setCustom(false))
   const showCustom = custom || (!!task.recurrence && !current)
+  // The sentence of Custom… is the rule in words already (repeat-rule-pickers), so the line above goes while it shows.
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 has-[[data-repeat-sentence]]:[&_[data-rule-words]]:hidden">
       {task.recurrence && <p className="text-body text-default" data-rule-words>{ruleWords(task.recurrence)}</p>}
       <div role="radiogroup" aria-label={t('Repeat')} className="flex flex-col gap-1" data-repeat-presets>
         {presets.map((p) => (

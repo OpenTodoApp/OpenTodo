@@ -455,6 +455,7 @@ export function setDateLocale(locale: string | undefined): void {
   if (locale === dateLocale) return
   dateLocale = locale
   systemCache = null
+  weekendCache = null
   dateFormatters.clear()
 }
 
@@ -479,6 +480,29 @@ export function systemDateTime(): SystemDateTime {
   }
   systemCache = { order, hour12, weekStart }
   return systemCache
+}
+
+let weekendCache: readonly number[] | null = null
+
+/** The weekend's days (0 Sunday to 6 Saturday) of the date locale: Friday and Saturday in Arabic; Saturday and Sunday when the browser cannot tell. */
+export function weekendDays(): readonly number[] {
+  if (weekendCache) return weekendCache
+  let days: number[] = [6, 0]
+  try {
+    const locale = new Intl.DateTimeFormat(dateLocale).resolvedOptions().locale
+    const loc = new Intl.Locale(locale) as Intl.Locale & { getWeekInfo?: () => { weekend?: number[] }; weekInfo?: { weekend?: number[] } }
+    const w = (loc.getWeekInfo?.() ?? loc.weekInfo)?.weekend
+    if (Array.isArray(w) && w.length > 0) days = w.map((d) => d % 7)
+  } catch {
+    // keep the fallback
+  }
+  weekendCache = days
+  return days
+}
+
+/** True when an ISO date falls on the locale's weekend. */
+export function isWeekendDate(iso: string): boolean {
+  return weekendDays().includes(new Date(`${iso}T00:00:00Z`).getUTCDay())
 }
 
 const WEEK_START: Record<string, number> = { sun: 0, mon: 1, sat: 6 }

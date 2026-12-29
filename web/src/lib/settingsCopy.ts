@@ -522,13 +522,21 @@ export const SETTINGS_COPY = {
       keepDates: { label: msg('Keep dates in titles'), description: msg('"22 December Fix the car" is due on 22 December and keeps its whole title.') },
     },
   },
-  // The Android app's quick-add notification (android-quick-add-notification D1): the shell's switch for this phone.
-  'quick-add-notification': {
-    title: msg('Quick add notification'),
-    icon: 'bell',
-    description: msg('Add a task from the notification shade, in any app.'),
-    learnMore: 'android-app',
-    rows: { phone: { label: msg('On this phone') } },
+  // The fastest ways to add a task on this device (fastest-capture D2); the notification's switch is the shell's (android-quick-add-notification D1).
+  'fastest-capture': {
+    title: msg('Fastest on this device'),
+    icon: 'zap',
+    description: msg('Add a task without opening the app first.'),
+    rows: {
+      notification: { label: msg('Quick add notification'), keywords: ['android', 'notification', 'shade'] },
+      tile: { label: msg('Quick settings tile'), keywords: ['android', 'tile', 'shortcut'] },
+      widget: { label: msg('Home screen widget'), keywords: ['android', 'widget', 'launcher'] },
+      siri: { label: msg('Siri'), keywords: ['voice', 'shortcuts', 'iphone', 'ipad'] },
+      control: { label: msg('Control Center'), keywords: ['iphone', 'ipad', 'action button'] },
+      lock: { label: msg('Lock Screen'), keywords: ['iphone', 'ipad', 'widget'] },
+      extension: { label: msg('From the browser'), keywords: ['extension', 'chrome', 'firefox', 'edge'] },
+      buddy: { label: msg('From any app'), keywords: ['buddy', 'global shortcut', 'desktop'] },
+    },
     notices: { denied: msg('Android refused notifications for OpenTodo. Allow them in Android\'s settings.') },
   },
   // Default reminders (default-reminders D8): the synced user_prefs.reminder_default_*.

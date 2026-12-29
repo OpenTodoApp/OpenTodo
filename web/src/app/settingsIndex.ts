@@ -3,6 +3,7 @@
 // SETTINGS_SECTIONS so every settings card and row is findable without a second
 // hand-kept list. The settings search field and the command palette read the
 // same index.
+import { CAPTURE_WAYS, captureWays } from '../lib/captureWays'
 import { getHosted } from '../lib/hosted'
 import { t } from '../lib/i18n'
 import { SETTINGS_COPY, type CardCopyEntry, type CopyText, type SettingsCopyId } from '../lib/settingsCopy'
@@ -166,7 +167,11 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
   // Capture
   'quick-add': { section: 'capture', page: 'quick-add', keywords: 'natural language parsing' },
   'add-position': { section: 'capture', page: 'quick-add', anchor: 'add-position', keywords: 'new tasks top bottom first last order position insert' },
-  'quick-add-notification': { section: 'capture', page: 'quick-add', keywords: 'android notification' },
+  'fastest-capture': {
+    section: 'capture', page: 'quick-add', keywords: 'fast quick anywhere',
+    visible: () => captureWays().length > 0,
+    rowVisible: Object.fromEntries(CAPTURE_WAYS.map((way) => [way, () => captureWays().includes(way)])),
+  },
   'voice-settings': { section: 'capture', page: 'voice', keywords: 'dictation microphone' },
   capture: { section: 'capture', page: 'browser', keywords: 'browser bookmarklet extension outlook add-in' },
   'email-inbox': { section: 'capture', page: 'email', keywords: 'mail inbox' },
