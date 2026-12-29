@@ -24,6 +24,9 @@ const (
 	MaxPersonDates    = 20
 	MaxPersonDetails  = 30
 	MaxPersonPlace    = 120
+	// MaxPersonCard bounds, in bytes, what a contacts app keeps in a person: below
+	// what a write may hold, with room for its encryption.
+	MaxPersonCard = 32_000
 )
 
 // PersonWayKinds are the ways to reach a person.

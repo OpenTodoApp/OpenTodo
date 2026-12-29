@@ -1703,6 +1703,7 @@
   ],
   "Afternoon": [
     "web/src/app/ParseChips.tsx",
+    "web/src/app/TodayPreview.tsx",
     "web/src/app/habits/HabitForm.tsx",
     "web/src/app/habits/habitRule.ts",
     "web/src/app/habits/useHabitsModel.ts",
@@ -2988,6 +2989,7 @@
     "web/src/app/goals/GoalsScreen.tsx"
   ],
   "Bento": [
+    "web/src/app/TodayPreview.tsx",
     "web/src/app/method/HowYouWorkSection.tsx"
   ],
   "Best": [
@@ -6245,6 +6247,7 @@
     "web/src/app/ImportScreen.tsx"
   ],
   "Done today": [
+    "web/src/app/TodayPreview.tsx",
     "web/src/app/display/DisplayScreen.tsx",
     "web/src/app/habits/HabitPage.tsx",
     "web/src/app/review/CloseDay.tsx",
@@ -7573,6 +7576,9 @@
   ],
   "Extend the ticked range up": [
     "web/src/lib/shortcuts.ts"
+  ],
+  "Extras": [
+    "web/src/app/settingsSections.ts"
   ],
   "Eyes": [
     "web/src/app/task-detail/ReactionBar.tsx"
@@ -9265,7 +9271,6 @@
   "How you work": [
     "web/src/app/habits/HabitsScreen.tsx",
     "web/src/app/method/MethodModeChooser.tsx",
-    "web/src/app/settingsSections.ts",
     "web/src/lib/settingsCopy.ts"
   ],
   "Hue": [
@@ -15808,6 +15813,9 @@
     "web/src/app/themes/tokenNames.ts",
     "web/src/lib/settingsCopy.ts"
   ],
+  "Priorities, completing tasks and the keyboard": [
+    "web/src/app/settingsSections.ts"
+  ],
   "Priority": [
     "web/src/app/ImportScreen.tsx",
     "web/src/app/ParseChips.tsx",
@@ -19756,17 +19764,15 @@
     "web/src/app/WelcomeNote.tsx"
   ],
   "Start view": [
+    "web/src/app/TodaySettings.tsx",
     "web/src/lib/settingsCopy.ts",
     "web/src/lib/shortcuts.ts"
-  ],
-  "Start view and briefing": [
-    "web/src/app/settingsSections.ts"
   ],
   "Start view on this device": [
     "web/src/app/PreferencesPanels.tsx",
     "web/src/app/ViewsView.tsx"
   ],
-  "Start view, briefing, priorities, completing tasks and the keyboard": [
+  "Start view, briefing, day parts, the Today limit and the daily focus": [
     "web/src/app/settingsSections.ts"
   ],
   "Start with Today": [
@@ -21142,6 +21148,9 @@
   ],
   "The link was sent to {sentTo}.": [
     "web/src/app/InviteLinksSection.tsx"
+  ],
+  "The list": [
+    "web/src/app/TodaySettings.tsx"
   ],
   "The list of what the assistant sends is now complete": [
     "web/src/app/assistant/DisclosureNotice.tsx"
@@ -22781,6 +22790,7 @@
     "web/src/lib/stats.ts"
   ],
   "Three tasks": [
+    "web/src/app/TodayPreview.tsx",
     "web/src/app/method/HowYouWorkSection.tsx"
   ],
   "Three tasks of any size, or a Bento: one Large, one Medium and one Small.": [
@@ -23082,6 +23092,7 @@
     "web/src/app/RuleEditor.tsx",
     "web/src/app/TabBar.tsx",
     "web/src/app/TimelineView.tsx",
+    "web/src/app/TodayPreview.tsx",
     "web/src/app/TriageView.tsx",
     "web/src/app/WorkspaceActivity.tsx",
     "web/src/app/addedWhere.ts",
@@ -23103,6 +23114,7 @@
     "web/src/app/review/CloseDay.tsx",
     "web/src/app/routines/words.tsx",
     "web/src/app/rules/RuleFields.tsx",
+    "web/src/app/settingsSections.ts",
     "web/src/app/sidebarDestinations.tsx",
     "web/src/app/surfaces/listParts.ts",
     "web/src/app/surfaces/taskSheetView.ts",
@@ -23149,7 +23161,10 @@
     "web/src/lib/rules/sentence.ts"
   ],
   "Today’s focus": [
-    "web/src/lib/listGroups.ts"
+    "web/src/app/TodayPreview.tsx",
+    "web/src/app/TodaySettings.tsx",
+    "web/src/lib/listGroups.ts",
+    "web/src/lib/settingsCopy.ts"
   ],
   "Today’s focus holds {n} tasks. Take one out first.": [
     "web/src/lib/focusEdit.ts"
@@ -24582,6 +24597,7 @@
     "web/src/lib/activity.ts"
   ],
   "Waiting for a slot": [
+    "web/src/app/TodayPreview.tsx",
     "web/src/lib/listGroups.ts"
   ],
   "Waiting for an answer": [
@@ -24938,9 +24954,6 @@
   ],
   "Where the agent works. Its tasks can be assigned to it there.": [
     "web/src/app/AgentAccountsSection.tsx"
-  ],
-  "Where the app opens, the briefing, and how Today fills up.": [
-    "web/src/app/SettingsView.tsx"
   ],
   "Where the palette comes from, as text; never opened.": [
     "web/src/app/themes/templateText.ts"
@@ -25570,6 +25583,7 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "Your day": [
+    "web/src/app/settingsSections.ts",
     "web/src/lib/settingsCopy.ts"
   ],
   "Your day by the hour": [

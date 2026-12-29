@@ -10,12 +10,14 @@ import type { IconName } from '../ui'
 import type { SettingsSectionId } from './router'
 import { t, msg, translatedList, currentLanguage, currentLocale } from '../lib/i18n'
 
-export type SettingsGroupId = 'you' | 'work' | 'together' | 'server'
+export type SettingsGroupId = 'you' | 'work' | 'extras' | 'together' | 'server'
 
 /** The list's groups, in order. */
 export const SETTINGS_GROUPS: readonly { id: SettingsGroupId; label: string }[] = translatedList([
   { id: 'you' as const, label: msg('You') },
-  { id: 'work' as const, label: msg('How you work') },
+  // settings-see-and-try: Your day (Today, Tasks, Notifications, Capture), then Extras (Features).
+  { id: 'work' as const, label: msg('Your day') },
+  { id: 'extras' as const, label: msg('Extras') },
   { id: 'together' as const, label: msg('Together and connected') },
   { id: 'server' as const, label: msg('This server') },
 ], 'label')
@@ -105,28 +107,21 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = translatedList<Sett
       page({ id: 'layout', label: msg('Layout'), icon: 'panel-left-open', help: 'settings/appearance', detail: true }),
     ]),
   },
+  // settings-see-and-try: how the app opens and how Today fills, on one page with a preview of Today.
+  {
+    id: 'today', label: msg('Today'), group: 'work', icon: 'sun', description: () => t('Start view, briefing, day parts, the Today limit and the daily focus'),
+    scope: 'account',
+    pages: pages([page({ id: 'day', label: msg('Today'), icon: 'sun', help: 'settings/today' })]),
+  },
   // Tasks (settings-regroup D1): what was General without the features' own settings; its id stays general.
   {
-    id: 'general', label: msg('Tasks'), group: 'work', icon: 'list-checks', description: () => t('Start view, briefing, priorities, completing tasks and the keyboard'),
+    id: 'general', label: msg('Tasks'), group: 'work', icon: 'list-checks', description: () => t('Priorities, completing tasks and the keyboard'),
     pages: pages([
-      page({ id: 'start', label: msg('Start view and briefing'), icon: 'house', help: 'settings/start-view' }),
       // priority-names: the person's names for the four levels.
       page({ id: 'priorities', label: msg('Priorities'), icon: 'flag', help: 'settings/priorities' }),
       // keep-open-subtasks D1: completing a parent.
       page({ id: 'tasks', label: msg('Completing tasks'), icon: 'list-checks', help: 'settings/tasks' }),
       page({ id: 'keyboard', label: msg('Keyboard'), icon: 'keyboard', help: 'settings/keyboard', scope: 'device' }),
-    ]),
-  },
-  // settings-features-section D1: the optional features; settings-regroup D1: with the settings of the focus timer, notes and maps.
-  {
-    id: 'features', label: msg('Features'), group: 'work', icon: 'sliders-horizontal',
-    description: () => t('Turn features on, and the settings of the focus timer, notes and maps'),
-    pages: pages([
-      page({ id: 'all', label: msg('All features'), icon: 'sliders-horizontal', help: 'settings/features' }),
-      page({ id: 'focus', label: msg('Focus timer'), icon: 'timer', help: 'settings/focus' }),
-      // daily-notes: one note per day.
-      page({ id: 'notes', label: msg('Notes'), icon: 'notebook-pen', help: 'settings/notes' }),
-      page({ id: 'maps', label: msg('Maps'), icon: 'map', help: 'settings/general' }),
     ]),
   },
   {
@@ -148,6 +143,18 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = translatedList<Sett
       page({ id: 'voice', label: msg('Voice capture'), icon: 'mic', help: 'settings/voice', scope: 'device' }),
       page({ id: 'browser', label: msg('Bookmarklet and extension'), icon: 'globe', help: 'settings/capture' }),
       page({ id: 'email', label: msg('Email to task'), icon: 'mail', help: 'settings/email', demo: [msg('email to task')] }),
+    ]),
+  },
+  // settings-features-section D1: the optional features; settings-regroup D1: with the settings of the focus timer, notes and maps.
+  {
+    id: 'features', label: msg('Features'), group: 'extras', icon: 'sliders-horizontal',
+    description: () => t('Turn features on, and the settings of the focus timer, notes and maps'),
+    pages: pages([
+      page({ id: 'all', label: msg('All features'), icon: 'sliders-horizontal', help: 'settings/features' }),
+      page({ id: 'focus', label: msg('Focus timer'), icon: 'timer', help: 'settings/focus' }),
+      // daily-notes: one note per day.
+      page({ id: 'notes', label: msg('Notes'), icon: 'notebook-pen', help: 'settings/notes' }),
+      page({ id: 'maps', label: msg('Maps'), icon: 'map', help: 'settings/general' }),
     ]),
   },
   // workspaces: the account's workspaces, their members, groups and invite links.
