@@ -6,7 +6,7 @@
 // the now line stays in the hour grid, below the sticky header.
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { db } from '../lib/db'
+import { db, setMeta } from '../lib/db'
 import { createTask, resetDeviceId } from '../lib/ops'
 import { click, render, waitFor } from '../ui/test-utils'
 import { CalendarView } from './CalendarView'
@@ -108,9 +108,22 @@ describe('the unscheduled lane on a phone (issue 775)', () => {
     expect(r.container.querySelector('[data-lane-toggle]')).toBeNull()
     expect(r.container.querySelector('[data-lane-region]')).toBeNull()
     const more = r.container.querySelector<HTMLButtonElement>('[data-lane-more="2026-10-14"]')!
-    expect(more.textContent).toBe('+3')
+    expect(more.textContent).toBe('+3 more')
     await click(more)
     await waitFor(() => r.container.querySelectorAll('[data-lane-task]').length === 6, 'all six')
+    await r.unmount()
+  })
+
+  it('counts all-day events and tasks in one limit of three rows, with one "+N more"', async () => {
+    desktop()
+    await db.calendarSubscriptions.put({ id: 'sub1', name: 'Work', color: '#2563eb', enabled: true, lastSuccessAt: Date.now() })
+    await db.calendarEvents.bulkPut([0, 1].map((i) => ({ id: `ad${i}`, subscriptionId: 'sub1', uid: `u${i}`, summary: `Holiday ${i}`, location: '', start: { date: '2026-10-14' }, end: { date: '2026-10-15' }, allDay: true, free: false })))
+    await setMeta('calendar.events.window', { from: '2026-09-01', to: '2026-11-30', fetchedAt: Date.now() })
+    for (let i = 0; i < 2; i++) await createTask({ title: `Loose ${i}`, due: { date: '2026-10-14' } })
+    const r = await render(<CalendarView mode="day" />)
+    await waitFor(() => r.container.querySelectorAll('[data-event-chip]').length === 2 && r.container.querySelectorAll('[data-lane-task]').length === 1)
+    expect(r.container.querySelector('[data-all-day-more]')).toBeNull()
+    expect(r.container.querySelector('[data-lane-more="2026-10-14"]')!.textContent).toBe('+1 more')
     await r.unmount()
   })
 

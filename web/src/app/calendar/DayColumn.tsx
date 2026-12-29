@@ -160,7 +160,7 @@ export function DayHeader({ day, today, tasks, meetings, prefs, showName, select
         onPointerDown={task.completed_at ? undefined : (e) => onPointerDown(e, task.id)}
         onClick={(e) => tapTask(e, task.id, onSelect, onOpen)}
         onDoubleClick={() => onOpen(task.id)}
-        className={`ui-block ui-block--row relative flex w-full touch-manipulation items-center gap-1 truncate px-1.5 py-0.5 text-start text-meta ${task.completed_at || day.date < today ? 'ui-block--past' : ''} ${selectedId === task.id ? 'ring-1 ring-accent' : ''}`}
+        className={`ui-block ui-block--row ui-block--task relative flex w-full touch-manipulation items-center gap-1 truncate px-1.5 py-0.5 text-start text-meta ${task.completed_at || day.date < today ? 'ui-block--past' : ''} ${selectedId === task.id ? 'ring-1 ring-accent' : ''}`}
         data-hue={hueOf(task)}
       >
         <span dir="auto" className={`truncate ${task.completed_at && !task.skipped ? 'line-through' : ''}`}>{task.title || t('Untitled')}</span>
@@ -173,12 +173,19 @@ export function DayHeader({ day, today, tasks, meetings, prefs, showName, select
     )),
     ...day.laneProjected.map((p) => <ProjectedItem key={p.id} p={p} hue={projectionHue?.(p)} variant="row" className="truncate" onDrag={(e) => onPointerDown(e, p.id)} />),
   ]
-  // With a mouse, three rows and "+N" that shows the rest on this device, kept with the all-day strip's choice.
-  const capped = !compact && count > ALL_DAY_CAP
-  const shownRows = capped && !dayExpanded ? rows.slice(0, ALL_DAY_CAP) : rows
+  // With a mouse, at most three rows in all (span bars, deadlines and events, then tasks), and one "+N more" that shows
+  // the rest on this device. A keyboard selection among the hidden tasks shows them, as Month's cell does (calm-calendar D2).
+  const stripItems = deadlines.length + day.allDay.length
+  const stripRoom = Math.max(0, ALL_DAY_CAP - spanRows)
+  const laneRoom = Math.max(0, stripRoom - stripItems)
+  const selectedAt = selectedId === null ? -1 : [...day.lane.map((tk) => tk.id), ...day.laneProjected.map((p) => p.id)].indexOf(selectedId)
+  const hiddenAll = compact ? 0 : Math.max(0, stripItems - stripRoom) + spanHidden + Math.max(0, count - laneRoom)
+  const showAll = dayExpanded || selectedAt >= laneRoom
+  const shownRows = compact || showAll ? rows : rows.slice(0, laneRoom)
+  const stillHidden = showAll ? hiddenAll - Math.max(0, count - laneRoom) : hiddenAll
   const body = <>
-      {day.allDay.length + deadlines.length + spanHidden > 0 && <AllDayStrip day={day} deadlines={deadlines} today={today} subMap={subMap} zone={zone} onOpen={onOpen} spanRows={spanRows} spanHidden={spanHidden} />}
-      {(count > 0 || dropping) && <div
+      {stripItems + spanHidden > 0 && <AllDayStrip day={day} deadlines={deadlines} today={today} subMap={subMap} zone={zone} onOpen={onOpen} spanRows={spanRows} spanHidden={spanHidden} more={compact} />}
+      {((shownRows.length > 0 || (compact && count > 0)) || dropping) && <div
         data-drop-lane={day.date}
         {...addHandlers(gestures, () => ({ date: day.date }))}
         role="group"
@@ -199,13 +206,13 @@ export function DayHeader({ day, today, tasks, meetings, prefs, showName, select
         {shape.toggle && open && (
           <Button variant="ghost" size="sm" className="w-full justify-start" data-lane-toggle={day.date} aria-expanded onClick={() => setLaneFold('closed')}>{t('Show less')}</Button>
         )}
-        {capped && (
-          <Button variant="ghost" size="sm" className="w-full justify-start" aria-expanded={dayExpanded} data-lane-more={day.date}
-            onClick={() => toggleAllDay(day.date)}>
-            {dayExpanded ? t('Show less') : `+${count - shownRows.length}`}
-          </Button>
-        )}
       </div>}
+      {(dayExpanded ? hiddenAll > 0 : stillHidden > 0) && (
+        <Button variant="ghost" size="sm" className="mt-0.5 w-full justify-start" aria-expanded={dayExpanded} data-lane-more={day.date}
+          onClick={() => toggleAllDay(day.date)}>
+          {dayExpanded ? t('Show less') : t('+{hidden} more', { hidden: stillHidden })}
+        </Button>
+      )}
   </>
   if (part === 'head') return <div className="min-w-0 flex-1 border-s border-default px-1 pt-1" data-day-header={day.date}>{head}</div>
   if (part === 'body') return <div className="min-w-0 flex-1 border-s border-default px-1 pb-1" data-day-strip={day.date}>{body}</div>
@@ -249,12 +256,12 @@ function LaneLine({ day, hueOf, count }: { day: DayData; hueOf: HueOf; count: nu
       <span ref={line} className="flex min-w-0 flex-1 gap-1 overflow-hidden">
         {items.map((it, i) => (
           <span key={it.id} data-lane-chip={it.id} data-hue={it.hue} aria-hidden={i >= fit || undefined}
-            className={`ui-block ui-block--row max-w-full shrink-0 truncate px-1.5 py-0.5 ${i >= fit ? 'invisible' : ''}`}>
+            className={`ui-block ui-block--row ui-block--task max-w-full shrink-0 truncate px-1.5 py-0.5 ${i >= fit ? 'invisible' : ''}`}>
             <span dir="auto">{it.title || t('Untitled')}</span>
           </span>
         ))}
       </span>
-      {count > fit && <span data-lane-count className="shrink-0 px-1 text-hint tabular-nums text-muted">+{count - fit}</span>}
+      {count > fit && <span data-lane-count className="shrink-0 px-1 text-hint tabular-nums text-muted">{t('+{n}', { n: count - fit })}</span>}
     </>
   )
 }
@@ -566,7 +573,12 @@ function TaskBlock({ b, block, task, date, past, hue, selected, dragging, movesT
     {/* The completion circle (calm-calendar D3): a list row's checkbox, a sibling laid over the block's start so it is
         not nested in the block's button; absent on a read-only task, filled on a completed one. */}
     {task.completed_at
-      ? <span aria-hidden data-block-check="done" data-hue={hue} className={`ui-block-check ui-block-check--done pointer-events-none absolute z-raised ${past ? 'ui-block-check--past' : ''}`} style={{ top: top + (height < 20 ? 2 : 5), insetInlineStart: inlineStart }} />
+      ? canComplete
+        ? <button type="button" tabIndex={-1} data-block-check="done" data-hue={hue} aria-label={t('Reopen {title}', { title })}
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={(e) => { e.stopPropagation(); act(completeWithUndo(taskId, false)) }}
+            className={`ui-block-check ui-block-check--done absolute z-raised ${past ? 'ui-block-check--past' : ''}`} style={{ top: top + (height < 20 ? 2 : 5), insetInlineStart: inlineStart }} />
+        : <span aria-hidden data-block-check="done" data-hue={hue} className={`ui-block-check ui-block-check--done pointer-events-none absolute z-raised ${past ? 'ui-block-check--past' : ''}`} style={{ top: top + (height < 20 ? 2 : 5), insetInlineStart: inlineStart }} />
       : canComplete && <button type="button" tabIndex={-1} data-block-check={taskId} data-hue={hue} aria-label={t('Complete {title}', { title })}
           onPointerDown={(e) => e.stopPropagation()}
           onClick={(e) => { e.stopPropagation(); act(completeWithUndo(taskId, true)) }}
@@ -654,7 +666,7 @@ function OverflowStack({ o, day, taskMap, selectedId, expanded, setExpanded, onS
  * The all-day strip: deadline markers first (calendar-clarity D1), then all-day events;
  * at most three items together, then "+N" to show the rest on this device (surfaces-v2 D4).
  */
-function AllDayStrip({ day, deadlines, today, subMap, zone, onOpen, spanRows = 0, spanHidden = 0 }: { day: DayData; deadlines: readonly Task[]; today: string; subMap: Map<string, CalendarSubscription>; zone?: string; onOpen: (id: string) => void; spanRows?: number; spanHidden?: number }) {
+function AllDayStrip({ day, deadlines, today, subMap, zone, onOpen, spanRows = 0, spanHidden = 0, more = true }: { day: DayData; deadlines: readonly Task[]; today: string; subMap: Map<string, CalendarSubscription>; zone?: string; onOpen: (id: string) => void; spanRows?: number; spanHidden?: number; more?: boolean }) {
   const expanded = useAllDayExpanded().has(day.date)
   const items: ({ kind: 'deadline'; task: Task } | { kind: 'event'; ev: CalendarEvent })[] = [
     ...deadlines.map((task) => ({ kind: 'deadline' as const, task })), ...day.allDay.map((ev) => ({ kind: 'event' as const, ev })),
@@ -670,10 +682,11 @@ function AllDayStrip({ day, deadlines, today, subMap, zone, onOpen, spanRows = 0
           ? <li key={`deadline:${it.task.id}`}><DeadlineMarker task={it.task} date={day.date} today={today} variant="chip" onOpen={onOpen} /></li>
           : <li key={it.ev.id}><EventChip ev={it.ev} sub={subMap.get(it.ev.subscriptionId)} zone={zone} /></li>)}
       </ul>
-      {capped && (
+      {/* With a mouse the day's one "+N more" comes after its tasks (DayHeader). */}
+      {more && capped && (
         <Button variant="ghost" size="sm" className="mt-0.5 w-full justify-start" aria-expanded={expanded} data-all-day-more={day.date}
           onClick={() => toggleAllDay(day.date)}>
-          {expanded ? t('Show less') : `+${items.length - shown.length + spanHidden}`}
+          {expanded ? t('Show less') : t('+{hidden} more', { hidden: items.length - shown.length + spanHidden })}
         </Button>
       )}
     </div>

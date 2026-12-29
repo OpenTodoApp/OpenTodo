@@ -14,7 +14,7 @@ import { clampSlotMinutes, slotAt, slotCapacity, slotKey, slotName, type SlotVie
 import { calendarDays, calendarOrder, type DayData } from '../lib/calendarDays'
 import { useOnline } from '../lib/online'
 import { CalendarsToggle } from './calendar/CalendarsToggle'
-import { addDaysISO, dueFromView, formatDate, formatShort, viewedTask } from '../lib/dates'
+import { addDaysISO, dueFromView, formatDate, formatShort, isWeekendDate, viewedTask } from '../lib/dates'
 import { formatMinutes } from '../lib/duration'
 import { getTask, readGridPrefs, useCalendarShowCompleted, useGridPrefs, useLiveProjects } from '../lib/liveData'
 import { saveGridPrefs } from '../lib/localData'
@@ -379,12 +379,6 @@ function dragDetail(target: DropTarget | null): string {
     case 'resize-start': return `${formatTime(target.start)} · ${formatMinutes(target.estimate)}`
     default: return ''
   }
-}
-
-/** Saturday or Sunday, for the Week's faint weekend tint (calm-calendar D2). */
-function isWeekendDate(iso: string): boolean {
-  const dow = new Date(`${iso}T00:00:00Z`).getUTCDay()
-  return dow === 0 || dow === 6
 }
 
 /** The label that follows the pointer during a drag: the detail stays whole, the title truncates. */

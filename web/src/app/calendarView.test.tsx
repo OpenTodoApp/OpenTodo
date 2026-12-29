@@ -347,10 +347,10 @@ describe('surfaces (surfaces-v2, time-blocking "Filled blocks")', () => {
     const chips = (root: ParentNode, d: string) => root.querySelectorAll(`[data-all-day="${d}"] [data-event-chip]`).length
     let r = await render(<CalendarView mode="week" />)
     await waitFor(() => chips(r.container, '2026-10-15') === 3)
-    expect(r.container.querySelector('[data-all-day-more="2026-10-15"]')!.textContent).toBe('+2')
-    await click(r.container.querySelector('[data-all-day-more="2026-10-15"]')!)
+    expect(r.container.querySelector('[data-lane-more="2026-10-15"]')!.textContent).toBe('+2 more')
+    await click(r.container.querySelector('[data-lane-more="2026-10-15"]')!)
     await waitFor(() => chips(r.container, '2026-10-15') === 5)
-    expect(r.container.querySelector('[data-all-day-more="2026-10-15"]')!.getAttribute('aria-expanded')).toBe('true')
+    expect(r.container.querySelector('[data-lane-more="2026-10-15"]')!.getAttribute('aria-expanded')).toBe('true')
     // The sixteenth keeps its own cap.
     expect(chips(r.container, '2026-10-16')).toBe(3)
     await r.unmount()
