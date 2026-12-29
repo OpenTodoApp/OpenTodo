@@ -10,4 +10,4 @@
 
 ## 3. Docs
 
-- [x] 3.1 `docs/task-reminders.md`, `docs/android-app.md`, the bridge table in `mobile/README.md`, the changelog fragment
+- [x] 3.1 `docs/task-reminders.md`, `docs/android-app.md`, the bridge table in `mobile/README.md`, the changelog fragments

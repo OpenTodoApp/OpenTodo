@@ -1,1 +1,0 @@
-- **Be reminded before a birthday.** Beside each date on a person's page you can choose a reminder: on the day, a day, a week or two weeks before. It is a task that repeats every year, so it reaches all your devices, also with encryption on. Also as `ot people remind`, in the API and for AI apps.

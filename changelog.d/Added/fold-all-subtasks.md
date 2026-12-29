@@ -1,1 +1,0 @@
-- **Fold a whole project at once.** A project's menu has **Collapse all subtasks** and **Expand all subtasks**.

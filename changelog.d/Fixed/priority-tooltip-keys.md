@@ -1,1 +1,0 @@
-- **The Priority tooltip reads "1 / 2 / 3 / 4" again.** It spelled the keys as a sequence ("1 then / then 2…") and broke "then" into one letter per line.
