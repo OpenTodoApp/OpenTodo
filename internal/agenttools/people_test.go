@@ -170,7 +170,7 @@ func TestPeopleToolsTouch(t *testing.T) {
 	f.put("u1", "person", "tom", map[string]any{"name": "Tom"})
 	out := f.mustCall(c, "list_people", map[string]any{"to_hear_from": true})
 	raw, _ := json.Marshal(out)
-	if got := out["people"].([]personOut); len(got) != 1 || got[0].ID != "mum" || !got[0].Due || got[0].Untrusted.Dates[0].Years != 70 || got[0].Untrusted.Dates[0].Days != 8 {
+	if got := out["people"].([]personOut); len(got) != 1 || got[0].ID != "mum" || !got[0].Due || got[0].Untrusted.Dates[0].Years != 70 || *got[0].Untrusted.Dates[0].Days != 8 {
 		t.Fatalf("due = %s", raw)
 	}
 	if strings.Contains(string(raw), "ecret") || !strings.Contains(string(raw), "Family") {
@@ -212,6 +212,20 @@ func TestPeopleToolsTouch(t *testing.T) {
 	f.mustCall(c, "update_person", map[string]any{"id": "mum", "quiet_until": nil, "every_days": nil})
 	if mum = f.mustCall(c, "get_person", map[string]any{"id": "mum"})["person"].(personOut); !mum.Due || mum.Every != 7 || mum.Quiet != "" {
 		t.Fatalf("no longer paused = %+v", mum)
+	}
+	// people-archive: who has died keeps the days, which no longer come round; who is archived is in no list.
+	f.mustCall(c, "update_person", map[string]any{"id": "mum", "died_on": "2021"})
+	if mum = f.mustCall(c, "get_person", map[string]any{"id": "mum"})["person"].(personOut); mum.Due || mum.Untrusted.Died != "2021" || mum.Untrusted.Dates[0].Days != nil || mum.Untrusted.Dates[0].Date != "1956-10-20" {
+		t.Fatalf("dead = %+v", mum)
+	}
+	f.mustCall(c, "update_person", map[string]any{"id": "mum", "archived": true})
+	for archived, want := range map[bool]string{true: "mum", false: "tom"} {
+		if got := f.mustCall(c, "list_people", map[string]any{"archived": archived})["people"].([]personOut); len(got) != 1 || got[0].ID != want {
+			t.Errorf("archived %v = %+v", archived, got)
+		}
+	}
+	if _, err := f.call(c, "update_person", map[string]any{"id": "mum", "died_on": "once"}); !isArgErr(err) {
+		t.Errorf("died once = %v", err)
 	}
 	f.mustCall(c, "update_person", map[string]any{"id": "tom", "heard_on": nil})
 	if got := f.mustCall(c, "get_person", map[string]any{"id": "tom"})["person"].(personOut); got.HeardOn != nil {

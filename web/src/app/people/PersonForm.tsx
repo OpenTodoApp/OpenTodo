@@ -6,7 +6,7 @@ import { createPerson, MAX_DATES, MAX_DETAILS, MAX_PLACE, MAX_TEXT, MAX_WAY_LABE
 import { zoneOfPlace } from '../../lib/peoplePlaces'
 import { detailsOf, waysOf } from '../../lib/persons'
 import { logicalToday } from '../../lib/dates'
-import { datesOf } from '../../lib/touch'
+import { datesOf, readDied } from '../../lib/touch'
 import type { Person, PersonDate, PersonDetail, PersonWay } from '../../lib/types'
 import { allZones } from '../../lib/zones'
 import { Button, Dialog, DialogFooter, Field, IconButton, Input, Select, Textarea } from '../../ui'
@@ -14,7 +14,7 @@ import { act } from '../actionError'
 import { showUndoToast } from '../bulk/toastStore'
 import { navigate } from '../router'
 import { useViewerZone } from '../useViews'
-import { DateLine, dateReady } from './DateLine'
+import { DateLine, dateReady, DiedLine } from './DateLine'
 
 const KINDS: { id: PersonWay['kind']; name: () => string; type: string }[] = [
   { id: 'phone', name: () => t('Phone'), type: 'tel' },
@@ -36,6 +36,7 @@ export function PersonForm({ person: now, people = [], onClose }: { person?: Per
   const [remember, setRemember] = useState(person?.remember ?? '')
   const [dates, setDates] = useState<PersonDate[]>(() => (person ? datesOf(person) : []))
   const [gifts, setGifts] = useState(person?.gifts ?? '')
+  const [died, setDied] = useState(person?.died_on ?? '')
   const [heard, setHeard] = useState(person?.heard_on ?? '')
   const [place, setPlace] = useState(person?.lives_in ?? '')
   const [zone, setZone] = useState(person?.timezone ?? '')
@@ -47,11 +48,11 @@ export function PersonForm({ person: now, people = [], onClose }: { person?: Per
   const addDate = (kind: PersonDate['kind']) => setDates([...dates, { kind, label: '', date: '' }])
   const change = (i: number, patch: Partial<PersonWay>) => setWays(ways.map((w, j) => (j === i ? { ...w, ...patch } : w)))
 
-  const ready = !!name.trim() && dates.every(dateReady) && details.every((d) => !d.value.trim() || !!d.label.trim()) && heard <= logicalToday()
+  const ready = !!name.trim() && dates.every(dateReady) && details.every((d) => !d.value.trim() || !!d.label.trim()) && heard <= logicalToday() && (!died || (readDied(died) && (died === 'yes' || died <= logicalToday())))
   const submit = (e: FormEvent) => {
     e.preventDefault()
     if (!ready) return
-    const input = { name, nickname, ways, about, remember, dates, gifts, lives_in: place, timezone: zone, details, ...(person && { heard_on: heard }) }
+    const input = { name, nickname, ways, about, remember, dates, gifts, lives_in: place, timezone: zone, details, died_on: died, ...(person && { heard_on: heard }) }
     act((async () => {
       const made = person ? null : await createPerson(input)
       const r = made ? made.result : await updatePerson(person!, input)
@@ -112,15 +113,17 @@ export function PersonForm({ person: now, people = [], onClose }: { person?: Per
         <fieldset className="space-y-3">
           <legend className="mb-1.5 text-body font-medium text-default">{t('Dates')}</legend>
           {dates.map((d, i) => <DateLine key={i} date={d} onChange={(next) => setDates(dates.map((x, j) => (j === i ? next : x)))} onRemove={() => setDates(dates.filter((_, j) => j !== i))} />)}
-          {dates.length < MAX_DATES && (
+          {died && <DiedLine died={died} onChange={setDied} />}
+          {(dates.length < MAX_DATES || !died) && (
             <div className="flex flex-wrap gap-x-2">
               {!dates.some((d) => d.kind === 'birthday') && <Button type="button" variant="ghost" size="sm" icon="plus" onClick={() => addDate('birthday')} data-person-add-birthday>{t('Birthday')}</Button>}
               <Button type="button" variant="ghost" size="sm" icon="plus" onClick={() => addDate('other')} data-person-add-date>{t('Another date')}</Button>
+              {person && !died && <Button type="button" variant="ghost" size="sm" icon="plus" onClick={() => setDied('yes')} data-person-add-died>{t('Died')}</Button>}
             </div>
           )}
         </fieldset>
-        <Field label={t('Gift ideas')}><Textarea value={gifts} rows={2} maxLength={MAX_TEXT} onChange={(e) => setGifts(e.target.value)} /></Field>
-        {person && <Field label={t('Last in touch')}><Input type="date" value={heard} max={logicalToday()} onChange={(e) => setHeard(e.target.value)} className="w-40" data-person-heard-on /></Field>}
+        {(!died || !!person?.gifts) && <Field label={t('Gift ideas')}><Textarea value={gifts} rows={2} maxLength={MAX_TEXT} onChange={(e) => setGifts(e.target.value)} /></Field>}
+        {person && (!died || !!person.heard_on) && <Field label={t('Last in touch')}><Input type="date" value={heard} max={logicalToday()} onChange={(e) => setHeard(e.target.value)} className="w-40" data-person-heard-on /></Field>}
         <DialogFooter className="sticky bottom-0 z-raised -mx-4 -mb-[max(1rem,var(--safe-bottom))] border-t border-default bg-surface px-4 pt-2 pb-[max(0.5rem,var(--safe-bottom))] sm:-bottom-4 sm:rounded-b-card">
           <Button type="button" variant="ghost" size="sm" onClick={onClose}>{t('Cancel')}</Button>
           <Button type="submit" variant="primary" size="sm" disabled={!ready} data-person-save>{person ? t('Save') : t('Add person')}</Button>

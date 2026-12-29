@@ -10,7 +10,7 @@ import { linkChange } from './personLinks'
 import { detailsOf, personKey, Persons, waysOf, type PersonRole } from './persons'
 import { canEditTask, membershipMap } from './sharing'
 import { tieKind } from './ties'
-import { datesOf, readDay } from './touch'
+import { datesOf, readDay, readDied } from './touch'
 import type { Membership, Person, PersonDate, PersonDetail, PersonWay, Task } from './types'
 import { apply, NOT_WAITING, plainEditUndoable, waitingOnUndoable, type UndoableResult } from './undoActions'
 import { formatDate, logicalToday } from './dates'
@@ -39,6 +39,8 @@ export interface PersonInput {
   lives_in?: string
   timezone?: string
   details?: PersonDetail[]
+  /** "" while they live (people-archive D1). */
+  died_on?: string
 }
 
 const cut = (s: string, max: number) => [...s.trim()].slice(0, max).join('').trim()
@@ -83,6 +85,7 @@ export const cleanPerson = (input: PersonInput) => ({
   ...(input.lives_in !== undefined && { lives_in: cut(input.lives_in.replace(/\s+/g, ' '), MAX_PLACE) }),
   ...(input.timezone !== undefined && { timezone: input.timezone }),
   ...(input.details && { details: cleanDetails(input.details) }),
+  ...(input.died_on !== undefined && { died_on: readDied(input.died_on) ? input.died_on : '' }),
   ...(input.heard_on !== undefined && { heard_on: input.heard_on || null }),
 })
 
@@ -109,7 +112,7 @@ export async function importPeople(chosen: readonly PersonInput[]): Promise<Undo
 export async function updatePerson(person: Person, input: PersonInput): Promise<UndoableResult> {
   const next: Record<string, unknown> = cleanPerson(input)
   // Ways this device cannot read are none in the form: they are compared as they were shown, never erased.
-  const row: Record<string, unknown> = { ...person, ways: waysOf(person), dates: datesOf(person), gifts: person.gifts ?? '', heard_on: person.heard_on ?? null, lives_in: person.lives_in ?? '', timezone: person.timezone ?? '', details: detailsOf(person) }
+  const row: Record<string, unknown> = { ...person, ways: waysOf(person), dates: datesOf(person), gifts: person.gifts ?? '', heard_on: person.heard_on ?? null, lives_in: person.lives_in ?? '', timezone: person.timezone ?? '', details: detailsOf(person), died_on: person.died_on ?? '' }
   const patch = Object.fromEntries(Object.entries(next).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(row[k])))
   if (!Object.keys(patch).length) return { entry: null, label: '' }
   return apply([{ entity: 'person', entityId: person.id, patch }], t('{name} updated', { name: input.name.trim() }))
@@ -117,6 +120,10 @@ export async function updatePerson(person: Person, input: PersonInput): Promise<
 
 export const pinPerson = (person: Person, pinned: boolean): Promise<UndoableResult> =>
   apply([{ entity: 'person', entityId: person.id, patch: { pinned } }], pinned ? t('{name} pinned', { name: person.name }) : t('{name} unpinned', { name: person.name }))
+
+/** Takes the person out of the lists, with everything kept about them, or brings them back (people-archive D1). */
+export const archivePerson = (person: Person, archived: boolean): Promise<UndoableResult> =>
+  apply([{ entity: 'person', entityId: person.id, patch: { archived } }], archived ? t('{name} archived', { name: person.name }) : t('{name} back in People', { name: person.name }))
 
 /** Keeps the person out of every AI app's answers, even while the user lets them see people (D8). */
 export const hidePersonFromAi = (person: Person, hidden: boolean): Promise<UndoableResult> =>

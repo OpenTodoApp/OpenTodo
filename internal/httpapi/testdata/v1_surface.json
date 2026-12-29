@@ -575,6 +575,7 @@
           "circle": "string_list",
           "date": "string_list",
           "detail": "string_list",
+          "died": "string",
           "email": "string_list",
           "every": "string",
           "gifts": "string",
@@ -585,6 +586,17 @@
           "remember": "string",
           "timezone": "string",
           "unpin": "bool"
+        },
+        "output": {
+          "(type)": "ref:person"
+        }
+      },
+      "people archive": {
+        "args": {
+          "ref": "required"
+        },
+        "flags": {
+          "undo": "bool"
         },
         "output": {
           "(type)": "ref:person"
@@ -648,6 +660,7 @@
           "circle": "string_list",
           "date": "string_list",
           "detail": "string_list",
+          "died": "string",
           "email": "string_list",
           "every": "string",
           "gifts": "string",
@@ -689,6 +702,9 @@
         }
       },
       "people list": {
+        "flags": {
+          "archived": "bool"
+        },
         "output": {
           "(type)": "array"
         }
@@ -1746,6 +1762,7 @@
       "person": {
         "(type)": "object",
         "about": "string",
+        "archived": "boolean",
         "circle_ids": "array",
         "created_at": "number",
         "dates": "array|string",
@@ -1756,6 +1773,7 @@
         "details": "array|string",
         "details[].label": "string",
         "details[].value": "string",
+        "died_on": "string",
         "distinct_ids": "array",
         "every": "number|null",
         "gifts": "string",
@@ -3549,6 +3567,7 @@
     "create_person": {
       "arguments": {
         "about": "string?",
+        "archived": "boolean?",
         "circle_ids": "array?",
         "client_request_id": "string?",
         "dates": "array?",
@@ -3558,6 +3577,7 @@
         "details": "array?",
         "details[].label": "string",
         "details[].value": "string",
+        "died_on": "string?",
         "every_days": "integer|null?",
         "gifts": "string?",
         "heard_on": "string|null?",
@@ -3896,6 +3916,7 @@
     },
     "list_people": {
       "arguments": {
+        "archived": "boolean?",
         "maybe_same": "boolean?",
         "query": "string?",
         "to_hear_from": "boolean?"
@@ -4330,6 +4351,7 @@
     "update_person": {
       "arguments": {
         "about": "string?",
+        "archived": "boolean?",
         "circle_ids": "array?",
         "dates": "array?",
         "dates[].date": "string",
@@ -4338,6 +4360,7 @@
         "details": "array?",
         "details[].label": "string",
         "details[].value": "string",
+        "died_on": "string?",
         "every_days": "integer|null?",
         "gifts": "string?",
         "heard_on": "string|null?",

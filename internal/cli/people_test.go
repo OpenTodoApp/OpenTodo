@@ -200,11 +200,24 @@ func TestPeopleTouch(t *testing.T) {
 	if err := json.Unmarshal([]byte(h.mustRun("people", "due", "--json")), &due); err != nil || due.Hear == nil || len(due.Hear) != 0 {
 		t.Fatalf("due after heard = %+v, %v", due, err)
 	}
-	for _, args := range [][]string{{"people", "circle"}, {"people", "circle", "Home"}, {"people", "circle", "New", "--name", "X"}, {"people", "circle", "New", "--every", "often"}, {"people", "edit", id, "--birthday", "soon"}, {"people", "edit", id, "--date", "01-05"}, {"people", "edit", id, "--circle", "Nobody"}, {"people", "heard", "Mum", "--on", "2099-01-01"}, {"people", "pause", "Mum", "--until", "2020-01-01"}, {"people", "pause", "Mum", "--until", "0"}, {"people", "edit", id, "--every", "often"}} {
+	for _, args := range [][]string{{"people", "circle"}, {"people", "circle", "Home"}, {"people", "circle", "New", "--name", "X"}, {"people", "circle", "New", "--every", "often"}, {"people", "edit", id, "--birthday", "soon"}, {"people", "edit", id, "--date", "01-05"}, {"people", "edit", id, "--circle", "Nobody"}, {"people", "heard", "Mum", "--on", "2099-01-01"}, {"people", "pause", "Mum", "--until", "2020-01-01"}, {"people", "pause", "Mum", "--until", "0"}, {"people", "edit", id, "--every", "often"}, {"people", "edit", id, "--died", "once"}} {
 		if code, _, _ := h.run(args...); code != ExitUsage {
 			t.Errorf("%v: exit %d", args, code)
 		}
 	}
+	h.mustRun("people", "heard", "Mum", "--on", "2020-01-01")
+	h.mustRun("people", "edit", id, "--died", "2021-05-03")
+	if got := h.mustRun("people", "due"); strings.Contains(got, "Mum") {
+		t.Fatalf("dead, still due: %q", got)
+	}
+	if got := h.mustRun("people", "show", "Mum"); !strings.Contains(got, "died: 2021-05-03") || !strings.Contains(got, "Birthday  --02-29") {
+		t.Fatalf("show = %q", got)
+	}
+	h.mustRun("people", "archive", "Mum")
+	if got, away := h.mustRun("people"), h.mustRun("people", "--archived"); strings.Contains(got, "Mum") || !strings.Contains(away, "Mum") {
+		t.Fatalf("archived: %q, %q", got, away)
+	}
+	h.mustRun("people", "archive", "Mum", "--undo")
 	h.mustRun("people", "uncircle", "Home", "--yes")
 	if got := h.mustRun("people", "circles"); strings.Contains(got, "Home") {
 		t.Fatalf("after uncircle = %q", got)

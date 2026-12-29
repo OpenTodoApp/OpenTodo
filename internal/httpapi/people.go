@@ -51,6 +51,10 @@ func (s *Server) checkPerson(ctx context.Context, uid string, body map[string]js
 	if json.Unmarshal(body["heard_on"], &on) == nil && on > s.now().UTC().Add(14*time.Hour).Format(time.DateOnly) {
 		return "person.heard_on must not be in the future", nil
 	}
+	var died string
+	if json.Unmarshal(body["died_on"], &died) == nil && !e2ee.IsCiphertext(died) && !persons.DiedOK(died) {
+		return "person.died_on must be a day as YYYY-MM-DD, a year, yes when it is not known, or empty", nil
+	}
 	var every *float64
 	if json.Unmarshal(body["every"], &every) == nil && every != nil && !persons.EveryOK(*every) {
 		return fmt.Sprintf("person.every must be a whole number of days from 0 to %d, or null for as their circles", persons.MaxEvery), nil

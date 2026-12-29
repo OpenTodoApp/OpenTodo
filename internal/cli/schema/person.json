@@ -23,6 +23,8 @@
     "timezone": {"type": "string", "description": "their IANA time zone, or empty"},
     "details": {"type": ["array", "string"], "items": {"type": "object", "properties": {"label": {"type": "string"}, "value": {"type": "string"}}}, "description": "your own lines about them"},
     "pinned": {"type": "boolean"},
+    "archived": {"type": "boolean", "description": "out of the lists, with everything kept"},
+    "died_on": {"type": "string", "description": "empty while they live, else the day or year they died, or yes when it is not known"},
     "private": {"type": "boolean", "description": "never shown to an AI app"},
     "position": {"type": "number"},
     "created_at": {"type": "number"},
