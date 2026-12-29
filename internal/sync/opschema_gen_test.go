@@ -46,7 +46,7 @@ var tsEntity = map[string]string{
 // may narrow it (a literal union, a required field).
 func tsKind(k kind) string {
 	switch k {
-	case kString, kID, kDoc, kClock, kWeekdays, kEnergy, kSector, kObjectiveTitle, kObjectivePeriod, kMemoryText, kPersonName:
+	case kString, kID, kDoc, kClock, kWeekdays, kEnergy, kSector, kObjectiveTitle, kObjectivePeriod, kMemoryText, kPersonName, kCircleRule:
 		return "string"
 	case kNullableString, kRecurrence, kNullableText, kDate, kStart, kDayPart, kNullableClock, kEventAt:
 		return "string | null"

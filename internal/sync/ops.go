@@ -1355,7 +1355,10 @@ var Schema = map[string]map[string]Field{
 		"name":  {Kind: kPersonName, Default: `""`, Content: true},
 		"color": {Kind: kString, Default: `""`},
 		// The rhythm in days, 0 for none.
-		"every":      {Kind: kNumber, Default: `0`},
+		"every": {Kind: kNumber, Default: `0`},
+		// Who is in it by themselves, as a JSON object of conditions that must all hold
+		// (OpenSpec change people-smart, design D1); "" for a circle filled by hand.
+		"rule":       {Kind: kCircleRule, Default: `""`, Content: true},
 		"position":   {Kind: kNumber, Default: `0`},
 		"created_at": {Kind: kNumber, Default: `0`},
 		"deleted_at": {Kind: kNullableNumber, Default: `null`},

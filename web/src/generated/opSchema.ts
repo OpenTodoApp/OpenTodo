@@ -1825,6 +1825,11 @@ export interface CircleFields {
   color?: string
   /** The rhythm in days, 0 for none. */
   every?: number
+  /**
+   * Who is in it by themselves, as a JSON object of conditions that must all hold
+   * (OpenSpec change people-smart, design D1); "" for a circle filled by hand.
+   */
+  rule?: string
   position?: number
   created_at?: number
   deleted_at?: number | null
@@ -2035,7 +2040,7 @@ export const OP_DEFAULTS = {
     name: '', nickname: '', ways: [], about: '', remember: '', pinned: false, archived: false, died_on: '', private: false, dates: [], gifts: '', circle_ids: [], merged_ids: [], distinct_ids: [], every: null, heard_on: null, quiet_until: null, lives_in: '', timezone: '', details: [], card: '', position: 0, created_at: 0, deleted_at: null,
   } satisfies Omit<Person, 'id' | '_clock'>,
   circle: {
-    name: '', color: '', every: 0, position: 0, created_at: 0, deleted_at: null,
+    name: '', color: '', every: 0, rule: '', position: 0, created_at: 0, deleted_at: null,
   } satisfies Omit<Circle, 'id' | '_clock'>,
   person_link: {
     person_id: '', task_id: '', role: '', name: '', created_at: 0, deleted_at: null,
@@ -2076,7 +2081,7 @@ export const OP_CONTENT_FIELDS: Partial<Record<Entity, readonly string[]>> = {
   goal: ['title', 'metric_unit'],
   goal_metric_entry: ['note'],
   person: ['name', 'nickname', 'ways', 'about', 'remember', 'died_on', 'dates', 'gifts', 'lives_in', 'timezone', 'details', 'card'],
-  circle: ['name'],
+  circle: ['name', 'rule'],
   person_link: ['name'],
   person_tie: ['kind'],
   memory: ['text'],

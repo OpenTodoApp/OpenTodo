@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/OpenTodoApp/opentodo/internal/e2ee"
 	"github.com/OpenTodoApp/opentodo/internal/persons"
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 )
@@ -145,7 +146,7 @@ func rhythmWords(every float64) string {
 	return fmt.Sprintf("every %g days", every)
 }
 
-// circles are the live circles in their order, names decrypted where this machine can.
+// circles are the live circles in their order, decrypted where this machine can.
 func (s *noteSession) circles(ctx context.Context) ([]opsync.Entity, error) {
 	raw, _, err := s.c.do(ctx, http.MethodGet, "/circles", nil, nil)
 	if err != nil {
@@ -158,11 +159,13 @@ func (s *noteSession) circles(ctx context.Context) ([]opsync.Entity, error) {
 		return nil, fmt.Errorf("decode circles: %w", err)
 	}
 	for _, c := range page.Circles {
-		name, ok := s.open("circle", c.String("id"), "name", c.String("name"))
-		if !ok {
-			name = encryptedText
+		for _, field := range e2ee.ContentFields["circle"] {
+			text, ok := s.open("circle", c.String("id"), field, c.String(field))
+			if !ok {
+				text = encryptedText
+			}
+			c[field], _ = json.Marshal(text)
 		}
-		c["name"], _ = json.Marshal(name)
 	}
 	return persons.Circles(page.Circles), nil
 }

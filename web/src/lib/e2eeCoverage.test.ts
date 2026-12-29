@@ -108,6 +108,7 @@ const SECRET: { entity: Entity; id: string; field: string; text: string; row: Re
   { entity: 'person', id: 'pe3', field: 'lives_in', text: 'A cabin in Tromso', row: { name: 'Ada', lives_in: 'A cabin in Tromso', timezone: 'Europe/Oslo', details: [{ label: 'Coffee', value: 'Black' }], position: 1, created_at: 1, deleted_at: null } },
   { entity: 'person_tie', id: 'ti1', field: 'kind', text: 'secret admirer', row: { person_id: 'pe2', other_id: 'pe3', kind: 'secret admirer', created_at: 1, deleted_at: null } },
   { entity: 'circle', id: 'ci1', field: 'name', text: 'People I owe money', row: { name: 'People I owe money', every: 30, position: 1, created_at: 1, deleted_at: null } },
+  { entity: 'circle', id: 'ci2', field: 'rule', text: '{"place":"The safe house"}', row: { name: 'Hiding', rule: '{"place":"The safe house"}', every: 0, position: 2, created_at: 1, deleted_at: null } },
   // A desk's request form (desk-forms); desks are refused on encrypted accounts, but a form that reaches one is sealed.
   { entity: 'form', id: 'fm1', field: 'name', text: 'Debt advice intake', row: { name: 'Debt advice intake', project_id: 'p-desk', fields: [], position: 1, created_at: 1, deleted_at: null } },
 ]
