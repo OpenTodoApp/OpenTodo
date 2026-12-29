@@ -8841,5 +8841,7 @@
   "Add reminders": "添加提醒",
   "Add your default reminder to this import?": "为这次导入添加你的默认提醒？",
   "Its open tasks with a date and no reminder get one. Reminders whose time has passed send no notification.": "其中有日期但没有提醒的未完成任务会得到一个提醒。时间已过的提醒不会发送通知。",
-  "{n, plural, =0 {Every task already has its reminders.} one {# task got your default reminder.} other {# tasks got your default reminder.}}": "{n, plural, =0 {每个任务都已有提醒。} other {# 个任务获得了你的默认提醒。}}"
+  "{n, plural, =0 {Every task already has its reminders.} one {# task got your default reminder.} other {# tasks got your default reminder.}}": "{n, plural, =0 {每个任务都已有提醒。} other {# 个任务获得了你的默认提醒。}}",
+  "Nothing is written to this account, so a read-only app password is enough.": "不会向此账户写入任何内容，因此只读的应用专用密码就足够了。",
+  "Only shows calendars · {n, plural, one {# calendar shown} other {# calendars shown}}": "仅显示日历 · {n, plural, other {已显示 # 个日历}}"
 }

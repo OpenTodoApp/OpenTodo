@@ -48,7 +48,7 @@ Tasks are written from 30 days back to a year ahead, the same tasks as the [task
 
 1. Create an **app password** at your provider (your account password usually does not work, and should not be given to another server anyway):
    - **iCloud**: sign in at account.apple.com → **Sign-In and Security** → **App-Specific Passwords**. Server `caldav.icloud.com`, username your Apple Account email.
-   - **Fastmail**: **Settings → Privacy & Security → Manage app passwords and access** → **New app password** with read and write access to calendars (CalDAV); a read-only one cannot save tasks. Server `caldav.fastmail.com`, username your full Fastmail address.
+   - **Fastmail**: **Settings → Privacy & Security → Manage app passwords and access** → **New app password** with read and write access to calendars (CalDAV); a read-only one is enough to [only show calendars](#only-show-calendars). Server `caldav.fastmail.com`, username your full Fastmail address.
    - **Nextcloud**: **Settings → Security → Devices & sessions** → **Create new app password**. Server `https://cloud.example.com/remote.php/dav`, username your Nextcloud user name.
    - **Synology, Radicale, Baïkal, mailbox.org and others**: the CalDAV address your server documents, or just its host name.
 2. Open **Settings → Integrations → Calendars → Sync** and choose **Connect CalDAV**.
@@ -56,6 +56,10 @@ Tasks are written from 30 days back to a year ahead, the same tasks as the [task
 4. Choose the calendar to **write tasks into** and, if you like, other calendars to **also show in Day and Week**. Calendars that only hold to-dos are not offered; read-only calendars (holidays, shared calendars you cannot edit) can be shown but not written into.
 
 A calendar of its own for tasks ("OpenTodo") keeps them easy to hide or recolour in your calendar app; your main calendar works too.
+
+### Only show calendars
+
+To see a private calendar next to your tasks without OpenTodo ever writing to the account, choose **None** under **Write tasks into**, then the calendars to **also show in Day and Week**. No task becomes an event, nothing in the account is created, changed or deleted, and a read-only app password is enough; **None** is already chosen when no calendar of the account can be written. The card then reads **Only shows calendars**. Events written before you chose **None** stay in their calendar, and moving them no longer moves the task; delete them there if you no longer want them. Choose a calendar again to go back to writing tasks.
 
 ## Choose which tasks sync
 
@@ -201,7 +205,7 @@ Changes made from the calendar appear in a task's history as "calendar sync".
 
 ## The connection card
 
-Each connection shows its state first: **Choose a calendar**, **Waiting** for the first check, **Up to date** with the time of the last check, **Failed** with the reason and the last success, **Reconnect** when the server refused the password, the calendar refused to save a task (the app password may only read: give it write access to calendars), or Google's or Microsoft's access was removed, or **Stopped** when the calendar tasks are written into no longer exists or can no longer be written, or when Microsoft refused the server owner's client secret. Below: the account, where tasks go, how many calendars are shown, and what the last check did.
+Each connection shows its state first: **Choose a calendar**, **Waiting** for the first check, **Up to date** with the time of the last check, **Failed** with the reason and the last success, **Reconnect** when the server refused the password, the calendar refused to save a task (the app password may only read: give it write access to calendars), or Google's or Microsoft's access was removed, or **Stopped** when the calendar tasks are written into no longer exists or can no longer be written, or when Microsoft refused the server owner's client secret. Below: the account, where tasks go (or **Only shows calendars**), how many calendars are shown, and what the last check did.
 
 While a connection is **Failed**, **Reconnect** or **Stopped**, Day, Week, Month and Today's agenda say so above the calendar, for example "Fastmail hasn’t synced since 17:02"; choose it to open this card.
 
