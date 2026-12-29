@@ -1,0 +1,1 @@
+- **Make any repeat without typing a rule.** Custom… under Repeat reads the rule as a sentence, "Every month on days 1 and 10, forever": tap a word to choose how often, which weekdays, days of the month or "the second Thursday", and when it ends, with the next three dates under it. Typing a rule is still there.

@@ -16,7 +16,7 @@ Some tasks come back: pay the rent, water the plants, the weekly one-to-one. Mak
 
 ## Make a task repeat
 
-Click a task's date, or **Schedule** on its row with a mouse, and choose **Repeat**: pick **Every day**, **Every weekday**, **Every week on Thursday**, **Every month on day 22** or **Every year**, named from the task's date. **Custom…** takes any rule, such as `every 3 months`, and shows the next three dates so you can check it does what you meant.
+Click a task's date, or **Schedule** on its row with a mouse, and choose **Repeat**: pick **Every day**, **Every weekday**, **Every week on Thursday**, **Every month on day 22** or **Every year**, named from the task's date. **Custom…** reads the rule as a sentence, such as "Every **month** on **days 1 and 10**, **forever**": tap a word to change how often, which days and when it ends, and check the next three dates under it. **Type a rule instead** takes a typed rule, such as `every 3 months`.
 
 Set a rule in the task panel under **Repeat**, or type it straight into quick add: `Water plants every Monday` creates the task with the rule and its first date. See [Repeat and remind](quick-add.md#repeat-and-remind) for the phrases in each language.
 
