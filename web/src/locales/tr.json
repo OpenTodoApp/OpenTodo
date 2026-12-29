@@ -8836,5 +8836,7 @@
   "Counts from the deadline of “{title}”.": "“{title}” görevinin son teslim tarihinden sayılır.",
   "Counts from the due date of “{title}”.": "“{title}” görevinin bitiş tarihinden sayılır.",
   "Go to Goals (while Goals is on)": "Amaçlar’a git (Amaçlar açıkken)",
-  "Go to People (while People is on)": "Kişiler’e git (Kişiler açıkken)"
+  "Go to People (while People is on)": "Kişiler’e git (Kişiler açıkken)",
+  "Nothing is written to this account, so a read-only app password is enough.": "Bu hesaba hiçbir şey yazılmaz; salt okunur bir uygulama parolası yeterlidir.",
+  "Only shows calendars · {n, plural, one {# calendar shown} other {# calendars shown}}": "Yalnızca takvimleri gösterir · {n, plural, one {# takvim gösteriliyor} other {# takvim gösteriliyor}}"
 }

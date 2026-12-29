@@ -37,6 +37,21 @@ type DAV struct {
 	// home is the host credentials were typed for; redirects and hrefs may
 	// leave it only for a host under the same parent domain.
 	home string
+	// ReadOnly refuses, before sending, every request that could change the
+	// account (calsync-read-only): only reading methods go out.
+	ReadOnly bool
+}
+
+// readingMethods are the only methods a read-only client sends
+// (calsync-read-only).
+var readingMethods = map[string]bool{http.MethodGet: true, http.MethodHead: true, http.MethodOptions: true, "PROPFIND": true, "REPORT": true}
+
+// refuseWrite returns ReasonReadOnly for a method that is not a reading one.
+func refuseWrite(readOnly bool, method string) error {
+	if readOnly && !readingMethods[method] {
+		return &Error{Reason: ReasonReadOnly}
+	}
+	return nil
 }
 
 // NewDAV builds a client whose credentials belong to base's host; now is the
@@ -138,6 +153,9 @@ func isRedirect(status int) bool {
 // send sends one request: the address must pass the outbound rules and be on
 // the account's site before the credentials are set.
 func (d *DAV) send(ctx context.Context, method, target string, header map[string]string, body []byte) (*Response, *url.URL, error) {
+	if err := refuseWrite(d.ReadOnly, method); err != nil {
+		return nil, nil, err
+	}
 	u, err := ob.ValidateURL(target)
 	if err != nil {
 		return nil, nil, &Error{Reason: ReasonInvalid}

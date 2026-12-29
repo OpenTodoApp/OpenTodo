@@ -8836,5 +8836,7 @@
   "Counts from the deadline of “{title}”.": "Compta des de la data de venciment de «{title}».",
   "Counts from the due date of “{title}”.": "Compta des de la data prevista de «{title}».",
   "Go to Goals (while Goals is on)": "Ves a Objectius (mentre Objectius està activat)",
-  "Go to People (while People is on)": "Ves a Persones (mentre Persones està activat)"
+  "Go to People (while People is on)": "Ves a Persones (mentre Persones està activat)",
+  "Nothing is written to this account, so a read-only app password is enough.": "No s’escriu res en aquest compte, així que n’hi ha prou amb una contrasenya d’aplicació només de lectura.",
+  "Only shows calendars · {n, plural, one {# calendar shown} other {# calendars shown}}": "Només mostra calendaris · {n, plural, one {# calendari visible} other {# calendaris visibles}}"
 }

@@ -8836,5 +8836,7 @@
   "Counts from the deadline of “{title}”.": "Відлічується від кінцевого терміну «{title}».",
   "Counts from the due date of “{title}”.": "Відлічується від терміну виконання «{title}».",
   "Go to Goals (while Goals is on)": "Перейти до цілей (коли цілі ввімкнено)",
-  "Go to People (while People is on)": "Перейти до людей (коли «Люди» ввімкнено)"
+  "Go to People (while People is on)": "Перейти до людей (коли «Люди» ввімкнено)",
+  "Nothing is written to this account, so a read-only app password is enough.": "До цього облікового запису нічого не записується, тож достатньо пароля застосунку лише для читання.",
+  "Only shows calendars · {n, plural, one {# calendar shown} other {# calendars shown}}": "Лише показує календарі · {n, plural, one {показаний # календар} few {показано # календаря} many {показано # календарів} other {показано # календаря}}"
 }

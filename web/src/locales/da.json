@@ -8836,5 +8836,7 @@
   "Counts from the deadline of “{title}”.": "Regnes fra deadlinen for “{title}”.",
   "Counts from the due date of “{title}”.": "Regnes fra forfaldsdatoen for “{title}”.",
   "Go to Goals (while Goals is on)": "Gå til Mål (mens Mål er på)",
-  "Go to People (while People is on)": "Gå til Personer (mens Personer er på)"
+  "Go to People (while People is on)": "Gå til Personer (mens Personer er på)",
+  "Nothing is written to this account, so a read-only app password is enough.": "Der skrives intet til denne konto, så en app-adgangskode med kun læseadgang er nok.",
+  "Only shows calendars · {n, plural, one {# calendar shown} other {# calendars shown}}": "Viser kun kalendere · {n, plural, one {# kalender vist} other {# kalendere vist}}"
 }

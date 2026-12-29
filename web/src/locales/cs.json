@@ -8836,5 +8836,7 @@
   "Counts from the deadline of “{title}”.": "Počítá se od lhůty úkolu „{title}“.",
   "Counts from the due date of “{title}”.": "Počítá se od termínu úkolu „{title}“.",
   "Go to Goals (while Goals is on)": "Přejít na Záměry (když jsou Záměry zapnuté)",
-  "Go to People (while People is on)": "Přejít na Lidi (když jsou Lidé zapnutí)"
+  "Go to People (while People is on)": "Přejít na Lidi (když jsou Lidé zapnutí)",
+  "Nothing is written to this account, so a read-only app password is enough.": "Do tohoto účtu se nic nezapisuje, takže stačí heslo aplikace jen pro čtení.",
+  "Only shows calendars · {n, plural, one {# calendar shown} other {# calendars shown}}": "Jen zobrazuje kalendáře · {n, plural, one {# zobrazený kalendář} few {# zobrazené kalendáře} many {# zobrazeného kalendáře} other {# zobrazených kalendářů}}"
 }

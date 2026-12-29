@@ -8836,5 +8836,7 @@
   "Counts from the deadline of “{title}”.": "Zählt ab der Frist von „{title}“.",
   "Counts from the due date of “{title}”.": "Zählt ab dem Fälligkeitsdatum von „{title}“.",
   "Go to Goals (while Goals is on)": "Zu Vorhaben (wenn Vorhaben an ist)",
-  "Go to People (while People is on)": "Zu Personen (wenn Personen an ist)"
+  "Go to People (while People is on)": "Zu Personen (wenn Personen an ist)",
+  "Nothing is written to this account, so a read-only app password is enough.": "In dieses Konto wird nichts geschrieben, daher genügt ein App-Passwort mit reinem Lesezugriff.",
+  "Only shows calendars · {n, plural, one {# calendar shown} other {# calendars shown}}": "Zeigt nur Kalender an · {n, plural, one {# Kalender angezeigt} other {# Kalender angezeigt}}"
 }

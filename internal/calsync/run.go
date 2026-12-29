@@ -27,11 +27,14 @@ func (w *Worker) Cycle(ctx context.Context, c *Connection) (RunCounts, error) {
 		return RunCounts{}, err
 	}
 	c = fresh
-	if !c.Enabled || c.StoppedReason != "" || c.TargetURL == "" {
+	if !c.Enabled || c.StoppedReason != "" || (c.TargetURL == "" && !c.ReadOnly) {
 		return RunCounts{}, &CycleError{Reason: firstOf(c.StoppedReason, "not_syncable")}
 	}
 	cctx, cancel := context.WithTimeout(ctx, CycleTimeout)
 	defer cancel()
+	if c.ReadOnly {
+		return w.readOnlyCycle(ctx, cctx, c)
+	}
 	targets, err := w.Store.ProjectTargets(ctx, c.ID)
 	if err != nil {
 		return RunCounts{}, err
@@ -72,6 +75,30 @@ func (w *Worker) Cycle(ctx context.Context, c *Connection) (RunCounts, error) {
 	}
 	w.Logger().Debug("calendar sync: cycle", "connection", c.ID, "moved", total.Moved, "written", total.Written, "removed", total.Removed)
 	return total, nil
+}
+
+// readOnlyCycle is the cycle of a connection that writes tasks into no
+// calendar (calsync-read-only): it only refreshes the shown calendars. No task
+// is read back or written, and its client refuses every request that would
+// change the account.
+func (w *Worker) readOnlyCycle(ctx, cctx context.Context, c *Connection) (RunCounts, error) {
+	r := &cycle{w: w, c: c}
+	tr, err := w.transport(cctx, c)
+	if err == nil {
+		r.tr = tr
+		err = r.readCalendars(cctx)
+	}
+	if err == nil {
+		err = r.tr.commit(cctx)
+	}
+	if err != nil {
+		return r.counts, w.fail(ctx, r, err)
+	}
+	if err := w.Store.Success(ctx, c.ID, "", "", r.counts); err != nil {
+		return r.counts, err
+	}
+	w.Logger().Debug("calendar sync: read-only cycle", "connection", c.ID)
+	return r.counts, nil
 }
 
 // prepareFor readies r to sync the calendar url of its connection.

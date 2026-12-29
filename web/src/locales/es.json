@@ -8836,5 +8836,7 @@
   "Counts from the deadline of “{title}”.": "Cuenta desde la fecha límite de «{title}».",
   "Counts from the due date of “{title}”.": "Cuenta desde la fecha de vencimiento de «{title}».",
   "Go to Goals (while Goals is on)": "Ir a Metas (con Metas activado)",
-  "Go to People (while People is on)": "Ir a Personas (con Personas activado)"
+  "Go to People (while People is on)": "Ir a Personas (con Personas activado)",
+  "Nothing is written to this account, so a read-only app password is enough.": "No se escribe nada en esta cuenta, así que basta una contraseña de aplicación de solo lectura.",
+  "Only shows calendars · {n, plural, one {# calendar shown} other {# calendars shown}}": "Solo muestra calendarios · {n, plural, one {# calendario mostrado} other {# calendarios mostrados}}"
 }

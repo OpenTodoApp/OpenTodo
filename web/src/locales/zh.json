@@ -8836,5 +8836,7 @@
   "Counts from the deadline of “{title}”.": "从“{title}”的最后期限起算。",
   "Counts from the due date of “{title}”.": "从“{title}”的截止日期起算。",
   "Go to Goals (while Goals is on)": "前往计划目标（计划目标开启时）",
-  "Go to People (while People is on)": "前往“人员”（人员开启时）"
+  "Go to People (while People is on)": "前往“人员”（人员开启时）",
+  "Nothing is written to this account, so a read-only app password is enough.": "不会向此账户写入任何内容，因此只读的应用专用密码就足够了。",
+  "Only shows calendars · {n, plural, one {# calendar shown} other {# calendars shown}}": "仅显示日历 · {n, plural, other {已显示 # 个日历}}"
 }
