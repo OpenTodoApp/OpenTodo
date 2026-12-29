@@ -12,7 +12,7 @@
 // placeholders and plural categories: a missing Italian entry fails the catalog check
 // only, a 140-character German entry fails this lint only.
 import { describe, expect, it } from 'vitest'
-import { cardCopy, copyEntries, rowCopy, SETTINGS_COPY, SHOWN_CARDS, SHOWN_LINES, type SettingsCopyId } from './settingsCopy'
+import { cardCopy, copyEntries, lineShown, rowCopy, SETTINGS_COPY, SHOWN_CARDS, SHOWN_LINES, type SettingsCopyId } from './settingsCopy'
 
 export const MAX_LABEL_WORDS = 4
 export const MAX_LINE = 90
@@ -175,5 +175,28 @@ describe('lines on the page (settings-see-and-try D4)', () => {
     expect(SETTINGS_COPY.keyboard.rows.hints.description).toBeTruthy()
     const id: SettingsCopyId = 'e2ee'
     expect(cardCopy(id).description).toBeTruthy()
+  })
+})
+
+// settings-see-and-try D4: a panel that writes a row's line in place, with rich text,
+// reads it from the table; such a line must be one that shows (lineShown), or it would
+// slip past the rule that rowCopy keeps. A card's line goes through SettingsSection,
+// which hides a quiet card's line itself.
+describe('lines written in place (settings-see-and-try D4)', () => {
+  const sources = import.meta.glob<string>('../app/**/*.tsx', { query: '?raw', import: 'default', eager: true })
+  it('reads only lines that show', () => {
+    const out: string[] = []
+    for (const [path, src] of Object.entries(sources)) {
+      if (path.includes('.test.') || path.includes('.stories.')) continue
+      for (const m of src.matchAll(/SETTINGS_COPY(?:\.([\w]+)|\['([\w-]+)'\])(?:\.rows(?:\.([\w]+)|\['([\w-]+)'\]))?\.description/g)) {
+        const id = m[1] ?? m[2]
+        const row = m[3] ?? m[4]
+        if (!row) continue
+        const table = SETTINGS_COPY as unknown as Record<string, { description?: unknown; rows?: Record<string, { description?: unknown }> }>
+        const text = row ? table[id]?.rows?.[row]?.description : table[id]?.description
+        if (!lineShown(id, row, text as never)) out.push(`${path}: ${id}${row ? '.' + row : ''}`)
+      }
+    }
+    expect(out).toEqual([])
   })
 })

@@ -30,6 +30,7 @@ import { showUndoToast } from '../bulk/toastStore'
 import { TaskGroups, type TaskGroup } from '../method/TaskGroups'
 import { eventTimeText, useEventDetails } from '../CalendarEvents'
 import { useNowMinutes } from '../calendar/useNowMinutes'
+import { SPLIT_QUERY } from '../panel'
 import { navigate } from '../router'
 import { useToday, useViewerZone } from '../useViews'
 import { CircleForm } from './CircleForm'
@@ -37,7 +38,7 @@ import { Away, InTouch } from './InTouch'
 import { LoanForm, type LoanRole } from './LoanForm'
 import { MergeWith } from './MergePeople'
 import { PersonFace, personHue } from './PersonFace'
-import { PersonForm } from './PersonForm'
+import { openPersonEdit, PersonForm } from './PersonForm'
 import { PersonTies } from './PersonTies'
 import { WaitingOnThem } from '../../lib/waitingOnThem'
 import { usePersons } from './usePeopleModel'
@@ -274,6 +275,7 @@ export function PersonPage({ person, open = NOTHING, tasks, ...touch }: CirclePr
   const [loan, setLoan] = useState<LoanRole | 'either' | null>(null)
   const [editing, setEditing] = useState(false)
   const [merging, setMerging] = useState(false)
+  const split = useMediaQuery(SPLIT_QUERY)
   const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
 
   const short = useMemo(() => shortLoanTitle(person.name), [person.name])
@@ -312,14 +314,16 @@ export function PersonPage({ person, open = NOTHING, tasks, ...touch }: CirclePr
   const reminders = useDayReminders(person.id)
   // The tasks of their days are beside the dates already.
   const dayTasks = useMemo(() => new Set([...(reminders?.values() ?? [])].map((r) => r.taskId)), [reminders])
-  const details = <Details person={person} {...touch} reminders={reminders} onEdit={readable ? () => setEditing(true) : undefined} />
+  // Beside the page where the side panel docks (person-edit-panel D3); below that the full-screen sheet it was.
+  const edit = () => (split ? openPersonEdit(person, touch.people) : setEditing(true))
+  const details = <Details person={person} {...touch} reminders={reminders} onEdit={readable ? edit : undefined} />
 
   return (
     <PageBody width="wide" className="@container" data-person-page={person.id}>
       {/* The name is in the page, under the face; the bar takes it on a phone once it has scrolled away. */}
       <PageHeader title={desktop ? <span className="sr-only">{person.name}</span> : person.name} titleInBody barActions help="people"
         back={{ label: t('People'), onClick: () => navigate({ view: 'people' }) }}
-        actions={readable && <Button size="sm" variant="secondary" onClick={() => setEditing(true)} data-person-edit>{t('Edit')}</Button>}
+        actions={readable && <Button size="sm" variant="secondary" onClick={edit} data-person-edit>{t('Edit')}</Button>}
         overflow={<>
           <MenuItem icon="arrow-left-right" label={t('Lent or borrowed…')} onSelect={() => setLoan('either')} />
           <MenuSeparator />

@@ -2867,7 +2867,6 @@
   "Make {name} the default?": "{name} varsayılan yapılsın mı?",
   "Make {name} the owner of “{project}”? You become an admin.": "{name} kişisi “{project}” projesinin sahibi yapılsın mı? Siz yönetici olursunuz.",
   "Make {name} the owner?": "{name} sahip yapılsın mı?",
-  "Manage": "Yönet",
   "Manage the custom fields of the current project: add, rename, reorder, delete": "Mevcut projenin özel alanlarını yönetin: ekle, yeniden adlandır, sırala, sil",
   "Manage workspaces": "Çalışma alanlarını yönet",
   "Manage…": "Yönet…",
@@ -8837,5 +8836,11 @@
   "Counts from the deadline of “{title}”.": "“{title}” görevinin son teslim tarihinden sayılır.",
   "Counts from the due date of “{title}”.": "“{title}” görevinin bitiş tarihinden sayılır.",
   "Go to Goals (while Goals is on)": "Amaçlar’a git (Amaçlar açıkken)",
-  "Go to People (while People is on)": "Kişiler’e git (Kişiler açıkken)"
+  "Go to People (while People is on)": "Kişiler’e git (Kişiler açıkken)",
+  "Add reminders": "Hatırlatıcı ekle",
+  "Add your default reminder to this import?": "Varsayılan hatırlatıcın bu içe aktarmaya eklensin mi?",
+  "Its open tasks with a date and no reminder get one. Reminders whose time has passed send no notification.": "Tarihi olan ve hatırlatıcısı olmayan açık görevleri bir hatırlatıcı alır. Zamanı geçmiş hatırlatıcılar bildirim göndermez.",
+  "{n, plural, =0 {Every task already has its reminders.} one {# task got your default reminder.} other {# tasks got your default reminder.}}": "{n, plural, =0 {Her görevin zaten hatırlatıcıları var.} one {# görev varsayılan hatırlatıcını aldı.} other {# görev varsayılan hatırlatıcını aldı.}}",
+  "Nothing is written to this account, so a read-only app password is enough.": "Bu hesaba hiçbir şey yazılmaz; salt okunur bir uygulama parolası yeterlidir.",
+  "Only shows calendars · {n, plural, one {# calendar shown} other {# calendars shown}}": "Yalnızca takvimleri gösterir · {n, plural, one {# takvim gösteriliyor} other {# takvim gösteriliyor}}"
 }

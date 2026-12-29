@@ -514,7 +514,7 @@ When a write changes a task's due between a date only and a date with a time, an
 - **THEN** the reminder keeps its offset of 2 hours before
 
 ### Requirement: Default reminders through the API, the CLI and agents
-`POST /api/v1/tasks` and `PATCH /api/v1/tasks/{id}` SHALL accept the optional query parameter `default_reminder` (`true` or `false`, default `false`); with `true` the server SHALL apply the person's defaults to that write with the same rule as the app, adding the reminder in the same batch with a firing time computed in the person's time zone. The routes keep their policies: they need a signed-in session or a token, and `read` tokens are refused. `ot add` and `ot edit` SHALL send `default_reminder=true` unless `--no-default-reminder` or `--remind` is given, and the browser extension SHALL send it. The MCP and agent write tools that create or schedule tasks SHALL apply the rule for the calling person, and so SHALL these routes when called with an `agent` token, since such writes run through the agent write tools. CalDAV writes, calendar sync, issue import, the importer, the Markdown vault, automation rules and email capture SHALL NOT apply it. The same rule SHALL be implemented in the server and the web app and pinned by shared test vectors.
+`POST /api/v1/tasks` and `PATCH /api/v1/tasks/{id}` SHALL accept the optional query parameter `default_reminder` (`true` or `false`, default `false`); with `true` the server SHALL apply the person's defaults to that write with the same rule as the app, adding the reminder in the same batch with a firing time computed in the person's time zone. The routes keep their policies: they need a signed-in session or a token, and `read` tokens are refused. `ot add` and `ot edit` SHALL send `default_reminder=true` unless `--no-default-reminder` or `--remind` is given, and the browser extension SHALL send it. The MCP and agent write tools that create or schedule tasks SHALL apply the rule for the calling person, and so SHALL these routes when called with an `agent` token, since such writes run through the agent write tools. The importer SHALL apply it to tasks it creates from another app's file (data-import "Default reminders on imported tasks"). CalDAV writes, calendar sync, issue import, the Markdown vault, automation rules and email capture SHALL NOT apply it. The same rule SHALL be implemented in the server and the web app and pinned by shared test vectors.
 
 #### Scenario: CLI add with a due date
 - **WHEN** "Tasks with a time" is "10 minutes before" and the user runs `ot add "Dentist" --due tomorrow --time 09:00`
@@ -539,6 +539,10 @@ When a write changes a task's due between a date only and a date with a time, an
 #### Scenario: Calendar client creates a dated task
 - **WHEN** a CalDAV client PUTs a new task with a due date and no alarm while a default is set
 - **THEN** the task is created without a reminder
+
+#### Scenario: Imported dated task
+- **WHEN** "Tasks with a date" is "On the day" and a dated task is imported from a Todoist export
+- **THEN** the task gets the default reminder
 
 ### Requirement: Reminders of a single occurrence
 When an occurrence of a recurring task is written as an open record (moved, edited or detached alone, OpenSpec `recurring-tasks`), the same batch SHALL copy each relative reminder of the series onto the record, with an id derived from the record id and the series reminder's id, and a firing time computed from the record's own due. Absolute and deadline reminders SHALL NOT be copied. The series' reminders SHALL keep following the series. Because the ids are derived, devices that materialise the same occurrence offline SHALL converge on one copy of each reminder.

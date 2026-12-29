@@ -2881,7 +2881,6 @@
   "Make {name} the default?": "جعل {name} الافتراضي؟",
   "Make {name} the owner of “{project}”? You become an admin.": "جعل {name} مالك «{project}»؟ وتصبح أنت مسؤولًا.",
   "Make {name} the owner?": "جعل {name} المالك؟",
-  "Manage": "إدارة",
   "Manage the custom fields of the current project: add, rename, reorder, delete": "إدارة الحقول المخصصة للمشروع الحالي: إضافة، إعادة تسمية، إعادة ترتيب، حذف",
   "Manage workspaces": "إدارة مساحات العمل",
   "Manage…": "إدارة…",
@@ -8837,5 +8836,11 @@
   "Counts from the deadline of “{title}”.": "يُحسب من الموعد النهائي لـ «{title}».",
   "Counts from the due date of “{title}”.": "يُحسب من تاريخ استحقاق «{title}».",
   "Go to Goals (while Goals is on)": "الانتقال إلى الغايات (حين تكون الغايات مفعّلة)",
-  "Go to People (while People is on)": "الانتقال إلى الأشخاص (حين يكون الأشخاص مفعّلًا)"
+  "Go to People (while People is on)": "الانتقال إلى الأشخاص (حين يكون الأشخاص مفعّلًا)",
+  "Add reminders": "إضافة تذكيرات",
+  "Add your default reminder to this import?": "إضافة التذكير الافتراضي إلى هذا الاستيراد؟",
+  "Its open tasks with a date and no reminder get one. Reminders whose time has passed send no notification.": "تحصل مهامه المفتوحة التي لها تاريخ ولا تذكير لها على تذكير. التذكيرات التي فات وقتها لا ترسل إشعارًا.",
+  "{n, plural, =0 {Every task already has its reminders.} one {# task got your default reminder.} other {# tasks got your default reminder.}}": "{n, plural, =0 {كل مهمة لها تذكيراتها بالفعل.} zero {لم تحصل أي مهمة على التذكير الافتراضي.} one {حصلت مهمة واحدة على التذكير الافتراضي.} two {حصلت مهمتان على التذكير الافتراضي.} few {حصلت # مهام على التذكير الافتراضي.} many {حصلت # مهمة على التذكير الافتراضي.} other {حصلت # مهمة على التذكير الافتراضي.}}",
+  "Nothing is written to this account, so a read-only app password is enough.": "لا يُكتب شيء في هذا الحساب، لذا تكفي كلمة مرور تطبيق للقراءة فقط.",
+  "Only shows calendars · {n, plural, one {# calendar shown} other {# calendars shown}}": "يعرض التقويمات فقط · {n, plural, zero {لا تقويمات معروضة} one {تقويم واحد معروض} two {تقويمان معروضان} few {# تقويمات معروضة} many {# تقويمًا معروضًا} other {# تقويم معروض}}"
 }

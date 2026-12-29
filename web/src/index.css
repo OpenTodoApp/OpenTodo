@@ -2754,6 +2754,9 @@ html:root[data-contrast="high"] .quick-add-tint { background-color: transparent;
 :is(pre, code, kbd, .ui-kbd):dir(rtl) { direction: ltr; unicode-bidi: isolate; }
 /* A run of figures (a time range such as 08:00–10:00, a count) keeps its order inside right-to-left text. */
 span.tabular-nums:dir(rtl) { direction: ltr; unicode-bidi: isolate; }
+/* Except a day's load, whose units are words in the interface language ("3 س و45 د / 8 س"): it reads in the
+   line's direction, its own figures already kept in order by the words around them. */
+span[data-capacity].tabular-nums:dir(rtl) { direction: rtl; }
 
 /* A dark map without a second style (locations-map D6): the canvas is inverted with its
    hues kept, so land is dark, labels light, water blue and parks green. Roads lose part of

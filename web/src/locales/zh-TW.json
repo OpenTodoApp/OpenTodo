@@ -3078,7 +3078,6 @@
   "Make {name} the owner of “{project}”? You become an admin.": "將 {name} 設為「{project}」的擁有者？你將成為管理員。",
   "Make {name} the owner?": "將 {name} 設為擁有者？",
   "Making its token…": "正在建立權杖…",
-  "Manage": "管理",
   "Manage features": "管理功能",
   "Manage the custom fields of the current project: add, rename, reorder, delete": "管理目前專案的自訂欄位：新增、重新命名、排序、刪除",
   "Manage workspaces": "管理工作區",
@@ -8837,5 +8836,11 @@
   "Counts from the deadline of “{title}”.": "從「{title}」的截止日期起算。",
   "Counts from the due date of “{title}”.": "從「{title}」的到期日起算。",
   "Go to Goals (while Goals is on)": "前往目標（啟用目標功能時）",
-  "Go to People (while People is on)": "前往人員（啟用人員功能時）"
+  "Go to People (while People is on)": "前往人員（啟用人員功能時）",
+  "Add reminders": "新增提醒",
+  "Add your default reminder to this import?": "為這次匯入新增你的預設提醒？",
+  "Its open tasks with a date and no reminder get one. Reminders whose time has passed send no notification.": "其中有日期但沒有提醒的未完成任務會得到一個提醒。時間已過的提醒不會傳送通知。",
+  "{n, plural, =0 {Every task already has its reminders.} one {# task got your default reminder.} other {# tasks got your default reminder.}}": "{n, plural, =0 {每個任務都已有提醒。} other {# 個任務獲得了你的預設提醒。}}",
+  "Nothing is written to this account, so a read-only app password is enough.": "不會寫入此帳號任何內容，因此唯讀的 App 專用密碼就足夠了。",
+  "Only shows calendars · {n, plural, one {# calendar shown} other {# calendars shown}}": "僅顯示行事曆 · {n, plural, other {顯示 # 個行事曆}}"
 }

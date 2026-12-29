@@ -1,5 +1,6 @@
 // New person and Edit person (OpenSpec change people): a name is enough; the ways to
-// reach them are lines that are added one at a time.
+// reach them are lines that are added one at a time. New person is a dialog; Edit person
+// opens in the side panel beside the person's page from 900 px (person-edit-panel).
 import { useState, type FormEvent } from 'react'
 import { t } from '../../lib/i18n'
 import { createPerson, MAX_DATES, MAX_DETAILS, MAX_PLACE, MAX_TEXT, MAX_WAY_LABEL, MAX_WAY_VALUE, MAX_WAYS, updatePerson } from '../../lib/personActions'
@@ -10,6 +11,8 @@ import { datesOf, readDied } from '../../lib/touch'
 import type { Person, PersonDate, PersonDetail, PersonWay } from '../../lib/types'
 import { allZones } from '../../lib/zones'
 import { Button, Dialog, DialogFooter, Field, IconButton, Input, Select, Textarea } from '../../ui'
+import { closePanel, openPanel } from '../panel'
+import { PanelFrame } from '../PanelFrame'
 import { act } from '../actionError'
 import { showUndoToast } from '../bulk/toastStore'
 import { navigate } from '../router'
@@ -26,7 +29,19 @@ const KINDS: { id: PersonWay['kind']; name: () => string; type: string }[] = [
 /** The labels used on other people, to choose from while a detail is typed. */
 const LABELS = 'person-detail-labels'
 
-export function PersonForm({ person: now, people = [], onClose }: { person?: Person; people?: readonly Person[]; onClose: () => void }) {
+/** The side panel's key while a person is edited in it. */
+export const PERSON_EDIT_PANEL = 'person-edit'
+
+/** Edit person in the side panel (person-edit-panel D1): Save and Cancel close it, as Close and Escape do. */
+export function openPersonEdit(person: Person, people: readonly Person[]): void {
+  openPanel(`${PERSON_EDIT_PANEL}:${person.id}`, () => (
+    <PanelFrame title={t('Edit person')} testId="person-form">
+      <PersonForm key={person.id} person={person} people={people} onClose={closePanel} inPanel />
+    </PanelFrame>
+  ))
+}
+
+export function PersonForm({ person: now, people = [], onClose, inPanel = false }: { person?: Person; people?: readonly Person[]; onClose: () => void; inPanel?: boolean }) {
   // What another device changes while the form is open is not in it: Save compares with what was shown.
   const [person] = useState(now)
   const [name, setName] = useState(person?.name ?? '')
@@ -62,10 +77,13 @@ export function PersonForm({ person: now, people = [], onClose }: { person?: Per
     })())
   }
 
-  return (
-    <Dialog title={person ? t('Edit person') : t('New person')} onClose={onClose} size="md" dismissable={false} testId="person-form">
-      {/* The server checks what is stored; a link or an address half typed is kept as written. */}
-      <form className="space-y-4" onSubmit={submit} noValidate>
+  const buttons = <>
+    <Button type="button" variant="ghost" size="sm" onClick={onClose}>{t('Cancel')}</Button>
+    <Button type="submit" variant="primary" size="sm" disabled={!ready} data-person-save>{person ? t('Save') : t('Add person')}</Button>
+  </>
+  const form = (
+      // The server checks what is stored; a link or an address half typed is kept as written.
+      <form className="space-y-4" onSubmit={submit} noValidate data-person-form={inPanel ? 'panel' : 'dialog'}>
         <Field label={t('Name')}><Input autoFocus value={name} maxLength={80} onChange={(e) => setName(e.target.value)} data-person-name /></Field>
         <Field label={t('Nickname')}><Input value={nickname} maxLength={80} onChange={(e) => setNickname(e.target.value)} /></Field>
         <fieldset className="space-y-2 max-sm:space-y-4">
@@ -124,11 +142,14 @@ export function PersonForm({ person: now, people = [], onClose }: { person?: Per
         </fieldset>
         {(!died || !!person?.gifts) && <Field label={t('Gift ideas')}><Textarea value={gifts} rows={2} maxLength={MAX_TEXT} onChange={(e) => setGifts(e.target.value)} /></Field>}
         {person && (!died || !!person.heard_on) && <Field label={t('Last in touch')}><Input type="date" value={heard} max={logicalToday()} onChange={(e) => setHeard(e.target.value)} className="w-40" data-person-heard-on /></Field>}
-        <DialogFooter className="sticky bottom-0 z-raised -mx-4 -mb-[max(1rem,var(--safe-bottom))] border-t border-default bg-surface px-4 pt-2 pb-[max(0.5rem,var(--safe-bottom))] sm:-bottom-4 sm:rounded-b-card">
-          <Button type="button" variant="ghost" size="sm" onClick={onClose}>{t('Cancel')}</Button>
-          <Button type="submit" variant="primary" size="sm" disabled={!ready} data-person-save>{person ? t('Save') : t('Add person')}</Button>
-        </DialogFooter>
+        {inPanel ? (
+          // The panel's body scrolls with py-3: the buttons stay on its bottom edge, over what scrolls under them.
+          <div className="sticky -bottom-3 z-raised -mx-4 -mb-3 flex justify-end gap-2 border-t border-default bg-surface px-4 py-2">{buttons}</div>
+        ) : (
+          <DialogFooter className="sticky bottom-0 z-raised -mx-4 -mb-[max(1rem,var(--safe-bottom))] border-t border-default bg-surface px-4 pt-2 pb-[max(0.5rem,var(--safe-bottom))] sm:-bottom-4 sm:rounded-b-card">{buttons}</DialogFooter>
+        )}
       </form>
-    </Dialog>
   )
+  if (inPanel) return form
+  return <Dialog title={person ? t('Edit person') : t('New person')} onClose={onClose} size="md" dismissable={false} testId="person-form">{form}</Dialog>
 }

@@ -2774,7 +2774,6 @@
   "Make {name} the default?": "{name} standaard maken?",
   "Make {name} the owner of “{project}”? You become an admin.": "{name} de eigenaar van “{project}” maken? Jij wordt beheerder.",
   "Make {name} the owner?": "{name} de eigenaar maken?",
-  "Manage": "Beheren",
   "Manage the custom fields of the current project: add, rename, reorder, delete": "De eigen velden van het huidige project beheren: toevoegen, hernoemen, herschikken, verwijderen",
   "Manage workspaces": "Werkruimtes beheren",
   "Manage…": "Beheren…",
@@ -8837,5 +8836,11 @@
   "Counts from the deadline of “{title}”.": "Telt vanaf de deadline van ‘{title}’.",
   "Counts from the due date of “{title}”.": "Telt vanaf de geplande datum van ‘{title}’.",
   "Go to Goals (while Goals is on)": "Naar Streefdoelen (als Streefdoelen aan staat)",
-  "Go to People (while People is on)": "Naar Personen (als Personen aan staat)"
+  "Go to People (while People is on)": "Naar Personen (als Personen aan staat)",
+  "Add reminders": "Herinneringen toevoegen",
+  "Add your default reminder to this import?": "Je standaardherinnering aan deze import toevoegen?",
+  "Its open tasks with a date and no reminder get one. Reminders whose time has passed send no notification.": "De open taken met een datum en zonder herinnering krijgen er een. Herinneringen waarvan de tijd voorbij is, sturen geen melding.",
+  "{n, plural, =0 {Every task already has its reminders.} one {# task got your default reminder.} other {# tasks got your default reminder.}}": "{n, plural, =0 {Elke taak heeft al zijn herinneringen.} one {# taak kreeg je standaardherinnering.} other {# taken kregen je standaardherinnering.}}",
+  "Nothing is written to this account, so a read-only app password is enough.": "Er wordt niets naar dit account geschreven, dus een app-wachtwoord met alleen leesrechten is genoeg.",
+  "Only shows calendars · {n, plural, one {# calendar shown} other {# calendars shown}}": "Toont alleen agenda’s · {n, plural, one {# kalender getoond} other {# kalenders getoond}}"
 }

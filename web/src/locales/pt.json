@@ -2748,7 +2748,6 @@
   "Make {name} the default?": "Tornar {name} o tema predefinido?",
   "Make {name} the owner of “{project}”? You become an admin.": "Tornar {name} proprietário de “{project}”? Você passa a ser admin.",
   "Make {name} the owner?": "Tornar {name} proprietário?",
-  "Manage": "Gerir",
   "Manage the custom fields of the current project: add, rename, reorder, delete": "Gerenciar os campos personalizados do projeto atual: adicionar, renomear, reordenar, excluir",
   "Manage workspaces": "Gerir espaços de trabalho",
   "Manage…": "Gerir…",
@@ -8837,5 +8836,11 @@
   "Counts from the deadline of “{title}”.": "Conta a partir do prazo de “{title}”.",
   "Counts from the due date of “{title}”.": "Conta a partir da data de vencimento de “{title}”.",
   "Go to Goals (while Goals is on)": "Ir para Metas (com Metas ativo)",
-  "Go to People (while People is on)": "Ir para Pessoas (com Pessoas ativo)"
+  "Go to People (while People is on)": "Ir para Pessoas (com Pessoas ativo)",
+  "Add reminders": "Adicionar lembretes",
+  "Add your default reminder to this import?": "Adicionar o seu lembrete padrão a esta importação?",
+  "Its open tasks with a date and no reminder get one. Reminders whose time has passed send no notification.": "As suas tarefas abertas com data e sem lembrete recebem um. Lembretes cuja hora já passou não enviam notificação.",
+  "{n, plural, =0 {Every task already has its reminders.} one {# task got your default reminder.} other {# tasks got your default reminder.}}": "{n, plural, =0 {Todas as tarefas já têm os seus lembretes.} one {# tarefa recebeu o seu lembrete padrão.} other {# tarefas receberam o seu lembrete padrão.}}",
+  "Nothing is written to this account, so a read-only app password is enough.": "Nada é escrito nesta conta, por isso basta uma palavra-passe de aplicação só de leitura.",
+  "Only shows calendars · {n, plural, one {# calendar shown} other {# calendars shown}}": "Só mostra calendários · {n, plural, one {# calendário mostrado} other {# calendários mostrados}}"
 }

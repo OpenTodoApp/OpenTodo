@@ -8,7 +8,7 @@
 
 - [x] 2.1 `share.ts` recognises Outlook message links as an `email` origin (vitest `src/lib/share.test.ts`)
 - [x] 2.2 `/share?via=outlook` goes to `/outlook/done.html` after Save or Cancel (vitest `src/app/shareCaptureOrigin.test.tsx`)
-- [ ] 2.3 Settings → Capture → Bookmarklet and extension row with the download and How to install, strings in every catalog (`node scripts/i18n-check.mjs`), shots at 1280 and 390 px light and dark
+- [x] 2.3 Settings → Capture → Bookmarklet and extension row with the download and How to install, strings in every catalog (`node scripts/i18n-check.mjs`), shots at 1280 and 390 px light and dark
 
 ## 3. Docs
 
@@ -16,7 +16,7 @@
 
 ## 4. Check
 
-- [ ] 4.1 `make check`, `make openspec-validate`
+- [x] 4.1 `make check`, `make openspec-validate`
 - [ ] 4.2 Tried by the maintainer in Outlook on the web and desktop with a real mailbox (not possible from CI)
 
 ## 5. The email text (D6)

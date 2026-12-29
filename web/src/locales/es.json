@@ -2748,7 +2748,6 @@
   "Make {name} the default?": "¿Hacer {name} el tema predeterminado?",
   "Make {name} the owner of “{project}”? You become an admin.": "¿Hacer a {name} propietario de «{project}»? Tú pasas a ser admin.",
   "Make {name} the owner?": "¿Hacer a {name} propietario?",
-  "Manage": "Gestionar",
   "Manage the custom fields of the current project: add, rename, reorder, delete": "Gestionar los campos personalizados del proyecto actual: añadir, renombrar, reordenar, eliminar",
   "Manage workspaces": "Gestionar espacios de trabajo",
   "Manage…": "Gestionar…",
@@ -8837,5 +8836,11 @@
   "Counts from the deadline of “{title}”.": "Cuenta desde la fecha límite de «{title}».",
   "Counts from the due date of “{title}”.": "Cuenta desde la fecha de vencimiento de «{title}».",
   "Go to Goals (while Goals is on)": "Ir a Metas (con Metas activado)",
-  "Go to People (while People is on)": "Ir a Personas (con Personas activado)"
+  "Go to People (while People is on)": "Ir a Personas (con Personas activado)",
+  "Add reminders": "Añadir recordatorios",
+  "Add your default reminder to this import?": "¿Añadir tu recordatorio predeterminado a esta importación?",
+  "Its open tasks with a date and no reminder get one. Reminders whose time has passed send no notification.": "Sus tareas abiertas con fecha y sin recordatorio reciben uno. Los recordatorios cuya hora ya pasó no envían notificación.",
+  "{n, plural, =0 {Every task already has its reminders.} one {# task got your default reminder.} other {# tasks got your default reminder.}}": "{n, plural, =0 {Cada tarea ya tiene sus recordatorios.} one {# tarea recibió tu recordatorio predeterminado.} other {# tareas recibieron tu recordatorio predeterminado.}}",
+  "Nothing is written to this account, so a read-only app password is enough.": "No se escribe nada en esta cuenta, así que basta una contraseña de aplicación de solo lectura.",
+  "Only shows calendars · {n, plural, one {# calendar shown} other {# calendars shown}}": "Solo muestra calendarios · {n, plural, one {# calendario mostrado} other {# calendarios mostrados}}"
 }

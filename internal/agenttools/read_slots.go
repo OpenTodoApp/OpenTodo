@@ -14,7 +14,7 @@ import (
 //
 // A slot is one block on the user's Day and Week grid that holds a checklist of
 // small tasks ("Admin" on Wednesday 16:00-16:45). An assistant reads slots and
-// the tasks they hold; there is no write tool for slots in this release.
+// the tasks they hold; MCP agents change slots with write_slots.go (mcp-plan-writes).
 
 // MaxSlotDays bounds the range list_slots reads.
 const MaxSlotDays = 31
