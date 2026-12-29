@@ -116,6 +116,7 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
     section: 'appearance',
     keywords: 'dark light theme palette colours colors look accent compact rows',
     rowAnchors: {
+      ownColours: 'appearance-own-colours',
       mode: 'appearance-mode',
       themes: 'appearance-themes',
       accent: 'appearance-theme',

@@ -36,6 +36,7 @@ One page: your profile (initials, name, email and role) and [how you work](#how-
 
 One page, with sample tasks that change as you choose. It follows your account, also offline, except rows marked **This device**. **Sidebar** and **Task details** open **Layout**.
 
+- **Own colours**: [for this device only](themes.md#one-device).
 - **Mode**: **System** follows your device's light or dark setting (the default), **Light** and **Dark** keep the app that way.
 - **Theme**: the colours of the whole app, one [theme](themes.md) for light and one for dark.
 - **Accent**: the colour of buttons, links and selected items: **Emerald** (the default) to **Graphite**, or [**Custom**](custom-accent.md). The arrow keys move between the tiles; on a phone they are one scrollable row.

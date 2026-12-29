@@ -96,7 +96,8 @@
   ],
   "+{n}": [
     "web/src/app/calendar/DayMarks.tsx",
-    "web/src/app/connections/ConnectionsGraph.tsx"
+    "web/src/app/connections/ConnectionsGraph.tsx",
+    "web/src/app/people/TodayPeople.tsx"
   ],
   "+{n} min": [
     "web/src/app/focus/FocusView.tsx"
@@ -13458,6 +13459,7 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "None": [
+    "web/src/app/CalendarSyncDialogs.tsx",
     "web/src/app/DefaultRemindersSettings.tsx",
     "web/src/app/ProjectPickerField.tsx",
     "web/src/app/completed/CompletedOptionsBody.tsx",
@@ -15311,6 +15313,10 @@
   ],
   "Overwrite changed fields": [
     "web/src/app/ImportScreen.tsx"
+  ],
+  "Own colours": [
+    "web/src/app/AppearanceSection.tsx",
+    "web/src/lib/settingsCopy.ts"
   ],
   "Owner": [
     "web/src/app/ShareDialog.tsx",

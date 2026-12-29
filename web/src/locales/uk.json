@@ -8843,5 +8843,6 @@
   "Its open tasks with a date and no reminder get one. Reminders whose time has passed send no notification.": "Його відкриті завдання з датою і без нагадування отримають його. Нагадування, час яких минув, не надсилають сповіщень.",
   "{n, plural, =0 {Every task already has its reminders.} one {# task got your default reminder.} other {# tasks got your default reminder.}}": "{n, plural, =0 {Кожне завдання вже має нагадування.} one {# завдання отримало нагадування за замовчуванням.} few {# завдання отримали нагадування за замовчуванням.} many {# завдань отримали нагадування за замовчуванням.} other {# завдання отримали нагадування за замовчуванням.}}",
   "Nothing is written to this account, so a read-only app password is enough.": "До цього облікового запису нічого не записується, тож достатньо пароля застосунку лише для читання.",
-  "Only shows calendars · {n, plural, one {# calendar shown} other {# calendars shown}}": "Лише показує календарі · {n, plural, one {показаний # календар} few {показано # календаря} many {показано # календарів} other {показано # календаря}}"
+  "Only shows calendars · {n, plural, one {# calendar shown} other {# calendars shown}}": "Лише показує календарі · {n, plural, one {показаний # календар} few {показано # календаря} many {показано # календарів} other {показано # календаря}}",
+  "Own colours": "Власні кольори"
 }
