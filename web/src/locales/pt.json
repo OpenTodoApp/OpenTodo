@@ -8826,5 +8826,7 @@
   "Not scheduled: neither this task nor a task above it has a deadline.": "Não agendada: nem esta tarefa nem uma acima dela tem prazo.",
   "Not scheduled: neither this task nor a task above it has a due date.": "Não agendada: nem esta tarefa nem uma acima dela tem data de vencimento.",
   "Counts from the deadline of “{title}”.": "Conta a partir do prazo de “{title}”.",
-  "Counts from the due date of “{title}”.": "Conta a partir da data de vencimento de “{title}”."
+  "Counts from the due date of “{title}”.": "Conta a partir da data de vencimento de “{title}”.",
+  "Go to Goals (while Goals is on)": "Ir para Metas (com Metas ativo)",
+  "Go to People (while People is on)": "Ir para Pessoas (com Pessoas ativo)"
 }

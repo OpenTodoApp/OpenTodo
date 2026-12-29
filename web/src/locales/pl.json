@@ -8826,5 +8826,7 @@
   "Not scheduled: neither this task nor a task above it has a deadline.": "Niezaplanowane: ani to zadanie, ani żadne nad nim nie ma terminu.",
   "Not scheduled: neither this task nor a task above it has a due date.": "Niezaplanowane: ani to zadanie, ani żadne nad nim nie ma daty wykonania.",
   "Counts from the deadline of “{title}”.": "Liczone od terminu zadania „{title}”.",
-  "Counts from the due date of “{title}”.": "Liczone od daty wykonania zadania „{title}”."
+  "Counts from the due date of “{title}”.": "Liczone od daty wykonania zadania „{title}”.",
+  "Go to Goals (while Goals is on)": "Przejdź do Zamierzeń (gdy Zamierzenia są włączone)",
+  "Go to People (while People is on)": "Przejdź do Osób (gdy Osoby są włączone)"
 }

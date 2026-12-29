@@ -8826,5 +8826,7 @@
   "Not scheduled: neither this task nor a task above it has a deadline.": "未安排：此任务及其上级任务都没有最后期限。",
   "Not scheduled: neither this task nor a task above it has a due date.": "未安排：此任务及其上级任务都没有截止日期。",
   "Counts from the deadline of “{title}”.": "从“{title}”的最后期限起算。",
-  "Counts from the due date of “{title}”.": "从“{title}”的截止日期起算。"
+  "Counts from the due date of “{title}”.": "从“{title}”的截止日期起算。",
+  "Go to Goals (while Goals is on)": "前往计划目标（计划目标开启时）",
+  "Go to People (while People is on)": "前往“人员”（人员开启时）"
 }
