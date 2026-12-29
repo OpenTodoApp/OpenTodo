@@ -80,11 +80,13 @@ export interface SettingsSectionProps {
   headingId?: string
   /** A Help screen id: the line ends with a Learn more link that opens it beside the page. */
   learnMore?: string
+  /** The line leads the page when the section is alone on it, and is not drawn under the section's own heading (settings-see-and-try D4). */
+  quiet?: boolean
   testId?: string
   children: ReactNode
 }
 
-export function SettingsSection({ title, description, level = 2, id, headingId: fixedId, learnMore, testId, children }: SettingsSectionProps) {
+export function SettingsSection({ title, description, level = 2, id, headingId: fixedId, learnMore, quiet, testId, children }: SettingsSectionProps) {
   const generated = useId()
   const headingId = fixedId ?? generated
   const ctx = useContext(PageCtx)
@@ -99,7 +101,7 @@ export function SettingsSection({ title, description, level = 2, id, headingId: 
       <div className="min-w-0 px-0.5">
         {/* A bare section keeps its heading for assistive technology and links, but not on screen. */}
         <H id={headingId} className={`${bare ? 'sr-only' : ''} ${level === 2 ? 'text-body font-semibold text-strong' : 'text-body font-medium text-default'} outline-none`}>{title}</H>
-        {!bare && (description || learnMore) && (
+        {!bare && !quiet && (description || learnMore) && (
           <p className="mt-1 text-meta text-muted" data-settings-line>
             {description}
             {learnMore && <>{description ? ' ' : ''}<LearnMore screen={learnMore} topic={title} className="text-meta" /></>}

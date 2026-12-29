@@ -9,6 +9,7 @@ import { useState } from 'react'
 import { closeHelp, useHelpRequest } from '../lib/helpRequest'
 import type { User } from '../lib/types'
 import { click, render, type, minWidthPx, waitFor } from '../ui/test-utils'
+import { SettingsSection } from '../ui'
 import { HelpPanel } from './help/HelpPanel'
 import { navigate } from './router'
 import { SettingsView } from './SettingsView'
@@ -221,10 +222,12 @@ describe('Learn more on a settings card', () => {
   }
 
   it('opens the webhooks guide beside the card, keeps the typed address and returns focus to the link', async () => {
-    const r = await render(<><Webhooks /><HelpSlot /></>)
+    // The Webhooks card's own line is quiet now (settings-see-and-try D4); a card whose line shows keeps its Learn more.
+    const r = await render(<><SettingsSection title="Webhooks" description="Send events to another app." learnMore="settings/webhooks" testId="help-card"><Webhooks /></SettingsSection><HelpSlot /></>)
+    expect(r.container.querySelector('[data-testid="webhooks-panel"] [data-settings-line]')).toBeNull()
     const url = document.querySelector<HTMLInputElement>('input[type="url"]')!
     await type(url, 'https://n8n.example.com/webhook/garden')
-    const link = r.container.querySelector<HTMLButtonElement>('[data-testid="webhooks-panel"] [data-settings-line] [data-learn-more]')!
+    const link = r.container.querySelector<HTMLButtonElement>('[data-testid="help-card"] [data-settings-line] [data-learn-more]')!
     expect(link.dataset.helpScreen).toBe('settings/webhooks')
     expect(link.getAttribute('aria-label')).toBe('Learn more: Webhooks')
     await click(link)

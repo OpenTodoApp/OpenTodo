@@ -36,7 +36,7 @@ Detail views are pages of a section marked `detail`: on no overview and not in t
 
 ### D4. No description lines; words move into choices
 
-`SettingRow` keeps its `description` prop for the Features page only; elsewhere the copy rows' descriptions are removed and, where a name alone is unclear, the row is renamed ("Group by day part" → "Morning, afternoon, evening") or becomes a segmented choice whose labels say the effect ("10 min before"). One Help link per page, in the header. The copy lint (settings-navigation "Settings copy lint") gains a check that no row outside Features has a description.
+`SettingRow` keeps its `description` prop for the Features page only; elsewhere the copy rows' descriptions are removed and, where a name alone is unclear, the row is renamed ("Group by day part" → "Morning, afternoon, evening") or becomes a segmented choice whose labels say the effect ("10 min before"). One Help link per page, in the header. In code, `lineShown` in `settingsCopy.ts` decides: a line shows on Features and About, when it changes with state, and where it says what a choice costs or where data goes (a password change signs out other sessions, a server archive holds sign-in data, the email address lets anyone add tasks, the day-start rule); the copy lint checks that each named line exists. Every other line stays in the table, because the settings search matches it and shows it under the result. A card that is alone on its page still hands its line to the page head, which keeps the page's one lead line (settings-foundation D1).
 
 ### D5. Scope chip
 
