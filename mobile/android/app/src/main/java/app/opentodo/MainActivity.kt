@@ -1150,6 +1150,8 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
 
     // Bridge.Host
 
+    override fun addToPhone(place: AddToPhone.Place, done: (Boolean) -> Unit) = AddToPhone.ask(this, place, done)
+
     override fun requestNotificationPermission(done: (Boolean) -> Unit) {
         if (Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
             done(NotificationManagerCompat.from(this).areNotificationsEnabled())
