@@ -57,6 +57,7 @@ var kindSchemas = map[string]schema{
 	"memory_text":      {"type": "string"},
 	"person_name":      {"type": "string"},
 	"circle_rule":      {"type": "string"},
+	"person_picture":   {"type": "string", "description": "A person's photo or top picture: \"\", or a JPEG or WebP data URL in base64 of at most 192 KiB (docs/api.md \"People\")."},
 	"person_ways":      {"description": "How to reach the person: at most 30 {kind, label, value}, kind one of phone, email, address or link (docs/api.md \"People\")."},
 	"person_dates":     {"description": "Days that come round every year: at most 20 {kind, label, date}, kind birthday or other, date YYYY-MM-DD or --MM-DD without a year (docs/api.md \"People\")."},
 	"person_details":   {"description": "Lines of the user's own about the person: at most 30 {label, value} (docs/api.md \"People\")."},

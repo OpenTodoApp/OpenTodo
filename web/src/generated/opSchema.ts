@@ -1809,6 +1809,12 @@ export interface PersonFields {
    * back to it: {name, uid, lines}, "" for none (OpenSpec change people-on-phone, D3).
    */
   card?: string
+  /**
+   * A photo of their face and the picture on top of their page, shrunk on the
+   * device: "" for none (OpenSpec change person-pictures, design D1).
+   */
+  photo?: string
+  cover?: string
   position?: number
   created_at?: number
   deleted_at?: number | null
@@ -2037,7 +2043,7 @@ export const OP_DEFAULTS = {
     goal_id: '', date: null, value: 0, note: '', position: 0, created_at: 0, deleted_at: null,
   } satisfies Omit<GoalMetricEntry, 'id' | '_clock'>,
   person: {
-    name: '', nickname: '', ways: [], about: '', remember: '', pinned: false, archived: false, died_on: '', private: false, dates: [], gifts: '', circle_ids: [], merged_ids: [], distinct_ids: [], every: null, heard_on: null, quiet_until: null, lives_in: '', timezone: '', details: [], card: '', position: 0, created_at: 0, deleted_at: null,
+    name: '', nickname: '', ways: [], about: '', remember: '', pinned: false, archived: false, died_on: '', private: false, dates: [], gifts: '', circle_ids: [], merged_ids: [], distinct_ids: [], every: null, heard_on: null, quiet_until: null, lives_in: '', timezone: '', details: [], card: '', photo: '', cover: '', position: 0, created_at: 0, deleted_at: null,
   } satisfies Omit<Person, 'id' | '_clock'>,
   circle: {
     name: '', color: '', every: 0, rule: '', position: 0, created_at: 0, deleted_at: null,
@@ -2080,7 +2086,7 @@ export const OP_CONTENT_FIELDS: Partial<Record<Entity, readonly string[]>> = {
   objective: ['title'],
   goal: ['title', 'metric_unit'],
   goal_metric_entry: ['note'],
-  person: ['name', 'nickname', 'ways', 'about', 'remember', 'died_on', 'dates', 'gifts', 'lives_in', 'timezone', 'details', 'card'],
+  person: ['name', 'nickname', 'ways', 'about', 'remember', 'died_on', 'dates', 'gifts', 'lives_in', 'timezone', 'details', 'card', 'photo', 'cover'],
   circle: ['name', 'rule'],
   person_link: ['name'],
   person_tie: ['kind'],
