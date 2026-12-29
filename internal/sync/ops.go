@@ -1399,6 +1399,20 @@ var Schema = map[string]map[string]Field{
 		"created_at": {Kind: kNumber, Default: `0`},
 		"deleted_at": {Kind: kNullableNumber, Default: `null`},
 	},
+	// person_touch: a day the user was in touch with a person and, when they say so, how
+	// and what about (OpenSpec change people-history, design D1). Personal. The one of a
+	// calendar meeting has an id derived from the person and the event, so two devices
+	// make the same row, and one that is deleted is not offered again.
+	"person_touch": {
+		"person_id": {Kind: kString, Default: `""`},
+		"on":        {Kind: kDate, Default: `null`},
+		// "met", "call" or "message"; "" or any other value says nothing.
+		"how": {Kind: kString, Default: `""`, Content: true},
+		// One short line.
+		"what":       {Kind: kString, Default: `""`, Content: true},
+		"created_at": {Kind: kNumber, Default: `0`},
+		"deleted_at": {Kind: kNullableNumber, Default: `null`},
+	},
 	// memory: one fact the user told the in-app assistant to remember (OpenSpec
 	// change assistant-memory, design D1), such as "Does not work on Fridays".
 	// Personal like an objective, with ids unique on the server; sent with every
