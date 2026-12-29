@@ -76,20 +76,20 @@ describe('from 1024 px', () => {
   // OpenSpec settings-tree: the open section's sub-pages sit under its row in the pane.
   it('lists the open section\'s sub-pages under its row, marks the current one, and jumps between them', async () => {
     width = 1280
-    history.replaceState(null, '', '/settings/integrations/webhooks')
+    history.replaceState(null, '', '/settings/features/notes')
     window.dispatchEvent(new PopStateEvent('popstate'))
-    const r = await render(<SettingsView user={member} onLogout={() => {}} section="integrations" page="webhooks" />)
-    await waitFor(() => !!r.container.querySelector('aside [data-settings-pane-page="webhooks"]'), 'the pane pages')
+    const r = await render(<SettingsView user={member} onLogout={() => {}} section="features" page="notes" />)
+    await waitFor(() => !!r.container.querySelector('aside [data-settings-pane-page="notes"]'), 'the pane pages')
     const aside = r.container.querySelector('aside')!
-    const pane = [...aside.querySelectorAll<HTMLAnchorElement>('[data-settings-pane-pages="integrations"] a[data-settings-pane-page]')]
-    expect(pane.map((a) => a.getAttribute('data-settings-pane-page'))).toEqual(['calendars', 'issues', 'webhooks', 'your-apps', 'app-links', 'tokens'])
-    expect(pane.find((a) => a.getAttribute('data-settings-pane-page') === 'webhooks')?.getAttribute('aria-current')).toBe('page')
-    expect(aside.querySelector('a[data-settings-link="integrations"]')?.getAttribute('aria-current')).toBe('true')
+    const pane = [...aside.querySelectorAll<HTMLAnchorElement>('[data-settings-pane-pages="features"] a[data-settings-pane-page]')]
+    expect(pane.map((a) => a.getAttribute('data-settings-pane-page'))).toEqual(['all', 'focus', 'notes', 'maps'])
+    expect(pane.find((a) => a.getAttribute('data-settings-pane-page') === 'notes')?.getAttribute('aria-current')).toBe('page')
+    expect(aside.querySelector('a[data-settings-link="features"]')?.getAttribute('aria-current')).toBe('true')
     // Only the open section lists its pages.
     expect(aside.querySelectorAll('[data-settings-pane-pages]')).toHaveLength(1)
-    expect(pane.find((a) => a.getAttribute('data-settings-pane-page') === 'app-links')?.getAttribute('href')).toBe('/settings/integrations/app-links')
-    await click(pane.find((a) => a.getAttribute('data-settings-pane-page') === 'app-links')!)
-    expect(location.pathname).toBe('/settings/integrations/app-links')
+    expect(pane.find((a) => a.getAttribute('data-settings-pane-page') === 'maps')?.getAttribute('href')).toBe('/settings/features/maps')
+    await click(pane.find((a) => a.getAttribute('data-settings-pane-page') === 'maps')!)
+    expect(location.pathname).toBe('/settings/features/maps')
     await r.unmount()
     navigate({ view: 'settings' })
   })
@@ -177,11 +177,11 @@ describe('below 1024 px', () => {
 
   it('an unknown sub-page opens the section overview, replacing the address', async () => {
     width = 390
-    history.replaceState(null, '', '/settings/integrations/nonsense')
+    history.replaceState(null, '', '/settings/ai/nonsense')
     window.dispatchEvent(new PopStateEvent('popstate'))
-    const r = await render(<SettingsView user={member} onLogout={() => {}} section="integrations" page="nonsense" />)
-    await waitFor(() => location.pathname === '/settings/integrations')
-    expect(r.container.querySelector('a[data-settings-subpage="webhooks"]')).toBeTruthy()
+    const r = await render(<SettingsView user={member} onLogout={() => {}} section="ai" page="nonsense" />)
+    await waitFor(() => location.pathname === '/settings/ai')
+    expect(r.container.querySelector('a[data-settings-subpage="apps"]')).toBeTruthy()
     await r.unmount()
     navigate({ view: 'settings' })
   })

@@ -79,12 +79,12 @@ describe('legacy settings address', () => {
 
   it('sends an unknown or hidden id to the first section, replacing the address', async () => {
     const { r, replace } = await open('/settings/nonsense')
-    // An unknown id goes to its section; the section opens on its first page (settings-calm D1).
-    expect(r.container.querySelector('h1')?.textContent).toBe('Profile')
+    // An unknown id goes to the first section, Account, which is one page (settings-see-and-try D1).
+    expect(r.container.querySelector('h1')?.textContent).toBe('Account')
     expect(replace).toHaveBeenCalledWith(null, '', '/settings/account')
     await r.unmount()
     const hidden = await open('/settings/people')
-    expect(hidden.r.container.querySelector('h1')?.textContent).toBe('Profile')
+    expect(hidden.r.container.querySelector('h1')?.textContent).toBe('Account')
     expect(location.pathname).toBe('/settings/account')
     await hidden.r.unmount()
   })

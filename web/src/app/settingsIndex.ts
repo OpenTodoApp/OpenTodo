@@ -9,7 +9,7 @@ import { SETTINGS_COPY, type CardCopyEntry, type CopyText, type SettingsCopyId }
 import type { User } from '../lib/types'
 import { prepare, prepareQuery } from '../ui'
 import { navigate, type Route, type SettingsSectionId } from './router'
-import { resolveSection, SETTINGS_SECTIONS, type SettingsSection, visiblePages, visibleSections } from './settingsSections'
+import { resolvePage, resolveSection, SETTINGS_SECTIONS, type SettingsSection, visiblePages, visibleSections } from './settingsSections'
 
 export interface SettingsEntry {
   section: SettingsSectionId
@@ -371,6 +371,8 @@ export function searchSettingsRanked(query: string, user: User): RankedSettingHi
   const pageLabels = new Map<string, string>()
   for (const s of sections) {
     for (const p of visiblePages(user, s)) pageLabels.set(`${s.id}/${p.id}`, p.label)
+    // A detail view keeps its name in the path, though the pane does not list it (settings-see-and-try D1).
+    for (const p of s.pages ?? []) if (p.detail && (!p.visible || p.visible(user, false))) pageLabels.set(`${s.id}/${p.id}`, p.label)
   }
   const entries = visibleEntries(user)
   const hits: (RankedSettingHit & { index: number })[] = []
@@ -398,7 +400,8 @@ export function searchSettingsRanked(query: string, user: User): RankedSettingHi
 /** Where an entry lives for this viewer: its sub-page, or the section when it has no overview (settings-subpages D1). */
 export function entryRoute(user: User, e: Pick<SettingsEntry, 'section' | 'page'>): Route & { view: 'settings' } {
   const section = resolveSection(user, e.section)
-  const page = section && e.page && visiblePages(user, section).some((p) => p.id === e.page) ? e.page : undefined
+  // A detail view keeps its own address even when its section has no overview (settings-see-and-try D1).
+  const page = section && e.page && (visiblePages(user, section).some((p) => p.id === e.page) || resolvePage(user, section, e.page)?.detail) ? e.page : undefined
   return { view: 'settings', section: e.section, ...(page ? { page } : {}) }
 }
 

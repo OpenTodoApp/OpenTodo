@@ -240,7 +240,8 @@ describe('opening a section', () => {
   it('lists the sub-pages of each section with an overview, in order', () => {
     // From 1024 px the list of pages is the pane beside the section's first page (settings-calm D1).
     const rows = (u: User, id: SettingsSectionId) => [...render(u, id).matchAll(/data-settings-pane-page="([a-z-]+)"/g)].map((m) => m[1])
-    expect(rows(member, 'account')).toEqual(['profile', 'security', 'language', 'invitations'])
+    // settings-see-and-try D1: the profile is the page; security, language and invitations are its detail views.
+    expect(rows(member, 'account')).toEqual([])
     // settings-see-and-try D1: one page, its sidebar and task details a detail view.
     expect(rows(member, 'appearance')).toEqual([])
     expect(rows(member, 'general')).toEqual([])
@@ -248,7 +249,8 @@ describe('opening a section', () => {
     // settings-see-and-try D1: Reminders is the page; push, channels and the digest are its detail views.
     expect(rows(member, 'notifications')).toEqual([])
     expect(rows(member, 'capture')).toEqual([])
-    expect(rows(member, 'integrations')).toEqual(['calendars', 'issues', 'webhooks', 'your-apps', 'app-links', 'tokens'])
+    // settings-see-and-try D1: calendars are the page; the rest are its detail views.
+    expect(rows(member, 'integrations')).toEqual([])
     expect(rows(member, 'ai')).toEqual(['assistant', 'apps', 'agents', 'routines'])
     expect(rows(owner, 'people')).toEqual(['users', 'access-policies', 'sso'])
     expect(rows(owner, 'server')).toEqual(['backups', 'attachments', 'outgoing-email', 'branding', 'defaults', 'automations', 'speech', 'audit'])
