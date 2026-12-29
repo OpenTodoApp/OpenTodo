@@ -288,6 +288,10 @@ func (s *Service) Deactivate(ctx context.Context, actorID, targetID string) (*Ad
 			{"DELETE FROM api_tokens WHERE user_id IN (SELECT user_id FROM agent_accounts WHERE owner_id = ?)", []any{target.ID}},
 			// Signed-in apps too (app-sign-in); their access tokens went above.
 			{"DELETE FROM app_sign_in_grant WHERE user_id = ?", []any{target.ID}},
+			// And signed-in devices (device-sign-in), with the ending counter
+			// that stops an approval no device has collected yet.
+			{bumpDeviceEndedSQL, []any{target.ID}},
+			{"DELETE FROM device_sign_in_grant WHERE user_id = ?", []any{target.ID}},
 			// And connected assistants (mcp-oauth), so a reactivation brings none back.
 			{"UPDATE mcp_oauth_grant SET revoked_at = ?, token_id = '' WHERE user_id = ? AND revoked_at = 0", []any{now, target.ID}},
 			// CalDAV app passwords are revoked too (OpenSpec `caldav`).
@@ -396,6 +400,7 @@ type PasswordReset struct {
 
 // ResetPreview is what the holder of a reset link may learn.
 type ResetPreview struct {
+	UserID    string `json:"-"`
 	Email     string `json:"email"`
 	ExpiresAt int64  `json:"expiresAt"`
 }
@@ -523,10 +528,10 @@ func (s *Service) IssueOwnerPasswordReset(ctx context.Context) (*User, *Password
 // Every failure mode is ErrResetInvalid.
 func (s *Service) PreviewPasswordReset(ctx context.Context, secret string) (*ResetPreview, error) {
 	var p ResetPreview
-	err := s.db.QueryRowContext(ctx, `SELECT u.email, r.expires_at FROM password_resets r JOIN users u ON u.id = r.user_id
+	err := s.db.QueryRowContext(ctx, `SELECT u.id, u.email, r.expires_at FROM password_resets r JOIN users u ON u.id = r.user_id
 		LEFT JOIN user_status st ON st.user_id = u.id
 		WHERE r.token_hash = ? AND r.used_at IS NULL AND r.revoked_at IS NULL AND r.expires_at > ? AND st.deactivated_at IS NULL`,
-		hashToken(secret), s.clock().UnixMilli()).Scan(&p.Email, &p.ExpiresAt)
+		hashToken(secret), s.clock().UnixMilli()).Scan(&p.UserID, &p.Email, &p.ExpiresAt)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrResetInvalid
 	}

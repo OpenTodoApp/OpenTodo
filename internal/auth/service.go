@@ -801,8 +801,8 @@ func (s *Service) TokenName(ctx context.Context, userID, tokenID string) (string
 }
 
 // ListTokens returns a user's tokens with their scopes, leaving out the ones
-// that have expired and the app's access tokens, which the sessions list shows
-// as signed-in apps instead.
+// that have expired and the access tokens of the app and of signed-in devices,
+// which the sessions list shows as signed-in apps instead.
 func (s *Service) ListTokens(ctx context.Context, userID string) ([]Token, error) {
 	out, err := store.AppendRows(ctx, s.db, []Token{}, func(row store.Scanner) (Token, error) {
 		var t Token
@@ -810,7 +810,8 @@ func (s *Service) ListTokens(ctx context.Context, userID string) ([]Token, error
 		return t, err
 	}, `SELECT t.id,t.name,`+scopeExpr+`,t.created_at,t.last_used_at,e.expires_at FROM api_tokens t`+scopeJoins+`
 		LEFT JOIN api_token_expiry e ON e.token_id = t.id
-		WHERE t.user_id = ? AND ap.token_id IS NULL AND (e.expires_at IS NULL OR e.expires_at > ?) ORDER BY t.created_at DESC`, userID, s.clock().UnixMilli())
+		WHERE t.user_id = ? AND ap.token_id IS NULL AND t.id NOT IN (SELECT token_id FROM device_sign_in_grant)
+		AND (e.expires_at IS NULL OR e.expires_at > ?) ORDER BY t.created_at DESC`, userID, s.clock().UnixMilli())
 	if err != nil {
 		return nil, err
 	}
