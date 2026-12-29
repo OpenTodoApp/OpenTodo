@@ -3537,6 +3537,7 @@
       "people": "array",
       "person_links": "array",
       "person_ties": "array",
+      "person_touches": "array",
       "places": "array",
       "project_prefs": "array",
       "projects": "array",
@@ -4888,6 +4889,14 @@
       "kind": "string",
       "other_id": "string",
       "person_id": "string"
+    },
+    "person_touch": {
+      "created_at": "number",
+      "deleted_at": "nullable_number",
+      "how": "string",
+      "on": "date",
+      "person_id": "string",
+      "what": "string"
     },
     "place": {
       "address": "string",
@@ -6499,6 +6508,7 @@
         "people": "array",
         "person_links": "array",
         "person_ties": "array",
+        "person_touches": "array",
         "places": "array",
         "project_prefs": "array",
         "resurface": "array",
