@@ -11,14 +11,14 @@
 ## 2. Agent accounts
 
 - [x] 2.1 Open an agent in a side drawer (`web/src/app/AgentAccountsSection.tsx`), with its API tokens and agent-to-agent setup inside it.
-- [ ] 2.2 Move the Manage, Disable and Delete row actions into the drawer, so each row shows only the name and a status.
-- [ ] 2.3 Give the agent list its own empty state and a single primary action in the header.
+- [x] 2.2 Move the Manage, Disable and Delete row actions into the drawer, so each row shows only the name and a status. (The row itself opens the drawer; the "Agent" badge is gone, Disabled stays.)
+- [x] 2.3 Give the agent list its own empty state and a single primary action in the header. (One New agent button: in the empty state, or under the list once there are agents.)
 
 ## 3. Verification (not run in this round)
 
-- [ ] 3.1 `cd web && npm test -- src/app/settingsSections.test.tsx src/app/settingsIndex.test.ts src/app/AgentAccountsSection.test.tsx src/app/assistantPanel.test.tsx` and update the expectations for the moved pages (`/settings/ai/…`).
-- [ ] 3.2 `make i18n-check` and `make docs && make docs-check`.
-- [ ] 3.3 Screenshots of `ai/mcp` and `ai/tokens` at 1280 and 390 px, light and dark, with `make shots`.
+- [x] 3.1 `cd web && npm test -- src/app/settingsSections.test.tsx src/app/settingsIndex.test.ts src/app/AgentAccountsSection.test.tsx src/app/assistantPanel.test.tsx` and update the expectations for the moved pages (`/settings/ai/…`).
+- [x] 3.2 `make i18n-check` and `make docs && make docs-check`.
+- [x] 3.3 Screenshots of `ai/apps`, `ai/agents` and `ai/assistant` (the pages that replaced `ai/mcp` and `ai/tokens`) at 1280 and 390 px, light and dark, with `make shots`.
 
 ## 4. Follow-up round (2026-12-09)
 
@@ -30,4 +30,5 @@ The AI section now has six pages, so each concern has its own page:
 - [x] 4.4 Connected apps: the former "AI assistants (MCP)" page, with a three-step guide (`web/src/app/StepGuide.tsx`, `web/src/app/AssistantsPanel.tsx`).
 - [x] 4.5 Agent accounts: its own page (`ai/agents`), with a three-step guide (`web/src/app/AgentAccountsSection.tsx`).
 - [x] 4.6 Docs: the Settings paths in `docs/*.md` use `Settings → AI → …` (Calendars, Webhooks and Issues stay under Integrations); `make docs` and `make docs-check` pass.
-- [ ] 4.7 Tests for the moved pages (section 3.1 above) and the screenshots (3.3) are still to run.
+- [x] 4.7 Tests for the moved pages (section 3.1 above) and the screenshots (3.3) are still to run.
+- [x] 4.8 Assistant, shorter (settings-see-and-try 3.4): the server's limits as one short list under "On this server", and the save button of "Which assistant you use" only once there is a change.

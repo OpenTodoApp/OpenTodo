@@ -3,10 +3,10 @@
 ## ADDED Requirements
 
 ### Requirement: AI section in the Data group
-Settings SHALL have an **AI** section in the Data group, before Integrations, with an overview and four pages (ai-settings "AI pages"): `ai/assistant` (who answers, whether you accept it, and this device's switches), `ai/apps` (AI apps: the endpoint and its connect dialog), `ai/agents` (agent accounts) and `ai/routines` (routines with AI steps and memory). Integrations SHALL keep Calendars, Issues, Webhooks and Links to other apps, and hold API tokens.
+Settings SHALL have an **AI** section in the Together and connected group, before Integrations, with an overview and four pages (ai-settings "AI pages"): `ai/assistant` (who answers, whether you accept it, and this device's switches), `ai/apps` (AI apps: the endpoint and its connect dialog), `ai/agents` (agent accounts) and `ai/routines` (routines with AI steps and memory). Integrations SHALL keep Calendars, Issues, Webhooks and Links to other apps, and hold API tokens.
 
 #### Scenario: Finding the assistant settings
-- **WHEN** a user opens Settings and looks in the Data group
+- **WHEN** a user opens Settings and looks in the Together and connected group
 - **THEN** an AI section lists Assistant, AI apps, Agent accounts, and Routines and memory, and Integrations no longer lists the assistant or the MCP endpoint
 
 #### Scenario: Agent accounts open in a side drawer
