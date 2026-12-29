@@ -8,9 +8,9 @@ import { applyAppearance, readAppearance } from '../lib/appearance'
 import { setTextSize } from '../lib/textSize'
 import { db, setMeta } from '../lib/db'
 import { publishEncryption } from '../lib/e2ee'
-import { applyOps, completeTask, createTask, resetDeviceId } from '../lib/ops'
+import { applyOps, archiveProject, completeTask, createProject, createTask, resetDeviceId, updateTask } from '../lib/ops'
 import { navigate } from './router'
-import { readWorkspaceState, storeWorkspaces } from '../lib/workspaces'
+import { ALL_WORKSPACES, readWorkspaceState, storeWorkspaces, switchTo } from '../lib/workspaces'
 import type { WorkspaceEntry } from '../lib/types'
 import { leaveTaskPage, taskTrail } from './taskTrail'
 import { frameState, isFramed, reportChrome, requestFrameSetting, setFrameActions } from './nativeFrame'
@@ -113,6 +113,74 @@ describe('the channel host', () => {
     await r.unmount()
     expect(events().at(-1)).toBe('signed-out')
     expect(window.__opentodoChannel).toBeUndefined()
+  })
+
+  it('drops the previous workspace’s Today count with its last timed task', async () => {
+    asShell(['surfaces', 'frame'])
+    await storeWorkspaces([{ id: 'w1', name: 'Personal', default: true, role: 'owner', ownerId: 'u1' }, { id: 'w2', name: 'Family', role: 'owner', ownerId: 'u1' }] as WorkspaceEntry[])
+    await switchTo('w2')
+    const task = await createTask({ title: 'Family only', due: { date: DAY, time: '13:00' } })
+    const r = await render(<ShellChannelGate />)
+    try {
+      await waitFor(() => events().includes('ready'), 'ready')
+      fromShell({ id: 's', kind: 'subscribe', name: 'counts' })
+      await waitFor(() => lastCounts()?.today === 1 && lastCounts()?.nextTimedToday?.id === task, 'Family count')
+      await switchTo('w1')
+      await waitFor(() => !lastCounts()?.nextTimedToday, 'Personal tasks')
+      expect(lastCounts()?.today).toBe(0)
+    } finally { await r.unmount() }
+  })
+
+  it('picks the next timed task only from the personal work counted in All workspaces', async () => {
+    asShell(['surfaces', 'frame'])
+    await storeWorkspaces([{ id: 'w1', name: 'Personal', default: true, role: 'owner', ownerId: 'u1' }, { id: 'w2', name: 'Family', role: 'owner', ownerId: 'u1' }] as WorkspaceEntry[])
+    await switchTo('w2')
+    const project = await createProject({ name: 'Past' })
+    await createTask({ title: 'Archived', project_id: project, due: { date: DAY, time: '10:00' } })
+    await archiveProject(project)
+    const other = await createTask({ title: 'Someone else', due: { date: DAY, time: '11:00' } })
+    await updateTask(other, { assignee_id: 'u2' })
+    await switchTo('w1')
+    const mine = await createTask({ title: 'Mine', due: { date: DAY, time: '12:00' } })
+    await switchTo(ALL_WORKSPACES)
+    const r = await render(<ShellChannelGate />)
+    try {
+      await waitFor(() => events().includes('ready'), 'ready')
+      fromShell({ id: 's', kind: 'subscribe', name: 'counts' })
+      await waitFor(() => lastCounts()?.today === 1, 'only my task')
+      expect(lastCounts()?.nextTimedToday?.id).toBe(mine)
+      await applyOps([{ id: 'hide', entity: 'user_prefs', entityId: 'me', field: 'all_workspaces_hidden', value: '["w1"]', ts: Date.now(), device: 'laptop' }] as never)
+      await waitFor(() => lastCounts()?.today === 0, 'no tasks after excluding Personal')
+      expect(lastCounts()?.nextTimedToday).toBeUndefined()
+    } finally { await r.unmount() }
+  })
+
+  it('updates the native bar, active Calendar and sidebar without a route change in All workspaces', async () => {
+    asShell(['surfaces', 'frame'], 3)
+    await storeWorkspaces([{ id: 'w1', name: 'Personal', default: true, role: 'owner', ownerId: 'u1' }, { id: 'w2', name: 'Family', role: 'owner', ownerId: 'u1' }] as WorkspaceEntry[])
+    navigate({ view: 'week', date: DAY })
+    const r = await render(<ShellChannelGate />)
+    const sidebar = () => [...sent].reverse().find((m) => m.id === 'sb' && m.data)?.data as ShellSidebarView | undefined
+    const active = () => ([...sent].reverse().find((m) => m.name === 'navigated')?.data as { barItem?: string } | undefined)?.barItem
+    try {
+      await waitFor(() => events().includes('ready'), 'ready')
+      fromShell({ id: 's', kind: 'subscribe', name: 'counts' })
+      await act(async () => fromShell({ id: 'sb', kind: 'subscribe', name: 'sidebar' }))
+      await waitFor(() => !!lastCounts() && !!sidebar() && events().includes('navigated'), 'individual workspace')
+      expect(lastCounts()?.bar).toBeUndefined()
+      expect(active()).toBeUndefined()
+      await switchTo(ALL_WORKSPACES)
+      await waitFor(() => sidebar()?.groups[0]?.title === 'Workspace: All workspaces' && !!lastCounts()?.bar, 'combined workspace')
+      expect(lastCounts()?.bar?.map((t) => t.id)).toEqual(['today', 'upcoming', 'calendar'])
+      expect(sidebar()?.destinations.map((d) => d.id)).toEqual(['today', 'upcoming', 'calendar'])
+      expect(sidebar()?.groups.map((g) => g.id)).toEqual(['workspaces'])
+      expect(sidebar()?.menu.map((e) => e.id)).toEqual(['settings'])
+      expect(sidebar()?.selected).toBe(sidebar()?.destinations.find((d) => d.id === 'calendar')?.route)
+      await waitFor(() => active() === 'calendar', 'same Calendar selected')
+      await switchTo('w2')
+      await waitFor(() => !lastCounts()?.bar && !active() && sidebar()?.groups[0]?.title === 'Workspace: Family', 'back to personal bar')
+      expect(sidebar()?.destinations[0]?.id).toBe('inbox')
+    } finally { await r.unmount() }
   })
 
   it('carries no title on an encrypted account and nothing while it is locked', async () => {
