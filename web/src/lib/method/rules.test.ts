@@ -28,7 +28,7 @@ describe('shared vectors (internal/digest/testdata/next_action_fixture.json)', (
     for (const [projectId, want] of Object.entries(fixture.expected.nextAction)) {
       expect(rules.nextActionOf(projectId)?.id ?? null, projectId).toBe(want)
     }
-    expect(nextActions(input).map((n) => n.task.id)).toEqual(['g2', 't1', 'm2', 'f1', 'me1', 'mv1', 'ch2', 'ro1', 'ca1'])
+    expect(nextActions(input).map((n) => n.task.id)).toEqual(['g2', 't1', 'm2', 'f1', 'me1', 'mv1', 'ch2', 'ro1'])
   })
 
   it('marks stalled projects', () => {
@@ -160,6 +160,14 @@ describe('method-views scenarios', () => {
     expect(rules.stalled('p', 100 * DAY)).toBe(false)
   })
 
+  it('a project that needs no next action has none listed (#3838)', () => {
+    const input = base([{ id: 'first' }])
+    expect(new MethodRules(input).nextActionOf('p')?.id).toBe('first')
+    ;(input.projects[0] as Project).no_next_action = true
+    expect(new MethodRules(input).nextActionOf('p')).toBeNull()
+    expect(nextActions(input)).toEqual([])
+  })
+
   it('old someday items are those older than 90 days, oldest first', () => {
     const now = Date.UTC(2026, 9, 18)
     const tasks = base([{ id: 'new', start: 'someday', created_at: now - 10 * DAY }, { id: 'old', start: 'someday', created_at: now - 200 * DAY }, { id: 'older', start: 'someday', created_at: now - 300 * DAY }]).tasks
@@ -177,7 +185,7 @@ describe('Next and Waiting groups', () => {
     const groups = nextGroups(input, labels)
     expect(groups.map((g) => g.heading)).toEqual(['@calls', '@errands', 'Anywhere'])
     expect(groups[0].tasks.map((x) => x.id)).toEqual(['g2'])
-    expect(groups[2].tasks.map((x) => x.id)).toEqual(['t1', 'm2', 'f1', 'me1', 'mv1', 'ch2', 'ro1', 'ca1'])
+    expect(groups[2].tasks.map((x) => x.id)).toEqual(['t1', 'm2', 'f1', 'me1', 'mv1', 'ch2', 'ro1'])
   })
 
   it('Waiting groups by person, then blocked tasks with their first open blocker', async () => {
