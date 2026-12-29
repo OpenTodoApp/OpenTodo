@@ -131,16 +131,18 @@ function person(card: Property[]): PersonInput | null {
     // Post box, extended, street, town, region, code, country: street first, then code and town.
     const value = kind === 'address'
       ? [parts[1], parts[2], parts[0], oneLine(`${parts[5] ?? ''} ${parts[3] ?? ''}`), parts[4], parts[6]].filter(Boolean).map((x) => oneLine(x!)).join(', ')
-      : unescape(p.value).replace(/^(?:tel|mailto):/i, '')
+      : oneLine(unescape(p.value).replace(/\p{Cc}/gu, (c) => (c === '\n' || c === '\t' ? ' ' : ''))).replace(/^(?:(?:tel|mailto):\s*)+/i, '')
     const type = p.types.find((x) => ['cell', 'mobile', 'work', 'home'].includes(x))
     if (value) ways.push({ kind, label: labels.get(p.group) ?? (type === 'cell' ? 'mobile' : type ?? ''), value })
   }
   const n = split(first('N')?.value ?? '', ';')
   const org = split(first('ORG')?.value ?? '', ';').filter(Boolean).join(', ')
-  const name = [text('FN'), [n[1], n[2], n[0]].filter(Boolean).join(' '), org, ways[0]?.value ?? ''].map(oneLine).find(Boolean)
-  if (!name) return null
+  const full = [text('FN'), [n[1], n[2], n[0]].filter(Boolean).join(' '), org, ways[0]?.value ?? ''].map(oneLine).find(Boolean)
+  if (!full) return null
+  // Cut before it is compared: a company too long for a name is kept whole in about.
+  const name = cut(full, NAME_MAX)
   return {
-    name: cut(name, NAME_MAX), nickname: cut(split(first('NICKNAME')?.value ?? '', ',').filter(Boolean).join(', '), NAME_MAX), ways,
+    name, nickname: cut(split(first('NICKNAME')?.value ?? '', ',').filter(Boolean).join(', '), NAME_MAX), ways,
     about: cut([text('TITLE'), org === name ? '' : org].filter(Boolean).join(', '), TEXT_MAX), remember: cut(text('NOTE'), TEXT_MAX), dates: birthday(card),
   }
 }

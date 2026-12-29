@@ -235,5 +235,25 @@
         "dates": []
       }
     ]
+  },
+  {
+    "name": "a company too long for a name, a phone written as tel: twice",
+    "vcard": "BEGIN:VCARD\r\nVERSION:3.0\r\nORG:Cooperativa Sociale Esempio di Servizi per la Persona;Ufficio Tecnico Regionale del Piemonte\r\nTEL:tel: tel:+39 011 1234\r\nEND:VCARD\r\n",
+    "people": [
+      {
+        "name": "Cooperativa Sociale Esempio di Servizi per la Persona, Ufficio Tecnico Regionale",
+        "nickname": "",
+        "about": "Cooperativa Sociale Esempio di Servizi per la Persona, Ufficio Tecnico Regionale del Piemonte",
+        "remember": "",
+        "ways": [
+          {
+            "kind": "phone",
+            "label": "",
+            "value": "+39 011 1234"
+          }
+        ],
+        "dates": []
+      }
+    ]
   }
 ]

@@ -8582,6 +8582,7 @@
   "With subtasks {duration}": "S podúkoly {duration}",
   "All issues": "Všechny issues",
   "All issues in these repositories": "Všechny issues v těchto repozitářích",
+  "All issues in these projects": "Všechny issues v těchto projektech",
   "Your names for the levels in this workspace. Only you see them.": "Vaše názvy úrovní v tomto pracovním prostoru. Vidíte je jen vy.",
   "Show covers on cards": "Zobrazit obálky na kartách",
   "Use {name} as cover": "Použít {name} jako obálku",
