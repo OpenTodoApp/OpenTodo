@@ -1,9 +1,9 @@
 // Import from a file, read on this device (OpenSpec change people, design D5), or from an
 // address book (people-address-book): nobody is chosen at the start, and only the chosen
-// people are stored. The file of OpenTodo People is the user's own book moving, so there
+// people are stored. The file of OpenTodo People or Monica is the user's own book moving, so there
 // everybody new is chosen (people-import D3).
 import { useMemo, useRef, useState, type ChangeEvent } from 'react'
-import { t } from '../../lib/i18n'
+import { formatList, t } from '../../lib/i18n'
 import { importPeople, type PersonInput } from '../../lib/personActions'
 import { alreadySaved, personKey } from '../../lib/persons'
 import { importPeopleFile, readPeopleFile, type FilePerson, type PeopleFile } from '../../lib/peopleFile'
@@ -14,6 +14,9 @@ import { Button, Checkbox, Dialog, DialogFooter, ErrorText, Input } from '../../
 import { act } from '../actionError'
 import { showUndoToast } from '../bulk/toastStore'
 import { AddressBookForm, useAddressBooks, useReadContacts } from './AddressBooks'
+
+/** Monica puts every photo in its file. */
+const JSON_MAX_BYTES = 250 * 1024 * 1024
 
 export function ImportPeople({ people, onClose }: { people: readonly Person[]; onClose: () => void }) {
   const [found, setFound] = useState<PersonInput[]>([])
@@ -46,9 +49,9 @@ export function ImportPeople({ people, onClose }: { people: readonly Person[]; o
     e.target.value = ''
     if (!picked) return
     setError('')
-    if (picked.size > VCARD_MAX_BYTES) return setError(t('This file is larger than {n} MB.', { n: VCARD_MAX_BYTES / 1024 / 1024 }))
+    if (picked.size > JSON_MAX_BYTES) return setError(t('This file is larger than {n} MB.', { n: JSON_MAX_BYTES / 1024 / 1024 }))
     const file = readPeopleFile(await picked.text(), (await currentUserId()) ?? '')
-    if (!file?.people.length) return setError(t('Choose the file named Everything (JSON) from OpenTodo People.'))
+    if (!file?.people.length) return setError(t('Choose the JSON export of Monica or of OpenTodo People.'))
     if (file.people.length > VCARD_MAX_CARDS) return setError(t('This file has more than {n} contacts.', { n: VCARD_MAX_CARDS }))
     setMoving(file)
     setFound(file.people)
@@ -77,6 +80,8 @@ export function ImportPeople({ people, onClose }: { people: readonly Person[]; o
 
   const about = (who: PersonInput, i: number) => [saved.has(i) && t('Already in People'), who.ways.find((w) => w.kind === 'email' || w.kind === 'phone')?.value].filter(Boolean).join(' · ')
 
+  const tooLong = moving && formatList(moving.people.filter((p) => p.cut).map((p) => p.name))
+
   const back = () => { setFound([]); setMoving(null); setChosen(new Set()); setQuery('') }
 
   const add = () => {
@@ -101,7 +106,7 @@ export function ImportPeople({ people, onClose }: { people: readonly Person[]; o
             {accounts?.map((c) => <Button key={c.id} className="justify-start" disabled={book.busy} onClick={() => void book.read({ connection_id: c.id })}>{c.name}</Button>)}
             {accounts && <Button className="justify-start" disabled={book.busy} onClick={() => setTyping(true)}>{t('Other address book…')}</Button>}
             <Button className="justify-start" disabled={book.busy} onClick={() => file.current?.click()}>{t('vCard file (.vcf)…')}</Button>
-            <Button className="justify-start" disabled={book.busy} onClick={() => own.current?.click()}>{t('OpenTodo People (.json)…')}</Button>
+            <Button className="justify-start" disabled={book.busy} onClick={() => own.current?.click()}>{t('Monica or OpenTodo People (.json)…')}</Button>
           </div>
           {(error || book.error) && <ErrorText>{error || book.error}</ErrorText>}
         </div>
@@ -112,7 +117,8 @@ export function ImportPeople({ people, onClose }: { people: readonly Person[]; o
         </>
       ) : (
         <>
-          {moving?.more && <p className="pb-3 text-meta text-muted">{t('The diary and photos are not brought over.')}</p>}
+          {moving?.more && <p className="pb-3 text-meta text-muted">{moving.from === 'monica' ? t('The journal, activities, calls, life events, photos and documents are not brought over.') : t('The diary and photos are not brought over.')}</p>}
+          {tooLong && <p className="pb-3 text-meta text-muted">{t('More is written about these people than fits, so the end is left out: {names}', { names: tooLong })}</p>}
           <Input type="search" aria-label={t('Find people')} placeholder={t('Find people')} value={query} onChange={(e) => setQuery(e.target.value)} />
           {fresh.length > 1 && <div className="border-b border-soft py-3"><Checkbox checked={all} onChange={(e) => mark(fresh.map(({ i }) => i), e.target.checked)} className="items-center!" label={t('Choose all {n}', { n: fresh.length })} /></div>}
           <ul className="py-1" data-people-found>

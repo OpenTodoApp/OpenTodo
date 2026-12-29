@@ -213,7 +213,7 @@ describe('People', () => {
     const r = await render(<ImportPeople people={await db.people.toArray()} onClose={() => {}} />)
     const books = () => [...document.querySelectorAll<HTMLElement>('[data-import-from] button')]
     await waitFor(() => books().length > 1, 'the accounts')
-    expect(books().map((b) => b.textContent)).toEqual(['iCloud', 'Other address book…', 'vCard file (.vcf)…', 'OpenTodo People (.json)…'])
+    expect(books().map((b) => b.textContent)).toEqual(['iCloud', 'Other address book…', 'vCard file (.vcf)…', 'Monica or OpenTodo People (.json)…'])
     await click(books()[0])
     await waitFor(() => !!document.querySelector('[data-testid="import-people"]')?.textContent?.includes('no address book'), 'why it failed')
     await click(books()[0])
@@ -243,7 +243,7 @@ describe('People', () => {
     const boxes = () => [...document.querySelectorAll<HTMLInputElement>('[data-people-found] input')]
     const first = await render(<ImportPeople people={[]} onClose={() => {}} />)
     await pick('{"tasks":[]}')
-    await waitFor(() => !!document.querySelector('[data-testid="import-people"]')?.textContent?.includes('Everything (JSON)'), 'the refusal')
+    await waitFor(() => !!document.querySelector('[data-testid="import-people"]')?.textContent?.includes('JSON export of Monica'), 'the refusal')
     await pick(export_)
     await waitFor(() => boxes().length === 2, 'the people')
     expect(boxes().map((b) => b.checked)).toEqual([true, true])

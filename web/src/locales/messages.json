@@ -3129,6 +3129,9 @@
   "Border": [
     "web/src/app/themes/tokenNames.ts"
   ],
+  "Born around {year}": [
+    "web/src/lib/monicaFile.ts"
+  ],
   "Borrowed": [
     "web/src/app/people/words.ts"
   ],
@@ -3982,14 +3985,14 @@
   "Choose read-only access or access that may make changes.": [
     "web/src/lib/i18n/errors.ts"
   ],
+  "Choose the JSON export of Monica or of OpenTodo People.": [
+    "web/src/app/people/ImportPeople.tsx"
+  ],
   "Choose the app you use now": [
     "web/src/app/import/SwitchFromPicker.tsx"
   ],
   "Choose the calendar to write tasks into.": [
     "web/src/app/CalendarSyncPanel.tsx"
-  ],
-  "Choose the file named Everything (JSON) from OpenTodo People.": [
-    "web/src/app/people/ImportPeople.tsx"
   ],
   "Choose the first and the last day": [
     "web/src/app/away/AwayDialog.tsx"
@@ -8156,6 +8159,9 @@
   "Font": [
     "web/src/app/themes/EditorSections.tsx"
   ],
+  "Food": [
+    "web/src/lib/monicaFile.ts"
+  ],
   "Food|icon category": [
     "web/src/ui/icons/catalogue.ts"
   ],
@@ -8433,6 +8439,9 @@
   "Future dates of repeating tasks, read-only": [
     "web/src/app/calendar/projectionSwitches.tsx"
   ],
+  "Gender": [
+    "web/src/lib/monicaFile.ts"
+  ],
   "General": [
     "web/src/app/WorkspacesSettings.tsx"
   ],
@@ -8503,9 +8512,11 @@
     "web/src/lib/method/vocabulary.json"
   ],
   "Gift from them: {what}": [
+    "web/src/lib/monicaFile.ts",
     "web/src/lib/peopleFile.ts"
   ],
   "Gift given: {what}": [
+    "web/src/lib/monicaFile.ts",
     "web/src/lib/peopleFile.ts"
   ],
   "Gift ideas": [
@@ -8740,6 +8751,12 @@
   ],
   "Goals is off": [
     "web/src/app/goals/GoalsScreen.tsx"
+  ],
+  "Godchild": [
+    "web/src/app/people/words.ts"
+  ],
+  "Godparent": [
+    "web/src/app/people/words.ts"
   ],
   "Good afternoon, {name}.": [
     "web/src/app/assistant/AssistantWelcome.tsx"
@@ -9319,6 +9336,7 @@
     "web/src/app/templates/TemplateLibrary.tsx"
   ],
   "How you met": [
+    "web/src/lib/monicaFile.ts",
     "web/src/lib/peopleFile.ts"
   ],
   "How you work": [
@@ -11285,6 +11303,9 @@
   "Lost both keys?": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "Love interest": [
+    "web/src/lib/monicaFile.ts"
+  ],
   "Low": [
     "web/src/app/routines/words.tsx",
     "web/src/lib/energy.ts"
@@ -11794,6 +11815,9 @@
   "Money|icon category": [
     "web/src/ui/icons/catalogue.ts"
   ],
+  "Monica or OpenTodo People (.json)…": [
+    "web/src/app/people/ImportPeople.tsx"
+  ],
   "Monospace": [
     "web/src/app/themes/EditorSections.tsx"
   ],
@@ -11858,6 +11882,9 @@
   ],
   "More formatting": [
     "web/src/app/EditorChrome.tsx"
+  ],
+  "More is written about these people than fits, so the end is left out: {names}": [
+    "web/src/app/people/ImportPeople.tsx"
   ],
   "More options": [
     "web/src/app/IssueEditor.tsx",
@@ -12278,6 +12305,9 @@
   ],
   "Name and colour": [
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Name at birth": [
+    "web/src/lib/monicaFile.ts"
   ],
   "Name beside the logo": [
     "web/src/app/desk/FormBuilder.tsx"
@@ -12722,6 +12752,7 @@
   "No": [
     "web/src/app/task-detail/HistoryTab.tsx",
     "web/src/lib/fields.ts",
+    "web/src/lib/monicaFile.ts",
     "web/src/lib/peopleFile.ts"
   ],
   "No API key is configured for this assistant.": [
@@ -14885,9 +14916,6 @@
     "web/src/app/BrandingThemes.tsx",
     "web/src/app/ThemeRow.tsx"
   ],
-  "OpenTodo People (.json)…": [
-    "web/src/app/people/ImportPeople.tsx"
-  ],
   "OpenTodo app": [
     "web/src/app/AppSessions.tsx"
   ],
@@ -15547,6 +15575,9 @@
   ],
   "Personal life": [
     "web/src/lib/setupPresets.ts"
+  ],
+  "Pet": [
+    "web/src/lib/monicaFile.ts"
   ],
   "Phone": [
     "web/src/app/people/PersonForm.tsx",
@@ -19975,6 +20006,12 @@
     "web/src/app/review/ReviewProgress.tsx",
     "web/src/app/review/ReviewView.tsx"
   ],
+  "Stepchild": [
+    "web/src/app/people/words.ts"
+  ],
+  "Stepparent": [
+    "web/src/app/people/words.ts"
+  ],
   "Steps": [
     "web/src/app/routines/AddStep.tsx",
     "web/src/app/routines/RoutineEditor.tsx",
@@ -21206,6 +21243,9 @@
   ],
   "The invitation was sent to {sentTo}.": [
     "web/src/app/MembersPanel.tsx"
+  ],
+  "The journal, activities, calls, life events, photos and documents are not brought over.": [
+    "web/src/app/people/ImportPeople.tsx"
   ],
   "The language of the app on all your devices. Tasks are not translated.": [
     "web/src/lib/settingsCopy.ts"
@@ -24536,6 +24576,7 @@
     "web/src/app/BackupsPanel.tsx",
     "web/src/app/CalendarSyncDialogs.tsx",
     "web/src/app/people/AddressBooks.tsx",
+    "web/src/lib/monicaFile.ts",
     "web/src/lib/peopleFile.ts"
   ],
   "Users": [
@@ -25391,6 +25432,7 @@
   ],
   "Yes": [
     "web/src/lib/fields.ts",
+    "web/src/lib/monicaFile.ts",
     "web/src/lib/peopleFile.ts"
   ],
   "Yesterday": [
