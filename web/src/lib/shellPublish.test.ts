@@ -107,7 +107,7 @@ describe('withdrawals handed to the shell', () => {
       reminder('r-gone', 'done', NOW - 2 * HOUR, { deleted_at: NOW }),
       reminder('r-place', 'done', null, { kind: 'arrive' } as Partial<Reminder>),
     ], tasks, NOW)
-    expect(list).toEqual([{ id: 'r-done', before: NOW - HOUR }, { id: 'r-earlier', before: NOW - 2 * DAY }])
+    expect(list).toEqual([{ id: 'r-done', before: NOW }, { id: 'r-earlier', before: NOW }])
   })
 
   it('a completed occurrence withdraws its series\' reminders up to that completion; a skipped one does not', () => {
@@ -118,8 +118,23 @@ describe('withdrawals handed to the shell', () => {
       task('habit', { recurrence: 'every day' } as Partial<Task>),
       task('skip', { series_id: 'habit', completed_at: NOW - HOUR, skipped: true } as Partial<Task>),
     ]
-    expect(shellWithdrawals([reminder('r-daily', 'daily', NOW + DAY), reminder('r-habit', 'habit', NOW + DAY)], tasks, NOW))
+    // Today's reminder fired before today's occurrence was completed; the reminder still stands on it here.
+    expect(shellWithdrawals([reminder('r-daily', 'daily', NOW - 2 * HOUR), reminder('r-habit', 'habit', NOW + DAY)], tasks, NOW))
       .toEqual([{ id: 'r-daily', before: NOW - HOUR }])
+  })
+
+  // android-withdraw-without-push D5: a phone that had not synced shows the reminder of a finished task.
+  it('an occurrence completed before its reminder fired takes it along; the next one\'s and its repeats stay', () => {
+    const tasks = [
+      task('daily', { recurrence: 'every day' } as Partial<Task>),
+      task('occ', { series_id: 'daily', completed_at: NOW - 3 * HOUR } as Partial<Task>),
+    ]
+    const before = (fireAt: number) => shellWithdrawals([reminder('r', 'daily', fireAt)], tasks, NOW)[0].before
+    // The reminder moved on to tomorrow: whatever fired until now is over, never later than now.
+    expect(before(NOW + DAY)).toBe(NOW)
+    // It stands on a firing an hour ago: that one, and what repeats after it, stay.
+    expect(before(NOW - HOUR)).toBeLessThan(NOW - HOUR)
+    expect(before(NOW - HOUR)).toBeGreaterThan(NOW - 3 * HOUR)
   })
 
   it('nothing completed, nothing handed over', () => {

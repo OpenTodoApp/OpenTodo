@@ -684,7 +684,7 @@ export type ShellReminderSchedule = ShellReminder[]
 /** A reminder whose task was completed (ios-withdraw-reminders D2): the shell removes its delivered notification when it was shown at or before `before`. */
 export interface ShellReminderWithdrawal {
   id: string
-  /** The completion of its task (for a repeating task, of the occurrence), milliseconds since the epoch. */
+  /** The latest firing that is over, milliseconds since the epoch: now for a completed task; for a repeating task the completion of its occurrence, or later up to the firing its reminder stands on. */
   before: number
 }
 
