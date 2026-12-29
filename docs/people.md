@@ -20,6 +20,10 @@ Keep the people in your life beside your tasks, and see on one page what is open
 
 Open **People** from the sidebar's space switch and choose **New person**. A name is enough; a nickname, ways to reach them, a line about them and what to remember can follow. **Pin** in the ⋯ menu puts someone at the top of People and in the sidebar.
 
+### A photo and a picture on top
+
+**Edit** a person to give them a **Photo** and a **Top picture**: **Add** or **Change** picks a picture from your device, the bin takes it away, and **Save** keeps it. The photo shows wherever their face does, in People, Today and your calendar; the top picture goes across the top of their page. Without them, their colour and initials stay. The app makes each picture small before keeping it and drops what the file says about where and when it was taken.
+
 **Find people** filters the list, and [search](search.md) (<kbd>Ctrl</kbd>+<kbd>K</kbd>) opens someone's page from anywhere.
 
 ## What is open with someone
@@ -178,7 +182,7 @@ Contacts apps can't read an account with [end-to-end encryption](e2ee.md). Sync 
 
 ## Who can see them
 
-People are yours alone: they sync to your devices and never to other members, not even for a task in a shared project. With [end-to-end encryption](e2ee.md) on, names, contact details, notes, dates, when they died, gift ideas, places, details, what a tie is, how and what about you were in touch and the names of circles are encrypted; who is tied to whom, the days you were in touch, who is archived and every rhythm are not. AI apps see them only when you say so, below. The guests of your calendar's events are kept on your server with the events, as readable as their titles, only while People is on, and shown to you alone, not to people you [share a calendar](shared-calendars.md) with. Your [export](import-export.md) holds your people, and importing it brings them back.
+People are yours alone: they sync to your devices and never to other members, not even for a task in a shared project. With [end-to-end encryption](e2ee.md) on, names, photos and top pictures, contact details, notes, dates, when they died, gift ideas, places, details, what a tie is, how and what about you were in touch and the names of circles are encrypted; who is tied to whom, the days you were in touch, who is archived and every rhythm are not. AI apps see them only when you say so, below, and never their pictures. The guests of your calendar's events are kept on your server with the events, as readable as their titles, only while People is on, and shown to you alone, not to people you [share a calendar](shared-calendars.md) with. Your [export](import-export.md) holds your people, and importing it brings them back.
 
 ## Let AI apps see them
 

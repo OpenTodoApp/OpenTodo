@@ -91,10 +91,12 @@
     "web/src/app/routines/StepCard.tsx"
   ],
   "+{hidden} more": [
+    "web/src/app/calendar/DayColumn.tsx",
     "web/src/app/calendar/MonthDensityCells.tsx",
     "web/src/app/calendar/MonthWeek.tsx"
   ],
   "+{n}": [
+    "web/src/app/calendar/DayColumn.tsx",
     "web/src/app/calendar/DayMarks.tsx",
     "web/src/app/connections/ConnectionsGraph.tsx",
     "web/src/app/people/TodayPeople.tsx"
@@ -1586,6 +1588,9 @@
   ],
   "Add {input}": [
     "web/src/app/routines/StepCard.tsx"
+  ],
+  "Add {name}": [
+    "web/src/app/people/PersonForm.tsx"
   ],
   "Add {n} and update {m}": [
     "web/src/app/people/ImportPeople.tsx"
@@ -3612,6 +3617,7 @@
     "web/src/app/assistant/AssistantDevice.tsx",
     "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/import/SwitchFromPicker.tsx",
+    "web/src/app/people/PersonForm.tsx",
     "web/src/page/TaskPageScreen.tsx"
   ],
   "Change email": [
@@ -3667,6 +3673,9 @@
   ],
   "Change your password in Settings → Account → Password. To reset the password of another account, sign out first.": [
     "web/src/app/EmailScreens.tsx"
+  ],
+  "Change {name}": [
+    "web/src/app/people/PersonForm.tsx"
   ],
   "Change {name}, {value}, {state}": [
     "web/src/ui/ColourField.tsx"
@@ -4547,6 +4556,7 @@
   "Complete {title}": [
     "web/src/app/RefChip.tsx",
     "web/src/app/TaskRow.tsx",
+    "web/src/app/calendar/DayColumn.tsx",
     "web/src/app/display/DisplayColumn.tsx",
     "web/src/app/focus/FocusParts.tsx",
     "web/src/app/notes/NoteTasks.tsx",
@@ -15772,6 +15782,9 @@
   "Phone call": [
     "web/src/app/people/words.ts"
   ],
+  "Photo": [
+    "web/src/app/people/PersonForm.tsx"
+  ],
   "Photo {n}": [
     "web/src/app/assistant/ComposerCapture.tsx"
   ],
@@ -17312,6 +17325,7 @@
     "web/src/app/PublicListScreen.tsx",
     "web/src/app/RefChip.tsx",
     "web/src/app/TaskRow.tsx",
+    "web/src/app/calendar/DayColumn.tsx",
     "web/src/app/display/DisplayColumn.tsx",
     "web/src/app/focus/FocusParts.tsx",
     "web/src/app/notes/NoteTasks.tsx",
@@ -22898,6 +22912,9 @@
   "This photo is still larger than 3.75 MB after scaling. Try a smaller one.": [
     "web/src/lib/assistantImages.ts"
   ],
+  "This picture could not be used.": [
+    "web/src/app/people/PersonForm.tsx"
+  ],
   "This project": [
     "web/src/app/assistant/AssistantPanel.tsx"
   ],
@@ -23731,6 +23748,9 @@
     "web/src/app/SidebarProjects.tsx",
     "web/src/app/TemplateDialogs.tsx",
     "web/src/app/templates/TemplateLibrary.tsx"
+  ],
+  "Top picture": [
+    "web/src/app/people/PersonForm.tsx"
   ],
   "Topic": [
     "web/src/app/NotificationChannelEditor.tsx"
