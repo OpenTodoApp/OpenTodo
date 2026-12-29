@@ -556,7 +556,7 @@ When an occurrence of a recurring task is written as an open record (moved, edit
 - **THEN** the occurrence gets no copy of it
 
 ### Requirement: Done from a reminder notification
-A system notification of a reminder SHALL offer **Done** first, then **Snooze 10 min** and **Dismiss**, in the Android app and in web push; where the browser shows fewer buttons, the first ones SHALL stay. **Done** SHALL complete the reminder's task through the app's own completion: a repeating task SHALL record the occurrence and move to its next one rather than end, and completing SHALL disarm the task's reminders. The service worker SHALL never write the completion itself: with a window of the app open it SHALL hand the action to exactly one window, and with none it SHALL open the app at the address the Android app uses for Done, which completes the task. The Android app SHALL apply it in the background without opening. The completion SHALL be ordinary operations, queued while offline and uploaded on the next sync, encrypted at upload on an encrypted account, and converging like any completion. The button SHALL read the same in every shipped language as the Android app's Done.
+A system notification of a reminder SHALL offer **Done** first, then **Snooze 10 min** and **Dismiss**, in the Android app and in web push; where the browser shows fewer buttons, the first ones SHALL stay. **Done** SHALL complete the reminder's task through the app's own completion, except as below: a repeating task SHALL record the occurrence and move to its next one rather than end, and completing SHALL disarm the task's reminders. The service worker SHALL never write the completion itself: with a window of the app open it SHALL hand the action to exactly one window, and with none it SHALL open the app at the address the Android app uses for Done, which completes the task. The Android app SHALL apply it in the background without opening. The completion SHALL be ordinary operations, queued while offline and uploaded on the next sync, encrypted at upload on an encrypted account, and converging like any completion. **Done** SHALL apply once the first sync of the app it opened has ended, at most 30 seconds later and 10 seconds when sync never starts; offline, or when sync cannot run, at once. On a repeating task whose relative or deadline reminder fires more than an hour from now, both as computed on the device and as stored, **Done** SHALL write nothing: that occurrence was completed elsewhere. The button SHALL read the same in every shipped language as the Android app's Done.
 
 #### Scenario: Done on a repeating task
 - **WHEN** a daily task's reminder fires and the user taps **Done** on the notification
@@ -581,6 +581,14 @@ A system notification of a reminder SHALL offer **Done** first, then **Snooze 10
 #### Scenario: Two buttons only
 - **WHEN** the browser shows at most two notification buttons
 - **THEN** the notification shows **Done** and **Snooze 10 min**
+
+#### Scenario: Done on a notification for an occurrence already completed elsewhere writes nothing
+- **WHEN** today's occurrence of a daily task was completed on another device and the user taps **Done** on today's notification on the phone
+- **THEN** the phone writes nothing after it syncs, and the task stays on tomorrow
+
+#### Scenario: Done from a notification waits for the first sync, up to 30 s; offline it applies at once
+- **WHEN** the user taps **Done** on a notification and the app it opens is behind the server
+- **THEN** Done applies once the first sync has ended, at most 30 seconds later (10 when sync never starts), to the occurrence the server is on; with no network it applies at once
 
 ### Requirement: Compact in-app reminder on touch
 On a device whose pointer is coarse, and in a window narrower than 640 px, the in-app notification of "In-app delivery" SHALL be one compact card: the task's name on one line, which opens the task; the reminder's time on one line; and one row with two actions, "Snooze" and "Dismiss", each at least 44 px high and wide on touch. "Snooze" SHALL open the snooze choices of "Snooze and dismiss" (10 minutes, 1 hour, tomorrow at 09:00, Until…) as a menu, a bottom sheet below 640 px, reachable by tap and by keyboard (Enter opens it, the arrow keys move, Enter chooses); Escape in the menu SHALL close the menu only, and Escape on the card SHALL dismiss the reminder. When several reminders are due, the card SHALL show the one that fired first and the number of the others, and the next SHALL take its place when the first is answered. The card SHALL be announced as before (an alert named "Reminder" and the task's name) and SHALL sit in the toast stack of `app-shell` "Notices are toasts", clear of the tab bar and the floating add button like every toast. After an answer, focus that was in the card SHALL move to the next card, or, when none is left, back to the element that had it before the reminder took it. With a fine pointer on a window of 640 px or more the card SHALL keep its snooze buttons (the three presets and Until…) and Dismiss, one card per due reminder up to four. This is presentation only: the answers are the reminder operations of "Snooze and dismiss", written locally, queued offline and converging by last-writer-wins.
@@ -704,7 +712,7 @@ A device with push enabled MAY opt in, per device, to two further pushes, both o
 - **THEN** the response is 400 with code `bad_request` and the stored subscription is unchanged
 
 ### Requirement: Urgent reminders
-A time reminder (relative, absolute or deadline) MAY be marked urgent. The flag SHALL be a field of the reminder, `false` unless set, written as a field-level operation applied locally first, so it can be set offline and converges by per-field last-writer-wins like every reminder field. The reminder's menu in the task panel SHALL offer **Urgent** as a checkable item, and an urgent reminder SHALL show an alarm clock instead of a bell. Marking a reminder urgent or not SHALL NOT move its firing time or clear its delivered or dismissed state. In the browser, by push and in the Android app an urgent reminder SHALL fire as an ordinary reminder; the iPhone app rings it as an alarm where it can (`native-shells` "Urgent reminders ring as alarms on iPhone"). Location reminders SHALL NOT offer the flag.
+A time reminder (relative, absolute or deadline) MAY be marked urgent. The flag SHALL be a field of the reminder, `false` unless set, written as a field-level operation applied locally first, so it can be set offline and converges by per-field last-writer-wins like every reminder field. The reminder's menu in the task panel SHALL offer **Urgent** as a checkable item, and an urgent reminder SHALL show an alarm clock instead of a bell. Marking a reminder urgent or not SHALL NOT move its firing time or clear its delivered or dismissed state. In the browser, also when it arrives by push, an urgent reminder SHALL fire as an ordinary reminder; the iPhone and Android apps ring it as an alarm where they can (`native-shells` "Urgent reminders ring as alarms on iPhone" and "Urgent reminders ring as alarms on Android"). Location reminders SHALL NOT offer the flag.
 
 #### Scenario: Mark a reminder urgent offline
 - **WHEN** the device is offline and the user picks **Urgent** in a reminder's menu
@@ -715,7 +723,7 @@ A time reminder (relative, absolute or deadline) MAY be marked urgent. The flag 
 - **THEN** every device shows the reminder urgent with B's new firing time
 
 #### Scenario: Elsewhere it is an ordinary reminder
-- **WHEN** an urgent reminder fires in the browser or the Android app
+- **WHEN** an urgent reminder fires in the browser
 - **THEN** it shows the same notification as any other reminder
 
 #### Scenario: Invalid value

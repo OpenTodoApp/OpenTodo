@@ -73,9 +73,8 @@ When the last open task of a project with at least one task is completed, the cl
 - **WHEN** the user chooses "Don’t ask again" on the offer for "Shopping"
 - **THEN** completing the last task of "Shopping" again offers nothing on this device, and the daily pass leaves it alone
 
-
 ### Requirement: Revision history
-The API SHALL expose `GET /api/v1/tasks/{id}/history` and `GET /api/v1/projects/{id}/history`, requiring authentication, returning the entity's operations ordered by timestamp with field, value, timestamp and device, including operations that lost under last-writer-wins, except the superseded note versions that compaction removed (OpenSpec `op-log-compaction`): for edits received more than 30 days ago the note keeps one revision per calendar day in UTC. The client SHALL show this as a list of versions in the History tab of the detail panel, newest first, and above the first note revision older than 30 days it SHALL say in one muted line that older note versions are kept one per day (UTC); when offline it SHALL state that history needs a connection and show nothing stale.
+The API SHALL expose `GET /api/v1/tasks/{id}/history` and `GET /api/v1/projects/{id}/history`, requiring authentication, returning the entity's operations ordered by timestamp with field, value, timestamp and device, including operations that lost under last-writer-wins, except the superseded note versions that compaction removed (OpenSpec `op-log-compaction`): for edits received more than 30 days ago the note keeps one revision per calendar day in UTC. The client SHALL show this as a list of versions in the task's Version history (`web-app` "Version history and Time entries from the task"), newest first, and above the first note revision older than 30 days it SHALL say in one muted line that older note versions are kept one per day (UTC); when offline it SHALL state that history needs a connection and show nothing stale.
 
 #### Scenario: Timeline of changes
 - **WHEN** a task was created on a laptop, retitled on a phone and rescheduled through the API, and the user opens its history online
@@ -90,8 +89,8 @@ The API SHALL expose `GET /api/v1/tasks/{id}/history` and `GET /api/v1/projects/
 - **THEN** the response is 404 `not_found`
 
 #### Scenario: Offline history tab
-- **WHEN** the user opens the History tab without a network
-- **THEN** the tab states that history needs a connection to the server and lists no versions
+- **WHEN** the user opens Version history without a network
+- **THEN** it states that history needs a connection to the server and lists no versions
 
 #### Scenario: Thinned note history
 - **WHEN** a task's note was edited 40 times on 2 September and 5 times yesterday, compaction ran, and the user opens the task's history
@@ -208,7 +207,7 @@ Each version SHALL group the change sets of one author and device made within fi
 
 #### Scenario: Bursts are grouped
 - **WHEN** the same user on the same phone changed the title and, two minutes later, the priority
-- **THEN** the History tab shows one version containing both changes
+- **THEN** Version history shows one version containing both changes
 
 #### Scenario: Creation is one line
 - **WHEN** Ana created a task with a title, an estimate and a project, and the user opens its history
