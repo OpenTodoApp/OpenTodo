@@ -306,6 +306,9 @@ describe('catch-up for accounts that turned encryption on with the older job', (
     const { lock, unlock } = await import('./e2ee')
     const key = (await currentKey())!
     const died = await encryptValue(key, 'person', 'pe1', 'died_on', '2021-05-03')
+    // Locked first: a sync the seed scheduled may run at any moment, and with the key it opens them.
+    await syncNow()
+    await lock()
     const older = async (id: string, value: string) => {
       const row = (await db.people.get(id))!
       await db.people.put({ ...row, died_on: value })
@@ -313,7 +316,6 @@ describe('catch-up for accounts that turned encryption on with the older job', (
     }
     await older('pe1', died)
     await older('pe2', died) // sealed for another person: it cannot be opened
-    await lock()
     await syncNow()
     expect((await db.people.get('pe1'))?.died_on).toBe(died)
     await unlock(PASS, 'passphrase')
