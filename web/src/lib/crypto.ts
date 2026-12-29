@@ -137,6 +137,11 @@ export function isCiphertext(v: unknown): v is string {
   return typeof v === 'string' && v.startsWith(PREFIX)
 }
 
+/** The text itself, or undefined for none and for one still encrypted: a notification shows its generic text then (encrypted-reminder-titles D6). */
+export function decryptedText(v: string | null | undefined): string | undefined {
+  return v && !isCiphertext(v) ? v : undefined
+}
+
 const ENVELOPE = /^enc:v[0-9]+:[A-Za-z0-9_-]{38,}$/
 
 /**

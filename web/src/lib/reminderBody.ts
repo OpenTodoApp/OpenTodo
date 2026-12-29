@@ -1,13 +1,15 @@
 // The body of a reminder's system notification (OpenSpec `reminders` "The
 // notification names the due", push-due-date D1): a habit's tiny version first
 // (habits-home D5), else the due in a row's words; the service worker keeps its own copy.
+import { decryptedText } from './crypto'
 import { instantToLocalDue, notificationDue } from './dates'
 import { stripIsolates, t } from './i18n'
 import type { Due, Task } from './types'
 
 /** A habit's tiny version as the small step that still counts: "One page is enough". */
 export function tinyText(task: Pick<Task, 'habit' | 'habit_tiny'>): string | null {
-  const tiny = task.habit ? task.habit_tiny?.trim() : ''
+  // Still ciphertext on a device that is decrypting: the due's words instead.
+  const tiny = task.habit ? decryptedText(task.habit_tiny)?.trim() : ''
   return tiny ? t('{tiny} is enough', { tiny: tiny.charAt(0).toUpperCase() + tiny.slice(1) }) : null
 }
 

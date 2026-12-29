@@ -69,7 +69,16 @@ Two places ask for "Include task titles" itself, because they are about somethin
 
 ### D5. Both apps
 
-The screen and the rule are the web app's, shared by Android and iPhone. The iPhone app already shows a title it is handed, so it needs no code, and limiting the switch to Android would need an extra check.
+The screen and the rule are the web app's, shared by Android and iPhone. The iPhone app already shows a title it is handed, so showing one needs no code, and limiting the switch to Android would need an extra check. (Locking needed some: D6.)
+
+### D6. What was shown, and what is not decrypted yet
+
+Added in review.
+
+- **Locking also removes the reminders already shown.** They now carry titles. Both apps already learn of the lock: the widgets' publication says `locked`. When it turns from readable to locked, Android cancels its reminder notifications and iOS removes the delivered ones. Only the change counts, so a generic reminder pushed to a locked phone stays. This needs no new bridge method and works with the web app of any server.
+- **Ciphertext counts as no title.** While a device decrypts after an unlock, a row can still hold `enc:…`. `decryptedText()` in `lib/crypto.ts` answers for the three publishers, and a habit's tiny version gives way to the due. The live queries hand the title over once it is decrypted.
+- **A push takes a title only from its own task.** `UnifiedPush.shown` compares the task ids, not only the reminder's.
+- **The regular and location reminders have a public version on Android**, "Reminder", as urgent ones have.
 
 ## Data model, size
 

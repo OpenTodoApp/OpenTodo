@@ -19,8 +19,15 @@
 
 - [x] 3.1 A pushed reminder without a title takes it from the phone's schedule (D4): a pure function in `UnifiedPush.kt`, used by `PushReceiver.kt`, and the sentence about it in `docs/android-app.md` "On time through UnifiedPush". Verified by `UnifiedPushTest` (the push's own title wins, else the schedule's, else none) and `PushTest` in `make android` or CI's Android jobs
 
-## 4. Check
+## 4. From the review
 
-- [x] 4.1 End to end in Chromium against a built server, with a stand-in for the Android app's bridge: on an encrypted account the hand-over has no titles, has them after the switch is turned on, loses them when it is turned off, is empty while locked and at a start while locked, and no request body contains the title in plain text; without encryption the switch is not there
-- [x] 4.2 `make check`
-- [x] 4.3 `make android` (JDK 17 or later and the Android SDK), or CI's Android jobs
+- [x] 4.1 Locking the account removes the reminder notifications already shown, on Android and iOS (D6). Verified by `ReminderTest` on an emulator; `ShellDataTests` on iOS needs CI's macOS job
+- [x] 4.2 Ciphertext counts as no title for reminders, location reminders and the Focus session (D6). Verified by vitest `src/lib/shellPublish.test.ts`, `src/lib/geofences.test.ts`, `src/lib/focus/shellPublish.test.ts` and `src/lib/reminderBody.test.ts`
+- [x] 4.3 A push takes a title and a due only from the schedule's reminder of the same task (D6). Verified by `UnifiedPushTest`
+- [x] 4.4 The regular and location reminders have a public version on Android (D6). Verified by `ReminderTest`
+
+## 5. Check
+
+- [x] 5.1 End to end in Chromium against a built server, with a stand-in for the Android app's bridge: on an encrypted account the hand-over has no titles, has them after the switch is turned on, loses them when it is turned off, is empty while locked and at a start while locked, and no request body contains the title in plain text; without encryption the switch is not there
+- [x] 5.2 `make check`
+- [x] 5.3 `make android` (JDK 17 or later and the Android SDK), or CI's Android jobs

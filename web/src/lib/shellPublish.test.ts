@@ -46,6 +46,13 @@ describe('reminders handed to the shell', () => {
     expect(shellReminders(rs, [...tasks, ...dated], NOW, { titles: false }).some((r) => r.due)).toBe(false)
   })
 
+  it('hands over no text this device has not decrypted yet (encrypted-reminder-titles D6)', () => {
+    const locked = task('l', { title: 'enc:v1:c2VjcmV0', habit: true, habit_tiny: 'enc:v1:dGlueQ', due: { date: '2026-10-22', time: '21:00' } })
+    const [r] = shellReminders([reminder('r', 'l', NOW + HOUR)], [locked], NOW, { titles: true })
+    expect(r.title).toBeUndefined()
+    expect(JSON.stringify(r)).not.toContain('enc:')
+  })
+
   it('a habit’s tiny version is the body before its due (habits "Reminder text")', () => {
     const habit = task('h', { habit: true, habit_tiny: 'one page', due: { date: '2026-10-22', time: '21:00' } })
     const [r] = shellReminders([reminder('r', 'h', NOW + HOUR)], [habit], NOW, { titles: true })

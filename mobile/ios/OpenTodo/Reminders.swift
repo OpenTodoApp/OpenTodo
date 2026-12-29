@@ -233,11 +233,22 @@ final class Reminders {
         UNUserNotificationCenter.current().setBadgeCount(count) { _ in }
     }
 
-    /// Deletes the schedule: sign-out, a locked encrypted account, a changed server.
+    /// Whether a publication locks an account that was readable in the one before
+    /// (encrypted-reminder-titles D6): shown reminders name their task, so they go. Only the
+    /// change counts: a locked account's later publications remove nothing.
+    nonisolated static func justLocked(from before: WidgetPublication.Publication?, to after: WidgetPublication.Publication?) -> Bool {
+        before?.locked == false && after?.locked == true
+    }
+
+    nonisolated static func removeShown() {
+        UNUserNotificationCenter.current().removeAllDeliveredNotifications()
+    }
+
+    /// Deletes the schedule and what was shown: sign-out, a changed server.
     func clear() async {
         await removeScheduled()
         _ = await AlarmScheduler.replace([], interactive: false, force: true)
-        UNUserNotificationCenter.current().removeAllDeliveredNotifications()
+        Self.removeShown()
     }
 
     private func requestAuthorization(_ center: UNUserNotificationCenter) async -> Bool {

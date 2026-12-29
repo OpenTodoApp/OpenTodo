@@ -341,6 +341,19 @@ final class ReminderTests: XCTestCase {
         XCTAssertEqual(Reminders.withdrawn([], delivered: delivered), [])
     }
 
+    /// encrypted-reminder-titles D6: only locking a readable account removes what was shown.
+    func testLockingRemovesShownReminders() throws {
+        func publication(locked: Bool) throws -> WidgetPublication.Publication {
+            try JSONDecoder().decode(WidgetPublication.Publication.self, from: Data("{\"updatedAt\":1,\"locked\":\(locked),\"count\":0,\"overdue\":0,\"tasks\":[]}".utf8))
+        }
+        let open = try publication(locked: false), locked = try publication(locked: true)
+        XCTAssertTrue(Reminders.justLocked(from: open, to: locked))
+        XCTAssertFalse(Reminders.justLocked(from: locked, to: locked))
+        XCTAssertFalse(Reminders.justLocked(from: locked, to: open))
+        XCTAssertFalse(Reminders.justLocked(from: open, to: open))
+        XCTAssertFalse(Reminders.justLocked(from: nil, to: locked))
+    }
+
     /// Shown exactly at the completion still goes; the same reminder listed twice keeps the later completion.
     func testAWithdrawalIncludesItsOwnMoment() {
         let at = Date(timeIntervalSince1970: 1_792_666_800)

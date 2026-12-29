@@ -30,6 +30,8 @@ object WidgetStore {
         val prefs = Prefs(context)
         val before = prefs.widget
         prefs.widget = json
+        // encrypted-reminder-titles D6: the account was just locked, so the reminders already shown go too.
+        if (model.locked && before?.let(WidgetModel::parse)?.locked == false) Notifier.withdraw(context, null)
         // android-widget-list D2: a completion the publication confirms (the row is gone) is done.
         val pending = WidgetPending.parse(prefs.widgetPending)
         val pruned = WidgetPending.prune(pending, model, System.currentTimeMillis())

@@ -333,6 +333,8 @@ class UnifiedPushTest {
         // Titles off, or a reminder the phone does not have yet: none, so the generic text.
         assertEquals(pushed, UnifiedPush.shown(pushed, pushed))
         assertEquals(pushed, UnifiedPush.shown(pushed, null))
+        // The schedule's reminder is another task's: nothing of it is shown.
+        assertEquals(pushed, UnifiedPush.shown(pushed, scheduled.copy(taskId = "t2")))
     }
 
     @Test fun theServersTestPush() {

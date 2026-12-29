@@ -4,7 +4,7 @@
 // transition, and none at sign-out before the local data goes.
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { clearLocalData, setMeta, useDatabase } from '../db'
+import { clearLocalData, db, setMeta, useDatabase } from '../db'
 import { loadEncryptionState, publishEncryption } from '../e2ee'
 import { createTask, resetDeviceId } from '../ops'
 import { resetModuleState } from '../moduleState'
@@ -135,6 +135,10 @@ describe('startFocusPublisher', () => {
     await waitFor(() => sent.at(-1)?.title === undefined, 'no title')
     await setShellTitles({ encrypted: true, on: true })
     await waitFor(() => sent.at(-1)?.title === 'Write the report', 'the title again')
+    // A title this device has not decrypted yet is none (D6).
+    await db.tasks.update(task, { title: 'enc:v1:c2VjcmV0' })
+    await waitFor(() => sent.at(-1)?.title === undefined, 'no ciphertext')
+    expect(sent.some((p) => p.title?.startsWith('enc:'))).toBe(false)
     await encryption(true, false)
     await waitFor(() => sent.at(-1)?.state === 'none', 'nothing while locked')
     stop()

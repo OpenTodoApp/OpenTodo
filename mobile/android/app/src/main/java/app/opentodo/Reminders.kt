@@ -238,6 +238,8 @@ object Notifier {
             .setAutoCancel(true)
             .setOnlyAlertOnce(true)
             .setContentIntent(open(context, ReminderSchedule.taskPath(taskId), notificationId(reminderId)))
+            // On a lock screen that hides private content it reads "Reminder" (encrypted-reminder-titles D6).
+            .setPublicVersion(Focus.publicVersion(context, if (silent) QUIET_CHANNEL else CHANNEL, context.getString(R.string.reminder_generic)))
             .actions(context, reminderId, ReminderSchedule.REMINDER_ACTIONS, fireAt)
             .addExtras(names(reminderId, taskId))
             .build()
@@ -288,6 +290,7 @@ object Notifier {
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
             .setContentIntent(open(context, ReminderSchedule.taskPath(r.taskId), notificationId(r.id)))
+            .setPublicVersion(Focus.publicVersion(context, CHANNEL, context.getString(R.string.reminder_generic)))
             .actions(context, r.id, ReminderSchedule.LOCATION_ACTIONS, crossed)
             .addExtras(names(r.id, r.taskId))
             .build()
@@ -307,9 +310,10 @@ object Notifier {
      * withdraw-reminder-pushes: the reminder notifications shown for one of [taskIds] (the
      * completed task, and the series of a completed occurrence) close, the alarm of an urgent
      * one goes with it, and an alarm screen showing one closes. Other notifications stay.
-     * True when one was showing.
+     * True when one was showing. Null is every task: the account was locked, and a shown
+     * reminder names its task (encrypted-reminder-titles D6).
      */
-    fun withdraw(context: Context, taskIds: Set<String>): Boolean {
+    fun withdraw(context: Context, taskIds: Set<String>?): Boolean {
         val nm = context.getSystemService(NotificationManager::class.java)
         val shown = try { nm.activeNotifications } catch (e: RuntimeException) { return false }
         var closed = false
@@ -317,7 +321,7 @@ object Notifier {
             val extras = sbn.notification.extras ?: continue
             val reminderId = extras.getString(EXTRA_REMINDER) ?: continue
             val taskId = extras.getString(EXTRA_TASK) ?: continue
-            if (taskId !in taskIds) continue
+            if (taskIds != null && taskId !in taskIds) continue
             nm.cancel(sbn.tag, sbn.id)
             AlarmActivity.answered(reminderId)
             closed = true

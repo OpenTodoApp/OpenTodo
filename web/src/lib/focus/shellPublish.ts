@@ -5,6 +5,7 @@
 // The shell draws its Live Activity or ongoing notification from it. Nothing here
 // writes an op or reaches the server; outside a shell with `focus` nothing runs.
 import { liveQuery, type Subscription } from 'dexie'
+import { decryptedText } from '../crypto'
 import { db } from '../db'
 import { hlcOffset } from '../hlc'
 import { isLocked } from '../e2ee'
@@ -49,7 +50,7 @@ async function current(): Promise<ShellFocus> {
   const [s, row, titles] = await Promise.all([readFocus(), db.userPrefs.get('me'), shellTitlesEnabled()])
   const taskId = s ? (s.phase === 'done' ? (s.ended?.taskId ?? s.taskId) : s.taskId) : null
   const task = taskId && titles ? await db.tasks.get(taskId) : undefined
-  return focusPayload(s, focusPrefs(row), task?.title || undefined)
+  return focusPayload(s, focusPrefs(row), decryptedText(task?.title))
 }
 
 /**

@@ -12,6 +12,7 @@ import { addDaysISO, currentDateTime, currentDayStart, localDueOf, logicalToday,
 import { reminderBody } from './reminderBody'
 import { groupToday, groupUpcoming, todayList, upcomingList, withPicked, withoutArchived } from './dayLists'
 import { monthGrid } from './month'
+import { decryptedText } from './crypto'
 import { db, getMeta, setMeta } from './db'
 import { blockedMap } from './dependencies'
 import { inboxTasks } from './inbox'
@@ -81,7 +82,8 @@ export function shellReminders(reminders: readonly Reminder[], tasks: readonly T
     if (inQuietProject(task.project_id, projectById)) continue
     const item: ShellReminder = { id: r.id, taskId: r.task_id, fireAt: r.fire_at }
     if (opts.titles) {
-      if (task.title) item.title = task.title
+      const title = decryptedText(task.title)
+      if (title) item.title = title
       // The body as of the firing day; a habit's tiny version first (push-due-date D4).
       const due = reminderBody(task, r.fire_at)
       if (due) item.due = due

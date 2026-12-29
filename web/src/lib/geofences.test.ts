@@ -64,6 +64,9 @@ describe('armed location reminders', () => {
       { id: 'z', taskId: 'b', lat: office.lat, lon: office.lon, radius: 300, on: 'leave', title: 'Task b' },
     ] })
     expect(shellGeofences(rs, tasks, [], { titles: false }).regions.every((r) => r.title === undefined)).toBe(true)
+    // Not decrypted yet: no title (encrypted-reminder-titles D6).
+    const locked = [task('a', { location: office, title: 'enc:v1:c2VjcmV0' }), tasks[1]]
+    expect(shellGeofences(rs, locked, [], { titles: true }).regions.map((r) => r.title)).toEqual([undefined, 'Task b'])
     const many = Array.from({ length: 130 }, (_, i) => loc(`r${String(i).padStart(3, '0')}`, 'arrive', 'a'))
     const big = shellGeofences(many, tasks, [], { titles: false })
     expect(big.regions).toHaveLength(MAX_GEOFENCES)

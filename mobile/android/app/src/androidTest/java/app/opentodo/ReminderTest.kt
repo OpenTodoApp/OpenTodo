@@ -13,6 +13,8 @@ import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -115,6 +117,37 @@ class ReminderTest {
     }
 
     /** reminder-sound D3: a silent reminder goes on the quiet channel, which has no sound; the others stay on Reminders. */
+    /** encrypted-reminder-titles D6: the lock screen's version, where Android hides private content. */
+    @Test fun aHiddenLockScreenReadsReminder() {
+        for (silent in listOf(false, true)) {
+            val id = "public-$silent"
+            Notifier.reminder(context, ShellReminder(id, "task-1", System.currentTimeMillis(), "Water the plants", "Today 14:00", silent = silent))
+            val public = waitForNotification(id).notification.publicVersion
+            assertEquals(context.getString(R.string.reminder_generic), public.extras.getCharSequence(Notification.EXTRA_TITLE).toString())
+            assertNull(public.extras.getCharSequence(Notification.EXTRA_TEXT))
+        }
+    }
+
+    /** encrypted-reminder-titles D6: locking takes the shown reminders away; a locked account's later publications take nothing. */
+    @Test fun lockingTheAccountClosesShownReminders() {
+        fun publish(locked: Boolean) = WidgetStore.publish(context, "{\"updatedAt\":1,\"locked\":$locked,\"count\":1,\"tasks\":[]}")
+        fun show(id: String) = Notifier.reminder(context, ShellReminder(id, "task-$id", System.currentTimeMillis(), "Water the plants"))
+        publish(false)
+        show("one")
+        show("two")
+        waitForNotification("one")
+        waitForNotification("two")
+        publish(false)
+        assertNotNull(shown("one"))
+        publish(true)
+        waitUntil("the reminders to close") { shown("one") == null && shown("two") == null }
+        show("three")
+        waitForNotification("three")
+        publish(true)
+        Thread.sleep(500)
+        assertNotNull(shown("three"))
+    }
+
     @Test fun aSilentReminderUsesTheQuietChannel() {
         val quiet = JSONObject().put("id", "r10").put("taskId", "task-r10").put("fireAt", System.currentTimeMillis() + 60 * 60_000).put("silent", true)
         Scheduler.replace(context, JSONArray().put(quiet).toString())

@@ -6,6 +6,7 @@
 // and keeps the per-device switch "Location reminders on this phone". Outside a
 // shell with the `geofences` capability nothing here calls the shell.
 import { useLiveQuery } from 'dexie-react-hooks'
+import { decryptedText } from './crypto'
 import { db, getMeta, setMeta } from './db'
 import { isLocked } from './e2ee'
 import { has, NO_GEOFENCES, scheduleGeofences, type ShellGeofence, type ShellGeofencePayload, type ShellLocationPermission } from './shell'
@@ -84,7 +85,8 @@ export function shellGeofences(
     const p = reminderPoint(task, byPlace)
     if (!p) continue
     const region: ShellGeofence = { id: r.id, taskId: r.task_id, lat: p.lat, lon: p.lon, radius: radiusOf(r), on: r.kind as LocationKind }
-    if (opts.titles && task.title) region.title = task.title
+    const title = opts.titles ? decryptedText(task.title) : undefined
+    if (title) region.title = title
     regions.push(region)
     if (regions.length === MAX_GEOFENCES) break
   }

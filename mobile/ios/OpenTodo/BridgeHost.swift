@@ -41,8 +41,11 @@ final class BridgeHost: BridgeActions {
 
     /// The widgets' data, and the app icon badge it carries (ios-app-icon-badge D2), also from a background run.
     func bridgedPublishWidget(_ json: String) {
+        let before = WidgetPublication.load()
         guard WidgetPublication.publish(json) else { return }
         Reminders.showBadge()
+        // encrypted-reminder-titles D6: the account was just locked, so what already showed goes too.
+        if Reminders.justLocked(from: before, to: WidgetPublication.load()) { Reminders.removeShown() }
     }
 
     /// A background run has no session to show (it never lists `focus`).
