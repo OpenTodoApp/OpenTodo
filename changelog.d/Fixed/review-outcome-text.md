@@ -1,1 +1,0 @@
-- **The weekly review no longer cuts the start off a project's note.** "2027 budget agreed" read as "budget agreed" and "Xmas party" as "mas party", and links showed their Markdown.

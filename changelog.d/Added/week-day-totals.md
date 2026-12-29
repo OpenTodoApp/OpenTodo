@@ -1,1 +1,0 @@
-- **Hours per day in Week.** Each day in Week shows its planned hours against the day length, red when over, as the Day view does. In the grid they appear where the column is wide enough.

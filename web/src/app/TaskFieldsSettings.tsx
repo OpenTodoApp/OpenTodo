@@ -6,7 +6,7 @@ import { type DragEvent, type KeyboardEvent, useEffect, useRef, useState } from 
 import { t } from '../lib/i18n'
 import { rowCopy } from '../lib/settingsCopy'
 import { type FieldLayout, type FieldMode, movedField, resetTaskFields, serialize, storeTaskFields, type TaskField, useTaskFields, withMode } from '../lib/taskFields'
-import { ActionMenu, Button, IconButton, SegmentedControl } from '../ui'
+import { ActionMenu, Button, IconButton, SegmentedControl, useMediaQuery } from '../ui'
 import { act } from './actionError'
 
 /** A field's name, in the words of the task's facts. */
@@ -46,6 +46,9 @@ export function TaskFieldsView({ layout, onChange, onReset }: TaskFieldsViewProp
   const listRef = useRef<HTMLUListElement>(null)
   const modeLabel: Record<FieldMode, string> = { always: t('Always'), set: t('If set'), hidden: t('Hidden') }
   const options = MODES.map((id) => ({ id, label: modeLabel[id] }))
+  // On its own line below 640 px the choice fills the row, each option as wide as its
+  // own word, so a long one ("Ausgeblendet") is never cut.
+  const ownLine = !useMediaQuery('(min-width: 40rem)')
   const move = (f: TaskField, delta: number, focus = true) => {
     const next = movedField(layout, f, delta)
     if (!next) return
@@ -83,8 +86,8 @@ export function TaskFieldsView({ layout, onChange, onReset }: TaskFieldsViewProp
               <IconButton icon="grip-vertical" label={t('Move {name} (Alt+Up or Alt+Down)', { name })} size="sm" className="shrink-0 cursor-grab" data-field-handle onKeyDown={(e) => onHandleKey(e, f)} />
               <span className={`min-w-0 flex-1 truncate text-body ${layout.mode[f] === 'hidden' ? 'text-muted' : 'text-default'}`}>{name}</span>
               {/* Below 640 px the choice takes its own line under the name, so the name is never cut. */}
-              <div className="order-last w-full ps-10 sm:order-none sm:w-auto sm:ps-0">
-                <SegmentedControl label={name} options={options} value={layout.mode[f]} onChange={(m) => onChange(withMode(layout, f, m))} />
+              <div className="order-last w-full sm:order-none sm:w-auto">
+                <SegmentedControl fill={ownLine} label={name} options={options} value={layout.mode[f]} onChange={(m) => onChange(withMode(layout, f, m))} />
               </div>
               <ActionMenu label={t('Menu for {name}', { name })} title={name} groups={[{ items: [
                 { kind: 'action', id: 'up', label: t('Move up'), icon: 'arrow-up', disabled: i === 0, reason: t('Already first'), onSelect: () => move(f, -1, false) },

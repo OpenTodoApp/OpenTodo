@@ -1,1 +1,0 @@
-- **Merge duplicate people.** People says when two may be the same, shows them side by side and makes them one, with their tasks, ties and links in notes. Also in `ot people merge`, the API and for AI apps.

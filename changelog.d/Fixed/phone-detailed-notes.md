@@ -1,1 +1,0 @@
-- **Phone: Detailed rows show the notes.** In the web app and the Android app with native screens off, a Detailed list now shows the start of each task's notes under its title, as the desktop and native rows do (#3523).
