@@ -261,7 +261,8 @@ var cmdSpecs = []cmdSpec{
 		Args: []argSpec{{Name: "dir", Required: true}},
 		Flags: []flagSpec{
 			{Name: "adopt", Type: "bool", Description: "accept a folder that already holds .md files; they become projects on the first sync"},
-			{Name: "whole", Type: "bool", Description: "sync a whole Obsidian vault: its folders become projects, task lines stay in their notes and only task lines change"},
+			{Name: "whole", Type: "bool", Description: "sync a whole Obsidian vault: its folders become projects, task lines stay in their notes and only task lines change; with --format silverbullet, the lines tagged #ot on any page of a SilverBullet space"},
+			{Name: "tag", Type: "string", Description: "in a SilverBullet space (--whole --format silverbullet), the tag that makes a line a task (default ot)"},
 			{Name: "format", Type: "string", Enum: []string{"obsidian", "silverbullet"}, Default: "obsidian", Description: "how the files are written: obsidian or silverbullet"},
 		},
 		Writes: true, DryRun: true, Output: ref("vault_report")},

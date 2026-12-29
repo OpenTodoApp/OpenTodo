@@ -220,7 +220,9 @@ func Sync(ctx context.Context, o Options) (*Report, error) {
 		bodies: map[string]map[string]map[string]any{}, fresh: map[string]bool{}, retouch: map[string]bool{},
 		raced: map[string]bool{}, racedTasks: map[string]bool{}, freshLines: map[string]map[string]string{}, tsAt: map[string]int64{}}
 	e.clk = clock{st: st, now: o.Now}
-	if st.Whole {
+	if st.Whole && st.Format.sb() {
+		e.whole = loadSpaceConfig(st.Tag, st.Exclude)
+	} else if st.Whole {
 		e.whole = loadWholeConfig(o.Dir, st.Exclude)
 	}
 	if err := e.loadNotes(); err != nil {
@@ -423,6 +425,24 @@ func scanFiles(dir string, fences ...string) (map[string][]byte, error) {
 	return out, err
 }
 
+// inOtherVault reports a note of a SilverBullet space inside a folder that is
+// a vault of its own (a vault folder `Tasks/` in the space): that vault syncs
+// its lines, the space never reads them. seen caches the folders looked at.
+func (e *engine) inOtherVault(p string, seen map[string]bool) bool {
+	for d := wholeDir(p); d != ""; d = wholeDir(d) {
+		v, ok := seen[d]
+		if !ok {
+			_, err := os.Stat(filepath.Join(e.o.Dir, filepath.FromSlash(d), StateDir, stateFile))
+			v = err == nil
+			seen[d] = v
+		}
+		if v {
+			return true
+		}
+	}
+	return false
+}
+
 // scan reads the folder, finds the files changed since the last write and
 // checks the file limits.
 func (e *engine) scan() error {
@@ -436,8 +456,9 @@ func (e *engine) scan() error {
 	}
 	e.kept = map[string]bool{}
 	if e.st.Whole {
+		inVault := map[string]bool{}
 		for p := range disk {
-			if e.whole.excluded(p) {
+			if e.whole.excluded(p) || e.whole.space() && e.inOtherVault(p, inVault) {
 				delete(disk, p)
 				e.kept[p] = true
 			}
