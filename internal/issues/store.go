@@ -49,10 +49,11 @@ const (
 	ScopeAll = "all"
 )
 
-// AllIssues reports a provider whose repositories can be listed without the
-// assignee filter: GitHub, GitLab and Gitea, whose places are repositories.
+// AllIssues reports a provider whose places can be listed without the assignee
+// filter: GitHub, GitLab and Gitea (repositories) and Redmine (projects, GitHub
+// issue 3969).
 func AllIssues(provider string) bool {
-	return provider == GitHub || provider == GitLab || provider == Gitea
+	return provider == GitHub || provider == GitLab || provider == Gitea || provider == Redmine
 }
 
 // InPlaces reports a filter that lists the given repositories one by one.
@@ -130,7 +131,7 @@ func (f Filter) Validate(provider string) error {
 	case ScopeAssigned:
 	case ScopeRepositories, ScopeAll:
 		if f.Scope == ScopeAll && !AllIssues(provider) {
-			return &FieldError{"scope", `scope "all" is for GitHub, GitLab and Gitea only`}
+			return &FieldError{"scope", `scope "all" is for GitHub, GitLab, Gitea and Redmine only`}
 		}
 		if len(f.Repositories) == 0 {
 			return &FieldError{"repositories", "list at least one repository or project for the " + f.Scope + " scope"}
