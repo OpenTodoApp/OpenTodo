@@ -378,6 +378,31 @@ describe('origin', () => {
     await unmount()
   })
 
+  // note-origin-opens (#4021): a note of this app opens in the app, like the row's note icon.
+  it('a note origin opens its note in the app and opens no editor', async () => {
+    const { createNote } = await import('../../lib/noteOps')
+    const { navigate } = await import('../router')
+    const noteId = await createNote({ title: 'Kitchen plan' })
+    const id = await createTask({ title: 'Buy tiles', origin: { kind: 'note', id: noteId, title: 'Kitchen plan' } })
+    navigate({ view: 'today' })
+    const { row, valueButton, editor, unmount } = await open(id)
+    expect(row('origin').textContent).toContain('Kitchen plan')
+    const part = valueButton('origin')
+    expect(part.disabled).toBe(false)
+    await click(part)
+    await waitFor(() => location.pathname === `/notes/${noteId}`, 'the note opened')
+    expect(editor()).toBeNull()
+    await unmount()
+    // A note that is not on the device: the app stays where it was.
+    const gone = await createTask({ title: 'Paint', origin: { kind: 'note', id: 'n-gone', title: 'Old plan' } })
+    navigate({ view: 'today' })
+    const second = await open(gone)
+    await click(second.valueButton('origin'))
+    await flush()
+    expect(location.pathname).not.toContain('n-gone')
+    await second.unmount()
+  })
+
   // import-origin-quiet D1 (#3018): an import's origin without a link sits at the panel's foot.
   it('an import without a link leaves the Where line for the foot; one with a link stays', async () => {
     const id = await createTask({ title: 'Imported', origin: { kind: 'import', provider: 'todoist', id: 'a:1' } })
