@@ -75,7 +75,7 @@ describe('generated settings index', () => {
     inApp(false)
     expect(found()).toEqual([])
     inApp(true)
-    expect(found()).toEqual(['Notifications › Push notifications › Show decrypted task titles'])
+    expect(found()).toEqual(['Notifications › Show decrypted task titles'])
   })
 
   it('matches every empty-state suggestion to at least one row', () => {
