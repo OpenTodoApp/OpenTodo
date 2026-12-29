@@ -9,9 +9,13 @@ order: 24
 ---
 # Themes
 
-A theme sets the colours of the whole interface, the way a theme does in a code editor, and optionally its corner radii and typeface. You choose one theme for when the app is light and one for when it is dark, in **Settings → Appearance**, under **Theme**. With the mode **System** both lists show, **Light** and **Dark**, and the app switches between your two themes when your device switches between light and dark. The choice follows your account to every device, also offline, and applies at once.
+A theme sets the colours of the whole interface, the way a theme does in a code editor, and optionally its corner radii and typeface. You choose one theme for when the app is light and one for when it is dark, in **Settings → Appearance**, under **Theme**. With the mode **System** both lists show, **Light** and **Dark**, and the app switches between your two themes when your device switches between light and dark. The choice follows your account to every device, also offline, and applies at once. [One device](#one-device) can have colours of its own.
 
 Besides the two OpenTodo themes, **OpenTodo Light** and **OpenTodo Dark** (the defaults), the app ships fourteen themes from well-known editor palettes: the [catalogue](#catalogue). A theme chosen on a newer version shows as **Made with a newer version of OpenTodo** on an older one, which then shows the OpenTodo theme for that side and keeps your choice for when it is updated.
+
+## One device
+
+Turn on **Own colours** at the top of **Settings → Appearance** and the mode, theme and accent you choose there stay on that device: **Graphite** on an e-ink tablet, something colourful on the laptop and the phone. It starts from your account's colours, and turning it off brings them back. A device with its own colours keeps them in every workspace, over the workspace's own look. The choice is never synced or exported; themes you make still are.
 
 ## Catalogue
 

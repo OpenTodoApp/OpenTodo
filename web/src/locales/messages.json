@@ -15429,6 +15429,10 @@
   "Overwrite changed fields": [
     "web/src/app/ImportScreen.tsx"
   ],
+  "Own colours": [
+    "web/src/app/AppearanceSection.tsx",
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Owner": [
     "web/src/app/ShareDialog.tsx",
     "web/src/lib/roleNames.ts"

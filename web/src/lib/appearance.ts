@@ -12,6 +12,7 @@ import { mutate } from './ops'
 import type { ThemeModePref, UserPrefs } from './types'
 import { USER_PREFS_ID } from './userPrefs'
 import { readJSON, writeJSON } from './deviceStorage'
+import { writeColours } from './deviceColours'
 import { applyTheme, readThemeCache, writeThemeCache, type ThemeCache } from './theme/apply'
 import { setSystemBars } from './shell'
 import { hexToRgb, labToRgb, lchToLab, toHex } from './colourMath'
@@ -85,10 +86,11 @@ export function readAppearance(row: Partial<UserPrefs> | null | undefined): Appe
 
 /**
  * Changes the mode, the accent or the density through the op log (offline-safe,
- * synced). `row_detail` is retired (rows-v2 D1): kept in the schema, never written.
+ * synced); a device with its own colours keeps the mode and the accent (deviceColours.ts).
+ * `row_detail` is retired (rows-v2 D1): kept in the schema, never written.
  */
 export function setAppearance(field: 'theme_mode' | 'theme_accent' | 'density', value: string): Promise<void> {
-  return mutate('user_prefs', USER_PREFS_ID, { [field]: value })
+  return field === 'density' ? mutate('user_prefs', USER_PREFS_ID, { density: value }) : writeColours({ [field]: value })
 }
 
 /**
@@ -98,7 +100,7 @@ export function setAppearance(field: 'theme_mode' | 'theme_accent' | 'density', 
  */
 export function setCustomAccent(hex: string): Promise<void> {
   if (!CUSTOM_HEX.test(hex)) return Promise.reject(new Error(`not a #rrggbb colour: ${hex}`))
-  return mutate('user_prefs', USER_PREFS_ID, { theme_accent: CUSTOM_ACCENT, theme_accent_custom: hex })
+  return writeColours({ theme_accent: CUSTOM_ACCENT, theme_accent_custom: hex })
 }
 
 /** Promotes or demotes one destination; the stored list keeps entries this client does not know. */
