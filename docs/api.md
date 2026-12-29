@@ -367,13 +367,13 @@ Auth column: **none** = public; **yes** = any session or token (a `read` token o
 | GET | `/api/v1/webhooks/{id}/deliveries` | yes | `{deliveries:[…]}`, newest 100 |
 | POST | `/api/v1/webhooks/{id}/deliveries/{did}/redeliver` | yes | queue the same body with a new id → 202 `{delivery}` |
 | GET | `/api/v1/app-passwords` | yes | `{appPasswords:[…]}`, see [CalDAV and app passwords](#caldav-and-app-passwords) |
-| POST | `/api/v1/app-passwords` | credential, fresh | `{name, scope?}` → 201 `{appPassword, secret}` (secret shown once) |
+| POST | `/api/v1/app-passwords` | credential, fresh | `{name, scope?, events?, contacts?}` → 201 `{appPassword, secret}` (secret shown once) |
 | PATCH | `/api/v1/app-passwords/{id}` | credential, fresh | `{scope}` → `{appPassword}` |
 | DELETE | `/api/v1/app-passwords/{id}` | yes | revoke → 204 |
 | GET | `/api/v1/email-inbox` | session or `full` token | your email-to-task address and settings, see [Email to task](#email-to-task) |
 | PATCH | `/api/v1/email-inbox` | session or `full` token | `{enabled?, allowlist?}` → the same shape; creates the inbox when there is none |
 | POST | `/api/v1/email-inbox/rotate` | session or `full` token | new address; the old one stops working |
-| * | `/dav/`, `/.well-known/caldav` | HTTP Basic with an app password | CalDAV (WebDAV methods), 404 while disabled; see [caldav.md](caldav.md) |
+| * | `/dav/`, `/.well-known/caldav`, `/.well-known/carddav` | HTTP Basic with an app password | CalDAV, and CardDAV for a password for contacts (WebDAV methods), 404 while disabled; see [caldav.md](caldav.md) |
 | POST | `/mcp` | bearer token only | Model Context Protocol endpoint, 404 while disabled; write tools only for `agent` tokens with both switches on; see [mcp.md](mcp.md) |
 | GET | `/.well-known/oauth-protected-resource`, `/.well-known/oauth-protected-resource/mcp` | anonymous | RFC 9728 document: `resource` = `<origin>/mcp`, this origin as the authorization server, scopes `read` and `agent`; 404 while MCP is off |
 | GET | `/.well-known/oauth-authorization-server` | anonymous | RFC 8414 metadata: authorize, token, registration and revocation endpoints, `authorization_code` + `refresh_token`, S256, `token_endpoint_auth_methods_supported` `client_secret_post`, `client_secret_basic` and `none`; 404 while MCP is off |
@@ -2294,13 +2294,13 @@ Delivery and limits:
 
 ### CalDAV and app passwords
 
-The CalDAV endpoint itself (`/dav/`, `/.well-known/caldav`) speaks WebDAV/CalDAV, not this JSON API; see [caldav.md](caldav.md). It authenticates only with HTTP Basic (account email plus an app password). These JSON routes manage it; all require a session or token.
+The CalDAV and CardDAV endpoint itself (`/dav/`, `/.well-known/caldav`, `/.well-known/carddav`) speaks WebDAV, not this JSON API; see [caldav.md](caldav.md). It authenticates only with HTTP Basic (account email plus an app password). These JSON routes manage it; all require a session or token.
 
 | Method | Path | Who | Body / result |
 | --- | --- | --- | --- |
-| `GET` | `/api/v1/app-passwords` | any user | `{"appPasswords":[{"id","name","createdAt","lastUsedAt","revokedAt","scope"}]}`, newest first, revoked ones included; `lastUsedAt` is updated at most once a minute. Never the secret. |
-| `POST` | `/api/v1/app-passwords` | any user, recent sign-in (`403 reauth_required` otherwise, like token creation) | `{"name":"iPhone","scope":{…}}` (`scope` optional, the whole account without it) → `201 {"appPassword":{…},"secret":"otap_…"}`. The secret is shown only here. |
-| `PATCH` | `/api/v1/app-passwords/{id}` | owner of the app password, recent sign-in | `{"scope":{…}}` → `200 {"appPassword":{…}}`, applied from the password's next request; `400 invalid_input` (field `scope`) for a refused scope, `404 not_found` for an unknown, foreign or revoked id. |
+| `GET` | `/api/v1/app-passwords` | any user | `{"appPasswords":[{"id","name","createdAt","lastUsedAt","revokedAt","scope","events","contacts"}]}`, newest first, revoked ones included; `lastUsedAt` is updated at most once a minute. Never the secret. |
+| `POST` | `/api/v1/app-passwords` | any user, recent sign-in (`403 reauth_required` otherwise, like token creation) | `{"name":"iPhone","scope":{…}}` (`scope` optional, the whole account without it; `"contacts": true` makes one that reaches your [people](people.md#sync-with-your-phone) as a CardDAV address book and no calendar, and takes no `scope` or `events`: `400 invalid_input`) → `201 {"appPassword":{…},"secret":"otap_…"}`. The secret is shown only here. |
+| `PATCH` | `/api/v1/app-passwords/{id}` | owner of the app password, recent sign-in | `{"scope":{…}}` → `200 {"appPassword":{…}}`, applied from the password's next request; `400 invalid_input` (field `scope`) for a refused scope, `404 not_found` for an unknown, foreign or revoked id and for one for contacts. |
 | `DELETE` | `/api/v1/app-passwords/{id}` | owner of the app password | `204`; `404 not_found` for an unknown, foreign or already revoked id. |
 | `GET` | `/api/v1/settings/caldav` | any user | `{"enabled":false,"url":"https://todo.example.com/dav/","secure":true}`; `url` is what calendar apps are configured with, `secure` is false for plain http. |
 | `PUT` | `/api/v1/settings/caldav` | owner | `{"enabled":true}` → the same shape. `400 invalid_input` without a boolean `enabled`, `403 forbidden` for members. Recorded as `settings.changed` (`caldav.enabled`). |

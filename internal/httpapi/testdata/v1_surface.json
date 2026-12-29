@@ -10802,6 +10802,7 @@
     "POST /api/v1/app-passwords": {
       "policy": "signed-in.credential.recent",
       "request": {
+        "contacts": "boolean",
         "events": "boolean",
         "name": "string",
         "scope": "object|null?",

@@ -3102,7 +3102,7 @@
         "x-opentodo-policy": "signed-in"
       },
       "post": {
-        "description": "`{name, scope?}` → 201 `{appPassword, secret}` (secret shown once)\n\nNeeds a session or an admin token; full tokens are refused. Needs a recently confirmed session or second factor.",
+        "description": "`{name, scope?, events?, contacts?}` → 201 `{appPassword, secret}` (secret shown once)\n\nNeeds a session or an admin token; full tokens are refused. Needs a recently confirmed session or second factor.",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#integrations"
         },
@@ -3111,6 +3111,7 @@
           "content": {
             "application/json": {
               "example": {
+                "contacts": false,
                 "events": false,
                 "name": "Ada",
                 "scope": {
@@ -3128,6 +3129,9 @@
               },
               "schema": {
                 "properties": {
+                  "contacts": {
+                    "type": "boolean"
+                  },
                   "events": {
                     "type": "boolean"
                   },
@@ -3171,6 +3175,7 @@
                   }
                 },
                 "required": [
+                  "contacts",
                   "events",
                   "name"
                 ],
@@ -34685,6 +34690,7 @@
                 "example": {
                   "about": "",
                   "archived": false,
+                  "card": "",
                   "circle_ids": [],
                   "created_at": 1794906000142,
                   "dates": [],

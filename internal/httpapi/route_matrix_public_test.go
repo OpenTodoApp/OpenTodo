@@ -129,6 +129,8 @@ var publicRouteClasses = map[string]publicClass{
 	"/dav":                       pubHandlerAuth,
 	"/.well-known/caldav":        pubHandlerAuth,
 	"/.well-known/caldav/":       pubHandlerAuth,
+	"/.well-known/carddav":       pubHandlerAuth,
+	"/.well-known/carddav/":      pubHandlerAuth,
 
 	"GET " + mcpAuthorizePath:     pubBrowserStep,
 	"GET /api/v1/auth/oidc/start": pubBrowserStep,
