@@ -1,3 +1,4 @@
+import UserNotifications
 import XCTest
 @testable import OpenTodo
 
@@ -175,6 +176,15 @@ final class WatchLinkTests: XCTestCase {
         XCTAssertEqual(w.rows, [])
         XCTAssertEqual(w.count, 5)
         XCTAssertNil(w.complete("b"))
+    }
+
+    // watch-companion-ios 2.3: the reminders' actions, which the watch shows on the mirrored notification.
+    func testRemindersOfferDoneOnTheWatchToo() {
+        let category = Reminders.category()
+        XCTAssertEqual(category.identifier, Reminders.categoryIdentifier)
+        XCTAssertEqual(category.actions.map(\.identifier), ["done", "snooze", "dismiss"])
+        // Each needs the phone unlocked: the hidden run that performs it reads the web app's storage.
+        XCTAssertTrue(category.actions.allSatisfy { $0.options.contains(.authenticationRequired) })
     }
 
     func testARequestSurvivesTheTrip() {
