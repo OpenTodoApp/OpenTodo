@@ -167,7 +167,18 @@ const PAGES: Record<string, (p: PageProps) => ReactNode> = {
   'capture/voice': () => <VoiceSettingsSection />,
   'capture/browser': () => <CaptureSection />,
   'capture/email': ({ demo }) => <DemoDisabled on={demo}><EmailInboxPanel /></DemoDisabled>,
-  'integrations/calendars': ({ user, demo }) => <DemoDisabled on={demo}><CalendarsSettings isOwner={user.role === 'owner'} email={user.email} /></DemoDisabled>,
+  'integrations/calendars': ({ user, demo }) => (
+    <>
+      <DemoDisabled on={demo}><CalendarsSettings isOwner={user.role === 'owner'} email={user.email} /></DemoDisabled>
+      <SettingsCard title={t('More')} id="integrations-more">
+        <SettingsDetailRow section="integrations" page="issues" label={t('Issues')} />
+        <SettingsDetailRow section="integrations" page="webhooks" label={t('Webhooks')} />
+        <SettingsDetailRow section="integrations" page="your-apps" label={t('Your apps')} />
+        <SettingsDetailRow section="integrations" page="app-links" label={t('Links to other apps')} />
+        <SettingsDetailRow section="integrations" page="tokens" label={t('API tokens')} />
+      </SettingsCard>
+    </>
+  ),
   'integrations/issues': ({ user, demo }) => <DemoDisabled on={demo}><IssuesPanel isOwner={user.role === 'owner'} /></DemoDisabled>,
   'integrations/webhooks': ({ user, demo, hosted }) => <DemoDisabled on={demo}><WebhooksPanel isOwner={user.role === 'owner' && !hosted} /></DemoDisabled>,
   'integrations/tokens': ({ user, demo, hosted }) => <DemoDisabled on={demo}><TokensSection isOwner={user.role === 'owner' && !hosted} /></DemoDisabled>,
