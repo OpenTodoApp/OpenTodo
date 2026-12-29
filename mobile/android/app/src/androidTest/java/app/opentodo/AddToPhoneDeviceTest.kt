@@ -2,6 +2,8 @@ package app.opentodo
 
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.ComponentName
+import android.os.SystemClock
+import android.util.Log
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -45,18 +47,19 @@ class AddToPhoneDeviceTest {
     }
 
     @Test fun theTileIsAddedOnlyWhenThePersonAccepts() {
-        assertFalse("refused", ask(AddToPhone.Place.TILE) { press("do not add") })
+        assertFalse("refused", ask(AddToPhone.Place.TILE, "do not add"))
         assertFalse(tiles().contains("AddTaskTileService"))
-        assertTrue("accepted", ask(AddToPhone.Place.TILE) { press("add tile") })
-        assertTrue(tiles(), tiles().contains("AddTaskTileService"))
+        assertTrue("accepted", ask(AddToPhone.Place.TILE, "add tile"))
+        // The system answers a moment before it writes the list down.
+        waitUntil("the tile in the list") { tiles().contains("AddTaskTileService") }
         // Already there: the system answers without a question.
-        assertTrue("again", ask(AddToPhone.Place.TILE) {})
+        assertTrue("again", ask(AddToPhone.Place.TILE))
     }
 
     @Test fun theWidgetIsAddedOnlyWhenThePersonAccepts() {
         assertTrue("the launcher can ask", AddToPhone.canPinWidget(context))
-        assertFalse("refused", ask(AddToPhone.Place.WIDGET) { press("cancel") })
-        assertTrue("accepted", ask(AddToPhone.Place.WIDGET) { press("add to home", "add automatically") })
+        assertFalse("refused", ask(AddToPhone.Place.WIDGET, "cancel"))
+        assertTrue("accepted", ask(AddToPhone.Place.WIDGET, "add to home", "add automatically"))
     }
 
     private fun tiles() = shell("settings get secure sysui_qs_tiles")
@@ -67,23 +70,41 @@ class AddToPhoneDeviceTest {
         return on
     }
 
-    /** Asks from the app in front, lets [person] answer the system, and returns what the page is told. */
-    private fun ask(place: AddToPhone.Place, person: () -> Unit): Boolean {
-        waitUntil("the app in front") { focused() }
-        val told = AtomicReference<Boolean>()
-        val done = CountDownLatch(1)
-        scenario.onActivity { AddToPhone.ask(it, place) { added -> told.set(added); done.countDown() } }
-        person()
-        assertTrue("an answer for $place", done.await(30, TimeUnit.SECONDS))
-        return told.get()
+    /**
+     * Asks from the app in front, presses the button of the system's question whose text starts
+     * with one of [starts] (none: no question is expected) and returns what the page is told.
+     *
+     * These tests run first, while the emulator is still busy starting: the launcher may then show
+     * no question, or a change of configuration may open the app's screen again. The page hears
+     * "not added", and the person presses again; so does this, and says what it saw if none comes.
+     */
+    private fun ask(place: AddToPhone.Place, vararg starts: String): Boolean {
+        val missed = mutableListOf<String>()
+        repeat(3) {
+            waitUntil("the app in front") { focused() }
+            val told = AtomicReference<Boolean>()
+            val done = CountDownLatch(1)
+            val from = SystemClock.elapsedRealtime()
+            scenario.onActivity { AddToPhone.ask(it, place) { added -> told.set(added); done.countDown() } }
+            if (starts.isEmpty() || pressed(starts, done)) {
+                assertTrue("an answer for $place", done.await(30, TimeUnit.SECONDS))
+                return told.get()
+            }
+            missed += "told ${told.get()} after ${SystemClock.elapsedRealtime() - from} ms, on screen ${texts()}"
+            Log.w("AddToPhoneDeviceTest", "no question for $place: ${missed.last()}")
+        }
+        throw AssertionError("no question for $place with a button ${starts.toList()}: $missed")
     }
 
-    /** Presses the button of the system's question whose text starts with one of [starts]. */
-    private fun press(vararg starts: String) {
-        waitUntil("a button ${starts.toList()} (on screen: ${texts()})") {
+    /** False when the page got its answer, or the time passed, without the button on screen. */
+    private fun pressed(starts: Array<out String>, done: CountDownLatch): Boolean {
+        val deadline = SystemClock.elapsedRealtime() + 20_000
+        while (SystemClock.elapsedRealtime() < deadline) {
             val button = nodes().firstOrNull { n -> starts.any { n.text?.toString()?.startsWith(it, ignoreCase = true) == true } }
-            generateSequence(button) { it.parent }.firstOrNull { it.isClickable }?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true
+            if (generateSequence(button) { it.parent }.firstOrNull { it.isClickable }?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true) return true
+            if (done.await(100, TimeUnit.MILLISECONDS)) return false
         }
+        return false
     }
 
     private fun texts() = nodes().mapNotNull { it.text }.toList()
