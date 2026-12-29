@@ -577,12 +577,12 @@ function TaskBlock({ b, block, task, date, past, hue, selected, dragging, movesT
         ? <button type="button" tabIndex={-1} data-block-check="done" data-hue={hue} aria-label={t('Reopen {title}', { title })}
             onPointerDown={(e) => e.stopPropagation()}
             onClick={(e) => { e.stopPropagation(); act(completeWithUndo(taskId, false)) }}
-            className={`ui-block-check ui-block-check--done absolute z-raised ${past ? 'ui-block-check--past' : ''}`} style={{ top: top + (height < 20 ? 2 : 5), insetInlineStart: inlineStart }} />
-        : <span aria-hidden data-block-check="done" data-hue={hue} className={`ui-block-check ui-block-check--done pointer-events-none absolute z-raised ${past ? 'ui-block-check--past' : ''}`} style={{ top: top + (height < 20 ? 2 : 5), insetInlineStart: inlineStart }} />
+            className={`ui-block-check ui-block-check--done absolute z-raised ${past ? 'ui-block-check--past' : ''}`} style={{ top: top + (height < 20 ? -3 : 0), insetInlineStart: inlineStart }} />
+        : <span aria-hidden data-block-check="done" data-hue={hue} className={`ui-block-check ui-block-check--done pointer-events-none absolute z-raised ${past ? 'ui-block-check--past' : ''}`} style={{ top: top + (height < 20 ? -3 : 0), insetInlineStart: inlineStart }} />
       : canComplete && <button type="button" tabIndex={-1} data-block-check={taskId} data-hue={hue} aria-label={t('Complete {title}', { title })}
           onPointerDown={(e) => e.stopPropagation()}
           onClick={(e) => { e.stopPropagation(); act(completeWithUndo(taskId, true)) }}
-          className={`ui-block-check absolute z-raised ${past || movesTo !== undefined ? 'ui-block-check--past' : ''} ${ghost}`} style={{ top: top + (height < 20 ? 2 : 5), insetInlineStart: inlineStart }} />}
+          className={`ui-block-check absolute z-raised ${past || movesTo !== undefined ? 'ui-block-check--past' : ''} ${ghost}`} style={{ top: top + (height < 20 ? -3 : 0), insetInlineStart: inlineStart }} />}
   </>)
 }
 

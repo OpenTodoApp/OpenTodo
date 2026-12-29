@@ -22,4 +22,4 @@
 
 ## 4. Close
 
-- [ ] 4.1 `make check`, `make ui-lint`, `A11Y_ONLY=1 node scripts/ux-audit/tour.mjs` for day, week, month, before/after shots in each pull request; `openspec validate --all --strict`; changelog fragment `changelog.d/Changed/calm-calendar.md`
+- [x] 4.1 `make check`, `make ui-lint`, `A11Y_ONLY=1 node scripts/ux-audit/tour.mjs` for day, week, month, before/after shots in each pull request; `openspec validate --all --strict`; changelog fragment `changelog.d/Changed/calm-calendar.md`
