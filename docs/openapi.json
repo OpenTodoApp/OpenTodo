@@ -1772,6 +1772,7 @@
                       "projectName": "Ada",
                       "taskId": "00000000-0000-4000-8000-000000000001",
                       "taskTitle": "Buy paint for the fence",
+                      "taskTitleThen": "Buy paint for the fence",
                       "ts": 1794906000000
                     }
                   ],
@@ -1850,6 +1851,9 @@
                             "type": "string"
                           },
                           "taskTitle": {
+                            "type": "string"
+                          },
+                          "taskTitleThen": {
                             "type": "string"
                           },
                           "ts": {
@@ -36208,6 +36212,7 @@
                       "projectName": "Ada",
                       "taskId": "00000000-0000-4000-8000-000000000001",
                       "taskTitle": "Buy paint for the fence",
+                      "taskTitleThen": "Buy paint for the fence",
                       "ts": 1794906000000
                     }
                   ],
@@ -36286,6 +36291,9 @@
                             "type": "string"
                           },
                           "taskTitle": {
+                            "type": "string"
+                          },
+                          "taskTitleThen": {
                             "type": "string"
                           },
                           "ts": {
@@ -53216,6 +53224,7 @@
                       "projectName": "Ada",
                       "taskId": "00000000-0000-4000-8000-000000000001",
                       "taskTitle": "Buy paint for the fence",
+                      "taskTitleThen": "Buy paint for the fence",
                       "ts": 1794906000000
                     }
                   ],
@@ -53294,6 +53303,9 @@
                             "type": "string"
                           },
                           "taskTitle": {
+                            "type": "string"
+                          },
+                          "taskTitleThen": {
                             "type": "string"
                           },
                           "ts": {
@@ -60057,6 +60069,7 @@
                       "projectName": "Ada",
                       "taskId": "00000000-0000-4000-8000-000000000001",
                       "taskTitle": "Buy paint for the fence",
+                      "taskTitleThen": "Buy paint for the fence",
                       "ts": 1794906000000
                     }
                   ],
@@ -60135,6 +60148,9 @@
                             "type": "string"
                           },
                           "taskTitle": {
+                            "type": "string"
+                          },
+                          "taskTitleThen": {
                             "type": "string"
                           },
                           "ts": {

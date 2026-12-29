@@ -131,3 +131,26 @@ describe('Updates with a mouse', () => {
     await r.unmount()
   })
 })
+
+// OpenSpec change activity-title-then: entries name the task as it was then.
+describe('Updates after renames', () => {
+  it('names each entry by the title the task had then, offline, and still opens it', async () => {
+    coarse = true
+    const now = Date.now()
+    await db.memberships.put({ projectId: 'house', role: 'editor', ownerId: 'bob', members: [] })
+    // Applied as they arrive from a sync; the network itself is down (fetch fails).
+    await applyOps([
+      op('task', 'quotes', 'title', 'Title 1', now - 300_000), op('task', 'quotes', 'project_id', 'house', now - 300_000),
+      op('task', 'quotes', 'created_at', now - 300_000, now - 300_000),
+      op('task', 'quotes', 'title', 'Title 2', now - 200_000),
+      op('task', 'quotes', 'title', 'Title 3', now - 100_000),
+    ])
+    const r = await render(<FeedView />)
+    await waitFor(() => rows().length === 3 && document.body.textContent!.includes('Title 1'), 'the three entries, with their titles then')
+    const names = rows().map((li) => [...li.querySelectorAll('a')].map((a) => a.textContent).find((t) => t?.startsWith('Title')))
+    expect(names).toEqual(['Title 3', 'Title 2', 'Title 1'])
+    await click([...rows()[2].querySelectorAll('a')].find((a) => a.textContent === 'Title 1')!)
+    expect(location.pathname).toBe('/task/quotes')
+    await r.unmount()
+  })
+})
