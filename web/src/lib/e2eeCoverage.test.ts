@@ -62,6 +62,7 @@ import { db, getMeta, setMeta, tableOf, useDatabase } from './db'
 import { currentKey, disableEncryption, enableEncryption, loadEncryptionState, UNDECRYPTABLE } from './e2ee'
 import { CONTENT_PREFIXES } from './e2eeEnvelope'
 import { catchUpEncryption, MIGRATION_ORDER, startMigration } from './e2eeSync'
+import { hlcReceive } from './hlc'
 import { mutate, resetDeviceId } from './ops'
 import { syncNow } from './sync'
 import { ENTITIES } from './types'
@@ -334,6 +335,9 @@ describe('catch-up for accounts that turned encryption on with the older job', (
     const ts = Date.now() + 5
     server.log.push({ id: 'api-died', entity: 'person', entityId: 'pe1', field: 'died_on', value: '2021-05-03', ts, device: 'api', seq: ++server.seq })
     await db.people.put({ ...row, died_on: '2021-05-03', _clock: { ...row._clock, died_on: { ts, device: 'api' } } })
+    // The pull that stored it moved this device's clock past it (hlcReceive): without
+    // that, a fast run stamps the conversion before it and loses last-writer-wins.
+    hlcReceive(ts)
     await setMeta('cursor', server.seq)
     await forget()
     await syncNow()
@@ -349,6 +353,7 @@ describe('catch-up for accounts that turned encryption on with the older job', (
     expect(again).not.toBe(sealed)
     server.log.push({ id: 'old-died', entity: 'person', entityId: 'pe1', field: 'died_on', value: again, ts: at, device: 'old', seq: ++server.seq })
     await db.people.put({ ...later, died_on: again, _e2ee: undefined, _clock: { ...later._clock, died_on: { ts: at, device: 'old' } } })
+    hlcReceive(at)
     await setMeta('cursor', server.seq)
     await forget()
     await syncNow()
