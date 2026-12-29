@@ -31,8 +31,9 @@ export const FIELD_ICON: Record<FieldKind, IconName> = {
 const BASE: FieldKind[] = ['when', 'project', 'label', 'priority', 'estimate']
 const EXTRA: FieldKind[] = ['assignee', 'start', 'deadline', 'recurrence', 'reminder', 'spent', 'energy', 'link']
 
-/** The row a chip belongs to: due, someday, evening and the day part are all "When". */
+/** The row a chip belongs to: due, someday, evening and the day part are all "When"; a person of People sits with the assignee. */
 export function fieldOf(kind: Chip['kind']): FieldKind {
+  if (kind === 'person') return 'assignee'
   return kind === 'due' || kind === 'someday' || kind === 'sector' || kind === 'evening' || kind === 'daypart' ? 'when' : kind
 }
 

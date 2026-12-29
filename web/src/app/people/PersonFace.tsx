@@ -1,5 +1,7 @@
-// A kept person's initials in their own colour (OpenSpec change people, design D6). Grey reads as
-// nobody in particular, so a person whose id falls on it takes another colour.
+// A kept person's face: their photo, or their initials in their own colour (OpenSpec changes people,
+// design D6, and person-pictures, D3). Grey reads as nobody in particular, so a person whose id falls
+// on it takes another colour.
+import { isPictureURL } from '../../lib/personPictureUrl'
 import type { Person } from '../../lib/types'
 import { Avatar, avatarHue, type AvatarProps } from '../../ui'
 
@@ -9,6 +11,6 @@ export const personHue = (id: string) => {
   return avatarHue(key)
 }
 
-export function PersonFace({ person, ...rest }: { person: Pick<Person, 'id' | 'name'> } & Pick<AvatarProps, 'size' | 'className'>) {
-  return <Avatar id={person.id} name={person.name} hue={personHue(person.id)} {...rest} />
+export function PersonFace({ person, ...rest }: { person: Pick<Person, 'id' | 'name'> & Partial<Pick<Person, 'photo'>> } & Pick<AvatarProps, 'size' | 'className'>) {
+  return <Avatar id={person.id} name={person.name} hue={personHue(person.id)} src={isPictureURL(person.photo) ? person.photo : undefined} {...rest} />
 }

@@ -219,6 +219,14 @@
       "other_id",
       "person_id"
     ],
+    "person_touch": [
+      "created_at",
+      "deleted_at",
+      "how",
+      "on",
+      "person_id",
+      "what"
+    ],
     "place": [
       "address",
       "created_at",
@@ -656,6 +664,10 @@
     ],
     "person_tie": [
       "kind"
+    ],
+    "person_touch": [
+      "how",
+      "what"
     ],
     "place": [
       "address",

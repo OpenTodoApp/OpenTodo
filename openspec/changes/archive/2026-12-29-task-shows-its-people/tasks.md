@@ -9,5 +9,5 @@
 ## 2. Docs and checks
 
 - [x] 2.1 `docs/people.md` and a changelog fragment
-- [ ] 2.2 Web tests, typecheck and lint, `make openspec-validate`, CI green
-- [ ] 2.3 Open the pull request
+- [x] 2.2 Web tests, typecheck and lint, `make openspec-validate`, CI green
+- [x] 2.3 Open the pull request

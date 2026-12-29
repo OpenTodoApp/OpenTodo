@@ -31,6 +31,7 @@ var ContentFields = map[string][]string{
 	"circle":            {"name", "rule"},
 	"person_link":       {"name"},
 	"person_tie":        {"kind"},
+	"person_touch":      {"how", "what"},
 	"memory":            {"text"},
 	"review":            {"tomorrow_note"},
 }

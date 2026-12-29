@@ -1111,6 +1111,7 @@
     "web/src/app/palette/CommandPalette.tsx",
     "web/src/app/palette/modes.ts",
     "web/src/app/people/LoanForm.tsx",
+    "web/src/app/people/PersonForm.tsx",
     "web/src/app/quickadd/FieldRows.tsx",
     "web/src/app/task-detail/AddFactMenu.tsx",
     "web/src/app/task-detail/AttachmentsRow.tsx",
@@ -1586,6 +1587,9 @@
   ],
   "Add {input}": [
     "web/src/app/routines/StepCard.tsx"
+  ],
+  "Add {name}": [
+    "web/src/app/people/PersonForm.tsx"
   ],
   "Add {n} and update {m}": [
     "web/src/app/people/ImportPeople.tsx"
@@ -3611,6 +3615,7 @@
     "web/src/app/assistant/AssistantDevice.tsx",
     "web/src/app/desk/FormBuilder.tsx",
     "web/src/app/import/SwitchFromPicker.tsx",
+    "web/src/app/people/PersonForm.tsx",
     "web/src/page/TaskPageScreen.tsx"
   ],
   "Change email": [
@@ -3666,6 +3671,9 @@
   ],
   "Change your password in Settings → Account → Password. To reset the password of another account, sign out first.": [
     "web/src/app/EmailScreens.tsx"
+  ],
+  "Change {name}": [
+    "web/src/app/people/PersonForm.tsx"
   ],
   "Change {name}, {value}, {state}": [
     "web/src/ui/ColourField.tsx"
@@ -15656,6 +15664,7 @@
     "web/src/app/ProjectsTable.tsx",
     "web/src/app/Sidebar.tsx",
     "web/src/app/SpaceSwitch.tsx",
+    "web/src/app/TokenSuggest.tsx",
     "web/src/app/UsersPanel.tsx",
     "web/src/app/palette/entries.ts",
     "web/src/app/people/CircleForm.tsx",
@@ -15721,6 +15730,7 @@
   ],
   "Person": [
     "web/src/app/FeedView.tsx",
+    "web/src/app/ParseChips.tsx",
     "web/src/app/ProjectActivity.tsx",
     "web/src/app/ShareDirectory.tsx",
     "web/src/app/WorkspaceActivity.tsx",
@@ -15753,6 +15763,9 @@
   "Phone": [
     "web/src/app/people/PersonForm.tsx",
     "web/src/app/people/words.ts"
+  ],
+  "Photo": [
+    "web/src/app/people/PersonForm.tsx"
   ],
   "Photo {n}": [
     "web/src/app/assistant/ComposerCapture.tsx"
@@ -22875,6 +22888,9 @@
   "This photo is still larger than 3.75 MB after scaling. Try a smaller one.": [
     "web/src/lib/assistantImages.ts"
   ],
+  "This picture could not be used.": [
+    "web/src/app/people/PersonForm.tsx"
+  ],
   "This project": [
     "web/src/app/assistant/AssistantPanel.tsx"
   ],
@@ -23708,6 +23724,9 @@
     "web/src/app/SidebarProjects.tsx",
     "web/src/app/TemplateDialogs.tsx",
     "web/src/app/templates/TemplateLibrary.tsx"
+  ],
+  "Top picture": [
+    "web/src/app/people/PersonForm.tsx"
   ],
   "Topic": [
     "web/src/app/NotificationChannelEditor.tsx"
@@ -25447,6 +25466,7 @@
     "web/src/app/task-detail/TimeTab.tsx"
   ],
   "With {names}": [
+    "web/src/app/ParseChips.tsx",
     "web/src/app/people/TaskPeople.tsx",
     "web/src/app/surfaces/listParts.ts"
   ],
@@ -28850,6 +28870,9 @@
   ],
   "{count} passkeys": [
     "web/src/app/SecurityPanel.tsx"
+  ],
+  "{count} people match “{name}”": [
+    "web/src/app/ParseChips.tsx"
   ],
   "{count} projects match “{name}”": [
     "web/src/app/ParseChips.tsx"
