@@ -14,4 +14,11 @@
 - [x] 3.2 Photo and Top picture rows in `PersonForm` (Add/Change, Remove), written with the rest on Save: component test
 - [x] 3.3 The photo in `PersonFace`, the cover on the person's page: component test
 - [x] 3.4 Translations (`node scripts/i18n/extract.mjs --write`), docs `docs/people.md`, changelog fragment
-- [ ] 3.5 `make check`; shots at 1280 and 390, light and dark (`make shots`), attached to the pull request
+- [x] 3.5 `make check` (CI); shots at 1280 and 390, light and dark (`make shots`), with the pull request
+
+## 4. Try
+
+- [ ] 4.1 @person Add a photo and a top picture on a phone
+  - Open People, open someone, tap Edit
+  - Tap Add beside Photo, take or choose a picture, then do the same beside Top picture, and save
+  - Expect: their face shows the photo in People and Today, and their page has the picture on top; Remove brings back the initials and the colour band
