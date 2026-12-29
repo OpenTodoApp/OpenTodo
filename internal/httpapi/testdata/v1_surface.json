@@ -705,6 +705,8 @@
           "task": "required"
         },
         "flags": {
+          "borrowed": "bool",
+          "lent": "bool",
           "talk": "bool",
           "waiting": "bool"
         },
@@ -1831,6 +1833,8 @@
         "meetings": "array",
         "open_tasks": "object",
         "open_tasks.about": "array",
+        "open_tasks.borrowed": "array",
+        "open_tasks.lent": "array",
         "open_tasks.talk": "array",
         "open_tasks.waiting": "array",
         "person": "object",
@@ -1863,6 +1867,8 @@
         "(type)": "object",
         "open_tasks": "object",
         "open_tasks.about": "array",
+        "open_tasks.borrowed": "array",
+        "open_tasks.lent": "array",
         "open_tasks.talk": "array",
         "open_tasks.waiting": "array",
         "server_time": "string",

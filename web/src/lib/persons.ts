@@ -1,14 +1,18 @@
 // The people a user keeps and what is open with each (OpenSpec change people,
 // design D2, D3). Pure rules over local rows, so they work offline and on an
 // encrypted account. A task's assignees are in people.ts.
+import { t } from './i18n'
 import { taskPeople, waitingOn } from './people'
 import type { Person, PersonDetail, PersonLink, PersonWay, Task } from './types'
 
-export type PersonRole = 'waiting' | 'talk' | 'about'
-export const PERSON_ROLES: readonly PersonRole[] = ['waiting', 'talk', 'about']
+/** `lent` is something of the user's they have, `borrowed` something of theirs (people-loans D1). */
+export type PersonRole = 'waiting' | 'talk' | 'about' | 'lent' | 'borrowed'
+export const PERSON_ROLES: readonly PersonRole[] = ['waiting', 'talk', 'about', 'lent', 'borrowed']
+const isRole = (role: string | undefined): role is PersonRole => (PERSON_ROLES as readonly (string | undefined)[]).includes(role)
 
 /** The open tasks with one person, by group. */
 export type OpenWith = Record<PersonRole, Task[]>
+export const nothingOpen = (): OpenWith => ({ waiting: [], talk: [], about: [], lent: [], borrowed: [] })
 
 /** A name as names are compared: trimmed, whatever its case. */
 export const personKey = (name: string | null | undefined): string => (name ?? '').trim().toLocaleLowerCase()
@@ -101,7 +105,7 @@ export class Persons {
   /** The people a task is linked to, each with the group it is in. */
   of(task: Task): Map<string, PersonRole> {
     const out = new Map<string, PersonRole>()
-    for (const l of this.links.get(task.id) ?? []) if (l.role === 'talk' || l.role === 'about') out.set(l.person_id!, l.role)
+    for (const l of this.links.get(task.id) ?? []) if (isRole(l.role) && l.role !== 'waiting') out.set(l.person_id!, l.role)
     // Waiting says more than a link: a task is in one group of a person.
     const waiting = this.waitingFor(task)
     if (waiting) out.set(waiting.id, 'waiting')
@@ -136,7 +140,7 @@ export class Persons {
     for (const task of tasks) {
       if (task.completed_at || task.deleted_at || (!task.waiting_on && !this.links.has(task.id))) continue
       for (const [id, role] of this.of(task)) {
-        const mine = out.get(id) ?? { waiting: [], talk: [], about: [] }
+        const mine = out.get(id) ?? nothingOpen()
         mine[role].push(task)
         out.set(id, mine)
       }
@@ -144,8 +148,7 @@ export class Persons {
     const position = (a: Task, b: Task) => a.position - b.position || (a.id < b.id ? -1 : 1)
     for (const mine of out.values()) {
       mine.waiting.sort((a, b) => (a.waiting_since ?? '9').localeCompare(b.waiting_since ?? '9') || position(a, b))
-      mine.talk.sort(position)
-      mine.about.sort(position)
+      for (const role of PERSON_ROLES) if (role !== 'waiting') mine[role].sort(position)
     }
     return out
   }
@@ -161,7 +164,22 @@ export function mayMeet(p: Person): (title: string, guests: readonly MeetingGues
   return (title, guests) => (guests.length ? guests.some((g) => keys.has(personKey(g.email)) || keys.has(personKey(g.name))) : names.some((n) => title.includes(n)))
 }
 
-export const openCount = (open: OpenWith | undefined): number => (open ? open.waiting.length + open.talk.length + open.about.length : 0)
+/** What a loan's task is called wherever it stands: "Bosch drill, back from Marta" (people-loans D1). */
+export function loanTitle(role: 'lent' | 'borrowed', what: string, name: string): string {
+  const words = { what, name: name.trim() }
+  return role === 'lent' ? t('{what}, back from {name}', words) : t('{what}, back to {name}', words)
+}
+
+/** On the person's own page, only what it is; a title in other words stays whole. */
+export function shortLoanTitle(name: string): (title: string) => string {
+  const ends = (['lent', 'borrowed'] as const).map((role) => loanTitle(role, '\n', name).split('\n'))
+  return (title) => {
+    for (const [before, after = ''] of ends) if (after && title.length > before.length + after.length && title.startsWith(before) && title.endsWith(after)) return title.slice(before.length, title.length - after.length)
+    return title
+  }
+}
+
+export const openCount = (open: OpenWith | undefined): number => (open ? PERSON_ROLES.reduce((n, role) => n + open[role].length, 0) : 0)
 
 /** The people whose name, nickname or a way to reach them holds the words. */
 export function findPeople(people: readonly Person[], query: string): Person[] {

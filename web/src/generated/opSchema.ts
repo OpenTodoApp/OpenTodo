@@ -1839,7 +1839,7 @@ export interface PersonLinkFields {
   person_id?: string
   task_id?: string
   /**
-   * "waiting", "talk" or "about", or "day" for the yearly task of one of their
+   * "waiting", "talk", "about", "lent" or "borrowed", or "day" for the yearly task of one of their
    * days (people-day-reminders D1); clients ignore any other value and keep it.
    */
   role?: string

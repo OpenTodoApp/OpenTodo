@@ -34,7 +34,9 @@ export function PhoneTaskRow({ task, selected = false, contextual, depth = 0, pr
   // The tick shows with the tap, before the write has come back through the list, as the desktop row's does
   // (a completion draws only its own row; found by the phone profile of the time benchmark).
   const checked = usePendingDone(task) || departing
-  const row = { ...rowOf(task, implied, { today, zone, dateTime, project: showProject ? project : undefined, progress, labels, omitLabel, hidden, workspace, deadlineDates, waitingOnThem: useContext(WaitingOnThem) }), done: checked }
+  const theirs = useContext(WaitingOnThem)
+  const base = rowOf(task, implied, { today, zone, dateTime, project: showProject ? project : undefined, progress, labels, omitLabel, hidden, workspace, deadlineDates, waitingOnThem: !!theirs })
+  const row = { ...base, title: theirs && !task._e2ee?.raw?.title ? theirs(base.title) : base.title, done: checked }
   const feedback = dragFeedback(prefersReducedMotion())
   const drag = departing ? undefined : onPointerDown
   return (

@@ -21,7 +21,7 @@ import (
 // the open tasks with each, through /api/v1/people. They need a full-access
 // token: `read` and `agent` tokens never reach people here.
 
-const peopleUsage = "ot people [--archived]\not people show <id|name>\not people add <name> [--phone N] [--email A] [--about text] [--remember text] [--birthday D] [--date \"What=D\"] [--gifts text] [--circle C] [--every N|week|month|year|none|circles] [--lives-in town] [--timezone Z] [--detail \"What=text\"] [--pin]\not people edit <id|name> [--name N] [--phone N] [--email A] [--about text] [--remember text] [--birthday D] [--date \"What=D\"] [--gifts text] [--circle C] [--every N|week|month|year|none|circles] [--lives-in town] [--timezone Z] [--detail \"What=text\"] [--died YYYY-MM-DD|YYYY|yes] [--pin|--unpin]\not people notes <id|name>\not people link <id|name> <task> [--waiting|--talk]\not people unlink <id|name> <task>\not people tie <id|name> <id|name> <what the second is to the first>\not people untie <id|name> <id|name>\not people same\not people merge <id|name> <id|name> [--yes]\not people archive <id|name> [--undo]\not people export [id|name] [-o people.vcf]\not people remind <id|name> [--day name] [--before days|--off]\not people delete <id|name> [--yes]\not people meetings [--on day]\not people due\not people heard <id|name> [--on day]\not people pause <id|name> [--until YYYY-MM-DD|N|week|month|year]\not people resume <id|name>\not people circles\not people circle <name> [--every N|week|month|year|none] [--color #rrggbb] [--name N]\not people uncircle <name> [--yes]\not people contacts [text] --address A --user U [--add]"
+const peopleUsage = "ot people [--archived]\not people show <id|name>\not people add <name> [--phone N] [--email A] [--about text] [--remember text] [--birthday D] [--date \"What=D\"] [--gifts text] [--circle C] [--every N|week|month|year|none|circles] [--lives-in town] [--timezone Z] [--detail \"What=text\"] [--pin]\not people edit <id|name> [--name N] [--phone N] [--email A] [--about text] [--remember text] [--birthday D] [--date \"What=D\"] [--gifts text] [--circle C] [--every N|week|month|year|none|circles] [--lives-in town] [--timezone Z] [--detail \"What=text\"] [--died YYYY-MM-DD|YYYY|yes] [--pin|--unpin]\not people notes <id|name>\not people link <id|name> <task> [--waiting|--talk|--lent|--borrowed]\not people unlink <id|name> <task>\not people tie <id|name> <id|name> <what the second is to the first>\not people untie <id|name> <id|name>\not people same\not people merge <id|name> <id|name> [--yes]\not people archive <id|name> [--undo]\not people export [id|name] [-o people.vcf]\not people remind <id|name> [--day name] [--before days|--off]\not people delete <id|name> [--yes]\not people meetings [--on day]\not people due\not people heard <id|name> [--on day]\not people pause <id|name> [--until YYYY-MM-DD|N|week|month|year]\not people resume <id|name>\not people circles\not people circle <name> [--every N|week|month|year|none] [--color #rrggbb] [--name N]\not people uncircle <name> [--yes]\not people contacts [text] --address A --user U [--add]"
 
 var personFlags = []flagSpec{
 	{Name: "nickname", Type: "string", Description: "another name you call them by"},
@@ -241,7 +241,15 @@ type personTasks struct {
 	} `json:"open_tasks"`
 }
 
-var personGroups = []struct{ key, label string }{{"waiting", "Waiting on them"}, {"talk", "To talk about"}, {"about", "About them"}}
+// personGroupFlags are the groups `ot people link` can name; without one a task is about them.
+var personGroupFlags = []flagSpec{
+	{Name: "waiting", Type: "bool", Description: "the task waits on them (removes its assignees)"},
+	{Name: "talk", Type: "bool", Description: "something to talk about with them"},
+	{Name: "lent", Type: "bool", Description: "something of yours they have; completing the task says it is back"},
+	{Name: "borrowed", Type: "bool", Description: "something of theirs you have"},
+}
+
+var personGroups = []struct{ key, label string }{{"waiting", "Waiting on them"}, {"talk", "To talk about"}, {"about", "About them"}, {"lent", "Lent to them"}, {"borrowed", "Borrowed from them"}}
 
 // printPersonTasks prints the groups that hold a task; on an encrypted account
 // titles are decrypted where this machine can.
@@ -533,18 +541,25 @@ func replaceWays(ways []personWay, kind string, values []string) []personWay {
 
 func peopleLink(a *App, ctx context.Context, g *globalFlags, args []string, verb string) error {
 	fs := a.flagSet("people "+verb, g)
-	waiting, talk := new(bool), new(bool)
+	var in [4]bool
 	if verb == "link" {
-		fs.BoolVar(waiting, "waiting", false, "the task waits on them (removes its assignees)")
-		fs.BoolVar(talk, "talk", false, "something to talk about with them")
+		for i, f := range personGroupFlags {
+			fs.BoolVar(&in[i], f.Name, false, f.Description)
+		}
 	}
 	pos, err := a.parse(g, fs, "people "+verb, args)
 	if err != nil {
 		return a.helpOr("people", err)
 	}
-	if len(pos) != 2 || *waiting && *talk {
+	group, groups := "about", 0
+	for i, on := range in {
+		if on {
+			group, groups = personGroupFlags[i].Name, groups+1
+		}
+	}
+	if len(pos) != 2 || groups > 1 {
 		if verb == "link" {
-			return usageErr("usage: ot people link <id|name> <task> [--waiting|--talk]")
+			return usageErr("usage: ot people link <id|name> <task> [--waiting|--talk|--lent|--borrowed]")
 		}
 		return usageErr("usage: ot people unlink <id|name> <task>")
 	}
@@ -566,13 +581,6 @@ func peopleLink(a *App, ctx context.Context, g *globalFlags, args []string, verb
 	}
 	method, body := http.MethodDelete, any(nil)
 	if verb == "link" {
-		group := "about"
-		switch {
-		case *waiting:
-			group = "waiting"
-		case *talk:
-			group = "talk"
-		}
 		method, body = http.MethodPut, map[string]any{"group": group}
 	}
 	a.target(pos[1], t.ID, t.Title, verb+"ed")

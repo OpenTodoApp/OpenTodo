@@ -22,6 +22,9 @@ const (
 	Waiting Role = "waiting"
 	Talk    Role = "talk"
 	About   Role = "about"
+	// Something of the user's they have, and something of theirs the user has (people-loans D1).
+	Lent     Role = "lent"
+	Borrowed Role = "borrowed"
 )
 
 // Day links the yearly task of one of a person's days (people-day-reminders D1);
@@ -29,13 +32,19 @@ const (
 const Day Role = "day"
 
 // Roles lists the groups in order.
-var Roles = []Role{Waiting, Talk, About}
+var Roles = []Role{Waiting, Talk, About, Lent, Borrowed}
 
 // Open is the open tasks with one person, by group.
 type Open map[Role][]opsync.Entity
 
 // Count is how many tasks are open in all groups.
-func (o Open) Count() int { return len(o[Waiting]) + len(o[Talk]) + len(o[About]) }
+func (o Open) Count() int {
+	n := 0
+	for _, role := range Roles {
+		n += len(o[role])
+	}
+	return n
+}
 
 type link struct {
 	id, person, role, name string
@@ -144,7 +153,7 @@ func (b *Book) WaitingFor(task opsync.Entity) string {
 func (b *Book) Of(task opsync.Entity) map[string]Role {
 	out := map[string]Role{}
 	for _, l := range b.links[task.String("id")] {
-		if r := Role(l.role); r == Talk || r == About {
+		if r := Role(l.role); r != Waiting && slices.Contains(Roles, r) {
 			out[l.person] = r
 		}
 	}

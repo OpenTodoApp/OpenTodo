@@ -461,11 +461,11 @@ The [people you keep](people.md) and the open tasks with each:
 
 ```bash
 ot people                                                     # id, name, phone, email
-ot people show "Marco Bianchi"                                # how to reach them, what you keep, the next meetings, the open tasks in three groups
+ot people show "Marco Bianchi"                                # how to reach them, what you keep, the next meetings, the open tasks by group
 ot people add "Marco Bianchi" --phone "+49 30 5550 142" --about "Plumber" [--email A] [--remember text] [--nickname N] [--pin] [--birthday 1986-01-05] [--date "Wedding=06-20"] [--gifts text] [--circle Family]
 ot people edit 7f3a --email marco@example.com                # only what you give changes
 ot people notes "Marco Bianchi"                               # the notes that link to him, newest change first
-ot people link "Marco Bianchi" 9c1e --waiting                 # or --talk; without either, something about them
+ot people link "Marco Bianchi" 9c1e --waiting                 # or --talk, --lent, --borrowed; without one, something about them
 ot people unlink "Marco Bianchi" 9c1e
 ot people delete 7f3a [--yes]                                 # the tasks stay
 ot people edit 7f3a --lives-in Lisbon --timezone Europe/Lisbon --detail "Shoe size=39"

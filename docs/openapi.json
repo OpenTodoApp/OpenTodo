@@ -34897,7 +34897,7 @@
     },
     "/api/v1/people/{id}/tasks": {
       "get": {
-        "description": "the open tasks with a person in three groups; `timezone`; see [People](https://open-todo.app/docs/api/#people)\n\nRefuses read and agent tokens.",
+        "description": "the open tasks with a person by group; `timezone`; see [People](https://open-todo.app/docs/api/#people)\n\nRefuses read and agent tokens.",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
         },
@@ -34919,6 +34919,8 @@
                 "example": {
                   "open_tasks": {
                     "about": [],
+                    "borrowed": [],
+                    "lent": [],
                     "talk": [],
                     "waiting": [
                       {
@@ -35005,6 +35007,8 @@
                 "example": {
                   "open_tasks": {
                     "about": [],
+                    "borrowed": [],
+                    "lent": [],
                     "talk": [],
                     "waiting": []
                   },
@@ -35081,6 +35085,8 @@
                 "example": {
                   "open_tasks": {
                     "about": [],
+                    "borrowed": [],
+                    "lent": [],
                     "talk": [],
                     "waiting": [
                       {

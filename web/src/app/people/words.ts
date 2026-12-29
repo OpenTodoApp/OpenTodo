@@ -1,4 +1,4 @@
-// The words of People (OpenSpec change people, design D3): the three groups and
+// The words of People (OpenSpec change people, design D3): the groups and
 // how much is open.
 import { t } from '../../lib/i18n'
 import { formatDate, formatDateParts } from '../../lib/dates'
@@ -11,6 +11,8 @@ export const ROLE_LABEL: Record<PersonRole, () => string> = {
   waiting: () => t('Waiting on'),
   talk: () => t('To talk about'),
   about: () => t('To do'),
+  lent: () => t('Lent'),
+  borrowed: () => t('Borrowed'),
 }
 
 export const WAY_LABEL: Record<PersonWay['kind'], () => string> = { phone: () => t('Phone'), email: () => t('Email'), address: () => t('Address'), link: () => t('Link') }

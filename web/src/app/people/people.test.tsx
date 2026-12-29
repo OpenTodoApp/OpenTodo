@@ -15,6 +15,7 @@ import { click, render, type, waitFor } from '../../ui/test-utils'
 import EventPeople from '../calendar/EventPeople'
 import { ImportPeople } from './ImportPeople'
 import { PersonForm } from './PersonForm'
+import { LoanForm } from './LoanForm'
 import PeopleScreen from './PeopleScreen'
 import { setPeopleView } from './peopleViewStore'
 import { createNote } from '../../lib/noteOps'
@@ -155,6 +156,24 @@ describe('People', () => {
     const details = r.container.querySelector('aside')!.textContent!
     expect(details.indexOf('Fear of needles')).toBeLessThan(details.indexOf('Dentist'))
     await r.unmount()
+  })
+
+  // people-loans D1, D2
+  it('keeps what was lent with the day it should be back, in a group that stands there only meanwhile', async () => {
+    await setPeopleOn(true)
+    const marta = await add('Marta Ferri')
+    const r = await render(<LoanForm person={marta} way="either" onClose={() => {}} />)
+    await type(document.querySelector<HTMLInputElement>('[data-loan-what]')!, 'Bosch drill')
+    await click(document.querySelector('[data-loan-save]')!)
+    await waitFor(async () => (await db.personLinks.toArray()).some((l) => l.role === 'lent'), 'the link')
+    await r.unmount()
+    const page = await render(<PeopleScreen id={marta.id} />)
+    const group = (key: string) => page.container.querySelector(`[data-group="${key}"]`)
+    await waitFor(() => !!group('lent')?.querySelector('[data-row-title]'), 'what was lent')
+    expect(group('lent')!.querySelector('[data-row-title]')!.textContent).toBe('Bosch drill')
+    expect((await db.tasks.toArray())[0].title).toBe('Bosch drill, back from Marta Ferri')
+    expect(group('borrowed')).toBeNull()
+    await page.unmount()
   })
 
   // people-merge D4
