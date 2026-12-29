@@ -1773,6 +1773,8 @@ export interface CalendarConnection {
   /** "Edit events in OpenTodo" and "Let assistants edit events"; absent from older servers: off. */
   edit_events?: boolean
   assistant_edits?: boolean
+  /** "Write tasks into: None": only shows calendars, never writes to the account (calsync-read-only); absent from older servers: false. */
+  read_only?: boolean
 }
 
 /** The owner's Google client for calendar sync; never the secret. */
@@ -1811,6 +1813,8 @@ export interface CalendarConnectionPatch {
   /** "Edit events in OpenTodo" and "Let assistants edit events" (calendar-event-edits D12). */
   edit_events?: boolean
   assistant_edits?: boolean
+  /** true writes tasks into no calendar; a target ends it (calsync-read-only). */
+  read_only?: boolean
 }
 
 /**

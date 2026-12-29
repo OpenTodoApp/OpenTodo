@@ -381,6 +381,57 @@ describe('Microsoft in calendar sync (outlook-calendar-sync)', () => {
     expect(syncStateLine({ ...base, state: 'stopped', stopped_reason: 'calendar_read_only' }, NOW)).toContain('can no longer be changed')
   })
 
+  it('writes tasks into None with a read-only password and only shows calendars (calsync-read-only)', async () => {
+    const family = 'https://caldav.fastmail.com/cal/family/'
+    // A read-only app password: no calendar can be written, so None is proposed.
+    const readOnlyCals = base.calendars.map((c) => ({ ...c, read_only: true }))
+    serve({
+      'GET /api/v1/settings/calendar-sync': { enabled: true, google: false, max_connections: 3 },
+      'GET /api/v1/calendar-sync/connections': { connections: [{ ...base, calendars: readOnlyCals, target: '', state: 'choose_calendar', read: [family] }] },
+      'GET /api/v1/settings/calendar-sync/google': { client_id: '', secret_set: false, from_env: false, redirect_uri: 'x' },
+      'PATCH /api/v1/calendar-sync/connections/c1': { connection: { ...base, calendars: readOnlyCals, target: '', read_only: true, read: [family], state: 'pending' } },
+      'GET /api/v1/calendar-feeds/events': { events: [], subscriptions: [] },
+    })
+    const r = await render(<CalendarSyncPanel isOwner={false} />)
+    await waitFor(() => button(r.container, 'Choose calendars') !== undefined)
+    await click(button(r.container, 'Choose calendars')!)
+    await waitFor(() => document.querySelector('[data-testid="calendar-choice"]') !== null)
+    const choice = document.querySelector('[data-testid="calendar-choice"]')!
+    expect(choice.querySelector('[data-target-calendar]')!.textContent).toBe('None')
+    expect(choice.textContent).toContain('a read-only app password is enough')
+    // Nothing about writing tasks or editing events is offered.
+    expect(choice.querySelector('[data-edit-events]')).toBeNull()
+    expect(choice.textContent).not.toContain('Include tasks without a time')
+    await click(button(choice, 'Save')!)
+    await waitFor(() => keys().includes('PATCH /api/v1/calendar-sync/connections/c1'))
+    expect(calls.find((c) => c.key === 'PATCH /api/v1/calendar-sync/connections/c1')!.body).toEqual({ read_only: true, read: [family] })
+    await waitFor(() => r.container.querySelector('[data-calendar-read-only]') !== null)
+    expect(r.container.querySelector('[data-calendar-read-only]')!.textContent).toBe('Only shows calendars · 1 calendar shown')
+    await r.unmount()
+  })
+
+  it('keeps a read-only connection on None (calsync-read-only)', async () => {
+    serve({
+      'GET /api/v1/settings/calendar-sync': { enabled: true, google: false, max_connections: 3 },
+      'GET /api/v1/calendar-sync/connections': { connections: [{ ...base, target: '', read_only: true }] },
+      'GET /api/v1/settings/calendar-sync/google': { client_id: '', secret_set: false, from_env: false, redirect_uri: 'x' },
+      'PATCH /api/v1/calendar-sync/connections/c1': { connection: { ...base, target: '', read_only: true } },
+      'GET /api/v1/calendar-feeds/events': { events: [], subscriptions: [] },
+    })
+    const r = await render(<CalendarSyncPanel isOwner={false} />)
+    await waitFor(() => r.container.querySelector('[data-calendar-read-only]') !== null)
+    await click([...r.container.querySelectorAll<HTMLElement>('button')].find((b) => b.getAttribute('aria-label')?.startsWith('Actions for'))!)
+    await waitFor(() => [...document.querySelectorAll('[role="menuitem"]')].some((e) => e.textContent?.includes('Choose calendars')))
+    await click([...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((e) => e.textContent?.includes('Choose calendars'))!)
+    await waitFor(() => document.querySelector('[data-testid="calendar-choice"]') !== null)
+    const choice = document.querySelector('[data-testid="calendar-choice"]')!
+    expect(choice.querySelector('[data-target-calendar]')!.textContent).toBe('None')
+    await click(button(choice, 'Save')!)
+    await waitFor(() => keys().includes('PATCH /api/v1/calendar-sync/connections/c1'))
+    expect(calls.find((c) => c.key === 'PATCH /api/v1/calendar-sync/connections/c1')!.body).toEqual({ read_only: true, read: [] })
+    await r.unmount()
+  })
+
   it('explains a refused write and offers Reconnect (issue 3043)', () => {
     const c = { ...base, state: 'reconnect' as const, stopped_reason: 'write_refused' }
     expect(syncStateLine(c, NOW)).toContain('can only read')
