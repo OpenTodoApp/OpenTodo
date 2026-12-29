@@ -8,7 +8,7 @@ import { Button, Dialog, Field, Input, Notice, Select, Switch } from '../ui'
 import type { IssueConnection, IssueConnectionInput, IssueProvider, Project } from '../lib/types'
 import { t } from '../lib/i18n'
 import { ProjectPickerField } from './ProjectPickerField'
-import { PROVIDERS, placesFieldLabel, placesScopeLabel, providerInfo } from './issueProviders'
+import { PROVIDERS, allScopeLabel, placesFieldLabel, placesScopeLabel, providerInfo } from './issueProviders'
 
 export interface IssueDraft {
   id?: string
@@ -35,7 +35,7 @@ export const INTERVALS = [15, 30, 60, 360, 1440] as const
 const MAX_REPOSITORIES = 20
 const MAX_LABELS = 10
 /** Providers whose repositories can be listed whoever an issue is assigned to (issues.AllIssues). */
-const ALL_ISSUES: ReadonlySet<IssueProvider> = new Set<IssueProvider>(['github', 'gitlab', 'gitea'])
+const ALL_ISSUES: ReadonlySet<IssueProvider> = new Set<IssueProvider>(['github', 'gitlab', 'gitea', 'redmine'])
 
 export function newDraft(): IssueDraft {
   return { provider: 'github', host: providerInfo('github').host, token: '', name: '', projectId: null, scope: 'assigned', repositories: '', labels: '', mapLabels: false, interval: 30 }
@@ -161,7 +161,7 @@ function FilterFields({ d, set, at }: { d: IssueDraft; set: (p: Partial<IssueDra
         <Select aria-label={t('Which issues')} value={d.scope} onChange={(e) => set({ scope: e.target.value as IssueDraft['scope'] })}>
           <option value="assigned">{t('Assigned to you')}</option>
           <option value="repositories">{placesScopeLabel(info.places)}</option>
-          {ALL_ISSUES.has(d.provider) && <option value="all">{t('All issues in these repositories')}</option>}
+          {ALL_ISSUES.has(d.provider) && <option value="all">{allScopeLabel(info.places)}</option>}
         </Select>
       </Field>
       {d.scope !== 'assigned' && (

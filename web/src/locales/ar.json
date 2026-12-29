@@ -8586,6 +8586,7 @@
   "With subtasks {duration}": "مع المهام الفرعية {duration}",
   "All issues": "كل المشكلات",
   "All issues in these repositories": "كل المشكلات في هذه المستودعات",
+  "All issues in these projects": "كل المشكلات في هذه المشاريع",
   "Your names for the levels in this workspace. Only you see them.": "أسماؤك للمستويات في مساحة العمل هذه. أنت وحدك تراها.",
   "Show covers on cards": "عرض الأغلفة على البطاقات",
   "Use {name} as cover": "استخدام {name} غلافًا",

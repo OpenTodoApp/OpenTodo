@@ -65,7 +65,7 @@ For an encrypted account the device SHALL encrypt the user-written text of its p
 
 #### Scenario: Time entry note in the personal scope
 - **WHEN** an encrypted account logs 30 minutes on an Inbox task with the note "call with the client"
-- **THEN** the `note` operation carries ciphertext while `started_at` and `ended_at` are plaintext, so the server's CSV and the MCP tool show the minutes and "[encrypted]" for the note, and another unlocked device shows the note in the Time tab
+- **THEN** the `note` operation carries ciphertext while `started_at` and `ended_at` are plaintext, so the server's CSV and the MCP tool show the minutes and "[encrypted]" for the note, and another unlocked device shows the note in the task's Time entries
 
 ### Requirement: Encrypted custom fields
 For an encrypted account the device SHALL also encrypt, in its personal scope, custom field names and choice options and every string value of a custom field (text, link, date and choice), like other user-written text (OpenSpec `custom-fields`). Number and checkbox values SHALL stay plaintext, like `priority`.

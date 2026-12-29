@@ -8586,6 +8586,7 @@
   "With subtasks {duration}": "Met subtaken {duration}",
   "All issues": "Alle issues",
   "All issues in these repositories": "Alle issues in deze repo’s",
+  "All issues in these projects": "Alle issues in deze projecten",
   "Your names for the levels in this workspace. Only you see them.": "Jouw namen voor de niveaus in deze werkruimte. Alleen jij ziet ze.",
   "Show covers on cards": "Omslagen op kaarten tonen",
   "Use {name} as cover": "{name} als omslag gebruiken",

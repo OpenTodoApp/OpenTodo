@@ -61,6 +61,9 @@ func kept(line string, p vcardProp) bool {
 // gave and the lines to keep. ok is false for a group, a card without a name, and
 // anything but one card.
 func ReadCard(text string) (contact Contact, card Card, ok bool) {
+	// One replacement for each run of bytes that are no text, in the contact as in
+	// the lines kept, so that a note reads back as it was written.
+	text = strings.ToValidUTF8(text, "\uFFFD")
 	found := ReadVcards(text, 2)
 	if len(found) != 1 {
 		return Contact{}, Card{}, false
@@ -74,7 +77,7 @@ func ReadCard(text string) (contact Contact, card Card, ok bool) {
 		if p.name == "UID" && card.UID == "" {
 			card.UID = cutRunes(oneLine(strings.Map(dropControl, unescapeVcard(p.value))), MaxCardName)
 		}
-		if line = strings.ToValidUTF8(line, "\uFFFD"); kept(line, p) && size+len(line) <= MaxCard {
+		if kept(line, p) && size+len(line) <= MaxCard {
 			card.Lines, size = append(card.Lines, line), size+len(line)
 		}
 	}
