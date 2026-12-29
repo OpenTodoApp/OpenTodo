@@ -8826,5 +8826,7 @@
   "Not scheduled: neither this task nor a task above it has a deadline.": "Не заплановано: ні це завдання, ні завдання над ним не має кінцевого терміну.",
   "Not scheduled: neither this task nor a task above it has a due date.": "Не заплановано: ні це завдання, ні завдання над ним не має терміну виконання.",
   "Counts from the deadline of “{title}”.": "Відлічується від кінцевого терміну «{title}».",
-  "Counts from the due date of “{title}”.": "Відлічується від терміну виконання «{title}»."
+  "Counts from the due date of “{title}”.": "Відлічується від терміну виконання «{title}».",
+  "Go to Goals (while Goals is on)": "Перейти до цілей (коли цілі ввімкнено)",
+  "Go to People (while People is on)": "Перейти до людей (коли «Люди» ввімкнено)"
 }

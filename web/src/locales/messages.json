@@ -8604,6 +8604,9 @@
   "Go to Focus: {text}": [
     "web/src/app/TrackingIndicator.tsx"
   ],
+  "Go to Goals (while Goals is on)": [
+    "web/src/lib/shortcuts.ts"
+  ],
   "Go to Habits": [
     "web/src/app/palette/registry.ts"
   ],
@@ -8635,6 +8638,9 @@
   ],
   "Go to People": [
     "web/src/app/palette/registry.ts"
+  ],
+  "Go to People (while People is on)": [
+    "web/src/lib/shortcuts.ts"
   ],
   "Go to Projects": [
     "web/src/app/palette/registry.ts"
@@ -8759,7 +8765,8 @@
     "web/src/app/SpaceSwitch.tsx",
     "web/src/app/goals/GoalTrackers.tsx",
     "web/src/app/goals/GoalsScreen.tsx",
-    "web/src/lib/settingsCopy.ts"
+    "web/src/lib/settingsCopy.ts",
+    "web/src/lib/shortcuts.ts"
   ],
   "Goals is off": [
     "web/src/app/goals/GoalsScreen.tsx"
@@ -15523,7 +15530,8 @@
     "web/src/app/people/PeopleScreen.tsx",
     "web/src/app/people/PersonPage.tsx",
     "web/src/app/settingsSections.ts",
-    "web/src/lib/settingsCopy.ts"
+    "web/src/lib/settingsCopy.ts",
+    "web/src/lib/shortcuts.ts"
   ],
   "People can connect GitHub, Jira, Linear and more; the server polls them.": [
     "web/src/lib/settingsCopy.ts"

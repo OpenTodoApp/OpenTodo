@@ -8826,5 +8826,7 @@
   "Not scheduled: neither this task nor a task above it has a deadline.": "スケジュールなし：このタスクにも上位のタスクにも締め切りがありません。",
   "Not scheduled: neither this task nor a task above it has a due date.": "スケジュールなし：このタスクにも上位のタスクにも予定日がありません。",
   "Counts from the deadline of “{title}”.": "「{title}」の締め切りから数えます。",
-  "Counts from the due date of “{title}”.": "「{title}」の予定日から数えます。"
+  "Counts from the due date of “{title}”.": "「{title}」の予定日から数えます。",
+  "Go to Goals (while Goals is on)": "ゴールへ移動（ゴールがオンのとき）",
+  "Go to People (while People is on)": "メンバーへ移動（メンバーがオンのとき）"
 }

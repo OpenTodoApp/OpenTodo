@@ -8826,5 +8826,7 @@
   "Not scheduled: neither this task nor a task above it has a deadline.": "未排程：此任務及其上層任務皆未設截止日期。",
   "Not scheduled: neither this task nor a task above it has a due date.": "未排程：此任務及其上層任務皆未設到期日。",
   "Counts from the deadline of “{title}”.": "從「{title}」的截止日期起算。",
-  "Counts from the due date of “{title}”.": "從「{title}」的到期日起算。"
+  "Counts from the due date of “{title}”.": "從「{title}」的到期日起算。",
+  "Go to Goals (while Goals is on)": "前往目標（啟用目標功能時）",
+  "Go to People (while People is on)": "前往人員（啟用人員功能時）"
 }

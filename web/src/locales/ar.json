@@ -8826,5 +8826,7 @@
   "Not scheduled: neither this task nor a task above it has a deadline.": "غير مجدولة: لا لهذه المهمة ولا لمهمة فوقها موعد نهائي.",
   "Not scheduled: neither this task nor a task above it has a due date.": "غير مجدولة: لا لهذه المهمة ولا لمهمة فوقها تاريخ استحقاق.",
   "Counts from the deadline of “{title}”.": "يُحسب من الموعد النهائي لـ «{title}».",
-  "Counts from the due date of “{title}”.": "يُحسب من تاريخ استحقاق «{title}»."
+  "Counts from the due date of “{title}”.": "يُحسب من تاريخ استحقاق «{title}».",
+  "Go to Goals (while Goals is on)": "الانتقال إلى الغايات (حين تكون الغايات مفعّلة)",
+  "Go to People (while People is on)": "الانتقال إلى الأشخاص (حين يكون الأشخاص مفعّلًا)"
 }

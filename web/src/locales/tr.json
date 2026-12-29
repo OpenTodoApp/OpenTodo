@@ -8826,5 +8826,7 @@
   "Not scheduled: neither this task nor a task above it has a deadline.": "Planlanmadı: ne bu görevin ne de üstündeki bir görevin son teslim tarihi var.",
   "Not scheduled: neither this task nor a task above it has a due date.": "Planlanmadı: ne bu görevin ne de üstündeki bir görevin bitiş tarihi var.",
   "Counts from the deadline of “{title}”.": "“{title}” görevinin son teslim tarihinden sayılır.",
-  "Counts from the due date of “{title}”.": "“{title}” görevinin bitiş tarihinden sayılır."
+  "Counts from the due date of “{title}”.": "“{title}” görevinin bitiş tarihinden sayılır.",
+  "Go to Goals (while Goals is on)": "Amaçlar’a git (Amaçlar açıkken)",
+  "Go to People (while People is on)": "Kişiler’e git (Kişiler açıkken)"
 }
