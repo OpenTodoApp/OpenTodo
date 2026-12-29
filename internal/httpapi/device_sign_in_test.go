@@ -588,19 +588,6 @@ func TestDeviceSignInDemoDenied(t *testing.T) {
 	}
 }
 
-// The health check says false until the web app has the confirmation, so no
-// device offers a sign-in nobody can approve.
-func TestHealthDeviceSignInNotOffered(t *testing.T) {
-	e := newEnv(t, false)
-	for _, path := range []string{"/healthz", "/api/v1/health"} {
-		resp, out := e.do("GET", path, nil)
-		e.mustStatus(resp, 200, out)
-		if out["device_sign_in"] != false {
-			t.Fatalf("%s = %v", path, out)
-		}
-	}
-}
-
 // A demo instance refuses device sign-in, so its health check says so and a
 // device does not offer it.
 func TestHealthDeviceSignInOffOnDemo(t *testing.T) {

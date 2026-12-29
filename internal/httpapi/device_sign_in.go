@@ -41,11 +41,6 @@ const (
 	deviceCancelPath = "/api/v1/me/device-sign-in/cancel"
 )
 
-// deviceSignInOffered is what the health check tells devices. The routes are
-// complete, but the web app has no confirmation for them yet, so no device
-// should offer a sign-in nobody can approve; the change's web part turns it on.
-const deviceSignInOffered = false
-
 func (s *Server) registerDeviceSignInRoutes(mux *routes) {
 	s.deviceStartLimiter = s.limit("device.start", deviceStartsPerMinute, time.Minute)
 	s.devicePollLimiter = s.limit("device.poll", devicePollsPerMinute, time.Minute)

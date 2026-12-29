@@ -25,7 +25,7 @@ func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
 	// the field stays, because the Android and iPhone apps require it.
 	// device_sign_in tells a device without a keyboard it can offer device
 	// sign-in (device-sign-in), false on a demo instance, which refuses it.
-	writeJSON(w, http.StatusOK, map[string]any{"status": "ok", "version": s.versionFor(r), "app_sign_in": true, "app_sso": true, "device_sign_in": deviceSignInOffered && !s.cfg.Demo})
+	writeJSON(w, http.StatusOK, map[string]any{"status": "ok", "version": s.versionFor(r), "app_sign_in": true, "app_sso": true, "device_sign_in": !s.cfg.Demo})
 }
 
 // versionFor is the server's version for a request with a valid session or API

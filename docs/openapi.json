@@ -64017,7 +64017,7 @@
       "name": "Device relay"
     },
     {
-      "description": "A device without a browser or a keyboard (a smart display, an e-ink panel, a script on a machine reached over SSH) is signed in by a person on their phone, as in the OAuth device authorization grant ([RFC 8628](https://www.rfc-editor.org/rfc/rfc8628)). It does not depend on the owner's AI assistants (MCP) switch. `GET /api/v1/health` says in `device_sign_in` whether a device may offer it: `false` until the web app has the confirmation, and always on a demo instance. The device routes send no CORS headers. Set `OPENTODO_BASE_URL`: the link the device shows uses it, and without it the address the device called, which a phone may not reach.",
+      "description": "A device without a browser or a keyboard (a smart display, an e-ink panel, a script on a machine reached over SSH) is signed in by a person on their phone, as in the OAuth device authorization grant ([RFC 8628](https://www.rfc-editor.org/rfc/rfc8628)). It does not depend on the owner's AI assistants (MCP) switch. `GET /api/v1/health` says in `device_sign_in` whether a device may offer it: `false` on a demo instance. The device routes send no CORS headers. Set `OPENTODO_BASE_URL`: the link the device shows uses it, and without it the address the device called, which a phone may not reach.",
       "externalDocs": {
         "url": "https://open-todo.app/docs/api/#device-sign-in"
       },

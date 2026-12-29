@@ -612,7 +612,7 @@ Each item of the [review scope](review-scope.md) has a section here: where the c
 
 ### Device sign-in
 
-- **Code:** `internal/mcpoauth/device.go`, `internal/httpapi/device_sign_in.go`, `internal/httpapi/device_pending.go`, `internal/auth/appsessions.go` (OpenSpec `device-sign-in`).
+- **Code:** `internal/mcpoauth/device.go`, `internal/httpapi/device_sign_in.go`, `internal/httpapi/device_pending.go`, `internal/auth/appsessions.go`, and in the web app `web/src/app/DeviceSignIn.tsx` and `web/src/app/oauthReturn.ts` (OpenSpec `device-sign-in`).
 - **How it works:** a device without a keyboard starts a sign-in at `POST /api/v1/device/sign-in` and shows a link and a user code; a person opens the link on their phone, signs in if needed, compares the code and answers a confirmation. The device polls `POST /api/v1/device/token` and collects an access token (one hour) and a rotating refresh token ([RFC 8628](https://www.rfc-editor.org/rfc/rfc8628)).
 - **Public routes:** the three a device calls need no session and no API token, because a device has neither before it is signed in, and afterwards its device code or refresh token is the credential. They send no CORS headers, and per address (an IPv6 address by its /64) each has its limit:
   - `POST /api/v1/device/sign-in`: 10 a minute and 20 pending sign-ins, 500 pending on the server.
