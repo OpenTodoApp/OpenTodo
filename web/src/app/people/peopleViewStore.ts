@@ -28,6 +28,3 @@ export function setPeopleView(next: PeopleView): void {
 export function usePeopleView(): PeopleView {
   return useSyncExternalStore((fn) => { listeners.add(fn); return () => { listeners.delete(fn) } }, () => view, () => 'all')
 }
-
-/** The view now shown, outside React. */
-export const currentPeopleView = (): PeopleView => view
