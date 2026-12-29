@@ -404,6 +404,26 @@
             "maxLength": 10000,
             "type": "string"
           },
+          "remind": {
+            "additionalProperties": false,
+            "properties": {
+              "days_before": {
+                "description": "How many days before the day the reminder comes; 0 on the day.",
+                "maximum": 60,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "label": {
+                "description": "The label of the day; left out for the birthday.",
+                "maxLength": 40,
+                "type": "string"
+              }
+            },
+            "required": [
+              "days_before"
+            ],
+            "type": "object"
+          },
           "timezone": {
             "description": "Their IANA time zone, such as Europe/Lisbon; empty clears it.",
             "maxLength": 64,

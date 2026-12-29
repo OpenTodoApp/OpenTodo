@@ -295,3 +295,18 @@ func TestPeopleExport(t *testing.T) {
 		t.Fatalf("Lena = %q, %v", got, err)
 	}
 }
+
+// people-day-reminders: set, moved and taken off.
+func TestPeopleRemind(t *testing.T) {
+	h := newHarness(t)
+	h.loginAdmin()
+	h.mustRun("people", "add", "Marta Ferri", "--birthday", "01-05")
+	if got := h.mustRun("people", "remind", "Marta", "Ferri"); !strings.Contains(got, "Birthday, 7 days before") {
+		t.Fatalf("set = %q", got)
+	}
+	out := h.mustRun("people", "remind", "Marta Ferri", "--before", "0", "--json")
+	mustMatch(t, loadSchemas(t), "people remind", out, specOutput(t, "people remind"))
+	if got := h.mustRun("people", "remind", "Marta Ferri", "--off"); !strings.Contains(got, "No reminders") {
+		t.Fatalf("off = %q", got)
+	}
+}

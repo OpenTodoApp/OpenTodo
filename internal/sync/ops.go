@@ -1365,10 +1365,12 @@ var Schema = map[string]map[string]Field{
 	"person_link": {
 		"person_id": {Kind: kString, Default: `""`},
 		"task_id":   {Kind: kString, Default: `""`},
-		// "waiting", "talk" or "about"; clients ignore any other value and keep it.
+		// "waiting", "talk" or "about", or "day" for the yearly task of one of their
+		// days (people-day-reminders D1); clients ignore any other value and keep it.
 		"role": {Kind: kString, Default: `""`},
 		// The name the task waited on when a "waiting" link was made: the link
-		// counts only while the task still waits on that name (people D2).
+		// counts only while the task still waits on that name (people D2). On a
+		// "day" link the label of the day, empty for the birthday.
 		"name":       {Kind: kString, Default: `""`, Content: true},
 		"created_at": {Kind: kNumber, Default: `0`},
 		"deleted_at": {Kind: kNullableNumber, Default: `null`},

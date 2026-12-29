@@ -52,6 +52,12 @@ When two people may be the same, because of their name, an email address or a nu
 
 When somebody has died, choose **Died** under **Dates** in their form and give the day, only the year, or neither. They stay in People, but their birthday no longer comes up and nothing asks you to be in touch.
 
+### Be reminded before a birthday
+
+The alarm clock beside a date on someone's page reminds you of it: on the day, a day, a week or two weeks before. There is no reminder until you choose one. OpenTodo makes a task, such as *Marta Ferri's birthday*, that repeats every year with that reminder, so it reaches you wherever your [reminders](reminders.md) do, also with end-to-end encryption on. Move the first one to a list of your own, and the next ones go there too.
+
+The task follows the person: change the date and it moves; take the date away, archive the person or note that they died, and it goes to the Trash.
+
 ## In your notes
 
 Type `[[` and a name in a note of your own to link to someone: `[[ada` offers Ada Rossi, and the link opens her page and follows her name. In a shared project's notes nobody is offered. With People off, or once you delete her, the link reads as plain muted text. Under your open tasks with someone, their page lists the **Notes** that link to them, and under **Unlinked mentions** those that only name them; **Link** links the name, except in a shared project's note. More in [Link notes, tasks and projects](note-links.md).

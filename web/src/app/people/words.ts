@@ -37,6 +37,17 @@ export function everyWords(days: number): string {
   return t('Every {n, plural, one {# day} other {# days}}', { n: days })
 }
 
+/** How long before a day its reminder comes. */
+export function beforeWords(days: number): string {
+  switch (days) {
+    case 0: return t('On the day')
+    case 1: return t('1 day before')
+    case 7: return t('1 week before')
+    case 14: return t('2 weeks before')
+  }
+  return t('{n, plural, one {# day before} other {# days before}}', { n: days })
+}
+
 export const RING_LABEL: Record<RingId, () => string> = {
   weeks: () => t('Every week or two'),
   month: () => t('Every month'),

@@ -11,9 +11,10 @@ import { readString, writeString } from '../lib/deviceStorage'
 import { t } from '../lib/i18n'
 import { useUserPrefsRow } from '../lib/localData'
 import { unlinkedMentionsOn } from '../lib/userPrefs'
-import { connectedNow, projectName, useReferences, watchLinks, type LinkKind, type Reference, type SourceKind } from '../lib/noteLinks'
+import { connectedNow, projectName, useReferences, watchLinks, type Reference, type SourceKind } from '../lib/noteLinks'
 import { Button, Icon, ListGroupHeader } from '../ui'
 import { CONNECTIONS_ICON, LINK_ICON } from './LinkOption'
+import type { LinkedReferencesProps } from './linkedRefsChunk'
 import { openNote } from './notes/openNote'
 import { openConnections } from './signals'
 import UnlinkedMentions, { notesWords } from './UnlinkedMentions'
@@ -63,8 +64,9 @@ export function ReferenceRow({ r, project, onOpen, after }: { r: Reference; proj
   )
 }
 
-export default function LinkedReferences({ kind, id, folded = false }: { kind: LinkKind; id: string; folded?: boolean }) {
-  const refs = useReferences(kind, id)
+export default function LinkedReferences({ kind, id, folded = false, hide }: LinkedReferencesProps) {
+  const all = useReferences(kind, id)
+  const refs = hide?.size ? all?.filter((r) => !hide.has(r.id)) : all
   // The person's switch in How you work (GitHub issue #2246); Linked references stay either way.
   const unlinked = unlinkedMentionsOn(useUserPrefsRow())
   const shown = !!refs && refs.length > 0

@@ -388,6 +388,12 @@ var cmdSpecs = []cmdSpec{
 	{Name: "people unlink", Summary: "take a task off a person", Args: []argSpec{{Name: "ref", Required: true}, {Name: "task", Required: true}}, Writes: true, DryRun: true, Output: ref("person_tasks")},
 	{Name: "people archive", Summary: "take a person out of the lists with everything kept, or bring them back with --undo", Args: []argSpec{{Name: "ref", Required: true, Repeatable: true}},
 		Flags: []flagSpec{{Name: "undo", Type: "bool", Description: "bring an archived person back"}}, Writes: true, DryRun: true, Output: ref("person")},
+	{Name: "people remind", Summary: "remind you of a person's birthday or another of their days every year, with a task on the day", Args: []argSpec{{Name: "ref", Required: true, Repeatable: true}},
+		Flags: []flagSpec{
+			{Name: "day", Type: "string", Description: "which of their days, by its name (default the birthday)"},
+			{Name: "before", Type: "int", Description: "how many days before the day, 0 to 60 (default 7)"},
+			{Name: "off", Type: "bool", Description: "take the reminder and its task away"},
+		}, Writes: true, DryRun: true, Output: ref("person_reminders")},
 	{Name: "people export", Summary: "write a person, or everybody not archived, as vCards for an address book: names, how to reach them and birthdays", Args: []argSpec{{Name: "ref", Repeatable: true}},
 		Flags:  []flagSpec{{Name: "out", Short: "o", Type: "string", Description: "write to this file instead of stdout"}},
 		Output: map[string]any{"anyOf": []any{map[string]any{"type": "string", "description": "the vCards (3.0)"}, ref("export_file")}}},

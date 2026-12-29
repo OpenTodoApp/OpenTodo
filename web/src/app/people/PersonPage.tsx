@@ -5,6 +5,7 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { inDaysWords } from '../../lib/ago'
 import { formatTime } from '../../lib/calendar'
 import { setInCircle } from '../../lib/circleActions'
+import { DAYS_BEFORE, daysBefore, setDayReminder, useDayReminders } from '../../lib/dayReminders'
 import { composing } from '../../lib/composeKey'
 import { formatDateHeading, localDueOf, zoneCity } from '../../lib/dates'
 import { t } from '../../lib/i18n'
@@ -18,7 +19,7 @@ import { readable as isReadable } from '../../lib/peopleMerge'
 import { nextMeetings } from '../../lib/personMeetings'
 import { inCircle, isAway, nextDates, SOON_DAYS } from '../../lib/touch'
 import { saveContacts } from '../../lib/vcardWrite'
-import type { CalendarEvent, CalendarSubscription, Circle, Person, PersonWay, Task } from '../../lib/types'
+import type { CalendarEvent, CalendarSubscription, Circle, Person, PersonDate, PersonWay, Task } from '../../lib/types'
 import type { UndoableResult } from '../../lib/undoActions'
 import { Badge, Button, DESKTOP_HEADER_QUERY, Icon, IconButton, Input, LinkButton, Menu, MenuItem, MenuSeparator, PageBody, PageHeader, SegmentedControl, type ActionItem, useMediaQuery } from '../../ui'
 import { act } from '../actionError'
@@ -38,7 +39,7 @@ import { PersonForm } from './PersonForm'
 import { PersonTies } from './PersonTies'
 import { WaitingOnThem } from '../../lib/waitingOnThem'
 import { usePersons } from './usePeopleModel'
-import { dateLabel, dayWords, openTasksWords, ROLE_LABEL, WAY_LABEL, yearsWords } from './words'
+import { beforeWords, dateLabel, dayWords, openTasksWords, ROLE_LABEL, WAY_LABEL, yearsWords } from './words'
 
 const NOTHING: OpenWith = { waiting: [], talk: [], about: [] }
 
@@ -149,8 +150,21 @@ function InCircles({ person, people, circles }: { person: Person; people: readon
   )
 }
 
+/** How long before the day a reminder comes; the task it makes is like any other (people-day-reminders D2). */
+function RemindOf({ person, date, days }: { person: Person; date: PersonDate; days?: number }) {
+  const on = days !== undefined
+  const what = t('Reminder: {title}', { title: dateLabel(date) })
+  return (
+    <Menu kind="menu" align="end" label={on ? `${what}, ${beforeWords(days)}` : what} title={what} triggerProps={{ 'data-day-reminder': on ? String(days) : 'off' }}
+      triggerClassName={`ui-btn ui-btn--ghost ui-btn--sm shrink-0 font-normal ${on ? 'text-default' : 'ui-btn--icon text-faint'}`} trigger={<>{on && beforeWords(days)}<Icon name="alarm-clock" /></>}>
+      {[...new Set([...DAYS_BEFORE, ...(on ? [days] : [])])].sort((a, b) => a - b).map((n) => <MenuItem key={n} radio checked={days === n} label={beforeWords(n)} onSelect={() => run(setDayReminder(person, date, n))} />)}
+      <MenuItem radio checked={!on} label={t('No reminder')} onSelect={() => { if (on) run(setDayReminder(person, date, null)) }} />
+    </Menu>
+  )
+}
+
 /** The days that matter to them, the next one first. */
-function Dates({ person }: { person: Person }) {
+function Dates({ person, reminders }: { person: Person; reminders: ReturnType<typeof useDayReminders> }) {
   const dates = nextDates(person, useToday())
   if (!dates.length) return null
   return (
@@ -159,7 +173,10 @@ function Dates({ person }: { person: Person }) {
       <ul className={`${CARD} @max-3xl:divide-y @max-3xl:divide-soft`}>
         {dates.map((d) => (
           <li key={`${d.label}:${d.date}`} className="py-1.5 @max-3xl:min-h-12 @max-3xl:px-4 @max-3xl:py-2">
-            <span className="user-text block text-body text-default">{dateLabel(d)}</span>
+            <div className="flex items-center gap-2">
+              <span className="user-text min-w-0 flex-1 text-body text-default">{dateLabel(d)}</span>
+              {!isAway(person) && isReadable(person) && reminders && <RemindOf person={person} date={{ kind: d.kind, label: d.label, date: d.date }} days={daysBefore(reminders, d)} />}
+            </div>
             <span className="block text-meta text-muted">
               {dayWords(d.date)}
               {d.in <= SOON_DAYS && !isAway(person) && <span className="text-accent"> · {[inDaysWords(d.in), yearsWords(d)].filter(Boolean).join(', ')}</span>}
@@ -189,7 +206,7 @@ function LivesIn({ person }: { person: Person }) {
 
 interface CircleProps { people: readonly Person[]; circles: readonly Circle[] }
 
-function Details({ person, people, circles, onEdit }: CircleProps & { person: Person; onEdit?: () => void }) {
+function Details({ person, people, circles, reminders, onEdit }: CircleProps & { person: Person; reminders: ReturnType<typeof useDayReminders>; onEdit?: () => void }) {
   const ways = waysOf(person)
   const { meetings, subMap, zone } = useNextMeetings(person)
   const own = detailsOf(person)
@@ -220,7 +237,7 @@ function Details({ person, people, circles, onEdit }: CircleProps & { person: Pe
           )}
         </section>
       )}
-      <Dates person={person} />
+      <Dates person={person} reminders={reminders} />
       {person.gifts && (
         <section>
           <h2 className={`pb-2 ${HEADING}`}>{t('Gift ideas')}</h2>
@@ -275,7 +292,10 @@ export function PersonPage({ person, open = NOTHING, tasks, ...touch }: CirclePr
 
   // With who has died, nothing open is left to ask for: what is kept about them is the page (people-archive D3).
   const kept = !!person.died_on && !openCount(open)
-  const details = <Details person={person} {...touch} onEdit={readable ? () => setEditing(true) : undefined} />
+  const reminders = useDayReminders(person.id)
+  // The tasks of their days are beside the dates already.
+  const dayTasks = useMemo(() => new Set([...(reminders?.values() ?? [])].map((r) => r.taskId)), [reminders])
+  const details = <Details person={person} {...touch} reminders={reminders} onEdit={readable ? () => setEditing(true) : undefined} />
 
   return (
     <PageBody width="wide" className="@container" data-person-page={person.id}>
@@ -293,14 +313,14 @@ export function PersonPage({ person, open = NOTHING, tasks, ...touch }: CirclePr
         </>} />
       <Face person={person} />
       <Away person={person} />
-      {kept ? <div className="max-w-xl space-y-6 @lg:px-4">{details}<LinkedRefs kind="person" id={person.id} /></div> : <>
+      {kept ? <div className="max-w-xl space-y-6 @lg:px-4">{details}<LinkedRefs kind="person" id={person.id} hide={dayTasks} /></div> : <>
       <SegmentedControl label={t('Show')} value={side} onChange={setSide} className="mb-3 w-full @3xl:hidden" options={[{ id: 'open', label: t('Open'), count: openCount(open) || undefined, name: openTasksWords(openCount(open)) }, { id: 'details', label: t('Details') }]} />
       <div className="flex gap-6">
         <div className={`min-w-0 flex-1 @3xl:block ${side === 'open' ? '' : 'hidden'}`}>
           <ListReorderContext.Provider value={menu}><WaitingOnThem value>
             <TaskGroups label={t('Open with {name}', { name: person.name })} groups={groups} tasks={tasks} countLabel={openTasksWords} />
           </WaitingOnThem></ListReorderContext.Provider>
-          <LinkedRefs kind="person" id={person.id} />
+          <LinkedRefs kind="person" id={person.id} hide={dayTasks} />
         </div>
         <aside aria-label={t('Details')} className={`w-full @3xl:block @3xl:w-72 @3xl:shrink-0 @3xl:border-s @3xl:border-soft @3xl:ps-6 ${side === 'details' ? '' : 'hidden'}`}>
           {details}

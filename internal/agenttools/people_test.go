@@ -213,6 +213,17 @@ func TestPeopleToolsTouch(t *testing.T) {
 	if mum = f.mustCall(c, "get_person", map[string]any{"id": "mum"})["person"].(personOut); !mum.Due || mum.Every != 7 || mum.Quiet != "" {
 		t.Fatalf("no longer paused = %+v", mum)
 	}
+	// people-day-reminders: one yearly task per day, whose reminder a second call moves.
+	for _, days := range []int{7, 1} {
+		f.mustCall(c, "update_person", map[string]any{"id": "tom", "remind": map[string]any{"label": "Wedding", "days_before": days}})
+	}
+	made := f.mustCall(c, "list_tasks", map[string]any{"query": "Wedding"})
+	if b, _ := json.Marshal(made); strings.Count(string(b), "Tom: Wedding") != 1 || !strings.Contains(string(b), "2027-06-10") {
+		t.Fatalf("tasks = %s", b)
+	}
+	if _, err := f.call(c, "update_person", map[string]any{"id": "tom", "remind": map[string]any{"days_before": 7}}); !isArgErr(err) {
+		t.Errorf("reminded of no birthday: %v", err)
+	}
 	// people-archive: who has died keeps the days, which no longer come round; who is archived is in no list.
 	f.mustCall(c, "update_person", map[string]any{"id": "mum", "died_on": "2021"})
 	if mum = f.mustCall(c, "get_person", map[string]any{"id": "mum"})["person"].(personOut); mum.Due || mum.Untrusted.Died != "2021" || mum.Untrusted.Dates[0].Days != nil || mum.Untrusted.Dates[0].Date != "1956-10-20" {

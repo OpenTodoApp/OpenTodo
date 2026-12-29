@@ -72,6 +72,7 @@ Open changes, most of them part built.
 | [`people-in-notes`](openspec/changes/archive/2026-12-28-people-in-notes/) | **Shipped.** Link a note to someone with `[[`, and see the notes about them on their page | [#3735](https://github.com/OpenTodoApp/OpenTodo/issues/3735) |
 | [`people-import`](openspec/changes/archive/2026-12-28-people-import/) | **Shipped.** Bring in an export of OpenTodo People, with circles, ties, dates and open tasks | [#3735](https://github.com/OpenTodoApp/OpenTodo/issues/3735) |
 | [`people-merge`](openspec/changes/archive/2026-12-28-people-merge/) | **Shipped.** Find the same person saved twice and make them one | [#3735](https://github.com/OpenTodoApp/OpenTodo/issues/3735) |
+| [`people-day-reminders`](openspec/changes/archive/2026-12-28-people-day-reminders/) | **Shipped.** A reminder before a birthday or another date of a person | [#3735](https://github.com/OpenTodoApp/OpenTodo/issues/3735) |
 | [`people-vcard`](openspec/changes/archive/2026-12-28-people-vcard/) | **Shipped.** Export people as vCards | [#3735](https://github.com/OpenTodoApp/OpenTodo/issues/3735) |
 | [`people-archive`](openspec/changes/archive/2026-12-28-people-archive/) | **Shipped.** Archive a person, and note when somebody died | [#3735](https://github.com/OpenTodoApp/OpenTodo/issues/3735) |
 | [`people-rhythm`](openspec/changes/archive/2026-12-28-people-rhythm/) | **Shipped.** How often to hear from one person, whatever their circles say, and a pause | [#3735](https://github.com/OpenTodoApp/OpenTodo/issues/3735) |

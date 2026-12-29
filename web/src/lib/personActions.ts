@@ -1,6 +1,7 @@
 // What a person writes about the people they keep (OpenSpec change people, design
 // D1 to D3): each action is one step of undo history, written locally first, so it
 // works offline. Loaded with the People screens or the first pick of a saved person.
+import { followDays } from './dayReminders'
 import { db } from './db'
 import { t } from './i18n'
 import { planNewTasks, type Change } from './ops'
@@ -115,23 +116,23 @@ export async function updatePerson(person: Person, input: PersonInput): Promise<
   const row: Record<string, unknown> = { ...person, ways: waysOf(person), dates: datesOf(person), gifts: person.gifts ?? '', heard_on: person.heard_on ?? null, lives_in: person.lives_in ?? '', timezone: person.timezone ?? '', details: detailsOf(person), died_on: person.died_on ?? '' }
   const patch = Object.fromEntries(Object.entries(next).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(row[k])))
   if (!Object.keys(patch).length) return { entry: null, label: '' }
-  return apply([{ entity: 'person', entityId: person.id, patch }], t('{name} updated', { name: input.name.trim() }))
+  return apply([{ entity: 'person', entityId: person.id, patch }, ...await followDays(person, patch)], t('{name} updated', { name: input.name.trim() }))
 }
 
 export const pinPerson = (person: Person, pinned: boolean): Promise<UndoableResult> =>
   apply([{ entity: 'person', entityId: person.id, patch: { pinned } }], pinned ? t('{name} pinned', { name: person.name }) : t('{name} unpinned', { name: person.name }))
 
 /** Takes the person out of the lists, with everything kept about them, or brings them back (people-archive D1). */
-export const archivePerson = (person: Person, archived: boolean): Promise<UndoableResult> =>
-  apply([{ entity: 'person', entityId: person.id, patch: { archived } }], archived ? t('{name} archived', { name: person.name }) : t('{name} back in People', { name: person.name }))
+export const archivePerson = async (person: Person, archived: boolean): Promise<UndoableResult> =>
+  apply([{ entity: 'person', entityId: person.id, patch: { archived } }, ...await followDays(person, { archived })], archived ? t('{name} archived', { name: person.name }) : t('{name} back in People', { name: person.name }))
 
 /** Keeps the person out of every AI app's answers, even while the user lets them see people (D8). */
 export const hidePersonFromAi = (person: Person, hidden: boolean): Promise<UndoableResult> =>
   apply([{ entity: 'person', entityId: person.id, patch: { private: hidden } }], hidden ? t('{name} hidden from AI apps', { name: person.name }) : t('AI apps can see {name}', { name: person.name }))
 
-/** Deletes the person; their tasks stay, a waiting one with the name it was given. */
-export const deletePerson = (person: Person): Promise<UndoableResult> =>
-  apply([{ entity: 'person', entityId: person.id, patch: { deleted_at: Date.now() } }], t('{name} deleted', { name: person.name }))
+/** Deletes the person; their tasks stay, a waiting one with the name it was given, but not those of their days. */
+export const deletePerson = async (person: Person): Promise<UndoableResult> =>
+  apply([{ entity: 'person', entityId: person.id, patch: { deleted_at: Date.now() } }, ...await followDays(person, { archived: true })], t('{name} deleted', { name: person.name }))
 
 /** The user heard from them today (people-in-touch D2). */
 export const heardFrom = (person: Person): Promise<UndoableResult> =>

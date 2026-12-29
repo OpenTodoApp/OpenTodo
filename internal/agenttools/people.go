@@ -84,6 +84,12 @@ func personProps(extra map[string]any) map[string]any {
 	return out
 }
 
+// remindProp sets a reminder of one of their days.
+var remindProp = object([]string{"days_before"}, map[string]any{
+	"label":       map[string]any{"type": "string", "maxLength": opsync.MaxPersonWayLabel, "description": "The label of the day; left out for the birthday."},
+	"days_before": map[string]any{"type": "integer", "minimum": 0, "maximum": persons.MaxDaysBefore, "description": "How many days before the day the reminder comes; 0 on the day."},
+})
+
 const maxPersonText = 10_000
 
 var personIDProp = map[string]any{"type": "string", "description": "Person id (see list_people)."}
@@ -117,7 +123,7 @@ func init() {
 	}, plan: (*Registry).planCreatePerson})
 	register(tool{def: func(Caller) Definition {
 		return writeDef("update_person", "Update a person", "Change what is kept about a person; what is not given stays."+personNote,
-			object([]string{"id"}, personProps(map[string]any{"id": personIDProp})), false, true, personContent, false)
+			object([]string{"id"}, personProps(map[string]any{"id": personIDProp, "remind": remindProp})), false, true, append([]string{"remind"}, personContent...), false)
 	}, plan: (*Registry).planUpdatePerson})
 	register(tool{def: func(Caller) Definition {
 		return writeDef("link_task_to_person", "Link a task to a person",
@@ -613,7 +619,7 @@ func (r *Registry) planCreatePerson(ctx context.Context, c Caller, a args, _ Cha
 }
 
 func (r *Registry) planUpdatePerson(ctx context.Context, c Caller, a args, _ ChangeSet) (Plan, error) {
-	if err := a.only("", slices.Concat([]string{"id"}, personPlain, personContent)...); err != nil {
+	if err := a.only("", slices.Concat([]string{"id", "remind"}, personPlain, personContent)...); err != nil {
 		return Plan{}, err
 	}
 	id, err := a.str("id")
@@ -624,7 +630,11 @@ func (r *Registry) planUpdatePerson(ctx context.Context, c Caller, a args, _ Cha
 	if err != nil {
 		return Plan{}, err
 	}
-	if len(patch) == 0 {
+	label, days, remind, err := a.remindArg()
+	if err != nil {
+		return Plan{}, err
+	}
+	if len(patch) == 0 && !remind {
 		return Plan{}, argErr("nothing to change: give at least one field of the person")
 	}
 	b, err := r.book(ctx, c.UserID)
@@ -643,11 +653,24 @@ func (r *Registry) planUpdatePerson(ctx context.Context, c Caller, a args, _ Cha
 			delete(patch, f)
 		}
 	}
-	if len(patch) == 0 {
+	var cs ChangeSet
+	if len(patch) > 0 {
+		cs = ChangeSet{{Entity: "person", EntityID: id, Patch: patch, Base: base(p, patch)}}
+	}
+	if remind {
+		// As they are after this call: a birthday and its reminder may come together.
+		after := maps.Clone(p)
+		maps.Copy(after, patch)
+		more, err := r.planDay(ctx, c, b, after, label, days)
+		if err != nil {
+			return Plan{}, err
+		}
+		cs = append(cs, more...)
+	}
+	if len(cs) == 0 {
 		return Plan{Result: result("update_person", []map[string]any{{"id": id, "status": "unchanged"}}, 0)}, nil
 	}
-	return Plan{Result: result("update_person", []map[string]any{{"id": id, "status": "updated"}}, 1), Count: 1,
-		Changes: ChangeSet{{Entity: "person", EntityID: id, Patch: patch, Base: base(p, patch)}}}, nil
+	return Plan{Result: result("update_person", []map[string]any{{"id": id, "status": "updated"}}, 1), Count: 1, Changes: cs}, nil
 }
 
 func (r *Registry) planLinkPerson(ctx context.Context, c Caller, a args, _ ChangeSet) (Plan, error) {

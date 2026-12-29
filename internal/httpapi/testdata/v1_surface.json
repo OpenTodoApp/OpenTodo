@@ -751,6 +751,19 @@
           "(type)": "ref:person"
         }
       },
+      "people remind": {
+        "args": {
+          "ref": "required"
+        },
+        "flags": {
+          "before": "int",
+          "day": "string",
+          "off": "bool"
+        },
+        "output": {
+          "(type)": "ref:person_reminders"
+        }
+      },
       "people resume": {
         "args": {
           "ref": "required"
@@ -1823,6 +1836,13 @@
         "linked_from[].kind": "any",
         "linked_from[].title": "string",
         "name": "string"
+      },
+      "person_reminders": {
+        "(type)": "object",
+        "reminders": "array",
+        "reminders[].days_before": "integer",
+        "reminders[].label": "string",
+        "reminders[].task_id": "string"
       },
       "person_tasks": {
         "(type)": "object",
@@ -4382,6 +4402,9 @@
         "pinned": "boolean?",
         "quiet_until": "string|null?",
         "remember": "string?",
+        "remind": "object?",
+        "remind.days_before": "integer",
+        "remind.label": "string?",
         "timezone": "string?",
         "ways": "array?",
         "ways[].kind": "string",
@@ -5350,6 +5373,12 @@
     },
     "DELETE /api/v1/people/{id}": {
       "policy": "signed-in"
+    },
+    "DELETE /api/v1/people/{id}/reminders": {
+      "policy": "signed-in.full-tokens",
+      "statuses": [
+        "200"
+      ]
     },
     "DELETE /api/v1/people/{id}/tasks/{task}": {
       "policy": "signed-in.full-tokens",
@@ -7763,6 +7792,12 @@
         "timezone": "string",
         "ways": "person_ways"
       }
+    },
+    "GET /api/v1/people/{id}/reminders": {
+      "policy": "signed-in.full-tokens",
+      "statuses": [
+        "200"
+      ]
     },
     "GET /api/v1/people/{id}/tasks": {
       "policy": "signed-in.full-tokens",
@@ -15067,6 +15102,16 @@
         "clients[].name": "string",
         "clients[].state": "object",
         "clients[].user_id": "string"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
+    "PUT /api/v1/people/{id}/reminders": {
+      "policy": "signed-in.full-tokens",
+      "request": {
+        "days_before": "number|null?",
+        "label": "string"
       },
       "statuses": [
         "200"
