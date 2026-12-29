@@ -20,10 +20,3 @@ The repository SHALL offer one command that builds the app, starts it on a fresh
 #### Scenario: No preview running
 - **WHEN** a contributor runs `make shots` without a preview
 - **THEN** the command fails saying to start `make preview` first
-
-### Requirement: Phone screens under the token lint
-The token lint and the design ESLint rules SHALL cover the phone screens (`web/src/phone`) as they cover the desktop screens, with a per-file allow-list that may only shrink.
-
-#### Scenario: Raw size on a phone screen
-- **WHEN** a change adds `rounded-md` to a phone component that is not on the allow-list
-- **THEN** the token lint fails naming the file and line
