@@ -39,7 +39,7 @@ Use a section heading's **⋯** menu (or <kbd>Tab</kbd> to the heading and press
 - **Archive section** moves it to **Archived sections** at the end of the list; **Unarchive** brings it back. Its tasks still show in Today.
 - **Delete section…** asks first; its open tasks move to **No section**, and **Undo** restores it.
 
-Fold a section with the arrow by its name; folding is kept per device.
+Fold a section with its arrow (kept per device), or [hide empty ones](reusable-list-aisles.md#hide-empty-aisles).
 
 ## Switch to a board
 

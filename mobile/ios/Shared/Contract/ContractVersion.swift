@@ -5,7 +5,7 @@ import Foundation
 /// The version of this contract and the names on its version 2 channel (bridge-contract D4, D9).
 extension Contract {
     /// mobile/contract/VERSION: what the shell reports as `schema`.
-    public static let version = 4
+    public static let version = 5
 
     public static let views: Set<String> = ["counts", "today", "list", "sidebar", "quick-add", "task-sheet", "find"]
     public static let intents: Set<String> = ["navigate", "back", "tab", "item", "open-drawer", "open-quick-add", "sync", "task", "undo", "quick-add", "shortcut"]

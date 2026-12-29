@@ -7,7 +7,7 @@ import type { ShellListSection, ShellListWords, ShellRowAction, ShellRowFact, Sh
 import { dateOfPick } from '../../lib/bulk'
 import type { ResolvedDateTime } from '../../lib/dates'
 import { t } from '../../lib/i18n'
-import type { ListGroup, ListRow } from '../../lib/listGroups'
+import { EMPTY_SECTIONS, type ListGroup, type ListRow } from '../../lib/listGroups'
 import { priorityName } from '../../lib/priority'
 import type { Progress } from '../../lib/subtasks'
 import type { Label, Project, RowProperty, Task } from '../../lib/types'
@@ -230,7 +230,8 @@ export function sectionOf(g: ListGroup, input: SectionInput): ShellListSection {
   return {
     id: g.key, rows, reorderable,
     ...(!input.readOnly && input.across?.(g) ? { across: true } : {}),
-    ...(title ? { title, count, a11y: headingA11y(title, count) } : {}),
+    // The "n empty sections" line (hide-empty-sections) names its own number: no count beside it.
+    ...(title ? (g.key === EMPTY_SECTIONS ? { title, a11y: title } : { title, count, a11y: headingA11y(title, count) }) : {}),
     ...(g.rows.length > SECTION_PAGE ? { more: g.rows.length - SECTION_PAGE } : {}),
     ...(fold.collapsed ? { folded: true } : {}),
     ...(earlier && !input.readOnly ? { tone: 'danger' as const, actionsLabel: t('Reschedule'), actions: earlierActions(g.rows.filter((r) => !r.contextual).map((r) => r.task.id), input.today) } : {}),

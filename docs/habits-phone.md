@@ -16,7 +16,7 @@ With the [phone screens](phone-screens.md) on, the [Habits screen](habits.md) is
 - **New habit** is the **+** in the bar.
 - **The last seven days** are a strip under the title. Each day's ring fills as you keep its habits; today is chosen.
 - **Each habit** has a ring at the start. Tap it to check in, and again to take the check-in back. Its title opens the habit, and its week is drawn small beside it.
-- **Hold a habit** for its other actions: the tiny version, Skip this day, Open and Edit. An amount habit offers Subtract and Set amount.
+- **Hold a habit** for its other actions: the tiny version, Skip this day, Open and Edit, and **Move up** and **Move down** within its part of the day. An amount habit offers Subtract and Set amount.
 
 ## Fix an earlier day
 

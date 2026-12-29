@@ -16,6 +16,8 @@ import { useDateTimeFormat } from './DateTimePrefsProvider'
 import { pieceRule, seriesBudget } from '../lib/recurring'
 import { walkOccurrences } from '../lib/occurrences'
 import type { Task } from '../lib/types'
+import { RepeatSentence } from './task-detail/RepeatSentence'
+import { pickOf } from '../lib/repeatPick'
 import { preferredLanguages, t, useLanguageVersion } from '../lib/i18n'
 import { act } from './actionError'
 import { composing } from '../lib/composeKey'
@@ -60,6 +62,8 @@ const detachDoes = () => t('Edit this occurrence alone and move the series on')
 
 export function RecurrenceField({ task, onOpen }: { task: Task; onOpen?: (id: string) => void }) {
   const [draft, setDraft] = useState(task.recurrence ?? '')
+  // Choices first (repeat-rule-pickers); typing when asked, or for a rule the choices cannot show.
+  const [typing, setTyping] = useState(() => !!task.recurrence && pickOf(task.recurrence, task.due?.date ?? logicalToday()) === null)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
 
@@ -113,8 +117,20 @@ export function RecurrenceField({ task, onOpen }: { task: Task; onOpen?: (id: st
     else setNotice(t('This is the last occurrence; edit the task itself instead.'))
   }
 
+  const choose = async (rule: string) => {
+    setNotice(null)
+    setDraft(rule)
+    const res = await recurrenceUndoable(task.id, rule)
+    if (!res.ok) setError(res.error)
+    else setError(null)
+  }
+  const canChoose = pickOf(read ?? draft, task.due?.date ?? today) !== null
+
   return (
     <div className="space-y-1">
+      {!typing ? (
+        <RepeatSentence rule={task.recurrence ?? null} due={task.due?.date ?? today} onRule={(r) => act(choose(r))} />
+      ) : (
       <div className="flex gap-2">
         <input
           className="ui-input"
@@ -137,10 +153,11 @@ export function RecurrenceField({ task, onOpen }: { task: Task; onOpen?: (id: st
           <Button variant="ghost" aria-label={t('Stop repeating')} onClick={() => { setDraft(''); act(recurrenceUndoable(task.id, null)) }}><Icon name="x" /></Button>
         )}
       </div>
-      <datalist id="recurrence-suggestions">
+      )}
+      {typing && <datalist id="recurrence-suggestions">
         {RULE_SUGGESTIONS.map((s) => <option key={s} value={s} />)}
-      </datalist>
-      {!draft.trim() && !error && (
+      </datalist>}
+      {typing && !draft.trim() && !error && (
         <p className="text-meta text-faint" data-recurrence-hint>{t('Type any interval or pattern, such as {examples}.', { examples: 'every 3 months, every 2nd tuesday, every 10 days after completion' })}</p>
       )}
       {error && <ErrorText>{t('Not a rule I understand: {error}. The previous rule is kept.', { error })}</ErrorText>}
@@ -150,6 +167,12 @@ export function RecurrenceField({ task, onOpen }: { task: Task; onOpen?: (id: st
         </p>
       )}
       {parsed?.ok && preview.length === 0 && <p className="text-meta text-muted">{t('No further occurrences: the next completion ends the series.')}</p>}
+      {(!typing || canChoose) && (
+        <button type="button" data-repeat-mode={typing ? 'choose' : 'type'} onClick={() => setTyping(!typing)}
+          className="flex min-h-8 items-center gap-1.5 text-meta text-muted underline-offset-4 hover:underline">
+          <Icon name={typing ? 'list-checks' : 'keyboard'} size="xs" />{typing ? t('Choose instead') : t('Type a rule instead')}
+        </button>
+      )}
       {recurring && (
         <div className="flex flex-wrap gap-2 pt-1">
           <Tooltip label={skipDoes()} shortcut={keysOf('list.skip')}>

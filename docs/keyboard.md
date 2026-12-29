@@ -107,6 +107,11 @@ On a Mac, use <kbd>⌘</kbd> where this page says <kbd>Ctrl</kbd>, and <kbd>Opti
 | <kbd>g</kbd> then <kbd>Shift+H</kbd> | Go to Habits: your habits, their last seven days and a check button, and the sidebar shows your habits (while Habits is on) |
 | <kbd>g</kbd> then <kbd>Shift+G</kbd> | Go to Goals (while Goals is on) |
 | <kbd>g</kbd> then <kbd>Shift+O</kbd> | Go to People (while People is on) |
+| <kbd>g</kbd> then <kbd>1</kbd> | Go to the first space of the sidebar’s switch |
+| <kbd>g</kbd> then <kbd>2</kbd> | Go to the second space of the sidebar’s switch |
+| <kbd>g</kbd> then <kbd>3</kbd> | Go to the third space of the sidebar’s switch |
+| <kbd>g</kbd> then <kbd>4</kbd> | Go to the fourth space of the sidebar’s switch |
+| <kbd>g</kbd> then <kbd>5</kbd> | Go to the fifth space of the sidebar’s switch |
 | <kbd>g</kbd> then <kbd>Shift+F</kbd> | Go to Focus: one task, a timer, a break when you need one |
 | <kbd>g</kbd> then <kbd>j</kbd> | Open today's note (while Daily notes is on) |
 | <kbd>g</kbd> then <kbd>e</kbd> | Go to Notes: every note with search, and the sidebar shows your notes |
@@ -341,6 +346,7 @@ On a Mac, use <kbd>⌘</kbd> where this page says <kbd>Ctrl</kbd>, and <kbd>Opti
 | <kbd>Space</kbd> | Focused habit: on the Habits screen: check in the focused habit |
 | <kbd>Shift+Space</kbd> | Focused habit: on the Habits screen: log the tiny version of the focused habit |
 | <kbd>Enter</kbd> | Focused habit: on the Habits screen: open the focused habit's page |
+| <kbd>Alt+↑</kbd> / <kbd>Alt+↓</kbd> | Focused habit: on the Habits screen: move the focused habit one place up / down within its part of the day |
 
 ### Routine editor
 
