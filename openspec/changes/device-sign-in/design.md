@@ -14,7 +14,7 @@ The difference that matters for security: app sign-in returns its code to `opent
 | --- | --- | --- | --- |
 | POST | `/api/v1/device/sign-in` | none | `{device, scope, workspaces?}` → `{device_code, user_code, verification_uri, verification_uri_complete, expires_in, interval}` |
 | POST | `/api/v1/device/token` | none | `{grant_type, device_code}` or `{grant_type: "refresh_token", refresh_token}` → a token pair with `scope` and `workspaces` (`null` for every workspace) |
-| POST | `/api/v1/device/sign-out` | none | `{refresh_token}` → 204: the device ends its own grant |
+| POST | `/api/v1/device/sign-out` | none | `{refresh_token}` → 204, also for an unknown token: the device ends its own grant |
 | GET | `/device` | session, sign-in first | browser navigation, `?code=` optional; 302 to the web app's confirmation |
 | POST | `/api/v1/me/device-sign-in/lookup` | session only | `{code}` → `{device, scope, workspaces?, expires_in}`, `workspaces` being the requested ones that are the person's, with their names |
 | POST | `/api/v1/me/device-sign-in` | session only, confirmed recently | `{code, scope?, workspaces?}` → 204: approve, `scope` and `workspaces` narrowing the request |
@@ -29,12 +29,13 @@ The difference that matters for security: app sign-in returns its code to `opent
 - The three device routes are public in the route policy: a device has no credential before it is signed in, and afterwards the code or refresh token it sends is the credential, as on `POST /api/v1/app/token`. The scenario of "Authentication required by default" names only three public routes and is already out of date for `app/token`; this change does not rewrite it.
 - The device routes send no CORS headers and join `/api/v1/app/*` in the paths the `OPENTODO_CORS_ORIGINS` rule leaves out (delta in `http-api`). A device calls them from a program of its own, as the add-on of #3215 does. A page of another origin cannot use them, and should not: it would hold a refresh token in a browser.
 - Sign-out takes the refresh token because a `read` access token is refused on every write, so it could not sign itself out.
+  It answers 204 for every token, as RFC 7009 §2.2 does for a revocation, so nobody learns from it whether a token exists. A token that was already exchanged ends its grant too: a device that lost the answer to a refresh holds no other one, and the token route would end the grant for it as well. Such a sign-out is recorded as `mcp_oauth.refresh_reused`, because the server cannot tell this device from someone with a copied token.
 
 How this differs from RFC 8628, on purpose:
 
 - No `client_id`. Any program may ask; the name it sends is all the person sees, and D7 treats it as a claim.
 - JSON bodies and OpenTodo's error envelope (above).
-- TLS is not required (§3.1 requires it). A server on plain HTTP in a home network sends the device code and the tokens in clear, like API tokens and session cookies there today.
+- TLS is not required (§3.1 requires it). A server on plain HTTP in a home network sends the device code and the tokens in clear, like API tokens and session cookies there today. `SECURITY.md` and the threat model say so.
 - Refreshing is on the same route, and refresh tokens rotate.
 - `slow_down` adds 5 seconds each time, up to 60.
 
@@ -42,7 +43,9 @@ How this differs from RFC 8628, on purpose:
 
 A pending request holds the SHA-256 of the device code, the user code, the device's name, the scope, the requested workspaces, the expiry, the polling state and, once answered, the person, their choice and their ending counter (D5). It lives in memory like the challenges of the second factor and of passkeys (`SECURITY.md`), in a map with a fixed upper bound. On a server with several tenants each has its own. Every deployment runs one server process, so a poll always finds the map that holds its request.
 
-An entry is removed when the device has collected its tokens, when its `access_denied` or `expired_token` was answered once, and at the latest two minutes after its lifetime. The two minutes let a device that polls slowly still collect an approval given in the last seconds, or learn that it expired. After removal, and after a restart, the answer is `invalid_grant`; a device treats `access_denied`, `expired_token` and `invalid_grant` alike and starts again. Every entry counts toward the bounds of D6 until it is removed.
+The poll that finds an approval takes the entry out of the map in the same locked step, before it creates the grant. A second poll at the same moment finds nothing and is answered `invalid_grant`, so one approval never becomes two grants. If creating the grant fails, the device starts again.
+
+An entry is removed when the device collects its tokens, when its `access_denied` or `expired_token` was answered once, and at the latest two minutes after its lifetime. The two minutes let a device that polls slowly still collect an approval given in the last seconds, or learn that it expired. After removal, and after a restart, the answer is `invalid_grant`; a device treats `access_denied`, `expired_token` and `invalid_grant` alike and starts again. Every entry counts toward the bounds of D6 until it is removed.
 
 - The request itself is never written to the database. Polling writes only what every limited route writes: the address's rate-limit window, which the limits job flushes at most once a second (`internal/ratelimit`).
 - A restart forgets pending requests, and nothing is lost: the device starts again with a new code.
@@ -109,6 +112,7 @@ Settled by the maintainer's answer on #3215: the pair of D4 and no setting (D9).
 | Polling interval | 5 seconds; a poll that comes too early answers `slow_down` and adds 5 seconds, up to 60 |
 | Starting | 10 a minute per address, at most 20 pending per address and 500 on the server |
 | Polling and refreshing | 120 a minute per address |
+| Signing out | 10 a minute per address, in a window of its own, so displays that poll from the same address cannot keep one from signing out |
 | Wrong user codes | 10 in 15 minutes per account, 20 a minute per address, over looking up, approving and cancelling together |
 
 "Per address" is what the rate limiters count: the client address of `clientIP`, an IPv6 address by its /64. Everything behind one address shares the limits: a server that polls for ten people (OpenTodoFamily is one) uses the 120 polls a minute for all of them, so such a client refreshes only when an access token is about to expire. `docs/build-a-client.md` says so.
@@ -124,11 +128,11 @@ The real risk is RFC 8628 §5.4: someone starts a sign-in and sends the link to 
 - The link never approves anything. Approval is a same-origin POST from a session, never from a token.
 - Approving needs a session confirmed within the last ten minutes (`Recent()`), whatever the scope. Creating an API token in Settings needs the same (`Sensitive()`), and this must not be the easier way to a credential. A person who was just sent to sign in is recent already; anyone else is asked for the password, a code or the provider by the dialog the web app already shows on `reauth_required`, and the approval is repeated once. A link that arrives out of nowhere then asks for a password before it can do harm. App sign-in does not ask, and can afford to: its code cannot reach the sender of a link (Context).
 - Cancelling and looking up need no confirmation.
-- The user code is the most prominent element of the confirmation: large, above the device's name. The confirmation asks whether the device shows the same one, also when the QR code filled it in.
+- The user code is the most prominent element of the confirmation: large, above the device's name. The confirmation asks whether the device shows the same one, also when the QR code filled it in. That is where skipping the comparison is most tempting, and a link sent by someone else arrives filled in the same way.
 - The confirmation shows the workspaces the device asked for that are the person's own, by name and all selected, and lets the person narrow them (D4). For a request of `full` it lets the person choose `read` instead. When none is the person's it says so and offers only Cancel.
-- `GET /device`, looking up, approving and cancelling are refused on a demo instance, and the routes are in `internal/httpapi/demo.go`.
+- All seven routes of D1 are refused on a demo instance, the three public ones included, and are in the deny list of `internal/httpapi/demo.go`. The list runs before routing, so a demo keeps no pending sign-in.
 - It says to continue only for a device the person started signing in just now and has in front of them.
-- The device's name is shown as plain text, as what the device calls itself, with a note that the device chose it ("named by the device"), so a name like "OpenTodo support" does not pass for the server's own words. It comes from a caller nobody knows, so it is cleaned more strictly than an app's name: `CleanDevice` (trimmed, at most 100 bytes) and, for this flow, without the Unicode categories Cc and Cf, which hold the direction overrides and the invisible characters. `CleanDevice` itself and app sign-in stay as they are. An empty name is shown as "Unnamed device".
+- The device's name is shown as plain text, as what the device calls itself, with a note that the device chose it ("named by the device"), so a name like "OpenTodo support" does not pass for the server's own words. It comes from a caller nobody knows, so it is cleaned more strictly than an app's name: `CleanDevice` (trimmed, at most 100 bytes) and, for this flow, without the Unicode categories Cc and Cf, which hold the direction overrides and the invisible characters. `CleanDevice` itself and app sign-in stay as they are. It is cleaned when the sign-in starts, so the confirmation, the sessions list and the audit log only ever see the cleaned name. An empty name is shown as "Unnamed device".
 - The access is written out as what it is: `read` "can see everything in your account", `full` "can see and change everything in your account, except your sign-in settings". With a workspace limit the sentence names the workspaces instead of the account.
 - On an end-to-end encrypted account it says that the device cannot read the content, so nobody approves a display that will then show nothing useful.
 - A session that must set up a second factor first is refused like everywhere else (`mfa_enrolment_required`).
@@ -174,7 +178,8 @@ No dependency. The confirmation is a lazily loaded chunk, so the first load grow
 
 - **A person approves a stranger's device.** Reduced by D7, not removed; the threat model says so under "Not defended". The approval is recorded with the device's name, the device is listed in Settings, and Sign out everywhere stops it even before it has collected (D5).
 - **A stolen display.** It keeps its access until it is signed out in Settings, like a phone with the app. A `read` or workspace limit keeps that small.
-- **The feature can be blocked.** About 25 addresses, or 25 IPv6 /64 networks, can hold 500 sign-ins pending and keep everyone else from starting one. Nothing else is affected. On a server reached directly from a private network, a client can write its own `X-Forwarded-For` under the default trusted proxies, so one machine there is enough; that holds for every per-address limit today and is what the open change `client-ip-trust` is about. The threat model lists it under "Not defended".
+- **Tokens in clear text without TLS.** On a server on plain HTTP, whoever can read the traffic can copy the device code or the tokens and take over the device's access. API tokens and session cookies have the same exposure there today. `SECURITY.md` and the threat model say so, the latter under "Not defended".
+- **The feature can be blocked.** About 25 addresses, or 25 IPv6 /64 networks, can hold 500 sign-ins pending and keep everyone else from starting one. Nothing else is affected. On a server reached directly from a private network, a client can write its own `X-Forwarded-For` under the default trusted proxies, so one machine there is enough; that holds for every per-address limit today and is what the open change `client-ip-trust` is about. `SECURITY.md` names the bound, and the threat model lists it under "Not defended".
 - **A display is signed out by a lost answer** (D4).
 
 ## Settled by the maintainer
@@ -182,5 +187,7 @@ No dependency. The confirmation is a lazily loaded chunk, so the first load grow
 On [#3215](https://github.com/OpenTodoApp/OpenTodo/issues/3215), 2026-12-21: the direction is narrow enough (no client registration, no redirects, no secrets); the tokens are app sign-in's pair, scope `read` or `full`, never `admin` (D4); the feature is always on, with no setting (D9); the link uses `OPENTODO_BASE_URL` and else the address the device called (D8). New requirements: the device names the workspaces it asks for and the person can only narrow them (D4); the confirmation says the name comes from the device and shows the code large, and approval is refused on a demo instance (D7).
 
 In the review of the draft spec, same day: approving needs a recently confirmed session for every scope (D7); JSON and the usual error envelope (D1); the device names the workspaces it asks for, and the person can narrow the scope and the workspaces (D4); refresh-token reuse detection stays strict, and `docs/build-a-client.md` says what a lost answer costs and to save the new token before using it (D4).
+
+On the reworked draft, 2026-12-28: the design is accepted once the spec itself says that the person compares the code, also when the QR code filled it in (D7); how the name is cleaned and shown (D7); that sign-out is rate limited and answers an unknown token like a valid one (D1, D6); that every route is in the demo deny list (D7); that exactly one of several concurrent polls gets tokens (D2); and what `SECURITY.md` and the threat model record (D1, Risks).
 
 Not part of this change: shared "whole home" screens for OpenTodoFamily, a second change ([OpenTodoFamily#17](https://github.com/OpenTodoApp/OpenTodoFamily/issues/17)).
