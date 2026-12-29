@@ -32,7 +32,7 @@ export function eventLabel(ev: CalendarEvent, sub: CalendarSubscription | undefi
 function EventDetails({ ev, sub, zone, onDone, actions }: { ev: CalendarEvent; sub?: CalendarSubscription; zone?: string; onDone?: () => void; actions?: ReactNode }) {
   return (
     <div className="space-y-1 text-body" data-event-details>
-      <p className="font-medium text-strong">{ev.summary || t('Busy')}</p>
+      <p className="font-medium text-strong max-sm:hidden">{ev.summary || t('Busy')}</p>
       <p className="flex items-center gap-1.5 text-meta text-muted"><Icon name="clock" size="xs" />{eventTimeText(ev, zone)}</p>
       {ev.location && <p className="truncate ps-[18px] text-meta text-muted">{ev.location}</p>}
       {sub && (
@@ -66,7 +66,7 @@ export function useEventDetails(ev: CalendarEvent, sub?: CalendarSubscription, z
   const [open, setOpen] = useState(false)
   const close = () => setOpen(false)
   const popover = (
-    <Popover open={open} onClose={close} anchor={ref} label={ev.summary || t('Event')} width="sm:w-72" className="p-3" align="start">
+    <Popover open={open} onClose={close} anchor={ref} label={ev.summary || t('Event')} width="sm:w-80" className="p-3 max-sm:px-4" align="start">
       <EventDetails ev={ev} sub={sub} zone={zone} onDone={close} actions={open && actions?.(close)} />
     </Popover>
   )

@@ -2327,6 +2327,28 @@
       }
     },
     {
+      "name": "people meetings",
+      "summary": "list a day's meetings with the people you keep, and what is good to know before each: when you were in touch, the days that come up, what to remember and the open tasks",
+      "args": [],
+      "flags": [
+        {
+          "name": "on",
+          "type": "string",
+          "description": "the day: YYYY-MM-DD, today, tomorrow or a weekday (default today)"
+        }
+      ],
+      "writes": false,
+      "destructive": false,
+      "dry_run": false,
+      "idempotency_key": false,
+      "output_schema": {
+        "items": {
+          "$ref": "#/schemas/person_meeting"
+        },
+        "type": "array"
+      }
+    },
+    {
       "name": "people merge",
       "summary": "make the second person part of the first, with their tasks, ties and links in notes",
       "args": [
@@ -6358,6 +6380,42 @@
             "type": "object"
           },
           "description": "what other people are to them; see person_ties"
+        }
+      }
+    },
+    "person_meeting": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "title": "person_meeting",
+      "description": "A meeting with people you keep, which has not ended.",
+      "type": "object",
+      "required": [
+        "event",
+        "people"
+      ],
+      "properties": {
+        "event": {
+          "type": "object",
+          "description": "see calendar_event"
+        },
+        "people": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "person",
+              "open_tasks"
+            ],
+            "properties": {
+              "person": {
+                "type": "object",
+                "description": "see person"
+              },
+              "open_tasks": {
+                "type": "object",
+                "description": "the open tasks with them, by group: waiting, talk and about"
+              }
+            }
+          }
         }
       }
     },

@@ -3921,6 +3921,8 @@
   "Pending": "Bekliyor",
   "Pending invite links": "Bekleyen davet bağlantıları",
   "People": "Kişiler",
+  "Meeting today": "Bugünkü görüşmeler",
+  "Take notes": "Not al",
   "You’re offline. Connect a phone when you’re back online.": "Çevrimdışısın. Yeniden çevrimiçi olduğunda bir telefon bağla.",
   "Last used {day}": "Son kullanım: {day}",
   "Disconnect {name}": "{name} bağlantısını kes",

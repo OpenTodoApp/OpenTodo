@@ -96,9 +96,18 @@ A person's form holds where they **live** and their **time zone**, which is fill
 
 Above its tasks, Today shows whose birthday or other day it is, and up to three people you have not heard from for longer than their rhythm. Choose a name to open the person, or its check when you have been in touch. **Pause** on their page hides them for as long as you like. Someone new is counted from the day you added them, and nothing is ever sent, to them or to you.
 
+## Before you meet
+
+When a calendar of yours has a meeting today with somebody you keep, Today shows it above the tasks with their face. Choose it to read what is good to know: what to remember about them, a birthday or other day in the next 30 days with your gift ideas, when you were last in touch, the tasks open between you and the newest notes that link to them. With today's events shown in Today, the faces are on the events instead.
+
+- Once the meeting has begun, **Today** beside **In touch** says you met. OpenTodo never does that by itself.
+- **Take notes** starts a note named after the meeting with a link to each person, so it is there the next time you meet.
+
+It works offline and with encryption on, because your device puts it together. In the terminal it is `ot people meetings`.
+
 ## In your calendar
 
-With your calendars in OpenTodo ([calendar sync](calendar-sync.md) or a [subscribed calendar](calendar-feeds.md)), open an event to see the saved people in it, each with the open tasks between you. Their page lists the next meetings with them under **Details**.
+With your calendars in OpenTodo ([calendar sync](calendar-sync.md) or a [subscribed calendar](calendar-feeds.md)), open an event to see the saved people in it, each with the same. Their page lists the next meetings with them under **Details**.
 
 - **An event with guests** shows a person whose email address, or else name or nickname, is among them.
 - **An event without guests** shows a person whose name or nickname is in the title, written the same way: "Lunch with Marco".

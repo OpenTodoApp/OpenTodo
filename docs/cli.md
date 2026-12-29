@@ -473,6 +473,7 @@ ot people tie "Marco Bianchi" Ines sibling                    # Ines is his sibl
 ot people untie "Marco Bianchi" Ines
 ot people same                                                # pairs who may be the same person
 ot people merge "Marta Ferri" 7f3a [--yes]                     # the second becomes part of the first
+ot people meetings [--on tomorrow]                            # who you meet that day, and what is good to know before
 ot people due                                                 # whom it is time to hear from, and the days of the next month
 ot people heard "Marco Bianchi" [--on yesterday]              # you were in touch
 ot people edit "Marco Bianchi" --every month                   # a rhythm of his own; none for never, circles for as his circles
