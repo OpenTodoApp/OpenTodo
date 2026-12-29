@@ -42,6 +42,7 @@ import { openPersonEdit, PersonForm } from './PersonForm'
 import { PersonTies } from './PersonTies'
 import { WaitingOnThem } from '../../lib/waitingOnThem'
 import { usePersons } from './usePeopleModel'
+import { ExceptThem } from './TaskPeople'
 import { beforeWords, dateLabel, dayWords, openTasksWords, ROLE_LABEL, WAY_LABEL, yearsWords } from './words'
 
 const NOTHING = nothingOpen()
@@ -340,9 +341,9 @@ export function PersonPage({ person, open = NOTHING, tasks, ...touch }: CirclePr
       <SegmentedControl label={t('Show')} value={side} onChange={setSide} className="mb-3 w-full @3xl:hidden" options={[{ id: 'open', label: t('Open'), count: openCount(open) || undefined, name: openTasksWords(openCount(open)) }, { id: 'details', label: t('Details') }]} />
       <div className="flex gap-6">
         <div className={`min-w-0 flex-1 @3xl:block ${side === 'open' ? '' : 'hidden'}`}>
-          <ListReorderContext.Provider value={menu}><WaitingOnThem value={short}>
+          <ListReorderContext.Provider value={menu}><WaitingOnThem value={short}><ExceptThem id={person.id}>
             <TaskGroups label={t('Open with {name}', { name: person.name })} groups={groups} tasks={tasks} countLabel={openTasksWords} />
-          </WaitingOnThem></ListReorderContext.Provider>
+          </ExceptThem></WaitingOnThem></ListReorderContext.Provider>
           <LinkedRefs kind="person" id={person.id} hide={dayTasks} />
         </div>
         <aside aria-label={t('Details')} className={`w-full @3xl:block @3xl:w-72 @3xl:shrink-0 @3xl:border-s @3xl:border-soft @3xl:ps-6 ${side === 'details' ? '' : 'hidden'}`}>

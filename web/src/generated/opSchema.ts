@@ -2,7 +2,7 @@
 // Declare a field in internal/sync/ops.go, then run
 // UPDATE_OP_SCHEMA=1 go test ./internal/sync -run TestGeneratedOpSchema
 import type {
-  Attachment, Circle, Comment, CustomTheme, Due, Entity, FieldDef, Form, FormAccent, FormField, FormPresets, Frame, Geo, Goal, GoalLink, GoalMetricEntry, HabitTally, Label, MemoryItem, Note, Objective, OnDropRule, Origin, Person, PersonDate, PersonDetail, PersonLink, PersonTie, PersonWay, Place, Priority, Project, ProjectPrefs, Reminder, ReminderKind, Requester, Resurface, Review, RoutineStep, Rule, RuleActions, RuleCondition, RuleTrigger, Section, Slot, SplitFrom, Task, TaskLocation, ThemeDocument, TimeBlock, TimeEntry, UserPrefs, View,
+  Attachment, Circle, Comment, CustomTheme, Due, Entity, FieldDef, Form, FormAccent, FormField, FormPresets, Frame, Geo, Goal, GoalLink, GoalMetricEntry, HabitTally, Label, MemoryItem, Note, Objective, OnDropRule, Origin, Person, PersonDate, PersonDetail, PersonLink, PersonTie, PersonTouch, PersonWay, Place, Priority, Project, ProjectPrefs, Reminder, ReminderKind, Requester, Resurface, Review, RoutineStep, Rule, RuleActions, RuleCondition, RuleTrigger, Section, Slot, SplitFrom, Task, TaskLocation, ThemeDocument, TimeBlock, TimeEntry, UserPrefs, View,
 } from '../lib/types'
 
 /**
@@ -1896,6 +1896,24 @@ export interface PersonTieFields {
 }
 
 /**
+ * person_touch: a day the user was in touch with a person and, when they say so, how
+ * and what about (OpenSpec change people-history, design D1). Personal. The one of a
+ * calendar meeting has an id derived from the person and the event, so two devices
+ * make the same row, and one that is deleted is not offered again.
+ * A row written before a field existed lacks it, so every field is optional here; the entity type may require it.
+ */
+export interface PersonTouchFields {
+  person_id?: string
+  on?: string | null
+  /** "met", "call" or "message"; "" or any other value says nothing. */
+  how?: string
+  /** One short line. */
+  what?: string
+  created_at?: number
+  deleted_at?: number | null
+}
+
+/**
  * memory: one fact the user told the in-app assistant to remember (OpenSpec
  * change assistant-memory, design D1), such as "Does not work on Fridays".
  * Personal like an objective, with ids unique on the server; sent with every
@@ -2071,6 +2089,9 @@ export const OP_DEFAULTS = {
   person_tie: {
     person_id: '', other_id: '', kind: '', created_at: 0, deleted_at: null,
   } satisfies Omit<PersonTie, 'id' | '_clock'>,
+  person_touch: {
+    person_id: '', on: null, how: '', what: '', created_at: 0, deleted_at: null,
+  } satisfies Omit<PersonTouch, 'id' | '_clock'>,
   memory: {
     text: '', position: 0, created_at: 0, deleted_at: null,
   } satisfies Omit<MemoryItem, 'id' | '_clock'>,
@@ -2107,6 +2128,7 @@ export const OP_CONTENT_FIELDS: Partial<Record<Entity, readonly string[]>> = {
   circle: ['name', 'rule'],
   person_link: ['name'],
   person_tie: ['kind'],
+  person_touch: ['how', 'what'],
   memory: ['text'],
   review: ['tomorrow_note'],
 }

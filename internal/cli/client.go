@@ -125,6 +125,10 @@ type client struct {
 	// mcpDecrypt marks the decrypting bridge's requests (mcp-blocks D4, D6).
 	mcpSession string
 	mcpDecrypt bool
+	// stamp seals the content values of this client's writes; a write it
+	// sealed that is refused with stale_ciphertext is sealed again with a
+	// later stamp and sent once more (e2ee-rollback D3, stamp.go).
+	stamp *stamper
 }
 
 func newClient(base, token string) *client {
@@ -134,6 +138,34 @@ func newClient(base, token string) *client {
 // do performs one request. body is JSON-encoded when non-nil. On 2xx the response
 // body is returned raw. Errors are already mapped to exit codes.
 func (c *client) do(ctx context.Context, method, path string, body any, headers map[string]string) ([]byte, int, error) {
+	out, status, err := c.send(ctx, method, path, body, headers)
+	if status != http.StatusConflict || c.stamp == nil || body == nil {
+		return out, status, err
+	}
+	ee, ok := err.(*exitError)
+	if !ok {
+		return out, status, err
+	}
+	cur, ok := staleCurrentTs(ee.envelope)
+	if !ok {
+		return out, status, err
+	}
+	b, jerr := json.Marshal(body)
+	if jerr != nil {
+		return out, status, err
+	}
+	again, found, serr := c.stamp.reseal(b, cur)
+	if serr != nil {
+		return nil, 0, serr
+	}
+	if !found {
+		return out, status, err
+	}
+	return c.send(ctx, method, path, json.RawMessage(again), headers)
+}
+
+// send is one request of do, without the retry of a stale stamp.
+func (c *client) send(ctx context.Context, method, path string, body any, headers map[string]string) ([]byte, int, error) {
 	if method != http.MethodGet && c.gate != nil {
 		if planned, err := c.gate.beforeWrite(ctx, c, method, path, body, headers); err != nil || planned != nil {
 			return planned, http.StatusOK, err
