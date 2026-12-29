@@ -85,6 +85,8 @@ The cost of rotation: reuse detection is strict, as for the app. A device that d
 
 The token list leaves device tokens out by their grant (`NOT EXISTS` on `device_sign_in_grant.token_id`), since they do not have the `api_token_app` marker. A server downgraded below this change lists such a token as an ordinary one for at most an hour and cannot refresh it.
 
+The list of apps (`your-apps`) ties an entry to the id of the token that added it. A device's access token is replaced every hour, so its entry is tied to the grant instead: `PUT` and `DELETE /api/v1/apps/self` use the grant's id for a device's token, and ending the grant drops the entry. Otherwise a device whose address changes would leave the old entry behind and could not remove it. OpenTodoFamily adds itself to that list.
+
 ### D5. Ending device grants with everything else
 
 `endAppSessionsTx` finds access tokens by their `api_token_app` marker, which device tokens do not have. It therefore also deletes the tokens named by the person's device grants, then the grants. Deactivation in `internal/auth/users.go` already deletes every access token of the account, but names the app grants in a statement of its own, so the device grants need one too. Both stay in the transaction they are in today.
