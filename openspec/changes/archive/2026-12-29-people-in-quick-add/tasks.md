@@ -8,5 +8,5 @@
 
 ## 2. Checks
 
-- [ ] 2.1 Web tests, typecheck and lint, `make openspec-validate`, CI green
-- [ ] 2.2 Open the pull request
+- [x] 2.1 Web tests, typecheck and lint, `make openspec-validate`, CI green
+- [x] 2.2 Open the pull request
