@@ -1,0 +1,1 @@
+- **VoiceOver names the area behind a sheet.** On the iPhone the dimmed area behind a native sheet reads as Dismiss, and is skipped when the sheet cannot be dismissed that way.
