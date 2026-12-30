@@ -43,14 +43,17 @@ export const API = 'https://api.appstoreconnect.apple.com'
 export const APP_GROUP = 'group.app.open-todo'
 /** The app first: its record is the one App Store Connect knows the app by. */
 export const BUNDLE_IDS = [
-  { identifier: 'app.open-todo.ios', name: 'OpenTodo' },
+  // Reminders through the push relay (ios-push-relay D9): only the app itself gets pushes.
+  { identifier: 'app.open-todo.ios', name: 'OpenTodo', capabilities: ['PUSH_NOTIFICATIONS'] },
   { identifier: 'app.open-todo.ios.widget', name: 'OpenTodo Widget' },
   { identifier: 'app.open-todo.ios.share', name: 'OpenTodo Share' },
+  // The notification extension (ios-push-relay D9).
+  { identifier: 'app.open-todo.ios.notify', name: 'OpenTodo Notify' },
   // The Apple Watch app and its complication (watch-companion-ios), inside the iPhone app.
   { identifier: 'app.open-todo.ios.watchkitapp', name: 'OpenTodo Watch' },
   { identifier: 'app.open-todo.ios.watchkitapp.widget', name: 'OpenTodo Watch Widget' },
 ]
-/** What the entitlements of every target need (the .entitlements files in mobile/ios). */
+/** What the entitlements of every target need (the .entitlements files in mobile/ios); a bundle ID's own `capabilities` come on top. */
 export const CAPABILITIES = ['APP_GROUPS']
 export const WHAT_TO_TEST_LIMIT = 4000
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
@@ -191,7 +194,7 @@ export async function register(call, { team = '', log = defaultLog } = {}) {
     const seed = found.attributes?.seedId
     if (team && seed && seed !== team) log('warning', `${b.identifier} has team prefix ${seed}, but APPLE_TEAM_ID is ${team}: the key and the team id belong to different teams`)
     const caps = await call(`reading the capabilities of ${b.identifier}`, 'GET', `/v1/bundleIds/${found.id}/bundleIdCapabilities`)
-    for (const cap of CAPABILITIES) {
+    for (const cap of [...CAPABILITIES, ...(b.capabilities ?? [])]) {
       if ((caps.data ?? []).some((c) => c.attributes?.capabilityType === cap)) continue
       await call(`turning on ${cap} for ${b.identifier}`, 'POST', '/v1/bundleIdCapabilities', {
         data: { type: 'bundleIdCapabilities', attributes: { capabilityType: cap }, relationships: { bundleId: { data: { type: 'bundleIds', id: found.id } } } },
@@ -321,6 +324,7 @@ export async function prepareSigning(call, { dir, team, stamp = String(Date.now(
   mkdirSync(join(dir, 'profiles'), { recursive: true })
   const profiles = {}
   const lacking = []
+  const pushless = []
   for (const b of BUNDLE_IDS) {
     const bundle = await findBundleId(call, b.identifier)
     if (!bundle) throw new Error(`${b.identifier} is not registered: run "iOS register IDs" first`)
@@ -341,6 +345,7 @@ export async function prepareSigning(call, { dir, team, stamp = String(Date.now(
     profiles[b.identifier] = res.data.attributes.uuid
     // The profile's entitlements are a plain XML plist inside the signed envelope.
     if (!content.includes(APP_GROUP)) lacking.push(b.identifier)
+    if (b.capabilities?.includes('PUSH_NOTIFICATIONS') && !/<key>aps-environment<\/key>\s*<string>production<\/string>/.test(content.toString('latin1'))) pushless.push(b.identifier)
   }
   writeFileSync(join(dir, 'ExportOptions.plist'), exportOptions(team, profiles))
   if (lacking.length) {
@@ -348,6 +353,9 @@ export async function prepareSigning(call, { dir, team, stamp = String(Date.now(
       `the profiles of ${lacking.join(', ')} do not carry the App Group ${APP_GROUP}. The API cannot assign one: at developer.apple.com → Identifiers → App Groups ` +
         `register ${APP_GROUP} if it is missing, then on each of those identifiers open App Groups → Configure, tick it and save, and run again`,
     )
+  }
+  if (pushless.length) {
+    throw new Error(`the profile of ${pushless.join(', ')} does not allow push: run "iOS register IDs", which turns on Push Notifications, and run again`)
   }
   return { certificateId: cert.data.id, profiles }
 }
