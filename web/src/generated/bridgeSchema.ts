@@ -477,6 +477,11 @@ export const DEFS: Record<string, Node> = {
         "type": "string",
         "maxLength": 100000,
         "x-since": 6
+      },
+      "rule": {
+        "type": "string",
+        "maxLength": 500,
+        "x-since": 6
       }
     },
     "required": [
