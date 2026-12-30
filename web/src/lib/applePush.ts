@@ -206,7 +206,8 @@ async function remove(): Promise<void> {
 
 /** A due token without a registration here: a reinstall kept it, or the app ended halfway. */
 async function sweep(): Promise<void> {
-  if (state.swept) return
+  // Only the app a person sees: a background run could meet a registration being made there.
+  if (state.swept || !shellVisible()) return
   state.swept = true
   if (parseAppleState(await ask('applePushState'))?.registered) forgetToken()
 }

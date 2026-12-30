@@ -296,15 +296,23 @@ func (s *Server) handleAppleDue(w http.ResponseWriter, r *http.Request) {
 
 // handleAppleDueDelete removes the registration the due token belongs to.
 func (s *Server) handleAppleDueDelete(w http.ResponseWriter, r *http.Request) {
-	d := s.appleDueDevice(w, r)
-	if d == nil {
+	if s.appleDueDevice(w, r) == nil {
 		return
 	}
-	if err := s.set.Apple.Delete(r.Context(), d.UserID, d.ID); err != nil && !errors.Is(err, push.ErrNotFound) {
+	if err := s.set.Apple.DeleteByDueToken(r.Context(), dueToken(r)); err != nil {
 		s.internal(w, err)
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// dueToken is the due token a request carries; "" without one.
+func dueToken(r *http.Request) string {
+	tok, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
+	if !ok {
+		return ""
+	}
+	return strings.TrimSpace(tok)
 }
 
 // appleDueDevice resolves the due token of a request; nil when it was refused
@@ -320,12 +328,12 @@ func (s *Server) appleDueDevice(w http.ResponseWriter, r *http.Request) *push.Ap
 		}
 		writeError(w, http.StatusUnauthorized, "unauthorized", msg)
 	}
-	tok, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
-	if !ok {
+	tok := dueToken(r)
+	if tok == "" {
 		miss("a device due token is required")
 		return nil
 	}
-	d, err := s.set.Apple.DeviceForDueToken(r.Context(), strings.TrimSpace(tok))
+	d, err := s.set.Apple.DeviceForDueToken(r.Context(), tok)
 	if errors.Is(err, push.ErrUnknownDueToken) {
 		miss("unknown device due token")
 		return nil

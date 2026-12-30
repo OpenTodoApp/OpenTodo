@@ -79,6 +79,8 @@ enum DueReminders {
         /// `opentodo.reminder.<id>` of each reminder it shows.
         let reminders: Set<String>
         let date: Date
+        /// The time (ms) of each reminder's firing, for those the relay brought.
+        var firings: [String: Int64] = [:]
     }
 
     static func request(_ delivery: DueDelivery) -> URLRequest? {
@@ -91,7 +93,7 @@ enum DueReminders {
     }
 
     /// Tells the server to drop the registration the token belongs to. Nobody waits for the
-    /// answer: a phone that is offline is dropped once Apple says it takes no more pushes.
+    /// answer: from an offline phone it is lost, and the registration ends when Apple refuses it or its handle expires.
     static func goodbye(_ delivery: DueDelivery, configuration: URLSessionConfiguration = .ephemeral) {
         guard var request = request(delivery) else { return }
         request.httpMethod = "DELETE"
@@ -154,7 +156,7 @@ enum DueReminders {
         guard let first = due.first else { return content }
         guard due.count == 1 else {
             content.body = String(localized: "Reminders due: \(due.count)")
-            content.userInfo = ["due": due.map(\.id)]
+            content.userInfo = ["due": due.map(\.id), "times": due.map { Int64($0.fireAt) }]
             return content
         }
         if let title = first.title, !title.isEmpty {
@@ -175,7 +177,17 @@ enum DueReminders {
     }
 
     static func shown(_ notification: UNNotification) -> Shown {
-        Shown(identifier: notification.request.identifier, reminders: reminders(of: notification.request), date: notification.date)
+        Shown(identifier: notification.request.identifier, reminders: reminders(of: notification.request), date: notification.date,
+              firings: firings(of: notification.request))
+    }
+
+    /// Which firing of each reminder a pushed request shows.
+    static func firings(of request: UNNotificationRequest) -> [String: Int64] {
+        let carried = request.content.userInfo
+        guard !request.identifier.hasPrefix(identifierPrefix) else { return [:] }
+        if let id = carried["reminder"] as? String, let at = carried["at"] as? NSNumber { return [identifierPrefix + id: at.int64Value] }
+        guard let ids = carried["due"] as? [String], let times = carried["times"] as? [NSNumber] else { return [:] }
+        return Dictionary(zip(ids.map { identifierPrefix + $0 }, times.map(\.int64Value)), uniquingKeysWith: { a, _ in a })
     }
 
     /// Takes the phone's own notifications for these reminders away, so each shows once.

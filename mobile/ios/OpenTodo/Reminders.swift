@@ -173,11 +173,8 @@ final class Reminders {
                 if shown { continue }
                 trigger = UNTimeIntervalNotificationTrigger(timeInterval: 1, repeats: false)
             } else {
-                // One the relay brought up to a minute early already showed.
-                let early = delivered.contains {
-                    !$0.identifier.hasPrefix(Self.identifierPrefix) && $0.reminders.contains(identifier) && fireDate.timeIntervalSince($0.date) < DueReminders.sameFiring
-                }
-                if early { continue }
+                // This very firing already came through the relay, up to a minute early.
+                if delivered.contains(where: { $0.firings[identifier] == Int64(reminder.fireAt) }) { continue }
                 // fire_at is an instant: the components carry the zone they were read in, so a
                 // change of time zone before it fires does not move it (#3706).
                 var when = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: fireDate)

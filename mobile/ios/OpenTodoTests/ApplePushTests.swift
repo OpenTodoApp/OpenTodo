@@ -325,6 +325,10 @@ final class NotifyTests: XCTestCase {
         let both = DueReminders.content([a, b])
         let group = DueReminders.reminders(of: UNNotificationRequest(identifier: "apple", content: both, trigger: nil))
         XCTAssertEqual(group, ["opentodo.reminder.a", "opentodo.reminder.b"])
+        // It also knows which firing, so a reminder moved to a later time still rings.
+        XCTAssertEqual(DueReminders.firings(of: UNNotificationRequest(identifier: "apple", content: both, trigger: nil)),
+                       ["opentodo.reminder.a": 1_000_000, "opentodo.reminder.b": 1_120_000])
+        XCTAssertEqual(DueReminders.firings(of: UNNotificationRequest(identifier: "apple", content: DueReminders.content([a]), trigger: nil)), ["opentodo.reminder.a": 1_000_000])
         let c = DueReminders.Reminder(id: "c", taskId: "t", fireAt: 1_120_000)
         XCTAssertEqual(DueReminders.fresh([a, b, c], shown: [.init(identifier: "apple", reminders: group, date: Date(timeIntervalSince1970: 1100))]), [c])
         // An earlier firing of the same reminder is another one.
