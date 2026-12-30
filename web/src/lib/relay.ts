@@ -66,7 +66,8 @@ export interface RecentCall {
 
 interface Usage { hourStart: number; hour: number; dayStart: number; day: number }
 
-export interface RelayItem { entity: string; id: string; field: string; value: string }
+/** `after` (encrypt only): the field's current timestamp; the stamp goes past it (e2ee-rollback D3). */
+export interface RelayItem { entity: string; id: string; field: string; value: string; after?: number }
 /** The agent call a request serves, as the server describes it (relay-request-transparency D1). */
 interface RelayCallInfo { tool: string; token?: string; args?: string; write: boolean }
 interface RelayRequest { op: 'decrypt' | 'encrypt'; items: RelayItem[]; call: RelayCallInfo; deadline: number }
@@ -217,8 +218,9 @@ async function answerCall(req: RelayRequest, items: RelayItem[], note: (o: Recen
     try {
       results.push({ value: op === 'decrypt'
         ? await decryptValue(key, it.entity, it.id, it.field, it.value)
-        // The server stores a v2 value at its stamp (e2ee-rollback D3): this device's clock.
-        : await sealText(key, it.entity as Entity, it.id, it.field, it.value, hlcNow()) })
+        // The server stores a v2 value at its stamp (e2ee-rollback D3): this device's clock,
+        // past `after` when the server asks again because the field changed meanwhile.
+        : await sealText(key, it.entity as Entity, it.id, it.field, it.value, Math.max(hlcNow(), (typeof it.after === 'number' ? it.after : 0) + 1)) })
     } catch {
       results.push({ error: op === 'decrypt' ? 'decrypt_failed' : 'encrypt_failed' })
     }
