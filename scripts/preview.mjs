@@ -38,7 +38,7 @@ server.proc.on('exit', (code) => { if (code) { console.error(`the server exited 
 // One signed-in session for every screenshot context.
 const browser = await launch(await loadPlaywright())
 const ctx = await browser.newContext()
-const r = await ctx.request.post(`${base}/api/v1/auth/login`, { headers: { Origin: base }, data: { email: sample.email, password: sample.password } })
+const r = await ctx.request.post(`${base}/api/v1/auth/login`, { headers: { Origin: base }, data: { email: sample.email, password: sample.phrase } })
 if (!r.ok()) throw new Error(`signing in as ${sample.email}: ${r.status()} ${await r.text()}`)
 const storageState = await ctx.storageState()
 await browser.close()
@@ -59,7 +59,7 @@ writeFileSync('preview/state.json', JSON.stringify(state, null, 2))
 
 console.log(`
 OpenTodo preview: ${base}
-  sign in as ${sample.email} or ${sample.memberEmail}, password "${sample.password}"
+  sign in as ${sample.email} or ${sample.memberEmail}, password "${sample.phrase}"
   data: ${dir}${keep ? '' : ' (a temporary directory)'}
   screenshots: make shots SCREENS=today,inbox   (screen names: make shots LIST=1)
 Ctrl+C stops it.`)

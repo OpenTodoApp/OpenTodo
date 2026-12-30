@@ -32,12 +32,13 @@ const (
 )
 
 type summary struct {
-	Email       string            `json:"email"`
-	MemberEmail string            `json:"memberEmail"`
-	Password    string            `json:"password"`
-	Owner       string            `json:"owner"`
-	Member      string            `json:"member"`
-	IDs         map[string]string `json:"ids"`
+	Email       string `json:"email"`
+	MemberEmail string `json:"memberEmail"`
+	// Phrase is the fixed, public sign-in of both sample people.
+	Phrase string            `json:"phrase"`
+	Owner  string            `json:"owner"`
+	Member string            `json:"member"`
+	IDs    map[string]string `json:"ids"`
 }
 
 func main() {
@@ -105,7 +106,7 @@ func run(ctx context.Context, dataDir string, now time.Time) (summary, error) {
 	if err != nil {
 		return summary{}, err
 	}
-	return summary{Email: Email, MemberEmail: MemberEmail, Password: Password, Owner: owner.ID, Member: member.ID, IDs: ids}, nil
+	return summary{Email: Email, MemberEmail: MemberEmail, Phrase: Password, Owner: owner.ID, Member: member.ID, IDs: ids}, nil
 }
 
 func fail(err error) {
