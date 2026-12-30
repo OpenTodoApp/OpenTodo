@@ -35,13 +35,14 @@ xcrun simctl list devices available | grep -E 'iPhone|iPad' | sed 's/^ */  /' | 
 
 say "Tools"
 need() { command -v "$1" >/dev/null 2>&1; }
+[ -x /opt/homebrew/bin/brew ] && eval "$(/opt/homebrew/bin/brew shellenv)"
 if ! need brew && { ! need go || ! need node || ! need jq; }; then
   echo "Installing Homebrew (for Go, Node and jq)."
   NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
   eval "$(/opt/homebrew/bin/brew shellenv)"
 fi
 need go || brew install go
-need node || brew install node@22 && brew link --overwrite node@22 2>/dev/null || true
+if ! need node; then brew install node@22 && brew link --overwrite node@22; fi
 need jq || brew install jq
 go version; node --version; jq --version
 
