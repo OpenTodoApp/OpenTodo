@@ -3,6 +3,10 @@
 //
 //   SET=pr               a set of screens instead of SCREENS: pr, the core screens a pull request
 //                        attaches before and after
+//   SET=docs             the user guide's pictures (docs/images) and F-Droid's (stores), from the
+//                        sample account on throwaway servers of its own (scripts/shots/docs.mjs;
+//                        OPENTODO_BIN, default bin/opentodo; ONLY=name,name for a subset); no preview needed
+//   SET=stores           F-Droid's phone screenshots only (fastlane/…/phoneScreenshots)
 //   SCREENS=today,inbox:task-detail,/settings/you
 //       a layout-check screen name (scripts/ux-audit/layout-screens.mjs), a screen and one
 //       of its overlays as screen:overlay, or any path of the app
@@ -17,6 +21,15 @@ import { mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { loadPlaywright } from './lib/harness.mjs'
 import { OVERLAYS, chooseLayout, openScreen, screens } from './ux-audit/layout-screens.mjs'
+
+// The docs and stores sets start their own servers with the sample account (demo sandbox), so they
+// run without a preview. The stores set is the docs scenes F-Droid shows.
+if (process.env.SET === 'docs' || process.env.SET === 'stores') {
+  const { spawnSync } = await import('node:child_process')
+  const only = process.env.ONLY ?? (process.env.SET === 'stores' ? 'store-today,store-upcoming-dark,store-menu' : '')
+  const run = spawnSync(process.execPath, ['scripts/shots/docs.mjs', ...(only ? [only] : [])], { stdio: 'inherit' })
+  process.exit(run.status ?? 1)
+}
 
 let state
 try { state = JSON.parse(readFileSync('preview/state.json', 'utf8')) } catch {

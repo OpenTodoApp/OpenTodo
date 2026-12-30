@@ -163,7 +163,8 @@ safe-area-check: build
 ## that keeps running; sign in as alex@example.com. `make shots` photographs its screens:
 ## SCREENS=today,inbox:task-detail,/settings/you WIDTHS=1280,390 THEMES=light,dark, into
 ## shots/; LIST=1 names the screens; SET=pr the core screens a pull request attaches
-## before and after. Needs Playwright with Chromium.
+## before and after; SET=docs the user guide's pictures and SET=stores F-Droid's (servers of
+## their own, no preview; `make docs-screenshots` builds first). Needs Playwright with Chromium.
 preview: build
 	node scripts/preview.mjs
 
@@ -364,7 +365,7 @@ HASH := \#
 DOCS_VERSION := $(shell sed -n 's/^$(HASH)$(HASH) \[\([0-9][0-9.]*\)\].*/\1/p' CHANGELOG.md | head -1)
 docs-screenshots: web
 	CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X main.version=$(DOCS_VERSION)" -o bin/opentodo-docs ./cmd/opentodo
-	OPENTODO_BIN=bin/opentodo-docs node scripts/docs-screenshots.mjs
+	SET=docs OPENTODO_BIN=bin/opentodo-docs node scripts/shot.mjs
 	$(MAKE) docs
 
 ## Site bundle (site-bundle): docs site, screenshots, tokens, icons, changelog and

@@ -3,8 +3,10 @@
 // and F-Droid's phone screenshots (fastlane/metadata/android/en-US/images/
 // phoneScreenshots/<n>.png, one theme each).
 //
-//   make docs-screenshots            builds the app, then runs this script
-//   node scripts/docs-screenshots.mjs [only,names]
+//   make docs-screenshots            builds the app, then takes the docs set
+//   make shots SET=docs              (SET=stores: F-Droid's only; ONLY=name,name: a subset)
+//
+// Not run on its own: `scripts/shot.mjs` is the one screenshot command (one-sample-account).
 //
 // It starts two throwaway servers from bin/opentodo: a demo instance
 // (OPENTODO_DEMO=true; one sandbox with the sample data, the banner hidden) for
@@ -21,13 +23,13 @@ const { chromium } = await import('playwright').catch(async () => {
 })
 import { spawn } from 'node:child_process'
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs'
-import { writeIfChanged } from './same-image.mjs'
+import { writeIfChanged } from '../same-image.mjs'
 import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { startFakeLLM } from './fake-llm.mjs'
-import { chooseProjectLayout, setListColumns } from './lib/harness.mjs'
-import { allFeaturesOn } from './lib/features.mjs'
+import { startFakeLLM } from '../fake-llm.mjs'
+import { chooseProjectLayout, setListColumns } from '../lib/harness.mjs'
+import { allFeaturesOn } from '../lib/features.mjs'
 
 const OUT = 'docs/images'
 let eisenhowerPath = null
