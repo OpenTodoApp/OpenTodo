@@ -105,17 +105,23 @@ public struct ShellIntentResult: Codable, Equatable, Sendable, ContractValidatin
     public var status: ShellIntentStatus
     public var undo: String?
     public var message: String?
+    /// `project` `create`: the new project's route, which the shell opens (native-projects D3).
+    public var route: String?
 
-    public init(status: ShellIntentStatus, undo: String? = nil, message: String? = nil) {
+    public init(status: ShellIntentStatus, undo: String? = nil, message: String? = nil, route: String? = nil) {
         self.status = status
         self.undo = undo
         self.message = message
+        self.route = route
     }
 
     /// The limits Codable does not check: lengths, patterns, item counts and constants.
     public func validate() throws {
         if let v = undo {
             guard v.utf16.count <= 100 else { throw ContractError.invalid("ShellIntentResult.undo") }
+        }
+        if let v = route {
+            guard v.utf16.count <= 2000 else { throw ContractError.invalid("ShellIntentResult.route") }
         }
     }
 }
@@ -447,7 +453,7 @@ public enum ShellSheet: String, Codable, CaseIterable, Sendable {
 
 /// The `task` intent's arguments, prepared by the view for each action a surface offers (native-today-android D1): the surface sends them as they are.
 public struct ShellTaskIntent: Codable, Equatable, Sendable, ContractValidating {
-    /// What the intent does, each through the function the web app's own row or menu calls: `complete` or `reopen`, `reschedule` (to `date`) or `clear-date`, `priority`, `delete`, `reorder` among the section's rows (`before`/`after`), `fold` a section open or folded (`section`, `open`, `route`), `fold-row` a row's subtasks (`ids`, `open`), `layout` a project's layout (`layout`, `route`), `events` shows (`open` true) or hides the calendar events of the list `view` names (`today`, `upcoming`), `sheet` (open a web sheet over the native screen), `duplicate`, `swipe-today`, `swipe-tomorrow` and `swipe-next-week` (relative to the day of the gesture), or open one of the web list's menus over the native screen (native-list-menus): `menu` the page's menu, `section-menu` the menu of the section `section` names, `add-section` the name field of a new section in the project `section` names. A string, not a closed list, so a later action in a view does not refuse the view: a shell sends it back as it came, and the web app answers `invalid` to one it does not know.
+    /// What the intent does, each through the function the web app's own row or menu calls: `complete` or `reopen`, `reschedule` (to `date`) or `clear-date`, `priority`, `delete`, `reorder` among the section's rows (`before`/`after`), `fold` a section open or folded (`section`, `open`, `route`), `fold-row` a row's subtasks (`ids`, `open`), `layout` a project's layout (`layout`, `route`), `events` shows (`open` true) or hides the calendar events of the list `view` names (`today`, `upcoming`), `sheet` (open a web sheet over the native screen), `duplicate`, `swipe-today`, `swipe-tomorrow` and `swipe-next-week` (relative to the day of the gesture), or open one of the web list's menus over the native screen (native-list-menus): `menu` the page's menu, `section-menu` the menu of the section `section` names, `add-section` the name field of a new section in the project `section` names; on the task page (native-task-page D2) `notes` writes the notes, `add-subtask` adds a subtask named `title` under the task, and `page` opens the task's web page at `route`. A string, not a closed list, so a later action in a view does not refuse the view: a shell sends it back as it came, and the web app answers `invalid` to one it does not know.
     public var action: String
     /// The tasks the action is for. `reorder`: the dragged row, or with `list-select` every ticked task carried with it, in the order the list showed them (native-list-select); `sheet` `select`: the tasks ticked in the web list's selection.
     public var ids: [String]
@@ -459,7 +465,7 @@ public struct ShellTaskIntent: Codable, Equatable, Sendable, ContractValidating 
     public var section: String?
     /// `fold`: true opens the section, false folds it.
     public var open: Bool?
-    /// `fold` and `reorder`: the list's route, as the `list` view's subscribe gave it (absent: Today).
+    /// `fold` and `reorder`: the list's route, as the `list` view's subscribe gave it (absent: Today); `page`: the web page to open.
     public var route: String?
     /// `reorder`: the row now above it (above the ticked rows carried with it), absent at the top.
     public var before: String?
@@ -470,10 +476,12 @@ public struct ShellTaskIntent: Codable, Equatable, Sendable, ContractValidating 
     public var view: String?
     /// `layout`: the layout to save (`board`, `timeline`, `calendar`) for the project `route` names.
     public var layout: String?
-    /// `rename`: the task's new title (native-task-sheet D2).
+    /// `rename`: the task's new title (native-task-sheet D2); `add-subtask`: the new subtask's title (native-task-page D2).
     public var title: String?
+    /// `notes`: the task's notes as plain text, written as the task page's plain field writes them (native-task-page D2).
+    public var notes: String?
 
-    public init(action: String, ids: [String], date: String? = nil, priority: Int? = nil, section: String? = nil, open: Bool? = nil, route: String? = nil, before: String? = nil, after: String? = nil, sheet: ShellSheet? = nil, view: String? = nil, layout: String? = nil, title: String? = nil) {
+    public init(action: String, ids: [String], date: String? = nil, priority: Int? = nil, section: String? = nil, open: Bool? = nil, route: String? = nil, before: String? = nil, after: String? = nil, sheet: ShellSheet? = nil, view: String? = nil, layout: String? = nil, title: String? = nil, notes: String? = nil) {
         self.action = action
         self.ids = ids
         self.date = date
@@ -487,6 +495,7 @@ public struct ShellTaskIntent: Codable, Equatable, Sendable, ContractValidating 
         self.view = view
         self.layout = layout
         self.title = title
+        self.notes = notes
     }
 
     enum CodingKeys: String, CodingKey {
@@ -503,6 +512,7 @@ public struct ShellTaskIntent: Codable, Equatable, Sendable, ContractValidating 
         case view
         case layout
         case title
+        case notes
     }
 
     public init(from decoder: Decoder) throws {
@@ -520,6 +530,7 @@ public struct ShellTaskIntent: Codable, Equatable, Sendable, ContractValidating 
         view = try values.decodeIfPresent(String.self, forKey: .view)
         layout = try values.decodeIfPresent(String.self, forKey: .layout)
         title = try values.decodeIfPresent(String.self, forKey: .title)
+        notes = try values.decodeIfPresent(String.self, forKey: .notes)
     }
 
     /// The limits Codable does not check: lengths, patterns, item counts and constants.
@@ -555,6 +566,9 @@ public struct ShellTaskIntent: Codable, Equatable, Sendable, ContractValidating 
         if let v = title {
             guard v.utf16.count >= 1 else { throw ContractError.invalid("ShellTaskIntent.title") }
             guard v.utf16.count <= 2000 else { throw ContractError.invalid("ShellTaskIntent.title") }
+        }
+        if let v = notes {
+            guard v.utf16.count <= 100000 else { throw ContractError.invalid("ShellTaskIntent.notes") }
         }
     }
 }
@@ -1143,8 +1157,15 @@ public struct ShellListView: Codable, Equatable, Sendable, ContractValidating {
     /// A project's colour, for the dot before its title (native-lists-polish D3).
     public var mark: String?
     public var select: ShellListSelect?
+    /// The Projects tab (native-projects D1): each top-level project as a card, only on `/projects` in a shell that lists `projects-native`; such a list has no sections.
+    public var projects: [ShellProjectCard]?
+    /// The Projects tab's places above its cards: Notes, Habits and Calendar while their feature is on (native-projects D1).
+    public var places: [ShellListPlace]?
+    public var create: ShellProjectCreate?
+    /// The Projects tab's header menu (native-projects D2): From a template…, Archived projects.
+    public var projectMenu: [ShellProjectAction]?
 
-    public init(view: String, title: String, subtitle: String? = nil, menu: [ShellRowAction], tiles: [ShellListTile], cards: [ShellListCard], sections: [ShellListSection], empty: ShellListEmpty? = nil, words: ShellListWords, locked: Bool, hue: String? = nil, strip: [ShellListStripDay]? = nil, native: Bool? = nil, primary: ShellListButton? = nil, mark: String? = nil, select: ShellListSelect? = nil) {
+    public init(view: String, title: String, subtitle: String? = nil, menu: [ShellRowAction], tiles: [ShellListTile], cards: [ShellListCard], sections: [ShellListSection], empty: ShellListEmpty? = nil, words: ShellListWords, locked: Bool, hue: String? = nil, strip: [ShellListStripDay]? = nil, native: Bool? = nil, primary: ShellListButton? = nil, mark: String? = nil, select: ShellListSelect? = nil, projects: [ShellProjectCard]? = nil, places: [ShellListPlace]? = nil, create: ShellProjectCreate? = nil, projectMenu: [ShellProjectAction]? = nil) {
         self.view = view
         self.title = title
         self.subtitle = subtitle
@@ -1161,6 +1182,10 @@ public struct ShellListView: Codable, Equatable, Sendable, ContractValidating {
         self.primary = primary
         self.mark = mark
         self.select = select
+        self.projects = projects
+        self.places = places
+        self.create = create
+        self.projectMenu = projectMenu
     }
 
     /// The limits Codable does not check: lengths, patterns, item counts and constants.
@@ -1207,6 +1232,27 @@ public struct ShellListView: Codable, Equatable, Sendable, ContractValidating {
         }
         if let v = select {
             try v.validate()
+        }
+        if let v = projects {
+            guard v.count <= 500 else { throw ContractError.invalid("ShellListView.projects") }
+            for item in v {
+                try item.validate()
+            }
+        }
+        if let v = places {
+            guard v.count <= 6 else { throw ContractError.invalid("ShellListView.places") }
+            for item in v {
+                try item.validate()
+            }
+        }
+        if let v = create {
+            try v.validate()
+        }
+        if let v = projectMenu {
+            guard v.count <= 8 else { throw ContractError.invalid("ShellListView.projectMenu") }
+            for item in v {
+                try item.validate()
+            }
         }
     }
 }
@@ -2027,6 +2073,353 @@ public struct ShellTaskSheet: Codable, Equatable, Sendable, ContractValidating {
         }
         guard rows.count <= 6 else { throw ContractError.invalid("ShellTaskSheet.rows") }
         for item in rows {
+            try item.validate()
+        }
+        try words.validate()
+    }
+}
+
+/// The `project` intent's arguments (native-projects D2): `create` a project named `name`, `favourite` it (`on`) or `archive` it (`id`), or open a web part of the Projects page over the native screen: `template` (From a template…), `archived` (Archived projects). A string, not a closed list: the web app answers `invalid` to one it does not know.
+public struct ShellProjectIntent: Codable, Equatable, Sendable, ContractValidating {
+    public var action: String
+    public var id: String?
+    public var name: String?
+    public var on: Bool?
+
+    public init(action: String, id: String? = nil, name: String? = nil, on: Bool? = nil) {
+        self.action = action
+        self.id = id
+        self.name = name
+        self.on = on
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard action.utf16.count >= 1 else { throw ContractError.invalid("ShellProjectIntent.action") }
+        guard action.utf16.count <= 40 else { throw ContractError.invalid("ShellProjectIntent.action") }
+        if let v = id {
+            guard v.utf16.count <= 200 else { throw ContractError.invalid("ShellProjectIntent.id") }
+        }
+        if let v = name {
+            guard v.utf16.count <= 500 else { throw ContractError.invalid("ShellProjectIntent.name") }
+        }
+    }
+}
+
+/// An action of a project card's hold menu or of the Projects header's menu: its words, its icon from the web app's set and the `project` intent it sends.
+public struct ShellProjectAction: Codable, Equatable, Sendable, ContractValidating {
+    public var id: String
+    public var label: String
+    public var icon: String?
+    public var destructive: Bool?
+    public var project: ShellProjectIntent
+
+    public init(id: String, label: String, icon: String? = nil, destructive: Bool? = nil, project: ShellProjectIntent) {
+        self.id = id
+        self.label = label
+        self.icon = icon
+        self.destructive = destructive
+        self.project = project
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard id.utf16.count >= 1 else { throw ContractError.invalid("ShellProjectAction.id") }
+        guard id.utf16.count <= 60 else { throw ContractError.invalid("ShellProjectAction.id") }
+        guard label.utf16.count <= 200 else { throw ContractError.invalid("ShellProjectAction.label") }
+        if let v = icon {
+            guard v.utf16.count <= 60 else { throw ContractError.invalid("ShellProjectAction.icon") }
+        }
+        try project.validate()
+    }
+}
+
+/// A top-level project on the native Projects tab (native-projects D1), as the phone's web page draws it: its colour, its name, its count ("2 of 9", or "5 open tasks" for an area or a reusable list), its progress (`done` of `total`, absent for those two), its next open task, whether it is a favourite, the route it opens and its hold menu.
+public struct ShellProjectCard: Codable, Equatable, Sendable, ContractValidating {
+    public var id: String
+    public var name: String
+    public var mark: String?
+    public var count: String?
+    public var done: Int?
+    public var total: Int?
+    public var next: String?
+    public var favourite: Bool?
+    public var route: String
+    public var a11y: String
+    public var menu: [ShellProjectAction]
+
+    public init(id: String, name: String, mark: String? = nil, count: String? = nil, done: Int? = nil, total: Int? = nil, next: String? = nil, favourite: Bool? = nil, route: String, a11y: String, menu: [ShellProjectAction]) {
+        self.id = id
+        self.name = name
+        self.mark = mark
+        self.count = count
+        self.done = done
+        self.total = total
+        self.next = next
+        self.favourite = favourite
+        self.route = route
+        self.a11y = a11y
+        self.menu = menu
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard id.utf16.count >= 1 else { throw ContractError.invalid("ShellProjectCard.id") }
+        guard id.utf16.count <= 200 else { throw ContractError.invalid("ShellProjectCard.id") }
+        guard name.utf16.count <= 500 else { throw ContractError.invalid("ShellProjectCard.name") }
+        if let v = mark {
+            guard v.range(of: "^#[0-9a-fA-F]{6}$", options: .regularExpression) != nil else { throw ContractError.invalid("ShellProjectCard.mark") }
+        }
+        if let v = count {
+            guard v.utf16.count <= 100 else { throw ContractError.invalid("ShellProjectCard.count") }
+        }
+        if let v = next {
+            guard v.utf16.count <= 2000 else { throw ContractError.invalid("ShellProjectCard.next") }
+        }
+        guard route.utf16.count >= 1 else { throw ContractError.invalid("ShellProjectCard.route") }
+        guard route.utf16.count <= 2000 else { throw ContractError.invalid("ShellProjectCard.route") }
+        guard a11y.utf16.count <= 1000 else { throw ContractError.invalid("ShellProjectCard.a11y") }
+        guard menu.count <= 8 else { throw ContractError.invalid("ShellProjectCard.menu") }
+        for item in menu {
+            try item.validate()
+        }
+    }
+}
+
+/// A place the Projects tab opens above its cards (Notes, Habits, Calendar): its words, its icon from the web app's set and its route.
+public struct ShellListPlace: Codable, Equatable, Sendable, ContractValidating {
+    public var id: String
+    public var label: String
+    public var icon: String?
+    public var route: String
+
+    public init(id: String, label: String, icon: String? = nil, route: String) {
+        self.id = id
+        self.label = label
+        self.icon = icon
+        self.route = route
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard id.utf16.count >= 1 else { throw ContractError.invalid("ShellListPlace.id") }
+        guard id.utf16.count <= 60 else { throw ContractError.invalid("ShellListPlace.id") }
+        guard label.utf16.count <= 200 else { throw ContractError.invalid("ShellListPlace.label") }
+        if let v = icon {
+            guard v.utf16.count <= 60 else { throw ContractError.invalid("ShellListPlace.icon") }
+        }
+        guard route.utf16.count >= 1 else { throw ContractError.invalid("ShellListPlace.route") }
+        guard route.utf16.count <= 2000 else { throw ContractError.invalid("ShellListPlace.route") }
+    }
+}
+
+/// New project on the Projects tab (native-projects D3): the button's words and the native name prompt's title, field, confirm and cancel. Its confirm sends `project` `create` with the name.
+public struct ShellProjectCreate: Codable, Equatable, Sendable, ContractValidating {
+    public var label: String
+    public var title: String
+    public var field: String
+    public var confirm: String
+    public var cancel: String
+
+    public init(label: String, title: String, field: String, confirm: String, cancel: String) {
+        self.label = label
+        self.title = title
+        self.field = field
+        self.confirm = confirm
+        self.cancel = cancel
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard label.utf16.count <= 200 else { throw ContractError.invalid("ShellProjectCreate.label") }
+        guard title.utf16.count <= 200 else { throw ContractError.invalid("ShellProjectCreate.title") }
+        guard field.utf16.count <= 200 else { throw ContractError.invalid("ShellProjectCreate.field") }
+        guard confirm.utf16.count <= 100 else { throw ContractError.invalid("ShellProjectCreate.confirm") }
+        guard cancel.utf16.count <= 100 else { throw ContractError.invalid("ShellProjectCreate.cancel") }
+    }
+}
+
+/// A label of the native task page, drawn as a chip: its name and colour.
+public struct ShellTaskLabel: Codable, Equatable, Sendable, ContractValidating {
+    public var name: String
+    public var color: String?
+
+    public init(name: String, color: String? = nil) {
+        self.name = name
+        self.color = color
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard name.utf16.count <= 300 else { throw ContractError.invalid("ShellTaskLabel.name") }
+        if let v = color {
+            guard v.range(of: "^#[0-9a-fA-F]{6}$", options: .regularExpression) != nil else { throw ContractError.invalid("ShellTaskLabel.color") }
+        }
+    }
+}
+
+/// A subtask on the native task page: its title, whether it is done, its page's route and the `task` intent its circle sends (`complete` or `reopen`; absent when it may not change).
+public struct ShellTaskSubtask: Codable, Equatable, Sendable, ContractValidating {
+    public var id: String
+    public var title: String
+    public var done: Bool
+    public var route: String
+    public var toggle: ShellTaskIntent?
+
+    public init(id: String, title: String, done: Bool, route: String, toggle: ShellTaskIntent? = nil) {
+        self.id = id
+        self.title = title
+        self.done = done
+        self.route = route
+        self.toggle = toggle
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard id.utf16.count >= 1 else { throw ContractError.invalid("ShellTaskSubtask.id") }
+        guard id.utf16.count <= 200 else { throw ContractError.invalid("ShellTaskSubtask.id") }
+        guard title.utf16.count <= 2000 else { throw ContractError.invalid("ShellTaskSubtask.title") }
+        guard route.utf16.count <= 2000 else { throw ContractError.invalid("ShellTaskSubtask.route") }
+        if let v = toggle {
+            try v.validate()
+        }
+    }
+}
+
+/// The native task page's own words, in the person's language; `progress` is the subtasks' count ("1 of 3"); `undo` the toast's button; `complete` and `reopen` the circles' names.
+public struct ShellTaskPageWords: Codable, Equatable, Sendable, ContractValidating {
+    public var back: String
+    public var title: String
+    public var notes: String
+    public var schedule: String
+    public var details: String
+    public var subtasks: String
+    public var progress: String?
+    public var addSubtask: String
+    public var done: String
+    public var menu: String
+    public var when: String
+    public var undo: String
+    public var complete: String
+    public var reopen: String
+
+    public init(back: String, title: String, notes: String, schedule: String, details: String, subtasks: String, progress: String? = nil, addSubtask: String, done: String, menu: String, when: String, undo: String, complete: String, reopen: String) {
+        self.back = back
+        self.title = title
+        self.notes = notes
+        self.schedule = schedule
+        self.details = details
+        self.subtasks = subtasks
+        self.progress = progress
+        self.addSubtask = addSubtask
+        self.done = done
+        self.menu = menu
+        self.when = when
+        self.undo = undo
+        self.complete = complete
+        self.reopen = reopen
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard back.utf16.count <= 200 else { throw ContractError.invalid("ShellTaskPageWords.back") }
+        guard title.utf16.count <= 200 else { throw ContractError.invalid("ShellTaskPageWords.title") }
+        guard notes.utf16.count <= 200 else { throw ContractError.invalid("ShellTaskPageWords.notes") }
+        guard schedule.utf16.count <= 200 else { throw ContractError.invalid("ShellTaskPageWords.schedule") }
+        guard details.utf16.count <= 200 else { throw ContractError.invalid("ShellTaskPageWords.details") }
+        guard subtasks.utf16.count <= 200 else { throw ContractError.invalid("ShellTaskPageWords.subtasks") }
+        if let v = progress {
+            guard v.utf16.count <= 100 else { throw ContractError.invalid("ShellTaskPageWords.progress") }
+        }
+        guard addSubtask.utf16.count <= 200 else { throw ContractError.invalid("ShellTaskPageWords.addSubtask") }
+        guard done.utf16.count <= 200 else { throw ContractError.invalid("ShellTaskPageWords.done") }
+        guard menu.utf16.count <= 200 else { throw ContractError.invalid("ShellTaskPageWords.menu") }
+        guard when.utf16.count <= 200 else { throw ContractError.invalid("ShellTaskPageWords.when") }
+        guard undo.utf16.count <= 200 else { throw ContractError.invalid("ShellTaskPageWords.undo") }
+        guard complete.utf16.count <= 200 else { throw ContractError.invalid("ShellTaskPageWords.complete") }
+        guard reopen.utf16.count <= 200 else { throw ContractError.invalid("ShellTaskPageWords.reopen") }
+    }
+}
+
+/// The native task page on a phone (native-task-page D1), opened from the quick sheet's Open details: the title, done and priority, the notes (`notesNative` false: notes with drawings, tables or pictures, which open the web page to be edited), When with its picks and Choose…, the rows of Schedule (reminder, repeat) and Details (project, priority, labels, with `labels` as chips), the subtasks, the rows that open the web page (attachments, activity and comments, all details), the menu and the task page's route. `readOnly`: nothing changes.
+public struct ShellTaskPage: Codable, Equatable, Sendable, ContractValidating {
+    public var id: String
+    public var title: String
+    public var done: Bool
+    public var priority: Int?
+    public var readOnly: Bool?
+    public var route: String
+    public var notes: String
+    public var notesNative: Bool
+    public var when: String
+    public var picks: [ShellRowAction]
+    public var choose: ShellRowAction?
+    public var schedule: [ShellTaskSheetRow]
+    public var details: [ShellTaskSheetRow]
+    public var labels: [ShellTaskLabel]
+    public var subtasks: [ShellTaskSubtask]
+    public var more: [ShellTaskSheetRow]
+    public var menu: [ShellRowAction]
+    public var words: ShellTaskPageWords
+
+    public init(id: String, title: String, done: Bool, priority: Int? = nil, readOnly: Bool? = nil, route: String, notes: String, notesNative: Bool, when: String, picks: [ShellRowAction], choose: ShellRowAction? = nil, schedule: [ShellTaskSheetRow], details: [ShellTaskSheetRow], labels: [ShellTaskLabel], subtasks: [ShellTaskSubtask], more: [ShellTaskSheetRow], menu: [ShellRowAction], words: ShellTaskPageWords) {
+        self.id = id
+        self.title = title
+        self.done = done
+        self.priority = priority
+        self.readOnly = readOnly
+        self.route = route
+        self.notes = notes
+        self.notesNative = notesNative
+        self.when = when
+        self.picks = picks
+        self.choose = choose
+        self.schedule = schedule
+        self.details = details
+        self.labels = labels
+        self.subtasks = subtasks
+        self.more = more
+        self.menu = menu
+        self.words = words
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard id.utf16.count >= 1 else { throw ContractError.invalid("ShellTaskPage.id") }
+        guard id.utf16.count <= 200 else { throw ContractError.invalid("ShellTaskPage.id") }
+        guard title.utf16.count <= 2000 else { throw ContractError.invalid("ShellTaskPage.title") }
+        guard route.utf16.count <= 2000 else { throw ContractError.invalid("ShellTaskPage.route") }
+        guard notes.utf16.count <= 100000 else { throw ContractError.invalid("ShellTaskPage.notes") }
+        guard when.utf16.count <= 300 else { throw ContractError.invalid("ShellTaskPage.when") }
+        guard picks.count <= 6 else { throw ContractError.invalid("ShellTaskPage.picks") }
+        for item in picks {
+            try item.validate()
+        }
+        if let v = choose {
+            try v.validate()
+        }
+        guard schedule.count <= 6 else { throw ContractError.invalid("ShellTaskPage.schedule") }
+        for item in schedule {
+            try item.validate()
+        }
+        guard details.count <= 8 else { throw ContractError.invalid("ShellTaskPage.details") }
+        for item in details {
+            try item.validate()
+        }
+        guard labels.count <= 30 else { throw ContractError.invalid("ShellTaskPage.labels") }
+        for item in labels {
+            try item.validate()
+        }
+        guard subtasks.count <= 200 else { throw ContractError.invalid("ShellTaskPage.subtasks") }
+        for item in subtasks {
+            try item.validate()
+        }
+        guard more.count <= 6 else { throw ContractError.invalid("ShellTaskPage.more") }
+        for item in more {
+            try item.validate()
+        }
+        guard menu.count <= 12 else { throw ContractError.invalid("ShellTaskPage.menu") }
+        for item in menu {
             try item.validate()
         }
         try words.validate()

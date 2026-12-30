@@ -40,6 +40,8 @@ import { SECTION_PAGE } from '../app/surfaces/listParts'
 import { listView, notNative, type ListInput } from '../app/surfaces/listView'
 import { quickAddPreview } from '../app/surfaces/quickAddView'
 import { taskSheetView } from '../app/surfaces/taskSheetView'
+import { taskPageView } from '../app/surfaces/taskPageView'
+import { projectsView } from '../app/surfaces/projectsView'
 import { sidebarView, type SidebarInput } from '../app/surfaces/sidebarView'
 import { findTasks } from '../app/surfaces/findQuery'
 import { buildProjectTree } from './projects'
@@ -894,6 +896,43 @@ function taskSheetFixtures(): Record<string, unknown> {
   }
 }
 
+/** The `task-page` view (native-task-page D1): the native task page, editable and read-only. */
+function taskPageFixtures(): Record<string, unknown> {
+  const home = { id: 'home', name: 'Home', color: 'blue', position: 0, archived: false, parent_id: null, created_at: 1, deleted_at: null } as unknown as Project
+  const dateTime = resolveDateTime({ date_format: 'iso', time_format: '24h', week_start: 'mon' })
+  const one = { id: 't-quotes', title: 'Get three quotes', description: 'Ask Marco **first**.', project_id: 'home', parent_id: null, priority: 2, due: { date: '2026-10-23' }, labels: ['l-calls'], completed_at: null, deleted_at: null } as unknown as Task
+  const labels = [{ id: 'l-calls', name: 'calls', color: '#16a34a' }] as unknown as Label[]
+  const sub = (id: string, title: string, done: boolean) => ({ id, title, parent_id: one.id, priority: 4, completed_at: done ? 1 : null, deleted_at: null }) as unknown as Task
+  const subtasks = [sub('s-call', 'Call the first', true), sub('s-compare', 'Compare prices', false)]
+  const entry = (description: string, readOnly: boolean) => ({
+    description: `The task-page view (native-task-page D1): ${description}`,
+    view: 'task-page',
+    args: JSON.stringify({ id: one.id }),
+    data: JSON.stringify(taskPageView(one, { today: TODAY, dateTime, project: home, readOnly, labels, subtasks, reminders: 1, comments: 2, attachments: 0 })),
+  })
+  return {
+    'task-page.json': entry('a task due tomorrow in Home, priority 2, a label, notes in plain Markdown, one reminder, two subtasks (one done) and two comments.', false),
+    'task-page-read-only.json': entry('the same task in a project shared read-only: values, no picks, no circles, only More.', true),
+  }
+}
+
+/** The Projects tab as a native list (native-projects D1): cards, places, New project and the menu. */
+function projectsFixtures(): Record<string, unknown> {
+  const project = (id: string, name: string, extra: Partial<Project> = {}) => ({ id, name, color: '#2563eb', parent_id: null, position: 1, archived: false, deleted_at: null, ...extra }) as unknown as Project
+  const projects = [project('home', 'Zuhause'), project('kitchen', 'Küche', { parent_id: 'home' }), project('shop', 'Groceries', { position: 2, color: null } as unknown as Partial<Project>)]
+  const rows = [task('quotes', { title: 'Get three quotes', project_id: 'kitchen', due: { date: TODAY } }), task('paint', { title: 'Paint', project_id: 'home' })]
+  const summaries = new Map([['home', { open: 7, done: 2 }], ['shop', { open: 5, done: 0, area: true }]])
+  const v = projectsView({ projects, tasks: rows, summaries, favourite: (id) => id === 'home', places: [{ id: 'notes', label: 'Notes', icon: 'notebook-pen', route: { view: 'notes' } }] })
+  return {
+    'list-projects.json': {
+      description: 'The list view on /projects (native-projects D1): two top-level projects as cards (one pinned, with its progress and next task; one an area with its open count), Notes as a place, New project and the header menu. No sections.',
+      view: 'list',
+      data: JSON.stringify(v),
+      expect: { projects: (v.projects ?? []).map((c) => ({ id: c.id, name: c.name, count: c.count ?? null, next: c.next ?? null, favourite: c.favourite ?? false, route: c.route, menu: c.menu.map((m) => m.project.action) })), places: (v.places ?? []).map((p) => p.route), create: v.create?.label ?? null, menu: (v.projectMenu ?? []).map((m) => m.project.action) },
+    },
+  }
+}
+
 /** The `quick-add` view (native-quick-add D1): a line's preview as the native sheet draws it. */
 function quickAddFixtures(): Record<string, unknown> {
   const projects = [{ id: 'home', name: 'Home', color: '#2563eb' }, { id: 'work', name: 'Work' }]
@@ -1077,7 +1116,7 @@ afterEach(() => {
 describe('Android bridge fixtures', () => {
   it('are current (mobile/contract/fixtures)', async () => {
     const want: Record<string, string> = { 'app-lock.json': text(await appLockCalls()), 'actions.json': text(actions()), 'external-links.json': text(externalLinks()), 'app-links.json': text(appLinks()), 'system-bars.json': text(systemBars()), 'save-file.json': text(saveFileCalls()), 'haptics.json': text(haptics()), 'capabilities.json': text(capabilities()), 'pull.json': text(pull()), 'painted.json': text(painted()), 'push-bridge.json': text(pushBridge()), 'apple-push-bridge.json': text(applePushBridge()), 'scroll-top.json': text(scrollTop()), 'root-back.json': text(rootBack()), 'quick-add-notification.json': text(quickAdd()), 'capture-queue.json': text(await captureQueue()), 'add-to-phone.json': text(await addToPhoneCalls()) }
-    for (const [name, f] of Object.entries({ ...fixtures(), ...focusFixtures(), ...countsFixtures(), ...todayFixtures(), ...listFixtures(), ...quickAddFixtures(), ...taskSheetFixtures(), ...sidebarFixtures(), ...findFixtures(), ...channelFixtures(), ...themeFixtures() })) want[name] = text(f)
+    for (const [name, f] of Object.entries({ ...fixtures(), ...focusFixtures(), ...countsFixtures(), ...todayFixtures(), ...listFixtures(), ...quickAddFixtures(), ...taskSheetFixtures(), ...taskPageFixtures(), ...projectsFixtures(), ...sidebarFixtures(), ...findFixtures(), ...channelFixtures(), ...themeFixtures() })) want[name] = text(f)
     if (update) {
       mkdirSync(dir, { recursive: true })
       for (const [name, body] of Object.entries(want)) writeFileSync(path.join(dir, name), body)
@@ -1145,6 +1184,11 @@ describe('Android bridge fixtures', () => {
       expect(validate('ShellTaskSheet', JSON.parse(f.data)), name).toBeNull()
       expect(validate('ShellTaskRef', JSON.parse(f.args)), name).toBeNull()
     }
+    for (const [name, f] of Object.entries(taskPageFixtures()) as [string, { data: string; args: string }][]) {
+      expect(validate('ShellTaskPage', JSON.parse(f.data)), name).toBeNull()
+      expect(validate('ShellTaskRef', JSON.parse(f.args)), name).toBeNull()
+    }
+    for (const [name, f] of Object.entries(projectsFixtures()) as [string, { data: string }][]) expect(validate('ShellListView', JSON.parse(f.data)), name).toBeNull()
     const ch = channelFixtures()
     const known = (code: unknown) => validate('ShellChannelErrorCode', code) === null
     for (const { message } of (ch['channel-messages.json'] as { messages: { message: string }[] }).messages) {

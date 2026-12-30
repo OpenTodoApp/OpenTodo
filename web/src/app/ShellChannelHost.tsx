@@ -7,7 +7,7 @@
 // `today` view, while a surface subscribes, and the `task` and `undo` intents. Loaded lazily
 // by ShellChannelGate, only in a shell that opens the channel.
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import type { ShellCounts, ShellFindQuery, ShellFrame, ShellListView, ShellNavigate, ShellQuickAdd, ShellQuickAddLine, ShellBarIcon, ShellBarPress, ShellShortcut, ShellSidebarView, ShellTabPress, ShellTaskIntent, ShellTaskSheet, ShellUndo } from '../generated/bridge'
+import type { ShellCounts, ShellFindQuery, ShellFrame, ShellListView, ShellNavigate, ShellQuickAdd, ShellQuickAddLine, ShellBarIcon, ShellBarPress, ShellShortcut, ShellSidebarView, ShellTabPress, ShellProjectIntent, ShellTaskIntent, ShellTaskPage, ShellTaskSheet, ShellUndo } from '../generated/bridge'
 import { lazy } from '../lib/lazy'
 import { quickScheduleUndoable } from './undoable'
 import { appearanceNow, effectiveSide, onAppearanceApplied, tabBarDestinations } from '../lib/appearance'
@@ -24,6 +24,8 @@ import type { ListFeed } from './surfaces/ListViewHost'
 import type { SidebarFeed } from './surfaces/SidebarViewHost'
 import type { QuickAddFeed } from './surfaces/QuickAddHost'
 import type { TaskSheetFeed } from './surfaces/TaskSheetHost'
+import type { TaskPageFeed } from './surfaces/TaskPageHost'
+import { isNativeProjects } from './surfaces/projectsRoute'
 import { findTasks } from './surfaces/findQuery'
 import { switchWorkspace, workspaceOfSwitchPath } from './workspaceNav'
 import { useOverlayDepth } from '../ui'
@@ -124,6 +126,7 @@ const ListViewHost = lazy(() => import('./surfaces/ListViewHost'))
 const QuickAddHost = lazy(() => import('./surfaces/QuickAddHost'))
 const SidebarViewHost = lazy(() => import('./surfaces/SidebarViewHost'))
 const TaskSheetHost = lazy(() => import('./surfaces/TaskSheetHost'))
+const TaskPageHost = lazy(() => import('./surfaces/TaskPageHost'))
 const NO_TASKS: readonly Task[] = []
 
 /** A project's layout from a native list's menu (native-lists-polish D5), saved as the web menu saves it. */
@@ -220,6 +223,9 @@ export default function ShellChannelHost() {
   // The iPhone's quick task sheets (native-task-sheet D1): a TaskSheetHost while one is open.
   const [taskSheets] = useState<TaskSheetFeed>(() => ({ subs: new Set(), added: () => {} }))
   const [taskSheetWanted, setTaskSheetWanted] = useState(false)
+  // The iPhone's native task pages (native-task-page D1): a TaskPageHost while one is open.
+  const [taskPages] = useState<TaskPageFeed>(() => ({ subs: new Set(), changed: () => {} }))
+  const [taskPageWanted, setTaskPageWanted] = useState(false)
   const live = useLiveTasks()
   const liveRef = useRef(live)
   liveRef.current = live
@@ -283,6 +289,9 @@ export default function ShellChannelHost() {
         if (taskSheets.subs.size === 0) setTaskSheetWanted(false)
       }
     })
+    serveTaskPages(ch, taskPages, setTaskPageWanted)
+    // The native Projects tab's actions (native-projects D2, D3).
+    ch.intent('project', (args) => import('./surfaces/projectIntent').then((m) => m.runProjectIntent(args as unknown as ShellProjectIntent)))
     // Siri's task intents (app-intents-engine D1): the open tasks a query names, from the local rows, at once.
     ch.view('find', (emit, args) => {
       const enc = encryptionSnapshot()
@@ -301,7 +310,7 @@ export default function ShellChannelHost() {
     const reorder = (route: string, id: string, above?: string, below?: string, section?: string) => lists.get(route)?.reorder(id, above, below, section) ?? Promise.resolve(null)
     const gather = (route: string, ids: readonly string[], above?: string, below?: string, section?: string) => lists.get(route)?.gather(ids, above, below, section) ?? Promise.resolve(null)
     const step = (route: string | undefined, id: string, by: -1 | 1) => (route === undefined ? today : lists.get(route))?.step(id, by) ?? Promise.resolve(null)
-    const ctx = { tasks: () => liveRef.current ?? NO_TASKS, dayOrder: () => today.dayOrder, reorder, gather, step, quickSchedule: quickScheduleUndoable, todayMove: (...a: Parameters<TodayFeed['move']>) => today.move(...a), rowMenu: (id: string) => requestRowMenu(id), openSheet, fold, foldRow: (id: string, open: boolean) => toggleCollapsed(id, !open), layout: saveLayout }
+    const ctx = { tasks: () => liveRef.current ?? NO_TASKS, dayOrder: () => today.dayOrder, reorder, gather, step, quickSchedule: quickScheduleUndoable, todayMove: (...a: Parameters<TodayFeed['move']>) => today.move(...a), rowMenu: (id: string) => requestRowMenu(id), openSheet, openPage: (path: string) => navigate(parseRoute(path)), fold, foldRow: (id: string, open: boolean) => toggleCollapsed(id, !open), layout: saveLayout }
     ch.intent('task', (args) => import('../lib/intents/tasks').then((m) => m.runTaskIntent(args as unknown as ShellTaskIntent, ctx)))
     ch.intent('undo', (args) => import('../lib/intents/tasks').then((m) => m.runUndo(args as unknown as ShellUndo)))
     // A native list's pull (native-today-android): the sync the web list's pull runs; the answer once it ends.
@@ -326,7 +335,7 @@ export default function ShellChannelHost() {
       ch.event('signed-out')
       resetShellChannel()
     }
-  }, [today, lists, quickAdd, sidebar, taskSheets])
+  }, [today, lists, quickAdd, sidebar, taskSheets, taskPages])
 
   useEffect(() => {
     const s = latest.current
@@ -379,7 +388,7 @@ export default function ShellChannelHost() {
   const projectId = route.view === 'project' ? route.id : null
   const layout = useProjectLayoutRead(projectId)
   const layoutKnown = !projectId || layout?.projectId === projectId
-  const isList = route.view === 'inbox' || route.view === 'upcoming' || route.view === 'label' || (!!projectId && layoutKnown && layout?.mode === 'list')
+  const isList = isNativeProjects(route) || route.view === 'inbox' || route.view === 'upcoming' || route.view === 'label' || (!!projectId && layoutKnown && layout?.mode === 'list')
   // What a launch opens, asked again at each route (a start view changed in Settings is seen at the next one).
   const launch = useRef<string | 'last' | null>(null)
   // The route's last `navigated`, sent again when the answer comes after it and changes the flag
@@ -432,9 +441,25 @@ export default function ShellChannelHost() {
       {quickAddWanted && <Suspense fallback={null}><QuickAddHost feed={quickAdd} /></Suspense>}
       {sidebarWanted && <Suspense fallback={null}><SidebarViewHost feed={sidebar} /></Suspense>}
       {taskSheetWanted && <Suspense fallback={null}><TaskSheetHost feed={taskSheets} /></Suspense>}
+      {taskPageWanted && <Suspense fallback={null}><TaskPageHost feed={taskPages} /></Suspense>}
       {listRoutes.map((r) => { const feed = lists.get(r); return feed && <Suspense key={r} fallback={null}><ListViewHost route={r} feed={feed} /></Suspense> })}
     </>
   )
+}
+
+/** The `task-page` view (native-task-page D1): one subscriber per open page, a TaskPageHost while any is. */
+function serveTaskPages(ch: ShellChannel, feed: TaskPageFeed, wanted: (on: boolean) => void): void {
+  ch.view('task-page', (emit, args, fail) => {
+    const sub = { id: typeof args?.id === 'string' ? args.id : '', emit: emit as unknown as (view: ShellTaskPage) => void, fail: fail ?? (() => {}) }
+    feed.subs.add(sub)
+    wanted(true)
+    feed.changed()
+    return () => {
+      feed.subs.delete(sub)
+      feed.changed()
+      if (feed.subs.size === 0) wanted(false)
+    }
+  })
 }
 
 /**

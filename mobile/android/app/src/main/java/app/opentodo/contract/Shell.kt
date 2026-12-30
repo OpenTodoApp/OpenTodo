@@ -45,6 +45,7 @@ enum class ShellCapability(val wire: String) {
     ADD_TILE("add-tile"),
     ADD_WIDGET("add-widget"),
     APPLE_PUSH("apple-push"),
+    PROJECTS_NATIVE("projects-native"),
     ;
 
     companion object {
