@@ -212,9 +212,14 @@ SET=docs ONLY=name,name OPENTODO_BIN=bin/opentodo node scripts/shot.mjs   # a su
 SET=stores OPENTODO_BIN=bin/opentodo node scripts/shot.mjs                   # F-Droid's
 ```
 
-## `screenshots.mjs`
+## `shots/site.mjs` (`make shots SET=site`)
 
-Seeds a fresh server with realistic demo data (three accounts, shared projects, sections, subtasks, comments, reminders, saved views, settings) and captures the website's screenshots (`docs/screenshots/site/*.webp`, shipped in the site bundle as `shots/`), keeping any that look the same as before (`scripts/same-image.mjs`). Run it against an **empty** data directory; the website, now in [its own repository](https://github.com/OpenTodoApp/OpenTodoWebsite), gets them through the site bundle.
+Captures the website's screenshots (`docs/screenshots/site/*.webp`, shipped in the site bundle as `shots/`) from the sample account: `cmd/sampleseed` writes Alex Demo and Sam Rivera into a fresh data directory, a throwaway server from `bin/opentodo` (`OPENTODO_BIN`) runs on it, and the script adds only the server settings the pictures show (CalDAV, webhooks, tokens, backups). The browser's clock is 08:40 UTC on the server's today. A shot that looks the same as the file already there is not rewritten (`scripts/same-image.mjs`). Run it through `scripts/shot.mjs`, never on its own; the website, in [its own repository](https://github.com/OpenTodoApp/OpenTodoWebsite), gets the pictures through the site bundle.
+
+```bash
+make build && make shots SET=site
+SET=site ONLY=today,board make shots   # a subset
+```
 
 ## `release-notes.sh`
 

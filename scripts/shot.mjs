@@ -7,6 +7,8 @@
 //                        sample account on throwaway servers of its own (scripts/shots/docs.mjs;
 //                        OPENTODO_BIN, default bin/opentodo; ONLY=name,name for a subset); no preview needed
 //   SET=stores           F-Droid's phone screenshots only (fastlane/…/phoneScreenshots)
+//   SET=site             the website's product pictures (docs/screenshots/site), from the sample
+//                        account on a throwaway server of its own (scripts/shots/site.mjs; ONLY=…)
 //   SCREENS=today,inbox:task-detail,/settings/you
 //       a layout-check screen name (scripts/ux-audit/layout-screens.mjs), a screen and one
 //       of its overlays as screen:overlay, or any path of the app
@@ -22,8 +24,13 @@ import { join } from 'node:path'
 import { loadPlaywright } from './lib/harness.mjs'
 import { OVERLAYS, chooseLayout, openScreen, screens } from './ux-audit/layout-screens.mjs'
 
-// The docs and stores sets start their own servers with the sample account (demo sandbox), so they
-// run without a preview. The stores set is the docs scenes F-Droid shows.
+// The docs, stores and site sets start their own servers with the sample account, so they run
+// without a preview. The stores set is the docs scenes F-Droid shows.
+if (process.env.SET === 'site') {
+  const { spawnSync } = await import('node:child_process')
+  const run = spawnSync(process.execPath, ['scripts/shots/site.mjs'], { stdio: 'inherit' })
+  process.exit(run.status ?? 1)
+}
 if (process.env.SET === 'docs' || process.env.SET === 'stores') {
   const { spawnSync } = await import('node:child_process')
   const only = process.env.ONLY ?? (process.env.SET === 'stores' ? 'store-today,store-upcoming-dark,store-menu' : '')

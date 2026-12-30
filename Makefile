@@ -163,8 +163,8 @@ safe-area-check: build
 ## that keeps running; sign in as alex@example.com. `make shots` photographs its screens:
 ## SCREENS=today,inbox:task-detail,/settings/you WIDTHS=1280,390 THEMES=light,dark, into
 ## shots/; LIST=1 names the screens; SET=pr the core screens a pull request attaches
-## before and after; SET=docs the user guide's pictures and SET=stores F-Droid's (servers of
-## their own, no preview; `make docs-screenshots` builds first). Needs Playwright with Chromium.
+## before and after; SET=docs the user guide's pictures, SET=stores F-Droid's and SET=site the
+## website's (servers of their own, no preview; `make docs-screenshots` builds first). Needs Playwright with Chromium.
 preview: build
 	node scripts/preview.mjs
 

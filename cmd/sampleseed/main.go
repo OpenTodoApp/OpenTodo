@@ -5,7 +5,7 @@
 // `make preview` runs it before it starts the server. It writes the ids of the
 // named entities as JSON. It is a development tool and never part of the server.
 //
-//	go run ./cmd/sampleseed -data /tmp/preview [-summary out.json]
+//	go run ./cmd/sampleseed -data /tmp/preview [-summary out.json] [-now 2026-12-30T08:40:00Z]
 package main
 
 import (
@@ -44,6 +44,7 @@ type summary struct {
 func main() {
 	data := flag.String("data", "", "empty data directory to create the account in (required)")
 	out := flag.String("summary", "", "where to write the ids as JSON (default <data>/sample.json)")
+	at := flag.String("now", "", "date the data from this RFC 3339 moment instead of the clock (not in the future: the server clamps later ops)")
 	flag.Parse()
 	if *data == "" {
 		flag.Usage()
@@ -52,7 +53,18 @@ func main() {
 	if err := os.MkdirAll(*data, 0o700); err != nil {
 		fail(err)
 	}
-	s, err := run(context.Background(), *data, time.Now())
+	now := time.Now()
+	if *at != "" {
+		t, err := time.Parse(time.RFC3339, *at)
+		if err != nil {
+			fail(err)
+		}
+		if t.After(now) {
+			fail(errors.New("-now is in the future"))
+		}
+		now = t
+	}
+	s, err := run(context.Background(), *data, now)
 	if err != nil {
 		fail(err)
 	}

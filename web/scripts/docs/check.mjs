@@ -251,7 +251,7 @@ export async function runChecks(repoRoot) {
 
   // Every screenshot the site bundle names exists (site-bundle 2.3), so a release
   // never ships a website without its images.
-  for (const path of missingScreenshots(repoRoot)) out.push(`${path}: named by the site bundle but missing; run scripts/screenshots.mjs`)
+  for (const path of missingScreenshots(repoRoot)) out.push(`${path}: named by the site bundle but missing; run make shots SET=site`)
 
   // Generated files are up to date.
   // The docs website is built, not committed (site-bundle D6), and neither is the
