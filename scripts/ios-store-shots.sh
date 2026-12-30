@@ -16,7 +16,7 @@ trap stop_server EXIT
 start_server() {
   stop_server
   data=$(mktemp -d "$work/data.XXXX")
-  OPENTODO_DEMO=true OPENTODO_ADDR=127.0.0.1:$port OPENTODO_DATA_DIR=$data OPENTODO_BASE_URL=$base bin/opentodo >> "$out/logs/server.log" 2>&1 &
+  OPENTODO_LOG_LEVEL=debug OPENTODO_DEMO=true OPENTODO_ADDR=127.0.0.1:$port OPENTODO_DATA_DIR=$data OPENTODO_BASE_URL=$base bin/opentodo >> "$out/logs/server.log" 2>&1 &
   server=$!
   i=0; until curl -fs "$base/healthz" > /dev/null; do i=$((i + 1)); [ $i -lt 100 ] || { echo "the server did not start"; exit 1; }; sleep 0.2; done
 }
@@ -36,6 +36,7 @@ go() { cmd "open:$1"; }
 # Clicks the demo button, the start guide's Skip all and the reminder cards' Dismiss, every 400 ms.
 AUTO='(()=>{const c=()=>{for(const b of document.querySelectorAll("button")){const t=(b.textContent||"").trim();if(/^Try the demo/.test(t)||t==="Skip all"||t==="Dismiss")b.click()}};c();if(!window.__shot)window.__shot=setInterval(c,400)})()'
 PROJECT='fetch("/api/v1/projects").then(r=>r.json()).then(j=>{const p=j.projects.find(p=>p.name==="Home renovation");if(p)location.href="/project/"+p.id})'
+PROBE='(()=>{const i=new Image();i.src="http://127.0.0.1:18090/p?"+encodeURIComponent(location.href+" | "+document.readyState+" | "+document.title+" | "+(document.body?document.body.innerText.slice(0,80).replace(/\s+/g," "):"no body"))})()'
 TASK='fetch("/api/v1/tasks").then(r=>r.json()).then(j=>{const t=j.tasks.find(t=>t.title==="Get three quotes for the kitchen");if(t)location.href="/task/"+t.id})'
 
 shot() {
@@ -72,7 +73,7 @@ while IFS='|' read -r label name appearance display <&3; do
   xcrun simctl bootstatus "$udid" -b > /dev/null
   xcrun simctl ui "$udid" appearance "$appearance"
   xcrun simctl status_bar "$udid" override --time 9:41 --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100 || true
-  if [ -n "$display" ] && [ "$display" != both ]; then
+  if [ -n "$display" ] && [ "$display" != both ] && [ "$display" != web ]; then
     xcrun simctl io "$udid" enumerate 2>&1 | grep -i -E "lcd|power|display" | head -12 || true
     other=1; [ "$display" = 1 ] && other=3
     xcrun simctl io "$udid" screenConfig --display="$other" power off || true
@@ -81,10 +82,14 @@ while IFS='|' read -r label name appearance display <&3; do
   sleep 20
   xcrun simctl install "$udid" "$app"
   start_server
-  xcrun simctl launch "$udid" "$bundle" -OPENTODO_RESET -OPENTODO_SERVER "$base" ${LAUNCH_EXTRA:-} || echo "  launch failed"
+  extra=${LAUNCH_EXTRA:-}; if [ "$display" = web ]; then extra="$extra -frame.nativeScreens NO"; display=; fi
+  xcrun simctl launch "$udid" "$bundle" -OPENTODO_RESET -OPENTODO_SERVER "$base" $extra || echo "  launch failed"
+  ( cd "$work" && python3 -m http.server 18090 --bind 127.0.0.1 > "$out/logs/$label-probe.log" 2>&1 ) & probe=$!
   sleep 30
+  js "$PROBE"
   js "$AUTO"
   shot 00-signin 20
+  js "$PROBE"
   sleep 60
   js "$AUTO"; sleep 20
   apid=$(pgrep -f 'OpenTodo.app/OpenTodo$' | head -1); echo "  app pid $apid"
@@ -92,17 +97,11 @@ while IFS='|' read -r label name appearance display <&3; do
   ps -o pid,stat,%cpu,command -p "$apid" 2>/dev/null || true
   for wp in $(pgrep -f 'com.apple.WebKit.WebContent' ); do ps -o pid,%cpu,command -p $wp | tail -1; done
   go /projects; shot 01-projects 30
+  js "$PROBE"
   go /today; shot 02-today 30
-  ( cd "$work" && python3 -m http.server 18090 --bind 127.0.0.1 > "$out/logs/$label-probe.log" 2>&1 ) & probe=$!
-  sleep 2
-  xcrun simctl openurl "$udid" "http://127.0.0.1:18090/?from=safari" || echo "  openurl failed"
-  sleep 40
-  xcrun simctl io "$udid" screenshot --display=1 "$out/screenshots/$label-outer-09-safari.png" 2>/dev/null || xcrun simctl io "$udid" screenshot "$out/screenshots/$label-09-safari.png"
   kill $probe 2>/dev/null || true
-  echo "  safari probe requests: $(grep -c 'GET /' "$out/logs/$label-probe.log")"
-  echo "  app requests to the server: $(grep -c . "$out/logs/server.log")"
-  xcrun simctl spawn "$udid" log show --last 15m --style compact --predicate 'process BEGINSWITH "com.apple.WebKit" OR eventMessage CONTAINS[c] "GPUProcess" OR eventMessage CONTAINS[c] "WebContent"' > "$out/logs/$label-webkit.log" 2>&1 || true
-  echo "  webkit log lines: $(wc -l < "$out/logs/$label-webkit.log")"
+  echo "  probe hits:"; grep "GET /p?" "$out/logs/$label-probe.log" || echo "  (none)"
+  echo "  server requests: $(grep -c "msg=http" "$out/logs/server.log")"; grep "msg=http" "$out/logs/server.log" | head -15
   xcrun simctl spawn "$udid" log show --last 15m --style compact --predicate 'process == "OpenTodo" AND (messageType == error OR messageType == fault OR eventMessage CONTAINS[c] "hang" OR eventMessage CONTAINS[c] "js")' > "$out/logs/$label-device.log" 2>&1 || true
   xcrun simctl spawn "$udid" log show --last 15m --style compact --predicate 'eventMessage CONTAINS[c] "OpenTodo" AND (messageType == error OR messageType == fault)' > "$out/logs/$label-system.log" 2>&1 || true
   xcrun simctl terminate "$udid" "$bundle" || true

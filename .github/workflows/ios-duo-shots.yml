@@ -11,12 +11,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: after
+          - name: probe
             frame: ''
-            runs: "duo-272|iPhone Duo|dark|both;duo-271|iPhone Duo@iOS-27-1|dark|both"
-          - name: before
-            frame: main
-            runs: "iphone-272|iPhone 17 Pro,iPhone 17,iPhone 16 Pro|dark|"
+            runs: "iphone-native|iPhone 17 Pro,iPhone 17,iPhone 16 Pro|dark|;iphone-web|iPhone 17 Pro,iPhone 17,iPhone 16 Pro|dark|web"
     runs-on: xcode-27
     timeout-minutes: 75
     steps:
