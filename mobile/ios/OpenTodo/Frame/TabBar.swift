@@ -136,19 +136,21 @@ enum FrameBar {
 }
 
 /// Where the bar stands in its host: at the foot. On the side (duo-side-bar) its strip is the
-/// system's own column beside the status bar's items, which is all safe area: the host lays the
-/// bar out in what is left (nothing, at the column's leading edge), so the bar is moved by half
-/// the safe area on each side to the middle of the whole strip (`ignoresSafeArea` cannot widen a
-/// parent that the hosting view keeps inside the safe area; iPhone Duo simulator, iOS 27.3).
+/// system's own column beside the status bar's items, which is all safe area: the host offers
+/// the bar only what is left (nothing, at the column's leading edge), and `ignoresSafeArea`
+/// cannot widen that. So the bar is given the whole strip's width and moved back over the safe
+/// area on its leading side (iPhone Duo simulator, iOS 27.3).
 struct FrameBarPlacement: ViewModifier {
     @ObservedObject var ui: FrameUi
 
     func body(content: Content) -> some View {
         GeometryReader { geo in
-            let shift = ui.side.vertical ? (geo.safeAreaInsets.trailing - geo.safeAreaInsets.leading) / 2 : 0
+            let vertical = ui.side.vertical
+            let lead = vertical ? geo.safeAreaInsets.leading : 0
+            let width = geo.size.width + (vertical ? geo.safeAreaInsets.leading + geo.safeAreaInsets.trailing : 0)
             content
-                .frame(width: geo.size.width, height: geo.size.height, alignment: .bottom)
-                .offset(x: shift)
+                .frame(width: width, height: geo.size.height, alignment: .bottom)
+                .offset(x: -lead)
         }
         .ignoresSafeArea(.keyboard)
     }
