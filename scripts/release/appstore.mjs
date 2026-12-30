@@ -55,6 +55,16 @@ export const BUNDLE_IDS = [
 ]
 /** What the entitlements of every target need (the .entitlements files in mobile/ios); a bundle ID's own `capabilities` come on top. */
 export const CAPABILITIES = ['APP_GROUPS']
+/**
+ * The bundle IDs the checkout at `root` builds, each with the capabilities its entitlements ask
+ * for: these scripts also sign older tags, which have fewer targets and no push.
+ */
+export function bundlesOf(root) {
+  const ios = join(root, 'mobile', 'ios')
+  const built = new Set([...readFileSync(join(ios, 'project.yml'), 'utf8').matchAll(/^\s+PRODUCT_BUNDLE_IDENTIFIER: (\S+)\s*$/gm)].map((m) => m[1]))
+  const push = readFileSync(join(ios, 'OpenTodo', 'OpenTodo.entitlements'), 'utf8').includes('<key>aps-environment</key>')
+  return BUNDLE_IDS.filter((b) => built.has(b.identifier)).map((b) => ({ ...b, capabilities: b.capabilities?.filter((c) => c !== 'PUSH_NOTIFICATIONS' || push) }))
+}
 export const WHAT_TO_TEST_LIMIT = 4000
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 
@@ -279,11 +289,18 @@ function writeState(dir, state) {
 /** Tries for a new certificate after retiring one, and the base pause between them. */
 export const CERT_RETRIES = 6
 export const CERT_RETRY_SECONDS = 20
-export async function prepareSigning(call, { dir, team, stamp = String(Date.now()), log = defaultLog, wait = sleep }) {
+export async function prepareSigning(call, { dir, team, bundles = BUNDLE_IDS, stamp = String(Date.now()), log = defaultLog, wait = sleep }) {
   if (!team) throw new Error('APPLE_TEAM_ID is not set')
   const state = readState(dir)
   writeState(dir, state)
   const csr = readFileSync(join(dir, 'csr.pem'), 'utf8')
+  // Looked up before a certificate is asked for: at Apple's limit that one costs an earlier build's.
+  const registered = new Map()
+  for (const b of bundles) {
+    const found = await findBundleId(call, b.identifier)
+    if (!found) throw new Error(`${b.identifier} is not registered: run "iOS register IDs" first`)
+    registered.set(b.identifier, found.id)
+  }
   const create = () =>
     call('creating the distribution certificate', 'POST', '/v1/certificates', {
       data: { type: 'certificates', attributes: { certificateType: 'DISTRIBUTION', csrContent: csr } },
@@ -325,15 +342,13 @@ export async function prepareSigning(call, { dir, team, stamp = String(Date.now(
   const profiles = {}
   const lacking = []
   const pushless = []
-  for (const b of BUNDLE_IDS) {
-    const bundle = await findBundleId(call, b.identifier)
-    if (!bundle) throw new Error(`${b.identifier} is not registered: run "iOS register IDs" first`)
+  for (const b of bundles) {
     const res = await call(`creating the App Store profile of ${b.identifier}`, 'POST', '/v1/profiles', {
       data: {
         type: 'profiles',
         attributes: { name: `${CI_PROFILE_PREFIX}${b.identifier} ${stamp}`, profileType: 'IOS_APP_STORE' },
         relationships: {
-          bundleId: { data: { type: 'bundleIds', id: bundle.id } },
+          bundleId: { data: { type: 'bundleIds', id: registered.get(b.identifier) } },
           certificates: { data: [{ type: 'certificates', id: cert.data.id }] },
         },
       },
@@ -811,7 +826,7 @@ async function main(argv) {
       return
     }
     case 'sign':
-      await prepareSigning(call, { dir: args[0], team, stamp: process.env.GITHUB_RUN_ID ? `${process.env.GITHUB_RUN_ID}.${process.env.GITHUB_RUN_ATTEMPT ?? 1}` : undefined })
+      await prepareSigning(call, { dir: args[0], team, bundles: bundlesOf(process.env.OPENTODO_ROOT || ROOT), stamp: process.env.GITHUB_RUN_ID ? `${process.env.GITHUB_RUN_ID}.${process.env.GITHUB_RUN_ATTEMPT ?? 1}` : undefined })
       return
     case 'cleanup':
       await cleanup(call, { dir: args[0] })
