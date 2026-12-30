@@ -15,11 +15,13 @@ export interface ListFeed {
   reorder: LiveList['reorder']
   /** A row's Move up or Move down (native-row-menu). */
   step: LiveList['step']
+  /** Ticked rows dragged together (native-list-select). */
+  gather: LiveList['gather']
 }
 
 export default function ListViewHost({ route, feed }: { route: string; feed: ListFeed }): null {
-  const { view, fold, reorder, step } = useListView(route)
-  useEffect(() => { feed.fold = fold; feed.reorder = reorder; feed.step = step }, [feed, fold, reorder, step])
+  const { view, fold, reorder, step, gather } = useListView(route)
+  useEffect(() => { feed.fold = fold; feed.reorder = reorder; feed.step = step; feed.gather = gather }, [feed, fold, reorder, step, gather])
   useEffect(() => {
     if (!view) return
     feed.last = view

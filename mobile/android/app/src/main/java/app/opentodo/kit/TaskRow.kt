@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
@@ -125,6 +126,11 @@ fun TaskRow(
     onHold: (() -> Unit)? = null,
     /** Drawn after the text: a parent's fold chevron (native-lists-polish D2). */
     trailing: (@Composable () -> Unit)? = null,
+    /**
+     * While its list selects (native-list-select): whether the row is ticked. Its mark stands in for
+     * the check, and the row's tap ticks it ([onOpen]). Null: the list does not select.
+     */
+    ticked: Boolean? = null,
 ) {
     val kit = Kit.current
     val interaction = remember { MutableInteractionSource() }
@@ -137,7 +143,8 @@ fun TaskRow(
         modifier.fillMaxWidth().heightIn(min = minHeight),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        PriorityCircle(row.priority, RowLook.check(row, pending), row.checkLabel, onCheck, Modifier.heightIn(min = minHeight), enabled = !row.readOnly)
+        if (ticked != null) SelectMark(ticked, Modifier.heightIn(min = minHeight))
+        else PriorityCircle(row.priority, RowLook.check(row, pending), row.checkLabel, onCheck, Modifier.heightIn(min = minHeight), enabled = !row.readOnly)
         Column(
             Modifier
                 .weight(1f)
@@ -146,7 +153,8 @@ fun TaskRow(
                 .combinedClickable(interaction, indication = null, onLongClick = onHold, onClick = onOpen)
                 .semantics(mergeDescendants = true) {
                     contentDescription = row.accessibleName
-                    customActions = row.actions.map { a -> CustomAccessibilityAction(a.label) { onAction(a.id); true } }
+                    if (ticked != null) selected = ticked
+                    else customActions = row.actions.map { a -> CustomAccessibilityAction(a.label) { onAction(a.id); true } }
                 }
                 .padding(top = 8.dp, bottom = 8.dp, end = 16.dp),
             verticalArrangement = Arrangement.Center,

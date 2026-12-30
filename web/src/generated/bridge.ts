@@ -146,20 +146,21 @@ export type ShellSheet = "date" | "move" | "display" | "select" | "win"
 export interface ShellTaskIntent {
   /** What the intent does, each through the function the web app's own row or menu calls: `complete` or `reopen`, `reschedule` (to `date`) or `clear-date`, `priority`, `delete`, `reorder` among the section's rows (`before`/`after`), `fold` a section open or folded (`section`, `open`, `route`), `fold-row` a row's subtasks (`ids`, `open`), `layout` a project's layout (`layout`, `route`), `events` shows (`open` true) or hides the calendar events of the list `view` names (`today`, `upcoming`), `sheet` (open a web sheet over the native screen), or open one of the web list's menus over the native screen (native-list-menus): `menu` the page's menu, `section-menu` the menu of the section `section` names, `add-section` the name field of a new section in the project `section` names. A string, not a closed list, so a later action in a view does not refuse the view: a shell sends it back as it came, and the web app answers `invalid` to one it does not know. */
   action: string
+  /** The tasks the action is for. `reorder`: the dragged row, or with `list-select` every ticked task carried with it, in the order the list showed them (native-list-select); `sheet` `select`: the tasks ticked in the web list's selection. */
   ids: string[]
   /** `reschedule`: the day, YYYY-MM-DD. */
   date?: string
   /** `priority`: 1 (highest) to 4 (none). */
   priority?: number
-  /** `reorder`: the section the row is dropped in, another `across` section when it moved there (with neither `before` nor `after` in a section it is alone in); `fold`: the section folded or opened. */
+  /** `reorder`: the section the row is dropped in, another `across` or `together` section when it moved there (with neither `before` nor `after` in a section it is alone in); `fold`: the section folded or opened. */
   section?: string
   /** `fold`: true opens the section, false folds it. */
   open?: boolean
   /** `fold` and `reorder`: the list's route, as the `list` view's subscribe gave it (absent: Today). */
   route?: string
-  /** `reorder`: the row now above it, absent at the top. */
+  /** `reorder`: the row now above it (above the ticked rows carried with it), absent at the top. */
   before?: string
-  /** `reorder`: the row now below it, absent at the end. */
+  /** `reorder`: the row now below it (below the ticked rows carried with it), absent at the end. */
   after?: string
   sheet?: ShellSheet
   /** `sheet`: the list the sheet is for (`display`, `select`). */
@@ -235,6 +236,8 @@ export interface ShellListSection {
   reorderable: boolean
   /** A row of another section that also has `across` may be dragged into this one (native-list-move): another day or part of the day, another project's group, another section. Absent: only its own rows move in it. */
   across?: boolean
+  /** While the list selects (native-list-select), a ticked row lifts in this section and carries every ticked row; they may land in any section that also has `together`. Absent: its rows do not lift while the list selects. */
+  together?: boolean
   actions?: ShellRowAction[]
   /** With several actions, the name of the one button that opens them as a menu (Earlier's "Reschedule"); without it each action is its own button. */
   actionsLabel?: string
@@ -296,6 +299,13 @@ export interface ShellListWords {
   nothing?: string
 }
 
+/** The list's selection on the native screen (native-list-select), sent only to a shell that lists `list-select`: the menu's `select` item opens it instead of sending its intent. `title` names the ticked tasks in the header, with `{count}` where the number goes; `done` ends the selection; `actions` are the bar's buttons, whose `task` the shell sends with the ticked tasks as `ids`. After an action whose intent takes the tasks out of the list (`complete`, `delete`) or opens a sheet, the selection ends. */
+export interface ShellListSelect {
+  title: string
+  done: string
+  actions: ShellRowAction[]
+}
+
 /** A list as a native surface draws it (native-today-android D1), the `today` view first: the header's title, subtitle and menu, the tiles, the cards, the sections, what an empty list says, and whether the account is locked (then nothing but the title). Inbox, Upcoming and projects reuse it. */
 export interface ShellListView {
   view: string
@@ -317,6 +327,7 @@ export interface ShellListView {
   primary?: ShellListButton
   /** A project's colour, for the dot before its title (native-lists-polish D3). */
   mark?: string
+  select?: ShellListSelect
 }
 
 /** The header's button before its menu (native-lists-polish D1, the Inbox's Process): its label, its icon and the route it opens. */
@@ -694,7 +705,7 @@ export type ShellReminderWithdrawals = ShellReminderWithdrawal[]
 // shell: The bridge object and its answers (native-shells "The bridge is optional and versioned").
 
 /** A capability a shell lists in `capabilities`; a method of a capability the shell does not list is never called. */
-export type ShellCapability = "reminders" | "share" | "widgets" | "biometric" | "links" | "obsidian-links" | "system-bars" | "microphone" | "geofences" | "files" | "haptics" | "completion-sound" | "alarm-settings" | "urgent-alarms" | "background" | "pull-refresh" | "first-paint" | "push" | "app-links" | "scroll-top" | "focus" | "quick-add-notification" | "badge" | "surfaces" | "frame" | "root-back" | "app-lock" | "withdraw-reminders" | "list-reorder" | "list-move" | "row-details" | "capture" | "battery-settings" | "workspace-lists" | "add-tile" | "add-widget"
+export type ShellCapability = "reminders" | "share" | "widgets" | "biometric" | "links" | "obsidian-links" | "system-bars" | "microphone" | "geofences" | "files" | "haptics" | "completion-sound" | "alarm-settings" | "urgent-alarms" | "background" | "pull-refresh" | "first-paint" | "push" | "app-links" | "scroll-top" | "focus" | "quick-add-notification" | "badge" | "surfaces" | "frame" | "root-back" | "app-lock" | "withdraw-reminders" | "list-reorder" | "list-move" | "list-select" | "row-details" | "capture" | "battery-settings" | "workspace-lists" | "add-tile" | "add-widget"
 
 /** The answer of `scheduleReminders`: whether the shell may show notifications. */
 export type ShellPermission = "granted" | "denied" | "exact-denied"
@@ -1038,6 +1049,7 @@ export const SINCE = {
   ShellListEmpty: 1,
   ShellCovered: 1,
   ShellListWords: 1,
+  ShellListSelect: 4,
   ShellListView: 1,
   ShellListButton: 1,
   ShellListStripDay: 1,

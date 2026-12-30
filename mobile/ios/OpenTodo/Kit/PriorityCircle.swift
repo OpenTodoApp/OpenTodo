@@ -62,6 +62,29 @@ struct PriorityCircle: View {
     }
 }
 
+/// A row's mark while its list selects (native-list-select), in the check's place: an empty ring,
+/// or the accent filled with the on-accent mark when the row is ticked. The row's tap ticks it, so
+/// the mark itself is not a control; VoiceOver hears the row as selected.
+struct SelectMark: View {
+    let ticked: Bool
+    @Environment(\.kit) private var kit
+
+    var body: some View {
+        ZStack {
+            if ticked {
+                Circle().fill(kit.color("accent"))
+                CheckMark().stroke(kit.color(Check.mark), style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+            } else {
+                Circle().inset(by: Check.ringWidth / 2).stroke(kit.color("borderInput"), lineWidth: Check.ringWidth)
+            }
+        }
+        .frame(width: Check.circle, height: Check.circle)
+        .frame(maxHeight: .infinity)
+        .frame(width: Check.targetWidth)
+        .accessibilityHidden(true)
+    }
+}
+
 /// The mark, in the same place as on Android.
 private struct CheckMark: Shape {
     func path(in rect: CGRect) -> Path {

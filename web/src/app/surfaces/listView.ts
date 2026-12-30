@@ -7,7 +7,7 @@ import { addDaysISO, formatDateParts } from '../../lib/dates'
 import { t } from '../../lib/i18n'
 import { flatRow, type ListGroup } from '../../lib/listGroups'
 import type { Task } from '../../lib/types'
-import { eventsItem, hueHex, intent, listWords, moreItem, SECTIONS_MAX, sectionOf, type SectionInput, headingA11y } from './listParts'
+import { eventsItem, hueHex, intent, listWords, moreItem, SECTIONS_MAX, sectionOf, selectOf, type SectionInput, headingA11y } from './listParts'
 
 /** The lists the `list` view draws (design D5). */
 export type NativeList = 'inbox' | 'upcoming' | 'project' | 'label'
@@ -43,6 +43,8 @@ export interface ListInput extends SectionInput {
   addSection?: string
   /** Upcoming: whether the option shows the events, while the menu offers it (absent: not offered). */
   eventsShown?: boolean
+  /** The shell selects on the native screen (native-list-select): the view carries the selection's words. */
+  select?: boolean
   /** The words of the empty list, when the phone shows them. */
   empty?: string
   locked: boolean
@@ -95,7 +97,8 @@ export function listView(input: ListInput): ShellListView {
   for (const n of input.notes?.rows ?? []) cards.push({ kind: 'project-note', title: n.title, summary: n.summary, end: true, route: n.route })
   if (input.notes?.all) cards.push({ kind: 'project-notes-all', title: input.notes.all.title, end: true, route: input.notes.all.route })
   if (input.routines) cards.push({ kind: 'routines', title: input.routines.title, ...(input.routines.summary ? { summary: input.routines.summary } : {}), end: true, route: input.routines.route })
-  // Selection is web (native-today-android D5): the web list in selection mode, over which the frame shows the page.
+  // Select: on the native screen in a shell that lists `list-select` (native-list-select), else the web list in
+  // selection mode, over which the frame shows the page (native-today-android D5).
   const menu: ShellRowAction[] = input.readOnly ? [] : [{ id: 'select', label: t('Select'), icon: 'check-square', task: intent('sheet', [], { sheet: 'select', view: input.list }) }]
   if (input.displayOptions) menu.push({ id: 'display', label: t('Display options'), icon: 'sliders-horizontal', task: intent('sheet', [], { sheet: 'display', view: input.list }) })
   if (input.list === 'upcoming') menu.push(...eventsItem('upcoming', input.eventsShown))
@@ -111,6 +114,7 @@ export function listView(input: ListInput): ShellListView {
     cards,
     sections,
     ...(input.list === 'upcoming' ? { strip: stripOf(input.today, input.groups) } : {}),
+    ...(input.select && !input.readOnly ? { select: selectOf(input.list) } : {}),
     ...(input.empty ? { empty: { title: input.empty } } : {}),
     locked: false,
   }

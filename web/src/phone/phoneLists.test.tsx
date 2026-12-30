@@ -260,6 +260,17 @@ describe('the row\'s menu in the phone list', () => {
     await r.unmount()
   })
 
+  it('starts selection with the ticks a native list had when it asks for More actions (native-list-select)', async () => {
+    const s = await seed()
+    navigate({ view: 'project', id: s.work })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => !!row(s.late), 'the project list')
+    const { requestSelect } = await import('../lib/surfaceRequests')
+    requestSelect('project', [s.late, s.parent])
+    await waitFor(() => !!row(s.late).querySelector('[data-phone-tick]') && document.querySelectorAll('[data-ticked]').length === 2, 'two rows ticked')
+    await r.unmount()
+  })
+
   it('Edit opens the field in the row', async () => {
     const s = await seed()
     navigate({ view: 'project', id: s.work })

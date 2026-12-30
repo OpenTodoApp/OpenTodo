@@ -114,3 +114,34 @@ fun PriorityCircle(
         }
     }
 }
+
+/**
+ * A row's mark while its list selects (native-list-select), in the check's place: an empty ring,
+ * or the accent filled with the on-accent mark when the row is ticked. The row's tap ticks it, so
+ * the mark itself is not a control.
+ */
+@Composable
+fun SelectMark(ticked: Boolean, modifier: Modifier = Modifier) {
+    val kit = Kit.current
+    val accent = kit.color("accent")
+    val mark = kit.color(Check.MARK)
+    val ring = kit.color("borderInput")
+    Box(modifier.width(Check.TARGET_WIDTH.dp).fillMaxHeight(), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.size(Check.CIRCLE.dp)) {
+            val r = size.minDimension / 2
+            if (ticked) {
+                drawCircle(accent, r)
+                val s = size.minDimension
+                val path = Path().apply {
+                    moveTo(s * 0.3f, s * 0.52f)
+                    lineTo(s * 0.44f, s * 0.66f)
+                    lineTo(s * 0.71f, s * 0.38f)
+                }
+                drawPath(path, mark, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+            } else {
+                val w = Check.RING_WIDTH.dp.toPx()
+                drawCircle(ring, r - w / 2, Offset(r, r), style = Stroke(width = w))
+            }
+        }
+    }
+}

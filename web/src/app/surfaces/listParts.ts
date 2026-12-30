@@ -3,7 +3,7 @@
 // a group as a section with its fold, and the words no part carries. The `today` and `list`
 // views both build from these, so a row reads the same in every native list.
 import { plannedMinutes } from '../../lib/timeBlocks'
-import type { ShellListSection, ShellListWords, ShellRowAction, ShellRowFact, ShellRowView, ShellTaskIntent } from '../../generated/bridge'
+import type { ShellListSection, ShellListSelect, ShellListWords, ShellRowAction, ShellRowFact, ShellRowView, ShellTaskIntent } from '../../generated/bridge'
 import { dateOfPick } from '../../lib/bulk'
 import type { ResolvedDateTime } from '../../lib/dates'
 import { t } from '../../lib/i18n'
@@ -103,6 +103,8 @@ export interface SectionInput extends RowInput {
   reorderable: (group: ListGroup) => boolean
   /** The sections a row of another such section is dragged into (native-list-move); absent: none. */
   across?: (group: ListGroup) => boolean
+  /** The sections where ticked rows are dragged together while the list selects (native-list-select); absent: none. */
+  together?: (group: ListGroup) => boolean
   /** Earlier's Reschedule (Today, and Upcoming when it starts with Today). */
   earlierActions: boolean
   /** Done today's Log a win (Today). */
@@ -233,6 +235,7 @@ export function sectionOf(g: ListGroup, input: SectionInput): ShellListSection {
   return {
     id: g.key, rows, reorderable,
     ...(!input.readOnly && input.across?.(g) ? { across: true } : {}),
+    ...(!input.readOnly && input.together?.(g) ? { together: true } : {}),
     // The "n empty sections" line (hide-empty-sections) names its own number: no count beside it.
     ...(title ? (g.key === EMPTY_SECTIONS ? { title, a11y: title } : { title, count, a11y: headingA11y(title, count) }) : {}),
     ...(g.rows.length > SECTION_PAGE ? { more: g.rows.length - SECTION_PAGE } : {}),
@@ -244,6 +247,23 @@ export function sectionOf(g: ListGroup, input: SectionInput): ShellListSection {
     ...(input.sectionAdd && !input.readOnly && g.section !== undefined && title ? { add: t('Add a task to {title}', { title }) } : {}),
     // A section's own menu, the web heading's, over the list (native-list-menus D2).
     ...(input.sectionAdd && !input.readOnly && g.section && title ? { menu: { id: 'section-menu', label: t('Section menu for {title}', { title }), icon: 'ellipsis', task: intent('section-menu', [], { section: g.section.id }) } } : {}),
+  }
+}
+
+/**
+ * The list's selection on the native screen (native-list-select), for a shell that lists `list-select`:
+ * the header's count and Done, and the bar's Complete, More actions (the web list's selection with the
+ * same ticks, for every other bulk action) and Move to Trash. The shell sends each with the ticked ids.
+ */
+export function selectOf(view: string): ShellListSelect {
+  return {
+    title: t('{count} selected', { count: '{count}' }),
+    done: t('Done'),
+    actions: [
+      { id: 'complete', label: t('Complete'), icon: 'check', task: intent('complete', []) },
+      { id: 'more', label: t('More actions…'), icon: 'more-horizontal', task: intent('sheet', [], { sheet: 'select', view }) },
+      { id: 'delete', label: t('Move to Trash'), icon: 'trash', destructive: true, task: intent('delete', []) },
+    ],
   }
 }
 
