@@ -47,7 +47,7 @@ Some tasks wait for the owner's items in the proposal: 6.2 (items 1 to 4), 7.4 (
 - [x] 7.1 `docs/push-relay.md`: what the relay is, who sees what (design D1 in plain words), what it logs, its host, that its limits reset on restart, how to turn it on, and how to run your own. Say that the notification extension shows generic text unless a login wall in front of the server lets `/api/v1/push/apple/due` through, and that titles arrive as plain text, truncated. Also `docs/push-notifications.md` (On iPhone and iPad), `docs/ios-app.md`, `mobile/README.md` (the bridge table, the extension) and `RELEASING.md` (the relay image). Verify: `make docs`, `make docs-check`.
 - [x] 7.2 `docs/security/threat-model.md`: the additions of design D13. Verify: `make docs-check`; every test named there exists (`go test ./...`).
 - [x] 7.3 `ROADMAP.md` and `changelog.d/Added/ios-push-relay.md`. Verify: `make docs`, `make repo-check`.
-- [ ] 7.4 `mobile/ios/store/`: the review notes point at a test server with the relay on (owner item 5), and the App Privacy answer stays "Data Not Collected". Verify: `make repo-check` (the store files' check).
+- [x] 7.4 `mobile/ios/store/`: the review notes point at a test server with the relay on (owner item 5), and the App Privacy answer stays "Data Not Collected". Verify: `make repo-check` (the store files' check).
 - [ ] 7.5 Run `make check`. Verify: it passes.
 
 ## 8. On a phone (owner)
