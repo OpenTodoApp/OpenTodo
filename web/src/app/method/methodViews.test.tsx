@@ -5,7 +5,7 @@ import { act } from 'react'
 import { db, useDatabase } from '../../lib/db'
 import { createLabel } from '../../lib/labels'
 import { createProject, createTask, resetDeviceId, setTaskCompleted, updateTask } from '../../lib/ops'
-import { noNextActionUndoable } from '../../lib/undoActions'
+import { noNextActionUndoable, outOfAnytimeUndoable } from '../../lib/undoActions'
 import { click, render, type, waitFor } from '../../ui/test-utils'
 import { navigate } from '../router'
 import { NextActions, WaitingView } from './MethodListView'
@@ -87,6 +87,21 @@ describe('Anytime: First task per project (method-views, fewer-destinations D1)'
     const r2 = await render(<NextActions />)
     await waitFor(() => r2.container.textContent?.includes('Nothing to do next.') ?? false)
     await r2.unmount()
+  })
+
+  it('A project kept out of Anytime has no row: neither its next action nor itself (keep-project-out-of-anytime)', async () => {
+    const shop = await createProject({ name: 'Shopping' })
+    await createTask({ title: 'Milk', project_id: shop })
+    await createProject({ name: 'Bakery', parent_id: shop })
+    const home = await createProject({ name: 'Home' })
+    const shelf = await createTask({ title: 'Fix the shelf', project_id: home })
+    const r = await render(<NextActions />)
+    await waitFor(() => !!r.container.querySelector('[data-method-summary]') && groups(r.container)[0]?.titles.length === 2)
+    await act(async () => { await outOfAnytimeUndoable(shop, true, 'Anytime leaves out Shopping') })
+    await waitFor(() => groups(r.container)[0]?.titles.length === 1)
+    expect(groups(r.container)).toEqual([{ heading: 'Anywhere', titles: [shelf] }])
+    expect(r.container.querySelector('[data-method-summary]')).toBeNull()
+    await r.unmount()
   })
 
   it('Empty with every project settled: Nothing to do next, and the project walk', async () => {

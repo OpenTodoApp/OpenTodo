@@ -19455,6 +19455,9 @@
   "Show in All workspaces": [
     "web/src/app/WorkspaceGeneral.tsx"
   ],
+  "Show in Anytime": [
+    "web/src/app/menus/anytimeMenu.ts"
+  ],
   "Show in Assigned to me": [
     "web/src/app/task-detail/AssigneeEditor.tsx",
     "web/src/app/task-detail/Facets.tsx"
@@ -30401,6 +30404,9 @@
   "{name} is at most {value}": [
     "web/src/app/filter/conditionText.ts"
   ],
+  "{name} is back in Anytime": [
+    "web/src/app/menus/anytimeMenu.ts"
+  ],
   "{name} is deactivated.": [
     "web/src/app/UsersPanel.tsx"
   ],
@@ -30413,6 +30419,9 @@
   "{name} is in maintenance": [
     "web/src/app/menus/reviewMenu.ts",
     "web/src/app/review/ProjectWalk.tsx"
+  ],
+  "{name} is kept out of Anytime": [
+    "web/src/app/menus/anytimeMenu.ts"
   ],
   "{name} is less than {value}": [
     "web/src/app/filter/conditionText.ts"
