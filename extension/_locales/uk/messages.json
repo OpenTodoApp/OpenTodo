@@ -136,7 +136,7 @@
     "description": "Link from the popup to the options page."
   },
   "popupOpenCapture": {
-    "message": "Відкрити знімок екрана",
+    "message": "Переглянути в OpenTodo",
     "description": "Button that opens the server’s capture screen instead."
   },
   "popupSaving": {
@@ -186,12 +186,12 @@
     "description": "Options page heading of the save modes."
   },
   "modeCapture": {
-    "message": "Екран захоплення",
-    "description": "The Capture screen mode."
+    "message": "Переглянути в OpenTodo",
+    "description": "The Review in OpenTodo mode (opens the server’s capture screen)."
   },
   "modeCaptureHelp": {
-    "message": "Функція «Зберегти» відкриває екран захоплення вашого сервера, де ви перевіряєте завдання та зберігаєте його. Розширення не зберігає токенів і нічого не надсилає саме.",
-    "description": "What the Capture screen mode does."
+    "message": "Функція «Зберегти» відкриває OpenTodo на вашому сервері, де ви перевіряєте завдання та зберігаєте його. Розширення не зберігає токенів і нічого не надсилає саме.",
+    "description": "What the Review in OpenTodo mode does."
   },
   "modeQuick": {
     "message": "Швидке збереження",
