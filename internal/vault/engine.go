@@ -148,6 +148,10 @@ type engine struct {
 	// freshLines are the ids given to new lines, by file and by the line's
 	// text and its occurrence: a file saved during the run gets them still.
 	freshLines map[string]map[string]string
+	// sent are the tasks a whole vault found by the [opentodo:: <link>] of a
+	// line sent with the plugin's Send line: the line takes the task's id and
+	// the app's values (whole.go sentTask).
+	sent map[string]bool
 	// sn is the run's standalone notes, nil while the vault's notes are off.
 	sn *standalone
 	// tsAt stamps single ops ("entity:id:field") with a timestamp of their own
@@ -218,7 +222,7 @@ func Sync(ctx context.Context, o Options) (*Report, error) {
 		base: base, app: st.Store.Clone(), startCursor: st.Cursor,
 		refused: map[string]bool{}, stamped: map[string]int64{}, conf: map[string][]string{},
 		bodies: map[string]map[string]map[string]any{}, fresh: map[string]bool{}, retouch: map[string]bool{},
-		raced: map[string]bool{}, racedTasks: map[string]bool{}, freshLines: map[string]map[string]string{}, tsAt: map[string]int64{}}
+		raced: map[string]bool{}, racedTasks: map[string]bool{}, freshLines: map[string]map[string]string{}, sent: map[string]bool{}, tsAt: map[string]int64{}}
 	e.clk = clock{st: st, now: o.Now}
 	if st.Whole && st.Format.sb() {
 		e.whole = loadSpaceConfig(st.Tag, st.Exclude)

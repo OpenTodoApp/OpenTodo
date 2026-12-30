@@ -218,7 +218,8 @@ export async function mergeWhole(e: Engine): Promise<void> {
   }
   placeTasks(e, m)
   for (const [id, pl] of m.placed) {
-    const pid = over.get(pl.node)
+    // A sent line keeps its task where the app has it (whole.go mergeWhole).
+    const pid = e.sent.has(id) ? S.str(S.get(e.app, 'task', id), 'project_id') : over.get(pl.node)
     if (pid !== undefined) m.placed.set(id, { ...pl, project: pid })
   }
   for (const id of sortedKeys(m.placed)) mergeTask(e, m, m.placed.get(id)!)
@@ -281,13 +282,17 @@ function patchNote(e: Engine, v: View, bv: View, labels: Map<string, string>, pr
     const old = cur.id
     let id = cur.id
     let isFresh = false
+    let sent = false
     if (id === '' || claimed.has(id) || printed[id] !== p) {
       const key = goTrim(l)
       seen.set(key, (seen.get(key) ?? 0) + 1)
       const f = fresh?.get(`${key}\x00${seen.get(key)}`)
       if (f !== undefined && f !== '') {
+        // A line sent before with Send line got the id of its task: it is
+        // written again from the app, with the id.
         id = f
-        isFresh = true
+        sent = e.sent.has(f)
+        isFresh = !sent
       }
     }
     claimed.add(id)
@@ -312,7 +317,7 @@ function patchNote(e: Engine, v: View, bv: View, labels: Map<string, string>, pr
     want.indent = t.indent
     const appProject = S.str(r, 'project_id')
     // Printed again only for a change made in the app (whole.go patchNote).
-    if (isFresh || !e.appChanged.has(id) || lineKey(cur, curProject) === lineKey(want, appProject)) {
+    if (!sent && (isFresh || !e.appChanged.has(id) || lineKey(cur, curProject) === lineKey(want, appProject))) {
       if (isFresh && old !== '') {
         lines[i] = l.replace(`🆔 ${old}`, `🆔 ${id}`) + cr
         changed = true
@@ -322,8 +327,9 @@ function patchNote(e: Engine, v: View, bv: View, labels: Map<string, string>, pr
       }
       return
     }
-    if (appProject !== folder) want.trailing = goTrim(`${want.trailing} [project:: ${projectPath(v, appProject)}]`)
-    const block = keepUnsaid(e, want, cur, bv.line(id, labels, ''))
+    if (appProject !== folder) want.trailing = goTrim(`${want.trailing} [project:: ${appProject === '' ? 'Inbox' : projectPath(v, appProject)}]`)
+    // A sent line: the app's values win, nothing of the line is kept for a field the app leaves empty.
+    const block = keepUnsaid(e, want, cur, sent ? cur : bv.line(id, labels, ''))
     if (c.filter !== '') want.tags.push(c.filter)
     lines[i] = printLine(want) + block + cr
     changed = true

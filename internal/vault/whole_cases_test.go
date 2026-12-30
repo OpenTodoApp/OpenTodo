@@ -135,6 +135,20 @@ var wholeCases = []vxDef{
 			r.put("task", strings.Fields(rest)[0], map[string]any{"title": "Call mum tonight"})
 			r.sync(vxOpts{name: "conflict"})
 		}},
+	{name: "whole-sent-lines", desc: "a whole vault: a line sent before with Send line (it carries [opentodo:: <link>] and no id) gets the id of the task it sent and the task's values, as the app has them; a line ticked in the vault completes it; a second line linking the same task, or one linking a task not in the account, is a new task; nothing goes to OpenTodo.md for them; a task moved to the Inbox in the app gets [project:: Inbox]",
+		run: func(r *vxRec) {
+			r.project("p-work", "Work", nil)
+			r.task("t-bob", "Call Bob", "", map[string]any{"due": map[string]any{"date": "2026-11-03"}})
+			r.task("t-deck", "Send the deck", "p-work", map[string]any{"completed_at": ms("2026-10-30 08:00")})
+			r.task("t-milk", "Buy milk", "", nil)
+			r.write("Work/Acme/Meeting.md", "Notes.\n\n- [ ] Call Bob tomorrow [opentodo:: https://todo.example.com/?task=t-bob]\n- [ ] Send the deck [opentodo:: https://todo.example.com/?task=t-deck]\n- [x] Buy milk [opentodo:: https://todo.example.com/?task=t-milk]\n- [ ] Call Bob again [opentodo:: https://todo.example.com/?task=t-bob]\n- [ ] Not ours [opentodo:: https://todo.example.com/?task=t-none]\n")
+			r.sync(vxOpts{name: "init", init: true, whole: true, device: "vault:vectors"})
+			r.sync(vxOpts{name: "idle"})
+			r.replace("Work/Acme/Meeting.md", "- [ ] Call Bob [opentodo::", "- [x] Call Bob [opentodo::")
+			r.sync(vxOpts{name: "ticked-after"})
+			r.put("task", "t-deck", map[string]any{"project_id": nil})
+			r.sync(vxOpts{name: "moved-to-inbox"})
+		}},
 	{name: "whole-line-breaks", desc: "a whole vault: a line break in a title or a project's name set in the app is a space in the note, so a task never writes a second line",
 		run: func(r *vxRec) {
 			r.project("p-home", "Home", nil)
