@@ -250,6 +250,7 @@ export const SETTINGS_COPY = {
     description: msg('Light or dark, colour and row density, on all your devices.'),
     learnMore: 'settings/appearance',
     rows: {
+      ownColours: { label: msg('Own colours'), keywords: ['per device', 'e-ink'] },
       mode: { label: msg('Mode'), description: msg("System follows your device's light or dark setting.") },
       themes: { label: msg('Theme') },
       customThemes: { label: msg('Your themes'), description: msg('Make your own theme, or import a theme file.') },

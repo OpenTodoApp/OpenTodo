@@ -1156,6 +1156,7 @@
   "Colour of {name}": "{name} 的顏色",
   "Colour {name}": "設定 {name} 顏色",
   "Colours": "顏色",
+  "Own colours": "獨立配色",
   "Column menu for {title}": "{title} 的欄位選單",
   "Column {n} of {count}: {name}": "第 {n} 欄，共 {count} 欄：{name}",
   "Columns": "欄位",

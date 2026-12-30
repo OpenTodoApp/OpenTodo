@@ -18,9 +18,8 @@
 // on the device (`ot.instanceThemes`) so offline use and the first frame have them.
 // A device that never read them has none: OpenTodo's themes. Reading them again
 // when their version moves is lazy (instanceSync.ts).
-import { mutate } from '../ops'
+import { writeColours } from '../deviceColours'
 import type { UserPrefs } from '../types'
-import { USER_PREFS_ID } from '../userPrefs'
 import type { ThemeDocument, ThemeKind } from './format'
 import { createStore } from '../store'
 import { readJSON, removeItem, writeJSON } from '../deviceStorage'
@@ -204,12 +203,12 @@ export const hasServerDefault = (side: Side, inst: InstanceThemes = getInstanceT
 export function setThemeChoice(side: Side, id: string, known: readonly BuiltinTheme[] = BUILTIN_THEMES, inst: InstanceThemes = getInstanceThemes()): Promise<void> {
   const t = known.find((b) => b.id === id)
   if (!t || t.kind !== side) return Promise.reject(new Error(`not a ${side} theme: ${id}`))
-  return mutate('user_prefs', USER_PREFS_ID, { [FIELD[side]]: t.isDefault && !hasServerDefault(side, inst) ? '' : `builtin:${id}` })
+  return writeColours({ [FIELD[side]]: t.isDefault && !hasServerDefault(side, inst) ? '' : `builtin:${id}` })
 }
 
 /** Follows the side's default again (the server's, else OpenTodo's): the empty value. */
 export function setDefaultThemeChoice(side: Side): Promise<void> {
-  return mutate('user_prefs', USER_PREFS_ID, { [FIELD[side]]: '' })
+  return writeColours({ [FIELD[side]]: '' })
 }
 
 /** The stored value of an instance theme for a side (theme-instance-default D1). */
@@ -217,7 +216,7 @@ export const instanceChoice = (id: string) => `instance:${id}`
 
 /** Chooses one of the server's themes for a side: one op for one field. */
 export function setInstanceThemeChoice(side: Side, id: string): Promise<void> {
-  return mutate('user_prefs', USER_PREFS_ID, { [FIELD[side]]: instanceChoice(id) })
+  return writeColours({ [FIELD[side]]: instanceChoice(id) })
 }
 
 /** The stored value of a custom theme for a side (theme-editor D1). */
@@ -225,7 +224,7 @@ export const customChoice = (id: string) => `user:${id}`
 
 /** Chooses one of the user's own themes for a side: one op for one field. */
 export function setCustomThemeChoice(side: Side, id: string): Promise<void> {
-  return mutate('user_prefs', USER_PREFS_ID, { [FIELD[side]]: customChoice(id) })
+  return writeColours({ [FIELD[side]]: customChoice(id) })
 }
 
 /** The field of a side, for batches that change a choice with other writes (deleting a chosen theme). */

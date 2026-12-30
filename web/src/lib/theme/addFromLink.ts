@@ -12,6 +12,7 @@ import { applyBatch } from '../undo'
 import { USER_PREFS_ID } from '../userPrefs'
 import type { AssistantUndo } from '../db'
 import type { ProposedChange } from '../assistantTypes'
+import { getDeviceColours, keepOnDevice, type DeviceColours } from '../deviceColours'
 import { choiceField, customChoice, type Side } from './choice'
 import { liveThemes, MAX_CUSTOM_THEMES, newThemeId, saveError, uniqueName, type LiveTheme } from './custom'
 import { withoutFileKeys } from './files'
@@ -71,6 +72,7 @@ export async function addThemes(docs: readonly ThemeDocument[], opts: { use: boo
   let position = Math.max(0, ...live.map((r) => r.position))
   const changes: ProposedChange[] = []
   const ids: string[] = []
+  const chosen: Partial<DeviceColours> = {}
   for (const item of plan.items) {
     let id = item.existing
     if (!id) {
@@ -87,10 +89,13 @@ export async function addThemes(docs: readonly ThemeDocument[], opts: { use: boo
     if (opts.use) {
       const field = choiceField(item.doc.kind as Side)
       const value = customChoice(id)
-      if (opts.prefs?.[field] !== value) changes.push({ entity: 'user_prefs', entityId: USER_PREFS_ID, patch: { [field]: value }, base: { [field]: opts.prefs?.[field] ?? '' } })
+      chosen[field] = value
+      if (!getDeviceColours() && opts.prefs?.[field] !== value) changes.push({ entity: 'user_prefs', entityId: USER_PREFS_ID, patch: { [field]: value }, base: { [field]: opts.prefs?.[field] ?? '' } })
     }
   }
   const label = opts.use ? t('Theme in use') : plan.added === 0 ? t('You already have this theme') : t('Theme added')
   const entry = await applyBatch(changes, { source: 'action', label })
+  // A device with its own colours keeps the choice, once the themes are saved (own-colours-per-device D4).
+  keepOnDevice(chosen)
   return { entry, label, ids }
 }

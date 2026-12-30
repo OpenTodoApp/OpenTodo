@@ -1,0 +1,1 @@
+- **Colours of its own on one device.** Turn on **Own colours** in **Settings → Appearance** and the mode, theme and accent you choose there stay on that device: Graphite on an e-ink tablet, something colourful on the laptop and the phone (#4025).
