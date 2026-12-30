@@ -56,7 +56,8 @@ vi.mock('./api', () => ({
   },
 }))
 
-import { encryptValue, encryptValueV2, isEnvelope, ITERATION_LIMITS, openKeyRecordSeal, PREFIX_V1, sealKeyRecord } from './crypto'
+import { encryptValue, encryptValueV2, isEnvelope, ITERATION_LIMITS, PREFIX_V1 } from './crypto'
+import { openKeyRecordSeal, sealKeyRecord } from './recordSeal'
 import { db, useDatabase } from './db'
 import {
   cachedRecord, changePassphrase, clearOlderVersions, currentKey, decryptChanges, displayValue, enableEncryption, encryptionSnapshot, loadEncryptionState, lock,

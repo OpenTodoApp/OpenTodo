@@ -10,7 +10,7 @@
 import { CONTENT_FIELDS, contentFromString, contentToString, isContentField, WRITE_V2 } from './e2eeEnvelope'
 import { api, ApiError } from './api'
 import {
-  checkRecordParams, createKeyRecord, decryptValue, encryptValue, KeyRecordParamsError, isEnvelope, openKeyRecordSeal, sealKeyRecord, stampOf, resetWithRecoveryKey, rewrapWithPassphrase, unlockWithPassphrase, unlockWithRecoveryKey,
+  checkRecordParams, createKeyRecord, decryptValue, encryptValue, KeyRecordParamsError, isEnvelope, stampOf, resetWithRecoveryKey, rewrapWithPassphrase, unlockWithPassphrase, unlockWithRecoveryKey,
   type KeyRecord,
 } from './crypto'
 import { b64url, fromB64url } from './base64'
@@ -51,6 +51,9 @@ const K_MISSING = 'e2ee.recordMissing'
  * rest of the database.
  */
 const K_RECORD_HW = 'e2ee.recordHighWater'
+// The seal code loads only when a record is checked or uploaded (bundle budget).
+const openKeyRecordSeal = async (key: CryptoKey, record: KeyRecord) => record.seal ? (await import('./recordSeal')).openKeyRecordSeal(key, record) : null
+const sealKeyRecord = async (key: CryptoKey, record: KeyRecord, counter: number) => (await import('./recordSeal')).sealKeyRecord(key, record, counter)
 interface RecordMark { createdAt: number; version: number; sealCounter?: number }
 /**
  * The record and mark a device had when it adopted a record it could not check

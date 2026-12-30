@@ -357,7 +357,7 @@ func recordAAD(rec e2ee.KeyRecord, counter int64) ([]byte, error) {
 	}
 	out := []byte(recordSealLabel)
 	for _, n := range []int64{counter, int64(rec.Version), int64(rec.KDF), int64(rec.Iterations)} {
-		out = binary.BigEndian.AppendUint64(out, uint64(n))
+		out = binary.BigEndian.AppendUint64(out, uint64(n)) // #nosec G115 -- checked non-negative above
 	}
 	out = append(out, salt...)
 	out = append(out, wp...)
@@ -388,7 +388,7 @@ func SealRecordWithNonce(key, nonce []byte, rec e2ee.KeyRecord, counter int64) (
 	if err != nil {
 		return "", err
 	}
-	out := binary.BigEndian.AppendUint64(nil, uint64(counter))
+	out := binary.BigEndian.AppendUint64(nil, uint64(counter)) // #nosec G115 -- recordAAD checked 1 <= counter <= MaxStamp
 	out = append(out, nonce...)
 	return b64.EncodeToString(g.Seal(out, nonce, nil, aad)), nil
 }
@@ -401,7 +401,7 @@ func OpenRecordSeal(key []byte, rec e2ee.KeyRecord) (counter int64, ok bool) {
 	if err != nil || len(body) != e2ee.SealBytes {
 		return 0, false
 	}
-	at := int64(binary.BigEndian.Uint64(body))
+	at := int64(binary.BigEndian.Uint64(body)) // #nosec G115 -- a wrapped value is negative, and recordAAD refuses it
 	aad, err := recordAAD(rec, at)
 	if err != nil {
 		return 0, false

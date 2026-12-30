@@ -9,8 +9,8 @@ import {
   createKeyRecord, decryptValue, DecryptError, derivePassphraseKey, deriveRecoveryKey, encryptValue, formatRecoveryKey,
   isCiphertext, isEnvelope, parseRecoveryKey, RecoveryKeyFormatError, resetWithRecoveryKey, rewrapWithPassphrase, unlockWithPassphrase,
   unlockWithRecoveryKey, unwrapAccountKey, wrapAccountKey, WrongSecretError, MAX_PLAINTEXT_BYTES, PBKDF2_ITERATIONS, PREFIX_V1,
-  openKeyRecordSeal, sealKeyRecord,
 } from './crypto'
+import { openKeyRecordSeal, sealKeyRecord } from './recordSeal'
 import { b64url, fromB64url } from './base64'
 import vectors from './e2ee.vectors.json'
 
