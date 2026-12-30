@@ -1,0 +1,1 @@
+- **The iPhone app no longer freezes after it connects.** Clearing a Focus session's notification or a reminder's waited on the system's notification service on the main thread, which could hold the app for half a minute after an install.
