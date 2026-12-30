@@ -1884,6 +1884,36 @@ data class ShellTaskSheetWords(
     }
 }
 
+/** The quick sheet's month calendar (native-day-picker D1): the task's `day` marked, the week from `weekStart`; a tapped day sends `task` with its `date` set, More options sends `more` (the web date sheet). */
+data class ShellDayPicker(
+    val day: String? = null,
+    val weekStart: Long,
+    val task: ShellTaskIntent,
+    val more: ShellRowAction,
+    val label: String,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        day?.let { put("day", it) }
+        put("weekStart", weekStart)
+        put("task", task.toJson())
+        put("more", more.toJson())
+        put("label", label)
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellDayPicker = ShellDayPicker(
+            day = o.opt("day")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellDayPicker.day", 0, Int.MAX_VALUE, Regex("^[0-9]{4}-[0-9]{2}-[0-9]{2}\$")) },
+            weekStart = ContractJson.long(ContractJson.need(o, "weekStart", "ShellDayPicker.weekStart"), "ShellDayPicker.weekStart"),
+            task = ShellTaskIntent.fromJson(ContractJson.obj(ContractJson.need(o, "task", "ShellDayPicker.task"), "ShellDayPicker.task")),
+            more = ShellRowAction.fromJson(ContractJson.obj(ContractJson.need(o, "more", "ShellDayPicker.more"), "ShellDayPicker.more")),
+            label = ContractJson.str(ContractJson.need(o, "label", "ShellDayPicker.label"), "ShellDayPicker.label", 0, 200),
+        )
+
+        fun parse(json: String): ShellDayPicker = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellDayPicker"))
+    }
+}
+
 /** The task sheet a native row opens on a phone (native-task-sheet D1): the title, When with its words and picks (the current one `selected`) and Choose… (the web date sheet), rows such as Project and Priority, and the task page's route for All details. `readOnly`: no picks, rows or renaming. */
 data class ShellTaskSheet(
     val id: String,
@@ -1896,6 +1926,7 @@ data class ShellTaskSheet(
     val choose: ShellRowAction? = null,
     val rows: List<ShellTaskSheetRow>,
     val words: ShellTaskSheetWords,
+    val dayPicker: ShellDayPicker? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("id", id)
@@ -1908,6 +1939,7 @@ data class ShellTaskSheet(
         choose?.let { put("choose", it.toJson()) }
         put("rows", org.json.JSONArray().also { a -> rows.forEach { a.put(it.toJson()) } })
         put("words", words.toJson())
+        dayPicker?.let { put("dayPicker", it.toJson()) }
     }
 
     companion object {
@@ -1923,6 +1955,7 @@ data class ShellTaskSheet(
             choose = o.opt("choose")?.takeIf { it != JSONObject.NULL }?.let { ShellRowAction.fromJson(ContractJson.obj(it, "ShellTaskSheet.choose")) },
             rows = ContractJson.list(ContractJson.need(o, "rows", "ShellTaskSheet.rows"), "ShellTaskSheet.rows", 6) { v, a -> ShellTaskSheetRow.fromJson(ContractJson.obj(v, a)) },
             words = ShellTaskSheetWords.fromJson(ContractJson.obj(ContractJson.need(o, "words", "ShellTaskSheet.words"), "ShellTaskSheet.words")),
+            dayPicker = o.opt("dayPicker")?.takeIf { it != JSONObject.NULL }?.let { ShellDayPicker.fromJson(ContractJson.obj(it, "ShellTaskSheet.dayPicker")) },
         )
 
         fun parse(json: String): ShellTaskSheet = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellTaskSheet"))

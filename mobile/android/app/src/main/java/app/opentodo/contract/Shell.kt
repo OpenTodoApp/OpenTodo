@@ -46,6 +46,7 @@ enum class ShellCapability(val wire: String) {
     ADD_WIDGET("add-widget"),
     APPLE_PUSH("apple-push"),
     PROJECTS_NATIVE("projects-native"),
+    DAY_PICKER("day-picker"),
     ;
 
     companion object {

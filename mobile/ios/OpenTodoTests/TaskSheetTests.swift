@@ -75,6 +75,39 @@ final class TaskSheetTests: XCTestCase {
         XCTAssertEqual(out().last?["kind"] as? String, "unsubscribe")
     }
 
+    /// native-day-picker 2.1: a tapped day goes back as the view's `reschedule` with that day, the
+    /// sheet stays open; More options closes it and opens the web date sheet.
+    func testADayFromTheCalendar() throws {
+        let (ch, _) = channel()
+        let s = surface(ch)
+        open(s)
+        ch.receive(#"{"v":2,"id":"m1","kind":"answer","name":"task-sheet","seq":0,"data":"# + (try data("task-sheet-day-picker.json")) + "}")
+        let d = try XCTUnwrap(s.sheet?.dayPicker)
+        XCTAssertEqual(d.day, "2026-10-23")
+        XCTAssertEqual(d.weekStart, 1)
+        s.pick(day: "2026-10-29")
+        XCTAssertEqual(sent.last, ShellTaskIntent(action: "reschedule", ids: ["t-dentist"], date: "2026-10-29"))
+        XCTAssertTrue(s.shown)
+        s.act(d.more)
+        XCTAssertFalse(s.shown)
+        XCTAssertEqual(sent.last?.sheet, .date)
+        // Without the calendar in the view, nothing is sent.
+        s.pick(day: "2026-10-30")
+        XCTAssertEqual(sent.count, 2)
+    }
+
+    /// The calendar's days: noon of the day in the person's zone, back to the same YYYY-MM-DD, and
+    /// the week from the web app's first day.
+    func testCalendarDays() {
+        let cal = DayCalendar.calendar(weekStart: 0)
+        XCTAssertEqual(cal.firstWeekday, 1)
+        XCTAssertEqual(DayCalendar.calendar(weekStart: 1).firstWeekday, 2)
+        for day in ["2026-10-29", "2026-03-29", "2027-01-01", "2028-02-29"] {
+            XCTAssertEqual(DayCalendar.date(day, in: cal).map { DayCalendar.day($0, in: cal) }, day)
+        }
+        XCTAssertNil(DayCalendar.date("soon", in: cal))
+    }
+
     func testRenamesOnlyAChangedTitle() throws {
         let (ch, _) = channel()
         let s = surface(ch)

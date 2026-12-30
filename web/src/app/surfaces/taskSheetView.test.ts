@@ -2,6 +2,7 @@
 // picks with the current one selected, its project and priority rows, and nothing to change for
 // a done task or one in a project shared read-only.
 import { describe, expect, it } from 'vitest'
+import type { ResolvedDateTime } from '../../lib/dates'
 import type { Project, Task } from '../../lib/types'
 import { taskSheetView } from './taskSheetView'
 
@@ -43,5 +44,22 @@ describe('taskSheetView', () => {
     }
     expect(taskSheetView(task(), { today: TODAY, readOnly: true }).readOnly).toBe(true)
     expect(taskSheetView(task({ completed_at: 5 }), { today: TODAY }).done).toBe(true)
+  })
+
+  it('offers a month calendar to a shell that has one (native-day-picker D1), with the task\u2019s day and the week start', () => {
+    const v = taskSheetView(task({ due: { date: '2026-10-29' } }), { today: TODAY, dayPicker: true, dateTime: { weekStart: 0 } as ResolvedDateTime })
+    expect(v.dayPicker).toEqual({
+      day: '2026-10-29', weekStart: 0, label: 'Choose a date',
+      task: { action: 'reschedule', ids: ['t1'] },
+      more: { id: 'more', label: 'More options', icon: 'ellipsis', task: { action: 'sheet', ids: ['t1'], sheet: 'date' } },
+    })
+    expect(taskSheetView(task(), { today: TODAY, dayPicker: true }).dayPicker).toMatchObject({ weekStart: 1 })
+    expect(taskSheetView(task(), { today: TODAY, dayPicker: true }).dayPicker?.day).toBeUndefined()
+  })
+
+  it('offers no calendar without the capability, nor for a task that cannot change', () => {
+    expect(taskSheetView(task(), { today: TODAY }).dayPicker).toBeUndefined()
+    expect(taskSheetView(task({ completed_at: 5 }), { today: TODAY, dayPicker: true }).dayPicker).toBeUndefined()
+    expect(taskSheetView(task(), { today: TODAY, dayPicker: true, readOnly: true }).dayPicker).toBeUndefined()
   })
 })
