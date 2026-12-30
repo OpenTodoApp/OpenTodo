@@ -143,6 +143,9 @@ final class Reminders {
             _ = await AlarmScheduler.replace([], interactive: false)
             return "denied"
         case .ask:
+            #if DEBUG
+            if UserDefaults.standard.string(forKey: "OPENTODO_SERVER") != nil { return "denied" }
+            #endif
             let granted = (try? await center.requestAuthorization(options: [.alert, .sound, .badge])) ?? false
             guard granted else {
                 _ = await AlarmScheduler.replace([], interactive: false)
@@ -267,6 +270,9 @@ final class Reminders {
 
     /// Asks for the permission when iOS has not yet; it never asks twice. The badge waited for the answer.
     func authorize() async -> Bool {
+        #if DEBUG
+        if UserDefaults.standard.string(forKey: "OPENTODO_SERVER") != nil { return false }
+        #endif
         if !(await authorized()) {
             let granted = (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])) ?? false
             guard granted else { return false }
