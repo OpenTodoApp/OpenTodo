@@ -1649,7 +1649,7 @@ const shots = [
     const h = p.getByRole('heading', { level: 2, name: 'iPhone app' }); await h.waitFor()
     await h.evaluate((el) => el.scrollIntoView({ block: 'start' })); await settle(p, 400)
     const main = await p.locator('main').boundingBox(); const top = await h.boundingBox()
-    return { x: main.x, y: Math.max(0, top.y - 20), width: main.width, height: 170 }
+    return { x: main.x, y: Math.max(0, top.y - 20), width: main.width, height: 200 }
   } },
   // All projects as a table with health (projects-table): the header, the tabs and the table.
   { name: 'all-projects', server: P, async run(p) {

@@ -1252,6 +1252,7 @@ export const SHOWN_LINES: ReadonlySet<string> = new Set([
   'workspace-danger.transfer', 'workspace-danger.delete', 'workspace-danger.leave',
   'e2ee', 'email-inbox.address', 'backup-download.archive', 'server-archive.archive', 'outgoing-email.server',
   'assistants.relay', 'assistants.relayConfirmReads', 'e2ee.routines',
+  'iphone-push', 'iphone-push.relay',
   // A rule the label cannot carry.
   'date-time.dayStart', 'branding.name', 'branding.logo',
   // How to use it: the syntax, the drag, the shortcut.
