@@ -408,7 +408,7 @@ export async function buildBundle({ version, out = 'dist', bin, archive = true }
 
   // shots/
   const missing = missingScreenshots()
-  if (missing.length) throw new Error(`screenshots missing (run scripts/screenshots.mjs): ${missing.join(', ')}`)
+  if (missing.length) throw new Error(`screenshots missing (run make shots SET=site): ${missing.join(', ')}`)
   copyDir(join(repoRoot, SHOTS_DIR), join(dir, 'shots'))
 
   // tokens/, icons/

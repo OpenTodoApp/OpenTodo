@@ -155,7 +155,7 @@ The interface audit (OpenSpec change `ux-audit-three-widths`); what it measures 
 
 - `screens.json`: the screen inventory, one entry per screen or overlay: `id`, `route` (a router view), `kind` (`screen`, `overlay`, `settings`, `signed-out`, `display`), `seed`, `frequency` (`daily`, `weekly`, `rare`), `core` (true exactly for daily and weekly), `layoutCheck` (the layout check's screen name or overlay key) or `layoutCheckReason` with `path` and `ready` (a CSS selector), `story` (the story title that shows it), and for overlays `on` (the screen it opens on) and `open` (`overlay`, a layout-check opener, and `steps`: `click`, `clickIfVisible`, `focus`, `type`). `tour: false` marks the two entries no tour can reach.
 - To add a route: add its entry; if the layout check opens it, name its screen; otherwise give the reason, a `path` (`{home}`, `{quotes}` and the other seed ids are filled in) and a `ready` selector. Mark it daily or weekly only if it is, and then give it a story.
-- `ux-audit.test.mjs` (in `make ui-lint`): every router view has an entry, every `layoutCheck` name exists, `core` matches the frequency, overlays say how they open, and `screens.mjs` shots name inventory entries; plus the report's ranking.
+- `ux-audit.test.mjs` (in `make ui-lint`): every router view has an entry, every `layoutCheck` name exists, `core` matches the frequency, overlays say how they open, and the `pr` set of `shot.mjs` names layout-check screens; plus the report's ranking.
 - `stories.mjs` (in `make ui-lint`): every core entry's story title exists.
 - `tour.mjs`, `report.mjs`, `audit-measures.mjs`, `measure.test.mjs` (fixture tests in Chromium, run by the CI job).
 - `settings-heights.mjs` (OpenSpec change `settings-subpages`): the height of every Settings section and sub-page at 1280×800 and 390×844, as the owner of a throwaway server with every owner feature on, as a Markdown table. `TEXT_SIZE`, `SHOTS=<dir>` (a screenshot of each whole page), `THEME=dark`, `JSON=1`, `LIMIT` and `STRICT=1` (exit 1 when a page is taller than `LIMIT` screens, 1.5 by default).
@@ -202,19 +202,24 @@ make docs-site-check           # or: node scripts/e2e-docs.mjs [report-dir]
 
 Environment: `PAGES` (comma-separated paths), `WIDTHS` (`360,390,1280`), `CHROMIUM_PATH`.
 
-## `docs-screenshots.mjs`
+## `shots/docs.mjs` (`make shots SET=docs`)
 
-Captures the user guide's screenshots (`docs/images/<name>-{light,dark}.webp`, plus small `card-<name>-*.webp` thumbnails for the docs landing page) from the seeded demo data. It starts two throwaway servers from a binary itself: a demo instance (`OPENTODO_DEMO=true`, one sandbox, the demo banner hidden) for everyday screens and a fresh ordinary instance for sign-in, settings and sharing screens the demo switches off. Desktop shots are 1200×760 at 1.25×, phone shots 390×780 at 1.5×, WebP quality 0.72, encoded by Chromium; the whole set is about 2.3 MB. The `store-*` shots are F-Droid's phone screenshots instead (`fastlane/metadata/android/en-US/images/phoneScreenshots/<n>.png`, one theme each, 390×780 at 2.5×, PNG). A shot that looks the same as the file already there is not rewritten (`scripts/same-image.mjs`: same size and at most 0.1 % of the pixels more than 24 levels apart), so a re-run only adds the screens that really changed to history. `make docs-screenshots` builds the web app and a binary that reports the latest released version, runs the script, then `make docs`.
+Captures the user guide's screenshots (`docs/images/<name>-{light,dark}.webp`, plus small `card-<name>-*.webp` thumbnails for the docs landing page) from the seeded demo data. It starts two throwaway servers from a binary itself: a demo instance (`OPENTODO_DEMO=true`, one sandbox, the demo banner hidden) for everyday screens and a fresh ordinary instance for sign-in, settings and sharing screens the demo switches off. Desktop shots are 1200×760 at 1.25×, phone shots 390×780 at 1.5×, WebP quality 0.72, encoded by Chromium; the whole set is about 2.3 MB. The `store-*` shots are F-Droid's phone screenshots instead (`fastlane/metadata/android/en-US/images/phoneScreenshots/<n>.png`, one theme each, 390×780 at 2.5×, PNG). A shot that looks the same as the file already there is not rewritten (`scripts/same-image.mjs`: same size and at most 0.1 % of the pixels more than 24 levels apart), so a re-run only adds the screens that really changed to history. It is run through the one screenshot command, `scripts/shot.mjs` (`SET=docs`, or `SET=stores` for F-Droid's only), never on its own. `make docs-screenshots` builds the web app and a binary that reports the latest released version, takes the docs set, then `make docs`.
 
 ```bash
 make docs-screenshots
-OPENTODO_BIN=bin/opentodo node scripts/docs-screenshots.mjs [name,name]   # a subset
-OPENTODO_BIN=bin/opentodo node scripts/docs-screenshots.mjs store-today,store-upcoming-dark,store-menu   # F-Droid's
+SET=docs ONLY=name,name OPENTODO_BIN=bin/opentodo node scripts/shot.mjs   # a subset
+SET=stores OPENTODO_BIN=bin/opentodo node scripts/shot.mjs                   # F-Droid's
 ```
 
-## `screenshots.mjs`
+## `shots/site.mjs` (`make shots SET=site`)
 
-Seeds a fresh server with realistic demo data (three accounts, shared projects, sections, subtasks, comments, reminders, saved views, settings) and captures the website's screenshots (`docs/screenshots/site/*.webp`, shipped in the site bundle as `shots/`), keeping any that look the same as before (`scripts/same-image.mjs`). Run it against an **empty** data directory; the website, now in [its own repository](https://github.com/OpenTodoApp/OpenTodoWebsite), gets them through the site bundle.
+Captures the website's screenshots (`docs/screenshots/site/*.webp`, shipped in the site bundle as `shots/`) from the sample account: `cmd/sampleseed` writes Alex Demo and Sam Rivera into a fresh data directory, a throwaway server from `bin/opentodo` (`OPENTODO_BIN`) runs on it, and the script adds only the server settings the pictures show (CalDAV, webhooks, tokens, backups). The browser's clock is 08:40 UTC on the server's today. A shot that looks the same as the file already there is not rewritten (`scripts/same-image.mjs`). Run it through `scripts/shot.mjs`, never on its own; the website, in [its own repository](https://github.com/OpenTodoApp/OpenTodoWebsite), gets the pictures through the site bundle.
+
+```bash
+make build && make shots SET=site
+SET=site ONLY=today,board make shots   # a subset
+```
 
 ## `release-notes.sh`
 

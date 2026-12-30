@@ -1,45 +1,48 @@
-// Seeds a fresh OpenTodo server with realistic demo data (three accounts, shared
-// projects, sections, subtasks, comments, reminders, views, settings) and captures
-// the screenshots used by README.md and the website.
+// Captures the website's product screenshots (docs/screenshots/site/*.webp, shipped in the
+// site bundle as `shots/`) from the sample account (OpenSpec change one-sample-account):
+// cmd/sampleseed writes Alex Demo and Sam Rivera into a fresh data directory, a throwaway
+// server from bin/opentodo (OPENTODO_BIN) runs on it, and only the server settings the
+// sample account has no use for elsewhere (CalDAV, webhooks, tokens, backups) are added here.
 //
-//   node scripts/screenshots.mjs [webp-dir]
+//   make shots SET=site              (ONLY=name,name: a subset)
 //
-// webp-dir (default docs/screenshots/site) every shot as WebP for the website (site bundle `shots/`).
-// A shot that looks the same as the file already there is not rewritten (scripts/same-image.mjs).
-
-//
-// Run it against an EMPTY data directory: it creates the owner account.
-// Optional env: OPENTODO_URL (default http://127.0.0.1:8080), CHROMIUM_PATH,
-// ONLY=name,name to capture a subset (seeding always runs).
+// Not run on its own: `scripts/shot.mjs` is the one screenshot command. A shot that looks the
+// same as the file already there is not rewritten (scripts/same-image.mjs).
+// Environment: CHROMIUM_PATH (optional), OPENTODO_BIN (default bin/opentodo).
 const { chromium } = await import('playwright').catch(async () => {
   const { createRequire } = await import('node:module')
   const { execSync } = await import('node:child_process')
   return createRequire(execSync('npm root -g').toString().trim() + '/')('playwright')
 })
-import { mkdirSync } from 'node:fs'
-import { writeIfChanged } from './same-image.mjs'
-import { startFakeLLM } from './fake-llm.mjs'
-import { chooseProjectLayout } from './lib/harness.mjs'
-import { allFeaturesOn } from './lib/features.mjs'
+import { execFileSync } from 'node:child_process'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { writeIfChanged } from '../same-image.mjs'
+import { startFakeLLM } from '../fake-llm.mjs'
+import { chooseProjectLayout, startServer } from '../lib/harness.mjs'
 
-const base = process.env.OPENTODO_URL ?? 'http://127.0.0.1:8080'
-const webpDir = process.argv[2] ?? 'docs/screenshots/site'
+const webpDir = 'docs/screenshots/site'
 const only = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null
 mkdirSync(webpDir, { recursive: true })
 
-const PASSWORD = 'correct horse battery staple'
+// The sample account, seeded straight into the database before the server starts.
+const dataDir = mkdtempSync(join(tmpdir(), 'opentodo-site-'))
+// It is dated from 08:40 UTC today, the browser's moment below (or from now, before that hour),
+// so nothing seeded happened after the moment the pictures show.
+const today = new Date().toISOString().slice(0, 10)
+const seedAt = new Date(Math.min(Date.now(), Date.parse(`${today}T08:40:00Z`))).toISOString().replace(/\.\d+Z$/, 'Z')
+execFileSync('go', ['run', './cmd/sampleseed', '-data', dataDir, '-now', seedAt], { stdio: ['ignore', 'ignore', 'inherit'] })
+const sample = JSON.parse(readFileSync(join(dataDir, 'sample.json'), 'utf8'))
+const server = await startServer({ dataDir, output: 'on-failure' })
+const base = server.base
+const PASSWORD = sample.phrase
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {})
-// Every shot shows the same moment: 08:40 (UTC) on the next Tuesday, Wednesday or
-// Thursday, so the week grid has days on both sides and nothing seeded is "in the future"
-// of the server's own timestamps (comments, activity).
+// Every shot shows the same moment, 08:40 (UTC) today, the moment the sample data is dated from.
 const DAY = 864e5
 const now = new Date()
-const today0 = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())
-let ahead = 1
-while (![2, 3, 4].includes(new Date(today0 + ahead * DAY).getUTCDay())) ahead++
-const anchor = today0 + ahead * DAY
-const iso = (n) => new Date(anchor + n * DAY).toISOString().slice(0, 10)
-const at = (n, hhmm) => new Date(`${iso(n)}T${hhmm}:00Z`).getTime()
+const anchor = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())
+const at = (n, hhmm) => new Date(`${new Date(anchor + n * DAY).toISOString().slice(0, 10)}T${hhmm}:00Z`).getTime()
 const NOW = at(0, '08:40')
 const mk = async (o = {}, time = NOW) => {
   const c = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1.5, colorScheme: 'light', timezoneId: 'UTC', locale: 'en-GB', ...o })
@@ -90,144 +93,20 @@ async function signIn(page, email) {
 
 
 const ctx = await mk(); const page = await ctx.newPage()
-await page.goto(base)
-await page.getByLabel('Name').fill('Ada Lovelace'); await page.getByLabel('Email').fill('ada@example.com'); await page.getByLabel(/Password/).fill(PASSWORD)
-await page.getByRole('button', { name: 'Create owner account' }).click()
-await page.getByRole('combobox', { name: 'Add a task' }).waitFor()
+await signIn(page, sample.email)
 const A = (m, p, b) => api(ctx, m, p, b)
-await allFeaturesOn(A)
-
-async function member(name, email) {
-  const { link } = await A('POST', '/api/v1/invitations', { email })
-  const c = await browser.newContext()
-  const { user } = await api(c, 'POST', '/api/v1/auth/register', { email, name, password: PASSWORD, invitation: link.split('/invite/')[1] })
-  await allFeaturesOn((m, p, b) => api(c, m, p, b))
-  return { ctx: c, id: user.id, call: (m, p, b) => api(c, m, p, b) }
+const id = sample.ids
+const home = { id: id.home }
+const launch = { id: id.launch }
+const work = { id: id.work }
+// The bell shows once a notification has reached the device (bell-when-needed): Sam mentions Alex
+// through the API, as a person would, so the notifications shot has one.
+{
+  const sam = await browser.newContext()
+  await api(sam, 'POST', '/api/v1/auth/login', { email: sample.memberEmail, password: PASSWORD })
+  await api(sam, 'POST', `/api/v1/tasks/${id.paint}/comments`, { body: '@Alex Demo the samples are on the hall table.', mentions: [sample.owner] })
+  await sam.close()
 }
-const bob = await member('Bob Okafor', 'bob@example.com')
-const chen = await member('Chen Wei', 'chen@example.com')
-const me = (await A('GET', '/api/v1/me')).user
-
-// ------------------------------------------------------------------ data
-console.log('· seeding')
-const d = (n) => iso(n)
-const proj = (b) => A('POST', '/api/v1/projects', b)
-const task = (b) => A('POST', '/api/v1/tasks', b)
-const label = (name, color) => A('POST', '/api/v1/labels', { name, color })
-const L = {
-  errand: (await label('errand', '#f59e0b')).id,
-  waiting: (await label('waiting', '#64748b')).id,
-  deep: (await label('deep-work', '#8b5cf6')).id,
-  call: (await label('call', '#0ea5e9')).id,
-}
-const home = await proj({ name: 'Home renovation', color: '#f59e0b', position: 1 })
-const work = await proj({ name: 'Work', color: '#38bdf8', position: 2 })
-const launch = await proj({ name: 'Q4 launch', color: '#0ea5e9', position: 1, parent_id: work.id })
-const side = await proj({ name: 'Side project', color: '#a78bfa', position: 3 })
-const garage = await proj({ name: 'Garage sale', color: '#ef4444', position: 4 })
-
-// Share Home renovation with Bob (editor) and Chen (viewer); Q4 launch with Bob.
-await A('POST', `/api/v1/projects/${home.id}/members`, { email: 'bob@example.com', role: 'editor' })
-await A('POST', `/api/v1/projects/${home.id}/members`, { email: 'chen@example.com', role: 'viewer' })
-await A('POST', `/api/v1/projects/${launch.id}/members`, { email: 'bob@example.com', role: 'admin' })
-// Bob and Chen share nothing with Ada yet: each add is an invitation they accept (member-add-consent).
-for (const who of [bob, chen]) {
-  for (const inv of (await who.call('GET', '/api/v1/me/member-invitations')).invitations) await who.call('POST', `/api/v1/me/member-invitations/${inv.id}/accept`, {})
-}
-
-const sec = async (project, names) => { const out = {}; let i = 1; for (const n of names) out[n] = (await A('POST', '/api/v1/sections', { name: n, project_id: project, position: i++ })).id; return out }
-const hs = await sec(home.id, ['Planning', 'In progress', 'Waiting'])
-const ls = await sec(launch.id, ['Backlog', 'This week', 'Review'])
-
-// Inbox and personal
-await task({ title: 'Renew passport', priority: 1, due: { date: d(-2) }, labels: [L.errand] })
-await task({ title: 'Email the landlord about the heating', labels: [L.waiting] })
-await task({ title: 'Set up backups for the NAS', priority: 3 })
-await task({ title: 'Pick up groceries', priority: 4, due: { date: d(0), time: '18:00' }, estimate_minutes: 30, labels: [L.errand] })
-await task({ title: 'Water the plants', due: { date: d(0) }, recurrence: 'every 3 days' })
-await task({ title: 'Pay rent', priority: 2, due: { date: d(3) }, recurrence: 'every 1st' })
-await task({ title: 'Book dentist appointment', priority: 3, due: { date: d(4) }, labels: [L.call] })
-await task({ title: 'Buy a birthday present for Sam', completed_at: Date.now() - 3600e3 })
-
-// Home renovation (shared)
-const quotes = await task({ title: 'Get three quotes for the kitchen', priority: 1, due: { date: d(0), time: '10:00' }, estimate_minutes: 60, project_id: home.id, section_id: hs['In progress'], labels: [L.call],
-  description: 'Ask about **lead times** and the payment schedule. Budget is around 12k.' })
-for (const [i, t] of ['Call Northside Kitchens', 'Email Brightwood for a site visit', 'Compare payment schedules'].entries())
-  await task({ title: t, project_id: home.id, section_id: hs['In progress'], parent_id: quotes.id, position: i + 1, completed_at: i === 0 ? Date.now() - 86400e3 : null })
-const paint = await task({ title: 'Pick paint colours', priority: 3, due: { date: d(1) }, project_id: home.id, section_id: hs.Planning })
-await task({ title: 'Measure the hallway', due: { date: d(1), time: '08:30' }, estimate_minutes: 15, project_id: home.id, section_id: hs.Planning })
-const taps = await task({ title: 'Order new taps', priority: 2, project_id: home.id, section_id: hs.Planning, labels: [L.errand] })
-await task({ title: 'Call the plumber about the leak', priority: 2, due: { date: d(-1), time: '09:30' }, project_id: home.id, section_id: hs.Waiting, labels: [L.call, L.waiting] })
-await task({ title: 'Electrician sign-off', due: { date: d(5) }, project_id: home.id, section_id: hs.Waiting, labels: [L.waiting] })
-await task({ title: 'Remove old wallpaper', project_id: home.id, section_id: hs['In progress'], completed_at: Date.now() - 2 * 86400e3 })
-
-// Work
-await task({ title: 'Review pull request #42', priority: 2, due: { date: d(0), time: '11:00' }, estimate_minutes: 45, project_id: work.id, labels: [L.deep], description: 'Focus on the sync edge cases.' })
-await task({ title: 'Write release notes for v1.0', priority: 3, due: { date: d(0), time: '14:00' }, estimate_minutes: 90, project_id: work.id, labels: [L.deep] })
-await task({ title: '1:1 with Chen', due: { date: d(0), time: '16:00' }, estimate_minutes: 30, project_id: work.id, recurrence: 'every week' })
-await task({ title: 'Submit expense report', completed_at: Date.now() - 7200e3, project_id: work.id })
-await task({ title: 'Plan the team offsite', priority: 2, due: { date: d(2), time: '09:00' }, estimate_minutes: 120, project_id: work.id })
-await task({ title: 'Draft the conference talk', priority: 1, due: { date: d(1), time: '13:00' }, estimate_minutes: 120, project_id: work.id, labels: [L.deep] })
-// Q4 launch board
-const lt = async (title, section, extra = {}) => task({ title, project_id: launch.id, section_id: ls[section], ...extra })
-await lt('Pricing page copy', 'Backlog', { priority: 3 })
-await lt('Customer interviews summary', 'Backlog')
-await lt('Migration guide', 'Backlog', { labels: [L.deep] })
-await lt('Landing page hero', 'This week', { priority: 1, due: { date: d(1) } })
-const launchMail = await lt('Launch emails', 'This week', { priority: 3 })
-const pressKit = await lt('Press kit', 'This week', { due: { date: d(3) } })
-await lt('Status page', 'Review', { priority: 2, due: { date: d(0) } })
-await lt('Analytics dashboard', 'Review')
-
-await task({ title: 'Run club', due: { date: d(-1), time: '18:00' }, estimate_minutes: 60, recurrence: 'every monday' })
-await task({ title: 'Kitchen site visit (Brightwood)', due: { date: d(2), time: '10:00' }, estimate_minutes: 60, project_id: home.id, section_id: hs.Planning })
-await task({ title: 'Prepare demo for the board', priority: 2, due: { date: d(-1), time: '14:00' }, estimate_minutes: 90, project_id: work.id, completed_at: Date.now() - 3 * 3600e3 })
-// Side project
-await task({ title: 'Sketch the landing page', priority: 2, due: { date: d(2) }, project_id: side.id })
-await task({ title: 'Plan the weekend hike', due: { date: d(6) }, project_id: side.id })
-await task({ title: 'Read the sync protocol doc', project_id: side.id, labels: [L.deep] })
-
-// Garage sale: deleted, to fill the Trash; plus two deleted tasks
-await task({ title: 'Price the old bike', project_id: garage.id })
-await task({ title: 'Post flyers', project_id: garage.id })
-const oldList = await task({ title: 'Old shopping list' })
-const dup = await task({ title: 'Call Northside (duplicate)', project_id: home.id })
-
-// History: a few edits on one task
-await A('PATCH', `/api/v1/tasks/${paint.id}`, { title: 'Pick paint colours for the hallway' })
-await A('PATCH', `/api/v1/tasks/${paint.id}`, { priority: 2, description: 'Warm white or sage? Samples are in the drawer.' })
-
-// Collaboration: assignment, comments with mentions, Bob's edits
-await bob.call('PATCH', `/api/v1/tasks/${paint.id}`, { assignee_id: me.id, title: 'Pick paint colours' })
-await A('PATCH', `/api/v1/tasks/${taps.id}`, { assignee_id: bob.id })
-await A('PATCH', `/api/v1/tasks/${pressKit.id}`, { assignee_id: bob.id })
-await A('PATCH', `/api/v1/tasks/${launchMail.id}`, { title: 'Launch email sequence', due: { date: d(1) } })
-await bob.call('PATCH', `/api/v1/tasks/${launchMail.id}`, { priority: 2, description: 'Three emails: announcement, migration tips, one-week check-in.' })
-await bob.call('PATCH', `/api/v1/tasks/${launchMail.id}`, { due: { date: d(2) }, estimate_minutes: 90 })
-const c1 = await bob.call('POST', `/api/v1/tasks/${quotes.id}/comments`, { body: `Brightwood can come **Thursday at 10**. @Ada does that work for you?`, mentions: [me.id] })
-await A('POST', `/api/v1/tasks/${quotes.id}/comments`, { body: 'Thursday works. I will ask them about the worktop too.', parent_id: c1.id })
-await chen.call('GET', '/api/v1/me')
-await bob.call('POST', `/api/v1/tasks/${quotes.id}/comments`, { body: 'Northside quoted 11.4k, lead time 6 weeks. PDF is in the shared folder.' })
-await bob.call('PATCH', `/api/v1/tasks/${taps.id}`, { description: 'Brushed steel, single lever.' })
-const bobTasks = (await bob.call('GET', '/api/v1/tasks')).tasks
-const wallpaper = bobTasks.find((t) => t.title === 'Measure the hallway')
-await bob.call('PATCH', `/api/v1/tasks/${wallpaper.id}`, { completed_at: Date.now() - 600e3 })
-await bob.call('PATCH', `/api/v1/tasks/${wallpaper.id}`, { completed_at: null })
-
-// Reminders
-await A('POST', '/api/v1/reminders', { task_id: quotes.id, kind: 'relative', offset_minutes: -30, fire_at: at(0, '09:30') })
-await A('POST', '/api/v1/reminders', { task_id: quotes.id, kind: 'absolute', fire_at: at(1, '08:00') })
-
-// Saved views and a dashboard
-const v1 = await A('POST', '/api/v1/views', { name: 'Deep work', query: '@deep-work & open', pinned: true, color: '#8b5cf6', group_by: 'project', sort_by: 'priority', sort_dir: 'desc', position: 1 })
-const v2 = await A('POST', '/api/v1/views', { name: 'Waiting on others', query: '@waiting & open', pinned: true, color: '#64748b', position: 2 })
-const v3 = await A('POST', '/api/v1/views', { name: 'Due this week', query: 'due <= 7 days & open', pinned: false, group_by: 'due', position: 3 })
-await A('POST', '/api/v1/views', { name: 'Weekly review', kind: 'dashboard', query: '', pinned: true, color: '#10b981', panels: [v3.id, v1.id, v2.id], position: 4 })
-
-// Trash
-await A('DELETE', `/api/v1/tasks/${oldList.id}`)
-await A('DELETE', `/api/v1/tasks/${dup.id}`)
-await A('DELETE', `/api/v1/projects/${garage.id}`)
 
 // Server settings: CalDAV, MCP, a webhook, an app password, backups
 await A('PUT', '/api/v1/settings/caldav', { enabled: true }).catch((e) => console.log('  caldav:', e.message))
@@ -242,7 +121,7 @@ await A('POST', '/api/v1/backups/run').catch((e) => console.log('  backup run:',
 await A('GET', '/api/v1/email-inbox').catch(() => {})
 
 
-console.log('· seeded')
+console.log('· server settings added')
 
 // Reload so the device pulls everything.
 await page.reload(); await row(page, 'Renew passport').waitFor({ timeout: 20000 }).catch(() => {})
@@ -405,11 +284,11 @@ if (want('settings-voice')) {
 
 // Dark mode, desktop and phone
 const dark = await mk({ colorScheme: 'dark' }); const dp = await dark.newPage()
-await signIn(dp, 'ada@example.com')
+await signIn(dp, sample.email)
 await go(dp, '/today', () => dp.getByRole('heading', { name: 'Earlier' }).waitFor())
 await shot(dp, 'today-dark')
 const phone = await mk({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, colorScheme: 'dark', isMobile: true, hasTouch: true }); const mp = await phone.newPage()
-await signIn(mp, 'ada@example.com')
+await signIn(mp, sample.email)
 await go(mp, '/today', () => mp.getByRole('heading', { name: 'Earlier' }).waitFor())
 await shot(mp, 'mobile-dark')
 await openTask(mp, 'Get three quotes for the kitchen')
@@ -417,7 +296,7 @@ await shot(mp, 'mobile-detail')
 
 // Reminders: fifty minutes later the 09:30 reminder fires on this device
 const later = await mk({}, at(0, '09:31')); const rp = await later.newPage()
-await signIn(rp, 'ada@example.com')
+await signIn(rp, sample.email)
 await go(rp, `/project/${home.id}`, () => row(rp, 'Get three quotes for the kitchen').waitFor())
 await openTask(rp, 'Get three quotes for the kitchen')
 await detail(rp).getByLabel('Reminders').first().scrollIntoViewIfNeeded().catch(() => {})
@@ -425,5 +304,7 @@ await rp.getByRole('button', { name: 'Tomorrow 09:00' }).first().waitFor({ timeo
 await settle(rp, 500); await shot(rp, 'reminders')
 
 await browser.close()
+await server.stop()
+rmSync(dataDir, { recursive: true, force: true })
 console.log('SHOTS OK')
 

@@ -7,7 +7,7 @@ const pw = await loadPlaywright()
 // A fresh server of its own, or OPENTODO_URL (scripts/lib/harness.mjs).
 const { base } = await serverFromEnv({ output: 'on-failure' })
 // Optional: a directory to save screenshots of the run into (the seeded marketing
-// screenshots come from scripts/screenshots.mjs, not from here).
+// screenshots come from make shots SET=site, not from here).
 const shots = process.argv[2]
 const browser = await launch(pw)
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, colorScheme: 'light' })

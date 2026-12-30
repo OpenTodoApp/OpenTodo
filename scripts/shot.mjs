@@ -1,6 +1,14 @@
 // Photograph screens of a running preview (OpenSpec change ui-workbench): `make shots`.
 // Needs `make preview` running in another shell (it writes preview/state.json).
 //
+//   SET=pr               a set of screens instead of SCREENS: pr, the core screens a pull request
+//                        attaches before and after
+//   SET=docs             the user guide's pictures (docs/images) and F-Droid's (stores), from the
+//                        sample account on throwaway servers of its own (scripts/shots/docs.mjs;
+//                        OPENTODO_BIN, default bin/opentodo; ONLY=name,name for a subset); no preview needed
+//   SET=stores           F-Droid's phone screenshots only (fastlane/…/phoneScreenshots)
+//   SET=site             the website's product pictures (docs/screenshots/site), from the sample
+//                        account on a throwaway server of its own (scripts/shots/site.mjs; ONLY=…)
 //   SCREENS=today,inbox:task-detail,/settings/you
 //       a layout-check screen name (scripts/ux-audit/layout-screens.mjs), a screen and one
 //       of its overlays as screen:overlay, or any path of the app
@@ -16,6 +24,20 @@ import { join } from 'node:path'
 import { loadPlaywright } from './lib/harness.mjs'
 import { OVERLAYS, chooseLayout, openScreen, screens } from './ux-audit/layout-screens.mjs'
 
+// The docs, stores and site sets start their own servers with the sample account, so they run
+// without a preview. The stores set is the docs scenes F-Droid shows.
+if (process.env.SET === 'site') {
+  const { spawnSync } = await import('node:child_process')
+  const run = spawnSync(process.execPath, ['scripts/shots/site.mjs'], { stdio: 'inherit' })
+  process.exit(run.status ?? 1)
+}
+if (process.env.SET === 'docs' || process.env.SET === 'stores') {
+  const { spawnSync } = await import('node:child_process')
+  const only = process.env.ONLY ?? (process.env.SET === 'stores' ? 'store-today,store-upcoming-dark,store-menu' : '')
+  const run = spawnSync(process.execPath, ['scripts/shots/docs.mjs', ...(only ? [only] : [])], { stdio: 'inherit' })
+  process.exit(run.status ?? 1)
+}
+
 let state
 try { state = JSON.parse(readFileSync('preview/state.json', 'utf8')) } catch {
   console.error('No preview/state.json: start `make preview` in another shell first.')
@@ -28,7 +50,13 @@ if (process.env.LIST) {
 }
 
 const list = (v, d) => (v ?? d).split(',').map((x) => x.trim()).filter(Boolean)
-const wanted = list(process.env.SCREENS, 'today')
+// The sets of pictures (one-sample-account): `pr`, the core screens every change to
+// web/src/app attaches before and after.
+const SETS = {
+  pr: 'inbox,today,upcoming,project,board,day,week,month,plan,quarter,today:task-detail,today:quick-add,settings,settings-appearance,help',
+}
+if (process.env.SET && !SETS[process.env.SET]) throw new Error(`Unknown set "${process.env.SET}" (sets: ${Object.keys(SETS).join(', ')})`)
+const wanted = list(process.env.SCREENS, SETS[process.env.SET] ?? 'today')
 const widths = list(process.env.WIDTHS, '1280,390').map(Number)
 const themes = list(process.env.THEMES, 'light,dark')
 const OUT = process.env.OUT ?? 'shots'
@@ -54,6 +82,7 @@ const targets = wanted.map((w) => {
   const [name, overlay] = w.split(':')
   const screen = all.find((s) => s.name === name)
   if (!screen) throw new Error(`Unknown screen "${name}" (make shots LIST=1 lists them)`)
+  if (screen.path.includes('undefined')) throw new Error(`The preview's sample account has nothing for "${name}": the screen check shows it (make layout-check)`)
   if (overlay && !OVERLAYS[overlay]) throw new Error(`Unknown overlay "${overlay}"`)
   return { file: overlay ? `${name}-${overlay}` : name, screen, overlay }
 })
@@ -75,7 +104,9 @@ for (const width of widths) for (const theme of themes) {
     const file = join(OUT, `${t.file}${process.env.FRAMED ? '-framed' : ''}${bgPicture ? `-bg-${bgPicture.mode}` : ''}-${width}-${theme}.png`)
     try {
       await openScreen(p, state.base + t.screen.path)
-      await (t.screen.ready ? t.screen.ready(p) : p.waitForLoadState('networkidle'))
+      // The ready conditions are the screen check's, written for its own account (ux-audit/seed.mjs):
+      // on the sample account a row they wait for may not exist, so they get a few seconds and no more.
+      await Promise.race([t.screen.ready ? t.screen.ready(p).catch(() => {}) : p.waitForLoadState('networkidle'), p.waitForTimeout(5000)])
       // A project layout (Board, Timeline, Calendar, Columns) is chosen on the page, as the layout check does.
       if (t.screen.layout) { await chooseLayout(p, t.screen.layout); await p.waitForTimeout(300) }
       if (t.overlay) {

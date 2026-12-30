@@ -220,10 +220,10 @@ export async function runChecks(repoRoot) {
     if (anchor && !headings.get(p.rel).some((h) => h.id === anchor)) out.push(`docs/${p.rel}: screen "${s}" names a heading that does not exist`)
   }
   // A page's card (the docs landing page and the website's docs index) needs its two
-  // thumbnails, written by scripts/docs-screenshots.mjs for shots marked `card`.
+  // thumbnails, written by scripts/shots/docs.mjs for shots marked `card`.
   for (const p of pages) if (p.fm.card) for (const theme of ['light', 'dark']) {
     const img = `docs/images/card-${p.fm.card}-${theme}.webp`
-    if (!existsSync(join(repoRoot, img))) out.push(`docs/${p.rel}: card "${p.fm.card}" has no ${img}; mark the shot \`card: true\` in scripts/docs-screenshots.mjs and run it`)
+    if (!existsSync(join(repoRoot, img))) out.push(`docs/${p.rel}: card "${p.fm.card}" has no ${img}; mark the shot \`card: true\` in scripts/shots/docs.mjs and run \`make shots SET=docs ONLY=<name>\``)
   }
   out.push(...quickAddLinkProblems(pages))
   out.push(...selfHostingOrphans(pages))
@@ -251,7 +251,7 @@ export async function runChecks(repoRoot) {
 
   // Every screenshot the site bundle names exists (site-bundle 2.3), so a release
   // never ships a website without its images.
-  for (const path of missingScreenshots(repoRoot)) out.push(`${path}: named by the site bundle but missing; run scripts/screenshots.mjs`)
+  for (const path of missingScreenshots(repoRoot)) out.push(`${path}: named by the site bundle but missing; run make shots SET=site`)
 
   // Generated files are up to date.
   // The docs website is built, not committed (site-bundle D6), and neither is the

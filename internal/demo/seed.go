@@ -148,11 +148,23 @@ type seeder struct {
 // seed writes a sandbox's copy of the demo data: me is the visitor's account,
 // collab its non-interactive collaborator. Entity ids are fresh per sandbox.
 func (s *Service) seed(ctx context.Context, me, collab string) error {
-	now := s.now()
+	_, err := SeedAccount(ctx, s.sync, me, collab, s.now())
+	return err
+}
+
+// SeedAccount writes the sample account (OpenSpec change one-sample-account)
+// for me, with collab as the member of the shared project, through the op log,
+// dated around now. The public demo's sandboxes, the preview and every set of
+// screenshots use it. It answers the id of each named entity by its key in the
+// tables above ("home", "label:errand", "view:deep"...).
+func SeedAccount(ctx context.Context, svc *opsync.Service, me, collab string, now time.Time) (map[string]string, error) {
 	u := now.UTC()
-	b := &seeder{ctx: ctx, sync: s.sync, now: now, today: time.Date(u.Year(), u.Month(), u.Day(), 0, 0, 0, 0, time.UTC),
+	b := &seeder{ctx: ctx, sync: svc, now: now, today: time.Date(u.Year(), u.Month(), u.Day(), 0, 0, 0, 0, time.UTC),
 		ts: now.Add(-10 * time.Minute).UnixMilli(), ref: map[string]string{}}
-	return b.run(me, collab)
+	if err := b.run(me, collab); err != nil {
+		return nil, err
+	}
+	return b.ref, nil
 }
 
 // due turns "<days>[ HH:MM]" into a floating due value (nil for "").

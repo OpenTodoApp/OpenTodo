@@ -51,7 +51,7 @@ git commit -am "Say how long Snooze lasts"
 git push -u origin fix/snooze-label
 ```
 
-Open the pull request against `main`, fill in the template and link the issue (`Fixes #123`). A screen you changed gets a before and after screenshot (`make screens`, see [Tests and checks](tests-and-checks.md#screens)). The rules for pull requests are in [CONTRIBUTING.md](../../CONTRIBUTING.md#pull-requests).
+Open the pull request against `main`, fill in the template and link the issue (`Fixes #123`). A screen you changed gets a before and after screenshot (`make shots SET=pr`, see [Tests and checks](tests-and-checks.md#screens)). The rules for pull requests are in [CONTRIBUTING.md](../../CONTRIBUTING.md#pull-requests).
 
 ## Next
 

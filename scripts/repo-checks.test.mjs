@@ -1348,7 +1348,7 @@ test('docs screenshots are WebP (docs-screenshot-growth): no PNG or JPEG copies 
   const walk = (dir) => readdirSync(path.join(root, dir), { withFileTypes: true })
     .flatMap((e) => (e.isDirectory() ? walk(`${dir}/${e.name}`) : [`${dir}/${e.name}`]))
   const raster = ['docs/images', 'docs/screenshots'].flatMap(walk).filter((f) => /\.(png|jpe?g)$/i.test(f))
-  assert.deepEqual(raster, [], 'encode docs screenshots as WebP (scripts/docs-screenshots.mjs, scripts/screenshots.mjs); README.md embeds only docs/screenshots/demo.gif')
+  assert.deepEqual(raster, [], 'encode docs screenshots as WebP (scripts/shots/docs.mjs, scripts/shots/site.mjs); README.md embeds only docs/screenshots/demo.gif')
 })
 
 // OpenSpec hygiene: a change with every task ticked is archived, not left open.
