@@ -49,6 +49,8 @@ shot() {
 }
 
 xcodebuild -version
+xcrun simctl list runtimes
+xcrun simctl list devices available | grep -iE "duo|iphone 1[67]|-- iOS"
 (cd mobile/ios && xcodebuild -project OpenTodo.xcodeproj -scheme OpenTodo -configuration Debug -derivedDataPath build \
   -destination 'generic/platform=iOS Simulator' build -quiet) > "$out/logs/build.log" 2>&1 || { tail -50 "$out/logs/build.log"; exit 1; }
 app=$(find mobile/ios/build/Build/Products/Debug-iphonesimulator -maxdepth 1 -name 'OpenTodo.app' | head -1)
@@ -89,6 +91,16 @@ while IFS='|' read -r label name appearance display <&3; do
   for wp in $(pgrep -f 'com.apple.WebKit.WebContent' ); do ps -o pid,%cpu,command -p $wp | tail -1; done
   go /projects; shot 01-projects 30
   go /today; shot 02-today 30
+  ( cd "$work" && python3 -m http.server 18090 --bind 127.0.0.1 > "$out/logs/$label-probe.log" 2>&1 ) & probe=$!
+  sleep 2
+  xcrun simctl openurl "$udid" "http://127.0.0.1:18090/?from=safari" || echo "  openurl failed"
+  sleep 40
+  xcrun simctl io "$udid" screenshot --display=1 "$out/screenshots/$label-outer-09-safari.png" 2>/dev/null || xcrun simctl io "$udid" screenshot "$out/screenshots/$label-09-safari.png"
+  kill $probe 2>/dev/null || true
+  echo "  safari probe requests: $(grep -c 'GET /' "$out/logs/$label-probe.log")"
+  echo "  app requests to the server: $(grep -c . "$out/logs/server.log")"
+  xcrun simctl spawn "$udid" log show --last 15m --style compact --predicate 'process BEGINSWITH "com.apple.WebKit" OR eventMessage CONTAINS[c] "GPUProcess" OR eventMessage CONTAINS[c] "WebContent"' > "$out/logs/$label-webkit.log" 2>&1 || true
+  echo "  webkit log lines: $(wc -l < "$out/logs/$label-webkit.log")"
   xcrun simctl spawn "$udid" log show --last 15m --style compact --predicate 'process == "OpenTodo" AND (messageType == error OR messageType == fault OR eventMessage CONTAINS[c] "hang" OR eventMessage CONTAINS[c] "js")' > "$out/logs/$label-device.log" 2>&1 || true
   xcrun simctl spawn "$udid" log show --last 15m --style compact --predicate 'eventMessage CONTAINS[c] "OpenTodo" AND (messageType == error OR messageType == fault)' > "$out/logs/$label-system.log" 2>&1 || true
   xcrun simctl terminate "$udid" "$bundle" || true

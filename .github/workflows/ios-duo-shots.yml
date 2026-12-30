@@ -1,4 +1,4 @@
-name: iOS Duo shots (temporary, PR 4081)
+name: iOS Duo shots (temporary, PR 4081) - launch probe
 on:
   push:
     branches: [claude/duo-shots-temp]
@@ -11,10 +11,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: before
-            frame: main
-          - name: after
+          - name: duo-27
             frame: ''
+            device: iPhone Duo
+            display: both
+          - name: iphone-27
+            frame: ''
+            device: iPhone 17 Pro,iPhone 17,iPhone 16 Pro
+            display: ''
     runs-on: xcode-27
     timeout-minutes: 75
     steps:
@@ -38,7 +42,7 @@ jobs:
           CGO_ENABLED=0 go build -trimpath -o bin/opentodo ./cmd/opentodo
       - name: Shots
         env:
-          RUNS: "duo-${{ matrix.name }}-dark|iPhone Duo|dark|both"
+          RUNS: "${{ matrix.name }}|${{ matrix.device }}|dark|${{ matrix.display }}"
           XCODE: /Applications/Xcode_27.2.app/Contents/Developer
         run: scripts/ios-store-shots.sh dist/ios-store-shots
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
