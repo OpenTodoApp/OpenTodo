@@ -44,6 +44,7 @@ import { taskPageView } from '../app/surfaces/taskPageView'
 import { projectsView } from '../app/surfaces/projectsView'
 import { sidebarView, type SidebarInput } from '../app/surfaces/sidebarView'
 import { findTasks } from '../app/surfaces/findQuery'
+import { searchView } from '../app/surfaces/searchView'
 import { buildProjectTree } from './projects'
 import type { Label, Project, View } from './types'
 import { resolveDateTime } from './dates'
@@ -879,6 +880,28 @@ function findFixtures(): Record<string, unknown> {
   }
 }
 
+/** The `search` view (native-search D1): two tasks as native rows (an open one first), a project, and a locked account. */
+function searchFixtures(): Record<string, unknown> {
+  const home = { id: 'home', name: 'Home renovation', color: 'blue', position: 0, archived: false, parent_id: null, created_at: 1, deleted_at: null } as unknown as Project
+  const labels = [{ id: 'l-quick', name: 'quick', color: 'green', position: 0, created_at: 1, deleted_at: null }] as unknown as Label[]
+  const tasks = [
+    { id: 't-quotes', title: 'Get three quotes for the kitchen', project_id: 'home', parent_id: null, priority: 2, due: { date: TODAY }, labels: [], completed_at: null, deleted_at: null },
+    { id: 't-old', title: 'Quotes from last year', project_id: null, parent_id: null, priority: 4, due: null, labels: [], completed_at: 1, deleted_at: null },
+  ] as unknown as Task[]
+  const input = { today: TODAY, projectMap: new Map([[home.id, home]]), labelMap: new Map(labels.map((l) => [l.id, l])), progress: new Map() }
+  const entry = (description: string, text: string, locked: boolean) => ({
+    description: `The search view (native-search D1): ${description}`,
+    view: 'search',
+    args: JSON.stringify({ text }),
+    data: JSON.stringify(searchView(text, tasks, [home], labels, input, locked)),
+  })
+  return {
+    'search.json': entry('"quot" finds an open task in Home renovation, then a done one.', 'quot', false),
+    'search-places.json': entry('"ho" finds the project Home renovation.', 'ho', false),
+    'search-locked.json': entry('a locked encrypted account: nothing read.', 'quot', true),
+  }
+}
+
 /** The `task-sheet` view (native-task-sheet D1): one task's quick sheet, editable and read-only. */
 function taskSheetFixtures(): Record<string, unknown> {
   const home = { id: 'home', name: 'Home', color: 'blue', position: 0, archived: false, parent_id: null, created_at: 1, deleted_at: null } as unknown as Project
@@ -1116,7 +1139,7 @@ afterEach(() => {
 describe('Android bridge fixtures', () => {
   it('are current (mobile/contract/fixtures)', async () => {
     const want: Record<string, string> = { 'app-lock.json': text(await appLockCalls()), 'actions.json': text(actions()), 'external-links.json': text(externalLinks()), 'app-links.json': text(appLinks()), 'system-bars.json': text(systemBars()), 'save-file.json': text(saveFileCalls()), 'haptics.json': text(haptics()), 'capabilities.json': text(capabilities()), 'pull.json': text(pull()), 'painted.json': text(painted()), 'push-bridge.json': text(pushBridge()), 'apple-push-bridge.json': text(applePushBridge()), 'scroll-top.json': text(scrollTop()), 'root-back.json': text(rootBack()), 'quick-add-notification.json': text(quickAdd()), 'capture-queue.json': text(await captureQueue()), 'add-to-phone.json': text(await addToPhoneCalls()) }
-    for (const [name, f] of Object.entries({ ...fixtures(), ...focusFixtures(), ...countsFixtures(), ...todayFixtures(), ...listFixtures(), ...quickAddFixtures(), ...taskSheetFixtures(), ...taskPageFixtures(), ...projectsFixtures(), ...sidebarFixtures(), ...findFixtures(), ...channelFixtures(), ...themeFixtures() })) want[name] = text(f)
+    for (const [name, f] of Object.entries({ ...fixtures(), ...focusFixtures(), ...countsFixtures(), ...todayFixtures(), ...listFixtures(), ...quickAddFixtures(), ...taskSheetFixtures(), ...taskPageFixtures(), ...projectsFixtures(), ...sidebarFixtures(), ...findFixtures(), ...searchFixtures(), ...channelFixtures(), ...themeFixtures() })) want[name] = text(f)
     if (update) {
       mkdirSync(dir, { recursive: true })
       for (const [name, body] of Object.entries(want)) writeFileSync(path.join(dir, name), body)
@@ -1175,6 +1198,10 @@ describe('Android bridge fixtures', () => {
     for (const [name, f] of Object.entries(findFixtures()) as [string, { data: string; args: string }][]) {
       expect(validate('ShellFound', JSON.parse(f.data)), name).toBeNull()
       expect(validate('ShellFindQuery', JSON.parse(f.args)), name).toBeNull()
+    }
+    for (const [name, f] of Object.entries(searchFixtures()) as [string, { data: string; args: string }][]) {
+      expect(validate('ShellSearchResults', JSON.parse(f.data)), name).toBeNull()
+      expect(validate('ShellSearchQuery', JSON.parse(f.args)), name).toBeNull()
     }
     for (const [name, f] of Object.entries(quickAddFixtures()) as [string, { data: string; line: string }][]) {
       expect(validate('ShellQuickAddPreview', JSON.parse(f.data)), name).toBeNull()
