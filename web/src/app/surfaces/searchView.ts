@@ -6,7 +6,7 @@ import type { ShellSearchPlace, ShellSearchResults, ShellSearchWords } from '../
 import { localDueOf } from '../../lib/dates'
 import { t } from '../../lib/i18n'
 import type { Label, Project, Task } from '../../lib/types'
-import { match } from '../../ui/Combobox/match'
+import { match } from '../../ui'
 import { routePath } from '../router'
 import { hueHex, rowView, type RowInput } from './listParts'
 
