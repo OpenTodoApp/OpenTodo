@@ -32,11 +32,11 @@ type vectors struct {
 		TS                                                int64
 	} `json:"refusedV2"`
 	RecordSeal []struct {
-		Name      string         `json:"name"`
-		Key       string         `json:"key"`
-		Record    e2ee.KeyRecord `json:"record"`
+		Name    string         `json:"name"`
+		Key     string         `json:"key"`
+		Record  e2ee.KeyRecord `json:"record"`
 		Counter int64          `json:"counter"`
-		Valid     bool           `json:"valid"`
+		Valid   bool           `json:"valid"`
 	} `json:"recordSeal"`
 	Passphrase struct {
 		Passphrase string `json:"passphrase"`

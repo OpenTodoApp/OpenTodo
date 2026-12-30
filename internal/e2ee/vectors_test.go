@@ -152,11 +152,11 @@ type refusedV2 struct {
 }
 
 type recordSealVector struct {
-	Name      string    `json:"name"`
-	Key       string    `json:"key"`
-	Record    KeyRecord `json:"record"`
+	Name    string    `json:"name"`
+	Key     string    `json:"key"`
+	Record  KeyRecord `json:"record"`
 	Counter int64     `json:"counter"`
-	Valid     bool      `json:"valid"`
+	Valid   bool      `json:"valid"`
 }
 
 // sealRecord is the key record's seal: a GCM tag over an empty plaintext, the
