@@ -441,19 +441,33 @@ func (e *engine) mergeWhole() error {
 	for _, p := range sortedKeys(e.changed) {
 		doc := parseDoc(e.whole.maskNote(string(e.disk[p])), noSection, e.st.Format)
 		hasTasks := false
+		var lines []*Node
 		doc.Walk(func(_ *Block, _ *Node, n *Node) {
 			hasTasks = true
 			e.whole.dropFilter(&n.Line)
 			if val, ok := e.whole.takeProjectField(&n.Line); ok {
 				if pid, found := m.av.projectByPath(val); found {
 					over[n] = pid
-				} else {
-					e.rep.warn("%s: %q: %s names no project; the line stays in its folder's project", p, n.Line.Title, e.whole.projectField(val))
+					return
 				}
+				e.rep.warn("%s: %q: %s names no project; the line stays in its folder's project", p, n.Line.Title, e.whole.projectField(val))
 			}
+			lines = append(lines, n)
 		})
-		pid := ""
-		if hasTasks {
+		// A note's `project` property is the project of its lines that name
+		// none; the folder is then not made a project for this note.
+		notePID, noteHas := "", false
+		if val, ok := e.whole.noteProjectValue(string(e.disk[p])); ok && hasTasks {
+			if notePID, noteHas = m.av.projectByPath(val); !noteHas {
+				e.rep.warn("%s: the property project: %s names no project; its lines stay in their folder's project", p, val)
+			}
+		}
+		pid := notePID
+		if noteHas {
+			for _, n := range lines {
+				over[n] = notePID
+			}
+		} else if hasTasks {
 			pid = e.wholeFolder(m, wholeDir(p))
 		}
 		doc.ID = pid
@@ -612,7 +626,7 @@ func (e *engine) planWhole(dry bool) error {
 		if !onDisk || e.pending[p] || e.o.ReadOnly && e.changed[p] {
 			continue
 		}
-		if out, changed := e.patchNote(v, bv, labels, printed, p, string(b), e.folderPID(p)); changed {
+		if out, changed := e.patchNote(v, bv, labels, printed, p, string(b), e.notePID(v, p, string(b))); changed {
 			writes[p] = []byte(out)
 		}
 	}

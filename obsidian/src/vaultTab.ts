@@ -47,7 +47,7 @@ export function folderChoices(app: App): { path: string; label: string }[] {
   const paths = (vault.getAllFolders?.(false) ?? []).map((f) => f.path).filter((p) => p !== '/' && p !== '' && !p.split('/').some((x) => x.startsWith('.'))).sort()
   const out = paths.map((p) => ({ path: p, label: p }))
   if (!paths.includes(DEFAULT_FOLDER)) out.unshift({ path: DEFAULT_FOLDER, label: tr('{folder} (a new folder)', { folder: DEFAULT_FOLDER }) })
-  out.push({ path: WHOLE, label: tr('The whole vault: folders become projects') })
+  out.push({ path: WHOLE, label: tr('The whole vault: tasks stay in your notes, folders become projects') })
   return out
 }
 
@@ -61,7 +61,7 @@ export class VaultSection {
   display(el: HTMLElement): void {
     const vs = this.plugin.vault
     new Setting(el).setName(tr('Folder sync')).setHeading()
-    el.createEl('p', { cls: 'setting-item-description', text: tr('Keeps one folder of this vault in two-way sync with OpenTodo, with the files and rules of ot vault: one file per project, one line per task. It syncs while Obsidian is open and in front: when the plugin starts, a second after you change a file in the folder, every 30 seconds and with “Sync folder now”. It does not sync in the background or while Obsidian is closed.') })
+    el.createEl('p', { cls: 'setting-item-description', text: tr('Keeps one folder of this vault in two-way sync with OpenTodo, with the files and rules of ot vault: one file per project, one line per task. The whole vault instead keeps each task in the note where you write it, and its folders become projects. It syncs while Obsidian is open and in front: when the plugin starts, a second after you change a file in the folder, every 30 seconds and with “Sync folder now”. It does not sync in the background or while Obsidian is closed.') })
     const folder = vs.folder()
     if (folder === null) {
       const s = new Setting(el).setName(tr('Folder')).setDesc(tr('A new folder, or one already synced by ot vault or by this plugin on another device.'))

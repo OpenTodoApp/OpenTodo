@@ -31,7 +31,7 @@
   "Folder {folder}": "Тека {folder}",
   "If {label} syncs again, it is refused until it takes over in turn.": "Якщо {label} синхронізується знову, його буде відхилено, доки він не візьме на себе чергу.",
   "Inbox": "Вхідні",
-  "Keeps one folder of this vault in two-way sync with OpenTodo, with the files and rules of ot vault: one file per project, one line per task. It syncs while Obsidian is open and in front: when the plugin starts, a second after you change a file in the folder, every 30 seconds and with “Sync folder now”. It does not sync in the background or while Obsidian is closed.": "Зберігає одну теку цього сховища у двосторонній синхронізації з OpenTodo, з файлами та правилами ot vault: один файл на проєкт, один рядок на завдання. Синхронізується, коли Obsidian відкрито, і попереду: під час запуску плагіна, через секунду після зміни файлу в теці, кожні 30 секунд та з опцією «Синхронізувати теку зараз». Синхронізація не відбувається у фоновому режимі або під час закриття Obsidian.",
+  "Keeps one folder of this vault in two-way sync with OpenTodo, with the files and rules of ot vault: one file per project, one line per task. The whole vault instead keeps each task in the note where you write it, and its folders become projects. It syncs while Obsidian is open and in front: when the plugin starts, a second after you change a file in the folder, every 30 seconds and with “Sync folder now”. It does not sync in the background or while Obsidian is closed.": "Зберігає одну теку цього сховища у двосторонній синхронізації з OpenTodo, з файлами та правилами ot vault: один файл на проєкт, один рядок на завдання. Усе сховище натомість залишає кожне завдання в нотатці, де ви його пишете, а його теки стають проєктами. Синхронізується, коли Obsidian відкрито, і попереду: під час запуску плагіна, через секунду після зміни файлу в теці, кожні 30 секунд та з опцією «Синхронізувати теку зараз». Синхронізація не відбувається у фоновому режимі або під час закриття Obsidian.",
   "Label {name}": "Мітка {name}",
   "Lock": "Заблокувати",
   "Mark the line done": "Позначити рядок як виконаний",
@@ -155,7 +155,7 @@
   "Sync the whole vault?": "Синхронізувати все сховище?",
   "Take them out": "Прибрати їх",
   "The whole vault": "Усе сховище",
-  "The whole vault: folders become projects": "Усе сховище: теки стають проєктами",
+  "The whole vault: tasks stay in your notes, folders become projects": "Усе сховище: завдання залишаються в нотатках, теки стають проєктами",
   "{n} task lines are gone from your notes, so this sync would move {n} tasks to the Trash. Nothing was changed.": "{n} рядків завдань зникли з ваших нотаток, тож ця синхронізація перемістила б {n} завдань у кошик. Нічого не змінено.",
   "{n} tasks deleted in OpenTodo still have lines in your notes, so this sync would take those {n} lines out. Nothing was changed.": "{n} завдань, видалених в OpenTodo, досі мають рядки у ваших нотатках, тож ця синхронізація прибрала б ці {n} рядків. Нічого не змінено.",
   "{tasks, plural, one {# task line} other {# task lines}} in your notes become tasks, and {projects, plural, one {# folder becomes a project} other {# folders become projects}}. Each line stays where it is.": "{tasks, plural, one {# рядок завдання} few {# рядки завдань} many {# рядків завдань} other {# рядка завдань}} у ваших нотатках стають завданнями, а {projects, plural, one {# тека стає проєктом} few {# теки стають проєктами} many {# тек стають проєктами} other {# теки стають проєктами}}. Кожен рядок лишається на своєму місці."

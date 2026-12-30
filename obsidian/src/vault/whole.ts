@@ -97,6 +97,21 @@ function maskNote(c: WholeConfig, text: string): string {
   return lines.join('\n')
 }
 
+/** The text of a note's `project` property: a key of its front matter with one value on its line, quotes taken off (whole.go noteProjectValue). */
+export function noteProjectValue(text: string): string | null {
+  const lines = text.split('\n')
+  if (lines[0].replace(/\r$/, '') !== '---') return null
+  for (const raw of lines.slice(1)) {
+    const l = raw.replace(/\r$/, '')
+    if (l.replace(/[ \t]+$/, '') === '---') return null
+    if (!l.startsWith('project:')) continue
+    let val = l.slice('project:'.length).replace(/^[ \t]+|[ \t]+$/g, '')
+    if (val.length >= 2 && (val[0] === '"' || val[0] === "'") && val[val.length - 1] === val[0]) val = goTrim(val.slice(1, -1))
+    return val === '' ? null : val
+  }
+  return null
+}
+
 export const wholeDir = (p: string) => (p.includes('/') ? p.slice(0, p.lastIndexOf('/')) : '')
 const baseName = (p: string) => p.slice(p.lastIndexOf('/') + 1)
 const eqFold = (a: string, b: string) => a.toLowerCase() === b.toLowerCase()
@@ -194,17 +209,33 @@ export async function mergeWhole(e: Engine): Promise<void> {
   for (const p of [...e.changed].sort(byteOrder)) {
     const doc = parseDoc(maskNote(c, e.disk.get(p)!), () => false)
     let hasTasks = false
+    const rest: Node[] = []
     walk(doc, (_b, _parent, n) => {
       hasTasks = true
       dropFilter(c, n.line)
       const val = takeProjectField(n.line)
       if (val !== null) {
         const [pid, found] = projectByPath(m.av, val)
-        if (found) over.set(n, pid)
-        else e.warn(`${p}: ${goQuote(n.line.title)}: [project:: ${val}] names no project; the line stays in its folder's project`)
+        if (found) {
+          over.set(n, pid)
+          return
+        }
+        e.warn(`${p}: ${goQuote(n.line.title)}: [project:: ${val}] names no project; the line stays in its folder's project`)
       }
+      rest.push(n)
     })
-    const pid = hasTasks ? wholeFolder(e, m, wholeDir(p)) : ''
+    // A note's `project` property is the project of its lines that name
+    // none; the folder is then not made a project for this note (whole.go mergeWhole).
+    let notePID = ''
+    let noteHas = false
+    const prop = noteProjectValue(e.disk.get(p)!)
+    if (prop !== null && hasTasks) {
+      ;[notePID, noteHas] = projectByPath(m.av, prop)
+      if (!noteHas) e.warn(`${p}: the property project: ${prop} names no project; its lines stay in their folder's project`)
+    }
+    let pid = notePID
+    if (noteHas) for (const n of rest) over.set(n, notePID)
+    else if (hasTasks) pid = wholeFolder(e, m, wholeDir(p))
     doc.id = pid
     e.parsed.set(p, doc)
     e.fileOf.set(p, pid)
@@ -393,7 +424,9 @@ export async function planWhole(e: Engine, dry: boolean): Promise<void> {
   for (const p of [...look].sort(byteOrder)) {
     const text = e.disk.get(p)
     if (text === undefined || e.pending.has(p) || (e.o.readOnly && e.changed.has(p))) continue
-    const out = patchNote(e, v, bv, labels, printed, p, text, folderPID(p))
+    const prop = noteProjectValue(text)
+    const [notePID, noteHas] = prop === null ? ['', false] : projectByPath(v, prop)
+    const out = patchNote(e, v, bv, labels, printed, p, text, noteHas ? notePID : folderPID(p))
     if (out !== null) writes.set(p, out)
   }
   const adds = new Map<string, string[]>()
