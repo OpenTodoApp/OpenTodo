@@ -15,6 +15,7 @@ import { resetPanel } from './panel'
 import { navigate } from './router'
 import { Shell } from './Shell'
 import { Sidebar } from './Sidebar'
+import { launchRoute } from './startView'
 
 
 const user = { id: 'u1', email: 'a@example.com', name: 'Ada', role: 'owner', created_at: 0 } as unknown as User
@@ -204,6 +205,36 @@ describe('Back on the first screen of the Android app', () => {
     await r.unmount()
   })
 
+  it('a shell about to leave is not held, and the page goes to the start view', async () => {
+    androidShell(['root-back'])
+    navigate({ view: 'today' })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    const aside = () => document.querySelector<HTMLElement>('aside[data-sidebar]')!
+    await waitFor(() => !!menuButton())
+    let handled = true
+    await act(async () => { handled = !window.dispatchEvent(new CustomEvent('opentodo:root-back', { cancelable: true, detail: { leaving: true } })) })
+    expect(handled).toBe(false)
+    await waitFor(() => location.pathname === '/', 'the start view')
+    expect(aside().className).toContain('-translate-x-full')
+    await r.unmount()
+  })
+
+  it('a shell that leaves behind a dialog keeps the page where it is', async () => {
+    androidShell(['root-back'])
+    navigate({ view: 'today' })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => !!menuButton())
+    const dialog = document.createElement('div')
+    dialog.setAttribute('aria-modal', 'true')
+    document.body.append(dialog)
+    await act(async () => { window.dispatchEvent(new CustomEvent('opentodo:root-back', { cancelable: true, detail: { leaving: true } })) })
+    // A start view asked for by the event would have come before this one.
+    await act(async () => { await launchRoute() })
+    expect(location.pathname).toBe('/today')
+    dialog.remove()
+    await r.unmount()
+  })
+
   it('consumes a second left-edge gesture and stays on the current screen', async () => {
     androidShell(['root-back'])
     navigate({ view: 'inbox' })
@@ -283,6 +314,38 @@ describe('Back on the first screen of the Android app', () => {
     expect(document.querySelector('aside[data-sidebar]')!.className).toContain('-translate-x-full')
     dialog.remove()
     await r2.unmount()
+  })
+})
+
+// drawer-follows-finger: the drag is loaded after the first paint, the mark the app asks for is there at once.
+describe('the drawer follows the Android app', () => {
+  const app = (detail: object) => !window.dispatchEvent(new CustomEvent('opentodo:drawer-drag', { cancelable: true, detail }))
+  const start = () => app({ phase: 'start', x: 40 })
+  const marked = () => document.documentElement.hasAttribute('data-drawer-drag')
+  afterEach(() => { delete window.opentodoShell })
+
+  it('marks the page at once and takes a drag once it is loaded', async () => {
+    window.opentodoShell = { bridge: 1, platform: 'android', app: '1.35.0', capabilities: ['root-back', 'drawer-drag'] } as never
+    navigate({ view: 'inbox' })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    expect(marked()).toBe(true)
+    await waitFor(() => !!menuButton())
+    let taken = false
+    await waitFor(() => { act(() => { taken = start() }); return taken }, 'the drag loaded')
+    // Without a velocity the system has decided: the drawer opens.
+    act(() => { app({ phase: 'end', x: 200 }) })
+    await waitFor(() => !document.querySelector('aside[data-sidebar]')!.className.includes('-translate-x-full'), 'the drawer in')
+    await r.unmount()
+    expect(marked()).toBe(false)
+  })
+
+  it('leaves a browser and an older app without the mark and the drag', async () => {
+    navigate({ view: 'inbox' })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => !!menuButton())
+    expect(marked()).toBe(false)
+    expect(start()).toBe(false)
+    await r.unmount()
   })
 })
 

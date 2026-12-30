@@ -17,6 +17,7 @@ import androidx.compose.ui.platform.ViewCompositionStrategy
 import app.opentodo.Bridge
 import app.opentodo.Prefs
 import app.opentodo.SurfaceChannel
+import app.opentodo.DrawerPull
 import app.opentodo.contract.ContractException
 import app.opentodo.contract.ShellChrome
 import app.opentodo.contract.ShellCounts
@@ -152,6 +153,12 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     /** A Back in progress (predictive or the edge swipe): how far, and whether the page is hidden under its picture. */
     private var dragging = false
     private var edge: EdgeSwipe? = null
+    /** The page's drawer under the finger (drawer-follows-finger), and the touch it is read from. */
+    var pull: DrawerPull? = null
+    private var speed: android.view.VelocityTracker? = null
+    private var downX = 0f
+    private var lastX = 0f
+    private var fingers = 0
 
     /** The cold start's picture is still over the page (for the instrumented tests). */
     internal val coldShowing: Boolean get() = coldShown
@@ -286,6 +293,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
             if (s === current && s.received % KEEP_EVERY == 0 && todayLayer.visibility == View.VISIBLE) keepToday()
         }
         s.leaving = { capture(force = true) }
+        s.pulled = { pulledFromList() }
         // Beside a task in the pane, another row takes its place (D3).
         s.replacing = { detail && s === current }
         // A sheet of the native list covers the tab bar, as the page's own sheets do (3.2).
@@ -324,6 +332,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         // `ready` comes once the tasks are loaded, after the first `navigated`: the stack stays.
         ch.on("ready") {
             loaded = true
+            pull?.pageReady()
             if (coveredBefore) { coveredBefore = false; covered = false }
             update(force = true)
             // The sheet's words and dates are there before the first tap.
@@ -363,7 +372,11 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
             showChrome()
             addFromOutsideNow()
         } }
-        ch.on("navigated") { d -> read(d) { ShellNavigated.fromJson(it) }?.let(::navigated) }
+        ch.on("navigated") { d ->
+            read(d) { ShellNavigated.fromJson(it) }?.let(::navigated)
+            // Settings may have changed the language, and with it the side the drawer is on.
+            if (loaded) pull?.pageReady()
+        }
         // A locked or signed-out account leaves no picture of its pages behind (D5).
         ch.on("locked") { accountGone() }
         // The page that said what covers its list went with the account.
@@ -410,6 +423,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
 
     /** A new document loads: what the last one was asked to leave out went with it. A list it covered stays away until the new one is `ready`. */
     fun pageStarted() {
+        edge = null
         coveredBefore = covered
         // Whoever signs in there may be someone else: what the lists last showed is not theirs.
         if (covered) forgetLists()
@@ -446,6 +460,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         tablet = tabletNow
         ui.tablet = tabletNow
         layout()
+        // Another layout has no such edge, or another one: a swipe under way ends.
+        if (changed) { edge = null; pull?.cancel() }
         if (!now) { settle(); endColdStart() }
         // Hosted now: a picture of the screen as it is, for the cold start and the first push.
         if (changed && now) page.postDelayed({ captureSoon() }, Tokens.Duration.EMPHASIS.toLong())
@@ -965,6 +981,16 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         under.alpha = 1 - (1 - f) * DIM
     }
 
+    /** A native sheet is open: Back closes it, and the drawer stays. */
+    val sheetShown: Boolean get() = quickAdd.shown || (todayLayer.visibility == View.VISIBLE && current?.menu != null)
+
+    /** The system's own left-edge gesture has this touch: the frame's edge swipe lets go of it. */
+    fun yieldEdge() {
+        val e = edge ?: return
+        edge = null
+        if (e.back) backCancelled()
+    }
+
     /** The gesture let go short: everything returns. */
     fun backCancelled() {
         if (!dragging) return
@@ -1032,19 +1058,33 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     }
 
     /**
-     * The left edge (D2): within 20 dp, a swipe to the end goes back on a pushed screen and opens
-     * the menu at a tab's root. Returns true while the frame owns the touch.
+     * The left strip: a swipe to the end pulls the page's drawer in (drawer-follows-finger). With a
+     * page that does not know the drag it does what it did (D2): back on a pushed screen, the
+     * menu at a tab's root. Returns true while the frame owns the touch.
      */
     fun touch(ev: MotionEvent): Boolean {
         if (ev.actionMasked == MotionEvent.ACTION_DOWN) capture(force = false)
-        // The quick-add sheet takes its own touches; the edge is the sheet's while it is open.
-        if (!hosted || tablet || quickAdd.shown) return false
+        fingers = ev.pointerCount
+        // A native sheet takes its own touches; the edge is the sheet's while it is open.
+        if (!hosted || tablet || (sheetShown && edge?.owned != true)) return false
         val density = activity.resources.displayMetrics.density
         val e = edge
+        if (e != null && (fingers > 1 || sheetShown)) {
+            if (e.owned) dropEdge(e) else edge = null
+        }
         when (ev.actionMasked) {
-            MotionEvent.ACTION_DOWN -> edge = if (!drawerShown && ev.x - root.paddingLeft <= EDGE_DP * density) EdgeSwipe(ev.x, ev.y) else null
+            MotionEvent.ACTION_DOWN -> {
+                speed?.recycle()
+                speed = android.view.VelocityTracker.obtain().apply { addMovement(ev) }
+                downX = ev.x
+                lastX = ev.x
+                // Under a sheet or the open drawer the strip is the page's.
+                edge = if (!covered && ev.x - root.paddingLeft <= (if (pull?.follows == true) STRIP_DP else EDGE_DP) * density) EdgeSwipe(ev.x, ev.y) else null
+            }
             MotionEvent.ACTION_MOVE -> {
-                if (e == null) return false
+                speed?.addMovement(ev)
+                lastX = ev.x
+                if (e == null || edge == null) return false
                 val dx = ev.x - e.x
                 val dy = ev.y - e.y
                 if (!e.owned) {
@@ -1052,17 +1092,22 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
                     if (dx < SLOP_DP * density) return false
                     e.owned = true
                     when {
+                        pull?.follows == true -> { e.drawer = true; pull?.start(ev.x) }
                         // No picture to drag (none taken yet, reduced motion): Back at once.
-                        canGoBack() -> { backStarted(); e.back = dragging; if (!dragging) { back(); e.done = true } }
-                        else -> { channel()?.intent("open-drawer") {}; e.done = true }
+                        canGoBack() -> { backStarted(); e.back = dragging; if (!dragging) back() }
+                        else -> channel()?.intent("open-drawer") {}
                     }
                 }
-                if (e.back) backProgress(dx / width())
+                if (e.drawer) pull?.move(ev.x) else if (e.back) backProgress(dx / width())
                 return true
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 edge = null
                 if (e == null || !e.owned) return false
+                if (e.drawer) {
+                    if (ev.actionMasked == MotionEvent.ACTION_UP) pull?.end(ev.x, speed?.run { addMovement(ev); computeCurrentVelocity(1000); xVelocity } ?: 0f)
+                    else pull?.cancelSoon()
+                }
                 if (e.back) {
                     val far = (ev.x - e.x) / width() > COMMIT_FRACTION
                     if (far && ev.actionMasked == MotionEvent.ACTION_UP) back() else backCancelled()
@@ -1073,10 +1118,27 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         return false
     }
 
+    /** Another finger, or a native sheet in the way: the swipe ends where it began, and the rest of the touch does nothing. */
+    private fun dropEdge(e: EdgeSwipe) {
+        if (e.drawer) pull?.cancel()
+        if (e.back) backCancelled()
+        e.drawer = false
+        e.back = false
+    }
+
+    /** A native list leaves a drag to the drawer: the finger is the frame's from here. */
+    private fun pulledFromList() {
+        val p = pull ?: return
+        if (!p.follows || !hosted || tablet || covered || sheetShown || fingers > 1 || edge?.owned == true) return
+        edge = EdgeSwipe(downX, 0f).apply { owned = true; drawer = true }
+        p.start(lastX, from = downX)
+    }
+
     private class EdgeSwipe(val x: Float, val y: Float) {
         var owned = false
+        /** The page's drawer follows it. */
+        var drawer = false
         var back = false
-        var done = false
     }
 
     // --- Pictures and animation -------------------------------------------------------------
@@ -1196,6 +1258,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         /** How long Back's cover waits for the web app's `navigated`. */
         const val COVER_WAIT_MS = 600L
         const val EDGE_DP = 20f
+        /** Where the page follows the finger: as the web app's DRAWER_STRIP. */
+        const val STRIP_DP = 48f
         const val SLOP_DP = 12f
         const val COMMIT_FRACTION = 0.3f
         /** The screen below moves a third of the way and is dimmed, as the platform's own pushes. */

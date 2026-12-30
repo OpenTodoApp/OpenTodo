@@ -42,7 +42,8 @@ import { hasScope, useShortcutDispatcher, useShortcutScope } from './shortcuts'
 import { closePanelIfStale, panelTaskId, usePanel, usePanelCovering } from './panel'
 import { currentAddress, openTaskPage, settleTrail } from './taskTrail'
 import { AddButton, FramedChrome, TAB_BAR_ROOM, TabBar, TabletRail, type ScreenAdd } from './TabBar'
-import { drawerWaits, useFrameState } from './nativeFrame'
+import { drawerWaits, frameState, isFramed, useFrameState } from './nativeFrame'
+import { DRAWER_SHOWN, followDrawer, pullsDrawer } from './drawerFollow'
 import { PHONE_BAR_FRAME, PHONE_BAR_LINE, hasPhoneChrome } from './phoneFrame'
 import { setPhoneSearch, usePhoneOwnBar } from '../phone/chrome'
 import { usePhoneChrome } from './useScrollDirection'
@@ -253,7 +254,7 @@ function useSidebarRequests(setSidebarOpen: (open: boolean) => void) {
 /** The touch tablet's sidebar (calm-mobile): the phone's drawer, opened from the rail's menu. */
 const tabletDrawer = (open: boolean) => `fixed inset-y-0 inset-s-0 z-drawer flex w-80 max-w-[85vw] transform border-e border-default bg-(--sidebar-bg) [--sidebar-bg:var(--color-surface)] ps-safe transition-transform [&_[data-sidebar-item]]:min-h-12 ${open ? 'translate-x-0' : '-translate-x-full rtl:translate-x-full'}`
 
-function usePhoneDrawer(sidebarOpen: boolean) {
+function usePhoneDrawer(sidebarOpen: boolean, setSidebarOpen: (open: boolean) => void) {
   // On a touch tablet the sidebar is a drawer too, opened from the rail's menu (calm-mobile).
   const wide = useMediaQuery(DESKTOP_HEADER_QUERY), tablet = useTabletUi()
   const column = wide && !tablet
@@ -265,6 +266,7 @@ function usePhoneDrawer(sidebarOpen: boolean) {
     ref: drawer, inert: closed || undefined, 'aria-hidden': closed || undefined,
     onKeyDown: (e: React.KeyboardEvent<HTMLElement>) => { if (open) trapTab(e, e.currentTarget) },
   }
+  useDrawerDrag({ drawer, open, closed }, setSidebarOpen)
   return { drawer, open, closed, aside }
 }
 
@@ -280,21 +282,34 @@ function useRootBack(drawer: { open: boolean; closed: boolean }, setSidebarOpen:
   const now = useRef(drawer)
   now.current = drawer
   useEffect(() => { if (!drawer.open) setByBack(false) }, [drawer.open])
-  useEffect(() => onRootBack((leftSwipe) => {
-    if (document.querySelector('[aria-modal="true"]')) return false
-    const { open, closed } = now.current
-    if (closed) { setByBack(!leftSwipe); setSidebarOpen(true); return true }
-    if (open) setSidebarOpen(false)
-    if (leftSwipe) return open
+  useEffect(() => {
     // The app leaves: it comes back on the start view, as a launch would (android-back-tab-start-over).
-    void launchRoute().then((path) => { if (path !== 'last') navigate(parseRoute(path), { replace: true }) }, () => {})
-    return false
-  }, () => {
-    if (!now.current.open || document.querySelector('[aria-modal="true"]')) return false
-    setSidebarOpen(false)
-    return true
-  }), [setSidebarOpen])
+    const start = () => void launchRoute().then((path) => { if (path !== 'last') navigate(parseRoute(path), { replace: true }) }, () => {})
+    return onRootBack((leftSwipe) => {
+      if (document.querySelector('[aria-modal="true"]')) return false
+      const { open, closed } = now.current
+      if (closed) { setByBack(!leftSwipe); setSidebarOpen(true); return true }
+      if (open) setSidebarOpen(false)
+      if (leftSwipe) return open
+      start()
+      return false
+    }, () => {
+      if (!now.current.open || document.querySelector('[aria-modal="true"]')) return false
+      setSidebarOpen(false)
+      return true
+    }, () => { if (!document.querySelector('[aria-modal="true"]')) start() })
+  }, [setSidebarOpen])
   return byBack && drawer.open
+}
+
+/** The phone drawer follows the finger, in and out (drawer-follows-finger). */
+function useDrawerDrag(drawer: { drawer: RefObject<HTMLElement | null>; open: boolean; closed: boolean }, setSidebarOpen: (open: boolean) => void): void {
+  const now = useRef(drawer)
+  now.current = drawer
+  useEffect(() => followDrawer({
+    state: () => (document.querySelector('[aria-modal="true"]') || frameState().sidebar ? null : now.current.open ? 'open' : now.current.closed ? 'closed' : null),
+    set: setSidebarOpen,
+  }, () => now.current.drawer.current, () => !isFramed() || document.documentElement.dir === 'rtl'), [setSidebarOpen])
 }
 
 /** The command bar when open, and its search index prepared before (list-rendering-at-scale D6). */
@@ -344,19 +359,19 @@ function startAdd(kind: ScreenAdd | null): void {
 export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) {
   const route = useRoute()
   const [sidebarOpen, setSidebarOpen] = useState(false)
-  const drawer = usePhoneDrawer(sidebarOpen)
+  const drawer = usePhoneDrawer(sidebarOpen, setSidebarOpen)
   const drawerByBack = useRootBack(drawer, setSidebarOpen)
   useSidebarRequests(setSidebarOpen)
   useIdleLoad(preloadScreens)
   // A right swipe from the left edge opens the closed phone menu, unless a dialog is open (edge-swipe-menu).
   const drawerClosed = useRef(drawer.closed)
   drawerClosed.current = drawer.closed
-  // A page with Back goes back, at any width (swipe-back-follows: a tablet too), a top-level page below 768 px opens the menu (edge-swipe-back); the installed web app on iOS keeps the system's swipe. Loaded after the first paint.
+  // A page with Back goes back, at any width (swipe-back-follows: a tablet too), a top-level page below 768 px opens the menu (edge-swipe-back); the installed web app on iOS keeps the system's swipe. On a phone with the Android app a drag pulls the drawer in instead (drawer-follows-finger). Loaded after the first paint.
   useEffect(() => {
     let stop: (() => void) | undefined, gone = false
     void import('./edgeWatch').then(({ watchEdge, headerBack }) => {
       const back = () => pageBar()?.back?.onClick ?? headerBack() // from 768 px, the header's Back
-      if (!gone) stop = watchEdge(back, () => setSidebarOpen(true), () => !document.querySelector('[aria-modal="true"]') && (drawerClosed.current || (!!back() && !!window.matchMedia?.(DESKTOP_HEADER_QUERY).matches)))
+      if (!gone) stop = watchEdge(back, () => setSidebarOpen(true), () => !pullsDrawer() && !document.querySelector('[aria-modal="true"]') && (drawerClosed.current || (!!back() && !!window.matchMedia?.(DESKTOP_HEADER_QUERY).matches)))
     })
     return () => { gone = true; stop?.() }
   }, [])
@@ -600,7 +615,7 @@ function DrawerOverlay({ panel, onClose, backToClose }: { panel: React.RefObject
   useEffect(() => { reportFrameDrawer(hosted); return () => reportFrameDrawer(false) }, [hosted])
   useLayoutEffect(drawerWaits, [])
   // Drawn only while the drawer is open: the phone's, and the touch tablet's (calm-mobile).
-  return <div data-drawer-scrim className="fixed inset-0 z-drawer touch-none bg-scrim" onClick={onClose} />
+  return <div data-drawer-scrim className="fixed inset-0 z-drawer touch-none bg-scrim" style={{ opacity: `var(${DRAWER_SHOWN}, 1)`, transition: 'var(--drawer-fade, none)' }} onClick={onClose} />
 }
 
 /**

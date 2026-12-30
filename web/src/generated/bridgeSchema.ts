@@ -3080,7 +3080,8 @@ export const DEFS: Record<string, Node> = {
       "day-picker",
       "search",
       "board-native",
-      "frame-drawer"
+      "frame-drawer",
+      "drawer-drag"
     ],
     "x-since": 0
   },

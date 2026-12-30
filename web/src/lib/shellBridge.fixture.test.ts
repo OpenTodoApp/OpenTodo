@@ -669,12 +669,13 @@ function scrollTop() {
  */
 function rootBack() {
   const script = `!window.dispatchEvent(new CustomEvent('${ROOT_BACK_EVENT}', { cancelable: true }))`
+  const leavingScript = `!window.dispatchEvent(new CustomEvent('${ROOT_BACK_EVENT}', { cancelable: true, detail: { leaving: true } }))`
   const leftSwipeScript = `!window.dispatchEvent(new CustomEvent('${ROOT_LEFT_SWIPE_EVENT}', { cancelable: true }))`
   const closeDrawerScript = `!window.dispatchEvent(new CustomEvent('${CLOSE_PHONE_DRAWER_EVENT}', { cancelable: true }))`
   const run = (source = script) => String((0, eval)(source) as boolean)
   const answer = (caps: ShellCapability[], take: boolean, source = script) => {
     window.opentodoShell = { bridge: 1, platform: 'android', app: '1.9.0', capabilities: caps }
-    const stop = onRootBack((leftSwipe) => take && leftSwipe === (source === leftSwipeScript), () => take && source === closeDrawerScript)
+    const stop = onRootBack((leftSwipe) => take && leftSwipe === (source === leftSwipeScript), () => take && source === closeDrawerScript, () => {})
     try { return run(source) } finally { stop(); delete window.opentodoShell }
   }
   return {
@@ -686,9 +687,11 @@ function rootBack() {
     closeDrawerEvent: CLOSE_PHONE_DRAWER_EVENT,
     closeDrawerScript,
     script,
+    leavingScript,
     waitMs: 500,
     answers: { handled: answer(['root-back'], true), declined: answer(['root-back'], false), withoutCapability: answer([], true), nothingListens: run() },
     leftSwipeAnswers: { handled: answer(['root-back'], true, leftSwipeScript), declined: answer(['root-back'], false, leftSwipeScript), withoutCapability: answer([], true, leftSwipeScript), nothingListens: run(leftSwipeScript) },
+    leavingAnswers: { handled: answer(['root-back'], true, leavingScript), nothingListens: run(leavingScript) },
     closeDrawerAnswers: { handled: answer(['root-back'], true, closeDrawerScript), declined: answer(['root-back'], false, closeDrawerScript), withoutCapability: answer([], true, closeDrawerScript), nothingListens: run(closeDrawerScript) },
   }
 }

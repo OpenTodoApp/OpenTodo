@@ -190,13 +190,13 @@ Add `?complete` to a task's link (**Copy link** in the task's **⋯** menu, then
 
 ## Back
 
-On a phone with Android gesture navigation, swipe in from the left edge to open the sidebar on the current screen. Swipe from the left again to close it. You can also open it with the menu button.
+On a phone, drag right from the left edge to pull the sidebar in on the current screen. It follows your finger and settles open or closed when you let go. Drag it left to push it away. A drag that starts further in works too, except on a task, which keeps its own swipe. On Android 15 and older with gesture navigation, the outermost edge belongs to the system's Back: start a finger's width further in. You can also open the sidebar with the menu button and close it with a tap beside it.
 
 The Back button or a swipe from the right closes an open dialog, sheet or sidebar first. With those closed, Back goes to the previous screen or leaves the app from its first screen. On a tablet with Native screens on, the rail’s menu opens the sidebar and Back closes it before leaving the screen.
 
 ## Native screens
 
-**Settings → Appearance → Native screens** lets the app itself draw the tab bar, the add button and the moves between screens on a phone. A task or a project slides in over the page you were on, and Back slides it away again, with a preview during the system Back gesture. The system left-edge swipe follows the sidebar rules above. A swipe started just inside a native list can open the menu at a tab or go back from a pushed screen. The other pages, their sheets and their menus stay the same.
+**Settings → Appearance → Native screens** lets the app itself draw the tab bar, the add button and the moves between screens on a phone. A task or a project slides in over the page you were on, and Back slides it away again, with a preview during the system Back gesture. A swipe from the left follows the sidebar rules above. The other pages, their sheets and their menus stay the same.
 
 It is on at first and applies to this device only, at once. To go back to the web app's own look, turn the switch off.
 

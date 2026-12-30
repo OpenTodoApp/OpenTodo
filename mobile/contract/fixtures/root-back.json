@@ -7,6 +7,7 @@
   "closeDrawerEvent": "opentodo:close-phone-drawer",
   "closeDrawerScript": "!window.dispatchEvent(new CustomEvent('opentodo:close-phone-drawer', { cancelable: true }))",
   "script": "!window.dispatchEvent(new CustomEvent('opentodo:root-back', { cancelable: true }))",
+  "leavingScript": "!window.dispatchEvent(new CustomEvent('opentodo:root-back', { cancelable: true, detail: { leaving: true } }))",
   "waitMs": 500,
   "answers": {
     "handled": "true",
@@ -18,6 +19,10 @@
     "handled": "true",
     "declined": "false",
     "withoutCapability": "false",
+    "nothingListens": "false"
+  },
+  "leavingAnswers": {
+    "handled": "false",
     "nothingListens": "false"
   },
   "closeDrawerAnswers": {

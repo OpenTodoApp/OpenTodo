@@ -293,6 +293,7 @@ class BridgeFixtureTest {
     @Test fun rootBackFollowsTheFixture() {
         val f = fixture("root-back.json")
         assertEquals(f.getString("leftSwipeScript"), Bridge.ROOT_LEFT_SWIPE_SCRIPT)
+        assertEquals(f.getString("leavingScript"), Bridge.ROOT_LEAVE_SCRIPT)
         assertEquals(f.getString("closeDrawerScript"), Bridge.CLOSE_PHONE_DRAWER_SCRIPT)
         assertEquals(f.getLong("waitMs"), Bridge.ROOT_BACK_WAIT_MS)
         val visible = Bridge.capabilityList(play = true, hasScreen = true, background = false, sdkInt = 36, biometric = false)

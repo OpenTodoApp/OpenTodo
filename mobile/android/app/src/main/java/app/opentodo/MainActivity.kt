@@ -239,6 +239,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
             override var route: String? by Prefs(this@MainActivity)::frameColdRoute
             override var day: String? by Prefs(this@MainActivity)::frameColdDay
         }, "${BuildConfig.VERSION_CODE} ${BuildConfig.VERSION_NAME}", io))
+        frame?.pull = pull
         siteBar = findViewById(R.id.site_bar)
         siteHost = findViewById(R.id.site_host)
         findViewById<View>(R.id.site_close).setOnClickListener { backToServer() }
@@ -271,17 +272,23 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
         })
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             private var leftSwipe = false
+            private var touchX = 0f
 
             // With the frame, the predictive back gesture previews the screen below (native-chrome-android D1).
             override fun handleOnBackStarted(backEvent: BackEventCompat) {
+                menuBack.backStarted()
                 leftSwipe = backEvent.swipeEdge == BackEventCompat.EDGE_LEFT
-                if (!leftSwipe) frame?.backStarted()
+                touchX = backEvent.touchX
+                if (!leftSwipe) return frame?.backStarted() ?: Unit
+                frame?.yieldEdge()
+                if (drawerMayMove() && frame?.sheetShown != true) pull.start(touchX)
             }
             override fun handleOnBackProgressed(backEvent: BackEventCompat) {
-                if (!leftSwipe) frame?.backProgress(backEvent.progress)
+                touchX = backEvent.touchX
+                if (leftSwipe) pull.move(touchX) else frame?.backProgress(backEvent.progress)
             }
             override fun handleOnBackCancelled() {
-                if (!leftSwipe) frame?.backCancelled()
+                if (leftSwipe) pull.cancel() else frame?.backCancelled()
                 leftSwipe = false
             }
             override fun handleOnBackPressed() {
@@ -291,11 +298,12 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
                     // On a sign-in page reached from the app: back to the server. Reached at start
                     // (the wall answered the first page), back leaves the app as usual.
                     siteBar.visibility == View.VISIBLE && serverInHistory() -> backToServer()
-                    frame?.closeSheet() == true -> {}
+                    frame?.closeSheet() == true -> pull.cancel()
                     // Give the phone drawer the gesture before traversing native or web history.
-                    siteBar.visibility != View.VISIBLE && ::web.isInitialized && frame?.tablet != true -> {
-                        val script = if (openDrawer) Bridge.ROOT_LEFT_SWIPE_SCRIPT else Bridge.CLOSE_PHONE_DRAWER_SCRIPT
-                        askPageToHandleBack(script)
+                    drawerMayMove() -> {
+                        // The drag the page followed ends open; a page that followed none is asked as before.
+                        val script = if (openDrawer) "${pull.committed(touchX)} || ${Bridge.ROOT_LEFT_SWIPE_SCRIPT}" else Bridge.CLOSE_PHONE_DRAWER_SCRIPT
+                        askPageToHandleBack(script, { if (menuBack.leaves() && !openDrawer) moveTaskToBack(true) }, ::backInHistory)
                     }
                     else -> backInHistory()
                 }
@@ -485,7 +493,8 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
 
     /** The frame's left-edge swipe comes first; the page gets a cancel for a touch the frame took. */
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
-        if (ev.actionMasked == MotionEvent.ACTION_DOWN) frameOwnsTouch = false
+        if (ev.actionMasked == MotionEvent.ACTION_DOWN) { frameOwnsTouch = false; menuBack.touchDown() }
+        if (ev.actionMasked == MotionEvent.ACTION_UP) menuBack.touchUp()
         if (frame?.touch(ev) == true) {
             if (!frameOwnsTouch) {
                 frameOwnsTouch = true
@@ -840,12 +849,18 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
             answer.answered()
         }
 
+        /** Every page change, also one without a new document. */
+        override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) {
+            menuBack.pageChanged()
+        }
+
         override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
             // Every page starts with the web view's own text zoom until it applies the scale (text-size D3).
             view.settings.textZoom = Bridge.TextZoom.of(applied = false, system = systemTextZoom)
             // A new document has a new channel port: what the shell sends waits for it to speak.
             details?.reset()
             bridge?.channel?.disconnect()
+            pull.pageGone()
             frame?.pageStarted()
             mainFrameFailed = false
             errorView.visibility = View.GONE
@@ -939,6 +954,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
     /** Replaces the web view after its render process died, and reopens the page it showed. */
     private fun rebuildWeb() {
         details?.reset()
+        pull.pageGone()
         val parent = web.parent as? ViewGroup ?: return
         val last = web.url
         val index = parent.indexOfChild(web)
@@ -1055,21 +1071,46 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
             siteBar.visibility != View.VISIBLE && frame?.canGoBack() == true -> frame?.back()
             siteBar.visibility != View.VISIBLE && backFromDetail() -> {}
             siteBar.visibility != View.VISIBLE && ::web.isInitialized && web.canGoBack() -> web.goBack()
+            siteBar.visibility != View.VISIBLE && ::web.isInitialized -> askPageToHandleBack(Bridge.ROOT_LEAVE_SCRIPT, { menuBack.asked(held = true) }) { menuBack.asked(held = false); moveTaskToBack(true) }
             else -> moveTaskToBack(true)
         }
     }
 
-    /** Let the page handle the phone drawer, then fall back to ordinary Back if it declines. */
-    private fun askPageToHandleBack(script: String) {
+    /** The page on screen has a phone drawer to move. */
+    private fun drawerMayMove(): Boolean = siteBar.visibility != View.VISIBLE && ::web.isInitialized && frame?.tablet != true
+
+    /**
+     * Runs [script] in the server's own page: only that one hears of a finger or of Back, never a sign-in page of
+     * another site. The document itself is asked, since the web view's address may already be the next page's.
+     */
+    private fun inServerPage(script: String, answer: (String?) -> Unit) {
+        val server = origin
+        if (!::web.isInitialized || server == null) return answer(null)
+        web.evaluateJavascript(Bridge.onlyOn(server, script)) { answer(it) }
+    }
+
+    private val menuBack = MenuBack()
+
+    /** The page's drawer under the finger (drawer-follows-finger). */
+    private val pull = DrawerPull(
+        ask = { script, answer -> inServerPage(script) { answer(Bridge.rootBackHandled(it)) } },
+        toCss = { x -> (x - findViewById<View>(R.id.root).paddingLeft) / resources.displayMetrics.density },
+        later = { ms, r -> mainThread.postDelayed(r, ms) },
+        never = { r -> mainThread.removeCallbacks(r) },
+    )
+
+    /** Lets the page take Back, then [taken] runs; [otherwise] if it declines, is older or does not answer in time. */
+    private fun askPageToHandleBack(script: String, taken: () -> Unit, otherwise: () -> Unit) {
         var decided = false
-        val fallback = Runnable { if (!decided) { decided = true; backInHistory() } }
+        val fallback = Runnable { if (!decided) { decided = true; otherwise() } }
         web.postDelayed(fallback, Bridge.ROOT_BACK_WAIT_MS)
-        web.evaluateJavascript(script) { answer ->
-            if (decided) return@evaluateJavascript
+        inServerPage(script) { answer ->
+            if (decided) return@inServerPage
             web.removeCallbacks(fallback)
             if (Bridge.rootBackHandled(answer)) {
                 decided = true
                 frame?.backCancelled()
+                taken()
             } else fallback.run()
         }
     }
@@ -1078,6 +1119,8 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
     private fun backToServer() {
         val base = origin ?: return
         flow?.end()
+        // The sign-in page stays until the server's comes: no drag goes on in it.
+        pull.pageGone()
         siteBar.visibility = View.GONE
         load("$base/")
     }

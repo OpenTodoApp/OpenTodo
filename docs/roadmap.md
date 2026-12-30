@@ -43,7 +43,8 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `android-unicode-address` | A server address typed in Unicode works in the Android app; both apps share one set of address cases | Shipped in 1.7 |
 | `android-urgent-alarms` | Urgent reminders ring as full-screen alarms in the Android app; built, the device run is open | Shipped in 1.9 |
 | `android-quick-add-notification` | A quick-add notification in the Android app: add a task from the notification shade in any app | Shipped in 1.9 |
-| `android-sidebar-edge-back` | On Android phones, swipe from the left edge for the sidebar, with ordinary Back after it closes | Shipped |
+| `android-sidebar-edge-back` | On Android phones, swipe from the left edge for the sidebar, with ordinary Back after it closes | Shipped in 1.34 |
+| `drawer-follows-finger` | On Android phones, the menu follows the finger in and out | Shipped in 1.34 |
 | `ios-microphone-origin` | The iPhone app grants the microphone to the configured server only, without a second prompt | Shipped in 1.7 |
 | `ios-quick-look` | An attached image or PDF opens in Quick Look in the iPhone app, without saving it first | Shipped in 1.7 |
 | `ios-web-location` | "Use my location" in a task's location editor works in the iPhone app | In progress (5 of 6) |

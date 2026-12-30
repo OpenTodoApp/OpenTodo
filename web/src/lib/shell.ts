@@ -489,12 +489,16 @@ export const CLOSE_PHONE_DRAWER_EVENT = 'opentodo:close-phone-drawer'
 
 /**
  * In a shell that lists `root-back`, `handler` decides Back on the first screen: true takes
- * it (the event is cancelled and the app stays), false lets the app leave. Elsewhere nothing
- * listens and the shell does what it did before. Returns the way to stop listening.
+ * it (the event is cancelled and the app stays), false lets the app leave. A shell that is about to
+ * leave says so (`leaving`): `leave` runs and nothing holds it. Elsewhere nothing listens and the
+ * shell does what it did before. Returns the way to stop listening.
  */
-export function onRootBack(handler: (leftSwipe: boolean) => boolean, dismissDrawer: () => boolean): () => void {
+export function onRootBack(handler: (leftSwipe: boolean) => boolean, dismissDrawer: () => boolean, leave: () => void): () => void {
   if (!has('root-back')) return () => {}
-  const back = (e: Event) => { if (handler(false)) e.preventDefault() }
+  const back = (e: Event) => {
+    if ((e as CustomEvent<{ leaving?: boolean } | null>).detail?.leaving) leave()
+    else if (handler(false)) e.preventDefault()
+  }
   const leftSwipe = (e: Event) => { if (handler(true)) e.preventDefault() }
   window.addEventListener(ROOT_BACK_EVENT, back)
   const closeDrawer = (e: Event) => { if (dismissDrawer()) e.preventDefault() }
