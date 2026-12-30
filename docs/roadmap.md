@@ -23,7 +23,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 
 | Change | What | Status |
 | --- | --- | --- |
-| `signed-web-app` | The installed app checks every update against a file list signed at release, so a compromised server cannot serve changed code; report-only first | In progress (28 of 40) |
+| `signed-web-app` | The installed app checks every update against a file list signed at release, so a compromised server cannot serve changed code; report-only first | In progress (30 of 40) |
 | `external-security-review` | A threat model and disclosure policy; an independent security review is optional, depending on funding | In progress (38 of 44) |
 | `caldav-verified` | CalDAV verified on real clients | In progress (6 of 16) |
 | `ot-package-managers` | `ot` in Homebrew, Scoop, winget, Chocolatey, the AUR and a signed APT and RPM repository as `opentodo-cli`, with `.deb`, `.rpm` and `.apk` release assets; the channels wait for the owner's accounts | In progress (19 of 28) |
@@ -31,7 +31,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `play-production` | Google Play production, F-Droid and reproducible builds: reproducible builds, the F-Droid metadata and the Play upload are in; the store listings wait for the owner's Play Console and F-Droid steps | In progress (15 of 18) |
 | `ios-shell` | The iPhone and iPad app: first-run server screen, reminders on the phone without a push service, the share sheet, a Today widget, Face ID unlock | In progress (25 of 34) |
 | `ios-distribution` | The iPhone app in TestFlight and the App Store | In progress (16 of 29) |
-| `ios-push-relay` | Reminders on time in the iPhone app through a push relay run by the project: content-free wake-ups, off until the owner and the user turn it on | In progress (22 of 30) |
+| `ios-push-relay` | Reminders on time in the iPhone app through a push relay run by the project: content-free wake-ups, off until the owner and the user turn it on | In progress (23 of 30) |
 | `apple-shortcuts` | Siri, Shortcuts, the Action Button and iOS widgets | In progress (15 of 18) |
 | `focus-live-activity` | Focus as a Live Activity and in the Dynamic Island | Shipped in 1.17 |
 | `location-reminders` | Reminders when you arrive at or leave a place. Shipped on Android; iOS follows | In progress (16 of 18) |

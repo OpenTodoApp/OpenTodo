@@ -1,0 +1,59 @@
+// The `task-page` view (native-task-page D1): the native task page's base, its web rows, its
+// subtasks with their circles, and nothing to change for a done task or a read-only project.
+import { describe, expect, it } from 'vitest'
+import { validate } from '../../generated/bridgeSchema'
+import type { Label, Project, Task } from '../../lib/types'
+import { notesAreNative, taskPageView, type TaskPageInput } from './taskPageView'
+
+const TODAY = '2026-10-22'
+const task = (over: Partial<Task> = {}): Task =>
+  ({ id: 't1', title: 'Get three quotes', description: 'Ask Marco.', priority: 2, due: { date: TODAY }, completed_at: null, deleted_at: null, project_id: 'p1', labels: ['l1'], ...over }) as Task
+const home = { id: 'p1', name: 'Home', color: '#64748b' } as Project
+const label = { id: 'l1', name: 'calls', color: '#2563eb' } as Label
+const sub = (id: string, done = false) => ({ id, title: `Sub ${id}`, priority: 4, completed_at: done ? 1 : null, deleted_at: null, parent_id: 't1' }) as Task
+const input = (over: Partial<TaskPageInput> = {}): TaskPageInput =>
+  ({ today: TODAY, project: home, labels: [label], subtasks: [sub('s1', true), sub('s2')], reminders: 1, comments: 3, attachments: 2, ...over })
+
+describe('taskPageView', () => {
+  it('gives the base of the task page in the contract, the sheet\u2019s picks and the web rows', () => {
+    const v = taskPageView(task(), input())
+    expect(validate('ShellTaskPage', v)).toBeNull()
+    expect(v).toMatchObject({ id: 't1', title: 'Get three quotes', notes: 'Ask Marco.', notesNative: true, route: '/task/t1', priority: 2, when: 'Today' })
+    expect(v.picks.find((p) => p.selected)?.id).toBe('today')
+    expect(v.schedule.map((r) => [r.id, r.value])).toEqual([['reminders', '1 reminder'], ['repeat', 'Doesn’t repeat']])
+    expect(v.schedule[0].action?.task).toEqual({ action: 'page', ids: [], route: '/task/t1' })
+    expect(v.details.map((r) => r.id)).toEqual(['project', 'priority', 'labels'])
+    expect(v.details[2].action?.task).toEqual({ action: 'sheet', ids: ['t1'], sheet: 'labels' })
+    expect(v.labels).toEqual([{ name: 'calls', color: '#3b82f6' }])
+    expect(v.more.map((r) => [r.id, r.value])).toEqual([['attachments', '2'], ['activity', '3 comments'], ['all', '']])
+    expect(v.words.progress).toBe('1 of 2')
+  })
+
+  it('lets each subtask be ticked or reopened', () => {
+    const v = taskPageView(task(), input())
+    expect(v.subtasks.map((s) => [s.id, s.done, s.toggle?.action])).toEqual([['s1', true, 'reopen'], ['s2', false, 'complete']])
+    expect(v.subtasks[1].route).toBe('/task/s2')
+  })
+
+  it('changes nothing in a project shared read-only, and no date or notes for a done task', () => {
+    const ro = taskPageView(task(), input({ readOnly: true }))
+    expect(validate('ShellTaskPage', ro)).toBeNull()
+    expect(ro.readOnly).toBe(true)
+    expect(ro.picks).toEqual([])
+    expect(ro.notesNative).toBe(false)
+    expect(ro.details.every((r) => !r.action && !r.choices)).toBe(true)
+    expect(ro.subtasks.every((s) => !s.toggle)).toBe(true)
+    expect(ro.menu.map((m) => m.id)).toEqual(['more'])
+    const done = taskPageView(task({ completed_at: 5 }), input())
+    expect(done.done).toBe(true)
+    expect(done.picks).toEqual([])
+    expect(done.notesNative).toBe(false)
+  })
+
+  it('keeps notes with drawings, tables or pictures in the web editor', () => {
+    expect(notesAreNative('Plain **bold** and a [link](https://x.y)\n- a list')).toBe(true)
+    expect(notesAreNative('```drawing\n{}\n```')).toBe(false)
+    expect(notesAreNative('| a | b |\n|---|---|')).toBe(false)
+    expect(notesAreNative('![photo](att:1)')).toBe(false)
+  })
+})

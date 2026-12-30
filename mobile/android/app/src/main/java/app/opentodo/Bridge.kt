@@ -29,6 +29,7 @@ class Bridge(
     private val context: Context,
     private val origin: String,
     private val host: Host?,
+    val channel: SurfaceChannel? = if (host != null) SurfaceChannel() else null,
     private val backgroundDone: ((String?) -> Unit)? = null,
 ) {
     interface Host {
@@ -89,11 +90,6 @@ class Bridge(
     }
 
     private val main = Handler(Looper.getMainLooper())
-
-    /**
-     * bridge-contract D4: the version 2 channel, for the native surfaces of the visible app.
-     */
-    val channel: SurfaceChannel? = if (host != null) SurfaceChannel() else null
 
     /** native-kit D2: the account's theme for the native surfaces, kept from the channel's `theme` events. */
     val theme: KitTheme = KitTheme(object : ThemeStore {
@@ -156,6 +152,7 @@ class Bridge(
             "withdrawReminders" -> Notifier.withdraw(context, args.optString(0, "[]"))
             "scheduleGeofences" -> scheduleGeofences(args.optString(0, ""), answer)
             "testNotification" -> answer(Notifier.test(context))
+            "clearWidgets" -> WidgetStore.clear(context)
             "publishWidget" -> WidgetStore.publish(context, args.optString(0, ""))
             // focus-live-activity D1: the whole session each time; only the visible app has a session to show.
             "publishFocus" -> if (host != null) Focus.publish(context, args.optString(0, ""))
@@ -262,14 +259,14 @@ class Bridge(
          * The capability list, by what the bridge has: geofences never in the Play build,
          * what needs a screen only in the visible app, `background` only in the hidden run.
          */
-        fun capabilityList(play: Boolean, hasScreen: Boolean, background: Boolean, sdkInt: Int, biometric: Boolean, surfaces: Boolean = true, appLock: Boolean = false, pinWidget: Boolean = false): List<String> {
+        fun capabilityList(play: Boolean, hasScreen: Boolean, background: Boolean, sdkInt: Int, biometric: Boolean, surfaces: Boolean = hasScreen, appLock: Boolean = false, pinWidget: Boolean = false): List<String> {
             val caps = mutableListOf("reminders", "widgets", "workspace-lists", "withdraw-reminders")
             if (!play) caps += "geofences"
             // shell-push D5: also a background run, which reads pushState to notice a new endpoint.
             caps += "push"
             if (hasScreen) caps += listOf("share", "links", "obsidian-links", "app-links", "system-bars", "microphone", "files", "haptics", "completion-sound", "first-paint", "focus", "quick-add-notification", "root-back")
             // bridge-contract D4: the version 2 channel, with `schema` in the page script.
-            if (surfaces && hasScreen) caps += "surfaces"
+            if (surfaces && !background) caps += "surfaces"
             // native-chrome-android: the native frame, over the same channel.
             if (surfaces && hasScreen) caps += "frame"
             // native-list-reorder: the native lists send the list's route with a drag's `reorder`.
@@ -368,6 +365,7 @@ class Bridge(
                 withdrawReminders: function (json) { send('withdrawReminders', [String(json)]) },
                 scheduleGeofences: function (json) { return call('scheduleGeofences', [String(json)]) },
                 testNotification: function () { return call('testNotification', []) },
+                clearWidgets: function () { send('clearWidgets', []) },
                 publishWidget: function (json) { send('publishWidget', [String(json)]) },
                 publishFocus: function (json) { send('publishFocus', [String(json)]) },
                 biometricStore: function (key) { return call('biometricStore', [String(key)]) },

@@ -21,6 +21,7 @@ import { readFragments, unreleasedProblems } from './release/fragments.mjs'
 import { gateProblems, latestRelease, tableProblems, verificationProblems, VERIFICATION_TABLES } from './release/verificationTables.mjs'
 import { finishedProblems, gitLastTouched, openChanges, staleWarnings, taskCounts } from './openspec-hygiene.mjs'
 import { unguardedHover } from './css-hover.mjs'
+import { configVariables } from './deploy/common.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const read = (p) => readFileSync(path.join(root, p), 'utf8')
@@ -136,6 +137,26 @@ test('the root docker-compose.yml publishes on every interface unless OPENTODO_B
   assert.equal(ports[2], '${OPENTODO_BIND:-0.0.0.0}:${OPENTODO_PORT:-8080}:8080')
   assert.match(ports[1], /OPENTODO_BIND=127\.0\.0\.1/, 'the comment explains the safer setting behind a proxy')
   assert.match(read('.env.example'), /^#? ?OPENTODO_BIND=/m)
+})
+
+test('the root docker-compose.yml forwards every server OPENTODO_* variable', () => {
+  // Set by the Dockerfile or used on the host side of ports: in docker-compose.yml.
+  const containerOwned = new Set(['OPENTODO_ADDR', 'OPENTODO_PORT', 'OPENTODO_DATA_DIR'])
+  const serverVars = new Set([...configVariables(root)].filter((v) => !containerOwned.has(v)))
+  const compose = read('docker-compose.yml')
+  const forwarded = new Set()
+  for (const m of compose.matchAll(/^\s+- (OPENTODO_[A-Z0-9_]+)=/gm)) {
+    assert.ok(!forwarded.has(m[1]), `docker-compose.yml lists ${m[1]} twice`)
+    forwarded.add(m[1])
+  }
+  const missing = [...serverVars].filter((v) => !forwarded.has(v)).sort()
+  const unknown = [...forwarded].filter((v) => !serverVars.has(v)).sort()
+  assert.deepEqual(missing, [], `docker-compose.yml does not forward: ${missing.join(', ')}`)
+  assert.deepEqual(unknown, [], `docker-compose.yml forwards variables internal/config does not read: ${unknown.join(', ')}`)
+  for (const m of read('.env.example').matchAll(/^#?\s*(OPENTODO_[A-Z0-9_]+)=/gm)) {
+    if (m[1] === 'OPENTODO_BIND' || m[1] === 'OPENTODO_PORT') continue
+    assert.ok(forwarded.has(m[1]), `.env.example lists ${m[1]}, which docker-compose.yml does not forward`)
+  }
 })
 
 test('SECURITY.md names the X-Forwarded-For hop the code uses (the nearest untrusted one)', () => {

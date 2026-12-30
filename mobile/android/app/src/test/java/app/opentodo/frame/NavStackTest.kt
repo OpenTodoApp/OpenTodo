@@ -116,4 +116,31 @@ class NavStackTest {
         assertEquals(400, NavStack.listWidthDp(1000))
         assertEquals(440, NavStack.listWidthDp(1100))
     }
+
+    @Test
+    fun aPlaceOfTheBarStartsTheHistoryOver() {
+        // android-back-tab-start-over: task 1, Today, task 2, Today; only the last Today stays.
+        stack.navigated("/", 0, REPLACE)
+        stack.navigated("/task/1", 2, PUSH)
+        stack.navigated("/today", 0, PUSH)
+        stack.navigated("/task/2", 2, PUSH)
+        stack.navigated("/today", 0, PUSH)
+        stack.startOver()
+        assertEquals(1, stack.size)
+        assertEquals("/today", stack.top?.route)
+        assertNull(stack.below)
+        assertEquals(Move.PUSH, stack.navigated("/task/3", 2, PUSH))
+        assertEquals("/today", stack.below?.route)
+    }
+
+    @Test
+    fun onlyAPlainPressOfTheBarStartsOver() {
+        assertTrue(NavStack.startsOver(1000, 1200, PUSH, 0, barPlace = true))
+        // No press, a hold (no time kept), too late, a task, a step back, a screen that is no place of the bar.
+        assertFalse(NavStack.startsOver(null, 1200, PUSH, 0, barPlace = true))
+        assertFalse(NavStack.startsOver(1000, 1000 + NavStack.START_OVER_MS + 1, PUSH, 0, barPlace = true))
+        assertFalse(NavStack.startsOver(1000, 1200, PUSH, 2, barPlace = true))
+        assertFalse(NavStack.startsOver(1000, 1200, POP, 0, barPlace = true))
+        assertFalse(NavStack.startsOver(1000, 1200, PUSH, 0, barPlace = false))
+    }
 }

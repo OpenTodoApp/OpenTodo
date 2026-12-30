@@ -1,0 +1,1 @@
+- **Turning on the whole Obsidian vault no longer doubles lines sent with Send line.** A line sent before now becomes that same task, written as OpenTodo has it, instead of a second task plus a copy in `OpenTodo.md`; a line you ticked in the note completes it. A task moved to the Inbox in the app now gets `[project:: Inbox]` on its line.

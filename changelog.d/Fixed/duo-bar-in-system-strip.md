@@ -1,0 +1,1 @@
+- **iPhone Duo: pages use the whole outer display.** With the phone closed, the tab bar now stands under the time and battery, in the column iOS keeps on the side, instead of in a strip of its own beside it, so lists and pages are about a third wider.

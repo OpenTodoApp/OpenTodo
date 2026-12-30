@@ -6,7 +6,7 @@
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db, getMeta, setMeta } from '../lib/db'
-import { applyOps, createProject, createTask, resetDeviceId } from '../lib/ops'
+import { applyOps, completeTask, createProject, createTask, resetDeviceId } from '../lib/ops'
 import type { User, Workspace, WorkspaceMember } from '../lib/types'
 import { USER_PREFS_ID } from '../lib/userPrefs'
 import { ALL_WORKSPACES, CURRENT_WORKSPACE_KEY, readWorkspaceState, switchTo } from '../lib/workspaces'
@@ -20,6 +20,9 @@ import { TaskListView } from './TaskListView'
 import { WorkspaceGeneral } from './WorkspaceGeneral'
 import { leavesAll } from './combinedViews'
 import { WorkspaceHost } from './NewWorkspaceDialog'
+import { useLiveTasks } from '../lib/liveTasks'
+import { TabBar, TabletRail } from './TabBar'
+import { navigate, parseRoute } from './router'
 import { useTabCounts } from './tabCounts'
 import { followEntity, routeAfterSwitch } from './workspaceNav'
 
@@ -245,7 +248,94 @@ describe('leaving by address, and the phone tab bar (D7, Q4)', () => {
     await r.unmount()
   })
 
-  it('the Inbox tab carries no count in All workspaces; Today counts every workspace', async () => {
+  it('leaves the root launch to the startup handler across equivalent renders', async () => {
+    await seed()
+    await switchTo(ALL_WORKSPACES)
+    history.replaceState(null, '', '/')
+    const r = await render(<WorkspaceHost route={{ view: 'inbox' }} panelTask={null} />)
+    try {
+      await r.rerender(<WorkspaceHost route={{ view: 'inbox' }} panelTask={null} />)
+      expect((await readWorkspaceState()).all).toBe(true)
+      await r.rerender(<WorkspaceHost route={{ view: 'today' }} panelTask={null} />)
+      await r.rerender(<WorkspaceHost route={{ view: 'inbox' }} panelTask={null} />)
+      await waitFor(async () => !(await readWorkspaceState()).all, 'later navigation to Inbox still leaves All')
+    } finally { await r.unmount() }
+  })
+
+  it('does not reopen another workspace’s project on the Projects tab', async () => {
+    const { house } = await seed()
+    navigate({ view: 'project', id: house })
+    navigate({ view: 'upcoming' })
+    const r = await render(<TabBar route={{ view: 'upcoming' }} onSearch={() => {}} />)
+    const projects = () => r.container.querySelector('[data-tab="projects"]')!
+    try {
+      await switchTo(ALL_WORKSPACES)
+      await waitFor(() => !projects(), 'no Projects in All')
+      await switchTo('w-p')
+      await waitFor(() => !!projects(), 'Personal tabs')
+      await click(projects())
+      expect(location.pathname).toBe('/projects')
+      expect((await readWorkspaceState()).current).toBe('w-p')
+    } finally { await r.unmount() }
+  })
+
+  it('drops the previous workspace’s Today dot with its tasks, even before idle time', async () => {
+    await db.workspaces.bulkPut([PERSONAL, FAMILY])
+    await setMeta('userId', 'u1')
+    await switchTo('w-p')
+    const tomorrow = await createTask({ title: 'Tomorrow', due: { date: '2026-12-05' } })
+    await completeTask(await createTask({ title: 'Already done', due: { date: DAY } }))
+    await switchTo('w-family')
+    await createTask({ title: 'Family only', due: { date: DAY } })
+    function Phone() {
+      const tasks = useLiveTasks()
+      return <><div data-personal={tasks?.some((t) => t.id === tomorrow)} /><TabBar route={{ view: 'upcoming' }} onSearch={() => {}} /></>
+    }
+    const r = await render(<Phone />)
+    const tab = () => r.container.querySelector('[data-tab="today"]')!
+    try {
+      await waitFor(() => !!tab().querySelector('[data-dot]'), 'Family Today dot')
+      await switchTo('w-p')
+      await waitFor(() => !!r.container.querySelector('[data-personal="true"]'), 'Personal tasks')
+      expect(tab().querySelector('[data-dot]')).toBeNull()
+      expect(tab().textContent).not.toContain('1 task')
+    } finally { await r.unmount() }
+  })
+
+  it('follows the combined sidebar on phones and tablets without saving over personal places', async () => {
+    await seed()
+    await setMeta('userId', 'u1')
+    const normal = 'projects,anytime,notes,upcoming'
+    await applyOps([
+      { id: 'tab', entity: 'user_prefs', entityId: USER_PREFS_ID, field: 'tab_bar', value: normal, ts: Date.now(), device: 'laptop' },
+      { id: 'order', entity: 'user_prefs', entityId: USER_PREFS_ID, field: 'sidebar_order', value: 'calendar,upcoming,today', ts: Date.now(), device: 'laptop' },
+    ] as never)
+    const r = await render(<>
+      <TabBar route={{ view: 'upcoming' }} onSearch={() => {}} />
+      <TabletRail route={{ view: 'upcoming' }} onMenu={() => {}} onSearch={() => {}} onAdd={() => {}} />
+    </>)
+    const places = (attr = 'data-tab') => [...r.container.querySelectorAll('[' + attr + ']')].map((e) => e.getAttribute(attr)).join()
+    const dot = () => r.container.querySelector('[data-tab="today"] [data-tab-count]')?.getAttribute('data-tab-count')
+    try {
+      await waitFor(() => places() === normal, 'personal places')
+      await switchTo(ALL_WORKSPACES)
+      await waitFor(() => places() === 'calendar,upcoming,today' && dot() === '4', 'combined places and count', 3000)
+      expect(places('data-rail-tab')).toBe(places())
+      await click(r.container.querySelector('[data-tab="calendar"]')!)
+      expect(['day', 'week', 'month', 'quarter', 'plan']).toContain(parseRoute(location.pathname).view)
+      expect((await readWorkspaceState()).all).toBe(true)
+      await applyOps([{ id: 'hide', entity: 'user_prefs', entityId: USER_PREFS_ID, field: 'all_workspaces_hidden', value: '["w-p"]', ts: Date.now(), device: 'laptop' }] as never)
+      await waitFor(() => dot() === '2', 'Family count')
+      await db.workspaces.put({ ...FAMILY, features: { calendar: false } })
+      await waitFor(() => places() === 'upcoming,today', 'no Calendar')
+      expect(places('data-rail-tab')).toBe(places())
+      await switchTo('w-p')
+      await waitFor(() => places() === normal, 'restored places')
+      expect((await db.userPrefs.get(USER_PREFS_ID))?.tab_bar).toBe(normal)
+    } finally { await r.unmount() }
+  })
+
+  it('All workspaces has no Inbox count and Today counts every shown workspace', async () => {
     await seed()
     await setMeta('userId', 'u1')
     let seen: { inbox: number; today: number } | null = null

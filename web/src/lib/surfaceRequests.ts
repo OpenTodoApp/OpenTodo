@@ -17,14 +17,14 @@ export function takeSelectRequest(): void {
   selectAsked.set(null)
 }
 
-const selecting = createStore<string | null>('surfaceSelecting', null)
+const listCovered = createStore('surfaceListCovered', false)
 
-/** The web list `view` is in selection mode (null: none is), for a native surface to step aside. */
-export function reportSelecting(view: string | null): void {
-  if (selecting.get() !== view) selecting.set(view)
+/** The web list owns selection or inline editing. Neither requires keyboard focus. */
+export function reportListCovered(covered: boolean): void {
+  if (listCovered.get() !== covered) listCovered.set(covered)
 }
 
-export const useSelecting = selecting.use
+export const useListCovered = listCovered.use
 
 const pickerAsked = createStore<{ id: string; picker: string; n: number } | null>('surfacePicker', null)
 

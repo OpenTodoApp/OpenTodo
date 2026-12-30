@@ -138,8 +138,11 @@ final class FrameHostView: UIView {
                             phone: traitCollection.userInterfaceIdiom == .phone, portrait: bounds.height > bounds.width)
         // Bounds and centre, not frames: the layers move by their transforms.
         let railRoom = tablet?.rail ?? 0
-        // The phone's bar on the side takes a strip of its own there (duo-side-bar).
-        let strip = tablet == nil && side.vertical ? FrameBar.strip + (side == .left ? safeAreaInsets.left : safeAreaInsets.right) : 0
+        // The phone's bar on the side stands in the system's own strip there, under the status bar's
+        // items (duo-side-bar, duo-bar-in-system-strip): the safe area on that side, never beside it.
+        // It is widened to the bar's own strip only where the safe area is narrower than the bar.
+        let sideSafe = side == .left ? safeAreaInsets.left : side == .right ? safeAreaInsets.right : 0
+        let strip = tablet == nil && side.vertical ? max(FrameBar.strip, sideSafe) : 0
         // The tablet's rail along the bottom keeps a band as tall as the left rail is wide.
         let band = tablet != nil && side == .bottom ? FrameRail.width + 12 + max(12, safeAreaInsets.bottom) : 0
         let lead = side == .left ? railRoom + strip : 0
@@ -170,9 +173,9 @@ final class FrameHostView: UIView {
             v.clipsToBounds = panel
         }
         // The list is drawn to the window's edges and keeps clear of the safe area itself: over it the
-        // side bar keeps only its strip, never the safe area under the strip a second time (the outer
-        // display's status bar is on the side, and its rows were squeezed into half the screen).
-        let barRoom = strip > 0 ? FrameBar.strip : 0
+        // side bar keeps only what its strip takes beyond the safe area, never the safe area a second
+        // time (the outer display's status bar is on the side, and its rows were squeezed).
+        let barRoom = strip > 0 ? strip - sideSafe : 0
         listInsets = UIEdgeInsets(top: 0, left: side == .left ? railRoom + barRoom : 0, bottom: band,
                                   right: side == .right ? railRoom + barRoom : 0)
         if let list { place(list, bounds) }
@@ -400,8 +403,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
                         onHold: { [weak self] in self?.hold($0) },
                         onAdd: { [weak self] in self?.add() },
                         onItem: { [weak self] in self?.item($0) })
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-                .ignoresSafeArea(.keyboard)
+                .modifier(FrameBarPlacement(ui: ui))
         })
         let hosting = UIHostingController(rootView: bar)
         hosting.view.backgroundColor = .clear

@@ -17,7 +17,7 @@ Quick save mode, an API token (kept on the device only, never synchronised). It
 collects no data, has no analytics, and sends nothing to the developer or to
 anyone else.
 
-- Capture screen mode (the default): the extension sends no request. Save opens
+- Review in OpenTodo mode (the default): the extension sends no request. Save opens
   the user's server in a window with the title, the selected text and the page
   address in the address bar.
 - Quick save mode: the extension sends the typed line, the selected text, the

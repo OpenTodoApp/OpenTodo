@@ -23,7 +23,9 @@ class ShortcutActivity : Activity() {
         super.onCreate(savedInstanceState)
         val i = intent
         if (Shortcut.forwards(i?.action, i?.data?.scheme)) {
-            startActivity(Intent(this, MainActivity::class.java).setAction(i?.action).setData(i?.data).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            val target = if (i?.action == Intent.ACTION_VIEW) WidgetStore.openIntent(this, i.data?.schemeSpecificPart.orEmpty())
+                else Intent(this, MainActivity::class.java).setAction(i?.action)
+            startActivity(target.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
         finish()
     }

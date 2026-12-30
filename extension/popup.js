@@ -1,7 +1,7 @@
 // The toolbar popup (OpenSpec change extension-v2, design D3; share-capture
 // "Extension popup", "Quick save", "Parse preview in the popup"). One quick-add
 // line prefilled from the page, a project and a label picker, the page as the
-// origin, and Save: in Capture screen mode Save opens the server's /share screen
+// origin, and Save: in Review in OpenTodo mode Save opens the server's /share screen
 // (no request from the extension); in Quick save mode it saves through the API
 // with the user's token, previewing the line with the server's parse route.
 import { createApi, localNow } from './api.js'

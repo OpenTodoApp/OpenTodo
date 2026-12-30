@@ -192,7 +192,7 @@ test('No double task: a second Enter while saving does nothing, and one key cove
   assert.equal(keys[0], keys[1])
 })
 
-test('Capture screen mode is the default: Save opens /share with the line, the text and the address', () => {
+test('Review in OpenTodo mode is the default: Save opens /share with the line, the text and the address', () => {
   const p = prefill(captureFromTab(article, 'Turn the valve'))
   const url = new URL(buildShareUrl('https://todo.example.com', sharePage(p, 'Bleed radiators')))
   assert.equal(url.origin + url.pathname, 'https://todo.example.com/share')
@@ -212,7 +212,7 @@ test('Gmail message: subject, From line, email origin', async () => {
   const api = fakeApi()
   await quickSave(api, { line: p.line, parsed: null, origin: originFor(p, null), description: descriptionFor(p) })
   assert.deepEqual(api.calls[0][1].origin, { kind: 'email', provider: 'gmail', id: 'FMfcgzQbfLnVwXkPqRtSzHjKmBdCxWvN', url: gmailTab.url, title: 'Boiler service quote' })
-  // Capture screen mode passes the subject and the permalink.
+  // Review in OpenTodo mode passes the subject and the permalink.
   const share = new URL(buildShareUrl('https://todo.example.com', sharePage(p, p.line)))
   assert.equal(share.searchParams.get('title'), 'Boiler service quote')
   assert.equal(share.searchParams.get('url'), gmailTab.url)

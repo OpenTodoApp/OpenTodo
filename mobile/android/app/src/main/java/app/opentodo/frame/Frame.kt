@@ -87,6 +87,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     private var current by mutableStateOf<ListSurface?>(null)
     /** The page says its route is a list the `list` view draws (D5). */
     private var topList = false
+    /** When a place of the bar was last pressed (not held): its screen starts the history over (android-back-tab-start-over). */
+    private var barPressedAt: Long? = null
     /** The route whose own page the person asked for over its native list (its note): the page shows until the route changes. */
     private var peek: String? = null
     /** The launch drew a native list from its kept view; it stays until the page says where it is. */
@@ -518,12 +520,14 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
 
     private fun tab(t: ShellTab, hold: Boolean) {
         capture(force = true)
+        barPressedAt = if (hold || t == ShellTab.SEARCH) null else SystemClock.uptimeMillis()
         channel()?.intent("tab", ShellTabPress(tab = t, hold = if (hold) true else null).toJson()) {}
     }
 
     /** A place of the person's bar that is not a built-in tab (tab-bar-places D6): the web app opens it. */
     private fun item(id: String) {
         capture(force = true)
+        barPressedAt = SystemClock.uptimeMillis()
         channel()?.intent("item", ShellBarPress(id = id).toJson()) {}
     }
 
@@ -584,6 +588,12 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     private fun navigated(n: ShellNavigated) {
         val leaving = stack.top?.picture
         val move = stack.navigated(n.route, n.depth ?: 0L, n.step)
+        // A place chosen in the bar starts Back over from it: the screens and the web view's history before it go.
+        if (NavStack.startsOver(barPressedAt, SystemClock.uptimeMillis(), n.step, n.depth ?: 0L, n.barItem != null || FrameUi.tabOf(n.route) != null)) {
+            stack.startOver()
+            (webPage() as? android.webkit.WebView)?.let { w -> w.post { w.clearHistory() } }
+        }
+        barPressedAt = null
         // The launch opened another screen than the one pictured (a start view changed while on
         // Settings): this launch has shown it, the next one will not (3.2).
         coldRoute?.let { if ((n.depth ?: 0L) == 0L && n.route != it) cold.forget() }
