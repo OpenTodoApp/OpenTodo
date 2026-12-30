@@ -24,7 +24,7 @@ import (
 // ciphertextOnlyNote is agenttools.CiphertextOnlyNote (kept equal by a test):
 // the bridge removes it from tool descriptions, since its assistant writes
 // plaintext that the bridge encrypts.
-const ciphertextOnlyNote = " This account uses end-to-end encryption: ciphertext only, an enc:v1: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused."
+const ciphertextOnlyNote = " This account uses end-to-end encryption: ciphertext only, an enc:v2: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused."
 
 // PlaintextNotice is written to stderr when the decrypting bridge starts (design D8).
 const PlaintextNotice = "The assistant will read your encrypted tasks in plain text; your AI provider receives them. The server still receives only ciphertext."

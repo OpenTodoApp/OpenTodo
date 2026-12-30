@@ -92,7 +92,8 @@ func encryptedRulesEnv(t *testing.T) *env {
 	return e
 }
 
-const sealedTitle = "enc:v1:QUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
+// sealedTitle is a v2 envelope: from the writer release a v1 one is refused.
+var sealedTitle = ctV2(time.Now().UnixMilli())
 
 func TestRoutineDeviceRunOverRelay(t *testing.T) {
 	e := encryptedRulesEnv(t)

@@ -2231,6 +2231,7 @@
   "Google client": "Klient Google",
   "Google did not grant lasting access. Remove OpenTodo at myaccount.google.com/permissions and connect again.": "Google nie przyznał trwałego dostępu. Usuń OpenTodo na myaccount.google.com/permissions i połącz ponownie.",
   "Google would send you back to another address than the one this page is open at. The server owner must set OPENTODO_BASE_URL to the address people open OpenTodo at.": "Google odesłałby cię na inny adres niż ten, pod którym otwarta jest ta strona. Właściciel serwera musi ustawić OPENTODO_BASE_URL na adres, pod którym otwierane jest OpenTodo.",
+  "This encrypted change uses an older format. Update the app, ot or the plugin.": "Ta zaszyfrowana zmiana używa starszego formatu. Zaktualizuj aplikację, ot lub wtyczkę.",
   "This is not a Google client ID. Copy the Client ID from the Google client: it ends in .apps.googleusercontent.com.": "To nie jest identyfikator klienta Google. Skopiuj identyfikator klienta z klienta Google: kończy się na .apps.googleusercontent.com.",
   "Got it": "Rozumiem",
   "Graduate": "Zakończ",

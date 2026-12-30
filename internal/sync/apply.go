@@ -5,6 +5,8 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+
+	"github.com/OpenTodoApp/opentodo/internal/e2ee"
 )
 
 // apply is Apply and ApplyStrict: it validates the batch, then in one
@@ -66,6 +68,13 @@ func (s *Service) apply(ctx context.Context, userID string, ops []Op, strict boo
 		return ApplyResult{}, err
 	}
 	b.stamped = stamped
+	b.importing = !strict && stamped
+	if e2ee.WriterRelease {
+		// The writer release refuses v1 writes of an account that encrypts (outdatedV1).
+		if err := tx.QueryRowContext(ctx, `SELECT EXISTS (SELECT 1 FROM encryption_keys WHERE user_id = ?)`, userID).Scan(&b.encrypted); err != nil {
+			return ApplyResult{}, err
+		}
+	}
 	b.rs.attachmentQuota = attachmentQuota
 	// Restores hold their size until the batch committed or rolled back: this
 	// deferred release runs after finish's commit (issue #676).
@@ -122,6 +131,10 @@ type applyBatch struct {
 	refuseSkew bool
 	// stamped: v2 ops took their stamp as timestamp and must win (e2ee-rollback D3).
 	stamped bool
+	// importing: a server-side write of values clients sealed (WithStampTimestamps).
+	importing bool
+	// encrypted: the account encrypts; from the writer release v1 writes are refused.
+	encrypted bool
 	acc     *access
 	rs      *resolver
 	pc      *purgeChecker
@@ -253,6 +266,15 @@ func (b *applyBatch) applyOne(op Op) error {
 		if !IsLimitReason(reason) {
 			b.refused = append(b.refused, op)
 		}
+		return nil
+	}
+	if outdated, err := b.outdatedV1(op, scope); err != nil {
+		return err
+	} else if outdated {
+		if err := b.reject(op, ReasonCiphertextOutdated, "", Rejection{ID: op.ID, Reason: ReasonCiphertextOutdated}); err != nil {
+			return err
+		}
+		b.refused = append(b.refused, op)
 		return nil
 	}
 	if b.stamped && IsV2Op(op) {

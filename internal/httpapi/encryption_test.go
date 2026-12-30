@@ -167,9 +167,9 @@ func TestPurgeHistoryKeepsWinnersOnly(t *testing.T) {
 	e.mustStatus(resp, 201, out)
 	// The migration re-writes every content field as ciphertext with newer clocks.
 	syncOnce(e, "devA", 0, []map[string]any{
-		op("o6", "task", "t1", "title", ct("title"), now-1000),
-		op("o7", "task", "t1", "description", ct("desc"), now-1000),
-		op("o8", "label", "l1", "name", ct("label"), now-1000),
+		op("o6", "task", "t1", "title", ctV2(now-1000), now-1000),
+		op("o7", "task", "t1", "description", ctV2(now-1000), now-1000),
+		op("o8", "label", "l1", "name", ctV2(now-1000), now-1000),
 	})
 	var before int
 	_ = e.db.QueryRow(`SELECT COUNT(*) FROM ops`).Scan(&before)
@@ -213,13 +213,13 @@ func TestPurgeHistoryKeepsWinnersOnly(t *testing.T) {
 	}
 	var due map[string]any
 	_ = json.Unmarshal(mustJSONBytes(got["t1.due"]), &due)
-	if got["t1.title"] != ct("title") || got["l1.name"] != ct("label") || got["t1.description"] != ct("desc") {
+	if got["t1.title"] != ctV2(now-1000) || got["l1.name"] != ctV2(now-1000) || got["t1.description"] != ctV2(now-1000) {
 		t.Fatalf("fresh device got %v", got)
 	}
 	// The pull applies ops in order, so the device ends on the later due op.
 	resp, out = e.do("GET", "/api/v1/tasks/t1", nil)
 	e.mustStatus(resp, 200, out)
-	if out["title"] != ct("title") || out["due"].(map[string]any)["date"] != "2026-10-12" {
+	if out["title"] != ctV2(now-1000) || out["due"].(map[string]any)["date"] != "2026-10-12" {
 		t.Fatalf("REST read after purge: %v", out)
 	}
 }
@@ -262,8 +262,9 @@ func TestExportIncludesKeyRecord(t *testing.T) {
 	}
 	resp, out = e.do("PUT", "/api/v1/encryption/keys", keyRecord(1, 7))
 	e.mustStatus(resp, 201, out)
+	now := time.Now().UnixMilli()
 	syncOnce(e, "devA", 0, []map[string]any{
-		{"id": "x1", "entity": "task", "entityId": "t1", "field": "title", "value": ct("t"), "ts": time.Now().UnixMilli(), "device": "devA"},
+		{"id": "x1", "entity": "task", "entityId": "t1", "field": "title", "value": ctV2(now), "ts": now, "device": "devA"},
 		{"id": "x2", "entity": "task", "entityId": "t1", "field": "due", "value": map[string]any{"date": "2026-10-11"}, "ts": time.Now().UnixMilli(), "device": "devA"},
 	})
 	resp, out = e.do("GET", "/api/v1/export", nil)
@@ -273,7 +274,7 @@ func TestExportIncludesKeyRecord(t *testing.T) {
 		t.Fatalf("export key record = %v", rec)
 	}
 	task := out["tasks"].([]any)[0].(map[string]any)
-	if task["title"] != ct("t") || task["due"].(map[string]any)["date"] != "2026-10-11" {
+	if task["title"] != ctV2(now) || task["due"].(map[string]any)["date"] != "2026-10-11" {
 		t.Fatalf("export task = %v", task)
 	}
 }
@@ -324,10 +325,11 @@ func TestRESTPlaintextWriteThenCiphertext(t *testing.T) {
 	resp, out = e.do("POST", "/api/v1/tasks", map[string]any{"title": "From a script", "due": map[string]any{"date": "2026-10-11"}})
 	e.mustStatus(resp, 201, out)
 	id := out["id"].(string)
-	syncOnce(e, "devA", 0, []map[string]any{{"id": "r1", "entity": "task", "entityId": id, "field": "title", "value": ct("s"), "ts": time.Now().UnixMilli() + 1000, "device": "devA"}})
+	ts := time.Now().UnixMilli() + 1000
+	syncOnce(e, "devA", 0, []map[string]any{{"id": "r1", "entity": "task", "entityId": id, "field": "title", "value": ctV2(ts), "ts": ts, "device": "devA"}})
 	resp, out = e.do("GET", "/api/v1/tasks/"+id, nil)
 	e.mustStatus(resp, 200, out)
-	if out["title"] != ct("s") || out["due"].(map[string]any)["date"] != "2026-10-11" {
+	if out["title"] != ctV2(ts) || out["due"].(map[string]any)["date"] != "2026-10-11" {
 		t.Fatalf("REST read = %v", out)
 	}
 }
@@ -430,5 +432,35 @@ func TestKeyRecordSealStored(t *testing.T) {
 	var n int
 	if err := e.db.QueryRow("SELECT COUNT(*) FROM encryption_key_seals").Scan(&n); err != nil || n != 0 {
 		t.Fatalf("seals left after delete: %d, %v", n, err)
+	}
+}
+
+// TestCiphertextOutdated (e2ee-rollback D5): from the writer release an account
+// that encrypts gets a REST write of a v1 envelope refused with 409
+// ciphertext_outdated, and a device's v1 op refused alone; v2 and plaintext
+// writes are as before.
+func TestCiphertextOutdated(t *testing.T) {
+	e := ownerEnv(t)
+	resp, out := e.do("POST", "/api/v1/tasks", map[string]any{"title": ct("before")})
+	e.mustStatus(resp, 201, out)
+	resp, out = e.do("PUT", "/api/v1/encryption/keys", keyRecord(1, 1))
+	e.mustStatus(resp, 201, out)
+	resp, out = e.do("POST", "/api/v1/tasks", map[string]any{"title": ct("s")})
+	e.mustStatus(resp, 409, out)
+	if errCode(out) != "ciphertext_outdated" {
+		t.Fatalf("v1 write: %v", out)
+	}
+	now := time.Now().UnixMilli()
+	resp, out = e.do("POST", "/api/v1/tasks", map[string]any{"title": ctV2(now)})
+	e.mustStatus(resp, 201, out)
+	id := out["id"].(string)
+	resp, out = e.do("PATCH", "/api/v1/tasks/"+id, map[string]any{"title": ct("old")})
+	e.mustStatus(resp, 409, out)
+	resp, out = e.do("PATCH", "/api/v1/tasks/"+id, map[string]any{"title": "Plain"})
+	e.mustStatus(resp, 200, out)
+	res := syncOnce(e, "devA", 0, []map[string]any{{"id": "o1", "entity": "task", "entityId": id, "field": "title", "value": ct("x"), "ts": now + 1000, "device": "devA"}})
+	rej, _ := res["rejected"].([]any)
+	if len(rej) != 1 || rej[0].(map[string]any)["reason"] != "ciphertext_outdated" {
+		t.Fatalf("device v1: %v", res)
 	}
 }

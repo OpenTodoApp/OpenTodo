@@ -316,7 +316,12 @@ func (g *gen) encryption(store *e2ee.Store) error {
 	return nil
 }
 
-func (g *gen) seal(entity, id, field, plaintext string) (string, error) {
+// seal seals a value for the op at ts, as the devices do: v2 bound to ts from
+// the writer release (e2ee-rollback D5), whose server refuses v1 writes.
+func (g *gen) seal(ts int64, entity, id, field, plaintext string) (string, error) {
+	if crypt.WriteV2 {
+		return crypt.SealV2WithNonce(g.key, g.bytes(12), ts, entity, id, field, plaintext)
+	}
 	return crypt.SealWithNonce(g.key, g.bytes(12), entity, id, field, plaintext)
 }
 

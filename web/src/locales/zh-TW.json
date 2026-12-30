@@ -2378,6 +2378,7 @@
   "Google client": "Google 用戶端",
   "Google did not grant lasting access. Remove OpenTodo at myaccount.google.com/permissions and connect again.": "Google 未授予長期存取權。請在 myaccount.google.com/permissions 移除 OpenTodo 後重新連接。",
   "Google would send you back to another address than the one this page is open at. The server owner must set OPENTODO_BASE_URL to the address people open OpenTodo at.": "Google 會將你導回與此頁面開啟位址不同的另一個位址。伺服器擁有者必須將 OPENTODO_BASE_URL 設定為使用者開啟 OpenTodo 的位址。",
+  "This encrypted change uses an older format. Update the app, ot or the plugin.": "此加密變更使用的是舊格式。請更新 App、ot 或外掛程式。",
   "This is not a Google client ID. Copy the Client ID from the Google client: it ends in .apps.googleusercontent.com.": "這不是 Google 用戶端 ID。請從 Google 用戶端複製用戶端 ID：它以 .apps.googleusercontent.com 結尾。",
   "Got it": "知道了",
   "Graduate": "已啟動",

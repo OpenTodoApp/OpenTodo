@@ -696,6 +696,7 @@
   "This browser cannot read this recording.": "Dieser Browser kann diese Aufnahme nicht lesen.",
   "This browser cannot record here.": "Dieser Browser kann hier nicht aufnehmen.",
   "This device couldn't keep that picture. Try a smaller one.": "Dieses Gerät konnte das Bild nicht behalten. Versuche ein kleineres.",
+  "This encrypted change uses an older format. Update the app, ot or the plugin.": "Diese verschlüsselte Änderung nutzt ein älteres Format. Aktualisiere die App, ot oder das Plugin.",
   "This kind of link can never open": "Diese Art von Link öffnet sich nie",
   "This note has a page anyone with its link can read": "Diese Notiz hat eine Seite, die alle mit dem Link lesen können",
   "This note is end-to-end encrypted: the part of the link after # opens it, and the server never receives it. Images and files are not shown on encrypted pages.": "Diese Notiz ist Ende-zu-Ende-verschlüsselt: Der Teil des Links nach # öffnet sie, und der Server erhält ihn nie. Bilder und Dateien werden auf verschlüsselten Seiten nicht gezeigt.",

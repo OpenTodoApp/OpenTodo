@@ -3,7 +3,9 @@ package sync
 import (
 	"bytes"
 	"context"
+	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 
 	"github.com/OpenTodoApp/opentodo/internal/e2ee"
@@ -23,6 +25,40 @@ import (
 // stamp would not win over the field's current op: the writer seals the value
 // again with a later stamp (409 stale_ciphertext with currentTs).
 const ReasonStaleCiphertext = "stale_ciphertext"
+
+// ReasonCiphertextOutdated refuses a v1 envelope of a content field from an
+// account that encrypts, from the writer release (e2ee.WriterRelease, design
+// D5): every current writer seals v2, so a v1 write comes from an app, ot or
+// plugin that needs updating (409 ciphertext_outdated). An import writes a v1
+// value only where the field has none yet: one that overwrites a value would
+// put an older version back.
+const ReasonCiphertextOutdated = "ciphertext_outdated"
+
+// isV1Op reports whether op carries a v1 envelope of a content field.
+func isV1Op(op Op) bool {
+	if !bytes.HasPrefix(op.Value, []byte(`"`+e2ee.PrefixV1)) || !e2ee.IsContentField(op.Entity, op.Field) {
+		return false
+	}
+	var s string
+	return json.Unmarshal(op.Value, &s) == nil && e2ee.IsEnvelope(s)
+}
+
+// outdatedV1 reports whether the batch refuses op as an outdated v1 envelope.
+func (b *applyBatch) outdatedV1(op Op, scope string) (bool, error) {
+	if !b.encrypted || !isV1Op(op) {
+		return false, nil
+	}
+	if !b.importing {
+		return true, nil
+	}
+	var one int
+	err := b.tx.QueryRowContext(b.ctx, `SELECT 1 FROM scope_fields WHERE scope_id = ? AND entity = ? AND entity_id = ? AND field = ?`,
+		scope, op.Entity, op.EntityID, op.Field).Scan(&one)
+	if errors.Is(err, sql.ErrNoRows) {
+		return false, nil
+	}
+	return err == nil, err
+}
 
 // v2Stamp returns the stamp of op's value when it is a v2 envelope of a content
 // field. v2 is true for an envelope-shaped value (e2ee.IsEnvelope) labelled v2,

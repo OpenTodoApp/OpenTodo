@@ -696,6 +696,7 @@
   "This browser cannot read this recording.": "Questo browser non riesce a leggere la registrazione.",
   "This browser cannot record here.": "Questo browser non può registrare qui.",
   "This device couldn't keep that picture. Try a smaller one.": "Questo dispositivo non è riuscito a conservare l’immagine. Provane una più piccola.",
+  "This encrypted change uses an older format. Update the app, ot or the plugin.": "Questa modifica cifrata usa un formato vecchio. Aggiorna l’app, ot o il plugin.",
   "This kind of link can never open": "Questo tipo di link non si apre mai",
   "This note has a page anyone with its link can read": "Questa nota ha una pagina che chiunque abbia il link può leggere",
   "This note is end-to-end encrypted: the part of the link after # opens it, and the server never receives it. Images and files are not shown on encrypted pages.": "Questa nota è cifrata end-to-end: la parte del link dopo # la apre, e il server non la riceve mai. Immagini e file non sono mostrati nelle pagine cifrate.",
