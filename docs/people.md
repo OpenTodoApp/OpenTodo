@@ -92,7 +92,7 @@ Type `[[` and a name in a note of your own to link to someone: `[[ada` offers Ad
 
 ## Circles, and whom to hear from
 
-⋯ → **New circle** in People makes a circle, such as Family or Old friends, with a colour and a rhythm: how often you want to hear from the people in it, from every week to every year, or **No rhythm**. Choose a person's circles on their page; someone in several goes by the shortest rhythm. **Circles**, beside **Everyone**, shows your people by circle; **Move up** and **Move down** in a circle's ⋯ menu change their order. People opens on the view you last chose.
+⋯ → **New circle** in People makes a circle, such as Family or Old friends, with a colour and a rhythm: how often you want to hear from the people in it, from every week to every year, or **No rhythm**. Choose a person's circles on their page; someone in several goes by the shortest rhythm. **Circles**, beside **Everyone**, shows your people by circle; on a phone a circle has one line of faces, and opens to list everyone in it. **Move up** and **Move down** in a circle's ⋯ menu change their order. People opens on the view you last chose.
 
 A circle can also fill itself: choose **By conditions** and set what its people have in common, and it holds everyone who meets all of it, now and whenever something changes. **Also in**, **Lives in**, **Not in touch for**, **Tasks with them** and **Birthday** together make, for example, friends in Berlin you have not heard from in three months. The circle says its conditions under its name. It has no rhythm, and leaves out who is archived or has died. **By hand** brings back the people you had put in it, or starts with who is in it now.
 
@@ -116,7 +116,7 @@ The rhythm under the name on their page is a menu: give one person a rhythm of t
 
 <picture><source srcset="images/people-orbit-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/people-orbit-light.webp" alt="Orbit: ten people on rings around you, family closest, close friends further out and old friends on the outer ring, with lines for the ties between them."></picture>
 
-**Orbit** shows everyone with a rhythm around you. The ring is how often you want to hear from them; someone you have not heard from for longer moves out from it, never as far as the next ring. Choose a face to open the person. The lines are ties, on a wide screen. Beside the picture the same people are listed, the longest over their rhythm first, and a menu limits both to one circle. When a ring is too full, the list still has everyone.
+**Orbit** shows everyone with a rhythm around you. The ring is how often you want to hear from them; someone you have not heard from for longer moves out from it, never as far as the next ring. Choose a face to open the person. The lines are ties, on a wide screen. Beside the picture the same people are listed, the longest over their rhythm first, and a menu limits both to one circle. When a ring is too full, the list still has everyone. On a phone a ring shows the faces that fit, those you have not heard from for longest, and **+3** for the others; tap a ring to list its people.
 
 ## Places
 

@@ -4,6 +4,7 @@
 import { useSyncExternalStore } from 'react'
 import { readString, writeString } from '../../lib/deviceStorage'
 import { resettable } from '../../lib/moduleState'
+import type { RingId } from '../../lib/orbit'
 import type { PeopleOrder } from '../../lib/peopleList'
 import { createStore } from '../../lib/store'
 
@@ -42,3 +43,19 @@ export function setPeopleOrder(next: PeopleOrder): void {
   writeString(PEOPLE_ORDER_KEY, next)
   order.set(next)
 }
+
+/** The circles open on a phone, '' for those in none, while the app is open (people-on-a-phone D1). */
+const openCircles = createStore<ReadonlySet<string>>('open circles', new Set())
+export const useOpenCircles = openCircles.use
+
+export function setCircleOpen(id: string, on: boolean): void {
+  const next = new Set(openCircles.get())
+  if (on) next.add(id)
+  else next.delete(id)
+  openCircles.set(next)
+}
+
+/** The ring of Orbit whose people are listed on a phone, while the app is open (people-on-a-phone D2). */
+const ring = createStore<RingId | ''>('orbit ring', '')
+export const useOrbitRing = ring.use
+export const setOrbitRing = ring.set
