@@ -14,7 +14,7 @@ Erfasse eine Aufgabe, ohne die Seite zu verlassen. Klicke auf das Symbol in der 
 
 Zwei Arten zu speichern, wählbar in den Einstellungen:
 
-- Erfassungsseite (Standard): Speichern öffnet die Erfassungsseite deines Servers, wo du die Aufgabe prüfst und speicherst. Die Erweiterung hat kein Token und sendet selbst nichts.
+- In OpenTodo prüfen (Standard): Speichern öffnet OpenTodo auf deinem Server, wo du die Aufgabe prüfst und speicherst. Die Erweiterung hat kein Token und sendet selbst nichts.
 - Sofort speichern: Mit einem API-Token deines Servers legt Speichern die Aufgabe sofort an. Während du tippst, zeigt die Zeile Chips (Datum, Projekt, Labels, Priorität, Erinnerungen) in der Sprache deines Kontos.
 
 OpenTodo ist quelloffen und selbst gehostet. Die Erweiterung spricht nur mit der Serveradresse, die du einträgst; sie sammelt nichts und sendet nichts an andere.

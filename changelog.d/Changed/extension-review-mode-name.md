@@ -1,0 +1,1 @@
+- **The browser extension's default mode is called Review in OpenTodo.** Its old name, "Capture screen", sounded like taking a screenshot. It works as before: Save opens your server, where you check the task and save it. Extension 0.8.2.

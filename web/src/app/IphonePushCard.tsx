@@ -2,16 +2,24 @@
 // ios-push-relay, design D8): the owner's opt-in to the push relay, off until they
 // turn it on, and the relay's address while it is on. Members do not see it, and
 // neither does a server without push, which has no such route.
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { SettingRow, SettingsSection, Notice, StatusIndicator, Switch, toneForHue } from '../ui'
 import { api, ApiError } from '../lib/api'
 import { errorText } from '../lib/errorText'
 import { t } from '../lib/i18n'
 import { useOnline } from '../lib/online'
-import { cardCopy, noticeCopy, rowCopy } from '../lib/settingsCopy'
+import { cardCopy, noticeCopy, rowCopy, SETTINGS_COPY } from '../lib/settingsCopy'
 import type { AppleRelaySetting } from '../lib/types'
 import { useAction } from '../lib/useAction'
 import { useSettingsPending } from './settingsPending'
+
+/** Who wakes the iPhone and what they see: the privacy page's push relay section (OT-1594). */
+export const PUSH_PRIVACY_URL = 'https://open-todo.app/privacy/'
+
+/** A relay line with its "<a>…</a>" pointing at the privacy page. */
+export function relayLine(text: string): ReactNode {
+  return <>{t.rich(text, { a: (chunks) => <a href={PUSH_PRIVACY_URL} target="_blank" rel="noopener noreferrer" className="text-accent underline" data-push-privacy>{chunks}</a> })}</>
+}
 
 export function IphonePushView({ setting: s, connected, busy, error, onToggle }: {
   setting: AppleRelaySetting | null
@@ -25,7 +33,7 @@ export function IphonePushView({ setting: s, connected, busy, error, onToggle }:
     <SettingsSection {...cardCopy('iphone-push')} testId="iphone-push">
       {!connected && <Notice>{noticeCopy('iphone-push', 'offline')}</Notice>}
       {s && (
-        <SettingRow {...row} scope="server"
+        <SettingRow {...row} description={relayLine(SETTINGS_COPY['iphone-push'].rows.relay.description as string)} scope="server"
           status={(
             <span className="flex flex-wrap items-center gap-2">
               <StatusIndicator tone={toneForHue(s.enabled ? 'green' : 'slate')}>{s.enabled ? t('On') : t('Off')}</StatusIndicator>

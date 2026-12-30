@@ -1,1 +1,0 @@
-- **`&name` links a new task to someone in People.** Type `&marta` in quick add, also in the Inbox, and the task is linked to Marta; the `&` list offers your people after the list's members. In a shared list a member with that name still comes first and is assigned.
