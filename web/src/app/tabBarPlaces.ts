@@ -7,6 +7,7 @@ import { orderDestinations } from '../lib/appearance'
 import { useFeatures } from '../lib/features'
 import { t } from '../lib/i18n'
 import { useProjects, useUserPrefsRow, useWorkspaceState } from '../lib/localData'
+import { usePeopleEnabled } from '../lib/peoplePrefs'
 import { visibleProjects } from '../lib/projects'
 import { readCalendarMode } from '../lib/calendarMode'
 import { placeAvailable, tabBarPlaces, type PlaceContext, type TabPlace } from '../lib/tabBar'
@@ -31,24 +32,27 @@ const BUILTIN: Record<string, { label: () => string; icon: IconName }> = {
   projects: { label: () => t('Projects'), icon: 'folder' },
   notes: { label: () => t('Notes'), icon: 'notebook-pen' },
   habits: { label: () => t('Habits'), icon: 'leaf' },
+  people: { label: () => t('People'), icon: 'users' },
   nearby: { label: () => t('Nearby', { context: 'tasks' }), icon: 'locate-fixed' },
 }
 
 /** What the places can be now: features, saved views and the projects the sidebar shows. */
 export function usePlaceContext(): PlaceContext & { viewNames: ReadonlyMap<string, string>; projectNames: ReadonlyMap<string, string> } {
   const on = useFeatures()
+  const people = usePeopleEnabled()
   const views = useViews()
   const projects = useProjects()
   return useMemo(() => {
     const shown = visibleProjects(projects)
     return {
       on,
+      people,
       views: new Set(views.map((v) => v.id)),
       projects: new Set(shown.map((p) => p.id)),
       viewNames: new Map(views.map((v) => [v.id, v.name])),
       projectNames: new Map(shown.map((p) => [p.id, p.name])),
     }
-  }, [on, views, projects])
+  }, [on, people, views, projects])
 }
 
 /** The name of a saved view or a project when its own name must stay on the device. */
@@ -82,7 +86,7 @@ export function placeRoute(id: string, projects: ReturnType<typeof useProjects>)
   if (id.startsWith('view:')) return { view: 'view', id: id.slice(5) }
   if (id.startsWith('project:')) return { view: 'project', id: id.slice(8) }
   switch (id) {
-    case 'inbox': case 'today': case 'upcoming': case 'anytime': case 'notes': case 'habits': case 'nearby': return { view: id } as Route
+    case 'inbox': case 'today': case 'upcoming': case 'anytime': case 'notes': case 'habits': case 'people': case 'nearby': return { view: id } as Route
     case 'calendar': return { view: readCalendarMode() } as Route
     case 'projects': {
       const last = projectsTabRoute()
@@ -101,7 +105,7 @@ export function currentPlace(places: readonly { id: string }[], route: Route): s
   const ids = places.map((p) => p.id)
   const has = (id: string) => ids.includes(id) ? id : null
   switch (route.view) {
-    case 'inbox': case 'today': case 'upcoming': case 'anytime': case 'notes': case 'habits': case 'nearby': return has(route.view)
+    case 'inbox': case 'today': case 'upcoming': case 'anytime': case 'notes': case 'habits': case 'people': case 'nearby': return has(route.view)
     case 'view': return has(`view:${route.id}`)
     case 'project': return has(`project:${route.id}`) ?? has('projects')
     case 'projects': return has('projects')

@@ -15,10 +15,12 @@
 # one browser layout and end-to-end job, `a11y` the accessibility gate on real screens,
 # `extension`, `obsidian` and `skill` their packages;
 # every one of them is true when the workflow or this filter changes.
+# `go` gates the static checks of the Go code (ci-shorter-pr D2). A visual baseline alone is no code: it turns on only the `ui` checks (ci-less-waste D2).
 # Cases: scripts/repo-checks.test.mjs.
 set -eu
 files=$(cat)
-code_files=$files
+baselines='^web/src/ui/__screenshots__/[^/]+\.png$'
+code_files=$(printf '%s\n' "$files" | grep -vE "$baselines" || true)
 code=false
 docs=false
 mobile=false
@@ -35,6 +37,7 @@ fi
 ci='\.github/workflows/ci\.yml$|scripts/ci-changes\.sh$'
 match() { printf '%s\n' "$code_files" | grep -qE "^($1|$ci)" && echo true || echo false; }
 ui=$(match '\.playwright-version$|web/src/|web/public/|web/\.storybook/|web/index\.html$|web/package(-lock)?\.json$|web/vite\.config\.ts$|scripts/ui-check/')
+if printf '%s\n' "$files" | grep -qE "$baselines"; then ui=true; fi
 layout=$(match 'web/|internal/|cmd/opentodo/|templates/|go\.(mod|sum)$|Makefile$|\.playwright-version$|scripts/(e2e|ux-audit/|lib/)')
 # The accessibility gate on real screens (accessibility-aa D1): the web app and the audit scripts.
 a11y=$(match 'web/|scripts/ux-audit/|scripts/lib/|\.playwright-version$')
@@ -45,6 +48,7 @@ skill=$(match 'skills/|Makefile$')
 # The TestFlight job's archive script is checked by the iOS job (ios-distribution D9).
 ios=$(match 'mobile/ios/|scripts/release/ios-testflight\.sh$')
 echo "code=$code"
+echo "go=$(match '.*\.go$|(.*/)?go\.(mod|sum|work)$|Makefile$')"
 echo "docs=$docs"
 echo "mobile=$mobile"
 echo "ui=$ui"

@@ -8951,5 +8951,15 @@
   "Pause…": "Pausa…",
   "Swipe right after being in touch. Hold for more.": "Svep åt höger när ni har hörts. Håll in för mer.",
   "A day in touch…": "En dag i kontakt…",
-  "No days in touch yet.": "Inga dagar i kontakt än."
+  "No days in touch yet.": "Inga dagar i kontakt än.",
+  "Select people": "Markera personer",
+  "{n, plural, one {# person archived} other {# people archived}}": "{n, plural, one {# person arkiverad} other {# personer arkiverade}}",
+  "Same as circles|several people": "Som deras kretsar",
+  "In People: the next person": "Personer: nästa person",
+  "In People: the previous person": "Personer: föregående person",
+  "In People: open the focused person's page": "Personer: öppna den fokuserade personens sida",
+  "In People: you were in touch with the focused person today": "Personer: du har haft kontakt med den fokuserade personen i dag",
+  "In Everyone: tick the focused person (Shift+↑ / ↓ extend, Ctrl+A ticks all, . chooses a circle, e archives, Esc ends)": "Alla: markera den fokuserade personen (Shift+↑ / ↓ utökar, Ctrl+A markerar alla, . väljer en krets, e arkiverar, Esc avslutar)",
+  "In Everyone: end the selection": "Alla: avsluta markeringen",
+  "focused person": "fokuserad person"
 }
