@@ -31,7 +31,7 @@ afterEach(() => {
 })
 
 describe('demo banner', () => {
-  it('is one line: the lead, the second sentence hidden below 640 px, Learn more and two controls, nothing that wraps', async () => {
+  it('is one line: the lead, the second sentence and Learn more hidden below 640 px, and two controls, nothing that wraps', async () => {
     const r = await render(<DemoBanner />)
     const b = banner()!
     expect(b.getAttribute('role')).toBe('status')
@@ -46,6 +46,28 @@ describe('demo banner', () => {
     expect(b.querySelector('[data-demo-learn-more]')!.textContent).toBe('Learn more')
     expect(b.querySelector('[data-demo-details]')!.getAttribute('aria-label')).toBe('Details')
     expect(b.querySelector('[data-demo-dismiss]')!.getAttribute('aria-label')).toBe('Dismiss')
+    await r.unmount()
+  })
+
+  it('leads to the website in a new tab, also while the write limit is reached', async () => {
+    const r = await render(<DemoBanner />)
+    const link = () => banner()!.querySelector<HTMLAnchorElement>('[data-testid="demo-website"]')!
+    expect(link().textContent).toBe('open-todo.app')
+    expect(link().getAttribute('href')).toBe('https://open-todo.app')
+    expect(link().target).toBe('_blank')
+    expect(link().rel).toBe('noopener noreferrer')
+    await r.rerender(<DemoBanner notice="This demo sandbox reached its limit of changes." />)
+    expect(link().getAttribute('href')).toBe('https://open-todo.app')
+    await r.unmount()
+  })
+
+  it('Learn more in Details, for a phone, opens the guide and closes the dialog', async () => {
+    const r = await render(<><DemoBanner /><HelpSpy /></>)
+    await click(banner()!.querySelector('[data-demo-details]')!)
+    await waitFor(() => !!document.querySelector('[data-testid="demo-details"]'), 'the details dialog')
+    await click(document.querySelector('[data-testid="demo-details"] [data-learn-more]')!)
+    expect(lastHelp).toBe('demo')
+    await waitFor(() => !document.querySelector('[data-testid="demo-details"]'), 'the dialog closed')
     await r.unmount()
   })
 

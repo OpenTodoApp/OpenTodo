@@ -39,6 +39,7 @@ import { rememberServerVersion } from '../lib/serverVersion'
 import { PanelBoundary } from './PanelBoundary'
 import { UpdateBanner } from './UpdateBanner'
 import { DemoBanner } from './DemoBanner'
+import { DemoWebsiteLink } from './DemoWebsiteLink'
 import { useOauthAuthorizeReturn } from './oauthReturn'
 import { OAuthConsentHost } from './OAuthConsentHost'
 import { clearDeviceData, clearIfDifferentAccount, useSignOut, wipeRevokedDevice } from './signOut'
@@ -496,7 +497,10 @@ export function DemoExpiredScreen({ onStarted }: { onStarted: () => void }) {
       <div data-testid="demo-expired" className="max-w-sm">
         <p className="font-medium">{t('Your demo sandbox has expired')}</p>
         <p className="mt-1 text-body text-muted">{t('Sandboxes are deleted after 2 hours of inactivity, a day after they were created, and every night. Its data is gone from the server and from this browser.')}</p>
-        <Button variant="primary" className="mt-4" disabled={busy} onClick={() => void start()}>{busy ? t('Please wait…') : t('Start a new sandbox')}</Button>
+        <div className="mt-4 flex flex-wrap justify-center gap-2">
+          <Button variant="primary" disabled={busy} onClick={() => void start()}>{busy ? t('Please wait…') : t('Start a new sandbox')}</Button>
+          <DemoWebsiteLink />
+        </div>
         {error && <ErrorText size="body" className="mt-3">{error}</ErrorText>}
       </div>
     </Centered>

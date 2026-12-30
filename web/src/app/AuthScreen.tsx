@@ -2,6 +2,7 @@ import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react'
 import { api, ApiError, OIDC_START_URL } from '../lib/api'
 import { conditionalMediationAvailable, getPasskey, isCancellation, PasskeyDomainError, passkeysSupported } from '../lib/passkeys'
 import { sandboxErrorMessage, startSandbox } from '../lib/demo'
+import { DemoWebsiteLink } from './DemoWebsiteLink'
 import { wrongHostMessage } from '../lib/origin'
 import type { AuthStatus, InvitationPreview, LoginResult } from '../lib/types'
 import { oidcErrorMessage, ssoLayout, takeQueryParam } from './sso'
@@ -346,6 +347,7 @@ export function DemoPanel({ hours, busy, error, onTry }: { hours?: { idle: numbe
         {t('You get a private sandbox with sample data that only you can see. It is deleted after {idle} hours of inactivity, after {max} hours at most, and every night. No sign-up; don\'t store anything personal.', { idle, max })}
       </p>
       <Button variant="primary" className="mt-3 w-full" disabled={busy} onClick={onTry}>{busy ? t('Preparing your sandbox…') : t('Try the demo')}</Button>
+      <DemoWebsiteLink className="mt-2 w-full" />
       {error && <ErrorText size="body" className="mt-2" data-testid="demo-error">{error}</ErrorText>}
     </div>
   )
