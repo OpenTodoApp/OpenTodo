@@ -44,6 +44,7 @@ enum class ShellCapability(val wire: String) {
     WORKSPACE_LISTS("workspace-lists"),
     ADD_TILE("add-tile"),
     ADD_WIDGET("add-widget"),
+    APPLE_PUSH("apple-push"),
     ;
 
     companion object {

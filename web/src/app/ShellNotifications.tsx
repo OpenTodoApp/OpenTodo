@@ -7,6 +7,7 @@ import { Badge, Button, Notice, SettingRow, SettingsSection, Switch } from '../u
 import { t } from '../lib/i18n'
 import { batteryRestricted, has, openAlarmSettings, openBatterySettings, shell, testNotification, type ShellPermission } from '../lib/shell'
 import { publishReminders, setShellNotifications, setShellOnTime, setShellTitles, shellNotificationsEnabled, shellOnTimeEnabled, shellTitlesEnabled } from '../lib/shellPublish'
+import { applePushView, disableApplePush, enableApplePush, type ApplePushReason, type ApplePushView } from '../lib/applePush'
 import { disableShellPush, enableShellPush, setShellPushNotify, shellPushState, type ShellPushReason, type ShellPushView } from '../lib/shellPush'
 import { CHANNEL_EVENTS } from '../lib/notificationChannels'
 import type { PushNotify } from '../lib/types'
@@ -30,6 +31,18 @@ export function shellPushErrorText(reason: ShellPushReason): string | null {
   return t('The UnifiedPush app could not register this device.')
 }
 
+/** Why the iPhone's delivery through the relay stayed off, in words (ios-push-relay). */
+export function applePushErrorText(reason: ApplePushReason): string {
+  switch (reason) {
+    case 'denied': return t('The app could not show a notification. Allow notifications for OpenTodo in the iPhone\'s Settings.')
+    case 'offline': return t('The server could not be reached.')
+    case 'relay-off': return t('Your server\'s owner has turned this off.')
+    case 'relay-unreachable': return t('The server could not reach the relay. Try again later.')
+    case 'busy': return t('Too many attempts. Try again later.')
+    default: return t('Apple could not register this iPhone. Try again later.')
+  }
+}
+
 export function ShellNotifications() {
   const [state, setState] = useState<ShellNotificationsState | null>(null)
   const [message, setMessage] = useState<{ kind: 'error' | 'info'; text: string } | null>(null)
@@ -42,6 +55,9 @@ export function ShellNotifications() {
   // Delivery through UnifiedPush (shell-push): only where the shell lists `push`.
   const [push, setPush] = useState<ShellPushView | null>(null)
   const readPush = () => (has('push') ? shellPushState().then(setPush, () => undefined) : Promise.resolve())
+  // Delivery through the relay (ios-push-relay): only where the shell lists `apple-push`.
+  const [apple, setApple] = useState<ApplePushView | null>(null)
+  const readApple = () => (has('apple-push') ? applePushView().then(setApple, () => undefined) : Promise.resolve())
   // android-reminders-on-time: whether Android holds the app back in the background, read again on return.
   const [battery, setBattery] = useState(false)
   const readBattery = () => void batteryRestricted().then(setBattery)
@@ -53,8 +69,9 @@ export function ShellNotifications() {
       .then(([permission, enabled, includeContent, onTime]) => setState({ enabled, includeContent, permission: enabled ? permission : null, onTime }))
     read()
     void readPush()
+    void readApple()
     readBattery()
-    const onVisible = () => { if (document.visibilityState === 'visible') { read(); void readPush(); readBattery() } }
+    const onVisible = () => { if (document.visibilityState === 'visible') { read(); void readPush(); void readApple(); readBattery() } }
     document.addEventListener('visibilitychange', onVisible)
     return () => document.removeEventListener('visibilitychange', onVisible)
   }, [])
@@ -66,7 +83,7 @@ export function ShellNotifications() {
     setState({ ...state, enabled, permission })
     if (on && enabled) setMessage({ kind: 'info', text: t('Notifications enabled on this device.') })
     // Turning notifications off turns push delivery off too.
-    await readPush()
+    await Promise.all([readPush(), readApple()])
   })
   const deliverByPush = (on: boolean) => run(async () => {
     if (on) {
@@ -77,6 +94,15 @@ export function ShellNotifications() {
       await disableShellPush()
     }
     await readPush()
+  })
+  const deliverByRelay = (on: boolean) => run(async () => {
+    if (on) {
+      const res = await enableApplePush()
+      if (!res.ok) setMessage({ kind: 'error', text: applePushErrorText(res.reason) })
+    } else {
+      await disableApplePush()
+    }
+    await readApple()
   })
   // The kinds this device gets by push (android-push-kinds D1); a failure shows what the server holds.
   const notify = (n: PushNotify) => run(async () => {
@@ -103,13 +129,13 @@ export function ShellNotifications() {
         ? t('The app could not show a notification. Allow notifications for OpenTodo in the iPhone\'s Settings.')
         : t('The app could not show a notification. Allow notifications for OpenTodo in Android\'s settings.') })
   })
-  return <ShellNotificationsView state={state} busy={busy} message={message} ios={ios} push={push} onPush={(on) => void deliverByPush(on)} onNotify={(n) => void notify(n)} onAllowAlarms={has('alarm-settings') ? () => void openAlarmSettings() : undefined}
+  return <ShellNotificationsView state={state} busy={busy} message={message} ios={ios} push={push} apple={apple} onApple={(on) => void deliverByRelay(on)} onPush={(on) => void deliverByPush(on)} onNotify={(n) => void notify(n)} onAllowAlarms={has('alarm-settings') ? () => void openAlarmSettings() : undefined}
     batteryRestricted={battery} onAllowBattery={() => void openBatterySettings()}
     onEnable={(on) => void enable(on)} onIncludeContent={(on) => void includeContent(on)} onOnTime={ios ? undefined : (on) => void onTime(on)} onTest={() => void test()} />
 }
 
 /** Presentational part, rendered without effects for tests and stories. */
-export function ShellNotificationsView({ state: s, busy, message, ios = false, push = null, onPush, onNotify, onAllowAlarms, batteryRestricted: restricted = false, onAllowBattery, onEnable, onIncludeContent, onOnTime, onTest }: {
+export function ShellNotificationsView({ state: s, busy, message, ios = false, push = null, onPush, apple = null, onApple, onNotify, onAllowAlarms, batteryRestricted: restricted = false, onAllowBattery, onEnable, onIncludeContent, onOnTime, onTest }: {
   state: ShellNotificationsState | null
   busy: boolean
   message: { kind: 'error' | 'info'; text: string } | null
@@ -118,6 +144,9 @@ export function ShellNotificationsView({ state: s, busy, message, ios = false, p
   /** Delivery through UnifiedPush (shell-push); the row shows only when it is offered. */
   push?: ShellPushView | null
   onPush?: (on: boolean) => void
+  /** The iPhone's delivery through the relay (ios-push-relay); the row shows only while the owner's switch is on. */
+  apple?: ApplePushView | null
+  onApple?: (on: boolean) => void
   /** Changes the kinds this device gets by push (android-push-kinds); reminders stay on. */
   onNotify?: (notify: PushNotify) => void
   /** Opens the system page for exact alarms; absent in a shell that cannot. */
@@ -168,6 +197,10 @@ export function ShellNotificationsView({ state: s, busy, message, ios = false, p
             ? <SettingRow {...rowCopy('notifications', 'shellPush')}
                 control={<Switch checked={push.enabled} disabled={busy || !s.enabled} onChange={(on) => onPush?.(on)} label={rowCopy('notifications', 'shellPush').label} hideLabel />} />
             : <SettingRow {...rowCopy('notifications', 'shellPush')} description={noticeCopy('notifications', 'noUnifiedPush')} />)}
+          {apple?.offered && (
+            <SettingRow {...rowCopy('notifications', 'applePush')}
+              control={<Switch checked={apple.enabled} disabled={busy || !s.enabled} onChange={(on) => onApple?.(on)} label={rowCopy('notifications', 'applePush').label} hideLabel />} />
+          )}
           {push?.enabled && push.notify && onNotify && CHANNEL_EVENTS.filter((c) => c !== 'reminder').map((c) => {
             const copy = rowCopy('notifications', c)
             const kinds = push.notify!

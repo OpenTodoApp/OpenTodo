@@ -38,7 +38,7 @@ The relay learns which handles one server address wakes and when. `due` times ap
 
 ### D2. Two keys, each minted by the party that uses it
 
-- **The due token is minted on the phone.** When the user turns push on, the shell creates `dueToken`, 32 random bytes. It keeps the token in the Keychain with `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`, shared with the notification extension through the App Group keychain, so it is never in a backup.
+- **The due token is minted on the phone.** When the user turns push on, the shell creates `dueToken`, 32 random bytes. It keeps the token in the Keychain with `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`, shared with the notification extension through the App Group keychain, so it is never in a backup. The widget and share extensions are in the same App Group and could read it too; they are the app's own code and do not. The server's address is kept with the token, so it is never sent to another server.
   - It is the extension's bearer credential at the user's server (D8).
   - It crosses the bridge once, to the web app, which posts it to the server over the session and keeps no copy.
   - The server stores only its SHA-256. The relay never sees it.
@@ -139,7 +139,7 @@ Registration goes **through the user's server**. The phone only ever talks to it
 How a registration changes over time:
 - **Renewal:** the server's answer to a schedule report (D8) carries `renew: true` once the handle expires within 7 days. The web app asks the shell for the current token (`applePushRenew`, which returns the token and environment, never `dueToken`), and the server registers again with a new wake key and replaces the handle. A device that stops running, because it was signed out, wiped or abandoned, stops renewing, and its handle dies within 30 days.
 - **Token rotation:** when iOS hands the app a new APNs token (a restore, a reinstall, or Apple rotating it), the shell reports `tokenChanged` and the web app renews at once.
-- **Unregistering:** turning the switch off, signing out, changing servers, locking an encrypted account, or the server revoking the session all delete the server's row. The shell deletes `dueToken`. The relay needs no call: the server no longer holds the handle, and the handle expires. A wake that still arrives finds no token in the Keychain. The notification extension then shows the generic text, or nothing with the filtering entitlement (D9).
+- **Unregistering:** turning the switch off, signing out, changing servers, locking an encrypted account, or the server revoking the session all delete the server's row. The shell deletes `dueToken` and says goodbye to the server it was for with `DELETE /api/v1/push/apple/due`, which also covers a changed server and a wiped session, when the web app that knew the registration is gone. Offline, that request is lost: Apple then answers the next wake with "gone", which removes the row. If the phone turns delivery on at another server before that and Apple gives it the same address, the old server's wakes still arrive, as the generic text, until its handle expires (at most 30 days). The relay needs no call: the server no longer holds the handle, and the handle expires. A wake that still arrives finds no token in the Keychain. The notification extension then shows the generic text, or nothing with the filtering entitlement (D9).
 - **Apple's 410** reaches the server as `410 gone`. The server deletes the row, and the web app re-registers at its next run if the switch is still on.
 
 ### D8. The server
@@ -165,7 +165,7 @@ A row is deleted with its session and on a revoked device. There are at most 10 
 - `POST /api/v1/push/apple` (session): register or replace this device's registration.
 - `PUT /api/v1/push/apple/{id}/schedule` (session) `{cursor, until}`: "this device's local schedule reflects the op log up to `cursor`, through `until`." It answers `{renew}`, or `404` when the row is gone, and the web app then re-registers.
 - `DELETE /api/v1/push/apple/{id}` (session).
-- `GET /api/v1/push/apple/due`: authenticated by `Authorization: Bearer <dueToken>`, registered as `public("notification extension: its own device due token")` as other routes with their own credential are.
+- `GET /api/v1/push/apple/due`: authenticated by `Authorization: Bearer <dueToken>`, registered as `public("notification extension: its own device due token")` as other routes with their own credential are. `DELETE` on the same path, with the same credential, removes the registration.
   - It answers the reminders of that device's user firing in `[now − 5 min, now + 1 min]`: `id`, `taskId`, `fireAt`, and `title` only when `include_content` is set and the account is not end-to-end encrypted.
   - A title is plain text, with Markdown marks removed, truncated to 120 characters.
   - It is limited to 30 requests an hour per device and answers `401` to an unknown token.

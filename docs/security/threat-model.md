@@ -47,7 +47,7 @@ The model describes the code on `main` at the time of writing. An external revie
    - request forms (`/f/{token}`, `/api/v1/forms/{token}`, its submit and logo, `/api/v1/forms/confirm`), when the owner has turned service desks on;
    - the embedded web app and its service worker;
    - `/.well-known/security.txt`, which names where to report vulnerabilities in the software.
-2. **Server to the outside.** Outbound requests go only to targets the owner or a user configured: webhooks, notification channels, calendar feeds, issue hosts, calendar sync, assistant providers, speech to text, the map provider, the OIDC issuer, SMTP, IMAP, backup destinations and push services. User-typed addresses go through `internal/outbound`.
+2. **Server to the outside.** Outbound requests go only to targets the owner or a user configured: webhooks, notification channels, calendar feeds, issue hosts, calendar sync, assistant providers, speech to text, the map provider, the OIDC issuer, SMTP, IMAP, backup destinations, push services and, while the owner has it on, the push relay. User-typed addresses go through `internal/outbound`.
 3. **Server to device.** The server delivers the web app's code and the op log. For an end-to-end encrypted account, the server is outside the trust boundary for content, with the limits in [Malicious server for an encrypted account](#malicious-server-for-an-encrypted-account).
 4. **Device to native shell.** The Android and iOS apps expose a bridge (`window.opentodoShell`) to pages of the configured server's origin only.
 5. **Files the server reads.** Imports (ZIP, CSV, JSON, SQLite), email messages, iCalendar feeds, CalDAV bodies, backup archives during a restore.
@@ -219,6 +219,7 @@ Tokens have one scope: `read`, `agent`, `full` or `admin`.
 - A device whose session was revoked (sign out everywhere, the account deactivated or deleted) removes its local copy when it next contacts the server.
 - A forged "revoked" answer wipes nothing.
 - An encrypted account's locked device holds no key.
+- The iPhone app's due token never leaves the phone in a backup, reads only the reminders due now, and stops working with the session that registered it.
 
 **Mechanism.**
 - `.recent()` routes need a password or code within 10 minutes (`mfa.go`, `FreshWindow`): new tokens, app passwords, passkeys, TOTP, SSO links, invitations, user administration, the key record.
@@ -345,6 +346,44 @@ The person turned on end-to-end encryption and does not trust the server, its op
 - A calendar server the user connected can change the events it serves.
 - The SMTP and IMAP connections, the OIDC issuer and backup destinations are configured by the operator and do not go through `internal/outbound`'s deny list, so they may be on the operator's own network. This is accepted: only the operator sets these targets, and host mode refuses backup settings to tenants. Their HTTP clients still take no proxy from the environment, the OIDC client follows no redirect, and the backup client follows at most 3, each to the destination's own scheme and host (`outbound.OperatorTransport`, `outbound.SameHostRedirects`; `TestOperatorTransportIgnoresEnvironmentProxy`, `TestSameHostRedirects`, `TestBackupClientIgnoresEnvironmentProxy`, `TestBackupDestinationRedirectsStayOnHost`, `TestProviderClientIgnoresEnvironmentProxy`, `TestProviderClientFollowsNoRedirect`).
 - The outbound dialer tries only the first allowed address of a name.
+
+### Malicious or compromised push relay
+
+**Defended.**
+- Reading tasks, titles, reminder ids or accounts: none is sent.
+- Asking a user's server as the iPhone: the relay never holds the due token, and the server keeps only its hash.
+- Opening another site from a notification, or putting words into one: the app's notification extension builds the notification from the user's own server and uses nothing of the push, neither its text nor a link.
+- Being contacted at all while the owner's switch is off.
+
+**Mechanism.**
+- Payloads carry no content. The extension asks the configured server with a due token kept in the Keychain (`ThisDeviceOnly`) together with the server's address, follows no redirect and gives up after 8 seconds (`mobile/ios/OpenTodo/DueReminders.swift`). The token can do two things: read that device's due reminders and remove its registration, which the app does when it drops the token.
+
+**Verified by.**
+- `TestWakeCarriesNoContent`, `TestRegistrationKeepsNoToken`, `TestRelayThroughOutbound` (`internal/push`); `TestNoRelayCallWhileOff`, `TestEnvOverrideNeverTurnsOn`, `TestDeliveryCheckNoProbeWhileOff` (`internal/httpapi`).
+- iOS: `NotifyTests`, `ApplePushTests` (`mobile/ios/OpenTodoTests/ApplePushTests.swift`).
+
+**Not defended.**
+- A push without the flag that starts the extension shows as it was sent, under OpenTodo's name. Who holds the key at Apple can send one to every registered iPhone; the remedy is revoking the key.
+- The relay learns a server's address, how many iPhones it wakes and when.
+- It can stop delivering. The phone keeps its own schedule.
+
+### Push relay abuser
+
+**Defended.**
+- Sending text, sounds or links through the relay.
+- Waking an iPhone through its registration without its wake key.
+- More than 3 refreshes and 4 reminders an hour, or 24 reminders a day, to one iPhone.
+
+**Mechanism.**
+- Fixed payloads, sealed handles, signed wakes, limits per iPhone and per address.
+
+**Verified by.**
+- `TestRelayPayloadsAreFixed`, `TestWakeNeedsSignature`, `TestForgedHandleLooksLikeBadSignature`, `TestHandleKeyIdInAAD`, `TestLimits` (`internal/pushrelay`).
+
+**Not defended.**
+- Someone who knows an iPhone's address at Apple can register it and send those limited wakes without content, or use up its hour.
+- Someone with a server's database can do the same for its iPhones until their handles expire.
+- A restart of the relay resets its limits.
 
 ### Malicious AI agent or prompt injection
 
@@ -662,7 +701,7 @@ Each item of the [review scope](review-scope.md) has a section here: where the c
 
 ### Push relay
 
-- **Code:** `cmd/opentodo-push-relay`, `internal/pushrelay` ([protocol](../../internal/pushrelay/PROTOCOL.md)).
+- **Code:** `cmd/opentodo-push-relay`, `internal/pushrelay`, `internal/push/apple.go`, `mobile/ios/OpenTodoNotify` ([protocol](../../internal/pushrelay/PROTOCOL.md)).
 - **Controls:**
   - It stores nothing: what it needs to wake a device is sealed into a handle (XChaCha20-Poly1305) only the relay can open, valid for 30 days.
   - A wake needs a signature with the device's wake key; payloads carry no content and are built from the kind alone.
@@ -695,6 +734,7 @@ Each item of the [review scope](review-scope.md) has a section here: where the c
 - **The operator.** Whoever runs the server can read the database and the secrets files. TOTP secrets are stored in plain form because the server computes codes from them. End-to-end encryption protects content only, and only while the operator does not change the served code, which installed apps check against the signed release where the platform allows; report-only for now ([Signed app code](signed-app.md)).
 - **The audit log is tamper-evident, not tamper-proof.** Someone with write access to the database file can rewrite the whole hash chain or cut off its newest events. Only a chain head kept outside the server reveals that ([Audit log](#audit-log)).
 - **Rolling back** to a binary older than a security fix re-opens that issue. For example, deactivated accounts could sign in again on a server older than user administration. There are no down-migrations.
+- **The project's push relay and its key at Apple** are one point that, if compromised, can send notifications to every registered iPhone ([Malicious or compromised push relay](#malicious-or-compromised-push-relay)).
 - **Availability** rests on one process. Host mode shares that process between tenants.
 - **Leaked capability links** (public lists, task pages, calendar feeds) give their access to anyone holding them until revoked.
 - **Backups made before a purge** still contain plaintext history and permanently deleted items.
