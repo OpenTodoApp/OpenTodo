@@ -545,7 +545,7 @@ type taskOut struct {
 	// DayPart is "morning", "afternoon" or null (OpenSpec change day-parts);
 	// Evening stays the evening flag.
 	DayPart *string `json:"day_part"`
-	// Energy is "deep", "medium", "low" or null (OpenSpec change task-energy).
+	// Energy is "deep", "medium", "low", "minimal" or null (OpenSpec change task-energy).
 	Energy *string `json:"energy"`
 	// Billable is true when the task is billable by its own flag or its
 	// project's, BillableByProject when the project's flag makes it so

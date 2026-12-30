@@ -164,7 +164,7 @@ var Steps = []StepKind{
 	{Kind: "create_tasks", Group: GroupTasks, Out: TTasks, Content: true, Tool: "create_tasks", OneOf: [][]string{{"text", "title"}},
 		Inputs: []Input{content(in("text", []Type{TText, TLines}, LitText)), content(bound(in("title", textIn, LitText), 500)),
 			in("project", []Type{TProject}, LitProject), in("section", nil, LitID), in("due", []Type{TDate}, LitDate),
-			bound(in("priority", []Type{TNumber}, LitNumber), 4), in("labels", nil, LitIDs), enum("energy", "deep", "medium", "low"),
+			bound(in("priority", []Type{TNumber}, LitNumber), 4), in("labels", nil, LitIDs), enum("energy", "deep", "medium", "low", "minimal"),
 			// parent: subtasks of a task (routines-dynamic-data D5); the project comes from it.
 			in("parent", []Type{TTask}, LitNone),
 			// link_back: each task's note starts with a link to the note its lines came from (note-checklist-tasks D4).

@@ -91,11 +91,18 @@ struct TaskRow: View {
     var onAction: (String) -> Void = { _ in }
     /// A control at the row's end (a parent's fold).
     var trailing: AnyView?
+    /// While its list selects (native-list-select): whether the row is ticked. Its mark stands in
+    /// for the check, and the row's tap ticks it (`onOpen`). Nil: the list does not select.
+    var ticked: Bool?
     @Environment(\.kit) private var kit
 
     var body: some View {
         HStack(spacing: 0) {
-            PriorityCircle(priority: row.priority, state: RowLook.check(row, pending: pending), label: row.checkLabel, enabled: !row.readOnly, onAsk: onCheck)
+            if let ticked {
+                SelectMark(ticked: ticked)
+            } else {
+                PriorityCircle(priority: row.priority, state: RowLook.check(row, pending: pending), label: row.checkLabel, enabled: !row.readOnly, onAsk: onCheck)
+            }
             Button(action: onOpen) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(row.title).kitFont(Tokens.TypeScale.prose).foregroundColor(kit.color(RowLook.titleRole(row)))
@@ -123,8 +130,8 @@ struct TaskRow: View {
             .buttonStyle(RowPress(color: kit.color("selected")))
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(row.accessibleName ?? row.title)
-            .accessibilityAddTraits(.isButton)
-            .modifier(RowActions(actions: row.actions, onAction: onAction))
+            .accessibilityAddTraits(ticked == true ? AccessibilityTraits([.isButton, .isSelected]) : AccessibilityTraits.isButton)
+            .modifier(RowActions(actions: ticked == nil ? row.actions : [], onAction: onAction))
             if let trailing { trailing }
         }
         .frame(minHeight: RowLook.minHeight(kit.density))

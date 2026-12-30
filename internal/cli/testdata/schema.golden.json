@@ -111,6 +111,7 @@
             "deep",
             "medium",
             "low",
+            "minimal",
             "none"
           ],
           "description": "the energy the task asks for (edit: none clears)"
@@ -568,6 +569,7 @@
             "deep",
             "medium",
             "low",
+            "minimal",
             "none"
           ],
           "description": "the energy the task asks for (edit: none clears)"
@@ -7415,9 +7417,10 @@
             "deep",
             "medium",
             "low",
+            "minimal",
             null
           ],
-          "description": "the energy the task asks for; null for none"
+          "description": "the energy the task asks for; minimal is the level below low, which each person names for themselves; null for none"
         },
         "sector": {
           "type": [

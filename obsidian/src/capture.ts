@@ -25,7 +25,7 @@ export interface Fields {
   spent?: number
   evening?: boolean
   dayPart?: 'morning' | 'afternoon'
-  energy?: 'deep' | 'medium' | 'low'
+  energy?: 'deep' | 'medium' | 'low' | 'minimal'
   recurrence?: string
 }
 
@@ -92,7 +92,7 @@ export function readLine(index: number, line: string, ctx: ReadContext): Read {
     if (f.estimate) fields.estimate = Number(f.estimate)
     if (f.evening === 'true') fields.evening = true
     else if (f.daypart === 'morning' || f.daypart === 'afternoon') fields.dayPart = f.daypart
-    if (f.energy === 'deep' || f.energy === 'medium' || f.energy === 'low') fields.energy = f.energy
+    if (f.energy === 'deep' || f.energy === 'medium' || f.energy === 'low' || f.energy === 'minimal') fields.energy = f.energy
     return { kind: 'draft', draft: { index, line, title: task.title, grammar: 'tasks', fields, problems, include: true } }
   }
   const text = line.replace(BULLET, '').trim()

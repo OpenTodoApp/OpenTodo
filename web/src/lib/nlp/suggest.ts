@@ -5,7 +5,7 @@
 // space lists the four priority levels (priority-names D4): the names teach the
 // tokens, and only the numeric token is ever inserted or parsed. A whole `p1` is
 // already a chip, so Enter saves the task instead of picking a suggestion.
-import { foldName, matchMember, matchPerson, matchProject, memberQuery, type MemberRef, type PersonRef, type ProjectRef } from './attributes'
+import { foldName, matchEnergy, matchMember, matchPerson, matchProject, memberQuery, type MemberRef, type PersonRef, type ProjectRef } from './attributes'
 import { findLabel, type LabelRef } from './quickadd'
 
 /** The `#`, `@`, `~`, `&` or `p` token the caret is in, with the text typed after the symbol. */
@@ -31,10 +31,19 @@ export function tokenAtCaret(value: string, caret: number, opts: { energy?: bool
   return { kind: sym === '#' ? 'project' : sym === '@' ? 'label' : sym === '&' ? 'member' : 'energy', start, end, query: value.slice(start + 1, caret) }
 }
 
-/** The energy levels a `~` query starts (task-energy D4), in menu order; none for anything else (`~6`). */
-export function energySuggestions(query: string): { level: 'deep' | 'medium' | 'low'; token: string }[] {
+/**
+ * The energy levels a `~` query starts (task-energy D4), in menu order; none for anything else (`~6`).
+ * The own level (own-energy-level D3) is listed once it has a name, by that name, and inserts it
+ * unless it would read as another level.
+ */
+export function energySuggestions(query: string, own = ''): { level: 'deep' | 'medium' | 'low' | 'minimal'; token: string }[] {
   const q = query.toLowerCase()
-  return (['deep', 'medium', 'low'] as const).filter((e) => e.startsWith(q)).map((level) => ({ level, token: `~${level}` }))
+  const out: ReturnType<typeof energySuggestions> = (['deep', 'medium', 'low'] as const).filter((e) => e.startsWith(q)).map((level) => ({ level, token: `~${level}` }))
+  const name = foldName(own)
+  if (own && ('minimal'.startsWith(q) || (foldName(query) && name.startsWith(foldName(query))))) {
+    out.push({ level: 'minimal', token: matchEnergy(`~${name}`, own) === 'minimal' ? `~${name}` : '~minimal' })
+  }
+  return out
 }
 
 /** The four priority levels a lone `p` suggests (priority-names D4), in order, each with the token picking it inserts. */

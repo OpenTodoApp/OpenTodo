@@ -82,7 +82,7 @@ var (
 		{Name: "span", Type: "bool", Description: "draw the task across the days from its start to its due date, both included; a span needs --start and --due (a start before the due date)"},
 		{Name: "no-span", Type: "bool", Description: "draw the task on its due date only; the start date stays"},
 		{Name: "part", Type: "string", Enum: []string{"morning", "afternoon", "evening", "none"}, Description: "the part of the day; sets This Evening too (evening) or clears it"},
-		{Name: "energy", Type: "string", Enum: []string{"deep", "medium", "low", "none"}, Description: "the energy the task asks for (edit: none clears)"},
+		{Name: "energy", Type: "string", Enum: []string{"deep", "medium", "low", "minimal", "none"}, Description: "the energy the task asks for (edit: none clears)"},
 		{Name: "sector", Type: "string", Description: "the time sector: this-week, next-week, this-month, next-month, this-quarter, next-quarter (weeks from Monday) or a period such as 2026-W45, 2026-11 or 2026-Q4; written as sent, the due date is kept (edit: none clears)"},
 		{Name: "blocked-by", Type: "string_list", Description: "a task this one waits for: id or unique id prefix, repeatable (edit replaces the list; none clears)"},
 		{Name: "location", Type: "string", Description: "a saved location's name or id, or lat,lon (edit: none clears)"},

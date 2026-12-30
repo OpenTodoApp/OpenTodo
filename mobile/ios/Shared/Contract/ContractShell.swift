@@ -35,6 +35,7 @@ public enum ShellCapability: String, Codable, CaseIterable, Sendable {
     case withdrawReminders = "withdraw-reminders"
     case listReorder = "list-reorder"
     case listMove = "list-move"
+    case listSelect = "list-select"
     case rowDetails = "row-details"
     case capture
     case batterySettings = "battery-settings"

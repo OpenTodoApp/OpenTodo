@@ -121,7 +121,7 @@ var Schema = map[string]map[string]Field{
 		// flag set reads as Evening whatever this holds. Not content; additive.
 		"day_part": {Kind: kDayPart, Default: `null`},
 		// The energy the task asks for (OpenSpec change task-energy, design
-		// D1): "" (none), "deep", "medium" or "low". Chosen from a menu, never
+		// D1): "" (none), "deep", "medium", "low" or "minimal". Chosen from a menu, never
 		// written text, so not content (D2); additive.
 		"energy": {Kind: kEnergy, Default: `""`},
 		// The period the task is planned for without a date (OpenSpec change
@@ -1056,6 +1056,10 @@ var Schema = map[string]map[string]Field{
 		// a task's energy in the task page, the row menu and quick add; clients
 		// read an empty or unknown value as off and keep the stored value.
 		"energy": {Kind: kString, Default: `""`},
+		// The person's name for the energy level below Low (OpenSpec change
+		// own-energy-level, design D2): "" does not offer the level. The
+		// person's own words, so content; a task stores "minimal", never the name.
+		"energy_own": {Kind: kString, Default: `""`, Content: true},
 		// The Bento order (bento-daily-check D4, D6): "summit" lists Medium,
 		// Large, Small; empty or unknown reads as Frog (Large, Medium, Small)
 		// and is kept.

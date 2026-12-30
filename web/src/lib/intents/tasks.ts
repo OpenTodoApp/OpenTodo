@@ -26,6 +26,8 @@ export interface IntentContext {
   dayOrder: () => readonly Task[]
   /** A drag's drop in the `list` view of `route` (native-list-reorder): written as that list's drop; null when it writes nothing. */
   reorder: (route: string, id: string, above?: string, below?: string, section?: string) => Promise<UndoableResult | null>
+  /** Ticked rows dragged together in the `list` view of `route` (native-list-select): written as the web list's drag of ticked rows; null when it writes nothing. */
+  gather?: (route: string, ids: readonly string[], above?: string, below?: string, section?: string) => Promise<UndoableResult | null>
   /** A drag's drop in another group of Today (native-list-move); undefined when it stayed in its own group, null when refused. */
   todayMove?: (id: string, section: string, above?: string, below?: string) => Promise<UndoableResult | null | undefined>
   /** Move up (-1) or Move down (1) in the row's section of the list `route` names (absent: Today), as the web row menu's Reorder (native-row-menu); null at the edge. */
@@ -141,6 +143,12 @@ export async function runTaskIntent(args: ShellTaskIntent, ctx: IntentContext): 
       return answer(r.label, r.undoId)
     }
     case 'reorder': {
+      // Ticked rows carried together (native-list-select): every one that is still there, in the list's order.
+      if (args.ids.length > 1) {
+        if (args.route === undefined || !ctx.gather || (!args.before && !args.after && !args.section)) return { error: 'invalid', message: 'the list does not drag ticked rows together' }
+        const r = await ctx.gather(args.route, ids, args.before, args.after, args.section)
+        return r ? answer(r.label, r.entry?.id) : { error: 'invalid', message: 'the list does not place the tasks there' }
+      }
       if (args.route !== undefined) {
         if (ids.length !== 1 || (!args.before && !args.after && !args.section)) return { error: 'invalid', message: 'reorder needs one placed task and a neighbour' }
         const r = await ctx.reorder(args.route, ids[0], args.before, args.after, args.section)

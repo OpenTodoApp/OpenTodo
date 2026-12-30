@@ -16,7 +16,7 @@ type StepActions struct {
 	Actions
 	// HasActions is false when only energy or trash were given.
 	HasActions bool
-	// Energy is deep, medium, low or "clear".
+	// Energy is deep, medium, low, minimal or "clear".
 	Energy *string
 	Trash  bool
 }
@@ -33,8 +33,8 @@ func ParseStepActions(raw json.RawMessage) (StepActions, error) {
 		switch k {
 		case "energy":
 			var s string
-			if json.Unmarshal(v, &s) != nil || !slices.Contains([]string{"deep", "medium", "low", "clear"}, s) {
-				return out, errors.New(`set.energy must be "deep", "medium", "low" or "clear"`)
+			if json.Unmarshal(v, &s) != nil || !slices.Contains([]string{"deep", "medium", "low", "minimal", "clear"}, s) {
+				return out, errors.New(`set.energy must be "deep", "medium", "low", "minimal" or "clear"`)
 			}
 			out.Energy = &s
 		case "trash":

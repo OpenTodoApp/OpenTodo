@@ -5,7 +5,7 @@
 import { parseClock, resolveDateTime, systemDateTime } from './dates'
 import { db } from './db'
 import { dayPartsOn } from './dayParts'
-import { energyLevelsOn } from './energy'
+import { energyLevelsOn, ownEnergy } from './energy'
 import { preferredLanguages } from './i18n'
 import { findLabel, loadQuickAddSettings, parse, resolveDayMonthOrder, resolveLanguages, type ParseContext } from './nlp'
 import { planTask, type Change, type NewTaskInput } from './ops'
@@ -25,7 +25,7 @@ export async function parseContext(at: number = Date.now()): Promise<Omit<ParseC
     weekStart: resolveDateTime({ date_format: prefs?.date_format ?? 'system', time_format: prefs?.time_format ?? 'system', week_start: prefs?.week_start ?? 'system' }, systemDateTime()).weekStart,
     projects: (await db.projects.toArray()).map((p) => ({ id: p.id, name: p.name, archived: p.archived, deleted_at: p.deleted_at, parent_id: p.parent_id })),
     dayParts: dayPartsOn(prefs),
-    energy: energyLevelsOn(prefs),
+    energy: energyLevelsOn(prefs), energyOwn: ownEnergy(),
     sectors: timeSectorsOn(prefs),
     keepDates: settings.keepDates,
   }

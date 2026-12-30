@@ -224,5 +224,8 @@ describe('the today view', () => {
     expect(todayView(input).menu[1].task).toEqual({ action: 'sheet', ids: [], sheet: 'display', view: 'today' })
     expect(todayView({ ...input, eventsShown: false }).menu[2]).toEqual({ id: 'events', label: 'Show calendar events', icon: 'calendar-range', task: { action: 'events', ids: [], view: 'today', open: true } })
     expect(todayView({ ...input, eventsShown: true }).menu[2]).toMatchObject({ label: 'Hide calendar events', task: { open: false } })
+    // A shell that selects on the native screen gets the selection's words (native-list-select).
+    expect(todayView(input).select).toBeUndefined()
+    expect(todayView({ ...input, select: true }).select).toMatchObject({ title: '{count} selected', done: 'Done', actions: [{ id: 'complete' }, { id: 'more', task: { sheet: 'select', view: 'today' } }, { id: 'delete' }] })
   })
 })

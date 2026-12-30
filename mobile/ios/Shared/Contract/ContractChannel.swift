@@ -449,20 +449,21 @@ public enum ShellSheet: String, Codable, CaseIterable, Sendable {
 public struct ShellTaskIntent: Codable, Equatable, Sendable, ContractValidating {
     /// What the intent does, each through the function the web app's own row or menu calls: `complete` or `reopen`, `reschedule` (to `date`) or `clear-date`, `priority`, `delete`, `reorder` among the section's rows (`before`/`after`), `fold` a section open or folded (`section`, `open`, `route`), `fold-row` a row's subtasks (`ids`, `open`), `layout` a project's layout (`layout`, `route`), `events` shows (`open` true) or hides the calendar events of the list `view` names (`today`, `upcoming`), `sheet` (open a web sheet over the native screen), `duplicate`, `swipe-today`, `swipe-tomorrow` and `swipe-next-week` (relative to the day of the gesture), or open one of the web list's menus over the native screen (native-list-menus): `menu` the page's menu, `section-menu` the menu of the section `section` names, `add-section` the name field of a new section in the project `section` names. A string, not a closed list, so a later action in a view does not refuse the view: a shell sends it back as it came, and the web app answers `invalid` to one it does not know.
     public var action: String
+    /// The tasks the action is for. `reorder`: the dragged row, or with `list-select` every ticked task carried with it, in the order the list showed them (native-list-select); `sheet` `select`: the tasks ticked in the web list's selection.
     public var ids: [String]
     /// `reschedule`: the day, YYYY-MM-DD.
     public var date: String?
     /// `priority`: 1 (highest) to 4 (none).
     public var priority: Int?
-    /// `reorder`: the section the row is dropped in, another `across` section when it moved there (with neither `before` nor `after` in a section it is alone in); `fold`: the section folded or opened.
+    /// `reorder`: the section the row is dropped in, another `across` or `together` section when it moved there (with neither `before` nor `after` in a section it is alone in); `fold`: the section folded or opened.
     public var section: String?
     /// `fold`: true opens the section, false folds it.
     public var open: Bool?
     /// `fold` and `reorder`: the list's route, as the `list` view's subscribe gave it (absent: Today).
     public var route: String?
-    /// `reorder`: the row now above it, absent at the top.
+    /// `reorder`: the row now above it (above the ticked rows carried with it), absent at the top.
     public var before: String?
-    /// `reorder`: the row now below it, absent at the end.
+    /// `reorder`: the row now below it (below the ticked rows carried with it), absent at the end.
     public var after: String?
     public var sheet: ShellSheet?
     /// `sheet`: the list the sheet is for (`display`, `select`).
@@ -814,6 +815,8 @@ public struct ShellListSection: Codable, Equatable, Sendable, ContractValidating
     public var reorderable: Bool
     /// A row of another section that also has `across` may be dragged into this one (native-list-move): another day or part of the day, another project's group, another section. Absent: only its own rows move in it.
     public var across: Bool?
+    /// While the list selects (native-list-select), a ticked row lifts in this section and carries every ticked row; they may land in any section that also has `together`. Absent: its rows do not lift while the list selects.
+    public var together: Bool?
     public var actions: [ShellRowAction]?
     /// With several actions, the name of the one button that opens them as a menu (Earlier's "Reschedule"); without it each action is its own button.
     public var actionsLabel: String?
@@ -825,7 +828,7 @@ public struct ShellListSection: Codable, Equatable, Sendable, ContractValidating
     public var add: String?
     public var menu: ShellRowAction?
 
-    public init(id: String, title: String? = nil, count: Int? = nil, a11y: String? = nil, rows: [ShellRowView], more: Int? = nil, folded: Bool? = nil, reorderable: Bool, across: Bool? = nil, actions: [ShellRowAction]? = nil, actionsLabel: String? = nil, tone: ShellListTone? = nil, hint: String? = nil, events: [ShellListEvent]? = nil, add: String? = nil, menu: ShellRowAction? = nil) {
+    public init(id: String, title: String? = nil, count: Int? = nil, a11y: String? = nil, rows: [ShellRowView], more: Int? = nil, folded: Bool? = nil, reorderable: Bool, across: Bool? = nil, together: Bool? = nil, actions: [ShellRowAction]? = nil, actionsLabel: String? = nil, tone: ShellListTone? = nil, hint: String? = nil, events: [ShellListEvent]? = nil, add: String? = nil, menu: ShellRowAction? = nil) {
         self.id = id
         self.title = title
         self.count = count
@@ -835,6 +838,7 @@ public struct ShellListSection: Codable, Equatable, Sendable, ContractValidating
         self.folded = folded
         self.reorderable = reorderable
         self.across = across
+        self.together = together
         self.actions = actions
         self.actionsLabel = actionsLabel
         self.tone = tone
@@ -854,6 +858,7 @@ public struct ShellListSection: Codable, Equatable, Sendable, ContractValidating
         case folded
         case reorderable
         case across
+        case together
         case actions
         case actionsLabel
         case tone
@@ -874,6 +879,7 @@ public struct ShellListSection: Codable, Equatable, Sendable, ContractValidating
         folded = try values.decodeIfPresent(Bool.self, forKey: .folded)
         reorderable = try values.decode(Bool.self, forKey: .reorderable)
         across = try values.decodeIfPresent(Bool.self, forKey: .across)
+        together = try values.decodeIfPresent(Bool.self, forKey: .together)
         actions = try values.decodeIfPresent([ShellRowAction].self, forKey: .actions)
         actionsLabel = try values.decodeIfPresent(String.self, forKey: .actionsLabel)
         tone = try values.decodeIfPresent(String.self, forKey: .tone).flatMap(ShellListTone.init(rawValue:))
@@ -1090,6 +1096,31 @@ public struct ShellListWords: Codable, Equatable, Sendable, ContractValidating {
     }
 }
 
+/// The list's selection on the native screen (native-list-select), sent only to a shell that lists `list-select`: the menu's `select` item opens it instead of sending its intent. `title` names the ticked tasks in the header, with `{count}` where the number goes; `done` ends the selection; `actions` are the bar's buttons, whose `task` the shell sends with the ticked tasks as `ids`. After an action whose intent takes the tasks out of the list (`complete`, `delete`) or opens a sheet, the selection ends.
+public struct ShellListSelect: Codable, Equatable, Sendable, ContractValidating {
+    public var title: String
+    public var done: String
+    public var actions: [ShellRowAction]
+
+    public init(title: String, done: String, actions: [ShellRowAction]) {
+        self.title = title
+        self.done = done
+        self.actions = actions
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard title.utf16.count >= 1 else { throw ContractError.invalid("ShellListSelect.title") }
+        guard title.utf16.count <= 120 else { throw ContractError.invalid("ShellListSelect.title") }
+        guard done.utf16.count >= 1 else { throw ContractError.invalid("ShellListSelect.done") }
+        guard done.utf16.count <= 60 else { throw ContractError.invalid("ShellListSelect.done") }
+        guard actions.count <= 4 else { throw ContractError.invalid("ShellListSelect.actions") }
+        for item in actions {
+            try item.validate()
+        }
+    }
+}
+
 /// A list as a native surface draws it (native-today-android D1), the `today` view first: the header's title, subtitle and menu, the tiles, the cards, the sections, what an empty list says, and whether the account is locked (then nothing but the title). Inbox, Upcoming and projects reuse it.
 public struct ShellListView: Codable, Equatable, Sendable, ContractValidating {
     public var view: String
@@ -1111,8 +1142,9 @@ public struct ShellListView: Codable, Equatable, Sendable, ContractValidating {
     public var primary: ShellListButton?
     /// A project's colour, for the dot before its title (native-lists-polish D3).
     public var mark: String?
+    public var select: ShellListSelect?
 
-    public init(view: String, title: String, subtitle: String? = nil, menu: [ShellRowAction], tiles: [ShellListTile], cards: [ShellListCard], sections: [ShellListSection], empty: ShellListEmpty? = nil, words: ShellListWords, locked: Bool, hue: String? = nil, strip: [ShellListStripDay]? = nil, native: Bool? = nil, primary: ShellListButton? = nil, mark: String? = nil) {
+    public init(view: String, title: String, subtitle: String? = nil, menu: [ShellRowAction], tiles: [ShellListTile], cards: [ShellListCard], sections: [ShellListSection], empty: ShellListEmpty? = nil, words: ShellListWords, locked: Bool, hue: String? = nil, strip: [ShellListStripDay]? = nil, native: Bool? = nil, primary: ShellListButton? = nil, mark: String? = nil, select: ShellListSelect? = nil) {
         self.view = view
         self.title = title
         self.subtitle = subtitle
@@ -1128,6 +1160,7 @@ public struct ShellListView: Codable, Equatable, Sendable, ContractValidating {
         self.native = native
         self.primary = primary
         self.mark = mark
+        self.select = select
     }
 
     /// The limits Codable does not check: lengths, patterns, item counts and constants.
@@ -1171,6 +1204,9 @@ public struct ShellListView: Codable, Equatable, Sendable, ContractValidating {
         }
         if let v = mark {
             guard v.range(of: "^#[0-9a-fA-F]{6}$", options: .regularExpression) != nil else { throw ContractError.invalid("ShellListView.mark") }
+        }
+        if let v = select {
+            try v.validate()
         }
     }
 }

@@ -28,7 +28,7 @@ Some switches belong to the workspace you are in: Notes, Calendar, Routines, Rev
 
 - [Focus](focus.md): a Pomodoro, Flowtime or Countdown timer for one task at a time.
 - [Time tracking](time-tracking.md): start and stop a timer on a task, or add past work by hand.
-- [Energy levels](method/set-up.md#energy-levels): mark tasks Deep, Medium or Low and filter by them.
+- [Energy levels](method/set-up.md#energy-levels): mark tasks Deep, Medium or Low, or a level you name yourself, and filter by them.
 - [Billing](billing.md): mark tasks billable and write the invoice text. While it is on, **Billing snippets** holds lines to reuse.
 - [Locations](locations-and-places.md): give a task a place, and keep the places you use on a map.
 

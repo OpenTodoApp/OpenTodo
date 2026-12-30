@@ -49,6 +49,8 @@ struct ListScreen: View {
         // The sections a row is dragged into from another (native-list-move).
         let across = Set(view?.sections.filter { $0.across == true && $0.reorderable }.map(\.id) ?? [])
         let blocks = ListModel.blocks(surface.items, across: across)
+        // While the list selects (native-list-select): the sections where ticked rows lift together.
+        let together = Set(view?.sections.filter { $0.together == true && $0.reorderable }.map(\.id) ?? [])
         ScrollViewReader { proxy in
             List {
                 PageTitle(title: view?.title ?? "", lead: view?.subtitle, mark: ListLook.hue(view?.mark))
@@ -69,18 +71,18 @@ struct ListScreen: View {
                         if apart.contains(block.id) {
                             Color.clear.frame(height: 12).plainRow().accessibilityHidden(true)
                         }
-                        ForEach(rows) { item in row(item) }
-                            .onMove(perform: reorderable ? { (from: IndexSet, to: Int) in drop(section: section, ids: block.rowIds, from: from, to: to) } : nil)
+                        ForEach(rows) { item in row(item, together: together) }
+                            .onMove(perform: reorderable ? mover(rows, section: section, ids: block.rowIds) : nil)
                     case .span(let items):
                         // Headings and rows of the sections a row moves across: only the rows lift.
                         ForEach(items) { item in
-                            if case .row = item { row(item) } else { part(item, view: view, blocks: blocks, proxy: proxy).moveDisabled(true) }
+                            if case .row = item { row(item, together: together) } else { part(item, view: view, blocks: blocks, proxy: proxy).moveDisabled(true) }
                         }
-                        .onMove { from, to in carry(items, from: from, to: to) }
+                        .onMove { from, to in if surface.selecting { gather(items, from: from, to: to) } else { carry(items, from: from, to: to) } }
                     }
                 }
-                // Room under the last row for the tab bar and the toast.
-                Color.clear.frame(height: bottom + 72).plainRow().accessibilityHidden(true)
+                // Room under the last row for the tab bar, the toast and the selection's bar.
+                Color.clear.frame(height: bottom + 72 + (surface.selecting ? 56 : 0)).plainRow().accessibilityHidden(true)
             }
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
@@ -110,7 +112,16 @@ struct ListScreen: View {
             }
             .ignoresSafeArea()
         }
-        .overlay(alignment: .bottom) { toast(view) }
+        .overlay(alignment: .bottom) {
+            VStack(spacing: 8) {
+                toast(view)
+                if surface.selecting, let select = view?.select {
+                    SelectBar(actions: select.actions, enabled: !(surface.ticked?.isEmpty ?? true)) { surface.actOnTicked($0) }
+                }
+            }
+            .frame(maxWidth: 480)
+            .padding(.horizontal, 16).padding(.bottom, bottom + 12)
+        }
         .task {
             // The overlay's rows come back if the web app never says they left.
             while !Task.isCancelled {
@@ -136,7 +147,22 @@ struct ListScreen: View {
 
     // MARK: - The header and the toast
 
+    @ViewBuilder
     private func header(_ view: ShellListView?) -> some View {
+        if surface.selecting, let select = view?.select {
+            // The selection's header (native-list-select): how many are ticked, and Done.
+            PageHeader(title: surface.selectTitle, shown: true, leading: {
+                Color.clear.frame(width: Tokens.Size.hitTarget, height: Tokens.Size.hitTarget)
+            }, trailing: {
+                KitTextButton(label: select.done) { surface.select(false) }
+                    .accessibilityIdentifier("list-select-done")
+            })
+        } else {
+            plainHeader(view)
+        }
+    }
+
+    private func plainHeader(_ view: ShellListView?) -> some View {
         PageHeader(title: view?.title ?? "", shown: barShown, leading: {
             if self.drawer, let drawer = view?.words.drawer {
                 HeaderButton(icon: "line.3.horizontal", label: drawer) { surface.drawer() }
@@ -163,8 +189,6 @@ struct ListScreen: View {
         if let t = surface.toast {
             UndoToast(message: t.message, undoLabel: view?.words.undo ?? "", onUndo: { surface.undo(t) }, onGone: { surface.toastGone(t) })
                 .id(t.serial)
-                .frame(maxWidth: 480)
-                .padding(.horizontal, 16).padding(.bottom, bottom + 12)
         }
     }
 
@@ -250,8 +274,10 @@ struct ListScreen: View {
     /// a move after the hold drags it in a reorderable section), a tap opens the task's quick
     /// sheet on a phone (native-task-sheet), else its page.
     @ViewBuilder
-    private func row(_ item: ListItem) -> some View {
-        if case .row(let r, let section, _, let first, let last, let open) = item {
+    private func row(_ item: ListItem, together: Set<String> = []) -> some View {
+        if surface.selecting, case .row(let r, let section, _, let first, let last, _) = item {
+            selectRow(r, section: section, first: first, last: last, together: together)
+        } else if case .row(let r, let section, _, let first, let last, let open) = item {
             let indent = CGFloat(min(r.depth ?? 0, 4) * 24)
             let complete = r.actions.first { $0.id == "complete" }
             let right = RowSwipes(r, leading: true)
@@ -287,6 +313,44 @@ struct ListScreen: View {
                 }
             }
         }
+    }
+
+    /// A row while the list selects (native-list-select): its mark in place of the check, a tap ticks
+    /// it, no swipe and no hold menu; a ticked row of a section that takes ticked rows lifts and
+    /// carries the others.
+    private func selectRow(_ r: ShellRowView, section: String, first: Bool, last: Bool, together: Set<String>) -> some View {
+        let indent = CGFloat(min(r.depth ?? 0, 4) * 24)
+        let on = surface.ticked?.contains(r.id) == true
+        return TaskRow(row: ListLook.rowModel(r), onCheck: { _ in }, onOpen: { surface.tick(r.id) }, ticked: on)
+            .padding(.leading, indent)
+            .listRowInsets(EdgeInsets(top: 0, leading: Tokens.Space.pageGutter, bottom: 0, trailing: Tokens.Space.pageGutter))
+            .listRowSeparator(.hidden)
+            .listRowBackground(RowCard(first: first, last: last, indent: indent, selected: on).padding(.horizontal, Tokens.Space.pageGutter))
+            .moveDisabled(!(on && together.contains(section)))
+    }
+
+    /// A section's drag: its new order, or while the list selects, the ticked rows it carries.
+    private func mover(_ rows: [ListItem], section: String, ids: [String]) -> (IndexSet, Int) -> Void {
+        return { from, to in
+            if surface.selecting {
+                gather(rows, home: section, from: from, to: to)
+            } else {
+                drop(section: section, ids: ids, from: from, to: to)
+            }
+        }
+    }
+
+    /// Ticked rows dragged together left the run `items` (native-list-select): they show where the
+    /// dragged row landed, and the web app writes them there; above the first heading they go back.
+    private func gather(_ items: [ListItem], home: String? = nil, from: IndexSet, to: Int) {
+        guard let at = from.first else { return }
+        let ids = surface.tickedIds
+        guard ids.count > 0, let g = ListModel.gathered(items, from: at, to: to > at ? to - 1 : to, home: home, ticked: ids) else { return }
+        // Nothing moved: the section shows its rows as they were.
+        let own = surface.items.compactMap { x -> String? in if case .row(let r, let s, _, _, _, _) = x, s == g.section { return r.id } else { return nil } }
+        guard g.ids != own else { return }
+        playHaptic("tick")
+        surface.gather(g, ticked: ids)
     }
 
     /// Opens the section `id` if it is folded and scrolls to its heading.

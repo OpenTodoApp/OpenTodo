@@ -278,6 +278,37 @@ struct ActionsMenu<Label: View>: View {
     }
 }
 
+/// The selection's bar (native-list-select): the view's buttons for the ticked rows, each its word,
+/// a destructive one in red, on a floating card over the tab bar. Off while nothing is ticked.
+struct SelectBar: View {
+    let actions: [ShellRowAction]
+    let enabled: Bool
+    let onPick: (ShellRowAction) -> Void
+    @Environment(\.kit) private var kit
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(actions, id: \.id) { a in
+                Button { onPick(a) } label: {
+                    Text(a.label).kitFont(Tokens.TypeScale.meta, weight: 500)
+                        .foregroundColor(kit.color(a.destructive == true ? "danger" : "accent"))
+                        .lineLimit(1).minimumScaleFactor(0.8)
+                        .frame(maxWidth: .infinity, minHeight: Tokens.Size.hitTarget)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("list-select-\(a.id)")
+            }
+        }
+        .padding(.horizontal, 4)
+        .disabled(!enabled)
+        .opacity(enabled ? 1 : 0.5)
+        .background(RoundedRectangle(cornerRadius: Tokens.Radius.control).fill(kit.color("surface")))
+        .overlay(RoundedRectangle(cornerRadius: Tokens.Radius.control).stroke(kit.color("border"), lineWidth: 1))
+        .shadow(color: .black.opacity(0.12), radius: 8, y: 2)
+    }
+}
+
 /// The header's own action (the Inbox's Process): a quiet pill with the icon and its word.
 struct PrimaryButton: View {
     let label: String

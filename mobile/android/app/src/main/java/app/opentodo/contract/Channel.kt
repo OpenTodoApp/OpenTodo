@@ -773,6 +773,7 @@ data class ShellListSection(
     val folded: Boolean? = null,
     val reorderable: Boolean,
     val across: Boolean? = null,
+    val together: Boolean? = null,
     val actions: List<ShellRowAction>? = null,
     val actionsLabel: String? = null,
     val tone: ShellListTone? = null,
@@ -791,6 +792,7 @@ data class ShellListSection(
         folded?.let { put("folded", it) }
         put("reorderable", reorderable)
         across?.let { put("across", it) }
+        together?.let { put("together", it) }
         actions?.let { put("actions", org.json.JSONArray().also { a -> it.forEach { a.put(it.toJson()) } }) }
         actionsLabel?.let { put("actionsLabel", it) }
         tone?.let { put("tone", it.wire) }
@@ -812,6 +814,7 @@ data class ShellListSection(
             folded = o.opt("folded")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellListSection.folded") },
             reorderable = ContractJson.bool(ContractJson.need(o, "reorderable", "ShellListSection.reorderable"), "ShellListSection.reorderable"),
             across = o.opt("across")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellListSection.across") },
+            together = o.opt("together")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellListSection.together") },
             actions = o.opt("actions")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellListSection.actions", 6) { v, a -> ShellRowAction.fromJson(ContractJson.obj(v, a)) } },
             actionsLabel = o.opt("actionsLabel")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellListSection.actionsLabel", 0, 60) },
             tone = o.opt("tone")?.takeIf { it != JSONObject.NULL }?.let { ShellListTone.fromWire(ContractJson.str(it, "ShellListSection.tone")) },
@@ -975,6 +978,30 @@ data class ShellListWords(
     }
 }
 
+/** The list's selection on the native screen (native-list-select), sent only to a shell that lists `list-select`: the menu's `select` item opens it instead of sending its intent. `title` names the ticked tasks in the header, with `{count}` where the number goes; `done` ends the selection; `actions` are the bar's buttons, whose `task` the shell sends with the ticked tasks as `ids`. After an action whose intent takes the tasks out of the list (`complete`, `delete`) or opens a sheet, the selection ends. */
+data class ShellListSelect(
+    val title: String,
+    val done: String,
+    val actions: List<ShellRowAction>,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("title", title)
+        put("done", done)
+        put("actions", org.json.JSONArray().also { a -> actions.forEach { a.put(it.toJson()) } })
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellListSelect = ShellListSelect(
+            title = ContractJson.str(ContractJson.need(o, "title", "ShellListSelect.title"), "ShellListSelect.title", 1, 120),
+            done = ContractJson.str(ContractJson.need(o, "done", "ShellListSelect.done"), "ShellListSelect.done", 1, 60),
+            actions = ContractJson.list(ContractJson.need(o, "actions", "ShellListSelect.actions"), "ShellListSelect.actions", 4) { v, a -> ShellRowAction.fromJson(ContractJson.obj(v, a)) },
+        )
+
+        fun parse(json: String): ShellListSelect = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellListSelect"))
+    }
+}
+
 /** A list as a native surface draws it (native-today-android D1), the `today` view first: the header's title, subtitle and menu, the tiles, the cards, the sections, what an empty list says, and whether the account is locked (then nothing but the title). Inbox, Upcoming and projects reuse it. */
 data class ShellListView(
     val view: String,
@@ -992,6 +1019,7 @@ data class ShellListView(
     val native: Boolean? = null,
     val primary: ShellListButton? = null,
     val mark: String? = null,
+    val select: ShellListSelect? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("view", view)
@@ -1009,6 +1037,7 @@ data class ShellListView(
         native?.let { put("native", it) }
         primary?.let { put("primary", it.toJson()) }
         mark?.let { put("mark", it) }
+        select?.let { put("select", it.toJson()) }
     }
 
     companion object {
@@ -1029,6 +1058,7 @@ data class ShellListView(
             native = o.opt("native")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellListView.native") },
             primary = o.opt("primary")?.takeIf { it != JSONObject.NULL }?.let { ShellListButton.fromJson(ContractJson.obj(it, "ShellListView.primary")) },
             mark = o.opt("mark")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellListView.mark", 0, Int.MAX_VALUE, Regex("^#[0-9a-fA-F]{6}\$")) },
+            select = o.opt("select")?.takeIf { it != JSONObject.NULL }?.let { ShellListSelect.fromJson(ContractJson.obj(it, "ShellListView.select")) },
         )
 
         fun parse(json: String): ShellListView = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellListView"))
