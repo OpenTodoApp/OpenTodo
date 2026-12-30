@@ -8930,5 +8930,13 @@
   "Leave out": "Dışarıda bırak",
   "Leave out {name}": "{name} dışarıda bırak",
   "workspace access": "çalışma alanı erişimi",
-  "{agent} works in all your projects in {workspace}": "{agent}, {workspace} içindeki tüm projelerinde çalışır"
+  "{agent} works in all your projects in {workspace}": "{agent}, {workspace} içindeki tüm projelerinde çalışır",
+  "Another day": "Başka bir gün",
+  "Another day…": "Başka bir gün…",
+  "Longest silence": "En uzun sessizlik",
+  "Next date": "Sonraki tarih",
+  "Order by: {name}": "Sıralama: {name}",
+  "Pause {name}": "{name} için duraklat",
+  "Pause…": "Duraklat…",
+  "Swipe right after being in touch. Hold for more.": "Görüştükten sonra sağa kaydırın. Diğerleri için basılı tutun."
 }

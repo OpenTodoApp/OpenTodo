@@ -2310,6 +2310,17 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
   .ui-swap-row:is(:hover, :focus-within) .ui-swap-menu, .ui-swap-menu[aria-expanded="true"] { opacity: 1; }
   .ui-swap-row:is(:hover, :focus-within) .ui-swap-count, .ui-swap-row:has(.ui-swap-menu[aria-expanded="true"]) .ui-swap-count { visibility: hidden; }
 }
+/* A person's row (people-list D3): with a mouse its check and menu take the place of what
+   stands at its end while it is hovered or focused, so the row never grows. On touch they
+   take no room and are not painted: a swipe or a hold does the same, and the menu's button
+   shows with keyboard focus and stays in the accessibility tree. */
+.ui-tool-row-tools { position: absolute; inset-inline-end: 0.25rem; top: 50%; translate: 0 -50%; display: flex; gap: 0.125rem; }
+.ui-tool-row-tools:not(:has(:focus-visible)) { opacity: 0; pointer-events: none; }
+.ui-tool-row:has(.ui-tool-row-tools :focus-visible) .ui-tool-trail { visibility: hidden; }
+@media (hover: hover) and (pointer: fine) {
+  .ui-tool-row:is(:hover, :focus-within, :has([aria-expanded="true"])) .ui-tool-row-tools { opacity: 1; pointer-events: auto; }
+  .ui-tool-row:is(:hover, :focus-within, :has([aria-expanded="true"])) .ui-tool-trail { visibility: hidden; }
+}
 /* On touch a sidebar row's name has the room (touch-sidebar-names, GitHub issue 1380): the
    row's menu button takes none. It stands at the end of the row, not painted and not in a
    finger's way; a hold on the row opens its menu (holdForRowMenu), as on a task row. The

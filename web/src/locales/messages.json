@@ -1058,6 +1058,7 @@
     "web/src/app/ThemeRow.tsx",
     "web/src/app/TrashView.tsx",
     "web/src/app/people/Circles.tsx",
+    "web/src/app/people/PeopleList.tsx",
     "web/src/app/people/PersonTies.tsx",
     "web/src/app/themes/YourThemes.tsx"
   ],
@@ -1111,6 +1112,7 @@
     "web/src/app/palette/CommandPalette.tsx",
     "web/src/app/palette/modes.ts",
     "web/src/app/people/LoanForm.tsx",
+    "web/src/app/people/PersonForm.tsx",
     "web/src/app/people/PersonHistory.tsx",
     "web/src/app/quickadd/FieldRows.tsx",
     "web/src/app/task-detail/AddFactMenu.tsx",
@@ -2211,6 +2213,12 @@
     "web/src/app/people/DateLine.tsx",
     "web/src/app/people/PersonForm.tsx"
   ],
+  "Another day": [
+    "web/src/app/people/InTouch.tsx"
+  ],
+  "Another day…": [
+    "web/src/app/people/touchDialogs.tsx"
+  ],
   "Another label has this name. Merge them from the menu or the banner on the labels page.": [
     "web/src/app/LabelsView.tsx"
   ],
@@ -2477,6 +2485,7 @@
     "web/src/app/notes/NoteRow.tsx",
     "web/src/app/notes/NoteSheet.tsx",
     "web/src/app/people/InTouch.tsx",
+    "web/src/app/people/PeopleList.tsx",
     "web/src/app/people/PeopleScreen.tsx",
     "web/src/lib/rules/sentence.ts"
   ],
@@ -5488,7 +5497,7 @@
     "web/src/app/editorCommands.ts",
     "web/src/app/filter/ConditionEditor.tsx",
     "web/src/app/goals/GoalPage.tsx",
-    "web/src/app/people/InTouch.tsx",
+    "web/src/app/people/touchDialogs.tsx",
     "web/src/app/review/CloseDay.tsx",
     "web/src/app/rules/RuleFields.tsx",
     "web/src/app/task-list/InlineEditor.tsx",
@@ -6361,6 +6370,7 @@
     "web/src/app/routines/RunHistory.tsx",
     "web/src/app/routines/StepCard.tsx",
     "web/src/app/routines/pickers.tsx",
+    "web/src/app/surfaces/listParts.ts",
     "web/src/app/surfaces/taskSheetView.ts",
     "web/src/app/themes/previewData.ts",
     "web/src/lib/assistant.ts",
@@ -8278,10 +8288,10 @@
     "web/src/app/OutgoingEmailPanel.tsx"
   ],
   "For a month": [
-    "web/src/app/people/InTouch.tsx"
+    "web/src/app/people/touchDialogs.tsx"
   ],
   "For a week": [
-    "web/src/app/people/InTouch.tsx"
+    "web/src/app/people/touchDialogs.tsx"
   ],
   "For apps like Gemini, ChatGPT or Claude that sign in with OAuth.": [
     "web/src/lib/settingsCopy.ts"
@@ -9956,12 +9966,14 @@
     "web/src/app/calendar/EventPeople.tsx",
     "web/src/app/people/InTouch.tsx",
     "web/src/app/people/LineForm.tsx",
+    "web/src/app/people/PeopleList.tsx",
     "web/src/app/people/PersonHistory.tsx",
     "web/src/app/people/TodayPeople.tsx"
   ],
   "In touch today": [
     "web/src/app/calendar/EventPeople.tsx",
-    "web/src/app/people/InTouch.tsx"
+    "web/src/app/people/InTouch.tsx",
+    "web/src/app/people/PeopleList.tsx"
   ],
   "In touch with {name}": [
     "web/src/app/people/LineForm.tsx",
@@ -9969,6 +9981,7 @@
   ],
   "In touch with {name} today": [
     "web/src/app/calendar/EventPeople.tsx",
+    "web/src/app/people/PeopleList.tsx",
     "web/src/app/people/TodayPeople.tsx"
   ],
   "In {breadcrumb}": [
@@ -11451,6 +11464,9 @@
   "Long titles wrap in lists, boards and Today instead of ending with an ellipsis.": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "Longest silence": [
+    "web/src/app/people/PeopleScreen.tsx"
+  ],
   "Look": [
     "web/src/app/desk/FormBuilder.tsx"
   ],
@@ -12481,6 +12497,7 @@
     "web/src/app/locations/PlacesView.tsx",
     "web/src/app/people/CircleForm.tsx",
     "web/src/app/people/ImportPeople.tsx",
+    "web/src/app/people/PeopleScreen.tsx",
     "web/src/app/people/PersonForm.tsx",
     "web/src/app/profile/ProfileSection.tsx",
     "web/src/app/routines/RoutineEditor.tsx",
@@ -12847,6 +12864,9 @@
     "web/src/app/method/chooseNext.ts",
     "web/src/app/method/placeRows.tsx",
     "web/src/app/review/ReviewView.tsx"
+  ],
+  "Next date": [
+    "web/src/app/people/PeopleScreen.tsx"
   ],
   "Next day": [
     "web/src/app/CalendarView.tsx",
@@ -15282,6 +15302,7 @@
     "web/src/lib/rules/sentence.ts"
   ],
   "Order by": [
+    "web/src/app/people/PeopleScreen.tsx",
     "web/src/app/shortcuts/Spotlight.tsx",
     "web/src/app/views/DisplayOptionsBody.tsx",
     "web/src/lib/shortcuts.ts"
@@ -15303,6 +15324,9 @@
   ],
   "Order by title": [
     "web/src/lib/shortcuts.ts"
+  ],
+  "Order by: {name}": [
+    "web/src/app/people/PeopleScreen.tsx"
   ],
   "Order by: {name} · {direction}": [
     "web/src/app/views/useDisplayKeys.ts"
@@ -15660,7 +15684,8 @@
     "web/src/app/VoicePlayer.tsx",
     "web/src/app/focus/FocusView.tsx",
     "web/src/app/notes/VoiceNoteDialog.tsx",
-    "web/src/app/people/InTouch.tsx"
+    "web/src/app/people/InTouch.tsx",
+    "web/src/app/people/PeopleList.tsx"
   ],
   "Pause all routines": [
     "web/src/app/routines/RoutinesView.tsx"
@@ -15668,8 +15693,11 @@
   "Pause reminders": [
     "web/src/app/away/AwayDialog.tsx"
   ],
+  "Pause {name}": [
+    "web/src/app/people/touchDialogs.tsx"
+  ],
   "Pause {name} until": [
-    "web/src/app/people/InTouch.tsx"
+    "web/src/app/people/touchDialogs.tsx"
   ],
   "Paused": [
     "web/src/app/AgentAccountsSection.tsx",
@@ -15682,7 +15710,8 @@
     "web/src/lib/webhooks.ts"
   ],
   "Paused until {day}": [
-    "web/src/app/people/InTouch.tsx"
+    "web/src/app/people/InTouch.tsx",
+    "web/src/app/people/PeopleList.tsx"
   ],
   "Paused: edited by {who}. Turn it on again to run it as you.": [
     "web/src/app/routines/SharedRoutine.tsx"
@@ -15699,6 +15728,9 @@
   ],
   "Paused: {who} no longer edits {project}. Turn it on to run it as you.": [
     "web/src/app/routines/SharedRoutine.tsx"
+  ],
+  "Pause…": [
+    "web/src/app/people/PeopleList.tsx"
   ],
   "Pending": [
     "web/src/app/MembersPanel.tsx",
@@ -15847,7 +15879,7 @@
     "web/src/app/task-list/EarlierActions.tsx"
   ],
   "Pick a day after today.": [
-    "web/src/app/people/InTouch.tsx"
+    "web/src/app/people/touchDialogs.tsx"
   ],
   "Pick a day…": [
     "web/src/app/task-list/RowSwipe.tsx"
@@ -17735,6 +17767,7 @@
     "web/src/app/habits/HabitsScreen.tsx",
     "web/src/app/notes/VoiceNoteDialog.tsx",
     "web/src/app/people/InTouch.tsx",
+    "web/src/app/people/PeopleList.tsx",
     "web/src/app/routines/RoutinesView.tsx"
   ],
   "Resurface": [
@@ -20591,6 +20624,9 @@
   ],
   "Swipe down twice from the top of the screen.": [
     "web/src/app/FastestCapture.tsx"
+  ],
+  "Swipe right after being in touch. Hold for more.": [
+    "web/src/app/people/PeopleList.tsx"
   ],
   "Swipe right to complete, left to schedule. Also in a task's menu.": [
     "web/src/app/task-list/RowSwipe.tsx"
@@ -24431,10 +24467,10 @@
     "web/src/app/SignOutDialog.tsx"
   ],
   "Until a date…": [
-    "web/src/app/people/InTouch.tsx"
+    "web/src/app/people/touchDialogs.tsx"
   ],
   "Until tomorrow": [
-    "web/src/app/people/InTouch.tsx"
+    "web/src/app/people/touchDialogs.tsx"
   ],
   "Until…": [
     "web/src/app/ReminderToasts.tsx"
@@ -25791,6 +25827,7 @@
     "web/src/app/notes/NoteSearchField.tsx",
     "web/src/app/notes/NotesStream.tsx",
     "web/src/app/people/TodayPeople.tsx",
+    "web/src/app/people/touchDialogs.tsx",
     "web/src/app/review/StatsView.tsx",
     "web/src/lib/logbook.ts",
     "web/src/phone/rowModel.tsx"
@@ -28950,7 +28987,8 @@
     "web/src/app/TriageView.tsx"
   ],
   "{count} selected": [
-    "web/src/app/bulk/BulkActions.tsx"
+    "web/src/app/bulk/BulkActions.tsx",
+    "web/src/app/surfaces/listParts.ts"
   ],
   "{count} to process: move, schedule, complete or trash each Inbox task.": [
     "web/src/app/review/ReviewView.tsx"

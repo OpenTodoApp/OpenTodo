@@ -5,6 +5,7 @@ import { act } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, ApiError } from '../../lib/api'
 import { addDaysISO, logicalToday } from '../../lib/dates'
+import { readString } from '../../lib/deviceStorage'
 import { db, useDatabase } from '../../lib/db'
 import { mutate, resetDeviceId } from '../../lib/ops'
 import { archivePerson, addTaskWith, createPerson, removeLine, tiePeople } from '../../lib/personActions'
@@ -20,7 +21,7 @@ import { PersonForm } from './PersonForm'
 import { closePanel, usePanel } from '../panel'
 import { LoanForm } from './LoanForm'
 import PeopleScreen from './PeopleScreen'
-import { setPeopleView } from './peopleViewStore'
+import { PEOPLE_ORDER_KEY, setPeopleOrder, setPeopleView } from './peopleViewStore'
 import { createNote } from '../../lib/noteOps'
 import TodayPeople from './TodayPeople'
 
@@ -56,6 +57,85 @@ describe('People', () => {
     await waitFor(() => rows().length === 2, 'two people')
     expect(rows()[0]).toContain('Marco Bianchi')
     expect(rows()[0]).toContain('1 open task')
+    await r.unmount()
+  })
+
+  it('says on a row how long it has been, and notes today, yesterday or a pause from there', async () => {
+    await setPeopleOn(true)
+    const today = logicalToday()
+    await mutate('circle', 'close', { name: 'Close friends', every: 30, position: 1 })
+    const marta = (await add('Marta')).id
+    await mutate('person', marta, { circle_ids: ['close'], heard_on: addDaysISO(today, -42) })
+    await add('Tom')
+    const r = await render(<PeopleScreen />)
+    const row = (id: string) => r.container.querySelector(`[data-person-row="${id}"]`)!.closest('li')!
+    const at = <T extends Element>(q: string) => document.querySelector<T>(q)!
+    await waitFor(() => !!r.container.querySelector('[data-person-under]'), 'the row')
+    expect(row(marta).querySelector('[data-person-under]')!.textContent).toBe('6 weeks ago · Close friends')
+    expect(row(marta).querySelector('[data-person-due]')).toBeTruthy()
+    expect(r.container.querySelectorAll('[data-person-under]')).toHaveLength(1)
+
+    await click(row(marta).querySelector('[data-person-menu]')!)
+    await click(at('[data-heard-yesterday]'))
+    await waitFor(() => row(marta).textContent!.includes('yesterday'), 'yesterday')
+    expect(row(marta).querySelector('[data-person-due]')).toBeNull()
+
+    await click(row(marta).querySelector('[data-person-menu]')!)
+    expect(at('[data-heard-yesterday]')).toBeNull()
+    await click(at('[data-menu-pause]'))
+    await click(at('[data-pause-choice="week"]'))
+    await waitFor(async () => (await db.people.get(marta))!.quiet_until === addDaysISO(today, 7), 'paused')
+
+    await click(row(marta).querySelector('[data-row-heard]')!)
+    await waitFor(() => row(marta).textContent!.includes('Today'), 'today')
+    expect(row(marta).querySelector('[data-row-heard]')).toBeNull()
+    await click(row(marta).querySelector('[data-person-menu]')!)
+    expect(at('[data-menu-heard]')).toBeNull()
+    expect(at('[data-menu-pause]')).toBeNull()
+    expect(row(marta).querySelector('[data-person-under]')!.textContent).toMatch(/^Today · Paused until /)
+    await click(at('[data-menu-resume]'))
+    await waitFor(() => row(marta).textContent!.includes('Today · Close friends'), 'resumed')
+    expect((await db.personTouches.toArray()).map((x) => x.on).sort()).toEqual([addDaysISO(today, -42), addDaysISO(today, -1), today])
+    await r.unmount()
+  })
+
+  it('swipes to today or to a pause on touch, and stays still where there is nothing to do', async () => {
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: q === '(pointer: coarse)', media: q, addEventListener() {}, removeEventListener() {} }))
+    try {
+      await setPeopleOn(true)
+      const id = (await add('Tom')).id
+      const r = await render(<PeopleScreen />)
+      const row = () => r.container.querySelector<HTMLElement>(`[data-person-row="${id}"]`)!
+      await waitFor(() => !!row(), 'the row')
+      const send = (on: EventTarget, type: string, x: number) => act(async () => { on.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 1, pointerType: 'touch', clientX: x, clientY: 10 })) })
+      const swipe = async (from: number, to: number) => { await send(row(), 'pointerdown', from); await send(window, 'pointermove', (from + to) / 2); await send(window, 'pointermove', to); const moved = row().style.transform; await send(window, 'pointerup', to); return moved }
+      expect(await swipe(250, 130)).toBe('')
+      expect(document.querySelector('[data-pause-choice]')).toBeNull()
+      await mutate('person', id, { every: 7 })
+      await waitFor(async () => { await swipe(250, 130); return !!document.querySelector('[data-pause-choice="tomorrow"]') }, 'the pause')
+      await click(document.querySelector('[data-pause-choice="tomorrow"]')!)
+      expect(await swipe(100, 220)).toContain('120px')
+      await waitFor(async () => (await db.people.get(id))!.heard_on === logicalToday(), 'today')
+      await r.unmount()
+    } finally { vi.unstubAllGlobals() }
+  })
+
+  it('orders by the longest silence, the pinned in their place, and remembers it', async () => {
+    await setPeopleOn(true)
+    const today = logicalToday()
+    for (const [name, ago] of [['Ada', 0], ['Bo', 5], ['Cy', 90], ['Di', 0], ['Ed', 0], ['Flo', 0], ['Gus', 0], ['Hal', 0], ['Ivy', 30]] as const) {
+      const p = await add(name)
+      if (ago) await mutate('person', p.id, { heard_on: addDaysISO(today, -ago), pinned: name === 'Cy' })
+    }
+    const r = await render(<PeopleScreen />)
+    const names = () => [...r.container.querySelectorAll('[data-people-list] [data-person-row]')].map((x) => x.textContent!.match(/Ada|Bo|Cy|Di|Ed|Flo|Gus|Hal|Ivy/)![0]).join(' ')
+    await waitFor(() => names() === 'Ada Bo Di Ed Flo Gus Hal Ivy', 'by name, the pinned above')
+    await click(r.container.querySelector('[data-people-order]')!)
+    await click([...document.querySelectorAll('[role="menuitemradio"]')].find((x) => x.textContent!.includes('Longest silence'))!)
+    await waitFor(() => names() === 'Cy Ivy Bo Ada Di Ed Flo Gus Hal', 'the longest silence first')
+    expect(r.container.querySelector('[data-people-pinned]')).toBeNull()
+    expect(readString(PEOPLE_ORDER_KEY)).toBe('quiet')
+    setPeopleOrder('name')
     await r.unmount()
   })
 

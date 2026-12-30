@@ -8930,5 +8930,13 @@
   "Leave out": "除外",
   "Leave out {name}": "{name} を除外",
   "workspace access": "ワークスペースのアクセス",
-  "{agent} works in all your projects in {workspace}": "{agent} は {workspace} のすべてのプロジェクトで作業します"
+  "{agent} works in all your projects in {workspace}": "{agent} は {workspace} のすべてのプロジェクトで作業します",
+  "Another day": "別の日",
+  "Another day…": "別の日…",
+  "Longest silence": "連絡が途絶えて長い順",
+  "Next date": "次の日付",
+  "Order by: {name}": "並べ替え: {name}",
+  "Pause {name}": "{name}を一時停止",
+  "Pause…": "一時停止…",
+  "Swipe right after being in touch. Hold for more.": "連絡を取ったら右にスワイプ。長押しでその他の操作。"
 }

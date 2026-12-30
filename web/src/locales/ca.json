@@ -8930,5 +8930,13 @@
   "Leave out": "Deixa fora",
   "Leave out {name}": "Deixa fora {name}",
   "workspace access": "accés a l'espai de treball",
-  "{agent} works in all your projects in {workspace}": "{agent} treballa a tots els teus projectes a {workspace}"
+  "{agent} works in all your projects in {workspace}": "{agent} treballa a tots els teus projectes a {workspace}",
+  "Another day": "Un altre dia",
+  "Another day…": "Un altre dia…",
+  "Longest silence": "Més temps sense contacte",
+  "Next date": "Pròxima data",
+  "Order by: {name}": "Ordena per: {name}",
+  "Pause {name}": "Posa en pausa {name}",
+  "Pause…": "Pausa…",
+  "Swipe right after being in touch. Hold for more.": "Llisca a la dreta quan hàgiu parlat. Mantén premut per a més opcions."
 }
