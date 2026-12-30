@@ -58,6 +58,8 @@
   ": open the method guide": "：開啟使用說明",
   "; {n} dated": "；{n} 項已排日期",
   "; {n} unestimated (counted as 0)": "；{n} 項未估算（以 0 計算）",
+  "<a>The relay</a> and Apple wake iPhones but never see a task, a name or an account.": "<a>中繼</a>和 Apple 會喚醒 iPhone，但從不會看到任何任務、名字或帳號。",
+  "<a>The relay</a> and Apple wake the app but never see a task, a name or an account.": "<a>中繼</a>和 Apple 會喚醒 App，但從不會看到任何任務、名字或帳號。",
   "<b>{actor}</b> assigned you <b2>{task}</b2>": "<b>{actor}</b> 指派了 <b2>{task}</b2> 給你",
   "<b>{actor}</b> completed <b2>{blocker}</b2>: <b3>{task}</b3> is ready to start": "<b>{actor}</b> 完成了 <b2>{blocker}</b2>：<b3>{task}</b3> 可以開始進行",
   "<b>{actor}</b> mentioned <b3>{group}</b3> in the notes of <b2>{task}</b2>": "<b>{actor}</b> 在 <b2>{task}</b2> 的筆記中提及了 <b3>{group}</b3>",
@@ -557,7 +559,6 @@
   "Already last": "已是最後面",
   "Already on the list": "已在清單中",
   "Also at": "同時也在",
-  "Also for reminders set on another device while the app is closed.": "App 關閉時，在其他裝置上設定的提醒也會準時送達。",
   "Also here: {names}": "這裡也有：{names}",
   "Also past ones": "也包括過去的",
   "Also remove from sub-projects ({n})": "同時從子專案移除（{n}）",
@@ -4231,7 +4232,6 @@
   "Allow calendar and contacts apps to sync with this server": "允許行事曆和聯絡人應用程式與此伺服器同步",
   "Let calendar and contacts apps sync with this server.": "允許行事曆和聯絡人應用程式與此伺服器同步。",
   "It stops syncing at once. Your people stay here.": "同步會立即停止。你的人員仍保留在這裡。",
-  "It wakes the iPhone and never learns a task, a name or an account.": "它只喚醒 iPhone，絕不會得知任務、姓名或帳號。",
   "Settings → Apps → Contacts → Contacts Accounts → Add Account → Other → Add CardDAV Account": "設定 → App → 聯絡資訊 → 聯絡資訊帳號 → 加入帳號 → 其他 → 加入 CardDAV 帳號",
   "In the DAVx⁵ app: Login with URL and user name": "DAVx⁵ 應用程式 → 使用 URL 和使用者名稱登入",
   "Sync with phone": "與手機同步",
@@ -8947,5 +8947,7 @@
   "Order by: {name}": "排序方式：{name}",
   "Pause {name}": "暫停{name}",
   "Pause…": "暫停…",
-  "Swipe right after being in touch. Hold for more.": "聯絡後向右滑動。長按可查看更多。"
+  "Swipe right after being in touch. Hold for more.": "聯絡後向右滑動。長按可查看更多。",
+  "A day in touch…": "聯絡的日子…",
+  "No days in touch yet.": "還沒有聯絡的日子。"
 }

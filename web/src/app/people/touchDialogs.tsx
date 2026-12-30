@@ -21,13 +21,7 @@ const pauses = (today: string) => [
   { id: 'month', label: t('For a month'), day: addMonths(today, 1) },
 ]
 
-/** The lengths of a pause as menu items. */
-export const PauseItems = ({ person, today, onPick }: { person: Person; today: string; /** Until a date. */ onPick: () => void }) => <>
-  {pauses(today).map((p) => <MenuItem key={p.id} label={p.label} onSelect={() => run(pausePerson(person, p.day))} />)}
-  <MenuItem label={t('Until a date…')} onSelect={onPick} />
-</>
-
-/** Until which day to pause somebody; `choices`: first the lengths of the menu, for a swipe. */
+/** Until which day to pause somebody; `choices`: first the usual lengths. */
 export function PauseDialog({ person, today, choices, onClose }: { person: Person; today: string; choices?: boolean; onClose: () => void }) {
   const [picking, setPicking] = useState(!choices)
   const until = (day: string) => { onClose(); run(pausePerson(person, day)) }

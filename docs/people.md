@@ -18,7 +18,7 @@ Keep the people in your life beside your tasks, and see on one page what is open
 
 ## Add someone
 
-Open **People** from the sidebar's space switch and choose **New person**. A name is enough; a nickname, ways to reach them, a line about them and what to remember can follow. **Pin** in the ⋯ menu puts someone at the top of People and in the sidebar.
+Open **People** from the sidebar's space switch and choose **New person**. A name is enough; a nickname, ways to reach them, a line about them and what to remember can follow, now or on their page. **Pin** in the ⋯ menu puts someone at the top of People and in the sidebar.
 
 Under each name the list says when you were last in touch and one of their circles. The time takes a warning colour once their [rhythm](#circles-and-whom-to-hear-from) has passed. From nine people on, the menu beside **Find people** orders the list by **Name**, **Longest silence** or **Next date**, and the device remembers it.
 
@@ -26,11 +26,21 @@ Under each name the list says when you were last in touch and one of their circl
 
 ### A photo and a picture on top
 
-**Edit** a person to give them a **Photo** and a **Top picture**: **Add** or **Change** picks a picture from your device, the bin takes it away, and **Save** keeps it. The photo shows wherever their face does, in People, Today and your calendar; the top picture goes across the top of their page. Without them, their colour and initials stay. The app makes each picture small before keeping it and drops what the file says about where and when it was taken.
+⋯ → **Edit** on someone's page gives them a **Photo** and a **Top picture**: **Add** or **Change** picks a picture from your device, the bin takes it away, and **Save** keeps it. The photo shows wherever their face does, in People, Today and your calendar; the top picture goes across the top of their page. Without them, their colour and initials stay; on a phone the page then starts with the face and the name. The app makes each picture small before keeping it and drops what the file says about where and when it was taken.
+
+## Someone's page
+
+Under the name you read when you were last in touch, how often you want to be and a day that comes up. Then, one tap each:
+
+- **In touch today** says you spoke, wrote or met. The arrow beside it has **Yesterday** and **Another day…**.
+- **Call** and **Email**, when there is a number or an address.
+- **Add**, on a phone the round **+**: something **To talk about**, **Waiting on** or **To do**, something **Lent or borrowed…**, or **A day in touch…**.
+
+**Details** holds what you know about them. The pencil beside a heading changes that part where you read it: **Save** keeps it, **Cancel** or <kbd>Esc</kbd> does not. At the end, **Add** offers what is missing, such as a phone number, a birthday or gift ideas; **More** has the rest. ⋯ → **Edit** opens everything at once, with the name and the pictures.
 
 ## What is open with someone
 
-<picture><source srcset="images/people-person-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/people-person-light.webp" alt="Marco Rossi's page: Waiting on, To talk about, To do and History, and beside them when you were last in touch, his circle, his ties to Giulia and Lena, Lisbon with the time there, and his birthday in nine days."></picture>
+<picture><source srcset="images/people-person-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/people-person-light.webp" alt="Marco Rossi's page: when you were last in touch and his birthday under his name, then Waiting on, To talk about, To do and History, and beside them what is known about him."></picture>
 
 A person's page lists your open tasks with them, from every workspace:
 
@@ -39,11 +49,11 @@ A person's page lists your open tasks with them, from every workspace:
 - **To do**: everything else that is about them.
 - **Lent** and **Borrowed**, while there is something: what they have of yours, and what you have of theirs.
 
-**+** beside a group adds a task there; it also goes to your Inbox. Completing it on the page completes it everywhere.
+A group stands there while something is in it. **Add** puts a task in one; it also goes to your Inbox. Completing it on the page completes it everywhere.
 
 ## Lent and borrowed
 
-⋯ → **Lent or borrowed…** on someone's page keeps a book, a drill or twenty euros in mind: choose which way it went, say what it is and, if you know, when it should be **Back by**. It becomes a task such as *Bosch drill, back from Marta*, so it can have a [reminder](reminders.md), shows in Today on its day and before you meet them, and is done once it is back.
+**Add** → **Lent or borrowed…** on someone's page keeps a book, a drill or twenty euros in mind: choose which way it went, say what it is and, if you know, when it should be **Back by**. It becomes a task such as *Bosch drill, back from Marta*, so it can have a [reminder](reminders.md), shows in Today on its day and before you meet them, and is done once it is back.
 
 ## Link a task
 
@@ -64,7 +74,7 @@ When two people may be the same, because of their name, an email address or a nu
 
 ⋯ → **Archive** on someone's page takes them out of the lists, Orbit, Today and the pickers, with everything you kept. **Archived**, at the end of **Everyone**, holds them; a search finds them too, and **Unarchive** on their page brings them back.
 
-When somebody has died, choose **Died** under **Dates** in their form and give the day, only the year, or neither. They stay in People, but their birthday no longer comes up and nothing asks you to be in touch.
+When somebody has died, choose **Died** under **Dates** on their page or in their form and give the day, only the year, or neither. They stay in People, but their birthday no longer comes up and nothing asks you to be in touch.
 
 ### Be reminded before a birthday
 
@@ -78,7 +88,7 @@ Type `[[` and a name in a note of your own to link to someone: `[[ada` offers Ad
 
 ## Dates and gift ideas
 
-A person's form holds their **Birthday**, other days that matter and **Gift ideas**. A day may leave out the year; with it, their page also says how old they turn, or how many years it is. The next day comes first under **Details**, and People names one that is less than two weeks away beside the person.
+**Details** holds their **Birthday**, other days that matter and **Gift ideas**. A day may leave out the year; with it, their page also says how old they turn, or how many years it is. The next day comes first, and People names one that is less than two weeks away beside the person.
 
 ## Circles, and whom to hear from
 
@@ -86,7 +96,7 @@ A person's form holds their **Birthday**, other days that matter and **Gift idea
 
 A circle can also fill itself: choose **By conditions** and set what its people have in common, and it holds everyone who meets all of it, now and whenever something changes. **Also in**, **Lives in**, **Not in touch for**, **Tasks with them** and **Birthday** together make, for example, friends in Berlin you have not heard from in three months. The circle says its conditions under its name. It has no rhythm, and leaves out who is archived or has died. **By hand** brings back the people you had put in it, or starts with who is in it now.
 
-**In touch today** on a person's page says you spoke, wrote or met. OpenTodo never works it out from your calendar or messages. The arrow beside it has **Yesterday** and **Another day…**.
+OpenTodo never works out from your calendar or messages that you were in touch: you say it, with **In touch today** on a person's page.
 
 You can say it from the list too, without opening the page:
 
@@ -96,11 +106,11 @@ You can say it from the list too, without opening the page:
 | Pause | Swipe the row to the left | ⋯ on the row |
 | Yesterday, another day, resume | Hold the row | ⋯ on the row |
 
-The rhythm beside **In touch** on their page is a menu: give one person a rhythm of their own, longer or shorter than their circles', or **No rhythm** to be never reminded of them; **Same as circles** goes back. **Pause** says for how long not to bring them up: until tomorrow, for a week, for a month or until a date. **Resume** ends it.
+The rhythm under the name on their page is a menu: give one person a rhythm of their own, longer or shorter than their circles', or **No rhythm** to be never reminded of them; **Same as circles** goes back. **Pause…**, last in the menu, says for how long not to bring them up: until tomorrow, for a week, for a month or until a date. **Resume** ends it.
 
 ## History
 
-**History** on a person's page lists the days you were in touch, the newest first. **In touch today** adds a day by itself; **+** beside **History** adds one with how it was (in person, a phone call or a message), what about and the day, all but the day optional. Choose a line to change or delete it. When you were last in touch is always the newest day.
+**History** on a person's page lists the days you were in touch, the newest first. **In touch today** adds a day by itself; **Add** → **A day in touch…** adds one with how it was (in person, a phone call or a message), what about and the day, all but the day optional. Choose a line to change or delete it. When you were last in touch is always the newest day.
 
 ## Orbit
 
@@ -110,19 +120,19 @@ The rhythm beside **In touch** on their page is a menu: give one person a rhythm
 
 ## Places
 
-A person's form holds where they **live** and their **time zone**, which is filled in when the town has a zone of its own, such as Lisbon or Berlin. Their page then says what time it is there, and **Places** in People lists everyone by town. Towns are compared as you wrote them, whatever the case and accents; nothing is looked up and there is no map.
+**About** on a person's page holds where they **live** and their **time zone**, which is filled in when the town has a zone of its own, such as Lisbon or Berlin. Their page then says what time it is there, and **Places** in People lists everyone by town. Towns are compared as you wrote them, whatever the case and accents; nothing is looked up and there is no map.
 
 ## Ties and details of your own
 
-**+** beside **Ties** on a person's page says what somebody else in People is to them: partner, parent, friend, manager, the one who introduced them, or a word of your own. It shows on both pages, each from its own side, and two people have one tie.
+**New tie** in **Details → Add → More** says what somebody else in People is to them: partner, parent, friend, manager, the one who introduced them, or a word of your own. It shows on both pages, each from its own side, and two people have one tie.
 
-**More about them** in the form holds up to 30 lines of your own, such as "Shoe size: 39". The labels you used on other people are offered while you type.
+**More about them** under **About** holds up to 30 lines of your own, such as "Shoe size: 39". The labels you used on other people are offered while you type.
 
 ## People in Today
 
 <picture><source srcset="images/people-today-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/people-today-light.webp" alt="Today: In touch above the tasks, with Ana Lima's birthday and three people you have not heard from for longer than their rhythm, each with a check."></picture>
 
-Above its tasks, Today shows whose birthday or other day it is, and up to three people you have not heard from for longer than their rhythm. When something waits under **To talk about** on their page, Today shows the first of it instead of how long it has been, such as *Ask how the move went*, with **+1** when there is more. Choose a name to open the person, or its check when you have been in touch. **Pause** on their page hides them for as long as you like. Someone new is counted from the day you added them, and nothing is ever sent, to them or to you.
+Above its tasks, Today shows whose birthday or other day it is, and up to three people you have not heard from for longer than their rhythm. When something waits under **To talk about** on their page, Today shows the first of it instead of how long it has been, such as *Ask how the move went*, with **+1** when there is more. Choose a name to open the person, or its check when you have been in touch. **Pause…** on their page hides them for as long as you like. Someone new is counted from the day you added them, and nothing is ever sent, to them or to you.
 
 ## Before you meet
 
