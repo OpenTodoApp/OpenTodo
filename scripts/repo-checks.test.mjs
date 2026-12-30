@@ -132,6 +132,7 @@ test('go.mod pins a patched toolchain that the Dockerfile and every setup-go ste
   }
   assert.ok(ci.includes('actions/setup-go@'))
   assert.match(ci, /go run golang\.org\/x\/vuln\/cmd\/govulncheck@v\d+\.\d+\.\d+ \.\/\.\.\./, 'CI runs a pinned govulncheck')
+  assert.equal(ci.match(/govulncheck@(v[\d.]+)/)[1], read('Makefile').match(/^GOVULNCHECK_VERSION := (v[\d.]+)$/m)?.[1], 'the server job and the security scan run the same govulncheck')
 })
 
 test('the root docker-compose.yml publishes on every interface unless OPENTODO_BIND says otherwise', () => {
@@ -271,9 +272,7 @@ test('CodeQL and a pinned gosec run on every pull request and in the merge queue
   assert.match(sec, /run: make gosec-sarif/)
   // ci-less-waste D3: the Go analysis is skipped only on a pull request that changes no Go.
   assert.match(sec, /if \[ "\$EVENT" = pull_request \] && \[ "\$LANGUAGE" = go \]; then/)
-  const go = new RegExp(sec.match(/grep -qE '([^']+)' changed\.txt \|\| run=false/)[1])
-  for (const f of ['internal/sync/ops.go', 'go.mod', 'go.sum']) assert.ok(go.test(f), `${f} is scanned`)
-  for (const f of ['web/src/app/App.tsx', 'docs/api.md']) assert.ok(!go.test(f), `${f} needs no Go analysis`)
+  assert.match(sec, /if git diff --quiet --no-renames HEAD\^1 HEAD -- '\*\.go' '\*go\.mod' '\*go\.sum' '\*go\.work'; then run=false; fi/)
   assert.doesNotMatch(jobsOf(sec).gosec, /^ {4}if:/m, 'the code scanning rule waits for gosec on every pull request')
   assert.match(read('Makefile'), /^GOSEC_VERSION := v\d+\.\d+\.\d+$/m, 'gosec runs at one exact version')
   assert.match(read('web/.npmrc'), /^min-release-age=\d+$/m, 'npm installs only releases older than a few days')
@@ -373,9 +372,9 @@ test('the full matrix runs on tags, nightly and by hand; pull requests run the f
   assert.match(ci, /types: \[opened, synchronize, reopened\]/, 'drafts and ready pull requests run the same tier, so marking one ready starts no run')
   const jobs = jobsOf(ci)
   assert.match(jobs.changes, /full: \$\{\{ steps\.filter\.outputs\.full \}\}/)
-  assert.match(jobs.changes, /git diff --name-only "\$BEFORE" HEAD > changed\.txt\n\s+cat changed\.txt\n\s+\.\/scripts\/ci-changes\.sh < changed\.txt \| sed -E 's\/\^\(ui\|layout\|a11y\|mobile\|ios\)=true\$\/\\1=false\/' >> "\$GITHUB_OUTPUT"/, 'a push to main is compared with the commit before and skips the heavy jobs the queue ran (ci-pr-fast-tier)')
-  assert.match(jobs.changes, /git diff --name-only "\$QUEUE_BASE" HEAD > changed\.txt\n\s+cat changed\.txt\n\s+\.\/scripts\/ci-changes\.sh < changed\.txt >> "\$GITHUB_OUTPUT"/, 'the merge queue runs the whole path tier')
-  assert.match(jobs.changes, /git diff --name-only "\$BASE"\.\.\.HEAD > changed\.txt\n\s+cat changed\.txt\n(\s+#.*\n)*\s+\.\/scripts\/ci-changes\.sh < changed\.txt \| sed -E 's\/\^\(layout\|a11y\|mobile\|ios\)=true\$\/\\1=false\/' >> "\$GITHUB_OUTPUT"\n\n/, 'every pull request turns the heavy jobs off but the visual comparison, with no condition around it')
+  assert.match(jobs.changes, /git -c core\.quotePath=false diff --no-renames --name-only "\$BEFORE" HEAD > changed\.txt\n\s+cat changed\.txt\n\s+\.\/scripts\/ci-changes\.sh < changed\.txt \| sed -E 's\/\^\(ui\|layout\|a11y\|mobile\|ios\)=true\$\/\\1=false\/' >> "\$GITHUB_OUTPUT"/, 'a push to main is compared with the commit before and skips the heavy jobs the queue ran (ci-pr-fast-tier)')
+  assert.match(jobs.changes, /git -c core\.quotePath=false diff --no-renames --name-only "\$QUEUE_BASE" HEAD > changed\.txt\n\s+cat changed\.txt\n\s+\.\/scripts\/ci-changes\.sh < changed\.txt >> "\$GITHUB_OUTPUT"/, 'the merge queue runs the whole path tier')
+  assert.match(jobs.changes, /git -c core\.quotePath=false diff --no-renames --name-only "\$BASE"\.\.\.HEAD > changed\.txt\n\s+cat changed\.txt\n(\s+#.*\n)*\s+\.\/scripts\/ci-changes\.sh < changed\.txt \| sed -E 's\/\^\(layout\|a11y\|mobile\|ios\)=true\$\/\\1=false\/' >> "\$GITHUB_OUTPUT"\n\n/, 'every pull request turns the heavy jobs off but the visual comparison, with no condition around it')
   // ci-pr-visual: a pull request that changes `ui` paths compares the screenshots; the workbench's accessibility waits for the queue.
   assert.match(jobs['ui-storybook'], /^ {4}if: needs\.changes\.outputs\.ui == 'true'$/m, 'ui-storybook runs on every event that changes the interface, pull requests included')
   assert.match(jobs['ui-visual'], /^ {4}if: needs\.changes\.outputs\.ui == 'true' && needs\.changes\.outputs\.light == 'true'$/m, 'ui-visual runs wherever the interface changed, but not again in a run by hand for the heavy jobs')

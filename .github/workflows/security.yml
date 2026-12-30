@@ -57,8 +57,8 @@ jobs:
         run: |
           run=true
           if [ "$EVENT" = pull_request ] && [ "$LANGUAGE" = go ]; then
-            git diff --name-only HEAD^1 HEAD > changed.txt
-            grep -qE '\.go$|(^|/)go\.(mod|sum|work)$' changed.txt || run=false
+            # Git matches the paths, so odd names and renames count too.
+            if git diff --quiet --no-renames HEAD^1 HEAD -- '*.go' '*go.mod' '*go.sum' '*go.work'; then run=false; fi
           fi
           echo "run=$run" >> "$GITHUB_OUTPUT"
           [ "$run" = true ] || echo "No Go file changed: not scanned." >> "$GITHUB_STEP_SUMMARY"

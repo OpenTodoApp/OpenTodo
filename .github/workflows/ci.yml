@@ -101,7 +101,7 @@ jobs:
           # The merge queue runs the whole path tier for what the queued change adds.
           if [ "$EVENT" = "merge_group" ]; then
             echo "full=false" >> "$GITHUB_OUTPUT"
-            git diff --name-only "$QUEUE_BASE" HEAD > changed.txt
+            git -c core.quotePath=false diff --no-renames --name-only "$QUEUE_BASE" HEAD > changed.txt
             cat changed.txt
             ./scripts/ci-changes.sh < changed.txt >> "$GITHUB_OUTPUT"
             exit 0
@@ -114,7 +114,7 @@ jobs:
           if [ "$EVENT" = "push" ] && [ "${REF#refs/tags/}" = "$REF" ] && [ -n "$BEFORE" ] \
             && ! printf '%s' "$BEFORE" | grep -Eq '^0+$' && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
             echo "full=false" >> "$GITHUB_OUTPUT"
-            git diff --name-only "$BEFORE" HEAD > changed.txt
+            git -c core.quotePath=false diff --no-renames --name-only "$BEFORE" HEAD > changed.txt
             cat changed.txt
             ./scripts/ci-changes.sh < changed.txt | sed -E 's/^(ui|layout|a11y|mobile|ios)=true$/\1=false/' >> "$GITHUB_OUTPUT"
             exit 0
@@ -128,8 +128,8 @@ jobs:
             git fetch -q origin "$DISPATCH_BASE"
             echo "full=false" >> "$GITHUB_OUTPUT"
             {
-              git diff --name-only --diff-filter=d FETCH_HEAD...HEAD
-              git diff --name-only --diff-filter=D FETCH_HEAD...HEAD | grep -v '^web/src/ui/__screenshots__/' || true
+              git -c core.quotePath=false diff --no-renames --name-only --diff-filter=d FETCH_HEAD...HEAD
+              git -c core.quotePath=false diff --no-renames --name-only --diff-filter=D FETCH_HEAD...HEAD | grep -v '^web/src/ui/__screenshots__/' || true
             } > changed.txt
             cat changed.txt
             ./scripts/ci-changes.sh < changed.txt >> "$GITHUB_OUTPUT"
@@ -141,7 +141,7 @@ jobs:
             exit 0
           fi
           echo "full=false" >> "$GITHUB_OUTPUT"
-          git diff --name-only "$BASE"...HEAD > changed.txt
+          git -c core.quotePath=false diff --no-renames --name-only "$BASE"...HEAD > changed.txt
           cat changed.txt
           # The fast tier: the checks, web, server, image and the small packages, and the
           # visual comparison when `ui` paths changed (ci-pr-visual). The browser,
@@ -330,7 +330,7 @@ jobs:
         run: make staticcheck
       # Fails on vulnerabilities the code can reach (OpenSpec release-hygiene).
       - name: govulncheck
-        run: go run golang.org/x/vuln/cmd/govulncheck@v1.8.0 ./...
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
       - run: go test ./...
       # Shows whether the Multipath TCP check ran or skipped on this runner's kernel.
       - name: Multipath TCP is off (CVE-2026-98432)
