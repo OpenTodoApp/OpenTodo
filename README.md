@@ -121,6 +121,7 @@ People who use OpenTodo every day build their own apps on its API. These are mad
 | [Dayline](https://open-todo.app/get/community/dayline/) | A native task app, by Olli0103 | iPhone, Mac, Apple Watch |
 | [DoFlow](https://open-todo.app/get/community/doflow/) | A calm to-do list in the style of Microsoft To Do, by Mercu7io | Android, Wear OS, Windows |
 | [Odot](https://open-todo.app/get/community/odot/) | An offline-first Android app, by driftywinds | Android |
+| [Otterdo](https://open-todo.app/get/community/otterdo/) | Home-screen widgets for tasks, habits and issues, by titandrive | Android |
 | [Buddy for OpenTodo](https://open-todo.app/get/community/buddy/) | A keyboard-first desktop companion, by GibaJr | macOS, Windows, Linux |
 | [otclip](https://open-todo.app/get/community/otclip/) | OpenTodo in your terminal, by Jesse Collins | Linux, macOS, Windows |
 | [OpenTodo for Vicinae and Raycast](https://open-todo.app/get/community/vicinae-raycast/) | Your tasks in the keyboard launcher, by RayBB | macOS, Linux, Windows |
