@@ -130,8 +130,23 @@ enum FrameSide: Equatable {
 enum FrameBar {
     static let room: CGFloat = 72
     static let gap: CGFloat = 2
-    /// The strip the bar takes on the side of an iPhone Duo's outer display, besides its safe area.
+    /// The least strip the bar takes on the side of an iPhone Duo's outer display: the system's own
+    /// column there (its safe area, under the status bar's items) when that is wider.
     static let strip: CGFloat = 80
+}
+
+/// Where the bar stands in its host: at the foot. On the side (duo-side-bar) its strip is the
+/// system's own column beside the status bar's items, which is all safe area, so the bar is
+/// centred across the strip and not pushed out of it.
+struct FrameBarPlacement: ViewModifier {
+    @ObservedObject var ui: FrameUi
+
+    func body(content: Content) -> some View {
+        content
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+            .ignoresSafeArea(.container, edges: ui.side.vertical ? .horizontal : [])
+            .ignoresSafeArea(.keyboard)
+    }
 }
 
 /// The native tab bar (app-shell "Phone navigation", as `web/src/app/TabBar.tsx` and the Android
