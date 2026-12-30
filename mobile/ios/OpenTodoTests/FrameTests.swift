@@ -170,6 +170,7 @@ final class FrameBarTests: XCTestCase {
         // native-row-details: rows with every fact and the notes come with the frame.
         XCTAssertTrue(Bridge.capabilities(biometric: false, share: true, frame: true).contains("row-details"))
         XCTAssertFalse(Bridge.capabilities(biometric: false, share: true).contains("row-details"))
+        XCTAssertTrue(Bridge.capabilities(biometric: false, share: true, frame: true).contains("board-native"))
     }
 }
 
