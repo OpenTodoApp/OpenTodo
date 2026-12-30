@@ -181,7 +181,8 @@ describe('Back on the first screen of the Android app', () => {
     await act(async () => { handled = rootBack() })
     expect(handled).toBe(false)
     await waitFor(() => aside().className.includes('-translate-x-full'), 'the drawer closed behind the app')
-    expect(location.pathname).toBe('/today')
+    // android-back-tab-start-over: the app comes back on the start view (the Inbox here), in place of Today's entry.
+    await waitFor(() => location.pathname === '/', 'the start view')
     await r.unmount()
   })
 
