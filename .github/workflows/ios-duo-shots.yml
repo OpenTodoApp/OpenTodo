@@ -11,14 +11,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: duo-27
+          - name: after
             frame: ''
-            device: iPhone Duo
-            display: both
-          - name: iphone-27
-            frame: ''
-            device: iPhone 17 Pro,iPhone 17,iPhone 16 Pro
-            display: ''
+            runs: "duo-272|iPhone Duo|dark|both;duo-271|iPhone Duo@iOS-27-1|dark|both"
+          - name: before
+            frame: main
+            runs: "iphone-272|iPhone 17 Pro,iPhone 17,iPhone 16 Pro|dark|"
     runs-on: xcode-27
     timeout-minutes: 75
     steps:
@@ -27,7 +25,7 @@ jobs:
           fetch-depth: 0
       - name: The frame before the fix
         if: matrix.frame != ''
-        run: git checkout origin/main -- mobile/ios/OpenTodo/Frame
+        run: git checkout c2bb9641 -- mobile/ios/OpenTodo/Frame/FrameController.swift mobile/ios/OpenTodo/Frame/TabBar.swift
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
@@ -42,7 +40,7 @@ jobs:
           CGO_ENABLED=0 go build -trimpath -o bin/opentodo ./cmd/opentodo
       - name: Shots
         env:
-          RUNS: "${{ matrix.name }}|${{ matrix.device }}|dark|${{ matrix.display }}"
+          RUNS: ${{ matrix.runs }}
           XCODE: /Applications/Xcode_27.2.app/Contents/Developer
         run: scripts/ios-store-shots.sh dist/ios-store-shots
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

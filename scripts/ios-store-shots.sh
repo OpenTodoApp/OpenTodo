@@ -22,9 +22,10 @@ start_server() {
 }
 [ -n "${XCODE:-}" ] && export DEVELOPER_DIR="$XCODE"
 udid_of() {
-  echo "$1" | tr ',' '\n' | while read -r n; do
-    xcrun simctl list devices available -j | jq -r --arg n "$n" \
-      '[.devices | to_entries | sort_by(.key)[] | select(.key | test("iOS")) | .value[] | select(.name == $n)] | last | .udid // empty'
+  echo "$1" | tr ',' '\n' | while read -r spec; do
+    n=${spec%@*}; rt=iOS; [ "$spec" != "$n" ] && rt=${spec#*@}
+    xcrun simctl list devices available -j | jq -r --arg n "$n" --arg rt "$rt" \
+      '[.devices | to_entries | sort_by(.key)[] | select(.key | test($rt)) | .value[] | select(.name == $n)] | last | .udid // empty'
   done | head -1
 }
 # The Debug app reads Documents/shot.txt twice a second (AppModel, temporary).
@@ -57,6 +58,7 @@ app=$(find mobile/ios/build/Build/Products/Debug-iphonesimulator -maxdepth 1 -na
 [ -n "$app" ] || { echo "no app built"; ls mobile/ios/build/Build/Products/*; exit 1; }
 bundle=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist")
 echo "app $app ($bundle)"
+(cd "$(dirname "$app")" && ditto -c -k --sequesterRsrc --keepParent OpenTodo.app "$out/OpenTodo-simulator.zip")
 
 echo "$RUNS" | tr ';' '\n' > "$work/runs"
 while IFS='|' read -r label name appearance display <&3; do
