@@ -176,8 +176,9 @@ final class TaskSheetTests: XCTestCase {
         p.send(open)
         XCTAssertEqual(last()["action"] as? String, "complete")
         XCTAssertTrue(p.shown)
-        let repeatRow = try XCTUnwrap(shown.schedule.first { $0.id == "repeat" }?.action)
-        p.act(repeatRow)
+        // A row the page does not draw natively opens the web page (Reminder; Repeat becomes a menu in native-repeat).
+        let reminders = try XCTUnwrap(shown.schedule.first { $0.id == "reminders" }?.action)
+        p.act(reminders)
         XCTAssertEqual(last()["action"] as? String, "page")
         XCTAssertEqual(last()["route"] as? String, "/task/t-quotes")
         XCTAssertFalse(p.shown, "a web part closes the native page")
