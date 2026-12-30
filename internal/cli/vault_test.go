@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/OpenTodoApp/opentodo/internal/e2ee"
 	"github.com/OpenTodoApp/opentodo/internal/e2ee/crypt"
 )
 
@@ -189,7 +190,7 @@ func TestVaultScopeAndEncryption(t *testing.T) {
 		t.Fatalf("stored title %q opens to %q, %v", stored, pt, err)
 	}
 	bad := h.task("bad00001")
-	if bad["priority"].(float64) != 1 || !strings.HasPrefix(bad["title"].(string), "enc:v1:") {
+	if bad["priority"].(float64) != 1 || !e2ee.IsCiphertext(bad["title"].(string)) {
 		t.Fatalf("undecryptable task: %v", bad)
 	}
 	if b, _ := os.ReadFile(filepath.Join(dir, ".opentodo", "state.json")); strings.Contains(string(b), "Renew passports") {

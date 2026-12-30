@@ -169,9 +169,11 @@ export interface Incoming {
  * the first check: replaying an older update changes nothing. `held` is the
  * field's held state, including v2 ops accepted earlier in the same batch.
  * `downgrade` (the second check) is on from the writer release (WRITE_V2): in
- * the reader release honest writers still write v1 after a v2 value.
+ * the reader release honest writers still write v1 after a v2 value. `anyHeld`:
+ * this device re-sealed every value it held as v1 (catchUpEncryption, D5), so a
+ * v1 value is refused over any field it holds.
  */
-export function olderVersion(op: Op, held: { v2: boolean; clock?: { ts: number; device: string } }, downgrade = WRITE_V2): boolean {
+export function olderVersion(op: Op, held: { v2: boolean; clock?: { ts: number; device: string } }, downgrade = WRITE_V2, anyHeld = false): boolean {
   // Only envelopes: a title someone typed as "enc:v2: …" is text.
   if (!isEnvelope(op.value)) return false
   if (isV2(op.value)) {
@@ -179,7 +181,7 @@ export function olderVersion(op: Op, held: { v2: boolean; clock?: { ts: number; 
     return stamp !== null && stamp !== op.ts
   }
   if (isDocField(op.entity, op.field)) return false
-  return downgrade && held.v2 && wins(op.ts, op.device, held.clock)
+  return downgrade && (held.v2 || (anyHeld && held.clock !== undefined)) && wins(op.ts, op.device, held.clock)
 }
 
 /**
@@ -192,6 +194,7 @@ export async function decryptIncoming(ops: Op[], opts: { downgrade?: boolean } =
   const downgrade = opts.downgrade ?? WRITE_V2
   const res: Incoming = { ops: [], wire: new Map(), ciphertext: false, plaintext: false, needsKey: false, refused: [] }
   if (ops.length === 0) return res
+  const anyHeld = downgrade && (await resealed())
   const key = await currentKey()
   let personal: ((e: Entity, id: string) => Promise<boolean>) | null = null
   const sealedIn: Op[] = []
@@ -224,7 +227,7 @@ export async function decryptIncoming(ops: Op[], opts: { downgrade?: boolean } =
   for (const op of ops) {
     if (isEnvelope(op.value) && isContentField(op.entity, op.field)) {
       const h = heldOf(op)
-      if (olderVersion(op, h, downgrade)) {
+      if (olderVersion(op, h, downgrade, anyHeld)) {
         res.refused.push({ entity: op.entity, entityId: op.entityId, field: op.field, op: op.id, ...(op.seq !== undefined ? { seq: op.seq } : {}), at: Date.now() })
         continue
       }
@@ -474,6 +477,19 @@ export const MIGRATION_ORDER: readonly Entity[] = [
 ]
 /** The kinds the last complete run of the job on this device covered (catchUpEncryption). */
 const K_COVERED = 'e2ee.covered'
+/**
+ * The envelope format the last complete run of the job left this device's
+ * values in (catchUpEncryption): 2 once it re-sealed every value held as v1
+ * (e2ee-rollback D5). Absent: written before the writer release.
+ */
+const K_COVERED_FORMAT = 'e2ee.coveredFormat'
+/** The format the job writes: 2 from the writer release (WRITE_V2). */
+const JOB_FORMAT = WRITE_V2 ? 2 : 1
+
+/** Whether this device re-sealed every value it holds as v1 (e2ee-rollback D5). */
+export async function resealed(): Promise<boolean> {
+  return WRITE_V2 && (await getMeta<number>(K_COVERED_FORMAT, 1)) >= 2
+}
 /** The content fields a link attachment carries; the server fixes url and mime at creation. */
 const LINK_FIELDS = ['task_id', 'author_id', 'comment_id', 'name', 'mime', 'size', 'sha256', 'url', 'encrypted', 'created_at']
 /** Entities re-written per batch (one mutateMany each). */
@@ -497,11 +513,11 @@ const SCAN_PAGE = 500
  * from `after`, so each batch of the job reads about its own rows, not the whole
  * table again (large-list-performance).
  */
-async function pending(entity: Entity, mode: MigrationState['mode'], after: string, me: string, limit = Infinity): Promise<{ id: string; patch: Record<string, unknown> }[]> {
+async function pending(entity: Entity, mode: MigrationState['mode'], after: string, me: string, limit = Infinity): Promise<{ id: string; patch: Record<string, unknown>; at?: Record<string, number> }[]> {
   const fields = CONTENT_FIELDS[entity] ?? []
   const target: Wire = mode === 'encrypt' ? 'c' : 'p'
   const personal = await personalResolver([])
-  const out: { id: string; patch: Record<string, unknown> }[] = []
+  const out: { id: string; patch: Record<string, unknown>; at?: Record<string, number> }[] = []
   const consider = async (row: EntityRow): Promise<void> => {
     // Only the author writes a comment, attachment or time entry.
     if (!writesOwnRow(entity, row, me)) return
@@ -516,6 +532,7 @@ async function pending(entity: Entity, mode: MigrationState['mode'], after: stri
       return
     }
     const patch: Record<string, unknown> = {}
+    let at: Record<string, number> | undefined
     // A task's custom field values are content too (custom-fields D4): one entry each.
     // So are pending appends (notes-overview D13).
     const keys = entity === 'task' ? [...fields, ...Object.keys((row.fields ?? {}) as object).map((id) => FIELD_VALUE_PREFIX + id)] : [...fields]
@@ -523,13 +540,24 @@ async function pending(entity: Entity, mode: MigrationState['mode'], after: stri
     for (const f of keys) {
       const v = readField(row, f)
       if (!contentToString(entity, f, v) || row._e2ee?.raw?.[f]) continue
-      if (row._e2ee?.wire?.[f] === target) continue
+      // From the writer release a value the server holds as v1 is sealed again
+      // as v2 (e2ee-rollback D5), except a mergeable document: an older update
+      // served again changes nothing (D4).
+      // A pending append is written once (append_taken): it stays as it is, and a
+      // v1 value over it is refused once the re-seal finished (anyHeld).
+      // A note's text beside its document is the document's projection: it stays
+      // with the document, whose older updates change nothing (D4).
+      const reseal = mode === 'encrypt' && WRITE_V2 && !row._e2ee?.v2?.[f] && !isDocField(entity, f) && !f.startsWith(APPEND_PREFIX) && !(f === 'description' && row.notes_doc)
+      if (row._e2ee?.wire?.[f] === target && !reseal) continue
       patch[f] = v
+      // The re-seal of a value held as ciphertext goes just after it (MutateOptions.at).
+      const clock = row._clock?.[f]
+      if (row._e2ee?.wire?.[f] === 'c' && clock) (at ??= {})[f] = clock.ts + 1
     }
     if (Object.keys(patch).length === 0) return
     // The encrypt job only ever encrypts: it never writes a value back as
     // plaintext while the account encrypts (personal-stays-sealed D6).
-    if (await personal(entity, row.id as string)) out.push({ id: row.id as string, patch })
+    if (await personal(entity, row.id as string)) out.push({ id: row.id as string, patch, ...(at ? { at } : {}) })
   }
   const page = Number.isFinite(limit) ? Math.max(1, limit) : SCAN_PAGE
   let cursor = after
@@ -616,7 +644,11 @@ async function migrate(opts: { failAfterBatches?: number }): Promise<boolean> {
     const next: MigrationState = { ...state, lastId: list[list.length - 1].id, done: state.done + list.length }
     await db.transaction('rw', mutationTables(), async () => {
       if (entity === 'attachment') await replaceLinks(list, state!.mode)
-      else await mutateMany(list.map((r) => ({ entity, entityId: r.id, patch: r.patch })))
+      else {
+        const at = new Map<string, number>()
+        for (const r of list) for (const [f, ts] of Object.entries(r.at ?? {})) at.set(`${entity}\0${r.id}\0${f}`, ts)
+        await mutateMany(list.map((r) => ({ entity, entityId: r.id, patch: r.patch })), at.size ? { at } : {})
+      }
       await db.meta.put({ key: K_MIGRATION, value: next })
     })
     state = next
@@ -626,6 +658,7 @@ async function migrate(opts: { failAfterBatches?: number }): Promise<boolean> {
   await db.transaction('rw', db.meta, async () => {
     await db.meta.delete(K_MIGRATION)
     await db.meta.put({ key: K_COVERED, value: [...MIGRATION_ORDER] })
+    await db.meta.put({ key: K_COVERED_FORMAT, value: JOB_FORMAT })
   })
   publishEncryption({ migration: null })
   return true
@@ -647,7 +680,8 @@ async function migrate(opts: { failAfterBatches?: number }): Promise<boolean> {
  */
 export async function catchUpEncryption(): Promise<boolean> {
   const covered = await getMeta<string[] | null>(K_COVERED, null)
-  if (covered && MIGRATION_ORDER.every((e) => covered.includes(e))) return false
+  const format = await getMeta<number>(K_COVERED_FORMAT, 1)
+  if (covered && MIGRATION_ORDER.every((e) => covered.includes(e)) && format >= JOB_FORMAT) return false
   if (await getMeta<MigrationState | null>(K_MIGRATION, null)) return false
   if (!(await currentKey())) return false
   let mode: MigrationState['mode']

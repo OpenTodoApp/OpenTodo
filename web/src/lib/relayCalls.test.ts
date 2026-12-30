@@ -86,7 +86,7 @@ describe('Confirm reads first', () => {
   it('does not ask for writes, and Confirm changes first does not ask for reads', async () => {
     await setConfirmReads(true)
     const w = await answer({ op: 'encrypt', items: [{ entity: 'task', id: 't1', field: 'title', value: 'x' }], call: { tool: 'create_tasks', write: true }, deadline: Date.now() + 10_000 })
-    expect('results' in w && w.results[0].value?.startsWith('enc:v1:')).toBe(true)
+    expect('results' in w && w.results[0].value?.startsWith('enc:v2:')).toBe(true)
     await setConfirmReads(false)
     await setConfirmWrites(true)
     expect(await answer(await read(['x']))).toEqual({ results: [{ value: 'x' }] })

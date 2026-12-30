@@ -2307,6 +2307,10 @@
     "channels_disabled": [
       "listed"
     ],
+    "ciphertext_outdated": [
+      "409",
+      "listed"
+    ],
     "clock_skew": [
       "400",
       "listed"

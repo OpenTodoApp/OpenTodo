@@ -190,7 +190,7 @@ func TestRelayEndToEndNoPlaintextLeft(t *testing.T) {
 		_, req := dev.serve(func(r relayReq) []relay.Result {
 			res := make([]relay.Result, len(r.Items))
 			for i, it := range r.Items {
-				env := ct(it.ID + it.Field)
+				env := ctV2(time.Now().UnixMilli() + int64(i))
 				envelopes[it.Entity+"/"+it.Field] = env
 				res[i] = relay.Result{Value: env}
 			}
@@ -305,7 +305,7 @@ func TestRelayAnswerFromAnotherSession(t *testing.T) {
 	old := relay.ReadDeadline
 	relay.ReadDeadline = 300 * time.Millisecond
 	defer func() { relay.ReadDeadline = old }()
-	seedOps(t, e, e.userID(), "task", "t1", map[string]any{"title": ct("t1title"), "project_id": nil, "priority": 4, "labels": []string{}})
+	seedOps(t, e, e.userID(), "task", "t1", map[string]any{"title": ctV2(time.Now().UnixMilli() - 30_000), "project_id": nil, "priority": 4, "labels": []string{}})
 	sc, isErr := c.toolCall(secret, "get_task", map[string]any{"id": "t1"})
 	if !isErr || !strings.Contains(toJSON(sc), "device_timeout") {
 		t.Fatalf("unanswered read = %v", sc)

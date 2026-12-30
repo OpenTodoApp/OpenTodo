@@ -234,6 +234,7 @@ describe('catch-up for accounts that turned encryption on with the older job', (
     await mutate('objective', 'ob1', { title: 'Leave the job' })
     // The older app had no catch-up: keep this exchange from running it.
     await setMeta('e2ee.covered', [...MIGRATION_ORDER])
+    await setMeta('e2ee.coveredFormat', 2)
     await syncNow()
     expect(await db.outbox.count()).toBe(0)
     await setMeta('e2ee.covered', ['project', 'label', 'section', 'view', 'field', 'task', 'comment', 'attachment', 'objective'])
@@ -326,6 +327,9 @@ describe('catch-up for accounts that turned encryption on with the older job', (
     await syncNow()
     expect(await db.people.get('pe1')).toMatchObject({ died_on: '2021-05-03', _e2ee: { wire: { died_on: 'c' } } })
     expect(await db.people.get('pe2')).toMatchObject({ died_on: UNDECRYPTABLE, _e2ee: { wire: { died_on: 'x' }, raw: { died_on: died } } })
+    // The one it opened was sealed as v1: the writer release seals it again as v2 (e2ee-rollback D5).
+    await syncNow()
+    expect(String(current('person', 'pe1', 'died_on')).startsWith('enc:v2:')).toBe(true)
     expect(await db.outbox.count()).toBe(0)
     expect(await getMeta('e2ee.fields', [])).toContain('person.died_on')
   })

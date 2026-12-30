@@ -2,6 +2,8 @@ package rules
 
 import (
 	"context"
+	"encoding/base64"
+	"encoding/binary"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -10,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/OpenTodoApp/opentodo/internal/e2ee"
 	"github.com/OpenTodoApp/opentodo/internal/relay"
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 )
@@ -47,7 +50,12 @@ func (f *fakeDevices) Send(_ string, _ bool, prefer string, run relay.RoutineRun
 
 const envelope = "enc:v1:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
 
-func sealed(n int) string { return fmt.Sprintf("enc:v1:%s%04d", strings.Repeat("B", 40), n) }
+// sealed is a v2 envelope (e2ee-rollback D1), stamped a little before the
+// harness clock: from the writer release a v1 one is refused.
+func sealed(n int) string {
+	body := binary.BigEndian.AppendUint64(nil, uint64(1_792_583_000_000+n))
+	return e2ee.PrefixV2 + base64.RawURLEncoding.EncodeToString(append(body, fmt.Sprintf("%s%04d", strings.Repeat("B", 40), n)...))
+}
 
 func deviceHarness(t *testing.T) (*harness, *fakeDevices) {
 	h, _, _ := routineHarness(t)

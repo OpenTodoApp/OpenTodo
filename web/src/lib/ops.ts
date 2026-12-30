@@ -440,6 +440,13 @@ export interface MutateOptions {
    * the value cap goes as its document alone instead of being refused (note-text-byte-cap D3).
    */
   docAlone?: boolean
+  /**
+   * Per field (`entity\0id\0field`), the timestamp its op takes instead of now:
+   * the re-seal of a value held as v1 goes just after the value it re-seals, so
+   * an edit made elsewhere in the meantime still wins (e2ee-rollback D5). Not for
+   * a change that carries a note document, whose pair keeps one timestamp.
+   */
+  at?: Map<string, number>
 }
 
 /** The op device of a batch with this origin. */
@@ -593,8 +600,10 @@ export async function mutateMany(changes: Change[], opts: MutateOptions = {}): P
     changes = await withCreatedBy(changes, actor)
     const ops: Op[] = []
     for (const { entity, entityId, patch } of changes) {
+      const paired = opts.at && Object.keys(patch).some((f) => isDocField(entity, f))
       for (const [field, value] of Object.entries(patch)) {
-        ops.push({ id: uuid(), entity, entityId, field, value, ts, device })
+        const at = paired ? undefined : opts.at?.get(`${entity}\0${entityId}\0${field}`)
+        ops.push({ id: uuid(), entity, entityId, field, value, ts: at ?? ts, device })
       }
     }
     await applyOps(ops, { actor, local: true })

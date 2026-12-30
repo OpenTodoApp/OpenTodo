@@ -34,7 +34,7 @@ const (
 // value held as v2. It is false in the reader release, where honest writers
 // still write v1, so a v1 value after a v2 one is no sign of an older version.
 // The web app's switch is WRITE_V2 in web/src/lib/e2eeEnvelope.ts.
-const WriterRelease = false
+const WriterRelease = true
 
 // MaxStamp is the largest v2 stamp: the largest integer a JavaScript number
 // holds exactly. Stamps are positive Unix milliseconds.

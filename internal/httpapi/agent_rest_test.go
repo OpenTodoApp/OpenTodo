@@ -12,6 +12,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/OpenTodoApp/opentodo/internal/audit"
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
@@ -272,7 +273,7 @@ func TestAgentRestEncrypted409(t *testing.T) {
 	e, _, secret, c := agentReady(t)
 	resp, out := e.do("PUT", "/api/v1/encryption/keys", keyRecord(1, 1))
 	e.mustStatus(resp, 201, out)
-	cipher := "enc:v1:" + strings.Repeat("A", 40)
+	cipher := ctV2(time.Now().UnixMilli())
 	resp, out = e.do("POST", "/api/v1/tasks", map[string]any{"title": cipher})
 	e.mustStatus(resp, 201, out)
 	id := out["id"].(string)

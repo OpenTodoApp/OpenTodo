@@ -36,8 +36,8 @@ describe('vault store and v2 ciphertext', () => {
     expect(apply(s, op('b', await encryptValue(k, 'task', 't1', 'title', 'two'), 2))).toBe(true)
   })
 
-  it('the reader release still seals v1', async () => {
-    expect(WRITE_V2).toBe(false)
-    expect(await sealText(await key(), 'task', 't1', 'title', 'x', 5)).toMatch(/^enc:v1:/)
+  it('the writer release seals v2, stamped with the op’s timestamp', async () => {
+    expect(WRITE_V2).toBe(true)
+    expect(await sealText(await key(), 'task', 't1', 'title', 'x', 5)).toMatch(/^enc:v2:/)
   })
 })

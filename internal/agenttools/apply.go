@@ -105,6 +105,8 @@ func applyError(err error) error {
 			cur, _ := strconv.ParseInt(rej.Detail, 10, 64)
 			item["currentTs"] = cur
 			msg = "the encrypted value is stamped before the field's current value; seal it again with a stamp after currentTs; nothing was applied"
+		case opsync.ReasonCiphertextOutdated:
+			msg = "the encrypted value uses the older enc:v1: format, which this account no longer accepts; seal it as enc:v2: (update ot for ot mcp --decrypt); nothing was applied"
 		case opsync.ReasonClockSkew:
 			msg = "the encrypted value is stamped too far ahead of the server's clock; nothing was applied"
 		case opsync.ReasonRateLimited:

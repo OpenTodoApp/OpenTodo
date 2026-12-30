@@ -16,7 +16,7 @@ import (
 // CiphertextOnlyNote ends the description of every content argument offered to
 // an encrypted account. `ot mcp --decrypt` removes exactly this text, since it
 // encrypts on the user's machine and its assistant writes plaintext.
-const CiphertextOnlyNote = " This account uses end-to-end encryption: ciphertext only, an enc:v1: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused."
+const CiphertextOnlyNote = " This account uses end-to-end encryption: ciphertext only, an enc:v2: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused."
 
 // noCiphertext are content arguments that cannot be sent as an envelope (an
 // origin is derived from a URL on the server); they are not offered to an

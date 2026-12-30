@@ -17,6 +17,7 @@ import (
 
 	"context"
 	"github.com/OpenTodoApp/opentodo/internal/config"
+	"github.com/OpenTodoApp/opentodo/internal/e2ee"
 	"github.com/OpenTodoApp/opentodo/internal/httpapi"
 	"github.com/OpenTodoApp/opentodo/internal/store/storetest"
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
@@ -201,7 +202,7 @@ func (h *harness) put(entity, id string, fields map[string]any) {
 	n := 0
 	for f, v := range fields {
 		n++
-		ops = append(ops, map[string]any{"id": id + "/" + f, "entity": entity, "entityId": id, "field": f, "value": v, "ts": ts, "device": "seed"})
+		ops = append(ops, map[string]any{"id": id + "/" + f, "entity": entity, "entityId": id, "field": f, "value": v, "ts": opTS(v, ts), "device": "seed"})
 	}
 	h.apiJSON("POST", "/api/v1/sync", map[string]any{"device": "seed", "cursor": 0, "ops": ops})
 }
@@ -1190,4 +1191,15 @@ func TestDoneCompletedAt(t *testing.T) {
 	if code, _, errb := h.run("done", "rent0001", "--completed-at", "2026-10-09"); code != ExitNotPermitted || !strings.Contains(errb, "agent token") {
 		t.Fatalf("agent: exit %d %q", code, errb)
 	}
+}
+
+// opTS is the timestamp of a seeded op: a v2 envelope's stamp, as a writer
+// sends it (e2ee-rollback D2), else ts.
+func opTS(v any, ts int64) int64 {
+	if s, ok := v.(string); ok {
+		if st, ok := e2ee.Stamp(s); ok {
+			return st
+		}
+	}
+	return ts
 }

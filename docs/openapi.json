@@ -156,6 +156,7 @@
                   "calendar_sync_disabled",
                   "calendar_unreachable",
                   "channels_disabled",
+                  "ciphertext_outdated",
                   "clock_skew",
                   "confirmation_invalid",
                   "confirmation_mismatch",
@@ -22853,7 +22854,7 @@
                     "required": false,
                     "restricted": false
                   },
-                  "minClientVersion": 1,
+                  "minClientVersion": 2,
                   "speech": {
                     "connected": false
                   },

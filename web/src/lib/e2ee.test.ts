@@ -77,7 +77,7 @@ vi.mock('./api', () => ({
   },
 }))
 
-import { ACCEPTED_ITERATIONS, decryptValue, isEnvelope, ITERATION_LIMITS, KeyRecordParamsError, MAX_PLAINTEXT_BYTES } from './crypto'
+import { ACCEPTED_ITERATIONS, decryptValue, isEnvelope, ITERATION_LIMITS, KeyRecordParamsError, MAX_PLAINTEXT_BYTES, stampOf } from './crypto'
 import { DocTooLargeError, MAX_DOC_CHARS_ENCRYPTED } from './docfields'
 import { db, getMeta, setMeta, useDatabase } from './db'
 import {
@@ -391,7 +391,8 @@ describe('two devices', () => {
   it('a value moved to another task shows the placeholder and keeps the op', async () => {
     await enableOnA()
     const moved = current('task', 't1', 'title') as string
-    server.log.push({ id: 'evil', entity: 'task', entityId: 't9', field: 'title', value: moved, ts: Date.now() + 10, device: 'mallory', seq: ++server.seq })
+    // Under its own stamp, so it reaches decryption (another timestamp is refused before, e2ee-rollback D2).
+    server.log.push({ id: 'evil', entity: 'task', entityId: 't9', field: 'title', value: moved, ts: stampOf(moved) ?? Date.now() + 10, device: 'mallory', seq: ++server.seq })
     await syncNow()
     const t9 = (await db.tasks.get('t9'))!
     expect(t9.title).toBe(UNDECRYPTABLE)

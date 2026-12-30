@@ -16,7 +16,7 @@ import type { Entity } from './types'
  * this on, together with crypt.WriteV2 (internal/e2ee/crypt) and
  * MinClientVersion 2.
  */
-export const WRITE_V2 = false
+export const WRITE_V2 = true
 
 /**
  * Encrypt one content value for an op with timestamp `ts`: a v2 envelope with

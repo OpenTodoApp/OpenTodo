@@ -260,7 +260,7 @@ func (g *gen) put(user, entity, id string, fields map[string]any) error {
 	for _, f := range keys {
 		v := fields[f]
 		if s, ok := v.(string); ok && g.key != nil && e2ee.IsContentField(entity, f) && !g.inShared(entity, id, fields) {
-			sealed, err := g.seal(entity, id, f, s)
+			sealed, err := g.seal(g.ts, entity, id, f, s)
 			if err != nil {
 				return err
 			}

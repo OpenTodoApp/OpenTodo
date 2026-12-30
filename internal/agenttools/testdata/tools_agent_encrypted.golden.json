@@ -1035,7 +1035,7 @@
                   "type": "boolean"
                 },
                 "billing_text": {
-                  "description": "The text for the invoice, one line per item of work; \"\" clears it. This account uses end-to-end encryption: ciphertext only, an enc:v1: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
+                  "description": "The text for the invoice, one line per item of work; \"\" clears it. This account uses end-to-end encryption: ciphertext only, an enc:v2: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
                   "type": "string"
                 },
                 "blocked_by": {
@@ -1080,7 +1080,7 @@
                   ]
                 },
                 "description": {
-                  "description": "Task description (Markdown). This account uses end-to-end encryption: ciphertext only, an enc:v1: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
+                  "description": "Task description (Markdown). This account uses end-to-end encryption: ciphertext only, an enc:v2: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
                   "type": "string"
                 },
                 "due": {
@@ -1175,7 +1175,7 @@
                   "type": "number"
                 },
                 "habit_anchor": {
-                  "description": "The moment the habit follows (\"After dinner\"). This account uses end-to-end encryption: ciphertext only, an enc:v1: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
+                  "description": "The moment the habit follows (\"After dinner\"). This account uses end-to-end encryption: ciphertext only, an enc:v2: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
                   "type": "string"
                 },
                 "habit_ask": {
@@ -1209,11 +1209,11 @@
                   "type": "integer"
                 },
                 "habit_tiny": {
-                  "description": "The habit's tiny version, the smallest form that still counts (\"One page\"). This account uses end-to-end encryption: ciphertext only, an enc:v1: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
+                  "description": "The habit's tiny version, the smallest form that still counts (\"One page\"). This account uses end-to-end encryption: ciphertext only, an enc:v2: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
                   "type": "string"
                 },
                 "habit_unit": {
-                  "description": "The unit of habit_amount (\"glasses\"). This account uses end-to-end encryption: ciphertext only, an enc:v1: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
+                  "description": "The unit of habit_amount (\"glasses\"). This account uses end-to-end encryption: ciphertext only, an enc:v2: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
                   "type": "string"
                 },
                 "id": {
@@ -1229,7 +1229,7 @@
                   "type": "array"
                 },
                 "location": {
-                  "description": "Where the task happens: a saved location by place_id (its name, address and coordinates are copied), or a name, an address and/or lat and lon. A name or address matching one saved location links it; a full street address without lat and lon gets its point on the map from the server's address search (see locations in the result). null removes it. This account uses end-to-end encryption: ciphertext only, an enc:v1: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
+                  "description": "Where the task happens: a saved location by place_id (its name, address and coordinates are copied), or a name, an address and/or lat and lon. A name or address matching one saved location links it; a full street address without lat and lon gets its point on the map from the server's address search (see locations in the result). null removes it. This account uses end-to-end encryption: ciphertext only, an enc:v2: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
                   "type": [
                     "string",
                     "null"
@@ -1286,7 +1286,7 @@
                   ]
                 },
                 "title": {
-                  "description": "Task title. This account uses end-to-end encryption: ciphertext only, an enc:v1: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
+                  "description": "Task title. This account uses end-to-end encryption: ciphertext only, an enc:v2: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
                   "type": "string"
                 },
                 "workspace_id": {
@@ -1344,7 +1344,7 @@
                   "type": "boolean"
                 },
                 "billing_text": {
-                  "description": "The text for the invoice, one line per item of work; \"\" clears it. This account uses end-to-end encryption: ciphertext only, an enc:v1: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
+                  "description": "The text for the invoice, one line per item of work; \"\" clears it. This account uses end-to-end encryption: ciphertext only, an enc:v2: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
                   "type": "string"
                 },
                 "blocked_by": {
@@ -1389,7 +1389,7 @@
                   ]
                 },
                 "description": {
-                  "description": "Task description (Markdown). This account uses end-to-end encryption: ciphertext only, an enc:v1: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
+                  "description": "Task description (Markdown). This account uses end-to-end encryption: ciphertext only, an enc:v2: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
                   "type": "string"
                 },
                 "energy": {
@@ -1464,7 +1464,7 @@
                   "type": "number"
                 },
                 "habit_anchor": {
-                  "description": "The moment the habit follows (\"After dinner\"). This account uses end-to-end encryption: ciphertext only, an enc:v1: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
+                  "description": "The moment the habit follows (\"After dinner\"). This account uses end-to-end encryption: ciphertext only, an enc:v2: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
                   "type": "string"
                 },
                 "habit_ask": {
@@ -1498,11 +1498,11 @@
                   "type": "integer"
                 },
                 "habit_tiny": {
-                  "description": "The habit's tiny version, the smallest form that still counts (\"One page\"). This account uses end-to-end encryption: ciphertext only, an enc:v1: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
+                  "description": "The habit's tiny version, the smallest form that still counts (\"One page\"). This account uses end-to-end encryption: ciphertext only, an enc:v2: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
                   "type": "string"
                 },
                 "habit_unit": {
-                  "description": "The unit of habit_amount (\"glasses\"). This account uses end-to-end encryption: ciphertext only, an enc:v1: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
+                  "description": "The unit of habit_amount (\"glasses\"). This account uses end-to-end encryption: ciphertext only, an enc:v2: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
                   "type": "string"
                 },
                 "id": {
@@ -1518,7 +1518,7 @@
                   "type": "array"
                 },
                 "location": {
-                  "description": "Where the task happens: a saved location by place_id (its name, address and coordinates are copied), or a name, an address and/or lat and lon. A name or address matching one saved location links it; a full street address without lat and lon gets its point on the map from the server's address search (see locations in the result). null removes it. This account uses end-to-end encryption: ciphertext only, an enc:v1: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
+                  "description": "Where the task happens: a saved location by place_id (its name, address and coordinates are copied), or a name, an address and/or lat and lon. A name or address matching one saved location links it; a full street address without lat and lon gets its point on the map from the server's address search (see locations in the result). null removes it. This account uses end-to-end encryption: ciphertext only, an enc:v2: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
                   "type": [
                     "string",
                     "null"
@@ -1580,7 +1580,7 @@
                   ]
                 },
                 "title": {
-                  "description": "Task title. This account uses end-to-end encryption: ciphertext only, an enc:v1: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
+                  "description": "Task title. This account uses end-to-end encryption: ciphertext only, an enc:v2: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
                   "type": "string"
                 }
               },
@@ -1814,7 +1814,7 @@
             "type": "string"
           },
           "name": {
-            "description": "Project name. This account uses end-to-end encryption: ciphertext only, an enc:v1: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
+            "description": "Project name. This account uses end-to-end encryption: ciphertext only, an enc:v2: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
             "type": "string"
           },
           "parent_id": {
@@ -1870,7 +1870,7 @@
             "type": "string"
           },
           "name": {
-            "description": "Label name. This account uses end-to-end encryption: ciphertext only, an enc:v1: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
+            "description": "Label name. This account uses end-to-end encryption: ciphertext only, an enc:v2: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
             "type": "string"
           },
           "workspace_id": {
@@ -1902,7 +1902,7 @@
         "additionalProperties": false,
         "properties": {
           "body": {
-            "description": "Comment text (Markdown). This account uses end-to-end encryption: ciphertext only, an enc:v1: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
+            "description": "Comment text (Markdown). This account uses end-to-end encryption: ciphertext only, an enc:v2: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
             "type": "string"
           },
           "id": {
@@ -2128,7 +2128,7 @@
             "type": "string"
           },
           "title": {
-            "description": "The frame's name, e.g. \"Deep work\". This account uses end-to-end encryption: ciphertext only, an enc:v1: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
+            "description": "The frame's name, e.g. \"Deep work\". This account uses end-to-end encryption: ciphertext only, an enc:v2: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
             "type": "string"
           },
           "until_date": {
@@ -2204,7 +2204,7 @@
             "type": "string"
           },
           "title": {
-            "description": "The frame's name, e.g. \"Deep work\". This account uses end-to-end encryption: ciphertext only, an enc:v1: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
+            "description": "The frame's name, e.g. \"Deep work\". This account uses end-to-end encryption: ciphertext only, an enc:v2: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
             "type": "string"
           },
           "until_date": {
@@ -2287,7 +2287,7 @@
             "type": "string"
           },
           "note": {
-            "description": "The day's check-in note (Markdown). This account uses end-to-end encryption: ciphertext only, an enc:v1: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
+            "description": "The day's check-in note (Markdown). This account uses end-to-end encryption: ciphertext only, an enc:v2: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
             "type": "string"
           },
           "set_amount": {
@@ -2351,7 +2351,7 @@
                   "type": "string"
                 },
                 "name": {
-                  "description": "New name. This account uses end-to-end encryption: ciphertext only, an enc:v1: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
+                  "description": "New name. This account uses end-to-end encryption: ciphertext only, an enc:v2: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
                   "type": "string"
                 },
                 "position": {
@@ -2390,7 +2390,7 @@
         "additionalProperties": false,
         "properties": {
           "body": {
-            "description": "Comment text (Markdown). This account uses end-to-end encryption: ciphertext only, an enc:v1: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
+            "description": "Comment text (Markdown). This account uses end-to-end encryption: ciphertext only, an enc:v2: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
             "type": "string"
           },
           "id": {
@@ -2464,7 +2464,7 @@
         "additionalProperties": false,
         "properties": {
           "description": {
-            "description": "The note's text (Markdown). This account uses end-to-end encryption: ciphertext only, an enc:v1: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
+            "description": "The note's text (Markdown). This account uses end-to-end encryption: ciphertext only, an enc:v2: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
             "type": "string"
           },
           "id": {
@@ -2484,7 +2484,7 @@
             "type": "string"
           },
           "title": {
-            "description": "Note title; empty reads \"Untitled note\". This account uses end-to-end encryption: ciphertext only, an enc:v1: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
+            "description": "Note title; empty reads \"Untitled note\". This account uses end-to-end encryption: ciphertext only, an enc:v2: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
             "type": "string"
           }
         },
@@ -2511,7 +2511,7 @@
             "type": "string"
           },
           "description": {
-            "description": "The note's text (Markdown). This account uses end-to-end encryption: ciphertext only, an enc:v1: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
+            "description": "The note's text (Markdown). This account uses end-to-end encryption: ciphertext only, an enc:v2: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
             "type": "string"
           },
           "id": {
@@ -2534,7 +2534,7 @@
             ]
           },
           "title": {
-            "description": "Note title; empty reads \"Untitled note\". This account uses end-to-end encryption: ciphertext only, an enc:v1: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
+            "description": "Note title; empty reads \"Untitled note\". This account uses end-to-end encryption: ciphertext only, an enc:v2: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
             "type": "string"
           }
         },
@@ -2572,7 +2572,7 @@
             "type": "string"
           },
           "text": {
-            "description": "Text to append (Markdown). This account uses end-to-end encryption: ciphertext only, an enc:v1: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
+            "description": "Text to append (Markdown). This account uses end-to-end encryption: ciphertext only, an enc:v2: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
             "type": "string"
           }
         },
@@ -2669,7 +2669,7 @@
             "type": "number"
           },
           "title": {
-            "description": "The objective, one line of at most 140 characters. This account uses end-to-end encryption: ciphertext only, an enc:v1: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
+            "description": "The objective, one line of at most 140 characters. This account uses end-to-end encryption: ciphertext only, an enc:v2: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
             "type": "string"
           }
         },
@@ -2711,7 +2711,7 @@
             "type": "number"
           },
           "title": {
-            "description": "New title, one line. This account uses end-to-end encryption: ciphertext only, an enc:v1: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
+            "description": "New title, one line. This account uses end-to-end encryption: ciphertext only, an enc:v2: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
             "type": "string"
           }
         },
@@ -3067,7 +3067,7 @@
             "type": "boolean"
           },
           "name": {
-            "description": " This account uses end-to-end encryption: ciphertext only, an enc:v1: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
+            "description": " This account uses end-to-end encryption: ciphertext only, an enc:v2: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
             "type": "string"
           },
           "project": {
@@ -3124,7 +3124,7 @@
             "type": "string"
           },
           "name": {
-            "description": " This account uses end-to-end encryption: ciphertext only, an enc:v1: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
+            "description": " This account uses end-to-end encryption: ciphertext only, an enc:v2: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
             "type": "string"
           },
           "routine": {
@@ -3231,7 +3231,7 @@
             "type": "array"
           },
           "title": {
-            "description": "Optional name of the block, e.g. \"Admin\". This account uses end-to-end encryption: ciphertext only, an enc:v1: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
+            "description": "Optional name of the block, e.g. \"Admin\". This account uses end-to-end encryption: ciphertext only, an enc:v2: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
             "type": "string"
           }
         },
@@ -3287,7 +3287,7 @@
             "type": "array"
           },
           "title": {
-            "description": "Optional name of the block, e.g. \"Admin\". This account uses end-to-end encryption: ciphertext only, an enc:v1: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
+            "description": "Optional name of the block, e.g. \"Admin\". This account uses end-to-end encryption: ciphertext only, an enc:v2: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
             "type": "string"
           }
         },
@@ -3341,7 +3341,7 @@
             "type": "boolean"
           },
           "append_description": {
-            "description": "Markdown added at the end of the project's note, after a blank line; nothing written before changes. This account uses end-to-end encryption: ciphertext only, an enc:v1: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
+            "description": "Markdown added at the end of the project's note, after a blank line; nothing written before changes. This account uses end-to-end encryption: ciphertext only, an enc:v2: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
             "type": "string"
           },
           "color": {
@@ -3349,7 +3349,7 @@
             "type": "string"
           },
           "description": {
-            "description": "The project's whole note (Markdown); replaces what is there. Prefer append_description to add to it. This account uses end-to-end encryption: ciphertext only, an enc:v1: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
+            "description": "The project's whole note (Markdown); replaces what is there. Prefer append_description to add to it. This account uses end-to-end encryption: ciphertext only, an enc:v2: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
             "type": "string"
           },
           "flow_mode": {
@@ -3373,7 +3373,7 @@
             "type": "string"
           },
           "name": {
-            "description": "New name. This account uses end-to-end encryption: ciphertext only, an enc:v1: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
+            "description": "New name. This account uses end-to-end encryption: ciphertext only, an enc:v2: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
             "type": "string"
           },
           "no_next_action": {
@@ -3504,7 +3504,7 @@
                   "type": "string"
                 },
                 "name": {
-                  "description": "Section name. This account uses end-to-end encryption: ciphertext only, an enc:v1: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
+                  "description": "Section name. This account uses end-to-end encryption: ciphertext only, an enc:v2: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
                   "type": "string"
                 },
                 "position": {
@@ -3579,7 +3579,7 @@
                   "type": "string"
                 },
                 "name": {
-                  "description": "Section name. This account uses end-to-end encryption: ciphertext only, an enc:v1: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
+                  "description": "Section name. This account uses end-to-end encryption: ciphertext only, an enc:v2: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
                   "type": "string"
                 },
                 "position": {
@@ -3662,7 +3662,7 @@
             "type": "string"
           },
           "note": {
-            "description": "Optional note on the entry. This account uses end-to-end encryption: ciphertext only, an enc:v1: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
+            "description": "Optional note on the entry. This account uses end-to-end encryption: ciphertext only, an enc:v2: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
             "type": "string"
           },
           "stop_running": {
@@ -3730,7 +3730,7 @@
                   "type": "string"
                 },
                 "note": {
-                  "description": "Optional note on the entry. This account uses end-to-end encryption: ciphertext only, an enc:v1: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
+                  "description": "Optional note on the entry. This account uses end-to-end encryption: ciphertext only, an enc:v2: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
                   "type": "string"
                 },
                 "started_at": {
@@ -3787,7 +3787,7 @@
                   "type": "string"
                 },
                 "note": {
-                  "description": "Optional note on the entry. This account uses end-to-end encryption: ciphertext only, an enc:v1: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
+                  "description": "Optional note on the entry. This account uses end-to-end encryption: ciphertext only, an enc:v2: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
                   "type": "string"
                 },
                 "started_at": {
@@ -3898,7 +3898,7 @@
             "type": "string"
           },
           "name": {
-            "description": "The view's name. This account uses end-to-end encryption: ciphertext only, an enc:v1: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
+            "description": "The view's name. This account uses end-to-end encryption: ciphertext only, an enc:v2: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
             "type": "string"
           },
           "pinned": {
@@ -3906,7 +3906,7 @@
             "type": "boolean"
           },
           "query": {
-            "description": "A query in OpenTodo's filter grammar, as typed in the app's Filter view, e.g. \"p1 \u0026 @work\", \"due \u003c= next week \u0026 !#Errands\", \"assigned to: me \u0026 overdue\". This account uses end-to-end encryption: ciphertext only, an enc:v1: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
+            "description": "A query in OpenTodo's filter grammar, as typed in the app's Filter view, e.g. \"p1 \u0026 @work\", \"due \u003c= next week \u0026 !#Errands\", \"assigned to: me \u0026 overdue\". This account uses end-to-end encryption: ciphertext only, an enc:v2: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
             "type": "string"
           },
           "show_completed": {
@@ -4001,7 +4001,7 @@
             "type": "string"
           },
           "name": {
-            "description": "New name. This account uses end-to-end encryption: ciphertext only, an enc:v1: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
+            "description": "New name. This account uses end-to-end encryption: ciphertext only, an enc:v2: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
             "type": "string"
           },
           "pinned": {
@@ -4009,7 +4009,7 @@
             "type": "boolean"
           },
           "query": {
-            "description": "A query in OpenTodo's filter grammar, as typed in the app's Filter view, e.g. \"p1 \u0026 @work\", \"due \u003c= next week \u0026 !#Errands\", \"assigned to: me \u0026 overdue\". This account uses end-to-end encryption: ciphertext only, an enc:v1: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
+            "description": "A query in OpenTodo's filter grammar, as typed in the app's Filter view, e.g. \"p1 \u0026 @work\", \"due \u003c= next week \u0026 !#Errands\", \"assigned to: me \u0026 overdue\". This account uses end-to-end encryption: ciphertext only, an enc:v2: envelope made with the account key on the user's machine (ot mcp --decrypt does it); plaintext is refused.",
             "type": "string"
           },
           "show_completed": {

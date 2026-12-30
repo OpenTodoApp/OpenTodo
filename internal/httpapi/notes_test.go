@@ -3,6 +3,7 @@ package httpapi
 import (
 	"strings"
 	"testing"
+	"time"
 )
 
 // Standalone notes REST (OpenSpec change notes-overview, "Notes in the API",
@@ -210,20 +211,20 @@ func TestNoteRoutesOnEncryptedAccount(t *testing.T) {
 	e := ownerEnv(t)
 	resp, out := e.do("PUT", "/api/v1/encryption/keys", keyRecord(1, 1))
 	e.mustStatus(resp, 201, out)
-	resp, out = e.do("POST", "/api/v1/notes", map[string]any{"title": "enc:v1:QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVphYmNkZWZnaGlq"})
+	resp, out = e.do("POST", "/api/v1/notes", map[string]any{"title": ctV2(time.Now().UnixMilli())})
 	e.mustStatus(resp, 201, out)
 	id := out["id"].(string)
 	resp, out = e.do("POST", "/api/v1/notes/"+id+"/append", map[string]any{"text": "call back"})
 	if resp.StatusCode != 409 || errCode(out) != "encryption_enabled" {
 		t.Fatalf("plaintext append: %d %v", resp.StatusCode, out)
 	}
-	resp, out = e.do("POST", "/api/v1/notes/"+id+"/append", map[string]any{"text": "enc:v1:QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVphYmNkZWZnaGlq"})
+	resp, out = e.do("POST", "/api/v1/notes/"+id+"/append", map[string]any{"text": ctV2(time.Now().UnixMilli() + 1)})
 	e.mustStatus(resp, 201, out)
 	resp, out = e.do("POST", "/api/v1/notes/"+id+"/to-task", nil)
 	if resp.StatusCode != 409 || errCode(out) != "encryption_enabled" {
 		t.Fatalf("to-task without sealed values: %d %v", resp.StatusCode, out)
 	}
-	sealed := "enc:v1:QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVphYmNkZWZnaGlq"
+	sealed := ctV2(time.Now().UnixMilli() + 2)
 	resp, out = e.do("POST", "/api/v1/notes/"+id+"/to-task", map[string]any{"task_id": "t-sealed", "title": sealed, "description": sealed})
 	e.mustStatus(resp, 201, out)
 	if out["id"] != "t-sealed" || out["title"] != sealed {

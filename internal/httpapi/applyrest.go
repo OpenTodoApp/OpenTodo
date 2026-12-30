@@ -68,6 +68,10 @@ func (s *Server) applyREST(w http.ResponseWriter, ctx context.Context, uid strin
 	case isRej && rej.Reason == opsync.ReasonStaleCiphertext:
 		cur, _ := strconv.ParseInt(rej.Detail, 10, 64)
 		writeErrorWith(w, http.StatusConflict, "stale_ciphertext", "the encrypted value is stamped before the field's current value; seal it again with a later stamp", map[string]any{"currentTs": cur})
+	// A v1 ciphertext from an account that encrypts, from the writer release
+	// (e2ee-rollback D5): the writer is older than the release.
+	case isRej && rej.Reason == opsync.ReasonCiphertextOutdated:
+		writeError(w, http.StatusConflict, "ciphertext_outdated", "this encrypted value uses an older format; update the app, ot or the plugin")
 	// A replacement of a note whose document is ahead of its text (note-followups D2).
 	case isRej && rej.Reason == opsync.ReasonNoteAhead:
 		writeError(w, http.StatusConflict, "note_ahead", opsync.NoteAheadMessage)

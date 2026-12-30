@@ -542,7 +542,7 @@ func TestEncryptedAccountWriteRules(t *testing.T) {
 	e, _, secret, c := agentReady(t)
 	resp, out := e.do("PUT", "/api/v1/encryption/keys", keyRecord(1, 1))
 	e.mustStatus(resp, 201, out)
-	cipher := "enc:v1:" + strings.Repeat("A", 40)
+	cipher := ctV2(time.Now().UnixMilli())
 	resp, out = e.do("POST", "/api/v1/tasks", map[string]any{"title": cipher})
 	e.mustStatus(resp, 201, out)
 	id := out["id"].(string)
@@ -559,7 +559,7 @@ func TestEncryptedAccountWriteRules(t *testing.T) {
 	if sc, isErr := c.toolCall(secret, "update_project", map[string]any{"id": pid, "name": "Garden"}); !isErr || sc["error"] != "encryption_enabled" {
 		t.Fatalf("plaintext project name: %v", sc)
 	}
-	renamed := "enc:v1:" + strings.Repeat("B", 60)
+	renamed := ctV2(time.Now().UnixMilli() + 1)
 	c.mustTool(secret, "update_project", map[string]any{"id": pid, "name": renamed, "color": "#16a34a", "icon": "sprout"})
 	resp, out = e.do("GET", "/api/v1/projects/"+pid, nil)
 	e.mustStatus(resp, 200, out)
@@ -583,7 +583,7 @@ func TestEncryptedAccountWriteRules(t *testing.T) {
 	raw, _ := json.Marshal(sc)
 	detail := c.mustTool(secret, "get_task", map[string]any{"id": id})
 	raw2, _ := json.Marshal(detail)
-	if strings.Contains(string(raw)+string(raw2), "enc:v1:") {
+	if strings.Contains(string(raw)+string(raw2), "enc:v") {
 		t.Fatalf("ciphertext in results: %s %s", raw, raw2)
 	}
 	if due := e.taskField(id, "due").(map[string]any); due["date"] != "2026-10-16" || e.taskField(id, "title") != cipher {

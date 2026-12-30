@@ -29,7 +29,7 @@ async function seedRule(id: string, steps: unknown[]) {
   await db.rules.put({ id, name: 'Groceries', enabled: true, trigger: { kind: 'manual' }, condition: null, actions: null, steps, position: 1, created_at: 1, deleted_at: null } as never)
 }
 
-const isSealed = (v: unknown) => typeof v === 'string' && v.startsWith('enc:v1:')
+const isSealed = (v: unknown) => typeof v === 'string' && /^enc:v[12]:/.test(v)
 
 beforeEach(async () => {
   await db.delete()

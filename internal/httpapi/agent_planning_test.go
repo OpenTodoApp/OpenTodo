@@ -165,14 +165,14 @@ func TestAgentPlanningEncryptedAccount(t *testing.T) {
 	e, _, secret, _ := agentReady(t)
 	resp, out := e.do("PUT", "/api/v1/encryption/keys", keyRecord(1, 1))
 	e.mustStatus(resp, 201, out)
-	cipher := "enc:v1:" + strings.Repeat("A", 40)
+	cipher := ctV2(time.Now().UnixMilli())
 	id := e.newTask(map[string]any{"title": cipher, "location": cipher, "deadline": "2026-11-06"})
 	sc, isErr := e.toolCall(secret, "update_tasks", map[string]any{"updates": []any{map[string]any{"id": id, "location": map[string]any{"name": "Gym"}}}})
 	if !isErr || sc["error"] != "encryption_enabled" {
 		t.Fatalf("plaintext location = %v", sc)
 	}
 	e.mustTool(secret, "update_tasks", map[string]any{"updates": []any{map[string]any{"id": id, "start": "someday", "deadline": "2026-11-07"}}})
-	other := "enc:v1:" + strings.Repeat("B", 40)
+	other := ctV2(time.Now().UnixMilli() + 1)
 	e.mustTool(secret, "update_tasks", map[string]any{"updates": []any{map[string]any{"id": id, "location": other}}})
 	if e.task(id)["location"] != other {
 		t.Fatalf("envelope not stored as given: %v", e.task(id)["location"])

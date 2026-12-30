@@ -89,7 +89,7 @@ func (h *harness) putExact(entity, id string, fields map[string]any) {
 	ts := time.Now().UnixMilli()
 	ops := []map[string]any{}
 	for f, v := range fields {
-		ops = append(ops, map[string]any{"id": id + "/" + f, "entity": entity, "entityId": id, "field": f, "value": v, "ts": ts, "device": "seed"})
+		ops = append(ops, map[string]any{"id": id + "/" + f, "entity": entity, "entityId": id, "field": f, "value": v, "ts": opTS(v, ts), "device": "seed"})
 	}
 	h.apiJSON("POST", "/api/v1/sync", map[string]any{"device": "seed", "cursor": 0, "ops": ops})
 }
@@ -550,6 +550,8 @@ func TestEncryptionUnlockChecksRecordSeal(t *testing.T) {
 		}
 	}
 	unlock := func() { t.Helper(); h.mustRun("encryption", "unlock", "--passphrase-file", h.passphraseFile()) }
+	requireSeal = false
+	t.Cleanup(func() { requireSeal = crypt.WriteV2 })
 	first := h.sealedRecord(1, dek, 0x11, 1)
 	h.putRecord(first)
 	unlock()
@@ -578,7 +580,6 @@ func TestEncryptionUnlockChecksRecordSeal(t *testing.T) {
 		t.Fatalf("an unsealed record dropped the counter: %+v", kf)
 	}
 	requireSeal = true
-	t.Cleanup(func() { requireSeal = crypt.WriteV2 })
 	relabelled.Version = 3
 	h.putRecord(relabelled)
 	refused("relabelled")

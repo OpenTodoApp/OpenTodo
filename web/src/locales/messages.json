@@ -22734,6 +22734,9 @@
     "web/src/lib/i18n/errors.ts",
     "web/src/lib/sync.ts"
   ],
+  "This encrypted change uses an older format. Update the app, ot or the plugin.": [
+    "web/src/lib/i18n/errors.ts"
+  ],
   "This evening": [
     "web/src/app/TaskRow.tsx",
     "web/src/app/filter/conditionText.ts",
