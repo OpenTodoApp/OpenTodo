@@ -1,8 +1,8 @@
 // The days in touch with a person (OpenSpec change people-history D2, drawing B): a group under
-// the open tasks, the newest first. A line opens what it says; + adds another day.
+// the open tasks, the newest first. A line opens what it says; the page's Add has another day (person-page D2).
 import { useMemo, useState } from 'react'
 import { agoWords } from '../../lib/ago'
-import { formatDate, logicalToday } from '../../lib/dates'
+import { formatDate } from '../../lib/dates'
 import { t } from '../../lib/i18n'
 import { usePersonTouchRows } from '../../lib/localData'
 import { readable } from '../../lib/peopleMerge'
@@ -11,7 +11,7 @@ import { historyOf, type Line } from '../../lib/personHistory'
 import { heardDays } from '../../lib/touch'
 import type { Person } from '../../lib/types'
 import type { UndoableResult } from '../../lib/undoActions'
-import { Button, Icon, IconButton, ListGroupHeader, type IconName } from '../../ui'
+import { Button, Icon, ListGroupHeader, type IconName } from '../../ui'
 import { act } from '../actionError'
 import { showUndoToast } from '../bulk/toastStore'
 import { useToday } from '../useViews'
@@ -44,22 +44,21 @@ export function PersonHistory({ person, part }: { person: Person; part?: boolean
   const rows = usePersonTouchRows(person.id)
   const today = useToday()
   const [all, setAll] = useState(false)
-  const [open, setOpen] = useState<Line | 'new' | null>(null)
+  const [open, setOpen] = useState<Line | null>(null)
   const lines = useMemo(() => (rows ? historyOf(person, rows) : []), [person, rows])
   const may = readable(person)
-  if (!lines.length && !may) return null
+  // On a phone it is a part of the page of its own, so it says that it is empty.
+  if (!lines.length) return part ? <p className="py-4 text-body text-muted @3xl:hidden" data-person-history-empty>{t('No days in touch yet.')}</p> : null
   const shown = all ? lines : lines.slice(0, SHORT)
-  const was = open === 'new' ? null : open
   return (
     <section className="mb-4" aria-label={t('History')} data-person-history>
-      <ListGroupHeader title={t('History')} bar className={part ? 'max-md:hidden' : ''} actionsAlwaysVisible actions={may && <IconButton icon="plus" size="sm" label={t('Add to {group}', { group: t('History') })} onClick={() => setOpen('new')} data-person-add-line-of-history />} />
+      <ListGroupHeader title={t('History')} bar={!!part} className={part ? 'max-md:hidden' : ''} />
       <div className="max-md:overflow-hidden max-md:rounded-phone-card max-md:bg-surface max-md:dark:bg-raised">
       {shown.length > 0 && <ul>{shown.map((l) => <Row key={l.id} line={l} today={today} onOpen={may ? () => setOpen(l) : undefined} />)}</ul>}
       {lines.length > SHORT && <Button size="sm" variant="ghost" className="ms-[calc(var(--row-lead)+1.625rem)] max-md:ms-7.5 text-muted" onClick={() => setAll(!all)}>{all ? t('Show less') : t('Show all ({n})', { n: lines.length })}</Button>}
-      {part && may && <Button variant="ghost" icon="plus" className="w-full justify-start md:hidden" onClick={() => setOpen('new')}>{t('Add')}</Button>}
       </div>
-      {open && <LineForm people={[person]} line={was ?? { on: logicalToday(), how: '', what: '' }} onClose={() => setOpen(null)}
-        onSave={(line) => run(saveLine(person, was, line))} onRemove={was ? () => run(removeLine(person, was.id)) : undefined} />}
+      {open && <LineForm people={[person]} line={open} onClose={() => setOpen(null)}
+        onSave={(line) => run(saveLine(person, open, line))} onRemove={() => run(removeLine(person, open.id))} />}
     </section>
   )
 }

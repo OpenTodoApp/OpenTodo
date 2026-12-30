@@ -149,6 +149,8 @@
   ": open the method guide": ": apri la guida del metodo",
   "; {n} dated": "; {n} con data",
   "; {n} unestimated (counted as 0)": "; {n} senza stima (contate come 0)",
+  "<a>The relay</a> and Apple wake iPhones but never see a task, a name or an account.": "<a>Il relay</a> e Apple svegliano gli iPhone ma non vedono mai attività, nomi o account.",
+  "<a>The relay</a> and Apple wake the app but never see a task, a name or an account.": "<a>Il relay</a> e Apple svegliano l'app ma non vedono mai attività, nomi o account.",
   "<b>{actor}</b> assigned you <b2>{task}</b2>": "<b>{actor}</b> ti ha assegnato <b2>{task}</b2>",
   "<b>{actor}</b> completed <b2>{blocker}</b2>: <b3>{task}</b3> is ready to start": "<b>{actor}</b> ha completato <b2>{blocker}</b2>: <b3>{task}</b3> può iniziare",
   "<b>{actor}</b> mentioned <b3>{group}</b3> in the notes of <b2>{task}</b2>": "<b>{actor}</b> ha menzionato <b3>{group}</b3> nelle note di <b2>{task}</b2>",
@@ -3685,7 +3687,6 @@
   "Allow calendar and contacts apps to sync with this server": "Permetti alle app di calendario e contatti di sincronizzarsi con questo server",
   "Let calendar and contacts apps sync with this server.": "Permetti alle app di calendario e contatti di sincronizzarsi con questo server.",
   "It stops syncing at once. Your people stay here.": "Smette subito di sincronizzarsi. Le tue persone restano qui.",
-  "It wakes the iPhone and never learns a task, a name or an account.": "Sveglia l'iPhone e non conosce mai attività, nomi o account.",
   "Settings → Apps → Contacts → Contacts Accounts → Add Account → Other → Add CardDAV Account": "Impostazioni → App → Contatti → Account Contatti → Aggiungi account → Altro → Aggiungi account CardDAV",
   "In the DAVx⁵ app: Login with URL and user name": "L’app DAVx⁵ → Accedi con URL e nome utente",
   "Sync with phone": "Sincronizza con il telefono",
@@ -8142,7 +8143,6 @@
   "“{name}” is already a field of every project.": "«{name}» è già un campo di ogni progetto.",
   "Quick add a task in the command bar from any screen, with the screen's defaults": "Aggiungi rapidamente un'attività nella barra dei comandi da qualsiasi schermata, con le impostazioni predefinite della schermata",
   "Also at": "Anche alle",
-  "Also for reminders set on another device while the app is closed.": "Anche per i promemoria impostati su un altro dispositivo ad app chiusa.",
   "Remove this time": "Rimuovi questo orario",
   "Another time": "Un altro orario",
   "Flowtime break": "Pausa Flowtime",
@@ -8947,5 +8947,7 @@
   "Order by: {name}": "Ordina per: {name}",
   "Pause {name}": "Metti in pausa {name}",
   "Pause…": "Pausa…",
-  "Swipe right after being in touch. Hold for more.": "Scorri a destra quando vi siete sentiti. Tieni premuto per altro."
+  "Swipe right after being in touch. Hold for more.": "Scorri a destra quando vi siete sentiti. Tieni premuto per altro.",
+  "A day in touch…": "Un giorno in contatto…",
+  "No days in touch yet.": "Ancora nessun giorno in contatto."
 }

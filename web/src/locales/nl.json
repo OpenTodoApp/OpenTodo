@@ -149,6 +149,8 @@
   ": open the method guide": ": open de methodegids",
   "; {n} dated": "; {n} met datum",
   "; {n} unestimated (counted as 0)": "; {n} zonder schatting (telt als 0)",
+  "<a>The relay</a> and Apple wake iPhones but never see a task, a name or an account.": "<a>De relay</a> en Apple wekken iPhones, maar zien nooit een taak, een naam of een account.",
+  "<a>The relay</a> and Apple wake the app but never see a task, a name or an account.": "<a>De relay</a> en Apple wekken de app, maar zien nooit een taak, een naam of een account.",
   "<b>{actor}</b> assigned you <b2>{task}</b2>": "<b>{actor}</b> heeft <b2>{task}</b2> aan jou toegewezen",
   "<b>{actor}</b> completed <b2>{blocker}</b2>: <b3>{task}</b3> is ready to start": "<b>{actor}</b> heeft <b2>{blocker}</b2> voltooid: <b3>{task}</b3> kan beginnen",
   "<b>{actor}</b> mentioned <b3>{group}</b3> in the notes of <b2>{task}</b2>": "<b>{actor}</b> noemde <b3>{group}</b3> in de notities van <b2>{task}</b2>",
@@ -3751,7 +3753,6 @@
   "Allow calendar and contacts apps to sync with this server": "Agenda- en contacten-apps met deze server laten synchroniseren",
   "Let calendar and contacts apps sync with this server.": "Agenda- en contacten-apps met deze server laten synchroniseren.",
   "It stops syncing at once. Your people stay here.": "Het synchroniseren stopt meteen. Je mensen blijven hier.",
-  "It wakes the iPhone and never learns a task, a name or an account.": "Die wekt de iPhone en krijgt nooit een taak, naam of account te zien.",
   "Settings → Apps → Contacts → Contacts Accounts → Add Account → Other → Add CardDAV Account": "Instellingen → Apps → Contacten → Contacten-accounts → Account toevoegen → Andere → CardDAV-account toevoegen",
   "In the DAVx⁵ app: Login with URL and user name": "De app DAVx⁵ → Inloggen met URL en gebruikersnaam",
   "Sync with phone": "Synchroniseren met telefoon",
@@ -8142,7 +8143,6 @@
   "“{name}” is already a field of every project.": "“{name}” is al een veld van elk project.",
   "Quick add a task in the command bar from any screen, with the screen's defaults": "Snel een taak toevoegen in de opdrachtbalk vanaf elk scherm, met de standaarden van dat scherm",
   "Also at": "Ook om",
-  "Also for reminders set on another device while the app is closed.": "Ook voor herinneringen van een ander apparaat terwijl de app gesloten is.",
   "Remove this time": "Deze tijd verwijderen",
   "Another time": "Nog een tijd",
   "Flowtime break": "Flowtime-pauze",
@@ -8947,5 +8947,7 @@
   "Order by: {name}": "Sorteren op: {name}",
   "Pause {name}": "{name} pauzeren",
   "Pause…": "Pauzeren…",
-  "Swipe right after being in touch. Hold for more.": "Veeg naar rechts na contact. Houd ingedrukt voor meer."
+  "Swipe right after being in touch. Hold for more.": "Veeg naar rechts na contact. Houd ingedrukt voor meer.",
+  "A day in touch…": "Een dag contact…",
+  "No days in touch yet.": "Nog geen dagen met contact."
 }

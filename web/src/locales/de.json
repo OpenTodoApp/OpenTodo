@@ -149,6 +149,8 @@
   ": open the method guide": ": den Leitfaden zur Methode öffnen",
   "; {n} dated": "; {n} mit Datum",
   "; {n} unestimated (counted as 0)": "; {n} ohne Schätzung (als 0 gezählt)",
+  "<a>The relay</a> and Apple wake iPhones but never see a task, a name or an account.": "<a>Das Relay</a> und Apple wecken iPhones, sehen aber nie eine Aufgabe, einen Namen oder ein Konto.",
+  "<a>The relay</a> and Apple wake the app but never see a task, a name or an account.": "<a>Das Relay</a> und Apple wecken die App, sehen aber nie eine Aufgabe, einen Namen oder ein Konto.",
   "<b>{actor}</b> assigned you <b2>{task}</b2>": "<b>{actor}</b> hat dir <b2>{task}</b2> zugewiesen",
   "<b>{actor}</b> completed <b2>{blocker}</b2>: <b3>{task}</b3> is ready to start": "<b>{actor}</b> hat <b2>{blocker}</b2> erledigt: <b3>{task}</b3> kann beginnen",
   "<b>{actor}</b> mentioned <b3>{group}</b3> in the notes of <b2>{task}</b2>": "<b>{actor}</b> hat <b3>{group}</b3> in den Notizen von <b2>{task}</b2> erwähnt",
@@ -3685,7 +3687,6 @@
   "Allow calendar and contacts apps to sync with this server": "Kalender- und Kontakte-Apps mit diesem Server synchronisieren lassen",
   "Let calendar and contacts apps sync with this server.": "Kalender- und Kontakte-Apps mit diesem Server synchronisieren lassen.",
   "It stops syncing at once. Your people stay here.": "Die Synchronisierung endet sofort. Deine Personen bleiben hier.",
-  "It wakes the iPhone and never learns a task, a name or an account.": "Es weckt das iPhone und erfährt nie eine Aufgabe, einen Namen oder ein Konto.",
   "Settings → Apps → Contacts → Contacts Accounts → Add Account → Other → Add CardDAV Account": "Einstellungen → Apps → Kontakte → Kontakte-Accounts → Account hinzufügen → Andere → CardDAV-Account hinzufügen",
   "In the DAVx⁵ app: Login with URL and user name": "Die App DAVx⁵ → Mit URL und Benutzername anmelden",
   "Sync with phone": "Mit dem Handy synchronisieren",
@@ -8142,7 +8143,6 @@
   "“{name}” is already a field of every project.": "„{name}“ ist bereits ein Feld jedes Projekts.",
   "Quick add a task in the command bar from any screen, with the screen's defaults": "Aufgabe in der Befehlsleiste schnell hinzufügen, von jeder Ansicht aus, mit deren Vorgaben",
   "Also at": "Auch um",
-  "Also for reminders set on another device while the app is closed.": "Auch Erinnerungen von einem anderen Gerät, während die App geschlossen ist.",
   "Remove this time": "Diese Uhrzeit entfernen",
   "Another time": "Weitere Uhrzeit",
   "Flowtime break": "Flowtime-Pause",
@@ -8947,5 +8947,7 @@
   "Order by: {name}": "Sortieren nach: {name}",
   "Pause {name}": "{name} pausieren",
   "Pause…": "Pausieren…",
-  "Swipe right after being in touch. Hold for more.": "Nach einem Kontakt nach rechts wischen. Für mehr gedrückt halten."
+  "Swipe right after being in touch. Hold for more.": "Nach einem Kontakt nach rechts wischen. Für mehr gedrückt halten.",
+  "A day in touch…": "Ein Tag in Kontakt…",
+  "No days in touch yet.": "Noch keine Tage in Kontakt."
 }

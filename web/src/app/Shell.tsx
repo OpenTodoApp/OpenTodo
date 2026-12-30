@@ -6,7 +6,7 @@ import { useHabitsEnabled } from '../lib/habitPrefs'
 import { isOpenHabit } from '../lib/habits'
 import { resettable } from '../lib/moduleState'
 import { openHabitForm, useHabitForm } from './habits/habitFormStore'
-import { setPersonForm } from './people/personFormStore'
+import { setPersonAdd, setPersonForm } from './people/personFormStore'
 import { usePeopleEnabled } from '../lib/peoplePrefs'
 import { useGoalsEnabled } from '../lib/goalPrefs'
 import { useNoteComposer } from './notes/noteComposer'
@@ -320,14 +320,15 @@ function scrollerRoom(phoneChrome: boolean, addRoom: boolean): CSSProperties | u
   return phoneChrome ? { paddingBottom: addRoom ? `calc(${TAB_BAR_ROOM} + var(--add-room))` : TAB_BAR_ROOM } : undefined
 }
 
-/** The screens whose add button starts their own kind (notes-home, phone-steady-places D1): a note on Notes, a habit on Habits, a person on People; with the feature off, its screen offers no add. */
+/** The screens whose add button starts their own kind (notes-home, phone-steady-places D1): a note on Notes, a habit on Habits, a person on People, something with them on their page; with the feature off, its screen offers no add. */
 function screenAddOf(route: Route): ScreenAdd | null {
-  return route.view === 'notes' ? 'note' : route.view === 'habits' ? 'habit' : route.view === 'people' ? 'person' : null
+  return route.view === 'notes' ? 'note' : route.view === 'habits' ? 'habit' : route.view === 'people' ? (route.id ? 'with' : 'person') : null
 }
 function startAdd(kind: ScreenAdd | null): void {
   if (kind === 'note') navigate({ view: 'notes', create: true })
   else if (kind === 'habit') openHabitForm()
   else if (kind === 'person') setPersonForm(true)
+  else if (kind === 'with') setPersonAdd(true)
 }
 
 export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) {

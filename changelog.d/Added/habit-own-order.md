@@ -1,1 +1,0 @@
-- **Put your habits in your own order.** On the Habits screen, move a habit up or down within its part of the day from its menu, with Alt+↑ and Alt+↓, or by dragging it; on a phone, hold it. The order follows you to your other devices and Today's habits use it too.

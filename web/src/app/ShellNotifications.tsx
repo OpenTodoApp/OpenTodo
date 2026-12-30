@@ -11,7 +11,8 @@ import { applePushView, disableApplePush, enableApplePush, type ApplePushReason,
 import { disableShellPush, enableShellPush, setShellPushNotify, shellPushState, type ShellPushReason, type ShellPushView } from '../lib/shellPush'
 import { CHANNEL_EVENTS } from '../lib/notificationChannels'
 import type { PushNotify } from '../lib/types'
-import { cardCopy, noticeCopy, rowCopy } from '../lib/settingsCopy'
+import { cardCopy, noticeCopy, rowCopy, SETTINGS_COPY } from '../lib/settingsCopy'
+import { relayLine } from './IphonePushCard'
 import { useAction } from '../lib/useAction'
 
 export interface ShellNotificationsState {
@@ -198,7 +199,7 @@ export function ShellNotificationsView({ state: s, busy, message, ios = false, p
                 control={<Switch checked={push.enabled} disabled={busy || !s.enabled} onChange={(on) => onPush?.(on)} label={rowCopy('notifications', 'shellPush').label} hideLabel />} />
             : <SettingRow {...rowCopy('notifications', 'shellPush')} description={noticeCopy('notifications', 'noUnifiedPush')} />)}
           {apple?.offered && (
-            <SettingRow {...rowCopy('notifications', 'applePush')}
+            <SettingRow {...rowCopy('notifications', 'applePush')} description={relayLine(SETTINGS_COPY.notifications.rows.applePush.description as string)}
               control={<Switch checked={apple.enabled} disabled={busy || !s.enabled} onChange={(on) => onApple?.(on)} label={rowCopy('notifications', 'applePush').label} hideLabel />} />
           )}
           {push?.enabled && push.notify && onNotify && CHANNEL_EVENTS.filter((c) => c !== 'reminder').map((c) => {
