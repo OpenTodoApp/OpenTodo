@@ -13,6 +13,7 @@ Each row is a design choice the maintainer made, newest first. Read this page be
 
 | Date | Decision | From |
 | --- | --- | --- |
+| 2026-12-30 | On a phone a circle is a coloured card with one line of faces that opens into rows ("B"), and Orbit shows every ring with the faces that fit, a "+3" for the others and the names of a tapped ring under it ("A"). Circles as plain rows and one circle of Orbit at a time were not chosen. A computer keeps both as they were. Settles what `people-list` left open. | `people-on-a-phone` |
 | 2026-12-29 | A person's photo and top picture are changed from two rows at the top of the form that edits them ("A"); the photo takes the initials' place wherever the face is drawn and the top picture replaces the coloured band. One photo blurred on top ("B") and camera buttons on the page ("C") were not chosen. | `person-pictures`, OT-1498 |
 | 2026-12-29 | Habits can be put in a person's own order within a part of the day (Move up/down in the menu, Alt+↑/↓, a drag on the board), personal and synced; habits never moved keep the time-then-title order. Stacks or named groups of habits were not chosen (Factory OT-1484). | `habit-own-order`, #3324 |
 | 2026-12-30 | On a phone a person's page has the face beside the name without the coloured band ("A"); a chosen top picture stays, and so does the band on a wide page. The most frequent actions stand under the name, one Add replaces the + of every group, and a detail is corrected in its place. Keeping the band on a phone ("B") was not chosen. | `person-page` |
