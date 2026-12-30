@@ -11,14 +11,14 @@ A small Manifest V3 extension for Chromium-based browsers and Firefox 128+ that 
 
 ## Two modes
 
-| | Capture screen (default) | Quick save |
+| | Review in OpenTodo (default) | Quick save |
 | --- | --- | --- |
 | Save | Opens `/share?title=…&text=…&url=…` on the server in a popup window | `POST /api/v1/tasks` with the token, then the parse's reminders and tracked time as `ot add --natural` does |
 | Preview | None (the capture screen parses) | Chips from `POST /api/v1/quick-add/parse`, 150 ms after typing stops |
 | Stored | Server address and mode (`storage.sync`) | Also the token, its scope and account name (`storage.local`, never synchronised) |
 | Requests by the extension | None | Only to the server's origin, bearer token, `credentials: 'omit'`, 10 s timeout, an `Idempotency-Key` per popup opening |
 
-Quick save needs a `full` or `admin` token over `https` (or `http://localhost` / `127.0.0.1`) and the optional host permission for the server's origin. A `read` token previews only; an `agent` token is refused. Any failure keeps the text and offers **Open capture screen**.
+Quick save needs a `full` or `admin` token over `https` (or `http://localhost` / `127.0.0.1`) and the optional host permission for the server's origin. A `read` token previews only; an `agent` token is refused. Any failure keeps the text and offers **Review in OpenTodo**.
 
 ## Files
 

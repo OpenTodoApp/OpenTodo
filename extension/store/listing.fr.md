@@ -14,7 +14,7 @@ Notez une tâche sans quitter la page. Cliquez sur le bouton de la barre d’out
 
 Deux façons d’enregistrer, au choix dans les réglages :
 
-- Écran de capture (par défaut) : Enregistrer ouvre l’écran de capture de votre serveur, où vous vérifiez la tâche avant de l’enregistrer. L’extension ne détient aucun jeton et n’envoie rien elle-même.
+- Vérifier dans OpenTodo (par défaut) : Enregistrer ouvre OpenTodo sur votre serveur, où vous vérifiez la tâche avant de l’enregistrer. L’extension ne détient aucun jeton et n’envoie rien elle-même.
 - Enregistrement direct : avec un jeton d’API de votre serveur, Enregistrer crée la tâche aussitôt. Pendant la saisie, la ligne est prévisualisée sous forme de pastilles (date, projet, étiquettes, priorité, rappels) dans la langue de votre compte.
 
 OpenTodo est libre et auto-hébergé. L’extension ne communique qu’avec l’adresse de serveur que vous indiquez ; elle ne collecte rien et n’envoie rien à personne d’autre.

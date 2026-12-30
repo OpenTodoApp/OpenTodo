@@ -2,8 +2,6 @@ import { api, ApiError } from './api'
 import type { AuthStatus, DemoInfo, User } from './types'
 import { t, msg } from './i18n'
 import { formatClock } from './dates'
-import { createStore } from './store'
-import { readString, writeString } from './deviceStorage'
 
 /**
  * Demo instance state (OpenSpec `demo-mode`, `demo-sandboxes`): set from
@@ -36,29 +34,6 @@ export function demoDetailsText(info: Pick<DemoInfo, 'sandboxHours' | 'resetsAt'
     ? t('This demo sandbox is private to you. It is deleted after {idle} hours of inactivity, {max} hours after it was created at the latest, and at the nightly reset at {time}. Don\'t store anything personal.', { idle, max, time: reset })
     : t('This demo sandbox is private to you. It is deleted after {idle} hours of inactivity, {max} hours after it was created at the latest, and at the nightly reset. Don\'t store anything personal.', { idle, max })
 }
-
-// The banner's dismissal (lean-chrome D2): this browser session only, on this device.
-// Nothing is synced or sent; a new session shows the banner again.
-const DISMISS_KEY = 'opentodo.demoBannerDismissed'
-const dismissed = createStore('demoBannerDismissed', readDismissed())
-
-function readDismissed(): boolean {
-  return readString(DISMISS_KEY, 'session') === '1'
-}
-
-/** Hides the banner until the browser session ends. */
-export function dismissBanner(): void {
-  writeString(DISMISS_KEY, '1', 'session') // storage unavailable: hidden for this page load only
-  dismissed.set(true)
-}
-
-/** Re-reads the session's dismissal (a cleared session storage shows the banner again); for tests and a new session. @internal */
-export function reloadBannerDismissed(): void {
-  dismissed.set(readDismissed())
-}
-
-/** Whether the banner was dismissed in this browser session. */
-export const useBannerDismissed = dismissed.use
 
 /** The note shown in place of a control the demo instance refuses. */
 export const DEMO_RESTRICTED_NOTE = msg('Disabled on this demo instance.')

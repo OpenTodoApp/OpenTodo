@@ -2,6 +2,10 @@
 
 The browser extension versions on its own, independently of the app. `make extension` refuses a build whose manifest version is not the first entry here.
 
+## 0.8.2 - 2026-12-30
+
+- The default mode is now called **Review in OpenTodo** (it was "Capture screen", which sounded like taking a screenshot). It works as before: Save opens your server, where you check the task and save it. The popup's fallback button has the same name.
+
 ## 0.8.1 - 2026-12-28
 
 - Settings page: "Check and save token" with an empty token field says "Paste a token first." instead of doing nothing, and saving the server address clears an earlier "Save the server address first."
