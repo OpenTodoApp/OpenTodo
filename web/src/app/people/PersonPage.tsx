@@ -1,6 +1,6 @@
 // A person's page (OpenSpec change people, design D3 and D6, layout B): what is open
 // with them in the centre, who they are in a Details panel beside it. Where there is
-// no room for both, Open and Details switch.
+// no room for both, Open, History and Details switch.
 import { useMemo, useState, type ReactNode } from 'react'
 import { agoWords, inDaysWords } from '../../lib/ago'
 import { formatTime } from '../../lib/calendar'
@@ -40,6 +40,7 @@ import { MergeWith } from './MergePeople'
 import { isPictureURL } from '../../lib/personPictureUrl'
 import { PersonFace, personHue } from './PersonFace'
 import { openPersonEdit, PersonForm } from './PersonForm'
+import { PersonHistory } from './PersonHistory'
 import { PersonTies } from './PersonTies'
 import { WaitingOnThem } from '../../lib/waitingOnThem'
 import { usePersons } from './usePeopleModel'
@@ -274,7 +275,7 @@ function Details({ person, people, around, reminders, onEdit }: CircleProps & { 
 }
 
 export function PersonPage({ person, open = NOTHING, tasks, ...touch }: CircleProps & { person: Person; open?: OpenWith; tasks: readonly Task[] }) {
-  const [side, setSide] = useState<'open' | 'details'>(openCount(open) ? 'open' : 'details')
+  const [side, setSide] = useState<'open' | 'history' | 'details'>(openCount(open) ? 'open' : 'details')
   const [adding, setAdding] = useState<PersonRole | null>(null)
   const [loan, setLoan] = useState<LoanRole | 'either' | null>(null)
   const [editing, setEditing] = useState(false)
@@ -340,14 +341,15 @@ export function PersonPage({ person, open = NOTHING, tasks, ...touch }: CirclePr
         </>} />
       <Face person={person} />
       <Away person={person} />
-      {kept ? <div className="max-w-xl space-y-6 @lg:px-4">{details}<LinkedRefs kind="person" id={person.id} hide={dayTasks} /></div> : <>
-      <SegmentedControl label={t('Show')} value={side} onChange={setSide} className="mb-3 w-full @3xl:hidden" options={[{ id: 'open', label: t('Open'), count: openCount(open) || undefined, name: openTasksWords(openCount(open)) }, { id: 'details', label: t('Details') }]} />
+      {kept ? <div className="max-w-xl space-y-6 @lg:px-4">{details}<PersonHistory person={person} /><LinkedRefs kind="person" id={person.id} hide={dayTasks} /></div> : <>
+      <SegmentedControl label={t('Show')} value={side} onChange={setSide} className="mb-3 w-full @3xl:hidden" options={[{ id: 'open', label: t('Open'), count: openCount(open) || undefined, name: openTasksWords(openCount(open)) }, { id: 'history', label: t('History') }, { id: 'details', label: t('Details') }]} />
       <div className="flex gap-6">
-        <div className={`min-w-0 flex-1 @3xl:block ${side === 'open' ? '' : 'hidden'}`}>
-          <ListReorderContext.Provider value={menu}><WaitingOnThem value={short}><ExceptThem id={person.id}>
+        <div className={`min-w-0 flex-1 @3xl:block ${side === 'details' ? 'hidden' : ''}`}>
+          <div className={`@3xl:block ${side === 'open' ? '' : 'hidden'}`}><ListReorderContext.Provider value={menu}><WaitingOnThem value={short}><ExceptThem id={person.id}>
             <TaskGroups label={t('Open with {name}', { name: person.name })} groups={groups} tasks={tasks} countLabel={openTasksWords} />
-          </ExceptThem></WaitingOnThem></ListReorderContext.Provider>
-          <LinkedRefs kind="person" id={person.id} hide={dayTasks} />
+          </ExceptThem></WaitingOnThem></ListReorderContext.Provider></div>
+          <div className={`@3xl:block ${side === 'history' ? '' : 'hidden'}`}><PersonHistory person={person} part /></div>
+          <div className={`@3xl:block ${side === 'open' ? '' : 'hidden'}`}><LinkedRefs kind="person" id={person.id} hide={dayTasks} /></div>
         </div>
         <aside aria-label={t('Details')} className={`w-full @3xl:block @3xl:w-72 @3xl:shrink-0 @3xl:border-s @3xl:border-soft @3xl:ps-6 ${side === 'details' ? '' : 'hidden'}`}>
           {details}

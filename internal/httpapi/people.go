@@ -35,6 +35,10 @@ func (s *Server) registerPeopleRoutes(mux *routes) {
 	mux.handle("GET /api/v1/people/{id}/ties", signedIn.FullTokens(), s.handlePersonTies)
 	mux.handle("PUT /api/v1/people/{id}/ties/{other}", signedIn.FullTokens(), s.handleTiePeople)
 	mux.handle("DELETE /api/v1/people/{id}/ties/{other}", signedIn.FullTokens(), s.handleUntiePeople)
+	mux.handle("GET /api/v1/people/{id}/history", signedIn.FullTokens(), s.handlePersonHistory)
+	mux.handle("POST /api/v1/people/{id}/history", signedIn.FullTokens(), s.handleNotePersonDay)
+	mux.handle("PATCH /api/v1/people/{id}/history/{line}", signedIn.FullTokens(), s.handlePersonLine)
+	mux.handle("DELETE /api/v1/people/{id}/history/{line}", signedIn.FullTokens(), s.handleDeletePersonLine)
 }
 
 // personNamed refuses to create a person or a circle without a name.
@@ -46,13 +50,16 @@ func personNamed(w http.ResponseWriter, entity string, body map[string]json.RawM
 	return false
 }
 
+// latestDay is the last day that has come somewhere on earth.
+func (s *Server) latestDay() string { return s.now().UTC().Add(14 * time.Hour).Format(time.DateOnly) }
+
 // checkPerson refuses a day in touch that is still ahead everywhere on earth, a
 // rhythm that is no number of days, a place too long, a time zone that is none, and
 // a circle the user does not have. One since deleted may stay in the list: it is
 // ignored.
 func (s *Server) checkPerson(ctx context.Context, uid string, body map[string]json.RawMessage) (string, error) {
 	var on string
-	if json.Unmarshal(body["heard_on"], &on) == nil && on > s.now().UTC().Add(14*time.Hour).Format(time.DateOnly) {
+	if json.Unmarshal(body["heard_on"], &on) == nil && on > s.latestDay() {
 		return "person.heard_on must not be in the future", nil
 	}
 	var died string
@@ -195,6 +202,77 @@ func (s *Server) tiePeople(w http.ResponseWriter, r *http.Request, kind string) 
 	}
 	if s.applyPeople(w, ctx, uid, cs) {
 		s.handlePersonTies(w, r)
+	}
+}
+
+// The days in touch with a person (OpenSpec change people-history, design D4).
+
+func (s *Server) handlePersonHistory(w http.ResponseWriter, r *http.Request) {
+	out, err := s.agentTools.PersonHistory(r.Context(), userFrom(r.Context()).ID, r.PathValue("id"))
+	if err != nil {
+		s.writeAgentError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, out)
+}
+
+// personDay reads a day in touch from a request. How and what are the user's own
+// words, so an encrypted account's server refuses them.
+func (s *Server) personDay(w http.ResponseWriter, r *http.Request) (agenttools.PersonDay, bool) {
+	var in agenttools.PersonDay
+	if err := readJSON(r, &in); err != nil {
+		badBody(w, err)
+		return in, false
+	}
+	if !in.Words() {
+		return in, true
+	}
+	encrypted, err := s.keys().Enabled(r.Context(), userFrom(r.Context()).ID)
+	if err != nil {
+		s.internal(w, err)
+		return in, false
+	}
+	if encrypted {
+		writeError(w, http.StatusConflict, "encryption_enabled", "this account uses end-to-end encryption: give only the day, and say how and what about in the app")
+	}
+	return in, !encrypted
+}
+
+func (s *Server) handleNotePersonDay(w http.ResponseWriter, r *http.Request) {
+	in, ok := s.personDay(w, r)
+	if !ok {
+		return
+	}
+	line, cs, err := s.agentTools.PlanPersonDay(r.Context(), userFrom(r.Context()).ID, r.PathValue("id"), in, s.latestDay())
+	status := http.StatusCreated
+	if len(cs) == 0 {
+		status = http.StatusOK
+	}
+	s.applyPersonLine(w, r, line, cs, err, status)
+}
+
+func (s *Server) handlePersonLine(w http.ResponseWriter, r *http.Request) {
+	if in, ok := s.personDay(w, r); ok {
+		s.changePersonLine(w, r, &in)
+	}
+}
+
+func (s *Server) handleDeletePersonLine(w http.ResponseWriter, r *http.Request) {
+	s.changePersonLine(w, r, nil)
+}
+
+func (s *Server) changePersonLine(w http.ResponseWriter, r *http.Request, in *agenttools.PersonDay) {
+	line, cs, err := s.agentTools.PlanPersonLine(r.Context(), userFrom(r.Context()).ID, r.PathValue("id"), r.PathValue("line"), in, s.latestDay())
+	s.applyPersonLine(w, r, line, cs, err, http.StatusOK)
+}
+
+func (s *Server) applyPersonLine(w http.ResponseWriter, r *http.Request, line persons.Line, cs agenttools.ChangeSet, err error, status int) {
+	if err != nil {
+		s.writeAgentError(w, err)
+		return
+	}
+	if s.applyPeople(w, r.Context(), userFrom(r.Context()).ID, cs) {
+		writeJSON(w, status, line)
 	}
 }
 

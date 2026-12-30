@@ -284,8 +284,8 @@ func either(a, b opsync.Entity, field string) json.RawMessage {
 }
 
 // PlanMerge makes other part of keep: what is kept about them, their tasks and
-// their ties. tasks and ties are the user's; now is the time of the write.
-func (b *Book) PlanMerge(tasks, ties []opsync.Entity, keep, other string, now int64) ([]Write, error) {
+// their ties and the days in touch. tasks, ties and touches are the user's; now is the time of the write.
+func (b *Book) PlanMerge(tasks, ties, touches []opsync.Entity, keep, other string, now int64) ([]Write, error) {
 	mine, theirs := b.byID[keep], b.byID[other]
 	next, err := Merged(mine, theirs)
 	if err != nil {
@@ -322,7 +322,7 @@ func (b *Book) PlanMerge(tasks, ties []opsync.Entity, keep, other string, now in
 			}
 		}
 	}
-	return append(out, b.moveTies(ties, keep, other, now)...), nil
+	return slices.Concat(out, b.moveTies(ties, keep, other, now), moveHistory(mine, theirs, touches, now)), nil
 }
 
 // moveTies gives keep what people are to other; a tie keep already has stays.

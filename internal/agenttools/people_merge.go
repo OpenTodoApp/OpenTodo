@@ -46,7 +46,7 @@ func (r *Registry) planMerge(ctx context.Context, userID string, b *persons.Book
 		return nil, argErr("a person is merged with somebody else")
 	}
 	rows, stored := map[string][]opsync.Entity{}, map[string]opsync.Entity{}
-	for _, entity := range []string{"person_link", "person_tie"} {
+	for _, entity := range []string{"person_link", "person_tie", "person_touch"} {
 		all, err := r.sync.List(ctx, userID, entity, true)
 		if err != nil {
 			return nil, err
@@ -61,7 +61,7 @@ func (r *Registry) planMerge(ctx context.Context, userID string, b *persons.Book
 	if err != nil {
 		return nil, err
 	}
-	writes, err := b.PlanMerge(tasks, rows["person_tie"], keep, other, stamp())
+	writes, err := b.PlanMerge(tasks, rows["person_tie"], rows["person_touch"], keep, other, stamp())
 	if errors.Is(err, persons.ErrTooMuch) {
 		return nil, argErr(err.Error() + ": take something off one of them first")
 	} else if err != nil {

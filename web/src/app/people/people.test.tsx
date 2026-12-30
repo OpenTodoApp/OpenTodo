@@ -7,7 +7,7 @@ import { api, ApiError } from '../../lib/api'
 import { addDaysISO, logicalToday } from '../../lib/dates'
 import { db, useDatabase } from '../../lib/db'
 import { mutate, resetDeviceId } from '../../lib/ops'
-import { archivePerson, addTaskWith, createPerson, tiePeople } from '../../lib/personActions'
+import { archivePerson, addTaskWith, createPerson, removeLine, tiePeople } from '../../lib/personActions'
 import { setPeopleOn } from '../../lib/peoplePrefs'
 import { waysOf } from '../../lib/persons'
 import { setCurrentUserId } from '../../lib/sharing'
@@ -156,6 +156,86 @@ describe('People', () => {
   })
 
   // people-one-design D1
+  // people-history D2
+  it('keeps the days in touch: one tap today, a line opened to say more, another day, and back again', async () => {
+    await setPeopleOn(true)
+    const marta = await add('Marta Ferri')
+    const before = addDaysISO(logicalToday(), -40)
+    await db.people.update(marta.id, { heard_on: before })
+    const r = await render(<PeopleScreen id={marta.id} />)
+    const lines = () => [...r.container.querySelectorAll<HTMLElement>('[data-person-line]')]
+    await waitFor(() => lines().length === 1, 'the day kept from before')
+    await click(r.container.querySelector('[data-person-heard]')!)
+    await waitFor(() => lines().length === 2 && lines()[0].textContent!.includes('Today'), 'today, beside the day before')
+    await click(lines()[0])
+    await click(document.querySelector('[data-line-how] [data-segment="call"]')!)
+    await type(document.querySelector<HTMLTextAreaElement>('[data-line-what]')!, 'The new job starts in March')
+    await click(document.querySelector('[data-line-save]')!)
+    await waitFor(() => lines()[0].textContent!.includes('The new job'), 'what about')
+    expect(lines()[0].querySelector('[aria-label="Phone call"]')).toBeTruthy()
+    expect((await db.personTouches.toArray()).map((x) => [x.on, x.how]).sort()).toEqual([[before, ''], [logicalToday(), 'call']])
+    await click(lines()[0])
+    await click(document.querySelector('[data-line-remove]')!)
+    await waitFor(() => lines().length === 1, 'only the day before')
+    expect((await db.people.get(marta.id))!.heard_on).toBe(before)
+    await r.unmount()
+  })
+
+  // people-history D3
+  it('asks after a meeting whether they met, notes it only when told, and asks no more', async () => {
+    await setPeopleOn(true)
+    const [marta, teo] = [await add('Marta'), await add('Teo')]
+    const day = addDaysISO(logicalToday(), -1)
+    await db.calendarSubscriptions.put({ id: 's', name: 'Work', color: '', enabled: true, lastSuccessAt: 1 })
+    const over = (id: string, patch: Partial<CalendarEvent> = {}) => meeting(id, { start: { date: day, time: '10:00' }, end: { date: day, time: '11:00' }, ...patch })
+    const old = addDaysISO(logicalToday(), -3)
+    await db.calendarEvents.bulkPut([
+      over('Lunch with Marta'), over('Walk with Teo'), over('Budget'),
+      over('Marta is away', { allDay: true, start: { date: day }, end: { date: logicalToday() } }),
+      over('Marta last week', { start: { date: old, time: '10:00' }, end: { date: old, time: '11:00' } }),
+    ])
+    const r = await render(<TodayPeople today={logicalToday()} />)
+    const asked = () => [...r.container.querySelectorAll<HTMLElement>('[data-today-over]')]
+    await waitFor(() => asked().length === 2, 'two meetings')
+    expect(await db.personTouches.count()).toBe(0)
+    const of = (id: string) => asked().find((x) => x.dataset.todayOver === id)!
+    await click(of('Walk with Teo').querySelector('[data-today-not-met]')!)
+    await waitFor(() => asked().length === 1, 'Teo let go')
+    expect((await db.people.get(teo.id))!.heard_on ?? null).toBeNull()
+    await click(of('Lunch with Marta').querySelector('[data-today-met]')!)
+    await waitFor(() => asked().length === 0, 'nothing left to ask')
+    expect((await db.people.get(marta.id))!.heard_on).toBe(day)
+    const rows = (await db.personTouches.toArray()).filter((x) => !x.deleted_at)
+    expect(rows.map((x) => [x.person_id, x.on, x.how, x.what])).toEqual([[marta.id, day, 'met', 'Lunch with Marta']])
+    // Taken away again, it is still not asked about.
+    await removeLine((await db.people.get(marta.id))!, rows[0].id)
+    await waitFor(async () => !(await db.people.get(marta.id))!.heard_on, 'the line gone')
+    expect(asked()).toHaveLength(0)
+    await r.unmount()
+  })
+
+  it('notes a meeting of three only for who was there, as one step of undo', async () => {
+    await setPeopleOn(true)
+    const [marta, teo] = [await add('Marta'), await add('Teo')]
+    const day = addDaysISO(logicalToday(), -1)
+    await db.calendarSubscriptions.put({ id: 's', name: 'Work', color: '', enabled: true, lastSuccessAt: 1 })
+    await db.calendarEvents.put(meeting('Dinner with Marta and Teo', { start: { date: day, time: '19:00' }, end: { date: day, time: '22:00' } }))
+    const r = await render(<TodayPeople today={logicalToday()} />)
+    const name = () => r.container.querySelector<HTMLElement>('[data-today-over] button[aria-haspopup]')
+    await waitFor(() => !!name(), 'the dinner')
+    await click(name()!)
+    const boxes = [...document.querySelectorAll<HTMLInputElement>('[data-testid="line-form"] input[type="checkbox"]')]
+    expect(boxes).toHaveLength(2)
+    await click(boxes[1])
+    await click(document.querySelector('[data-line-save]')!)
+    await waitFor(async () => (await db.personTouches.count()) === 1, 'one line')
+    const met = (await db.personTouches.toArray())[0].person_id
+    expect([marta.id, teo.id]).toContain(met)
+    // Teo is still asked about, alone.
+    await waitFor(() => !!name(), 'the other')
+    await r.unmount()
+  })
+
   it('opens on what is kept where nothing is open, and says the short of it under the name', async () => {
     await setPeopleOn(true)
     const okafor = await add('Dr Okafor')

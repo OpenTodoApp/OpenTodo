@@ -2275,7 +2275,7 @@
     },
     {
       "name": "people heard",
-      "summary": "note that you heard from a person, today unless --on",
+      "summary": "note that you were in touch with a person, today unless --on, and maybe how and what about",
       "args": [
         {
           "name": "ref",
@@ -2288,6 +2288,16 @@
           "name": "on",
           "type": "string",
           "description": "the day: YYYY-MM-DD, today, yesterday or a weekday"
+        },
+        {
+          "name": "how",
+          "type": "string",
+          "description": "met, call or message"
+        },
+        {
+          "name": "about",
+          "type": "string",
+          "description": "what it was about, in one line"
         }
       ],
       "writes": true,
@@ -6439,6 +6449,36 @@
             "type": "object"
           },
           "description": "what other people are to them; see person_ties"
+        },
+        "history": {
+          "type": "array",
+          "description": "the days you were in touch, the newest first",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "on",
+              "how",
+              "what"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "on": {
+                "type": "string",
+                "description": "YYYY-MM-DD"
+              },
+              "how": {
+                "type": "string",
+                "description": "met, call, message or empty; empty on an encrypted account"
+              },
+              "what": {
+                "type": "string",
+                "description": "what it was about; (encrypted) on an encrypted account"
+              }
+            }
+          }
         }
       }
     },
