@@ -7,7 +7,7 @@ import { parseClock } from '../lib/dates'
 import { useDateTimeFormat } from './DateTimePrefsProvider'
 import { dayPartsOn } from '../lib/dayParts'
 import { timeSectorsOn } from '../lib/sectorNames'
-import { energyLevelsOn } from '../lib/energy'
+import { energyLevelsOn, ownEnergy } from '../lib/energy'
 import { useMembershipMap, useUserPrefsRow } from '../lib/localData'
 import { createLabel, LabelExistsError } from '../lib/labels'
 import {
@@ -137,6 +137,7 @@ export function useParseContext(settings: QuickAddSettings, projects: readonly P
   const dayParts = dayPartsOn(prefs)
   // The `~deep` tokens only while the account offers energy (task-energy D3).
   const energy = energyLevelsOn(prefs)
+  const energyOwn = ownEnergy()
   // Sector phrases only while the account uses time sectors (time-sectors D8).
   const sectors = timeSectorsOn(prefs)
   // Links need an author for their attachment: before the first sign-in they stay text (quick-add-links D2).
@@ -155,7 +156,7 @@ export function useParseContext(settings: QuickAddSettings, projects: readonly P
       // A spoken "label urgent" names one of these (quick-add-spoken-tokens).
       labels,
       dayParts,
-      energy,
+      energy, energyOwn,
       sectors,
       // A link typed or pasted becomes a link attachment (quick-add-links).
       links: signedIn,
@@ -168,7 +169,7 @@ export function useParseContext(settings: QuickAddSettings, projects: readonly P
       // "Keep dates in the title" (#3432): the due date's words stay in the title.
       ...(settings.keepDates ? { keepDates: true } : {}),
     }
-  }, [settings, projects, labels, dtPrefs, resolved, dayParts, energy, sectors, signedIn, projectId, members, persons, day])
+  }, [settings, projects, labels, dtPrefs, resolved, dayParts, energy, energyOwn, sectors, signedIn, projectId, members, persons, day])
 }
 
 /**

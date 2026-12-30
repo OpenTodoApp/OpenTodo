@@ -101,6 +101,10 @@ func TestCaldavEnergy(t *testing.T) {
 	if task["energy"] != "low" || !strings.Contains(task["ical_extra"].(string), "X-OPENTODO-ENERGY:HIGH") {
 		t.Fatalf("unknown value: %v", task)
 	}
+	c.must("PUT", c.cal("inbox")+"t1.ics", vtodoBody("t1", "SUMMARY:Sort", "X-OPENTODO-ENERGY:MINIMAL"), 204)
+	if task := e.task("t1"); task["energy"] != "minimal" {
+		t.Fatalf("minimal: %v", task)
+	}
 	c.must("PUT", c.cal("inbox")+"t1.ics", vtodoBody("t1", "SUMMARY:Sort"), 204)
 	if task := e.task("t1"); task["energy"] != nil {
 		t.Fatalf("without the property: %v", task)
@@ -127,4 +131,28 @@ func TestQuickAddParseEnergy(t *testing.T) {
 	if strings.Join(chips, ",") != "energy:Energie: niedrig" {
 		t.Fatalf("chips %v", chips)
 	}
+}
+
+// TestQuickAddParseOwnEnergy (OpenSpec change own-energy-level, D3): the
+// person's name for the level below Low reads as minimal; a name encrypted end
+// to end matches nothing, and `~minimal` still does.
+func TestQuickAddParseOwnEnergy(t *testing.T) {
+	e := ownerEnv(t)
+	e.syncOps("devA", rop("en", "user_prefs", "me", "energy", "on", 1), rop("eo", "user_prefs", "me", "energy_own", "Sick day", 2))
+	c := e.bearerClient()
+	auth := bearer(e.token("full"))
+	parse := func(line, title string, energy any) {
+		t.Helper()
+		resp, out := c.do("POST", parsePath, parseBody(line), auth...)
+		c.mustStatus(resp, 200, out)
+		if got := out["fields"].(map[string]any)["energy"]; out["title"] != title || got != energy {
+			t.Fatalf("%q: title %v, energy %v; want %q, %v", line, out["title"], got, title, energy)
+		}
+	}
+	parse("Drink water ~sick", "Drink water", "minimal")
+	parse("Drink water ~minimal", "Drink water", "minimal")
+	e.syncOps("devA", rop("ex", "user_prefs", "me", "energy_own", "enc:v1:"+strings.Repeat("A", 60), 3))
+	parse("Drink water ~sick", "Drink water ~sick", nil)
+	parse("Drink water ~enc", "Drink water ~enc", nil)
+	parse("Drink water ~minimal", "Drink water", "minimal")
 }

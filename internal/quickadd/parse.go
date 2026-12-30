@@ -30,6 +30,9 @@ type Context struct {
 	// Energy reads the `~deep` tokens (OpenSpec change task-energy, D4): the
 	// account's Energy levels preference.
 	Energy bool `json:"energy,omitempty"`
+	// EnergyOwn is the person's name for the level below Low (own-energy-level
+	// D3): with Energy, `~name` or a prefix of it reads as minimal.
+	EnergyOwn string `json:"energyOwn,omitempty"`
 	// Sectors reads the time sector phrases (OpenSpec change time-sectors, D8):
 	// the account's Time sectors switch.
 	Sectors bool `json:"sectors,omitempty"`
@@ -70,7 +73,7 @@ type Result struct {
 	ProjectID string   `json:"projectId,omitempty"`
 	Labels    []string `json:"labels"`
 	Priority  int      `json:"priority,omitempty"`
-	// Energy is "deep", "medium" or "low" from a `~` token, the last one on
+	// Energy is "deep", "medium", "low" or "minimal" from a `~` token, the last one on
 	// the line (task-energy D4).
 	Energy          string `json:"energy,omitempty"`
 	EstimateMinutes int    `json:"estimateMinutes,omitempty"`
@@ -310,7 +313,7 @@ func (p *parser) attribute(i int) (int, bool) {
 		return i + 1, true
 	}
 	if p.ctx.Energy {
-		if e := matchEnergy(t.text); e != "" {
+		if e := matchEnergy(t.text, p.ctx.EnergyOwn); e != "" {
 			p.energies = append(p.energies, found{e, one, true})
 			return i + 1, true
 		}

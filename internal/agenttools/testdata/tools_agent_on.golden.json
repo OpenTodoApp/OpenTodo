@@ -1695,11 +1695,12 @@
                   "type": "object"
                 },
                 "energy": {
-                  "description": "The energy the task asks for: deep (focused work), medium or low (routine); null for none.",
+                  "description": "The energy the task asks for: deep (focused work), medium, low (routine) or minimal (below low: the bare minimum); null for none.",
                   "enum": [
                     "deep",
                     "medium",
                     "low",
+                    "minimal",
                     null
                   ],
                   "type": [
@@ -2021,11 +2022,12 @@
                   "type": "string"
                 },
                 "energy": {
-                  "description": "The energy the task asks for: deep (focused work), medium or low (routine); null for none.",
+                  "description": "The energy the task asks for: deep (focused work), medium, low (routine) or minimal (below low: the bare minimum); null for none.",
                   "enum": [
                     "deep",
                     "medium",
                     "low",
+                    "minimal",
                     null
                   ],
                   "type": [

@@ -4184,6 +4184,283 @@
    }
   },
   {
+   "name": "Own energy level: its stored word, unnamed",
+   "line": "Rest ~minimal",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-work",
+      "name": "Work"
+     }
+    ],
+    "energy": true
+   },
+   "expect": {
+    "title": "Rest",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "energy": "minimal"
+   }
+  },
+  {
+   "name": "Own energy level: its name",
+   "line": "Rest ~plague",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-work",
+      "name": "Work"
+     }
+    ],
+    "energy": true,
+    "energyOwn": "Plague"
+   },
+   "expect": {
+    "title": "Rest",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "energy": "minimal"
+   }
+  },
+  {
+   "name": "Own energy level: a prefix of its name",
+   "line": "Rest ~PLA,",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-work",
+      "name": "Work"
+     }
+    ],
+    "energy": true,
+    "energyOwn": "Plague"
+   },
+   "expect": {
+    "title": "Rest",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "energy": "minimal"
+   }
+  },
+  {
+   "name": "Own energy level: accents, spaces and case are folded",
+   "line": "Rest ~survievide",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-work",
+      "name": "Work"
+     }
+    ],
+    "energy": true,
+    "energyOwn": "Survie vidé"
+   },
+   "expect": {
+    "title": "Rest",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "energy": "minimal"
+   }
+  },
+  {
+   "name": "Own energy level: a name in another script",
+   "line": "Rest ~болезнь",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-work",
+      "name": "Work"
+     }
+    ],
+    "energy": true,
+    "energyOwn": "Болезнь"
+   },
+   "expect": {
+    "title": "Rest",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "energy": "minimal"
+   }
+  },
+  {
+   "name": "Own energy level: the fixed levels come first",
+   "line": "Rest ~me",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-work",
+      "name": "Work"
+     }
+    ],
+    "energy": true,
+    "energyOwn": "Me time"
+   },
+   "expect": {
+    "title": "Rest",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "energy": "medium"
+   }
+  },
+  {
+   "name": "Own energy level: another word stays text",
+   "line": "Rest ~plagues",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-work",
+      "name": "Work"
+     }
+    ],
+    "energy": true,
+    "energyOwn": "Plague"
+   },
+   "expect": {
+    "title": "Rest ~plagues",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "energy": ""
+   }
+  },
+  {
+   "name": "Own energy level: a number stays text",
+   "line": "Rest ~6",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-work",
+      "name": "Work"
+     }
+    ],
+    "energy": true,
+    "energyOwn": "Plague"
+   },
+   "expect": {
+    "title": "Rest ~6",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "energy": ""
+   }
+  },
+  {
+   "name": "Own energy level: only while energy is on",
+   "line": "Rest ~plague",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": [
+     {
+      "id": "p-work",
+      "name": "Work"
+     }
+    ],
+    "energyOwn": "Plague"
+   },
+   "expect": {
+    "title": "Rest ~plague",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "energy": ""
+   }
+  },
+  {
    "name": "Energy: prefix and German",
    "line": "Rechnungen ablegen ~L",
    "ctx": {

@@ -456,6 +456,7 @@
       "deadline_dates",
       "density",
       "energy",
+      "energy_own",
       "favourites",
       "first_run",
       "focus_alert",
@@ -711,6 +712,7 @@
     "user_prefs": [
       "app_link_schemes",
       "billing_snippets",
+      "energy_own",
       "priority_name_1",
       "priority_name_2",
       "priority_name_3",
