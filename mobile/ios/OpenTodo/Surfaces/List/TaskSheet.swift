@@ -338,13 +338,15 @@ struct TaskSheetView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityAddTraits(.isHeader)
             } else {
-                TextField(s.words.title, text: Binding(get: { title ?? s.title }, set: { title = $0 }), axis: .vertical)
-                    .kitFont(Tokens.TypeScale.h2).foregroundColor(kit.color("textStrong"))
-                    .lineLimit(1...4)
-                    .focused($focused)
-                    .submitLabel(.done)
-                    .onSubmit { commit() }
-                    .accessibilityLabel(s.words.title)
+                SizedField(text: title ?? s.title, step: Tokens.TypeScale.h2, lines: 4) {
+                    TextField(s.words.title, text: Binding(get: { title ?? s.title }, set: { title = $0 }), axis: .vertical)
+                        .kitFont(Tokens.TypeScale.h2).foregroundColor(kit.color("textStrong"))
+                        .lineLimit(4)
+                        .focused($focused)
+                        .submitLabel(.done)
+                        .onSubmit { commit() }
+                        .accessibilityLabel(s.words.title)
+                }
                 if focused {
                     KitTextButton(label: s.words.done) { commit() }
                 }
@@ -536,11 +538,13 @@ struct TaskPageView: View {
                            enabled: p.readOnly != true) { _ in surface.toggleDone() }
                 .frame(height: 36)
             if surface.editable {
-                TextField(p.words.title, text: Binding(get: { title ?? p.title }, set: { title = $0 }), axis: .vertical)
-                    .kitFont(Tokens.TypeScale.h1).foregroundColor(kit.color("textStrong"))
-                    .lineLimit(1...6)
-                    .focused($field, equals: .title)
-                    .accessibilityLabel(p.words.title)
+                SizedField(text: title ?? p.title, step: Tokens.TypeScale.h1, lines: 6) {
+                    TextField(p.words.title, text: Binding(get: { title ?? p.title }, set: { title = $0 }), axis: .vertical)
+                        .kitFont(Tokens.TypeScale.h1).foregroundColor(kit.color("textStrong"))
+                        .lineLimit(6)
+                        .focused($field, equals: .title)
+                        .accessibilityLabel(p.words.title)
+                }
             } else {
                 Text(p.title).kitFont(Tokens.TypeScale.h1).foregroundColor(kit.color(p.done ? "muted" : "textStrong"))
                     .strikethrough(p.done)
@@ -554,18 +558,14 @@ struct TaskPageView: View {
     @ViewBuilder
     private func notesPart(_ p: ShellTaskPage) -> some View {
         if surface.editable && p.notesNative {
-            ZStack(alignment: .topLeading) {
-                if (notes ?? p.notes).isEmpty {
-                    Text(p.words.notes).kitFont(Tokens.TypeScale.prose).foregroundColor(kit.color("faint")).padding(.top, 8).padding(.leading, 5)
-                        .accessibilityHidden(true)
-                }
-                TextEditor(text: Binding(get: { notes ?? p.notes }, set: { notes = $0 }))
+            SizedField(text: notes ?? p.notes, step: Tokens.TypeScale.prose, minHeight: 66) {
+                TextField("", text: Binding(get: { notes ?? p.notes }, set: { notes = $0 }),
+                          prompt: Text(p.words.notes).foregroundColor(kit.color("faint")), axis: .vertical)
                     .kitFont(Tokens.TypeScale.prose).foregroundColor(kit.color("text"))
-                    .scrollContentBackground(.hidden)
-                    .frame(minHeight: 72)
                     .focused($field, equals: .notes)
                     .accessibilityLabel(p.words.notes)
             }
+            .padding(.vertical, 8)
         } else if !p.notes.isEmpty {
             Button { surface.notesOnWeb() } label: {
                 Text(p.notes).kitFont(Tokens.TypeScale.prose).foregroundColor(kit.color("text"))
@@ -715,6 +715,28 @@ struct TaskPageView: View {
             .background(RoundedRectangle(cornerRadius: Tokens.Radius.surface).fill(kit.color("surface")))
             .overlay(RoundedRectangle(cornerRadius: Tokens.Radius.surface).stroke(kit.color("borderSoft"), lineWidth: 1))
         }
+    }
+}
+
+/// A multi-line field sized by its text, never by the room a layout offers (rented-Mac defect tour,
+/// #9 and #14): an `axis: .vertical` field took every line it could while the quick sheet grew or a
+/// row's menu was open, which left a blank band under the title and moved the task page. A hidden
+/// copy of the text gives the height; the field draws over it.
+struct SizedField<Field: View>: View {
+    let text: String
+    let step: TypeStep
+    var lines: Int?
+    var minHeight: CGFloat = 0
+    @ViewBuilder let field: () -> Field
+
+    var body: some View {
+        // A trailing line break still takes its line, as it does in the field.
+        Text(text.isEmpty || text.hasSuffix("\n") ? text + " " : text)
+            .kitFont(step)
+            .lineLimit(lines)
+            .frame(maxWidth: .infinity, minHeight: minHeight, alignment: .topLeading)
+            .hidden()
+            .overlay(alignment: .topLeading) { field() }
     }
 }
 #endif
