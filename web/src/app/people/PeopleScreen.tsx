@@ -143,14 +143,14 @@ export default function PeopleScreen({ id }: { id?: string }) {
         <div className="mb-5 flex min-h-9 flex-wrap items-center justify-between gap-3">
           <SegmentedControl fill label={t('Show')} value={view} onChange={setPeopleView} className="w-full sm:w-fit" data-people-view
             options={[{ id: 'all', label: t('Everyone') }, { id: 'circles', label: t('Circles') }, { id: 'orbit', label: t('Orbit') }, { id: 'places', label: t('Places') }]} />
-          {view === 'orbit' && <OrbitCircle people={model.people} circles={touch.circles} value={circle} onChange={setCircle} />}
+          {view === 'orbit' && desktop && <OrbitCircle people={model.people} circles={touch.circles} value={circle} onChange={setCircle} />}
         </div>
       )}
       {model.people.length > 0 && view === 'circles' ? (
         <Circles people={model.people} around={around} due={due} onEdit={(circle) => setCircleForm({ circle })} />
       ) : model.people.length > 0 && view === 'orbit' ? (
-        <Orbit people={model.people} circles={touch.circles} circle={circle} today={today} onNewCircle={() => setCircleForm({ circle: null })} />
-      ) : model.people.length > 0 && view === 'places' ? <Places people={model.people} /> : everyone}
+        <Orbit people={model.people} circle={circle} listed={listed} onCircle={setCircle} onNewCircle={() => setCircleForm({ circle: null })} />
+      ) : model.people.length > 0 && view === 'places' ? <Places people={model.people} listed={listed} /> : everyone}
       {adding && <PersonForm people={model.people} onClose={() => setPersonForm(false)} />}
       {circleForm && <CircleForm circle={circleForm.circle} around={around} people={model.people} onClose={() => setCircleForm(null)} />}
       {importing && <ImportPeople people={model.everybody} onClose={() => setImporting(false)} />}
