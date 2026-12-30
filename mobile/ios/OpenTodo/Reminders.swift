@@ -17,8 +17,8 @@ import SwiftUI
 final class Reminders {
     static let shared = Reminders()
 
-    nonisolated static let identifierPrefix = "opentodo.reminder."
-    static let categoryIdentifier = "opentodo.reminder"
+    nonisolated static let identifierPrefix = DueReminders.identifierPrefix
+    static let categoryIdentifier = DueReminders.categoryIdentifier
     /// The bridge capability of `withdrawReminders` (ios-withdraw-reminders D6).
     nonisolated static let withdrawCapability = "withdraw-reminders"
     /// iOS keeps at most 64 pending notifications per app.
@@ -147,12 +147,13 @@ final class Reminders {
             Self.showBadge()
         }
         registerCategory()
+        ApplePush.shared.follow(silent: chosen.allSatisfy(\.silent))
         // Urgent reminders still ahead ring as alarms where AlarmKit is there and allowed; the
         // rest, and an urgent one that could not be armed, are notifications.
         let armed = await AlarmScheduler.replace(Alarms.candidates(chosen), interactive: interactive)
         // What already showed, and when: a late reminder handed over again must not alert twice,
         // but the same reminder snoozed to a later time must (Android's `wasShown`, same minute).
-        let delivered = await center.deliveredNotifications().map { ($0.request.identifier, $0.date) }
+        let delivered = await center.deliveredNotifications().map { (DueReminders.reminder(of: $0.request), $0.date) }
         for reminder in chosen where !armed.contains(reminder.id) {
             let content = UNMutableNotificationContent()
             content.title = reminder.title ?? String(localized: "OpenTodo reminder")
@@ -204,8 +205,10 @@ final class Reminders {
         let withdrawals = Contract.decodeEach(ShellReminderWithdrawal.self, from: json)
         guard !withdrawals.isEmpty else { return }
         let center = UNUserNotificationCenter.current()
-        let delivered = await center.deliveredNotifications().map { (identifier: $0.request.identifier, date: $0.date) }
-        let gone = Self.withdrawn(withdrawals, delivered: delivered)
+        // One that came through the relay has Apple's identifier, so it goes by the reminder it carries.
+        let gone = await center.deliveredNotifications().map(DueReminders.shown)
+            .filter { !Self.withdrawn(withdrawals, delivered: [(identifier: $0.reminder, date: $0.date)]).isEmpty }
+            .map(\.identifier)
         if !gone.isEmpty { center.removeDeliveredNotifications(withIdentifiers: gone) }
         AlarmScheduler.stop(withdrawals)
     }
@@ -213,8 +216,7 @@ final class Reminders {
     /// Only the visible app calls this (`BridgeHost`), so it may ask.
     func test() async -> Bool {
         let center = UNUserNotificationCenter.current()
-        guard await requestAuthorization(center) else { return false }
-        Self.showBadge()
+        guard await authorize() else { return false }
         registerCategory()
         let content = UNMutableNotificationContent()
         content.title = String(localized: "OpenTodo reminder")
@@ -242,13 +244,22 @@ final class Reminders {
         UNUserNotificationCenter.current().removeAllDeliveredNotifications()
     }
 
-    private func requestAuthorization(_ center: UNUserNotificationCenter) async -> Bool {
-        let settings = await center.notificationSettings()
-        switch settings.authorizationStatus {
+    /// Whether notifications are allowed. Asks nothing.
+    func authorized() async -> Bool {
+        switch await UNUserNotificationCenter.current().notificationSettings().authorizationStatus {
         case .authorized, .provisional, .ephemeral: return true
-        case .denied: return false
-        default: return (try? await center.requestAuthorization(options: [.alert, .sound, .badge])) ?? false
+        default: return false
         }
+    }
+
+    /// Asks for the permission when iOS has not yet; it never asks twice. The badge waited for the answer.
+    func authorize() async -> Bool {
+        if !(await authorized()) {
+            let granted = (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])) ?? false
+            guard granted else { return false }
+        }
+        Self.showBadge()
+        return true
     }
 
     private func removeScheduled() async {
