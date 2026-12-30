@@ -10,13 +10,13 @@ import { showUndoToast } from '../bulk/toastStore'
 import { DateField } from '../datetime/DateField'
 import { ROLE_LABEL } from './words'
 
-export type LoanRole = 'lent' | 'borrowed'
+type LoanRole = 'lent' | 'borrowed'
 
 /** Room for the person's name in the task's title. */
 const MAX_WHAT = 200
 
-export function LoanForm({ person, way, onClose }: { person: Person; /** Which way it went, when that is known. */ way: LoanRole | 'either'; onClose: () => void }) {
-  const [role, setRole] = useState<LoanRole>(way === 'either' ? 'lent' : way)
+export function LoanForm({ person, onClose }: { person: Person; onClose: () => void }) {
+  const [role, setRole] = useState<LoanRole>('lent')
   const [what, setWhat] = useState('')
   const [back, setBack] = useState<string | null>(null)
   const submit = (e: FormEvent) => {
@@ -28,8 +28,8 @@ export function LoanForm({ person, way, onClose }: { person: Person; /** Which w
   return (
     <Dialog title={role === 'lent' ? t('Lent to {name}', { name: person.name }) : t('Borrowed from {name}', { name: person.name })} placement="sheet" onClose={onClose} testId="loan-form">
       <form className="space-y-4" onSubmit={submit} noValidate>
-        {way === 'either' && <SegmentedControl label={t('Lent or borrowed')} value={role} onChange={setRole} className="w-full" data-loan-role
-          options={[{ id: 'lent', label: ROLE_LABEL.lent() }, { id: 'borrowed', label: ROLE_LABEL.borrowed() }]} />}
+        <SegmentedControl label={t('Lent or borrowed')} value={role} onChange={setRole} className="w-full" data-loan-role
+          options={[{ id: 'lent', label: ROLE_LABEL.lent() }, { id: 'borrowed', label: ROLE_LABEL.borrowed() }]} />
         <Field label={t('What')}><Input autoFocus value={what} maxLength={MAX_WHAT} onChange={(e) => setWhat(e.target.value)} data-loan-what /></Field>
         <DateField label={t('Back by')} value={back} onChange={setBack} placeholder={t('No date')} />
         <DialogFooter>

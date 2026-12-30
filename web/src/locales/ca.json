@@ -8947,5 +8947,7 @@
   "Order by: {name}": "Ordena per: {name}",
   "Pause {name}": "Posa en pausa {name}",
   "Pause…": "Pausa…",
-  "Swipe right after being in touch. Hold for more.": "Llisca a la dreta quan hàgiu parlat. Mantén premut per a més opcions."
+  "Swipe right after being in touch. Hold for more.": "Llisca a la dreta quan hàgiu parlat. Mantén premut per a més opcions.",
+  "A day in touch…": "Un dia en contacte…",
+  "No days in touch yet.": "Encara no hi ha dies en contacte."
 }

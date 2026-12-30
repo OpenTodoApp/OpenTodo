@@ -8947,5 +8947,7 @@
   "Order by: {name}": "Sortér efter: {name}",
   "Pause {name}": "Sæt {name} på pause",
   "Pause…": "Pause…",
-  "Swipe right after being in touch. Hold for more.": "Stryg til højre, når I har haft kontakt. Hold nede for mere."
+  "Swipe right after being in touch. Hold for more.": "Stryg til højre, når I har haft kontakt. Hold nede for mere.",
+  "A day in touch…": "En dag i kontakt…",
+  "No days in touch yet.": "Ingen dage i kontakt endnu."
 }

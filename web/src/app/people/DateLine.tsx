@@ -24,7 +24,7 @@ export function DiedLine({ died, onChange }: { died: string; onChange: (next: st
     setAt(next)
     onChange(next.day || next.month ? `${next.year}-${two(next.month)}-${two(next.day)}` : next.year || 'yes')
   }
-  const day = <Input key="day" aria-label={t('Day')} placeholder={t('Day')} inputMode="numeric" value={at.day} maxLength={2} onChange={(e) => set({ day: e.target.value.replace(/\D/g, '') })} className="w-16 shrink-0" />
+  const day = <Input key="day" aria-label={t('Day')} placeholder={t('Day')} inputMode="numeric" value={at.day} maxLength={2} onChange={(e) => set({ day: e.target.value.replace(/\D/g, '') })} className="w-16 shrink-0 @max-xs:w-13" />
   const month = (
     <Select key="month" aria-label={t('Month')} value={at.month} onChange={(e) => set({ month: e.target.value })} className="min-w-0 flex-1">
       <option value="">{t('Month')}</option>
@@ -37,9 +37,9 @@ export function DiedLine({ died, onChange }: { died: string; onChange: (next: st
         <span className="min-w-0 flex-1 text-body text-default">{t('Died')}</span>
         <IconButton icon="x" size="sm" label={t('Remove {name}', { name: t('Died') })} onClick={() => onChange('')} />
       </div>
-      <div className="mt-1.5 flex items-center gap-2 pe-10 max-md:pe-13">
+      <div className="mt-1.5 flex items-center gap-2 pe-10 max-md:pe-13 @max-xs:gap-1.5 @max-xs:pe-0">
         {currentDateTime().order === 'DM' ? [day, month] : [month, day]}
-        <Input autoFocus={died === 'yes'} aria-label={t('Year')} placeholder={t('Year')} inputMode="numeric" value={at.year} maxLength={4} onChange={(e) => set({ year: e.target.value.replace(/\D/g, '') })} className="w-20 shrink-0" data-died-year />
+        <Input autoFocus={died === 'yes'} aria-label={t('Year')} placeholder={t('Year')} inputMode="numeric" value={at.year} maxLength={4} onChange={(e) => set({ year: e.target.value.replace(/\D/g, '') })} className="w-20 shrink-0 @max-xs:w-16" data-died-year />
       </div>
     </div>
   )
@@ -58,7 +58,7 @@ export function DateLine({ date, onChange, onRemove }: { date: PersonDate; onCha
     onChange({ ...date, date: next.day && `${next.year || '-'}-${two(next.month)}-${two(next.day)}` })
   }
   const name = date.kind === 'birthday' ? t('Birthday') : date.label
-  const day = <Input key="day" aria-label={t('Day')} placeholder={t('Day')} inputMode="numeric" value={at.day} maxLength={2} onChange={(e) => set({ day: e.target.value.replace(/\D/g, '') })} className="w-16 shrink-0" data-date-day />
+  const day = <Input key="day" aria-label={t('Day')} placeholder={t('Day')} inputMode="numeric" value={at.day} maxLength={2} onChange={(e) => set({ day: e.target.value.replace(/\D/g, '') })} className="w-16 shrink-0 @max-xs:w-13" data-date-day />
   const month = (
     <Select key="month" aria-label={t('Month')} value={at.month} onChange={(e) => set({ month: e.target.value })} className="min-w-0 flex-1" data-date-month>
       {Array.from({ length: 12 }, (_, i) => <option key={i} value={i + 1}>{monthName(`2000-${two(String(i + 1))}-01`)}</option>)}
@@ -73,9 +73,9 @@ export function DateLine({ date, onChange, onRemove }: { date: PersonDate; onCha
           : <Input autoFocus={!date.label} aria-label={t('What the day is')} placeholder={t('What the day is')} value={date.label} maxLength={MAX_WAY_LABEL} onChange={(e) => onChange({ ...date, label: e.target.value })} className="min-w-0 flex-1" data-date-label />}
         <IconButton icon="x" size="sm" label={t('Remove {name}', { name: name || t('Another date') })} onClick={onRemove} />
       </div>
-      <div className="mt-1.5 flex items-center gap-2 pe-10 max-md:pe-13">
+      <div className="mt-1.5 flex items-center gap-2 pe-10 max-md:pe-13 @max-xs:gap-1.5 @max-xs:pe-0">
         {currentDateTime().order === 'DM' ? [day, month] : [month, day]}
-        <Input aria-label={t('Year')} placeholder={t('Year')} inputMode="numeric" value={at.year} maxLength={4} onFocus={() => setTyping(true)} onBlur={() => setTyping(false)} onChange={(e) => set({ year: e.target.value.replace(/\D/g, '') })} className="w-20 shrink-0" data-date-year />
+        <Input aria-label={t('Year')} placeholder={t('Year')} inputMode="numeric" value={at.year} maxLength={4} onFocus={() => setTyping(true)} onBlur={() => setTyping(false)} onChange={(e) => set({ year: e.target.value.replace(/\D/g, '') })} className="w-20 shrink-0 @max-xs:w-16" data-date-year />
       </div>
       {wrong && <ErrorText>{readDay(date.date) ? t('Say what the day is.') : t('There is no such day.')}</ErrorText>}
     </div>

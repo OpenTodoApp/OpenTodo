@@ -396,6 +396,9 @@
   "A dashboard cannot be shown in display mode. Open one of its views instead.": [
     "web/src/app/display/DisplayScreen.tsx"
   ],
+  "A day in touch…": [
+    "web/src/app/people/PersonPage.tsx"
+  ],
   "A day of the week": [
     "web/src/app/filter/ConditionEditor.tsx"
   ],
@@ -1102,6 +1105,7 @@
     "web/src/app/AppLinksSettings.tsx",
     "web/src/app/FastestCapture.tsx",
     "web/src/app/PlanView.tsx",
+    "web/src/app/TabBar.tsx",
     "web/src/app/WorkspaceMembers.tsx",
     "web/src/app/YourAppsSettings.tsx",
     "web/src/app/assistant/MemorySettings.tsx",
@@ -1113,7 +1117,7 @@
     "web/src/app/palette/modes.ts",
     "web/src/app/people/LoanForm.tsx",
     "web/src/app/people/PersonForm.tsx",
-    "web/src/app/people/PersonHistory.tsx",
+    "web/src/app/people/PersonPage.tsx",
     "web/src/app/quickadd/FieldRows.tsx",
     "web/src/app/task-detail/AddFactMenu.tsx",
     "web/src/app/task-detail/AttachmentsRow.tsx",
@@ -1371,7 +1375,6 @@
     "web/src/app/NotificationChannelEditor.tsx"
   ],
   "Add details": [
-    "web/src/app/people/PersonPage.tsx",
     "web/src/app/quickadd/LineTools.tsx",
     "web/src/app/quickadd/SheetBar.tsx",
     "web/src/app/surfaces/quickAddView.ts",
@@ -1555,7 +1558,6 @@
     "web/src/app/ShareCapture.tsx"
   ],
   "Add to {group}": [
-    "web/src/app/people/PersonHistory.tsx",
     "web/src/app/people/PersonPage.tsx"
   ],
   "Add to {name}": [
@@ -1676,6 +1678,7 @@
     "web/src/app/NotificationChannelEditor.tsx",
     "web/src/app/locations/AddressField.tsx",
     "web/src/app/people/PersonForm.tsx",
+    "web/src/app/people/PersonPage.tsx",
     "web/src/app/people/words.ts"
   ],
   "Address book read": [
@@ -2214,7 +2217,8 @@
   ],
   "Another date": [
     "web/src/app/people/DateLine.tsx",
-    "web/src/app/people/PersonForm.tsx"
+    "web/src/app/people/PersonForm.tsx",
+    "web/src/app/people/PersonPage.tsx"
   ],
   "Another day": [
     "web/src/app/people/InTouch.tsx"
@@ -3119,6 +3123,7 @@
     "web/src/app/people/DateLine.tsx",
     "web/src/app/people/ImportPeople.tsx",
     "web/src/app/people/PersonForm.tsx",
+    "web/src/app/people/PersonPage.tsx",
     "web/src/app/people/words.ts"
   ],
   "Blocked": [
@@ -3702,7 +3707,8 @@
     "web/src/app/EmailScreens.tsx"
   ],
   "Change {name}": [
-    "web/src/app/people/PersonForm.tsx"
+    "web/src/app/people/PersonForm.tsx",
+    "web/src/app/people/PersonPage.tsx"
   ],
   "Change {name}, {value}, {state}": [
     "web/src/ui/ColourField.tsx"
@@ -4115,7 +4121,8 @@
     "web/src/ui/ColourField.tsx"
   ],
   "Circle": [
-    "web/src/app/people/Orbit.tsx"
+    "web/src/app/people/Orbit.tsx",
+    "web/src/app/people/PersonPage.tsx"
   ],
   "Circles": [
     "web/src/app/people/PeopleScreen.tsx",
@@ -6104,7 +6111,8 @@
     "web/src/app/BackupsPanel.tsx"
   ],
   "Detail": [
-    "web/src/app/people/PersonForm.tsx"
+    "web/src/app/people/PersonForm.tsx",
+    "web/src/app/people/PersonPage.tsx"
   ],
   "Detailed": [
     "web/src/app/views/DisplayPanel.tsx"
@@ -11076,6 +11084,7 @@
     "web/src/app/goals/GoalPage.tsx",
     "web/src/app/locations/MapsSettings.tsx",
     "web/src/app/people/PersonForm.tsx",
+    "web/src/app/people/PersonPage.tsx",
     "web/src/app/people/words.ts",
     "web/src/app/quickadd/FieldRows.tsx",
     "web/src/app/task-detail/AttachmentsRow.tsx",
@@ -12066,6 +12075,7 @@
   "More": [
     "web/src/app/Sidebar.tsx",
     "web/src/app/TriageBar.tsx",
+    "web/src/app/people/PersonPage.tsx",
     "web/src/app/review/charts.tsx",
     "web/src/app/routines/RoutinesView.tsx",
     "web/src/app/routines/wordPicker.tsx",
@@ -12816,6 +12826,7 @@
     "web/src/app/themes/YourThemes.tsx"
   ],
   "New tie": [
+    "web/src/app/people/PersonPage.tsx",
     "web/src/app/people/PersonTies.tsx"
   ],
   "New token": [
@@ -13097,6 +13108,9 @@
   ],
   "No days": [
     "web/src/lib/frames.ts"
+  ],
+  "No days in touch yet.": [
+    "web/src/app/people/PersonHistory.tsx"
   ],
   "No deadline": [
     "web/src/app/filter/conditionText.ts",
@@ -14164,7 +14178,8 @@
     "web/src/lib/shortcuts.ts"
   ],
   "Nothing open": [
-    "web/src/app/ProjectsTable.tsx"
+    "web/src/app/ProjectsTable.tsx",
+    "web/src/app/people/PersonPage.tsx"
   ],
   "Nothing parked for later.": [
     "web/src/app/task-list/ListChrome.tsx"
@@ -15699,7 +15714,6 @@
     "web/src/app/VoicePlayer.tsx",
     "web/src/app/focus/FocusView.tsx",
     "web/src/app/notes/VoiceNoteDialog.tsx",
-    "web/src/app/people/InTouch.tsx",
     "web/src/app/people/PeopleList.tsx"
   ],
   "Pause all routines": [
@@ -15745,6 +15759,7 @@
     "web/src/app/routines/SharedRoutine.tsx"
   ],
   "Pause…": [
+    "web/src/app/people/InTouch.tsx",
     "web/src/app/people/PeopleList.tsx"
   ],
   "Pending": [
@@ -15858,6 +15873,7 @@
   ],
   "Phone": [
     "web/src/app/people/PersonForm.tsx",
+    "web/src/app/people/PersonPage.tsx",
     "web/src/app/people/words.ts"
   ],
   "Phone call": [
