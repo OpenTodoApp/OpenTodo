@@ -300,27 +300,39 @@ struct TaskSheetView: View {
     var body: some View {
         if let s = surface.sheet {
             Sheet(onDismiss: { commit(); surface.close() }, header: { header(s) }) {
-                VStack(alignment: .leading, spacing: 0) {
-                    when(s)
-                    Divider().overlay(kit.color("borderSoft")).padding(.vertical, 8)
-                    ForEach(s.rows, id: \.id) { r in row(r) }
-                    Button { commit(); surface.details() } label: {
-                        HStack {
-                            Text(s.words.details).kitFont(Tokens.TypeScale.prose).foregroundColor(kit.color("accentText"))
-                            Spacer(minLength: 0)
-                            Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundColor(kit.color("faint"))
-                        }
-                        .frame(minHeight: Tokens.Size.hitTarget)
-                        .contentShape(Rectangle())
+                // Taller than the screen (the largest text, a short screen): the rows scroll rather
+                // than being squeezed over each other.
+                if still { fields(s) } else {
+                    ViewThatFits(in: .vertical) {
+                        fields(s)
+                        ScrollView { fields(s) }
                     }
-                    .buttonStyle(.plain)
-                    .padding(.horizontal, 20)
                 }
-                .padding(.bottom, 12)
             }
             .onChange(of: s.id) { _ in title = nil }
             .onChange(of: s.title) { _ in if !focused { title = nil } }
         }
+    }
+
+    /// When, the rows and Open details.
+    private func fields(_ s: ShellTaskSheet) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            when(s)
+            Divider().overlay(kit.color("borderSoft")).padding(.vertical, 8)
+            ForEach(s.rows, id: \.id) { r in row(r) }
+            Button { commit(); surface.details() } label: {
+                HStack {
+                    Text(s.words.details).kitFont(Tokens.TypeScale.prose).foregroundColor(kit.color("accentText"))
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundColor(kit.color("faint"))
+                }
+                .frame(minHeight: Tokens.Size.hitTarget)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .padding(.horizontal, 20)
+        }
+        .padding(.bottom, 12)
     }
 
     private func commit() {
