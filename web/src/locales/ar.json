@@ -8951,5 +8951,15 @@
   "Pause…": "إيقاف مؤقت…",
   "Swipe right after being in touch. Hold for more.": "اسحب يمينًا بعد أن تتواصلا. اضغط مطولًا للمزيد.",
   "A day in touch…": "يوم من التواصل…",
-  "No days in touch yet.": "لا أيام تواصل بعد."
+  "No days in touch yet.": "لا أيام تواصل بعد.",
+  "Select people": "تحديد أشخاص",
+  "{n, plural, one {# person archived} other {# people archived}}": "{n, plural, zero {لم يُؤرشف أحد} one {تمت أرشفة شخص واحد} two {تمت أرشفة شخصين} few {تمت أرشفة # أشخاص} many {تمت أرشفة # شخصًا} other {تمت أرشفة # شخص}}",
+  "Same as circles|several people": "مثل دوائرهم",
+  "In People: the next person": "الأشخاص: الشخص التالي",
+  "In People: the previous person": "الأشخاص: الشخص السابق",
+  "In People: open the focused person's page": "الأشخاص: فتح صفحة الشخص المحدد",
+  "In People: you were in touch with the focused person today": "الأشخاص: تواصلت اليوم مع الشخص المحدد",
+  "In Everyone: tick the focused person (Shift+↑ / ↓ extend, Ctrl+A ticks all, . chooses a circle, e archives, Esc ends)": "الجميع: وضع علامة على الشخص المحدد (Shift+↑ / ↓ يوسّع, Ctrl+A يحدد الجميع, . يختار دائرة, e يؤرشف, Esc ينهي)",
+  "In Everyone: end the selection": "الجميع: إنهاء التحديد",
+  "focused person": "الشخص المحدد"
 }

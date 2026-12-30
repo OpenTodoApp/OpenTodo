@@ -8951,5 +8951,15 @@
   "Pause…": "Pausa…",
   "Swipe right after being in touch. Hold for more.": "Llisca a la dreta quan hàgiu parlat. Mantén premut per a més opcions.",
   "A day in touch…": "Un dia en contacte…",
-  "No days in touch yet.": "Encara no hi ha dies en contacte."
+  "No days in touch yet.": "Encara no hi ha dies en contacte.",
+  "Select people": "Selecciona persones",
+  "{n, plural, one {# person archived} other {# people archived}}": "{n, plural, one {# persona arxivada} many {# persones arxivades} other {# persones arxivades}}",
+  "Same as circles|several people": "Com els seus cercles",
+  "In People: the next person": "Persones: persona següent",
+  "In People: the previous person": "Persones: persona anterior",
+  "In People: open the focused person's page": "Persones: obre la pàgina de la persona enfocada",
+  "In People: you were in touch with the focused person today": "Persones: avui has estat en contacte amb la persona enfocada",
+  "In Everyone: tick the focused person (Shift+↑ / ↓ extend, Ctrl+A ticks all, . chooses a circle, e archives, Esc ends)": "Tothom: marca la persona enfocada (Shift+↑ / ↓ amplia, Ctrl+A les marca totes, . tria un cercle, e arxiva, Esc acaba)",
+  "In Everyone: end the selection": "Tothom: acaba la selecció",
+  "focused person": "persona enfocada"
 }

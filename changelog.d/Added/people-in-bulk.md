@@ -1,0 +1,1 @@
+**Many people at once.** Select people in Everyone to put them in a circle, set how often to hear from them or archive them, with one Undo. After an import, a tap on a circle files one person and brings the next. People can stand in the phone’s tab bar, and its list has keys: `j` and `k` move, `c` says in touch today.

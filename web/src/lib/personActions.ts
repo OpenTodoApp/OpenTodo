@@ -119,16 +119,20 @@ async function editPerson(person: Person, input: PersonInput): Promise<Change[]>
   return [{ entity: 'person', entityId: person.id, patch }, ...await followDays(person, patch)]
 }
 
+/** An import, and who it added without a circle. */
+export type Imported = UndoableResult & { added: readonly string[] }
+
 /** Adds the people chosen from contacts and takes over what changed for those already here (people-update), as one step. */
-export async function importPeople(chosen: readonly PersonInput[], changed: readonly { person: Person; input: PersonInput }[] = []): Promise<UndoableResult> {
+export async function importPeople(chosen: readonly PersonInput[], changed: readonly { person: Person; input: PersonInput }[] = []): Promise<Imported> {
   const now = Date.now()
   const edits = (await Promise.all(changed.map((c) => editPerson(c.person, c.input)))).flat()
   const label = [
     chosen.length > 0 && t('{n, plural, one {# person added} other {# people added}}', { n: chosen.length }),
     changed.length > 0 && t('{n, plural, one {# person updated} other {# people updated}}', { n: changed.length }),
   ].filter(Boolean).join(' · ')
-  const entry = await applyBatch([...chosen.map((input) => ({ ...newPerson(input, now), create: true })), ...edits], { source: 'bulk', label })
-  return { entry, label }
+  const added = chosen.map((input) => ({ ...newPerson(input, now), create: true }))
+  const entry = await applyBatch([...added, ...edits], { source: 'bulk', label })
+  return { entry, label, added: added.map((c) => c.entityId) }
 }
 
 /** Saves what changed; nothing changed records nothing. */

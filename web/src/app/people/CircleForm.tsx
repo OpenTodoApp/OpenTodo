@@ -66,19 +66,22 @@ function Conditions({ rule, circle, people, around, onChange }: { rule: CircleRu
   )
 }
 
-export function CircleForm({ circle, around, people, first, onClose }: {
+export function CircleForm({ circle, around, people, first, brief = false, onClose, onSaved }: {
   circle: Circle | null
   /** The circles there are, a new one taking the next colour, and what conditions are held against. */
   around: Around
   people: readonly Person[]
-  /** Somebody already chosen for a new circle. */
-  first?: string
+  /** Who is already chosen for a new circle. */
+  first?: readonly string[]
+  /** Who is in it is settled: only its name, colour and rhythm are asked. */
+  brief?: boolean
   onClose: () => void
+  onSaved?: (id: string) => void
 }) {
   const [name, setName] = useState(circle?.name ?? '')
   const [every, setEvery] = useState(circle?.every ?? 30)
   const [color, setColor] = useState(circle?.color || HUES.find((h) => h.name === FIRST[around.circles.length % FIRST.length])!.hex)
-  const [members, setMembers] = useState<ReadonlySet<string>>(() => new Set(circle ? people.filter((p) => inCircle(p, circle)).map((p) => p.id) : first ? [first] : []))
+  const [members, setMembers] = useState<ReadonlySet<string>>(() => new Set(circle ? people.filter((p) => inCircle(p, circle)).map((p) => p.id) : first ?? []))
   const [smart, setSmart] = useState(!!circle && isSmart(circle))
   const [rule, setRule] = useState<CircleRule>(() => (circle && ruleOf(circle)) ?? {})
   const [query, setQuery] = useState('')
@@ -103,6 +106,7 @@ export function CircleForm({ circle, around, people, first, onClose }: {
       try {
         const r = await saveCircle(circle, { name, color, every, members, rule: smart ? JSON.stringify(rule) : '' }, people)
         onClose()
+        onSaved?.(r.id)
         if (r.entry) showUndoToast(r.label, r.entry.id)
       } finally { setBusy(false) }
     })())
@@ -115,7 +119,7 @@ export function CircleForm({ circle, around, people, first, onClose }: {
           <p aria-hidden="true" className="text-body font-medium text-default">{t('Colour')}</p>
           <div className="-mx-1.5 in-data-[overlay=sheet]:-mx-3"><ColourSwatches color={color} onPick={setColor} /></div>
         </div>
-        {people.length > 0 && (
+        {people.length > 0 && !brief && (
           <SegmentedControl fill label={t('People')} value={smart ? 'rule' : 'hand'} onChange={(v) => choose(v === 'rule')} className="w-full" data-circle-who
             options={[{ id: 'hand', label: t('By hand') }, { id: 'rule', label: t('By conditions') }]} />
         )}
@@ -126,7 +130,7 @@ export function CircleForm({ circle, around, people, first, onClose }: {
             </Select>
           </Field>
         )}
-        {!smart && people.length > 0 && (
+        {!smart && people.length > 0 && !brief && (
           <fieldset>
             <legend className="mb-1.5 text-body font-medium text-default">{t('People')}</legend>
             {people.length >= SEARCH_FROM && <Input type="search" aria-label={t('Find people')} placeholder={t('Find people')} value={query} onChange={(e) => setQuery(e.target.value)} className="mb-2" />}
