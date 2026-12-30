@@ -318,7 +318,7 @@ function Details({ person, people, around, reminders, may }: CircleProps & { per
         </section>
       )}
       <ChooseCircles headless trigger={null} open={choosing} onOpenChange={setChoosing} anchor={extra} person={person} circles={circles} onNew={() => setNewCircle(true)} />
-      {newCircle && <CircleForm circle={null} around={around} people={people} first={person.id} onClose={() => setNewCircle(false)} />}
+      {newCircle && <CircleForm circle={null} around={around} people={people} first={[person.id]} onClose={() => setNewCircle(false)} />}
     </div>
   )
 }

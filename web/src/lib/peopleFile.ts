@@ -7,7 +7,7 @@ import { t } from './i18n'
 import { nameId, uuid } from './ids'
 import { planNewTasks, type Change } from './ops'
 import { MAX_CIRCLE_NAME } from './circleActions'
-import { cleanPerson, MAX_DETAILS, MAX_TEXT, MAX_WAY_VALUE, tieChange, type PersonInput } from './personActions'
+import { cleanPerson, MAX_DETAILS, MAX_TEXT, MAX_WAY_VALUE, tieChange, type Imported, type PersonInput } from './personActions'
 import { readMonica } from './monicaFile'
 import { linkChange } from './personLinks'
 import { personKey, type PersonRole } from './persons'
@@ -16,7 +16,6 @@ import { liveCircles, readDay, readDied } from './touch'
 import type { PersonDate, PersonDetail, PersonWay } from './types'
 import type { ProposedChange } from './assistantTypes'
 import { applyBatch } from './undo'
-import type { UndoableResult } from './undoActions'
 import { HUES } from '../ui/tokens/palette'
 
 export const NAME_MAX = 80
@@ -180,7 +179,7 @@ export function readPeopleFile(json: string, me: string, today = logicalToday())
  * Adds the people chosen from the file with their circles, ties and open tasks, as one
  * step (D1, D2).
  */
-export async function importPeopleFile(file: PeopleFile, picked: readonly FilePerson[]): Promise<UndoableResult> {
+export async function importPeopleFile(file: PeopleFile, picked: readonly FilePerson[]): Promise<Imported> {
   const now = Date.now()
   const changes: ProposedChange[] = []
   const circleIds = new Map(liveCircles(await db.circles.toArray()).map((c) => [personKey(c.name), c.id]))
@@ -230,5 +229,5 @@ export async function importPeopleFile(file: PeopleFile, picked: readonly FilePe
     if (known[i] && !known[i]!.deleted_at && !known[i]!.completed_at) changes.push({ ...linkChange(x.p.id, x.task, x.role === 'waiting' ? 'about' : x.role, '', now), create: true })
   }
   const label = t('{n, plural, one {# person added} other {# people added}}', { n: chosen.length })
-  return { entry: await applyBatch(changes, { source: 'bulk', label }), label }
+  return { entry: await applyBatch(changes, { source: 'bulk', label }), label, added: chosen.filter((p) => !p.circles.length && !p.archived && !p.died_on).map((p) => p.id) }
 }

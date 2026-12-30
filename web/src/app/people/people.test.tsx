@@ -2,7 +2,7 @@
 // OpenSpec change people: All people, a person's page, and the switch.
 import 'fake-indexeddb/auto'
 import { act } from 'react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, ApiError } from '../../lib/api'
 import { addDaysISO, logicalToday } from '../../lib/dates'
 import { readString } from '../../lib/deviceStorage'
@@ -744,6 +744,56 @@ describe('Around you', () => {
     await choose('[data-orbit-circle]', 'c2')
     await waitFor(() => faces().length === 1, 'one circle')
     expect(faces()).toEqual([lena])
+    await r.unmount()
+  })
+
+  // The phone's width (people-on-a-phone).
+  const narrow = () => vi.stubGlobal('matchMedia', (q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {} }))
+  afterEach(() => { vi.unstubAllGlobals() })
+
+  it('has a line of faces for each circle on a phone, and its rows when opened', async () => {
+    narrow()
+    await setPeopleOn(true)
+    await mutate('circle', 'c1', { name: 'Family', every: 7, position: 1 })
+    for (const [i, name] of ['Ada', 'Ben', 'Cleo', 'Dan', 'Eva', 'Finn', 'Gil'].entries()) await say(name, { circle_ids: ['c1'], heard_on: addDaysISO(logicalToday(), -9 - i) })
+    await say('Yusuf')
+    setPeopleView('circles')
+    const r = await render(<PeopleScreen />)
+    const card = () => r.container.querySelector<HTMLElement>('[data-circle="c1"]')!
+    await waitFor(() => card()?.querySelectorAll('[data-circle-person]').length === 4, 'four faces')
+    expect(card().querySelector('[data-circle-more]')!.textContent).toBe('+3')
+    // Those it has been longest with.
+    expect([...card().querySelectorAll('[data-circle-person]')].map((x) => x.textContent)).toEqual(['Dan', 'Eva', 'Finn', 'Gil'])
+    await click(card().querySelector('[data-circle-more]')!)
+    await waitFor(() => card().querySelectorAll('[data-person-row]').length === 7, 'everybody as rows')
+    expect(card().textContent).toContain('9 days ago')
+    expect(card().querySelector('[data-circle-open]')!.getAttribute('aria-expanded')).toBe('true')
+    await click(card().querySelector('[data-circle-open]')!)
+    await waitFor(() => !card().querySelector('[data-person-row]'), 'closed again')
+    expect(r.container.querySelector('[data-circle=""]')!.textContent).toContain('Yusuf')
+    await r.unmount()
+  })
+
+  it('lists the people of a tapped ring on a phone', async () => {
+    narrow()
+    await setPeopleOn(true)
+    await mutate('circle', 'c1', { name: 'Family', every: 7, position: 1 })
+    await mutate('circle', 'c2', { name: 'Work', every: 90, position: 2 })
+    for (let i = 0; i < 9; i++) await say(`Kin ${i}`, { circle_ids: ['c1'] })
+    await say('Lena', { circle_ids: ['c2'] })
+    setPeopleView('orbit')
+    const r = await render(<PeopleScreen />)
+    const rows = () => r.container.querySelectorAll('[data-orbit-list] [data-person-row]').length
+    await waitFor(() => rows() === 10, 'everybody')
+    await click(at('[data-orbit-ring="months"]'))
+    await waitFor(() => rows() === 1, 'the outer ring')
+    await click(at('[data-orbit-more="weeks"]'))
+    await waitFor(() => rows() === 9, 'the inner ring')
+    await click(at('[data-orbit-ring="weeks"]'))
+    await waitFor(() => rows() === 10, 'everybody again')
+    await click(at('[data-orbit-circle]'))
+    await click(at('[data-menu-label="Work"]'))
+    await waitFor(() => rows() === 1, 'one circle')
     await r.unmount()
   })
 

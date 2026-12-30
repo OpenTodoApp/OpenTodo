@@ -22,6 +22,8 @@ Open **People** from the sidebar's space switch and choose **New person**. A nam
 
 Under each name the list says when you were last in touch and one of their circles. The time takes a warning colour once their [rhythm](#circles-and-whom-to-hear-from) has passed. From nine people on, the menu beside **Find people** orders the list by **Name**, **Longest silence** or **Next date**, and the device remembers it.
 
+On a phone you can put People in the [tab bar](tab-bar.md).
+
 **Find people** filters the list, and [search](search.md) (<kbd>Ctrl</kbd>+<kbd>K</kbd>) opens someone's page from anywhere.
 
 ### A photo and a picture on top
@@ -66,6 +68,18 @@ A task that already waits on a typed name appears on the page of the one person 
 
 A task linked to someone shows them wherever it is listed: their face and name beside its date, or the first name and **+1** for more. The open task has a **With** line: choose a name to open their page, or **+** to link someone else or take someone off. Only you see these links, also in a shared project.
 
+## Several people at once
+
+⋯ → **Select people** in **Everyone** puts a box beside each person. Tick some, then choose in the bar:
+
+- **Circle** puts them all in a circle, takes them out of one they are all in, or makes a **New circle** of them.
+- **Hear from them** gives them all the same rhythm.
+- **Archive** takes them out of the lists.
+
+One Undo takes it back for all of them. **Close** ends the selection. On a computer, <kbd>Ctrl</kbd> or <kbd>Shift</kbd> and a click start it too.
+
+With the keyboard, <kbd>j</kbd> and <kbd>k</kbd> or the arrows move from person to person, <kbd>Enter</kbd> opens, <kbd>c</kbd> says you were in touch today and <kbd>x</kbd> ticks ([all keys](keyboard.md)).
+
 ## The same person twice
 
 When two people may be the same, because of their name, an email address or a number, People asks above the list. **Compare** shows them side by side: choose the **Name to keep**, then **Merge**. Everything else of both stays, with the tasks, ties and links in notes; another name or town goes under **To remember**. **Two different people** is remembered, and nobody is ever merged without you. ⋯ → **Merge with…** on someone's page merges two that were not suggested. Undo brings both back.
@@ -92,7 +106,7 @@ Type `[[` and a name in a note of your own to link to someone: `[[ada` offers Ad
 
 ## Circles, and whom to hear from
 
-⋯ → **New circle** in People makes a circle, such as Family or Old friends, with a colour and a rhythm: how often you want to hear from the people in it, from every week to every year, or **No rhythm**. Choose a person's circles on their page; someone in several goes by the shortest rhythm. **Circles**, beside **Everyone**, shows your people by circle; **Move up** and **Move down** in a circle's ⋯ menu change their order. People opens on the view you last chose.
+⋯ → **New circle** in People makes a circle, such as Family or Old friends, with a colour and a rhythm: how often you want to hear from the people in it, from every week to every year, or **No rhythm**. Choose a person's circles on their page; someone in several goes by the shortest rhythm. **Circles**, beside **Everyone**, shows your people by circle; on a phone a circle has one line of faces, and opens to list everyone in it. **Move up** and **Move down** in a circle's ⋯ menu change their order. People opens on the view you last chose.
 
 A circle can also fill itself: choose **By conditions** and set what its people have in common, and it holds everyone who meets all of it, now and whenever something changes. **Also in**, **Lives in**, **Not in touch for**, **Tasks with them** and **Birthday** together make, for example, friends in Berlin you have not heard from in three months. The circle says its conditions under its name. It has no rhythm, and leaves out who is archived or has died. **By hand** brings back the people you had put in it, or starts with who is in it now.
 
@@ -116,7 +130,7 @@ The rhythm under the name on their page is a menu: give one person a rhythm of t
 
 <picture><source srcset="images/people-orbit-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/people-orbit-light.webp" alt="Orbit: ten people on rings around you, family closest, close friends further out and old friends on the outer ring, with lines for the ties between them."></picture>
 
-**Orbit** shows everyone with a rhythm around you. The ring is how often you want to hear from them; someone you have not heard from for longer moves out from it, never as far as the next ring. Choose a face to open the person. The lines are ties, on a wide screen. Beside the picture the same people are listed, the longest over their rhythm first, and a menu limits both to one circle. When a ring is too full, the list still has everyone.
+**Orbit** shows everyone with a rhythm around you. The ring is how often you want to hear from them; someone you have not heard from for longer moves out from it, never as far as the next ring. Choose a face to open the person. The lines are ties, on a wide screen. Beside the picture the same people are listed, the longest over their rhythm first, and a menu limits both to one circle. When a ring is too full, the list still has everyone. On a phone a ring shows the faces that fit, those you have not heard from for longest, and **+3** for the others; tap a ring to list its people.
 
 ## Places
 
@@ -157,6 +171,8 @@ After you turn People on, a calendar brings its guests with its next refresh, fo
 ## Import contacts
 
 ⋯ → **Import contacts** shows who is in a file or an address book. Nobody is chosen at the start, and only the people you choose are saved. One Undo takes the whole import back. Birthdays come along; photos do not.
+
+Then the new people come up one at a time: tap a circle and the next one follows. **Skip** leaves somebody for later, **Back** returns to correct a choice, and you can close whenever you like. Those who bring their circles from OpenTodo People or Monica are not asked about.
 
 **From an address book**, when the server's owner has [calendar sync](calendar-sync.md) on: iCloud, Fastmail, Nextcloud or any other CardDAV server, up to 5,000 contacts.
 

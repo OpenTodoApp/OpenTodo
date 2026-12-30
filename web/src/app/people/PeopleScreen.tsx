@@ -7,17 +7,22 @@ import { agoWords } from '../../lib/ago'
 import { heardDays } from '../../lib/touch'
 import { inOrder, type PeopleOrder } from '../../lib/peopleList'
 import { findPeople, openCount, personOf } from '../../lib/persons'
+import type { Imported } from '../../lib/personActions'
 import { saveContacts } from '../../lib/vcardWrite'
 import type { Circle } from '../../lib/types'
 import { Button, DESKTOP_HEADER_QUERY, EmptyState, Icon, Input, Menu, MenuItem, PageBody, PageHeader, SegmentedControl, useMediaQuery } from '../../ui'
+import { showUndoToast } from '../bulk/toastStore'
 import { navigate } from '../router'
+import { useShortcutScope } from '../shortcuts'
 import { useToday } from '../useViews'
 import { CircleForm } from './CircleForm'
 import { Circles } from './Circles'
+import { FirstCircles } from './FirstCircles'
 import { ImportPeople } from './ImportPeople'
 import { Orbit, OrbitCircle } from './Orbit'
 import { MaybeSame } from './MergePeople'
-import { Open, PeopleList } from './PeopleList'
+import { Open, PeopleList, TickBox } from './PeopleList'
+import { usePeopleSelection } from './PeopleSelection'
 import { PersonFace, personHue } from './PersonFace'
 import { PersonForm } from './PersonForm'
 import { PersonPage } from './PersonPage'
@@ -51,6 +56,13 @@ function Order({ value }: { value: PeopleOrder }) {
   )
 }
 
+/** Moves the focus over the rows on the screen, from none to the first. */
+function step(by: 1 | -1): void {
+  const rows = [...document.querySelectorAll<HTMLElement>('[data-people-page] [data-person-row]')]
+  const at = rows.findIndex((r) => r === document.activeElement || r.parentElement!.contains(document.activeElement))
+  rows[at < 0 ? 0 : Math.max(0, Math.min(rows.length - 1, at + by))]?.focus()
+}
+
 export default function PeopleScreen({ id }: { id?: string }) {
   const on = usePeopleEnabled()
   const model = usePeopleModel()
@@ -58,9 +70,10 @@ export default function PeopleScreen({ id }: { id?: string }) {
   const touch = useTouch(model.persons, today)
   const view = usePeopleView()
   const adding = usePersonForm()
-  const [circleForm, setCircleForm] = useState<{ circle: Circle | null } | null>(null)
+  const [circleForm, setCircleForm] = useState<{ circle: Circle | null; first?: readonly string[] } | null>(null)
   const [circle, setCircle] = useState('')
   const [importing, setImporting] = useState(false)
+  const [added, setAdded] = useState<Imported | null>(null)
   const [onPhone, setOnPhone] = useState(false)
   const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
   const [query, setQuery] = useState('')
@@ -75,6 +88,11 @@ export default function PeopleScreen({ id }: { id?: string }) {
   const order = model.everybody.length >= SEARCH_FROM ? chosen : 'name'
   const pinned = wanted.trim() || order !== 'name' ? [] : model.people.filter((p) => p.pinned)
   const rest = useMemo(() => inOrder(pinned.length ? shown.filter((p) => !p.pinned) : shown, order, today), [shown, pinned.length, order, today])
+
+  const listedPeople = useMemo(() => [...pinned, ...rest], [rest]) // eslint-disable-line react-hooks/exhaustive-deps -- the pinned change with the rest
+  const everyoneShown = on && !id && (view === 'all' || model.people.length === 0)
+  const selection = usePeopleSelection({ people: listedPeople, circles: touch?.circles ?? [], enabled: everyoneShown && model.people.length > 0, onNewCircle: (first) => setCircleForm({ circle: null, first }) })
+  useShortcutScope('view', { 'people.down': () => step(1), 'people.up': () => step(-1), ...(selection.close && { 'people.clear': selection.close }) }, { view: 'people', enabled: on && !id })
 
   const archived = model.everybody.filter((p) => p.archived)
 
@@ -103,19 +121,21 @@ export default function PeopleScreen({ id }: { id?: string }) {
       )}
       {pinned.length > 0 && (
         <ul aria-label={t('Pinned')} className="-mx-2 mb-6 flex flex-wrap" data-people-pinned>
-          {pinned.map((p) => (
-            <li key={p.id}>
-              <button type="button" onClick={() => navigate({ view: 'people', id: p.id })} data-hue={personHue(p.id)}
+          {pinned.map((p) => {
+            const tick = selection.ticks?.tickOf(p)
+            return <li key={p.id} className="relative" data-ticked={tick?.ticked || undefined}>
+              <button type="button" onClick={(e) => { if (tick && (tick.shown || e.ctrlKey || e.metaKey || e.shiftKey)) tick.onTick(e.shiftKey); else navigate({ view: 'people', id: p.id }) }} aria-pressed={tick?.shown ? tick.ticked : undefined} data-pinned-person={p.id} data-hue={personHue(p.id)}
                 className="flex w-28 flex-col items-start gap-2 rounded-card px-2 py-3 text-start hover:bg-hue-soft focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus">
                 <PersonFace person={p} size="xl" />
                 <span className="w-full truncate text-body text-strong">{p.name}</span>
                 {due.has(p.id) && p.heard_on ? <span className="text-meta text-warning">{agoWords(heardDays(p, today)!)}</span> : <Open n={openCount(model.open.get(p.id))} />}
               </button>
+              {tick?.shown && <TickBox on={tick.ticked} className="pointer-events-none absolute start-14 top-2 bg-canvas" />}
             </li>
-          ))}
+          })}
         </ul>
       )}
-      <PeopleList people={rest} {...listed} searching={!!wanted.trim()} dates={order === 'date'} />
+      <PeopleList people={rest} ticks={selection.ticks} {...listed} searching={!!wanted.trim()} dates={order === 'date'} />
       {archived.length > 0 && !wanted.trim() && (
         <button type="button" aria-expanded={showAway} onClick={() => setShowAway(!showAway)} data-people-archived
           className="-mx-2 mt-2 flex min-h-12 items-center gap-3 rounded-control px-2 text-start text-meta font-semibold text-muted hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus">
@@ -131,6 +151,7 @@ export default function PeopleScreen({ id }: { id?: string }) {
       <PageHeader title={t('People')} help="people" barActions
         actions={desktop && <Button variant="primary" size="sm" icon="plus" onClick={() => setPersonForm(true)} data-new-person>{t('New person')}</Button>}
         overflow={<>
+          {selection.ticks && selection.item}
           {model.people.length > 0 && <MenuItem icon="users" label={t('New circle')} onSelect={() => { setPeopleView('circles'); setCircleForm({ circle: null }) }} />}
           <MenuItem icon="upload" label={t('Import contacts')} onSelect={() => setImporting(true)} />
           {model.people.length > 0 && <MenuItem icon="download" label={t('Export contacts')} onSelect={() => void saveContacts(model.people)} />}
@@ -143,17 +164,19 @@ export default function PeopleScreen({ id }: { id?: string }) {
         <div className="mb-5 flex min-h-9 flex-wrap items-center justify-between gap-3">
           <SegmentedControl fill label={t('Show')} value={view} onChange={setPeopleView} className="w-full sm:w-fit" data-people-view
             options={[{ id: 'all', label: t('Everyone') }, { id: 'circles', label: t('Circles') }, { id: 'orbit', label: t('Orbit') }, { id: 'places', label: t('Places') }]} />
-          {view === 'orbit' && <OrbitCircle people={model.people} circles={touch.circles} value={circle} onChange={setCircle} />}
+          {view === 'orbit' && desktop && <OrbitCircle people={model.people} circles={touch.circles} value={circle} onChange={setCircle} />}
         </div>
       )}
       {model.people.length > 0 && view === 'circles' ? (
         <Circles people={model.people} around={around} due={due} onEdit={(circle) => setCircleForm({ circle })} />
       ) : model.people.length > 0 && view === 'orbit' ? (
-        <Orbit people={model.people} circles={touch.circles} circle={circle} today={today} onNewCircle={() => setCircleForm({ circle: null })} />
-      ) : model.people.length > 0 && view === 'places' ? <Places people={model.people} /> : everyone}
+        <Orbit people={model.people} circle={circle} listed={listed} onCircle={setCircle} onNewCircle={() => setCircleForm({ circle: null })} />
+      ) : model.people.length > 0 && view === 'places' ? <Places people={model.people} listed={listed} /> : everyone}
       {adding && <PersonForm people={model.people} onClose={() => setPersonForm(false)} />}
-      {circleForm && <CircleForm circle={circleForm.circle} around={around} people={model.people} onClose={() => setCircleForm(null)} />}
-      {importing && <ImportPeople people={model.everybody} onClose={() => setImporting(false)} />}
+      {circleForm && <CircleForm circle={circleForm.circle} around={around} people={model.people} first={circleForm.first} brief={!!circleForm.first} onClose={() => setCircleForm(null)} onSaved={selection.clear} />}
+      {importing && <ImportPeople people={model.everybody} onClose={() => setImporting(false)} onAdded={setAdded} />}
+      {added && <FirstCircles ids={added.added} people={model.people} around={around} onClose={(changed) => { setAdded(null); if (!changed && added.entry) showUndoToast(added.label, added.entry.id) }} />}
+      {selection.bar}
       {onPhone && <PhoneContacts onClose={() => setOnPhone(false)} />}
     </PageBody>
   )

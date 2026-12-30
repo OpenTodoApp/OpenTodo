@@ -19,9 +19,13 @@ on:
   workflow_dispatch:
     inputs:
       base:
-        description: Run the path tier (heavy jobs included) against this branch, for example main (empty runs every job)
+        description: Run the heavy jobs a pull request skips against this branch, for example main (empty runs every job)
         required: false
         default: ''
+      whole:
+        description: With a base, also the jobs the pull request already runs
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -52,13 +56,16 @@ jobs:
   # a pull request that changes `ui` paths does run the visual comparison (ci-pr-visual),
   # and skips the binary and site bundle jobs (ci-pr-shorter-chain).
   # Release tags, the nightly schedule and a run by hand run every job and every matrix
-  # leg (`full`, every output true). The interface audit runs nightly (ux-audit.yml).
+  # leg (`full`, every output true). A run by hand with a base runs only the heavy jobs, which
+  # the pull request's own run leaves out (`light` is false; ci-less-waste D1). The interface
+  # audit runs nightly (ux-audit.yml).
   changes:
     name: Changed paths
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
       code: ${{ steps.filter.outputs.code }}
+      go: ${{ steps.filter.outputs.go }}
       docs: ${{ steps.filter.outputs.docs }}
       mobile: ${{ steps.filter.outputs.mobile }}
       ui: ${{ steps.filter.outputs.ui }}
@@ -70,6 +77,8 @@ jobs:
       ios: ${{ steps.filter.outputs.ios }}
       # Every job and every matrix leg: release tags, the nightly and a run by hand.
       full: ${{ steps.filter.outputs.full }}
+      # The jobs a pull request runs: false only in a run by hand for the heavy ones.
+      light: ${{ github.event_name != 'workflow_dispatch' || inputs.base == '' || inputs.whole }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -93,7 +102,7 @@ jobs:
           # The merge queue runs the whole path tier for what the queued change adds.
           if [ "$EVENT" = "merge_group" ]; then
             echo "full=false" >> "$GITHUB_OUTPUT"
-            git diff --name-only "$QUEUE_BASE" HEAD > changed.txt
+            git -c core.quotePath=false diff --no-renames --name-only "$QUEUE_BASE" HEAD > changed.txt
             cat changed.txt
             ./scripts/ci-changes.sh < changed.txt >> "$GITHUB_OUTPUT"
             exit 0
@@ -106,29 +115,34 @@ jobs:
           if [ "$EVENT" = "push" ] && [ "${REF#refs/tags/}" = "$REF" ] && [ -n "$BEFORE" ] \
             && ! printf '%s' "$BEFORE" | grep -Eq '^0+$' && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
             echo "full=false" >> "$GITHUB_OUTPUT"
-            git diff --name-only "$BEFORE" HEAD > changed.txt
+            git -c core.quotePath=false diff --no-renames --name-only "$BEFORE" HEAD > changed.txt
             cat changed.txt
             ./scripts/ci-changes.sh < changed.txt | sed -E 's/^(ui|layout|a11y|mobile|ios)=true$/\1=false/' >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          # A run by hand with a base: the path tier against it. The UI baselines fold
-          # starts one for its pull request, which the workflow's token opened without a run.
+          # A run by hand with a base: the heavy jobs of the path tier against it, or with
+          # `whole` all of it. The UI baselines fold starts a whole one for its pull request,
+          # which the workflow's token opened without a run. Baselines it removes are on the
+          # ui-baselines branch, so nothing is left to compare (ci-less-waste D2).
           if [ "$EVENT" = "workflow_dispatch" ] && [ -n "$DISPATCH_BASE" ]; then
             printf '%s' "$DISPATCH_BASE" | grep -Eq '^[A-Za-z0-9._/-]+$' || { echo "::error::base must be a branch name"; exit 1; }
             git fetch -q origin "$DISPATCH_BASE"
             echo "full=false" >> "$GITHUB_OUTPUT"
-            git diff --name-only FETCH_HEAD...HEAD > changed.txt
+            {
+              git -c core.quotePath=false diff --no-renames --name-only --diff-filter=d FETCH_HEAD...HEAD
+              git -c core.quotePath=false diff --no-renames --name-only --diff-filter=D FETCH_HEAD...HEAD | grep -v '^web/src/ui/__screenshots__/' || true
+            } > changed.txt
             cat changed.txt
             ./scripts/ci-changes.sh < changed.txt >> "$GITHUB_OUTPUT"
             exit 0
           fi
           if [ "$EVENT" != "pull_request" ]; then
             echo "full=true" >> "$GITHUB_OUTPUT"
-            for k in code docs mobile ui layout a11y extension obsidian skill ios; do echo "$k=true" >> "$GITHUB_OUTPUT"; done
+            for k in code go docs mobile ui layout a11y extension obsidian skill ios; do echo "$k=true" >> "$GITHUB_OUTPUT"; done
             exit 0
           fi
           echo "full=false" >> "$GITHUB_OUTPUT"
-          git diff --name-only "$BASE"...HEAD > changed.txt
+          git -c core.quotePath=false diff --no-renames --name-only "$BASE"...HEAD > changed.txt
           cat changed.txt
           # The fast tier: the checks, web, server, image and the small packages, and the
           # visual comparison when `ui` paths changed (ci-pr-visual). The browser,
@@ -220,7 +234,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    if: needs.changes.outputs.code == 'true' && needs.changes.outputs.light == 'true'
     # The unit tests in three shards: on one runner they took 5.5 to 8.5 minutes,
     # the longest step of every pull request. Typecheck and lint run in the first shard.
     strategy:
@@ -261,7 +275,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    if: needs.changes.outputs.code == 'true' && needs.changes.outputs.light == 'true'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -275,13 +289,34 @@ jobs:
       - run: npm run test:perf
         working-directory: web
 
+  # Beside the server job, which it only made longer (ci-shorter-pr D2); no web build: the
+  # embed compiles with internal/web/dist/.gitkeep.
+  go-checks:
+    name: Go checks (vet, staticcheck, govulncheck)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: changes
+    if: needs.changes.outputs.go == 'true' && needs.changes.outputs.light == 'true'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: ${{ !startsWith(github.ref, 'refs/tags/') }}
+      - run: go vet ./...
+      - name: staticcheck (version pinned in the Makefile)
+        run: make staticcheck
+      # Fails on vulnerabilities the code can reach (OpenSpec release-hygiene).
+      - name: govulncheck
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
+
   server:
-    name: Server (vet, test, build)
+    name: Server (test, build)
     runs-on: ubuntu-latest
     timeout-minutes: 25
     needs: [changes, web-build]
     # web-build is skipped on pull requests; this job then builds the web app itself.
-    if: ${{ !cancelled() && !failure() && needs.web-build.result != 'cancelled' && needs.changes.outputs.code == 'true' }}
+    if: ${{ !cancelled() && !failure() && needs.web-build.result != 'cancelled' && needs.changes.outputs.code == 'true' && needs.changes.outputs.light == 'true' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
@@ -312,12 +347,6 @@ jobs:
         run: |
           want=$(sed -n 's/^toolchain //p' go.mod)
           go version | grep -q " $want " || { go version; echo "expected the go.mod toolchain $want"; exit 1; }
-      - run: go vet ./...
-      - name: staticcheck (version pinned in the Makefile)
-        run: make staticcheck
-      # Fails on vulnerabilities the code can reach (OpenSpec release-hygiene).
-      - name: govulncheck
-        run: go run golang.org/x/vuln/cmd/govulncheck@v1.8.0 ./...
       - run: go test ./...
       # Shows whether the Multipath TCP check ran or skipped on this runner's kernel.
       - name: Multipath TCP is off (CVE-2026-98432)
@@ -497,7 +526,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     needs: changes
-    if: needs.changes.outputs.docs == 'true'
+    if: needs.changes.outputs.docs == 'true' && needs.changes.outputs.light == 'true'
     # The pinned Playwright image, like the layout check.
     container: mcr.microsoft.com/playwright:v1.56.1-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a
     steps:
@@ -587,12 +616,34 @@ jobs:
     needs: changes
     if: needs.changes.outputs.ui == 'true'
     container: mcr.microsoft.com/playwright:v1.56.1-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a
+    outputs:
+      stories: ${{ steps.affected.outputs.stories }}
+      shards: ${{ steps.affected.outputs.shards }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
       - run: npm ci --no-audit --no-fund
         working-directory: web
-      - run: npm run build-storybook
+      - run: npm run build-storybook -- --stats-json storybook-static
         working-directory: web
+      # A pull request compares the stories it can change, every other run all of them
+      # (ci-shorter-pr D1). The checkout of a pull request is its merge commit, so HEAD^1 is
+      # the base. The checkout belongs to the runner's user, not the container's root.
+      - name: Stories to compare
+        id: affected
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = pull_request ]; then
+            git config --global --add safe.directory "$GITHUB_WORKSPACE"
+            git -c core.quotePath=false diff --no-renames --name-only HEAD^1 HEAD > changed.txt
+            node scripts/ui-check/affected.mjs web/storybook-static < changed.txt > affected.txt
+            cat affected.txt >> "$GITHUB_OUTPUT"
+          else
+            echo "stories=all" >> "$GITHUB_OUTPUT"
+            echo "shards=[1,2,3]" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: storybook-static
@@ -631,15 +682,16 @@ jobs:
         run: node scripts/ui-check/motion.mjs
 
   ui-visual:
-    name: UI check (visual regression ${{ matrix.shard }}/3)
+    name: UI check (visual regression ${{ matrix.shard }}/${{ strategy.job-total }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
     needs: [changes, ui-storybook]
-    if: needs.changes.outputs.ui == 'true'
+    if: needs.changes.outputs.ui == 'true' && needs.changes.outputs.light == 'true'
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        # Fewer parts for fewer stories: ui-storybook counts them.
+        shard: ${{ fromJSON(needs.ui-storybook.outputs.shards) }}
     # The same image `make ui-baselines` uses, so screenshots match the baselines
     # pixel for pixel. The baselines come from the ui-baselines branch, with this pull
     # request's new or changed ones in web/src/ui/__screenshots__ laid over them
@@ -659,10 +711,13 @@ jobs:
       - name: Visual regression
         working-directory: scripts/ui-check
         env:
-          SHARD: ${{ matrix.shard }}
+          SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
+          STORIES: ${{ needs.ui-storybook.outputs.stories }}
         # Every core (ci-speed): Playwright's default is half of them, and the screenshots are
         # CPU-bound; the same 346 stories took 2.9 min with 2 workers and 2.1 min with 4.
-        run: NODE_PATH=$(npm root -g) playwright test -c playwright.config.ts --shard="$SHARD/3" --workers=100%
+        run: |
+          [ "$STORIES" = all ] || export ONLY="$STORIES"
+          NODE_PATH=$(npm root -g) playwright test -c playwright.config.ts --shard="$SHARD" --workers=100%
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
@@ -826,7 +881,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     needs: changes
-    if: needs.changes.outputs.extension == 'true'
+    if: needs.changes.outputs.extension == 'true' && needs.changes.outputs.light == 'true'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -854,7 +909,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     needs: changes
-    if: needs.changes.outputs.obsidian == 'true'
+    if: needs.changes.outputs.obsidian == 'true' && needs.changes.outputs.light == 'true'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -1185,7 +1240,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     needs: changes
-    if: needs.changes.outputs.skill == 'true'
+    if: needs.changes.outputs.skill == 'true' && needs.changes.outputs.light == 'true'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: make skill
@@ -1203,6 +1258,8 @@ jobs:
   # web lint) join `ci-checks`.
   checks:
     name: Checks (gofmt, OpenSpec, UI lint, translations, deploy templates, repository)
+    # No `needs`, so it starts at once; not in a run by hand for the heavy jobs.
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.base == '' || inputs.whole }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -1256,7 +1313,7 @@ jobs:
     timeout-minutes: 30
     needs: [changes, web-sign]
     # web-sign runs on release tags only; elsewhere it is skipped, not failed.
-    if: ${{ !cancelled() && !failure() && needs.changes.outputs.code == 'true' }}
+    if: ${{ !cancelled() && !failure() && needs.changes.outputs.code == 'true' && needs.changes.outputs.light == 'true' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
@@ -1331,10 +1388,12 @@ jobs:
 
   # The one required check of the main branch ruleset and its merge queue: it fails when
   # any job of the tier failed or was cancelled; a job skipped by the path filter passes.
+  # A run by hand for the heavy jobs reports under another name: it never ran the tests,
+  # so it must not stand in for the required check (ci-less-waste D1).
   result:
-    name: CI result
+    name: ${{ github.event_name == 'workflow_dispatch' && inputs.base != '' && !inputs.whole && 'Heavy jobs result' || 'CI result' }}
     if: ${{ always() }}
-    needs: [changes, web-build, web, web-scale, server, layout, a11y-screens, docs-site, site-bundle, ui-storybook, ui-a11y, ui-visual, cli, linux-packages, extension, obsidian, android, ios, skill, checks, image]
+    needs: [changes, web-build, web, web-scale, go-checks, server, layout, a11y-screens, docs-site, site-bundle, ui-storybook, ui-a11y, ui-visual, cli, linux-packages, extension, obsidian, android, ios, skill, checks, image]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -1354,7 +1413,7 @@ jobs:
     if: ${{ !cancelled() && !failure() && github.event_name == 'push' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    needs: [changes, web-build, web-sign, web, web-scale, server, layout, a11y-screens, docs-site, site-bundle, ui-storybook, ui-a11y, ui-visual, cli, linux-packages, extension, obsidian, android, android-sign, ios, skill, checks, image, result]
+    needs: [changes, web-build, web-sign, web, web-scale, go-checks, server, layout, a11y-screens, docs-site, site-bundle, ui-storybook, ui-a11y, ui-visual, cli, linux-packages, extension, obsidian, android, android-sign, ios, skill, checks, image, result]
     permissions:
       contents: read
       packages: write
@@ -1431,7 +1490,7 @@ jobs:
     if: ${{ !cancelled() && !failure() && startsWith(github.ref, 'refs/tags/v') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    needs: [changes, web-build, web-sign, web, web-scale, server, layout, a11y-screens, docs-site, site-bundle, ui-storybook, ui-a11y, ui-visual, cli, linux-packages, extension, obsidian, android, android-sign, ios, skill, checks, image, result, docker]
+    needs: [changes, web-build, web-sign, web, web-scale, go-checks, server, layout, a11y-screens, docs-site, site-bundle, ui-storybook, ui-a11y, ui-visual, cli, linux-packages, extension, obsidian, android, android-sign, ios, skill, checks, image, result, docker]
     permissions:
       contents: write
       id-token: write # build provenance (Sigstore)
