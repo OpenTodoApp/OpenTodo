@@ -43,7 +43,10 @@ final class WalkthroughTests: XCTestCase {
         address.tap()
         address.typeText(server)
         step("first-run-keyboard", audit: false)
-        app.buttons["Connect"].tap()
+        // At the largest text sizes Connect is below the keyboard, out of the form's loaded rows:
+        // the keyboard's Return connects as well.
+        let connect = app.buttons["Connect"]
+        if connect.exists && connect.isHittable { connect.tap() } else { app.typeText("\n") }
 
         let web = app.webViews.firstMatch
         let emailField = web.textFields.firstMatch
@@ -69,6 +72,7 @@ final class WalkthroughTests: XCTestCase {
         tap("Inbox"); step("inbox")
         tap("Today"); step("today")
         tap("Upcoming"); step("upcoming")
+        tap("Projects"); step("projects")
         tap("Open menu"); step("menu")
         tap("Home renovation", prefix: true); step("project")
         tap("Get three quotes for the kitchen", prefix: true)
@@ -113,7 +117,7 @@ final class WalkthroughTests: XCTestCase {
         } else { note("no rows to drag") }
         // A drag that ends on the add button opens quick add, a swipe's action opens a sheet:
         // close what is open before going on.
-        if app.keyboards.count > 0 || find("Close") != nil { dismiss() }
+        if app.keyboards.count > 0 || find("Close") != nil || find("Dismiss") != nil { dismiss() }
 
         // Search, the calendar and Settings.
         tap("Today")
@@ -184,11 +188,13 @@ final class WalkthroughTests: XCTestCase {
         let predicate = prefix ? NSPredicate(format: "label BEGINSWITH %@", label)
             : NSPredicate(format: "label == %@ OR label BEGINSWITH %@", label, label + ", ")
         for query in [app.buttons, app.links, app.descendants(matching: .any)] {
-            // isHittable fails the test on an element with no frame (a tab still laying out), so
-            // only elements with a frame on the screen are asked.
+            // isHittable fails the test outright on an element whose activation point is invalid
+            // (a tab still laying out, a row half under the bar), so an element counts when its
+            // centre is on the screen, and tap() taps that centre.
             let screen = app.frame
             if let element = query.matching(predicate).allElementsBoundByIndex.first(where: {
-                !$0.frame.isEmpty && screen.intersects($0.frame) && $0.isHittable
+                let f = $0.frame
+                return !f.isEmpty && screen.contains(CGPoint(x: f.midX, y: f.midY))
             }) { return element }
         }
         return nil
@@ -209,7 +215,7 @@ final class WalkthroughTests: XCTestCase {
         let deadline = Date().addingTimeInterval(timeout)
         repeat {
             if let element = find(label, prefix: prefix) {
-                element.tap()
+                element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
                 return true
             }
             Thread.sleep(forTimeInterval: 0.5)
@@ -220,7 +226,9 @@ final class WalkthroughTests: XCTestCase {
 
     /// Closes a sheet or dialog the way a person would: Close if it has one, else a tap above it.
     private func dismiss() {
-        if let close = find("Close") { close.tap() } else {
+        if let close = ["Close", "Dismiss", "Cancel"].lazy.compactMap({ self.find($0) }).first {
+            close.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        } else {
             app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)).tap()
         }
         Thread.sleep(forTimeInterval: 0.8)
