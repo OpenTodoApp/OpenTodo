@@ -401,7 +401,10 @@ export const DEFS: Record<string, Node> = {
       "move",
       "display",
       "select",
-      "win"
+      "win",
+      "edit-title",
+      "priority",
+      "labels"
     ],
     "x-since": 1
   },
@@ -549,6 +552,58 @@ export const DEFS: Record<string, Node> = {
     "additionalProperties": false,
     "x-since": 1
   },
+  "ShellSwipeAction": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 60
+      },
+      "label": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "action": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40
+      },
+      "sheet": {
+        "$ref": "#/$defs/ShellSheet"
+      },
+      "destructive": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "id",
+      "label",
+      "action"
+    ],
+    "additionalProperties": false,
+    "x-since": 5
+  },
+  "ShellSwipeSide": {
+    "type": "object",
+    "properties": {
+      "primary": {
+        "$ref": "#/$defs/ShellSwipeAction"
+      },
+      "more": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellSwipeAction"
+        },
+        "maxItems": 2
+      }
+    },
+    "required": [
+      "more"
+    ],
+    "additionalProperties": false,
+    "x-since": 5
+  },
   "ShellRowView": {
     "type": "object",
     "properties": {
@@ -604,6 +659,14 @@ export const DEFS: Record<string, Node> = {
           "$ref": "#/$defs/ShellRowAction"
         },
         "maxItems": 12
+      },
+      "swipeRight": {
+        "$ref": "#/$defs/ShellSwipeSide",
+        "x-since": 5
+      },
+      "swipeLeft": {
+        "$ref": "#/$defs/ShellSwipeSide",
+        "x-since": 5
       },
       "route": {
         "type": "string",
@@ -1320,6 +1383,39 @@ export const DEFS: Record<string, Node> = {
     ],
     "additionalProperties": false,
     "x-since": 1
+  },
+  "ShellQuickAddPresetRequest": {
+    "type": "object",
+    "properties": {
+      "path": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 16000
+      }
+    },
+    "required": [
+      "path"
+    ],
+    "additionalProperties": false,
+    "x-since": 5
+  },
+  "ShellQuickAddPresetDraft": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "$ref": "#/$defs/ShellIntentStatus"
+      },
+      "text": {
+        "type": "string",
+        "maxLength": 4000
+      }
+    },
+    "required": [
+      "status",
+      "text"
+    ],
+    "additionalProperties": false,
+    "x-since": 5
   },
   "ShellQuickAddRange": {
     "type": "object",
@@ -2910,6 +3006,11 @@ export const DEFS: Record<string, Node> = {
       "name": {
         "type": "string"
       },
+      "workspaceId": {
+        "x-since": 5,
+        "type": "string",
+        "maxLength": 200
+      },
       "count": {
         "type": "integer"
       },
@@ -2978,6 +3079,47 @@ export const DEFS: Record<string, Node> = {
     ],
     "additionalProperties": false,
     "x-since": 4
+  },
+  "ShellWidgetWorkspace": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "name": {
+        "type": "string"
+      },
+      "default": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "additionalProperties": false,
+    "x-since": 5
+  },
+  "ShellWidgetLabel": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "name": {
+        "type": "string"
+      },
+      "workspaceId": {
+        "type": "string",
+        "maxLength": 200
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "additionalProperties": false,
+    "x-since": 5
   },
   "ShellWidgetBadge": {
     "type": "object",
@@ -3072,6 +3214,22 @@ export const DEFS: Record<string, Node> = {
         },
         "maxItems": 50,
         "x-since": 4
+      },
+      "workspaces": {
+        "x-since": 5,
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellWidgetWorkspace"
+        },
+        "maxItems": 50
+      },
+      "labels": {
+        "x-since": 5,
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellWidgetLabel"
+        },
+        "maxItems": 200
       },
       "deadlineDates": {
         "const": true
@@ -3182,6 +3340,11 @@ export const CHANNEL: Record<'views' | 'intents' | 'events', Record<string, { si
       "since": 1,
       "args": "ShellUndo",
       "data": "ShellIntentResult"
+    },
+    "quick-add-preset": {
+      "since": 5,
+      "args": "ShellQuickAddPresetRequest",
+      "data": "ShellQuickAddPresetDraft"
     },
     "quick-add": {
       "since": 1,

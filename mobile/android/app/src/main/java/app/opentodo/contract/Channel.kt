@@ -468,13 +468,16 @@ enum class ShellListTone(val wire: String) {
     }
 }
 
-/** A web sheet the frame shows over a native screen: the date sheet, the move picker, the list's display options, the list in selection mode, or quick add with Log as done on (Log a win). */
+/** A web sheet the frame shows over a native screen: the date sheet, the move picker, the list's display options, the list in selection mode, quick add with Log as done on (Log a win), or a row’s title, priority or labels. */
 enum class ShellSheet(val wire: String) {
     DATE("date"),
     MOVE("move"),
     DISPLAY("display"),
     SELECT("select"),
     WIN("win"),
+    EDIT_TITLE("edit-title"),
+    PRIORITY("priority"),
+    LABELS("labels"),
     ;
 
     companion object {
@@ -618,6 +621,57 @@ data class ShellRowFact(
     }
 }
 
+/** One task intent scoped to the enclosing row. The shell supplies that row's id once on dispatch, without repeating ids in every choice. */
+data class ShellSwipeAction(
+    val id: String,
+    val label: String,
+    val action: String,
+    val sheet: ShellSheet? = null,
+    val destructive: Boolean? = null,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("id", id)
+        put("label", label)
+        put("action", action)
+        sheet?.let { put("sheet", it.wire) }
+        destructive?.let { put("destructive", it) }
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellSwipeAction = ShellSwipeAction(
+            id = ContractJson.str(ContractJson.need(o, "id", "ShellSwipeAction.id"), "ShellSwipeAction.id", 1, 60),
+            label = ContractJson.str(ContractJson.need(o, "label", "ShellSwipeAction.label"), "ShellSwipeAction.label", 0, 200),
+            action = ContractJson.str(ContractJson.need(o, "action", "ShellSwipeAction.action"), "ShellSwipeAction.action", 1, 40),
+            sheet = o.opt("sheet")?.takeIf { it != JSONObject.NULL }?.let { ShellSheet.fromWire(ContractJson.str(it, "ShellSwipeAction.sheet")) },
+            destructive = o.opt("destructive")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellSwipeAction.destructive") },
+        )
+
+        fun parse(json: String): ShellSwipeAction = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellSwipeAction"))
+    }
+}
+
+/** One direction on an editable native row. A full swipe only invokes a non-destructive primary. Delete requires a tap. A missing primary never promotes a secondary choice. No choices disables that side. */
+data class ShellSwipeSide(
+    val primary: ShellSwipeAction? = null,
+    val more: List<ShellSwipeAction>,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        primary?.let { put("primary", it.toJson()) }
+        put("more", org.json.JSONArray().also { a -> more.forEach { a.put(it.toJson()) } })
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellSwipeSide = ShellSwipeSide(
+            primary = o.opt("primary")?.takeIf { it != JSONObject.NULL }?.let { ShellSwipeAction.fromJson(ContractJson.obj(it, "ShellSwipeSide.primary")) },
+            more = ContractJson.list(ContractJson.need(o, "more", "ShellSwipeSide.more"), "ShellSwipeSide.more", 2) { v, a -> ShellSwipeAction.fromJson(ContractJson.obj(v, a)) },
+        )
+
+        fun parse(json: String): ShellSwipeSide = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellSwipeSide"))
+    }
+}
+
 /** A task as a native row draws it (native-today-android D1): the facts are the phone row's, `a11y` the name a screen reader reads, `route` the task page it opens, `actions` the hold menu's and the swipes' (their ids `complete` and `schedule`). For a shell that lists `row-details` (native-row-details): the facts follow Show on rows (start, estimate, energy, assignee and origin too, more than five of them), `detailed` while the list's rows are Detailed (every fact shown, over two lines), and `notes` the plain-text start of the task's notes in Detailed rows. */
 data class ShellRowView(
     val id: String,
@@ -633,6 +687,8 @@ data class ShellRowView(
     val fullTitle: Boolean? = null,
     val notes: String? = null,
     val actions: List<ShellRowAction>,
+    val swipeRight: ShellSwipeSide? = null,
+    val swipeLeft: ShellSwipeSide? = null,
     val route: String,
     val a11y: String,
 ) {
@@ -650,6 +706,8 @@ data class ShellRowView(
         fullTitle?.let { put("fullTitle", it) }
         notes?.let { put("notes", it) }
         put("actions", org.json.JSONArray().also { a -> actions.forEach { a.put(it.toJson()) } })
+        swipeRight?.let { put("swipeRight", it.toJson()) }
+        swipeLeft?.let { put("swipeLeft", it.toJson()) }
         put("route", route)
         put("a11y", a11y)
     }
@@ -670,6 +728,8 @@ data class ShellRowView(
             fullTitle = o.opt("fullTitle")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellRowView.fullTitle") },
             notes = o.opt("notes")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellRowView.notes", 0, 300) },
             actions = ContractJson.list(ContractJson.need(o, "actions", "ShellRowView.actions"), "ShellRowView.actions", 12) { v, a -> ShellRowAction.fromJson(ContractJson.obj(v, a)) },
+            swipeRight = o.opt("swipeRight")?.takeIf { it != JSONObject.NULL }?.let { ShellSwipeSide.fromJson(ContractJson.obj(it, "ShellRowView.swipeRight")) },
+            swipeLeft = o.opt("swipeLeft")?.takeIf { it != JSONObject.NULL }?.let { ShellSwipeSide.fromJson(ContractJson.obj(it, "ShellRowView.swipeLeft")) },
             route = ContractJson.str(ContractJson.need(o, "route", "ShellRowView.route"), "ShellRowView.route", 0, 2000),
             a11y = ContractJson.str(ContractJson.need(o, "a11y", "ShellRowView.a11y"), "ShellRowView.a11y", 0, 3000),
         )
@@ -1308,6 +1368,45 @@ data class ShellListRef(
         )
 
         fun parse(json: String): ShellListRef = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellListRef"))
+    }
+}
+
+/** A configured widget or launcher shortcut's relative quick-add address, including its stored workspace, project and label IDs. */
+data class ShellQuickAddPresetRequest(
+    val path: String,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("path", path)
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellQuickAddPresetRequest = ShellQuickAddPresetRequest(
+            path = ContractJson.str(ContractJson.need(o, "path", "ShellQuickAddPresetRequest.path"), "ShellQuickAddPresetRequest.path", 1, 16000),
+        )
+
+        fun parse(json: String): ShellQuickAddPresetRequest = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellQuickAddPresetRequest"))
+    }
+}
+
+/** The editable quick-add line after switching to the requested workspace. Preparing a draft never saves a task. */
+data class ShellQuickAddPresetDraft(
+    val status: ShellIntentStatus,
+    val text: String,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("status", status.wire)
+        put("text", text)
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellQuickAddPresetDraft = ShellQuickAddPresetDraft(
+            status = ShellIntentStatus.parse(ContractJson.need(o, "status", "ShellQuickAddPresetDraft.status"), "ShellQuickAddPresetDraft.status"),
+            text = ContractJson.str(ContractJson.need(o, "text", "ShellQuickAddPresetDraft.text"), "ShellQuickAddPresetDraft.text", 0, 4000),
+        )
+
+        fun parse(json: String): ShellQuickAddPresetDraft = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellQuickAddPresetDraft"))
     }
 }
 

@@ -366,10 +366,10 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
     // `?task=<id>` (a notification click, an older shared link, a link in a note):
     // the task opens as its page over the page in the address, so Esc returns there
     // (task-full-page D4). Old and alias addresses (/activity, /calendar, earlier
-    // settings ids) are replaced in place.
+    // settings ids) are replaced in place. Quick add consumes its own project parameter.
     const canonical = canonicalPath(location.pathname)
     if (canonical && canonical !== location.pathname) history.replaceState(null, '', `${canonical}${location.search}`)
-    if (openAddressItem()) return
+    if (new URLSearchParams(location.search).has('add') || openAddressItem()) return
     if (location.pathname !== '/') return
     let cancelled = false
     launching.current = true; void openStartView({ replace: true, still: () => !cancelled && location.pathname === '/' }).finally(() => { launching.current = false })
@@ -404,7 +404,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
   const [showHelp, setShowHelp] = useState(false)
   const consentPending = useConsentPending()
   // Phone navigation (app-shell): the tab bar and the add button hide while a sheet or the panel is open, and on the task page (its own bar).
-  const { open: addOpen, context: addRequest, close: closeAdd, defaultsRoute: addRoute } = useQuickAddSheet(route)
+  const { open: addOpen, context: addRequest, id: editorId, prefill, close: closeAdd, defaultsRoute: addRoute } = useQuickAddSheet(route)
   const addButton = useRef<HTMLButtonElement>(null)
   const sheetOpen = useOverlayDepth() > 0
   const [panelOpen, panelCoversPage] = [!!usePanel(), usePanelCovering()]
@@ -557,7 +557,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
       {phoneChrome && !framed.hosted && <TabBar route={route} onSearch={openPalette} withAdd={addRoom || addOpen} />}{tabletUi && !framed.sidebar && !framed.hosted && <TabletRail route={route} onMenu={openDrawer} onSearch={openPalette} onAdd={palette.quickAdd} />}
       {(addRoom || addOpen) && !framed.hosted && <AddButton ref={addButton} open={addOpen} kind={addOpen ? 'task' : screenAdd ?? 'task'}
         onClick={() => (screenAdd && !addOpen ? startAdd(screenAdd) : addOpen ? closeAdd() : requestQuickAddSheet())} />}
-      <QuickAddSheet open={addOpen} onClose={closeAdd} anchor={addRequest?.trigger ? { current: addRequest.trigger } : addButton} route={addRoute} userId={user.id} context={addRequest} />
+      <QuickAddSheet key={editorId} prefill={prefill} open={addOpen} onClose={closeAdd} anchor={addRequest?.trigger ? { current: addRequest.trigger } : addButton} route={addRoute} userId={user.id} context={addRequest} />
       {showHelp && <PanelBoundary><Suspense fallback={null}><ShortcutHelp onClose={() => setShowHelp(false)} vim={vim} extraSections={vim && vimHelp ? [vimHelp] : []}
         context={{ view: route.view, board: hasScope('board') || hasScope('timeline'), panelOpen: hasScope('panel') || !!panelTaskId() }} /></Suspense></PanelBoundary>}
       {helpRequest && <PanelBoundary><Suspense fallback={null}><HelpPanel key={helpRequest.screen} screen={helpRequest.screen} trigger={helpRequest.trigger} onClose={closeHelp} /></Suspense></PanelBoundary>}

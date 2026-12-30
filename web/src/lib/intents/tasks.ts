@@ -5,6 +5,9 @@
 // the outbox as every write does, and the answer says `queued`.
 import type { ShellChannelErrorCode, ShellIntentResult, ShellTaskIntent, ShellUndo } from '../../generated/bridge'
 import { applyBulk } from '../bulk'
+import { db } from '../db'
+import { duplicateTask } from '../duplicate'
+import { canEditTask, membershipMap } from '../sharing'
 import { encryptionSnapshot } from '../e2ee'
 import { taskIndexOf } from '../liveTasks'
 import type { Priority, Task } from '../types'
@@ -29,6 +32,8 @@ export interface IntentContext {
   todayMove?: (id: string, section: string, above?: string, below?: string) => Promise<UndoableResult | null | undefined>
   /** Move up (-1) or Move down (1) in the row's section of the list `route` names (absent: Today), as the web row menu's Reorder (native-row-menu); null at the edge. */
   step: (route: string | undefined, id: string, step: -1 | 1) => Promise<UndoableResult | null>
+  /** Apply a swipe through the same date choices as the web row. */
+  quickSchedule: (task: Task, choice: 'today' | 'tomorrow' | 'next-week') => Promise<UndoableResult>
   /** Opens the web row menu of task `id` over the native screen (native-row-menu). */
   rowMenu: (id: string) => void
   /** Opens a web sheet over the native screen: the date sheet, the move picker, the display options or selection. */
@@ -75,7 +80,31 @@ export async function runTaskIntent(args: ShellTaskIntent, ctx: IntentContext): 
     return { status: 'applied' }
   }
   if (ids.length === 0 && args.action !== 'sheet') return { error: 'not-found' }
+  const picker = args.action === 'sheet' && (args.sheet === 'edit-title' || args.sheet === 'priority' || args.sheet === 'labels' || args.sheet === 'move' || args.sheet === 'date')
+  const single = picker || args.action === 'duplicate' || args.action.startsWith('swipe-')
+  if (single && args.ids.length !== 1) return { error: 'invalid' }
+  if (single && !ids.length) return { error: 'not-found' }
+  // An old row may outlive its account, its edit permission or the task itself.
+  const account = db
+  if (ids.length && !['row-menu', 'fold-row'].includes(args.action) && ids.some(id => known.get(id)?.project_id)) {
+    const memberships = await membershipMap()
+    const current = encryptionSnapshot()
+    if (account !== db || (current.enabled && !current.unlocked)) return { error: 'locked' }
+    if (ids.some(id => !canEditTask(known.get(id)!, memberships))) return { error: 'forbidden' }
+  }
   switch (args.action) {
+    case 'swipe-today':
+    case 'swipe-tomorrow':
+    case 'swipe-next-week': {
+      const task = known.get(ids[0])!
+      if (task.completed_at) return { error: 'invalid' }
+      const choice = args.action === 'swipe-today' ? 'today' : args.action === 'swipe-tomorrow' ? 'tomorrow' : 'next-week'
+      const r = await ctx.quickSchedule(task, choice)
+      return answer(r.label, r.entry?.id)
+    }
+    case 'duplicate':
+      await duplicateTask(ids[0])
+      return { status: status() }
     case 'complete':
     case 'reopen': {
       // One task: the row's own completion, which moves a repeating task to its next occurrence.

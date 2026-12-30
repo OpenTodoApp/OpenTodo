@@ -213,7 +213,7 @@ let applied = 0
 let failed = 0
 let stopped = false
 let added: string[] = []
-resettable('shellActions', () => { added = []; stopped = false })
+resettable('shellActions', () => { pendingAdd = null; added = []; stopped = false })
 
 /** How many notification and widget actions this page has written; a background run waits for its own (shell-reminders-on D4). */
 export function reminderActionsApplied(): number {
@@ -258,12 +258,23 @@ export function takeQuickAddDraft(): { text: string; dismissed: readonly Span[] 
 
 /** Handles the shell's address action, if any, and removes it from the address. Returns what it did. */
 export async function handleShellUrl(openQuickAdd: (list?: AddList) => boolean, loc: Location = location, hist: History = history, synced: () => Promise<void> = afterFirstSync): Promise<ShellUrlAction> {
-  const action = shellUrlAction(loc.search, loc.pathname)
+  const search = loc.search
+  const action = shellUrlAction(search, loc.pathname)
   if (!action) return null
-  const p = new URLSearchParams(loc.search)
+  const p = new URLSearchParams(search)
   for (const k of ['reminder', 'action', 'add', 'complete']) p.delete(k)
   if (action.kind === 'reminder') p.delete('at')
-  if (action.kind === 'add') { p.delete('id'); p.delete('list') }
+  // Strip preset fields before loading their reader. Plain Add opens synchronously.
+  let preset = false
+  if (action.kind === 'add') {
+    p.delete('id')
+    p.delete('list')
+    for (const key of ['workspace', 'project', 'label', 'priority', 'due']) {
+      if (!p.has(key)) continue
+      preset = true
+      p.delete(key)
+    }
+  }
   const query = p.toString()
   hist.replaceState(hist.state, '', `${loc.pathname}${query ? `?${query}` : ''}${loc.hash}`)
   if (action.kind === 'reminder') {
@@ -303,7 +314,10 @@ export async function handleShellUrl(openQuickAdd: (list?: AddList) => boolean, 
     }
   }
   else {
-    pendingAdd = { text: action.text, dismissed: [] }
+    const text = preset
+      ? await import('./shellQuickAddPreset').then((m) => m.presetText(action.text, search))
+      : action.text
+    setQuickAddPrefill(text)
     if (!openQuickAdd(action.list)) pendingAdd = null
   }
   return action

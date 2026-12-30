@@ -3,6 +3,7 @@
 // the panel and the calendar call these instead of the plain ops, so every
 // complete, delete, move, date change and park shows the same toast.
 import { assigneeUndoable, peopleUndoable, togglePersonUndoable, waitingOnUndoable, calendarEditUndoable, completeUndoable, deadlineUndoable, doOnUndoable, dueUndoable, estimateUndoable, moveTaskByUndoable, moveTaskUndoable, moveToNewProjectUndoable, moveUndoable, parkUndoable, unparkUndoable, rescheduleUndoable, sectionMoveUndoable, spanUndoable, trashUndoable, type UndoableResult } from '../lib/undoActions'
+import { addDaysISO, logicalToday, quickChoices } from '../lib/dates'
 import type { Step, TaskTarget } from '../lib/move'
 import type { DoOnChoice } from '../lib/dayParts'
 import type { Person, Task } from '../lib/types'
@@ -75,16 +76,34 @@ function refuse(label: string): void {
   showActionToast(label)
 }
 
+async function moveLateOccurrence(task: Pick<Task, 'id' | 'recurrence' | 'completed_at' | 'deleted_at' | 'due'>, due: NonNullable<Task['due']>, today: string) {
+  if (!task.recurrence || task.completed_at || task.deleted_at || !task.due || task.due.date >= today) return null
+  const [{ seriesRule }, { actsOnFuture }, { actOnOccurrenceUndoable }] = await Promise.all([import('../lib/recurring'), import('../lib/seriesPlan'), import('../lib/occurrenceActions')])
+  if (!actsOnFuture(seriesRule(task as Task))) return null
+  return actOnOccurrenceUndoable(task.id, null, { kind: 'move', due }, { today })
+}
+
+/** A date picked from the row keeps the time and brings back a parked task. */
+export async function scheduleRowUndoable(task: Task, date: string): Promise<UndoableResult> {
+  const due = { ...task.due, date }
+  if (task.start === 'someday') return calendarEditUndoable(task.id, { due, start: null })
+  return await moveLateOccurrence(task, due, logicalToday()) ?? calendarEditUndoable(task.id, { due })
+}
+
+export function quickScheduleUndoable(task: Task, choice: 'today' | 'tomorrow' | 'next-week') {
+  const today = logicalToday()
+  const date = choice === 'today' ? today : choice === 'tomorrow' ? addDaysISO(today, 1)
+    : quickChoices('start', today).find((c) => c.id === 'next-week')?.date ?? addDaysISO(today, 7)
+  return scheduleRowUndoable(task, date)
+}
+
 /**
  * A new day for a series that repeats on calendar dates and is overdue (GitHub issue 3650):
  * only the late occurrence moves, so the series keeps its dates. False when the task is not
  * such a series, or its occurrence cannot move; the caller then writes the due as usual.
  */
 export async function moveLateOccurrenceWithUndo(task: Pick<Task, 'id' | 'recurrence' | 'completed_at' | 'deleted_at' | 'due'>, due: NonNullable<Task['due']>, today: string): Promise<boolean> {
-  if (!task.recurrence || task.completed_at || task.deleted_at || !task.due || task.due.date >= today) return false
-  const [{ seriesRule }, { actsOnFuture }, { actOnOccurrenceUndoable }] = await Promise.all([import('../lib/recurring'), import('../lib/seriesPlan'), import('../lib/occurrenceActions')])
-  if (!actsOnFuture(seriesRule(task as Task))) return false
-  const r = await actOnOccurrenceUndoable(task.id, null, { kind: 'move', due }, { today })
+  const r = await moveLateOccurrence(task, due, today)
   if (!r) return false
   if (r.entry) showUndoToast(r.label, r.entry.id)
   return true

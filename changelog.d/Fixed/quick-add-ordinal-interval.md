@@ -1,0 +1,1 @@
+- **"Every 2nd week" is every 2 weeks.** Quick add read `every 2nd week` and `every 3rd day` as the 2nd and 3rd of each month and left "week" or "day" in the title. They now repeat every 2 weeks and every 3 days, in the other languages too (`jede 2. Woche`, `chaque 2e jour`). `every 2nd` alone is still the 2nd of each month.

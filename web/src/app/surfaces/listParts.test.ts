@@ -26,6 +26,41 @@ const full = row({
 const kinds = (v: ReturnType<typeof rowView>) => v.facts.map((f) => f.kind)
 
 describe('a native row', () => {
+  it('keeps an unavailable primary separate from a secondary Delete and hides read-only gestures', () => {
+    const swipes = { left: ['schedule', 'delete'], right: ['complete'] } as const
+    const done = row({ completed_at: 1 })
+    const v = rowView(done, input({ swipes }))
+    expect(v.swipeLeft?.primary).toBeUndefined()
+    expect(v.swipeLeft?.more[0]?.id).toBe('delete')
+    expect(v.swipeRight?.primary?.action).toBe('reopen')
+    expect(validate('ShellRowView', v)).toBeNull()
+    const locked = rowView(full, input({ swipes, readOnly: true }))
+    expect(locked.actions).toEqual([])
+    expect(locked.swipeRight).toBeUndefined()
+    expect(locked.swipeLeft).toBeUndefined()
+  })
+
+  it('requires the same id, intent and label limits as other row actions', () => {
+    const max = { id: 'a'.repeat(60), action: 'b'.repeat(40), label: 'c'.repeat(200) }
+    expect(validate('ShellSwipeAction', max)).toBeNull()
+    for (const field of ['id', 'action', 'label'] as const) {
+      expect(validate('ShellSwipeAction', { ...max, [field]: max[field] + 'x' })).not.toBeNull()
+      if (field !== 'label') expect(validate('ShellSwipeAction', { ...max, [field]: '' })).not.toBeNull()
+    }
+    const v = rowView(full, input({ swipes: { left: ['delete', 'tomorrow', 'move'], right: [] } }))
+    expect(v.swipeLeft?.primary).toMatchObject({ action: 'delete', destructive: true })
+    expect(v.swipeLeft?.more.map(a => a.id)).toEqual(['tomorrow', 'move'])
+  })
+
+  it('sends each configured picker and quick action for this row in the chosen order', () => {
+    const v = rowView(full, input({ swipes: { left: ['priority', 'edit-title', 'labels'], right: ['duplicate', 'next-week', 'move'] } }))
+    const left = v.swipeLeft!, right = v.swipeRight!
+    const actions = [left.primary!, ...left.more, right.primary!, ...right.more]
+    expect(actions.map(a => a.id)).toEqual(['priority', 'edit-title', 'labels', 'duplicate', 'next-week', 'move'])
+    expect(actions.map(a => a.sheet ?? a.action)).toEqual(['priority', 'edit-title', 'labels', 'duplicate', 'swipe-next-week', 'move'])
+    expect(validate('ShellRowView', v)).toBeNull()
+  })
+
   it('asks for the whole title while Show full task titles is on (full-task-titles)', () => {
     expect(rowView(full, input()).fullTitle).toBeUndefined()
     expect(rowView(full, input({ fullTitles: true })).fullTitle).toBe(true)
