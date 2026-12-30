@@ -1,1 +1,1 @@
-- **The demo leads to the website.** The public demo has a link to open-todo.app on its first page, in the line at the top and when a sandbox has expired. Your own server does not show it.
+- **The demo leads to the website.** The public demo has a link to open-todo.app on its first page, in the line at the top and when a sandbox has expired. That line can no longer be closed, so the link is always there. Your own server does not show it.
