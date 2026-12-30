@@ -178,6 +178,16 @@ A row is deleted with its session and on a revoked device. There are at most 10 
   - Reminders due in the same minute share one wake, and the server keeps under the relay's caps (4 an hour, 24 a day) and sends nothing beyond them.
 - **Results:** `410` deletes the row. `429` waits `Retry-After`. `5xx` and timeouts retry `due` until 5 minutes past the reminder's time, then give up, and retry nothing for `refresh` (the next change wakes again). After 3 days of failures the delivery check shows "relay unreachable". While the switch is on, the delivery check may call `/v1/health`.
 
+- **As built.** Both wakes are queued on the registration (`apple_devices`, `apple_device_wakes`) and sent by a job of their own, `applepush`, so a slow relay holds up nothing. A run stops after a minute (10 seconds on a multi-tenant host, whose jobs share a pass), sends the reminders before the refreshes, reads each registration again before sending, and pauses 30 seconds when the relay cannot be reached.
+  - *Refresh:* the first one waits 10 seconds, to gather the edits of one moment. One that failed counts for the 20 minutes, since the phone may have got it.
+  - *Who is woken:* a change counts only for the people who can see its scope, whatever ids a client chose, and only the account's own changes can come from one of its devices. The lookup reads the reminders of the changed tasks, not every reminder.
+  - *Another relay is never a fallback:* when the owner's address cannot be read, nothing is sent.
+  - *Hosts:* a multi-tenant host keeps the relay off for its tenants. Before one offers it, the pause after an unreachable relay has to be shared by all its tenants: each would otherwise hold one of the pass's four slots for its 10 seconds, and delay the others' Web Push.
+  - *Changed after the cursor* leaves out the device's own ops and the server's `delivered_at`, and counts a task completed, reopened, deleted, restored or moved to another project, and a project above it archived, unarchived, deleted, restored or moved. A project's change queues no refresh; the `due` wake covers its reminders.
+  - *Handles:* one is only ever sent to the relay that sealed it, and one the relay refuses with `401` is not used again: the next schedule report asks to renew. A `401` while the clocks are 5 minutes apart is a failure to retry, not a refusal. A renewal leaves out the due token (the shell hands it over once), belongs to the session that registered, and keeps the registration's id, its queue and what counts toward the caps. One that comes back after the device opted out stores nothing.
+  - *Limits:* the server counts the `due` wakes it sent in the last hour and day, and does not ask the relay for more than its caps allow. `Retry-After` (at most a day) holds the later wakes of that kind too.
+  - A reminder that fires again (a missed occurrence, an interval) has no row in the due route's answer, so a stale phone shows the generic text for it.
+
 **Offline and convergence.** Wake-ups write no data. A device that missed a wake converges at its next background run or start, exactly as today. Done and Snooze from a pushed notification run the web app's own reminder operations, which apply offline and converge like any op.
 
 ### D9. The iPhone app

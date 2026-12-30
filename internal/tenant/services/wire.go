@@ -13,6 +13,7 @@ import (
 	"github.com/OpenTodoApp/opentodo/internal/a2a"
 	"github.com/OpenTodoApp/opentodo/internal/blobs"
 	"github.com/OpenTodoApp/opentodo/internal/importer"
+	"github.com/OpenTodoApp/opentodo/internal/jobs"
 	"github.com/OpenTodoApp/opentodo/internal/maps"
 	"github.com/OpenTodoApp/opentodo/internal/oidc"
 	ob "github.com/OpenTodoApp/opentodo/internal/outbound"
@@ -96,14 +97,37 @@ func (s *Set) openApple(db *sql.DB, o Options) {
 		return
 	}
 	s.Apple = push.NewApple(db, s.Sync, push.AppleOptions{On: s.AppleRelay.On, URL: s.AppleRelayURL, Client: s.Hooks.Client(), Now: o.Now})
+	if o.Hosted != nil {
+		s.Apple.RunLimit = push.HostWakeRunBudget // as DavPush
+	}
+	s.Apple.SetWake(func() { s.Signal.Wake(jobs.ApplePush) })
+	s.Push.AddReminderHook(func(ctx context.Context, r push.DueReminder) {
+		if err := s.Apple.ReminderDue(ctx, r); err != nil {
+			s.Log.Error("queue iPhone wake", "err", err)
+		}
+	})
+}
+
+// observeApple queues refresh wakes for the iPhones a committed batch concerns.
+func (s *Set) observeApple(ctx context.Context, changes []opsync.Change) {
+	if s.Apple == nil {
+		return
+	}
+	if err := s.Apple.Observe(ctx, changes); err != nil {
+		s.Log.Error("queue iPhone refresh", "err", err)
+	}
 }
 
 // AppleRelayURL is the relay's address in use: OPENTODO_APPLE_RELAY, else the
-// owner's setting, else the project's relay.
+// owner's setting, else the project's relay; "" when the setting cannot be
+// read, so that nothing goes to a relay the owner did not choose.
 func (s *Set) AppleRelayURL(ctx context.Context) string {
 	var stored string
 	if _, err := s.Settings.Get(ctx, push.AppleRelayURLKey, &stored); err != nil {
 		s.Log.Warn("read the push relay address", "err", err)
+		if s.Cfg.AppleRelayURL == "" {
+			return ""
+		}
 	}
 	return push.RelayURL(s.Cfg.AppleRelayURL, stored)
 }

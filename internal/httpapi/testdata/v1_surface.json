@@ -13687,6 +13687,7 @@
       "response": {
         "error": "string",
         "outcome": "string",
+        "relay": "string",
         "status": "number",
         "subscription": "object",
         "subscription.createdAt": "number",

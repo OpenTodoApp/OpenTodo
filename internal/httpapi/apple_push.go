@@ -139,6 +139,8 @@ func (s *Server) handleAppleRegister(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusTooManyRequests, "rate_limited", "the push relay is busy, try again later")
 	case errors.Is(err, push.ErrInvalidApple):
 		writeError(w, http.StatusBadRequest, "invalid_input", err.Error())
+	case errors.Is(err, push.ErrNotFound):
+		writeError(w, http.StatusNotFound, "not_found", "no registration to renew: register with a new dueToken")
 	case errors.Is(err, push.ErrRelayOff):
 		writeError(w, http.StatusForbidden, "relay-off", "iPhone push through the relay is off on this server")
 	case errors.Is(err, push.ErrRelayUnreachable):
@@ -183,6 +185,29 @@ func (s *Server) handleAppleDelete(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// testApple is the push test of an iPhone registered with the relay
+// (ios-push-relay D8): a due wake, under the same caps as a real one. false:
+// the switch is off or the device has no registration, and nothing was sent.
+func (s *Server) testApple(w http.ResponseWriter, r *http.Request, uid, deviceID string) bool {
+	if s.set == nil || s.set.Apple == nil || !s.set.Apple.On(r.Context()) {
+		return false
+	}
+	d, err := s.set.Apple.DeviceForCaller(r.Context(), uid, deviceID)
+	if err != nil {
+		s.internal(w, err)
+		return true
+	}
+	if d == nil {
+		return false
+	}
+	res, err := s.set.Apple.TestDue(r.Context(), d)
+	if err != nil {
+		s.log.Warn("test wake failed", "err", err)
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"outcome": "relay", "relay": res.Outcome(), "subscription": nil})
+	return true
 }
 
 // relayFailingAfter is how long a registration's wakes fail before the

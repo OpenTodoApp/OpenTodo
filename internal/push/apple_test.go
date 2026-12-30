@@ -28,6 +28,7 @@ type relayTap struct {
 	paths  []string
 	agents []string
 	next   http.Handler
+	now    func() time.Time // the relay's Date header
 }
 
 func (r *relayTap) ServeHTTP(w http.ResponseWriter, req *http.Request) {
@@ -38,6 +39,7 @@ func (r *relayTap) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 	r.agents = append(r.agents, req.Header.Get("User-Agent"))
 	r.mu.Unlock()
 	req.Body = io.NopCloser(bytes.NewReader(b))
+	w.Header().Set("Date", r.now().UTC().Format(http.TimeFormat))
 	r.next.ServeHTTP(w, req)
 }
 
@@ -67,7 +69,7 @@ func newAppleEnv(t *testing.T) *appleEnv {
 		t.Fatal(err)
 	}
 	e.relay = relaytest.New(t, *e.clock)
-	e.tap = &relayTap{next: e.relay.Relay}
+	e.tap = &relayTap{next: e.relay.Relay, now: func() time.Time { return *e.clock }}
 	e.relay.Server.Config.Handler = e.tap
 	d := &outbound.Dialer{AllowPrivate: func(context.Context) bool { return true }}
 	nd := &net.Dialer{Timeout: time.Second}
@@ -444,5 +446,50 @@ func TestDueSkipsClosedTasksBeforeTheCap(t *testing.T) {
 	items, err := e.apple.Due(ctx, d)
 	if err != nil || len(items) != 1 || items[0].ID != "ropen" {
 		t.Fatalf("due %+v %v", items, err)
+	}
+}
+
+// TestRenewWithoutDueToken: the app hands its due token over once. A renewal
+// leaves it out and keeps the one the server knows, for the device and session
+// that registered it only; anything else is refused before the relay is asked.
+func TestRenewWithoutDueToken(t *testing.T) {
+	e := newAppleEnv(t)
+	ctx := context.Background()
+	in := appleInput("phone")
+	first, err := e.apple.Register(ctx, "u1", "sess1", in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	renewal := appleInput("phone")
+	renewal.DueToken = ""
+	again, err := e.apple.Register(ctx, "u1", "sess1", renewal)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if again.Handle == first.Handle {
+		t.Fatal("the renewal kept the old handle")
+	}
+	d, err := e.apple.DeviceForDueToken(ctx, in.DueToken)
+	if err != nil || d.ID != again.ID {
+		t.Fatalf("the due token no longer names the device: %+v, %v", d, err)
+	}
+	e.dmu.Lock()
+	dials := e.dials
+	e.dmu.Unlock()
+	other := appleInput("tablet")
+	other.DueToken = ""
+	for name, try := range map[string]func() (*AppleDevice, error){
+		"unknown device": func() (*AppleDevice, error) { return e.apple.Register(ctx, "u1", "sess1", other) },
+		"other session":  func() (*AppleDevice, error) { return e.apple.Register(ctx, "u1", "sess9", renewal) },
+		"other user":     func() (*AppleDevice, error) { return e.apple.Register(ctx, "u2", "sess2", renewal) },
+	} {
+		if _, err := try(); !errors.Is(err, ErrNotFound) {
+			t.Errorf("%s: %v, want ErrNotFound", name, err)
+		}
+	}
+	e.dmu.Lock()
+	defer e.dmu.Unlock()
+	if e.dials != dials {
+		t.Error("a refused renewal reached the relay")
 	}
 }

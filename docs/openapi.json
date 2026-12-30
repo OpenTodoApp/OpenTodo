@@ -40248,7 +40248,7 @@
     },
     "/api/v1/push/apple": {
       "post": {
-        "description": "`{deviceId, token, environment, dueToken, includeContent}` → 201 `{registration:{id, deviceId, includeContent, expiresAt, createdAt}}`: registers this iPhone with the push relay; 403 `relay-off` while the owner's switch is off, 502 `relay-unreachable`, 400 `invalid_input`, 429 `rate_limited` with `Retry-After` after 5 an hour per account or while the relay is busy\n\nNeeds a session; tokens are refused.",
+        "description": "`{deviceId, token, environment, dueToken?, includeContent}` → 201 `{registration:{id, deviceId, includeContent, expiresAt, createdAt}}`: registers this iPhone with the push relay; without `dueToken` it renews the registration this session made and keeps its due token, 404 when there is none; 403 `relay-off` while the owner's switch is off, 502 `relay-unreachable`, 400 `invalid_input`, 429 `rate_limited` with `Retry-After` after 5 an hour per account or while the relay is busy\n\nNeeds a session; tokens are refused.",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#your-account-and-credentials"
         },
@@ -40978,6 +40978,7 @@
                 "example": {
                   "error": "example",
                   "outcome": "example",
+                  "relay": "example",
                   "status": 1,
                   "subscription": {
                     "createdAt": 1794906000000,
@@ -41006,6 +41007,9 @@
                       "type": "string"
                     },
                     "outcome": {
+                      "type": "string"
+                    },
+                    "relay": {
                       "type": "string"
                     },
                     "status": {

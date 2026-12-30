@@ -214,7 +214,7 @@ Auth column: **none** = public; **yes** = any session or token (a `read` token o
 | POST | `/api/v1/push/subscriptions` | yes | `{deviceId, endpoint, keys:{p256dh, auth}, includeContent?, notify?}` → 201 `{subscription}` (200 when the device's subscription was replaced) |
 | DELETE | `/api/v1/push/subscriptions/{id}` | yes | 204, or 404 `not_found` |
 | POST | `/api/v1/push/test` | yes | `{deviceId}` → 200 `{outcome, testId?, subscription, status?, error?}`: sends one real test push to that device; 5 per account per 10 minutes, see [Reminders and push](#reminders-and-push) |
-| POST | `/api/v1/push/apple` | session | `{deviceId, token, environment, dueToken, includeContent}` → 201 `{registration:{id, deviceId, includeContent, expiresAt, createdAt}}`: registers this iPhone with the push relay; 403 `relay-off` while the owner's switch is off, 502 `relay-unreachable`, 400 `invalid_input`, 429 `rate_limited` with `Retry-After` after 5 an hour per account or while the relay is busy |
+| POST | `/api/v1/push/apple` | session | `{deviceId, token, environment, dueToken?, includeContent}` → 201 `{registration:{id, deviceId, includeContent, expiresAt, createdAt}}`: registers this iPhone with the push relay; without `dueToken` it renews the registration this session made and keeps its due token, 404 when there is none; 403 `relay-off` while the owner's switch is off, 502 `relay-unreachable`, 400 `invalid_input`, 429 `rate_limited` with `Retry-After` after 5 an hour per account or while the relay is busy |
 | PUT | `/api/v1/push/apple/{id}/schedule` | session | `{cursor, until}` → `{renew}`: the phone's schedule reflects the op log up to `cursor`, through `until` (ms); 404 `not_found` when the registration is gone |
 | DELETE | `/api/v1/push/apple/{id}` | session | 204, or 404 `not_found`; works with the owner's switch off too, and contacts no relay |
 | GET | `/api/v1/push/apple/status` | session | `{relay:{reached, protocol, error}, registration?}`: the relay's part of the delivery check; with `?device={id}` also that device's `{id, expiresAt, failures, relayUnreachable}` or `null`. The relay is asked only while the owner's switch is on (403 `relay-off` otherwise) |
@@ -1214,6 +1214,8 @@ It answers 201 `{"subscription": {"id", "deviceId", "includeContent", "notify", 
 {"outcome": "gone", "subscription": null}
 {"outcome": "failed", "status": 500, "error": "push service answered 500", "subscription": {…, "failures": 1}}
 ```
+
+An iPhone registered with the [push relay](push-notifications.md) has no subscription of its own: the test sends it one `due` wake, under the relay's limits, and answers `{"outcome": "relay", "relay": "sent"}`, or `limited`, `gone` (register again), `renew` (register again) or `failed` instead of `sent`.
 
 `gone` means the push service reported the subscription expired and the server removed it; enable notifications again on that device. `failed` without `status` means the push service could not be reached. Errors: 400 `bad_request` without `deviceId`, 401 `unauthorized`, 403 `insufficient_scope` for read and agent tokens, 429 `rate_limited` after 5 tests per account in 10 minutes (counted before anything is sent), 404 `not_found` with `OPENTODO_PUSH=off`, 403 `demo_restricted` on a demo instance.
 
