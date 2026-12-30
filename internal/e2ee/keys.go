@@ -18,6 +18,9 @@ const (
 	SaltBytes       = 16
 	// WrappedKeyBytes is a 256-bit key wrapped with AES-KW (RFC 3394): 32 + 8.
 	WrappedKeyBytes = 40
+	// SealBytes is a key record's seal: counter(8) || nonce(12) || tag(16)
+	// (OpenSpec change e2ee-rollback, design D9). The server stores it as sent.
+	SealBytes = 36
 )
 
 // Errors of the key store, mapped to the API envelope by the HTTP layer.
@@ -41,6 +44,9 @@ type KeyRecord struct {
 	WrappedByRecovery   string `json:"wrappedByRecovery"`
 	CreatedAt           int64  `json:"createdAt"`
 	UpdatedAt           int64  `json:"updatedAt"`
+	// Seal binds the record's numbers and wraps to the account key (a MAC only
+	// devices can make, design D9); empty for a record uploaded without one.
+	Seal string `json:"seal,omitempty"`
 }
 
 // Status is the profile's view of an account's encryption.
@@ -70,6 +76,8 @@ func (r KeyRecord) Validate() error {
 		return fmt.Errorf("%w: salt must be %d bytes, base64url without padding", ErrInvalid, SaltBytes)
 	case b64len(r.WrappedByPassphrase) != WrappedKeyBytes || b64len(r.WrappedByRecovery) != WrappedKeyBytes:
 		return fmt.Errorf("%w: wrapped keys must be %d bytes (AES-KW of a 256-bit key), base64url without padding", ErrInvalid, WrappedKeyBytes)
+	case r.Seal != "" && b64len(r.Seal) != SealBytes:
+		return fmt.Errorf("%w: seal must be %d bytes, base64url without padding", ErrInvalid, SealBytes)
 	}
 	return nil
 }
@@ -83,8 +91,8 @@ func NewStore(db *sql.DB) *Store { return &Store{db: db} }
 // Get returns the account's record, or nil when encryption is not enabled.
 func (s *Store) Get(ctx context.Context, userID string) (*KeyRecord, error) {
 	var r KeyRecord
-	err := s.db.QueryRowContext(ctx, `SELECT version, kdf, salt, iterations, wrapped_passphrase, wrapped_recovery, created_at, updated_at
-		FROM encryption_keys WHERE user_id = ?`, userID).Scan(&r.Version, &r.KDF, &r.Salt, &r.Iterations, &r.WrappedByPassphrase, &r.WrappedByRecovery, &r.CreatedAt, &r.UpdatedAt)
+	err := s.db.QueryRowContext(ctx, `SELECT k.version, k.kdf, k.salt, k.iterations, k.wrapped_passphrase, k.wrapped_recovery, k.created_at, k.updated_at, COALESCE(s.seal, '')
+		FROM encryption_keys k LEFT JOIN encryption_key_seals s ON s.user_id = k.user_id WHERE k.user_id = ?`, userID).Scan(&r.Version, &r.KDF, &r.Salt, &r.Iterations, &r.WrappedByPassphrase, &r.WrappedByRecovery, &r.CreatedAt, &r.UpdatedAt, &r.Seal)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
 	}
@@ -146,6 +154,17 @@ func (s *Store) Put(ctx context.Context, userID string, rec KeyRecord, now int64
 		userID, rec.Version, rec.KDF, rec.Salt, rec.Iterations, rec.WrappedByPassphrase, rec.WrappedByRecovery, rec.CreatedAt, rec.UpdatedAt)
 	if err != nil {
 		return KeyRecord{}, false, fmt.Errorf("store key record: %w", err)
+	}
+	// The seal goes with the record it was made for: replaced, or removed when
+	// the upload has none.
+	if rec.Seal == "" {
+		_, err = tx.ExecContext(ctx, `DELETE FROM encryption_key_seals WHERE user_id = ?`, userID)
+	} else {
+		_, err = tx.ExecContext(ctx, `INSERT INTO encryption_key_seals(user_id, seal) VALUES(?, ?)
+			ON CONFLICT(user_id) DO UPDATE SET seal = excluded.seal`, userID, rec.Seal)
+	}
+	if err != nil {
+		return KeyRecord{}, false, fmt.Errorf("store key record seal: %w", err)
 	}
 	return rec, !exists, tx.Commit()
 }

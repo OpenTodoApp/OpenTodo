@@ -2038,6 +2038,9 @@
   "Also at": [
     "web/src/app/habits/HabitForm.tsx"
   ],
+  "Also for reminders set on another device while the app is closed.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Also here: {names}": [
     "web/src/app/notePresenceView.tsx"
   ],
@@ -2372,6 +2375,9 @@
   ],
   "Apple Reminders (JSON from the Shortcut)": [
     "web/src/app/ImportScreen.tsx"
+  ],
+  "Apple could not register this iPhone. Try again later.": [
+    "web/src/app/ShellNotifications.tsx"
   ],
   "Application (client) ID": [
     "web/src/app/CalendarSyncDialogs.tsx"
@@ -3774,7 +3780,8 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "Changing this needs a connection.": [
-    "web/src/app/AgentAccessRow.tsx"
+    "web/src/app/AgentAccessRow.tsx",
+    "web/src/lib/settingsCopy.ts"
   ],
   "Changing your profile needs a connection.": [
     "web/src/lib/settingsCopy.ts"
@@ -5985,6 +5992,9 @@
   ],
   "Deliver it yourself; nothing is emailed. It works once until {instant}. API tokens keep working after a reset; deactivate the account instead if it may be compromised.": [
     "web/src/app/UsersPanel.tsx"
+  ],
+  "Deliver on time": [
+    "web/src/lib/settingsCopy.ts"
   ],
   "Delivery channel added": [
     "web/src/app/auditFormat.ts"
@@ -10327,6 +10337,9 @@
   "It stops syncing at once. Your people stay here.": [
     "web/src/app/people/PhoneContacts.tsx"
   ],
+  "It wakes the iPhone and never learns a task, a name or an account.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "It will no longer sign you in. Your password and other passkeys keep working.": [
     "web/src/app/SecurityPanel.tsx"
   ],
@@ -14373,6 +14386,7 @@
     "web/src/app/EmailInboxPanel.tsx",
     "web/src/app/EncryptionPanel.tsx",
     "web/src/app/FeatureTile.tsx",
+    "web/src/app/IphonePushCard.tsx",
     "web/src/app/IssuesPanel.tsx",
     "web/src/app/LocationRemindersSettings.tsx",
     "web/src/app/NotificationChannels.tsx",
@@ -14546,6 +14560,7 @@
     "web/src/app/EmailInboxPanel.tsx",
     "web/src/app/EncryptionPanel.tsx",
     "web/src/app/FeatureTile.tsx",
+    "web/src/app/IphonePushCard.tsx",
     "web/src/app/IssuesPanel.tsx",
     "web/src/app/LocationRemindersSettings.tsx",
     "web/src/app/NotificationChannels.tsx",
@@ -16713,6 +16728,9 @@
   "Push notifications are turned off on this server. Reminders are shown in the app.": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "Push through OpenTodo's relay": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Push to calendar apps": [
     "web/src/lib/settingsCopy.ts"
   ],
@@ -17139,6 +17157,9 @@
   ],
   "Reminders on this device and how notifications reach it.": [
     "web/src/app/SettingsView.tsx"
+  ],
+  "Reminders on time, also while the app is closed.": [
+    "web/src/lib/settingsCopy.ts"
   ],
   "Reminders when you arrive at or leave a place. Your position stays on the phone.": [
     "web/src/lib/settingsCopy.ts"
@@ -21975,6 +21996,9 @@
   "The server could not be reached; try again when you are online.": [
     "web/src/app/ProjectInvitePolicyPanel.tsx"
   ],
+  "The server could not reach the relay. Try again later.": [
+    "web/src/app/ShellNotifications.tsx"
+  ],
   "The server could not read the request: {detail}": [
     "web/src/lib/i18n/errors.ts"
   ],
@@ -23788,6 +23812,7 @@
   ],
   "Too many attempts. Try again later.": [
     "web/src/app/PasswordSection.tsx",
+    "web/src/app/ShellNotifications.tsx",
     "web/src/lib/i18n/errors.ts"
   ],
   "Too many attempts. Wait a minute and try again.": [
@@ -26301,6 +26326,9 @@
   "Your server switch “AI may change tasks” is off.": [
     "web/src/app/AiAccessLine.tsx"
   ],
+  "Your server's owner has turned this off.": [
+    "web/src/app/ShellNotifications.tsx"
+  ],
   "Your server’s owner added this app. It receives the answer at {host}.": [
     "web/src/app/OAuthConsent.tsx"
   ],
@@ -27291,6 +27319,9 @@
   ],
   "iOS 18 or later": [
     "web/src/app/FastestCapture.tsx"
+  ],
+  "iPhone app": [
+    "web/src/lib/settingsCopy.ts"
   ],
   "iPhone or iPad": [
     "web/src/app/SecurityPanel.tsx"

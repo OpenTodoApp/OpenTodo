@@ -97,6 +97,15 @@ export function shellReminders(reminders: readonly Reminder[], tasks: readonly T
   return out.sort((a, b) => a.fireAt - b.fireAt)
 }
 
+/** iOS keeps this many notifications waiting (`Reminders.maxPending`); the later ones are not on the phone. */
+const IOS_PENDING_MAX = 64
+
+/** Through when the phone's own schedule reaches: a week, or up to the first reminder iOS has no room for. */
+export function scheduledUntil(list: readonly ShellReminder[], now: number): number {
+  const left = list[IOS_PENDING_MAX]
+  return left ? left.fireAt - 1 : now + WEEK_MS
+}
+
 /** The most withdrawals handed over at once (the contract's maxItems). */
 const WITHDRAW_MAX = 500
 
@@ -614,6 +623,7 @@ export async function setShellTitles(on: boolean): Promise<void> {
   await setMeta(META_INCLUDE, on)
   // A push subscription carries the option too (shell-push D6).
   if (has('push')) void import('./shellPush').then((m) => m.syncShellPush()).catch(() => undefined)
+  if (has('apple-push')) void import('./applePush').then((m) => m.syncApplePush()).catch(() => undefined)
 }
 
 /** Whether the device's notifications go through the shell: on until the user turns it off (shell-reminders-on D1). */
@@ -643,6 +653,7 @@ export async function setShellNotifications(on: boolean): Promise<ShellPermissio
   if (!on) {
     // Push delivery goes with the device's notifications (shell-push D6).
     if (has('push')) await import('./shellPush').then((m) => m.disableShellPush()).catch(() => undefined)
+    if (has('apple-push')) await import('./applePush').then((m) => m.disableApplePush()).catch(() => undefined)
     await scheduleReminders([])
     return 'granted'
   }
@@ -677,12 +688,18 @@ export async function recheckShellNotifications(): Promise<void> {
 export async function publishReminders(now = Date.now()): Promise<ShellPermission | null> {
   const enc = encryptionSnapshot()
   const on = await shellNotificationsEnabled()
-  if (!on || (enc.enabled && !enc.unlocked)) return scheduleReminders([])
+  if (!on || (enc.enabled && !enc.unlocked)) {
+    if (has('apple-push')) void import('./applePush').then((m) => m.syncApplePush()).catch(() => undefined)
+    return scheduleReminders([])
+  }
+  // Read before the rows: what syncs in between counts as not yet on the phone (ios-push-relay D8).
+  const cursor = await getMeta<number>('cursor', 0)
   const [reminders, tasks, projects, titles, prefs] = await Promise.all([db.reminders.toArray(), db.tasks.toArray(), db.projects.toArray(), shellTitlesEnabled(), db.userPrefs.get('me')])
   // A kept subtask, or one under a task in the Trash, fires no reminder (keep-open-subtasks D3, subtask-reminders-follow-parent D5).
   const onTime = shell()?.platform === 'android' && await shellOnTimeEnabled()
   const list = shellReminders(reminders, withoutWaiting(tasks), now, { titles, encrypted: enc.enabled, away: prefs?.away, silent: !reminderSoundOn(prefs), onTime }, projects)
   const permission = await scheduleReminders(list)
+  if (has('apple-push') && permission !== 'denied') void import('./applePush').then((m) => m.syncApplePush({ cursor, until: scheduledUntil(list, now) })).catch(() => undefined)
   // ios-withdraw-reminders D4: with every hand-over, so a completion synced in either run closes its notifications.
   if (has('withdraw-reminders')) withdrawReminders(shellWithdrawals(reminders, tasks, now))
   if (!list.length || !shellVisible()) return permission

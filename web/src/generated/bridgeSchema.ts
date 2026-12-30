@@ -2232,6 +2232,92 @@ export const DEFS: Record<string, Node> = {
     "additionalProperties": false,
     "x-since": 0
   },
+  "ShellApplePushEnvironment": {
+    "type": "string",
+    "enum": [
+      "production",
+      "development"
+    ],
+    "x-since": 5
+  },
+  "ShellApplePushRegistration": {
+    "type": "object",
+    "properties": {
+      "token": {
+        "type": "string",
+        "pattern": "^[0-9a-f]+$",
+        "maxLength": 200
+      },
+      "environment": {
+        "$ref": "#/$defs/ShellApplePushEnvironment"
+      },
+      "dueToken": {
+        "type": "string",
+        "minLength": 43,
+        "maxLength": 43
+      }
+    },
+    "required": [
+      "token",
+      "environment",
+      "dueToken"
+    ],
+    "additionalProperties": false,
+    "x-since": 5
+  },
+  "ShellApplePushToken": {
+    "type": "object",
+    "properties": {
+      "token": {
+        "type": "string",
+        "pattern": "^[0-9a-f]+$",
+        "maxLength": 200
+      },
+      "environment": {
+        "$ref": "#/$defs/ShellApplePushEnvironment"
+      }
+    },
+    "required": [
+      "token",
+      "environment"
+    ],
+    "additionalProperties": false,
+    "x-since": 5
+  },
+  "ShellApplePushError": {
+    "type": "string",
+    "enum": [
+      "denied",
+      "unavailable",
+      "failed"
+    ],
+    "x-since": 5
+  },
+  "ShellApplePushState": {
+    "type": "object",
+    "properties": {
+      "available": {
+        "type": "boolean"
+      },
+      "authorized": {
+        "type": "boolean"
+      },
+      "registered": {
+        "type": "boolean"
+      },
+      "tokenChanged": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "available",
+      "authorized",
+      "registered",
+      "tokenChanged"
+    ],
+    "additionalProperties": false,
+    "x-since": 5
+  },
   "ShellReminder": {
     "type": "object",
     "properties": {
@@ -2343,7 +2429,8 @@ export const DEFS: Record<string, Node> = {
       "battery-settings",
       "workspace-lists",
       "add-tile",
-      "add-widget"
+      "add-widget",
+      "apple-push"
     ],
     "x-since": 0
   },

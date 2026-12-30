@@ -219,6 +219,7 @@ Auth column: **none** = public; **yes** = any session or token (a `read` token o
 | DELETE | `/api/v1/push/apple/{id}` | session | 204, or 404 `not_found`; works with the owner's switch off too, and contacts no relay |
 | GET | `/api/v1/push/apple/status` | session | `{relay:{reached, protocol, error}, registration?}`: the relay's part of the delivery check; with `?device={id}` also that device's `{id, expiresAt, failures, relayUnreachable}` or `null`. The relay is asked only while the owner's switch is on (403 `relay-off` otherwise) |
 | GET | `/api/v1/push/apple/due` | the device's due token (`Authorization: Bearer`) | `{reminders:[{id, taskId, fireAt, title?}]}`: reminders firing from 5 minutes ago to 1 minute ahead, a plain-text title (at most 120 characters) only when the device includes titles and the account is not encrypted; 401 for an unknown token, 429 after 30 an hour per device |
+| DELETE | `/api/v1/push/apple/due` | the device's due token (`Authorization: Bearer`) | 204: removes the registration the token belongs to, when the iPhone app drops it (another server, a wiped session); works with the owner's switch off too, and contacts no relay |
 
 #### Tasks, projects and other synced data
 
@@ -1215,7 +1216,7 @@ It answers 201 `{"subscription": {"id", "deviceId", "includeContent", "notify", 
 {"outcome": "failed", "status": 500, "error": "push service answered 500", "subscription": {…, "failures": 1}}
 ```
 
-An iPhone registered with the [push relay](push-notifications.md) has no subscription of its own: the test sends it one `due` wake, under the relay's limits, and answers `{"outcome": "relay", "relay": "sent"}`, or `limited`, `gone` (register again), `renew` (register again) or `failed` instead of `sent`.
+An iPhone registered with the [push relay](push-relay.md) has no subscription of its own: the test sends it one `due` wake, under the relay's limits, and answers `{"outcome": "relay", "relay": "sent"}`, or `limited`, `gone` (register again), `renew` (register again) or `failed` instead of `sent`.
 
 `gone` means the push service reported the subscription expired and the server removed it; enable notifications again on that device. `failed` without `status` means the push service could not be reached. Errors: 400 `bad_request` without `deviceId`, 401 `unauthorized`, 403 `insufficient_scope` for read and agent tokens, 429 `rate_limited` after 5 tests per account in 10 minutes (counted before anything is sent), 404 `not_found` with `OPENTODO_PUSH=off`, 403 `demo_restricted` on a demo instance.
 
@@ -2435,6 +2436,8 @@ All other fields (`due`, `priority`, `completed_at`, `project_id`, `labels`, …
 ```sh
 # Create the key record (version 1). Only wrapped keys and parameters: salt 16 bytes,
 # wrapped keys 40 bytes each (AES-KW of a 256-bit key), base64url without padding.
+# An optional "seal" (36 bytes, base64url) is the devices' MAC of the record under the
+# account key; the server stores it as sent and drops it with an upload that has none.
 curl -X PUT -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
   -d '{"version":1,"kdf":1,"salt":"AQEBAQEBAQEBAQEBAQEBAQ","iterations":600000,"wrappedByPassphrase":"…","wrappedByRecovery":"…"}' \
   https://todo.example.com/api/v1/encryption/keys

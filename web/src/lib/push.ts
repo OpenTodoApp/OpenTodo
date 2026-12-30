@@ -290,6 +290,7 @@ export async function localTestNotification(): Promise<void> {
 export async function unsubscribeOnSignOut(): Promise<void> {
   // The Android app's subscription through UnifiedPush goes too (shell-push D6).
   if (has('push')) await import('./shellPush').then((m) => m.disableShellPush()).catch(() => undefined)
+  if (has('apple-push')) await import('./applePush').then((m) => m.disableApplePush()).catch(() => undefined)
   if (!(await getMeta<boolean>(META_ENABLED, false))) return
   await disablePush().catch(() => undefined)
 }

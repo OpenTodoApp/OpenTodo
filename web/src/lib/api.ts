@@ -19,7 +19,7 @@ import type {
   SpeechSettings,
   SpeechSettingsInput,
   ConfigWarning,
-  AppPassword, CaldavSetting, EmailDigest, EmailDigestInput, EmailInbox,
+  AppleRelaySetting, AppPassword, CaldavSetting, EmailDigest, EmailDigestInput, EmailInbox,
   AccountRole, ActivityPage, AttachmentLimits, AttachmentSettings, StorageStatus, CalendarEvent, CalendarFeed, CalendarSubscription, RoutineHook, AdminUser, AppNotification, AuditEvent, AuditFilters, AuditSettings, AuthStatus, LinkedIdentity, OidcSettings, OidcSettingsInput, OidcStatus, OidcTestResult, BackupSecretFlags, BackupSecretUpdate, BackupSettings, BackupStatus, RestoreArchive, RestoreSource, RestoreState, StagedRestore, ImportItem, ImportJob, ImportOptions, ImportPreview, Invitation, InvitationPreview, LoginResult, HistoryPage, PendingSignup, SmtpSettings, SmtpSettingsInput, SmtpTestResult, Membership, MfaPolicy, ProjectInvite, ProjectInvitePreview, MfaStatus, Op, Passkey, ProjectRole, PurgeCounts, PushNotify, PushSubscriptionStatus, PushTestResponse, ResetPreview, SyncResponse, TrustedDevice, User, PublicLink, PublicList,
   MemberInvitation, PendingAnswer, SubprojectsResult,
   Webhook, WebhookDelivery, WebhookEvent, WebhookInput, IssueActionResult, IssueConnection, IssueConnectionInput,
@@ -41,10 +41,13 @@ export class ApiError extends Error {
   /** `message` is translated by code when the client knows it (app-localization D6). */
   /** The input field a 400 invalid_input names, when the server says (issue-connections). */
   readonly field?: string
-  constructor(public status: number, public code: string, message: string, field?: string) {
+  /** A stale_ciphertext refusal's current timestamp of the field (e2ee-rollback D3): seal again after it. */
+  readonly currentTs?: number
+  constructor(public status: number, public code: string, message: string, field?: string, currentTs?: number) {
     super(errorMessage(code, message))
     this.serverMessage = message
     this.field = field
+    this.currentTs = currentTs
   }
 }
 
@@ -290,8 +293,8 @@ async function parse<T>(res: Response): Promise<T> {
     return {}
   })
   if (!res.ok) {
-    const err = (data as { error?: { code: string; message: string; field?: string } }).error
-    throw new ApiError(res.status, err?.code ?? 'error', err?.message ?? res.statusText, err?.field)
+    const err = (data as { error?: { code: string; message: string; field?: string; currentTs?: number } }).error
+    throw new ApiError(res.status, err?.code ?? 'error', err?.message ?? res.statusText, err?.field, typeof err?.currentTs === 'number' ? err.currentTs : undefined)
   }
   return data as T
 }
@@ -433,6 +436,11 @@ export const api = {
   pushSubscribe: (body: { deviceId: string; endpoint: string; keys: { p256dh: string; auth: string }; includeContent: boolean; notify?: PushNotify }) =>
     request<{ subscription: PushSubscriptionStatus }>('POST', '/api/v1/push/subscriptions', body),
   pushUnsubscribe: (id: string) => request<void>('DELETE', `/api/v1/push/subscriptions/${encodeURIComponent(id)}`),
+  // The iPhone app's registration with the push relay (OpenSpec change ios-push-relay); without dueToken it renews.
+  applePushRegister: (body: { deviceId: string; token: string; environment: string; dueToken?: string; includeContent: boolean }) =>
+    request<{ registration: { id: string } }>('POST', '/api/v1/push/apple', body),
+  applePushSchedule: (id: string, body: { cursor: number; until: number }) => request<{ renew: boolean }>('PUT', `/api/v1/push/apple/${encodeURIComponent(id)}/schedule`, body),
+  applePushRemove: (id: string) => request<void>('DELETE', `/api/v1/push/apple/${encodeURIComponent(id)}`),
   pushTest: (deviceId: string) => request<PushTestResponse>('POST', '/api/v1/push/test', { deviceId }),
   // In-app notifications (task-assignment): server-side account data, cached locally.
   listNotifications: () => request<{ notifications: AppNotification[]; unread: number }>('GET', '/api/v1/notifications'),
@@ -504,10 +512,14 @@ export const api = {
   putEncryptionKeys: (record: KeyRecord) => request<{ keys: KeyRecord; digestDisabled?: boolean; issueConnectionsStopped?: string[] }>('PUT', '/api/v1/encryption/keys', {
     version: record.version, kdf: record.kdf, salt: record.salt, iterations: record.iterations,
     wrappedByPassphrase: record.wrappedByPassphrase, wrappedByRecovery: record.wrappedByRecovery,
+    // createdAt names the enablement (e2ee-rollback D6); seal is the devices' MAC (D9).
+    ...(record.createdAt ? { createdAt: record.createdAt } : {}), ...(record.seal ? { seal: record.seal } : {}),
   }),
   deleteEncryptionKeys: () => request<void>('DELETE', '/api/v1/encryption/keys'),
   purgeEncryptionHistory: () => request<{ purged: number; notice: string }>('POST', '/api/v1/encryption/purge-history'),
   caldavSwitch: ownerSwitch<CaldavSetting>('caldav'),
+  /** iPhone push through the relay (OpenSpec change ios-push-relay); 404 on a server without push. */
+  appleRelaySwitch: ownerSwitch<AppleRelaySetting, AppleRelaySetting>('push/apple-relay'),
   // Push to calendar apps (OpenSpec change caldav-push); available is false without web push.
   caldavPushSwitch: ownerSwitch<{ enabled: boolean; available: boolean }>('caldav/push'),
   listAppPasswords: () => request<{ appPasswords: AppPassword[] }>('GET', '/api/v1/app-passwords'),

@@ -30,6 +30,7 @@ import { PasswordSection } from './PasswordSection'
 import { AdministrationSections } from './UsersPanel'
 import { NotificationsSettings } from './NotificationsSettings'
 import { AppBadgeSection } from './AppBadge'
+import { IphonePushCard } from './IphonePushCard'
 import { NotificationChannelsCard } from './NotificationChannels'
 import { DigestCard } from './DigestCard'
 import { ActivityPanel } from './ActivityPanel'
@@ -151,7 +152,7 @@ const PAGES: Record<string, (p: PageProps) => ReactNode> = {
     </SettingsWithPreview>
   ),
   'notifications/push': ({ demo }) => <><DemoDisabled on={demo}><NotificationsSettings /></DemoDisabled><Suspense fallback={null}><LocationRemindersSection /></Suspense><AppBadgeSection /><RoutineRunsSection /></>,
-  'notifications/channels': ({ user, demo }) => <DemoDisabled on={demo}><NotificationChannelsCard isOwner={user.role === 'owner'} /></DemoDisabled>,
+  'notifications/channels': ({ user, demo }) => <DemoDisabled on={demo}><NotificationChannelsCard isOwner={user.role === 'owner'} /><IphonePushCard isOwner={user.role === 'owner'} /></DemoDisabled>,
   'notifications/digest': ({ demo }) => <DemoDisabled on={demo}><DigestCard /></DemoDisabled>,
   // The device's own ways first (fastest-capture); absent where there are none.
   'capture/quick-add': () => (

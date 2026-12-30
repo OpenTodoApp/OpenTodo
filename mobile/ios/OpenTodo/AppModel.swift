@@ -51,6 +51,8 @@ final class AppModel: ObservableObject {
         // The lines from Siri were for the old server's account (apple-shortcuts D1).
         CaptureQueue.clear()
         prefs.capturesRead = false
+        // The due token was for the old server (ios-push-relay D7).
+        ApplePush.shared.forget()
         BiometricKeyStore.forget()
         FocusLive.shared.clear()
         prefs.serverOrigin = nil

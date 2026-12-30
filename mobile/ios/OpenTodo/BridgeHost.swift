@@ -69,6 +69,18 @@ final class BridgeHost: BridgeActions {
 
     func bridgedForgetCaptures() { CaptureQueue.clear() }
 
+    /// ios-push-relay D9: turning delivery on asks for the permission, so only the visible app can.
+    func bridgedApplePushRegister() async -> String {
+        guard interactive else { return "{\"error\":\"unavailable\"}" }
+        return await ApplePush.shared.register()
+    }
+
+    func bridgedApplePushRenew() async -> String { await ApplePush.shared.renew() }
+
+    func bridgedApplePushState() async -> String { await ApplePush.shared.state() }
+
+    func bridgedApplePushForget() { ApplePush.shared.forget() }
+
     func bridgedBiometricStore(_ keyB64: String) async -> Bool {
         guard interactive, let key = BiometricKeyStore.decode(keyB64) else { return false }
         return BiometricKeyStore.store(key)

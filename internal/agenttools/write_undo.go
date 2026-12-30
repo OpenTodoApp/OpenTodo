@@ -182,27 +182,11 @@ func (r *Registry) planUndoWrite(ctx context.Context, c Caller, a args, overlay 
 				fields = append(fields, undoField{Entity: k.entity, EntityID: k.id, Field: "created_at", Status: "not_undoable", Untrusted: undoValue{Current: json.RawMessage("null")}})
 			}
 		} else {
-			for _, o := range byEntity[k] {
-				f := undoField{Entity: k.entity, EntityID: k.id, Field: o.Field, Untrusted: undoValue{Current: shownValue(cur[o.Field])}}
-				if opsync.IsDocField(k.entity, o.Field) || strings.HasPrefix(o.Field, opsync.AppendPrefix) {
-					f.Status = "not_undoable"
-					fields = append(fields, f)
-					continue
-				}
-				prev, winner, err := r.fieldBefore(ctx, c.UserID, o)
-				if err != nil {
-					return Plan{}, err
-				}
-				if !winner {
-					f.Status = "changed_since"
-					fields = append(fields, f)
-					continue
-				}
-				f.Status = "restore"
-				f.Untrusted.Restore = shownValue(prev)
-				patch[o.Field] = prev
-				fields = append(fields, f)
+			more, err := r.undoUpdates(ctx, c.UserID, k.entity, k.id, byEntity[k], cur, patch)
+			if err != nil {
+				return Plan{}, err
 			}
+			fields = append(fields, more...)
 		}
 		if len(patch) == 0 {
 			continue
@@ -239,6 +223,38 @@ func (r *Registry) planUndoWrite(ctx context.Context, c Caller, a args, overlay 
 	}
 	out["preview"] = false
 	return Plan{Result: out, Changes: cs, Count: len(cs)}, nil
+}
+
+// undoUpdates plans the fields one write updated on an entity: what goes back
+// into patch, and each field's status.
+func (r *Registry) undoUpdates(ctx context.Context, uid, entity, id string, ops []opsync.Op, cur map[string]json.RawMessage, patch map[string]json.RawMessage) ([]undoField, error) {
+	var fields []undoField
+	for _, o := range ops {
+		f := undoField{Entity: entity, EntityID: id, Field: o.Field, Untrusted: undoValue{Current: shownValue(cur[o.Field])}}
+		if opsync.IsDocField(entity, o.Field) || strings.HasPrefix(o.Field, opsync.AppendPrefix) {
+			f.Status = "not_undoable"
+			fields = append(fields, f)
+			continue
+		}
+		prev, winner, err := r.fieldBefore(ctx, uid, o)
+		if err != nil {
+			return nil, err
+		}
+		switch {
+		case !winner:
+			f.Status = "changed_since"
+		case opsync.IsEnvelopeOp(opsync.Op{Entity: entity, Field: o.Field, Value: prev}):
+			// An earlier ciphertext written again as a new op is what devices
+			// refuse as an older version (e2ee-rollback D3).
+			f.Status = "not_undoable"
+		default:
+			f.Status = "restore"
+			f.Untrusted.Restore = shownValue(prev)
+			patch[o.Field] = prev
+		}
+		fields = append(fields, f)
+	}
+	return fields, nil
 }
 
 // created reports whether a write's ops on one entity created it: it set

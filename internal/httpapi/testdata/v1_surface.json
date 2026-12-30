@@ -5656,6 +5656,9 @@
         "200"
       ]
     },
+    "DELETE /api/v1/push/apple/due": {
+      "policy": "public"
+    },
     "DELETE /api/v1/push/apple/{id}": {
       "policy": "signed-in.session-only"
     },
@@ -6517,6 +6520,7 @@
         "keys.iterations": "number",
         "keys.kdf": "number",
         "keys.salt": "string",
+        "keys.seal": "string",
         "keys.updatedAt": "number",
         "keys.version": "number",
         "keys.wrappedByPassphrase": "string",
@@ -6537,6 +6541,7 @@
         "encryption.iterations": "number",
         "encryption.kdf": "number",
         "encryption.salt": "string",
+        "encryption.seal": "string",
         "encryption.updatedAt": "number",
         "encryption.version": "number",
         "encryption.wrappedByPassphrase": "string",
@@ -15227,6 +15232,7 @@
         "iterations": "number",
         "kdf": "number",
         "salt": "string",
+        "seal": "string?",
         "updatedAt": "number",
         "version": "number",
         "wrappedByPassphrase": "string",
@@ -15240,6 +15246,7 @@
         "keys.iterations": "number",
         "keys.kdf": "number",
         "keys.salt": "string",
+        "keys.seal": "string",
         "keys.updatedAt": "number",
         "keys.version": "number",
         "keys.wrappedByPassphrase": "string",

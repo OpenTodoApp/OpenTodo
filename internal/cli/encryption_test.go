@@ -496,3 +496,93 @@ func TestMCPBridgeDecryptsWithWorkspaceToken(t *testing.T) {
 		t.Fatalf("list_tasks = %s", all)
 	}
 }
+
+// sealedRecord is the key record encrypted() uploads, with salt saltByte and a
+// seal made at counter (0: no seal).
+func (h *harness) sealedRecord(version int, dek []byte, saltByte byte, counter int64) e2ee.KeyRecord {
+	h.t.Helper()
+	salt := seqBytes(saltByte, 16)
+	kek, err := crypt.PassphraseKEK(testPassphrase, salt, 600_000)
+	if err != nil {
+		h.t.Fatal(err)
+	}
+	wp, _ := crypt.Wrap(kek, dek)
+	rk, _ := crypt.RecoveryKEK(seqBytes(0x80, 32))
+	wr, _ := crypt.Wrap(rk, dek)
+	b64 := base64.RawURLEncoding
+	rec := e2ee.KeyRecord{Version: version, KDF: 1, Salt: b64.EncodeToString(salt), Iterations: 600_000,
+		WrappedByPassphrase: b64.EncodeToString(wp), WrappedByRecovery: b64.EncodeToString(wr)}
+	if counter != 0 {
+		if rec.Seal, err = crypt.SealRecord(dek, rec, counter); err != nil {
+			h.t.Fatal(err)
+		}
+	}
+	return rec
+}
+
+func (h *harness) putRecord(rec e2ee.KeyRecord) {
+	h.t.Helper()
+	h.apiJSON("PUT", "/api/v1/encryption/keys", rec)
+}
+
+// TestEncryptionUnlockChecksRecordSeal: after unwrapping, ot checks the seal of
+// a record that wraps the key it stores (e2ee-rollback D9). A record with a
+// lower counter is refused and the stored key kept; a restored record (version
+// 1 again, a higher counter) is taken.
+func TestEncryptionUnlockChecksRecordSeal(t *testing.T) {
+	h := newHarness(t)
+	h.env["OPENTODO_URL"] = h.srv.URL
+	h.env["OPENTODO_TOKEN"] = h.agentToken()
+	dek := seqBytes(0x40, 32)
+	path := filepath.Join(filepath.Dir(h.configPath), "keys", "default.json")
+	stored := func() keyFile {
+		var kf keyFile
+		raw, _ := os.ReadFile(path)
+		if err := json.Unmarshal(raw, &kf); err != nil {
+			t.Fatal(err)
+		}
+		return kf
+	}
+	refused := func(what string) {
+		t.Helper()
+		if code, _, errb := h.run("encryption", "unlock", "--passphrase-file", h.passphraseFile()); code != ExitServer || !strings.Contains(errb, "older encryption key record") {
+			t.Fatalf("%s: %d %s", what, code, errb)
+		}
+	}
+	unlock := func() { t.Helper(); h.mustRun("encryption", "unlock", "--passphrase-file", h.passphraseFile()) }
+	first := h.sealedRecord(1, dek, 0x11, 1)
+	h.putRecord(first)
+	unlock()
+	if kf := stored(); kf.RecordSealCounter != 1 {
+		t.Fatalf("key file %+v", kf)
+	}
+	h.putRecord(h.sealedRecord(2, dek, 0x12, 2))
+	unlock()
+	// A genuine seal with a lower counter is older, switch or not.
+	h.putRecord(h.sealedRecord(3, dek, 0x13, 1))
+	refused("lower counter")
+	if kf := stored(); kf.KeyVersion != 2 || kf.RecordSealCounter != 2 {
+		t.Fatalf("the stored key moved: %+v", kf)
+	}
+	// The server lost the record and a device restored it: version 1, counter 3.
+	h.apiJSON("DELETE", "/api/v1/encryption/keys", nil)
+	h.putRecord(h.sealedRecord(1, dek, 0x14, 3))
+	unlock()
+	// The first record relabelled as version 2: its seal no longer opens. Before
+	// the writer release it is taken as unsealed and the counter kept; then refused.
+	relabelled := first
+	relabelled.Version = 2
+	h.putRecord(relabelled)
+	unlock()
+	if kf := stored(); kf.RecordSealCounter != 3 {
+		t.Fatalf("an unsealed record dropped the counter: %+v", kf)
+	}
+	requireSeal = true
+	t.Cleanup(func() { requireSeal = crypt.WriteV2 })
+	relabelled.Version = 3
+	h.putRecord(relabelled)
+	refused("relabelled")
+	// A record of a new enablement (another account key) is counted afresh.
+	h.putRecord(h.sealedRecord(4, seqBytes(0x60, 32), 0x15, 1))
+	unlock()
+}
