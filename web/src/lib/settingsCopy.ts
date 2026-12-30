@@ -498,6 +498,17 @@ export const SETTINGS_COPY = {
       encrypted: msg('With end-to-end encryption, messages never name a task or a person.'),
     },
   },
+  // Settings → Notifications → Delivery channels → iPhone app (ios-push-relay D8): the owner's opt-in.
+  'iphone-push': {
+    title: msg('iPhone app'),
+    icon: 'bell',
+    description: msg('Reminders on time, also while the app is closed.'),
+    learnMore: 'settings/iphone-push',
+    rows: {
+      relay: { label: msg('Push through OpenTodo\'s relay'), description: msg('It wakes the iPhone and never learns a task, a name or an account.') },
+    },
+    notices: { offline: msg('Changing this needs a connection.') },
+  },
   'email-digest': {
     title: msg('Weekly digest'),
     icon: 'mail',

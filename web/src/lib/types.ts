@@ -1448,6 +1448,15 @@ export interface PushSubscriptionStatus {
  */
 export type PushNotify = Record<'reminder' | 'assigned' | 'mentioned' | 'unblocked' | 'status' | 'page' | 'routine', boolean>
 
+/** GET and PUT /api/v1/settings/push/apple-relay (OpenSpec change ios-push-relay). */
+export interface AppleRelaySetting {
+  enabled: boolean
+  /** The relay's address in use. */
+  url: string
+  /** The environment variable that sets the address, if one does. */
+  urlFixedBy: string | null
+}
+
 /** Answer of POST /api/v1/push/test (OpenSpec `push-test-delivery`). */
 export interface PushTestResponse {
   outcome: 'sent' | 'no_subscription' | 'gone' | 'failed'

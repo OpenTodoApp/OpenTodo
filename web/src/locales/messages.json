@@ -3773,7 +3773,8 @@
     "web/src/lib/settingsCopy.ts"
   ],
   "Changing this needs a connection.": [
-    "web/src/app/AgentAccessRow.tsx"
+    "web/src/app/AgentAccessRow.tsx",
+    "web/src/lib/settingsCopy.ts"
   ],
   "Changing your profile needs a connection.": [
     "web/src/lib/settingsCopy.ts"
@@ -10321,6 +10322,9 @@
   "It stops syncing at once. Your people stay here.": [
     "web/src/app/people/PhoneContacts.tsx"
   ],
+  "It wakes the iPhone and never learns a task, a name or an account.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "It will no longer sign you in. Your password and other passkeys keep working.": [
     "web/src/app/SecurityPanel.tsx"
   ],
@@ -14364,6 +14368,7 @@
     "web/src/app/EmailInboxPanel.tsx",
     "web/src/app/EncryptionPanel.tsx",
     "web/src/app/FeatureTile.tsx",
+    "web/src/app/IphonePushCard.tsx",
     "web/src/app/IssuesPanel.tsx",
     "web/src/app/LocationRemindersSettings.tsx",
     "web/src/app/NotificationChannels.tsx",
@@ -14536,6 +14541,7 @@
     "web/src/app/EmailInboxPanel.tsx",
     "web/src/app/EncryptionPanel.tsx",
     "web/src/app/FeatureTile.tsx",
+    "web/src/app/IphonePushCard.tsx",
     "web/src/app/IssuesPanel.tsx",
     "web/src/app/LocationRemindersSettings.tsx",
     "web/src/app/NotificationChannels.tsx",
@@ -16700,6 +16706,9 @@
   "Push notifications are turned off on this server. Reminders are shown in the app.": [
     "web/src/lib/settingsCopy.ts"
   ],
+  "Push through OpenTodo's relay": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Push to calendar apps": [
     "web/src/lib/settingsCopy.ts"
   ],
@@ -17126,6 +17135,9 @@
   ],
   "Reminders on this device and how notifications reach it.": [
     "web/src/app/SettingsView.tsx"
+  ],
+  "Reminders on time, also while the app is closed.": [
+    "web/src/lib/settingsCopy.ts"
   ],
   "Reminders when you arrive at or leave a place. Your position stays on the phone.": [
     "web/src/lib/settingsCopy.ts"
@@ -27262,6 +27274,9 @@
   ],
   "iOS 18 or later": [
     "web/src/app/FastestCapture.tsx"
+  ],
+  "iPhone app": [
+    "web/src/lib/settingsCopy.ts"
   ],
   "iPhone or iPad": [
     "web/src/app/SecurityPanel.tsx"

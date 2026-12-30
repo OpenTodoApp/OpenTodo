@@ -164,6 +164,7 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
   'app-badge': { section: 'notifications', page: 'push', keywords: 'badge count icon home screen today' },
   'routine-runs': { section: 'notifications', page: 'push', keywords: 'routine notification' },
   'notification-channels': { section: 'notifications', page: 'channels', keywords: 'ntfy pushover gotify webhook phone' },
+  'iphone-push': { section: 'notifications', page: 'channels', visible: owner, keywords: 'ios ipad apple apns push relay' },
   'email-digest': { section: 'notifications', page: 'digest', keywords: 'email summary review statistics' },
   // Capture
   'quick-add': { section: 'capture', page: 'quick-add', keywords: 'natural language parsing' },
