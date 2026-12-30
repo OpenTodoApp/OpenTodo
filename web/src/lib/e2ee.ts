@@ -20,8 +20,8 @@ import { t, msg } from './i18n'
 import { biometricForget, biometricRead, biometricStore, has as shellHas } from './shell'
 import { createStore } from './store'
 
-/** The client's ciphertext-awareness level; the server's minClientVersion is compared with it (design D9). */
-export const CLIENT_VERSION = 1
+/** The client's ciphertext-awareness level; the server's minClientVersion is compared with it (design D9). 2: writes v2 and seals key records (e2ee-rollback). */
+export const CLIENT_VERSION = 2
 
 // The content-field list and the value <-> plaintext rules live in the pure
 // e2eeEnvelope.ts, which the Obsidian plugin bundles too (obsidian-plugin D10).

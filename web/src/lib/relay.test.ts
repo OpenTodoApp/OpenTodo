@@ -60,7 +60,7 @@ describe('answering', () => {
     const out = await answer(req('encrypt', [{ entity: 'task', id: 't1', field: 'title', value: 'Call the plumber' }]))
     if (!('results' in out)) throw new Error(JSON.stringify(out))
     const env = out.results[0].value!
-    expect(env.startsWith('enc:v1:')).toBe(true)
+    expect(env.startsWith('enc:v2:')).toBe(true)
     expect(await decryptValue(key.current!, 'task', 't1', 'title', env)).toBe('Call the plumber')
     const ct = await encryptValue(key.current!, 'task', 't2', 'title', 'Buy paint')
     const back = await answer(req('decrypt', [

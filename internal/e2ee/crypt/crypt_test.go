@@ -147,11 +147,10 @@ func TestSealV2RefusesStampsOutOfRange(t *testing.T) {
 	}
 }
 
-// The reader release still writes v1 (design D8): WriteV2 turns on in the
-// writer release.
-func TestReaderReleaseWritesV1(t *testing.T) {
+// The writer release writes v2 (design D8).
+func TestWriterReleaseWritesV2(t *testing.T) {
 	v, err := Seal(bytes.Repeat([]byte{7}, KeyBytes), "task", "t", "title", "x")
-	if err != nil || !strings.HasPrefix(v, e2ee.PrefixV1) {
+	if err != nil || !strings.HasPrefix(v, e2ee.PrefixV2) {
 		t.Fatalf("seal = %q, %v", v, err)
 	}
 }

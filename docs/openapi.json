@@ -22853,7 +22853,7 @@
                     "required": false,
                     "restricted": false
                   },
-                  "minClientVersion": 1,
+                  "minClientVersion": 2,
                   "speech": {
                     "connected": false
                   },

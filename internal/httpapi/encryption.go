@@ -18,8 +18,9 @@ import (
 
 // MinClientVersion is the oldest web client that understands ciphertext values
 // (web/src/lib/e2ee.ts CLIENT_VERSION). The profile carries it so a cached older
-// shell asks to reload instead of rendering "enc:v1:…" (design D9).
-const MinClientVersion = 1
+// shell asks to reload instead of rendering "enc:v1:…" (design D9). 2 from
+// the writer release of e2ee-rollback: older web apps write v1 and no seal.
+const MinClientVersion = 2
 
 // purgeNotice is returned by the history purge (design D7).
 const purgeNotice = "Superseded content operations were deleted from the server. Backups made before this point, " +

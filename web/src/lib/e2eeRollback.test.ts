@@ -56,7 +56,7 @@ vi.mock('./api', () => ({
   },
 }))
 
-import { encryptValue, encryptValueV2, isEnvelope, ITERATION_LIMITS, PREFIX_V1 } from './crypto'
+import { encryptValue, encryptValueV2, isEnvelope, ITERATION_LIMITS, PREFIX_V1, PREFIX_V2, stampOf } from './crypto'
 import { openKeyRecordSeal, sealKeyRecord } from './recordSeal'
 import { db, useDatabase } from './db'
 import {
@@ -176,7 +176,7 @@ describe('rollback of a content value (D4)', () => {
     expect((await db.tasks.get('t1'))?._e2ee?.v2?.title).toBe(WRITE_V2 ? true : undefined)
   })
 
-  it('a new device accepts every winning authentic value and records nothing', async () => {
+  it('a new device accepts every winning authentic value, except a v1 over a value it holds as v2', async () => {
     const key = await account()
     const t0 = Date.now() + 10_000
     serve('title', await encryptValue(key, 'task', 't1', 'title', 'v1 first'), t0)
@@ -187,7 +187,9 @@ describe('rollback of a content value (D4)', () => {
     await syncNow()
     expect(await title()).toBe('v2 later')
     expect((await db.tasks.get('t1'))?.description).toBe('a v1 note')
-    expect(await olderVersions()).toEqual([])
+    // The new device held the title as v2 (device A wrote it): from the writer
+    // release the v1 title after it is a downgrade; the description it never held.
+    expect((await olderVersions()).map((o) => o.field)).toEqual(WRITE_V2 ? ['title'] : [])
   })
 
   it('two devices that refuse the same op keep the same value, and the next edit converges', async () => {
@@ -280,11 +282,13 @@ describe('rollback of a content value (D4)', () => {
     expect(await olderVersions()).toEqual([])
   })
 
-  it('the reader release still uploads v1', async () => {
+  it('the writer release uploads v2 stamped with the op’s timestamp', async () => {
     await account()
-    expect(WRITE_V2).toBe(false)
-    const [out] = await prepareOutgoing([{ id: 'u', entity: 'task', entityId: 't1', field: 'title', value: 'Plain', ts: Date.now(), device: 'A' }])
-    expect(String(out.value).startsWith(PREFIX_V1)).toBe(true)
+    expect(WRITE_V2).toBe(true)
+    const ts = Date.now()
+    const [out] = await prepareOutgoing([{ id: 'u', entity: 'task', entityId: 't1', field: 'title', value: 'Plain', ts, device: 'A' }])
+    expect(String(out.value).startsWith(PREFIX_V2)).toBe(true)
+    expect(stampOf(String(out.value))).toBe(ts)
   })
 })
 
