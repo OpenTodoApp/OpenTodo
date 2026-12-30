@@ -9,4 +9,4 @@
 
 ## 3. Security scans
 
-- [x] 3.1 `.github/workflows/security.yml`: Go analysis only for Go changes, `govulncheck` not on pull requests. Verify: a pull request without Go changes is not held by the code scanning rule
+- [x] 3.1 `.github/workflows/security.yml`: `govulncheck` not on pull requests, one version of it. Verify: `node --test scripts/repo-checks.test.mjs`

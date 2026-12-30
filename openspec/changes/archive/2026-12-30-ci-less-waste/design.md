@@ -10,6 +10,8 @@ The bot that opens the baselines pull request starts no pull request run, so tha
 
 The PNGs under `web/src/ui/__screenshots__` are read only by the visual comparison. A pull request that removes them after the fold changes no story: the same files are on the `ui-baselines` branch.
 
-## D3. Go analysis
+## D3. Security scans
 
-The code scanning rule of `main` waits for results of CodeQL and gosec on every pull request. The JavaScript analysis gives CodeQL's; gosec has no other, so it still runs on each. A change without Go files, `go.mod` or `go.sum` cannot add a Go finding, and `main` and the weekly run still analyse everything. A change to the scan workflow itself is tried on a pull request by the JavaScript analysis, and by the Go one on the push to `main`.
+Two of three pull requests change no Go, so leaving out the Go analysis there would save about 7 minutes of runners each. It cannot be left out: the code scanning rule of `main` holds a pull request while a result that `main` has is missing. Pull request 4128 tried it without the CodeQL Go result and stayed blocked with every check green. Uploading an empty result instead would report a scan that never ran. So CodeQL and gosec stay as they are.
+
+`govulncheck` is no part of the rule. On a pull request it runs in the server job, at the same version, and fails there.

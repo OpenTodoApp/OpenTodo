@@ -263,17 +263,15 @@ test('Dependabot waits a cooldown before proposing a release', () => {
   }
 })
 
-test('CodeQL and a pinned gosec run on every pull request and in the merge queue', () => {
+test('CodeQL (Go and TypeScript) and a pinned gosec run on every pull request and in the merge queue', () => {
   const sec = read('.github/workflows/security.yml')
   assert.match(sec, /^ {2}pull_request:/m)
   assert.match(sec, /^ {2}merge_group:/m, 'the code scanning rule on main needs results for merge queue commits')
   assert.match(sec, /language: go\n/)
   assert.match(sec, /language: javascript-typescript\n/)
   assert.match(sec, /run: make gosec-sarif/)
-  // ci-less-waste D3: the Go analysis is skipped only on a pull request that changes no Go.
-  assert.match(sec, /if \[ "\$EVENT" = pull_request \] && \[ "\$LANGUAGE" = go \]; then/)
-  assert.match(sec, /if git diff --quiet --no-renames HEAD\^1 HEAD -- '\*\.go' '\*go\.mod' '\*go\.sum' '\*go\.work'; then run=false; fi/)
-  assert.doesNotMatch(jobsOf(sec).gosec, /^ {4}if:/m, 'the code scanning rule waits for gosec on every pull request')
+  // ci-less-waste D3: the code scanning rule holds a pull request without any one of these results.
+  for (const id of ['codeql', 'gosec']) assert.doesNotMatch(jobsOf(sec)[id], /^ {4}if:|pull_request/m, `${id} runs on every pull request`)
   assert.match(read('Makefile'), /^GOSEC_VERSION := v\d+\.\d+\.\d+$/m, 'gosec runs at one exact version')
   assert.match(read('web/.npmrc'), /^min-release-age=\d+$/m, 'npm installs only releases older than a few days')
 })

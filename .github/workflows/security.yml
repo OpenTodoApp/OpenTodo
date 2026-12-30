@@ -8,9 +8,10 @@ name: Security scans
 # a high or critical CodeQL alert or a gosec error, so old findings never block and
 # new ones cannot merge. Weekly runs pick up new queries for unchanged code.
 #
-# On a pull request CodeQL reads the Go code only when the change can alter it, and
-# govulncheck is left to the server job of ci.yml, which fails on the same findings
-# (ci-less-waste D3). gosec always runs: the rule waits for its result.
+# CodeQL and gosec run on every pull request, also one without Go: the rule holds a pull
+# request that lacks a result `main` has (tried on pull request 4128). govulncheck is no
+# part of the rule: there the server job of ci.yml fails on the same findings
+# (ci-less-waste D3).
 on:
   push:
     branches: [main]
@@ -46,28 +47,11 @@ jobs:
             build-mode: none
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 2
-      # The checkout of a pull request is its merge commit, so HEAD^1 is the base.
-      - name: Does the change touch Go?
-        id: scan
-        env:
-          EVENT: ${{ github.event_name }}
-          LANGUAGE: ${{ matrix.language }}
-        run: |
-          run=true
-          if [ "$EVENT" = pull_request ] && [ "$LANGUAGE" = go ]; then
-            # Git matches the paths, so odd names and renames count too.
-            if git diff --quiet --no-renames HEAD^1 HEAD -- '*.go' '*go.mod' '*go.sum' '*go.work'; then run=false; fi
-          fi
-          echo "run=$run" >> "$GITHUB_OUTPUT"
-          [ "$run" = true ] || echo "No Go file changed: not scanned." >> "$GITHUB_STEP_SUMMARY"
-      - if: matrix.language == 'go' && steps.scan.outputs.run == 'true'
+      - if: matrix.language == 'go'
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
-      - if: steps.scan.outputs.run == 'true'
-        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           languages: ${{ matrix.language }}
           build-mode: ${{ matrix.build-mode }}
@@ -79,10 +63,9 @@ jobs:
               - deploy/*/upstream
               - web/src/lib/testdata
       # internal/web/dist/.gitkeep keeps the embed compiling without the web build.
-      - if: matrix.language == 'go' && steps.scan.outputs.run == 'true'
+      - if: matrix.language == 'go'
         run: go build ./...
-      - if: steps.scan.outputs.run == 'true'
-        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           category: /language:${{ matrix.language }}
 
