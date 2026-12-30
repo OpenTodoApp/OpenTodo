@@ -13,7 +13,7 @@ jobs:
         include:
           - name: probe
             frame: ''
-            runs: "iphone-native|iPhone 17 Pro,iPhone 17,iPhone 16 Pro|dark|;iphone-web|iPhone 17 Pro,iPhone 17,iPhone 16 Pro|dark|web"
+            runs: "iphone272-native|iPhone 17 Pro,iPhone 17,iPhone 16 Pro|dark|;duo271-native|iPhone Duo@iOS-27-1|dark|both;iphone272-web|iPhone 17 Pro,iPhone 17,iPhone 16 Pro|dark|web;duo272-native|iPhone Duo@iOS-27-2|dark|both"
     runs-on: xcode-27
     timeout-minutes: 75
     steps:
