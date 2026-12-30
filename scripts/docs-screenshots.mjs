@@ -325,6 +325,9 @@ async function peopleScene(ctx, off = false) {
     const t = await api('POST', '/api/v1/tasks', { title, project_id: home.id })
     await api('PUT', `/api/v1/people/${ids['Marco Rossi']}/tasks/${t.id}`, { group })
   }
+  for (const [ago, how, what] of [[20, 'met', 'Lunch by the river. He starts the new job in March.'], [48, 'call', 'The boiler, and who could fix it'], [90, 'message']]) {
+    await api('POST', `/api/v1/people/${ids['Marco Rossi']}/history`, { on: day(-ago), how, what })
+  }
   peopleSeed = { marco: ids['Marco Rossi'] }
   return peopleSeed
 }
