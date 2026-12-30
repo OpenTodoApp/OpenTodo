@@ -1,1 +1,0 @@
-- **Hide empty sections in a list.** In a project's Display options, Empty sections → Hide leaves out the sections with nothing in them, such as the empty aisles of a grocery list; one line at the end says how many and shows them again. A section comes back as soon as something is in it, and they all show while you drag a task. The board is unchanged.

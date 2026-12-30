@@ -149,6 +149,8 @@
   ": open the method guide": "：打开工作法指南",
   "; {n} dated": "；{n} 项有日期",
   "; {n} unestimated (counted as 0)": "；{n} 项未预估（按 0 计算）",
+  "<a>The relay</a> and Apple wake iPhones but never see a task, a name or an account.": "<a>中继</a>和 Apple 会唤醒 iPhone，但从不会看到任何任务、名字或账户。",
+  "<a>The relay</a> and Apple wake the app but never see a task, a name or an account.": "<a>中继</a>和 Apple 会唤醒应用，但从不会看到任何任务、名字或账户。",
   "<b>{actor}</b> assigned you <b2>{task}</b2>": "<b>{actor}</b> 将 <b2>{task}</b2> 分配给了你",
   "<b>{actor}</b> completed <b2>{blocker}</b2>: <b3>{task}</b3> is ready to start": "<b>{actor}</b> 完成了 <b2>{blocker}</b2>：<b3>{task}</b3> 可以开始了",
   "<b>{actor}</b> mentioned <b3>{group}</b3> in the notes of <b2>{task}</b2>": "<b>{actor}</b> 在 <b2>{task}</b2> 的笔记中提及了 <b3>{group}</b3>",
@@ -3725,7 +3727,6 @@
   "Allow calendar and contacts apps to sync with this server": "允许日历和通讯录应用与此服务器同步",
   "Let calendar and contacts apps sync with this server.": "允许日历和通讯录应用与此服务器同步。",
   "It stops syncing at once. Your people stay here.": "同步会立即停止。你的人员仍保留在这里。",
-  "It wakes the iPhone and never learns a task, a name or an account.": "它只唤醒 iPhone，绝不会获知任务、姓名或账户。",
   "Settings → Apps → Contacts → Contacts Accounts → Add Account → Other → Add CardDAV Account": "设置 → App → 通讯录 → 通讯录账户 → 添加账户 → 其他 → 添加 CardDAV 账户",
   "In the DAVx⁵ app: Login with URL and user name": "DAVx⁵ 应用 → 使用 URL 和用户名登录",
   "Sync with phone": "与手机同步",
@@ -8143,7 +8144,6 @@
   "“{name}” is already a field of every project.": "“{name}”已是每个项目的字段。",
   "Quick add a task in the command bar from any screen, with the screen's defaults": "在任意页面通过命令栏快速添加任务，并使用该页面的默认值",
   "Also at": "另外在",
-  "Also for reminders set on another device while the app is closed.": "应用关闭时，在其他设备上设置的提醒也会准时送达。",
   "Remove this time": "移除此时间",
   "Another time": "再加一个时间",
   "Flowtime break": "Flowtime 休息",
@@ -8948,5 +8948,7 @@
   "Order by: {name}": "排序方式：{name}",
   "Pause {name}": "暂停{name}",
   "Pause…": "暂停…",
-  "Swipe right after being in touch. Hold for more.": "联系后向右滑动。长按可查看更多。"
+  "Swipe right after being in touch. Hold for more.": "联系后向右滑动。长按可查看更多。",
+  "A day in touch…": "联系的日子…",
+  "No days in touch yet.": "还没有联系的日子。"
 }

@@ -58,6 +58,8 @@
   ": open the method guide": ": Åbn metodevejledningen",
   "; {n} dated": "; {n} med dato",
   "; {n} unestimated (counted as 0)": "; {n} uden tidsestimat (tæller som 0)",
+  "<a>The relay</a> and Apple wake iPhones but never see a task, a name or an account.": "<a>Relæet</a> og Apple vækker iPhones, men ser aldrig en opgave, et navn eller en konto.",
+  "<a>The relay</a> and Apple wake the app but never see a task, a name or an account.": "<a>Relæet</a> og Apple vækker appen, men ser aldrig en opgave, et navn eller en konto.",
   "<b>{actor}</b> assigned you <b2>{task}</b2>": "<b>{actor}</b> har tildelt dig <b2>{task}</b2>",
   "<b>{actor}</b> completed <b2>{blocker}</b2>: <b3>{task}</b3> is ready to start": "<b>{actor}</b> har udført <b2>{blocker}</b2>. Du kan nu gå i gang med <b3>{task}</b3>",
   "<b>{actor}</b> mentioned <b3>{group}</b3> in the notes of <b2>{task}</b2>": "<b>{actor}</b> nævnte <b3>{group}</b3> i noterne til <b2>{task}</b2>",
@@ -557,7 +559,6 @@
   "Already last": "Allerede sidste",
   "Already on the list": "Allerede på listen",
   "Also at": "Også på",
-  "Also for reminders set on another device while the app is closed.": "Også påmindelser fra en anden enhed, mens appen er lukket.",
   "Also here: {names}": "Også her: {names}",
   "Also past ones": "Også forbi dem",
   "Also remove from sub-projects ({n})": "Også fjerne fra delprojekter ({n})",
@@ -4229,7 +4230,6 @@
   "Allow calendar and contacts apps to sync with this server": "Lad kalender- og kontaktapps synkronisere med denne server",
   "Let calendar and contacts apps sync with this server.": "Lad kalender- og kontaktapps synkronisere med denne server.",
   "It stops syncing at once. Your people stay here.": "Synkroniseringen stopper med det samme. Dine personer bliver her.",
-  "It wakes the iPhone and never learns a task, a name or an account.": "Det vækker iPhonen og får aldrig en opgave, et navn eller en konto at vide.",
   "Settings → Apps → Contacts → Contacts Accounts → Add Account → Other → Add CardDAV Account": "Indstillinger → Apps → Kontakter → Kontaktkonti → Tilføj konto → Andre → Tilføj CardDAV-konto",
   "In the DAVx⁵ app: Login with URL and user name": "Appen DAVx⁵ → Log ind med URL og brugernavn",
   "Sync with phone": "Synkroniser med telefon",
@@ -8948,5 +8948,7 @@
   "Order by: {name}": "Sortér efter: {name}",
   "Pause {name}": "Sæt {name} på pause",
   "Pause…": "Pause…",
-  "Swipe right after being in touch. Hold for more.": "Stryg til højre, når I har haft kontakt. Hold nede for mere."
+  "Swipe right after being in touch. Hold for more.": "Stryg til højre, når I har haft kontakt. Hold nede for mere.",
+  "A day in touch…": "En dag i kontakt…",
+  "No days in touch yet.": "Ingen dage i kontakt endnu."
 }
