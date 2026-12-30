@@ -513,6 +513,62 @@ describe('a relabelled key record (D9)', () => {
     await unlock(PASS, 'passphrase')
     expect((await cachedRecord())?.version).toBe(2)
     expect(encryptionSnapshot().olderRecord).toBe(true)
+    // Served again, it is refused again, without locking.
+    await refreshFromServer()
+    expect(await currentKey()).not.toBeNull()
+    expect(encryptionSnapshot().olderRecord).toBe(true)
+  })
+
+  it('a locked device checks the record it adopted at the next unlock', async () => {
+    const key = await account()
+    const v1 = structuredClone(server.record!)
+    await changePassphrase(PASS, 'a brand new passphrase', FAST)
+    await lock()
+    // While locked, the server serves the version 1 wraps under version 3, with a genuine but lower counter.
+    const relabelled = { ...v1, version: 3 }
+    server.record = { ...relabelled, seal: await sealKeyRecord(key, relabelled, 1) }
+    await refreshFromServer()
+    // The recovery wrap is shared by both records, so the recovery key unlocks it.
+    await unlock(await recoveryOf(), 'recovery')
+    expect((await cachedRecord())?.version).toBe(2)
+    expect(encryptionSnapshot()).toMatchObject({ olderRecord: true, unlocked: true })
+  })
+
+  it('a locked device adopts an honest passphrase change and counts its seal', async () => {
+    const key = await account()
+    await on('B')
+    await unlock(PASS, 'passphrase')
+    await on('A')
+    await lock()
+    await on('B')
+    await changePassphrase(PASS, 'a brand new passphrase', FAST)
+    await on('A')
+    recordSeals.required = true
+    await refreshFromServer()
+    await unlock('a brand new passphrase', 'passphrase')
+    expect(encryptionSnapshot()).toMatchObject({ olderRecord: false, unlocked: true, keyVersion: 2 })
+    expect(await counterOf(key)).toBe(2)
+  })
+
+  it('uploading this device’s record needs the key', async () => {
+    await account()
+    const v1 = structuredClone(server.record!)
+    await changePassphrase(PASS, 'a brand new passphrase', FAST)
+    server.record = v1
+    await refreshFromServer()
+    await lock()
+    await expect(reuploadKeyRecord()).rejects.toThrow()
+    expect(server.record?.version).toBe(1)
+  })
+
+  it('an unsealed record that shares a wrap keeps the counter, in the reader release', async () => {
+    await account()
+    const v1 = structuredClone(server.record!)
+    server.record = { ...v1, version: 2, seal: undefined, createdAt: (v1.createdAt ?? 0) + 5000 }
+    await refreshFromServer()
+    expect((await cachedRecord())?.version).toBe(2)
+    const mark = await db.meta.get('e2ee.recordHighWater')
+    expect((mark?.value as { sealCounter?: number }).sealCounter).toBe(1)
   })
 
   it('a record of a new enablement elsewhere still locks, and its seal counts after unlocking', async () => {
