@@ -12,6 +12,7 @@ final class ApplePushTests: XCTestCase {
         var origin: String? = "https://todo.example.com"
         var connected = 0
         var disconnected = 0
+        var goodbyes: [DueDelivery] = []
         var onConnect: (() -> Void)?
     }
 
@@ -28,6 +29,7 @@ final class ApplePushTests: XCTestCase {
         system.load = { phone.held }
         system.save = { phone.held = $0; return true }
         system.remove = { phone.held = nil }
+        system.goodbye = { phone.goodbyes.append($0) }
         system.patience = 0.2
         return ApplePush(environment: environment, system: system)
     }
@@ -110,9 +112,14 @@ final class ApplePushTests: XCTestCase {
 
     func testForgettingDeletesTheDueToken() {
         phone.held = DueDelivery(token: "t", origin: "https://todo.example.com", address: "aa")
+        // Also one whose server was just left: that server is the one told.
+        phone.origin = nil
         push().forget()
         XCTAssertNil(phone.held)
         XCTAssertEqual(phone.disconnected, 1)
+        XCTAssertEqual(phone.goodbyes.map(\.token), ["t"])
+        push().forget()
+        XCTAssertEqual(phone.goodbyes.count, 1, "nothing to say without a token")
     }
 
     func testTheReminderSoundIsFollowed() {
@@ -121,6 +128,15 @@ final class ApplePushTests: XCTestCase {
         XCTAssertEqual(phone.held?.silent, true)
         XCTAssertNil(DueReminders.content([], silent: true).sound)
         XCTAssertNotNil(DueReminders.content([]).sound)
+    }
+
+    /// The sound set before delivery was turned on, and kept over a new registration.
+    func testTheReminderSoundOutlivesARegistration() async {
+        let push = push()
+        push.follow(silent: true)
+        phone.onConnect = { push.received(Data([0xaa])) }
+        _ = await push.register()
+        XCTAssertEqual(phone.held?.silent, true)
     }
 
     func testADueTokenIs32RandomBytesInBase64url() throws {
@@ -235,9 +251,23 @@ final class NotifyTests: XCTestCase {
             await fetch(401, #"{"error":"unauthorized"}"#),
             await fetch(200, "<html>Sign in</html>", headers: ["Content-Type": "text/html"]),
             await fetch(200, #"{"reminders":[{"id":"","taskId":"t1","fireAt":1000}]}"#),
+            await fetch(200, #"{"reminders":[{"id":"r1","taskId":"t1","fireAt":1e300}]}"#),
         ]
         for due in cases { XCTAssertEqual(due, []) }
         XCTAssertEqual(DueReminders.parse(Data(repeating: 0x20, count: DueReminders.maxAnswer + 1)), [])
+    }
+
+    /// Dropping the token takes the registration away on its own server.
+    func testTheServerIsToldWhenTheTokenGoes() async throws {
+        Stub.answer = (204, [:], "")
+        Stub.seen = []
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [Stub.self]
+        DueReminders.goodbye(delivery, configuration: configuration)
+        for _ in 0..<50 where Stub.seen.isEmpty { try await Task.sleep(nanoseconds: 50_000_000) }
+        XCTAssertEqual(Stub.seen.map(\.httpMethod), ["DELETE"])
+        XCTAssertEqual(Stub.seen.first?.url?.absoluteString, "https://todo.example.com/api/v1/push/apple/due")
+        XCTAssertEqual(Stub.seen.first?.value(forHTTPHeaderField: "Authorization"), "Bearer secret")
     }
 
     /// The token goes to the server and nowhere a login wall sends it.
@@ -288,20 +318,26 @@ final class NotifyTests: XCTestCase {
 
     func testAReminderAlreadyShownIsLeftOut() {
         let a = DueReminders.Reminder(id: "a", taskId: "t", fireAt: 1_000_000), b = DueReminders.Reminder(id: "b", taskId: "t", fireAt: 1_120_000)
-        let shown = DueReminders.Shown(identifier: "apple", reminder: "opentodo.reminder.a", date: Date(timeIntervalSince1970: 1001))
+        let shown = DueReminders.Shown(identifier: "apple", reminders: ["opentodo.reminder.a"], date: Date(timeIntervalSince1970: 1001))
         XCTAssertEqual(DueReminders.fresh([a, b], shown: [shown]), [b])
         XCTAssertEqual(DueReminders.fresh([a], shown: [shown]), [a], "iOS shows something for each push")
+        // One that counts several shows each of them.
+        let both = DueReminders.content([a, b])
+        let group = DueReminders.reminders(of: UNNotificationRequest(identifier: "apple", content: both, trigger: nil))
+        XCTAssertEqual(group, ["opentodo.reminder.a", "opentodo.reminder.b"])
+        let c = DueReminders.Reminder(id: "c", taskId: "t", fireAt: 1_120_000)
+        XCTAssertEqual(DueReminders.fresh([a, b, c], shown: [.init(identifier: "apple", reminders: group, date: Date(timeIntervalSince1970: 1100))]), [c])
         // An earlier firing of the same reminder is another one.
-        let before = DueReminders.Shown(identifier: "apple", reminder: "opentodo.reminder.a", date: Date(timeIntervalSince1970: 100))
+        let before = DueReminders.Shown(identifier: "apple", reminders: ["opentodo.reminder.a"], date: Date(timeIntervalSince1970: 100))
         XCTAssertEqual(DueReminders.fresh([a, b], shown: [before]), [a, b])
     }
 
     /// A pushed reminder is known by what it carries, so it is withdrawn and never doubled.
     func testAPushedReminderIsKnownByItsId() {
         let content = DueReminders.content([.init(id: "r1", taskId: "t1", fireAt: 1000)])
-        XCTAssertEqual(DueReminders.reminder(of: UNNotificationRequest(identifier: "D1B5-apple", content: content, trigger: nil)), "opentodo.reminder.r1")
-        XCTAssertEqual(DueReminders.reminder(of: UNNotificationRequest(identifier: "opentodo.reminder.r2", content: content, trigger: nil)), "opentodo.reminder.r2")
-        XCTAssertEqual(DueReminders.reminder(of: UNNotificationRequest(identifier: "other", content: UNNotificationContent(), trigger: nil)), "other")
+        XCTAssertEqual(DueReminders.reminders(of: UNNotificationRequest(identifier: "D1B5-apple", content: content, trigger: nil)), ["opentodo.reminder.r1"])
+        XCTAssertEqual(DueReminders.reminders(of: UNNotificationRequest(identifier: "opentodo.reminder.r2", content: content, trigger: nil)), ["opentodo.reminder.r2"])
+        XCTAssertEqual(DueReminders.reminders(of: UNNotificationRequest(identifier: "other", content: UNNotificationContent(), trigger: nil)), [])
     }
 
     /// The extension is in the app, with its server access and no data collection.

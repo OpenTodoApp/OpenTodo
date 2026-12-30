@@ -22,7 +22,7 @@ final class NotificationService: UNNotificationServiceExtension {
 
     override func serviceExtensionTimeWillExpire() {
         work?.cancel()
-        finish(DueReminders.generic())
+        finish(DueReminders.generic(silent: DueDelivery.load()?.silent == true))
     }
 
     /// Hands the notification over, once.

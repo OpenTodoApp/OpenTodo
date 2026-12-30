@@ -350,6 +350,8 @@ export function forgetShellData(): void {
   if (has('widgets')) s.publishWidget?.(JSON.stringify({ updatedAt: Date.now(), locked: true, count: 0, overdue: 0, tasks: [], ...(has('badge') ? { badge: { counts: {} } } : {}) }))
   if (has('biometric')) s.biometricForget?.()
   if (has('push')) s.pushUnsubscribe?.()
+  // The phone tells its server to drop the registration too (ios-push-relay D7).
+  if (has('apple-push')) s.applePushForget?.()
   if (has('focus')) publishFocus(NO_FOCUS, true)
   if (has('quick-add-notification')) void quickAddNotification({ on: false, reply: false }).catch(() => undefined)
   if (has('capture')) s.forgetCaptures?.()

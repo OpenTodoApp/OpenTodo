@@ -147,13 +147,15 @@ final class Reminders {
             Self.showBadge()
         }
         registerCategory()
-        ApplePush.shared.follow(silent: chosen.allSatisfy(\.silent))
+        // An urgent reminder always sounds, so it says nothing about the setting.
+        let ordinary = chosen.filter { !$0.urgent }
+        if !ordinary.isEmpty { ApplePush.shared.follow(silent: ordinary.allSatisfy(\.silent)) }
         // Urgent reminders still ahead ring as alarms where AlarmKit is there and allowed; the
         // rest, and an urgent one that could not be armed, are notifications.
         let armed = await AlarmScheduler.replace(Alarms.candidates(chosen), interactive: interactive)
         // What already showed, and when: a late reminder handed over again must not alert twice,
         // but the same reminder snoozed to a later time must (Android's `wasShown`, same minute).
-        let delivered = await center.deliveredNotifications().map { (DueReminders.reminder(of: $0.request), $0.date) }
+        let delivered = await center.deliveredNotifications().map(DueReminders.shown)
         for reminder in chosen where !armed.contains(reminder.id) {
             let content = UNMutableNotificationContent()
             content.title = reminder.title ?? String(localized: "OpenTodo reminder")
@@ -167,10 +169,15 @@ final class Reminders {
             let trigger: UNNotificationTrigger
             if fireDate.timeIntervalSinceNow <= 1 {
                 // Handed over late (within `grace`): now, unless it already showed.
-                let shown = delivered.contains { $0.0 == identifier && abs($0.1.timeIntervalSince(fireDate)) < Self.grace / 1000 }
+                let shown = delivered.contains { $0.reminders.contains(identifier) && abs($0.date.timeIntervalSince(fireDate)) < Self.grace / 1000 }
                 if shown { continue }
                 trigger = UNTimeIntervalNotificationTrigger(timeInterval: 1, repeats: false)
             } else {
+                // One the relay brought up to a minute early already showed.
+                let early = delivered.contains {
+                    !$0.identifier.hasPrefix(Self.identifierPrefix) && $0.reminders.contains(identifier) && fireDate.timeIntervalSince($0.date) < DueReminders.sameFiring
+                }
+                if early { continue }
                 // fire_at is an instant: the components carry the zone they were read in, so a
                 // change of time zone before it fires does not move it (#3706).
                 var when = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: fireDate)
@@ -205,9 +212,13 @@ final class Reminders {
         let withdrawals = Contract.decodeEach(ShellReminderWithdrawal.self, from: json)
         guard !withdrawals.isEmpty else { return }
         let center = UNUserNotificationCenter.current()
-        // One that came through the relay has Apple's identifier, so it goes by the reminder it carries.
+        // One that came through the relay has Apple's identifier, so it goes by the reminders it
+        // carries, and one that counts several goes when all of them do.
         let gone = await center.deliveredNotifications().map(DueReminders.shown)
-            .filter { !Self.withdrawn(withdrawals, delivered: [(identifier: $0.reminder, date: $0.date)]).isEmpty }
+            .filter { shown in
+                !shown.reminders.isEmpty
+                    && Self.withdrawn(withdrawals, delivered: shown.reminders.map { (identifier: $0, date: shown.date) }).count == shown.reminders.count
+            }
             .map(\.identifier)
         if !gone.isEmpty { center.removeDeliveredNotifications(withIdentifiers: gone) }
         AlarmScheduler.stop(withdrawals)

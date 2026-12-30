@@ -356,7 +356,7 @@ The person turned on end-to-end encryption and does not trust the server, its op
 - Being contacted at all while the owner's switch is off.
 
 **Mechanism.**
-- Payloads carry no content. The extension asks the configured server with a due token kept in the Keychain (`ThisDeviceOnly`) together with the server's address, follows no redirect and gives up after 8 seconds (`mobile/ios/OpenTodo/DueReminders.swift`).
+- Payloads carry no content. The extension asks the configured server with a due token kept in the Keychain (`ThisDeviceOnly`) together with the server's address, follows no redirect and gives up after 8 seconds (`mobile/ios/OpenTodo/DueReminders.swift`). The token can do two things: read that device's due reminders and remove its registration, which the app does when it drops the token.
 
 **Verified by.**
 - `TestWakeCarriesNoContent`, `TestRegistrationKeepsNoToken`, `TestRelayThroughOutbound` (`internal/push`); `TestNoRelayCallWhileOff`, `TestEnvOverrideNeverTurnsOn`, `TestDeliveryCheckNoProbeWhileOff` (`internal/httpapi`).

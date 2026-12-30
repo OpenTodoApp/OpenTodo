@@ -5656,6 +5656,9 @@
         "200"
       ]
     },
+    "DELETE /api/v1/push/apple/due": {
+      "policy": "public"
+    },
     "DELETE /api/v1/push/apple/{id}": {
       "policy": "signed-in.session-only"
     },

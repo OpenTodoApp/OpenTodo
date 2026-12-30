@@ -4,12 +4,12 @@
 // is removed when the switch, the sign-out or a lock says so.
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { applePushView, disableApplePush, enableApplePush, META_APPLE_PUSH, META_APPLE_PUSH_ON, REPORT_AGAIN_MS, syncApplePush } from './applePush'
+import { applePushView, disableApplePush, enableApplePush, META_APPLE_PUSH, META_APPLE_PUSH_ON, REPORT_AGAIN_MS, RETRY_MS, syncApplePush } from './applePush'
 import { db, getMeta, setMeta } from './db'
 import { publishEncryption } from './e2ee'
 import { resetModuleState } from './moduleState'
 import { unsubscribeOnSignOut } from './push'
-import type { OpenTodoShell } from './shell'
+import { forgetShellData, type OpenTodoShell } from './shell'
 import { publishReminders, scheduledUntil, setShellNotifications } from './shellPublish'
 
 const TOKEN = 'ab'.repeat(32), NEXT = 'cd'.repeat(32), DUE = 'A'.repeat(43)
@@ -125,10 +125,55 @@ describe('delivery on time through the relay', () => {
     expect((await row())?.stale).toBe(true)
     // The shell says a change once; what the server did not get is sent again.
     s.status = 0
-    await syncApplePush({ cursor: 3, until: 100 })
+    const later = Date.now() + RETRY_MS + 1000
+    await syncApplePush({ cursor: 3, until: 100 }, later)
     expect(s.posted.at(-1)).toMatchObject({ token: NEXT })
     expect((await row())?.stale).toBeUndefined()
     expect(p.registers).toBe(1)
+  })
+
+  it('waits longer after every failure, though each change publishes the schedule again', async () => {
+    const p = phone(), s = server()
+    await enableApplePush()
+    s.rows.clear()
+    s.status = 502
+    const t0 = Date.now()
+    for (let i = 0; i < 20; i++) await syncApplePush({ cursor: i, until: 100 }, t0 + i * 500)
+    expect(p.registers).toBe(2)
+    await syncApplePush({ cursor: 30, until: 100 }, t0 + RETRY_MS + 1000)
+    expect(p.registers).toBe(3)
+    await syncApplePush({ cursor: 31, until: 100 }, t0 + 2 * RETRY_MS + 2000)
+    expect(p.registers).toBe(3)
+    s.status = 0
+    await syncApplePush({ cursor: 32, until: 100 }, t0 + 3 * RETRY_MS + 3000)
+    expect(p.registers).toBe(4)
+    expect(s.reports.at(-1)?.cursor).toBe(32)
+  })
+
+  it('writes nothing when a renewal that is already due fails again', async () => {
+    const p = phone(), s = server()
+    await enableApplePush()
+    p.state.tokenChanged = true
+    s.status = 502
+    const t0 = Date.now()
+    await syncApplePush({ cursor: 1, until: 100 }, t0)
+    const put = vi.spyOn(db.meta, 'put'), del = vi.spyOn(db.meta, 'delete')
+    await syncApplePush({ cursor: 1, until: 100 }, t0 + RETRY_MS + 1000)
+    expect(p.renews).toBe(2)
+    expect(put).not.toHaveBeenCalled()
+    expect(del).not.toHaveBeenCalled()
+  })
+
+  it('drops a due token nobody here knows of, and every token with the data on the device', async () => {
+    const p = phone()
+    server()
+    p.state.registered = true
+    await syncApplePush()
+    await syncApplePush()
+    expect(p.forgets).toBe(1)
+    await enableApplePush()
+    forgetShellData()
+    expect(p.forgets).toBe(2)
   })
 
   it('registers anew when the server lost the row, but not in a background run', async () => {

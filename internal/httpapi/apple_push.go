@@ -48,6 +48,10 @@ func (s *Server) registerApplePushRoutes(mux *routes) {
 	s.appleDueLimiter = s.limit("push.apple.due", appleDueLimit, appleDueWindow)
 	s.appleDueMissLimiter = s.limit("push.apple.due-miss", appleDueMissLimit, appleDueWindow)
 	mux.handle("GET /api/v1/push/apple/due", public("notification extension: its own device due token").DemoDenied(), s.appleGate(s.handleAppleDue))
+	// The app itself says goodbye when it drops the token (another server, a
+	// wiped session): the web app that knew the registration is gone by then.
+	// Like the DELETE above it contacts no relay and works with the switch off.
+	mux.handle("DELETE /api/v1/push/apple/due", public("iPhone app: its own device due token").DemoDenied(), s.handleAppleDueDelete)
 }
 
 // appleRelayBody adds the address in use, and what fixes it, to the switch's answer.
@@ -278,6 +282,34 @@ func (s *Server) relayHealth(r *http.Request) (int, error) {
 // handleAppleDue answers the notification extension: the reminders of the
 // device's user due now, authenticated by the device's due token alone.
 func (s *Server) handleAppleDue(w http.ResponseWriter, r *http.Request) {
+	d := s.appleDueDevice(w, r)
+	if d == nil {
+		return
+	}
+	items, err := s.set.Apple.Due(r.Context(), d)
+	if err != nil {
+		s.internal(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"reminders": items})
+}
+
+// handleAppleDueDelete removes the registration the due token belongs to.
+func (s *Server) handleAppleDueDelete(w http.ResponseWriter, r *http.Request) {
+	d := s.appleDueDevice(w, r)
+	if d == nil {
+		return
+	}
+	if err := s.set.Apple.Delete(r.Context(), d.UserID, d.ID); err != nil && !errors.Is(err, push.ErrNotFound) {
+		s.internal(w, err)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
+// appleDueDevice resolves the due token of a request; nil when it was refused
+// and answered.
+func (s *Server) appleDueDevice(w http.ResponseWriter, r *http.Request) *push.AppleDevice {
 	w.Header().Set("Cache-Control", "no-store")
 	// Misses count per address, but a token that resolves is never refused
 	// for its address's misses (phones share addresses behind NAT).
@@ -291,27 +323,22 @@ func (s *Server) handleAppleDue(w http.ResponseWriter, r *http.Request) {
 	tok, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
 	if !ok {
 		miss("a device due token is required")
-		return
+		return nil
 	}
 	d, err := s.set.Apple.DeviceForDueToken(r.Context(), strings.TrimSpace(tok))
 	if errors.Is(err, push.ErrUnknownDueToken) {
 		miss("unknown device due token")
-		return
+		return nil
 	}
 	if err != nil {
 		s.internal(w, err)
-		return
+		return nil
 	}
 	if !s.appleDueLimiter.allow(d.ID) {
 		writeError(w, http.StatusTooManyRequests, "rate_limited", "too many requests from this device, try again later")
-		return
+		return nil
 	}
-	items, err := s.set.Apple.Due(r.Context(), d)
-	if err != nil {
-		s.internal(w, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, map[string]any{"reminders": items})
+	return d
 }
 
 // retryAfterSeconds is a Retry-After value: whole seconds, at least one.

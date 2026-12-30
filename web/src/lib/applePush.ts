@@ -120,9 +120,25 @@ async function register(): Promise<ApplePushReason | null> {
   }
 }
 
+/** The wait after a first failure; each one in a row doubles it, up to an hour. */
+export const RETRY_MS = 5 * 60 * 1000
+const RETRY_MAX_MS = 60 * 60 * 1000
+
+/**
+ * Registering by itself, after a failure only once its wait is over: every change of
+ * `meta` publishes the schedule again, so an unreachable relay would be asked without end.
+ */
+async function attempt(now: number, run: () => Promise<boolean>): Promise<boolean> {
+  if (now < state.retryAt) return false
+  const ok = await run()
+  state.failures = ok ? 0 : state.failures + 1
+  state.retryAt = ok ? 0 : now + Math.min(RETRY_MAX_MS, RETRY_MS * 2 ** (state.failures - 1))
+  return ok
+}
+
 /** The server's row again with the phone's address of today; a row that is gone is registered anew. */
 async function renew(old: Remembered): Promise<boolean> {
-  await setMeta(META_APPLE_PUSH, { ...old, stale: true } satisfies Remembered)
+  if (!old.stale) await setMeta(META_APPLE_PUSH, { ...old, stale: true } satisfies Remembered)
   const got = parseAppleToken(await ask('applePushRenew'))
   if ('error' in got) return false
   try {
@@ -134,13 +150,26 @@ async function renew(old: Remembered): Promise<boolean> {
 }
 
 async function again(): Promise<boolean> {
-  await db.meta.delete(META_APPLE_PUSH)
+  if (await remembered()) await db.meta.delete(META_APPLE_PUSH)
   return shellVisible() && (await register()) === null
 }
 
+/** A background run only notes that the row is gone: the app a person sees registers, without a wait. */
+const anew = (now: number) => (shellVisible() ? attempt(now, again) : again())
+
 /** The last schedule handed over and the last one the server has. */
-const state: { handed: HandedSchedule | null; told: (HandedSchedule & { id: string; at: number }) | null; queue: Promise<void> } = { handed: null, told: null, queue: Promise.resolve() }
-resettable('applePush', () => { state.handed = null; state.told = null; state.queue = Promise.resolve() })
+interface State {
+  handed: HandedSchedule | null
+  told: (HandedSchedule & { id: string; at: number }) | null
+  queue: Promise<void>
+  failures: number
+  retryAt: number
+  /** Whether a due token nobody knows of was looked for since the page loaded. */
+  swept: boolean
+}
+const fresh = (): State => ({ handed: null, told: null, queue: Promise.resolve(), failures: 0, retryAt: 0, swept: false })
+const state = fresh()
+resettable('applePush', () => { Object.assign(state, fresh()) })
 
 /** One at a time: a hand-over during a run waits for it, and then reports the latest schedule. */
 function queued(run: () => Promise<void>): Promise<void> {
@@ -157,10 +186,10 @@ async function report(now: number): Promise<void> {
   try {
     const { renew: due } = await api.applePushSchedule(row.id, s)
     state.told = { ...s, id: row.id, at: now }
-    if (due) await renew(row)
+    if (due) await attempt(now, () => renew(row))
   } catch (err) {
     // The server no longer has the row (Apple's "gone", a revoked session): register anew and say it again.
-    if (status(err) === 404 && await again()) {
+    if (status(err) === 404 && await anew(now)) {
       const next = await remembered()
       if (next) await api.applePushSchedule(next.id, s).then(() => { state.told = { ...s, id: next.id, at: now } })
     }
@@ -170,9 +199,16 @@ async function report(now: number): Promise<void> {
 /** Removes the row and the due token. The switch stays as it is. */
 async function remove(): Promise<void> {
   const row = await remembered()
-  await db.meta.delete(META_APPLE_PUSH)
+  if (row) await db.meta.delete(META_APPLE_PUSH)
   forgetToken()
   if (row) await api.applePushRemove(row.id).catch(() => undefined)
+}
+
+/** A due token without a registration here: a reinstall kept it, or the app ended halfway. */
+async function sweep(): Promise<void> {
+  if (state.swept) return
+  state.swept = true
+  if (parseAppleState(await ask('applePushState'))?.registered) forgetToken()
 }
 
 /**
@@ -185,16 +221,16 @@ export function syncApplePush(schedule?: HandedSchedule, now = Date.now()): Prom
   if (!has('apple-push')) return Promise.resolve()
   if (schedule) state.handed = schedule
   return queued(async () => {
-    if (!(await isOn())) return
+    if (!(await isOn())) return sweep()
     if (!(await shellNotificationsEnabled())) return off()
-    if (locked()) return (await remembered()) ? remove() : undefined
+    if (locked()) return (await remembered()) ? remove() : sweep()
     const phone = parseAppleState(await ask('applePushState'))
     if (!phone?.available || !phone.authorized) return
     const row = await remembered()
     if (!row || !phone.registered) {
-      if (!(await again())) return
+      if (!(await anew(now))) return
     } else if (row.stale || phone.tokenChanged || row.includeContent !== await shellTitlesEnabled()) {
-      await renew(row)
+      await attempt(now, () => renew(row))
     }
     await report(now)
   })
@@ -211,6 +247,7 @@ export async function enableApplePush(): Promise<{ ok: true } | { ok: false; rea
   await queued(async () => {
     reason = await register()
     if (reason) return
+    state.failures = state.retryAt = 0
     await setMeta(META_APPLE_PUSH_ON, true)
     await report(Date.now())
   })

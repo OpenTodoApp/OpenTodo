@@ -364,6 +364,29 @@ func TestApplePushRoutes(t *testing.T) {
 	if a.calls.count() != 1 {
 		t.Fatalf("%d relay requests, want the one registration", a.calls.count())
 	}
+	// The app that drops its token removes the registration with it, also once
+	// the owner's switch is off, and only its own.
+	body, dueTok = appleBody("phone")
+	resp, out = a.do("POST", "/api/v1/push/apple", body)
+	a.mustStatus(resp, 201, out)
+	resp, out = a.do("PUT", "/api/v1/settings/push/apple-relay", map[string]any{"enabled": false})
+	a.mustStatus(resp, 200, out)
+	phone := newClientAt(a.env, "203.0.113.124")
+	_, other := appleBody("other")
+	for _, c := range []struct {
+		token string
+		want  int
+	}{{other, 401}, {dueTok, 204}, {dueTok, 401}} {
+		if resp, out := phone.do("DELETE", "/api/v1/push/apple/due", nil, "Authorization", "Bearer "+c.token); resp.StatusCode != c.want {
+			t.Fatalf("delete by due token = %d %v, want %d", resp.StatusCode, out, c.want)
+		}
+	}
+	if resp, _ := a.do("DELETE", "/api/v1/push/apple/due", nil); resp.StatusCode != 401 {
+		t.Fatalf("delete by session = %d", resp.StatusCode)
+	}
+	if a.calls.count() != 2 {
+		t.Fatalf("%d relay requests, want the two registrations", a.calls.count())
+	}
 }
 
 func TestAppleRelayUnreachable(t *testing.T) {

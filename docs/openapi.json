@@ -40366,6 +40366,27 @@
       }
     },
     "/api/v1/push/apple/due": {
+      "delete": {
+        "description": "204: removes the registration the token belongs to, when the iPhone app drops it (another server, a wiped session); works with the owner's switch off too, and contacts no relay\n\nNo authentication.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#your-account-and-credentials"
+        },
+        "operationId": "deletePushAppleDue",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [],
+        "summary": "Delete push apple due",
+        "tags": [
+          "Your account and credentials"
+        ],
+        "x-opentodo-policy": "public"
+      },
       "get": {
         "description": "`{reminders:[{id, taskId, fireAt, title?}]}`: reminders firing from 5 minutes ago to 1 minute ahead, a plain-text title (at most 120 characters) only when the device includes titles and the account is not encrypted; 401 for an unknown token, 429 after 30 an hour per device\n\nNo authentication.",
         "externalDocs": {

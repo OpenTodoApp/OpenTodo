@@ -219,6 +219,7 @@ Auth column: **none** = public; **yes** = any session or token (a `read` token o
 | DELETE | `/api/v1/push/apple/{id}` | session | 204, or 404 `not_found`; works with the owner's switch off too, and contacts no relay |
 | GET | `/api/v1/push/apple/status` | session | `{relay:{reached, protocol, error}, registration?}`: the relay's part of the delivery check; with `?device={id}` also that device's `{id, expiresAt, failures, relayUnreachable}` or `null`. The relay is asked only while the owner's switch is on (403 `relay-off` otherwise) |
 | GET | `/api/v1/push/apple/due` | the device's due token (`Authorization: Bearer`) | `{reminders:[{id, taskId, fireAt, title?}]}`: reminders firing from 5 minutes ago to 1 minute ahead, a plain-text title (at most 120 characters) only when the device includes titles and the account is not encrypted; 401 for an unknown token, 429 after 30 an hour per device |
+| DELETE | `/api/v1/push/apple/due` | the device's due token (`Authorization: Bearer`) | 204: removes the registration the token belongs to, when the iPhone app drops it (another server, a wiped session); works with the owner's switch off too, and contacts no relay |
 
 #### Tasks, projects and other synced data
 

@@ -59,6 +59,8 @@ enum DueReminders {
     static let categoryIdentifier = "opentodo.reminder"
     static let timeout: TimeInterval = 8
     static let maxAnswer = 64 * 1024
+    /// The last time a date can hold in the web app (ms); anything later is no reminder.
+    static let latest: Double = 8_640_000_000_000_000
     /// A notification shown this close to a reminder's time, or later, was that firing.
     static let sameFiring: TimeInterval = 60
 
@@ -74,8 +76,8 @@ enum DueReminders {
     struct Shown: Equatable {
         /// The system's name of it: a pushed one has Apple's.
         let identifier: String
-        /// `opentodo.reminder.<id>` when it shows a reminder.
-        let reminder: String
+        /// `opentodo.reminder.<id>` of each reminder it shows.
+        let reminders: Set<String>
         let date: Date
     }
 
@@ -88,15 +90,29 @@ enum DueReminders {
         return request
     }
 
-    /// The due reminders, or none when the server cannot be reached in time or answers anything
-    /// else: an unknown token, a login wall's page or its redirect, which is never followed.
-    static func fetch(_ delivery: DueDelivery, configuration: URLSessionConfiguration = .ephemeral, timeout: TimeInterval = DueReminders.timeout) async -> [Reminder] {
-        guard let request = request(delivery) else { return [] }
+    /// Tells the server to drop the registration the token belongs to. Nobody waits for the
+    /// answer: a phone that is offline is dropped once Apple says it takes no more pushes.
+    static func goodbye(_ delivery: DueDelivery, configuration: URLSessionConfiguration = .ephemeral) {
+        guard var request = request(delivery) else { return }
+        request.httpMethod = "DELETE"
+        let session = session(configuration, timeout: timeout)
+        session.dataTask(with: request).resume()
+        session.finishTasksAndInvalidate()
+    }
+
+    private static func session(_ configuration: URLSessionConfiguration, timeout: TimeInterval) -> URLSession {
         configuration.timeoutIntervalForRequest = timeout
         configuration.timeoutIntervalForResource = timeout
         configuration.httpShouldSetCookies = false
         configuration.waitsForConnectivity = false
-        let session = URLSession(configuration: configuration, delegate: NoRedirects(), delegateQueue: nil)
+        return URLSession(configuration: configuration, delegate: NoRedirects(), delegateQueue: nil)
+    }
+
+    /// The due reminders, or none when the server cannot be reached in time or answers anything
+    /// else: an unknown token, a login wall's page or its redirect, which is never followed.
+    static func fetch(_ delivery: DueDelivery, configuration: URLSessionConfiguration = .ephemeral, timeout: TimeInterval = DueReminders.timeout) async -> [Reminder] {
+        guard let request = request(delivery) else { return [] }
+        let session = session(configuration, timeout: timeout)
         defer { session.finishTasksAndInvalidate() }
         guard let (data, response) = try? await session.data(for: request), (response as? HTTPURLResponse)?.statusCode == 200 else { return [] }
         return parse(data)
@@ -105,7 +121,7 @@ enum DueReminders {
     static func parse(_ data: Data) -> [Reminder] {
         struct Answer: Decodable { let reminders: [Reminder] }
         guard data.count <= maxAnswer, let answer = try? JSONDecoder().decode(Answer.self, from: data) else { return [] }
-        return answer.reminders.filter { (1...100).contains($0.id.count) && (1...100).contains($0.taskId.count) }
+        return answer.reminders.filter { (1...100).contains($0.id.count) && (1...100).contains($0.taskId.count) && (0...latest).contains($0.fireAt) }
     }
 
     private final class NoRedirects: NSObject, URLSessionTaskDelegate {
@@ -117,7 +133,7 @@ enum DueReminders {
     /// them when it has shown every one (iOS shows something for each push).
     static func fresh(_ due: [Reminder], shown: [Shown]) -> [Reminder] {
         let left = due.filter { reminder in
-            !shown.contains { $0.reminder == identifierPrefix + reminder.id && $0.date.timeIntervalSince1970 >= reminder.fireAt / 1000 - sameFiring }
+            !shown.contains { $0.reminders.contains(identifierPrefix + reminder.id) && $0.date.timeIntervalSince1970 >= reminder.fireAt / 1000 - sameFiring }
         }
         return left.isEmpty ? due : left
     }
@@ -150,22 +166,25 @@ enum DueReminders {
         return content
     }
 
-    /// Which reminder a request shows: its own identifier, or for a pushed one, which Apple names, the reminder it carries.
-    static func reminder(of request: UNNotificationRequest) -> String {
-        guard !request.identifier.hasPrefix(identifierPrefix), let id = request.content.userInfo["reminder"] as? String else { return request.identifier }
-        return identifierPrefix + id
+    /// Which reminders a request shows: its own identifier, or for a pushed one, which Apple names, those it carries.
+    static func reminders(of request: UNNotificationRequest) -> Set<String> {
+        let carried = request.content.userInfo
+        if request.identifier.hasPrefix(identifierPrefix) { return [request.identifier] }
+        if let id = carried["reminder"] as? String { return [identifierPrefix + id] }
+        return Set((carried["due"] as? [String] ?? []).map { identifierPrefix + $0 })
     }
 
     static func shown(_ notification: UNNotification) -> Shown {
-        Shown(identifier: notification.request.identifier, reminder: reminder(of: notification.request), date: notification.date)
+        Shown(identifier: notification.request.identifier, reminders: reminders(of: notification.request), date: notification.date)
     }
 
     /// Takes the phone's own notifications for these reminders away, so each shows once.
+    /// One that counts several goes only when all of them are here.
     static func withdrawLocal(_ due: [Reminder], shown: [Shown], center: UNUserNotificationCenter = .current()) async {
         let ids = Set(due.map { identifierPrefix + $0.id })
         guard !ids.isEmpty else { return }
         center.removePendingNotificationRequests(withIdentifiers: Array(ids))
-        center.removeDeliveredNotifications(withIdentifiers: shown.filter { ids.contains($0.reminder) }.map(\.identifier))
+        center.removeDeliveredNotifications(withIdentifiers: shown.filter { !$0.reminders.isEmpty && $0.reminders.isSubset(of: ids) }.map(\.identifier))
         // Both removals run in the background; a question behind them says they are done.
         _ = await center.pendingNotificationRequests()
         _ = await center.deliveredNotifications()
