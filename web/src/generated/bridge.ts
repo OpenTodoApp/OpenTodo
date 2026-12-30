@@ -36,6 +36,8 @@ export interface ShellIntentResult {
   status: ShellIntentStatus
   undo?: string
   message?: string
+  /** `project` `create`: the new project's route, which the shell opens (native-projects D3). */
+  route?: string
 }
 
 /** The first open task due today at a time still ahead. The title only under the include-titles rule, never when encrypted. */
@@ -144,7 +146,7 @@ export type ShellSheet = "date" | "move" | "display" | "select" | "win" | "edit-
 
 /** The `task` intent's arguments, prepared by the view for each action a surface offers (native-today-android D1): the surface sends them as they are. */
 export interface ShellTaskIntent {
-  /** What the intent does, each through the function the web app's own row or menu calls: `complete` or `reopen`, `reschedule` (to `date`) or `clear-date`, `priority`, `delete`, `reorder` among the section's rows (`before`/`after`), `fold` a section open or folded (`section`, `open`, `route`), `fold-row` a row's subtasks (`ids`, `open`), `layout` a project's layout (`layout`, `route`), `events` shows (`open` true) or hides the calendar events of the list `view` names (`today`, `upcoming`), `sheet` (open a web sheet over the native screen), `duplicate`, `swipe-today`, `swipe-tomorrow` and `swipe-next-week` (relative to the day of the gesture), or open one of the web list's menus over the native screen (native-list-menus): `menu` the page's menu, `section-menu` the menu of the section `section` names, `add-section` the name field of a new section in the project `section` names. A string, not a closed list, so a later action in a view does not refuse the view: a shell sends it back as it came, and the web app answers `invalid` to one it does not know. */
+  /** What the intent does, each through the function the web app's own row or menu calls: `complete` or `reopen`, `reschedule` (to `date`) or `clear-date`, `priority`, `delete`, `reorder` among the section's rows (`before`/`after`), `fold` a section open or folded (`section`, `open`, `route`), `fold-row` a row's subtasks (`ids`, `open`), `layout` a project's layout (`layout`, `route`), `events` shows (`open` true) or hides the calendar events of the list `view` names (`today`, `upcoming`), `sheet` (open a web sheet over the native screen), `duplicate`, `swipe-today`, `swipe-tomorrow` and `swipe-next-week` (relative to the day of the gesture), or open one of the web list's menus over the native screen (native-list-menus): `menu` the page's menu, `section-menu` the menu of the section `section` names, `add-section` the name field of a new section in the project `section` names; on the task page (native-task-page D2) `notes` writes the notes, `add-subtask` adds a subtask named `title` under the task, and `page` opens the task's web page at `route`. A string, not a closed list, so a later action in a view does not refuse the view: a shell sends it back as it came, and the web app answers `invalid` to one it does not know. */
   action: string
   /** The tasks the action is for. `reorder`: the dragged row, or with `list-select` every ticked task carried with it, in the order the list showed them (native-list-select); `sheet` `select`: the tasks ticked in the web list's selection. */
   ids: string[]
@@ -156,7 +158,7 @@ export interface ShellTaskIntent {
   section?: string
   /** `fold`: true opens the section, false folds it. */
   open?: boolean
-  /** `fold` and `reorder`: the list's route, as the `list` view's subscribe gave it (absent: Today). */
+  /** `fold` and `reorder`: the list's route, as the `list` view's subscribe gave it (absent: Today); `page`: the web page to open. */
   route?: string
   /** `reorder`: the row now above it (above the ticked rows carried with it), absent at the top. */
   before?: string
@@ -167,8 +169,10 @@ export interface ShellTaskIntent {
   view?: string
   /** `layout`: the layout to save (`board`, `timeline`, `calendar`) for the project `route` names. */
   layout?: string
-  /** `rename`: the task's new title (native-task-sheet D2). */
+  /** `rename`: the task's new title (native-task-sheet D2); `add-subtask`: the new subtask's title (native-task-page D2). */
   title?: string
+  /** `notes`: the task's notes as plain text, written as the task page's plain field writes them (native-task-page D2). */
+  notes?: string
 }
 
 /** The `undo` intent: the token an intent's answer gave. */
@@ -347,6 +351,13 @@ export interface ShellListView {
   /** A project's colour, for the dot before its title (native-lists-polish D3). */
   mark?: string
   select?: ShellListSelect
+  /** The Projects tab (native-projects D1): each top-level project as a card, only on `/projects` in a shell that lists `projects-native`; such a list has no sections. */
+  projects?: ShellProjectCard[]
+  /** The Projects tab's places above its cards: Notes, Habits and Calendar while their feature is on (native-projects D1). */
+  places?: ShellListPlace[]
+  create?: ShellProjectCreate
+  /** The Projects tab's header menu (native-projects D2): From a template…, Archived projects. */
+  projectMenu?: ShellProjectAction[]
 }
 
 /** The header's button before its menu (native-lists-polish D1, the Inbox's Process): its label, its icon and the route it opens. */
@@ -603,6 +614,107 @@ export interface ShellTaskSheet {
   words: ShellTaskSheetWords
 }
 
+/** The `project` intent's arguments (native-projects D2): `create` a project named `name`, `favourite` it (`on`) or `archive` it (`id`), or open a web part of the Projects page over the native screen: `template` (From a template…), `archived` (Archived projects). A string, not a closed list: the web app answers `invalid` to one it does not know. */
+export interface ShellProjectIntent {
+  action: string
+  id?: string
+  name?: string
+  on?: boolean
+}
+
+/** An action of a project card's hold menu or of the Projects header's menu: its words, its icon from the web app's set and the `project` intent it sends. */
+export interface ShellProjectAction {
+  id: string
+  label: string
+  icon?: string
+  destructive?: boolean
+  project: ShellProjectIntent
+}
+
+/** A top-level project on the native Projects tab (native-projects D1), as the phone's web page draws it: its colour, its name, its count ("2 of 9", or "5 open tasks" for an area or a reusable list), its progress (`done` of `total`, absent for those two), its next open task, whether it is a favourite, the route it opens and its hold menu. */
+export interface ShellProjectCard {
+  id: string
+  name: string
+  mark?: string
+  count?: string
+  done?: number
+  total?: number
+  next?: string
+  favourite?: boolean
+  route: string
+  a11y: string
+  menu: ShellProjectAction[]
+}
+
+/** A place the Projects tab opens above its cards (Notes, Habits, Calendar): its words, its icon from the web app's set and its route. */
+export interface ShellListPlace {
+  id: string
+  label: string
+  icon?: string
+  route: string
+}
+
+/** New project on the Projects tab (native-projects D3): the button's words and the native name prompt's title, field, confirm and cancel. Its confirm sends `project` `create` with the name. */
+export interface ShellProjectCreate {
+  label: string
+  title: string
+  field: string
+  confirm: string
+  cancel: string
+}
+
+/** A label of the native task page, drawn as a chip: its name and colour. */
+export interface ShellTaskLabel {
+  name: string
+  color?: string
+}
+
+/** A subtask on the native task page: its title, whether it is done, its page's route and the `task` intent its circle sends (`complete` or `reopen`; absent when it may not change). */
+export interface ShellTaskSubtask {
+  id: string
+  title: string
+  done: boolean
+  route: string
+  toggle?: ShellTaskIntent
+}
+
+/** The native task page's own words, in the person's language; `progress` is the subtasks' count ("1 of 3"). */
+export interface ShellTaskPageWords {
+  back: string
+  title: string
+  notes: string
+  schedule: string
+  details: string
+  subtasks: string
+  progress?: string
+  addSubtask: string
+  done: string
+  menu: string
+  when: string
+}
+
+/** The native task page on a phone (native-task-page D1), opened from the quick sheet's Open details: the title, done and priority, the notes (`notesNative` false: notes with drawings, tables or pictures, which open the web page to be edited), When with its picks and Choose…, the rows of Schedule (reminder, repeat) and Details (project, priority, labels, with `labels` as chips), the subtasks, the rows that open the web page (attachments, activity and comments, all details), the menu and the task page's route. `readOnly`: nothing changes. */
+export interface ShellTaskPage {
+  id: string
+  title: string
+  done: boolean
+  priority?: number
+  readOnly?: boolean
+  route: string
+  notes: string
+  notesNative: boolean
+  when: string
+  picks: ShellRowAction[]
+  choose?: ShellRowAction
+  schedule: ShellTaskSheetRow[]
+  details: ShellTaskSheetRow[]
+  labels: ShellTaskLabel[]
+  subtasks: ShellTaskSubtask[]
+  more: ShellTaskSheetRow[]
+  menu: ShellRowAction[]
+  words: ShellTaskPageWords
+}
+
 // files: Files made in the page and saved by the shell (shell-repairs D2).
 
 /** One chunk of a file: the shell appends the decoded chunks of one id and answers `more` until the last. */
@@ -765,7 +877,7 @@ export type ShellReminderWithdrawals = ShellReminderWithdrawal[]
 // shell: The bridge object and its answers (native-shells "The bridge is optional and versioned").
 
 /** A capability a shell lists in `capabilities`; a method of a capability the shell does not list is never called. */
-export type ShellCapability = "reminders" | "share" | "widgets" | "biometric" | "links" | "obsidian-links" | "system-bars" | "microphone" | "geofences" | "files" | "haptics" | "completion-sound" | "alarm-settings" | "urgent-alarms" | "background" | "pull-refresh" | "first-paint" | "push" | "app-links" | "scroll-top" | "focus" | "quick-add-notification" | "badge" | "surfaces" | "frame" | "root-back" | "app-lock" | "withdraw-reminders" | "list-reorder" | "list-move" | "list-select" | "row-details" | "capture" | "battery-settings" | "workspace-lists" | "add-tile" | "add-widget" | "apple-push"
+export type ShellCapability = "reminders" | "share" | "widgets" | "biometric" | "links" | "obsidian-links" | "system-bars" | "microphone" | "geofences" | "files" | "haptics" | "completion-sound" | "alarm-settings" | "urgent-alarms" | "background" | "pull-refresh" | "first-paint" | "push" | "app-links" | "scroll-top" | "focus" | "quick-add-notification" | "badge" | "surfaces" | "frame" | "root-back" | "app-lock" | "withdraw-reminders" | "list-reorder" | "list-move" | "list-select" | "row-details" | "capture" | "battery-settings" | "workspace-lists" | "add-tile" | "add-widget" | "apple-push" | "projects-native"
 
 /** The answer of `scheduleReminders`: whether the shell may show notifications. */
 export type ShellPermission = "granted" | "denied" | "exact-denied"
@@ -1046,7 +1158,7 @@ export interface BridgeMethods {
 }
 
 /** The version of this contract (mobile/contract/VERSION), which a shell reports as `schema`. */
-export const CONTRACT_VERSION = 5
+export const CONTRACT_VERSION = 6
 
 /** The views of the version 2 channel: the arguments of a query or subscription and the data of its answer and pushes. */
 export interface ChannelViews {
@@ -1056,6 +1168,7 @@ export interface ChannelViews {
   "sidebar": { args: undefined; data: ShellSidebarView }
   "quick-add": { args: ShellQuickAddLine; data: ShellQuickAddPreview }
   "task-sheet": { args: ShellTaskRef; data: ShellTaskSheet }
+  "task-page": { args: ShellTaskRef; data: ShellTaskPage }
   "find": { args: ShellFindQuery; data: ShellFound }
 }
 
@@ -1069,6 +1182,7 @@ export interface ChannelIntents {
   "open-quick-add": { args: undefined; data: ShellIntentResult }
   "sync": { args: undefined; data: ShellIntentResult }
   "task": { args: ShellTaskIntent; data: ShellIntentResult }
+  "project": { args: ShellProjectIntent; data: ShellIntentResult }
   "undo": { args: ShellUndo; data: ShellIntentResult }
   "quick-add-preset": { args: ShellQuickAddPresetRequest; data: ShellQuickAddPresetDraft }
   "quick-add": { args: ShellQuickAdd; data: ShellIntentResult }
@@ -1163,6 +1277,15 @@ export const SINCE = {
   ShellTaskSheetRow: 3,
   ShellTaskSheetWords: 3,
   ShellTaskSheet: 3,
+  ShellProjectIntent: 6,
+  ShellProjectAction: 6,
+  ShellProjectCard: 6,
+  ShellListPlace: 6,
+  ShellProjectCreate: 6,
+  ShellTaskLabel: 6,
+  ShellTaskSubtask: 6,
+  ShellTaskPageWords: 6,
+  ShellTaskPage: 6,
   ShellFileChunk: 0,
   ShellFocusState: 0,
   ShellFocusMode: 0,

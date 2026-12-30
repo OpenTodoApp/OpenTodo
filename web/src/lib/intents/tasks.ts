@@ -11,7 +11,9 @@ import { canEditTask, membershipMap } from '../sharing'
 import { encryptionSnapshot } from '../e2ee'
 import { taskIndexOf } from '../liveTasks'
 import type { Priority, Task } from '../types'
-import { completeUndoable, titleUndoable, trashUndoable, type UndoableResult } from '../undoActions'
+import { completeUndoable, plainEditUndoable, titleUndoable, trashUndoable, type UndoableResult } from '../undoActions'
+import { createSubtask } from '../ops'
+import { t } from '../i18n'
 import { undoBatch } from '../undo'
 import { setTodayEventsShown, setUpcomingEventsShown, USER_PREFS_ID } from '../userPrefs'
 import { requestPageMenu, requestSection } from '../surfaceRequests'
@@ -44,6 +46,8 @@ export interface IntentContext {
   foldRow: (id: string, open: boolean) => void
   /** Saves the layout of the project a route names, as the web menu does (native-lists-polish D5): false when it names none. */
   layout: (route: string, layout: string) => boolean
+  /** Opens a web page over the native screen (native-task-page D2): the task page's parts that stay web. */
+  openPage?: (route: string) => void
 }
 
 const status = (): ShellIntentResult['status'] => (typeof navigator !== 'undefined' && navigator.onLine === false ? 'queued' : 'applied')
@@ -77,6 +81,12 @@ export async function runTaskIntent(args: ShellTaskIntent, ctx: IntentContext): 
   if (args.action === 'section-menu' || args.action === 'add-section') {
     if (!args.section) return { error: 'invalid', message: `${args.action} needs a section` }
     requestSection(args.section, args.action === 'add-section' ? 'add' : 'menu')
+    return { status: 'applied' }
+  }
+  // A part of the task page that stays web (native-task-page D2): its route, over the native screen.
+  if (args.action === 'page') {
+    if (!args.route || !ctx.openPage) return { error: 'invalid', message: 'page needs a route' }
+    ctx.openPage(args.route)
     return { status: 'applied' }
   }
   if (ids.length === 0 && args.action !== 'sheet') return { error: 'not-found' }
@@ -127,6 +137,18 @@ export async function runTaskIntent(args: ShellTaskIntent, ctx: IntentContext): 
       if (!title || ids.length !== 1) return { error: 'invalid', message: 'rename needs one task and a title' }
       const r = await titleUndoable(ids[0], title)
       return answer(r.label, r.entry?.id)
+    }
+    case 'notes': {
+      // The native task page's plain notes field (native-task-page D2), written as the web page's plain field writes them.
+      if (args.notes === undefined || ids.length !== 1) return { error: 'invalid', message: 'notes needs one task and its notes' }
+      const r = await plainEditUndoable(ids[0], { description: args.notes }, t('Task updated'))
+      return answer(r.label, r.entry?.id)
+    }
+    case 'add-subtask': {
+      const title = args.title?.trim()
+      if (!title || ids.length !== 1) return { error: 'invalid', message: 'add-subtask needs one task and a title' }
+      await createSubtask(ids[0], title)
+      return { status: status() }
     }
     case 'priority': {
       const p = args.priority
