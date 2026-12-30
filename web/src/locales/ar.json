@@ -8947,5 +8947,7 @@
   "Order by: {name}": "الترتيب حسب: {name}",
   "Pause {name}": "إيقاف {name} مؤقتًا",
   "Pause…": "إيقاف مؤقت…",
-  "Swipe right after being in touch. Hold for more.": "اسحب يمينًا بعد أن تتواصلا. اضغط مطولًا للمزيد."
+  "Swipe right after being in touch. Hold for more.": "اسحب يمينًا بعد أن تتواصلا. اضغط مطولًا للمزيد.",
+  "A day in touch…": "يوم من التواصل…",
+  "No days in touch yet.": "لا أيام تواصل بعد."
 }

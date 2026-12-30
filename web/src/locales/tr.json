@@ -8947,5 +8947,7 @@
   "Order by: {name}": "Sıralama: {name}",
   "Pause {name}": "{name} için duraklat",
   "Pause…": "Duraklat…",
-  "Swipe right after being in touch. Hold for more.": "Görüştükten sonra sağa kaydırın. Diğerleri için basılı tutun."
+  "Swipe right after being in touch. Hold for more.": "Görüştükten sonra sağa kaydırın. Diğerleri için basılı tutun.",
+  "A day in touch…": "İletişim günü…",
+  "No days in touch yet.": "Henüz iletişim günü yok."
 }
