@@ -406,7 +406,7 @@ export function PersonPage({ person, open = NOTHING, tasks, ...touch }: CirclePr
       </>}
       <Away person={person} />
       {kept ? <div className="max-w-xl space-y-6 @lg:px-4">{details}<PersonHistory person={person} /><LinkedRefs kind="person" id={person.id} hide={dayTasks} /></div> : <>
-      <SegmentedControl label={t('Show')} value={side} onChange={setSide} className="mb-3 w-full @3xl:hidden" options={[{ id: 'open', label: t('Open'), count: openCount(open) || undefined, name: openTasksWords(openCount(open)) }, { id: 'history', label: t('History') }, { id: 'details', label: t('Details') }]} />
+      <SegmentedControl label={t('Show')} value={side} onChange={setSide} className="mb-3 w-full @3xl:hidden" options={[{ id: 'open', label: t('Open|state'), count: openCount(open) || undefined, name: openTasksWords(openCount(open)) }, { id: 'history', label: t('History') }, { id: 'details', label: t('Details') }]} />
       <div className="flex gap-6">
         <div className={`min-w-0 flex-1 @3xl:block ${side === 'details' ? 'hidden' : ''}`}>
           <div className={`@3xl:block ${side === 'open' ? '' : 'hidden'}`}><ListReorderContext.Provider value={menu}><WaitingOnThem value={short}><ExceptThem id={person.id}>

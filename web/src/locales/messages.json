@@ -14935,7 +14935,6 @@
     "web/src/app/habits/partners/PartnerPage.tsx",
     "web/src/app/notes/VoiceNoteDialog.tsx",
     "web/src/app/palette/addFromBar.ts",
-    "web/src/app/people/PersonPage.tsx",
     "web/src/app/review/ProjectWalk.tsx",
     "web/src/app/task-list/afterListAdd.ts",
     "web/src/app/task-list/inboxVisit.ts",
@@ -15260,7 +15259,8 @@
   ],
   "Open|state": [
     "web/src/app/assistant/blocks/BeforeAfter.tsx",
-    "web/src/app/filter/conditionText.ts"
+    "web/src/app/filter/conditionText.ts",
+    "web/src/app/people/PersonPage.tsx"
   ],
   "Optional": [
     "web/src/app/assistant/AssistantSettings.tsx",
