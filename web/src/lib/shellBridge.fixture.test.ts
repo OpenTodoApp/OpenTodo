@@ -27,7 +27,7 @@ import { openOrigin } from './originOpen'
 import vectors from '../../../internal/origin/testdata/origin_vectors.json'
 import appLinkVectors from '../../../internal/origin/testdata/app_links.vectors.json'
 import { openAppLink, setAppLinkSchemes, trustScheme } from './appLinks'
-import type { Place, Reminder, Task } from './types'
+import type { Place, Reminder, Section, Task } from './types'
 import { SCROLL_TOP_EVENT } from '../ui/scrollTop'
 import { publishEncryption } from './e2ee'
 import { quickAddNotificationState, setQuickAddNotification } from './shellQuickAdd'
@@ -37,7 +37,7 @@ import type { ShellChannelMessage, ShellCounts, ShellFindQuery, ShellListView, S
 import { CONTRACT_VERSION } from '../generated/bridge'
 import { todayView, type TodayInput } from '../app/surfaces/todayView'
 import { SECTION_PAGE } from '../app/surfaces/listParts'
-import { listView, notNative, type ListInput } from '../app/surfaces/listView'
+import { boardGroups, listView, notNative, type ListInput } from '../app/surfaces/listView'
 import { quickAddPreview } from '../app/surfaces/quickAddView'
 import { taskSheetView } from '../app/surfaces/taskSheetView'
 import { taskPageView } from '../app/surfaces/taskPageView'
@@ -765,7 +765,7 @@ function listFixtures(): Record<string, unknown> {
     view: 'list',
     data: JSON.stringify(v),
     expect: {
-      native: v.native ?? true, hue: v.hue ?? null, strip: (v.strip ?? []).map((d) => ({ id: d.id, count: d.count })), cards: v.cards.map((c) => c.kind),
+      native: v.native ?? true, ...(v.board ? { board: true } : {}), hue: v.hue ?? null, strip: (v.strip ?? []).map((d) => ({ id: d.id, count: d.count })), cards: v.cards.map((c) => c.kind),
       sections: v.sections.map((s) => ({ id: s.id, title: s.title ?? null, rows: s.rows.length, folded: s.folded ?? false, events: s.events?.length ?? 0, add: s.add ?? null })),
       // native-lists-polish: the header's button, the project's dot, the menu and the rows' folds.
       primary: v.primary?.label ?? null, mark: v.mark ?? null, menu: v.menu.map((a) => a.id),
@@ -807,6 +807,12 @@ function listFixtures(): Record<string, unknown> {
       } as Partial<Task>)), row(byId('plain'))] },
     ], { fullTitles: true, details: { layout: 'detailed', assignee: (t) => (t.assignee_id === 'u1' ? 'You' : null) }, dateTime: { order: 'DM', hour12: false, weekStart: 1 } as unknown as ListInput['dateTime'] }))),
     'list-board.json': view('a project shown as a board: the title alone, not native; the page shows.', notNative('Zuhause')),
+    // native-board D1: a board in a shell that draws one, its columns as the sections, List among the layouts.
+    'list-board-native.json': view('a project shown as a board, for a shell that draws one: its columns as the sections, each taking an add.', listView(base('project', '/project/home', 'Zuhause', boardGroups([
+      { key: '', section: null, cards: [byId('call'), byId('late')] },
+      { key: 's-doing', section: section('s-doing', 'Doing') as Section, cards: [byId('plain')] },
+      { key: 's-done', section: section('s-done', 'Done') as Section, cards: [] },
+    ]), { color: 'blue', mark: 'blue', sectionAdd: true, layouts: true, addSection: 'home', board: true }))),
   }
 }
 

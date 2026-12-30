@@ -33,7 +33,7 @@ import { logWinRequest } from './signals'
 import { syncNow, syncStarted } from '../lib/sync'
 import { LIST_READY } from '../lib/perfMarks'
 import { useProjects, useUserPrefsRow, useWorkspaceState } from '../lib/localData'
-import { shell } from '../lib/shell'
+import { has, shell } from '../lib/shell'
 import { openShellChannel, resetShellChannel, type ShellChannel } from '../lib/shellChannel'
 import { shellTitlesEnabled } from '../lib/shellPublish'
 import { nativeTheme, probeRoles } from '../lib/theme/nativeRoles'
@@ -388,7 +388,7 @@ export default function ShellChannelHost() {
   const projectId = route.view === 'project' ? route.id : null
   const layout = useProjectLayoutRead(projectId)
   const layoutKnown = !projectId || layout?.projectId === projectId
-  const isList = isNativeProjects(route) || route.view === 'inbox' || route.view === 'upcoming' || route.view === 'label' || (!!projectId && layoutKnown && layout?.mode === 'list')
+  const isList = isNativeProjects(route) || route.view === 'inbox' || route.view === 'upcoming' || route.view === 'label' || (!!projectId && layoutKnown && (layout?.mode === 'list' || (layout?.mode === 'board' && has('board-native'))))
   // What a launch opens, asked again at each route (a start view changed in Settings is seen at the next one).
   const launch = useRef<string | 'last' | null>(null)
   // The route's last `navigated`, sent again when the answer comes after it and changes the flag

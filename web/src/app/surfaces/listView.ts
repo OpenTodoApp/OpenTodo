@@ -5,7 +5,8 @@
 import type { ShellListButton, ShellListCard, ShellListSection, ShellListStripDay, ShellListView, ShellRowAction } from '../../generated/bridge'
 import { addDaysISO, formatDateParts } from '../../lib/dates'
 import { t } from '../../lib/i18n'
-import { flatRow, type ListGroup } from '../../lib/listGroups'
+import { flatRow, type ListColumn, type ListGroup } from '../../lib/listGroups'
+import { columnName } from '../boardShared'
 import type { Task } from '../../lib/types'
 import { eventsItem, hueHex, intent, listWords, moreItem, SECTIONS_MAX, sectionOf, selectOf, type SectionInput, headingA11y } from './listParts'
 
@@ -39,6 +40,8 @@ export interface ListInput extends SectionInput {
   displayOptions?: boolean
   /** A project's menu offers its other layouts (D5). */
   layouts?: boolean
+  /** A project in its Board layout, for a shell that draws it (native-board D1): each group is a column. */
+  board?: boolean
   /** The project a new section goes in, while the person can add one (native-list-menus D2). */
   addSection?: string
   /** Upcoming: whether the option shows the events, while the menu offers it (absent: not offered). */
@@ -70,8 +73,9 @@ function completedSection(c: NonNullable<ListInput['completed']>, input: ListInp
   return { ...s, a11y, reorderable: false, ...(c.open ? {} : { folded: true }) }
 }
 
-/** A project's layouts other than List, with the web menu's words and icons (ListChrome's LAYOUT_LABEL). */
-const OTHER_LAYOUTS = [
+/** A project's layouts, with the web menu's words and icons (ListChrome's LAYOUT_LABEL). */
+const LAYOUTS = [
+  { id: 'list', label: () => t('List'), icon: 'list' },
   { id: 'board', label: () => t('Board'), icon: 'kanban' },
   { id: 'timeline', label: () => t('Timeline'), icon: 'calendar-range' },
   { id: 'calendar', label: () => t('Calendar'), icon: 'calendar-days' },
@@ -80,6 +84,19 @@ const OTHER_LAYOUTS = [
 /** A route the native list does not draw: its title alone, and the page shows (design D5). */
 export function notNative(title: string): ShellListView {
   return { view: 'list', title, menu: [], tiles: [], cards: [], sections: [], words: listWords(), locked: false, native: false }
+}
+
+/** A board's columns as the list's groups (native-board D1): a column's name heads its cards; Completed folds as on the board. */
+export function boardGroups(columns: readonly ListColumn[] | null | undefined): ListGroup[] {
+  return (columns ?? []).map((c) => {
+    // Keyed as the list keys its sections, so a column's add and menu work as the list's.
+    const bySection = !c.completed && c.status === undefined && !c.assignee
+    return {
+      key: bySection ? `section:${c.key}` : `column:${c.key}`, heading: columnName(c), rows: c.cards.map((task) => flatRow(task)),
+      ...(bySection ? { section: c.section } : {}),
+      ...(c.completed ? { count: c.cards.length } : {}),
+    }
+  })
 }
 
 /** The `list` view (design D1). Locked: the title alone. */
@@ -103,7 +120,7 @@ export function listView(input: ListInput): ShellListView {
   if (input.displayOptions) menu.push({ id: 'display', label: t('Display options'), icon: 'sliders-horizontal', task: intent('sheet', [], { sheet: 'display', view: input.list }) })
   if (input.list === 'upcoming') menu.push(...eventsItem('upcoming', input.eventsShown))
   // The layouts the native list does not draw: choosing one shows the page in it (D5).
-  if (input.layouts) for (const layout of OTHER_LAYOUTS) menu.push({ id: `layout:${layout.id}`, label: layout.label(), icon: layout.icon, task: intent('layout', [], { layout: layout.id, route: input.route }) })
+  if (input.layouts) for (const layout of LAYOUTS.filter((l) => l.id !== (input.board ? 'board' : 'list'))) menu.push({ id: `layout:${layout.id}`, label: layout.label(), icon: layout.icon, task: intent('layout', [], { layout: layout.id, route: input.route }) })
   if (input.addSection && !input.readOnly) menu.push({ id: 'add-section', label: t('Add a section'), icon: 'plus', task: intent('add-section', [], { section: input.addSection }) })
   menu.push(moreItem())
   return {
@@ -114,6 +131,7 @@ export function listView(input: ListInput): ShellListView {
     cards,
     sections,
     ...(input.list === 'upcoming' ? { strip: stripOf(input.today, input.groups) } : {}),
+    ...(input.board ? { board: true } : {}),
     ...(input.select && !input.readOnly ? { select: selectOf(input.list) } : {}),
     ...(input.empty ? { empty: { title: input.empty } } : {}),
     locked: false,

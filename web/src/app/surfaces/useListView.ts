@@ -39,7 +39,7 @@ import { useCalmUpcoming } from '../task-list/ListGroups'
 import { groupFold, type FoldContext } from '../task-list/groupFold'
 import { useListModel, type ListRoute } from '../task-list/useListModel'
 import { useDayBriefing } from '../task-list/useListReady'
-import { COMPLETED_SECTION, listView, notNative, type NativeList } from './listView'
+import { boardGroups, COMPLETED_SECTION, listView, notNative, type NativeList } from './listView'
 
 export interface LiveList {
   /** The view, or null until the tasks are read. */
@@ -132,7 +132,9 @@ export function useListView(path: string): LiveList {
   const view = useMemo((): ShellListView | null => {
     const title = list === 'project' ? project?.name ?? t('Project') : list === 'label' ? m.currentLabel?.name ?? t('Label') : list === 'inbox' ? t('Inbox') : t('Upcoming')
     // A board, a timeline, a gone project or label, or a route that is no list: the page shows.
-    if (!known || (list === 'project' && (!project || m.board || m.timeline)) || (list === 'label' && (!m.currentLabel || m.currentLabel.deleted_at))) return m.loaded || locked ? notNative(title) : null
+    // A board in a shell that draws one (native-board D1): its columns as the sections.
+    const board = list === 'project' && m.board && has('board-native')
+    if (!known || (list === 'project' && (!project || (m.board && !board) || m.timeline)) || (list === 'label' && (!m.currentLabel || m.currentLabel.deleted_at))) return m.loaded || locked ? notNative(title) : null
     if (!m.loaded && !locked) return null
     const filtered = !!(m.duration || m.queryFilter?.query)
     // A project led by its Sub-projects group is not empty (#3180).
@@ -144,7 +146,7 @@ export function useListView(path: string): LiveList {
     return listView({
       list, route: path, title,
       subtitle: list === 'inbox' && inboxCount > 0 ? t('{n} to sort', { n: inboxCount }) : list === 'label' ? String(m.rows.length) : projectMeta || (briefing ? briefingHead(briefing) : undefined),
-      groups, today: m.today, zone: m.zone, dateTime: m.dt.resolved, projectMap: m.projectMap, labelMap: m.labelMap, progress: m.progress, hidden: m.display?.hidden, deadlineDates, fullTitles, details,
+      groups: board ? boardGroups(m.columns) : groups, today: m.today, zone: m.zone, dateTime: m.dt.resolved, projectMap: m.projectMap, labelMap: m.labelMap, progress: m.progress, hidden: m.display?.hidden, deadlineDates, fullTitles, details,
       memberships: m.memberMap, swipes: customSwipes(swipes) ? swipes : undefined,
       readOnly: m.projectReadOnly,
       // Tree rows carry their fold: a project or the Inbox, and Upcoming with Nest subtasks (native-lists-polish D2).
@@ -152,6 +154,7 @@ export function useListView(path: string): LiveList {
       sectionAdd: m.sectionsEditable,
       // Process, as the phone's bar offers it while the Inbox holds tasks (native-lists-polish D1).
       ...(list === 'inbox' && m.ownRows.length > 0 ? { primary: { label: t('Process'), icon: 'inbox', route: routePath({ view: 'triage' }) } } : {}),
+      ...(board ? { board: true } : {}),
       ...(list === 'project' && project ? { mark: project.color, layouts: true, ...(m.sectionsEditable ? { addSection: project.id } : {}) } : {}),
       displayOptions: true,
       // As the phone list's rows (ListGroups): a list of one project, a label's or the Inbox leaves the project out.
@@ -159,15 +162,16 @@ export function useListView(path: string): LiveList {
       ...(m.withSubProjects && project ? { subProjectsOf: project.id } : {}),
       ...(list === 'label' && m.currentLabel ? { omitLabel: m.currentLabel.id } : {}),
       fold: foldCtx,
-      reorderable,
-      across,
-      together,
+      // A board's cards keep their place on the native board: moving one is the page's (native-board D3).
+      reorderable: board ? () => false : reorderable,
+      across: board ? undefined : across,
+      together: board ? undefined : together,
       select: has('list-select'),
       earlierActions: !!m.upcomingToday,
       eventsFor,
       ...(upcoming && cal.toggle !== undefined ? { eventsShown: cal.toggle } : {}),
       color: list === 'project' ? project?.color : list === 'label' ? m.currentLabel?.color : undefined,
-      ...(m.showCompleted ? { completed: { tasks: m.completedTasks, open: m.completedOpen } } : {}),
+      ...(m.showCompleted && !board ? { completed: { tasks: m.completedTasks, open: m.completedOpen } } : {}),
       ...(note && project ? { note: { title: note, route: routePath({ view: 'project', id: project.id }) } } : {}),
       ...(notes ? { notes } : {}),
       ...(routines ? { routines } : {}),

@@ -1,0 +1,1 @@
+- **Boards on the iPhone are native.** With Native screens on, a project in its Board layout shows its columns side by side: swipe between them, complete a card from its circle, tap it for its quick sheet, or add a task to a column. Needs the next iPhone app.

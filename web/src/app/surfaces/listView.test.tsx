@@ -308,4 +308,22 @@ describe('the list view', () => {
     await waitFor(() => live?.view?.native === false, 'the board')
     expect(live!.view!.sections).toEqual([])
   })
+
+  it('draws a board as its columns in a shell that draws one (native-board)', async () => {
+    window.opentodoShell = { bridge: 1, platform: 'ios', app: '1.26.0', capabilities: ['board-native'] }
+    try {
+      const { work } = await seed()
+      await saveViewMode(work, 'board')
+      await render(<Probe path={`/project/${work}`} />).then((r) => mounted.push(r))
+      await waitFor(() => live?.view?.board === true, 'the board')
+      const view = live!.view!
+      expect(validate('ShellListView', view)).toBeNull()
+      expect(view.native).toBe(true)
+      expect(view.sections.map((s) => [s.title, s.rows.map((r) => r.title)])).toEqual([['No section', ['Write report']], ['Later', ['Plan offsite']]])
+      expect(view.sections.every((s) => !s.reorderable && !s.across)).toBe(true)
+      expect(view.sections[1].add).toBe('Add a task to Later')
+      expect(view.menu.map((a) => a.id)).toContain('layout:list')
+      expect(view.menu.map((a) => a.id)).not.toContain('layout:board')
+    } finally { delete window.opentodoShell }
+  })
 })

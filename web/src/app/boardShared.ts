@@ -1,7 +1,8 @@
 // What the lists share with the board (BoardView), kept apart so a list can name a
 // section's drop target or speak on the board without loading the board itself.
 import { resettable } from '../lib/moduleState'
-import type { RequestStatus } from '../lib/requests'
+import { requestStatusName, type RequestStatus } from '../lib/requests'
+import { t } from '../lib/i18n'
 import type { Section, Task } from '../lib/types'
 
 export interface BoardColumn {
@@ -17,6 +18,14 @@ export interface BoardColumn {
   status?: RequestStatus | ''
   /** A shared board's column of one member (board-by-assignee): a drop assigns; id '' holds the unassigned tasks and a drop there unassigns. */
   assignee?: { id: string; name: string }
+}
+
+/** A column's name, as its header shows it: a member, a request status, Completed or a section. */
+export function columnName(col: BoardColumn): string {
+  if (col.assignee) return col.assignee.name || t('Unassigned')
+  if (col.status !== undefined) return col.status ? requestStatusName(col.status) : t('Not a request')
+  if (col.completed) return t('Completed')
+  return col.section ? col.section.name || t('Untitled section') : t('No section')
 }
 
 /** The drop target key of a section ('' = "No section"); shared with the list headings. */
