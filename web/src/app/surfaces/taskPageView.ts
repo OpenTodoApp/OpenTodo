@@ -94,6 +94,7 @@ export function taskPageView(task: Task, input: TaskPageInput): ShellTaskPage {
       back: t('Back to the list'), title: t('Title'), notes: t('Add notes…'), schedule: t('Schedule'), details: t('Details'),
       subtasks: t('Subtasks'), ...(subtasks.length ? { progress: t('{done} of {total}', { done, total: subtasks.length }) } : {}),
       addSubtask: t('Add a subtask'), done: t('Done'), menu: t('Task actions'), when: t('Do'),
+      undo: t('Undo'), complete: t('Complete task'), reopen: t('Reopen task'),
     },
   }
 }

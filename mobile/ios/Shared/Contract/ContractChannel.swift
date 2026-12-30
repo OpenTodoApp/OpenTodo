@@ -2286,7 +2286,7 @@ public struct ShellTaskSubtask: Codable, Equatable, Sendable, ContractValidating
     }
 }
 
-/// The native task page's own words, in the person's language; `progress` is the subtasks' count ("1 of 3").
+/// The native task page's own words, in the person's language; `progress` is the subtasks' count ("1 of 3"); `undo` the toast's button; `complete` and `reopen` the circles' names.
 public struct ShellTaskPageWords: Codable, Equatable, Sendable, ContractValidating {
     public var back: String
     public var title: String
@@ -2299,8 +2299,11 @@ public struct ShellTaskPageWords: Codable, Equatable, Sendable, ContractValidati
     public var done: String
     public var menu: String
     public var when: String
+    public var undo: String
+    public var complete: String
+    public var reopen: String
 
-    public init(back: String, title: String, notes: String, schedule: String, details: String, subtasks: String, progress: String? = nil, addSubtask: String, done: String, menu: String, when: String) {
+    public init(back: String, title: String, notes: String, schedule: String, details: String, subtasks: String, progress: String? = nil, addSubtask: String, done: String, menu: String, when: String, undo: String, complete: String, reopen: String) {
         self.back = back
         self.title = title
         self.notes = notes
@@ -2312,6 +2315,9 @@ public struct ShellTaskPageWords: Codable, Equatable, Sendable, ContractValidati
         self.done = done
         self.menu = menu
         self.when = when
+        self.undo = undo
+        self.complete = complete
+        self.reopen = reopen
     }
 
     /// The limits Codable does not check: lengths, patterns, item counts and constants.
@@ -2329,6 +2335,9 @@ public struct ShellTaskPageWords: Codable, Equatable, Sendable, ContractValidati
         guard done.utf16.count <= 200 else { throw ContractError.invalid("ShellTaskPageWords.done") }
         guard menu.utf16.count <= 200 else { throw ContractError.invalid("ShellTaskPageWords.menu") }
         guard when.utf16.count <= 200 else { throw ContractError.invalid("ShellTaskPageWords.when") }
+        guard undo.utf16.count <= 200 else { throw ContractError.invalid("ShellTaskPageWords.undo") }
+        guard complete.utf16.count <= 200 else { throw ContractError.invalid("ShellTaskPageWords.complete") }
+        guard reopen.utf16.count <= 200 else { throw ContractError.invalid("ShellTaskPageWords.reopen") }
     }
 }
 

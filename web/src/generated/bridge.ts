@@ -678,7 +678,7 @@ export interface ShellTaskSubtask {
   toggle?: ShellTaskIntent
 }
 
-/** The native task page's own words, in the person's language; `progress` is the subtasks' count ("1 of 3"). */
+/** The native task page's own words, in the person's language; `progress` is the subtasks' count ("1 of 3"); `undo` the toast's button; `complete` and `reopen` the circles' names. */
 export interface ShellTaskPageWords {
   back: string
   title: string
@@ -691,6 +691,9 @@ export interface ShellTaskPageWords {
   done: string
   menu: string
   when: string
+  undo: string
+  complete: string
+  reopen: string
 }
 
 /** The native task page on a phone (native-task-page D1), opened from the quick sheet's Open details: the title, done and priority, the notes (`notesNative` false: notes with drawings, tables or pictures, which open the web page to be edited), When with its picks and Choose…, the rows of Schedule (reminder, repeat) and Details (project, priority, labels, with `labels` as chips), the subtasks, the rows that open the web page (attachments, activity and comments, all details), the menu and the task page's route. `readOnly`: nothing changes. */

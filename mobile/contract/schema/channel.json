@@ -1107,7 +1107,7 @@
       "x-since": 6
     },
     "ShellTaskPageWords": {
-      "description": "The native task page's own words, in the person's language; `progress` is the subtasks' count (\"1 of 3\").",
+      "description": "The native task page's own words, in the person's language; `progress` is the subtasks' count (\"1 of 3\"); `undo` the toast's button; `complete` and `reopen` the circles' names.",
       "type": "object",
       "properties": {
         "back": { "type": "string", "maxLength": 200 },
@@ -1120,9 +1120,12 @@
         "addSubtask": { "type": "string", "maxLength": 200 },
         "done": { "type": "string", "maxLength": 200 },
         "menu": { "type": "string", "maxLength": 200 },
-        "when": { "type": "string", "maxLength": 200 }
+        "when": { "type": "string", "maxLength": 200 },
+        "undo": { "type": "string", "maxLength": 200 },
+        "complete": { "type": "string", "maxLength": 200 },
+        "reopen": { "type": "string", "maxLength": 200 }
       },
-      "required": ["back", "title", "notes", "schedule", "details", "subtasks", "addSubtask", "done", "menu", "when"],
+      "required": ["back", "title", "notes", "schedule", "details", "subtasks", "addSubtask", "done", "menu", "when", "undo", "complete", "reopen"],
       "additionalProperties": false,
       "x-since": 6
     },

@@ -2142,7 +2142,7 @@ data class ShellTaskSubtask(
     }
 }
 
-/** The native task page's own words, in the person's language; `progress` is the subtasks' count ("1 of 3"). */
+/** The native task page's own words, in the person's language; `progress` is the subtasks' count ("1 of 3"); `undo` the toast's button; `complete` and `reopen` the circles' names. */
 data class ShellTaskPageWords(
     val back: String,
     val title: String,
@@ -2155,6 +2155,9 @@ data class ShellTaskPageWords(
     val done: String,
     val menu: String,
     val `when`: String,
+    val undo: String,
+    val complete: String,
+    val reopen: String,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("back", back)
@@ -2168,6 +2171,9 @@ data class ShellTaskPageWords(
         put("done", done)
         put("menu", menu)
         put("when", `when`)
+        put("undo", undo)
+        put("complete", complete)
+        put("reopen", reopen)
     }
 
     companion object {
@@ -2184,6 +2190,9 @@ data class ShellTaskPageWords(
             done = ContractJson.str(ContractJson.need(o, "done", "ShellTaskPageWords.done"), "ShellTaskPageWords.done", 0, 200),
             menu = ContractJson.str(ContractJson.need(o, "menu", "ShellTaskPageWords.menu"), "ShellTaskPageWords.menu", 0, 200),
             `when` = ContractJson.str(ContractJson.need(o, "when", "ShellTaskPageWords.when"), "ShellTaskPageWords.when", 0, 200),
+            undo = ContractJson.str(ContractJson.need(o, "undo", "ShellTaskPageWords.undo"), "ShellTaskPageWords.undo", 0, 200),
+            complete = ContractJson.str(ContractJson.need(o, "complete", "ShellTaskPageWords.complete"), "ShellTaskPageWords.complete", 0, 200),
+            reopen = ContractJson.str(ContractJson.need(o, "reopen", "ShellTaskPageWords.reopen"), "ShellTaskPageWords.reopen", 0, 200),
         )
 
         fun parse(json: String): ShellTaskPageWords = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellTaskPageWords"))

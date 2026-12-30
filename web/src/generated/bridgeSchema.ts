@@ -2281,6 +2281,18 @@ export const DEFS: Record<string, Node> = {
       "when": {
         "type": "string",
         "maxLength": 200
+      },
+      "undo": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "complete": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "reopen": {
+        "type": "string",
+        "maxLength": 200
       }
     },
     "required": [
@@ -2293,7 +2305,10 @@ export const DEFS: Record<string, Node> = {
       "addSubtask",
       "done",
       "menu",
-      "when"
+      "when",
+      "undo",
+      "complete",
+      "reopen"
     ],
     "additionalProperties": false,
     "x-since": 6
