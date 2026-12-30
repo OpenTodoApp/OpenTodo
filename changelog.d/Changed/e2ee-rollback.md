@@ -1,0 +1,1 @@
+- **Undo leaves encrypted text as it is.** On an end-to-end encrypted account, undoing a routine run or an assistant's write lists text it changed under what could not be undone: putting back an earlier ciphertext would look to your devices like a server replaying an old version. Edit the text on a device to change it back.
