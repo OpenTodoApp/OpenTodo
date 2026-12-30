@@ -33,7 +33,7 @@ Readers: the web app (sync, history, activity, task and note pages, notification
 - **G1, no rollback of a held value.** A device never replaces a content value it holds with a ciphertext written before that value.
 - **G2, no replay under a new clock.** A ciphertext authenticates only with the operation timestamp it was written for. Last-writer-wins then orders every replayed ciphertext where it was written, on every device and on the server.
 - **G3, no downgrade.** Stripping the version (serving a `v1` ciphertext of the same field) does not get around G1 once the device holds the field as `v2`.
-- **G4, an older key record is noticed, not obeyed.** A device never adopts a key record older than the one it cached when the server serves it unchanged, and it never stops working over one. The record's version and creation time are not authenticated, so a hostile server can relabel an older record with current numbers: that is not defended in this change (see D6).
+- **G4, an older key record is noticed, not obeyed.** A device never adopts a key record older than the one it cached when the server serves it unchanged, and it never stops working over one. The server's version and creation time are not authenticated, so from the writer release every record carries a seal, a MAC only devices can make (D9), and a device that holds the key notices a relabelled record too.
 - **G5, no data loss on detection.** What the device refuses is never applied and never re-written over a value someone else wrote.
 
 **Not goals** (documented as limits):
@@ -126,7 +126,7 @@ A device keeps `e2ee.recordHighWater` (`createdAt`, `version`) of the newest key
 - The server keeps a replaced record's creation time, except when the upload claims a later `createdAt` than the stored one (a device uploading the record of a later enablement over an earlier one): it then sets a fresh one, so every device sees the newest record. The uploading device keeps its key for the record it uploaded (`storeKey` before `setEnabled`, as in `restoreKeyRecord`), and a device whose cached record shares a wrap with a record of a new creation time keeps its key too: the same wrap means the same account key. A record with another account key still locks, as before. `ot` reports its key file as stale (a new version) until `ot encryption unlock` runs again.
 - A record the device's own upload returns (enabling, a passphrase change, a reset, `restoreKeyRecord`, `reuploadKeyRecord`) is adopted and moves the mark, whatever its `createdAt`: the device made it.
 - `ot encryption unlock` keeps the same mark next to its key file and keeps the stored key when an older record is served.
-- **Limit:** `version` and `createdAt` are metadata the server sets; nothing authenticates them. A hostile server can serve an older wrap and salt under current numbers, and the device adopts it. So this notices an older record served unchanged (a restore, a mistake), not an attack. The writer release binds the record's numbers to the account key (a MAC under a key derived from the account key, checked after unwrapping) so that a relabelled record is noticed too.
+- **Limit:** `version` and `createdAt` are metadata the server sets; nothing authenticates them. A hostile server can serve an older wrap and salt under current numbers, and the device adopts it. So this notices an older record served unchanged (a restore, a mistake), not an attack. The seal (D9) binds the record's numbers to the account key, so that a relabelled record is noticed too.
 
 No format change; it ships in the reader release.
 
@@ -139,11 +139,27 @@ No format change; it ships in the reader release.
 1. **Reader release.** Every reader opens `v2` and refuses a `v2` value whose stamp is not its op's timestamp, the server enforces D3 for `v2` ops (so a newer `ot` that writes `v2` early works against it), routine undo leaves `v2` fields out, the key record high-water mark (D6) ships as a warning, and writers still write `v1`. Nothing anyone sees changes, except the warning about an older key record.
 2. **Writer release**, at least one release later (the owner picks the gap). Writers write `v2`, `MinClientVersion` and `CLIENT_VERSION` become 2, the catch-up re-seals (D5), the server refuses `v1` writes for encrypted accounts, and routine undo skips encrypted fields. The docs move Rollback to "Defended". A web app older than step 1 shows "Update required". An older `ot` or Obsidian plugin shows `v2` values as undecryptable (task 6.3 checks that each marks them undecryptable and never writes the placeholder back) and its `v1` writes are refused with an error that names the update.
 
+### D9. The key record's seal
+
+```
+seal = base64url(enabledAt(8) || nonce(12) || tag(16))     AES-256-GCM under the account key, empty plaintext
+aad  = utf8("opentodo/e2ee/record/v1\0") || enabledAt(8) || version(8) || kdf(8) || iterations(8)
+       || salt(16) || wrappedByPassphrase(40) || wrappedByRecovery(40)
+```
+
+- **A MAC under the account key itself**, not a derived key: the web app keeps the account key as a non-extractable AES-GCM key, from which nothing can be derived, so AES-GCM over an empty plaintext is the MAC (GMAC). Its label keeps it apart from content: `v1` additional data starts with an entity name, `v2` with `opentodo/e2ee/v2`. Random 96-bit nonces share the content's bound, a few seals per account.
+- **enabledAt** is when the enablement began, by the device's clock. Enabling sets the later of now and the previous seal's time + 1; every other upload under the same account key (a passphrase change, a reset, a restore, "Upload this device's key record") keeps the time of the record it replaces, or that record's `createdAt` when it has no seal. The server's `createdAt` stays as it is (D6); the seal's numbers are the ones a device trusts.
+- **The server** keeps the seal as sent, in `encryption_key_seals` (a side table, since SQLite cannot add a column idempotently), checks only its shape (absent, or 36 bytes of base64url) and replaces or drops it with each upload. The export carries it with the record.
+- **A device that holds the key** checks the seal of every served record that differs from its cached one, before adopting it. A valid seal is compared by its own numbers: an earlier enablement time, or the same time and a lower version, is an older record (the D6 warning, never a stop). The mark gains `sealedAt`. Without a valid seal: in the reader release, D6 as before, because devices of 1.32 upload records without one; from the writer release (`WRITE_V2`, with `CLIENT_VERSION` 2 every web app seals), a record that would keep this device's key (its enablement, or a wrap its cached record has) is an older record. A record of another enablement locks the device as before; after unlocking, its seal sets `sealedAt`.
+- **ot** checks after unwrapping, when the record wraps the key it already stores: the same comparison against its key file (`record_sealed_at`), and the same writer-release rule; an older record is `key_record_rollback` and the stored key is kept.
+- **Limits:** a device without the key, or a new device, compares nothing; a record of an earlier enablement (another account key) served as a later one locks the device, and the person unlocks it with that enablement's secret only if they still know it; enabledAt is a device clock, so two enablements closer together than the clock difference of two devices that never saw each other's record can be taken in either order.
+- Shared vectors: `recordSeal` in `e2ee.vectors.json` (valid seals; a relabelled version, an older wrap, a changed salt, iterations or enablement time, another key, no seal).
+
 ## Data model impact
 
 - **Op schema:** none. Content values stay strings and no field is added, renamed or removed. `TestGeneratedOpSchema` is unchanged.
-- **Server:** no table or column. New refusals: sync `invalid_op` (`stamp_mismatch`), `clock_skew` for `v2` ops of clients without the feature; REST and MCP 409 `stale_ciphertext` (`currentTs`), 400 `clock_skew`; writer release: 409 `ciphertext_outdated`. The relay protocol is unchanged.
-- **Device:** `RowEncryption.v2` (local), `meta` keys `e2ee.olderVersions` and `e2ee.recordHighWater`, and `format: 2` in the catch-up marker (writer release). No IndexedDB version bump: all are optional fields of existing rows. `ot`'s key file gains `record_created_at`.
+- **Server:** one side table, `encryption_key_seals` (the key record's seal, D9); no other table or column. New refusals: sync `invalid_op` (`stamp_mismatch`), `clock_skew` for `v2` ops of clients without the feature; REST and MCP 409 `stale_ciphertext` (`currentTs`), 400 `clock_skew`; writer release: 409 `ciphertext_outdated`. The relay protocol is unchanged.
+- **Device:** `RowEncryption.v2` (local), `meta` keys `e2ee.olderVersions` and `e2ee.recordHighWater`, and `format: 2` in the catch-up marker (writer release). No IndexedDB version bump: all are optional fields of existing rows. `ot`'s key file gains `record_created_at` and `record_sealed_at`; the mark gains `sealedAt` and the key record `seal` (D9).
 
 ## Size and performance
 

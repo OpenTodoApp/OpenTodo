@@ -115,6 +115,8 @@ export interface KeyRecord {
   wrappedByRecovery: string
   createdAt?: number
   updatedAt?: number
+  /** enabledAt(8) || nonce(12) || tag(16), base64url: the record's MAC under the account key (e2ee-rollback D9). */
+  seal?: string
 }
 
 // ---- encoding ----
@@ -337,6 +339,74 @@ export async function resetWithRecoveryKey(record: KeyRecord, recoveryKey: strin
   const text = await formatRecoveryKey(recovery)
   recovery.fill(0)
   return { record: next, key: await nonExtractable(dek), recoveryKey: text }
+}
+
+// ---- the key record's seal (e2ee-rollback D9) ----
+
+const SEAL_LABEL = 'opentodo/e2ee/record/v1\0'
+const SEAL_BYTES = 36
+const MAX_SEAL_TIME = 2 ** 53 - 1
+
+function u64(n: number): Bytes {
+  const b = new Uint8Array(8)
+  new DataView(b.buffer).setBigUint64(0, BigInt(n))
+  return b
+}
+
+/** The seal's additional data: its label, then fixed-length numbers and raw wraps, or null for a malformed record. */
+function sealAAD(record: KeyRecord, enabledAt: number): Bytes | null {
+  let parts: Uint8Array[]
+  try {
+    parts = [fromB64url(record.salt), fromB64url(record.wrappedByPassphrase), fromB64url(record.wrappedByRecovery)]
+  } catch {
+    return null
+  }
+  const nums = [enabledAt, record.version, record.kdf, record.iterations]
+  if (parts[0].length !== 16 || parts[1].length !== 40 || parts[2].length !== 40 || record.version < 1 ||
+    !nums.every((n) => Number.isSafeInteger(n) && n >= 0) || enabledAt < 1 || enabledAt > MAX_SEAL_TIME) return null
+  const out = [utf8(SEAL_LABEL), ...nums.map(u64), ...parts]
+  const all = new Uint8Array(out.reduce((n, b) => n + b.length, 0))
+  let at = 0
+  for (const b of out) { all.set(b, at); at += b.length }
+  return all
+}
+
+/**
+ * The record's seal: an AES-GCM tag over an empty plaintext, the additional
+ * data the record's numbers, wraps and the time its enablement began. AES-GCM
+ * itself is the MAC because the device keeps the account key non-extractable.
+ */
+export async function sealKeyRecord(key: CryptoKey, record: KeyRecord, enabledAt: number, nonce?: Uint8Array): Promise<string> {
+  const aad = sealAAD(record, enabledAt)
+  if (!aad) throw new Error('malformed key record')
+  const iv = (nonce ? new Uint8Array(nonce) : random(NONCE_BYTES)) as Bytes
+  const tag = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: aad }, key, new Uint8Array(0)))
+  const out = new Uint8Array(SEAL_BYTES)
+  out.set(u64(enabledAt), 0)
+  out.set(iv, 8)
+  out.set(tag, 8 + NONCE_BYTES)
+  return b64url(out)
+}
+
+/** The enablement time a record's valid seal names, or null: no seal, another key, or changed numbers or wraps. */
+export async function openKeyRecordSeal(key: CryptoKey, record: KeyRecord): Promise<number | null> {
+  if (!record.seal) return null
+  let body: Uint8Array
+  try {
+    body = fromB64url(record.seal)
+  } catch {
+    return null
+  }
+  if (body.length !== SEAL_BYTES) return null
+  const at = Number(new DataView(body.buffer, body.byteOffset, 8).getBigUint64(0))
+  const aad = sealAAD(record, at)
+  if (!aad) return null
+  try {
+    await crypto.subtle.decrypt({ name: 'AES-GCM', iv: body.slice(8, 8 + NONCE_BYTES) as Bytes, additionalData: aad }, key, body.slice(8 + NONCE_BYTES) as Bytes)
+    return at
+  } catch {
+    return null
+  }
 }
 
 // ---- content values ----

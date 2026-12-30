@@ -13094,6 +13094,7 @@
                     "iterations": 1,
                     "kdf": 1,
                     "salt": "example",
+                    "seal": "example",
                     "updatedAt": 1794906000000,
                     "version": 1,
                     "wrappedByPassphrase": "example",
@@ -13114,6 +13115,9 @@
                           "type": "number"
                         },
                         "salt": {
+                          "type": "string"
+                        },
+                        "seal": {
                           "type": "string"
                         },
                         "updatedAt": {
@@ -13181,6 +13185,7 @@
                 "iterations": 1,
                 "kdf": 1,
                 "salt": "example",
+                "seal": "example",
                 "updatedAt": 1794906000000,
                 "version": 1,
                 "wrappedByPassphrase": "example",
@@ -13198,6 +13203,9 @@
                     "type": "number"
                   },
                   "salt": {
+                    "type": "string"
+                  },
+                  "seal": {
                     "type": "string"
                   },
                   "updatedAt": {
@@ -13243,6 +13251,7 @@
                     "iterations": 1,
                     "kdf": 1,
                     "salt": "example",
+                    "seal": "example",
                     "updatedAt": 1794906000000,
                     "version": 1,
                     "wrappedByPassphrase": "example",
@@ -13272,6 +13281,9 @@
                           "type": "number"
                         },
                         "salt": {
+                          "type": "string"
+                        },
+                        "seal": {
                           "type": "string"
                         },
                         "updatedAt": {
@@ -13397,6 +13409,7 @@
                     "iterations": 1,
                     "kdf": 1,
                     "salt": "example",
+                    "seal": "example",
                     "updatedAt": 1794906000000,
                     "version": 1,
                     "wrappedByPassphrase": "example",
@@ -13484,6 +13497,9 @@
                           "type": "number"
                         },
                         "salt": {
+                          "type": "string"
+                        },
+                        "seal": {
                           "type": "string"
                         },
                         "updatedAt": {

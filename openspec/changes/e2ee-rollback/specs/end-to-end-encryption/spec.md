@@ -87,7 +87,7 @@ After the release in which writers write version 2, the next unlocked device tha
 - **THEN** it shows the title as undecryptable and never writes the placeholder back
 
 ### Requirement: Devices notice an older key record
-A device SHALL remember the newest key record it adopted (its creation time and version), across turning encryption off and until sign-out. When the server serves a record with an earlier creation time, or with the same creation time and a lower version, the device SHALL keep using its cached record, SHALL NOT stop sync, the re-send after a server restore or any account action, and SHALL say so in Settings → Encryption with an action that uploads its own record as the next version. A passphrase change or reset while an older record is served SHALL replace that record. A record returned by the device's own upload SHALL always be adopted. The record's version and creation time are not authenticated, so this notices an older record served unchanged only. Offline, the cached record is used as before.
+A device SHALL remember the newest key record it adopted (its creation time and version), across turning encryption off and until sign-out. When the server serves a record with an earlier creation time, or with the same creation time and a lower version, the device SHALL keep using its cached record, SHALL NOT stop sync, the re-send after a server restore or any account action, and SHALL say so in Settings → Encryption with an action that uploads its own record as the next version. A passphrase change or reset while an older record is served SHALL replace that record. A record returned by the device's own upload SHALL always be adopted. Every device SHALL seal each key record it uploads with a MAC under the account key over the record's version, derivation parameters, wraps and the time its enablement began. A device that holds the key SHALL check the seal of a served record that differs from its cached one and SHALL treat a valid seal with an earlier enablement time, or the same time and a lower version, as an older record. From the writer release a changed record without a valid seal that would keep the device's key SHALL be treated as an older record too. `ot encryption unlock` SHALL make the same check after unwrapping. Offline, the cached record is used as before.
 
 #### Scenario: Passphrase change rolled back
 - **WHEN** the passphrase was changed (record version 2) and the server later serves the version 1 record again
@@ -104,6 +104,10 @@ A device SHALL remember the newest key record it adopted (its creation time and 
 #### Scenario: Uploading over an earlier enablement's record
 - **WHEN** the server served the record of an earlier time encryption was on and the user uploads this device's record
 - **THEN** the server gives it a fresh creation time, this device and the other devices of the current account key stay unlocked, and a device of another account key locks as before
+
+#### Scenario: Older record relabelled
+- **WHEN** the passphrase was changed (record version 2) and the server serves the version 1 record again under version 3
+- **THEN** a device that holds the key finds that the seal does not match, keeps the version 2 record and shows the same warning, from the writer release also when the seal was removed
 
 #### Scenario: Restore after the server lost the record
 - **WHEN** the server lost the key record and the user restores it from this device

@@ -2435,6 +2435,8 @@ All other fields (`due`, `priority`, `completed_at`, `project_id`, `labels`, …
 ```sh
 # Create the key record (version 1). Only wrapped keys and parameters: salt 16 bytes,
 # wrapped keys 40 bytes each (AES-KW of a 256-bit key), base64url without padding.
+# An optional "seal" (36 bytes, base64url) is the devices' MAC of the record under the
+# account key; the server stores it as sent and drops it with an upload that has none.
 curl -X PUT -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
   -d '{"version":1,"kdf":1,"salt":"AQEBAQEBAQEBAQEBAQEBAQ","iterations":600000,"wrappedByPassphrase":"…","wrappedByRecovery":"…"}' \
   https://todo.example.com/api/v1/encryption/keys

@@ -60,6 +60,9 @@ type vectors struct {
 		AccountKey string `json:"accountKey"`
 		Wrapped    string `json:"wrapped"`
 	} `json:"recovery"`
+	// RecordSeal are key record seals (e2ee-rollback, design D9): "valid" ones
+	// open under key with enabledAt; the others must not open.
+	RecordSeal []recordSealVector `json:"recordSeal"`
 	// File is an attachment envelope (OpenSpec attachments, design D8), with a
 	// small chunk size so the vector has several chunks.
 	File struct {
@@ -146,6 +149,32 @@ type refusedV2 struct {
 	TS       int64  `json:"ts"`
 	Value    string `json:"value"`
 	Reason   string `json:"reason"`
+}
+
+type recordSealVector struct {
+	Name      string    `json:"name"`
+	Key       string    `json:"key"`
+	Record    KeyRecord `json:"record"`
+	EnabledAt int64     `json:"enabledAt"`
+	Valid     bool      `json:"valid"`
+}
+
+// sealRecord is the key record's seal: a GCM tag over an empty plaintext, the
+// additional data a label and the record's numbers and raw wraps.
+func sealRecord(key, nonce []byte, r KeyRecord, enabledAt uint64) string {
+	blk, _ := aes.NewCipher(key)
+	gcm, _ := cipher.NewGCM(blk)
+	aad := []byte("opentodo/e2ee/record/v1\x00")
+	for _, n := range []uint64{enabledAt, uint64(r.Version), uint64(r.KDF), uint64(r.Iterations)} {
+		aad = binary.BigEndian.AppendUint64(aad, n)
+	}
+	for _, f := range []string{r.Salt, r.WrappedByPassphrase, r.WrappedByRecovery} {
+		b, _ := base64.RawURLEncoding.DecodeString(f)
+		aad = append(aad, b...)
+	}
+	body := binary.BigEndian.AppendUint64(nil, enabledAt)
+	body = append(body, nonce...)
+	return base64.RawURLEncoding.EncodeToString(gcm.Seal(body, nonce, nil, aad))
 }
 
 // v2AAD is the v2 additional data: a version label, the binding, then the stamp.
@@ -288,6 +317,45 @@ func generate(t *testing.T) vectors {
 		t.Fatal(err)
 	}
 	v.Recovery.Wrapped = base64.RawURLEncoding.EncodeToString(aesKeyWrap(rkek, dek))
+	{
+		const at = 1764000000000
+		b := base64.RawURLEncoding.EncodeToString
+		rec := KeyRecord{Version: 3, KDF: KDFPBKDF2SHA256, Salt: b(seq(0x10, 16)), Iterations: 600000,
+			WrappedByPassphrase: b(seq(0x20, 40)), WrappedByRecovery: b(seq(0x50, 40)), CreatedAt: at}
+		k := hex.EncodeToString(key)
+		add := func(name string, r KeyRecord, valid bool) {
+			v.RecordSeal = append(v.RecordSeal, recordSealVector{name, k, r, at, valid})
+		}
+		good := rec
+		good.Seal = sealRecord(key, seq(0x60, 12), rec, at)
+		add("sealed", good, true)
+		first := rec
+		first.Version = 1
+		first.Seal = sealRecord(key, seq(0x61, 12), first, at)
+		add("first version", first, true)
+		// The rollback D9 defends against: an older record under newer numbers.
+		relabelled := first
+		relabelled.Version = 3
+		add("older record relabelled with a newer version", relabelled, false)
+		olderWrap := good
+		olderWrap.WrappedByPassphrase = b(seq(0x21, 40))
+		add("older passphrase wrap under the same seal", olderWrap, false)
+		salt := good
+		salt.Salt = b(seq(0x11, 16))
+		add("salt changed", salt, false)
+		iters := good
+		iters.Iterations = 1000000
+		add("iterations changed", iters, false)
+		body, _ := base64.RawURLEncoding.DecodeString(good.Seal)
+		body[7]++
+		later := good
+		later.Seal = b(body)
+		add("enabledAt changed", later, false)
+		other := rec
+		other.Seal = sealRecord(seq(0x40, 32), seq(0x62, 12), rec, at)
+		add("sealed under another account key", other, false)
+		add("no seal", rec, false)
+	}
 	v.File.Key = hex.EncodeToString(key)
 	v.File.ID = "a1"
 	v.File.Prefix = hex.EncodeToString(seq(0xd0, 8))
@@ -348,6 +416,20 @@ func TestVectors(t *testing.T) {
 		if (c.Reason == "malformed" && ok) || (c.Reason != "malformed" && IsV2(c.Value) && !ok) {
 			t.Fatalf("%s: Stamp ok = %v", c.Name, ok)
 		}
+	}
+}
+
+// TestRecordSealShape: every vector seal has the shape the server accepts.
+func TestRecordSealShape(t *testing.T) {
+	for _, c := range generate(t).RecordSeal {
+		if err := c.Record.Validate(); err != nil {
+			t.Fatalf("%s: %v", c.Name, err)
+		}
+	}
+	bad := generate(t).RecordSeal[0].Record
+	bad.Seal = bad.Seal[:20]
+	if err := bad.Validate(); err == nil {
+		t.Fatal("a short seal was accepted")
 	}
 }
 
