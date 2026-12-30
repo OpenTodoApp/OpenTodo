@@ -22,8 +22,22 @@ final class WatchLink {
         var update: ([String: Any]) -> Void
     }
 
+    /// The capture queue Siri uses (apple-shortcuts D1): a line from the watch waits there until
+    /// the web app files it, so a run that fails now does not lose it. Tests give a fake.
+    struct Captures {
+        /// Whether the web app reads the queue (`Prefs.capturesRead`): an older server never would.
+        var read: @MainActor () -> Bool
+        /// Keeps the line under the request's id; false when it could not be kept.
+        var add: @MainActor (_ text: String, _ id: String) -> Bool
+        /// Starts a hidden run of the web app that files what waits.
+        var file: @MainActor () -> Void
+
+        static let none = Captures(read: { false }, add: { _, _ in false }, file: {})
+    }
+
     private let session: Session
     private let engine: () -> TaskEngine
+    private let captures: Captures
     private let now: () -> Date
     private var today: ShellListView?
     private var counts: ShellCounts?
@@ -32,10 +46,14 @@ final class WatchLink {
     private var scheduled = false
     private var handled: [String] = []
     private var answers: [String: Bool] = [:]
+    /// The requests being applied: the same id again (the watch's fallback after a slow answer)
+    /// waits for that answer instead of applying it a second time.
+    private var running: [String: Task<Bool, Never>] = [:]
 
-    init(session: Session, engine: @escaping () -> TaskEngine, now: @escaping () -> Date = Date.init) {
+    init(session: Session, engine: @escaping () -> TaskEngine, captures: Captures = .none, now: @escaping () -> Date = Date.init) {
         self.session = session
         self.engine = engine
+        self.captures = captures
         self.now = now
     }
 
@@ -110,21 +128,14 @@ final class WatchLink {
     }
 
     /// A request from the watch, applied by the web app: true once it was applied or queued.
-    /// An id already handled answers as it did before and changes nothing (D2).
+    /// An id already handled, or being handled, answers as it did and changes nothing (D2).
     func received(_ request: WatchRequest) async -> Bool {
         if let answer = answers[request.id] { return answer }
-        let answer: TaskEngine.Answer
-        switch request.kind {
-        case .complete:
-            guard let task = request.task else { return false }
-            answer = await engine().run(ShellTaskIntent(action: "complete", ids: [task]))
-        case .add:
-            guard let text = request.text?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else { return false }
-            // Dictated on the wrist (capture-everywhere D2): read as speech by the web app.
-            answer = await engine().add(ShellQuickAdd(line: ShellQuickAddLine(text: String(text.prefix(4000)), route: "/today", spoken: true)))
-        }
-        let ok: Bool
-        if case .done = answer { ok = true } else { ok = false }
+        if let going = running[request.id] { return await going.value }
+        let task = Task { @MainActor in await self.apply(request) }
+        running[request.id] = task
+        let ok = await task.value
+        running[request.id] = nil
         // A late or failed answer is not remembered: the watch's retry may still apply it.
         if ok {
             answers[request.id] = true
@@ -132,6 +143,27 @@ final class WatchLink {
             if handled.count > Self.remembered { answers.removeValue(forKey: handled.removeFirst()) }
         }
         return ok
+    }
+
+    private func apply(_ request: WatchRequest) async -> Bool {
+        let answer: TaskEngine.Answer
+        switch request.kind {
+        case .complete:
+            guard let task = request.task else { return false }
+            answer = await engine().run(ShellTaskIntent(action: "complete", ids: [task]))
+        case .add:
+            guard let text = request.text?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else { return false }
+            // Kept in the capture queue under the request's id (#3966): filed when the web app next
+            // runs, as one task however many times it arrives. The web app reads it as speech.
+            if captures.read(), captures.add(text, request.id) {
+                captures.file()
+                return true
+            }
+            // Dictated on the wrist (capture-everywhere D2): read as speech by the web app.
+            answer = await engine().add(ShellQuickAdd(line: ShellQuickAddLine(text: String(text.prefix(4000)), route: "/today", spoken: true)))
+        }
+        if case .done = answer { return true }
+        return false
     }
 }
 
@@ -148,7 +180,23 @@ final class WatchSessionHost: NSObject, WCSessionDelegate {
         link = WatchLink(session: WatchLink.Session(
             available: { session.map { $0.activationState == .activated && $0.isPaired && $0.isWatchAppInstalled } ?? false },
             update: { try? session?.updateApplicationContext($0) }
-        ), engine: { IntentRun.engine() })
+        ), engine: { IntentRun.engine() }, captures: WatchLink.Captures(
+            read: { Prefs.shared.serverOrigin != nil && Prefs.shared.capturesRead },
+            // No source names the watch in the bridge contract yet: `shortcut` is the nearest, and the web app does not read it.
+            add: { text, id in
+                if case .added = CaptureQueue.add(text, source: .shortcut, id: id) { return true }
+                return false
+            },
+            // A run already going may have read the queue before the line came: another follows it.
+            file: {
+                Task { @MainActor in
+                    for _ in 0..<40 {
+                        if CaptureFiling.run() { return }
+                        try? await Task.sleep(nanoseconds: 200_000_000)
+                    }
+                }
+            }
+        ))
         super.init()
     }
 
@@ -175,6 +223,13 @@ final class WatchSessionHost: NSObject, WCSessionDelegate {
             let ok = await self.link.received(request)
             replyHandler(["ok": ok])
         }
+    }
+
+    /// A request sent without asking for an answer, as watch apps before #3966 sent every one:
+    /// without this method WatchConnectivity dropped them.
+    nonisolated func session(_ session: WCSession, didReceiveMessage message: [String: Any]) {
+        guard let request = WatchRequest(message) else { return }
+        Task { @MainActor in _ = await self.link.received(request) }
     }
 
     /// A request queued while the phone was out of reach (`transferUserInfo`): the app may be closed,

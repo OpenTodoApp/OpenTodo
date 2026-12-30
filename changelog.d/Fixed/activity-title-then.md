@@ -1,1 +1,0 @@
-- **Activity keeps the name a task had at the time.** After a task is renamed, older entries in Updates, a project's or workspace's Activity and the assistant's activity block show the old name instead of today's, so the history reads as it happened (#3250). The activity routes return it as the new optional field `taskTitleThen`; `taskTitle` stays the current title.

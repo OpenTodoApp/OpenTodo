@@ -1,1 +1,0 @@
-- **A block's circle is easy to tap on a phone.** On a touch screen the circle that completes a task in Day and Week now takes a full fingertip, while it looks the same.

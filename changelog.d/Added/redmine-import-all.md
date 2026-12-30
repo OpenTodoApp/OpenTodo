@@ -1,1 +1,0 @@
-- **Every issue of a Redmine project.** A Redmine connection can now take all open issues of the listed projects, whoever they are assigned to, not only yours: edit it and choose **All issues in these projects** under **Issues** ([#3969](https://github.com/OpenTodoApp/OpenTodo/issues/3969)).

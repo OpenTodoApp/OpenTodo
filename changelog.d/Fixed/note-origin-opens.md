@@ -1,1 +1,0 @@
-- **A task made from a note opens it from its Origin.** The Origin in the task panel and on the phone's task page showed the note's title but did nothing; it now opens the note, like the note icon in the task's row ([#4021](https://github.com/OpenTodoApp/OpenTodo/issues/4021)).

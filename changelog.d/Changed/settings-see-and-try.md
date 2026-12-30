@@ -1,1 +1,0 @@
-- **Settings say less and show more.** A row keeps its grey line only when the line says what a choice costs or how to use it; the page's own line stays at the top. Old Settings addresses keep opening the right page, and the guides follow the one-page Account, Appearance and Integrations.

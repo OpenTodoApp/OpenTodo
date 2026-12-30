@@ -1,1 +1,0 @@
-- **An energy level of your own, below Low.** With **Energy levels** on, give **One more level** a name in **Settings → Features**, such as "Sick day", and tasks can have it everywhere Deep, Medium and Low are offered, `~sick` in quick add and `energy: minimal` in filters included. (#4026)
