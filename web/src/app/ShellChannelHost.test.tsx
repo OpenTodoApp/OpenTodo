@@ -355,7 +355,7 @@ describe('the channel host', () => {
     fromShell({ id: 't2', kind: 'intent', name: 'tab', args: { tab: 'inbox', hold: true } })
     await waitFor(() => answer('t2') !== undefined, 'tab answered')
     expect(answer('t2')!.error).toBeUndefined()
-    expect(tab).toHaveBeenCalledWith('inbox', true)
+    expect(tab).toHaveBeenCalledWith('inbox', true, undefined)
     off()
 
     // addTask: the add button adds a task on this page, so the frame may open its own sheet (native-quick-add D4).
