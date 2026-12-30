@@ -339,6 +339,10 @@ Auth column: **none** = public; **yes** = any session or token (a `read` token o
 | GET | `/api/v1/people/{id}/ties` | session or `full` token | `{ties: [{person_id, name, kind}], server_time}`: what other people you keep are to this one; see [People](#people) |
 | PUT | `/api/v1/people/{id}/ties/{other}` | session or `full` token | `{kind}`: makes `other` the kind of the person → the person's ties |
 | DELETE | `/api/v1/people/{id}/ties/{other}` | session or `full` token | takes the tie away → the person's ties |
+| GET | `/api/v1/people/{id}/history` | session or `full` token | `{history: [{id, on, how, what}], server_time}`: the days you were in touch, the newest first; see [People](#people) |
+| POST | `/api/v1/people/{id}/history` | session or `full` token | `{on?, how?, what?}`: adds a day → `201` with it, or `200` with the line that already says the same |
+| PATCH | `/api/v1/people/{id}/history/{line}` | session or `full` token | any of `on`, `how`, `what` → the line |
+| DELETE | `/api/v1/people/{id}/history/{line}` | session or `full` token | takes the line away → the line |
 | GET | `/api/v1/habits` | yes | your open habits with their numbers (`list_habits`' shape); `graduated=true`, `timezone`; see [Habits](#habits) |
 | GET | `/api/v1/habits/{id}` | yes | one habit and its scheduled days with their states and notes (`get_habit`'s shape); `from`, `to` (at most 400 days apart, the last 31 by default), `timezone` |
 | POST | `/api/v1/habits/{id}/log` | yes (not `read`; `agent` through the [agent routes](#agent-tokens)) | `{state, date?, note?, timezone?}` logs a day as the app does, or `{amount}` / `{set_amount}` for an amount habit → the habit with its days |

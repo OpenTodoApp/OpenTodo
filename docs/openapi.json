@@ -34939,9 +34939,9 @@
     },
     "/api/v1/people/{id}/history": {
       "get": {
-        "description": "Refuses read and agent tokens.",
+        "description": "`{history: [{id, on, how, what}], server_time}`: the days you were in touch, the newest first; see [People](https://open-todo.app/docs/api/#people)\n\nRefuses read and agent tokens.",
         "externalDocs": {
-          "url": "https://open-todo.app/docs/api/#people"
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
         },
         "operationId": "getPeopleByIdHistory",
         "parameters": [
@@ -34982,12 +34982,15 @@
         },
         "summary": "Get people history",
         "tags": [
-          "People"
+          "Tasks, projects and other synced data"
         ],
         "x-opentodo-policy": "signed-in.full-tokens"
       },
       "post": {
-        "description": "Refuses read and agent tokens.",
+        "description": "`{on?, how?, what?}`: adds a day → `201` with it, or `200` with the line that already says the same\n\nRefuses read and agent tokens.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
         "operationId": "postPeopleByIdHistory",
         "parameters": [
           {
@@ -35080,14 +35083,17 @@
         },
         "summary": "People history",
         "tags": [
-          "People"
+          "Tasks, projects and other synced data"
         ],
         "x-opentodo-policy": "signed-in.full-tokens"
       }
     },
     "/api/v1/people/{id}/history/{line}": {
       "delete": {
-        "description": "Refuses read and agent tokens.",
+        "description": "takes the line away → the line\n\nRefuses read and agent tokens.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
         "operationId": "deletePeopleByIdHistoryByLine",
         "parameters": [
           {
@@ -35153,12 +35159,15 @@
         },
         "summary": "Delete a people history",
         "tags": [
-          "People"
+          "Tasks, projects and other synced data"
         ],
         "x-opentodo-policy": "signed-in.full-tokens"
       },
       "patch": {
-        "description": "Refuses read and agent tokens.",
+        "description": "any of `on`, `how`, `what` → the line\n\nRefuses read and agent tokens.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#tasks-projects-and-other-synced-data"
+        },
         "operationId": "patchPeopleByIdHistoryByLine",
         "parameters": [
           {
@@ -35257,7 +35266,7 @@
         },
         "summary": "Update a people history",
         "tags": [
-          "People"
+          "Tasks, projects and other synced data"
         ],
         "x-opentodo-policy": "signed-in.full-tokens"
       }
