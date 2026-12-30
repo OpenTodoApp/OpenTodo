@@ -8947,5 +8947,7 @@
   "Order by: {name}": "Sortuj według: {name}",
   "Pause {name}": "Wstrzymaj: {name}",
   "Pause…": "Wstrzymaj…",
-  "Swipe right after being in touch. Hold for more.": "Po kontakcie przesuń w prawo. Przytrzymaj, aby zobaczyć więcej."
+  "Swipe right after being in touch. Hold for more.": "Po kontakcie przesuń w prawo. Przytrzymaj, aby zobaczyć więcej.",
+  "A day in touch…": "Dzień w kontakcie…",
+  "No days in touch yet.": "Nie ma jeszcze dni w kontakcie."
 }

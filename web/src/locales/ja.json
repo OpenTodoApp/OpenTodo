@@ -8947,5 +8947,7 @@
   "Order by: {name}": "並べ替え: {name}",
   "Pause {name}": "{name}を一時停止",
   "Pause…": "一時停止…",
-  "Swipe right after being in touch. Hold for more.": "連絡を取ったら右にスワイプ。長押しでその他の操作。"
+  "Swipe right after being in touch. Hold for more.": "連絡を取ったら右にスワイプ。長押しでその他の操作。",
+  "A day in touch…": "連絡した日…",
+  "No days in touch yet.": "連絡した日はまだありません。"
 }
