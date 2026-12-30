@@ -108,7 +108,7 @@
     "message": "Configuració"
   },
   "popupOpenCapture": {
-    "message": "Obre la pantalla de captura"
+    "message": "Revisa a OpenTodo"
   },
   "popupSaving": {
     "message": "S’està desant…"
@@ -147,10 +147,10 @@
     "message": "Com funciona Desa"
   },
   "modeCapture": {
-    "message": "Pantalla de captura"
+    "message": "Revisa a OpenTodo"
   },
   "modeCaptureHelp": {
-    "message": "Desa obre la pantalla de captura del teu servidor, on revises la tasca i la deses. L’extensió no guarda cap token ni envia res pel seu compte."
+    "message": "Desa obre OpenTodo al teu servidor, on revises la tasca i la deses. L’extensió no guarda cap token ni envia res pel seu compte."
   },
   "modeQuick": {
     "message": "Desat directe"
