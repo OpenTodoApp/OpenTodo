@@ -390,9 +390,11 @@ type project struct {
 	// Status is active or maintenance (project-review-cadence); empty reads as active.
 	Status string `json:"status"`
 	// Reusable and Aisles are the reusable-list mode (reusable-lists).
-	Reusable bool            `json:"reusable"`
-	Aisles   bool            `json:"aisles"`
-	Raw      json.RawMessage `json:"-"`
+	Reusable bool `json:"reusable"`
+	Aisles   bool `json:"aisles"`
+	// OutOfAnytime keeps the project and its sub-projects out of Anytime (keep-project-out-of-anytime).
+	OutOfAnytime bool            `json:"out_of_anytime"`
+	Raw          json.RawMessage `json:"-"`
 }
 
 type token struct {

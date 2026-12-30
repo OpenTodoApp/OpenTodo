@@ -69,6 +69,11 @@ var Schema = map[string]map[string]Field{
 		// written by those who may change the project's other fields. A flag,
 		// not user text, so not content; additive.
 		"no_next_action": {Kind: kBool, Default: `false`},
+		// The project is kept out of Anytime, its sub-projects too (OpenSpec change
+		// keep-project-out-of-anytime, design D1, D2): shown as "Show in Anytime",
+		// on while false. Shared, and written by those who may change the project's
+		// other fields. A flag, not user text, so not content; additive.
+		"out_of_anytime": {Kind: kBool, Default: `false`},
 		// Every task of the project is billable (billable-tasks D2): read with each
 		// task's own flag, never copied onto tasks or sub-projects. Not content.
 		"billable": {Kind: kBool, Default: `false`},
