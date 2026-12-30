@@ -149,6 +149,23 @@ var wholeCases = []vxDef{
 			r.put("task", "t-deck", map[string]any{"project_id": nil})
 			r.sync(vxOpts{name: "moved-to-inbox"})
 		}},
+	{name: "whole-note-project", desc: "a whole vault: a note's project property puts its lines that name no project in that project, and its folder is not made a project for it; a line's own [project:: …] wins; a task moved away in the app gets [project:: …] and loses it when moved back; a property naming no project warns and the folder is used; the property is never written",
+		run: func(r *vxRec) {
+			r.project("p-clients", "Clients", nil)
+			r.project("p-acme", "Acme", map[string]any{"parent_id": "p-clients"})
+			r.project("p-home", "Home", map[string]any{"position": 2000})
+			r.write("Meetings/Acme call.md", "---\ntags: [meeting]\nproject: \"Clients/Acme\"\n---\n# Call\n\n- [ ] Send the offer\n  - [ ] Ask legal\n- [ ] Book the demo\n- [ ] Fix the boiler [project:: Home]\n")
+			r.write("Meetings/Other.md", "---\nproject: Nowhere\n---\n- [ ] Water the plants\n")
+			r.write("Notes/Idea.md", "project: Acme\n\n- [ ] Not a property\n")
+			r.sync(vxOpts{name: "init", init: true, whole: true, device: "vault:vectors"})
+			_, rest, _ := strings.Cut(r.read("Meetings/Acme call.md"), "Book the demo "+markID+" ")
+			demo := strings.Fields(rest)[0]
+			r.put("task", demo, map[string]any{"project_id": "p-home"})
+			r.sync(vxOpts{name: "moved-away"})
+			r.put("task", demo, map[string]any{"project_id": "p-acme"})
+			r.sync(vxOpts{name: "moved-back"})
+			r.sync(vxOpts{name: "idle"})
+		}},
 	{name: "whole-line-breaks", desc: "a whole vault: a line break in a title or a project's name set in the app is a space in the note, so a task never writes a second line",
 		run: func(r *vxRec) {
 			r.project("p-home", "Home", nil)

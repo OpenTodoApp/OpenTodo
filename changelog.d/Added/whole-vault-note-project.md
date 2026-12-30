@@ -1,0 +1,1 @@
+- Obsidian: in a whole vault, a note's `project` property puts all its task lines in that project, so you name it once instead of on every line; a line's own `[project:: …]` still wins. The Folder sync settings now say that the whole vault keeps tasks in the notes where you write them.
