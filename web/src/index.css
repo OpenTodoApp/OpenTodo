@@ -1508,6 +1508,11 @@ html:root[data-contrast="high"] .ui-block--projected:not(:focus-visible) { backg
 }
 @media (hover: hover) { .ui-block-check:hover::before { background: color-mix(in oklab, var(--hue-solid) 25%, transparent); } }
 .ui-block-check:focus-visible { outline: 2px solid var(--ot-focus); outline-offset: -3px; }
+/* On a touch screen the target is 44 px (the layout check's minimum), centred on the same 14 px circle. */
+@media (pointer: coarse) {
+  .ui-block-check { width: 2.75rem; height: 2.75rem; margin-inline-start: -9px; translate: 0 -10px; }
+  .ui-block-check::before { inset: 15px; }
+}
 .ui-block-check--done::before { background: var(--hue-solid); }
 .ui-block-check--past::before { border-color: color-mix(in oklab, var(--hue-solid) 60%, var(--ot-surface)); }
 .ui-block-check--done.ui-block-check--past::before { background: color-mix(in oklab, var(--hue-solid) 60%, var(--ot-surface)); }
