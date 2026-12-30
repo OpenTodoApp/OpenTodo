@@ -1,0 +1,1 @@
+- **The Today dot follows your workspace.** Switching to an empty workspace clears the dot. In All workspaces the phone and tablet tabs show the same destinations as the sidebar. Your usual tabs return when you leave.

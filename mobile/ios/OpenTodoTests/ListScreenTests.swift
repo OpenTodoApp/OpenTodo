@@ -49,6 +49,27 @@ final class ListScreenTests: XCTestCase {
         return (window, controller.view)
     }
 
+    func testSwipeDefaultsDisabledSidesAndMissingPrimary() throws {
+        let s = try surface("today-seeded.json")
+        var row = try XCTUnwrap(s.view?.sections[1].rows[0])
+        XCTAssertEqual(RowSwipes(row, leading: true).actions.first?.id, "complete")
+        XCTAssertEqual(RowSwipes(row, leading: false).actions.first?.id, "schedule")
+        row.swipeRight = ShellSwipeSide(more: [])
+        XCTAssertTrue(RowSwipes(row, leading: true).actions.isEmpty)
+        let trash = ShellSwipeAction(id: "delete", label: "Trash", action: "delete", destructive: true)
+        row.swipeLeft = ShellSwipeSide(primary: trash, more: [])
+        XCTAssertFalse(RowSwipes(row, leading: false).allowsFullSwipe)
+        XCTAssertEqual(RowSwipes(row, leading: false).actions.first?.id, "delete")
+        row.swipeLeft = ShellSwipeSide(more: [trash])
+        XCTAssertFalse(RowSwipes(row, leading: false).allowsFullSwipe)
+        row.swipeLeft?.primary = ShellSwipeAction(id: "labels", label: "Choose labels", action: "sheet", sheet: .labels)
+        let side = RowSwipes(row, leading: false)
+        XCTAssertTrue(side.allowsFullSwipe)
+        XCTAssertEqual(side.actions.map(\.id), ["labels", "delete"])
+        XCTAssertEqual(side.actions.first?.task.ids, [row.id])
+        XCTAssertEqual(side.actions.first?.task.sheet, .labels)
+    }
+
     func testARowCarriesTheViewsWordsAndActions() throws {
         let s = try surface("today-seeded.json")
         let call = try XCTUnwrap(s.view?.sections[1].rows[0])

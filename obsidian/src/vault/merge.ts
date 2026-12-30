@@ -267,6 +267,30 @@ function copiedLine(e: Engine, p: string, id: string): boolean {
   return text !== undefined && text.includes(`🆔 ${id}`)
 }
 
+/** The field Send line leaves on a line it sent: `[opentodo:: <server>/?task=<id>]`. */
+const SENT_LINK = /\[opentodo::[ \t]*([^\]\s]+)[ \t]*\]/g
+
+/**
+ * The task a whole vault's line without an id was sent to before with Send
+ * line, when it is live in the account and has no line yet; '' otherwise
+ * (whole.go sentTask).
+ */
+function sentTask(e: Engine, trailing: string, taken: Set<string>): string {
+  if (!e.st.whole) return ''
+  for (const m of trailing.matchAll(SENT_LINK)) {
+    let id: string | null = null
+    try {
+      const u = new URL(m[1])
+      if ((u.protocol === 'http:' || u.protocol === 'https:') && u.host !== '') id = u.searchParams.get('task')
+    } catch {
+      continue
+    }
+    if (!id || taken.has(id) || e.sent.has(id) || (e.st.printed?.[id] ?? '') !== '') continue
+    if (S.live(S.get(e.app, 'task', id))) return id
+  }
+  return ''
+}
+
 export function placeTasks(e: Engine, m: MergeRun): void {
   const seen = new Map<string, number>()
   const taken = new Set<string>()
@@ -288,9 +312,15 @@ export function placeTasks(e: Engine, m: MergeRun): void {
         const raw = goTrim(n.raw)
         const k = `${p}\x00${raw}`
         seen.set(k, (seen.get(k) ?? 0) + 1)
-        id = e.newID('task', p, raw, String(seen.get(k)))
+        const sid = sentTask(e, n.line.trailing, taken)
+        if (sid !== '') {
+          id = sid
+          e.sent.add(id)
+        } else {
+          id = e.newID('task', p, raw, String(seen.get(k)))
+          e.fresh.add('task:' + id)
+        }
         n.line.id = id
-        e.fresh.add('task:' + id)
         if (!e.freshLines.has(p)) e.freshLines.set(p, new Map())
         e.freshLines.get(p)!.set(`${raw}\x00${seen.get(k)}`, id)
       }

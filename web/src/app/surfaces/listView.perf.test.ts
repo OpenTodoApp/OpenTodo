@@ -6,6 +6,7 @@
 // Measured as this thread's CPU time, the median of seven runs (derive.perf.test.ts).
 import { describe, expect, it } from 'vitest'
 import type { ListGroup, ListRow } from '../../lib/listGroups'
+import { MAX_MESSAGE } from '../../lib/shellChannel'
 import { progressMap } from '../../lib/subtasks'
 import type { Label, Project, Task } from '../../lib/types'
 import { listView, type ListInput } from './listView'
@@ -42,6 +43,14 @@ const input: ListInput = {
 }
 
 describe('the list view', () => {
+  it('keeps 200 rows with six configured choices within the channel budget', () => {
+    const rows = groups.map(g => ({ ...g, rows: g.rows.map(r => ({ ...r, task: { ...r.task, id: r.task.id.padStart(36, '0') } })) }))
+    const view = listView({ ...input, groups: rows, swipes: { left: ['schedule', 'next-week', 'labels'], right: ['complete', 'move', 'delete'] } })
+    const bytes = new TextEncoder().encode(JSON.stringify({ v: 2, kind: 'update', id: 'list', data: view })).length
+    expect(view.sections[0].rows[0].swipeLeft?.more).toHaveLength(2)
+    expect(bytes).toBeLessThan(MAX_MESSAGE)
+  })
+
   it('takes under 8 ms of CPU for 200 rows on the 10,000-task account', () => {
     for (let i = 0; i < 10; i++) listView(input)
     const ms = median(Array.from({ length: 7 }, () => {

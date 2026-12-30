@@ -139,12 +139,12 @@ export interface ShellFrame {
 /** A word's colour in a native list, as the web app draws it: the accent (today), danger (late) or muted. */
 export type ShellListTone = "accent" | "danger" | "muted"
 
-/** A web sheet the frame shows over a native screen: the date sheet, the move picker, the list's display options, the list in selection mode, or quick add with Log as done on (Log a win). */
-export type ShellSheet = "date" | "move" | "display" | "select" | "win"
+/** A web sheet the frame shows over a native screen: the date sheet, the move picker, the list's display options, the list in selection mode, quick add with Log as done on (Log a win), or a row’s title, priority or labels. */
+export type ShellSheet = "date" | "move" | "display" | "select" | "win" | "edit-title" | "priority" | "labels"
 
 /** The `task` intent's arguments, prepared by the view for each action a surface offers (native-today-android D1): the surface sends them as they are. */
 export interface ShellTaskIntent {
-  /** What the intent does, each through the function the web app's own row or menu calls: `complete` or `reopen`, `reschedule` (to `date`) or `clear-date`, `priority`, `delete`, `reorder` among the section's rows (`before`/`after`), `fold` a section open or folded (`section`, `open`, `route`), `fold-row` a row's subtasks (`ids`, `open`), `layout` a project's layout (`layout`, `route`), `events` shows (`open` true) or hides the calendar events of the list `view` names (`today`, `upcoming`), `sheet` (open a web sheet over the native screen), or open one of the web list's menus over the native screen (native-list-menus): `menu` the page's menu, `section-menu` the menu of the section `section` names, `add-section` the name field of a new section in the project `section` names. A string, not a closed list, so a later action in a view does not refuse the view: a shell sends it back as it came, and the web app answers `invalid` to one it does not know. */
+  /** What the intent does, each through the function the web app's own row or menu calls: `complete` or `reopen`, `reschedule` (to `date`) or `clear-date`, `priority`, `delete`, `reorder` among the section's rows (`before`/`after`), `fold` a section open or folded (`section`, `open`, `route`), `fold-row` a row's subtasks (`ids`, `open`), `layout` a project's layout (`layout`, `route`), `events` shows (`open` true) or hides the calendar events of the list `view` names (`today`, `upcoming`), `sheet` (open a web sheet over the native screen), `duplicate`, `swipe-today`, `swipe-tomorrow` and `swipe-next-week` (relative to the day of the gesture), or open one of the web list's menus over the native screen (native-list-menus): `menu` the page's menu, `section-menu` the menu of the section `section` names, `add-section` the name field of a new section in the project `section` names. A string, not a closed list, so a later action in a view does not refuse the view: a shell sends it back as it came, and the web app answers `invalid` to one it does not know. */
   action: string
   /** The tasks the action is for. `reorder`: the dragged row, or with `list-select` every ticked task carried with it, in the order the list showed them (native-list-select); `sheet` `select`: the tasks ticked in the web list's selection. */
   ids: string[]
@@ -195,6 +195,21 @@ export interface ShellRowFact {
   color?: string
 }
 
+/** One task intent scoped to the enclosing row. The shell supplies that row's id once on dispatch, without repeating ids in every choice. */
+export interface ShellSwipeAction {
+  id: string
+  label: string
+  action: string
+  sheet?: ShellSheet
+  destructive?: boolean
+}
+
+/** One direction on an editable native row. A full swipe only invokes a non-destructive primary. Delete requires a tap. A missing primary never promotes a secondary choice. No choices disables that side. */
+export interface ShellSwipeSide {
+  primary?: ShellSwipeAction
+  more: ShellSwipeAction[]
+}
+
 /** A task as a native row draws it (native-today-android D1): the facts are the phone row's, `a11y` the name a screen reader reads, `route` the task page it opens, `actions` the hold menu's and the swipes' (their ids `complete` and `schedule`). For a shell that lists `row-details` (native-row-details): the facts follow Show on rows (start, estimate, energy, assignee and origin too, more than five of them), `detailed` while the list's rows are Detailed (every fact shown, over two lines), and `notes` the plain-text start of the task's notes in Detailed rows. */
 export interface ShellRowView {
   id: string
@@ -212,6 +227,10 @@ export interface ShellRowView {
   fullTitle?: boolean
   notes?: string
   actions: ShellRowAction[]
+  /** Towards the end of the line. Absent uses the row's complete action. */
+  swipeRight?: ShellSwipeSide
+  /** Towards the start of the line. Absent uses the row's schedule action. */
+  swipeLeft?: ShellSwipeSide
   route: string
   a11y: string
 }
@@ -418,6 +437,17 @@ export interface ShellFound {
 /** Which list the `list` view gives: its route as the page reports it in `navigated` (`/`, `/upcoming`, `/project/<id>`, `/label/<id>`). */
 export interface ShellListRef {
   route: string
+}
+
+/** A configured widget or launcher shortcut's relative quick-add address, including its stored workspace, project and label IDs. */
+export interface ShellQuickAddPresetRequest {
+  path: string
+}
+
+/** The editable quick-add line after switching to the requested workspace. Preparing a draft never saves a task. */
+export interface ShellQuickAddPresetDraft {
+  status: ShellIntentStatus
+  text: string
 }
 
 /** A part of a quick-add line, by character offsets (UTF-16, as the field counts them). */
@@ -932,6 +962,7 @@ export interface ShellWidgetInbox {
 export interface ShellWidgetProject {
   id: string
   name?: string
+  workspaceId?: string
   count: number
   tasks: ShellWidgetProjectRow[]
 }
@@ -949,6 +980,20 @@ export interface ShellWorkspaceLists {
   hidden?: true
   today: ShellWidgetSlice
   inbox: ShellWidgetSlice
+}
+
+/** One workspace for Quick add presets (android-quick-add-presets D1). Locked: id only, no name. */
+export interface ShellWidgetWorkspace {
+  id: string
+  name?: string
+  default?: boolean
+}
+
+/** One label for Quick add presets (android-quick-add-presets D1). Locked: id only, no name. */
+export interface ShellWidgetLabel {
+  id: string
+  name?: string
+  workspaceId?: string
 }
 
 /** The app icon badge (ios-app-icon-badge D1): the count of each of the next 7 days for this device's Count setting; no counts clears the badge. */
@@ -979,6 +1024,8 @@ export interface ShellWidgetData {
   /** The saved list views the Project widget may show instead of a project (widget-saved-view), in the sidebar's order, each in its own order; a tap opens /views/<id>. Absent from an older web app. */
   views?: ShellWidgetProject[]
   workspaceLists?: ShellWorkspaceLists[]
+  workspaces?: ShellWidgetWorkspace[]
+  labels?: ShellWidgetLabel[]
   /** The account shows deadlines as dates (deadline-dates D1); absent when off. */
   deadlineDates?: true
   badge?: ShellWidgetBadge
@@ -1023,6 +1070,7 @@ export interface ChannelIntents {
   "sync": { args: undefined; data: ShellIntentResult }
   "task": { args: ShellTaskIntent; data: ShellIntentResult }
   "undo": { args: ShellUndo; data: ShellIntentResult }
+  "quick-add-preset": { args: ShellQuickAddPresetRequest; data: ShellQuickAddPresetDraft }
   "quick-add": { args: ShellQuickAdd; data: ShellIntentResult }
   "shortcut": { args: ShellShortcut; data: ShellIntentResult }
 }
@@ -1071,6 +1119,8 @@ export const SINCE = {
   ShellUndo: 1,
   ShellRowAction: 1,
   ShellRowFact: 1,
+  ShellSwipeAction: 5,
+  ShellSwipeSide: 5,
   ShellRowView: 1,
   ShellRowFold: 1,
   ShellListSection: 1,
@@ -1093,6 +1143,8 @@ export const SINCE = {
   ShellFoundTask: 1,
   ShellFound: 1,
   ShellListRef: 1,
+  ShellQuickAddPresetRequest: 5,
+  ShellQuickAddPresetDraft: 5,
   ShellQuickAddRange: 1,
   ShellQuickAddLine: 1,
   ShellQuickAddSpan: 1,
@@ -1165,6 +1217,8 @@ export const SINCE = {
   ShellWidgetProject: 0,
   ShellWidgetSlice: 4,
   ShellWorkspaceLists: 4,
+  ShellWidgetWorkspace: 5,
+  ShellWidgetLabel: 5,
   ShellWidgetBadge: 0,
   ShellWidgetAction: 0,
   ShellWidgetData: 0,

@@ -74,6 +74,8 @@ export class Engine {
   plain: Map<string, string | null>
   /** Ids given to new lines, by file and by the line's text and occurrence (engine.go freshLines). */
   freshLines = new Map<string, Map<string, string>>()
+  /** Tasks a whole vault found by the [opentodo:: <link>] of a line sent with Send line (engine.go sent). */
+  sent = new Set<string>()
   /** A whole vault's reading of Obsidian's settings, and the note each line was found in this run (whole.ts). */
   whole: WholeConfig | null = null
   wholePlaced: Map<string, string> | null = null

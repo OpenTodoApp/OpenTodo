@@ -8,7 +8,8 @@ import type { ProjectNode, ProjectTree } from '../../lib/projects'
 import type { Label, View, Workspace } from '../../lib/types'
 import { ALL_WORKSPACES, workspaceLabel } from '../../lib/workspaces'
 import { BUILTIN_VIEW_ICON, builtinViewName } from '../builtinViews'
-import { routePath, type Route } from '../router'
+import { CALENDAR_VIEWS } from '../combinedViews'
+import { parseRoute, routePath, type Route } from '../router'
 import { openTasksLabel } from '../useSidebarCounts'
 import { workspaceSwitchPath } from '../workspaceNav'
 import { hueHex } from './listParts'
@@ -117,15 +118,18 @@ function favouriteEntry(f: Favourite, i: SidebarInput): ShellSidebarEntry | null
 
 export function sidebarView(i: SidebarInput): ShellSidebarView {
   const destinations = i.primary.map(destination)
+  const combined = i.workspaces?.all
   const menu = [
     entry('projects', routePath({ view: 'projects' } as Route), t('All projects'), { icon: 'folder' }),
     entry('labels', routePath({ view: 'labels' } as Route), t('All labels'), { icon: 'tag' }),
     entry('settings', routePath({ view: 'settings' } as Route), t('Settings'), { icon: 'settings' }),
-  ]
+  ].filter((e) => !combined || e.id === 'settings')
   if (i.locked) return { destinations, groups: [], menu, locked: true, ...syncStatus(i.sync) }
   const groups: ShellSidebarGroup[] = []
   const ws = i.workspaces && workspaceGroup(i.workspaces)
   if (ws) groups.push(ws)
+  const active = destinations.find((e) => e.route === i.route || (e.id === 'calendar' && CALENDAR_VIEWS.has(parseRoute(i.route).view)))?.route
+  if (combined) return { destinations, groups, menu, ...(active ? { selected: active } : {}), ...syncStatus(i.sync) }
   if (i.more.length) groups.push({ id: 'more', title: t('More'), folded: !i.open.more, entries: i.more.map(destination) })
   const favs = i.favourites.map((f) => favouriteEntry(f, i)).filter((e): e is ShellSidebarEntry => e !== null)
   if (favs.length) groups.push({ id: 'favourites', title: t('Favourites'), entries: favs })
@@ -136,7 +140,6 @@ export function sidebarView(i: SidebarInput): ShellSidebarView {
   if (i.views.length) groups.push({ id: 'filters', title: t('Views'), folded: !i.open.filters,
     entries: i.views.slice(0, MAX_ENTRIES).map((v) => { const c = i.viewCounts.get(v.id); return entry(`view:${v.id}`, routePath({ view: 'view', id: v.id } as Route), v.name,
       { icon: 'filter', hue: v.color ? hueHex(v.color) : undefined, count: c?.ok ? c.count : undefined }) }) })
-  const all = [...destinations, ...groups.flatMap((g) => g.entries)]
-  const selected = all.find((e) => e.route === i.route)?.route
+  const selected = active ?? groups.flatMap((g) => g.entries).find((e) => e.route === i.route)?.route
   return { destinations, groups, menu, ...(selected ? { selected } : {}), ...syncStatus(i.sync) }
 }

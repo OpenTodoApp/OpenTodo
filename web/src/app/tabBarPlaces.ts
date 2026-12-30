@@ -3,12 +3,14 @@
 // touch tablet's rail, the drawer and the native frame read the bar through here.
 import { useMemo } from 'react'
 import type { IconName } from '../ui'
+import { orderDestinations } from '../lib/appearance'
 import { useFeatures } from '../lib/features'
 import { t } from '../lib/i18n'
-import { useProjects, useUserPrefsRow } from '../lib/localData'
+import { useProjects, useUserPrefsRow, useWorkspaceState } from '../lib/localData'
 import { visibleProjects } from '../lib/projects'
 import { readCalendarMode } from '../lib/calendarMode'
-import { tabBarPlaces, type PlaceContext, type TabPlace } from '../lib/tabBar'
+import { placeAvailable, tabBarPlaces, type PlaceContext, type TabPlace } from '../lib/tabBar'
+import { CALENDAR_VIEWS, COMBINED_PLACES } from './combinedViews'
 import { useViews } from './useViews'
 import { projectsTabRoute, type Route } from './router'
 
@@ -31,9 +33,6 @@ const BUILTIN: Record<string, { label: () => string; icon: IconName }> = {
   habits: { label: () => t('Habits'), icon: 'leaf' },
   nearby: { label: () => t('Nearby', { context: 'tasks' }), icon: 'locate-fixed' },
 }
-
-/** The views of the calendar's modes: Calendar is current in each of them. */
-const CALENDAR_VIEWS = new Set<Route['view']>(['day', 'week', 'month', 'quarter', 'plan'])
 
 /** What the places can be now: features, saved views and the projects the sidebar shows. */
 export function usePlaceContext(): PlaceContext & { viewNames: ReadonlyMap<string, string>; projectNames: ReadonlyMap<string, string> } {
@@ -65,21 +64,30 @@ export function describePlace(id: TabPlace, names: { viewNames: ReadonlyMap<stri
   return { id, label: b.label(), icon: b.icon }
 }
 
-/** The bar's four places, as the person chose them or the default (tab-bar-places D3). */
+/** The combined sidebar's places in All workspaces, otherwise the person's four places. */
 export function useTabBarPlaces(): BarPlace[] {
   const row = useUserPrefsRow()
   const ctx = usePlaceContext()
-  return useMemo(() => tabBarPlaces(row, ctx).map((id) => describePlace(id, ctx)), [row, ctx])
+  const all = useWorkspaceState().all
+  return useMemo(() => {
+    const ids = all
+      ? orderDestinations(COMBINED_PLACES, row?.sidebar_order).filter((id) => placeAvailable(id, ctx))
+      : tabBarPlaces(row, ctx)
+    return ids.map((id) => describePlace(id, ctx))
+  }, [row, ctx, all])
 }
 
 /** Where a place goes: Calendar in its last mode, Projects to the project last shown (app-shell "Phone navigation"). */
-export function placeRoute(id: string): Route | null {
+export function placeRoute(id: string, projects: ReturnType<typeof useProjects>): Route | null {
   if (id.startsWith('view:')) return { view: 'view', id: id.slice(5) }
   if (id.startsWith('project:')) return { view: 'project', id: id.slice(8) }
   switch (id) {
     case 'inbox': case 'today': case 'upcoming': case 'anytime': case 'notes': case 'habits': case 'nearby': return { view: id } as Route
     case 'calendar': return { view: readCalendarMode() } as Route
-    case 'projects': return projectsTabRoute()
+    case 'projects': {
+      const last = projectsTabRoute()
+      return last.view === 'project' && !projects.some((p) => p.id === last.id && !p.archived) ? { view: 'projects' } : last
+    }
     default: return null
   }
 }
