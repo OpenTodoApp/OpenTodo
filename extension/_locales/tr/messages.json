@@ -135,7 +135,7 @@
     "description": "Link from the popup to the options page."
   },
   "popupOpenCapture": {
-    "message": "Yakalama ekranını aç",
+    "message": "OpenTodo’da gözden geçir",
     "description": "Button that opens the server’s capture screen instead."
   },
   "popupSaving": {
@@ -185,12 +185,12 @@
     "description": "Options page heading of the save modes."
   },
   "modeCapture": {
-    "message": "Yakalama ekranı",
-    "description": "The Capture screen mode."
+    "message": "OpenTodo’da gözden geçir",
+    "description": "The Review in OpenTodo mode (opens the server’s capture screen)."
   },
   "modeCaptureHelp": {
-    "message": "Kaydet, görevi kontrol edip kaydettiğiniz sunucunuzun yakalama ekranını açar. Uzantı belirteç tutmaz ve kendisi hiçbir şey göndermez.",
-    "description": "What the Capture screen mode does."
+    "message": "Kaydet, görevi kontrol edip kaydettiğiniz sunucunuzdaki OpenTodo’yu açar. Uzantı belirteç tutmaz ve kendisi hiçbir şey göndermez.",
+    "description": "What the Review in OpenTodo mode does."
   },
   "modeQuick": {
     "message": "Hızlı kaydetme",

@@ -9,6 +9,7 @@ web/src/app/LabelsView.tsx: Alt+↓
 web/src/app/TriageBar.tsx: Enter
 # Settings → About (welcome-note): proper names shown as link labels.
 web/src/app/AboutSection.tsx: open-todo.app
+web/src/app/DemoWebsiteLink.tsx: open-todo.app
 web/src/app/AboutSection.tsx: GitHub
 # Settings → Integrations → Issues (issue-import): provider names and a sample path.
 web/src/app/IssueEditor.tsx: GitHub

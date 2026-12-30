@@ -1,5 +1,5 @@
 import type { Decorator, Meta, StoryObj } from '@storybook/react-vite'
-import { DEMO_LIMIT_NOTICE, reloadBannerDismissed, setDemo } from '../lib/demo'
+import { DEMO_LIMIT_NOTICE, setDemo } from '../lib/demo'
 import { t } from '../lib/i18n'
 import { DemoBanner } from './DemoBanner'
 import { withClock } from './stories/fixtures'
@@ -9,8 +9,6 @@ import { withClock } from './stories/fixtures'
 // write-limit notice takes the line's place. Recorded at 375 and 1280 px.
 const withDemo: Decorator = (Story) => {
   setDemo({ token: '', sandboxHours: { idle: 2, max: 24 }, resetsAt: 0 })
-  try { sessionStorage.removeItem('opentodo.demoBannerDismissed') } catch { /* storage may be unavailable */ }
-  reloadBannerDismissed()
   return <Story />
 }
 const meta: Meta = { title: 'Screens/Demo banner', decorators: [withDemo, withClock] }
