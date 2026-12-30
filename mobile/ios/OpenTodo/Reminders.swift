@@ -69,6 +69,12 @@ final class Reminders {
     }
 
     func registerCategory() {
+        UNUserNotificationCenter.current().setNotificationCategories([Self.category()])
+    }
+
+    /// The reminders' category: Done, Snooze and Dismiss, which a paired Apple Watch shows on the
+    /// mirrored notification too (watch-companion-ios 2.3).
+    static func category() -> UNNotificationCategory {
         // Background actions (ios-notification-actions-background D1): the app hands each to a
         // hidden run of the web app, which performs it, so nothing comes to the front. They need
         // the phone unlocked: nobody changes tasks from a locked phone, and the run can read the
@@ -76,8 +82,7 @@ final class Reminders {
         let done = UNNotificationAction(identifier: "done", title: String(localized: "Done"), options: [.authenticationRequired])
         let snooze = UNNotificationAction(identifier: "snooze", title: String(localized: "Snooze 10 min"), options: [.authenticationRequired])
         let dismiss = UNNotificationAction(identifier: "dismiss", title: String(localized: "Dismiss"), options: [.authenticationRequired])
-        let category = UNNotificationCategory(identifier: Self.categoryIdentifier, actions: [done, snooze, dismiss], intentIdentifiers: [])
-        UNUserNotificationCenter.current().setNotificationCategories([category])
+        return UNNotificationCategory(identifier: categoryIdentifier, actions: [done, snooze, dismiss], intentIdentifiers: [])
     }
 
     /// The hand-over in progress. The screen and a background run each have a web view and

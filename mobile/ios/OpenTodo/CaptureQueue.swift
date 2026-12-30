@@ -1,6 +1,6 @@
 import Foundation
 
-/// The lines added with Siri or a Shortcut that wait for the web app to make them tasks
+/// The lines added with Siri, a Shortcut or the Apple Watch that wait for the web app to make them tasks
 /// (OpenSpec change apple-shortcuts, D1). The shell only keeps them: the web app reads the
 /// queue through the bridge (`readCaptures`), creates each task under the capture's id and
 /// acknowledges it. The file can be used on a locked phone once it was unlocked after a
@@ -20,11 +20,15 @@ enum CaptureQueue {
         case unreadable
     }
 
-    /// Adds a line, trimmed and cut at `maxText`.
-    static func add(_ text: String, source: ShellCaptureSource, now: Date = Date()) -> Added {
+    /// Adds a line, trimmed and cut at `maxText`. `id`: the capture's own UUID (a watch request's),
+    /// so the same line sent twice waits once, and the web app makes one task of it even after
+    /// the first was filed (the capture's id is the task's id).
+    static func add(_ text: String, source: ShellCaptureSource, id: String? = nil, now: Date = Date()) -> Added {
         guard var list = load() else { return .unreadable }
+        let id = id.flatMap { UUID(uuidString: $0) }.map { $0.uuidString.lowercased() } ?? UUID().uuidString.lowercased()
+        if list.contains(where: { $0.id == id }) { return .added(id: id) }
         guard list.count < maxEntries else { return .full }
-        let capture = ShellCapture(id: UUID().uuidString.lowercased(), text: line(text),
+        let capture = ShellCapture(id: id, text: line(text),
                                    createdAt: Int(now.timeIntervalSince1970 * 1000), source: source)
         list.append(capture)
         return save(list) ? .added(id: capture.id) : .unreadable

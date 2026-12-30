@@ -52,18 +52,29 @@ final class WatchStore: NSObject, ObservableObject, WCSessionDelegate {
         send(.add(line))
     }
 
-    /// While the phone is reachable a message, answered at once; otherwise a transfer the phone
-    /// takes when it next runs (D1, D2: the same id, so it is applied once).
+    /// Requests made before the session was active: sent once it is.
+    private var waiting: [WatchRequest] = []
+
+    /// While the phone is reachable a message the phone answers; otherwise, or when it answers
+    /// that nothing was applied, or not at all, a transfer the phone takes when it next runs
+    /// (D1, D2: the same id, so it is applied once). A message sent without asking for an answer
+    /// reached no method of the phone and was lost (#3966).
     private func send(_ request: WatchRequest) {
         let session = WCSession.default
-        guard session.activationState == .activated else { return }
-        if session.isReachable {
-            session.sendMessage(request.dictionary(), replyHandler: nil) { _ in
-                session.transferUserInfo(request.dictionary())
-            }
-        } else {
-            session.transferUserInfo(request.dictionary())
+        guard session.activationState == .activated else {
+            waiting.append(request)
+            return
         }
+        let payload = request.dictionary()
+        guard session.isReachable else {
+            session.transferUserInfo(payload)
+            return
+        }
+        session.sendMessage(payload, replyHandler: { reply in
+            if reply["ok"] as? Bool != true { session.transferUserInfo(payload) }
+        }, errorHandler: { _ in
+            session.transferUserInfo(payload)
+        })
     }
 
     private func received(_ context: WatchContext) {
@@ -74,7 +85,13 @@ final class WatchStore: NSObject, ObservableObject, WCSessionDelegate {
 
     nonisolated func session(_ session: WCSession, activationDidCompleteWith state: WCSessionActivationState, error: Error?) {
         let context = WatchContext(session.receivedApplicationContext)
-        Task { @MainActor in if let context { self.received(context) } }
+        Task { @MainActor in
+            if let context { self.received(context) }
+            guard state == .activated else { return }
+            let requests = self.waiting
+            self.waiting = []
+            for request in requests { self.send(request) }
+        }
     }
 
     nonisolated func session(_ session: WCSession, didReceiveApplicationContext applicationContext: [String: Any]) {
