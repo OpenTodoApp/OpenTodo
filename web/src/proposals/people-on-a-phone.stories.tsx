@@ -148,7 +148,7 @@ function OrbitRings({ ring: start = '' }: { ring?: RingId | '' }) {
           const free = 2 * Math.PI - 2 * gap
           return (
             <div key={id} className={ring && ring !== id ? 'opacity-35' : ''}>
-              <button type="button" aria-pressed={ring === id} onClick={() => setRing(ring === id ? '' : id)} className={`absolute start-1/2 z-10 -translate-1/2 rounded-control bg-canvas px-1.5 text-hint whitespace-nowrap ${ring === id ? 'font-semibold text-accent' : 'text-muted'}`} style={{ top: px(179 + r), minHeight: 0 }}>{RING_LABEL[id]()}</button>
+              <button type="button" aria-pressed={ring === id} onClick={() => setRing(ring === id ? '' : id)} className={`absolute start-1/2 z-1 -translate-1/2 rounded-control bg-canvas px-1.5 text-hint whitespace-nowrap ${ring === id ? 'font-semibold text-accent' : 'text-muted'}`} style={{ top: px(179 + r), minHeight: 0 }}>{RING_LABEL[id]()}</button>
               {slots.map((a, i) => {
                 const angle = Math.PI / 2 + gap + ((i + (k % 2 ? 0.35 : 0.5)) / slots.length) * free
                 const out = r + (a && a.away > 1 ? 4 : 0)
