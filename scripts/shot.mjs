@@ -54,6 +54,7 @@ const targets = wanted.map((w) => {
   const [name, overlay] = w.split(':')
   const screen = all.find((s) => s.name === name)
   if (!screen) throw new Error(`Unknown screen "${name}" (make shots LIST=1 lists them)`)
+  if (screen.path.includes('undefined')) throw new Error(`The preview's sample account has nothing for "${name}": the screen check shows it (make layout-check)`)
   if (overlay && !OVERLAYS[overlay]) throw new Error(`Unknown overlay "${overlay}"`)
   return { file: overlay ? `${name}-${overlay}` : name, screen, overlay }
 })
@@ -75,7 +76,9 @@ for (const width of widths) for (const theme of themes) {
     const file = join(OUT, `${t.file}${process.env.FRAMED ? '-framed' : ''}${bgPicture ? `-bg-${bgPicture.mode}` : ''}-${width}-${theme}.png`)
     try {
       await openScreen(p, state.base + t.screen.path)
-      await (t.screen.ready ? t.screen.ready(p) : p.waitForLoadState('networkidle'))
+      // The ready conditions are the screen check's, written for its own account (ux-audit/seed.mjs):
+      // on the sample account a row they wait for may not exist, so they get a few seconds and no more.
+      await Promise.race([t.screen.ready ? t.screen.ready(p).catch(() => {}) : p.waitForLoadState('networkidle'), p.waitForTimeout(5000)])
       // A project layout (Board, Timeline, Calendar, Columns) is chosen on the page, as the layout check does.
       if (t.screen.layout) { await chooseLayout(p, t.screen.layout); await p.waitForTimeout(300) }
       if (t.overlay) {

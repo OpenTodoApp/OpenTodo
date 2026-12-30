@@ -159,18 +159,8 @@ layout-check: build
 safe-area-check: build
 	node scripts/e2e-safe-area.mjs safe-area-report
 
-## See the app (ui-workbench): a seeded server on http://127.0.0.1:8090 (PREVIEW_PORT)
-## that keeps running; sign in as ada@example.com. `make shots` photographs its screens:
-## SCREENS=today,inbox:task-detail,/settings/you WIDTHS=1280,390 THEMES=light,dark, into
-## shots/; LIST=1 names the screens. Needs Playwright with Chromium.
-preview: build
-	node scripts/preview.mjs
-
-shots:
-	node scripts/shot.mjs
-
-## See the app (ui-workbench): a seeded server on http://127.0.0.1:8090 (PREVIEW_PORT)
-## that keeps running; sign in as ada@example.com. `make shots` photographs its screens:
+## See the app (ui-workbench): the sample account (cmd/sampleseed) on a server on http://127.0.0.1:8090 (PREVIEW_PORT)
+## that keeps running; sign in as alex@example.com. `make shots` photographs its screens:
 ## SCREENS=today,inbox:task-detail,/settings/you WIDTHS=1280,390 THEMES=light,dark, into
 ## shots/; LIST=1 names the screens. Needs Playwright with Chromium.
 preview: build
