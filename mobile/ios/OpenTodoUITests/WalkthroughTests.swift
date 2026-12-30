@@ -5,7 +5,8 @@ import XCTest
 /// completing, swiping, dragging, search, the calendar and Settings. Each step leaves a
 /// named screenshot in the result bundle and runs the system's accessibility audit; what
 /// the audit finds and every step that could not be reached are printed as
-/// `walkthrough audit:` and `walkthrough note:` lines. It reports and never fails:
+/// `walkthrough audit:` and `walkthrough note:` lines. Past sign-in it looks for elements in the
+/// whole app, as the screens there may be native. It reports and never fails:
 /// scripts/ios-walkthrough.sh starts the server, seeds it and turns the result into PNGs.
 /// Without OPENTODO_WALKTHROUGH_URL (as in `make ios`) it is skipped.
 final class WalkthroughTests: XCTestCase {
@@ -56,8 +57,10 @@ final class WalkthroughTests: XCTestCase {
         step("sign-in-keyboard", audit: false)
         tap("Sign in")
 
-        guard web.buttons["Today"].waitForExistence(timeout: 40) else { step("sign-in-failed"); return note("no tab bar after signing in") }
-        if web.buttons["Skip all"].waitForExistence(timeout: 8) {
+        // After signing in the screens may be native (the frame's tab bar, native lists) or the
+        // web app's, so from here on everything is looked for in the whole app.
+        guard wait(for: "Today", timeout: 40) else { step("sign-in-failed"); return note("no tab bar after signing in") }
+        if wait(for: "Skip all", timeout: 8) {
             step("start-guide")
             tap("Skip all")
         }
@@ -68,9 +71,17 @@ final class WalkthroughTests: XCTestCase {
         tap("Upcoming"); step("upcoming")
         tap("Open menu"); step("menu")
         tap("Home renovation", prefix: true); step("project")
-        tap("Get three quotes for the kitchen", prefix: true); step("task")
-        web.swipeUp(); step("task-scrolled")
-        tap("Back to the list"); step("task-back")
+        tap("Get three quotes for the kitchen", prefix: true)
+        // The native quick sheet comes first where the app has it; its Open details is the task page.
+        if wait(for: "Open details", timeout: 3) {
+            step("quick-sheet")
+            tap("Open details")
+        }
+        step("task")
+        app.swipeUp(); step("task-scrolled")
+        let back = app.buttons["task-page-back"]
+        if back.exists && back.isHittable { back.tap() } else { tap("Back to the list") }
+        step("task-back")
 
         // Quick add with the keyboard.
         tap("Today")
@@ -85,13 +96,24 @@ final class WalkthroughTests: XCTestCase {
 
         // Completing, swiping and dragging rows on Today.
         tap("Today")
-        tap("Complete Pay the electricity bill"); step("completed")
+        // The web row has a Complete button; a native row is one element whose circle sits at its left edge.
+        if tap("Complete Pay the electricity bill", timeout: 2) { step("completed") }
+        else if let row = find("Pay the electricity bill", prefix: true) {
+            // The circle's centre is 18 pt from the screen's edge (the card's inset plus its own).
+            row.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0.5)).withOffset(CGVector(dx: 18 - row.frame.minX, dy: 0)).tap()
+            step("completed")
+            // A tap that missed the circle opens the quick sheet: close it before going on.
+            if find("Open details") != nil { dismiss() }
+        } else { note("no row Pay the electricity bill") }
         if let row = find("Water the plants", prefix: true) { row.swipeRight(); step("swipe-right") } else { note("no row Water the plants") }
         if let row = find("Book the movers", prefix: true) { row.swipeLeft(); step("swipe-left") ; dismiss() } else { note("no row Book the movers") }
         if let from = find("Renew passport", prefix: true), let to = find("Get three quotes for the kitchen", prefix: true) {
             from.press(forDuration: 0.8, thenDragTo: to)
             step("drag")
         } else { note("no rows to drag") }
+        // A drag that ends on the add button opens quick add, a swipe's action opens a sheet:
+        // close what is open before going on.
+        if app.keyboards.count > 0 || find("Close") != nil { dismiss() }
 
         // Search, the calendar and Settings.
         tap("Today")
@@ -106,7 +128,7 @@ final class WalkthroughTests: XCTestCase {
         tap("Open menu")
         tap("Ada", prefix: true); step("account-menu")
         tap("Settings"); step("settings")
-        web.swipeUp(); step("settings-scrolled")
+        app.swipeUp(); step("settings-scrolled")
     }
 
     // MARK: - Steps
@@ -154,16 +176,32 @@ final class WalkthroughTests: XCTestCase {
         print("walkthrough note: after \(current) · \(message)")
     }
 
-    // MARK: - The web app's elements, by their accessible names
+    // MARK: - Elements, native or in the web view, by their accessible names
 
-    /// The first hittable button, link or other element with this name.
+    /// The first hittable button, link or other element with this name, anywhere in the app.
+    /// A native tab says its count after a comma ("Inbox, 2 tasks"), so that counts as the name.
     private func find(_ label: String, prefix: Bool = false) -> XCUIElement? {
-        let web = app.webViews.firstMatch
-        let predicate = NSPredicate(format: prefix ? "label BEGINSWITH %@" : "label == %@", label)
-        for query in [web.buttons, web.links, web.descendants(matching: .any)] {
-            if let element = query.matching(predicate).allElementsBoundByIndex.first(where: { $0.isHittable }) { return element }
+        let predicate = prefix ? NSPredicate(format: "label BEGINSWITH %@", label)
+            : NSPredicate(format: "label == %@ OR label BEGINSWITH %@", label, label + ", ")
+        for query in [app.buttons, app.links, app.descendants(matching: .any)] {
+            // isHittable fails the test on an element with no frame (a tab still laying out), so
+            // only elements with a frame on the screen are asked.
+            let screen = app.frame
+            if let element = query.matching(predicate).allElementsBoundByIndex.first(where: {
+                !$0.frame.isEmpty && screen.intersects($0.frame) && $0.isHittable
+            }) { return element }
         }
         return nil
+    }
+
+    /// Whether an element with this name appears within the timeout.
+    private func wait(for label: String, timeout: TimeInterval) -> Bool {
+        let deadline = Date().addingTimeInterval(timeout)
+        repeat {
+            if find(label) != nil { return true }
+            Thread.sleep(forTimeInterval: 0.5)
+        } while Date() < deadline
+        return false
     }
 
     @discardableResult
