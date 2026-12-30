@@ -2037,6 +2037,9 @@
   "Also at": [
     "web/src/app/habits/HabitForm.tsx"
   ],
+  "Also for reminders set on another device while the app is closed.": [
+    "web/src/lib/settingsCopy.ts"
+  ],
   "Also here: {names}": [
     "web/src/app/notePresenceView.tsx"
   ],
@@ -2371,6 +2374,9 @@
   ],
   "Apple Reminders (JSON from the Shortcut)": [
     "web/src/app/ImportScreen.tsx"
+  ],
+  "Apple could not register this iPhone. Try again later.": [
+    "web/src/app/ShellNotifications.tsx"
   ],
   "Application (client) ID": [
     "web/src/app/CalendarSyncDialogs.tsx"
@@ -5983,6 +5989,9 @@
   ],
   "Deliver it yourself; nothing is emailed. It works once until {instant}. API tokens keep working after a reset; deactivate the account instead if it may be compromised.": [
     "web/src/app/UsersPanel.tsx"
+  ],
+  "Deliver on time": [
+    "web/src/lib/settingsCopy.ts"
   ],
   "Delivery channel added": [
     "web/src/app/auditFormat.ts"
@@ -21963,6 +21972,9 @@
   "The server could not be reached; try again when you are online.": [
     "web/src/app/ProjectInvitePolicyPanel.tsx"
   ],
+  "The server could not reach the relay. Try again later.": [
+    "web/src/app/ShellNotifications.tsx"
+  ],
   "The server could not read the request: {detail}": [
     "web/src/lib/i18n/errors.ts"
   ],
@@ -23772,6 +23784,7 @@
   ],
   "Too many attempts. Try again later.": [
     "web/src/app/PasswordSection.tsx",
+    "web/src/app/ShellNotifications.tsx",
     "web/src/lib/i18n/errors.ts"
   ],
   "Too many attempts. Wait a minute and try again.": [
@@ -26283,6 +26296,9 @@
   ],
   "Your server switch “AI may change tasks” is off.": [
     "web/src/app/AiAccessLine.tsx"
+  ],
+  "Your server's owner has turned this off.": [
+    "web/src/app/ShellNotifications.tsx"
   ],
   "Your server’s owner added this app. It receives the answer at {host}.": [
     "web/src/app/OAuthConsent.tsx"

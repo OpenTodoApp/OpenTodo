@@ -1,0 +1,44 @@
+{
+  "description": "Reminders on time through the push relay (ios-push-relay D9): a shell that lists apple-push answers applePushRegister() (the visible app only) with the JSON text of registration or of {\"error\": one of errors}, applePushRenew() with the JSON text of renewal, which never carries the due token, or of an error, and applePushState() with the JSON text of one of states; applePushForget() takes nothing and answers nothing.",
+  "capability": "apple-push",
+  "methods": [
+    "applePushRegister",
+    "applePushRenew",
+    "applePushState",
+    "applePushForget"
+  ],
+  "registration": {
+    "token": "0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d",
+    "environment": "production",
+    "dueToken": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+  },
+  "renewal": {
+    "token": "0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d0a1b2c3d",
+    "environment": "production"
+  },
+  "errors": [
+    "denied",
+    "unavailable",
+    "failed"
+  ],
+  "states": [
+    {
+      "available": false,
+      "authorized": false,
+      "registered": false,
+      "tokenChanged": false
+    },
+    {
+      "available": true,
+      "authorized": true,
+      "registered": true,
+      "tokenChanged": false
+    },
+    {
+      "available": true,
+      "authorized": true,
+      "registered": true,
+      "tokenChanged": true
+    }
+  ]
+}

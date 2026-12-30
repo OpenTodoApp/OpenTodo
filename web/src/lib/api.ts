@@ -433,6 +433,11 @@ export const api = {
   pushSubscribe: (body: { deviceId: string; endpoint: string; keys: { p256dh: string; auth: string }; includeContent: boolean; notify?: PushNotify }) =>
     request<{ subscription: PushSubscriptionStatus }>('POST', '/api/v1/push/subscriptions', body),
   pushUnsubscribe: (id: string) => request<void>('DELETE', `/api/v1/push/subscriptions/${encodeURIComponent(id)}`),
+  // The iPhone app's registration with the push relay (OpenSpec change ios-push-relay); without dueToken it renews.
+  applePushRegister: (body: { deviceId: string; token: string; environment: string; dueToken?: string; includeContent: boolean }) =>
+    request<{ registration: { id: string } }>('POST', '/api/v1/push/apple', body),
+  applePushSchedule: (id: string, body: { cursor: number; until: number }) => request<{ renew: boolean }>('PUT', `/api/v1/push/apple/${encodeURIComponent(id)}/schedule`, body),
+  applePushRemove: (id: string) => request<void>('DELETE', `/api/v1/push/apple/${encodeURIComponent(id)}`),
   pushTest: (deviceId: string) => request<PushTestResponse>('POST', '/api/v1/push/test', { deviceId }),
   // In-app notifications (task-assignment): server-side account data, cached locally.
   listNotifications: () => request<{ notifications: AppNotification[]; unread: number }>('GET', '/api/v1/notifications'),

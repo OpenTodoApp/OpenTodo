@@ -28,15 +28,13 @@ describe('the owner\'s opt-in to iPhone push', () => {
   it('is off until turned on, and names the relay only then', async () => {
     serve()
     const r = await render(<IphonePushCard isOwner />)
-    const toggle = await waitFor(() => {
-      const el = r.container.querySelector<HTMLElement>('[role="switch"]')
-      if (!el) throw new Error('no switch yet')
-      return el
-    })
+    const find = () => r.container.querySelector<HTMLElement>('[role="switch"]')
+    await waitFor(() => !!find())
+    const toggle = find()!
     expect(toggle.getAttribute('aria-checked')).toBe('false')
     expect(r.container.querySelector('[data-relay-address]')).toBeNull()
     await click(toggle)
-    await waitFor(() => expect(r.container.querySelector('[data-relay-address]')?.textContent).toBe('https://push.open-todo.app'))
+    await waitFor(() => r.container.querySelector('[data-relay-address]')?.textContent === 'https://push.open-todo.app')
     expect(calls).toEqual([{ k: `GET ${PATH}`, body: undefined }, { k: `PUT ${PATH}`, body: '{"enabled":true}' }])
   })
 
@@ -50,7 +48,6 @@ describe('the owner\'s opt-in to iPhone push', () => {
   it('is absent on a server without the setting', async () => {
     serve(404)
     const r = await render(<IphonePushCard isOwner />)
-    await waitFor(() => expect(r.container.querySelector('[data-testid="iphone-push"]')).toBeNull())
-    expect(calls).toHaveLength(1)
+    await waitFor(() => calls.length === 1 && !r.container.querySelector('[data-testid="iphone-push"]'))
   })
 })

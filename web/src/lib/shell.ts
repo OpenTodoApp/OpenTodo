@@ -9,7 +9,7 @@ import { platform } from './platform'
 import type { ShellCapability, ShellCapture, ShellFocus, ShellGeofencePayload, ShellHaptic, ShellLocationPermission, ShellPermission, ShellPlace, ShellQuickAddRequest, ShellQuickAddState, ShellReminder, ShellReminderWithdrawal, ShellSystemBars, ShellWidgetData, ShellWidgetSlice } from '../generated/bridge'
 
 // The payload types come from the bridge contract (mobile/contract/schema, bridge-contract D2).
-export type { ShellCapability, ShellCapture, ShellFocus, ShellGeofence, ShellGeofencePayload, ShellHaptic, ShellLocationPermission, ShellPermission, ShellPlace, ShellPushError, ShellPushState, ShellPushSubscription, ShellQuickAddRequest, ShellQuickAddState, ShellReminder, ShellReminderWithdrawal, ShellSystemBars, ShellWidgetData } from '../generated/bridge'
+export type { ShellApplePushError, ShellApplePushRegistration, ShellApplePushState, ShellApplePushToken, ShellCapability, ShellCapture, ShellFocus, ShellGeofence, ShellGeofencePayload, ShellHaptic, ShellLocationPermission, ShellPermission, ShellPlace, ShellPushError, ShellPushState, ShellPushSubscription, ShellQuickAddRequest, ShellQuickAddState, ShellReminder, ShellReminderWithdrawal, ShellSystemBars, ShellWidgetData } from '../generated/bridge'
 
 /** What a widget row may carry besides its own fields: its deadline and subtask progress. */
 export type ShellWidgetDetails = Pick<import('../generated/bridge').ShellWidgetTodayRow, 'deadline' | 'subtasks'>
@@ -109,6 +109,17 @@ export interface OpenTodoShell {
   pushState?(): Promise<string> | string
   /** shell-push D5: unregisters from the UnifiedPush app and deletes the keys. */
   pushUnsubscribe?(): void
+  /**
+   * ios-push-relay D9: asks for notifications if needed, registers with Apple and mints the due
+   * token; answers a JSON `ShellApplePushRegistration` or `{"error": ShellApplePushError}`. The visible app only.
+   */
+  applePushRegister?(): Promise<string> | string
+  /** ios-push-relay D7: the phone's address again, a JSON `ShellApplePushToken` or an error, never the due token. */
+  applePushRenew?(): Promise<string> | string
+  /** ios-push-relay D9: a JSON `ShellApplePushState`. Asks the user nothing; works in a background run. */
+  applePushState?(): Promise<string> | string
+  /** ios-push-relay D7: deletes the due token. */
+  applePushForget?(): void
   /** focus-live-activity D1: the whole Focus session as a JSON `ShellFocus`; the shell replaces what it shows. */
   publishFocus?(json: string): void
   /**

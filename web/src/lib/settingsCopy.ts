@@ -444,6 +444,8 @@ export const SETTINGS_COPY = {
       shellOnTime: { label: msg('Ring on time'), description: msg('For phones that hold reminders back. Android lists them as alarms.') },
       // shell-push: the Android app as a push subscriber through the user's UnifiedPush app.
       shellPush: { label: msg('Deliver instantly through UnifiedPush') },
+      // ios-push-relay D9: the iPhone's own switch, offered while the owner's is on.
+      applePush: { label: msg('Deliver on time'), description: msg('Also for reminders set on another device while the app is closed.') },
     },
     notices: {
       noUnifiedPush: msg('Needs a UnifiedPush app such as ntfy'),
