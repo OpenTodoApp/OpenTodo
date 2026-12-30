@@ -545,7 +545,9 @@ async function pending(entity: Entity, mode: MigrationState['mode'], after: stri
       // served again changes nothing (D4).
       // A pending append is written once (append_taken): it stays as it is, and a
       // v1 value over it is refused once the re-seal finished (anyHeld).
-      const reseal = mode === 'encrypt' && WRITE_V2 && !row._e2ee?.v2?.[f] && !isDocField(entity, f) && !f.startsWith(APPEND_PREFIX)
+      // A note's text beside its document is the document's projection: it stays
+      // with the document, whose older updates change nothing (D4).
+      const reseal = mode === 'encrypt' && WRITE_V2 && !row._e2ee?.v2?.[f] && !isDocField(entity, f) && !f.startsWith(APPEND_PREFIX) && !(f === 'description' && row.notes_doc)
       if (row._e2ee?.wire?.[f] === target && !reseal) continue
       patch[f] = v
       // The re-seal of a value held as ciphertext goes just after it (MutateOptions.at).

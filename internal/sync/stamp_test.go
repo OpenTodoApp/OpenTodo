@@ -195,13 +195,14 @@ func TestV1RefusedForEncryptedAccount(t *testing.T) {
 	if err != nil || res.Applied != 1 || len(res.Rejected) != 1 || res.Rejected[0].ID != "f" {
 		t.Fatalf("import: %+v %v", res, err)
 	}
-	// A cleared field takes it, and so does a v1 value whose JSON escapes a letter, never.
+	// A cleared field counts as a value: old text over it would bring back what was deleted.
 	if _, err := s.Apply(ctx, "u", []Op{op("c2", "task", "t5", "title", `""`, 12, "A")}); err != nil {
 		t.Fatal(err)
 	}
-	if res, err := s.Apply(imp, "u", []Op{op("c3", "task", "t5", "title", v1, 13, "import")}); err != nil || res.Applied != 1 {
+	if res, err := s.Apply(imp, "u", []Op{op("c3", "task", "t5", "title", v1, 13, "import")}); err != nil || len(res.Rejected) != 1 {
 		t.Fatalf("import into a cleared field: %+v %v", res, err)
 	}
+	// So is a v1 value whose JSON escapes a letter.
 	escaped := `"\u0065nc:v1:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"`
 	if res, err := s.Apply(ctx, "u", []Op{op("c4", "task", "t1", "title", escaped, 14, "A")}); err != nil || len(res.Rejected) != 1 {
 		t.Fatalf("escaped v1: %+v %v", res, err)

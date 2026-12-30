@@ -369,6 +369,9 @@ describe('values held as v1 move to v2 (D5)', () => {
     // …and still applies to a field it never held.
     const fresh: Op = { id: 'fresh', entity: 'task', entityId: 't5', field: 'title', value: await encryptValue(key, 'task', 't5', 'title', 'New'), ts: t0 + 5000, device: 'W' }
     expect((await decryptIncoming([fresh])).ops.map((o) => o.id)).toEqual(['fresh'])
+    // …a cleared one included: old text over it would bring back what was deleted.
+    await mutate('task', 't1', { location: null })
+    expect((await decryptIncoming([{ ...(await v1('cleared')), ts: Date.now() + 60_000 }])).refused.map((r) => r.op)).toEqual(['cleared'])
     // Before the re-seal finished, only a value held as v2 refused it.
     await setMeta('e2ee.coveredFormat', 1)
     expect((await decryptIncoming([await v1('before')])).ops.map((o) => o.id)).toEqual(['before'])

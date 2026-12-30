@@ -54,8 +54,9 @@ func (b *applyBatch) outdatedV1(op Op, scope string) (bool, error) {
 		return true, nil
 	}
 	var one int
-	// A cleared field (null or "") has no value to put an older version over.
-	err := b.tx.QueryRowContext(b.ctx, `SELECT 1 FROM scope_fields WHERE scope_id = ? AND entity = ? AND entity_id = ? AND field = ? AND value NOT IN ('null', '""')`,
+	// A cleared field counts as a value too: old text written over it would
+	// bring back what was deleted.
+	err := b.tx.QueryRowContext(b.ctx, `SELECT 1 FROM scope_fields WHERE scope_id = ? AND entity = ? AND entity_id = ? AND field = ?`,
 		scope, op.Entity, op.EntityID, op.Field).Scan(&one)
 	if errors.Is(err, sql.ErrNoRows) {
 		return false, nil
@@ -68,11 +69,14 @@ func (b *applyBatch) outdatedV1(op Op, scope string) (bool, error) {
 // whether its stamp is valid or not; text that only starts with "enc:v2:", such
 // as a title someone typed, is plain text and not v2.
 func v2Stamp(op Op) (stamp int64, v2, ok bool) {
-	if !bytes.HasPrefix(op.Value, []byte(`"`+e2ee.PrefixV2)) || !e2ee.IsContentField(op.Entity, op.Field) {
+	// A JSON string that escapes a character is read in full, so that an escaped
+	// "enc:v2:" is not taken for text.
+	escaped := len(op.Value) > 0 && op.Value[0] == '"' && bytes.IndexByte(op.Value, '\\') >= 0
+	if (!escaped && !bytes.HasPrefix(op.Value, []byte(`"`+e2ee.PrefixV2))) || !e2ee.IsContentField(op.Entity, op.Field) {
 		return 0, false, false
 	}
 	var s string
-	if json.Unmarshal(op.Value, &s) != nil || !e2ee.IsEnvelope(s) {
+	if json.Unmarshal(op.Value, &s) != nil || !strings.HasPrefix(s, e2ee.PrefixV2) || !e2ee.IsEnvelope(s) {
 		return 0, false, false
 	}
 	stamp, ok = e2ee.Stamp(s)
