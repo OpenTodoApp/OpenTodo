@@ -41,10 +41,13 @@ export class ApiError extends Error {
   /** `message` is translated by code when the client knows it (app-localization D6). */
   /** The input field a 400 invalid_input names, when the server says (issue-connections). */
   readonly field?: string
-  constructor(public status: number, public code: string, message: string, field?: string) {
+  /** A stale_ciphertext refusal's current timestamp of the field (e2ee-rollback D3): seal again after it. */
+  readonly currentTs?: number
+  constructor(public status: number, public code: string, message: string, field?: string, currentTs?: number) {
     super(errorMessage(code, message))
     this.serverMessage = message
     this.field = field
+    this.currentTs = currentTs
   }
 }
 
@@ -290,8 +293,8 @@ async function parse<T>(res: Response): Promise<T> {
     return {}
   })
   if (!res.ok) {
-    const err = (data as { error?: { code: string; message: string; field?: string } }).error
-    throw new ApiError(res.status, err?.code ?? 'error', err?.message ?? res.statusText, err?.field)
+    const err = (data as { error?: { code: string; message: string; field?: string; currentTs?: number } }).error
+    throw new ApiError(res.status, err?.code ?? 'error', err?.message ?? res.statusText, err?.field, typeof err?.currentTs === 'number' ? err.currentTs : undefined)
   }
   return data as T
 }

@@ -53,6 +53,13 @@ func IsEnvelopeOp(op Op) bool {
 	return json.Unmarshal(op.Value, &s) == nil && e2ee.IsCiphertext(s)
 }
 
+// StampOf returns the stamp of op's value when it is a well-formed v2 envelope
+// of a content field.
+func StampOf(op Op) (int64, bool) {
+	stamp, v2, ok := v2Stamp(op)
+	return stamp, v2 && ok
+}
+
 // IsV2Op reports whether op carries a v2 envelope of a content field.
 func IsV2Op(op Op) bool {
 	_, v2, _ := v2Stamp(op)

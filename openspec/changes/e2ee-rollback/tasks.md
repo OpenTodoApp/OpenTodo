@@ -34,8 +34,8 @@ Owner decisions of 2026-11-25 in design.md. Sections 1 to 3 and 6.1 to 6.3 are t
 - [x] 4.2 `ot mcp --decrypt`, `ot notes` and the other REST writers seal with `max(now, currentTs + 1)` and retry once on `stale_ciphertext`; verify `go test ./internal/cli -run 'TestMCPDecryptRetriesStale|TestNotesRetriesStale'`
 - [x] 4.3 Every `ApplyStrict` caller that writes a content field either keeps the envelope's stamp or writes no envelope again; verify `go test ./internal/... -run TestNoServerPathReplaysEnvelope`
 - [ ] 4.4 Bind the key record's version and creation time to the account key (a MAC under a key derived from it, checked after unwrapping), so that a relabelled older record is noticed too (design D6); verify `npm test -- e2eeRollback` and `go test ./internal/e2ee/crypt ./internal/cli`
-- [ ] 4.5 Device re-emit paths: review every path that sends a value again (re-seed, encrypt-on-sight, the re-seal) for the v2 rules; verify `npm test -- e2ee e2eeRollback` in web/
-- [ ] 4.6 Retry on `stale_ciphertext` for relay answers and routine device runs; verify `npm test -- relay rules` in web/ and `go test ./internal/agenttools ./internal/rules`
+- [x] 4.5 Device re-emit paths: review every path that sends a value again (re-seed, encrypt-on-sight, the re-seal) for the v2 rules; verify `npm test -- e2ee e2eeRollback` in web/
+- [x] 4.6 Retry on `stale_ciphertext` for relay answers and routine device runs; verify `npm test -- relay rules` in web/ and `go test ./internal/agenttools ./internal/rules`
 - [x] 4.7 Routine undo lists every ciphertext field of an encrypted account under `not_undoable`, `v1` included; verify `go test ./internal/rules -run TestUndoSkipsEncryptedFields`
 
 ## 5. Migration and compatibility (writer release)
