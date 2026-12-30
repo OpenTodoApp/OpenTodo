@@ -22,16 +22,16 @@ export interface CircleInput {
   rule?: string
 }
 
-/** The change that puts a person in a circle or takes them out; circles since deleted go with it. */
-async function membership(person: Person, circle: string, on: boolean): Promise<Change> {
-  const ids = (person.circle_ids ?? []).filter((id) => id !== circle)
+/** The change that puts a person in a circle, `instead` of another, or takes them out; circles since deleted go with it. */
+export async function membership(person: Person, circle: string, on: boolean, instead?: string): Promise<Change> {
+  const ids = (person.circle_ids ?? []).filter((id) => id !== circle && id !== instead)
   const gone = await db.circles.bulkGet(ids)
   const rest = ids.filter((_, i) => !gone[i]?.deleted_at)
   return { entity: 'person', entityId: person.id, patch: { circle_ids: on ? [...rest, circle] : rest } }
 }
 
 /** Makes a circle, or saves what changed in one, with who is in it. */
-export async function saveCircle(circle: Circle | null, input: CircleInput, people: readonly Person[]): Promise<UndoableResult> {
+export async function saveCircle(circle: Circle | null, input: CircleInput, people: readonly Person[]): Promise<UndoableResult & { id: string }> {
   const now = Date.now()
   const id = circle?.id ?? uuid()
   const name = input.name.trim()
@@ -41,17 +41,17 @@ export async function saveCircle(circle: Circle | null, input: CircleInput, peop
     : { ...next, position: now, created_at: now }
   const moved = await Promise.all((input.rule ? [] : people).filter((p) => input.members.has(p.id) !== inCircle(p, { id })).map((p) => membership(p, id, input.members.has(p.id))))
   const changes: Change[] = [...(Object.keys(patch).length ? [{ entity: 'circle' as const, entityId: id, patch }] : []), ...moved]
-  if (!changes.length) return { entry: null, label: '' }
-  return apply(changes, circle ? t('{name} updated', { name }) : t('{name} added', { name }))
+  if (!changes.length) return { entry: null, label: '', id }
+  return { ...await apply(changes, circle ? t('{name} updated', { name }) : t('{name} added', { name })), id }
 }
 
 /** Deletes the circle; its people stay. */
 export const deleteCircle = (circle: Circle): Promise<UndoableResult> =>
   apply([{ entity: 'circle', entityId: circle.id, patch: { deleted_at: Date.now() } }], t('{name} deleted', { name: circle.name }))
 
-/** Puts a person in a circle or takes them out. */
-export const setInCircle = async (person: Person, circle: Circle, on: boolean): Promise<UndoableResult> =>
-  apply([await membership(person, circle.id, on)], on ? t('{name} added to {circle}', { name: person.name, circle: circle.name }) : t('{name} removed from {circle}', { name: person.name, circle: circle.name }))
+/** Puts a person in a circle, `instead` of another, or takes them out. */
+export const setInCircle = async (person: Person, circle: Circle, on: boolean, instead?: string): Promise<UndoableResult> =>
+  apply([await membership(person, circle.id, on, instead)], on ? t('{name} added to {circle}', { name: person.name, circle: circle.name }) : t('{name} removed from {circle}', { name: person.name, circle: circle.name }))
 
 /**
  * Moves a circle one place up or down among the live circles (#3935), as one step of

@@ -22,6 +22,8 @@ Open **People** from the sidebar's space switch and choose **New person**. A nam
 
 Under each name the list says when you were last in touch and one of their circles. The time takes a warning colour once their [rhythm](#circles-and-whom-to-hear-from) has passed. From nine people on, the menu beside **Find people** orders the list by **Name**, **Longest silence** or **Next date**, and the device remembers it.
 
+On a phone you can put People in the [tab bar](tab-bar.md).
+
 **Find people** filters the list, and [search](search.md) (<kbd>Ctrl</kbd>+<kbd>K</kbd>) opens someone's page from anywhere.
 
 ### A photo and a picture on top
@@ -65,6 +67,18 @@ A group stands there while something is in it. **Add** puts a task in one; it al
 A task that already waits on a typed name appears on the page of the one person with that name or nickname. When two people share it, it appears on neither until you choose one.
 
 A task linked to someone shows them wherever it is listed: their face and name beside its date, or the first name and **+1** for more. The open task has a **With** line: choose a name to open their page, or **+** to link someone else or take someone off. Only you see these links, also in a shared project.
+
+## Several people at once
+
+⋯ → **Select people** in **Everyone** puts a box beside each person. Tick some, then choose in the bar:
+
+- **Circle** puts them all in a circle, takes them out of one they are all in, or makes a **New circle** of them.
+- **Hear from them** gives them all the same rhythm.
+- **Archive** takes them out of the lists.
+
+One Undo takes it back for all of them. **Close** ends the selection. On a computer, <kbd>Ctrl</kbd> or <kbd>Shift</kbd> and a click start it too.
+
+With the keyboard, <kbd>j</kbd> and <kbd>k</kbd> or the arrows move from person to person, <kbd>Enter</kbd> opens, <kbd>c</kbd> says you were in touch today and <kbd>x</kbd> ticks ([all keys](keyboard.md)).
 
 ## The same person twice
 
@@ -157,6 +171,8 @@ After you turn People on, a calendar brings its guests with its next refresh, fo
 ## Import contacts
 
 ⋯ → **Import contacts** shows who is in a file or an address book. Nobody is chosen at the start, and only the people you choose are saved. One Undo takes the whole import back. Birthdays come along; photos do not.
+
+Then the new people come up one at a time: tap a circle and the next one follows. **Skip** leaves somebody for later, **Back** returns to correct a choice, and you can close whenever you like. Those who bring their circles from OpenTodo People or Monica are not asked about.
 
 **From an address book**, when the server's owner has [calendar sync](calendar-sync.md) on: iCloud, Fastmail, Nextcloud or any other CardDAV server, up to 5,000 contacts.
 

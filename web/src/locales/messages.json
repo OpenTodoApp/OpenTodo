@@ -2459,6 +2459,7 @@
   "Archive": [
     "web/src/app/ArchivePrompt.tsx",
     "web/src/app/menus/projectMenu.tsx",
+    "web/src/app/people/PeopleSelection.tsx",
     "web/src/app/people/PersonPage.tsx",
     "web/src/app/projectBulk.tsx",
     "web/src/app/review/ProjectWalk.tsx",
@@ -2935,6 +2936,7 @@
     "web/src/app/help/HelpView.tsx",
     "web/src/app/palette/CommandPalette.tsx",
     "web/src/app/people/AddressBooks.tsx",
+    "web/src/app/people/FirstCircles.tsx",
     "web/src/app/people/ImportPeople.tsx",
     "web/src/app/people/MergePeople.tsx",
     "web/src/app/review/StepCard.tsx",
@@ -4142,9 +4144,11 @@
   ],
   "Circle": [
     "web/src/app/people/Orbit.tsx",
+    "web/src/app/people/PeopleSelection.tsx",
     "web/src/app/people/PersonPage.tsx"
   ],
   "Circles": [
+    "web/src/app/people/FirstCircles.tsx",
     "web/src/app/people/PeopleScreen.tsx",
     "web/src/app/people/PersonPage.tsx"
   ],
@@ -9279,7 +9283,8 @@
   ],
   "Hear from them": [
     "web/src/app/people/CircleForm.tsx",
-    "web/src/app/people/InTouch.tsx"
+    "web/src/app/people/InTouch.tsx",
+    "web/src/app/people/PeopleSelection.tsx"
   ],
   "Hear from them: {how}": [
     "web/src/app/people/InTouch.tsx"
@@ -9720,6 +9725,12 @@
   "In Day and Week: add a task due on the focused day (the selected task's day, else today)": [
     "web/src/lib/shortcuts.ts"
   ],
+  "In Everyone: end the selection": [
+    "web/src/lib/shortcuts.ts"
+  ],
+  "In Everyone: tick the focused person (Shift+↑ / ↓ extend, Ctrl+A ticks all, . chooses a circle, e archives, Esc ends)": [
+    "web/src/lib/shortcuts.ts"
+  ],
   "In Google Cloud, create an OAuth client of type “Web application”, enable the CalDAV API, and add this authorized redirect address:": [
     "web/src/app/CalendarSyncDialogs.tsx"
   ],
@@ -9763,6 +9774,18 @@
     "web/src/lib/shortcuts.ts"
   ],
   "In New view: jump from the query to the first result / back to the query": [
+    "web/src/lib/shortcuts.ts"
+  ],
+  "In People: open the focused person's page": [
+    "web/src/lib/shortcuts.ts"
+  ],
+  "In People: the next person": [
+    "web/src/lib/shortcuts.ts"
+  ],
+  "In People: the previous person": [
+    "web/src/lib/shortcuts.ts"
+  ],
+  "In People: you were in touch with the focused person today": [
     "web/src/lib/shortcuts.ts"
   ],
   "In Plan: add a task due on the focused day": [
@@ -12108,6 +12131,7 @@
   "More": [
     "web/src/app/Sidebar.tsx",
     "web/src/app/TriageBar.tsx",
+    "web/src/app/people/PeopleSelection.tsx",
     "web/src/app/people/PersonPage.tsx",
     "web/src/app/review/charts.tsx",
     "web/src/app/routines/RoutinesView.tsx",
@@ -12709,8 +12733,10 @@
   "New circle": [
     "web/src/app/people/CircleForm.tsx",
     "web/src/app/people/Circles.tsx",
+    "web/src/app/people/FirstCircles.tsx",
     "web/src/app/people/Orbit.tsx",
     "web/src/app/people/PeopleScreen.tsx",
+    "web/src/app/people/PeopleSelection.tsx",
     "web/src/app/people/PersonPage.tsx"
   ],
   "New conversation": [
@@ -12915,6 +12941,7 @@
   "Next": [
     "web/src/app/EncryptionPanel.tsx",
     "web/src/app/NewBoardDialog.tsx",
+    "web/src/app/people/FirstCircles.tsx",
     "web/src/app/review/CloseDay.tsx"
   ],
   "Next action": [
@@ -15824,6 +15851,7 @@
     "web/src/app/people/PeopleScreen.tsx",
     "web/src/app/people/PersonPage.tsx",
     "web/src/app/settingsSections.ts",
+    "web/src/app/tabBarPlaces.ts",
     "web/src/lib/settingsCopy.ts",
     "web/src/lib/shortcuts.ts"
   ],
@@ -18271,6 +18299,9 @@
   "Same as circles": [
     "web/src/app/people/InTouch.tsx"
   ],
+  "Same as circles|several people": [
+    "web/src/app/people/PeopleSelection.tsx"
+  ],
   "Same day": [
     "web/src/app/task-detail/EventLine.tsx"
   ],
@@ -18770,6 +18801,9 @@
   ],
   "Select notes": [
     "web/src/app/notes/NoteBulkActions.tsx"
+  ],
+  "Select people": [
+    "web/src/app/people/PeopleSelection.tsx"
   ],
   "Select projects": [
     "web/src/app/projectBulk.tsx"
@@ -19830,6 +19864,7 @@
   "Skip": [
     "web/src/app/TriageView.tsx",
     "web/src/app/habits/HabitPage.tsx",
+    "web/src/app/people/FirstCircles.tsx",
     "web/src/app/review/ProjectWalk.tsx",
     "web/src/app/task-detail/OccurrenceScope.tsx"
   ],
@@ -27282,6 +27317,9 @@
   "focused note you may edit": [
     "web/src/lib/shortcuts.ts"
   ],
+  "focused person": [
+    "web/src/lib/shortcuts.ts"
+  ],
   "focused section heading": [
     "web/src/lib/shortcuts.ts"
   ],
@@ -29769,8 +29807,12 @@
     "web/src/lib/peopleFile.ts",
     "web/src/lib/personActions.ts"
   ],
+  "{n, plural, one {# person archived} other {# people archived}}": [
+    "web/src/lib/personBulk.ts"
+  ],
   "{n, plural, one {# person updated} other {# people updated}}": [
-    "web/src/lib/personActions.ts"
+    "web/src/lib/personActions.ts",
+    "web/src/lib/personBulk.ts"
   ],
   "{n, plural, one {# person uses their own provider and key.} other {# people use their own provider and key.}}": [
     "web/src/app/assistant/AssistantSettings.tsx"
@@ -30662,6 +30704,7 @@
     "web/src/app/TriageView.tsx",
     "web/src/app/focus/FocusParts.tsx",
     "web/src/app/notes/ResurfaceView.tsx",
+    "web/src/app/people/FirstCircles.tsx",
     "web/src/app/review/ProjectWalk.tsx",
     "web/src/phone/screens/PhoneTaskPage.tsx"
   ],

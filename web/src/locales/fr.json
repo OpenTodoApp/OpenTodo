@@ -8952,5 +8952,15 @@
   "Pause…": "Pause…",
   "Swipe right after being in touch. Hold for more.": "Balayez vers la droite après un contact. Appuyez longuement pour en voir plus.",
   "A day in touch…": "Un jour en contact…",
-  "No days in touch yet.": "Aucun jour en contact pour l’instant."
+  "No days in touch yet.": "Aucun jour en contact pour l’instant.",
+  "Select people": "Sélectionner des personnes",
+  "{n, plural, one {# person archived} other {# people archived}}": "{n, plural, one {# personne archivée} many {# personnes archivées} other {# personnes archivées}}",
+  "Same as circles|several people": "Comme leurs cercles",
+  "In People: the next person": "Personnes: personne suivante",
+  "In People: the previous person": "Personnes: personne précédente",
+  "In People: open the focused person's page": "Personnes: ouvrir la page de la personne ciblée",
+  "In People: you were in touch with the focused person today": "Personnes: vous avez été en contact aujourd’hui avec la personne ciblée",
+  "In Everyone: tick the focused person (Shift+↑ / ↓ extend, Ctrl+A ticks all, . chooses a circle, e archives, Esc ends)": "Tout le monde: cocher la personne ciblée (Shift+↑ / ↓ étend, Ctrl+A coche tout, . choisit un cercle, e archive, Esc termine)",
+  "In Everyone: end the selection": "Tout le monde: terminer la sélection",
+  "focused person": "personne ciblée"
 }
