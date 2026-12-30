@@ -272,20 +272,27 @@ function usePhoneDrawer(sidebarOpen: boolean) {
  * Android's Back on the app's first screen (android-back-opens-sidebar): a closed phone drawer opens,
  * with no history entry, so the shell still has nowhere to go back to and the next Back asks again;
  * with the drawer open (or a dialog, or the sidebar a column) the page declines and the app leaves,
- * closing the drawer behind it and going to the start view, so the app comes back there. True while the open drawer is the one Back opened.
+ * closing the drawer behind it and going to the start view, so the app comes back there. The left-edge gesture toggles
+ * a normal drawer with its own history entry. True while the open drawer is the one the original Back event opened.
  */
 function useRootBack(drawer: { open: boolean; closed: boolean }, setSidebarOpen: (open: boolean) => void): boolean {
   const [byBack, setByBack] = useState(false)
   const now = useRef(drawer)
   now.current = drawer
   useEffect(() => { if (!drawer.open) setByBack(false) }, [drawer.open])
-  useEffect(() => onRootBack(() => {
+  useEffect(() => onRootBack((leftSwipe) => {
     if (document.querySelector('[aria-modal="true"]')) return false
-    if (now.current.closed) { setByBack(true); setSidebarOpen(true); return true }
-    if (now.current.open) setSidebarOpen(false)
+    const { open, closed } = now.current
+    if (closed) { setByBack(!leftSwipe); setSidebarOpen(true); return true }
+    if (open) setSidebarOpen(false)
+    if (leftSwipe) return open
     // The app leaves: it comes back on the start view, as a launch would (android-back-tab-start-over).
     void launchRoute().then((path) => { if (path !== 'last') navigate(parseRoute(path), { replace: true }) }, () => {})
     return false
+  }, () => {
+    if (!now.current.open || document.querySelector('[aria-modal="true"]')) return false
+    setSidebarOpen(false)
+    return true
   }), [setSidebarOpen])
   return byBack && drawer.open
 }
