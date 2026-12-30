@@ -106,7 +106,7 @@ function PhoneOrbit({ all, listed, choice }: { all: readonly Around[]; listed: L
               </li>
             )),
             ...(r.more ? [
-              <li key={r.id} className={`${CENTRED} aspect-square`} style={{ left: at(r.at.x), top: at(r.at.y), width: at(face) }}>
+              <li key={r.id} className={`${CENTRED} aspect-square`} style={{ /* physical: as the faces */ left: at(r.at.x), top: at(r.at.y), width: at(face) }}>
                 <button type="button" onClick={() => setOrbitRing(r.id)} data-orbit-more={r.id} aria-label={t('+{n} more', { n: r.more })}
                   className={`flex h-full min-h-0! w-full min-w-0! items-center justify-center rounded-full border text-meta font-semibold focus-visible:outline-2 focus-visible:outline-focus ${ring && r.id !== ring ? 'border-soft bg-canvas text-muted' : 'border-default bg-surface text-default dark:bg-raised'}`}>+{r.more}</button>
               </li>,
